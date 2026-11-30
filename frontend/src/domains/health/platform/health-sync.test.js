@@ -80,6 +80,17 @@ describe('turning it on', () => {
     await hs.enableHealth(state([]))
     expect(h.calls.find(c => c[0] === 'request')).toBeUndefined()
   })
+
+  it('requests permissions again when only some health metrics were granted', async () => {
+    h.status = {
+      status: 'available',
+      granted: true,
+      readGranted: true,
+      grantedPermissions: ['android.permission.health.READ_SLEEP'],
+    }
+    expect((await hs.enableHealth(state([]))).ok).toBe(true)
+    expect(h.calls[0]).toEqual(['request'])
+  })
   it('says so when Health Connect is not there', async () => {
     h.status = { status: 'missing', granted: false }
     expect(await hs.enableHealth(state([]))).toEqual({ ok: false, reason: 'missing' })

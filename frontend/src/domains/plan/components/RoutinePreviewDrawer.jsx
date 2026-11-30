@@ -53,13 +53,6 @@ export default function RoutinePreviewDrawer({ routine, nav }) {
     }
   }
 
-  const handleExerciseClick = item => {
-    const ex = EXIDX[item?.id] || (item?.id ? { id: item.id, n: item.name || item.id, bp: item.bodyPart || 'other' } : null)
-    if (ex) {
-      exerciseDetailSheet(ex)
-    }
-  }
-
   if (!exercises.length) {
     return (
       <div className="p-3.5 rounded-2xl bg-[var(--surface-2)] border border-[var(--sep)] text-center text-xs text-[var(--label-2)]">
@@ -110,24 +103,27 @@ export default function RoutinePreviewDrawer({ routine, nav }) {
 
       <div className="flex flex-col gap-1.5 max-h-60 overflow-y-auto pr-0.5">
         {exercises.map((item, idx) => {
-          const def = EXIDX[item.id]
+          const def = EXIDX[item.id] || S?.customEx?.find(ex => ex.id === item.id)
           const name = def ? exerciseNameFor(def) : (item.name || item.id)
           const sets = countItemSets(item)
-          const reps = item.reps || item.targetReps || '۱۰'
+          const reps = item.reps ?? item.targetReps ?? '—'
           const weight = item.weight != null ? item.weight : null
           const rest = item.restSec ? fmtRest(item.restSec) : null
 
           return (
-            <div
+            <button
               key={`${item.id}-${idx}`}
-              role="button"
-              tabIndex={0}
-              onClick={() => handleExerciseClick(item)}
-              onKeyDown={e => {
-                if (e.key === 'Enter' || e.key === ' ') {
-                  e.preventDefault()
-                  handleExerciseClick(item)
-                }
+              type="button"
+              onClick={e => {
+                e.stopPropagation()
+                const ex = def || { id: item.id, n: name, bp: item.bodyPart || 'other' }
+                const format = value => isFa ? toPersianDigits(value) : String(value)
+                exerciseDetailSheet(ex, [
+                  { label: isFa ? 'ست' : 'Sets', value: format(sets) },
+                  { label: isFa ? 'تکرار' : 'Reps', value: format(reps) },
+                  ...(weight > 0 ? [{ label: isFa ? 'وزنه' : 'Load', value: format(weight) + ' ' + (S?.unit || 'kg') }] : []),
+                  ...(rest ? [{ label: isFa ? 'استراحت' : 'Rest', value: format(rest) }] : []),
+                ])
               }}
               title={isFa ? 'مشاهده جزئیات حرکت' : t('View exercise details')}
               className="flex items-center gap-2.5 p-2 rounded-xl bg-[var(--surface-2)]/80 hover:bg-[var(--surface-3)] active:scale-[0.99] transition-all cursor-pointer text-start select-none"
@@ -163,7 +159,7 @@ export default function RoutinePreviewDrawer({ routine, nav }) {
                     <>
                       <span>•</span>
                       <span>
-                        {isFa ? `${toPersianDigits(weight)} ک‌گ` : `${weight} kg`}
+                        {isFa ? toPersianDigits(weight) : weight} {S?.unit || 'kg'}
                       </span>
                     </>
                   )}
@@ -177,7 +173,8 @@ export default function RoutinePreviewDrawer({ routine, nav }) {
                   )}
                 </div>
               </div>
-            </div>
+              <Icon name={isFa ? 'chevronLeft' : 'chevronRight'} size={14} className="shrink-0 text-[var(--label-3)]" />
+            </button>
           )
         })}
       </div>

@@ -2,6 +2,12 @@
 // Modeled after Delband Profile Architecture (lib/features/profile/profile_store.dart)
 
 import { choiceList, hasChoice } from './profile-options.js'
+export {
+  MEDICAL_CONDITION_OPTIONS,
+  MEDICATION_OPTIONS,
+  formatConditionsSummary,
+  formatMedicationsSummary,
+} from './health-options.js'
 
 export const DEFAULT_PROFILE = {
   fullName: '',
@@ -14,6 +20,7 @@ export const DEFAULT_PROFILE = {
   bloodType: '',
   goal: '', // first of `goals` — kept as a single value for the plan/energy consumers
   goals: [], // several goals may be picked, never all of them
+  motivationLevel: 5, // 0 - 10 readiness / motivation scale
   avatarId: 'gym_titan',
   photoUrl: '', // Base64 data-URL or custom image URL
 
@@ -46,6 +53,10 @@ export const DEFAULT_PROFILE = {
   pregnancyStatus: '',
   cycleRegularity: '',
   medicationNote: '',
+  medicalConditions: [], // ['none' | 'diabetes' | 'hypertension' | ... | 'other']
+  medicalConditionsOther: '',
+  medications: [], // ['none' | 'tirzepatide' | 'metformin' | ... | 'other']
+  medicationsOther: '',
 
   // Comprehensive 18-step Analysis («آنالیز جامع فیزیولوژی و تمرین»):
   biggestChallenge: '', // first of `biggestChallenges`
@@ -76,6 +87,7 @@ export const DEFAULT_PROFILE = {
   medicalConditions: [], // 'none' | 'bp' | 'asthma' | 'diabetes' | 'cardiac'
   cycleAdaptation: '', // '' | 'yes' | 'no'
   completedSections: [], // ['goals', 'training', 'circadian', 'nutrition', 'injuries', 'female']
+  eatingAssessment: null, // { pattern: {}, safety: {}, wellbeing: {}, completedAt: string }
   _ts: 0,
 }
 
@@ -269,6 +281,10 @@ export function profileOf(S, user = null) {
     biggestChallenges: choiceList(p.biggestChallenges, p.biggestChallenge),
     goals: choiceList(p.goals, p.goal),
     specialties: Array.isArray(p.specialties) ? p.specialties.filter(Boolean) : [],
+    medicalConditions: Array.isArray(p.medicalConditions) ? p.medicalConditions.filter(Boolean) : [],
+    medicalConditionsOther: p.medicalConditionsOther || '',
+    medications: Array.isArray(p.medications) ? p.medications.filter(Boolean) : [],
+    medicationsOther: p.medicationsOther || '',
   }
 }
 

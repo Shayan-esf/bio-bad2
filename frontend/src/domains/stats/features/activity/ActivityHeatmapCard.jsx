@@ -1,16 +1,18 @@
 import { useState, useMemo } from 'react'
 import { useStore } from '@store/core/useStore.js'
-import { workoutDetailSheet, calendarSheet, dayOverrideSheet, bwDeltaColor, weighInsSheet } from '@app/sheets.jsx'
-import { lastBW, streakWeeks, workoutDay, workoutAt } from '../../../workout/lib/history/history.js'
-import { fmtNum } from '@shared/lib/i18n/format.js'
+import { bwDeltaColor, weighInsSheet } from '@app/sheets.jsx'
+import { lastBW, streakWeeks, workoutAt } from '../../../workout/lib/history/history.js'
 import { t, getLang, baseLang } from '@shared/lib/i18n/i18n.js'
+import { fmtNum } from '@shared/lib/i18n/format.js'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import Icon from '@shared/ui/Icon.jsx'
+import { Segmented } from '@shared/ui/controls.jsx'
 import Heatmap from '@shared/ui/charts/Heatmap.jsx'
 import ActivityStatsDetailModal from '../../dialogs/ActivityStatsDetailModal.jsx'
 
 export default function ActivityHeatmapCard({ S, nav, workouts, monthW, bwDelta30 }) {
   const isFa = baseLang(getLang()) === 'fa'
+  const metric = S.heatmapMetric === 'vol' ? 'vol' : 'time'
   const streak = streakWeeks(S)
   const [detailStatKey, setDetailStatKey] = useState(null)
 
@@ -43,8 +45,6 @@ export default function ActivityHeatmapCard({ S, nav, workouts, monthW, bwDelta3
     return [
       {
         key: 'total',
-        color: 'blue',
-        icon: 'dumbbell',
         label: isFa ? 'کل جلسات' : t('Total'),
         value: num(workouts.length),
         unit: isFa ? 'جلسه' : t('Workouts'),
@@ -52,8 +52,6 @@ export default function ActivityHeatmapCard({ S, nav, workouts, monthW, bwDelta3
       },
       {
         key: 'month',
-        color: 'green',
-        icon: 'calendar',
         label: isFa ? 'ماه جاری' : t('This month'),
         value: num(monthW),
         unit: isFa ? 'جلسه' : t('Workouts'),
@@ -61,8 +59,6 @@ export default function ActivityHeatmapCard({ S, nav, workouts, monthW, bwDelta3
       },
       {
         key: 'adherence',
-        color: 'orange',
-        icon: 'flame',
         label: isFa ? 'پیوستگی' : t('Streak'),
         value: num(streak),
         unit: isFa ? 'هفته' : t('Weeks'),
@@ -71,8 +67,6 @@ export default function ActivityHeatmapCard({ S, nav, workouts, monthW, bwDelta3
       },
       {
         key: 'weight',
-        color: 'purple',
-        icon: 'scale',
         label: isFa ? 'وزن ۳۰ روز' : t('Weight 30d'),
         value: bwDeltaValue ?? '—',
         unit: bwDeltaValue === null ? null : (S.unit || 'kg'),
@@ -84,83 +78,69 @@ export default function ActivityHeatmapCard({ S, nav, workouts, monthW, bwDelta3
 
   return (
     <>
-      {/* 52-week Activity Heatmap + compact stat strip */}
-      <div className="card card-activity card-spec">
-        <div className="card-spec-header">
+      <section className="card card-activity card-spec min-w-0" aria-labelledby="annual-activity-title">
+        <div className="card-spec-header !mb-0 flex-wrap gap-x-3 gap-y-2">
           <div className="card-spec-header-right">
-            <span className="card-icon-squircle mint">
-              <Icon name="calendar" />
-            </span>
             <div>
-              <h2 className="card-spec-title" style={{ margin: 0 }}>
-                {isFa ? 'فعالیت سالانه' : t('Activity')}
+              <h2 id="annual-activity-title" className="card-spec-title" style={{ margin: 0 }}>
+                {isFa ? 'تمرین در یک سال' : 'Year in training'}
               </h2>
-              <div className="card-spec-sub">
+              <div className="card-spec-sub !mt-1">
                 {isFa ? '۵۲ هفته · ۱۲ ماه اخیر' : '52 weeks · last 12 months'}
               </div>
             </div>
           </div>
-          <button
-            className="card-circle-open-btn"
-            onClick={() => nav('/history')}
-            aria-label={t('History')}
-            type="button"
-            title={isFa ? 'مشاهده تاریخچه کامل' : t('History')}
-          >
-            <span className="sr-only">{t('History')}</span>
-            <Icon name={isFa ? 'chevronLeft' : 'chevronRight'} />
-          </button>
-        </div>
-
-        <div className="act-stat-strip">
-          {statChips.map((chip) => (
-            <div
-              key={chip.key}
-              className="act-stat-chip"
-              onClick={() => setDetailStatKey(chip.key)}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' || e.key === ' ') {
-                  e.preventDefault()
-                  setDetailStatKey(chip.key)
-                }
-              }}
-              role="button"
-              tabIndex={0}
-              title={chip.action}
-              aria-label={chip.action}
-            >
-              <div className="act-chip-head">
-                <span className={`act-chip-icon metric-stat-icon-wrap ${chip.color}`}>
-                  <Icon name={chip.icon} />
-                </span>
-                <span className="act-chip-label">{chip.label}</span>
-              </div>
-              <div className="act-chip-val-row">
-                <span className="act-chip-val" style={chip.valueStyle}>{chip.value}</span>
-                {chip.unit && <span className="act-chip-unit">{chip.unit}</span>}
-                {chip.sub && <span className="act-chip-sub">{chip.sub}</span>}
-              </div>
-            </div>
-          ))}
-        </div>
-
-        <div className="my-1">
-          <Heatmap
-            S={S}
-            metric={S.heatmapMetric === 'vol' ? 'vol' : 'time'}
-            onMetricChange={metric => useStore.getState().update(s => { s.heatmapMetric = metric })}
-            onDay={iso => {
-              const ws = workouts.filter(w => workoutDay(w) === iso)
-              if (ws.length === 1) workoutDetailSheet(ws[0])
-              else if (ws.length) calendarSheet(iso)
-              else dayOverrideSheet(iso)
-            }}
+          <Segmented
+            className="shrink-0 whitespace-nowrap [&_button]:!px-3 [&_button]:!text-xs"
+            value={metric}
+            onChange={next => useStore.getState().update(s => { s.heatmapMetric = next })}
+            options={[
+              { value: 'time', label: isFa ? 'زمان' : t('Time') },
+              { value: 'vol', label: isFa ? 'حجم' : 'Volume', 'aria-label': isFa ? 'حجم تمرین' : 'Training volume' },
+            ]}
           />
         </div>
 
-        {/* Heatmap Coaching Insight */}
-        <div className="card-spec-insight">
-          <Icon name="sparkles" />
+        <div className="mt-4 min-w-0 rounded-2xl border border-[var(--sep)] bg-[var(--surface-card)] px-3 py-3 sm:px-4">
+          <Heatmap
+            S={S}
+            metric={metric}
+            compact
+            footerAction={
+              <button
+                type="button"
+                className="inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-xl border border-[var(--sep)] bg-[var(--surface-2)] px-2.5 text-xs font-semibold text-[var(--label)] transition-colors hover:bg-[var(--surface-3)] focus-visible:outline-2 focus-visible:outline-emerald-500"
+                onClick={() => nav('/history')}
+              >
+                <Icon name="calendar" size={14} />
+                <span>{isFa ? 'تاریخچهٔ تمرین' : 'Workout history'}</span>
+                <Icon name={isFa ? 'chevronLeft' : 'chevronRight'} size={12} />
+              </button>
+            }
+          />
+        </div>
+
+        <div className="mt-2 grid grid-cols-4 divide-x divide-[var(--sep)] rtl:divide-x-reverse border-y border-[var(--sep)] text-center">
+          {statChips.map(chip => (
+            <button
+              key={chip.key}
+              type="button"
+              className="min-w-0 px-1 py-1.5 hover:bg-[var(--surface-2)] focus-visible:outline-2 focus-visible:outline-emerald-500"
+              onClick={() => setDetailStatKey(chip.key)}
+              title={chip.action}
+            >
+              <span className="block text-[10px] font-medium leading-tight text-[var(--label-2)]">{chip.label}</span>
+              <span className="mt-0.5 flex flex-wrap items-baseline justify-center gap-x-1 leading-tight tabular-nums">
+                <span className="text-sm font-bold text-[var(--label)]" style={chip.valueStyle}>{chip.value}</span>
+                {chip.unit && <span className="text-[10px] text-[var(--label-2)]">{chip.unit}</span>}
+                {chip.sub && <span className="text-[10px] font-semibold text-[var(--label-2)]">{chip.sub}</span>}
+              </span>
+            </button>
+          ))}
+        </div>
+
+        <div className="mt-3 flex items-start gap-2 text-[11px] leading-relaxed text-[var(--label-2)]">
+          <Icon name="sparkles" className="mt-0.5 shrink-0 text-emerald-600 dark:text-emerald-400" />
           <span>
             {streak >= 3
               ? (isFa
@@ -171,9 +151,8 @@ export default function ActivityHeatmapCard({ S, nav, workouts, monthW, bwDelta3
                   : t('Consistency in weekly training drives far better adaptations than sporadic high-volume sessions.'))}
           </span>
         </div>
-      </div>
+      </section>
 
-      {/* 4-Stat Detail Modal */}
       <ActivityStatsDetailModal
         isOpen={Boolean(detailStatKey)}
         initialStatKey={detailStatKey || 'total'}

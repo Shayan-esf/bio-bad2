@@ -33,6 +33,39 @@ export const SLEEP_STAGES_CONFIG = {
   },
 }
 
+function connectVisualStageSegments(segments, gapLimitMinutes = 8) {
+  const normalized = segments.map((segment, index) => {
+    if (segment.stage !== 'sleeping') return { ...segment }
+    const previous = [...segments.slice(0, index)].reverse().find(item => ['deep', 'rem', 'light'].includes(item.stage))
+    const next = segments.slice(index + 1).find(item => ['deep', 'rem', 'light'].includes(item.stage))
+    return { ...segment, stage: previous?.stage ?? next?.stage ?? 'light' }
+  })
+
+  const connected = []
+  for (const segment of normalized) {
+    const previous = connected.at(-1)
+    if (!previous) {
+      connected.push(segment)
+      continue
+    }
+    const gap = segment.startMinute - previous.endMinute
+    if (gap >= 0 && gap <= gapLimitMinutes) {
+      if (previous.stage === segment.stage) {
+        previous.endMinute = segment.endMinute
+        previous.durationMinutes = Math.max(1, Math.round(previous.endMinute - previous.startMinute))
+        previous.endTimeStr = segment.endTimeStr
+        continue
+      }
+      // Bridge short provider gaps to the next measured transition. Stage chips below still use
+      // the unmodified Health Connect durations, so this only smooths the chart's appearance.
+      previous.endMinute = segment.startMinute
+      previous.endTimeStr = segment.startTimeStr
+    }
+    connected.push(segment)
+  }
+  return connected
+}
+
 /**
  * Standard reference ratios matching Delband sleep architecture in Figma:
  * Awake -> REM -> Light -> REM -> Light -> Deep -> Light -> Deep -> Light -> REM -> Light -> REM -> Awake
@@ -84,7 +117,7 @@ export function generateHypnogramStages({
     }
 
     if (minTs < maxTs) {
-      const totalRawMs = maxTs - minTs
+      const timelineMinutes = Math.ceil((maxTs - minTs) / 60000)
       const segments = []
       let deep = 0, rem = 0, light = 0, awake = 0
 
@@ -95,34 +128,46 @@ export function generateHypnogramStages({
         const dur = Math.max(1, Math.round((e - s) / 60000))
         const rawType = String(st.stage || st.type || '').toLowerCase()
 
+        if (rawType === 'sleeping') {
+          const startMin = (s - minTs) / 60000
+          const endMin = (e - minTs) / 60000
+          segments.push({
+            id: `raw-${i}-sleeping`, stage: 'sleeping', startMinute: startMin,
+            endMinute: endMin, durationMinutes: dur,
+            startTimeStr: formatMinutesToTime(bedMinutes + Math.floor(startMin)),
+            endTimeStr: formatMinutesToTime(bedMinutes + Math.floor(endMin)),
+          })
+          continue
+        }
         let stageKey = 'light'
         if (rawType.includes('deep')) { stageKey = 'deep'; deep += dur }
         else if (rawType.includes('rem')) { stageKey = 'rem'; rem += dur }
         else if (rawType.includes('awake') || rawType.includes('out_of_bed')) { stageKey = 'awake'; awake += dur }
         else { light += dur }
 
-        const startMin = Math.round(((s - minTs) / totalRawMs) * durationMins)
-        const endMin = Math.min(durationMins, Math.round(((e - minTs) / totalRawMs) * durationMins))
+        const startMin = (s - minTs) / 60000
+        const endMin = (e - minTs) / 60000
 
-        const segClockStart = formatMinutesToTime(bedMinutes + startMin)
-        const segClockEnd = formatMinutesToTime(bedMinutes + endMin)
+        const segClockStart = formatMinutesToTime(bedMinutes + Math.floor(startMin))
+        const segClockEnd = formatMinutesToTime(bedMinutes + Math.floor(endMin))
 
         segments.push({
           id: `raw-${i}-${stageKey}`,
           stage: stageKey,
           startMinute: startMin,
-          endMinute: Math.max(startMin + 1, endMin),
+          endMinute: endMin,
           durationMinutes: dur,
           startTimeStr: segClockStart,
           endTimeStr: segClockEnd,
         })
       }
 
+      segments.sort((a, b) => a.startMinute - b.startMinute || a.endMinute - b.endMinute)
       return {
-        timelineMinutes: durationMins,
+        timelineMinutes,
         bedTime,
         wakeTime,
-        segments,
+        segments: connectVisualStageSegments(segments),
         totals: { deep, rem, light, awake, total: deep + rem + light + awake },
       }
     }

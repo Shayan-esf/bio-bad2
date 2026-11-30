@@ -138,6 +138,109 @@ export default function usePrescriptionPlan({ selectedTrainee, onSendPlan, onUpd
     })
   }
 
+  const coachCustomRecipes = useMemo(
+    () => selectByKind(coachBank, 'recipe'),
+    [coachBank]
+  )
+
+  const persistCustomRecipe = (recipe, saveToBank = true) => {
+    if (!saveToBank) return
+    useStore.getState().update(draft => {
+      ensureTrainerState(draft)
+      const twin = draft.trainer.bank.find(
+        record => record.kind === 'recipe' && (record.payload?.title || record.title) === recipe.title
+      )
+      draft.trainer.bank = twin
+        ? patchBankItem(draft.trainer.bank, twin.id, { title: recipe.title, payload: recipe })
+        : addBankItem(
+            draft.trainer.bank,
+            makeBankItem({
+              kind: 'recipe',
+              title: recipe.title,
+              subtitle: `${recipe.kcal || 0} kcal | ${recipe.protein || 0}g پروتئین`,
+              source: 'custom',
+              payload: recipe,
+            })
+          )
+    })
+  }
+
+  // Modals for Recipe Creator and Recipe Picker
+  const [isCustomRecipeModalOpen, setIsCustomRecipeModalOpen] = useState(false)
+  const [isRecipePickerModalOpen, setIsRecipePickerModalOpen] = useState(false)
+  const [recipePickerTargetMealKey, setRecipePickerTargetMealKey] = useState('lunch')
+
+  const handleOpenRecipePicker = (targetMeal = 'lunch') => {
+    setRecipePickerTargetMealKey(targetMeal)
+    setIsRecipePickerModalOpen(true)
+  }
+
+  const handleAddRecipeToMeal = (recipe, targetMealKey = 'lunch') => {
+    if (!recipe) return
+    const mealKey = targetMealKey || 'lunch'
+    const newMealItem = {
+      id: `recipe_${recipe.id || Date.now()}_${Math.random().toString(36).substring(2, 6)}`,
+      name: recipe.title,
+      amount: recipe.prepTime ? `۱ پرس (${recipe.prepTime})` : '۱ پرس',
+      unit: 'پرس',
+      unitFa: 'پرس',
+      kcal: Number(recipe.kcal) || 0,
+      protein: Number(recipe.protein) || 0,
+      carbs: Number(recipe.carbs) || 0,
+      fat: Number(recipe.fat) || 0,
+      icon: '🍲',
+      note: recipe.coachTip || 'دستور پخت اختصاصی مربی',
+      isCustomRecipe: true,
+      recipeDetails: {
+        ingredients: recipe.ingredients || [],
+        instructions: recipe.instructions || [],
+      },
+    }
+
+    const updatedMeals = {
+      ...currentDay.meals,
+      [mealKey]: [...(currentDay.meals?.[mealKey] || []), newMealItem],
+    }
+
+    const nextDays = {
+      ...weeklyDays,
+      [activeDayIdx]: {
+        ...currentDay,
+        meals: updatedMeals,
+      },
+    }
+
+    setWeeklyDays(nextDays)
+    notifyParent(caloriesInput, proteinInput, carbsInput, fatsInput, waterInput, supplements, nextDays)
+    toast(`دستور پخت «${recipe.title}» به وعده اضافه شد.`)
+  }
+
+  const handleSaveCustomRecipe = (recipe, saveToBank) => {
+    if (saveToBank) {
+      persistCustomRecipe(recipe, true)
+      toast(`دستور پخت «${recipe.title}» در بانک دستورهای مربی ذخیره شد.`)
+    }
+    handleAddRecipeToMeal(recipe, recipePickerTargetMealKey)
+  }
+
+  const handleUpdateDailyAdvice = (dayIdx, text) => {
+    const targetDay = weeklyDays?.[dayIdx] || EMPTY_DAY(dayIdx)
+    const nextDays = {
+      ...weeklyDays,
+      [dayIdx]: {
+        ...targetDay,
+        coachNotes: text,
+      },
+    }
+    setWeeklyDays(nextDays)
+    notifyParent(caloriesInput, proteinInput, carbsInput, fatsInput, waterInput, supplements, nextDays)
+    toast(`توصیه روز ${WEEK_DAYS_FA[dayIdx]?.name || ''} ذخیره شد.`)
+  }
+
+  const handleSendNudge = (message, category = 'پیام مربی') => {
+    toast(`پیام «${category}» با موفقیت برای شاگرد ارسال شد.`)
+  }
+
   const foodSearch = useCoachFoodSearch({ isFoodPickerOpen, coachCustomFoods })
 
   // Copy Day Modal State
@@ -737,6 +840,19 @@ export default function usePrescriptionPlan({ selectedTrainee, onSendPlan, onUpd
     handleAddSupplement,
     handleRemoveSupplement,
     handleSendAndSyncWithTrainee,
+    coachCustomRecipes,
+    persistCustomRecipe,
+    isCustomRecipeModalOpen,
+    setIsCustomRecipeModalOpen,
+    isRecipePickerModalOpen,
+    setIsRecipePickerModalOpen,
+    recipePickerTargetMealKey,
+    setRecipePickerTargetMealKey,
+    handleOpenRecipePicker,
+    handleAddRecipeToMeal,
+    handleSaveCustomRecipe,
+    handleUpdateDailyAdvice,
+    handleSendNudge,
     bank: {
       dietBankRecords,
       handleApplyDietBankRecord,

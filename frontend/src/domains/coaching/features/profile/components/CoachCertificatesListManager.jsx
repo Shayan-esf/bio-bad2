@@ -1,3 +1,4 @@
+import { publicMediaUrl } from '@shared/api/public-media-url.js'
 import { useRef, useState } from 'react'
 import Icon from '@shared/ui/Icon.jsx'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
@@ -301,7 +302,7 @@ export default function CoachCertificatesListManager({
                       <>
                         <span>•</span>
                         <a
-                          href={item.url}
+                          href={publicMediaUrl(item.url)}
                           target="_blank"
                           rel="noreferrer"
                           className="text-amber-500 hover:underline flex items-center gap-0.5"

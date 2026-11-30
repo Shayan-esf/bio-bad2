@@ -1,3 +1,4 @@
+import { publicMediaUrl } from '@shared/api/public-media-url.js'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import Icon from '@shared/ui/Icon.jsx'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
@@ -484,7 +485,7 @@ export default function CreateCustomExerciseModal({
                     {draft.gifUrl && !mediaPreviewError ? (
                       isVideo ? (
                         <video
-                          src={draft.gifUrl}
+                          src={publicMediaUrl(draft.gifUrl)}
                           autoPlay
                           loop
                           muted
@@ -494,7 +495,7 @@ export default function CreateCustomExerciseModal({
                         />
                       ) : (
                         <img
-                          src={draft.gifUrl}
+                          src={publicMediaUrl(draft.gifUrl)}
                           alt="پیش‌نمایش گیف مربی"
                           onError={() => setMediaPreviewError(true)}
                           className="h-full w-full object-cover"

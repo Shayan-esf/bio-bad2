@@ -63,6 +63,7 @@ describe('nutrition day logs reading and writing', () => {
       protein: 0,
       creatine: 0,
       vitamins: [],
+      medicalSupplements: [],
       entries: [],
     })
   })
@@ -143,6 +144,25 @@ describe('nutrition day logs reading and writing', () => {
 })
 
 describe('nutrition analytics and stats calculation', () => {
+  it('counts existing routine checkmarks and removes only their contribution when unchecked', () => {
+    const iso = '2026-10-15'
+    let nutrition = {
+      logs: { [iso]: { medicalSupplements: ['whey_isolate', 'creatine_monohydrate', 'gainer_mass'] } },
+    }
+
+    expect(getNutritionDayLog({ nutrition }, iso)).toMatchObject({ protein: 27, creatine: 5 })
+    nutrition = addNutritionEntry(nutrition, iso, { title: 'Meal', proteinGrams: 20 })
+    expect(calcNutritionStats(nutrition, 45, iso, 1).days[0]).toMatchObject({
+      protein: 47,
+      creatine: 5,
+      hitTarget: true,
+    })
+
+    nutrition = toggleMedicalSupplementLog(nutrition, iso, 'whey_isolate')
+    nutrition = toggleMedicalSupplementLog(nutrition, iso, 'creatine_monohydrate')
+    expect(getNutritionDayLog({ nutrition }, iso)).toMatchObject({ protein: 20, creatine: 0 })
+  })
+
   it('computes adherence rate, averages and streaks', () => {
     const logs = {
       '2026-10-10': { protein: 160, creatine: 5, vitamins: ['vit_d3'] },

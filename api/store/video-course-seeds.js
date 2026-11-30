@@ -1,12 +1,7 @@
-/* Sample video course: one ready-made course the member catalog, the coach studio and the admin
-   console can show on a fresh instance, so the card and the detail screen are never an empty
-   state. It is handed to the first seeded coach (c_1, استاد علی امینی) and seeded once by id:
-   after that the store is the admin's, and a deleted sample is not put back on the next boot.
+/* Seed a free and a paid course with bundled exercise demonstrations. Each sample is
+   introduced once by id, so removing one in the admin console stays effective. */
 
-   The media are public sample clips, not fitness footage — this exists to be looked at and then
-   edited or deleted from the admin console. */
-
-const SEED_VERSION = 3
+const SEED_VERSION = 4
 
 const SAMPLE_COACH_ID = 'c_1'
 const SAMPLE_COACH_NAME = 'استاد علی امینی'
@@ -176,6 +171,37 @@ const SAMPLE_COURSES = [
   },
 ]
 
+const DEMONSTRATIONS = {
+  vs_sample_1: ['0662', 'فرم صحیح شنا سوئدی', 'به خط بدن و مسیر حرکت آرنج‌ها توجه کنید.'],
+  vs_sample_2: ['2890', 'انتقال از پلانک به شنا', 'هنگام تغییر وضعیت، لگن را ثابت نگه دارید.'],
+  vs_sample_3: ['0463', 'فرم صحیح پلانک', 'شانه، لگن و مچ پا را در یک خط نگه دارید.'],
+  vs_paid_1: ['3094', 'پیش‌نمایش: حرکت پروانه', 'فرود کنترل‌شده و هماهنگی دست‌ها و پاها را ببینید.'],
+  vs_paid_3: ['0630', 'کوه‌نورد', 'در طول حرکت شانه‌ها را بالای دست‌ها نگه دارید.'],
+  vs_paid_4: ['1160', 'برپی', 'تغییر وضعیت‌ها را به ترتیب و با کنترل انجام دهید.'],
+}
+
+function replacePlaceholderVideos(course, seed) {
+  let changed = false
+  const introId = seed.sessions[0].id
+  if (course.introVideoUrl === SAMPLE_VIDEO) {
+    course.introVideoUrl = `/exercise-media/clip/${DEMONSTRATIONS[introId][0]}.mp4`
+    changed = true
+  }
+  for (const session of course.sessions || []) {
+    const demo = DEMONSTRATIONS[session.id]
+    const original = seed.sessions.find(item => item.id === session.id)
+    if (!demo || !original || session.videoUrl !== SAMPLE_VIDEO) continue
+    const [clipId, title, description] = demo
+    session.videoUrl = `/exercise-media/clip/${clipId}.mp4`
+    if (session.title === original.title) session.title = title
+    if (session.description === original.description) session.description = description
+    if (session.durationSec === original.durationSec) session.durationSec = 0
+    if (session.textContent === original.textContent) session.textContent = description
+    changed = true
+  }
+  return changed
+}
+
 export function createSampleVideoCourseSeeds({ db, saveDb }) {
   function ensureSampleVideoCourses() {
     db.videoCourses = db.videoCourses || []
@@ -214,6 +240,11 @@ export function createSampleVideoCourseSeeds({ db, saveDb }) {
         coachPhoto: coach?.photoUrl || seed.coachPhoto,
       })
       added++
+    }
+
+    for (const seed of SAMPLE_COURSES) {
+      const course = db.videoCourses.find(item => item?.id === seed.id)
+      if (course && replacePlaceholderVideos(course, seed)) migrated = true
     }
 
     db.videoCourseSeed = SEED_VERSION

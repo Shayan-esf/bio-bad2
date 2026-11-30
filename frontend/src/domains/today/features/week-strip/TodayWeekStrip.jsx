@@ -49,7 +49,7 @@ export default function TodayWeekStrip({
   return (
     <section
       data-tone="blue"
-      className="card blue mb-4 p-4 rounded-2xl bg-[var(--surface-1)] border border-[#155dfc]/15 dark:border-blue-400/15 shadow-xs relative overflow-hidden backdrop-blur-xs"
+      className="card blue mb-4 overflow-hidden rounded-3xl border border-blue-500/15 bg-[var(--surface-1)] bg-gradient-to-b from-blue-500/[0.07] via-transparent to-transparent p-3.5 shadow-xs dark:from-blue-400/[0.09] sm:p-4"
     >
 
       {/* 1. Card Header: Title & Navigation Controls */}

@@ -63,7 +63,7 @@ export default function WeightTrendCard({ S, nav: navProp }) {
 
   if (!hasData) {
     return (
-      <div className="card card-energy card-spec" {...tappable(() => bwSheet())} style={{ cursor: 'pointer' }}>
+      <div className="card card-energy card-spec trend-widget trend-widget-weight" {...tappable(() => bwSheet())} style={{ cursor: 'pointer' }}>
         {header}
         <div className="card-spec-empty">
           <div className="card-spec-empty-icon peach">
@@ -92,7 +92,7 @@ export default function WeightTrendCard({ S, nav: navProp }) {
 
   return (
     <div
-      className="card card-energy card-spec"
+      className="card card-energy card-spec trend-widget trend-widget-weight"
       {...tappable(openDetail)}
       style={{ cursor: 'pointer' }}
     >
@@ -100,7 +100,7 @@ export default function WeightTrendCard({ S, nav: navProp }) {
 
       <div className="card-spec-metric-row">
         <div className="card-spec-metric-val" style={{ display: 'flex', alignItems: 'baseline', gap: 6 }}>
-          <span className="card-spec-num" style={{ fontSize: 26, fontWeight: 800 }}>
+          <span className="card-spec-num">
             {num(latest.w)}
           </span>
           <span className="card-spec-unit" style={{ fontSize: 13, color: 'var(--label-3)' }}>
@@ -110,7 +110,7 @@ export default function WeightTrendCard({ S, nav: navProp }) {
 
         {deltaLast != null && (
           <div className={`card-spec-badge ${deltaLast === 0 ? 'gray' : deltaLast > 0 ? 'orange' : 'green'}`}>
-            <span className="card-spec-dot" />
+            <span>{isFa ? 'از ثبت قبل' : 'Since last'}</span>
             <span dir="ltr">
               {deltaLast > 0 ? '+' : ''}{num(deltaLast)} {unit}
             </span>
@@ -130,7 +130,13 @@ export default function WeightTrendCard({ S, nav: navProp }) {
         )}
       </div>
 
-      <WeightSparkline list={list} targetW={targetW} isFa={isFa} />
+      <div className="space-y-1">
+        <div className="trend-caption">
+          <span>{isFa ? 'وزن‌های ثبت‌شده' : 'Weight readings'}</span>
+          <span>{isFa ? `${num(Math.min(list.length, 14))} ثبت اخیر` : `Last ${Math.min(list.length, 14)} readings`}</span>
+        </div>
+        <WeightSparkline unit={unit} list={list} targetW={targetW} isFa={isFa} />
+      </div>
     </div>
   )
 }

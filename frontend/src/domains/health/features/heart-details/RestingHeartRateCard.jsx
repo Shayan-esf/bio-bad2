@@ -2,12 +2,15 @@ import { useState, useMemo } from 'react'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import Icon from '@shared/ui/Icon.jsx'
+import { HEALTH_WEEK_AXIS, HEALTH_WEEK_TICKS_FA, healthWeekDates } from '../../lib/health-week.js'
+import { healthRecordDate, recordTime } from '../../model/provider-records.js'
 import { BiometricTimelineChart } from '@shared/ui/charts/index.js'
 import { getRestingHeartRateTrend } from '../../lib/heart/heart-helper.js'
 
 export default function RestingHeartRateCard({
   baselineBpm = 58,
   telemetryRecords = null,
+  selectedDate,
   sample = true,
   hasData = true,
   onInsightTap,
@@ -15,17 +18,24 @@ export default function RestingHeartRateCard({
   const isFa = baseLang(getLang()) === 'fa'
   const [range, setRange] = useState('week') // 'week' | 'month' | 'sixMonths'
   const [selectedPointId, setSelectedPointId] = useState(null)
+  const calendarWeek = isFa && !sample && selectedDate && range === 'week'
 
   const items = useMemo(() => {
     if (!hasData) return []
     if (Array.isArray(telemetryRecords) && telemetryRecords.length && (!sample || (telemetryRecords.length >= 3 && range === 'week'))) {
-      return telemetryRecords.slice(-({ week: 7, month: 30, sixMonths: 180 }[range])).flatMap((r, idx) => {
+      const dates = calendarWeek ? healthWeekDates(selectedDate) : null
+      const records = dates ? Array.from(new Map(telemetryRecords.flatMap(record => {
+        const date = record.date ?? healthRecordDate(recordTime(record), record.zoneOffsetSeconds)
+        return dates.includes(date) ? [[date, { ...record, date }]] : []
+      })).values()).sort((a, b) => a.date.localeCompare(b.date)) : telemetryRecords
+      return records.slice(-({ week: 7, month: 30, sixMonths: 180 }[range])).flatMap((r, idx) => {
         const val = Number(r.bpm ?? r.restingHeartRate)
         if (!(val > 0)) return []
         return [{
           id: `tel-rhr-${idx}`,
           label: r.date ? r.date.slice(5) : `روز ${idx + 1}`,
           bpm: val,
+          hour: dates?.indexOf(r.date),
           baselineBpm,
           diff: val - baselineBpm,
         }]
@@ -33,7 +43,7 @@ export default function RestingHeartRateCard({
     }
     if (!sample) return []
     return getRestingHeartRateTrend(range, baselineBpm)
-  }, [range, baselineBpm, telemetryRecords, hasData, sample])
+  }, [range, baselineBpm, telemetryRecords, hasData, sample, selectedDate, calendarWeek])
 
   const selectedPoint = useMemo(() => {
     return items.find(p => p.id === selectedPointId) || items[items.length - 1]
@@ -42,6 +52,7 @@ export default function RestingHeartRateCard({
   const chartData = useMemo(() => {
     return items.map(p => ({
       value: p.bpm,
+      hour: p.hour,
       label: p.label,
       diff: p.diff,
       id: p.id
@@ -173,7 +184,10 @@ export default function RestingHeartRateCard({
         }}
         lineColor="#FF3030"
         gradientId="rhrGradient"
-        xTicks={chartData.map(d => d.label)}
+        xTicks={calendarWeek ? HEALTH_WEEK_TICKS_FA : chartData.map(d => d.label)}
+        xDomain={calendarWeek ? HEALTH_WEEK_AXIS : undefined}
+        scrollable={calendarWeek ? false : undefined}
+        reverseXAxis={isFa && (range === 'week' || range === 'month')}
         height={160}
         unit=" bpm"
         onPointSelect={(data, idx) => setSelectedPointId(items[idx]?.id)}

@@ -27,6 +27,7 @@ import {
   calculateProfileCompletion,
 } from '@shared/lib/profile/profile-model.js'
 import { INJURY_ZONES, CharacterAvatar, useCompanionStore } from '@domains/companion/index.js'
+import { formatConditionsSummary, formatMedicationsSummary } from '@shared/lib/profile/health-options.js'
 import { starterPlanSheet, confirmSheet } from '@app/sheets.jsx'
 import NotificationsCard from './NotificationsCard.jsx'
 import {
@@ -187,6 +188,16 @@ export default function ProfileSettingsHub({
             syncProfileFields({
               age: newVal.age,
               birthDate: newVal.birthDate,
+            }, update)
+          } else if (fieldKey === 'medicalConditions' && typeof newVal === 'object' && newVal !== null) {
+            syncProfileFields({
+              medicalConditions: newVal.list,
+              medicalConditionsOther: newVal.otherText,
+            }, update)
+          } else if (fieldKey === 'medications' && typeof newVal === 'object' && newVal !== null) {
+            syncProfileFields({
+              medications: newVal.list,
+              medicationsOther: newVal.otherText,
             }, update)
           } else {
             syncProfileFields({ [SYNC_KEY_ALIASES[fieldKey] || fieldKey]: newVal }, update)
@@ -425,6 +436,22 @@ export default function ProfileSettingsHub({
           value={profile.wristCm ? `${toPersianDigits(profile.wristCm)} سانتی‌متر` : 'ثبت نشده'}
           accessory="chevron"
           onClick={() => openEdit('wrist', 'اندازه دور مچ دست', 'محاسبه پتانسیل اسکلتی و ساختار استخوانی', profile.wristCm, 7)}
+        />
+        <Row
+          icon="cross"
+          iconTint="var(--rose, #F43F5E)"
+          title="وضعیت سلامت"
+          value={formatConditionsSummary(rawProfile.medicalConditions, rawProfile.medicalConditionsOther)}
+          accessory="chevron"
+          onClick={() => openEdit('medicalConditions', 'وضعیت سلامت', 'موارد مرتبط با سوابق بیماری و شرایط پزشکی را انتخاب کنید', { list: rawProfile.medicalConditions || [], otherText: rawProfile.medicalConditionsOther || '' }, 15)}
+        />
+        <Row
+          icon="pill"
+          iconTint="var(--indigo, #6366F1)"
+          title="داروها"
+          value={formatMedicationsSummary(rawProfile.medications, rawProfile.medicationsOther)}
+          accessory="chevron"
+          onClick={() => openEdit('medications', 'داروها', 'داروهای مصرفی مداوم یا در حال مصرف را انتخاب کنید', { list: rawProfile.medications || [], otherText: rawProfile.medicationsOther || '' }, 16)}
         />
       </Section>
 

@@ -10,6 +10,7 @@ export default function StepsActivityCard({
   distanceMeters = 5200,
   activeMinutes = 48,
   hasData = steps != null,
+  emptyMessage,
   onClick
 }) {
   const isFa = baseLang(getLang()) === 'fa'
@@ -67,7 +68,7 @@ export default function StepsActivityCard({
                 ? (isFa
                     ? `${toPersianDigits(steps.toLocaleString())} از ${toPersianDigits(goal.toLocaleString())} گام هدف`
                     : `${steps.toLocaleString()} / ${goal.toLocaleString()} steps`)
-                : (isFa ? 'هنوز داده‌ای ثبت نشده است' : 'No steps recorded today')}
+                : (emptyMessage ?? (isFa ? 'هنوز داده‌ای ثبت نشده است' : 'No steps recorded today'))}
             </div>
           </div>
         </div>

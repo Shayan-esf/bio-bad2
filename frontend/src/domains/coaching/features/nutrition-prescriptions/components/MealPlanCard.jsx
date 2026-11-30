@@ -20,6 +20,7 @@ export default function MealPlanCard({
   onAutoBalance,
   onOpenFoodPicker,
   onOpenCustomFood,
+  onOpenRecipePicker,
   onScaleItemPortion,
   onRemoveFoodFromMeal,
   onOpenSubstitutes,
@@ -38,6 +39,7 @@ export default function MealPlanCard({
     { key: 'copy', icon: 'copy', label: 'کپی وعده', title: 'کپی این وعده به سایر روزها یا سایر وعده‌ها', run: () => onCopyMeal(category.key) },
     { key: 'balance', icon: 'sparkles', label: 'چینش خودکار', title: 'چینش خودکار هوشمند پروتئین و کربو این وعده', run: () => onAutoBalance(category.key) },
     { key: 'custom', icon: 'pencil', label: 'غذای دستی', title: 'افزودن دستی غذای دلخواه با کالری و ماکروها', run: () => onOpenCustomFood(category.key) },
+    ...(onOpenRecipePicker ? [{ key: 'recipe', icon: 'book', label: 'دستور پخت', title: 'افزودن از دستورهای پخت سالم یا اختصاصی مربی', run: () => onOpenRecipePicker(category.key) }] : []),
   ]
 
   return (

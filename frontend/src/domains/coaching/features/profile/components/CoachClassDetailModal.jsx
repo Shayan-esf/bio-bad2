@@ -1,3 +1,4 @@
+import { publicMediaUrl } from '@shared/api/public-media-url.js'
 import React from 'react'
 import Icon from '@shared/ui/Icon.jsx'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
@@ -61,7 +62,7 @@ export function CoachClassDetailModal({
         <div className="flex items-center gap-2 mt-2 text-xs text-slate-600 dark:text-stone-400">
           {classItem.coachAvatar ? (
             <img
-              src={classItem.coachAvatar}
+              src={publicMediaUrl(classItem.coachAvatar)}
               alt={classItem.coachName}
               className="w-5 h-5 rounded-full object-cover"
             />

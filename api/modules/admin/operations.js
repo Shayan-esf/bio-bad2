@@ -2,12 +2,13 @@
    Moved out of server.js unchanged; the dependency bag is assembled by the entry point. */
 import { applyAiProviderEnv, envValue } from '../../kernel/config.js';
 import { fetchWithDeadline } from '../../kernel/http.js';
+import { applyBackupImport, exportBackup, planBackupImport } from './backup.js';
 
 export function adminOperationsRoutes({
   DATA, INVITE_ONLY, MEDIA, audit, auditKeep,
-  auditLines, auditLog, db, dbStore, fs,
+  auditLines, auditLog, atomicWrite, db, dbStore, fs, invalidateStateCache,
   json, path, readBody, readState, requireAdmin,
-  saveDb, assistantCircuitBreaker
+  saveDb, stateFile, assistantCircuitBreaker
 }) {
   return {
     // Newest first, paged by id. Not by offset: the log grows at the front of this view, so an
@@ -45,42 +46,29 @@ export function adminOperationsRoutes({
 
     'GET /api/admin/backup/export': async (req, res) => {
       const admin = requireAdmin(req, res, 'backup', 'view'); if (!admin) return;
-      const exportBundle = {
-        meta: {
-          exportedAt: new Date().toISOString(),
-          exportedBy: admin.name,
-          version: '1.0.0',
-          instance: 'BioPad Core'
-        },
-        db: {
-          users: db.users,
-          invites: db.invites,
-          coaches: db.coaches,
-          gyms: db.gyms,
-          announcements: db.announcements,
-          articles: db.articles,
-          exercises: db.exercises || [],
-          systemRoutines: db.systemRoutines || [],
-          coupons: db.coupons || [],
-          subscriptions: db.subscriptions,
-          subscriptionCodes: db.subscriptionCodes,
-          systemConfig: db.systemConfig,
-          aiConfig: db.aiConfig,
-          authMethods: db.authMethods,
-          remarketingRules: db.remarketingRules,
-        },
-        userStates: {},
-      };
-      for (const u of db.users) {
-        exportBundle.userStates[u.id] = readState(u.id);
-      }
-      const dataStr = JSON.stringify(exportBundle, null, 2);
+      const dataStr = JSON.stringify(exportBackup(db, readState, admin), null, 2);
       res.writeHead(200, {
         'Content-Type': 'application/json',
         'Content-Disposition': `attachment; filename="biopod-backup-${Date.now()}.json"`,
       });
       res.end(dataStr);
       audit(req, 'admin.backup.export', { user: admin });
+    },
+
+    'POST /api/admin/backup/import': async (req, res) => {
+      const admin = requireAdmin(req, res, 'backup', 'manage_admins'); if (!admin) return;
+      const bundle = await readBody(req, 50 * 1024 * 1024);
+      const mode = new URL(req.url, 'http://x').searchParams.get('mode');
+      if (mode !== 'preview' && mode !== 'restore') {
+        return json(res, 400, { error: 'Select preview or restore.' });
+      }
+      const plan = planBackupImport(bundle, db, admin);
+      if (!plan) return json(res, 400, { error: 'Invalid or unsupported BioPad backup.' });
+      if (mode === 'restore') {
+        applyBackupImport(plan, { db, fs, path, DATA, dbStore, atomicWrite, stateFile, invalidateStateCache });
+        audit(req, 'admin.backup.import', { user: admin, msg: `users=${plan.summary.users}, states=${plan.summary.states}` });
+      }
+      json(res, 200, { ok: true, ...plan.summary });
     },
 
     'GET /api/admin/system/storage': async (req, res) => {

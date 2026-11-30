@@ -35,11 +35,24 @@ export default function HeroHeader({
             stateTheme={stateTheme}
           />
 
-          <h2 className="text-lg sm:text-[19px] font-black text-[var(--label)] m-0 tracking-tight leading-snug line-clamp-2">
+          <h3 className="m-0 line-clamp-2 text-sm font-extrabold leading-tight text-[var(--label)] sm:text-base">
             {isWeekComplete
               ? (isFa ? 'همه جلسات این هفته انجام شد' : t('All sessions this week completed'))
               : todayName || (isDone ? (isFa ? 'تمرین تکمیل‌شده امروز' : t("Today's Workout")) : isSubstituted ? (isFa ? 'جلسه جایگزین‌شده' : t('Substituted Session')) : (isFa ? 'روز استراحت و ریکاوری' : t('Rest day')))}
-          </h2>
+          </h3>
+          <p className="mt-0.5 text-xs leading-relaxed text-[var(--label-2)]">
+            {isWeekComplete
+              ? (isFa ? 'جلسه‌های ثبت‌شده را در تقویم ببین' : 'Review your logged sessions in the calendar')
+              : isActive
+                ? (isFa ? 'جلسهٔ تمرین در حال اجراست' : 'Your workout is in progress')
+                : isDone
+                  ? (isFa ? 'جلسهٔ امروز در تاریخچهٔ تمرین ثبت شده' : 'Today’s session is saved in your workout history')
+                  : isSubstituted
+                    ? (isFa ? 'برنامهٔ امروز با یک جلسهٔ دیگر جایگزین شده' : 'Today’s plan has been replaced with another session')
+                    : hasPlanned
+                      ? (isFa ? 'جلسهٔ برنامه‌ریزی‌شده برای امروز' : 'Your scheduled session for today')
+                      : (isFa ? 'برای امروز جلسهٔ تمرینی برنامه‌ریزی نشده' : 'No workout is scheduled for today')}
+          </p>
         </div>
       </div>
 

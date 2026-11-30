@@ -1,127 +1,76 @@
-import { useState, useEffect } from 'react'
-import { useNavigate } from 'react-router-dom'
-import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
+import { Link } from 'react-router-dom'
+import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { useStore } from '@store/core/useStore.js'
 import Icon from '@shared/ui/Icon.jsx'
 import CardIcon from '@shared/ui/CardIcon.jsx'
-import {
-  dayNoteOf,
-  withDayNote,
-  ENERGY_LEVELS,
-} from '../../../workout/lib/day-notes.js'
+import { dayNoteOf, withDayNote, ENERGY_LEVELS } from '../../../workout/lib/day-notes.js'
 
 export default function DailyNoteCard({ S, todayISO: iso }) {
   const isFa = baseLang(getLang()) === 'fa'
-  const nav = useNavigate()
   const update = useStore(s => s.update)
-
   const note = dayNoteOf(S, iso)
-  const [energy, setEnergy] = useState(note?.energy || null)
+  const energy = note?.energy
+  const selected = ENERGY_LEVELS.find(level => level.val === energy)
+  const number = value => isFa ? toPersianDigits(value) : value
 
-  useEffect(() => {
-    setEnergy(note?.energy || null)
-  }, [note?.energy])
-
-  const handleSelectEnergy = val => {
-    const nextVal = energy === val ? null : val
-    setEnergy(nextVal)
-    const current = note || {}
-    const nextData = {
-      ...current,
-      energy: nextVal,
-    }
-    const hasAny =
-      nextData.energy ||
-      nextData.quality ||
-      (nextData.soreness && nextData.soreness.length > 0) ||
-      (nextData.contextTags && nextData.contextTags.length > 0) ||
-      (nextData.text && nextData.text.trim())
-
+  function selectEnergy(value) {
     update(s => {
-      s.dayNotes = withDayNote(s.dayNotes, iso, hasAny ? nextData : null)
+      const current = dayNoteOf(s, iso)
+      const next = { ...current, energy: current?.energy === value ? null : value }
+      const hasNote = next.energy || next.quality || next.soreness?.length || next.contextTags?.length || next.text?.trim()
+      s.dayNotes = withDayNote(s.dayNotes, iso, hasNote ? next : null)
     })
   }
 
-  const selectedEnergyObj = energy ? ENERGY_LEVELS.find(e => e.val === energy) : null
-
   return (
-    <section
-      data-tone="purple"
-      className="card purple mb-4 p-4 rounded-2xl bg-[var(--surface)] border border-purple-500/20 dark:border-purple-400/20 shadow-xs relative overflow-hidden backdrop-blur-xs transition-all flex flex-col gap-3.5"
-    >
-      {/* 1. Header with direct link to full page and reversed detail icon */}
-      <div className="card-header m-0 flex items-center justify-between gap-2.5">
-        <div
-          onClick={() => nav('/daily-note')}
-          className="card-title-wrap flex items-center gap-2.5 min-w-0 cursor-pointer group"
-          title={isFa ? 'مشاهده صفحه اختصاصی یادداشت و تاریخچه' : t('View details')}
-        >
-          <CardIcon name="note" tone="purple" size="md" className="group-hover:scale-105 transition-transform" />
-          <div className="card-title-text min-w-0">
-            <b className="group-hover:text-purple-600 dark:group-hover:text-purple-400 transition-colors">
-              {isFa ? 'یادداشت و حس‌وحال روز' : t('Daily Mood & Notes')}
-            </b>
-            <span>
-              {selectedEnergyObj
-                ? (isFa ? `امتیاز انرژی امروز: ${selectedEnergyObj.label}` : selectedEnergyObj.enLabel)
-                : (isFa ? 'ثبت امتیاز انرژی بدنی و وضعیت روز' : t('Rate daily energy and readiness'))}
-            </span>
-          </div>
+    <section data-tone="purple" className="card purple mb-4 p-4" dir={isFa ? 'rtl' : 'ltr'}>
+      <header className="flex items-center gap-2.5">
+        <CardIcon name="note" tone="purple" size="md" />
+        <div className="min-w-0">
+          <h3 className="text-sm font-extrabold text-[var(--label)]">{isFa ? 'یادداشت و حس‌وحال روز' : 'Daily Mood & Notes'}</h3>
+          <p className="mt-0.5 text-xs leading-relaxed text-[var(--label-2)]">
+            {note?.text?.trim()
+              ? (isFa ? 'یادداشت امروز ثبت شده' : 'Today’s note is saved')
+              : (isFa ? 'ثبت انرژی و یادداشت کوتاه امروز' : 'Log your energy and a short note')}
+          </p>
         </div>
+      </header>
 
-        <button
-          type="button"
-          onClick={() => nav('/daily-note')}
-          className="w-8 h-8 rounded-xl bg-[var(--surface-2)] hover:bg-[var(--surface-3)] text-[var(--label-2)] hover:text-[var(--label)] border border-black/5 dark:border-white/5 flex items-center justify-center transition-colors cursor-pointer shrink-0"
-          title={isFa ? 'مشاهده صفحه اختصاصی یادداشت و تاریخچه' : t('View full page')}
-          aria-label={t('View details')}
-        >
-          <Icon name={isFa ? 'chevronLeft' : 'chevronRight'} style={{ fontSize: 13 }} />
-        </button>
-      </div>
-
-      {/* 2. Direct 1-5 Score Picker */}
-      <div className="flex flex-col gap-1.5">
-        <div className="flex items-center justify-between text-xs">
-          <span className="font-bold text-[var(--label-2)]">
-            {isFa ? 'امتیاز انرژی و نشاط بدنی امروز' : t('Energy Score')}
+      <div role="group" aria-label={isFa ? 'امتیاز انرژی امروز' : 'Today’s energy score'} className="mt-3 min-w-0 rounded-2xl bg-violet-500/[0.06] p-3">
+        <div className="mb-2 flex flex-wrap items-baseline justify-between gap-x-2 gap-y-1">
+          <p className="text-xs font-bold text-[var(--label)]">
+            {isFa ? 'امروز چقدر انرژی داری؟' : 'How is your energy today?'}
+          </p>
+          <span role="status" className="text-xs font-semibold text-violet-700 dark:text-violet-300">
+            {selected && (isFa ? `ثبت شد: ${selected.label}` : `Saved: ${selected.enLabel}`)}
           </span>
-          {selectedEnergyObj && (
-            <span className="text-[11px] font-black text-purple-600 dark:text-purple-400">
-              {isFa ? selectedEnergyObj.label : selectedEnergyObj.enLabel}
-            </span>
-          )}
         </div>
-
         <div className="grid grid-cols-5 gap-1.5">
-          {ENERGY_LEVELS.map(item => {
-            const isSelected = energy === item.val
-            return (
-              <button
-                key={item.val}
-                type="button"
-                onClick={() => handleSelectEnergy(item.val)}
-                className={`py-2.5 px-1 rounded-xl border flex flex-col items-center justify-center gap-1 transition-all cursor-pointer active:scale-95 select-none ${
-                  isSelected
-                    ? 'bg-purple-600 text-white border-purple-600 shadow-xs shadow-purple-600/30'
-                    : 'bg-[var(--surface-2)]/70 hover:bg-[var(--surface-3)] text-[var(--label)] border-black/5 dark:border-white/5'
-                }`}
-                title={isFa ? item.label : item.enLabel}
-              >
-                <Icon
-                  name={item.icon}
-                  style={{ fontSize: 13 }}
-                  className={isSelected ? 'text-white' : 'text-[var(--label-3)]'}
-                />
-                <span className={`text-[12px] font-black tabular-nums leading-none ${isSelected ? 'text-white' : 'text-[var(--label)]'}`}>
-                  {isFa ? toPersianDigits(item.val) : item.val}
-                </span>
-              </button>
-            )
-          })}
+          {[...ENERGY_LEVELS].reverse().map(level => (
+            <button
+              key={level.val}
+              type="button"
+              onClick={() => selectEnergy(level.val)}
+              aria-label={`${number(level.val)}، ${isFa ? level.label : level.enLabel}`}
+              aria-pressed={energy === level.val}
+              className="flex min-h-12 cursor-pointer flex-col items-center justify-center gap-1 rounded-xl bg-[var(--surface-1)] text-xs font-extrabold text-[var(--label)] ring-1 ring-violet-500/10 hover:bg-violet-500/15 focus-visible:outline-2 focus-visible:outline-violet-500 aria-pressed:bg-violet-700 aria-pressed:text-white aria-pressed:ring-violet-700"
+            >
+              <Icon name={level.icon} size={15} />
+              {number(level.val)}
+            </button>
+          ))}
+        </div>
+        <div className="mt-2 flex justify-between gap-2 text-xs text-[var(--label-2)]" aria-hidden="true">
+          <span>{isFa ? 'انرژی کم' : 'Low energy'}</span>
+          <span>{isFa ? 'انرژی زیاد' : 'High energy'}</span>
         </div>
       </div>
+
+      <Link to="/daily-note" className="mt-2 flex min-h-11 items-center justify-between gap-2 rounded-xl px-3 text-xs font-extrabold text-violet-800 hover:bg-violet-500/10 focus-visible:outline-2 focus-visible:outline-violet-500 dark:text-violet-200">
+        {isFa ? (note?.text?.trim() ? 'یادداشت و تاریخچه' : 'نوشتن یادداشت') : (note?.text?.trim() ? 'Notes and history' : 'Write a note')}
+        <Icon name={isFa ? 'chevronLeft' : 'chevronRight'} size={15} />
+      </Link>
     </section>
   )
 }

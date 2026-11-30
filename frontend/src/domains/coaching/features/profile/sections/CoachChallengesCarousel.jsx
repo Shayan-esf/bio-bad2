@@ -1,3 +1,4 @@
+import { publicMediaUrl } from '@shared/api/public-media-url.js'
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
@@ -62,7 +63,7 @@ export function CoachChallengesCarousel({ coach, isFa = true }) {
               className="group relative w-[265px] sm:w-[300px] h-[200px] shrink-0 rounded-2xl overflow-hidden cursor-pointer snap-start border border-black/10 dark:border-white/10 shadow-md transition-shadow hover:shadow-xl"
             >
               <img
-                src={ch.image}
+                src={publicMediaUrl(ch.image)}
                 alt={ch.title}
                 loading={idx < 2 ? 'eager' : 'lazy'}
                 className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-105 pointer-events-none"

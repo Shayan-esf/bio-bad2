@@ -22,6 +22,11 @@ export default function IntroSlideContent({ slide, compact = false, wide = false
     >
       <div className="min-w-0">
         <IntroHero slide={slide} tone={tone} compact={compact} />
+        {slide.prompt ? (
+          <p className="mt-3 text-[12px] leading-6 text-[var(--label-2)]" aria-live="polite">
+            {slide.prompt}
+          </p>
+        ) : null}
         {children ? <div className="mt-4">{children}</div> : null}
       </div>
 

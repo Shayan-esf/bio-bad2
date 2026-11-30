@@ -5,40 +5,35 @@ import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 
 export default function BloodOxygenCard({
-  spo2 = 98,
-  minNightSpo2 = 95,
+  spo2 = null,
+  measuredAt = null,
+  minNightSpo2 = null,
   status = 'optimal',
   hasData = spo2 != null,
+  emptyMessage,
   onClick
 }) {
   const isFa = baseLang(getLang()) === 'fa'
+  const recordedAt = measuredAt > 0 ? new Date(measuredAt).toLocaleString(isFa ? 'fa-IR' : undefined, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : null
   const isAvailable = hasData && spo2 != null
 
   const statusConfig = {
     optimal: {
-      label: isFa ? 'اشباع بهینه و عالی' : 'Optimal Saturation',
-      color: '#06B6D4',
       insight: isFa
         ? 'تهویه ریوی عالی و اکسیژن‌رسانی بهینه به بافت‌های عضلانی'
         : 'Optimal pulmonary ventilation and tissue oxygenation'
     },
     normal: {
-      label: isFa ? 'نرمال و طبیعی' : 'Normal',
-      color: '#10B981',
       insight: isFa
         ? 'سطح اشباع اکسیژن در محدوده طبیعی و پایدار'
         : 'Oxygen saturation stable within normal limits'
     },
     low: {
-      label: isFa ? 'افت اشباع / توجه' : 'Low Saturation',
-      color: '#F59E0B',
       insight: isFa
         ? 'کاهش نسبی سطح اکسیژن؛ بررسی کیفیت تهویه محیط خواب'
         : 'Mild desaturation noted; check room airflow'
     },
   }[status] || {
-    label: isFa ? 'طبیعی' : 'Normal',
-    color: '#06B6D4',
     insight: isFa ? 'سطح اکسیژن خون در وضعیت طبیعی است.' : 'Blood oxygen saturation is normal.'
   }
 
@@ -87,7 +82,8 @@ export default function BloodOxygenCard({
                 ? (isFa
                     ? 'پایش تنفسی روزانه و درصد اشباع اکسیژن مویرگی در خواب'
                     : 'Peripheral capillary oxygen saturation & breathing quality')
-                : (isFa ? 'هنوز داده‌ای ثبت نشده است' : 'No SpO2 recorded today')}
+                : (emptyMessage ?? (isFa ? 'هنوز داده‌ای ثبت نشده است' : 'No SpO₂ measurement available'))}
+              {recordedAt && <div>{recordedAt}</div>}
             </div>
           </div>
         </div>
@@ -157,7 +153,7 @@ export default function BloodOxygenCard({
       <div
         style={{
           display: 'grid',
-          gridTemplateColumns: 'repeat(3, 1fr)',
+          gridTemplateColumns: 'repeat(2, 1fr)',
           gap: 8,
           paddingTop: 10,
           borderTop: '1px solid var(--border)',
@@ -166,7 +162,7 @@ export default function BloodOxygenCard({
       >
         <div style={{ padding: '8px', borderRadius: 12, backgroundColor: 'var(--surface-2)' }}>
           <span style={{ fontSize: 10.5, color: 'var(--label-2)', display: 'block' }}>
-            {isFa ? 'میانگین روز' : 'Average'}
+            {isFa ? 'آخرین نمونه' : 'Latest recorded'}
           </span>
           <span style={{ fontSize: 13, fontWeight: 800, color: isAvailable ? '#06B6D4' : 'var(--label-2)' }}>
             {isAvailable ? `${toPersianDigits(spo2)}٪` : '--'}
@@ -180,14 +176,7 @@ export default function BloodOxygenCard({
             {isAvailable && minNightSpo2 != null ? `${toPersianDigits(minNightSpo2)}٪` : '--'}
           </span>
         </div>
-        <div style={{ padding: '8px', borderRadius: 12, backgroundColor: 'var(--surface-2)' }}>
-          <span style={{ fontSize: 10.5, color: 'var(--label-2)', display: 'block' }}>
-            {isFa ? 'ارزیابی ریوی' : 'Status'}
-          </span>
-          <span style={{ fontSize: 12, fontWeight: 800, color: isAvailable ? statusConfig.color : 'var(--label-2)', textOverflow: 'ellipsis', overflow: 'hidden', whiteSpace: 'nowrap', display: 'block' }}>
-            {isAvailable ? statusConfig.label : '--'}
-          </span>
-        </div>
+
       </div>
     </div>
   )

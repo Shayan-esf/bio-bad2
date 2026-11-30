@@ -1,3 +1,4 @@
+import { publicMediaUrl } from '@shared/api/public-media-url.js'
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import Icon from '@shared/ui/Icon.jsx'
@@ -144,7 +145,7 @@ export default function BentoGallery({
                 </span>
               ) : (
                 <img
-                  src={image.url}
+                  src={publicMediaUrl(image.url)}
                   alt={image.caption || (isFa ? 'تصویر گالری' : 'Gallery photo')}
                   loading="lazy"
                   decoding="async"
@@ -215,7 +216,7 @@ export default function BentoGallery({
                   className={`relative w-20 h-20 sm:w-24 sm:h-24 rounded-xl overflow-hidden shrink-0 border border-[var(--sep)] bg-[var(--surface-card)] cursor-pointer group focus:outline-none focus-visible:ring-2 ${accentRing}`}
                 >
                   <img
-                    src={image.url}
+                    src={publicMediaUrl(image.url)}
                     alt={image.caption || ''}
                     loading="lazy"
                     className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-110"
@@ -296,7 +297,7 @@ export default function BentoGallery({
               )}
 
               <img
-                src={current.url}
+                src={publicMediaUrl(current.url)}
                 alt={current.caption || ''}
                 className="max-w-full max-h-[75vh] object-contain rounded-2xl shadow-2xl"
               />
@@ -342,7 +343,7 @@ export default function BentoGallery({
                           : 'border-white/20 opacity-60 hover:opacity-90'
                       }`}
                     >
-                      <img src={img.url} alt="" className="w-full h-full object-cover" />
+                      <img src={publicMediaUrl(img.url)} alt="" className="w-full h-full object-cover" />
                     </button>
                   )
                 })}

@@ -77,6 +77,7 @@ export function SettingsRoot({
   const isQuestionnaireComplete = Boolean(profile.deepProfileDone || profile.fullAnalysisDone || questionnaireStats.isComplete)
   const ghostCoach = getGhostCoach()
   const isCoach = isCoachUser(user, S)
+  const hasCoachRole = user?.role === 'coach' || user?.role === 'trainer'
   const canSeeCoachCard = Boolean(user?.admin || isCoach || ghostCoach)
   const sub = effectiveSubscription(S?.subscription)
   const allTiers = getActivePlanTiers(S)
@@ -182,11 +183,13 @@ export function SettingsRoot({
           />
 
           {/* Dedicated Coach Card */}
-          <SettingsDedicatedCoachCard
-            profile={profile}
-            openDedicatedCoachSheet={openDedicatedCoachSheet}
-            lang={lang}
-          />
+          {!hasCoachRole && (
+            <SettingsDedicatedCoachCard
+              profile={profile}
+              openDedicatedCoachSheet={openDedicatedCoachSheet}
+              lang={lang}
+            />
+          )}
 
           {/* Coach & Trainees Portal Card */}
           <SettingsTraineesCard
@@ -199,11 +202,13 @@ export function SettingsRoot({
           />
 
           {/* Subscription Card */}
-          <SettingsSubscriptionCard
-            S={S}
-            open={open}
-            lang={lang}
-          />
+          {!hasCoachRole && (
+            <SettingsSubscriptionCard
+              S={S}
+              open={open}
+              lang={lang}
+            />
+          )}
 
           {/* Referral & Rewards Card */}
           <SettingsReferralCard

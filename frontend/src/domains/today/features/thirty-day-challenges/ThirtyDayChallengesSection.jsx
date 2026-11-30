@@ -1,5 +1,6 @@
+import { publicMediaUrl } from '@shared/api/public-media-url.js'
 import React, { useState } from 'react'
-import { motion, AnimatePresence } from 'framer-motion'
+import { AnimatePresence } from 'framer-motion'
 import { useNavigate } from 'react-router-dom'
 import Icon from '@shared/ui/Icon.jsx'
 import CardIcon from '@shared/ui/CardIcon.jsx'
@@ -11,10 +12,6 @@ export default function ThirtyDayChallengesSection({ className = '' }) {
   const nav = useNavigate()
   const [selectedChallenge, setSelectedChallenge] = useState(null)
   const challenges = useThirtyDayChallenges()
-
-  // Every challenge hidden in the admin console takes the section out of Today rather than
-  // leaving an empty carousel behind.
-  if (challenges.length === 0) return null
 
   return (
     <>
@@ -31,46 +28,43 @@ export default function ThirtyDayChallengesSection({ className = '' }) {
               <h3 className="text-sm sm:text-[15px] font-black text-[var(--label)] tracking-tight leading-snug m-0">
                 چالش‌های ۳۰ روزه
               </h3>
-              <p className="text-[11.5px] font-medium text-[var(--label-2)] dark:text-[var(--label-3)] mt-0.5 mb-0 truncate">
-                برنامه‌های آماده چالشی برای تحول ۱ ماهه بدنی
+              <p className="mt-0.5 text-xs leading-relaxed text-[var(--label-2)]">
+                {challenges.length ? 'برنامه‌های تمرینی با زمان‌بندی هفتگی' : 'فعلاً چالشی برای شروع در دسترس نیست'}
               </p>
             </div>
           </div>
 
-          <button
+          {challenges.length > 0 && <button
             type="button"
             onClick={() => nav('/thirty-day-challenges')}
-            className="group inline-flex items-center gap-0.5 text-xs font-bold text-[var(--label-2)] hover:text-[var(--label)] transition-colors cursor-pointer shrink-0 py-1"
-            aria-label="مشاهده چالش‌های ۳۰ روزه"
+            className="group inline-flex min-h-11 items-center gap-1 rounded-xl px-2 text-xs font-bold text-[var(--label-2)] hover:bg-amber-500/10 focus-visible:outline-2 focus-visible:outline-amber-500 cursor-pointer shrink-0"
           >
-            <span>مشاهده</span>
+            <span>همهٔ چالش‌ها</span>
             <Icon
               name="chevronLeft"
               style={{ fontSize: 11 }}
               className="transition-transform group-hover:-translate-x-0.5 opacity-70 group-hover:opacity-100"
             />
-          </button>
+          </button>}
         </div>
 
         {/* Horizontal Scrollable Carousel with Snap */}
-        <div className="relative -mx-4 px-4 sm:mx-0 sm:px-0">
+        {challenges.length > 0 && <div className="relative -mx-4 px-4 sm:mx-0 sm:px-0">
           <div
-            className="flex items-stretch gap-3 overflow-x-auto pb-2 pt-0.5 snap-x snap-mandatory scrollbar-none"
+            className="flex items-stretch gap-3 overflow-x-auto overscroll-x-contain pb-3 pt-1 snap-x snap-mandatory scrollbar-none"
             style={{ WebkitOverflowScrolling: 'touch', scrollbarWidth: 'none' }}
           >
             {challenges.map((ch, idx) => (
-              <motion.div
+              <article
                 key={ch.id}
-                whileTap={{ scale: 0.98 }}
-                onClick={() => setSelectedChallenge(ch)}
-                className="group relative w-[275px] sm:w-[315px] h-[195px] shrink-0 rounded-2xl overflow-hidden cursor-pointer snap-start border border-black/10 dark:border-white/10 shadow-md transition-shadow hover:shadow-xl"
+                className="group relative isolate min-h-[210px] w-[88%] max-w-[315px] shrink-0 snap-start overflow-hidden rounded-2xl bg-slate-900 shadow-sm focus-within:outline-2 focus-within:outline-amber-500"
               >
                 {/* Background Image with Zoom on Hover */}
                 <img
-                  src={ch.image}
-                  alt={ch.title}
+                  src={publicMediaUrl(ch.image)}
+                  alt=""
                   loading={idx < 2 ? 'eager' : 'lazy'}
-                  className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-105 pointer-events-none"
+                  className="absolute inset-0 w-full h-full object-cover motion-safe:transition-transform motion-safe:group-hover:scale-105 pointer-events-none"
                 />
 
                 {/* Dark Gradient Overlay for Maximum Legibility */}
@@ -83,39 +77,32 @@ export default function ThirtyDayChallengesSection({ className = '' }) {
                 />
 
                 {/* Card Content Layout (Flex Column between Top & Bottom) */}
-                <div className="relative z-10 p-3.5 h-full flex flex-col justify-between text-start">
+                <div className="flex min-h-[210px] h-full flex-col gap-6 p-3.5 text-start">
                   {/* Top Badges Row */}
-                  <div className="flex items-center justify-between gap-1.5">
-                    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10.5px] font-black bg-purple-600/85 backdrop-blur-md text-white border border-white/20 shadow-2xs">
-                      <Icon name="sparkles" style={{ fontSize: 11 }} />
-                      <span>{ch.coachName ? 'پیشنهاد مربی' : 'چالش VIP پریمیوم'}</span>
+                  <div className="relative flex flex-wrap items-center gap-1.5">
+                    <span className="rounded-lg bg-black/70 px-2 py-1 text-xs font-bold text-white">
+                      {Number(ch.price) > 0 ? `${Number(ch.price).toLocaleString('fa-IR')} تومان` : 'رایگان'}
                     </span>
-
-                    <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-bold bg-white/20 backdrop-blur-md text-white border border-white/10">
-                      {ch.badge}
-                    </span>
+                    {ch.coachName && <span className="rounded-lg bg-black/70 px-2 py-1 text-xs text-white">{ch.coachName}</span>}
                   </div>
 
                   {/* Bottom Text & Meta Row */}
-                  <div className="space-y-1.5">
-                    <div className="flex items-center justify-between gap-2 text-[10.5px] font-bold text-sky-300 drop-shadow-xs">
+                  <div className="mt-auto space-y-1.5">
+                    <div className="relative text-xs font-bold text-sky-200">
                       <span className="truncate">{ch.categoryLabel}</span>
-                      <span className="shrink-0 text-emerald-300">
-                        {Number(ch.price) > 0 ? `${toPersianDigits(Number(ch.price))} تومان` : 'رایگان'}
-                      </span>
                     </div>
 
-                    <h4 className="text-sm sm:text-[15px] font-black text-white leading-snug drop-shadow-sm line-clamp-1 m-0">
+                    <h4 className="relative text-sm sm:text-[15px] font-black text-white leading-snug drop-shadow-sm line-clamp-2 m-0">
                       {ch.title}
                     </h4>
 
-                    <p className="text-[11px] text-white/80 line-clamp-1 leading-normal m-0 font-medium">
+                    <p className="relative text-xs text-white/85 line-clamp-2 leading-normal m-0 font-medium">
                       {ch.subtitle}
                     </p>
 
                     {/* Metadata Badges */}
-                    <div className="flex items-center justify-between pt-1 text-[10.5px] font-bold text-white/90 border-t border-white/15">
-                      <div className="flex items-center gap-2">
+                    <div className="flex flex-wrap items-center justify-between gap-x-2 border-t border-white/15 text-xs font-bold text-white/90">
+                      <div className="relative flex flex-wrap items-center gap-x-2 gap-y-1">
                         <span className="flex items-center gap-1">
                           <Icon name="calendar" style={{ fontSize: 11 }} className="text-sky-300" />
                           <span>{toPersianDigits(ch.daysPerWeek)} روز/هفته</span>
@@ -127,17 +114,17 @@ export default function ThirtyDayChallengesSection({ className = '' }) {
                         </span>
                       </div>
 
-                      <span className="inline-flex items-center gap-1 text-sky-300 font-extrabold text-[10px]">
-                        <span>مشاهده</span>
+                      <button type="button" onClick={() => setSelectedChallenge(ch)} aria-label={`جزئیات چالش ${ch.title}`} className="inline-flex min-h-11 cursor-pointer items-center gap-1 text-xs font-extrabold text-sky-200 after:absolute after:inset-0 focus-visible:outline-none">
+                        <span>جزئیات چالش</span>
                         <Icon name="chevronLeft" style={{ fontSize: 10 }} />
-                      </span>
+                      </button>
                     </div>
                   </div>
                 </div>
-              </motion.div>
+              </article>
             ))}
           </div>
-        </div>
+        </div>}
       </section>
 
       {/* Presentation first; joining opens the day-by-day plan */}

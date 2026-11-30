@@ -1,3 +1,4 @@
+import { publicMediaUrl } from '@shared/api/public-media-url.js'
 import React, { useState, useMemo } from 'react'
 import { useNavigate, useParams, Link } from 'react-router-dom'
 import SubPageHeader from '@shared/ui/SubPageHeader.jsx'
@@ -272,7 +273,7 @@ export default function CoachCaseStudiesView() {
                     {/* Before Photo */}
                     <div className="relative h-full overflow-hidden">
                       <img
-                        src={cs.beforePhoto}
+                        src={publicMediaUrl(cs.beforePhoto)}
                         alt={`${cs.traineeName || ''} قبل`}
                         className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                         loading="lazy"
@@ -285,7 +286,7 @@ export default function CoachCaseStudiesView() {
                     {/* After Photo */}
                     <div className="relative h-full overflow-hidden">
                       <img
-                        src={cs.afterPhoto}
+                        src={publicMediaUrl(cs.afterPhoto)}
                         alt={`${cs.traineeName || ''} بعد`}
                         className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                         loading="lazy"

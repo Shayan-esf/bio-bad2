@@ -81,7 +81,7 @@ export default function StreakDetailSheet({ isOpen, onClose, streakData }) {
                 <span>
                   {isFa
                     ? 'به دلیل فاصله استراحت، سپر فریز این ماه فعال شده تا زنجیره پیشرفت شما نسوزد.'
-                    : 'A monthly freeze is currently protecting your streak during your rest period.'}
+                    : 'A freeze is currently protecting your session streak.'}
                 </span>
               </div>
             </div>
@@ -135,7 +135,7 @@ export default function StreakDetailSheet({ isOpen, onClose, streakData }) {
             </div>
 
             {/* Monthly Freeze Balance */}
-            <div className="p-3 rounded-2xl bg-[var(--surface-2)]/80 border border-black/5 dark:border-white/5 flex flex-col items-center text-center">
+            {sessionStreak > 0 && <div className="p-3 rounded-2xl bg-[var(--surface-2)]/80 border border-black/5 dark:border-white/5 flex flex-col items-center text-center">
               <span className="text-[10px] font-bold text-[var(--label-3)] mb-1">
                 {isFa ? 'سپر فریز' : t('Freeze Shield')}
               </span>
@@ -143,25 +143,25 @@ export default function StreakDetailSheet({ isOpen, onClose, streakData }) {
                 {isFa ? toPersianDigits(freezesRemainingThisMonth) : freezesRemainingThisMonth}
               </span>
               <span className="text-[9.5px] text-[var(--label-3)] mt-0.5">
-                {isFa ? 'از ۲ سهمیه ماهانه' : t('Available')}
+                {isFa ? 'از ۲ سهمیه پیوستگی' : t('Available')}
               </span>
-            </div>
+            </div>}
           </div>
 
           {/* 3. Freeze Shield Explanation Banner */}
-          <div className="p-3.5 rounded-2xl bg-gradient-to-br from-cyan-500/[0.08] via-[var(--surface-2)] to-[var(--surface-2)] border border-cyan-500/20 mb-4 flex items-start gap-2.5">
+          {sessionStreak > 0 && <div className="p-3.5 rounded-2xl bg-gradient-to-br from-cyan-500/[0.08] via-[var(--surface-2)] to-[var(--surface-2)] border border-cyan-500/20 mb-4 flex items-start gap-2.5">
             <span className="text-cyan-500 mt-0.5 shrink-0">
               <Icon name="shield" style={{ fontSize: 16 }} />
             </span>
             <div className="text-xs text-[var(--label-2)] leading-relaxed">
               <span className="font-bold text-[var(--label)] block mb-0.5">
-                {isFa ? 'مکانیزم بازه ماهانه و سپر فریز (Streak Freeze):' : t('Monthly Streak Freeze:')}
+                {isFa ? 'فریز پیوستگی' : t('Streak Freeze')}
               </span>
               {isFa
-                ? 'بازه پیوستگی و فریزها یک‌ماهه است. اول هر ماه ۲ سهمیه فریز ریست و فول می‌شود تا زنجیره پیشرفت شما در مواقع استراحت، سفر کاری یا بیماری به طور خودکار محافظت گردد.'
-                : t('Streak continuity and freezes run on a 1-month cycle. Every month 2 freeze shields reset to full to protect your streak.')}
+                ? 'با شروع پیوستگی، دو فریز برای جلسه‌های بعدی دارید. اگر پس از مصرف فریزها ادامه ندهید، پیوستگی از جلسهٔ بعدی دوباره شروع می‌شود.'
+                : t('Each new streak starts with two freezes for upcoming missed sessions.')}
             </div>
-          </div>
+          </div>}
 
           {/* 4. Recent Session Continuity Chain */}
           {recentSessionChain.length > 0 && (

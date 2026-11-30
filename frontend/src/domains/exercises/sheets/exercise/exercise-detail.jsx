@@ -130,7 +130,7 @@ export function detailTags(ex) {
   return out
 }
 
-export function ExerciseDetail({ ex, close }) {
+export function ExerciseDetail({ ex, close, routineSpecs }) {
   useLang() // the description and steps arrive in their own chunk the first time a sheet asks
   const isFa = baseLang(getLang()) === 'fa'
   const st = useStore(s => s.S)
@@ -210,6 +210,19 @@ export function ExerciseDetail({ ex, close }) {
       </button>
     </div>
 
+    {routineSpecs?.length > 0 && (
+      <section className="my-3 rounded-2xl bg-[var(--surface-2)] p-3">
+        <h4 className="mb-2 text-xs font-bold">{isFa ? 'مشخصات حرکت در این برنامه' : 'In this routine'}</h4>
+        <dl className="flex flex-wrap gap-x-5 gap-y-2">
+          {routineSpecs.map(({ label, value }) => (
+            <div key={label}>
+              <dt className="text-xs text-[var(--label-2)]">{label}</dt>
+              <dd className="m-0 text-sm font-bold tabular-nums"><bdi>{value}</bdi></dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+    )}
     <Media ex={ex} />
 
     <div className="exdetail-tags">
@@ -506,7 +519,7 @@ export function ExerciseDetail({ ex, close }) {
   </>
 }
 
-export const exerciseDetailSheet = ex => ui().openSheet(close => <ExerciseDetail ex={ex} close={close} />)
+export const exerciseDetailSheet = (ex, routineSpecs) => ui().openSheet(close => <ExerciseDetail ex={ex} close={close} routineSpecs={routineSpecs} />)
 
 export function ExerciseHistory({ exId }) {
   const st = useStore(s => s.S)

@@ -1,3 +1,4 @@
+import { publicMediaUrl } from '@shared/api/public-media-url.js'
 import React from 'react'
 import { useNavigate } from 'react-router-dom'
 import Icon from '@shared/ui/Icon.jsx'
@@ -292,7 +293,7 @@ export default function CoachesListPanel({
                         >
                           {c.photoUrl ? (
                             <img
-                              src={c.photoUrl}
+                              src={publicMediaUrl(c.photoUrl)}
                               alt={c.name}
                               style={{ width: '100%', height: '100%', objectFit: 'cover' }}
                             />

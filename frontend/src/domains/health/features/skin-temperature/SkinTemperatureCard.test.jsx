@@ -35,7 +35,7 @@ describe('SkinTemperatureCard', () => {
     const text = host.textContent
     expect(text).toContain('+۰.۳') // delta
     expect(text).toContain('۳۶.۵°C') // baseline
-    expect(text).toContain('پایدار و نرمال')
+    expect(text).toContain('تغییرات دمای پوست')
     expect(text).toContain('دمای شب')
   })
 
@@ -48,7 +48,7 @@ describe('SkinTemperatureCard', () => {
         />
       )
     })
-    expect(host.textContent).toContain('افزایش دما / التهاب')
+    expect(host.textContent).not.toContain('وضعیت حرارتی')
   })
 
   it('triggers onClick handler on details button and container click', () => {

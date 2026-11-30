@@ -180,6 +180,7 @@ export default function CoachProfileInfoTab({
       <CoachPortraitPhotoUploader
         photoUrl={photoUrl}
         setPhotoUrl={setPhotoUrl}
+        crop
         toast={toast}
         title="عکس پروفایل مربی (کاور صفحه)"
         hint="این تصویر کاور و تصویر اصلی صفحه عمومی پروفایل شماست."

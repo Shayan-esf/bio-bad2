@@ -121,8 +121,14 @@ export function coachManagementRoutes({
           const doc = loadCheckinStore(t.id);
           const pendingCheckins = (doc?.checkins || []).filter(c => c.status === 'pending_review');
           const latestCheckin = doc?.checkins?.[0] || null;
+          let temptations = t.temptations || null;
+          try {
+            const traineeState = readState(t.userId || t.id);
+            if (traineeState?.temptations) temptations = traineeState.temptations;
+          } catch {}
           return {
             ...t,
+            temptations,
             hasPendingCheckin: pendingCheckins.length > 0,
             pendingCheckinCount: pendingCheckins.length,
             latestCheckin: latestCheckin ? {

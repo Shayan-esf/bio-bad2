@@ -5,22 +5,22 @@ import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 
 export default function SkinTemperatureCard({
-  deltaCelsius = 0.2,
-  baselineCelsius = 36.6,
+  deltaCelsius = null,
+  baselineCelsius = null,
   status = 'stable',
-  hasData = deltaCelsius != null,
+  hasData = deltaCelsius != null || baselineCelsius != null,
+  emptyMessage,
   onClick
 }) {
   const isFa = baseLang(getLang()) === 'fa'
-  const isAvailable = hasData && deltaCelsius != null
+  const isAvailable = hasData && (deltaCelsius != null || baselineCelsius != null)
   const isElevated = isAvailable && deltaCelsius > 0.5
   const isDrop = isAvailable && deltaCelsius < -0.5
   const sign = isAvailable && deltaCelsius > 0 ? '+' : ''
-  const nightTemp = isAvailable && baselineCelsius != null ? baselineCelsius + deltaCelsius : null
+  const nightTemp = isAvailable && baselineCelsius != null && deltaCelsius != null ? baselineCelsius + deltaCelsius : null
 
   const statusConfig = isElevated
     ? {
-        label: isFa ? 'افزایش دما / التهاب' : 'Elevated Temp',
         color: '#F59E0B',
         insight: isFa
           ? 'افزایش دمای شبانه؛ احتمال التهاب عضلانی یا فشار تمرینی'
@@ -28,14 +28,12 @@ export default function SkinTemperatureCard({
       }
     : isDrop
     ? {
-        label: isFa ? 'کاهش دما نسبت به پایه' : 'Lower Than Baseline',
         color: '#0284C7',
         insight: isFa
           ? 'راندمان مناسب خنک‌سازی فیزیولوژیک در فاز عمیق خواب'
           : 'Effective circadian cooling during deep sleep'
       }
     : {
-        label: isFa ? 'پایدار و نرمال' : 'Stable & Normal',
         color: '#10B981',
         insight: isFa
           ? 'دمای پوست در محدوده پایدار بدون تنش التهابی'
@@ -44,6 +42,8 @@ export default function SkinTemperatureCard({
 
   const insightText = !isAvailable
     ? (isFa ? 'داده‌های دمای پوست حین خواب شبانه و ریکاوری توسط سنسور حرارتی ساعت ثبت می‌شوند' : 'Nightly wrist skin temperature telemetry recorded during sleep')
+    : deltaCelsius == null
+    ? (isFa ? 'دمای پایه ثبت شده، اما نمونه‌ای از تغییر دما موجود نیست' : 'Baseline recorded. No temperature change sample available.')
     : statusConfig.insight
 
   return (
@@ -80,7 +80,7 @@ export default function SkinTemperatureCard({
                 letterSpacing: '-0.02em',
               }}
             >
-              {isFa ? 'دمای شبانه پوست' : 'Nightly Skin Temperature'}
+              {isFa ? 'تغییرات دمای پوست' : 'Skin Temperature Changes'}
             </h3>
             <div className="muted small" style={{ fontSize: 11.5, marginTop: 2 }}>
               {isAvailable
@@ -128,7 +128,7 @@ export default function SkinTemperatureCard({
                 lineHeight: 1.1,
               }}
             >
-              {isAvailable ? `${sign}${toPersianDigits(deltaCelsius.toFixed(1))}` : '--'}
+              {isAvailable && deltaCelsius != null ? `${sign}${toPersianDigits(deltaCelsius.toFixed(1))}` : '--'}
             </span>
             <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--label-2)' }}>
               °C {isFa ? 'انحراف نسبت به پایه' : 'vs baseline'}
@@ -146,7 +146,7 @@ export default function SkinTemperatureCard({
               textOverflow: 'ellipsis',
             }}
           >
-            {insightText}
+            {isAvailable ? insightText : emptyMessage ?? insightText}
           </div>
         </div>
 
@@ -157,7 +157,7 @@ export default function SkinTemperatureCard({
       <div
         style={{
           display: 'grid',
-          gridTemplateColumns: 'repeat(3, 1fr)',
+          gridTemplateColumns: 'repeat(2, 1fr)',
           gap: 8,
           paddingTop: 10,
           borderTop: '1px solid var(--border)',
@@ -177,17 +177,10 @@ export default function SkinTemperatureCard({
             {isFa ? 'انحراف شبانه' : 'Daily Delta'}
           </span>
           <span style={{ fontSize: 13, fontWeight: 800, color: isAvailable ? statusConfig.color : 'var(--label-2)' }}>
-            {isAvailable ? `${sign}${toPersianDigits(deltaCelsius.toFixed(1))}°C` : '--'}
+            {isAvailable && deltaCelsius != null ? `${sign}${toPersianDigits(deltaCelsius.toFixed(1))}°C` : '--'}
           </span>
         </div>
-        <div style={{ padding: '8px', borderRadius: 12, backgroundColor: 'var(--surface-2)' }}>
-          <span style={{ fontSize: 10.5, color: 'var(--label-2)', display: 'block' }}>
-            {isFa ? 'پایداری حرارتی' : 'Thermal State'}
-          </span>
-          <span style={{ fontSize: 12, fontWeight: 800, color: isAvailable ? statusConfig.color : 'var(--label-2)', textOverflow: 'ellipsis', overflow: 'hidden', whiteSpace: 'nowrap', display: 'block' }}>
-            {isAvailable ? statusConfig.label : '--'}
-          </span>
-        </div>
+
       </div>
     </div>
   )

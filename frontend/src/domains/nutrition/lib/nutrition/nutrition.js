@@ -203,8 +203,16 @@ export function calcDailyProteinTarget(S) {
   return Math.round(targets.manualProtein || 160)
 }
 
+// Nutrient content per catalog serving. Protein values are estimates.
+const ROUTINE_NUTRIENTS = new Map([
+  ['whey_protein', { proteinGrams: 24 }],
+  ['casein_protein', { proteinGrams: 24 }],
+  ['whey_isolate', { proteinGrams: 27 }],
+  ['creatine_monohydrate', { creatineGrams: 5 }],
+])
+
 /**
- * Retrieves the day log for a given ISO date string.
+ * Combines manually logged intake with servings checked off in the routine.
  */
 export function getNutritionDayLog(S, iso) {
   const day = S?.nutrition?.logs?.[iso]
@@ -218,11 +226,20 @@ export function getNutritionDayLog(S, iso) {
     }
   }
 
+  const medicalSupplements = Array.isArray(day.medicalSupplements) ? day.medicalSupplements : []
+  let protein = Number.isFinite(day.protein) ? Math.max(0, day.protein) : 0
+  let creatine = Number.isFinite(day.creatine) ? Math.max(0, day.creatine) : 0
+  for (const id of new Set(medicalSupplements)) {
+    const serving = ROUTINE_NUTRIENTS.get(id)
+    protein += serving?.proteinGrams || 0
+    creatine += serving?.creatineGrams || 0
+  }
+
   return {
-    protein: Number.isFinite(day.protein) ? Math.max(0, day.protein) : 0,
-    creatine: Number.isFinite(day.creatine) ? Math.max(0, day.creatine) : 0,
+    protein: Math.round(protein * 10) / 10,
+    creatine: Math.round(creatine * 10) / 10,
     vitamins: Array.isArray(day.vitamins) ? day.vitamins : [],
-    medicalSupplements: Array.isArray(day.medicalSupplements) ? day.medicalSupplements : [],
+    medicalSupplements,
     entries: Array.isArray(day.entries) ? day.entries : [],
     _ts: day._ts || undefined,
   }
@@ -380,7 +397,7 @@ export function toggleActiveMedicalSupplement(nutritionState, supplementId) {
  * Calculates analytics across the given range of days ending at endIso.
  */
 export function calcNutritionStats(nutritionState, targetProtein, endIso, rangeDays = 30) {
-  const logs = nutritionState?.logs || {}
+  const state = { nutrition: nutritionState }
   const target = targetProtein || 160
   const endDate = new Date(endIso + 'T12:00:00')
 
@@ -393,7 +410,7 @@ export function calcNutritionStats(nutritionState, targetProtein, endIso, rangeD
     const d = new Date(endDate)
     d.setDate(endDate.getDate() - i)
     const iso = d.toISOString().slice(0, 10)
-    const entry = logs[iso] || { protein: 0, creatine: 0, vitamins: [] }
+    const entry = getNutritionDayLog(state, iso)
 
     const p = entry.protein || 0
     const c = entry.creatine || 0

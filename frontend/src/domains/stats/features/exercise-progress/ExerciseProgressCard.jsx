@@ -99,7 +99,7 @@ export default function ExerciseProgressCard({ S, workouts = [], onShare }) {
 
   if (!hasData) {
     return (
-      <div className="card card-activity card-spec" {...tappable(() => nav('/'))} style={{ cursor: 'pointer' }}>
+      <div className="card card-activity card-spec trend-widget trend-widget-strength" {...tappable(() => nav('/'))} style={{ cursor: 'pointer' }}>
         {header}
 
         <div className="card-spec-empty">
@@ -129,7 +129,7 @@ export default function ExerciseProgressCard({ S, workouts = [], onShare }) {
 
   return (
     <div
-      className="card card-activity card-spec"
+      className="card card-activity card-spec trend-widget trend-widget-strength"
       {...tappable(() => nav(RECORDS_ROUTE))}
       style={{ cursor: 'pointer' }}
     >
@@ -137,7 +137,7 @@ export default function ExerciseProgressCard({ S, workouts = [], onShare }) {
 
       <div className="card-spec-metric-row">
         <div className="card-spec-metric-val" style={{ display: 'flex', alignItems: 'baseline', gap: 6 }}>
-          <span className="card-spec-num" style={{ fontSize: 26, fontWeight: 800 }}>
+          <span className="card-spec-num">
             {num(records.length)}
           </span>
           <span className="card-spec-unit" style={{ fontSize: 12.5, color: 'var(--label-3)' }}>
@@ -156,22 +156,22 @@ export default function ExerciseProgressCard({ S, workouts = [], onShare }) {
 
       {trend && (
         <div className="flex flex-col gap-1">
-          <div className="flex items-center justify-between gap-2 text-[10.5px] font-bold text-[var(--label-3)]">
-            <span className="truncate">
+          <div className="trend-caption">
+            <span>
               {isFa ? 'روند بیشینه وزنه' : t('Top-set trend')}
               {trendLift !== featured && trendLift ? ` · ${trendLift.name}` : ''}
             </span>
-            {trend.delta > 0 && (
+            {trend.delta !== 0 && (
               <span
-                className="flex-none text-emerald-600 dark:text-emerald-400"
+                className={trend.delta > 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-[var(--label-2)]'}
                 dir="ltr"
                 title={isFa ? 'تغییر نسبت به اولین جلسهٔ این بازه' : 'Change since the first session in range'}
               >
-                ▲ +{num(trend.delta)} {trend.deltaUnit}
+                {trend.delta > 0 ? '↑ +' : '↓ '}{num(trend.delta)} {trend.deltaUnit}
               </span>
             )}
           </div>
-          <ProgressionSparkline values={trend.values} isFa={isFa} />
+          <ProgressionSparkline unit={trend.deltaUnit} values={trend.values} isFa={isFa} />
         </div>
       )}
     </div>

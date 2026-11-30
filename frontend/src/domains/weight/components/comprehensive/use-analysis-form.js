@@ -117,11 +117,25 @@ export function useAnalysisForm({ currentProfile, update }) {
     Array.isArray(currentProfile.injuryZones) ? currentProfile.injuryZones : []
   )
 
-  // 18. Supplements & Recovery
+  // 17b. Medical conditions
+  const [medicalConditions, setMedicalConditions] = useState(
+    Array.isArray(currentProfile.medicalConditions) ? currentProfile.medicalConditions : []
+  )
+  const [medicalConditionsOther, setMedicalConditionsOther] = useState(
+    currentProfile.medicalConditionsOther || ''
+  )
+
+  // 18. Supplements & Medications
   const [supplements, setSupplements] = useState(
     Array.isArray(currentProfile.supplements) && currentProfile.supplements.length
       ? currentProfile.supplements
       : ['whey', 'creatine']
+  )
+  const [medications, setMedications] = useState(
+    Array.isArray(currentProfile.medications) ? currentProfile.medications : []
+  )
+  const [medicationsOther, setMedicationsOther] = useState(
+    currentProfile.medicationsOther || ''
   )
 
   // Calculations
@@ -164,7 +178,7 @@ export function useAnalysisForm({ currentProfile, update }) {
     birthDate, bloodType, biggestChallenge, biggestChallenges, trainingExperience, dailyActivity,
     goal, goals, heightCm, weightKg, targetWeightKg, measurements, wakeTime, sleepTime, dietaryStyle,
     workoutLocation, equipment, workoutDays, sessionDuration, focusMuscles, hasInjuries, injuryZones,
-    supplements,
+    supplements, medicalConditions, medicalConditionsOther, medications, medicationsOther,
   }
 
   // Synchronize filled data to store immediately so settings and biometrics reflect changes in real-time
@@ -184,7 +198,8 @@ export function useAnalysisForm({ currentProfile, update }) {
     occupations, preferredMachines, fullName, gender, mascotName, mascotColor, avatarId, birthDate, bloodType, biggestChallenges,
     trainingExperience, dailyActivity, goals, heightCm, weightKg, targetWeightKg,
     measurements, wakeTime, sleepTime, dietaryStyle, workoutLocation, equipment,
-    workoutDays, sessionDuration, focusMuscles, hasInjuries, injuryZones, supplements
+    workoutDays, sessionDuration, focusMuscles, hasInjuries, injuryZones, supplements,
+    medicalConditions, medicalConditionsOther, medications, medicationsOther
   ])
 
   const fields = {
@@ -206,7 +221,9 @@ export function useAnalysisForm({ currentProfile, update }) {
     muscleTab, setMuscleTab, muscleView, setMuscleView, focusMuscles, setFocusMuscles,
     bodyMapLoad,
     hasInjuries, setHasInjuries, injuryZones, setInjuryZones,
+    medicalConditions, setMedicalConditions, medicalConditionsOther, setMedicalConditionsOther,
     supplements, setSupplements,
+    medications, setMedications, medicationsOther, setMedicationsOther,
     bmiInfo, bmrValue,
     toggleMultiItem, toggleSupplement, toggleMachine,
   }

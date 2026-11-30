@@ -54,6 +54,8 @@ export default function BiometricTimelineChart({
   onPointSelect = null,
   height = 145,
   unit = '',
+  xTickFontSize = 8,
+  tooltipFontSize = 10,
   emptyText = '',
   strokeWidth = '2.2',
   showDots = null,
@@ -63,7 +65,9 @@ export default function BiometricTimelineChart({
   minWidth = 560,            // Minimum width for scrollable canvas
   initialScroll = 'end',     // 'end' | 'start' | 'none'
   scrollRatio = null,        // 0..1 to smoothly position scroll viewport
-  focusRange = null          // { startPct, endPct } interval to bring into view
+  focusRange = null,         // { startPct, endPct } interval to bring into view
+  gapThresholdHours = null,  // Draw a dashed connector instead of a solid line across larger time gaps
+  reverseXAxis = false       // Keep category order but place the first item on the right for RTL ranges
 }) {
   const scrollWrapperRef = useRef(null)
   const containerRef = useRef(null)
@@ -148,6 +152,13 @@ export default function BiometricTimelineChart({
   const scaleRange = Math.max(0.001, maxVal - minVal)
   const valToY = (val) => plotBottom - Math.max(0, Math.min(1, (val - minVal) / scaleRange)) * plotHeight
   const valToX = (pct) => plotLeft + (plotWidth * pct) / 100
+  const tickToX = (tick, index) => {
+    if (typeof tick === 'object' && tick != null && hasXDomain && Number.isFinite(tick.hour)) {
+      const pct = ((tick.hour - xDomain.start) / (xDomain.end - xDomain.start)) * 100
+      return valToX(Math.max(0, Math.min(100, reverseXAxis ? 100 - pct : pct)))
+    }
+    return xTicks.length <= 1 ? (plotLeft + plotRight) / 2 : plotLeft + (plotWidth * (reverseXAxis ? xTicks.length - 1 - index : index)) / (xTicks.length - 1)
+  }
 
   // Map data to plot coordinates
   const hasXDomain = Boolean(
@@ -159,12 +170,14 @@ export default function BiometricTimelineChart({
       const dataObj = typeof d === 'object' ? d : { value: d }
       let x
       if (hasXDomain && Number.isFinite(dataObj.hour)) {
-        const normX = (dataObj.hour - xDomain.start) / (xDomain.end - xDomain.start)
+        const rawNormX = (dataObj.hour - xDomain.start) / (xDomain.end - xDomain.start)
+        const normX = reverseXAxis ? 1 - rawNormX : rawNormX
         x = plotLeft + plotWidth * Math.max(0, Math.min(1, normX))
       } else {
+        const pointIndex = reverseXAxis ? data.length - 1 - i : i
         x = data.length <= 1
           ? (plotLeft + plotRight) / 2
-          : plotLeft + (plotWidth * i) / (data.length - 1)
+          : plotLeft + (plotWidth * pointIndex) / (data.length - 1)
       }
       const val = typeof d === 'number'
         ? d
@@ -173,9 +186,30 @@ export default function BiometricTimelineChart({
       const y = plotBottom - normY * plotHeight
       return { x, y, data: dataObj, index: i, val }
     })
-  }, [data, minVal, scaleRange, plotLeft, plotRight, plotWidth, plotBottom, plotHeight, hasXDomain, xDomain])
+  }, [data, minVal, scaleRange, plotLeft, plotRight, plotWidth, plotBottom, plotHeight, hasXDomain, xDomain, reverseXAxis])
 
   const pathD = useMemo(() => toSmoothPath(coords), [coords])
+
+  const segmentedLine = useMemo(() => {
+    if (gapThresholdHours == null || coords.length < 2) return null
+    const paths = []
+    const gaps = []
+    let run = [coords[0]]
+    for (let index = 1; index < coords.length; index++) {
+      const previous = coords[index - 1]
+      const current = coords[index]
+      const gapHours = Number(current.data.hour) - Number(previous.data.hour)
+      if (Number.isFinite(gapHours) && gapHours > gapThresholdHours) {
+        if (run.length) paths.push(toSmoothPath(run))
+        gaps.push({ from: previous, to: current })
+        run = [current]
+      } else {
+        run.push(current)
+      }
+    }
+    if (run.length) paths.push(toSmoothPath(run))
+    return { paths, gaps }
+  }, [coords, gapThresholdHours])
 
   const baselineY = useMemo(() => {
     if (baseline && baseline.value != null) {
@@ -374,11 +408,12 @@ export default function BiometricTimelineChart({
         {/* 1. Floating Tooltip (Shown on Active Scrubbing/Hover, Pinned to Point) */}
         {hoverTarget && activeVal != null && (
           <div
-            className="absolute -translate-x-1/2 px-2.5 py-1 rounded-lg text-white text-[10px] font-bold shadow-md z-30 pointer-events-none flex items-center gap-1 font-mono whitespace-nowrap transition-all duration-75"
+            className="absolute -translate-x-1/2 px-2.5 py-1 rounded-lg text-white font-bold shadow-md z-30 pointer-events-none flex items-center gap-1 font-mono whitespace-nowrap transition-all duration-75"
             style={{
               left: `${tooltipLeftPx}px`,
               top: `${tooltipTopPx}px`,
-              backgroundColor: activeIsAlert ? alertColor : lineColor
+              backgroundColor: activeIsAlert ? alertColor : lineColor,
+              fontSize: `${tooltipFontSize}px`
             }}
           >
             <span>{activeVal > 0 && unit.includes('°C') ? '+' : ''}{toPersianDigits(displayActiveVal)}{unit}</span>
@@ -483,12 +518,8 @@ export default function BiometricTimelineChart({
 
         {/* Subtle Vertical 1-Hour Dividers & 30-Min Minor Ticks */}
         {xTicks.map((tick, i) => {
-          const x = xTicks.length <= 1
-            ? (plotLeft + plotRight) / 2
-            : plotLeft + (plotWidth * i) / (xTicks.length - 1)
-          const nextX = i < xTicks.length - 1
-            ? plotLeft + (plotWidth * (i + 1)) / (xTicks.length - 1)
-            : null
+          const x = tickToX(tick, i)
+          const nextX = i < xTicks.length - 1 ? tickToX(xTicks[i + 1], i + 1) : null
           const midX = nextX != null ? (x + nextX) / 2 : null
 
           return (
@@ -547,12 +578,23 @@ export default function BiometricTimelineChart({
         ))}
 
         {/* Gradient Area Fill */}
-        {showArea && areaD && (
+        {showArea && areaD && !segmentedLine && (
           <path d={areaD} fill={`url(#${gradientId})`} />
         )}
 
         {/* Main Cubic Spline Line */}
-        {pathD && (
+        {segmentedLine ? segmentedLine.paths.map((segmentPath, index) => (
+          <path
+            key={`line-segment-${index}`}
+            d={segmentPath}
+            fill="none"
+            stroke={alertThreshold != null && typeof alertThreshold === 'number' ? `url(#${gradientId}-threshold)` : lineColor}
+            strokeWidth={strokeWidth}
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            vectorEffect="non-scaling-stroke"
+          />
+        )) : pathD && (
           <path
             d={pathD}
             fill="none"
@@ -563,6 +605,22 @@ export default function BiometricTimelineChart({
             vectorEffect="non-scaling-stroke"
           />
         )}
+
+        {segmentedLine?.gaps.map((gap, index) => (
+          <line
+            key={`missing-data-gap-${index}`}
+            x1={gap.from.x}
+            y1={gap.from.y}
+            x2={gap.to.x}
+            y2={gap.to.y}
+            stroke={lineColor}
+            strokeWidth={strokeWidth}
+            strokeDasharray="4 4"
+            strokeLinecap="round"
+            opacity="0.75"
+            vectorEffect="non-scaling-stroke"
+          />
+        ))}
 
         {/* Custom Child Elements (Event markers, bands, pillars) */}
         {coords.length > 0 && (typeof children === 'function'
@@ -638,20 +696,19 @@ export default function BiometricTimelineChart({
 
         {/* Bottom X-Axis Ticks */}
         {xTicks.map((tick, i) => {
-          const x = xTicks.length <= 1
-            ? (plotLeft + plotRight) / 2
-            : plotLeft + (plotWidth * i) / (xTicks.length - 1)
+          const x = tickToX(tick, i)
+          const label = typeof tick === 'object' && tick != null ? tick.label : tick
           return (
             <text
               key={i}
               x={x}
               y={plotBottom + 15}
-              fontSize="8"
+              fontSize={xTickFontSize}
               fill="#94A3B8"
               textAnchor="middle"
               fontFamily="IRANYekanXFaNum, system-ui, sans-serif"
             >
-              {toPersianDigits(tick)}
+              {toPersianDigits(label)}
             </text>
           )
         })}

@@ -1,6 +1,7 @@
 import { useState, useRef } from 'react'
 
 import { dayRow } from './day-row.jsx'
+import FixedWeekSearch from './FixedWeekSearch.jsx'
 
 import { renderNextUp, renderLoopRows, renderRotationButtons, renderLoopHint, renderFixedDays } from './rotation-view.jsx'
 
@@ -260,64 +261,51 @@ export default function WeeklyScheduleSection({ S, update, nav, mode }) {
   const rotScope = { S, addToSeq, adopt, checkCardio, checkWarmup, dayRow, dayRowScope, editing, expandedRotation, external, extraRoutines, handlePointerDown, handlePointerMove, handlePointerUp, isFa, isLongPressRef, liveQ, loopReorder, nav, nextRoutine, plannedDays, qv, recovery, routineMuscles, routinesById, seq, squircleColor, swipe, takeOut, toggleRotation, update }
   return (
     <div className="flex flex-col gap-3">
-      {/* Modern, Perfectly Balanced Mode Switcher (.plan-mode, .seg, .on for test contracts) */}
-      <div className="plan-mode p-3.5 rounded-3xl bg-[var(--surface)] border border-[var(--sep)] shadow-xs flex flex-col gap-2.5">
-        <div className="flex items-center justify-between gap-2 px-0.5">
-          <div className="flex items-center gap-2 min-w-0">
-            <span className="card-icon-squircle mint flex-none" style={{ width: 28, height: 28, borderRadius: 9 }}>
-              <Icon name={mode === 'rotation' ? 'repeat' : 'calendar'} style={{ fontSize: 13 }} />
-            </span>
-            <span className="font-black text-[var(--label-1)] text-xs truncate">
-              {isFa ? 'نحوه زمان‌بندی برنامه' : t('How you train')}
-            </span>
-          </div>
+      <div className="plan-mode flex flex-col gap-2.5 rounded-2xl bg-[var(--surface)] p-3">
+        <h3 className="m-0 text-sm font-extrabold text-[var(--label-1)]">
+          {isFa ? 'نحوه زمان‌بندی برنامه' : t('How you train')}
+        </h3>
 
-          <span className="text-[11px] font-bold text-blue-600 dark:text-blue-400 bg-blue-500/10 px-2 py-0.5 rounded-full border border-blue-500/20 flex-none">
-            {mode === 'rotation' ? (isFa ? 'چرخه پیوسته' : 'Rotation') : (isFa ? 'روزهای هفته' : 'Fixed Week')}
-          </span>
+        <div
+          className="seg w-full gap-1 !rounded-xl"
+          role="group"
+          aria-label={isFa ? 'نحوه زمان‌بندی برنامه' : t('How you train')}
+        >
+          {[
+            { value: 'week', icon: 'calendar', label: isFa ? 'روزهای ثابت هفته' : 'Fixed Week' },
+            { value: 'rotation', icon: 'repeat', label: isFa ? 'چرخه پیوسته' : 'Rotation' },
+          ].map(option => {
+            const selected = option.value === (mode === 'rotation' ? 'rotation' : 'week')
+            return (
+              <button
+                key={option.value}
+                type="button"
+                aria-pressed={selected}
+                onClick={() => setScheduleMode(option.value)}
+                className={`!min-h-11 cursor-pointer rounded-lg !px-1.5 !text-xs leading-snug focus-visible:outline-2 focus-visible:outline-offset-2 ${
+                  selected ? 'on !bg-[var(--surface)] !font-bold shadow-xs' : ''
+                }`}
+              >
+                <span className="shrink-0" aria-hidden="true">
+                  <Icon name={option.icon} size={14} />
+                </span>
+                <span>{option.label}</span>
+              </button>
+            )
+          })}
         </div>
 
-        {/* Full-width 2-column Segmented Control with .seg and .on */}
-        <div className="seg grid grid-cols-2 p-1 rounded-2xl bg-[var(--surface-2)] border border-[var(--sep)] gap-1 w-full">
-          <button
-            type="button"
-            className={`py-2 px-3 text-xs font-bold rounded-xl transition-all border-0 cursor-pointer flex items-center justify-center gap-1.5 whitespace-nowrap ${
-              mode !== 'rotation'
-                ? 'on bg-[var(--surface)] text-[var(--label-1)] shadow-sm font-black'
-                : 'text-[var(--label-2)] hover:text-[var(--label-1)] bg-transparent'
-            }`}
-            onClick={() => setScheduleMode('week')}
-          >
-            <Icon name="calendar" style={{ fontSize: 12 }} />
-            <span>{isFa ? 'روزهای ثابت هفته' : 'Fixed Week'}</span>
-          </button>
-          <button
-            type="button"
-            className={`py-2 px-3 text-xs font-bold rounded-xl transition-all border-0 cursor-pointer flex items-center justify-center gap-1.5 whitespace-nowrap ${
-              mode === 'rotation'
-                ? 'on bg-[var(--surface)] text-[var(--label-1)] shadow-sm font-black'
-                : 'text-[var(--label-2)] hover:text-[var(--label-1)] bg-transparent'
-            }`}
-            onClick={() => setScheduleMode('rotation')}
-          >
-            <Icon name="repeat" style={{ fontSize: 12 }} />
-            <span>{isFa ? 'الگوی چرخشی مستمر' : 'Rotation'}</span>
-          </button>
-        </div>
-
-        <div className="flex items-center gap-2 p-2 rounded-xl bg-[var(--surface-2)]/50 text-[11px] text-[var(--label-2)] leading-relaxed">
-          <span className="w-1.5 h-1.5 rounded-full bg-blue-500 shrink-0" />
-          <span>
-            {mode === 'rotation'
-              ? (isFa
-                  ? 'روتین‌ها در یک چرخه پیوسته اجرا می‌شوند؛ با غیبت یا تغییر روز، نوبت تمرین بعدی نمی‌سوزد.'
-                  : t('Routines in a loop. Whatever is next stays next until you train it, whatever the day.'))
-              : (isFa
-                  ? 'روتین‌های مشخص در روزهای ثابت هفته (از شنبه تا جمعه) تکرار می‌شوند.'
-                  : t('The same routines on the same weekdays, every week.'))}
-          </span>
-        </div>
+        <p aria-live="polite" className="m-0 px-0.5 text-xs leading-relaxed text-[var(--label-2)]">
+          {mode === 'rotation'
+            ? (isFa
+                ? 'تمرین‌ها به ترتیب پیش می‌روند. اگر یک روز تمرین نکنی، نوبت بعدی حفظ می‌شود.'
+                : t('Routines in a loop. Whatever is next stays next until you train it, whatever the day.'))
+            : (isFa
+                ? 'هر تمرین در روز مشخصی از هفته تکرار می‌شود.'
+                : t('The same routines on the same weekdays, every week.'))}
+        </p>
       </div>
+
 
       {/* Rotation Recovery Notice */}
       {recovery && (
@@ -433,9 +421,7 @@ export default function WeeklyScheduleSection({ S, update, nav, mode }) {
             </span>
           </div>
 
-          <div className="flex flex-col gap-2">
-            {order.map(d => dayRow(d, dayRoutines(d), dayRowScope))}
-          </div>
+          <FixedWeekSearch order={order} dayRoutines={dayRoutines} scope={dayRowScope} />
         </div>
       )}
     </div>

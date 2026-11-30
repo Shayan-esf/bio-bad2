@@ -20,6 +20,7 @@ import { AvatarPickerSheet } from '@domains/companion/index.js'
 import { subscribeMediaStatus, getMediaStatus, pendingRefCount } from '@domains/media/lib/media-owed.js'
 import { syncMedia } from '@domains/media/lib/media-sync.js'
 import { fmtMB, MB } from '@domains/media/lib/media-limits.js'
+import { isCoachUser } from '@domains/coaching/lib/trainer/trainer.js'
 
 export function MediaRow() {
   const S = useStore(s => s.S)
@@ -163,6 +164,12 @@ export function SettingsAccountPage({
       openHealthSheet={openHealthSheet}
       nav={nav}
     />
+
+    {user && isCoachUser(user, S) && <Section title={lang === 'fa' ? 'پنل مربی' : 'Coach panel'}>
+      <Row icon="dumbbell" iconTint="var(--green)" title={lang === 'fa' ? 'مدیریت هنرجویان' : 'Manage trainees'}
+        subtitle={lang === 'fa' ? 'برنامه‌ها، پیگیری‌ها و درخواست‌های هنرجویان' : 'Plans, check-ins and trainee requests'}
+        accessory="chevron" onClick={() => nav('/coach/trainees')} />
+    </Section>}
 
     {user && !DEMO && <ServerSyncSection>
       {MOBILE && <>

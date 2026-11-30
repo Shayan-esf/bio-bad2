@@ -9,8 +9,8 @@ export default function WeekProgressBar({
 }) {
   return (
     plannedPerWeek > 0 && (
-      <div className="mb-3.5 p-2.5 rounded-xl bg-gradient-to-r from-[var(--surface-2)] to-[var(--surface-3)]/40 border border-black/5 dark:border-white/5">
-        <div className="mb-1.5 flex items-center justify-between text-xs">
+      <div className="mb-3.5 rounded-2xl bg-blue-500/[0.07] p-3">
+        <div className="mb-2 flex flex-wrap items-center justify-between gap-x-2 gap-y-1 text-xs">
           <span className="font-semibold text-[var(--label-2)]">
             {isFa ? 'پیشرفت برنامه هفتگی' : t('Weekly Progress')}
           </span>
@@ -20,7 +20,12 @@ export default function WeekProgressBar({
               : `${doneThisWeek} of ${plannedPerWeek} sessions (${weekGoalPct}%)`}
           </span>
         </div>
-        <div className="h-1.5 w-full overflow-hidden rounded-full bg-[var(--surface-3)]">
+        <div
+          role="progressbar"
+          aria-label={isFa ? 'پیشرفت برنامه هفتگی' : 'Weekly Progress'}
+          aria-valuenow={Math.max(0, Math.min(100, weekGoalPct))}
+          className="h-2 w-full overflow-hidden rounded-full bg-blue-950/10 dark:bg-blue-100/15"
+        >
           <div
             className={`h-full rounded-full transition-[width] duration-500 ease-out motion-reduce:transition-none ${
               doneThisWeek >= plannedPerWeek

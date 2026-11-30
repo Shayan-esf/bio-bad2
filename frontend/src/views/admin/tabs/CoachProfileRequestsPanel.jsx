@@ -1,3 +1,4 @@
+import { publicMediaUrl } from '@shared/api/public-media-url.js'
 import React from 'react'
 import Icon from '@shared/ui/Icon.jsx'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
@@ -111,7 +112,7 @@ export default function CoachProfileRequestsPanel({
                         >
                           {ch.photoUrl || req.coachPhotoUrl ? (
                             <img
-                              src={ch.photoUrl || req.coachPhotoUrl}
+                              src={publicMediaUrl(ch.photoUrl || req.coachPhotoUrl)}
                               alt=""
                               style={{ width: '100%', height: '100%', objectFit: 'cover' }}
                             />

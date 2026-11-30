@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useStore } from '@store/core/useStore.js'
 import { useUI } from '@store/ui/useUI.js'
@@ -12,13 +12,14 @@ import { effectiveSubscription } from '@domains/subscription/index.js'
 import { isLocalhost } from '@app/lib/dev-auth.js'
 import { MOBILE } from '@app/lib/mobile.js'
 import HealthConnectModalSheet from '@domains/health/components/HealthConnectModalSheet.jsx'
+import HealthSyncReport from '@domains/health/components/HealthSyncReport.jsx'
+import { readHealthSyncSnapshot } from '@domains/health/platform/health-sync-report.js'
 import HealthSyncHistoryModalSheet from '@domains/health/components/HealthSyncHistoryModalSheet.jsx'
 import HealthTrackerGuideModal from '@domains/health/components/HealthTrackerGuideModal.jsx'
+import HealthConnectWebNoticeModal from '@domains/health/components/HealthConnectWebNoticeModal.jsx'
 import {
   getProviderStatus,
   loadHealthConfig,
-  readProviderAggregates,
-  readProviderVitals,
   HEALTH_PROVIDERS,
 } from '@domains/health/platform/health-provider.js'
 
@@ -102,7 +103,10 @@ export default function HealthView() {
   const [showSettingsSheet, setShowSettingsSheet] = useState(false)
   const [showHistorySheet, setShowHistorySheet] = useState(false)
   const [showGuideModal, setShowGuideModal] = useState(false)
+  const [showWebHealthNotice, setShowWebHealthNotice] = useState(() => !MOBILE)
   const [vitals, setVitals] = useState(null)
+  const [syncReport, setSyncReport] = useState(null)
+  const manualSyncPending = useRef(false)
   const [readHistory, setReadHistory] = useState([])
   const [latestPeriod, setLatestPeriod] = useState(null)
   const [refreshCount, setRefreshCount] = useState(0)
@@ -122,19 +126,29 @@ export default function HealthView() {
       getProviderStatus().catch(() => ({ status: 'unsupported', granted: false })),
       loadHealthConfig().catch(() => ({ on: false, written: {}, at: 0 })),
     ]).then(async ([st, cfg]) => {
-      const [aggs, vit, periods] = st?.provider === HEALTH_PROVIDERS.HEALTH_CONNECT && st.status === 'available' && (st.readGranted ?? st.granted) && cfg?.on
-        ? await Promise.all([readProviderAggregates().catch(() => null), readProviderVitals().catch(() => null),
-          shouldShowWomensCard ? fetchHealthDetailRecords({ date: todayISO(), type: 'menstruation', historyDays: 30 }).catch(() => null) : null])
-        : [null, null, null]
+      const [snapshot, periods] = st?.provider === HEALTH_PROVIDERS.HEALTH_CONNECT && st.status === 'available' && cfg?.on
+        && ((st.readGranted ?? st.granted) || manualSyncPending.current)
+        ? await Promise.all([
+          readHealthSyncSnapshot(st),
+          shouldShowWomensCard ? fetchHealthDetailRecords({ date: todayISO(), type: 'menstruation', historyDays: 30 }).catch(() => null) : null,
+        ])
+        : [null, null]
+      const { aggs, vit, report } = snapshot ?? {}
       if (!mounted) return
       setStatusInfo(st || { status: 'unsupported', granted: false })
       setHealthConfig(cfg || { on: false, written: {}, at: 0 })
       setVitals({ aggs, vit })
+      if (manualSyncPending.current) {
+        manualSyncPending.current = false
+        setSyncReport(report ?? null)
+        if (!report) setShowSettingsSheet(true)
+      }
       setLatestPeriod(periods?.records?.at(-1) ?? null)
       if (aggs || vit) setReadHistory(history => [{ timestamp: Date.now(), sleepSessionsCount: vit?.sleep?.length, heartRateSamplesCount: vit?.heartRate?.length }, ...history].slice(0, 30))
       setLoading(false)
     }).catch(() => {
       if (!mounted) return
+      manualSyncPending.current = false
       setLoading(false)
     })
 
@@ -143,17 +157,35 @@ export default function HealthView() {
 
   const syncing = loading && refreshCount > 0
   const handleManualSync = () => {
+    if (!MOBILE) {
+      setShowWebHealthNotice(true)
+      return
+    }
     if (loading) return
-    if (!isConnected) {
+    if (statusInfo.provider !== HEALTH_PROVIDERS.HEALTH_CONNECT || statusInfo.status !== 'available' || !healthConfig.on) {
       setShowSettingsSheet(true)
       return
     }
+    manualSyncPending.current = true
+    setSyncReport(null)
+    setShowHistorySheet(false)
     setRefreshCount(count => count + 1)
   }
 
   // Derive live or mock fallback metrics via telemetry adapter
   const isConnected = !loading && statusInfo?.provider === HEALTH_PROVIDERS.HEALTH_CONNECT && statusInfo.status === 'available'
     && (statusInfo.readGranted ?? statusInfo.granted) && healthConfig?.on
+  const metricStatus = permission => {
+    if (loading) return isFa ? 'در حال خواندن Health Connect…' : 'Reading Health Connect…'
+    if (statusInfo?.status !== 'available' || !healthConfig?.on) return null
+    if (permission === 'READ_SKIN_TEMPERATURE' && statusInfo.skinTemperatureSupported === false) {
+      return isFa ? 'Health Connect این گوشی از دمای پوست پشتیبانی نمی‌کند' : 'Skin temperature is unavailable on this device'
+    }
+    if (!Array.isArray(statusInfo.grantedPermissions)) return null
+    return statusInfo.grantedPermissions.includes('android.permission.health.' + permission)
+      ? (isFa ? 'نمونه‌ای در بازهٔ خوانده‌شده ثبت نشده است' : 'No device readings in this range')
+      : (isFa ? 'مجوز خواندن این شاخص را در Health Connect فعال کنید' : 'Allow this measurement in Health Connect')
+  }
   const liveTelemetry = resolveHealthTelemetry({
     vitals,
     aggregates: vitals?.aggs,
@@ -173,6 +205,14 @@ export default function HealthView() {
   const handleCardClick = (cardConfig) => {
     if (loading) return
     nav(cardConfig.route, { state: { healthDate: cardConfig.healthDate } })
+  }
+
+  const openHealthSettings = () => {
+    if (!MOBILE) {
+      setShowWebHealthNotice(true)
+      return
+    }
+    setShowSettingsSheet(true)
   }
 
   return (
@@ -204,7 +244,7 @@ export default function HealthView() {
               </button>
               <button
                 type="button"
-                onClick={() => setShowSettingsSheet(true)}
+                onClick={openHealthSettings}
                 className="w-9 h-9 rounded-2xl bg-[var(--surface-2)] hover:bg-[var(--surface-3)] text-[var(--label)] flex items-center justify-center transition-all border border-[var(--border)] active:scale-95 cursor-pointer"
                 title={isFa ? 'تنظیمات سلامت' : 'Health Settings'}
               >
@@ -290,17 +330,20 @@ export default function HealthView() {
           statusInfo={telemetry.syncStatus.statusInfo}
           healthConfig={telemetry.syncStatus.healthConfig}
           onManualSync={handleManualSync}
-          onOpenSettings={() => setShowSettingsSheet(true)}
+          onOpenSettings={openHealthSettings}
           syncing={telemetry.syncStatus.syncing || syncing}
           hasData={telemetry.syncStatus.hasData}
           cardState={!MOBILE && isDevAdmin && devMode !== 'live' ? devMode : null}
-          onClick={() => setShowSettingsSheet(true)}
+          onClick={openHealthSettings}
         />
+
+        <HealthSyncReport report={syncReport} isFa={isFa} />
 
         {/* 1. Steps & Activity Card (تحرک) */}
         {shouldShowCard('health_steps_activity') && (
           <StepsActivityCard
             steps={telemetry.steps.steps}
+            emptyMessage={metricStatus('READ_STEPS')}
             goal={telemetry.steps.goal}
             distanceMeters={telemetry.steps.distanceMeters}
             activeMinutes={telemetry.steps.activeMinutes}
@@ -339,18 +382,6 @@ export default function HealthView() {
           syncing={syncing}
           isChecking={loading || statusInfo?.status === 'checking'}
           provider={statusInfo?.provider || 'health_connect'}
-          onConnect={() => setShowSettingsSheet(true)}
-          onSync={handleManualSync}
-          onAnalyze={telemetry.sleep.date ? () => {
-            const { date, durationMinutes, deepMinutes, remMinutes } = telemetry.sleep
-            const source = statusInfo?.provider === 'healthkit' ? 'Apple Health' : 'Health Connect'
-            const stages = [[isFa ? 'خواب عمیق' : 'Deep', deepMinutes], ['REM', remMinutes]]
-              .filter(([, value]) => value != null).map(([label, value]) => `${label}: ${value}`).join(' · ')
-            const assistantQuestion = isFa
-              ? `خواب ${date} را در کنار خواب‌های اخیر و برنامهٔ تمرینم تحلیل کن. کارت ${source}: ${durationMinutes} دقیقه خواب${stages ? `، مراحل به دقیقه: ${stages}` : ''}.`
-              : `Analyze sleep on ${date} alongside recent sleep and my training plan. ${source} card: ${durationMinutes} minutes of sleep${stages ? `; stages in minutes: ${stages}` : ''}.`
-            nav('/assistant', { state: { assistantQuestion } })
-          } : undefined}
           onClick={() =>
             handleCardClick({
               route: '/sleep',
@@ -372,15 +403,11 @@ export default function HealthView() {
         {(shouldShowCard('health_vitals_heart') || shouldShowCard('health_hrv_recovery')) && (
           <HeartRateCard
             currentBpm={telemetry.heartRate.currentBpm}
-            restingBpm={telemetry.heartRate.restingBpm}
+            measuredAt={telemetry.heartRate.measuredAt}
+            averageBpm={telemetry.heartRate.averageBpm}
             minBpm={telemetry.heartRate.minBpm}
             maxBpm={telemetry.heartRate.maxBpm}
-            status={telemetry.heartRate.status}
-            hrvMs={telemetry.hrv.hrvMs}
-            baselineMs={telemetry.hrv.baselineMs}
-            readinessScore={telemetry.hrv.readinessScore}
-            hasData={telemetry.heartRate.hasData || telemetry.hrv.hasData}
-            telemetrySamples={telemetry.heartRate.samples}
+            hasData={telemetry.heartRate.currentBpm != null}
             onClick={() =>
               handleCardClick({
                 route: '/heart',
@@ -391,11 +418,6 @@ export default function HealthView() {
                 metricValue: telemetry.heartRate.hasData && telemetry.heartRate.currentBpm != null
                   ? `${toPersianDigits(telemetry.heartRate.currentBpm)} BPM`
                   : null,
-                metricSub: telemetry.hrv.hasData && telemetry.hrv.hrvMs != null
-                  ? (isFa
-                      ? `HRV: ${toPersianDigits(telemetry.hrv.hrvMs)} ms · استراحت: ${toPersianDigits(telemetry.heartRate.restingBpm || 58)} BPM`
-                      : `HRV: ${telemetry.hrv.hrvMs} ms · Resting: ${telemetry.heartRate.restingBpm || 58} BPM`)
-                  : null,
               })
             }
           />
@@ -405,6 +427,8 @@ export default function HealthView() {
         {shouldShowCard('health_blood_oxygen') && (
           <BloodOxygenCard
             spo2={telemetry.bloodOxygen.spo2}
+            emptyMessage={metricStatus('READ_OXYGEN_SATURATION')}
+            measuredAt={telemetry.bloodOxygen.measuredAt}
             minNightSpo2={telemetry.bloodOxygen.minNightSpo2}
             status={telemetry.bloodOxygen.status}
             hasData={telemetry.bloodOxygen.hasData}
@@ -432,6 +456,7 @@ export default function HealthView() {
         {shouldShowCard('health_skin_temperature') && (
           <SkinTemperatureCard
             deltaCelsius={telemetry.skinTemperature.deltaCelsius}
+            emptyMessage={metricStatus('READ_SKIN_TEMPERATURE')}
             baselineCelsius={telemetry.skinTemperature.baselineCelsius}
             status={telemetry.skinTemperature.status}
             hasData={telemetry.skinTemperature.hasData}
@@ -439,7 +464,7 @@ export default function HealthView() {
               handleCardClick({
                 route: '/skin-temperature',
                 healthDate: telemetry.skinTemperature.date,
-                label: isFa ? 'دمای شبانه پوست' : 'Nightly Skin Temperature',
+                label: isFa ? 'تغییرات دمای پوست' : 'Skin Temperature Changes',
                 icon: 'thermometer',
                 tone: 'peach',
                 metricValue: telemetry.skinTemperature.hasData && telemetry.skinTemperature.deltaCelsius != null
@@ -491,7 +516,7 @@ export default function HealthView() {
         )}
 
         {/* Blood Pressure & Vascular Telemetry (Gated by Addon) */}
-        {shouldShowCard('health_blood_pressure') && (
+        {S?.addons?.health_blood_pressure === 'active' && (
           <BloodPressureCard
             systolic={telemetry.bloodPressure.systolic}
             diastolic={telemetry.bloodPressure.diastolic}
@@ -519,7 +544,7 @@ export default function HealthView() {
         )}
 
         {/* Body Composition & Smart Scale (Gated by Addon) */}
-        {shouldShowCard('health_body_composition') && (
+        {S?.addons?.health_body_composition === 'active' && (
           <BodyCompositionCard
             weightKg={telemetry.bodyComposition.weightKg}
             bodyFatPercent={telemetry.bodyComposition.bodyFatPercent}
@@ -574,6 +599,11 @@ export default function HealthView() {
         isOpen={showGuideModal}
         onClose={() => setShowGuideModal(false)}
         onOpenSettings={() => setShowSettingsSheet(true)}
+        isFa={isFa}
+      />
+      <HealthConnectWebNoticeModal
+        isOpen={showWebHealthNotice}
+        onClose={() => setShowWebHealthNotice(false)}
         isFa={isFa}
       />
     </div>

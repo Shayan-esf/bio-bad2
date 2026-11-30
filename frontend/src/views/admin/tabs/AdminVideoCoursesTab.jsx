@@ -1,3 +1,4 @@
+import { publicMediaUrl } from '@shared/api/public-media-url.js'
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import Icon from '@shared/ui/Icon.jsx'
 import { api } from '@shared/api/api.js'
@@ -85,7 +86,7 @@ function CourseCard({ course, onEdit, onToggle, onDelete }) {
     <article className="flex flex-col overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)]">
       <div className="relative h-32">
         {course.coverImage ? (
-          <img src={course.coverImage} alt={course.title} loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
+          <img src={publicMediaUrl(course.coverImage)} alt={course.title} loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
         ) : (
           <div className="absolute inset-0 grid place-items-center bg-[var(--surface-2)]">
             <Icon name="video" size={26} className="text-[var(--label-3)]" />
@@ -150,7 +151,7 @@ function SubmissionCard({ item, note, onNote, onApprove, onReject }) {
     <article className="flex flex-col overflow-hidden rounded-2xl border border-amber-500/35 bg-[var(--surface)]">
       <div className="relative h-24">
         {item.coverImage ? (
-          <img src={item.coverImage} alt={item.title} loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
+          <img src={publicMediaUrl(item.coverImage)} alt={item.title} loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
         ) : (
           <div className="absolute inset-0 grid place-items-center bg-[var(--surface-2)]">
             <Icon name="video" size={24} className="text-[var(--label-3)]" />

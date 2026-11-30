@@ -1,3 +1,4 @@
+import { publicMediaUrl } from '@shared/api/public-media-url.js'
 import React, { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
@@ -249,16 +250,16 @@ export default function ThirtyDayChallengesView() {
               className="group overflow-hidden rounded-[24px] bg-[var(--surface)] border border-[var(--border)] shadow-xs cursor-pointer active:scale-[0.99] transition-transform"
             >
               {/* Cover */}
-              <div className="relative h-44 sm:h-48">
+              <div className="relative min-h-44 sm:min-h-48">
                 <img
-                  src={ch.image}
-                  alt={ch.title}
+                  src={publicMediaUrl(ch.image)}
+                  alt=""
                   loading="lazy"
                   className="absolute inset-0 w-full h-full object-cover pointer-events-none"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black via-black/60 to-black/10 pointer-events-none" />
 
-                <div className="relative z-10 h-full flex flex-col justify-between p-4">
+                <div className="relative z-10 flex min-h-44 flex-col justify-between gap-2 p-3.5 sm:min-h-48">
                   <div className="flex items-start justify-between gap-2">
                     {ch.badge ? (
                       <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[10.5px] font-bold bg-white/20 backdrop-blur-md text-white border border-white/15 whitespace-nowrap">
@@ -275,12 +276,12 @@ export default function ThirtyDayChallengesView() {
                   </div>
 
                   <div>
-                    <h3 className="text-base font-black text-white leading-snug m-0 line-clamp-1">{ch.title}</h3>
+                    <h3 className="text-base font-black text-white leading-snug m-0 line-clamp-2">{ch.title}</h3>
                     <p className="text-[11px] text-white/80 mt-0.5 mb-0 leading-normal line-clamp-1 font-medium">{ch.subtitle}</p>
                   </div>
 
                   {/* The three time-facts that decide the pick, in one breath on the cover */}
-                  <div className="mt-2.5 flex items-stretch overflow-hidden rounded-xl border border-white/15 bg-black/35 py-1.5 backdrop-blur-md">
+                  <div className="flex items-stretch overflow-hidden rounded-lg bg-black/35 py-1.5">
                     <CoverStat value={`${toPersianDigits(ch.durationDays || 30)} روز`} label={ch.level || 'همه سطوح'} />
                     <CoverStat value={`${toPersianDigits(ch.daysPerWeek || 0)} روز/هفته`} label="جلسه" />
                     <CoverStat value={`~${toPersianDigits(ch.sessionMinutes || 0)} دقیقه`} label="هر جلسه" />
@@ -288,61 +289,47 @@ export default function ThirtyDayChallengesView() {
                 </div>
               </div>
 
-              {/* Body */}
-              <div className="p-4">
-                <div className="mb-2.5 flex items-center justify-between gap-2 text-[11px] font-bold">
-                  <span className="inline-flex min-w-0 items-center gap-1 text-[var(--label-2)]">
-                    <Icon name="person" style={{ fontSize: 12 }} className="shrink-0" />
-                    <span className="truncate">{ch.coachName || 'کاتالوگ رسمی'}</span>
+              <div className="flex flex-col gap-2.5 p-3.5">
+                <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+                  <span className="text-xs font-medium text-[var(--label-2)]">
+                    {ch.coachName || 'کاتالوگ رسمی'}
                   </span>
-                  <span className={`shrink-0 rounded-full px-2 py-0.5 text-[10.5px] font-black ${
-                    Number(ch.price) > 0
-                      ? 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-400'
-                      : 'bg-[var(--surface-sunken)] text-[var(--label-3)]'
-                  }`}>
-                    {Number(ch.price) > 0 ? `${toPersianDigits(Number(ch.price))} تومان` : 'رایگان'}
+                  <span className="text-xs font-extrabold text-[var(--label)]">
+                    {Number(ch.price) > 0
+                      ? `${Number(ch.price).toLocaleString('fa-IR')} تومان`
+                      : 'رایگان'}
                   </span>
                 </div>
 
-                {Array.isArray(ch.highlights) && ch.highlights.length > 0 && (
-                  <ul className="m-0 mb-3.5 p-0 list-none space-y-1.5">
-                    {ch.highlights.slice(0, 3).map((h, i) => (
-                      <li key={i} className="flex items-start gap-2 text-[11.5px] leading-relaxed text-[var(--label-2)]">
-                        <Icon name="check" style={{ fontSize: 12 }} className="mt-0.5 shrink-0 text-emerald-500" />
-                        <span>{h}</span>
-                      </li>
-                    ))}
-                  </ul>
+                {Array.isArray(ch.highlights) && ch.highlights[0] && (
+                  <p className="m-0 line-clamp-2 text-xs leading-relaxed text-[var(--label-2)]">
+                    {ch.highlights[0]}
+                  </p>
                 )}
 
-                <div className="border-t border-black/5 dark:border-white/5 pt-2.5">
-                  <div className="mb-2.5 flex items-center justify-between gap-2">
-                    <div className="flex min-w-0 items-center gap-1.5 flex-wrap justify-start">
-                      {(ch.tags || []).slice(0, 2).map(tag => (
-                        <span key={tag} className="max-w-full truncate rounded-full bg-[var(--surface-sunken)] px-2 py-0.5 text-[10px] font-bold text-[var(--label-2)]">
-                          #{tag}
-                        </span>
-                      ))}
-                      {ch.equipment && (
-                        <span className="max-w-full truncate rounded-full bg-[var(--surface-sunken)] px-2 py-0.5 text-[10px] font-bold text-[var(--label-2)]">
-                          {ch.equipment}
-                        </span>
-                      )}
-                    </div>
-
+                {(ch.equipment || ch.participantsCount > 0) && (
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-[var(--label-2)]">
+                    {ch.equipment && <span>{ch.equipment}</span>}
                     {ch.participantsCount > 0 && (
-                      <span className="flex shrink-0 items-center gap-1 whitespace-nowrap text-[10.5px] font-bold text-[var(--label-3)]">
-                        <Icon name="users" style={{ fontSize: 12 }} />
-                        <span>{toPersianDigits(ch.participantsCount.toLocaleString('fa-IR'))} شرکت‌کننده</span>
+                      <span className="inline-flex items-center gap-1">
+                        <Icon name="users" size={12} />
+                        {ch.participantsCount.toLocaleString('fa-IR')} شرکت‌کننده
                       </span>
                     )}
                   </div>
+                )}
 
-                  <span className="inline-flex h-11 w-full items-center justify-center gap-1.5 rounded-xl bg-[var(--accent)] text-xs font-black text-[var(--on-acc)]">
-                    <span>معرفی چالش و شرکت در آن</span>
-                    <Icon name="chevronLeft" style={{ fontSize: 12 }} />
-                  </span>
-                </div>
+                <button
+                  type="button"
+                  className="inline-flex min-h-11 w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-[var(--accent)] px-3 text-xs font-bold text-[var(--on-acc)] focus-visible:outline-2 focus-visible:outline-offset-2"
+                  onClick={event => {
+                    event.stopPropagation()
+                    setSelectedChallenge(ch)
+                  }}
+                >
+                  مشاهدهٔ چالش
+                  <Icon name="chevronLeft" size={12} />
+                </button>
               </div>
             </motion.div>
           ))}

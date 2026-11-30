@@ -1,3 +1,4 @@
+import { publicMediaUrl } from '@shared/api/public-media-url.js'
 import React, { useState, useEffect, useMemo } from 'react'
 import Icon from '@shared/ui/Icon.jsx'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
@@ -453,7 +454,7 @@ export default function AdminThirtyDayChallengesTab() {
                 {/* Cover */}
                 <div style={{ position: 'relative', height: 110 }}>
                   {ch.image ? (
-                    <img src={ch.image} alt={ch.title} loading="lazy" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }} />
+                    <img src={publicMediaUrl(ch.image)} alt={ch.title} loading="lazy" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }} />
                   ) : (
                     <div style={{ position: 'absolute', inset: 0, background: 'var(--surface-3)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                       <Icon name="trophy" size={24} style={{ color: 'var(--label-3)' }} />

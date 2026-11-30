@@ -35,7 +35,7 @@ import CaffeineTodayCard from '@domains/today/features/caffeine/CaffeineTodayCar
 import SleepTodayCard from '@domains/today/features/sleep/SleepTodayCard.jsx'
 import TodayArticlesCard from '@domains/today/features/articles/TodayArticlesCard.jsx'
 import { WorkplaceStretchCard } from '@domains/today/features/workplace-stretch/index.js'
-import { detectTodayEvents } from '@domains/today/index.js'
+import { detectTodayEvents, Glp1TodayCard } from '@domains/today/index.js'
 import TodayDedicatedCoachCard from '@domains/today/features/coach/TodayDedicatedCoachCard.jsx'
 import CoachPanelEntryCard from '@domains/today/features/coach-panel/CoachPanelEntryCard.jsx'
 import TodaySolarSection from '@domains/today/features/solar/TodaySolarSection.jsx'
@@ -344,6 +344,11 @@ export default function TodayView() {
         />
       )}
 
+      {/* GLP-1 Metabolic Companion Card (Gated by Addon) */}
+      {isAddonActive(S, 'glp1_companion') && (
+        <Glp1TodayCard S={S} todayISO={todayISO()} />
+      )}
+
       {/* 8. Intermittent Fasting Card (addon switched on, or the legacy fasting diet style) */}
       {fastingEnabled(S, user) && (
         <FastingTodayCard S={S} />
@@ -351,6 +356,7 @@ export default function TodayView() {
 
       {/* 8. Calorie Counter & Macronutrients Card */}
       <CalorieTodayCard S={S} todayISO={todayISO()} />
+      <VideoCoursesCarousel />
 
       {/* 8. Daily Water & Hydration Tracker Card (Gated by Addon) */}
       {isAddonActive(S, 'water_hydration') && (
@@ -392,9 +398,6 @@ export default function TodayView() {
         S={S}
         todayISO={todayISO()}
       />
-
-      {/* Video courses: admin and coach lessons, free or single-purchase (below the mood card) */}
-      <VideoCoursesCarousel />
 
       {/* 12. Workplace & Desk Stretch Feature ("الان چی بهت می‌خوره؟") */}
       {/* <WorkplaceStretchCard /> */}

@@ -4,12 +4,16 @@ import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { useUI } from '@store/ui/useUI.js'
 import { api } from '@shared/api/api.js'
 
-export default function AdminBackupTab() {
+export default function AdminBackupTab({ canRestore = false }) {
   const toast = useUI(s => s.toast)
   const [stats, setStats] = useState(null)
   const [loading, setLoading] = useState(true)
   const [exporting, setExporting] = useState(false)
   const [sweeping, setSweeping] = useState(false)
+  const [backupFile, setBackupFile] = useState(null)
+  const [preview, setPreview] = useState(null)
+  const [importPhase, setImportPhase] = useState(null)
+  const [importMessage, setImportMessage] = useState(null)
 
   const loadStorageStats = async () => {
     try {
@@ -45,6 +49,43 @@ export default function AdminBackupTab() {
       toast(err.message || 'خطا در خروجی گرفتن از پایگاه‌داده')
     } finally {
       setExporting(false)
+    }
+  }
+
+  const handleImportBackup = async (mode) => {
+    if (!backupFile || importPhase) return
+    if (mode === 'restore' && (!preview || !window.confirm(
+      'بخش‌های موجود در فایل و داده‌های ثبت‌شده برای کاربران داخل فایل جایگزین می‌شوند. بازیابی انجام شود؟'
+    ))) return
+    setImportPhase(mode)
+    setImportMessage(null)
+    try {
+      if (backupFile.size > 50 * 1024 * 1024) {
+        setImportMessage({ error: true, text: 'حجم فایل باید حداکثر ۵۰ مگابایت باشد.' })
+        return
+      }
+      const body = (await backupFile.text()).replace(/^\uFEFF/, '')
+      try { JSON.parse(body) } catch {
+        setImportMessage({ error: true, text: 'محتوای فایل JSON معتبر نیست.' })
+        return
+      }
+      const result = await api(`/api/admin/backup/import?mode=${mode}`, { method: 'POST', body, timeout: 300_000 })
+      if (mode === 'preview') {
+        setPreview(result)
+      } else {
+        setBackupFile(null)
+        setPreview(null)
+        setImportMessage({ text: 'بازیابی انجام شد و نسخه‌ای از داده‌های قبل از بازیابی روی سرور ذخیره شد.' })
+        await loadStorageStats()
+      }
+    } catch (err) {
+      const invalid = err.message === 'Invalid or unsupported BioPad backup.'
+      const message = invalid
+        ? 'این فایل پشتیبان بیوپاد معتبر نیست یا نسخهٔ آن پشتیبانی نمی‌شود.'
+        : 'بازیابی یا بررسی فایل انجام نشد. دسترسی ادمین و وضعیت سرور را بررسی کنید.'
+      setImportMessage({ error: true, text: message })
+    } finally {
+      setImportPhase(null)
     }
   }
 
@@ -147,7 +188,7 @@ export default function AdminBackupTab() {
       {/* Main Operations Grid */}
       <div className="adm-desktop-grid">
         {/* Export Backup Card */}
-        <div className="adm-col-main">
+        <div className="adm-col-main" style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
           <div className="card" style={{ margin: 0, padding: 22 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 10 }}>
               <Icon name="download" size={20} style={{ color: 'var(--acc)' }} />
@@ -161,7 +202,7 @@ export default function AdminBackupTab() {
 
             <button
               onClick={handleExportBackup}
-              disabled={exporting}
+              disabled={exporting || !!importPhase}
               className="btn primary"
               style={{
                 padding: '12px 24px',
@@ -178,6 +219,48 @@ export default function AdminBackupTab() {
               <span>{exporting ? 'درحال آماده‌سازی بسته بکاپ...' : 'دانلود فایل پشتیبان کامل سیستم (JSON)'}</span>
             </button>
           </div>
+          {canRestore && (
+            <section className="card" style={{ margin: 0, padding: 22 }} aria-labelledby="admin-backup-import">
+              <h3 id="admin-backup-import" style={{ margin: '0 0 8px', fontSize: 16 }}>بازیابی از فایل پشتیبان</h3>
+              <p style={{ fontSize: 13, color: 'var(--label-2)', margin: '0 0 16px' }}>
+                خروجی JSON همین بخش را انتخاب کنید. فایل شامل ارجاع به رسانه‌هاست و تصاویر، ویدیوها و کلیدهای ورود Passkey جداگانه نگهداری می‌شوند.
+              </p>
+              <label style={{ display: 'grid', gap: 8, fontSize: 13 }}>
+                فایل پشتیبان JSON
+                <input
+                  type="file"
+                  accept=".json,application/json"
+                  disabled={!!importPhase}
+                  style={{ maxWidth: '100%' }}
+                  onChange={event => {
+                    setBackupFile(event.target.files?.[0] || null)
+                    setPreview(null)
+                    setImportMessage(null)
+                    event.target.value = ''
+                  }}
+                />
+              </label>
+              {backupFile && <p style={{ overflowWrap: 'anywhere' }}><bdi>{backupFile.name}</bdi></p>}
+              {preview && (
+                <p role="status" style={{ fontSize: 13 }}>
+                  فایل معتبر است. {toPersianDigits(preview.users)} کاربر، {toPersianDigits(preview.states)} پرونده و {toPersianDigits(preview.sections.length)} بخش در فایل موجود است.
+                </p>
+              )}
+              {importMessage && <p role={importMessage.error ? 'alert' : 'status'}>{importMessage.text}</p>}
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 12 }}>
+                <button type="button" className="btn" disabled={!backupFile || !!importPhase || sweeping || exporting}
+                  onClick={() => handleImportBackup('preview')}>
+                  {importPhase === 'preview' ? 'در حال بررسی…' : 'بررسی فایل'}
+                </button>
+                {preview && (
+                  <button type="button" className="btn primary" disabled={!!importPhase || sweeping || exporting}
+                    onClick={() => handleImportBackup('restore')}>
+                    {importPhase === 'restore' ? 'در حال بازیابی…' : 'تأیید و بازیابی'}
+                  </button>
+                )}
+              </div>
+            </section>
+          )}
         </div>
 
         {/* Maintenance and Disk Cleanup Card */}
@@ -193,7 +276,7 @@ export default function AdminBackupTab() {
 
             <button
               onClick={handleSweepMedia}
-              disabled={sweeping}
+              disabled={sweeping || !!importPhase}
               className="btn"
               style={{
                 width: '100%',

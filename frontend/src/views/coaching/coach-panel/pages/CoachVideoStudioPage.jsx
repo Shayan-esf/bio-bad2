@@ -1,3 +1,4 @@
+import { publicMediaUrl } from '@shared/api/public-media-url.js'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import Icon from '@shared/ui/Icon.jsx'
@@ -36,7 +37,7 @@ function SubmissionCard({ item, onEdit, onWithdraw }) {
     <article className="flex flex-col overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] shadow-xs">
       <div className="relative h-28">
         {item.coverImage ? (
-          <img src={item.coverImage} alt={item.title} className="absolute inset-0 h-full w-full object-cover" loading="lazy" />
+          <img src={publicMediaUrl(item.coverImage)} alt={item.title} className="absolute inset-0 h-full w-full object-cover" loading="lazy" />
         ) : (
           <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-[var(--purple)]/25 via-[var(--purple)]/10 to-[var(--surface-2)]">
             <Icon name="video" size={26} className="text-[var(--purple)]/70" />

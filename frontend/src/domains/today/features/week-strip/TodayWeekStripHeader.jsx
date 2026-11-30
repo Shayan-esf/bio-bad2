@@ -3,6 +3,8 @@ import { calendarSheet } from '@app/sheets.jsx'
 import Icon from '@shared/ui/Icon.jsx'
 import CardIcon from '@shared/ui/CardIcon.jsx'
 
+const navigationButton = 'grid size-11 shrink-0 cursor-pointer place-items-center rounded-xl text-[var(--label-2)] transition-colors hover:bg-blue-500/10 hover:text-[var(--label)] focus-visible:outline-2 focus-visible:outline-blue-500'
+
 // Title, week label and the week/calendar navigation of the today week strip.
 export default function TodayWeekStripHeader({ isFa, wkLabel, weekOffset, setWeekOffset, today }) {
   return (
@@ -17,16 +19,16 @@ export default function TodayWeekStripHeader({ isFa, wkLabel, weekOffset, setWee
           <h3 className="text-sm font-black text-[var(--label)] m-0">
             {isFa ? 'برنامه و تقویم هفتگی' : t('Weekly Plan')}
           </h3>
-          <p className="text-[11px] text-[var(--label-3)] font-semibold m-0">{wkLabel}</p>
+          <p aria-live="polite" className="mt-0.5 text-xs font-semibold text-[var(--label-2)]">{wkLabel}</p>
         </div>
       </div>
 
-      <div className="flex items-center gap-1.5">
+      <div className="flex items-center gap-1 rounded-2xl bg-blue-500/[0.07] px-0.5">
         {/* Quick jump to Current Week if browsing future or past */}
         {weekOffset !== 0 && (
           <button
             type="button"
-            className="px-2.5 py-1 text-[11px] font-bold rounded-lg bg-[#155dfc]/10 hover:bg-[#155dfc]/15 text-[#155dfc] dark:text-[#38bdf8] border border-[#155dfc]/25 transition-all cursor-pointer shadow-2xs active:scale-95"
+            className="min-h-11 cursor-pointer rounded-xl px-2.5 text-xs font-bold text-blue-700 hover:bg-blue-500/10 focus-visible:outline-2 focus-visible:outline-blue-500 dark:text-blue-300"
             onClick={() => setWeekOffset(0)}
             title={isFa ? 'بازگشت به این هفته' : t('This week')}
           >
@@ -37,7 +39,7 @@ export default function TodayWeekStripHeader({ isFa, wkLabel, weekOffset, setWee
         {/* Previous Week */}
         <button
           type="button"
-          className="w-8 h-8 rounded-lg bg-[var(--surface-2)] hover:bg-[var(--surface-3)] text-[var(--label-2)] hover:text-[var(--label)] border border-black/5 dark:border-white/5 flex items-center justify-center transition-colors cursor-pointer"
+          className={navigationButton}
           onClick={() => setWeekOffset(w => w - 1)}
           title={t('Previous week')}
           aria-label={t('Previous week')}
@@ -48,7 +50,7 @@ export default function TodayWeekStripHeader({ isFa, wkLabel, weekOffset, setWee
         {/* Next Week (Unblocked, allows forward planning) */}
         <button
           type="button"
-          className="w-8 h-8 rounded-lg bg-[var(--surface-2)] hover:bg-[var(--surface-3)] text-[var(--label-2)] hover:text-[var(--label)] border border-black/5 dark:border-white/5 flex items-center justify-center transition-colors cursor-pointer"
+          className={navigationButton}
           onClick={() => setWeekOffset(w => w + 1)}
           title={t('Next week')}
           aria-label={t('Next week')}
@@ -59,7 +61,7 @@ export default function TodayWeekStripHeader({ isFa, wkLabel, weekOffset, setWee
         {/* Monthly Calendar View */}
         <button
           type="button"
-          className="w-8 h-8 rounded-lg bg-[var(--surface-2)] hover:bg-[var(--surface-3)] text-[var(--label-2)] hover:text-[var(--label)] border border-black/5 dark:border-white/5 flex items-center justify-center transition-colors cursor-pointer"
+          className={navigationButton}
           onClick={() => calendarSheet(today)}
           title={t('Calendar')}
           aria-label={t('Calendar')}

@@ -1,3 +1,4 @@
+import { publicMediaUrl } from '@shared/api/public-media-url.js'
 import { useState } from 'react'
 
 export function BeforeAfterImageCompare({
@@ -37,7 +38,7 @@ export function BeforeAfterImageCompare({
     >
       {/* After image (Base background) */}
       <img
-        src={afterUrl}
+        src={publicMediaUrl(afterUrl)}
         alt={`${alt} - بعد از دوره`}
         className="absolute inset-0 w-full h-full object-cover pointer-events-none"
         loading="lazy"
@@ -52,7 +53,7 @@ export function BeforeAfterImageCompare({
         style={{ clipPath: `inset(0 ${100 - sliderPos}% 0 0)` }}
       >
         <img
-          src={beforeUrl}
+          src={publicMediaUrl(beforeUrl)}
           alt={`${alt} - قبل از دوره`}
           className="absolute inset-0 w-full h-full object-cover"
           loading="lazy"

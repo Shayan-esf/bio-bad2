@@ -2,6 +2,8 @@ import { Link, useParams } from 'react-router-dom'
 import Icon from '@shared/ui/Icon.jsx'
 import { useVideoCourse, VideoCourseDetail } from '@domains/video-courses/index.js'
 
+import { sampleVideoCourses } from '@domains/video-courses/lib/sample-courses.js'
+
 function BackLink() {
   return (
     <Link
@@ -16,6 +18,12 @@ function BackLink() {
 
 export default function VideoCourseDetailView() {
   const { id } = useParams()
+  const sample = sampleVideoCourses.find(course => course.id === id)
+  if (sample) return <VideoCourseDetail key={id} course={sample} />
+  return <RemoteCourseDetail key={id} id={id} />
+}
+
+function RemoteCourseDetail({ id }) {
   const { course, loading, error, refresh } = useVideoCourse(id)
 
   if (loading) {

@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import {
-  hasEffort, hasEstimableEffort, displayScale, scaleName, toScale, effortSummary, effortWeeks,
+  displayScale, scaleName, toScale, effortSummary, effortWeeks,
   effortHistogram, HARD_RIR, MIN_RATED
 } from '../../../workout/lib/progression/effort.js'
 import { anchorsByWorkout, resolveSetRir, LB_TO_KG } from '../../../workout/lib/progression/recovery.js'
@@ -48,12 +48,12 @@ export default function EffortCard({ S, nav }) {
       {/* Header */}
       <div className="card-spec-header">
         <div className="card-spec-header-right">
-          <span className="card-icon-squircle yellow" style={{ background: 'rgba(234, 179, 8, 0.15)', color: '#eab308' }}>
+          <span className="card-icon-squircle bg-amber-500/10 text-amber-600 dark:text-amber-400">
             <Icon name="gauge" />
           </span>
           <div>
             <h2 className="card-spec-title" style={{ margin: 0 }}>
-              {isFa ? 'شدت و تلاش تمرینی (RPE / RIR)' : t('Effort')}
+              {isFa ? 'شدت تمرین' : t('Effort')}
             </h2>
             <div className="card-spec-sub">
               {isFa
@@ -64,37 +64,15 @@ export default function EffortCard({ S, nav }) {
         </div>
         {nav && (
           <button
-            className="card-circle-open-btn"
+            className="inline-flex min-h-10 shrink-0 items-center gap-1 rounded-xl bg-[var(--surface-2)] px-2.5 text-xs font-semibold text-[var(--label-2)]"
             onClick={() => nav('/history')}
             aria-label={t('History')}
             type="button"
           >
-            <span className="sr-only">{t('History')}</span>
+            <span className="hidden min-[360px]:inline">{t('History')}</span>
             <Icon name={isFa ? 'chevronLeft' : 'chevronRight'} />
           </button>
         )}
-      </div>
-
-      {/* Metric Row */}
-      <div className="card-spec-metric-row">
-        <div className="card-spec-metric-val">
-          {sum.avg != null ? (isFa ? toPersianDigits(fmtNum(toScale(kind, sum.avg))) : fmtNum(toScale(kind, sum.avg))) : '–'}
-          <span className="card-spec-metric-max"> {hd}</span>
-        </div>
-        {hardPct != null && (
-          <div className="card-spec-badge orange">
-            <span className="card-spec-dot" />
-            <span>
-              {isFa ? `${toPersianDigits(hardPct)}٪ ست پرفشار` : `${hardPct}% hard sets`}
-            </span>
-          </div>
-        )}
-      </div>
-
-      <div className="card-spec-metric-desc">
-        {estimated
-          ? (isFa ? `${toPersianDigits(sum.rated)} ست ثبت‌شده · ${toPersianDigits(sum.est)} ست تخمین‌زده از کل ${toPersianDigits(sum.done)} ست` : t('{0} rated · {1} estimated of {2} sets', sum.rated, sum.est, sum.done))
-          : (isFa ? `${toPersianDigits(sum.rated)} از ${toPersianDigits(sum.done)} ست پایان‌یافته ارزیابی شده است` : t('{0} of {1} finished sets rated', sum.rated, sum.done))}
       </div>
 
       <div style={{ margin: '4px 0' }}>
@@ -111,6 +89,28 @@ export default function EffortCard({ S, nav }) {
         />
       </div>
 
+      {hasData && (
+        <div className="rounded-2xl bg-[var(--surface-2)] px-3.5 py-3">
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <div className="text-xs text-[var(--label-2)]">{isFa ? 'میانگین شدت' : 'Average effort'}</div>
+              <strong className="inline-flex items-baseline gap-1.5 text-2xl tabular-nums">
+                {sum.avg == null ? '—' : isFa ? toPersianDigits(fmtNum(toScale(kind, sum.avg))) : fmtNum(toScale(kind, sum.avg))}
+                <small className="text-xs text-[var(--label-2)]">{hd}</small>
+              </strong>
+            </div>
+            <div className="border-s border-[var(--sep)] ps-3">
+              <div className="text-xs text-[var(--label-2)]">{isFa ? 'سهم ست‌های پرفشار' : 'Hard sets'}</div>
+              <strong className="text-2xl tabular-nums">{hardPct == null ? '—' : isFa ? toPersianDigits(hardPct) + '٪' : hardPct + '%'}</strong>
+            </div>
+          </div>
+      <div className="mt-2 text-[11px] leading-relaxed text-[var(--label-2)]">
+        {estimated
+          ? (isFa ? `${toPersianDigits(sum.rated)} ست ثبت‌شده · ${toPersianDigits(sum.est)} ست تخمین‌زده از کل ${toPersianDigits(sum.done)} ست` : t('{0} rated · {1} estimated of {2} sets', sum.rated, sum.est, sum.done))
+          : (isFa ? `${toPersianDigits(sum.rated)} از ${toPersianDigits(sum.done)} ست پایان‌یافته ارزیابی شده است` : t('{0} of {1} finished sets rated', sum.rated, sum.done))}
+      </div>
+        </div>
+      )}
       {!hasData ? (
         <div className="card-spec-empty">
           <div className="card-spec-empty-icon yellow">
@@ -126,25 +126,25 @@ export default function EffortCard({ S, nav }) {
           </div>
         </div>
       ) : (
-        <div className="card-spec-chart" style={{ padding: '10px 14px' }}>
+        <div className="min-w-0 space-y-2 px-1 pt-1">
           {pts.length > 1 && (
             <div className="mb-3">
               <div className="text-[11px] font-bold text-[var(--label-3)] mb-1">
                 {isFa ? 'روند میانگین فشار هفتگی' : t('Week by week')}
               </div>
               <div className="chart">
-                <LineChart points={pts} h={120} unit={hd} color="var(--yellow)" invert={kind === 'rir'} />
+                <LineChart points={pts} h={132} compactInsets unit={hd} color="var(--orange)" invert={kind === 'rir'} />
               </div>
             </div>
           )}
 
-          <div className="text-[11px] font-bold text-[var(--label-3)] mb-1.5 pt-1 border-t border-[var(--sep)]">
+          <div className="text-[11px] font-bold text-[var(--label-3)] mb-1.5 pt-1">
             {isFa ? 'توزیع ست‌ها در محدوده واماندگی' : t('Where the sets land')}
           </div>
           <div className="flex flex-col gap-1.5">
             {hist.map(b => (
               <div key={b.rir} className="flex items-center gap-2 text-xs">
-                <span className="w-14 text-[var(--label-2)] font-semibold flex-none">
+                <span dir="ltr" className="w-14 text-start text-[var(--label-2)] font-semibold flex-none">
                   {hd} {binLabel(b)}
                 </span>
                 <div className="flex-1 h-2 rounded-full bg-[var(--surface-3)] overflow-hidden">
@@ -152,11 +152,11 @@ export default function EffortCard({ S, nav }) {
                     className="h-full rounded-full transition-all duration-300"
                     style={{
                       width: `${Math.round((b.n / maxBin) * 100)}%`,
-                      background: b.rir <= HARD_RIR ? 'var(--yellow)' : 'var(--label-3)'
+                      background: b.rir <= HARD_RIR ? 'var(--orange)' : 'var(--label-3)'
                     }}
                   />
                 </div>
-                <span className="w-16 text-right font-bold text-[var(--label-1)] flex-none text-[11px]">
+                <span className="w-16 text-end tabular-nums font-bold text-[var(--label-1)] flex-none text-[11px]">
                   {b.n ? (isFa ? `${toPersianDigits(b.n)} · ${toPersianDigits(Math.round(b.pct * 100))}٪` : `${b.n} · ${Math.round(b.pct * 100)}%`) : '–'}
                 </span>
               </div>

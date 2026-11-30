@@ -73,6 +73,7 @@ const CalorieCounterView = lazyDefault(() => import('@views/nutrition/CalorieCou
 const HydrationView = lazyDefault(() => import('@views/nutrition/HydrationView.jsx'))
 const CaffeineView = lazyDefault(() => import('@views/nutrition/CaffeineView.jsx'))
 const FastingView = lazyDefault(() => import('@views/nutrition/FastingView.jsx'))
+const TemptationsView = lazyDefault(() => import('@views/nutrition/TemptationsView.jsx'))
 const SolarView = lazyDefault(() => import('@domains/solar/components/SolarView.jsx'))
 const SolarDirectoryView = lazyDefault(() => import('@views/solar/SolarDirectoryView.jsx'))
 const SolarCoachDetailView = lazyDefault(() => import('@views/solar/SolarCoachDetailView.jsx'))
@@ -122,6 +123,8 @@ export default function AppRoutes() {
         <Route path="/water" element={<Navigate to="/hydration" replace />} />
         <Route path="/caffeine" element={<CaffeineView />} />
         <Route path="/fasting" element={<FastingView />} />
+        <Route path="/temptations" element={<TemptationsView />} />
+        <Route path="/nutrition/temptations" element={<Navigate to="/temptations" replace />} />
         <Route path="/solar" element={<SolarView />} />
         <Route path="/solar/services" element={<SolarDirectoryView />} />
         <Route path="/solar/services/:id" element={<SolarCoachDetailView />} />

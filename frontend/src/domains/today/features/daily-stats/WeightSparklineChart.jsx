@@ -5,6 +5,7 @@ import { t } from '@shared/lib/i18n/i18n.js'
 
 export default function WeightSparklineChart({
   chart,
+  plotRef,
   isFa,
   unit,
   targetW,
@@ -17,12 +18,13 @@ export default function WeightSparklineChart({
 
   return (
     <div
-      className="relative z-10 w-full overflow-hidden select-none p-2 sm:p-2.5 rounded-2xl bg-[var(--surface-2)]/60 border border-black/5 dark:border-white/5"
+      ref={plotRef}
+      className="relative z-10 w-full min-w-0 overflow-hidden select-none rounded-2xl bg-[var(--surface-2)]/60 border border-black/5 dark:border-white/5"
       style={{ height: chart.height || 128 }}
     >
       <svg
         viewBox={`0 0 ${chart.width} ${chart.height}`}
-        className="w-full h-full overflow-visible block"
+        className="block h-full w-full"
       >
         <defs>
           {/* Volumetric Gradient Fill */}
@@ -65,7 +67,7 @@ export default function WeightSparklineChart({
             <text
               x={chart.pad.left - 5}
               y={chart.yTop + 3}
-              textAnchor="end"
+              direction="ltr" textAnchor="end"
               fontSize="8"
               fontWeight="700"
               fill="var(--label-3)"
@@ -89,7 +91,7 @@ export default function WeightSparklineChart({
                 <text
                   x={chart.pad.left - 5}
                   y={chart.yBottom + 3}
-                  textAnchor="end"
+                  direction="ltr" textAnchor="end"
                   fontSize="8"
                   fontWeight="700"
                   fill="var(--label-3)"
@@ -115,7 +117,7 @@ export default function WeightSparklineChart({
             <text
               x={chart.pad.left - 5}
               y={(chart.coords[0]?.y || 60) + 3}
-              textAnchor="end"
+              direction="ltr" textAnchor="end"
               fontSize="8"
               fontWeight="700"
               fill="var(--label-3)"
@@ -320,7 +322,7 @@ export default function WeightSparklineChart({
             const pillH = c.diffPrev != null ? 28 : 18
             const rawX = c.x - pillW / 2
             const pillX = Math.max(chart.pad.left + 2, Math.min(chart.width - chart.pad.right - pillW - 2, rawX))
-            const showBelow = c.y - pillH - 12 < chart.pad.top
+            const showBelow = c.y - pillH - 8 < 4
             const pillY = showBelow ? c.y + 10 : c.y - pillH - 8
 
             return (
@@ -376,7 +378,7 @@ export default function WeightSparklineChart({
             const pillX = isLatest
               ? Math.min(c.x - 21, chart.width - chart.pad.right - pillW)
               : Math.max(c.x - 21, chart.pad.left)
-            const pillY = Math.max(chart.pad.top - 12, c.y - 20)
+            const pillY = Math.max(4, c.y - 20)
 
             return (
               <g key={`default-pill-${i}`} filter="url(#pillShadow)">
@@ -412,9 +414,9 @@ export default function WeightSparklineChart({
         {!chart.isSingle && chart.pts.length > 1 ? (
           <g>
             <text
-              x={chart.coords[0].x}
+              x={Math.max(28, chart.coords[0].x)}
               y={chart.height - 5}
-              textAnchor="start"
+              textAnchor="middle"
               fontSize="9"
               fontWeight="700"
               fill="var(--label-3)"
@@ -423,9 +425,9 @@ export default function WeightSparklineChart({
               {fmtDate(chart.pts[0].d)}
             </text>
             <text
-              x={chart.coords[chart.coords.length - 1].x}
+              x={Math.min(chart.width - 28, chart.coords[chart.coords.length - 1].x)}
               y={chart.height - 5}
-              textAnchor="end"
+              textAnchor="middle"
               fontSize="9"
               fontWeight="700"
               fill="var(--label-3)"

@@ -1,3 +1,4 @@
+import { publicMediaUrl } from '../../../shared/api/public-media-url.js'
 import { EXDB, EXALIAS } from './exercises-data.js'
 import MUSCLE_MAP from '@data/exercises/exercise-muscle-map.json' with { type: 'json' }
 import { COACHING_DATA } from './exercise-coaching-data.js'
@@ -240,11 +241,11 @@ export const figureOf = S => (S?.exFigure === 'female' || S?.exFigure === 'male'
   : (S?.body === 'female' ? 'female' : 'male')
 const drawing = (ex, figure) => (figure === 'female' ? ex.fv : figure === 'male' ? ex.mv : null) || null
 export const imgSrc = (ex, figure) => {
-  if (ex?.img && (ex.img.startsWith('http://') || ex.img.startsWith('https://') || ex.img.startsWith('data:') || ex.img.startsWith('/'))) return ex.img
+  if (ex?.img && (ex.img.startsWith('http://') || ex.img.startsWith('https://') || ex.img.startsWith('data:') || ex.img.startsWith('/'))) return publicMediaUrl(ex.img)
   return IMG_BASE + (drawing(ex, figure) ? drawing(ex, figure) + '.webp' : ex?.img)
 }
 export const gifSrc = (ex, figure) => {
-  if (ex?.gif && (ex.gif.startsWith('http://') || ex.gif.startsWith('https://') || ex.gif.startsWith('data:') || ex.gif.startsWith('/'))) return ex.gif
+  if (ex?.gif && (ex.gif.startsWith('http://') || ex.gif.startsWith('https://') || ex.gif.startsWith('data:') || ex.gif.startsWith('/'))) return publicMediaUrl(ex.gif)
   return GIF_BASE + (drawing(ex, figure) ? drawing(ex, figure) + '.mp4' : ex?.gif)
 }
 // The catalogue's animations are short MP4 loops; a fork's or an older build's may still be GIFs.

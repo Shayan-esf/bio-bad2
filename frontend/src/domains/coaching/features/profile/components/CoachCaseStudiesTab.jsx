@@ -1,3 +1,4 @@
+import { publicMediaUrl } from '@shared/api/public-media-url.js'
 import Icon from '@shared/ui/Icon.jsx'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 
@@ -287,8 +288,8 @@ export default function CoachCaseStudiesTab({
           <div className="flex items-start gap-3 min-w-0">
             {/* Mini dual thumbnails */}
             <div className="w-16 h-12 rounded-lg overflow-hidden bg-stone-900 grid grid-cols-2 gap-0.5 shrink-0 border border-[var(--sep)]">
-              <img src={cs.beforePhoto} alt="قبل" className="w-full h-full object-cover" />
-              <img src={cs.afterPhoto} alt="بعد" className="w-full h-full object-cover" />
+              <img src={publicMediaUrl(cs.beforePhoto)} alt="قبل" className="w-full h-full object-cover" />
+              <img src={publicMediaUrl(cs.afterPhoto)} alt="بعد" className="w-full h-full object-cover" />
             </div>
 
             <div className="min-w-0">

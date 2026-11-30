@@ -1,3 +1,4 @@
+import { publicMediaUrl } from '@shared/api/public-media-url.js'
 import React, { useMemo, useState, useEffect } from 'react'
 import Icon from '@shared/ui/Icon.jsx'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
@@ -199,7 +200,7 @@ export function CoachScheduleGrid({
         <div className="flex items-center gap-2.5">
           {coach?.photoUrl ? (
             <img
-              src={coach.photoUrl}
+              src={publicMediaUrl(coach.photoUrl)}
               alt={coachName}
               className="w-10 h-10 rounded-full object-cover border-2 border-amber-500/40 shrink-0"
             />
@@ -675,7 +676,7 @@ function renderDesktopSlotCards({
         <div className="flex items-center gap-2 min-w-0">
           {card.coachAvatar ? (
             <img
-              src={card.coachAvatar}
+              src={publicMediaUrl(card.coachAvatar)}
               alt={card.coachName}
               className="w-6 h-6 rounded-full object-cover border border-amber-500/30 shrink-0"
             />

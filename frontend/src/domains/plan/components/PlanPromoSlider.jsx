@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo, useRef, useCallback } from 'react'
+import { useReducedMotion } from 'framer-motion'
 import { useNavigate } from 'react-router-dom'
 import { api } from '@shared/api/api.js'
 import { starterPlanSheet } from '@app/sheets.jsx'
@@ -24,6 +25,7 @@ export default function PlanPromoSlider({
   resolveSlide = null,
 }) {
   const navigate = useNavigate()
+  const reduceMotion = useReducedMotion()
   const user = useStore(s => s.user)
   const isAdmin = Boolean(user?.admin)
   const cacheKey = placement === 'plan' ? PLAN_CACHE_KEY : `biopad_banners_cache_${placement}`
@@ -102,13 +104,13 @@ export default function PlanPromoSlider({
 
   // Autoplay loop
   useEffect(() => {
-    if (!config.enabled || !config.autoPlay || isPaused || activeSlides.length <= 1) {
+    if (!config.enabled || !config.autoPlay || isPaused || reduceMotion || activeSlides.length <= 1) {
       return undefined
     }
     const intervalMs = config.interval || 6500
     const timer = setInterval(nextSlide, intervalMs)
     return () => clearInterval(timer)
-  }, [config.enabled, config.autoPlay, config.interval, isPaused, activeSlides.length, nextSlide])
+  }, [config.enabled, config.autoPlay, config.interval, isPaused, reduceMotion, activeSlides.length, nextSlide])
 
   // Touch event handlers for swipe
   const handleTouchStart = e => {
@@ -169,9 +171,13 @@ export default function PlanPromoSlider({
   return (
     <section
       aria-label={label}
-      className={`relative w-full rounded-2xl sm:rounded-3xl overflow-hidden shadow-lg transition-all duration-300 text-white select-none ${className}`}
+      className={`relative w-full overflow-hidden rounded-2xl text-white shadow-md sm:rounded-3xl ${className}`}
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => setIsPaused(false)}
+      onFocusCapture={() => setIsPaused(true)}
+      onBlurCapture={event => {
+        if (!event.currentTarget.contains(event.relatedTarget)) setIsPaused(false)
+      }}
       onTouchStart={handleTouchStart}
       onTouchMove={handleTouchMove}
       onTouchEnd={handleTouchEnd}
@@ -184,98 +190,48 @@ export default function PlanPromoSlider({
         className={`absolute inset-0 bg-gradient-to-r ${gradTheme.bg} transition-colors duration-500`}
       />
 
-      {/* Decorative Glow Orb & Ambient Light */}
-      <div
-        className="absolute -top-12 -left-12 w-48 h-48 rounded-full bg-white/10 blur-2xl pointer-events-none"
-        aria-hidden="true"
-      />
-      <div
-        className="absolute -bottom-10 -right-10 w-44 h-44 rounded-full bg-black/15 blur-xl pointer-events-none"
-        aria-hidden="true"
-      />
-
-      {/* Background Giant Watermark Icon */}
-      <div
-        className="absolute -left-3 bottom-0 translate-y-3 opacity-15 pointer-events-none transition-transform duration-500 scale-125 sm:scale-150 rotate-[-12deg]"
-        aria-hidden="true"
-      >
-        <Icon name={currentSlide.icon || 'dumbbell'} size={140} />
+      <div className="pointer-events-none absolute inset-0 bg-black/30" aria-hidden="true" />
+      <div className="pointer-events-none absolute -bottom-5 -left-2 -rotate-12 text-white/[0.08]" aria-hidden="true">
+        <Icon name={currentSlide.icon || 'dumbbell'} size={104} />
       </div>
 
-      {/* Slide Content Card */}
-      <div
-        className="relative z-10 p-4 sm:p-5 flex flex-col justify-between min-h-[148px] sm:min-h-[160px] cursor-pointer"
-        onClick={() => handleAction(null, currentSlide)}
-      >
-        {/* Top Badges & Controls */}
-        <div className="flex items-center justify-between gap-2">
-          
-
-          {/* Left side: Admin button & Nav Arrows */}
-          <div className="flex items-center gap-2" onClick={e => e.stopPropagation()}>
-            {isAdmin && manageLink && (
-              <button
-                type="button"
-                onClick={e => {
-                  e.stopPropagation()
-                  navigate(manageLink)
-                }}
-                className="flex items-center gap-1 px-2.5 py-1 rounded-full bg-black/35 hover:bg-black/50 text-white/90 hover:text-white text-[10px] font-bold backdrop-blur-sm transition-all border border-white/20 cursor-pointer shadow-xs"
-                title="مدیریت بنرها در پنل ادمین"
-              >
-                <Icon name="gear" size={11} />
-                <span>مدیریت بنرها</span>
-              </button>
-            )}
-
-            {/* Navigation Arrows (discreet on desktop).
-                The row keeps the page direction instead of forcing LTR: the reading direction runs
-                right to left, so the first button sits at the right and "previous" points right,
-                while "next" sits at the left and points left. */}
-            {activeSlides.length > 1 && (
-              <div className="hidden sm:flex items-center gap-1">
-                <button
-                  type="button"
-                  onClick={prevSlide}
-                  className="w-7 h-7 rounded-full bg-white/15 hover:bg-white/25 active:scale-95 flex items-center justify-center text-white transition-all backdrop-blur-xs cursor-pointer"
-                  aria-label="بنر قبلی"
-                  title="بنر قبلی"
-                >
-                  <Icon name="chevronRight" size={14} />
-                </button>
-                <button
-                  type="button"
-                  onClick={nextSlide}
-                  className="w-7 h-7 rounded-full bg-white/15 hover:bg-white/25 active:scale-95 flex items-center justify-center text-white transition-all backdrop-blur-xs cursor-pointer"
-                  aria-label="بنر بعدی"
-                  title="بنر بعدی"
-                >
-                  <Icon name="chevronLeft" size={14} />
-                </button>
-              </div>
-            )}
-          </div>
-        </div>
+      <div className="relative z-10 flex min-h-[168px] flex-col gap-3 p-4 sm:px-5">
+        {isAdmin && manageLink && (
+          <button
+            type="button"
+            onClick={() => navigate(manageLink)}
+            className="absolute end-2 top-2 grid size-11 place-items-center rounded-lg text-white/85 hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-white"
+            aria-label="مدیریت بنرها"
+            title="مدیریت بنرها"
+          >
+            <Icon name="gear" size={16} />
+          </button>
+        )}
 
         {/* Center: Title & Subtitle */}
-        <div className="my-2.5 sm:my-3 max-w-[85%] sm:max-w-[80%] text-start">
-          <h3 className="text-sm sm:text-base md:text-lg font-black tracking-tight text-white mb-1 drop-shadow-xs">
+        <div aria-live={config.autoPlay ? 'off' : 'polite'} className={isAdmin && manageLink ? "pe-11 text-start" : "text-start"}>
+          {(currentSlide.tag || currentSlide.badge) && (
+            <p className="mb-1 text-[11px] font-semibold leading-relaxed text-white/85">
+              {currentSlide.tag || currentSlide.badge}
+            </p>
+          )}
+          <h3 className="mb-1 text-lg font-extrabold leading-snug text-white sm:text-xl">
             {currentSlide.title}
           </h3>
           {currentSlide.subtitle && (
-            <p className="text-[11px] sm:text-xs text-white/90 font-medium leading-relaxed line-clamp-2">
+            <p className="m-0 max-w-[50ch] text-xs leading-relaxed text-white/95 sm:text-sm">
               {currentSlide.subtitle}
             </p>
           )}
         </div>
 
         {/* Bottom: Action CTA Button & Dots Indicators */}
-        <div className="flex items-center justify-between gap-3 pt-1">
+        <div className="mt-auto flex flex-wrap items-center justify-between gap-x-3">
           {/* Action CTA Button */}
           <button
             type="button"
             onClick={e => handleAction(e, currentSlide)}
-            className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 sm:px-4 sm:py-2 rounded-xl text-xs sm:text-[13px] font-black transition-all transform active:scale-[0.98] ${gradTheme.btn}`}
+            className={`inline-flex min-h-11 max-w-full items-center justify-center gap-1.5 rounded-lg px-3 text-xs font-bold transition-colors focus-visible:outline-2 focus-visible:outline-white sm:text-sm ${gradTheme.btn}`}
           >
             <span>{currentSlide.ctaText || 'مشاهده'}</span>
             <Icon name="arrowLeft" size={13} />
@@ -284,7 +240,7 @@ export default function PlanPromoSlider({
           {/* Pagination Indicators / Dots */}
           {activeSlides.length > 1 && (
             <div
-              className="flex items-center gap-1.5 p-1 rounded-full bg-black/20 backdrop-blur-xs"
+              className="flex min-h-11 max-w-full flex-wrap items-center"
               onClick={e => e.stopPropagation()}
               role="tablist"
               aria-label="انتخاب اسلاید"
@@ -299,12 +255,12 @@ export default function PlanPromoSlider({
                     aria-selected={isSelected}
                     aria-label={`اسلاید ${toPersianDigits(idx + 1)}`}
                     onClick={() => setActiveIdx(idx)}
-                    className="p-0.5 rounded-full cursor-pointer focus:outline-hidden"
+                    className="grid h-11 min-w-7 cursor-pointer place-items-center rounded-full focus-visible:outline-2 focus-visible:outline-white"
                   >
                     <span
                       className={`block rounded-full transition-all duration-300 ${
                         isSelected
-                          ? 'w-5 sm:w-6 h-1.5 bg-white shadow-xs'
+                          ? 'h-1.5 w-4 bg-white'
                           : 'w-1.5 h-1.5 bg-white/45 hover:bg-white/70'
                       }`}
                     />

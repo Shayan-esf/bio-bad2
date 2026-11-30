@@ -1,17 +1,7 @@
 import React from 'react'
 import Icon from '@shared/ui/Icon.jsx'
-import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { ADDON_ACCESS } from '@domains/addons/lib/addons-data.js'
 import { addonStatusOf, ADDON_STATUS } from '@domains/addons/lib/addon-store.js'
-
-function formatInstalls(value, isFa) {
-  const count = Number(value) || 0
-  if (count >= 1000) {
-    const short = (Math.round((count / 1000) * 10) / 10).toString().replace(/\.0$/, '')
-    return isFa ? `${toPersianDigits(short)} هزار` : `${short}k`
-  }
-  return isFa ? toPersianDigits(count) : String(count)
-}
 
 export default function AddonMarketCard({
   addon,
@@ -26,125 +16,91 @@ export default function AddonMarketCard({
   const isDisabled = currentStatus === ADDON_STATUS.disabled
   const accessMeta = ADDON_ACCESS[addon.access] || ADDON_ACCESS.free
 
+  const name = isFa ? addon.name : addon.englishName
   const primaryColor = addon.colors?.[0] || '#0284C7'
   const secondaryColor = addon.colors?.[1] || primaryColor
-  const needsSensor = addon.needs !== 'phone'
+  const detailsLabel = isFa ? 'جزئیات' : 'Details'
+  const actionLabel = hasAccess
+    ? (isFa ? 'فعال‌سازی' : 'Activate')
+    : (isFa ? 'ارتقای اشتراک' : 'Upgrade')
 
   return (
     <article
-      role="button"
-      tabIndex={0}
-      onClick={onSelect}
-      onKeyDown={event => {
-        if (event.key === 'Enter' || event.key === ' ') {
-          event.preventDefault()
-          onSelect()
-        }
+      dir={isFa ? 'rtl' : 'ltr'}
+      className="group relative isolate rounded-3xl bg-[var(--surface-card)] p-4 text-start shadow-sm transition-shadow hover:shadow-md"
+      style={{
+        backgroundImage: `radial-gradient(ellipse at top ${isFa ? 'right' : 'left'}, color-mix(in srgb, ${primaryColor} 13%, transparent), transparent 66%)`,
       }}
-      className="group relative cursor-pointer overflow-hidden rounded-3xl border border-[var(--border)] bg-[var(--surface-card)] p-3.5 shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--label-3)]/30 hover:shadow-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0284C7] active:translate-y-0 active:scale-[0.995]"
     >
-      <span
-        aria-hidden="true"
-        className="pointer-events-none absolute -end-10 -top-12 h-28 w-28 rounded-full opacity-[0.09] blur-2xl transition-opacity duration-300 group-hover:opacity-[0.16]"
-        style={{ background: primaryColor }}
+      <button
+        type="button"
+        aria-label={`${detailsLabel} ${name}`}
+        onClick={onSelect}
+        className="absolute inset-0 z-10 cursor-pointer rounded-3xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600"
       />
 
-      <div className="relative flex items-start gap-3">
+      <div className="flex items-start gap-3">
         <div
-          className="grid h-11 w-11 shrink-0 place-items-center rounded-[14px] text-white shadow-sm transition-transform duration-200 group-hover:scale-105"
+          aria-hidden="true"
+          className="grid size-11 shrink-0 place-items-center rounded-2xl text-white shadow-sm"
           style={{ background: `linear-gradient(135deg, ${primaryColor}, ${secondaryColor})` }}
         >
-          <Icon name={addon.icon || 'sparkles'} size={20} />
+          <Icon name={addon.icon || 'sparkles'} size={21} />
         </div>
 
         <div className="min-w-0 flex-1">
-          <div className="flex min-w-0 items-center gap-1.5">
-            <h3 className="truncate text-[13.5px] font-black leading-tight text-[var(--label)] transition-colors group-hover:text-[#0284C7] dark:group-hover:text-[#38BDF8]">
-              {isFa ? addon.name : addon.englishName}
-            </h3>
-
-            {needsSensor && (
-              <span
-                className="shrink-0 text-[var(--label-3)]"
-                title={isFa ? 'نیازمند پایشگر یا ساعت هوشمند' : 'Requires a fitness band'}
-              >
-                <Icon name="sensors" size={12} />
-              </span>
-            )}
-
-            {isActive && (
-              <span className="shrink-0 whitespace-nowrap rounded-full bg-emerald-500/12 px-1.5 py-0.5 text-[9px] font-black text-emerald-600 dark:text-emerald-400">
-                {isFa ? 'فعال' : 'Active'}
-              </span>
-            )}
-            {isDisabled && (
-              <span className="shrink-0 whitespace-nowrap rounded-full bg-[var(--surface-3)] px-1.5 py-0.5 text-[9px] font-black text-[var(--label-3)]">
-                {isFa ? 'خاموش' : 'Off'}
-              </span>
-            )}
-          </div>
-
-          <p className="mt-1 line-clamp-2 text-[11.5px] leading-relaxed text-[var(--label-2)]">
+          <h3 className="m-0 break-words text-sm font-extrabold leading-6 text-[var(--label)] sm:text-base">
+            {name}
+          </h3>
+          <p className="m-0 mt-0.5 line-clamp-2 text-xs leading-5 text-[var(--label-2)] sm:text-sm">
             {addon.tagline}
           </p>
         </div>
       </div>
 
-      <div className="relative mt-3 flex items-end justify-between gap-2">
-        <div className="flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-1 text-[10.5px] font-bold text-[var(--label-3)]">
-          <span className="inline-flex items-center gap-0.5 whitespace-nowrap font-black text-[#D97706] dark:text-[#F59E0B]">
-            <Icon name="starFill" size={10} />
-            {toPersianDigits(Number(addon.rating).toFixed(1))}
-          </span>
-          <span className="h-3 w-px bg-[var(--border)]" aria-hidden="true" />
-          <span className="whitespace-nowrap">{formatInstalls(addon.installs, isFa)}</span>
-          <span
-            className="inline-flex shrink-0 items-center whitespace-nowrap rounded-full px-1.5 py-0.5 text-[9.5px] font-black"
-            style={{
-              background: accessMeta.bg,
-              color: accessMeta.color,
-              border: `1px solid ${accessMeta.border}`,
-            }}
-          >
-            {isFa ? accessMeta.label : accessMeta.labelEn}
-          </span>
-        </div>
-
-        <div className="flex shrink-0 items-center gap-1">
-          {isActive || isDisabled ? (
-            <Icon
-              name={isFa ? 'chevronLeft' : 'chevronRight'}
-              size={14}
-              className="text-[var(--label-3)] transition-transform group-hover:-translate-x-0.5"
-            />
+      <div className="mt-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+        <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-xs">
+          {isActive ? (
+            <span className="rounded-full bg-emerald-500/12 px-2 py-1 font-bold text-emerald-700 dark:text-emerald-300">
+              {isFa ? 'فعال' : 'Active'}
+            </span>
+          ) : isDisabled ? (
+            <span className="rounded-full bg-[var(--surface-3)] px-2 py-1 font-bold text-[var(--label-2)]">
+              {isFa ? 'غیرفعال' : 'Off'}
+            </span>
           ) : (
-            <button
-              type="button"
-              onClick={onQuickActivate}
-              className={`inline-flex h-8 items-center gap-1 whitespace-nowrap rounded-xl px-2.5 text-[10.5px] font-black transition-all active:scale-95 ${
-                hasAccess
-                  ? 'bg-[#0284C7] text-white shadow-sm hover:bg-[#0369A1]'
-                  : 'border'
-              }`}
-              style={
-                hasAccess
-                  ? undefined
-                  : {
-                      background: accessMeta.bg,
-                      color: accessMeta.color,
-                      borderColor: accessMeta.border,
-                    }
-              }
-            >
-              <Icon name={hasAccess ? 'plus' : 'lock'} size={11} />
-              <span>
-                {hasAccess
-                  ? (isFa ? 'فعال‌سازی' : 'Activate')
-                  : (isFa ? 'ارتقا' : 'Upgrade')}
-              </span>
-            </button>
+            <span className="rounded-full px-2 py-1 font-bold" style={{ background: accessMeta.bg, color: accessMeta.color }}>
+              {isFa ? accessMeta.label : accessMeta.labelEn}
+            </span>
+          )}
+          {addon.needs !== 'phone' && (
+            <span className="inline-flex items-center gap-1 text-[var(--label-2)]">
+              <Icon name="sensors" size={13} />
+              {isFa ? 'نیاز به مچ‌بند' : 'Band required'}
+            </span>
           )}
         </div>
+
+        {isActive || isDisabled ? (
+          <span aria-hidden="true" className="inline-flex min-h-11 items-center gap-1 text-xs font-bold text-[var(--label-2)]">
+            {detailsLabel}
+            <Icon name={isFa ? 'chevronLeft' : 'chevronRight'} size={14} />
+          </span>
+        ) : (
+          <button
+            type="button"
+            aria-label={`${actionLabel} ${name}`}
+            onClick={onQuickActivate}
+            className={`relative z-20 inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-xl px-3 text-xs font-bold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600 ${
+              hasAccess
+                ? 'bg-sky-700 text-white hover:bg-sky-800'
+                : 'bg-[var(--surface-2)] text-[var(--label)] hover:bg-[var(--surface-3)]'
+            }`}
+          >
+            <Icon name={hasAccess ? 'plus' : 'lock'} size={14} />
+            {actionLabel}
+          </button>
+        )}
       </div>
     </article>
   )

@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react'
+import { useState, useMemo, useEffect } from 'react'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import Icon from '@shared/ui/Icon.jsx'
@@ -93,6 +93,21 @@ export default function HeartRateTimelineCard({
     return activeSamples.map(s => ({ ...s, hour: s.hour * scale }))
   }, [activeSamples, clockWindow, range])
 
+  const effectiveClockWindow = useMemo(() => {
+    if (clockWindow && range === 'day') return clockWindow
+    if (sample || range !== 'day' || chartSamples.length === 0) return null
+    const latestHour = Math.max(...chartSamples.map(item => Number(item.lastHour ?? item.hour)))
+    const endHour = Math.max(1 / 60, latestHour)
+    const startHour = Math.max(0, Math.ceil(endHour) - 5)
+    const spanHours = Math.max(1 / 60, endHour - startHour)
+    return { startHour, endHour, spanHours, dataHours: spanHours }
+  }, [clockWindow, range, sample, chartSamples])
+
+  useEffect(() => {
+    setSelectedSample(null)
+    setSelectedEventId(null)
+  }, [telemetrySamples, range])
+
   const events = useMemo(() => {
     const list = (sample && hasData && chartSamples.length > 0) ? demoData.events : []
     return rebaseWindowEvents(list, clockWindow)
@@ -120,12 +135,12 @@ export default function HeartRateTimelineCard({
     : (sample ? (range === 'day' ? currentBpm ?? demoData.currentBpm : demoData.currentBpm) : currentBpm)
 
   const displayTimeRange = !hasData
-    ? (isFa ? 'داده‌ای ثبت نشده است' : 'No recorded telemetry')
+    ? (isFa ? 'داده‌ای ثبت نشده' : 'No recorded telemetry')
     : selectedSample
-    ? (clockWindow
+      ? (selectedSample.timeRange ?? (clockWindow
         ? formatClockHour(clockWindow.startHour + selectedSample.hour)
-        : `${toPersianDigits(Math.floor(selectedSample.hour))}:۰۰ - ${toPersianDigits(Math.floor(selectedSample.hour) + 1)}:۰۰`)
-    : (activeEvent?.timeRangeLabel ?? (sample ? demoData.timeRangeLabel : ''))
+        : `${formatClockHour(selectedSample.hour)} – ${formatClockHour(selectedSample.hour + 1)}`))
+      : (activeEvent?.timeRangeLabel ?? (sample ? demoData.timeRangeLabel : ''))
 
   const chartData = useMemo(() => {
     return chartSamples.map(sample => ({
@@ -134,14 +149,29 @@ export default function HeartRateTimelineCard({
       maxBpm: sample.maxBpm,
       hour: sample.hour,
       label: sample.label,
-      ...(clockWindow
+      ...(effectiveClockWindow
         ? {
-            time: formatClockHour(clockWindow.startHour + sample.hour, { persian: false }),
-            persianTime: formatClockHour(clockWindow.startHour + sample.hour)
+            time: formatClockHour((sample.firstHour ?? sample.hour) + (sample.firstHour == null && sample.lastHour == null && clockWindow ? clockWindow.startHour : 0), { persian: false }),
+            persianTime: formatClockHour((sample.firstHour ?? sample.hour) + (sample.firstHour == null && sample.lastHour == null && clockWindow ? clockWindow.startHour : 0))
           }
         : {})
     }))
-  }, [chartSamples, clockWindow])
+  }, [chartSamples, clockWindow, effectiveClockWindow])
+
+  const timeTicks = useMemo(() => {
+    if (range !== 'day') return chartSamples.map(s => s.label).filter(Boolean)
+    if (effectiveClockWindow) {
+      if (sample) return buildWindowTicks(effectiveClockWindow)
+      const start = effectiveClockWindow.startHour
+      const end = start + effectiveClockWindow.spanHours
+      const step = Math.max(1, Math.ceil((end - start) / 5))
+      const hours = []
+      for (let hour = start; hour < end; hour += step) hours.push(hour)
+      if (!hours.length || hours.at(-1) !== end) hours.push(end)
+      return hours.map(hour => ({ hour, label: formatClockHour(hour) }))
+    }
+    return []
+  }, [range, chartSamples, effectiveClockWindow, sample])
 
   return (
     <div className="p-4 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-white/10 shadow-xs text-start">
@@ -226,7 +256,7 @@ export default function HeartRateTimelineCard({
           <div className="flex flex-col items-end gap-0.5 sm:gap-1 shrink-0 text-end">
             {selectedSample && selectedSample.minBpm != null && selectedSample.maxBpm != null ? (
               <>
-                <div className="px-2 py-0.5 rounded-lg sm:rounded-xl bg-[var(--surface-1)] dark:bg-slate-800/80 border border-[var(--border)] text-[10px] sm:text-[11px] font-bold text-[var(--label)] shadow-xs whitespace-nowrap">
+                <div className="px-2.5 py-1 rounded-lg sm:rounded-xl bg-[var(--surface-1)] dark:bg-slate-800/80 border border-[var(--border)] text-sm sm:text-base font-extrabold text-[var(--label)] shadow-xs whitespace-nowrap">
                   {isFa
                     ? `${toPersianDigits(selectedSample.minBpm)} تا ${toPersianDigits(selectedSample.maxBpm)}`
                     : `${selectedSample.minBpm} - ${selectedSample.maxBpm}`}
@@ -269,31 +299,35 @@ export default function HeartRateTimelineCard({
           { value: 100, label: '۱۰۰' },
           { value: 60, label: '۶۰' }
         ]}
-        baseline={{
-          value: restingBpm || demoData.baselineBpm,
+        baseline={restingBpm != null || sample ? {
+          value: restingBpm ?? demoData.baselineBpm,
           label: isFa ? 'استراحت' : 'Resting',
           color: '#9E9E9E',
           dashed: true
-        }}
+        } : undefined}
         lineColor="#FF3636"
         gradientId="hrTimelineGradient"
         highlightBands={highlightBands}
-        xTicks={
-          range === 'day'
-            ? (buildWindowTicks(clockWindow) || ['۰۰:۰۰', '۰۱:۰۰', '۰۲:۰۰', '۰۳:۰۰', '۰۴:۰۰', '۰۵:۰۰', '۰۶:۰۰'])
-            : chartSamples.map(s => s.label)
-        }
+        xTicks={timeTicks}
+        reverseXAxis={isFa && (range === 'week' || range === 'month')}
+        xTickFontSize={10}
+        tooltipFontSize={12}
         height={160}
         unit=" bpm"
         scrollable={range === 'day'}
         minWidth={580}
-        xDomain={clockWindow && range === 'day' ? { start: 0, end: clockWindow.spanHours } : null}
+        gapThresholdHours={range === 'day' ? 0.5 : null}
+        xDomain={effectiveClockWindow && range === 'day'
+          ? (sample
+            ? { start: 0, end: effectiveClockWindow.spanHours }
+            : { start: effectiveClockWindow.startHour, end: effectiveClockWindow.endHour })
+          : null}
         focusRange={highlightBands[0] ?? null}
         onPointSelect={(data, idx) => setSelectedSample(chartSamples[idx])}
         selectedPoint={selectedSample ? { value: selectedSample.averageBpm } : null}
         emptyText={isFa ? 'داده‌ای برای این روز ثبت نشده است' : 'No biometric samples recorded'}
       >
-        {({ coords, valToY, valToX, plotTop, plotBottom }) => (
+        {({ coords, valToY, valToX, plotTop, plotBottom, plotWidth, plotLeft, plotRight }) => (
           <>
             {/* Event guides & top event badge icons */}
             {range === 'day' &&
@@ -418,6 +452,9 @@ export default function HeartRateTimelineCard({
               const topY = valToY(sample.maxBpm)
               const bottomY = valToY(sample.minBpm)
               const height = Math.max(6, bottomY - topY)
+              const width = 10
+              const x = Math.max(plotLeft, Math.min(plotRight - 1, c.x - width / 2))
+              const visibleWidth = Math.min(width, plotRight - x)
               const isSelected = selectedSample === sample
               const isInActiveEvent =
                 activeEvent && sample.hour >= activeEvent.startHour && sample.hour <= activeEvent.endHour
@@ -433,11 +470,11 @@ export default function HeartRateTimelineCard({
               return (
                 <rect
                   key={`pillar-${idx}`}
-                  x={c.x - 3}
+                  x={x}
                   y={topY}
-                  width="6"
+                  width={visibleWidth}
                   height={height}
-                  rx="3"
+                  rx="5"
                   fill={fillColor}
                   onClick={(e) => {
                     e.stopPropagation()

@@ -5,6 +5,7 @@
 
 import { FOOD_DATABASE } from '@shared/lib/nutrition/calorie-dataset.js'
 import { appBase } from '@shared/api/app-base.js'
+import { api } from '@shared/api/api.js'
 
 // Where this copy of the app is served from, e.g. '' at the site root or '/gym' under a subpath
 // (shared/api/app-base.js). A bare '/api/...' reached the reverse proxy's own root instead of the
@@ -57,24 +58,16 @@ export async function fetchFoods({
     if (limit) params.set('limit', String(limit))
     if (offset) params.set('offset', String(offset))
 
-    const url = `${base()}/api/calorie/foods?${params.toString()}`
-    const res = await fetch(url, {
-      method: 'GET',
-      headers: { 'Accept': 'application/json' },
-    })
-
-    if (res.ok) {
-      const data = await res.json()
-      if (data.ok && Array.isArray(data.foods)) {
-        if (!q && (!category || category === 'all') && !onlyHighProtein && offset === 0) {
-          memCache = data.foods
-        }
-        return {
-          ok: true,
-          foods: data.foods,
-          total: data.total || data.foods.length,
-          fromApi: true,
-        }
+    const data = await api(`/api/calorie/foods?${params.toString()}`, { timeout: 5000 })
+    if (data.ok && Array.isArray(data.foods)) {
+      if (!q && (!category || category === 'all') && !onlyHighProtein && offset === 0) {
+        memCache = data.foods
+      }
+      return {
+        ok: true,
+        foods: data.foods,
+        total: data.total || data.foods.length,
+        fromApi: true,
       }
     }
   } catch (err) {
@@ -82,7 +75,7 @@ export async function fetchFoods({
   }
 
   // Fallback to local database
-  let list = memCache || FOOD_DATABASE
+  let list = [...new Map([...FOOD_DATABASE, ...(memCache || [])].map(food => [food.id, food])).values()]
   if (category && category !== 'all') {
     if (category === 'fitness_protein') {
       list = list.filter(f => f.category === 'fitness_protein' || (f.proteinPer100g || 0) >= 12 || f.isHighProtein)

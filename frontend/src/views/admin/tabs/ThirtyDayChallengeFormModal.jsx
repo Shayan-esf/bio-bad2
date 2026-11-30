@@ -1,3 +1,4 @@
+import { publicMediaUrl } from '@shared/api/public-media-url.js'
 import Icon from '@shared/ui/Icon.jsx'
 import React, { useState, useMemo } from 'react'
 import { api } from '@shared/api/api.js'
@@ -531,7 +532,7 @@ export function ThirtyDayChallengeFormModal({ challenge, onClose, onSaved }) {
             {form.gif ? (
               <div style={{ marginTop: 8, display: 'flex', alignItems: 'center', gap: 10 }}>
                 <img
-                  src={form.gif}
+                  src={publicMediaUrl(form.gif)}
                   alt="پیش‌نمایش گیف چالش"
                   style={{ width: 96, height: 64, objectFit: 'cover', borderRadius: 8, border: '1px solid var(--sep)' }}
                 />

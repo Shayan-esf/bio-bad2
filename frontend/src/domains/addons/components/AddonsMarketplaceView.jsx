@@ -139,6 +139,7 @@ function FilterRow({ label, options, value, onChange, isFa, columns }) {
               key={option.id}
               type="button"
               onClick={() => onChange(option.id)}
+              aria-pressed={active}
               className={`h-9 rounded-xl border text-[10.5px] font-bold transition-colors ${
                 active
                   ? 'border-[var(--label)] bg-[var(--label)] text-[var(--surface)]'
@@ -199,6 +200,7 @@ export default function AddonsMarketplaceView() {
     accessFilter !== 'all',
     deviceFilter !== 'all',
     statusFilter !== 'all',
+    sort !== 'priority',
   ].filter(Boolean).length
 
   const baseList = useMemo(() => {
@@ -386,7 +388,7 @@ export default function AddonsMarketplaceView() {
           type="button"
           onClick={() => setFiltersOpen(open => !open)}
           aria-expanded={filtersOpen}
-          aria-label={isFa ? 'فیلترها' : 'Filters'}
+          aria-label={isFa ? 'فیلتر و مرتب‌سازی' : 'Filter and sort'}
           className={`relative grid h-11 w-11 shrink-0 place-items-center rounded-2xl border transition-colors ${
             filtersOpen || activeFilterCount > 0
               ? 'border-[#0284C7] bg-[#0284C7]/10 text-[#0284C7]'
@@ -402,8 +404,59 @@ export default function AddonsMarketplaceView() {
         </button>
       </div>
 
+      <div className="mb-4 flex items-center gap-1.5 overflow-x-auto scrollbar-none -mx-4 px-4 pb-1">
+        <button
+          type="button"
+          onClick={() => setSelectedCategory('all')}
+          aria-pressed={selectedCategory === 'all'}
+          className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-3 py-1.5 text-[11px] font-black transition-colors ${
+            selectedCategory === 'all'
+              ? 'border-transparent bg-[var(--label)] text-[var(--surface)] shadow-sm'
+              : 'border-[var(--border)] bg-[var(--surface)] text-[var(--label-2)] hover:bg-[var(--surface-2)]'
+          }`}
+        >
+          <Icon name="grid" size={12} />
+          {isFa ? 'همه' : 'All'}
+          <span className="text-[9.5px] opacity-70">{toPersianDigits(totalCount)}</span>
+        </button>
+
+        {ADDON_GROUP_ORDER.filter(groupId => ADDON_GROUPS[groupId]).map(groupId => {
+          const group = ADDON_GROUPS[groupId]
+          const isSelected = selectedCategory === groupId
+          const count = allAddons.filter(addon => addon.group === groupId).length
+          return (
+            <button
+              key={groupId}
+              type="button"
+              onClick={() => setSelectedCategory(groupId)}
+              aria-pressed={isSelected}
+              className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-3 py-1.5 text-[11px] font-black transition-colors ${
+                isSelected
+                  ? 'border-transparent bg-[var(--label)] text-[var(--surface)] shadow-sm'
+                  : 'border-[var(--border)] bg-[var(--surface)] text-[var(--label-2)] hover:bg-[var(--surface-2)]'
+              }`}
+            >
+              <span
+                className="h-1.5 w-1.5 rounded-full"
+                style={{ background: group.color || '#0284C7' }}
+              />
+              {isFa ? group.label : group.labelEn}
+              <span className="text-[9.5px] opacity-70">{toPersianDigits(count)}</span>
+            </button>
+          )
+        })}
+      </div>
+
       {filtersOpen && (
         <div className="mb-4 space-y-3 rounded-2xl border border-[var(--border)] bg-[var(--surface-card)] p-3.5 shadow-sm">
+          <FilterRow
+            label={isFa ? 'مرتب‌سازی' : 'Sort by'}
+            options={SORTS}
+            value={sort}
+            onChange={setSort}
+            isFa={isFa}
+            columns={3}
+          />
           <FilterRow
             label={isFa ? 'وضعیت' : 'Status'}
             options={STATUS_FILTERS}
@@ -443,70 +496,6 @@ export default function AddonsMarketplaceView() {
           </div>
         </div>
       )}
-
-      <div className="mb-3 flex items-center gap-1.5 overflow-x-auto scrollbar-none -mx-4 px-4 pb-1">
-        <button
-          type="button"
-          onClick={() => setSelectedCategory('all')}
-          className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-3 py-1.5 text-[11px] font-black transition-colors ${
-            selectedCategory === 'all'
-              ? 'border-transparent bg-[var(--label)] text-[var(--surface)] shadow-sm'
-              : 'border-[var(--border)] bg-[var(--surface)] text-[var(--label-2)] hover:bg-[var(--surface-2)]'
-          }`}
-        >
-          <Icon name="grid" size={12} />
-          {isFa ? 'همه' : 'All'}
-          <span className="text-[9.5px] opacity-70">{toPersianDigits(totalCount)}</span>
-        </button>
-
-        {ADDON_GROUP_ORDER.filter(groupId => ADDON_GROUPS[groupId]).map(groupId => {
-          const group = ADDON_GROUPS[groupId]
-          const isSelected = selectedCategory === groupId
-          const count = allAddons.filter(addon => addon.group === groupId).length
-          return (
-            <button
-              key={groupId}
-              type="button"
-              onClick={() => setSelectedCategory(groupId)}
-              className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-3 py-1.5 text-[11px] font-black transition-colors ${
-                isSelected
-                  ? 'border-transparent bg-[var(--label)] text-[var(--surface)] shadow-sm'
-                  : 'border-[var(--border)] bg-[var(--surface)] text-[var(--label-2)] hover:bg-[var(--surface-2)]'
-              }`}
-            >
-              <span
-                className="h-1.5 w-1.5 rounded-full"
-                style={{ background: group.color || '#0284C7' }}
-              />
-              {isFa ? group.label : group.labelEn}
-              <span className="text-[9.5px] opacity-70">{toPersianDigits(count)}</span>
-            </button>
-          )
-        })}
-      </div>
-
-      <div className="mb-5 flex items-center gap-1.5 overflow-x-auto scrollbar-none -mx-4 px-4 pb-1">
-        <span className="shrink-0 whitespace-nowrap text-[10.5px] font-bold text-[var(--label-3)]">
-          {isFa ? 'ترتیب:' : 'Sort:'}
-        </span>
-        {SORTS.map(option => {
-          const isSelected = sort === option.id
-          return (
-            <button
-              key={option.id}
-              type="button"
-              onClick={() => setSort(option.id)}
-              className={`shrink-0 whitespace-nowrap rounded-full px-3 py-1.5 text-[10.5px] font-black transition-colors ${
-                isSelected
-                  ? 'bg-[#0284C7] text-white shadow-sm'
-                  : 'bg-[var(--surface-2)] text-[var(--label-2)] hover:bg-[var(--surface-3)]'
-              }`}
-            >
-              {isFa ? option.fa : option.en}
-            </button>
-          )
-        })}
-      </div>
 
       {isSearching ? (
         <section>

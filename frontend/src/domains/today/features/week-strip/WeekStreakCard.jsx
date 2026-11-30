@@ -1,5 +1,4 @@
 import { motion, AnimatePresence } from 'framer-motion'
-import { t } from '@shared/lib/i18n/i18n.js'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { fmtDate } from '@shared/lib/i18n/format.js'
 import Icon from '@shared/ui/Icon.jsx'
@@ -15,7 +14,14 @@ export default function WeekStreakCard({ isFa, expanded, onToggle, streak }) {
     freezeShieldActive = false,
     recentSessionChain = [],
   } = streak || {}
-  const hasStartedStreak = sessionStreak > 0 || freezeShieldActive
+  if (!sessionStreak) {
+    return (
+      <div className="mb-3.5 flex items-center gap-2.5 rounded-2xl border border-[var(--sep)] bg-[var(--surface-2)] p-3 text-sm text-[var(--label)]">
+        <Icon name="flame" className="shrink-0 text-[var(--label-3)]" />
+        <span>{isFa ? 'شما هنوز جلسات پیوسته شروع نکردین' : 'You haven’t started a session streak yet'}</span>
+      </div>
+    )
+  }
 
   return (
     <>
@@ -55,21 +61,21 @@ export default function WeekStreakCard({ isFa, expanded, onToggle, streak }) {
 
         {/* Right: Functional Streak Freeze Shield Badge & Accordion Toggle */}
         <div className="flex items-center gap-1.5 shrink-0">
-          {hasStartedStreak && <span
+          <span
             className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-xl text-[10.5px] font-black border transition-all ${
               freezeShieldActive
                 ? 'bg-cyan-500/20 text-cyan-700 dark:text-cyan-300 border-cyan-500/40 shadow-[0_0_8px_rgba(6,182,212,0.35)] animate-pulse'
                 : 'bg-cyan-500/10 text-cyan-700 dark:text-cyan-300 border-cyan-500/25'
             }`}
-            title={isFa ? 'سپر محافظتی فریز استریک این ماه' : 'Monthly streak freeze shield'}
+            title={isFa ? 'فریز پیوستگی' : 'Streak freeze shield'}
           >
             <Icon name="shield" style={{ fontSize: 11 }} className="text-cyan-500" />
             <span className=''>
               {freezeShieldActive
                 ? (isFa ? 'سپر فعال ❄️' : 'Protected ❄️')
-                : (isFa ? `${toPersianDigits(freezesRemainingThisMonth)} فریز فعال` : `${freezesRemainingThisMonth} freeze left`)}
+                : (isFa ? `${toPersianDigits(freezesRemainingThisMonth)} فریز باقی‌مانده` : `${freezesRemainingThisMonth} freeze left`)}
             </span>
-          </span>}
+          </span>
 
           <span className="w-6 h-6 rounded-lg bg-[var(--surface-3)]/60 text-[var(--label-3)] group-hover:text-[var(--label)] flex items-center justify-center transition-colors">
             <Icon
@@ -96,7 +102,7 @@ export default function WeekStreakCard({ isFa, expanded, onToggle, streak }) {
           >
             <div className="p-3 rounded-2xl bg-[var(--surface-2)]/80 border border-amber-500/20 flex flex-col gap-2.5 select-none shadow-2xs">
               {/* 1. Quick Stats Grid */}
-              {hasStartedStreak && <div className="grid grid-cols-3 gap-2 text-center text-xs">
+              <div className="grid grid-cols-3 gap-2 text-center text-xs">
                 <div className="p-2.5 rounded-xl bg-[var(--surface-1)] border border-black/5 dark:border-white/5">
                   <span className="text-[10px] text-[var(--label-3)] font-semibold block mb-0.5">
                     {isFa ? 'پیوستگی جلسات' : 'Sessions'}
@@ -129,26 +135,19 @@ export default function WeekStreakCard({ isFa, expanded, onToggle, streak }) {
 
                 <div className="p-2.5 rounded-xl bg-[var(--surface-1)] border border-black/5 dark:border-white/5">
                   <span className="text-[10px] text-[var(--label-3)] font-semibold block mb-0.5">
-                    {isFa ? 'سپر فریز ماه' : 'Freeze'}
+                    {isFa ? 'فریز پیوستگی' : 'Freeze'}
                   </span>
                   <span className="text-base font-black text-cyan-600 dark:text-cyan-400 tabular-nums leading-none">
                     {isFa ? toPersianDigits(freezesRemainingThisMonth) : freezesRemainingThisMonth}
                   </span>
                   <span className="text-[9.5px] text-[var(--label-3)] block mt-1 font-medium">
-                    {isFa ? 'از ۲ سهمیه ماهانه' : 'of 2 monthly'}
+                    {isFa ? 'از ۲ سهمیه' : 'of 2'}
                   </span>
                 </div>
-              </div>}
+              </div>
 
               {/* 2. Freeze Status Banner */}
-              {!hasStartedStreak ? (
-                <div className="p-2.5 rounded-xl bg-[var(--surface-1)] border border-black/5 dark:border-white/5 flex items-center gap-2 text-[10.5px] text-[var(--label-2)]">
-                  <Icon name="flame" style={{ fontSize: 12 }} className="text-amber-500 shrink-0" />
-                  <span className="leading-snug">
-                    {isFa ? 'برای فعال شدن فریز، ابتدا یک جلسه تمرین را شروع کنید.' : 'Start a workout to make streak freezes available.'}
-                  </span>
-                </div>
-              ) : freezeShieldActive ? (
+              {freezeShieldActive ? (
                 <div className="p-2.5 rounded-xl bg-cyan-500/15 border border-cyan-500/25 flex items-center gap-2 text-[11px] text-cyan-800 dark:text-cyan-200">
                   <Icon name="shield" style={{ fontSize: 13 }} className="text-cyan-500 shrink-0" />
                   <span className="leading-snug">
@@ -162,8 +161,8 @@ export default function WeekStreakCard({ isFa, expanded, onToggle, streak }) {
                   <Icon name="shield" style={{ fontSize: 12 }} className="text-cyan-500 shrink-0" />
                   <span className="leading-snug">
                     {isFa
-                      ? `بازه پیوستگی و فریز ماهانه است: ${toPersianDigits(freezesRemainingThisMonth)} سهمیه فعال (اول هر ماه ۲ سهمیه فریز ریست و فول می‌شود).`
-                      : `Monthly streak & freeze: ${freezesRemainingThisMonth} active freezes (resets to full 2 each month).`}
+                      ? 'فریز برای جلسه‌های از دست‌رفته پس از شروع پیوستگی استفاده می‌شود.'
+                      : 'Freezes cover missed sessions after your streak starts.'}
                   </span>
                 </div>
               )}

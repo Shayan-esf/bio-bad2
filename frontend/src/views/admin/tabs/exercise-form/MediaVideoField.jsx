@@ -1,3 +1,4 @@
+import { publicMediaUrl } from '@shared/api/public-media-url.js'
 import Icon from '@shared/ui/Icon.jsx'
 import { isVideoSrc } from '@domains/exercises/lib/exercises.js'
 
@@ -108,7 +109,7 @@ export default function MediaVideoField({ gif, setGif, vidFileRef, uploadingVid,
                     }}>
                       {isVideoSrc(gif) ? (
                         <video
-                          src={gif}
+                          src={publicMediaUrl(gif)}
                           autoPlay
                           loop
                           muted
@@ -118,7 +119,7 @@ export default function MediaVideoField({ gif, setGif, vidFileRef, uploadingVid,
                         />
                       ) : (
                         <img
-                          src={gif}
+                          src={publicMediaUrl(gif)}
                           alt="پیش‌نمایش ویدیو/گیف"
                           style={{ maxHeight: 200, maxWidth: '100%', objectFit: 'contain' }}
                         />

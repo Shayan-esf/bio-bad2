@@ -140,6 +140,7 @@ export function getMergedProfile(S, user = null) {
     goal: effectiveGoal,
     targetWeightKg: effectiveTargetWeight,
     weightLossPace: effectivePace, // in grams / week
+    motivationLevel: p.motivationLevel !== undefined ? Number(p.motivationLevel) : (cStore.motivationLevel ?? 5),
 
     // 3. Targets
     dailyCalories: habits.dailyCalories || nutrition.calories || adaptive.targetCalories,
@@ -176,6 +177,7 @@ export function getMergedProfile(S, user = null) {
     mealVariety: p.mealVariety || 'balanced',
     dislikedFoods: p.dislikedFoods || [],
     householdSize: p.householdSize || 2,
+    eatingAssessment: p.eatingAssessment || null,
 
     // 7. Health & Device
     healthSyncEnabled: Boolean(p.healthSyncEnabled),
@@ -265,6 +267,7 @@ export function syncProfileFields(rawUpdates = {}, updateFn = null) {
         ...(updates.weightKg ? { weightKg: Number(updates.weightKg) } : {}),
         ...(updates.targetWeightKg ? { targetWeightKg: Number(updates.targetWeightKg) } : {}),
         ...(updates.goal ? { goal: updates.goal } : {}),
+        ...(updates.motivationLevel !== undefined ? { motivationLevel: Number(updates.motivationLevel) } : {}),
         ...(updates.occupation ? { occupation: updates.occupation } : {}),
         ...(updates.dailyActivityLevel ? { dailyActivityIntensity: updates.dailyActivityLevel, dailyActivityLevel: updates.dailyActivityLevel } : {}),
         ...(updates.workoutDaysPerWeek ? { workoutDaysPerWeek: Number(updates.workoutDaysPerWeek) } : {}),
@@ -289,6 +292,7 @@ export function syncProfileFields(rawUpdates = {}, updateFn = null) {
         ...(updates.photoUrl !== undefined ? { photoUrl: updates.photoUrl } : {}),
         ...(updates.mascotName ? { mascotName: updates.mascotName } : {}),
         ...(updates.mascotColor ? { mascotColor: updates.mascotColor } : {}),
+        ...(updates.eatingAssessment !== undefined ? { eatingAssessment: updates.eatingAssessment } : {}),
         ...(updates.waistCm !== undefined || updates.wristCm !== undefined ? {
           bodyMeasurements: {
             ...(curProfile.bodyMeasurements || {}),

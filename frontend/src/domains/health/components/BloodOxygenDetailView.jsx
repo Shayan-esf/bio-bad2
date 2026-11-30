@@ -1,4 +1,5 @@
 import { useState, useMemo, useEffect } from 'react'
+import { healthWeekDates } from '../lib/health-week.js'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { useStore } from '@store/core/useStore.js'
 import { useUI } from '@store/ui/useUI.js'
@@ -21,6 +22,7 @@ import {
 import { resolveOxygenData, MOCK_OXYGEN_DROPS } from '../lib/oxygen/oxygen-helper.js'
 import { recordTime } from '../model/provider-records.js'
 import { BiometricTimelineChart } from '@shared/ui/charts/index.js'
+import HealthConnectReadings from './HealthConnectReadings.jsx'
 import { fetchHealthDetailRecords } from '../platform/health-detail-data.js'
 import { HEALTH_SAMPLE_OXYGEN_DETAIL } from '../lib/health-dev-samples.js'
 import { getSampleClockWindow } from '../lib/sample-clock-window.js'
@@ -66,10 +68,11 @@ export default function BloodOxygenDetailView() {
     let mounted = true
     setLoading(true)
     setFetchError(false)
+    setRecordsData(null)
 
 
     Promise.all([
-      fetchHealthDetailRecords({ date: currentIso, type: 'blood_oxygen', historyDays: 30 }).catch(() => null),
+      fetchHealthDetailRecords({ date: currentIso, type: 'blood_oxygen', historyDays: 30, historyThrough: isFa ? healthWeekDates(currentIso)[6] : undefined, force: reloadCounter > 0 }).catch(() => null),
     ])
       .then(([recsRes]) => {
         if (!mounted) return
@@ -89,7 +92,7 @@ export default function BloodOxygenDetailView() {
     return () => {
       mounted = false
     }
-  }, [currentIso, reloadCounter])
+  }, [currentIso, reloadCounter, isFa])
 
   const retryFetch = () => setReloadCounter(c => c + 1)
 
@@ -137,10 +140,12 @@ export default function BloodOxygenDetailView() {
     const records = recordsData?.records || []
     const dailySeries = records.map(record => {
       const measurement = new Date(recordTime(record))
+      if (!Number.isFinite(measurement.getTime())) return null
       const hour = measurement.getHours() + measurement.getMinutes() / 60
       const time = measurement.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
       return { value: Number(record.percentage ?? record.spo2 ?? record.value), time, hour }
-    }).filter(point => point.value > 0 && point.value <= 100)
+    }).filter(point => point && Number.isFinite(point.value) && point.value > 0 && point.value <= 100)
+      .sort((a, b) => a.hour - b.hour)
     const validSpo2s = dailySeries.map(point => point.value)
     const hasRecords = validSpo2s.length > 0
     const hasData = hasRecords
@@ -173,6 +178,28 @@ export default function BloodOxygenDetailView() {
       dropsEvents: [],
     }
   }, [effectiveMode, recordsData, currentIso])
+
+  const oxygenChartDomain = useMemo(() => {
+    const latestHour = oxygenData.dailySeries.at(-1)?.hour ?? 0
+    // Past dates cover a full day; today's axis ends at the most recent actual reading.
+    const end = currentIso === todayISO()
+      ? Math.max(1, Math.min(24, Math.ceil(latestHour)))
+      : 24
+    return { start: 0, end }
+  }, [oxygenData.dailySeries, currentIso])
+
+  const oxygenChartTicks = useMemo(() => {
+    const { end } = oxygenChartDomain
+    const step = end <= 6 ? 1 : end <= 12 ? 2 : 4
+    const hours = []
+    for (let hour = 0; hour < end; hour += step) hours.push(hour)
+    if (hours.at(-1) !== end) hours.push(end)
+    return hours.map(hour => ({
+      hour,
+      label: new Date(2000, 0, 1, Math.floor(hour), Math.round((hour % 1) * 60))
+        .toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+    }))
+  }, [oxygenChartDomain])
 
   return (
     <div className="narrow pb-24 select-none text-start relative min-h-screen">
@@ -285,12 +312,14 @@ export default function BloodOxygenDetailView() {
               <p className="text-2xl font-bold">{oxygenData.spo2 == null ? '—' : `${oxygenData.spo2}%`}</p>
               {oxygenData.dailySeries.length > 0 && <BiometricTimelineChart
                 data={oxygenData.dailySeries}
-                xDomain={{ start: 0, end: 24 }}
-                xTicks={['00:00', '06:00', '12:00', '18:00', '24:00']}
+                xDomain={oxygenChartDomain}
+                xTicks={oxygenChartTicks}
                 minVal={Math.min(85, oxygenData.minToday)}
                 maxVal={100}
                 showDots
-                scrollable={false}
+                scrollable={true}
+                minWidth={580}
+                initialScroll="end"
                 lineColor="#0891b2"
                 unit="%"
                 height={155}
@@ -298,11 +327,17 @@ export default function BloodOxygenDetailView() {
             </section>
           )}
 
+          {effectiveMode === 'live' && (
+            <HealthConnectReadings key={currentIso} isFa={isFa} records={recordsData?.records.filter(record => record.percentage > 0 && record.percentage <= 100)}
+              fields={ [['percentage', '', '', '%']] } />
+          )}
+
           {/* Multi-Period Variation Trend Card */}
           <OxygenVariationCard
             backendSummaries={recordsData?.summaries || null}
+            selectedDate={currentIso}
             sample={effectiveMode === 'sample'}
-            hasData={oxygenData.hasData}
+            hasData={effectiveMode === 'sample' || Boolean(recordsData?.summaries?.length)}
           />
 
           {/* Desaturation Drops (<90%) Card */}
@@ -320,9 +355,9 @@ export default function BloodOxygenDetailView() {
         onClose={() => setShowShareModal(false)}
         spo2={oxygenData.spo2}
         minNightSpo2={oxygenData.minNightSpo2 ?? null}
-        avgToday={oxygenData.avgToday || 98}
-        durationUnder90={oxygenData.durationUnder90Minutes || 0}
-        dropsCount={oxygenData.dropsCount || 0}
+        avgToday={oxygenData.avgToday}
+        durationUnder90={oxygenData.durationUnder90Minutes}
+        dropsCount={oxygenData.dropsCount}
         onCopySuccess={() =>
           toast(isFa ? 'گزارش اکسیژن در حافظه کپی شد' : 'Oxygen report copied to clipboard')
         }

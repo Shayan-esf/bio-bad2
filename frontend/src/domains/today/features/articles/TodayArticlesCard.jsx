@@ -30,7 +30,9 @@ export default function TodayArticlesCard() {
           setArticles(res.articles.slice(0, 3))
         }
       } catch (err) {
-        console.error('Failed to fetch articles for today:', err)
+        // Articles are optional on the home screen. An unauthenticated session should not
+        // produce a console error while the user is on the login page.
+        if (err?.status !== 401) console.error('Failed to fetch articles for today:', err)
       } finally {
         if (!unmounted) setLoading(false)
       }

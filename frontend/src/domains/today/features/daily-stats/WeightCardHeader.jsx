@@ -28,17 +28,17 @@ export default function WeightCardHeader({
           <CardIcon
             name="scale"
             tone="peach"
-            size="sm"
+            size="md"
             className="group-hover:scale-105 transition-transform shrink-0"
           />
 
           <div className="min-w-0">
-            <h2 className="text-sm sm:text-[15px] font-extrabold text-(--label) m-0 leading-tight truncate group-hover:text-amber-500 transition-colors">
+            <h3 className="m-0 text-sm font-extrabold leading-tight text-[var(--label)] group-hover:text-amber-500 transition-colors">
               {isFa ? 'تغییرات وزن بدن' : t('Body weight')}
-            </h2>
-            <div className="text-[11px] text-(--label-2) mt-0.5 truncate">
+            </h3>
+            <p className="mt-0.5 text-xs leading-relaxed text-[var(--label-2)]">
               {isFa ? 'پایش روند تغییرات و هدف وزنی' : t('Daily weight trend & goal tracking')}
-            </div>
+            </p>
           </div>
         </div>
 

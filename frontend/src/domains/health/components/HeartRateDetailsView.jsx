@@ -1,4 +1,5 @@
 import { useState, useEffect, useMemo } from 'react'
+import { healthWeekDates } from '../lib/health-week.js'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { useStore } from '@store/core/useStore.js'
 import { useUI } from '@store/ui/useUI.js'
@@ -21,6 +22,8 @@ import {
   HeartInfoModal,
 } from '../features/heart-details/index.js'
 import { healthRecordDate, recordTime } from '../model/provider-records.js'
+import HealthConnectReadings from './HealthConnectReadings.jsx'
+import HealthWeeklyTrend from './HealthWeeklyTrend.jsx'
 import { fetchHealthDetailRecords } from '../platform/health-detail-data.js'
 import { HEALTH_SAMPLE_HEART_DETAIL } from '../lib/health-dev-samples.js'
 import { getSampleClockWindow } from '../lib/sample-clock-window.js'
@@ -69,12 +72,15 @@ export default function HeartRateDetailsView() {
     let mounted = true
     setLoading(true)
     setFetchError(false)
+    setHrData(null)
+    setRhrData(null)
+    setHrvData(null)
 
 
     Promise.all([
-      fetchHealthDetailRecords({ date: currentIso, type: 'heart_rate', limit: 300 }).catch(() => null),
-      fetchHealthDetailRecords({ date: currentIso, type: 'resting_heart_rate', limit: 60, historyDays: 7 }).catch(() => null),
-      fetchHealthDetailRecords({ date: currentIso, type: 'hrv', limit: 60, historyDays: 7 }).catch(() => null),
+      fetchHealthDetailRecords({ date: currentIso, type: 'heart_rate', limit: 300, historyDays: 7, historyThrough: isFa ? healthWeekDates(currentIso)[6] : undefined, force: reloadCounter > 0 }).catch(() => null),
+      fetchHealthDetailRecords({ date: currentIso, type: 'resting_heart_rate', limit: 60, historyDays: 7, force: reloadCounter > 0 }).catch(() => null),
+      fetchHealthDetailRecords({ date: currentIso, type: 'hrv', limit: 60, historyDays: 7, force: reloadCounter > 0 }).catch(() => null),
     ])
       .then(([hrRes, rhrRes, hrvRes]) => {
         if (!mounted) return
@@ -96,7 +102,7 @@ export default function HeartRateDetailsView() {
     return () => {
       mounted = false
     }
-  }, [currentIso, reloadCounter])
+  }, [currentIso, reloadCounter, isFa])
 
   const retryFetch = () => setReloadCounter(c => c + 1)
 
@@ -154,7 +160,8 @@ export default function HeartRateDetailsView() {
     const resting = rhrData?.records?.filter(readingForDay).at(-1)
     const hrv = hrvData?.records?.filter(readingForDay).at(-1)
     const restingBpm = resting?.bpm ?? resting?.restingHeartRate ?? null
-    const baselineHrv = hrvData?.stats?.baselineHrvRmssd ?? null
+    const values = (hrvData?.records ?? []).map(record => Number(record.rmssd)).filter(value => value > 0)
+    const baselineHrv = values.length ? Math.round(values.reduce((total, value) => total + value, 0) / values.length) : null
     const hrvMs = hrv?.rmssd ?? hrv?.hrvRmssd ?? null
     const hasData = cur != null || restingBpm != null || hrvMs != null
 
@@ -166,23 +173,46 @@ export default function HeartRateDetailsView() {
         const date = new Date(t)
         if (!t || !(Number(r.bpm) > 0)) continue
         const hourVal = date.getHours() + date.getMinutes() / 60
-        const hourSlot = Math.floor(hourVal)
+        // Use 20-minute buckets: dense enough for a useful range chart, while
+        // still reducing hundreds of raw wearable samples to a readable series.
+        const hourSlot = Math.floor(hourVal * 3)
         if (!buckets[hourSlot]) {
-          buckets[hourSlot] = { hour: hourVal, bpms: [] }
+          buckets[hourSlot] = { hourSum: 0, timeCount: 0, firstHour: hourVal, lastHour: hourVal, bpms: [] }
         }
-        buckets[hourSlot].bpms.push(Number(r.bpm))
+        const bucket = buckets[hourSlot]
+        bucket.hourSum += hourVal
+        bucket.timeCount += 1
+        bucket.lastHour = hourVal
+        bucket.bpms.push(Number(r.bpm))
       }
       computedSamples = Object.values(buckets).map(b => {
         const min = Math.min(...b.bpms)
         const max = Math.max(...b.bpms)
         const avg = Math.round(b.bpms.reduce((sum, v) => sum + v, 0) / b.bpms.length)
         return {
-          hour: b.hour,
+          hour: b.hourSum / b.timeCount,
+          firstHour: b.firstHour,
+          lastHour: b.lastHour,
+          bucketHours: 1 / 3,
           minBpm: min,
           maxBpm: max,
           averageBpm: avg,
         }
-      })
+      }).map(bucket => {
+        const formatTime = value => {
+          const h = Math.floor(value)
+          const m = Math.round((value - h) * 60)
+          const date = new Date(2000, 0, 1, h, m)
+          return date.toLocaleTimeString(isFa ? 'fa-IR' : 'en', { hour: '2-digit', minute: '2-digit' })
+        }
+        const first = bucket.firstHour
+        const last = bucket.lastHour
+        return {
+          ...bucket,
+          timeRange: first === last ? formatTime(last) : `${formatTime(first)} – ${formatTime(last)}`,
+          lastHour: last,
+        }
+      }).sort((a, b) => a.hour - b.hour)
     }
 
     return {
@@ -298,14 +328,7 @@ export default function HeartRateDetailsView() {
           onAssistantClick={() => nav('/assistant')}
         />
 
-        {/* B. Mini Metrics Row (Max, Avg, Min) */}
-        <HeartMiniMetricsRow
-          maxBpm={maxBpm}
-          avgBpm={avgBpm}
-          minBpm={minBpm}
-        />
-
-        {/* D. Heart Rate Timeline & Zones Card (Delband-exact 296x181 geometry) */}
+        {/* B. Heart-rate timeline above the summary metrics */}
         <HeartRateTimelineCard
           currentBpm={currentBpm}
           restingBpm={restingBpm}
@@ -316,23 +339,47 @@ export default function HeartRateDetailsView() {
           onInsightTap={() => nav('/assistant')}
         />
 
+        {/* C. Mini Metrics Row (Max, Avg, Min) */}
+        <HeartMiniMetricsRow
+          maxBpm={maxBpm}
+          avgBpm={avgBpm}
+          minBpm={minBpm}
+        />
+
+        {effectiveMode === 'live' && <HealthWeeklyTrend
+          history={hrData?.history}
+          selectedDate={currentIso}
+          isFa={isFa}
+          title={isFa ? 'روند هفت‌روزهٔ ضربان قلب' : 'Seven-day heart-rate trend'}
+          valueKey="average"
+          unit="bpm"
+        />}
+
         {/* E. HRV Trend & CNS Balance Card (Delband-exact 296x181 geometry) */}
         <HrvTrendCard
-          baselineMs={baselineHrv || 58}
+          baselineMs={baselineHrv}
           telemetryRecords={hrvRecords}
+          selectedDate={currentIso}
           sample={effectiveMode === 'sample'}
-          hasData={hasData}
+          hasData={effectiveMode === 'sample' || hrvRecords.some(record => record.rmssd > 0)}
           onInsightTap={() => nav('/assistant')}
         />
 
         {/* F. Resting Heart Rate (RHR) Card (Delband-exact 296x181 geometry) */}
         <RestingHeartRateCard
-          baselineBpm={restingBpm || 58}
+          baselineBpm={restingBpm ?? rhrRecords.at(-1)?.bpm ?? null}
           telemetryRecords={rhrRecords}
+          selectedDate={currentIso}
           sample={effectiveMode === 'sample'}
-          hasData={hasData}
+          hasData={effectiveMode === 'sample' || rhrRecords.some(record => record.bpm > 0)}
           onInsightTap={() => nav('/assistant')}
         />
+
+        {effectiveMode === 'live' && <>
+          <HealthConnectReadings key={currentIso} isFa={isFa} records={hrData?.records} fields={ [['bpm', '', '', 'bpm']] } />
+          <HealthConnectReadings key={currentIso + '-rest'} isFa={isFa} title={isFa ? 'نمونه‌های ضربان استراحت' : 'Resting heart rate readings'} records={rhrRecords} fields={ [['bpm', '', '', 'bpm']] } />
+          <HealthConnectReadings key={currentIso + '-hrv'} isFa={isFa} title={isFa ? 'نمونه‌های HRV' : 'HRV readings'} records={hrvRecords} fields={ [['rmssd', '', '', 'ms']] } />
+        </>}
 
         {/* G. Educational & Science Guide Card */}
         <HeartEducationalCard />

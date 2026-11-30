@@ -523,6 +523,49 @@ export default function AddonPreview({ addon, isFa }) {
     )
   }
 
+  // 24. GLP-1 Metabolic Companion
+  if (addon.id === 'glp1_companion') {
+    return (
+      <div
+        className="w-full pointer-events-auto p-4 rounded-2xl border border-purple-500/20 bg-linear-to-br from-purple-500/10 via-(--surface-1) to-(--surface-2) text-start shadow-xs cursor-pointer"
+        onClick={() => nav('/glp1')}
+      >
+        <div className="flex items-center justify-between gap-2 mb-3">
+          <div className="flex items-center gap-2">
+            <span className="w-2.5 h-2.5 rounded-full bg-purple-500 animate-pulse" />
+            <span className="font-bold text-sm text-(--label)">اوزمپیک · ۰.۵ میلی‌گرم</span>
+            <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-purple-500/15 text-purple-700 dark:text-purple-300 font-bold">پرو</span>
+          </div>
+          <span className="text-xs font-mono text-(--label-2)">۳ روز تا تزریق بعدی</span>
+        </div>
+
+        <div className="p-2.5 rounded-xl bg-purple-500/5 border border-purple-500/15 mb-3">
+          <div className="flex items-center justify-between text-xs mb-1">
+            <span className="font-medium text-purple-700 dark:text-purple-300">فاز اوج اثر (Peak)</span>
+            <span className="text-[11px] text-(--label-3)">ساعت ۳۶ از ۱۶۸</span>
+          </div>
+          <div className="w-full h-1.5 rounded-full bg-black/10 dark:bg-white/10 overflow-hidden">
+            <div className="h-full bg-purple-500 rounded-full" style={{ width: '45%' }} />
+          </div>
+        </div>
+
+        <div className="mb-2">
+          <div className="flex items-center justify-between text-xs mb-1">
+            <span className="text-(--label-2)">سپر محافظت از عضله (پروتئین):</span>
+            <span className="font-mono font-bold text-emerald-700 dark:text-emerald-400">۸۵ / ۱۲۰ گرم</span>
+          </div>
+          <div className="w-full h-1.5 rounded-full bg-black/10 dark:bg-white/10 overflow-hidden">
+            <div className="h-full bg-emerald-500 rounded-full" style={{ width: '71%' }} />
+          </div>
+        </div>
+
+        <p className="text-[11px] text-(--label-2) leading-relaxed mt-2.5 pt-2 border-t border-(--sep)">
+          💡 <span className="font-medium text-(--label)">قدم بعدی:</span> برای وعده شام از پروتئین سهل‌الهضم مانند فیله مرغ یا ماست یونانی همراه با آب جرعه‌جرعه استفاده کنید.
+        </p>
+      </div>
+    )
+  }
+
   // Fallback Presenter
   return (
     <div

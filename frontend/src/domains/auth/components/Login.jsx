@@ -14,11 +14,11 @@ import BioPodLogo from '@shared/ui/BioPodLogo.jsx'
 import BrandLoadingScreen from '@shared/ui/BrandLoadingScreen.jsx'
 import { askAddDeviceData } from '@app/sheets.jsx'
 import { passwordOn, PasswordRegisterForm, openPasswordSignIn } from './PasswordAuth.jsx'
-import { openDeviceLinkRedeem } from './Passkeys.jsx'
+import { ConnectSheet } from './MobileOnboarding.jsx'
 import { markAppIntroPending } from '../lib/first-run.js'
 import { isLocalhost, loginAsLocalAdmin } from '@app/lib/dev-auth.js'
 import { getSavedReferralCode, saveReferralCode } from '@domains/referral/lib/referral-model.js'
-import { MOBILE, SERVER_URL } from '@app/lib/mobile.js'
+import { MOBILE, SERVER_URL, isAndroid } from '@app/lib/mobile.js'
 
 function RegisterSheet({ close, autoPasskey = false }) {
   const isFa = baseLang(getLang()) === 'fa'
@@ -32,6 +32,7 @@ function RegisterSheet({ close, autoPasskey = false }) {
   // A password is offered only where the instance allows it (#118), and is the only choice in a
   // browser that cannot make a passkey. Where both work, the passkey stays the first one.
   const pwOn = passwordOn(config)
+  const fixedMobile = MOBILE && !!SERVER_URL
   const [how, setHow] = useState(pwOn ? 'password' : (webauthnOK() ? 'passkey' : 'password'))
   const ref = useRef(null)
   useEffect(() => { setTimeout(() => ref.current?.focus(), 250) }, [])
@@ -124,12 +125,31 @@ export default function Login() {
   const isFa = baseLang(getLang()) === 'fa'
   const { setUser, adoptProfile, setGuest } = useStore()
   const config = useStore(s => s.config)
+  const fixedMobile = MOBILE && !!SERVER_URL
   const canGuest = guestAllowed(config)
   const pwOn = passwordOn(config)
   const [isLoggingIn, setIsLoggingIn] = useState(false)
+  const [showPairing, setShowPairing] = useState(false)
+  useEffect(() => {
+    if (fixedMobile) isAndroid().then(setShowPairing)
+  }, [fixedMobile])
 
-  const register = () => useUI.getState().openSheet(close => <RegisterSheet close={close} />)
+  const register = () => {
+    if (fixedMobile) {
+      useUI.getState().toast(isFa
+        ? 'برای ساخت حساب، فعلاً از نسخهٔ وب استفاده کنید؛ ورود با حساب موجود داخل همین اپ انجام می‌شود.'
+        : 'New account creation is not available in this app yet. Sign in here with an existing account.')
+      return
+    }
+    useUI.getState().openSheet(close => <RegisterSheet close={close} />)
+  }
   const signIn = async () => {
+    // A native WebView cannot perform the server's WebAuthn ceremony on its own origin.
+    // Keep the user in the app and use the direct server password flow instead.
+    if (fixedMobile) {
+      openPasswordSignIn()
+      return
+    }
     setIsLoggingIn(true)
     try {
       const u = await passkeyLogin()
@@ -192,43 +212,30 @@ export default function Login() {
     </div>
   )
 
-  // In the pinned BioPad APK, WebAuthn belongs to the website's origin and cannot complete in
-  // the app WebView. Use the same server account with its password; no pairing/device code.
-  if (MOBILE && SERVER_URL) return (
-    <div className="narrow" style={wrap}>
-      {head}
-      <div className="muted" style={{ marginBottom: 12 }}>{t('Sign in to BioPad')}</div>
-      <div dir="ltr" className="small" style={{ marginBottom: 24, fontWeight: 600 }}>{new URL(SERVER_URL).host}</div>
-      <Button variant="primary" icon="key" onClick={() => openPasswordSignIn()}>{t('Sign in with password')}</Button>
-      {!pwOn && <div className="card small muted" role="status" style={{ textAlign: 'start', marginTop: 12 }}>
-        {t('Password sign-in is not enabled on this BioPad server. Ask the administrator to enable it, then sign in with the same account you use on the website.')}
-      </div>}
-    </div>
-  )
-
   return (
     <div className="narrow" style={wrap}>
       {head}
       <div className="muted" style={{ marginBottom: 28 }}>{t('Your workouts. Your weights. Your profile.')}</div>
 
-      {webauthnOK() ? <>
+      {fixedMobile || webauthnOK() ? <>
         {/* 1. Hero Biometric Passkey Action (Item #2) */}
         <div className="relative group">
           <div className="absolute -inset-0.5 rounded-2xl bg-gradient-to-r from-blue-600 via-sky-500 to-blue-600 opacity-25 group-hover:opacity-45 blur-xs transition-opacity duration-300 pointer-events-none" />
           <Button
             variant="primary"
-            icon="fingerprint"
+            icon={fixedMobile ? 'key' : 'fingerprint'}
             onClick={signIn}
             className="!relative !w-full !h-13.5 !py-3.5 !px-5 !rounded-2xl !text-[15px] !font-black !shadow-md shadow-blue-500/25 active:scale-[0.985] transition-all bg-gradient-to-r from-blue-600 via-sky-500 to-blue-600 hover:brightness-105 text-white flex items-center justify-center gap-2.5"
           >
-            {t('Sign in with passkey')}
+            {fixedMobile ? t('Sign in with password') : t('Sign in with passkey')}
           </Button>
         </div>
 
-        {/* Biometric subtle assurance tag */}
         <div className="flex items-center justify-center gap-1.5 text-[11px] text-[var(--label-3)] font-semibold mt-2.5 select-none">
           <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-          <span>{isFa ? 'ورود فوق‌العاده سریع با حسگر بیومتریک یا FaceID' : t('Fast biometric entry with Touch ID / Face ID')}</span>
+          <span>{fixedMobile
+            ? (isFa ? 'با کلید عبور در مرورگر وارد شو، سپس کد اتصال را از تنظیمات حساب بگیر.' : t('Sign in with your BioPad account; your data syncs directly from the server.'))
+            : (isFa ? 'ورود فوق‌العاده سریع با حسگر بیومتریک یا FaceID' : t('Fast biometric entry with Touch ID / Face ID'))}</span>
         </div>
 
         {/* 2. Split Action Divider (Item #3) */}
@@ -252,26 +259,27 @@ export default function Login() {
               {t('Sign in with password')}
             </Button>
           )}
-          <Button
+          {!fixedMobile && <Button
             icon="plusCircle"
             onClick={register}
             className="!h-11 !rounded-xl !text-xs !font-bold !bg-[var(--surface-2)] hover:!bg-[var(--surface-3)] !border !border-black/5 dark:!border-white/5 !text-[var(--label)] shadow-2xs active:scale-[0.98] transition-all flex items-center justify-center gap-1.5"
           >
             {t('Create new profile')}
-          </Button>
+          </Button>}
         </div>
 
-        {/* 4. Footer Utility Links */}
-        <div className="flex flex-col items-center gap-1 mt-3">
-          <Button
-            variant="ghost"
-            className="dim !text-xs !h-9 !py-1 !text-[var(--label-2)] hover:!text-[var(--label)]"
-            icon="qr"
-            onClick={openDeviceLinkRedeem}
-          >
-            {t('Use a code from your other device')}
-          </Button>
-        </div>
+        {showPairing && !fixedMobile && (
+          <div className="flex justify-center mt-3">
+            <Button
+              variant="ghost"
+              className="dim !text-xs !h-9 !py-1 !text-[var(--label-2)] hover:!text-[var(--label)]"
+              icon="qr"
+              onClick={() => useUI.getState().openSheet(close => <ConnectSheet close={close} initialUrl={SERVER_URL} />)}
+            >
+              {isFa ? 'ورود با کد اتصال' : t('Sign in with a pairing code')}
+            </Button>
+          </div>
+        )}
       </> : pwOn ? <>
         {/* Plain http on a LAN address, or a browser without passkey support: the password is
             the way in, and the only way to create a profile from here. */}
@@ -308,7 +316,7 @@ export default function Login() {
       </div>
 
       {/* Developer Localhost Admin Fast Login (Dev / Localhost only) */}
-      {isLocalhost() && (
+      {!fixedMobile && isLocalhost() && (
         <div className="mt-6 pt-3 border-t border-[var(--separator)]/40">
           <div
             role="button"

@@ -17,6 +17,8 @@ import { tappable } from '@shared/hooks/use-sheet-keyboard.js'
 import { isWarmupRow } from '../../../workout/lib/workout-model.js'
 import { EXIDX } from '../../../exercises/lib/exercises.js'
 
+const MUSCLE_PREVIEW_COUNT = 3
+
 export const FATIGUE_LEVELS = [
   { at: 0, level: 0 },
   { at: 0.15, level: 1 },
@@ -84,7 +86,7 @@ export default function MuscleBalanceCard({ S, onShare }) {
   const [view, setView] = useState('balance')
   const [sel, setSel] = useState(null)
   const [weekOffset, setWeekOffset] = useState(0)
-  const [weeklyExpanded, setWeeklyExpanded] = useState(false)
+  const [musclesExpanded, setMusclesExpanded] = useState(false)
   const isFa = baseLang(getLang()) === 'fa'
   const weekly = win === 7
   const toggleSel = slug => setSel(s => s === slug ? null : slug)
@@ -154,14 +156,14 @@ export default function MuscleBalanceCard({ S, onShare }) {
   const muscleExercises = useMemo(() => sel ? strengthExerciseRowsForMuscle(S, now, sel) : [], [S, now, sel])
   const worked = rank.worked
   const missed = rank.missed
-  const completedMuscles = weekly && !weeklyExpanded ? worked.slice(0, 4) : worked
+  const completedMuscles = musclesExpanded ? worked : worked.slice(0, MUSCLE_PREVIEW_COUNT)
   const comparisonMuscles = useMemo(() => {
     const list = [...new Set([...Object.keys(plannedLoad), ...Object.keys(load)])]
       .filter(m => (plannedLoad[m] || 0) > 0 || (load[m] || 0) > 0)
     list.sort((a, b) => (plannedLoad[b] || 0) - (plannedLoad[a] || 0) || (load[b] || 0) - (load[a] || 0) || t(MUSCLE_NAME[a]).localeCompare(t(MUSCLE_NAME[b])))
     return list
   }, [plannedLoad, load])
-  const comparisonRows = (weekly && !weeklyExpanded ? comparisonMuscles.slice(0, 4) : comparisonMuscles).map(muscle => {
+  const comparisonRows = (musclesExpanded ? comparisonMuscles : comparisonMuscles.slice(0, MUSCLE_PREVIEW_COUNT)).map(muscle => {
     const completed = Math.round((load[muscle] || 0) * 10) / 10
     const target = Math.round((plannedLoad[muscle] || 0) * 10) / 10
     const fill = target > 0 ? Math.min(100, Math.round((completed / target) * 100)) : (completed > 0 ? 100 : 0)
@@ -179,19 +181,27 @@ export default function MuscleBalanceCard({ S, onShare }) {
   })
   const completionSummary = <>
     {missed.length > 0 && <>
-      <h4 className="sec" style={{ marginTop: 12 }}>{on ? t('No hard sets in this period') : t('Not trained in this period')}</h4>
-      <div className="mchips">{missed.map(m => <span key={m} className="mchip miss">{t(MUSCLE_NAME[m])}</span>)}</div>
+      <details key={`${win}:${weekOffset}:${on}`} className="group mt-3 rounded-xl bg-[var(--surface-2)]">
+        <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 px-3 py-2 text-xs [&::-webkit-details-marker]:hidden">
+          <span className="grow font-semibold">{on ? t('No hard sets in this period') : t('Not trained in this period')}</span>
+          <span className="shrink-0 rounded-full bg-amber-500/10 px-2 py-0.5 font-semibold tabular-nums">{fmtNum(missed.length)}</span>
+          <Icon name="chevronDown" size={14} className="shrink-0 text-[var(--label-2)] group-open:rotate-180" />
+        </summary>
+        <ul className="m-0 grid list-none grid-cols-2 gap-x-3 gap-y-2 border-t border-[var(--sep)] px-3 py-2.5 text-xs text-[var(--label-2)] sm:grid-cols-3">
+          {missed.map(m => <li key={m}>{t(MUSCLE_NAME[m])}</li>)}
+        </ul>
+      </details>
     </>}
     {!missed.length && worked.length > 0 &&
       <div className="muted small" style={{ marginTop: 10 }}>{on
         ? t('Every muscle group got at least one hard set in this period.')
         : t('Every muscle group got some work in this period.')}</div>}
   </>
-  const weeklyToggle = rowCount => weekly && !sel && rowCount > 4 && <>
+  const muscleListToggle = rowCount => rowCount > MUSCLE_PREVIEW_COUNT && <>
     <div style={{ height: 8 }} />
-    <Button className="weekly-volume-toggle" trailingIcon="chevronDown" aria-expanded={weeklyExpanded}
-      onClick={() => setWeeklyExpanded(expanded => !expanded)}>
-      {t(weeklyExpanded ? 'Show less' : 'Show more')}
+    <Button className="weekly-volume-toggle" trailingIcon={musclesExpanded ? 'chevronUp' : 'chevronDown'} aria-expanded={musclesExpanded}
+      onClick={() => setMusclesExpanded(expanded => !expanded)}>
+      {musclesExpanded ? t('Show less') : `${isFa ? 'مشاهده بیشتر' : t('Show more')} (${fmtNum(rowCount - MUSCLE_PREVIEW_COUNT)})`}
     </Button>
   </>
   const completedRows = <>
@@ -204,7 +214,7 @@ export default function MuscleBalanceCard({ S, onShare }) {
       <span className="bar"><i style={{ width: Math.round(load[m] / max * 100) + '%', background: on ? 'var(--yellow)' : undefined }} /></span>
       <span className="v">{t('{0} sets', sets(m))}</span>
     </div>)}
-    {weeklyToggle(worked.length)}
+    {!sel && muscleListToggle(worked.length)}
     {completionSummary}
   </>
 
@@ -231,22 +241,22 @@ export default function MuscleBalanceCard({ S, onShare }) {
             </button>
           )}
           {!weekly && rated && <Button size="sm" icon="gauge" style={on ? { color: 'var(--yellow)' } : undefined}
-            onClick={() => { setHard(h => !h); setSel(null) }}>{on ? (isFa ? 'پرفشار' : t('Hard')) : (isFa ? 'همه' : t('All'))}</Button>}
+            onClick={() => { setHard(h => !h); setSel(null); setMusclesExpanded(false) }}>{on ? (isFa ? 'پرفشار' : t('Hard')) : (isFa ? 'همه' : t('All'))}</Button>}
         </div>
       </div>
-      <Segmented className="seg-range" value={win} onChange={v => { setWin(v); setSel(null); setWeeklyExpanded(false) }}
+      <Segmented className="seg-range" value={win} onChange={v => { setWin(v); setSel(null); setMusclesExpanded(false) }}
         options={[{ value: 7, label: t('Week') }, { value: 30, label: '30d' }, { value: 90, label: '90d' }, { value: 0, label: t('All') }]} />
       {weekly ? <div data-weekly-volume-comparison data-week={selectedWeek}>
         <div className="row between" style={{ margin: '10px 0 6px' }}>
-          <button className="iconbtn sm" aria-label={t('Previous week')} onClick={() => { setWeekOffset(offset => offset - 1); setSel(null); setWeeklyExpanded(false) }}><Icon name={isFa ? 'chevronRight' : 'chevronLeft'} /></button>
+          <button className="iconbtn sm" aria-label={t('Previous week')} onClick={() => { setWeekOffset(offset => offset - 1); setSel(null); setMusclesExpanded(false) }}><Icon name={isFa ? 'chevronRight' : 'chevronLeft'} /></button>
           <span className="small" style={{ fontWeight: 600 }}>{t('Week of {0}', fmtDate(selectedWeek))}</span>
           <button className="iconbtn sm" aria-label={t('Next week')} disabled={weekOffset === 0}
-            onClick={() => { setWeekOffset(offset => Math.min(0, offset + 1)); setSel(null); setWeeklyExpanded(false) }}><Icon name={isFa ? 'chevronLeft' : 'chevronRight'} /></button>
+            onClick={() => { setWeekOffset(offset => Math.min(0, offset + 1)); setSel(null); setMusclesExpanded(false) }}><Icon name={isFa ? 'chevronLeft' : 'chevronRight'} /></button>
         </div>
         <BodyMap className="tappable" load={load} body={S.body} selected={sel} onMuscle={toggleSel} />
         <BodyMapLegend />
         {weekOffset === 0
-          ? comparisonRows.length ? <>{comparisonRows}{weeklyToggle(comparisonMuscles.length)}{completionSummary}</> : <div className="muted small">{t('No workouts in this period yet.')}</div>
+          ? comparisonRows.length ? <>{comparisonRows}{muscleListToggle(comparisonMuscles.length)}{completionSummary}</> : <div className="muted small">{t('No workouts in this period yet.')}</div>
           : inWin.length ? completedRows : <div className="muted small">{t('No workouts in this period yet.')}</div>}
       </div> : inWin.length ? <>
         <BodyMap className="tappable" load={load} body={S.body} selected={sel}

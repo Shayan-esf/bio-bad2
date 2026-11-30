@@ -22,6 +22,7 @@ import {
 } from '../features/temperature-details/index.js'
 import { getTemperatureStatus, resolveTemperatureData } from '../lib/temperature/temperature-helper.js'
 import { recordTime } from '../model/provider-records.js'
+import HealthConnectReadings from './HealthConnectReadings.jsx'
 import { fetchHealthDetailRecords } from '../platform/health-detail-data.js'
 import { HEALTH_SAMPLE_TEMPERATURE_DETAIL } from '../lib/health-dev-samples.js'
 import { getSampleClockWindow } from '../lib/sample-clock-window.js'
@@ -68,10 +69,11 @@ export default function SkinTemperatureDetailsView() {
     let mounted = true
     setLoading(true)
     setFetchError(false)
+    setRecordsData(null)
 
 
     Promise.all([
-      fetchHealthDetailRecords({ date: currentIso, type: 'skin_temperature', limit: 300 }).catch(() => null),
+      fetchHealthDetailRecords({ date: currentIso, type: 'skin_temperature', limit: 300, force: reloadCounter > 0 }).catch(() => null),
     ])
       .then(([recsRes]) => {
         if (!mounted) return
@@ -133,6 +135,7 @@ export default function SkinTemperatureDetailsView() {
 
     // Health Connect records
     const records = recordsData?.records || []
+    const baselineCelsius = records.findLast(record => record.baselineCelsius != null)?.baselineCelsius
     const dailySeries = records.map(record => {
       const measurement = new Date(recordTime(record))
       const hour = measurement.getHours() + measurement.getMinutes() / 60
@@ -146,6 +149,7 @@ export default function SkinTemperatureDetailsView() {
     if (!hasData) {
       return {
         hasData: false,
+        baselineCelsius,
         deltaCelsius: null,
         baselineDiff: null,
         nightAvg: null,
@@ -159,6 +163,7 @@ export default function SkinTemperatureDetailsView() {
 
     return {
       hasData: true,
+      baselineCelsius,
       deltaCelsius: cur,
       nightAvg: null,
       dayAvg: null,
@@ -269,6 +274,12 @@ export default function SkinTemperatureDetailsView() {
 
         {/* 6. Modular Health Cards Stack */}
         <div className="space-y-4">
+          {temperatureData.baselineCelsius != null && (
+            <div className="card">
+              <span>{isFa ? 'دمای پایهٔ پوست' : 'Skin temperature baseline'}</span>
+              <strong className="ms-2" dir="ltr">{temperatureData.baselineCelsius.toFixed(1)} °C</strong>
+            </div>
+          )}
           {/* Assistant Card */}
           <TemperatureAssistantCard
             deltaCelsius={temperatureData.deltaCelsius}
@@ -293,11 +304,16 @@ export default function SkinTemperatureDetailsView() {
           {/* Trend Chart Card */}
           <TemperatureTrendChartCard
             dailySeries={temperatureData.dailySeries}
-            currentDelta={temperatureData.deltaCelsius != null ? temperatureData.deltaCelsius : 0.2}
+            currentDelta={temperatureData.deltaCelsius}
             clockWindow={temperatureData.clockWindow}
             sample={effectiveMode === 'sample'}
             hasData={temperatureData.hasData}
           />
+
+          {effectiveMode === 'live' && (
+            <HealthConnectReadings key={currentIso} isFa={isFa} records={recordsData?.records}
+              fields={ [['delta', 'اختلاف با پایه', 'Delta', '°C'], ['baselineCelsius', 'دمای پایه', 'Baseline', '°C']] } />
+          )}
 
           {/* Weekly Variation Card */}
           {effectiveMode === 'sample' && <TemperatureWeeklyChartCard hasData={temperatureData.hasData} />}
@@ -308,10 +324,13 @@ export default function SkinTemperatureDetailsView() {
 
       {/* 7. Modals */}
       <TemperatureShareModal
-        isOpen={showShareModal}
+        isOpen={showShareModal && temperatureData.deltaCelsius != null}
         onClose={() => setShowShareModal(false)}
-        delta={temperatureData.deltaCelsius != null ? temperatureData.deltaCelsius : 0.2}
-        status={temperatureData.status}
+        deltaCelsius={temperatureData.deltaCelsius}
+        baselineCelsius={temperatureData.baselineCelsius ?? null}
+        statusLabel={isFa ? temperatureData.status?.labelFa : temperatureData.status?.labelEn}
+        nightAvg={temperatureData.nightAvg}
+        dayAvg={temperatureData.dayAvg}
         onCopySuccess={() =>
           toast(isFa ? 'گزارش دمای پوست در حافظه کپی شد' : 'Skin temperature report copied')
         }

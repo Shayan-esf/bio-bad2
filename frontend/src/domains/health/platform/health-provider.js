@@ -39,6 +39,8 @@ export async function getProviderStatus() {
       provider: HEALTH_PROVIDERS.HEALTH_CONNECT,
       status: s.status,
       granted: !!s.granted,
+      ...(Array.isArray(s.grantedPermissions) ? { grantedPermissions: s.grantedPermissions } : {}),
+      ...(typeof s.skinTemperatureSupported === 'boolean' ? { skinTemperatureSupported: s.skinTemperatureSupported } : {}),
       ...(s.readGranted != null ? { readGranted: s.readGranted } : {})
     }
   }

@@ -6852,6 +6852,41 @@ paths:
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
 
+  /api/admin/backup/import:
+    post:
+      tags: [admin]
+      operationId: adminBackupImport
+      summary: 'Admin: validate or restore a BioPad JSON backup'
+      description: >-
+        Requires super-admin access. Restore replaces included collections and non-null
+        user states, retains users absent from the backup and keeps the requesting account.
+        The request body is limited to 50 MiB.
+      parameters:
+        - in: query
+          name: mode
+          required: true
+          schema: { type: string, enum: [preview, restore] }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [meta, db, userStates]
+              properties:
+                meta: { type: object }
+                db: { type: object }
+                userStates: { type: object }
+      responses:
+        '200':
+          description: Counts of users and states in the file and names of included sections.
+        '400':
+          description: Invalid mode, backup format, or backup contents.
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '413':
+          description: Backup exceeds the upload limit.
+
   /api/admin/system/storage:
     get:
       tags: [admin]

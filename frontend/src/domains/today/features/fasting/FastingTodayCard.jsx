@@ -151,14 +151,12 @@ export default function FastingTodayCard({ S }) {
         : (isFa ? `پایان پنجره غذا: ${endClock.text}` : `Eating ends: ${endClock.text}`))
 
   const idleEnd = formatClock(now + activeProtocol.fastHours * 3600000, { isFa, nowMs: now })
-  const idleEatEnd = formatClock(now + (activeProtocol.fastHours + activeProtocol.eatHours) * 3600000, { isFa, nowMs: now })
   const currentPhase = w.phase === 'fast' ? getAutophagyPhase(w.elapsedMs / 3600000) : null
 
   return (
     <div
       className="card purple"
       data-tone="purple"
-      onClick={openDetails}
       style={{ padding: '14px', marginBottom: 16, position: 'relative', overflow: 'hidden', cursor: 'pointer' }}
     >
       <div
@@ -171,7 +169,7 @@ export default function FastingTodayCard({ S }) {
         <div className="flex items-center gap-2.5 min-w-0">
           <CardIcon name="timer" tone="purple" size="md" />
           <div className="min-w-0 flex-1">
-            <div className="flex items-center gap-1.5">
+            <div className="flex flex-wrap items-center gap-1.5">
               <h3 className="m-0 text-sm font-black text-[var(--label)] leading-tight truncate">
                 {isFa ? 'فستینگ متناوب' : 'Intermittent Fasting'}
               </h3>
@@ -181,21 +179,12 @@ export default function FastingTodayCard({ S }) {
               {isFa ? `پروتکل ${activeProtocol.labelFa}` : `${activeProtocol.fastHours}:${activeProtocol.eatHours} protocol`}
             </p>
           </div>
-          <button
-            type="button"
-            onClick={e => { e.stopPropagation(); openDetails() }}
-            title={isFa ? 'جزئیات فستینگ' : 'Fasting details'}
-            aria-label={isFa ? 'جزئیات فستینگ' : 'Fasting details'}
-            className="w-8 h-8 rounded-xl bg-[var(--surface-2)] hover:bg-[var(--surface-3)] text-[var(--label-2)] hover:text-[var(--label)] border border-black/5 dark:border-white/5 flex items-center justify-center transition-colors cursor-pointer shrink-0"
-          >
-            <Icon name={isFa ? 'chevronLeft' : 'chevronRight'} style={{ fontSize: 13 }} />
-          </button>
         </div>
 
         {running ? (
-          <div className="mt-3 flex items-center justify-between gap-3">
+          <div className="mt-3 flex items-center justify-between gap-3 rounded-2xl bg-black/[0.035] p-3 dark:bg-white/[0.06]">
             <div className="min-w-0 flex-1">
-              <div className="text-[11px] font-bold text-[var(--label-3)] truncate">
+              <div className="text-xs font-bold leading-snug text-[var(--label-2)]">
                 {countdownLabel}
               </div>
               <div
@@ -205,7 +194,7 @@ export default function FastingTodayCard({ S }) {
               >
                 {w.goalReached ? fmtHM(w.overtimeMs, isFa) : fmtHMS(w.remainingMs, isFa)}
               </div>
-              <div className={`mt-1.5 text-[11px] font-bold truncate ${tone.accent}`}>
+              <div className={`mt-1.5 text-xs font-bold leading-relaxed ${tone.accent}`}>
                 {endLine}
                 {currentPhase && (
                   <span className="ms-1.5 opacity-80 font-medium text-[10.5px]">
@@ -224,25 +213,25 @@ export default function FastingTodayCard({ S }) {
             />
           </div>
         ) : (
-          <div className="mt-3 flex items-center justify-between gap-3">
+          <div className="mt-3 flex items-center justify-between gap-3 rounded-2xl bg-violet-500/[0.07] p-3">
             <div className="min-w-0 flex-1">
-              <div className="text-[11px] font-bold text-[var(--label-3)] truncate">
-                {isFa ? 'اگر الان شروع کنی:' : 'If you start now:'}
+              <div className="text-xs font-bold leading-snug text-[var(--label-2)]">
+                {isFa ? 'پایان ناشتایی در صورت شروع الآن' : 'Fast ends if started now'}
               </div>
-              <div className="mt-1 text-[26px] font-black tabular-nums tracking-tight leading-none text-[var(--label)] truncate">
+              <div className="mt-1 text-xl font-black tabular-nums leading-tight text-[var(--label)]">
                 {idleEnd.text}
               </div>
-              <div className={`mt-1.5 text-[11px] font-bold truncate ${tone.accent}`}>
+              <div className={`mt-1.5 text-xs font-bold leading-relaxed ${tone.accent}`}>
                 {isFa
-                  ? `پایان ناشتایی • ${toPersianDigits(activeProtocol.eatHours)} ساعت پنجره غذا`
-                  : `Fast ends • ${activeProtocol.eatHours}h eating window`}
+                  ? `بعد از آن، ${toPersianDigits(activeProtocol.eatHours)} ساعت پنجرهٔ غذا`
+                  : `Then a ${activeProtocol.eatHours}h eating window`}
               </div>
             </div>
 
             <div
               className={`w-[88px] h-[88px] rounded-2xl flex flex-col items-center justify-center leading-none bg-gradient-to-br ${tone.tile} shrink-0`}
             >
-              <span className="text-[22px] font-black tabular-nums">{activeProtocol.shortFa}</span>
+              <span className="text-[22px] font-black tabular-nums">{isFa ? activeProtocol.shortFa : `${activeProtocol.fastHours}:${activeProtocol.eatHours}`}</span>
               <span className="mt-1.5 text-[9.5px] font-bold opacity-80">
                 {isFa ? 'ساعت ناشتایی' : `${activeProtocol.fastHours}h fast`}
               </span>
@@ -258,6 +247,16 @@ export default function FastingTodayCard({ S }) {
           </div>
         )}
       </div>
+      <button
+        type="button"
+        onClick={openDetails}
+        className="mt-3 flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-violet-500/10 px-3 text-xs font-extrabold text-violet-900 after:absolute after:inset-0 hover:bg-violet-500/20 focus-visible:outline-2 focus-visible:outline-violet-500 dark:text-violet-200"
+      >
+        {running
+          ? (isFa ? 'مدیریت فستینگ' : 'Manage fasting')
+          : (isFa ? 'آماده‌سازی و شروع فستینگ' : 'Set up and start fasting')}
+        <Icon name={isFa ? 'chevronLeft' : 'chevronRight'} size={15} />
+      </button>
     </div>
   )
 }

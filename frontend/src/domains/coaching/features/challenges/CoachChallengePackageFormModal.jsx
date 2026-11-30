@@ -1,3 +1,4 @@
+import { publicMediaUrl } from '@shared/api/public-media-url.js'
 import React, { useMemo, useState } from 'react'
 import Icon from '@shared/ui/Icon.jsx'
 import { api } from '@shared/api/api.js'
@@ -650,7 +651,7 @@ export default function CoachChallengePackageFormModal({
           <div className="flex items-center gap-3">
             <div className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--surface)]">
               {form.gif ? (
-                <img src={form.gif} alt="گیف اختصاصی چالش" className="h-full w-full object-cover" />
+                <img src={publicMediaUrl(form.gif)} alt="گیف اختصاصی چالش" className="h-full w-full object-cover" />
               ) : (
                 <Icon name="image" size={22} className="text-[var(--label-3)]" />
               )}

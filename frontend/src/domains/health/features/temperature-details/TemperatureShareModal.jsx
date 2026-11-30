@@ -20,15 +20,15 @@ export default function TemperatureShareModal({
 
   const pDate = getPersianDate(new Date())
   const dateFormatted = `${pDate.weekdayName} ${toPersianDigits(pDate.day)} ${pDate.monthName} ${toPersianDigits(pDate.year)}`
-  const sign = deltaCelsius > 0 ? '+' : ''
-  const currentTemp = Number((baselineCelsius + deltaCelsius).toFixed(1))
+  const currentTemp = baselineCelsius != null && deltaCelsius != null ? Number((baselineCelsius + deltaCelsius).toFixed(1)) : null
+  const formattedDelta = value => value == null ? '—' : `${value > 0 ? '+' : ''}${toPersianDigits(value.toFixed(2))} °C`
 
   const shareText = `🌡️ کارنامه پایش دمای پوست (Wrist Skin Temp) در BioPad:
 📅 تاریخ: ${dateFormatted}
-🔥 انحراف نسبت به پایه: ${sign}${toPersianDigits(deltaCelsius.toFixed(1))} °C (${statusLabel})
-🌙 دمای برآورد خواب: ${toPersianDigits(currentTemp)} °C (پایه: ${toPersianDigits(baselineCelsius)} °C)
-🛌 میانگین انحراف خواب شب: ${nightAvg > 0 ? '+' : ''}${toPersianDigits(nightAvg.toFixed(2))} °C
-☀️ میانگین انحراف بیداری: ${dayAvg > 0 ? '+' : ''}${toPersianDigits(dayAvg.toFixed(2))} °C
+🔥 انحراف نسبت به پایه: ${formattedDelta(deltaCelsius)} (${statusLabel})
+🌙 دمای برآورد خواب: ${currentTemp == null ? '—' : toPersianDigits(currentTemp)} °C (پایه: ${baselineCelsius == null ? '—' : toPersianDigits(baselineCelsius)} °C)
+🛌 میانگین انحراف خواب شب: ${formattedDelta(nightAvg)}
+☀️ میانگین انحراف بیداری: ${formattedDelta(dayAvg)}
 🧬 پایش ریکاوری و ریتم زیستی • بیوپاد`
 
   const handleCopy = async () => {
@@ -70,13 +70,13 @@ export default function TemperatureShareModal({
               <ThermalCapsule3dSvg delta={deltaCelsius} tempCelsius={currentTemp} size={70} />
             </div>
             <div className="text-2xl font-black text-slate-900 dark:text-white tracking-tight">
-              {sign}{toPersianDigits(deltaCelsius.toFixed(1))} °C
+              {formattedDelta(deltaCelsius)}
             </div>
             <div className="text-xs font-bold text-amber-600 dark:text-amber-400 mt-0.5">
               {statusLabel}
             </div>
             <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-1">
-              {isFa ? `پایه فیزیولوژیک خواب: ${toPersianDigits(baselineCelsius)}°C` : `Circadian Baseline: ${baselineCelsius}°C`}
+              {isFa ? `پایه فیزیولوژیک خواب: ${baselineCelsius == null ? '—' : toPersianDigits(baselineCelsius)}°C` : `Circadian Baseline: ${baselineCelsius ?? '—'}°C`}
             </div>
           </div>
 
@@ -84,13 +84,13 @@ export default function TemperatureShareModal({
             <div className="flex items-center justify-between p-2 rounded-xl bg-slate-50 dark:bg-slate-800/60">
               <span>{isFa ? 'میانگین انحراف شبانه' : 'Nightly Mean Delta'}</span>
               <span className="font-bold text-slate-900 dark:text-white font-mono">
-                {nightAvg > 0 ? '+' : ''}{toPersianDigits(nightAvg.toFixed(2))} °C
+                {formattedDelta(nightAvg)}
               </span>
             </div>
             <div className="flex items-center justify-between p-2 rounded-xl bg-slate-50 dark:bg-slate-800/60">
               <span>{isFa ? 'میانگین انحراف روزانه' : 'Daytime Mean Delta'}</span>
               <span className="font-bold text-slate-900 dark:text-white font-mono">
-                {dayAvg > 0 ? '+' : ''}{toPersianDigits(dayAvg.toFixed(2))} °C
+                {formattedDelta(dayAvg)}
               </span>
             </div>
           </div>

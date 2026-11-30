@@ -1,3 +1,4 @@
+import { publicMediaUrl } from '@shared/api/public-media-url.js'
 import React from 'react'
 import { Link } from 'react-router-dom'
 import Icon from '@shared/ui/Icon.jsx'
@@ -24,7 +25,7 @@ export default function ProductCard({ product }) {
       <div className="relative aspect-[4/3] w-full overflow-hidden bg-[var(--surface-2)]">
         {image ? (
           <img
-            src={image}
+            src={publicMediaUrl(image)}
             alt={title}
             loading="lazy"
             className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"

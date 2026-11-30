@@ -1,3 +1,4 @@
+import { publicMediaUrl } from '@shared/api/public-media-url.js'
 import React from 'react'
 import Icon from '@shared/ui/Icon.jsx'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
@@ -35,7 +36,7 @@ export default function ChallengeHeroSection({
         {challenge?.gif ? (
           <div className="relative h-[104px] w-[104px] shrink-0 overflow-hidden rounded-2xl border border-[var(--border)]">
             <img
-              src={challenge.gif}
+              src={publicMediaUrl(challenge.gif)}
               alt={challenge.title || 'گیف اختصاصی چالش'}
               loading="lazy"
               className="h-full w-full object-cover"

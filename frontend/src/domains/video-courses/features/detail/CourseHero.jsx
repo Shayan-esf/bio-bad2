@@ -1,3 +1,4 @@
+import { publicMediaUrl } from '@shared/api/public-media-url.js'
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { motion, useReducedMotion } from 'framer-motion'
@@ -65,7 +66,7 @@ export default function CourseHero({ course, onPlayIntro }) {
   const [brokenSrc, setBrokenSrc] = useState(null)
   const hasIntro = !!course.introVideoUrl
   const price = Number(course.price) || 0
-  const access = ACCESS_LABEL[course.access] || (price > 0 ? 'پولی' : 'رایگان')
+  const access = course.isSample ? 'پیش‌نمایش نمونه' : ACCESS_LABEL[course.access] || (price > 0 ? 'پولی' : 'رایگان')
   const badge = course.categoryLabel || course.badge
   const showCover = !!course.coverImage && brokenSrc !== course.coverImage
 
@@ -94,7 +95,7 @@ export default function CourseHero({ course, onPlayIntro }) {
         <div className="relative aspect-[4/3] w-full overflow-hidden sm:aspect-[16/9]">
           {showCover ? (
             <motion.img
-              src={course.coverImage}
+              src={publicMediaUrl(course.coverImage)}
               alt={course.title}
               loading="eager"
               fetchPriority="high"

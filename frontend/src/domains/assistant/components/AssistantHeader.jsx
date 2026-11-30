@@ -19,16 +19,14 @@ export default function AssistantHeader({
   handleSelectModel,
 }) {
   const handleBack = () => {
-    const historyIndex = typeof window !== 'undefined'
-      ? window.history.state?.idx
-      : undefined
-
-    if (typeof historyIndex === 'number' && historyIndex > 0) {
-      nav(-1)
+    // The close button on the empty assistant landing screen returns to Today.
+    if (messages.length === 0) {
+      nav('/home', { replace: true })
       return
     }
 
-    // Direct links and fresh app launches may not have an in-app page to return to.
+    // Back from an active conversation returns to the assistant landing screen.
+    startNewChat()
     nav('/assistant', { replace: true })
   }
 

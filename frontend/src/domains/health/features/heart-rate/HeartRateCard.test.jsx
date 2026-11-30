@@ -22,11 +22,13 @@ describe('HeartRateCard (Unified Cardio & HRV)', () => {
     host.remove()
   })
 
-  it('renders resting BPM, current live BPM, and 24h range in Persian digits', () => {
+  it('renders the latest recorded BPM and daily statistics in Persian digits', () => {
     act(() => {
       root.render(
         <HeartRateCard
           currentBpm={74}
+          measuredAt={Date.UTC(2026, 10, 29, 9, 30)}
+          averageBpm={83}
           restingBpm={56}
           minBpm={50}
           maxBpm={145}
@@ -37,12 +39,13 @@ describe('HeartRateCard (Unified Cardio & HRV)', () => {
     })
 
     const text = host.textContent
-    expect(text).toContain('۵۶') // resting BPM
+    expect(text).not.toContain('ضربان استراحت')
     expect(text).toContain('۷۴') // current BPM
     expect(text).toContain('۵۰') // min BPM
     expect(text).toContain('۱۴۵') // max BPM
-    expect(text).toContain('۶۴') // HRV ms
-    expect(text).toContain('استراحت بهینه')
+    expect(text).not.toContain('HRV')
+    expect(text).toContain('آخرین ضربان ثبت‌شده')
+    expect(text).toContain('۸۳')
   })
 
   it('renders unified 24h heart rate curve SVG when available', () => {
@@ -59,7 +62,7 @@ describe('HeartRateCard (Unified Cardio & HRV)', () => {
     const svg = host.querySelector('svg')
     expect(svg).not.toBeNull()
     const text = host.textContent
-    expect(text).toContain('روند تغییرات ضربان قلب در طول روز')
+    expect(text).toContain('آخرین ضربان ثبت‌شده')
   })
 
   it('handles card and detail button click events', () => {
@@ -88,6 +91,6 @@ describe('HeartRateCard (Unified Cardio & HRV)', () => {
     })
     const text = host.textContent
     expect(text).toContain('--')
-    expect(text).toContain('هنوز ضربانی ثبت نشده است')
+    expect(text).toContain('نمونه‌ای ثبت نشده')
   })
 })

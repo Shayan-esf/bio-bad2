@@ -1,3 +1,4 @@
+import { publicMediaUrl } from '@shared/api/public-media-url.js'
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 import Icon from '@shared/ui/Icon.jsx'
 import BentoGallery from '@shared/ui/BentoGallery.jsx'
@@ -447,7 +448,7 @@ function GymProfileContent({ gym, isCurrent = false, onSelectAsActive, onClose, 
                       <div className="relative flex items-start gap-3 min-w-0">
                         <div className="relative shrink-0">
                           <img
-                            src={coach.photoUrl}
+                            src={publicMediaUrl(coach.photoUrl)}
                             alt={coach.name}
                             className="w-13 h-13 rounded-2xl object-cover border border-white/20 shadow-md ring-2 ring-blue-500/10 group-hover:ring-blue-500/30 transition-all"
                             onError={e => {

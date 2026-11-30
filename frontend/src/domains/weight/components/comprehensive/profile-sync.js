@@ -9,7 +9,7 @@ export function syncBodyAnalysisToStore({ update, currentProfile, draft, overrid
     birthDate, bloodType, biggestChallenge, biggestChallenges, trainingExperience, dailyActivity,
     goal, goals, heightCm, weightKg, targetWeightKg, measurements, wakeTime, sleepTime, dietaryStyle,
     workoutLocation, equipment, workoutDays, sessionDuration, focusMuscles, hasInjuries, injuryZones,
-    supplements,
+    supplements, medicalConditions, medicalConditionsOther, medications, medicationsOther,
   } = draft
   const fName = String(fullName || '').trim() || currentProfile.fullName || ''
   const updates = {
@@ -46,6 +46,10 @@ export function syncBodyAnalysisToStore({ update, currentProfile, draft, overrid
     hasInjuries,
     injuryZones: hasInjuries ? injuryZones : [],
     supplements,
+    medicalConditions: Array.isArray(medicalConditions) ? medicalConditions : [],
+    medicalConditionsOther: medicalConditionsOther || '',
+    medications: Array.isArray(medications) ? medications : [],
+    medicationsOther: medicationsOther || '',
     ...overrides,
   }
 

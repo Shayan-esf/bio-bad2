@@ -26,6 +26,7 @@ export const ADDON_PRIORITY = [
   'diet_regimen',
   'protein_nutrition',
   'nutrition_analytics',
+  'glp1_companion',
   'structural_balance',
   'body_measurements',
   'weight_trend',

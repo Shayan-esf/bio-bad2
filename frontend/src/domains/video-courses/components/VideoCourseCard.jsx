@@ -1,3 +1,4 @@
+import { publicMediaUrl } from '@shared/api/public-media-url.js'
 import { Link } from 'react-router-dom'
 import Icon from '@shared/ui/Icon.jsx'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
@@ -30,13 +31,13 @@ export default function VideoCourseCard({ course, className = '' }) {
 
   return (
     <Link
-      to={`/video-courses/${course.id}`}
-      className={`group relative block h-[195px] shrink-0 snap-start overflow-hidden rounded-2xl border border-black/10 shadow-md transition-shadow hover:shadow-xl dark:border-white/10 ${className}`}
+      to={`/video-courses/${encodeURIComponent(course.id)}`}
+      className={`group relative block h-[194px] shrink-0 snap-start overflow-hidden rounded-[14px] border border-black/10 shadow-md transition-shadow hover:shadow-xl dark:border-white/10 ${className}`}
     >
       {cover ? (
         <img
-          src={cover}
-          alt={course.title}
+          src={publicMediaUrl(cover)}
+          alt=""
           loading="lazy"
           className="pointer-events-none absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
         />
@@ -49,7 +50,7 @@ export default function VideoCourseCard({ course, className = '' }) {
         </div>
       )}
 
-      <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/95 via-black/55 to-black/25" />
+      <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/95 via-black/35 to-black/25" />
       <div
         className="pointer-events-none absolute -right-12 -top-12 h-32 w-32 rounded-full opacity-40 blur-2xl"
         style={{ backgroundColor: accent }}
@@ -65,8 +66,8 @@ export default function VideoCourseCard({ course, className = '' }) {
           )}
         </div>
 
-        <div className="space-y-1.5">
-          <h3 className="m-0 line-clamp-1 text-sm font-black leading-snug text-white drop-shadow-sm sm:text-[15px]">
+        <div className="space-y-0.5">
+          <h3 className="m-0 line-clamp-2 text-sm font-black leading-snug text-white drop-shadow-sm sm:text-[15px]">
             {course.title}
           </h3>
           <div className="flex items-center gap-2 text-[10.5px] font-bold text-white/85">
@@ -74,9 +75,11 @@ export default function VideoCourseCard({ course, className = '' }) {
               <Icon name="personCircle" size={12} className="shrink-0 text-white/60" />
               <span className="truncate">{course.coachName || course.categoryLabel || 'دوره ویدیویی'}</span>
             </span>
-            <span className="shrink-0 whitespace-nowrap text-white/60">
-              {toPersianDigits(course.sessionCount || 0)} جلسه
-            </span>
+            {course.sessionCount > 0 && (
+              <span className="shrink-0 whitespace-nowrap text-white/60">
+                {toPersianDigits(course.sessionCount || 0)} جلسه
+              </span>
+            )}
           </div>
         </div>
       </div>

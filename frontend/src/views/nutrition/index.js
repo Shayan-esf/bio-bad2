@@ -6,3 +6,5 @@ export { default as CalorieCounterView } from './CalorieCounterView.jsx'
 export { default as HydrationView } from './HydrationView.jsx'
 export { default as CaffeineView } from './CaffeineView.jsx'
 export { default as FastingView } from './FastingView.jsx'
+export { default as TemptationsView } from './TemptationsView.jsx'
+

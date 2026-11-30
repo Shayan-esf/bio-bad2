@@ -1,3 +1,4 @@
+import { publicMediaUrl } from '@shared/api/public-media-url.js'
 import React, { useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
@@ -194,7 +195,7 @@ export default function CoachChallengesView() {
                 {/* Cover */}
                 <div className="relative h-44 sm:h-48">
                   <img
-                    src={ch.image}
+                    src={publicMediaUrl(ch.image)}
                     alt={ch.title}
                     loading="lazy"
                     className="absolute inset-0 w-full h-full object-cover pointer-events-none"

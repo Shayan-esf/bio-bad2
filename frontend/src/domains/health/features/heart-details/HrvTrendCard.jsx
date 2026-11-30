@@ -2,6 +2,8 @@ import { useState, useMemo } from 'react'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import Icon from '@shared/ui/Icon.jsx'
+import { HEALTH_WEEK_AXIS, HEALTH_WEEK_TICKS_FA, healthWeekDates } from '../../lib/health-week.js'
+import { healthRecordDate, recordTime } from '../../model/provider-records.js'
 import { BiometricTimelineChart } from '@shared/ui/charts/index.js'
 import {
   HRV_STATUSES,
@@ -12,6 +14,7 @@ import {
 export default function HrvTrendCard({
   baselineMs = 58,
   telemetryRecords = null,
+  selectedDate,
   sample = true,
   hasData = true,
   onInsightTap,
@@ -20,18 +23,25 @@ export default function HrvTrendCard({
   const [mode, setMode] = useState('nightly') // 'nightly' | 'daily'
   const [range, setRange] = useState('week') // 'week' | 'month' | 'sixMonths'
   const [selectedPointId, setSelectedPointId] = useState(null)
+  const calendarWeek = isFa && !sample && selectedDate && range === 'week'
 
   // Fallback demo data from helper or real backend telemetry records
   const points = useMemo(() => {
     if (!hasData) return []
     if (Array.isArray(telemetryRecords) && telemetryRecords.length && (!sample || (telemetryRecords.length >= 3 && range === 'week'))) {
-      return telemetryRecords.slice(-({ week: 7, month: 30, sixMonths: 180 }[range])).flatMap((r, idx) => {
+      const dates = calendarWeek ? healthWeekDates(selectedDate) : null
+      const records = dates ? Array.from(new Map(telemetryRecords.flatMap(record => {
+        const date = record.date ?? healthRecordDate(recordTime(record), record.zoneOffsetSeconds)
+        return dates.includes(date) ? [[date, { ...record, date }]] : []
+      })).values()).sort((a, b) => a.date.localeCompare(b.date)) : telemetryRecords
+      return records.slice(-({ week: 7, month: 30, sixMonths: 180 }[range])).flatMap((r, idx) => {
         const val = Number(r.rmssd ?? r.hrvRmssd ?? r.value)
         if (!(val > 0)) return []
         return [{
           id: `tel-hrv-${idx}`,
           label: r.date ? r.date.slice(5) : `روز ${idx + 1}`,
           hrvMs: val,
+          hour: dates?.indexOf(r.date),
           usualValue: baselineMs,
           baselineMs,
           diff: val - baselineMs,
@@ -44,7 +54,7 @@ export default function HrvTrendCard({
       ...p,
       usualValue: baselineMs,
     }))
-  }, [range, mode, baselineMs, telemetryRecords, hasData, sample])
+  }, [range, mode, baselineMs, telemetryRecords, hasData, sample, selectedDate, calendarWeek])
 
   const selectedPoint = useMemo(() => {
     return points.find(p => p.id === selectedPointId) || points[points.length - 1]
@@ -56,6 +66,7 @@ export default function HrvTrendCard({
   const chartData = useMemo(() => {
     return points.map(p => ({
       value: p.hrvMs,
+      hour: p.hour,
       label: p.label,
       usualValue: p.usualValue,
       diff: p.diff,
@@ -212,7 +223,10 @@ export default function HrvTrendCard({
         }}
         lineColor={trendColor}
         gradientId="hrvTimelineGradient"
-        xTicks={chartData.map(d => d.label)}
+        xTicks={calendarWeek ? HEALTH_WEEK_TICKS_FA : chartData.map(d => d.label)}
+        xDomain={calendarWeek ? HEALTH_WEEK_AXIS : undefined}
+        scrollable={calendarWeek ? false : undefined}
+        reverseXAxis={isFa && (range === 'week' || range === 'month')}
         height={160}
         unit=" ms"
         onPointSelect={(data, idx) => setSelectedPointId(points[idx]?.id)}

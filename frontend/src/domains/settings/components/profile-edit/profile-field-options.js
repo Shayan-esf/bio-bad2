@@ -49,9 +49,15 @@ export const DAILY_MEAL_OPTIONS = [
 ]
 
 export const ALL_GOAL_OPTIONS = [
-  { id: 'lose_weight', labelFa: 'کم کردن وزن', desc: 'کاهش درصد چربی و سبک‌تر شدن بدن', icon: 'flame' },
+  { id: 'regular_eating', labelFa: 'غذا خوردن منظم‌تر', desc: 'نظم در ساعات وعده‌ها و تنظیم ریتم متابولیک بدن', icon: 'utensils' },
+  { id: 'lose_weight', labelFa: 'کاهش وزن سالم', desc: 'کاهش تدریجی و ایمن درصد چربی و سبک‌تر شدن بدن', icon: 'flame' },
+  { id: 'energy_boost', labelFa: 'بهبود انرژی', desc: 'ارتقای نشاط روزانه و جلوگیری از افت انرژی و خستگی', icon: 'bolt' },
+  { id: 'maintain', labelFa: 'حفظ وزن', desc: 'تثبیت وزن فعلی، پایداری عادات و تعادل کالری', icon: 'heart' },
+  { id: 'hypertrophy', labelFa: 'افزایش حجم عضلانی', desc: 'افزایش توده خالص عضلانی با تمرکز بر حجم و شدت بهینه', icon: 'figureStrength' },
+  { id: 'emotional_eating', labelFa: 'مدیریت غذا خوردن هیجانی', desc: 'کنترل خوردن ناشی از استرس، اضطراب یا تغییرات خلقی', icon: 'smile' },
+  { id: 'reduce_binge_eating', labelFa: 'کاهش میل به پرخوری', desc: 'مهار هوس‌های غذایی شدید، ریزه‌خواری و پرخوری عصبی', icon: 'cookie' },
+  { id: 'other', labelFa: 'سایر', desc: 'سایر اهداف اختصاصی و شخصی‌سازی شده در مسیر سلامت', icon: 'sparkles' },
   { id: 'gain_weight', labelFa: 'اضافه کردن وزن', desc: 'افزایش وزن و حجم عضلانی', icon: 'figureStrength' },
-  { id: 'maintain', labelFa: 'حفظ وزن و تناسب', desc: 'تثبیت وزن فعلی و سلامت پایدار', icon: 'heart' },
   ...FITNESS_GOALS,
 ]
 

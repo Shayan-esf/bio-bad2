@@ -1,3 +1,4 @@
+import { publicMediaUrl } from '@shared/api/public-media-url.js'
 import React from 'react'
 import Icon from '@shared/ui/Icon.jsx'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
@@ -91,7 +92,7 @@ export default function CourseAttachments({ attachments = [], accent = '#3b82f6'
                 </button>
               ) : (
                 <a
-                  href={att.url}
+                  href={publicMediaUrl(att.url)}
                   target="_blank"
                   rel="noopener noreferrer"
                   download

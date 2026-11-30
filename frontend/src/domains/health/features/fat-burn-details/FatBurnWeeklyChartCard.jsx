@@ -54,7 +54,7 @@ export default function FatBurnWeeklyChartCard({ weekly = [], hasData = true }) 
         </div>
       ) : (
         <BiometricBarChart
-          items={chartItems}
+          items={isFa ? [...chartItems].reverse() : chartItems}
           maxScale={60}
           minScale={0}
           guidelines={[

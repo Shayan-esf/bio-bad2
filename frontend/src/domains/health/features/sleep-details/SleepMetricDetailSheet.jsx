@@ -710,6 +710,7 @@ export default function SleepMetricDetailSheet({
                     <CartesianGrid strokeDasharray="3 3" vertical={false} opacity={0.3} />
                     <XAxis
                       dataKey="label"
+                    reversed={isFa && selectedPeriod !== 'sixMonths'}
                       tickLine={false}
                       axisLine={false}
                       tick={{ fontSize: 10, fill: 'var(--label-2)' }}

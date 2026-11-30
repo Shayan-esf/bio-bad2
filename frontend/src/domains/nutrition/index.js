@@ -79,4 +79,30 @@ export {
   createTemptationLog,
 } from './lib/temptations/temptations-model.js'
 
+// GLP-1 Metabolic Companion
+export { default as Glp1DetailView } from './features/glp1/Glp1DetailView.jsx'
+export { default as Glp1MealQuickLogModal } from './features/glp1/Glp1MealQuickLogModal.jsx'
+export { default as Glp1LogShotModal } from './features/glp1/Glp1LogShotModal.jsx'
+export { default as Glp1BodySiteSvg } from './features/glp1/Glp1BodySiteSvg.jsx'
+export {
+  GLP1_DRUGS,
+  INJECTION_SITES,
+  calculateActiveDrugLevel,
+  getInjectionPhase,
+  calculateGlp1ProteinTarget,
+  getNextShotCountdown,
+} from './lib/glp1/glp1-model.js'
+export {
+  QUICK_FOOD_PRESETS,
+  generateMealFeedback,
+} from './lib/glp1/glp1-feedback.js'
+export {
+  initialGlp1State,
+  addGlp1Injection,
+  addGlp1MealLog,
+  logGlp1Symptoms,
+  getAggregatedProteinToday,
+} from './lib/glp1/glp1-store.js'
+
+
 

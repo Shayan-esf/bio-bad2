@@ -1,3 +1,4 @@
+import { publicMediaUrl } from '@shared/api/public-media-url.js'
 import React, { useState, useEffect, useMemo, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import Icon from '@shared/ui/Icon.jsx'
@@ -295,7 +296,7 @@ export default function ConnectedGymsView() {
             className="relative w-full h-52 sm:h-60 rounded-3xl overflow-hidden border border-amber-500/35 hover:border-amber-500/60 shadow-md hover:shadow-xl hover:shadow-amber-500/20 transition-all duration-300 cursor-pointer group text-start"
           >
             <img
-              src={featuredGym.coverImage || FALLBACK_COVER}
+              src={publicMediaUrl(featuredGym.coverImage) || FALLBACK_COVER}
               alt={featuredGym.name}
               className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.05]"
               loading="lazy"
@@ -578,7 +579,7 @@ export default function ConnectedGymsView() {
                 {/* Cover — full-bleed; its lower edge dissolves into the card body */}
                 <div className="relative h-48">
                   <img
-                    src={gym.coverImage || FALLBACK_COVER}
+                    src={publicMediaUrl(gym.coverImage) || FALLBACK_COVER}
                     alt={gym.name}
                     className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.06]"
                     style={PHOTO_FADE}

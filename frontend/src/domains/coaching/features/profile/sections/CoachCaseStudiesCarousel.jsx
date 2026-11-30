@@ -1,3 +1,4 @@
+import { publicMediaUrl } from '@shared/api/public-media-url.js'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
@@ -59,7 +60,7 @@ export function CoachCaseStudiesCarousel({ coach, isFa = true }) {
               {/* Before Photo */}
               <div className="relative h-full overflow-hidden">
                 <img
-                  src={cs.beforePhoto}
+                  src={publicMediaUrl(cs.beforePhoto)}
                   alt={`${cs.traineeName} قبل`}
                   className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                   loading="lazy"
@@ -72,7 +73,7 @@ export function CoachCaseStudiesCarousel({ coach, isFa = true }) {
               {/* After Photo */}
               <div className="relative h-full overflow-hidden">
                 <img
-                  src={cs.afterPhoto}
+                  src={publicMediaUrl(cs.afterPhoto)}
                   alt={`${cs.traineeName} بعد`}
                   className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                   loading="lazy"

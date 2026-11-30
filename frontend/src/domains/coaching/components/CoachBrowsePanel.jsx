@@ -1,3 +1,4 @@
+import { publicMediaUrl } from '@shared/api/public-media-url.js'
 import React, { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import Icon from '@shared/ui/Icon.jsx'
@@ -43,36 +44,6 @@ export default function CoachBrowsePanel({ S, update, toast, close, isFa = true,
   const [loadingRequest, setLoadingRequest] = useState(false)
   const [cancelingRequest, setCancelingRequest] = useState(false)
 
-  const loadCoaches = async () => {
-    try {
-      setLoading(true)
-      const res = await api('/api/coaches')
-      if (res?.coaches && Array.isArray(res.coaches) && res.coaches.length > 0) {
-        const merged = res.coaches.map(c => {
-          const def = DEFAULT_COACHES.find(d => d.id === c.id)
-          return {
-            ...def,
-            ...c,
-            photoUrl: c.photoUrl || '',
-            cardPhotoUrl: c.cardPhotoUrl || '',
-            category: c.category || def?.category || 'crossfit',
-            sessionPrice: c.sessionPrice || def?.sessionPrice || 350000,
-            monthlyPackagePrice: c.monthlyPackagePrice || def?.monthlyPackagePrice || 1200000,
-            vipPackagePrice: c.vipPackagePrice || def?.vipPackagePrice || 2400000,
-            packages: c.packages || def?.packages || [],
-          }
-        })
-        setCoaches(merged)
-      } else {
-        setCoaches(DEFAULT_COACHES)
-      }
-    } catch {
-      setCoaches(DEFAULT_COACHES)
-    } finally {
-      setLoading(false)
-    }
-  }
-
   const loadMyRequest = async () => {
     try {
       setLoadingRequest(true)
@@ -101,7 +72,55 @@ export default function CoachBrowsePanel({ S, update, toast, close, isFa = true,
   }
 
   useEffect(() => {
+    let alive = true
+    let inFlight = false
+
+    const loadCoaches = async () => {
+      if (inFlight) return
+      inFlight = true
+      try {
+        const res = await api('/api/coaches', { cache: 'no-store' })
+        if (!alive) return
+        if (res?.coaches && Array.isArray(res.coaches) && res.coaches.length > 0) {
+          const merged = res.coaches.map(c => {
+            const def = DEFAULT_COACHES.find(d => d.id === c.id)
+            return {
+              ...def,
+              ...c,
+              photoUrl: publicMediaUrl(c.photoUrl || ''),
+              cardPhotoUrl: publicMediaUrl(c.cardPhotoUrl || ''),
+              category: c.category || def?.category || 'crossfit',
+              sessionPrice: c.sessionPrice || def?.sessionPrice || 350000,
+              monthlyPackagePrice: c.monthlyPackagePrice || def?.monthlyPackagePrice || 1200000,
+              vipPackagePrice: c.vipPackagePrice || def?.vipPackagePrice || 2400000,
+              packages: c.packages || def?.packages || [],
+            }
+          })
+          setCoaches(merged)
+        } else {
+          setCoaches(DEFAULT_COACHES)
+        }
+      } catch {
+        // Keep the last roster during a temporary connection failure.
+      } finally {
+        inFlight = false
+        if (alive) setLoading(false)
+      }
+    }
+
+    const refreshOnReturn = () => {
+      if (document.visibilityState === 'visible') loadCoaches()
+    }
+
     loadCoaches()
+    document.addEventListener('visibilitychange', refreshOnReturn)
+    return () => {
+      alive = false
+      document.removeEventListener('visibilitychange', refreshOnReturn)
+    }
+  }, [])
+
+  useEffect(() => {
     loadMyRequest()
   }, [])
 

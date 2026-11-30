@@ -38,6 +38,7 @@ export default function LineChart({
   goal = null,
   invert = false,
   series = null,
+  compactInsets = false,
 }) {
   const svgRef = useRef(null)
   const wrapRef = useRef(null)
@@ -61,7 +62,9 @@ export default function LineChart({
 
   if (!points || points.length === 0) return <div className="empty small">{t('No data yet')}</div>
   const H = h
-  const P = { l: axes ? 34 : 8, r: 12, t: 10, b: axes ? 22 : 8 }
+  const P = compactInsets
+    ? { l: axes ? 20 : 6, r: 6, t: 6, b: axes ? 18 : 6 }
+    : { l: axes ? 34 : 8, r: 12, t: 10, b: axes ? 22 : 8 }
   const single = points.length === 1
   const pts = single ? [points[0], points[0]] : points
   const multi = Array.isArray(series) && series.length > 0
@@ -89,7 +92,7 @@ export default function LineChart({
       gridlines.push(
         <g key={'y' + v}>
           <line x1={P.l} y1={y} x2={W - P.r} y2={y} stroke="var(--sep-op)" strokeWidth="1" strokeDasharray="2 4" />
-          <text x={P.l - 5} y={y + 3.5} textAnchor="end" fontSize="9.5" fill="var(--label-2)">{fmtNum(v)}</text>
+          <text x={compactInsets ? 0 : P.l - 5} y={y + 3.5} direction={compactInsets ? "ltr" : undefined} textAnchor={compactInsets ? "start" : "end"} fontSize="9.5" fill="var(--label-2)">{fmtNum(v)}</text>
         </g>
       )
     }
@@ -110,7 +113,7 @@ export default function LineChart({
       gridlines.push(
         <g key={'x' + i}>
           <line x1={x} y1={P.t} x2={x} y2={H - P.b} stroke="var(--sep-op)" strokeWidth="1" strokeDasharray="2 4" />
-          <text x={x} y={H - 7} textAnchor={tk.anchor || 'middle'} fontSize="9.5" fill="var(--label-2)">{tk.txt}</text>
+          <text x={x} y={H - (compactInsets ? 4 : 7)} textAnchor={tk.anchor || 'middle'} fontSize="9.5" fill="var(--label-2)">{tk.txt}</text>
         </g>
       )
     })

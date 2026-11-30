@@ -24,7 +24,7 @@ const volumeOf = w => {
 }
 
 // GitHub-style activity heatmap, shaded by the selected time or volume metric per day.
-export default function Heatmap({ S, onDay, metric: selectedMetric, onMetricChange }) {
+export default function Heatmap({ S, onDay, compact = false, metric: selectedMetric, onMetricChange, footerAction }) {
   const wrapRef = useRef(null)
   const [localMetric, setLocalMetric] = useState(() => normalizeMetric(selectedMetric ?? S?.heatmapMetric))
   useEffect(() => {
@@ -167,13 +167,13 @@ export default function Heatmap({ S, onDay, metric: selectedMetric, onMetricChan
           key={d}
           className={cls}
           title={tooltip}
-          onMouseEnter={() => setSelectedDayKey(key)}
-          {...tappable(() => {
+          onMouseEnter={day <= today ? () => setSelectedDayKey(key) : undefined}
+          {...(day <= today ? tappable(() => {
             setSelectedDayKey(key)
             if (a || note) {
               onDay?.(key)
             }
-          })}
+          }) : {})}
         />
       )
     }
@@ -189,19 +189,22 @@ export default function Heatmap({ S, onDay, metric: selectedMetric, onMetricChan
   const selNote = !selAgg && dayNoteOf(S, selectedDayKey)
   const selIsToday = selectedDayKey === todayISO()
   const selDateTitle = isFa ? formatPersianDateLong(selectedDayKey) : fmtDate(selectedDayKey, true, true)
+  const metricControl = (
+    <Segmented
+      className={compact ? '!my-0 min-w-36 shrink-0 whitespace-nowrap [&_button]:!min-h-8 [&_button]:!px-2 [&_button]:!text-xs' : ''}
+      value={metric}
+      onChange={changeMetric}
+      options={[
+        { value: 'time', label: t('Time') },
+        { value: 'vol', label: t('Volume') },
+      ]}
+    />
+  )
 
   return (
     <>
-      <Segmented
-        value={metric}
-        onChange={changeMetric}
-        options={[
-          { value: 'time', label: t('Time') },
-          { value: 'vol', label: t('Volume') },
-        ]}
-      />
-
-      <div className="hm-layout">
+      {!compact && metricControl}
+      <div className={compact ? 'hm-layout !my-0' : 'hm-layout'}>
         <div className="hm-days-col">
           <div className="hm-days-spacer" />
           <div className="hm-days">
@@ -216,19 +219,31 @@ export default function Heatmap({ S, onDay, metric: selectedMetric, onMetricChan
         </div>
       </div>
 
-      <div className="hm-inspector">
+      {compact ? (
+        <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-xl bg-[var(--surface-2)] px-3 py-2 text-xs leading-relaxed" aria-live="polite">
+          <span className="inline-flex items-center gap-1.5 font-semibold text-[var(--label)]">
+            {selDateTitle}
+            {selIsToday && <span className="hm-insp-badge today">{t('Today')}</span>}
+          </span>
+          <span className="text-[var(--label-2)]">
+            {selAgg
+              ? [tn('{0} workout', '{0} workouts', selAgg.n), fmtDur(selAgg.min * 60000), selAgg.vol > 0 && fmtVol(selAgg.vol, S.unit)].filter(Boolean).join(' · ')
+              : selNote ? dayNoteLine(selNote, t) : `${t('Rest day')} · ${t('No workouts logged')}`}
+          </span>
+        </div>
+      ) : <div className="hm-inspector">
         <div className="hm-insp-date">
           <span className="hm-insp-date-title">{selDateTitle}</span>
           {selIsToday && <span className="hm-insp-badge today">{t('Today')}</span>}
         </div>
-        <button
+        {onDay && <button
           className="hm-insp-action"
           type="button"
           onClick={() => onDay?.(selectedDayKey)}
         >
           {selAgg ? t('View details') : selNote ? t('Day note') : t('Log')}
           <Icon name={isFa ? 'chevronLeft' : 'chevronRight'} />
-        </button>
+        </button>}
 
         <div className="hm-insp-body">
           {selAgg ? (
@@ -259,9 +274,11 @@ export default function Heatmap({ S, onDay, metric: selectedMetric, onMetricChan
             </div>
           )}
         </div>
-      </div>
+      </div>}
 
-      <div className="hm-legend">
+      <div className={compact ? 'mt-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-2' : ''}>
+        {compact && (footerAction ?? metricControl)}
+        <div className={compact ? 'hm-legend !mt-0' : 'hm-legend'}>
         {t(metric === 'vol' ? 'Less volume' : 'Less time')}{' '}
         <div className="hm-c l0" />
         <div className="hm-c l1" />
@@ -269,8 +286,9 @@ export default function Heatmap({ S, onDay, metric: selectedMetric, onMetricChan
         <div className="hm-c l3" />
         <div className="hm-c l4" />{' '}
         {t(metric === 'vol' ? 'More volume' : 'More time')}
+        </div>
       </div>
-      <div className="hm-caption">{t('Tap any day to inspect and view details')}</div>
+      {!compact && <div className="hm-caption">{t('Tap any day to inspect and view details')}</div>}
     </>
   )
 }

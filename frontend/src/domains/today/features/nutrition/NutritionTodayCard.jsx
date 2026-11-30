@@ -1,6 +1,5 @@
 import { useNavigate } from 'react-router-dom'
 import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
-import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import CardIcon from '@shared/ui/CardIcon.jsx'
 import Icon from '@shared/ui/Icon.jsx'
 import { useNutritionTodayModel } from './useNutritionTodayModel.js'
@@ -37,7 +36,7 @@ export default function NutritionTodayCard({ S, todayISO: iso }) {
 
   if (!hasNutritionGoal) {
     return (
-      <section className="mb-4">
+      <section className="mb-2">
         <div
           className="card amber"
           data-tone="amber"
@@ -130,62 +129,25 @@ export default function NutritionTodayCard({ S, todayISO: iso }) {
   }
 
   return (
-    <section className="mb-4">
-      <div
-        className="card amber"
-        data-tone="amber"
-        onClick={() => nav('/nutrition')}
-        style={{
-          padding: '16px',
-          cursor: 'pointer',
-          position: 'relative',
-          overflow: 'hidden',
-          transition: 'transform 0.15s ease',
-        }}
-        onMouseDown={e => { e.currentTarget.style.transform = 'scale(0.99)' }}
-        onMouseUp={e => { e.currentTarget.style.transform = 'scale(1)' }}
-      >
-        {/* Top Header Row */}
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, marginBottom: 14 }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
+    <section className="mb-2">
+      <div className="card amber !p-4" data-tone="amber">
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+          <div className="flex min-w-0 items-center gap-2.5">
             <CardIcon name="flame" tone="amber" size="md" />
-            <div style={{ minWidth: 0 }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                <h3
-                  style={{
-                    margin: 0,
-                    fontSize: 15,
-                    fontWeight: 800,
-                    color: 'var(--label)',
-                    letterSpacing: '-0.02em',
-                  }}
-                >
-                  {isFa ? 'تغذیه و پروتئین روز' : t('Daily Nutrition')}
-                </h3>
-              </div>
-              <div className="muted small" style={{ fontSize: 11.5, marginTop: 2 }}>
-                {isFa
-                  ? `${toPersianDigits(proteinConsumed)} از ${toPersianDigits(targetProtein)} گرم پروتئین • ${toPersianDigits(proteinPct)}٪`
-                  : `${proteinConsumed} of ${targetProtein}g protein • ${proteinPct}%`}
-              </div>
-            </div>
+            <h3 className="m-0 text-[15px] font-extrabold text-[var(--label)]">
+              {isFa ? 'تغذیه و پروتئین روز' : t('Daily Nutrition')}
+            </h3>
           </div>
-
           <button
             type="button"
-            onClick={e => {
-              e.stopPropagation()
-              nav('/nutrition')
-            }}
-            className="w-8 h-8 rounded-xl bg-[var(--surface-2)] hover:bg-[var(--surface-3)] text-[var(--label-2)] hover:text-[var(--label)] border border-black/5 dark:border-white/5 flex items-center justify-center transition-colors cursor-pointer shrink-0"
-            title={isFa ? 'مشاهده صفحه اختصاصی تغذیه و مکمل‌ها' : t('View details')}
-            aria-label={t('View details')}
+            onClick={() => nav('/nutrition')}
+            className="inline-flex min-h-11 items-center gap-1 rounded-lg px-2 text-xs font-bold text-[var(--label)] hover:bg-[var(--surface-2)] focus-visible:outline-2 focus-visible:outline-offset-2"
           >
-            <Icon name={isFa ? 'chevronLeft' : 'chevronRight'} style={{ fontSize: 13 }} />
+            {isFa ? 'ثبت و جزئیات' : 'Log & details'}
+            <Icon name={isFa ? 'chevronLeft' : 'chevronRight'} size={13} />
           </button>
         </div>
 
-        {/* Enhanced Tactile Metric Tiles (Whey/Protein & Creatine Default with 3D Vector Icons) */}
         <div className={`grid ${colsClass} gap-2.5`}>
           {/* 1. Protein Tile */}
           <NutritionProteinTile

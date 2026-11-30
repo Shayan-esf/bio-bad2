@@ -1,3 +1,4 @@
+import { publicMediaUrl } from '@shared/api/public-media-url.js'
 import { useRef, useState } from 'react'
 import Icon from '@shared/ui/Icon.jsx'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
@@ -56,7 +57,7 @@ function PhotoBox({ label, url, uploading, onPick, onClear }) {
           {uploading ? (
             <Icon name="reset" size={18} />
           ) : url ? (
-            <img src={url} alt={label} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+            <img src={publicMediaUrl(url)} alt={label} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
           ) : (
             <Icon name="camera" size={20} />
           )}
@@ -267,7 +268,7 @@ export default function CoachCaseStudiesManager({ caseStudies, setCaseStudies, t
                 <div style={{ display: 'flex', gap: 4, flexShrink: 0 }}>
                   {[item.beforePhoto, item.afterPhoto].map((src, i) => (
                     <div key={i} style={{ position: 'relative', width: 52, height: 64, borderRadius: 10, overflow: 'hidden', background: 'var(--surface-3, var(--surface))' }}>
-                      {src && <img src={src} alt={i === 0 ? 'قبل' : 'بعد'} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />}
+                      {src && <img src={publicMediaUrl(src)} alt={i === 0 ? 'قبل' : 'بعد'} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />}
                       <span
                         style={{
                           position: 'absolute',

@@ -18,8 +18,8 @@ export function useWeekStripSelection({
   const isFa = baseLang(getLang()) === 'fa'
 
   const streakData = useMemo(() => {
-    return calculateTargetStreak({ S, today: new Date(), plannedPerWeek })
-  }, [S, plannedPerWeek])
+    return calculateTargetStreak({ S, today: new Date(today + 'T12:00:00'), plannedPerWeek })
+  }, [S, today, plannedPerWeek])
   const { frozenDays = [] } = streakData
   const frozenDaySet = useMemo(() => new Set(frozenDays), [frozenDays])
   const [streakExpanded, setStreakExpanded] = useState(false)

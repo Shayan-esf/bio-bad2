@@ -23,6 +23,7 @@ import { toNumber } from '@shared/lib/validation/fields.js'
 import QuestionnaireStepSpecialty from './onboarding/QuestionnaireStepSpecialty.jsx'
 import QuestionnaireStepSports from './onboarding/QuestionnaireStepSports.jsx'
 import QuestionnaireStepPersonalInfo from './onboarding/QuestionnaireStepPersonalInfo.jsx'
+import QuestionnaireStepHealth from './onboarding/QuestionnaireStepHealth.jsx'
 import QuestionnaireAvatarModal from './onboarding/QuestionnaireAvatarModal.jsx'
 
 /**
@@ -83,6 +84,12 @@ export default function OnboardingQuestionnaireView({ onComplete, onSkip, isShee
   const [goal, setGoal] = useState(currentProfile.goal || 'hypertrophy')
   const [workoutDaysPerWeek, setWorkoutDaysPerWeek] = useState(currentProfile.workoutDaysPerWeek || 3)
   const [autoAssignRoutines, setAutoAssignRoutines] = useState(true)
+
+  // Step 4: Health conditions & medications
+  const [medicalConditions, setMedicalConditions] = useState(() => currentProfile.medicalConditions || [])
+  const [medicalConditionsOther, setMedicalConditionsOther] = useState(() => currentProfile.medicalConditionsOther || '')
+  const [medications, setMedications] = useState(() => currentProfile.medications || [])
+  const [medicationsOther, setMedicationsOther] = useState(() => currentProfile.medicationsOther || '')
 
   // Computed Biometrics
   const numHeight = toNumber(heightCm)
@@ -167,6 +174,10 @@ export default function OnboardingQuestionnaireView({ onComplete, onSkip, isShee
       bloodType,
       goal,
       workoutDaysPerWeek,
+      medicalConditions,
+      medicalConditionsOther,
+      medications,
+      medicationsOther,
     })
 
     update(s => {
@@ -226,10 +237,10 @@ export default function OnboardingQuestionnaireView({ onComplete, onSkip, isShee
             )}
             <div>
               <span className="text-[11px] font-black tracking-wide text-[#0284C7] bg-[#0284C7]/10 dark:bg-[#0284C7]/20 px-2.5 py-0.5 rounded-full border border-[#0284C7]/25">
-                مرحله {toPersianDigits(stepNumber)} از ۳
+                مرحله {toPersianDigits(stepNumber)} از ۴
               </span>
               <span className="text-[11px] font-bold text-[var(--label-3)] mr-2" dir="ltr">
-                {stepNumber} / 3
+                {stepNumber} / 4
               </span>
             </div>
           </div>
@@ -314,15 +325,34 @@ export default function OnboardingQuestionnaireView({ onComplete, onSkip, isShee
               setAutoAssignRoutines={setAutoAssignRoutines}
             />
           )}
+
+          {step === 3 && (
+            <QuestionnaireStepHealth
+              medicalConditions={medicalConditions}
+              setMedicalConditions={setMedicalConditions}
+              medicalConditionsOther={medicalConditionsOther}
+              setMedicalConditionsOther={setMedicalConditionsOther}
+              medications={medications}
+              setMedications={setMedications}
+              medicationsOther={medicationsOther}
+              setMedicationsOther={setMedicationsOther}
+            />
+          )}
         </AnimatePresence>
       </main>
 
       {/* Bottom Action Footer */}
       <footer className="pt-3 border-t border-black/5 dark:border-white/10 space-y-2">
-        {step < 2 ? (
+        {step < 3 ? (
           <button
             type="button"
-            onClick={() => setStep(s => Math.min(2, s + 1))}
+            onClick={() => {
+              if (step === 2) {
+                const firstError = Object.values(fieldErrors)[0]
+                if (firstError) { toast(firstError); return }
+              }
+              setStep(s => Math.min(3, s + 1))
+            }}
             className="w-full h-12 rounded-2xl text-[14px] font-black flex items-center justify-center gap-2 transition-all cursor-pointer shadow-md bg-gradient-to-r from-[#0284C7] to-[#38BDF8] text-white hover:brightness-105 active:scale-[0.99] shadow-sky-500/20"
           >
             <span>مرحله بعد</span>

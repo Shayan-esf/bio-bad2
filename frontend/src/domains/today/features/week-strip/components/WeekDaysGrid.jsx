@@ -46,8 +46,10 @@ export default function WeekDaysGrid({
           key={iso}
           type="button"
           onClick={() => onSelectDay(iso)}
+          aria-pressed={isDaySelected}
+          aria-current={isDayToday ? 'date' : undefined}
           aria-label={`${t(DAYS[d.getDay()])} ${fmtDayNum(d)}${isFrozenDay ? (isFa ? ' — پوشش فریز' : ' — frozen') : ''}${isSubstituted ? (isFa ? ' — جلسه جایگزین‌شده' : ' — substituted') : ''}`}
-          className="group relative flex flex-col items-center gap-1.5 py-1.5 px-0.5 transition-all duration-200 active:scale-95 cursor-pointer bg-transparent border-0 select-none"
+          className="group relative flex min-w-0 cursor-pointer select-none flex-col items-center gap-1.5 rounded-xl border-0 bg-transparent px-0.5 py-2 transition-colors hover:bg-blue-500/[0.06] focus-visible:outline-2 focus-visible:outline-blue-500 aria-pressed:bg-blue-500/[0.12]"
         >
           {/* Weekday name */}
           <span
@@ -64,9 +66,9 @@ export default function WeekDaysGrid({
 
           {/* Day number badge — a frozen or substituted day has custom badges */}
           <span
-            className={`grid h-8 w-8 place-items-center rounded-xl text-[14px] font-black tabular-nums transition-all ${
+            className={`grid h-8 w-full max-w-8 place-items-center rounded-[10px] text-sm font-black tabular-nums transition-colors ${
               isDaySelected
-                ? 'bg-[#155dfc] text-white shadow-xs shadow-blue-600/30 scale-105'
+                ? 'bg-blue-700 text-white shadow-xs shadow-blue-600/30'
                 : isFrozenDay
                   ? `bg-cyan-500/15 text-cyan-600 dark:text-cyan-300 shadow-2xs ${
                       isDayToday ? 'ring-2 ring-amber-500/70' : 'ring-1 ring-cyan-500/30'
@@ -106,7 +108,7 @@ export default function WeekDaysGrid({
       )
     }
     return out
-  }, [wkStart, S, doneDays, today, selectedIso, isFa, frozenDaySet, substitutedDayMap])
+  }, [wkStart, S, doneDays, today, selectedIso, isFa, frozenDaySet, substitutedDayMap, onSelectDay])
 
-  return <div className="grid grid-cols-7 gap-1 pt-1 pb-1">{items}</div>
+  return <div className="grid grid-cols-7 gap-0.5 rounded-2xl bg-black/[0.025] p-1 dark:bg-white/[0.05] sm:gap-1">{items}</div>
 }

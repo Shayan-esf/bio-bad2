@@ -5,6 +5,7 @@ import Icon from '@shared/ui/Icon.jsx'
 import WorkoutDurationStopwatchDial from '@shared/ui/pickers/WorkoutDurationStopwatchDial.jsx'
 import { motion } from 'framer-motion'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
+import { HealthConditionsSelector, MedicationsSelector } from '@domains/settings/index.js'
 
 export function renderStep12({ handleListSelect, setWorkoutDays, workoutDays }) {
   return (
@@ -252,108 +253,155 @@ export function renderStep14({ bodyMapLoad, focusMuscles, gender, muscleTab, mus
   )
 }
 
-export function renderStep15({ hasInjuries, injuryZones, setHasInjuries, setInjuryZones, toggleMultiItem }) {
+export function renderStep15({
+  hasInjuries,
+  injuryZones,
+  setHasInjuries,
+  setInjuryZones,
+  toggleMultiItem,
+  medicalConditions,
+  setMedicalConditions,
+  medicalConditionsOther,
+  setMedicalConditionsOther,
+}) {
   return (
-    <motion.div key="s15" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} className="space-y-3">
-                  <h2 className="text-[18px] font-black text-[var(--label)] text-center leading-snug">
-                    آیا آسیب دیدگی خاصی دارید؟
-                  </h2>
+    <motion.div key="s15" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} className="space-y-4">
+      {/* 1. Health Conditions Card */}
+      <div className="p-3.5 rounded-2xl bg-[var(--surface-card)] border border-black/5 dark:border-white/10 shadow-xs">
+        <HealthConditionsSelector
+          selected={medicalConditions}
+          onChange={setMedicalConditions}
+          otherText={medicalConditionsOther}
+          onOtherTextChange={setMedicalConditionsOther}
+          title="وضعیت سلامت"
+          subtitle="موارد مرتبط با سوابق بیماری و شرایط پزشکی را انتخاب کنید."
+        />
+      </div>
 
-                  {/* Yes / No Toggle (مطابق عکس ۴) */}
-                  <div className="flex justify-center gap-2 pt-1">
-                    <button
-                      type="button"
-                      onClick={() => setHasInjuries(false)}
-                      className={`px-6 py-2 rounded-xl text-[13px] font-black cursor-pointer border ${!hasInjuries ? 'bg-[var(--surface-card)] border-black/15 dark:border-white/15 shadow-sm' : 'bg-transparent border-transparent text-[var(--label-3)]'}`}
-                    >
-                      خیر
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setHasInjuries(true)}
-                      className={`px-6 py-2 rounded-xl text-[13px] font-black cursor-pointer border ${hasInjuries ? 'bg-[#0284C7]/20 border-[#0284C7] text-[#0284C7] shadow-sm' : 'bg-transparent border-transparent text-[var(--label-3)]'}`}
-                    >
-                      بله
-                    </button>
-                  </div>
+      {/* 2. Injuries section */}
+      <div className="p-3.5 rounded-2xl bg-[var(--surface-card)] border border-black/5 dark:border-white/10 shadow-xs space-y-3">
+        <h2 className="text-[15px] font-black text-[var(--label)] text-center leading-snug">
+          آیا آسیب دیدگی خاصی دارید؟
+        </h2>
 
-                  {/* 9 Injury Cards Grid (گردن، مچ پا، مچ دست، لگن، ستون فقرات، شانه، زانو، آرنج، سایر، مطابق عکس ۴) */}
-                  {hasInjuries && (
-                    <div className="grid grid-cols-3 gap-2 pt-2">
-                      {INJURY_BODY_CARDS.map(card => {
-                        const sel = injuryZones.includes(card.id)
-                        return (
-                          <button
-                            key={card.id}
-                            type="button"
-                            onClick={() => toggleMultiItem(injuryZones, setInjuryZones, card.id)}
-                            className={`p-3 rounded-2xl border text-center flex flex-col items-center justify-center gap-1.5 cursor-pointer transition-all ${
-                              sel ? 'bg-red-500/15 border-red-500 text-red-500 font-black shadow-xs' : 'bg-[var(--surface-2)] border-transparent text-[var(--label)]'
-                            }`}
-                          >
-                            <Icon name={card.icon} style={{ fontSize: 16 }} className={sel ? 'text-red-500' : 'text-[var(--label-3)]'} />
-                            <span className="text-[12px] font-black">{card.labelFa}</span>
-                          </button>
-                        )
-                      })}
-                    </div>
-                  )}
-                </motion.div>
+        {/* Yes / No Toggle (مطابق عکس ۴) */}
+        <div className="flex justify-center gap-2 pt-1">
+          <button
+            type="button"
+            onClick={() => setHasInjuries(false)}
+            className={`px-6 py-2 rounded-xl text-[13px] font-black cursor-pointer border ${!hasInjuries ? 'bg-[var(--surface-card)] border-black/15 dark:border-white/15 shadow-sm' : 'bg-transparent border-transparent text-[var(--label-3)]'}`}
+          >
+            خیر
+          </button>
+          <button
+            type="button"
+            onClick={() => setHasInjuries(true)}
+            className={`px-6 py-2 rounded-xl text-[13px] font-black cursor-pointer border ${hasInjuries ? 'bg-[#0284C7]/20 border-[#0284C7] text-[#0284C7] shadow-sm' : 'bg-transparent border-transparent text-[var(--label-3)]'}`}
+          >
+            بله
+          </button>
+        </div>
+
+        {/* 9 Injury Cards Grid (گردن، مچ پا، مچ دست، لگن، ستون فقرات، شانه، زانو، آرنج، سایر، مطابق عکس ۴) */}
+        {hasInjuries && (
+          <div className="grid grid-cols-3 gap-2 pt-2">
+            {INJURY_BODY_CARDS.map(card => {
+              const sel = injuryZones.includes(card.id)
+              return (
+                <button
+                  key={card.id}
+                  type="button"
+                  onClick={() => toggleMultiItem(injuryZones, setInjuryZones, card.id)}
+                  className={`p-3 rounded-2xl border text-center flex flex-col items-center justify-center gap-1.5 cursor-pointer transition-all ${
+                    sel ? 'bg-red-500/15 border-red-500 text-red-500 font-black shadow-xs' : 'bg-[var(--surface-2)] border-transparent text-[var(--label)]'
+                  }`}
+                >
+                  <Icon name={card.icon} style={{ fontSize: 16 }} className={sel ? 'text-red-500' : 'text-[var(--label-3)]'} />
+                  <span className="text-[12px] font-black">{card.labelFa}</span>
+                </button>
+              )
+            })}
+          </div>
+        )}
+      </div>
+    </motion.div>
   )
 }
 
-export function renderStep16({ supplements, toggleSupplement }) {
+export function renderStep16({
+  supplements,
+  toggleSupplement,
+  medications,
+  setMedications,
+  medicationsOther,
+  setMedicationsOther,
+}) {
   return (
-    <motion.div key="s16" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} className="space-y-3">
-                  <div className="text-center space-y-1">
-                    <h2 className="text-[18px] font-black text-[var(--label)] leading-snug">
-                      مکمل‌ها و تغذیه ورزشی
-                    </h2>
-                    <p className="text-[11.5px] text-[var(--label-3)]">
-                      مکمل‌های مصرفی برای تنظیم دوز، ریکاوری و هشدارهای سلامتی
-                    </p>
-                  </div>
+    <motion.div key="s16" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} className="space-y-4">
+      {/* 1. Medications Card */}
+      <div className="p-3.5 rounded-2xl bg-[var(--surface-card)] border border-black/5 dark:border-white/10 shadow-xs">
+        <MedicationsSelector
+          selected={medications}
+          onChange={setMedications}
+          otherText={medicationsOther}
+          onOtherTextChange={setMedicationsOther}
+          title="داروها"
+          subtitle="داروهای مصرفی خود را انتخاب کنید."
+        />
+      </div>
 
-                  {/* Regular Supplements Grid */}
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1 max-h-[36vh] overflow-y-auto px-0.5">
-                    {SUPPLEMENT_OPTIONS.filter(s => s.id !== 'none').map(s => {
-                      const sel = supplements.includes(s.id)
-                      return (
-                        <button
-                          key={s.id}
-                          type="button"
-                          onClick={() => toggleSupplement(s.id)}
-                          className={`p-2.5 rounded-2xl border text-start flex items-center justify-between cursor-pointer transition-all ${
-                            sel
-                              ? 'bg-[#0284C7]/15 border-[#0284C7] ring-1 ring-[#0284C7] text-[#0284C7]'
-                              : 'bg-[var(--surface-2)] border-transparent text-[var(--label)] hover:bg-[var(--surface-3)]'
-                          }`}
-                        >
-                          <div className="flex items-center gap-2.5 min-w-0">
-                            <div className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 ${sel ? 'bg-[#0284C7] text-white shadow-xs' : 'bg-[var(--surface-3)] text-[var(--label-2)]'}`}>
-                              <Icon name={s.icon || 'sparkles'} style={{ fontSize: 14 }} />
-                            </div>
-                            <div className="min-w-0">
-                              <div className="flex items-center gap-1.5">
-                                <span className="text-[12.5px] font-black truncate">{s.labelFa}</span>
-                                {s.badgeFa && (
-                                  <span className={`text-[9px] font-bold px-1.5 py-0.2 rounded shrink-0 ${sel ? 'bg-[#0284C7] text-white' : 'bg-[var(--surface-3)] text-[var(--label-3)]'}`}>
-                                    {s.badgeFa}
-                                  </span>
-                                )}
-                              </div>
-                              {s.descFa && (
-                                <div className="text-[9.5px] text-[var(--label-3)] mt-0.5 truncate">{s.descFa}</div>
-                              )}
-                            </div>
-                          </div>
-                          <div className={`w-4 h-4 rounded-md border flex items-center justify-center shrink-0 mr-1.5 ${sel ? 'bg-[#0284C7] border-[#0284C7] text-white' : 'border-black/20 dark:border-white/20'}`}>
-                            {sel && <Icon name="check" style={{ fontSize: 10 }} />}
-                          </div>
-                        </button>
-                      )
-                    })}
+      {/* 2. Supplements Section */}
+      <div className="p-3.5 rounded-2xl bg-[var(--surface-card)] border border-black/5 dark:border-white/10 shadow-xs space-y-3">
+        <div className="text-center space-y-1">
+          <h2 className="text-[16px] font-black text-[var(--label)] leading-snug">
+            مکمل‌ها و تغذیه ورزشی
+          </h2>
+          <p className="text-[11.5px] text-[var(--label-3)]">
+            مکمل‌های مصرفی برای تنظیم دوز، ریکاوری و هشدارهای سلامتی
+          </p>
+        </div>
+
+        {/* Regular Supplements Grid */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1 max-h-[36vh] overflow-y-auto px-0.5">
+          {SUPPLEMENT_OPTIONS.filter(s => s.id !== 'none').map(s => {
+            const sel = supplements.includes(s.id)
+            return (
+              <button
+                key={s.id}
+                type="button"
+                onClick={() => toggleSupplement(s.id)}
+                className={`p-2.5 rounded-2xl border text-start flex items-center justify-between cursor-pointer transition-all ${
+                  sel
+                    ? 'bg-[#0284C7]/15 border-[#0284C7] ring-1 ring-[#0284C7] text-[#0284C7]'
+                    : 'bg-[var(--surface-2)] border-transparent text-[var(--label)] hover:bg-[var(--surface-3)]'
+                }`}
+              >
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <div className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 ${sel ? 'bg-[#0284C7] text-white shadow-xs' : 'bg-[var(--surface-3)] text-[var(--label-2)]'}`}>
+                    <Icon name={s.icon || 'sparkles'} style={{ fontSize: 14 }} />
                   </div>
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-1.5">
+                      <span className="text-[12.5px] font-black truncate">{s.labelFa}</span>
+                      {s.badgeFa && (
+                        <span className={`text-[9px] font-bold px-1.5 py-0.2 rounded shrink-0 ${sel ? 'bg-[#0284C7] text-white' : 'bg-[var(--surface-3)] text-[var(--label-3)]'}`}>
+                          {s.badgeFa}
+                        </span>
+                      )}
+                    </div>
+                    {s.descFa && (
+                      <div className="text-[9.5px] text-[var(--label-3)] mt-0.5 truncate">{s.descFa}</div>
+                    )}
+                  </div>
+                </div>
+                <div className={`w-4 h-4 rounded-md border flex items-center justify-center shrink-0 mr-1.5 ${sel ? 'bg-[#0284C7] border-[#0284C7] text-white' : 'border-black/20 dark:border-white/20'}`}>
+                  {sel && <Icon name="check" style={{ fontSize: 10 }} />}
+                </div>
+              </button>
+            )
+          })}
+        </div>
+      </div>
 
                   {/* Natural Athlete Full-Width Option */}
                   {(() => {

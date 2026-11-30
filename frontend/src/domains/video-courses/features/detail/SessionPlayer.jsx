@@ -1,3 +1,4 @@
+import { publicMediaUrl } from '@shared/api/public-media-url.js'
 import { useEffect } from 'react'
 import Icon from '@shared/ui/Icon.jsx'
 import VideoEmbed from '../../components/VideoEmbed.jsx'
@@ -117,7 +118,7 @@ export default function SessionPlayer({ session, poster, onClose }) {
                 </div>
               </div>
               <a
-                href={session.attachmentUrl}
+                href={publicMediaUrl(session.attachmentUrl)}
                 target="_blank"
                 rel="noopener noreferrer"
                 download

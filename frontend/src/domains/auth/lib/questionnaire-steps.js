@@ -8,9 +8,10 @@ export const ONBOARDING_STEPS = [
   { id: 'specialty', title: 'تخصص شما چیست؟', hint: 'نقش و حوزه‌های فعالیت خود را انتخاب کنید؛ چند مورد با هم هم مجاز است، اما نه همه.' },
   { id: 'sports', title: 'ورزش‌های تخصصی شما', hint: 'ورزش‌هایی که در آن تخصص یا فعالیت دارید را انتخاب کنید.' },
   { id: 'personal', title: 'مشخصات فردی و فیزیولوژیک', hint: 'تنظیم هویت کاراکتر، ابعاد بدنی و هدف تمرینی جهت کالیبراسیون هوش مصنوعی.' },
+  { id: 'health', title: 'وضعیت سلامت و داروها', hint: 'ثبت سوابق پزشکی، بیماری‌های زمینه‌ای و داروهای مصرفی جهت تنظیم توصیه‌ها و ملاحظات ایمنی.' },
 ]
 
-export function computeProgressPercent(step, total = 3) {
+export function computeProgressPercent(step, total = 4) {
   return Math.round(((step + 1) / total) * 100)
 }
 
@@ -65,6 +66,10 @@ export function buildOnboardingProfileUpdates({
   bloodType,
   goal,
   workoutDaysPerWeek,
+  medicalConditions,
+  medicalConditionsOther,
+  medications,
+  medicationsOther,
 }) {
   const fName = (firstName || '').trim()
   const lName = (lastName || '').trim()
@@ -93,5 +98,9 @@ export function buildOnboardingProfileUpdates({
     bloodType: bloodType || currentProfile?.bloodType || '',
     goal: goal || '',
     workoutDaysPerWeek: Number(workoutDaysPerWeek) || 3,
+    medicalConditions: Array.isArray(medicalConditions) ? medicalConditions : [],
+    medicalConditionsOther: (medicalConditions || []).includes('other') ? (medicalConditionsOther || '').trim() : '',
+    medications: Array.isArray(medications) ? medications : [],
+    medicationsOther: (medications || []).includes('other') ? (medicationsOther || '').trim() : '',
   }
 }

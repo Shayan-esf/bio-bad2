@@ -50,23 +50,22 @@ describe('FastingTodayCard', () => {
     useStore.setState({ user: { name: 'تست', dietaryStyle: 'fasting' } })
     await mount(root, state())
     expect(host.textContent).toContain('فستینگ متناوب')
-    expect(host.textContent).toContain('اگر الان شروع کنی:')
+    expect(host.textContent).toContain('پایان ناشتایی در صورت شروع الآن')
   })
 
-  it('shows the idle glance info once the addon is active without action buttons', async () => {
+  it('shows the idle schedule and setup button once the addon is active', async () => {
     await mount(root, state({ addons: { fasting_protocol: 'active' } }))
     expect(host.textContent).toContain('آماده شروع')
-    expect(host.textContent).toContain('اگر الان شروع کنی:')
-    expect(host.textContent).toContain('پایان ناشتایی')
-    // Pure info card: no action buttons inside
+    expect(host.textContent).toContain('پایان ناشتایی در صورت شروع الآن')
     const buttons = host.querySelectorAll('button')
-    expect(buttons.length).toBe(1) // only details chevron
+    expect(buttons).toHaveLength(1)
+    expect(buttons[0].textContent).toBe('آماده‌سازی و شروع فستینگ')
   })
 
-  it('opens the details page from the header chevron', async () => {
+  it('opens the fasting page from the setup button', async () => {
     await mount(root, state({ addons: { fasting_protocol: 'active' } }))
     await act(async () => {
-      host.querySelector('[aria-label="جزئیات فستینگ"]').click()
+      host.querySelector('button').click()
     })
     expect(navigate).toHaveBeenCalledWith('/fasting')
   })

@@ -3,6 +3,7 @@ import { t } from '../lib/i18n/i18n-core.js'
 import { MOBILE, SERVER_URL } from '@app/lib/mobile.js'
 import { appBase } from './app-base.js'
 import { nativeFetch } from './capacitor-fetch.js'
+import { setPublicMediaBase } from './public-media-url.js'
 
 export const IS_APPLE = /iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent)
 export const IS_ANDROID = /Android/.test(navigator.userAgent)
@@ -24,16 +25,19 @@ export const webauthnOK = () => typeof window.PublicKeyCredential !== 'undefined
 // Fixed-server mobile builds can reach public auth/config routes before a user has signed in.
 let remoteBase = MOBILE ? SERVER_URL : ''
 let remoteToken = null
+setPublicMediaBase(MOBILE ? remoteBase : '')
 export function setRemoteAuth(base, token) {
   if (MOBILE && SERVER_URL) {
     // A packaged app cannot be redirected to a different API host, even by stale pairing data.
     let origin = ''
     try { origin = new URL(base).origin } catch { /* no usable server */ }
     remoteBase = SERVER_URL
+    setPublicMediaBase(remoteBase)
     remoteToken = origin === SERVER_URL ? (token || null) : null
     return
   }
   remoteBase = base || ''
+  if (MOBILE) setPublicMediaBase(remoteBase)
   remoteToken = token || null
 }
 // A Cloudflare Access service token (shared/api/cf-access.js): sent only to the origin it was entered

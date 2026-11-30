@@ -1,3 +1,4 @@
+import { publicMediaUrl } from '@shared/api/public-media-url.js'
 import { useMemo, useState } from 'react'
 import Icon from '@shared/ui/Icon.jsx'
 import { isEmbed, parseVideoSource } from '../lib/video-source.js'
@@ -7,7 +8,7 @@ const IFRAME_ALLOW = 'autoplay; fullscreen; picture-in-picture; encrypted-media'
 function ExternalCard({ src, title, poster }) {
   return (
     <div className="relative flex h-full w-full flex-col items-center justify-center gap-2 overflow-hidden bg-[var(--surface-2)] px-4 text-center">
-      {poster && <img src={poster} alt="" className="absolute inset-0 h-full w-full object-cover opacity-30" />}
+      {poster && <img src={publicMediaUrl(poster)} alt="" className="absolute inset-0 h-full w-full object-cover opacity-30" />}
       <span className="relative grid h-11 w-11 place-items-center rounded-2xl bg-[var(--surface)] text-[var(--label-2)] shadow-xs">
         <Icon name="link" size={20} />
       </span>
@@ -16,7 +17,7 @@ function ExternalCard({ src, title, poster }) {
       </p>
       {src ? (
         <a
-          href={src}
+          href={publicMediaUrl(src)}
           target="_blank"
           rel="noopener noreferrer"
           className="relative inline-flex items-center gap-1 rounded-xl bg-[var(--label)] px-3 py-1.5 text-[11px] font-black text-[var(--surface)]"
@@ -33,7 +34,10 @@ function ExternalCard({ src, title, poster }) {
 
 export default function VideoEmbed({ url, title, poster, className = '', rounded = 'rounded-2xl' }) {
   const source = useMemo(() => parseVideoSource(url), [url])
-  const [failed, setFailed] = useState(false)
+  const [failedSource, setFailedSource] = useState(null)
+  const nativeSrc = /^\/exercise-media\/clip\/\d+\.mp4$/.test(source.src)
+    ? source.src.slice(1)
+    : publicMediaUrl(source.src)
 
   let body
   if (!source.src || source.kind === 'none') {
@@ -43,24 +47,24 @@ export default function VideoEmbed({ url, title, poster, className = '', rounded
         <span className="text-[10.5px] font-bold">ویدیویی ثبت نشده است</span>
       </div>
     )
-  } else if (source.kind === 'native' && !failed) {
+  } else if (source.kind === 'native' && failedSource !== source.src) {
     body = (
       <video
         key={source.src}
-        src={source.src}
-        poster={poster || undefined}
+        src={nativeSrc}
+        poster={publicMediaUrl(poster || undefined)}
         controls
         playsInline
         preload="metadata"
         className="h-full w-full bg-black object-contain"
-        onError={() => setFailed(true)}
+        onError={() => setFailedSource(source.src)}
       />
     )
   } else if (isEmbed(source.kind)) {
     body = (
       <iframe
         key={source.src}
-        src={source.src}
+        src={publicMediaUrl(source.src)}
         title={title || 'ویدیوی دوره'}
         allow={IFRAME_ALLOW}
         allowFullScreen
@@ -70,7 +74,7 @@ export default function VideoEmbed({ url, title, poster, className = '', rounded
       />
     )
   } else {
-    body = <ExternalCard src={source.src} title={title} poster={poster} />
+    body = <ExternalCard src={publicMediaUrl(source.src)} title={title} poster={poster} />
   }
 
   return (

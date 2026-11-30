@@ -10,6 +10,7 @@ import SportsDietPresetsModal from './components/SportsDietPresetsModal.jsx'
 import FoodSubstitutesModal from './components/FoodSubstitutesModal.jsx'
 import AutoBalanceMealModal from './components/AutoBalanceMealModal.jsx'
 import TraineeAdherenceCard from './components/TraineeAdherenceCard.jsx'
+import TraineeTemptationReportCard from './components/TraineeTemptationReportCard.jsx'
 import TraineeNutritionMonitoringCenter from './components/TraineeNutritionMonitoringCenter.jsx'
 import CoachCustomRecipeModal from './components/CoachCustomRecipeModal.jsx'
 import CoachRecipePickerModal from './components/CoachRecipePickerModal.jsx'
@@ -485,6 +486,11 @@ export default function NutritionPrescriptionSection({
         traineeName={selectedTrainee?.name}
       />
 
+      {/* خوشمزه‌های وسوسه‌انگیز (Temptations Resistance Tracker) */}
+      <TraineeTemptationReportCard
+        selectedTrainee={selectedTrainee}
+      />
+
       {/* 2. 7-Day Meal Plan Inspection & Daily Schedule (متصل به بانک غذا) */}
       <PrescriptionWeekPlanCard
         activeDayIdx={activeDayIdx}
@@ -514,6 +520,7 @@ export default function NutritionPrescriptionSection({
           setCustomFoodPrepNote('')
           setIsCustomFoodModalOpen(true)
         }}
+        onOpenRecipePicker={handleOpenRecipePicker}
         onScaleItemPortion={handleScaleItemPortion}
         onRemoveFoodFromMeal={handleRemoveFoodFromMeal}
         onOpenSubstitutes={handleOpenSubstitutes}
@@ -663,6 +670,23 @@ export default function NutritionPrescriptionSection({
         sourceMealLabel={MEAL_CATEGORIES.find(m => m.key === copyMealSourceKey)?.label || 'این وعده'}
         sourceDayIdx={activeDayIdx}
         onCopyMeal={handleExecuteCopyMeal}
+      />
+
+      {/* 11. Coach Custom Recipe Modal */}
+      <CoachCustomRecipeModal
+        isOpen={isCustomRecipeModalOpen}
+        onClose={() => setIsCustomRecipeModalOpen(false)}
+        onSave={handleSaveCustomRecipe}
+      />
+
+      {/* 12. Coach Recipe Picker Modal */}
+      <CoachRecipePickerModal
+        isOpen={isRecipePickerModalOpen}
+        onClose={() => setIsRecipePickerModalOpen(false)}
+        onSelectRecipe={handleAddRecipeToMeal}
+        coachRecipes={coachCustomRecipes}
+        targetMealKey={recipePickerTargetMealKey}
+        onCreateNewRecipe={() => setIsCustomRecipeModalOpen(true)}
       />
     </div>
   )

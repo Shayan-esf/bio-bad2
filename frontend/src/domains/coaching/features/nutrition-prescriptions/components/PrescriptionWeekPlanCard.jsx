@@ -32,6 +32,7 @@ export default function PrescriptionWeekPlanCard({
   onAutoBalance,
   onOpenFoodPicker,
   onOpenCustomFood,
+  onOpenRecipePicker,
   onScaleItemPortion,
   onRemoveFoodFromMeal,
   onOpenSubstitutes,
@@ -294,6 +295,7 @@ export default function PrescriptionWeekPlanCard({
               onAutoBalance={onAutoBalance}
               onOpenFoodPicker={onOpenFoodPicker}
               onOpenCustomFood={onOpenCustomFood}
+              onOpenRecipePicker={onOpenRecipePicker}
               onScaleItemPortion={onScaleItemPortion}
               onRemoveFoodFromMeal={onRemoveFoodFromMeal}
               onOpenSubstitutes={onOpenSubstitutes}

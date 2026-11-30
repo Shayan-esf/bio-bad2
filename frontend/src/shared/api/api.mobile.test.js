@@ -4,15 +4,37 @@
    server, which answers every path — PUT /api/data included — with index.html and a 200. A phone
    whose pairing was gone sent its pushes there and marked every change as synced. Without a
    paired base, api() now refuses before any request goes out. */
+import { publicMediaUrl } from './public-media-url.js'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { gifSrc, imgSrc } from '../../domains/exercises/lib/exercises.js'
 
-vi.mock('@app/lib/mobile.js', () => ({ MOBILE: true }))
+vi.mock('@app/lib/mobile.js', () => ({ MOBILE: true, SERVER_URL: '' }))
 
 import { api, beacon, setRemoteAuth } from './api.js'
 
 afterEach(() => { vi.unstubAllGlobals(); setRemoteAuth('', null) })
 
 describe('api() on the phone build', () => {
+  it('resolves newly uploaded coach photos against the paired server', () => {
+    const path = '/api/exercise-media/coach_portrait_0123456789abcdef.jpg'
+    expect(publicMediaUrl(path)).toBe(path)
+    setRemoteAuth('https://gym.example.com:9443', 'TOKEN')
+    expect(publicMediaUrl(path)).toBe('https://gym.example.com:9443' + path)
+    expect(publicMediaUrl('https://cdn.example.com/coach.jpg')).toBe('https://cdn.example.com/coach.jpg')
+    expect(publicMediaUrl('')).toBe('')
+  })
+
+  it('routes uploaded exercise clips and stills without remapping packaged or private media', () => {
+    setRemoteAuth('https://gym.example.com:9443', 'TOKEN')
+    const gif = '/api/exercise-media/bench_press.mp4?rev=2'
+    const img = '/api/exercise-media/bench_press.webp'
+    expect(gifSrc({ gif })).toBe('https://gym.example.com:9443' + gif)
+    expect(imgSrc({ img })).toBe('https://gym.example.com:9443' + img)
+    for (const local of ['exercise-media/clip/bench.mp4', '/images/logo.png', '/api/media/hash', 'blob:https://localhost/preview', 'data:image/png;base64,AA==']) {
+      expect(publicMediaUrl(local)).toBe(local)
+    }
+  })
+
   it('without a paired server it refuses with not-paired (status 0) and never calls fetch', async () => {
     const fetch = vi.fn()
     vi.stubGlobal('fetch', fetch)

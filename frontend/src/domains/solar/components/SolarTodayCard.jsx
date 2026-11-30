@@ -4,7 +4,6 @@ import CardIcon from '@shared/ui/CardIcon.jsx'
 import Icon from '@shared/ui/Icon.jsx'
 import {
   solarNextSession,
-  solarOf,
   solarStats,
 } from '../lib/solar-model.js'
 
@@ -34,7 +33,7 @@ function ProgressRing({ value, size = 80, stroke = 7, label, footer }) {
           strokeWidth={stroke}
           strokeLinecap="round"
           stroke="currentColor"
-          className="text-amber-500 dark:text-amber-400 transition-all duration-700"
+          className="text-amber-500 dark:text-amber-400 motion-safe:transition-[stroke-dashoffset]"
           strokeDasharray={circumference}
           strokeDashoffset={circumference - (circumference * clamped) / 100}
         />
@@ -60,12 +59,9 @@ export default function SolarTodayCard({
   isFa = true,
   today = todayISO(),
   onOpen = null,
-  onLog = null,
-  onToggleReminder = null,
 }) {
   const stats = solarStats(S, today)
   const next = solarNextSession(S, today)
-  const reminder = solarOf(S).reminder
 
   const nextLabel = isFa
     ? next.status === 'done'
@@ -79,27 +75,10 @@ export default function SolarTodayCard({
         ? `${next.weekVisits} of ${next.perWeek} this week — complete`
         : `${next.weekVisits} of ${next.perWeek} this week — ${next.remaining} left`
 
-  const stop = handler => event => {
-    event.stopPropagation()
-    handler?.()
-  }
-
   return (
     <div
       className="card amber w-full rounded-2xl border border-[var(--sep)] bg-[var(--surface)] p-3.5 relative overflow-hidden transition-all active:scale-[0.995]"
       data-tone="amber"
-      onClick={onOpen || undefined}
-      role={onOpen ? 'button' : undefined}
-      tabIndex={onOpen ? 0 : undefined}
-      onKeyDown={e => {
-        if (onOpen && (e.key === 'Enter' || e.key === ' ')) {
-          e.preventDefault()
-          onOpen()
-        }
-      }}
-      style={{
-        cursor: onOpen ? 'pointer' : 'default',
-      }}
     >
       {/* Ambient background light */}
       <div
@@ -135,21 +114,10 @@ export default function SolarTodayCard({
           </div>
         </div>
 
-        {onOpen && (
-          <button
-            type="button"
-            onClick={stop(onOpen)}
-            title={isFa ? 'مدیریت و جزئیات سولار' : 'Solar details'}
-            aria-label={isFa ? 'مدیریت و جزئیات سولار' : 'Solar details'}
-            className="w-8 h-8 rounded-xl bg-[var(--surface-2)] hover:bg-[var(--surface-3)] text-[var(--label-2)] hover:text-[var(--label)] border border-black/5 dark:border-white/5 flex items-center justify-center transition-colors cursor-pointer shrink-0"
-          >
-            <Icon name={isFa ? 'chevronLeft' : 'chevronRight'} style={{ fontSize: 13 }} />
-          </button>
-        )}
       </div>
 
       {/* Two-column hero glance (modeled after FastingTodayCard) */}
-      <div className="mt-3 flex items-center justify-between gap-3">
+      <div className="mt-3 flex items-center justify-between gap-3 rounded-2xl bg-amber-500/[0.07] p-3">
         <div className="min-w-0 flex-1">
           <div className="text-[11px] font-bold text-[var(--label-3)] truncate">
             {isFa ? 'وضعیت پکیج این ماه:' : 'Monthly package status:'}
@@ -161,13 +129,6 @@ export default function SolarTodayCard({
             </span>
           </div>
 
-          <div className="mt-2.5 flex items-center gap-2 flex-wrap text-[11px]">
-            <span className="font-medium text-[var(--label-2)]">
-              {nextLabel}
-            </span>
-
-            
-          </div>
         </div>
 
         {/* Circular Progress Ring */}
@@ -178,8 +139,17 @@ export default function SolarTodayCard({
         />
       </div>
 
-      
-     
+      <p className="mt-2.5 text-xs leading-relaxed text-[var(--label-2)]">{nextLabel}</p>
+      {onOpen && (
+        <button
+          type="button"
+          onClick={onOpen}
+          className="mt-3 flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-amber-500/10 px-3 text-xs font-extrabold text-amber-900 after:absolute after:inset-0 hover:bg-amber-500/20 focus-visible:outline-2 focus-visible:outline-amber-500 dark:text-amber-200"
+        >
+          {isFa ? 'جلسه‌ها و جزئیات پکیج' : 'Sessions and package details'}
+          <Icon name={isFa ? 'chevronLeft' : 'chevronRight'} size={15} />
+        </button>
+      )}
     </div>
   )
 }

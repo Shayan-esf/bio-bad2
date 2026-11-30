@@ -428,7 +428,7 @@ export default function Admin() {
 
           {/* TAB: Backup & Storage */}
           <div style={{ display: activeTab === 'backup' ? 'block' : 'none' }}>
-            <AdminBackupTab />
+            <AdminBackupTab canRestore={isSuper} />
           </div>
 
           {/* TAB 6: Audit & Security Logs */}

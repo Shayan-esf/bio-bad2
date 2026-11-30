@@ -13,7 +13,6 @@ import { Section } from '@shared/ui/controls.jsx'
 export function SettingsAccountCard({
   profile,
   acct,
-  tier,
   sync,
   user,
   open,
@@ -22,129 +21,80 @@ export function SettingsAccountCard({
   isQuestionnaireComplete,
   lang,
 }) {
+  const isFa = lang === 'fa'
+  const format = value => isFa ? toPersianDigits(value) : String(value)
+  const { completedCount, total, remainingCount, percent, firstIncompleteStep } = questionnaireStats
+  const started = completedCount > 0
+  const progressText = isFa
+    ? `${format(completedCount)} از ${format(total)} سؤال پاسخ داده شده`
+    : `${completedCount} of ${total} answered`
+  const needsSyncReview = Boolean(sync?.status && sync.status !== 'ok')
+
   return (
     <Section>
-      <div
-        role="button"
-        tabIndex={0}
-        onClick={() => open('account')}
-        onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open('account') } }}
-        className="lrow tap sp-acct relative overflow-hidden rounded-3xl !p-4 sm:!p-5 !gap-0 bg-gradient-to-br from-white via-white/95 to-sky-50/60 dark:from-[var(--surface-card)] dark:via-[var(--surface-card)] dark:to-sky-950/25 border border-sky-500/15 dark:border-sky-400/15 shadow-sm hover:shadow-md active:scale-[0.995] transition-all duration-300 text-start flex flex-col !items-stretch !h-auto cursor-pointer group"
-        style={{ minHeight: 'unset' }}
-      >
-        <div
-          className="pointer-events-none absolute -top-14 -end-14 w-48 h-48 rounded-full blur-2xl opacity-60 dark:opacity-30"
-          style={{
-            background: `radial-gradient(circle, ${tier.color}35 0%, #38BDF820 50%, transparent 80%)`,
-          }}
-        />
-
-        <div className="flex items-center gap-3 w-full relative z-10">
-          <CharacterAvatar
-            id={profile.avatarId || 'gym_titan'}
-            src={profile.photoUrl}
-            size={52}
-            ring={true}
-          />
-          <div className="min-w-0 flex-1">
-            <span className="lrow-t text-[17px] font-black text-[var(--label)] tracking-tight truncate block">
-              {acct.title}
+      <div className="overflow-hidden rounded-3xl border border-[var(--sep)] bg-[var(--surface)] p-3.5 sm:p-4">
+        <button
+          type="button"
+          className="sp-acct flex w-full cursor-pointer items-center gap-2.5 rounded-xl text-start focus-visible:outline-2 focus-visible:outline-offset-2"
+          onClick={() => open('account')}
+        >
+          <CharacterAvatar id={profile.avatarId || 'gym_titan'} src={profile.photoUrl} size={48} ring />
+          <span className="min-w-0 flex-1">
+            <span className="lrow-t block text-[var(--label)] [overflow-wrap:anywhere]">{acct.title}</span>
+            <span className="lrow-s mt-0.5 flex items-start gap-1.5 text-xs leading-snug text-[var(--label-2)]">
+              <span className={`mt-1.5 size-1.5 shrink-0 rounded-full ${needsSyncReview ? 'bg-amber-500' : user ? 'bg-emerald-500' : 'bg-neutral-400'}`} aria-hidden="true" />
+              <span className={needsSyncReview ? "font-semibold text-amber-800 dark:text-amber-300" : undefined}>{acct.sub}</span>
             </span>
-            <div className="lrow-s text-[11.5px] text-[var(--label-2)] mt-0.5 flex items-center gap-1.5 font-medium">
-              <span
-                className={`w-1.5 h-1.5 rounded-full shrink-0 ${
-                  sync && sync.status && sync.status !== 'ok'
-                    ? 'bg-amber-500 animate-pulse'
-                    : user
-                      ? 'bg-emerald-500'
-                      : 'bg-neutral-400'
-                }`}
-              />
-              <span className="truncate">{acct.sub}</span>
-            </div>
-          </div>
-          <span className="shrink-0 inline-flex items-center gap-1 text-[10.5px] font-extrabold text-[#0284C7] dark:text-sky-400 whitespace-nowrap">
-            <span>{lang === 'fa' ? 'مشاهده' : 'View profile'}</span>
-            <Icon name={lang === 'fa' ? 'chevronLeft' : 'chevronRight'} style={{ fontSize: 12 }} />
           </span>
-        </div>
+          <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-[var(--surface-2)] text-[var(--label-2)]">
+            <span className="sr-only">{isFa ? 'مشاهدهٔ حساب' : 'View profile'}</span>
+            <Icon name={isFa ? 'chevronLeft' : 'chevronRight'} size={14} />
+          </span>
+        </button>
 
-        {!isQuestionnaireComplete ? (
-          <div
-            role="button"
-            tabIndex={0}
-            onClick={e => {
-              e.stopPropagation()
-              openComprehensiveAnalysisSheet(questionnaireStats.firstIncompleteStep)
-            }}
-            onKeyDown={e => {
-              if (e.key === 'Enter' || e.key === ' ') {
-                e.stopPropagation()
-                e.preventDefault()
-                openComprehensiveAnalysisSheet(questionnaireStats.firstIncompleteStep)
-              }
-            }}
-            className="mt-3 p-3.5 rounded-2xl bg-gradient-to-br from-sky-500/15 via-blue-500/10 to-indigo-500/15 border border-sky-500/25 cursor-pointer hover:bg-sky-500/20 active:scale-[0.99] transition-all text-start shadow-xs group/cta relative z-10"
-          >
-            <div className="flex items-center gap-2">
-              <span className="w-7 h-7 rounded-xl bg-sky-500/20 flex items-center justify-center text-sky-600 dark:text-sky-400 shrink-0">
-                <Icon name="sparkles" style={{ fontSize: 13 }} />
-              </span>
-              <span className="text-[12.5px] font-black text-sky-950 dark:text-sky-100 truncate">
-                {lang === 'fa' ? 'پرسش‌نامه بیوپاد' : 'BioPad Deep Profile Quiz'}
-              </span>
-              <span className="ms-auto text-[10px] font-black px-2 py-0.5 rounded-md bg-sky-500/20 text-sky-600 dark:text-sky-400 shrink-0 border border-sky-500/25 tabular-nums">
-                {lang === 'fa' ? '+۳۰٪ امتیاز' : '+30%'}
-              </span>
-            </div>
-
-            <div className="mt-2.5 space-y-1">
-              <div className="flex items-center justify-between text-[10px] font-bold text-sky-700 dark:text-sky-300">
-                <span>
-                  {lang === 'fa'
-                    ? `${toPersianDigits(questionnaireStats.completedCount)} از ${toPersianDigits(questionnaireStats.total)} سوال پاسخ داده شده`
-                    : `${questionnaireStats.completedCount} of ${questionnaireStats.total} answered`}
-                </span>
-                <span className="tabular-nums">
-                  {lang === 'fa'
-                    ? `${toPersianDigits(questionnaireStats.percent)}٪`
-                    : `${questionnaireStats.percent}%`}
-                </span>
-              </div>
-              <div className="w-full bg-black/5 dark:bg-white/10 h-1.5 rounded-full overflow-hidden">
-                <div
-                  className="h-full bg-gradient-to-r from-sky-500 to-indigo-500 rounded-full transition-all duration-300"
-                  style={{ width: `${questionnaireStats.percent}%` }}
-                />
-              </div>
-            </div>
-
-            <div className="mt-2.5 pt-2 border-t border-sky-500/15 flex items-center justify-between gap-2">
-              <span className="text-[10.5px] font-medium text-sky-600/85 dark:text-sky-400/85 truncate">
-                {questionnaireStats.completedCount > 0
-                  ? (lang === 'fa'
-                      ? `${toPersianDigits(questionnaireStats.remainingCount)} سوال باقی‌مانده (مرحله ${toPersianDigits(questionnaireStats.firstIncompleteStep + 1)} از ${toPersianDigits(questionnaireStats.total)})`
-                      : `${questionnaireStats.remainingCount} questions remaining (Step ${questionnaireStats.firstIncompleteStep + 1}/${questionnaireStats.total})`)
-                  : (lang === 'fa'
-                      ? `${toPersianDigits(questionnaireStats.total)} سوال جامع • حدود ۴ دقیقه`
-                      : `${questionnaireStats.total} quick questions • ~4 min`)}
-              </span>
-              <span className="flex items-center gap-1.5 text-xs font-black px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-sky-600 to-blue-600 text-white shadow-xs shrink-0 group-hover/cta:from-sky-500 group-hover/cta:to-blue-500 transition-all">
-                <span>
-                  {questionnaireStats.completedCount > 0
-                    ? (lang === 'fa' ? 'ادامه پرسش‌نامه' : 'Continue')
-                    : (lang === 'fa' ? 'شروع پرسش‌نامه' : 'Start')}
-                </span>
-                <Icon name={lang === 'fa' ? 'chevronLeft' : 'chevronRight'} style={{ fontSize: 11 }} />
-              </span>
-            </div>
+        {isQuestionnaireComplete ? (
+          <div className="mt-3 flex items-center gap-2 rounded-xl bg-emerald-500/10 px-3 py-2.5 text-xs font-semibold text-emerald-700 dark:text-emerald-300">
+            <Icon name="checkCircle" size={15} />
+            {isFa ? 'پرسش‌نامهٔ بیوپاد تکمیل شده' : 'BioPad questionnaire complete'}
           </div>
         ) : (
-          <div className="mt-3 flex items-center gap-1.5 rounded-2xl bg-emerald-500/10 border border-emerald-500/25 px-3 py-2.5 relative z-10">
-            <Icon name="checkCircle" style={{ fontSize: 14 }} className="text-emerald-600 dark:text-emerald-400 shrink-0" />
-            <span className="text-[11.5px] font-bold text-emerald-700 dark:text-emerald-400 truncate">
-              {lang === 'fa' ? 'پرسش‌نامه جامع تکمیل شده است' : 'Deep questionnaire complete'}
-            </span>
+          <div className="mt-3 rounded-xl bg-sky-500/[0.08] p-3">
+            <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-1">
+              <h3 className="m-0 text-sm font-bold text-[var(--label)]">
+                {isFa ? 'پرسش‌نامهٔ بیوپاد' : 'BioPad questionnaire'}
+              </h3>
+              <span className="text-xs font-semibold text-sky-800 dark:text-sky-300">
+                {started
+                  ? (isFa ? `${format(remainingCount)} سؤال باقی مانده` : `${remainingCount} questions left`)
+                  : (isFa ? `${format(total)} سؤال` : `${total} questions`)}
+              </span>
+            </div>
+            {started && (
+              <div
+                role="progressbar"
+                aria-label={isFa ? 'پیشرفت پرسش‌نامه' : 'Questionnaire progress'}
+                aria-valuenow={percent}
+                aria-valuetext={progressText}
+                className="mt-2 h-1.5 overflow-hidden rounded-full bg-sky-500/15"
+              >
+                <div className="h-full rounded-full bg-sky-600" style={{ width: `${percent}%` }} />
+              </div>
+            )}
+            <div className="mt-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+              <p className="m-0 text-xs leading-relaxed text-[var(--label-2)]">
+                {started
+                  ? progressText
+                  : (isFa ? 'برای پیشنهادهای متناسب با هدفت' : 'Get suggestions based on your goals')}
+              </p>
+              <button
+                type="button"
+                onClick={() => openComprehensiveAnalysisSheet(firstIncompleteStep)}
+                className="ms-auto inline-flex min-h-11 cursor-pointer items-center gap-1 rounded-lg bg-sky-700 px-3 text-xs font-bold text-white hover:bg-sky-800 focus-visible:outline-2 focus-visible:outline-offset-2"
+              >
+                {started ? (isFa ? 'ادامهٔ پرسش‌نامه' : 'Continue questionnaire') : (isFa ? 'شروع پرسش‌نامه' : 'Start questionnaire')}
+                <Icon name={isFa ? 'chevronLeft' : 'chevronRight'} size={12} />
+              </button>
+            </div>
           </div>
         )}
       </div>

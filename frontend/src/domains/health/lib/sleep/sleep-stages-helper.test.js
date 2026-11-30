@@ -51,6 +51,21 @@ describe('sleep-stages-helper', () => {
     expect(res.totals.awake).toBe(10)
   })
 
+  it('preserves the real time gap between recorded fragments', () => {
+    const start = Date.UTC(2026, 10, 29, 23)
+    const hour = 3600000
+    const result = generateHypnogramStages({
+      bedTime: '23:00',
+      totalDurationMinutes: 120,
+      rawStages: [
+        { stage: 'deep', start, end: start + hour },
+        { stage: 'rem', start: start + 2 * hour, end: start + 3 * hour },
+      ],
+    })
+    expect(result.timelineMinutes).toBe(180)
+    expect(result.segments[1]).toMatchObject({ startMinute: 120, startTimeStr: '01:00' })
+  })
+
   it('calculates 7-day weekly stages distribution', () => {
     const mockStore = {
       sleep: {

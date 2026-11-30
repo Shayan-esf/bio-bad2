@@ -14,6 +14,7 @@ import { ANALYTICS_ADDONS } from './addons/addons-analytics.js'
 import { SMART_COACH_ADDONS } from './addons/addons-smart-coach.js'
 import { HARDWARE_ADDONS } from './addons/addons-hardware.js'
 import { SOLAR_ADDONS } from './addons/addons-solar.js'
+import { GLP1_ADDON } from './addons/addons-glp1.js'
 
 export const ADDON_ACCESS = {
   free: {
@@ -133,6 +134,7 @@ export const BIOPOD_ADDONS = [
   ...SMART_COACH_ADDONS,
   ...HARDWARE_ADDONS,
   ...SOLAR_ADDONS,
+  GLP1_ADDON,
 ]
 
 export function addonById(id) {

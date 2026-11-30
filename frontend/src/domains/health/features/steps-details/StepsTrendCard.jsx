@@ -33,12 +33,13 @@ export default function StepsTrendCard({
   }, [trendData, range])
 
   const stats = useMemo(() => {
-    if (!bars.length) return { avg: 0, peak: 0, metCount: 0 }
-    const total = bars.reduce((sum, b) => sum + b.steps, 0)
-    const peak = Math.max(...bars.map((b) => b.steps))
-    const met = bars.filter((b) => b.steps >= dailyGoal).length
+    const recorded = bars.filter(bar => bar.steps != null)
+    if (!recorded.length) return { avg: 0, peak: 0, metCount: 0 }
+    const total = recorded.reduce((sum, b) => sum + b.steps, 0)
+    const peak = Math.max(...recorded.map((b) => b.steps))
+    const met = recorded.filter((b) => b.steps >= dailyGoal).length
     return {
-      avg: Math.round(total / bars.length),
+      avg: Math.round(total / recorded.length),
       peak,
       metCount: met,
     }
@@ -46,7 +47,7 @@ export default function StepsTrendCard({
 
   const activeIndex = selectedIndex != null && selectedIndex < bars.length
     ? selectedIndex
-    : bars.length - 1
+    : bars.findLastIndex(bar => bar.steps != null)
   const selectedBar = bars[activeIndex] || { label: '', steps: 0 }
   const isGoalMet = selectedBar.steps >= dailyGoal
 
@@ -135,13 +136,15 @@ export default function StepsTrendCard({
             <BarChart
               data={bars}
               onClick={(e) => {
-                if (e?.activeTooltipIndex != null) {
+                if (e?.activeTooltipIndex != null && bars[e.activeTooltipIndex]?.steps != null) {
                   setSelectedIndex(e.activeTooltipIndex)
                 }
               }}
             >
               <XAxis
                 dataKey="label"
+                interval={isFa && range === 'week' ? 0 : undefined}
+                reversed={isFa && (range === 'week' || range === 'month')}
                 stroke="var(--label-3)"
                 fontSize={11}
                 tickLine={false}

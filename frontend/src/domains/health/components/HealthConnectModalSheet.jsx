@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react'
+import React, { useState, useEffect, useMemo, useRef } from 'react'
 import Icon from '@shared/ui/Icon.jsx'
 import CardIcon from '@shared/ui/CardIcon.jsx'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
@@ -9,6 +9,8 @@ import { effectiveSubscription } from '@domains/subscription/index.js'
 import { AddonSubscriptionModal } from '@domains/addons/index.js'
 import { isLocalhost } from '@app/lib/dev-auth.js'
 import { MOBILE } from '@app/lib/mobile.js'
+import HealthSyncReport from './HealthSyncReport.jsx'
+import { readHealthSyncSnapshot } from '../platform/health-sync-report.js'
 import { useStore } from '@store/core/useStore.js'
 import { useUI } from '@store/ui/useUI.js'
 import {
@@ -20,10 +22,6 @@ import {
   openHealthSettings,
   HEALTH_PROVIDERS
 } from '../platform/health-provider.js'
-import {
-  readHealthAggregates,
-  readHealthVitals,
-} from '../platform/health-sync.js'
 
 /**
  * Modern Custom Toggle Switch (iOS / Material Pill)
@@ -127,6 +125,10 @@ const BIOMETRIC_CARDS = [
   },
   {
     id: 'health_blood_pressure',
+    deviceRequirement: {
+      fa: 'برای دریافت فشار خون، به فشارسنج سازگاری نیاز دارید که برنامهٔ همراهش داده را در Health Connect ثبت کند. ساعت یا دست‌بند معمولی ممکن است این قابلیت را نداشته باشد.',
+      en: 'Use a compatible blood pressure monitor whose companion app writes blood pressure readings to Health Connect. A standard watch or fitness band may lack this feature.',
+    },
     nameFa: 'فشار خون و سلامت عروق',
     nameEn: 'Arterial Blood Pressure',
     descFa: 'ثبت فشار سیستولیک و دیاستولیک از فشارسنج',
@@ -136,6 +138,10 @@ const BIOMETRIC_CARDS = [
   },
   {
     id: 'health_body_composition',
+    deviceRequirement: {
+      fa: 'برای دریافت داده‌های ترکیب بدنی، به ترازوی هوشمند سازگار یا دستگاه سنجش ترکیب بدن نیاز دارید که برنامهٔ همراهش داده را در Health Connect ثبت کند. ساعت یا دست‌بند معمولی ممکن است این قابلیت را نداشته باشد.',
+      en: 'Use a compatible smart scale or body composition device whose companion app writes the readings to Health Connect. A standard watch or fitness band may lack this feature.',
+    },
     nameFa: 'ترکیب بدنی و ترازوی هوشمند',
     nameEn: 'Smart Scale & Body Composition',
     descFa: 'همگام‌سازی وزن، درصد چربی و شاخص BMI',
@@ -191,12 +197,14 @@ export default function HealthConnectModalSheet({
   const isAdmin = Boolean(user?.admin || isLocalhost())
   const currentSub = useMemo(() => effectiveSubscription(S?.subscription), [S?.subscription])
   const [blockedAddon, setBlockedAddon] = useState(null)
+  const [pendingDeviceCard, setPendingDeviceCard] = useState(null)
+  const deviceDialog = useRef(null)
 
   const [providerType, setProviderType] = useState(HEALTH_PROVIDERS.NONE)
   const [statusInfo, setStatusInfo] = useState({ status: 'checking', granted: false })
   const [healthConfig, setHealthConfig] = useState({ on: false, written: {}, at: 0 })
   const [syncing, setSyncing] = useState(false)
-  const [liveVitals, setLiveVitals] = useState(null)
+  const [syncReport, setSyncReport] = useState(null)
 
   const isAppleHealth = providerType === HEALTH_PROVIDERS.HEALTHKIT
   const providerLabel = isAppleHealth
@@ -217,15 +225,22 @@ export default function HealthConnectModalSheet({
   }, [isOpen])
 
   useEffect(() => {
+    if (isOpen === false || !pendingDeviceCard) return
+    const dialog = deviceDialog.current
+    dialog.showModal()
+    return () => dialog.close()
+  }, [isOpen, pendingDeviceCard])
+
+  useEffect(() => {
     if (isOpen === false) return
     const handleKeyDown = (e) => {
-      if (e.key === 'Escape') {
+      if (e.key === 'Escape' && !pendingDeviceCard) {
         handleClose()
       }
     }
     window.addEventListener('keydown', handleKeyDown)
     return () => window.removeEventListener('keydown', handleKeyDown)
-  }, [isOpen, handleClose])
+  }, [isOpen, handleClose, pendingDeviceCard])
 
   if (isOpen !== undefined && !isOpen) return null
 
@@ -282,11 +297,14 @@ export default function HealthConnectModalSheet({
     }
     setSyncing(true)
     try {
-      const [aggs, vitals] = await Promise.all([
-        readHealthAggregates().catch(() => null),
-        readHealthVitals().catch(() => null)
-      ])
-      setLiveVitals({ aggs, vitals })
+      const status = await getProviderStatus()
+      if (status.provider !== 'health_connect' || status.status !== 'available') {
+        toast(isFa ? 'Health Connect در دسترس نیست' : 'Health Connect is unavailable')
+        return
+      }
+      const snapshot = await readHealthSyncSnapshot(status)
+      setStatusInfo(status)
+      setSyncReport(snapshot.report)
 
       const updated = await loadHealthConfig()
       setHealthConfig(updated)
@@ -578,7 +596,7 @@ export default function HealthConnectModalSheet({
 
             {/* 1-10 Biometric Cards & Addons */}
             {BIOMETRIC_CARDS.map(card => {
-              const active = isAddonActive(S, card.id)
+              const active = card.deviceRequirement ? S?.addons?.[card.id] === 'active' : isAddonActive(S, card.id)
               return (
                 <div
                   key={card.id}
@@ -631,6 +649,10 @@ export default function HealthConnectModalSheet({
                           return
                         }
                       }
+                      if (nextChecked && card.deviceRequirement) {
+                        setPendingDeviceCard(card)
+                        return
+                      }
                       toggleAddon(update, card.id, nextChecked, toast, isFa)
                     }}
                     isFa={isFa}
@@ -641,6 +663,8 @@ export default function HealthConnectModalSheet({
             })}
           </div>
         </div>
+
+        <HealthSyncReport report={syncReport} isFa={isFa} />
 
         {/* Action Controls */}
         <div style={{ display: 'flex', gap: 10, marginBottom: 14 }}>
@@ -712,6 +736,39 @@ export default function HealthConnectModalSheet({
           </div>
         )}
       </div>
+
+      {pendingDeviceCard && (
+        <dialog
+          ref={deviceDialog}
+          className="card m-auto w-[calc(100%_-_2rem)] max-w-sm space-y-4 p-5 text-start text-[var(--label)] backdrop:bg-black/60"
+          dir={isFa ? 'rtl' : 'ltr'}
+          aria-labelledby="health-device-title"
+          aria-describedby="health-device-description"
+          onClick={event => event.stopPropagation()}
+          onCancel={event => {
+            event.preventDefault()
+            setPendingDeviceCard(null)
+          }}
+        >
+          <h2 id="health-device-title" className="font-bold">
+            {isFa ? pendingDeviceCard.nameFa : pendingDeviceCard.nameEn}
+          </h2>
+          <p id="health-device-description" className="muted text-sm">
+            {pendingDeviceCard.deviceRequirement[isFa ? 'fa' : 'en']}
+          </p>
+          <div className="flex justify-end gap-2">
+            <button type="button" className="btn" onClick={() => setPendingDeviceCard(null)}>
+              {isFa ? 'انصراف' : 'Cancel'}
+            </button>
+            <button type="button" className="btn primary" onClick={() => {
+              toggleAddon(update, pendingDeviceCard.id, true, toast, isFa)
+              setPendingDeviceCard(null)
+            }}>
+              {isFa ? 'تأیید و افزودن کارت' : 'Confirm and add card'}
+            </button>
+          </div>
+        </dialog>
+      )}
 
       {/* Addon Subscription & Profile Bonus Modal */}
       <AddonSubscriptionModal

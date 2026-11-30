@@ -129,14 +129,18 @@ try {
         throw 'Android assets are missing. Run the script without -UseSyncedBundle.'
     }
     $fixedServerInBundle = $false
+    $passwordLoginInBundle = $false
     foreach ($asset in Get-ChildItem '.\android\app\src\main\assets\public\assets' -Filter '*.js' -File -ErrorAction SilentlyContinue) {
-        if (Select-String -LiteralPath $asset.FullName -SimpleMatch $ServerUrl -Quiet) {
-            $fixedServerInBundle = $true
-            break
-        }
+        $source = [IO.File]::ReadAllText($asset.FullName)
+        $fixedServerInBundle = $fixedServerInBundle -or $source.Contains($ServerUrl)
+        $passwordLoginInBundle = $passwordLoginInBundle -or $source.Contains('/api/login/password/mobile')
+        if ($fixedServerInBundle -and $passwordLoginInBundle) { break }
     }
     if (!$fixedServerInBundle) {
         throw "The synced mobile bundle is not pinned to $ServerUrl. Rebuild without -UseSyncedBundle, or pass the matching -ServerUrl."
+    }
+    if (!$passwordLoginInBundle) {
+        throw 'The synced mobile bundle does not support direct BioPad password login. Rebuild without -UseSyncedBundle.'
     }
     Invoke-BuildStep node @('scripts/check-mobile-bundle.mjs')
     Invoke-BuildStep '.\android\gradlew.bat' @('-p', 'android', ':app:assembleDebug')

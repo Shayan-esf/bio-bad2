@@ -123,6 +123,9 @@ export default function IntroOnboardingView({ onDone, replay, initialIndex = 0 }
           tone={tone}
           onSelect={next => goTo(next)}
         />
+        <p className="mt-2 text-center text-[11px] font-semibold text-[var(--label-3)]" aria-live="polite">
+          {slide.eyebrow}
+        </p>
 
         <main
           className="flex flex-1 flex-col pt-4 lg:justify-center lg:py-8"

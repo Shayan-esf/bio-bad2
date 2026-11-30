@@ -1,3 +1,4 @@
+import { publicMediaUrl } from '@shared/api/public-media-url.js'
 import { useState } from 'react'
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion'
 import Icon from '@shared/ui/Icon.jsx'
@@ -99,7 +100,7 @@ function SessionRow({ session, index, accent, onPlay, onLocked, openId, setOpenI
                 </span>
               </div>
               <a
-                href={session.attachmentUrl}
+                href={publicMediaUrl(session.attachmentUrl)}
                 target="_blank"
                 rel="noopener noreferrer"
                 download

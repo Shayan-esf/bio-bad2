@@ -1,3 +1,4 @@
+import { publicMediaUrl } from '@shared/api/public-media-url.js'
 import Icon from '@shared/ui/Icon.jsx'
 
 // Cover / poster image: hidden file input, the direct-upload button and the URL + preview row.
@@ -77,7 +78,7 @@ export default function MediaCoverField({ img, setImg, imgFileRef, uploadingImg,
                     border: '1px solid var(--sep)',
                   }}>
                     <img
-                      src={img}
+                      src={publicMediaUrl(img)}
                       alt="پیش‌نمایش پوستر"
                       style={{
                         width: 56,

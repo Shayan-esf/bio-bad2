@@ -109,6 +109,13 @@ export function createIdentity({
     ...(u.created ? { created: u.created } : {}),
     phone: u.phone || null,
     email: u.email || null,
+    // Coach access is account metadata, not a public coach-directory profile. Keep it in the
+    // authenticated user's payload so the app can show the coach's own panel after login.
+    role: u.role || (u.isCoach ? 'coach' : 'user'),
+    isCoach: !!u.isCoach || u.role === 'coach' || u.role === 'trainer',
+    coachId: u.coachId || null,
+    tier: u.tier || null,
+    subscriptionTier: u.subscriptionTier || null,
     admin: isAdmin(u),
     adminRole: u.adminRole || (isAdmin(u) ? 'super_admin' : null),
     adminPermissions: u.adminPermissions || (isAdmin(u) ? ['*'] : []),

@@ -322,10 +322,10 @@ export function mapSleepRecordToDomain(session) {
   const wakeMins = String(endDate.getUTCMinutes()).padStart(2, '0')
 
   const diffMs = Number(session.end) - Number(session.start)
-  const mainMinutes = Math.max(0, Math.round(diffMs / 60000))
+  const mainMinutes = session.durationMinutes ?? Math.max(0, Math.round(diffMs / 60000))
 
   return {
-    iso,
+    iso: session.date ?? iso,
     entry: {
       recorded: true,
       bedTime: `${bedHours}:${bedMins}`,

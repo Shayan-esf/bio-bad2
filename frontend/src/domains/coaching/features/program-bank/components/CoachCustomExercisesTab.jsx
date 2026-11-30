@@ -1,3 +1,4 @@
+import { publicMediaUrl } from '@shared/api/public-media-url.js'
 import { useMemo, useState } from 'react'
 import Icon from '@shared/ui/Icon.jsx'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
@@ -159,7 +160,7 @@ export default function CoachCustomExercisesTab({
                   {mediaUrl ? (
                     isVideo ? (
                       <video
-                        src={mediaUrl}
+                        src={publicMediaUrl(mediaUrl)}
                         autoPlay
                         loop
                         muted
@@ -168,7 +169,7 @@ export default function CoachCustomExercisesTab({
                       />
                     ) : (
                       <img
-                        src={mediaUrl}
+                        src={publicMediaUrl(mediaUrl)}
                         alt={p.name || item.title}
                         className="h-full w-full object-cover group-hover:scale-105 transition-transform duration-300"
                       />

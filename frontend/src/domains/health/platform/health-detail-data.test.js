@@ -46,6 +46,49 @@ describe('health detail records', () => {
     expect(response.records[0]).toMatchObject({ date, durationMinutes: 495, awakeMinutes: 15, lightMinutes: null })
   })
 
+  it('combines overnight fragments and counts overlapping records once', async () => {
+    const midnight = time('00')
+    const hour = 3600000
+    readProviderVitals.mockResolvedValue({ sleep: [
+      { start: midnight - 2 * hour, end: midnight - 60000 },
+      { start: midnight, end: midnight + 7 * hour },
+      { start: midnight + 7 * hour - 60000, end: midnight + 7 * hour },
+    ], heartRate: [
+      { t: midnight + hour, bpm: 61 },
+      { t: midnight + 9 * hour, bpm: 89 },
+    ], respiratoryRate: [{ time: midnight + hour, rate: 15 }] })
+    const response = await fetchHealthDetailRecords({ date, type: 'sleep' })
+    expect(response.records[0]).toMatchObject({ date, durationMinutes: 539, sleepBpm: 61, respiratoryRate: 15 })
+  })
+
+  it('returns individually timestamped body composition records from the device', async () => {
+    readProviderVitals.mockResolvedValue({
+      leanBodyMass: [{ time: time('10'), kg: 54 }],
+      boneMass: [{ time: time('09'), kg: 3.2 }],
+    })
+    const response = await fetchHealthDetailRecords({ date, type: 'body_composition' })
+    expect(response.records).toEqual([
+      { time: time('09'), kg: 3.2, boneMassKg: 3.2 },
+      { time: time('10'), kg: 54, leanMassKg: 54 },
+    ])
+  })
+
+  it('keeps every connected pre-midnight fragment and nap in the wake-day total', async () => {
+    const midnight = time('00')
+    const hour = 3600000
+    readProviderVitals.mockResolvedValue({ sleep: [
+      { start: midnight - 4 * hour, end: midnight - 3 * hour },
+      { start: midnight - 2 * hour, end: midnight - hour },
+      { start: midnight + hour, end: midnight + 7 * hour, stages: [
+        { start: midnight + 4 * hour, end: midnight + 4.5 * hour, stage: 'awake' },
+      ] },
+      { start: midnight + 14 * hour, end: midnight + 14.5 * hour },
+    ] })
+    const result = await fetchHealthDetailRecords({ date, type: 'sleep' })
+    expect(result.records[0]).toMatchObject({ date, durationMinutes: 480, awakeMinutes: 30 })
+    expect(result.records[0].sessions).toHaveLength(4)
+  })
+
   it('preserves zero steps and prefers the phone daily total to the server total', async () => {
     fetchHealthRecords.mockResolvedValue({ ok: true, records: [{ date, steps: 4321 }] })
     readProviderAggregates.mockResolvedValueOnce({ steps: 0 })

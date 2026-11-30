@@ -1,3 +1,4 @@
+import { publicMediaUrl } from '@shared/api/public-media-url.js'
 import React, { useEffect } from 'react'
 import Icon from '@shared/ui/Icon.jsx'
 import { CoachScheduleGrid } from './CoachScheduleGrid.jsx'
@@ -40,7 +41,7 @@ export function CoachScheduleFullscreenModal({
         <div className="flex items-center gap-2.5 min-w-0">
           {coach?.photoUrl ? (
             <img
-              src={coach.photoUrl}
+              src={publicMediaUrl(coach.photoUrl)}
               alt={coach.name}
               className="w-8 h-8 sm:w-9 sm:h-9 rounded-full object-cover border-2 border-amber-500/40 shrink-0"
             />

@@ -1,4 +1,5 @@
 import React, { useState, useMemo, useEffect } from 'react'
+import { HEALTH_WEEKDAYS_FA, healthWeekDates } from '../lib/health-week.js'
 import { useParams, useNavigate, useLocation } from 'react-router-dom'
 import {
   ResponsiveContainer,
@@ -351,10 +352,11 @@ export default function SleepMetricDetailView() {
     let mounted = true
     setLoading(true)
     setFetchError(false)
+    setRecordsData(null)
 
 
     Promise.all([
-      fetchHealthDetailRecords({ date: currentIso, type: 'sleep', limit: 70, historyDays: 7 }).catch(() => null),
+      fetchHealthDetailRecords({ date: currentIso, type: 'sleep', limit: 70, historyDays: 7, historyThrough: isFa ? healthWeekDates(currentIso)[6] : undefined }).catch(() => null),
     ])
       .then(([recsRes]) => {
         if (!mounted) return
@@ -763,7 +765,12 @@ export default function SleepMetricDetailView() {
   }
   const trendSeries = sample
     ? METRIC_TREND_DATA[metricId]?.[selectedPeriod] ?? METRIC_TREND_DATA.duration.week
-    : Object.entries(recordsData?.history ?? {}).sort(([a], [b]) => a.localeCompare(b)).flatMap(([date, record]) => {
+    : isFa && selectedPeriod === 'week'
+      ? healthWeekDates(currentIso).map((date, index) => ({
+          label: HEALTH_WEEKDAYS_FA[index],
+          value: recordsData?.history?.[date]?.[historyFields[metricId]] ?? null,
+        }))
+      : Object.entries(recordsData?.history ?? {}).sort(([a], [b]) => a.localeCompare(b)).flatMap(([date, record]) => {
       const value = record[historyFields[metricId]]
       return value == null || selectedPeriod !== 'week' ? [] : [{ label: date.slice(5), value }]
     })
@@ -912,7 +919,7 @@ export default function SleepMetricDetailView() {
 
         {/* Recharts Area Canvas */}
         <div className="h-44 w-full pt-2" dir="ltr">
-          {!hasData || trendSeries.length === 0 ? (
+          {!hasData || !trendSeries.some(point => point.value != null) ? (
             <div className="h-full w-full rounded-2xl border border-dashed border-slate-200 dark:border-white/10 flex flex-col items-center justify-center p-4 text-center bg-slate-50/50 dark:bg-slate-800/40">
               <span className="text-[11px] font-bold text-slate-900 dark:text-white">
                 {isFa ? 'داده‌ای برای روند تاریخی ثبت نشده است' : 'No historical data recorded for this metric'}
@@ -933,6 +940,8 @@ export default function SleepMetricDetailView() {
                 <CartesianGrid strokeDasharray="3 3" vertical={false} opacity={0.3} />
                 <XAxis
                   dataKey="label"
+                  interval={isFa && selectedPeriod === 'week' ? 0 : undefined}
+                  reversed={isFa && selectedPeriod !== 'sixMonths'}
                   tickLine={false}
                   axisLine={false}
                   tick={{ fontSize: 10, fill: 'var(--label-2)' }}

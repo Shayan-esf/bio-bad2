@@ -77,6 +77,8 @@ export {
 export { default as ProfileCompletionSheet } from './components/ProfileCompletionSheet.jsx'
 export { default as AccountInfoSheet } from './components/AccountInfoSheet.jsx'
 export { default as ProfileSettingsHub } from './components/ProfileSettingsHub.jsx'
+export { default as HealthConditionsSelector } from './components/profile-edit/HealthConditionsSelector.jsx'
+export { default as MedicationsSelector } from './components/profile-edit/MedicationsSelector.jsx'
 
 export {
   PAGES,

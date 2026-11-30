@@ -17,6 +17,8 @@ export const INTRO_SLIDES = [
     // that adjusts the plan. The same three beats the product is built around.
     id: 'program-bank',
     tone: 'blue',
+    eyebrow: 'از همین‌جا شروع کن',
+    prompt: 'برای شروع لازم نیست همه‌چیز را بلد باشی؛ یک برنامه انتخاب کن و قدم‌به‌قدم پیش برو.',
     tag: 'بانک برنامه بیوپاد',
     title: 'اکوسیستم هوشمند تمرین و برنامه‌ریزی',
     description:
@@ -57,6 +59,8 @@ export const INTRO_SLIDES = [
     // that come out of them. Five subjects, grouped into four rows so nothing is dropped.
     id: 'nutrition-health',
     tone: 'emerald',
+    eyebrow: 'پیشرفت با نگاه کامل‌تر',
+    prompt: 'تمرین، تغذیه و داده‌های سلامتی را کنار هم ببین تا روندت را بهتر دنبال کنی.',
     tag: 'تغذیه، سلامت و پایش',
     title: 'کالری‌شمار، دستبند هوشمند و روند سلامت',
     description:
@@ -95,6 +99,8 @@ export const INTRO_SLIDES = [
     // Tab 3 — the social and commerce side, unchanged in spirit from the previous copy.
     id: 'community-shop',
     tone: 'violet',
+    eyebrow: 'انگیزه را زنده نگه دار',
+    prompt: 'پیشرفتت را ثبت کن، از تجربه‌های دیگران ایده بگیر و مسیر مناسب خودت را پیدا کن.',
     tag: 'جامعه و پیشرفت مستمر',
     title: 'چالش‌های ۳۰ روزه، دوره‌ها و فروشگاه',
     description:
@@ -134,6 +140,8 @@ export const INTRO_SLIDES = [
     // tests/auth/IntroOnboarding.test.jsx.
     id: 'referral',
     tone: 'amber',
+    eyebrow: 'یک هدیه اختیاری',
+    prompt: 'اگر کد دعوت داری، اینجا واردش کن؛ اگر نه، می‌توانی مستقیم ادامه بدهی.',
     tag: 'هدیه و تخفیف شروع',
     title: 'کد معرف و پاداش ویژه عضویت',
     description:

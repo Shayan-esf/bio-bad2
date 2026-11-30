@@ -1,3 +1,4 @@
+import { publicMediaUrl } from '@shared/api/public-media-url.js'
 import { useRef, useState } from 'react'
 import Icon from '@shared/ui/Icon.jsx'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
@@ -214,7 +215,7 @@ export default function CoachGalleryManager({
               >
                 {/* Thumbnail Preview */}
                 <div className="relative w-14 h-14 rounded-lg overflow-hidden shrink-0 bg-[var(--surface-3)] border border-[var(--sep)]">
-                  <img src={item.url} alt={item.caption || ''} className="w-full h-full object-cover" />
+                  <img src={publicMediaUrl(item.url)} alt={item.caption || ''} className="w-full h-full object-cover" />
                   <span
                     className={`absolute bottom-0.5 start-0.5 px-1 py-0.2 rounded text-[7.5px] font-black ${
                       isBento ? 'bg-amber-500 text-stone-950' : 'bg-black/75 text-white'

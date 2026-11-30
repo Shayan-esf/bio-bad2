@@ -137,7 +137,7 @@ export const dayRow = (d, rs, { S, checkCardio, checkWarmup, expandedDays, handl
         subText = tn('{0} routine', '{0} routines', effectiveRs.length)
       }
     } else {
-      subText = t('Rest day') + ' · ' + t('Tap to plan something')
+      subText = t('Tap to plan something')
     }
 
     const muscles = primaryRoutine ? routineMuscles(primaryRoutine) : []
@@ -161,14 +161,14 @@ export const dayRow = (d, rs, { S, checkCardio, checkWarmup, expandedDays, handl
         key={d}
         data-day={d}
         className={`plan-day relative overflow-hidden py-3 px-3.5 rounded-2xl sm:rounded-3xl bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border transition-all cursor-pointer flex flex-col gap-2.5 ${cardBorderClass} hover:shadow-md active:scale-[0.99]`}
-        aria-label={DAYN[d]}
+        aria-label={t(DAYN[d])}
         role="button"
         tabIndex={0}
-        onTouchStart={e => handlePointerDown(d, toggleDay, e)}
+        onTouchStart={e => { if (!e.target.closest?.('button, a')) handlePointerDown(d, toggleDay, e) }}
         onTouchMove={handlePointerMove}
         onTouchEnd={handlePointerUp}
         onTouchCancel={handlePointerUp}
-        onMouseDown={e => handlePointerDown(d, toggleDay, e)}
+        onMouseDown={e => { if (!e.target.closest?.('button, a')) handlePointerDown(d, toggleDay, e) }}
         onMouseMove={handlePointerMove}
         onMouseUp={handlePointerUp}
         onMouseLeave={handlePointerUp}
@@ -219,53 +219,46 @@ export const dayRow = (d, rs, { S, checkCardio, checkWarmup, expandedDays, handl
             </span>
 
             <div className="min-w-0 flex-1">
-              <div className="flex items-center gap-1.5 flex-nowrap overflow-hidden">
+              <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1">
                 <span className="font-black text-[var(--label-1)] text-[13px] sm:text-[14px] shrink-0">
                   {t(DAYN[d])}
                 </span>
 
-                {hasWorkout && (
-                  <span className="tt min-w-0 text-xs font-bold text-blue-600 dark:text-blue-400 bg-blue-500/10 dark:bg-blue-400/15 px-2 sm:px-2.5 py-0.5 rounded-lg truncate border border-blue-500/20 shadow-2xs">
-                    {effectiveRs.map(r => trRoutineName(r.name)).join(' + ')}
-                  </span>
-                )}
-
                 {substitutionAsPerformer && (
                   <span className="inline-flex items-center gap-1 text-[10px] font-black text-purple-700 dark:text-purple-300 bg-purple-500/15 px-1.5 sm:px-2 py-0.5 rounded-lg border border-purple-500/25 shrink-0">
                     <Icon name="sparkles" style={{ fontSize: 9.5 }} />
-                    <span className="hidden sm:inline">{isFa ? `جایگزین ${substitutionAsPerformer.targetDayName}` : t('Replaced {0}', substitutionAsPerformer.targetDayName)}</span>
+                    <span>{isFa ? `جایگزین ${substitutionAsPerformer.targetDayName}` : t('Replaced {0}', substitutionAsPerformer.targetDayName)}</span>
                   </span>
                 )}
-
-                {/* {substitutionAsTarget && (
-                  <span className="inline-flex items-center gap-1 text-[10px] font-black text-purple-700 dark:text-purple-300 bg-purple-500/15 px-2 py-0.5 rounded-lg border border-purple-500/25 shrink-0">
-                    <Icon name="sparkles" style={{ fontSize: 9.5 }} />
-                    <span>{isFa ? `انجام‌شده در ${substitutedDayName}` : t('Done on {0}', substitutedDayName)}</span>
-                  </span>
-                )} */}
 
                 {isCompleted && (
                   <span className="inline-flex items-center gap-1 text-[10.5px] font-black text-emerald-600 dark:text-emerald-400 bg-emerald-500/15 px-1.5 sm:px-2 py-0.5 rounded-lg border border-emerald-500/25 shrink-0">
                     <Icon name="checkCircle" style={{ fontSize: 10.5 }} />
-                    <span className="hidden sm:inline">{isFa ? 'تکمیل شد' : t('Completed')}</span>
+                    <span>{isFa ? 'تکمیل شد' : t('Completed')}</span>
                   </span>
                 )}
 
                 {!isCompleted && substitutionAsTarget && (
                   <span className="inline-flex items-center gap-1 text-[10.5px] font-black text-purple-700 dark:text-purple-300 bg-purple-500/15 px-1.5 sm:px-2 py-0.5 rounded-lg border border-purple-500/25 shrink-0">
                     <Icon name="checkCircle" style={{ fontSize: 10.5 }} />
-                    <span className="hidden sm:inline">{isFa ? 'جلسه جایگزین' : t('Substituted')}</span>
+                    <span>{isFa ? 'جلسه جایگزین' : t('Substituted')}</span>
                   </span>
                 )}
 
                 {!hasWorkout && !isCovered && (
-                  <span className="hidden sm:inline-flex items-center gap-1 text-[11px] font-bold text-slate-600 dark:text-slate-300 bg-slate-500/10 px-2 py-0.5 rounded-lg border border-slate-500/20 shrink-0">
+                  <span className="inline-flex items-center gap-1 text-[11px] font-bold text-slate-600 dark:text-slate-300 bg-slate-500/10 px-2 py-0.5 rounded-lg border border-slate-500/20 shrink-0">
                     {isFa ? 'استراحت' : t('Rest day')}
                   </span>
                 )}
               </div>
 
-              <div className="ss text-[11.5px] font-medium text-[var(--label-2)] mt-0.5 truncate flex items-center gap-1.5">
+              {hasWorkout && (
+                <div className="tt mt-1 text-[13px] font-extrabold leading-snug text-[var(--label-1)] [overflow-wrap:anywhere] sm:text-sm">
+                  {effectiveRs.map(r => trRoutineName(r.name)).join(' + ')}
+                </div>
+              )}
+
+              <div className="ss text-[11.5px] font-medium text-[var(--label-2)] mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 leading-snug">
                 {subText}
                 {hasWorkout && isCardio && (
                   <>
@@ -284,20 +277,22 @@ export const dayRow = (d, rs, { S, checkCardio, checkWarmup, expandedDays, handl
           </div>
 
           <div className="flex items-center flex-none text-[var(--label-3)]">
-            <span
-              className={`w-7 h-7 rounded-xl flex items-center justify-center transition-all cursor-pointer ${
+            <button
+              type="button"
+              aria-expanded={Boolean(expandedDays[d])}
+              aria-label={isFa ? 'جزئیات روز' : 'Day details'}
+              className={`grid size-11 cursor-pointer place-items-center rounded-xl focus-visible:outline-2 ${
                 expandedDays[d]
-                  ? 'bg-blue-500/20 text-blue-600 dark:text-blue-400 rotate-90'
-                  : 'bg-[var(--surface-2)] text-[var(--label-2)] hover:bg-[var(--surface-3)] hover:text-[var(--label-1)]'
+                  ? 'bg-blue-500/20 text-blue-700 dark:text-blue-300'
+                  : 'bg-[var(--surface-2)] text-[var(--label-2)] hover:bg-[var(--surface-3)]'
               }`}
               onClick={e => {
                 e.stopPropagation()
                 toggleDay(d)
               }}
-              title={isFa ? 'نمایش/بستن جزئیات حرکات' : 'Toggle exercise preview'}
             >
-              <Icon name="chevronLeft" style={{ fontSize: 12 }} />
-            </span>
+              <Icon name="chevronDown" size={14} className={expandedDays[d] ? 'rotate-180' : ''} />
+            </button>
           </div>
         </div>
 

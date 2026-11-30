@@ -32,6 +32,8 @@ const METRICS = {
     type: 'body_composition', title: ['ترکیب بدن', 'Body composition'], icon: 'scale', log: '/measurements',
     fields: [
       ['weightKg', 'وزن', 'Weight', 'kg'],
+      ['boneMassKg', 'تودهٔ استخوان', 'Bone mass', 'kg'],
+      ['leanMassKg', 'تودهٔ بدون چربی', 'Lean body mass', 'kg'],
       ['bodyFatPercent', 'چربی بدن', 'Body fat', '%'],
     ],
   },

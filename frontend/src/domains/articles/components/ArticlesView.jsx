@@ -1,3 +1,4 @@
+import { publicMediaUrl } from '@shared/api/public-media-url.js'
 import React, { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import Icon from '@shared/ui/Icon.jsx'
@@ -179,7 +180,7 @@ export default function ArticlesView() {
           }}
         >
           <img
-            src={featured.coverImage || 'https://images.unsplash.com/photo-1517838277536-f5f99be501cd?auto=format&fit=crop&w=800&q=80'}
+            src={publicMediaUrl(featured.coverImage) || 'https://images.unsplash.com/photo-1517838277536-f5f99be501cd?auto=format&fit=crop&w=800&q=80'}
             alt={featured.title}
             style={{ width: '100%', height: '100%', objectFit: 'cover' }}
           />
@@ -285,7 +286,7 @@ export default function ArticlesView() {
                   }}
                 >
                   <img
-                    src={a.coverImage || 'https://images.unsplash.com/photo-1517838277536-f5f99be501cd?auto=format&fit=crop&w=400&q=80'}
+                    src={publicMediaUrl(a.coverImage) || 'https://images.unsplash.com/photo-1517838277536-f5f99be501cd?auto=format&fit=crop&w=400&q=80'}
                     alt={a.title}
                     style={{ width: '100%', height: '100%', objectFit: 'cover' }}
                   />

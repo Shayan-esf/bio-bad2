@@ -6,6 +6,7 @@ import android.os.Build;
 import androidx.activity.result.ActivityResult;
 import androidx.activity.result.contract.ActivityResultContract;
 import androidx.health.connect.client.HealthConnectClient;
+import androidx.health.connect.client.HealthConnectFeatures;
 import androidx.health.connect.client.PermissionController;
 import androidx.health.connect.client.records.ExerciseSessionRecord;
 import androidx.health.connect.client.records.Record;
@@ -191,6 +192,16 @@ public class HealthConnectPlugin extends Plugin {
         return Build.VERSION.SDK_INT >= 34 ? "unsupported" : "missing";
     }
 
+    private Boolean supportsSkinTemperature() {
+        try {
+            return client().getFeatures().getFeatureStatus(HealthConnectFeatures.FEATURE_SKIN_TEMPERATURE)
+                == HealthConnectFeatures.FEATURE_STATUS_AVAILABLE;
+        } catch (Exception error) {
+            android.util.Log.w("HealthConnect", "Could not check skin temperature support", error);
+            return null;
+        }
+    }
+
     private HealthConnectClient client() {
         return HealthConnectClient.Companion.getOrCreate(getContext(), PROVIDER);
     }
@@ -218,6 +229,7 @@ public class HealthConnectPlugin extends Plugin {
                 r.put("status", status);
                 r.put("granted", g.contains(WRITE_EXERCISE) && g.contains(WRITE_WEIGHT));
                 r.put("readGranted", hasReadPermission(g));
+                r.put("skinTemperatureSupported", supportsSkinTemperature());
                 JSArray list = new JSArray();
                 for (String p : g) list.put(p);
                 r.put("grantedPermissions", list);
@@ -235,7 +247,9 @@ public class HealthConnectPlugin extends Plugin {
             return;
         }
         ActivityResultContract<Set<String>, Set<String>> contract = PermissionController.createRequestPermissionResultContract(PROVIDER);
-        Intent intent = contract.createIntent(getContext(), permissions());
+        Set<String> requested = permissions();
+        if (Boolean.FALSE.equals(supportsSkinTemperature())) requested.remove(READ_SKIN_TEMPERATURE);
+        Intent intent = contract.createIntent(getContext(), requested);
         startActivityForResult(call, intent, "permissionsResult");
     }
 
@@ -322,13 +336,14 @@ public class HealthConnectPlugin extends Plugin {
             call.reject("Health Connect is not available", "unavailable");
             return;
         }
-        long startMs = call.getLong("start", System.currentTimeMillis() - 7L * 86400000L);
-        long endMs = call.getLong("end", System.currentTimeMillis());
+        long startMs = call.getData().optLong("start", System.currentTimeMillis() - 7L * 86400000L);
+        long endMs = call.getData().optLong("end", System.currentTimeMillis());
         TimeRangeFilter filter = TimeRangeFilter.between(Instant.ofEpochMilli(startMs), Instant.ofEpochMilli(endMs));
 
         worker.execute(() -> {
             try {
                 JSObject result = new JSObject();
+                JSArray readErrors = new JSArray();
                 Set<String> permissions = granted();
                 Set<String> fields = new HashSet<>();
                 JSArray requestedFields = call.getArray("fields");
@@ -347,6 +362,7 @@ public class HealthConnectPlugin extends Plugin {
                     for (SleepSessionRecord s : sleepList) {
                         JSObject obj = new JSObject();
                         obj.put("id", s.getMetadata().getId());
+                        addDataOrigin(obj, s);
                         obj.put("start", s.getStartTime().toEpochMilli());
                         obj.put("end", s.getEndTime().toEpochMilli());
                         if (s.getStartZoneOffset() != null) {
@@ -398,7 +414,7 @@ public class HealthConnectPlugin extends Plugin {
 
                         sleepArr.put(obj);
                     }
-                } catch (Exception ignored) {}
+                } catch (Exception ignored) { readErrors.put("sleep"); }
                 result.put("sleep", sleepArr);
 
                 // 2. Resting Heart Rate
@@ -412,12 +428,13 @@ public class HealthConnectPlugin extends Plugin {
                         JSObject obj = new JSObject();
                         obj.put("time", r.getTime().toEpochMilli());
                         obj.put("bpm", r.getBeatsPerMinute());
+                        addDataOrigin(obj, r);
                         if (r.getZoneOffset() != null) {
                             obj.put("zoneOffsetSeconds", r.getZoneOffset().getTotalSeconds());
                         }
                         rhrArr.put(obj);
                     }
-                } catch (Exception ignored) {}
+                } catch (Exception ignored) { readErrors.put("restingHeartRate"); }
                 result.put("restingHeartRate", rhrArr);
 
                 // 3. Heart Rate Variability (HRV RMSSD)
@@ -431,12 +448,13 @@ public class HealthConnectPlugin extends Plugin {
                         JSObject obj = new JSObject();
                         obj.put("time", h.getTime().toEpochMilli());
                         obj.put("rmssd", h.getHeartRateVariabilityMillis());
+                        addDataOrigin(obj, h);
                         if (h.getZoneOffset() != null) {
                             obj.put("zoneOffsetSeconds", h.getZoneOffset().getTotalSeconds());
                         }
                         hrvArr.put(obj);
                     }
-                } catch (Exception ignored) {}
+                } catch (Exception ignored) { readErrors.put("hrv"); }
                 result.put("hrv", hrvArr);
 
                 // 4. Heart Rate samples
@@ -451,10 +469,14 @@ public class HealthConnectPlugin extends Plugin {
                             JSObject obj = new JSObject();
                             obj.put("t", s.getTime().toEpochMilli());
                             obj.put("bpm", s.getBeatsPerMinute());
+                            addDataOrigin(obj, hr);
+                            if (hr.getStartZoneOffset() != null) {
+                                obj.put("zoneOffsetSeconds", hr.getStartZoneOffset().getTotalSeconds());
+                            }
                             hrArr.put(obj);
                         }
                     }
-                } catch (Exception ignored) {}
+                } catch (Exception ignored) { readErrors.put("heartRate"); }
                 result.put("heartRate", hrArr);
 
                 // 5. Oxygen Saturation (SpO2)
@@ -468,12 +490,16 @@ public class HealthConnectPlugin extends Plugin {
                         JSObject obj = new JSObject();
                         obj.put("time", o.getTime().toEpochMilli());
                         obj.put("percentage", o.getPercentage().getValue());
+                        addDataOrigin(obj, o);
                         if (o.getZoneOffset() != null) {
                             obj.put("zoneOffsetSeconds", o.getZoneOffset().getTotalSeconds());
                         }
                         spo2Arr.put(obj);
                     }
-                } catch (Exception ignored) {}
+                } catch (Exception error) {
+                    readErrors.put("oxygenSaturation");
+                    android.util.Log.w("HealthConnect", "Could not read oxygen saturation", error);
+                }
                 result.put("oxygenSaturation", spo2Arr);
 
                 // 6. Blood Pressure
@@ -488,12 +514,13 @@ public class HealthConnectPlugin extends Plugin {
                         obj.put("time", bp.getTime().toEpochMilli());
                         obj.put("systolic", Math.round(bp.getSystolic().getMillimetersOfMercury()));
                         obj.put("diastolic", Math.round(bp.getDiastolic().getMillimetersOfMercury()));
+                        addDataOrigin(obj, bp);
                         if (bp.getZoneOffset() != null) {
                             obj.put("zoneOffsetSeconds", bp.getZoneOffset().getTotalSeconds());
                         }
                         bpArr.put(obj);
                     }
-                } catch (Exception ignored) {}
+                } catch (Exception ignored) { readErrors.put("bloodPressure"); }
                 result.put("bloodPressure", bpArr);
 
                 // 7. Skin & Body Temperature
@@ -504,6 +531,13 @@ public class HealthConnectPlugin extends Plugin {
                         filter, Collections.emptySet(), true, 100, null);
                     List<SkinTemperatureRecord> stList = readHealthRecords(healthClient, stReq);
                     for (SkinTemperatureRecord st : stList) {
+                        if (st.getDeltas().isEmpty() && st.getBaseline() != null) {
+                            JSObject obj = new JSObject();
+                            obj.put("time", st.getEndTime().toEpochMilli() - 1);
+                            obj.put("baselineCelsius", st.getBaseline().getCelsius());
+                            addDataOrigin(obj, st);
+                            skinTempArr.put(obj);
+                        }
                         for (SkinTemperatureRecord.Delta delta : st.getDeltas()) {
                             JSObject obj = new JSObject();
                             obj.put("time", delta.getTime().toEpochMilli());
@@ -511,10 +545,14 @@ public class HealthConnectPlugin extends Plugin {
                             if (st.getBaseline() != null) {
                                 obj.put("baselineCelsius", st.getBaseline().getCelsius());
                             }
+                            addDataOrigin(obj, st);
                             skinTempArr.put(obj);
                         }
                     }
-                } catch (Exception ignored) {}
+                } catch (Exception error) {
+                    readErrors.put("skinTemperature");
+                    android.util.Log.w("HealthConnect", "Could not read skin temperature", error);
+                }
                 if (skinTempArr.length() == 0 && canRead(fields, "skinTemperature", permissions, READ_BODY_TEMPERATURE)) {
                     try {
                         ReadRecordsRequest<BodyTemperatureRecord> btReq = new ReadRecordsRequest<>(
@@ -525,6 +563,7 @@ public class HealthConnectPlugin extends Plugin {
                             JSObject obj = new JSObject();
                             obj.put("time", bt.getTime().toEpochMilli());
                             obj.put("temperatureCelsius", bt.getTemperature().getCelsius());
+                            addDataOrigin(obj, bt);
                             skinTempArr.put(obj);
                         }
                     } catch (Exception ignored) {}
@@ -542,12 +581,13 @@ public class HealthConnectPlugin extends Plugin {
                         JSObject obj = new JSObject();
                         obj.put("time", w.getTime().toEpochMilli());
                         obj.put("kg", w.getWeight().getKilograms());
+                        addDataOrigin(obj, w);
                         if (w.getZoneOffset() != null) {
                             obj.put("zoneOffsetSeconds", w.getZoneOffset().getTotalSeconds());
                         }
                         weightArr.put(obj);
                     }
-                } catch (Exception ignored) {}
+                } catch (Exception ignored) { readErrors.put("weight"); }
                 result.put("weight", weightArr);
 
                 // 9. Body Fat
@@ -561,12 +601,13 @@ public class HealthConnectPlugin extends Plugin {
                         JSObject obj = new JSObject();
                         obj.put("time", bf.getTime().toEpochMilli());
                         obj.put("percentage", bf.getPercentage().getValue());
+                        addDataOrigin(obj, bf);
                         if (bf.getZoneOffset() != null) {
                             obj.put("zoneOffsetSeconds", bf.getZoneOffset().getTotalSeconds());
                         }
                         fatArr.put(obj);
                     }
-                } catch (Exception ignored) {}
+                } catch (Exception ignored) { readErrors.put("bodyFat"); }
                 result.put("bodyFat", fatArr);
 
                 // 10. Bone Mass
@@ -580,9 +621,10 @@ public class HealthConnectPlugin extends Plugin {
                         JSObject obj = new JSObject();
                         obj.put("time", bm.getTime().toEpochMilli());
                         obj.put("kg", bm.getMass().getKilograms());
+                        addDataOrigin(obj, bm);
                         boneArr.put(obj);
                     }
-                } catch (Exception ignored) {}
+                } catch (Exception ignored) { readErrors.put("boneMass"); }
                 result.put("boneMass", boneArr);
 
                 // 11. Lean Body Mass
@@ -596,9 +638,10 @@ public class HealthConnectPlugin extends Plugin {
                         JSObject obj = new JSObject();
                         obj.put("time", lm.getTime().toEpochMilli());
                         obj.put("kg", lm.getMass().getKilograms());
+                        addDataOrigin(obj, lm);
                         leanArr.put(obj);
                     }
-                } catch (Exception ignored) {}
+                } catch (Exception ignored) { readErrors.put("leanBodyMass"); }
                 result.put("leanBodyMass", leanArr);
 
                 // 12. Cardio Fitness (VO2 Max)
@@ -617,7 +660,7 @@ public class HealthConnectPlugin extends Plugin {
                         }
                         vo2Arr.put(obj);
                     }
-                } catch (Exception ignored) {}
+                } catch (Exception ignored) { readErrors.put("vo2Max"); }
                 result.put("vo2Max", vo2Arr);
 
                 // 13. Respiratory Rate
@@ -633,7 +676,7 @@ public class HealthConnectPlugin extends Plugin {
                         obj.put("rate", rr.getRate());
                         rrArr.put(obj);
                     }
-                } catch (Exception ignored) {}
+                } catch (Exception ignored) { readErrors.put("respiratoryRate"); }
                 result.put("respiratoryRate", rrArr);
 
                 // 14. Blood Glucose
@@ -651,7 +694,7 @@ public class HealthConnectPlugin extends Plugin {
                         obj.put("relationToMeal", bg.getRelationToMeal());
                         glucoseArr.put(obj);
                     }
-                } catch (Exception ignored) {}
+                } catch (Exception ignored) { readErrors.put("bloodGlucose"); }
                 result.put("bloodGlucose", glucoseArr);
 
                 // 15. Menstruation Period
@@ -667,9 +710,10 @@ public class HealthConnectPlugin extends Plugin {
                         obj.put("end", m.getEndTime().toEpochMilli());
                         mensArr.put(obj);
                     }
-                } catch (Exception ignored) {}
+                } catch (Exception ignored) { readErrors.put("menstruation"); }
                 result.put("menstruation", mensArr);
 
+                result.put("readErrors", readErrors);
                 call.resolve(result);
             } catch (Exception e) {
                 call.reject(e.getMessage(), "failed");
@@ -687,53 +731,96 @@ public class HealthConnectPlugin extends Plugin {
             call.reject("Health Connect is not available", "unavailable");
             return;
         }
-        long startMs = call.getLong("start", System.currentTimeMillis() - 86400000L);
-        long endMs = call.getLong("end", System.currentTimeMillis());
+        long startMs = call.getData().optLong("start", System.currentTimeMillis() - 86400000L);
+        long endMs = call.getData().optLong("end", System.currentTimeMillis());
         TimeRangeFilter filter = TimeRangeFilter.between(Instant.ofEpochMilli(startMs), Instant.ofEpochMilli(endMs));
 
         worker.execute(() -> {
             try {
                 JSObject res = new JSObject();
                 Set<String> permissions = granted();
+                HealthConnectClient healthClient = client();
+                Long steps = null;
+                boolean stepsFailed = false;
+                JSArray readErrors = new JSArray();
+                if (permissions.contains(READ_STEPS)) try {
+                    AggregateRequest request = new AggregateRequest(
+                        Collections.singleton(StepsRecord.COUNT_TOTAL), filter, Collections.emptySet());
+                    AggregationResult totals = BuildersKt.runBlocking(EmptyCoroutineContext.INSTANCE,
+                        (scope, continuation) -> healthClient.aggregate(request, continuation));
+                    steps = totals.get(StepsRecord.COUNT_TOTAL);
+                    if (steps != null) res.put("steps", steps);
+                } catch (Exception e) {
+                    stepsFailed = true;
+                    android.util.Log.w("HealthConnect", "Could not read step aggregates", e);
+                }
                 Set<AggregateMetric<?>> metrics = new HashSet<>();
-                if (permissions.contains(READ_STEPS)) metrics.add(StepsRecord.COUNT_TOTAL);
                 if (permissions.contains(READ_ACTIVE_CALORIES_BURNED)) metrics.add(ActiveCaloriesBurnedRecord.ACTIVE_CALORIES_TOTAL);
                 if (permissions.contains(READ_TOTAL_CALORIES_BURNED)) metrics.add(TotalCaloriesBurnedRecord.ENERGY_TOTAL);
                 if (permissions.contains(READ_DISTANCE)) metrics.add(DistanceRecord.DISTANCE_TOTAL);
-                if (!metrics.isEmpty()) {
-                    HealthConnectClient healthClient = client();
+                if (!metrics.isEmpty()) try {
                     AggregateRequest request = new AggregateRequest(metrics, filter, Collections.emptySet());
                     AggregationResult totals = BuildersKt.runBlocking(EmptyCoroutineContext.INSTANCE,
                         (scope, continuation) -> healthClient.aggregate(request, continuation));
-                    Long steps = totals.get(StepsRecord.COUNT_TOTAL);
                     Energy activeCalories = totals.get(ActiveCaloriesBurnedRecord.ACTIVE_CALORIES_TOTAL);
                     Energy totalCalories = totals.get(TotalCaloriesBurnedRecord.ENERGY_TOTAL);
                     var distance = totals.get(DistanceRecord.DISTANCE_TOTAL);
-                    if (steps != null) res.put("steps", steps);
                     if (activeCalories != null) res.put("activeCalories", Math.round(activeCalories.getKilocalories()));
                     if (totalCalories != null) res.put("totalCalories", Math.round(totalCalories.getKilocalories()));
                     if (distance != null) res.put("distanceMeters", Math.round(distance.getMeters()));
-                    if (steps != null && Boolean.TRUE.equals(call.getBoolean("includeHourlySteps"))) {
+                } catch (Exception e) {
+                    readErrors.put("activeCalories");
+                    readErrors.put("totalCalories");
+                    readErrors.put("distanceMeters");
+                    android.util.Log.w("HealthConnect", "Could not read calorie or distance aggregates", e);
+                }
+                boolean includeHourlySteps = Boolean.TRUE.equals(call.getBoolean("includeHourlySteps"));
+                if (permissions.contains(READ_STEPS) && includeHourlySteps) {
+                    try {
+                        ReadRecordsRequest<StepsRecord> sourceRequest = new ReadRecordsRequest<>(
+                            JvmClassMappingKt.getKotlinClass(StepsRecord.class), filter, Collections.emptySet(), true, 100, null);
+                        List<StepsRecord> sourceRecords = readHealthRecords(healthClient, sourceRequest);
+                        Set<String> uniqueSources = new HashSet<>();
+                        for (StepsRecord record : sourceRecords) {
+                            JSObject source = new JSObject();
+                            addDataOrigin(source, record);
+                            String label = source.optString("originName", source.optString("originPackage", ""));
+                            if (!label.isEmpty()) uniqueSources.add(label);
+                        }
+                        List<String> orderedSources = new ArrayList<>(uniqueSources);
+                        Collections.sort(orderedSources, String.CASE_INSENSITIVE_ORDER);
+                        JSArray sources = new JSArray();
+                        for (String label : orderedSources) sources.put(label);
+                        res.put("stepSources", sources);
+                    } catch (Exception error) {
+                        android.util.Log.w("HealthConnect", "Could not identify step data sources", error);
+                    }
+                }
+                if (permissions.contains(READ_STEPS) && (steps == null || includeHourlySteps)) {
                         try {
                             AggregateGroupByDurationRequest hourlyRequest = new AggregateGroupByDurationRequest(
                                 Collections.singleton(StepsRecord.COUNT_TOTAL), filter, Duration.ofHours(1), Collections.emptySet());
                             List<AggregationResultGroupedByDuration> buckets = BuildersKt.runBlocking(EmptyCoroutineContext.INSTANCE,
                                 (scope, continuation) -> healthClient.aggregateGroupByDuration(hourlyRequest, continuation));
                             JSArray hourly = new JSArray();
+                            long bucketTotal = 0;
                             for (AggregationResultGroupedByDuration bucket : buckets) {
                                 Long count = bucket.getResult().get(StepsRecord.COUNT_TOTAL);
                                 if (count == null) continue;
+                                bucketTotal += count;
                                 JSObject point = new JSObject();
                                 point.put("time", bucket.getStartTime().toEpochMilli());
                                 point.put("steps", count);
                                 hourly.put(point);
                             }
-                            res.put("hourlySteps", hourly);
+                            if (steps == null && hourly.length() > 0) res.put("steps", bucketTotal);
+                            if (includeHourlySteps) res.put("hourlySteps", hourly);
                         } catch (Exception ignored) {
-                            // Keep the daily total if hourly aggregation is unavailable.
+                            stepsFailed = true;
                         }
-                    }
                 }
+                if (stepsFailed && !res.has("steps")) readErrors.put("steps");
+                res.put("readErrors", readErrors);
                 res.put("zoneOffsetSeconds", ZoneId.systemDefault().getRules().getOffset(Instant.now()).getTotalSeconds());
                 call.resolve(res);
             } catch (Exception e) {
@@ -947,6 +1034,20 @@ public class HealthConnectPlugin extends Plugin {
     // session's local time with.
     private static ZoneOffset offsetAt(Instant at) {
         return ZoneId.systemDefault().getRules().getOffset(at);
+    }
+
+    private void addDataOrigin(JSObject item, Record record) {
+        try {
+            String packageName = record.getMetadata().getDataOrigin().getPackageName();
+            if (packageName != null && !packageName.isEmpty()) {
+                item.put("originPackage", packageName);
+                try {
+                    android.content.pm.ApplicationInfo info = getContext().getPackageManager().getApplicationInfo(packageName, 0);
+                    CharSequence label = getContext().getPackageManager().getApplicationLabel(info);
+                    if (label != null && !label.toString().isEmpty()) item.put("originName", label.toString());
+                } catch (Exception ignored) {}
+            }
+        } catch (Exception ignored) {}
     }
 
     private static ExerciseSessionRecord session(JSONObject s, long version) throws JSONException {

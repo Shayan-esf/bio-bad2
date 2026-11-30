@@ -8,6 +8,7 @@ import { useStore } from '@store/core/useStore.js'
 import { useUI } from '@store/ui/useUI.js'
 import { GoalSettingSheet } from '@domains/goals/index.js'
 import { _setLangState } from '@shared/lib/i18n/i18n-core.js'
+import { todayISO } from '@shared/lib/i18n/format.js'
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true
 
@@ -27,7 +28,7 @@ describe('TodayGoalRingCard', () => {
   })
 
   it('renders the ring and only the missions the athlete actually has', () => {
-    const today = new Date().toISOString().slice(0, 10)
+    const today = todayISO()
     act(() => {
       useStore.setState({
         S: {
@@ -56,15 +57,14 @@ describe('TodayGoalRingCard', () => {
 
     const text = host.textContent
     expect(text).toContain('مأموریت‌های امروز')
-    expect(text).toContain('تعهد امروز')
+    expect(text).toContain('پیشرفت امروز')
     expect(text).toContain('مأموریت انجام شده')
     expect(text).toContain('جلسه باشگاه')
     expect(text).toContain('پروتئین')
     expect(text).toContain('کالری')
     expect(text).toContain('آب')
-    expect(host.querySelector('button[aria-label="تنظیم هدف"]')).toBeTruthy()
-    expect(host.querySelector('button[aria-label="جزئیات تعهد روزانه"]')).toBeTruthy()
-    expect(text).not.toContain('صفحه جزئیات')
+    expect(host.querySelector('[role="progressbar"]').getAttribute('aria-valuenow')).toBe('25')
+    expect(host.querySelectorAll('button')).toHaveLength(2)
   })
 
   it('opens the full goal hub from the set-goal button', () => {
@@ -75,7 +75,7 @@ describe('TodayGoalRingCard', () => {
 
     const openSheet = vi.spyOn(useUI.getState(), 'openSheet').mockImplementation(() => {})
     try {
-      const btn = host.querySelector('button[aria-label="تنظیم هدف"]')
+      const btn = [...host.querySelectorAll('button')].find(button => button.textContent === 'تنظیم هدف')
       act(() => btn.click())
       expect(openSheet).toHaveBeenCalledTimes(1)
       const renderSheet = openSheet.mock.calls[0][0]
@@ -87,7 +87,7 @@ describe('TodayGoalRingCard', () => {
     }
   })
 
-  it('opens TodayGoalDetailSheet when clicking anywhere on the card', () => {
+  it('opens TodayGoalDetailSheet from the mission details button', () => {
     act(() => {
       useStore.setState({ S: { bodyweight: [{ d: '2026-10-01', w: 80 }], goals: {} } })
     })
@@ -95,8 +95,8 @@ describe('TodayGoalRingCard', () => {
 
     const openSheet = vi.spyOn(useUI.getState(), 'openSheet').mockImplementation(() => {})
     try {
-      const card = host.querySelector('div[role="button"]')
-      act(() => card.click())
+      const btn = [...host.querySelectorAll('button')].find(button => button.textContent === 'جزئیات مأموریت‌ها')
+      act(() => btn.click())
       expect(openSheet).toHaveBeenCalledTimes(1)
       const renderSheet = openSheet.mock.calls[0][0]
       const el = renderSheet(() => {})
@@ -111,7 +111,7 @@ describe('TodayGoalRingCard', () => {
       useStore.setState({
         S: {
           routines: [{ id: 'r1', name: 'Workout 1' }],
-          week: { 0: 'r1' }, // Day 0 is Sunday, today is not Sunday
+          week: {},
           workouts: [],
           goals: {},
         },
@@ -124,7 +124,7 @@ describe('TodayGoalRingCard', () => {
   })
 
   it('strictly displays only the 4 main items even if sleep and custom habits exist', () => {
-    const today = new Date().toISOString().slice(0, 10)
+    const today = todayISO()
     act(() => {
       useStore.setState({
         S: {

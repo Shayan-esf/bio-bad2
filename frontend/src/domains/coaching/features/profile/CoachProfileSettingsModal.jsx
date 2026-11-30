@@ -1,6 +1,8 @@
 import { useMemo, useState, useEffect } from 'react'
 import Icon from '@shared/ui/Icon.jsx'
 import { api } from '@shared/api/api.js'
+import { useStore } from '@store/core/useStore.js'
+import { profileOf } from '@shared/lib/profile/profile-model.js'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import {
   certificatesToText,
@@ -23,14 +25,21 @@ import { PRODUCT_CATEGORIES } from './constants/coach-profile-constants.js'
 
 export { PRODUCT_CATEGORIES }
 
-export default function CoachProfileSettingsModal({
+export default function CoachProfileSettingsModal(props) {
+  if (!props.isOpen || !props.coach) return null
+  return <CoachProfileSettingsModalContent {...props} />
+}
+
+function CoachProfileSettingsModalContent({
   coach,
   isOpen,
   onClose,
   onCoachUpdated,
   toast,
 }) {
-  if (!isOpen || !coach) return null
+  const S = useStore(s => s.S)
+  const user = useStore(s => s.user)
+  const accountPhotoUrl = profileOf(S, user).photoUrl || user?.photoUrl || user?.avatarUrl || ''
 
   // Active Tab: 'profile' | 'packages' | 'honors' | 'history'
   const [activeTab, setActiveTab] = useState('profile')
@@ -49,7 +58,7 @@ export default function CoachProfileSettingsModal({
   const [tiktok, setTiktok] = useState(coach.tiktok || '')
 
   // Profile Fields
-  const [photoUrl, setPhotoUrl] = useState(coach.photoUrl || coach.avatarUrl || '')
+  const [photoUrl, setPhotoUrl] = useState(coach.photoUrl || coach.avatarUrl || accountPhotoUrl)
   const [cardPhotoUrl, setCardPhotoUrl] = useState(coach.cardPhotoUrl || '')
   const [experienceYears, setExperienceYears] = useState(coach.experienceYears ?? '')
   const [classesCount, setClassesCount] = useState(coach.classesCount ?? '')

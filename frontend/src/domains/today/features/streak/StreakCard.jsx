@@ -62,17 +62,17 @@ export default function StreakCard({ S, today = new Date(), plannedPerWeek = 0 }
 
           {/* Freeze Shield Badge */}
           <div className="flex items-center gap-1.5 shrink-0">
-            <span
+            {sessionStreak > 0 && <span
               className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl text-[10.5px] font-black bg-cyan-500/10 text-cyan-700 dark:text-cyan-300 border border-cyan-500/20 shadow-2xs"
-              title={isFa ? 'سپر فریز استریک این ماه' : t('Monthly streak freeze')}
+              title={isFa ? 'فریز پیوستگی' : t('Streak freeze')}
             >
               <Icon name="shield" style={{ fontSize: 11 }} className="text-cyan-500" />
               <span>
                 {isFa
-                  ? `${toPersianDigits(freezesRemainingThisMonth)} فریز فعال`
+                  ? `${toPersianDigits(freezesRemainingThisMonth)} فریز باقی‌مانده`
                   : `${freezesRemainingThisMonth} freeze left`}
               </span>
-            </span>
+            </span>}
 
             <span className="w-6 h-6 rounded-lg bg-[var(--surface-2)] flex items-center justify-center text-[var(--label-3)] group-hover:text-[var(--label)] transition-colors">
               <Icon name="chevronLeft" style={{ fontSize: 11 }} />
@@ -105,7 +105,7 @@ export default function StreakCard({ S, today = new Date(), plannedPerWeek = 0 }
                 </span>
               ) : sessionStreak === 0 && streakMonths === 0 ? (
                 <span className="text-[10px] font-bold text-[var(--label-3)] bg-[var(--surface-3)] px-2 py-0.5 rounded-full me-1 border border-black/5 dark:border-white/5">
-                  {isFa ? 'شروع نشده' : 'Not started'}
+                  {isFa ? 'شما هنوز جلسات پیوسته شروع نکردین' : 'Not started'}
                 </span>
               ) : null}
             </div>

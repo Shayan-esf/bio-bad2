@@ -2,6 +2,7 @@ import { useState, useMemo } from 'react'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import Icon from '@shared/ui/Icon.jsx'
+import { HEALTH_WEEK_AXIS, HEALTH_WEEK_TICKS_FA, healthWeekDates } from '../../lib/health-week.js'
 import { BiometricTimelineChart } from '@shared/ui/charts/index.js'
 import { generatePeriodOxygenData } from '../../lib/oxygen/oxygen-helper.js'
 
@@ -13,6 +14,7 @@ import { generatePeriodOxygenData } from '../../lib/oxygen/oxygen-helper.js'
 export default function OxygenVariationCard({
   lastCalculatedTime = '۱۲:۴۵',
   backendSummaries = null,
+  selectedDate,
   sample = true,
   hasData = true,
 }) {
@@ -32,16 +34,20 @@ export default function OxygenVariationCard({
     }
   }, [selectedPeriod])
 
+  const calendarWeek = isFa && !sample && selectedDate && intervalKey === 'weekly'
   // Derive series: prioritize real backend summaries if enough exist, else realistic biometric variation
   const chartData = useMemo(() => {
     if (!hasData) return []
     if (sample) return generatePeriodOxygenData(intervalKey, isNightMode)
     const days = { weekly: 7, monthly: 30, sixMonths: 180 }[intervalKey]
-    return (backendSummaries ?? []).slice(-days).flatMap(summary => {
+    const dates = calendarWeek ? healthWeekDates(selectedDate) : null
+    return (backendSummaries ?? []).filter(summary => dates || !selectedDate || summary.date <= selectedDate).slice(-days).flatMap(summary => {
+      const hour = dates?.indexOf(summary.date)
+      if (hour === -1) return []
       const value = isNightMode ? summary.minNightSpo2 : summary.oxygenSaturation ?? summary.spo2
-      return value > 0 && value <= 100 && summary.date ? [{ label: summary.date.slice(5), value: Number(value) }] : []
+      return value > 0 && value <= 100 && summary.date ? [{ label: summary.date.slice(5), value: Number(value), hour }] : []
     })
-  }, [backendSummaries, intervalKey, isNightMode, hasData, sample])
+  }, [backendSummaries, intervalKey, isNightMode, hasData, sample, selectedDate, calendarWeek])
 
   const averageSubtitle = useMemo(() => {
     if (isNightMode) {
@@ -191,7 +197,10 @@ export default function OxygenVariationCard({
           baseline={{ value: 95, label: '۹۵٪', dashed: true, color: '#9E9E9E' }}
           lineColor="#41B0F1"
           gradientId="variationGradient"
-          xTicks={xTicks}
+          xTicks={calendarWeek ? HEALTH_WEEK_TICKS_FA : xTicks}
+          xDomain={calendarWeek ? HEALTH_WEEK_AXIS : undefined}
+          scrollable={calendarWeek ? false : undefined}
+          reverseXAxis={isFa && (intervalKey === 'weekly' || intervalKey === 'monthly')}
           selectedPoint={selectedPoint}
           onPointSelect={setSelectedPoint}
           height={145}

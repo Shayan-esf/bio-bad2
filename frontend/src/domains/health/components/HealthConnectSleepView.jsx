@@ -1,4 +1,5 @@
 import React, { useState, useMemo, useEffect } from 'react'
+import { healthWeekDates } from '../lib/health-week.js'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { useStore } from '@store/core/useStore.js'
 import { useUI } from '@store/ui/useUI.js'
@@ -24,6 +25,7 @@ import {
   SleepWeekCalendarStrip,
 } from '../features/sleep-details/index.js'
 import { calculateSleepScore } from '../model/health-telemetry-adapter.js'
+import HealthConnectReadings from './HealthConnectReadings.jsx'
 import { fetchHealthDetailRecords } from '../platform/health-detail-data.js'
 import {
   getProviderStatus,
@@ -84,11 +86,12 @@ export default function HealthConnectSleepView() {
     let mounted = true
     setLoading(true)
     setFetchError(false)
+    setRecordsData(null)
 
     Promise.all([
       getProviderStatus().catch(() => ({ status: 'unsupported', granted: false })),
       loadHealthConfig().catch(() => ({ on: false, written: {}, at: 0 })),
-      fetchHealthDetailRecords({ date: currentIso, type: 'sleep', limit: 70, historyDays: 7 }).catch(() => null),
+      fetchHealthDetailRecords({ date: currentIso, type: 'sleep', limit: 70, historyDays: 7, historyThrough: isFa ? healthWeekDates(currentIso)[6] : undefined, force: reloadCounter > 0 }).catch(() => null),
     ]).then(([st, cfg, recs]) => {
       if (!mounted) return
       setProviderStatus(st || { status: 'unsupported', granted: false })
@@ -101,7 +104,7 @@ export default function HealthConnectSleepView() {
       if (mounted) setLoading(false)
     })
     return () => { mounted = false }
-  }, [currentIso, reloadCounter])
+  }, [currentIso, reloadCounter, isFa])
 
   // 2. Health Connect Manual Sync
   const handleManualSync = () => setReloadCounter(count => count + 1)
@@ -200,6 +203,8 @@ export default function HealthConnectSleepView() {
       restingBpm: rec.restingBpm ?? null,
       hrvMs: rec.hrvMs ?? null,
       spo2: rec.spo2 ?? null,
+      sleepBpm: rec.sleepBpm ?? null,
+      respiratoryRate: rec.respiratoryRate ?? null,
       stages: rec.stages || null,
     }
   }, [effectiveMode, recordsData, currentIso])
@@ -218,6 +223,8 @@ export default function HealthConnectSleepView() {
     restingBpm,
     hrvMs,
     spo2,
+    sleepBpm,
+    respiratoryRate,
     stages,
   } = sleepData
 
@@ -402,15 +409,23 @@ export default function HealthConnectSleepView() {
         hasData={hasData}
       />}
 
-      {effectiveMode === 'live' && hasData && (restingBpm != null || hrvMs != null || spo2 != null) && (
+      {effectiveMode === 'live' && hasData && (restingBpm != null || hrvMs != null || spo2 != null || sleepBpm != null || respiratoryRate != null) && (
         <section className="card space-y-2 p-4">
           <h3 className="font-semibold">{isFa ? 'اندازه‌گیری‌ها در زمان خواب' : 'Readings during sleep'}</h3>
           <dl className="space-y-1">
             {restingBpm != null && <div className="flex justify-between"><dt>{isFa ? 'ضربان استراحت' : 'Resting heart rate'}</dt><dd>{restingBpm} bpm</dd></div>}
+            {sleepBpm != null && <div className="flex justify-between"><dt>{isFa ? 'آخرین نبض ثبت‌شده در خواب' : 'Latest pulse during sleep'}</dt><dd>{sleepBpm} bpm</dd></div>}
+            {respiratoryRate != null && <div className="flex justify-between"><dt>{isFa ? 'آخرین نرخ تنفس ثبت‌شده در خواب' : 'Latest respiratory rate during sleep'}</dt><dd>{respiratoryRate} {isFa ? 'نفس در دقیقه' : 'breaths/min'}</dd></div>}
             {hrvMs != null && <div className="flex justify-between"><dt>HRV</dt><dd>{hrvMs} ms</dd></div>}
             {spo2 != null && <div className="flex justify-between"><dt>SpO₂</dt><dd>{spo2}%</dd></div>}
           </dl>
         </section>
+      )}
+
+      {effectiveMode === 'live' && (
+        <HealthConnectReadings key={currentIso} isFa={isFa} title={isFa ? 'بازه‌های ثبت‌شدهٔ خواب' : 'Recorded sleep sessions'}
+          records={recordsData?.records[0]?.sessions}
+          fields={ [['durationMinutes', 'مدت خواب', 'Asleep', isFa ? 'دقیقه' : 'min']] } />
       )}
 
       {/* 12. 7-Day Sleep Stage Stacked Trends Chart */}

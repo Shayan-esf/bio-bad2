@@ -1,3 +1,4 @@
+import { publicMediaUrl } from '@shared/api/public-media-url.js'
 import { useEffect, useMemo, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { useStore } from '@store/core/useStore.js'
@@ -34,13 +35,15 @@ export function useCoachProfile({}) {
     setPhotoBroken(false)
     ;(async () => {
       try {
-        const res = await api(`/api/coaches/${encodeURIComponent(id)}`)
+        const res = await api(`/api/coaches/${encodeURIComponent(id)}`, { cache: 'no-store' })
         if (!alive) return
         if (res?.coach) {
           const def = DEFAULT_COACHES.find(d => d.id === res.coach.id)
           setCoach({
             ...def,
             ...res.coach,
+            photoUrl: publicMediaUrl(res.coach.photoUrl ?? def?.photoUrl),
+            cardPhotoUrl: publicMediaUrl(res.coach.cardPhotoUrl ?? def?.cardPhotoUrl),
             // A missing key means the record predates galleries, so the demo gallery still
             // renders. An explicitly empty array means the coach/admin cleared it.
             gallery: Array.isArray(res.coach.gallery) ? res.coach.gallery : (def?.gallery || []),

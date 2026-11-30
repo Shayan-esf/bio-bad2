@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { weekStartOf, todayISO } from '@shared/lib/i18n/format.js'
 import { getLang, baseLang } from '@shared/lib/i18n/i18n.js'
 import { weeklyWeights } from '../../../workout/lib/history/bodyweight.js'
@@ -31,10 +31,6 @@ function coordsToSmoothPath(coords) {
 }
 
 export default function TodayWeightCard({ S, nav }) {
-  if (S?.showWeightCard === false) {
-    return null
-  }
-
   const [activePointIdx, setActivePointIdx] = useState(null)
   const isFa = baseLang(getLang()) === 'fa'
   const list = S?.bodyweight || []
@@ -43,16 +39,25 @@ export default function TodayWeightCard({ S, nav }) {
   const targetW = S?.targetW ? Number(S.targetW) : null
   const today = todayISO()
 
-  if (!hasData) {
-    return (
-      <WeightEmptyState
-        isFa={isFa}
-        targetW={targetW}
-        unit={unit}
-        nav={nav}
-      />
-    )
-  }
+  const showWeightCard = S?.showWeightCard !== false
+  const plotRef = useRef(null)
+  const [plotWidth, setPlotWidth] = useState(360)
+
+  useLayoutEffect(() => {
+    const plot = plotRef.current
+    if (!plot) return
+
+    const resize = () => {
+      if (plot.clientWidth > 0) setPlotWidth(plot.clientWidth)
+    }
+    resize()
+    if (typeof ResizeObserver === 'undefined') return
+
+    const observer = new ResizeObserver(resize)
+    observer.observe(plot)
+    return () => observer.disconnect()
+  }, [hasData, showWeightCard])
+
 
   // Latest and Previous entries
   const latest = hasData ? list[list.length - 1] : null
@@ -80,9 +85,9 @@ export default function TodayWeightCard({ S, nav }) {
   const chart = useMemo(() => {
     if (!list.length) return null
 
-    const width = 360
-    const height = 128
-    const pad = { top: 26, bottom: 24, left: 34, right: 28 }
+    const width = Math.max(100, plotWidth)
+    const height = 124
+    const pad = { top: 20, bottom: 18, left: 34, right: 10 }
     const plotW = width - pad.left - pad.right
     const plotH = height - pad.top - pad.bottom
 
@@ -165,7 +170,20 @@ export default function TodayWeightCard({ S, nav }) {
       windowDelta,
       pts,
     }
-  }, [list, targetW])
+  }, [list, targetW, plotWidth])
+
+  if (!showWeightCard) return null
+
+  if (!hasData) {
+    return (
+      <WeightEmptyState
+        isFa={isFa}
+        targetW={targetW}
+        unit={unit}
+        nav={nav}
+      />
+    )
+  }
 
   return (
     <section className="card card-energy rounded-3xl bg-[var(--surface)] border border-amber-500/20 dark:border-amber-400/15 !p-3.5 sm:!p-4 flex flex-col gap-3 transition-all shadow-sm overflow-hidden relative">
@@ -186,6 +204,7 @@ export default function TodayWeightCard({ S, nav }) {
       {chart ? (
         <WeightSparklineChart
           chart={chart}
+          plotRef={plotRef}
           isFa={isFa}
           unit={unit}
           targetW={targetW}

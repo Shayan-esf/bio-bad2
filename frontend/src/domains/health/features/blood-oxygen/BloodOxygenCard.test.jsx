@@ -36,7 +36,7 @@ describe('BloodOxygenCard', () => {
     const text = host.textContent
     expect(text).toContain('۹۹') // spo2
     expect(text).toContain('۹۶') // min night spo2
-    expect(text).toContain('اشباع بهینه و عالی')
+    expect(text).not.toContain('ارزیابی ریوی')
     expect(text).toContain('کمینه شب')
   })
 

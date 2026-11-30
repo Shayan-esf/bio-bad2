@@ -307,9 +307,12 @@ export function clearGhostCoach() {
  */
 export function isCoachUser(user, S) {
   if (!user && !S) return false
+  const roles = Array.isArray(user?.roles) ? user.roles : []
+  const role = String(user?.role || '').toLowerCase()
   return Boolean(
-    user?.role === 'coach' ||
-    user?.role === 'trainer' ||
+    role === 'coach' ||
+    role === 'trainer' ||
+    roles.some(value => ['coach', 'trainer'].includes(String(value?.id || value?.name || value).toLowerCase())) ||
     user?.isCoach ||
     user?.coachId ||
     user?.tier === 'coach' ||

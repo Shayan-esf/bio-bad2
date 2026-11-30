@@ -2,13 +2,16 @@ import { useState, useMemo, useEffect } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { useStore } from '@store/core/useStore.js'
 import { useUI } from '@store/ui/useUI.js'
-import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
+import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import { todayISO } from '@shared/lib/i18n/format.js'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
+import { FOOD_DATABASE } from '@shared/lib/nutrition/calorie-dataset.js'
 import PageHeader from '@shared/ui/PageHeader.jsx'
 import Icon from '@shared/ui/Icon.jsx'
 import {
   calcDailyProteinTarget,
+  addNutritionEntry,
+  DEFAULT_NUTRITION_PRESETS,
   getNutritionDayLog,
   removeNutritionEntry,
   toggleVitaminLog,
@@ -28,8 +31,17 @@ import {
 import AchievementBadgesCard from '@domains/badges/components/AchievementBadgesCard.jsx'
 import { evaluateNutritionBadges } from '@domains/badges/lib/badges-model.js'
 import DateStrip from '@shared/ui/DateStrip.jsx'
-import { NutritionShareDialog, NutritionInfoDialog } from '@domains/nutrition/index.js'
+import {
+  NutritionShareDialog,
+  NutritionInfoDialog,
+  getTodayTemptationLogs,
+  calcTodayScore,
+} from '@domains/nutrition/index.js'
 import NutritionBlogCard from './nutrition/NutritionBlogCard.jsx'
+import NutritionQuickAdd from './nutrition/NutritionQuickAdd.jsx'
+
+const QUICK_ADD_IDS = ['whey', 'eggs', 'chicken', 'yogurt_greek']
+const greekYogurt = FOOD_DATABASE.find(food => food.id === 'yogurt_greek')
 
 export default function NutritionView() {
   const isFa = baseLang(getLang()) === 'fa'
@@ -65,6 +77,19 @@ export default function NutritionView() {
   const targetCreatine = targets.creatineTarget || 5
   const activeVitamins = targets.activeVitamins || ['vit_d3', 'zinc', 'omega3', 'multivitamin']
   const activeMedicalSupplements = targets.activeMedicalSupplements || []
+  const quickAddPresets = QUICK_ADD_IDS.map(id => S?.nutrition?.presets?.find(preset => preset.id === id)
+    ?? DEFAULT_NUTRITION_PRESETS.find(preset => preset.id === id)
+    ?? {
+      id: greekYogurt.id,
+      foodId: greekYogurt.id,
+      title: isFa ? 'ماست یونانی (۱۰۰ گرم)' : 'Greek yogurt (100 g)',
+      type: 'protein',
+      amount: 100,
+      unit: isFa ? 'گرم' : 'g',
+      proteinGrams: greekYogurt.proteinPer100g,
+      icon: 'cup',
+      tone: 'mint',
+    })
 
   const dayLog = useMemo(() => {
     return getNutritionDayLog(S, selectedIso)
@@ -105,7 +130,19 @@ export default function NutritionView() {
     [S, selectedIso]
   )
 
+  const todayTemptationScore = useMemo(() => {
+    const todayLogs = getTodayTemptationLogs(S?.temptations?.logs, today)
+    return calcTodayScore(todayLogs)
+  }, [S?.temptations?.logs, today])
+
   // Handlers
+  const handleQuickAdd = entry => {
+    update(s => {
+      s.nutrition = addNutritionEntry(s.nutrition, selectedIso, entry)
+    })
+    toast(isFa ? 'مصرف ثبت شد' : 'Intake logged')
+  }
+
   const handleToggleVitamin = vId => {
     update(s => {
       s.nutrition = toggleVitaminLog(s.nutrition, selectedIso, vId)
@@ -229,6 +266,8 @@ export default function NutritionView() {
             />
           </div>
 
+          <NutritionQuickAdd key={selectedIso} isFa={isFa} presets={quickAddPresets} onAdd={handleQuickAdd} />
+
           <NutritionHeroGauge
             targetProtein={targetProtein}
             targetCreatine={targetCreatine}
@@ -264,6 +303,27 @@ export default function NutritionView() {
             onUntickVitamin={handleToggleVitamin}
           />
 
+          {/* Quick Access Card: Temptations Resistance Tracker */}
+          <div
+            onClick={() => nav('/temptations')}
+            className="mb-4 flex cursor-pointer items-center justify-between rounded-2xl border border-teal-500/20 bg-teal-50/50 p-4 transition-all duration-150 hover:bg-teal-50 active:scale-[0.99] dark:border-teal-500/20 dark:bg-teal-950/20 dark:hover:bg-teal-950/30"
+          >
+            <div className="flex items-center gap-3">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-teal-500 text-white shadow-xs">
+                <Icon name="shieldCheck" size={20} />
+              </div>
+              <div>
+                <h3 className="text-sm font-black text-slate-800 dark:text-slate-100">
+                  خوشمزه‌های وسوسه‌انگیز
+                </h3>
+                <p className="text-xs font-semibold text-teal-700 dark:text-teal-300">
+                  ثبت مقاومت در برابر هوس‌های غذایی • {toPersianDigits(todayTemptationScore)} / {toPersianDigits(60)} امتیاز امروز
+                </p>
+              </div>
+            </div>
+            <Icon name="chevronLeft" className="text-slate-400 dark:text-slate-500" size={18} />
+          </div>
+
           {/* Educational & Blog Carousel */}
           <NutritionBlogCard />
         </>
@@ -291,9 +351,9 @@ export default function NutritionView() {
       <NutritionShareDialog
         isOpen={showShareDialog}
         onClose={() => setShowShareDialog(false)}
-        totalProtein={dayLog.totalProtein || 0}
+        totalProtein={dayLog.protein}
         targetProtein={targetProtein || 160}
-        creatineTotal={dayLog.creatineTotal || 0}
+        creatineTotal={dayLog.creatine}
         targetCreatine={targetCreatine || 5}
         vitaminsCount={dayLog.vitamins?.length || 0}
         onCopySuccess={msg => toast?.(msg)}

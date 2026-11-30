@@ -1,8 +1,9 @@
 import React, { useState, useMemo } from 'react'
-import { toPersianDigits, getPersianDate } from '@shared/lib/i18n/persian-date.js'
+import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import { todayISO, isoOf } from '@shared/lib/i18n/format.js'
 import Icon from '@shared/ui/Icon.jsx'
+import { healthWeekDates } from '../../lib/health-week.js'
 
 /**
  * 4 Delband Polysomnography Sleep Stage Colors (top-to-bottom):
@@ -57,17 +58,19 @@ export default function SleepWeeklyStagesChart({
 }) {
   const isFa = baseLang(getLang()) === 'fa'
   const [period, setPeriod] = useState('week') // 'week' | 'month' | 'sixMonths'
-  const [selectedIndex, setSelectedIndex] = useState(6) // Default to latest day/period
+  const [selectedIndex, setSelectedIndex] = useState(null)
+  const [selectedIso, setSelectedIso] = useState(null)
 
-  // Build 7-day rolling data synced with store logs or calibrated fallbacks
+  // Use calendar weeks for Persian and rolling weeks for other languages.
   const weeklyDays = useMemo(() => {
     const list = []
     const now = history ? new Date(`${currentIso}T12:00:00`) : new Date()
     const sleepLogs = S?.sleep?.logs || []
 
-    for (let i = 6; i >= 0; i--) {
-      const d = new Date(now)
-      d.setDate(now.getDate() - i)
+    const dates = isFa ? healthWeekDates(currentIso) : null
+    for (let index = 0; index < 7; index++) {
+      const d = dates ? new Date(`${dates[index]}T12:00:00`) : new Date(now)
+      if (!dates) d.setDate(now.getDate() - 6 + index)
       const iso = isoOf(d)
       const jsDay = d.getDay()
       const faDayIdx = (jsDay + 1) % 7
@@ -75,7 +78,7 @@ export default function SleepWeeklyStagesChart({
 
       // Check for real data in store
       const entry = history ? history[iso] : sleepLogs.find(l => (l.date || l.dateKey) === iso)
-      const fallback = history ? {} : WEEKLY_REFERENCE_DATA[6 - i]
+      const fallback = history ? {} : WEEKLY_REFERENCE_DATA[index]
 
       const durMins = entry?.durationMinutes ?? entry?.sleepMinutes ?? fallback.durMins ?? 0
       const deepM = entry?.deepMinutes ?? fallback.deepM ?? 0
@@ -141,7 +144,10 @@ export default function SleepWeeklyStagesChart({
     return weeklyDays
   }, [period, isFa, weeklyDays, history])
 
-  const safeIndex = Math.min(selectedIndex, chartColumns.length - 1)
+  const weekIndex = weeklyDays.findIndex(day => day.iso === (onSelectDay ? currentIso : selectedIso ?? currentIso))
+  const safeIndex = period === 'week' && weekIndex >= 0
+    ? weekIndex
+    : Math.min(selectedIndex ?? chartColumns.length - 1, chartColumns.length - 1)
   const activeColumn = chartColumns[safeIndex] || chartColumns[chartColumns.length - 1]
 
   // Average duration
@@ -176,7 +182,7 @@ export default function SleepWeeklyStagesChart({
         <div className="flex items-center p-1 rounded-2xl bg-[var(--surface-2)] gap-1">
           <button
             type="button"
-            onClick={() => { setPeriod('week'); setSelectedIndex(weeklyDays.length - 1) }}
+            onClick={() => { setPeriod('week'); setSelectedIndex(null) }}
             className={`px-2.5 py-1 rounded-xl text-[11px] font-extrabold cursor-pointer transition-all ${
               period === 'week'
                 ? 'bg-white dark:bg-slate-800 text-purple-600 dark:text-purple-400 shadow-2xs'
@@ -224,18 +230,21 @@ export default function SleepWeeklyStagesChart({
         </div>
       ) : (
         <>
-          {/* 2. Delband Stacked Column Stages Canvas (LTR time flow) */}
-          <div className="h-[148px] w-full pt-2 pb-2 px-1 flex items-end justify-between border-b border-black/[0.05] dark:border-white/[0.06]" dir="ltr">
+          {/* 2. Delband Stacked Column Stages Canvas */}
+          <div className="h-[148px] w-full pt-2 pb-2 px-1 flex items-end justify-between border-b border-black/[0.05] dark:border-white/[0.06]" dir={isFa && period !== 'sixMonths' ? 'rtl' : 'ltr'}>
         {chartColumns.map((col, index) => {
-          const isSelected = selectedIndex === index
-          const isDimmed = selectedIndex != null && selectedIndex !== index
+          const isSelected = safeIndex === index
+          const isDimmed = safeIndex !== index
 
           return (
             <div
               key={col.label + index}
               onClick={() => {
                 setSelectedIndex(index)
-                if (col.iso && onSelectDay) onSelectDay(col.iso)
+                if (col.iso) {
+                  setSelectedIso(col.iso)
+                  onSelectDay?.(col.iso)
+                }
               }}
               className="flex-1 flex flex-col items-center justify-end h-full cursor-pointer group"
             >

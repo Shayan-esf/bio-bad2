@@ -1,3 +1,4 @@
+import { publicMediaUrl } from '@shared/api/public-media-url.js'
 import React, { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
@@ -503,7 +504,7 @@ export default function ThirtyDayChallengePresentation({ challenge, onJoin, clos
               >
                 <Icon name="chevronRight" style={{ fontSize: 14 }} />
               </button>
-              <img src={challenge.image} alt="" className="h-9 w-9 shrink-0 rounded-xl object-cover" />
+              <img src={publicMediaUrl(challenge.image)} alt="" className="h-9 w-9 shrink-0 rounded-xl object-cover" />
               <span className="min-w-0 flex-1 truncate text-[12px] font-black text-[var(--label)]">{challenge.title}</span>
               <button
                 type="button"
@@ -524,8 +525,8 @@ export default function ThirtyDayChallengePresentation({ challenge, onJoin, clos
           {showVideo ? (
             <video
               ref={videoRef}
-              src={videoSrc}
-              poster={challenge.image || undefined}
+              src={publicMediaUrl(videoSrc)}
+              poster={publicMediaUrl(challenge.image || undefined)}
               autoPlay
               muted={muted}
               loop
@@ -535,7 +536,7 @@ export default function ThirtyDayChallengePresentation({ challenge, onJoin, clos
             />
           ) : (
             <motion.img
-              src={challenge.image}
+              src={publicMediaUrl(challenge.image)}
               alt={challenge.title}
               initial={{ scale: 1.06 }}
               animate={{ scale: [1.06, 1.14, 1.06] }}

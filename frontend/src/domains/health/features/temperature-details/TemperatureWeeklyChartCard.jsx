@@ -192,6 +192,7 @@ export default function TemperatureWeeklyChartCard({
             showDots={true}
             pulseLastPoint={true}
             xTicks={xTicks}
+            reverseXAxis={isFa && (activeInterval === 'weekly' || activeInterval === 'monthly')}
             selectedPoint={selectedPoint}
             onPointSelect={setSelectedPoint}
             height={155}

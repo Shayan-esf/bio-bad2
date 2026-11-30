@@ -74,6 +74,7 @@ export default function ExerciseFilterBar({
   const S = useStore(s => s.S)
   const [showAllBps, setShowAllBps] = useState(false)
   const [showAllEqs, setShowAllEqs] = useState(false)
+  const [showEquipmentFilters, setShowEquipmentFilters] = useState(false)
 
   useEffect(() => {
     if (searchOpen) {
@@ -189,18 +190,18 @@ export default function ExerciseFilterBar({
       </div>
 
       {/* Tools Row: Unified, Cohesive Action Buttons with Matching Height & Styling */}
-      <div className="flex items-center gap-2 w-full overflow-x-auto no-scrollbar py-0.5" dir={isFa ? 'rtl' : 'ltr'}>
+      <div className="flex items-center gap-2 w-full py-0.5" dir={isFa ? 'rtl' : 'ltr'}>
         {/* Anatomy Button (Hero Action: Vibrant primary button with matching icon) */}
         <button
           type="button"
           onClick={onOpenMuscles}
-          className="shrink-0 flex-none h-10 px-4 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white active:scale-95 transition-all duration-200 cursor-pointer flex items-center gap-2 shadow-sm shadow-blue-500/25 border-0 group"
+          className="min-w-0 flex-1 h-11 px-3.5 sm:px-4 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white active:scale-[0.98] transition-all duration-200 cursor-pointer flex items-center justify-center gap-2 shadow-md shadow-blue-500/20 border-0 group"
           aria-label={t('By muscle')}
         >
-          <span className="w-6.5 h-6.5 rounded-lg bg-white/20 text-white flex items-center justify-center shrink-0">
-            <Icon name="figureStrength" style={{ fontSize: 13.5 }} />
+          <span className="w-7 h-7 rounded-lg bg-white/20 text-white flex items-center justify-center shrink-0">
+            <Icon name="figureStrength" style={{ fontSize: 15 }} />
           </span>
-          <span className="font-black text-xs whitespace-nowrap text-white">
+          <span className="font-black text-xs sm:text-[13px] whitespace-nowrap text-white">
             {isFa ? 'آناتومی عضلات' : t('By muscle')}
           </span>
         </button>
@@ -208,7 +209,7 @@ export default function ExerciseFilterBar({
         
 
         {/* View Mode Grid/List Toggle */}
-        <div className="shrink-0 flex-none">
+        <div className="shrink-0">
           <ExerciseViewToggle />
         </div>
 
@@ -216,7 +217,7 @@ export default function ExerciseFilterBar({
         <button
           type="button"
           aria-pressed={onlyFavs}
-          className={`shrink-0 flex-none h-10 w-10 rounded-xl border transition-all duration-200 active:scale-95 cursor-pointer flex items-center justify-center ${
+          className={`shrink-0 h-9 w-9 sm:h-10 sm:w-10 rounded-xl border transition-all duration-200 active:scale-95 cursor-pointer flex items-center justify-center ${
             onlyFavs
               ? 'bg-black text-white dark:bg-white dark:text-black border-black dark:border-white shadow-xs'
               : 'bg-white dark:bg-[var(--surface-2)] hover:bg-neutral-50 dark:hover:bg-[var(--surface-3)] border-black/10 dark:border-white/10 text-[var(--label)] shadow-2xs'
@@ -231,7 +232,7 @@ export default function ExerciseFilterBar({
         {/* Advanced Filter Sheet Trigger Button (Prominent & Clear) */}
         <button
           type="button"
-          className={`shrink-0 flex-none h-10 px-3.5 rounded-xl border transition-all duration-200 active:scale-95 cursor-pointer flex items-center justify-center gap-1.5 ${
+          className={`relative shrink-0 h-9 w-9 sm:h-10 sm:w-10 rounded-xl border transition-all duration-200 active:scale-95 cursor-pointer flex items-center justify-center ${
             activeFilterCount > 0
               ? 'bg-black text-white dark:bg-white dark:text-black border-black dark:border-white shadow-xs font-bold'
               : 'bg-white dark:bg-[var(--surface-2)] hover:bg-neutral-50 dark:hover:bg-[var(--surface-3)] border-black/10 dark:border-white/10 text-[var(--label)] shadow-2xs'
@@ -244,9 +245,8 @@ export default function ExerciseFilterBar({
           aria-label={t('Filter')}
         >
           <Icon name="filter" style={{ fontSize: 14 }} />
-          <span className="text-xs font-extrabold">{isFa ? 'فیلتر' : t('Filter')}</span>
           {activeFilterCount > 0 && (
-            <span className="min-w-[17px] h-[17px] px-1 rounded-full bg-white dark:bg-black text-black dark:text-white text-[10px] font-black flex items-center justify-center shadow-xs">
+            <span className="absolute -top-1 -end-1 min-w-[17px] h-[17px] px-1 rounded-full bg-blue-600 text-white text-[10px] font-black flex items-center justify-center shadow-xs ring-2 ring-[var(--surface-card)]">
               {isFa ? toPersianDigits(activeFilterCount) : activeFilterCount}
             </span>
           )}
@@ -458,8 +458,28 @@ export default function ExerciseFilterBar({
         </div>
       </div>
 
-      {/* Equipment Horizontal Scrollable Strip (clean and focused) */}
-      <div className="chips w-full overflow-hidden eq-chips" ref={eqStrip}>
+      <button
+        type="button"
+        aria-expanded={showEquipmentFilters}
+        onClick={() => setShowEquipmentFilters(value => !value)}
+        className={`self-start inline-flex items-center gap-2 px-3 py-1.5 rounded-xl text-[11px] font-bold transition-colors cursor-pointer border ${
+          effectiveSelectedEqs.length
+            ? 'bg-blue-500/10 text-blue-700 dark:text-blue-300 border-blue-500/20'
+            : 'bg-[var(--surface-2)] text-[var(--label-2)] border-black/5 dark:border-white/10 hover:bg-[var(--surface-3)]'
+        }`}
+      >
+        <Icon name={equipmentIcon('dumbbell')} style={{ fontSize: 13 }} />
+        <span>{isFa ? 'تجهیزات' : t('Equipment')}</span>
+        {effectiveSelectedEqs.length > 0 && (
+          <span className="min-w-[17px] h-[17px] px-1 rounded-full bg-blue-600 text-white text-[10px] font-black flex items-center justify-center">
+            {isFa ? toPersianDigits(effectiveSelectedEqs.length) : effectiveSelectedEqs.length}
+          </span>
+        )}
+        <Icon name={showEquipmentFilters ? 'chevronUp' : 'chevronDown'} style={{ fontSize: 11 }} />
+      </button>
+
+      {/* Equipment filters stay tucked away until requested. */}
+      {showEquipmentFilters && <div className="chips w-full overflow-hidden eq-chips" ref={eqStrip}>
         <div className="flex items-center gap-2 overflow-x-auto no-scrollbar py-1 w-full scroll-smooth whitespace-nowrap">
           <button
             type="button"
@@ -518,7 +538,7 @@ export default function ExerciseFilterBar({
             </button>
           )}
         </div>
-      </div>
+      </div>}
     </div>
   )
 }

@@ -18,7 +18,7 @@ import {
   downsampleHeartRate
 } from './health-connect.js'
 import { syncHealthTelemetry } from './health-api.js'
-import { byMeasurementTime, healthDayRange, healthRecordDate, recordTime, sleepSessionMetrics } from '../model/provider-records.js'
+import { byMeasurementTime, healthDayRange, healthRecordDate, recordTime, sleepDays, sleepSessionMetrics } from '../model/provider-records.js'
 import { exerciseNameFor } from '@shared/lib/i18n/i18n-core.js'
 import { EXIDX } from '@domains/exercises/lib/exercises.js'
 import { speedUnitOf } from '@domains/workout/lib/progression/speed.js'
@@ -161,7 +161,14 @@ export async function enableHealth(S) {
   if (!p) return { ok: false, reason: 'unsupported' }
   const st = await p.HC.status().catch(() => ({ status: 'unsupported' }))
   if (st.status !== 'available') return { ok: false, reason: st.status }
-  const permissions = (st.granted || st.readGranted) && st.readGranted !== false
+  const requiredReadPermissions = [
+    'android.permission.health.READ_STEPS',
+    'android.permission.health.READ_OXYGEN_SATURATION',
+  ]
+  if (st.skinTemperatureSupported !== false) requiredReadPermissions.push('android.permission.health.READ_SKIN_TEMPERATURE')
+  const lacksRequestedMetric = Array.isArray(st.grantedPermissions)
+    && requiredReadPermissions.some(permission => !st.grantedPermissions.includes(permission))
+  const permissions = (st.granted || st.readGranted) && st.readGranted !== false && !lacksRequestedMetric
     ? st
     : await p.HC.requestPermissions().catch(() => st)
   if (!permissions.granted && !permissions.readGranted) return { ok: false, reason: 'denied' }
@@ -215,7 +222,7 @@ export function initHealthSync(getState) {
 /**
  * Reads detailed biometric records (sleep, resting HR, HRV) from Health Connect.
  */
-export async function readHealthVitals({ startTime = Date.now() - 7 * 86400000, endTime = Date.now(), fields } = {}) {
+export async function readHealthVitals({ startTime = Date.now() - 7 * 86400000, endTime = Date.now(), fields, strict = false } = {}) {
   const p = await plugin()
   if (!p) return {
     sleep: [], heartRate: [], restingHeartRate: [], hrv: [],
@@ -226,6 +233,7 @@ export async function readHealthVitals({ startTime = Date.now() - 7 * 86400000, 
   try {
     return await p.HC.readRecords({ start: startTime, end: endTime, ...(fields ? { fields } : {}) })
   } catch (err) {
+    if (strict) throw err
     console.warn('[health-sync] read records failed:', err.message)
     return {
       sleep: [], heartRate: [], restingHeartRate: [], hrv: [],
@@ -239,7 +247,7 @@ export async function readHealthVitals({ startTime = Date.now() - 7 * 86400000, 
 /**
  * Reads daily aggregates (steps, active calories) from Health Connect.
  */
-export async function readHealthAggregates({ startTime, endTime, includeHourlySteps = false } = {}) {
+export async function readHealthAggregates({ startTime, endTime, includeHourlySteps = false, strict = false } = {}) {
   const today = healthDayRange()
   startTime ??= today.startTime
   endTime ??= today.endTime
@@ -248,6 +256,7 @@ export async function readHealthAggregates({ startTime, endTime, includeHourlySt
   try {
     return await p.HC.readAggregates({ start: startTime, end: endTime, includeHourlySteps })
   } catch (err) {
+    if (strict) throw err
     console.warn('[health-sync] read aggregates failed:', err.message)
     return {}
   }
@@ -342,8 +351,7 @@ export async function syncHealthVitalsToBackend(opts = {}) {
 
     const sleepSessions = byMeasurementTime(vitals.sleep).map(sleepSessionMetrics).filter(Boolean)
       .map(session => ({ ...session, id: session.id || `sleep_${session.start}` }))
-    const latestSession = sleepSessions.filter(session => session.date === deviceDateISO)
-      .sort((a, b) => b.durationMinutes - a.durationMinutes || b.end - a.end)[0]
+    const latestSession = sleepDays(vitals.sleep).find(day => day.date === deviceDateISO)
     if (latestSession) {
       dailySummaries[0].sleepMinutes = latestSession.durationMinutes
       dailySummaries[0].deepSleepMinutes = latestSession.deepMinutes
@@ -505,7 +513,7 @@ export async function syncBiometricsToStore(update) {
 
   try {
     const vitals = await readHealthVitals({ startTime: sevenDaysAgo, endTime: now })
-    const sleepList = vitals?.sleep || []
+    const sleepList = sleepDays(vitals?.sleep)
     const rhrList = byMeasurementTime(vitals?.restingHeartRate)
     const hrvList = byMeasurementTime(vitals?.hrv)
 

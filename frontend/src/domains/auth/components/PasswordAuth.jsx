@@ -94,7 +94,7 @@ const codeStyle = { letterSpacing: '.14em', fontWeight: 600, textAlign: 'center'
 /* Sign in with name (or the profile's sign-in e-mail) and password, or — one tap away — redeem a reset code from the admin, which
    sets a new password and signs in. `onPasskey`, when given, offers the passkey instead. The
    inputs carry the autocomplete names password managers look for, inside a real form. */
-export function PasswordSignInSheet({ close, onPasskey }) {
+export function PasswordSignInSheet({ close, onPasskey, autoFocus = true }) {
   const isFa = baseLang(getLang()) === 'fa'
   const [mode, setMode] = useState('signin')   // 'signin' | 'reset'
   const [name, setName] = useState('')
@@ -105,7 +105,11 @@ export function PasswordSignInSheet({ close, onPasskey }) {
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState(null)
   const nameRef = useRef(null)
-  useEffect(() => { setTimeout(() => nameRef.current?.focus(), 250) }, [])
+  useEffect(() => {
+    if (!autoFocus) return
+    const timer = setTimeout(() => nameRef.current?.focus(), 250)
+    return () => clearTimeout(timer)
+  }, [autoFocus])
   const reset = mode === 'reset'
   const submit = async ev => {
     ev.preventDefault()

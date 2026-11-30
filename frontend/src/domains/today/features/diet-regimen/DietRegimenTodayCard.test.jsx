@@ -47,7 +47,7 @@ describe('DietRegimenTodayCard', () => {
     const text = host.textContent
     expect(text).toContain('رژیم غذایی روزانه')
     expect(text).toContain('هنوز برنامه‌ای تنظیم نشده')
-    expect(text).toContain('مدیریت درشت‌مغذی‌ها')
+    expect(text).not.toContain('کیلوکالری هدف امروز')
     expect(text).toContain('تنظیم و دریافت برنامه رژیم')
 
     // Find and click the single CTA button

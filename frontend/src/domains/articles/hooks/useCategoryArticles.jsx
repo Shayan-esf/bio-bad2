@@ -1,3 +1,4 @@
+import { publicMediaUrl } from '@shared/api/public-media-url.js'
 import React, { useState, useEffect } from 'react'
 import { api } from '@shared/api/api.js'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
@@ -69,7 +70,7 @@ export function useCategoryArticles(category, defaultPosts = []) {
                 <p style={{ fontWeight: 600, marginBottom: 12 }}>{art.summary}</p>
                 {art.coverImage && (
                   <img
-                    src={art.coverImage}
+                    src={publicMediaUrl(art.coverImage)}
                     alt={art.title}
                     style={{ width: '100%', maxHeight: 220, objectFit: 'cover', borderRadius: 14, margin: '12px 0' }}
                   />

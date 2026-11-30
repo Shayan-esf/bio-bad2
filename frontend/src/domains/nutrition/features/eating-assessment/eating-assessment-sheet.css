@@ -1,0 +1,63 @@
+.sheet:has(.eating-assessment-sheet) {
+  display: flex;
+  flex-direction: column;
+  height: 90vh;
+  height: min(90dvh, calc(100dvh - var(--sat, 0px) - 8px - var(--native-kb, 0px)));
+  overflow: hidden;
+  padding-bottom: max(10px, calc(8px + var(--sab, 0px)));
+}
+
+.sheet:has(.eating-assessment-sheet) > .grab {
+  flex-shrink: 0;
+  margin-bottom: 10px;
+}
+
+.sheet .eating-assessment-question {
+  margin: 0 0 10px;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.55;
+  letter-spacing: normal;
+}
+
+.eating-assessment-rating { --rating-color: #64748b; }
+.eating-assessment-rating[data-tone="0"] { --rating-color: #b45309; }
+.eating-assessment-rating[data-tone="1"] { --rating-color: #0284c7; }
+.eating-assessment-rating[data-tone="2"] { --rating-color: #0f766e; }
+.eating-assessment-rating[data-tone="3"] { --rating-color: #059669; }
+
+.eating-assessment-range {
+  appearance: none;
+  background: transparent;
+}
+
+.eating-assessment-range::-webkit-slider-runnable-track {
+  height: 8px;
+  border-radius: 999px;
+  background: linear-gradient(to left, var(--rating-color) var(--rating-fill), var(--border) var(--rating-fill));
+}
+
+.eating-assessment-range::-moz-range-track {
+  height: 8px;
+  border-radius: 999px;
+  background: linear-gradient(to left, var(--rating-color) var(--rating-fill), var(--border) var(--rating-fill));
+}
+
+.eating-assessment-range::-webkit-slider-thumb {
+  appearance: none;
+  width: 22px;
+  height: 22px;
+  margin-top: -7px;
+  border: 3px solid var(--rating-color);
+  border-radius: 50%;
+  background: var(--surface-card);
+}
+
+.eating-assessment-range::-moz-range-thumb {
+  box-sizing: border-box;
+  width: 22px;
+  height: 22px;
+  border: 3px solid var(--rating-color);
+  border-radius: 50%;
+  background: var(--surface-card);
+}

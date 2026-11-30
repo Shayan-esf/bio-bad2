@@ -1,4 +1,5 @@
 import { useState, useEffect, useMemo } from 'react'
+import { HEALTH_WEEKDAYS_FA, healthWeekDates } from '../lib/health-week.js'
 import { useNavigate } from 'react-router-dom'
 import { useStore } from '@store/core/useStore.js'
 import { useUI } from '@store/ui/useUI.js'
@@ -30,6 +31,7 @@ import {
   STEPS_DEFAULT_LOG,
 } from '../lib/steps/steps-helper.js'
 import { evaluateStepsBadges } from '@domains/badges/index.js'
+import HealthConnectReadings from './HealthConnectReadings.jsx'
 import { fetchHealthDetailRecords } from '../platform/health-detail-data.js'
 import { HEALTH_SAMPLE_STEPS_DETAIL } from '../lib/health-dev-samples.js'
 
@@ -79,9 +81,10 @@ export default function StepsDetailsView() {
     let mounted = true
     setLoading(true)
     setFetchError(false)
+    setStepsRecords(null)
 
     Promise.all([
-      fetchHealthDetailRecords({ date: currentIso, type: 'steps', limit: 30 }).catch(() => null),
+      fetchHealthDetailRecords({ date: currentIso, type: 'steps', limit: 30, force: reloadCounter > 0 }).catch(() => null),
     ])
       .then(([stepsRes]) => {
         if (!mounted) return
@@ -160,9 +163,15 @@ export default function StepsDetailsView() {
       hourly: (dayRecord?.hourlySteps ?? []).map(record => ({ hour: new Date(record.time).getHours(), steps: record.steps })),
       cadence: [],
       weekBars,
-      trendSeries: { week: weekBars, month: trends(records.slice(-30)), sixMonths: [] },
+      trendSeries: {
+        week: isFa && weekBars.length ? healthWeekDates(currentIso).map((date, index) => ({
+          date,
+          label: HEALTH_WEEKDAYS_FA[index],
+          steps: records.find(record => record.date === date)?.steps ?? null,
+        })) : weekBars,
+        month: trends(records.slice(-30)), sixMonths: [] },
     }
-  }, [effectiveMode, stepsRecords, currentIso])
+  }, [effectiveMode, stepsRecords, currentIso, isFa])
 
   // Consecutive days meeting steps goal
   const streak = useMemo(() => {
@@ -323,6 +332,13 @@ export default function StepsDetailsView() {
 
         {/* Card 6: Walking Cadence & Brisk Zone */}
         {effectiveMode === 'sample' && <StepsPaceCard cadenceData={biometrics.cadence} />}
+
+        {effectiveMode === 'live' && (
+          <HealthConnectReadings key={currentIso} isFa={isFa} title={isFa ? 'گام‌های ثبت‌شده به تفکیک ساعت' : 'Recorded steps by hour'}
+            records={stepsRecords?.records.find(record => record.date === currentIso)?.hourlySteps}
+            sourceNames={stepsRecords?.records.find(record => record.date === currentIso)?.stepSources}
+            fields={ [['steps', 'گام', 'Steps', '']] } />
+        )}
 
         {/* Card 7: Educational Deep Dive */}
         <StepsEducationalCard />

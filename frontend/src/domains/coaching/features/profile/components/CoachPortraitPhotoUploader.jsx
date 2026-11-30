@@ -1,3 +1,4 @@
+import { publicMediaUrl } from '@shared/api/public-media-url.js'
 import { useRef, useState } from 'react'
 import Icon from '@shared/ui/Icon.jsx'
 import { uploadCoachMedia } from '@domains/coaching/lib/coach-media.js'
@@ -119,7 +120,7 @@ export default function CoachPortraitPhotoUploader({
         >
           {photoUrl ? (
             <img
-              src={photoUrl}
+              src={publicMediaUrl(photoUrl)}
               alt={alt}
               className="w-full h-full object-cover group-hover:scale-105 transition-transform"
             />
