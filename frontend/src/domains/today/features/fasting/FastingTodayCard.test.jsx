@@ -4,6 +4,7 @@ import { createRoot } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import FastingTodayCard from './FastingTodayCard.jsx'
 import { useStore } from '@store/core/useStore.js'
+import { DEF } from '@store/core/state.js'
 import { _setLangState } from '@shared/lib/i18n/i18n-core.js'
 import { DEFAULT_FASTING_STATE } from '@domains/nutrition/lib/fasting/fasting.js'
 
@@ -20,7 +21,8 @@ const state = (patch = {}) => ({
 
 const mount = (root, S) =>
   act(async () => {
-    root.render(<FastingTodayCard S={S} />)
+    useStore.setState({ S: { ...DEF, ...S } })
+    root.render(<FastingTodayCard />)
   })
 
 describe('FastingTodayCard', () => {
@@ -59,7 +61,7 @@ describe('FastingTodayCard', () => {
     expect(host.textContent).toContain('پایان ناشتایی در صورت شروع الآن')
     const buttons = host.querySelectorAll('button')
     expect(buttons).toHaveLength(1)
-    expect(buttons[0].textContent).toBe('آماده‌سازی و شروع فستینگ')
+    expect(buttons[0].textContent).toBe('مشاهده جزئیات بیشتر')
   })
 
   it('opens the fasting page from the setup button', async () => {
@@ -78,7 +80,7 @@ describe('FastingTodayCard', () => {
     }))
     const text = host.textContent
     expect(text).toContain('درحال ناشتایی')
-    expect(text).toContain('پایان فست:')
+    expect(text).toContain('پایان هدف ناشتایی')
   })
 
   it('shows the eating window info', async () => {
@@ -89,7 +91,7 @@ describe('FastingTodayCard', () => {
     }))
     const text = host.textContent
     expect(text).toContain('پنجره تغذیه')
-    expect(text).toContain('مانده تا پایان پنجره غذا:')
+    expect(text).toContain('مانده تا پایان پنجره غذا')
   })
 
   it('switches to the goal state once the fast passes its target', async () => {
@@ -101,7 +103,7 @@ describe('FastingTodayCard', () => {
     const text = host.textContent
     expect(text).toContain('هدف تکمیل شد')
     expect(text).toContain('از هدف گذشته')
-    expect(text).toContain('هدف در')
+    expect(text).toContain('زمان رسیدن به هدف')
   })
 
   it('warns about a fast older than 26 hours', async () => {
@@ -112,6 +114,17 @@ describe('FastingTodayCard', () => {
     }))
     const text = host.textContent
     expect(text).toContain('بیش از ۲۶ ساعت')
-    expect(text).toContain('روی کارت بزنید')
+    expect(text).toContain('زمان پایان را ثبت کن')
+  })
+
+  it('shows a completed progress ring and one details action for an overdue fast', async () => {
+    await mount(root, state({
+      addons: { fasting_protocol: 'active' },
+      fasting: { protocol: '14_10', isFasting: true, startTime: Date.now() - 37 * 3600000, reminder: true },
+    }))
+    expect(host.querySelector('[role="progressbar"]').getAttribute('aria-valuenow')).toBe('100')
+    expect(host.querySelectorAll('button')).toHaveLength(1)
+    await act(async () => host.querySelector('button').click())
+    expect(navigate).toHaveBeenCalledWith('/fasting')
   })
 })

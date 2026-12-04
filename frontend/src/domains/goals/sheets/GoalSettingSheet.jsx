@@ -3,6 +3,8 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { useStore } from '@store/core/useStore.js'
 import { useUI } from '@store/ui/useUI.js'
 import { lastBW } from '@domains/workout/lib/history/history.js'
+import PersianDateField from '@shared/ui/pickers/PersianDateField.jsx'
+import { todayISO } from '@shared/lib/i18n/format.js'
 import {
   DEFAULT_GOALS,
   generateMilestones,
@@ -54,6 +56,7 @@ export default function GoalSettingSheet({ close, initialTab = 'macro' }) {
               : (goalType === 'fat_loss' ? Math.round(curWeight - 5) : Math.round(curWeight + 4))))
   )
   const [weeklyPace, setWeeklyPace] = useState(initialGoals.weeklyPaceKg || 0.5)
+  const [targetDate, setTargetDate] = useState(initialGoals.targetDate || '')
 
   // Habits State: Prefill from onboarding questionnaire
   const [workoutDays, setWorkoutDays] = useState(
@@ -66,6 +69,10 @@ export default function GoalSettingSheet({ close, initialTab = 'macro' }) {
     initialGoals.habits?.dailyCalories || S?.nutrition?.targets?.calories || 2200
   )
   const [sleepHours, setSleepHours] = useState(initialGoals.habits?.dailySleepHours || 8)
+  const [targetBedTime, setTargetBedTime] = useState(initialGoals.recovery?.targetBedTime || '23:30')
+  const [targetWakeTime, setTargetWakeTime] = useState(initialGoals.recovery?.targetWakeTime || '07:30')
+  const [maxCaffeineMg, setMaxCaffeineMg] = useState(initialGoals.recovery?.maxCaffeineMg ?? 300)
+  const [caffeineCutoffHoursBeforeSleep, setCaffeineCutoffHoursBeforeSleep] = useState(initialGoals.recovery?.caffeineCutoffHoursBeforeSleep ?? 8)
 
   // 1RM Performance Targets — the whole list is editable (add / remove / rename by adding)
   const [strengthTargets, setStrengthTargets] = useState(() =>
@@ -75,6 +82,8 @@ export default function GoalSettingSheet({ close, initialTab = 'macro' }) {
   // Measurements & BFP Targets: Prefill from profile bodyMeasurements
   const [targetBfp, setTargetBfp] = useState(initialGoals.measurements?.targetBfp || '')
   const [targetWaist, setTargetWaist] = useState(initialGoals.measurements?.targets?.waist || pMeasurements.waist || '')
+  const [targetAbdomen, setTargetAbdomen] = useState(initialGoals.measurements?.targets?.abdomen || pMeasurements.abdomen || '')
+  const [targetHips, setTargetHips] = useState(initialGoals.measurements?.targets?.hips || pMeasurements.hips || '')
   const [targetArm, setTargetArm] = useState(initialGoals.measurements?.targets?.upperArmRight || pMeasurements.upperArmRight || pMeasurements.armRight || '')
   const [targetChest, setTargetChest] = useState(initialGoals.measurements?.targets?.chest || pMeasurements.chest || '')
   const [targetThigh, setTargetThigh] = useState(initialGoals.measurements?.targets?.thighRight || pMeasurements.thighRight || '')
@@ -86,6 +95,10 @@ export default function GoalSettingSheet({ close, initialTab = 'macro' }) {
   const weightDelta = Math.round(Math.abs(Number(targetWeight) - Number(startWeight)) * 10) / 10
   const isLoss = Number(startWeight) > Number(targetWeight)
   const estimatedWeeks = weeklyPace > 0 && weightDelta > 0 ? Math.ceil(weightDelta / weeklyPace) : 0
+  const deadlineWeeks = targetDate
+    ? Math.max(0, Math.ceil((new Date(`${targetDate}T12:00:00`).getTime() - new Date().getTime()) / (7 * 24 * 60 * 60 * 1000)))
+    : 0
+  const requiredWeeklyPace = deadlineWeeks > 0 && weightDelta > 0 ? weightDelta / deadlineWeeks : 0
 
   const previewMilestones = useMemo(() => {
     return generateMilestones(startWeight, targetWeight, goalType)
@@ -105,6 +118,7 @@ export default function GoalSettingSheet({ close, initialTab = 'macro' }) {
       startWeightKg: strt,
       targetWeightKg: tgt,
       weeklyPaceKg: weeklyPace,
+      targetDate: targetDate || null,
       habits: {
         workoutDaysPerWeek: Number(workoutDays),
         dailyWaterMl: Number(waterMl),
@@ -119,6 +133,8 @@ export default function GoalSettingSheet({ close, initialTab = 'macro' }) {
         targetBfp: targetBfp ? Number(targetBfp) : null,
         targets: {
           waist: targetWaist ? Number(targetWaist) : null,
+          abdomen: targetAbdomen ? Number(targetAbdomen) : null,
+          hips: targetHips ? Number(targetHips) : null,
           chest: targetChest ? Number(targetChest) : null,
           upperArmRight: targetArm ? Number(targetArm) : null,
           thighRight: targetThigh ? Number(targetThigh) : null,
@@ -126,6 +142,14 @@ export default function GoalSettingSheet({ close, initialTab = 'macro' }) {
       },
       nutrition: {
         proteinPerKg: Number(proteinPerKg),
+      },
+      recovery: {
+        ...(initialGoals.recovery || {}),
+        targetSleepMinutes: Math.round(Number(sleepHours) * 60),
+        targetBedTime,
+        targetWakeTime,
+        maxCaffeineMg: Math.min(800, Math.max(0, Number(maxCaffeineMg) || 0)),
+        caffeineCutoffHoursBeforeSleep: Number(caffeineCutoffHoursBeforeSleep) || 8,
       },
       milestones: previewMilestones,
     }
@@ -169,6 +193,27 @@ export default function GoalSettingSheet({ close, initialTab = 'macro' }) {
               weeklyPace={weeklyPace} onSelectPace={setWeeklyPace}
               startWeight={startWeight} targetWeight={targetWeight} isLoss={isLoss}
             />
+            <div className="rounded-2xl border border-blue-500/15 bg-blue-500/[0.04] p-3.5">
+              <div className="mb-2 text-xs font-bold text-[var(--label)]">{'\u062a\u0627\u0631\u06cc\u062e \u062f\u0644\u062e\u0648\u0627\u0647 \u0628\u0631\u0627\u06cc \u0631\u0633\u06cc\u062f\u0646 \u0628\u0647 \u0647\u062f\u0641'}</div>
+              <PersianDateField
+                value={targetDate}
+                onChange={event => setTargetDate(event.target.value)}
+                clearable
+                min={todayISO()}
+                aria-label={'\u062a\u0627\u0631\u06cc\u062e \u0647\u062f\u0641'}
+                className="min-h-10 rounded-xl bg-[var(--surface)] px-3 text-xs font-bold text-blue-700 dark:text-blue-300"
+              />
+              <p className="mb-0 mt-2 text-[10px] leading-relaxed text-[var(--label-3)]">
+                {'\u0627\u06af\u0631 \u062a\u0627\u0631\u06cc\u062e\u06cc \u0646\u062f\u0627\u0631\u06cc\u060c \u0645\u06cc\u200c\u062a\u0648\u0627\u0646\u06cc \u0627\u06cc\u0646 \u0645\u0648\u0631\u062f \u0631\u0627 \u062e\u0627\u0644\u06cc \u0628\u06af\u0630\u0627\u0631\u06cc; \u0631\u0648\u0646\u062f \u067e\u06cc\u0634\u200c\u0628\u06cc\u0646\u06cc \u0628\u0631 \u067e\u0627\u06cc\u0647 \u0631\u06cc\u062a\u0645 \u0647\u0641\u062a\u06af\u06cc \u0645\u062d\u0627\u0633\u0628\u0647 \u0645\u06cc\u200c\u0634\u0648\u062f.'}
+              </p>
+              {targetDate && deadlineWeeks > 0 && requiredWeeklyPace > weeklyPace && (
+                <p className={`mb-0 mt-2 rounded-xl px-2.5 py-2 text-[10px] leading-relaxed ${requiredWeeklyPace > 0.75 ? 'bg-blue-600/10 text-blue-900 dark:text-blue-100' : 'bg-blue-500/10 text-blue-800 dark:text-blue-200'}`} role="status">
+                  {requiredWeeklyPace > 0.75
+                    ? `${'\u0627\u06cc\u0646 \u0645\u0647\u0644\u062a \u0628\u0647 \u0631\u06cc\u062a\u0645 \u0648\u0632\u0646\u06cc \u0628\u06cc\u0634 \u0627\u0632 \u06f0\u066b\u06f7\u06f5'} ${'\u06a9\u06cc\u0644\u0648\u06af\u0631\u0645 \u062f\u0631 \u0647\u0641\u062a\u0647 \u0646\u06cc\u0627\u0632 \u062f\u0627\u0631\u062f. \u0628\u0631\u0627\u06cc \u0627\u0645\u0646\u06cc\u062a\u060c \u0645\u0647\u0644\u062a \u0628\u06cc\u0634\u062a\u0631\u06cc \u0627\u0646\u062a\u062e\u0627\u0628 \u06a9\u0646.'}`
+                    : `${'\u0628\u0631\u0627\u06cc \u0631\u0633\u06cc\u062f\u0646 \u0628\u0647 \u062a\u0627\u0631\u06cc\u062e \u0647\u062f\u0641\u060c \u0631\u06cc\u062a\u0645 \u0644\u0627\u0632\u0645'}: ${toPersianDigits(requiredWeeklyPace.toFixed(2))} ${'\u06a9\u06cc\u0644\u0648\u06af\u0631\u0645 \u062f\u0631 \u0647\u0641\u062a\u0647'} ${'\u0627\u0633\u062a.'}`}
+                </p>
+              )}
+            </div>
           </div>
         )
       case 'strength':
@@ -182,10 +227,11 @@ export default function GoalSettingSheet({ close, initialTab = 'macro' }) {
         return (
           <BodyCompositionTargetCard
             targetBfp={targetBfp} targetWaist={targetWaist} targetArm={targetArm}
-            targetChest={targetChest} targetThigh={targetThigh}
+            targetChest={targetChest} targetThigh={targetThigh} targetAbdomen={targetAbdomen} targetHips={targetHips}
             onTargetBfpChange={setTargetBfp} onTargetWaistChange={setTargetWaist}
             onTargetArmChange={setTargetArm} onTargetChestChange={setTargetChest}
-            onTargetThighChange={setTargetThigh} heightCm={heightCm} gender={gender}
+            onTargetThighChange={setTargetThigh} onTargetAbdomenChange={setTargetAbdomen}
+            onTargetHipsChange={setTargetHips} heightCm={heightCm} gender={gender}
           />
         )
       case 'habits':
@@ -193,8 +239,12 @@ export default function GoalSettingSheet({ close, initialTab = 'macro' }) {
           <DailyHabitsNutritionCard
             currentWeight={curWeight} workoutDays={workoutDays} proteinPerKg={proteinPerKg}
             waterMl={waterMl} calories={calories} sleepHours={sleepHours}
+            targetBedTime={targetBedTime} targetWakeTime={targetWakeTime}
+            maxCaffeineMg={maxCaffeineMg} caffeineCutoffHoursBeforeSleep={caffeineCutoffHoursBeforeSleep}
             onWorkoutDaysChange={setWorkoutDays} onProteinPerKgChange={setProteinPerKg}
             onWaterMlChange={setWaterMl} onCaloriesChange={setCalories} onSleepHoursChange={setSleepHours}
+            onTargetBedTimeChange={setTargetBedTime} onTargetWakeTimeChange={setTargetWakeTime}
+            onMaxCaffeineMgChange={setMaxCaffeineMg} onCaffeineCutoffChange={setCaffeineCutoffHoursBeforeSleep}
           />
         )
       case 'milestones':

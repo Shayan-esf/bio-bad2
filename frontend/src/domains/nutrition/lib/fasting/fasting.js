@@ -7,6 +7,7 @@ import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 
 export const FASTING_ADDON_ID = 'fasting_protocol'
 export const STALE_HOURS = 26
+export const FASTING_HISTORY_LIMIT = 90
 
 // A picked "started at" time a few minutes ahead of now is the current minute ticking over,
 // not a fast that began yesterday; only a real future time is moved back a day.
@@ -24,6 +25,8 @@ export const DEFAULT_FASTING_STATE = {
   isFasting: true,
   startTime: null,
   reminder: false,
+  history: [],
+  plan: {},
 }
 
 export function protocolById(id) {
@@ -43,6 +46,13 @@ export function normalizeFasting(raw) {
     isFasting: src.isFasting !== false,
     startTime: Number.isFinite(at) && at > 0 ? at : null,
     reminder: src.reminder === true,
+    history: Array.isArray(src.history) ? src.history : [],
+    plan: Object.fromEntries(Object.entries(src.plan || {}).filter(([day, session]) =>
+      /^\d{4}-\d{2}-\d{2}$/.test(day)
+      && /^([01]\d|2[0-3]):[0-5]\d$/.test(session?.time || '')
+      && Number.isFinite(new Date(day + 'T' + session.time).getTime())
+      && FASTING_PROTOCOLS.some(item => item.id === session.protocol)
+    )),
   }
 }
 
@@ -141,7 +151,7 @@ export function fastingWindow(state, nowMs = Date.now()) {
     elapsedMs,
     remainingMs,
     overtimeMs: Math.max(0, elapsedMs - targetMs),
-    pct: Math.min(100, Math.round((elapsedMs / targetMs) * 100)),
+    pct: goalReached ? 100 : Math.min(99, Math.round((elapsedMs / targetMs) * 100)),
     goalReached,
     isStale,
   }

@@ -171,7 +171,7 @@ export default function PlanPromoSlider({
   return (
     <section
       aria-label={label}
-      className={`relative w-full overflow-hidden rounded-2xl text-white shadow-md sm:rounded-3xl ${className}`}
+      className={`relative w-full touch-pan-y overflow-hidden rounded-2xl text-white shadow-md sm:rounded-3xl ${className}`}
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => setIsPaused(false)}
       onFocusCapture={() => setIsPaused(true)}
@@ -191,82 +191,105 @@ export default function PlanPromoSlider({
       />
 
       <div className="pointer-events-none absolute inset-0 bg-black/30" aria-hidden="true" />
-      <div className="pointer-events-none absolute -bottom-5 -left-2 -rotate-12 text-white/[0.08]" aria-hidden="true">
-        <Icon name={currentSlide.icon || 'dumbbell'} size={104} />
+      <div className="pointer-events-none absolute -bottom-4 end-2 -rotate-12 text-white/[0.07]" aria-hidden="true">
+        <Icon name={currentSlide.icon || 'dumbbell'} size={88} />
       </div>
 
-      <div className="relative z-10 flex min-h-[168px] flex-col gap-3 p-4 sm:px-5">
+      <div className="relative z-10 flex min-h-[132px] flex-col gap-2.5 p-3.5 sm:min-h-[144px] sm:px-5 sm:py-4">
         {isAdmin && manageLink && (
           <button
             type="button"
             onClick={() => navigate(manageLink)}
-            className="absolute end-2 top-2 grid size-11 place-items-center rounded-lg text-white/85 hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-white"
+            className="absolute end-2.5 top-2.5 grid size-7 cursor-pointer place-items-center rounded-full bg-black/20 text-white/80 transition hover:bg-black/35 hover:text-white active:scale-95 focus-visible:outline-2 focus-visible:outline-white after:absolute after:-inset-2 after:content-['']"
             aria-label="مدیریت بنرها"
             title="مدیریت بنرها"
           >
-            <Icon name="gear" size={16} />
+            <Icon name="gear" size={14} />
+            <span className="sr-only">مدیریت بنرها</span>
           </button>
         )}
 
         {/* Center: Title & Subtitle */}
-        <div aria-live={config.autoPlay ? 'off' : 'polite'} className={isAdmin && manageLink ? "pe-11 text-start" : "text-start"}>
+        <div aria-live={config.autoPlay ? 'off' : 'polite'} className={isAdmin && manageLink ? 'pe-9 text-start' : 'text-start'}>
           {(currentSlide.tag || currentSlide.badge) && (
-            <p className="mb-1 text-[11px] font-semibold leading-relaxed text-white/85">
+            <p className="mb-0.5 text-[11px] font-semibold leading-snug text-white/80">
               {currentSlide.tag || currentSlide.badge}
             </p>
           )}
-          <h3 className="mb-1 text-lg font-extrabold leading-snug text-white sm:text-xl">
+          <h3 className="mb-1 text-base font-extrabold leading-snug text-white sm:text-lg">
             {currentSlide.title}
           </h3>
           {currentSlide.subtitle && (
-            <p className="m-0 max-w-[50ch] text-xs leading-relaxed text-white/95 sm:text-sm">
+            <p className="m-0 line-clamp-2 max-w-[48ch] text-xs leading-relaxed text-white/90">
               {currentSlide.subtitle}
             </p>
           )}
         </div>
 
-        {/* Bottom: Action CTA Button & Dots Indicators */}
-        <div className="mt-auto flex flex-wrap items-center justify-between gap-x-3">
+        {/* Bottom: Compact CTA & Unified Slider Controls */}
+        <div className="mt-auto flex flex-wrap items-center justify-between gap-2 pt-0.5">
           {/* Action CTA Button */}
           <button
             type="button"
             onClick={e => handleAction(e, currentSlide)}
-            className={`inline-flex min-h-11 max-w-full items-center justify-center gap-1.5 rounded-lg px-3 text-xs font-bold transition-colors focus-visible:outline-2 focus-visible:outline-white sm:text-sm ${gradTheme.btn}`}
+            className={`relative inline-flex h-8 max-w-full cursor-pointer items-center justify-center gap-1.5 rounded-full px-3.5 text-xs font-bold transition-transform active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white after:absolute after:-inset-x-1 after:-inset-y-1.5 after:content-[''] ${gradTheme.btn}`}
           >
             <span>{currentSlide.ctaText || 'مشاهده'}</span>
             <Icon name="arrowLeft" size={13} />
           </button>
 
-          {/* Pagination Indicators / Dots */}
+          {/* Compact Slider Controls: Prev + Dots + Next */}
           {activeSlides.length > 1 && (
             <div
-              className="flex min-h-11 max-w-full flex-wrap items-center"
+              className="inline-flex max-w-full items-center gap-0.5 rounded-full bg-black/20 px-1 py-0.5 backdrop-blur-xs"
               onClick={e => e.stopPropagation()}
-              role="tablist"
-              aria-label="انتخاب اسلاید"
             >
-              {activeSlides.map((slide, idx) => {
-                const isSelected = idx === activeIdx
-                return (
-                  <button
-                    key={slide.id || idx}
-                    type="button"
-                    role="tab"
-                    aria-selected={isSelected}
-                    aria-label={`اسلاید ${toPersianDigits(idx + 1)}`}
-                    onClick={() => setActiveIdx(idx)}
-                    className="grid h-11 min-w-7 cursor-pointer place-items-center rounded-full focus-visible:outline-2 focus-visible:outline-white"
-                  >
-                    <span
-                      className={`block rounded-full transition-all duration-300 ${
-                        isSelected
-                          ? 'h-1.5 w-4 bg-white'
-                          : 'w-1.5 h-1.5 bg-white/45 hover:bg-white/70'
-                      }`}
-                    />
-                  </button>
-                )
-              })}
+              <button
+                type="button"
+                onClick={prevSlide}
+                aria-label="بنر قبلی"
+                className="relative grid size-6 cursor-pointer place-items-center rounded-full text-white/85 transition hover:bg-white/15 hover:text-white active:scale-90 focus-visible:outline-2 focus-visible:outline-white after:absolute after:-inset-x-1 after:-inset-y-2.5 after:content-['']"
+              >
+                <Icon name="chevronRight" size={13} />
+              </button>
+
+              <div
+                className="flex items-center"
+                role="tablist"
+                aria-label="انتخاب اسلاید"
+              >
+                {activeSlides.map((slide, idx) => {
+                  const isSelected = idx === activeIdx
+                  return (
+                    <button
+                      key={slide.id || idx}
+                      type="button"
+                      role="tab"
+                      aria-selected={isSelected}
+                      aria-label={`اسلاید ${toPersianDigits(idx + 1)}`}
+                      onClick={() => setActiveIdx(idx)}
+                      className="relative grid h-6 min-w-4 cursor-pointer place-items-center rounded-full px-0.5 focus-visible:outline-2 focus-visible:outline-white after:absolute after:inset-x-0 after:-inset-y-2.5 after:content-['']"
+                    >
+                      <span
+                        className={`block rounded-full transition-all duration-300 ${
+                          isSelected
+                            ? 'h-1.5 w-4 bg-white'
+                            : 'h-1.5 w-1.5 bg-white/45 hover:bg-white/75'
+                        }`}
+                      />
+                    </button>
+                  )
+                })}
+              </div>
+
+              <button
+                type="button"
+                onClick={nextSlide}
+                aria-label="بنر بعدی"
+                className="relative grid size-6 cursor-pointer place-items-center rounded-full text-white/85 transition hover:bg-white/15 hover:text-white active:scale-90 focus-visible:outline-2 focus-visible:outline-white after:absolute after:-inset-x-1 after:-inset-y-2.5 after:content-['']"
+              >
+                <Icon name="chevronLeft" size={13} />
+              </button>
             </div>
           )}
         </div>

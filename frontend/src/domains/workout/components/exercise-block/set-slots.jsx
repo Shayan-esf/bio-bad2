@@ -15,7 +15,7 @@ import { plainRow as plainRowOf, sideStack as sideStackOf, swipeRow as swipeRowO
  */
 export function setSlots(ctx) {
   const { entry, perSide, mode, col1, col2, col3, H, S, swipeHint, swipeOn, loadLine, loadStep, stepLoad,
-    setDropField, setClusterField, removeDrop, removeCluster, wc, addDropRow, addBurstRow } = ctx
+    setDropField, setClusterField, removeDrop, removeCluster, wc, addDropRow, addBurstRow, nextSetIdx } = ctx
   const plainRow = (s, i) => plainRowOf(s, i, ctx)
   const sideStack = (s, i, phaseNum) => sideStackOf(s, i, phaseNum, ctx)
   const swipeRow = (s, i, row) => swipeRowOf(s, i, row, ctx)
@@ -30,7 +30,7 @@ export function setSlots(ctx) {
     const [spanStart, spanCount] = setSpanAt(entry.sets, i)
     const pairHead = spanCount === 2 && spanStart === i
     const pairTail = spanCount === 2 && spanStart !== i
-    return <div key={i} className="setslot">
+    return <div key={i} className="setslot" data-next-set={!pairTail && (i === nextSetIdx || (pairHead && i + 1 === nextSetIdx)) || undefined}>
       {isFirstWarmup && <div className="setph">{t('Warm-up')}</div>}
       {!warm && warmBefore && <div className="setsep" />}
       {/* A pyramid's Max set: the reps are what you managed, not a number to hit. */}

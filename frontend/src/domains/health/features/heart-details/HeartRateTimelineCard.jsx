@@ -1,3 +1,4 @@
+import '@shared/ui/chart-range-control.css'
 import { useState, useMemo, useEffect } from 'react'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
@@ -177,13 +178,13 @@ export default function HeartRateTimelineCard({
     <div className="p-4 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-white/10 shadow-xs text-start">
       {/* 1. Header with Range Chips */}
       <div className="mb-3 space-y-1">
-        <div className="flex items-center justify-between gap-2">
-          <h3 className="text-xs sm:text-sm font-black text-[var(--label)] m-0 truncate">
+        <div className="chart-range-header">
+          <h3 className="text-xs sm:text-sm font-black text-[var(--label)] m-0">
             {isFa ? 'دامنه و روند ضربان قلب' : 'Heart Rate Timeline'}
           </h3>
 
           {/* Range Selector Chips - exactly 3 tabs: روز, هفته, ماه */}
-          <div className="flex items-center gap-0.5 p-0.5 sm:p-1 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] shrink-0">
+          <div className="chart-range-control" role="group" aria-label={isFa ? 'بازه نمودار' : 'Chart period'}>
             {[
               { id: 'day', labelFa: 'روز', labelEn: 'Day' },
               { id: 'week', labelFa: 'هفته', labelEn: 'Week' },
@@ -197,11 +198,7 @@ export default function HeartRateTimelineCard({
                   setSelectedSample(null)
                   setSelectedEventId(null)
                 }}
-                className={`px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-lg text-[10.5px] sm:text-[11px] font-bold transition-all cursor-pointer ${
-                  range === opt.id
-                    ? 'bg-rose-600 text-white shadow-xs'
-                    : 'text-[var(--label-2)] hover:text-[var(--label)]'
-                }`}
+                aria-pressed={range === opt.id}
               >
                 {isFa ? opt.labelFa : opt.labelEn}
               </button>

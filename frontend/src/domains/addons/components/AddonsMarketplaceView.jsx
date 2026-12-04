@@ -95,10 +95,10 @@ function FeaturedAddonCard({ addon, isFa, onOpen }) {
             <Icon name={addon.icon || 'sparkles'} size={20} />
           </div>
           <div className="flex flex-col items-end gap-1">
-            <span className="inline-flex items-center gap-0.5 whitespace-nowrap text-[10px] font-black text-[#D97706] dark:text-[#F59E0B]">
+            {addon.rating != null && <span className="inline-flex items-center gap-0.5 whitespace-nowrap text-[10px] font-black text-[#D97706] dark:text-[#F59E0B]">
               <Icon name="starFill" size={10} />
               {toPersianDigits(Number(addon.rating).toFixed(1))}
-            </span>
+            </span>}
             <AccessChip addon={addon} isFa={isFa} />
           </div>
         </div>
@@ -111,12 +111,12 @@ function FeaturedAddonCard({ addon, isFa, onOpen }) {
         </p>
 
         <div className="mt-2.5 flex items-center justify-between gap-2">
-          <span className="inline-flex min-w-0 items-center gap-1 text-[10px] font-bold text-[var(--label-3)]">
+          {addon.installs != null && <span className="inline-flex min-w-0 items-center gap-1 text-[10px] font-bold text-[var(--label-3)]">
             <Icon name="download" size={11} />
             <span className="truncate">
               {formatInstalls(addon.installs, isFa)} {isFa ? 'نصب' : 'installs'}
             </span>
-          </span>
+          </span>}
           <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#0284C7] px-2.5 py-1 text-[10px] font-black text-white shadow-sm">
             {isFa ? 'مشاهده' : 'View'}
             <Icon name={isFa ? 'chevronLeft' : 'chevronRight'} size={10} />

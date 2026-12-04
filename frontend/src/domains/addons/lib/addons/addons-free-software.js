@@ -3,6 +3,26 @@
 // need and group tables and the catalogue lookups.
 
 export const FREE_SOFTWARE_ADDONS = [
+  {
+    id: 'strava',
+    name: 'استراوا',
+    englishName: 'Strava',
+    tagline: 'سابقهٔ دویدن، دوچرخه‌سواری و مسیرهای ورزشی',
+    group: 'health',
+    access: 'free',
+    needs: 'phone',
+    icon: 'activity',
+    colors: ['#0284C7', '#38BDF8'],
+    enabled: false,
+    surface: 'فعالیت‌های ثبت‌شده در حساب Strava',
+    route: '/strava',
+    recommendedBecause: 'مسیر و جزئیات تمرین‌های بیرون باشگاه را یک‌جا ببینید.',
+    jobs: [{ when: 'بعد از تمرین خارج باشگاه', want: 'می‌خواهم مسیر و جزئیات فعالیت ثبت‌شده را در بیوپاد ببینم.' }],
+    features: [
+      { icon: 'activity', title: 'وارد کردن فعالیت‌ها', detail: 'دسترسی فقط‌خواندنی به تمرین‌های ثبت‌شده در حساب شما' },
+      { icon: 'chart', title: 'نقشه و نمودار فعالیت', detail: 'مرور مسیر، ارتفاع، سرعت و ضربان در صورت ثبت' },
+    ],
+  },
   /*
     // 1. CNS Battery & Recovery (Temporarily disabled)
     {

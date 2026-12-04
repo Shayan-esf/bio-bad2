@@ -1,17 +1,15 @@
-// The workout header's clock and set count ("0:02 · 0/19 подходов") sits next to the Finish pill.
-// In ru/uk at phone width a one-line ellipsis cut exactly the 0/19; the line may wrap to two now.
 import { describe, expect, it } from 'vitest'
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 
-const css = readFileSync(resolve(process.cwd(), 'src/app/styles/index.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')
+const css = readFileSync(resolve(process.cwd(), 'src/views/workout/ActiveWorkout.css'), 'utf8')
 
-describe('the workout header subtitle', () => {
-  it('wraps to a second line instead of cutting the set count', () => {
-    const rule = css.match(/\.whdr-mid \.sub\s*\{([^}]*)\}/)?.[1] || ''
-    expect(rule).not.toBe('')
-    expect(rule).not.toMatch(/nowrap/)
-    expect(rule).not.toMatch(/text-overflow:ellipsis/)
-    expect(rule).toMatch(/line-clamp:\s*2/)
+describe('the workout header', () => {
+  it('lets the title wrap and gives the clock and set count their own wrapping row', () => {
+    const title = css.match(/\.whdr-name\s*\{([^}]*)\}/)?.[1]
+    const status = css.match(/\.whdr-status\s*\{([^}]*)\}/)?.[1]
+    expect(title).toMatch(/line-clamp:\s*2/)
+    expect(status).toMatch(/flex-wrap:\s*wrap/)
+    expect(status).not.toMatch(/overflow:\s*hidden/)
   })
 })

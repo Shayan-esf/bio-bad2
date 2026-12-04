@@ -123,6 +123,24 @@ export function calculateAngle(a, b, c, use3D = false) {
   return Math.round((radians * 180.0) / Math.PI);
 }
 
+// Project the upper arm onto the body's outward axis to distinguish a lateral raise
+// from lifting the elbow forward. Remove the component along the torso first.
+export function calculateLateralRaiseAngle(hip, shoulder, oppositeShoulder, elbow) {
+  const vector = (from, to) => [to.x - from.x, to.y - from.y, (to.z ?? 0) - (from.z ?? 0)];
+  const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+  const down = vector(shoulder, hip);
+  const shoulders = vector(oppositeShoulder, shoulder);
+  const arm = vector(shoulder, elbow);
+  const downSquared = dot(down, down);
+  if (downSquared < 1e-8) return null;
+  const alongTorso = dot(shoulders, down) / downSquared;
+  const outward = shoulders.map((value, i) => value - alongTorso * down[i]);
+  const scale = Math.hypot(...outward) * Math.hypot(...arm);
+  if (scale < 1e-8) return null;
+  const abduction = Math.max(0, Math.min(1, dot(arm, outward) / scale));
+  return Math.round(Math.asin(abduction) * 180 / Math.PI);
+}
+
 /**
  * Compute progress percentage toward target ROM
  * @param {number} currentAngle Current measured angle
@@ -457,7 +475,7 @@ export function matchMovementPattern(features, patternSignature, motionExcursion
   // If motion excursions are angle deltas (degrees):
   // A threshold of > 22 deg movement in a forbidden joint while primary joint moved < 12 deg
   // indicates a distinct exercise mismatch.
-  const isAngleDelta = motionExcursions && typeof motionExcursions.knee === 'number';
+  const isAngleDelta = motionExcursions != null;
   const forbiddenThreshold = isAngleDelta ? 22 : 35; // degrees swing or deg/s velocity
   const primaryThreshold = isAngleDelta ? 14 : 20;
 
@@ -496,47 +514,28 @@ export class MovementPatternValidator {
   constructor(patternSignature, windowMs = 450) {
     this.patternSignature = patternSignature;
     this.windowMs = windowMs;
-    this.history = []; // [{ timestampMs, isMatch, score, reason }]
-    this.minAngles = {};
-    this.maxAngles = {};
+    this.reset();
   }
 
   reset() {
     this.history = [];
-    this.minAngles = {};
-    this.maxAngles = {};
   }
 
   recordFrame(features, now = Date.now()) {
     if (!features) return { isMatch: true, score: 1.0 };
 
-    // Update running min/max angle excursions for each tracked joint
-    if (features.angles) {
-      for (const [joint, val] of Object.entries(features.angles)) {
-        if (typeof val === 'number') {
-          this.minAngles[joint] = Math.min(this.minAngles[joint] ?? val, val);
-          this.maxAngles[joint] = Math.max(this.maxAngles[joint] ?? val, val);
-        }
-      }
-    }
-
-    const excursions = {};
-    for (const joint of Object.keys(this.maxAngles)) {
-      excursions[joint] = (this.maxAngles[joint] || 0) - (this.minAngles[joint] || 0);
-    }
-
-    const validation = matchMovementPattern(features, this.patternSignature, excursions);
-
-    this.history.push({
-      timestampMs: now,
-      isMatch: validation.isMatch,
-      score: validation.score,
-      reason: validation.reason,
-    });
-
-    // Prune entries older than sliding window
     const cutoff = now - this.windowMs;
     this.history = this.history.filter(h => h.timestampMs >= cutoff);
+    const sample = { timestampMs: now, angles: features.angles };
+    this.history.push(sample);
+    const joints = [...(this.patternSignature?.primaryJoints || []), ...(this.patternSignature?.forbiddenDominantJoints || [])];
+    const excursions = {};
+    for (const joint of joints) {
+      const observed = this.history.map(frame => frame.angles?.[joint]).filter(Number.isFinite);
+      if (observed.length > 1) excursions[joint] = Math.max(...observed) - Math.min(...observed);
+    }
+    const validation = matchMovementPattern(features, this.patternSignature, features.angles ? excursions : null);
+    sample.validation = validation;
 
     // Track detection quality
     const maxPrimary = Math.max(
@@ -545,10 +544,9 @@ export class MovementPatternValidator {
     );
 
     // Evaluate window consensus:
-    // If mismatch is sustained across >= 65% of samples in window (minimum 4 samples)
-    if (this.history.length >= 4) {
-      const mismatchCount = this.history.filter(h => !h.isMatch).length;
-      if (mismatchCount / this.history.length >= 0.65) {
+    if (this.history.length >= 3) {
+      const mismatches = this.history.filter(frame => !frame.validation?.isMatch);
+      if (!validation.isMatch && mismatches.length / this.history.length >= 0.65) {
         return {
           isMatch: false,
           score: validation.score,

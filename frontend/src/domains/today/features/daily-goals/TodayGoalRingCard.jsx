@@ -6,6 +6,7 @@ import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import { calculateDailyHabitsProgress } from '@domains/goals/lib/goals-model.js'
 import { goalHubSheet, todayGoalDetailSheet } from '@app/sheets.jsx'
+import { CardOpenButton } from '@shared/ui'
 import Icon from '@shared/ui/Icon.jsx'
 import CardIcon from '@shared/ui/CardIcon.jsx'
 
@@ -36,14 +37,14 @@ export default function TodayGoalRingCard() {
       initial={reduceMotion ? false : { opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: reduceMotion ? 0 : 0.25 }}
-      className="relative isolate mb-4 overflow-hidden rounded-3xl border border-amber-500/20 bg-[var(--surface-1)] p-4 shadow-xs sm:p-5"
+      className="relative isolate mb-4 overflow-hidden rounded-3xl border border-blue-500/20 bg-[var(--surface-1)] p-4 shadow-xs sm:p-5"
       dir={isFa ? 'rtl' : 'ltr'}
     >
-      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-36 bg-gradient-to-b from-amber-500/10 to-transparent" />
+      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-36 bg-gradient-to-b from-blue-500/10 to-transparent" />
 
       <header className="flex items-center justify-between gap-2">
         <div className="flex min-w-0 items-center gap-2.5">
-          <CardIcon name="trophy" tone="amber" size="md" />
+          <CardIcon name="trophy" tone="blue" size="md" />
           <div className="min-w-0">
             <h3 className="m-0 text-sm font-extrabold leading-tight text-[var(--label)] sm:text-base">
               {isFa ? 'مأموریت‌های امروز' : "Today's missions"}
@@ -55,14 +56,14 @@ export default function TodayGoalRingCard() {
             </p>
           </div>
         </div>
-        <button
-          type="button"
+        <CardOpenButton
+          size="sm"
+          iconName="pencil"
+          iconSize={15}
+          label={isFa ? 'تنظیم هدف' : 'Set goal'}
           onClick={() => goalHubSheet({ initialTab: 'macro' })}
-          className="relative z-20 flex min-h-11 shrink-0 items-center gap-1.5 rounded-xl px-2.5 text-xs font-bold text-[var(--label-2)] hover:bg-amber-500/10 focus-visible:outline-2 focus-visible:outline-amber-500"
-        >
-          <Icon name="pencil" size={15} />
-          {isFa ? 'تنظیم هدف' : 'Set goal'}
-        </button>
+          className="relative z-20"
+        />
       </header>
 
       <div className="my-3 flex items-center gap-3 rounded-2xl bg-black/[0.035] p-3 dark:bg-white/[0.06]">
@@ -82,7 +83,7 @@ export default function TodayGoalRingCard() {
                 strokeDasharray="100" strokeDashoffset={100 - percent} strokeLinecap="round"
                 className={allDone
                   ? 'stroke-emerald-500 motion-safe:transition-[stroke-dashoffset]'
-                  : 'stroke-amber-500 motion-safe:transition-[stroke-dashoffset]'}
+                  : 'stroke-blue-500 motion-safe:transition-[stroke-dashoffset]'}
               />
             )}
           </svg>
@@ -104,7 +105,7 @@ export default function TodayGoalRingCard() {
         {mainPillars.map(pillar => {
           const { done, isRestDay, color } = pillar
           const pct = done ? 100 : Math.max(0, Math.min(100, pillar.pct || 0))
-          const progressColor = isRestDay ? '#8B5CF6' : done ? '#059669' : color
+          const progressColor = isRestDay ? '#3B82F6' : done ? '#059669' : '#3B82F6'
           const label = isFa ? pillar.labelFa : isRestDay ? 'Recovery' : EN_LABELS[pillar.id]
           const unit = { protein: 'g', calories: 'kcal', water: 'mL' }[pillar.id]
           const status = pillar.id === 'workout'
@@ -145,7 +146,7 @@ export default function TodayGoalRingCard() {
       <button
         type="button"
         onClick={() => todayGoalDetailSheet()}
-        className="mt-3 flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-amber-500/10 px-3 text-xs font-extrabold text-amber-900 after:absolute after:inset-0 after:z-10 after:rounded-3xl hover:bg-amber-500/20 focus-visible:outline-2 focus-visible:outline-amber-500 dark:text-amber-200"
+        className="mt-3 flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-blue-500/10 px-3 text-xs font-extrabold text-blue-900 after:absolute after:inset-0 after:z-10 after:rounded-3xl hover:bg-blue-500/20 focus-visible:outline-2 focus-visible:outline-blue-500 dark:text-blue-200"
       >
         {isFa ? 'جزئیات مأموریت‌ها' : 'Mission details'}
         <Icon name={isFa ? 'chevronLeft' : 'chevronRight'} size={15} />

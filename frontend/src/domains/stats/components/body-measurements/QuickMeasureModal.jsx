@@ -3,12 +3,13 @@ import { fmtDate, todayISO } from '@shared/lib/i18n/format.js'
 import { toPersianDigits, formatPersianDateLong } from '@shared/lib/i18n/persian-date.js'
 import Icon from '@shared/ui/Icon.jsx'
 import CalendarMonthModal from '@shared/ui/CalendarMonthModal.jsx'
-import { validateHumanMetric, formatSolarDateSlash } from '@domains/stats/lib/body-metrics.js'
+import { validateHumanMetric, formatSolarDateSlash, measurementInputRange, measurementSuggestedValue, stepMeasurement } from '@domains/stats/lib/body-metrics.js'
 import { toast } from '@domains/stats/lib/measurements-store.js'
 
 export function QuickMeasureModal({ item, initialVal, isImperial, isFa, onClose, onSave, S }) {
   const [date, setDate] = useState(todayISO())
-  const [val, setVal] = useState(initialVal != null ? String(initialVal) : '')
+  const initialValue = initialVal ?? measurementSuggestedValue(item, isImperial)
+  const [val, setVal] = useState(String(initialValue))
   const [syncBoth, setSyncBoth] = useState(true)
   const [showCalendar, setShowCalendar] = useState(false)
   const isBilateral = Boolean(item.side)
@@ -16,13 +17,8 @@ export function QuickMeasureModal({ item, initialVal, isImperial, isFa, onClose,
     ? (item.isWeight ? (isFa ? 'پوند' : 'lb') : (isFa ? 'اینچ' : 'in'))
     : (item.isWeight ? (isFa ? 'کیلوگرم' : 'kg') : (isFa ? 'سانتی‌متر' : 'cm'))
 
-  const minBound = isImperial ? (item.minIn ?? Math.round(item.min / 2.54)) : item.min
-  const maxBound = isImperial ? (item.maxIn ?? Math.round(item.max / 2.54)) : item.max
-
   const adjustStep = delta => {
-    const cur = parseFloat(val) || initialVal || Math.round((minBound + maxBound) / 2)
-    const next = Math.max(1, Math.round((cur + delta) * 10) / 10)
-    setVal(String(next))
+    setVal(value => String(stepMeasurement(value, initialValue, delta, item, isImperial)))
   }
 
   const handleSave = () => {
@@ -34,7 +30,7 @@ export function QuickMeasureModal({ item, initialVal, isImperial, isFa, onClose,
       toast(isFa ? 'تاریخ نمی‌تواند در آینده باشد' : 'Date cannot be in the future')
       return
     }
-    const res = validateHumanMetric(val, item, isImperial)
+    const res = validateHumanMetric(val, item, isImperial, isFa)
     if (!res.valid) {
       toast(res.error)
       return
@@ -146,13 +142,16 @@ export function QuickMeasureModal({ item, initialVal, isImperial, isFa, onClose,
         />
 
         {/* Number Input & Stepper */}
+        <span className="text-xs" style={{ color: 'var(--label-2)' }}>
+          {initialVal == null
+            ? (isFa ? 'مقدار پیشنهادی برای شروع' : 'Suggested starting value')
+            : (isFa ? `آخرین اندازه ثبت‌شده · ${toPersianDigits(initialVal)} ${unitLabel}` : `Last recorded · ${initialVal} ${unitLabel}`)}
+        </span>
         <div className="flex flex-col gap-1.5">
           <div className="flex items-center justify-between text-xs" style={{ color: 'var(--label-3)' }}>
             <span>{isFa ? 'مقدار اندازه' : 'Value'}</span>
             <span className="text-[11px]">
-              {isFa
-                ? `بازه مجاز: ${toPersianDigits(minBound)} تا ${toPersianDigits(maxBound)} ${unitLabel}`
-                : `Range: ${minBound} - ${maxBound} ${unitLabel}`}
+              {measurementInputRange(item, isImperial, isFa, unitLabel)}
             </span>
           </div>
 
@@ -198,6 +197,7 @@ export function QuickMeasureModal({ item, initialVal, isImperial, isFa, onClose,
                   border: '1px solid rgba(139, 92, 246, 0.45)',
                   color: 'var(--label)',
                 }}
+                onFocus={e => e.target.select()}
                 autoFocus
               />
               <span

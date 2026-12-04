@@ -22,9 +22,9 @@ export default function WeightScale3dSvg({
       <defs>
         {/* Soft ground drop shadow */}
         <radialGradient id={`scaleGroundShadow_${uid}`} cx="50%" cy="50%" r="50%">
-          <stop offset="0%" stopColor="#F97316" stopOpacity="0.28" />
-          <stop offset="65%" stopColor="#F97316" stopOpacity="0.08" />
-          <stop offset="100%" stopColor="#F97316" stopOpacity="0" />
+          <stop offset="0%" stopColor="var(--weight-accent, #F97316)" stopOpacity="0.28" />
+          <stop offset="65%" stopColor="var(--weight-accent, #F97316)" stopOpacity="0.08" />
+          <stop offset="100%" stopColor="var(--weight-accent, #F97316)" stopOpacity="0" />
         </radialGradient>
 
         {/* Outer Bevel / Base Metallic Gradient */}
@@ -38,7 +38,7 @@ export default function WeightScale3dSvg({
         <linearGradient id={`scaleGlassSurface_${uid}`} x1="0" y1="0" x2="0" y2="1">
           <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.97" />
           <stop offset="40%" stopColor="#F5F7FB" stopOpacity="0.9" />
-          <stop offset="100%" stopColor="#F97316" stopOpacity="0.14" />
+          <stop offset="100%" stopColor="var(--weight-accent, #F97316)" stopOpacity="0.14" />
         </linearGradient>
 
         {/* LED Display Screen Gradient */}
@@ -133,7 +133,7 @@ export default function WeightScale3dSvg({
       />
 
       {/* 5. Center Core Cross Dividing Accent */}
-      <circle cx="50" cy="50" r="4.5" fill="#F97316" fillOpacity="0.85" />
+      <circle cx="50" cy="50" r="4.5" fill="var(--weight-accent, #F97316)" fillOpacity="0.85" />
       <circle cx="50" cy="50" r="2.2" fill="#FFFFFF" />
 
       {/* 6. LED Display Window */}
@@ -154,7 +154,7 @@ export default function WeightScale3dSvg({
         y="30.5"
         textAnchor="middle"
         dominantBaseline="central"
-        fill="#6EA8FF"
+        fill="var(--weight-display, #6EA8FF)"
         fontSize="8"
         fontWeight="bold"
         fontFamily="monospace"
@@ -181,7 +181,7 @@ export default function WeightScale3dSvg({
         cx="63"
         cy="23"
         r="1.2"
-        fill={isLoggedToday ? '#10B981' : '#F59E0B'}
+        fill={isLoggedToday ? 'var(--weight-accent, #10B981)' : '#F59E0B'}
       />
 
       {/* 7. Diagonal Surface Specular Glare (Glass Reflection) */}

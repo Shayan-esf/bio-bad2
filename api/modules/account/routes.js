@@ -7,6 +7,7 @@ import {
   addPasskeyRecord, renamePasskeyRecord, removePasskeyRecord, passkeyRemovalRefused, MAX_PASSKEYS
 } from '../../passkeys-store.js';
 import { createDeviceLink, dropDeviceLinks } from '../../device-link.js';
+import { ensureCoachAccountProfile } from '../coach/account-profile.js';
 
 export function accountRoutes({
   db, json, readBody, readSession, sessionOf, sessionVersion, makeSession, sessionCookie,
@@ -41,6 +42,8 @@ export function accountRoutes({
       const s = sessionOf(req);
       if (!s) return json(res, 401, { error: 'not signed in' });
       const { user } = s;
+      if (!s.isGhost && (user.role === 'coach' || user.role === 'trainer') &&
+          ensureCoachAccountProfile(db, user)) saveDb();
       const renew = s.bearer && s.exp - Date.now() < SESSION_DAYS * 86400000 / 2;
       json(res, 200, {
         user: publicUser(user),

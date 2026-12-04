@@ -4,6 +4,7 @@ import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 import { adminOperationsRoutes } from '../modules/admin/operations.js';
+import { planBackupImport } from '../modules/admin/backup.js';
 import { atomicWrite, createDbStore } from '../store/db.js';
 import { createStateStore } from '../store/state.js';
 
@@ -72,4 +73,18 @@ test('admin backup import previews, restores and rolls back on a failed db save'
   assert.equal(state.read('existing')._rev, 9);
   assert.ok(fs.readdirSync(DATA).some(file => file.startsWith('pre-import-')));
   assert.deepEqual(auditEvents, ['admin.backup.export', 'admin.backup.import']);
+});
+
+test('full-system importer still accepts the previous 1.0.0 JSON export shape', () => {
+  const admin = { id: 'admin', name: 'Current admin' };
+  const bundle = {
+    meta: { instance: 'BioPad Core', version: '1.0.0' },
+    db: { users: [admin, { id: 'member', name: 'Member' }], articles: [], coaches: [] },
+    userStates: { admin: { workouts: [], routines: [] }, member: { workouts: [{ id: 'old-workout' }], routines: [] } },
+  };
+  const plan = planBackupImport(bundle, { users: [admin] }, admin);
+  assert.ok(plan);
+  assert.equal(plan.summary.users, 2);
+  assert.equal(plan.summary.states, 2);
+  assert.deepEqual(plan.states.find(([uid]) => uid === 'member')[1].workouts, [{ id: 'old-workout' }]);
 });

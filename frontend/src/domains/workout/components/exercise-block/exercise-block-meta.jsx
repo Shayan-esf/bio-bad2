@@ -1,9 +1,8 @@
 import Icon from '@shared/ui/Icon.jsx'
 import { Fragment } from 'react'
-import { WorkoutThumb } from '@domains/media/index.js'
 import { Button } from '@shared/ui/controls.jsx'
 import VisionCoachModal from '../vision/VisionCoachModal.jsx'
-import { exerciseDetailSheet, exerciseNoteSheet, exerciseHistorySheet } from '@app/sheets.jsx'
+import { exerciseNoteSheet, exerciseHistorySheet } from '@app/sheets.jsx'
 import { MUSCLE_NAME } from '../../../exercises/lib/muscles.js'
 import { bestSetFor } from '../../../exercises/lib/exercise-history.js'
 import { RTL_LETTER } from '../../lib/workout-set-ops.js'
@@ -19,14 +18,11 @@ import { t, exerciseNameFor, exerciseNameClass } from '@shared/lib/i18n/i18n.js'
  * vision coach modal. Moved verbatim out of ExerciseBlock; `ctx` carries the render bindings.
  */
 
-// Animations set to Small: a thumbnail beside the name instead of a strip above it, so the
-// first set is on screen without scrolling; a tap opens the movement's own details.
 export function headerBlock(ctx) {
-  const { ex, entry, entryIdx, thumb, compact, dense, setVisionModalOpen, onSwap, busy, openMore } = ctx
+  const { ex, entry, entryIdx, compact, dense, setVisionModalOpen, onSwap, busy, openMore } = ctx
   return (
     <div className="row between exhd" style={{ marginBottom: 6 }}>
       <div className="row exhd-title">
-        {thumb && <WorkoutThumb ex={ex} onOpen={() => exerciseDetailSheet(ex)} />}
         <div style={{ flex: 1, minWidth: 0, fontSize: (compact || dense) ? 17 : 20, fontWeight: 700, letterSpacing: '-.02em', lineHeight: 1.25 }} className={exerciseNameClass(ex)}>{exerciseNameFor(ex)}</div>
       </div>
       {/* These five are tapped between sets, often with a thumb and a shaky finger: exempt from
@@ -170,15 +166,18 @@ export function setActionsRow(ctx) {
 }
 
 export function visionModal(ctx) {
-  const { visionModalOpen, visionRule, ex, entry, activeSetIdx, handleVisionSetComplete, setVisionModalOpen } = ctx
+  const { visionModalOpen, visionRule, ex, entry, activeSetIdx, handleVisionSetComplete, setVisionModalOpen, visionRestSec, visionSingleSet } = ctx
   if (!visionModalOpen) return null
   return (
     <VisionCoachModal
       rule={visionRule}
       exerciseName={exerciseNameFor(ex)}
-      targetReps={entry.sets[activeSetIdx]?.r || entry.target?.r || 10}
+        referenceClip={ex?.gif}
+      sets={entry.sets}
+      defaultTarget={entry.target?.reps ?? entry.target?.r}
+      singleSet={visionSingleSet}
       currentSetIdx={activeSetIdx}
-      totalSets={entry.sets.length}
+      restSec={visionRestSec}
       onCompleteSet={handleVisionSetComplete}
       onClose={() => setVisionModalOpen(false)}
     />

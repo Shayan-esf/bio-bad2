@@ -1,5 +1,6 @@
 import { SWITCH_SIDES_SEC } from '../lib/workout-set-ops.js'
-import { bestWeightForEntry, supersetUnits, unitOf } from '../lib/history/history.js'
+import { bestWeightForEntry, supersetUnits } from '../lib/history/history.js'
+import { workoutWorkComplete } from '../lib/finish-workout.js'
 import { nextUnfinishedUnit, setProgressHighWater, supersetFlowStep, restAfterSet, restOnRecheck, restSecFor, warmupRestSecFor } from '../lib/supersetFlow.js'
 import { isWarmupRow, toggleSide } from '../lib/workout-model.js'
 import { pyramidRestFor } from '../lib/progression/pyramid.js'
@@ -15,11 +16,11 @@ import { useUI } from '@store/ui/useUI.js'
  * folds the finished exercise away. Moved verbatim out of the workout screen; the screen supplies
  * the marker, the rest starter it gates on backfill/edit mode, and the row-ref high-water marks.
  */
-export function useWorkoutToggle({ A, S, editing, units, modeAt, update, progressHighWater, collapseOn, startRest, stopRest, revealCur }) {
+export function useWorkoutToggle({ S, editing, modeAt, update, progressHighWater, collapseOn, startRest, stopRest, revealCur }) {
   // `quiet`: the hold that ticks this set has just ended with the chime and its buzz pattern
   // (store/ui/useUI.js). The tick's own beep would sound over the chime's first note and clip it,
   // and its short buzz would cut the pattern off: a new vibrate call replaces the running one.
-  const toggle = (idx, i, side, { quiet = false, onFocusProgress } = {}) => {
+  const toggle = (idx, i, side, { quiet = false, onFocusProgress, visionContinues = false } = {}) => {
     // Ticking a set ends the typing in that row: drop the keyboard before the rest timer, the
     // effort sheet or the next exercise moves in. WebKit keeps the input focused across the
     // button tap, and a focused input with its keyboard gone is what leaves the tab bar
@@ -29,6 +30,7 @@ export function useWorkoutToggle({ A, S, editing, units, modeAt, update, progres
     const cardioEntry = m === 'cardio'
     let exJustDone = false, workoutDone = false, checked = false
     update(s => {
+      const wasComplete = !editing && workoutWorkComplete(s.active)
       const e = s.active.entries[idx]
       // A per-side tick flips just that side; the row's own `done` (both sides) is then
       // recomputed by toggleSide, so every completion check below still reads a single boolean.
@@ -40,13 +42,8 @@ export function useWorkoutToggle({ A, S, editing, units, modeAt, update, progres
       // A finished row has no use for a plan set aside by a hold that did not finish.
       if (checked && e.sets[i].planSec != null) delete e.sets[i].planSec
       if (e.sets[i].done && !editing) {
-        if (!quiet) { beep(S.sound, 1040, 0.12); vibrate(30) }
-        // The unit that owns the ticked set — not the marked one. Since !92 the marker no longer
-        // follows a finished exercise, and in list mode any exercise can be worked on, so judging
-        // the marker's unit here declared the workout complete after one set elsewhere.
-        const ownUnit = unitOf(units, idx)
-        const unitDone = ownUnit.every(ui => (ui === idx ? e : A.entries[ui]).sets.every(x => x.done))
-        if (unitDone) workoutDone = !nextUnfinishedUnit(A.entries, supersetUnits(A.entries), idx)
+        if (!quiet && !visionContinues) { beep(S.sound, 1040, 0.12); vibrate(30) }
+        workoutDone = !wasComplete && workoutWorkComplete(s.active)
         if (e.sets.every(x => x.done)) {
           exJustDone = true
           // topW is captured now; exWeights only at the finish (doFinishWorkout), so a typo you
@@ -56,7 +53,10 @@ export function useWorkoutToggle({ A, S, editing, units, modeAt, update, progres
       }
     }, true)
     if (editing) return
-    if (workoutDone) workoutCompleteSheet()
+    if (workoutDone) {
+      stopRest()
+      workoutCompleteSheet()
+    }
     else if (exJustDone && cardioEntry) useUI.getState().toast(t('Cardio logged'))
     else if (exJustDone && m === 'time') useUI.getState().toast(t('Hold logged'))
 
@@ -66,12 +66,20 @@ export function useWorkoutToggle({ A, S, editing, units, modeAt, update, progres
     if (fresh && checked && fresh.entries[idx]) {
       const progress = setProgressHighWater(fresh.entries[idx], progressHighWater.current[idx] || 0)
       progressHighWater.current[idx] = progress.highWater
+      if (visionContinues) {
+        stopRest()
+        return
+      }
+      if (workoutDone) {
+        onFocusProgress?.({ unitDone: true })
+        return
+      }
 
       const freshUnits = supersetUnits(fresh.entries)
       const freshUnit = freshUnits.find(u => u.includes(idx))
       const freshUnitDone = freshUnit?.every(ui => fresh.entries[ui].sets.every(x => x.done))
       const nextUnit = freshUnitDone ? nextUnfinishedUnit(fresh.entries, freshUnits, idx) : null
-      const freshWorkoutDone = freshUnitDone && !nextUnit
+      const freshWorkoutDone = workoutWorkComplete(fresh) || (freshUnitDone && !nextUnit)
       const restBeforeWarmup = nextUnit?.some(ui =>
         fresh.entries[ui].sets.some(set => isWarmupRow(set) && !set.done),
       )

@@ -8,64 +8,55 @@ export default function MeasurementsModeBar({
   S,
   handleUnitChange,
 }) {
+  const tabs = [
+    { mode: 'visual', icon: 'figureRun', label: isFa ? 'نقشه بدن' : 'Body Map' },
+    { mode: 'fields', icon: 'grid', label: isFa ? 'نمای فیلدی' : 'All Fields' },
+  ]
+
   return (
-    <>
-    {/* View Mode & Unit Controls Bar */}
     <div className="measure-mode-bar">
-      {/* Switch between Interactive Body Map and 16-field Grid */}
-      <div className="measure-mode-tabs" role="tablist" aria-label={isFa ? 'حالت نمایش اندازه‌ها' : 'View Mode'}>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={viewMode === 'visual'}
-          onClick={() => setViewMode('visual')}
-          className={`measure-mode-tab ${viewMode === 'visual' ? 'active' : ''}`}
-        >
-          <Icon name="figureRun" style={{ fontSize: 14 }} />
-          <span>{isFa ? 'نقشه دیداری بدن' : 'Body Map'}</span>
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={viewMode === 'fields'}
-          onClick={() => setViewMode('fields')}
-          className={`measure-mode-tab ${viewMode === 'fields' ? 'active' : ''}`}
-        >
-          <Icon name="grid" style={{ fontSize: 14 }} />
-          <span>{isFa ? 'نمای فیلدی ۱۶ عضله' : 'All Fields (16)'}</span>
-        </button>
+      <div className="measure-mode-tabs" role="tablist" aria-label={isFa ? 'نمایش اندازه‌ها' : 'Measurement view'}>
+        {tabs.map(({ mode, icon, label }, index) => (
+          <button
+            key={mode}
+            id={`measure-tab-${mode}`}
+            type="button"
+            role="tab"
+            aria-selected={viewMode === mode}
+            aria-controls="measurement-view"
+            tabIndex={viewMode === mode ? 0 : -1}
+            onClick={() => setViewMode(mode)}
+            onKeyDown={event => {
+              if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return
+              event.preventDefault()
+              const next = event.key === 'Home' ? 0 : event.key === 'End' ? tabs.length - 1 : 1 - index
+              setViewMode(tabs[next].mode)
+              event.currentTarget.parentElement.children[next].focus()
+            }}
+            className="measure-mode-tab"
+          >
+            <Icon name={icon} size={19} />
+            <span>{label}</span>
+          </button>
+        ))}
       </div>
-
-      {/* Right side: Tape guide button + Metric/Imperial toggle */}
-      <div className="flex items-center gap-2">
-        <button
-          type="button"
-          onClick={() => setShowInfoDialog(true)}
-          className="p-1.5 sm:px-3 sm:py-1.5 rounded-full border border-purple-500/30 text-purple-600 dark:text-purple-300 bg-purple-500/10 hover:bg-purple-500/20 text-xs font-bold flex items-center gap-1.5 cursor-pointer transition-all"
-          title={isFa ? 'راهنمای نحوه و محل دقیق مترکشی ۱۶ عضو' : 'Tape Measurement Guide'}
-        >
-          <Icon name="info" style={{ fontSize: 13 }} />
-          <span className="hidden sm:inline">{isFa ? 'راهنمای اندازه‌گیری' : 'Guide'}</span>
-        </button>
-
-        <div className="measure-unit-toggle">
-          <button
-            type="button"
-            onClick={() => handleUnitChange('kg')}
-            className={`measure-unit-btn ${S.unit !== 'lb' ? 'active' : ''}`}
-          >
-            {isFa ? 'متریک' : 'Metric'}
-          </button>
-          <button
-            type="button"
-            onClick={() => handleUnitChange('lb')}
-            className={`measure-unit-btn ${S.unit === 'lb' ? 'active' : ''}`}
-          >
-            {isFa ? 'ایمپریال' : 'Imperial'}
-          </button>
+      <div className="measure-mode-options">
+        <div className="measure-unit-group">
+          <span>{isFa ? 'واحد' : 'Units'}</span>
+          <div className="measure-unit-toggle" role="group" aria-label={isFa ? 'واحد اندازه‌گیری' : 'Measurement units'}>
+            <button type="button" className="measure-unit-btn" aria-pressed={S.unit !== 'lb'} onClick={() => handleUnitChange('kg')}>
+              {isFa ? 'متریک' : 'Metric'}
+            </button>
+            <button type="button" className="measure-unit-btn" aria-pressed={S.unit === 'lb'} onClick={() => handleUnitChange('lb')}>
+              {isFa ? 'ایمپریال' : 'Imperial'}
+            </button>
+          </div>
         </div>
+        <button type="button" className="measure-mode-guide" onClick={() => setShowInfoDialog(true)}>
+          <Icon name="info" size={16} />
+          <span>{isFa ? 'راهنما' : 'Guide'}</span>
+        </button>
       </div>
     </div>
-    </>
   )
 }

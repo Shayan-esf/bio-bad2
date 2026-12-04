@@ -39,7 +39,12 @@ import SportsDietPresetsModal from '@domains/coaching/features/nutrition-prescri
 import PlanExportModal from '@domains/plan/components/PlanExportModal.jsx'
 import FeatureUnlockGate from '@shared/ui/FeatureUnlockGate.jsx'
 import FastingControlCard from '@domains/today/features/fasting/FastingControlCard.jsx'
-import { DietAssessmentCta, DietUTurnCard } from '@domains/nutrition/index.js'
+import {
+  DietAssessmentCta,
+  DietUTurnCard,
+  getTodayTemptationLogs,
+  calcTodayScore,
+} from '@domains/nutrition/index.js'
 import { DietPromoSlider } from './diet/DietPromoSlider.jsx'
 import { DIETARY_STYLE_OPTIONS, withProfileUpdated } from '@shared/lib/profile/profile-model.js'
 import { EmptyDietPlan } from './diet/EmptyDietPlan.jsx'
@@ -243,6 +248,11 @@ export default function DietPlanView() {
 
   // Diet U-Turn (دور برگردان) Logs
   const uTurnLogs = S?.dietPlan?.uTurnLogs || []
+
+  const todayTemptationScore = useMemo(() => {
+    const todayLogs = getTodayTemptationLogs(S?.temptations?.logs, todayISO())
+    return calcTodayScore(todayLogs)
+  }, [S?.temptations?.logs])
 
   const handleAddUserUTurnLog = newLog => {
     let savedTarget = null
@@ -456,6 +466,29 @@ export default function DietPlanView() {
           onDeleteLog={handleDeleteUserUTurnLog}
           className="mb-3.5"
         />
+      )}
+
+      {/* Temptations Resistance Tracker (خوشمزه‌های وسوسه‌انگیز) */}
+      {editingDayIdx === null && (
+        <div
+          onClick={() => nav('/temptations')}
+          className="mb-3.5 flex cursor-pointer items-center justify-between rounded-2xl border border-teal-500/20 bg-teal-50/50 p-3.5 transition-all duration-150 hover:bg-teal-50 active:scale-[0.99] dark:border-teal-500/20 dark:bg-teal-950/20 dark:hover:bg-teal-950/30"
+        >
+          <div className="flex items-center gap-3">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-teal-500 text-white shadow-xs">
+              <Icon name="shieldCheck" size={18} />
+            </div>
+            <div>
+              <h3 className="text-sm font-black text-slate-800 dark:text-slate-100">
+                خوشمزه‌های وسوسه‌انگیز
+              </h3>
+              <p className="text-xs font-semibold text-teal-700 dark:text-teal-300">
+                ثبت مقاومت در برابر هوس‌های غذایی • {toPersianDigits(todayTemptationScore)} / {toPersianDigits(60)} امتیاز امروز
+              </p>
+            </div>
+          </div>
+          <Icon name="chevronLeft" className="text-slate-400 dark:text-slate-500" size={18} />
+        </div>
       )}
 
       {/* 2. Empty State View if no plan exists */}

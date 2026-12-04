@@ -1,7 +1,9 @@
 import { describe, expect, it, vi, beforeEach } from 'vitest'
+import { sleepDays } from '../model/provider-records.js'
 import {
   mapSessionToHealthKitWorkout,
   mapHealthKitSleepToDomain,
+  healthKitSleepRecords,
   mapHealthKitVitalsToDomain,
   HK_WORKOUT_TYPES,
   HK_SLEEP_STAGES,
@@ -50,6 +52,17 @@ describe('HealthKit Session Mapping', () => {
 })
 
 describe('HealthKit Sleep Mapping', () => {
+  it('counts overlapping Apple samples once, excluding time in bed and gaps', () => {
+    const time = hour => new Date(2026, 9, 27, hour).toISOString()
+    const sample = (start, end, value) => ({ startDate: time(start), endDate: time(end), value })
+    const [sleep] = sleepDays(healthKitSleepRecords([
+      sample(0, 9, 0), sample(1, 4, 1), sample(1, 3, 4),
+      sample(5, 6, 2), sample(6, 8, 5), sample(6, 8, 5),
+    ]))
+    expect(sleep).toMatchObject({ durationMinutes: 300, deepMinutes: 120, remMinutes: 120, awakeMinutes: 60 })
+    expect(sleep.stages.some(stage => stage.inferred)).toBe(false)
+  })
+
   it('maps category samples to sleep domain stages and minutes', () => {
     const samples = [
       { startDate: '2026-10-27T00:00:00Z', endDate: '2026-10-27T01:30:00Z', value: 3 }, // Core/Light (90 min)

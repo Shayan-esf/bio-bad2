@@ -177,16 +177,15 @@ export function measurementSeries(state, key, range = 0, now = Date.now()) {
 
 export function latestMeasurement(state, key) {
   if (key === 'weight') {
+    const last = (state.bodyweight || []).at(-1)
     for (let i = (state.measurements || []).length - 1; i >= 0; i--) {
-      const value = measurementValue(state.measurements[i], key)
-      if (value != null) return { entry: state.measurements[i], value }
+      const entry = state.measurements[i]
+      const value = measurementValue(entry, key)
+      if (value != null && (!last || entry.d >= last.d)) return { entry, value }
+      if (last && entry.d < last.d) break
     }
-    const bwList = state.bodyweight || []
-    if (bwList.length) {
-      const last = bwList[bwList.length - 1]
-      return { entry: { d: last.d, t: last.t, weight: last.w }, value: last.w }
-    }
-    return null
+    const value = valid(last?.w)
+    return value == null ? null : { entry: { d: last.d, t: last.t, weight: value }, value }
   }
   if (key === 'height') {
     for (let i = (state.measurements || []).length - 1; i >= 0; i--) {

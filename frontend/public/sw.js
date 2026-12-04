@@ -216,12 +216,25 @@ self.addEventListener('push', e => {
       icon: 'icon-512.png',
       badge: 'icon-180.png',
       tag,
-      renotify: true
+      renotify: true,
+      data: data.category === 'medication' ? { medicationReminder: true } : undefined
     })
   })())
 })
 self.addEventListener('notificationclick', e => {
   e.notification.close()
+  if (e.notification.data?.medicationReminder) {
+    const url = new URL('./#/nutrition?section=medications', self.registration.scope).href
+    e.waitUntil(self.clients.matchAll({ type: 'window' }).then(async clients => {
+      const client = clients.find(c => c.url.startsWith(self.registration.scope) && 'navigate' in c)
+      if (client) {
+        const navigated = await client.navigate(url).catch(() => null)
+        if (navigated) return navigated.focus()
+      }
+      return self.clients.openWindow(url)
+    }))
+    return
+  }
   e.waitUntil(self.clients.matchAll({ type: 'window' }).then(clients => {
     const c = clients.find(c => 'focus' in c)
     return c ? c.focus() : self.clients.openWindow('./')

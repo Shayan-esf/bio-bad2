@@ -1,9 +1,11 @@
 /* Admin -> subscriptions: plans, subscription history, per-user subscription grants, and sales analytics.
    Moved out of server.js unchanged; the dependency bag is assembled by the entry point. */
 
+import { ensureCoachAccountProfile } from '../coach/account-profile.js';
+
 export function adminSubscriptionsRoutes({
   atomicWrite, audit, db, json, readBody,
-  readState, requireAdmin, saveDb, stateFile
+  readState, requireAdmin, saveDb, stateFile, invalidateStateCache
 }) {
   return {
     'GET /api/admin/subscriptions/history': async (req, res) => {
@@ -64,13 +66,15 @@ export function adminSubscriptionsRoutes({
         };
         uState._rev = (uState._rev || 0) + 1;
         atomicWrite(stateFile(u.id), JSON.stringify(uState));
+        invalidateStateCache?.(u.id);
       } catch (err) {
         return json(res, 500, { error: 'خطا در بروزرسانی فایل کاربر' });
       }
 
       if (body.role !== undefined) {
         u.role = String(body.role).trim();
-        u.isCoach = u.role === 'coach';
+        u.isCoach = u.role === 'coach' || u.role === 'trainer';
+        if (u.isCoach) ensureCoachAccountProfile(db, u);
         saveDb();
       }
 

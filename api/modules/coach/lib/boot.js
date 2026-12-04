@@ -16,6 +16,7 @@ export function startCoach({ db, sendPush, userNow }) {
     sendPush(uid, {
       title: 'Your Coach has been reading',
       body: n === 1 ? '1 suggestion after this week' : `${n} suggestions after this week`,
+      fa: { title: 'پیشنهاد تازه برای برنامه تمرین', body: 'مربی بیوپاد پیشنهاد تازه‌ای برای برنامه‌ات دارد.' },
       tag: 'coach-proposal', url: '#/coach'
     });
   });

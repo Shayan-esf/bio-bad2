@@ -1,3 +1,4 @@
+import { CardOpenButton } from '@shared/ui';
 import { useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useStore } from '@store/core/useStore.js'
@@ -93,16 +94,7 @@ export default function NutritionStatsCard({ S, nav: navProp }) {
             </div>
           </div>
         </div>
-        <button
-          className="card-circle-open-btn"
-          onClick={e => { e.stopPropagation(); nav('/nutrition-analytics') }}
-          aria-label={isFa ? 'صفحه تحلیل جامع تغذیه' : t('Nutrition analytics')}
-          type="button"
-          title={isFa ? 'مشاهده تحلیل جامع تغذیه' : t('Nutrition analytics')}
-        >
-          <span className="sr-only">{isFa ? 'تحلیل تغذیه' : 'Nutrition analytics'}</span>
-          <Icon name={isFa ? 'chevronLeft' : 'chevronRight'} />
-        </button>
+        <CardOpenButton label={isFa ? "تحلیل تغذیه" : t("Nutrition analytics")} onClick={() => nav("/nutrition-analytics")} />
       </div>
 
       {/* 2. Hero Metric Row */}

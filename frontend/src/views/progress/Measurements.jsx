@@ -60,6 +60,15 @@ export default function Measurements() {
       setShowInfoDialog={setShowInfoDialog}
     />
 
+    <MeasurementsModeBar
+      isFa={isFa}
+      viewMode={viewMode}
+      setViewMode={setViewMode}
+      setShowInfoDialog={setShowInfoDialog}
+      S={S}
+      handleUnitChange={handleUnitChange}
+    />
+
     <MeasurementsUnlockGate isFa={isFa} S={S} />
 
     {/* Goal Circumference & Target BFP Card */}
@@ -73,25 +82,18 @@ export default function Measurements() {
       handleMetricSelect={handleMetricSelect}
     />
 
-    <MeasurementsModeBar
-      isFa={isFa}
-      viewMode={viewMode}
-      setViewMode={setViewMode}
-      setShowInfoDialog={setShowInfoDialog}
-      S={S}
-      handleUnitChange={handleUnitChange}
-    />
-
-    <MeasurementsBodySection
-      viewMode={viewMode}
-      selectedKey={key}
-      handleMetricSelect={handleMetricSelect}
-      setShowInfoDialog={setShowInfoDialog}
-      S={S}
-      isFa={isFa}
-      handleTargetCardClick={handleTargetCardClick}
-      openQuickMeasureModal={openQuickMeasureModal}
-    />
+    <div id="measurement-view" role="tabpanel" aria-labelledby={`measure-tab-${viewMode}`}>
+      <MeasurementsBodySection
+        viewMode={viewMode}
+        selectedKey={key}
+        handleMetricSelect={handleMetricSelect}
+        setShowInfoDialog={setShowInfoDialog}
+        S={S}
+        isFa={isFa}
+        handleTargetCardClick={handleTargetCardClick}
+        openQuickMeasureModal={openQuickMeasureModal}
+      />
+    </div>
 
     <MeasurementsAnalytics
       isFa={isFa}

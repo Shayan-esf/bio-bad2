@@ -10,6 +10,7 @@ import { vibrate } from '@app/lib/sound.js'
 import { CoachRequestModal } from '@domains/coaching/index.js'
 import ChallengeWorkoutSettingsSheet from './ChallengeWorkoutSettingsSheet.jsx'
 import { startFlow } from '@app/sheets.jsx'
+import { buildChallengeWorkoutEntries } from '@domains/challenges/lib/challenge-workout.js'
 import { useChallengeDayPlan } from './useChallengeDayPlan.js'
 import { effectiveSubscription } from '@domains/subscription/index.js'
 import ChallengeDetailHeader from './ChallengeDetailHeader.jsx'
@@ -23,6 +24,7 @@ export default function ThirtyDayChallengeDetailView({
   challenge,
   dayNum = 1,
   close,
+  onWorkoutStart = close,
 }) {
   const nav = useNavigate()
   const toast = useUI(s => s.toast)
@@ -129,18 +131,18 @@ export default function ThirtyDayChallengeDetailView({
       close?.()
       return
     }
-    vibrate?.(40)
-    toast(`شروع جلسه روز ${toPersianDigits(selectedDay)} چالش «${plan.challengeTitle}»`)
-    if (typeof startFlow === 'function') {
-      try {
-        startFlow(null) // start freestyle or custom flow
-      } catch {
-        nav('/workout')
-      }
-    } else {
-      nav('/workout')
+    if (useStore.getState().S.active) {
+      toast('ابتدا جلسهٔ تمرین فعال را تمام کنید.')
+      return
     }
-    close?.()
+    const entries = buildChallengeWorkoutEntries(useStore.getState().S, plan, { warmupEnabled, cooldownEnabled })
+    if (!entries.length) {
+      toast('برای این روز حرکت معتبری در کاتالوگ پیدا نشد.')
+      return
+    }
+    vibrate?.(40)
+    onWorkoutStart?.()
+    startFlow(null, () => entries)
   }
 
   return (

@@ -2,7 +2,7 @@ import React, { useState, useMemo } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { useStore } from '@store/core/useStore.js'
 import { useUI } from '@store/ui/useUI.js'
-import { todayISO, fmtNum, isoOf, startOfWeek, weekStartOf } from '@shared/lib/i18n/format.js'
+import { todayISO, fmtDate, fmtNum, isoOf, startOfWeek, weekStartOf } from '@shared/lib/i18n/format.js'
 import { toPersianDigits, getPersianDate } from '@shared/lib/i18n/persian-date.js'
 import {
   calculateDailyHabitsProgress,
@@ -19,10 +19,10 @@ import { goalHubSheet } from '@app/sheets.jsx'
 import Icon from '@shared/ui/Icon.jsx'
 import CardIcon from '@shared/ui/CardIcon.jsx'
 
-const CARD = 'rounded-2xl p-3.5 bg-[var(--surface-sunken)] border border-black/5 dark:border-white/5'
-const TILE = 'rounded-xl bg-[var(--surface-1)]/70 dark:bg-black/20 border border-black/5 dark:border-white/5'
+const CARD = 'rounded-2xl p-3.5 bg-[var(--surface-sunken)] border border-blue-500/10 dark:border-blue-400/10'
+const TILE = 'rounded-xl bg-[var(--surface-1)]/70 dark:bg-black/20 border border-blue-500/10 dark:border-blue-400/10'
 
-function SectionHeader({ icon, title, subtitle, aside, tone = 'amber' }) {
+function SectionHeader({ icon, title, subtitle, aside, tone = 'blue', onEdit, editLabel = '\u0648\u06cc\u0631\u0627\u06cc\u0634 \u0627\u0647\u062f\u0627\u0641' }) {
   return (
     <div className="flex items-center justify-between gap-2">
       <div className="flex items-center gap-2 min-w-0">
@@ -35,7 +35,16 @@ function SectionHeader({ icon, title, subtitle, aside, tone = 'amber' }) {
         </div>
       </div>
       {aside}
+      {onEdit ? <GoalEditButton label={editLabel} onClick={onEdit} /> : null}
     </div>
+  )
+}
+
+function GoalEditButton({ label, onClick }) {
+  return (
+    <button type="button" onClick={onClick} aria-label={label} title={label} className="grid size-8 shrink-0 place-items-center rounded-lg text-blue-700 transition-colors hover:bg-blue-500/10 focus-visible:outline-2 focus-visible:outline-blue-500 dark:text-blue-300">
+      <Icon name="pencil" size={14} />
+    </button>
   )
 }
 
@@ -45,7 +54,7 @@ function WeightStat({ label, value, highlight = false }) {
       <div className="text-[10px] font-medium text-[var(--label-3)]">{label}</div>
       <div
         className={`mt-0.5 text-sm font-black tabular-nums leading-tight ${
-          highlight ? 'text-amber-600 dark:text-amber-400' : 'text-[var(--label)]'
+          highlight ? 'text-blue-600 dark:text-blue-400' : 'text-[var(--label)]'
         }`}
       >
         {value != null ? toPersianDigits(fmtNum(value)) : '—'}
@@ -113,6 +122,10 @@ export default function TodayGoalDetailSheet({ close }) {
         Number(nutritionTargets.calories) ||
         0,
       sleep: Number(habits.dailySleepHours) || (sleepMinutes ? Math.round((sleepMinutes / 60) * 10) / 10 : 0),
+      targetBedTime: goals.recovery?.targetBedTime || '23:30',
+      targetWakeTime: goals.recovery?.targetWakeTime || '07:30',
+      maxCaffeineMg: Number(goals.recovery?.maxCaffeineMg) || 0,
+      caffeineCutoffHours: Number(goals.recovery?.caffeineCutoffHoursBeforeSleep) || 0,
       workoutDays: Number(habits.workoutDaysPerWeek) || Number(S?.profile?.workoutDaysPerWeek) || 0,
     }
   }, [S, goals, habits])
@@ -177,6 +190,8 @@ export default function TodayGoalDetailSheet({ close }) {
 
     return [
       { key: 'waist', label: 'دور کمر', target: Number(targets.waist) || 0, cur: latestDisplay('waist'), isLoss: true, unit: cmUnit },
+      { key: 'abdomen', label: '\u0634\u06a9\u0645', target: Number(targets.abdomen) || 0, cur: latestDisplay('abdomen'), isLoss: true, unit: cmUnit },
+      { key: 'hips', label: '\u0628\u0627\u0633\u0646', target: Number(targets.hips) || 0, cur: latestDisplay('hips'), isLoss: true, unit: cmUnit },
       { key: 'chest', label: 'دور سینه', target: Number(targets.chest) || 0, cur: latestDisplay('chest') ?? latestDisplay('shoulders'), isLoss: false, unit: cmUnit },
       { key: 'upperArmRight', label: 'دور بازو', target: Number(targets.upperArmRight) || 0, cur: latestDisplay('upperArmRight') ?? latestDisplay('upperArmLeft'), isLoss: false, unit: cmUnit },
       { key: 'thighRight', label: 'دور ران', target: Number(targets.thighRight) || 0, cur: latestDisplay('thighRight') ?? latestDisplay('thighLeft'), isLoss: false, unit: cmUnit },
@@ -195,9 +210,9 @@ export default function TodayGoalDetailSheet({ close }) {
     }
   }, [])
 
-  const openEditor = () => {
+  const openEditor = (initialTab = 'macro') => {
     close?.()
-    goalHubSheet({ initialTab: 'macro' })
+    goalHubSheet({ initialTab })
   }
 
   // Quick add water (+250ml or +500ml)
@@ -245,7 +260,7 @@ export default function TodayGoalDetailSheet({ close }) {
         id: `custom_${Date.now()}`,
         labelFa: trimmed,
         icon: 'sparkles',
-        color: '#F59E0B',
+        color: '#3B82F6',
       })
     }, false)
 
@@ -284,7 +299,7 @@ export default function TodayGoalDetailSheet({ close }) {
       {/* Header Row */}
       <div className="flex items-center justify-between gap-3 pt-1 pb-3 border-b border-black/5 dark:border-white/10 relative z-10">
         <div className="flex items-center gap-3 min-w-0">
-          <CardIcon name="trophy" tone="amber" size="md" />
+      <CardIcon name="trophy" tone="blue" size="md" />
           <div className="min-w-0">
             <h2 className="text-base sm:text-lg font-bold text-[var(--label)] leading-tight truncate">
               جزئیات تعهد و اهداف روزانه
@@ -308,18 +323,19 @@ export default function TodayGoalDetailSheet({ close }) {
         {/* 1. Overall goal overview */}
         {goal.hasGoal ? (
           <div
-            className="rounded-2xl p-3.5 bg-gradient-to-br from-amber-500/[0.10] via-orange-500/[0.05] to-transparent border border-amber-500/20"
+            className="rounded-2xl p-3.5 bg-gradient-to-br from-blue-500/[0.10] via-blue-500/[0.05] to-transparent border border-blue-500/20"
           >
             <SectionHeader
               icon={typeMeta.icon}
               title={typeMeta.labelFa}
+              onEdit={() => openEditor('macro')}
               subtitle={typeMeta.descFa}
               aside={
                 <span
                   className={`shrink-0 text-[10px] font-black px-2 py-0.5 rounded-full tabular-nums ${
                     goal.reached
                       ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400'
-                      : 'bg-amber-500/15 text-amber-700 dark:text-amber-300'
+                      : 'bg-blue-500/15 text-blue-700 dark:text-blue-300'
                   }`}
                 >
                   {goal.reached ? 'هدف محقق شد ✓' : `${fa(goal.progressPct)}٪ پیشرفت`}
@@ -345,7 +361,7 @@ export default function TodayGoalDetailSheet({ close }) {
                   initial={{ width: 0 }}
                   animate={{ width: `${Math.min(100, Math.max(0, goal.progressPct))}%` }}
                   transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-                  className={`h-full rounded-full ${goal.reached ? 'bg-emerald-500' : 'bg-gradient-to-l from-amber-500 to-orange-500'}`}
+                  className={`h-full rounded-full ${goal.reached ? 'bg-emerald-500' : 'bg-gradient-to-l from-blue-500 to-blue-700'}`}
                 />
               </div>
             </div>
@@ -359,8 +375,10 @@ export default function TodayGoalDetailSheet({ close }) {
                 <div className="text-xs font-black text-[var(--label)] mt-0.5 tabular-nums">
                   {goal.reached ? 'رسیدید' : eta?.weeks > 0 ? `${fa(eta.weeks)} هفته` : '—'}
                 </div>
-                {!goal.reached && eta?.targetDateFa && eta.targetDateFa !== 'مشخص نشده' ? (
-                  <div className="text-[10px] text-[var(--label-3)] mt-0.5">حدود {eta.targetDateFa}</div>
+                {!goal.reached && (goals.targetDate || eta?.targetDateFa) ? (
+                  <div className="text-[10px] text-[var(--label-3)] mt-0.5">
+                    {goals.targetDate ? '\u0645\u0647\u0644\u062a \u0647\u062f\u0641' : '\u067e\u06cc\u0634\u200c\u0628\u06cc\u0646\u06cc'}: {goals.targetDate ? fmtDate(goals.targetDate, true) : eta.targetDateFa}
+                  </div>
                 ) : null}
               </div>
 
@@ -380,9 +398,9 @@ export default function TodayGoalDetailSheet({ close }) {
           </div>
         ) : (
           <div
-            className="rounded-2xl p-3.5 border border-dashed border-amber-500/30 bg-amber-500/[0.04] flex items-start gap-2.5"
+            className="rounded-2xl p-3.5 border border-dashed border-blue-500/30 bg-blue-500/[0.04] flex items-start gap-2.5"
           >
-            <CardIcon name="target" tone="amber" size="sm" />
+            <CardIcon name="target" tone="blue" size="sm" />
             <div className="min-w-0">
               <div className="text-sm font-black text-[var(--label)]">هدف کلی بدن هنوز تنظیم نشده</div>
               <p className="text-[11px] text-[var(--label-2)] leading-relaxed mt-1">
@@ -397,10 +415,11 @@ export default function TodayGoalDetailSheet({ close }) {
         <div className={`${CARD} space-y-3`}>
           <SectionHeader
             icon="target"
+            onEdit={() => openEditor('habits')}
             title="تعهد امروز"
             subtitle={allDone ? 'همه اهداف امروز کامل شد' : `${fa(doneCount)} از ${fa(totalCount)} هدف انجام شده`}
             aside={
-              <span className="shrink-0 text-[11px] font-black px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300 tabular-nums">
+              <span className="shrink-0 text-[11px] font-black px-2 py-0.5 rounded-full bg-blue-500/15 text-blue-700 dark:text-blue-300 tabular-nums">
                 {fa(totalScorePct)}٪
               </span>
             }
@@ -421,7 +440,7 @@ export default function TodayGoalDetailSheet({ close }) {
                   cx="50"
                   cy="50"
                   r={radius}
-                  stroke={allDone ? '#10B981' : '#F59E0B'}
+                  stroke={allDone ? '#10B981' : '#3B82F6'}
                   strokeWidth="8"
                   strokeDasharray={circumference}
                   initial={{ strokeDashoffset: circumference }}
@@ -459,8 +478,8 @@ export default function TodayGoalDetailSheet({ close }) {
               </span>
             </div>
           ) : nextStep ? (
-            <div className="flex items-center gap-2 rounded-xl bg-amber-500/[0.08] border border-amber-500/15 px-2.5 py-2">
-              <Icon name="arrowLeft" size={14} className="text-amber-500 shrink-0" />
+            <div className="flex items-center gap-2 rounded-xl bg-blue-500/[0.08] border border-blue-500/15 px-2.5 py-2">
+              <Icon name="arrowLeft" size={14} className="text-blue-500 shrink-0" />
               <span className="text-[11px] text-[var(--label-2)] truncate">
                 قدم بعدی: <b className="text-[var(--label)]">{nextStep.labelFa}</b> · {nextStep.statusText}
               </span>
@@ -475,9 +494,9 @@ export default function TodayGoalDetailSheet({ close }) {
                   <div key={m.id} className="flex items-center gap-2.5 p-2.5 rounded-xl bg-[var(--surface-1)]/70 dark:bg-black/20 border border-black/5 dark:border-white/5">
                     <span
                       className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 ${
-                        m.done ? (m.isRestDay ? 'bg-purple-500 text-white' : 'bg-emerald-500 text-white') : ''
+                        m.done ? (m.isRestDay ? 'bg-blue-500 text-white' : 'bg-emerald-500 text-white') : ''
                       }`}
-                      style={m.done ? undefined : { color: m.color, background: `${m.color}1f` }}
+                      style={{ color: m.done ? '#059669' : '#2563EB', background: m.done ? '#0596691f' : '#2563EB1f' }}
                     >
                       <Icon name={m.done ? (m.isRestDay ? 'moon' : 'check') : m.icon} size={14} />
                     </span>
@@ -487,8 +506,8 @@ export default function TodayGoalDetailSheet({ close }) {
                     </div>
                     <div className="w-14 h-1.5 rounded-full bg-black/[0.07] dark:bg-white/10 overflow-hidden shrink-0">
                       <div
-                        className={`h-full rounded-full ${m.done ? (m.isRestDay ? 'bg-purple-500' : 'bg-emerald-500') : ''}`}
-                        style={{ width: `${pct}%`, background: m.done ? undefined : m.color }}
+                        className={`h-full rounded-full ${m.done ? (m.isRestDay ? 'bg-blue-500' : 'bg-emerald-500') : ''}`}
+                        style={{ width: `${pct}%`, background: m.done ? '#059669' : '#3B82F6' }}
                       />
                     </div>
                   </div>
@@ -510,7 +529,7 @@ export default function TodayGoalDetailSheet({ close }) {
 
         {/* 3. Target plan saved in the goal editor */}
         <div className={`${CARD} space-y-3`}>
-          <SectionHeader icon="calendar" tone="blue" title="برنامه هدف" subtitle="همان چیزی که در ویرایش اهداف ثبت کرده‌اید" />
+          <SectionHeader icon="calendar" tone="blue" title="برنامه هدف" subtitle="همان چیزی که در ویرایش اهداف ثبت کرده‌اید" onEdit={() => openEditor('habits')} />
 
           <div className={`${TILE} p-2.5`}>
             <div className="flex items-center justify-between gap-2">
@@ -521,7 +540,7 @@ export default function TodayGoalDetailSheet({ close }) {
             </div>
             <div className="mt-1.5 h-1.5 rounded-full bg-black/10 dark:bg-white/10 overflow-hidden">
               <div
-                className="h-full rounded-full bg-gradient-to-l from-sky-500 to-blue-600 transition-[width] duration-500"
+                className="h-full rounded-full bg-gradient-to-l from-blue-500 to-blue-600 transition-[width] duration-500"
                 style={{ width: `${weekly.pct}%` }}
               />
             </div>
@@ -549,6 +568,27 @@ export default function TodayGoalDetailSheet({ close }) {
               </div>
             ))}
           </div>
+          <div className="grid grid-cols-2 gap-2">
+            <div className={`${TILE} flex items-center gap-2 px-2.5 py-2`}>
+              <span className="grid size-7 shrink-0 place-items-center rounded-lg bg-blue-500/10 text-blue-700 dark:text-blue-300"><Icon name="moon" size={13} /></span>
+              <div className="min-w-0">
+                <div className="text-[10px] text-[var(--label-3)]">{'\u0628\u0627\u0632\u0647 \u062e\u0648\u0627\u0628'}</div>
+                <div className="truncate text-[11px] font-black tabular-nums text-[var(--label)]">{fa(dailyTargets.targetBedTime)} – {fa(dailyTargets.targetWakeTime)}</div>
+              </div>
+            </div>
+            <div className={`${TILE} flex items-center gap-2 px-2.5 py-2`}>
+              <span className="grid size-7 shrink-0 place-items-center rounded-lg bg-blue-500/10 text-blue-700 dark:text-blue-300"><Icon name="coffee" size={13} /></span>
+              <div className="min-w-0">
+                <div className="text-[10px] text-[var(--label-3)]">{'\u0633\u0642\u0641 \u06a9\u0627\u0641\u0626\u06cc\u0646'}</div>
+                <div className="truncate text-[11px] font-black tabular-nums text-[var(--label)]">{dailyTargets.maxCaffeineMg ? `${fa(dailyTargets.maxCaffeineMg)} mg` : '—'}</div>
+              </div>
+            </div>
+          </div>
+          {dailyTargets.caffeineCutoffHours > 0 && (
+            <p className="m-0 text-[10px] leading-relaxed text-[var(--label-3)]">
+              {'\u0647\u062f\u0641 \u067e\u0627\u06cc\u0627\u0646 \u06a9\u0627\u0641\u0626\u06cc\u0646'}: {fa(dailyTargets.caffeineCutoffHours)} {'\u0633\u0627\u0639\u062a \u0642\u0628\u0644 \u0627\u0632 \u062e\u0648\u0627\u0628'}
+            </p>
+          )}
         </div>
 
         {/* 4. Milestone roadmap */}
@@ -556,7 +596,8 @@ export default function TodayGoalDetailSheet({ close }) {
           <div className={`${CARD} space-y-3`}>
             <SectionHeader
               icon="flag"
-              tone="purple"
+              tone="blue"
+              onEdit={() => openEditor('milestones')}
               title="نقشه راه هدف"
               subtitle={`${fa(reachedCount)} از ${fa(milestones.length)} ایستگاه فتح شده`}
             />
@@ -574,7 +615,7 @@ export default function TodayGoalDetailSheet({ close }) {
                           isReached
                             ? 'bg-emerald-500 border-emerald-500 text-white'
                             : isActive
-                              ? 'bg-amber-500 border-amber-500 text-white'
+                              ? 'bg-blue-500 border-blue-500 text-white'
                               : 'bg-[var(--surface-1)] border-black/10 dark:border-white/15 text-[var(--label-3)]'
                         }`}
                       >
@@ -603,7 +644,7 @@ export default function TodayGoalDetailSheet({ close }) {
         {/* 5. Strength targets */}
         {strengthTargets.length > 0 ? (
           <div className={`${CARD} space-y-2.5`}>
-            <SectionHeader icon="bolt" title="اهداف قدرت (۱RM)" subtitle="رکورد بیشینه یک تکرار" />
+            <SectionHeader icon="bolt" title="اهداف قدرت (۱RM)" subtitle="رکورد بیشینه یک تکرار" onEdit={() => openEditor('strength')} />
             <div className="grid grid-cols-2 gap-2">
               {strengthTargets.map(t => (
                 <div key={t.id} className={`${TILE} p-2.5`}>
@@ -616,7 +657,7 @@ export default function TodayGoalDetailSheet({ close }) {
                       className={`shrink-0 text-[9.5px] font-black px-1.5 py-0.5 rounded-full tabular-nums ${
                         t.progress.achieved
                           ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400'
-                          : 'bg-amber-500/15 text-amber-700 dark:text-amber-300'
+                          : 'bg-blue-500/15 text-blue-700 dark:text-blue-300'
                       }`}
                     >
                       {t.progress.achieved ? '✓' : `${fa(t.progress.pct)}٪`}
@@ -632,7 +673,7 @@ export default function TodayGoalDetailSheet({ close }) {
                   </div>
                   <div className="mt-1.5 h-1 rounded-full bg-black/10 dark:bg-white/10 overflow-hidden">
                     <div
-                      className={`h-full rounded-full ${t.progress.achieved ? 'bg-emerald-500' : 'bg-amber-500'}`}
+                      className={`h-full rounded-full ${t.progress.achieved ? 'bg-emerald-500' : 'bg-blue-500'}`}
                       style={{ width: `${Math.min(100, t.progress.pct)}%` }}
                     />
                   </div>
@@ -645,7 +686,7 @@ export default function TodayGoalDetailSheet({ close }) {
         {/* 6. Body composition targets */}
         {measurementItems.length > 0 ? (
           <div className={`${CARD} space-y-2.5`}>
-            <SectionHeader icon="ruler" tone="mint" title="اهداف سایز و ترکیب بدنی" subtitle="آخرین اندازه‌گیری در برابر هدف" />
+            <SectionHeader icon="ruler" tone="blue" title="اهداف سایز و ترکیب بدنی" subtitle="آخرین اندازه‌گیری در برابر هدف" onEdit={() => openEditor('measurements')} />
             <div className="grid grid-cols-2 gap-2">
               {measurementItems.map(it => (
                 <div key={it.key} className={`${TILE} p-2.5`}>
@@ -657,7 +698,7 @@ export default function TodayGoalDetailSheet({ close }) {
                           ? 'bg-black/[0.05] dark:bg-white/10 text-[var(--label-3)]'
                           : it.res.achieved
                             ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400'
-                            : 'bg-amber-500/15 text-amber-700 dark:text-amber-300'
+                            : 'bg-blue-500/15 text-blue-700 dark:text-blue-300'
                       }`}
                     >
                       {it.cur == null ? 'ثبت نشده' : it.res.achieved ? '✓' : `${fa(fmtNum(it.res.deltaCm))} ${it.unit} تا هدف`}
@@ -673,7 +714,7 @@ export default function TodayGoalDetailSheet({ close }) {
                   </div>
                   <div className="mt-1.5 h-1 rounded-full bg-black/10 dark:bg-white/10 overflow-hidden">
                     <div
-                      className={`h-full rounded-full ${it.res.achieved ? 'bg-emerald-500' : 'bg-amber-500'}`}
+                      className={`h-full rounded-full ${it.res.achieved ? 'bg-emerald-500' : 'bg-blue-500'}`}
                       style={{ width: `${Math.min(100, Math.max(0, it.res.pct))}%` }}
                     />
                   </div>
@@ -687,7 +728,7 @@ export default function TodayGoalDetailSheet({ close }) {
         <div className={`${CARD} space-y-3`}>
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2 min-w-0">
-              <span className="w-8 h-8 rounded-xl flex items-center justify-center bg-sky-500/15 text-sky-600 dark:text-sky-400 shrink-0">
+              <span className="w-8 h-8 rounded-xl flex items-center justify-center bg-blue-500/15 text-blue-600 dark:text-blue-400 shrink-0">
                 <Icon name="droplet" size={18} />
               </span>
               <div className="min-w-0">
@@ -696,13 +737,13 @@ export default function TodayGoalDetailSheet({ close }) {
               </div>
             </div>
 
-            <span className="text-xs font-black font-mono text-sky-600 dark:text-sky-400 tabular-nums shrink-0 whitespace-nowrap">
+            <span className="text-xs font-black font-mono text-blue-600 dark:text-blue-400 tabular-nums shrink-0 whitespace-nowrap">
               {fa(waterPct)}٪
             </span>
           </div>
 
           <div className="flex items-baseline justify-between gap-2 text-[11px] tabular-nums">
-            <span className="font-black text-sm text-sky-600 dark:text-sky-400 font-mono whitespace-nowrap">
+            <span className="font-black text-sm text-blue-600 dark:text-blue-400 font-mono whitespace-nowrap">
               {fa(currentWaterMl)} / {fa(targetWaterMl)} م‌ل
             </span>
             <span className="text-[var(--label-3)]">
@@ -712,7 +753,7 @@ export default function TodayGoalDetailSheet({ close }) {
 
           <div className="w-full bg-black/[0.07] dark:bg-white/10 h-2.5 rounded-full overflow-hidden">
             <motion.div
-              className="bg-gradient-to-r from-sky-500 to-blue-600 h-full rounded-full"
+              className="bg-gradient-to-r from-blue-500 to-blue-600 h-full rounded-full"
               initial={{ width: 0 }}
               animate={{ width: `${Math.min(100, waterPct)}%` }}
               transition={{ duration: 0.5, ease: 'easeOut' }}
@@ -728,7 +769,7 @@ export default function TodayGoalDetailSheet({ close }) {
               type="button"
               onClick={() => handleAddWater(250, 'یک لیوان')}
               aria-label="ثبت یک لیوان آب، ۲۵۰ میلی‌لیتر"
-              className="py-1.5 px-2 rounded-xl bg-sky-500/10 hover:bg-sky-500/20 active:scale-95 text-sky-700 dark:text-sky-300 flex flex-col items-center justify-center gap-0.5 leading-tight transition-all border border-sky-500/20"
+              className="py-1.5 px-2 rounded-xl bg-blue-500/10 hover:bg-blue-500/20 active:scale-95 text-blue-700 dark:text-blue-300 flex flex-col items-center justify-center gap-0.5 leading-tight transition-all border border-blue-500/20"
             >
               <span className="flex items-center gap-1 text-[11px] font-bold whitespace-nowrap">
                 <Icon name="cup" size={13} />
@@ -740,7 +781,7 @@ export default function TodayGoalDetailSheet({ close }) {
               type="button"
               onClick={() => handleAddWater(500, 'یک بطری')}
               aria-label="ثبت یک بطری آب، ۵۰۰ میلی‌لیتر"
-              className="py-1.5 px-2 rounded-xl bg-sky-500/10 hover:bg-sky-500/20 active:scale-95 text-sky-700 dark:text-sky-300 flex flex-col items-center justify-center gap-0.5 leading-tight transition-all border border-sky-500/20"
+              className="py-1.5 px-2 rounded-xl bg-blue-500/10 hover:bg-blue-500/20 active:scale-95 text-blue-700 dark:text-blue-300 flex flex-col items-center justify-center gap-0.5 leading-tight transition-all border border-blue-500/20"
             >
               <span className="flex items-center gap-1 text-[11px] font-bold whitespace-nowrap">
                 <Icon name="droplet" size={13} />
@@ -755,7 +796,7 @@ export default function TodayGoalDetailSheet({ close }) {
         <div className={`${CARD} space-y-2.5`}>
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2 min-w-0">
-              <span className="w-8 h-8 rounded-xl flex items-center justify-center bg-amber-500/15 text-amber-600 dark:text-amber-400 shrink-0">
+              <span className="w-8 h-8 rounded-xl flex items-center justify-center bg-blue-500/15 text-blue-600 dark:text-blue-400 shrink-0">
                 <Icon name="sparkles" size={18} />
               </span>
               <div className="min-w-0">
@@ -767,7 +808,7 @@ export default function TodayGoalDetailSheet({ close }) {
             <button
               type="button"
               onClick={() => setShowAddHabit(v => !v)}
-              className="shrink-0 text-[11px] text-amber-600 dark:text-amber-400 hover:underline font-bold flex items-center gap-1"
+              className="shrink-0 text-[11px] text-blue-600 dark:text-blue-400 hover:underline font-bold flex items-center gap-1"
             >
               <Icon name={showAddHabit ? 'minus' : 'plus'} size={14} />
               {showAddHabit ? 'انصراف' : 'افزودن عادت'}
@@ -788,13 +829,13 @@ export default function TodayGoalDetailSheet({ close }) {
                   value={newHabitLabel}
                   onChange={e => setNewHabitLabel(e.target.value)}
                   placeholder="عنوان عادت (مثلاً: مصرف ویتامین یا کشش)"
-                  className="flex-1 min-w-0 bg-[var(--surface-1)] text-[var(--label)] text-xs rounded-xl px-3 py-2 border border-black/10 dark:border-white/10 outline-none focus:border-amber-500"
+                  className="flex-1 min-w-0 bg-[var(--surface-1)] text-[var(--label)] text-xs rounded-xl px-3 py-2 border border-black/10 dark:border-white/10 outline-none focus:border-blue-500"
                   autoFocus
                 />
                 <button
                   type="submit"
                   disabled={!newHabitLabel.trim()}
-                  className="shrink-0 px-3 py-2 bg-amber-500 hover:bg-amber-600 disabled:opacity-50 text-white text-xs font-bold rounded-xl transition-colors"
+                  className="shrink-0 px-3 py-2 bg-blue-500 hover:bg-blue-600 disabled:opacity-50 text-white text-xs font-bold rounded-xl transition-colors"
                 >
                   ثبت
                 </button>
@@ -856,7 +897,7 @@ export default function TodayGoalDetailSheet({ close }) {
         <button
           type="button"
           onClick={openEditor}
-          className="w-full py-2.5 px-4 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-black flex items-center justify-center gap-2 transition-colors active:scale-[0.99] shadow-sm"
+          className="w-full py-2.5 px-4 rounded-xl bg-blue-500 hover:bg-blue-600 text-white text-xs font-black flex items-center justify-center gap-2 transition-colors active:scale-[0.99] shadow-sm"
         >
           <Icon name="pencil" size={15} />
           ویرایش اهداف

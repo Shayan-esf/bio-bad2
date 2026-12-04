@@ -4,7 +4,7 @@ import { createRoot } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { useStore } from '../../store/core/useStore.js'
 import { useUI } from '../../store/ui/useUI.js'
-import { importFromApp } from '../../app/sheets.jsx'
+import { importFromApp, importFromHevy } from '../../app/sheets.jsx'
 import { fmtDateRange } from '../../shared/lib/i18n/format.js'
 
 // The import summary's date range said "Sun, 3 Feb – Sun, 21 Dec" for a history that ran over
@@ -76,5 +76,36 @@ describe('the import summary’s counts', () => {
     const importBtn = [...host.querySelectorAll('button')].find(b => b.textContent === 'Import')
     act(() => importBtn.click())
     expect(useUI.getState().toastMsg).toBe('1 workout imported')
+  })
+
+  it('previews both Hevy files and imports only the chosen sessions', async () => {
+    useStore.setState(s => ({ S: { ...s.S, measurements: [] } }))
+    importFromHevy()
+    const sheet = useUI.getState().sheets.at(-1)
+    host = document.createElement('div')
+    document.body.appendChild(host)
+    root = createRoot(host)
+    act(() => root.render(sheet.render(() => {})))
+    const files = [
+      new File([
+        'title,start_time,end_time,exercise_title,set_index,set_type,weight_kg,reps\n' +
+        'Keep,2026-01-02 09:00,2026-01-02 09:30,Bench Press,0,normal,60,8\n' +
+        'Skip,2026-01-02 18:00,2026-01-02 18:30,Bench Press,0,normal,60,8',
+      ], 'workout_data.csv'),
+      new File(['date,weight_kg,waist_cm\n2026-01-02,80,90'], 'measurement_data.csv'),
+    ]
+    const picker = host.querySelector('input[type=file]')
+    Object.defineProperty(picker, 'files', { value: files })
+    await act(async () => picker.dispatchEvent(new Event('change', { bubbles: true })))
+    expect(useStore.getState().S.workouts).toHaveLength(0)
+    const skip = [...host.querySelectorAll('details label')].find(label => label.textContent.startsWith('Skip'))
+    act(() => skip.querySelector('input').click())
+    const confirm = [...host.querySelectorAll('button')].find(button => button.textContent === 'Confirm import')
+    act(() => confirm.click())
+    const { S } = useStore.getState()
+    expect(S.workouts.map(workout => workout.name)).toEqual(['Keep'])
+    expect(S.bodyweight[0].w).toBe(80)
+    expect(S.measurements[0].waist).toBe(90)
+    expect(host.textContent).toContain('Import complete.')
   })
 })

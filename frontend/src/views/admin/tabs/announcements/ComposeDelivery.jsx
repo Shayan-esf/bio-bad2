@@ -8,6 +8,9 @@ export default function ComposeDelivery({
   setCtaUrl,
   sendPush,
   setSendPush,
+  canSendPush,
+  pushControls,
+  category,
   audienceLabels,
   targetAudience,
   submitting,
@@ -61,7 +64,7 @@ export default function ComposeDelivery({
         </div>
       </div>
 
-      {/* Web-Push Checkbox */}
+      {/* Delivery */}
       <div
         style={{
           display: 'flex',
@@ -76,15 +79,36 @@ export default function ComposeDelivery({
         <input
           type="checkbox"
           id="sendPushCheck"
-          checked={sendPush}
+          checked={canSendPush && sendPush}
+          disabled={!canSendPush || submitting}
           onChange={e => setSendPush(e.target.checked)}
           style={{ width: 19, height: 19, cursor: 'pointer' }}
         />
         <label htmlFor="sendPushCheck" style={{ fontSize: 12.8, fontWeight: 700, color: 'var(--label)', cursor: 'pointer', lineHeight: 1.5 }}>
-          ارسال وب‌پوش نوتیفیکیشن لحظه‌ای (Web-Push) به گوشی و دسکتاپ گروه «{audienceLabels[targetAudience]}»
+          <span>{canSendPush
+            ? `ارسال پوش به گروه «${audienceLabels[targetAudience]}»`
+            : 'نمایش این پیام در صندوق اعلان‌های اپ'}</span>
+          <small className="block font-normal text-[var(--label-2)]">{category === 'promo'
+            ? 'ویژه کاربران داوطلب، با سقف مشترک یک پیشنهاد یا یادآوری بازگشت در هفته.'
+            : canSendPush ? 'ساعت سکوت و سقف ارسال هر حساب اعمال می‌شود.'
+              : 'پوش برای هشدار فوری، اختلال سرویس یا پیشنهاد ویژه در دسترس است.'}</small>
         </label>
       </div>
 
+      {sendPush && canSendPush && pushControls && (
+        <fieldset className="grid gap-3">
+          <label className="grid gap-1 text-sm">
+            زمان ارسال پوش
+            <input type="datetime-local" value={pushControls.pushAt} onChange={event => pushControls.setPushAt(event.target.value)} />
+            <small>برای ارسال فوری خالی بگذار. این زمان فقط برای پوش است.</small>
+          </label>
+          <div className="flex flex-wrap gap-2">
+            <button type="button" className="btn" disabled={pushControls.pushChecking} onClick={() => pushControls.inspectPush('preview')}>برآورد مخاطبان</button>
+            <button type="button" className="btn" disabled={pushControls.pushChecking} onClick={() => pushControls.inspectPush('test')}>آزمایش روی گوشی من</button>
+          </div>
+          <p role="status" className="text-sm">{pushControls.pushFeedback}</p>
+        </fieldset>
+      )}
       <button
         type="submit"
         disabled={submitting}

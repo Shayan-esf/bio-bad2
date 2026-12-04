@@ -27,6 +27,9 @@ import { createSampleVideoCourseSeeds } from './store/video-course-seeds.js'; im
 import { loadEnvFile, loadConfig, ensureDirs } from './kernel/config.js';
 import { json, readBody as readBodyRaw, HttpError } from './kernel/http.js';
 import { createRouter } from './kernel/router.js';
+import { stravaRoutes } from './modules/strava/routes.js';
+import { medicationRoutes } from './modules/medication/routes.js';
+import { createMedicationTick } from './modules/medication/reminders.js';
 import { checkRouteDeps } from './kernel/wiring.js';
 import { createPipeline, bodyDeadline } from './kernel/pipeline.js';
 import { createSessions } from './kernel/sessions.js';
@@ -121,7 +124,7 @@ const { presence, livePresence } = createPresenceBoard({});
 
 const {
   vapid, MAX_SUBS_PER_USER, pushEndpointError, sendPush, scheduleRestTimer, cancelRestTimer,
-  deviceIdOf, userNow
+  deviceIdOf, userNow, nativePushConfigured
 } = createPushEngine({ DATA, ORIGIN, SECURE, db, fs, livePresence, path, readStateCached, saveDb });
 
 /* ---------- audit log ---------- */
@@ -184,7 +187,7 @@ const routeDeps = {
   makeSession, MAX_SUBS_PER_USER, MEDIA, MEDIA_BURST, MEDIA_LIMITS, MEDIA_ON,
   MEDIA_SWEEPS, mediaConfig, MediaError, mediaThrottle, moreOptions,
   nameTaken, newPasskey, normalizeCoachCertificates, normalizeCoachGallery,
-  notePull, notSignedIn, ORIGIN, pairings, passkeyCount, passkeyState,
+  nativePushConfigured, notePull, notSignedIn, ORIGIN, pairings, passkeyCount, passkeyState,
   PASSWORD_LOGIN, passwordAttempt, passwordLength, passwordWayIn, path,
   phoneTaken, policyError, presence, proveOwner, publicCoach,
   publicSampleGym, publicUser, pushEndpointError, putChallenge, readBody,
@@ -206,7 +209,7 @@ const routeFactories = [
   gymRoutes, adminRoutes, accountRoutes, authRoutes, referralRoutes,
   ...(PASSWORD_LOGIN ? [passwordRoutes] : []),
   coachRoutes, assistantRoutes, calorieRoutes, healthRoutes, dietRoutes, supplementRoutes, checkinRoutes,
-  membershipRoutes, visionRoutes, telegramSyncRoutes, ...(MEDIA_ON ? [mediaApiRoutes] : [])
+  membershipRoutes, visionRoutes, telegramSyncRoutes, stravaRoutes, medicationRoutes, ...(MEDIA_ON ? [mediaApiRoutes] : [])
 ];
 
 // A name a factory destructures that the bag does not carry used to answer as a TypeError on the
@@ -219,6 +222,10 @@ const router = createRouter(routes);
 
 /* ---------- Coach: boot recovery, notifications, scheduled reviews ---------- */
 startCoach({ db, sendPush, userNow });
+const medicationTick = createMedicationTick({ db, saveDb, sendPush });
+setInterval(() => {
+  medicationTick().catch(error => console.error('Medication reminder tick failed', error.message));
+}, 10000).unref();
 
 const requestPipeline = createPipeline({
   router, json, HttpError,

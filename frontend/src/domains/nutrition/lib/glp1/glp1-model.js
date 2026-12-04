@@ -170,14 +170,14 @@ export function calculateGlp1ProteinTarget(bodyWeightKg = 70) {
 /**
  * Calculate countdown and overdue status for the next scheduled injection.
  */
-export function getNextShotCountdown(lastShotDate, frequencyHours = 168) {
+export function getNextShotCountdown(lastShotDate, frequencyHours = 168, now = Date.now()) {
   if (!lastShotDate) {
     return { hoursRemaining: 0, daysRemaining: 0, isOverdue: false }
   }
 
   const lastTime = new Date(lastShotDate).getTime()
   const nextShotTime = lastTime + frequencyHours * 3600 * 1000
-  const diff = nextShotTime - Date.now()
+  const diff = nextShotTime - now
 
   const hoursRemaining = Math.max(0, Math.round(diff / (3600 * 1000)))
   const daysRemaining = Math.max(0, Math.ceil(diff / (24 * 3600 * 1000)))

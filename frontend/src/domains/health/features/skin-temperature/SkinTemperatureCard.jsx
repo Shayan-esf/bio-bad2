@@ -1,3 +1,4 @@
+import { CardOpenButton } from '@shared/ui'
 import CardIcon from '@shared/ui/CardIcon.jsx'
 import Icon from '@shared/ui/Icon.jsx'
 import ThermalCapsule3dSvg from '../../components/ThermalCapsule3dSvg.jsx'
@@ -7,17 +8,18 @@ import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 export default function SkinTemperatureCard({
   deltaCelsius = null,
   baselineCelsius = null,
+  wristCelsius = null,
   status = 'stable',
-  hasData = deltaCelsius != null || baselineCelsius != null,
+  hasData = deltaCelsius != null || baselineCelsius != null || wristCelsius != null,
   emptyMessage,
   onClick
 }) {
   const isFa = baseLang(getLang()) === 'fa'
-  const isAvailable = hasData && (deltaCelsius != null || baselineCelsius != null)
+  const isAvailable = hasData && (deltaCelsius != null || baselineCelsius != null || wristCelsius != null)
   const isElevated = isAvailable && deltaCelsius > 0.5
   const isDrop = isAvailable && deltaCelsius < -0.5
   const sign = isAvailable && deltaCelsius > 0 ? '+' : ''
-  const nightTemp = isAvailable && baselineCelsius != null && deltaCelsius != null ? baselineCelsius + deltaCelsius : null
+  const nightTemp = wristCelsius ?? (isAvailable && baselineCelsius != null && deltaCelsius != null ? baselineCelsius + deltaCelsius : null)
 
   const statusConfig = isElevated
     ? {
@@ -83,7 +85,7 @@ export default function SkinTemperatureCard({
               {isFa ? 'تغییرات دمای پوست' : 'Skin Temperature Changes'}
             </h3>
             <div className="muted small" style={{ fontSize: 11.5, marginTop: 2 }}>
-              {isAvailable
+              {wristCelsius != null ? (isFa ? 'اندازه‌گیری شبانه اپل واچ' : 'Apple Watch overnight reading') : isAvailable
                 ? (isFa
                     ? 'انحراف دمای مچ دست نسبت به خط پایه فیزیولوژیک خواب'
                     : 'Wrist skin temperature deviation from circadian baseline')
@@ -93,18 +95,11 @@ export default function SkinTemperatureCard({
         </div>
 
         {/* Standard Icon Details Button */}
-        <button
-          type="button"
-          onClick={e => {
-            e.stopPropagation()
-            if (onClick) onClick()
-          }}
-          className="w-8 h-8 rounded-xl bg-[var(--surface-2)] hover:bg-[var(--surface-3)] text-[var(--label-2)] hover:text-[var(--label)] border border-black/5 dark:border-white/5 flex items-center justify-center transition-colors cursor-pointer shrink-0"
-          title={isFa ? 'مشاهده جزئیات دمای پوست' : 'View temperature details'}
-          aria-label={isFa ? 'مشاهده جزئیات دمای پوست' : 'View temperature details'}
-        >
-          <Icon name={isFa ? 'chevronLeft' : 'chevronRight'} style={{ fontSize: 13 }} />
-        </button>
+        <CardOpenButton
+            size="sm"
+            label={isFa ? 'مشاهده جزئیات دمای پوست' : 'View temperature details'}
+            onClick={onClick}
+          />
       </div>
 
       {/* 2. Primary Metric & Health Insight Row */}
@@ -128,10 +123,10 @@ export default function SkinTemperatureCard({
                 lineHeight: 1.1,
               }}
             >
-              {isAvailable && deltaCelsius != null ? `${sign}${toPersianDigits(deltaCelsius.toFixed(1))}` : '--'}
+              {wristCelsius != null ? toPersianDigits(wristCelsius.toFixed(1)) : isAvailable && deltaCelsius != null ? `${sign}${toPersianDigits(deltaCelsius.toFixed(1))}` : '--'}
             </span>
             <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--label-2)' }}>
-              °C {isFa ? 'انحراف نسبت به پایه' : 'vs baseline'}
+              °C {wristCelsius != null ? (isFa ? 'دمای مچ در خواب' : 'Sleeping wrist temperature') : (isFa ? 'انحراف نسبت به پایه' : 'vs baseline')}
             </span>
           </div>
 
@@ -146,7 +141,7 @@ export default function SkinTemperatureCard({
               textOverflow: 'ellipsis',
             }}
           >
-            {isAvailable ? insightText : emptyMessage ?? insightText}
+            {wristCelsius != null ? 'Apple Health' : isAvailable ? insightText : emptyMessage ?? insightText}
           </div>
         </div>
 

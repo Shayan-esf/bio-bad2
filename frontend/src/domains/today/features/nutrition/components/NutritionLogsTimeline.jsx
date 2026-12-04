@@ -22,23 +22,23 @@ export default function NutritionLogsTimeline({
           <Icon name="clock" style={{ fontSize: 18 }} />
         </div>
         <p className="m-0 text-[14px] font-bold text-[var(--label-2)]">
-          {isFa ? 'هنوز هیچ وعده یا مکملی برای امروز ثبت نشده است' : 'No entries logged today yet'}
+          {isFa ? 'برای این روز هنوز چیزی ثبت نشده' : 'No entries for this day yet'}
         </p>
         <p className="m-0 text-[12px] text-[var(--label-3)]">
-          {isFa ? 'از بخش بالا یکی از پریست‌ها را بزنید یا به شکل دستی ثبت کنید.' : 'Use quick presets above to log your intake.'}
+          {isFa ? 'برای ثبت غذا یا مکمل از بخش‌های بالا استفاده کنید.' : 'Use the controls above to log food or supplements.'}
         </p>
       </div>
     )
   }
 
   return (
-    <div className="card p-5 mb-5 rounded-2xl bg-[var(--surface)] border border-black/5 dark:border-white/5 shadow-xs">
+    <div className="card p-4 mb-4 rounded-2xl bg-[var(--surface)] border border-black/5 dark:border-white/5 shadow-xs">
       <div className="flex items-center justify-between gap-3 mb-4">
         <div className="flex items-center gap-2.5">
-          <CardIcon name="clipboard" tone="mint" size="md" />
+          <CardIcon name="clipboard" tone="blue" size="md" />
           <div>
             <h3 className="m-0 text-[15px] font-bold text-[var(--label)]">
-              {isFa ? 'ریز اقلام مصرف‌شده امروز' : 'Today Intake Log'}
+              {isFa ? 'ثبت‌های این روز' : 'Daily intake log'}
             </h3>
             <p className="m-0 text-[12px] text-[var(--label-2)]">
               {toPersianDigits(totalCount)} {isFa ? 'مورد ثبت شده' : 'items recorded'}
@@ -60,12 +60,12 @@ export default function NutritionLogsTimeline({
                 </p>
                 <div className="flex items-center gap-2 text-[11px] text-[var(--label-2)]">
                   {entry.proteinGrams > 0 && (
-                    <span className="text-amber-500 font-semibold">
+                    <span className="text-blue-700 dark:text-blue-300 font-semibold">
                       {toPersianDigits(entry.proteinGrams)} {isFa ? 'گرم پروتئین' : 'g protein'}
                     </span>
                   )}
                   {entry.creatineGrams > 0 && (
-                    <span className="text-blue-500 font-semibold">
+                    <span className="text-blue-700 dark:text-blue-300 font-semibold">
                       {toPersianDigits(entry.creatineGrams)} {isFa ? 'گرم کراتین' : 'g creatine'}
                     </span>
                   )}
@@ -76,7 +76,7 @@ export default function NutritionLogsTimeline({
             <button
               type="button"
               onClick={() => onDeleteEntry(entry.id)}
-              className="w-7 h-7 rounded-lg text-[var(--label-3)] hover:text-red-500 hover:bg-red-500/10 flex items-center justify-center transition-colors cursor-pointer shrink-0"
+              className="min-w-11 min-h-11 rounded-lg text-[var(--label-3)] hover:text-red-500 hover:bg-red-500/10 flex items-center justify-center transition-colors cursor-pointer shrink-0"
               title={isFa ? 'حذف این مورد' : 'Delete'}
             >
               <Icon name="trash" style={{ fontSize: 13 }} />
@@ -88,7 +88,7 @@ export default function NutritionLogsTimeline({
         {takenSupplements.map(sup => (
           <div key={`taken_sup_${sup.id}`} className="py-2.5 flex items-center justify-between gap-3 group">
             <div className="flex items-center gap-2.5 min-w-0">
-              <span className="w-5 h-5 rounded-lg bg-purple-600 text-white flex items-center justify-center flex-none text-[10px] font-bold">
+              <span className="w-5 h-5 rounded-lg bg-blue-600 text-white flex items-center justify-center flex-none text-[10px] font-bold">
                 ✓
               </span>
               <div className="min-w-0">
@@ -96,7 +96,7 @@ export default function NutritionLogsTimeline({
                   {sup.title}
                 </p>
                 <div className="flex items-center gap-2 text-[11px] text-[var(--label-2)] flex-wrap">
-                  <span className="px-1.5 py-0.5 rounded-md bg-purple-500/15 text-purple-600 dark:text-purple-400 text-[10px] font-bold shrink-0">
+                  <span className="px-1.5 py-0.5 rounded-md bg-blue-500/15 text-blue-600 dark:text-blue-400 text-[10px] font-bold shrink-0">
                     {isFa ? 'مکمل' : 'Supplement'}
                   </span>
                   {sup.dose && <span className="font-mono">{sup.dose}</span>}
@@ -108,7 +108,7 @@ export default function NutritionLogsTimeline({
             <button
               type="button"
               onClick={() => onUntickSupplement(sup.id)}
-              className="w-7 h-7 rounded-lg text-[var(--label-3)] hover:text-red-500 hover:bg-red-500/10 flex items-center justify-center transition-colors cursor-pointer shrink-0"
+              className="min-w-11 min-h-11 rounded-lg text-[var(--label-3)] hover:text-red-500 hover:bg-red-500/10 flex items-center justify-center transition-colors cursor-pointer shrink-0"
               title={isFa ? 'لغو علامت مصرف' : 'Undo'}
             >
               <Icon name="trash" style={{ fontSize: 13 }} />
@@ -120,7 +120,7 @@ export default function NutritionLogsTimeline({
         {takenVitamins.map(vit => (
           <div key={`taken_vit_${vit.id}`} className="py-2.5 flex items-center justify-between gap-3 group">
             <div className="flex items-center gap-2.5 min-w-0">
-              <span className="w-5 h-5 rounded-lg bg-amber-500 text-white flex items-center justify-center flex-none text-[10px] font-bold">
+              <span className="w-5 h-5 rounded-lg bg-blue-500 text-white flex items-center justify-center flex-none text-[10px] font-bold">
                 ✓
               </span>
               <div className="min-w-0">
@@ -128,7 +128,7 @@ export default function NutritionLogsTimeline({
                   {vit.title}
                 </p>
                 <div className="flex items-center gap-2 text-[11px] text-[var(--label-2)] flex-wrap">
-                  <span className="px-1.5 py-0.5 rounded-md bg-amber-500/15 text-amber-600 dark:text-amber-400 text-[10px] font-bold shrink-0">
+                  <span className="px-1.5 py-0.5 rounded-md bg-blue-500/15 text-blue-600 dark:text-blue-400 text-[10px] font-bold shrink-0">
                     {isFa ? 'ویتامین' : 'Vitamin'}
                   </span>
                   {vit.dose && <span className="font-mono">{vit.dose}</span>}
@@ -139,7 +139,7 @@ export default function NutritionLogsTimeline({
             <button
               type="button"
               onClick={() => onUntickVitamin(vit.id)}
-              className="w-7 h-7 rounded-lg text-[var(--label-3)] hover:text-red-500 hover:bg-red-500/10 flex items-center justify-center transition-colors cursor-pointer shrink-0"
+              className="min-w-11 min-h-11 rounded-lg text-[var(--label-3)] hover:text-red-500 hover:bg-red-500/10 flex items-center justify-center transition-colors cursor-pointer shrink-0"
               title={isFa ? 'لغو علامت مصرف' : 'Undo'}
             >
               <Icon name="trash" style={{ fontSize: 13 }} />

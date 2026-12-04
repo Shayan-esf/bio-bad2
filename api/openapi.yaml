@@ -841,7 +841,7 @@ paths:
               schema:
                 type: object
                 properties:
-                  token: { type: string, description: Signed session token for Authorization: Bearer. }
+                  token: { type: string, description: 'Signed session token for Authorization: Bearer.' }
                   user: { $ref: '#/components/schemas/SessionUser' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
@@ -2260,6 +2260,39 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/Ok' }
         '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /api/push/android:
+    post:
+      tags: [push]
+      operationId: androidPushRegistrationOrReport
+      summary: Register an Android installation or acknowledge notification activity
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [deviceId]
+              properties:
+                deviceId: { type: string }
+                enabled: { type: boolean }
+                token: { type: string }
+                prefs: { type: object }
+                events:
+                  type: array
+                  maxItems: 100
+                  items:
+                    type: object
+                    required: [tag, event]
+                    properties:
+                      tag: { type: string }
+                      event: { type: string, enum: [shown, opened, started, snoozed] }
+      responses:
+        '200': { description: Registration updated or events acknowledged. }
+        '400': { description: Invalid installation or request. }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '503': { description: Android push configuration is unavailable. }
 
   /api/push/test:
     post:
@@ -11511,6 +11544,188 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/HealthFailure' }
 
+  /api/medications/search:
+    get:
+      operationId: searchMedications
+      security: []
+      summary: Search generic medication names and verified brand aliases in Persian or English
+      parameters:
+        - { name: q, in: query, required: true, schema: { type: string, minLength: 2, maxLength: 80 } }
+      responses:
+        '200':
+          description: Up to 12 matches, with exact names first
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    maxItems: 12
+                    items:
+                      type: object
+                      properties:
+                        en: { type: string }
+                        fa: { type: string }
+                        brand:
+                          type: object
+                          description: Present when the query matches a verified brand alias
+                          properties:
+                            en: { type: string }
+                            fa: { type: string }
+        '403': { description: Account disabled }
+        '503': { description: Catalog unavailable }
+  /api/medications/reminders:
+    get:
+      operationId: listMedicationReminders
+      summary: List the medication routine and optionally the intake logged on a date
+      parameters:
+        - { name: date, in: query, schema: { type: string, format: date } }
+      responses:
+        '200':
+          description: The user's reminders
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items: { $ref: '#/components/schemas/MedicationReminder' }
+                  interactionAlerts:
+                    type: array
+                    description: Recorded DDInter interactions in the saved routine, present when found on requests without a date
+                    items:
+                      type: object
+                      properties:
+                        name: { type: string }
+                        withMedication: { type: string }
+                        medication: { type: string }
+                        interactingDrug: { type: string }
+                        severity: { type: string, enum: [major, moderate, minor] }
+                  taken:
+                    type: array
+                    description: Present when a date was requested
+                    items: { $ref: '#/components/schemas/MedicationIntakeRow' }
+        '401': { description: Sign-in required }
+        '403': { description: Impersonation session }
+    put:
+      operationId: saveMedicationReminder
+      summary: Create a daily reminder or update an existing reminder by ID
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              allOf:
+                - { $ref: '#/components/schemas/MedicationReminder' }
+                - type: object
+                  required: [fa]
+                  properties:
+                    fa: { type: boolean, description: Use Persian for browser push }
+      responses:
+        '200': { description: Updated reminder list }
+        '400': { description: Invalid reminder }
+        '401': { description: Sign-in required }
+        '403': { description: Impersonation session }
+        '404': { description: Reminder ID is unavailable to this user }
+        '409': { description: Duplicate reminder, account limit reached, or recorded DDInter interaction }
+        '503': { description: DDInter data unavailable for checking a new or changed medication }
+    delete:
+      operationId: deleteMedicationReminder
+      summary: Remove a reminder owned by the signed-in user
+      parameters:
+        - { name: id, in: query, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200': { description: Updated reminder list }
+        '401': { description: Sign-in required }
+        '403': { description: Impersonation session }
+  /api/medications/intake:
+    put:
+      operationId: setMedicationIntake
+      summary: Record or clear a medication intake on a selected date
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [date, id, taken]
+              properties:
+                date: { type: string, format: date }
+                id: { type: string, format: uuid }
+                taken: { type: boolean }
+      responses:
+        '200':
+          description: Intake logged on the selected date
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  taken:
+                    type: array
+                    items: { $ref: '#/components/schemas/MedicationIntakeRow' }
+        '400': { description: Invalid intake data }
+        '401': { description: Sign-in required }
+        '403': { description: Impersonation session }
+        '404': { description: Medication is unavailable to this user }
+        '409': { description: Daily intake limit reached }
+  /api/strava/status:
+    get:
+      operationId: stravaStatus
+      summary: Report availability and the current user's Strava connection
+      responses:
+        '200': { description: Connection status }
+        '401': { description: Sign-in required }
+  /api/strava/connect:
+    post:
+      operationId: stravaConnect
+      summary: Start a read-only Strava OAuth connection
+      responses:
+        '200': { description: Authorization URL }
+        '401': { description: Sign-in required }
+        '503': { description: Strava is not configured }
+  /api/strava/callback:
+    get:
+      operationId: stravaCallback
+      summary: Complete a pending Strava OAuth connection
+      parameters:
+        - { name: state, in: query, required: true, schema: { type: string } }
+        - { name: code, in: query, schema: { type: string } }
+        - { name: scope, in: query, schema: { type: string } }
+      responses:
+        '303': { description: Redirect to the Strava add-on }
+        '400': { description: Invalid or expired OAuth state }
+  /api/strava/connection:
+    delete:
+      operationId: stravaDisconnect
+      summary: Forget and revoke the current user's Strava connection
+      responses:
+        '200': { description: Connection removed and revocation result }
+        '401': { description: Sign-in required }
+  /api/strava/activities:
+    get:
+      operationId: stravaActivities
+      summary: List the current user's Strava activities
+      parameters:
+        - { name: page, in: query, schema: { type: integer, minimum: 1 } }
+      responses:
+        '200': { description: Paginated activity list }
+        '401': { description: Sign-in required }
+        '409': { description: Strava is not connected }
+        '429': { description: Strava rate limit }
+  /api/strava/activity:
+    get:
+      operationId: stravaActivity
+      summary: Read one owned activity with available GPS and telemetry streams
+      parameters:
+        - { name: id, in: query, required: true, schema: { type: string, pattern: '^[0-9]{1,20}$' } }
+      responses:
+        '200': { description: Activity detail and available streams }
+        '401': { description: Sign-in required }
+        '404': { description: Activity unavailable }
+        '429': { description: Strava rate limit }
   /api/health-metrics/summary:
     get:
       tags: [health]
@@ -16144,6 +16359,35 @@ components:
           example: { error: "that code is wrong, used or expired", code: "link-invalid" }
 
   schemas:
+    MedicationIntakeRow:
+      type: object
+      required: [id, name, time]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        kind: { type: string, enum: [medication, supplement], description: Omitted for medication entries in responses }
+        time: { type: [string, 'null'] }
+    MedicationReminder:
+      type: object
+      required: [name, time, tz, push, active]
+      properties:
+        id: { type: string, format: uuid, description: Omit when creating a reminder }
+        name: { type: string, minLength: 2, maxLength: 120 }
+        kind: { type: string, enum: [medication, supplement], description: Omission preserves the prior kind or defaults to medication }
+        time:
+          type: [string, 'null']
+          pattern: '^(?:[01][0-9]|2[0-3]):[0-5][0-9]$'
+          description: Local wall-clock time; null keeps the medication without a reminder.
+        tz: { type: string, description: IANA time zone the reminder time is read in }
+        push: { type: boolean, description: Send a browser/Android push at the scheduled time }
+        active: { type: boolean, description: Pause the reminder without deleting it }
+        days:
+          type: array
+          description: Weekdays the reminder repeats on (0 = Sunday … 6 = Saturday). Omit for every day.
+          minItems: 1
+          maxItems: 7
+          uniqueItems: true
+          items: { type: integer, minimum: 0, maximum: 6 }
     Error:
       type: object
       required: [error]

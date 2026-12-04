@@ -4,6 +4,7 @@ import { useStore } from '@store/core/useStore.js'
 import { useUI } from '@store/ui/useUI.js'
 import { exOr } from '@domains/exercises/lib/exercises.js'
 import { NOTE_MAX } from '@domains/workout/lib/history/history.js'
+import { completedWorkoutAt } from '@domains/workout/lib/finish-workout.js'
 import { t, exerciseNameFor, exerciseNameClass } from '@shared/lib/i18n/i18n.js'
 import { nav } from '@app/lib/nav.js'
 import { WorkoutMediaSection } from '@domains/media/index.js'
@@ -229,10 +230,13 @@ export function SupersetSettings({ meta, onSave, close }) {
 export const supersetSheet = (meta, onSave) => ui().openSheet(close => <SupersetSettings meta={meta} onSave={onSave} close={close} />)
 
 export function WorkoutComplete({ close }) {
+  const clockStopped = completedWorkoutAt(useStore(s => s.S.active)) != null
   return <div style={{ textAlign: 'center', padding: '8px 0' }}>
     <div style={{ fontSize: 44, display: 'flex', justifyContent: 'center', color: 'var(--acc)' }}><Icon name="checkCircle" /></div>
     <h3 style={{ margin: '8px 0' }}>{t("That's the whole workout!")}</h3>
-    <div className="muted small" style={{ marginBottom: 16 }}>{t('All exercises done. Nice work! Finish up, or add another one if you’ve got more in you.')}</div>
+    <div className="muted small" style={{ marginBottom: 16 }}>{clockStopped
+      ? t('The timer stopped at your last set. Save the workout or add another exercise.')
+      : t("All exercises done. Nice work! Finish up, or add another one if you've got more in you.")}</div>
     <Button variant="primary" icon="flag" onClick={() => { close(); finishWorkout() }}>{t('Finish workout')}</Button>
     <div style={{ height: 8 }} />
     <Button onClick={() => { close(); useUI.getState().toast(t('Keep going: tap “+ Add exercise” below')) }}>{t('Continue workout')}</Button>

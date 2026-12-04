@@ -9,6 +9,13 @@ export function coachingRoutes({
     'GET /api/coaches': async (req, res) => {
       const url = new URL(req.url, 'http://localhost');
       const solarOnly = url.searchParams.get('solar') === '1';
+      if (url.searchParams.get('mine') === '1') {
+        const user = sessionOf(req)?.user;
+        if (!user) return json(res, 401, { error: 'not signed in' });
+        const coach = (db.coaches || []).find(c => c.userId === user.id ||
+          (!c.userId && c.id === user.coachId));
+        return json(res, 200, { coaches: coach ? [{ ...publicCoach(coach), userId: user.id }] : [] });
+      }
       const list = (db.coaches || [])
         .filter(c => {
           if (c.status === 'suspended' || c.status === 'pending') return false;

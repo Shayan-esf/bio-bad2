@@ -54,11 +54,11 @@ const TONE_STYLES = {
     btnBg: 'var(--teal, #06B6D4)',
   },
   green: {
-    bg: 'color-mix(in srgb, var(--green, #10b981) 10%, var(--surface))',
-    border: 'color-mix(in srgb, var(--green, #10b981) 30%, var(--sep))',
-    accent: 'var(--green, #10b981)',
-    iconBg: 'color-mix(in srgb, var(--green, #10b981) 20%, transparent)',
-    btnBg: 'var(--green, #10b981)',
+    bg: 'color-mix(in srgb, var(--blue, #2563eb) 10%, var(--surface))',
+    border: 'color-mix(in srgb, var(--blue, #2563eb) 30%, var(--sep))',
+    accent: 'var(--blue, #2563eb)',
+    iconBg: 'color-mix(in srgb, var(--blue, #2563eb) 20%, transparent)',
+    btnBg: 'var(--blue, #2563eb)',
   },
 }
 

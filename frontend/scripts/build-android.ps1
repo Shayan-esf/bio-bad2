@@ -5,10 +5,15 @@ param(
     [string]$SdkManager = 'D:\Android\Sdk\cmdline-tools\latest\bin\sdkmanager.bat',
     [string]$SdkArchives,
     [string]$ServerUrl = 'https://bio.delbandcare.com:9443',
+    [ValidateSet('Full', 'Online', 'Both')]
+    [string]$Catalog = 'Full',
     [switch]$UseSyncedBundle
 )
 
 $ErrorActionPreference = 'Stop'
+if ($UseSyncedBundle -and $Catalog -eq 'Both') {
+    throw 'Build Both without -UseSyncedBundle to prepare each catalog separately.'
+}
 
 try {
     $parsedServerUrl = [Uri]$ServerUrl
@@ -114,23 +119,26 @@ if ($missingSdkPackages.Count -gt 0) {
     }
 }
 
-Push-Location (Join-Path $PSScriptRoot '..')
-try {
-    if (!$UseSyncedBundle) {
-        if (!(Test-Path '.\node_modules\.bin\cap.cmd')) {
-            Invoke-BuildStep npm.cmd @('ci')
+function Build-AndroidApk {
+    param([string]$Edition, [string]$CatalogConfig)
+
+    $public = '.\android\app\src\main\assets\public'
+    $media = "$public/exercise-media"
+    $config = "$public/$CatalogConfig"
+    if ($Edition -eq 'Online') {
+        if ((Test-Path $media) -or !(Test-Path $config) -or (Get-Content $config -Raw).Trim() -cne $ServerUrl) {
+            throw 'The online Android bundle must contain the matching media origin and no catalog media. Rebuild without -UseSyncedBundle.'
         }
-        Invoke-BuildStep node @('scripts/generate-png-icons.mjs')
-        Invoke-BuildStep npm.cmd @('run', 'build')
-        Invoke-BuildStep node @('../scripts/catalogue/stage-media.mjs', 'dist')
-        Invoke-BuildStep '.\node_modules\.bin\cap.cmd' @('sync', 'android')
+    } elseif ((Test-Path $config) -or !(Test-Path "$media/still/*.webp") -or !(Test-Path "$media/clip/*.mp4")) {
+        throw 'The full Android bundle must contain catalog stills and clips. Rebuild without -UseSyncedBundle.'
     }
-    if (!(Test-Path '.\android\app\src\main\assets\public\index.html')) {
+
+    if (!(Test-Path "$public/index.html")) {
         throw 'Android assets are missing. Run the script without -UseSyncedBundle.'
     }
     $fixedServerInBundle = $false
     $passwordLoginInBundle = $false
-    foreach ($asset in Get-ChildItem '.\android\app\src\main\assets\public\assets' -Filter '*.js' -File -ErrorAction SilentlyContinue) {
+    foreach ($asset in Get-ChildItem "$public/assets" -Filter '*.js' -File -ErrorAction SilentlyContinue) {
         $source = [IO.File]::ReadAllText($asset.FullName)
         $fixedServerInBundle = $fixedServerInBundle -or $source.Contains($ServerUrl)
         $passwordLoginInBundle = $passwordLoginInBundle -or $source.Contains('/api/login/password/mobile')
@@ -148,7 +156,35 @@ try {
     $apk = Get-Item '.\android\app\build\outputs\apk\debug\app-debug.apk'
     $apkSigner = Join-Path $AndroidSdk 'build-tools\34.0.0\apksigner.bat'
     Invoke-BuildStep $apkSigner @('verify', $apk.FullName)
-    Write-Output $apk.FullName
+    $output = Join-Path (Split-Path $apk.DirectoryName -Parent) ("BioPad-" + $Edition.ToLowerInvariant() + '.apk')
+    Copy-Item -LiteralPath $apk.FullName -Destination $output
+    Write-Output $output
+}
+
+Push-Location (Join-Path $PSScriptRoot '..')
+try {
+    if (!$UseSyncedBundle) {
+        if (!(Test-Path '.\node_modules\.bin\cap.cmd')) {
+            Invoke-BuildStep npm.cmd @('ci')
+        }
+        Invoke-BuildStep node @('scripts/generate-png-icons.mjs')
+        Invoke-BuildStep npm.cmd @('run', 'build')
+    }
+    $catalogs = if ($Catalog -eq 'Both') { @('Online', 'Full') } else { @($Catalog) }
+    $catalogConfig = 'android-catalog-media-origin.txt'
+    foreach ($edition in $catalogs) {
+        if (!$UseSyncedBundle) {
+            # Both builds share the same app bundle. Sync Online before staging the local media.
+            if ($edition -eq 'Online') {
+                [IO.File]::WriteAllText((Join-Path $PWD "dist/$catalogConfig"), $ServerUrl)
+            } else {
+                if (Test-Path "dist/$catalogConfig") { Remove-Item -LiteralPath "dist/$catalogConfig" }
+                Invoke-BuildStep node @('../scripts/catalogue/stage-media.mjs', 'dist')
+            }
+            Invoke-BuildStep '.\node_modules\.bin\cap.cmd' @('sync', 'android')
+        }
+        Build-AndroidApk $edition $catalogConfig
+    }
 } finally {
     Pop-Location
 }

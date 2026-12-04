@@ -34,7 +34,7 @@ export default function AdminBackupTab({ canRestore = false }) {
   const handleExportBackup = async () => {
     try {
       setExporting(true)
-      const data = await api('/api/admin/backup/export')
+      const data = await api('/api/admin/backup/export', { timeout: 300_000 })
       const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' })
       const url = window.URL.createObjectURL(blob)
       const a = document.createElement('a')
@@ -60,8 +60,8 @@ export default function AdminBackupTab({ canRestore = false }) {
     setImportPhase(mode)
     setImportMessage(null)
     try {
-      if (backupFile.size > 50 * 1024 * 1024) {
-        setImportMessage({ error: true, text: 'حجم فایل باید حداکثر ۵۰ مگابایت باشد.' })
+      if (backupFile.size > 300 * 1024 * 1024) {
+        setImportMessage({ error: true, text: 'حجم فایل پشتیبان نباید بیشتر از ۳۰۰ مگابایت باشد.' })
         return
       }
       const body = (await backupFile.text()).replace(/^\uFEFF/, '')
@@ -75,7 +75,7 @@ export default function AdminBackupTab({ canRestore = false }) {
       } else {
         setBackupFile(null)
         setPreview(null)
-        setImportMessage({ text: 'بازیابی انجام شد و نسخه‌ای از داده‌های قبل از بازیابی روی سرور ذخیره شد.' })
+        setImportMessage({ text: `بازیابی انجام شد؛ ${toPersianDigits(result.users || 0)} کاربر، ${toPersianDigits(result.states || 0)} پرونده، ${toPersianDigits(result.media || 0)} رسانه و ${toPersianDigits(result.dataFiles || 0)} فایل داده پردازش شد.` })
         await loadStorageStats()
       }
     } catch (err) {
@@ -243,7 +243,7 @@ export default function AdminBackupTab({ canRestore = false }) {
               {backupFile && <p style={{ overflowWrap: 'anywhere' }}><bdi>{backupFile.name}</bdi></p>}
               {preview && (
                 <p role="status" style={{ fontSize: 13 }}>
-                  فایل معتبر است. {toPersianDigits(preview.users)} کاربر، {toPersianDigits(preview.states)} پرونده و {toPersianDigits(preview.sections.length)} بخش در فایل موجود است.
+                  پیش‌نمایش آماده است: {toPersianDigits(preview.users)} کاربر، {toPersianDigits(preview.states)} پرونده، {toPersianDigits(preview.media || 0)} رسانه و {toPersianDigits(preview.dataFiles || 0)} فایل داده.
                 </p>
               )}
               {importMessage && <p role={importMessage.error ? 'alert' : 'status'}>{importMessage.text}</p>}

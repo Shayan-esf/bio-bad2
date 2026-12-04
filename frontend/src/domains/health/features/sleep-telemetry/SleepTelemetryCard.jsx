@@ -1,3 +1,4 @@
+import { CardOpenButton } from '@shared/ui'
 import CardIcon from '@shared/ui/CardIcon.jsx'
 import Icon from '@shared/ui/Icon.jsx'
 import { SleepScore3dOrb } from '@domains/today/index.js'
@@ -97,18 +98,11 @@ export default function SleepTelemetryCard({
 
         {/* Details */}
         <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-          <button
-            type="button"
-            onClick={e => {
-              e.stopPropagation()
-              if (onClick) onClick()
-            }}
-            className="w-8 h-8 rounded-xl bg-[var(--surface-2)] hover:bg-[var(--surface-3)] text-[var(--label-2)] hover:text-[var(--label)] border border-black/5 dark:border-white/5 flex items-center justify-center transition-colors cursor-pointer shrink-0"
-            title={isFa ? 'مشاهده جزئیات خواب' : 'View sleep details'}
-            aria-label={isFa ? 'مشاهده جزئیات خواب' : 'View sleep details'}
-          >
-            <Icon name={isFa ? 'chevronLeft' : 'chevronRight'} style={{ fontSize: 13 }} />
-          </button>
+          <CardOpenButton
+            size="sm"
+            label={isFa ? 'مشاهده جزئیات خواب' : 'View sleep details'}
+            onClick={onClick}
+          />
         </div>
       </div>
 

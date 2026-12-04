@@ -67,7 +67,7 @@ export const NOTIFICATION_CATEGORIES = [
     descFa: 'پیام‌های فوری، هشدارهای سرور و بروزرسانی نسخه‌ها',
     descEn: 'Broadcast announcements and app version changes',
     icon: 'sparkles',
-    tint: '#10b981',
+    tint: 'var(--blue)',
   },
   {
     key: 'remarketing',
@@ -120,7 +120,7 @@ export default function NotificationSettingsSheet({
   const totalCount = NOTIFICATION_CATEGORIES.length
 
   return (
-    <div className="p-4 max-h-[85vh] overflow-y-auto" data-testid="notification-settings-sheet">
+    <div className="p-4 max-h-[85vh] overflow-y-auto [--acc:#2563eb]" data-testid="notification-settings-sheet">
       {/* Header */}
       <div className="flex items-center justify-between mb-4 pb-3 border-b border-[var(--sep)]">
         <div className="flex items-center gap-2.5">
@@ -147,6 +147,16 @@ export default function NotificationSettingsSheet({
           <Icon name="xmark" size={17} />
         </button>
       </div>
+
+      {/* Optional Push Notifications system permission card */}
+      {S && update && (
+        <div className="mb-4">
+          <h4 className="font-bold text-[13px] text-[var(--label-2)] mb-2 px-1">
+            {isFa ? 'اعلان‌های سیستمی و Push مرورگر' : 'System & Push Notifications'}
+          </h4>
+          <NotificationsCard S={S} update={update} toast={toast} />
+        </div>
+      )}
 
       {/* Quick toggle actions */}
       <div className="flex items-center justify-between gap-2 mb-3.5 px-2 py-1.5 rounded-xl bg-[var(--surface-2)]">
@@ -211,16 +221,6 @@ export default function NotificationSettingsSheet({
           )
         })}
       </div>
-
-      {/* Optional Push Notifications system permission card */}
-      {S && update && (
-        <div className="mt-5 pt-4 border-t border-[var(--sep)]">
-          <h4 className="font-bold text-[13px] text-[var(--label-2)] mb-2 px-1">
-            {isFa ? 'اعلان‌های سیستمی و Push مرورگر' : 'System & Push Notifications'}
-          </h4>
-          <NotificationsCard S={S} update={update} toast={toast} />
-        </div>
-      )}
 
       {/* Footer Actions */}
       <div className="mt-5 pt-3 border-t border-[var(--sep)] flex items-center justify-between flex-wrap gap-2">

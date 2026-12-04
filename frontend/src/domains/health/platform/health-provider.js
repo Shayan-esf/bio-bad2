@@ -2,7 +2,7 @@
  * Multi-Platform Health Provider Layer
  * Unified facade abstracting platform-specific health APIs:
  * - Google Health Connect (Android)
- * - Apple HealthKit (iOS - future)
+ * - Apple HealthKit (iOS)
  * - Mock / No-op (Web, Desktop, Emulators)
  */
 
@@ -19,6 +19,10 @@ export const HEALTH_PROVIDERS = {
 /**
  * Detects the active health provider platform.
  */
+export function canReadHealthProvider(status) {
+  return status?.status === 'available' && (status.readGranted ?? status.granted)
+}
+
 export async function getProviderType() {
   if (!MOBILE) return HEALTH_PROVIDERS.NONE
   if (await isAndroid()) return HEALTH_PROVIDERS.HEALTH_CONNECT
@@ -49,8 +53,7 @@ export async function getProviderStatus() {
     const s = await HealthKit.healthKitStatus()
     return {
       provider: HEALTH_PROVIDERS.HEALTHKIT,
-      status: s.status,
-      granted: !!s.granted
+      ...s
     }
   }
 
@@ -144,6 +147,12 @@ export async function openHealthSettings() {
 /**
  * Performs delta or full synchronization of vitals, sleep, and workouts.
  */
+export async function syncProviderWorkouts(state) {
+  if (!MOBILE) return
+  if (await isIOS()) return HealthKit.syncHealthKit(state)
+  return HealthSync.syncHealth(state)
+}
+
 export async function syncHealth(S = null, options = { delta: true }) {
   const type = await getProviderType()
 

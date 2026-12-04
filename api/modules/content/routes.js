@@ -1,15 +1,19 @@
+import { announcementMatches } from '../push/policy.js';
+
 /* Public content: articles and likes, announcements, the changelog, and remarketing rules.
    Moved out of server.js unchanged; the dependency bag is assembled by the entry point. */
 
 export function contentRoutes({
   db, ensureDefaultEducationalArticles, json, readBody, readSession,
-  saveDb
+  readStateCached, saveDb
 }) {
   return {
     'GET /api/announcements': async (req, res) => {
       const now = Date.now();
+      const user = readSession(req);
+      const state = user ? readStateCached(user.id) : null;
       const active = (db.announcements || []).filter(a => {
-        if (!a.active) return false;
+        if (!a.active || !announcementMatches(db, a.targetAudience, user, state)) return false;
         if (a.expiresAt) {
           const exp = new Date(a.expiresAt).getTime();
           if (!isNaN(exp) && exp < now) return false;

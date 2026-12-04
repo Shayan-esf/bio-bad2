@@ -1,7 +1,7 @@
+import { CardOpenButton } from '@shared/ui'
 import { todayISO } from '@shared/lib/i18n/format.js'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import CardIcon from '@shared/ui/CardIcon.jsx'
-import Icon from '@shared/ui/Icon.jsx'
 import {
   solarNextSession,
   solarStats,
@@ -104,7 +104,7 @@ export default function SolarTodayCard({
               <h3 className="m-0 text-sm font-black text-[var(--label)] leading-tight truncate">
                 {isFa ? 'سولار و لوسیون بدن' : 'Solarium & Lotion Care'}
               </h3>
-           
+
             </div>
             <p className="text-[11.5px] text-[var(--label-2)] m-0 mt-1 truncate">
               {isFa
@@ -113,7 +113,13 @@ export default function SolarTodayCard({
             </p>
           </div>
         </div>
-
+        {onOpen && (
+          <CardOpenButton
+            size="sm"
+            label={isFa ? 'جلسه‌ها و جزئیات پکیج' : 'Sessions and package details'}
+            onClick={onOpen}
+          />
+        )}
       </div>
 
       {/* Two-column hero glance (modeled after FastingTodayCard) */}
@@ -140,16 +146,7 @@ export default function SolarTodayCard({
       </div>
 
       <p className="mt-2.5 text-xs leading-relaxed text-[var(--label-2)]">{nextLabel}</p>
-      {onOpen && (
-        <button
-          type="button"
-          onClick={onOpen}
-          className="mt-3 flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-amber-500/10 px-3 text-xs font-extrabold text-amber-900 after:absolute after:inset-0 hover:bg-amber-500/20 focus-visible:outline-2 focus-visible:outline-amber-500 dark:text-amber-200"
-        >
-          {isFa ? 'جلسه‌ها و جزئیات پکیج' : 'Sessions and package details'}
-          <Icon name={isFa ? 'chevronLeft' : 'chevronRight'} size={15} />
-        </button>
-      )}
+
     </div>
   )
 }

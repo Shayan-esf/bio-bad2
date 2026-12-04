@@ -23,9 +23,10 @@ export function decideBack({ top, canGoBack, exitArmed }) {
   return exitArmed ? 'exit' : 'arm-exit'
 }
 
-export function makeBackHandler({ getSheets, closeSheet, toast, goBack, exit, now = Date.now }) {
+export function makeBackHandler({ getSheets, closeSheet, closeDialog, toast, goBack, exit, now = Date.now }) {
   let armedAt = -Infinity
   return (ev = {}) => {
+    if (closeDialog?.()) { armedAt = -Infinity; return 'dialog' }
     const sheets = getSheets()
     const action = decideBack({
       top: sheets[sheets.length - 1],
@@ -50,6 +51,12 @@ export async function initBackButton() {
     const handler = makeBackHandler({
       getSheets: () => useUI.getState().sheets,
       closeSheet: id => useUI.getState().closeSheet(id),
+      closeDialog: () => {
+        const dialog = document.querySelector('dialog[data-vision-coach][open]')
+        if (!dialog) return false
+        dialog.dispatchEvent(new Event('cancel', { cancelable: true }))
+        return true
+      },
       toast: msg => useUI.getState().toast(msg),
       goBack: () => window.history.back(),
       exit: () => App.exitApp(),

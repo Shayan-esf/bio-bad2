@@ -9,11 +9,15 @@ export default function BodyCompositionTargetCard({
   targetArm,
   targetChest,
   targetThigh,
+  targetAbdomen,
+  targetHips,
   onTargetBfpChange,
   onTargetWaistChange,
   onTargetArmChange,
   onTargetChestChange,
   onTargetThighChange,
+  onTargetAbdomenChange,
+  onTargetHipsChange,
   gender = 'male',
 }) {
   const bfpRating = getBfpClassification(targetBfp, gender)
@@ -32,6 +36,8 @@ export default function BodyCompositionTargetCard({
 
   const measurements = [
     { label: 'دور کمر', val: targetWaist, setter: onTargetWaistChange, placeholder: '۷۸' },
+    { label: '\u0634\u06a9\u0645', val: targetAbdomen, setter: onTargetAbdomenChange, placeholder: '--' },
+    { label: '\u0628\u0627\u0633\u0646', val: targetHips, setter: onTargetHipsChange, placeholder: '--' },
     { label: 'دور بازو', val: targetArm, setter: onTargetArmChange, placeholder: '۳۸' },
     { label: 'دور سینه', val: targetChest, setter: onTargetChestChange, placeholder: '۱۰۲' },
     { label: 'دور ران', val: targetThigh, setter: onTargetThighChange, placeholder: '۵۸' },
@@ -47,7 +53,7 @@ export default function BodyCompositionTargetCard({
               درصد چربی هدف (BFP)
             </span>
             {bfpRating && (
-              <span className="text-[10px] text-amber-600 dark:text-amber-400 font-bold">
+              <span className="text-[10px] text-blue-600 dark:text-blue-400 font-bold">
                 سطح: {bfpRating.labelFa}
               </span>
             )}
@@ -60,7 +66,7 @@ export default function BodyCompositionTargetCard({
               placeholder="—"
               value={targetBfp}
               onChange={e => onTargetBfpChange(e.target.value)}
-              className="w-16 text-sm font-black text-center text-amber-600 dark:text-amber-400 bg-transparent border-0 focus:outline-none tabular-nums"
+              className="w-16 text-sm font-black text-center text-blue-600 dark:text-blue-400 bg-transparent border-0 focus:outline-none tabular-nums"
             />
             <span className="text-xs font-bold text-[var(--label-3)]">٪</span>
           </div>
@@ -75,7 +81,7 @@ export default function BodyCompositionTargetCard({
               onClick={() => onTargetBfpChange(p.val)}
               className={`px-2.5 py-1 rounded-xl text-[11px] font-bold border transition-all cursor-pointer ${
                 Number(targetBfp) === p.val
-                  ? 'bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/30 font-black'
+                  ? 'bg-blue-500/15 text-blue-700 dark:text-blue-300 border-blue-500/30 font-black'
                   : 'bg-[var(--surface)] text-[var(--label-2)] border-black/5 dark:border-white/5 hover:bg-black/5'
               }`}
             >

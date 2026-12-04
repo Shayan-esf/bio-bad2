@@ -11,7 +11,7 @@ const NUTRITION_EDUCATIONAL_POSTS = [
     date: 'امروز',
     title: 'آستانه لوسین: فعال‌ساز کلیدی مسیر mTOR و سنتز عضله (MPS)',
     excerpt: 'برای شروع سنتز پروتئین عضلانی، هر وعده غذایی باید حاوی حداقل ۲.۵ تا ۳ گرم اسیدآمینه لوسین باشد.',
-    gradient: 'from-amber-800 via-orange-950 to-slate-950',
+    gradient: 'from-blue-900 via-blue-950 to-slate-950',
     emojis: ['🥩', '⚡', '🍗'],
     author: { name: 'دکتر ارژنگ مهرابی', role: 'متخصص بیوشیمی ورزشی' },
     tags: ['لوسین', 'mTOR', 'سنتز_پروتئین', 'عضله‌سازی'],
@@ -40,7 +40,7 @@ const NUTRITION_EDUCATIONAL_POSTS = [
     date: 'دیروز',
     title: 'کراتین مونوهیدرات: پروتکل بهینه بارگیری در برابر مصرف مستمر ۵ گرم',
     excerpt: 'آیا فاز بارگیری ۲۰ گرمی واقعاً لازم است یا مصرف روزانه ۵ گرم بهترین استراتژی بلندمدت است؟',
-    gradient: 'from-orange-800 via-amber-950 to-slate-950',
+    gradient: 'from-blue-900 via-blue-950 to-slate-950',
     emojis: ['🧪', '💥', '🥛'],
     author: { name: 'کاوه انصاری', role: 'مربی تغذیه ورزشی فیتنس' },
     tags: ['کراتین', 'ATP', 'قدرت', 'فسفوکراتین'],
@@ -69,7 +69,7 @@ const NUTRITION_EDUCATIONAL_POSTS = [
     date: '۳ روز پیش',
     title: 'توزیع بهینه پروتئین در ۳ تا ۵ وعده روزانه',
     excerpt: 'چرا فاصله زمانی ۳ تا ۴ ساعت میان وعده‌های پروتئینی تعادل مثبت نیتروژن را در کل شبانه‌روز حفظ می‌کند؟',
-    gradient: 'from-amber-900 via-stone-900 to-slate-950',
+    gradient: 'from-blue-900 via-blue-950 to-slate-950',
     emojis: ['🍳', '🐟', '🥗'],
     author: { name: 'تیم علمی openGym', role: 'پژوهش فیزیولوژی' },
     tags: ['نیتروژن', 'وعده‌ها', 'آنابولیک'],
@@ -98,7 +98,7 @@ const NUTRITION_EDUCATIONAL_POSTS = [
     date: '۶ روز پیش',
     title: 'هم‌افزایی ویتامین D3، منیزیم و زینک در ریکاوری و توان تستوسترون',
     excerpt: 'چگونه کمبود منیزیم می‌تواند جذب ویتامین دی را مسدود کرده و ریکاوری بافت همبند را کند کند؟',
-    gradient: 'from-emerald-900 via-teal-950 to-slate-950',
+    gradient: 'from-blue-900 via-blue-950 to-slate-950',
     emojis: ['☀️', '💊', '🛡️'],
     author: { name: 'دکتر یاسمن فروغی', role: 'داروساز و متخصص مکمل‌ها' },
     tags: ['ویتامین_D3', 'منیزیم', 'زینک', 'ایمنی'],
@@ -111,7 +111,7 @@ const NUTRITION_EDUCATIONAL_POSTS = [
     date: 'هفته پیش',
     title: 'عصاره آشواگاندا: سرکوب کورتیزول و بهبود نسبت تستوسترون به کورتیزول',
     excerpt: 'تأثیر مصرف عصاره استاندارد با غلظت بالای ویتانولیدها در کاهش استرس تمرینی و مهار کاتابولیسم عضلانی.',
-    gradient: 'from-amber-950 via-yellow-950 to-slate-950',
+    gradient: 'from-blue-900 via-blue-950 to-slate-950',
     emojis: ['🌿', '🧪', '🛡️'],
     author: { name: 'دکتر مسعود زرین‌کمر', role: 'متخصص داروسازی و مکمل‌ها' },
     tags: ['آشواگاندا', 'کورتیزول', 'تستوسترون', 'آداپتوژن'],
@@ -124,7 +124,7 @@ const NUTRITION_EDUCATIONAL_POSTS = [
     date: 'هفته پیش',
     title: 'پنجره بازسازی گلیکوژن: نرخ ترشح انسولین و ورود گلوکز به عضله',
     excerpt: 'چرا مصرف کربوهیدرات‌های با شاخص گلیسمی بالا بلافاصله پس از تمرین، ناقل GLUT-4 را به حداکثر می‌رساند؟',
-    gradient: 'from-orange-950 via-amber-900 to-slate-950',
+    gradient: 'from-blue-900 via-blue-950 to-slate-950',
     emojis: ['🍚', '⚡', '🥔'],
     author: { name: 'فرزانه افشار', role: 'کارشناس ارشد تغذیه ورزشی' },
     tags: ['گلیکوژن', 'انسولین', 'GLUT4', 'کربوهیدرات'],
@@ -137,7 +137,7 @@ const NUTRITION_EDUCATIONAL_POSTS = [
     date: 'هفته پیش',
     title: 'اسیدهای چرب امگا ۳ (EPA & DHA): افزایش حساسیت غشای سلول به اسیدهای آمینه',
     excerpt: 'چگونه ترکیب EPA و DHA سیالیت غشای فیبر عضلانی را افزایش داده و سنتز پروتئین را تقویت می‌کند؟',
-    gradient: 'from-amber-900 via-stone-900 to-slate-950',
+    gradient: 'from-blue-900 via-blue-950 to-slate-950',
     emojis: ['🐟', '🧬', '🧠'],
     author: { name: 'دکتر علی‌اکبر دانا', role: 'پژوهشگر بیولوژی مولکولی و لیپیدها' },
     tags: ['امگا۳', 'EPA', 'DHA', 'غشای_سلولی'],
@@ -156,7 +156,7 @@ export default function NutritionBlogCard() {
 {/* Header with Mode Toggle */}
       <BlogSectionHeader
         icon="flame"
-        tone="amber"
+        tone="blue"
         accent="amber"
         title="آموزش و وبلاگ تغذیه و پروتئین"
         subtitle="سنتز پروتئین عضلانی، مکمل‌ها و هایپرتروفی"

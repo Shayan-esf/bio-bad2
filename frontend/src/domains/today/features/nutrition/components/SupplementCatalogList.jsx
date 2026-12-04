@@ -43,8 +43,8 @@ export default function SupplementCatalogList({
                   key={item.id}
                   className={`p-3 rounded-2xl border transition-all flex flex-col justify-between gap-2 text-start ${
                     isActive
-                      ? 'bg-purple-500/10 border-purple-500/40'
-                      : 'bg-[var(--surface-2)] border-[var(--sep)] hover:border-purple-500/30'
+                      ? 'bg-blue-500/10 border-blue-500/40'
+                      : 'bg-[var(--surface-2)] border-[var(--sep)] hover:border-blue-500/30'
                   }`}
                 >
                   <div>
@@ -52,7 +52,7 @@ export default function SupplementCatalogList({
                       <span className="font-black text-xs text-[var(--label)]">
                         {item.name}
                       </span>
-                      <span className="text-[9.5px] px-1.5 py-0.5 rounded-md bg-[var(--surface)] text-purple-600 dark:text-purple-400 border border-[var(--sep)] font-bold shrink-0">
+                      <span className="text-[9.5px] px-1.5 py-0.5 rounded-md bg-[var(--surface)] text-blue-600 dark:text-blue-400 border border-[var(--sep)] font-bold shrink-0">
                         {item.tag || 'ورزشی'}
                       </span>
                     </div>
@@ -106,7 +106,7 @@ export default function SupplementCatalogList({
                             onClick={() => setChosenTiming(p)}
                             className={`shrink-0 snap-start text-[9px] px-1.5 py-0.5 rounded border cursor-pointer ${
                               chosenTiming === p
-                                ? 'bg-purple-600 text-white border-purple-600'
+                                ? 'bg-blue-600 text-white border-blue-600'
                                 : 'bg-[var(--surface)] text-[var(--label-2)] border-[var(--sep)]'
                             }`}
                           >
@@ -121,7 +121,7 @@ export default function SupplementCatalogList({
                         value={customTime}
                         onChange={e => setCustomTime(e.target.value)}
                         placeholder="ساعت یا بازه (اختیاری — مثال: ۱۸:۳۰ یا ۱۷ تا ۱۹)"
-                        className="w-full px-2.5 py-1.5 rounded-lg border border-[var(--sep)] bg-[var(--surface)] text-[10px] text-[var(--label)] font-bold focus:outline-none focus:border-purple-500 placeholder:text-[var(--label-3)] font-mono"
+                        className="w-full px-2.5 py-1.5 rounded-lg border border-[var(--sep)] bg-[var(--surface)] text-[10px] text-[var(--label)] font-bold focus:outline-none focus:border-blue-500 placeholder:text-[var(--label-3)] font-mono"
                       />
 
                       <div className="flex items-center justify-end gap-2">
@@ -135,7 +135,7 @@ export default function SupplementCatalogList({
                         <button
                           type="button"
                           onClick={() => confirmAdd(item)}
-                          className="px-3 py-1 rounded-lg bg-purple-600 hover:bg-purple-500 text-white font-black text-[10px] cursor-pointer shadow-2xs flex items-center gap-1"
+                          className="px-3 py-1 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-black text-[10px] cursor-pointer shadow-2xs flex items-center gap-1"
                         >
                           <Icon name="check" size={10} />
                           افزودن به برنامه
@@ -149,7 +149,7 @@ export default function SupplementCatalogList({
                       </span>
 
                       {isActive && customTimings[item.id] && (
-                        <span className="text-[9px] px-1.5 py-0.5 rounded-md bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30 font-bold shrink-0">
+                        <span className="text-[9px] px-1.5 py-0.5 rounded-md bg-blue-500/15 text-blue-600 dark:text-blue-400 border border-blue-500/30 font-bold shrink-0">
                           ⏱ {customTimings[item.id]}
                         </span>
                       )}
@@ -160,7 +160,7 @@ export default function SupplementCatalogList({
                         className={`px-2.5 py-1 rounded-lg font-bold text-[10.5px] cursor-pointer transition-colors flex items-center gap-1 shrink-0 ${
                           isActive
                             ? 'bg-rose-500/15 text-rose-600 dark:text-rose-400 hover:bg-rose-500/25'
-                            : 'bg-purple-600 hover:bg-purple-500 text-white shadow-2xs'
+                            : 'bg-blue-600 hover:bg-blue-500 text-white shadow-2xs'
                         }`}
                       >
                       <span>{isActive ? '✓ در برنامه (حذف)' : '+ افزودن'}</span>

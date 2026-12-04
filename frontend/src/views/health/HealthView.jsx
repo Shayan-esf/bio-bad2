@@ -20,6 +20,7 @@ import HealthConnectWebNoticeModal from '@domains/health/components/HealthConnec
 import {
   getProviderStatus,
   loadHealthConfig,
+  canReadHealthProvider,
   HEALTH_PROVIDERS,
 } from '@domains/health/platform/health-provider.js'
 
@@ -126,8 +127,8 @@ export default function HealthView() {
       getProviderStatus().catch(() => ({ status: 'unsupported', granted: false })),
       loadHealthConfig().catch(() => ({ on: false, written: {}, at: 0 })),
     ]).then(async ([st, cfg]) => {
-      const [snapshot, periods] = st?.provider === HEALTH_PROVIDERS.HEALTH_CONNECT && st.status === 'available' && cfg?.on
-        && ((st.readGranted ?? st.granted) || manualSyncPending.current)
+      const [snapshot, periods] = st?.status === 'available' && cfg?.on
+        && (canReadHealthProvider(st) || manualSyncPending.current)
         ? await Promise.all([
           readHealthSyncSnapshot(st),
           shouldShowWomensCard ? fetchHealthDetailRecords({ date: todayISO(), type: 'menstruation', historyDays: 30 }).catch(() => null) : null,
@@ -162,7 +163,7 @@ export default function HealthView() {
       return
     }
     if (loading) return
-    if (statusInfo.provider !== HEALTH_PROVIDERS.HEALTH_CONNECT || statusInfo.status !== 'available' || !healthConfig.on) {
+    if (statusInfo.status !== 'available' || !healthConfig.on) {
       setShowSettingsSheet(true)
       return
     }
@@ -173,9 +174,13 @@ export default function HealthView() {
   }
 
   // Derive live or mock fallback metrics via telemetry adapter
-  const isConnected = !loading && statusInfo?.provider === HEALTH_PROVIDERS.HEALTH_CONNECT && statusInfo.status === 'available'
-    && (statusInfo.readGranted ?? statusInfo.granted) && healthConfig?.on
+  const isConnected = !loading && canReadHealthProvider(statusInfo) && healthConfig?.on
   const metricStatus = permission => {
+    if (statusInfo.provider === HEALTH_PROVIDERS.HEALTHKIT) {
+      if (loading) return isFa ? 'در حال خواندن Apple Health' : 'Reading Apple Health'
+      if (healthConfig.on) return isFa ? 'در این بازه داده‌ای از Apple Health دریافت نشده' : 'No Apple Health readings in this range'
+      return null
+    }
     if (loading) return isFa ? 'در حال خواندن Health Connect…' : 'Reading Health Connect…'
     if (statusInfo?.status !== 'available' || !healthConfig?.on) return null
     if (permission === 'READ_SKIN_TEMPERATURE' && statusInfo.skinTemperatureSupported === false) {
@@ -458,6 +463,7 @@ export default function HealthView() {
             deltaCelsius={telemetry.skinTemperature.deltaCelsius}
             emptyMessage={metricStatus('READ_SKIN_TEMPERATURE')}
             baselineCelsius={telemetry.skinTemperature.baselineCelsius}
+            wristCelsius={telemetry.skinTemperature.wristCelsius}
             status={telemetry.skinTemperature.status}
             hasData={telemetry.skinTemperature.hasData}
             onClick={() =>

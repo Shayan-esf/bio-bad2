@@ -24,7 +24,7 @@ export default function MeasurementsHistory({ available, recent, S, isFa, remove
     {recent.length ? <div className="list">{recent.map(entry => {
       const count = MEASUREMENT_KEYS.filter(k => entry[k] != null).length + (entry.other || []).filter(o => o.value != null).length
       const previewFields = enabledMeasurementFields(S).map(f => ({ field: f, value: shownValue(entry, f, S.unit) })).filter(x => x.value != null).slice(0, 4)
-      return <div className="card measure-history" key={entry.d}>
+      return <div className="card purple measure-history" key={entry.d}>
         <div className="row between">
           <div>
             <b>{fmtDate(entry.d, true)}</b>

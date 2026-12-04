@@ -86,7 +86,7 @@ export default function ProgressPhotoUploadModal({
         {/* Header */}
         <div className="flex items-center justify-between pb-3.5 border-b border-[var(--sep)]">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-2xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center border border-emerald-500/20 shadow-2xs">
+        <div className="w-9 h-9 rounded-2xl bg-orange-500/15 text-orange-600 dark:text-orange-400 flex items-center justify-center border border-orange-500/20 shadow-2xs">
               <Icon name="camera" size={19} />
             </div>
             <div>
@@ -133,14 +133,14 @@ export default function ProgressPhotoUploadModal({
               onDrop={handleDrop}
               className={`aspect-4/3 w-full rounded-2xl border-2 border-dashed flex flex-col items-center justify-center gap-2.5 cursor-pointer transition-all p-5 text-center group active:scale-[0.99] ${
                 isDragging
-                  ? 'border-emerald-500 bg-emerald-500/10 scale-[1.01]'
-                  : 'border-[var(--sep)] hover:border-emerald-500 bg-[var(--surface-2)]'
+            ? 'border-orange-500 bg-orange-500/10 scale-[1.01]'
+            : 'border-[var(--sep)] hover:border-orange-500 bg-[var(--surface-2)]'
               }`}
             >
               <div className={`w-14 h-14 rounded-2xl flex items-center justify-center shadow-xs transition-transform ${
                 isDragging
-                  ? 'bg-emerald-500 text-white scale-110'
-                  : 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 group-hover:scale-105'
+              ? 'bg-orange-500 text-white scale-110'
+              : 'bg-orange-500/15 text-orange-600 dark:text-orange-400 group-hover:scale-105'
               }`}>
                 <Icon name={isDragging ? 'arrow-down' : 'camera'} size={26} />
               </div>
@@ -178,7 +178,7 @@ export default function ProgressPhotoUploadModal({
                   onClick={() => setSelectedPose(p.id)}
                   className={`p-2.5 rounded-xl border text-start flex items-center gap-2.5 transition-all cursor-pointer active:scale-95 ${
                     active
-                      ? 'border-emerald-500 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-black shadow-2xs ring-1 ring-emerald-500/30'
+          ? 'border-orange-500 bg-orange-500/10 text-orange-600 dark:text-orange-400 font-black shadow-2xs ring-1 ring-orange-500/30'
                       : 'border-[var(--sep)] bg-[var(--surface-2)] text-[var(--label-2)] hover:border-[var(--label-3)]'
                   }`}
                 >
@@ -232,7 +232,7 @@ export default function ProgressPhotoUploadModal({
               placeholder={isFa ? 'مثلاً ۷۸.۵' : 'e.g. 78.5'}
               value={weightKg}
               onChange={e => setWeightKg(e.target.value)}
-              className="w-full h-10 px-3 rounded-xl bg-[var(--surface-2)] border border-[var(--sep)] text-xs text-[var(--label)] focus:border-emerald-500 focus:outline-hidden"
+          className="w-full h-10 px-3 rounded-xl bg-[var(--surface-2)] border border-[var(--sep)] text-xs text-[var(--label)] focus:border-orange-500 focus:outline-hidden"
             />
           </div>
 
@@ -245,7 +245,7 @@ export default function ProgressPhotoUploadModal({
               placeholder={isFa ? 'ناشتا، بعد تمرین، پمپ...' : 'Fasted, post-workout...'}
               value={notes}
               onChange={e => setNotes(e.target.value)}
-              className="w-full h-10 px-3 rounded-xl bg-[var(--surface-2)] border border-[var(--sep)] text-xs text-[var(--label)] focus:border-emerald-500 focus:outline-hidden"
+          className="w-full h-10 px-3 rounded-xl bg-[var(--surface-2)] border border-[var(--sep)] text-xs text-[var(--label)] focus:border-orange-500 focus:outline-hidden"
             />
           </div>
         </div>
@@ -259,7 +259,7 @@ export default function ProgressPhotoUploadModal({
             type="button"
             disabled={!file || busy}
             onClick={handleSubmit}
-            className="px-5 py-2.5 rounded-xl text-xs font-black bg-emerald-600 hover:bg-emerald-500 text-white shadow-xs cursor-pointer transition-all disabled:opacity-40 disabled:cursor-not-allowed flex items-center gap-1.5 active:scale-95 whitespace-nowrap"
+            className="px-5 py-2.5 rounded-xl text-xs font-black bg-orange-600 hover:bg-orange-500 text-white shadow-xs cursor-pointer transition-all disabled:opacity-40 disabled:cursor-not-allowed flex items-center gap-1.5 active:scale-95 whitespace-nowrap"
           >
             <Icon name="check" size={15} />
             <span>{busy ? (isFa ? 'در حال ثبت...' : 'Saving...') : (isFa ? 'ثبت عکس' : 'Save Photo')}</span>

@@ -5,7 +5,7 @@ import { getProviderStatus, loadHealthConfig, readProviderAggregates, readProvid
 
 vi.mock('./health-api.js', () => ({ fetchHealthRecords: vi.fn() }))
 vi.mock('./health-provider.js', () => ({
-  HEALTH_PROVIDERS: { HEALTH_CONNECT: 'health-connect' },
+  canReadHealthProvider: status => status?.status === 'available' && (status.readGranted ?? status.granted),
   getProviderStatus: vi.fn(),
   loadHealthConfig: vi.fn(),
   readProviderVitals: vi.fn(),
@@ -124,10 +124,11 @@ describe('health detail records', () => {
     expect(fetchHealthRecords).not.toHaveBeenCalled()
   })
 
-  it('does not substitute another platform provider', async () => {
-    getProviderStatus.mockResolvedValue({ provider: 'healthkit', status: 'available', granted: true })
-    const result = await fetchHealthDetailRecords({ date, type: 'sleep' })
-    expect(result.records).toEqual([])
-    expect(readProviderVitals).not.toHaveBeenCalled()
+  it('loads Apple Watch heart rate with read-only Apple Health access', async () => {
+    getProviderStatus.mockResolvedValue({ provider: 'healthkit', status: 'available', readGranted: true, granted: false })
+    readProviderVitals.mockResolvedValue({ heartRate: [{ time: time('09'), bpm: 73 }] })
+    const result = await fetchHealthDetailRecords({ date, type: 'heart_rate', force: true })
+    expect(result.records).toEqual([{ time: time('09'), bpm: 73 }])
+    expect(result.history[0].average).toBe(73)
   })
 })

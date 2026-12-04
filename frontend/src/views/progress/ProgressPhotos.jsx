@@ -254,7 +254,7 @@ export default function ProgressPhotos() {
 
       {/* 4. Comparison Status Banner */}
       {comparing && (
-        <div className="p-3 mb-3.5 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-between text-xs font-bold text-emerald-700 dark:text-emerald-300">
+        <div className="p-3 mb-3.5 rounded-2xl bg-orange-500/10 border border-orange-500/30 flex items-center justify-between text-xs font-bold text-orange-700 dark:text-orange-300">
           <div className="flex items-center gap-2">
             <Icon name="repeat" size={16} />
             <span>
@@ -303,7 +303,7 @@ export default function ProgressPhotos() {
       {/* 6. Empty State */}
       {allPhotos.length === 0 ? (
         <div className="card card-spec-empty my-4 p-8 text-center">
-          <div className="card-spec-empty-icon teal mx-auto mb-3">
+          <div className="card-spec-empty-icon orange mx-auto mb-3">
             <Icon name="camera" size={32} />
           </div>
           <div className="card-spec-title text-base font-black mb-1">
@@ -317,7 +317,7 @@ export default function ProgressPhotos() {
           <button
             type="button"
             onClick={() => setShowUploadModal(true)}
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-2xl text-xs font-black bg-emerald-600 hover:bg-emerald-500 text-white shadow-md cursor-pointer transition-all mx-auto whitespace-nowrap"
+            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-2xl text-xs font-black bg-orange-600 hover:bg-orange-500 text-white shadow-md cursor-pointer transition-all mx-auto whitespace-nowrap"
           >
             <Icon name="camera" size={16} />
             <span>{isFa ? 'ثبت اولین عکس' : t('Add a photo to today')}</span>
@@ -337,7 +337,7 @@ export default function ProgressPhotos() {
               setActiveSource('all')
               setSearchQuery('')
             }}
-            className="text-xs font-bold text-emerald-600 hover:underline cursor-pointer whitespace-nowrap"
+            className="text-xs font-bold text-orange-600 hover:underline cursor-pointer whitespace-nowrap"
           >
             {isFa ? 'حذف فیلترها' : 'Clear filters'}
           </button>
@@ -383,7 +383,7 @@ export default function ProgressPhotos() {
           <button
             type="button"
             onClick={runCompare}
-            className="pointer-events-auto px-6 py-3 rounded-2xl text-xs font-black bg-emerald-600 hover:bg-emerald-500 text-white shadow-xl cursor-pointer flex items-center gap-2 transition-all transform active:scale-95 shadow-emerald-600/30 border border-white/20 backdrop-blur-md whitespace-nowrap"
+            className="pointer-events-auto px-6 py-3 rounded-2xl text-xs font-black bg-orange-600 hover:bg-orange-500 text-white shadow-xl cursor-pointer flex items-center gap-2 transition-all transform active:scale-95 shadow-orange-600/30 border border-white/20 backdrop-blur-md whitespace-nowrap"
           >
             <Icon name="repeat" size={17} />
             <span>{isFa ? 'مقایسه رو در رو' : t('Compare')}</span>

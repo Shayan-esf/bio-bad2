@@ -1,0 +1,157 @@
+import { useMemo, useState } from 'react'
+import { fmtHM } from '@domains/nutrition/lib/fasting/fasting.js'
+import { fastingHistoryEntries, fastingHistoryReport } from '@domains/nutrition/lib/fasting/fasting-history.js'
+import { fastingDay } from '@domains/nutrition/lib/fasting/fasting-plan.js'
+import FastingAdherence from './FastingAdherence.jsx'
+import FastingWeightTrend from './FastingWeightTrend.jsx'
+import FastingLogForm from './FastingLogForm.jsx'
+import CardIcon from '@shared/ui/CardIcon.jsx'
+import '@shared/ui/chart-range-control.css'
+
+const BLUE = 'text-blue-700 dark:text-blue-300'
+
+export default function FastingHistory({ history, isFa, now, protocolId, onSave, sessions, weights, unit }) {
+  const [days, setDays] = useState(30)
+  const [selected, setSelected] = useState(null)
+  const [metric, setMetric] = useState('duration')
+  const [limit, setLimit] = useState(5)
+  const entries = useMemo(() => fastingHistoryEntries(history), [history])
+  const report = fastingHistoryReport(entries, days, now)
+  const { buckets, count, average, goalCount, knownGoals, previous } = report
+  const longestAverage = Math.max(1, ...buckets.map(bucket => bucket.average ?? 0))
+  const number = new Intl.NumberFormat(isFa ? 'fa-IR' : 'en')
+  const date = new Intl.DateTimeFormat(isFa ? 'fa-IR' : 'en', { month: 'short', day: 'numeric' })
+  const day = new Intl.DateTimeFormat(isFa ? 'fa-IR' : 'en', { weekday: 'short' })
+  const fullDate = new Intl.DateTimeFormat(isFa ? 'fa-IR' : 'en', { dateStyle: 'medium' })
+  const clock = new Intl.DateTimeFormat(isFa ? 'fa-IR' : 'en', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
+  const period = bucket => bucket.from === bucket.to ? date.format(bucket.from) : [date.format(bucket.from), date.format(bucket.to)].join(' – ')
+  const focused = buckets.find(bucket => bucket.from === selected)
+  const durationMetric = metric === 'duration'
+  const percent = new Intl.NumberFormat(isFa ? 'fa-IR' : 'en', { style: 'percent' })
+  const bucketRatio = bucket => durationMetric
+    ? bucket.average === null ? null : bucket.average / longestAverage
+    : bucket.knownGoals ? bucket.goalCount / bucket.knownGoals : null
+  const chartValue = bucket => bucketRatio(bucket) === null ? '–'
+    : durationMetric ? fmtHM(bucket.average, isFa) : percent.format(bucketRatio(bucket))
+  const goalRate = knownGoals ? Math.round(goalCount / knownGoals * 100) : null
+
+  return (
+    <>
+      <section className="card mb-4 p-4" aria-label={isFa ? 'روند ناشتایی' : 'Fasting trends'}>
+        <div className="chart-range-header">
+          <div className="flex items-center gap-2">
+            <CardIcon name="timer" tone="blue" size="sm" />
+            <h2 className="m-0 text-sm font-black">{isFa ? 'روند ناشتایی' : 'Fasting trends'}</h2>
+          </div>
+          <div className="chart-range-control" role="group" aria-label={isFa ? 'بازه گزارش' : 'Reporting period'}>
+            {[7, 30, 90].map(range => (
+              <button key={range} type="button" aria-pressed={range === days} onClick={() => { setDays(range); setSelected(null) }}>
+                {number.format(range)} {isFa ? 'روز' : 'days'}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {count > 0 ? (
+          <>
+            <dl className="my-4 grid grid-cols-3 gap-2">
+              {[
+                [isFa ? 'جلسه ثبت‌شده' : 'Logged fasts', number.format(count)],
+                [isFa ? 'میانگین زمان' : 'Average time', fmtHM(average, isFa)],
+                [isFa ? 'رسیدن به هدف' : 'Goal rate', goalRate == null ? '—' : percent.format(goalRate / 100)],
+              ].map(([label, value]) => (
+                <div key={label} className="min-w-0 rounded-xl bg-blue-500/10 px-1 py-2.5 text-center">
+                  <dt className="text-[11px] text-[var(--label-2)]">{label}</dt>
+                  <dd className={`m-0 mt-1 text-base font-black ${BLUE}`}><bdi>{value}</bdi></dd>
+                </div>
+              ))}
+            </dl>
+            <div className="chart-range-control" role="group" aria-label={isFa ? 'نوع نمودار' : 'Chart metric'}>
+              <button type="button" aria-pressed={durationMetric} onClick={() => setMetric('duration')}>
+                {isFa ? 'میانگین زمان' : 'Average time'}
+              </button>
+              <button type="button" aria-pressed={!durationMetric} onClick={() => setMetric('goals')}>
+                {isFa ? 'رسیدن به هدف' : 'Goal rate'}
+              </button>
+            </div>
+            <div className="mt-2 flex gap-1">
+              {buckets.map(bucket => (
+                <button key={bucket.from} type="button" aria-pressed={focused === bucket}
+                  aria-label={`${period(bucket)}، ${chartValue(bucket)}`}
+                  onClick={() => setSelected(bucket.from)}
+                  className={`flex min-w-0 flex-1 flex-col items-center gap-1 rounded-lg px-0.5 pb-1 pt-2 hover:bg-blue-500/10 focus-visible:outline-blue-500 ${focused === bucket ? 'bg-blue-500/15' : ''}`}
+                >
+                  <span className={`text-[10px] font-bold tabular-nums ${BLUE}`} dir="ltr">{chartValue(bucket)}</span>
+                  <span aria-hidden="true" className="flex h-20 w-2/3 max-w-9 items-end rounded-t-md bg-blue-500/10">
+                    {bucketRatio(bucket) > 0 && <span className="w-full rounded-t-md bg-blue-600 dark:bg-blue-400" style={{ height: Math.max(3, bucketRatio(bucket) * 100) + '%' }} />}
+                  </span>
+                  <span className="max-w-full truncate text-[10px] text-[var(--label-2)]">{days === 7 ? day.format(bucket.from) : date.format(bucket.from)}</span>
+                </button>
+              ))}
+            </div>
+            <div className="mt-3 rounded-xl bg-blue-500/10 p-3 text-xs leading-relaxed" aria-live="polite">
+              {focused ? (
+                <>
+                  <strong className={BLUE}>{period(focused)}</strong>
+                  <p className="mb-0 mt-1">{isFa ? `${number.format(focused.count)} جلسه ثبت شد` : `${number.format(focused.count)} logged`}
+                    {focused.knownGoals > 0 && (isFa ? ` · ${number.format(focused.goalCount)} از ${number.format(focused.knownGoals)} جلسه به هدف رسید` : ` · ${focused.goalCount} of ${focused.knownGoals} reached goal`)}
+                  </p>
+                </>
+              ) : (
+                <>
+                  <strong className={BLUE}>{isFa ? 'مقایسه با دوره قبل' : 'Previous period'}</strong>
+                  <p className="mb-0 mt-1">
+                    {previous.count
+                      ? (isFa ? `دوره قبل ${number.format(previous.count)} جلسه با میانگین ${fmtHM(previous.average, isFa)} ثبت شد.` : `The previous period had ${previous.count} fasts averaging ${fmtHM(previous.average, isFa)}.`)
+                      : (isFa ? 'در بازه هم‌اندازه قبلی جلسه‌ای ثبت نشده است.' : 'No fasts were logged in the previous period.')}
+                  </p>
+                </>
+              )}
+            </div>
+          </>
+        ) : (
+          <p className="mb-0 mt-3 rounded-xl bg-blue-500/10 p-3 text-xs text-[var(--label-2)]">
+            {isFa ? 'در این بازه جلسه‌ای ثبت نشده است.' : 'No fasts were logged in this period.'}
+          </p>
+        )}
+      </section>
+
+      <FastingAdherence sessions={sessions.filter(session => session.day >= fastingDay(buckets[0].from) && session.day <= fastingDay(now))}
+        days={days} goalCount={goalCount} knownGoals={knownGoals} isFa={isFa} />
+      <FastingWeightTrend weights={weights} unit={unit} from={buckets[0].from} to={now} days={days} isFa={isFa} hasFasts={count > 0} />
+
+      <section className="card mb-4 p-4">
+        <h2 className="m-0 text-sm font-black">{isFa ? 'سابقه ناشتایی' : 'Fasting history'}</h2>
+        {onSave && <FastingLogForm isFa={isFa} protocolId={protocolId} onSave={onSave} />}
+        {entries.length === 0 ? (
+          <p className="mb-0 mt-2 text-xs text-[var(--label-2)]">{isFa ? 'با پایان اولین ناشتایی، زمان و نتیجهٔ آن اینجا ثبت می‌شود.' : 'End your first fast to see its duration and result here.'}</p>
+        ) : (
+          <ul className="m-0 mt-2 list-none p-0">
+            {entries.slice(0, limit).map(entry => (
+              <li key={`${entry.startMs}-${entry.endMs}`} className="flex justify-between gap-2 border-b border-blue-500/15 py-3 text-xs">
+                <div>
+                  <div className="font-bold">{fullDate.format(entry.endMs)}</div>
+                  <div className="mt-1 text-[var(--label-2)]">{clock.format(entry.startMs)} – {clock.format(entry.endMs)}</div>
+                </div>
+                <div className="shrink-0 text-end">
+                  <bdi dir="ltr" className={`font-black ${BLUE}`}>{fmtHM(entry.duration, isFa)}</bdi>
+                  <div className="mt-1 text-[var(--label-2)]">
+                    {entry.metGoal === null
+                      ? (isFa ? 'هدف ثبت نشده' : 'No goal recorded')
+                      : entry.metGoal ? (isFa ? 'هدف تکمیل شد' : 'Goal reached') : (isFa ? 'پایان پیش از هدف' : 'Ended before goal')}
+                    {entry.protocol && (isFa ? ` · هدف ${number.format(entry.protocol.fastHours)} ساعت` : ` · ${entry.protocol.fastHours}h goal`)}
+                  </div>
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+        {entries.length > limit && (
+          <button type="button" onClick={() => setLimit(limit + 10)} className={`mt-3 min-h-11 w-full rounded-xl bg-blue-500/10 text-xs font-bold ${BLUE}`}>
+            {isFa ? 'نمایش جلسات بیشتر' : 'Show more fasts'}
+          </button>
+        )}
+      </section>
+    </>
+  )
+}

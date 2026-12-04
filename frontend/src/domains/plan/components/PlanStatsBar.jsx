@@ -74,22 +74,15 @@ export default function PlanStatsBar({ S }) {
 
   return (
     <>
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-3.5">
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-3">
         {cards.map((card) => (
-          <motion.div
+          <motion.button
             key={card.key}
+            type="button"
             whileHover={{ y: -2 }}
             whileTap={{ scale: 0.98 }}
             transition={{ type: 'spring', stiffness: 400, damping: 25 }}
             onClick={() => setSelectedStat(card.key)}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter' || e.key === ' ') {
-                e.preventDefault()
-                setSelectedStat(card.key)
-              }
-            }}
-            role="button"
-            tabIndex={0}
             aria-label={
               isFa
                 ? `مشاهده تحلیل ${card.label}`
@@ -97,17 +90,17 @@ export default function PlanStatsBar({ S }) {
             }
             className={`metric-stat-card plan-stat-card ${card.color} cursor-pointer select-none transition-transform`}
           >
-            <div className="plan-stat-head">
-              <div className={`metric-stat-icon-wrap ${card.color}`}>
-                <Icon name={card.icon} />
-              </div>
+            <span className={`metric-stat-icon-wrap ${card.color}`} aria-hidden="true">
+              <Icon name={card.icon} />
+            </span>
+            <span className="plan-stat-content">
               <span className="plan-stat-title">{card.label}</span>
-            </div>
-            <div className="metric-stat-val-row">
-              <span className="metric-stat-num">{card.value}</span>
-              <span className="metric-stat-unit">{card.unit}</span>
-            </div>
-          </motion.div>
+              <span className="metric-stat-val-row">
+                <span className="metric-stat-num">{card.value}</span>
+                <span className="metric-stat-unit">{card.unit}</span>
+              </span>
+            </span>
+          </motion.button>
         ))}
       </div>
 

@@ -16,7 +16,7 @@ import Icon from '@shared/ui/Icon.jsx'
 import CardIcon from '@shared/ui/CardIcon.jsx'
 import CaffeineTimePicker24 from '../caffeine/CaffeineTimePicker24.jsx'
 
-const PURPLE = '#8B5CF6'
+const BLUE = '#2563EB'
 
 // Protocol + how the fast starts, in one sheet. Mounted by its parent (mount = open), the same
 // contract as CaffeineSettingsSheet. `initialStartMs` turns it into the "correct my start time"
@@ -99,7 +99,7 @@ export default function FastingSetupSheet({
 
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 14 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-            <CardIcon name="timer" tone="purple" size="md" />
+            <CardIcon name="timer" tone="blue" size="md" />
             <div>
               <h3 style={{ margin: 0, fontSize: 16, fontWeight: 800, color: 'var(--label)' }}>
                 {initialStartMs
@@ -130,12 +130,12 @@ export default function FastingSetupSheet({
                   textAlign: 'start',
                   padding: '10px 12px',
                   borderRadius: 14,
-                  border: active ? `1.5px solid ${PURPLE}` : '1px solid var(--sep)',
-                  background: active ? `${PURPLE}18` : 'var(--surface-2)',
+                  border: active ? `1.5px solid ${BLUE}` : '1px solid var(--sep)',
+                  background: active ? `${BLUE}18` : 'var(--surface-2)',
                   cursor: 'pointer',
                 }}
               >
-                <div style={{ fontSize: 13, fontWeight: 800, color: active ? PURPLE : 'var(--label)' }}>
+                <div style={{ fontSize: 13, fontWeight: 800, color: active ? BLUE : 'var(--label)' }}>
                   {isFa ? p.labelFa : `${p.fastHours}:${p.eatHours}`}
                 </div>
                 <div className="muted small" style={{ fontSize: 10.5, marginTop: 2 }}>
@@ -162,9 +162,9 @@ export default function FastingSetupSheet({
                 style={{
                   padding: '9px 10px',
                   borderRadius: 12,
-                  border: active ? `1.5px solid ${PURPLE}` : '1px solid var(--sep)',
-                  background: active ? `${PURPLE}18` : 'var(--surface-2)',
-                  color: active ? PURPLE : 'var(--label-2)',
+                  border: active ? `1.5px solid ${BLUE}` : '1px solid var(--sep)',
+                  background: active ? `${BLUE}18` : 'var(--surface-2)',
+                  color: active ? BLUE : 'var(--label-2)',
                   fontSize: 11.5,
                   fontWeight: active ? 800 : 600,
                   cursor: 'pointer',
@@ -182,7 +182,7 @@ export default function FastingSetupSheet({
               value={timeStr}
               onChange={setTimeStr}
               label={isFa ? 'ساعت شروع فست' : 'Fast start time'}
-              themeColor={PURPLE}
+              themeColor={BLUE}
             />
           </div>
         )}
@@ -192,8 +192,8 @@ export default function FastingSetupSheet({
           style={{
             padding: '12px 14px',
             borderRadius: 14,
-            background: `${PURPLE}12`,
-            border: `1px solid ${PURPLE}30`,
+            background: `${BLUE}12`,
+            border: `1px solid ${BLUE}30`,
             marginBottom: 14,
           }}
         >
@@ -240,7 +240,7 @@ export default function FastingSetupSheet({
             }}
           >
             <span style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 12, fontWeight: 700, color: 'var(--label)' }}>
-              <Icon name="bell" style={{ fontSize: 14 }} className={reminder ? 'text-purple-500' : 'text-[var(--label-3)]'} />
+              <Icon name="bell" style={{ fontSize: 14 }} className={reminder ? 'text-blue-500' : 'text-[var(--label-3)]'} />
               {isFa ? 'یادآور پایان فست' : 'End-of-fast reminder'}
             </span>
             <span
@@ -248,7 +248,7 @@ export default function FastingSetupSheet({
                 width: 40,
                 height: 22,
                 borderRadius: 99,
-                background: reminder ? PURPLE : 'var(--sep)',
+                background: reminder ? BLUE : 'var(--sep)',
                 position: 'relative',
                 flexShrink: 0,
                 transition: 'background .2s',
@@ -276,7 +276,7 @@ export default function FastingSetupSheet({
           style={{
             width: '100%',
             padding: '12px 16px',
-            background: PURPLE,
+            background: BLUE,
             color: '#ffffff',
             borderRadius: 14,
             border: 'none',
@@ -287,7 +287,7 @@ export default function FastingSetupSheet({
             alignItems: 'center',
             justifyContent: 'center',
             gap: 8,
-            boxShadow: `0 4px 14px ${PURPLE}55`,
+            boxShadow: `0 4px 14px ${BLUE}55`,
           }}
         >
           <Icon name={initialStartMs ? 'check' : 'play'} style={{ fontSize: 16 }} />
@@ -306,10 +306,10 @@ function PreviewRow({ icon, label, value, strong = false }) {
   return (
     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, marginBottom: 6 }}>
       <span style={{ display: 'flex', alignItems: 'center', gap: 7, fontSize: 11.5, fontWeight: 700, color: 'var(--label-2)' }}>
-        <Icon name={icon} style={{ fontSize: 12 }} className={strong ? 'text-purple-500' : 'text-emerald-500'} />
+        <Icon name={icon} style={{ fontSize: 12 }} className={strong ? 'text-blue-500' : 'text-blue-500'} />
         {label}
       </span>
-      <span style={{ fontSize: strong ? 14 : 12.5, fontWeight: 800, color: strong ? PURPLE : 'var(--label)', whiteSpace: 'nowrap' }}>
+      <span style={{ fontSize: strong ? 14 : 12.5, fontWeight: 800, color: strong ? BLUE : 'var(--label)', whiteSpace: 'nowrap' }}>
         {value}
       </span>
     </div>

@@ -340,7 +340,7 @@ export function calculateDailyHabitsProgress(S, dateISO = todayISO()) {
   const waterDone = currentWaterMl >= targetWaterMl
   const waterPct = Math.min(100, Math.round((currentWaterMl / (targetWaterMl || 1)) * 100))
 
-  // 4. Sleep — a night only becomes a mission once it is logged
+  // 4. Sleep - keep the commitment visible until a sleep log is recorded
   const sleepLog = S?.sleep?.[dateISO]
   const sleepMinutes = Number(sleepLog?.totalMinutes || sleepLog?.mainMinutes) || 0
   const targetSleepHours = Number(habits.dailySleepHours) || Number(goals.recovery?.targetSleepMinutes) / 60 || 8
@@ -429,7 +429,7 @@ export function calculateDailyHabitsProgress(S, dateISO = todayISO()) {
     statusText: `${fa(currentWaterMl)} از ${fa(targetWaterMl)} م‌ل`,
   })
 
-  if (sleepMinutes > 0) {
+  if (targetSleepHours > 0) {
     pillars.push({
       id: 'sleep',
       labelFa: 'خواب',
@@ -439,7 +439,7 @@ export function calculateDailyHabitsProgress(S, dateISO = todayISO()) {
       target: targetSleepHours,
       icon: 'bed',
       color: '#8B5CF6',
-      statusText: `${fa(sleepHours)} از ${fa(targetSleepHours)} ساعت`,
+      statusText: sleepMinutes > 0 ? `${fa(sleepHours)} / ${fa(targetSleepHours)} h` : '\u062b\u0628\u062a \u0646\u0634\u062f\u0647',
     })
   }
 

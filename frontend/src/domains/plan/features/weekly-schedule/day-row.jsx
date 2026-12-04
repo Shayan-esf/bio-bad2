@@ -22,6 +22,7 @@ export const dayRow = (d, rs, { S, checkCardio, checkWarmup, expandedDays, handl
     const workoutsOnDay = (st?.workouts || []).filter(w => workoutDay(w) === dayIso)
     const completedWorkout = workoutsOnDay.length > 0 ? workoutsOnDay[workoutsOnDay.length - 1] : null
     const completedDay = completedWorkout ? workoutDay(completedWorkout) : null
+    const loggedExercises = completedWorkout?.entries || []
 
     // --- Routine Substitution Detection ---
     // Direction A: This day was scheduled for a routine, but that routine was completed on another day this week
@@ -132,12 +133,12 @@ export const dayRow = (d, rs, { S, checkCardio, checkWarmup, expandedDays, handl
     } else if (hasWorkout) {
       if (effectiveRs.length === 1) {
         const exLen = primaryRoutine?.ex?.length || 0
-        subText = exLen > 0 ? exCount(exLen) : (isFa ? 'هنوز حرکتی اضافه نشده' : t('No exercises yet'))
+        subText = exLen > 0 ? '' : (isFa ? 'هنوز حرکتی اضافه نشده' : t('No exercises yet'))
       } else {
         subText = tn('{0} routine', '{0} routines', effectiveRs.length)
       }
     } else {
-      subText = t('Tap to plan something')
+      subText = completedWorkout ? (completedWorkout.name ? trRoutineName(completedWorkout.name) : '') : t('Tap to plan something')
     }
 
     const muscles = primaryRoutine ? routineMuscles(primaryRoutine) : []
@@ -207,19 +208,21 @@ export const dayRow = (d, rs, { S, checkCardio, checkWarmup, expandedDays, handl
           <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-slate-500/[0.025] via-slate-500/[0.015] to-transparent" />
         ) : null}
 
-        <div className="relative flex items-center justify-between gap-2.5">
-          <div className="flex items-center gap-2.5 min-w-0 flex-1">
-            <span
-              className={`card-icon-squircle mini flex-none w-9 h-9 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl flex items-center justify-center shrink-0 shadow-xs ring-4 ring-black/[0.03] dark:ring-white/[0.05] ${iconGradientClass}`}
-            >
-              <Icon
-                name={hasWorkout ? (isCardio ? 'figureRun' : isWarmup ? 'flame' : glyphOf(primaryRoutine?.emoji)) : 'batteryCharging'}
-                style={{ fontSize: 15 }}
-              />
-            </span>
+        <div className="relative flex items-center justify-between gap-2">
+          <div className="flex items-start gap-2 min-w-0 flex-1">
+            <div className="flex flex-none">
+              <span
+                className={`card-icon-squircle mini flex-none w-9 h-9 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl flex items-center justify-center shrink-0 shadow-xs ring-4 ring-black/[0.03] dark:ring-white/[0.05] ${iconGradientClass}`}
+              >
+                <Icon
+                  name={hasWorkout ? (isCardio ? 'figureRun' : isWarmup ? 'flame' : glyphOf(primaryRoutine?.emoji)) : 'batteryCharging'}
+                  style={{ fontSize: 15 }}
+                />
+              </span>
+            </div>
 
             <div className="min-w-0 flex-1">
-              <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1">
+              <div className="flex min-w-0 flex-nowrap items-center gap-1.5 overflow-hidden">
                 <span className="font-black text-[var(--label-1)] text-[13px] sm:text-[14px] shrink-0">
                   {t(DAYN[d])}
                 </span>
@@ -253,12 +256,12 @@ export const dayRow = (d, rs, { S, checkCardio, checkWarmup, expandedDays, handl
               </div>
 
               {hasWorkout && (
-                <div className="tt mt-1 text-[13px] font-extrabold leading-snug text-[var(--label-1)] [overflow-wrap:anywhere] sm:text-sm">
+                <div className="tt mt-0.5 truncate whitespace-nowrap text-[12px] font-extrabold leading-snug text-[var(--label-1)] sm:text-sm">
                   {effectiveRs.map(r => trRoutineName(r.name)).join(' + ')}
                 </div>
               )}
 
-              <div className="ss text-[11.5px] font-medium text-[var(--label-2)] mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 leading-snug">
+              {(subText || (hasWorkout && (isCardio || isWarmup))) && <div className="ss text-[11px] font-medium text-[var(--label-2)] mt-0.5 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 leading-snug">
                 {subText}
                 {hasWorkout && isCardio && (
                   <>
@@ -272,7 +275,7 @@ export const dayRow = (d, rs, { S, checkCardio, checkWarmup, expandedDays, handl
                     <span className="text-amber-600 dark:text-amber-400 font-semibold text-[10.5px]">گرم کردن</span>
                   </>
                 )}
-              </div>
+              </div>}
             </div>
           </div>
 
@@ -281,7 +284,7 @@ export const dayRow = (d, rs, { S, checkCardio, checkWarmup, expandedDays, handl
               type="button"
               aria-expanded={Boolean(expandedDays[d])}
               aria-label={isFa ? 'جزئیات روز' : 'Day details'}
-              className={`grid size-11 cursor-pointer place-items-center rounded-xl focus-visible:outline-2 ${
+              className={`grid size-9 cursor-pointer place-items-center rounded-xl focus-visible:outline-2 ${
                 expandedDays[d]
                   ? 'bg-blue-500/20 text-blue-700 dark:text-blue-300'
                   : 'bg-[var(--surface-2)] text-[var(--label-2)] hover:bg-[var(--surface-3)]'
@@ -296,17 +299,24 @@ export const dayRow = (d, rs, { S, checkCardio, checkWarmup, expandedDays, handl
           </div>
         </div>
 
-        {/* Bottom Muscle Tags: Only show when not empty and in desktop or when relevant */}
-        {hasWorkout && muscles.length > 0 && !isCardio && !isWarmup && (
-          <div className="hidden sm:flex items-center gap-1.5 flex-wrap pt-1 border-t border-[var(--sep)]">
-            {muscles.map(m => (
-              <span
-                key={m}
-                className="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-[var(--surface-2)] text-[var(--label-2)] border border-[var(--sep)]"
-              >
-                {t(m)}
+        {/* Exercise count sits at the left of the muscle summary row. */}
+        {hasWorkout && ((primaryRoutine?.ex?.length || 0) > 0 || (muscles.length > 0 && !isCardio && !isWarmup)) && (
+          <div className="flex items-center justify-between gap-2 pt-1 border-t border-[var(--sep)]">
+            <div className="hidden sm:flex min-w-0 items-center gap-1.5 flex-wrap">
+              {muscles.map(m => (
+                <span
+                  key={m}
+                  className="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-[var(--surface-2)] text-[var(--label-2)] border border-[var(--sep)]"
+                >
+                  {t(m)}
+                </span>
+              ))}
+            </div>
+            {effectiveRs.length === 1 && (primaryRoutine?.ex?.length || 0) > 0 && (
+              <span className="ms-auto shrink-0 whitespace-nowrap text-[10px] font-bold text-[var(--label-2)]">
+                {exCount(primaryRoutine.ex.length)}
               </span>
-            ))}
+            )}
           </div>
         )}
 
@@ -332,10 +342,6 @@ export const dayRow = (d, rs, { S, checkCardio, checkWarmup, expandedDays, handl
                       <div className="flex items-center gap-1.5 flex-wrap">
                         <span className="text-xs font-black text-emerald-700 dark:text-emerald-300">
                           {isFa ? 'تمرین این روز با موفقیت تکمیل شد' : t('Workout completed!')}
-                        </span>
-                        <span className="inline-flex items-center gap-1 px-2 py-0.2 rounded-full text-[9.5px] font-black bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">
-                          <Icon name="check" style={{ fontSize: 9 }} />
-                          <span>{isFa ? 'تأیید شد' : t('Done')}</span>
                         </span>
                       </div>
                       <div className="text-[10.5px] font-medium text-[var(--label-2)] mt-0.5 truncate flex items-center gap-1.5 flex-wrap">
@@ -368,23 +374,6 @@ export const dayRow = (d, rs, { S, checkCardio, checkWarmup, expandedDays, handl
                     >
                       <Icon name="documentText" style={{ fontSize: 12 }} />
                       <span>{isFa ? 'گزارش و خروجی' : t('Export Report')}</span>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={e => {
-                        e.stopPropagation()
-                        if (typeof nav === 'function') {
-                          nav('/history')
-                        } else {
-                          window.location.hash = '#/history'
-                        }
-                      }}
-                      className="px-2.5 py-1.5 rounded-xl text-[11px] font-black text-white bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 active:scale-95 transition-all flex items-center gap-1 cursor-pointer border-0 shadow-2xs"
-                      title={isFa ? 'رفتن به صفحه تاریخچه و گزارش‌ها' : t('Go to history page')}
-                    >
-                      <Icon name="arrowUpRight" style={{ fontSize: 12 }} />
-                      <span>{isFa ? 'صفحه تاریخچه' : t('History')}</span>
                     </button>
                   </div>
                 </div>
@@ -456,7 +445,11 @@ export const dayRow = (d, rs, { S, checkCardio, checkWarmup, expandedDays, handl
                     </div>
                   ))}
                 </div>
-              ) : (
+              ) : loggedExercises.length > 0 ? (
+                <div className="flex flex-col gap-3 pt-2">
+                  <RoutinePreviewDrawer routine={{ ex: loggedExercises }} logged />
+                </div>
+              ) : !isCompleted && (
                 <div className="p-3 mt-1 rounded-2xl bg-[var(--surface-2)] border border-[var(--sep)] text-center text-xs text-[var(--label-2)]">
                   {isFa ? 'این روز به عنوان استراحت و ریکاوری ثبت شده است.' : t('Rest day. No routines planned.')}
                   <span

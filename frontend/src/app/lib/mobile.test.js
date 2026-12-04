@@ -156,3 +156,17 @@ describe('buildFastingNotifications', () => {
     expect(buildFastingNotifications(fast({ fasting: { ...fast().fasting, isFasting: false } }), now)).toEqual([])
   })
 })
+
+describe('Android workout notification actions', () => {
+  it('moves an early workout reminder beyond quiet hours on the same day', () => {
+    const now = new Date(2026, 5, 1, 5, 0)
+    const [item] = buildReminderNotifications(state({
+      week: { 1: 'push' },
+      reminder: { on: true, time: '06:00' },
+      androidPush: { quiet: true, from: '22:00', to: '07:00' },
+    }), now, true)
+    expect(item.schedule.at.getHours()).toBe(7)
+    expect(item.extra.workoutDate).toBe(iso(now))
+    expect(item.actionTypeId).toBe('biopad-workout')
+  })
+})

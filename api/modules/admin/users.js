@@ -2,12 +2,16 @@
    Moved out of server.js unchanged; the dependency bag is assembled by the entry point. */
 
 import { log } from '../../kernel/log.js';
+import { removeStravaConnection } from '../strava/routes.js';
+import { medicationIntakeStore } from '../medication/intake-store.js';
+import { applyUserBackupImport, exportUserBackup, planUserBackupImport } from './user-backup.js';
 
 export function adminUsersRoutes({
-  ADMIN_ROLE_TEMPLATES, INVITE_ONLY, MEDIA, PASSWORD_LOGIN, atomicWrite,
+  ADMIN_ROLE_TEMPLATES, DATA, INVITE_ONLY, MEDIA, PASSWORD_LOGIN, atomicWrite,
   audit, coachConfig, crypto, dataWritable, db,
   dropDeviceLinks, emailTaken, fs, hasPassword, hashPassword,
-  isAdmin, json, lastSyncOf, livePresence, nameTaken,
+  invalidateStateCache, isAdmin, json, lastSyncOf, livePresence, nameTaken,
+  path,
   passwordLength, presence, readBody, readState, records,
   requireAdmin, saveDb, stateFile, text
 }) {
@@ -41,6 +45,8 @@ export function adminUsersRoutes({
           hasPush: db.subs.some(s => s.userId === u.id),
           live: livePresence(u.id),
           badge: u.badge || null,
+          role: u.role || (u.isCoach ? 'coach' : 'athlete'),
+          coachId: u.coachId || null,
           tier: sub.tier || 'free',
           daysLeft: sub.daysLeft ?? 0,
           // The sign-in e-mail is an admin's to see (to hand out a reset code, to tell two
@@ -95,6 +101,37 @@ export function adminUsersRoutes({
       });
     },
 
+    'GET /api/admin/user/backup/export': async (req, res) => {
+      const admin = requireAdmin(req, res, 'users', 'view'); if (!admin) return;
+      const uid = new URL(req.url, 'http://x').searchParams.get('id');
+      const bundle = exportUserBackup({ db, readState, fs, path, DATA }, uid);
+      if (!bundle) return json(res, 404, { error: 'no such user' });
+      const safeName = String(bundle.sourceUser.name || 'user').replace(/[^a-zA-Z0-9_-]+/g, '-').slice(0, 40) || 'user';
+      res.writeHead(200, {
+        'Content-Type': 'application/json',
+        'Content-Disposition': `attachment; filename="biopad-user-${safeName}-${uid}.json"`,
+      });
+      res.end(JSON.stringify(bundle));
+      audit(req, 'admin.user.backup.export', { user: admin, msg: uid });
+    },
+
+    'POST /api/admin/user/backup/import': async (req, res) => {
+      const admin = requireAdmin(req, res, 'users', 'edit'); if (!admin) return;
+      const url = new URL(req.url, 'http://x');
+      const uid = url.searchParams.get('id');
+      const mode = url.searchParams.get('mode');
+      if (mode !== 'preview' && mode !== 'restore') return json(res, 400, { error: 'Select preview or restore.' });
+      const bundle = await readBody(req, 300 * 1024 * 1024);
+      const plan = planUserBackupImport(bundle, uid, url.searchParams.get('sourceUserId'), db);
+      if (!plan) return json(res, 400, { error: 'Invalid or unsupported user backup.' });
+      if (plan.needsSource) return json(res, 200, { ok: true, needsSource: true, sourceUsers: plan.sourceUsers });
+      if (mode === 'restore') {
+        applyUserBackupImport(plan, { db, fs, path, DATA, stateFile, atomicWrite, saveDb, invalidateStateCache });
+        audit(req, 'admin.user.backup.import', { user: admin, target: db.users.find(user => user.id === uid), msg: `source=${plan.sourceId}` });
+      }
+      json(res, 200, { ok: true, ...plan.summary, sourceUser: plan.sourceId });
+    },
+
     'POST /api/admin/user/disable': async (req, res) => {
       const admin = requireAdmin(req, res); if (!admin) return;
       const body = await readBody(req);
@@ -139,6 +176,8 @@ export function adminUsersRoutes({
       presence.delete(u.id);
       // The training history and any Coach credential of theirs, both outside db.json.
       try { fs.unlinkSync(stateFile(u.id)); } catch { /* already gone */ }
+      medicationIntakeStore(DATA).remove(u.id);
+      try { removeStravaConnection(DATA, u.id); } catch (e) { log.error('Could not remove Strava connection', e.code); }
       try { coachConfig.clearProfileAuth(u.id); } catch { /* nothing stored */ }
       // Their photos and videos — the one place a profile's folder under uploads/ is removed.
       try { MEDIA.removeUser(u.id); } catch (e) { log.error('media: could not remove uploads of', u.id, e.message); }

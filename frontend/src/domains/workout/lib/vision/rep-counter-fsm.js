@@ -27,7 +27,7 @@ const REVERSAL_RATIO = 0.35;
 export class RepCounterFSM {
   constructor(rule, options = {}) {
     this.rule = rule;
-    this.targetReps = options.targetReps || 10;
+    this.targetReps = options.targetReps ?? 10;
     this.onRepComplete = options.onRepComplete || (() => {});
     this.onFault = options.onFault || (() => {});
     this.onStateChange = options.onStateChange || (() => {});
@@ -48,11 +48,7 @@ export class RepCounterFSM {
     this.currentRepFaults = new Set();
 
     // Inactivity / auto-complete tracking
-    this.readySince = 0;
-    this.lastMovementTime = Date.now();
-    this.lastFrameTime = 0;
     this.isSetCompleted = false;
-    this.isPaused = false;
     // A rep may only begin from the start position. Without this, the tail of the return
     // that ended the last rep is itself past the "moved off the start" line and starts a
     // phantom rep — the athlete sees the counter jump while doing nothing.
@@ -77,7 +73,7 @@ export class RepCounterFSM {
     // Rep must swing at least this many degrees total (eccentric + concentric combined)
     this.minAngleSwing = rule.minAngleSwing ?? 25;
     // Rep eccentric phase must last at least this many ms (prevents noise-triggered reps)
-    this.minEccentricMs = rule.minEccentricMs ?? 400;
+    this.minEccentricMs = rule.minEccentricMs ?? 250;
 
     // Cameras are not plumb. Metrics measured against the image (trunk tilt) opt into
     // learning the athlete's own neutral instead of trusting the rule's nominal angle.
@@ -93,7 +89,6 @@ export class RepCounterFSM {
     this.currentMaxAngle = 0;
     this.currentRepFaults.clear();
     this.isSetCompleted = false;
-    this.readySince = 0;
     this.calibration = null;
     this.returnedToStart = true;
   }
@@ -157,19 +152,13 @@ export class RepCounterFSM {
   ) {
     if (this.isSetCompleted) return;
 
-    // Off-frame auto-pause handling:
-    // If athlete leaves camera frame, freeze ready timeout by shifting readySince.
-    if (!poseVisible) {
-      if (this.lastFrameTime && this.readySince > 0) {
-        const delta = Math.max(0, now - this.lastFrameTime);
-        this.readySince += delta;
-      }
-      this.lastFrameTime = now;
-      this.isPaused = true;
+    // Never connect a movement before an occlusion to one after it.
+    if (!poseVisible || !Number.isFinite(rawAngle)) {
+      this.currentRepFaults.clear();
+      this.returnedToStart = true;
+      this.setState(FSM_STATES.IDLE);
       return;
     }
-    this.isPaused = false;
-    this.lastFrameTime = now;
 
     // Type Mismatch validation: If movement does not match planned exercise signature,
     // transition to REJECTED and block rep counting.
@@ -197,14 +186,13 @@ export class RepCounterFSM {
     const angle = this.calibrate(rawAngle);
     const t = this.thresholds;
     const isDecreasingMotion = this.isDecreasingMotion;
+    const readyTolerance = Math.min(8, Math.abs(t.startEccentric - t.readyAngle) / 2);
+    const atStart = isDecreasingMotion
+      ? angle >= t.readyAngle - readyTolerance : angle <= t.readyAngle + readyTolerance;
 
     // Recover from REJECTED when pattern matches again and user returns to start
     if (this.state === FSM_STATES.REJECTED) {
-      const isBackToStart = isDecreasingMotion
-        ? angle >= t.readyAngle - 8
-        : angle <= t.readyAngle + 8;
-      if (isBackToStart) {
-        this.readySince = now;
+      if (atStart) {
         this.returnedToStart = true;
         this.setState(FSM_STATES.READY);
       } else {
@@ -228,12 +216,7 @@ export class RepCounterFSM {
     // correctly attributed to the new ECCENTRIC phase, not the outgoing READY)
     switch (this.state) {
       case FSM_STATES.IDLE: {
-        const isReady = isDecreasingMotion
-          ? angle >= t.readyAngle - 8
-          : angle <= t.readyAngle + 8;
-
-        if (isReady) {
-          this.readySince = now;
+        if (atStart) {
           this.setState(FSM_STATES.READY);
         }
         break;
@@ -241,7 +224,7 @@ export class RepCounterFSM {
 
       case FSM_STATES.READY: {
         // Re-arm the counter only once the athlete is actually back at the start position.
-        if (Math.abs(angle - t.readyAngle) <= 4) this.returnedToStart = true;
+        if (atStart) this.returnedToStart = true;
 
         const hasStarted = this.returnedToStart && (isDecreasingMotion
           ? angle <= t.startEccentric
@@ -249,22 +232,19 @@ export class RepCounterFSM {
 
         if (hasStarted) {
           this.eccentricStartTime = now;
+          this.inflectionTime = now;
           this.eccentricStartAngle = angle;
           this.currentMinAngle = angle;
           this.currentMaxAngle = angle;
           this.currentRepFaults.clear();
           this.setState(FSM_STATES.ECCENTRIC);
-        } else {
-          // Check if user has stayed in READY position after completing at least 1 rep
-          // If 3.5 seconds pass without another rep, automatically finish set
-          if (this.repCount > 0 && (now - this.readySince) >= 3500) {
-            this.finishSet();
-          }
         }
         break;
       }
 
       case FSM_STATES.ECCENTRIC: {
+        const newPeak = isDecreasingMotion ? angle < this.currentMinAngle : angle > this.currentMaxAngle;
+        if (newPeak) this.inflectionTime = now;
         this.currentMinAngle = Math.min(this.currentMinAngle, angle);
         this.currentMaxAngle = Math.max(this.currentMaxAngle, angle);
 
@@ -283,22 +263,21 @@ export class RepCounterFSM {
           : (angle <= this.currentMaxAngle - reversal);
 
         if (reachedInflection || isReversing) {
-          // A reverse that never cleared the start threshold is still a rep worth
-          // scoring (it is what "partial" means) — the swing guard below decides.
-          this.inflectionTime = now;
-          this.setState(FSM_STATES.INFLECTION);
+          this.setState(isReversing ? FSM_STATES.CONCENTRIC : FSM_STATES.INFLECTION);
         }
         break;
       }
 
       case FSM_STATES.INFLECTION: {
+        const newPeak = isDecreasingMotion ? angle < this.currentMinAngle : angle > this.currentMaxAngle;
+        if (newPeak) this.inflectionTime = now;
         this.currentMinAngle = Math.min(this.currentMinAngle, angle);
         this.currentMaxAngle = Math.max(this.currentMaxAngle, angle);
 
         // Moving into concentric phase
         const startedReturn = isDecreasingMotion
-          ? angle >= this.currentMinAngle + 8
-          : angle <= this.currentMaxAngle - 8;
+          ? angle >= this.currentMinAngle + MIN_REVERSAL_DEG
+          : angle <= this.currentMaxAngle - MIN_REVERSAL_DEG;
 
         if (startedReturn) {
           this.setState(FSM_STATES.CONCENTRIC);
@@ -306,93 +285,6 @@ export class RepCounterFSM {
         break;
       }
 
-      case FSM_STATES.CONCENTRIC: {
-        this.currentMinAngle = Math.min(this.currentMinAngle, angle);
-        this.currentMaxAngle = Math.max(this.currentMaxAngle, angle);
-
-        const reachedLockout = isDecreasingMotion
-          ? angle >= t.lockoutAngle - 8
-          : angle <= t.lockoutAngle + 8;
-
-        if (reachedLockout) {
-          // Anti-ghost-rep guards: discard reps that are too fast or too small
-          const totalSwing = this.currentMaxAngle - this.currentMinAngle;
-          const eccentricMs = this.inflectionTime - this.eccentricStartTime;
-          const isTooFast = eccentricMs < this.minEccentricMs;
-          const isTooSmall = totalSwing < this.minAngleSwing;
-
-          if (isTooFast || isTooSmall) {
-            // Ghost rep: reset back to READY without counting
-            this.readySince = now;
-            this.currentRepFaults.clear();
-            this.returnedToStart = false;
-            this.setState(FSM_STATES.READY);
-            break;
-          }
-
-          // Rep successfully completed!
-          this.repCount++;
-
-          const peakAngle = isDecreasingMotion ? this.currentMinAngle : this.currentMaxAngle;
-          const repRomPct = calculateRomPct(peakAngle, t.readyAngle, t.fullRom);
-          const isFullRom = isDecreasingMotion ? peakAngle <= t.parallelRom : peakAngle >= t.parallelRom;
-
-          // Partial rep evaluation: if ROM < 85% or severe form errors detected
-          const isPartial = !isFullRom || repRomPct < 85;
-          const isCleanHighRom = isFullRom && repRomPct >= 92 && this.currentRepFaults.size === 0;
-          const status = isPartial ? 'PARTIAL' : (isCleanHighRom ? 'PERFECT' : 'VALID');
-
-          // Compute individual rep Form Score (0-100)
-          let formScore = 100;
-          if (repRomPct < 90) {
-            formScore -= Math.round((90 - repRomPct) * 0.5);
-          }
-          formScore -= this.currentRepFaults.size * 8;
-          if (isCleanHighRom) formScore = 100;
-          formScore = Math.max(20, Math.min(100, formScore));
-
-          const eccentricSec = Number(Math.max(0.1, (this.inflectionTime - this.eccentricStartTime) / 1000).toFixed(1));
-          const concentricSec = Number(Math.max(0.1, (now - this.inflectionTime) / 1000).toFixed(1));
-
-          const repData = {
-            repIndex: this.repCount,
-            repNumber: this.repCount,
-            status,
-            quality: isCleanHighRom ? 'CLEAN_HIGH_ROM' : (isPartial ? 'PARTIAL_ROM' : 'STANDARD_ROM'),
-            formScore,
-            romPct: repRomPct,
-            isFullRom: !isPartial,
-            isCleanHighRom,
-            minAngle: this.currentMinAngle,
-            maxAngle: this.currentMaxAngle,
-            eccentricSec,
-            concentricSec,
-            durationSec: Number((eccentricSec + concentricSec).toFixed(1)),
-            phaseDurations: {
-              eccentric: Math.round(eccentricSec * 1000),
-              concentric: Math.round(concentricSec * 1000),
-            },
-            errors: Array.from(this.currentRepFaults),
-            faults: Array.from(this.currentRepFaults),
-            patternMatchScore: patternValidation?.score ?? 1.0,
-            timestamp: new Date().toISOString(),
-          };
-
-          this.repsHistory.push(repData);
-          this.onRepComplete(repData, this.repCount);
-
-          // Return to READY state
-          this.readySince = now;
-          this.returnedToStart = false;
-          this.setState(FSM_STATES.READY);
-
-          // Check if target reps reached -> finish set
-          if (this.targetReps > 0 && this.repCount >= this.targetReps) {
-            this.finishSet();
-          }
-        }
-        break;
-      }
     }
 
     // Record faults AFTER state transition so that frames where the rep starts
@@ -409,6 +301,8 @@ export class RepCounterFSM {
       });
     }
 
+    if (this.state === FSM_STATES.CONCENTRIC) this.tryCompleteRep(angle, now, patternValidation);
+
     this.onProgress({
       state: this.state,
       currentAngle: rawAngle,
@@ -418,8 +312,101 @@ export class RepCounterFSM {
     });
   }
 
+  tryCompleteRep(angle, now, patternValidation) {
+    const t = this.thresholds;
+    const isDecreasingMotion = this.isDecreasingMotion;
+    this.currentMinAngle = Math.min(this.currentMinAngle, angle);
+    this.currentMaxAngle = Math.max(this.currentMaxAngle, angle);
+
+    const tolerance = Math.min(8, Math.abs(t.startEccentric - t.lockoutAngle) / 2);
+    const reachedLockout = isDecreasingMotion
+      ? angle >= t.lockoutAngle - tolerance
+      : angle <= t.lockoutAngle + tolerance;
+
+    if (reachedLockout) {
+      const readyTolerance = Math.min(8, Math.abs(t.startEccentric - t.readyAngle) / 2);
+      const atStart = isDecreasingMotion
+        ? angle >= t.readyAngle - readyTolerance : angle <= t.readyAngle + readyTolerance;
+      const peakAngle = isDecreasingMotion ? this.currentMinAngle : this.currentMaxAngle;
+      const cutoff = t.partialCutoff;
+      const reachedMinimumRange = cutoff == null || (isDecreasingMotion ? peakAngle <= cutoff : peakAngle >= cutoff);
+      // Anti-ghost-rep guards: discard reps that are too fast or too small
+      const totalSwing = this.currentMaxAngle - this.currentMinAngle;
+      const eccentricMs = this.inflectionTime - this.eccentricStartTime;
+      const isTooFast = eccentricMs < this.minEccentricMs || now - this.inflectionTime < 100;
+      const isTooSmall = totalSwing < this.minAngleSwing || !reachedMinimumRange;
+
+      if (isTooFast || isTooSmall) {
+        // Ghost rep: reset back to READY without counting
+        this.currentRepFaults.clear();
+        this.returnedToStart = atStart;
+        this.setState(FSM_STATES.READY);
+        return;
+      }
+
+      // Rep successfully completed!
+      this.repCount++;
+
+      const repRomPct = calculateRomPct(peakAngle, t.readyAngle, t.fullRom);
+      const isFullRom = isDecreasingMotion ? peakAngle <= t.parallelRom : peakAngle >= t.parallelRom;
+
+      // Partial rep evaluation: if ROM < 85% or severe form errors detected
+      const isPartial = !isFullRom || repRomPct < 85;
+      const isCleanHighRom = isFullRom && repRomPct >= 92 && this.currentRepFaults.size === 0;
+      const status = isPartial ? 'PARTIAL' : (isCleanHighRom ? 'PERFECT' : 'VALID');
+
+      // Compute individual rep Form Score (0-100)
+      let formScore = 100;
+      if (repRomPct < 90) {
+        formScore -= Math.round((90 - repRomPct) * 0.5);
+      }
+      formScore -= this.currentRepFaults.size * 8;
+      if (isCleanHighRom) formScore = 100;
+      formScore = Math.max(20, Math.min(100, formScore));
+
+      const eccentricSec = Number(Math.max(0.1, (this.inflectionTime - this.eccentricStartTime) / 1000).toFixed(1));
+      const concentricSec = Number(Math.max(0.1, (now - this.inflectionTime) / 1000).toFixed(1));
+
+      const repData = {
+        repIndex: this.repCount,
+        repNumber: this.repCount,
+        status,
+        quality: isCleanHighRom ? 'CLEAN_HIGH_ROM' : (isPartial ? 'PARTIAL_ROM' : 'STANDARD_ROM'),
+        formScore,
+        romPct: repRomPct,
+        isFullRom: !isPartial,
+        isCleanHighRom,
+        minAngle: this.currentMinAngle,
+        maxAngle: this.currentMaxAngle,
+        eccentricSec,
+        concentricSec,
+        durationSec: Number((eccentricSec + concentricSec).toFixed(1)),
+        phaseDurations: {
+          eccentric: Math.round(eccentricSec * 1000),
+          concentric: Math.round(concentricSec * 1000),
+        },
+        errors: Array.from(this.currentRepFaults),
+        faults: Array.from(this.currentRepFaults),
+        patternMatchScore: patternValidation?.score ?? 1.0,
+        timestamp: new Date().toISOString(),
+      };
+
+      this.repsHistory.push(repData);
+      this.onRepComplete(repData, this.repCount);
+
+      // Return to READY state
+      this.returnedToStart = atStart;
+      this.setState(FSM_STATES.READY);
+
+      // Check if target reps reached -> finish set
+      if (this.targetReps > 0 && this.repCount >= this.targetReps) {
+        this.finishSet();
+      }
+    }
+  }
+
   finishSet() {
-    if (this.isSetCompleted) return;
+    if (this.isSetCompleted || this.repCount === 0) return;
     this.isSetCompleted = true;
 
     const totalEccentric = this.repsHistory.reduce((a, r) => a + r.eccentricSec, 0);

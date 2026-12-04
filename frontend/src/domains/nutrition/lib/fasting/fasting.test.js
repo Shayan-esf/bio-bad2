@@ -49,6 +49,8 @@ describe('normalizeFasting', () => {
       isFasting: false,
       startTime: 1000,
       reminder: false,
+      history: [],
+      plan: {},
     })
   })
 

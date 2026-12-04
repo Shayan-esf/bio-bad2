@@ -298,8 +298,8 @@ export default function HealthConnectModalSheet({
     setSyncing(true)
     try {
       const status = await getProviderStatus()
-      if (status.provider !== 'health_connect' || status.status !== 'available') {
-        toast(isFa ? 'Health Connect در دسترس نیست' : 'Health Connect is unavailable')
+      if (status.status !== 'available') {
+        toast(isFa ? 'Health Connect در دسترس نیست' : `${providerLabel} is unavailable`)
         return
       }
       const snapshot = await readHealthSyncSnapshot(status)
@@ -555,6 +555,13 @@ export default function HealthConnectModalSheet({
           </div>
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+            {isAppleHealth && (
+              <p className="m-0 px-1 text-xs text-[var(--label-2)]">
+                {isFa
+                  ? 'اپل واچ را با آیفون جفت کنید. دسترسی BioPad را در برنامهٔ Health، بخش پروفایل و برنامه‌ها، مدیریت کنید.'
+                  : 'Pair Apple Watch with your iPhone. Manage BioPad access in the Health app under your profile and Apps.'}
+              </p>
+            )}
             {/* 0. Write Stream: Workouts Export */}
             <div
               style={{
@@ -584,13 +591,13 @@ export default function HealthConnectModalSheet({
               <span style={{
                 fontSize: '11px',
                 fontWeight: 800,
-                color: '#10B981',
+                color: statusInfo.granted ? 'var(--accent)' : 'var(--label-2)',
                 padding: '2px 8px',
                 borderRadius: 999,
-                backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                backgroundColor: 'var(--surface-2)',
                 flexShrink: 0
               }}>
-                {isFa ? 'فعال' : 'Active'}
+                {statusInfo.granted ? (isFa ? 'فعال' : 'Active') : (isFa ? 'بدون مجوز' : 'No permission')}
               </span>
             </div>
 

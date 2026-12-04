@@ -26,6 +26,8 @@ export default function AnnouncementComposeForm({
   setCtaUrl,
   sendPush,
   setSendPush,
+  canSendPush,
+  pushControls,
   submitting,
   handleCreate,
   audienceLabels,
@@ -67,6 +69,9 @@ export default function AnnouncementComposeForm({
           setCtaUrl={setCtaUrl}
           sendPush={sendPush}
           setSendPush={setSendPush}
+          canSendPush={canSendPush}
+          pushControls={pushControls}
+          category={category}
           audienceLabels={audienceLabels}
           targetAudience={targetAudience}
           submitting={submitting}

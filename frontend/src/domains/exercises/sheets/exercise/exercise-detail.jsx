@@ -108,7 +108,7 @@ export function OneRM({ ex }) {
 
 
 
-export function detailTags(ex) {
+export function detailTags(ex, { includeHelpers = true } = {}) {
   const seen = new Set()
   const out = []
   const add = (label, extra) => {
@@ -122,6 +122,7 @@ export function detailTags(ex) {
   if (ex.bp === 'cardio') add(t(MUSCLE_NAME['cardiovascular system']), { icon: 'figureStrength' })
   else for (const s of (ex.primaries?.length ? ex.primaries : (ex.tg ? [ex.tg] : [])).filter(trainedBy(ex))) add(t(MUSCLE_NAME[s] || s), { icon: 'figureStrength' })
   add(t(ex.eq), { icon: 'kettlebell' })
+  if (!includeHelpers) return out
   let helpers = 0
   for (const s of (ex.secondaries?.length ? ex.secondaries : smOf(ex)).filter(trainedBy(ex))) {
     if (helpers >= 3) break
@@ -181,6 +182,10 @@ export function ExerciseDetail({ ex, close, routineSpecs }) {
     return list.slice(0, 6)
   }, [st, ex])
 
+  const showPlateLoading = modeOf({ id: ex.id }) === 'reps'
+  const showDumbbellLoad = isBellEx(ex)
+  const showOneRM = !isCardio(ex) && !isAssisted(ex)
+
   const isUserPersonalCustom = (st?.customEx || []).some(c => c && c.id === ex?.id)
   const isAdminAdded = !isUserPersonalCustom && !!(ex?.adminAdded || ex?.createdBy || ex?.source === 'admin' || ex?.custom)
 
@@ -223,10 +228,12 @@ export function ExerciseDetail({ ex, close, routineSpecs }) {
         </dl>
       </section>
     )}
-    <Media ex={ex} />
+    <div className="exdetail-media">
+      <Media ex={ex} />
+    </div>
 
     <div className="exdetail-tags">
-      {detailTags(ex).map(tg => (
+      {detailTags(ex, { includeHelpers: false }).map(tg => (
         <span key={tg.key} className={'tag exdetail-tag' + (tg.acc ? ' acc primary' : '')}>
           {tg.icon && <Icon name={tg.icon} size={13} />}
           <span>{tg.label}</span>
@@ -234,7 +241,40 @@ export function ExerciseDetail({ ex, close, routineSpecs }) {
       ))}
     </div>
 
+    <div className="exdetail-actions">
+      <Button variant="primary" icon="plus" onClick={() => addToRoutineSheet(ex)}>
+        {t('Add to my plan')}
+      </Button>
+      {last && (
+        <Button size="sm" icon="history" onClick={() => exerciseHistorySheet(ex.id)}>
+          {t('History')}
+        </Button>
+      )}
+    </div>
+
     {descFor(ex) && <div className="exdetail-note">{descFor(ex)}</div>}
+
+    {instrFor(ex).length > 0 && (
+      <div className="exdetail-steps-section">
+        <h4 className="sec" style={{ display: 'flex', alignItems: 'center', gap: 6, margin: '18px 0 10px' }}>
+          <Icon name="sparkles" size={16} />
+          <span>{t('How to')}</span>
+          {getLang() !== 'en' && !instrTranslated(ex) && (
+            <span className="dim" style={{ fontSize: 11, fontWeight: 500, textTransform: 'none', letterSpacing: 0 }}>
+              · {t('instructions in English')}
+            </span>
+          )}
+        </h4>
+        <ol className="exdetail-steps-list steps-list">
+          {instrFor(ex).map((s, i) => (
+            <li key={i} className="exdetail-step-item">
+              <span className="exdetail-step-badge">{isFa ? toPersianDigits(i + 1) : (i + 1)}</span>
+              <span className="exdetail-step-text">{s}</span>
+            </li>
+          ))}
+        </ol>
+      </div>
+    )}
 
     {(best > 0 || last) && (
       <div className="exdetail-pr-card">
@@ -266,50 +306,12 @@ export function ExerciseDetail({ ex, close, routineSpecs }) {
       </div>
     )}
 
-    <div className="exdetail-actions">
-      <Button
-        variant="primary"
-        icon="plus"
-        className="exdetail-action-primary"
-        onClick={() => addToRoutineSheet(ex)}
-      >
-        {t('Add to my plan')}
-      </Button>
-      {last && (
-        <Button
-          icon="history"
-          className="exdetail-action-history"
-          onClick={() => exerciseHistorySheet(ex.id)}
-        >
-          {t('History')}
-        </Button>
-      )}
-    </div>
-
     {isCustomEx(ex) && (
       <div className="exdetail-custom-actions">
         <Button icon="pencil" style={{ flex: 1 }} onClick={() => { close(); customExSheet(ex) }}>{t('Edit')}</Button>
         <Button variant="danger" icon="trash" style={{ flex: 1 }} onClick={() => deleteCustomEx(ex, close)}>{t('Delete')}</Button>
       </div>
     )}
-
-    {modeOf({ id: ex.id }) === 'reps' && <>
-      <h4 className="sec">{t('Plate loading')}</h4>
-      <BarWeightEditor ex={ex} extra={t('You still log the total weight. This only feeds the plate line under each set.')} />
-    </>}
-
-    {/* The exercise's own default meaning of its weight (S.dbLoad), stamped like the loading
-        above. A routine can still pick its own on the exercise's settings. */}
-    {isBellEx(ex) && <>
-      <h4 className="sec">{t('Weight means')}</h4>
-      <DbLoadPicker ex={ex} value={dbLoadFor(st, ex.id)}
-        onChange={v => update(s => { s.dbLoad = withDbLoad(s.dbLoad, ex.id, v) })} />
-    </>}
-
-    {/* No one-rep max on an assistance machine: the load is the help you were given, so the
-        calculator would answer "your 1RM is 23 kg" about a number that gets smaller as you get
-        stronger (issue #232). Cardio has none for the same kind of reason. */}
-    {!isCardio(ex) && !isAssisted(ex) && <OneRM ex={ex} />}
 
     {/* Exact muscle targeting section matching anatomical breakdown */}
     {(primaryMuscles.length > 0 || secondaryMuscles.length > 0) && (
@@ -374,28 +376,6 @@ export function ExerciseDetail({ ex, close, routineSpecs }) {
             </div>
           )}
         </div>
-      </div>
-    )}
-
-    {instrFor(ex).length > 0 && (
-      <div className="exdetail-steps-section">
-        <h4 className="sec" style={{ display: 'flex', alignItems: 'center', gap: 6, margin: '18px 0 10px' }}>
-          <Icon name="sparkles" size={16} />
-          <span>{t('How to')}</span>
-          {getLang() !== 'en' && !instrTranslated(ex) && (
-            <span className="dim" style={{ fontSize: 11, fontWeight: 500, textTransform: 'none', letterSpacing: 0 }}>
-              · {t('instructions in English')}
-            </span>
-          )}
-        </h4>
-        <ol className="exdetail-steps-list steps-list">
-          {instrFor(ex).map((s, i) => (
-            <li key={i} className="exdetail-step-item">
-              <span className="exdetail-step-badge">{isFa ? toPersianDigits(i + 1) : (i + 1)}</span>
-              <span className="exdetail-step-text">{s}</span>
-            </li>
-          ))}
-        </ol>
       </div>
     )}
 
@@ -489,6 +469,31 @@ export function ExerciseDetail({ ex, close, routineSpecs }) {
           <Icon name="external" size={12} />
         </a>
       </div>
+    )}
+
+    {(showPlateLoading || showDumbbellLoad || showOneRM) && (
+      <details className="exdetail-tools">
+        <summary>{isFa ? 'ابزارهای تمرین' : 'Training tools'}</summary>
+        <div className="exdetail-tools-content">
+          {showPlateLoading && <>
+            <h4 className="sec">{t('Plate loading')}</h4>
+            <BarWeightEditor ex={ex} extra={t('You still log the total weight. This only feeds the plate line under each set.')} />
+          </>}
+
+          {/* The exercise's own default meaning of its weight (S.dbLoad), stamped like the loading
+              above. A routine can still pick its own on the exercise's settings. */}
+          {showDumbbellLoad && <>
+            <h4 className="sec">{t('Weight means')}</h4>
+            <DbLoadPicker ex={ex} value={dbLoadFor(st, ex.id)}
+              onChange={v => update(s => { s.dbLoad = withDbLoad(s.dbLoad, ex.id, v) })} />
+          </>}
+
+          {/* No one-rep max on an assistance machine: the load is the help you were given, so the
+              calculator would answer "your 1RM is 23 kg" about a number that gets smaller as you get
+              stronger (issue #232). Cardio has none for the same kind of reason. */}
+          {showOneRM && <OneRM ex={ex} />}
+        </div>
+      </details>
     )}
 
     {/* Similar Exercises Cards Section */}

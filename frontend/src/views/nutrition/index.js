@@ -7,4 +7,5 @@ export { default as HydrationView } from './HydrationView.jsx'
 export { default as CaffeineView } from './CaffeineView.jsx'
 export { default as FastingView } from './FastingView.jsx'
 export { default as TemptationsView } from './TemptationsView.jsx'
+export { default as Glp1View } from './Glp1View.jsx'
 

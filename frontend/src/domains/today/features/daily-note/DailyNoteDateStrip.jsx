@@ -7,8 +7,9 @@ export default function DailyNoteDateStrip({ S, selectedIso, onSelectIso }) {
         selectedIso={selectedIso}
         onSelectIso={onSelectIso}
         S={S}
-        tone="purple"
+        tone="blue"
         icon="calendar"
+        disableFutureDates
       />
     </div>
   )

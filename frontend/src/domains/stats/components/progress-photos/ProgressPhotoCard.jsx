@@ -66,8 +66,8 @@ export default function ProgressPhotoCard({
       onClick={comparing ? onSelect : onClick}
       className={`group relative rounded-2xl overflow-hidden bg-[var(--surface)] border transition-all cursor-pointer select-none flex flex-col active:scale-[0.98] ${
         isSelected
-          ? 'border-emerald-500 ring-3 ring-emerald-500/30 shadow-md scale-[1.01]'
-          : 'border-[var(--sep)] hover:border-emerald-500/40 hover:shadow-xs'
+      ? 'border-orange-500 ring-3 ring-orange-500/30 shadow-md scale-[1.01]'
+      : 'border-[var(--sep)] hover:border-orange-500/40 hover:shadow-xs'
       }`}
     >
       {/* 1. Image Container */}
@@ -103,7 +103,7 @@ export default function ProgressPhotoCard({
             <div
               className={`w-8 h-8 rounded-full flex items-center justify-center font-bold text-xs transition-transform ${
                 isSelected
-                  ? 'bg-emerald-500 text-white scale-110 shadow-lg ring-2 ring-white'
+      ? 'bg-orange-500 text-white scale-110 shadow-lg ring-2 ring-white'
                 : 'bg-black/40 text-white border-2 border-white/80'
               }`}
             >

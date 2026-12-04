@@ -1,4 +1,3 @@
-import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { t } from '../lib/i18n/i18n.js'
 import Icon from './Icon.jsx'
@@ -8,7 +7,7 @@ import CardIcon from './CardIcon.jsx'
  * Unified, centralized PageHeader headline component across all views in the application.
  *
  * Implements:
- * 1. Sticky Navigation on Scroll (with frosted glass / backdrop blur and border-bottom on scroll).
+ * 1. Sticky navigation with an opaque background.
  * 2. Icon Sizing (supports 'lg' [46px] by default for prominent prominence alongside 2-line title/sub).
  * 3. Mandatory Standard Actions:
  *    - Back button (showBack / onBack / backTo)
@@ -67,21 +66,6 @@ export default function PageHeader({
 }) {
   const nav = useNavigate()
   const resolvedSub = subtitle || sub
-  const [isScrolled, setIsScrolled] = useState(false)
-
-  // Track scroll state to add elevated border and background opacity when scrolled
-  useEffect(() => {
-    if (!sticky) return
-    const handleScroll = () => {
-      const offset = window.scrollY || document.documentElement.scrollTop || 0
-      setIsScrolled(offset > 10)
-    }
-
-    window.addEventListener('scroll', handleScroll, { passive: true })
-    handleScroll()
-    return () => window.removeEventListener('scroll', handleScroll)
-  }, [sticky])
-
   const handleBack = () => {
     if (typeof onBack === 'function') {
       onBack()
@@ -119,7 +103,7 @@ export default function PageHeader({
 
         <div className="min-w-0 flex-1 text-start">
           <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
-            <h1 className="text-[15px] sm:text-xl md:text-2xl font-black text-[var(--label)] m-0 truncate tracking-tight leading-tight min-w-0">
+            <h1 className="text-sm sm:text-[17px] md:text-xl font-black text-[var(--label)] m-0 truncate tracking-tight leading-tight min-w-0">
               {title}
             </h1>
             {badge && <span className="flex-none shrink-0">{badge}</span>}
@@ -183,7 +167,7 @@ export default function PageHeader({
 
   if (sticky) {
     return (
-      <div className={`page-header-sticky-wrapper ${isScrolled ? 'is-scrolled' : ''} mb-4`}>
+      <div className="page-header-sticky-wrapper mb-4">
         {headerContent}
       </div>
     )

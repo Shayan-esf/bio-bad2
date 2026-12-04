@@ -29,7 +29,6 @@ import DailyNoteCard from '@domains/today/features/daily-note/DailyNoteCard.jsx'
 import DietRegimenTodayCard from '@domains/today/features/diet-regimen/DietRegimenTodayCard.jsx'
 import CalorieTodayCard from '@domains/today/features/calories/CalorieTodayCard.jsx'
 import FastingTodayCard from '@domains/today/features/fasting/FastingTodayCard.jsx'
-import { fastingEnabled } from '@domains/nutrition/lib/fasting/fasting.js'
 import WaterTrackerCard from '@domains/today/features/water-tracker/WaterTrackerCard.jsx'
 import CaffeineTodayCard from '@domains/today/features/caffeine/CaffeineTodayCard.jsx'
 import SleepTodayCard from '@domains/today/features/sleep/SleepTodayCard.jsx'
@@ -349,10 +348,7 @@ export default function TodayView() {
         <Glp1TodayCard S={S} todayISO={todayISO()} />
       )}
 
-      {/* 8. Intermittent Fasting Card (addon switched on, or the legacy fasting diet style) */}
-      {fastingEnabled(S, user) && (
-        <FastingTodayCard S={S} />
-      )}
+      <FastingTodayCard />
 
       {/* 8. Calorie Counter & Macronutrients Card */}
       <CalorieTodayCard S={S} todayISO={todayISO()} />

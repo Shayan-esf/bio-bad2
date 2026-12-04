@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { useStore } from '@store/core/useStore.js'
 import {
   emptyMeasurement,
-  fromMeasurementDisplay, measurementSeries, normalizeMeasurementEntry,
+  measurementSeries, normalizeMeasurementEntry,
   normalizeMeasurementsState,
 } from '@domains/workout/lib/history/measurements.js'
 import { fmtDate, fmtNum } from '@shared/lib/i18n/format.js'
@@ -16,7 +16,7 @@ import {
 } from '@domains/stats/index.js'
 import { getBilateralCounterpart } from '@domains/stats/lib/body-metrics.js'
 import {
-  measurementFieldsAvailable, measurementZones,
+  canonicalMeasurementValue, measurementFieldsAvailable, measurementZones,
   filterMeasurementFields, measurementRangeStats, measurementSummaryMetrics,
   measurementSymmetry, measurementZoneStyle,
 } from '@domains/stats/lib/measurements-model.js'
@@ -56,12 +56,7 @@ export function useMeasurements({}) {
     const targetKey = activeModalItem.storageKey
     const isImperial = S.unit === 'lb'
 
-    let canonicalValue
-    if (activeModalItem.isWeight) {
-      canonicalValue = isImperial ? Math.round((num / 2.20462) * 10) / 10 : num
-    } else {
-      canonicalValue = isImperial ? fromMeasurementDisplay(num, 'lb') : num
-    }
+    const canonicalValue = canonicalMeasurementValue(num, targetKey, S.unit)
 
     update(state => {
       let entry = state.measurements.find(e => e.d === date)

@@ -38,7 +38,7 @@ export default function ProgressPhotosFilterBar({
                 onClick={() => onChangePose(p.id)}
                 className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-[11px] font-bold transition-all shrink-0 cursor-pointer select-none active:scale-95 whitespace-nowrap ${
                   active
-                    ? 'bg-emerald-600 text-white shadow-xs font-black'
+      ? 'bg-orange-600 text-white shadow-xs font-black'
                     : 'text-[var(--label-2)] hover:text-[var(--label)] hover:bg-[var(--surface-2)]'
                 }`}
               >
@@ -58,7 +58,7 @@ export default function ProgressPhotosFilterBar({
             title={isFa ? 'جستجو' : 'Search'}
             className={`w-7 h-7 rounded-xl flex items-center justify-center transition-all cursor-pointer ${
               showSearch || searchQuery
-                ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400'
+      ? 'bg-orange-500/15 text-orange-600 dark:text-orange-400'
                 : 'text-[var(--label-3)] hover:text-[var(--label)] hover:bg-[var(--surface-2)]'
             }`}
           >
@@ -105,7 +105,7 @@ export default function ProgressPhotosFilterBar({
             value={searchQuery}
             onChange={e => onChangeSearch(e.target.value)}
             placeholder={isFa ? 'جستجو در یادداشت، عضلات، تاریخ...' : 'Search notes, muscles, date...'}
-            className="w-full h-8.5 ps-8 pe-7 rounded-xl bg-[var(--surface-2)] border border-[var(--sep)] text-xs text-[var(--label)] placeholder:text-[var(--label-3)] focus:border-emerald-500 focus:bg-[var(--surface)] focus:outline-hidden transition-all"
+          className="w-full h-8.5 ps-8 pe-7 rounded-xl bg-[var(--surface-2)] border border-[var(--sep)] text-xs text-[var(--label)] placeholder:text-[var(--label-3)] focus:border-orange-500 focus:bg-[var(--surface)] focus:outline-hidden transition-all"
           />
           <div className="absolute inset-y-0 start-2.5 flex items-center pointer-events-none text-[var(--label-3)]">
             <Icon name="magnifier" size={12} />

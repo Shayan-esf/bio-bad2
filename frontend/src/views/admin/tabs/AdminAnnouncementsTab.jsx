@@ -8,7 +8,7 @@ import AnnouncementComposeForm from './announcements/AnnouncementComposeForm.jsx
 import AnnouncementListPanel from './announcements/AnnouncementListPanel.jsx'
 
 export default function AdminAnnouncementsTab() {
-  const { toast, announcements, loading, loadAnnouncements, handleDelete } = useAnnouncementsFeed()
+  const { toast, announcements, loading, loadAnnouncements, handleDelete, workout } = useAnnouncementsFeed()
   const {
     title,
     setTitle,
@@ -31,6 +31,8 @@ export default function AdminAnnouncementsTab() {
     ctaUrl,
     setCtaUrl,
     sendPush,
+    canSendPush,
+    pushAt, setPushAt, pushFeedback, pushChecking, inspectPush,
     setSendPush,
     submitting,
     previewExpanded,
@@ -46,6 +48,12 @@ export default function AdminAnnouncementsTab() {
     <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
       {/* Intro Banner */}
       <AnnouncementIntroBanner />
+      <section className="card p-4" aria-label="گزارش یادآوری تمرین">
+        <h3 className="font-bold">یادآوری تمرین · ۳۰ روز گذشته</h3>
+        <p className="text-sm text-[var(--label-2)]">
+          {new Intl.NumberFormat('fa-IR').format(workout.opened || 0)} بازشدن · {new Intl.NumberFormat('fa-IR').format(workout.started || 0)} شروع مستقیم · {new Intl.NumberFormat('fa-IR').format(workout.snoozed || 0)} تعویق
+        </p>
+      </section>
 
       <div className="adm-desktop-grid">
         {/* Column 1: Compose Form */}
@@ -72,6 +80,8 @@ export default function AdminAnnouncementsTab() {
             ctaUrl={ctaUrl}
             setCtaUrl={setCtaUrl}
             sendPush={sendPush}
+            canSendPush={canSendPush}
+            pushControls={{ pushAt, setPushAt, pushFeedback, pushChecking, inspectPush }}
             setSendPush={setSendPush}
             submitting={submitting}
             handleCreate={handleCreate}
@@ -104,6 +114,7 @@ export default function AdminAnnouncementsTab() {
             loading={loading}
             loadAnnouncements={loadAnnouncements}
             handleDelete={handleDelete}
+            onCancelPush={id => handleDelete(id, true)}
             categoryMeta={categoryMeta}
             displayModeLabels={displayModeLabels}
             audienceLabels={audienceLabels}

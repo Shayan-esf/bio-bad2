@@ -1,9 +1,9 @@
 const BADGE = {
   idle: 'bg-black/5 dark:bg-white/5 text-[var(--label-3)]',
-  fasting: 'bg-purple-500/15 text-purple-600 dark:text-purple-400',
-  goal: 'bg-amber-500/15 text-amber-600 dark:text-amber-300',
-  eating: 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400',
-  eatingOver: 'bg-emerald-500/20 text-emerald-700 dark:text-emerald-300',
+  fasting: 'bg-blue-500/15 text-blue-700 dark:text-blue-300',
+  goal: 'bg-blue-500/15 text-blue-600 dark:text-blue-300',
+  eating: 'bg-blue-500/15 text-blue-600 dark:text-blue-400',
+  eatingOver: 'bg-blue-500/20 text-blue-700 dark:text-blue-300',
   stale: 'bg-rose-500/15 text-rose-600 dark:text-rose-400',
 }
 

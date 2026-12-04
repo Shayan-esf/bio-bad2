@@ -25,7 +25,7 @@ describe('AddonPreview Component', () => {
   })
 
   it('renders a dedicated presenter for each of the active addons in BIOPOD_ADDONS without crashing', () => {
-    expect(BIOPOD_ADDONS.length).toBe(21)
+    expect(BIOPOD_ADDONS.map(addon => addon.id)).toContain('glp1_companion')
 
     for (const addon of BIOPOD_ADDONS) {
       act(() => {

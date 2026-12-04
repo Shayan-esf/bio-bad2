@@ -217,7 +217,7 @@ export function parseWorkoutCSV(text, { unit = 'kg', customEx = [] } = {}) {
     const secs = num(cell(r, 'seconds'))
     const setNote = cell(r, 'note')
     const mins = secs > 0 ? Math.round(secs / 60 * 10) / 10 : toMinutes(cell(r, 'time'))
-    const km = map.distanceKm !== undefined && cell(r, 'distanceKm')
+    const km = cell(r, 'distanceMi') ? toKm(cell(r, 'distanceMi'), 'mi') : map.distanceKm !== undefined && cell(r, 'distanceKm')
       ? num(cell(r, 'distanceKm'))
       : map.distanceM !== undefined && cell(r, 'distanceM')
         ? toKm(cell(r, 'distanceM'), 'm')
@@ -287,10 +287,11 @@ export function parseWorkoutCSV(text, { unit = 'kg', customEx = [] } = {}) {
       else if (rpe != null) { set.rpe = rpe; rpeSets++ }
     }
 
-    let day = byDate.get(when.d)
+    const sessionKey = source === 'Hevy' ? JSON.stringify([when.d, when.t, cell(r, 'workoutName')]) : when.d
+    let day = byDate.get(sessionKey)
     if (!day) {
-      day = { ex: new Map(), name: cell(r, 'workoutName') || '', start: when.t, end: null, note: '', notes: new Map(), sg: new Map(), groups: new Map() }
-      byDate.set(when.d, day)
+      day = { d: when.d, ex: new Map(), name: cell(r, 'workoutName') || '', start: when.t, end: null, note: '', notes: new Map(), sg: new Map(), groups: new Map() }
+      byDate.set(sessionKey, day)
     }
     if (!day.name) day.name = cell(r, 'workoutName') || ''
     if (!day.note) day.note = cell(r, 'workoutNote')
@@ -337,9 +338,10 @@ export function parseWorkoutCSV(text, { unit = 'kg', customEx = [] } = {}) {
   }
   const converted = (!!fileUnit && fileUnit !== unit) || mixedUnits
 
-  const dates = [...byDate.keys()].sort()
-  const workouts = dates.map(d => {
-    const day = byDate.get(d)
+  const days = [...byDate.values()].sort((a, b) => a.d.localeCompare(b.d) || (a.start ?? 0) - (b.start ?? 0))
+  const dates = days.map(day => day.d)
+  const workouts = days.map(day => {
+    const { d } = day
     const entries = [...day.ex.entries()].map(([id, ss]) => {
       const conv2 = ss.map(({ u, ...s }) => (s.w !== undefined ? { ...s, w: convRow({ ...s, u }) } : s))
       const mx = Math.max(0, ...conv2.filter(s => !isWarmupRow(s)).map(s => s.w || 0))
@@ -353,7 +355,8 @@ export function parseWorkoutCSV(text, { unit = 'kg', customEx = [] } = {}) {
     const start = base + (day.start ?? 18 * 3600000)
     const end = day.end != null ? base + day.end : start
     const w = {
-      id: importId('iw', JSON.stringify([source, d, start, day.name || '', entries.map(e => [e.id, e.sets])])), d, start, end: end > start ? end : start,
+      id: source === 'Hevy' ? importId('iw', hevySessionKey({ d, start, name: day.name }))
+        : importId('iw', JSON.stringify([source, d, start, day.name || '', entries.map(e => [e.id, e.sets])])), d, start, end: end > start ? end : start,
       routineId: null, name: day.name || 'Imported', entries, prs: [],
       ...(day.note ? { note: day.note } : {}),
     }
@@ -461,7 +464,22 @@ export function parseImport(text, opts) {
 
 /* --------------------------------------------------------------- merge ---- */
 
-/** Merge into state. Existing days win — importing twice never duplicates a workout. */
+// Hevy CSV uses local time and may omit seconds, so match it to API and older imports by minute.
+export const hevySessionKey = w => JSON.stringify(['Hevy', w.d, Math.floor(Number(w.start) / 60000),
+  String(w.name || 'Imported').trim().toLowerCase()])
+
+export function freshImportWorkouts(existing, parsed) {
+  const identity = parsed.source === 'Hevy' ? hevySessionKey : w => w.d
+  const seen = new Set(existing.map(identity))
+  return parsed.workouts.filter(workout => {
+    const key = identity(workout)
+    if (seen.has(key)) return false
+    seen.add(key)
+    return true
+  })
+}
+
+/** Merge without overwriting existing sessions or weigh-ins. */
 export function mergeImport(S, parsed) {
   if (parsed.kind === 'bodyweight') {
     const have = new Set(S.bodyweight.map(b => b.d))
@@ -469,7 +487,6 @@ export function mergeImport(S, parsed) {
     S.bodyweight = [...S.bodyweight, ...fresh].sort((a, b) => (a.d < b.d ? -1 : 1))
     return { added: fresh.length, skipped: parsed.bodyweight.length - fresh.length }
   }
-  const have = new Set(S.workouts.map(w => w.d))
   // Every parse invents fresh ids for the names it cannot match, and a later export of the same
   // account names those exercises again. So a custom exercise is looked up by name among the ones
   // already here — from an earlier import or made by hand — and the new days are pointed at it,
@@ -481,7 +498,7 @@ export function mergeImport(S, parsed) {
     const same = S.customEx.find(x => x.id !== c.id && nameKey(x.n) === nameKey(c.n))
     if (same) exIdMap[c.id] = same.id
   })
-  const fresh = parsed.workouts.filter(w => !have.has(w.d))
+  const fresh = freshImportWorkouts(S.workouts, parsed)
     .map(w => ({ ...w, entries: w.entries.map(e => (exIdMap[e.id] ? { ...e, id: exIdMap[e.id] } : e)) }))
   const used = new Set(fresh.flatMap(w => w.entries.map(e => e.id)))
   // (one an earlier import of the same name already made has the same id now: kept once)

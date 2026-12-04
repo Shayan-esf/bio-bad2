@@ -35,10 +35,10 @@ export default function BodyAnalysisCtaBanner({
       initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.25 }}
-      className="card card-blue mb-4"
+      className="card card-energy mb-4"
     >
       <div className="flex items-start gap-3">
-        <CardIcon name="sparkles" tone="blue" size="sm" className="mt-0.5" />
+        <CardIcon name="sparkles" tone="peach" size="md" />
         <div className="min-w-0 flex-1">
           <h3 className="text-[13px] font-black text-[var(--label)] m-0 leading-tight">
             {isFa ? 'تکمیل مشخصات و سوالات فیزیولوژی' : 'Complete Biometric Questionnaire'}

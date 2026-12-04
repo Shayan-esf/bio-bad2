@@ -16,7 +16,7 @@ export default function NutritionInfoDialog({ isOpen, onClose }) {
 
   const pillars = [
     {
-      tone: 'amber',
+      tone: 'blue',
       icon: 'flame',
       tag: 'سنتز پروتئین MPS',
       title: '۱. آستانه لوسین و توزیع پروتئین (Leucine Trigger)',
@@ -34,7 +34,7 @@ export default function NutritionInfoDialog({ isOpen, onClose }) {
       chips: ['بازسازی فوری ATP', 'اشباع سلولی عضلات', 'افزایش حجم سلولی'],
     },
     {
-      tone: 'emerald',
+      tone: 'blue',
       icon: 'shieldCheck',
       tag: 'میکرونوترینت‌ها',
       title: '۳. فونداسیون هورمونی و ایمنی ویتامین‌ها (Micronutrient Base)',
@@ -43,7 +43,7 @@ export default function NutritionInfoDialog({ isOpen, onClose }) {
       chips: ['گیرنده‌های VDR عضلانی', 'اسیدهای چرب EPA/DHA', 'کوفاکتورهای آنزیمی'],
     },
     {
-      tone: 'purple',
+      tone: 'blue',
       icon: 'sparkles',
       tag: 'زمان‌بندی آنابولیک',
       title: '۴. پنجره آنابولیک و تعادل خالص نیتروژن (Net Nitrogen Balance)',
@@ -79,7 +79,7 @@ export default function NutritionInfoDialog({ isOpen, onClose }) {
               <CardIcon name="flame" tone="amber" size="lg" />
               <div>
                 <div className="flex items-center gap-2">
-                  <span className="px-2.5 py-0.5 rounded-full bg-amber-500/10 text-amber-700 dark:text-amber-400 text-[10.5px] font-black border border-amber-500/20">
+                  <span className="px-2.5 py-0.5 rounded-full bg-blue-500/10 text-blue-700 dark:text-blue-400 text-[10.5px] font-black border border-blue-500/20">
                     سیستم سلامت بیوپاد
                   </span>
                   <span className="text-[11px] text-[var(--label-3)] font-mono font-bold">بیوشیمی تغذیه ورزشی</span>
@@ -100,10 +100,10 @@ export default function NutritionInfoDialog({ isOpen, onClose }) {
             </button>
           </div>
 
-          <div className="my-4 p-3.5 rounded-2xl bg-gradient-to-r from-amber-500/10 via-orange-500/10 to-yellow-500/10 border border-amber-500/20 flex-shrink-0">
+          <div className="my-4 p-3.5 rounded-2xl bg-gradient-to-r from-blue-500/10 via-blue-500/10 to-blue-500/10 border border-blue-500/20 flex-shrink-0">
             <div className="flex items-center justify-between text-xs font-black text-[var(--label)] mb-1">
               <span>قانون هایپرتروفی بیوپاد:</span>
-              <span className="font-mono text-amber-700 dark:text-amber-400">Muscle Growth = (MPS &gt; MPB) + Positive Nitrogen</span>
+              <span className="font-mono text-blue-700 dark:text-blue-400">Muscle Growth = (MPS &gt; MPB) + Positive Nitrogen</span>
             </div>
             <p className="text-[11px] text-[var(--label-2)] leading-relaxed m-0">
               رشد عضلانی و بازسازی تارها تنها با تمرین محقق نمی‌شود؛ بلکه نیازمند جریان پیوسته اسیدهای آمینه ضروری و تامین سوخت فسفاژن کراتین است.
@@ -127,7 +127,7 @@ export default function NutritionInfoDialog({ isOpen, onClose }) {
                 </div>
 
                 <div className="bg-[var(--surface)] px-3 py-1.5 rounded-xl border border-black/5 dark:border-white/5 mb-2.5 flex items-center gap-1.5">
-                  <span className="text-amber-500 font-bold text-xs">✦</span>
+                  <span className="text-blue-500 font-bold text-xs">✦</span>
                   <span className="text-[11px] font-mono font-bold text-[var(--label)]">{sec.formula}</span>
                 </div>
 
@@ -151,7 +151,7 @@ export default function NutritionInfoDialog({ isOpen, onClose }) {
             <button
               type="button"
               onClick={onClose}
-              className="w-full py-3.5 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-600 hover:to-orange-700 text-white text-xs font-black flex items-center justify-center gap-2 shadow-lg shadow-amber-500/25 active:scale-98 transition-all cursor-pointer"
+              className="w-full py-3.5 rounded-2xl bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white text-xs font-black flex items-center justify-center gap-2 shadow-lg shadow-blue-500/25 active:scale-98 transition-all cursor-pointer"
             >
               <Icon name="check" size={16} />
               <span>متوجه شدم • بازگشت به تغذیه</span>

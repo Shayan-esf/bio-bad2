@@ -2,6 +2,7 @@ import { measurementEntryHasValues, toMeasurementDisplay } from '../../../workou
 import { tappable } from '@shared/hooks/use-sheet-keyboard.js'
 import { t, getLang, baseLang } from '@shared/lib/i18n/i18n.js'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
+import { CardOpenButton } from '@shared/ui'
 import Icon from '@shared/ui/Icon.jsx'
 
 export default function BodyMeasurementsCard({ S, nav }) {
@@ -19,18 +20,10 @@ export default function BodyMeasurementsCard({ S, nav }) {
             </span>
             <div>
               <h2 className="card-spec-title" style={{ margin: 0 }}>{isFa ? 'اندازه‌گیری ابعاد و ترکیب بدن' : t('Body measurements')}</h2>
-              <div className="card-spec-sub">{isFa ? 'پایش تغییرات دور کمر، بازو، چربی و شاخص‌های آنتروپومتریک' : t('Waist, arms, body fat and anything else you measure, each with its own curve.')}</div>
+              <div className="card-spec-sub">{isFa ? 'روند اندازه‌های بدن' : t('Body measurement trends')}</div>
             </div>
           </div>
-          <button
-            className="card-circle-open-btn"
-            onClick={e => { e.stopPropagation(); nav('/measurements') }}
-            aria-label={t('Open')}
-            type="button"
-          >
-            <span className="sr-only">{t('Open')}</span>
-            <Icon name={isFa ? 'chevronLeft' : 'chevronRight'} />
-          </button>
+          <CardOpenButton label={t('Open')} onClick={() => nav('/measurements')} />
         </div>
 
         <div className="card-spec-empty">
@@ -105,18 +98,10 @@ export default function BodyMeasurementsCard({ S, nav }) {
           </span>
           <div>
             <h2 className="card-spec-title" style={{ margin: 0 }}>{isFa ? 'اندازه‌گیری ابعاد و ترکیب بدن' : t('Body measurements')}</h2>
-            <div className="card-spec-sub">{isFa ? 'پایش تغییرات دور کمر، بازو، چربی و شاخص‌های آنتروپومتریک' : t('Waist, arms, body fat and anything else you measure, each with its own curve.')}</div>
+            <div className="card-spec-sub">{isFa ? 'روند اندازه‌های بدن' : t('Body measurement trends')}</div>
           </div>
         </div>
-        <button
-          className="card-circle-open-btn"
-          onClick={e => { e.stopPropagation(); nav('/measurements') }}
-          aria-label={t('Open')}
-          type="button"
-        >
-          <span className="sr-only">{t('Open')}</span>
-          <Icon name={isFa ? 'chevronLeft' : 'chevronRight'} />
-        </button>
+        <CardOpenButton label={t('Open')} onClick={() => nav('/measurements')} />
       </div>
 
       <div className="card-spec-metric-row">
@@ -203,3 +188,4 @@ export default function BodyMeasurementsCard({ S, nav }) {
     </div>
   )
 }
+

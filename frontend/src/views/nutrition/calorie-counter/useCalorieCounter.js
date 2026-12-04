@@ -1,7 +1,8 @@
 import { useState, useMemo, useEffect } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { useStore } from '@store/core/useStore.js'
 import { useUI } from '@store/ui/useUI.js'
+import { todayISO } from '@shared/lib/i18n/format.js'
 import { calculateDayTotals, calculateRealStreak } from '@domains/nutrition/features/calories/calorie-model.js'
 import {
   getTodayRegimen,
@@ -12,6 +13,7 @@ import { createCalorieHandlers } from './calorie-handlers.js'
 
 export function useCalorieCounter({}) {
   const nav = useNavigate()
+  const { state } = useLocation()
   const S = useStore(s => s.S)
   const update = useStore(s => s.update)
   const toast = useUI(s => s.toast)
@@ -20,12 +22,10 @@ export function useCalorieCounter({}) {
   const [showScanComingSoon, setShowScanComingSoon] = useState(false)
 
   // Current selected date (YYYY-MM-DD)
-  const [selectedDate, setSelectedDate] = useState(() => {
-    return new Date().toISOString().split('T')[0]
-  })
+  const [selectedDate, setSelectedDate] = useState(todayISO)
 
   // Sheet & Dialog states
-  const [activeFlow, setActiveFlow] = useState(null) // null | 'scan' | 'manual' | 'portion' | 'suggest' | 'goals'
+  const [activeFlow, setActiveFlow] = useState(() => state?.openFoodEntry === true ? 'manual' : null)
   const [showShareDialog, setShowShareDialog] = useState(false)
   const [showInfoDialog, setShowInfoDialog] = useState(false)
   const [targetSlot, setTargetSlot] = useState('lunch')

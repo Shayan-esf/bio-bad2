@@ -151,13 +151,14 @@ export function resolveHealthTelemetry({
 
   // 3. HRV Recovery
   const hrvRecord = latest(vit.hrv)
-  const hrvRaw = (isConnected ? hrvRecord?.rmssd ?? (typeof hrvRecord === 'number' ? hrvRecord : null)
+  const hrvRaw = (isConnected ? hrvRecord?.rmssd ?? hrvRecord?.sdnn ?? (typeof hrvRecord === 'number' ? hrvRecord : null)
     ?? (typeof vit.hrv === 'number' ? vit.hrv : aggs.hrvRmssd) : null) ?? bLatest.hrvRmssd
   const hrvMs = hrvRaw != null ? Math.round(Number(hrvRaw)) : null
+  const hrvMethod = isConnected && hrvRecord?.sdnn != null ? 'SDNN' : 'RMSSD'
   const hasHrv = hrvMs != null
   const hrvBaselineMs = Number(S?.healthBaselines?.hrv) || 58
   const { score: hrvRecoveryScore, status: hrvStatus } = hasHrv
-    ? calculateHrvRecovery(hrvMs, hrvBaselineMs)
+    && hrvMethod === 'RMSSD' ? calculateHrvRecovery(hrvMs, hrvBaselineMs)
     : { score: null, status: 'optimal' }
 
   // 4. Sleep Telemetry
@@ -242,12 +243,13 @@ export function resolveHealthTelemetry({
   // 9. Skin Temperature
   const temperatureRecords = byMeasurementTime(vit.skinTemperature)
   const temperature = isConnected ? temperatureRecords.findLast(record => record.delta != null)
-    ?? temperatureRecords.findLast(record => record.baselineCelsius != null)
+    ?? temperatureRecords.findLast(record => record.baselineCelsius != null || record.celsius != null)
     ?? (Array.isArray(vit.skinTemperature) ? null : vit.skinTemperature) : null
   const rawDelta = (typeof temperature === 'number' ? temperature : temperature?.delta) ?? bLatest.skinTemperature
   const deltaCelsius = rawDelta != null ? Number(Number(rawDelta).toFixed(1)) : null
   const baselineCelsius = temperature?.baselineCelsius ?? null
-  const hasSkinTemp = deltaCelsius != null || baselineCelsius != null
+  const wristCelsius = temperature?.celsius ?? null
+  const hasSkinTemp = deltaCelsius != null || baselineCelsius != null || wristCelsius != null
   const skinStatus = deltaCelsius != null
     ? (deltaCelsius > 0.5 ? 'elevated' : deltaCelsius < -0.5 ? 'drop' : 'stable')
     : 'stable'
@@ -295,6 +297,7 @@ export function resolveHealthTelemetry({
     },
     hrv: {
       hrvMs,
+      method: hrvMethod,
       baselineMs: hrvBaselineMs,
       score: hrvRecoveryScore,
       status: hrvStatus,
@@ -346,6 +349,7 @@ export function resolveHealthTelemetry({
       deltaCelsius,
       date: healthRecordDate(recordTime(temperature), temperature?.zoneOffsetSeconds),
       baselineCelsius,
+      wristCelsius,
       status: skinStatus,
       hasData: hasSkinTemp,
     },

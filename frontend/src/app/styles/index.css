@@ -1118,11 +1118,7 @@ html[dir="rtl"] .sb-back-btn [data-icon="chevronRight"] {
   padding-inline: 0;
   padding-top: 6px;
   padding-bottom: 8px;
-  background: color-mix(in srgb, var(--bg) 88%, transparent);
-  -webkit-backdrop-filter: blur(14px) saturate(180%);
-  backdrop-filter: blur(14px) saturate(180%);
-  border-bottom: 1px solid transparent;
-  transition: border-color var(--fast), background var(--fast);
+  background: var(--bg);
   box-sizing: border-box;
 }
 
@@ -1135,34 +1131,39 @@ html[dir="rtl"] .sb-back-btn [data-icon="chevronRight"] {
   }
 }
 
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .page-header-sticky-wrapper {
-    background: var(--bg);
-  }
+.plan-header-actions {
+  position: relative;
+  z-index: 1;
+  pointer-events: auto;
 }
 
-.page-header-sticky-wrapper.is-scrolled {
-  border-bottom-color: var(--card-border, rgba(0, 0, 0, 0.05));
-  background: color-mix(in srgb, var(--bg) 95%, transparent);
+.plan-header-actions .iconbtn {
+  border: 0;
+  box-shadow: none;
+  background: var(--surface-2);
+  cursor: pointer;
+  pointer-events: auto;
+  touch-action: manipulation;
 }
 
-.page-header h1 {
-  font-size: 15px;
-  line-height: 1.25;
-  letter-spacing: -0.02em;
+.plan-header-actions .iconbtn::before {
+  pointer-events: none;
+}
+
+.plan-header-actions .iconbtn svg {
+  pointer-events: none;
+}
+
+.plan > .page-header-sticky-wrapper .page-header-title-group .sub {
+  margin-top: 2px;
+  font-size: 11px;
+  line-height: 14px;
 }
 
 @media (min-width: 640px) {
-  .page-header h1 {
-    font-size: 20px;
-    line-height: 1.2;
-  }
-}
-
-@media (min-width: 768px) {
-  .page-header h1 {
-    font-size: 24px;
-    line-height: 1.15;
+  .plan > .page-header-sticky-wrapper .page-header-title-group .sub {
+    font-size: 12px;
+    line-height: 16px;
   }
 }
 
@@ -2977,6 +2978,89 @@ html:not([dir="rtl"]) #tabbar button.start {
   font-size: 21px
 }
 
+#app .exercise-catalog-grid.ex-grid {
+  grid-template-columns: repeat(auto-fill, minmax(min(150px, 45%), 1fr));
+}
+
+.ex-grid .exercise-catalog-card {
+  min-width: 0;
+  gap: 6px;
+}
+
+.ex-grid .exercise-catalog-card > .thumb {
+  aspect-ratio: 1;
+  object-fit: contain;
+}
+
+.ex-grid .exercise-catalog-card > .tag {
+  inset-inline-start: auto;
+  right: 12px;
+}
+
+.ex-grid .exercise-catalog-card > img.thumb {
+  background: #fff;
+}
+
+.exercise-catalog-card > .grow {
+  flex: 1;
+  min-width: 0;
+  padding-inline: 3px;
+}
+
+.ex-grid .exercise-catalog-card .tt,
+.exercise-catalog-card .ss {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+
+.ex-grid .exercise-catalog-card .tt {
+  font-size: 14px;
+  line-height: 1.5;
+  font-weight: 650;
+}
+
+.exercise-catalog-card .ss {
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.exercise-catalog-card-details {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+  cursor: pointer;
+}
+
+.exercise-catalog-card-details:focus-visible,
+.exercise-catalog-card-add:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -2px;
+}
+
+.exercise-catalog-card-add {
+  border: 0;
+  cursor: pointer;
+}
+
+.exercise-catalog-card-add-face {
+  display: grid;
+  width: 26px;
+  height: 26px;
+  place-items: center;
+  border-radius: 7px;
+  background: #f0f1f3;
+}
+
+.exercise-catalog-card-add:active .exercise-catalog-card-add-face {
+  background: #e2e4e8;
+}
+
 /* The list/cards button (ExerciseViewToggle) at the end of the search field, as tall as it and
    dressed like it; pressed while the cards are on. */
 .search-row {
@@ -3969,174 +4053,6 @@ html:lang(ar) .seg-sel {
   }
 }
 
-/* The workout's own header (v1.3.11): ⌄ (or the editor's ✕), the name with the clock and set
-   count, ⋯, and a labelled Finish pill. The name block takes what is left and truncates; the pill
-   never shrinks. */
-.hdr.whdr-bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  margin: 4px 0 10px;
-}
-
-.whdr-actions {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  flex: none;
-}
-
-.whdr-mid {
-  flex: 1;
-  min-width: 0;
-  text-align: center;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 3px;
-  padding: 0 4px;
-}
-
-.whdr-name {
-  font-weight: 700;
-  font-size: 15.5px;
-  letter-spacing: -0.02em;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  max-width: 100%;
-  color: var(--label);
-  line-height: 1.25;
-}
-
-/* The clock and set count may take a second line: in ru/uk the count is the long half and a
-   one-line ellipsis cut exactly the 0/19 the line is there for. */
-.whdr-mid .sub {
-  font-size: 12px;
-  margin-top: 1px;
-  font-variant-numeric: tabular-nums;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 5px;
-  flex-wrap: wrap;
-  line-clamp: 2;
-  -webkit-line-clamp: 2;
-}
-
-.whdr-meta-capsule {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  background: var(--surface-2);
-  padding: 2.5px 10px;
-  border-radius: 9999px;
-  border: 1px solid var(--border-hairline);
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
-}
-
-.whdr-meta-capsule .whdr-timer-tag,
-.whdr-timer-tag {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  background: none;
-  padding: 0;
-  border: none;
-  border-radius: 999px;
-  font-weight: 700;
-  color: var(--label);
-}
-
-.whdr-pulse-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: #10b981;
-  box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7);
-  animation: whdrPulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
-  flex-shrink: 0;
-}
-
-@keyframes whdrPulse {
-  0% {
-    transform: scale(0.95);
-    box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7);
-  }
-  70% {
-    transform: scale(1.15);
-    box-shadow: 0 0 0 5px rgba(16, 185, 129, 0);
-  }
-  100% {
-    transform: scale(0.95);
-    box-shadow: 0 0 0 0 rgba(16, 185, 129, 0);
-  }
-}
-
-.whdr-meta-capsule .whdr-sep,
-.whdr-sep {
-  color: var(--label-3);
-  font-weight: 700;
-  opacity: 0.5;
-}
-
-.whdr-meta-capsule .whdr-sets-tag,
-.whdr-sets-tag {
-  display: inline-flex;
-  align-items: center;
-  gap: 2px;
-  background: none;
-  padding: 0;
-  border: none;
-  border-radius: 999px;
-  font-weight: 600;
-  color: var(--label-2);
-}
-
-.btn.pill.whdr-finish {
-  width: auto;
-  min-width: 64px;
-  min-height: 36px;
-  height: 36px;
-  flex: none;
-  padding: 0 16px;
-  border-radius: 9999px;
-  font-size: 13px;
-  font-weight: 700;
-  letter-spacing: -0.01em;
-  background: #0a090a;
-  color: #ffffff;
-  border: none;
-  box-shadow: 0 2px 8px rgba(10, 9, 10, 0.15);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  line-height: 1;
-  transition: transform var(--fast), background var(--fast), box-shadow var(--fast);
-}
-
-.btn.pill.whdr-finish:hover {
-  background: #1f1e20;
-  box-shadow: 0 4px 12px rgba(10, 9, 10, 0.2);
-}
-
-.btn.pill.whdr-finish:active {
-  transform: scale(0.96);
-  box-shadow: 0 1px 3px rgba(10, 9, 10, 0.12);
-}
-
-[data-theme="dark"] .btn.pill.whdr-finish {
-  background: #ffffff;
-  color: #0a090a;
-  box-shadow: 0 2px 8px rgba(255, 255, 255, 0.12);
-}
-
-[data-theme="dark"] .btn.pill.whdr-finish:hover {
-  background: #f0f0f0;
-}
-
 /* Animations set to Small: the picture beside the exercise name, with an expand badge. */
 .wthumb {
   position: relative;
@@ -4318,7 +4234,8 @@ html:lang(ar) .seg-sel {
 }
 
 .exmedia .gifhint {
-  inset-inline-end: 9px
+  right: 9px;
+  inset-inline-end: auto
 }
 
 .exmedia .giftoggle {
@@ -8878,81 +8795,6 @@ body.no-tabbar.resting #toast {
   display: none
 }
 
-/* A superset's banner: the group's own name leads, the how-to rides in a chip, Unpair closes it.
-   It used to be one centred sentence — on a phone "سوپرست … · پشت سر هم، 1:30 استراحت بعد از هر
-   راند" wrapped into four lines of accent-coloured text and the Unpair button floated in the middle
-   of it. The name and the instruction are two different things, so they are two different rows. */
-.ss-hd {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  margin-bottom: 12px;
-  padding: 8px 10px;
-  border-radius: var(--r-tile);
-  background: linear-gradient(135deg,
-      color-mix(in srgb, var(--acc) 14%, var(--surface-2)),
-      color-mix(in srgb, var(--acc) 4%, var(--surface-2)));
-  border: 1px solid color-mix(in srgb, var(--acc) 24%, transparent);
-}
-
-.ss-hd-label {
-  gap: 6px;
-  min-width: 0;
-  font-size: 13.5px;
-  font-weight: 800;
-  letter-spacing: -.01em;
-  line-height: 1.35;
-  color: var(--acc-ink);
-}
-
-.ss-hd-label .icn {
-  flex: none;
-  color: var(--acc);
-}
-
-.ss-hd-trail {
-  gap: 6px;
-  flex: none;
-}
-
-/* The instruction, not a control: a quiet chip on the band, and never capitalized — it is a whole
-   sentence ("1:30 rest after each round"), which .tag would title-case word by word. */
-.ss-sub {
-  background: color-mix(in srgb, var(--acc) 10%, var(--surface));
-  color: var(--acc-ink);
-  border: 1px solid color-mix(in srgb, var(--acc) 18%, transparent);
-  font-weight: 600;
-  text-transform: none;
-  white-space: nowrap;
-}
-
-/* On a phone the two lines stack: the name across the top, the chip and Unpair under it, pushed to
-   the two edges so the button keeps its full-width hit area without crowding the name. */
-@media (max-width:640px) {
-  .ss-hd {
-    flex-wrap: wrap;
-    align-items: flex-start;
-    gap: 6px;
-    padding: 8px;
-    margin-bottom: 10px;
-  }
-
-  .ss-hd-label {
-    flex: 1 1 100%;
-    font-size: 13px;
-  }
-
-  .ss-hd-trail {
-    flex: 1 1 100%;
-    justify-content: space-between;
-  }
-
-  .ss-sub {
-    white-space: normal;
-  }
-}
-
 .ss-ex {
   position: relative
 }
@@ -10955,12 +10797,6 @@ button.wl-summary {
   color: #dc2626;
 }
 
-.card-circle-open-btn.sm {
-  width: 32px;
-  height: 32px;
-  font-size: 14px;
-}
-
 /* ------------------------------------------------- duration wheel picker -- */
 /* components/DurationWheel.jsx: two scroll-snap wheels under one highlight band. --dw-item is
    WHEEL_ITEM there. The band sits behind the rows; the rows fade and lean back toward the edges
@@ -11078,6 +10914,31 @@ button.wl-summary {
   text-align: center;
   margin: -6px 0 14px;
   line-height: 1.4
+}
+
+/* 24-hour clock (shared/ui/pickers/TimePicker24Wheel): the two columns centre their digits and
+   a colon sits on the seam between them, so it reads as one HH:mm rather than two units. */
+.time-wheel {
+  max-width: 240px
+}
+
+.time-wheel .dw-it {
+  justify-content: center;
+  padding-inline-end: 0
+}
+
+.time-wheel-colon {
+  position: absolute;
+  inset-inline: 0;
+  top: calc(var(--dw-item) * 2);
+  height: var(--dw-item);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--label);
+  pointer-events: none
 }
 
 @media (hover:hover) {
@@ -12271,19 +12132,50 @@ button.wl-summary {
   font-variant-numeric: tabular-nums;
 }
 
-/* Actions Row */
+.exdetail-media > .exmedia {
+  margin-bottom: 0;
+}
+
+.exdetail-media > .exmedia > :is(img, video.catvid) {
+  width: 100%;
+  height: clamp(350px, 58dvh, 500px);
+  max-height: none;
+  object-fit: contain;
+}
+
+.exdetail-media .exmedia-fs-btn {
+  inset-inline-end: auto;
+  right: 10px;
+}
+
 .exdetail-actions {
   display: flex;
   gap: 8px;
   margin: 12px 0 16px;
 }
 
-.exdetail-action-primary {
-  flex: 1.6;
+.exdetail-actions > .btn.primary {
+  flex: 1;
+  width: auto;
 }
 
-.exdetail-action-history {
-  flex: 1;
+.exdetail-tools {
+  margin-block: 16px;
+  border: 1px solid var(--border-hairline);
+  border-radius: 14px;
+  background: var(--surface-2);
+}
+
+.exdetail-tools > summary {
+  padding: 12px;
+  border-radius: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.exdetail-tools-content {
+  padding: 0 12px 12px;
 }
 
 .exdetail-custom-actions {
@@ -14505,26 +14397,29 @@ button.wl-summary {
   text-overflow: ellipsis;
 }
 
-/* Plan summary: icon + single label on top, one hero number below */
 .metric-stat-card.plan-stat-card {
-  padding: 12px;
-  gap: 10px;
+  min-width: 0;
+  flex-direction: row;
+  align-items: center;
+  min-height: 64px;
+  padding: 9px;
+  gap: 8px;
+  text-align: start;
 }
 
-.plan-stat-head {
-  display: flex;
-  align-items: center;
-  gap: 8px;
+.plan-stat-content {
+  display: grid;
+  gap: 3px;
   min-width: 0;
 }
 
-.plan-stat-head .metric-stat-icon-wrap {
+.plan-stat-card .metric-stat-icon-wrap {
   width: 32px;
   height: 32px;
   border-radius: 10px;
 }
 
-.plan-stat-head .metric-stat-icon-wrap .icn {
+.plan-stat-card .metric-stat-icon-wrap .icn {
   width: 17px;
   height: 17px;
   font-size: 17px;
@@ -14542,18 +14437,19 @@ button.wl-summary {
 }
 
 .metric-stat-card.plan-stat-card .metric-stat-num {
-  font-size: 22px;
+  font-size: 19px;
+  line-height: 1.15;
 }
 
 .metric-stat-card.plan-stat-card .metric-stat-val-row {
-  margin-top: auto;
+  justify-content: flex-start;
+  gap: 4px;
+  white-space: nowrap;
 }
 
-.metric-stat-card.plan-stat-card .metric-stat-sub {
-  margin-inline-start: auto;
-  font-size: 11px;
-  font-weight: 700;
-  color: var(--label-3);
+.plan-stat-card:focus-visible {
+  outline: 2px solid var(--acc);
+  outline-offset: 2px;
 }
 
 /* 5. Quick Hub Rail */
@@ -15720,9 +15616,9 @@ button.wl-summary {
 }
 
 .card-circle-open-btn {
-  width: 38px;
-  height: 38px;
-  border-radius: 50%;
+  width: 35px;
+  height: 35px;
+  border-radius: 12px;
   background: var(--surface-2);
   border: none;
   display: flex;
@@ -15732,8 +15628,24 @@ button.wl-summary {
   font-size: 16px;
   cursor: pointer;
   flex: none;
-  transition: transform var(--fast), background var(--fast);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  transition: transform var(--fast), background var(--fast), box-shadow var(--fast);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.035);
+}
+
+.card-circle-open-btn.with-label {
+  width: auto;
+  min-width: 33px;
+  height: 33px;
+  gap: 6px;
+  padding: 0 10px;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.card-circle-open-btn.with-label .card-open-label {
+  line-height: 1;
 }
 
 :root[data-theme="light"] .card-circle-open-btn {
@@ -15743,11 +15655,12 @@ button.wl-summary {
 
 .card-circle-open-btn:hover {
   background: var(--surface-3);
-  transform: scale(1.06);
+  transform: scale(1.02);
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.045);
 }
 
 .card-circle-open-btn:active {
-  transform: scale(0.96);
+  transform: scale(0.98);
 }
 
 [dir="rtl"] .card-circle-open-btn svg[data-icon="chevronRight"],
@@ -16537,151 +16450,104 @@ button.wl-summary {
 }
 
 .measure-summary-card {
-  background: var(--surface);
-  border: var(--card-border);
-  border-radius: var(--r-subcard);
-  box-shadow: var(--card-shadow);
-  padding: 10px 12px;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
+  --summary-color: #8b5cf6;
+  --summary-glow: rgba(139, 92, 246, .14);
   position: relative;
+  isolation: isolate;
   overflow: hidden;
+  background: var(--surface);
+  border: 1px solid color-mix(in srgb, var(--summary-color) 20%, var(--sep));
+  border-radius: var(--r-subcard);
+  padding: 10px 12px;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 5px 8px;
+  text-align: start;
   cursor: pointer;
-  transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
 }
 
 .measure-summary-card::before {
   content: '';
   position: absolute;
-  top: 0;
-  width: 100px;
-  height: 90px;
+  z-index: -1;
+  inset: 0;
   pointer-events: none;
-  z-index: 0;
+  background: radial-gradient(ellipse 75% 65% at 100% 0%, var(--summary-glow) 0%, transparent 76%);
 }
 
-[dir="rtl"] .measure-summary-card::before {
-  right: 0;
-  left: auto;
-  background: radial-gradient(circle 90px at 100% 0%, var(--card-glow-1, rgba(139, 92, 246, 0.22)) 0%, transparent 75%);
-}
+.measure-summary-card.purple { --summary-color: #8b5cf6; --summary-glow: rgba(139, 92, 246, .13); }
+.measure-summary-card.blue { --summary-color: var(--brand-blue); --summary-glow: rgba(37, 99, 235, .13); }
+.measure-summary-card.peach { --summary-color: #f97316; --summary-glow: rgba(249, 115, 22, .16); }
+.measure-summary-card.mint { --summary-color: #10b981; --summary-glow: rgba(16, 185, 129, .12); }
 
-[dir="ltr"] .measure-summary-card::before,
-:root:not([dir="rtl"]) .measure-summary-card::before {
-  left: 0;
-  right: auto;
-  background: radial-gradient(circle 90px at 0% 0%, var(--card-glow-1, rgba(139, 92, 246, 0.22)) 0%, transparent 75%);
-}
-
-.measure-summary-card>* {
-  position: relative;
-  z-index: 1;
-}
-
-.measure-summary-card:hover {
-  border-color: var(--sep);
-}
-
-.measure-summary-card:active {
-  transform: scale(0.98);
+.measure-summary-card:is(:hover, .active-selected) {
+  border-color: color-mix(in srgb, var(--summary-color) 52%, var(--sep));
 }
 
 .measure-summary-card.active-selected {
-  border-color: rgba(139, 92, 246, 0.55);
-  box-shadow: 0 0 0 1.5px rgba(139, 92, 246, 0.3);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--summary-color) 55%, transparent);
 }
 
-.measure-summary-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 6px;
+.measure-summary-heading {
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+
+.measure-summary-subtitle {
+  overflow: hidden;
+  color: var(--label-3);
+  font-size: 10px;
+  line-height: 1.35;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .measure-summary-icon {
-  width: 34px;
-  height: 34px;
-  border-radius: 11px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  display: grid;
+  place-items: center;
+  background: color-mix(in srgb, var(--summary-color) 17%, transparent);
+  color: var(--summary-color);
   font-size: 17px;
-  --icon-stroke: 2.3;
-}
-
-.measure-summary-icon .icn {
-  width: 17px;
-  height: 17px;
-  font-size: 17px;
-}
-
-.measure-summary-icon.purple {
-  background: rgba(139, 92, 246, 0.12);
-  color: #8b5cf6;
-}
-
-.measure-summary-icon.blue {
-  background: rgba(21, 93, 252, 0.12);
-  color: var(--brand-blue);
-}
-
-.measure-summary-icon.peach {
-  background: rgba(249, 115, 22, 0.12);
-  color: #f97316;
-}
-
-.measure-summary-icon.mint {
-  background: rgba(16, 185, 129, 0.12);
-  color: #10b981;
-}
-
-.measure-summary-delta {
-  font-size: 10.5px;
-  font-weight: 800;
-  padding: 2px 6px;
-  border-radius: 99px;
-  background: var(--surface-3);
-  color: var(--label-2);
-}
-
-.measure-summary-delta.down {
-  background: rgba(16, 185, 129, 0.12);
-  color: #10b981;
-}
-
-.measure-summary-delta.up {
-  background: rgba(139, 92, 246, 0.12);
-  color: #8b5cf6;
 }
 
 .measure-summary-val-row {
+  grid-column: 1 / -1;
   display: flex;
   align-items: baseline;
-  gap: 4px;
+  gap: 5px;
 }
 
 .measure-summary-num {
-  font-size: 19px;
-  font-weight: 900;
+  font-size: 23px;
+  line-height: 1.15;
+  font-weight: 850;
   color: var(--label);
-  letter-spacing: -0.02em;
   font-variant-numeric: tabular-nums;
 }
 
-.measure-summary-unit {
-  font-size: 11px;
-  font-weight: 600;
-  color: var(--label-3);
+.measure-summary-unit,
+.measure-summary-delta {
+  font-size: 12px;
+  font-weight: 650;
+  color: var(--label-2);
+}
+
+.measure-summary-delta {
+  grid-column: 1 / -1;
+  justify-self: start;
 }
 
 .measure-summary-lbl {
-  font-size: 11.5px;
-  color: var(--label-2);
-  font-weight: 600;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  font-size: 13px;
+  line-height: 1.35;
+  color: var(--label);
+  font-weight: 750;
 }
 
 /* Bilateral Symmetry Inspection Pill */
@@ -17286,94 +17152,84 @@ button.wl-summary {
    Measurement View Switcher & 16-Field Grid (BioPad Design System)
    ========================================================================== */
 .measure-mode-bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  flex-wrap: wrap;
-  margin-top: 4px;
-  margin-bottom: 14px;
-  padding: 8px 12px;
+  display: grid;
+  gap: 6px;
+  margin-block: 4px 14px;
+  padding: 8px;
   background: var(--surface);
-  border: var(--card-border);
+  border: 1px solid color-mix(in srgb, var(--brand-blue) 23%, var(--sep));
   border-radius: var(--r-card, 22px);
-  box-shadow: var(--card-shadow);
 }
 
-.measure-mode-tabs {
-  display: inline-flex;
-  align-items: center;
-  background: var(--surface-2);
-  border: 1px solid var(--border-hairline);
-  border-radius: 99px;
+.measure-mode-tabs,
+.measure-unit-toggle {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px;
   padding: 3px;
-  gap: 3px;
+  border-radius: 13px;
+  background: var(--surface-2);
+}
+
+.measure-mode-tab,
+.measure-unit-btn,
+.measure-mode-guide {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  padding-inline: 8px;
+  border-radius: 10px;
+  color: var(--label-2);
+  font-size: 13px;
+  font-weight: 750;
+  cursor: pointer;
 }
 
 .measure-mode-tab {
-  display: inline-flex;
+  min-height: 44px;
+  font-size: 14px;
+}
+
+.measure-unit-btn,
+.measure-mode-guide {
+  min-height: 36px;
+}
+
+.measure-mode-tab[aria-selected="true"],
+.measure-unit-btn[aria-pressed="true"] {
+  background: #1d4ed8;
+  color: white;
+}
+
+.measure-mode-options,
+.measure-unit-group {
+  display: flex;
   align-items: center;
-  gap: 6px;
-  padding: 6px 14px;
-  border-radius: 99px;
-  border: none;
-  background: transparent;
+  gap: 7px;
+}
+
+.measure-mode-options {
+  justify-content: space-between;
+}
+
+.measure-unit-group {
   color: var(--label-2);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 700;
-  cursor: pointer;
-  transition: all 0.16s ease;
-  user-select: none;
 }
 
-.measure-mode-tab:hover {
-  color: var(--label);
-}
-
-.measure-mode-tab.active {
-  background: var(--surface);
-  color: var(--label);
-  box-shadow: 0 1px 6px rgba(0, 0, 0, 0.08);
-}
-
-:root[data-theme="dark"] .measure-mode-tab.active {
-  background: var(--surface-3);
-  color: #ffffff;
-  box-shadow: 0 1px 8px rgba(0, 0, 0, 0.35);
-}
-
-.measure-unit-toggle {
-  display: inline-flex;
-  align-items: center;
+.measure-mode-guide:hover {
   background: var(--surface-2);
-  border: 1px solid var(--border-hairline);
-  border-radius: 99px;
-  padding: 2.5px;
-  gap: 2px;
-}
-
-.measure-unit-btn {
-  display: inline-flex;
-  align-items: center;
-  padding: 5px 12px;
-  border-radius: 99px;
-  border: none;
-  background: transparent;
-  color: var(--label-2);
-  font-size: 11.5px;
-  font-weight: 700;
-  cursor: pointer;
-  transition: all 0.14s ease;
-}
-
-.measure-unit-btn:hover {
   color: var(--label);
 }
 
-.measure-unit-btn.active {
-  background: var(--purple);
-  color: #ffffff;
-  box-shadow: 0 2px 8px rgba(139, 92, 246, 0.35);
+@media (min-width: 720px) {
+  .measure-mode-bar {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 12px;
+  }
 }
 
 /* 16 Fields Grid & Card Design */
@@ -18518,15 +18374,21 @@ button.wl-summary {
   margin-bottom: 16px;
 }
 
+.rec-tabs .seg-sel {
+  background: color-mix(in srgb, var(--blue) 12%, var(--surface));
+  box-shadow: none;
+}
+
 .rec-tabs.seg > button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 7px;
-  padding: 9px 8px;
+  gap: clamp(3px, 1vw, 7px);
+  min-height: 44px;
+  padding: 8px 4px;
   font-size: 12.5px;
   font-weight: 700;
-  color: var(--label-3);
+  color: var(--label-2);
   background: transparent;
   border: 0;
   cursor: pointer;
@@ -18537,11 +18399,35 @@ button.wl-summary {
 }
 
 .rec-tabs.seg > button .icn {
+  flex-shrink: 0;
   font-size: 14px;
 }
 
+.rec-tabs.seg > button > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .rec-tabs.seg > button.on {
-  color: var(--label);
+  color: var(--blue);
+}
+
+.rec-tabs.seg > button:focus-visible,
+.history-session-list .item:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: -2px;
+}
+
+.history-session-list .wrow-date {
+  white-space: normal;
+  color: var(--label-2);
+}
+
+.history-session-list .wrow-pill:not(.accent, .pr-pill) {
+  padding-inline: 3px;
+  border-color: transparent;
+  background: transparent;
 }
 
 /* ---- overview strip: one card, three hero readings on a hairline baseline ---- */

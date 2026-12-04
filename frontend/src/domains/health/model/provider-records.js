@@ -112,11 +112,12 @@ export function sleepSessionMetrics(session) {
   }
   // Stage records are often sparse. Session bounds define the complete sleep window, so use
   // that full interval and subtract only wake periods explicitly reported by the provider.
-  const asleep = end - start - totals.awake
+  const apple = session.source === 'apple_health'
+  const asleep = apple ? totals.deep + totals.rem + totals.light + totals.sleeping : end - start - totals.awake
   const hasNamedStages = totals.deep + totals.rem + totals.light + totals.sleeping > 0
   const durationMinutes = minutes(asleep)
-  const completedStages = hasNamedStages ? attachSleepGapsToNearestStage(stages, start, end) : stages
-  const completedTotals = roundedStageMinutes(completedStages, durationMinutes)
+  const completedStages = hasNamedStages && !apple ? attachSleepGapsToNearestStage(stages, start, end) : stages
+  const completedTotals = roundedStageMinutes(completedStages, apple ? minutes(totals.deep + totals.rem + totals.light) : durationMinutes)
   return {
     ...session,
     start, end, date, stages: completedStages,
@@ -153,6 +154,7 @@ export function sleepDays(records) {
     const byLength = [...sessions].sort((a, b) => (b.end - b.start) - (a.end - a.start))
     const first = byLength.reduce((a, b) => a.start <= b.start ? a : b)
     const last = sessions.at(-1)
+    const apple = first.source === 'apple_health'
     const cuts = [...new Set(sessions.flatMap(({ start, end, stages }) =>
       [start, end, ...stages.flatMap(stage => [stage.start, stage.end])]))].sort((a, b) => a - b)
     const stages = []
@@ -173,15 +175,16 @@ export function sleepDays(records) {
     // Keep uncovered portions of a sleep session in the total; stage samples can be sparse.
     // Linked Health Connect fragments can leave gaps even though the consolidated sleep
     // session's bed and wake times span them. Use the consolidated window for total sleep.
-    const asleep = Math.max(0, last.end - first.start - totals.awake)
+    const asleep = apple ? totals.deep + totals.rem + totals.light + totals.sleeping
+      : Math.max(0, last.end - first.start - totals.awake)
     const hasStages = sessions.some(session => session.stages.length)
     const hasNamedStages = totals.deep + totals.rem + totals.light + totals.sleeping > 0
     const minutes = ms => Math.round(ms / 60000)
     const durationMinutes = minutes(asleep)
-    const completedStages = hasNamedStages
+    const completedStages = hasNamedStages && !apple
       ? attachSleepGapsToNearestStage(stages, first.start, last.end)
       : stages
-    const completedTotals = roundedStageMinutes(completedStages, durationMinutes)
+    const completedTotals = roundedStageMinutes(completedStages, apple ? minutes(totals.deep + totals.rem + totals.light) : durationMinutes)
     return {
       ...first,
       date: last.date,
@@ -195,7 +198,7 @@ export function sleepDays(records) {
       remMinutes: hasNamedStages ? completedTotals.rem : null,
       lightMinutes: hasNamedStages ? completedTotals.light : null,
       awakeMinutes: hasStages ? completedTotals.awake : null,
-      sleepEfficiency: hasStages ? Math.round(100 * asleep / (asleep + totals.awake)) : null,
+      sleepEfficiency: hasStages && asleep + totals.awake > 0 ? Math.round(100 * asleep / (asleep + totals.awake)) : null,
     }
   }).sort((a, b) => a.end - b.end)
 }

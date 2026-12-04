@@ -124,6 +124,7 @@ export function Segmented({ options, value, onChange, className = '' }) {
       {options.map(o => (
         <button
           key={o.value}
+          type="button"
           className={o.value === value ? 'on' : ''}
           aria-pressed={o.value === value}
           aria-label={o['aria-label'] || o.label || o.value}

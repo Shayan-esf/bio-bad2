@@ -9,7 +9,9 @@ export default function CreatineTubSvg({
   size = 56,
   isCompleted = false,
   className = '',
+  tone,
 }) {
+  const useEmerald = isCompleted && tone !== 'blue'
   const rawId = useId()
   const uid = useMemo(() => rawId.replace(/[^a-zA-Z0-9]/g, ''), [rawId])
 
@@ -26,8 +28,8 @@ export default function CreatineTubSvg({
       <defs>
         {/* Ground ambient shadow */}
         <radialGradient id={`tub-shadow-${uid}`} cx="50%" cy="50%" r="50%">
-          <stop offset="0%" stopColor={isCompleted ? '#10B981' : '#3B82F6'} stopOpacity="0.45" />
-          <stop offset="60%" stopColor={isCompleted ? '#059669' : '#1D4ED8'} stopOpacity="0.15" />
+          <stop offset="0%" stopColor={useEmerald ? '#10B981' : '#3B82F6'} stopOpacity="0.45" />
+          <stop offset="60%" stopColor={useEmerald ? '#059669' : '#1D4ED8'} stopOpacity="0.15" />
           <stop offset="100%" stopColor="#000000" stopOpacity="0" />
         </radialGradient>
 
@@ -44,23 +46,23 @@ export default function CreatineTubSvg({
         <linearGradient id={`tub-label-${uid}`} x1="0" y1="0" x2="1" y2="0">
           <stop
             offset="0%"
-            stopColor={isCompleted ? '#065F46' : '#1E3A8A'}
+            stopColor={useEmerald ? '#065F46' : '#1E3A8A'}
           />
           <stop
             offset="25%"
-            stopColor={isCompleted ? '#10B981' : '#3B82F6'}
+            stopColor={useEmerald ? '#10B981' : '#3B82F6'}
           />
           <stop
             offset="50%"
-            stopColor={isCompleted ? '#34D399' : '#60A5FA'}
+            stopColor={useEmerald ? '#34D399' : '#60A5FA'}
           />
           <stop
             offset="80%"
-            stopColor={isCompleted ? '#059669' : '#2563EB'}
+            stopColor={useEmerald ? '#059669' : '#2563EB'}
           />
           <stop
             offset="100%"
-            stopColor={isCompleted ? '#047857' : '#1D4ED8'}
+            stopColor={useEmerald ? '#047857' : '#1D4ED8'}
           />
         </linearGradient>
 
@@ -161,7 +163,7 @@ export default function CreatineTubSvg({
         cx="40"
         cy="23"
         r="3"
-        fill={isCompleted ? '#34D399' : '#60A5FA'}
+        fill={useEmerald ? '#34D399' : '#60A5FA'}
         opacity="0.9"
       />
     </svg>

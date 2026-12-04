@@ -20,7 +20,7 @@ export default function SupplementPickerSearch({
           value={searchQuery}
           onChange={e => setSearchQuery(e.target.value)}
           placeholder="مکمل مد نظر خود را جست و جو نمایید!"
-          className="w-full ps-9 pe-3 py-2.5 rounded-xl border border-[var(--sep)] bg-[var(--surface-2)] text-xs text-[var(--label)] font-bold focus:outline-none focus:border-purple-500 transition-colors placeholder:text-[var(--label-3)]"
+          className="w-full ps-9 pe-3 py-2.5 rounded-xl border border-[var(--sep)] bg-[var(--surface-2)] text-xs text-[var(--label)] font-bold focus:outline-none focus:border-blue-500 transition-colors placeholder:text-[var(--label-3)]"
         />
         <Icon
           name="search"
@@ -47,7 +47,7 @@ export default function SupplementPickerSearch({
             onClick={() => setSelectedCategory(cat.id)}
             className={`shrink-0 snap-start px-2.5 py-1 rounded-xl text-[11px] font-bold border transition-all cursor-pointer ${
               selectedCategory === cat.id
-                ? 'bg-purple-600 text-white border-purple-600 shadow-2xs'
+                ? 'bg-blue-600 text-white border-blue-600 shadow-2xs'
                 : 'bg-[var(--surface-2)] text-[var(--label-2)] border-[var(--sep)] hover:text-[var(--label)]'
             }`}
           >

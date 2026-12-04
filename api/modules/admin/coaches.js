@@ -11,7 +11,7 @@ export function adminCoachesRoutes({
       if (!requireAdmin(req, res)) return;
       const coaches = db.coaches || [];
       const coachUsers = (db.users || [])
-        .filter(u => u.tier === 'coach' || u.role === 'coach' || u.isCoach || u.subscription?.tier === 'coach')
+        .filter(u => u.tier === 'coach' || u.role === 'coach' || u.role === 'trainer' || u.isCoach || u.subscription?.tier === 'coach')
         .map(u => {
           const linkedCoach = coaches.find(c => c.userId === u.id || c.id === u.coachId || (u.phone && c.phone === u.phone));
           return {

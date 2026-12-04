@@ -17,12 +17,12 @@ export default function WeightScienceInsightBanner({
       transition={{ duration: 0.35, delay: 0.15 }}
       className="card card-energy mb-4 !p-4 flex items-start gap-3"
     >
-      <CardIcon name="sparkles" tone="amber" size="sm" className="mt-0.5" />
+      <CardIcon name="sparkles" tone="peach" size="md" />
 
       <div className="text-[11.5px] text-[var(--label-2)] leading-relaxed flex-1 min-w-0 space-y-1.5">
         <div className="font-extrabold text-[var(--label)] text-[12.5px] flex items-center gap-1.5 flex-wrap">
           <span>{isFa ? 'تحلیل فیزیولوژیک وزن و متابولیسم' : 'Physiological weight analysis'}</span>
-          <span className="text-[9.5px] text-[var(--brand-blue)] font-extrabold bg-[rgba(21,93,252,0.1)] px-2 py-0.5 rounded-full whitespace-nowrap">
+          <span className="text-[9.5px] text-[var(--weight-accent, #b83f0c)] font-extrabold bg-[var(--weight-tint)] px-2 py-0.5 rounded-full whitespace-nowrap">
             {isFa ? 'هوش مصنوعی بیوپاد' : 'BioPad AI'}
           </span>
         </div>

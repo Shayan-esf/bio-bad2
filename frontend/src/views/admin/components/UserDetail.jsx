@@ -9,6 +9,7 @@ import RoleToggleSection from './user-detail/RoleToggleSection.jsx'
 import BanSection from './user-detail/BanSection.jsx'
 import DangerActionsSection from './user-detail/DangerActionsSection.jsx'
 import WorkoutHistorySection from './user-detail/WorkoutHistorySection.jsx'
+import UserDataBackupSection from './user-detail/UserDataBackupSection.jsx'
 
 export function UserDetail({ id, onChanged, close }) {
   const {
@@ -40,7 +41,6 @@ export function UserDetail({ id, onChanged, close }) {
     canManageAdmins,
     canDelete,
     pwInstance,
-    exportUser,
     doDelete,
     setDisabled,
     handleToggleAdmin,
@@ -55,6 +55,7 @@ export function UserDetail({ id, onChanged, close }) {
   return (
     <>
       <UserDetailSummary u={u} sub={sub} d={d} workouts={workouts} />
+      {u && <UserDataBackupSection user={u} />}
 
       {/* Subscription & Role Management */}
       <SubscriptionSection
@@ -112,7 +113,6 @@ export function UserDetail({ id, onChanged, close }) {
             canDelete={canDelete}
             u={u}
             doDelete={doDelete}
-            exportUser={exportUser}
             pwInstance={pwInstance}
             resetPassword={resetPassword}
           />

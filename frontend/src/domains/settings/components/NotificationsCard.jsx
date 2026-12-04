@@ -5,14 +5,17 @@ import Icon from '@shared/ui/Icon.jsx'
 import { t, getLang, baseLang } from '@shared/lib/i18n/i18n.js'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { localTZ } from '@shared/lib/i18n/format.js'
-import { MOBILE, syncReminder } from '@app/lib/mobile.js'
+import { MOBILE, ensureNotifyPermission, syncReminder } from '@app/lib/mobile.js'
 import { pushSupported, enablePush, disablePush, sendTestPush, syncPushSubscription } from '@app/lib/push.js'
+import { solarReminderOf } from '@domains/solar/lib/solar-model.js'
 import { NUDGE_COPY, NUDGE_TONES, toneOf } from '@app/lib/nudge.js'
+import { isAndroidPush } from '@app/lib/android-push.js'
+import AndroidPushSettings from './AndroidPushSettings.jsx'
 
 export const CUSTOM_REMINDER_CATEGORIES = [
   { id: 'supplement', titleFa: 'مکمل و دارو', titleEn: 'Supplements', icon: 'pill', tint: '#8b5cf6' },
   { id: 'water', titleFa: 'نوشیدن آب', titleEn: 'Hydration', icon: 'drop', tint: '#0284c7' },
-  { id: 'meal', titleFa: 'تغذیه و میان‌وعده', titleEn: 'Meal', icon: 'apple', tint: '#10b981' },
+  { id: 'meal', titleFa: 'تغذیه و میان‌وعده', titleEn: 'Meal', icon: 'apple', tint: 'var(--blue)' },
   { id: 'workout', titleFa: 'تمرین و کشش', titleEn: 'Workout', icon: 'bolt', tint: '#f59e0b' },
   { id: 'sleep', titleFa: 'خواب و استراحت', titleEn: 'Sleep & Rest', icon: 'moon', tint: '#6366f1' },
   { id: 'custom', titleFa: 'سایر یادآورها', titleEn: 'Custom', icon: 'bell', tint: '#ec4899' },
@@ -35,6 +38,7 @@ export { NotificationsCard }
 
 // Mobile build: the reminder is a native local notification scheduled on planned weekdays
 export function MobileReminderCard({ S, update, toast }) {
+  const fa = baseLang(getLang()) === 'fa'
   const setReminder = patch => update(s => { s.reminder = { ...(s.reminder || DEF.reminder), ...patch, tz: localTZ() } })
   const toggle = async () => {
     const on = !S.reminder?.on
@@ -46,8 +50,9 @@ export function MobileReminderCard({ S, update, toast }) {
   }
   return (
     <>
+      {isAndroidPush() && <AndroidPushSettings S={S} update={update} toast={toast} />}
       <Section
-        title={t('Notifications')}
+        title={fa ? 'یادآوری‌های تمرین' : 'Workout reminders'}
         footer={S.reminder?.on ? t('Reminds you at this time on days that have a routine planned.') + nudgeNote(S) : null}
       >
         <Row icon="calendar" iconTint="var(--orange)" title={t('Workout day reminder')}>
@@ -89,6 +94,17 @@ export function MobileReminderCard({ S, update, toast }) {
         )}
       </Section>
 
+      <Section title={fa ? 'یادآوری سرویس‌ها' : 'Service reminders'}>
+        {[
+          ['/fasting', fa ? 'پایان ناشتایی' : 'End of fast', S.fasting?.reminder],
+          ['/glp1', fa ? 'همیار بیومتابولیک' : 'Metabolic support', S.glp1?.protocol?.reminderEnabled],
+          ['/solar', fa ? 'جلسه سولار' : 'Solar session', solarReminderOf(S).on],
+        ].map(([route, title, enabled]) => (
+          <Row key={route} icon="clock" iconTint="var(--blue)" title={title}
+            value={enabled ? t('On') : t('Off')}
+            accessory="chevron" onClick={() => { window.location.hash = route }} />
+        ))}
+      </Section>
       <WaterReminderSection S={S} setReminder={setReminder} />
 
       <CustomRemindersSection S={S} update={update} toast={toast} />
@@ -98,32 +114,20 @@ export function MobileReminderCard({ S, update, toast }) {
 
 function NudgeRows({ S, setReminder }) {
   const r = S.reminder || {}
-  const days = r.nudgeDays ?? 3
-  const tone = toneOf(r.nudgeTone)
+  const fa = baseLang(getLang()) === 'fa'
   return (
     <>
-      <SelectRow
-        icon="moon"
-        iconTint="var(--indigo)"
-        title={t('Inactivity nudge')}
-        value={String(days)}
-        onChange={v => setReminder({ nudgeDays: Number(v) })}
-        options={[
-          { value: '0', label: t('Off') },
-          { value: '2', label: t('After {0} rest days', 2) },
-          { value: '3', label: t('After {0} rest days', 3) },
-          { value: '5', label: t('After {0} rest days', 5) },
-          { value: '7', label: t('After {0} rest days', 7) },
-        ]}
-      />
-      {days > 0 && (
+      <Row icon="moon" iconTint="var(--blue)" title={fa ? 'یادآوری جلسه انجام‌نشده' : 'Missed workout reminder'}>
+        <Switch checked={!!r.nudge} onChange={value => setReminder({ nudge: value })} />
+      </Row>
+      {r.nudge && (
         <SelectRow
           icon="sparkles"
-          iconTint="var(--teal)"
+          iconTint="var(--blue)"
           title={t('Nudge personality')}
-          value={tone}
-          onChange={v => setReminder({ nudgeTone: v })}
-          options={NUDGE_TONES.map(id => ({ value: id, label: t(NUDGE_COPY[id].name) }))}
+          value={toneOf(r)}
+          onChange={value => setReminder({ tone: value })}
+          options={NUDGE_TONES.map(id => ({ value: id, label: t(NUDGE_COPY[id].title) }))}
         />
       )}
     </>
@@ -131,11 +135,10 @@ function NudgeRows({ S, setReminder }) {
 }
 
 function nudgeNote(S) {
-  const r = S.reminder || {}
-  const days = r.nudgeDays ?? 3
-  if (!days) return ''
-  const tone = toneOf(r.nudgeTone)
-  return ' ' + t('Sends an inactivity nudge after {0} rest days ({1}).', days, t(NUDGE_COPY[tone].name))
+  if (!S.reminder?.nudge) return ''
+  return baseLang(getLang()) === 'fa'
+    ? ' برای جلسات انجام‌نشده، یادآوری عصرگاهی تا سه نوبت ارسال می‌شود.'
+    : ' Missed sessions can trigger up to three evening reminders.'
 }
 
 export function PushCard({ S, update, toast }) {
@@ -301,7 +304,10 @@ export function WaterReminderSection({ S, setReminder }) {
       >
         <Switch
           checked={isWaterOn}
-          onChange={v => setReminder({ waterReminder: v })}
+          onChange={async value => {
+            if (value && MOBILE) await ensureNotifyPermission()
+            setReminder({ waterReminder: value })
+          }}
         />
       </Row>
 
@@ -384,7 +390,8 @@ export function CustomRemindersSection({ S, update, toast }) {
     toast?.(isFa ? 'یادآور با موفقیت حذف شد' : 'Reminder deleted')
   }
 
-  const handleSave = item => {
+  const handleSave = async item => {
+    if (MOBILE && item.on) await ensureNotifyPermission()
     update(s => {
       const list = [...(s.customReminders || [])]
       const idx = list.findIndex(r => r.id === item.id)

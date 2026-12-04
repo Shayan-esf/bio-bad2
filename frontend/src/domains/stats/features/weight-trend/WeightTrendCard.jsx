@@ -1,3 +1,4 @@
+import { CardOpenButton } from '@shared/ui';
 import { useNavigate } from 'react-router-dom'
 import { bwSheet, goalSheet } from '@app/sheets.jsx'
 import { fmtNum } from '@shared/lib/i18n/format.js'
@@ -42,21 +43,12 @@ export default function WeightTrendCard({ S, nav: navProp }) {
             {isFa ? 'روند و تغییرات وزن بدن' : t('Body weight')}
           </h2>
           <div className="card-spec-sub">
-            {isFa ? 'پایش نوسانات وزنی، میانگین هفتگی و فاصله تا هدف' : t('Weight fluctuations, weekly average, and target gap')}
+            {isFa ? 'میانگین هفتگی و فاصله تا هدف' : t('Weekly average and goal gap')}
           </div>
         </div>
       </div>
       <div className="flex items-center gap-1.5 shrink-0">
-        <button
-          className="card-circle-open-btn"
-          onClick={e => { e.stopPropagation(); hasData ? openDetail() : bwSheet() }}
-          aria-label={hasData ? t('All weigh-ins') : t('Log body weight')}
-          type="button"
-          title={isFa ? (hasData ? 'مشاهده صفحه تفصیلی روند وزن' : 'ثبت وزن') : (hasData ? t('All weigh-ins') : t('Log body weight'))}
-        >
-          <span className="sr-only">{hasData ? t('All weigh-ins') : t('Log body weight')}</span>
-          <Icon name={hasData ? (isFa ? 'chevronLeft' : 'chevronRight') : 'plus'} />
-        </button>
+        <CardOpenButton label={hasData ? t("All weigh-ins") : t("Log body weight")} iconName={hasData ? undefined : "plus"} onClick={() => hasData ? openDetail() : bwSheet()} />
       </div>
     </div>
   )

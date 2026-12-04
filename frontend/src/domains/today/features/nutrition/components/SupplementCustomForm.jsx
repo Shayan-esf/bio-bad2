@@ -31,8 +31,8 @@ export default function SupplementCustomForm({
           onClick={() => setIsAddingCustom(v => !v)}
           className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
             isAddingCustom
-              ? 'bg-purple-600 text-white border-purple-600'
-              : 'bg-purple-500/10 text-purple-700 dark:text-purple-300 border-purple-500/25 hover:bg-purple-500/20'
+              ? 'bg-blue-600 text-white border-blue-600'
+              : 'bg-blue-500/10 text-blue-700 dark:text-blue-300 border-blue-500/25 hover:bg-blue-500/20'
           }`}
         >
           <Icon name={isAddingCustom ? 'xmark' : 'plus'} size={12} />
@@ -44,9 +44,9 @@ export default function SupplementCustomForm({
       {isAddingCustom && (
         <form
           onSubmit={submitCustom}
-          className="p-4 rounded-2xl bg-purple-500/10 border border-purple-500/25 space-y-3 animate-[fadeIn_0.15s_ease-out] text-xs"
+          className="p-4 rounded-2xl bg-blue-500/10 border border-blue-500/25 space-y-3 animate-[fadeIn_0.15s_ease-out] text-xs"
         >
-          <div className="font-black text-purple-800 dark:text-purple-300">
+          <div className="font-black text-blue-800 dark:text-blue-300">
             افزودن مکمل سفارشی جدید:
           </div>
 
@@ -62,7 +62,7 @@ export default function SupplementCustomForm({
                 onChange={e => setCustomName(e.target.value)}
                 placeholder="نام مکمل را وارد کنید..."
                 required
-                className="w-full px-3 py-2 rounded-xl border border-[var(--sep)] bg-[var(--surface)] text-[var(--label)] font-bold text-xs focus:outline-none focus:border-purple-500"
+                className="w-full px-3 py-2 rounded-xl border border-[var(--sep)] bg-[var(--surface)] text-[var(--label)] font-bold text-xs focus:outline-none focus:border-blue-500"
               />
             </div>
 
@@ -76,7 +76,7 @@ export default function SupplementCustomForm({
                 value={customDosage}
                 onChange={e => setCustomDosage(e.target.value)}
                 placeholder="مقدار مصرف مکمل را وارد کنید..."
-                className="w-full px-3 py-2 rounded-xl border border-[var(--sep)] bg-[var(--surface)] text-[var(--label)] text-xs focus:outline-none focus:border-purple-500 font-mono"
+                className="w-full px-3 py-2 rounded-xl border border-[var(--sep)] bg-[var(--surface)] text-[var(--label)] text-xs focus:outline-none focus:border-blue-500 font-mono"
               />
               <div className="flex items-center gap-1 overflow-x-auto pt-0.5 scrollbar-none snap-x">
                 {QUICK_DOSAGE_PRESETS.slice(0, 4).map((p, idx) => (
@@ -102,7 +102,7 @@ export default function SupplementCustomForm({
                 value={customTiming}
                 onChange={e => setCustomTiming(e.target.value)}
                 placeholder="زمان مصرف مکمل را وارد کنید..."
-                className="w-full px-3 py-2 rounded-xl border border-[var(--sep)] bg-[var(--surface)] text-[var(--label)] text-xs focus:outline-none focus:border-purple-500"
+                className="w-full px-3 py-2 rounded-xl border border-[var(--sep)] bg-[var(--surface)] text-[var(--label)] text-xs focus:outline-none focus:border-blue-500"
               />
               <div className="flex items-center gap-1 overflow-x-auto pt-0.5 scrollbar-none snap-x">
                 {QUICK_TIMING_PRESETS.slice(0, 4).map((p, idx) => (
@@ -128,7 +128,7 @@ export default function SupplementCustomForm({
                 value={customMethod}
                 onChange={e => setCustomMethod(e.target.value)}
                 placeholder="نحوه مصرف مکمل را وارد کنید..."
-                className="w-full px-3 py-2 rounded-xl border border-[var(--sep)] bg-[var(--surface)] text-[var(--label)] text-xs focus:outline-none focus:border-purple-500"
+                className="w-full px-3 py-2 rounded-xl border border-[var(--sep)] bg-[var(--surface)] text-[var(--label)] text-xs focus:outline-none focus:border-blue-500"
               />
               <div className="flex items-center gap-1 overflow-x-auto pt-0.5 scrollbar-none snap-x">
                 {QUICK_METHOD_PRESETS.slice(0, 3).map((p, idx) => (
@@ -155,7 +155,7 @@ export default function SupplementCustomForm({
             </button>
             <button
               type="submit"
-              className="px-4 py-1.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-black text-xs cursor-pointer shadow-xs"
+              className="px-4 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-black text-xs cursor-pointer shadow-xs"
             >
               ثبت مکمل سفارشی
             </button>

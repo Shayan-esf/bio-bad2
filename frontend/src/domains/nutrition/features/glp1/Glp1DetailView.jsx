@@ -1,480 +1,335 @@
-import React, { useState, useMemo } from 'react'
-import { useNavigate } from 'react-router-dom'
+import PersianDateField from '@shared/ui/pickers/PersianDateField.jsx'
+import { useState } from 'react'
+import { Link, useLocation } from 'react-router-dom'
+import { MOBILE, ensureNotifyPermission } from '@app/lib/mobile.js'
+import Glp1SectionNav from './Glp1SectionNav.jsx'
+import Glp1Trends from './Glp1Trends.jsx'
+import Glp1Info from './Glp1Info.jsx'
+import Glp1WeightCard from './Glp1WeightCard.jsx'
+import PageHeader from '@shared/ui/PageHeader.jsx'
 import Icon from '@shared/ui/Icon.jsx'
-import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
+import { todayISO, toPersianDigits } from '@shared/lib/i18n/format.js'
 import { useStore } from '@store/core/useStore.js'
 import { useUI } from '@store/ui/useUI.js'
-import {
-  GLP1_DRUGS,
-  INJECTION_SITES,
-  getInjectionPhase,
-  getNextShotCountdown,
-  calculateGlp1ProteinTarget,
-  calculateActiveDrugLevel,
-} from '../../lib/glp1/glp1-model.js'
-import {
-  addGlp1Injection,
-  addGlp1MealLog,
-  logGlp1Symptoms,
-  getAggregatedProteinToday,
-} from '../../lib/glp1/glp1-store.js'
-import Glp1MealQuickLogModal from './Glp1MealQuickLogModal.jsx'
+import { addonsInGroup } from '@domains/addons/lib/addons-data.js'
+import { MEAL_SLOTS } from '../calories/calorie-data.js'
+import { GLP1_DRUGS, INJECTION_SITES } from '../../lib/glp1/glp1-model.js'
+import { addGlp1Injection, logGlp1Symptoms } from '../../lib/glp1/glp1-store.js'
+import { getGlp1Overview } from '../../lib/glp1/glp1-overview.js'
+import { withWaterLogged } from '../../lib/hydration/hydration-model.js'
+import Glp1Journey from './Glp1Journey.jsx'
+import { glp1SlotDate } from '../../lib/glp1/glp1-schedule.js'
+import Glp1DailySupport from './Glp1DailySupport.jsx'
 import Glp1LogShotModal from './Glp1LogShotModal.jsx'
 
+const ADDON_PATH = '/addons/glp1_companion'
+const RELATED_ADDONS = addonsInGroup('nutrition').filter(addon => addon.id !== 'glp1_companion')
+const SYMPTOMS = [
+  ['nausea', 'تهوع و احساس پری'],
+  ['acidReflux', 'سوزش سردل'],
+  ['constipation', 'یبوست'],
+]
+const SEVERITY = ['هیچ', 'خفیف', 'متوسط', 'شدید']
+const PANEL = 'card p-4 sm:p-5'
+const ACTION = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-3 py-2 text-xs font-bold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500'
+const PRIMARY = `${ACTION} bg-blue-700 text-white hover:bg-blue-800`
+const SECONDARY = `${ACTION} bg-(--surface-2) text-(--label) hover:bg-(--surface-3)`
+const choice = selected => `${SECONDARY} ${selected ? 'ring-2 ring-inset ring-blue-500' : ''}`
+
+const formatDate = value => {
+  const date = new Date(value?.length === 10 ? `${value}T12:00:00` : value)
+  return value && Number.isFinite(date.getTime()) ? date.toLocaleDateString('fa-IR', { day: 'numeric', month: 'long', year: 'numeric' }) : ''
+}
+
 export default function Glp1DetailView() {
-  const nav = useNavigate()
+  const { state } = useLocation()
+  const fromToday = state?.from === 'today'
   const S = useStore(s => s.S)
   const update = useStore(s => s.update)
   const toast = useUI(s => s.toast)
+  const openSheet = useUI(s => s.openSheet)
+  const [activeTab, setActiveTab] = useState(state?.section || 'injections')
+  const activeSection = activeTab === 'settings' ? 'injections' : activeTab === 'symptoms' ? 'meals' : activeTab
+  const [showShotDialog, setShowShotDialog] = useState(false)
+  const [plannedFor, setPlannedFor] = useState(null)
+  const [editing, setEditing] = useState(null)
+  const date = todayISO()
+  const [checkInDate, setCheckInDate] = useState(date)
+  const [scheduleStart, setScheduleStart] = useState(S?.glp1?.protocol?.scheduleStart || '')
+  const jumpTo = section => {
+    setActiveTab(section)
+    document.getElementById('glp1-section')?.scrollIntoView?.({ block: 'nearest' })
+  }
+  const { injections = [], mealLogs = [], symptoms = [] } = S?.glp1 || {}
+  const recordedSymptoms = symptoms.find(entry => entry.date === checkInDate)
+  const overview = getGlp1Overview(S, date)
+  const {
+    activeDrug, dose, lastShot, dayMeals, mealTotals,
+  } = overview
+  const loggedSlots = Object.values(MEAL_SLOTS).flatMap(slot => {
+    const items = (dayMeals[slot.id] || []).filter(item => item.consumed !== false)
+    return items.length ? [{ ...slot, items }] : []
+  })
 
-  const [activeTab, setActiveTab] = useState('injections') // injections | meals | symptoms | settings
-  const [isMealModalOpen, setIsMealModalOpen] = useState(false)
-  const [isShotModalOpen, setIsShotModalOpen] = useState(false)
-
-  const todayISO = new Date().toISOString().split('T')[0]
-  const glp1 = S?.glp1 || {}
-  const protocol = glp1.protocol || { drugId: 'semaglutide', brandName: 'Ozempic', currentDoseMg: 0.5 }
-  const injections = glp1.injections || []
-  const mealLogs = glp1.mealLogs || []
-  const symptomsList = glp1.symptoms || []
-  const todaySymptoms = symptomsList.find(s => s.date === todayISO) || {
-    nausea: 0,
-    acidReflux: 0,
-    constipation: 0,
-    foodNoiseScore: 2,
+  const saveShot = shot => {
+    update(s => { s.glp1 = addGlp1Injection(s.glp1, shot) })
+    setActiveTab('injections')
+    toast?.(editing ? 'تزریق به‌روزرسانی شد' : 'تزریق ثبت شد')
   }
 
-  const activeDrug = GLP1_DRUGS[protocol.drugId] || GLP1_DRUGS.semaglutide
-  const lastShot = injections[0] || null
-
-  // Elapsed hours since shot
-  const hoursSinceShot = useMemo(() => {
-    if (!lastShot?.date) return null
-    const diffMs = Date.now() - new Date(lastShot.date).getTime()
-    return Math.max(0, Math.round(diffMs / 3600000))
-  }, [lastShot?.date])
-
-  const phaseInfo = useMemo(() => {
-    return getInjectionPhase(hoursSinceShot, activeDrug.type)
-  }, [hoursSinceShot, activeDrug.type])
-
-  const countdown = useMemo(() => {
-    return getNextShotCountdown(lastShot?.date, activeDrug.frequencyHours)
-  }, [lastShot?.date, activeDrug.frequencyHours])
-
-  const activeLevel = useMemo(() => {
-    return calculateActiveDrugLevel(injections, new Date())
-  }, [injections])
-
-  // Protein targets
-  const bodyWeight = S?.profile?.weight || S?.bodyweight?.at(-1)?.w || 70
-  const proteinTarget = useMemo(() => {
-    return calculateGlp1ProteinTarget(bodyWeight).minGrams
-  }, [bodyWeight])
-
-  const todayProtein = useMemo(() => {
-    return getAggregatedProteinToday(S, todayISO)
-  }, [S, todayISO])
-
-  const proteinProgress = Math.min(100, Math.round((todayProtein / Math.max(1, proteinTarget)) * 100))
-
-  // Handlers
-  const handleSaveMeal = mealData => {
-    update(s => ({
-      ...s,
-      glp1: addGlp1MealLog(s.glp1, mealData),
-    }))
-    toast?.('وعده غذایی و بازخورد هوشمند ثبت شد')
+  const addWater = (amount, type) => {
+    update(s => {
+      const { hydration, calories } = withWaterLogged(s, date, amount, type)
+      s.hydration = hydration
+      if (calories) s.calories = calories
+    })
+    toast?.(`${toPersianDigits(amount)} میلی‌لیتر آب ثبت شد`)
   }
 
-  const handleSaveShot = shotData => {
-    update(s => ({
-      ...s,
-      glp1: addGlp1Injection(s.glp1, shotData),
-    }))
-    toast?.('تزریق با موفقیت ثبت شد')
+  const saveSymptom = (key, value) => {
+    update(s => {
+      s.glp1 = logGlp1Symptoms(s.glp1, checkInDate, { [key]: value })
+    })
   }
 
-  const handleUpdateSymptom = (key, value) => {
-    update(s => ({
-      ...s,
-      glp1: logGlp1Symptoms(s.glp1, todayISO, {
-        ...todaySymptoms,
-        [key]: value,
-      }),
-    }))
+  const saveProtocol = fields => {
+    update(s => {
+      s.glp1 = { ...s.glp1, protocol: { ...s.glp1?.protocol, ...fields } }
+    })
+    toast?.('پروتکل ثبت شد')
   }
 
   return (
-    <div className="min-h-screen bg-(--surface-base) text-(--label) pb-24" dir="rtl">
-      {/* Top Navigation Bar */}
-      <header className="sticky top-0 z-40 bg-(--surface-1)/90 backdrop-blur-md border-b border-(--sep) px-4 py-3 flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <button
-            type="button"
-            onClick={() => nav('/home')}
-            className="w-9 h-9 rounded-full flex items-center justify-center text-(--label) hover:bg-(--surface-2) transition-colors"
-          >
-            <Icon name="arrowRight" size={18} />
+    <div className="narrow pb-24 text-(--label)" dir="rtl">
+      <PageHeader title="همیار بیومتابولیک GLP-1" subtitle="ثبت تزریق و مرور روند سلامت" icon="cross" iconColor="blue"
+        backTo={fromToday ? '/home' : ADDON_PATH}
+        infoTitle="راهنمای همیار بیومتابولیک" onInfo={() => openSheet(close => <Glp1Info close={close} />)} />
+
+      <section className={`${PANEL} blue`}>
+        <h2 className="text-sm font-bold text-blue-700 dark:text-blue-300">{dose && lastShot ? activeDrug.brandFa.split(' / ')[0] + ' · ' + toPersianDigits(dose) + ' میلی‌گرم' : 'برنامه و ثبت تزریق'}</h2>
+        <div className="mt-4"><Glp1Journey glp1={S?.glp1} lastShot={lastShot} onSection={jumpTo} onShot={slot => { setPlannedFor(slot); setShowShotDialog(true) }} /></div>
+
+        <div className="mt-4 grid grid-cols-2 gap-2">
+          <button type="button" className={PRIMARY} onClick={() => { setEditing(null); setPlannedFor(null); setShowShotDialog(true) }}>
+            <Icon name="plus" size={16} /> ثبت تزریق
           </button>
-          <div>
-            <div className="flex items-center gap-2">
-              <h1 className="font-bold text-base text-(--label)">همیار بیومتابولیک GLP-1</h1>
-              <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-purple-500/20 text-purple-700 dark:text-purple-300">
-                پرو
-              </span>
-            </div>
-            <p className="text-[11px] text-(--label-3)">
-              {activeDrug.brandFa} · {toPersianDigits(protocol.currentDoseMg || activeDrug.defaultDoseMg)} {activeDrug.unit}
-            </p>
-          </div>
+          <Link to="/calories" state={{ openFoodEntry: true }} className={SECONDARY}>
+            <Icon name="utensils" size={16} /> ثبت وعده
+          </Link>
         </div>
+      </section>
 
-        <button
-          type="button"
-          onClick={() => setIsShotModalOpen(true)}
-          className="px-3.5 py-1.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs flex items-center gap-1.5 shadow-2xs transition-colors"
-        >
-          <Icon name="cross" size={14} />
-          <span>ثبت تزریق</span>
-        </button>
-      </header>
 
-      {/* Main Container */}
-      <main className="max-w-2xl mx-auto px-4 py-4 space-y-4">
-        {/* Navigation Tabs */}
-        <div className="flex rounded-2xl bg-(--surface-2) p-1 border border-(--sep) text-xs font-semibold">
-          {[
-            { id: 'injections', label: 'پروتکل تزریق', icon: 'cross' },
-            { id: 'meals', label: 'همراه وعده‌ها', icon: 'utensils' },
-            { id: 'symptoms', label: 'عوارض و علائم', icon: 'shield' },
-            { id: 'settings', label: 'تنظیمات', icon: 'gear' },
-          ].map(tab => (
-            <button
-              key={tab.id}
-              type="button"
-              onClick={() => setActiveTab(tab.id)}
-              className={`flex-1 py-2 rounded-xl flex items-center justify-center gap-1.5 transition-all ${
-                activeTab === tab.id
-                  ? 'bg-(--surface-1) text-(--label) shadow-xs font-bold'
-                  : 'text-(--label-2) hover:text-(--label)'
-              }`}
-            >
-              <Icon name={tab.icon} size={14} />
-              <span>{tab.label}</span>
-            </button>
-          ))}
-        </div>
 
-        {/* TAB 1: Injections & Pharmacokinetics */}
-        {activeTab === 'injections' && (
-          <div className="space-y-4">
-            {/* Pharmacokinetics Status Card */}
-            <div className="p-4 rounded-3xl border border-purple-500/20 bg-linear-to-br from-purple-500/10 via-(--surface-1) to-(--surface-2)">
-              <div className="flex items-center justify-between mb-2">
-                <span className="text-xs font-bold text-purple-700 dark:text-purple-300">
-                  وضعیت غلظت دارویی در پلاسما
-                </span>
-                <span className="text-xs font-mono font-bold text-(--label-2)">
-                  تخمین سطح فعال: {toPersianDigits(activeLevel)} {activeDrug.unit}
-                </span>
-              </div>
+      {(activeSection === 'injections' || activeSection === 'meals') && <Glp1DailySupport overview={overview} onAddWater={addWater} />}
 
-              <div className="p-3 rounded-2xl bg-(--surface-1) border border-(--sep) mb-3">
-                <div className="flex items-center justify-between text-xs font-bold mb-1">
-                  <span>{phaseInfo.labelFa}</span>
-                  {hoursSinceShot !== null && (
-                    <span className="text-[11px] font-mono text-(--label-3)">
-                      ساعت {toPersianDigits(hoursSinceShot)} پس از تزریق
-                    </span>
-                  )}
-                </div>
-                <p className="text-xs text-(--label-2) leading-relaxed">
-                  {phaseInfo.descriptionFa}
-                </p>
-              </div>
+      <div id="glp1-section" className="mt-4 scroll-mt-24 space-y-3">
+        {(activeSection === 'injections' || activeSection === 'trends') && (
+          <Glp1WeightCard injections={overview.activeInjections} weights={S?.bodyweight} unit={S?.unit} date={date} />
+        )}
+        {(activeSection === 'injections' || activeTab === 'trends') && (
+          <Glp1Trends key={activeTab} compact={activeSection === 'injections'} injections={injections} symptoms={symptoms} weights={S?.bodyweight} unit={S?.unit} date={date} />
+        )}
+        {activeTab !== 'trends' && <div className={PANEL}>
+        {activeSection === 'injections' && (
+          <>
+            <h2 className="text-base font-extrabold">تاریخچه تزریق‌ها</h2>
+            {injections.length === 0 ? (
+              <p className="mt-2 text-sm leading-relaxed text-(--label-2)">برای دیدن تاریخچه و برآورد فاصله نوبت‌ها، اولین تزریق انجام‌شده را ثبت کنید.</p>
+            ) : (
+              <ul className="mt-2 divide-y divide-(--sep)">
+                {[...injections].sort((a, b) => new Date(b.date) - new Date(a.date)).map(shot => (
+                  <li key={shot.id} className="py-3">
+                    <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+                      <span className="text-sm font-bold">{GLP1_DRUGS[shot.drugId]?.brandFa.split(' / ')[0] || 'تزریق ثبت‌شده'} · {toPersianDigits(shot.doseMg)} میلی‌گرم</span>
+                      <time dateTime={shot.date} className="text-xs text-(--label-2)">{formatDate(shot.date)}</time>
+                    </div>
+                    <p className="mt-1 text-xs text-(--label-2)">{INJECTION_SITES.find(site => site.id === shot.site)?.labelFa || shot.site}</p>
+                    {shot.id && <button type="button" className={SECONDARY} onClick={() => { setEditing(shot); setPlannedFor(shot.plannedFor); setShowShotDialog(true) }}>ویرایش تزریق</button>}
+                    {shot.note && <p className="mt-1 wrap-anywhere text-xs leading-relaxed text-(--label-2)">{shot.note}</p>}
+                  </li>
+                ))}
+              </ul>
+            )}
 
-              <div className="flex items-center justify-between text-xs text-(--label-2) pt-2 border-t border-(--sep)">
-                <span>شمارش معکوس دوز بعدی:</span>
-                <span className="font-mono font-bold text-purple-700 dark:text-purple-300">
-                  {countdown.daysRemaining > 0
-                    ? `${toPersianDigits(countdown.daysRemaining)} روز باقی‌مانده`
-                    : 'امروز موعد تزریق است'}
-                </span>
-              </div>
-            </div>
-
-            {/* Injections History List */}
-            <div className="p-4 rounded-3xl bg-(--surface-1) border border-(--sep)">
-              <h3 className="font-bold text-sm text-(--label) mb-3">تاریخچه تزریق‌ها</h3>
-              {injections.length === 0 ? (
-                <div className="text-center py-8 text-(--label-3) text-xs">
-                  تزریقی هنوز ثبت نشده است. اولین تزریق خود را ثبت کنید.
-                </div>
-              ) : (
-                <div className="space-y-2">
-                  {injections.map(inj => {
-                    const siteObj = INJECTION_SITES.find(s => s.id === inj.site)
-                    return (
-                      <div
-                        key={inj.id}
-                        className="p-3 rounded-2xl bg-(--surface-2) border border-(--sep) flex items-center justify-between text-xs"
-                      >
-                        <div>
-                          <div className="font-bold text-(--label)">
-                            {toPersianDigits(inj.doseMg)} میلی‌گرم · {siteObj?.labelFa || inj.site}
-                          </div>
-                          <span className="text-[11px] text-(--label-3) font-mono">
-                            {new Date(inj.date).toLocaleDateString('fa-IR')}
-                          </span>
-                        </div>
-                        <span className="text-[11px] font-mono px-2 py-0.5 rounded-lg bg-purple-500/10 text-purple-700 dark:text-purple-300">
-                          ثبت‌شده
-                        </span>
-                      </div>
-                    )
-                  })}
-                </div>
-              )}
-            </div>
-          </div>
+          </>
         )}
 
-        {/* TAB 2: Nutrition Companion & Meals */}
-        {activeTab === 'meals' && (
-          <div className="space-y-4">
-            {/* Quick Action Prompt */}
-            <div className="p-4 rounded-3xl border border-purple-500/20 bg-linear-to-br from-purple-500/10 via-(--surface-1) to-(--surface-2) flex items-center justify-between">
-              <div>
-                <h3 className="font-bold text-sm text-(--label) mb-0.5">ثبت ساده‌ی وعده‌ها</h3>
-                <p className="text-xs text-(--label-3)">چی خوردی و حدوداً چقدر؟ همراه اختصاصی دریافت بازخورد متخصص</p>
-              </div>
-              <button
-                type="button"
-                onClick={() => setIsMealModalOpen(true)}
-                className="px-4 py-2 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs shrink-0 shadow-2xs"
-              >
-                + ثبت وعده
-              </button>
+        {activeSection === 'meals' && (
+          <>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 className="text-base font-extrabold">وعده‌های امروز</h2>
+              <Link to="/calories" className={SECONDARY}>دفتر غذا <Icon name="chevronLeft" size={14} /></Link>
             </div>
-
-            {/* Protein Shield Tracker */}
-            <div className="p-4 rounded-3xl bg-(--surface-1) border border-(--sep)">
-              <div className="flex items-center justify-between text-xs mb-2">
-                <span className="font-bold text-(--label)">سپر محافظت از بافت عضلانی</span>
-                <span className="font-mono font-bold text-emerald-700 dark:text-emerald-400">
-                  {toPersianDigits(todayProtein)} / {toPersianDigits(proteinTarget)} گرم ({toPersianDigits(proteinProgress)}٪)
-                </span>
-              </div>
-              <div className="w-full h-2.5 rounded-full bg-black/10 dark:bg-white/10 overflow-hidden mb-2">
-                <div
-                  className={`h-full rounded-full transition-all duration-300 ${
-                    proteinProgress >= 100
-                      ? 'bg-emerald-500'
-                      : proteinProgress >= 50
-                      ? 'bg-purple-500'
-                      : 'bg-amber-500'
-                  }`}
-                  style={{ width: `${proteinProgress}%` }}
-                />
-              </div>
-              <p className="text-[11px] text-(--label-3)">
-                حداقل ۱.۶ گرم پروتئین به ازای هر کیلو وزن برای جلوگیری از تحلیل عضلانی در طول دوره GLP-1 ضروری است.
-              </p>
-            </div>
-
-            {/* Logged Meals with Next-step Advice */}
-            <div className="p-4 rounded-3xl bg-(--surface-1) border border-(--sep)">
-              <h3 className="font-bold text-sm text-(--label) mb-3">وعده‌های ثبت‌شده و بازخوردها</h3>
-              {mealLogs.length === 0 ? (
-                <div className="text-center py-8 text-(--label-3) text-xs">
-                  هنوز وعده‌ای ثبت نشده است. وعده امروزتان را ثبت کنید تا بازخورد قدم بعدی را ببینید.
-                </div>
-              ) : (
-                <div className="space-y-3">
-                  {mealLogs.map(m => (
-                    <div
-                      key={m.id}
-                      className="p-3.5 rounded-2xl bg-(--surface-2) border border-(--sep) space-y-2 text-start"
-                    >
-                      <div className="flex items-center justify-between">
-                        <span className="font-bold text-xs text-(--label)">{m.description}</span>
-                        <span className="font-mono font-bold text-xs text-purple-700 dark:text-purple-300">
-                          {toPersianDigits(m.proteinEstimateGrams)} گرم پروتئین
-                        </span>
+            {loggedSlots.length > 0 && (
+              <p className="mt-1 text-xs text-(--label-2)">{toPersianDigits(mealTotals.kcal)} کالری · {toPersianDigits(mealTotals.fiber)} گرم فیبر</p>
+            )}
+            {loggedSlots.length === 0 ? (
+              <p className="mt-2 text-sm leading-relaxed text-(--label-2)">هنوز وعده‌ای در دفتر غذای امروز ثبت نشده.</p>
+            ) : (
+              <ul className="mt-2 divide-y divide-(--sep)">
+                {loggedSlots.map(slot => (
+                  <li key={slot.id} className="py-2">
+                    <h3 className="text-sm font-bold">{slot.labelFa}</h3>
+                    <ul className="mt-1 space-y-1">
+                      {slot.items.map(item => (
+                        <li key={item.id} className="flex flex-wrap justify-between gap-x-3 text-xs text-(--label-2)">
+                          <span className="wrap-anywhere">{item.nameFa || item.name || 'غذای ثبت‌شده'}</span>
+                          <span>{toPersianDigits(Number(item.protein) || 0)} گرم پروتئین</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </li>
+                ))}
+              </ul>
+            )}
+            {mealLogs.length > 0 && (
+              <details className="mt-4 border-t border-(--sep) pt-3" open={!loggedSlots.length}>
+                <summary className="cursor-pointer rounded-lg py-2 text-sm font-bold">تاریخچه دفتر قبلی همیار</summary>
+                <ul className="mt-1 divide-y divide-(--sep)">
+                  {mealLogs.map(meal => (
+                    <li key={meal.id} className="space-y-1 py-3">
+                      <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+                        <span className="min-w-0 wrap-anywhere text-sm font-bold">{meal.description}</span>
+                        <span className="text-xs text-(--label-2)">{meal.proteinEstimateGrams == null ? 'پروتئین ثبت نشده' : `${toPersianDigits(meal.proteinEstimateGrams)} گرم پروتئین`}</span>
                       </div>
-                      {m.feedback && (
-                        <div className="p-2.5 rounded-xl bg-purple-500/10 text-[11px] text-purple-900 dark:text-purple-200 leading-relaxed">
-                          💡 <span className="font-bold">قدم بعدی:</span> {m.feedback}
-                        </div>
-                      )}
-                    </div>
+                      <time dateTime={meal.date} className="text-xs text-(--label-2)">{formatDate(meal.date)}</time>
+                      {meal.feedback && <p className="wrap-anywhere text-xs leading-relaxed text-(--label-2)">{meal.feedback}</p>}
+                    </li>
+                  ))}
+                </ul>
+              </details>
+            )}
+          </>
+        )}
+
+        {activeSection === 'meals' && (
+          <>
+            <h2 className="text-base font-extrabold">علائم امروز</h2>
+            <p className="mt-1 text-xs leading-relaxed text-(--label-2)">شدت هر مورد را انتخاب کنید. تغییرات همان لحظه ثبت می‌شوند.</p>
+            <label className="mt-3 flex items-center justify-between gap-2 text-sm font-bold">
+              تاریخ ثبت حال
+              <PersianDateField max={date} value={checkInDate} onChange={event => { if (event.target.value && event.target.value <= date) setCheckInDate(event.target.value) }} className={SECONDARY} />
+            </label>
+            {[['appetite', 'اشتها'], ['energy', 'انرژی']].map(([key, label]) => (
+              <fieldset key={key} className="mt-3">
+                <legend className="mb-1 text-sm font-bold">{label}</legend>
+                <div className="grid grid-cols-3 gap-1">
+                  {['کم', 'متوسط', 'زیاد'].map((level, index) => <button key={level} type="button" className={choice(recordedSymptoms?.[key] === index + 1)} aria-pressed={recordedSymptoms?.[key] === index + 1} onClick={() => saveSymptom(key, index + 1)}>{level}</button>)}
+                </div>
+              </fieldset>
+            ))}
+            <label className="mt-3 block text-sm font-bold">یادداشت اختیاری
+              <input key={checkInDate} defaultValue={recordedSymptoms?.note || ''} maxLength={500} onBlur={event => { if (event.target.value.trim() !== (recordedSymptoms?.note || '')) saveSymptom('note', event.target.value) }} className={SECONDARY + ' mt-2 block w-full'} />
+            </label>
+            {SYMPTOMS.map(([key, label]) => (
+              <fieldset key={key} className="mt-4 min-w-0">
+                <legend className="mb-2 text-sm font-bold">{label}</legend>
+                <div className="grid grid-cols-4 gap-1.5">
+                  {SEVERITY.map((severity, value) => (
+                    <button key={severity} type="button" aria-pressed={recordedSymptoms?.[key] === value}
+                      className={choice(recordedSymptoms?.[key] === value)} onClick={() => saveSymptom(key, value)}>
+                      {severity}
+                    </button>
                   ))}
                 </div>
-              )}
-            </div>
-          </div>
+              </fieldset>
+            ))}
+            <label className="mt-5 block border-t border-(--sep) pt-4 text-sm font-bold">
+              <span className="flex flex-wrap justify-between gap-2">
+                شدت هوس غذایی
+                <span className="text-xs text-(--label-2)">{recordedSymptoms?.foodNoiseScore == null ? 'ثبت نشده' : `${toPersianDigits(recordedSymptoms.foodNoiseScore)} از ۱۰`}</span>
+              </span>
+              <select value={recordedSymptoms?.foodNoiseScore ?? ''} onChange={event => saveSymptom('foodNoiseScore', Number(event.target.value))}
+                className="mt-2 block min-h-11 w-full rounded-xl border border-(--sep) bg-(--surface-2) px-3 text-sm text-(--label)">
+                <option value="" disabled>انتخاب شدت از ۱ تا ۱۰</option>
+                {Array.from({ length: 10 }, (_, index) => index + 1).map(value => <option key={value} value={value}>{toPersianDigits(value)}</option>)}
+              </select>
+            </label>
+          </>
         )}
 
-        {/* TAB 3: Symptoms & Digestive Telemetry */}
-        {activeTab === 'symptoms' && (
-          <div className="space-y-4">
-            <div className="p-4 rounded-3xl bg-(--surface-1) border border-(--sep)">
-              <h3 className="font-bold text-sm text-(--label) mb-1">پایش عوارض گوارشی امروز</h3>
-              <p className="text-xs text-(--label-3) mb-4">
-                شدت علائم را مشخص کنید تا راهنمایی‌های غذایی متناسب با هضم معده تنظیم شوند.
-              </p>
-
-              <div className="space-y-4">
-                {[
-                  { key: 'nausea', label: 'تهوع و احساس پری بیش از حد', max: 3 },
-                  { key: 'acidReflux', label: 'سوزش سردل و رفلاکس اسید معده', max: 3 },
-                  { key: 'constipation', label: 'یبوست و کندی حرکات گوارشی', max: 3 },
-                ].map(item => (
-                  <div key={item.key} className="p-3 rounded-2xl bg-(--surface-2) border border-(--sep)">
-                    <div className="flex items-center justify-between text-xs font-semibold mb-2">
-                      <span>{item.label}</span>
-                      <span className="font-mono text-purple-700 dark:text-purple-300">
-                        {toPersianDigits(todaySymptoms[item.key] || 0)} / ۳
-                      </span>
-                    </div>
-                    <div className="flex gap-2">
-                      {[0, 1, 2, 3].map(val => (
-                        <button
-                          key={val}
-                          type="button"
-                          onClick={() => handleUpdateSymptom(item.key, val)}
-                          className={`flex-1 py-1.5 rounded-xl text-xs font-bold border transition-all ${
-                            (todaySymptoms[item.key] || 0) === val
-                              ? 'bg-purple-600 text-white border-purple-600'
-                              : 'bg-(--surface-1) border-(--sep) text-(--label-2)'
-                          }`}
-                        >
-                          {val === 0 ? 'هیچ' : val === 1 ? 'خفیف' : val === 2 ? 'متوسط' : 'شدید'}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                ))}
-
-                {/* Food Noise Slider */}
-                <div className="p-3 rounded-2xl bg-(--surface-2) border border-(--sep)">
-                  <div className="flex items-center justify-between text-xs font-semibold mb-2">
-                    <span>میزان هوس غذایی و سر و صدای غذا (Food Noise):</span>
-                    <span className="font-mono font-bold text-purple-700 dark:text-purple-300">
-                      {toPersianDigits(todaySymptoms.foodNoiseScore || 2)} / ۱۰
-                    </span>
-                  </div>
-                  <input
-                    type="range"
-                    min="1"
-                    max="10"
-                    value={todaySymptoms.foodNoiseScore || 2}
-                    onChange={e => handleUpdateSymptom('foodNoiseScore', Number(e.target.value))}
-                    className="w-full accent-purple-600 cursor-pointer"
-                  />
-                  <div className="flex justify-between text-[10px] text-(--label-3) mt-1">
-                    <span>ساکت و بی‌اشتها (۱)</span>
-                    <span>شدید و هوس مداوم (۱۰)</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* TAB 4: Protocol Settings */}
-        {activeTab === 'settings' && (
-          <div className="p-4 rounded-3xl bg-(--surface-1) border border-(--sep) space-y-4">
-            <h3 className="font-bold text-sm text-(--label) mb-2">تنظیمات پروتکل GLP-1</h3>
-
-            <div>
-              <label className="block text-xs font-semibold text-(--label-2) mb-1.5">داروی مصرفی:</label>
-              <div className="grid grid-cols-3 gap-2">
-                {Object.values(GLP1_DRUGS).map(d => (
-                  <button
-                    key={d.id}
-                    type="button"
+        {activeSection === 'injections' && (
+          <details className="mt-4 border-t border-(--sep) pt-3" open={activeTab === 'settings'}>
+            <summary className="cursor-pointer py-2 text-sm font-bold">تنظیم برنامه تزریق</summary>
+            <form className="mt-3 space-y-2" onSubmit={event => {
+              event.preventDefault()
+              if (glp1SlotDate(scheduleStart)) saveProtocol({ scheduleStart, drugId: activeDrug.id, reminderEnabled: Boolean(S?.glp1?.protocol?.scheduleStart && S.glp1.protocol.reminderEnabled) })
+            }}>
+              <label className="block text-sm font-bold">تاریخ و ساعت اولین نوبت طبق برنامهٔ تجویزشده
+                <PersianDateField withTime value={scheduleStart} onChange={event => setScheduleStart(event.target.value)} className={SECONDARY + ' mt-2 block w-full'} required />
+              </label>
+              <button type="submit" className={PRIMARY} disabled={!glp1SlotDate(scheduleStart)}>ذخیره برنامه</button>
+              {S?.glp1?.protocol?.scheduleStart && <button type="button" className={SECONDARY + ' ms-2'} onClick={() => { setScheduleStart(''); saveProtocol({ scheduleStart: null, reminderEnabled: false }) }}>توقف برنامه</button>}
+            </form>
+            {S?.glp1?.protocol?.scheduleStart && (MOBILE ? (
+              <label className="mt-3 flex min-h-11 items-center gap-2 text-sm font-bold">
+                <input type="checkbox" checked={Boolean(S.glp1.protocol.reminderEnabled)} onChange={async event => {
+                  const enabled = event.target.checked
+                  if (enabled && !await ensureNotifyPermission()) {
+                    toast?.('مجوز اعلان را در تنظیمات گوشی فعال کنید')
+                    return
+                  }
+                  update(s => {
+                    if (s.glp1?.protocol?.scheduleStart) s.glp1.protocol.reminderEnabled = enabled
+                  })
+                }} />
+                یادآور نوبت روی این گوشی
+              </label>
+            ) : <p className="mt-2 text-xs text-(--label-2)">یادآور گوشی در نسخهٔ اندروید در دسترس است.</p>)}
+            <p className="mt-1 text-xs leading-relaxed text-(--label-2)">دارو و دوز ثبت‌شده در برنامه تجویزی خودتان را وارد کنید.</p>
+            <fieldset className="mt-4 min-w-0">
+              <legend className="mb-2 text-sm font-bold">داروی مصرفی</legend>
+              <div className="grid grid-cols-3 gap-1.5">
+                {Object.values(GLP1_DRUGS).map(drug => (
+                  <button key={drug.id} type="button" className={choice(activeDrug.id === drug.id)} aria-pressed={activeDrug.id === drug.id}
                     onClick={() => {
-                      update(s => ({
-                        ...s,
-                        glp1: {
-                          ...(s.glp1 || {}),
-                          protocol: {
-                            ...(s.glp1?.protocol || {}),
-                            drugId: d.id,
-                            brandName: d.brandName,
-                            currentDoseMg: d.defaultDoseMg,
-                          },
-                        },
-                      }))
-                    }}
-                    className={`p-2.5 rounded-xl border text-xs text-center transition-all ${
-                      protocol.drugId === d.id
-                        ? 'border-purple-500 bg-purple-500/15 text-purple-700 dark:text-purple-300 font-bold'
-                        : 'border-(--sep) bg-(--surface-2) text-(--label-2)'
-                    }`}
-                  >
-                    <div>{d.brandFa.split(' / ')[0]}</div>
-                    <div className="text-[10px] text-(--label-3)">{d.type === 'weekly' ? 'هفتگی' : 'روزانه'}</div>
+                      if (drug.id === activeDrug.id) return
+                      saveProtocol({ drugId: drug.id, brandName: drug.brandName, currentDoseMg: null, scheduleStart: null, reminderEnabled: false })
+                      setScheduleStart('')
+                    }}>
+                    {drug.brandFa.split(' / ')[0]}
                   </button>
                 ))}
               </div>
-            </div>
-
-            <div>
-              <label className="block text-xs font-semibold text-(--label-2) mb-1.5">دوز جاری:</label>
+            </fieldset>
+            <fieldset className="mt-4 min-w-0">
+              <legend className="mb-2 text-sm font-bold">دوز ثبت‌شده</legend>
               <div className="flex flex-wrap gap-2">
-                {activeDrug.dosesMg.map(dVal => (
-                  <button
-                    key={dVal}
-                    type="button"
-                    onClick={() => {
-                      update(s => ({
-                        ...s,
-                        glp1: {
-                          ...(s.glp1 || {}),
-                          protocol: {
-                            ...(s.glp1?.protocol || {}),
-                            currentDoseMg: dVal,
-                          },
-                        },
-                      }))
-                    }}
-                    className={`px-3 py-1.5 rounded-lg border font-mono text-xs transition-all ${
-                      protocol.currentDoseMg === dVal
-                        ? 'border-purple-500 bg-purple-600 text-white font-bold'
-                        : 'border-(--sep) bg-(--surface-2) text-(--label)'
-                    }`}
-                  >
-                    {toPersianDigits(dVal)} {activeDrug.unit}
-                  </button>
+                {activeDrug.dosesMg.map(value => (
+                  <button key={value} type="button" className={choice(dose === value)} aria-pressed={dose === value}
+                    onClick={() => saveProtocol({ currentDoseMg: value })}>{toPersianDigits(value)} میلی‌گرم</button>
                 ))}
               </div>
-            </div>
-          </div>
+            </fieldset>
+          </details>
         )}
-      </main>
+        </div>}
+      </div>
 
-      {/* Modals */}
-      <Glp1MealQuickLogModal
-        isOpen={isMealModalOpen}
-        onClose={() => setIsMealModalOpen(false)}
-        onSave={handleSaveMeal}
-        todayProtein={todayProtein}
-        targetProtein={proteinTarget}
-        phase={phaseInfo.phase}
-        symptoms={todaySymptoms}
-      />
+      <Glp1SectionNav active={activeSection} onSelect={jumpTo} />
 
-      <Glp1LogShotModal
-        isOpen={isShotModalOpen}
-        onClose={() => setIsShotModalOpen(false)}
-        onSave={handleSaveShot}
-        lastSite={lastShot?.site || null}
-        currentDoseMg={protocol.currentDoseMg}
-        drugId={protocol.drugId}
-      />
+      <details className={`${PANEL} mt-4`}>
+        <summary className="cursor-pointer rounded-lg text-sm font-bold focus-visible:outline-2 focus-visible:outline-blue-500">افزودنی‌های مرتبط با تغذیه</summary>
+        <ul className="mt-2 divide-y divide-(--sep)">
+          {RELATED_ADDONS.map(addon => (
+            <li key={addon.id}>
+              <Link to={`/addons/${addon.id}`} className="flex min-h-11 items-center gap-2 rounded-lg py-2 text-xs font-semibold hover:text-blue-700 focus-visible:outline-2 focus-visible:outline-blue-500 dark:hover:text-blue-300">
+                <Icon name={addon.icon} size={16} className="shrink-0 text-(--label-2)" />
+                <span className="flex-1">{addon.name}</span>
+                <Icon name="chevronLeft" size={14} className="shrink-0 text-(--label-2)" />
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </details>
+
+      {showShotDialog && (
+        <Glp1LogShotModal isOpen onClose={() => { setShowShotDialog(false); setEditing(null); setPlannedFor(null) }} onSave={saveShot}
+          shot={editing} plannedFor={plannedFor} injections={injections}
+          lastSite={lastShot?.site} currentDoseMg={dose} drugId={activeDrug.id}
+        />
+      )}
     </div>
   )
 }

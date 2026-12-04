@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { useId } from 'react'
 
 /**
  * 3D Photorealistic & Animated Water Vessel SVG
@@ -17,7 +17,7 @@ export default function WaterGlass3dSvg({
   const waterTopY = 110 - waterHeight
 
   // Generate unique IDs for SVG defs to avoid collisions when multiple instances are mounted
-  const idPrefix = 'w3d'
+  const idPrefix = `w3d-${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`
 
   return (
     <svg

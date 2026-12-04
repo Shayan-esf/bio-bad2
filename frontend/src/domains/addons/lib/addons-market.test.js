@@ -26,12 +26,12 @@ describe('Addon market ordering', () => {
   it('sorts by installs and rating when asked', () => {
     const popular = sortAddonsForMarket(BIOPOD_ADDONS, 'popular')
     for (let i = 1; i < popular.length; i += 1) {
-      expect(Number(popular[i - 1].installs)).toBeGreaterThanOrEqual(Number(popular[i].installs))
+      expect(Number(popular[i - 1].installs ?? 0)).toBeGreaterThanOrEqual(Number(popular[i].installs ?? 0))
     }
 
     const rated = sortAddonsForMarket(BIOPOD_ADDONS, 'rating')
     for (let i = 1; i < rated.length; i += 1) {
-      expect(Number(rated[i - 1].rating)).toBeGreaterThanOrEqual(Number(rated[i].rating))
+      expect(Number(rated[i - 1].rating ?? 0)).toBeGreaterThanOrEqual(Number(rated[i].rating ?? 0))
     }
   })
 

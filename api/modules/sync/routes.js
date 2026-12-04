@@ -7,7 +7,7 @@ export function syncRoutes({
   MEDIA, MEDIA_ON, UNREADABLE, WID_KEEP, atomicWrite,
   crypto, forClient, invalidateStateCache, json, notePull,
   readBody, readSession, readStateCached, readStateStrict, records,
-  stampPut, stateFile, text, telegramSync
+  stampPut, stateFile, text, telegramSync, publicUser
 }) {
   return {
     // `rev` is the server's own count of writes to this profile (also stored inside the document as
@@ -25,7 +25,7 @@ export function syncRoutes({
       json(res, 200, { state: forClient(state), rev: state?._rev || 0 });
     },
 
-    // Just the revision: the client asks this every half minute while it is open and on every
+    // The client asks for the revision every half minute while it is open and on every
     // return to the foreground, and fetches the document only when the number moved — a signed-in
     // device is meant to show what the server has, and this is what keeps that cheap.
     // Cheap means the stat cache the reminder tick already uses: parsing a megabytes-long document
@@ -35,7 +35,16 @@ export function syncRoutes({
       const user = readSession(req);
       if (!user) return json(res, 401, { error: 'not signed in' });
       const doc = readStateCached(user.id);
-      json(res, 200, { rev: doc?._rev || 0, ...(doc?._wid ? { wid: doc._wid } : {}) });
+      let coachAccount;
+      if (user.coachId) {
+        const { role, isCoach, coachId } = publicUser(user);
+        coachAccount = { role, isCoach, coachId };
+      }
+      json(res, 200, {
+        rev: doc?._rev || 0,
+        ...(doc?._wid ? { wid: doc._wid } : {}),
+        ...(coachAccount ? { coachAccount } : {}),
+      });
     },
 
     'PUT /api/data': async (req, res) => {

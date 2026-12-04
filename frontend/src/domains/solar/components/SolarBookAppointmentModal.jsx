@@ -1,3 +1,4 @@
+import PersianDateField from '@shared/ui/pickers/PersianDateField.jsx'
 import React, { useState, useMemo } from 'react'
 import Icon from '@shared/ui/Icon.jsx'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
@@ -271,8 +272,7 @@ export default function SolarBookAppointmentModal({
             <label className="mb-1 block text-[11px] font-extrabold text-[var(--label-2)]">
               تاریخ نوبت
             </label>
-            <input
-              type="date"
+            <PersianDateField
               value={date}
               onChange={e => setDate(e.target.value)}
               className="w-full rounded-xl border border-[var(--sep)] bg-[var(--surface-2)] px-2.5 py-2 text-[11.5px] font-black text-[var(--label)] outline-none focus:border-amber-500"

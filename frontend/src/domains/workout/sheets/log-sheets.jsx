@@ -1,3 +1,4 @@
+import PersianDateField from '@shared/ui/pickers/PersianDateField.jsx'
 // Moved verbatim out of src/app/sheets.jsx (P4). Calendar, workout rows and the flows that start, repeat or backfill a session.
 import { useState } from 'react'
 import { useStore } from '@store/core/useStore.js'
@@ -237,7 +238,7 @@ export function LogPastWorkout({ initial, close }) {
     <h3>{t('Log a past workout')}</h3>
     <div className="muted small" style={{ marginBottom: 12 }}>{t('Logged on the usual workout screen, without timers.')}</div>
     <Row icon="calendar" title={t('Date')}>
-      <input type="date" className="timef" value={date} max={today} onChange={e => setDate(e.target.value)} /></Row>
+      <PersianDateField className="timef" value={date} max={today} onChange={e => setDate(e.target.value)} /></Row>
     <Row icon="clock" title={t('Start time')}>
       <input type="time" className="timef" value={time} onChange={e => setTime(e.target.value)} /></Row>
     <Stepper label={t('Duration')} unit={t('min')} value={dur} step={5} min={0} decimal={false} invalid={!(dur >= 1) || dur > MAX_DURATION_MIN} onChange={v => setDur(Math.round(v))} />

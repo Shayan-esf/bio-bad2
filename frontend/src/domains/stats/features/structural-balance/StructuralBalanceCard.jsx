@@ -1,3 +1,4 @@
+import { CardOpenButton } from '@shared/ui';
 import { useMemo } from 'react'
 import { motion } from 'framer-motion'
 import { TEMPLATES, DEFAULT_TEMPLATE_ID } from '../../../workout/lib/progression/structuralBalanceTemplates.js'
@@ -134,16 +135,7 @@ export default function StructuralBalanceCard({ S, nav }) {
             </div>
           </div>
         </div>
-        <button
-          className="card-circle-open-btn"
-          onClick={e => { e.stopPropagation(); nav('/structural-balance') }}
-          aria-label={t('Open')}
-          type="button"
-          title={isFa ? 'باز کردن صفحه تعادل ساختاری' : t('Open')}
-        >
-          <span className="sr-only">{t('Open')}</span>
-          <Icon name={isFa ? 'chevronLeft' : 'chevronRight'} />
-        </button>
+        <CardOpenButton label={t("Open")} onClick={() => nav("/structural-balance")} />
       </div>
 
       {/* 2. Hero Score Metric & Badge Row */}

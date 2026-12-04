@@ -28,7 +28,8 @@ export function summarizeHealthSync(status, sources) {
     const hasData = sourceKey === 'aggs'
       ? Number.isFinite(source?.[valueKey])
       : [source, history].some(payload => payload?.[key]?.some(record =>
-        Number.isFinite(record[valueKey]) && (key !== 'oxygenSaturation' || (record[valueKey] > 0 && record[valueKey] <= 100))))
+        (Number.isFinite(record[valueKey]) || (key === 'hrv' && Number.isFinite(record.sdnn))
+          || (key === 'skinTemperature' && Number.isFinite(record.celsius))) && (key !== 'oxygenSaturation' || (record[valueKey] > 0 && record[valueKey] <= 100))))
     const noPermission = Array.isArray(status.grantedPermissions)
       && !status.grantedPermissions.includes('android.permission.health.READ_' + permission)
     const checks = EXTENDED_FIELDS.includes(key) ? [source, history] : [source]

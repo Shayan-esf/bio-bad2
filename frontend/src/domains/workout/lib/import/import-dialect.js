@@ -65,6 +65,7 @@ const COLUMNS = [
   ['rpe', ['rpe', 'rpe rating']],
   ['rir', ['rir', 'reps in reserve']],
   ['distanceKm', ['distance km']],
+  ['distanceMi', ['distance miles', 'distance mi']],
   ['distanceM', ['distance meters', 'distance m', 'distance metres']],
   ['distance', ['distance']],
   ['distanceUnit', ['distance unit']],

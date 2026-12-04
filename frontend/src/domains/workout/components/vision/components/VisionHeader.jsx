@@ -1,101 +1,52 @@
 import Icon from '@shared/ui/Icon.jsx';
 import { t } from '@shared/lib/i18n/i18n.js';
-import { ICON_BTN } from '../lib/vision-chrome.js';
+
+const action = 'grid size-10 shrink-0 place-items-center rounded-xl border border-white/10 bg-white/5 text-slate-200 hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-sky-400 aria-pressed:border-sky-400/40 aria-pressed:text-sky-300';
 
 export default function VisionHeader({
-  exerciseName,
-  rule,
-  showGuide,
-  onToggleGuide,
-  voiceEnabled,
-  onToggleVoice,
-  onToggleCamera,
-  onClose,
-  currentSet,
-  totalSets,
+  titleId, exerciseName, sets, currentSet, showGuide, feedbackMode, canTrack, isTracking,
+  onToggleGuide, onToggleVoice, onToggleCamera, onClose,
 }) {
   return (
-    <>
-      {/* ── Header ── */}
-      <header className="relative z-10 flex items-center justify-between gap-2 px-4
-        pt-[calc(0.7rem_+_var(--sat,0px))] pb-2.5
-        bg-white/85 dark:bg-slate-900/80 backdrop-blur-xl
-        border-b border-black/[0.06] dark:border-white/[0.07]">
-
-        <div className="flex items-center gap-2.5 min-w-0">
-          {/* Emblem: one saturated element, everything else stays quiet */}
-          <div className="relative shrink-0 grid place-items-center w-10 h-10 rounded-2xl text-white
-            bg-gradient-to-br from-sky-500 via-sky-500 to-cyan-400
-            shadow-lg shadow-sky-500/30">
-            <Icon name="sparkles" size={20} />
-            <span className="absolute -bottom-0.5 -left-0.5 w-3 h-3 rounded-full bg-emerald-400
-              ring-2 ring-white dark:ring-slate-900" />
-          </div>
-
-          <div className="flex flex-col gap-0.5 min-w-0">
-            <span className="inline-flex items-center gap-1.5 text-[9.5px] font-black uppercase tracking-[0.12em]
-              text-sky-600 dark:text-sky-400">
-              AI Vision Coach
-              <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/[0.12] px-1.5 py-px
-                text-[8.5px] font-bold tracking-normal text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300">
-                <span className="w-1 h-1 rounded-full bg-emerald-500 animate-pulse" />
-                LIVE
-              </span>
-            </span>
-            <h2 className="text-[15.5px] font-black leading-tight text-slate-900 dark:text-white truncate">
-              {exerciseName || rule?.name || t('تمرین فعال')}
-            </h2>
+    <header className="shrink-0 border-b border-white/10 bg-linear-to-b from-slate-900 to-slate-950 px-4 pb-3 pt-[calc(0.75rem_+_var(--sat,0px))]">
+      <div className="flex items-center justify-between gap-2">
+        <div className="flex min-w-0 items-center gap-2.5">
+          <span className="grid size-10 shrink-0 place-items-center rounded-2xl bg-sky-500/15 text-sky-300">
+            <Icon name="camera" size={20} />
+          </span>
+          <div className="min-w-0">
+            <p className="text-[11px] font-semibold text-sky-300">{t('مربی تصویری بیوپاد')}</p>
+            <h2 id={titleId} className="truncate text-base font-black leading-snug text-white sm:text-lg">{exerciseName}</h2>
           </div>
         </div>
-
-        <div className="flex items-center gap-1.5 shrink-0">
-          <button type="button" onClick={onToggleGuide}
-            aria-label="راهنمای ساختار حرکت"
-            title="ساختار بیومکانیک و زوایای هدف"
-            className={`w-9 h-9 rounded-xl border flex items-center justify-center cursor-pointer transition-all hover:scale-105
-              ${showGuide
-                ? 'bg-sky-500 text-white border-sky-600 shadow-md shadow-sky-500/25'
-                : 'bg-black/[0.04] border-black/[0.07] text-slate-600 hover:bg-black/[0.07] dark:bg-white/[0.06] dark:border-white/[0.1] dark:text-slate-200'}`}>
-            <Icon name="info" />
-          </button>
-          <button type="button" onClick={onToggleVoice}
-            aria-label={voiceEnabled ? t('قطع صدا') : t('پخش صدا')}
-            aria-pressed={voiceEnabled}
-            className={`w-9 h-9 rounded-xl border flex items-center justify-center cursor-pointer transition-all hover:scale-105
-              ${voiceEnabled
-                ? 'bg-black/[0.04] border-black/[0.07] text-slate-600 hover:bg-black/[0.07] dark:bg-white/[0.06] dark:border-white/[0.1] dark:text-slate-200 dark:hover:bg-white/[0.12]'
-                : 'bg-red-500/10 border-red-500/25 text-red-500 dark:bg-red-500/[0.12] dark:text-red-400'}`}>
-            <Icon name={voiceEnabled ? 'volume2' : 'volumeX'} />
-          </button>
-          <button type="button" onClick={onToggleCamera} aria-label={t('تعویض دوربین')}
-            className={ICON_BTN}>
-            <Icon name="swap" />
-          </button>
-          <button type="button" aria-label={t('بستن')}
-            onClick={onClose}
-            className="w-9 h-9 rounded-xl bg-red-500/10 border border-red-500/25 text-red-500
-              flex items-center justify-center cursor-pointer hover:bg-red-500/20 hover:scale-105 transition-all
-              dark:bg-red-500/[0.15] dark:border-red-500/[0.28] dark:text-red-400 dark:hover:bg-red-500/25">
-            <Icon name="xmark" />
+        <div className="flex shrink-0 items-center gap-1">
+          {canTrack && <>
+            <button type="button" className={action} aria-label={t('راهنمای حرکت')} aria-pressed={showGuide} onClick={onToggleGuide}>
+              <Icon name="info" size={17} />
+            </button>
+            <button type="button" className={action} aria-label={`حالت صدا: ${{ quiet: 'کم‌حرف', coach: 'مربی', mute: 'بی‌صدا' }[feedbackMode]}`} title={`حالت صدا: ${{ quiet: 'کم‌حرف', coach: 'مربی', mute: 'بی‌صدا' }[feedbackMode]}`} aria-pressed={feedbackMode === 'coach'} onClick={onToggleVoice}>
+              <Icon name={feedbackMode !== 'mute' ? 'volume2' : 'volumeX'} size={17} />
+            </button>
+            <button type="button" className={action} aria-label={t('تعویض دوربین')} onClick={onToggleCamera}>
+              <Icon name="swap" size={17} />
+            </button>
+          </>}
+          <button type="button" className={action} aria-label={t('بستن')} onClick={onClose}>
+            <Icon name="xmark" size={18} />
           </button>
         </div>
-      </header>
-
-      {/* Set progress rail: which set of the block is running, readable at a glance */}
-      <div className="relative z-10 flex items-center gap-1.5 px-4 py-1.5
-        bg-white dark:bg-slate-900/80 border-b border-black/[0.05] dark:border-white/[0.06]">
-        {Array.from({ length: totalSets }, (_, i) => (
-          <span key={i}
-            className={`h-1 flex-1 rounded-full transition-all duration-300 ${
-              i < currentSet ? 'bg-emerald-500'
-                : i === currentSet ? 'bg-gradient-to-l from-sky-500 to-cyan-400'
-                : 'bg-slate-900/[0.08] dark:bg-white/10'
-            }`} />
-        ))}
-        <span className="ms-1 shrink-0 text-[10.5px] font-bold tabular-nums text-slate-500 dark:text-slate-400">
-          ست {currentSet + 1}/{totalSets}
-        </span>
       </div>
-    </>
+      {canTrack && (
+        <div className="mt-3 flex items-center gap-3">
+          <span className="shrink-0 text-xs font-bold tabular-nums text-slate-300">ست {currentSet + 1} از {sets.length}</span>
+          <div className="flex flex-1 gap-1" aria-hidden="true">
+            {sets.map((set, index) => <span key={index} className={`h-1 flex-1 rounded-full ${set.done ? 'bg-emerald-400/75' : index === currentSet ? 'bg-sky-400' : 'bg-white/10'}`} />)}
+          </div>
+          {isTracking && <span className="inline-flex shrink-0 items-center gap-1 text-[10px] font-bold text-emerald-300">
+            <span className="size-1.5 rounded-full bg-emerald-400" /> ردیابی فعال
+          </span>}
+        </div>
+      )}
+    </header>
   );
 }

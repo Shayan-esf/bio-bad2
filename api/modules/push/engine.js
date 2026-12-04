@@ -12,6 +12,12 @@ import { excusedOn, nudgeFor, nudgeWindowOpen, toneOf } from '../../nudge.js';
 import { envValue, envNumber } from '../../kernel/config.js';
 import { log } from '../../kernel/log.js';
 import { atomicWrite } from '../../durable.js';
+import { createFcm } from './fcm.js';
+import { DAY, PROMOTION_INTERVAL, announcementMatches, normalizePushPreferences, quietAt } from './policy.js';
+import { createSessionTokens } from '../../kernel/session-token.js';
+import { loadMembershipStore } from '../membership/store.js';
+
+const { sessionVersion } = createSessionTokens({});
 
 export function createPushEngine({
   DATA, ORIGIN, SECURE, db, fs,
@@ -28,6 +34,9 @@ export function createPushEngine({
   catch { vapid = webpush.generateVAPIDKeys(); atomicWrite(vapidFile, JSON.stringify(vapid), 0o600); }
   const VAPID_SUBJECT = envValue('VAPID_SUBJECT', SECURE ? ORIGIN : 'mailto:admin@localhost');
   webpush.setVapidDetails(VAPID_SUBJECT, vapid.publicKey, vapid.privateKey);
+  let sendFcm;
+  try { sendFcm = createFcm(); }
+  catch { log.error('BioPad FCM credentials could not be loaded'); }
 
   /* A push subscription's `endpoint` is a URL this server connects out to, chosen by whoever is
      signed in — so without a check /api/push/* is a request-forgery lever, and the api container
@@ -158,22 +167,68 @@ export function createPushEngine({
   // client re-sends its subscription with its id on every boot, so an id that changed heals there.
   // The wrapper is only the burst accounting below sendPushNow; a throw there must not strand the
   // count, or the pruning it is supposed to flush would never be written.
-  async function sendPush(userId, payload, deviceId) {
+  async function sendPush(userId, payload, deviceId, stillActive = () => true) {
     sendsInFlight++;
-    try { await sendPushNow(userId, payload, deviceId); }
+    try { return await sendPushNow(userId, payload, deviceId, stillActive); }
     finally { sendsInFlight--; schedulePruneSave(); }
   }
 
-  async function sendPushNow(userId, payload, deviceId) {
-    let subs = db.subs.filter(s => s.userId === userId);
-    if (deviceId) subs = subs.filter(s => !s.deviceId || s.deviceId === deviceId);
-    if (!subs.length) return;
+  async function sendPushNow(userId, payload, deviceId, stillActive) {
+    const category = payload.category || (['membership-expiry', 'coach-proposal'].includes(payload.tag) ? 'service' : null);
+    const user = db.users.find(u => u.id === userId);
+    const now = new Date();
+    const promotional = category === 'offers' || category === 'return';
+    const interval = promotional ? PROMOTION_INTERVAL : category === 'announcements' || payload.tag === 'membership-expiry' ? DAY : 0;
+    const budget = promotional ? 'promotion' : payload.tag === 'membership-expiry' ? 'membership' : category;
+    if (interval && (!user || now - (user.pushSent?.[budget] || 0) < interval)) return { eligible: 0, accepted: 0 };
+    if (user?.banned || user?.disabled) return { eligible: 0, accepted: 0 };
+    if (payload.expiresAt && payload.expiresAt <= now.getTime()) return { eligible: 0, accepted: 0 };
+    let quiet = false;
+    let subs = db.subs.filter(s => {
+      if (s.userId !== userId) return false;
+      if (s.platform !== 'android') {
+        return !payload.nativeOnly && !promotional && (!deviceId || !s.deviceId || s.deviceId === deviceId);
+      }
+      if (!sendFcm || !category || !user || s.sessionExpires <= now.getTime() ||
+          s.version !== sessionVersion(user) || (deviceId && s.deviceId !== deviceId)) return false;
+      if (category === 'test') return true;
+      const prefs = normalizePushPreferences(s.prefs);
+      if (prefs[category] !== true) return false;
+      if (category !== 'medication' && quietAt(prefs, now)) { quiet = true; return false; }
+      return true;
+    });
+    if (!subs.length) return { eligible: 0, accepted: 0, quiet };
+    // Discretionary messages go to one eligible installation per account.
+    if (promotional) subs = [subs.sort((a, b) => (b.activeAt || 0) - (a.activeAt || 0))[0]];
+    if (interval) {
+      const previous = user.pushSent;
+      user.pushSent = { ...previous, [budget]: now.getTime(),
+        ...(payload.episode ? { returnEpisode: payload.episode } : {}),
+        ...(payload.membershipEnd ? { membershipEnd: payload.membershipEnd } : {}) };
+      try { saveDb(); }
+      catch {
+        user.pushSent = previous;
+        return { eligible: 0, accepted: 0 };
+      }
+    }
     const body = JSON.stringify(payload);
+    let accepted = 0;
     let dirty = false;
     let next = 0;
     const worker = async () => {
       while (next < subs.length) {
         const sub = subs[next++];
+        if (sub.platform === 'android') {
+          await acquireSendSlot();
+          try {
+            if (!db.subs.includes(sub) || !stillActive()) continue;
+            if (await sendFcm(sub, payload, category)) accepted++;
+          } catch (e) {
+            log.error('native push send failed', userId, e.message);
+            if (e.deadToken) { db.subs = db.subs.filter(s => s !== sub); dirty = true; }
+          } finally { releaseSendSlot(); }
+          continue;
+        }
         // Re-judged before every send: PUSH_AGENT never sees a literal address, so an endpoint
         // that is private (however it got into db.json) is dropped here rather than connected to.
         const bad = pushEndpointError(sub.endpoint);
@@ -190,8 +245,11 @@ export function createPushEngine({
         try {
           await acquireSendSlot();
           try {
+            if (!stillActive() || (category === 'medication' &&
+                (!db.subs.includes(sub) || payload.expiresAt <= Date.now()))) continue;
             await webpush.sendNotification({ endpoint: sub.endpoint, keys: sub.keys }, body,
-              { urgency: 'high', timeout: PUSH_TIMEOUT_MS, agent: PUSH_AGENT });
+              { urgency: 'high', ...(payload.expiresAt ? { TTL: Math.max(0, Math.floor((payload.expiresAt - Date.now()) / 1000)) } : {}), timeout: PUSH_TIMEOUT_MS, agent: PUSH_AGENT });
+            accepted++;
           } finally { releaseSendSlot(); }
         } catch (e) {
           log.error('push send failed', userId, e.statusCode, e.body || e.message);
@@ -207,6 +265,7 @@ export function createPushEngine({
     };
     await Promise.all(Array.from({ length: Math.min(PUSH_CONCURRENCY, subs.length) }, worker));
     if (dirty) prunePending = true;
+    return { eligible: subs.length, accepted };
   }
 
   /* Pruning dead subscriptions is bookkeeping, not the send. Most callers do not await sendPush at
@@ -312,7 +371,7 @@ export function createPushEngine({
        of every subscription of every other profile, which at 500 profiles × 500 subscriptions
        measured 5.3 ms of the 10 s tick doing nothing but re-answering the same question. */
     const subscribed = new Set();
-    for (const s of db.subs) subscribed.add(s.userId);
+    for (const s of db.subs) if (s.platform !== 'android') subscribed.add(s.userId);
     let marked = false;
     for (const user of db.users) {
       if (!subscribed.has(user.id)) continue;
@@ -352,8 +411,107 @@ export function createPushEngine({
   // interval could sit on your target minute for up to 59s before noticing. 10s caps that at ~9s.
   }, REMINDER_TICK_MS).unref();
 
+  const membershipChecked = new Map();
+  function membershipTick(user, tz, now) {
+    const local = userNow(tz);
+    if (!local || local.hhmm < '09:00' || local.hhmm >= '12:00' ||
+        membershipChecked.get(user.id) === local.date) return;
+    membershipChecked.set(user.id, local.date);
+    const membership = loadMembershipStore(user.id)?.membership;
+    const end = membership?.endDate;
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(end || '') || user.pushSent?.membershipEnd === end) return;
+    const days = (Date.parse(end) - Date.parse(local.date)) / DAY;
+    if (!(days >= 0 && days <= 3)) return;
+    sendPush(user.id, {
+      title: 'Gym membership renewal',
+      body: days ? 'Your gym pass expires within three days.' : 'Your gym pass expires today.',
+      fa: { title: 'تمدید عضویت باشگاه', body: days ? 'تا پایان اعتبار عضویت باشگاه سه روز یا کمتر باقی مانده.' : 'اعتبار عضویت باشگاه امروز به پایان می‌رسد.' },
+      category: 'service', tag: 'membership-expiry', membershipEnd: end,
+      nativeOnly: true, url: '#/membership', expiresAt: now + 60 * 60 * 1000,
+    }).then(result => {
+      if (!result.eligible) membershipChecked.delete(user.id);
+    }).catch(e => log.error('membership push', user.id, e.message));
+  }
+
+  if (sendFcm) setInterval(() => {
+    const now = Date.now();
+    const users = new Map(db.users.map(user => [user.id, user]));
+    const devices = new Map();
+    for (const sub of db.subs) {
+      if (sub.platform !== 'android' || sub.sessionExpires <= now) continue;
+      const current = devices.get(sub.userId);
+      if (!current || sub.activeAt > current.activeAt) devices.set(sub.userId, sub);
+    }
+    for (const [uid, sub] of devices) {
+      const user = users.get(uid);
+      if (!user || user.disabled) continue;
+      if (sub.prefs?.service) {
+        try { membershipTick(user, sub.prefs.tz, now); }
+        catch (e) { log.error('membership reminder tick', uid, e.message); }
+      }
+      const lastSeen = user?.lastSeen;
+      if (!lastSeen || now - lastSeen < PROMOTION_INTERVAL || now - lastSeen > 30 * DAY ||
+          (user.pushSent?.returnEpisode || 0) >= lastSeen || livePresence(uid)) continue;
+      if (!sub.prefs?.return) continue;
+      let planned = false;
+      try {
+        const date = userNow(sub.prefs.tz)?.date;
+        planned = Boolean(date && effectiveRoutineId(readStateCached(uid) || {}, date));
+      } catch (error) {
+        log.error('Push return plan', error.message);
+      }
+      sendPush(uid, {
+        title: 'Pick up with BioPad',
+        body: planned ? 'Your training plan is ready. Open it to continue.' : 'Open Today to see your next steps.',
+        fa: { title: 'دوباره با بیوپاد شروع کن', body: planned ? 'از صفحه برنامه تمرینی ادامه بده.' : 'صفحه امروز و قدم بعدی‌ات را ببین.' },
+        tag: 'return-to-biopad', category: 'return', nativeOnly: true, url: planned ? '#/plan' : '#/home', episode: lastSeen,
+      }).catch(e => log.error('return push', uid, e.message));
+    }
+  }, 15 * 60 * 1000).unref();
+
+  let checkingCampaigns = false;
+  setInterval(async () => {
+    if (checkingCampaigns || !db.pushCampaigns) return;
+    checkingCampaigns = true;
+    try {
+      const now = Date.now();
+      for (const [id, job] of Object.entries(db.pushCampaigns)) {
+        const row = (db.announcements || []).find(item => item.id === id);
+        if (!row || !row.active || now >= job.expires) {
+          if (row) row.pushState = 'finished';
+          delete db.pushCampaigns[id];
+          saveDb();
+          continue;
+        }
+        if (job.scheduled > now) continue;
+        const batch = job.pending.slice(0, 16);
+        const results = await Promise.allSettled(batch.map(async uid => {
+          const user = db.users.find(u => u.id === uid);
+          if (!user || !announcementMatches(db, row.targetAudience, user,
+            row.targetAudience === 'all' ? null : readStateCached(uid))) return null;
+          return sendPush(uid, {
+          title: row.title, body: row.content.slice(0, 140), tag: 'announcement-' + id,
+          category: job.category, url: '#/notifications', expiresAt: job.expires,
+          });
+        }));
+        if (db.pushCampaigns[id] !== job) continue;
+        const deferred = batch.filter((uid, index) => results[index].value?.quiet);
+        job.pending = [...job.pending.slice(batch.length), ...deferred];
+        if (job.pending.length === deferred.length) job.scheduled = now + 60000;
+        row.pushAccepted = (row.pushAccepted || 0) + results.filter(r => r.value?.accepted > 0).length;
+        if (!job.pending.length) {
+          row.pushState = 'finished';
+          delete db.pushCampaigns[id];
+        }
+        saveDb();
+      }
+    } catch (error) {
+      log.error('Push campaign queue', error.message);
+    } finally { checkingCampaigns = false; }
+  }, 10000).unref();
+
   return {
     vapid, MAX_SUBS_PER_USER, pushEndpointError, sendPush, scheduleRestTimer,
-    cancelRestTimer, deviceIdOf, userNow
+    cancelRestTimer, deviceIdOf, userNow, nativePushConfigured: () => Boolean(sendFcm)
   };
 }

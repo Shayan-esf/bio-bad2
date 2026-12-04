@@ -60,15 +60,18 @@ export function useCoachTrainees() {
 
   // Fetch coach list for ghost switcher and active coach resolution
   useEffect(() => {
-    const fetchUrl = user?.admin ? '/api/admin/coaches' : '/api/coaches'
+    if (!user?.admin && !isCoach) return
+    let active = true
+    const fetchUrl = user?.admin ? '/api/admin/coaches' : '/api/coaches?mine=1'
     api(fetchUrl)
       .then(res => {
-        if (Array.isArray(res?.coaches) && res.coaches.length > 0) {
+        if (active && Array.isArray(res?.coaches)) {
           setAvailableCoaches(res.coaches)
         }
       })
       .catch(() => {})
-  }, [user?.admin, ghostCoach])
+    return () => { active = false }
+  }, [user?.admin, user?.id, user?.coachId, isCoach, ghostCoach])
 
   // Resolve current active coach profile
   const activeCoach = useMemo(() => {

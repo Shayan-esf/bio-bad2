@@ -33,7 +33,7 @@ export default function DailyNoteReflectionSection({
       {/* Header */}
       <div className="flex items-center justify-between gap-2.5">
         <div className="flex items-center gap-2.5 min-w-0">
-          <CardIcon name="note" tone="purple" size="md" />
+          <CardIcon name="note" tone="blue" size="md" />
           <div className="min-w-0">
             <h3 className="text-sm font-black text-[var(--label)] m-0 truncate">
               {isFa ? '۵. یادداشت و تجربیات روز' : t('5. Personal Notes')}
@@ -82,7 +82,7 @@ export default function DailyNoteReflectionSection({
           type="button"
           onClick={onSave}
           disabled={isSaving}
-          className="btn primary !h-10 !px-5 !rounded-xl !text-xs !font-black flex items-center justify-center gap-2 cursor-pointer shadow-sm shadow-purple-600/20 active:scale-95 transition-all"
+          className="btn primary !h-10 !px-5 !rounded-xl !text-xs !font-black flex items-center justify-center gap-2 cursor-pointer shadow-sm shadow-blue-600/20 active:scale-95 transition-all"
         >
           <Icon name="check" style={{ fontSize: 14 }} />
           <span>{isSaving ? (isFa ? 'در حال ذخیره...' : 'Saving...') : (isFa ? 'ذخیره و همگام‌سازی با سرور' : t('Save & Sync'))}</span>
@@ -92,7 +92,7 @@ export default function DailyNoteReflectionSection({
           <button
             type="button"
             onClick={onClear}
-            className="px-3 py-2 rounded-xl text-xs font-bold text-rose-500 hover:bg-rose-500/10 border border-rose-500/20 transition-all cursor-pointer active:scale-95 shrink-0"
+            className="px-3 py-2 rounded-xl text-xs font-bold text-blue-700 dark:text-blue-300 hover:bg-blue-500/10 border border-blue-500/20 transition-all cursor-pointer active:scale-95 shrink-0"
             title={isFa ? 'حذف یادداشت این روز' : t('Clear note')}
           >
             {isFa ? 'حذف این روز' : t('Clear')}

@@ -1,7 +1,9 @@
 import { Suspense, lazy, useEffect, useLayoutEffect, useRef } from 'react'
 import { HashRouter, useNavigate, useLocation, useNavigationType, Navigate } from 'react-router-dom'
 import { useStore } from '@store/core/useStore.js'
-import { setWeightDecimals } from '@shared/lib/i18n/format.js'
+import { effectiveRoutineIds } from '@domains/workout/lib/history/history.js'
+import { useUI } from '@store/ui/useUI.js'
+import { todayISO, setWeightDecimals } from '@shared/lib/i18n/format.js'
 import { setLang, useLang, baseLang } from '@shared/lib/i18n/i18n.js'
 import { effectiveLang } from '@shared/lib/i18n/default-lang.js'
 import { setPlayOnSilent, setVibrate, setAlarmBuzzer } from './lib/sound.js'
@@ -13,10 +15,11 @@ import { installViewportGuard } from './lib/viewport-guard.js'
 import { installChipDrag } from './lib/hchips.js'
 import { installTabSwipe } from './lib/tab-swipe.js'
 import { syncPushSubscription } from './lib/push.js'
-import { MOBILE } from './lib/mobile.js'
+import { MOBILE, snoozeWorkoutReminder, syncReminder } from './lib/mobile.js'
+import { AndroidPush, isAndroidPush, notificationRoute, reportAndroidPush, syncAndroidPush, uploadPushReceipts } from './lib/android-push.js'
 import { loadServerExercises } from '@domains/exercises/lib/exercises.js'
 import { loadSampleGym } from '@domains/membership/lib/sample-gym.js'
-import { exitWorkoutEdit, startFlow } from './sheets.jsx'
+import { beginWorkout, exitWorkoutEdit, startFlow } from './sheets.jsx'
 import BrandLoadingScreen from '@shared/ui/BrandLoadingScreen.jsx'
 import TabBar from './components/TabBar.jsx'
 import ErrorBoundary from './components/ErrorBoundary.jsx'
@@ -102,6 +105,64 @@ function Shell() {
     if (MOBILE || !user || !ready) return
     syncPushSubscription().catch(() => {})
   }, [user?.id, ready])
+  const androidPrefs = JSON.stringify(S.androidPush || {})
+  useEffect(() => {
+    if (!MOBILE || !ready || !isAndroidPush()) return
+    const sync = () => syncAndroidPush(user?.id, JSON.parse(androidPrefs), baseLang(lang) === 'fa')
+    sync()
+    const resume = () => { if (document.visibilityState === 'visible') sync() }
+    document.addEventListener('visibilitychange', resume)
+    return () => document.removeEventListener('visibilitychange', resume)
+  }, [ready, user?.id, androidPrefs, lang])
+  useEffect(() => {
+    if (!MOBILE || !ready || !user || !isAndroidPush()) return
+    let active = true
+    const openRoute = value => {
+      const route = notificationRoute(value)
+      if (active && route) navigate(route)
+    }
+    const takePush = () => AndroidPush.takeRoute({ account: String(user.id) }).then(({ route }) => {
+      if (!active) return
+      openRoute(route)
+      void uploadPushReceipts(user.id)
+    }).catch(() => {})
+    const onVisible = () => { if (!document.hidden && active) void uploadPushReceipts(user.id) }
+    document.addEventListener('visibilitychange', onVisible)
+    const handleLocal = async ({ notification, actionId }) => {
+      if (!active) return
+      const extra = notification?.extra
+      const date = extra?.workoutDate
+      if (!date) return openRoute(extra?.route)
+      const tag = 'workout-' + date
+      const S = useStore.getState().S
+      const planned = date === todayISO() && !S.active && !S.workouts?.some(w => w?.d === date)
+        ? effectiveRoutineIds(S, date) : []
+      const events = [{ tag, event: 'opened' }]
+      if (actionId === 'workout-open' && planned.length) {
+        beginWorkout(planned)
+        if (useStore.getState().S.active) events.push({ tag, event: 'started' })
+      } else if (actionId === 'workout-snooze' && planned.length && S.reminder?.on) {
+        const ok = snoozeWorkoutReminder(S) && await syncReminder(S)
+        if (ok) events.push({ tag, event: 'snoozed' })
+        const fa = baseLang(document.documentElement.lang) === 'fa'
+        useUI.getState().toast(fa
+          ? (ok ? 'یادآوری تا ۳۰ دقیقه عقب افتاد.' : 'یادآوری در این ساعت قابل زمان‌بندی نیست.')
+          : (ok ? 'Reminder postponed for 30 minutes.' : 'The reminder cannot be scheduled at this time.'))
+      } else navigate(S.active ? '/workout' : '/home')
+      void reportAndroidPush(events)
+    }
+    const pushListener = AndroidPush.addListener('notificationTap', takePush).catch(() => null)
+    const localListener = import('@capacitor/local-notifications').then(({ LocalNotifications }) =>
+      LocalNotifications.addListener('localNotificationActionPerformed', handleLocal)
+    ).catch(() => null)
+    takePush()
+    return () => {
+      active = false
+      document.removeEventListener('visibilitychange', onVisible)
+      pushListener.then(handle => handle?.remove()).catch(() => {})
+      localListener.then(handle => handle?.remove()).catch(() => {})
+    }
+  }, [ready, user?.id, navigate])
   // Opened from a device-link QR code (#95): once boot knows who is here, the sheet that redeems
   // it opens by itself — over the sign-in screen, or over the app for a guest or a signed-in
   // browser. Once per visit; closed, the code stays for the sign-in screen's own button.

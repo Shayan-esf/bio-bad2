@@ -160,9 +160,9 @@ export default function HeartRateDetailsView() {
     const resting = rhrData?.records?.filter(readingForDay).at(-1)
     const hrv = hrvData?.records?.filter(readingForDay).at(-1)
     const restingBpm = resting?.bpm ?? resting?.restingHeartRate ?? null
-    const values = (hrvData?.records ?? []).map(record => Number(record.rmssd)).filter(value => value > 0)
+    const values = (hrvData?.records ?? []).map(record => Number(record.rmssd ?? record.sdnn)).filter(value => value > 0)
     const baselineHrv = values.length ? Math.round(values.reduce((total, value) => total + value, 0) / values.length) : null
-    const hrvMs = hrv?.rmssd ?? hrv?.hrvRmssd ?? null
+    const hrvMs = hrv?.rmssd ?? hrv?.sdnn ?? hrv?.hrvRmssd ?? null
     const hasData = cur != null || restingBpm != null || hrvMs != null
 
     let computedSamples = []
@@ -359,9 +359,10 @@ export default function HeartRateDetailsView() {
         <HrvTrendCard
           baselineMs={baselineHrv}
           telemetryRecords={hrvRecords}
+          method={hrvRecords.some(record => record.sdnn != null) ? 'SDNN' : 'RMSSD'}
           selectedDate={currentIso}
           sample={effectiveMode === 'sample'}
-          hasData={effectiveMode === 'sample' || hrvRecords.some(record => record.rmssd > 0)}
+          hasData={effectiveMode === 'sample' || hrvRecords.some(record => (record.rmssd ?? record.sdnn) > 0)}
           onInsightTap={() => nav('/assistant')}
         />
 
@@ -378,7 +379,7 @@ export default function HeartRateDetailsView() {
         {effectiveMode === 'live' && <>
           <HealthConnectReadings key={currentIso} isFa={isFa} records={hrData?.records} fields={ [['bpm', '', '', 'bpm']] } />
           <HealthConnectReadings key={currentIso + '-rest'} isFa={isFa} title={isFa ? 'نمونه‌های ضربان استراحت' : 'Resting heart rate readings'} records={rhrRecords} fields={ [['bpm', '', '', 'bpm']] } />
-          <HealthConnectReadings key={currentIso + '-hrv'} isFa={isFa} title={isFa ? 'نمونه‌های HRV' : 'HRV readings'} records={hrvRecords} fields={ [['rmssd', '', '', 'ms']] } />
+          <HealthConnectReadings key={currentIso + '-hrv'} isFa={isFa} title={isFa ? 'نمونه‌های HRV' : 'HRV readings'} records={hrvRecords} fields={ [['rmssd', 'RMSSD', 'RMSSD', 'ms'], ['sdnn', 'SDNN', 'SDNN', 'ms']] } />
         </>}
 
         {/* G. Educational & Science Guide Card */}
@@ -394,6 +395,7 @@ export default function HeartRateDetailsView() {
         minBpm={minBpm}
         maxBpm={maxBpm}
         hrvMs={hrvMs}
+        hrvMethod={hrvRecords.some(record => record.sdnn != null) ? 'SDNN' : 'RMSSD'}
         onCopySuccess={() =>
           toast(isFa ? 'گزارش قلبی در حافظه کپی شد' : 'Cardio report copied to clipboard')
         }

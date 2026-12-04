@@ -275,7 +275,7 @@ export default function AddonDetailView() {
             {addon.tagline}
           </p>
 
-          <div className="mt-3.5 grid grid-cols-3 gap-2">
+          {addon.installs != null && addon.rating != null && addon.retention != null && <div className="mt-3.5 grid grid-cols-3 gap-2">
             <Stat
               icon="download"
               value={formatInstalls(addon.installs, isFa)}
@@ -293,7 +293,7 @@ export default function AddonDetailView() {
               label={isFa ? 'ماندگاری' : 'Retention'}
               accent="#10B981"
             />
-          </div>
+          </div>}
         </div>
       </section>
 

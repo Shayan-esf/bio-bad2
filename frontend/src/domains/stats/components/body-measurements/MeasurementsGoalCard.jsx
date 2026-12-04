@@ -82,7 +82,7 @@ export default function MeasurementsGoalCard({ onSelectMetric }) {
         key: 'bodyFat',
         label: isFa ? 'درصد چربی' : 'Body fat',
         icon: 'gauge',
-        color: 'mint',
+        color: 'purple',
         curDisplay,
         targetDisplay: targetBfp,
         res,
@@ -96,11 +96,11 @@ export default function MeasurementsGoalCard({ onSelectMetric }) {
   if (!items.length) {
     return (
       <div
-        className="rounded-[22px] p-3.5 sm:p-4 bg-[var(--surface)] border border-dashed border-amber-500/25 flex items-center justify-between gap-3 mb-4"
+        className="rounded-[22px] p-3.5 sm:p-4 bg-[var(--surface)] border border-dashed border-purple-500/25 flex items-center justify-between gap-3 mb-4"
         dir="rtl"
       >
         <div className="flex items-center gap-2.5">
-          <CardIcon name="ruler" tone="amber" size="xs" />
+          <CardIcon name="ruler" tone="purple" size="xs" />
           <div className="text-xs">
             <span className="font-bold text-[var(--label)]">تعیین اهداف سایز و دور کمر</span>
             <p className="text-[10.5px] text-[var(--label-3)] mt-0.5">
@@ -112,7 +112,7 @@ export default function MeasurementsGoalCard({ onSelectMetric }) {
         <button
           type="button"
           onClick={() => goalHubSheet({ initialTab: 'measurements' })}
-          className="px-3 py-1.5 rounded-xl text-xs font-bold text-amber-600 dark:text-amber-400 bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/20 transition-all shrink-0 active:scale-95"
+          className="px-3 py-1.5 rounded-xl text-xs font-bold text-purple-600 dark:text-purple-400 bg-purple-500/10 hover:bg-purple-500/20 border border-purple-500/20 transition-all shrink-0 active:scale-95"
         >
           تنظیم هدف سایز
         </button>
@@ -124,12 +124,12 @@ export default function MeasurementsGoalCard({ onSelectMetric }) {
     <motion.div
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
-      className="rounded-[24px] p-4 bg-gradient-to-br from-amber-500/[0.06] via-[var(--surface)] to-[var(--surface)] border border-amber-500/20 dark:border-amber-400/20 shadow-xs mb-4"
+      className="rounded-[24px] p-4 bg-gradient-to-br from-purple-500/[0.06] via-[var(--surface)] to-[var(--surface)] border border-purple-500/20 dark:border-purple-400/20 shadow-xs mb-4"
       dir="rtl"
     >
       <div className="flex items-center justify-between gap-3 mb-3">
         <div className="flex items-center gap-2">
-          <CardIcon name="trophy" tone="amber" size="xs" />
+          <CardIcon name="trophy" tone="purple" size="xs" />
           <h3 className="text-xs sm:text-sm font-black text-[var(--label)] leading-none">
             اهداف سایز و ترکیب بدنی
           </h3>
@@ -138,7 +138,7 @@ export default function MeasurementsGoalCard({ onSelectMetric }) {
         <button
           type="button"
           onClick={() => goalHubSheet({ initialTab: 'measurements' })}
-          className="px-2.5 py-1 rounded-xl text-[11px] font-bold text-amber-600 dark:text-amber-400 bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/20 transition-all flex items-center gap-1 active:scale-95"
+          className="px-2.5 py-1 rounded-xl text-[11px] font-bold text-purple-600 dark:text-purple-400 bg-purple-500/10 hover:bg-purple-500/20 border border-purple-500/20 transition-all flex items-center gap-1 active:scale-95"
         >
           <Icon name="edit" size={12} />
           <span>تغییر اهداف</span>
@@ -150,7 +150,7 @@ export default function MeasurementsGoalCard({ onSelectMetric }) {
           <div
             key={it.key}
             onClick={() => onSelectMetric?.(it.key)}
-            className="p-2.5 rounded-xl bg-[var(--surface-sunken)] border border-black/5 dark:border-white/5 cursor-pointer hover:border-amber-500/30 transition-all"
+            className="p-2.5 rounded-xl bg-[var(--surface-sunken)] border border-black/5 dark:border-white/5 cursor-pointer hover:border-purple-500/30 transition-all"
           >
             <div className="flex items-center justify-between text-[11px] font-bold text-[var(--label)] mb-1">
               <span>{it.label}</span>
@@ -166,8 +166,8 @@ export default function MeasurementsGoalCard({ onSelectMetric }) {
               <span
                 className={`text-[10px] font-bold ${
                   it.res.achieved
-                    ? 'text-emerald-600 dark:text-emerald-400'
-                    : 'text-amber-600 dark:text-amber-400'
+                    ? 'text-purple-600 dark:text-purple-400'
+                    : 'text-purple-600 dark:text-purple-400'
                 }`}
               >
                 {it.res.achieved

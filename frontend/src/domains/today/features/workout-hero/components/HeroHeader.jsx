@@ -1,7 +1,7 @@
 import { t } from '@shared/lib/i18n/i18n.js'
 import { todayISO } from '@shared/lib/i18n/format.js'
 import { dayOverrideSheet } from '@app/sheets.jsx'
-import Icon from '@shared/ui/Icon.jsx'
+import { CardOpenButton } from '@shared/ui'
 import CardIcon from '@shared/ui/CardIcon.jsx'
 import HeroStatusPill from './HeroStatusPill.jsx'
 
@@ -25,15 +25,17 @@ export default function HeroHeader({
         <CardIcon name={iconName} tone={colorKey} size="md" />
 
         <div className="min-w-0 text-start">
-          <HeroStatusPill
-            isFa={isFa}
-            isActive={isActive}
-            isDone={isDone}
-            hasPlanned={hasPlanned}
-            isSubstituted={isSubstituted}
-            isWeekComplete={isWeekComplete}
-            stateTheme={stateTheme}
-          />
+          {!isActive && (
+            <HeroStatusPill
+              isFa={isFa}
+              isActive={isActive}
+              isDone={isDone}
+              hasPlanned={hasPlanned}
+              isSubstituted={isSubstituted}
+              isWeekComplete={isWeekComplete}
+              stateTheme={stateTheme}
+            />
+          )}
 
           <h3 className="m-0 line-clamp-2 text-sm font-extrabold leading-tight text-[var(--label)] sm:text-base">
             {isWeekComplete
@@ -57,15 +59,14 @@ export default function HeroHeader({
       </div>
 
       {/* Quick Edit/Change Plan Button */}
-      <button
-        type="button"
+      <CardOpenButton
+        size="sm"
+        iconName="pencil"
+        iconSize={15}
+        label={t('Edit')}
         onClick={() => dayOverrideSheet(todayISO())}
-        className="shrink-0 w-8 h-8 rounded-xl bg-[var(--surface-2)] hover:bg-[var(--surface-3)] border border-black/8 dark:border-white/8 text-[var(--label-2)] hover:text-[var(--label)] flex items-center justify-center transition-all active:scale-95 cursor-pointer shadow-2xs"
-        title={isFa ? 'تغییر یا تنظیم برنامه امروز' : t('Edit')}
-        aria-label={t('Edit')}
-      >
-        <Icon name="pencil" style={{ fontSize: 13 }} />
-      </button>
+        className="shrink-0"
+      />
     </div>
   )
 }

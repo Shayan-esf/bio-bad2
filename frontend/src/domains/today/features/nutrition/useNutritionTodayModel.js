@@ -7,7 +7,7 @@ import {
   MEDICAL_SUPPLEMENTS_CATALOG,
 } from '../../../nutrition/lib/nutrition/nutrition.js'
 
-export function useNutritionTodayModel({ S, iso }) {
+export function useNutritionTodayModel({ S, iso, hideSupplements = false }) {
   const isFa = baseLang(getLang()) === 'fa'
 
   const targets = S?.nutrition?.targets || {}
@@ -55,7 +55,7 @@ export function useNutritionTodayModel({ S, iso }) {
 
   // User preference: default false, enabled via NutritionSettingsSection OR auto-shown if active supplements exist
   const showVitamins = Boolean(targets.showVitaminsInTodayCard)
-  const showSupplementsTile = allActiveSupplements.length > 0 || Boolean(targets.showMedicalInTodayCard)
+  const showSupplementsTile = !hideSupplements && (allActiveSupplements.length > 0 || Boolean(targets.showMedicalInTodayCard))
 
   const dayLog = useMemo(() => getNutritionDayLog(S, iso), [S?.nutrition?.logs, iso])
   const proteinConsumed = Math.round(dayLog.protein || 0)

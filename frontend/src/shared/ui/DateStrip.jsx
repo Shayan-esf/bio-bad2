@@ -159,6 +159,8 @@ export default function DateStrip({
   icon = 'calendar',
   className = '',
   renderDayIndicator,
+  showBiofeedback = true,
+  disableFutureDates = false,
 }) {
   const selectedIso = propSelectedIso || selectedDate
   const onSelectIso = propOnSelectIso || onDateSelect || (() => {})
@@ -196,7 +198,7 @@ export default function DateStrip({
       d.setDate(weekStart.getDate() + i)
       const iso = isoOf(d)
       const note = dayNoteOf(S, iso)
-      const dayTone = getDayBiofeedbackTone(note)
+      const dayTone = showBiofeedback ? getDayBiofeedbackTone(note) : null
 
       const weekday = getWeekdayLabels(d, getLang())
       let dayNumber = ''
@@ -243,7 +245,7 @@ export default function DateStrip({
     const containsToday = days.some(d => d.isToday)
 
     return { days, rangeLabel, containsToday }
-  }, [anchorDate, isFa, S, effectiveIso, today])
+  }, [anchorDate, isFa, S, effectiveIso, today, showBiofeedback])
 
   // Shift week backwards/forwards
   const handleShiftWeek = delta => {
@@ -323,8 +325,10 @@ export default function DateStrip({
                 <button
                   key={day.iso}
                   type="button"
-                  onClick={() => onSelectIso(day.iso)}
-                  className={`relative flex flex-col items-center justify-between p-1 sm:p-2 rounded-xl transition-all cursor-pointer select-none active:scale-95 border ${
+                  disabled={disableFutureDates && day.isFuture}
+                  aria-pressed={isSelected}
+                  onClick={() => !day.isFuture || !disableFutureDates ? onSelectIso(day.iso) : undefined}
+                  className={`relative flex flex-col items-center justify-between p-1 sm:p-2 rounded-xl transition-all ${disableFutureDates && day.isFuture ? 'cursor-not-allowed opacity-45' : 'cursor-pointer active:scale-95'} select-none border ${
                     isSelected
                       ? `${theme.activeBg} ${theme.activeText} ${theme.activeBorder} ${theme.activeShadow} shadow-sm font-black`
                       : day.isToday
@@ -406,6 +410,7 @@ export default function DateStrip({
         selectedIso={effectiveIso}
         onSelectIso={onSelectIso}
         S={S}
+        showBiofeedback={showBiofeedback}
         tone={theme.tone}
         icon={icon}
         title={title}

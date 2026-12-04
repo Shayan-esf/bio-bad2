@@ -276,16 +276,20 @@ export default function Heatmap({ S, onDay, compact = false, metric: selectedMet
         </div>
       </div>}
 
-      <div className={compact ? 'mt-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-2' : ''}>
+      <div className={compact ? 'mt-3 flex min-w-0 flex-nowrap items-center justify-between gap-2' : ''}>
         {compact && (footerAction ?? metricControl)}
-        <div className={compact ? 'hm-legend !mt-0' : 'hm-legend'}>
-        {t(metric === 'vol' ? 'Less volume' : 'Less time')}{' '}
-        <div className="hm-c l0" />
-        <div className="hm-c l1" />
-        <div className="hm-c l2" />
-        <div className="hm-c l3" />
-        <div className="hm-c l4" />{' '}
-        {t(metric === 'vol' ? 'More volume' : 'More time')}
+        <div
+          className={compact ? 'hm-legend !mt-0 shrink-0 !gap-1 whitespace-nowrap' : 'hm-legend'}
+          role="group"
+          aria-label={t(metric === 'vol' ? 'Volume' : 'Time')}
+        >
+          <span>{t(compact ? 'Less' : (metric === 'vol' ? 'Less volume' : 'Less time'))}</span>
+          <div className="hm-c l0" aria-hidden="true" />
+          <div className="hm-c l1" aria-hidden="true" />
+          <div className="hm-c l2" aria-hidden="true" />
+          <div className="hm-c l3" aria-hidden="true" />
+          <div className="hm-c l4" aria-hidden="true" />
+          <span>{t(compact ? 'More' : (metric === 'vol' ? 'More volume' : 'More time'))}</span>
         </div>
       </div>
       {!compact && <div className="hm-caption">{t('Tap any day to inspect and view details')}</div>}

@@ -8,7 +8,7 @@ import { nextPrescription } from '../../../domains/workout/lib/progression/progr
 import { buildCombinedEntries } from '../../../domains/workout/lib/session-merge.js'
 import { buildCompletedWorkout } from '../../../domains/workout/lib/finish-workout.js'
 import { isWarmupRow } from '../../../domains/workout/lib/workout-model.js'
-import { exerciseDetailSheet, finishWorkout, finishWorkoutSheet } from '../../../app/sheets.jsx'
+import { finishWorkout, finishWorkoutSheet } from '../../../app/sheets.jsx'
 
 // A menu's actions in order, whether it came as one list or in groups (menuSheet `sections`).
 const menuItemsOf = menu => (menu.sections ? menu.sections.flatMap(g => g.items || []) : menu.items || []).filter(Boolean)
@@ -3367,14 +3367,14 @@ describe('the workout screen chrome (v1.3.11)', () => {
   const click = async el => { await act(async () => { el.dispatchEvent(new dom.Event('click', { bubbles: true })) }) }
   const openMore = () => click(container.querySelector('button[aria-label="More"]'))
 
-  it('has a labelled Finish pill and a ⌄ that leaves the screen with the session still running', async () => {
+  it('finishes from the bottom controls and minimizes with the session still running', async () => {
     await mount([exercise('plain-bench', [false])])
-    const pill = container.querySelector('.whdr-finish')
-    expect(pill.textContent).toBe('Finish')
+    const finish = container.querySelector('.workout-ctrl-card > .btn-workout-finish')
+    expect(finish.textContent).toContain('Finish workout early')
+    expect(container.querySelector('.whdr').textContent).not.toContain('Finish')
     expect(container.querySelector('button[aria-label="Discard"]')).toBeNull()
-    // the pill opens the Finish sheet, whose Discard is the screen's own (with its confirm)
     finishWorkoutSheet.mockClear()
-    await click(pill)
+    await click(finish)
     expect(finishWorkoutSheet).toHaveBeenCalledOnce()
     finishWorkoutSheet.mock.calls[0][0].onDiscard()
     expect(mocks.confirmSheet.mock.calls.at(-1)[0].title).toBe('Discard workout?')
@@ -3383,13 +3383,13 @@ describe('the workout screen chrome (v1.3.11)', () => {
     expect(mocks.S.active).not.toBeNull()
   })
 
-  it('says Save in the editor of a saved workout, and keeps its close button', async () => {
+  it('saves from the bottom controls in the workout editor and keeps its close button', async () => {
     await mount([exercise('plain-bench', [true])], 0, { active: { editingWorkoutId: 'saved' } })
-    const pill = container.querySelector('.whdr-finish')
-    expect(pill.textContent).toBe('Save')
-    expect(pill.getAttribute('aria-label')).toBe('Save changes')
+    const save = container.querySelector('.workout-ctrl-card > .btn-workout-finish')
+    expect(save.textContent).toBe('Save changes')
+    expect(container.querySelector('.whdr').textContent).not.toContain('Save')
     finishWorkoutSheet.mockClear(); finishWorkout.mockClear()
-    await click(pill)
+    await click(save)
     expect(finishWorkout).toHaveBeenCalledOnce()           // the editor saves at once
     expect(finishWorkoutSheet).not.toHaveBeenCalled()
     expect(container.querySelector('button[aria-label="Close editor"]')).toBeTruthy()
@@ -3455,24 +3455,22 @@ describe('the workout screen chrome (v1.3.11)', () => {
     expect(lastMenu().sections.map(g => g.title)).toEqual([undefined, 'Add to this set', undefined])
   })
 
-  it('shows a thumbnail instead of the animation when animations are Small, and a tap opens the movement details', async () => {
+  it('shows the movement above the sets when animations are Small', async () => {
     await mount([exercise('plain-bench', [false])], 0, { gifSize: 'mini' })
-    const thumb = container.querySelector('.wthumb')
-    expect(thumb).toBeTruthy()
-    // #431 let a swipe start on any control, and a tap that drifts sideways then loses its click.
-    // The picture and the header's quick buttons are precise taps, so they stay off that gesture.
-    expect(thumb.hasAttribute('data-swipe-ignore')).toBe(true)
+    const preview = container.querySelector('.workout-exercise-media')
+    expect(container.querySelector('.workout-exercise-media, .workout-set-card')).toBe(preview)
+    expect(preview.hasAttribute('data-swipe-ignore')).toBe(true)
     expect(container.querySelector('.exhd-actions').hasAttribute('data-swipe-ignore')).toBe(true)
-    await click(thumb)
-    expect(exerciseDetailSheet).toHaveBeenCalledTimes(1)
     expect(mocks.S.gifSize).toBe('mini')
   })
 
-  it('has no thumbnail with full animations, or in the compact layout', async () => {
-    await mount([exercise('plain-bench', [false])], 0, { gifSize: 'full' })
-    expect(container.querySelector('.wthumb')).toBeNull()
-    await unmount()
-    await mount([exercise('plain-bench', [false])], 0, { gifSize: 'mini', active: { workoutView: 'compact' } })
-    expect(container.querySelector('.wthumb')).toBeNull()
+  it.each(['cards', 'list', 'compact', 'focus'])('renders the demonstration in %s view', async workoutView => {
+    await mount([exercise('plain-bench', [false])], 0, { gifSize: 'full', active: { workoutView } })
+    expect(container.querySelector('.workout-exercise-media')).toBeTruthy()
+  })
+
+  it('respects the Off animation setting', async () => {
+    await mount([exercise('plain-bench', [false])], 0, { gifSize: 'off' })
+    expect(container.querySelector('.workout-exercise-media')).toBeNull()
   })
 })

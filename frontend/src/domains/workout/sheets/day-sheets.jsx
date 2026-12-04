@@ -1,8 +1,9 @@
+import PersianDateField from '@shared/ui/pickers/PersianDateField.jsx'
 // Moved verbatim out of src/app/sheets.jsx (P4). Day override, day note, weekday assignment and a workout's date and duration editors.
 import { useRef, useState } from 'react'
 import { useStore } from '@store/core/useStore.js'
 import { fmtDate, todayISO, exCount, DAYN } from '@shared/lib/i18n/format.js'
-import { effectiveRoutineIds, NOTE_MAX } from '@domains/workout/lib/history/history.js'
+import { effectiveRoutineIds, NOTE_MAX, workoutDay } from '@domains/workout/lib/history/history.js'
 import { t, getLang, baseLang } from '@shared/lib/i18n/i18n.js'
 import { closeThenNav } from '@app/lib/nav.js'
 import Icon from '@shared/ui/Icon.jsx'
@@ -18,6 +19,7 @@ import { DAY_NOTE_TAGS, DAY_NOTE_LABEL, DAY_NOTE_ICON, dayNoteOf, canNoteDay, wi
 import { logPastWorkoutSheet } from '@app/sheets.jsx'
 import { useUI } from '@store/ui/useUI.js'
 import { chooseFixedWeek } from '@domains/workout/lib/rotation.js'
+import { completedRoutineWorkoutInWeek } from '@domains/today/features/week-strip/lib/routine-substitution.js'
 
 const S = () => useStore.getState().S
 const update = (...a) => useStore.getState().update(...a)
@@ -100,17 +102,19 @@ export function DayOverride({ iso, close }) {
   }
   const row = r => {
     const exCountNum = (r?.ex || r?.exercises || []).length
-    const isSelected = effIds.includes(r.id)
+    const completedWorkout = completedRoutineWorkoutInWeek(st, r, iso)
+    const isSelected = effIds.includes(r.id) || Boolean(completedWorkout)
     const isPinnedOther = pinnedOn[r.id] && pinnedOn[r.id] !== iso
     return (
       <div
         key={r.id}
-        className={`item cursor-pointer transition-all duration-150 active:scale-[0.985] ${
+        className={`item transition-all duration-150 ${completedWorkout ? 'cursor-not-allowed opacity-75' : 'cursor-pointer active:scale-[0.985]'} ${
           isSelected
             ? 'bg-emerald-500/[0.08] dark:bg-emerald-400/[0.1] border-emerald-500/50 dark:border-emerald-400/40 shadow-xs ring-1 ring-emerald-500/20'
             : 'hover:bg-[var(--surface-2)] hover:border-slate-300 dark:hover:border-white/10'
         }`}
-        {...tappable(() => set(r.id))}
+        aria-disabled={Boolean(completedWorkout)}
+        {...(completedWorkout ? {} : tappable(() => set(r.id)))}
       >
         <CardIcon
           className="lrow-i"
@@ -123,7 +127,9 @@ export function DayOverride({ iso, close }) {
             {r.name}
           </div>
           <div className="ss text-xs text-[var(--label-2)] mt-1">
-            {isPinnedOther ? fmtDate(pinnedOn[r.id], true) : exCount(exCountNum)}
+            {completedWorkout
+              ? (isFa ? `انجام‌شده · ${fmtDate(workoutDay(completedWorkout), true)}` : `Completed · ${fmtDate(workoutDay(completedWorkout), true)}`)
+              : isPinnedOther ? fmtDate(pinnedOn[r.id], true) : exCount(exCountNum)}
           </div>
         </div>
         {isSelected ? (
@@ -412,7 +418,7 @@ export function WorkoutDateEdit({ w, onDone, close }) {
     <h3>{t('Change date & time')}</h3>
     <div className="muted small" style={{ marginBottom: 12 }}>{t('The session keeps its length. Personal records are worked out again from the new order.')}</div>
     <Row icon="calendar" title={t('Date')}>
-      <input type="date" className="timef" value={date} max={today} onChange={e => setDate(e.target.value)} /></Row>
+      <PersianDateField className="timef" value={date} max={today} onChange={e => setDate(e.target.value)} /></Row>
     <Row icon="clock" title={t('Start time')}>
       <input type="time" className="timef" value={time} onChange={e => setTime(e.target.value)} /></Row>
     <div style={{ height: 18 }} />

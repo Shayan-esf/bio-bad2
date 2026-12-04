@@ -18,6 +18,7 @@ afterEach(() => {
   act(() => root.unmount())
   host.remove()
   vi.restoreAllMocks()
+  vi.unstubAllGlobals()
 })
 
 const sampleTrainee = {
@@ -109,7 +110,7 @@ describe('PlanExportModal Universal Export Engine', () => {
     })
 
     // Verify Title & Letterhead
-    expect(host.textContent).toContain('خروجی رسمی برنامه ورزشی و تغذیه')
+    expect(host.textContent).toContain('خروجی برنامه')
     expect(host.textContent).toContain('باشگاه تخصصی بیوپاد')
     expect(host.textContent).toContain('استاد شایان')
 
@@ -170,7 +171,8 @@ describe('PlanExportModal Universal Export Engine', () => {
   })
 
   it('triggers window.print when print button is clicked', () => {
-    const printSpy = vi.spyOn(window, 'print').mockImplementation(() => {})
+    const printSpy = vi.fn()
+    vi.stubGlobal('print', printSpy)
 
     act(() => {
       root.render(
@@ -182,9 +184,7 @@ describe('PlanExportModal Universal Export Engine', () => {
       )
     })
 
-    const printBtn = Array.from(host.querySelectorAll('button')).find(b =>
-      b.textContent.includes('چاپ / دانلود PDF')
-    )
+    const printBtn = host.querySelector('button[aria-label="چاپ / دانلود PDF"]')
     expect(printBtn).toBeDefined()
 
     act(() => {
@@ -207,9 +207,7 @@ describe('PlanExportModal Universal Export Engine', () => {
     })
 
     // Click "شخصی‌سازی سند"
-    const configBtn = Array.from(host.querySelectorAll('button')).find(b =>
-      b.textContent.includes('شخصی‌سازی سند')
-    )
+    const configBtn = host.querySelector('button[aria-label="شخصی‌سازی سند"]')
     expect(configBtn).toBeDefined()
 
     act(() => {
@@ -260,6 +258,7 @@ describe('PlanExportModal Universal Export Engine', () => {
       )
     })
 
+    act(() => host.querySelector('button[aria-label="شخصی‌سازی سند"]').click())
     const compactBtn = Array.from(host.querySelectorAll('button')).find(b =>
       b.textContent.includes('تک‌صفحه (فشرده)')
     )
@@ -306,17 +305,14 @@ describe('PlanExportModal Universal Export Engine', () => {
       )
     })
 
-    // Verify GIF toggle button is present and active
-    const gifToggleBtn = Array.from(host.querySelectorAll('button')).find(b =>
-      b.textContent.includes('گیف حرکات')
+    act(() => host.querySelector('button[aria-label="شخصی‌سازی سند"]').click())
+    const gifLabel = [...host.querySelectorAll('label')].find(label =>
+      label.textContent.includes('گیف و تصویر حرکات')
     )
-    expect(gifToggleBtn).toBeDefined()
-    expect(gifToggleBtn.textContent).toContain('فعال')
+    const gifToggle = gifLabel.querySelector('input[type="checkbox"]')
+    expect(gifToggle.checked).toBe(true)
 
-    // Click toggle to turn off
-    act(() => {
-      gifToggleBtn.click()
-    })
-    expect(gifToggleBtn.textContent).not.toContain('فعال')
+    act(() => gifToggle.click())
+    expect(gifToggle.checked).toBe(false)
   })
 })

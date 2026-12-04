@@ -1,0 +1,56 @@
+.chart-range-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+}
+
+.chart-range-control {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  border-radius: 12px;
+  background: #e7edf5;
+  color: #233750;
+}
+
+.chart-range-control button {
+  min-height: 40px;
+  padding-inline: clamp(6px, 2vw, 11px);
+  border-radius: 9px;
+  color: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.chart-range-control button:hover {
+  background: #d3deec;
+}
+
+.chart-range-control button[aria-pressed="true"] {
+  background: #1d4ed8;
+  color: white;
+}
+
+.chart-range-control button:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -3px;
+}
+
+.dark .chart-range-control {
+  background: #26354d;
+  color: #e2e8f0;
+}
+
+.dark .chart-range-control button:hover {
+  background: #354967;
+}
+
+.dark .chart-range-control button[aria-pressed="true"] {
+  background: #93c5fd;
+  color: #142744;
+}

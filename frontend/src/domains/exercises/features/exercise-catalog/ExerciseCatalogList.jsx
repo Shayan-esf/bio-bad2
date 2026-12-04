@@ -15,7 +15,7 @@ export default function ExerciseCatalogList({ S, exercises, shown, moreRef, onMo
 
   return (
     <>
-      <div className={'list' + (isCards ? ' ex-grid' : '')}>
+      <div className={'list' + (isCards ? ' ex-grid exercise-catalog-grid' : '')}>
         <div className="item ex-new pt-2" {...tappable(() => customExSheet(null, null, (q || '').trim()))}>
           <div className="thumb thumb-x "><Icon name="plusCircle" /></div>
           <div className="grow">
@@ -26,22 +26,64 @@ export default function ExerciseCatalogList({ S, exercises, shown, moreRef, onMo
 
         {visible.map(e => {
           const best = bestWeightFor(S, e.id)
+          const name = exerciseNameFor(e)
           return (
-            <div key={e.id} className="item" {...tappable(() => exerciseDetailSheet(e))}>
+            <div
+              key={e.id}
+              className={isCards ? 'item exercise-catalog-card' : 'item'}
+              style={isCards ? { position: 'relative' } : undefined}
+              {...(!isCards && tappable(() => exerciseDetailSheet(e)))}
+            >
+              {isCards && (
+                <button
+                  type="button"
+                  className="exercise-catalog-card-details"
+                  aria-label={name}
+                  onClick={() => exerciseDetailSheet(e)}
+                />
+              )}
               <Thumb ex={e} />
               <div className="grow">
                 <div className={`tt ${exerciseNameClass(e)}`}>
                   {isFav(S, e.id) && <Icon name="bookmarkFill" className="fav-star" />}
-                  {exerciseNameFor(e)}
+                  {name}
                 </div>
                 <div className="ss capitalize">
                   {t(MUSCLE_NAME[e.tg] || e.tg || e.bp)} · {t(e.eq)}
                 </div>
               </div>
               {best > 0 && <span className="tag acc">{fmtNum(best)}</span>}
-              <Button size="sm" variant="tinted" icon="plus" onClick={ev => { ev.stopPropagation(); addToRoutineSheet(e) }}>
-                {t('Plan')}
-              </Button>
+              {isCards ? (
+                <button
+                  type="button"
+                  className="exercise-catalog-card-add"
+                  style={{
+                    position: 'absolute',
+                    top: 4,
+                    left: 4,
+                    zIndex: 2,
+                    display: 'grid',
+                    placeItems: 'center',
+                    width: 44,
+                    height: 44,
+                    padding: 0,
+                    borderRadius: 12,
+                    background: 'transparent',
+                    color: '#242424',
+                  }}
+                  aria-label={`${t('Add to routine')} · ${name}`}
+                  title={t('Add to routine')}
+                  onClick={() => addToRoutineSheet(e)}
+                >
+                  <span className="exercise-catalog-card-add-face" aria-hidden="true">
+                    <Icon name="plus" size={17} />
+                  </span>
+                </button>
+              ) : (
+                <Button size="sm" variant="tinted" icon="plus" onClick={ev => { ev.stopPropagation(); addToRoutineSheet(e) }}>
+                  {t('Plan')}
+                </Button>
+              )}
             </div>
           )
         })}

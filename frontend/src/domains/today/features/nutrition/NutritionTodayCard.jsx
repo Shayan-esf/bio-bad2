@@ -1,5 +1,6 @@
 import { useNavigate } from 'react-router-dom'
 import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
+import { CardOpenButton } from '@shared/ui'
 import CardIcon from '@shared/ui/CardIcon.jsx'
 import Icon from '@shared/ui/Icon.jsx'
 import { useNutritionTodayModel } from './useNutritionTodayModel.js'
@@ -8,7 +9,7 @@ import NutritionCreatineTile from './NutritionCreatineTile.jsx'
 import NutritionVitaminsTile from './NutritionVitaminsTile.jsx'
 import NutritionSupplementsTile from './NutritionSupplementsTile.jsx'
 
-export default function NutritionTodayCard({ S, todayISO: iso }) {
+export default function NutritionTodayCard({ S, todayISO: iso, hideSupplements = false }) {
   const nav = useNavigate()
   const isFa = baseLang(getLang()) === 'fa'
 
@@ -32,7 +33,30 @@ export default function NutritionTodayCard({ S, todayISO: iso }) {
     colsClass,
     oddExtra,
     hasNutritionGoal,
-  } = useNutritionTodayModel({ S, iso })
+  } = useNutritionTodayModel({ S, iso, hideSupplements })
+
+  const creatineRemaining = Math.max(0, targetCreatine - creatineConsumed)
+  const proteinRemaining = Math.max(0, targetProtein - proteinConsumed)
+  const remainingVitamins = Math.max(0, activeVitamins.length - vitaminsTakenCount)
+  const nutritionSubtitle = isFa
+    ? creatineRemaining > 0
+      ? 'ثبت کراتین امروز باقی مانده'
+      : showVitamins && remainingVitamins > 0
+        ? 'ویتامین‌های امروز را بررسی کن'
+        : showSupplementsTile && leftSupplements > 0
+          ? 'مکمل‌های امروز را ثبت کن'
+          : proteinRemaining > 0
+            ? 'با ثبت وعده‌ها به هدف روزانه نزدیک شو'
+            : 'همه هدف‌های تغذیه امروز تکمیل شده'
+    : creatineRemaining > 0
+      ? 'Creatine is still to be logged today'
+      : showVitamins && remainingVitamins > 0
+        ? 'Check today’s vitamins'
+        : showSupplementsTile && leftSupplements > 0
+          ? 'Log today’s supplements'
+          : proteinRemaining > 0
+            ? 'Keep logging meals toward today’s goal'
+            : 'All nutrition goals are complete today'
 
   if (!hasNutritionGoal) {
     return (
@@ -131,21 +155,19 @@ export default function NutritionTodayCard({ S, todayISO: iso }) {
   return (
     <section className="mb-2">
       <div className="card amber !p-4" data-tone="amber">
-        <div className="mb-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+        <div className="mb-3 flex items-center justify-between gap-2.5">
           <div className="flex min-w-0 items-center gap-2.5">
             <CardIcon name="flame" tone="amber" size="md" />
-            <h3 className="m-0 text-[15px] font-extrabold text-[var(--label)]">
-              {isFa ? 'تغذیه و پروتئین روز' : t('Daily Nutrition')}
-            </h3>
+            <div className="min-w-0">
+              <h3 className="m-0 truncate text-[15px] font-extrabold text-[var(--label)]">
+                {isFa ? 'تغذیه و پروتئین روز' : t('Daily Nutrition')}
+              </h3>
+              <p className="m-0 mt-0.5 truncate text-[11px] font-medium text-[var(--label-2)]" title={nutritionSubtitle}>
+                {nutritionSubtitle}
+              </p>
+            </div>
           </div>
-          <button
-            type="button"
-            onClick={() => nav('/nutrition')}
-            className="inline-flex min-h-11 items-center gap-1 rounded-lg px-2 text-xs font-bold text-[var(--label)] hover:bg-[var(--surface-2)] focus-visible:outline-2 focus-visible:outline-offset-2"
-          >
-            {isFa ? 'ثبت و جزئیات' : 'Log & details'}
-            <Icon name={isFa ? 'chevronLeft' : 'chevronRight'} size={13} />
-          </button>
+          <CardOpenButton label={isFa ? "جزئیات بیشتر" : "More details"} onClick={() => nav("/nutrition")} />
         </div>
 
         <div className={`grid ${colsClass} gap-2.5`}>

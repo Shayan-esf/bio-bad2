@@ -232,24 +232,6 @@ export default function PoseCanvas({
       ctx.restore();
     }
 
-    // ── AI tracking banner ─────────────────────────────────────────
-    ctx.save();
-    ctx.font = 'bold 10px monospace, sans-serif';
-    ctx.fillStyle = 'rgba(0,0,0,0.68)';
-    ctx.beginPath();
-    ctx.roundRect(12, 12, 148, 24, 6);
-    ctx.fill();
-    ctx.strokeStyle = 'rgba(16,185,129,0.35)';
-    ctx.lineWidth = 1;
-    ctx.stroke();
-    ctx.fillStyle = '#10b981';
-    ctx.beginPath();
-    ctx.arc(22, 24, 3.5, 0, 2 * Math.PI);
-    ctx.fill();
-    ctx.fillStyle = '#e2e8f0';
-    ctx.fillText('AI POSE TRACKING · ON', 32, 28);
-    ctx.restore();
-
   }, [landmarks, currentAngle, targetAngle, activeJoints, hasFault, syncSize, focus, mirrored]);
 
   return (
@@ -263,6 +245,7 @@ export default function PoseCanvas({
         width: '100%',
         height: '100%',
         pointerEvents: 'none',
+        objectFit: 'contain',
       }}
     />
   );

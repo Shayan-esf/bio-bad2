@@ -1,3 +1,4 @@
+import { CardOpenButton } from '@shared/ui'
 import CardIcon from '@shared/ui/CardIcon.jsx'
 import Icon from '@shared/ui/Icon.jsx'
 import SyncBeacon3dSvg from '../../components/SyncBeacon3dSvg.jsx'
@@ -123,21 +124,16 @@ export default function HealthSyncCard({
         </div>
 
         {/* Standard Icon Details Button */}
-        <button
-          type="button"
-          onClick={e => {
-            e.stopPropagation()
-            if (isChecking) return
-            if (onClick) onClick()
-            else if (onOpenSettings) onOpenSettings()
-          }}
-          disabled={isChecking}
-          className="w-8 h-8 rounded-xl bg-[var(--surface-2)] hover:bg-[var(--surface-3)] text-[var(--label-2)] hover:text-[var(--label)] border border-black/5 dark:border-white/10 flex items-center justify-center transition-colors cursor-pointer shrink-0 disabled:opacity-40 active:scale-95 shadow-xs"
-          title={isFa ? 'مشاهده جزئیات همگام‌سازی' : 'View sync details'}
-          aria-label={isFa ? 'مشاهده جزئیات همگام‌سازی' : 'View sync details'}
-        >
-          <Icon name={isFa ? 'chevronLeft' : 'chevronRight'} size={13} />
-        </button>
+        <CardOpenButton
+            size="sm"
+            label={isFa ? 'مشاهده جزئیات همگام‌سازی' : 'View sync details'}
+            disabled={isChecking}
+            onClick={() => {
+              if (isChecking) return
+              if (onClick) onClick()
+              else if (onOpenSettings) onOpenSettings()
+            }}
+          />
       </div>
 
       {/* 2. Primary Metric & Health Insight Row */}

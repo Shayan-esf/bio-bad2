@@ -5,7 +5,6 @@ export default function DangerActionsSection({
   canDelete,
   u,
   doDelete,
-  exportUser,
   pwInstance,
   resetPassword,
 }) {
@@ -33,9 +32,6 @@ export default function DangerActionsSection({
         </button>
       )}
 
-      <button className="btn" style={{ marginBottom: 4 }} onClick={exportUser}>
-        Download their data
-      </button>
       <div className="adm-hint">
         Deleting removes the account and every trace of its training history from this server.
       </div>

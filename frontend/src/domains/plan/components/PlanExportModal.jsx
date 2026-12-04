@@ -17,7 +17,7 @@ import { renderWorkouts } from './plan-export/workouts.jsx'
 import { toPersianDigits, formatPersianDateLong } from '@shared/lib/i18n/persian-date.js'
 
 
-import BioPodLogo from '@shared/ui/BioPodLogo.jsx'
+import './plan-export/preview.css'
 
 
 
@@ -37,6 +37,7 @@ export default function PlanExportModal({
   coachTitle = 'مربی ارشد رسمی فدراسیون بدنسازی و پرورش اندام',
 }) {
   const fileInputRef = useRef(null)
+  const previewRef = useRef(null)
   const stampInputRef = useRef(null)
 
   // Target Person: either selectedTrainee (coach mode) or athlete/user (athlete mode)
@@ -311,97 +312,54 @@ export default function PlanExportModal({
 
   const uiScope = { copied, customLogoUrl, customStampUrl, density, docCoachName, docGymName, fileInputRef, handleCopyText, handleLogoUpload, handleNativeShare, handlePrint, handleRemoveLogo, handleStampUpload, includeBiometrics, includeBranding, includeDiet, includeExerciseGifs, includeHydration, includeQrCode, includeRpeGuide, includeSignature, includeSupplements, includeVolumeStats, includeWorkouts, normalizedWeeklyDays, onClose, selectedDietDayKey, selectedThemeId, setCustomStampUrl, setDensity, setDocCoachName, setDocGymName, setIncludeBiometrics, setIncludeBranding, setIncludeDiet, setIncludeExerciseGifs, setIncludeHydration, setIncludeQrCode, setIncludeRpeGuide, setIncludeSignature, setIncludeSupplements, setIncludeVolumeStats, setIncludeWorkouts, setSelectedDietDayKey, setSelectedThemeId, setShowConfigPanel, showConfigPanel, stampInputRef }
   const docScope = { coachPhone, coachTitle, customLogoUrl, customStampUrl, cycleDuration, densityStyles, docCoachName, docCode, docGymName, docSubtitle, effectiveRoutines, effectiveSupplements, includeExerciseGifs, includeHydration, includeQrCode, includeRpeGuide, includeVolumeStats, muscleVolumeSummary, normalizedWeeklyDays, nutrition, selectedDietDayKey, targetPerson, theme, todayJalali }
+  const sections = [
+    { id: 'workouts', title: 'برنامه تمرین', visible: includeWorkouts && effectiveRoutines.length > 0, render: renderWorkouts },
+    { id: 'nutrition', title: 'برنامه تغذیه', visible: includeDiet && (normalizedWeeklyDays.length > 0 || nutrition), render: renderNutrition },
+    { id: 'supplements', title: 'مکمل‌ها', visible: includeSupplements && effectiveSupplements.length > 0, render: renderSupplements },
+  ].filter(section => section.visible)
+
   return (
-    <div className="fixed inset-0 z-[9999] flex flex-col bg-[var(--surface,#ffffff)] w-full h-full font-sans text-start overflow-hidden">
-      {/* Modal Top Control Bar (Non-printable) */}
+    <div className="plan-export-modal" role="dialog" aria-modal="true" aria-labelledby="plan-export-title" dir="rtl">
       {renderControlBar(uiScope)}
+      {showConfigPanel && renderConfigPanel(uiScope)}
+      <div className="plan-export-preview" ref={previewRef}>
+        <article
+          id="biopod-plan-printable-canvas"
+          className={`plan-export-paper ${densityStyles.padding} ${densityStyles.gap} ${densityStyles.fontSize}`}
+          style={{ '--export-accent': theme.primaryColor, '--export-tint': theme.primaryBorder }}
+        >
+          <header className="plan-export-cover">
+            <div className="plan-export-cover-title">
+              <h2>برنامه شخصی{includeBiometrics && targetPerson?.name && <span> {targetPerson.name}</span>}</h2>
+              {includeWorkouts && effectiveRoutines.length > 0 && (
+                <span>{toPersianDigits(effectiveRoutines.length)} جلسه تمرینی</span>
+              )}
+            </div>
+            {includeBranding && renderLetterhead(docScope)}
+          </header>
 
-        {/* Customization & Settings Panel (Expandable, Non-printable) */}
-        {showConfigPanel && renderConfigPanel(uiScope)}
+          {sections.length > 1 && (
+            <nav className="plan-export-jump print:hidden" aria-label="بخش‌های برنامه">
+              {sections.map(({ id, title }) => (
+                <button key={id} type="button" onClick={() => {
+                  const section = previewRef.current.querySelector(`[data-export-section="${id}"]`)
+                  section.focus({ preventScroll: true })
+                  section.scrollIntoView({ block: 'start' })
+                }}>{title}</button>
+              ))}
+            </nav>
+          )}
 
-        {/* Scrollable Document Canvas Viewport */}
-        <div className="flex-1 overflow-y-auto p-0 sm:p-5 md:p-8 bg-white sm:bg-neutral-200/70 dark:sm:bg-neutral-900 flex justify-center print:p-0 print:m-0 print:bg-white print:overflow-visible">
-          <div
-            id="biopod-plan-printable-canvas"
-            className={`${densityStyles.padding} ${densityStyles.gap} ${densityStyles.fontSize} w-full max-w-4xl bg-white text-neutral-900 sm:shadow-xl sm:rounded-2xl rounded-none select-text relative pb-16 sm:pb-8 print:p-0 print:m-0 print:bg-white print:text-neutral-900 print:shadow-none print:max-w-none print:rounded-none`}
-            dir="rtl"
-            style={{
-              fontFamily: 'IRANYekanXFaNum, IRANYekanX, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
-            }}
-          >
-          {/* Top Luxury Gradient Accent Bar */}
-          <div
-            className="h-2 w-full rounded-full mb-3 print:h-2.5 print:mb-4 shadow-xs"
-            style={{
-              background: `linear-gradient(90deg, ${theme.primaryColor}, ${theme.primaryBorder}, #f59e0b, #10b981)`,
-            }}
-          />
+          {sections.map(({ id, title, render }) => (
+            <section key={id} data-export-section={id} tabIndex={-1} aria-label={title}>
+              {render(docScope)}
+            </section>
+          ))}
 
-          {/* Printable Watermark Background */}
-          <div
-            className="absolute inset-0 pointer-events-none opacity-[0.02] flex items-center justify-center print:opacity-[0.025]"
-            aria-hidden="true"
-          >
-            <BioPodLogo size={520} interactive={false} />
-          </div>
-
-          {/* Printable CSS Rules Inject */}
-          <style>{`
-            @media print {
-              @page {
-                size: A4 portrait;
-                margin: 8mm 10mm 8mm 10mm;
-              }
-              body, html {
-                background: #ffffff !important;
-                color: #111827 !important;
-                -webkit-print-color-adjust: exact !important;
-                print-color-adjust: exact !important;
-              }
-              .print\\:hidden {
-                display: none !important;
-              }
-              .print-break-inside-avoid {
-                break-inside: avoid !important;
-                page-break-inside: avoid !important;
-              }
-              tr {
-                break-inside: avoid !important;
-                page-break-inside: avoid !important;
-              }
-              table {
-                break-inside: auto !important;
-              }
-              .print-border-clean {
-                border-color: #e5e7eb !important;
-              }
-              .print-bg-strip {
-                background-color: #f9fafb !important;
-              }
-            }
-          `}</style>
-
-          {/* 1. Official Club & Coach Letterhead */}
-          {includeBranding && renderLetterhead(docScope)}
-
-          {/* 2. Trainee Demographics & Biometrics Strip */}
           {includeBiometrics && renderDemographics(docScope)}
-
-          {/* 3. Workout Routines & Muscle Volume Section */}
-          {includeWorkouts && effectiveRoutines.length > 0 && renderWorkouts(docScope)}
-
-          {/* 4. Nutrition & Meal Breakdown Section */}
-          {includeDiet && (normalizedWeeklyDays.length > 0 || nutrition) && renderNutrition(docScope)}
-
-          {/* 5. Supplements Prescription Table */}
-          {includeSupplements && effectiveSupplements.length > 0 && renderSupplements(docScope)}
-
-          {/* 6. Medical Safety Advice & Coach Signature / Official Stamp */}
           {includeSignature && renderSignature(docScope)}
-
-          {/* Document Footer */}
           {renderFooter(docScope)}
-        </div>
+        </article>
       </div>
     </div>
   )

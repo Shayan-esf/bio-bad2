@@ -7,4 +7,5 @@ export { default as DailyNoteSorenessSection } from './DailyNoteSorenessSection.
 export { default as DailyNoteContextSection } from './DailyNoteContextSection.jsx'
 export { default as DailyNoteReflectionSection } from './DailyNoteReflectionSection.jsx'
 export { default as DailyNoteHistorySection } from './DailyNoteHistorySection.jsx'
+export { default as DailyNoteInsightsSection } from './DailyNoteInsightsSection.jsx'
 export { default } from './DailyNoteCard.jsx'

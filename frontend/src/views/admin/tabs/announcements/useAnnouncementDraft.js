@@ -1,5 +1,4 @@
 import { useState } from 'react'
-import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { api } from '@shared/api/api.js'
 import { computeExpiresAt } from '@shared/lib/time/expires.js'
 
@@ -15,12 +14,34 @@ export function useAnnouncementDraft({ toast, loadAnnouncements }) {
   const [customExpiresAt, setCustomExpiresAt] = useState('')
   const [ctaText, setCtaText] = useState('')
   const [ctaUrl, setCtaUrl] = useState('')
-  const [sendPush, setSendPush] = useState(true)
+  const [pushAt, setPushAt] = useState('')
+  const [pushFeedback, setPushFeedback] = useState('')
+  const [pushChecking, setPushChecking] = useState(false)
+  const [sendPush, setSendPush] = useState(false)
+  const canSendPush = category === 'promo' || (priority === 'urgent' && ['alert', 'maintenance'].includes(category))
   const [submitting, setSubmitting] = useState(false)
 
   // Live preview interactive state
   const [previewExpanded, setPreviewExpanded] = useState(false)
   const [previewDismissed, setPreviewDismissed] = useState(false)
+
+  const inspectPush = async operation => {
+    if (!title.trim() || !content.trim()) return setPushFeedback('ابتدا عنوان و متن اعلان را وارد کن.')
+    setPushChecking(true)
+    setPushFeedback('')
+    try {
+      const result = await api('/api/admin/announcements/new', {
+        method: 'POST',
+        body: JSON.stringify({ title, content, category, priority, targetAudience, sendPush: true, [operation]: true }),
+      })
+      setPushFeedback(operation === 'test' ? 'ارسال آزمایشی به گوشی ادمین پذیرفته شد.'
+        : new Intl.NumberFormat('fa-IR').format(result.audience) + ' حساب واجد شرایط اولیه')
+    } catch (error) {
+      setPushFeedback(operation === 'test' && error.status === 409
+        ? 'ابتدا اعلان بیوپاد را روی گوشی همین حساب فعال کن.'
+        : 'بررسی ارسال انجام نشد. دوباره تلاش کن.')
+    } finally { setPushChecking(false) }
+  }
 
   const handleCreate = async (e) => {
     e.preventDefault()
@@ -43,20 +64,23 @@ export function useAnnouncementDraft({ toast, loadAnnouncements }) {
           expiresAt,
           ctaText: ctaText.trim(),
           ctaUrl: ctaUrl.trim(),
-          sendPush,
+          sendPush: canSendPush && sendPush,
+          pushAt: canSendPush && sendPush && pushAt ? new Date(pushAt).toISOString() : null,
         }),
       })
 
-      const pushMsg = res.pushedCount > 0
-        ? ` و وب‌پوش به ${toPersianDigits(res.pushedCount)} کاربر ارسال شد`
-        : ''
-      toast(`اعلان جدید با موفقیت ثبت شد${pushMsg}!`)
+      toast(res.pushQueued
+        ? 'در صندوق منتشر شد و پوش برای کاربران واجد شرایط در صف ارسال است.'
+        : 'اطلاعیه در صندوق اعلان‌های اپ منتشر شد.')
 
       // Reset form
       setTitle('')
       setContent('')
       setCtaText('')
       setCtaUrl('')
+      setSendPush(false)
+      setPushAt('')
+      setPushFeedback('')
       setSchedulePreset('permanent')
       setCustomExpiresAt('')
       setPreviewDismissed(false)
@@ -91,8 +115,10 @@ export function useAnnouncementDraft({ toast, loadAnnouncements }) {
     setCtaText,
     ctaUrl,
     setCtaUrl,
+    pushAt, setPushAt, pushFeedback, pushChecking, inspectPush,
     sendPush,
     setSendPush,
+    canSendPush,
     submitting,
     previewExpanded,
     setPreviewExpanded,

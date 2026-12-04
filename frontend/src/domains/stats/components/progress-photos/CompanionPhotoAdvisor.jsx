@@ -75,12 +75,12 @@ export default function CompanionPhotoAdvisor({
 
   return (
     <div
-      className={`rounded-2xl p-3 sm:p-3.5 mb-4 bg-gradient-to-r from-emerald-500/[0.08] via-[var(--surface)] to-teal-500/[0.04] border border-emerald-500/20 shadow-2xs text-start ${className}`}
+      className={`rounded-2xl p-3 sm:p-3.5 mb-4 bg-gradient-to-r from-orange-500/[0.10] via-[var(--surface)] to-orange-400/[0.06] border border-orange-500/20 shadow-2xs text-start ${className}`}
     >
       <div className="flex items-center justify-between gap-3">
         {/* Left: Clean Icon & Compact Text */}
         <div className="flex items-center gap-2.5 min-w-0">
-          <div className="w-8 h-8 rounded-xl bg-emerald-500/15 border border-emerald-500/25 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+          <div className="w-8 h-8 rounded-xl bg-orange-500/15 border border-orange-500/25 text-orange-600 dark:text-orange-400 flex items-center justify-center shrink-0">
             <Icon name="camera" size={16} />
           </div>
 
@@ -116,7 +116,7 @@ export default function CompanionPhotoAdvisor({
           type="button"
           disabled={busy}
           onClick={onUpload}
-          className="px-3.5 py-2 rounded-xl text-xs font-black bg-emerald-600 hover:bg-emerald-500 text-white shadow-xs cursor-pointer transition-all active:scale-95 disabled:opacity-50 shrink-0 flex items-center gap-1.5 whitespace-nowrap"
+          className="px-3.5 py-2 rounded-xl text-xs font-black bg-orange-600 hover:bg-orange-500 text-white shadow-xs cursor-pointer transition-all active:scale-95 disabled:opacity-50 shrink-0 flex items-center gap-1.5 whitespace-nowrap"
         >
           <Icon name="plus" size={13} />
           <span>{isFa ? 'ثبت عکس' : 'Add Photo'}</span>

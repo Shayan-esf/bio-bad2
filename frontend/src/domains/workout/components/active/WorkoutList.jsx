@@ -1,6 +1,6 @@
 import Icon from '@shared/ui/Icon.jsx'
-import { Button } from '@shared/ui/controls.jsx'
 import { ExerciseBlock } from './WorkoutBlock.jsx'
+import SupersetHeader from './SupersetHeader.jsx'
 import { exOr } from '../../../exercises/lib/exercises.js'
 import { exerciseNameFor, t } from '@shared/lib/i18n/i18n.js'
 
@@ -40,13 +40,7 @@ export default function WorkoutList({
             </span>)}
           </button> : multi ? (
             <div className="ss-card">
-              <div className="ss-hd">
-                <span className="row ss-hd-label"><Icon name="link" />{ssTitle(u)}</span>
-                <span className="row ss-hd-trail">
-                  <span className="tag ss-sub">{ssSub(u)}</span>
-                  <Button size="xs" variant="ghost" icon="xmark" title={t('Unpair')} onClick={() => unpairAt(u[0])}>{t('Unpair')}</Button>
-                </span>
-              </div>
+              <SupersetHeader title={ssTitle(u)} rest={ssSub(u)} onUnpair={() => unpairAt(u[0])} />
               {u.map((idx, k) => {
                 const entry = A.entries[idx]
                 return <div key={idx} ref={el => bindExRef(entry, el)} className="ss-ex" data-exidx={idx}>

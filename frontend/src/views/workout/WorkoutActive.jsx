@@ -1,8 +1,10 @@
 import Icon from '@shared/ui/Icon.jsx'
+import { Button } from '@shared/ui/controls.jsx'
 import WorkoutChips from '@domains/workout/components/WorkoutChips.jsx'
 import WorkoutScrollAnchor from '@domains/workout/components/WorkoutScrollAnchor.jsx'
 import { afterScrollRestore, scrollRestorePending } from '@app/components/Modals.jsx'
 import { blockPropsFor } from '@domains/workout/lib/workout-block-props.js'
+import { completedWorkoutAt } from '@domains/workout/lib/finish-workout.js'
 import { t } from '@shared/lib/i18n/i18n.js'
 import ActiveWorkoutControls from '@domains/workout/components/active/ActiveWorkoutControls.jsx'
 import ActiveWorkoutHud from '@domains/workout/components/active/ActiveWorkoutHud.jsx'
@@ -25,6 +27,7 @@ import { useWorkoutSession } from '@domains/workout/hooks/useWorkoutSession.js'
 import { useNavigate } from 'react-router-dom'
 import { useStore } from '@store/core/useStore.js'
 import { useUI } from '@store/ui/useUI.js'
+import './ActiveWorkout.css'
 
 export function ActiveWorkout() {
   const nav = useNavigate()
@@ -33,13 +36,14 @@ export function ActiveWorkout() {
   const { startRest: liveRest, addRest, stopRest, stopWork, work, timer } = useUI()
   const A = S.active
   const editing = !!A.editingWorkoutId
+  const completedAt = completedWorkoutAt(A)
   // A past workout has no rest to time — the sets were done days ago. The work timer for
   // timed sets stays, since counting a hold is how its duration gets entered.
   const startRest = (A.backfill || editing) ? () => {} : liveRest
 
   // Which layout and which unit, and the marker actions that go with them.
   const { units, cur, unit, unitIdx, isSuperset, workoutView, listMode, focusMode, dense,
-    ssTitle, ssSub, collapseOn, opened, finished, collapsed, setUnitOpen, wc, total, done,
+    ssTitle, ssSub, collapseOn, opened, finished, collapsed, setUnitOpen, wc,
     selectFocusEntry, advanceFocusUnit, navigateUnit, focusUnit, LAYOUT_LABEL, openLayoutMenu,
   } = useWorkoutView({ S, A, update })
 
@@ -58,7 +62,7 @@ export function ActiveWorkout() {
     noProgSwitchable, toggleSessionNoProg, swapExercise,
   } = useWorkoutSetOps({ A, S, update, editing, focusMode, cur, isSuperset, focusPointerEpoch, lastCur, progressHighWater })
 
-  const { toggle } = useWorkoutToggle({ A, S, editing, units, modeAt, update, progressHighWater, collapseOn, startRest, stopRest, revealCur })
+  const { toggle } = useWorkoutToggle({ S, editing, modeAt, update, progressHighWater, collapseOn, startRest, stopRest, revealCur })
   const { addExercise } = useAddExercise({ A, S, update, focusMode, focusPointerEpoch })
   const { startTimed } = useWorkoutHold({ A, S, editing, mutEntry, toggle })
 
@@ -77,39 +81,46 @@ export function ActiveWorkout() {
     setField, mutEntry, addSet, removeSet, addWarmup, removeSetAt, moveUnitAt, swapExercise, setNoProg,
   }
   const blockProps = idx => blockPropsFor(idx, ctx)
-  const chipRow = wc.exerciseChips && A.entries.length > 0
-    ? <WorkoutChips entries={A.entries} cur={cur} onPick={pickChip} />
+  const chipRow = A.entries.length > 0 && (wc.exerciseChips || !listMode)
+    ? <WorkoutChips entries={A.entries} cur={cur} onPick={pickChip} showChips={wc.exerciseChips}
+      listMode={listMode} navigateUnit={navigateUnit} />
     : null
 
   return <WorkoutScrollAnchor enabled={collapseOn} collapsed={[...collapsed].join(',')}>
-    {/* In list mode the whole session scrolls under the header, so the header (name, clock,
-        set counter, discard/finish, progress) stays pinned — the one thing you want in view
-        while you are somewhere in the middle of a long stack. Cards mode never scrolls far. */}
-    <ActiveWorkoutHud A={A} editing={editing} done={done} total={total} listMode={listMode}
-      chipRow={chipRow} hdrRef={hdrRef} onExit={exitScreen} onFinish={finishNow} onOpenMenu={openViewMenu} />
-    {/* <WorkoutAutoregulationBanner /> */}
-    {editing && <p className="muted small">{t('Editing a saved workout. Date and duration stay unchanged.')}</p>}
-    {A.backfill && <div className="muted small" style={{ marginBottom: 8 }}>{t('Logging a past workout, so no rest timers.')}</div>}
+    <div inert={A.pausedAt ? true : undefined}>
+      <ActiveWorkoutHud A={A} editing={editing} cur={cur} listMode={listMode}
+        chipRow={chipRow} hdrRef={hdrRef} onExit={exitScreen} onOpenMenu={openViewMenu}
+        onPickEntry={index => {
+          const unit = units.find(group => group.includes(index))
+          if (unit) pickChip({ unit, key: unit.join('-'), entry: index })
+        }} />
+      {editing ? <p className="workout-mode-note muted small">{t('Editing a saved workout. Date and duration stay unchanged.')}</p>
+        : A.backfill && <p className="workout-mode-note muted small">{t('Logging a past workout, so no rest timers.')}</p>}
 
-    {A.entries.length ? (listMode
-      ? <WorkoutList A={A} units={units} cur={cur} collapsed={collapsed} opened={opened}
-        collapseOn={collapseOn} finished={finished} setUnitOpen={setUnitOpen} focusUnit={focusUnit}
-        unpairAt={unpairAt} bindExRef={bindExRef} bindSetRef={bindSetRef} blockProps={blockProps}
-        dense={dense} pairAt={pairAt} listRef={listRef} ssTitle={ssTitle} ssSub={ssSub} />
-      : <WorkoutCards A={A} unit={unit} unitIdx={unitIdx} units={units} isSuperset={isSuperset} cur={cur}
-        chipRow={chipRow} focusMode={focusMode} timer={timer} work={work} navigateUnit={navigateUnit}
-        ssTitle={ssTitle} ssSub={ssSub} unpairAt={unpairAt} bindExRef={bindExRef} bindSetRef={bindSetRef}
-        blockProps={blockProps} pairAt={pairAt} onPairPrev={onPairPrev} onPairNext={onPairNext}
-        focusPointerEpoch={focusPointerEpoch.current} selectFocusEntry={selectFocusEntry}
-        advanceFocusUnit={advanceFocusUnit} />)
-      : <div className="empty"><div className="ico"><Icon name="shuffle" /></div>{t('Freestyle workout. Add your first exercise and off you go.')}</div>}
+      {A.entries.length ? (listMode
+        ? <WorkoutList A={A} units={units} cur={cur} collapsed={collapsed} opened={opened}
+          collapseOn={collapseOn} finished={finished} setUnitOpen={setUnitOpen} focusUnit={focusUnit}
+          unpairAt={unpairAt} bindExRef={bindExRef} bindSetRef={bindSetRef} blockProps={blockProps}
+          dense={dense} pairAt={pairAt} listRef={listRef} ssTitle={ssTitle} ssSub={ssSub} />
+        : <WorkoutCards A={A} unit={unit} unitIdx={unitIdx} units={units} isSuperset={isSuperset} cur={cur}
+          focusMode={focusMode} timer={timer} work={work} navigateUnit={navigateUnit}
+          ssTitle={ssTitle} ssSub={ssSub} unpairAt={unpairAt} bindExRef={bindExRef} bindSetRef={bindSetRef}
+          blockProps={blockProps} pairAt={pairAt} onPairPrev={onPairPrev} onPairNext={onPairNext}
+          focusPointerEpoch={focusPointerEpoch.current} selectFocusEntry={selectFocusEntry}
+          advanceFocusUnit={advanceFocusUnit} />)
+        : <div className="empty workout-empty">
+          <div className="ico"><Icon name="dumbbell" /></div>
+          <p>{t('Freestyle workout. Add your first exercise and off you go.')}</p>
+          <Button type="button" variant="primary" icon="plus" onClick={addExercise}>{t('Add exercise')}</Button>
+        </div>}
 
-    <ActiveWorkoutControls A={A} S={S} editing={editing} listMode={listMode} units={units} unitIdx={unitIdx}
-      cur={cur} done={done} total={total} wc={wc} timer={timer} work={work} navigateUnit={navigateUnit}
-      addExercise={addExercise} stopRest={stopRest} startRest={startRest} addRest={addRest}
-      moveCurrentUnit={moveCurrentUnit} swapExercise={swapExercise} onRemoveExercise={removeExerciseSheet}
-      onFinish={finishNow} onPause={handlePause} />
-    <div className="workout-end-spacer" />
+      <ActiveWorkoutControls A={A} S={S} editing={editing} listMode={listMode}
+        cur={cur} wc={wc} timer={timer} work={work}
+        addExercise={addExercise} stopRest={stopRest} startRest={startRest} addRest={addRest}
+        moveCurrentUnit={moveCurrentUnit} swapExercise={swapExercise} onRemoveExercise={removeExerciseSheet}
+        onFinish={finishNow} onPause={handlePause} completedAt={completedAt} />
+      <div className="workout-end-spacer" />
+    </div>
     {A.pausedAt && (
       <PauseOverlay
         pausedAt={A.pausedAt}

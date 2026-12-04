@@ -1,7 +1,7 @@
 import { describe, expect, it, vi, afterEach } from 'vitest'
 import {
   matchHevyTemplate, buildHevyExerciseMap, parseHevyWorkouts, parseHevyBodyweight,
-  parseHevyRoutines, mergeHevyRoutines, localWhen, importHevyData, HevyApiError, HEVY_ID_MAP,
+  parseHevyRoutines, mergeHevyRoutines, localWhen, importHevyData, parseHevyExport, HevyApiError, HEVY_ID_MAP,
 } from './import-hevy.js'
 import { EXIDX } from '../../../exercises/lib/exercises.js'
 import { mergeImport } from './import-csv.js'
@@ -142,7 +142,7 @@ describe('parseHevyWorkouts', () => {
     expect(parsed.converted).toBe(true)
   })
 
-  it('merges two Hevy sessions on the same local day', () => {
+  it('keeps two Hevy sessions on the same local day separate', () => {
     const a = { ...WORKOUT, id: 'a', title: 'AM', exercises: [WORKOUT.exercises[0]] }
     const b = {
       ...WORKOUT, id: 'b', title: 'PM',
@@ -151,8 +151,8 @@ describe('parseHevyWorkouts', () => {
       exercises: [WORKOUT.exercises[1]],
     }
     const parsed = parseHevyWorkouts([a, b], TEMPLATES, { unit: 'kg' })
-    expect(parsed.workouts).toHaveLength(1)
-    expect(parsed.workouts[0].entries.length).toBeGreaterThanOrEqual(2)
+    expect(parsed.workouts.map(workout => workout.name)).toEqual(['AM', 'PM'])
+    expect(parsed.workouts[0].d).toBe(parsed.workouts[1].d)
   })
 })
 
@@ -161,7 +161,30 @@ describe('parseHevyBodyweight', () => {
     const parsed = parseHevyBodyweight([
       { id: 1, date: '2026-08-23', weight_kg: 83.2, created_at: '2026-08-23T18:22:48.070Z' },
     ], { unit: 'kg' })
-    expect(parsed.bodyweight).toEqual([{ d: '2026-08-23', w: 83.2, t: expect.any(Number) }])
+    expect(parsed.bodyweight).toEqual([{ d: '2026-08-23', w: 83.2, t: expect.any(Number), source: 'hevy' }])
+  })
+})
+
+describe('Hevy CSV migration', () => {
+  it('converts exported pounds and inches while preserving body fat', () => {
+    const parsed = parseHevyExport('date,weight_lbs,fat_percent,waist_in,left_bicep_in\n2026-08-23,200,25,32,14', { unit: 'kg' })
+    expect(parsed.bodyweight.bodyweight[0].w).toBe(90.7)
+    expect(parsed.measurements).toEqual([
+      expect.objectContaining({ d: '2026-08-23', bodyFat: 25, waist: 81.3, upperArmLeft: 35.6 }),
+    ])
+  })
+
+  it('keeps same-day sessions separate and skips the same session on re-import', () => {
+    const parsed = parseHevyExport([
+      'title,start_time,end_time,exercise_title,set_index,set_type,weight_kg,reps,distance_miles,duration_seconds',
+      'AM,2026-08-23 09:00,2026-08-23 09:30,Bench Press,0,normal,60,10,,',
+      'PM,2026-08-23 19:00,2026-08-23 19:30,Elliptical Trainer,0,normal,,,2,1800',
+    ].join('\n'))
+    expect(parsed.workouts.map(workout => workout.name)).toEqual(['AM', 'PM'])
+    expect(parsed.workouts[1].entries[0].sets[0].speed).toBe(6.4)
+    const state = { workouts: [{ ...parsed.workouts[0], id: 'legacy-id' }], customEx: [], exWeights: {} }
+    expect(mergeImport(state, parsed)).toEqual({ added: 1, skipped: 1 })
+    expect(mergeImport(state, parsed)).toEqual({ added: 0, skipped: 2 })
   })
 })
 

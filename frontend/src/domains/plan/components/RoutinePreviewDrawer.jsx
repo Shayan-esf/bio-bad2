@@ -10,6 +10,7 @@ import { exerciseDetailSheet } from '@app/sheets.jsx'
 import { fatigueOf } from '../../workout/lib/progression/recovery.js'
 import { MUSCLE_NAME } from '../../exercises/lib/muscles.js'
 import { detectRoutineMuscleClashes } from '@domains/today/lib/readiness/muscle-groups.js'
+import { setsDone } from '@domains/workout/lib/history/history.js'
 
 const countItemSets = item => {
   if (!item) return 0
@@ -18,7 +19,7 @@ const countItemSets = item => {
   return 3
 }
 
-export default function RoutinePreviewDrawer({ routine, nav }) {
+export default function RoutinePreviewDrawer({ routine, nav, logged = false }) {
   const isFa = baseLang(getLang()) === 'fa'
   const S = useStore(s => s.S)
   const exercises = routine?.ex || []
@@ -72,25 +73,25 @@ export default function RoutinePreviewDrawer({ routine, nav }) {
     <div className="flex flex-col gap-2 pt-2 border-t border-[var(--sep)]">
       <div className="flex items-center justify-between text-[11px] font-bold text-[var(--label-2)] px-1">
         <div className="flex items-center gap-2">
-          <span>{isFa ? 'حرکات این روتین' : t('Routine exercises')}</span>
-          {estimatedWorkoutMinutes > 0 && (
+          <span>{logged ? (isFa ? 'حرکات ثبت‌شده' : 'Logged exercises') : (isFa ? 'حرکات این روتین' : t('Routine exercises'))}</span>
+          {!logged && estimatedWorkoutMinutes > 0 && (
             <span className="inline-flex items-center gap-1 text-blue-600 dark:text-blue-400 font-extrabold">
               <Icon name="clock" style={{ fontSize: 11 }} />
               <span>{isFa ? `~${toPersianDigits(estimatedWorkoutMinutes)} دقیقه` : `~${estimatedWorkoutMinutes} min`}</span>
             </span>
           )}
         </div>
-        <button
+        {!logged && <button
           type="button"
           className="text-blue-600 hover:text-blue-700 font-bold cursor-pointer bg-transparent border-0 inline-flex items-center gap-1"
           onClick={handleOpen}
         >
           <Icon name="pencil" style={{ fontSize: 11 }} />
           <span>{isFa ? 'ویرایش حرکات' : t('Edit')}</span>
-        </button>
+        </button>}
       </div>
 
-      {clashes.length > 0 && (
+      {!logged && clashes.length > 0 && (
         <div className="p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/25 flex items-center gap-2 text-[11px] text-amber-700 dark:text-amber-300 font-bold">
           <Icon name="warning" size={14} className="shrink-0 text-amber-500" />
           <span>
@@ -104,8 +105,8 @@ export default function RoutinePreviewDrawer({ routine, nav }) {
       <div className="flex flex-col gap-1.5 max-h-60 overflow-y-auto pr-0.5">
         {exercises.map((item, idx) => {
           const def = EXIDX[item.id] || S?.customEx?.find(ex => ex.id === item.id)
-          const name = def ? exerciseNameFor(def) : (item.name || item.id)
-          const sets = countItemSets(item)
+          const name = def ? exerciseNameFor(def) : (item.name || item.n || item.id)
+          const sets = logged ? setsDone({ entries: [item] }) : countItemSets(item)
           const reps = item.reps ?? item.targetReps ?? '—'
           const weight = item.weight != null ? item.weight : null
           const rest = item.restSec ? fmtRest(item.restSec) : null
@@ -120,7 +121,7 @@ export default function RoutinePreviewDrawer({ routine, nav }) {
                 const format = value => isFa ? toPersianDigits(value) : String(value)
                 exerciseDetailSheet(ex, [
                   { label: isFa ? 'ست' : 'Sets', value: format(sets) },
-                  { label: isFa ? 'تکرار' : 'Reps', value: format(reps) },
+                  ...(!logged ? [{ label: isFa ? 'تکرار' : 'Reps', value: format(reps) }] : []),
                   ...(weight > 0 ? [{ label: isFa ? 'وزنه' : 'Load', value: format(weight) + ' ' + (S?.unit || 'kg') }] : []),
                   ...(rest ? [{ label: isFa ? 'استراحت' : 'Rest', value: format(rest) }] : []),
                 ])
@@ -151,10 +152,10 @@ export default function RoutinePreviewDrawer({ routine, nav }) {
                   <span className="text-emerald-600 dark:text-emerald-400 font-bold">
                     {isFa ? `${toPersianDigits(sets)} ست` : `${sets} sets`}
                   </span>
-                  <span>•</span>
+                  {!logged && <><span>•</span>
                   <span>
                     {isFa ? `${toPersianDigits(reps)} تکرار` : `${reps} reps`}
-                  </span>
+                  </span></>}
                   {weight != null && weight > 0 && (
                     <>
                       <span>•</span>

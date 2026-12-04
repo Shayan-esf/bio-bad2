@@ -1,5 +1,6 @@
 // Persian (Farsi) UI strings. Keys are the English source strings (see lib/i18n/i18n.js).
 export default {
+  'About {0} left': 'حدود {0} مانده',
   'Confirm': 'تأیید',
   'Cancel': 'انصراف',
   'Press back again to exit': 'برای خروج دوباره دکمه برگشت را بزنید',
@@ -2761,6 +2762,9 @@ export default {
   'Got It (View Preview)': 'متوجه شدم (مشاهده پیش‌نمایش)',
   'Back to Today': 'بازگشت به خانه',
   'Sets progress': 'پیشرفت ست‌ها',
+  '{0} of {1} exercises completed': '{0} از {1} حرکت کامل',
+  'Ready to save': 'آمادهٔ ثبت',
+  'The timer stopped at your last set. Save the workout or add another exercise.': 'زمان تمرین با آخرین ست ثبت شد. می‌توانید جلسه را ذخیره کنید یا حرکت دیگری اضافه کنید.',
   'Quick rest': 'استراحت سریع',
   'Rest ({0})': 'استراحت ({0})',
   'Start rest timer': 'شروع تایمر استراحت',
@@ -2785,4 +2789,7 @@ export default {
   'ست {0} از {1}': 'ست {0} از {1}',
   'Pause workout': 'توقف موقت تمرین',
   'Resume workout': 'ادامه تمرین',
+  'Session details': 'جزئیات جلسه',
+  'Exercise demonstration': 'نمایش نحوه اجرای حرکت',
+  '{0} of {1} sets': '{0} از {1} ست',
 }

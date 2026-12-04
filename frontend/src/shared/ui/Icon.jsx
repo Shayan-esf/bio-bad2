@@ -241,6 +241,7 @@ const P = {
   frown: <><circle cx="12" cy="12" r="8.2" /><path d="M16 16s-1.5-2-4-2-4 2-4 2" /><circle cx="9" cy="9.5" r="1" fill="currentColor" stroke="none" /><circle cx="15" cy="9.5" r="1" fill="currentColor" stroke="none" /></>,
   navigation: <path d="m3 11 19-9-9 19-2-8-8-2Z" />,
   pill: <><path d="m10.5 20.5 7-7a4.95 4.95 0 1 0-7-7l-7 7a4.95 4.95 0 1 0 7 7Z" /><path d="m8.5 8.5 7 7" /></>,
+  supplementBottle: <><rect x="7.5" y="3.5" width="9" height="3.5" rx="1" /><rect x="6" y="7" width="12" height="13.5" rx="2.5" /><path d="M10 13.75h4m-2-2v4" /></>,
   book: <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2zM22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" />,
 }
 

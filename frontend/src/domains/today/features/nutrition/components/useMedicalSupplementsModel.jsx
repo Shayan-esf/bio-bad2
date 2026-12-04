@@ -264,6 +264,11 @@ export function useMedicalSupplementsModel({
     interactions,
     openPicker,
     handleBatchToggleWindow,
-    handleRemoveCustom,
+    removeFromRoutine: item => {
+      if (item.isCustom) handleRemoveCustom(item.id)
+      else if ((useStore.getState().S?.nutrition?.targets?.activeMedicalSupplements || activeMedicalSupplements).includes(item.id)) {
+        handleToggleFromCatalog({ id: item.id, name: item.title })
+      }
+    },
   }
 }

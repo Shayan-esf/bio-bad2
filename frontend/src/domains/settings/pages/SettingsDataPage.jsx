@@ -375,8 +375,8 @@ export function SettingsDataPage({
       <Row icon="download" iconTint="var(--teal)" title={t('Import from another app')}
         subtitle={t('FitNotes, Strong, Hevy, or body weight from Apple Health')}
         accessory="chevron" onClick={() => importRef.current.click()} />
-      <Row icon="key" iconTint="var(--teal)" title={t('Import from Hevy')}
-        subtitle={t('Pull your history with a Hevy Pro API key')}
+      <Row icon="download" iconTint="var(--acc)" title={lang === 'fa' ? 'انتقال داده از Hevy' : t('Import from Hevy')}
+        subtitle={lang === 'fa' ? 'فایل تمرین و اندازه‌گیری یا حساب Hevy Pro' : 'Workout and measurement CSVs or a Hevy Pro account'}
         accessory="chevron" onClick={importFromHevy} />
     </Section>
     {hasMedia && <Section><MediaRow /></Section>}

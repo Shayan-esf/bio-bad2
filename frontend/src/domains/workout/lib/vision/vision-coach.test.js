@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { DEFAULT_RULES, findClientVisionRule } from './rules.js';
 import { RepCounterFSM, FSM_STATES } from './rep-counter-fsm.js';
-import { calculateTrunkTilt, matchMovementPattern, MovementPatternValidator } from './biomechanics.js';
+import { calculateLateralRaiseAngle, calculateTrunkTilt, matchMovementPattern, MovementPatternValidator } from './biomechanics.js';
 
 /**
  * Feed the FSM a synthetic tilt curve: `[{ t, angle }]` sampled at 100 ms. Returns the FSM
@@ -40,14 +40,65 @@ describe('side bend rule selection', () => {
     expect(findClientVisionRule('', 'خم شدن به پهلو با سیم‌کش').id).toBe('side_bend');
   });
 
-  it('uses the body part for an unknown exercise instead of defaulting to squat', () => {
+  it('does not infer an exercise from its target body part', () => {
     const rule = findClientVisionRule('zzz', 'custom movement', { bp: 'waist', tg: 'abs' });
-    expect(rule.id).toBe('side_bend');
+    expect(rule).toBeNull();
   });
 
   it('still maps the classic lifts to their joint rules', () => {
     expect(findClientVisionRule('0043', 'barbell squat').id).toBe('squat');
     expect(findClientVisionRule('0032', 'romanian deadlift').id).toBe('deadlift');
+  });
+});
+
+describe('lateral raise tracking', () => {
+  it('ignores a shallow swing and counts consecutive complete reps without a pause at the bottom', () => {
+    const full = [35, 57, 84, 89, 80, 52, 18];
+    const shallow = [30, 36, 40, 35, 27, 18];
+    const { fsm } = runTilts([12, ...shallow, ...full, ...full], DEFAULT_RULES.lateral_raise);
+    expect(fsm.repCount).toBe(2);
+  });
+
+  it('selects shoulder abduction for the catalogue and Persian names', () => {
+    expect(findClientVisionRule('0334', 'dumbbell lateral raise')).toBe(DEFAULT_RULES.lateral_raise);
+    expect(findClientVisionRule('', 'نشر جانب')).toBe(DEFAULT_RULES.lateral_raise);
+    expect(findClientVisionRule('0070', 'barbell preacher curl')).toBe(DEFAULT_RULES.bicep_curl);
+    expect(findClientVisionRule('', 'dumbbell lying rear lateral raise')).toBeNull();
+  });
+
+  it('distinguishes an outward raise from a forward lift, even when the camera is angled', () => {
+    const shoulder = { x: 0, y: 0, z: 0 };
+    const hip = { x: 0, y: 1, z: 0 };
+    const opposite = { x: -1, y: 0, z: -1 };
+    expect(calculateLateralRaiseAngle(hip, shoulder, opposite, { x: 1, y: 0, z: 1 })).toBe(90);
+    expect(calculateLateralRaiseAngle(hip, shoulder, opposite, { x: -1, y: 0, z: 1 })).toBe(0);
+    expect(calculateLateralRaiseAngle(hip, shoulder, opposite, hip)).toBe(0);
+  });
+
+  it('counts completed cycles, retains them across occlusion, and discards interrupted cycles', () => {
+    const summaries = [];
+    const fsm = new RepCounterFSM(DEFAULT_RULES.lateral_raise, {
+      targetReps: 3, onSetFinished: summary => summaries.push(summary),
+    });
+    let now = 1000;
+    const feed = angles => {
+      for (const angle of angles) fsm.update(angle, [], now += 100, undefined, angle != null);
+    };
+    const rep = [12, 35, 57, 84, 89, 80, 52, 18];
+    fsm.finishSet();
+    expect(summaries).toHaveLength(0);
+    feed(rep);
+    feed(Array(50).fill(12));
+    feed([35, 57, 84, null, 75, 43, 12]);
+    expect(fsm.repCount).toBe(1);
+    expect(summaries).toHaveLength(0);
+    feed(rep);
+    fsm.finishSet();
+    fsm.finishSet();
+    expect(summaries).toHaveLength(1);
+    expect(summaries[0].completedReps).toBe(2);
+    expect(summaries[0].reps).toHaveLength(2);
+    expect(summaries[0].tempo.avgEccentricSec).toBeGreaterThan(0);
   });
 });
 
@@ -166,8 +217,8 @@ describe('trunk tilt geometry', () => {
 });
 
 describe('patternSignature catalog validity', () => {
-  it('ensures all 6 default rules have complete patternSignatures', () => {
-    const requiredRules = ['squat', 'bench_press', 'bicep_curl', 'deadlift', 'shoulder_press', 'side_bend'];
+  it('ensures all default rules have complete patternSignatures', () => {
+    const requiredRules = ['squat', 'bench_press', 'bicep_curl', 'deadlift', 'shoulder_press', 'side_bend', 'lateral_raise'];
     for (const ruleId of requiredRules) {
       const rule = DEFAULT_RULES[ruleId];
       expect(rule).toBeDefined();
@@ -202,7 +253,7 @@ describe('program-constrained pattern matching', () => {
   });
 
   it('sliding window validator flags mismatch and smooths intermittent noise', () => {
-    const validator = new MovementPatternValidator(squatSignature, { windowMs: 400 });
+    const validator = new MovementPatternValidator(squatSignature, 400);
     let now = 1000;
 
     // First frame bicep curl motion
@@ -305,7 +356,7 @@ describe('RepCounterFSM TYPE_MISMATCH and PARTIAL rep handling', () => {
     expect(reps[0].formScore).toBe(100);
   });
 
-  it('pauses set completion timer when user is out of frame (poseVisible = false)', () => {
+  it('keeps logged reps and waits for a new rep when the user returns to frame', () => {
     let setFinished = false;
     const fsm = new RepCounterFSM(DEFAULT_RULES.squat, {
       targetReps: 5,
@@ -315,7 +366,9 @@ describe('RepCounterFSM TYPE_MISMATCH and PARTIAL rep handling', () => {
     let now = 1000;
     // Perform 1 rep
     fsm.update(165, [], now, { isMatch: true, score: 0.95 }, true);
-    now += 300;
+    now += 200;
+    fsm.update(145, [], now, { isMatch: true, score: 0.95 }, true);
+    now += 400;
     fsm.update(80, [], now, { isMatch: true, score: 0.95 }, true);
     now += 300;
     fsm.update(165, [], now, { isMatch: true, score: 0.95 }, true);

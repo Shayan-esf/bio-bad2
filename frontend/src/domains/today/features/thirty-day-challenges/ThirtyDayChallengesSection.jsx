@@ -23,7 +23,7 @@ export default function ThirtyDayChallengesSection({ className = '' }) {
         {/* Section Header */}
         <div className="flex items-center justify-between gap-3 mb-3 px-0.5">
           <div className="flex items-center gap-2.5 min-w-0">
-            <CardIcon name="trophy" tone="amber" size="md" className="shadow-2xs" />
+            <CardIcon name="trophy" tone="blue" size="md" className="shadow-2xs" />
             <div className="min-w-0">
               <h3 className="text-sm sm:text-[15px] font-black text-[var(--label)] tracking-tight leading-snug m-0">
                 چالش‌های ۳۰ روزه
@@ -37,7 +37,7 @@ export default function ThirtyDayChallengesSection({ className = '' }) {
           {challenges.length > 0 && <button
             type="button"
             onClick={() => nav('/thirty-day-challenges')}
-            className="group inline-flex min-h-11 items-center gap-1 rounded-xl px-2 text-xs font-bold text-[var(--label-2)] hover:bg-amber-500/10 focus-visible:outline-2 focus-visible:outline-amber-500 cursor-pointer shrink-0"
+            className="group inline-flex min-h-11 items-center gap-1 rounded-xl px-2 text-xs font-bold text-[var(--label-2)] hover:bg-blue-500/10 focus-visible:outline-2 focus-visible:outline-blue-500 cursor-pointer shrink-0"
           >
             <span>همهٔ چالش‌ها</span>
             <Icon
@@ -57,7 +57,7 @@ export default function ThirtyDayChallengesSection({ className = '' }) {
             {challenges.map((ch, idx) => (
               <article
                 key={ch.id}
-                className="group relative isolate min-h-[210px] w-[88%] max-w-[315px] shrink-0 snap-start overflow-hidden rounded-2xl bg-slate-900 shadow-sm focus-within:outline-2 focus-within:outline-amber-500"
+                className="group relative isolate min-h-[210px] w-[88%] max-w-[315px] shrink-0 snap-start overflow-hidden rounded-2xl bg-slate-900 shadow-sm focus-within:outline-2 focus-within:outline-blue-500"
               >
                 {/* Background Image with Zoom on Hover */}
                 <img

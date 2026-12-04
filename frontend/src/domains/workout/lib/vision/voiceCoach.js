@@ -30,11 +30,12 @@ class VoiceCoach {
     if (!this.speechAvailable) return;
     const voices = window.speechSynthesis.getVoices();
     // Look for Persian (fa-IR) voice, or fallback to en
-    this.voice = voices.find(v => v.lang.startsWith('fa')) || voices.find(v => v.lang.startsWith('en')) || voices[0] || null;
+    this.voice = voices.find(v => v.localService && v.lang.startsWith('fa')) || null;
   }
 
   setEnabled(val) {
     this.enabled = Boolean(val);
+    if (!this.enabled && this.speechAvailable) window.speechSynthesis.cancel();
   }
 
   speak(text, priority = false) {
@@ -49,7 +50,7 @@ class VoiceCoach {
     this.lastSpokenText = text;
     this.lastSpokenTime = now;
 
-    if (this.speechAvailable && window.speechSynthesis) {
+    if (this.speechAvailable && this.voice?.localService && window.speechSynthesis) {
       try {
         if (priority) {
           window.speechSynthesis.cancel();
@@ -69,6 +70,7 @@ class VoiceCoach {
    * Announce rep count with crisp chime + voice
    */
   announceRep(repNumber, isPerfect = false) {
+    if (!this.enabled) return;
     chime();
     const word = PERSIAN_NUMBERS[repNumber] || String(repNumber);
     const phrase = isPerfect ? `${word}، عالی` : word;
@@ -79,6 +81,7 @@ class VoiceCoach {
    * Announce Type Mismatch (urgent alert when athlete does the wrong movement)
    */
   announceTypeMismatch(plannedName) {
+    if (!this.enabled) return;
     beep();
     const name = plannedName || 'حرکت برنامه‌ریزی‌شده';
     const text = `این حرکت با برنامه شما مطابقت ندارد. لطفاً ${name} را انجام دهید.`;
@@ -102,6 +105,7 @@ class VoiceCoach {
    * Announce form fault warning
    */
   announceFault(cueFa) {
+    if (!this.enabled) return;
     beep();
     if (cueFa) {
       this.speak(cueFa, false);
@@ -112,6 +116,7 @@ class VoiceCoach {
    * Announce full ROM milestone
    */
   announceFullRom() {
+    if (!this.enabled) return;
     beep();
   }
 
@@ -119,6 +124,7 @@ class VoiceCoach {
    * Announce set finished
    */
   announceSetFinished(completedReps) {
+    if (!this.enabled) return;
     chime();
     this.speak(`پایان ست. ${completedReps} تکرار ثبت شد. استراحت کنید.`);
   }

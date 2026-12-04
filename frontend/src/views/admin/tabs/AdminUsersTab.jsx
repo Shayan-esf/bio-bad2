@@ -48,7 +48,7 @@ export default function AdminUsersTab({
   }
 
   const handleOpenCoachPanel = u => {
-    setGhostCoach({ id: u.id, name: u.name, phone: u.phone, email: u.email, specialty: 'مربی رسمی بیوپاد' })
+    setGhostCoach({ id: u.coachId || u.id, userId: u.id, name: u.name, phone: u.phone, email: u.email, specialty: 'مربی رسمی بیوپاد' })
     toast(`حالت گوست فعال شد: مشاهده پنل مربیگری «${u.name}»`)
     nav('/coach/trainees')
   }

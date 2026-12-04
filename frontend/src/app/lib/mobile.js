@@ -6,8 +6,10 @@
 //
 // Like the demo build, MOBILE is replaced at build time, so all of this folds away in
 // web bundles; the Capacitor plugins are only ever imported behind it.
+import { Capacitor } from '@capacitor/core'
 import { t, tn, getLang, baseLang } from '@shared/lib/i18n/i18n-core.js'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
+import { getGlp1ReminderSlots } from '@domains/nutrition/lib/glp1/glp1-schedule.js'
 import { isoOf, todayISO } from '@shared/lib/i18n/format.js'
 import { effectiveRoutineIds } from '@domains/workout/lib/history/history.js'
 import { NUDGE_COPY, lineIndex, nudgeFor, nudgeMinute, toneOf } from './nudge.js'
@@ -116,16 +118,31 @@ export async function saveRemoteFile(data) {
 // Keep enough dates queued to cover normal app use between foregrounds without creating an
 // unbounded notification list. The next sync cancels and replaces this whole window.
 export const REMINDER_WINDOW_DAYS = 60
+const WORKOUT_SNOOZE = 'biopad_workout_notification_snooze'
+export function clearWorkoutSnooze() {
+  try { localStorage.removeItem(WORKOUT_SNOOZE) } catch { /* local storage unavailable */ }
+}
+
+export function snoozeWorkoutReminder(S) {
+  const now = new Date()
+  const at = new Date(now.getTime() + 30 * 60000)
+  if (isoOf(at) !== isoOf(now) || quietForSchedule(S?.androidPush, clockOf(at))) return false
+  try {
+    localStorage.setItem(WORKOUT_SNOOZE, String(at.getTime()))
+    return true
+  } catch { return false }
+}
+
 const REMINDER_ID_BASE = 1000
 const LEGACY_REMINDER_IDS = Array.from({ length: 7 }, (_, d) => ({ id: 100 + d }))
 
 // Pure date expansion for the native reminder. `now` is injectable so the calendar boundary,
 // completed-day suppression, and today's past-time rule stay deterministic in tests.
-export function buildReminderNotifications(S, now = new Date()) {
+export function buildReminderNotifications(S, now = new Date(), android = false) {
   const r = S?.reminder
   if (!r?.on) return []
   const routines = Array.isArray(S.routines) ? S.routines : []
-  const completed = new Set((S.workouts || []).map(w => w.d))
+  const completed = new Set((S.workouts || []).map(w => w?.d))
   const state = { ...S, routines, week: S.week || {}, dayPlan: S.dayPlan || {} }
   const [hour, minute] = (r.time || '08:00').split(':').map(Number)
   if (!Number.isInteger(hour) || !Number.isInteger(minute)) return []
@@ -136,7 +153,7 @@ export function buildReminderNotifications(S, now = new Date()) {
     day.setDate(date.getDate() + offset)
     const iso = isoOf(day)
     // A day you noted as sick or away (lib/workout/day-notes.js) is off the hook, reminder included.
-    if (completed.has(iso) || excusedOn(S, iso)) continue
+    if (completed.has(iso) || (offset === 0 && S.active && !S.active.editingWorkoutId) || excusedOn(S, iso)) continue
     // A weekday can hold several routines; name them all, or fall back to a count. Each day is
     // asked as if it were today: a coach week's next session is due every day until it is done,
     // so it is reminded every day (the app re-syncs these after every workout and on open).
@@ -145,8 +162,21 @@ export function buildReminderNotifications(S, now = new Date()) {
     const label = dayRoutines.length <= 2 ? dayRoutines.map(r => r.name).join(' + ') : tn('{0} routine', '{0} routines', dayRoutines.length)
     const at = new Date(day)
     at.setHours(hour, minute, 0, 0)
+    let snoozed = false
+    if (android && offset === 0) {
+      try {
+        const postponed = new Date(Number(localStorage.getItem(WORKOUT_SNOOZE)))
+        if (isoOf(postponed) === iso) { at.setTime(postponed.getTime()); snoozed = true }
+      } catch { /* no saved snooze */ }
+    }
+    if (android) {
+      while (isoOf(at) === iso && quietForSchedule(S?.androidPush, clockOf(at))) at.setMinutes(at.getMinutes() + 1)
+      if (isoOf(at) !== iso) continue
+    }
     if (at <= now) continue
     notifications.push({
+      ...(android ? { actionTypeId: snoozed ? 'biopad-workout-snoozed' : 'biopad-workout',
+        extra: { route: '/home', workoutDate: iso } } : {}),
       id: REMINDER_ID_BASE + offset,
       title: t('Workout day'),
       body: t('{0} is on the plan today. Let’s go!', label),
@@ -287,35 +317,135 @@ export function buildSolarNotifications(S, now = new Date()) {
   return notifications
 }
 
+const WEIGHT_ALARM_BASE = 6500
+const CUSTOM_ALARM_BASE = 10000
+const WATER_ALARM_BASE = 7000
+const minutesOf = value => /^(?:[01]\d|2[0-3]):[0-5]\d$/.test(value || '')
+  ? Number(value.slice(0, 2)) * 60 + Number(value.slice(3)) : null
+const clockOf = date => date.getHours() * 60 + date.getMinutes()
+
+function quietForSchedule(prefs, minute) {
+  if (prefs?.quiet === false) return false
+  const from = minutesOf(prefs?.from) ?? 1320
+  const to = minutesOf(prefs?.to) ?? 420
+  if (from === to) return false
+  return from < to ? minute >= from && minute < to : minute >= from || minute < to
+}
+
+export function buildPersonalNotifications(S, { weightOnly = false } = {}) {
+  const fa = baseLang(getLang()) === 'fa'
+  const native = []
+  const prefs = S?.androidPush
+  const quiet = minute => quietForSchedule(prefs, minute)
+  const reminder = S?.reminder
+  if (!weightOnly && reminder?.waterReminder) {
+    const start = minutesOf(reminder.waterStartTime) ?? 480
+    const end = minutesOf(reminder.waterEndTime) ?? 1320
+    const step = Math.max(60, Math.min(180, Number(reminder.waterIntervalHours || 2) * 60))
+    const span = (end - start + 1440) % 1440
+    for (let offset = 0; offset < span; offset += step) {
+      const minute = (start + offset) % 1440
+      if (quiet(minute)) continue
+      native.push({
+        id: WATER_ALARM_BASE + minute,
+        title: fa ? 'وقت ثبت آب' : 'Water reminder',
+        body: fa ? 'آب مصرفی امروزت را در بیوپاد ثبت کن.' : 'Log your water in BioPad.',
+        schedule: { on: { hour: Math.floor(minute / 60), minute: minute % 60, second: 0 } },
+        extra: { route: '/home' },
+      })
+    }
+  }
+  for (const [index, item] of (S?.customReminders || []).entries()) {
+    if (!item || item.on === false || !item.title || !Array.isArray(item.days)) continue
+    const weight = item.id === 'weight-checkin'
+    if (weightOnly && !weight) continue
+    const minute = minutesOf(item.time)
+    if (minute === null || quiet(minute)) continue
+    for (const day of new Set(item.days)) {
+      if (!Number.isInteger(day) || day < 0 || day > 6) continue
+      native.push({
+        id: weight ? WEIGHT_ALARM_BASE + day : CUSTOM_ALARM_BASE + index * 7 + day,
+        title: String(item.title).slice(0, 120),
+        body: String(item.note || (fa ? 'یادآوری شخصی بیوپاد' : 'Your BioPad reminder')).slice(0, 240),
+        schedule: { on: { weekday: day + 1, hour: Math.floor(minute / 60), minute: minute % 60, second: 0 } },
+        extra: { route: weight ? '/weight-trend' : '/notifications' },
+      })
+    }
+  }
+  return native
+}
+
+let scheduling = Promise.resolve()
+export function syncReminder(S, interactive = false) {
+  const run = () => scheduleReminders(S, interactive)
+  scheduling = scheduling.then(run, run)
+  return scheduling
+}
+
 // (Re)schedule the workout-day reminder: one one-off notification per future calendar date in
 // the bounded window. Cheap enough to run after any state change — the plan or the reminder time
 // may just have been edited. `interactive` gates the OS permission prompt to the Settings toggle;
 // a background resync never pops a dialog.
-export async function syncReminder(S, interactive = false) {
+async function scheduleReminders(S, interactive) {
   try {
     const { LocalNotifications } = await import('@capacitor/local-notifications')
+    const android = Capacitor.getPlatform() === 'android'
+    const pending = android && LocalNotifications.getPending ? await LocalNotifications.getPending().catch(() => null) : null
+    const personal = pending?.notifications.filter(({ id }) =>
+      (id >= WATER_ALARM_BASE && id < WATER_ALARM_BASE + 1440) || id >= CUSTOM_ALARM_BASE
+    ) || []
     await LocalNotifications.cancel({ notifications: [
+      ...personal,
       ...LEGACY_REMINDER_IDS,
+      ...Array.from({ length: 7 }, (_, day) => ({ id: WEIGHT_ALARM_BASE + day })),
       ...Array.from({ length: REMINDER_WINDOW_DAYS }, (_, d) => ({ id: REMINDER_ID_BASE + d })),
       ...Array.from({ length: NUDGE_WINDOW_DAYS }, (_, d) => ({ id: NUDGE_ID_BASE + d })),
       ...Array.from({ length: CHECKIN_WINDOW_DAYS }, (_, d) => ({ id: CHECKIN_ID_BASE + d })),
       ...Array.from({ length: SOLAR_WINDOW_DAYS }, (_, d) => ({ id: SOLAR_ID_BASE + d })),
       { id: FASTING_ID },
+      ...Array.from({ length: 16 }, (_, index) => ({ id: 6000 + index })),
     ] }).catch(() => {})
     // Each builder gates itself on its own switch: the fasting end-of-fast note belongs to the
     // fast, not to the workout-day reminder, which may be off.
     const notifications = [
-      ...buildReminderNotifications(S),
+      ...buildReminderNotifications(S, new Date(), android),
       ...buildNudgeNotifications(S),
       ...buildMorningCheckInNotifications(S),
       ...buildSolarNotifications(S),
       ...buildFastingNotifications(S),
+      ...(S?.glp1?.protocol?.reminderEnabled ? getGlp1ReminderSlots(S.glp1, new Date()).map((slot, index) => ({
+        id: 6000 + index,
+        title: 'یادآور بیوپاد',
+        body: 'زمان یکی از نوبت‌های ثبت‌شده در برنامه شماست.',
+        schedule: { at: slot.date, allowWhileIdle: true },
+      })) : []),
     ]
-    if (!notifications.length) return true
+    const onDevice = android
+      ? [...notifications.filter(item => !quietForSchedule(S?.androidPush, clockOf(item.schedule.at))), ...buildPersonalNotifications(S)]
+      : [...notifications, ...buildPersonalNotifications(S, { weightOnly: true })]
+    if (!onDevice.length && !interactive) return true
     let perm = await LocalNotifications.checkPermissions()
     if (perm.display !== 'granted' && interactive) perm = await LocalNotifications.requestPermissions()
     if (perm.display !== 'granted') return false
-    await LocalNotifications.schedule({ notifications })
+    if (!onDevice.length) return true
+    if (android) {
+      const fa = baseLang(getLang()) === 'fa'
+      const start = { id: 'workout-open', title: fa ? 'شروع تمرین' : 'Start workout', foreground: true }
+      await LocalNotifications.registerActionTypes?.({ types: [
+        { id: 'biopad-workout', actions: [start, { id: 'workout-snooze', title: fa ? '۳۰ دقیقه دیگه' : 'In 30 minutes', foreground: true }] },
+        { id: 'biopad-workout-snoozed', actions: [start] },
+      ] })
+      const channelId = 'biopad_local_reminders'
+      await LocalNotifications.createChannel({ id: channelId, name: fa ? 'یادآوری‌های بیوپاد' : 'BioPad reminders', importance: 3 })
+      await LocalNotifications.schedule({ notifications: onDevice.map(item => ({
+        ...item,
+        channelId,
+        smallIcon: 'ic_stat_dumbbell',
+        iconColor: '#2563eb',
+        extra: item.extra || { route: item.id === FASTING_ID ? '/fasting' : item.id >= 6000 ? '/glp1' :
+          item.id >= SOLAR_ID_BASE ? '/solar' : '/home' },
+      })) })
+    } else await LocalNotifications.schedule({ notifications: onDevice })
     return true
   } catch (e) { return false }
 }

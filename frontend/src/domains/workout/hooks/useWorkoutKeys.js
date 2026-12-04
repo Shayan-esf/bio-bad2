@@ -21,7 +21,7 @@ export function useWorkoutKeys({ listMode, listRef, scrollToUnit, navigateUnit, 
   }
   onKey.current = event => {
     // A sheet on top owns the keyboard (Escape closes it, Enter confirms in it).
-    if (useUI.getState().sheets.length) return false
+    if (useUI.getState().sheets.length || useStore.getState().S.active?.pausedAt) return false
     const action = workoutKeyAction(event, { tabbed: tabbed.current, rtl: document.documentElement.dir === 'rtl' })
     if (!action) return false
     event.preventDefault()

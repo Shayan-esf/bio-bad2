@@ -194,7 +194,7 @@ export function calcDailyProteinTarget(S) {
     return Math.round(targets.manualProtein)
   }
 
-  const bw = lastBW(S)
+  const bw = S?.bodyweight?.length ? lastBW(S) : null
   const ratio = Number.isFinite(targets.proteinPerKg) && targets.proteinPerKg > 0 ? targets.proteinPerKg : 2.0
   if (bw && Number.isFinite(bw.w) && bw.w > 0) {
     return Math.round(bw.w * ratio)
@@ -313,6 +313,25 @@ export function removeNutritionEntry(nutritionState, iso, entryId) {
   }
 }
 
+export function updateNutritionEntry(nutritionState, iso, entryId, changes) {
+  const next = { ...(nutritionState || {}) }
+  const nextLogs = { ...(next.logs || {}) }
+  const currentDay = nextLogs[iso]
+  if (!currentDay || !Array.isArray(currentDay.entries)) return next
+
+  const entries = currentDay.entries.map(entry => entry.id === entryId
+    ? { ...entry, ...changes, id: entry.id }
+    : entry)
+  nextLogs[iso] = {
+    ...currentDay,
+    entries,
+    protein: Math.round(entries.reduce((sum, entry) => sum + (entry.proteinGrams || 0), 0) * 10) / 10,
+    creatine: Math.round(entries.reduce((sum, entry) => sum + (entry.creatineGrams || 0), 0) * 10) / 10,
+    _ts: Date.now(),
+  }
+  return { ...next, logs: nextLogs }
+}
+
 /**
  * Toggles a vitamin in the day's vitamin list.
  */
@@ -404,6 +423,7 @@ export function calcNutritionStats(nutritionState, targetProtein, endIso, rangeD
   const days = []
   let totalProtein = 0
   let successfulProteinDays = 0
+  let trackedDaysCount = 0
   let creatineDays = 0
 
   for (let i = rangeDays - 1; i >= 0; i--) {
@@ -415,8 +435,17 @@ export function calcNutritionStats(nutritionState, targetProtein, endIso, rangeD
     const p = entry.protein || 0
     const c = entry.creatine || 0
     const hitTarget = p >= target
+    const rawLog = nutritionState?.logs?.[iso]
+    const tracked = Boolean(rawLog && (
+      p > 0 ||
+      c > 0 ||
+      entry.entries.length > 0 ||
+      entry.vitamins.length > 0 ||
+      entry.medicalSupplements.length > 0
+    ))
 
-    if (hitTarget) successfulProteinDays++
+    if (tracked) trackedDaysCount++
+    if (tracked && hitTarget) successfulProteinDays++
     if (c >= 3) creatineDays++
     totalProtein += p
 
@@ -425,7 +454,9 @@ export function calcNutritionStats(nutritionState, targetProtein, endIso, rangeD
       protein: p,
       creatine: c,
       vitaminsCount: (entry.vitamins || []).length,
+      supplementsCount: entry.medicalSupplements.length,
       hitTarget,
+      tracked,
     })
   }
 
@@ -439,11 +470,12 @@ export function calcNutritionStats(nutritionState, targetProtein, endIso, rangeD
     }
   }
 
-  const avgProtein = days.length > 0 ? Math.round(totalProtein / days.length) : 0
-  const adherencePct = days.length > 0 ? Math.round((successfulProteinDays / days.length) * 100) : 0
+  const avgProtein = trackedDaysCount > 0 ? Math.round(totalProtein / trackedDaysCount) : 0
+  const adherencePct = trackedDaysCount > 0 ? Math.round((successfulProteinDays / trackedDaysCount) * 100) : 0
 
   return {
     daysCount: days.length,
+    trackedDaysCount,
     days,
     totalProtein,
     avgProtein,

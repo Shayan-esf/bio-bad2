@@ -1,3 +1,4 @@
+import PersianDateField from '@shared/ui/pickers/PersianDateField.jsx'
 import React, { useState } from 'react'
 import Icon from '@shared/ui/Icon.jsx'
 import { api } from '@shared/api/api.js'
@@ -93,8 +94,7 @@ export default function SolarBlockModal({
         <div className="grid grid-cols-2 gap-2">
           <div>
             <label className="mb-1 block text-[11px] font-extrabold text-[var(--label-2)]">تاریخ</label>
-            <input
-              type="date"
+            <PersianDateField
               value={date}
               onChange={e => setDate(e.target.value)}
               className="w-full rounded-xl border border-[var(--sep)] bg-[var(--surface-2)] px-2.5 py-2 text-[11.5px] font-black text-[var(--label)] outline-none focus:border-amber-500"

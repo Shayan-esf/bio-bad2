@@ -18,7 +18,7 @@ export default function VideoCoursesCarousel() {
     <section className="mb-4 space-y-3 text-start" dir="rtl" aria-label="دوره‌های ویدیویی">
       <div className="flex items-center justify-between gap-3 px-0.5">
         <div className="flex min-w-0 items-center gap-2.5">
-          <CardIcon name="video" tone="purple" size="md" className="shadow-2xs" />
+          <CardIcon name="video" tone="blue" size="md" className="shadow-2xs" />
           <div className="min-w-0">
             <h3 className="m-0 text-sm font-black leading-snug tracking-tight text-[var(--label)] sm:text-[15px]">دوره‌های ویدیویی</h3>
             <p className="m-0 mt-0.5 text-xs leading-relaxed text-[var(--label-2)]" role="status">

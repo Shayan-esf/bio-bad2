@@ -4,7 +4,7 @@ import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { fmtDate } from '@shared/lib/i18n/format.js'
 import { CharacterAvatar } from '@domains/companion/index.js'
 import UserBadges from './UserBadges.jsx'
-import { rel } from './userFilters.js'
+import { isCoachAccount, rel } from './userFilters.js'
 
 export default function UserRow({ user: u, openUser, onQuickGhost, onOpenCoach }) {
   return (
@@ -102,7 +102,7 @@ export default function UserRow({ user: u, openUser, onQuickGhost, onOpenCoach }
           شناسه: {u.id.slice(0, 8)}…
         </span>
 
-        {(u.tier === 'coach' || u.role === 'coach') && (
+        {isCoachAccount(u) && (
           <button
             type="button"
             onClick={e => {

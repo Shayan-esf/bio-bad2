@@ -9,7 +9,7 @@ import { Button } from '@shared/ui/controls.jsx'
 import { exerciseMuscleSnapshot } from '@domains/exercises/lib/muscles.js'
 import { is1RMRecord } from '@domains/workout/lib/progression/onerm.js'
 import { entryDbLoad } from '@domains/exercises/lib/dumbbells.js'
-import { buildCompletedWorkout, sessionEnd } from '@domains/workout/lib/finish-workout.js'
+import { buildCompletedWorkout, completedWorkoutAt, sessionEnd, workoutWorkComplete } from '@domains/workout/lib/finish-workout.js'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { refillAfter } from '@domains/workout/lib/rotation.js'
 import { isWarmupRow } from '@domains/workout/lib/workout-model.js'
@@ -79,7 +79,7 @@ export function finishWorkoutSheet({ onDiscard } = {}) {
   }
 
   // If there are unchecked sets, show retention sheet
-  if (done < total) {
+  if (done < total && !workoutWorkComplete(A)) {
     const isFa = baseLang(getLang()) === 'fa'
     const incompleteEntries = []
     ;(A.entries || []).forEach((e, idx) => {
@@ -239,7 +239,7 @@ export function doFinishWorkout() {
     if (rec && !prs.includes(e.id)) e1prs.push({ id: e.id, ...rec })
   })
   const w = buildCompletedWorkout(A, {
-    end: past ? backfillEnd(A) : sessionEnd(A),
+    end: past ? backfillEnd(A) : completedWorkoutAt(A) ?? sessionEnd(A, A.pausedAt ?? Date.now()),
     prs,
     snapshotFor: e => isCustomEx(EXIDX[e.id]) ? exerciseMuscleSnapshot(EXIDX[e.id]) : null,
   })

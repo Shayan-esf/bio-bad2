@@ -31,12 +31,12 @@ export default function SelectedDaySummary({
 
         <div className="flex items-center gap-1.5 flex-wrap justify-end">
           {selectedSubstituted ? (
-            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-black whitespace-nowrap bg-purple-500/15 text-purple-700 dark:text-purple-300 border border-purple-500/25">
-              <Icon name="sparkles" style={{ fontSize: 9.5 }} />
+            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-black whitespace-nowrap bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/25">
+              <Icon name="checkCircle" style={{ fontSize: 10 }} />
               <span>
                 {isFa
-                  ? `جلسه جایگزین · ${selectedSubstituted.substitutedDateLabel}`
-                  : `${t('Substituted session')} · ${selectedSubstituted.substitutedDateLabel}`}
+                  ? `قبلاً انجام شده · ${selectedSubstituted.substitutedDateLabel}`
+                  : `${t('Already completed')} · ${selectedSubstituted.substitutedDateLabel}`}
               </span>
             </span>
           ) : isSelectedDone ? (
@@ -106,7 +106,7 @@ export default function SelectedDaySummary({
             <button
               type="button"
               onClick={() => workoutDetailSheet(selectedSubstituted.workout)}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[11px] font-black text-white bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 transition-all cursor-pointer shadow-xs active:scale-95 border-0"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[11px] font-black text-white bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 transition-all cursor-pointer shadow-xs active:scale-95 border-0"
             >
               <Icon name="documentText" style={{ fontSize: 12 }} />
               <span>{isFa ? 'مشاهده تمرین' : t('View workout')}</span>
@@ -114,10 +114,11 @@ export default function SelectedDaySummary({
             <button
               type="button"
               onClick={() => dayOverrideSheet(selectedIso)}
-              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-[11px] font-bold text-[var(--label)] bg-[var(--surface-1)] hover:bg-[var(--surface-3)] border border-purple-500/20 transition-all cursor-pointer active:scale-95"
+              disabled
+              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-[11px] font-bold text-[var(--label-2)] bg-[var(--surface-1)] border border-emerald-500/15 opacity-60 cursor-not-allowed"
             >
               <Icon name="pencil" style={{ fontSize: 10.5 }} />
-              <span>{isFa ? 'انتخاب تمرین دیگر' : t('Choose another')}</span>
+              <span>{isFa ? 'قبلاً انجام شده' : t('Already completed')}</span>
             </button>
           </>
         ) : hasSelectedRoutine ? (

@@ -7,6 +7,7 @@ export default function AnnouncementListPanel({
   loading,
   loadAnnouncements,
   handleDelete,
+  onCancelPush,
   categoryMeta,
   displayModeLabels,
   audienceLabels,
@@ -128,6 +129,23 @@ export default function AnnouncementListPanel({
                 <div style={{ fontSize: 12, color: 'var(--label-2)', lineHeight: 1.5 }}>
                   {a.content}
                 </div>
+                {a.pushState === 'queued' && (
+                  <div className="flex flex-wrap items-center gap-2 text-sm">
+                    <span>در صف · {new Date(a.pushAt).toLocaleString('fa-IR')} · {toPersianDigits(a.pushAudience)} حساب</span>
+                    <button className="btn" type="button" onClick={() => onCancelPush(a.id)}>لغو ارسال پوش</button>
+                  </div>
+                )}
+                {a.pushState === 'cancelled' && <p className="text-sm">ارسال پوش لغو شد.</p>}
+                {a.pushActivity && a.sendPush && (
+                  <p className="text-sm text-[var(--label-2)]">
+                    {toPersianDigits(a.pushActivity.shown || 0)} نمایش گزارش‌شده · {toPersianDigits(a.pushActivity.opened || 0)} بازشدن
+                  </p>
+                )}
+                {typeof a.pushAccepted === 'number' && (
+                  <div className="text-xs text-[var(--label-2)]">
+                    پذیرش پوش برای {toPersianDigits(a.pushAccepted)} حساب
+                  </div>
+                )}
 
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: 10.5, color: 'var(--label-3)', marginTop: 2, flexWrap: 'wrap', gap: 6 }}>
                   <div>

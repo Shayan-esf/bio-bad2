@@ -1,5 +1,5 @@
 import { byMeasurementTime, healthDayRange, healthRecordDate, recordTime, sleepDays } from '../model/provider-records.js'
-import { getProviderStatus, HEALTH_PROVIDERS, loadHealthConfig, readProviderAggregates, readProviderVitals } from './health-provider.js'
+import { canReadHealthProvider, getProviderStatus, loadHealthConfig, readProviderAggregates, readProviderVitals } from './health-provider.js'
 
 const DEVICE_FIELDS = {
   blood_oxygen: 'oxygenSaturation',
@@ -15,7 +15,7 @@ const DEVICE_FIELDS = {
 
 const pendingVitals = new Map()
 const pendingDetails = new Map()
-const DETAIL_CACHE_PREFIX = 'biopad:health-connect:detail:v3:'
+const DETAIL_CACHE_PREFIX = 'biopad:health-detail:v4:'
 const DETAIL_CACHE_MAX_AGE = 7 * 24 * 60 * 60 * 1000
 
 function detailCacheKey({ date, type, limit, historyDays, historyThrough }) {
@@ -64,8 +64,7 @@ async function readDetailVitals(startTime, endTime, fields) {
 
 async function readDeviceRecords(type, date, limit, historyDays, historyThrough) {
   const [status, config] = await Promise.all([getProviderStatus(), loadHealthConfig()])
-  if (status.provider !== HEALTH_PROVIDERS.HEALTH_CONNECT || status.status !== 'available'
-    || !(status.readGranted ?? status.granted) || !config.on) return []
+  if (!canReadHealthProvider(status) || !config.on) return []
 
   const { startTime, endTime } = healthDayRange(date)
   if (!(endTime > startTime)) return []
@@ -108,7 +107,8 @@ async function readDeviceRecords(type, date, limit, historyDays, historyThrough)
       .map(session => ({
         ...session,
         restingBpm: duringSleep(vitals?.restingHeartRate, session).at(-1)?.bpm,
-        hrvMs: duringSleep(vitals?.hrv, session).at(-1)?.rmssd,
+        hrvMs: duringSleep(vitals?.hrv, session).at(-1)?.rmssd
+          ?? duringSleep(vitals?.hrv, session).at(-1)?.sdnn,
         spo2: duringSleep(vitals?.oxygenSaturation, session).at(-1)?.percentage,
         sleepBpm: duringSleep(vitals?.heartRate, session).at(-1)?.bpm,
         respiratoryRate: duringSleep(vitals?.respiratoryRate, session).at(-1)?.rate,
@@ -130,7 +130,7 @@ async function readDeviceRecords(type, date, limit, historyDays, historyThrough)
   }
   const records = byMeasurementTime(samples).filter(inDay)
   return type === 'skin_temperature'
-    ? records.filter(record => record.delta != null || record.baselineCelsius != null)
+    ? records.filter(record => record.delta != null || record.baselineCelsius != null || record.celsius != null)
     : records
 }
 

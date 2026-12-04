@@ -1,25 +1,42 @@
 import Foundation
 import Capacitor
 import HealthKit
+import UIKit
+
+class BioPadBridgeViewController: CAPBridgeViewController {
+    override func capacitorDidLoad() {
+        bridge?.registerPluginInstance(HealthKitPlugin())
+    }
+}
 
 /**
  * HealthKitPlugin for BioPad iOS shell.
  * Provides bidirectional sync with Apple HealthKit (vitals, sleep analysis, and workouts).
  */
 @objc(HealthKitPlugin)
-public class HealthKitPlugin: CAPPlugin {
+public class HealthKitPlugin: CAPPlugin, CAPBridgedPlugin {
+    public let identifier = "HealthKitPlugin"
+    public let jsName = "HealthKit"
+    public let pluginMethods: [CAPPluginMethod] = [
+        CAPPluginMethod(name: "status", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "requestPermissions", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "readDailyAggregates", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "readVitals", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "readSleep", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "readProfile", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "readWorkoutHistory", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "writeWorkout", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "openSettings", returnType: CAPPluginReturnPromise)
+    ]
     private let healthStore = HKHealthStore()
 
     // Supported quantity types
     private let stepCountType = HKQuantityType.quantityType(forIdentifier: .stepCount)!
     private let activeEnergyType = HKQuantityType.quantityType(forIdentifier: .activeEnergyBurned)!
+    private let basalEnergyType = HKQuantityType.quantityType(forIdentifier: .basalEnergyBurned)!
+    private let exerciseTimeType = HKQuantityType.quantityType(forIdentifier: .appleExerciseTime)!
     private let distanceType = HKQuantityType.quantityType(forIdentifier: .distanceWalkingRunning)!
-    private let heartRateType = HKQuantityType.quantityType(forIdentifier: .heartRate)!
-    private let restingHeartRateType = HKQuantityType.quantityType(forIdentifier: .restingHeartRate)!
-    private let hrvType = HKQuantityType.quantityType(forIdentifier: .heartRateVariabilitySDNN)!
-    private let oxygenSatType = HKQuantityType.quantityType(forIdentifier: .oxygenSaturation)!
     private let bodyMassType = HKQuantityType.quantityType(forIdentifier: .bodyMass)!
-    private let bodyFatType = HKQuantityType.quantityType(forIdentifier: .bodyFatPercentage)!
     private let heightType = HKQuantityType.quantityType(forIdentifier: .height)!
     private let dateOfBirthType = HKCharacteristicType.characteristicType(forIdentifier: .dateOfBirth)!
     private let biologicalSexType = HKCharacteristicType.characteristicType(forIdentifier: .biologicalSex)!
@@ -41,7 +58,8 @@ public class HealthKitPlugin: CAPPlugin {
 
         call.resolve([
             "available": true,
-            "granted": isGranted
+            "granted": isGranted,
+            "skinTemperatureSupported": vitalTypes["skinTemperature"] != nil
         ])
     }
 
@@ -51,26 +69,20 @@ public class HealthKitPlugin: CAPPlugin {
             return
         }
 
-        let readTypes: Set<HKObjectType> = [
-            stepCountType,
-            activeEnergyType,
-            distanceType,
-            heartRateType,
-            restingHeartRateType,
-            hrvType,
-            oxygenSatType,
-            bodyMassType,
-            bodyFatType,
-            heightType,
-            dateOfBirthType,
-            biologicalSexType,
-            sleepType,
-            workoutType
+        var readTypes: Set<HKObjectType> = [
+            stepCountType, activeEnergyType, basalEnergyType, distanceType, exerciseTimeType,
+            heightType, dateOfBirthType, biologicalSexType, sleepType, workoutType
         ]
+        for spec in vitalTypes.values {
+            if let type = HKObjectType.quantityType(forIdentifier: spec.0) { readTypes.insert(type) }
+        }
+        for identifier in [HKQuantityTypeIdentifier.bloodPressureSystolic, .bloodPressureDiastolic] {
+            if let type = HKObjectType.quantityType(forIdentifier: identifier) { readTypes.insert(type) }
+        }
+        if let flow = HKObjectType.categoryType(forIdentifier: .menstrualFlow) { readTypes.insert(flow) }
 
         let writeTypes: Set<HKSampleType> = [
-            workoutType,
-            bodyMassType
+            workoutType
         ]
 
         healthStore.requestAuthorization(toShare: writeTypes, read: readTypes) { success, error in
@@ -85,115 +97,142 @@ public class HealthKitPlugin: CAPPlugin {
     }
 
     @objc func readDailyAggregates(_ call: CAPPluginCall) {
-        let (startDate, endDate) = parseDates(call)
-        let predicate = HKQuery.predicateForSamples(withStart: startDate, end: endDate, options: .strictStartDate)
+        let (start, end) = parseDates(call)
+        let predicate = HKQuery.predicateForSamples(withStart: start, end: end, options: [])
+        let group = DispatchGroup()
+        var result: [String: Any] = [:]
+        let quantities: [(String, HKQuantityType, HKUnit)] = [
+            ("steps", stepCountType, .count()), ("distanceMeters", distanceType, .meter()),
+            ("activeCalories", activeEnergyType, .kilocalorie()),
+            ("basalCalories", basalEnergyType, .kilocalorie()),
+            ("activeMinutes", exerciseTimeType, .minute())
+        ]
 
-        let dispatchGroup = DispatchGroup()
-        var steps: Double = 0
-        var activeCalories: Double = 0
-        var distance: Double = 0
-
-        // 1. Steps
-        dispatchGroup.enter()
-        querySum(quantityType: stepCountType, unit: .count(), predicate: predicate) { value in
-            steps = value
-            dispatchGroup.leave()
+        for (key, type, unit) in quantities {
+            group.enter()
+            querySum(quantityType: type, unit: unit, predicate: predicate) { value in
+                DispatchQueue.main.async {
+                    if let value = value { result[key] = value }
+                    group.leave()
+                }
+            }
         }
 
-        // 2. Calories (kcal)
-        dispatchGroup.enter()
-        querySum(quantityType: activeEnergyType, unit: .kilocalorie(), predicate: predicate) { value in
-            activeCalories = value
-            dispatchGroup.leave()
+        if call.getBool("includeHourlySteps") == true {
+            group.enter()
+            let anchor = Calendar.current.dateInterval(of: .hour, for: start)?.start ?? start
+            let query = HKStatisticsCollectionQuery(quantityType: stepCountType,
+                quantitySamplePredicate: predicate, options: .cumulativeSum,
+                anchorDate: anchor, intervalComponents: DateComponents(hour: 1))
+            query.initialResultsHandler = { _, collection, _ in
+                var rows: [[String: Any]] = []
+                collection?.enumerateStatistics(from: start, to: end) { bucket, _ in
+                    if let quantity = bucket.sumQuantity(), bucket.startDate < end {
+                        rows.append(["time": bucket.startDate.timeIntervalSince1970 * 1000,
+                                     "steps": quantity.doubleValue(for: .count())])
+                    }
+                }
+                let hourlySteps = rows
+                DispatchQueue.main.async {
+                    result["hourlySteps"] = hourlySteps
+                    group.leave()
+                }
+            }
+            healthStore.execute(query)
         }
 
-        // 3. Distance (meters)
-        dispatchGroup.enter()
-        querySum(quantityType: distanceType, unit: .meter(), predicate: predicate) { value in
-            distance = value
-            dispatchGroup.leave()
-        }
-
-        dispatchGroup.notify(queue: .main) {
-            call.resolve([
-                "steps": steps,
-                "activeCalories": activeCalories,
-                "totalCalories": activeCalories,
-                "distanceMeters": distance
-            ])
+        group.notify(queue: .main) {
+            if let basal = result["basalCalories"] as? Double {
+                result["totalCalories"] = basal + ((result["activeCalories"] as? Double) ?? 0)
+            }
+            call.resolve(result)
         }
     }
 
+    private var vitalTypes: [String: (HKQuantityTypeIdentifier, HKUnit, String)] {
+        let bpm = HKUnit.count().unitDivided(by: .minute())
+        let kg = HKUnit.gramUnit(with: .kilo)
+        let oxygenUptake = HKUnit.literUnit(with: .milli).unitDivided(by: kg.unitMultiplied(by: .minute()))
+        let glucose = HKUnit.gramUnit(with: .milli).unitDivided(by: .literUnit(with: .deci))
+        var types: [String: (HKQuantityTypeIdentifier, HKUnit, String)] = [
+            "heartRate": (.heartRate, bpm, "bpm"),
+            "restingHeartRate": (.restingHeartRate, bpm, "bpm"),
+            "hrv": (.heartRateVariabilitySDNN, .secondUnit(with: .milli), "sdnn"),
+            "oxygenSaturation": (.oxygenSaturation, .percent(), "percentage"),
+            "weight": (.bodyMass, kg, "kg"),
+            "bodyFat": (.bodyFatPercentage, .percent(), "percentage"),
+            "leanBodyMass": (.leanBodyMass, kg, "kg"),
+            "respiratoryRate": (.respiratoryRate, bpm, "rate"),
+            "vo2Max": (.vo2Max, oxygenUptake, "vo2"),
+            "bloodGlucose": (.bloodGlucose, glucose, "glucose")
+        ]
+        if #available(iOS 16.0, *) {
+            types["skinTemperature"] = (.appleSleepingWristTemperature, .degreeCelsius(), "celsius")
+        }
+        return types
+    }
+
     @objc func readVitals(_ call: CAPPluginCall) {
-        let (startDate, endDate) = parseDates(call)
-        let predicate = HKQuery.predicateForSamples(withStart: startDate, end: endDate, options: .strictEndDate)
+        let (start, end) = parseDates(call)
+        let fields = Set(call.getArray("fields", String.self) ?? Array(vitalTypes.keys) + ["bloodPressure"])
+        let predicate = HKQuery.predicateForSamples(withStart: start, end: end, options: .strictEndDate)
+        let group = DispatchGroup()
+        var records: [String: [[String: Any]]] = [:]
+        let timestamp: (Date) -> Double = { $0.timeIntervalSince1970 * 1000 }
 
-        let dispatchGroup = DispatchGroup()
-        var restingHR: Double?
-        var hrvRmssd: Double?
-        var spo2: Double?
-        var weightKg: Double?
-        var bodyFat: Double?
+        func read(_ field: String, _ type: HKSampleType, _ map: @escaping (HKSample) -> [String: Any]?) {
+            group.enter()
+            let sort = NSSortDescriptor(key: HKSampleSortIdentifierEndDate, ascending: true)
+            healthStore.execute(HKSampleQuery(sampleType: type, predicate: predicate,
+                                             limit: HKObjectQueryNoLimit, sortDescriptors: [sort]) { _, samples, _ in
+                let rows = (samples ?? []).compactMap { sample -> [String: Any]? in
+                    guard var row = map(sample) else { return nil }
+                    row["originName"] = sample.sourceRevision.source.name
+                    return row
+                }
+                DispatchQueue.main.async {
+                    records[field] = rows
+                    group.leave()
+                }
+            })
+        }
 
-        // Resting Heart Rate
-        dispatchGroup.enter()
-        queryMostRecent(sampleType: restingHeartRateType, predicate: predicate) { sample in
-            if let q = (sample as? HKQuantitySample)?.quantity {
-                restingHR = q.doubleValue(for: HKUnit.count().unitDivided(by: .minute()))
+        for (field, spec) in vitalTypes where fields.contains(field) {
+            guard let type = HKObjectType.quantityType(forIdentifier: spec.0) else { continue }
+            read(field, type) { sample in
+                guard let quantity = (sample as? HKQuantitySample)?.quantity else { return nil }
+                let value = quantity.doubleValue(for: spec.1)
+                return ["time": timestamp(sample.endDate), spec.2: spec.2 == "percentage" ? value * 100 : value]
             }
-            dispatchGroup.leave()
         }
 
-        // HRV SDNN
-        dispatchGroup.enter()
-        queryMostRecent(sampleType: hrvType, predicate: predicate) { sample in
-            if let q = (sample as? HKQuantitySample)?.quantity {
-                hrvRmssd = q.doubleValue(for: HKUnit.secondUnit(with: .milli))
+        if fields.contains("bloodPressure"),
+           let type = HKObjectType.correlationType(forIdentifier: .bloodPressure),
+           let systolic = HKObjectType.quantityType(forIdentifier: .bloodPressureSystolic),
+           let diastolic = HKObjectType.quantityType(forIdentifier: .bloodPressureDiastolic) {
+            read("bloodPressure", type) { sample in
+                guard let correlation = sample as? HKCorrelation,
+                      let upper = correlation.objects(for: systolic).first as? HKQuantitySample,
+                      let lower = correlation.objects(for: diastolic).first as? HKQuantitySample else { return nil }
+                return ["time": timestamp(sample.endDate),
+                        "systolic": upper.quantity.doubleValue(for: .millimeterOfMercury()),
+                        "diastolic": lower.quantity.doubleValue(for: .millimeterOfMercury())]
             }
-            dispatchGroup.leave()
         }
 
-        // Oxygen Saturation
-        dispatchGroup.enter()
-        queryMostRecent(sampleType: oxygenSatType, predicate: predicate) { sample in
-            if let q = (sample as? HKQuantitySample)?.quantity {
-                spo2 = q.doubleValue(for: .percent()) * 100.0
+        if fields.contains("menstruation"), let type = HKObjectType.categoryType(forIdentifier: .menstrualFlow) {
+            read("menstruation", type) { sample in
+                guard let flow = (sample as? HKCategorySample)?.value else { return nil }
+                return ["start": timestamp(sample.startDate), "end": timestamp(sample.endDate), "flow": flow]
             }
-            dispatchGroup.leave()
         }
 
-        // Body Mass (kg)
-        dispatchGroup.enter()
-        queryMostRecent(sampleType: bodyMassType, predicate: predicate) { sample in
-            if let q = (sample as? HKQuantitySample)?.quantity {
-                weightKg = q.doubleValue(for: .gramUnit(with: .kilo))
-            }
-            dispatchGroup.leave()
-        }
-
-        // Body Fat Percentage
-        dispatchGroup.enter()
-        queryMostRecent(sampleType: bodyFatType, predicate: predicate) { sample in
-            if let q = (sample as? HKQuantitySample)?.quantity {
-                bodyFat = q.doubleValue(for: .percent()) * 100.0
-            }
-            dispatchGroup.leave()
-        }
-
-        dispatchGroup.notify(queue: .main) {
-            var res: [String: Any] = [:]
-            if let v = restingHR { res["restingHeartRate"] = v }
-            if let v = hrvRmssd { res["hrvRmssd"] = v }
-            if let v = spo2 { res["oxygenSaturation"] = v }
-            if let v = weightKg { res["weightKg"] = v }
-            if let v = bodyFat { res["bodyFatPercent"] = v }
-            call.resolve(res)
-        }
+        group.notify(queue: .main) { call.resolve(records) }
     }
 
     @objc func readSleep(_ call: CAPPluginCall) {
         let (startDate, endDate) = parseDates(call)
-        let predicate = HKQuery.predicateForSamples(withStart: startDate, end: endDate, options: .strictEndDate)
+        let predicate = HKQuery.predicateForSamples(withStart: startDate, end: endDate, options: [])
         let sortDescriptor = NSSortDescriptor(key: HKSampleSortIdentifierStartDate, ascending: true)
 
         let query = HKSampleQuery(sampleType: sleepType, predicate: predicate, limit: HKObjectQueryNoLimit, sortDescriptors: [sortDescriptor]) { _, samples, error in
@@ -209,7 +248,8 @@ public class HealthKitPlugin: CAPPlugin {
                 results.append([
                     "startDate": isoFormatter.string(from: s.startDate),
                     "endDate": isoFormatter.string(from: s.endDate),
-                    "value": s.value
+                    "value": s.value,
+                    "originName": s.sourceRevision.source.name
                 ])
             }
 
@@ -227,9 +267,8 @@ public class HealthKitPlugin: CAPPlugin {
             return
         }
 
-        let isoFormatter = ISO8601DateFormatter()
-        guard let startDate = isoFormatter.date(from: startDateStr),
-              let endDate = isoFormatter.date(from: endDateStr) else {
+        guard let startDate = parseISODate(startDateStr),
+              let endDate = parseISODate(endDateStr), endDate > startDate else {
             call.reject("Invalid date format")
             return
         }
@@ -240,6 +279,10 @@ public class HealthKitPlugin: CAPPlugin {
         var metadata: [String: Any] = [
             HKMetadataKeyIndoorWorkout: true
         ]
+        if let id = call.getString("id") {
+            metadata[HKMetadataKeySyncIdentifier] = id
+            metadata[HKMetadataKeySyncVersion] = 1
+        }
         if let title = call.getString("title") {
             metadata["HKWorkoutTitle"] = title
         }
@@ -439,19 +482,26 @@ public class HealthKitPlugin: CAPPlugin {
     }
 
     // Helper functions
+    private func parseISODate(_ value: String) -> Date? {
+        let formatter = ISO8601DateFormatter()
+        formatter.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+        if let date = formatter.date(from: value) { return date }
+        formatter.formatOptions = [.withInternetDateTime]
+        return formatter.date(from: value)
+    }
+
     private func parseDates(_ call: CAPPluginCall) -> (Date, Date) {
-        let isoFormatter = ISO8601DateFormatter()
         let now = Date()
         let oneDayAgo = now.addingTimeInterval(-86400)
 
-        let start = call.getString("startDate").flatMap { isoFormatter.date(from: $0) } ?? oneDayAgo
-        let end = call.getString("endDate").flatMap { isoFormatter.date(from: $0) } ?? now
+        let start = call.getString("startDate").flatMap { parseISODate($0) } ?? oneDayAgo
+        let end = call.getString("endDate").flatMap { parseISODate($0) } ?? now
         return (start, end)
     }
 
-    private func querySum(quantityType: HKQuantityType, unit: HKUnit, predicate: NSPredicate, completion: @escaping (Double) -> Void) {
+    private func querySum(quantityType: HKQuantityType, unit: HKUnit, predicate: NSPredicate, completion: @escaping (Double?) -> Void) {
         let query = HKStatisticsQuery(quantityType: quantityType, quantitySamplePredicate: predicate, options: .cumulativeSum) { _, statistics, _ in
-            let sum = statistics?.sumQuantity()?.doubleValue(for: unit) ?? 0
+            let sum = statistics?.sumQuantity()?.doubleValue(for: unit)
             completion(sum)
         }
         healthStore.execute(query)

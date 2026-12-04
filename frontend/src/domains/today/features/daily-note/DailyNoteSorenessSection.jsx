@@ -22,7 +22,7 @@ export default function DailyNoteSorenessSection({
       {/* Header */}
       <div className="flex items-center justify-between gap-2.5 flex-wrap">
         <div className="flex items-center gap-2.5 min-w-0">
-          <CardIcon name="warning" tone="pink" size="md" />
+          <CardIcon name="warning" tone="blue" size="md" />
           <div className="min-w-0">
             <h3 className="text-sm font-black text-[var(--label)] m-0 truncate">
               {isFa ? '۳. کوفتگی عضلانی و وضعیت مفاصل' : t('3. Muscle & Joint Soreness')}
@@ -49,7 +49,7 @@ export default function DailyNoteSorenessSection({
                     onClick={() => onSelectSeverity(lvl.id)}
                     className={`px-2 py-0.5 rounded-lg text-[10.5px] font-bold border transition-all cursor-pointer ${
                       isLvl
-                        ? 'bg-rose-500 text-white border-rose-500 shadow-2xs font-black'
+                        ? 'bg-blue-600 text-white border-blue-600 shadow-2xs font-black'
                         : 'bg-[var(--surface)] text-[var(--label-2)] border-black/5 dark:border-white/5 hover:text-[var(--label)]'
                     }`}
                   >
@@ -76,8 +76,8 @@ export default function DailyNoteSorenessSection({
               className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition-all cursor-pointer flex items-center gap-1.5 active:scale-95 select-none ${
                 isSelected
                   ? isNone
-                    ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30 font-black'
-                    : 'bg-rose-500/15 text-rose-600 dark:text-rose-400 border-rose-500/30 font-black'
+                    ? 'bg-blue-500/15 text-blue-700 dark:text-blue-300 border-blue-500/30 font-black'
+                    : 'bg-blue-500/15 text-blue-700 dark:text-blue-300 border-blue-500/30 font-black'
                   : 'bg-[var(--surface-2)]/70 hover:bg-[var(--surface-2)] text-[var(--label-2)] hover:text-[var(--label)] border-black/5 dark:border-white/5'
               }`}
             >

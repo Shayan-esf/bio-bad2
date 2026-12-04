@@ -1,3 +1,4 @@
+import PersianDateField from '@shared/ui/pickers/PersianDateField.jsx'
 import React from 'react'
 import Icon from '@shared/ui/Icon.jsx'
 
@@ -65,8 +66,8 @@ export default function ComposeSchedule({
               <label style={{ display: 'block', fontSize: 11.5, color: 'var(--label-2)', marginBottom: 4 }}>
                 تاریخ و ساعت پایان انقضا
               </label>
-              <input
-                type="datetime-local"
+              <PersianDateField clearable
+                withTime
                 value={customExpiresAt}
                 onChange={e => setCustomExpiresAt(e.target.value)}
                 style={{

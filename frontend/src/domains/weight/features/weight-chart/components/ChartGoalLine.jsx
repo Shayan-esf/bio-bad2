@@ -10,7 +10,7 @@ export function ChartGoalLine({ targetW, W, P, getY, isFa }) {
         y1={getY(targetW)}
         x2={W - P.r}
         y2={getY(targetW)}
-        stroke="#155DFC"
+        stroke="var(--weight-accent, #b83f0c)"
         strokeWidth="1.8"
         strokeDasharray="6 4"
         opacity="0.85"
@@ -22,9 +22,9 @@ export function ChartGoalLine({ targetW, W, P, getY, isFa }) {
         width="46"
         height="18"
         rx="9"
-        fill="#155DFC"
+        fill="var(--weight-accent, #b83f0c)"
         fillOpacity="0.14"
-        stroke="#155DFC"
+        stroke="var(--weight-accent, #b83f0c)"
         strokeOpacity="0.5"
         strokeWidth="1"
       />
@@ -34,7 +34,7 @@ export function ChartGoalLine({ targetW, W, P, getY, isFa }) {
         textAnchor="middle"
         fontSize="9.5"
         fontWeight="900"
-        fill="#155DFC"
+        fill="var(--weight-accent, #b83f0c)"
         stroke="var(--surface-card, #fff)"
         strokeWidth="2.5"
         paintOrder="stroke"

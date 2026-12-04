@@ -17,6 +17,7 @@ export default function ThirtyDayChallengeFlow({ challenge, dayNum = 1, close })
           challenge={challenge}
           dayNum={dayNum}
           close={() => setJoined(false)}
+          onWorkoutStart={close}
         />
       ) : (
         <ThirtyDayChallengePresentation

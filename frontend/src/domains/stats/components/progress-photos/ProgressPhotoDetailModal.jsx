@@ -72,7 +72,7 @@ export default function ProgressPhotoDetailModal({
           <div className="space-y-4">
             <div>
               <div className="flex items-center justify-between">
-                <span className="text-[11px] font-black text-emerald-600 dark:text-emerald-400 uppercase tracking-wider">
+      <span className="text-[11px] font-black text-orange-600 dark:text-orange-400 uppercase tracking-wider">
                   {isFa ? 'شناسنامه تصویر' : 'Photo Dossier'}
                 </span>
                 <span className="text-[11px] font-bold text-[var(--label-3)]">
@@ -127,7 +127,7 @@ export default function ProgressPhotoDetailModal({
                   <button
                     type="button"
                     onClick={() => setIsEditing(true)}
-                    className="text-xs font-bold text-emerald-600 dark:text-emerald-400 hover:underline cursor-pointer whitespace-nowrap"
+            className="text-xs font-bold text-orange-600 dark:text-orange-400 hover:underline cursor-pointer whitespace-nowrap"
                   >
                     {isFa ? 'ویرایش جزئیات' : 'Edit info'}
                   </button>
@@ -135,7 +135,7 @@ export default function ProgressPhotoDetailModal({
                   <button
                     type="button"
                     onClick={handleSave}
-                    className="text-xs font-black text-emerald-600 dark:text-emerald-400 hover:underline cursor-pointer whitespace-nowrap"
+            className="text-xs font-black text-orange-600 dark:text-orange-400 hover:underline cursor-pointer whitespace-nowrap"
                   >
                     {isFa ? 'ذخیره' : 'Save'}
                   </button>
@@ -151,7 +151,7 @@ export default function ProgressPhotoDetailModal({
                     <select
                       value={pose}
                       onChange={e => setPose(e.target.value)}
-                      className="w-full h-9 px-3 rounded-xl bg-[var(--surface)] border border-[var(--sep)] text-xs text-[var(--label)] font-bold focus:border-emerald-500 focus:outline-hidden"
+            className="w-full h-9 px-3 rounded-xl bg-[var(--surface)] border border-[var(--sep)] text-xs text-[var(--label)] font-bold focus:border-orange-500 focus:outline-hidden"
                     >
                       {POSE_ANGLES.filter(p => p.id !== 'all').map(p => (
                         <option key={p.id} value={p.id}>
@@ -170,7 +170,7 @@ export default function ProgressPhotoDetailModal({
                       step="0.1"
                       value={weightKg}
                       onChange={e => setWeightKg(e.target.value)}
-                      className="w-full h-9 px-3 rounded-xl bg-[var(--surface)] border border-[var(--sep)] text-xs text-[var(--label)] focus:border-emerald-500 focus:outline-hidden"
+            className="w-full h-9 px-3 rounded-xl bg-[var(--surface)] border border-[var(--sep)] text-xs text-[var(--label)] focus:border-orange-500 focus:outline-hidden"
                       placeholder={isFa ? 'مثلاً ۷۸.۵' : '78.5'}
                     />
                   </div>
@@ -183,7 +183,7 @@ export default function ProgressPhotoDetailModal({
                       type="text"
                       value={notes}
                       onChange={e => setNotes(e.target.value)}
-                      className="w-full h-9 px-3 rounded-xl bg-[var(--surface)] border border-[var(--sep)] text-xs text-[var(--label)] focus:border-emerald-500 focus:outline-hidden"
+            className="w-full h-9 px-3 rounded-xl bg-[var(--surface)] border border-[var(--sep)] text-xs text-[var(--label)] focus:border-orange-500 focus:outline-hidden"
                       placeholder={isFa ? 'ناشتا، پمپ، نور طبیعی...' : 'Fasted, pump...'}
                     />
                   </div>
@@ -225,7 +225,7 @@ export default function ProgressPhotoDetailModal({
                 onClose()
                 onStartCompareWithThis(photo)
               }}
-              className="w-full h-11 rounded-2xl text-xs font-black bg-emerald-600 hover:bg-emerald-500 text-white shadow-xs cursor-pointer flex items-center justify-center gap-2 transition-all active:scale-[0.98] whitespace-nowrap"
+            className="w-full h-11 rounded-2xl text-xs font-black bg-orange-600 hover:bg-orange-500 text-white shadow-xs cursor-pointer flex items-center justify-center gap-2 transition-all active:scale-[0.98] whitespace-nowrap"
             >
               <Icon name="repeat" size={16} />
               <span>{isFa ? 'مقایسه قبل و بعد' : 'Compare with another photo'}</span>

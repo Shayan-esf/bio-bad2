@@ -2,17 +2,26 @@ import Icon from '@shared/ui/Icon.jsx'
 import { THEME_PALETTES } from './constants.js'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 
-export function renderConfigPanel({ customLogoUrl, customStampUrl, density, docCoachName, docGymName, fileInputRef, handleLogoUpload, handleRemoveLogo, handleStampUpload, includeBiometrics, includeBranding, includeDiet, includeExerciseGifs, includeHydration, includeQrCode, includeRpeGuide, includeSignature, includeSupplements, includeVolumeStats, includeWorkouts, normalizedWeeklyDays, selectedDietDayKey, selectedThemeId, setCustomStampUrl, setDensity, setDocCoachName, setDocGymName, setIncludeBiometrics, setIncludeBranding, setIncludeDiet, setIncludeExerciseGifs, setIncludeHydration, setIncludeQrCode, setIncludeRpeGuide, setIncludeSignature, setIncludeSupplements, setIncludeVolumeStats, setIncludeWorkouts, setSelectedDietDayKey, setSelectedThemeId, stampInputRef }) {
+export function renderConfigPanel({ copied, handleCopyText, handleNativeShare, customLogoUrl, customStampUrl, density, docCoachName, docGymName, fileInputRef, handleLogoUpload, handleRemoveLogo, handleStampUpload, includeBiometrics, includeBranding, includeDiet, includeExerciseGifs, includeHydration, includeQrCode, includeRpeGuide, includeSignature, includeSupplements, includeVolumeStats, includeWorkouts, normalizedWeeklyDays, selectedDietDayKey, selectedThemeId, setCustomStampUrl, setDensity, setDocCoachName, setDocGymName, setIncludeBiometrics, setIncludeBranding, setIncludeDiet, setIncludeExerciseGifs, setIncludeHydration, setIncludeQrCode, setIncludeRpeGuide, setIncludeSignature, setIncludeSupplements, setIncludeVolumeStats, setIncludeWorkouts, setSelectedDietDayKey, setSelectedThemeId, stampInputRef }) {
   return (
-    <div className="p-4 bg-[var(--surface-2,#2c2c2e)] border-b border-[var(--sep)] print:hidden space-y-4 text-xs">
+    <div id="plan-export-settings" className="plan-export-settings p-4 bg-[var(--surface-2,#2c2c2e)] border-b border-[var(--sep)] print:hidden space-y-4 text-xs">
                 <div className="flex items-center justify-between border-b border-[var(--sep)] pb-2 font-black text-blue-400">
                   <span className="flex items-center gap-1.5">
                     <Icon name="sliders" size={14} />
                     <span>شخصی‌سازی سربرگ، لوگوی اختصاصی، تم رنگی و بخش‌های خروجی</span>
                   </span>
-                  <span className="text-[10.5px] opacity-75 font-normal">
+                  <span className="hidden sm:inline text-[10.5px] opacity-75 font-normal">
                     تغییرات فوراً در پیش‌نمایش چاپی اعمال می‌شوند
                   </span>
+                </div>
+
+                <div className="flex flex-wrap gap-2">
+                  <button type="button" className="min-h-11 rounded-xl bg-[var(--surface)] px-3 font-bold" onClick={handleCopyText} aria-live="polite">
+                    {copied ? 'متن کپی شد' : 'کپی متن'}
+                  </button>
+                  <button type="button" className="min-h-11 rounded-xl bg-[var(--surface)] px-3 font-bold" onClick={handleNativeShare}>
+                    اشتراک‌گذاری
+                  </button>
                 </div>
 
                 {/* Theme & Density in Drawer (for mobile / detailed access) */}
@@ -25,7 +34,7 @@ export function renderConfigPanel({ customLogoUrl, customStampUrl, density, docC
                           key={pal.id}
                           type="button"
                           onClick={() => setSelectedThemeId(pal.id)}
-                          className={`flex items-center gap-2 p-1.5 rounded-xl border text-[11px] font-bold cursor-pointer transition-all ${
+                          className={`flex items-center gap-2 min-h-11 p-2 rounded-xl border text-[11px] font-bold cursor-pointer transition-all ${
                             selectedThemeId === pal.id
                               ? 'bg-blue-500/15 border-blue-500 text-blue-400'
                               : 'bg-[var(--surface)] border-[var(--sep)] text-[var(--label-2)] hover:bg-white/5'

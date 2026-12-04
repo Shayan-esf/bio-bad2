@@ -16,6 +16,8 @@ import BadgeDetailSheet from './BadgeDetailSheet.jsx'
  */
 export default function AchievementBadgesCard({
   title = 'نشان‌های افتخار و تعهد',
+  subtitle,
+  headerIcon,
   scopes = [],
   accent = '#155DFC',
   unitLabel = 'نشان',
@@ -60,9 +62,15 @@ export default function AchievementBadgesCard({
     >
       {/* 1. Header with Title & Scopes Switcher */}
       <div className="flex items-center justify-between gap-3 mb-2.5">
-        <h3 className="text-[14px] font-extrabold text-[var(--label,#0A090A)] m-0 truncate tracking-tight">
-          {title}
-        </h3>
+        <div className="flex min-w-0 items-center gap-2">
+          {headerIcon}
+          <div className="min-w-0">
+            <h3 className="text-[14px] font-extrabold text-[var(--label,#0A090A)] m-0 truncate tracking-tight">
+              {title}
+            </h3>
+            {subtitle && <p className="m-0 mt-0.5 text-xs text-[var(--label-2)]">{subtitle}</p>}
+          </div>
+        </div>
 
         {scopes.length > 1 && (
           <div className="flex items-center p-0.5 rounded-xl bg-[var(--surface-3,#F3F4F6)] dark:bg-white/5 border border-[var(--sep,rgba(0,0,0,0.04))]">

@@ -55,9 +55,9 @@ export default function BodyAnalysisReportCard({
   // Nothing to report until height and weight exist.
   if (!analysis.hasBiometrics) {
     return (
-      <section className="card card-blue mb-4">
+      <section className="card card-energy mb-4">
         <div className="flex items-start gap-3">
-          <CardIcon name="scale" tone="blue" size="sm" className="mt-0.5" />
+          <CardIcon name="scale" tone="peach" size="md" />
           <div className="min-w-0 flex-1">
             <h2 className="m-0 text-[13px] font-black leading-tight text-[var(--label)]">
               {isFa ? 'کارنامه فیزیولوژی و متابولیسم' : 'Physiology & metabolic report'}
@@ -88,11 +88,11 @@ export default function BodyAnalysisReportCard({
   const detailsId = 'body-analysis-details'
 
   return (
-    <section className="card card-blue mb-4">
+    <section className="card card-energy mb-4">
       {/* Header */}
       <div className="mb-1 flex items-center justify-between gap-2 pb-3">
         <div className="flex min-w-0 items-center gap-2.5">
-          <CardIcon name="chartLine" tone="blue" size="sm" />
+          <CardIcon name="chartLine" tone="peach" size="md" />
           <div className="min-w-0">
             <h2 className="m-0 truncate text-[13.5px] font-black leading-tight text-[var(--label)]">
               {isFa ? 'کارنامه فیزیولوژی و متابولیسم' : 'Physiology & metabolic report'}
@@ -155,7 +155,7 @@ export default function BodyAnalysisReportCard({
         onClick={() => setIsExpanded(prev => !prev)}
         aria-expanded={isExpanded}
         aria-controls={detailsId}
-        className="mt-2 flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl py-2.5 text-[12px] font-black text-[var(--brand-blue)] transition-colors hover:bg-[var(--surface-2)] active:scale-[0.99]"
+        className="mt-2 flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl py-2.5 text-[12px] font-black text-[var(--weight-accent,#b83f0c)] transition-colors hover:bg-[var(--surface-2)] active:scale-[0.99]"
       >
         <span>
           {isExpanded

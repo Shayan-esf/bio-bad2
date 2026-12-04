@@ -1,48 +1,61 @@
-import Elapsed from '@shared/ui/Elapsed.jsx'
+import { useEffect, useState } from 'react'
 import Icon from '@shared/ui/Icon.jsx'
-import { fmtDate } from '@shared/lib/i18n/format.js'
+import { exerciseNameText, fmtDate, fmtNum } from '@shared/lib/i18n/format.js'
 import { t } from '@shared/lib/i18n/i18n.js'
+import { entryProgress } from '@domains/exercises/lib/exercise-chips.js'
+import { exOr } from '@domains/exercises/lib/exercises.js'
 
-// The pinned session header: name, clock, set counter, the options menu and Finish. In list mode
-// it sticks, so the session reads under it anywhere in a long stack, and the chips ride along.
-export default function ActiveWorkoutHud({ A, editing, done, total, listMode, chipRow, hdrRef, onExit, onFinish, onOpenMenu }) {
-  return <div className={'whdr' + (listMode ? ' stick' : '')} ref={hdrRef}>
-    {/* ⌄ leaves the screen and keeps the session running (the tab bar's Resume brings it back);
-        in the editor of a saved workout it is the ✕ that closes the editor. Discard is in the ⋯
-        menu now, and Finish is a labelled pill rather than a check that looked like a set tick: it
-        opens the Finish sheet (Finish and save, Discard), the editor's Save saves at once. */}
+export default function ActiveWorkoutHud({ A, editing, cur, listMode, chipRow, hdrRef, onExit, onOpenMenu, onPickEntry }) {
+  const [compact, setCompact] = useState(false)
+  useEffect(() => {
+    if (listMode) {
+      setCompact(false)
+      return
+    }
+
+    const mobile = window.matchMedia('(max-width: 600px)')
+    const sync = () => {
+      const offset = window.scrollY
+      setCompact(previous => mobile.matches && offset > (previous ? 12 : 72))
+    }
+    sync()
+    window.addEventListener('scroll', sync, { passive: true })
+    mobile.addEventListener('change', sync)
+    return () => {
+      window.removeEventListener('scroll', sync)
+      mobile.removeEventListener('change', sync)
+    }
+  }, [listMode])
+
+  const steps = A.entries.map(entryProgress)
+  const completed = steps.filter(state => state === 'done').length
+  const exerciseCount = t('{0} of {1} exercises completed', fmtNum(completed), fmtNum(steps.length))
+  return <div className={`whdr ${listMode ? 'stick' : 'workout-card-hud'}`} ref={hdrRef} data-compact={!listMode && compact || undefined}>
     <div className="hdr whdr-bar">
-      {editing
-        ? <button className="iconbtn" aria-label={t('Close editor')} title={t('Close editor')} onClick={onExit}><Icon name="xmark" /></button>
-        : <button className="iconbtn" aria-label={t('Minimize')} title={t('Minimize')} onClick={onExit}><Icon name="chevronDown" /></button>}
-      <div className="whdr-mid">
-        <div className="whdr-name" title={A.name}>{A.name}</div>
-        <div className="sub">
-          <div className="whdr-meta-capsule">
-            {(A.backfill || editing) ? (
-              <span>{fmtDate(A.d, true)}</span>
-            ) : (
-              <span className="whdr-timer-tag">
-                <span className="whdr-pulse-dot" aria-hidden="true" />
-                <Elapsed start={A.start} />
-              </span>
-            )}
-            <span className="whdr-sep" aria-hidden="true">·</span>
-            <span className="whdr-sets-tag">
-              {t('{0} sets', done + '/' + total)}
-            </span>
-          </div>
-        </div>
-      </div>
-      <div className="whdr-actions">
-        <button className="iconbtn" aria-label={t('Workout options')} title={t('Workout options')} onClick={onOpenMenu}><Icon name="more" /></button>
-        <button className="btn primary pill whdr-finish" aria-label={editing ? t('Save changes') : undefined}
-          onClick={onFinish}>{editing ? t('Save') : t('Finish')}</button>
+      <div className="whdr-title-row">
+        <button type="button" className="iconbtn" aria-label={editing ? t('Close editor') : t('Minimize')}
+          title={editing ? t('Close editor') : t('Minimize')} onClick={onExit}>
+          <Icon name={editing ? 'xmark' : 'chevronDown'} />
+        </button>
+        <h1 className="whdr-name" title={A.name}>{A.name}</h1>
+        <button type="button" className="iconbtn" aria-label={t('Workout options')} title={t('Workout options')} onClick={onOpenMenu}>
+          <Icon name="more" />
+        </button>
       </div>
     </div>
-    <div className="wprog"><i style={{ width: (total ? done / total * 100 : 0) + '%' }} /></div>
-    {/* In the list the chips ride in the pinned header, so any exercise is one tap away from
-        anywhere in a long stack. */}
-    {listMode && chipRow}
+    <div className="workout-hud-fold" inert={!listMode && compact || undefined}>
+      <div className="workout-hud-fold-content">
+        {(A.backfill || editing) && <div className="whdr-session-time">{fmtDate(A.d, true)}</div>}
+        {steps.length > 0 && <div className="wprog" role="group" aria-label={`${t('Exercise progress')} · ${exerciseCount}`}>
+          {steps.map((state, index) => {
+            const label = `${t('Exercise {0} of {1}', fmtNum(index + 1), fmtNum(steps.length))}: ${exerciseNameText(exOr(A.entries[index].id))}`
+            return <button key={index} type="button" className="wprog-step" aria-label={label} title={label}
+              aria-current={index === cur ? 'step' : undefined} onClick={() => onPickEntry(index)}
+              data-complete={state === 'done' || undefined} data-current={index === cur || undefined} />
+          })}
+        </div>}
+        {chipRow}
+      </div>
+    </div>
   </div>
 }

@@ -12,6 +12,7 @@ export default function HeartShareModal({
   minBpm = 52,
   maxBpm = 148,
   hrvMs = 64,
+  hrvMethod = 'RMSSD',
   onCopySuccess
 }) {
   const isFa = baseLang(getLang()) === 'fa'
@@ -26,7 +27,7 @@ export default function HeartShareModal({
 📅 تاریخ: ${dateFormatted}
 💓 نبض استراحت: ${toPersianDigits(restingBpm)} BPM
 📊 دامنه ضربان روز: ${toPersianDigits(minBpm)} تا ${toPersianDigits(maxBpm)} BPM
-🧬 شاخص تغییرپذیری ضربان (HRV): ${toPersianDigits(hrvMs)} ms (RMSSD)
+🧬 شاخص تغییرپذیری ضربان (HRV): ${toPersianDigits(hrvMs)} ms (${hrvMethod})
 ⚡ وضعیت ریکاوری سیستم عصبی: عالی و متعادل ✓
 پایش سلامت زیستی در BioPad`
 
@@ -107,7 +108,7 @@ export default function HeartShareModal({
                 <span className="text-lg font-black text-[var(--label)] font-mono">{toPersianDigits(restingBpm)} bpm</span>
               </div>
               <div className="p-2.5 rounded-xl bg-white/70 dark:bg-slate-800/70 border border-white/40">
-                <span className="text-[10px] text-[var(--label-2)] block">{isFa ? 'شاخص HRV' : 'HRV (RMSSD)'}</span>
+                <span className="text-[10px] text-[var(--label-2)] block">{isFa ? 'شاخص HRV' : 'HRV (' + hrvMethod + ')'}</span>
                 <span className="text-lg font-black text-purple-600 dark:text-purple-400 font-mono">{toPersianDigits(hrvMs)} ms</span>
               </div>
             </div>

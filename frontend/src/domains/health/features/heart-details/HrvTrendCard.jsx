@@ -13,6 +13,7 @@ import {
 
 export default function HrvTrendCard({
   baselineMs = 58,
+  method = 'RMSSD',
   telemetryRecords = null,
   selectedDate,
   sample = true,
@@ -35,7 +36,7 @@ export default function HrvTrendCard({
         return dates.includes(date) ? [[date, { ...record, date }]] : []
       })).values()).sort((a, b) => a.date.localeCompare(b.date)) : telemetryRecords
       return records.slice(-({ week: 7, month: 30, sixMonths: 180 }[range])).flatMap((r, idx) => {
-        const val = Number(r.rmssd ?? r.hrvRmssd ?? r.value)
+        const val = Number(r.rmssd ?? r.sdnn ?? r.hrvRmssd ?? r.value)
         if (!(val > 0)) return []
         return [{
           id: `tel-hrv-${idx}`,
@@ -165,7 +166,7 @@ export default function HrvTrendCard({
                 <span className="text-2xl sm:text-3xl font-black text-[var(--label)] font-mono leading-none tracking-tight">
                   {!hasData ? '--' : toPersianDigits(selectedPoint?.hrvMs ?? 64)}
                 </span>
-                <span className="text-[10px] sm:text-[11px] font-bold text-[var(--label-2)] whitespace-nowrap">ms RMSSD</span>
+                <span className="text-[10px] sm:text-[11px] font-bold text-[var(--label-2)] whitespace-nowrap">ms {method}</span>
 
                 {/* Delta from baseline */}
                 {hasData && selectedPoint && selectedPoint.diff != null && (

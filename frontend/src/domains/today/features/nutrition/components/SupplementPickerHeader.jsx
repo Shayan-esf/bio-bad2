@@ -4,7 +4,7 @@ export default function SupplementPickerHeader({ close }) {
   return (
     <div className="flex items-center justify-between border-b border-[var(--sep)] pb-3">
       <div className="flex items-center gap-2.5">
-        <div className="w-9 h-9 rounded-xl bg-purple-500/15 text-purple-600 dark:text-purple-400 flex items-center justify-center shrink-0">
+        <div className="w-9 h-9 rounded-xl bg-blue-500/15 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0">
           <Icon name="sparkles" size={17} />
         </div>
         <div>

@@ -70,7 +70,7 @@ export default function ProgressCompareAdvancedModal({ a, b, close, metaA, metaB
           {weightDeltaText && (
             <span className={`px-2.5 py-0.5 rounded-full text-[10.5px] font-black border ${
               isLoss
-                ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30'
+                ? 'bg-orange-500/20 text-orange-300 border-orange-500/30'
                 : 'bg-orange-500/20 text-orange-300 border-orange-500/30'
             }`}>
               {isFa ? `تغییر وزن: ${toPersianDigits(weightDeltaText)}` : `Weight: ${weightDeltaText}`}
@@ -82,7 +82,7 @@ export default function ProgressCompareAdvancedModal({ a, b, close, metaA, metaB
         <button
           type="button"
           onClick={() => setShowGrid(!showGrid)}
-          className={`iconbtn transition-colors ${showGrid ? 'text-emerald-400 bg-white/10' : 'text-white/70 hover:text-white'}`}
+          className={`iconbtn transition-colors ${showGrid ? 'text-orange-400 bg-white/10' : 'text-white/70 hover:text-white'}`}
           title={isFa ? 'خطوط تراز تقارن' : 'Symmetry Grid'}
         >
           <Icon name="grid" />
@@ -117,7 +117,7 @@ export default function ProgressCompareAdvancedModal({ a, b, close, metaA, metaB
             <div className="w-full h-px bg-white/60 border-t border-dashed border-white/80 mt-[22%]" />
             <div className="w-full h-px bg-white/60 border-t border-dashed border-white/80" />
             <div className="w-full h-px bg-white/60 border-t border-dashed border-white/80 mb-[22%]" />
-            <div className="absolute inset-y-0 start-1/2 w-px bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.5)]" />
+            <div className="absolute inset-y-0 start-1/2 w-px bg-orange-400 shadow-[0_0_8px_rgba(251,146,60,0.5)]" />
           </div>
         )}
 
@@ -128,7 +128,7 @@ export default function ProgressCompareAdvancedModal({ a, b, close, metaA, metaB
         </div>
 
         <div className="pp-label pp-label-before backdrop-blur-md">
-          <span className="font-black text-emerald-400 me-1.5">{isFa ? 'قبل:' : 'Before:'}</span>
+          <span className="font-black text-orange-400 me-1.5">{isFa ? 'قبل:' : 'Before:'}</span>
           <span>{fmtDate(a.d, true)}</span>
           {weightA && <span className="ms-1.5 opacity-90 text-[10.5px]">({isFa ? `${toPersianDigits(weightA)}kg` : `${weightA}kg`})</span>}
         </div>

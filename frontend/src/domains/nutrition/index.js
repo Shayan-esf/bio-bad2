@@ -1,4 +1,5 @@
 export { default as CalorieCounterModal } from './features/calorie/features/calorie-counter/CalorieCounterModal.jsx'
+export { default as DailyIntakeCardHeader } from './components/DailyIntakeCardHeader.jsx'
 export {
   DEFAULT_NUTRITION_TARGETS, DEFAULT_NUTRITION_PRESETS, VITAMIN_CATALOG,
   MEDICAL_SUPPLEMENTS_CATALOG, calcDailyProteinTarget, getNutritionDayLog,
@@ -81,6 +82,8 @@ export {
 
 // GLP-1 Metabolic Companion
 export { default as Glp1DetailView } from './features/glp1/Glp1DetailView.jsx'
+export { default as Glp1ProteinProgress } from './features/glp1/Glp1ProteinProgress.jsx'
+export { getGlp1Overview } from './lib/glp1/glp1-overview.js'
 export { default as Glp1MealQuickLogModal } from './features/glp1/Glp1MealQuickLogModal.jsx'
 export { default as Glp1LogShotModal } from './features/glp1/Glp1LogShotModal.jsx'
 export { default as Glp1BodySiteSvg } from './features/glp1/Glp1BodySiteSvg.jsx'

@@ -26,7 +26,7 @@ export default function GoalNavigationTabs({ activeTab, onSelectTab }) {
                   : 'text-[var(--label-3)] hover:text-[var(--label-2)]'
               }`}
             >
-              <Icon name={t.icon} size={13} className={active ? 'text-amber-500' : 'opacity-70'} />
+              <Icon name={t.icon} size={13} className={active ? 'text-blue-500' : 'opacity-70'} />
               <span>{t.label}</span>
             </button>
           )

@@ -30,7 +30,6 @@ import { fetchHealthDetailRecords } from '../platform/health-detail-data.js'
 import {
   getProviderStatus,
   loadHealthConfig,
-  HEALTH_PROVIDERS,
 } from '../platform/health-provider.js'
 import { HEALTH_SAMPLE_SLEEP_DETAIL } from '../lib/health-dev-samples.js'
 import HealthConnectModalSheet from './HealthConnectModalSheet.jsx'
@@ -122,8 +121,8 @@ export default function HealthConnectSleepView() {
   }
 
   // 4. Derive live telemetry or fallback estimates
-  const isConnected = providerStatus?.provider === HEALTH_PROVIDERS.HEALTH_CONNECT && providerStatus.status === 'available' && (providerStatus.readGranted ?? providerStatus.granted) && healthConfig?.on
-  const providerName = 'Health Connect'
+  const isConnected = providerStatus?.status === 'available' && (providerStatus.readGranted ?? providerStatus.granted) && healthConfig?.on
+  const providerName = providerStatus?.provider === 'healthkit' ? 'Apple Health' : 'Health Connect'
 
   // Multi-state Sleep Data Resolution
   const sleepData = useMemo(() => {

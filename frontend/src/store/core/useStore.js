@@ -7,7 +7,9 @@ import { DEMO, DEMO_SEEDED } from '@app/lib/demo.js'
 import { rememberDefaultLang } from '@shared/lib/i18n/default-lang.js'
 import { guestAllowed } from '@app/lib/guest.js'
 import { MOBILE, SERVER_URL, initReminderSync, nativeLoad, nativeSave, onAppActive, readJsonFile, saveRemoteFile, syncReminder, writeAutoBackup, writeJsonFile } from '@app/lib/mobile.js'
-import { initHealthSync, syncHealth } from '@domains/health/platform/health-sync.js'
+import { disconnectAndroidPush } from '@app/lib/android-push.js'
+import { initHealthSync } from '@domains/health/platform/health-sync.js'
+import { syncProviderWorkouts } from '@domains/health/platform/health-provider.js'
 import { refillIfComplete } from '@domains/workout/lib/rotation.js'
 import { liftLegacy } from '@domains/sync/lib/sync-legacy.js'
 import { mergeStates, localExtras, stampChange, highestStamp, stampRestore, stampReplace, inUnitOf, keepReset, resetIdsOf, mergeResetIds, entryKey } from '@domains/sync/lib/sync-merge.js'
@@ -179,7 +181,7 @@ export const useStore = create((set, get) => {
   const nativePersist = (now = false) => {
     clearTimeout(saveTm)
     saveTm = null
-    const write = () => { saveTm = null; syncReminder(get().S); syncHealth(get().S).catch(() => {}); return saveMirror() }
+    const write = () => { saveTm = null; syncReminder(get().S); syncProviderWorkouts(get().S).catch(() => {}); return saveMirror() }
     if (now) return write()
     saveTm = setTimeout(write, 800)
     return null
@@ -334,7 +336,16 @@ export const useStore = create((set, get) => {
     const { base } = metaOf()
     if (!base || owes()) return get().pullState()
     try {
-      const { rev, wid } = await api('/api/data/rev')
+      const user = get().user
+      const { rev, wid, coachAccount } = await api('/api/data/rev')
+      const currentUser = get().user
+      if (coachAccount && currentUser?.id === user.id &&
+          (currentUser.coachId !== coachAccount.coachId ||
+            currentUser.role !== coachAccount.role || currentUser.isCoach !== coachAccount.isCoach)) {
+        const updatedUser = { ...currentUser, ...coachAccount }
+        localStorage.setItem('gym_user', JSON.stringify(updatedUser))
+        set({ user: updatedUser })
+      }
       if (rev !== base.rev || (base.wid && wid && wid !== base.wid)) return get().pullState()
       confirmed(get().S)   // nothing moved on either side
     } catch (e) {
@@ -1564,6 +1575,7 @@ export const useStore = create((set, get) => {
       if (!left.owed && !(await stashActive())) return { owed: true, count: 0, stashed: false }
       // The device is signed out either way. A request that did not get through leaves the cookie
       // behind, still valid, so the logout is owed until the server answers it (see boot).
+      if (MOBILE) await disconnectAndroidPush(get().user?.id)
       try { await api('/api/logout', { method: 'POST', body: '{}' }) } catch (e) { if (!MOBILE) logoutOwed(true) }
       await clearLocalSession()
       return left.owed ? owedResult(left, { stashed: true }) : { owed: false }
@@ -1639,6 +1651,7 @@ export const useStore = create((set, get) => {
       if (left.owed && !force) return owedResult(left)
       await stopTimers()
       await api('/api/logout/all', { method: 'POST', body: '{}' })
+      if (MOBILE) await disconnectAndroidPush(get().user?.id)
       if (left.owed && !(await stashOwed())) return owedResult(left, { stashed: false })
       if (!left.owed && !(await stashActive())) return { owed: true, count: 0, stashed: false }
       await clearLocalSession()

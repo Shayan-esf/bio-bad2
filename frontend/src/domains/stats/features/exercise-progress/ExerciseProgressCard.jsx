@@ -1,3 +1,4 @@
+import { CardOpenButton } from '@shared/ui';
 import { useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { exerciseRecordsOf } from '@domains/stats/lib/history-records.js'
@@ -83,16 +84,7 @@ export default function ExerciseProgressCard({ S, workouts = [], onShare }) {
       </div>
       <div className="flex items-center gap-1.5 shrink-0">
      
-        <button
-          type="button"
-          className="card-circle-open-btn"
-          onClick={e => { e.stopPropagation(); nav(RECORDS_ROUTE) }}
-          aria-label={t('History')}
-          title={isFa ? 'مشاهدهٔ پیشرفت و رکوردها' : t('History')}
-        >
-          <span className="sr-only">{t('History')}</span>
-          <Icon name={isFa ? 'chevronLeft' : 'chevronRight'} />
-        </button>
+        <CardOpenButton label={t("History")} onClick={() => nav(RECORDS_ROUTE)} />
       </div>
     </div>
   )

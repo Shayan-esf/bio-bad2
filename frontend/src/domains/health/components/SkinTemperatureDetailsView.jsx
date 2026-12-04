@@ -21,7 +21,8 @@ import {
   TemperatureInfoModal
 } from '../features/temperature-details/index.js'
 import { getTemperatureStatus, resolveTemperatureData } from '../lib/temperature/temperature-helper.js'
-import { recordTime } from '../model/provider-records.js'
+import { healthRecordDate, recordTime } from '../model/provider-records.js'
+import HealthWeeklyTrend from './HealthWeeklyTrend.jsx'
 import HealthConnectReadings from './HealthConnectReadings.jsx'
 import { fetchHealthDetailRecords } from '../platform/health-detail-data.js'
 import { HEALTH_SAMPLE_TEMPERATURE_DETAIL } from '../lib/health-dev-samples.js'
@@ -73,7 +74,7 @@ export default function SkinTemperatureDetailsView() {
 
 
     Promise.all([
-      fetchHealthDetailRecords({ date: currentIso, type: 'skin_temperature', limit: 300, force: reloadCounter > 0 }).catch(() => null),
+      fetchHealthDetailRecords({ date: currentIso, type: 'skin_temperature', limit: 300, historyDays: 7, force: reloadCounter > 0 }).catch(() => null),
     ])
       .then(([recsRes]) => {
         if (!mounted) return
@@ -134,7 +135,7 @@ export default function SkinTemperatureDetailsView() {
     }
 
     // Health Connect records
-    const records = recordsData?.records || []
+    const records = (recordsData?.records ?? []).filter(record => healthRecordDate(recordTime(record)) === currentIso)
     const baselineCelsius = records.findLast(record => record.baselineCelsius != null)?.baselineCelsius
     const dailySeries = records.map(record => {
       const measurement = new Date(recordTime(record))
@@ -172,6 +173,11 @@ export default function SkinTemperatureDetailsView() {
       status: getTemperatureStatus(cur),
     }
   }, [effectiveMode, recordsData, currentIso, liveDelta])
+
+  const wristHistory = [...new Map((recordsData?.records ?? []).flatMap(record => {
+    const date = healthRecordDate(recordTime(record))
+    return date && Number.isFinite(record.celsius) ? [[date, { date, celsius: record.celsius }]] : []
+  })).values()]
 
   const handleDeltaMeasured = (newDelta) => {
     setLiveDelta(newDelta)
@@ -301,6 +307,9 @@ export default function SkinTemperatureDetailsView() {
             dayAvg={temperatureData.dayAvg}
           />
 
+          <HealthWeeklyTrend history={wristHistory} selectedDate={currentIso} isFa={isFa}
+            title={isFa ? 'روند دمای مچ در خواب' : 'Sleeping wrist temperature'} valueKey="celsius" unit="°C" />
+
           {/* Trend Chart Card */}
           <TemperatureTrendChartCard
             dailySeries={temperatureData.dailySeries}
@@ -311,8 +320,8 @@ export default function SkinTemperatureDetailsView() {
           />
 
           {effectiveMode === 'live' && (
-            <HealthConnectReadings key={currentIso} isFa={isFa} records={recordsData?.records}
-              fields={ [['delta', 'اختلاف با پایه', 'Delta', '°C'], ['baselineCelsius', 'دمای پایه', 'Baseline', '°C']] } />
+            <HealthConnectReadings key={currentIso} isFa={isFa} records={recordsData?.records?.filter(record => healthRecordDate(recordTime(record)) === currentIso)}
+              fields={ [['delta', 'اختلاف با پایه', 'Delta', '°C'], ['baselineCelsius', 'دمای پایه', 'Baseline', '°C'], ['celsius', 'دمای مچ', 'Wrist temperature', '°C']] } />
           )}
 
           {/* Weekly Variation Card */}

@@ -13,6 +13,7 @@ export {
   bindUI, Button,
 } from './controls.jsx'
 export { default as Icon, ICON_NAMES } from './Icon.jsx'
+export { default as CardOpenButton } from './CardOpenButton.jsx'
 export { default as CardIcon } from './CardIcon.jsx'
 export { default as Elapsed } from './Elapsed.jsx'
 export { default as DurationWheel, durationSheet, WHEEL_ITEM, SETTLE_MS, WheelColumn } from './DurationWheel.jsx'

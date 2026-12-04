@@ -2,7 +2,7 @@
    Moved out of server.js unchanged; the dependency bag is assembled by the entry point. */
 import { applyAiProviderEnv, envValue } from '../../kernel/config.js';
 import { fetchWithDeadline } from '../../kernel/http.js';
-import { applyBackupImport, exportBackup, planBackupImport } from './backup.js';
+import { applyBackupImport, collectBackupDataFiles, collectBackupMedia, exportBackup, planBackupImport } from './backup.js';
 
 export function adminOperationsRoutes({
   DATA, INVITE_ONLY, MEDIA, audit, auditKeep,
@@ -46,7 +46,8 @@ export function adminOperationsRoutes({
 
     'GET /api/admin/backup/export': async (req, res) => {
       const admin = requireAdmin(req, res, 'backup', 'view'); if (!admin) return;
-      const dataStr = JSON.stringify(exportBackup(db, readState, admin), null, 2);
+      const dataStr = JSON.stringify(exportBackup(db, readState, admin,
+        collectBackupMedia(fs, path, DATA), collectBackupDataFiles(fs, path, DATA)));
       res.writeHead(200, {
         'Content-Type': 'application/json',
         'Content-Disposition': `attachment; filename="biopod-backup-${Date.now()}.json"`,
@@ -57,7 +58,9 @@ export function adminOperationsRoutes({
 
     'POST /api/admin/backup/import': async (req, res) => {
       const admin = requireAdmin(req, res, 'backup', 'manage_admins'); if (!admin) return;
-      const bundle = await readBody(req, 50 * 1024 * 1024);
+      // Base64 media adds roughly one third to the original files. Keep headroom for a full
+      // instance backup containing the configured media quota across several profiles.
+      const bundle = await readBody(req, 300 * 1024 * 1024);
       const mode = new URL(req.url, 'http://x').searchParams.get('mode');
       if (mode !== 'preview' && mode !== 'restore') {
         return json(res, 400, { error: 'Select preview or restore.' });

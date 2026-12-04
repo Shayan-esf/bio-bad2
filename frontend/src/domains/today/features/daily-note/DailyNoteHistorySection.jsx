@@ -34,7 +34,7 @@ export default function DailyNoteHistorySection({
       {/* Header & Filter Controls */}
       <div className="flex items-center justify-between gap-2.5 flex-wrap">
         <div className="flex items-center gap-2.5 min-w-0">
-          <CardIcon name="calendar" tone="purple" size="md" />
+          <CardIcon name="calendar" tone="blue" size="md" />
           <div className="min-w-0">
             <h3 className="text-sm font-black text-[var(--label)] m-0 truncate">
               {isFa ? 'تاریخچه یادداشت‌ها و ارزیابی‌ها' : t('Past Logs & History')}
@@ -52,7 +52,7 @@ export default function DailyNoteHistorySection({
             onClick={() => setFilter('all')}
             className={`px-2.5 py-1 rounded-lg text-[11px] font-bold border transition-all cursor-pointer ${
               filter === 'all'
-                ? 'bg-purple-600 text-white border-purple-600 shadow-2xs font-black'
+                ? 'bg-blue-600 text-white border-blue-600 shadow-2xs font-black'
                 : 'bg-[var(--surface)] text-[var(--label-2)] border-black/5 dark:border-white/5 hover:text-[var(--label)]'
             }`}
           >
@@ -63,7 +63,7 @@ export default function DailyNoteHistorySection({
             onClick={() => setFilter('soreness')}
             className={`px-2.5 py-1 rounded-lg text-[11px] font-bold border transition-all cursor-pointer ${
               filter === 'soreness'
-                ? 'bg-rose-500 text-white border-rose-500 shadow-2xs font-black'
+                ? 'bg-blue-600 text-white border-blue-600 shadow-2xs font-black'
                 : 'bg-[var(--surface)] text-[var(--label-2)] border-black/5 dark:border-white/5 hover:text-[var(--label)]'
             }`}
           >
@@ -74,7 +74,7 @@ export default function DailyNoteHistorySection({
             onClick={() => setFilter('low_energy')}
             className={`px-2.5 py-1 rounded-lg text-[11px] font-bold border transition-all cursor-pointer ${
               filter === 'low_energy'
-                ? 'bg-amber-500 text-white border-amber-500 shadow-2xs font-black'
+                ? 'bg-blue-600 text-white border-blue-600 shadow-2xs font-black'
                 : 'bg-[var(--surface)] text-[var(--label-2)] border-black/5 dark:border-white/5 hover:text-[var(--label)]'
             }`}
           >
@@ -98,12 +98,13 @@ export default function DailyNoteHistorySection({
               .map(s => SORENESS_REGIONS.find(r => r.id === s)?.label || s)
 
             return (
-              <div
+              <button
                 key={iso}
+                type="button"
                 onClick={() => onSelectIso(iso)}
-                className={`p-3 rounded-xl border transition-all cursor-pointer flex flex-col gap-2 select-none active:scale-[0.99] ${
+                className={`w-full text-start p-3 rounded-xl border transition-all cursor-pointer flex flex-col gap-2 select-none active:scale-[0.99] ${
                   isCurrent
-                    ? 'bg-purple-500/10 border-purple-500/35 ring-1 ring-purple-500/20'
+                    ? 'bg-blue-500/10 border-blue-500/35 ring-1 ring-blue-500/20'
                     : 'bg-[var(--surface-2)]/50 hover:bg-[var(--surface-2)] border-black/5 dark:border-white/5'
                 }`}
               >
@@ -113,7 +114,7 @@ export default function DailyNoteHistorySection({
                       {fmtDate(iso, true)}
                     </span>
                     {isCurrent && (
-                      <span className="text-[10px] font-bold px-1.5 py-0.2 rounded bg-purple-500 text-white">
+                      <span className="text-[10px] font-bold px-1.5 py-0.2 rounded bg-blue-600 text-white">
                         {isFa ? 'انتخاب شده' : 'Selected'}
                       </span>
                     )}
@@ -121,7 +122,7 @@ export default function DailyNoteHistorySection({
 
                   <div className="flex items-center gap-1.5 flex-wrap">
                     {entryEnergy && (
-                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[10.5px] font-black bg-amber-500/15 text-amber-600 dark:text-amber-400">
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[10.5px] font-black bg-blue-500/15 text-blue-700 dark:text-blue-300">
                         <Icon name={entryEnergy.icon} style={{ fontSize: 11 }} />
                         <span>{isFa ? entryEnergy.label : entryEnergy.enLabel}</span>
                       </span>
@@ -138,11 +139,11 @@ export default function DailyNoteHistorySection({
                 {/* Soreness tags if any */}
                 {activeSoreness.length > 0 && (
                   <div className="flex items-center gap-1 flex-wrap">
-                    <span className="text-[10px] text-rose-500 font-bold">{isFa ? 'کوفتگی:' : 'Soreness:'}</span>
+                    <span className="text-[10px] text-blue-700 dark:text-blue-300 font-bold">{isFa ? 'کوفتگی:' : 'Soreness:'}</span>
                     {activeSoreness.map((sLabel, idx) => (
                       <span
                         key={idx}
-                        className="px-1.5 py-0.2 rounded text-[10px] bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20 font-bold"
+                        className="px-1.5 py-0.2 rounded text-[10px] bg-blue-500/10 text-blue-700 dark:text-blue-300 border border-blue-500/20 font-bold"
                       >
                         {sLabel}
                       </span>
@@ -155,7 +156,7 @@ export default function DailyNoteHistorySection({
                     {entry.text}
                   </p>
                 )}
-              </div>
+              </button>
             )
           })}
         </div>

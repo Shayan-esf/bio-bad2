@@ -1,3 +1,6 @@
+import { calculateDayTotals } from '../../features/calories/calorie-model.js'
+import { getNutritionDayLog } from '../nutrition/nutrition.js'
+
 /**
  * GLP-1 Store Reducers & State Normalization
  *
@@ -35,19 +38,25 @@ export function addGlp1Injection(state = initialGlp1State(), injection) {
     drugId: injection.drugId || state.protocol?.drugId || 'semaglutide',
     site: injection.site || 'abdomen_right',
     note: injection.note || '',
+    ...(injection.plannedFor ? { plannedFor: injection.plannedFor } : {}),
   }
 
   const existingInjections = Array.isArray(state?.injections) ? state.injections : []
+  if (existingInjections.some(shot => (!injection.id || shot.id !== injection.id)
+    && (!shot.drugId || shot.drugId === newInj.drugId)
+    && ((injection.plannedFor && shot.plannedFor === injection.plannedFor)
+      || Math.floor(Date.parse(shot.date) / 60000) === Math.floor(Date.parse(newInj.date) / 60000)))) return state
+  const others = existingInjections.filter(shot => !injection.id || shot.id !== injection.id)
+  const isMostRecent = !others.some(shot => new Date(shot.date) > new Date(newInj.date))
 
   return {
     ...state,
-    protocol: {
+    protocol: isMostRecent ? {
       ...(state.protocol || {}),
       lastSite: newInj.site,
-      currentDoseMg: newInj.doseMg,
-      drugId: newInj.drugId,
-    },
-    injections: [newInj, ...existingInjections],
+      ...(!state.protocol?.scheduleStart && { currentDoseMg: newInj.doseMg, drugId: newInj.drugId }),
+    } : state.protocol,
+    injections: [newInj, ...others],
   }
 }
 
@@ -58,7 +67,7 @@ export function addGlp1MealLog(state = initialGlp1State(), mealLog) {
     date: mealLog.date || new Date().toISOString().split('T')[0],
     description: mealLog.description || '',
     portion: mealLog.portion || 'medium',
-    proteinEstimateGrams: Number(mealLog.proteinEstimateGrams) || 0,
+    proteinEstimateGrams: mealLog.proteinEstimateGrams == null ? null : Number(mealLog.proteinEstimateGrams) || 0,
     digestionFeeling: mealLog.digestionFeeling || 'comfortable',
     feedback: mealLog.feedback || '',
     createdAt: new Date().toISOString(),
@@ -77,16 +86,12 @@ export function logGlp1Symptoms(state = initialGlp1State(), date, symptoms = {})
   const existing = Array.isArray(state?.symptoms) ? [...state.symptoms] : []
   const index = existing.findIndex(s => s.date === targetDate)
 
-  const entry = {
-    date: targetDate,
-    nausea: Number(symptoms.nausea) || 0,
-    acidReflux: Number(symptoms.acidReflux) || 0,
-    constipation: Number(symptoms.constipation) || 0,
-    fatigue: Number(symptoms.fatigue) || 0,
-    foodNoiseScore: Number(symptoms.foodNoiseScore) || 2,
-    updatedAt: new Date().toISOString(),
+  const entry = { date: targetDate, updatedAt: new Date().toISOString() }
+  for (const key of ['nausea', 'acidReflux', 'constipation', 'fatigue', 'foodNoiseScore', 'appetite', 'energy']) {
+    if (symptoms[key] != null && Number.isFinite(Number(symptoms[key]))) entry[key] = Number(symptoms[key])
   }
 
+  if (typeof symptoms.note === 'string') entry.note = symptoms.note.trim().slice(0, 500)
   if (index >= 0) {
     existing[index] = { ...existing[index], ...entry }
   } else {
@@ -107,39 +112,21 @@ export function logGlp1Symptoms(state = initialGlp1State(), date, symptoms = {})
  */
 export function getAggregatedProteinToday(S, dateISO) {
   if (!S || !dateISO) return 0
-  let total = 0
+  const { food, supplements, legacy } = getGlp1ProteinSources(S, dateISO)
+  return Math.round(food + supplements + legacy)
+}
 
-  // 1. GLP-1 meal logs
-  const glp1Meals = S?.glp1?.mealLogs || []
-  for (const meal of glp1Meals) {
-    if (meal?.date === dateISO) {
-      total += Number(meal.proteinEstimateGrams || meal.protein) || 0
-    }
-  }
-
-  // 2. Calorie counter slots
-  const dayCal = S?.calories?.days?.[dateISO]
-  if (dayCal && typeof dayCal === 'object') {
-    for (const slot of Object.values(dayCal)) {
-      if (Array.isArray(slot)) {
-        for (const item of slot) {
-          total += Number(item?.protein) || 0
-        }
-      }
-    }
-  }
-
-  // 3. Nutrition supplements
-  const nutLog = S?.nutrition?.logs?.[dateISO]
-  if (nutLog) {
-    if (typeof nutLog === 'object' && !Array.isArray(nutLog)) {
-      total += Number(nutLog.protein) || 0
-    } else if (Array.isArray(nutLog)) {
-      for (const item of nutLog) {
-        total += Number(item?.protein) || 0
-      }
-    }
-  }
-
-  return Math.round(total)
+export function getGlp1ProteinSources(
+  S, dateISO,
+  food = calculateDayTotals(S?.calories?.days?.[dateISO]).protein,
+  supplementProtein = getNutritionDayLog(S, dateISO).protein,
+) {
+  const legacy = (S?.glp1?.mealLogs || []).reduce((total, meal) => (
+    meal?.date === dateISO ? total + (Number(meal.proteinEstimateGrams ?? meal.protein) || 0) : total
+  ), 0)
+  const day = S?.nutrition?.logs?.[dateISO]
+  const supplements = Array.isArray(day)
+    ? day.reduce((total, item) => total + (Number(item?.protein) || 0), 0)
+    : supplementProtein
+  return { food, supplements, legacy }
 }

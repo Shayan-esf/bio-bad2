@@ -1,18 +1,30 @@
 import {
   MEASUREMENT_FIELDS, enabledMeasurementFields, latestMeasurement, measurementUnit,
-  measurementValue, toMeasurementDisplay,
+  measurementValue, toMeasurementDisplay, fromMeasurementDisplay,
 } from '@domains/workout/lib/history/measurements.js'
 import { BODY_METRIC_TARGETS } from './body-metrics.js'
 import { t } from '@shared/lib/i18n/i18n.js'
 
 export function fieldUnit(field, profileUnit) {
-  return field.key === 'bodyFat' ? '%' : measurementUnit(profileUnit)
+  if (field.key === 'bodyFat') return '%'
+  if (field.key === 'weight') return profileUnit === 'lb' ? 'lb' : 'kg'
+  return measurementUnit(profileUnit)
 }
 
 export function shownValue(entry, field, profileUnit) {
-  const value = measurementValue(entry, field.key)
+  return measurementDisplayValue(measurementValue(entry, field.key), field.key, profileUnit)
+}
+
+export function measurementDisplayValue(value, key, profileUnit) {
   if (value == null) return null
-  return field.key === 'bodyFat' ? value : toMeasurementDisplay(value, profileUnit)
+  if (key === 'weight') return profileUnit === 'lb' ? Math.round(value * 2.20462 * 10) / 10 : value
+  return key === 'bodyFat' ? value : toMeasurementDisplay(value, profileUnit)
+}
+
+export function canonicalMeasurementValue(value, key, profileUnit) {
+  if (key === 'bodyFat') return Math.round(value * 10) / 10
+  if (key === 'weight' && profileUnit === 'lb') return Math.round(value / 2.20462 * 10) / 10
+  return fromMeasurementDisplay(value, key === 'weight' ? 'kg' : profileUnit)
 }
 
 export function measurementFieldsAvailable(S) {
@@ -32,26 +44,9 @@ export function measurementFieldsAvailable(S) {
 }
 
 export function targetLatest(S, item) {
-  const isImperial = S.unit === 'lb'
-  if (item.isWeight) {
-    const latestObj = latestMeasurement(S, 'weight')
-    if (!latestObj || latestObj.value == null) return null
-    const displayVal = isImperial ? Math.round(latestObj.value * 2.20462 * 10) / 10 : latestObj.value
-    return { date: latestObj.entry.d, displayVal }
-  }
-  if (item.isHeight) {
-    const latestObj = latestMeasurement(S, 'height')
-    if (latestObj && latestObj.value != null) {
-      const displayVal = isImperial ? Math.round((latestObj.value / 2.54) * 10) / 10 : latestObj.value
-      return { date: latestObj.entry.d, displayVal }
-    }
-    return null
-  }
-
-  const latestObj = latestMeasurement(S, item.storageKey)
-  if (!latestObj || latestObj.value == null) return null
-  const displayVal = toMeasurementDisplay(latestObj.value, S.unit)
-  return { date: latestObj.entry.d, displayVal }
+  const latest = latestMeasurement(S, item.storageKey)
+  if (!latest || latest.value == null) return null
+  return { date: latest.entry.d, displayVal: measurementDisplayValue(latest.value, item.storageKey, S.unit) }
 }
 
 export function measurementZones(available, isFa) {

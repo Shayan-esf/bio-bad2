@@ -23,8 +23,9 @@ import { FocusSetControls } from './focus-view/FocusSetControls.jsx'
 import { FocusSetExtras } from './focus-view/FocusSetExtras.jsx'
 import { FocusPager } from './focus-view/FocusPager.jsx'
 import { useFocusPointers } from './focus-view/useFocusPointers.js'
-import { useFocusVision } from './focus-view/useFocusVision.js'
+import { useVisionSetLog } from '../../hooks/useVisionSetLog.js'
 import { createFocusMenus } from './focus-view/focus-menus.js'
+import WorkoutExerciseMedia from './WorkoutExerciseMedia.jsx'
 
 export default function FocusView({
   entryIdx, unit, onToggle, onToggleSide, onField, onMutateSet, onStartTimed,
@@ -73,8 +74,13 @@ export default function FocusView({
     sides.forEach((side, index) => onToggleSide(setIdx, side, index === sides.length - 1 ? onProgress : undefined))
   }
 
-  const { visionModalOpen, visionRule, handleVisionSetComplete, openVision, closeVision } =
-    useFocusVision({ entry, ex, set, setIdx, S, onField, complete })
+  const { visionModalOpen, visionRule, activeSetIdx, handleVisionSetComplete, setVisionModalOpen } =
+    useVisionSetLog({ entry, entryIdx, ex, singleSet: unit.length > 1, onField, onToggle })
+  const openVision = () => {
+    clearPointer(entryIdx)
+    setVisionModalOpen(true)
+  }
+  const closeVision = () => setVisionModalOpen(false)
 
   const openEffort = () => effortPickerSheet(effort, effortValue, value => onField(setIdx, effortField, value))
   const { openExerciseMenu, openSetMenu } = createFocusMenus({
@@ -87,6 +93,7 @@ export default function FocusView({
     <div className="focus-card">
       {unit.length > 1 && <FocusSupersetBar S={S} unit={unit} entryIdx={entryIdx} setIdx={setIdx} sequence={sequence} sequenceIdx={sequenceIdx} selectSequence={selectSequence} onUnpair={onUnpair} />}
       <FocusCardHeader ex={ex} set={set} openExerciseMenu={openExerciseMenu} openVision={openVision} />
+      <WorkoutExerciseMedia key={entry.id} ex={ex} size={S.gifSize} compact />
 
       <FocusContext mode={mode} ex={ex} set={set} entry={entry} last={last} pinnedNote={pinnedNote} guidance={guidance} onProgressionSettings={onProgressionSettings} />
       <Prescription entry={entry} setIdx={setIdx} unit={S.unit} fallbackRest={S.restSec}>
@@ -120,10 +127,12 @@ export default function FocusView({
       <VisionCoachModal
         rule={visionRule}
         exerciseName={exerciseNameFor(ex)}
-        targetReps={set.r || entry.target?.r || 10}
-        currentSetIdx={setIdx}
-        totalSets={entry.sets.length}
-        restSec={entry.target?.restSec || S.restSec || 90}
+        referenceClip={ex?.gif}
+        sets={entry.sets}
+        defaultTarget={entry.target?.reps ?? entry.target?.r}
+        singleSet={unit.length > 1}
+        currentSetIdx={activeSetIdx}
+        restSec={entry.target?.restSec ?? S.restSec ?? 90}
         onCompleteSet={handleVisionSetComplete}
         onClose={closeVision}
       />

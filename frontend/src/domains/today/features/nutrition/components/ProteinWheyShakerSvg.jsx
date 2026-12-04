@@ -9,6 +9,7 @@ export default function ProteinWheyShakerSvg({
   size = 56,
   fillPct = 60,
   className = '',
+  tone = 'amber',
 }) {
   const rawId = useId()
   const uid = useMemo(() => rawId.replace(/[^a-zA-Z0-9]/g, ''), [rawId])
@@ -30,40 +31,40 @@ export default function ProteinWheyShakerSvg({
     >
       <defs>
         <radialGradient id={`shaker-shadow-${uid}`} cx="50%" cy="50%" r="50%">
-          <stop offset="0%" stopColor="#F59E0B" stopOpacity="0.4" />
-          <stop offset="55%" stopColor="#D97706" stopOpacity="0.15" />
-          <stop offset="100%" stopColor="#F59E0B" stopOpacity="0" />
+          <stop offset="0%" stopColor={tone === 'blue' ? '#3B82F6' : '#F59E0B'} stopOpacity="0.4" />
+          <stop offset="55%" stopColor={tone === 'blue' ? '#2563EB' : '#D97706'} stopOpacity="0.15" />
+          <stop offset="100%" stopColor={tone === 'blue' ? '#3B82F6' : '#F59E0B'} stopOpacity="0" />
         </radialGradient>
 
         {/* Shaker Translucent Body Glass */}
         <linearGradient id={`shaker-body-${uid}`} x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0%" stopColor="#FEF3C7" stopOpacity="0.6" />
+          <stop offset="0%" stopColor={tone === 'blue' ? '#DBEAFE' : '#FEF3C7'} stopOpacity="0.6" />
           <stop offset="20%" stopColor="#FFFFFF" stopOpacity="0.85" />
-          <stop offset="50%" stopColor="#FDE68A" stopOpacity="0.3" />
-          <stop offset="80%" stopColor="#F59E0B" stopOpacity="0.4" />
-          <stop offset="100%" stopColor="#D97706" stopOpacity="0.7" />
+          <stop offset="50%" stopColor={tone === 'blue' ? '#BFDBFE' : '#FDE68A'} stopOpacity="0.3" />
+          <stop offset="80%" stopColor={tone === 'blue' ? '#3B82F6' : '#F59E0B'} stopOpacity="0.4" />
+          <stop offset="100%" stopColor={tone === 'blue' ? '#2563EB' : '#D97706'} stopOpacity="0.7" />
         </linearGradient>
 
         {/* Liquid Whey Shake Volumetric Gradient */}
         <linearGradient id={`whey-liquid-${uid}`} x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0%" stopColor="#F59E0B" />
-          <stop offset="25%" stopColor="#FBBF24" />
-          <stop offset="60%" stopColor="#F59E0B" />
-          <stop offset="100%" stopColor="#B45309" />
+          <stop offset="0%" stopColor={tone === 'blue' ? '#3B82F6' : '#F59E0B'} />
+          <stop offset="25%" stopColor={tone === 'blue' ? '#60A5FA' : '#FBBF24'} />
+          <stop offset="60%" stopColor={tone === 'blue' ? '#3B82F6' : '#F59E0B'} />
+          <stop offset="100%" stopColor={tone === 'blue' ? '#1D4ED8' : '#B45309'} />
         </linearGradient>
 
         {/* Shaker Cap/Lid Gradient */}
         <linearGradient id={`shaker-lid-${uid}`} x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0%" stopColor="#451A03" />
-          <stop offset="25%" stopColor="#92400E" />
-          <stop offset="60%" stopColor="#78350F" />
-          <stop offset="100%" stopColor="#451A03" />
+          <stop offset="0%" stopColor={tone === 'blue' ? '#172554' : '#451A03'} />
+          <stop offset="25%" stopColor={tone === 'blue' ? '#1E40AF' : '#92400E'} />
+          <stop offset="60%" stopColor={tone === 'blue' ? '#1E3A8A' : '#78350F'} />
+          <stop offset="100%" stopColor={tone === 'blue' ? '#172554' : '#451A03'} />
         </linearGradient>
 
         {/* Flip Cap Highlight */}
         <linearGradient id={`flip-cap-${uid}`} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#F59E0B" />
-          <stop offset="100%" stopColor="#B45309" />
+          <stop offset="0%" stopColor={tone === 'blue' ? '#3B82F6' : '#F59E0B'} />
+          <stop offset="100%" stopColor={tone === 'blue' ? '#1D4ED8' : '#B45309'} />
         </linearGradient>
 
         <clipPath id={`bottle-clip-${uid}`}>
@@ -91,7 +92,7 @@ export default function ProteinWheyShakerSvg({
           cy={liquidTopY}
           rx="12"
           ry="3"
-          fill="#FDE68A"
+          fill={tone === 'blue' ? '#BFDBFE' : '#FDE68A'}
           fillOpacity="0.8"
         />
 
@@ -147,10 +148,10 @@ export default function ProteinWheyShakerSvg({
         height="6"
         rx="2"
         fill={`url(#flip-cap-${uid})`}
-        stroke="#FDE68A"
+        stroke={tone === 'blue' ? '#BFDBFE' : '#FDE68A'}
         strokeWidth="0.8"
       />
-      <circle cx="40" cy="11" r="2.5" fill="#FBBF24" />
+      <circle cx="40" cy="11" r="2.5" fill={tone === 'blue' ? '#60A5FA' : '#FBBF24'} />
     </svg>
   )
 }

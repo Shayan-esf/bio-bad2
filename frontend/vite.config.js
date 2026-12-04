@@ -2,7 +2,7 @@ import { readFileSync, writeFileSync, existsSync } from 'node:fs'
 import { createHash } from 'node:crypto'
 import { join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { defineConfig } from 'vite'
+import { defineConfig, normalizePath } from 'vite'
 import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
 import { lazyAssets, stampSw } from './scripts/sw-stamp.mjs'
@@ -163,6 +163,11 @@ export default defineConfig({
   plugins: [tailwindcss(), react(), umami, flavor, swStamp, catalogueMedia, versionDev, calorieApiDev],
   base: './',
   server: {
+    // Capacitor copies the web bundle into native projects, which also contain build outputs.
+    // Changes there do not participate in web HMR.
+    watch: {
+      ignored: ['android', 'ios'].map(dir => `${normalizePath(fileURLToPath(new URL(dir, import.meta.url)))}/**`),
+    },
     // The Coach's core (payload, validator, prompts, HTTP adapters) lives in ../api/modules/coach/core
     // and is imported by the phone build. vite build and vitest already reach it; the dev
     // server needs to be told the workspace is wider than frontend/.

@@ -1,26 +1,10 @@
-/**
- * frontend/src/components/vision/VisionCoachModal.jsx
- * Full-screen AI Vision Coach: live camera, pose skeleton, ROM gauge,
- * rep counter, FSM phase indicator, rest timer, and multi-set flow.
- * Styled entirely with Tailwind utility classes (no separate CSS file).
- *
- * Colours are written twice — once for the pearl-light app theme and once behind the
- * `dark:` variant, which index.css re-anchors to `[data-theme="dark"]` rather than to the
- * OS preference. A half-styled modal is the most visible kind: it used to be a hard-coded
- * slate-950 sheet that stayed black on the light canvas.
- *
- * The layout is three stacked bands — chrome, viewfinder, telemetry — so the athlete's eyes
- * never have to leave the camera frame to read a number. Nothing here animates on the
- * inference tick beyond the numbers themselves: this component re-renders ~30×/second, so
- * the polish is gradients, hairlines and one accent per band rather than effects.
- */
-
-import { useEffect, useState, useMemo, useId } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { usePoseTracker } from '@domains/workout/lib/vision/usePoseTracker.js';
 import { voiceCoach } from '@domains/workout/lib/vision/voiceCoach.js';
 import { t } from '@shared/lib/i18n/i18n.js';
 import { useSetFlow } from './hooks/useSetFlow.js';
-import { DEFAULT_REST_SEC, OVERLAY, PHASE_META, TRUNK_PHASE_LABEL } from './lib/vision-chrome.js';
+import { DEFAULT_REST_SEC, PHASE_META, TRUNK_PHASE_LABEL } from './lib/vision-chrome.js';
 import VisionHeader from './components/VisionHeader.jsx';
 import VisionViewfinder from './components/VisionViewfinder.jsx';
 import VisionTelemetry from './components/VisionTelemetry.jsx';
@@ -28,166 +12,125 @@ import VisionRestScreen from './components/VisionRestScreen.jsx';
 import VisionDoneScreen from './components/VisionDoneScreen.jsx';
 
 export default function VisionCoachModal({
-  rule,
-  exerciseName = '',
-  targetReps = 10,
-  // Multi-set props
-  currentSetIdx = 0,
-  totalSets = 3,
-  restSec = DEFAULT_REST_SEC,
-  onCompleteSet,   // (summary, setIdx) => void — called when one set finishes
-  onClose,
+  rule, exerciseName = '', referenceClip, sets, defaultTarget, currentSetIdx, restSec = DEFAULT_REST_SEC,
+  singleSet = false, onCompleteSet, onClose,
 }) {
+  const dialog = useRef(null);
+  const titleId = useId();
+  const restGradId = useId();
   const [facingMode, setFacingMode] = useState('user');
-  const [voiceEnabled, setVoiceEnabled] = useState(true);
+  const [feedbackMode, setFeedbackMode] = useState('quiet');
+  const [readySet, setReadySet] = useState(-1);
+  const [countdown, setCountdown] = useState(null);
+  const [lostTracking, setLostTracking] = useState(false);
   const [showGuide, setShowGuide] = useState(false);
 
-  // Unique gradient ids: two modals (or a re-mount) must not fight over one <defs> entry.
-  const romGradId = useId().replace(/:/g, '');
-  const restGradId = useId().replace(/:/g, '');
+  useEffect(() => {
+    const node = dialog.current;
+    node.showModal();
+    return () => node.close();
+  }, []);
+  useEffect(() => {
+    voiceCoach.setEnabled(feedbackMode !== 'mute');
+    return () => voiceCoach.setEnabled(false);
+  }, [feedbackMode]);
 
   const {
-    phase,
-    currentSet,
-    restRemaining,
-    lastSummary,
-    repFlash,
-    latestCue,
-    poseDataRef,
-    handleRepComplete,
-    handleFault,
-    handleTypeMismatch,
-    handleSetFinished,
-    handleManualComplete,
-    skipRest,
-    stopRestCountdown,
-  } = useSetFlow({ restSec, currentSetIdx, totalSets, targetReps, exerciseName, onCompleteSet });
+    phase, currentSet, nextSet, restRemaining, lastSummary, repFlash, latestCue,
+    handleRepComplete, handleFault, handleTypeMismatch, handleSetFinished, skipRest, commitSet, correctReps,
+  } = useSetFlow({ restSec, currentSetIdx, sets, singleSet, exerciseName, feedbackMode, onCompleteSet });
 
-  // ── voice ─────────────────────────────────────────────────────────
-  useEffect(() => { voiceCoach.setEnabled(voiceEnabled); }, [voiceEnabled]);
-
+  const repsFor = index => {
+    const set = sets[index];
+    if (set?.max) return 0;
+    const reps = Number(set?.r || defaultTarget || 10);
+    return Number.isFinite(reps) && reps > 0 ? Math.max(1, Math.round(reps)) : 10;
+  };
+  const targetReps = repsFor(currentSet);
   const {
-    videoRef,
-    isModelLoading,
-    isCameraActive,
-    error,
-    poseData,
-    startCamera,
-    stopCamera,
-    resetRepCounter,
+    videoRef, isModelLoading, isCameraStarting, actualFacingMode, isCameraActive, error,
+    poseData, startCamera, finishSet,
   } = usePoseTracker({
-    rule,
-    targetReps,
-    facingMode,
+    rule, targetReps, facingMode, setIndex: currentSet,
     onRepComplete: handleRepComplete,
     onFault: handleFault,
     onTypeMismatch: handleTypeMismatch,
     onSetFinished: handleSetFinished,
     enabled: phase === 'workout',
+    countingEnabled: readySet === currentSet && !showGuide,
   });
 
-  useEffect(() => { startCamera(); return () => stopCamera(); }, [startCamera, stopCamera]);
-
-  // Keep poseDataRef in sync so handleManualComplete can read latest values
-  useEffect(() => { poseDataRef.current = poseData; }, [poseData]);
-
-  // Reset FSM when set advances
-  useEffect(() => { resetRepCounter?.(); }, [currentSet]); // eslint-disable-line
-
-  const toggleCamera = () => { stopCamera(); setFacingMode(m => m === 'user' ? 'environment' : 'user'); };
+  const ready = readySet === currentSet;
+  const visible = isCameraActive && poseData.poseVisible;
+  useEffect(() => {
+    if (phase !== 'workout' || ready || !visible || showGuide) { setCountdown(null); return; }
+    setCountdown(3);
+    const timers = [1, 2, 3].map(second => setTimeout(() => {
+      setCountdown(3 - second || null);
+      if (second === 3) { setReadySet(currentSet); voiceCoach.announceFullRom(); voiceCoach.speak('شروع کن'); }
+    }, second * 1000));
+    return () => timers.forEach(clearTimeout);
+  }, [phase, ready, visible, showGuide, currentSet]);
+  useEffect(() => {
+    if (phase !== 'workout' || !ready || visible || showGuide) { setLostTracking(false); return; }
+    const timer = setTimeout(() => { setLostTracking(true); voiceCoach.announceFault('کادر دوربین را تنظیم کن'); }, 500);
+    return () => clearTimeout(timer);
+  }, [phase, ready, visible, showGuide]);
+  const closeCoach = () => { commitSet(); onClose?.(); };
 
   const focus = rule?.focus || 'joint';
-  const activeJoints = useMemo(() => {
-    if (focus === 'trunk') return [23, 11, 23]; // unused in trunk mode, kept for the canvas fallback
-    return rule?.angleJoints?.left || [23, 25, 27];
-  }, [rule, focus]);
+  const phaseMeta = PHASE_META[poseData.state] || PHASE_META.IDLE;
+  const phaseLabel = (focus === 'trunk' && TRUNK_PHASE_LABEL[poseData.state]) || phaseMeta.label;
+  const repPct = targetReps > 0 ? Math.min(100, Math.round(poseData.repCount / targetReps * 100)) : 0;
 
-  const angleLabel = rule?.angleLabel || t('زاویه مفصل');
-  const phase_meta = PHASE_META[poseData?.state] || PHASE_META.IDLE;
-  const phaseLabel = (focus === 'trunk' && TRUNK_PHASE_LABEL[poseData?.state]) || phase_meta.label;
-
-  const repPct = Math.min(100, Math.round(((poseData.repCount || 0) / Math.max(1, targetReps)) * 100));
-
-  // ── REST SCREEN ───────────────────────────────────────────────────
-  if (phase === 'rest') {
-    return (
-      <VisionRestScreen
-        restGradId={restGradId}
-        currentSet={currentSet}
-        totalSets={totalSets}
-        targetReps={targetReps}
-        restSec={restSec}
-        restRemaining={restRemaining}
-        lastSummary={lastSummary}
-        onSkipRest={skipRest}
-        onExit={() => { stopRestCountdown(); onClose?.(); }}
-      />
-    );
-  }
-
-  // ── DONE SCREEN ───────────────────────────────────────────────────
-  if (phase === 'done') {
-    return (
-      <VisionDoneScreen
-        totalSets={totalSets}
-        lastSummary={lastSummary}
-        onClose={onClose}
-      />
-    );
-  }
-
-  // ── MAIN WORKOUT SCREEN ───────────────────────────────────────────
-  return (
-    <div className={OVERLAY} role="dialog" aria-modal="true">
-      <div className="relative flex flex-col w-full max-w-[540px] h-[100dvh] sm:h-[92vh] sm:rounded-[26px]
-        sm:border border-black/[0.06] dark:border-white/10
-        bg-white text-slate-900 dark:bg-slate-950 dark:text-slate-50 overflow-hidden
-        sm:shadow-[0_32px_80px_-20px_rgba(15,23,42,0.35)] dark:sm:shadow-[0_32px_80px_-20px_rgba(0,0,0,0.65)]
-        ">
-        <VisionHeader
-          exerciseName={exerciseName}
-          rule={rule}
-          showGuide={showGuide}
-          onToggleGuide={() => setShowGuide(g => !g)}
-          voiceEnabled={voiceEnabled}
-          onToggleVoice={() => setVoiceEnabled(v => !v)}
-          onToggleCamera={toggleCamera}
-          onClose={() => { stopCamera(); onClose?.(); }}
-          currentSet={currentSet}
-          totalSets={totalSets}
+  return createPortal(
+    <dialog
+      ref={dialog}
+      data-vision-coach=""
+      data-swipe-ignore=""
+      data-no-tab-swipe=""
+      aria-label={t('مربی تصویری بیوپاد')}
+      aria-labelledby={phase === 'workout' ? titleId : undefined}
+      onCancel={event => { event.preventDefault(); closeCoach(); }}
+      className="fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none overflow-auto border-0 bg-slate-950 p-0 text-slate-50 backdrop:bg-slate-950"
+    >
+      {phase === 'rest' ? (
+        <VisionRestScreen
+          restGradId={restGradId} currentSet={currentSet} nextSet={nextSet} totalSets={sets.length}
+          targetReps={repsFor(nextSet)} restSec={restSec} restRemaining={restRemaining}
+          lastSummary={lastSummary} onCorrectReps={correctReps} onSkipRest={skipRest} onExit={closeCoach}
         />
-
-        <VisionViewfinder
-          videoRef={videoRef}
-          facingMode={facingMode}
-          poseData={poseData}
-          rule={rule}
-          activeJoints={activeJoints}
-          focus={focus}
-          isModelLoading={isModelLoading}
-          error={error}
-          isCameraActive={isCameraActive}
-          onRetryCamera={startCamera}
-          showGuide={showGuide}
-          onOpenGuide={() => setShowGuide(true)}
-          onCloseGuide={() => setShowGuide(false)}
-          exerciseName={exerciseName}
-          repFlash={repFlash}
-          latestCue={latestCue}
-        />
-
-        <VisionTelemetry
-          phaseMeta={phase_meta}
-          phaseLabel={phaseLabel}
-          poseData={poseData}
-          targetReps={targetReps}
-          repPct={repPct}
-          repFlash={repFlash}
-          romGradId={romGradId}
-          angleLabel={angleLabel}
-          onManualComplete={handleManualComplete}
-        />
-      </div>
-    </div>
+      ) : phase === 'done' ? (
+        <VisionDoneScreen lastSummary={lastSummary} onCorrectReps={correctReps} onClose={closeCoach} />
+      ) : (
+        <div className="mx-auto flex h-full w-full max-w-[640px] flex-col overflow-y-auto overscroll-contain bg-slate-950 sm:border-x sm:border-white/10">
+          <VisionHeader
+            titleId={titleId} exerciseName={exerciseName || rule?.name} sets={sets}
+            currentSet={currentSet} showGuide={showGuide} feedbackMode={feedbackMode}
+            canTrack={Boolean(rule)} isTracking={isCameraActive && poseData.poseVisible}
+            onToggleGuide={() => setShowGuide(value => !value)}
+            onToggleVoice={() => setFeedbackMode(mode => mode === 'quiet' ? 'coach' : mode === 'coach' ? 'mute' : 'quiet')}
+            onToggleCamera={() => setFacingMode(mode => mode === 'user' ? 'environment' : 'user')}
+            onClose={closeCoach}
+          />
+          <VisionViewfinder
+            videoRef={videoRef} facingMode={actualFacingMode} poseData={poseData} rule={rule}
+            activeJoints={poseData.activeJoints || rule?.angleJoints?.left} focus={focus}
+            isModelLoading={isModelLoading} isCameraStarting={isCameraStarting} error={error}
+            isCameraActive={isCameraActive} onRetryCamera={startCamera} showGuide={showGuide}
+            onCloseGuide={() => setShowGuide(false)} exerciseName={exerciseName}
+            repFlash={repFlash} latestCue={latestCue} onClose={closeCoach}
+            countdown={countdown} ready={ready} lostTracking={lostTracking} referenceClip={referenceClip}
+          />
+          {rule && <VisionTelemetry
+            phaseMeta={phaseMeta} phaseLabel={poseData.poseVisible ? phaseLabel : 'در انتظار تصویر'}
+            poseData={poseData} targetReps={targetReps} repPct={repPct} repFlash={repFlash}
+            angleLabel={rule.angleLabel || t('زاویه مفصل')}
+            onManualComplete={finishSet}
+          />}
+        </div>
+      )}
+    </dialog>,
+    document.body,
   );
 }

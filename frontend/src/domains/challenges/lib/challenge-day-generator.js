@@ -11,7 +11,7 @@ import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 export const CATALOGUE_WARMUPS = [
   {
     id: 'wm_jumping_jack',
-    exId: '0484',
+    exId: '3094',
     name: 'پروانه درجا',
     timeSec: 30,
     type: 'time',
@@ -21,7 +21,7 @@ export const CATALOGUE_WARMUPS = [
   },
   {
     id: 'wm_high_knees',
-    exId: '0192',
+    exId: '3556',
     name: 'زانوبلند درجا',
     timeSec: 30,
     type: 'time',
@@ -31,7 +31,7 @@ export const CATALOGUE_WARMUPS = [
   },
   {
     id: 'wm_glute_bridge',
-    exId: '0471',
+    exId: '2471',
     name: 'پل باسن فعال‌سازی',
     timeSec: 35,
     type: 'time',
@@ -41,7 +41,7 @@ export const CATALOGUE_WARMUPS = [
   },
   {
     id: 'wm_bodyweight_squat',
-    exId: '0043',
+    exId: '3948',
     name: 'اسکوات وزن بدن گرم‌کردن',
     timeSec: 35,
     type: 'time',
@@ -55,7 +55,7 @@ export const CATALOGUE_WARMUPS = [
 export const CATALOGUE_COOLDOWNS = [
   {
     id: 'cd_knee_to_chest',
-    exId: '0544',
+    exId: '1810',
     name: 'کشش زانو به سینه',
     timeSec: 35,
     type: 'time',
@@ -65,7 +65,7 @@ export const CATALOGUE_COOLDOWNS = [
   },
   {
     id: 'cd_child_pose',
-    exId: '0180',
+    exId: '0945',
     name: 'کشش وضعیت کودک',
     timeSec: 40,
     type: 'time',
@@ -75,7 +75,7 @@ export const CATALOGUE_COOLDOWNS = [
   },
   {
     id: 'cd_cobra_stretch',
-    exId: '0230',
+    exId: '1482',
     name: 'کشش کبری برای شکم و کمر',
     timeSec: 25,
     type: 'time',
@@ -88,50 +88,50 @@ export const CATALOGUE_COOLDOWNS = [
 // Verified Core catalogue exercises
 const CORE_CATALOGUE = [
   { exId: '0274', name: 'کرانچ ساده', reps: 15, type: 'reps', difficulty: 'light', difficultyLabel: 'سبک', calories: 20 },
-  { exId: '0648', name: 'پلانک ساعد', timeSec: 30, type: 'time', difficulty: 'medium', difficultyLabel: 'متوسط', calories: 24 },
-  { exId: '0038', name: 'کرانچ دوچرخه متناوب', reps: 16, type: 'reps', difficulty: 'medium', difficultyLabel: 'متوسط', calories: 26 },
-  { exId: '0684', name: 'چرخش روسی', reps: 16, type: 'reps', difficulty: 'medium', difficultyLabel: 'متوسط', calories: 25 },
-  { exId: '0543', name: 'بالا آوردن پا خوابیده', reps: 12, type: 'reps', difficulty: 'medium', difficultyLabel: 'متوسط', calories: 22 },
-  { exId: '0576', name: 'حرکت کوهنورد سریع', timeSec: 30, type: 'time', difficulty: 'hard', difficultyLabel: 'سخت', calories: 30 },
-  { exId: '0471', name: 'پل باسن تک‌پا', reps: 10, type: 'reps', difficulty: 'medium', difficultyLabel: 'متوسط', calories: 18 },
+  { exId: '0463', name: 'پلانک ساعد', timeSec: 30, type: 'time', difficulty: 'medium', difficultyLabel: 'متوسط', calories: 24 },
+  { exId: '6211', name: 'کرانچ دوچرخه متناوب', reps: 16, type: 'reps', difficulty: 'medium', difficultyLabel: 'متوسط', calories: 26 },
+  { exId: '0687', name: 'چرخش روسی', reps: 16, type: 'reps', difficulty: 'medium', difficultyLabel: 'متوسط', calories: 25 },
+  { exId: '1163', name: 'بالا آوردن پا خوابیده', reps: 12, type: 'reps', difficulty: 'medium', difficultyLabel: 'متوسط', calories: 22 },
+  { exId: '0630', name: 'حرکت کوهنورد سریع', timeSec: 30, type: 'time', difficulty: 'hard', difficultyLabel: 'سخت', calories: 30 },
+  { exId: '2475', name: 'پل باسن تک‌پا', reps: 10, type: 'reps', difficulty: 'medium', difficultyLabel: 'متوسط', calories: 18 },
 ]
 
 // Verified Fat Loss catalogue exercises
 const FATLOSS_CATALOGUE = [
-  { exId: '0484', name: 'پروانه انفجاری', timeSec: 40, type: 'time', difficulty: 'medium', difficultyLabel: 'متوسط', calories: 35 },
-  { exId: '0576', name: 'حرکت کوهنورد متناوب', timeSec: 35, type: 'time', difficulty: 'medium', difficultyLabel: 'متوسط', calories: 32 },
-  { exId: '0172', name: 'برپی سرعتی', reps: 10, type: 'reps', difficulty: 'hard', difficultyLabel: 'سخت', calories: 40 },
-  { exId: '0192', name: 'زانوبلند سریع', timeSec: 35, type: 'time', difficulty: 'medium', difficultyLabel: 'متوسط', calories: 30 },
-  { exId: '0043', name: 'اسکوات جهشی', reps: 14, type: 'reps', difficulty: 'hard', difficultyLabel: 'سخت', calories: 32 },
-  { exId: '0652', name: 'شنا سوئدی ریتمیک', reps: 12, type: 'reps', difficulty: 'medium', difficultyLabel: 'متوسط', calories: 26 },
+  { exId: '3094', name: 'پروانه انفجاری', timeSec: 40, type: 'time', difficulty: 'medium', difficultyLabel: 'متوسط', calories: 35 },
+  { exId: '0630', name: 'حرکت کوهنورد متناوب', timeSec: 35, type: 'time', difficulty: 'medium', difficultyLabel: 'متوسط', calories: 32 },
+  { exId: '1160', name: 'برپی سرعتی', reps: 10, type: 'reps', difficulty: 'hard', difficultyLabel: 'سخت', calories: 40 },
+  { exId: '3556', name: 'زانوبلند سریع', timeSec: 35, type: 'time', difficulty: 'medium', difficultyLabel: 'متوسط', calories: 30 },
+  { exId: '0514', name: 'اسکوات جهشی', reps: 14, type: 'reps', difficulty: 'hard', difficultyLabel: 'سخت', calories: 32 },
+  { exId: '0662', name: 'شنا سوئدی ریتمیک', reps: 12, type: 'reps', difficulty: 'medium', difficultyLabel: 'متوسط', calories: 26 },
 ]
 
 // Verified Hypertrophy catalogue exercises
 const HYPERTROPHY_CATALOGUE = [
-  { exId: '0652', name: 'شنا سوئدی استاندارد', reps: 12, type: 'reps', difficulty: 'medium', difficultyLabel: 'متوسط', calories: 26 },
-  { exId: '0025', name: 'پرس سینه با دمبل/میله', reps: 10, type: 'reps', difficulty: 'medium', difficultyLabel: 'متوسط', calories: 28 },
-  { exId: '0027', name: 'زیربغل خم هالتر/دمبل', reps: 12, type: 'reps', difficulty: 'medium', difficultyLabel: 'متوسط', calories: 26 },
+  { exId: '0662', name: 'شنا سوئدی استاندارد', reps: 12, type: 'reps', difficulty: 'medium', difficultyLabel: 'متوسط', calories: 26 },
+  { exId: '0025', name: 'پرس سینه با هالتر', reps: 10, type: 'reps', difficulty: 'medium', difficultyLabel: 'متوسط', calories: 28 },
+  { exId: '0027', name: 'زیربغل خم با هالتر', reps: 12, type: 'reps', difficulty: 'medium', difficultyLabel: 'متوسط', calories: 26 },
   { exId: '0043', name: 'اسکوات عمیق تمپو', reps: 12, type: 'reps', difficulty: 'hard', difficultyLabel: 'سخت', calories: 32 },
   { exId: '0334', name: 'نشر از جانب دمبل', reps: 14, type: 'reps', difficulty: 'light', difficultyLabel: 'سبک', calories: 18 },
-  { exId: '0585', name: 'دیپ لبه میز / پارالل', reps: 10, type: 'reps', difficulty: 'hard', difficultyLabel: 'سخت', calories: 25 },
+  { exId: '0129', name: 'دیپ پشت‌بازو روی نیمکت', reps: 10, type: 'reps', difficulty: 'hard', difficultyLabel: 'سخت', calories: 25 },
 ]
 
 // Verified Lower Body catalogue exercises
 const LOWERBODY_CATALOGUE = [
-  { exId: '0471', name: 'هیپ‌ترست / پل باسن روی زمین', reps: 15, type: 'reps', difficulty: 'medium', difficultyLabel: 'متوسط', calories: 25 },
-  { exId: '0336', name: 'لانج راه رفتنی متناوب', reps: 14, type: 'reps', difficulty: 'medium', difficultyLabel: 'متوسط', calories: 28 },
-  { exId: '0043', name: 'اسکوات وزن بدن پالسی', reps: 16, type: 'reps', difficulty: 'medium', difficultyLabel: 'متوسط', calories: 30 },
-  { exId: '0605', name: 'ساق پا ایستاده ریتمیک', reps: 20, type: 'reps', difficulty: 'light', difficultyLabel: 'سبک', calories: 18 },
-  { exId: '0543', name: 'کیک‌بک سرینی چهار دست و پا', reps: 12, type: 'reps', difficulty: 'light', difficultyLabel: 'سبک', calories: 20 },
+  { exId: '2471', name: 'پل باسن روی زمین', reps: 15, type: 'reps', difficulty: 'medium', difficultyLabel: 'متوسط', calories: 25 },
+  { exId: '1460', name: 'لانج راه رفتنی متناوب', reps: 14, type: 'reps', difficulty: 'medium', difficultyLabel: 'متوسط', calories: 28 },
+  { exId: '3535', name: 'اسکوات وزن بدن پالسی', reps: 16, type: 'reps', difficulty: 'medium', difficultyLabel: 'متوسط', calories: 30 },
+  { exId: '1373', name: 'ساق پا ایستاده ریتمیک', reps: 20, type: 'reps', difficulty: 'light', difficultyLabel: 'سبک', calories: 18 },
+  { exId: '3034', name: 'کیک‌بک سرینی چهار دست و پا', reps: 12, type: 'reps', difficulty: 'light', difficultyLabel: 'سبک', calories: 20 },
 ]
 
 // Verified Calisthenics catalogue exercises
 const CALISTHENICS_CATALOGUE = [
-  { exId: '0652', name: 'شنا سوئدی تمپودار', reps: 14, type: 'reps', difficulty: 'medium', difficultyLabel: 'متوسط', calories: 28 },
-  { exId: '0585', name: 'دیپ پشت‌بازو با وزن بدن', reps: 12, type: 'reps', difficulty: 'medium', difficultyLabel: 'متوسط', calories: 26 },
-  { exId: '0648', name: 'پلانک استقامتی', timeSec: 35, type: 'time', difficulty: 'medium', difficultyLabel: 'متوسط', calories: 24 },
-  { exId: '0043', name: 'اسکوات تپانچه‌ای تعدیل‌شده', reps: 10, type: 'reps', difficulty: 'hard', difficultyLabel: 'سخت', calories: 30 },
-  { exId: '0274', name: 'کرانچ تاچ پاشنه', reps: 18, type: 'reps', difficulty: 'light', difficultyLabel: 'سبک', calories: 20 },
+  { exId: '0662', name: 'شنا سوئدی تمپودار', reps: 14, type: 'reps', difficulty: 'medium', difficultyLabel: 'متوسط', calories: 28 },
+  { exId: '0129', name: 'دیپ پشت‌بازو با وزن بدن', reps: 12, type: 'reps', difficulty: 'medium', difficultyLabel: 'متوسط', calories: 26 },
+  { exId: '0463', name: 'پلانک استقامتی', timeSec: 35, type: 'time', difficulty: 'medium', difficultyLabel: 'متوسط', calories: 24 },
+  { exId: '1762', name: 'اسکوات تپانچه‌ای تعدیل‌شده', reps: 10, type: 'reps', difficulty: 'hard', difficultyLabel: 'سخت', calories: 30 },
+  { exId: '0006', name: 'کرانچ تاچ پاشنه', reps: 18, type: 'reps', difficulty: 'light', difficultyLabel: 'سبک', calories: 20 },
 ]
 
 const CATEGORY_MAP = {

@@ -1,6 +1,7 @@
 import { useLocation, useNavigate } from 'react-router-dom'
 import { useStore } from '@store/core/useStore.js'
 import { effectiveRoutineIds, effectiveRoutines } from '@domains/workout/lib/history/history.js'
+import { completedWorkoutAt } from '@domains/workout/lib/finish-workout.js'
 import { todayISO } from '@shared/lib/i18n/format.js'
 import { t } from '@shared/lib/i18n/i18n.js'
 import Icon from '@shared/ui/Icon.jsx'
@@ -52,6 +53,7 @@ export default function TabBar({ onStart }) {
     (cur === 'readiness' && k === 'health')
 
   const running = !!S.active && cur !== 'workout' && !S.active.editingWorkoutId && !S.active.backfill && S.active.start > 0
+  const workoutClockEnd = running ? completedWorkoutAt(S.active) ?? S.active.pausedAt : undefined
   const startWorkout = () => {
     if (!S.active) {
       // A weekday can hold several routines; start the combined session if any of them has
@@ -98,7 +100,7 @@ export default function TabBar({ onStart }) {
             <Icon name="sparkles" />
           )}
         </span>
-        {running ? <span className="tab-time"><Elapsed start={S.active.start} /></span>
+        {running ? <span className="tab-time"><Elapsed start={S.active.start} end={workoutClockEnd} showHours /></span>
           : <span>{t('Smart Assistant')}</span>}
       </button>
       <Tab active={on('health')} icon="heart" label={t('Health')} onClick={() => nav('/health')} />

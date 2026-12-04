@@ -37,7 +37,7 @@ export default function GoalSheetFooter({
         <button
           type="button"
           onClick={onSave}
-          className="px-4 py-2.5 rounded-xl text-xs font-black bg-amber-500 hover:bg-amber-600 text-white transition-all active:scale-95 flex items-center gap-1.5 cursor-pointer shadow-xs"
+          className="px-4 py-2.5 rounded-xl text-xs font-black bg-blue-500 hover:bg-blue-600 text-white transition-all active:scale-95 flex items-center gap-1.5 cursor-pointer shadow-xs"
         >
           <Icon name="check" size={14} />
           <span>ذخیره اهداف</span>

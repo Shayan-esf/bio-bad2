@@ -8,6 +8,8 @@ import { closeThenNav } from '@app/lib/nav.js'
 import { GoalSettingSheet, WeeklyPaceSelector } from '@domains/goals/index.js'
 import LineChart from '@shared/ui/charts/LineChart.jsx'
 import Icon from '@shared/ui/Icon.jsx'
+import PersianDateField from '@shared/ui/pickers/PersianDateField.jsx'
+import { isFaLang } from '@shared/lib/i18n/persian-date.js'
 import { Button, Slider, NumberField } from '@shared/ui/controls.jsx'
 import { WheelColumn } from '@shared/ui/DurationWheel.jsx'
 import { weeklyWeights } from '@domains/workout/lib/history/bodyweight.js'
@@ -198,21 +200,40 @@ export function WeightInput({ value, setValue, unit, baseWeight }) {
   </>
 }
 
-export function BwSheet({ required, onDone, close }) {
+export function BwSheet({ required, onDone, close, entryDate, allowPastDate = false }) {
   const st = useStore(s => s.S)
   const unit = st.unit
   const bw = lastBW(st)
-  const [v, setV] = useState(bw ? bw.w : 70)
+  const isFa = isFaLang()
+  const dateEnabled = !required && (allowPastDate || Boolean(entryDate))
+  const source = st.bodyweight.find(entry => entry.d === (entryDate || todayISO()))
+  const [date, setDate] = useState(entryDate || todayISO())
+  const [note, setNote] = useState(source?.note || '')
+  const [v, setV] = useState(source?.w ?? bw?.w ?? 70)
   const save = () => {
     const n = Math.round((v || 0) * 10) / 10
-    if (!n || n <= 0) { toast(t('Enter a valid weight')); return }
+    if (!Number.isFinite(n) || n <= 0) { toast(t('Enter a valid weight')); return }
     if (bwTooHeavy(n, unit)) return
+    const iso = dateEnabled ? date : todayISO()
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(iso) || iso > todayISO()) { toast(t('Choose a valid date')); return }
+    let conflict = false
     update(s => {
-      const iso = todayISO()
-      const ex = s.bodyweight.find(b => b.d === iso)
-      if (ex) { ex.w = n; ex.t = Date.now() } else s.bodyweight.push({ d: iso, w: n, t: Date.now() })
-      s.bodyweight.sort((a, b) => (a.d < b.d ? -1 : 1))
+      const current = s.bodyweight.find(b => b.d === (entryDate || iso))
+      if (dateEnabled && iso !== entryDate && s.bodyweight.some(b => b.d === iso)) {
+        conflict = true
+        return
+      }
+      const next = { ...current, d: iso, w: n, t: Date.now() }
+      if (!current || Number(current.w) !== n) next.source = 'manual'
+      if (dateEnabled) next.note = note.trim()
+      s.bodyweight = s.bodyweight.filter(b => b.d !== (entryDate || iso))
+      s.bodyweight.push(next)
+      s.bodyweight.sort((a, b) => a.d.localeCompare(b.d))
     })
+    if (conflict) {
+      toast(isFa ? 'برای این تاریخ وزن ثبت شده است. همان ثبت را ویرایش کنید.' : 'This date already has a weigh-in. Edit the existing entry.')
+      return
+    }
     close()
     if (onDone) onDone(n); else toast(t('Weight saved'))
   }
@@ -230,15 +251,30 @@ export function BwSheet({ required, onDone, close }) {
           <button className="iconbtn" aria-label={t('Cancel')} onClick={() => close()}><Icon name="xmark" /></button>
         </div>
       : <h3>{t('Log body weight')}</h3>}
-    <div className="muted small">{required ? t('Slide or tap to set your weight. We ask before every workout so your curve stays honest.') : t('Today') + ', ' + fmtDate(todayISO(), true)}</div>
+    {!dateEnabled && <div className="muted small">{required ? t('Slide or tap to set your weight. We ask before every workout so your curve stays honest.') : t('Today') + ', ' + fmtDate(todayISO(), true)}</div>}
+    {dateEnabled && (
+      <div className="mb-3">
+        {isFa ? (
+          <PersianDateField value={date} max={todayISO()} onChange={event => setDate(event.target.value)} aria-label="تاریخ ثبت وزن" />
+        ) : (
+          <input type="date" value={date} max={todayISO()} onChange={event => setDate(event.target.value)} aria-label="Weigh-in date" />
+        )}
+      </div>
+    )}
     <WeightInput value={v} setValue={setV} unit={unit} baseWeight={bw ? bw.w : undefined} />
+    {dateEnabled && (
+      <label className="mt-3 grid gap-1">
+        <span>{isFa ? 'یادداشت (اختیاری)' : 'Note (optional)'}</span>
+        <input value={note} maxLength={160} onChange={event => setNote(event.target.value)} />
+      </label>
+    )}
     <div style={{ height: 14 }} />
     <Button variant="primary" onClick={save}>{required ? t('Save & start workout') : t('Save')}</Button>
     {required && <>
       <div style={{ height: 8 }} /><Button variant="ghost" className="dim" onClick={() => { close(); onDone && onDone(null) }}>{t('Start without weighing in')}</Button>
       <div style={{ height: 2 }} /><Button variant="ghost" className="dim" icon="swap" onClick={() => closeThenNav(close, '/workout')}>{t('Choose a different workout')}</Button>
     </>}
-    {!required && recent.length > 0 && <>
+    {!required && !dateEnabled && recent.length > 0 && <>
       <h4 className="sec">{t('Recent weigh-ins')}</h4>
       <div className="list" style={{ gap: 0 }}>
         {recent.map(b => <WeighInRow key={b.d} b={b} unit={unit} />)}

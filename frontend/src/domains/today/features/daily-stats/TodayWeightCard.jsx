@@ -2,6 +2,8 @@ import { useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { weekStartOf, todayISO } from '@shared/lib/i18n/format.js'
 import { getLang, baseLang } from '@shared/lib/i18n/i18n.js'
 import { weeklyWeights } from '../../../workout/lib/history/bodyweight.js'
+import { bwSheet } from '@app/sheets.jsx'
+import Icon from '@shared/ui/Icon.jsx'
 import WeightCardHeader from './WeightCardHeader.jsx'
 import WeightSparklineChart from './WeightSparklineChart.jsx'
 import WeightBiometricsGrid from './WeightBiometricsGrid.jsx'
@@ -59,10 +61,7 @@ export default function TodayWeightCard({ S, nav }) {
   }, [hasData, showWeightCard])
 
 
-  // Latest and Previous entries
   const latest = hasData ? list[list.length - 1] : null
-  const prev = list.length > 1 ? list[list.length - 2] : null
-  const delta = latest && prev ? Math.round((latest.w - prev.w) * 10) / 10 : null
 
   // Is weight logged today?
   const isLoggedToday = latest?.d === today
@@ -78,8 +77,6 @@ export default function TodayWeightCard({ S, nav }) {
   const ws = weekStartOf(S)
   const weeks = useMemo(() => weeklyWeights(list, ws), [list, ws])
   const latestWeekAvg = weeks.length > 0 ? Math.round(weeks[0].avg * 10) / 10 : null
-  const prevWeekAvg = weeks.length > 1 ? Math.round(weeks[1].avg * 10) / 10 : null
-  const weekDelta = latestWeekAvg != null && prevWeekAvg != null ? Math.round((latestWeekAvg - prevWeekAvg) * 10) / 10 : null
 
   // Dynamic Smooth Fluctuation Trend Chart Model
   const chart = useMemo(() => {
@@ -187,20 +184,14 @@ export default function TodayWeightCard({ S, nav }) {
 
   return (
     <section className="card card-energy rounded-3xl bg-[var(--surface)] border border-amber-500/20 dark:border-amber-400/15 !p-3.5 sm:!p-4 flex flex-col gap-3 transition-all shadow-sm overflow-hidden relative">
-      {/* 1. Header Module: CardIcon, Hero Metric, Subtitle & Action Controls */}
       <WeightCardHeader
         nav={nav}
         isFa={isFa}
         isLoggedToday={isLoggedToday}
         latest={latest}
         unit={unit}
-        delta={delta}
-        targetW={targetW}
-        goalDelta={goalDelta}
-        hasData={hasData}
       />
 
-      {/* 2. Weight Fluctuation Sparkline Chart Module */}
       {chart ? (
         <WeightSparklineChart
           chart={chart}
@@ -217,18 +208,22 @@ export default function TodayWeightCard({ S, nav }) {
         </div>
       )}
 
-      {/* 3. Bottom Biometrics Metrics Grid Module */}
       <WeightBiometricsGrid
-        hasData={hasData}
         isFa={isFa}
         unit={unit}
-        latest={latest}
         latestWeekAvg={latestWeekAvg}
-        weekDelta={weekDelta}
         targetW={targetW}
         goalDelta={goalDelta}
         totalDelta={totalDelta}
       />
+      <button
+        type="button"
+        onClick={() => bwSheet()}
+        className="flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-[var(--surface-2)] px-3 text-xs font-extrabold text-[var(--label)] transition-colors hover:bg-[var(--surface-3)] focus-visible:outline-2 focus-visible:outline-[var(--label-2)]"
+      >
+        <Icon name="plus" style={{ fontSize: 13 }} />
+        {isFa ? 'افزودن وزن' : 'Log body weight'}
+      </button>
     </section>
   )
 }

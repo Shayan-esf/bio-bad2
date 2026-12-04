@@ -1,3 +1,5 @@
+import { announcementMatches, announcementPushCategory } from '../push/policy.js';
+
 /* Admin -> content: announcements, changelogs, remarketing rules, and articles.
    Moved out of server.js unchanged; the dependency bag is assembled by the entry point. */
 
@@ -26,19 +28,54 @@ export function adminContentRoutes({
   return {
     'GET /api/admin/announcements': async (req, res) => {
       if (!requireAdmin(req, res)) return;
-      json(res, 200, { announcements: db.announcements || [] });
+      const totals = {};
+      const workout = {};
+      for (const { tag, event, at } of Object.values(db.pushActivity || {})) {
+        if (at < Date.now() - 30 * 86400000) continue;
+        const counts = tag.startsWith('workout-') ? workout : (totals[tag] ||= {});
+        counts[event] = (counts[event] || 0) + 1;
+      }
+      json(res, 200, { workout, announcements: (db.announcements || []).map(row => ({
+        ...row, pushActivity: totals['announcement-' + row.id] || {},
+      })) });
     },
 
     'POST /api/admin/announcements/new': async (req, res) => {
       const admin = requireAdmin(req, res, 'announcements', 'edit'); if (!admin) return;
       const body = await readBody(req);
       if (!body.title || !body.content) return json(res, 400, { error: 'Title and content are required' });
+      const category = body.category || 'update';
+      const priority = body.priority || 'normal';
+      const pushCategory = body.sendPush === true ? announcementPushCategory(category, priority) : null;
+      const expiresAt = body.expiresAt ? Date.parse(body.expiresAt) : null;
+      if (expiresAt !== null && (!Number.isFinite(expiresAt) || expiresAt <= Date.now())) {
+        return json(res, 400, { error: 'Announcement expiry must be in the future' });
+      }
+      if (body.test === true) {
+        const device = (db.subs || []).filter(sub => sub.userId === admin.id && sub.platform === 'android' && sub.sessionExpires > Date.now())
+          .sort((a, b) => b.activeAt - a.activeAt)[0];
+        if (!device) return json(res, 409, { error: 'Register your Android device first' });
+        if (Date.now() - (device.lastTestAt || 0) < 30000) return json(res, 429, { error: 'Try again in 30 seconds' });
+        device.lastTestAt = Date.now();
+        const result = await sendPush(admin.id, { title: text(body.title).slice(0, 150), body: text(body.content).slice(0, 140),
+          tag: 'admin-preview', category: 'test', nativeOnly: true, url: '#/notifications' }, device.deviceId);
+        return json(res, result.accepted ? 200 : 503, { ok: result.accepted > 0 });
+      }
+      const eligible = new Set((db.subs || []).filter(sub => sub.platform === 'android'
+        ? sub.prefs?.[pushCategory || 'announcements'] === true && sub.sessionExpires > Date.now()
+        : pushCategory !== 'offers').map(sub => sub.userId));
+      const selected = pushCategory ? (db.users || []).filter(user => !user.disabled && !user.banned && eligible.has(user.id) &&
+        announcementMatches(db, body.targetAudience, user, body.targetAudience === 'all' ? null : readState(user.id))) : [];
+      if (body.preview === true) return json(res, 200, { audience: selected.length });
+      const scheduled = body.pushAt ? Date.parse(body.pushAt) : Date.now();
+      if (!Number.isFinite(scheduled) || (body.pushAt && scheduled <= Date.now()) ||
+          (expiresAt !== null && scheduled >= expiresAt)) return json(res, 400, { error: 'Invalid push schedule' });
       const announcement = {
         id: 'ann_' + crypto.randomBytes(4).toString('hex'),
         title: text(body.title).slice(0, 150),
         content: text(body.content).slice(0, 3000),
-        category: body.category || 'update',
-        priority: body.priority || 'normal',
+        category,
+        priority,
         displayMode: body.displayMode || 'banner',
         targetAudience: body.targetAudience || 'all',
         scheduleType: body.scheduleType || 'permanent',
@@ -48,52 +85,40 @@ export function adminContentRoutes({
         active: true,
         createdAt: new Date().toISOString(),
         createdBy: admin.name || 'مدیر سیستم',
-        sendPush: !!body.sendPush,
+        sendPush: Boolean(pushCategory),
       };
       db.announcements = db.announcements || [];
       db.announcements.unshift(announcement);
-      let pushedCount = 0;
-      if (body.sendPush && Array.isArray(db.subs)) {
-        let candidateUids = [...new Set(db.subs.map(s => s.userId))];
-        if (announcement.targetAudience && announcement.targetAudience !== 'all') {
-          candidateUids = candidateUids.filter(uid => {
-            const u = (db.users || []).find(usr => usr.id === uid);
-            const S = readState(uid) || {};
-            const tier = S.subscription?.tier || (u && u.tier) || 'basic';
-            const isCoach = (db.coaches || []).some(c => c.userId === uid || (u?.phone && c.phone === u.phone));
-            if (announcement.targetAudience === 'athletes') return !isCoach && !u?.admin;
-            if (announcement.targetAudience === 'coaches') return isCoach;
-            if (announcement.targetAudience === 'premium') return tier === 'plus' || tier === 'premium';
-            if (announcement.targetAudience === 'free') return !tier || tier === 'basic' || tier === 'free';
-            return true;
-          });
-        }
-        const iconPrefix = announcement.priority === 'urgent' ? '🚨 ' : announcement.category === 'event' ? '🏆 ' : announcement.category === 'promo' ? '🎁 ' : '📣 ';
-        for (const uid of candidateUids) {
-          try {
-            sendPush(uid, {
-              title: `${iconPrefix}${announcement.title}`,
-              body: announcement.content.slice(0, 140),
-              tag: 'announcement-' + announcement.id,
-              url: announcement.ctaUrl || '#/home',
-              data: {
-                id: announcement.id,
-                category: announcement.category,
-                displayMode: announcement.displayMode,
-              }
-            });
-            pushedCount++;
-          } catch { /* ignore failed pushes */ }
-        }
+      const pushQueued = Boolean(pushCategory && selected.length);
+      if (pushQueued) {
+        announcement.pushState = 'queued';
+        announcement.pushAt = new Date(scheduled).toISOString();
+        announcement.pushAudience = selected.length;
+        db.pushCampaigns ||= {};
+        db.pushCampaigns[announcement.id] = {
+          pending: selected.map(user => user.id), scheduled,
+          expires: Math.min(expiresAt ?? Infinity, scheduled + 24 * 3600000),
+          category: pushCategory,
+        };
       }
       saveDb();
-      audit(req, 'admin.announcement.create', { user: admin, msg: `${announcement.title} (push: ${pushedCount})` });
-      json(res, 200, { ok: true, announcement, pushedCount });
+      audit(req, 'admin.announcement.create', { user: admin, msg: announcement.title });
+      json(res, 200, { ok: true, announcement, pushQueued });
     },
 
     'POST /api/admin/announcements/delete': async (req, res) => {
-      const admin = requireAdmin(req, res); if (!admin) return;
+      const admin = requireAdmin(req, res, 'announcements', 'edit'); if (!admin) return;
       const body = await readBody(req);
+      if (body.pushOnly === true) {
+        const announcement = (db.announcements || []).find(a => a.id === body.id);
+        if (!announcement || !db.pushCampaigns?.[body.id]) return json(res, 404, { error: 'No pending push' });
+        delete db.pushCampaigns[body.id];
+        announcement.pushState = 'cancelled';
+        saveDb();
+        audit(req, 'admin.announcement.cancel-push', { user: admin, msg: body.id });
+        return json(res, 200, { ok: true });
+      }
+      if (db.pushCampaigns?.[body.id]) delete db.pushCampaigns[body.id];
       db.announcements = (db.announcements || []).filter(a => a.id !== body.id);
       saveDb();
       audit(req, 'admin.announcement.delete', { user: admin, msg: body.id });

@@ -123,14 +123,18 @@ export function useWorkoutScroll({ A, cur, isSuperset, listMode, workoutView, co
   const pickChip = chip => {
     if (listMode) {
       // A folded unit opens as you jump to it: you tapped it to see it.
+      if (chip.entry != null && chip.entry !== cur) {
+        update(s => { if (s.active) s.active.cur = chip.entry })
+      }
       if (collapsed.has(chip.key)) setUnitOpen(chip.key, true)
-      const go = () => scrollToUnit(listRef.current?.querySelector(`.wl-unit[data-unit-key="${chip.key}"]`), true)
+      const go = () => afterScrollRestore(() => scrollToUnit(listRef.current?.querySelector(`.wl-unit[data-unit-key="${chip.key}"]`), true))
       if (window.requestAnimationFrame) window.requestAnimationFrame(go)
       else window.setTimeout(go, 0)
       return
     }
-    if (chip.unit.includes(cur)) return
-    update(s => { if (s.active) s.active.cur = chip.unit[0] })
+    const target = chip.entry ?? (chip.unit.includes(cur) ? cur : chip.unit[0])
+    if (target === cur) return
+    update(s => { if (s.active) s.active.cur = target })
   }
 
   return { shown, lastCur, listRef, hdrRef, revealCur, scrollToUnit, pickChip }

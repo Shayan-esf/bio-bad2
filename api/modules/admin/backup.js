@@ -1,4 +1,4 @@
-import { randomBytes } from 'node:crypto';
+import { createHash, randomBytes } from 'node:crypto';
 
 const listFields = [
   'users', 'invites', 'coaches', 'gyms', 'announcements', 'articles', 'exercises',
@@ -20,41 +20,99 @@ function validBackupTree(value, depth = 0) {
   ));
 }
 
-export function exportBackup(db, readState, admin) {
-  const keys = [...listFields, ...objectFields];
+export function exportBackup(db, readState, admin, media = [], dataFiles = []) {
+  // db.json is the authoritative persistent registry. Export its complete shape so new modules
+  // do not silently disappear from backups when they add a section.
   return {
     meta: {
       exportedAt: new Date().toISOString(),
       exportedBy: admin.name,
-      version: '1.0.0',
+      version: '2.0.0',
       instance: 'BioPad Core',
+      format: 'biopad-full-backup',
     },
-    db: Object.fromEntries(keys.map(key => [
-      key, ['exercises', 'systemRoutines', 'coupons'].includes(key) ? db[key] || [] : db[key],
-    ])),
+    db: structuredClone(db),
     userStates: Object.fromEntries(db.users.map(user => [user.id, readState(user.id)])),
+    media,
+    dataFiles,
   };
 }
 
+function safeMediaName(name) {
+  return typeof name === 'string' && /^[a-f0-9]{64}\.(?:jpg|png|webp|gif|mp4|mov|webm)$/i.test(name);
+}
+
+export function collectBackupMedia(fs, path, DATA) {
+  const root = path.join(DATA, 'uploads');
+  const media = [];
+  if (!fs.existsSync(root)) return media;
+  for (const uid of fs.readdirSync(root)) {
+    if (!validId(uid)) continue;
+    const dir = path.join(root, uid);
+    let entries;
+    try { entries = fs.readdirSync(dir, { withFileTypes: true }); } catch { continue; }
+    for (const entry of entries) {
+      if (!entry.isFile() || !safeMediaName(entry.name)) continue;
+      const bytes = fs.readFileSync(path.join(dir, entry.name));
+      media.push({ uid, name: entry.name, sha256: createHash('sha256').update(bytes).digest('hex'), data: bytes.toString('base64') });
+    }
+  }
+  return media;
+}
+
+export function collectBackupDataFiles(fs, path, DATA) {
+  const excluded = /^(?:db\.json(?:\.bak)?|state-[A-Za-z0-9_-]+\.json|pre-(?:user-)?import-.*\.json)$/;
+  const files = [];
+  for (const entry of fs.readdirSync(DATA, { withFileTypes: true })) {
+    if (!entry.isFile() || !safeDataFileName(entry.name) || excluded.test(entry.name)) continue;
+    const bytes = fs.readFileSync(path.join(DATA, entry.name));
+    files.push({ name: entry.name, data: bytes.toString('base64'), sha256: createHash('sha256').update(bytes).digest('hex') });
+  }
+  const coachDir = path.join(DATA, 'coach');
+  try {
+    for (const entry of fs.readdirSync(coachDir, { withFileTypes: true })) {
+      if (!entry.isFile() || !validId(entry.name.replace(/\.json$/, '')) || !entry.name.endsWith('.json')) continue;
+      const name = `coach/${entry.name}`;
+      const bytes = fs.readFileSync(path.join(coachDir, entry.name));
+      files.push({ name, data: bytes.toString('base64'), sha256: createHash('sha256').update(bytes).digest('hex') });
+    }
+  } catch (error) { if (error.code !== 'ENOENT') throw error; }
+  return files;
+}
+
+function safeDataFileName(name) {
+  if (typeof name !== 'string') return false;
+  if (/^coach\/[A-Za-z0-9_-]+\.json$/.test(name)) return true;
+  if (/^pre-(?:user-)?import-.*\.json$/.test(name)) return false;
+  return /^medication-intake-[A-Za-z0-9_-]+\.json$/.test(name)
+    || /^(?:assistant-history|checkins|coach-auth|diet|health|membership|womens)(?:-[A-Za-z0-9_-]+)?\.json$/.test(name)
+    || /^(?:coach|diet-templates|supplement-stacks|vision-rules|vision-telemetry)\.json$/.test(name);
+}
+
 export function planBackupImport(bundle, db, admin) {
-  if (bundle.meta?.instance !== 'BioPad Core' || bundle.meta?.version !== '1.0.0'
+  if (bundle.meta?.instance !== 'BioPad Core' || !['1.0.0', '2.0.0'].includes(bundle.meta?.version)
       || !isRecord(bundle.db) || !isRecord(bundle.userStates) || !Array.isArray(bundle.db.users)
       || !validBackupTree(bundle)) {
     return null;
   }
   const restored = {};
+  if (bundle.meta.version === '2.0.0') {
+    Object.assign(restored, bundle.db);
+  } else {
+    // Keep accepting the 1.0.0 files that the previous Admin export produced.
+    Object.assign(restored, bundle.db);
+  }
   for (const key of listFields) {
-    if (!Object.hasOwn(bundle.db, key)) continue;
-    const value = bundle.db[key];
+    if (!Object.hasOwn(restored, key)) continue;
+    const value = restored[key];
     if (!Array.isArray(value) || !value.every(isRecord)) return null;
-    restored[key] = value;
   }
   for (const key of objectFields) {
-    if (!Object.hasOwn(bundle.db, key)) continue;
-    const value = bundle.db[key];
+    if (!Object.hasOwn(restored, key)) continue;
+    const value = restored[key];
     if (!isRecord(value) && !(value === null && key === 'subscriptions')) return null;
-    restored[key] = value;
   }
+  if (!Array.isArray(restored.users) || !restored.users.every(isRecord)) return null;
   const importedUsers = new Map();
   for (const user of restored.users) {
     if (!validId(user.id) || typeof user.name !== 'string' || importedUsers.has(user.id)) return null;
@@ -69,6 +127,32 @@ export function planBackupImport(bundle, db, admin) {
     ))) return null;
     states.push([uid, state]);
   }
+  const media = [];
+  if (bundle.media !== undefined) {
+    if (!Array.isArray(bundle.media)) return null;
+    for (const item of bundle.media) {
+      if (!isRecord(item) || !validId(item.uid) || !safeMediaName(item.name)
+          || typeof item.data !== 'string' || item.data.length > 60 * 1024 * 1024) return null;
+      const bytes = Buffer.from(item.data, 'base64');
+      if (bytes.toString('base64') !== item.data
+          || createHash('sha256').update(bytes).digest('hex') !== item.sha256
+          || item.name.slice(0, 64).toLowerCase() !== item.sha256) return null;
+      media.push({ uid: item.uid, name: item.name, bytes });
+    }
+  }
+  const dataFiles = [];
+  if (bundle.dataFiles !== undefined) {
+    if (!Array.isArray(bundle.dataFiles)) return null;
+    for (const item of bundle.dataFiles) {
+      if (!isRecord(item) || !safeDataFileName(item.name)
+          || typeof item.data !== 'string' || item.data.length > 100 * 1024 * 1024) return null;
+      const bytes = Buffer.from(item.data, 'base64');
+      if (bytes.toString('base64') !== item.data
+          || createHash('sha256').update(bytes).digest('hex') !== item.sha256) return null;
+      try { JSON.parse(bytes.toString('utf8')); } catch { return null; }
+      dataFiles.push({ name: item.name, bytes });
+    }
+  }
   const users = new Map(db.users.map(user => [user.id, user]));
   for (const [uid, user] of importedUsers) {
     // Keep the account authorizing the restore signed in and able to administer the instance.
@@ -80,7 +164,9 @@ export function planBackupImport(bundle, db, admin) {
   return {
     restored,
     states,
-    summary: { users: importedUsers.size, states: states.length, sections: Object.keys(restored) },
+    media,
+    dataFiles,
+    summary: { users: importedUsers.size, states: states.length, sections: Object.keys(restored), media: media.length, dataFiles: dataFiles.length },
   };
 }
 
@@ -105,15 +191,42 @@ export function applyBackupImport(plan, { db, fs, path, DATA, dbStore, atomicWri
   const checkpoint = path.join(DATA, `pre-import-${Date.now()}-${randomBytes(6).toString('hex')}.json`);
   atomicWrite(checkpoint, JSON.stringify({ db, stateFiles: originalFiles }), 0o600);
   const applied = [];
+  const mediaApplied = [];
+  const dataFilesApplied = [];
   try {
     for (const entry of writes) {
       atomicWrite(entry.file, entry.content, 0o600);
       applied.push(entry);
       invalidateStateCache(entry.uid);
     }
+    for (const item of plan.media || []) {
+      const dir = path.join(DATA, 'uploads', item.uid);
+      fs.mkdirSync(dir, { recursive: true, mode: 0o700 });
+      const file = path.join(dir, item.name);
+      let current = null;
+      try { current = fs.readFileSync(file); } catch (error) { if (error.code !== 'ENOENT') throw error; }
+      mediaApplied.push({ file, current });
+      atomicWrite(file, item.bytes, 0o600);
+    }
+    for (const item of plan.dataFiles || []) {
+      const file = path.join(DATA, item.name);
+      fs.mkdirSync(path.dirname(file), { recursive: true, mode: 0o700 });
+      let current = null;
+      try { current = fs.readFileSync(file); } catch (error) { if (error.code !== 'ENOENT') throw error; }
+      dataFilesApplied.push({ file, current });
+      atomicWrite(file, item.bytes, 0o600);
+    }
     dbStore.save(nextDb);
   } catch (error) {
     const rollbackErrors = [];
+    for (const { file, current } of dataFilesApplied.reverse()) {
+      try { if (current === null) fs.unlinkSync(file); else atomicWrite(file, current, 0o600); }
+      catch (rollbackError) { rollbackErrors.push(rollbackError); }
+    }
+    for (const { file, current } of mediaApplied.reverse()) {
+      try { if (current === null) fs.unlinkSync(file); else atomicWrite(file, current, 0o600); }
+      catch (rollbackError) { rollbackErrors.push(rollbackError); }
+    }
     for (const { uid, file, current } of applied.reverse()) {
       try {
         if (current === null) fs.unlinkSync(file);

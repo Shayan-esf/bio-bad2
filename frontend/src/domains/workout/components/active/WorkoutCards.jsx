@@ -1,21 +1,16 @@
-import Icon from '@shared/ui/Icon.jsx'
 import SwipeCards from '@shared/ui/SwipeCards.jsx'
-import { Button } from '@shared/ui/controls.jsx'
 import { ExerciseBlock } from './WorkoutBlock.jsx'
 import FocusView from './FocusView.jsx'
-import { t } from '@shared/lib/i18n/i18n.js'
+import SupersetHeader from './SupersetHeader.jsx'
 
 // Card view: one unit at a time with Prev/Next and swipe. The preview of the adjacent card is
 // drawn with the same wiring (inert), so a card does not grow or shrink as it lands.
 export default function WorkoutCards({
-  A, unit, unitIdx, units, isSuperset, cur, chipRow, focusMode, timer, work, navigateUnit,
+  A, unit, unitIdx, units, isSuperset, cur, focusMode, timer, work, navigateUnit,
   ssTitle, ssSub, unpairAt, bindExRef, bindSetRef, blockProps, pairAt, onPairPrev, onPairNext,
   focusPointerEpoch, selectFocusEntry, advanceFocusUnit,
 }) {
   return <>
-    {/* The chips stand in for "Exercise 2 / 5": the number is on the current chip, and the
-        others say what is done and what is waiting (#323). */}
-    {chipRow || <div className="muted small" style={{ marginBottom: 6 }}>{isSuperset ? t('Superset {0} / {1}', unitIdx + 1, units.length) : t('Exercise {0} / {1}', unitIdx + 1, units.length)}</div>}
     <SwipeCards index={unitIdx} count={units.length} revision={A}
       timerKey={timer && `${timer.endsAt}:${timer.forIdx ?? ''}`} workKey={work?.endsAt}
       onNavigate={navigateUnit} renderPreview={direction => {
@@ -29,19 +24,13 @@ export default function WorkoutCards({
         if (!adjacent.length) return null
         return adjacent.length > 1 ? (
           <div className="ss-card">
-            <div className="ss-hd">
-              <span className="row ss-hd-label"><Icon name="link" />{ssTitle(adjacent)}</span>
-              <span className="row ss-hd-trail">
-                <span className="tag ss-sub">{ssSub(adjacent)}</span>
-                <Button size="xs" variant="ghost" icon="xmark" title={t('Unpair')} onClick={() => unpairAt(adjacent[0])}>{t('Unpair')}</Button>
-              </span>
-            </div>
+            <SupersetHeader title={ssTitle(adjacent)} rest={ssSub(adjacent)} onUnpair={() => unpairAt(adjacent[0])} />
             {adjacent.map((idx, k) => <div key={idx} className="ss-ex" data-exidx={idx}>
               {k > 0 && <div className="ss-amp">+</div>}
-              <ExerciseBlock entryIdx={idx} compact {...blockProps(idx)} />
+              <ExerciseBlock entryIdx={idx} compact highlightSet={k === 0} {...blockProps(idx)} />
             </div>)}
           </div>
-        ) : <ExerciseBlock entryIdx={adjacent[0]}
+        ) : <ExerciseBlock entryIdx={adjacent[0]} highlightSet
           onPairPrev={adjacent[0] > 0 ? () => pairAt(adjacent[0] - 1, adjacent[0]) : null}
           onPairNext={adjacent[0] < A.entries.length - 1 ? () => pairAt(adjacent[0], adjacent[0] + 1) : null}
           {...blockProps(adjacent[0])} />
@@ -53,13 +42,7 @@ export default function WorkoutCards({
         {...blockProps(cur)} />
     ) : isSuperset ? (
       <div className="ss-card">
-        <div className="ss-hd">
-          <span className="row ss-hd-label"><Icon name="link" />{ssTitle(unit)}</span>
-          <span className="row ss-hd-trail">
-            <span className="tag ss-sub">{ssSub(unit)}</span>
-            <Button size="xs" variant="ghost" icon="xmark" title={t('Unpair')} onClick={() => unpairAt(cur)}>{t('Unpair')}</Button>
-          </span>
-        </div>
+        <SupersetHeader title={ssTitle(unit)} rest={ssSub(unit)} onUnpair={() => unpairAt(cur)} />
         {unit.map((idx, k) => {
           const entry = A.entries[idx]
           return <div key={idx} ref={el => bindExRef(entry, el)} className="ss-ex" data-exidx={idx}>

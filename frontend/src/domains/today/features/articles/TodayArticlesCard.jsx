@@ -63,7 +63,7 @@ export default function TodayArticlesCard() {
           className="flex items-center gap-2.5 min-w-0 cursor-pointer group"
           title={isFa ? 'مشاهده همه مقالات و پادکست‌ها' : 'View all articles'}
         >
-          <CardIcon name="note" tone="blue" size="md" className="group-hover:scale-105 transition-transform" />
+          <CardIcon name="book" tone="green" size="md" className="group-hover:scale-105 transition-transform" />
           <div className="min-w-0">
             <h3 style={{ margin: 0, fontSize: 15, fontWeight: 800, color: 'var(--label)' }}>
               {isFa ? 'دانش، مقالات و پادکست‌های روز' : 'Daily Knowledge & Podcasts'}

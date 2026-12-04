@@ -19,20 +19,20 @@ export default function HistoryHeader({
       <PageHeader
         title={
           activeTab === 'records'
-            ? (isFa ? 'پیشرفت و رکوردهای تمرینی' : t('Exercise progression & PRs'))
+            ? (isFa ? 'رکوردهای تمرینی' : t('Exercise progression & PRs'))
             : activeTab === 'calculator'
-            ? (isFa ? 'محاسبه‌گر یک تکرار بیشینه (1RM)' : '1RM Calculator')
-            : (isFa ? 'تاریخچه جلسات' : t('Workout history'))
+            ? (isFa ? 'محاسبه‌گر ۱RM' : '1RM Calculator')
+            : (isFa ? 'تاریخچهٔ جلسات' : t('Workout history'))
         }
         subtitle={
           activeTab === 'records'
-            ? (isFa ? `${toPersianDigits(exerciseRecords.length)} حرکت پایش‌شده · تفکیک اضافه‌بار وزنه و حجم` : `${exerciseRecords.length} tracked exercises`)
+            ? (isFa ? `${toPersianDigits(exerciseRecords.length)} حرکت پایش‌شده` : `${exerciseRecords.length} tracked exercises`)
             : activeTab === 'calculator'
-            ? (isFa ? 'تخمین علمی توان حداکثر، زون‌های بار تمرینی و جدول درصدها' : 'Estimate max strength and training zones')
-            : (isFa ? `${toPersianDigits(count)} جلسه تمرینی ثبت‌شده` : tn('{0} workout', '{0} workouts', count))
+            ? (isFa ? 'تخمین وزنهٔ بیشینه برای یک تکرار' : 'Estimate your one-rep max')
+            : (isFa ? `${toPersianDigits(count)} جلسه ثبت‌شده` : tn('{0} workout', '{0} workouts', count))
         }
         icon={activeTab === 'records' ? 'trophy' : activeTab === 'calculator' ? 'calculator' : 'calendar'}
-        iconColor={activeTab === 'records' ? 'mint' : 'blue'}
+        iconColor="blue"
         onBack={() => (window.history.length > 1 ? nav(-1) : nav('/stats'))}
         onShare={() => setShowShareDialog(true)}
         shareTitle={isFa ? 'اشتراک‌گذاری کارنامه رکوردها' : 'Share workout records'}
@@ -40,19 +40,18 @@ export default function HistoryHeader({
         infoTitle={isFa ? 'راهنمای علمی رکوردها و حجم تمرین' : 'Workout progression & 1RM guide'}
       />
 
-      {/* Segmented Top Tabs with clean spacing */}
-      <div className="mb-4">
+      <nav aria-label={isFa ? 'بخش‌های تاریخچهٔ تمرین' : 'Workout history sections'}>
         <Segmented
           className="rec-tabs"
           value={activeTab}
           onChange={switchTab}
           options={[
-            { value: 'records', label: isFa ? 'رکوردها' : t('PRs'), icon: 'dumbbell' },
-            { value: 'sessions', label: isFa ? 'سابقه جلسات' : t('Workouts log'), icon: 'calendar' },
-            { value: 'calculator', label: isFa ? 'محاسبه‌گر ۱RM' : '1RM Calculator', icon: 'calculator' },
+            { value: 'sessions', label: isFa ? 'جلسات' : t('Workouts log'), icon: 'calendar' },
+            { value: 'records', label: isFa ? 'رکوردها' : t('PRs'), icon: 'trophy' },
+            { value: 'calculator', label: isFa ? '۱RM' : '1RM', icon: 'calculator', 'aria-label': isFa ? 'محاسبه‌گر ۱RM' : '1RM Calculator' },
           ]}
         />
-      </div>
+      </nav>
     </>
   )
 }

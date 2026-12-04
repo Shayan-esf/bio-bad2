@@ -1,10 +1,10 @@
-import { useState, useMemo, useEffect } from 'react'
-import { useNavigate, useSearchParams } from 'react-router-dom'
+import CardIcon from '@shared/ui/CardIcon.jsx'
+import { lazy, Suspense, useState, useMemo } from 'react'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { useStore } from '@store/core/useStore.js'
 import { useUI } from '@store/ui/useUI.js'
 import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import { todayISO } from '@shared/lib/i18n/format.js'
-import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { FOOD_DATABASE } from '@shared/lib/nutrition/calorie-dataset.js'
 import PageHeader from '@shared/ui/PageHeader.jsx'
 import Icon from '@shared/ui/Icon.jsx'
@@ -14,6 +14,7 @@ import {
   DEFAULT_NUTRITION_PRESETS,
   getNutritionDayLog,
   removeNutritionEntry,
+  updateNutritionEntry,
   toggleVitaminLog,
   toggleMedicalSupplementLog,
   toggleActiveMedicalSupplement,
@@ -24,7 +25,6 @@ import { SUPPLEMENT_CATALOG } from '@domains/nutrition/lib/supplements/supplemen
 import {
   NutritionHeroGauge,
   NutritionLogsTimeline,
-  NutritionMedicalSupplementsSection,
   NutritionAnalyticsSection,
   NutritionSettingsSection,
 } from '@domains/today/features/nutrition/index.js'
@@ -34,13 +34,16 @@ import DateStrip from '@shared/ui/DateStrip.jsx'
 import {
   NutritionShareDialog,
   NutritionInfoDialog,
-  getTodayTemptationLogs,
-  calcTodayScore,
 } from '@domains/nutrition/index.js'
+import { NutritionVitaminChecklist } from '@domains/today/features/nutrition/components/NutritionHeroGauge.jsx'
+import { useMedicalSupplementsModel } from '@domains/today/features/nutrition/components/useMedicalSupplementsModel.jsx'
 import NutritionBlogCard from './nutrition/NutritionBlogCard.jsx'
 import NutritionQuickAdd from './nutrition/NutritionQuickAdd.jsx'
+import './nutrition/nutrition-detail.css'
 
-const QUICK_ADD_IDS = ['whey', 'eggs', 'chicken', 'yogurt_greek']
+const MedicationSection = lazy(() => import('./nutrition/MedicationSection.jsx'))
+const MedicationDailyLog = lazy(() => import('./nutrition/MedicationDailyLog.jsx'))
+const QUICK_ADD_IDS = ['whey', 'eggs', 'chicken', 'yogurt_greek', 'creatine']
 const greekYogurt = FOOD_DATABASE.find(food => food.id === 'yogurt_greek')
 
 export default function NutritionView() {
@@ -51,25 +54,30 @@ export default function NutritionView() {
   const toast = useUI(s => s.toast)
 
   const today = todayISO()
-  const [selectedIso, setSelectedIso] = useState(today)
+  const [chosenIso, setChosenIso] = useState(today)
   const [searchParams, setSearchParams] = useSearchParams()
   const tabParam = searchParams.get('tab')
-  const [activeTab, setActiveTab] = useState(
-    tabParam === 'settings' || tabParam === 'analytics' ? tabParam : 'log'
-  )
+  const activeTab = ['settings', 'analytics'].includes(tabParam) ? tabParam : 'log'
+  const showMedications = searchParams.get('section') === 'medications' || tabParam === 'medications'
+  const jumpToDailyMedications = activeTab === 'log' && showMedications
+  const selectedIso = jumpToDailyMedications ? today : chosenIso
   const [showShareDialog, setShowShareDialog] = useState(false)
   const [showInfoDialog, setShowInfoDialog] = useState(false)
 
-  useEffect(() => {
-    const tab = searchParams.get('tab')
-    if (tab && (tab === 'settings' || tab === 'analytics' || tab === 'log')) {
-      setActiveTab(tab)
-    }
-  }, [searchParams])
+  const handleTabChange = tab => {
+    setSearchParams(previous => {
+      const next = new URLSearchParams(previous)
+      next.delete('section')
+      next.delete('kind')
+      if (tab === 'log') next.delete('tab')
+      else next.set('tab', tab)
+      return next
+    }, { replace: true })
+  }
 
-  const handleTabChange = newTab => {
-    setActiveTab(newTab)
-    setSearchParams(newTab === 'log' ? {} : { tab: newTab }, { replace: true })
+  const selectDate = date => {
+    setChosenIso(date)
+    if (jumpToDailyMedications) handleTabChange('log')
   }
 
   const targets = S?.nutrition?.targets || {}
@@ -77,7 +85,8 @@ export default function NutritionView() {
   const targetCreatine = targets.creatineTarget || 5
   const activeVitamins = targets.activeVitamins || ['vit_d3', 'zinc', 'omega3', 'multivitamin']
   const activeMedicalSupplements = targets.activeMedicalSupplements || []
-  const quickAddPresets = QUICK_ADD_IDS.map(id => S?.nutrition?.presets?.find(preset => preset.id === id)
+  const savedPresets = S?.nutrition?.presets || DEFAULT_NUTRITION_PRESETS
+  const defaultQuickAddPresets = QUICK_ADD_IDS.map(id => savedPresets.find(preset => preset.id === id)
     ?? DEFAULT_NUTRITION_PRESETS.find(preset => preset.id === id)
     ?? {
       id: greekYogurt.id,
@@ -90,6 +99,10 @@ export default function NutritionView() {
       icon: 'cup',
       tone: 'mint',
     })
+  const quickAddPresets = [
+    ...savedPresets.filter(preset => !QUICK_ADD_IDS.includes(preset.id) && !DEFAULT_NUTRITION_PRESETS.some(item => item.id === preset.id)),
+    ...defaultQuickAddPresets,
+  ]
 
   const dayLog = useMemo(() => {
     return getNutritionDayLog(S, selectedIso)
@@ -130,11 +143,6 @@ export default function NutritionView() {
     [S, selectedIso]
   )
 
-  const todayTemptationScore = useMemo(() => {
-    const todayLogs = getTodayTemptationLogs(S?.temptations?.logs, today)
-    return calcTodayScore(todayLogs)
-  }, [S?.temptations?.logs, today])
-
   // Handlers
   const handleQuickAdd = entry => {
     update(s => {
@@ -163,11 +171,25 @@ export default function NutritionView() {
     toast(isFa ? (isAdding ? 'مکمل دارویی به روتین اضافه شد' : 'مکمل از روتین حذف شد') : 'Routine updated')
   }
 
+  const { activeItems: legacySupplements } = useMedicalSupplementsModel({
+    activeMedicalSupplements,
+    dayLog,
+    onToggleActiveMedicalSupplement: handleToggleActiveMedicalSupplement,
+    onToggleDayMedicalSupplement: handleToggleDayMedicalSupplement,
+  })
+
   const handleDeleteEntry = entryId => {
     update(s => {
       s.nutrition = removeNutritionEntry(s.nutrition, selectedIso, entryId)
     })
     toast(isFa ? 'مورد حذف شد' : 'Item deleted')
+  }
+
+  const handleUpdateFoodEntry = (entryId, changes) => {
+    update(s => {
+      s.nutrition = updateNutritionEntry(s.nutrition, selectedIso, entryId, changes)
+    })
+    toast(isFa ? 'مقدار مصرف به‌روز شد' : 'Intake updated')
   }
 
   const handleUpdateTargets = newTargets => {
@@ -181,27 +203,22 @@ export default function NutritionView() {
     toast(isFa ? 'اهداف تغذیه به‌روزرسانی شد' : 'Targets updated')
   }
 
-  const handleUpdatePresets = newPresets => {
+  const handleUpdatePresets = updatePresets => {
     update(s => {
       if (!s.nutrition) s.nutrition = {}
-      s.nutrition.presets = newPresets
+      s.nutrition.presets = updatePresets(s.nutrition.presets || DEFAULT_NUTRITION_PRESETS)
     })
-    toast(isFa ? 'فهرست منابع به‌روز شد' : 'Presets updated')
   }
 
   return (
-    <div className="narrow pb-28">
+    <div className="nutrition-detail narrow pb-28">
       {/* 1. Universal Centralized Page Header */}
       <PageHeader
         title={isFa ? 'تغذیه و مکمل‌های ورزشی' : 'Nutrition & Supplements'}
-        subtitle={
-          isFa
-            ? 'رهگیری هوشمند پروتئین، کراتین و ویتامین‌های ضروری'
-            : 'Track protein, creatine and essential vitamins'
-        }
-        icon="flame"
-        iconColor="amber"
-        iconSize="lg"
+        icon="pill"
+        subtitle={isFa ? 'ثبت مصرف و پیگیری هدف‌ها' : 'Log intake and track targets'}
+        iconColor="blue"
+        iconSize="md"
         onBack={() => (window.history.length > 1 ? nav(-1) : nav('/home'))}
         onShare={() => setShowShareDialog(true)}
         shareTitle={isFa ? 'اشتراک‌گذاری خلاصه تغذیه' : 'Share nutrition summary'}
@@ -209,90 +226,67 @@ export default function NutritionView() {
         infoTitle={isFa ? 'راهنمای علمی پروتئین و مکمل‌ها' : 'Nutrition & supplements guide'}
       />
 
-      {/* 2. Top Segmented Navigation Tabs */}
-      <div className="grid grid-cols-3 gap-1.5 p-1 mb-5 rounded-2xl bg-[var(--surface-2)] border border-black/5 dark:border-white/5">
-        <button
-          type="button"
-          onClick={() => handleTabChange('log')}
-          className={`py-2 px-3 rounded-xl text-[12px] font-bold transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
-            activeTab === 'log'
-              ? 'bg-[var(--surface)] text-amber-500 shadow-xs'
-              : 'text-[var(--label-2)] hover:text-[var(--label)]'
-          }`}
-        >
-          <Icon name="clipboard" style={{ fontSize: 13 }} />
-          <span>{isFa ? 'ثبت و امروز' : 'Today Log'}</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => handleTabChange('analytics')}
-          className={`py-2 px-3 rounded-xl text-[12px] font-bold transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
-            activeTab === 'analytics'
-              ? 'bg-[var(--surface)] text-amber-500 shadow-xs'
-              : 'text-[var(--label-2)] hover:text-[var(--label)]'
-          }`}
-        >
-          <Icon name="chart" style={{ fontSize: 13 }} />
-          <span>{isFa ? 'روندها و آمار' : 'Analytics'}</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => handleTabChange('settings')}
-          className={`py-2 px-3 rounded-xl text-[12px] font-bold transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
-            activeTab === 'settings'
-              ? 'bg-[var(--surface)] text-amber-500 shadow-xs'
-              : 'text-[var(--label-2)] hover:text-[var(--label)]'
-          }`}
-        >
-          <Icon name="gear" style={{ fontSize: 13 }} />
-          <span>{isFa ? 'اهداف' : 'Settings'}</span>
-        </button>
+      <div className="mb-4">
+        <DateStrip
+          selectedIso={selectedIso}
+          onSelectIso={selectDate}
+          S={S}
+          showBiofeedback={false}
+          tone="blue"
+          icon="pill"
+          title={isFa ? 'تقویم تغذیه و پروتئین' : 'Nutrition Calendar'}
+        />
       </div>
+
+      <nav aria-label={isFa ? 'بخش‌های تغذیه' : 'Nutrition sections'} className="mb-4 grid grid-cols-3 gap-1 rounded-2xl border border-[var(--sep)] bg-[var(--surface-2)] p-1">
+        {[
+          ['log', 'ثبت روزانه', 'Daily log'],
+          ['analytics', 'روندها', 'Trends'],
+          ['settings', 'تنظیمات', 'Settings'],
+        ].map(([tab, fa, en]) => (
+          <button
+            key={tab}
+            type="button"
+            aria-current={activeTab === tab ? 'page' : undefined}
+            onClick={() => handleTabChange(tab)}
+            className={`min-h-11 rounded-xl px-1 text-xs font-bold transition-colors ${activeTab === tab
+              ? 'bg-[var(--surface)] text-blue-700 shadow-xs dark:text-blue-300'
+              : 'text-[var(--label-2)] hover:text-[var(--label)]'}`}
+          >
+            {isFa ? fa : en}
+          </button>
+        ))}
+      </nav>
 
       {/* Tab 1: Today Log */}
       {activeTab === 'log' && (
         <>
-          {/* Date Selector Week Strip */}
-          <div className="mb-4">
-            <DateStrip
-              selectedIso={selectedIso}
-              onSelectIso={setSelectedIso}
-              S={S}
-              tone="amber"
-              icon="apple"
-              title={isFa ? 'تقویم تغذیه و پروتئین' : 'Nutrition Calendar'}
-            />
-          </div>
-
-          <NutritionQuickAdd key={selectedIso} isFa={isFa} presets={quickAddPresets} onAdd={handleQuickAdd} />
-
           <NutritionHeroGauge
             targetProtein={targetProtein}
             targetCreatine={targetCreatine}
-            activeVitamins={activeVitamins}
             dayLog={dayLog}
-            onToggleVitamin={handleToggleVitamin}
           />
 
-          <NutritionMedicalSupplementsSection
-            activeMedicalSupplements={activeMedicalSupplements}
-            dayLog={dayLog}
-            onToggleDayMedicalSupplement={handleToggleDayMedicalSupplement}
-            onToggleActiveMedicalSupplement={handleToggleActiveMedicalSupplement}
-          />
+          <NutritionQuickAdd key={selectedIso} isFa={isFa} presets={quickAddPresets} onAdd={handleQuickAdd} />
 
-          {nutritionBadgeScopes.length > 0 && (
-            <div className="mb-4">
-              <AchievementBadgesCard
-                title={isFa ? 'نشان‌های تغذیه و مکمل‌ها' : 'Nutrition & Supplement Badges'}
-                scopes={nutritionBadgeScopes}
-                accent="#10B981"
-                unitLabel={isFa ? 'نشان' : 'Badge'}
-              />
-            </div>
-          )}
+          <Suspense fallback={null}>
+            <MedicationDailyLog date={selectedIso} today={today} isFa={isFa} jump={jumpToDailyMedications}
+              renderSupplements={rows => (
+                <NutritionVitaminChecklist
+                  activeVitamins={activeVitamins}
+                  vitaminsTaken={dayLog.vitamins || []}
+                  onToggleVitamin={handleToggleVitamin}
+                  onOpenSettings={() => handleTabChange('settings')}
+                  onAddSupplement={() => nav('/nutrition?tab=settings&section=medications&kind=supplement')}
+                  legacySupplements={legacySupplements}
+                  supplementsTaken={dayLog.medicalSupplements || []}
+                  onToggleSupplement={handleToggleDayMedicalSupplement}
+                  isFuture={selectedIso > today}
+                >
+                  {rows}
+                </NutritionVitaminChecklist>
+              )} />
+          </Suspense>
 
           <NutritionLogsTimeline
             entries={dayLog.entries}
@@ -303,48 +297,69 @@ export default function NutritionView() {
             onUntickVitamin={handleToggleVitamin}
           />
 
-          {/* Quick Access Card: Temptations Resistance Tracker */}
-          <div
-            onClick={() => nav('/temptations')}
-            className="mb-4 flex cursor-pointer items-center justify-between rounded-2xl border border-teal-500/20 bg-teal-50/50 p-4 transition-all duration-150 hover:bg-teal-50 active:scale-[0.99] dark:border-teal-500/20 dark:bg-teal-950/20 dark:hover:bg-teal-950/30"
-          >
-            <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-teal-500 text-white shadow-xs">
-                <Icon name="shieldCheck" size={20} />
-              </div>
+          <section className="card mb-4 rounded-2xl p-4">
+            <div className="mb-3 flex items-center gap-2">
+              <CardIcon name="utensils" tone="blue" size="md" />
               <div>
-                <h3 className="text-sm font-black text-slate-800 dark:text-slate-100">
-                  خوشمزه‌های وسوسه‌انگیز
-                </h3>
-                <p className="text-xs font-semibold text-teal-700 dark:text-teal-300">
-                  ثبت مقاومت در برابر هوس‌های غذایی • {toPersianDigits(todayTemptationScore)} / {toPersianDigits(60)} امتیاز امروز
-                </p>
+                <h2 className="m-0 text-sm font-extrabold">{isFa ? 'ابزارهای تغذیه' : 'Nutrition tools'}</h2>
+                <p className="m-0 mt-0.5 text-xs text-[var(--label-2)]">{isFa ? 'ثبت آب، کالری و مدیریت برنامه غذایی' : 'Log water and calories or manage your meal plan'}</p>
               </div>
             </div>
-            <Icon name="chevronLeft" className="text-slate-400 dark:text-slate-500" size={18} />
-          </div>
+            <div className="grid grid-cols-2 gap-2">
+              {[
+                ['/calories', 'کالری‌شمار', 'Calorie tracker'],
+                ['/hydration', 'ثبت آب', 'Water log'],
+                ['/diet-plan', 'برنامه غذایی', 'Meal plan'],
+                ['/temptations', 'مدیریت وسوسه', 'Craving tracker'],
+              ].map(([path, fa, en]) => (
+                <Link
+                  key={path}
+                  to={path}
+                  className="flex min-h-11 items-center justify-between gap-1 rounded-xl bg-[var(--surface-2)] px-2.5 text-xs font-bold text-[var(--label)] no-underline hover:bg-blue-500/10"
+                >
+                  {isFa ? fa : en}
+                  <Icon name={isFa ? 'chevronLeft' : 'chevronRight'} size={14} className="shrink-0 text-[var(--label-2)]" />
+                </Link>
+              ))}
+            </div>
+          </section>
 
-          {/* Educational & Blog Carousel */}
           <NutritionBlogCard />
         </>
       )}
 
       {/* Tab 2: Analytics & Trends */}
       {activeTab === 'analytics' && (
-        <NutritionAnalyticsSection
-          nutritionState={S?.nutrition}
-          targetProtein={targetProtein}
-          currentIso={today}
-        />
+        <>
+          <NutritionAnalyticsSection
+            nutritionState={S?.nutrition}
+            targetProtein={targetProtein}
+            targetCreatine={targetCreatine}
+            currentIso={selectedIso}
+          />
+          {nutritionBadgeScopes.length > 0 && (
+            <div className="mt-4">
+              <AchievementBadgesCard
+                title={isFa ? 'نشان‌های تغذیه و مکمل‌ها' : 'Nutrition & Supplement Badges'}
+                subtitle={isFa ? 'دستاوردهای ثبت مصرف و پایبندی' : 'Intake and adherence achievements'}
+                scopes={nutritionBadgeScopes}
+                accent="#2563EB"
+                unitLabel={isFa ? 'نشان' : 'Badge'}
+              />
+            </div>
+          )}
+        </>
       )}
 
       {/* Tab 3: Settings & Presets */}
       {activeTab === 'settings' && (
-        <NutritionSettingsSection
-          S={S}
-          onUpdateTargets={handleUpdateTargets}
-          onUpdatePresets={handleUpdatePresets}
-        />
+        <>
+          <Suspense fallback={null}>
+            <MedicationSection isFa={isFa} jump={showMedications}
+              initialKind={searchParams.get('kind') === 'supplement' ? 'supplement' : 'medication'} />
+          </Suspense>
+          <NutritionSettingsSection S={S} onUpdateTargets={handleUpdateTargets} onUpdatePresets={handleUpdatePresets} onAddFoodToIntake={handleQuickAdd} todayEntries={dayLog.entries} onUpdateFoodEntry={handleUpdateFoodEntry} onDeleteFoodEntry={handleDeleteEntry} />
+        </>
       )}
 
       {/* Share Dialog */}

@@ -24,7 +24,7 @@ export default function HealthConnectReadings({ records, fields, isFa, title, so
   return (
     <details className="card space-y-3 p-4">
       <summary className="cursor-pointer font-semibold">
-        {title ?? (isFa ? 'داده‌های خام Health Connect' : 'Health Connect readings')} · {number.format(readings.length)}
+        {title ?? (isFa ? 'نمونه‌های ثبت‌شده' : 'Recorded readings')} · {number.format(readings.length)}
       </summary>
       <p className="m-0 text-xs text-[var(--label-2)]">
         {isFa ? 'آخرین ثبت' : 'Latest reading'}: {latestTime > 0 ? clock.format(latestTime) : '—'}

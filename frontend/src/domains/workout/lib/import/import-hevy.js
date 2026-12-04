@@ -9,7 +9,8 @@ import { EXIDX, canonicalExId } from '../../../exercises/lib/exercises.js'
 import { uid } from '@shared/lib/i18n/format.js'
 import { isWarmupRow } from '../workout-model.js'
 import { HEVY_ID_MAP, HEVY_TITLE_MAP } from './hevy-id-map.js'
-import { daysBetween, importId, priorCustom } from './import-csv.js'
+import { daysBetween, hevySessionKey, importId, parseWhen, parseWorkoutCSV, priorCustom } from './import-csv.js'
+import { detectSource, parseCSV } from './import-dialect.js'
 
 export { HEVY_ID_MAP, HEVY_TITLE_MAP }
 export const HEVY_API = 'https://api.hevyapp.com'
@@ -232,11 +233,11 @@ export function parseHevyWorkouts(workouts, templates, { unit = 'kg', customEx =
     // The history list renders the name as it is stored, so only text may become one.
     const title = typeof w.title === 'string' ? w.title : ''
 
-    let day = byDate.get(start.d)
-    if (!day) {
-      day = { ex: new Map(), name: title, start: start.t, end: end?.t ?? null }
-      byDate.set(start.d, day)
-    } else if (!day.name && title) day.name = title
+    const key = w.id || JSON.stringify([start.d, start.t, title])
+    if (byDate.has(key)) continue
+    const day = { d: start.d, ex: new Map(), notes: new Map(), name: title, start: start.t, end: end?.t ?? null }
+    byDate.set(key, day)
+    if (typeof w.description === 'string') day.note = w.description.trim()
     // Past midnight the end's clock restarts; count it from the start day's midnight instead.
     if (end?.t != null) day.end = end.t + daysBetween(start.d, end.d) * 86400000
 
@@ -276,25 +277,28 @@ export function parseHevyWorkouts(workouts, templates, { unit = 'kg', customEx =
         sets++
       }
       if (list.length && !day.ex.has(id)) day.ex.set(id, list)
+      if (list.length && typeof ex.notes === 'string' && ex.notes.trim()) day.notes.set(id, ex.notes.trim().slice(0, 280))
     }
   }
 
   // A day on which nothing measurable landed is not a workout — and imported, it would block the
   // real one from a later export, since existing days win in mergeImport.
-  const dates = [...byDate.keys()].filter(d => byDate.get(d).ex.size).sort()
-  const outWorkouts = dates.map(d => {
-    const day = byDate.get(d)
+  const days = [...byDate.values()].filter(day => day.ex.size).sort((a, b) => a.d.localeCompare(b.d) || a.start - b.start)
+  const dates = days.map(day => day.d)
+  const outWorkouts = days.map(day => {
+    const { d } = day
     const entries = [...day.ex.entries()].map(([id, ss]) => {
       const mx = Math.max(0, ...ss.filter(s => !isWarmupRow(s)).map(s => s.w || 0))
-      return { id, sets: ss, topW: mx || null }
+      return { id, sets: ss, topW: mx || null, ...(day.notes.has(id) ? { note: day.notes.get(id) } : {}) }
     })
     const base = new Date(d + 'T00:00:00').getTime()
     const startMs = base + (day.start ?? 18 * 3600000)
     const endMs = day.end != null ? base + day.end : startMs
     const workout = {
       // From what it is (importId), so the same import on two devices merges into one.
-      id: importId('iw', JSON.stringify(['Hevy', d, startMs, day.name || '', entries.map(e => [e.id, e.sets])])), d, start: startMs, end: endMs > startMs ? endMs : startMs,
+      id: importId('iw', hevySessionKey({ d, start: startMs, name: day.name })), d, start: startMs, end: endMs > startMs ? endMs : startMs,
       routineId: null, name: day.name || 'Imported', entries, prs: [],
+      ...(day.note ? { note: day.note } : {}),
     }
     // Work sets only, the number `workoutVolume` gives a workout finished in the app; it is stored for good.
     workout.vol = entries.reduce((a, e) => a + e.sets.reduce((b, s) => b + (isWarmupRow(s) ? 0 : (s.w || 0) * (s.r || 0)), 0), 0)
@@ -448,7 +452,7 @@ export function parseHevyBodyweight(measurements, { unit = 'kg' } = {}) {
     if (unit === 'lb') w = Math.round(w / LB_TO_KG * 10) / 10
     else w = Math.round(w * 10) / 10
     const t = m.created_at ? new Date(m.created_at).getTime() : new Date(d + 'T12:00:00').getTime()
-    out.set(d, { d, w, t: isFinite(t) ? t : new Date(d + 'T12:00:00').getTime() })
+    out.set(d, { d, w, t: isFinite(t) ? t : new Date(d + 'T12:00:00').getTime(), source: 'hevy' })
   }
   const dates = [...out.keys()].sort()
   return {
@@ -460,6 +464,51 @@ export function parseHevyBodyweight(measurements, { unit = 'kg' } = {}) {
     from: dates[0] || null,
     to: dates[dates.length - 1] || null,
   }
+}
+
+const measurementSites = {
+  neck: 'neck', shoulder: 'shoulders', shoulders: 'shoulders', chest: 'chest', waist: 'waist',
+  abdomen: 'abdomen', hips: 'hips', 'left bicep': 'upperArmLeft', 'right bicep': 'upperArmRight',
+  'left forearm': 'forearmLeft', 'right forearm': 'forearmRight', 'left thigh': 'thighLeft',
+  'right thigh': 'thighRight', 'left calf': 'calfLeft', 'right calf': 'calfRight',
+}
+
+export function parseHevyExport(text, opts) {
+  const [header, ...rows] = parseCSV(text)
+  if (!header?.length) return { error: 'empty' }
+  if (detectSource(header) === 'Hevy') return parseWorkoutCSV(text, opts)
+
+  const fields = header.map(name => name.trim().toLowerCase().replace(/_/g, ' '))
+  const dateIndex = fields.indexOf('date')
+  const fieldsToRead = fields.flatMap((name, index) => {
+    if (name === 'weight kg') return [{ index, field: 'weight', factor: 1 }]
+    if (name === 'weight lbs' || name === 'weight lb') return [{ index, field: 'weight', factor: LB_TO_KG }]
+    if (name === 'fat percent') return [{ index, field: 'bodyFat', factor: 1 }]
+    const match = name.match(/^(.+) (cm|in)$/)
+    if (!match || !Object.hasOwn(measurementSites, match[1])) return []
+    return [{ index, field: measurementSites[match[1]], factor: match[2] === 'in' ? 2.54 : 1 }]
+  })
+  if (dateIndex < 0 || !fieldsToRead.length) return { error: 'format' }
+
+  const weights = []
+  const measured = new Map()
+  let skipped = 0
+  for (const row of rows) {
+    const date = parseWhen(row[dateIndex])?.d
+    if (!date) { skipped++; continue }
+    const values = {}
+    for (const { index, field, factor } of fieldsToRead) {
+      const value = Number(String(row[index] ?? '').trim().replace(',', '.')) * factor
+      if (value > 0 && value <= (field === 'bodyFat' ? 100 : 700)) values[field] ??= Math.round(value * 10) / 10
+    }
+    const { weight, ...body } = values
+    if (weight) weights.push({ date, weight_kg: weight })
+    if (Object.keys(body).length) {
+      measured.set(date, { ...measured.get(date), ...body, d: date, t: new Date(date + 'T12:00:00').getTime() })
+    }
+    if (!weight && !Object.keys(body).length) skipped++
+  }
+  return { kind: 'hevyMeasurements', bodyweight: parseHevyBodyweight(weights, opts), measurements: [...measured.values()], skipped }
 }
 
 /**

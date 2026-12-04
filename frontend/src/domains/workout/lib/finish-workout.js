@@ -1,7 +1,8 @@
 // The persisted boundary for a finished session. Keep this pure so compatibility tests can
 // exercise the exact shape the UI writes without mounting React or mutating store state.
 import { bestWeightForEntry, cleanupSg } from './history/history.js'
-import { hasCompletedWork, isSideSet } from './workout-model.js'
+import { hasCompletedWork, isSideSet, isWarmupRow } from './workout-model.js'
+import { entryProgress } from '@domains/exercises/lib/exercise-chips.js'
 
 // planSec is live-session bookkeeping: a hold displaced before it finished puts its plan aside so
 // the row still knows what it is asking for (Workout.startTimed). A finished session keeps only
@@ -63,6 +64,26 @@ export function sessionEnd(active, now = Date.now(), gap = FORGOTTEN_GAP_MS) {
     reach = Math.max(reach, at + len)
   }
   return now - reach > gap ? reach : now
+}
+
+export function workoutWorkComplete(active) {
+  const entries = active?.entries
+  return !!entries?.length && entries.every(entry => entryProgress(entry) === 'done')
+}
+
+export function completedWorkoutAt(active) {
+  if (active?.backfill || active?.editingWorkoutId || !workoutWorkComplete(active)) return undefined
+
+  let lastSetAt
+  for (const { sets } of active.entries) {
+    for (const set of sets) {
+      if (!isWarmupRow(set) && hasCompletedWork(set) && Number.isFinite(set.at)) {
+        lastSetAt = Math.max(lastSetAt ?? set.at, set.at)
+      }
+    }
+  }
+  if (lastSetAt == null) return undefined
+  return Math.max(active.start || 0, sessionEnd(active, lastSetAt))
 }
 
 export function buildCompletedWorkout(active, { end = Date.now(), prs = [], snapshotFor } = {}) {

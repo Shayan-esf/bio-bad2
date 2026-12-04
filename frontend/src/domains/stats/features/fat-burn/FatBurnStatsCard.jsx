@@ -1,3 +1,4 @@
+import { CardOpenButton } from '@shared/ui';
 import { useMemo, useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
@@ -116,19 +117,7 @@ export default function FatBurnStatsCard({ S, nav: navProp, onShare }) {
               <Icon name="share" className="w-4 h-4" />
             </button>
           )} */}
-          <button
-            className="card-circle-open-btn"
-            onClick={e => {
-              e.stopPropagation()
-              nav('/fat-burn')
-            }}
-            aria-label={isFa ? 'مشاهده تحلیل چربی‌سوزی' : t('Fat burn analytics')}
-            type="button"
-            title={isFa ? 'مشاهده تحلیل چربی‌سوزی' : t('Fat burn analytics')}
-          >
-            <span className="sr-only">{isFa ? 'مشاهده تحلیل چربی‌سوزی' : t('Fat burn analytics')}</span>
-            <Icon name={isFa ? 'chevronLeft' : 'chevronRight'} />
-          </button>
+          <CardOpenButton label={isFa ? "مشاهده تحلیل چربی‌سوزی" : t("Fat burn analytics")} onClick={() => nav("/fat-burn")} />
         </div>
       </div>
 

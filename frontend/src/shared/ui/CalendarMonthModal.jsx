@@ -32,10 +32,16 @@ export default function CalendarMonthModal({
   tone = 'purple',
   icon = 'calendar',
   title = '',
+  showBiofeedback = true,
   disableFuture = false,
+  forcePersian = false,
+  dateOnly = false,
+  minIso,
+  maxIso,
 }) {
-  const isFa = baseLang(getLang()) === 'fa'
+  const isFa = forcePersian || baseLang(getLang()) === 'fa'
   const today = todayISO()
+  const outsideBounds = iso => (minIso && iso < minIso) || (maxIso && iso > maxIso) || (disableFuture && iso > today)
 
   // Track the reference date for the visible month
   const [viewDate, setViewDate] = useState(() => {
@@ -80,7 +86,7 @@ export default function CalendarMonthModal({
         d.setDate(d1.getDate() + i)
         const iso = isoOf(d)
         const note = dayNoteOf(S, iso)
-        const dayTone = getDayBiofeedbackTone(note)
+        const dayTone = showBiofeedback ? getDayBiofeedbackTone(note) : null
         days.push({
           date: d,
           iso,
@@ -124,7 +130,7 @@ export default function CalendarMonthModal({
       const d = new Date(y, m, i, 12, 0, 0)
       const iso = isoOf(d)
       const note = dayNoteOf(S, iso)
-      const dayTone = getDayBiofeedbackTone(note)
+      const dayTone = showBiofeedback ? getDayBiofeedbackTone(note) : null
       days.push({
         date: d,
         iso,
@@ -154,7 +160,7 @@ export default function CalendarMonthModal({
       weekdays,
       fullWeekdays,
     }
-  }, [viewDate, isFa, S, selectedIso, today])
+  }, [viewDate, isFa, S, selectedIso, today, showBiofeedback])
 
   // Navigation handlers (< for previous month, > for next month)
   const handlePrevMonth = () => {
@@ -182,6 +188,7 @@ export default function CalendarMonthModal({
   }
 
   const handleJumpToday = () => {
+    if (outsideBounds(today)) return
     const now = new Date()
     setViewDate(now)
     onSelectIso(today)
@@ -189,7 +196,7 @@ export default function CalendarMonthModal({
   }
 
   const handleSelectDay = day => {
-    if (disableFuture && day.isFuture) return
+    if (outsideBounds(day.iso)) return
     onSelectIso(day.iso)
     onClose()
   }
@@ -229,12 +236,12 @@ export default function CalendarMonthModal({
     : 'text-purple-600 dark:text-purple-400'
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200">
+    <div dir={isFa ? 'rtl' : 'ltr'} className={`fixed inset-0 ${dateOnly ? 'z-[10010]' : 'z-50'} flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200`}>
       {/* Backdrop tap to close */}
       <div className="absolute inset-0" onClick={onClose} />
 
       {/* BioPad Modal Card */}
-      <div className="relative w-full max-w-md bg-[var(--surface)] text-[var(--label)] border border-black/10 dark:border-white/10 rounded-t-3xl sm:rounded-3xl shadow-2xl overflow-hidden z-10 flex flex-col max-h-[90vh]">
+      <div role="dialog" aria-modal="true" aria-label={title || undefined} className="relative w-full max-w-md bg-[var(--surface)] text-[var(--label)] border border-black/10 dark:border-white/10 rounded-t-3xl sm:rounded-3xl shadow-2xl overflow-hidden z-10 flex flex-col max-h-[90vh]">
         {/* Header with CardIcon */}
         <div className="p-4 border-b border-black/5 dark:border-white/5 flex items-center justify-between gap-3 bg-[var(--surface-2)]/60">
           <div className="flex items-center gap-2.5 min-w-0">
@@ -243,9 +250,9 @@ export default function CalendarMonthModal({
               <h3 className="text-sm font-black text-[var(--label)] m-0 truncate">
                 {title || (isFa ? 'تقویم ماهانه و سوابق' : t('Monthly Calendar & Logs'))}
               </h3>
-              <p className="text-xs text-[var(--label-3)] m-0 mt-0.5 truncate font-medium">
+              {!dateOnly && <p className="text-xs text-[var(--label-3)] m-0 mt-0.5 truncate font-medium">
                 {isFa ? 'انتخاب و مشاهده سوابق روزانه' : t('Select date & inspect logs')}
-              </p>
+              </p>}
             </div>
           </div>
 
@@ -277,6 +284,7 @@ export default function CalendarMonthModal({
             <button
               type="button"
               onClick={handleJumpToday}
+              disabled={outsideBounds(today)}
               className={`px-2 py-0.5 rounded-lg text-[10px] font-black ${toneBgClass} text-white cursor-pointer active:scale-95 transition-all shadow-2xs`}
             >
               {isFa ? 'امروز' : 'Today'}
@@ -325,7 +333,7 @@ export default function CalendarMonthModal({
                 <button
                   key={day.iso}
                   type="button"
-                  disabled={disableFuture && day.isFuture}
+                  disabled={outsideBounds(day.iso)}
                   onClick={() => handleSelectDay(day)}
                   className={`relative h-11 rounded-xl flex flex-col items-center justify-between p-1 border transition-all select-none ${
                     disableFuture && day.isFuture

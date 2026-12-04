@@ -127,7 +127,8 @@ export function calculateDailyWaterGoal(S, isoDate = todayISO()) {
 export function hydrationOf(S, isoDate = todayISO()) {
   const dayEntry = S?.hydration?.[isoDate] || null
   const target = dayEntry?.target || calculateDailyWaterGoal(S, isoDate)
-  const total = Math.max(0, Number(dayEntry?.total) || 0)
+  const legacyTotal = (Number(S?.calories?.waterGlassesByDate?.[isoDate]) || 0) * QUICK_WATER_SIZES[0].ml
+  const total = Math.max(0, Number(dayEntry?.total ?? legacyTotal) || 0)
   const logs = Array.isArray(dayEntry?.logs) ? dayEntry.logs : []
   const electrolytes = Array.isArray(dayEntry?.electrolytes) ? dayEntry.electrolytes : []
 
@@ -158,7 +159,7 @@ export function withWaterLogged(S, isoDate, amount, type = 'glass') {
   const next = { ...(S || {}) }
   if (!next.hydration) next.hydration = {}
   const current = next.hydration[isoDate] || {}
-  const prevTotal = Number(current.total) || 0
+  const prevTotal = hydrationOf(S, isoDate).total
   const prevLogs = Array.isArray(current.logs) ? current.logs : []
 
   const logItem = {
@@ -237,7 +238,7 @@ export function withElectrolyteToggled(S, isoDate, itemKey) {
 
   next.hydration[isoDate] = {
     ...current,
-    total: Number(current.total) || 0,
+    total: hydrationOf(S, isoDate).total,
     target: current.target || calculateDailyWaterGoal(S, isoDate),
     logs: Array.isArray(current.logs) ? current.logs : [],
     electrolytes: nextList,
@@ -318,7 +319,7 @@ export function formatWaterVolume(ml, isFa = true) {
   const num = Math.max(0, Number(ml) || 0)
   if (num >= 1000) {
     const liters = (num / 1000).toFixed(1).replace('.0', '')
-    return isFa ? `${toPersianDigits(liters)} لیتر` : `${liters} L`
+    return isFa ? `${toPersianDigits(liters).replace('.', '٫')} لیتر` : `${liters} L`
   }
   return isFa ? `${toPersianDigits(num)} میلی‌لیتر` : `${num} ml`
 }

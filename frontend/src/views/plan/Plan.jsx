@@ -1,4 +1,5 @@
 import { useRef, useState, useEffect } from 'react'
+import { createPortal } from 'react-dom'
 import { useNavigate } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import { useStore } from '@store/core/useStore.js'
@@ -100,6 +101,11 @@ export default function PlanView() {
       items: [
         { icon: 'filePdf', label: isFa ? 'خروجی رسمی و PDF' : 'Export PDF & Print', disabled: !has, onClick: () => setExportModalOpen(true) },
         { icon: 'share', label: t('Export plan file'), sub: t('A small file a friend can import into their own openGym. Routines only, none of your workouts or weigh-ins.'), disabled: !has, onClick: exportPlanFile },
+        { icon: 'image', label: isFa ? t('Share') : 'Share program card', disabled: !has, onClick: () => share.open(buildPlanShareCard({
+          routines: S?.routines || [],
+          isFa,
+          coachName: S?.coach?.name || '',
+        })) },
         { icon: 'note', label: t('Print / Save as PDF'), disabled: !has, onClick: () => setExportModalOpen(true) },
         { icon: 'download', label: t('Import a plan file'), onClick: () => setImportModalOpen(true) },
         { icon: 'clipboard', label: t('Load starter plan'), onClick: starterPlanSheet },
@@ -124,10 +130,10 @@ export default function PlanView() {
         iconColor="blue"
         showBack={false}
         actions={
-          <div className="flex items-center gap-1.5 sm:gap-2">
+          <div className="plan-header-actions flex items-center gap-1.5 sm:gap-2">
             <button
               type="button"
-              className="iconbtn text-blue-500 hover:text-blue-600 bg-blue-500/10 hover:bg-blue-500/20 border border-blue-500/25 transition-all shadow-2xs"
+              className="iconbtn"
               onClick={() => setExportModalOpen(true)}
               aria-label={isFa ? 'خروجی رسمی و PDF' : 'Export PDF'}
               title={isFa ? 'خروجی رسمی و دانلود PDF' : 'Export official PDF'}
@@ -145,25 +151,12 @@ export default function PlanView() {
             </button>
             <button
               type="button"
-              className="iconbtn text-purple-600 dark:text-purple-400 bg-purple-500/10 hover:bg-purple-500/20 border border-purple-500/25 transition-all shadow-2xs"
+              className="iconbtn"
               onClick={() => setImportModalOpen(true)}
               aria-label={isFa ? 'درون‌ریزی و ساخت هوشمند برنامه تمرینی' : 'Smart Plan Import & AI Routine'}
               title={isFa ? 'درون‌ریزی و ساخت برنامه با متن (هوش مصنوعی)' : 'درون‌ریزی برنامه / Import & Build Routine'}
             >
               <Icon name="sparkles" />
-            </button>
-            <button
-              type="button"
-              className="iconbtn"
-              onClick={() => share.open(buildPlanShareCard({
-                routines: S?.routines || [],
-                isFa,
-                coachName: S?.coach?.name || '',
-              }))}
-              aria-label={isFa ? 'کارت اشتراک‌گذاری برنامه تمرینی' : 'Share program card'}
-              title={isFa ? 'کارت اشتراک‌گذاری برنامه تمرینی' : 'Share program card'}
-            >
-              <Icon name="image" />
             </button>
             <button
               type="button"
@@ -197,7 +190,7 @@ export default function PlanView() {
   
       {/* Daily Nutrition & Protein Card — moved from Today (gated by addon) */}
       {isAddonActive(S, 'protein_nutrition') && (
-        <NutritionTodayCard S={S} todayISO={todayISO()} />
+        <NutritionTodayCard S={S} todayISO={todayISO()} hideSupplements />
       )}
 
       {/* Segmented Switcher */}
@@ -228,12 +221,15 @@ export default function PlanView() {
         </motion.div>
       </AnimatePresence>
 
-      <PlanImportModal isOpen={importModalOpen} onClose={() => setImportModalOpen(false)} />
+      {importModalOpen && createPortal(
+        <PlanImportModal isOpen onClose={() => setImportModalOpen(false)} />,
+        document.body
+      )}
 
       <ShareCardStudio {...share.studioProps} />
 
       {/* Universal Official Plan PDF Export Modal */}
-      <PlanExportModal
+      {exportModalOpen && createPortal(<PlanExportModal
         isOpen={exportModalOpen}
         onClose={() => setExportModalOpen(false)}
         mode="athlete"
@@ -244,7 +240,7 @@ export default function PlanView() {
         supplements={S?.nutrition?.supplements || S?.supplements || []}
         coachName={S?.coach?.name || 'مربی رسمی بیوپاد'}
         gymName="سامانه هوشمند بیوپاد (BioPod Performance)"
-      />
+      />, document.body)}
     </div>
   )
 }

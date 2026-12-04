@@ -1,3 +1,4 @@
+import { CardOpenButton } from '@shared/ui'
 import CardIcon from '@shared/ui/CardIcon.jsx'
 import Icon from '@shared/ui/Icon.jsx'
 import HeartPulse3dSvg from '../../components/HeartPulse3dSvg.jsx'
@@ -61,18 +62,11 @@ export default function HeartRateCard({
         </div>
 
         {/* View Details Chevron Button */}
-        <button
-          type="button"
-          onClick={(e) => {
-            e.stopPropagation()
-            if (onClick) onClick()
-          }}
-          className="w-8 h-8 rounded-xl bg-[var(--surface-2)] hover:bg-[var(--surface-3)] text-[var(--label-2)] hover:text-[var(--label)] border border-black/5 dark:border-white/5 flex items-center justify-center transition-colors cursor-pointer shrink-0"
-          title={isFa ? 'مشاهده جزئیات ضربان قلب' : 'View heart rate details'}
-          aria-label={isFa ? 'مشاهده جزئیات ضربان قلب' : 'View heart rate details'}
-        >
-          <Icon name={isFa ? 'chevronLeft' : 'chevronRight'} style={{ fontSize: 13 }} />
-        </button>
+        <CardOpenButton
+            size="sm"
+            label={isFa ? 'مشاهده جزئیات ضربان قلب' : 'View heart rate details'}
+            onClick={onClick}
+          />
       </div>
 
       {/* 2. Primary Metric & 3D Pulse Visual Row */}

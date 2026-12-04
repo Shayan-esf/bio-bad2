@@ -76,7 +76,7 @@ export function renderNutrition({ densityStyles, includeHydration, normalizedWee
                       return (
                         <div
                           key={d.dayIndex ?? dIdx}
-                          className="rounded-xl border border-neutral-200 overflow-hidden print-break-inside-avoid space-y-0"
+                          className="rounded-xl border border-neutral-200 overflow-hidden plan-export-print-flow space-y-0"
                         >
                           <div className="bg-emerald-50/80 px-3.5 py-2 font-bold flex items-center justify-between text-xs text-emerald-950 border-b border-emerald-200">
                             <span className="flex items-center gap-2 font-black">
@@ -97,7 +97,7 @@ export function renderNutrition({ densityStyles, includeHydration, normalizedWee
                           {mealEntries.length > 0 ? (
                             <div className="p-3 space-y-3 bg-white">
                               {mealEntries.map(([slotKey, items]) => (
-                                <div key={slotKey} className="border border-neutral-200 rounded-lg overflow-hidden">
+                                <div key={slotKey} className="border border-neutral-200 rounded-lg overflow-hidden plan-export-print-flow">
                                   <div className="bg-neutral-100 px-3 py-1.5 font-bold text-[11px] text-neutral-800 flex items-center justify-between">
                                     <div className="flex items-center gap-2">
                                       <span className="font-black text-neutral-900">
@@ -114,7 +114,7 @@ export function renderNutrition({ densityStyles, includeHydration, normalizedWee
                                     </span>
                                   </div>
                                   <div className="overflow-x-auto -mx-0.5 px-0.5 print:overflow-visible print:m-0 print:p-0">
-                                    <table className="w-full text-right border-collapse min-w-[500px] sm:min-w-full">
+                                    <table className="w-full text-right border-collapse plan-export-table plan-export-meals">
                                       <thead>
                                         <tr className="bg-neutral-50/70 border-b border-neutral-200 text-neutral-500 text-[10px]">
                                           <th className={`${densityStyles.tableCellPadding} font-bold`}>نام ماده غذایی</th>
@@ -129,19 +129,19 @@ export function renderNutrition({ densityStyles, includeHydration, normalizedWee
                                         {items.map((it, itIdx) => (
                                           <tr key={itIdx} className="hover:bg-neutral-50/50">
                                             <td className={`${densityStyles.tableCellPadding} font-bold text-neutral-900`}>{it.name}</td>
-                                            <td className={`${densityStyles.tableCellPadding} font-mono text-center text-neutral-700`}>
+                                            <td data-mobile-label="مقدار" className={`${densityStyles.tableCellPadding} font-mono text-center text-neutral-700`}>
                                               {it.portion || (it.grams ? `${toPersianDigits(it.grams)} گرم` : '۱ سهم')}
                                             </td>
-                                            <td className={`${densityStyles.tableCellPadding} font-mono text-center font-bold text-neutral-900`}>
+                                            <td data-mobile-label="کالری" className={`${densityStyles.tableCellPadding} font-mono text-center font-bold text-neutral-900`}>
                                               {toPersianDigits(Math.round(it.calories || 0))}
                                             </td>
-                                            <td className={`${densityStyles.tableCellPadding} font-mono text-center text-rose-600`}>
+                                            <td data-mobile-label="پروتئین (گرم)" className={`${densityStyles.tableCellPadding} font-mono text-center text-rose-600`}>
                                               {toPersianDigits(Math.round(it.protein || 0))}
                                             </td>
-                                            <td className={`${densityStyles.tableCellPadding} font-mono text-center text-amber-600`}>
+                                            <td data-mobile-label="کربوهیدرات (گرم)" className={`${densityStyles.tableCellPadding} font-mono text-center text-amber-600`}>
                                               {toPersianDigits(Math.round(it.carbs || 0))}
                                             </td>
-                                            <td className={`${densityStyles.tableCellPadding} font-mono text-center text-blue-600`}>
+                                            <td data-mobile-label="چربی (گرم)" className={`${densityStyles.tableCellPadding} font-mono text-center text-blue-600`}>
                                               {toPersianDigits(Math.round(it.fat || 0))}
                                             </td>
                                           </tr>
@@ -180,9 +180,9 @@ export function renderSupplements({ densityStyles, effectiveSupplements, theme }
                     </span>
                   </div>
 
-                  <div className="rounded-xl border border-neutral-200 overflow-hidden shadow-2xs">
+                  <div className="rounded-xl border border-neutral-200 overflow-hidden plan-export-print-flow">
                     <div className="overflow-x-auto -mx-0.5 px-0.5 print:overflow-visible print:m-0 print:p-0">
-                      <table className="w-full text-right border-collapse min-w-[540px] sm:min-w-full">
+                      <table className="w-full text-right border-collapse plan-export-table plan-export-supplements">
                         <thead>
                           <tr className="bg-neutral-100 border-b border-neutral-200 text-neutral-900 font-black text-[10.5px]">
                             <th className={`${densityStyles.tableCellPadding} text-center w-7`}>#</th>
@@ -206,13 +206,13 @@ export function renderSupplements({ densityStyles, effectiveSupplements, theme }
                                   </span>
                                 )}
                               </td>
-                              <td className={`${densityStyles.tableCellPadding} font-mono text-center font-bold`} style={{ color: theme.primaryColor }}>
+                              <td data-mobile-label="دوز" className={`${densityStyles.tableCellPadding} font-mono text-center font-bold`} style={{ color: theme.primaryColor }}>
                                 {sup.dosage || sup.dose || 'استاندارد'}
                               </td>
-                              <td className={`${densityStyles.tableCellPadding} py-2 px-3 text-center font-bold text-neutral-800`}>
+                              <td data-mobile-label="زمان مصرف" className={`${densityStyles.tableCellPadding} py-2 px-3 text-center font-bold text-neutral-800`}>
                                 {sup.timing || 'همراه وعده غذایی'}
                               </td>
-                              <td className={`${densityStyles.tableCellPadding} py-2 px-3 text-[10.5px] text-neutral-600`}>
+                              <td data-mobile-label="روش مصرف" className={`${densityStyles.tableCellPadding} py-2 px-3 text-[10.5px] text-neutral-600`}>
                                 {sup.method || 'همراه با یک لیوان آب خنک'}
                               </td>
                             </tr>

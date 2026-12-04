@@ -6,24 +6,24 @@ import { ENERGY_LEVELS } from '../../../workout/lib/day-notes.js'
 
 const ENERGY_TONE_STYLES = {
   emerald: {
-    active: 'bg-emerald-500 text-white border-emerald-500 shadow-sm shadow-emerald-500/25',
-    pill: 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30',
+    active: 'bg-blue-600 text-white border-blue-600 shadow-sm shadow-blue-600/25',
+    pill: 'bg-blue-500/15 text-blue-700 dark:text-blue-300 border-blue-500/30',
   },
   mint: {
-    active: 'bg-teal-500 text-white border-teal-500 shadow-sm shadow-teal-500/25',
-    pill: 'bg-teal-500/15 text-teal-600 dark:text-teal-400 border-teal-500/30',
+    active: 'bg-blue-600 text-white border-blue-600 shadow-sm shadow-blue-600/25',
+    pill: 'bg-blue-500/15 text-blue-700 dark:text-blue-300 border-blue-500/30',
   },
   blue: {
     active: 'bg-blue-600 text-white border-blue-600 shadow-sm shadow-blue-600/25',
     pill: 'bg-blue-500/15 text-blue-600 dark:text-blue-400 border-blue-500/30',
   },
   peach: {
-    active: 'bg-amber-500 text-white border-amber-500 shadow-sm shadow-amber-500/25',
-    pill: 'bg-amber-500/15 text-amber-600 dark:text-amber-400 border-amber-500/30',
+    active: 'bg-blue-600 text-white border-blue-600 shadow-sm shadow-blue-600/25',
+    pill: 'bg-blue-500/15 text-blue-700 dark:text-blue-300 border-blue-500/30',
   },
   pink: {
-    active: 'bg-rose-500 text-white border-rose-500 shadow-sm shadow-rose-500/25',
-    pill: 'bg-rose-500/15 text-rose-600 dark:text-rose-400 border-rose-500/30',
+    active: 'bg-blue-600 text-white border-blue-600 shadow-sm shadow-blue-600/25',
+    pill: 'bg-blue-500/15 text-blue-700 dark:text-blue-300 border-blue-500/30',
   },
 }
 
@@ -36,7 +36,7 @@ export default function DailyNoteEnergySection({ energy, onSelectEnergy }) {
       {/* Header */}
       <div className="flex items-center justify-between gap-2.5">
         <div className="flex items-center gap-2.5 min-w-0">
-          <CardIcon name="bolt" tone="amber" size="md" />
+          <CardIcon name="bolt" tone="blue" size="md" />
           <div className="min-w-0">
             <h3 className="text-sm font-black text-[var(--label)] m-0 truncate">
               {isFa ? '۱. سطح انرژی و نشاط بدنی' : t('1. Energy & Vitality')}
@@ -50,7 +50,7 @@ export default function DailyNoteEnergySection({ energy, onSelectEnergy }) {
         {selectedObj && (
           <span
             className={`px-2.5 py-1 rounded-xl text-xs font-black border transition-all ${
-              ENERGY_TONE_STYLES[selectedObj.tone]?.pill || 'bg-purple-500/15 text-purple-600'
+              ENERGY_TONE_STYLES[selectedObj.tone]?.pill || 'bg-blue-500/15 text-blue-700'
             }`}
           >
             {isFa ? selectedObj.label : selectedObj.enLabel}

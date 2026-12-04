@@ -42,6 +42,12 @@ afterEach(() => {
 const mount = props => act(() => root.render(<Media ex={EX} {...props} />))
 
 describe('Media gifSize', () => {
+  it('shows the exercise photo when there is no animation', () => {
+    mount({ ex: { ...EX, gif: undefined } })
+    expect(host.querySelector('.exmedia img').getAttribute('src')).toMatch(/bench\.jpg$/)
+    expect(host.querySelector('.gifhint')).toBeNull()
+  })
+
   it('renders the full animation by default and toggles to mini in the workout', () => {
     mount({ minimizable: true })
     expect(host.querySelector('.exmedia img')).toBeTruthy()

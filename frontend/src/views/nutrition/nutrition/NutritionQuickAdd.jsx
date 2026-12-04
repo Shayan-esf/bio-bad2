@@ -62,17 +62,15 @@ export default function NutritionQuickAdd({ isFa, presets, onAdd }) {
   }
 
   return (
-    <section className="card mb-4 rounded-3xl bg-linear-to-bl! from-emerald-500/15 via-[var(--surface)] to-[var(--surface)] p-4" aria-label={isFa ? 'افزودن سریع' : 'Quick add'}>
+    <section className="card mb-4 rounded-2xl p-4" aria-label={isFa ? 'افزودن سریع' : 'Quick add'}>
       <div className="mb-3 flex items-center gap-2.5">
-        <CardIcon name="plus" tone="mint" size="md" />
+        <CardIcon name="plus" tone="blue" size="md" />
         <div>
           <h2 className="m-0 text-sm font-extrabold text-[var(--label)]">{isFa ? 'افزودن سریع' : 'Quick add'}</h2>
-          <p className="m-0 mt-0.5 text-xs text-[var(--label-2)]">
-            {isFa ? 'متصل به دیتاست غذای ایرانی' : 'Connected to the Iranian food database'}
-          </p>
+          <p className="m-0 mt-0.5 text-xs text-[var(--label-2)]">{isFa ? 'جست‌وجوی غذا و میان‌برهای ثبت مصرف' : 'Find foods or use a saved shortcut'}</p>
         </div>
       </div>
-      <div className="flex min-h-12 items-center gap-2 rounded-xl bg-[var(--surface-2)] px-3 text-[var(--label-2)] has-[input:focus]:ring-2 has-[input:focus]:ring-emerald-600">
+      <div className="flex min-h-12 items-center gap-2 rounded-xl bg-[var(--surface-2)] px-3 text-[var(--label-2)] has-[input:focus]:ring-2 has-[input:focus]:ring-blue-600">
         <Icon name="search" size={17} />
         <input
           type="search"
@@ -113,7 +111,7 @@ export default function NutritionQuickAdd({ isFa, presets, onAdd }) {
               type="button"
               disabled={!nutrients}
               onClick={addFood}
-              className="min-h-11 rounded-lg bg-[var(--primary-action)] px-4 text-xs font-extrabold text-[var(--on-primary)] disabled:opacity-50"
+              className="min-h-11 rounded-lg bg-blue-700 px-4 text-xs font-extrabold text-white disabled:opacity-50"
             >
               {isFa ? 'ثبت غذا' : 'Log food'}
             </button>
@@ -134,7 +132,7 @@ export default function NutritionQuickAdd({ isFa, presets, onAdd }) {
               className="flex min-h-12 w-full items-center justify-between gap-2 border-b border-[var(--sep)] px-1 py-2 text-start hover:bg-[var(--surface-2)]"
             >
               <span className="min-w-0 text-sm font-semibold">{foodName(item)}</span>
-              <Icon name="plus" size={16} className="shrink-0 text-emerald-700 dark:text-emerald-400" />
+              <Icon name="plus" size={16} className="shrink-0 text-blue-700 dark:text-blue-400" />
             </button>
           ))}
           {(loading || !matching?.foods.length) && (
@@ -153,23 +151,23 @@ export default function NutritionQuickAdd({ isFa, presets, onAdd }) {
       ) : (
         <>
           <h3 className="mb-2 mt-4 text-xs font-bold text-[var(--label-2)]">{isFa ? 'میانبرهای ثبت' : 'Log shortcuts'}</h3>
-          <div className="grid grid-cols-2 gap-2">
+          <div className="grid gap-1.5 sm:grid-cols-2">
             {presets.map(({ id, ...preset }) => (
               <button
                 key={id}
                 type="button"
                 onClick={() => onAdd({ ...preset, presetId: id })}
-                className="flex min-h-20 min-w-0 flex-col items-start gap-1.5 rounded-xl bg-[var(--surface-2)] p-2.5 text-start transition-colors hover:bg-emerald-500/10 active:bg-emerald-500/20"
+                className="flex min-h-12 min-w-0 items-center gap-2.5 rounded-xl border border-[var(--sep)] bg-[var(--surface-2)] px-2.5 py-1.5 text-start transition-colors hover:border-blue-500/40 active:bg-blue-500/10"
               >
-                <span className="flex w-full items-center justify-between">
-                  <CardIcon name={preset.icon || 'apple'} tone="mint" size="sm" />
-                  <Icon name="plus" size={15} className="text-emerald-700 dark:text-emerald-400" />
-                </span>
-                <strong className="text-xs leading-relaxed">{preset.title}</strong>
-                <span className="flex flex-wrap gap-x-2 gap-y-0.5 text-[11px] text-[var(--label-2)]">
+                <CardIcon name={preset.icon || 'apple'} tone="neutral" size="sm" />
+                <span className="min-w-0 flex-1">
+                  <strong className="block text-xs leading-relaxed">{preset.title}</strong>
+                  <span className="flex flex-wrap gap-x-2 gap-y-0.5 text-[11px] text-[var(--label-2)]">
                   {preset.proteinGrams > 0 && <span>{number(preset.proteinGrams)} {isFa ? 'گرم پروتئین' : 'g protein'}</span>}
                   {preset.creatineGrams > 0 && <span>{number(preset.creatineGrams)} {isFa ? 'گرم کراتین' : 'g creatine'}</span>}
+                  </span>
                 </span>
+                <Icon name="plus" size={15} className="shrink-0 text-[var(--label-2)]" />
               </button>
             ))}
           </div>

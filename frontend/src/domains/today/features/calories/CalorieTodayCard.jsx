@@ -1,9 +1,9 @@
+import { CardOpenButton } from '@shared/ui'
 import { Link } from 'react-router-dom'
 import { calculateDayTotals } from '../../../nutrition/features/calories/calorie-model.js'
 import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import { todayISO as localTodayISO } from '@shared/lib/i18n/format.js'
 import CardIcon from '@shared/ui/CardIcon.jsx'
-import Icon from '@shared/ui/Icon.jsx'
 
 const macros = [
   ['protein', 'proteinGrams', 'پروتئین', 'Protein', 'bg-sky-500'],
@@ -37,16 +37,24 @@ export default function CalorieTodayCard({ S, todayISO = localTodayISO() }) {
 
   return (
     <section className="card mint relative isolate mb-4 p-4" data-tone="mint" dir={isFa ? 'rtl' : 'ltr'}>
-      <header className="flex items-center gap-2.5">
+      <header className="flex items-center justify-between gap-2.5">
         <CardIcon name="apple" tone="emerald" size="md" />
-        <div className="min-w-0">
-          <h3 className="text-sm font-extrabold text-[var(--label)]">{isFa ? 'کالری‌شمار و درشت‌مغذی‌ها' : 'Calories & Macros'}</h3>
-          <p className="mt-0.5 text-xs leading-relaxed text-[var(--label-2)]">
+        <div className="min-w-0 flex-1 text-start">
+          <h3 className="text-start text-sm font-extrabold text-[var(--label)]">{isFa ? 'کالری‌شمار و درشت‌مغذی‌ها' : 'Calories & Macros'}</h3>
+          <p className="mt-0.5 text-start text-xs leading-relaxed text-[var(--label-2)]">
             {hasLogs
               ? (isFa ? 'خلاصهٔ وعده‌های ثبت‌شدهٔ امروز' : 'Summary of meals logged today')
               : (isFa ? 'با ثبت اولین وعده، مصرف امروز را دنبال کن' : 'Log your first meal to track today’s intake')}
           </p>
         </div>
+          <CardOpenButton
+            as={Link}
+            to="/calories"
+            size="sm"
+            label={hasLogs
+              ? (isFa ? 'ثبت غذا و جزئیات' : 'Log food and view details')
+              : (isFa ? 'ثبت اولین وعده' : 'Log first meal')}
+          />
       </header>
 
       <div className="my-3 rounded-2xl bg-emerald-500/[0.08] p-3">
@@ -96,10 +104,7 @@ export default function CalorieTodayCard({ S, todayISO = localTodayISO() }) {
         </p>
       )}
 
-      <Link to="/calories" className="mt-3 flex min-h-11 items-center justify-center gap-2 rounded-xl bg-emerald-500/10 px-3 text-xs font-extrabold text-emerald-900 after:absolute after:inset-0 after:rounded-2xl hover:bg-emerald-500/20 focus-visible:outline-2 focus-visible:outline-emerald-500 dark:text-emerald-200">
-        {hasLogs ? (isFa ? 'ثبت غذا و جزئیات' : 'Log food and view details') : (isFa ? 'ثبت اولین وعده' : 'Log first meal')}
-        <Icon name={isFa ? 'chevronLeft' : 'chevronRight'} size={15} />
-      </Link>
+
     </section>
   )
 }

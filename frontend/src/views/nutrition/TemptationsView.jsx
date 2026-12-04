@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { useStore } from '@store/core/useStore.js'
 import { useUI } from '@store/ui/useUI.js'
 import { todayISO } from '@shared/lib/i18n/format.js'
+import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import PageHeader from '@shared/ui/PageHeader.jsx'
 import {
   TemptationsDashboard,
@@ -45,7 +46,7 @@ export default function TemptationsView() {
     if (itemId === 'no_refusal') {
       toast?.('ثبت وضعیت روزانه انجام شد (بدون دریافت امتیاز)')
     } else {
-      toast?.(`مقاومت در برابر وسوسه با موفقیت ثبت شد (+${newLog.points} امتیاز)`)
+      toast?.(`مقاومت در برابر وسوسه با موفقیت ثبت شد (+${toPersianDigits(newLog.points)} امتیاز)`)
     }
   }
 

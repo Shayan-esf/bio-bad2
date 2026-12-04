@@ -1,3 +1,4 @@
+import { CardOpenButton } from '@shared/ui';
 import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { loadOfWeeklyPlan, rankOf, MUSCLE_NAME } from '../../../exercises/lib/muscles.js'
@@ -89,15 +90,7 @@ export default function WeeklyPlanVolume({ S, nav: navProp }) {
             </div>
           </div>
         </div>
-        <button
-          className="card-circle-open-btn"
-          onClick={e => { e.stopPropagation(); nav('/plan') }}
-          aria-label={t('Plan')}
-          type="button"
-        >
-          <span className="sr-only">{t('Plan')}</span>
-          <Icon name={isFa ? 'chevronLeft' : 'chevronRight'} />
-        </button>
+        <CardOpenButton label={t("Plan")} onClick={() => nav("/plan")} />
       </div>
 
       <div className="card-spec-metric-row">

@@ -1,3 +1,4 @@
+import PersianDateField from '@shared/ui/pickers/PersianDateField.jsx'
 import Icon from '@shared/ui/Icon.jsx'
 import React, { useState } from 'react'
 import { api } from '@shared/api/api.js'
@@ -363,8 +364,7 @@ export function CouponFormModal({ coupon, onClose, onSaved }) {
 
           <div>
             <label className="adm-field-label">تاریخ انقضا (خالی = بدون محدودیت زمانی)</label>
-            <input
-              type="date"
+            <PersianDateField clearable
               dir="ltr"
               value={expiresAt}
               onChange={e => setExpiresAt(e.target.value)}

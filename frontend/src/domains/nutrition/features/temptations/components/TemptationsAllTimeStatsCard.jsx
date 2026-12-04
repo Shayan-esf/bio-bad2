@@ -24,7 +24,7 @@ export default function TemptationsAllTimeStatsCard({ allLogs = [] }) {
           return (
             <div
               key={item.id}
-              className="flex min-h-[72px] flex-col justify-between rounded-xl bg-slate-50/80 p-3 transition-colors dark:bg-white/5 sm:p-3.5"
+              className="flex min-h-18 flex-col justify-between rounded-xl bg-slate-50/80 p-3 transition-colors dark:bg-white/5 sm:p-3.5"
             >
               {/* Item Title */}
               <div className="flex items-center gap-1.5">

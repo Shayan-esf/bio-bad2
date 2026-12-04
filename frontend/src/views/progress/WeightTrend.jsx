@@ -2,12 +2,13 @@ import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useStore } from '@store/core/useStore.js'
 import { useUI } from '@store/ui/useUI.js'
-import { confirmSheet } from '@app/sheets.jsx'
+import { confirmSheet, goalSheet } from '@app/sheets.jsx'
 import { fmtNum, fmtDate, weekStartOf, todayISO } from '@shared/lib/i18n/format.js'
 import { t } from '@shared/lib/i18n/i18n.js'
 import { toPersianDigits, isFaLang } from '@shared/lib/i18n/persian-date.js'
 import { weeklyWeights } from '@domains/workout/lib/history/bodyweight.js'
 import PageHeader from '@shared/ui/PageHeader.jsx'
+import CardIcon from '@shared/ui/CardIcon.jsx'
 import { AchievementBadgesCard } from '@domains/badges/index.js'
 import { evaluateWeightBadges } from '@domains/badges/lib/badges-model.js'
 import { buildWeightShareCard } from '@domains/weight/lib/weight-share-card.js'
@@ -23,9 +24,11 @@ import { addWorkoutMedia } from '@domains/media/lib/workout-media.js'
 import { syncMedia } from '@domains/media/lib/media-sync.js'
 import { useMediaPicker } from '@domains/media/index.js'
 
-// Modular Feature Components
+import './weight-detail.css'
+import WeightScaleMetrics from '@domains/weight/features/weight-overview/WeightScaleMetrics.jsx'
+import { recentWeightComparison } from '@domains/weight/lib/weight-tracking.js'
+import { WeightGoalSummary, WeightProgressComparison } from '@domains/weight/features/weight-overview/WeightTrackingExtras.jsx'
 import WeightHeroCard from '@domains/weight/features/weight-overview/WeightHeroCard.jsx'
-import WeightMetricGrid from '@domains/weight/features/weight-overview/WeightMetricGrid.jsx'
 import WeightMilestoneRoadmapCard from '@domains/weight/features/weight-overview/WeightMilestoneRoadmapCard.jsx'
 import WeightProgressPhotoCtaCard from '@domains/weight/features/photos/WeightProgressPhotoCtaCard.jsx'
 import BodyAnalysisCtaBanner from '@domains/weight/features/body-analysis/BodyAnalysisCtaBanner.jsx'
@@ -37,23 +40,52 @@ import WeightHistoryList from '@domains/weight/features/weight-history/WeightHis
 export default function WeightTrendView() {
   const nav = useNavigate()
   const S = useStore(s => s.S)
+  const isAdmin = useStore(s => Boolean(s.user?.admin || s.user?.isLocalAdmin))
   const update = useStore(s => s.update)
   const toast = useUI(s => s.toast)
   const isFa = isFaLang()
   const unit = S?.unit || 'kg'
   const displayUnit = isFa ? (unit === 'kg' ? 'ک‌گ' : unit) : unit
-  const list = S?.bodyweight || []
+  const records = S?.bodyweight
+  const list = useMemo(() => (records || [])
+    .filter(entry => /^\d{4}-\d{2}-\d{2}$/.test(entry?.d) && Number.isFinite(Number(entry.w)) && Number(entry.w) > 0)
+    .sort((a, b) => a.d.localeCompare(b.d)), [records])
   const hasData = list.length > 0
   const hasBiometrics = Boolean(
     (Number(S?.profile?.weightKg) || Number(list[list.length - 1]?.w)) && Number(S?.profile?.heightCm)
   )
-  const targetW = S?.targetW ? Number(S.targetW) : null
+  const target = Number(S?.targetW)
+  const targetW = Number.isFinite(target) && target > 0 ? target : null
   const today = todayISO()
+  const comparison = useMemo(() => recentWeightComparison(list, today), [list, today])
 
   const [showInfoDialog, setShowInfoDialog] = useState(false)
   const [showPhotoModal, setShowPhotoModal] = useState(false)
   const [photoModalPose, setPhotoModalPose] = useState('front')
   const [range, setRange] = useState(90)
+  const [activeTab, setActiveTab] = useState('weight')
+  const tabs = [
+    { id: 'weight', label: isFa ? 'هدف و سابقه' : 'Goal & history' },
+    { id: 'body', label: isFa ? 'تحلیل بدن' : 'Body analysis' },
+    { id: 'progress', label: isFa ? 'پیشرفت' : 'Progress' },
+  ]
+
+  const handleTabKey = (event, index) => {
+    const rtl = getComputedStyle(event.currentTarget).direction === 'rtl'
+    let nextIndex
+    switch (event.key) {
+      case 'ArrowRight': nextIndex = index + (rtl ? -1 : 1); break
+      case 'ArrowLeft': nextIndex = index + (rtl ? 1 : -1); break
+      case 'Home': nextIndex = 0; break
+      case 'End': nextIndex = tabs.length - 1; break
+      default: return
+    }
+
+    event.preventDefault()
+    const next = (nextIndex + tabs.length) % tabs.length
+    setActiveTab(tabs[next].id)
+    event.currentTarget.parentElement.children[next].focus()
+  }
   const share = useShareCard()
 
   const { pick, busy: pickerBusy } = useMediaPicker()
@@ -108,7 +140,7 @@ export default function WeightTrendView() {
 
   // Distance to goal
   const goalDelta = targetW && latest ? Math.round((latest.w - targetW) * 10) / 10 : null
-  const goalProgressPct = targetW && first && first.w !== targetW
+  const goalProgressPct = targetW && first && Number(first.w) !== targetW
     ? Math.min(100, Math.max(0, Math.round(((first.w - latest.w) / (first.w - targetW)) * 100)))
     : null
 
@@ -123,20 +155,16 @@ export default function WeightTrendView() {
 
   // Filtered dataset according to active timeframe
   const filteredList = useMemo(() => {
-    if (range === 'all' || range >= 9999) return list
-    const cutoff = Date.now() - range * 86400000
-    const filtered = list.filter(b => {
-      const ts = b.t || new Date(b.d + 'T12:00:00').getTime()
-      return ts >= cutoff
-    })
-    return filtered.length > 0 ? filtered : list
-  }, [list, range])
+    const cutoff = new Date(today + 'T12:00:00')
+    cutoff.setDate(cutoff.getDate() - range + 1)
+    return list.filter(entry => entry.d <= today && new Date(entry.d + 'T12:00:00') >= cutoff)
+  }, [list, range, today])
 
   // Chart data points
   const chartPoints = useMemo(() => {
     if (!filteredList.length) return []
     const pts = filteredList.map(b => ({
-      t: b.t || new Date(b.d + 'T12:00:00').getTime(),
+      t: new Date(b.d + 'T12:00:00').getTime(),
       y: Number(b.w),
       d: b.d,
       note: `${isFa ? toPersianDigits(fmtNum(b.w)) : fmtNum(b.w)} ${displayUnit}`,
@@ -180,17 +208,14 @@ export default function WeightTrendView() {
   }, [weeks])
 
   return (
-    <div className="narrow pb-12">
-      {/* 1. Page Header with Back & Share Dialogs */}
+    <div className="narrow weight-detail">
+
       <PageHeader
-        title={isFa ? 'روند و تغییرات وزن بدن' : t('Body weight')}
-        subtitle={isFa
-          ? 'پایش نوسانات وزنی، میانگین متحرک هفتگی و ترکیب بدنی'
-          : t('Track weight changes and weekly averages')}
+        title={isFa ? 'وزن و روند تغییرات' : t('Body weight')}
         icon="scale"
         iconColor="peach"
         onBack={() => (window.history.length > 1 ? nav(-1) : nav('/stats'))}
-        onShare={() => share.open(buildWeightShareCard({
+        onShare={chartPoints.length ? () => share.open(buildWeightShareCard({
           isFa,
           unit: displayUnit,
           points: chartPoints,
@@ -202,113 +227,161 @@ export default function WeightTrendView() {
           goalDelta,
           goalProgressPct,
           weighIns: list.length,
-        }))}
+        })) : undefined}
         shareTitle={isFa ? 'اشتراک‌گذاری کارنامه وزن' : 'Share weight trend'}
         onInfo={() => setShowInfoDialog(true)}
         infoTitle={isFa ? 'راهنمای علمی وزن و متابولیسم' : 'Weight science guide'}
       />
 
-      {/* 2. Hero Interactive Card with 3D Scale Visual */}
       <WeightHeroCard
         latest={latest}
         prev={prev}
-        targetW={targetW}
         displayUnit={displayUnit}
         isFa={isFa}
         isLoggedToday={isLoggedToday}
-        goalDelta={goalDelta}
-        goalProgressPct={goalProgressPct}
-        rateAnalysis={rateAnalysis}
+        reminder={S?.customReminders?.find(item => item.id === 'weight-checkin')}
+        update={update}
       />
 
-      {/* 3. Key Metric Grid with 30-Day Trend */}
-      <WeightMetricGrid
-        list={list}
-        latest={latest}
-        isLoggedToday={isLoggedToday}
-        latestWeekAvg={latestWeekAvg}
-        weekDelta={weekDelta}
-        displayUnit={displayUnit}
-        isFa={isFa}
-        targetW={targetW}
-      />
-
-      {/* 4. Interactive Long-Term Curve Chart (90d, 6m, 1y) */}
-      <WeightChartSection
-        chartPoints={chartPoints}
-        targetW={targetW}
-        range={range}
-        setRange={setRange}
-        displayUnit={displayUnit}
-        isFa={isFa}
-        goalProgressPct={goalProgressPct}
-      />
-
-      {/* 5. Scientific Insight Banner */}
       {hasData && (
-        <WeightScienceInsightBanner
+        <WeightChartSection
+          chartPoints={chartPoints}
+          comparison={comparison}
           targetW={targetW}
-          goalDelta={goalDelta}
-          rateAnalysis={rateAnalysis}
+          range={range}
+          setRange={setRange}
           displayUnit={displayUnit}
           isFa={isFa}
         />
       )}
 
-      {/* 6. Milestones & Progress Roadmap Card */}
-      <WeightMilestoneRoadmapCard />
+      <div className="weight-detail-tabs" role="tablist" aria-label={isFa ? 'بخش‌های وزن' : 'Weight sections'}>
+        {tabs.map(({ id, label }, index) => (
+          <button
+            key={id}
+            type="button"
+            role="tab"
+            id={`weight-tab-${id}`}
+            aria-controls={`weight-panel-${id}`}
+            aria-selected={activeTab === id}
+            tabIndex={activeTab === id ? 0 : -1}
+            onClick={() => setActiveTab(id)}
+            onKeyDown={event => handleTabKey(event, index)}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
 
-      {/* 7. Visual Progress Photo CTA with Dynamic Recommendation */}
-      <WeightProgressPhotoCtaCard
-        S={S}
-        isFa={isFa}
-        onOpenUpload={pose => {
-          setPhotoModalPose(pose || 'front')
-          setShowPhotoModal(true)
-        }}
-      />
+      <section role="tabpanel" id="weight-panel-weight" aria-labelledby="weight-tab-weight" hidden={activeTab !== 'weight'}>
+        {activeTab === 'weight' && (
+          <div className="weight-detail-panel">
+            <section className="card card-energy text-start" aria-labelledby="weight-goal-title">
+              <div className="flex items-center justify-between gap-3">
+                <div className="weight-detail-heading">
+                  <CardIcon name="target" tone="peach" size="md" />
+                  <div className="min-w-0">
+                    <h2 id="weight-goal-title">{isFa ? 'هدف وزن' : 'Weight goal'}</h2>
+                    <p>
+                      {targetW != null
+                        ? `${isFa ? toPersianDigits(fmtNum(targetW)) : fmtNum(targetW)} ${displayUnit}`
+                        : (isFa ? 'وزن هدف خود را مشخص کنید.' : 'Set a target weight.')}
+                    </p>
+                  </div>
+                </div>
+                <button type="button" className="weight-detail-secondary shrink-0 text-xs font-bold" onClick={() => goalSheet()}>
+                  {targetW != null ? (isFa ? 'ویرایش هدف' : 'Edit goal') : (isFa ? 'تعیین هدف' : 'Set goal')}
+                </button>
+              </div>
+              {goalProgressPct != null && (
+                <progress className="mt-3 block w-full accent-[var(--weight-accent)]" value={goalProgressPct} max={100}
+                  aria-label={isFa ? 'پیشرفت تا وزن هدف' : 'Progress toward target weight'} />
+              )}
+              <WeightGoalSummary first={first?.w} current={comparison.current} target={targetW}
+                unit={unit} displayUnit={displayUnit} marginKg={S?.weightGoalMarginKg} isFa={isFa}
+                onMarginChange={value => update(state => { state.weightGoalMarginKg = value })} />
+            </section>
 
-      {/* 8. Encouraging CTA Banner for Profile Completion & Exclusive Report */}
-      {!S?.profile?.fullAnalysisDone && (
-        <BodyAnalysisCtaBanner
-          S={S}
-          update={update}
-          latestWeight={latest}
-          isFa={isFa}
-        />
-      )}
+            <WeightHistoryList
+              weeks={weeks}
+              displayUnit={displayUnit}
+              isFa={isFa}
+              onConfirmDelete={confirmDelete}
+            />
+          </div>
+        )}
+      </section>
 
-      {/* 9. Comprehensive Body & Physiology Analysis Report */}
-      {hasBiometrics && (
-        <BodyAnalysisReportCard
-          S={S}
-          update={update}
-          latestWeight={latest}
-          isFa={isFa}
-          rateAnalysis={rateAnalysis}
-        />
-      )}
+      <section role="tabpanel" id="weight-panel-body" aria-labelledby="weight-tab-body" hidden={activeTab !== 'body'}>
+        {activeTab === 'body' && (
+          <div className="weight-detail-panel">
+            <WeightScaleMetrics date={today} isFa={isFa} isAdmin={isAdmin} unit={unit} />
 
-      {/* 10. Achievement Badges */}
-      {weightBadgeScopes.length > 0 && (
-        <div className="mb-4">
-          <AchievementBadgesCard
-            title={isFa ? 'نشان‌های وزن و ترکیب بدنی' : 'Weight & Body Badges'}
-            scopes={weightBadgeScopes}
-            accent="#F97316"
-            unitLabel={isFa ? 'نشان' : 'Badge'}
-          />
-        </div>
-      )}
+            {!S?.profile?.fullAnalysisDone && (
+              <BodyAnalysisCtaBanner
+                S={S}
+                update={update}
+                latestWeight={latest}
+                isFa={isFa}
+              />
+            )}
 
-      {/* 11. Weekly Grouped Weigh-ins List */}
-      <WeightHistoryList
-        weeks={weeks}
-        displayUnit={displayUnit}
-        isFa={isFa}
-        onConfirmDelete={confirmDelete}
-        targetW={targetW}
-      />
+            {(hasBiometrics || S?.profile?.fullAnalysisDone) && (
+              <BodyAnalysisReportCard
+                S={S}
+                update={update}
+                latestWeight={latest}
+                isFa={isFa}
+                rateAnalysis={rateAnalysis}
+              />
+            )}
+
+            {hasData && (
+              <WeightScienceInsightBanner
+                targetW={targetW}
+                goalDelta={goalDelta}
+                rateAnalysis={rateAnalysis}
+                displayUnit={displayUnit}
+                isFa={isFa}
+              />
+            )}
+          </div>
+        )}
+      </section>
+
+      <section role="tabpanel" id="weight-panel-progress" aria-labelledby="weight-tab-progress" hidden={activeTab !== 'progress'}>
+        {activeTab === 'progress' && (
+          <div className="weight-detail-panel">
+            {targetW != null && hasData && <WeightMilestoneRoadmapCard />}
+
+            <WeightProgressComparison state={S} list={list} displayUnit={displayUnit} isFa={isFa}
+              onOpenMeasurements={() => nav('/measurements')} />
+
+            <WeightProgressPhotoCtaCard
+              S={S}
+              isFa={isFa}
+              onOpenUpload={pose => {
+                setPhotoModalPose(pose || 'front')
+                setShowPhotoModal(true)
+              }}
+            />
+
+            {weightBadgeScopes.length > 0 && (
+              <div className="mb-4">
+                <AchievementBadgesCard
+                  title={isFa ? 'نشان‌های وزن و ترکیب بدنی' : 'Weight & Body Badges'}
+                  scopes={weightBadgeScopes}
+                  accent="#f97316"
+                  className="card-energy"
+                  headerIcon={<CardIcon name="trophy" tone="peach" size="md" />}
+                  subtitle={isFa ? 'دستاوردهای ثبت وزن و پایش بدن' : 'Achievements for tracking weight and body measurements'}
+                  unitLabel={isFa ? 'نشان' : 'Badge'}
+                />
+              </div>
+            )}
+          </div>
+        )}
+      </section>
 
       {/* Share Studio */}
       <ShareCardStudio {...share.studioProps} />

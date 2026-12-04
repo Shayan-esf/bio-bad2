@@ -1,7 +1,7 @@
 import Icon from '@shared/ui/Icon.jsx'
-import { Media, hasWorkoutMedia } from '@domains/media/index.js'
 import { Button } from '@shared/ui/controls.jsx'
 import { useId } from 'react'
+import WorkoutExerciseMedia from './WorkoutExerciseMedia.jsx'
 import ExerciseNotes from '../exercise-block/ExerciseNotes.jsx'
 import { setNumberAt } from '../../lib/workout-set-ops.js'
 import { exOr, betterWeight } from '../../../exercises/lib/exercises.js'
@@ -31,7 +31,7 @@ import { headerBlock, tagsRow, planLine, refLine, guidanceRow, setActionsRow, vi
  * lib/workout-block-menus.js, all handed to the render helpers of components/exercise-block/ as
  * one `ctx`. Those helpers hold the markup, moved verbatim.
  */
-export function ExerciseBlock({ entryIdx, compact, dense, editing, onToggle, onToggleSide, onField, onAddSet, onRemoveSet, onAddWarmup, onRemoveSetAt, onCopySetAt, onStartTimed, onPairPrev, onPairNext, onSetRowRef, onProgressionSettings, onRest, onNoProg, routineUpdate, onSwap, onMoveUp, onMoveDown, canMoveUp, canMoveDown, onRemoveExercise, busy }) {
+export function ExerciseBlock({ entryIdx, compact, dense, editing, highlightSet, onToggle, onToggleSide, onField, onAddSet, onRemoveSet, onAddWarmup, onRemoveSetAt, onCopySetAt, onStartTimed, onPairPrev, onPairNext, onSetRowRef, onProgressionSettings, onRest, onNoProg, routineUpdate, onSwap, onMoveUp, onMoveDown, canMoveUp, canMoveDown, onRemoveExercise, busy }) {
   const S = useStore(s => s.S)
   const update = useStore(s => s.update)
   const working = useUI(s => s.work)
@@ -41,8 +41,8 @@ export function ExerciseBlock({ entryIdx, compact, dense, editing, onToggle, onT
   const optsId = useId()
   const entry = S.active.entries[entryIdx]
   const ex = exOr(entry.id)
-  const { visionModalOpen, setVisionModalOpen, visionRule, activeSetIdx, handleVisionSetComplete } = useVisionSetLog({ S, entry, entryIdx, ex, onField, onToggle })
-  const thumb = !dense && S.gifSize === 'mini' && hasWorkoutMedia(ex)
+  const { visionModalOpen, setVisionModalOpen, visionRule, activeSetIdx, handleVisionSetComplete } =
+    useVisionSetLog({ entry, entryIdx, ex, singleSet: compact, onField, onToggle })
   const mode = modeOf({ ...(entry.target || {}), id: entry.id })
   const cardio = mode === 'cardio'
   const timed = mode === 'time'
@@ -130,18 +130,19 @@ export function ExerciseBlock({ entryIdx, compact, dense, editing, onToggle, onT
   // button, and every set's own menu sits on its number (both in lib/workout-block-menus.js).
   const openMore = () => openMoreSheet(ctx)
   const openSetMenu = (s, i) => openSetMenuSheet(s, i, ctx)
-  const ctx = { S, update, entry, entryIdx, ex, cfg, mode, cardio, timed, dense, compact, thumb, editing, busy,
+  const isCurrent = highlightSet ?? entryIdx === (S.active.cur ?? 0)
+  const ctx = { S, update, entry, entryIdx, ex, cfg, mode, cardio, timed, dense, compact, editing, busy,
     H, last, meaning, best, plan, guidance, planned, speedUnit, wc,
     col1, col2, col3, loadStep, stepLoad, perSide, plateLoading, loadSummary, loadSeq, loadLine,
     setPhaseAt, toggleFailureAt, addDropRow, addBurstRow, setSide, removeDrop, removeCluster, setDropField, setClusterField,
     bump, sideBump, pickEffort, pickSideEffort, setNumOf, sideTagOf, failMark, failSay, swipeOn, swipeHint, setFlash, working, restEnds, optsId,
-    visionModalOpen, setVisionModalOpen, visionRule, activeSetIdx, handleVisionSetComplete, openMore, openSetMenu,
+    visionModalOpen, setVisionModalOpen, visionRule, activeSetIdx, handleVisionSetComplete,
+    visionSingleSet: compact, visionRestSec: entry.target?.restSec ?? S.restSec, openMore, openSetMenu,
+    nextSetIdx: !editing && isCurrent ? entry.sets.findIndex(s => !s.done) : -1,
     onToggle, onToggleSide, onField, onAddSet, onRemoveSet, onAddWarmup, onRemoveSetAt, onCopySetAt, onStartTimed, onPairPrev, onPairNext, onSetRowRef,
     onProgressionSettings, onRest, onNoProg, routineUpdate, onSwap, onMoveUp, onMoveDown, canMoveUp, canMoveDown, onRemoveExercise }
   return <>
-    {/* Animations set to Small: a thumbnail beside the name instead of a strip above it, so the
-        first set is on screen without scrolling; a tap opens the movement's own details. */}
-    {!dense && !thumb && <Media ex={ex} key={entry.id} compact={compact} minimizable />}
+    <WorkoutExerciseMedia key={entry.id} ex={ex} size={S.gifSize} compact={compact || dense} />
     {headerBlock(ctx)}
     {/* Kept out of progression: by hand for this session (the ⋯ menu, with its undo right here),
         or by a deload or rehab routine, which owns that choice and offers no undo. On in every
@@ -159,14 +160,12 @@ export function ExerciseBlock({ entryIdx, compact, dense, editing, onToggle, onT
     {/* compact view drops everything from here to the sets card — it is all still on the ⋯ menu
         (note, details, history, bar weight, progression) or is display-only (tags, "last time"). */}
     {!dense && <>
-    {tagsRow(ctx)}
     {/* Collapsible Notes: single preview row when multiple notes exist, expandable on tap */}
     <ExerciseNotes cfgNote={cfg.note} standingNote={standingNote} pinnedNote={pinnedNote} entryNote={entry.note} />
     {planLine(ctx)}
     {refLine(ctx)}
-    {guidanceRow(ctx)}
     </>}
-    <div className="card" style={{ marginTop: 10, marginBottom: 0 }}>
+    <div className="card workout-set-card">
       {/* the header carries the same eff3/timed sizing as the rows, or the labels drift off their
           columns; over L/R rows it also has to skip the side badge that sits in front of the weight cell */}
       <div className={'sethead' + (col3 ? ' eff3' : '') + (timed ? ' timed' : '') + (perSide ? ' per-side' : '') + (wc.steppers ? '' : ' plain')}><span className="n-sp" /><span className="w-sp">{col1.hd}</span>{col2 && <span className="r-sp">{col2.hd}</span>}{col3 && <span className={col3.eff ? 'eff-sp' : 'r-sp'}>{col3.hd}</span>}{timed && <span className="ck-sp" />}<span className="ck-sp" /></div>
@@ -174,6 +173,10 @@ export function ExerciseBlock({ entryIdx, compact, dense, editing, onToggle, onT
       {setSlots(ctx)}
       {setActionsRow(ctx)}
     </div>
+    {!dense && <div className="workout-exercise-context">
+      {tagsRow(ctx)}
+      {guidanceRow(ctx)}
+    </div>}
     {visionModal(ctx)}
   </>
 }

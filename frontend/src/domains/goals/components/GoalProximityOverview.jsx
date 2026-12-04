@@ -108,7 +108,7 @@ export default function GoalProximityOverview({ onSelectTab }) {
         aria-expanded={expanded}
       >
         <div className="flex items-center gap-2.5 min-w-0">
-          <div className="w-8 h-8 rounded-xl bg-amber-500/10 dark:bg-amber-400/15 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
+          <div className="w-8 h-8 rounded-xl bg-blue-500/10 dark:bg-blue-400/15 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0">
             <Icon name="chart" size={16} />
           </div>
           <div>
@@ -116,7 +116,7 @@ export default function GoalProximityOverview({ onSelectTab }) {
               <h3 className="text-xs font-black text-[var(--label)] leading-tight">
                 میزان نزدیکی به اهداف
               </h3>
-              <span className="text-[10px] font-black px-1.5 py-0.5 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300 tabular-nums">
+              <span className="text-[10px] font-black px-1.5 py-0.5 rounded-full bg-blue-500/15 text-blue-700 dark:text-blue-300 tabular-nums">
                 {toPersianDigits(overallAvgPct)}٪ کلی
               </span>
             </div>
@@ -142,14 +142,14 @@ export default function GoalProximityOverview({ onSelectTab }) {
               onClick={() => onSelectTab?.('macro')}
               role="button"
               tabIndex={0}
-              className="p-2.5 rounded-xl bg-[var(--surface)] border border-black/5 dark:border-white/5 flex flex-col gap-1.5 cursor-pointer active:scale-[0.99] hover:border-amber-500/30 transition-all"
+              className="p-2.5 rounded-xl bg-[var(--surface)] border border-black/5 dark:border-white/5 flex flex-col gap-1.5 cursor-pointer active:scale-[0.99] hover:border-blue-500/30 transition-all"
             >
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-1.5 text-xs font-bold text-[var(--label)]">
-                  <Icon name="scale" size={13} className="text-amber-500 shrink-0" />
+                  <Icon name="scale" size={13} className="text-blue-500 shrink-0" />
                   <span>وزن و ترکیب بدنی</span>
                 </div>
-                <span className="text-[11px] font-black text-amber-600 dark:text-amber-400 tabular-nums">
+                <span className="text-[11px] font-black text-blue-600 dark:text-blue-400 tabular-nums">
                   {toPersianDigits(weightPct)}٪
                 </span>
               </div>
@@ -166,7 +166,7 @@ export default function GoalProximityOverview({ onSelectTab }) {
               {/* Progress Bar */}
               <div className="h-1.5 w-full rounded-full overflow-hidden bg-black/[0.06] dark:bg-white/10">
                 <div
-                  className="h-full rounded-full bg-gradient-to-l from-amber-500 to-orange-500 transition-all duration-500"
+                  className="h-full rounded-full bg-gradient-to-l from-blue-500 to-orange-500 transition-all duration-500"
                   style={{ width: `${Math.max(3, Math.min(100, weightPct))}%` }}
                 />
               </div>
@@ -185,14 +185,14 @@ export default function GoalProximityOverview({ onSelectTab }) {
               onClick={() => onSelectTab?.('habits')}
               role="button"
               tabIndex={0}
-              className="p-2.5 rounded-xl bg-[var(--surface)] border border-black/5 dark:border-white/5 flex flex-col gap-1.5 cursor-pointer active:scale-[0.99] hover:border-purple-500/30 transition-all"
+              className="p-2.5 rounded-xl bg-[var(--surface)] border border-black/5 dark:border-white/5 flex flex-col gap-1.5 cursor-pointer active:scale-[0.99] hover:border-blue-500/30 transition-all"
             >
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-1.5 text-xs font-bold text-[var(--label)]">
-                  <Icon name="dumbbell" size={13} className="text-purple-500 shrink-0" />
+                  <Icon name="dumbbell" size={13} className="text-blue-500 shrink-0" />
                   <span>تعهد تمرینات هفته</span>
                 </div>
-                <span className="text-[11px] font-black text-purple-600 dark:text-purple-400 tabular-nums">
+                <span className="text-[11px] font-black text-blue-600 dark:text-blue-400 tabular-nums">
                   {toPersianDigits(workoutPct)}٪
                 </span>
               </div>
@@ -208,7 +208,7 @@ export default function GoalProximityOverview({ onSelectTab }) {
 
               <div className="h-1.5 w-full rounded-full overflow-hidden bg-black/[0.06] dark:bg-white/10">
                 <div
-                  className="h-full rounded-full bg-gradient-to-l from-purple-500 to-indigo-500 transition-all duration-500"
+                  className="h-full rounded-full bg-gradient-to-l from-blue-500 to-blue-500 transition-all duration-500"
                   style={{ width: `${Math.max(3, Math.min(100, workoutPct))}%` }}
                 />
               </div>
@@ -225,14 +225,14 @@ export default function GoalProximityOverview({ onSelectTab }) {
               onClick={() => onSelectTab?.('habits')}
               role="button"
               tabIndex={0}
-              className="p-2.5 rounded-xl bg-[var(--surface)] border border-black/5 dark:border-white/5 flex flex-col gap-1.5 cursor-pointer active:scale-[0.99] hover:border-amber-500/30 transition-all"
+              className="p-2.5 rounded-xl bg-[var(--surface)] border border-black/5 dark:border-white/5 flex flex-col gap-1.5 cursor-pointer active:scale-[0.99] hover:border-blue-500/30 transition-all"
             >
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-1.5 text-xs font-bold text-[var(--label)]">
-                  <Icon name="flame" size={13} className="text-amber-500 shrink-0" />
+                  <Icon name="flame" size={13} className="text-blue-500 shrink-0" />
                   <span>کالری روزانه</span>
                 </div>
-                <span className="text-[11px] font-black text-amber-600 dark:text-amber-400 tabular-nums">
+                <span className="text-[11px] font-black text-blue-600 dark:text-blue-400 tabular-nums">
                   {toPersianDigits(calPillar?.pct || 0)}٪
                 </span>
               </div>
@@ -248,7 +248,7 @@ export default function GoalProximityOverview({ onSelectTab }) {
 
               <div className="h-1.5 w-full rounded-full overflow-hidden bg-black/[0.06] dark:bg-white/10">
                 <div
-                  className="h-full rounded-full bg-gradient-to-l from-amber-500 to-yellow-500 transition-all duration-500"
+                  className="h-full rounded-full bg-gradient-to-l from-blue-500 to-yellow-500 transition-all duration-500"
                   style={{ width: `${Math.max(3, Math.min(100, calPillar?.pct || 0))}%` }}
                 />
               </div>
@@ -305,14 +305,14 @@ export default function GoalProximityOverview({ onSelectTab }) {
               onClick={() => onSelectTab?.('habits')}
               role="button"
               tabIndex={0}
-              className="p-2.5 rounded-xl bg-[var(--surface)] border border-black/5 dark:border-white/5 flex flex-col gap-1.5 cursor-pointer active:scale-[0.99] hover:border-sky-500/30 transition-all"
+              className="p-2.5 rounded-xl bg-[var(--surface)] border border-black/5 dark:border-white/5 flex flex-col gap-1.5 cursor-pointer active:scale-[0.99] hover:border-blue-500/30 transition-all"
             >
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-1.5 text-xs font-bold text-[var(--label)]">
-                  <Icon name="droplet" size={13} className="text-sky-500 shrink-0" />
+                  <Icon name="droplet" size={13} className="text-blue-500 shrink-0" />
                   <span>هیدراتاسیون و آب</span>
                 </div>
-                <span className="text-[11px] font-black text-sky-600 dark:text-sky-400 tabular-nums">
+                <span className="text-[11px] font-black text-blue-600 dark:text-blue-400 tabular-nums">
                   {toPersianDigits(waterPillar?.pct || 0)}٪
                 </span>
               </div>
@@ -328,7 +328,7 @@ export default function GoalProximityOverview({ onSelectTab }) {
 
               <div className="h-1.5 w-full rounded-full overflow-hidden bg-black/[0.06] dark:bg-white/10">
                 <div
-                  className="h-full rounded-full bg-gradient-to-l from-sky-500 to-blue-500 transition-all duration-500"
+                  className="h-full rounded-full bg-gradient-to-l from-blue-500 to-blue-600 transition-all duration-500"
                   style={{ width: `${Math.max(3, Math.min(100, waterPillar?.pct || 0))}%` }}
                 />
               </div>

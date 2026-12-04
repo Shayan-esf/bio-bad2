@@ -183,16 +183,16 @@ export default function WeightProgressPhotoCtaCard({
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.3 }}
-      className="card card-mint mb-4"
+      className="card card-energy mb-4"
     >
       <div className="flex items-start gap-3">
-        <CardIcon name="camera" tone="mint" size="sm" className="mt-0.5" />
+        <CardIcon name="camera" tone="peach" size="md" />
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2 flex-wrap">
             <h3 className="text-[13.5px] font-black text-[var(--label)] m-0 leading-tight">
               {isFa ? 'پایش تصویری تغییرات بدنی' : 'Visual Progress Photo'}
             </h3>
-            <span className="inline-flex items-center gap-1 text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-[var(--status-good-bg)] text-[var(--status-good-text)] whitespace-nowrap">
+            <span className="inline-flex items-center gap-1 text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-[var(--weight-tint)] text-[var(--weight-accent)] whitespace-nowrap">
               <Icon name={recommendation.icon} size={11} />
               <span>{isFa ? `پیشنهاد: ${recommendation.label}` : `Suggested: ${recommendation.label}`}</span>
             </span>

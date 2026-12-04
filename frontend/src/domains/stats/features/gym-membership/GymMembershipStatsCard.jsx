@@ -1,3 +1,4 @@
+import { CardOpenButton } from '@shared/ui';
 import { useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { baseLang, getLang, t } from '@shared/lib/i18n/i18n.js'
@@ -29,28 +30,27 @@ export default function GymMembershipStatsCard({ S, nav: navProp }) {
 
   if (!stats.hasMembership) {
     return (
-      <div className="card purple card-spec">
-        <div className="flex items-center gap-2.5">
-          <CardIcon name="trophy" tone="purple" size="md" />
+      <div className="card blue card-spec">
+        <div className="flex items-center gap-3">
+          <CardIcon name="trophy" tone="blue" size="md" />
           <div className="min-w-0">
-            <h2 className="card-spec-title m-0">{isFa ? 'عضویت باشگاه' : 'Gym Membership'}</h2>
-            <p className="m-0 text-xs text-[var(--label-2)]">
+            <h2 className="card-spec-title" style={{ margin: 0 }}>{isFa ? 'عضویت باشگاه' : 'Gym Membership'}</h2>
+            <div className="card-spec-sub">
               {isFa ? 'هنوز اشتراکی ثبت نشده است.' : 'No membership has been added yet.'}
-            </p>
+            </div>
           </div>
         </div>
         <button
           type="button"
-          className="mt-3 inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-xl bg-violet-600 px-3 text-xs font-bold text-white focus-visible:outline-2 focus-visible:outline-offset-2"
+          className="mt-3 inline-flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 text-sm font-bold text-white transition-colors hover:bg-blue-700 focus-visible:outline-2 focus-visible:outline-offset-2"
           onClick={openMembership}
         >
-          <Icon name="plus" size={14} />
+          <Icon name="plus" size={16} />
           {isFa ? 'ثبت کارت باشگاه' : 'Add gym pass'}
         </button>
       </div>
     )
   }
-
   const { membership } = stats
   const { unlockedCount, totalCount } = badgesResult
   const statusColor = stats.isExpired ? 'var(--red)' : stats.isExpiringSoon ? 'var(--amber)' : 'var(--green)'
@@ -103,15 +103,7 @@ export default function GymMembershipStatsCard({ S, nav: navProp }) {
             </div>
           </div>
         </div>
-        <button
-          type="button"
-          className="card-circle-open-btn"
-          onClick={openMembership}
-          aria-label={t('Open')}
-        >
-          <span className="sr-only">{t('Open')}</span>
-          <Icon name={isFa ? 'chevronLeft' : 'chevronRight'} />
-        </button>
+        <CardOpenButton label={t("Open")} onClick={openMembership} />
       </div>
 
       <div className="mt-3 rounded-xl bg-[var(--surface-2)] p-3">
@@ -160,3 +152,13 @@ export default function GymMembershipStatsCard({ S, nav: navProp }) {
     </div>
   )
 }
+
+
+
+
+
+
+
+
+
+

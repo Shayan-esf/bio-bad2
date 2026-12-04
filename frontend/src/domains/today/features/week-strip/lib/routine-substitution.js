@@ -48,6 +48,21 @@ export function workoutMatchesRoutine(w, pr) {
   return pNorm === wNorm || wNorm.includes(pNorm) || pNorm.includes(wNorm)
 }
 
+/** Returns the workout that completed a routine anywhere in the same plan week. */
+export function completedRoutineWorkoutInWeek(S, routine, iso, wkStart = null) {
+  if (!S || !routine || !iso) return null
+  const ws = baseLang(getLang()) === 'fa' && S?.weekStart !== 0 ? SATURDAY : weekStartOf(S)
+  const start = wkStart ? new Date(wkStart) : startOfWeek(iso, ws)
+  const end = new Date(start)
+  end.setDate(start.getDate() + 6)
+  const startIso = isoOf(start)
+  const endIso = isoOf(end)
+  return (S.workouts || []).find(w => {
+    const day = workoutDay(w)
+    return day >= startIso && day <= endIso && workoutMatchesRoutine(w, routine)
+  }) || null
+}
+
 /**
  * Format an ISO date (e.g. "2026-11-03") into human readable date: "سه‌شنبه ۱۲ آبان"
  */

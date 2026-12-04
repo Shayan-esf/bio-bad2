@@ -1,4 +1,5 @@
-import React, { useState, useMemo } from 'react'
+import React, { useId, useState, useMemo } from 'react'
+import { todayISO } from '@shared/lib/i18n/format.js'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import Icon from '@shared/ui/Icon.jsx'
 import { QUICK_FOOD_PRESETS, generateMealFeedback } from '../../lib/glp1/glp1-feedback.js'
@@ -16,6 +17,7 @@ export default function Glp1MealQuickLogModal({
   const [portion, setPortion] = useState('medium') // small | medium | large
   const [customProtein, setCustomProtein] = useState('')
   const [digestion, setDigestion] = useState('comfortable')
+  const titleId = useId()
 
   const portionMultipliers = {
     small: 0.7,
@@ -30,8 +32,7 @@ export default function Glp1MealQuickLogModal({
     }
     // Match preset if exists in description
     const matched = QUICK_FOOD_PRESETS.find(p => description.includes(p.nameFa.split(' ')[0]))
-    const base = matched ? matched.defaultProtein : 20
-    return Math.round(base * (portionMultipliers[portion] || 1.0))
+    return matched ? Math.round(matched.defaultProtein * (portionMultipliers[portion] || 1.0)) : null
   }, [description, customProtein, portion])
 
   // Real-time nutritionist feedback
@@ -48,21 +49,23 @@ export default function Glp1MealQuickLogModal({
   }, [description, portion, calculatedProtein, phase, symptoms, todayProtein, targetProtein])
 
   if (!isOpen) return null
+  const validProtein = calculatedProtein === null || (Number.isFinite(calculatedProtein) && calculatedProtein >= 0)
+  const showFeedback = description.trim() && validProtein && calculatedProtein !== null && targetProtein > 0
 
   const handleSelectPreset = preset => {
     setDescription(preset.nameFa)
-    setCustomProtein(String(preset.defaultProtein))
+    setCustomProtein('')
   }
 
   const handleSave = () => {
-    if (!description.trim()) return
+    if (!description.trim() || !validProtein) return
     onSave?.({
       description: description.trim(),
       portion,
       proteinEstimateGrams: calculatedProtein,
       digestionFeeling: digestion,
-      feedback: feedback.nextStepAdviceFa,
-      date: new Date().toISOString().split('T')[0],
+      feedback: showFeedback ? feedback.nextStepAdviceFa : '',
+      date: todayISO(),
     })
     setDescription('')
     setCustomProtein('')
@@ -77,7 +80,9 @@ export default function Glp1MealQuickLogModal({
         if (e.target === e.currentTarget) onClose?.()
       }}
     >
-      <div className="w-full max-w-lg bg-(--surface-1) text-(--label) rounded-3xl border border-(--sep) shadow-2xl p-5 overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+      <div role="dialog" aria-modal="true" aria-labelledby={titleId}
+        onKeyDown={event => { if (event.key === 'Escape') onClose?.() }}
+        className="w-full max-w-lg bg-(--surface-1) text-(--label) rounded-3xl border border-(--sep) shadow-2xl p-4 sm:p-5 max-h-[90dvh] overflow-y-auto overscroll-contain">
         {/* Header */}
         <div className="flex items-center justify-between pb-3 border-b border-(--sep) mb-4">
           <div className="flex items-center gap-2.5">
@@ -85,14 +90,15 @@ export default function Glp1MealQuickLogModal({
               <Icon name="utensils" size={18} />
             </div>
             <div>
-              <h3 className="font-bold text-base text-(--label)">ثبت وعده و همراه تغذیه</h3>
+              <h3 id={titleId} className="font-bold text-base text-(--label)">ثبت وعده و همراه تغذیه</h3>
               <p className="text-[11px] text-(--label-3)">مسیر اختصاصی GLP-1 · توجه به پروتئین و گوارش</p>
             </div>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="w-8 h-8 rounded-full flex items-center justify-center text-(--label-3) hover:bg-(--surface-2) transition-colors"
+            aria-label="بستن"
+            className="size-11 shrink-0 rounded-full flex items-center justify-center text-(--label-2) hover:bg-(--surface-2) transition-colors"
           >
             <Icon name="x" size={16} />
           </button>
@@ -105,6 +111,7 @@ export default function Glp1MealQuickLogModal({
           </label>
           <input
             type="text"
+            aria-label="شرح وعده"
             value={description}
             onChange={e => setDescription(e.target.value)}
             placeholder="مثلاً فیله مرغ با کمی برنج یا شیک پروتئین..."
@@ -132,8 +139,8 @@ export default function Glp1MealQuickLogModal({
 
         {/* Portion Selector */}
         <div className="mb-4">
-          <label className="block text-xs font-semibold text-(--label-2) mb-1.5">
-            حجم خورده‌شده (متناسب با سیری):
+          <label className="block text-xs font-semibold text-(--label-2) mb-2">
+            حجم خورده‌شده (متناسب با سیری)
           </label>
           <div className="grid grid-cols-3 gap-2">
             {[
@@ -145,9 +152,9 @@ export default function Glp1MealQuickLogModal({
                 key={p.id}
                 type="button"
                 onClick={() => setPortion(p.id)}
-                className={`py-2 px-2 text-xs rounded-xl border text-center transition-all ${
+                className={`py-2 px-2 text-xs rounded-xl border text-center transition-colors ${
                   portion === p.id
-                    ? 'border-purple-500 bg-purple-500/15 text-purple-700 dark:text-purple-300 font-bold'
+                    ? 'border-purple-500 bg-purple-500/10 text-purple-700 dark:text-purple-300 font-semibold'
                     : 'border-(--sep) bg-(--surface-2) text-(--label-2)'
                 }`}
               >
@@ -160,58 +167,62 @@ export default function Glp1MealQuickLogModal({
         {/* Protein Calculation */}
         <div className="flex items-center justify-between p-3 rounded-xl bg-(--surface-2) border border-(--sep) mb-4">
           <div>
-            <span className="text-xs font-semibold text-(--label)">پروتئین تخمینی وعده:</span>
-            <p className="text-[10px] text-(--label-3)">برای جلوگیری از تحلیل بافت عضله</p>
+            <span className="text-xs font-semibold text-(--label)">پروتئین تخمینی وعده</span>
+            <p className="text-[11px] text-(--label-2)">مقدار را در صورت نیاز وارد کنید.</p>
           </div>
           <div className="flex items-center gap-2">
             <input
               type="number"
-              value={customProtein !== '' ? customProtein : calculatedProtein}
+              min="0"
+              step="any"
+              aria-label="پروتئین وعده به گرم"
+              value={customProtein !== '' ? customProtein : calculatedProtein ?? ''}
               onChange={e => setCustomProtein(e.target.value)}
-              className="w-16 px-2 py-1 text-center font-mono font-bold text-sm bg-(--surface-1) rounded-lg border border-(--sep)"
+              className="w-16 px-2 py-1 text-center font-mono tabular-nums font-semibold text-sm bg-(--surface-1) rounded-lg border border-(--sep)"
             />
             <span className="text-xs text-(--label-2)">گرم</span>
           </div>
         </div>
 
         {/* Next Step Guidance Preview */}
-        <div
-          className={`p-3.5 rounded-2xl border mb-5 text-start ${
+        {showFeedback && <div
+          className={`p-4 rounded-2xl border mb-5 text-start ${
             feedback.rating === 'needs_protein'
-              ? 'bg-amber-500/10 border-amber-500/25'
-              : 'bg-purple-500/10 border-purple-500/25'
+              ? 'bg-amber-500/5 border-amber-500/25'
+              : 'bg-purple-500/5 border-purple-500/25'
           }`}
         >
-          <div className="flex items-center gap-2 mb-1">
+          <div className="flex items-center gap-2 mb-1.5">
             <span
               className={`w-2 h-2 rounded-full ${
                 feedback.rating === 'needs_protein' ? 'bg-amber-500' : 'bg-purple-500'
               }`}
             />
-            <span className="text-xs font-bold text-(--label)">راهنمایی برای قدم بعدی:</span>
+            <span className="text-xs font-semibold text-(--label)">راهنمایی برای قدم بعدی</span>
           </div>
           <p className="text-xs text-(--label-2) leading-relaxed mb-2">{feedback.messageFa}</p>
-          <div className="text-[11px] font-medium text-purple-800 dark:text-purple-300 bg-purple-500/15 p-2 rounded-xl">
-            👉 {feedback.nextStepAdviceFa}
+          <div className="flex items-start gap-2 text-[11px] font-medium text-purple-800 dark:text-purple-300 bg-purple-500/10 p-2.5 rounded-xl">
+            <Icon name="info" size={14} className="shrink-0 mt-0.5" />
+            <span>{feedback.nextStepAdviceFa}</span>
           </div>
-        </div>
+        </div>}
 
         {/* Action Buttons */}
-        <div className="flex items-center justify-end gap-2.5">
+        <div className="flex items-center justify-end gap-3">
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2 text-xs font-semibold text-(--label-2) hover:text-(--label) transition-colors"
+            className="px-4 py-2 text-xs font-medium text-(--label-2) hover:text-(--label) transition-colors"
           >
             انصراف
           </button>
           <button
             type="button"
             onClick={handleSave}
-            disabled={!description.trim()}
-            className="px-5 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs shadow-sm disabled:opacity-50 disabled:cursor-not-allowed transition-all"
+            disabled={!description.trim() || !validProtein}
+            className="min-h-11 px-5 py-2.5 rounded-xl bg-violet-700 hover:bg-violet-800 text-white font-semibold text-xs disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
           >
-            ثبت وعده و ذخیره بازخورد
+            ثبت وعده
           </button>
         </div>
       </div>

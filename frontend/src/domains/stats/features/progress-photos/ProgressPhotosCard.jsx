@@ -1,3 +1,4 @@
+import { CardOpenButton } from '@shared/ui';
 import { useMemo } from 'react'
 import { workoutMediaOf } from '../../../media/lib/media-refs.js'
 import { tappable } from '@shared/hooks/use-sheet-keyboard.js'
@@ -29,15 +30,7 @@ export default function ProgressPhotosCard({ S, nav }) {
             <div className="card-spec-sub">{isFa ? 'اسلایدر قبل/بعد و آرشیو تغییرات فیگور' : t('Every photo you kept with a workout, lined up by date.')}</div>
           </div>
         </div>
-        <button
-          className="card-circle-open-btn"
-          onClick={e => { e.stopPropagation(); nav('/progress-photos') }}
-          aria-label={t('Open')}
-          type="button"
-        >
-          <span className="sr-only">{t('Open')}</span>
-          <Icon name={isFa ? 'chevronLeft' : 'chevronRight'} />
-        </button>
+        <CardOpenButton label={t("Open")} onClick={() => nav("/progress-photos")} />
       </div>
 
       <div className="card-spec-metric-row">

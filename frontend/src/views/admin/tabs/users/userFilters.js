@@ -27,6 +27,8 @@ export const adminRoleLabel = role => {
     : 'مدیر کل'
 }
 
+export const isCoachAccount = u => u.tier === 'coach' || u.role === 'coach' || u.role === 'trainer'
+
 // all | live | active | pro | coach | admin | disabled
 export const matchesUserFilter = (u, filter, isUserActive) => {
   if (filter === 'live' && !u.live) return false
@@ -46,7 +48,7 @@ export const matchesUserFilter = (u, filter, isUserActive) => {
   if (filter === 'disabled' && !u.disabled) return false
   if (filter === 'admin' && !u.admin) return false
   if (filter === 'pro' && u.tier !== 'pro') return false
-  if (filter === 'coach' && u.tier !== 'coach') return false
+  if (filter === 'coach' && !isCoachAccount(u)) return false
   return true
 }
 
@@ -74,7 +76,7 @@ export const userFilterCounts = (users = [], isUserActive) => {
     live: users.filter(u => u.live).length,
     active: users.filter(u => typeof isUserActive === 'function' ? isUserActive(u) : (u.lastSync && Date.now() - u.lastSync < WEEK_MS)).length,
     pro: users.filter(u => u.tier === 'pro').length,
-    coach: users.filter(u => u.tier === 'coach').length,
+    coach: users.filter(isCoachAccount).length,
     admin: users.filter(u => u.admin).length,
     disabled: users.filter(u => u.disabled).length,
   }

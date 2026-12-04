@@ -2,21 +2,22 @@ import { useState } from 'react'
 import { useStore } from '@store/core/useStore.js'
 import {
   MEASUREMENT_FIELDS, emptyMeasurement, enabledMeasurementFields,
-  fromMeasurementDisplay, measurementEntryHasValues, normalizeMeasurementEntry,
+  latestMeasurement, measurementEntryHasValues, normalizeMeasurementEntry,
 } from '@domains/workout/lib/history/measurements.js'
 import { fmtDate, todayISO } from '@shared/lib/i18n/format.js'
 import { t } from '@shared/lib/i18n/i18n.js'
-import { isFaLang, formatPersianDateLong } from '@shared/lib/i18n/persian-date.js'
+import { isFaLang, formatPersianDateLong, toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import Icon from '@shared/ui/Icon.jsx'
 import CalendarMonthModal from '@shared/ui/CalendarMonthModal.jsx'
-import { Button, NumberField } from '@shared/ui/controls.jsx'
-import { formatSolarDateSlash } from '@domains/stats/lib/body-metrics.js'
-import { fieldUnit, shownValue } from '@domains/stats/lib/measurements-model.js'
+import { Button } from '@shared/ui/controls.jsx'
+import { formatSolarDateSlash, measurementInputRange, measurementInputRules, measurementSuggestedValue, validateHumanMetric } from '@domains/stats/lib/body-metrics.js'
+import { canonicalMeasurementValue, fieldUnit, measurementDisplayValue, shownValue } from '@domains/stats/lib/measurements-model.js'
 import { toast, update } from '@domains/stats/lib/measurements-store.js'
 
 export function MeasurementLog({ sourceDate, close }) {
   const S = useStore(s => s.S)
   const isFa = isFaLang()
+  const isImperial = S.unit === 'lb'
   const [showCalendar, setShowCalendar] = useState(false)
   const source = sourceDate ? S.measurements.find(e => e.d === sourceDate) : null
   const enabled = enabledMeasurementFields(S)
@@ -45,13 +46,23 @@ export function MeasurementLog({ sourceDate, close }) {
     base.t = source && date === source.d ? source.t : (date === todayISO() ? Date.now() : new Date(date + 'T12:00:00').getTime())
     for (const field of fields) {
       const raw = values[field.key]
-      const value = raw == null || raw === 0 ? null : Math.round(+raw * 10) / 10
-      if (field.key === 'bodyFat' && value > 100) { toast(t('Body fat must be between 0 and 100%.')); return }
+      if (raw === shownValue(source, field, S.unit)) continue
+
+      let value = null
+      if (String(raw ?? '').trim()) {
+        const result = validateHumanMetric(raw, measurementInputRules(field.key), isImperial, isFa)
+        if (!result.valid) {
+          toast(`${t(field.label)} · ${result.error}`)
+          return
+        }
+        value = canonicalMeasurementValue(result.value, field.key, S.unit)
+      }
       if (field.custom) {
         const item = base.other.find(o => o.id === field.key.slice(6))
-        if (item) item.value = value == null ? null : fromMeasurementDisplay(value, S.unit)
-      } else if (field.key === 'bodyFat') base.bodyFat = value
-      else base[field.key] = value == null ? null : fromMeasurementDisplay(value, S.unit)
+        if (item) item.value = value
+      } else {
+        base[field.key] = value
+      }
     }
     if (!measurementEntryHasValues(base)) { toast(t('Enter at least one measurement')); return }
     // `t` is when the check-in was last saved: the newer one of a day wins a sync merge, the
@@ -112,13 +123,39 @@ export function MeasurementLog({ sourceDate, close }) {
       />
     </div>
     {fields.length ? <div className="measure-form">
-      {fields.map(field => <label className="measure-field" key={field.key}>
-        <span>{t(field.label)}</span>
-        <span className="measure-input">
-          <NumberField nullable value={values[field.key]} onChange={value => setValues(v => ({ ...v, [field.key]: value }))} />
-          <i>{fieldUnit(field, S.unit)}</i>
-        </span>
-      </label>)}
+      {fields.map(field => {
+        const { key } = field
+        const rules = measurementInputRules(key)
+        const unit = fieldUnit(field, S.unit)
+        const lastValue = measurementDisplayValue(latestMeasurement(S, key)?.value ?? null, key, S.unit)
+        const suggested = lastValue ?? measurementSuggestedValue(rules, isImperial)
+        const setValue = value => setValues(previous => ({ ...previous, [key]: value }))
+        const suggestionLabel = lastValue == null
+          ? (isFa ? 'مقدار پیشنهادی' : 'Suggested')
+          : (isFa ? 'آخرین ثبت' : 'Last recorded')
+        return <div className="measure-field" key={key}>
+          <label className="block">
+            <span className="block text-xs font-medium mb-1.5">{t(field.label)}</span>
+            <span className="measure-input">
+              <input
+                type="text"
+                inputMode="decimal"
+                className="num"
+                value={values[key] ?? ''}
+                onChange={event => setValue(event.target.value)}
+                onFocus={event => event.target.select()}
+              />
+              <i>{unit}</i>
+            </span>
+          </label>
+          <div className="muted small mt-1">{measurementInputRange(rules, isImperial, isFa, unit)}</div>
+          {String(values[key] ?? '').trim() === '' && (
+            <button type="button" className="muted small text-start underline" onClick={() => setValue(String(suggested))}>
+              {suggestionLabel} · {isFa ? toPersianDigits(suggested) : suggested}
+            </button>
+          )}
+        </div>
+      })}
     </div> : <div className="empty small">{t('Choose at least one measurement first.')}</div>}
     <div style={{ height: 14 }} />
     <Button variant="primary" onClick={save} disabled={!fields.length}>{t('Save')}</Button>

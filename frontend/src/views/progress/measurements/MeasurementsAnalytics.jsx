@@ -118,8 +118,8 @@ export default function MeasurementsAnalytics({
                       marginInlineStart: 4,
                       padding: '2px 8px',
                       borderRadius: 99,
-                      background: delta < 0 ? 'rgba(16,185,129,0.12)' : 'rgba(139,92,246,0.12)',
-                      color: delta < 0 ? '#10b981' : '#8b5cf6',
+                      background: delta < 0 ? 'rgba(249,115,22,0.12)' : 'rgba(139,92,246,0.12)',
+                      color: delta < 0 ? '#f97316' : '#8b5cf6',
                     }}
                   >
                     {delta > 0 ? '+' : ''}{isFa ? toPersianDigits(fmtNum(delta)) : fmtNum(delta)} {unit}

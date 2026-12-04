@@ -5,19 +5,20 @@ import { useBodyPaths } from '@shared/ui/charts/BodyMap.jsx'
 import { INERT, MUSCLES } from '../../exercises/lib/muscles.js'
 import {
   MEASUREMENT_FIELDS,
-  fromMeasurementDisplay,
+  latestMeasurement,
   toMeasurementDisplay,
   normalizeMeasurementsState,
   emptyMeasurement,
   normalizeMeasurementEntry,
-  measurementUnit,
+
 } from '../../workout/lib/history/measurements.js'
+import { getBilateralCounterpart, measurementInputRange, measurementInputRules, measurementSuggestedValue, stepMeasurement, validateHumanMetric } from '../lib/body-metrics.js'
+import { canonicalMeasurementValue, fieldUnit, measurementDisplayValue } from '../lib/measurements-model.js'
 import { t } from '@shared/lib/i18n/i18n.js'
 import { fmtNum, todayISO } from '@shared/lib/i18n/format.js'
-import { toPersianDigits, isFaLang, formatPersianDateLong } from '@shared/lib/i18n/persian-date.js'
+import { toPersianDigits, isFaLang } from '@shared/lib/i18n/persian-date.js'
 import Icon from '@shared/ui/Icon.jsx'
 import Cute3dMascotSvg from '@shared/ui/Cute3dMascotSvg.jsx'
-import CalendarMonthModal from '@shared/ui/CalendarMonthModal.jsx'
 import { formatSolarDateSlash } from '../lib/body-metrics.js'
 
 /**
@@ -98,21 +99,6 @@ export const HOTSPOTS = {
   },
 }
 
-/**
- * Returns bilateral counterpart key for symmetrical entry
- */
-function getBilateralPair(key) {
-  if (key === 'upperArmRight') return 'upperArmLeft'
-  if (key === 'upperArmLeft') return 'upperArmRight'
-  if (key === 'forearmRight') return 'forearmLeft'
-  if (key === 'forearmLeft') return 'forearmRight'
-  if (key === 'thighRight') return 'thighLeft'
-  if (key === 'thighLeft') return 'thighRight'
-  if (key === 'calfRight') return 'calfLeft'
-  if (key === 'calfLeft') return 'calfRight'
-  return null
-}
-
 export default function BodyMeasurementMap({
   selected,
   onSelectMetric,
@@ -132,7 +118,6 @@ export default function BodyMeasurementMap({
   const [viewMode, setViewMode] = useState('front') // 'front' | 'back'
   const [syncBothSides, setSyncBothSides] = useState(true)
   const [isCollapsed, setIsCollapsed] = useState(false)
-  const [showCalendar, setShowCalendar] = useState(false)
 
   // Keep gender aligned with profile when user updates profile
   useEffect(() => {
@@ -142,45 +127,26 @@ export default function BodyMeasurementMap({
     }
   }, [S?.profile?.gender, S?.user?.gender])
 
-  // Current logged measurement values for today or latest
-  const latestEntry = useMemo(() => {
-    return S?.measurements?.length ? S.measurements[S.measurements.length - 1] : null
-  }, [S?.measurements])
-
-  const todayEntry = useMemo(() => {
-    const today = todayISO()
-    return S?.measurements?.find(e => e.d === today) || null
-  }, [S?.measurements])
-
   // Active field key resolution
   const activeKey = selected || 'waist'
   const activeField = useMemo(() => {
     return MEASUREMENT_FIELDS.find(f => f.key === activeKey) || { key: activeKey, label: activeKey }
   }, [activeKey])
 
-  // Current value of active field (in display unit)
-  const currentDisplayVal = useMemo(() => {
-    if (propMeasurements && propMeasurements[activeKey] != null) {
-      return toMeasurementDisplay(propMeasurements[activeKey], S.unit)
-    }
-    const entry = todayEntry || latestEntry
-    if (!entry || entry[activeKey] == null) return null
-    return toMeasurementDisplay(entry[activeKey], S.unit)
-  }, [propMeasurements, todayEntry, latestEntry, activeKey, S.unit])
-
-  // Quick edit value buffer
-  const [inputVal, setInputVal] = useState('')
-  const [logDate, setLogDate] = useState(todayISO())
+  const isImperial = S.unit === 'lb'
+  const rules = measurementInputRules(activeKey)
+  const displayUnit = fieldUnit(activeField, S.unit)
+  const currentDisplayVal = measurementDisplayValue(
+    propMeasurements?.[activeKey] ?? latestMeasurement(S, activeKey)?.value ?? null,
+    activeKey, S.unit,
+  )
+  const initialValue = currentDisplayVal ?? measurementSuggestedValue(rules, isImperial)
+  const [inputVal, setInputVal] = useState(String(initialValue))
   const [isSaving, setIsSaving] = useState(false)
 
-  // Sync input value whenever activeKey changes
   useEffect(() => {
-    if (currentDisplayVal != null) {
-      setInputVal(String(currentDisplayVal))
-    } else {
-      setInputVal('')
-    }
-  }, [activeKey, currentDisplayVal])
+    setInputVal(String(initialValue))
+  }, [activeKey, initialValue, S.unit])
 
   // Active hotspots for current body gender and front/back view
   const currentHotspots = useMemo(() => {
@@ -195,26 +161,25 @@ export default function BodyMeasurementMap({
 
   // Stepper handlers
   const adjustStep = delta => {
-    const current = parseFloat(inputVal) || currentDisplayVal || 50
-    const next = Math.max(5, Math.min(300, Math.round((current + delta) * 10) / 10))
-    setInputVal(String(next))
+    setInputVal(value => String(stepMeasurement(value, initialValue, delta, rules, isImperial)))
   }
 
   // Quick save handler
   const handleQuickSave = () => {
-    const num = parseFloat(inputVal)
-    if (isNaN(num) || num <= 0) {
-      toast(isFa ? 'لطفاً عددی معتبر وارد کنید' : t('Enter a valid measurement'))
+    const result = validateHumanMetric(inputVal, rules, isImperial, isFa)
+    if (!result.valid) {
+      toast(result.error)
       return
     }
 
     setIsSaving(true)
-    const targetDate = logDate || todayISO()
-    const cmValue = fromMeasurementDisplay(num, S.unit)
+    const targetDate = todayISO()
+    const num = result.value
+    const cmValue = canonicalMeasurementValue(num, activeKey, S.unit)
 
     if (onMeasurementChange) {
       onMeasurementChange(activeKey, cmValue)
-      const pairKey = getBilateralPair(activeKey)
+      const pairKey = getBilateralCounterpart(activeKey)
       if (syncBothSides && pairKey) {
         onMeasurementChange(pairKey, cmValue)
       }
@@ -226,13 +191,20 @@ export default function BodyMeasurementMap({
         entry = emptyMeasurement(targetDate, state.customMeasurements)
         state.measurements.push(entry)
       } else {
+        const index = state.measurements.indexOf(entry)
         entry = normalizeMeasurementEntry(entry, state.customMeasurements)
+        state.measurements[index] = entry
       }
 
-      entry[activeKey] = cmValue
+      if (activeKey.startsWith('other:')) {
+        const custom = entry.other.find(item => item.id === activeKey.slice(6))
+        if (custom) custom.value = cmValue
+      } else {
+        entry[activeKey] = cmValue
+      }
 
       // Bilateral synchronization
-      const pairKey = getBilateralPair(activeKey)
+      const pairKey = getBilateralCounterpart(activeKey)
       if (syncBothSides && pairKey) {
         entry[pairKey] = cmValue
       }
@@ -247,7 +219,7 @@ export default function BodyMeasurementMap({
       ? (currentHotspots.find(h => h.key === activeKey)?.labelFa || t(activeField.label))
       : t(activeField.label)
 
-    toast(isFa ? `اندازه ${partLabel} با موفقیت ثبت شد (${fmtNum(num)} ${measurementUnit(S.unit)})` : t('Measurement saved'))
+    toast(isFa ? `اندازه ${partLabel} با موفقیت ثبت شد (${fmtNum(num)} ${displayUnit})` : t('Measurement saved'))
   }
 
   // Next body part cycler
@@ -261,15 +233,14 @@ export default function BodyMeasurementMap({
 
   const g = paths && (paths[gender] || paths.male)
   const currentSvgView = g ? g[viewMode] : null
-  const displayUnit = measurementUnit(S.unit)
-  const isBilateral = Boolean(getBilateralPair(activeKey))
+  const isBilateral = Boolean(getBilateralCounterpart(activeKey))
 
   return (
-    <div className={`card card-spec measure-body-canvas-card ${className}`.trim()}>
+    <div className={`card purple card-spec measure-body-canvas-card ${className}`.trim()}>
       {/* Character Header Controls */}
       <div className="measure-body-header">
         <div className="measure-body-title-group">
-          <div className="card-icon-squircle amber mini">
+          <div className="card-icon-squircle purple mini">
             <Icon name="sparkles" />
           </div>
           <div>
@@ -383,10 +354,7 @@ export default function BodyMeasurementMap({
             {/* Interactive Measurement Hotspot Pins & Floating Badges */}
             {currentHotspots.map((spot, idx) => {
               const isSelected = spot.key === activeKey
-              const entry = todayEntry || latestEntry
-              const rawVal = propMeasurements && propMeasurements[spot.key] != null
-                ? propMeasurements[spot.key]
-                : (entry && entry[spot.key] != null ? entry[spot.key] : null)
+              const rawVal = propMeasurements?.[spot.key] ?? latestMeasurement(S, spot.key)?.value ?? null
               const loggedVal = rawVal != null ? toMeasurementDisplay(rawVal, S.unit) : null
 
               const badgeX = spot.x + (spot.badgeDx || 45)
@@ -468,7 +436,7 @@ export default function BodyMeasurementMap({
       <div className="measure-quick-card">
         <div className="measure-quick-top">
           <div className="measure-quick-label-side">
-            <span className="card-icon-squircle mini amber" style={{ width: 30, height: 30, borderRadius: 9 }}>
+            <span className="card-icon-squircle mini purple" style={{ width: 30, height: 30, borderRadius: 9 }}>
               <Icon name="ruler" />
             </span>
             <div>
@@ -484,7 +452,7 @@ export default function BodyMeasurementMap({
                     <strong>{isFa ? toPersianDigits(fmtNum(currentDisplayVal)) : fmtNum(currentDisplayVal)} {displayUnit}</strong>
                   </span>
                 ) : (
-                  <span>{isFa ? 'هنوز اندازه‌ای ثبت نشده است' : t('No measurement yet')}</span>
+                  <span>{isFa ? 'مقدار پیشنهادی برای شروع' : 'Suggested starting value'}</span>
                 )}
               </div>
             </div>
@@ -525,12 +493,11 @@ export default function BodyMeasurementMap({
             {/* Direct Input Field */}
             <div className="measure-input-wrapper">
               <input
-                type="number"
-                step="0.1"
-                min="5"
-                max="300"
+                type="text"
+                inputMode="decimal"
                 value={inputVal}
-                placeholder={currentDisplayVal ? String(currentDisplayVal) : '0'}
+                onFocus={e => e.target.select()}
+                placeholder={String(initialValue)}
                 onChange={e => setInputVal(e.target.value)}
                 onKeyDown={e => {
                   if (e.key === 'Enter') handleQuickSave()
@@ -557,6 +524,8 @@ export default function BodyMeasurementMap({
               {isFa ? '+۱' : '+1'}
             </button>
           </div>
+
+          <div className="measure-quick-field-prev">{measurementInputRange(rules, isImperial, isFa, displayUnit)}</div>
 
           {/* Bilateral Symmetrical Auto-Sync Option & Save Action */}
           <div className="measure-quick-bottom-bar">

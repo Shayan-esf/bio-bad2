@@ -74,6 +74,7 @@ export const gainedWorkoutMedia = (prev, next) => {
 export const DEF = {
   unit: 'kg', restSec: 90, restPauseSec: 15, sound: true, soundOnSilent: false, vibrateOnSilent: false, timerFlash: false, timedSetOvertime: false, keepAwake: true, lang: 'fa',
   theme: 'light', accent: 'lime', body: 'male', targetW: null,
+  weightGoalMarginKg: 0,
   bodyweight: [], routines: [], week: {}, dayPlan: {},
   // A note per day off (#261): { [iso]: { tag, text, _ts } } (lib/workout/day-notes.js). A noted day is
   // excused from the missed-day nudge; each day merges on its own stamp (lib/sync/sync-merge.js).
@@ -98,6 +99,10 @@ export const DEF = {
   caffeine: {
     settings: { ...DEFAULT_CAFFEINE_SETTINGS },
     logs: {},
+  },
+  // Temptations resistance tracker (خوشمزه‌های وسوسه‌انگیز)
+  temptations: {
+    logs: [],
   },
   // Subscription tier, billing cycle, remaining days, and invoice history
   subscription: {

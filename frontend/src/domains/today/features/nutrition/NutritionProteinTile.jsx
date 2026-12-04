@@ -1,7 +1,8 @@
 import ProteinWheyShakerSvg from './components/ProteinWheyShakerSvg.jsx'
+import NutritionMetricTile from './NutritionMetricTile.jsx'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 
-export default function NutritionProteinTile({ isFa, proteinPct, proteinConsumed, targetProtein }) {
+export default function NutritionProteinTile({ isFa, proteinPct, proteinConsumed, targetProtein, tone, showRemaining = false }) {
   const format = value => isFa ? toPersianDigits(value) : String(value)
   const hasTarget = targetProtein > 0
   const label = isFa ? 'پروتئین' : 'Protein'
@@ -10,37 +11,17 @@ export default function NutritionProteinTile({ isFa, proteinPct, proteinConsumed
   const goal = format(targetProtein)
   const progress = Math.max(0, Math.min(100, proteinPct))
   const complete = hasTarget && proteinConsumed >= targetProtein
-  const status = proteinConsumed === 0
+  const remaining = format(Math.max(0, Math.round((targetProtein - proteinConsumed) * 10) / 10))
+  const status = showRemaining && hasTarget && !complete
+    ? (isFa ? remaining + ' گرم مانده تا هدف' : remaining + ' g to goal')
+    : proteinConsumed === 0
     ? (isFa ? 'هنوز ثبت نشده' : 'Nothing logged yet')
     : complete
       ? (isFa ? 'هدف تکمیل شد' : 'Goal reached')
       : null
 
-  return (
-    <div className="flex min-w-0 flex-col gap-2 rounded-xl bg-[var(--surface-2)] p-2.5 sm:p-3">
-      <div className="flex items-center justify-between gap-1">
-        <span className="text-xs font-bold text-[var(--label)]">{label}</span>
-        <div className="shrink-0" aria-hidden="true">
-          <ProteinWheyShakerSvg size={42} fillPct={progress} />
-        </div>
-      </div>
-      <div className="flex flex-wrap items-baseline gap-x-1 text-[var(--label-2)]">
-        <strong className="text-xl tabular-nums leading-none text-[var(--label)]">{amount}</strong>
-        <span className="text-xs">
-          {hasTarget ? (isFa ? `از ${goal} ${unit}` : `of ${goal} ${unit}`) : unit}
-        </span>
-      </div>
-      {hasTarget && (
-        <div
-          className="h-1.5 overflow-hidden rounded-full bg-black/10 dark:bg-white/10"
-          role="progressbar"
-          aria-label={label}
-          aria-valuenow={progress}
-        >
-          <div className="h-full rounded-full bg-amber-500 motion-safe:transition-[width]" style={{ width: `${progress}%` }} />
-        </div>
-      )}
-      {status && <span className="text-[11px] leading-snug text-[var(--label-2)]">{status}</span>}
-    </div>
-  )
+  return <NutritionMetricTile label={label}
+    visual={<ProteinWheyShakerSvg size={42} tone={tone} fillPct={progress} />}
+    amount={amount} unitLabel={hasTarget ? (isFa ? `از ${goal} ${unit}` : `of ${goal} ${unit}`) : unit}
+    progress={hasTarget ? progress : null} fillClass={tone === 'blue' ? 'bg-blue-600 dark:bg-blue-400' : 'bg-amber-500'} status={status} />
 }

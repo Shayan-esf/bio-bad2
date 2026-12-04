@@ -20,10 +20,29 @@ export const LANDMARK_INDEXES = {
 };
 
 export const DEFAULT_RULES = {
+  lateral_raise: {
+    id: 'lateral_raise',
+    name: 'نشر جانب',
+    aliases: ['0334', '0178', '0584', '2234', 'lateral raise', 'side raise', 'نشر جانب', 'نشر از جانب', 'نشر طرفین', 'نشر بغل'],
+    category: 'shoulders',
+    primaryJoint: 'shoulder',
+    metric: 'jointAngle',
+    angleLabel: 'زاویه بازو',
+    framingHint: 'روبه‌روی دوربین بایست تا لگن، شانه و آرنج در کادر باشند.',
+    startHint: 'بازو را از کنار بدن بالا بیاور و دوباره به حالت شروع برگردان.',
+    angleJoints: { left: [23, 11, 13], right: [24, 12, 14] },
+    thresholds: { readyAngle: 16, startEccentric: 29, fullRom: 85, parallelRom: 75, partialCutoff: 45, lockoutAngle: 24 },
+    minEccentricMs: 180,
+    minAngleSwing: 27,
+    patternSignature: {
+      primaryJoints: ['shoulder'],
+      forbiddenDominantJoints: ['elbow', 'knee', 'hip'],
+    },
+  },
   squat: {
     id: 'squat',
     name: 'اسکات',
-    aliases: ['0043', '0044', '0045', 'barbell squat', 'dumbbell squat', 'bodyweight squat', 'goblet squat', 'اسکات'],
+    aliases: ['0043', '0026', 'barbell squat', 'dumbbell squat', 'bodyweight squat', 'goblet squat', 'اسکات'],
     category: 'legs',
     primaryJoint: 'knee',
     bilateral: true,
@@ -76,7 +95,7 @@ export const DEFAULT_RULES = {
   bench_press: {
     id: 'bench_press',
     name: 'پرس سینه و شنا',
-    aliases: ['0025', '0026', '0662', 'push up', 'barbell bench press', 'dumbbell bench press', 'شنا', 'پرس سینه'],
+    aliases: ['0025', '0033', '0045', '0314', '0662', 'push up', 'barbell bench press', 'dumbbell bench press', 'شنا', 'پرس سینه'],
     category: 'chest',
     primaryJoint: 'elbow',
     bilateral: true,
@@ -119,7 +138,7 @@ export const DEFAULT_RULES = {
   bicep_curl: {
     id: 'bicep_curl',
     name: 'جلو بازو',
-    aliases: ['0294', '0295', '0313', '0314', 'barbell curl', 'dumbbell curl', 'hammer curl', 'جلوبازو'],
+    aliases: ['0070', '0294', '0313', 'barbell curl', 'dumbbell curl', 'hammer curl', 'جلوبازو'],
     category: 'arms',
     primaryJoint: 'elbow',
     bilateral: true,
@@ -162,7 +181,7 @@ export const DEFAULT_RULES = {
   deadlift: {
     id: 'deadlift',
     name: 'ددلیفت',
-    aliases: ['0032', '0033', 'romanian deadlift', 'barbell deadlift', 'rdl', 'ددلیفت'],
+    aliases: ['0032', 'romanian deadlift', 'barbell deadlift', 'rdl', 'ددلیفت'],
     category: 'back_legs',
     primaryJoint: 'hip',
     bilateral: true,
@@ -205,7 +224,7 @@ export const DEFAULT_RULES = {
   shoulder_press: {
     id: 'shoulder_press',
     name: 'پرس سرشانه',
-    aliases: ['0070', '0071', 'overhead press', 'military press', 'dumbbell press', 'سرشانه'],
+    aliases: ['overhead press', 'military press', 'shoulder press', 'پرس سرشانه'],
     category: 'shoulders',
     primaryJoint: 'elbow',
     bilateral: true,
@@ -320,50 +339,24 @@ export const DEFAULT_RULES = {
   },
 };
 
-/**
- * Pick the tracking rule for an exercise.
- *
- * @param {string} id Exercise id, e.g. "0222"
- * @param {string} name Exercise name in any language ("cable side bend")
- * @param {object} [ex] Full catalogue record (`bp`, `tg`, `mg`, `eq`), used only when the
- *   id and name match nothing — a custom exercise named in a language we have no alias for
- *   still gets a sensible joint from the body part it trains.
- */
+
+// A target muscle does not identify a motion. Only match movement families with a counting rule.
 export function findClientVisionRule(id = '', name = '', ex = null) {
   const normId = String(id).toLowerCase().trim();
-  const normName = String(name || ex?.n || '').toLowerCase().trim();
+  const normName = String(name || ex?.n || '').toLowerCase()
+    .replace(/[يى]/g, 'ی').replace(/ك/g, 'ک').replace(/[\u200c_-]/g, ' ').replace(/\s+/g, ' ').trim();
 
   for (const rule of Object.values(DEFAULT_RULES)) {
-    if (rule.id === normId) return rule;
-    if (rule.aliases?.some(a => normId.includes(a.toLowerCase()) || normName.includes(a.toLowerCase()))) {
-      return rule;
-    }
+    if (rule.id === normId || rule.aliases.includes(normId)) return rule;
   }
-
-  // Fallback 1: keyword matching on the name, in the languages the app ships.
-  if (/side ?bend|lateral (flexion|bend)|پهلو|جانبی/.test(normName)) return DEFAULT_RULES.side_bend;
-  if (/squat|اسکات|legs|پا|لانژ|lunge/i.test(normName) || /squat/i.test(normId)) return DEFAULT_RULES.squat;
-  if (/bench|push|سینه|شنا/i.test(normName)) return DEFAULT_RULES.bench_press;
-  if (/curl|بازو/i.test(normName)) return DEFAULT_RULES.bicep_curl;
-  if (/deadlift|ددلیفت|rdl/i.test(normName)) return DEFAULT_RULES.deadlift;
-  if (/press|سرشانه|shoulder/i.test(normName)) return DEFAULT_RULES.shoulder_press;
-
-  // Fallback 2: the muscle group the exercise trains. This is the "what kind of movement
-  // is this" question answered from the catalogue rather than from its name — a waist
-  // exercise bends the trunk, an upper-arm one bends the elbow.
-  const bodyPart = String(ex?.bp || '').toLowerCase().trim();
-  if (bodyPart) {
-    for (const rule of Object.values(DEFAULT_RULES)) {
-      if (rule.bodyParts?.includes(bodyPart)) return rule;
-    }
-  }
-  const target = String(ex?.tg || '').toLowerCase().trim();
-  if (target) {
-    for (const rule of Object.values(DEFAULT_RULES)) {
-      if (rule.targets?.includes(target)) return rule;
-    }
-  }
-
-  // Nothing to go on: the squat rule is the safest neutral (a big, forgiving angle range).
-  return DEFAULT_RULES.squat;
+  if (/\b(?:lateral|side) (?:[a-z]+ )?raises?\b|نشر (?:از )?(?:جانب|طرفین|بغل)/.test(normName) &&
+      !/\b(?:leg|hip|rear|front|lying|plank|over|landmine)\b|خمیده|خوابیده/.test(normName)) return DEFAULT_RULES.lateral_raise;
+  if (/side bends?|lateral (flexion|bend)|خم شدن به پهلو|خمش جانبی/.test(normName)) return DEFAULT_RULES.side_bend;
+  if (/shoulder press|overhead press|military press|پرس\s*(?:سر\s*شانه|شانه)/.test(normName)) return DEFAULT_RULES.shoulder_press;
+  if (/bench press|push ?up|پرس\s*سینه|^شنا(?:\s|$)/.test(normName)) return DEFAULT_RULES.bench_press;
+  if (/deadlift|ددلیفت|دد لیفت|\brdl\b/.test(normName)) return DEFAULT_RULES.deadlift;
+  if (/squat|اسکات|اسکوات/.test(normName) &&
+      !/\b(?:split|hack|jump|jumping|pulse|pistol|single leg|lunge)\b|جهشی|پالسی|تپانچه|تک پا/.test(normName)) return DEFAULT_RULES.squat;
+  if (/bicep|hammer curl|barbell curl|dumbbell curl|cable curl|جلو\s*بازو/.test(normName) && !/leg curl|wrist curl/.test(normName)) return DEFAULT_RULES.bicep_curl;
+  return null;
 }

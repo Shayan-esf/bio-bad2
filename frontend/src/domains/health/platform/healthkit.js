@@ -5,11 +5,8 @@
  */
 
 import { MOBILE, isIOS, readJsonFile, writeJsonFile } from '@app/lib/mobile.js'
-import {
-  sessionType,
-  downsampleHeartRate,
-  mergeOverlappingSleep
-} from './health-connect.js'
+import { sessionType } from './health-connect.js'
+import { byMeasurementTime, healthDayRange, healthRecordDate, sleepDays } from '../model/provider-records.js'
 import { workoutText } from '@domains/workout/lib/workout-text.js'
 import { syncHealthTelemetry } from './health-api.js'
 
@@ -86,7 +83,10 @@ export async function healthKitStatus() {
     const res = await p.HK.status()
     return {
       status: res.available ? 'available' : 'unsupported',
-      granted: !!res.granted
+      granted: !!res.granted,
+      // HealthKit does not reveal whether read access was granted for individual types.
+      readGranted: !!res.available && (await loadHealthKit()).on,
+      skinTemperatureSupported: res.skinTemperatureSupported
     }
   } catch {
     return { status: 'unsupported', granted: false }
@@ -100,30 +100,7 @@ export async function requestHealthKitPermissions() {
   const p = await plugin()
   if (!p) return { granted: false }
   try {
-    const res = await p.HK.requestPermissions({
-      read: [
-        'stepCount',
-        'activeEnergyBurned',
-        'basalEnergyBurned',
-        'distanceWalkingRunning',
-        'heartRate',
-        'restingHeartRate',
-        'heartRateVariabilitySDNN',
-        'sleepAnalysis',
-        'oxygenSaturation',
-        'bloodPressureSystolic',
-        'bloodPressureDiastolic',
-        'bodyMass',
-        'bodyFatPercentage',
-        'height',
-        'dateOfBirth',
-        'biologicalSex'
-      ],
-      write: [
-        'workout',
-        'bodyMass'
-      ]
-    })
+    const res = await p.HK.requestPermissions()
     const granted = !!(res && res.granted)
     const h = await loadHealthKit()
     await saveHealthKit({ ...h, on: granted, at: Date.now() })
@@ -244,15 +221,15 @@ export function mapHealthKitSleepToDomain(samples = []) {
  * Normalizes raw HealthKit vitals into unified schema for /api/health-metrics/sync.
  */
 export function mapHealthKitVitalsToDomain(raw = {}) {
-  const todayISO = new Date().toISOString().slice(0, 10)
+  const todayISO = healthRecordDate(Date.now())
   const zoneOffsetSeconds = -new Date().getTimezoneOffset() * 60
 
   const summary = {
     date: raw.date || todayISO,
     zoneOffsetSeconds,
-    steps: Math.round(Number(raw.steps || 0)),
-    activeCalories: Math.round(Number(raw.activeCalories || 0)),
-    totalCalories: Math.round(Number(raw.totalCalories || raw.activeCalories || 0)),
+    steps: raw.steps != null ? Math.round(raw.steps) : undefined,
+    activeCalories: raw.activeCalories != null ? Math.round(raw.activeCalories) : undefined,
+    totalCalories: raw.totalCalories != null ? Math.round(raw.totalCalories) : undefined,
     distanceMeters: raw.distanceMeters != null ? Math.round(Number(raw.distanceMeters)) : undefined,
     restingHeartRate: raw.restingHeartRate != null ? Math.round(Number(raw.restingHeartRate)) : undefined,
     hrvRmssd: raw.hrvRmssd != null ? Number(Number(raw.hrvRmssd).toFixed(2)) : undefined,
@@ -288,15 +265,22 @@ export function mapHealthKitVitalsToDomain(raw = {}) {
 /**
  * Queries daily aggregates from Apple Health.
  */
-export async function readHealthKitAggregates({ startTime, endTime } = {}) {
+export async function readHealthKitAggregates({ startTime = healthDayRange().startTime, endTime = Date.now(), includeHourlySteps, strict } = {}) {
   const p = await plugin()
   if (!p) return {}
   try {
-    return await p.HK.readDailyAggregates({
+    const result = await p.HK.readDailyAggregates({
       startDate: new Date(startTime).toISOString(),
-      endDate: new Date(endTime).toISOString()
+      endDate: new Date(endTime).toISOString(),
+      includeHourlySteps: !!includeHourlySteps,
     })
+    return {
+      ...result,
+      originName: 'Apple Health',
+      hourlySteps: result.hourlySteps?.map(sample => ({ ...sample, originName: 'Apple Health' })),
+    }
   } catch (err) {
+    if (strict) throw err
     console.warn('[healthkit] readDailyAggregates failed:', err)
     return {}
   }
@@ -305,33 +289,66 @@ export async function readHealthKitAggregates({ startTime, endTime } = {}) {
 /**
  * Queries vitals (heart rate, HRV, SpO2, blood pressure) from Apple Health.
  */
-export async function readHealthKitVitals({ startTime, endTime } = {}) {
+export async function readHealthKitVitals({ startTime, endTime = Date.now(), fields, strict } = {}) {
   const p = await plugin()
   if (!p) return {}
   try {
-    const raw = await p.HK.readVitals({
-      startDate: new Date(startTime).toISOString(),
-      endDate: new Date(endTime).toISOString()
-    })
-    return {
-      restingHeartRate: raw.restingHeartRate != null ? [raw.restingHeartRate] : undefined,
-      hrv: raw.hrvRmssd != null ? [raw.hrvRmssd] : undefined,
-      hrvRmssd: raw.hrvRmssd,
-      oxygenSaturation: raw.oxygenSaturation != null ? [raw.oxygenSaturation] : undefined,
-      weightKg: raw.weightKg,
-      bodyFatPercent: raw.bodyFatPercent,
-      bloodPressure: (raw.systolic != null || raw.diastolic != null)
-        ? [{ systolic: raw.systolic, diastolic: raw.diastolic }]
+    const range = {
+      startDate: new Date(startTime ?? healthDayRange().startTime).toISOString(),
+      endDate: new Date(endTime).toISOString(),
+    }
+    const requested = fields?.filter(field => field !== 'sleep')
+    const [vitals, sleep] = await Promise.all([
+      requested?.length === 0 ? {} : p.HK.readVitals({ ...range, fields: requested }),
+      !fields || fields.includes('sleep')
+        ? p.HK.readSleep({
+          ...range,
+          startDate: startTime == null
+            ? new Date(healthDayRange().startTime - 36 * 3600000).toISOString()
+            : range.startDate,
+        }).then(result => healthKitSleepRecords(result?.samples))
+          .catch(() => null)
         : undefined,
-      skinTemperature: raw.skinTemperature != null ? raw.skinTemperature : undefined,
-      vo2Max: raw.vo2Max != null ? raw.vo2Max : undefined,
-      respiratoryRate: raw.respiratoryRate != null ? raw.respiratoryRate : undefined,
-      bloodGlucose: raw.bloodGlucose != null ? raw.bloodGlucose : undefined
+    ])
+    return {
+      ...vitals,
+      ...(sleep ? { sleep } : {}),
+      readErrors: sleep === null ? ['sleep'] : [],
     }
   } catch (err) {
+    if (strict) throw err
     console.warn('[healthkit] readVitals failed:', err)
     return {}
   }
+}
+
+export function healthKitSleepRecords(samples = []) {
+  if (!Array.isArray(samples)) return []
+  const priority = { awake: 2, deep: 2, rem: 2, light: 2, sleeping: 1 }
+  const stages = samples.map(sample => ({
+    start: Date.parse(sample.startDate),
+    end: Date.parse(sample.endDate),
+    stage: HK_SLEEP_STAGES[sample.value],
+    originName: sample.originName || 'Apple Health',
+  })).filter(stage => stage.end > stage.start && priority[stage.stage])
+  const cuts = [...new Set(stages.flatMap(stage => [stage.start, stage.end]))].sort((a, b) => a - b)
+  const records = []
+  for (let i = 1; i < cuts.length; i++) {
+    const start = cuts[i - 1]
+    const end = cuts[i]
+    const covering = stages.reduce((best, stage) =>
+      stage.start <= start && stage.end >= end && priority[stage.stage] > (priority[best?.stage] ?? 0)
+        ? stage : best, null)
+    if (!covering) continue
+    const previous = records.at(-1)
+    if (previous?.end === start && previous.stages[0].stage === covering.stage && previous.originName === covering.originName) {
+      previous.end = end
+      previous.stages[0].end = end
+    } else {
+      records.push({ start, end, stages: [{ start, end, stage: covering.stage }], source: 'apple_health', originName: covering.originName })
+    }
+  }
+  return records
 }
 
 /**
@@ -393,8 +410,8 @@ export async function writeHealthKitWorkout(w, opts = {}) {
   if (!record) return { ok: false, reason: 'invalid_workout' }
 
   try {
-    await p.HK.writeWorkout(record)
-    return { ok: true, id: record.id }
+    const result = await p.HK.writeWorkout(record)
+    return { ok: !!result?.ok, id: record.id }
   } catch (err) {
     console.warn('[healthkit] writeWorkout failed:', err)
     return { ok: false, error: err.message }
@@ -404,103 +421,47 @@ export async function writeHealthKitWorkout(w, opts = {}) {
 /**
  * Full telemetry sync pipeline from Apple HealthKit to BioPad backend.
  */
-export async function syncHealthKitVitalsToBackend(opts = {}) {
+export async function syncHealthKitVitalsToBackend() {
   const status = await healthKitStatus()
-  if (status.status !== 'available' || !status.granted) {
-    return { ok: false, reason: 'not_granted' }
-  }
-
-  const now = Date.now()
-  const twentyFourHoursAgo = now - 24 * 3600 * 1000
+  if (status.status !== 'available' || !status.readGranted) return { ok: false, reason: 'not_granted' }
 
   try {
-    const [aggregates, vitals, sleepSamples] = await Promise.all([
-      readHealthKitAggregates({ startTime: twentyFourHoursAgo, endTime: now }),
-      readHealthKitVitals({ startTime: twentyFourHoursAgo, endTime: now }),
-      readHealthKitSleep({ startTime: twentyFourHoursAgo, endTime: now })
+    const [aggregates, vitals] = await Promise.all([
+      readHealthKitAggregates({ strict: true }),
+      readHealthKitVitals({ strict: true }),
     ])
+    const last = field => byMeasurementTime(vitals[field]).at(-1)
+    const sleep = sleepDays(vitals.sleep).findLast(day => day.date === healthRecordDate(Date.now()))
+    const records = Object.fromEntries([
+      ['heart_rate', vitals.heartRate], ['oxygen_saturation', vitals.oxygenSaturation],
+      ['blood_pressure', vitals.bloodPressure], ['weight', vitals.weight],
+      ['vo2_max', vitals.vo2Max], ['blood_glucose', vitals.bloodGlucose],
+    ].filter(([, values]) => values?.length))
 
-    const bp = Array.isArray(vitals.bloodPressure) && vitals.bloodPressure.length > 0 ? vitals.bloodPressure[0] : null
-    const latestSpo2 = Array.isArray(vitals.oxygenSaturation) && vitals.oxygenSaturation.length > 0
-      ? (vitals.oxygenSaturation[0]?.percentage || vitals.oxygenSaturation[0])
-      : undefined
-    const rhr = Array.isArray(vitals.restingHeartRate) && vitals.restingHeartRate.length > 0
-      ? (vitals.restingHeartRate[0]?.bpm || vitals.restingHeartRate[0])
-      : undefined
-
-    const mergedData = {
-      steps: aggregates.steps || 0,
-      activeCalories: aggregates.activeCalories || 0,
-      totalCalories: aggregates.totalCalories || aggregates.activeCalories || 0,
-      distanceMeters: aggregates.distanceMeters,
-      restingHeartRate: rhr,
-      hrvRmssd: vitals.hrvRmssd,
-      oxygenSaturation: latestSpo2,
-      bloodPressureSystolic: bp?.systolic,
-      bloodPressureDiastolic: bp?.diastolic,
-      skinTemperature: vitals.skinTemperature,
-      vo2Max: vitals.vo2Max,
-      respiratoryRate: vitals.respiratoryRate,
-      bloodGlucose: vitals.bloodGlucose,
-      weightKg: vitals.weightKg != null ? vitals.weightKg : opts.weightKg,
-      bodyFatPercent: vitals.bodyFatPercent != null ? vitals.bodyFatPercent : opts.bodyFatPercent,
-      records: {}
+    const payload = mapHealthKitVitalsToDomain({
+      ...aggregates,
+      records,
+      restingHeartRate: last('restingHeartRate')?.bpm,
+      oxygenSaturation: last('oxygenSaturation')?.percentage,
+      bloodPressureSystolic: last('bloodPressure')?.systolic,
+      bloodPressureDiastolic: last('bloodPressure')?.diastolic,
+      vo2Max: last('vo2Max')?.vo2,
+      respiratoryRate: last('respiratoryRate')?.rate,
+      bloodGlucose: last('bloodGlucose')?.glucose,
+      weightKg: last('weight')?.kg,
+      bodyFatPercent: last('bodyFat')?.percentage,
+      sleepMinutes: sleep?.durationMinutes,
+      deepSleepMinutes: sleep?.deepMinutes,
+      remSleepMinutes: sleep?.remMinutes,
+      lightSleepMinutes: sleep?.lightMinutes,
+      awakeMinutes: sleep?.awakeMinutes,
+    })
+    if (sleep) payload.sleepSessions = [{ ...sleep, id: 'apple_sleep_' + sleep.start }]
+    const { date, zoneOffsetSeconds, ...metrics } = payload.dailySummaries[0]
+    if (!Object.keys(records).length && !sleep && !Object.values(metrics).some(Number.isFinite)) {
+      return { ok: false, reason: 'no_data' }
     }
-
-    if (bp?.systolic && bp?.diastolic) {
-      mergedData.records.blood_pressure = [{ time: now, systolic: bp.systolic, diastolic: bp.diastolic }]
-    }
-    if (latestSpo2 != null) {
-      mergedData.records.oxygen_saturation = [{ time: now, percentage: latestSpo2 }]
-    }
-    if (mergedData.weightKg != null) {
-      mergedData.records.weight = [{ time: now, kg: mergedData.weightKg, fat: mergedData.bodyFatPercent }]
-    }
-    if (vitals.skinTemperature != null) {
-      mergedData.records.skin_temperature = [{ time: now, delta: vitals.skinTemperature }]
-    }
-    if (vitals.vo2Max != null) {
-      mergedData.records.vo2_max = [{ time: now, vo2Max: vitals.vo2Max }]
-    }
-    if (vitals.bloodGlucose != null) {
-      mergedData.records.blood_glucose = [{ time: now, glucose: vitals.bloodGlucose }]
-    }
-
-    const payload = mapHealthKitVitalsToDomain(mergedData)
-
-    if (sleepSamples.length > 0) {
-      const sleepDomain = mapHealthKitSleepToDomain(sleepSamples)
-      if (sleepDomain) {
-        const entry = sleepDomain.entry || {}
-        payload.sleepSessions = [
-          {
-            id: `apple_sleep_${entry.start || Date.now()}`,
-            date: sleepDomain.iso,
-            start: entry.start,
-            end: entry.end,
-            startTime: entry.start ? new Date(entry.start).toISOString() : undefined,
-            endTime: entry.end ? new Date(entry.end).toISOString() : undefined,
-            durationMinutes: entry.time,
-            deepMinutes: entry.deepMinutes,
-            remMinutes: entry.remMinutes,
-            lightMinutes: entry.lightMinutes,
-            awakeMinutes: entry.awakeMinutes,
-            stages: entry.stages || []
-          }
-        ]
-
-        if (Array.isArray(payload.dailySummaries) && payload.dailySummaries.length > 0) {
-          payload.dailySummaries[0].sleepMinutes = entry.time
-          payload.dailySummaries[0].deepSleepMinutes = entry.deepMinutes
-          payload.dailySummaries[0].remSleepMinutes = entry.remMinutes
-          payload.dailySummaries[0].lightSleepMinutes = entry.lightMinutes
-          payload.dailySummaries[0].awakeMinutes = entry.awakeMinutes
-        }
-      }
-    }
-
-    const res = await syncHealthTelemetry(payload)
-    return res
+    return await syncHealthTelemetry(payload)
   } catch (err) {
     console.warn('[healthkit] syncHealthKitVitalsToBackend failed:', err)
     return { ok: false, error: err.message }
@@ -510,10 +471,18 @@ export async function syncHealthKitVitalsToBackend(opts = {}) {
 /**
  * Synchronizes workout history from store S to Apple Health.
  */
-export async function syncHealthKit(S) {
+let workoutSync = Promise.resolve()
+
+export function syncHealthKit(S) {
+  const request = workoutSync.then(() => syncHealthKitWorkouts(S))
+  workoutSync = request.catch(() => {})
+  return request
+}
+
+async function syncHealthKitWorkouts(S) {
   if (!S || !Array.isArray(S.workouts)) return { ok: false }
   const status = await healthKitStatus()
-  if (!status.granted) return { ok: false, reason: 'not_granted' }
+  if (!status.granted || !(await loadHealthKit()).on) return { ok: false, reason: 'not_granted' }
 
   const h = await loadHealthKit()
   const written = { ...(h.written || {}) }
@@ -528,6 +497,6 @@ export async function syncHealthKit(S) {
     }
   }
 
-  await saveHealthKit({ ...h, written, at: Date.now() })
+  if (count) await saveHealthKit({ ...(await loadHealthKit()), written, at: Date.now() })
   return { ok: true, synced: count }
 }

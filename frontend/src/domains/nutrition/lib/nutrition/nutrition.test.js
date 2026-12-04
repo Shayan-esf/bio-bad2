@@ -8,6 +8,7 @@ import {
   getNutritionDayLog,
   addNutritionEntry,
   removeNutritionEntry,
+  updateNutritionEntry,
   toggleVitaminLog,
   toggleMedicalSupplementLog,
   toggleActiveMedicalSupplement,
@@ -117,6 +118,24 @@ describe('nutrition day logs reading and writing', () => {
     state = removeNutritionEntry(state, '2026-10-15', 'ent-1')
     expect(state.logs['2026-10-15'].protein).toBe(18)
     expect(state.logs['2026-10-15'].entries).toHaveLength(1)
+  })
+
+  it('updates a food serving without changing its ID and recalculates totals', () => {
+    let state = addNutritionEntry({ logs: {} }, '2026-10-15', {
+      id: 'food-1', foodId: 'csv_1', nameFa: 'مرغ', proteinGrams: 20,
+      creatineGrams: 1, kcal: 160, amount: 100, unit: 'گرم',
+    })
+    state = addNutritionEntry(state, '2026-10-15', {
+      id: 'food-2', foodId: 'csv_2', nameFa: 'ماست', proteinGrams: 10,
+    })
+    state = updateNutritionEntry(state, '2026-10-15', 'food-1', {
+      amount: 150, proteinGrams: 30, creatineGrams: 1.5, kcal: 240,
+    })
+    expect(state.logs['2026-10-15'].entries.find(entry => entry.id === 'food-1')).toMatchObject({
+      id: 'food-1', amount: 150, proteinGrams: 30, kcal: 240,
+    })
+    expect(state.logs['2026-10-15'].protein).toBe(40)
+    expect(state.logs['2026-10-15'].creatine).toBe(1.5)
   })
 
   it('toggles vitamins in daily log idempotently', () => {

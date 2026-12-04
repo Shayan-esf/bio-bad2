@@ -1,6 +1,6 @@
+import { CardOpenButton } from '@shared/ui'
 import { useNavigate } from 'react-router-dom'
 import CardIcon from '@shared/ui/CardIcon.jsx'
-import Icon from '@shared/ui/Icon.jsx'
 import { todayISO as localTodayISO } from '@shared/lib/i18n/format.js'
 import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import { getTodayRegimen, calculateRegimenDayTotals } from '@domains/nutrition/lib/diet/diet-service.js'
@@ -35,18 +35,25 @@ export default function DietRegimenTodayCard({ S, todayISO = localTodayISO() }) 
   return (
     <section className="mb-4" dir={isFa ? 'rtl' : 'ltr'}>
       <div className="card emerald relative isolate p-4" data-tone="emerald">
-        <header className="flex items-center gap-2.5">
+        <header className="flex items-center justify-between gap-2.5">
           <CardIcon name="clipboard" tone="emerald" size="md" />
-          <div className="min-w-0">
-            <h3 className="text-sm font-extrabold text-[var(--label)]">
+          <div className="min-w-0 flex-1 text-start">
+            <h3 className="text-start text-sm font-extrabold text-[var(--label)]">
               {isFa ? 'رژیم غذایی روزانه' : 'Daily Meal Plan'}
             </h3>
-            <p className="mt-0.5 text-xs leading-relaxed text-[var(--label-2)]">
+            <p className="mt-0.5 text-start text-xs leading-relaxed text-[var(--label-2)]">
               {hasPlan
                 ? planTitle || (isFa ? 'وعده‌ها و اهداف غذایی امروز' : 'Today’s meals and nutrition targets')
                 : (isFa ? 'تنظیم وعده‌ها و هدف کالری برای هفته' : 'Set meals and calorie targets for the week')}
             </p>
           </div>
+          <CardOpenButton
+            size="sm"
+            label={hasPlan
+              ? (isFa ? 'مشاهده برنامه غذایی' : 'View meal plan')
+              : (isFa ? 'تنظیم و دریافت برنامه رژیم' : 'Set up meal plan')}
+            onClick={() => navigate('/diet-plan')}
+          />
         </header>
         {regimen && hasPlan ? (
           <>
@@ -98,16 +105,7 @@ export default function DietRegimenTodayCard({ S, todayISO = localTodayISO() }) 
             {!hasPlan && <p className="mt-1 leading-relaxed">{isFa ? 'وعده‌ها و هدف کالری‌ات را در برنامهٔ هفتگی تنظیم کن.' : 'Set your meals and calorie target in a weekly plan.'}</p>}
           </div>
         )}
-        <button
-          type="button"
-          onClick={() => navigate('/diet-plan')}
-          className="mt-3 flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-emerald-500/10 px-3 text-xs font-extrabold text-emerald-900 after:absolute after:inset-0 hover:bg-emerald-500/20 focus-visible:outline-2 focus-visible:outline-emerald-500 dark:text-emerald-200"
-        >
-          {hasPlan
-            ? (isFa ? 'مشاهدهٔ برنامهٔ غذایی' : 'View meal plan')
-            : (isFa ? 'تنظیم و دریافت برنامه رژیم' : 'Set up meal plan')}
-          <Icon name={isFa ? 'chevronLeft' : 'chevronRight'} size={15} />
-        </button>
+
       </div>
     </section>
   )

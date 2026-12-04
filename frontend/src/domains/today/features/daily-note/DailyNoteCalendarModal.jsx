@@ -185,6 +185,7 @@ export default function DailyNoteCalendarModal({
   }
 
   const handleSelectDay = day => {
+    if (day.isFuture) return
     onSelectIso(day.iso)
     onClose()
   }
@@ -204,7 +205,7 @@ export default function DailyNoteCalendarModal({
         {/* Header with CardIcon */}
         <div className="p-4 border-b border-black/5 dark:border-white/5 flex items-center justify-between gap-3 bg-[var(--surface-2)]/60">
           <div className="flex items-center gap-2.5 min-w-0">
-            <CardIcon name="calendar" tone="purple" size="md" />
+            <CardIcon name="calendar" tone="blue" size="md" />
             <div className="min-w-0">
               <h3 className="text-sm font-black text-[var(--label)] m-0 truncate">
                 {isFa ? 'تقویم ماهانه و سوابق' : t('Monthly Calendar & Logs')}
@@ -244,7 +245,7 @@ export default function DailyNoteCalendarModal({
             <button
               type="button"
               onClick={handleJumpToday}
-              className="px-2.5 py-1 rounded-xl text-xs font-black bg-purple-500/10 hover:bg-purple-500/20 text-purple-600 dark:text-purple-400 border border-purple-500/20 cursor-pointer active:scale-95 transition-all"
+              className="px-2.5 py-1 rounded-xl text-xs font-black bg-blue-500/10 hover:bg-blue-500/20 text-blue-700 dark:text-blue-300 border border-blue-500/20 cursor-pointer active:scale-95 transition-all"
             >
               {isFa ? 'امروز' : 'Today'}
             </button>
@@ -290,12 +291,13 @@ export default function DailyNoteCalendarModal({
                 <button
                   key={day.iso}
                   type="button"
+                  disabled={day.isFuture}
                   onClick={() => handleSelectDay(day)}
-                  className={`relative h-10 sm:h-11 rounded-xl border flex flex-col items-center justify-center transition-all cursor-pointer select-none active:scale-95 ${
+                  className={`relative h-10 sm:h-11 rounded-xl border flex flex-col items-center justify-center transition-all select-none ${day.isFuture ? 'cursor-not-allowed opacity-40' : 'cursor-pointer active:scale-95'} ${
                     day.isSelected
-                      ? 'bg-purple-600 text-white border-purple-600 shadow-sm shadow-purple-600/30 font-black'
+                      ? 'bg-blue-600 text-white border-blue-600 shadow-sm shadow-blue-600/30 font-black'
                       : day.isToday
-                      ? 'bg-purple-500/10 text-purple-600 dark:text-purple-400 border-purple-500/40 ring-1 ring-purple-500/30 font-black'
+                      ? 'bg-blue-500/10 text-blue-700 dark:text-blue-300 border-blue-500/40 ring-1 ring-blue-500/30 font-black'
                       : tone
                       ? `${tone.bg} ${tone.border} hover:bg-[var(--surface-2)]`
                       : 'bg-[var(--surface-2)]/60 hover:bg-[var(--surface-2)] text-[var(--label)] border-black/5 dark:border-white/5'
@@ -306,7 +308,7 @@ export default function DailyNoteCalendarModal({
                       day.isSelected
                         ? 'font-black text-white'
                         : day.isToday
-                        ? 'font-black text-purple-600 dark:text-purple-400'
+                        ? 'font-black text-blue-700 dark:text-blue-300'
                         : 'font-bold'
                     }`}
                   >
@@ -365,12 +367,12 @@ export default function DailyNoteCalendarModal({
 
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
               <div className="flex items-center gap-1.5 text-[11px] text-[var(--label-2)] font-semibold p-1 rounded-lg bg-[var(--surface-2)]/40 border border-black/5 dark:border-white/5">
-                <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 shrink-0" style={{ boxShadow: '0 0 6px #10b981' }} />
+                <span className="w-2.5 h-2.5 rounded-full bg-blue-700 shrink-0" style={{ boxShadow: '0 0 6px #1d4ed8' }} />
                 <span className="truncate">{isFa ? 'عالی و پرانرژی (۵)' : 'Peak (5)'}</span>
               </div>
 
               <div className="flex items-center gap-1.5 text-[11px] text-[var(--label-2)] font-semibold p-1 rounded-lg bg-[var(--surface-2)]/40 border border-black/5 dark:border-white/5">
-                <span className="w-2.5 h-2.5 rounded-full bg-teal-500 shrink-0" style={{ boxShadow: '0 0 6px #14b8a6' }} />
+                <span className="w-2.5 h-2.5 rounded-full bg-blue-600 shrink-0" style={{ boxShadow: '0 0 6px #2563eb' }} />
                 <span className="truncate">{isFa ? 'باانرژی (۴)' : 'High (4)'}</span>
               </div>
 
@@ -380,17 +382,17 @@ export default function DailyNoteCalendarModal({
               </div>
 
               <div className="flex items-center gap-1.5 text-[11px] text-[var(--label-2)] font-semibold p-1 rounded-lg bg-[var(--surface-2)]/40 border border-black/5 dark:border-white/5">
-                <span className="w-2.5 h-2.5 rounded-full bg-amber-500 shrink-0" style={{ boxShadow: '0 0 6px #f59e0b' }} />
+                <span className="w-2.5 h-2.5 rounded-full bg-blue-500 shrink-0" style={{ boxShadow: '0 0 6px #3b82f6' }} />
                 <span className="truncate">{isFa ? 'خسته (۲)' : 'Tired (2)'}</span>
               </div>
 
               <div className="flex items-center gap-1.5 text-[11px] text-[var(--label-2)] font-semibold p-1 rounded-lg bg-[var(--surface-2)]/40 border border-black/5 dark:border-white/5">
-                <span className="w-2.5 h-2.5 rounded-full bg-rose-500 shrink-0" style={{ boxShadow: '0 0 6px #f43f5e' }} />
+                <span className="w-2.5 h-2.5 rounded-full bg-blue-400 shrink-0" style={{ boxShadow: '0 0 6px #60a5fa' }} />
                 <span className="truncate">{isFa ? 'فرسوده / آسیب (۱)' : 'Drained / Hurt (1)'}</span>
               </div>
 
               <div className="flex items-center gap-1.5 text-[11px] text-[var(--label-2)] font-semibold p-1 rounded-lg bg-[var(--surface-2)]/40 border border-black/5 dark:border-white/5">
-                <span className="w-2.5 h-2.5 rounded-full bg-slate-500 shrink-0" style={{ boxShadow: '0 0 6px #64748b' }} />
+                <span className="w-2.5 h-2.5 rounded-full bg-blue-300 shrink-0" style={{ boxShadow: '0 0 6px #93c5fd' }} />
                 <span className="truncate">{isFa ? 'استراحت / یادداشت' : 'Rest / Note'}</span>
               </div>
             </div>

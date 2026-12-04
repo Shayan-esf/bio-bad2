@@ -18,7 +18,7 @@ export function blockPropsFor(idx, ctx) {
     canMoveDown: canMoveActiveWorkoutEntry(A, idx, 1),
     onRemoveExercise: () => confirmRemoveExercise(idx),
     busy: !!work,
-    onToggle: (i, onFocusProgress) => toggle(idx, i, undefined, { onFocusProgress }),
+    onToggle: (i, onFocusProgress, options) => toggle(idx, i, undefined, { ...options, onFocusProgress }),
     onToggleSide: (i, side, onFocusProgress) => toggle(idx, i, side, { onFocusProgress }),
     onField: (i, f, v) => setField(idx, i, f, v),
     onMutateSet: (i, fn) => mutEntry(idx, entry => { entry.sets[i] = fn(entry.sets[i]) }),

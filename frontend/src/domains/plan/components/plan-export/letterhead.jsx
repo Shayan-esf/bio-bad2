@@ -3,25 +3,24 @@ import Icon from '@shared/ui/Icon.jsx'
 import QrCanvas from '@shared/ui/qr/QrCanvas.jsx'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 
-export function renderLetterhead({ coachPhone, customLogoUrl, cycleDuration, densityStyles, docCoachName, docCode, docGymName, docSubtitle, includeQrCode, theme, todayJalali }) {
+export function renderLetterhead({ coachPhone, customLogoUrl, cycleDuration, docCoachName, docCode, docGymName, docSubtitle, includeQrCode, theme, todayJalali }) {
   return (
     <div
-                  className={`border-b-2 pb-3.5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 print-break-inside-avoid`}
-                  style={{ borderColor: theme.primaryColor }}
+                  className="plan-export-letterhead flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3"
                 >
-                  <div className="flex items-center gap-3 sm:gap-3.5">
+                  <div className="flex min-w-0 items-center gap-3 sm:gap-3.5">
                     {customLogoUrl ? (
                       <img
                         src={customLogoUrl}
                         alt="Brand Logo"
-                        className="w-13 h-13 sm:w-16 sm:h-16 object-contain rounded-2xl border border-neutral-200 shadow-xs"
+                        className="size-9 shrink-0 sm:size-11 object-contain rounded-2xl border border-neutral-200 shadow-xs"
                       />
                     ) : (
-                      <BioPodLogo size={52} interactive={false} />
+                      <BioPodLogo size={36} interactive={false} />
                     )}
                     <div className="space-y-0.5">
                       <div
-                        className={`${densityStyles.titleSize} font-black tracking-tight`}
+                        className="text-sm font-extrabold leading-snug"
                         style={{ color: theme.primaryColor }}
                       >
                         {docGymName}
@@ -38,10 +37,10 @@ export function renderLetterhead({ coachPhone, customLogoUrl, cycleDuration, den
 
                   {/* Right Side: QR Code + Certificate Details */}
                   <div className="flex items-center gap-3 w-full sm:w-auto justify-between sm:justify-end border-t sm:border-t-0 pt-2 sm:pt-0 border-neutral-100">
-                    <div className="text-left text-[10.5px] sm:text-[11px] space-y-0.5 sm:space-y-1 font-mono text-neutral-600">
+                    <div className="text-start sm:text-end text-[10.5px] sm:text-[11px] space-y-0.5 sm:space-y-1 text-neutral-600">
                       <div>تاریخ صدور: <b className="font-bold text-neutral-900">{todayJalali}</b></div>
                       <div>کد شناسه پرونده: <b className="font-bold text-neutral-900">{docCode}</b></div>
-                      <div className="text-[9.5px] sm:text-[10px] font-bold text-emerald-600">
+                      <div className="text-[9.5px] sm:text-[10px] font-bold text-neutral-700">
                         اعتبار دوره: {cycleDuration}
                       </div>
                     </div>
@@ -53,7 +52,7 @@ export function renderLetterhead({ coachPhone, customLogoUrl, cycleDuration, den
                           size={46}
                           className="rounded-lg"
                         />
-                        <div className="text-[7.5px] font-mono text-neutral-400 mt-0.5 font-bold">
+                        <div className="text-[9px] text-neutral-600 mt-0.5 font-bold">
                           استعلام اصالت
                         </div>
                       </div>

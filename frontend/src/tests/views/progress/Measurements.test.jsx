@@ -4,6 +4,7 @@ import { createRoot } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import Measurements from '../../../views/progress/Measurements.jsx'
 import { BODY_METRIC_TARGETS, validateHumanMetric } from '../../../domains/stats/lib/body-metrics.js'
+import { todayISO } from '../../../shared/lib/i18n/format.js'
 import { DEFAULT_MEASUREMENT_KEYS } from '../../../domains/workout/lib/history/measurements.js'
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true
@@ -118,6 +119,34 @@ describe('Measurements View UI & Anatomical Zones', () => {
 
     const saveBtn = host.querySelector('.measure-quick-save-btn')
     expect(saveBtn).not.toBeNull()
+  })
+
+  it('uses the latest value for the field and updates an existing partial check-in', () => {
+    const today = todayISO()
+    mocks.S.measurements.push({ d: today, t: 3000, chest: 104 })
+    const host = render()
+    const input = host.querySelector('.measure-quick-input')
+    const save = host.querySelector('.measure-quick-save-btn')
+    expect(input.value).toBe('82.5')
+
+    const setInput = value => act(() => {
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(input, value)
+      input.dispatchEvent(new Event('input', { bubbles: true }))
+    })
+    setInput('900')
+    act(() => { save.click() })
+    expect(mocks.S.measurements.at(-1).waist).toBeUndefined()
+
+    setInput('۸۱٫۵')
+    act(() => { save.click() })
+    expect(mocks.S.measurements.at(-1)).toMatchObject({ d: today, waist: 81.5, chest: 104 })
+  })
+
+  it('uses a suggested value before the first measurement', () => {
+    mocks.S.measurements = []
+    const host = render()
+    expect(host.querySelector('.measure-quick-input').value).toBe('85')
+    expect(mocks.S.measurements).toHaveLength(0)
   })
 
   it('renders all 16 requested body measurement cards with English IDs and Persian names when fields tab is active', () => {

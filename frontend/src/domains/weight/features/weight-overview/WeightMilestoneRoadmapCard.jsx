@@ -29,7 +29,7 @@ export default function WeightMilestoneRoadmapCard() {
     return (
       <div className="card card-energy mb-4">
         <div className="flex items-start gap-3">
-          <CardIcon name="trophy" tone="amber" size="sm" className="mt-0.5" />
+          <CardIcon name="trophy" tone="peach" size="md" />
           <div className="min-w-0 flex-1">
             <h4 className="text-[13px] font-black text-[var(--label)] m-0">
               هدف نهایی وزن تعریف نشده است
@@ -61,7 +61,7 @@ export default function WeightMilestoneRoadmapCard() {
       {/* Header with Edit Action */}
       <div className="flex items-center justify-between gap-3 mb-3.5">
         <div className="flex items-center gap-2.5 min-w-0">
-          <CardIcon name="trophy" tone="amber" size="sm" />
+          <CardIcon name="trophy" tone="peach" size="md" />
           <div className="min-w-0">
             <h3 className="text-[13.5px] font-black text-[var(--label)] m-0 leading-tight">
               نقشه ایستگاه‌های پیشرفت
@@ -91,7 +91,7 @@ export default function WeightMilestoneRoadmapCard() {
             key={ms.id}
             className={`rounded-2xl p-3 border flex flex-col justify-between ${
               ms.reached
-                ? 'bg-[var(--status-good-bg)] border-transparent'
+                ? 'bg-[var(--weight-tint)] border-transparent'
                 : 'bg-[var(--surface-2)] border-[var(--sep)]'
             }`}
           >
@@ -99,7 +99,7 @@ export default function WeightMilestoneRoadmapCard() {
               <span
                 className={`w-6 h-6 rounded-lg text-[10.5px] font-black flex items-center justify-center ${
                   ms.reached
-                    ? 'bg-[var(--green)] text-white'
+                    ? 'bg-[var(--weight-accent)] text-white'
                     : 'bg-[var(--surface-3)] text-[var(--label-3)]'
                 }`}
               >
@@ -124,7 +124,7 @@ export default function WeightMilestoneRoadmapCard() {
 
             <div className="mt-2 pt-2 border-t border-[var(--sep)] text-[9.5px] font-bold">
               {ms.reached ? (
-                <span className="text-[var(--status-good-text)]">فتح شد</span>
+                <span className="text-[var(--weight-accent)]">فتح شد</span>
               ) : (
                 <span className="text-[var(--label-3)]">در جریان مسیر</span>
               )}
@@ -143,7 +143,7 @@ export default function WeightMilestoneRoadmapCard() {
                 initial={{ width: 0 }}
                 animate={{ width: `${progressPct}%` }}
                 transition={{ duration: 0.7, ease: 'easeOut' }}
-                className="h-full bg-gradient-to-r from-[#ff9f0a] to-[#f97316] rounded-full"
+                className="h-full bg-[var(--weight-accent, #b83f0c)] rounded-full"
               />
             </div>
             <span className="font-black text-[var(--label)] tabular-nums whitespace-nowrap">
@@ -154,7 +154,7 @@ export default function WeightMilestoneRoadmapCard() {
 
         <div className="text-[11px] text-[var(--label-3)] font-medium leading-relaxed">
           {reached ? (
-            <span className="text-[var(--status-good-text)] font-bold">
+            <span className="text-[var(--weight-accent)] font-bold">
               شما به قله هدف رسیده‌اید!
             </span>
           ) : (

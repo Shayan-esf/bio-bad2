@@ -6,26 +6,46 @@ import { voiceCoach } from '@domains/workout/lib/vision/voiceCoach.js';
  * callbacks the pose tracker is wired to. `poseDataRef` is filled by the caller from the
  * tracker's own output, which is why the manual "ثبت ست" read lives here and not there.
  */
-export function useSetFlow({ restSec, currentSetIdx, totalSets, targetReps, exerciseName, onCompleteSet }) {
+export function useSetFlow({ restSec, currentSetIdx, sets, singleSet, exerciseName, feedbackMode, onCompleteSet }) {
   // Cue pill state
   const [latestCue, setLatestCue] = useState(null);
   const cueTimerRef = useRef(null);
 
   // Rep flash: 'full' | 'partial' | null
   const [repFlash, setRepFlash] = useState(null);
+  const flashTimerRef = useRef(null);
 
   // Rest-timer state
   const [phase, setPhase] = useState('workout'); // 'workout' | 'rest' | 'done'
   const [restRemaining, setRestRemaining] = useState(restSec);
   const [currentSet, setCurrentSet] = useState(currentSetIdx);
+  const [nextSet, setNextSet] = useState(-1);
+  const finishedIndex = useRef(-1);
   const restIntervalRef = useRef(null);
 
   // Summary of the set just finished (shown during rest and on the finish card)
   const [lastSummary, setLastSummary] = useState(null);
+  const pending = useRef(null);
+  const consecutivePartial = useRef(0);
+  const commitSet = useCallback((hasNext = false) => {
+    if (!pending.current) return;
+    const summary = pending.current;
+    pending.current = null;
+    onCompleteSet?.(summary, currentSet, { hasNext });
+  }, [currentSet, onCompleteSet]);
+
+  const correctReps = delta => {
+    const summary = pending.current;
+    if (!summary) return;
+    const correctedReps = Math.min(999, Math.max(1, (summary.correctedReps ?? summary.completedReps) + delta));
+    pending.current = { ...summary, correctedReps };
+    setLastSummary(pending.current);
+  };
 
   // ── cleanup ───────────────────────────────────────────────────────
   useEffect(() => () => {
     if (cueTimerRef.current) clearTimeout(cueTimerRef.current);
+    if (flashTimerRef.current) clearTimeout(flashTimerRef.current);
     if (restIntervalRef.current) clearInterval(restIntervalRef.current);
   }, []);
 
@@ -41,101 +61,89 @@ export function useSetFlow({ restSec, currentSetIdx, totalSets, targetReps, exer
   }, []);
 
   // ── rest countdown ────────────────────────────────────────────────
-  const startRest = useCallback((summary) => {
-    setLastSummary(summary);
-    setPhase('rest');
-    setRestRemaining(restSec);
-    restIntervalRef.current = setInterval(() => {
-      setRestRemaining(prev => {
-        if (prev <= 1) {
-          clearInterval(restIntervalRef.current);
-          setPhase('workout');
-          setCurrentSet(s => s + 1);
-          return 0;
-        }
-        return prev - 1;
-      });
-    }, 1000);
-  }, [restSec]);
-
   const skipRest = useCallback(() => {
-    clearInterval(restIntervalRef.current);
+    if (nextSet < 0) return;
+    stopRestCountdown();
+    commitSet(true);
+    consecutivePartial.current = 0;
+    clearTimeout(cueTimerRef.current);
+    setLatestCue(null);
+    setRepFlash(null);
+    setCurrentSet(nextSet);
     setPhase('workout');
-    setCurrentSet(s => s + 1);
-  }, []);
+  }, [nextSet, stopRestCountdown, commitSet]);
+
+  const advanceRef = useRef(skipRest);
+  useEffect(() => { advanceRef.current = skipRest; }, [skipRest]);
+  useEffect(() => {
+    if (phase !== 'rest' || restSec <= 0) return;
+    const deadline = Date.now() + restSec * 1000;
+    restIntervalRef.current = setInterval(() => {
+      const remaining = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
+      setRestRemaining(remaining);
+      if (remaining === 0) advanceRef.current();
+    }, 250);
+    return stopRestCountdown;
+  }, [phase, restSec, stopRestCountdown]);
 
   // ── rep handlers ──────────────────────────────────────────────────
   const handleRepComplete = useCallback((repData, count) => {
     const isClean = repData.isCleanHighRom || repData.status === 'PERFECT';
     const isPartial = repData.status === 'PARTIAL' || !repData.isFullRom;
 
-    voiceCoach.announceRep(count, isClean);
-
-    if (isClean) {
-      setRepFlash('full');
-      showCue('تکرار بی‌نقص با دامنه کامل! 🔥', 'success');
-    } else if (isPartial) {
-      setRepFlash('partial');
-      voiceCoach.announcePartialRep();
-      showCue('تکرار ناقص (دامنه ناکافی) ⚠️', 'warning');
-    } else {
-      setRepFlash('full');
-      showCue('دامنه کامل شد! ✓', 'success');
+    consecutivePartial.current = isPartial ? consecutivePartial.current + 1 : 0;
+    if (feedbackMode === 'coach') voiceCoach.announceRep(count, isClean);
+    setRepFlash(isPartial ? 'partial' : 'full');
+    if (consecutivePartial.current === 2) {
+      const cue = 'دامنهٔ دو تکرار کوتاه بود. حرکت را در دامنه‌ای که با کنترل انجام می‌دهی کامل کن.';
+      if (feedbackMode === 'coach') voiceCoach.speak(cue, true);
+      showCue(cue, 'warning');
     }
-    setTimeout(() => setRepFlash(null), 600);
-  }, [showCue]);
+    clearTimeout(flashTimerRef.current);
+    flashTimerRef.current = setTimeout(() => setRepFlash(null), 600);
+  }, [feedbackMode, showCue]);
 
   const handleFault = useCallback((faultId, faultMeta) => {
     const cue = faultMeta?.cueFa || 'فرم را اصلاح کنید';
-    voiceCoach.announceFault(cue);
+    if (feedbackMode === 'coach') voiceCoach.announceFault(cue);
     showCue(cue, 'error');
-  }, [showCue]);
+  }, [feedbackMode, showCue]);
 
-  const handleTypeMismatch = useCallback((validation) => {
+  const handleTypeMismatch = useCallback(() => {
     voiceCoach.announceTypeMismatch(exerciseName);
     showCue(`مغایرت حرکت! لطفاً ${exerciseName || 'حرکت برنامه‌ریزی‌شده'} را اجرا کنید`, 'error');
   }, [exerciseName, showCue]);
 
   const handleSetFinished = useCallback((summary) => {
+    if (phase !== 'workout' || finishedIndex.current === currentSet || summary.completedReps < 1) return;
+    finishedIndex.current = currentSet;
     voiceCoach.announceSetFinished(summary.completedReps);
+    pending.current = summary;
     setLastSummary(summary);
-    const isLastSet = currentSet >= totalSets - 1;
-    if (isLastSet) {
+    const upcoming = singleSet ? -1 : sets.findIndex((set, index) => index > currentSet && !set.done);
+    if (upcoming < 0) {
       setPhase('done');
-      onCompleteSet?.(summary, currentSet);
     } else {
-      onCompleteSet?.(summary, currentSet);
-      startRest(summary);
+      setNextSet(upcoming);
+      setRestRemaining(restSec);
+      setPhase('rest');
     }
-  }, [currentSet, totalSets, onCompleteSet, startRest]);
-
-  // Manual "ثبت ست" — reads the pose data the caller mirrors into this ref
-  const poseDataRef = useRef(null);
-  const handleManualComplete = useCallback(() => {
-    const pd = poseDataRef.current;
-    handleSetFinished({
-      completedReps: pd?.repCount ?? 0,
-      targetReps,
-      averageRomPct: pd?.romPct ?? 0,
-      tempo: { avgEccentricSec: 2.0, avgConcentricSec: 1.0 },
-      reps: [],
-    });
-  }, [handleSetFinished, targetReps]);
+  }, [phase, currentSet, sets, singleSet, restSec]);
 
   return {
     phase,
     currentSet,
+    nextSet,
     restRemaining,
     lastSummary,
     repFlash,
     latestCue,
-    poseDataRef,
     handleRepComplete,
     handleFault,
     handleTypeMismatch,
     handleSetFinished,
-    handleManualComplete,
     skipRest,
-    stopRestCountdown,
+    commitSet,
+    correctReps,
   };
 }

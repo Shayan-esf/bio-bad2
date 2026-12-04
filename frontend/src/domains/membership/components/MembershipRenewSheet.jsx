@@ -1,3 +1,4 @@
+import PersianDateField from '@shared/ui/pickers/PersianDateField.jsx'
 import { useState } from 'react'
 import { useStore } from '@store/core/useStore.js'
 import { useUI } from '@store/ui/useUI.js'
@@ -388,8 +389,7 @@ export default function MembershipRenewSheet({ close, onSaved, mode: initialMode
             <label className="sub" style={{ display: 'block', marginBottom: 6, fontSize: 12 }}>
               {isFa ? 'تاریخ شروع دوره' : 'Start Date'}
             </label>
-            <input
-              type="date"
+            <PersianDateField
               className="field"
               value={startDate}
               onChange={e => handleStartDateChange(e.target.value)}
@@ -400,8 +400,7 @@ export default function MembershipRenewSheet({ close, onSaved, mode: initialMode
             <label className="sub" style={{ display: 'block', marginBottom: 6, fontSize: 12 }}>
               {isFa ? 'تاریخ پایان دوره' : 'End Date'}
             </label>
-            <input
-              type="date"
+            <PersianDateField
               className="field"
               value={endDate}
               onChange={e => setEndDate(e.target.value)}

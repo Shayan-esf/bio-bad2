@@ -25,7 +25,7 @@ export default function ProgressPhotosHeader({
         type="button"
         onClick={onToggleCompare}
         className={`iconbtn cursor-pointer transition-all active:scale-95 ${
-          comparing ? 'bg-emerald-600 text-white border-emerald-600/30' : ''
+          comparing ? 'bg-orange-600 text-white border-orange-600/30' : ''
         }`}
         title={comparing ? t('Cancel') : (isFa ? 'مقایسه هوشمند' : t('Compare'))}
         aria-label={comparing ? t('Cancel') : (isFa ? 'مقایسه هوشمند' : t('Compare'))}
@@ -40,7 +40,7 @@ export default function ProgressPhotosHeader({
       title={isFa ? 'تصاویر پیشرفت بدنی' : t('Progress photos')}
       subtitle={subtitle}
       icon="person"
-      iconColor="mint"
+      iconColor="orange"
       onBack={onBack}
       onShare={onShare}
       shareTitle={isFa ? 'اشتراک‌گذاری کارنامه تصاویر پیشرفت' : 'Share progress photos'}

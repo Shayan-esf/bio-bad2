@@ -52,6 +52,7 @@ dependencies {
     // 8.7; 1.1.0 stable asks for compileSdk 36 and AGP 8.9.1.
     implementation "androidx.health.connect:connect-client:$healthConnectVersion"
     implementation "androidx.work:work-runtime:$androidxWorkVersion"
+    implementation 'com.google.firebase:firebase-messaging:24.1.2'
     // A transitive Guava dependency selects the empty ListenableFuture compatibility jar.
     // Put Guava itself on the compile classpath for WorkManager's Worker API.
     implementation 'com.google.guava:guava:31.1-android'

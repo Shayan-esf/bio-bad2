@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import { generateChallengeDayPlan } from '@domains/challenges/lib/challenge-day-generator.js'
+import { buildChallengeWorkoutEntries } from '@domains/challenges/lib/challenge-workout.js'
+import { EXIDX } from '@domains/exercises/lib/exercises.js'
+import { findClientVisionRule } from '@domains/workout/lib/vision/rules.js'
+import { DEF } from '@store/core/state.js'
 
 const challenge = {
   id: 'ch30_test',
@@ -60,4 +64,27 @@ describe('generateChallengeDayPlan with a coach programme', () => {
     expect(plan.mainExercises.length).toBeGreaterThan(0)
     expect(plan.mainExercises[0].exId).not.toBe('0025')
   })
+})
+
+it('uses the correct catalogue movements for challenge exercises with similar display labels', () => {
+  const plan = generateChallengeDayPlan({ category: 'core' }, 1)
+  expect(EXIDX[plan.warmupExercises[0].exId].n).toBe('jumping jack')
+  expect(EXIDX[plan.warmupExercises[1].exId].n).toBe('high knee run')
+  expect(EXIDX[plan.warmupExercises[2].exId].n).toBe('glute bridge two legs on floor')
+  const exercises = [1, 2, 3].flatMap(day => generateChallengeDayPlan({ category: 'core' }, day).mainExercises)
+  expect(exercises.find(exercise => exercise.name === 'پلانک ساعد')?.exId).toBe('0463')
+  expect(findClientVisionRule('0514', EXIDX['0514'].n)).toBeNull()
+  expect(findClientVisionRule('3948', EXIDX['3948'].n)?.id).toBe('squat')
+})
+
+it('starts the challenge with the selected exercises and prescriptions in round order', () => {
+  const plan = generateChallengeDayPlan(challenge, 1)
+  plan.mainExercises.push({ exId: '0463', type: 'time', timeSec: 25 })
+  const entries = buildChallengeWorkoutEntries(DEF, plan, { warmupEnabled: false, cooldownEnabled: true })
+  expect(entries.map(entry => entry.id)).toEqual([
+    '0025', '0463', '0025', '0463', '0025', '0463', ...plan.cooldownExercises.map(exercise => exercise.exId),
+  ])
+  expect(entries[0].sets[0].r).toBe(10)
+  expect(entries[1].target.mode).toBe('time')
+  expect(entries[1].sets[0].sec).toBe(25)
 })

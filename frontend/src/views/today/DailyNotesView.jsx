@@ -17,6 +17,7 @@ import {
   DailyNoteContextSection,
   DailyNoteReflectionSection,
   DailyNoteHistorySection,
+  DailyNoteInsightsSection,
 } from '@domains/today/features/daily-note/index.js'
 
 export default function DailyNotesView() {
@@ -53,6 +54,10 @@ export default function DailyNotesView() {
     setContextTags(note?.contextTags || [])
     setText(note?.text || '')
   }, [note, selectedIso])
+
+  useEffect(() => () => {
+    if (debounceRef.current) clearTimeout(debounceRef.current)
+  }, [])
 
   // Save changes to Zustand store
   const saveToStore = updatedFields => {
@@ -148,7 +153,8 @@ export default function DailyNotesView() {
   }
 
   // Clear note
-  const handleClearNote = () => {
+  const handleClearNote = async () => {
+    if (debounceRef.current) clearTimeout(debounceRef.current)
     setEnergy(null)
     setQuality(null)
     setSoreness([])
@@ -158,6 +164,14 @@ export default function DailyNotesView() {
     update(s => {
       s.dayNotes = withDayNote(s.dayNotes, selectedIso, null)
     })
+    if (typeof pushState === 'function') {
+      try {
+        await pushState()
+      } catch {
+        toast(t('Note removed locally'))
+        return
+      }
+    }
     toast(isFa ? 'یادداشت این روز حذف شد' : t('Note removed'))
   }
 
@@ -181,7 +195,7 @@ export default function DailyNotesView() {
         title={isFa ? 'یادداشت و حس‌وحال روز' : t('Daily Mood & Notes')}
         subtitle={isFa ? 'ثبت سطح انرژی، کیفیت تمرین و تحلیل ریکاوری' : t('Track energy, session feel and recovery')}
         icon="note"
-        iconColor="purple"
+        iconColor="blue"
         onBack={() => (window.history.length > 1 ? nav(-1) : nav('/home'))}
       />
 
@@ -193,6 +207,11 @@ export default function DailyNotesView() {
       />
 
       {/* 3. Modular Cards Stack */}
+      <DailyNoteInsightsSection
+        selectedIso={selectedIso}
+        historyEntries={historyEntries}
+      />
+
       <div className="flex flex-col gap-3.5 mb-5">
         {/* Modular Card 1: Energy Level 1 to 5 */}
         <DailyNoteEnergySection

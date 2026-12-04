@@ -4,9 +4,9 @@ import { t } from '@shared/lib/i18n/i18n.js'
 import { Thumb } from './Media.jsx'
 import Icon from '@shared/ui/Icon.jsx'
 
-// Whether an exercise has anything for the workout's media slot to show: the dataset's animation
+// Whether an exercise has anything for the workout's media slot to show: a catalogue image or animation,
 // for a built-in, its own photo, video or link for a custom one (CustomMedia.jsx).
-export const hasWorkoutMedia = ex => !!ex && (isCustomEx(ex) ? !!(mediaOf(ex) || cleanUrl(ex.url)) : !!ex.gif)
+export const hasWorkoutMedia = ex => !!ex && !!(ex.gif || ex.img || (isCustomEx(ex) && (mediaOf(ex) || cleanUrl(ex.url))))
 
 // The small picture next to the exercise name when animations are set to Small (v1.3.11): the
 // sets get the screen. A tap opens the exercise's own detail sheet — the same "How to do it" the

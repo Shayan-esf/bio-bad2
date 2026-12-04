@@ -1,0 +1,30 @@
+/* A soft blue corner uses the shared RTL/LTR glow placement. */
+.nutrition-detail .card {
+  --card-glow-1: rgb(59 130 246 / 14%);
+  --card-glow-2: rgb(59 130 246 / 4%);
+  --card-glow-1-dark: rgb(96 165 250 / 14%);
+  --card-glow-2-dark: rgb(96 165 250 / 4%);
+}
+
+.nutrition-detail .card::before {
+  width: min(185px, 55%);
+  height: 128px;
+}
+
+.nutrition-detail .card :has(> .card-icon-squircle):has(> div > :is(h2, h3, h4)) {
+  align-items: center;
+  gap: 8px;
+}
+
+.nutrition-detail .card :has(> .card-icon-squircle) > div > :is(h2, h3, h4) {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 1.35;
+}
+
+.nutrition-detail .card :has(> .card-icon-squircle) > div > :is(h2, h3, h4) + p {
+  margin: 2px 0 0;
+  font-size: 12px;
+  line-height: 1.4;
+}

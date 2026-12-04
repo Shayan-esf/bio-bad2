@@ -225,11 +225,11 @@ function BuiltinMedia({ ex, id, compact, minimizable }) {
   const gifSize = useStore(s => s.S.gifSize)
   const body = useStore(s => figureOf(s.S))
   const update = useStore(s => s.update)
-  if (!ex.gif) return null
+  if (!ex.gif && !ex.img) return null
   if (minimizable && gifSize === 'off') return null
   const mini = minimizable && gifSize === 'mini'
   const toggleSize = e => { e.stopPropagation(); update(s => { s.gifSize = mini ? 'full' : 'mini' }) }
-  const showGif = playing && failed == null
+  const showGif = !!ex.gif && playing && failed == null
   const onError = () => setFailed(showGif ? 'gif' : 'all')
   const onTap = () => {
     if (failed) { setFailed(null); setPlaying(true); return }
@@ -249,7 +249,7 @@ function BuiltinMedia({ ex, id, compact, minimizable }) {
             <Icon name={mini ? 'expand' : 'minimize'} />{mini ? t('Expand') : t('Minimize')}
           </button>
         )}
-        {!mini && !failed && (
+        {ex.gif && !mini && !failed && (
           <button
             className="exmedia-fs-btn"
             type="button"
@@ -260,7 +260,7 @@ function BuiltinMedia({ ex, id, compact, minimizable }) {
             <Icon name="expand" />
           </button>
         )}
-        {!mini && !failed && (
+        {ex.gif && !mini && !failed && (
           <span className="gifhint">
             <Icon name={playing ? 'pause' : 'play'} />{playing ? t('tap to pause') : t('tap to play')}
           </span>

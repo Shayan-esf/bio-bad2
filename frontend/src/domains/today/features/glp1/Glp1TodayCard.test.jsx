@@ -3,6 +3,7 @@ import React, { act } from 'react'
 import { createRoot } from 'react-dom/client'
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { BrowserRouter } from 'react-router-dom'
+import { todayISO } from '@shared/lib/i18n/format.js'
 import Glp1TodayCard from './Glp1TodayCard.jsx'
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true
@@ -47,7 +48,7 @@ describe('Glp1TodayCard', () => {
     host.remove()
   })
 
-  it('renders drug name, protein progress and quick buttons', () => {
+  it('shows today’s injection and shared intake with one details link', () => {
     const mockS = {
       glp1: {
         protocol: { drugId: 'semaglutide', brandName: 'Ozempic', currentDoseMg: 0.5 },
@@ -55,19 +56,41 @@ describe('Glp1TodayCard', () => {
         mealLogs: [],
       },
       calories: { days: {} },
-      nutrition: { logs: {} },
+      hydration: { [todayISO()]: { total: 200, target: 5300 } },
+      nutrition: { logs: { [todayISO()]: { protein: 30 } }, targets: { mode: 'manual', manualProtein: 120 } },
     }
 
     act(() => {
       root.render(
         <BrowserRouter>
-          <Glp1TodayCard S={mockS} todayISO={new Date().toISOString().split('T')[0]} />
+          <Glp1TodayCard S={mockS} todayISO={todayISO()} />
         </BrowserRouter>
       )
     })
 
     expect(host.textContent).toContain('GLP-1')
-    expect(host.textContent).toContain('ثبت سریع وعده')
-    expect(host.textContent).toContain('سپر محافظت از عضله')
+    expect(host.textContent).toContain('تزریق شمارهٔ ۱ امروز ثبت شد')
+    expect(host.textContent).toContain('آب امروز')
+    expect(host.textContent).not.toContain('بعداً')
+    expect(host.textContent).toContain('پروتئین')
+    expect(host.querySelector('[aria-label="پیشرفت هدف آب امروز"]')).not.toBeNull()
+    expect(host.textContent).toContain('۰٫۲')
+    expect(host.textContent).toContain('از ۵٫۳ لیتر')
+    expect(host.querySelector('[role="progressbar"][aria-label="پروتئین"]').getAttribute('aria-valuenow')).toBe('25')
+    expect(host.querySelectorAll('a')).toHaveLength(1)
+    expect(host.querySelector('a').getAttribute('href')).toBe('/glp1')
+  })
+
+  it('shows a first-entry state and uses the nutrition fallback target', () => {
+    act(() => {
+      root.render(<BrowserRouter><Glp1TodayCard S={{}} todayISO="2026-12-02" /></BrowserRouter>)
+    })
+
+    expect(host.textContent).toContain('هنوز تزریقی برای این دوره ثبت نشده')
+    expect(host.textContent).not.toContain('ثبت حال امروز')
+    expect(host.textContent).not.toContain('نوبت تزریق امروز')
+    expect(host.textContent).not.toContain('اوزمپیک')
+    expect(host.querySelector('[role="progressbar"][aria-label="پروتئین"]').getAttribute('aria-valuenow')).toBe('0')
+    expect(host.querySelector('header a.card-circle-open-btn').getAttribute('aria-label')).toBe('مشاهده جزئیات همیار')
   })
 })
