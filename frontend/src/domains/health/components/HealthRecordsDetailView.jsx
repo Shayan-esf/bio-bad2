@@ -4,6 +4,8 @@ import { useStore } from '@store/core/useStore.js'
 import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import { todayISO } from '@shared/lib/i18n/format.js'
 import PageHeader from '@shared/ui/PageHeader.jsx'
+import PageInfoDialog from '@shared/ui/PageInfoDialog.jsx'
+import { ShareCardStudio, useShareCard } from '@shared/ui/share/index.js'
 import DateStrip from '@shared/ui/DateStrip.jsx'
 import { recordTime } from '../model/provider-records.js'
 import { fetchHealthDetailRecords } from '../platform/health-detail-data.js'
@@ -50,6 +52,8 @@ export default function HealthRecordsDetailView() {
   const [date, setDate] = useState(() => state?.healthDate || todayISO())
   const [retry, setRetry] = useState(0)
   const [result, setResult] = useState(null)
+  const [showInfoDialog, setShowInfoDialog] = useState(false)
+  const share = useShareCard()
 
   useEffect(() => {
     if (!config) return
@@ -68,9 +72,59 @@ export default function HealthRecordsDetailView() {
   const readings = [...(response?.records ?? [])].reverse()
   const format = new Intl.NumberFormat(locale, { maximumFractionDigits: 2 })
 
+  const latest = readings[0] || null
+  const metricTitle = config.title[isFa ? 0 : 1]
+  const buildRecordShareCard = () => {
+    const firstField = config.fields.find(([key]) => latest?.[key] != null)
+    return {
+      kind: 'health-record',
+      scope: 'health',
+      statKey: config.type,
+      isFa,
+      themeId: 'arctic',
+      eyebrow: isFa ? 'رکوردهای Health Connect' : 'Health Connect Records',
+      title: metricTitle,
+      subtitle: date,
+      hero: firstField
+        ? {
+            label: isFa ? firstField[1] : firstField[2],
+            value: format.format(latest[firstField[0]]),
+            unit: firstField[3],
+            caption: isFa ? `${format.format(readings.length)} ثبت در این بازه` : `${readings.length} readings in range`,
+            trend: 'flat',
+          }
+        : {
+            label: isFa ? 'تعداد ثبت‌ها' : 'Readings logged',
+            value: format.format(readings.length),
+            unit: isFa ? 'رکورد' : 'records',
+            caption: date,
+            trend: 'flat',
+          },
+      metrics: config.fields
+        .filter(([key]) => latest?.[key] != null)
+        .slice(0, 3)
+        .map(([key, fa, en, unit]) => ({
+          label: isFa ? fa : en,
+          value: format.format(latest[key]),
+          sub: unit,
+          tone: 'info',
+        })),
+      quote: isFa ? 'پایش دقیق داده‌های زیستی، تصمیم‌های تمرینی و سلامتی را هدفمند می‌کند.' : 'Consistent biometric tracking powers smarter health decisions.',
+      hashtags: isFa ? ['#سلامت', '#بیوپاد'] : ['#HealthConnect', '#BioPad'],
+    }
+  }
+
   return (
     <div className="narrow space-y-4 pb-24">
-      <PageHeader title={config.title[isFa ? 0 : 1]} icon={config.icon} onBack={() => nav('/health')} />
+      <PageHeader
+        title={metricTitle}
+        icon={config.icon}
+        onBack={() => nav('/health')}
+        onInfo={() => setShowInfoDialog(true)}
+        infoTitle={isFa ? `راهنمای ${metricTitle}` : `${metricTitle} guide`}
+        onShare={() => share.open(buildRecordShareCard())}
+        shareTitle={isFa ? `اشتراک‌گذاری گزارش ${metricTitle}` : `Share ${metricTitle}`}
+      />
       <DateStrip selectedIso={date} onSelectIso={setDate} S={S} icon={config.icon} />
       <section className="space-y-3" aria-busy={!response}>
         {!response && <p className="muted" role="status">{isFa ? 'در حال خواندن داده‌ها…' : 'Loading readings…'}</p>}
@@ -102,6 +156,41 @@ export default function HealthRecordsDetailView() {
         })}
       </section>
       {config.log && <Link className="btn" to={config.log}>{isFa ? 'باز کردن دفتر ثبت' : 'Open log'}</Link>}
+
+      <PageInfoDialog
+        isOpen={showInfoDialog}
+        onClose={() => setShowInfoDialog(false)}
+        isFa={isFa}
+        icon={config.icon}
+        tone="blue"
+        category={isFa ? 'داده‌های Health Connect' : 'Health Connect Data'}
+        title={isFa ? `راهنمای ${metricTitle}` : `${metricTitle} Guide`}
+        bannerTitle={isFa ? 'همگام‌سازی خودکار از پایشگرها:' : 'Automatic Sensor Sync:'}
+        bannerText={isFa
+          ? 'این رکوردها به‌صورت مستقیم از Health Connect خوانده می‌شوند تا روند روزانه و تغییرات کلیدی سلامت شما بدون ورود دستی ثبت شود.'
+          : 'Readings are synced from Health Connect so your daily health trends stay up to date automatically.'}
+        pillars={isFa ? [
+          {
+            tone: 'blue',
+            icon: config.icon,
+            tag: 'پایش مداوم',
+            title: 'روند مهم‌تر از یک عدد تکی است',
+            desc: 'برای تفسیر درست شاخص‌های زیستی، مقادیر چند روز متوالی را در شرایط مشابه (مثلاً صبح پس از بیداری) مقایسه کنید.',
+            chips: ['همگام‌سازی خودکار', 'مقایسه روندی', 'ثبت دقیق'],
+          },
+        ] : [
+          {
+            tone: 'blue',
+            icon: config.icon,
+            tag: 'Trend View',
+            title: 'Trends matter more than single readings',
+            desc: 'Compare readings across several consecutive days under consistent conditions for the clearest health signal.',
+            chips: ['Auto sync', 'Trend comparison', 'Reliable baseline'],
+          },
+        ]}
+      />
+
+      <ShareCardStudio {...share.studioProps} />
     </div>
   )
 }

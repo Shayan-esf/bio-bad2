@@ -35,7 +35,7 @@ export default function SportsDietPresetsModal({
           dir="rtl"
         >
           {/* Header */}
-          <div className="p-4 sm:p-5 border-b border-black/5 dark:border-white/5 bg-gradient-to-r from-emerald-500/10 via-teal-500/10 to-blue-500/10 flex items-center justify-between gap-3">
+          <div className="p-4 sm:p-5 border-b border-black/5 dark:border-white/5 bg-gradient-to-r from-emerald-500/10 via-teal-500/10 to-emerald-500/10 flex items-center justify-between gap-3">
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-emerald-600 to-teal-600 text-white flex items-center justify-center text-xl shadow-md shadow-emerald-500/25">
                 📋

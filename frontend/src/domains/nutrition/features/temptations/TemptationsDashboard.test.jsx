@@ -108,5 +108,35 @@ describe('TemptationsDashboard', () => {
 
     const text = host.textContent
     expect(text).toContain('تجربه‌های تاکنون')
+    expect(text).toContain('روند ۷ روز اخیر')
+    expect(text).toContain('الان وسوسه شدم!')
+  })
+
+  it('opens urge-surfing timer and allows logging resistance directly', () => {
+    const onAddLog = vi.fn()
+    act(() => {
+      root.render(
+        <TemptationsDashboard
+          logs={[]}
+          todayIso="2026-12-05"
+          onAddLog={onAddLog}
+        />
+      )
+    })
+
+    const startBtn = Array.from(host.querySelectorAll('button')).find(b => b.textContent.includes('شروع ۳ دقیقه'))
+    expect(startBtn).toBeDefined()
+    act(() => {
+      startBtn.click()
+    })
+
+    expect(host.textContent).toContain('جایگزین هوشمند پیشنهادی:')
+    const completeBtn = Array.from(host.querySelectorAll('button')).find(b => b.textContent.includes('موج وسوسه رد شد'))
+    expect(completeBtn).toBeDefined()
+    act(() => {
+      completeBtn.click()
+    })
+
+    expect(onAddLog).toHaveBeenCalledWith('sweets')
   })
 })

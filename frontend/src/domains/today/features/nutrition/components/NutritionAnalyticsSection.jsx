@@ -1,9 +1,23 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
+import { api } from '@shared/api/api.js'
+import { todayISO } from '@shared/lib/i18n/format.js'
 import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
+import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import CardIcon from '@shared/ui/CardIcon.jsx'
-import { calcNutritionStats } from '../../../../nutrition/lib/nutrition/nutrition.js'
+import { useStore } from '@store/core/useStore.js'
+import { calcNutritionStats } from '@domains/nutrition/lib/nutrition/nutrition.js'
+import { computeRoutineAdherence } from '@domains/nutrition/lib/medication/adherence.js'
+import { localIntakeRange, localReminders } from '@domains/nutrition/lib/medication/local-routine.js'
 
 const RANGES = [7, 14, 30]
+
+const SLOT_LABELS = {
+  morning: ['صبح', 'Morning'],
+  noon: ['ظهر', 'Noon'],
+  evening: ['عصر', 'Evening'],
+  night: ['شب', 'Night'],
+  anytime: ['بدون ساعت', 'Anytime'],
+}
 
 function useTrend(stats) {
   const [range, setRange] = useState(14)
@@ -18,6 +32,46 @@ function useTrend(stats) {
       setSelectedIso(null)
     },
   }
+}
+
+function useRoutineIntakeHistory(fromIso, toIso) {
+  const account = useStore(state => state.user?.id)
+  const isGhost = useStore(state => state.isGhost)
+  const access = isGhost ? 'ghost' : account ? 'owner' : 'guest'
+  const [routineData, setRoutineData] = useState({ items: [], takenByDate: {}, loaded: false })
+
+  useEffect(() => {
+    if (!fromIso || !toIso) return
+    if (access === 'ghost') {
+      setRoutineData({ items: [], takenByDate: {}, loaded: true })
+      return
+    }
+    if (access === 'guest') {
+      setRoutineData({
+        items: localReminders(),
+        takenByDate: localIntakeRange(fromIso, toIso),
+        loaded: true,
+      })
+      return
+    }
+    let active = true
+    const qs = `from=${encodeURIComponent(fromIso)}&to=${encodeURIComponent(toIso)}`
+    api(`/api/medications/intake?${qs}`, { timeout: 8000 })
+      .then(result => {
+        if (!active) return
+        setRoutineData({
+          items: Array.isArray(result?.items) ? result.items : [],
+          takenByDate: result?.takenByDate && typeof result.takenByDate === 'object' ? result.takenByDate : {},
+          loaded: true,
+        })
+      })
+      .catch(() => {
+        if (active) setRoutineData({ items: [], takenByDate: {}, loaded: true })
+      })
+    return () => { active = false }
+  }, [access, account, fromIso, toIso])
+
+  return routineData
 }
 
 function TrendCard({ title, icon, isFa, format, trend, summary, children }) {
@@ -146,73 +200,174 @@ function CreatineTrend({ stats, target, isFa, format, date }) {
   )
 }
 
-function VitaminTrend({ stats, isFa, format, date }) {
+function RoutineAdherenceTrend({
+  title,
+  icon,
+  kind,
+  stats,
+  routineData,
+  legacyCountsByDate,
+  todayIso,
+  isFa,
+  format,
+  date,
+  emptyText,
+}) {
   const trend = useTrend(stats)
-  const values = trend.days.map(day => day.vitaminsCount)
-  const logged = values.filter(Boolean).length
-  const unit = isFa ? 'مورد' : 'items'
+  const dates = useMemo(() => trend.days.map(day => day.iso), [trend.days])
+  const adherence = useMemo(() => computeRoutineAdherence({
+    dates,
+    items: routineData.items,
+    takenByDate: routineData.takenByDate,
+    kind,
+    todayIso,
+    legacyCountsByDate,
+  }), [dates, routineData.items, routineData.takenByDate, kind, todayIso, legacyCountsByDate])
+
+  const hasAnyData = adherence.totalScheduled > 0 || adherence.totalTaken > 0
+  const selectedIndex = Math.max(0, trend.days.indexOf(trend.selected))
+  const selectedDay = adherence.days[selectedIndex] || adherence.days.at(-1)
+  const peakTaken = Math.max(...adherence.days.map(day => day.taken), 1)
+  const percentText = value => isFa ? `${format(value)}٪` : `${format(value)}%`
+  const timeText = time => (isFa ? toPersianDigits(time) : time)
+  const slotLabel = slot => (SLOT_LABELS[slot] || SLOT_LABELS.anytime)[isFa ? 0 : 1]
+
+  const describeDay = day => {
+    if (!day) return isFa ? 'بدون ثبت' : 'No entry'
+    if (day.scheduled > 0) {
+      return isFa
+        ? `${format(day.taken)} از ${format(day.scheduled)} (${percentText(day.pct)})`
+        : `${format(day.taken)} / ${format(day.scheduled)} (${percentText(day.pct)})`
+    }
+    if (day.taken > 0) {
+      return isFa ? `${format(day.taken)} مورد` : `${format(day.taken)} items`
+    }
+    return isFa ? 'بدون ثبت' : 'No entry'
+  }
+
+  const summary = adherence.totalScheduled > 0
+    ? [
+        [isFa ? 'درصد پایبندی' : 'Adherence rate', percentText(adherence.adherencePct)],
+        [isFa ? 'مصرف‌شده از برنامه' : 'Taken / Scheduled', `${format(adherence.totalTaken)} / ${format(adherence.totalScheduled)}`],
+      ]
+    : [
+        [isFa ? 'درصد پایبندی' : 'Adherence rate', '—'],
+        [isFa ? 'مجموع ثبت مصرف' : 'Total intake entries', format(adherence.totalTaken)],
+      ]
 
   return (
-    <TrendCard title={isFa ? 'روند ویتامین‌ها' : 'Vitamin trend'} icon="pill" {...{ isFa, format, trend }}
-      summary={[
-        [isFa ? 'روزهای دارای ثبت' : 'Days logged', `${format(logged)} / ${format(trend.range)}`],
-        [isFa ? 'مجموع ثبت‌ها' : 'Total entries', format(values.reduce((sum, value) => sum + value, 0))],
-      ]}>
-      <TrendPlot {...{ trend, values, date, format, unit, isFa }} empty={isFa ? 'ویتامینی در این بازه ثبت نشده.' : 'No vitamins logged in this range.'}>
-        {buttons => (
-          <div className="grid grid-cols-7 gap-1">
-            {buttons.map(({ key, ...button }, index) => (
-              <button key={key} {...button} className="grid min-h-9 place-items-center rounded-lg aria-pressed:bg-sky-500/15">
-                <span className={`rounded-full ${values[index] ? 'size-3 bg-sky-500' : 'size-1.5 bg-[var(--label-3)] opacity-40'}`} />
-              </button>
-            ))}
+    <TrendCard title={title} icon={icon} {...{ isFa, format, trend }} summary={summary}>
+      {!hasAnyData ? (
+        <p className="m-0 rounded-xl bg-[var(--surface-2)] px-3 py-5 text-center text-xs text-[var(--label-2)]">
+          {emptyText}
+        </p>
+      ) : (
+        <div className="space-y-3">
+          <div className="space-y-2">
+            <div className="flex justify-between gap-2 text-xs text-[var(--label-2)]" aria-live="polite">
+              <span>{date(selectedDay.iso)}</span>
+              <strong className="text-[var(--label)]">{describeDay(selectedDay)}</strong>
+            </div>
+            <div className="flex h-24 gap-0.5 border-b border-[var(--sep)]">
+              {adherence.days.map((day, index) => {
+                const heightPct = day.scheduled > 0
+                  ? day.pct
+                  : day.taken > 0 ? Math.round((day.taken / peakTaken) * 100) : 0
+                const barColor = day.scheduled > 0
+                  ? (day.pct >= 100 ? 'bg-blue-600' : day.pct > 0 ? 'bg-blue-400' : 'bg-[var(--sep)]')
+                  : 'bg-sky-500'
+                const minStub = day.scheduled > 0 && day.pct === 0
+                return (
+                  <button
+                    key={day.iso}
+                    type="button"
+                    aria-label={`${date(day.iso)}، ${describeDay(day)}`}
+                    aria-pressed={index === selectedIndex}
+                    onClick={() => trend.select(day.iso)}
+                    className="flex min-w-0 flex-1 items-end rounded-t aria-pressed:bg-blue-500/10"
+                  >
+                    <span
+                      className={`w-full rounded-t ${barColor}`}
+                      style={{ height: minStub ? '4px' : heightPct ? `${heightPct}%` : 0 }}
+                    />
+                  </button>
+                )
+              })}
+            </div>
+            <div className="flex justify-between text-xs text-[var(--label-2)]">
+              <span>{date(adherence.days[0].iso)}</span>
+              <span>{date(adherence.days.at(-1).iso)}</span>
+            </div>
           </div>
-        )}
-      </TrendPlot>
-    </TrendCard>
-  )
-}
 
-function SupplementTrend({ stats, isFa, format, date }) {
-  const trend = useTrend(stats)
-  const values = trend.days.map(day => day.supplementsCount)
-  const peak = Math.max(...values, 1)
-  const unit = isFa ? 'مورد' : 'items'
-
-  return (
-    <TrendCard title={isFa ? 'روند مکمل‌های برنامه' : 'Supplement schedule trend'} icon="chart" {...{ isFa, format, trend }}
-      summary={[
-        [isFa ? 'مجموع ثبت مصرف' : 'Total intake entries', format(values.reduce((sum, value) => sum + value, 0))],
-        [isFa ? 'بیشترین ثبت در یک روز' : 'Highest daily count', format(Math.max(...values))],
-      ]}>
-      <TrendPlot {...{ trend, values, date, format, unit, isFa }} empty={isFa ? 'مصرف مکملی در این بازه ثبت نشده.' : 'No scheduled supplements logged in this range.'}>
-        {buttons => (
-          <div className="grid max-h-40 gap-1 overflow-y-auto pe-1">
-            {[...buttons].reverse().map(({ key, ...button }, index) => {
-              const value = values.at(-1 - index)
-              return (
-                <button key={key} {...button} className="flex min-h-9 items-center gap-2 rounded-lg px-2 text-xs text-[var(--label-2)] aria-pressed:bg-blue-500/10">
-                  <span className="w-16 shrink-0 text-start">{date(key)}</span>
-                  <span className="h-2 flex-1 rounded-full bg-[var(--surface-2)]">
-                    <span className="block h-full rounded-full bg-sky-600" style={{ width: `${value / peak * 100}%` }} />
+          {adherence.mostMissed.length > 0 ? (
+            <div className="space-y-1.5 border-t border-[var(--sep)] pt-2.5">
+              <div className="flex flex-wrap items-center justify-between gap-1.5">
+                <h3 className="m-0 text-xs font-extrabold text-[var(--label)]">
+                  {isFa ? 'بیشترین فراموشی' : 'Most missed'}
+                </h3>
+                {adherence.topMissedSlot && (
+                  <span className="rounded-full bg-amber-500/10 px-2 py-0.5 text-[11px] font-bold text-amber-700 dark:text-amber-300">
+                    {isFa
+                      ? `بیشترین فراموشی: وعدهٔ ${slotLabel(adherence.topMissedSlot.slot)}`
+                      : `Most missed slot: ${slotLabel(adherence.topMissedSlot.slot)}`}
                   </span>
-                  <span className="w-6 text-end font-bold">{value ? format(value) : '—'}</span>
-                </button>
-              )
-            })}
-          </div>
-        )}
-      </TrendPlot>
+                )}
+              </div>
+              <ul className="m-0 list-none space-y-1.5 p-0">
+                {adherence.mostMissed.slice(0, 3).map(item => (
+                  <li key={item.id} className="flex items-center justify-between gap-2 rounded-xl bg-[var(--surface-2)] px-2.5 py-2 text-xs">
+                    <div className="min-w-0">
+                      <p dir="auto" className="m-0 truncate font-bold text-[var(--label)]">{item.name}</p>
+                      <p className="m-0 mt-0.5 text-[11px] text-[var(--label-2)]">
+                        {slotLabel(item.bucket)}{item.time ? ` · ${timeText(item.time)}` : ''}
+                      </p>
+                    </div>
+                    <div className="shrink-0 text-end">
+                      <span className="block font-bold text-amber-700 dark:text-amber-300">
+                        {isFa
+                          ? `${format(item.missed)} از ${format(item.scheduled)} نوبت`
+                          : `${format(item.missed)} / ${format(item.scheduled)} missed`}
+                      </span>
+                      <span className="block text-[11px] text-[var(--label-2)]">
+                        {percentText(item.missRate)}
+                      </span>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ) : adherence.totalScheduled > 0 ? (
+            <p className="m-0 rounded-xl bg-blue-500/5 px-3 py-2 text-xs font-semibold text-blue-700 dark:text-blue-300">
+              {isFa ? 'در این بازه هیچ نوبتی فراموش نشده است.' : 'No scheduled doses missed in this range.'}
+            </p>
+          ) : null}
+        </div>
+      )}
     </TrendCard>
   )
 }
 
 export default function NutritionAnalyticsSection({ nutritionState, targetProtein, targetCreatine = 5, currentIso }) {
   const isFa = baseLang(getLang()) === 'fa'
+  const today = todayISO()
   const stats = useMemo(
     () => calcNutritionStats(nutritionState, targetProtein, currentIso, 30),
     [nutritionState, targetProtein, currentIso]
   )
+  const fromIso = stats.days[0]?.iso
+  const toIso = stats.days.at(-1)?.iso
+  const routineData = useRoutineIntakeHistory(fromIso, toIso)
+
+  const legacySupplementCounts = useMemo(() => {
+    const map = {}
+    for (const day of stats.days) {
+      const count = (day.vitaminsCount || 0) + (day.supplementsCount || 0)
+      if (count > 0) map[day.iso] = count
+    }
+    return map
+  }, [stats.days])
+
   const numberFormat = new Intl.NumberFormat(isFa ? 'fa-IR' : 'en', { maximumFractionDigits: 1 })
   const dateFormat = new Intl.DateTimeFormat(isFa ? 'fa-IR-u-ca-persian' : 'en', {
     day: 'numeric', month: 'short', timeZone: 'UTC',
@@ -223,8 +378,26 @@ export default function NutritionAnalyticsSection({ nutritionState, targetProtei
     <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
       <ProteinTrend {...props} target={targetProtein || 160} />
       <CreatineTrend {...props} target={targetCreatine > 0 ? targetCreatine : 5} />
-      <VitaminTrend {...props} />
-      <SupplementTrend {...props} />
+      <RoutineAdherenceTrend
+        {...props}
+        title={isFa ? 'پایبندی مکمل‌ها و ویتامین‌ها' : 'Supplement adherence'}
+        icon="pill"
+        kind="supplement"
+        routineData={routineData}
+        legacyCountsByDate={legacySupplementCounts}
+        todayIso={today}
+        emptyText={isFa ? 'مکملی در برنامه یا مصرف این بازه ثبت نشده.' : 'No scheduled supplements or intake logged in this range.'}
+      />
+      <RoutineAdherenceTrend
+        {...props}
+        title={isFa ? 'پایبندی داروهای روزانه' : 'Medication adherence'}
+        icon="bell"
+        kind="medication"
+        routineData={routineData}
+        legacyCountsByDate={null}
+        todayIso={today}
+        emptyText={isFa ? 'دارویی در برنامه یا مصرف این بازه ثبت نشده.' : 'No scheduled medications or intake logged in this range.'}
+      />
     </div>
   )
 }

@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { useState } from 'react'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import Icon from '@shared/ui/Icon.jsx'
 
@@ -13,6 +13,10 @@ export default function DailyHabitsNutritionCard({
   targetWakeTime = '07:30',
   maxCaffeineMg = 300,
   caffeineCutoffHoursBeforeSleep = 8,
+  customHabits = [],
+  onCustomHabitsChange,
+  activityGoals = {},
+  onActivityGoalsChange,
   onWorkoutDaysChange,
   onProteinPerKgChange,
   onWaterMlChange,
@@ -23,8 +27,16 @@ export default function DailyHabitsNutritionCard({
   onMaxCaffeineMgChange,
   onCaffeineCutoffChange,
 }) {
+  const [newHabit, setNewHabit] = useState('')
   const totalProteinG = Math.round((Number(currentWeight) || 75) * Number(proteinPerKg))
   const waterLiters = Math.round((Number(waterMl) / 1000) * 10) / 10
+  const addHabit = event => {
+    event.preventDefault()
+    const labelFa = newHabit.trim()
+    if (!labelFa || customHabits.some(item => item.labelFa?.trim() === labelFa)) return
+    onCustomHabitsChange?.([...customHabits, { id: `custom_${Date.now()}`, labelFa, icon: 'sparkles', color: '#3B82F6' }])
+    setNewHabit('')
+  }
 
   return (
     <div className="space-y-3">
@@ -52,6 +64,28 @@ export default function DailyHabitsNutritionCard({
           ))}
         </div>
       </div>
+
+      <details className="rounded-2xl border border-blue-500/15 bg-blue-500/[0.04] p-3.5">
+        <summary className="flex cursor-pointer list-none items-center justify-between gap-2 text-xs font-black text-[var(--label)] marker:hidden">
+          <span className="flex items-center gap-2"><Icon name="steps" size={17} className="text-blue-600 dark:text-blue-400" />هدف‌های حرکت روزانه</span>
+          <Icon name="chevronDown" size={15} className="text-[var(--label-3)]" />
+        </summary>
+        <p className="my-2 text-[10px] leading-relaxed text-[var(--label-3)]">هدف‌های گام، مسافت و تحرک با صفحهٔ پایش فعالیت همگام می‌شوند.</p>
+        <div className="grid grid-cols-2 gap-2">
+          {[
+            { key: 'steps', label: 'گام', unit: 'گام', min: 1000, max: 50000, step: 500 },
+            { key: 'activeMinutes', label: 'زمان فعال', unit: 'دقیقه', min: 5, max: 300, step: 5 },
+            { key: 'distance', label: 'مسافت', unit: 'کیلومتر', min: 0.5, max: 50, step: 0.5 },
+            { key: 'calories', label: 'کالری فعالیت', unit: 'کیلوکالری', min: 50, max: 3000, step: 25 },
+          ].map(item => <label key={item.key} className="rounded-xl bg-[var(--surface)] p-2.5">
+            <span className="mb-1 block text-[10px] font-bold text-[var(--label-2)]">{item.label}</span>
+            <span className="flex items-center gap-1">
+              <input type="number" min={item.min} max={item.max} step={item.step} value={activityGoals[item.key] ?? ''} onChange={event => onActivityGoalsChange?.({ ...activityGoals, [item.key]: event.target.value })} className="w-full min-w-0 rounded-lg bg-[var(--surface-sunken)] px-2 py-1.5 text-center text-xs font-black text-[var(--label)] outline-none focus-visible:ring-2 focus-visible:ring-blue-500" />
+              <span className="shrink-0 text-[9px] text-[var(--label-3)]">{item.unit}</span>
+            </span>
+          </label>)}
+        </div>
+      </details>
 
       {/* 2. Protein Target per kg */}
       <div className="p-3.5 rounded-2xl bg-[var(--surface-sunken)] border border-black/5 dark:border-white/5 space-y-2">
@@ -184,6 +218,25 @@ export default function DailyHabitsNutritionCard({
             {[4, 6, 8, 10].map(hours => <button key={hours} type="button" aria-pressed={Number(caffeineCutoffHoursBeforeSleep) === hours} onClick={() => onCaffeineCutoffChange(hours)} className={`min-h-8 rounded-lg px-2 text-[10px] font-bold transition-colors ${Number(caffeineCutoffHoursBeforeSleep) === hours ? 'bg-blue-600 text-white' : 'bg-[var(--surface)] text-[var(--label-2)] hover:bg-blue-500/10'}`}>{toPersianDigits(hours)}h</button>)}
           </div>
         </div>
+      </section>
+      <section className="space-y-3 rounded-2xl border border-blue-500/15 bg-blue-500/[0.04] p-3.5" aria-labelledby="goal-custom-habits-title">
+        <div className="flex items-center gap-2">
+          <span className="grid size-8 shrink-0 place-items-center rounded-xl bg-blue-500/10 text-blue-700 dark:text-blue-300"><Icon name="sparkles" size={16} /></span>
+          <div>
+            <h4 id="goal-custom-habits-title" className="m-0 text-xs font-black text-[var(--label)]">عادت‌های شخصی</h4>
+            <p className="m-0 mt-0.5 text-[10px] text-[var(--label-3)]">کارهایی که می‌خواهی هر روز پیگیری کنی.</p>
+          </div>
+        </div>
+        {customHabits.length > 0 && <ul className="m-0 space-y-1.5 p-0 list-none">
+          {customHabits.map((habit, index) => <li key={habit.id || `${habit.labelFa || habit.label}-${index}`} className="flex min-h-10 items-center justify-between gap-2 rounded-xl bg-[var(--surface)] px-3 text-xs font-bold text-[var(--label)]">
+            <span className="min-w-0 truncate">{habit.labelFa || habit.label}</span>
+            <button type="button" onClick={() => onCustomHabitsChange?.(customHabits.filter((_, entryIndex) => entryIndex !== index))} aria-label={`حذف ${habit.labelFa || habit.label}`} className="grid size-8 shrink-0 place-items-center rounded-lg text-[var(--label-3)] hover:bg-red-500/10 hover:text-red-600"><Icon name="trash" size={14} /></button>
+          </li>)}
+        </ul>}
+        <form onSubmit={addHabit} className="flex gap-2">
+          <input value={newHabit} onChange={event => setNewHabit(event.target.value)} maxLength={60} placeholder="مثلاً پیاده‌روی کوتاه" aria-label="نام عادت جدید" className="min-h-10 min-w-0 flex-1 rounded-xl border border-blue-500/15 bg-[var(--surface)] px-3 text-xs text-[var(--label)] outline-none focus-visible:ring-2 focus-visible:ring-blue-500" />
+          <button type="submit" disabled={!newHabit.trim()} className="min-h-10 shrink-0 rounded-xl bg-blue-600 px-3 text-xs font-bold text-white disabled:opacity-40">افزودن</button>
+        </form>
       </section>
     </div>
   )

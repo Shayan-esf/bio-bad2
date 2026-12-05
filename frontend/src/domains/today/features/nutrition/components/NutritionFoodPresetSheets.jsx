@@ -54,7 +54,14 @@ function PresetSheetHeader({ title, subtitle, onClose, showClose = true }) {
   )
 }
 
-export function NutritionFoodPortionSheet({ food, onSave, onClose, initialEntry, submitLabel = 'ثبت مصرف امروز' }) {
+export function NutritionFoodPortionSheet({
+  food,
+  onSave,
+  onClose,
+  initialEntry,
+  subtitle = 'مقدار هر بار ثبت را انتخاب کنید.',
+  submitLabel = 'ثبت مصرف امروز',
+}) {
   const units = foodUnits(food)
   const defaultUnit = units.get(food.defaultUnit) || FOOD_UNITS.grams
   const defaultGrams = (food.defaultUnit === 'grams' && food.defaultAmount) || food.defaultGrams || 100
@@ -75,7 +82,7 @@ export function NutritionFoodPortionSheet({ food, onSave, onClose, initialEntry,
 
   return (
     <form role="dialog" aria-modal="true" aria-label={name} dir="rtl" className="space-y-3 px-4 pb-4" onSubmit={submit}>
-      <PresetSheetHeader title={name} subtitle="مقدار هر بار ثبت را انتخاب کنید." onClose={onClose} showClose={false} />
+      <PresetSheetHeader title={name} subtitle={subtitle} onClose={onClose} showClose={false} />
       <div className="grid grid-cols-2 gap-2">
         <PortionNumberField label="مقدار" value={amount} onChange={setAmount} required />
         <label className="block min-w-0 text-xs font-bold">
@@ -109,32 +116,81 @@ export function NutritionFoodPortionSheet({ food, onSave, onClose, initialEntry,
   )
 }
 
-export function NutritionManualPresetSheet({ onSave, onClose }) {
-  const [title, setTitle] = useState('')
+export function NutritionFoodIntakePortionSheet({ food, onSave, onClose, initialEntry }) {
+  return (
+    <NutritionFoodPortionSheet
+      food={food}
+      initialEntry={initialEntry}
+      onSave={onSave}
+      onClose={onClose}
+      subtitle={initialEntry ? 'مقدار مصرف ثبت‌شده را ویرایش کنید.' : 'مقدار مصرف را برای ثبت امروز انتخاب کنید.'}
+      submitLabel={initialEntry ? 'ذخیره تغییرات' : 'ثبت مصرف امروز'}
+    />
+  )
+}
+
+export function NutritionFoodQuickPresetPortionSheet({ food, onSave, onClose }) {
+  return (
+    <NutritionFoodPortionSheet
+      food={food}
+      onSave={onSave}
+      onClose={onClose}
+      subtitle="مقدار پیش‌فرض برای افزودن به ثبت سریع را انتخاب کنید."
+      submitLabel="افزودن به ثبت سریع"
+    />
+  )
+}
+
+function NutritionManualFoodSheet({ title, subtitle, submitLabel, onSave, onClose }) {
+  const [foodTitle, setFoodTitle] = useState('')
   const [protein, setProtein] = useState('')
   const [creatine, setCreatine] = useState('')
   const proteinGrams = numberInput(protein)
   const creatineGrams = numberInput(creatine)
-  const valid = title.trim() && Number.isFinite(proteinGrams) && Number.isFinite(creatineGrams)
+  const valid = foodTitle.trim() && Number.isFinite(proteinGrams) && Number.isFinite(creatineGrams)
 
   function submit(event) {
     event.preventDefault()
-    if (valid) onSave({ title: title.trim(), proteinGrams, creatineGrams })
+    if (valid) onSave({ title: foodTitle.trim(), proteinGrams, creatineGrams })
   }
 
   return (
-    <form role="dialog" aria-modal="true" aria-label="تعریف دستی غذای ثبت سریع" dir="rtl" className="space-y-3 px-4 pb-4" onSubmit={submit}>
-      <PresetSheetHeader title="تعریف دستی غذای ثبت سریع" subtitle="اطلاعات میان‌بر غذایی را وارد کنید." onClose={onClose} />
+    <form role="dialog" aria-modal="true" aria-label={title} dir="rtl" className="space-y-3 px-4 pb-4" onSubmit={submit}>
+      <PresetSheetHeader title={title} subtitle={subtitle} onClose={onClose} />
       <label className="block text-xs font-bold">
         نام غذا یا نوشیدنی
-        <input className={fieldClass} value={title} onChange={event => setTitle(event.target.value)}
+        <input className={fieldClass} value={foodTitle} onChange={event => setFoodTitle(event.target.value)}
           placeholder="مثلاً شیک خانگی" maxLength={120} required autoFocus />
       </label>
       <div className="grid grid-cols-2 gap-2">
         <PortionNumberField label="پروتئین (گرم)" value={protein} onChange={setProtein} />
         <PortionNumberField label="کراتین (گرم)" value={creatine} onChange={setCreatine} />
       </div>
-      <button type="submit" className={submitClass} disabled={!valid}>ذخیره در ثبت سریع</button>
+      <button type="submit" className={submitClass} disabled={!valid}>{submitLabel}</button>
     </form>
+  )
+}
+
+export function NutritionManualIntakeSheet({ onSave, onClose }) {
+  return (
+    <NutritionManualFoodSheet
+      title="ثبت دستی مصرف امروز"
+      subtitle="اطلاعات غذای مصرفی را برای ثبت امروز وارد کنید."
+      submitLabel="ثبت مصرف امروز"
+      onSave={onSave}
+      onClose={onClose}
+    />
+  )
+}
+
+export function NutritionManualPresetSheet({ onSave, onClose }) {
+  return (
+    <NutritionManualFoodSheet
+      title="تعریف دستی غذای ثبت سریع"
+      subtitle="اطلاعات میان‌بر غذایی را وارد کنید."
+      submitLabel="ذخیره در ثبت سریع"
+      onSave={onSave}
+      onClose={onClose}
+    />
   )
 }

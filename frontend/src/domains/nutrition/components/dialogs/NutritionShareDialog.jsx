@@ -1,4 +1,4 @@
-import { useRef } from 'react'
+import { useEffect, useRef } from 'react'
 import { motion } from 'framer-motion'
 import { useNutritionShare } from './nutrition-share/useNutritionShare.js'
 import { copyNutritionCardImage } from './nutrition-share/nutrition-card-canvas.js'
@@ -19,13 +19,21 @@ export default function NutritionShareDialog({
   const vm = useNutritionShare({ totalProtein, targetProtein, creatineTotal, targetCreatine, vitaminsCount, onCopySuccess })
   const { copied, copiedImg, setCopiedImg, isExporting, setIsExporting, cardTheme, setCardTheme, isDark, pDate, dateFormatted, pct, isMpsTriggered, handleCopy, handleNativeShare } = vm
 
+  useEffect(() => {
+    if (!isOpen) return
+    document.body.classList.add('hide-tabbar')
+    return () => {
+      document.body.classList.remove('hide-tabbar')
+    }
+  }, [isOpen])
+
   if (!isOpen) return null
 
   const handleCopyImage = () => copyNutritionCardImage({ isExporting, setIsExporting, cardTheme, dateFormatted, pct, totalProtein, targetProtein, creatineTotal, targetCreatine, vitaminsCount, isMpsTriggered, pDate, onCopySuccess, setCopiedImg, handleCopy })
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/65 backdrop-blur-md select-none overflow-y-auto"
+      className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/65 backdrop-blur-md select-none overflow-y-auto"
       style={{ direction: 'rtl' }}
       onClick={e => {
         if (e.target === e.currentTarget) onClose()

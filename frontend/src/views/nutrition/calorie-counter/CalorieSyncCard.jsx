@@ -9,78 +9,105 @@ export default function CalorieSyncCard({
   handleToggleSyncRegimen,
   nav,
 }) {
-  return (
-    <>
-      {/* 2. Diet Regimen Sync Toggle Switch Card */}
-      <div
-        className="card emerald select-none border border-emerald-500/25 bg-gradient-to-br from-emerald-500/10 via-[var(--surface)] to-transparent shadow-2xs"
-        data-tone="emerald"
-      >
-        <div className="flex items-center justify-between gap-3">
-          <div className="flex items-center gap-3 min-w-0 flex-1">
-            <CardIcon name="utensils" tone="emerald" size="md" />
-            <div className="min-w-0 flex-1">
-              <div className="flex items-center gap-2 flex-wrap">
-                <h4 className="text-[13.5px] font-black text-[var(--label)] leading-snug">
-                  تنظیم کالری‌شمار بر اساس رژیم غذایی
-                </h4>
-                <span
-                  className={`inline-flex items-center text-[10px] px-2 py-0.5 rounded-full font-bold shrink-0 transition-colors ${
-                    syncWithRegimen
-                      ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/25'
-                      : 'bg-[var(--surface-2)] text-[var(--label-2)] border border-[var(--border)]'
-                  }`}
-                >
-                  {syncWithRegimen ? 'رژیم فعال' : 'غیرفعال'}
-                </span>
-              </div>
-              <p className="text-[11px] text-[var(--label-2)] mt-0.5 font-medium leading-relaxed">
-                {syncWithRegimen
-                  ? `وعده‌های برنامه «${todayRegimenData?.dayName || 'امروز'}» وارد شدند؛ کافی است تیک مصرف بزنید یا اسکن کنید.`
-                  : 'همگام‌سازی اهداف کالری و اقلام پیش‌فرض با برنامه رژیم هفتگی'}
-              </p>
-            </div>
-          </div>
+  const dayName = todayRegimenData?.dayName || 'امروز'
+  const regimen = todayRegimenData?.regimen
 
-          {/* Standard Design-System Switch with full RTL support */}
-          <div className="flex items-center shrink-0">
-            <Switch
-              checked={syncWithRegimen}
-              onChange={handleToggleSyncRegimen}
-              aria-label="همگام‌سازی با برنامه رژیم غذایی"
-            />
+  return (
+    <div
+      className={`card select-none border transition-colors ${
+        syncWithRegimen
+          ? 'emerald border-emerald-500/25'
+          : 'slate border-[var(--border)]'
+      }`}
+      data-tone={syncWithRegimen ? 'emerald' : 'slate'}
+    >
+      {/* Top Header Row — Icon + Compact Title/Status + Switch aligned on one row */}
+      <div className="flex items-center justify-between gap-2.5">
+        <div className="flex items-center gap-2.5 min-w-0 flex-1">
+          <CardIcon
+            name="utensils"
+            tone={syncWithRegimen ? 'emerald' : 'slate'}
+            size="md"
+          />
+          <div className="min-w-0 flex-1">
+            <h4 className="text-[13.5px] font-black text-[var(--label)] leading-tight truncate">
+              همگام‌سازی با رژیم غذایی
+            </h4>
+            <div className="mt-1 flex items-center gap-1.5 text-[11px] font-bold leading-none">
+              <span
+                className={`w-1.5 h-1.5 rounded-full shrink-0 ${
+                  syncWithRegimen ? 'bg-emerald-500' : 'bg-[var(--label-3)]'
+                }`}
+              />
+              <span
+                className={
+                  syncWithRegimen
+                    ? 'text-emerald-700 dark:text-emerald-300'
+                    : 'text-[var(--label-2)]'
+                }
+              >
+                {syncWithRegimen ? `رژیم فعال · ${dayName}` : 'غیرفعال · حالت دستی'}
+              </span>
+            </div>
           </div>
         </div>
 
-        {syncWithRegimen && todayRegimenData?.regimen && (
-          <div className="mt-3.5 pt-3.5 flex items-center justify-between border-t border-emerald-500/20 text-[11px] flex-wrap gap-2">
-            <div className="flex items-center gap-2.5 text-[var(--label-2)] flex-wrap">
-              <span>
-                هدف روز ({todayRegimenData.dayName}):{' '}
-                <strong className="font-mono text-emerald-600 dark:text-emerald-400 font-black">
-                  {toFaNum(todayRegimenData.regimen.targetKcal)}
-                </strong>{' '}
-                کالری
-              </span>
-              <span>•</span>
-              <span>
-                پروتئین:{' '}
-                <strong className="font-mono text-sky-500 font-black">
-                  {toFaNum(todayRegimenData.regimen.proteinGrams)} گرم
-                </strong>
-              </span>
-            </div>
-            <button
-              type="button"
-              onClick={() => nav('/diet-plan')}
-              className="text-emerald-600 dark:text-emerald-400 font-bold hover:underline flex items-center gap-1 cursor-pointer shrink-0"
-            >
-              <span>مشاهده برنامه کامل</span>
-              <Icon name="chevronLeft" size={12} />
-            </button>
-          </div>
-        )}
+        <div className="flex items-center shrink-0">
+          <Switch
+            checked={syncWithRegimen}
+            onChange={handleToggleSyncRegimen}
+            aria-label="همگام‌سازی با برنامه رژیم غذایی"
+          />
+        </div>
       </div>
-    </>
+
+      {/* Full-Width Body Panel — Spans entire card width with zero dead space */}
+      {syncWithRegimen ? (
+        <div className="mt-3 rounded-xl bg-emerald-500/[0.08] border border-emerald-500/20 px-3 py-2.5">
+          {regimen ? (
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2 min-w-0 flex-wrap">
+                <span className="inline-flex items-center gap-1 rounded-lg bg-[var(--surface)]/85 border border-emerald-500/20 px-2 py-1 text-[11px] font-bold text-[var(--label-2)]">
+                  <Icon name="flame" size={12} className="text-emerald-600 dark:text-emerald-400 shrink-0" />
+                  <strong className="font-black tabular-nums text-emerald-700 dark:text-emerald-300">
+                    {toFaNum(Math.round(regimen.targetKcal || 0))}
+                  </strong>
+                  <span>کالری</span>
+                </span>
+                <span className="inline-flex items-center gap-1 rounded-lg bg-[var(--surface)]/85 border border-sky-500/20 px-2 py-1 text-[11px] font-bold text-[var(--label-2)]">
+                  <strong className="font-black tabular-nums text-sky-600 dark:text-sky-400">
+                    {toFaNum(Math.round(regimen.proteinGrams || 0))}
+                  </strong>
+                  <span>گرم پروتئین</span>
+                </span>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => nav('/diet-plan')}
+                className="text-emerald-700 dark:text-emerald-300 font-black text-[11px] hover:underline inline-flex items-center gap-0.5 cursor-pointer shrink-0"
+              >
+                <span>برنامه کامل</span>
+                <Icon name="chevronLeft" size={12} />
+              </button>
+            </div>
+          ) : (
+            <p className="text-[11px] text-emerald-800 dark:text-emerald-200 font-medium leading-relaxed m-0">
+              وعده‌های برنامه «{dayName}» وارد شدند؛ کافی است تیک مصرف بزنید یا اسکن کنید.
+            </p>
+          )}
+        </div>
+      ) : (
+        <div className="mt-3 rounded-xl bg-[var(--surface-2)]/80 border border-black/[0.04] dark:border-white/[0.06] px-3 py-2.5 flex items-center justify-between gap-2.5">
+          <p className="text-[11px] text-[var(--label-2)] font-medium leading-relaxed m-0">
+            با فعال‌سازی، اهداف کالری و وعده‌های پیش‌فرض از برنامه رژیم هفتگی همگام می‌شوند.
+          </p>
+          <span className="inline-flex items-center gap-1 rounded-lg bg-[var(--surface)] border border-[var(--border)] px-2 py-1 text-[10px] font-bold text-[var(--label-2)] shrink-0">
+            <Icon name="repeat" size={11} className="text-[var(--label-3)] shrink-0" />
+            خودکار
+          </span>
+        </div>
+      )}
+    </div>
   )
 }

@@ -56,6 +56,8 @@ describe('GoalProximityOverview', () => {
 
     const onSelectTab = vi.fn()
     act(() => root.render(<GoalProximityOverview onSelectTab={onSelectTab} />))
+    expect(host.querySelector('div[aria-expanded="false"]')).toBeTruthy()
+    act(() => host.querySelector('div[aria-expanded="false"]').click())
 
     const text = host.textContent
     expect(text).toContain('میزان نزدیکی به اهداف')
@@ -79,6 +81,7 @@ describe('GoalProximityOverview', () => {
 
     const onSelectTab = vi.fn()
     act(() => root.render(<GoalProximityOverview onSelectTab={onSelectTab} />))
+    act(() => host.querySelector('div[aria-expanded="false"]').click())
 
     const weightCard = host.querySelectorAll('div[role="button"]')[1]
     act(() => weightCard.click())

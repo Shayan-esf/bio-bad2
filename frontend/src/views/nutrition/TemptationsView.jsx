@@ -1,13 +1,16 @@
-import React, { useMemo } from 'react'
+import React, { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useStore } from '@store/core/useStore.js'
 import { useUI } from '@store/ui/useUI.js'
 import { todayISO } from '@shared/lib/i18n/format.js'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import PageHeader from '@shared/ui/PageHeader.jsx'
+import { ShareCardStudio, useShareCard } from '@shared/ui/share/index.js'
 import {
   TemptationsDashboard,
+  TemptationsInfoDialog,
   createTemptationLog,
+  calcSavedCalories,
 } from '@domains/nutrition/index.js'
 
 export default function TemptationsView() {
@@ -18,9 +21,42 @@ export default function TemptationsView() {
 
   const todayIso = todayISO()
   const logs = useMemo(() => S?.temptations?.logs || [], [S?.temptations?.logs])
+  const [showInfoDialog, setShowInfoDialog] = useState(false)
+  const share = useShareCard()
 
-  const handleAddLog = itemId => {
-    const newLog = createTemptationLog(itemId, todayIso)
+  const buildTemptationsShareCard = () => {
+    const resisted = logs.filter(l => l.itemId !== 'no_refusal')
+    const totalPoints = resisted.reduce((sum, l) => sum + (Number(l.points) || 0), 0)
+    const savedKcal = calcSavedCalories(resisted)
+    const todayCount = resisted.filter(l => l.date === todayIso).length
+    return {
+      kind: 'temptations',
+      scope: 'temptations',
+      statKey: 'temptations',
+      isFa: true,
+      themeId: 'emerald',
+      eyebrow: 'خوشمزه‌های وسوسه‌انگیز',
+      title: 'کارنامهٔ کنترل وسوسه',
+      subtitle: 'انتخاب‌های آگاهانه و صرفه‌جویی کالری',
+      hero: {
+        label: 'مقاومت موفق ثبت‌شده',
+        value: toPersianDigits(resisted.length),
+        unit: 'مورد',
+        caption: `${toPersianDigits(totalPoints)} امتیاز انضباط غذایی`,
+        trend: resisted.length > 0 ? 'up' : 'flat',
+      },
+      metrics: [
+        { label: 'امتیاز کل', value: toPersianDigits(totalPoints), sub: 'امتیاز', tone: 'accent' },
+        { label: 'کالری صرفه‌جویی', value: toPersianDigits(Math.round(savedKcal)), sub: 'کیلوکالری', tone: 'success' },
+        { label: 'امروز', value: toPersianDigits(todayCount), sub: 'مورد', tone: 'accent2' },
+      ],
+      quote: 'هر بار که آگاهانه «نه» می‌گویی، عادت سالم‌تری می‌سازی.',
+      hashtags: ['#کنترل_وسوسه', '#تغذیه_آگاهانه', '#بیوپاد'],
+    }
+  }
+
+  const handleAddLog = (itemId, triggerId = null) => {
+    const newLog = createTemptationLog(itemId, todayIso, Date.now(), { triggerId })
     const nextLogs = [newLog, ...logs]
 
     update(draft => {
@@ -50,21 +86,58 @@ export default function TemptationsView() {
     }
   }
 
+  const handleDeleteLog = logId => {
+    const nextLogs = logs.filter(item => item.id !== logId)
+    update(draft => {
+      if (!draft.temptations) {
+        draft.temptations = { logs: [] }
+      }
+      draft.temptations.logs = nextLogs
+
+      const uid = draft.user?.id || draft.profile?.id
+      if (uid) {
+        if (!draft.traineeTemptations) draft.traineeTemptations = {}
+        draft.traineeTemptations[uid] = nextLogs
+        if (draft.trainer?.trainees) {
+          const t = draft.trainer.trainees.find(item => item.id === uid || item.userId === uid)
+          if (t) {
+            t.temptations = { logs: nextLogs }
+          }
+        }
+      }
+    })
+    toast?.('مورد ثبت‌شده حذف شد')
+  }
+
   return (
-    <div className="min-h-screen bg-slate-50/50 pb-20 dark:bg-slate-950">
+    <div className="narrow pb-24" dir="rtl">
       <PageHeader
-        title="خوشمزه‌های وسوسه‌انگیز"
-        subtitle="کمک به مدیریت انتخاب‌های غذایی وسوسه‌انگیز"
+        title="مدیریت وسوسه"
+        subtitle="ثبت مقاومت در برابر انتخاب‌های وسوسه‌انگیز"
+        icon="shieldCheck"
+        iconColor="emerald"
+        iconSize="lg"
         onBack={() => nav(-1)}
+        onInfo={() => setShowInfoDialog(true)}
+        infoTitle="راهنمای مدیریت وسوسه‌های غذایی"
+        onShare={() => share.open(buildTemptationsShareCard())}
+        shareTitle="اشتراک‌گذاری کارنامه کنترل وسوسه"
       />
 
-      <div className="pt-2">
-        <TemptationsDashboard
-          logs={logs}
-          todayIso={todayIso}
-          onAddLog={handleAddLog}
-        />
-      </div>
+      <TemptationsDashboard
+        logs={logs}
+        todayIso={todayIso}
+        onAddLog={handleAddLog}
+        onDeleteLog={handleDeleteLog}
+        onOpenUTurn={() => nav('/diet-plan?tab=tools')}
+      />
+
+      <TemptationsInfoDialog
+        isOpen={showInfoDialog}
+        onClose={() => setShowInfoDialog(false)}
+      />
+
+      <ShareCardStudio {...share.studioProps} />
     </div>
   )
 }

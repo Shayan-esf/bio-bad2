@@ -34,8 +34,8 @@ describe('Glp1LogShotModal', () => {
       )
     })
 
-    expect(host.textContent).toContain('ثبت تزریق جدید')
-    expect(host.textContent).toContain('محل تزریق')
-    expect(host.textContent).toContain('دوز تزریقی')
+    expect(document.body.textContent).toContain('ثبت تزریق')
+    expect(document.body.textContent).toContain('محل تزریق')
+    expect(document.body.textContent).toContain('دوز تزریق')
   })
 })

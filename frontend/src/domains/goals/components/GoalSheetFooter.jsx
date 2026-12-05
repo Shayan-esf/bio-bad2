@@ -2,45 +2,19 @@ import React from 'react'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import Icon from '@shared/ui/Icon.jsx'
 
-export default function GoalSheetFooter({
-  weightDelta,
-  estimatedWeeks,
-  isLoss,
-  onSave,
-  onCancel,
-}) {
+export default function GoalSheetFooter({ weightDelta, estimatedWeeks, isLoss, hasWeightGoal, onSave, onCancel }) {
   return (
-    <div className="px-5 py-3 border-t border-black/5 dark:border-white/5 bg-[var(--surface)] flex items-center justify-between gap-3">
-      {/* Target delta summary */}
-      <div className="text-xs text-[var(--label-2)] min-w-0 truncate">
-        {weightDelta > 0 ? (
-          <span>
-            {toPersianDigits(weightDelta)} کیلوگرم {isLoss ? 'کاهش' : 'افزایش'}
-            {estimatedWeeks > 0 && (
-              <span className="text-[var(--label-3)]"> · ~{toPersianDigits(estimatedWeeks)} هفته</span>
-            )}
-          </span>
-        ) : (
-          <span className="text-[var(--label-3)]">تثبیت وزن فعلی</span>
-        )}
+    <div className="shrink-0 border-t border-black/5 bg-[var(--surface)] px-4 pb-[max(12px,var(--sab,0px))] pt-3 dark:border-white/10 sm:px-5">
+      <div className="mb-2.5 truncate text-center text-[11px] text-[var(--label-2)]">
+        {hasWeightGoal && weightDelta > 0
+          ? <span>{toPersianDigits(weightDelta)} کیلوگرم {isLoss ? 'کاهش' : 'افزایش'}{estimatedWeeks > 0 && ` · حدود ${toPersianDigits(estimatedWeeks)} هفته`}</span>
+          : 'تغییرات همهٔ بخش‌ها با هم ذخیره می‌شود'}
       </div>
-
-      <div className="flex items-center gap-2 shrink-0">
-        <button
-          type="button"
-          onClick={onCancel}
-          className="px-3 py-2 rounded-xl text-xs font-bold text-[var(--label-3)] hover:text-[var(--label-2)] transition-colors cursor-pointer"
-        >
-          انصراف
-        </button>
-
-        <button
-          type="button"
-          onClick={onSave}
-          className="px-4 py-2.5 rounded-xl text-xs font-black bg-blue-500 hover:bg-blue-600 text-white transition-all active:scale-95 flex items-center gap-1.5 cursor-pointer shadow-xs"
-        >
-          <Icon name="check" size={14} />
-          <span>ذخیره اهداف</span>
+      <div className="flex gap-2">
+        <button type="button" onClick={onCancel} className="min-h-11 rounded-xl border border-black/10 px-4 text-xs font-bold text-[var(--label-2)] hover:bg-black/5 dark:border-white/10 dark:hover:bg-white/5">انصراف</button>
+        <button type="button" onClick={onSave} className="flex min-h-11 flex-1 items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 text-sm font-black text-white shadow-sm transition-colors hover:bg-blue-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500">
+          <Icon name="check" size={16} />
+          ذخیره اهداف
         </button>
       </div>
     </div>

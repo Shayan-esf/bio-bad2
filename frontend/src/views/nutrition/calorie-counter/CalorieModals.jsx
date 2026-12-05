@@ -21,6 +21,7 @@ export default function CalorieModals({
   editingItemInfo,
   setEditingItemInfo,
   handleSavePortion,
+  handleDeleteItem,
   handleApplySuggestion,
   profile,
   handleSaveGoals,
@@ -63,6 +64,14 @@ export default function CalorieModals({
               setEditingItemInfo(null)
             }}
             onSave={handleSavePortion}
+            onDelete={editingItemInfo?.existingLogId
+              ? () => {
+                  handleDeleteItem?.(targetSlot, editingItemInfo.existingLogId)
+                  setActiveFlow(null)
+                  setSelectedFoodForPortion(null)
+                  setEditingItemInfo(null)
+                }
+              : undefined}
           />
         )}
 

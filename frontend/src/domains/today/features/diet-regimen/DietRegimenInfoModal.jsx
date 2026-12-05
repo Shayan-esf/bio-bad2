@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
+import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import Icon from '@shared/ui/Icon.jsx'
 import CardIcon from '@shared/ui/CardIcon.jsx'
 
@@ -7,10 +8,15 @@ export default function DietRegimenInfoModal({ isOpen, onClose }) {
   useEffect(() => {
     if (!isOpen) return
     document.body.classList.add('hide-tabbar')
+    const onKey = (e) => {
+      if (e.key === 'Escape') onClose?.()
+    }
+    window.addEventListener('keydown', onKey)
     return () => {
       document.body.classList.remove('hide-tabbar')
+      window.removeEventListener('keydown', onKey)
     }
-  }, [isOpen])
+  }, [isOpen, onClose])
 
   if (!isOpen) return null
 
@@ -76,19 +82,16 @@ export default function DietRegimenInfoModal({ isOpen, onClose }) {
           />
 
           {/* Header Area */}
-          <div className="flex items-start justify-between pb-4 border-b border-black/5 dark:border-white/5 flex-shrink-0">
-            <div className="flex items-center gap-3">
-              <CardIcon name="clipboard" tone="emerald" size="lg" />
-              <div>
-                <div className="flex items-center gap-2">
-                  <span className="px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 text-[10.5px] font-black border border-emerald-500/20">
-                    سیستم سلامت بیوپاد
-                  </span>
-                  <span className="text-[11px] text-[var(--label-3)] font-mono font-bold">رژیم تخصصی</span>
-                </div>
-                <h3 className="text-base font-black text-[var(--label)] m-0 mt-1 leading-tight">
+          <div className="flex items-center justify-between gap-3 pb-4 border-b border-black/5 dark:border-white/5 flex-shrink-0">
+            <div className="flex items-center gap-3 min-w-0">
+              <CardIcon name="clipboard" tone="emerald" size="md" />
+              <div className="min-w-0">
+                <h3 className="text-[15px] font-black text-[var(--label)] m-0 leading-snug">
                   راهنمای علمی رژیم هفتگی و سقف کالری
                 </h3>
+                <p className="m-0 mt-0.5 text-[11.5px] font-medium text-[var(--label-3)]">
+                  چرخش کالری، توزیع ماکروها و زمان‌بندی وعده‌ها
+                </p>
               </div>
             </div>
 
@@ -107,36 +110,37 @@ export default function DietRegimenInfoModal({ isOpen, onClose }) {
             {sections.map((sec, idx) => (
               <div
                 key={idx}
-                className="p-4 rounded-2xl bg-[var(--surface-2)] border border-black/5 dark:border-white/5 space-y-2.5"
+                className="p-4 sm:p-5 rounded-2xl bg-[var(--surface-2)] border border-black/8 dark:border-white/10 space-y-3"
               >
-                <div className="flex items-center justify-between">
-                  <span className="text-[10px] font-black px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[11px] font-extrabold px-3 py-1 rounded-full bg-emerald-500/15 text-emerald-800 dark:text-emerald-300">
                     {sec.tag}
                   </span>
-                  <span className="text-[10px] font-mono text-[var(--label-3)]">
-                    بخش {idx + 1}
+                  <span className="text-[11px] font-bold text-[var(--label-2)] tabular-nums">
+                    بخش {toPersianDigits(idx + 1)}
                   </span>
                 </div>
 
-                <h4 className="text-xs font-black text-[var(--label)] m-0 leading-snug">
+                <h4 className="text-[13.5px] font-black text-[var(--label)] m-0 leading-snug">
                   {sec.title}
                 </h4>
 
-                <div className="p-2 rounded-xl bg-black/5 dark:bg-white/5 font-mono text-[11px] font-bold text-emerald-600 dark:text-emerald-400 text-center">
+                <div className="px-3.5 py-2.5 rounded-xl bg-emerald-500/10 dark:bg-emerald-500/15 border border-emerald-500/15 text-[12px] font-bold text-emerald-800 dark:text-emerald-200 text-center leading-relaxed">
                   {sec.formula}
                 </div>
 
-                <p className="text-[11.5px] text-[var(--label-2)] leading-relaxed m-0">
+                <p className="text-[12.5px] text-[var(--label-2)] leading-[1.75] m-0">
                   {sec.desc}
                 </p>
 
-                <div className="flex flex-wrap gap-1.5 pt-1">
+                <div className="flex flex-wrap gap-2 pt-1.5">
                   {sec.chips.map((chip, cIdx) => (
                     <span
                       key={cIdx}
-                      className="text-[10px] px-2 py-0.5 rounded-lg bg-[var(--surface-1)] text-[var(--label-3)] font-medium border border-black/5 dark:border-white/5"
+                      className="inline-flex items-center gap-1.5 text-[11px] px-3 py-1.5 rounded-xl bg-[var(--surface)] text-[var(--label)] font-semibold border border-black/8 dark:border-white/10 shadow-2xs"
                     >
-                      ✓ {chip}
+                      <span aria-hidden="true" className="text-emerald-600 dark:text-emerald-400 font-black">✓</span>
+                      <span>{chip}</span>
                     </span>
                   ))}
                 </div>

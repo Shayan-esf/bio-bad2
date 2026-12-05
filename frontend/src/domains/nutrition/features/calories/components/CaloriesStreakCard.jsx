@@ -60,11 +60,11 @@ export default function CaloriesStreakCard({
   }
 
   return (
-    <div className="card peach select-none" data-tone="peach">
+    <div className="card blue select-none rounded-3xl border border-blue-500/15 bg-[var(--surface-1)] p-4 sm:p-5" data-tone="blue">
       {/* Top Header Row with Streak Flame */}
-      <div className="card-header flex items-center justify-between mb-3.5">
+      <div className="card-header mb-4 flex flex-wrap items-center justify-between gap-3">
         <div className="card-title-wrap flex items-center gap-3">
-          <CardIcon name="flame" tone="peach" size="md" />
+          <CardIcon name="flame" tone="blue" size="md" />
           <div>
             <h3 className="text-[15px] font-black text-[var(--label)] m-0 leading-tight">
               پیوستگی و آب روزانه
@@ -76,13 +76,9 @@ export default function CaloriesStreakCard({
         </div>
 
         {/* Dynamic Streak Badge */}
-        <div className="px-3 py-1.5 rounded-full bg-gradient-to-r from-amber-500/15 via-orange-500/10 to-amber-500/15 border border-amber-500/25 text-amber-600 dark:text-amber-400 flex items-center gap-1.5 text-xs font-black shadow-2xs">
-          <Icon name="flame" size={14} className="text-amber-500 animate-pulse" />
-          <span>{toFaNum(streakDays)} روز پیاپی</span>
-          <span className="w-px h-3 bg-amber-500/20 mx-0.5" />
-          <span className="text-[10px] text-[var(--label-2)] font-bold">
-            {streakDays >= bestStreakDays ? 'رکورد شخصی' : `رکورد: ${toFaNum(bestStreakDays)}`}
-          </span>
+        <div className="flex items-center gap-2 rounded-2xl bg-blue-500/[0.07] px-3 py-2 text-blue-700 dark:text-blue-300">
+          <Icon name="flame" size={17} />
+          <div><strong className="block text-xs font-black">{streakDays ? `${toFaNum(streakDays)} روز پیاپی` : 'شروع زنجیره'}</strong><span className="block text-[10px] text-[var(--label-2)]">رکورد {toFaNum(bestStreakDays)} روز</span></div>
         </div>
       </div>
 
@@ -90,10 +86,10 @@ export default function CaloriesStreakCard({
       <div className="bg-[var(--surface-2)] rounded-2xl p-3.5 border border-black/5 dark:border-white/5 mb-3.5">
         <div className="flex items-center justify-between text-xs mb-2.5">
           <span className="font-black text-[var(--label)] flex items-center gap-1.5">
-            <span className="w-2 h-2 rounded-full bg-emerald-500 shadow-[0_0_6px_rgba(16,185,129,0.6)]" />
+            <span className="w-2 h-2 rounded-full bg-blue-600" />
             <span>پیوستگی هفتگی</span>
           </span>
-          <span className="font-mono font-black text-[11px] text-emerald-600 dark:text-emerald-400">
+          <span className="font-mono font-black text-[11px] text-blue-700 dark:text-blue-300">
             {toFaNum(keptCount)} از {toFaNum(weekDays.length)} روز در تارگت
           </span>
         </div>
@@ -105,9 +101,9 @@ export default function CaloriesStreakCard({
               key={i}
               className={`h-full rounded-full transition-all duration-300 ${
                 d.kept
-                  ? 'bg-gradient-to-r from-emerald-500 to-teal-400 shadow-[0_0_6px_rgba(16,185,129,0.5)]'
+                  ? 'bg-blue-600'
                   : d.isToday
-                  ? 'bg-amber-400/60 animate-pulse'
+                  ? 'bg-blue-400/70'
                   : 'bg-black/10 dark:bg-white/10'
               }`}
             />
@@ -127,9 +123,9 @@ export default function CaloriesStreakCard({
                 key={i}
                 className={`flex-1 h-[3px] mx-1 rounded-full transition-all duration-300 ${
                   isLit
-                    ? 'bg-gradient-to-r from-emerald-500 via-teal-400 to-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.5)]'
+                    ? 'bg-blue-500'
                     : isToToday
-                    ? 'bg-gradient-to-r from-emerald-500/80 via-amber-400/60 to-emerald-500/20 border-b border-dashed border-emerald-500/40'
+                    ? 'bg-gradient-to-r from-blue-500/80 via-blue-400/60 to-blue-500/20 border-b border-dashed border-blue-500/40'
                     : 'bg-black/5 dark:bg-white/10'
                 }`}
               />
@@ -154,20 +150,20 @@ export default function CaloriesStreakCard({
                 <div className="relative w-10 h-10 flex items-center justify-center">
                   {/* Outer breathing aura on today */}
                   {isTod && (
-                    <span className="absolute inset-0 rounded-full bg-emerald-500/25 animate-ping pointer-events-none" />
+                    <span className="absolute inset-0 rounded-full bg-blue-500/15 pointer-events-none" />
                   )}
 
                   {/* Tactile Medallion Body */}
                   <motion.div
                     whileTap={{ scale: 0.92 }}
                     className={`rounded-full flex items-center justify-center transition-all duration-200 border relative overflow-hidden ${
-                      isSel ? 'w-10 h-10 shadow-md ring-2 ring-amber-400/80 scale-105' : 'w-9 h-9'
+                      isSel ? 'w-10 h-10 shadow-md ring-2 ring-blue-400/60 scale-105' : 'w-9 h-9'
                     } ${
                       d.kept
-                        ? 'bg-gradient-to-b from-emerald-400 to-emerald-600 border-emerald-300/40 text-white shadow-[0_2px_8px_rgba(16,185,129,0.35)]'
+                        ? 'bg-blue-600 border-blue-500 text-white shadow-[0_2px_8px_rgba(37,99,235,0.22)]'
                         : isTod
-                        ? 'bg-[var(--surface-2)] border-emerald-500/60 text-emerald-600 dark:text-emerald-400 ring-2 ring-emerald-500/20'
-                        : 'bg-[var(--surface-2)] border-rose-400/40 text-rose-500'
+                        ? 'bg-[var(--surface-2)] border-emerald-500/60 text-blue-700 dark:text-blue-300 ring-2 ring-blue-500/15'
+                        : 'bg-[var(--surface-2)] border-blue-500/15 text-[var(--label-3)]'
                     }`}
                   >
                     {/* Top glass gloss highlight sheen for kept days */}
@@ -179,7 +175,7 @@ export default function CaloriesStreakCard({
                     {d.kept ? (
                       <Icon name="check" size={isSel ? 16 : 14} className="stroke-[2.5]" />
                     ) : isTod ? (
-                      <Icon name="flame" size={isSel ? 16 : 14} className="text-amber-500 animate-pulse" />
+                      <Icon name="flame" size={isSel ? 16 : 14} className="text-blue-600 dark:text-blue-300" />
                     ) : (
                       <Icon name="xmark" size={isSel ? 15 : 13} className="opacity-70" />
                     )}
@@ -190,7 +186,7 @@ export default function CaloriesStreakCard({
                 <span
                   className={`text-[11px] mt-1.5 transition-all ${
                     isSel
-                      ? 'text-emerald-600 dark:text-emerald-400 font-black scale-110'
+                      ? 'text-blue-700 dark:text-blue-300 font-black scale-110'
                       : isTod
                       ? 'text-[var(--label)] font-black'
                       : 'text-[var(--label-2)] font-bold group-hover:text-[var(--label)]'
@@ -203,7 +199,7 @@ export default function CaloriesStreakCard({
                 {isSel && (
                   <motion.div
                     layoutId="active-caret"
-                    className="w-1.5 h-1.5 rounded-full bg-amber-500 mt-0.5 shadow-2xs"
+                    className="w-1.5 h-1.5 rounded-full bg-blue-600 mt-0.5 shadow-2xs"
                   />
                 )}
               </button>
@@ -231,10 +227,10 @@ export default function CaloriesStreakCard({
               <span
                 className={`text-[10px] px-2 py-0.5 rounded-full font-black ${
                   selectedDay.kept
-                    ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400'
+                    ? 'bg-emerald-500/15 text-blue-700 dark:text-blue-300'
                     : isToday
-                    ? 'bg-amber-500/15 text-amber-600 dark:text-amber-400'
-                    : 'bg-rose-500/15 text-rose-500'
+                    ? 'bg-blue-500/10 text-blue-700 dark:text-blue-300'
+                    : 'bg-[var(--surface-2)] text-[var(--label-2)]'
                 }`}
               >
                 {verdictText}
@@ -251,21 +247,21 @@ export default function CaloriesStreakCard({
           <div className="grid grid-cols-3 gap-2 text-center pt-0.5">
             <div className="bg-[var(--surface)] p-2 rounded-xl border border-black/5 dark:border-white/5">
               <span className="text-[9.5px] text-[var(--label-2)] font-bold block mb-0.5">پروتئین</span>
-              <span className="text-[11px] font-mono font-black text-sky-500">
+              <span className="text-[11px] font-mono font-black text-blue-600">
                 {toFaNum(selectedDay.protein)} گرم
               </span>
             </div>
 
             <div className="bg-[var(--surface)] p-2 rounded-xl border border-black/5 dark:border-white/5">
               <span className="text-[9.5px] text-[var(--label-2)] font-bold block mb-0.5">کربوهیدرات</span>
-              <span className="text-[11px] font-mono font-black text-amber-500">
+              <span className="text-[11px] font-mono font-black text-blue-600 dark:text-blue-300">
                 {toFaNum(selectedDay.carbs)} گرم
               </span>
             </div>
 
             <div className="bg-[var(--surface)] p-2 rounded-xl border border-black/5 dark:border-white/5">
               <span className="text-[9.5px] text-[var(--label-2)] font-bold block mb-0.5">چربی</span>
-              <span className="text-[11px] font-mono font-black text-purple-500">
+              <span className="text-[11px] font-mono font-black text-blue-600">
                 {toFaNum(selectedDay.fat)} گرم
               </span>
             </div>
@@ -293,8 +289,8 @@ export default function CaloriesStreakCard({
             <span
               className={`text-[10.5px] px-2.5 py-0.5 rounded-full font-black font-mono border border-black/5 dark:border-white/5 ${
                 isDone
-                  ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'
-                  : 'bg-[var(--surface-2)] text-sky-600 dark:text-sky-400'
+                  ? 'bg-blue-500/10 text-blue-700 dark:text-blue-300'
+                  : 'bg-[var(--surface-2)] text-blue-700 dark:text-blue-300'
               }`}
             >
               {isDone
@@ -320,16 +316,16 @@ export default function CaloriesStreakCard({
                 transition={{ type: 'spring', stiffness: 400, damping: 20 }}
                 className={`h-10 rounded-xl relative overflow-hidden transition-all border flex flex-col justify-end p-0.5 cursor-pointer ${
                   isFilled
-                    ? 'border-sky-500/40 bg-sky-500/10'
+                    ? 'border-blue-500/40 bg-blue-500/10'
                     : isNext
-                    ? 'border-sky-500/35 bg-[var(--surface-2)] hover:border-sky-500/60'
+                    ? 'border-blue-500/35 bg-[var(--surface-2)] hover:border-blue-500/60'
                     : 'border-black/5 dark:border-white/5 bg-[var(--surface-2)]'
                 }`}
                 title={`لیوان ${toFaNum(index + 1)}`}
               >
                 {/* Liquid fill animation from bottom */}
                 <motion.div
-                  className="w-full rounded-lg bg-gradient-to-t from-sky-500/35 to-sky-400/20"
+                  className="w-full rounded-lg bg-gradient-to-t from-blue-600/35 to-blue-400/20"
                   initial={false}
                   animate={{ height: isFilled ? '100%' : '0%' }}
                   transition={{ duration: 0.3, ease: 'easeOut' }}
@@ -342,9 +338,9 @@ export default function CaloriesStreakCard({
                     size={12}
                     className={`transition-colors ${
                       isFilled
-                        ? 'text-sky-600 dark:text-sky-400'
+                        ? 'text-blue-700 dark:text-blue-300'
                         : isNext
-                        ? 'text-sky-500/60'
+                        ? 'text-blue-600/60'
                         : 'text-[var(--label-3)]'
                     }`}
                   />

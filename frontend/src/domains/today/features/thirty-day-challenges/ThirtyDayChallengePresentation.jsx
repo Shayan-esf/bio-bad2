@@ -519,7 +519,7 @@ export default function ThirtyDayChallengePresentation({ challenge, onJoin, clos
         )}
       </AnimatePresence>
 
-      <div className="mx-auto max-w-md pb-40">
+      <div className="mx-auto max-w-md pb-44">
         {/* Hero: intro video when the challenge has one, living banner otherwise */}
         <div className="relative h-72 sm:h-80 overflow-hidden bg-black">
           {showVideo ? (
@@ -539,8 +539,8 @@ export default function ThirtyDayChallengePresentation({ challenge, onJoin, clos
               src={publicMediaUrl(challenge.image)}
               alt={challenge.title}
               initial={{ scale: 1.06 }}
-              animate={{ scale: [1.06, 1.14, 1.06] }}
-              transition={{ duration: 22, repeat: Infinity, ease: 'easeInOut' }}
+              animate={{ scale: 1.12 }}
+              transition={{ duration: 14, ease: 'easeOut' }}
               className="absolute inset-0 h-full w-full object-cover"
             />
           )}
@@ -622,7 +622,7 @@ export default function ThirtyDayChallengePresentation({ challenge, onJoin, clos
           </div>
         </div>
 
-        <div className="space-y-4  pt-4">
+        <div className="space-y-4 px-4 pt-4">
           {challenge.subtitle && (
             <Reveal>
               <p className="m-0 text-[12.5px] font-medium leading-relaxed text-[var(--label-2)]">
@@ -635,8 +635,12 @@ export default function ThirtyDayChallengePresentation({ challenge, onJoin, clos
           <Reveal delay={0.05}>
             <div className="grid grid-cols-2 gap-2">
               <StatTile icon="calendar" label="مدت چالش" value={`${toPersianDigits(durationDays)} روز`} accent={accent} />
-              <StatTile icon="repeat" label="در هفته" value={`${toPersianDigits(challenge.daysPerWeek || 0)} جلسه`} accent={accent} />
-              <StatTile icon="clock" label="هر جلسه" value={`~${toPersianDigits(challenge.sessionMinutes || 0)} دقیقه`} accent={accent} />
+              {Number(challenge.daysPerWeek) > 0 && (
+                <StatTile icon="repeat" label="در هفته" value={`${toPersianDigits(challenge.daysPerWeek)} جلسه`} accent={accent} />
+              )}
+              {Number(challenge.sessionMinutes) > 0 && (
+                <StatTile icon="clock" label="هر جلسه" value={`~${toPersianDigits(challenge.sessionMinutes)} دقیقه`} accent={accent} />
+              )}
               <StatTile icon="gauge" label="سطح" value={challenge.level || 'همه سطوح'} accent={accent} />
             </div>
           </Reveal>
@@ -665,8 +669,6 @@ export default function ThirtyDayChallengePresentation({ challenge, onJoin, clos
               />
               <div className="relative flex items-start gap-3">
                 <motion.span
-                  animate={{ rotate: [0, -6, 6, 0] }}
-                  transition={{ duration: 5, repeat: Infinity, ease: 'easeInOut' }}
                   className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl text-stone-950 shadow-md"
                   style={{ backgroundImage: `linear-gradient(140deg, ${accent}, ${accent}b3)` }}
                 >

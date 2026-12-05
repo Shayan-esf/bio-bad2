@@ -4,6 +4,7 @@ import { fastingHistoryEntries, fastingHistoryReport } from '@domains/nutrition/
 import { fastingDay } from '@domains/nutrition/lib/fasting/fasting-plan.js'
 import FastingAdherence from './FastingAdherence.jsx'
 import FastingWeightTrend from './FastingWeightTrend.jsx'
+import FastingWeekStrip from './FastingWeekStrip.jsx'
 import FastingLogForm from './FastingLogForm.jsx'
 import CardIcon from '@shared/ui/CardIcon.jsx'
 import '@shared/ui/chart-range-control.css'
@@ -37,6 +38,7 @@ export default function FastingHistory({ history, isFa, now, protocolId, onSave,
 
   return (
     <>
+      <FastingWeekStrip entries={entries} sessions={sessions} now={now} isFa={isFa} />
       <section className="card mb-4 p-4" aria-label={isFa ? 'روند ناشتایی' : 'Fasting trends'}>
         <div className="chart-range-header">
           <div className="flex items-center gap-2">
@@ -70,7 +72,7 @@ export default function FastingHistory({ history, isFa, now, protocolId, onSave,
               <button type="button" aria-pressed={durationMetric} onClick={() => setMetric('duration')}>
                 {isFa ? 'میانگین زمان' : 'Average time'}
               </button>
-              <button type="button" aria-pressed={!durationMetric} onClick={() => setMetric('goals')}>
+              <button type="button" aria-pressed={!durationMetric} disabled={knownGoals === 0} title={knownGoals === 0 ? (isFa ? 'برای این ناشتایی‌ها هدف معتبری ثبت نشده است' : 'No target was saved for these fasts') : undefined} onClick={() => setMetric('goals')}>
                 {isFa ? 'رسیدن به هدف' : 'Goal rate'}
               </button>
             </div>
@@ -110,9 +112,12 @@ export default function FastingHistory({ history, isFa, now, protocolId, onSave,
             </div>
           </>
         ) : (
-          <p className="mb-0 mt-3 rounded-xl bg-blue-500/10 p-3 text-xs text-[var(--label-2)]">
-            {isFa ? 'در این بازه جلسه‌ای ثبت نشده است.' : 'No fasts were logged in this period.'}
-          </p>
+          <div className="mt-3 rounded-xl bg-blue-500/10 p-3 text-xs text-[var(--label-2)]">
+            <p className="m-0">{entries.length
+              ? (isFa ? 'در این بازه ناشتایی ثبت نشده است؛ سابقهٔ قدیمی‌تر پایین صفحه در دسترس است.' : 'No fasts in this period. Older entries remain in the history below.')
+              : (isFa ? 'هنوز ناشتایی پایان‌یافته‌ای ثبت نشده است. پس از پایان اولین ناشتایی، روند اینجا شکل می‌گیرد.' : 'No completed fasts yet. Trends appear after your first logged fast.')}</p>
+            {entries.length > 0 && days < 90 && <button type="button" onClick={() => { setDays(90); setSelected(null) }} className="mt-2 min-h-9 font-bold text-blue-700 dark:text-blue-300">{isFa ? 'نمایش ۹۰ روز' : 'Show 90 days'}</button>}
+          </div>
         )}
       </section>
 

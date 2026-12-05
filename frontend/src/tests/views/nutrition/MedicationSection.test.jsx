@@ -254,7 +254,7 @@ it('keeps a guest routine on this device and logs intake without an account', as
   expect(host.textContent).toContain('Ibuprofen')
   await act(async () => host.querySelector('input[type="checkbox"]').click())
   expect(JSON.parse(localStorage.getItem('opengym_medication_intake_v1'))).toEqual({
-    '2026-12-04': [{ id: saved.id, name: 'Ibuprofen', time: '08:30' }],
+    '2026-12-04': [{ id: saved.id, name: 'Ibuprofen', time: '08:30', dose: { unit: 'tablet', amount: 1 } }],
   })
 })
 
@@ -350,4 +350,186 @@ it('retries a failed intake without changing the displayed progress until it is 
   await act(async () => host.querySelector('button').click())
   expect(api.mock.calls[2][1].body).toBe(api.mock.calls[1][1].body)
   expect(host.querySelector('[role="progressbar"]').getAttribute('aria-valuenow')).toBe('1')
+})
+
+it('provides a collapsible dosage selector with default, countable, and topical modes', async () => {
+  api.mockResolvedValueOnce({ items: [] })
+  api.mockResolvedValueOnce({ items: [{ id: 's1', name: 'پودر منیزیم', dose: { unit: 'sachet', amount: 2 }, time: null }] })
+  api.mockResolvedValueOnce({ items: [
+    { id: 's1', name: 'پودر منیزیم', dose: { unit: 'sachet', amount: 2 }, time: null },
+    { id: 't1', name: 'پماد دیکلوفناک', dose: { unit: 'topical' }, time: null },
+  ] })
+  host = document.createElement('div')
+  document.body.appendChild(host)
+  root = createRoot(host)
+  await act(async () => root.render(<MedicationSection isFa />))
+
+  const toggle = host.querySelector('button[aria-controls="medication-dose-fields"]')
+  expect(toggle.getAttribute('aria-expanded')).toBe('false')
+  expect(toggle.textContent).toContain('۱ قرص')
+
+  await act(async () => toggle.click())
+  expect(toggle.getAttribute('aria-expanded')).toBe('true')
+
+  const sachetBtn = [...host.querySelectorAll('#medication-dose-fields button')].find(b => b.textContent === 'ساشه')
+  await act(async () => sachetBtn.click())
+  const twoBtn = [...host.querySelectorAll('#medication-dose-fields button')].find(b => b.textContent === '۲')
+  await act(async () => twoBtn.click())
+  expect(toggle.textContent).toContain('۲ ساشه')
+
+  await act(async () => setInput(host.querySelector('input[type="search"]'), 'پودر منیزیم'))
+  await act(async () => host.querySelector('button[type="submit"]').click())
+  const firstPayload = JSON.parse(api.mock.calls[1][1].body)
+  expect(firstPayload.dose).toEqual({ unit: 'sachet', amount: 2 })
+  expect(host.textContent).toContain('۲ ساشه')
+
+  await act(async () => toggle.click())
+  const topicalBtn = [...host.querySelectorAll('#medication-dose-fields button')].find(b => b.textContent === 'پماد / مالشی')
+  await act(async () => topicalBtn.click())
+  expect(host.querySelector('#medication-dose-amount')).toBeNull()
+  expect(toggle.textContent).toContain('پماد / مالشی')
+
+  await act(async () => setInput(host.querySelector('input[type="search"]'), 'پماد دیکلوفناک'))
+  await act(async () => host.querySelector('button[type="submit"]').click())
+  const secondPayload = JSON.parse(api.mock.calls[2][1].body)
+  expect(secondPayload.dose).toEqual({ unit: 'topical' })
+  expect(host.textContent).toContain('پماد / مالشی')
+})
+
+it('shows whey/creatine nutrient values and container inventory in dose fields and warns at 20% remaining', async () => {
+  api.mockResolvedValueOnce({ items: [] })
+  api.mockResolvedValueOnce({
+    items: [{
+      id: 'whey1', name: 'پروتئین وی', kind: 'supplement', time: null,
+      dose: { unit: 'scoop', amount: 1 },
+      inventory: { total: 60, remaining: 5 },
+      nutrients: { proteinPerUnit: 24 },
+    }],
+  })
+  host = document.createElement('div')
+  document.body.appendChild(host)
+  root = createRoot(host)
+  await act(async () => root.render(<MedicationSection isFa initialKind="supplement" />))
+
+  await act(async () => setInput(host.querySelector('input[type="search"]'), 'پروتئین وی'))
+  const toggle = host.querySelector('button[aria-controls="medication-dose-fields"]')
+  expect(toggle.textContent).toContain('۲۴ گرم پروتئین')
+
+  await act(async () => toggle.click())
+  const scoopBtn = [...host.querySelectorAll('#medication-dose-fields button')].find(b => b.textContent === 'اسکوپ')
+  await act(async () => scoopBtn.click())
+  await act(async () => setInput(host.querySelector('#medication-inventory-total'), '60'))
+  expect(host.querySelector('input[aria-label="پروتئین در هر واحد"]').value).toBe('24')
+
+  await act(async () => host.querySelector('button[type="submit"]').click())
+  const payload = JSON.parse(api.mock.calls[1][1].body)
+  expect(payload.inventory).toEqual({ total: 60, remaining: 60 })
+  expect(payload.nutrients).toEqual({ proteinPerUnit: 24 })
+  expect(host.textContent).toContain('۵ اسکوپ مانده')
+  expect(host.textContent).toContain('۵ روز دیگر تمام می‌شود')
+})
+
+it('deducts inventory, shows low-stock alert, and auto-syncs whey & creatine to daily nutrition quota', async () => {
+  const nutritionState = { nutrition: { logs: {} } }
+  profile.update = fn => { fn(nutritionState) }
+  api.mockResolvedValueOnce({
+    items: [
+      {
+        id: 'whey1', name: 'پروتئین وی', kind: 'supplement',
+        dose: { unit: 'scoop', amount: 1 },
+        inventory: { total: 60, remaining: 13 },
+        nutrients: { proteinPerUnit: 24 },
+      },
+      {
+        id: 'crea1', name: 'کراتین مونوهیدرات', kind: 'supplement',
+        dose: { unit: 'scoop', amount: 1 },
+        inventory: { total: 60, remaining: 60 },
+        nutrients: { creatinePerUnit: 5 },
+      },
+    ],
+    taken: [],
+  })
+  api.mockResolvedValueOnce({
+    taken: [{ id: 'whey1', name: 'پروتئین وی', kind: 'supplement', dose: { unit: 'scoop', amount: 1 }, nutrients: { proteinPerUnit: 24 } }],
+    items: [
+      {
+        id: 'whey1', name: 'پروتئین وی', kind: 'supplement',
+        dose: { unit: 'scoop', amount: 1 },
+        inventory: { total: 60, remaining: 12 },
+        nutrients: { proteinPerUnit: 24 },
+      },
+      {
+        id: 'crea1', name: 'کراتین مونوهیدرات', kind: 'supplement',
+        dose: { unit: 'scoop', amount: 1 },
+        inventory: { total: 60, remaining: 60 },
+        nutrients: { creatinePerUnit: 5 },
+      },
+    ],
+  })
+  api.mockResolvedValueOnce({
+    taken: [
+      { id: 'whey1', name: 'پروتئین وی', kind: 'supplement', dose: { unit: 'scoop', amount: 1 }, nutrients: { proteinPerUnit: 24 } },
+      { id: 'crea1', name: 'کراتین مونوهیدرات', kind: 'supplement', dose: { unit: 'scoop', amount: 1 }, nutrients: { creatinePerUnit: 5 } },
+    ],
+    items: [
+      {
+        id: 'whey1', name: 'پروتئین وی', kind: 'supplement',
+        dose: { unit: 'scoop', amount: 1 },
+        inventory: { total: 60, remaining: 12 },
+        nutrients: { proteinPerUnit: 24 },
+      },
+      {
+        id: 'crea1', name: 'کراتین مونوهیدرات', kind: 'supplement',
+        dose: { unit: 'scoop', amount: 1 },
+        inventory: { total: 60, remaining: 59 },
+        nutrients: { creatinePerUnit: 5 },
+      },
+    ],
+  })
+  api.mockResolvedValueOnce({
+    taken: [
+      { id: 'crea1', name: 'کراتین مونوهیدرات', kind: 'supplement', dose: { unit: 'scoop', amount: 1 }, nutrients: { creatinePerUnit: 5 } },
+    ],
+    items: [
+      {
+        id: 'whey1', name: 'پروتئین وی', kind: 'supplement',
+        dose: { unit: 'scoop', amount: 1 },
+        inventory: { total: 60, remaining: 13 },
+        nutrients: { proteinPerUnit: 24 },
+      },
+      {
+        id: 'crea1', name: 'کراتین مونوهیدرات', kind: 'supplement',
+        dose: { unit: 'scoop', amount: 1 },
+        inventory: { total: 60, remaining: 59 },
+        nutrients: { creatinePerUnit: 5 },
+      },
+    ],
+  })
+
+  host = document.createElement('div')
+  document.body.appendChild(host)
+  root = createRoot(host)
+  await act(async () => root.render(
+    <MemoryRouter><MedicationDailyLog isFa today="2026-12-05" date="2026-12-05"
+      renderSupplements={rows => <div data-testid="supplements">{rows}</div>} /></MemoryRouter>,
+  ))
+
+  const supplementsBox = host.querySelector('[data-testid="supplements"]')
+  expect(supplementsBox.textContent).not.toContain('۱۲ اسکوپ مانده')
+
+  // Tick whey -> remaining drops from 13 to 12 (20% of 60) -> warning appears & 24g protein added
+  await act(async () => supplementsBox.querySelector('input[aria-label="مصرف پروتئین وی"]').click())
+  expect(supplementsBox.textContent).toContain('۱۲ اسکوپ مانده')
+  expect(nutritionState.nutrition.logs['2026-12-05'].protein).toBe(24)
+
+  // Tick creatine -> 5g creatine added
+  await act(async () => supplementsBox.querySelector('input[aria-label="مصرف کراتین مونوهیدرات"]').click())
+  expect(nutritionState.nutrition.logs['2026-12-05'].creatine).toBe(5)
+
+  // Untick whey -> 24g protein removed, remaining restored to 13 (>20%)
+  await act(async () => supplementsBox.querySelector('input[aria-label="مصرف پروتئین وی"]').click())
+  expect(nutritionState.nutrition.logs['2026-12-05'].protein).toBe(0)
+  expect(nutritionState.nutrition.logs['2026-12-05'].creatine).toBe(5)
+  expect(supplementsBox.textContent).not.toContain('۱۲ اسکوپ مانده')
+  delete profile.update
 })

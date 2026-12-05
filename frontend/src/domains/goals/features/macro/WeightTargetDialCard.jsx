@@ -49,7 +49,7 @@ export default function WeightTargetDialCard({
               <button
                 type="button"
                 onClick={() => setEditingStart(false)}
-                className="text-[10px] text-amber-600 font-bold px-1"
+                className="text-[10px] text-blue-600 font-bold px-1"
               >
                 تایید
               </button>
@@ -58,7 +58,7 @@ export default function WeightTargetDialCard({
             <button
               type="button"
               onClick={() => setEditingStart(true)}
-              className="font-black text-[var(--label)] tabular-nums flex items-center gap-1 hover:text-amber-600 transition-colors cursor-pointer"
+              className="font-black text-[var(--label)] tabular-nums flex items-center gap-1 hover:text-blue-600 transition-colors cursor-pointer"
               title="ویرایش وزن مبنا"
             >
               <span>{toPersianDigits(start)} kg</span>
@@ -110,7 +110,7 @@ export default function WeightTargetDialCard({
               step="0.1"
               value={targetWeight}
               onChange={e => onTargetWeightChange(e.target.value)}
-              className="w-28 text-center text-3xl sm:text-4xl font-black text-amber-600 dark:text-amber-400 bg-transparent border-0 focus:outline-none tabular-nums"
+              className="w-28 text-center text-3xl sm:text-4xl font-black text-blue-700 dark:text-blue-300 bg-transparent border-0 focus:outline-none tabular-nums"
             />
             <span className="text-sm font-bold text-[var(--label-3)]">kg</span>
           </div>

@@ -7,6 +7,10 @@ import {
   calcTodayScore,
   calcTotalCounts,
   createTemptationLog,
+  calcSavedCalories,
+  calcResistanceStreak,
+  buildWeeklyTemptationTrend,
+  calcTemptationInsights,
 } from './temptations-model.js'
 
 describe('temptations-model', () => {
@@ -93,11 +97,40 @@ describe('temptations-model', () => {
   })
 
   it('creates temptation log with valid structure', () => {
-    const log = createTemptationLog('fast_food', '2026-11-30', 1732958400000)
+    const log = createTemptationLog('fast_food', '2026-11-30', 1732958400000, { triggerId: 'stress' })
     expect(log.id).toBeDefined()
     expect(log.date).toBe('2026-11-30')
     expect(log.itemId).toBe('fast_food')
     expect(log.points).toBe(15)
+    expect(log.calories).toBe(420)
+    expect(log.triggerId).toBe('stress')
     expect(typeof log.time).toBe('string')
+  })
+
+  it('calculates saved calories, streak, weekly trend, and pattern insights', () => {
+    const logs = [
+      { id: '1', date: '2026-12-03', time: '22:15', itemId: 'sweets', points: 15, calories: 280, triggerId: 'stress' },
+      { id: '2', date: '2026-12-04', time: '21:40', itemId: 'sweets', points: 15, calories: 280, triggerId: 'stress' },
+      { id: '3', date: '2026-12-05', time: '23:05', itemId: 'fast_food', points: 15, calories: 420, triggerId: 'fatigue' },
+      { id: '4', date: '2026-12-05', time: '14:00', itemId: 'no_refusal', points: 0, calories: 0 },
+    ]
+
+    expect(calcSavedCalories(logs)).toBe(980)
+
+    const streak = calcResistanceStreak(logs, '2026-12-05')
+    expect(streak.currentStreak).toBe(3)
+    expect(streak.hasToday).toBe(true)
+
+    const trend = buildWeeklyTemptationTrend(logs, '2026-12-05')
+    expect(trend).toHaveLength(7)
+    expect(trend[6].date).toBe('2026-12-05')
+    expect(trend[6].score).toBe(15)
+
+    const insights = calcTemptationInsights(logs)
+    expect(insights.totalResistedCount).toBe(3)
+    expect(insights.totalSavedKcal).toBe(980)
+    expect(insights.topItem.id).toBe('sweets')
+    expect(insights.topTrigger.id).toBe('stress')
+    expect(insights.peakWindowLabel).toBe('شب (۲۱ تا ۵)')
   })
 })

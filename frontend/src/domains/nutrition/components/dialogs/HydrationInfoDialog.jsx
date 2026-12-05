@@ -76,19 +76,16 @@ export default function HydrationInfoDialog({ isOpen, onClose }) {
           />
 
           {/* Header */}
-          <div className="flex items-start justify-between pb-4 border-b border-black/5 dark:border-white/5 flex-shrink-0">
-            <div className="flex items-center gap-3">
-              <CardIcon name="drop" tone="blue" size="lg" />
-              <div>
-                <div className="flex items-center gap-2">
-                  <span className="px-2.5 py-0.5 rounded-full bg-sky-500/10 text-sky-600 dark:text-sky-400 text-[10.5px] font-black border border-sky-500/20">
-                    سیستم سلامت بیوپاد
-                  </span>
-                  <span className="text-[11px] text-[var(--label-3)] font-mono font-bold">علم هیدراتاسیون</span>
-                </div>
-                <h3 className="text-base font-black text-[var(--label)] m-0 mt-1 leading-tight">
+          <div className="flex items-center justify-between gap-3 pb-4 border-b border-black/5 dark:border-white/5 flex-shrink-0">
+            <div className="flex items-center gap-3 min-w-0">
+              <CardIcon name="drop" tone="blue" size="md" />
+              <div className="min-w-0">
+                <h3 className="text-[15px] font-black text-[var(--label)] m-0 leading-snug">
                   مبانی علمی و فیزیولوژی مصرف آب
                 </h3>
+                <p className="m-0 mt-0.5 text-[11.5px] font-medium text-[var(--label-3)]">
+                  هیدراتاسیون، الکترولیت‌ها و عملکرد بدنی
+                </p>
               </div>
             </div>
 

@@ -11,6 +11,7 @@ export default function FastingWeightTrend({ weights, unit, from, to, days, isFa
   const first = points.at(0)
   const last = points.at(-1)
   const delta = points.length > 1 ? Number(last.w) - Number(first.w) : null
+  const displayFactor = unit === 'lb' ? 2.2046226218 : 1
   const locale = isFa ? 'fa-IR' : 'en'
   const number = new Intl.NumberFormat(locale, { maximumFractionDigits: 1 })
   const signed = new Intl.NumberFormat(locale, { maximumFractionDigits: 1, signDisplay: 'exceptZero' })
@@ -30,25 +31,25 @@ export default function FastingWeightTrend({ weights, unit, from, to, days, isFa
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <CardIcon name="scale" tone="blue" size="sm" />
-          <h2 className="m-0 text-sm font-black">{isFa ? 'تغییر وزن در بازه ناشتایی' : 'Weight in the fasting period'}</h2>
+          <h2 className="m-0 text-sm font-black">{hasFasts ? (isFa ? 'تغییر وزن در بازه ناشتایی' : 'Weight in the fasting period') : (isFa ? 'روند وزن در بازه انتخابی' : 'Weight in the selected period')}</h2>
         </div>
         <Link to="/weight-trend" className="flex min-h-11 items-center text-xs font-bold text-blue-700 dark:text-blue-300">
           {isFa ? 'گزارش وزن' : 'Weight report'}
         </Link>
       </div>
       <p className="mb-2 mt-1 text-xs text-[var(--label-2)]">{date.format(from)} – {date.format(to)}</p>
-      {!hasFasts || !first ? (
-        <p className="mb-0 rounded-xl bg-blue-500/10 p-3 text-xs">
-          {!hasFasts ? (isFa ? 'برای مقایسه، در این بازه یک ناشتایی ثبت کن.' : 'Log a fast in this period to compare weight.')
-            : (isFa ? 'در این بازه وزنی ثبت نشده است.' : 'No weigh-ins in this period.')}
+      {!first ? (
+        <p className="mb-0 rounded-xl bg-blue-500/10 p-3 text-xs text-[var(--label-2)]">
+          {isFa ? 'در این بازه وزنی ثبت نشده است.' : 'No weigh-ins in this period.'}
         </p>
       ) : (
         <>
+          {!hasFasts && <p className="mb-2 rounded-xl bg-blue-500/10 p-2.5 text-xs text-[var(--label-2)]">{isFa ? 'روند وزن از کارت وزن خوانده شده است. در این بازه ناشتایی ثبت نشده تا ارتباط آن‌ها بررسی شود.' : 'Weight comes from your weight log. No fast was logged in this period to compare alongside it.'}</p>}
           <div className="grid grid-cols-3 gap-2 rounded-xl bg-blue-500/10 p-3 text-xs">
             {[
-              [isFa ? 'اولین ثبت' : 'First', number.format(first.w)],
-              [isFa ? 'آخرین ثبت' : 'Latest', number.format(last.w)],
-              [isFa ? 'تغییر وزن' : 'Change', delta === null ? '—' : signed.format(delta)],
+              [isFa ? 'اولین ثبت' : 'First', number.format(first.w * displayFactor)],
+              [isFa ? 'آخرین ثبت' : 'Latest', number.format(last.w * displayFactor)],
+              [isFa ? 'تغییر وزن' : 'Change', delta === null ? '—' : signed.format(delta * displayFactor)],
             ].map(([label, value]) => (
               <div key={label}>
                 <span className="block text-[var(--label-2)]">{label}</span>

@@ -64,7 +64,7 @@ describe('NutritionTodayCard Empty State & Goal Configuration', () => {
     expect(text).not.toContain('۰ از ۱۶۰ گرم پروتئین')
 
     // Click CTA button
-    const ctaButton = host.querySelector('button.bg-amber-500')
+    const ctaButton = host.querySelector('button.bg-blue-600')
     expect(ctaButton).toBeTruthy()
     act(() => {
       ctaButton.dispatchEvent(new MouseEvent('click', { bubbles: true }))

@@ -1,109 +1,221 @@
 import React, { useState } from 'react'
+import Icon from '@shared/ui/Icon.jsx'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
-import { TEMPTATION_ITEMS } from '@domains/nutrition/lib/temptations/temptations-model.js'
+import {
+  TEMPTATION_ITEMS,
+  TEMPTATION_TRIGGERS,
+} from '@domains/nutrition/lib/temptations/temptations-model.js'
+
+const ITEM_EMOJI = {
+  fast_food: '🍕',
+  greasy_food: '🍟',
+  sweets: '🍰',
+  snacks: '🍿',
+  salty_food: '🥨',
+  smoking: '🚭',
+  overeating: '🍽️',
+  no_refusal: '➖',
+}
 
 export default function TemptationsSelectorCard({
   todayLogs = [],
   onAddLog,
+  onDeleteLog,
+  onOpenUTurn,
 }) {
   const [selectedItemId, setSelectedItemId] = useState(null)
+  const [selectedTriggerId, setSelectedTriggerId] = useState(null)
+
+  const selectedItem = TEMPTATION_ITEMS.find(item => item.id === selectedItemId)
+  const hasNoRefusalToday = todayLogs.some(log => log?.itemId === 'no_refusal')
 
   const handleSelect = id => {
-    setSelectedItemId(prev => (prev === id ? null : id))
+    setSelectedItemId(prev => {
+      const next = prev === id ? null : id
+      if (!next || next === 'no_refusal') setSelectedTriggerId(null)
+      return next
+    })
   }
 
   const handleSubmit = () => {
     if (!selectedItemId) return
-    onAddLog(selectedItemId)
+    if (selectedTriggerId && selectedItemId !== 'no_refusal') {
+      onAddLog(selectedItemId, selectedTriggerId)
+    } else {
+      onAddLog(selectedItemId)
+    }
     setSelectedItemId(null)
+    setSelectedTriggerId(null)
   }
 
   return (
-    <div className="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-xs transition-colors dark:border-white/10 dark:bg-slate-900/60 sm:p-5">
+    <section
+      className="card emerald rounded-3xl border border-emerald-500/15 bg-[var(--surface-1)] p-4 shadow-sm"
+      data-tone="emerald"
+      aria-label="ثبت مورد امروز"
+    >
       {/* Header */}
-      <div className="mb-3.5 flex items-center justify-between border-b border-slate-100 pb-2.5 dark:border-white/5">
-        <h2 className="text-base font-black text-slate-800 dark:text-slate-100 sm:text-lg">
-          ثبت مورد امروز
-        </h2>
+      <div className="mb-3 flex items-center justify-between gap-2">
+        <div className="min-w-0">
+          <h2 className="!m-0 !text-sm !font-black leading-tight text-[var(--label)]">
+            ثبت مورد امروز
+          </h2>
+          <p className="mb-0 mt-0.5 text-[11px] text-[var(--label-2)]">
+            به کدام وسوسه «نه» گفتی؟ یکی را انتخاب و ثبت کن.
+          </p>
+        </div>
+        {selectedItem && (
+          <span className="shrink-0 rounded-full bg-emerald-500/12 px-2.5 py-0.5 text-[10.5px] font-extrabold text-emerald-700 dark:text-emerald-300">
+            {selectedItem.points > 0 ? `+${toPersianDigits(selectedItem.points)} امتیاز` : 'بدون امتیاز'}
+          </span>
+        )}
       </div>
 
-      {/* 8 Items 2-Column Grid */}
-      <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
+      {/* 8 Items 2-Column Tactile Grid */}
+      <div className="grid grid-cols-2 gap-2">
         {TEMPTATION_ITEMS.map(item => {
           const isSelected = selectedItemId === item.id
+          const isNeutral = item.id === 'no_refusal'
           return (
             <button
               key={item.id}
               type="button"
               onClick={() => handleSelect(item.id)}
-              className={`flex flex-col items-center justify-center rounded-xl border p-3.5 text-center transition-all duration-150 active:scale-[0.98] sm:p-4 ${
+              aria-pressed={isSelected}
+              className={`relative flex min-h-20 cursor-pointer flex-col items-start justify-between rounded-2xl border p-3 text-start transition-all duration-150 active:scale-[0.98] ${
                 isSelected
-                  ? 'border-teal-500 bg-teal-50/50 shadow-xs ring-2 ring-teal-500/20 dark:border-teal-400 dark:bg-teal-950/20'
-                  : 'border-slate-200/90 bg-white hover:border-slate-300 hover:bg-slate-50/60 dark:border-white/10 dark:bg-slate-800/40 dark:hover:border-white/20 dark:hover:bg-slate-800/80'
+                  ? 'border-emerald-600 bg-emerald-500/12 shadow-xs ring-2 ring-emerald-500/20'
+                  : 'border-[var(--sep)] bg-[var(--surface-2)]/70 hover:border-emerald-500/35 hover:bg-emerald-500/[0.04]'
               }`}
             >
-              {/* Colored Indicator Dot/Ring */}
-              <div
-                className="mb-2.5 flex h-4 w-4 items-center justify-center rounded-full border-2 transition-transform"
-                style={{
-                  borderColor: item.color,
-                  backgroundColor: isSelected ? item.color : 'transparent',
-                }}
-              />
+              <div className="flex w-full items-center justify-between gap-1">
+                <span className="flex size-7 items-center justify-center rounded-xl bg-[var(--surface-1)] text-sm shadow-2xs">
+                  {ITEM_EMOJI[item.id] || '✨'}
+                </span>
+                <span
+                  className={`rounded-full px-2 py-0.5 text-[10px] font-extrabold tabular-nums ${
+                    isSelected
+                      ? 'bg-emerald-600 text-white'
+                      : isNeutral
+                        ? 'bg-[var(--surface-1)] text-[var(--label-3)]'
+                        : 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-300'
+                  }`}
+                >
+                  {isSelected ? '✓' : item.points > 0 ? `+${toPersianDigits(item.points)}` : toPersianDigits(0)}
+                </span>
+              </div>
 
-              {/* Label */}
-              <span
-                className={`text-xs font-bold sm:text-sm ${
-                  isSelected
-                    ? 'text-teal-950 dark:text-teal-100'
-                    : 'text-slate-700 dark:text-slate-200'
-                }`}
-              >
-                {item.label}
-              </span>
+              <div className="mt-2 flex items-center gap-1.5">
+                <span
+                  className="size-1.5 shrink-0 rounded-full"
+                  style={{ backgroundColor: item.color }}
+                />
+                <span
+                  className={`text-xs font-bold leading-snug ${
+                    isSelected
+                      ? 'text-emerald-900 dark:text-emerald-100'
+                      : 'text-[var(--label)]'
+                  }`}
+                >
+                  {item.label}
+                </span>
+              </div>
             </button>
           )
         })}
       </div>
 
+      {/* Optional Trigger Picker when a resistance item is selected */}
+      {selectedItem && selectedItem.id !== 'no_refusal' && (
+        <div className="mt-3 rounded-2xl border border-emerald-500/15 bg-emerald-500/[0.05] p-3">
+          <div className="mb-2 flex items-center justify-between gap-2">
+            <span className="text-[11px] font-extrabold text-[var(--label)]">
+              محرک این وسوسه چه بود؟
+            </span>
+            <span className="text-[10px] font-semibold text-[var(--label-3)]">
+              اختیاری
+            </span>
+          </div>
+          <div className="flex flex-wrap gap-1.5">
+            {TEMPTATION_TRIGGERS.map(trigger => {
+              const active = selectedTriggerId === trigger.id
+              return (
+                <button
+                  key={trigger.id}
+                  type="button"
+                  onClick={() => setSelectedTriggerId(prev => (prev === trigger.id ? null : trigger.id))}
+                  className={`cursor-pointer rounded-xl border px-2.5 py-1 text-[10.5px] font-bold transition-colors ${
+                    active
+                      ? 'border-emerald-600 bg-emerald-600 text-white'
+                      : 'border-[var(--sep)] bg-[var(--surface-1)] text-[var(--label-2)] hover:border-emerald-500/35'
+                  }`}
+                >
+                  <span>{trigger.icon} </span>
+                  <span>{trigger.label}</span>
+                </button>
+              )
+            })}
+          </div>
+        </div>
+      )}
+
       {/* Submit Action */}
-      <div className="mt-4">
+      <div className="mt-3.5">
         <button
           type="button"
           onClick={handleSubmit}
           disabled={!selectedItemId}
-          className={`w-full rounded-xl py-3 text-sm font-black transition-all duration-200 active:scale-[0.98] sm:text-base ${
+          className={`flex min-h-12 w-full items-center justify-center rounded-2xl text-sm font-black transition-all duration-150 active:scale-[0.99] ${
             selectedItemId
-              ? 'bg-[#5FA398] text-white shadow-sm hover:bg-[#528f85] dark:bg-teal-600 dark:hover:bg-teal-500 cursor-pointer'
-              : 'cursor-not-allowed bg-slate-100 text-slate-400 dark:bg-slate-800 dark:text-slate-500'
+              ? 'cursor-pointer bg-emerald-600 text-white shadow-sm shadow-emerald-600/25 hover:bg-emerald-700'
+              : 'cursor-not-allowed bg-[var(--surface-2)] text-[var(--label-3)]'
           }`}
         >
           ثبت
         </button>
       </div>
 
-      {/* Bottom Status / Log List */}
-      <div className="mt-3.5 text-center">
+      {/* Today's Log List */}
+      <div className="mt-3.5 border-t border-[var(--sep)] pt-3">
         {todayLogs.length === 0 ? (
-          <p className="text-xs font-medium text-slate-400 dark:text-slate-500">
+          <p className="m-0 text-center text-[11.5px] font-medium text-[var(--label-3)]">
             هنوز چیزی ثبت نشده است.
           </p>
         ) : (
-          <div className="space-y-1.5 pt-1 text-right">
-            <span className="text-[11px] font-bold text-slate-400 dark:text-slate-500">
-              ثبت‌های امروز:
-            </span>
+          <div className="space-y-2 text-start">
+            <div className="flex items-center justify-between text-[11px] font-bold text-[var(--label-2)]">
+              <span>ثبت‌های امروز</span>
+              <span className="tabular-nums text-emerald-700 dark:text-emerald-300">
+                {toPersianDigits(todayLogs.length)} مورد
+              </span>
+            </div>
             <div className="flex flex-wrap gap-1.5">
               {todayLogs.map(log => (
                 <span
                   key={log.id}
-                  className="inline-flex items-center gap-1 rounded-md border border-slate-200/80 bg-slate-50 px-2 py-0.5 text-xs font-semibold text-slate-700 dark:border-white/10 dark:bg-white/5 dark:text-slate-200"
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-500/20 bg-emerald-500/[0.08] px-2.5 py-1 text-xs font-bold text-[var(--label)]"
                 >
+                  <span>{ITEM_EMOJI[log.itemId] || '✓'}</span>
                   <span>{log.label}</span>
-                  {log.time && (
-                    <span className="text-[10px] text-slate-400 dark:text-slate-500">
-                      ({toPersianDigits(log.time)})
+                  {log.triggerLabel && (
+                    <span className="rounded-md bg-emerald-500/15 px-1.5 py-0.2 text-[10px] font-bold text-emerald-700 dark:text-emerald-300">
+                      {log.triggerLabel}
                     </span>
+                  )}
+                  {log.time && (
+                    <span className="text-[10px] font-medium tabular-nums text-[var(--label-3)]">
+                      {toPersianDigits(log.time)}
+                    </span>
+                  )}
+                  {onDeleteLog && (
+                    <button
+                      type="button"
+                      onClick={() => onDeleteLog(log.id)}
+                      aria-label={`حذف ثبت ${log.label}`}
+                      className="ms-0.5 grid size-4 cursor-pointer place-items-center rounded-full text-[var(--label-3)] transition-colors hover:bg-rose-500/15 hover:text-rose-600"
+                    >
+                      <Icon name="x" size={11} />
+                    </button>
                   )}
                 </span>
               ))}
@@ -111,6 +223,29 @@ export default function TemptationsSelectorCard({
           </div>
         )}
       </div>
-    </div>
+
+      {/* Non-judgmental U-Turn bridge if user logged "no_refusal" today */}
+      {hasNoRefusalToday && (
+        <div className="mt-3.5 flex items-center justify-between gap-3 rounded-2xl border border-emerald-500/25 bg-emerald-500/10 p-3">
+          <div className="min-w-0">
+            <strong className="block text-xs font-black text-[var(--label)]">
+              لغزش بخشی از مسیر است، نه پایان آن
+            </strong>
+            <p className="mb-0 mt-0.5 text-[11px] leading-5 text-[var(--label-2)]">
+              خوراکی پرکالری امروز را در «دور برگردان» ثبت کن تا برنامهٔ جبرانی فردا ساعت ۸ صبح آماده شود.
+            </p>
+          </div>
+          {onOpenUTurn && (
+            <button
+              type="button"
+              onClick={onOpenUTurn}
+              className="shrink-0 cursor-pointer rounded-xl bg-emerald-600 px-3 py-2 text-[11px] font-black text-white transition-colors hover:bg-emerald-700"
+            >
+              دور برگردان
+            </button>
+          )}
+        </div>
+      )}
+    </section>
   )
 }

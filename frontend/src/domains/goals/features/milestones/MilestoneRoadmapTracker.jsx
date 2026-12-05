@@ -49,7 +49,7 @@ export default function MilestoneRoadmapTracker({ milestones = [] }) {
               </div>
 
               <div className="flex items-baseline gap-1">
-                <span className="text-sm font-black text-amber-600 dark:text-amber-400 tabular-nums">
+                <span className="text-sm font-black text-blue-700 dark:text-blue-300 tabular-nums">
                   {toPersianDigits(fmtNum(ms.targetKg))}
                 </span>
                 <span className="text-[10px] font-bold text-[var(--label-3)]">kg</span>

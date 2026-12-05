@@ -146,6 +146,43 @@ export function useCalorieCounter({}) {
     })
   }, [selectedDate, syncWithRegimen, todayRegimenData, caloriesState.days, caloriesState.goals, update])
 
+  // Workout burn & Training Day Calorie Cycling for selectedDate
+  const dayWorkouts = useMemo(
+    () => (S?.workouts || []).filter(w => (w?.d || w?.date) === selectedDate),
+    [S?.workouts, selectedDate]
+  )
+  const hasWorkoutToday = dayWorkouts.length > 0
+  const workoutBurnKcal = useMemo(() => {
+    return dayWorkouts.reduce((sum, w) => {
+      if (Number(w?.kcal) > 0) return sum + Number(w.kcal)
+      if (Number(w?.calories) > 0) return sum + Number(w.calories)
+      const dur = Number(w?.durationMin || w?.duration || 45)
+      return sum + Math.round(dur * 6.5)
+    }, 0)
+  }, [dayWorkouts])
+
+  const effectiveGoals = useMemo(() => {
+    const bonus = hasWorkoutToday && goals?.trainingDayCycling && Number(goals?.trainingDayBonusKcal) > 0
+      ? Math.round(Number(goals.trainingDayBonusKcal))
+      : 0
+    if (!bonus) return goals
+    return {
+      ...goals,
+      baseTargetKcal: goals.targetKcal,
+      targetKcal: (goals.targetKcal || 2000) + bonus,
+      carbsGrams: (goals.carbsGrams || 250) + Math.round(bonus / 4),
+      appliedTrainingBonusKcal: bonus,
+    }
+  }, [goals, hasWorkoutToday])
+
+  // Yesterday's ISO date & logs for 1-tap repeat
+  const yesterdayIso = useMemo(() => {
+    const d = new Date(selectedDate + 'T12:00:00')
+    d.setDate(d.getDate() - 1)
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+  }, [selectedDate])
+  const yesterdayLogs = days[yesterdayIso] || null
+
   const {
     handleToggleSyncRegimen,
     handleToggleConsumed,
@@ -160,6 +197,8 @@ export function useCalorieCounter({}) {
     handleApplySuggestion,
     handleUpdateWater,
     handleSaveGoals,
+    handleRepeatYesterday,
+    handleQuickAddFrequentFood,
   } = createCalorieHandlers({
     update,
     toast,
@@ -216,10 +255,14 @@ export function useCalorieCounter({}) {
     editingItemInfo,
     setEditingItemInfo,
     days,
-    goals,
+    goals: effectiveGoals,
+    baseGoals: goals,
     profile,
     currentDayLogs,
     dayTotals,
+    hasWorkoutToday,
+    workoutBurnKcal,
+    yesterdayLogs,
     realStreak,
     waterGlasses,
     totalItemCount,
@@ -238,6 +281,8 @@ export function useCalorieCounter({}) {
     handleApplySuggestion,
     handleUpdateWater,
     handleSaveGoals,
+    handleRepeatYesterday,
+    handleQuickAddFrequentFood,
     scanFeatures,
   }
 }

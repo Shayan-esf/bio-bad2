@@ -25,6 +25,7 @@ export function useWaterTracker({ S, today }) {
     update(draft => {
       const next = withWaterLogged(draft, today, amount, type)
       draft.hydration = next.hydration
+      if (next.calories) draft.calories = next.calories
     }, false)
 
     toast(

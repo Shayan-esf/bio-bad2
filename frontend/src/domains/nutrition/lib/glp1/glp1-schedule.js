@@ -1,5 +1,5 @@
 import { isoOf } from '@shared/lib/i18n/format.js'
-import { GLP1_DRUGS } from './glp1-model.js'
+import { resolveGlp1Drug } from './glp1-model.js'
 
 export function glp1SlotDate(slot) {
   const date = new Date(slot)
@@ -10,7 +10,7 @@ export function glp1SlotDate(slot) {
 function getSlots(glp1, now, daysAhead) {
   const protocol = glp1?.protocol
   const start = glp1SlotDate(protocol?.scheduleStart)
-  const frequency = GLP1_DRUGS[protocol?.drugId]?.frequencyHours
+  const frequency = protocol?.drugId ? resolveGlp1Drug(protocol)?.frequencyHours : null
   if (!start || !frequency) return []
 
   const [hour, minute] = protocol.scheduleStart.slice(11).split(':').map(Number)

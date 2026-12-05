@@ -3,7 +3,7 @@ import { CardOpenButton } from '@shared/ui'
 import CardIcon from '@shared/ui/CardIcon.jsx'
 import { isoOf, todayISO as localToday, toPersianDigits as fa } from '@shared/lib/i18n/format.js'
 import { getGlp1Schedule } from '@domains/nutrition/lib/glp1/glp1-schedule.js'
-import { calcDailyProteinTarget, getNutritionDayLog } from '@domains/nutrition/lib/nutrition/nutrition.js'
+import { calcDailyProteinTarget } from '@domains/nutrition/lib/nutrition/nutrition.js'
 import { getGlp1Overview } from '@domains/nutrition/index.js'
 import NutritionProteinTile from '../nutrition/NutritionProteinTile.jsx'
 import NutritionMetricTile from '../nutrition/NutritionMetricTile.jsx'
@@ -13,9 +13,8 @@ const waterNumber = new Intl.NumberFormat('fa-IR', { maximumFractionDigits: 3 })
 
 export default function Glp1TodayCard({ S, todayISO = localToday() }) {
   const now = new Date()
-  const { activeDrug, activeInjections, lastShot, hydration } = getGlp1Overview(S, todayISO, now)
-  const todayProtein = Math.round(getNutritionDayLog(S, todayISO).protein || 0)
-  const proteinTarget = calcDailyProteinTarget(S)
+  const { activeDrug, activeInjections, lastShot, hydration, todayProtein, proteinTarget: sharedProteinTarget } = getGlp1Overview(S, todayISO, now)
+  const proteinTarget = sharedProteinTarget || calcDailyProteinTarget(S)
   const { today } = getGlp1Schedule(S?.glp1, now)
   const slot = today?.day === todayISO ? today : null
   const injected = slot?.completed || (lastShot && isoOf(new Date(lastShot.date)) === todayISO)

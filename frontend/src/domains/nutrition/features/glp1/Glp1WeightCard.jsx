@@ -1,15 +1,24 @@
+import { useId, useState } from 'react'
 import { Link } from 'react-router-dom'
 import CardIcon from '@shared/ui/CardIcon.jsx'
 import Icon from '@shared/ui/Icon.jsx'
 import { isoOf, toPersianDigits as fa } from '@shared/lib/i18n/format.js'
-import { Glp1TrendChart } from './Glp1Trends.jsx'
 
 const dateLabel = day => new Date(day + 'T12:00:00').toLocaleDateString('fa-IR', { day: 'numeric', month: 'long' })
-const weightSeries = [{ key: 'weight', color: 'bg-blue-600 dark:bg-blue-400' }]
+const shortDate = day => new Date(day + 'T12:00:00').toLocaleDateString('fa-IR', { day: 'numeric', month: 'short' })
 
 export default function Glp1WeightCard({ injections, weights = [], unit, date }) {
-  const firstDay = injections.map(shot => new Date(shot.date))
-    .filter(time => Number.isFinite(+time)).map(isoOf).sort()[0]
+  const gradId = useId()
+  const [selectedDay, setSelectedDay] = useState(null)
+
+  const shotDaySet = new Set(
+    injections
+      .map(shot => new Date(shot.date))
+      .filter(time => Number.isFinite(+time))
+      .map(isoOf)
+  )
+  const firstDay = [...shotDaySet].sort()[0]
+
   const readings = new Map()
   for (const entry of weights) {
     const day = entry.d ?? entry.date
@@ -20,44 +29,221 @@ export default function Glp1WeightCard({ injections, weights = [], unit, date })
   const first = ordered[0]
   const last = ordered.at(-1)
   const diff = ordered.length > 1 ? Math.round((last[1] - first[1]) * 10) / 10 : null
+  const pctChange = diff !== null && first[1] > 0 ? Math.round((Math.abs(diff) / first[1]) * 1000) / 10 : null
+  const elapsedDays = ordered.length > 1
+    ? Math.max(1, Math.round((Date.parse(last[0] + 'T12:00:00') - Date.parse(first[0] + 'T12:00:00')) / 86400000))
+    : 0
+  const weeklyRate = diff !== null && elapsedDays >= 7
+    ? Math.round((diff / (elapsedDays / 7)) * 10) / 10
+    : null
   const unitLabel = unit === 'lb' ? 'پوند' : 'کیلوگرم'
   const amount = value => `${fa(Math.round(value * 10) / 10)} ${unitLabel}`
-  const rows = ordered.slice(-8).map(([day, weight]) => ({ start: day, end: day, weight }))
+
+  // Build SVG area/line plot for up to 12 most recent points
+  const chartPoints = ordered.slice(-12)
+  const minW = chartPoints.length ? Math.min(...chartPoints.map(([, w]) => w)) : 0
+  const maxW = chartPoints.length ? Math.max(...chartPoints.map(([, w]) => w)) : 1
+  const padY = Math.max(0.5, (maxW - minW) * 0.18)
+  const yMin = minW - padY
+  const yMax = maxW + padY
+  const W = 320
+  const H = 112
+  const padX = 16
+  const topY = 12
+  const bottomY = 94
+
+  const plotted = chartPoints.map(([day, weight], idx) => {
+    const x = chartPoints.length === 1
+      ? W / 2
+      : padX + (idx / (chartPoints.length - 1)) * (W - padX * 2)
+    const y = yMax === yMin
+      ? (topY + bottomY) / 2
+      : bottomY - ((weight - yMin) / (yMax - yMin)) * (bottomY - topY)
+    return { day, weight, x, y, hasShot: shotDaySet.has(day) }
+  })
+
+  const linePath = plotted.map((pt, idx) => `${idx === 0 ? 'M' : 'L'} ${pt.x.toFixed(1)} ${pt.y.toFixed(1)}`).join(' ')
+  const areaPath = plotted.length > 1
+    ? `${linePath} L ${plotted.at(-1).x.toFixed(1)} ${bottomY} L ${plotted[0].x.toFixed(1)} ${bottomY} Z`
+    : ''
+  const activePoint = plotted.find(pt => pt.day === selectedDay) || plotted.at(-1)
 
   return (
-    <section className="card blue space-y-3 p-4" aria-labelledby="glp1-weight-title">
-      <header className="flex items-center gap-2.5">
-        <CardIcon name="scale" tone="blue" size="md" />
-        <div>
-          <h2 id="glp1-weight-title" className="text-sm font-black">روند وزن از اولین تزریق</h2>
-          {firstDay && <p className="mt-0.5 text-xs text-(--label-2)">اولین تزریق ثبت‌شده · {dateLabel(firstDay)}</p>}
+    <section className="card blue flex flex-col gap-3 p-4 sm:p-5" aria-labelledby="glp1-weight-title">
+      <header className="flex items-start justify-between gap-2.5">
+        <div className="flex min-w-0 items-center gap-2.5">
+          <CardIcon name="scale" tone="blue" size="sm" />
+          <div className="min-w-0">
+            <h2 id="glp1-weight-title" className="m-0 text-sm font-black text-(--label)">روند کاهش وزن در دوره</h2>
+            <p className="m-0 mt-0.5 text-[11px] text-(--label-2)">
+              {firstDay ? `از ${dateLabel(firstDay)} · همگام با کارت وزن` : 'مقایسه وزن‌های ثبت‌شده با تزریق‌ها'}
+            </p>
+          </div>
         </div>
+        {pctChange !== null && diff !== 0 && (
+          <span className="shrink-0 rounded-full bg-blue-500/15 px-2.5 py-1 text-[11px] font-black text-blue-800 dark:text-blue-200">
+            {fa(pctChange)}٪ {diff < 0 ? 'کاهش' : 'افزایش'}
+          </span>
+        )}
       </header>
+
       {diff === null ? (
-        <p className="text-sm leading-relaxed text-(--label-2)">
-          {firstDay ? (first ? `وزن ثبت‌شده در ${dateLabel(first[0])}، ${amount(first[1])}. برای دیدن تغییر وزن، یک روز دیگر هم وزن ثبت کن.` : 'هنوز وزنی از روز اولین تزریق به بعد ثبت نشده.') : 'با ثبت اولین تزریق و وزن، روند این دوره اینجا نمایش داده می‌شود.'}
+        <p className="m-0 rounded-xl bg-blue-500/[0.07] p-3 text-xs leading-relaxed text-(--label-2)">
+          {firstDay
+            ? (first ? `وزن ثبت‌شده در ${dateLabel(first[0])}، ${amount(first[1])}. برای رسم نمودار تغییر وزن، یک روز دیگر هم وزن ثبت کن.` : 'هنوز وزنی از روز اولین تزریق به بعد ثبت نشده.')
+            : 'با ثبت اولین تزریق و وزن، نمودار کاهش وزن این دوره اینجا نمایش داده می‌شود.'}
         </p>
       ) : (
         <>
-          <p className="text-lg font-black text-blue-800 dark:text-blue-200">
-            {diff === 0 ? 'بدون تغییر وزن' : `${amount(Math.abs(diff))} ${diff < 0 ? 'کاهش' : 'افزایش'} وزن`}
-          </p>
-          <dl className="grid grid-cols-2 gap-2 text-xs">
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <p className="m-0 text-xl font-black text-blue-800 dark:text-blue-200">
+              {diff === 0 ? 'بدون تغییر وزن' : `${amount(Math.abs(diff))} ${diff < 0 ? 'کاهش' : 'افزایش'} وزن`}
+            </p>
+            {weeklyRate !== null && (
+              <span className="rounded-lg bg-blue-500/10 px-2 py-1 text-[11px] font-bold text-blue-700 dark:text-blue-300">
+                میانگین هفتگی: {weeklyRate > 0 ? '+' : ''}{amount(weeklyRate)}
+              </span>
+            )}
+          </div>
+
+          <dl className="m-0 grid grid-cols-2 gap-2 text-xs">
             {[[first, 'اولین وزن دوره'], [last, 'آخرین وزن دوره']].map(([reading, label]) => (
               <div key={label} className="rounded-xl bg-(--surface-card) p-2.5">
-                <dt className="text-(--label-2)">{label}</dt>
-                <dd className="mt-1 font-bold">{amount(reading[1])}</dd>
-                <dd className="mt-1 text-(--label-2)">{dateLabel(reading[0])}</dd>
+                <dt className="text-[11px] text-(--label-2)">{label}</dt>
+                <dd className="m-0 mt-1 text-sm font-black">{amount(reading[1])}</dd>
+                <dd className="m-0 mt-0.5 text-[11px] text-(--label-2)">{dateLabel(reading[0])}</dd>
               </div>
             ))}
           </dl>
-          <Glp1TrendChart title="وزن‌های اخیر این دوره" rows={rows} series={weightSeries}
-            floor={Math.max(0, Math.floor(Math.min(...rows.map(row => row.weight))) - 1)}
-            describe={row => amount(row.weight)} />
-          <p className="text-xs leading-relaxed text-(--label-2)">این روند فقط تغییر وزن ثبت‌شده در این دوره را نشان می‌دهد. عوامل دیگری مثل تغذیه و فعالیت هم ممکن است در تغییر وزن نقش داشته باشند.</p>
+
+          {/* Interactive SVG Area + Line Chart */}
+          <div className="rounded-2xl bg-(--surface-card) p-3" aria-label="نمودار روند وزن دوره">
+            <div className="mb-1 flex items-center justify-between text-[11px] text-(--label-2)">
+              <span className="font-bold text-(--label)">نمودار تغییرات وزن</span>
+              <span className="flex items-center gap-2">
+                <span className="inline-flex items-center gap-1">
+                  <span className="size-2 rounded-full bg-blue-600" />وزن
+                </span>
+                <span className="inline-flex items-center gap-1">
+                  <span className="size-2 rotate-45 bg-indigo-500" />روز تزریق
+                </span>
+              </span>
+            </div>
+
+            <svg
+              role="img"
+              aria-label="نمودار خطی وزن‌های ثبت‌شده در دوره GLP-1"
+              viewBox={`0 0 ${W} ${H}`}
+              className="h-32 w-full overflow-visible"
+            >
+              <defs>
+                <linearGradient id={gradId} x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor="rgb(37, 99, 235)" stopOpacity="0.28" />
+                  <stop offset="100%" stopColor="rgb(37, 99, 235)" stopOpacity="0.02" />
+                </linearGradient>
+              </defs>
+
+              {[0, 0.5, 1].map(step => {
+                const y = topY + step * (bottomY - topY)
+                return (
+                  <line
+                    key={step}
+                    x1={padX}
+                    x2={W - padX}
+                    y1={y}
+                    y2={y}
+                    stroke="currentColor"
+                    strokeOpacity="0.08"
+                    strokeDasharray="3 3"
+                  />
+                )
+              })}
+
+              {areaPath && <path d={areaPath} fill={`url(#${gradId})`} />}
+              {linePath && (
+                <path
+                  d={linePath}
+                  fill="none"
+                  stroke="rgb(37, 99, 235)"
+                  strokeWidth="2.5"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              )}
+
+              {plotted.map(pt => {
+                const isSelected = activePoint?.day === pt.day
+                return (
+                  <g
+                    key={pt.day}
+                    role="button"
+                    tabIndex={0}
+                    aria-label={`${dateLabel(pt.day)}، ${amount(pt.weight)}`}
+                    onClick={() => setSelectedDay(pt.day)}
+                    onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setSelectedDay(pt.day) } }}
+                    className="cursor-pointer outline-none"
+                  >
+                    <circle cx={pt.x} cy={pt.y} r="12" fill="transparent" />
+                    {isSelected && <circle cx={pt.x} cy={pt.y} r="7" fill="rgb(37, 99, 235)" fillOpacity="0.2" />}
+                    {pt.hasShot ? (
+                      <rect
+                        x={pt.x - 4}
+                        y={pt.y - 4}
+                        width="8"
+                        height="8"
+                        rx="1.5"
+                        transform={`rotate(45 ${pt.x} ${pt.y})`}
+                        fill="rgb(79, 70, 229)"
+                        stroke="white"
+                        strokeWidth="1.5"
+                      />
+                    ) : (
+                      <circle
+                        cx={pt.x}
+                        cy={pt.y}
+                        r={isSelected ? 4.5 : 3.5}
+                        fill="rgb(37, 99, 235)"
+                        stroke="white"
+                        strokeWidth="1.5"
+                      />
+                    )}
+                  </g>
+                )
+              })}
+
+              {/* X-axis edge labels */}
+              {plotted.length > 0 && (
+                <>
+                  <text x={plotted[0].x} y={H - 2} textAnchor="start" className="fill-(--label-2) text-[9px]">
+                    {shortDate(plotted[0].day)}
+                  </text>
+                  {plotted.length > 1 && (
+                    <text x={plotted.at(-1).x} y={H - 2} textAnchor="end" className="fill-(--label-2) text-[9px]">
+                      {shortDate(plotted.at(-1).day)}
+                    </text>
+                  )}
+                </>
+              )}
+            </svg>
+
+            {activePoint && (
+              <div className="mt-1 flex items-center justify-between rounded-xl bg-blue-500/[0.07] px-3 py-2 text-xs" aria-live="polite">
+                <span className="font-bold text-(--label)">
+                  {dateLabel(activePoint.day)}
+                  {activePoint.hasShot && (
+                    <span className="ms-1.5 rounded-md bg-indigo-500/15 px-1.5 py-0.5 text-[10px] font-bold text-indigo-700 dark:text-indigo-300">
+                      روز تزریق
+                    </span>
+                  )}
+                </span>
+                <strong className="font-black text-blue-700 dark:text-blue-300">{amount(activePoint.weight)}</strong>
+              </div>
+            )}
+          </div>
         </>
       )}
-      <Link to="/weight-trend" className="flex min-h-11 items-center justify-center gap-1.5 rounded-xl bg-black/[0.045] px-3 text-xs font-bold hover:bg-black/[0.07] dark:bg-white/[0.07] dark:hover:bg-white/10">
+
+      <Link to="/weight-trend" className="flex min-h-11 items-center justify-center gap-1.5 rounded-xl bg-blue-500/10 px-3 text-xs font-bold text-blue-700 transition-colors hover:bg-blue-500/15 dark:text-blue-300">
         ثبت وزن و گزارش کامل <Icon name="chevronLeft" size={15} />
       </Link>
     </section>

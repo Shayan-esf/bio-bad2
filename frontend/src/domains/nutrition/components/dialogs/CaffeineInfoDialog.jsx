@@ -74,19 +74,16 @@ export default function CaffeineInfoDialog({ isOpen, onClose }) {
             onClick={onClose}
           />
 
-          <div className="flex items-start justify-between pb-4 border-b border-black/5 dark:border-white/5 flex-shrink-0">
-            <div className="flex items-center gap-3">
-              <CardIcon name="coffee" tone="coffee" size="lg" />
-              <div>
-                <div className="flex items-center gap-2">
-                  <span className="px-2.5 py-0.5 rounded-full bg-[#A77450]/15 text-[#8C5835] dark:text-[#C49B7A] text-[10.5px] font-black border border-[#A77450]/30">
-                    سیستم سلامت بیوپاد
-                  </span>
-                  <span className="text-[11px] text-[var(--label-3)] font-mono font-bold">فارماکولوژی کافئین</span>
-                </div>
-                <h3 className="text-base font-black text-[var(--label)] m-0 mt-1 leading-tight">
+          <div className="flex items-center justify-between gap-3 pb-4 border-b border-black/5 dark:border-white/5 flex-shrink-0">
+            <div className="flex items-center gap-3 min-w-0">
+              <CardIcon name="coffee" tone="coffee" size="md" />
+              <div className="min-w-0">
+                <h3 className="text-[15px] font-black text-[var(--label)] m-0 leading-snug">
                   مبانی علمی کافئین و بهینه‌سازی خواب
                 </h3>
+                <p className="m-0 mt-0.5 text-[11.5px] font-medium text-[var(--label-3)]">
+                  زمان‌بندی مصرف، نیمه‌عمر و کیفیت خواب
+                </p>
               </div>
             </div>
 

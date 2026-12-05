@@ -79,4 +79,32 @@ describe('GoalSettingSheet — 1RM target list', () => {
     expect(saved.bench_press.targetKg).toBe(100)
     expect(Object.values(saved).some(v => v.labelFa === 'هیپ تراست' && v.targetKg === 120)).toBe(true)
   })
+
+  it('saves a fitness goal without forcing a weight target or milestones', () => {
+    act(() => root.render(<GoalSettingSheet initialTab="macro" close={vi.fn()} />))
+
+    const goalTypes = host.querySelectorAll('button[aria-pressed]')
+    act(() => goalTypes[3].click())
+    const weightToggle = host.querySelector('input[type="checkbox"]')
+    expect(weightToggle.checked).toBe(true)
+    act(() => weightToggle.click())
+    act(() => buttonByText(host, 'ذخیره اهداف').click())
+
+    const state = useStore.getState().S
+    expect(state.goals.type).toBe('fitness')
+    expect(state.goals.targetWeightKg).toBeNull()
+    expect(state.goals.milestones).toEqual([])
+    expect(state.targetW).toBeNull()
+  })
+
+  it('saves a personal daily habit in the goal editor', () => {
+    act(() => root.render(<GoalSettingSheet initialTab="habits" close={vi.fn()} />))
+    act(() => typeInto(host.querySelector('input[aria-label="نام عادت جدید"]'), 'قدم زدن عصر'))
+    act(() => typeInto(host.querySelector('input[min="1000"]'), '8500'))
+    act(() => host.querySelector('form').dispatchEvent(new Event('submit', { bubbles: true, cancelable: true })))
+    act(() => buttonByText(host, 'ذخیره اهداف').click())
+
+    expect(useStore.getState().S.goals.habits.custom.some(habit => habit.labelFa === 'قدم زدن عصر')).toBe(true)
+    expect(useStore.getState().S.goals.activity.steps).toBe(8500)
+  })
 })

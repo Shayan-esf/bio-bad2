@@ -6,6 +6,16 @@ import Icon from '@shared/ui/Icon.jsx'
 import { DailyIntakeCardHeader } from '@domains/nutrition/index.js'
 import { useStore } from '@store/core/useStore.js'
 import { scheduledOn } from '@domains/nutrition/lib/medication/schedule.js'
+import { formatDose } from '@domains/nutrition/lib/medication/dose.js'
+import {
+  doseStepSize,
+  formatDoseNutrients,
+  formatInventoryWarning,
+  inventoryStatus,
+  inventoryUnitLabel,
+  resolveDoseNutrients,
+} from '@domains/nutrition/lib/medication/inventory.js'
+import { addNutritionEntry, removeNutritionEntry } from '@domains/nutrition/lib/nutrition/nutrition.js'
 import { localIntake, localReminders, setLocalIntake } from '@domains/nutrition/lib/medication/local-routine.js'
 
 const routineLink = '/nutrition?tab=settings&section=medications'
@@ -57,7 +67,7 @@ function RoutineLink({ primary = false, children }) {
   )
 }
 
-function DailyCard({ isFa, date, today, jump, access, renderSupplements }) {
+function DailyCard({ isFa, date, today, jump, access, renderSupplements, updateStore }) {
   const [data, setData] = useState(null)
   const [attempt, setAttempt] = useState(0)
   const [loadError, setLoadError] = useState(null)
@@ -102,13 +112,45 @@ function DailyCard({ isFa, date, today, jump, access, renderSupplements }) {
     setAttempt(value => value + 1)
   }
 
+  function syncNutritionQuota(row, taken) {
+    if (!row || typeof updateStore !== 'function') return
+    const resolved = resolveDoseNutrients(row)
+    if (!resolved) return
+    const syncId = `med-sync-${row.id}`
+    const doseText = formatDose(row.dose, isFa)
+    const step = doseStepSize(row.dose)
+    const unitLabel = inventoryUnitLabel(row.dose, isFa, step)
+    updateStore(s => {
+      s.nutrition = removeNutritionEntry(s.nutrition, date, syncId)
+      if (taken) {
+        s.nutrition = addNutritionEntry(s.nutrition, date, {
+          id: syncId,
+          title: doseText ? `${row.name} (${doseText})` : row.name,
+          type: resolved.creatineGrams > 0 && resolved.proteinGrams === 0 ? 'creatine' : 'protein',
+          amount: step,
+          unit: unitLabel,
+          proteinGrams: resolved.proteinGrams,
+          creatineGrams: resolved.creatineGrams,
+          sourceMedicationId: row.id,
+        })
+      }
+    })
+  }
+
   async function setTaken(id, taken) {
     setPendingId(id)
     setSaveError(null)
+    const row = [...(data?.items || []), ...(data?.taken || [])].find(item => item.id === id)
     if (local) {
       try {
-        const row = [...(data?.items || []), ...(data?.taken || [])].find(item => item.id === id)
-        if (row) setData(current => ({ ...current, taken: setLocalIntake(date, row, taken) }))
+        if (row) {
+          const nextTaken = setLocalIntake(date, row, taken)
+          setData({
+            items: localReminders().filter(item => scheduledOn(item, date)),
+            taken: nextTaken,
+          })
+          syncNutritionQuota(row, taken)
+        }
       } finally { setPendingId(null) }
       return
     }
@@ -117,7 +159,11 @@ function DailyCard({ isFa, date, today, jump, access, renderSupplements }) {
         method: 'PUT', timeout: 8000, body: JSON.stringify({ id, date, taken }),
       })
       if (!Array.isArray(result.taken)) throw Object.assign(new Error('Invalid intake response'), { code: 'bad-response' })
-      setData(current => ({ ...current, taken: result.taken }))
+      setData(current => ({
+        items: Array.isArray(result.items) ? result.items.filter(item => scheduledOn(item, date)) : current.items,
+        taken: result.taken,
+      }))
+      syncNutritionQuota(row, taken)
     } catch (error) { setSaveError({ id, taken, type: failureType(error) }) }
     finally { setPendingId(null) }
   }
@@ -126,7 +172,15 @@ function DailyCard({ isFa, date, today, jump, access, renderSupplements }) {
   const rows = new Map(data?.items.map(row => [row.id, row]))
   for (const row of logged.values()) {
     const current = rows.get(row.id)
-    rows.set(row.id, current && date === today ? { ...row, kind: current.kind } : row)
+    rows.set(row.id, current
+      ? {
+          ...row,
+          kind: date === today ? current.kind : (row.kind ?? current.kind),
+          dose: row.dose ?? current.dose,
+          inventory: current.inventory,
+          nutrients: row.nutrients ?? current.nutrients,
+        }
+      : row)
   }
   const ordered = [...rows.values()].sort((a, b) => (a.time || '99').localeCompare(b.time || '99'))
 
@@ -151,6 +205,10 @@ function DailyCard({ isFa, date, today, jump, access, renderSupplements }) {
         const saving = pendingId === row.id
         const dueNow = !checked && due.has(row.id)
         const failed = saveError?.id === row.id
+        const doseText = formatDose(row.dose, isFa)
+        const timeText = row.time ? (isFa ? toPersianDigits(row.time) : row.time) : ''
+        const invStatus = inventoryStatus(row)
+        const invWarning = formatInventoryWarning(row, isFa)
         return (
           <li key={row.id} className={'rounded-xl border ' + (checked || dueNow ? 'border-blue-500/25 bg-blue-500/5' : 'border-[var(--sep)]')}>
             <label className="relative flex min-h-12 cursor-pointer items-center gap-2.5 px-2.5 py-2 has-disabled:cursor-default has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-blue-500">
@@ -163,7 +221,17 @@ function DailyCard({ isFa, date, today, jump, access, renderSupplements }) {
               </span>
               <span className="min-w-0 flex-1">
                 <strong dir="auto" className="block break-words text-sm leading-tight">{row.name}</strong>
-                {row.time && <bdi className="mt-1 block text-xs text-[var(--label-2)]">{isFa ? toPersianDigits(row.time) : row.time}</bdi>}
+                {(doseText || timeText) && <span className="mt-1 block text-xs text-[var(--label-2)]">
+                  {doseText && <bdi>{doseText}</bdi>}
+                  {doseText && timeText && ' · '}
+                  {timeText && <bdi>{timeText}</bdi>}
+                </span>}
+                {invWarning && <span className={'mt-1 inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[11px] font-bold ' + (invStatus?.isEmpty
+                  ? 'bg-rose-500/15 text-rose-700 dark:text-rose-300'
+                  : 'bg-amber-500/15 text-amber-800 dark:text-amber-300')}>
+                  <Icon name="warning" size={11} className="shrink-0" aria-hidden="true" />
+                  <bdi>{invWarning}</bdi>
+                </span>}
               </span>
               {(saving || checked || dueNow) && <span role={saving ? 'status' : undefined} className="shrink-0 text-xs font-bold text-blue-700 dark:text-blue-300">
                 {saving ? t('در حال ثبت…', 'Saving…') : checked ? t('ثبت شد', 'Logged') : t('زمان یادآوری', 'Reminder due')}
@@ -185,9 +253,83 @@ function DailyCard({ isFa, date, today, jump, access, renderSupplements }) {
     </ul>
   )
 
+  const renderSupplementCards = entries => (
+    <ul className="m-0 grid list-none grid-cols-2 gap-2.5 p-0">
+      {entries.map(row => {
+        const checked = logged.has(row.id)
+        const saving = pendingId === row.id
+        const dueNow = !checked && due.has(row.id)
+        const failed = saveError?.id === row.id
+        const doseText = formatDose(row.dose, isFa)
+        const nutrientText = formatDoseNutrients(row, isFa)
+        const invStatus = inventoryStatus(row)
+        const invWarning = formatInventoryWarning(row, isFa)
+        const timeText = row.time ? (isFa ? toPersianDigits(row.time) : row.time) : ''
+        return (
+          <li key={row.id} className={'rounded-2xl border transition-all ' +
+            (checked
+              ? 'border-blue-500/40 bg-blue-500/10'
+              : dueNow
+                ? 'border-blue-500/35 bg-blue-500/5'
+                : 'border-[var(--sep)] bg-[var(--surface-2)]/80 hover:border-blue-500/30 hover:bg-[var(--surface-2)]')}>
+            <label className="relative flex min-h-[58px] cursor-pointer items-center gap-2.5 px-3 py-2.5 text-start has-disabled:cursor-default has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-blue-500">
+              <input type="checkbox" className="sr-only" checked={checked} aria-label={t('مصرف ' + row.name, 'Intake for ' + row.name)}
+                disabled={pendingId !== null || isFuture} onChange={event => setTaken(row.id, event.target.checked)} />
+              <span aria-hidden="true" className={'grid size-6 shrink-0 place-items-center rounded-full border-2 transition-colors ' + (checked
+                ? 'border-blue-600 bg-blue-600 text-white shadow-xs'
+                : 'border-blue-500/35 bg-[var(--surface)]')}>
+                {checked && <Icon name="check" size={13} />}
+              </span>
+              <span className="min-w-0 flex-1">
+                <strong dir="auto" className={'block break-words text-[13px] font-bold leading-snug ' +
+                  (checked ? 'text-blue-900 dark:text-blue-100' : 'text-[var(--label)]')}>
+                  {row.name}
+                </strong>
+                {(saving || doseText || nutrientText || timeText || dueNow) && <span className="mt-1 flex flex-wrap items-center gap-1.5 text-[11px] leading-none">
+                  {saving ? <span role="status" className="font-bold text-blue-700 dark:text-blue-300">{t('در حال ثبت…', 'Saving…')}</span> : <>
+                    {doseText && <span className={'inline-flex items-center rounded-md px-1.5 py-0.5 font-semibold ' +
+                      (checked
+                        ? 'bg-blue-500/15 text-blue-800 dark:text-blue-200'
+                        : 'bg-[var(--surface)] text-[var(--label-2)]')}>
+                      <bdi>{doseText}</bdi>
+                    </span>}
+                    {nutrientText && <span className="inline-flex items-center rounded-md bg-blue-500/10 px-1.5 py-0.5 font-semibold text-blue-700 dark:text-blue-300">
+                      <bdi>{nutrientText}</bdi>
+                    </span>}
+                    {timeText && <span className="inline-flex items-center gap-0.5 tabular-nums text-[var(--label-2)]">
+                      <Icon name="clock" size={11} className="shrink-0 opacity-75" />
+                      <bdi>{timeText}</bdi>
+                    </span>}
+                    {!doseText && !nutrientText && !timeText && dueNow && <span className="font-bold text-blue-700 dark:text-blue-300">{t('زمان یادآوری', 'Reminder due')}</span>}
+                  </>}
+                </span>}
+                {invWarning && <span className={'mt-1.5 inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[10px] font-bold leading-tight ' + (invStatus?.isEmpty
+                  ? 'bg-rose-500/15 text-rose-700 dark:text-rose-300'
+                  : 'bg-amber-500/15 text-amber-800 dark:text-amber-300')}>
+                  <Icon name="warning" size={11} className="shrink-0" aria-hidden="true" />
+                  <bdi>{invWarning}</bdi>
+                </span>}
+              </span>
+            </label>
+            {failed && <div role="alert" className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 border-t border-[var(--sep)] px-3 py-1.5">
+              <div className="text-xs leading-relaxed text-[var(--label-2)]">
+                <strong className="block text-[var(--label)]">{t('تغییر ذخیره نشد', 'Change not saved')}</strong>
+                {issueText[saveError.type]}
+              </div>
+              <button type="button" className={retryClass}
+                onClick={() => saveError.type === 'removed' ? reload() : setTaken(row.id, saveError.taken)}>
+                {saveError.type === 'removed' ? t('به‌روزرسانی فهرست', 'Refresh list') : t('تلاش دوباره', 'Retry')}
+              </button>
+            </div>}
+          </li>
+        )
+      })}
+    </ul>
+  )
+
   return (
     <>  
-      {renderSupplements?.(supplements.length > 0 ? renderRows(supplements) : null)}
+      {renderSupplements?.(supplements.length > 0 ? renderSupplementCards(supplements) : null)}
       <section ref={card} className="card mb-4 overflow-hidden rounded-2xl !p-0 text-start before:hidden" aria-labelledby="daily-medication-title">
         <DailyIntakeCardHeader id="daily-medication-title" title={t('داروهای روزانه', 'Daily medications')}
           icon="bell" isFa={isFa} done={loggedMedications} total={medications.length}>
@@ -237,6 +379,7 @@ function DailyCard({ isFa, date, today, jump, access, renderSupplements }) {
 export default function MedicationDailyLog(props) {
   const account = useStore(state => state.user?.id)
   const isGhost = useStore(state => state.isGhost)
+  const updateStore = useStore(state => state.update)
   const access = isGhost ? 'ghost' : account ? 'owner' : 'guest'
-  return <DailyCard key={access + ':' + account + ':' + props.date} access={access} {...props} />
+  return <DailyCard key={access + ':' + account + ':' + props.date} access={access} updateStore={updateStore} {...props} />
 }

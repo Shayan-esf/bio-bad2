@@ -1,6 +1,8 @@
+import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import PageHeader from '@shared/ui/PageHeader.jsx'
+import PageInfoDialog from '@shared/ui/PageInfoDialog.jsx'
 import Icon from '@shared/ui/Icon.jsx'
 import {
   CycleBlossomBackground,
@@ -31,6 +33,7 @@ import {
 export default function WomensHealthDetailView() {
   const nav = useNavigate()
   const state = useWomensHealthState()
+  const [showInfoDialog, setShowInfoDialog] = useState(false)
 
   const {
     isFa, today, selectedDay, setSelectedDay, cycleLength, periodLength,
@@ -59,7 +62,10 @@ export default function WomensHealthDetailView() {
         icon="flower"
         iconColor="pink"
         onBack={() => nav(-1)}
+        onInfo={() => setShowInfoDialog(true)}
+        infoTitle={isFa ? 'راهنمای علمی چرخه فیزیولوژیک و تمرین' : 'Cycle physiology & training guide'}
         onShare={() => setShowShareModal(true)}
+        shareTitle={isFa ? 'اشتراک‌گذاری گزارش سلامت بانوان' : 'Share cycle summary'}
         actions={
           <div className="flex items-center gap-1">
             <button
@@ -245,6 +251,60 @@ export default function WomensHealthDetailView() {
           style={{ backgroundColor: selectedPhase?.color || '#FF4D6D' }}
         />
       </button>
+
+      <PageInfoDialog
+        isOpen={showInfoDialog}
+        onClose={() => setShowInfoDialog(false)}
+        isFa={isFa}
+        icon="flower"
+        tone="pink"
+        category={isFa ? 'فیزیولوژی چرخه' : 'Cycle Physiology'}
+        title={isFa ? 'راهنمای علمی چرخه قاعدگی، تمرین و تغذیه' : 'Menstrual Cycle, Training & Nutrition Guide'}
+        bannerTitle={isFa ? 'هماهنگی تمرین و تغذیه با فازهای هورمونی:' : 'Syncing Training with Cycle Phases:'}
+        bannerTag="4 Phases"
+        bannerText={isFa
+          ? 'نوسان استروژن و پروژسترون در طول چرخه روی انرژی، ریکاوری، دمای پایه بدن و تحمل شدت تمرین اثر می‌گذارد. ثبت منظم علائم کمک می‌کند برنامه هوشمندانه‌تری داشته باشید.'
+          : 'Estrogen and progesterone shifts across your cycle influence energy, recovery, resting temperature, and training readiness.'}
+        pillars={isFa ? [
+          {
+            tone: 'pink',
+            icon: 'flower',
+            tag: 'فاز فولیکولار',
+            title: '۱. اوج توان تمرینی و حساسیت به کربوهیدرات',
+            formula: 'افزایش تدریجی استروژن ← ریکاوری سریع‌تر و تحمل فشار بالاتر',
+            desc: 'پس از پایان خونریزی تا تخمک‌گذاری، بهترین زمان برای تمرینات قدرتی سنگین، ثبت رکوردها و تمرینات پرفشار است.',
+            chips: ['قدرت و رکورد', 'ریکاوری سریع', 'انرژی بالا'],
+          },
+          {
+            tone: 'purple',
+            icon: 'moon',
+            tag: 'فاز لوتئال',
+            title: '۲. افزایش دمای پایه و نیاز بیشتر به ریکاوری',
+            formula: 'غالب شدن پروژسترون ← افزایش متابولیسم پایه و حساسیت به استرس',
+            desc: 'در نیمه دوم چرخه، تمرکز بر خواب کافی، هیدراتاسیون، منیزیم و کنترل حجم تمرین از خستگی بیش‌ازحد و علائم PMS می‌کاهد.',
+            chips: ['خواب و ریکاوری', 'کنترل PMS', 'تغذیه حمایتی'],
+          },
+        ] : [
+          {
+            tone: 'pink',
+            icon: 'flower',
+            tag: 'Follicular',
+            title: '1. Higher Strength Capacity & Recovery',
+            formula: 'Rising estrogen → faster recovery & higher intensity tolerance',
+            desc: 'The follicular window up to ovulation is often ideal for progressive overload and high-intensity sessions.',
+            chips: ['Strength focus', 'Faster recovery', 'High energy'],
+          },
+          {
+            tone: 'purple',
+            icon: 'moon',
+            tag: 'Luteal',
+            title: '2. Higher Resting Temp & Recovery Priority',
+            formula: 'Higher progesterone → prioritize sleep, hydration & steady load',
+            desc: 'Support the luteal phase with sleep hygiene, electrolytes, and moderate volume to ease PMS symptoms.',
+            chips: ['Recovery', 'Hydration', 'Steady load'],
+          },
+        ]}
+      />
 
       <WomensModals state={state} />
     </div>

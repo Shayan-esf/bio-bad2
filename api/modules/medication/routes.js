@@ -8,6 +8,53 @@ import { checkRoutineInteractions, createInteractionIndex } from './ddinter.js';
 
 const SEARCH_LIMIT = 12;
 const MAX_REMINDERS = 24;
+const DOSE_UNITS = new Set(['tablet', 'capsule', 'sachet', 'scoop', 'ml', 'drop', 'puff', 'injection', 'topical', 'unit']);
+const NON_COUNTABLE_DOSE_UNITS = new Set(['topical']);
+
+function parseDose(dose) {
+  if (dose === undefined) return { ok: true, value: undefined };
+  if (dose === null) return { ok: true, value: null };
+  if (typeof dose !== 'object' || Array.isArray(dose)) return { ok: false };
+  if (typeof dose.unit !== 'string' || !DOSE_UNITS.has(dose.unit)) return { ok: false };
+  if (NON_COUNTABLE_DOSE_UNITS.has(dose.unit)) return { ok: true, value: { unit: dose.unit } };
+  if (typeof dose.amount !== 'number' || !Number.isFinite(dose.amount) || dose.amount <= 0 || dose.amount > 10000) {
+    return { ok: false };
+  }
+  return { ok: true, value: { unit: dose.unit, amount: Math.round(dose.amount * 100) / 100 } };
+}
+
+function parseInventory(inventory) {
+  if (inventory === undefined) return { ok: true, value: undefined };
+  if (inventory === null) return { ok: true, value: null };
+  if (typeof inventory !== 'object' || Array.isArray(inventory)) return { ok: false };
+  const total = Number(inventory.total);
+  if (!Number.isFinite(total) || total <= 0 || total > 10000) return { ok: false };
+  const rawRemaining = inventory.remaining === undefined || inventory.remaining === null ? total : Number(inventory.remaining);
+  if (!Number.isFinite(rawRemaining) || rawRemaining < 0 || rawRemaining > 10000) return { ok: false };
+  const cleanTotal = Math.round(total * 100) / 100;
+  const cleanRemaining = Math.min(cleanTotal, Math.round(rawRemaining * 100) / 100);
+  return { ok: true, value: { total: cleanTotal, remaining: cleanRemaining } };
+}
+
+function parseNutrients(nutrients) {
+  if (nutrients === undefined) return { ok: true, value: undefined };
+  if (nutrients === null) return { ok: true, value: null };
+  if (typeof nutrients !== 'object' || Array.isArray(nutrients)) return { ok: false };
+  const proteinPerUnit = nutrients.proteinPerUnit === undefined ? 0 : Number(nutrients.proteinPerUnit);
+  const creatinePerUnit = nutrients.creatinePerUnit === undefined ? 0 : Number(nutrients.creatinePerUnit);
+  if (!Number.isFinite(proteinPerUnit) || proteinPerUnit < 0 || proteinPerUnit > 500) return { ok: false };
+  if (!Number.isFinite(creatinePerUnit) || creatinePerUnit < 0 || creatinePerUnit > 500) return { ok: false };
+  const p = Math.round(proteinPerUnit * 10) / 10;
+  const c = Math.round(creatinePerUnit * 10) / 10;
+  if (p <= 0 && c <= 0) return { ok: true, value: null };
+  return {
+    ok: true,
+    value: {
+      ...(p > 0 ? { proteinPerUnit: p } : {}),
+      ...(c > 0 ? { creatinePerUnit: c } : {}),
+    },
+  };
+}
 const normalize = value => value.normalize('NFKC').toLowerCase()
   .replace(/[يى]/g, 'ی').replace(/ك/g, 'ک').replace(/\p{M}/gu, '')
   .replace(/[\p{P}\p{Z}\s\u200c\u200dـ]+/gu, '');
@@ -124,6 +171,9 @@ export function medicationRoutes({ json, readBody, sessionOf, localAdmin, isAdmi
     id: row.id, name: row.name, time: row.time, tz: row.tz, push: row.push, active: row.active,
     days: reminderDays(row),
     ...(row.kind === 'supplement' ? { kind: 'supplement' } : {}),
+    ...(row.dose ? { dose: row.dose } : {}),
+    ...(row.inventory ? { inventory: row.inventory } : {}),
+    ...(row.nutrients ? { nutrients: row.nutrients } : {}),
   }));
 
   return {
@@ -147,6 +197,25 @@ export function medicationRoutes({ json, readBody, sessionOf, localAdmin, isAdmi
       return json(res, 200, { items: list(user), taken: intakeStore.load(user.id)[date] || [] });
     }),
 
+    'GET /api/medications/intake': authenticated(async (req, res, user) => {
+      const params = queryParams(req);
+      const from = params.get('from');
+      const to = params.get('to');
+      if (!validDate(from) || !validDate(to) || from > to) {
+        return json(res, 400, { error: 'invalid_medication_date' });
+      }
+      const spanDays = Math.round((Date.parse(to) - Date.parse(from)) / 86400000);
+      if (spanDays > 90) return json(res, 400, { error: 'invalid_medication_date' });
+      const intakes = intakeStore.load(user.id);
+      const takenByDate = {};
+      for (const [iso, rows] of Object.entries(intakes)) {
+        if (iso >= from && iso <= to && Array.isArray(rows) && rows.length) {
+          takenByDate[iso] = rows;
+        }
+      }
+      return json(res, 200, { items: list(user), takenByDate });
+    }),
+
     'PUT /api/medications/intake': authenticated(async (req, res, sessionUser, wasLocal) => {
       const { id, date, taken } = await readBody(req, 1024);
       const user = currentOwner(req, sessionUser, wasLocal);
@@ -156,26 +225,44 @@ export function medicationRoutes({ json, readBody, sessionOf, localAdmin, isAdmi
       }
       const intakes = intakeStore.load(user.id);
       const day = intakes[date] || [];
-      const logged = day.some(row => row.id === id);
-      if (taken === logged) return json(res, 200, { taken: day });
+      const loggedRow = day.find(row => row.id === id);
+      const logged = Boolean(loggedRow);
+      if (taken === logged) return json(res, 200, { taken: day, items: list(user) });
       const medication = reminderList(user).find(row => row.id === id);
       if (taken && !medication) return json(res, 404, { error: 'medication_reminder_missing' });
       if (taken && day.length >= 100) return json(res, 409, { error: 'medication_intake_limit' });
       const updated = taken ? [...day, { id, name: medication.name, time: medication.time,
         ...(medication.kind === 'supplement' ? { kind: 'supplement' } : {}),
+        ...(medication.dose ? { dose: medication.dose } : {}),
+        ...(medication.nutrients ? { nutrients: medication.nutrients } : {}),
       }] : day.filter(row => row.id !== id);
       if (updated.length) intakes[date] = updated;
       else delete intakes[date];
       intakeStore.save(user.id, intakes);
-      return json(res, 200, { taken: updated });
+      if (medication?.inventory) {
+        const doseSource = taken ? medication.dose : (loggedRow?.dose ?? medication.dose);
+        const step = Number.isFinite(doseSource?.amount) && doseSource.amount > 0 ? doseSource.amount : 1;
+        const nextRemaining = taken
+          ? Math.max(0, Math.round((medication.inventory.remaining - step) * 100) / 100)
+          : Math.min(medication.inventory.total, Math.round((medication.inventory.remaining + step) * 100) / 100);
+        const nextReminders = reminderList(user).map(row => row.id === id
+          ? { ...row, inventory: { total: row.inventory.total, remaining: nextRemaining } }
+          : row);
+        saveReminders(user, nextReminders);
+      }
+      return json(res, 200, { taken: updated, items: list(user) });
     }),
 
     'PUT /api/medications/reminders': authenticated(async (req, res, sessionUser, wasLocal) => {
-      const { id, name, time, tz, push, active, fa, days, kind } = await readBody(req, 2048);
+      const { id, name, time, tz, push, active, fa, days, kind, dose, inventory, nutrients } = await readBody(req, 4096);
+      const parsedDose = parseDose(dose);
+      const parsedInventory = parseInventory(inventory);
+      const parsedNutrients = parseNutrients(nutrients);
       if (typeof name !== 'string' || name.trim().length < 2 || name.length > 120 || !/[\p{L}\p{N}]/u.test(name) ||
           (time !== null && !validTime(time)) || (time === null && push) ||
           (days !== undefined && !validDays(days)) ||
           (kind !== undefined && kind !== 'medication' && kind !== 'supplement') ||
+          !parsedDose.ok || !parsedInventory.ok || !parsedNutrients.ok ||
           !validZone(tz) || typeof push !== 'boolean' || typeof active !== 'boolean' || typeof fa !== 'boolean') {
         return json(res, 400, { error: 'invalid_medication_reminder' });
       }
@@ -208,9 +295,15 @@ export function medicationRoutes({ json, readBody, sessionOf, localAdmin, isAdmi
       }
       const sameSchedule = previous?.time === time && previous.tz === tz &&
         reminderDays(previous).join(',') === scheduleDays.join(',');
+      const resolvedDose = parsedDose.value === undefined ? previous?.dose : parsedDose.value;
+      const resolvedInventory = parsedInventory.value === undefined ? previous?.inventory : parsedInventory.value;
+      const resolvedNutrients = parsedNutrients.value === undefined ? previous?.nutrients : parsedNutrients.value;
       const updated = {
         id: previous?.id || randomUUID(), name: label, time, tz, push, active, fa, days: scheduleDays,
         ...((kind ?? previous?.kind) === 'supplement' ? { kind: 'supplement' } : {}),
+        ...(resolvedDose ? { dose: resolvedDose } : {}),
+        ...(resolvedInventory ? { inventory: resolvedInventory } : {}),
+        ...(resolvedNutrients ? { nutrients: resolvedNutrients } : {}),
         armedAt: sameSchedule && previous.active && previous.push ? previous.armedAt : Date.now(),
         lastSent: sameSchedule ? previous.lastSent : undefined,
       };

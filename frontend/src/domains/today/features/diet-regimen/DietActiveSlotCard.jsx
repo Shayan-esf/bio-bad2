@@ -68,8 +68,8 @@ export default function DietActiveSlotCard({
               onClick={onToggleCopySlot}
               className={`px-2 py-0.5 rounded-lg text-[10.5px] font-bold cursor-pointer transition-all flex items-center gap-1 border ${
                 isCopySlotOpen
-                  ? 'bg-blue-600 text-white border-blue-600 shadow-xs'
-                  : 'bg-blue-500/15 hover:bg-blue-500/25 text-blue-700 dark:text-blue-300 border-blue-500/25'
+                  ? 'bg-emerald-600 text-white border-emerald-600 shadow-xs'
+                  : 'bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-700 dark:text-emerald-300 border-emerald-500/25'
               }`}
               title="کپی کردن اقلام این وعده به وعده دیگر"
             >
@@ -86,8 +86,8 @@ export default function DietActiveSlotCard({
 
       {/* Quick Copy Slot Drawer */}
       {isCopySlotOpen && (
-        <div className="p-2.5 rounded-xl bg-blue-500/10 border border-blue-500/20 text-xs space-y-2 animate-in fade-in">
-          <div className="flex items-center justify-between text-[11px] font-bold text-blue-700 dark:text-blue-300">
+        <div className="p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-xs space-y-2 animate-in fade-in">
+          <div className="flex items-center justify-between text-[11px] font-bold text-emerald-700 dark:text-emerald-300">
             <span>کپی اقلام {selectedSlotLabel} به وعده:</span>
             <button
               type="button"
@@ -103,7 +103,7 @@ export default function DietActiveSlotCard({
                 key={targetS.key}
                 type="button"
                 onClick={() => onCopySlotToOtherSlot(targetS.key)}
-                className="px-2.5 py-1 rounded-lg bg-[var(--surface-1)] hover:bg-blue-600 hover:text-white text-xs font-bold transition-colors cursor-pointer border border-black/5 dark:border-white/5"
+                className="px-2.5 py-1 rounded-lg bg-[var(--surface-1)] hover:bg-emerald-600 hover:text-white text-xs font-bold transition-colors cursor-pointer border border-black/5 dark:border-white/5"
               >
                 به {targetS.label} ↵
               </button>
@@ -114,7 +114,7 @@ export default function DietActiveSlotCard({
 
       {/* 1-Click Ready Meal Combos Drawer */}
       {showCombosSection && (
-        <div className="p-3 rounded-2xl bg-gradient-to-r from-emerald-500/10 via-teal-500/10 to-blue-500/10 border border-emerald-500/20 space-y-2.5 animate-in fade-in">
+        <div className="p-3 rounded-2xl bg-gradient-to-r from-emerald-500/10 via-teal-500/10 to-emerald-500/10 border border-emerald-500/20 space-y-2.5 animate-in fade-in">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-1.5 text-xs font-black text-[var(--label)]">
               <span>⚡ ترکیب‌های آماده و محبوب {selectedSlotLabel}:</span>

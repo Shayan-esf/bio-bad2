@@ -1,3 +1,6 @@
+import { toFaNum } from '@domains/nutrition/features/calories/calorie-data.js'
+import Icon from '@shared/ui/Icon.jsx'
+
 export default function ManualEntryFilters({
   categories,
   activeCategory,
@@ -15,8 +18,8 @@ export default function ManualEntryFilters({
   setIsLowCarbOnly,
 }) {
   return (
-    <div className="px-3 sm:px-4 pb-2 border-b border-black/5 dark:border-white/5">
-      <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-1">
+    <div className="border-b border-[var(--sep)] px-3.5 pb-2.5 sm:px-4">
+      <div className="no-scrollbar flex items-center gap-1.5 overflow-x-auto py-1">
         {categories.map(c => {
           const active = activeCategory === c.id
           return (
@@ -24,10 +27,10 @@ export default function ManualEntryFilters({
               key={c.id}
               type="button"
               onClick={() => setActiveCategory(c.id)}
-              className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap active:scale-95 ${
+              className={`cursor-pointer whitespace-nowrap rounded-xl px-3 py-1.5 text-xs font-extrabold transition-all active:scale-95 ${
                 active
                   ? 'bg-emerald-600 text-white shadow-2xs'
-                  : 'bg-[var(--surface-2)] text-[var(--label-2)] hover:text-[var(--label)] border border-black/5 dark:border-white/5'
+                  : 'border border-[var(--sep)] bg-[var(--surface-2)] text-[var(--label-2)] hover:text-[var(--label)]'
               }`}
             >
               {c.labelFa}
@@ -36,25 +39,31 @@ export default function ManualEntryFilters({
         })}
       </div>
 
-      {/* Athletic Protein Power Toggle */}
-      <div className="mt-2 pt-2 border-t border-black/5 dark:border-white/5 flex items-center justify-between">
+      {/* High-Protein Athletic Filter Toggle */}
+      <div className="mt-2 flex items-center justify-between gap-2 border-t border-[var(--sep)] pt-2">
         <button
           type="button"
           onClick={() => setIsAthleteMode(!isAthleteMode)}
-          className={`flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-[11px] font-black transition-all cursor-pointer ${
+          className={`inline-flex cursor-pointer items-center gap-1.5 rounded-xl border px-3 py-1.5 text-[11px] font-extrabold transition-all active:scale-95 ${
             isAthleteMode
-              ? 'bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30 shadow-2xs'
-              : 'bg-[var(--surface-2)] text-[var(--label-2)] border border-black/5 dark:border-white/5 hover:text-[var(--label)]'
+              ? 'border-emerald-600 bg-emerald-600 text-white shadow-2xs'
+              : 'border-emerald-500/20 bg-emerald-500/[0.07] text-emerald-700 hover:bg-emerald-500/12 dark:text-emerald-300'
           }`}
         >
-          <span>⚡</span>
-          <span>فیلترهای پروتئین بالا (ورزشکاری)</span>
-          <span className={`text-[9px] px-1.5 py-0.2 rounded-full font-bold ${isAthleteMode ? 'bg-amber-500 text-white' : 'bg-black/10 dark:bg-white/10'}`}>
+          <Icon name="bolt" size={13} />
+          <span>فیلتر پروتئین بالا</span>
+          <span
+            className={`rounded-full px-1.5 py-0.2 text-[9.5px] font-black ${
+              isAthleteMode
+                ? 'bg-white/20 text-white'
+                : 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
+            }`}
+          >
             {isAthleteMode ? 'فعال' : 'خاموش'}
           </span>
         </button>
-        <span className="text-[10px] text-[var(--label-2)] font-mono">
-          {filteredFoods.length} مورد
+        <span className="text-[11px] font-bold tabular-nums text-[var(--label-2)]">
+          {toFaNum(filteredFoods.length)} مورد
         </span>
       </div>
 

@@ -27,6 +27,11 @@ export function useCaloriesOverview({ dayTotals, goals, tdee = 2300 }) {
 
   // Pace status configuration matching the redesign
   const paceConfig = useMemo(() => {
+    if (eatenKcal <= 0) return {
+      text: 'هنوز غذایی برای امروز ثبت نشده است. با ثبت اولین وعده، روند روز نمایش داده می‌شود.',
+      icon: 'utensils', type: 'empty',
+      bgClass: 'bg-blue-500/5 border-blue-500/15 text-[var(--label-2)]',
+    }
     if (isOver) {
       return {
         text: 'از هدف امروز رد شده‌ای — بقیه‌ی روز را سبک بگیر.',
@@ -55,9 +60,9 @@ export function useCaloriesOverview({ dayTotals, goals, tdee = 2300 }) {
       text: 'دقیقاً روی ریتم یک روز معمولی هستی.',
       icon: 'check',
       type: 'success',
-      bgClass: 'bg-emerald-500/10 dark:bg-emerald-500/15 border-emerald-500/20 text-emerald-800 dark:text-emerald-300',
+      bgClass: 'bg-blue-500/10 border-blue-500/20 text-blue-800 dark:text-blue-300',
     }
-  }, [isOver, isAhead, isBehind])
+  }, [eatenKcal, isOver, isAhead, isBehind])
 
   // Macro goals
   const targetProtein = goals?.proteinGrams || 116
@@ -84,11 +89,7 @@ export function useCaloriesOverview({ dayTotals, goals, tdee = 2300 }) {
     return res
   }, [dayTotals])
 
-  // Colors for meal slots matching design:
-  // Breakfast: #F59E0B (amber/orange)
-  // Lunch: #22C55E (green)
-  // Dinner: #0EA5E9 (sky/blue)
-  // Snack: #A855F7 (purple)
+  // Each meal slice needs its own recognizable color; blue remains the UI accent.
   const slotColors = {
     breakfast: '#F59E0B',
     lunch: '#22C55E',
@@ -133,7 +134,7 @@ export function useCaloriesOverview({ dayTotals, goals, tdee = 2300 }) {
         slotKey,
         slot: MEAL_SLOTS[slotKey],
         kcal,
-        color: slotColors[slotKey] || '#22C55E',
+        color: slotColors[slotKey] || '#0EA5E9',
         pathData,
         isFocused,
         isDimmed,
@@ -157,7 +158,7 @@ export function useCaloriesOverview({ dayTotals, goals, tdee = 2300 }) {
   const tipAngle = isOver ? -Math.PI / 2 : -Math.PI / 2 - 2 * Math.PI * progress
   const tipX = cx + radius * Math.cos(tipAngle)
   const tipY = cy + radius * Math.sin(tipAngle)
-  const beadColor = isOver ? '#FF5A36' : '#22C55E'
+  const beadColor = isOver ? '#FF5A36' : segments.at(-1)?.color || '#0EA5E9'
 
   const handleToggleFocus = (slotKey) => {
     setFocusSlot(prev => (prev === slotKey ? null : slotKey))
@@ -173,16 +174,16 @@ export function useCaloriesOverview({ dayTotals, goals, tdee = 2300 }) {
         number: formatFa(kcal),
         subtitle: `وعده ${slot?.labelFa || ''}`,
         pill: `${toFaNum(pctOfGoal)}٪ از کل روز`,
-        pillClass: 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400',
+        pillClass: 'bg-blue-500/10 text-blue-700 dark:text-blue-300',
       }
     }
 
     if (showNet) {
       return {
         number: `${netKcal > 0 ? '+' : ''}${formatFa(netKcal)}`,
-        subtitle: `از ${formatFa(tdee)} کالری پایه`,
-        pill: 'تراز متابولیسم',
-        pillClass: 'bg-purple-500/10 text-purple-600 dark:text-purple-400',
+        subtitle: `مصرف ${formatFa(eatenKcal)} − برآورد پایه ${formatFa(tdee)}`,
+        pill: 'تراز برآوردی',
+        pillClass: 'bg-blue-500/10 text-blue-700 dark:text-blue-300',
       }
     }
 
@@ -192,7 +193,7 @@ export function useCaloriesOverview({ dayTotals, goals, tdee = 2300 }) {
       pill: isOver ? `${formatFa(overshootKcal)} بیشتر از هدف` : `${formatFa(remainingKcal)} باقی مانده`,
       pillClass: isOver
         ? 'bg-rose-500/10 text-[#FF5A36] dark:text-rose-400'
-        : 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400',
+        : 'bg-blue-500/10 text-blue-700 dark:text-blue-300',
     }
   }, [focusSlot, showNet, eatenKcal, targetKcal, isOver, overshootKcal, remainingKcal, netKcal, tdee, mealsKcal])
 

@@ -74,19 +74,16 @@ export default function NutritionInfoDialog({ isOpen, onClose }) {
             onClick={onClose}
           />
 
-          <div className="flex items-start justify-between pb-4 border-b border-black/5 dark:border-white/5 flex-shrink-0">
-            <div className="flex items-center gap-3">
-              <CardIcon name="flame" tone="amber" size="lg" />
-              <div>
-                <div className="flex items-center gap-2">
-                  <span className="px-2.5 py-0.5 rounded-full bg-blue-500/10 text-blue-700 dark:text-blue-400 text-[10.5px] font-black border border-blue-500/20">
-                    سیستم سلامت بیوپاد
-                  </span>
-                  <span className="text-[11px] text-[var(--label-3)] font-mono font-bold">بیوشیمی تغذیه ورزشی</span>
-                </div>
-                <h3 className="text-base font-black text-[var(--label)] m-0 mt-1 leading-tight">
+          <div className="flex items-center justify-between gap-3 pb-4 border-b border-black/5 dark:border-white/5 flex-shrink-0">
+            <div className="flex items-center gap-3 min-w-0">
+              <CardIcon name="flame" tone="amber" size="md" />
+              <div className="min-w-0">
+                <h3 className="text-[15px] font-black text-[var(--label)] m-0 leading-snug">
                   مبانی علمی پروتئین، کراتین و ریزمغذی‌ها
                 </h3>
+                <p className="m-0 mt-0.5 text-[11.5px] font-medium text-[var(--label-3)]">
+                  بیوشیمی تغذیه ورزشی و ریکاوری عضلانی
+                </p>
               </div>
             </div>
 

@@ -32,6 +32,9 @@ export const DEFAULT_GOALS = {
     custom: [],
   },
 
+  // Shared with the Health Connect mobility view.
+  activity: { steps: 10000, distance: 7, calories: 450, activeMinutes: 60 },
+
   // 3. Milestones (4 progressive checkpoints)
   milestones: [],
 
@@ -474,6 +477,11 @@ export function buildSyncedGoals(prevS, partialGoals) {
     habits: {
       ...existingGoals.habits,
       ...(partialGoals.habits || {}),
+    },
+    activity: {
+      ...DEFAULT_GOALS.activity,
+      ...(existingGoals.activity || {}),
+      ...(partialGoals.activity || {}),
     },
     performance: {
       ...existingGoals.performance,

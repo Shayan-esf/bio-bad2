@@ -259,3 +259,67 @@ test('weekly reminders only push on their selected weekdays', async () => {
   assert.equal(messages.length, 1);
   assert.equal(messages[0].payload.tag, 'medication-friday-2026-12-04');
 });
+
+test('medication reminder dosage is validated and persisted for countable and topical forms', async t => {
+  const DATA = mkdtempSync(join(tmpdir(), 'medication-dose-'));
+  t.after(() => rmSync(DATA, { recursive: true, force: true }));
+  installTestDataset(DATA);
+  const user = { id: 'dose-user' };
+  const routes = medicationRoutes({
+    DATA, db: { users: [user] }, sessionOf: () => ({ user }),
+    json: (_res, status, value) => ({ status, value }),
+    readBody: async req => req.body, saveDb() {},
+  });
+  const save = (name, dose) => routes['PUT /api/medications/reminders']({
+    body: { name, time: null, tz: 'Asia/Tehran', active: true, push: false, fa: true, dose },
+  });
+
+  assert.equal((await save('ویتامین دی', { unit: 'invalid', amount: 1 })).status, 400);
+  assert.equal((await save('ویتامین دی', { unit: 'tablet', amount: 0 })).status, 400);
+
+  const sachet = await save('پودر منیزیم', { unit: 'sachet', amount: 2 });
+  assert.equal(sachet.status, 200);
+  assert.deepEqual(sachet.value.items[0].dose, { unit: 'sachet', amount: 2 });
+
+  const topical = await save('پماد دیکلوفناک', { unit: 'topical' });
+  assert.equal(topical.status, 200);
+  assert.deepEqual(topical.value.items.find(row => row.name === 'پماد دیکلوفناک').dose, { unit: 'topical' });
+});
+
+test('supplement inventory and nutrients persist and auto-deduct/restore on daily intake toggle', async t => {
+  const DATA = mkdtempSync(join(tmpdir(), 'medication-inventory-'));
+  t.after(() => rmSync(DATA, { recursive: true, force: true }));
+  installTestDataset(DATA);
+  const user = { id: 'inv-user' };
+  const routes = medicationRoutes({
+    DATA, db: { users: [user] }, sessionOf: () => ({ user }),
+    json: (_res, status, value) => ({ status, value }),
+    readBody: async req => req.body, saveDb() {},
+  });
+
+  const saved = await routes['PUT /api/medications/reminders']({
+    body: {
+      name: 'پروتئین وی', kind: 'supplement', time: null, tz: 'Asia/Tehran',
+      active: true, push: false, fa: true,
+      dose: { unit: 'scoop', amount: 2 },
+      inventory: { total: 60, remaining: 60 },
+      nutrients: { proteinPerUnit: 24 },
+    },
+  });
+  assert.equal(saved.status, 200);
+  const item = saved.value.items[0];
+  assert.deepEqual(item.inventory, { total: 60, remaining: 60 });
+  assert.deepEqual(item.nutrients, { proteinPerUnit: 24 });
+
+  const takenRes = await routes['PUT /api/medications/intake']({
+    body: { id: item.id, date: '2026-12-05', taken: true },
+  });
+  assert.equal(takenRes.status, 200);
+  assert.equal(takenRes.value.items[0].inventory.remaining, 58);
+
+  const untakenRes = await routes['PUT /api/medications/intake']({
+    body: { id: item.id, date: '2026-12-05', taken: false },
+  });
+  assert.equal(untakenRes.status, 200);
+  assert.equal(untakenRes.value.items[0].inventory.remaining, 60);
+});

@@ -101,8 +101,8 @@ export default function CourseHero({ course, onPlayIntro }) {
               fetchPriority="high"
               onError={() => setBrokenSrc(course.coverImage)}
               initial={reduce ? false : { scale: 1.06 }}
-              animate={reduce ? false : { scale: [1.06, 1.13, 1.06] }}
-              transition={reduce ? undefined : { duration: 22, repeat: Infinity, ease: 'easeInOut' }}
+              animate={reduce ? false : { scale: 1.1 }}
+              transition={reduce ? undefined : { duration: 14, ease: 'easeOut' }}
               className="absolute inset-0 h-full w-full object-cover"
             />
           ) : (
@@ -163,7 +163,7 @@ export default function CourseHero({ course, onPlayIntro }) {
                   <Icon name="play" size={24} className="ms-0.5" />
                 </span>
               </span>
-              <span className="hidden md:block rounded-full border border-white/20 bg-black/45 px-3 py-1 text-[10.5px] font-black text-white backdrop-blur-md">
+              <span className="rounded-full border border-white/20 bg-black/45 px-3 py-1 text-[10.5px] font-black text-white backdrop-blur-md">
                 پخش پیش‌نمایش
               </span>
             </button>
@@ -185,14 +185,14 @@ export default function CourseHero({ course, onPlayIntro }) {
           </div>
         </div>
 
-        {/* {course.subtitle && (
-          <p className="m-0 line-clamp-2  pt-3 text-[11.5px] font-bold leading-5 text-[var(--label-2)]">
+        {course.subtitle && (
+          <p className="m-0 line-clamp-3 px-4 py-3 text-[11.5px] font-bold leading-6 text-[var(--label-2)]">
             {course.subtitle}
           </p>
-        )} */}
+        )}
 
         <div
-          className={`grid grid-cols-4 divide-x divide-[var(--border)] rtl:divide-x-reverse  border-t border-[var(--border)]`}
+          className="grid grid-cols-4 divide-x divide-[var(--border)] border-t border-[var(--border)] rtl:divide-x-reverse"
         >
           <Stat icon="layers" value={toPersianDigits(course.sessionCount || 0)} label="تعداد جلسات" />
           <Stat icon="clock" value={compactDuration(course.totalDurationSec)} label="زمان کل" />

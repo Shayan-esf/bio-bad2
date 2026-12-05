@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useStore } from '@store/core/useStore.js'
 import { workoutDay } from '@domains/workout/lib/history/history.js'
@@ -8,6 +9,7 @@ import { hasEffort, hasEstimableEffort } from '@domains/workout/lib/progression/
 import { isAddonActive } from '@domains/addons/lib/addon-store.js'
 import Icon from '@shared/ui/Icon.jsx'
 import PageHeader from '@shared/ui/PageHeader.jsx'
+import PageInfoDialog from '@shared/ui/PageInfoDialog.jsx'
 import { ShareCardStudio, useShareCard } from '@shared/ui/share/index.js'
 import {
   buildActivityShareCard,
@@ -34,6 +36,7 @@ export default function StatsView() {
   const S = useStore(s => s.S)
   const isFa = baseLang(getLang()) === 'fa'
   const share = useShareCard()
+  const [showInfoDialog, setShowInfoDialog] = useState(false)
 
   const workouts = S.workouts || []
   const monthW = workouts.filter(w => workoutDay(w)?.slice(0, 7) === todayISO().slice(0, 7)).length
@@ -48,17 +51,12 @@ export default function StatsView() {
         title={isFa ? 'آمار و تحلیل عملکرد' : t('Stats')}
         subtitle={isFa ? 'پایش جامع پیشرفت، رکوردها و بار تمرینی' : t('Progress & history')}
         showBack={false}
+        onInfo={() => setShowInfoDialog(true)}
+        infoTitle={isFa ? 'راهنمای تحلیل عملکرد و شاخص‌های تمرین' : 'Performance analytics guide'}
+        onShare={() => share.open(buildActivityShareCard({ S, isFa }))}
+        shareTitle={isFa ? 'اشتراک‌گذاری کارنامه تمرین' : 'Share training report'}
         actions={
           <div className="flex items-center gap-1.5">
-            <button
-              type="button"
-              className="iconbtn page-header-share-btn"
-              onClick={() => share.open(buildActivityShareCard({ S, isFa }))}
-              aria-label={isFa ? 'اشتراک‌گذاری کارنامه تمرین' : 'Share training report'}
-              title={isFa ? 'اشتراک‌گذاری کارنامه تمرین' : 'Share training report'}
-            >
-              <Icon name="share" />
-            </button>
             <button
               type="button"
               className="iconbtn"
@@ -133,6 +131,55 @@ export default function StatsView() {
 
       {/* 9. Gym Membership & Loyalty Tenure Spec Card */}
       <GymMembershipStatsCard S={S} nav={nav} />
+
+      <PageInfoDialog
+        isOpen={showInfoDialog}
+        onClose={() => setShowInfoDialog(false)}
+        isFa={isFa}
+        icon="chartBar"
+        tone="blue"
+        category={isFa ? 'تحلیل عملکرد' : 'Performance Analytics'}
+        title={isFa ? 'راهنمای شاخص‌های پیشرفت و آمار تمرین' : 'Training Analytics Guide'}
+        bannerTitle={isFa ? 'چطور از صفحه آمار بهترین نتیجه را بگیریم؟' : 'Getting the most from Stats:'}
+        bannerText={isFa
+          ? 'تمام جلسات تمرینی، تعادل عضلانی، روند وزن و رکوردهای شما اینجا یکپارچه تحلیل می‌شوند تا اضافه‌بار فزاینده و ریکاوری را علمی مدیریت کنید.'
+          : 'Your workouts, muscle balance, weight trend, and personal records are combined here to guide progressive overload and recovery.'}
+        pillars={isFa ? [
+          {
+            tone: 'emerald',
+            icon: 'flame',
+            tag: 'پیوستگی',
+            title: '۱. نقشه حرارتی و تداوم هفتگی',
+            desc: 'ثبات هفتگی مهم‌ترین عامل رشد عضلانی و چربی‌سوزی است. نقشه فعالیت نشان می‌دهد در ۲۸ روز گذشته چقدر به برنامه پایبند بوده‌اید.',
+            chips: ['تداوم هفتگی', 'پایبندی ۲۸ روزه'],
+          },
+          {
+            tone: 'blue',
+            icon: 'trophy',
+            tag: 'اضافه‌بار',
+            title: '۲. تعادل عضلانی، 1RM و روند وزن',
+            desc: 'با ترکیب حجم هفتگی عضلات، رکوردهای تخمینی 1RM و روند وزن بدن می‌توانید به‌موقع حجم تمرین یا تغذیه را تنظیم کنید.',
+            chips: ['تعادل عضلانی', 'رکورد 1RM', 'روند وزن'],
+          },
+        ] : [
+          {
+            tone: 'emerald',
+            icon: 'flame',
+            tag: 'Consistency',
+            title: '1. Activity Heatmap & Weekly Adherence',
+            desc: 'Weekly consistency drives long-term adaptation. Track your 28-day adherence at a glance.',
+            chips: ['Weekly streak', '28-day adherence'],
+          },
+          {
+            tone: 'blue',
+            icon: 'trophy',
+            tag: 'Overload',
+            title: '2. Muscle Balance, 1RM & Body Weight',
+            desc: 'Combine weekly muscle volume, estimated 1RM progression, and bodyweight trends to adjust load and nutrition.',
+            chips: ['Muscle balance', '1RM trend', 'Weight trend'],
+          },
+        ]}
+      />
 
       <ShareCardStudio {...share.studioProps} />
     </div>

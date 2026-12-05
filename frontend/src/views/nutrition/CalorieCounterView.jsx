@@ -1,13 +1,17 @@
+import { useState } from 'react'
+import { CaloriesOverviewCard } from '@domains/nutrition/index.js'
 import { useCalorieCounter } from './calorie-counter/useCalorieCounter.js'
 import CalorieCounterHeader from './calorie-counter/CalorieCounterHeader.jsx'
-import CalorieDateStrip from './calorie-counter/CalorieDateStrip.jsx'
-import CalorieCoachRegimenBadge from './calorie-counter/CalorieCoachRegimenBadge.jsx'
-import CalorieSyncCard from './calorie-counter/CalorieSyncCard.jsx'
-import CalorieCounterCards from './calorie-counter/CalorieCounterCards.jsx'
+import CalorieSectionNav from './calorie-counter/CalorieSectionNav.jsx'
+import CalorieTodayTab from './calorie-counter/CalorieTodayTab.jsx'
+import CalorieStatsTab from './calorie-counter/CalorieStatsTab.jsx'
+import CalorieSettingsTab from './calorie-counter/CalorieSettingsTab.jsx'
 import CalorieShareDialog from './calorie-counter/CalorieShareDialog.jsx'
 import CalorieModals from './calorie-counter/CalorieModals.jsx'
 
 export default function CalorieCounterView() {
+  const [viewTab, setViewTab] = useState('today')
+
   const {
     nav,
     S,
@@ -29,9 +33,13 @@ export default function CalorieCounterView() {
     setEditingItemInfo,
     days,
     goals,
+    baseGoals,
     profile,
     currentDayLogs,
     dayTotals,
+    hasWorkoutToday,
+    workoutBurnKcal,
+    yesterdayLogs,
     realStreak,
     waterGlasses,
     totalItemCount,
@@ -50,6 +58,8 @@ export default function CalorieCounterView() {
     handleApplySuggestion,
     handleUpdateWater,
     handleSaveGoals,
+    handleRepeatYesterday,
+    handleQuickAddFrequentFood,
     scanFeatures,
   } = useCalorieCounter({})
 
@@ -59,50 +69,76 @@ export default function CalorieCounterView() {
         nav={nav}
         setShowShareDialog={setShowShareDialog}
         setShowInfoDialog={setShowInfoDialog}
-        setActiveFlow={setActiveFlow}
+        onOpenSettings={() => setViewTab('settings')}
+        showSettingsButton={viewTab !== 'settings'}
       />
 
-      {/* 1. Date Selector Week Strip */}
-      <CalorieDateStrip
-        selectedDate={selectedDate}
-        setSelectedDate={setSelectedDate}
-        S={S}
+      {/* 1. Today's Calorie Hero Card — Full on Today, Compact on Stats & Settings */}
+      <CaloriesOverviewCard
+        dayTotals={dayTotals}
+        goals={goals}
+        tdee={goals.tdee || 2300}
+        onSelectSlot={slot => handleOpenManual(slot)}
+        onOpenGoals={() => setActiveFlow('goals')}
+        compact={viewTab !== 'today'}
       />
 
-      {/* Cards Stack */}
-      <div>
-        <CalorieCoachRegimenBadge
-          todayRegimenData={todayRegimenData}
-          S={S}
-          goals={goals}
-          nav={nav}
-        />
+      {/* 2. 3-Tab Segmented Navigation (Today / Stats / Settings) */}
+      <CalorieSectionNav active={viewTab} onSelect={setViewTab} />
 
-        <CalorieSyncCard
-          syncWithRegimen={syncWithRegimen}
-          todayRegimenData={todayRegimenData}
-          handleToggleSyncRegimen={handleToggleSyncRegimen}
-          nav={nav}
-        />
+      {/* 3. Active Tab Content */}
+      <div id="calorie-tab-panel">
+        {viewTab === 'today' && (
+          <CalorieTodayTab
+            selectedDate={selectedDate}
+            setSelectedDate={setSelectedDate}
+            S={S}
+            todayRegimenData={todayRegimenData}
+            goals={goals}
+            dayTotals={dayTotals}
+            hasWorkoutToday={hasWorkoutToday}
+            workoutBurnKcal={workoutBurnKcal}
+            yesterdayLogs={yesterdayLogs}
+            nav={nav}
+            handleOpenScan={handleOpenScan}
+            handleOpenManual={handleOpenManual}
+            handleOpenSuggest={handleOpenSuggest}
+            handleRepeatYesterday={handleRepeatYesterday}
+            handleQuickAddFrequentFood={handleQuickAddFrequentFood}
+            currentDayLogs={currentDayLogs}
+            handleEditItem={handleEditItem}
+            handleDeleteItem={handleDeleteItem}
+            handleToggleConsumed={handleToggleConsumed}
+            days={days}
+            waterGlasses={waterGlasses}
+            realStreak={realStreak}
+            handleUpdateWater={handleUpdateWater}
+          />
+        )}
 
-        <CalorieCounterCards
-          dayTotals={dayTotals}
-          goals={goals}
-          handleOpenManual={handleOpenManual}
-          setActiveFlow={setActiveFlow}
-          handleOpenScan={handleOpenScan}
-          handleOpenSuggest={handleOpenSuggest}
-          currentDayLogs={currentDayLogs}
-          handleEditItem={handleEditItem}
-          handleDeleteItem={handleDeleteItem}
-          handleToggleConsumed={handleToggleConsumed}
-          waterGlasses={waterGlasses}
-          realStreak={realStreak}
-          selectedDate={selectedDate}
-          S={S}
-          days={days}
-          handleUpdateWater={handleUpdateWater}
-        />
+        {viewTab === 'stats' && (
+          <CalorieStatsTab
+            dayTotals={dayTotals}
+            goals={goals}
+            days={days}
+            waterGlasses={waterGlasses}
+            realStreak={realStreak}
+            selectedDate={selectedDate}
+            S={S}
+          />
+        )}
+
+        {viewTab === 'settings' && (
+          <CalorieSettingsTab
+            profile={profile}
+            goals={baseGoals}
+            onSaveGoals={handleSaveGoals}
+            syncWithRegimen={syncWithRegimen}
+            todayRegimenData={todayRegimenData}
+            handleToggleSyncRegimen={handleToggleSyncRegimen}
+            nav={nav}
+          />
+        )}
       </div>
 
       <CalorieShareDialog
@@ -129,6 +165,7 @@ export default function CalorieCounterView() {
         editingItemInfo={editingItemInfo}
         setEditingItemInfo={setEditingItemInfo}
         handleSavePortion={handleSavePortion}
+        handleDeleteItem={handleDeleteItem}
         handleApplySuggestion={handleApplySuggestion}
         profile={profile}
         handleSaveGoals={handleSaveGoals}

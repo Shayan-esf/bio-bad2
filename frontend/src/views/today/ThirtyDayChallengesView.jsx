@@ -4,6 +4,8 @@ import { useNavigate } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import Icon from '@shared/ui/Icon.jsx'
 import PageHeader from '@shared/ui/PageHeader.jsx'
+import PageInfoDialog from '@shared/ui/PageInfoDialog.jsx'
+import { ShareCardStudio, useShareCard } from '@shared/ui/share/index.js'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { useStore } from '@store/core/useStore.js'
 import { canAccessCoachPortal } from '@domains/coaching/lib/trainer/trainer.js'
@@ -44,6 +46,33 @@ export default function ThirtyDayChallengesView() {
   const [sort, setSort] = useState('curated')
   const [filtersOpen, setFiltersOpen] = useState(false)
   const [selectedChallenge, setSelectedChallenge] = useState(null)
+  const [showInfoDialog, setShowInfoDialog] = useState(false)
+  const share = useShareCard()
+
+  const buildChallengesShareCard = () => ({
+    kind: 'thirty-day-challenges',
+    scope: 'challenges',
+    statKey: 'thirty-day-challenges',
+    isFa: true,
+    themeId: 'ember',
+    eyebrow: 'چالش‌های ۳۰ روزه بیوپاد',
+    title: 'مسیر تحول یک‌ماهه',
+    subtitle: 'تمرین روزانه ساختاریافته برای ساخت عادت پایدار',
+    hero: {
+      label: 'چالش‌های آماده',
+      value: toPersianDigits(challenges.length),
+      unit: 'برنامه',
+      caption: `میانگین هر جلسه ${toPersianDigits(summary.avgMinutes)} دقیقه`,
+      trend: 'up',
+    },
+    metrics: [
+      { label: 'شرکت‌کنندگان', value: toPersianDigits(summary.participants), sub: 'نفر', tone: 'accent' },
+      { label: 'مدت چالش', value: toPersianDigits(30), sub: 'روز', tone: 'success' },
+      { label: 'دسته‌بندی‌ها', value: toPersianDigits(categories.length), sub: 'مسیر', tone: 'info' },
+    ],
+    quote: 'سی روز پیوستگی، یک تصمیم کوتاه را به عادت همیشگی تبدیل می‌کند.',
+    hashtags: ['#چالش_۳۰_روزه', '#ساخت_عادت', '#بیوپاد'],
+  })
 
   const categories = useMemo(() => {
     const map = new Map()
@@ -87,6 +116,10 @@ export default function ThirtyDayChallengesView() {
         icon="trophy"
         iconColor="amber"
         backTo="/home"
+        onInfo={() => setShowInfoDialog(true)}
+        infoTitle="راهنمای چالش‌های ۳۰ روزه"
+        onShare={() => share.open(buildChallengesShareCard())}
+        shareTitle="اشتراک‌گذاری چالش‌های ۳۰ روزه"
       />
 
       {canCreatePackage && (
@@ -346,6 +379,38 @@ export default function ThirtyDayChallengesView() {
           />
         )}
       </AnimatePresence>
+      <PageInfoDialog
+        isOpen={showInfoDialog}
+        onClose={() => setShowInfoDialog(false)}
+        isFa={true}
+        icon="trophy"
+        tone="amber"
+        category="ساخت عادت و تحول"
+        title="راهنمای چالش‌های ۳۰ روزه بیوپاد"
+        bannerTitle="چرا قالب ۳۰ روزه جواب می‌دهد؟"
+        bannerTag="30 Days"
+        bannerText="هر چالش مسیر مشخصی از روز ۱ تا روز ۳۰ با جلسات کوتاه و قابل‌اجرا دارد تا بدون سردرگمی، پیوستگی بسازید و پیشرفت واقعی را ببینید."
+        pillars={[
+          {
+            tone: 'amber',
+            icon: 'trophy',
+            tag: 'شروع ساده',
+            title: '۱. انتخاب بر اساس هدف و زمان روزانه',
+            desc: 'چالش را متناسب با سطح فعلی و زمان آزاد خود انتخاب کنید؛ جلسات کوتاه اما پیوسته اثر بسیار بیشتری از شروع‌های سنگین و ناپایدار دارند.',
+            chips: ['جلسات کوتاه', 'تنوع هدف‌ها'],
+          },
+          {
+            tone: 'emerald',
+            icon: 'flame',
+            tag: 'تداوم',
+            title: '۲. ثبت روزانه و حفظ زنجیره پیشرفت',
+            desc: 'با تکمیل هر روز، پیشرفت شما ثبت می‌شود و انگیزه برای رسیدن به روز سی‌ام حفظ خواهد شد.',
+            chips: ['پایش روزبه‌روز', 'ساخت عادت پایدار'],
+          },
+        ]}
+      />
+
+      <ShareCardStudio {...share.studioProps} />
     </div>
   )
 }

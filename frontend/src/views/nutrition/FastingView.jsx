@@ -2,13 +2,18 @@ import PersianDateField from '@shared/ui/pickers/PersianDateField.jsx'
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import FastingHistory from './FastingHistory.jsx'
+import FastingTodaySummary from './FastingTodaySummary.jsx'
 import FastingPlanner from './FastingPlanner.jsx'
-import { fastingPlanSessions } from '@domains/nutrition/lib/fasting/fasting-plan.js'
+import { fastingPlanSessions, fastingDay } from '@domains/nutrition/lib/fasting/fasting-plan.js'
 import { fastingHistoryEntries } from '@domains/nutrition/lib/fasting/fasting-history.js'
 import FastingProgressRing from '@domains/today/features/fasting/FastingProgressRing.jsx'
 import { useStore } from '@store/core/useStore.js'
+import { useUI } from '@store/ui/useUI.js'
+import { MOBILE, ensureNotifyPermission } from '@app/lib/mobile.js'
 import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
+import { todayISO } from '@shared/lib/i18n/format.js'
+import { calculateDayTotals } from '@domains/nutrition/features/calories/calorie-model.js'
 import {
   FASTING_PROTOCOLS,
   normalizeFasting,
@@ -23,6 +28,8 @@ import { useFastingActions } from '@domains/today/features/fasting/useFasting.js
 import FastingSetupSheet from '@domains/today/features/fasting/FastingSetupSheet.jsx'
 import FastingStatusBadge from '@domains/today/features/fasting/FastingStatusBadge.jsx'
 import PageHeader from '@shared/ui/PageHeader.jsx'
+import PageInfoDialog from '@shared/ui/PageInfoDialog.jsx'
+import { ShareCardStudio, useShareCard } from '@shared/ui/share/index.js'
 import CardIcon from '@shared/ui/CardIcon.jsx'
 import Icon from '@shared/ui/Icon.jsx'
 
@@ -31,6 +38,7 @@ export default function FastingView() {
   const isFa = baseLang(getLang()) === 'fa'
   const S = useStore(s => s.S)
   const user = useStore(s => s.user)
+  const toast = useUI(s => s.toast)
   const actions = useFastingActions()
 
   const enabled = fastingEnabled(S, user)
@@ -39,17 +47,27 @@ export default function FastingView() {
   const activeProtocol = protocolById(protocolId)
 
   const [now, setNow] = useState(() => Date.now())
+  const [viewTab, setViewTab] = useState('today')
   const [sheet, setSheet] = useState(null)
   const [resetPending, setResetPending] = useState(null)
   const [pastEnd, setPastEnd] = useState('')
   const [endError, setEndError] = useState(false)
+  const [showInfoDialog, setShowInfoDialog] = useState(false)
+  const share = useShareCard()
 
   const w = useMemo(
     () => fastingWindow(fastingState, now),
     [fastingState.protocol, fastingState.isFasting, fastingState.startTime, now]
   )
   const running = Boolean(w.startMs)
-  const sessions = fastingPlanSessions(fastingState.plan, fastingHistoryEntries(fastingState.history), now)
+  const historyEntries = useMemo(() => fastingHistoryEntries(fastingState.history), [fastingState.history])
+  const sessions = fastingPlanSessions(fastingState.plan, historyEntries, now)
+  const nextPlan = sessions.find(session => session.status === 'pending' && session.start >= now)
+  const canStartNextPlan = !running && nextPlan?.day === fastingDay(now)
+  const today = todayISO()
+  const nutritionDay = S?.calories?.days?.[today]
+  const dayCalories = nutritionDay ? calculateDayTotals(nutritionDay).kcal : null
+  const loggedWater = S?.hydration?.[today]?.total ?? nutritionDay?.waterMl ?? (S?.calories?.waterGlassesByDate?.[today] != null ? Number(S.calories.waterGlassesByDate[today]) * 250 : null)
   const startPlannedFast = protocol => {
     actions.startNow(protocol)
     setNow(Date.now())
@@ -75,6 +93,14 @@ export default function FastingView() {
     setNow(Date.now())
     setPastEnd('')
     setEndError(false)
+  }
+  const toggleReminder = async () => {
+    if (fastingState.reminder) { actions.setReminder(false); return }
+    if (!MOBILE || !await ensureNotifyPermission()) {
+      toast?.(isFa ? 'یادآوری فستینگ به مجوز اعلان در اپ اندروید نیاز دارد.' : 'Fasting reminders require notification permission in the Android app.')
+      return
+    }
+    actions.setReminder(true)
   }
 
   const submitPastEnd = event => {
@@ -117,8 +143,88 @@ export default function FastingView() {
     ? `پروتکل ${activeProtocol.labelFa} • ${toPersianDigits(activeProtocol.fastHours)} ساعت ناشتایی`
     : `${activeProtocol.fastHours}h fast • ${activeProtocol.eatHours}h eating window`
 
+  const buildFastingShareCard = () => {
+    const completed = historyEntries.filter(e => e.metGoal || (e.durationHours || 0) >= activeProtocol.fastHours)
+    const totalCount = historyEntries.length
+    const avgHours = totalCount
+      ? Math.round((historyEntries.reduce((sum, e) => sum + (Number(e.durationHours) || 0), 0) / totalCount) * 10) / 10
+      : activeProtocol.fastHours
+    const adherence = totalCount ? Math.round((completed.length / totalCount) * 100) : 100
+    const elapsedHours = running && w.phase === 'fast'
+      ? Math.round(((w.elapsedMs || 0) / 3600000) * 10) / 10
+      : null
+    const num = n => (isFa ? toPersianDigits(String(n)) : String(n))
+    const recentPoints = historyEntries.slice(0, 10).reverse().map((e, idx) => ({
+      x: idx,
+      y: Math.round((Number(e.durationHours) || 0) * 10) / 10,
+    }))
+
+    return {
+      kind: 'fasting',
+      scope: 'fasting',
+      statKey: 'fasting',
+      isFa,
+      themeId: 'performance',
+      eyebrow: isFa ? 'فستینگ متناوب' : 'Intermittent Fasting',
+      title: isFa ? `پروتکل ${activeProtocol.labelFa}` : `${activeProtocol.fastHours}:${activeProtocol.eatHours} Protocol`,
+      subtitle: protocolLine,
+      hero: elapsedHours != null
+        ? {
+            label: isFa ? 'مدت ناشتایی فعلی' : 'Current fast elapsed',
+            value: num(elapsedHours),
+            unit: isFa ? 'ساعت' : 'hrs',
+            caption: isFa
+              ? `هدف ${num(activeProtocol.fastHours)} ساعت ناشتایی`
+              : `Goal ${activeProtocol.fastHours}h fast`,
+            trend: w.goalReached ? 'up' : 'flat',
+          }
+        : {
+            label: isFa ? 'فست‌های ثبت‌شده' : 'Completed fasts',
+            value: num(totalCount),
+            unit: isFa ? 'نوبت' : 'fasts',
+            caption: isFa
+              ? `میانگین ${num(avgHours)} ساعت ناشتایی`
+              : `Average ${avgHours}h per fast`,
+            trend: totalCount > 0 ? 'up' : 'flat',
+          },
+      metrics: [
+        {
+          label: isFa ? 'پروتکل فعال' : 'Protocol',
+          value: isFa ? activeProtocol.labelFa : `${activeProtocol.fastHours}:${activeProtocol.eatHours}`,
+          sub: isFa ? `${num(activeProtocol.fastHours)} ساعت` : `${activeProtocol.fastHours}h`,
+          tone: 'info',
+        },
+        {
+          label: isFa ? 'میانگین مدت' : 'Avg duration',
+          value: num(avgHours),
+          sub: isFa ? 'ساعت' : 'hrs',
+          tone: 'accent',
+        },
+        {
+          label: isFa ? 'تکمیل هدف' : 'Goal rate',
+          value: `${num(adherence)}${isFa ? '٪' : '%'}`,
+          sub: isFa ? `${num(completed.length)} از ${num(totalCount)}` : `${completed.length}/${totalCount}`,
+          tone: adherence >= 75 ? 'success' : 'warn',
+        },
+      ],
+      chart: recentPoints.length >= 2
+        ? {
+            type: 'bars',
+            points: recentPoints,
+            goal: activeProtocol.fastHours,
+            unit: isFa ? 'ساعت' : 'h',
+            caption: isFa ? 'روند ساعت ناشتایی‌های اخیر' : 'Recent fasting hours',
+          }
+        : null,
+      quote: isFa
+        ? 'نظم در پنجره تغذیه، کلید انعطاف متابولیک و چربی‌سوزی پایدار است.'
+        : 'Consistent eating windows build metabolic flexibility.',
+      hashtags: isFa ? ['#فستینگ', '#تغذیه_هوشمند', '#بیوپاد'] : ['#IntermittentFasting', '#BioPad'],
+    }
+  }
+
   return (
-    <div className="narrow pb-24" style={{ direction: isFa ? 'rtl' : 'ltr' }}>
+    <div className="narrow fasting-view pb-24" style={{ direction: isFa ? 'rtl' : 'ltr' }}>
       <PageHeader
         title={isFa ? 'فستینگ متناوب' : 'Intermittent Fasting'}
         subtitle={isFa ? 'زمان‌بندی و روند ناشتایی' : 'Schedule, protocol and fasting history'}
@@ -126,13 +232,17 @@ export default function FastingView() {
         iconColor="blue"
         iconSize="lg"
         backTo="/home"
+        onInfo={() => setShowInfoDialog(true)}
+        infoTitle={isFa ? 'راهنمای علمی فستینگ متناوب' : 'Intermittent fasting science guide'}
+        onShare={() => share.open(buildFastingShareCard())}
+        shareTitle={isFa ? 'اشتراک‌گذاری گزارش فستینگ' : 'Share fasting summary'}
         actions={enabled && !running ? (
           <button
             type="button"
             className="iconbtn"
-            onClick={openEdit}
-            aria-label={isFa ? 'تنظیم ساعت شروع' : 'Set start time'}
-            title={isFa ? 'تنظیم ساعت شروع' : 'Set start time'}
+            onClick={() => setViewTab('settings')}
+            aria-label={isFa ? 'تنظیمات فستینگ' : 'Fasting settings'}
+            title={isFa ? 'تنظیمات فستینگ' : 'Fasting settings'}
           >
             <Icon name="gear" />
           </button>
@@ -185,7 +295,12 @@ export default function FastingView() {
               </div>
             </div>
 
-            {running ? (
+            {viewTab !== 'today' ? (
+              <div className="mt-3 flex items-center justify-between gap-2 rounded-xl bg-blue-500/[0.07] px-3 py-2 text-xs text-[var(--label-2)]">
+                <span>{running ? countdownLabel : (isFa ? 'برای شروع آماده است' : 'Ready when you are')}</span>
+                <bdi dir="ltr" className="shrink-0 font-black tabular-nums text-blue-700 dark:text-blue-300">{running ? (w.goalReached ? fmtHM(w.overtimeMs, isFa) : fmtHM(w.remainingMs, isFa)) : activeProtocol.shortFa}</bdi>
+              </div>
+            ) : running ? (
               <>
                 <div className="mt-4 flex items-center justify-between gap-3">
                   <div>
@@ -277,11 +392,45 @@ export default function FastingView() {
               </>
             )}
           </div>
+          <nav aria-label={isFa ? 'بخش‌های فستینگ' : 'Fasting sections'} className="mb-4 grid grid-cols-3 gap-1.5 rounded-2xl bg-blue-500/[0.07] p-1.5">
+            {[
+              ['today', isFa ? 'امروز' : 'Today', 'timer'],
+              ['trends', isFa ? 'روند' : 'Trends', 'chart'],
+              ['settings', isFa ? 'تنظیمات' : 'Settings', 'gear'],
+            ].map(([id, label, icon]) => <button key={id} type="button" aria-current={viewTab === id ? 'page' : undefined} onClick={() => setViewTab(id)} className={`flex min-h-11 items-center justify-center gap-1.5 rounded-xl text-xs font-black transition-colors ${viewTab === id ? 'bg-blue-700 text-white shadow-sm' : 'text-[var(--label-2)] hover:bg-blue-500/10'}`}><Icon name={icon} size={15} />{label}</button>)}
+          </nav>
+          <div hidden={viewTab !== 'today'}>
+          {nextPlan && <div className="card mb-4 flex items-center justify-between gap-3 p-4">
+            <div className="flex min-w-0 items-center gap-2.5">
+              <CardIcon name="calendar" tone="blue" size="sm" />
+              <div className="min-w-0">
+                <h3 className="m-0 text-xs font-black text-[var(--label)]">{isFa ? 'ناشتایی بعدی' : 'Next fast'}</h3>
+                <p className="m-0 mt-1 text-[11px] text-[var(--label-2)]">{new Intl.DateTimeFormat(isFa ? 'fa-IR-u-ca-persian' : 'en', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).format(nextPlan.start)} · {isFa ? protocolById(nextPlan.protocol).labelFa : nextPlan.protocol.replace('_', ':')}</p>
+              </div>
+            </div>
+            <button type="button" onClick={() => canStartNextPlan ? startPlannedFast(nextPlan.protocol) : setViewTab('settings')} className="min-h-10 shrink-0 rounded-xl bg-blue-500/10 px-2.5 text-[11px] font-bold text-blue-700 dark:text-blue-300">{canStartNextPlan ? (isFa ? 'شروع ناشتایی' : 'Start fast') : (isFa ? 'برنامه' : 'Plan')}</button>
+          </div>}
+          <FastingTodaySummary entries={historyEntries} now={now} isFa={isFa} onOpenTrends={() => setViewTab('trends')} />
+
+          </div>
+          <div hidden={viewTab !== 'settings'}>
+
+          <div className="card mb-4 flex items-center justify-between gap-3 p-4">
+            <div className="min-w-0">
+              <h3 className="m-0 text-sm font-black text-[var(--label)]">{isFa ? 'یادآوری پایان ناشتایی' : 'Fasting end reminder'}</h3>
+              <p className="mb-0 mt-1 text-xs text-[var(--label-2)]">{isFa ? 'در اپ اندروید، نزدیک پایان بازهٔ ناشتایی یک اعلان دریافت کن.' : 'Get a notification near the end of your fast in the Android app.'}</p>
+            </div>
+            <button type="button" role="switch" aria-checked={fastingState.reminder} onClick={toggleReminder} className={`relative h-7 w-12 shrink-0 rounded-full transition-colors ${fastingState.reminder ? 'bg-blue-600' : 'bg-black/15 dark:bg-white/20'}`} aria-label={isFa ? 'یادآوری پایان ناشتایی' : 'Fasting end reminder'}><span className={`absolute top-1 size-5 rounded-full bg-white shadow-sm transition-all ${fastingState.reminder ? 'right-1' : 'right-6'}`} /></button>
+          </div>
 
           <FastingPlanner isFa={isFa} now={now} sessions={sessions} protocolId={protocolId} onSave={actions.savePlan}
             onStart={w.phase === 'fast' ? undefined : startPlannedFast} />
+          </div>
+          <div hidden={viewTab !== 'trends'}>
           <FastingHistory history={fastingState.history} isFa={isFa} now={now} protocolId={protocolId}
             onSave={actions.logPastFast} sessions={sessions} weights={S?.bodyweight} unit={S?.unit} />
+          </div>
+          <div hidden={viewTab !== 'settings'}>
 
           <div className="card mb-4 p-4 border border-black/5 dark:border-white/5 rounded-2xl bg-[var(--surface-1)]">
             <div className="flex items-center gap-2 mb-1">
@@ -324,13 +473,16 @@ export default function FastingView() {
           </div>
 
 
+          </div>
+          <div hidden={viewTab !== 'today'}>
           <section className="card mb-4 p-4">
             <h3 className="m-0 text-sm font-black">{isFa ? 'ثبت آب و وعده‌ها' : 'Log water and meals'}</h3>
             <div className="mt-3 grid grid-cols-2 gap-2">
-              <Link to="/hydration" className="flex min-h-11 items-center justify-center rounded-xl bg-blue-500/10 px-2 text-center text-xs font-bold">{isFa ? 'ثبت و مشاهده آب' : 'Water log'}</Link>
-              <Link to="/nutrition" className="flex min-h-11 items-center justify-center rounded-xl bg-blue-500/10 px-2 text-center text-xs font-bold">{isFa ? 'ثبت و مشاهده وعده‌ها' : 'Meal log'}</Link>
+              <Link to="/hydration" className="flex min-h-11 flex-col items-center justify-center rounded-xl bg-blue-500/10 px-2 text-center text-xs font-bold text-blue-800 dark:text-blue-200">{isFa ? 'آب امروز' : 'Water today'}<span className="mt-0.5 text-[10px] font-medium text-[var(--label-2)]">{loggedWater != null ? `${toPersianDigits(loggedWater)} ${isFa ? 'میلی‌لیتر' : 'mL'}` : (isFa ? 'ثبت نشده' : 'Not logged')}</span></Link>
+              <Link to="/nutrition" className="flex min-h-11 flex-col items-center justify-center rounded-xl bg-blue-500/10 px-2 text-center text-xs font-bold text-blue-800 dark:text-blue-200">{isFa ? 'تغذیه امروز' : 'Meals today'}<span className="mt-0.5 text-[10px] font-medium text-[var(--label-2)]">{dayCalories != null ? `${toPersianDigits(Math.round(dayCalories))} ${isFa ? 'کیلوکالری' : 'kcal'}` : (isFa ? 'ثبت نشده' : 'Not logged')}</span></Link>
             </div>
           </section>
+          </div>
         </>
       )}
 
@@ -349,6 +501,93 @@ export default function FastingView() {
           initialIsFasting={w?.phase !== 'eat'}
         />
       )}
+
+      <PageInfoDialog
+        isOpen={showInfoDialog}
+        onClose={() => setShowInfoDialog(false)}
+        isFa={isFa}
+        icon="timer"
+        tone="blue"
+        category={isFa ? 'زمان‌بندی وعده‌ها و نکات شروع' : 'Meal timing & getting started'}
+        title={isFa ? 'راهنمای فستینگ متناوب' : 'Intermittent Fasting Guide'}
+        bannerText={isFa
+          ? 'فستینگ متناوب یک رژیم حذف غذا نیست؛ فقط بین ساعت‌های ناشتایی و تغذیه نظم می‌گذارد تا بدن آرام‌آرام به چربی‌سوزی عادت کند.'
+          : 'Intermittent fasting is a schedule for when you eat—not a starvation diet—helping your body transition smoothly into fat burning.'}
+        visual={
+          <div className="rounded-2xl bg-[var(--surface-2)] p-3.5 space-y-2.5">
+            <div className="flex items-center justify-between text-[11px] font-bold text-[var(--label-2)]">
+              <span>{isFa ? 'مراحل بدن در ۲۴ ساعت ناشتایی' : '24-hour fasting stages'}</span>
+              <span className="tabular-nums text-[var(--label-3)]">{isFa ? '۱۴:۱۰ · ۱۶:۸ · ۱۸:۶' : '14:10 · 16:8 · 18:6'}</span>
+            </div>
+            <div className="flex h-2.5 w-full overflow-hidden rounded-full bg-black/5 dark:bg-white/10 gap-0.5">
+              <div className="w-[50%] rounded-s-full bg-sky-400/80 dark:bg-sky-400/70" />
+              <div className="w-[25%] bg-blue-600 dark:bg-blue-500" />
+              <div className="w-[25%] rounded-e-full bg-indigo-500 dark:bg-indigo-400" />
+            </div>
+            <div className="grid grid-cols-3 gap-1.5 text-[11px]">
+              <div>
+                <div className="font-extrabold text-[var(--label)] tabular-nums">{isFa ? '۰ تا ۱۲ ساعت' : '0–12h'}</div>
+                <div className="text-[var(--label-3)] font-medium">{isFa ? 'مصرف قند ذخیره' : 'Glucose use'}</div>
+              </div>
+              <div>
+                <div className="font-extrabold text-blue-700 dark:text-blue-300 tabular-nums">{isFa ? '۱۲ تا ۱۶ ساعت' : '12–16h'}</div>
+                <div className="text-[var(--label-3)] font-medium">{isFa ? 'شروع چربی‌سوزی' : 'Fat burning'}</div>
+              </div>
+              <div>
+                <div className="font-extrabold text-indigo-700 dark:text-indigo-300 tabular-nums">{isFa ? '۱۶ تا ۲۴ ساعت' : '16–24h'}</div>
+                <div className="text-[var(--label-3)] font-medium">{isFa ? 'بازسازی سلولی' : 'Cell renewal'}</div>
+              </div>
+            </div>
+          </div>
+        }
+        pillars={isFa ? [
+          {
+            tone: 'blue',
+            icon: 'flame',
+            tag: '۱۲ تا ۱۶ ساعت',
+            title: 'شروع چربی‌سوزی',
+            desc: 'پس از حدود ۱۲ ساعت ناشتایی، انسولین پایین می‌آید و بدن سراغ ذخایر چربی می‌رود. الگوی ۱۴:۱۰ یا ۱۶:۸ بهترین نقطه برای شروع است.',
+          },
+          {
+            tone: 'purple',
+            icon: 'sparkles',
+            tag: '۱۶ تا ۲۴ ساعت',
+            title: 'بازسازی و استراحت گوارش',
+            desc: 'در بازه‌های طولانی‌تر، ترمیم سلولی (اتوفاژی) فعال‌تر می‌شود. نیازی نیست هر روز فست سنگین بگیرید؛ تداوم مهم‌تر از سخت‌گیری است.',
+          },
+          {
+            tone: 'emerald',
+            icon: 'drop',
+            tag: 'نکته ایمنی',
+            title: 'آب، الکترولیت و پروتئین کافی',
+            desc: 'در زمان ناشتایی آب، چای و قهوه ساده بدون کالری آزاد است. در پنجره غذا پروتئین کافی بخورید و در صورت سرگیجه یا ضعف شدید فست را بشکنید.',
+          },
+        ] : [
+          {
+            tone: 'blue',
+            icon: 'flame',
+            tag: '12–16h',
+            title: 'Fat Burning Begins',
+            desc: 'Around 12 hours without calories, insulin drops and your body taps into stored fat. 14:10 or 16:8 is the easiest place to start.',
+          },
+          {
+            tone: 'purple',
+            icon: 'sparkles',
+            tag: '16–24h',
+            title: 'Cellular Renewal',
+            desc: 'Longer windows support cellular cleanup (autophagy) and digestive rest. Consistency beats extreme daily fasts.',
+          },
+          {
+            tone: 'emerald',
+            icon: 'drop',
+            tag: 'Safety',
+            title: 'Hydration & Protein',
+            desc: 'Water, plain tea, and black coffee are fine while fasting. Hit your protein target in your eating window, and break the fast if you feel dizzy.',
+          },
+        ]}
+      />
+
+      <ShareCardStudio {...share.studioProps} />
     </div>
   )
 }

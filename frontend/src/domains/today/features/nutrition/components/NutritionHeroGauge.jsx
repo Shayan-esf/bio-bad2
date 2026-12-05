@@ -4,7 +4,6 @@ import NutritionProteinTile from '../NutritionProteinTile.jsx'
 import NutritionCreatineTile from '../NutritionCreatineTile.jsx'
 import CardIcon from '@shared/ui/CardIcon.jsx'
 import Icon from '@shared/ui/Icon.jsx'
-import { VITAMIN_CATALOG } from '../../../../nutrition/lib/nutrition/nutrition.js'
 
 export default function NutritionHeroGauge({ targetProtein, targetCreatine, dayLog }) {
   const isFa = baseLang(getLang()) === 'fa'
@@ -29,16 +28,12 @@ export default function NutritionHeroGauge({ targetProtein, targetCreatine, dayL
   )
 }
 
-export function NutritionVitaminChecklist({
-  activeVitamins, vitaminsTaken, onToggleVitamin, onOpenSettings, onAddSupplement,
-  legacySupplements = [], supplementsTaken = [], onToggleSupplement, isFuture, children,
-}) {
+export function NutritionVitaminChecklist({ onAddSupplement, children }) {
   const isFa = baseLang(getLang()) === 'fa'
-  const items = VITAMIN_CATALOG.filter(vitamin => activeVitamins.includes(vitamin.id))
 
   return (
     <section className="card mb-4 rounded-2xl p-4">
-      <div className="mb-2 flex items-center justify-between gap-2">
+      <div className="mb-2.5 flex items-center justify-between gap-2">
         <div className="flex min-w-0 items-center gap-2">
           <CardIcon name="pill" tone="blue" size="md" />
           <div>
@@ -52,42 +47,17 @@ export function NutritionVitaminChecklist({
           <Icon name="plus" size={17} />
         </button>
       </div>
-      {items.length === 0 && (
-        <button type="button" onClick={onOpenSettings} className="min-h-11 text-xs font-bold text-blue-700 dark:text-blue-300">
-          {isFa ? 'انتخاب ویتامین‌ها در تنظیمات' : 'Choose vitamins in settings'}
-        </button>
-      )}
-      <div className="grid grid-cols-2 gap-2">
-        {items.map(vitamin => {
-          const taken = vitaminsTaken.includes(vitamin.id)
-          return (
-            <button key={vitamin.id} type="button" aria-pressed={taken} onClick={() => onToggleVitamin(vitamin.id)}
-              className={`flex min-h-12 items-center gap-2 rounded-xl border px-2.5 py-2 text-start text-xs ${taken
-                ? 'border-blue-500/35 bg-[var(--surface-2)] text-[var(--label)]'
-                : 'border-[var(--sep)] bg-[var(--surface-2)] text-[var(--label)]'}`}>
-              <span aria-hidden="true" className={`grid h-4 w-4 shrink-0 place-items-center rounded-full border ${taken ? 'border-blue-600 bg-blue-600 text-white' : 'border-[var(--label-2)]'}`}>{taken && '✓'}</span>
-              <span className="min-w-0">
-                <strong className="block">{vitamin.title}</strong>
-                <span className="block text-[var(--label-2)]">{vitamin.dose}</span>
-              </span>
-            </button>
-          )
-        })}
-        {legacySupplements.map(item => (
-          <button key={item.id} type="button" aria-pressed={supplementsTaken.includes(item.id)} disabled={isFuture}
-            onClick={() => onToggleSupplement?.(item.id)}
-            className="flex min-h-12 items-center gap-2 rounded-xl border border-[var(--sep)] bg-[var(--surface-2)] px-2.5 py-2 text-start text-xs aria-pressed:border-blue-500/35">
-            <span aria-hidden="true" className="grid size-4 shrink-0 place-items-center rounded-full border border-[var(--label-2)]">
-              {supplementsTaken.includes(item.id) && <Icon name="check" size={11} />}
-            </span>
-            <span className="min-w-0">
-              <strong className="block">{item.title}</strong>
-              {item.dose && <span className="block text-[var(--label-2)]">{item.dose}</span>}
-            </span>
+      {children || (
+        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 rounded-xl bg-[var(--surface-2)] px-3 py-2.5">
+          <p className="m-0 text-xs leading-relaxed text-[var(--label-2)]">
+            {isFa ? 'هنوز ویتامین یا مکملی در روتین ثبت نشده است.' : 'No vitamins or supplements in your routine yet.'}
+          </p>
+          <button type="button" onClick={onAddSupplement}
+            className="min-h-10 rounded-lg px-2 text-xs font-bold text-blue-700 hover:bg-blue-500/10 dark:text-blue-300">
+            {isFa ? 'افزودن مکمل' : 'Add supplement'}
           </button>
-        ))}
-      </div>
-      {children && <div className="mt-2">{children}</div>}
+        </div>
+      )}
     </section>
   )
 }

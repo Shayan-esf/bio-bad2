@@ -47,7 +47,8 @@ export default function ManualEntryFlow({
         initial={{ opacity: 0, y: 40 }}
         animate={{ opacity: 1, y: 0 }}
         exit={{ opacity: 0, y: 40 }}
-        className="card select-none w-full max-w-xl rounded-t-[28px] md:rounded-3xl p-0 overflow-hidden shadow-2xl flex flex-col max-h-[92vh] sm:max-h-[85vh] bg-[var(--surface)]"
+        className="card emerald select-none w-full max-w-xl rounded-t-[28px] md:rounded-3xl border border-emerald-500/15 p-0 overflow-hidden shadow-2xl flex flex-col max-h-[92vh] sm:max-h-[85vh] bg-[var(--surface-1)]"
+        data-tone="emerald"
       >
         <ManualEntryHeader
           onClose={onClose}

@@ -31,7 +31,7 @@ vi.mock('@store/core/useStore.js', () => ({
           logs: { [todayISO()]: { protein: 10, medicalSupplements: ['whey_protein'] } },
         },
         glp1: {
-          protocol: { drugId: 'semaglutide', brandName: 'Ozempic', currentDoseMg: 0.5 },
+          protocol: { drugId: 'semaglutide', brandName: 'Ozempic', currentDoseMg: 0.5, courseWeeks: 12 },
           injections: [
             { id: 'inj_first', date: '2026-11-30T12:00:00', doseMg: 0.5, drugId: 'semaglutide' },
             {
@@ -60,7 +60,6 @@ vi.mock('@store/core/useStore.js', () => ({
   ),
 }))
 
-// Mock useUI
 vi.mock('@store/ui/useUI.js', () => ({
   useUI: vi.fn(selector =>
     selector({
@@ -74,7 +73,11 @@ describe('Glp1DetailView', () => {
   let host, root
 
   beforeEach(() => {
-    storeMock.draft = { calories: { waterGlassesByDate: { [todayISO()]: 3 } } }
+    storeMock.draft = {
+      calories: { waterGlassesByDate: { [todayISO()]: 3 } },
+      nutrition: { logs: {}, targets: { mode: 'manual', manualProtein: 125 } },
+      glp1: { protocol: { drugId: 'semaglutide', currentDoseMg: 0.5 }, injections: [], symptoms: [] },
+    }
     host = document.createElement('div')
     document.body.appendChild(host)
     root = createRoot(host)
@@ -85,7 +88,7 @@ describe('Glp1DetailView', () => {
     host.remove()
   })
 
-  it('renders GLP-1 hub title, tabs and history', () => {
+  it('renders Fasting-style Today / Trends / Settings tabs and switches sections cleanly', () => {
     act(() => {
       root.render(
         <BrowserRouter>
@@ -94,33 +97,71 @@ describe('Glp1DetailView', () => {
       )
     })
 
+    const openTab = name => act(() => {
+      Array.from(host.querySelectorAll('nav[aria-label="بخش‌های همیار"] button'))
+        .find(button => button.textContent.trim() === name)
+        .click()
+    })
+
     expect(host.textContent).toContain('همیار بیومتابولیک GLP-1')
-    expect(host.textContent).toContain('تاریخچه تزریق‌ها')
     expect(host.querySelector('button[aria-label="راهنمای همیار بیومتابولیک"]')).not.toBeNull()
     expect(host.querySelector('a[href="/addons/glp1_companion"]')).toBeNull()
+    expect(host.querySelectorAll('nav[aria-label="بخش‌های همیار"] button')).toHaveLength(3)
+
+    // Default tab is Today: phase guide, muscle/fiber/electrolyte, meals, symptoms, remaining course
+    expect(host.textContent).toContain('خلاصه دوره')
+    expect(host.textContent).toContain('۱۰ نوبت')
+    expect(host.textContent).toContain('راهنمای عملی امروز')
+    expect(host.textContent).toContain('پیشنهاد چرخش محل تزریق بعدی')
+    expect(host.textContent).toContain('محافظت از عضله و گوارش')
+    expect(host.textContent).toContain('ناهار ثبت‌شده')
+    expect(host.textContent).not.toContain('شام برنامه‌ریزی‌شده')
+    expect(host.textContent).toContain('فیله مرغ با ماست یونانی')
+    expect(host.textContent).toContain('تهوع و احساس پری')
+
+    // Quick-toggle electrolyte syncs to shared S.hydration
+    const electrolyteBtn = Array.from(host.querySelectorAll('button')).find(b => b.textContent.includes('ثبت الکترولیت امروز'))
+    act(() => electrolyteBtn.click())
+    expect(storeMock.draft.hydration[todayISO()].electrolytes).toContain('electrolytes')
+
+    // Log a symptom on Today tab
+    act(() => Array.from(host.querySelectorAll('fieldset button')).find(button => button.textContent === 'خفیف').click())
+    expect(storeMock.draft.glp1.symptoms[0]).toMatchObject({ date: todayISO(), nausea: 1 })
+
+    // Switch to Trends tab: weight SVG, drug level SVG, effectiveness, site rotation, doctor report, history
+    openTab('روند')
     expect(host.querySelector('[aria-labelledby="glp1-weight-title"]').textContent).toContain('۲ کیلوگرم کاهش وزن')
-    const openSection = name => act(() => Array.from(host.querySelectorAll('nav button')).find(button => button.textContent.trim() === name).click())
-    expect(host.querySelector('[aria-label="تزریق و پیگیری حال"]').querySelectorAll('button')).toHaveLength(4)
-    openSection('روند و بینش')
+    expect(host.querySelector('svg[aria-label="نمودار خطی وزن‌های ثبت‌شده در دوره GLP-1"]')).not.toBeNull()
+    expect(host.querySelector('svg[aria-label="منحنی سطح تخمینی فعال دارو"]')).not.toBeNull()
+    expect(host.textContent).toContain('تحلیل اثرگذاری دارو')
+    expect(host.textContent).toContain('سابقه چرخش محل تزریق')
+    expect(host.textContent).toContain('گزارش ویزیت پزشک')
+    expect(host.textContent).toContain('تاریخچه تزریق‌ها')
     const eightWeeks = Array.from(host.querySelectorAll('button')).find(button => button.textContent.trim() === '۸ هفته')
     act(() => eightWeeks.click())
     const chart = host.querySelector('[aria-label="تزریق و پیگیری حال"]')
     expect(chart.querySelectorAll('button')).toHaveLength(8)
     act(() => chart.querySelector('button').click())
     expect(chart.querySelector('button').getAttribute('aria-pressed')).toBe('true')
-    expect(host.textContent).toContain('پوشش ثبت حال')
-    expect(host.querySelectorAll('nav[aria-label="بخش‌های همیار"] button')).toHaveLength(3)
-    openSection('ثبت روزانه')
-    expect(host.textContent).toContain('ناهار ثبت‌شده')
-    expect(host.textContent).not.toContain('شام برنامه‌ریزی‌شده')
-    expect(host.textContent).toContain('فیله مرغ با ماست یونانی')
-    expect(host.textContent).toContain('تهوع و احساس پری')
-    act(() => Array.from(host.querySelectorAll('fieldset button')).find(button => button.textContent === 'خفیف').click())
-    expect(storeMock.draft.glp1.symptoms[0]).toMatchObject({ date: todayISO(), nausea: 1 })
-    openSection('تزریق‌ها')
-    const settings = Array.from(host.querySelectorAll('summary')).find(summary => summary.textContent === 'تنظیم برنامه تزریق')
-    act(() => settings.click())
-    const schedule = settings.parentElement.querySelector('form')
+
+    // Switch to Settings tab: course record, pen stock, titration, duration, shared targets, archive
+    openTab('تنظیمات')
+    expect(host.textContent).toContain('پرونده دوره و داروی دریافتی')
+    expect(host.textContent).toContain('موجودی قلم / ویال فعلی')
+    expect(host.textContent).toContain('برنامه تیتراسیون')
+    expect(host.textContent).toContain('مدت دوره و زمان‌بندی تزریق')
+    expect(host.textContent).toContain('نیازهای روزانه و اهداف مشترک')
+    expect(host.textContent).toContain('مدیریت دوره‌ها و آرشیو')
+    const fourDosesBtn = Array.from(host.querySelectorAll('button')).find(button => button.textContent.trim() === '۴ دوز')
+    act(() => fourDosesBtn.click())
+    expect(storeMock.draft.glp1.protocol.penDosesTotal).toBe(4)
+    expect(storeMock.draft.glp1.protocol.penDosesRemaining).toBe(4)
+    const sixteenWeeksBtn = Array.from(host.querySelectorAll('button')).find(button => button.textContent.trim() === '۱۶ هفته')
+    act(() => sixteenWeeksBtn.click())
+    expect(storeMock.draft.glp1.protocol.courseWeeks).toBe(16)
+
+    // Verify Persian date picker in schedule form
+    const schedule = host.querySelector('section[aria-label="مدت دوره و برنامه تزریق"] form')
     act(() => schedule.querySelector('button[aria-haspopup="dialog"]').click())
     const calendar = document.body.querySelector('[role="dialog"]')
     expect(calendar.parentElement.dir).toBe('rtl')
@@ -129,7 +170,7 @@ describe('Glp1DetailView', () => {
     expect(schedule.querySelector('input[type="datetime-local"]')).toBeNull()
   })
 
-  it('uses shared daily targets and adds water to the same hydration and calorie records', () => {
+  it('shares water and protein data bidirectionally with hydration, calories, and nutrition stores', () => {
     act(() => root.render(<BrowserRouter><Glp1DetailView /></BrowserRouter>))
 
     const proteinCard = host.querySelector('section[aria-labelledby="glp1-protein-title"]')
@@ -138,14 +179,23 @@ describe('Glp1DetailView', () => {
     expect(proteinCard.querySelector('a[href="/calories"]').textContent).toContain('۳۰ گرم')
     expect(proteinCard.querySelector('a[href="/nutrition?tab=log"]').textContent).toContain('۳۴ گرم')
     expect(waterCard.querySelector('a[href="/hydration"]')).not.toBeNull()
+
     const protein = proteinCard.querySelector('[aria-label="پروتئین ثبت‌شده امروز"]')
     expect(protein.getAttribute('aria-valuenow')).toBe('64')
     expect(protein.getAttribute('aria-valuemax')).toBe('125')
+
     const water = waterCard.querySelector('[aria-label="آب مصرفی امروز"]')
     expect(water.getAttribute('aria-valuenow')).toBe('750')
+
+    // Quick-add water writes to shared hydration and calories stores
     act(() => waterCard.querySelector('button[aria-label="ثبت ۲۵۰ میلی‌لیتر آب"]').click())
     expect(storeMock.draft.hydration[todayISO()].total).toBe(1000)
     expect(storeMock.draft.calories.waterGlassesByDate[todayISO()]).toBe(4)
+
+    // Quick-add protein writes to shared nutrition logs store
+    act(() => proteinCard.querySelector('button[aria-label="ثبت ۲۰ گرم پروتئین"]').click())
+    expect(storeMock.draft.nutrition.logs[todayISO()].protein).toBe(20)
+    expect(storeMock.draft.nutrition.logs[todayISO()].entries).toHaveLength(1)
   })
 
   it('opens the shared food entry from the GLP-1 page', () => {

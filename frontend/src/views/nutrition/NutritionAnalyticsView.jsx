@@ -4,6 +4,8 @@ import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { fmtNum, todayISO } from '@shared/lib/i18n/format.js'
 import { shareReportText, simulatedPacing } from '@domains/nutrition/lib/nutrition/analytics.js'
 import PageHeader from '@shared/ui/PageHeader.jsx'
+import { ShareCardStudio, useShareCard } from '@shared/ui/share/index.js'
+import { NutritionInfoDialog } from '@domains/nutrition/index.js'
 import CardIcon from '@shared/ui/CardIcon.jsx'
 import Icon from '@shared/ui/Icon.jsx'
 import { Segmented } from '@shared/ui/controls.jsx'
@@ -24,6 +26,8 @@ export default function NutritionAnalyticsView() {
   const [selectedDayIdx, setSelectedDayIdx] = useState(null)
   const [copied, setCopied] = useState(false)
   const [simDeltaKcal, setSimDeltaKcal] = useState(0)
+  const [showInfoDialog, setShowInfoDialog] = useState(false)
+  const share = useShareCard()
 
   const {
     S, isFa, tdee, dailyRangeData, hasData, stats, chartConfig, mealDistribution,
@@ -49,24 +53,60 @@ export default function NutritionAnalyticsView() {
     avgKcal: stats.avgKcal, netBalance: stats.netBalance, simDeltaKcal, targetKcal, tdee,
   })
 
+  const buildAnalyticsShareCard = () => {
+    const num = n => (isFa ? toPersianDigits(fmtNum(Math.round(Number(n) || 0))) : fmtNum(Math.round(Number(n) || 0)))
+    const points = (dailyRangeData || []).slice(-14).map((d, i) => ({ x: i, y: Math.round(d?.kcal || 0) }))
+    return {
+      kind: 'nutrition-analytics',
+      scope: 'nutrition',
+      statKey: 'nutrition-analytics',
+      isFa,
+      themeId: 'mint',
+      eyebrow: isFa ? 'تحلیل تخصصی تغذیه' : 'Nutrition Analytics',
+      title: isFa ? 'تراز انرژی و درشت‌مغذی‌ها' : 'Energy & Macro Balance',
+      subtitle: isFa ? `بازه ${timeframe === '7d' ? '۷ روزه' : timeframe === '14d' ? '۱۴ روزه' : timeframe === '30d' ? '۳۰ روزه' : '۹۰ روزه'}` : `${timeframe} overview`,
+      hero: {
+        label: isFa ? 'میانگین کالری روزانه' : 'Daily avg calories',
+        value: num(stats.avgKcal),
+        unit: isFa ? 'کیلوکالری' : 'kcal',
+        caption: isFa ? `هدف روزانه ${num(targetKcal)} کیلوکالری` : `Target ${fmtNum(Math.round(targetKcal))} kcal`,
+        trend: stats.avgKcal > 0 ? 'up' : 'flat',
+      },
+      metrics: [
+        { label: isFa ? 'پروتئین روزانه' : 'Daily protein', value: num(stats.avgProtein), sub: isFa ? 'گرم' : 'g', tone: 'success' },
+        { label: isFa ? 'کربوهیدرات' : 'Carbs', value: num(stats.avgCarbs), sub: isFa ? 'گرم' : 'g', tone: 'accent' },
+        { label: isFa ? 'پروتئین/کیلوگرم' : 'Protein/kg', value: isFa ? toPersianDigits(String(stats.proteinPerKg || 0)) : String(stats.proteinPerKg || 0), sub: 'g/kg', tone: 'info' },
+      ],
+      chart: points.length >= 2 ? { type: 'area', points, goal: targetKcal || null, unit: 'kcal', caption: isFa ? 'روند کالری روزانه' : 'Daily calorie trend' } : null,
+      quote: isFa ? 'تغذیه دقیق سوخت اصلی ریکاوری، قدرت و ترکیب بدنی پایدار است.' : 'Consistent nutrition fuels recovery and lasting body composition.',
+      hashtags: isFa ? ['#تحلیل_تغذیه', '#درشت_مغذی', '#بیوپاد'] : ['#NutritionAnalytics', '#BioPad'],
+    }
+  }
+
   return (
     <div className="flex flex-col gap-4 pb-20">
-      {/* 1. Header with Share Action */}
+      {/* 1. Header with Info & Share Actions */}
       <PageHeader
         title={isFa ? 'تحلیل تخصصی تغذیه' : 'Nutrition Analytics'}
         subtitle={isFa ? 'پایش عمیق تراز انرژی، درشت‌مغذی‌ها و سوخت تمرین' : 'In-depth energy balance, macro targets, and athletic fueling'}
+        icon="apple"
+        iconColor="emerald"
         showBack={true}
         onBack={() => nav('/stats')}
+        onInfo={() => setShowInfoDialog(true)}
+        infoTitle={isFa ? 'راهنمای علمی تحلیل تغذیه و درشت‌مغذی‌ها' : 'Nutrition analytics science guide'}
+        onShare={() => share.open(buildAnalyticsShareCard())}
+        shareTitle={isFa ? 'اشتراک‌گذاری گزارش تصویری تغذیه' : 'Share nutrition card'}
         actions={
           <div className="flex items-center gap-1.5">
             <button
               type="button"
               className="iconbtn"
               onClick={handleShareReport}
-              aria-label={isFa ? 'اشتراک‌گذاری گزارش' : 'Share report'}
-              title={isFa ? 'کپی گزارش برای مربی' : 'Share report'}
+              aria-label={isFa ? 'کپی متن گزارش' : 'Copy text report'}
+              title={isFa ? 'کپی متن گزارش برای مربی' : 'Copy report text'}
             >
-              <Icon name={copied ? 'check' : 'share'} />
+              <Icon name={copied ? 'check' : 'copy'} />
             </button>
             <button
               type="button"
@@ -421,6 +461,13 @@ export default function NutritionAnalyticsView() {
           </div>
         </div>
       </div>
+
+      <NutritionInfoDialog
+        isOpen={showInfoDialog}
+        onClose={() => setShowInfoDialog(false)}
+      />
+
+      <ShareCardStudio {...share.studioProps} />
     </div>
   )
 }

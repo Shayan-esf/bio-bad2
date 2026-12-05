@@ -1,10 +1,11 @@
-import React, { useState, useMemo } from 'react'
+import React, { useState, useMemo, useRef, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { useStore } from '@store/core/useStore.js'
 import { useUI } from '@store/ui/useUI.js'
 import { lastBW } from '@domains/workout/lib/history/history.js'
 import PersianDateField from '@shared/ui/pickers/PersianDateField.jsx'
 import { todayISO } from '@shared/lib/i18n/format.js'
+import Icon from '@shared/ui/Icon.jsx'
 import {
   DEFAULT_GOALS,
   generateMilestones,
@@ -39,6 +40,10 @@ export default function GoalSettingSheet({ close, initialTab = 'macro' }) {
 
   // Form State: Active Tab
   const [tab, setTab] = useState(initialTab)
+  const contentRef = useRef(null)
+  useEffect(() => {
+    if (contentRef.current) contentRef.current.scrollTop = 0
+  }, [tab])
 
   // Macro State: Prefill from S.goals OR onboarding / profile questions
   const initialGoalType = initialGoals.type || S?.profile?.goal || (Array.isArray(S?.profile?.goals) && S.profile.goals[0]) || 'fat_loss'
@@ -57,6 +62,11 @@ export default function GoalSettingSheet({ close, initialTab = 'macro' }) {
   )
   const [weeklyPace, setWeeklyPace] = useState(initialGoals.weeklyPaceKg || 0.5)
   const [targetDate, setTargetDate] = useState(initialGoals.targetDate || '')
+  const [trackWeight, setTrackWeight] = useState(() =>
+    initialGoals.targetWeightKg != null || S?.targetW != null || S?.profile?.targetWeightKg != null
+  )
+  const weightRequired = goalType === 'fat_loss' || goalType === 'hypertrophy'
+  const useWeightGoal = weightRequired || trackWeight
 
   // Habits State: Prefill from onboarding questionnaire
   const [workoutDays, setWorkoutDays] = useState(
@@ -73,6 +83,13 @@ export default function GoalSettingSheet({ close, initialTab = 'macro' }) {
   const [targetWakeTime, setTargetWakeTime] = useState(initialGoals.recovery?.targetWakeTime || '07:30')
   const [maxCaffeineMg, setMaxCaffeineMg] = useState(initialGoals.recovery?.maxCaffeineMg ?? 300)
   const [caffeineCutoffHoursBeforeSleep, setCaffeineCutoffHoursBeforeSleep] = useState(initialGoals.recovery?.caffeineCutoffHoursBeforeSleep ?? 8)
+  const [customHabits, setCustomHabits] = useState(() =>
+    initialGoals.habits?.custom?.length ? initialGoals.habits.custom : (initialGoals.customHabits || [])
+  )
+  const [activityGoals, setActivityGoals] = useState(() => ({
+    ...DEFAULT_GOALS.activity,
+    ...(initialGoals.activity || {}),
+  }))
 
   // 1RM Performance Targets — the whole list is editable (add / remove / rename by adding)
   const [strengthTargets, setStrengthTargets] = useState(() =>
@@ -92,7 +109,7 @@ export default function GoalSettingSheet({ close, initialTab = 'macro' }) {
   const [proteinPerKg, setProteinPerKg] = useState(initialGoals.nutrition?.proteinPerKg || 2.0)
 
   // Derived calculations
-  const weightDelta = Math.round(Math.abs(Number(targetWeight) - Number(startWeight)) * 10) / 10
+  const weightDelta = useWeightGoal ? Math.round(Math.abs(Number(targetWeight) - Number(startWeight)) * 10) / 10 : 0
   const isLoss = Number(startWeight) > Number(targetWeight)
   const estimatedWeeks = weeklyPace > 0 && weightDelta > 0 ? Math.ceil(weightDelta / weeklyPace) : 0
   const deadlineWeeks = targetDate
@@ -100,32 +117,44 @@ export default function GoalSettingSheet({ close, initialTab = 'macro' }) {
     : 0
   const requiredWeeklyPace = deadlineWeeks > 0 && weightDelta > 0 ? weightDelta / deadlineWeeks : 0
 
-  const previewMilestones = useMemo(() => {
-    return generateMilestones(startWeight, targetWeight, goalType)
-  }, [startWeight, targetWeight, goalType])
+  const previewMilestones = useMemo(() =>
+    useWeightGoal ? generateMilestones(startWeight, targetWeight, goalType) : [],
+  [startWeight, targetWeight, goalType, useWeightGoal])
 
   const handleSave = () => {
     const tgt = Number(targetWeight)
     const strt = Number(startWeight)
 
-    if (!tgt || tgt <= 25 || tgt >= 300) {
+    if (useWeightGoal && (!Number.isFinite(tgt) || tgt <= 25 || tgt >= 300 || !Number.isFinite(strt) || strt <= 25 || strt >= 300)) {
       toast('لطفاً یک وزن هدف معتبر وارد کنید')
+      return
+    }
+
+    const activityLimits = { steps: [1000, 50000], activeMinutes: [5, 300], distance: [0.5, 50], calories: [50, 3000] }
+    const normalizedActivity = Object.fromEntries(Object.entries(activityLimits).map(([key]) => [key, Number(activityGoals[key])]))
+    if (Object.entries(activityLimits).some(([key, [min, max]]) => !Number.isFinite(normalizedActivity[key]) || normalizedActivity[key] < min || normalizedActivity[key] > max)) {
+      setTab('habits')
+      toast('مقدار هدف‌های حرکت روزانه را در بازهٔ مجاز وارد کن')
       return
     }
 
     const newGoals = {
       type: goalType,
       startWeightKg: strt,
-      targetWeightKg: tgt,
+      targetWeightKg: useWeightGoal ? tgt : null,
       weeklyPaceKg: weeklyPace,
-      targetDate: targetDate || null,
+      targetDate: useWeightGoal ? targetDate || null : null,
       habits: {
+        ...(initialGoals.habits || {}),
         workoutDaysPerWeek: Number(workoutDays),
         dailyWaterMl: Number(waterMl),
         dailyCalories: Number(calories),
         dailySleepHours: Number(sleepHours),
         dailyProteinG: Math.round(curWeight * Number(proteinPerKg)),
+        custom: customHabits,
       },
+      customHabits,
+      activity: normalizedActivity,
       performance: {
         target1RM: to1RMTargetsPayload(strengthTargets),
       },
@@ -157,9 +186,9 @@ export default function GoalSettingSheet({ close, initialTab = 'macro' }) {
     update(state => {
       const mergedGoals = buildSyncedGoals(state, newGoals)
       state.goals = mergedGoals
-      state.targetW = tgt
+      state.targetW = useWeightGoal ? tgt : null
       if (state.profile) {
-        state.profile.targetWeightKg = tgt
+        state.profile.targetWeightKg = useWeightGoal ? tgt : null
         state.profile.goal = goalType
         if (!state.profile.goals?.includes(goalType)) {
           state.profile.goals = [goalType, ...(state.profile.goals || [])]
@@ -184,16 +213,25 @@ export default function GoalSettingSheet({ close, initialTab = 'macro' }) {
         return (
           <div className="space-y-4">
             <GoalTypeSelector goalType={goalType} onSelectGoalType={setGoalType} />
-            <WeightTargetDialCard
+            {!weightRequired && (
+              <label className="flex cursor-pointer items-center justify-between gap-3 rounded-2xl border border-blue-500/15 bg-blue-500/[0.05] p-3.5">
+                <span className="min-w-0">
+                  <span className="block text-sm font-bold text-[var(--label)]">هدف وزن هم می‌خواهم</span>
+                  <span className="mt-0.5 block text-xs text-[var(--label-3)]">برای این هدف، وزن و زمان رسیدن به آن اختیاری است.</span>
+                </span>
+                <input type="checkbox" checked={trackWeight} onChange={event => setTrackWeight(event.target.checked)} className="size-5 shrink-0 accent-blue-600" />
+              </label>
+            )}
+            {useWeightGoal && <WeightTargetDialCard
               startWeight={startWeight} targetWeight={targetWeight}
               onStartWeightChange={setStartWeight} onTargetWeightChange={setTargetWeight}
               heightCm={heightCm} gender={gender}
-            />
-            <WeeklyPaceSelector
+            />}
+            {useWeightGoal && <WeeklyPaceSelector
               weeklyPace={weeklyPace} onSelectPace={setWeeklyPace}
               startWeight={startWeight} targetWeight={targetWeight} isLoss={isLoss}
-            />
-            <div className="rounded-2xl border border-blue-500/15 bg-blue-500/[0.04] p-3.5">
+            />}
+            {useWeightGoal && <div className="rounded-2xl border border-blue-500/15 bg-blue-500/[0.04] p-3.5">
               <div className="mb-2 text-xs font-bold text-[var(--label)]">{'\u062a\u0627\u0631\u06cc\u062e \u062f\u0644\u062e\u0648\u0627\u0647 \u0628\u0631\u0627\u06cc \u0631\u0633\u06cc\u062f\u0646 \u0628\u0647 \u0647\u062f\u0641'}</div>
               <PersianDateField
                 value={targetDate}
@@ -213,7 +251,7 @@ export default function GoalSettingSheet({ close, initialTab = 'macro' }) {
                     : `${'\u0628\u0631\u0627\u06cc \u0631\u0633\u06cc\u062f\u0646 \u0628\u0647 \u062a\u0627\u0631\u06cc\u062e \u0647\u062f\u0641\u060c \u0631\u06cc\u062a\u0645 \u0644\u0627\u0632\u0645'}: ${toPersianDigits(requiredWeeklyPace.toFixed(2))} ${'\u06a9\u06cc\u0644\u0648\u06af\u0631\u0645 \u062f\u0631 \u0647\u0641\u062a\u0647'} ${'\u0627\u0633\u062a.'}`}
                 </p>
               )}
-            </div>
+            </div>}
           </div>
         )
       case 'strength':
@@ -238,6 +276,8 @@ export default function GoalSettingSheet({ close, initialTab = 'macro' }) {
         return (
           <DailyHabitsNutritionCard
             currentWeight={curWeight} workoutDays={workoutDays} proteinPerKg={proteinPerKg}
+            customHabits={customHabits} onCustomHabitsChange={setCustomHabits}
+            activityGoals={activityGoals} onActivityGoalsChange={setActivityGoals}
             waterMl={waterMl} calories={calories} sleepHours={sleepHours}
             targetBedTime={targetBedTime} targetWakeTime={targetWakeTime}
             maxCaffeineMg={maxCaffeineMg} caffeineCutoffHoursBeforeSleep={caffeineCutoffHoursBeforeSleep}
@@ -255,7 +295,7 @@ export default function GoalSettingSheet({ close, initialTab = 'macro' }) {
   }
 
   return (
-    <div className="flex flex-col max-h-[82vh] overflow-hidden -mx-[18px] -mt-2 -mb-[calc(20px+var(--sab))]" dir="rtl">
+    <div className="flex flex-col max-h-[min(90dvh,calc(100dvh-var(--sat,0px)-var(--sab,0px)-48px))] overflow-hidden -mx-[18px] -mt-2 -mb-[calc(20px+var(--sab))]" dir="rtl">
       {/* 1. Header */}
       <GoalSheetHeader currentWeight={curWeight} close={close} />
 
@@ -263,10 +303,7 @@ export default function GoalSettingSheet({ close, initialTab = 'macro' }) {
       <GoalNavigationTabs activeTab={tab} onSelectTab={setTab} />
 
       {/* 3. Tab Body Content */}
-      <div className="flex-1 overflow-y-auto px-5 py-4 space-y-4">
-        {/* Goal Proximity Summary */}
-        <GoalProximityOverview onSelectTab={setTab} />
-
+      <div ref={contentRef} className="flex-1 overflow-y-auto px-4 py-4 sm:px-5">
         <AnimatePresence mode="wait">
           <motion.div
             key={tab}
@@ -274,9 +311,21 @@ export default function GoalSettingSheet({ close, initialTab = 'macro' }) {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
           >
+            <div className="mb-4 rounded-2xl border border-blue-500/15 bg-gradient-to-l from-blue-500/[0.10] to-transparent p-3.5">
+              <div className="flex items-center gap-2 text-sm font-black text-[var(--label)]">
+                <Icon name={{ macro: 'target', habits: 'calendar', strength: 'bolt', measurements: 'ruler', milestones: 'flag' }[tab]} size={16} className="text-blue-600 dark:text-blue-400" />
+                {{ macro: 'مسیر اصلی', habits: 'تعهدهای روزانه', strength: 'هدف‌های قدرتی', measurements: 'ترکیب و اندازه‌های بدن', milestones: 'نقاط مسیر' }[tab]}
+              </div>
+              <p className="mb-0 mt-1 text-xs leading-relaxed text-[var(--label-2)]">
+                {{ macro: 'اول هدف اصلی را انتخاب کن؛ وزن فقط برای کاهش و افزایش وزن ضروری است.', habits: 'تعداد جلسات و هدف‌های تغذیه، آب و ریکاوری را مطابق برنامهٔ خودت تعیین کن.', strength: 'برای هر حرکت دلخواه رکورد یک تکرار هدف را ثبت کن.', measurements: 'هر اندازه‌ای که برایت مهم است وارد کن؛ بقیه اختیاری‌اند.', milestones: 'مراحل رسیدن به وزن هدف از عدد شروع و هدف ساخته می‌شوند.' }[tab]}
+              </p>
+            </div>
             {renderTabContent()}
           </motion.div>
         </AnimatePresence>
+        <div className="mt-5 border-t border-black/5 pt-4 dark:border-white/10">
+          <GoalProximityOverview onSelectTab={setTab} />
+        </div>
       </div>
 
       {/* 4. Footer Actions */}
@@ -284,6 +333,7 @@ export default function GoalSettingSheet({ close, initialTab = 'macro' }) {
         weightDelta={weightDelta}
         estimatedWeeks={estimatedWeeks}
         isLoss={isLoss}
+        hasWeightGoal={useWeightGoal}
         onSave={handleSave}
         onCancel={close}
       />

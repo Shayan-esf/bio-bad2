@@ -18,7 +18,7 @@ import { Switch } from '@shared/ui/controls.jsx'
 
 // The diet page keeps the on/off switch and a one-line status only — protocol choice, clocks,
 // phases and corrections live on the /fasting details page.
-export default function FastingControlCard({ S }) {
+export default function FastingControlCard({ S, className = '' }) {
   const nav = useNavigate()
   const isFa = baseLang(getLang()) === 'fa'
   const user = useStore(s => s.user)
@@ -53,21 +53,21 @@ export default function FastingControlCard({ S }) {
       : (isFa ? `پایان پنجره غذا ${formatClock(w.eatEndMs, { isFa, nowMs: now }).text}` : `Eating ends ${formatClock(w.eatEndMs, { isFa, nowMs: now }).text}`)
 
   const primary = !w || status === 'idle'
-    ? { label: isFa ? 'شروع از الان' : 'Start now', icon: 'play', onClick: () => actions.startNow(protocolId), tone: 'bg-purple-600 hover:bg-purple-500' }
+    ? { label: isFa ? 'شروع از الان' : 'Start now', icon: 'play', onClick: () => actions.startNow(protocolId), tone: 'bg-emerald-600 hover:bg-emerald-700' }
     : w.phase === 'fast'
-      ? { label: isFa ? 'پایان ناشتایی و شروع غذا' : 'End fast & eat', icon: 'utensils', onClick: actions.endFast, tone: 'bg-emerald-600 hover:bg-emerald-500' }
-      : { label: isFa ? 'شروع فست بعدی' : 'Start next fast', icon: 'timer', onClick: () => actions.startNow(protocolId), tone: 'bg-purple-600 hover:bg-purple-500' }
+      ? { label: isFa ? 'پایان ناشتایی و شروع غذا' : 'End fast & eat', icon: 'utensils', onClick: actions.endFast, tone: 'bg-emerald-600 hover:bg-emerald-700' }
+      : { label: isFa ? 'شروع فست بعدی' : 'Start next fast', icon: 'timer', onClick: () => actions.startNow(protocolId), tone: 'bg-emerald-600 hover:bg-emerald-700' }
 
   return (
-    <div className="card mb-4 p-4 border border-black/5 dark:border-white/5 rounded-2xl bg-[var(--surface-1)]">
+    <div className={`card emerald rounded-3xl border border-emerald-500/15 bg-[var(--surface-1)] p-4 shadow-sm ${className}`} data-tone="emerald">
       <div className="flex items-start gap-3">
-        <CardIcon name="timer" tone="purple" size="md" />
+        <CardIcon name="timer" tone="emerald" size="md" />
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2 flex-wrap">
-            <h2 className="text-base font-black text-[var(--label)] m-0">{isFa ? 'فستینگ متناوب' : 'Intermittent Fasting'}</h2>
+            <h2 className="!m-0 !text-sm !font-black leading-tight text-[var(--label)]">{isFa ? 'فستینگ متناوب' : 'Intermittent Fasting'}</h2>
             {enabled && <FastingStatusBadge status={badgeStatus} isFa={isFa} />}
           </div>
-          <p className="text-xs text-[var(--label-2)] m-0 mt-1">
+          <p className="text-xs text-[var(--label-2)] m-0 mt-1 leading-relaxed">
             {enabled
               ? statusLine
               : (isFa ? 'با فعال‌کردن، تایمر فستینگ در صفحه امروز ظاهر می‌شود.' : 'Turn it on and a fasting timer appears on Today.')}
@@ -104,7 +104,7 @@ export default function FastingControlCard({ S }) {
           <button
             type="button"
             onClick={() => nav('/fasting')}
-            className="py-2.5 px-3 rounded-xl text-xs font-black border border-black/5 dark:border-white/5 bg-black/[0.03] dark:bg-white/[0.04] text-[var(--label-2)] hover:text-purple-600 transition-colors cursor-pointer whitespace-nowrap flex items-center gap-1"
+            className="py-2.5 px-3 rounded-xl text-xs font-black border border-emerald-500/20 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/15 transition-colors cursor-pointer whitespace-nowrap flex items-center gap-1"
           >
             <span>{isFa ? 'جزئیات' : 'Details'}</span>
             <Icon name={isFa ? 'chevronLeft' : 'chevronRight'} style={{ fontSize: 11 }} />

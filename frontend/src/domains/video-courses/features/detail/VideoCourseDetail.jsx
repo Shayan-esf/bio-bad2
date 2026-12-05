@@ -92,8 +92,7 @@ function StartBar({ course, pending, onStart, onBuy }) {
     )
   } else {
     body = (
-      <div className="pointer-events-auto mx-auto max-w-md bg-white-90/20">
-      
+      <div className="pointer-events-auto mx-auto max-w-md">
         <button
           type="button"
           onClick={onBuy}
@@ -149,7 +148,7 @@ export default function VideoCourseDetail({ course, onChanged }) {
         onPlayIntro={() => setPlaying({ title: 'ویدیو معرفی دوره', videoUrl: course.introVideoUrl, description: course.subtitle })}
       />
 
-      <div className="mt-4 space-y-3.5 mb-14" >
+      <div className="mt-4 space-y-3.5" style={{ paddingBottom: barPad }}>
         <Reveal><CourseCoach course={course} accent={accent} /></Reveal>
 
         {highlights.length > 0 && (

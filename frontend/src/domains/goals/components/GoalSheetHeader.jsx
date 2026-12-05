@@ -4,29 +4,15 @@ import Icon from '@shared/ui/Icon.jsx'
 
 export default function GoalSheetHeader({ currentWeight, close }) {
   return (
-    <div className="px-5 pt-3 pb-3 border-b border-black/5 dark:border-white/5 flex items-center justify-between gap-3 bg-[var(--surface)]">
-      <div className="flex items-center gap-2.5 min-w-0">
-        <div>
-          <h2 className="text-base font-black text-[var(--label)] leading-tight tracking-tight">
-            تنظیم اهداف
-          </h2>
-          <p className="text-[11px] text-[var(--label-3)] font-medium mt-0.5">
-            وزن مبنای فعلی:{' '}
-            <span className="text-[var(--label-2)] font-bold tabular-nums">
-              {toPersianDigits(currentWeight)} کیلوگرم
-            </span>
-          </p>
+    <header className="flex shrink-0 items-center justify-between gap-3 border-b border-black/5 bg-[var(--surface)] px-4 py-3 dark:border-white/10 sm:px-5">
+      <div className="flex min-w-0 items-center gap-2.5">
+        <span className="grid size-10 shrink-0 place-items-center rounded-2xl bg-blue-500/10 text-blue-700 dark:text-blue-300"><Icon name="target" size={19} /></span>
+        <div className="min-w-0">
+          <h2 className="m-0 text-base font-black leading-tight text-[var(--label)]">تنظیم اهداف</h2>
+          <p className="m-0 mt-0.5 truncate text-[11px] text-[var(--label-3)]">وزن فعلی: {toPersianDigits(currentWeight)} کیلوگرم · برنامهٔ شخصی تو</p>
         </div>
       </div>
-
-      <button
-        type="button"
-        onClick={close}
-        aria-label="بستن"
-        className="w-8 h-8 rounded-full flex items-center justify-center text-[var(--label-3)] hover:text-[var(--label)] hover:bg-black/5 dark:hover:bg-white/5 transition-colors active:scale-95 cursor-pointer shrink-0"
-      >
-        <Icon name="xmark" size={16} />
-      </button>
-    </div>
+      <button type="button" onClick={close} aria-label="بستن" className="grid size-10 shrink-0 place-items-center rounded-xl text-[var(--label-2)] hover:bg-black/5 focus-visible:outline-2 focus-visible:outline-blue-500 dark:hover:bg-white/5"><Icon name="xmark" size={17} /></button>
+    </header>
   )
 }

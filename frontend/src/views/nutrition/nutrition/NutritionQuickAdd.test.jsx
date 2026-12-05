@@ -31,7 +31,15 @@ it('logs a shortcut immediately and scales a searched food to the entered portio
   const onAdd = vi.fn()
   const preset = { id: 'whey', title: 'وی', proteinGrams: 24 }
   fetchFoods.mockResolvedValue({
-    foods: [{ id: 'chicken', nameFa: 'مرغ', proteinPer100g: 30 }],
+    foods: [{
+      id: 'chicken',
+      nameFa: 'مرغ',
+      categoryFa: 'پروتئین',
+      kcalPer100g: 165,
+      proteinPer100g: 30,
+      carbsPer100g: 0,
+      fatPer100g: 3.6,
+    }],
     total: 1,
   })
 
@@ -42,11 +50,25 @@ it('logs a shortcut immediately and scales a searched food to the entered portio
   input(host.querySelector('input[type="search"]'), 'مرغ')
   await act(() => vi.advanceTimersByTimeAsync(200))
   expect(fetchFoods).toHaveBeenCalledWith({ q: 'مرغ', limit: 8 })
-  act(() => button('مرغ').click())
+  expect(host.textContent).toContain('پروتئین / ۱۰۰ گرم')
+  expect(host.textContent).toContain('۳۰ گرم')
+  expect(host.textContent).toContain('۱۶۵')
+  act(() => host.querySelector('button[aria-label="انتخاب مقدار مرغ"]').click())
   input(host.querySelector('input[inputmode="decimal"]'), '۱۵۰')
   expect(host.textContent).toContain('۴۵ گرم پروتئین')
   act(() => button('ثبت غذا').click())
   expect(onAdd).toHaveBeenLastCalledWith({
     foodId: 'chicken', title: 'مرغ (۱۵۰ گرم)', type: 'protein', amount: 150, unit: 'گرم', proteinGrams: 45,
   })
+})
+
+it('falls back to a category-based or default SVG icon when preset icon is missing or invalid', () => {
+  const presets = [
+    { id: 'steak', title: 'استیک', icon: '🥩', foodSnapshot: { category: 'fitness_protein' } },
+    { id: 'salad', title: 'سالاد', foodSnapshot: { category: 'fruits_salads' } },
+    { id: 'plain', title: 'میان‌وعده' },
+  ]
+  act(() => root.render(<NutritionQuickAdd isFa presets={presets} onAdd={vi.fn()} />))
+  const icons = [...host.querySelectorAll('.card-icon-squircle.neutral svg')].map(svg => svg.dataset.icon)
+  expect(icons).toEqual(['dumbbell', 'leaf', 'apple'])
 })

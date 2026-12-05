@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import Icon from '@shared/ui/Icon.jsx'
@@ -21,6 +21,15 @@ export default function StepsGoalsModal({
     calories: initialGoals?.calories || 450,
     activeMinutes: initialGoals?.activeMinutes || 60,
   })
+
+  useEffect(() => {
+    if (isOpen) setDraftGoals({
+      steps: initialGoals?.steps || 10000,
+      distance: initialGoals?.distance || 7,
+      calories: initialGoals?.calories || 450,
+      activeMinutes: initialGoals?.activeMinutes || 60,
+    })
+  }, [isOpen, initialGoals?.steps, initialGoals?.distance, initialGoals?.calories, initialGoals?.activeMinutes])
 
   if (!isOpen) return null
 
@@ -95,7 +104,7 @@ export default function StepsGoalsModal({
                     step={cfg.step}
                     value={currentVal}
                     onChange={(e) => handleUpdate(key, e.target.value)}
-                    className="w-full accent-emerald-600 cursor-pointer"
+                    className="w-full accent-blue-600 cursor-pointer"
                   />
 
                   {/* Presets */}
@@ -107,7 +116,7 @@ export default function StepsGoalsModal({
                         onClick={() => handleUpdate(key, p)}
                         className={`flex-1 py-1 rounded-lg text-[10px] font-bold transition-all cursor-pointer border ${
                           currentVal === p
-                            ? 'bg-emerald-600 text-white border-emerald-600 shadow-xs'
+                          ? 'bg-blue-600 text-white border-blue-600 shadow-xs'
                             : 'bg-white dark:bg-slate-800 text-[var(--label)] border-[var(--border)] hover:bg-[var(--surface-3)]'
                         }`}
                       >
@@ -132,7 +141,7 @@ export default function StepsGoalsModal({
             <button
               type="button"
               onClick={handleSave}
-              className="py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow-xs cursor-pointer"
+              className="py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow-xs cursor-pointer"
             >
               {isFa ? 'ذخیره هدف‌ها' : 'Save Targets'}
             </button>

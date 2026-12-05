@@ -22,9 +22,11 @@ export default function CaloriesMealGrid({
             key={slotKey}
             onClick={() => handleToggleFocus(slotKey)}
             type="button"
+            aria-pressed={isFocused}
+            aria-label={`${slot.labelFa}، ${formatFa(kcal)} کیلوکالری؛ نمایش در حلقه`}
             className={`flex flex-col items-center py-3 px-1 rounded-2xl transition-all duration-200 border cursor-pointer ${
               isFocused
-                ? 'border-emerald-500 bg-emerald-500/15 shadow-2xs'
+                ? 'border-blue-500 bg-blue-500/10 shadow-2xs'
                 : 'border-black/[0.03] dark:border-white/[0.04] bg-black/[0.025] dark:bg-white/[0.04] hover:bg-black/[0.05] dark:hover:bg-white/[0.07]'
             } ${isDimmed ? 'opacity-40' : 'opacity-100'}`}
           >

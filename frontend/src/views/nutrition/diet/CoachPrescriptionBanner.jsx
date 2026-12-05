@@ -1,52 +1,54 @@
 import Icon from '@shared/ui/Icon.jsx'
+import CardIcon from '@shared/ui/CardIcon.jsx'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 
 export function CoachPrescriptionBanner({ plan }) {
+  const coachName = plan.coachName || plan.author || 'مربی رسمی'
+  const notes = plan.notes || plan.generalNotes
+
   return (
-    <div className="mb-4 p-4 rounded-3xl bg-gradient-to-br from-emerald-500/15 via-[var(--surface-1)] to-blue-500/10 border-2 border-emerald-500/35 shadow-sm space-y-3">
-      <div className="flex items-center justify-between flex-wrap gap-2">
-        <div className="flex items-center gap-3">
-          <div className="w-12 h-12 rounded-2xl bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-xl font-black border border-emerald-500/30">
-            👨‍🏫
-          </div>
-          <div>
-            <div className="flex items-center gap-2">
-              <span className="text-xs font-black text-emerald-700 dark:text-emerald-300 px-2 py-0.5 rounded-full bg-emerald-500/20">
-                ★ رژیم اختصاصی مربی رسمی
+    <section
+      className="card emerald mb-4 rounded-3xl border border-emerald-500/20 bg-[var(--surface-1)] p-4 shadow-sm"
+      data-tone="emerald"
+      aria-label="برنامه تجویزشده توسط مربی"
+    >
+      <div className="flex items-center justify-between gap-3">
+        <div className="flex min-w-0 items-center gap-3">
+          <CardIcon name="shieldCheck" tone="emerald" size="md" />
+          <div className="min-w-0">
+            <div className="flex items-center gap-1.5">
+              <span className="rounded-full bg-emerald-500/12 px-2 py-0.5 text-[10px] font-extrabold text-emerald-700 dark:text-emerald-300">
+                تجویز مربی
               </span>
-              <span className="text-[10.5px] text-[var(--label-3)]">
-                تایید شده فدراسیون
-              </span>
+              {plan.prescribedAt && (
+                <span className="text-[10.5px] font-medium tabular-nums text-[var(--label-3)]">
+                  {toPersianDigits(plan.prescribedAt.slice(0, 10))}
+                </span>
+              )}
             </div>
-            <h3 className="text-sm sm:text-base font-black text-[var(--label)] m-0 mt-0.5">
-              تجویز شده توسط {plan.coachName || plan.author || 'مربی رسمی بیو پاد'}
+            <h3 className="m-0 mt-1 truncate text-sm font-black leading-tight text-[var(--label)]">
+              {coachName}
             </h3>
           </div>
         </div>
-        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-emerald-600 text-white text-[11px] font-black shadow-xs">
-          <Icon name="shield" size={12} />
-          <span>پروتکل رسمی فعال</span>
-        </div>
+
+        <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-emerald-500/12 px-2.5 py-1 text-[10.5px] font-extrabold text-emerald-700 dark:text-emerald-300">
+          <Icon name="checkCircle" size={12} />
+          <span>هماهنگ با کالری‌شمار</span>
+        </span>
       </div>
 
-      {(plan.notes || plan.generalNotes) && (
-        <div className="p-3 rounded-2xl bg-[var(--surface-2)] border border-[var(--sep)] text-xs space-y-1">
-          <div className="font-bold text-amber-600 dark:text-amber-400 flex items-center gap-1">
-            <Icon name="sparkles" size={13} />
-            <span>دستورالعمل و توصیه مربی به شما:</span>
+      {notes && (
+        <div className="mt-3 rounded-2xl border border-[var(--sep)] bg-[var(--surface-2)]/80 px-3.5 py-2.5">
+          <div className="flex items-center gap-1.5 text-[11px] font-extrabold text-emerald-700 dark:text-emerald-300">
+            <Icon name="sparkles" size={12} />
+            <span>توصیهٔ مربی</span>
           </div>
-          <p className="text-[11.5px] text-[var(--label)] m-0 leading-relaxed font-medium">
-            {plan.notes || plan.generalNotes}
+          <p className="mb-0 mt-1 text-[11.5px] font-medium leading-relaxed text-[var(--label)]">
+            {notes}
           </p>
         </div>
       )}
-
-      <div className="flex items-center justify-between text-[10.5px] text-[var(--label-3)] pt-1 border-t border-black/5 dark:border-white/5">
-        <span>🔒 اهداف کالری و درشت‌مغذی‌ها مستقیماً با کالری‌شمار و پرونده ورزشی شما هماهنگ شده است.</span>
-        {plan.prescribedAt && (
-          <span className="font-mono">تاریخ تجویز: {toPersianDigits(plan.prescribedAt.slice(0, 10))}</span>
-        )}
-      </div>
-    </div>
+    </section>
   )
 }

@@ -44,6 +44,36 @@ export const GLP1_DRUGS = {
   },
 }
 
+export function resolveGlp1Drug(protocol) {
+  if (protocol?.drugId && GLP1_DRUGS[protocol.drugId]) {
+    return GLP1_DRUGS[protocol.drugId]
+  }
+  if (protocol?.drugId === 'custom') {
+    const type = protocol.customFrequencyType === 'daily' ? 'daily' : 'weekly'
+    const customDays = Number(protocol.customFrequencyDays)
+    const frequencyHours = Number.isFinite(customDays) && customDays > 0
+      ? Math.round(customDays * 24)
+      : (type === 'daily' ? 24 : 168)
+    const baseDoses = [0.25, 0.5, 1.0, 2.5, 5.0]
+    const extraDoses = [Number(protocol.currentDoseMg), Number(protocol.targetDoseMg)]
+      .filter(v => Number.isFinite(v) && v > 0)
+    const dosesMg = [...new Set([...baseDoses, ...extraDoses])].sort((a, b) => a - b)
+    const label = (protocol.customDrugName || '').trim() || 'داروی سفارشی'
+    return {
+      id: 'custom',
+      brandName: label,
+      brandFa: label,
+      type,
+      frequencyHours,
+      halfLifeHours: type === 'daily' ? 13 : Math.round(frequencyHours * 0.85),
+      dosesMg,
+      defaultDoseMg: Number(protocol.currentDoseMg) || 2.5,
+      unit: protocol.customUnit || 'mg',
+    }
+  }
+  return GLP1_DRUGS.semaglutide
+}
+
 export const INJECTION_SITES = [
   { id: 'abdomen_right', labelFa: 'شکم (سمت راست)', zone: 'abdomen' },
   { id: 'abdomen_left', labelFa: 'شکم (سمت چپ)', zone: 'abdomen' },

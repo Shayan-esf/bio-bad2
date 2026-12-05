@@ -4,30 +4,44 @@ import { toPersianDigits as fa } from '@shared/lib/i18n/format.js'
 import { QUICK_WATER_SIZES } from '../../lib/hydration/hydration-model.js'
 
 const waterSizes = QUICK_WATER_SIZES.slice(0, 2)
+const proteinQuickSizes = [
+  { id: 'glp1_protein_20', grams: 20, label: 'پروتئین سریع (۲۰ گرم)' },
+  { id: 'glp1_protein_30', grams: 30, label: 'پروتئین سریع (۳۰ گرم)' },
+]
 const focus = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 dark:focus-visible:outline-blue-300'
 const secondaryText = 'text-slate-700 dark:text-slate-300'
 const themes = {
   water: {
-    surface: 'from-sky-500/14 via-sky-500/5 dark:from-sky-400/16 dark:via-sky-400/5',
     icon: 'bg-blue-100 text-blue-800 dark:bg-blue-950 dark:text-blue-200',
     fill: 'bg-linear-to-l from-blue-600 to-sky-600 dark:from-blue-300 dark:to-sky-300',
+    badge: 'bg-blue-500/10 text-blue-800 dark:text-blue-200',
   },
   protein: {
-    surface: 'from-teal-500/14 via-teal-500/5 dark:from-teal-400/16 dark:via-teal-400/5',
-    icon: 'bg-teal-100 text-teal-900 dark:bg-teal-950 dark:text-teal-200',
-    fill: 'bg-linear-to-l from-teal-700 to-emerald-700 dark:from-teal-300 dark:to-emerald-300',
+    icon: 'bg-blue-100 text-blue-800 dark:bg-blue-950 dark:text-blue-200',
+    fill: 'bg-linear-to-l from-blue-700 to-indigo-600 dark:from-blue-300 dark:to-indigo-300',
+    badge: 'bg-blue-500/10 text-blue-800 dark:text-blue-200',
   },
 }
 
-function SupportCard({ id, title, icon, tone, metric, target, unit, progressLabel, status, children }) {
+function SupportCard({ id, title, subtitle, syncLabel, icon, tone, metric, target, unit, progressLabel, status, children }) {
   const theme = themes[tone]
   const progress = target > 0 ? Math.min(metric, target) : 0
 
   return (
-    <section aria-labelledby={id} className={`flex min-w-0 flex-col rounded-3xl border border-(--sep) bg-(--surface-card) bg-linear-to-bl to-transparent p-4 text-(--label) sm:p-5 ${theme.surface}`}>
-      <header className="flex items-center gap-2.5">
-        <span className={`grid size-9 shrink-0 place-items-center rounded-xl ${theme.icon}`}><Icon name={icon} size={19} /></span>
-        <h2 id={id} className="text-sm font-extrabold">{title}</h2>
+    <section aria-labelledby={id} className="card flex min-w-0 flex-col p-4 text-(--label) sm:p-5">
+      <header className="flex items-start justify-between gap-2">
+        <div className="flex min-w-0 items-center gap-2.5">
+          <span className={`grid size-9 shrink-0 place-items-center rounded-xl ${theme.icon}`}><Icon name={icon} size={19} /></span>
+          <div className="min-w-0">
+            <h2 id={id} className="m-0 truncate text-sm font-extrabold">{title}</h2>
+            {subtitle && <p className="m-0 mt-0.5 truncate text-[11px] text-(--label-2)">{subtitle}</p>}
+          </div>
+        </div>
+        {syncLabel && (
+          <span className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold ${theme.badge}`}>
+            {syncLabel}
+          </span>
+        )}
       </header>
       <div className="my-4" aria-live="polite">
         <p className="flex flex-wrap items-baseline gap-x-1.5 gap-y-1">
@@ -58,8 +72,19 @@ function WaterCard({ hydration, onAddWater }) {
   const status = isMet ? 'هدف امروز تکمیل شد' : total === 0 ? 'هنوز آبی ثبت نشده' : `${fa(deficitMl)} میلی‌لیتر تا هدف`
 
   return (
-    <SupportCard id="glp1-water-title" title="آب امروز" icon="drop" tone="water" metric={total} target={target}
-      unit="میلی‌لیتر" progressLabel="آب مصرفی امروز" status={status}>
+    <SupportCard
+      id="glp1-water-title"
+      title="آب امروز"
+      subtitle="مصرف مایعات و پیشگیری از کم‌آبی"
+      syncLabel="همگام با آب‌رسانی"
+      icon="drop"
+      tone="water"
+      metric={total}
+      target={target}
+      unit="میلی‌لیتر"
+      progressLabel="آب مصرفی امروز"
+      status={status}
+    >
       <div className="mt-auto grid grid-cols-2 gap-2">
         {waterSizes.map(({ id, ml }) => (
           <button key={id} type="button" onClick={() => onAddWater(ml, id)} aria-label={`ثبت ${fa(ml)} میلی‌لیتر آب`}
@@ -76,14 +101,40 @@ function WaterCard({ hydration, onAddWater }) {
   )
 }
 
-function ProteinCard({ todayProtein, proteinTarget, proteinSources }) {
+function ProteinCard({ todayProtein, proteinTarget, proteinSources, onAddProtein }) {
   const status = todayProtein === 0 ? 'هنوز پروتئینی ثبت نشده'
     : proteinTarget > 0 ? (todayProtein >= proteinTarget ? 'هدف امروز تکمیل شد' : `${fa(Math.round(proteinTarget - todayProtein))} گرم تا هدف`)
       : 'هدف روزانه تنظیم نشده'
 
   return (
-    <SupportCard id="glp1-protein-title" title="پروتئین امروز" icon="utensils" tone="protein" metric={todayProtein}
-      target={proteinTarget} unit="گرم" progressLabel="پروتئین ثبت‌شده امروز" status={status}>
+    <SupportCard
+      id="glp1-protein-title"
+      title="پروتئین امروز"
+      subtitle="محافظت از توده عضلانی در طول دوره"
+      syncLabel="همگام با تغذیه"
+      icon="utensils"
+      tone="protein"
+      metric={todayProtein}
+      target={proteinTarget}
+      unit="گرم"
+      progressLabel="پروتئین ثبت‌شده امروز"
+      status={status}
+    >
+      {onAddProtein && (
+        <div className="mb-2 grid grid-cols-2 gap-2">
+          {proteinQuickSizes.map(({ id, grams, label }) => (
+            <button
+              key={id}
+              type="button"
+              onClick={() => onAddProtein(grams, label)}
+              aria-label={`ثبت ${fa(grams)} گرم پروتئین`}
+              className={`inline-flex min-h-11 items-center justify-center gap-1 rounded-xl bg-blue-100 px-2 py-2 text-xs font-bold text-blue-900 hover:bg-blue-200 dark:bg-blue-950 dark:text-blue-100 dark:hover:bg-blue-900 ${focus}`}
+            >
+              <Icon name="plus" size={14} className="shrink-0" /> {fa(grams)} گرم
+            </button>
+          ))}
+        </div>
+      )}
       <ul className="mt-auto divide-y divide-(--sep)">
         {[
           { path: '/calories', label: 'وعده‌های غذایی', amount: proteinSources.food },
@@ -107,12 +158,17 @@ function ProteinCard({ todayProtein, proteinTarget, proteinSources }) {
   )
 }
 
-export default function Glp1DailySupport({ overview, onAddWater }) {
+export default function Glp1DailySupport({ overview, onAddWater, onAddProtein }) {
   const { hydration, todayProtein, proteinTarget, proteinSources } = overview
   return (
-    <div className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-2">
+    <div className="mb-4 grid grid-cols-1 gap-3 md:grid-cols-2">
       <WaterCard hydration={hydration} onAddWater={onAddWater} />
-      <ProteinCard todayProtein={todayProtein} proteinTarget={proteinTarget} proteinSources={proteinSources} />
+      <ProteinCard
+        todayProtein={todayProtein}
+        proteinTarget={proteinTarget}
+        proteinSources={proteinSources}
+        onAddProtein={onAddProtein}
+      />
     </div>
   )
 }

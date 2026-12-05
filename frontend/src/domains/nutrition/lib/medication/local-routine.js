@@ -7,6 +7,8 @@
  * and of rows written by an older build.
  */
 import { validDays } from './schedule.js'
+import { cleanDose } from './dose.js'
+import { adjustInventory, cleanInventory, cleanNutrients } from './inventory.js'
 
 const ROUTINE_KEY = 'opengym_medication_routine_v1'
 const INTAKE_KEY = 'opengym_medication_intake_v1'
@@ -39,10 +41,16 @@ function newId() {
 
 const cleanRow = row => {
   if (!row || typeof row.id !== 'string' || typeof row.name !== 'string') return null
+  const dose = cleanDose(row.dose)
+  const inventory = cleanInventory(row.inventory)
+  const nutrients = cleanNutrients(row.nutrients)
   return {
     id: row.id,
     name: row.name,
     ...(row.kind === 'supplement' ? { kind: 'supplement' } : {}),
+    ...(dose ? { dose } : {}),
+    ...(inventory ? { inventory } : {}),
+    ...(nutrients ? { nutrients } : {}),
     time: typeof row.time === 'string' ? row.time : null,
     days: validDays(row.days),
     tz: typeof row.tz === 'string' ? row.tz : 'UTC',
@@ -68,6 +76,9 @@ export function saveLocalReminder(form) {
     id: previous?.id || form.id || newId(),
     name: String(form.name || '').trim(),
     kind: form.kind ?? previous?.kind,
+    dose: form.dose === undefined ? previous?.dose : form.dose,
+    inventory: form.inventory === undefined ? previous?.inventory : form.inventory,
+    nutrients: form.nutrients === undefined ? previous?.nutrients : form.nutrients,
     days: validDays(form.days),
     push: false,
   })
@@ -88,6 +99,19 @@ export function localIntake(date) {
   return all && Array.isArray(all[date]) ? all[date] : []
 }
 
+/** Intake rows keyed by ISO date within an inclusive [from, to] range. */
+export function localIntakeRange(from, to) {
+  const all = readJson(INTAKE_KEY, {})
+  const takenByDate = {}
+  if (!all || typeof all !== 'object') return takenByDate
+  for (const [iso, rows] of Object.entries(all)) {
+    if (iso >= from && iso <= to && Array.isArray(rows) && rows.length) {
+      takenByDate[iso] = rows
+    }
+  }
+  return takenByDate
+}
+
 /**
  * Record or clear one intake row. The row is snapshotted (name and time at the moment it
  * was taken) so a later routine edit does not rewrite history, matching the server store.
@@ -95,12 +119,31 @@ export function localIntake(date) {
 export function setLocalIntake(date, row, taken) {
   const all = readJson(INTAKE_KEY, {})
   const day = Array.isArray(all[date]) ? all[date] : []
+  const existing = day.find(item => item.id === row.id)
+  const wasLogged = Boolean(existing)
   const rest = day.filter(item => item.id !== row.id)
+  const dose = cleanDose(row.dose)
+  const nutrients = cleanNutrients(row.nutrients)
   const next = taken ? [...rest, { id: row.id, name: row.name, time: row.time || null,
     ...(row.kind === 'supplement' ? { kind: 'supplement' } : {}),
+    ...(dose ? { dose } : {}),
+    ...(nutrients ? { nutrients } : {}),
   }] : rest
   if (next.length) all[date] = next
   else delete all[date]
   writeJson(INTAKE_KEY, all)
+
+  if (taken !== wasLogged) {
+    const reminders = localReminders()
+    let changed = false
+    const updatedReminders = reminders.map(item => {
+      if (item.id !== row.id || !item.inventory) return item
+      const nextInv = adjustInventory(item.inventory, taken ? item.dose : (existing?.dose ?? item.dose), taken)
+      if (!nextInv) return item
+      changed = true
+      return { ...item, inventory: nextInv }
+    })
+    if (changed) writeJson(ROUTINE_KEY, updatedReminders)
+  }
   return next
 }

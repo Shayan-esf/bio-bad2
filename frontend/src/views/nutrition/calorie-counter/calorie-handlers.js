@@ -180,10 +180,65 @@ export function createCalorieHandlers({
   const handleSaveGoals = ({ goals: newGoals, profile: newProfile }) => {
     update(draft => {
       if (!draft.calories) draft.calories = {}
-      draft.calories.goals = newGoals
-      draft.calories.profile = newProfile
+      if (newGoals) draft.calories.goals = { ...(draft.calories.goals || {}), ...newGoals }
+      if (newProfile) draft.calories.profile = { ...(draft.calories.profile || {}), ...newProfile }
+      if (newGoals?.fiberGrams && draft.glp1?.protocol) {
+        draft.glp1.protocol.dailyFiberGoalG = Number(newGoals.fiberGrams)
+      }
     })
     toast?.('اهداف کالری و درشت‌مغذی‌ها به‌روزرسانی شد')
+  }
+
+  const handleRepeatYesterday = (yesterdayLogs) => {
+    if (!yesterdayLogs) return
+    const slots = ['breakfast', 'lunch', 'dinner', 'snack']
+    let addedCount = 0
+    update(draft => {
+      if (!draft.calories) draft.calories = {}
+      if (!draft.calories.days) draft.calories.days = {}
+      if (!draft.calories.days[selectedDate]) {
+        draft.calories.days[selectedDate] = { breakfast: [], lunch: [], dinner: [], snack: [] }
+      }
+      for (const slot of slots) {
+        const prevItems = Array.isArray(yesterdayLogs[slot]) ? yesterdayLogs[slot] : []
+        const curItems = Array.isArray(draft.calories.days[selectedDate][slot]) ? draft.calories.days[selectedDate][slot] : []
+        const existingNames = new Set(curItems.map(i => i.nameFa || i.name))
+        for (const item of prevItems) {
+          const name = item.nameFa || item.name
+          if (!name || existingNames.has(name)) continue
+          curItems.push({
+            ...item,
+            id: `rep_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+            consumed: true,
+          })
+          existingNames.add(name)
+          addedCount += 1
+        }
+        draft.calories.days[selectedDate][slot] = curItems
+      }
+    })
+    toast?.(addedCount > 0 ? `${toFaNum(addedCount)} مورد از وعده‌های دیروز اضافه شد` : 'وعده‌های دیروز قبلاً ثبت شده‌اند')
+  }
+
+  const handleQuickAddFrequentFood = (foodItem, slotKey = 'snack') => {
+    if (!foodItem) return
+    update(draft => {
+      if (!draft.calories) draft.calories = {}
+      if (!draft.calories.days) draft.calories.days = {}
+      if (!draft.calories.days[selectedDate]) {
+        draft.calories.days[selectedDate] = { breakfast: [], lunch: [], dinner: [], snack: [] }
+      }
+      const list = Array.isArray(draft.calories.days[selectedDate][slotKey])
+        ? draft.calories.days[selectedDate][slotKey]
+        : []
+      list.push({
+        ...foodItem,
+        id: `q_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+        consumed: true,
+      })
+      draft.calories.days[selectedDate][slotKey] = list
+    })
+    toast?.(`«${foodItem.nameFa || foodItem.name}» به امروز اضافه شد`)
   }
 
   return {
@@ -200,5 +255,7 @@ export function createCalorieHandlers({
     handleApplySuggestion,
     handleUpdateWater,
     handleSaveGoals,
+    handleRepeatYesterday,
+    handleQuickAddFrequentFood,
   }
 }

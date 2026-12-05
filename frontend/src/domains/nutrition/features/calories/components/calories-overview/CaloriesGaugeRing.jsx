@@ -17,6 +17,8 @@ export default function CaloriesGaugeRing({ vm, onSelectSlot }) {
     tipY,
     beadColor,
     centerDisplay,
+    eatenKcal,
+    targetKcal,
     focusSlot,
     setFocusSlot,
     showNet,
@@ -55,6 +57,17 @@ export default function CaloriesGaugeRing({ vm, onSelectSlot }) {
                 stroke={seg.color}
                 strokeWidth={seg.strokeWidth}
                 strokeLinecap="round"
+                role="button"
+                tabIndex={0}
+                aria-label={`${seg.slot?.labelFa || 'وعده'}: ${seg.kcal} کیلوکالری؛ نمایش جزئیات`}
+                onClick={() => setFocusSlot(current => current === seg.slotKey ? null : seg.slotKey)}
+                onKeyDown={event => {
+                  if (event.key === 'Enter' || event.key === ' ') {
+                    event.preventDefault()
+                    setFocusSlot(current => current === seg.slotKey ? null : seg.slotKey)
+                  }
+                }}
+                className="cursor-pointer focus:outline-none"
                 initial={{ pathLength: 0, opacity: 0 }}
                 animate={{ pathLength: 1, opacity: seg.opacity }}
                 transition={{
@@ -149,25 +162,25 @@ export default function CaloriesGaugeRing({ vm, onSelectSlot }) {
         </svg>
 
         {/* Center Readout Overlay */}
-        <div className="absolute inset-0 flex flex-col items-center justify-center text-center p-3 select-none">
+        <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center p-3 select-none">
           {/* Top Flame Icon */}
           {isOver ? (
             <div className="text-[#FF5A36] mb-0.5">
               <Icon name="flame" size={24} />
             </div>
           ) : (
-            <div className="w-8 h-8 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mb-0.5">
+            <div className="w-8 h-8 rounded-full bg-blue-500/10 text-blue-700 dark:text-blue-300 flex items-center justify-center mb-0.5">
               <Icon name="flame" size={17} />
             </div>
           )}
 
           {/* Big Figure */}
-          <span className="text-[42px] font-black text-[var(--label)] tracking-tight font-mono leading-none my-0.5">
+          <span dir="ltr" className="text-[38px] font-black text-[var(--label)] tracking-tight font-mono leading-none my-0.5 tabular-nums">
             {centerDisplay.number}
           </span>
 
           {/* Subtitle */}
-          <span className="text-[12px] text-[var(--label-2)] font-medium mt-0.5">
+          <span className="max-w-[170px] text-[11px] leading-4 text-[var(--label-2)] font-medium mt-1">
             {centerDisplay.subtitle}
           </span>
 
@@ -185,7 +198,7 @@ export default function CaloriesGaugeRing({ vm, onSelectSlot }) {
                 <button
                   type="button"
                   onClick={() => onSelectSlot(focusSlot)}
-                  className="text-[11px] text-emerald-600 dark:text-emerald-400 font-bold hover:underline cursor-pointer"
+                  className="pointer-events-auto text-[11px] text-blue-700 dark:text-blue-300 font-bold hover:underline cursor-pointer"
                 >
                   ثبت خوراکی +
                 </button>
@@ -193,22 +206,20 @@ export default function CaloriesGaugeRing({ vm, onSelectSlot }) {
               <button
                 type="button"
                 onClick={() => setFocusSlot(null)}
-                className="text-[11px] text-[var(--label-3)] hover:text-[var(--label-2)] cursor-pointer"
+                className="pointer-events-auto text-[11px] text-[var(--label-3)] hover:text-[var(--label-2)] cursor-pointer"
               >
                 بازگشت
               </button>
             </div>
-          ) : (
-            <button
-              type="button"
-              onClick={() => setShowNet(prev => !prev)}
-              className="text-[11px] text-[var(--label-3)] hover:text-[var(--label-2)] mt-1.5 font-medium cursor-pointer transition-colors"
-            >
-              {showNet ? 'برای دیدن مصرفی، بزن' : 'برای دیدن خالص، بزن'}
-            </button>
-          )}
+          ) : null}
         </div>
       </div>
+
+      <div className="mt-3 flex items-center gap-1 rounded-xl bg-blue-500/[0.07] p-1" role="group" aria-label="نمایش کالری">
+        <button type="button" aria-pressed={!showNet && !focusSlot} onClick={() => { setFocusSlot(null); setShowNet(false) }} className={`min-h-9 rounded-lg px-4 text-xs font-bold transition-colors ${!showNet && !focusSlot ? 'bg-blue-600 text-white shadow-sm' : 'text-[var(--label-2)] hover:bg-blue-500/10'}`}>مصرف</button>
+        <button type="button" aria-pressed={showNet && !focusSlot} onClick={() => { setFocusSlot(null); setShowNet(true) }} className={`min-h-9 rounded-lg px-4 text-xs font-bold transition-colors ${showNet && !focusSlot ? 'bg-blue-600 text-white shadow-sm' : 'text-[var(--label-2)] hover:bg-blue-500/10'}`}>تراز برآوردی</button>
+      </div>
+      {!showNet && !focusSlot && <p className="mb-0 mt-2 text-center text-[11px] text-[var(--label-2)]">{eatenKcal > 0 ? `هدف روزانه ${targetKcal.toLocaleString('fa-IR')} کیلوکالری` : 'برای شروع، اولین وعده را ثبت کن'}</p>}
 
       {/* Pacing Banner */}
       <CaloriesPacingBanner paceConfig={paceConfig} />

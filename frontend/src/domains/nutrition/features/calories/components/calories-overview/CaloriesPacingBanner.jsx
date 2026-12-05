@@ -10,7 +10,7 @@ export default function CaloriesPacingBanner({ paceConfig }) {
       </span>
       <div className="flex-shrink-0 mr-2">
         {paceConfig.type === 'success' ? (
-          <span className="w-5 h-5 rounded-full bg-emerald-500 flex items-center justify-center text-white flex-shrink-0">
+          <span className="w-5 h-5 rounded-full bg-blue-600 flex items-center justify-center text-white flex-shrink-0">
             <Icon name="check" size={11} strokeWidth={3} />
           </span>
         ) : paceConfig.type === 'danger' ? (

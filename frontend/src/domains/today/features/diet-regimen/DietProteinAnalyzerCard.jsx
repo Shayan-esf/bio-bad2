@@ -2,7 +2,7 @@ import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 
 export default function DietProteinAnalyzerCard({ dayTotals, targetProtein, proteinProgress, proteinGap, onFixGap }) {
   return (
-    <div className="p-3.5 rounded-2xl bg-gradient-to-r from-emerald-500/10 via-teal-500/10 to-blue-500/10 border border-emerald-500/20 flex flex-col sm:flex-row items-center justify-between gap-3 shadow-2xs">
+    <div className="p-3.5 rounded-2xl bg-gradient-to-r from-emerald-500/10 via-teal-500/10 to-emerald-500/10 border border-emerald-500/20 flex flex-col sm:flex-row items-center justify-between gap-3 shadow-2xs">
       <div className="flex items-center gap-3 w-full sm:w-auto flex-1">
         <div className="w-9 h-9 rounded-xl bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-base shrink-0 border border-emerald-500/30">
           ⚡

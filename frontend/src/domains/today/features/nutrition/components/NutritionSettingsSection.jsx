@@ -14,7 +14,12 @@ import { fetchFoods } from '../../../../nutrition/lib/calorie/calorie-api.js'
 import NutritionLauncherBanner from './NutritionLauncherBanner.jsx'
 import NutritionTargetConfigCard from './NutritionTargetConfigCard.jsx'
 import NutritionFoodPresetBuilder from './NutritionFoodPresetBuilder.jsx'
-import { NutritionFoodPortionSheet, NutritionManualPresetSheet } from './NutritionFoodPresetSheets.jsx'
+import {
+  NutritionFoodIntakePortionSheet,
+  NutritionFoodQuickPresetPortionSheet,
+  NutritionManualIntakeSheet,
+  NutritionManualPresetSheet,
+} from './NutritionFoodPresetSheets.jsx'
 
 export default function NutritionSettingsSection({
   S, onUpdateTargets, onUpdatePresets, onAddFoodToIntake,
@@ -104,14 +109,12 @@ export default function NutritionSettingsSection({
       configured: true,
     })
   }
-  const openFoodPortion = (food, destination = 'preset') => {
+  const openFoodIntakePortion = food => {
     const foodName = food.nameFa || food.nameEn || food.name || 'غذای انتخابی'
     useUI.getState().openSheet(close => (
-      <NutritionFoodPortionSheet food={food} onClose={close}
-        submitLabel={destination === 'intake' ? 'ثبت مصرف امروز' : 'افزودن به ثبت سریع'}
+      <NutritionFoodIntakePortionSheet food={food} onClose={close}
         onSave={({ quantity, unit, grams, nutrients }) => {
-        if (destination === 'intake') {
-          onAddFoodToIntake({
+          onAddFoodToIntake?.({
             foodId: food.id,
             foodSnapshot: food,
             nameFa: foodName,
@@ -127,20 +130,46 @@ export default function NutritionSettingsSection({
             icon: food.icon || 'apple',
           })
           close()
-          return
-        }
-        const preset = {
-          id: `preset_ds_${uid()}`, foodId: food.id, foodSnapshot: food,
-          title: `${foodName} (${toPersianDigits(quantity)} ${unit.labelFa})`,
-          type: nutrients.protein >= 15 ? 'protein' : 'food',
-          amount: quantity, unit: unit.labelFa, unitId: unit.id, grams,
-          proteinGrams: nutrients.protein, creatineGrams: food.creatineGrams || 0,
-          kcal: nutrients.kcal, carbsGrams: nutrients.carbs, fatGrams: nutrients.fat,
-          icon: food.icon || 'apple', tone: 'blue',
-        }
-        onUpdatePresets(current => [preset, ...current])
+        }} />
+    ))
+  }
+
+  const openFoodPresetPortion = food => {
+    const foodName = food.nameFa || food.nameEn || food.name || 'غذای انتخابی'
+    useUI.getState().openSheet(close => (
+      <NutritionFoodQuickPresetPortionSheet food={food} onClose={close}
+        onSave={({ quantity, unit, grams, nutrients }) => {
+          const preset = {
+            id: `preset_ds_${uid()}`, foodId: food.id, foodSnapshot: food,
+            title: `${foodName} (${toPersianDigits(quantity)} ${unit.labelFa})`,
+            type: nutrients.protein >= 15 ? 'protein' : 'food',
+            amount: quantity, unit: unit.labelFa, unitId: unit.id, grams,
+            proteinGrams: nutrients.protein, creatineGrams: food.creatineGrams || 0,
+            kcal: nutrients.kcal, carbsGrams: nutrients.carbs, fatGrams: nutrients.fat,
+            icon: food.icon || 'apple', tone: 'blue',
+          }
+          onUpdatePresets(current => [preset, ...current])
+          close()
+          toast?.(isFa ? `«${preset.title}» به ثبت سریع اضافه شد.` : `Added ${preset.title} to quick add`)
+        }} />
+    ))
+  }
+
+  const openManualIntake = () => {
+    useUI.getState().openSheet(close => (
+      <NutritionManualIntakeSheet onClose={close} onSave={fields => {
+        const creatineOnly = fields.creatineGrams > 0 && fields.proteinGrams === 0
+        onAddFoodToIntake?.({
+          nameFa: fields.title,
+          title: fields.title,
+          type: creatineOnly ? 'creatine' : 'protein',
+          amount: 1,
+          unit: isFa ? 'سروینگ' : 'serving',
+          proteinGrams: fields.proteinGrams,
+          creatineGrams: fields.creatineGrams,
+          icon: creatineOnly ? 'bolt' : 'cup',
+        })
         close()
-        toast?.(isFa ? `«${preset.title}» به ثبت سریع اضافه شد.` : `Added ${preset.title} to quick add`)
       }} />
     ))
   }
@@ -170,7 +199,7 @@ export default function NutritionSettingsSection({
       || FOOD_DATABASE.find(item => item.id === entry.foodId)
     if (!food) return
     useUI.getState().openSheet(close => (
-      <NutritionFoodPortionSheet food={food} initialEntry={entry} onClose={close}
+      <NutritionFoodIntakePortionSheet food={food} initialEntry={entry} onClose={close}
         onSave={({ quantity, unit, grams, nutrients }) => {
           onUpdateFoodEntry(entry.id, {
             foodId: food.id,
@@ -227,8 +256,10 @@ export default function NutritionSettingsSection({
         isLoadingFoods={isLoadingFoods}
         foodQuery={foodQuery}
         setFoodQuery={setFoodQuery}
-        onChooseFood={(food, destination) => openFoodPortion(food, destination || 'intake')}
-        onOpenManual={openManualPreset}
+        onChooseIntakeFood={openFoodIntakePortion}
+        onChoosePresetFood={openFoodPresetPortion}
+        onOpenManualIntake={openManualIntake}
+        onOpenManualPreset={openManualPreset}
         onDeletePreset={handleDeletePreset}
         onResetPresets={handleResetPresets}
         todayEntries={todayEntries}

@@ -56,10 +56,10 @@ export default function Glp1BodySiteSvg({ selectedSite, lastSite, onSelectSite }
                 r={s.r}
                 className={`transition-colors ${
                   isSelected
-                    ? 'fill-purple-500 stroke-purple-700 dark:stroke-purple-300'
+                    ? 'fill-blue-500 stroke-blue-700 dark:stroke-blue-300'
                     : isLast
                     ? 'fill-amber-500/30 stroke-amber-500 stroke-dashed'
-                    : 'fill-purple-500/20 stroke-purple-500/50 hover:fill-purple-500/40'
+                    : 'fill-blue-500/20 stroke-blue-500/50 hover:fill-blue-500/40'
                 }`}
               />
               {isSelected && (
@@ -73,7 +73,7 @@ export default function Glp1BodySiteSvg({ selectedSite, lastSite, onSelectSite }
       {/* Legend & Rotation Alert */}
       <div className="flex items-center gap-4 mt-2 text-[10px] text-(--label-2)">
         <div className="flex items-center gap-1.5">
-          <span className="w-2.5 h-2.5 rounded-full bg-purple-500" />
+          <span className="w-2.5 h-2.5 rounded-full bg-blue-500" />
           <span>انتخاب فعلی</span>
         </div>
         {lastSite && (

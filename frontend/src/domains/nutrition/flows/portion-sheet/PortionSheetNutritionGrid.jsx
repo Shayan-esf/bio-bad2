@@ -1,33 +1,105 @@
 import { toFaNum } from '@domains/nutrition/features/calories/calorie-data.js'
+import Icon from '@shared/ui/Icon.jsx'
 
-const CELL_BASE = 'relative overflow-hidden rounded-2xl p-2.5 border backdrop-blur-md text-center shadow-sm flex flex-col justify-between before:content-[""] before:absolute before:inset-x-0 before:top-0 before:h-1/2 before:bg-gradient-to-b before:from-white/40 before:to-transparent before:pointer-events-none dark:before:from-white/10'
+// Each macro is shown on its own. Calories are not a sum of these three (fiber,
+// other compounds and data rounding also count), so nothing here draws them as
+// slices of one whole.
+const MACROS = [
+  { key: 'protein', label: 'پروتئین', kcalPerGram: 4, thresholds: [5, 15], higherIsBetter: true },
+  { key: 'carbs', label: 'کربوهیدرات', kcalPerGram: 4, thresholds: [5, 20], higherIsBetter: false },
+  { key: 'fat', label: 'چربی', kcalPerGram: 9, thresholds: [3, 15], higherIsBetter: false },
+]
 
-const CELLS = [
-  { key: 'kcal', label: 'کالری', unit: 'کالری', tone: 'bg-gradient-to-br from-rose-100/80 to-orange-50/50 dark:from-rose-950/60 dark:to-orange-950/25 border-rose-200/70 dark:border-rose-900/40', labelTone: 'text-rose-700/80 dark:text-rose-300/80', valueTone: 'text-rose-600 dark:text-rose-400' },
-  { key: 'protein', label: 'پروتئین', unit: 'گرم', tone: 'bg-gradient-to-br from-sky-100/80 to-indigo-50/50 dark:from-sky-950/60 dark:to-indigo-950/25 border-sky-200/70 dark:border-sky-900/40', labelTone: 'text-sky-700/80 dark:text-sky-300/80', valueTone: 'text-blue-600 dark:text-blue-400' },
-  { key: 'carbs', label: 'کربوهیدرات', unit: 'گرم', tone: 'bg-gradient-to-br from-amber-100/80 to-yellow-50/50 dark:from-amber-950/60 dark:to-yellow-950/25 border-amber-200/70 dark:border-amber-900/40', labelTone: 'text-amber-700/80 dark:text-amber-300/80', valueTone: 'text-amber-700 dark:text-amber-400' },
-  { key: 'fat', label: 'چربی', unit: 'گرم', tone: 'bg-gradient-to-br from-purple-100/80 to-fuchsia-50/50 dark:from-purple-950/60 dark:to-fuchsia-950/25 border-purple-200/70 dark:border-purple-900/40', labelTone: 'text-purple-700/80 dark:text-purple-300/80', valueTone: 'text-purple-600 dark:text-purple-400' },
-  { key: 'fiber', label: 'فیبر', unit: 'گرم', tone: 'bg-gradient-to-br from-lime-100/80 to-emerald-50/50 dark:from-lime-950/60 dark:to-emerald-950/25 border-lime-200/70 dark:border-lime-900/40', labelTone: 'text-lime-700/80 dark:text-lime-300/80', valueTone: 'text-emerald-600 dark:text-emerald-400' },
-  { key: 'sugar', label: 'قند', unit: 'گرم', tone: 'bg-gradient-to-br from-pink-100/80 to-rose-50/50 dark:from-pink-950/60 dark:to-rose-950/25 border-pink-200/70 dark:border-pink-900/40', labelTone: 'text-pink-700/80 dark:text-pink-300/80', valueTone: 'text-pink-600 dark:text-pink-400' },
-  { key: 'sodium', label: 'سدیم', unit: 'میلی‌گرم', tone: 'bg-gradient-to-br from-orange-100/80 to-amber-50/50 dark:from-orange-950/60 dark:to-amber-950/25 border-orange-200/70 dark:border-orange-900/40', labelTone: 'text-orange-700/80 dark:text-orange-300/80', valueTone: 'text-orange-600 dark:text-orange-400' },
-  { key: 'cholesterol', label: 'کلسترول', unit: 'میلی‌گرم', tone: 'bg-gradient-to-br from-slate-100/80 to-zinc-50/50 dark:from-slate-800/60 dark:to-zinc-900/40 border-slate-200/70 dark:border-slate-700/50', labelTone: 'text-slate-600/80 dark:text-slate-400/80', valueTone: 'text-slate-700 dark:text-slate-300' },
+const DETAILS = [
+  { key: 'fiber', label: 'فیبر', unit: 'گرم' },
+  { key: 'sugar', label: 'قند', unit: 'گرم' },
+  { key: 'sodium', label: 'سدیم', unit: 'میلی‌گرم' },
+  { key: 'cholesterol', label: 'کلسترول', unit: 'میلی‌گرم' },
 ]
 
 export default function PortionSheetNutritionGrid({ nutrients }) {
+  const kcal = nutrients.kcal
+  const gramsPer100 = Object.fromEntries(MACROS.map(m => [m.key, nutrients.grams > 0 ? (Number(nutrients[m.key]) || 0) * 100 / nutrients.grams : 0]))
+  const densityState = (macro, value) => {
+    const [lowLimit, highLimit] = macro.thresholds
+    const level = value < lowLimit ? 'low' : value < highLimit ? 'medium' : 'high'
+    return macro.higherIsBetter ? ({ low: 'high', medium: 'medium', high: 'low' })[level] : level
+  }
+  const densityStyle = {
+    low: { tile: 'bg-emerald-500/[0.09] border-emerald-500/25', dot: 'bg-emerald-500', value: 'text-emerald-700 dark:text-emerald-300' },
+    medium: { tile: 'bg-amber-400/[0.13] border-amber-500/30', dot: 'bg-amber-500', value: 'text-amber-700 dark:text-amber-300' },
+    high: { tile: 'bg-rose-500/[0.09] border-rose-500/25', dot: 'bg-rose-500', value: 'text-rose-700 dark:text-rose-300' },
+    unknown: { tile: 'bg-[var(--surface-2)] border-[var(--sep)]', dot: 'bg-slate-400', value: 'text-[var(--label)]' },
+  }
+
   return (
-    <div className="grid grid-cols-4 gap-2">
-      {CELLS.map(c => {
-        const value = nutrients[c.key]
-        const hasValue = value != null
-        return (
-          <div key={c.key} className={`${CELL_BASE} ${c.tone}`}>
-            <span className={`relative text-[10px] font-bold ${c.labelTone}`}>{c.label}</span>
-            <span className={`relative text-xs font-black font-mono mt-0.5 ${c.valueTone}`}>
-              {hasValue ? `${toFaNum(value)} ${c.unit}` : '—'}
+    <section aria-label="ارزش غذایی این سهم" className="space-y-3">
+      <div className="flex items-center justify-between">
+        <h3 className="m-0 text-[13px] font-black text-[var(--label)]">ارزش غذایی این سهم</h3>
+        <span className="text-[11px] font-bold text-[var(--label-2)]">
+          {toFaNum(Math.round(nutrients.grams || 0))} گرم
+        </span>
+      </div>
+
+      {/* Total calories: its own figure, straight from the food data */}
+      <div className="flex items-center gap-3.5 rounded-3xl border border-emerald-500/20 bg-gradient-to-l from-emerald-500/15 via-emerald-500/[0.07] to-transparent px-4 py-3.5" aria-live="polite">
+        <span className="w-12 h-12 shrink-0 rounded-2xl bg-emerald-500 text-white flex items-center justify-center shadow-lg shadow-emerald-500/25">
+          <Icon name="flame" size={22} />
+        </span>
+        <div className="leading-none">
+          <div className="flex items-baseline gap-1.5">
+            <span className="text-3xl font-black font-mono text-[var(--label)]">
+              {kcal != null ? toFaNum(kcal) : '—'}
             </span>
+            <span className="text-xs font-bold text-[var(--label-2)]">کالری</span>
           </div>
-        )
-      })}
-    </div>
+          <div className="mt-1.5 text-[11px] font-bold text-[var(--label-2)]">انرژی کل این سهم</div>
+        </div>
+      </div>
+
+      {/* Macros as independent tiles */}
+      <div className="grid grid-cols-3 gap-2">
+        {MACROS.map(m => {
+          const grams = nutrients[m.key]
+          const density = grams == null || !(nutrients.grams > 0) ? 'unknown' : densityState(m, gramsPer100[m.key])
+          const style = densityStyle[density]
+          return (
+            <div key={m.key} data-density={density} className={`rounded-2xl border px-2.5 py-3 text-center min-w-0 transition-colors ${style.tile}`}>
+              <div className="flex items-center justify-center gap-1.5 text-[11px] font-bold text-[var(--label-2)]">
+                <span className={`w-2 h-2 rounded-full shrink-0 ${style.dot}`} aria-hidden />
+                <span className="truncate">{m.label}</span>
+              </div>
+              <div className={`mt-1.5 text-xl font-black font-mono leading-none ${style.value}`}>
+                {grams != null ? toFaNum(grams) : '—'}
+              </div>
+              <div className="mt-1 text-[10px] font-bold text-[var(--label-2)]">گرم</div>
+              {grams != null && (
+                <div className="mt-1.5 text-[10px] font-bold text-[var(--label-3)]">
+                  ≈ {toFaNum(Math.round(grams * m.kcalPerGram))} کالری
+                </div>
+              )}
+            </div>
+          )
+        })}
+      </div>
+
+      {/* Secondary nutrients as small tiles */}
+      <dl className="m-0 grid grid-cols-4 gap-2">
+        {DETAILS.map(d => {
+          const value = nutrients[d.key]
+          return (
+            <div key={d.key} className="rounded-2xl bg-[var(--surface-2)] border border-black/5 dark:border-white/10 px-2 py-2.5 text-center min-w-0">
+              <dt className="text-[10.5px] font-bold text-[var(--label-2)] truncate">{d.label}</dt>
+              <dd className="m-0 mt-1 text-[13px] font-black font-mono text-[var(--label)]">
+                {value != null ? toFaNum(value) : <span className="font-sans text-[10px] font-bold text-[var(--label-3)]">—</span>}
+              </dd>
+              <div className="text-[9.5px] font-bold text-[var(--label-3)] mt-0.5">
+                {value != null ? d.unit : 'ثبت نشده'}
+              </div>
+            </div>
+          )
+        })}
+      </dl>
+    </section>
   )
 }

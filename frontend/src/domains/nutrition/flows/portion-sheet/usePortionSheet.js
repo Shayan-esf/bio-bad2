@@ -123,6 +123,7 @@ export function usePortionSheet({
     setSelectedUnit,
     amount,
     handleAmountChange,
+    setAmountValue: setAmount,
     nutrients,
     availableUnits,
     handleConfirm,

@@ -1,7 +1,8 @@
 import { motion } from 'framer-motion'
+import { createPortal } from 'react-dom'
 import { usePortionSheet } from './portion-sheet/usePortionSheet.js'
 import PortionSheetHeader from './portion-sheet/PortionSheetHeader.jsx'
-import PortionSheetTitleRow from './portion-sheet/PortionSheetTitleRow.jsx'
+import PortionSheetPortionControl from './portion-sheet/PortionSheetPortionControl.jsx'
 import PortionSheetNutritionGrid from './portion-sheet/PortionSheetNutritionGrid.jsx'
 import PortionSheetGlycemicGauges from './portion-sheet/PortionSheetGlycemicGauges.jsx'
 import PortionSheetMicronutrients from './portion-sheet/PortionSheetMicronutrients.jsx'
@@ -15,6 +16,7 @@ export default function PortionSheet({
   existingLogId,
   onClose,
   onSave,
+  onDelete,
 }) {
   const vm = usePortionSheet({
     foodItem,
@@ -30,6 +32,7 @@ export default function PortionSheet({
     setSelectedUnit,
     amount,
     handleAmountChange,
+    setAmountValue,
     nutrients,
     availableUnits,
     handleConfirm,
@@ -43,11 +46,11 @@ export default function PortionSheet({
     glPercent,
   } = vm
 
-  return (
+  return createPortal(
     <div
-      className="portion-sheet-wrap fixed inset-0 z-[60] bg-black/60 backdrop-blur-sm flex flex-col justify-center items-center p-4 select-none"
+      className="portion-sheet-wrap fixed inset-0 z-[1000] flex flex-col items-center justify-center bg-black/60 p-3 backdrop-blur-sm select-none sm:p-4"
       style={{ direction: 'rtl' }}
-      onClick={onClose}
+      onClick={event => { if (event.target === event.currentTarget) onClose?.() }}
     >
       <motion.div
         initial={{ opacity: 0, y: 24, scale: 0.97 }}
@@ -57,23 +60,22 @@ export default function PortionSheet({
         role="dialog"
         aria-modal="true"
         aria-label={foodItem?.nameFa || 'جزئیات وعده'}
-        className="card select-none w-full max-w-lg rounded-3xl p-0 overflow-hidden shadow-2xl bg-[var(--surface)]/95 backdrop-blur-xl border border-white/50 dark:border-white/10 flex flex-col max-h-[min(88vh,calc(100dvh-108px))]"
+        className="card select-none w-full max-w-lg rounded-3xl !p-0 overflow-hidden shadow-2xl bg-[var(--surface)] border border-white/50 dark:border-white/10 flex flex-col max-h-[calc(100dvh-24px)] sm:max-h-[min(90dvh,800px)]"
       >
         <PortionSheetHeader categoryTheme={categoryTheme} foodItem={foodItem} onClose={onClose} />
 
-        <div className="p-3.5 sm:p-4 overflow-y-auto space-y-3">
-          <PortionSheetTitleRow
-            categoryTheme={categoryTheme}
-            foodItem={foodItem}
+        <div className="min-h-0 flex-1 p-4 overflow-y-auto overscroll-contain space-y-5">
+          <PortionSheetPortionControl
             nutrients={nutrients}
             selectedUnit={selectedUnit}
             setSelectedUnit={setSelectedUnit}
             availableUnits={availableUnits}
             amount={amount}
             handleAmountChange={handleAmountChange}
+            setAmountValue={setAmountValue}
           />
 
-          {/* Section: Colored Nutritional Values (2x4 Grid matching design) */}
+          {/* Section: calories hero, macro split and secondary nutrients */}
           <PortionSheetNutritionGrid nutrients={nutrients} />
 
           {/* Section: Glycemic Index & Load Gauges */}
@@ -91,8 +93,15 @@ export default function PortionSheet({
         </div>
 
         {/* Footer Action Button */}
-        <PortionSheetFooter slotKey={slotKey} handleConfirm={handleConfirm} />
+        <PortionSheetFooter
+          slotKey={slotKey}
+          handleConfirm={handleConfirm}
+          onDelete={onDelete}
+          kcal={nutrients.kcal}
+          disabled={!Number.isFinite(Number(amount)) || Number(amount) <= 0}
+        />
       </motion.div>
-    </div>
+    </div>,
+    document.body,
   )
 }

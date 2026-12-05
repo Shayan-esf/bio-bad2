@@ -17,7 +17,6 @@ export default function CaloriesLogSection({
   targetKcal = 2000,
   onAddFood,
   onEditFood,
-  onDeleteFood,
   onToggleConsumed,
   onScanFood,
 }) {
@@ -98,7 +97,7 @@ export default function CaloriesLogSection({
                   </div>
                 </div>
 
-                <button
+                {items.length > 0 && <button
                   type="button"
                   onClick={(e) => {
                     e.stopPropagation()
@@ -109,7 +108,7 @@ export default function CaloriesLogSection({
                   aria-label={`افزودن دستی به ${slot.labelFa}`}
                 >
                   <Icon name="plus" size={13} />
-                </button>
+                </button>}
 
                 <div
                   className={`w-5 h-5 rounded-lg flex items-center justify-center text-[var(--label-2)] transition-transform duration-200 ${
@@ -143,14 +142,30 @@ export default function CaloriesLogSection({
                         <button
                           type="button"
                           onClick={() => onAddFood(slotKey)}
-                          className="px-3.5 py-1.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-600 dark:text-emerald-400 font-black text-xs flex items-center gap-1.5 transition-colors cursor-pointer"
+                          className="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs flex items-center gap-1.5 transition-colors cursor-pointer"
                         >
                           <Icon name="plus" size={13} />
                           <span>ثبت غذا در {slot.labelFa}</span>
                         </button>
                       </div>
                     ) : (
-                      <div className="space-y-2">
+                      <div className="space-y-2.5 pt-3">
+                        {/* Slot budget progress */}
+                        <div className="px-0.5">
+                          <div className="flex items-center justify-between text-[11px] font-bold text-[var(--label-2)] mb-1.5">
+                            <span>سهم این وعده از تارگت روز</span>
+                            <span className="font-mono text-[var(--label)]">
+                              {toFaNum(slotEatenKcal)} از {toFaNum(budgetKcal)}
+                            </span>
+                          </div>
+                          <div className="h-1.5 rounded-full bg-[var(--surface-3)] overflow-hidden flex flex-row-reverse">
+                            <div
+                              className={`h-full rounded-full transition-all ${slotEatenKcal > budgetKcal ? 'bg-rose-500' : 'bg-emerald-500'}`}
+                              style={{ width: `${budgetKcal > 0 ? Math.min(100, (slotEatenKcal / budgetKcal) * 100) : 0}%` }}
+                            />
+                          </div>
+                        </div>
+
                         {items.map(item => {
                           const unitObj = FOOD_UNITS[item.unit] || FOOD_UNITS.grams
                           const isConsumed = item.consumed !== false
@@ -159,40 +174,30 @@ export default function CaloriesLogSection({
                           return (
                             <div
                               key={item.id}
-                              className={`p-3 rounded-2xl transition-all border flex flex-col gap-2 ${
+                              className={`rounded-2xl transition-all border overflow-hidden ${
                                 isConsumed
-                                  ? 'bg-[var(--surface-2)] hover:bg-[var(--surface-3)] border-black/5 dark:border-white/5'
+                                  ? 'bg-[var(--surface-2)] border-black/5 dark:border-white/5'
                                   : 'bg-amber-500/[0.04] dark:bg-amber-500/[0.07] border-dashed border-amber-500/30'
                               }`}
                             >
-                              {/* Top Row: Checkbox + Icon + Food Name + Regimen badge (right) & Calories (left) */}
-                              <div className="flex items-center justify-between gap-2">
-                                <div className="flex items-center gap-2 min-w-0 flex-1">
-                                  {/* Checkbox */}
-                                  <button
-                                    type="button"
-                                    onClick={() => onToggleConsumed?.(slotKey, item.id)}
-                                    className={`w-6 h-6 rounded-lg flex items-center justify-center transition-all cursor-pointer shrink-0 border ${
-                                      isConsumed
-                                        ? 'bg-emerald-500 border-emerald-500 text-white shadow-2xs active:scale-95'
-                                        : 'bg-[var(--surface-3)] border-black/15 dark:border-white/15 text-transparent hover:border-emerald-500/50'
-                                    }`}
-                                    title={isConsumed ? 'میل شده (برای لغو مصرف کلیک کنید)' : 'تیک زدن مصرف این غذا'}
-                                    aria-label={isConsumed ? 'میل شده' : 'تیک زدن مصرف'}
-                                  >
-                                    <Icon name="check" size={12} className={isConsumed ? 'stroke-[3]' : ''} />
-                                  </button>
+                              {/* Main row: emoji + name/amount + calories */}
+                              <div className="flex items-start gap-2.5 p-3">
+                                <span className="w-9 h-9 rounded-xl bg-[var(--surface)] border border-black/5 dark:border-white/5 flex items-center justify-center text-xl select-none shrink-0">
+                                  {item.icon || '🍲'}
+                                </span>
 
-                                  <span className="text-lg select-none shrink-0">
-                                    {item.icon || '🍲'}
-                                  </span>
-
-                                  <div className="flex items-center gap-1.5 min-w-0 flex-1">
-                                    <span className={`text-[13px] font-black truncate ${isConsumed ? 'text-[var(--label)]' : 'text-[var(--label)] opacity-90'}`}>
-                                      {item.nameFa || item.name}
+                                <div className="min-w-0 flex-1">
+                                  <div className="text-[13px] font-black leading-snug text-[var(--label)] break-words">
+                                    {item.nameFa || item.name}
+                                  </div>
+                                  <div className="flex items-center gap-1.5 flex-wrap mt-1 text-[11px] font-bold text-[var(--label-2)]">
+                                    <span>
+                                      {toFaNum(item.amount)} {unitObj.labelFa || item.unitFa || 'واحد'}
                                     </span>
+                                    <span className="text-[var(--label-3)]">·</span>
+                                    <span>{toFaNum(item.grams || 100)} گرم</span>
                                     {isFromRegimen && (
-                                      <span className={`text-[9px] px-1.5 py-0.5 rounded-md font-bold leading-none shrink-0 ${
+                                      <span className={`text-[9.5px] px-1.5 py-0.5 rounded-md font-black leading-none ${
                                         isConsumed
                                           ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'
                                           : 'bg-amber-500/15 text-amber-600 dark:text-amber-400'
@@ -203,73 +208,81 @@ export default function CaloriesLogSection({
                                   </div>
                                 </div>
 
-                                {/* Calories Pill */}
-                                <div className="px-2 py-0.5 rounded-xl bg-[var(--surface)] border border-black/5 dark:border-white/5 font-mono text-xs font-black text-[var(--label)] shadow-2xs shrink-0 whitespace-nowrap">
-                                  {toFaNum(item.kcal)} <span className="text-[9px] font-normal text-[var(--label-2)]">کالری</span>
+                                <div className="text-left shrink-0 font-mono leading-none">
+                                  <div className="text-[15px] font-black text-[var(--label)]">{toFaNum(item.kcal)}</div>
+                                  <div className="text-[10px] font-bold text-[var(--label-2)] mt-1">کالری</div>
                                 </div>
                               </div>
 
-                              {/* Bottom Row: Amount / Macros (right) & Actions: Edit / Delete (left) */}
-                              <div className="flex items-center justify-between gap-2 pt-1.5 border-t border-black/5 dark:border-white/5 text-[10.5px] text-[var(--label-2)]">
-                                <div className="flex items-center gap-1.5 min-w-0 flex-1 flex-wrap">
-                                  <span className="font-bold text-emerald-600 dark:text-emerald-400 shrink-0">
-                                    {toFaNum(item.amount)} {unitObj.labelFa || item.unitFa || 'واحد'} ({toFaNum(item.grams || 100)} گرم)
-                                  </span>
-                                  <span>•</span>
-                                  <span className="flex items-center gap-1 font-mono text-[9.5px] font-bold shrink-0">
-                                    <span className="text-sky-500">P:{toFaNum(Math.round(item.protein || 0))}</span>
-                                    <span className="text-amber-500">C:{toFaNum(Math.round(item.carbs || 0))}</span>
-                                    <span className="text-purple-500">F:{toFaNum(Math.round(item.fat || 0))}</span>
-                                  </span>
-                                </div>
+                              {/* Macros */}
+                              <div className="flex items-center gap-1.5 flex-wrap px-3 pb-3">
+                                <span className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-sky-500/10 text-sky-600 dark:text-sky-400 text-[10.5px] font-black">
+                                  پروتئین <span className="font-mono">{toFaNum(Math.round(item.protein || 0))}</span>
+                                </span>
+                                <span className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-amber-500/10 text-amber-600 dark:text-amber-400 text-[10.5px] font-black">
+                                  کربو <span className="font-mono">{toFaNum(Math.round(item.carbs || 0))}</span>
+                                </span>
+                                <span className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-purple-500/10 text-purple-600 dark:text-purple-400 text-[10.5px] font-black">
+                                  چربی <span className="font-mono">{toFaNum(Math.round(item.fat || 0))}</span>
+                                </span>
+                              </div>
 
-                                <div className="flex items-center gap-1 shrink-0">
-                                  <button
-                                    type="button"
-                                    onClick={() => onEditFood(slotKey, item)}
-                                    className="w-7 h-7 rounded-lg text-[var(--label-2)] hover:text-[var(--label)] hover:bg-[var(--surface)] flex items-center justify-center transition-colors cursor-pointer"
-                                    title="ویرایش سهم"
-                                    aria-label="ویرایش سهم"
-                                  >
-                                    <Icon name="pencil" size={12} />
-                                  </button>
-
-                                  <button
-                                    type="button"
-                                    onClick={() => onDeleteFood(slotKey, item.id)}
-                                    className="w-7 h-7 rounded-lg text-[var(--label-2)] hover:text-rose-500 hover:bg-rose-500/10 flex items-center justify-center transition-colors cursor-pointer"
-                                    title="حذف غذا"
-                                    aria-label="حذف غذا"
-                                  >
-                                    <Icon name="trash" size={12} />
-                                  </button>
-                                </div>
+                              {/* Actions: consumed toggle + edit (delete lives inside the edit sheet) */}
+                              {/* Actions: low-emphasis consumed toggle + edit (delete lives inside the edit sheet) */}
+                              <div className="flex items-center gap-1.5 px-3 py-1.5 border-t border-black/5 dark:border-white/5">
+                                <button
+                                  type="button"
+                                  onClick={() => onToggleConsumed?.(slotKey, item.id)}
+                                  className={`flex-1 min-w-0 h-8 rounded-lg flex items-center justify-center gap-1.5 text-[11.5px] font-bold transition-colors cursor-pointer active:scale-[0.98] ${
+                                    isConsumed
+                                      ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/15'
+                                      : 'text-[var(--label-2)] hover:bg-black/5 dark:hover:bg-white/5 hover:text-emerald-600'
+                                  }`}
+                                  title={isConsumed ? 'میل شده (برای لغو مصرف کلیک کنید)' : 'تیک زدن مصرف این غذا'}
+                                  aria-pressed={isConsumed}
+                                >
+                                  <Icon name="check" size={13} className={isConsumed ? 'stroke-[3]' : ''} />
+                                  <span>{isConsumed ? 'میل شد' : 'هنوز نخورده‌ام'}</span>
+                                </button>
+                                <span className="w-px h-4 bg-black/10 dark:bg-white/10 shrink-0" aria-hidden />
+                                <button
+                                  type="button"
+                                  onClick={() => onEditFood(slotKey, item)}
+                                  className="h-8 px-3 rounded-lg text-[var(--label-2)] hover:bg-black/5 dark:hover:bg-white/5 hover:text-[var(--label)] flex items-center justify-center gap-1.5 text-[11.5px] font-bold transition-colors cursor-pointer shrink-0"
+                                  title="ویرایش یا حذف"
+                                  aria-label="ویرایش یا حذف"
+                                >
+                                  <Icon name="pencil" size={12} />
+                                  <span>ویرایش</span>
+                                </button>
                               </div>
                             </div>
                           )
                         })}
 
-                        {/* Add more button */}
-                        <div className="grid grid-cols-2 gap-2 mt-2">
-                          <button
-                            type="button"
-                            onClick={() => onScanFood?.(slotKey)}
-                            className="py-2.5 px-2 rounded-2xl border border-emerald-500/25 bg-emerald-500/5 hover:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 text-xs font-black flex items-center justify-center gap-1.5 transition-all cursor-pointer whitespace-nowrap"
-                          >
-                            <Icon name="camera" size={13} />
-                            <span>اسکن با دوربین</span>
-                            <span className="text-[9px] font-black px-1.5 py-0.2 rounded-md bg-amber-400 text-amber-950 font-sans shrink-0">
-                              به‌زودی
-                            </span>
-                          </button>
-
+                        {/* Add actions */}
+                        <div className="grid grid-cols-2 gap-2 pt-1">
                           <button
                             type="button"
                             onClick={() => onAddFood(slotKey)}
-                            className="py-2.5 px-2 rounded-2xl border border-dashed border-black/10 dark:border-white/10 hover:border-[var(--label-2)] text-[var(--label-2)] hover:text-[var(--label)] text-xs font-black flex items-center justify-center gap-1.5 transition-all cursor-pointer whitespace-nowrap"
+                            className="py-3 px-2 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-black flex items-center justify-center gap-1.5 transition-all cursor-pointer whitespace-nowrap active:scale-[0.98]"
                           >
-                            <Icon name="plus" size={13} />
+                            <Icon name="plus" size={14} />
                             <span>افزودن دستی</span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => onScanFood?.(slotKey)}
+                            className="py-2 px-2.5 rounded-2xl border border-black/10 dark:border-white/10 bg-[var(--surface-2)] hover:bg-[var(--surface-3)] flex items-center justify-center gap-2 transition-all cursor-pointer active:scale-[0.98]"
+                            aria-label="اسکن با دوربین (به‌زودی)"
+                          >
+                            <span className="w-8 h-8 rounded-xl bg-[var(--surface)] border border-black/5 dark:border-white/10 text-[var(--label-2)] flex items-center justify-center shrink-0">
+                              <Icon name="camera" size={15} />
+                            </span>
+                            <span className="min-w-0 text-start leading-tight">
+                              <span className="block text-xs font-black text-[var(--label)] whitespace-nowrap">اسکن با دوربین</span>
+                              <span className="block text-[10.5px] font-bold text-amber-600 dark:text-amber-400 mt-0.5">به‌زودی</span>
+                            </span>
                           </button>
                         </div>
                       </div>

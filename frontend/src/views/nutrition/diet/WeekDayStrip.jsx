@@ -1,40 +1,30 @@
-import { WEEK_DAYS_FA, getDayRegimen } from '@domains/nutrition/lib/diet/diet-service.js'
-import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
+import DateStrip from '@shared/ui/DateStrip.jsx'
+import { getDayRegimen, getPersianDayIndex } from '@domains/nutrition/lib/diet/diet-service.js'
 
-export function WeekDayStrip({ plan, selectedDayIdx, currentDayIdx, onSelectDay }) {
+export function WeekDayStrip({ plan, S, selectedIso, onSelectIso, isFa = true }) {
   return (
     <div className="mb-4">
-      <label className="block text-xs font-bold text-[var(--label)] mb-2">روزهای هفته:</label>
-      <div className="grid grid-cols-7 gap-1.5">
-        {WEEK_DAYS_FA.map(day => {
-          const isSelected = selectedDayIdx === day.idx
-          const isToday = currentDayIdx === day.idx
-          const dayData = getDayRegimen(plan, day.idx)
-
+      <DateStrip
+        selectedIso={selectedIso}
+        onSelectIso={onSelectIso}
+        S={S}
+        tone="emerald"
+        icon="calendar"
+        title={isFa ? 'برنامهٔ روزانه' : 'Daily meal plan'}
+        showBiofeedback={false}
+        disableFutureDates={false}
+        renderDayIndicator={day => {
+          const dayIdx = getPersianDayIndex(day.iso)
+          const data = getDayRegimen(plan, dayIdx)
+          const hasMeals = Object.values(data?.meals || {}).some(items => Array.isArray(items) && items.length)
+          if (!hasMeals) return <span className="h-1.5 w-1.5" />
           return (
-            <button
-              key={day.idx}
-              type="button"
-              onClick={() => onSelectDay(day.idx)}
-              className={`flex flex-col items-center py-2.5 px-1 rounded-2xl transition-all cursor-pointer border ${
-                isSelected
-                  ? 'bg-emerald-600 text-white border-emerald-600 shadow-md scale-[1.02]'
-                  : isToday
-                  ? 'bg-[var(--surface-2)] text-[var(--label)] border-emerald-500/40'
-                  : 'bg-[var(--surface-1)] text-[var(--label-2)] border-black/5 dark:border-white/5 hover:bg-[var(--surface-2)]'
-              }`}
-            >
-              <span className="text-[11px] font-bold">{day.name.slice(0, 3)}</span>
-              <span className="text-[12px] font-mono font-black mt-1">
-                {toPersianDigits(Math.round((dayData?.targetKcal || 0) / 100) * 100 || 0)}
-              </span>
-              <span className="text-[9px] opacity-75 mt-0.5">
-                {dayData?.isRestDay ? 'استراحت' : 'تمرینی'}
-              </span>
-            </button>
+            <span
+              className={`h-1.5 w-1.5 rounded-full ${day.isSelected ? 'bg-white' : 'bg-emerald-500'}`}
+            />
           )
-        })}
-      </div>
+        }}
+      />
     </div>
   )
 }

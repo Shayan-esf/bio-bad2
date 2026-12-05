@@ -16,7 +16,20 @@ export function initialGlp1State() {
     protocol: {
       drugId: 'semaglutide',
       brandName: 'Ozempic',
+      customDrugName: '',
+      courseTitle: '',
+      courseStartDate: null,
+      startWeightKg: null,
+      targetWeightKg: null,
+      prescriberNote: '',
       currentDoseMg: 0.5,
+      targetDoseMg: null,
+      courseWeeks: null,
+      penDosesTotal: null,
+      penDosesRemaining: null,
+      titrationPlan: [],
+      dailyFiberGoalG: 25,
+      weeklyStrengthGoal: 3,
       scheduleDayOfWeek: 5,
       reminderTime: '10:00',
       reminderEnabled: true,
@@ -26,6 +39,7 @@ export function initialGlp1State() {
     injections: [],
     mealLogs: [],
     symptoms: [],
+    archivedCourses: [],
   }
 }
 
@@ -46,17 +60,60 @@ export function addGlp1Injection(state = initialGlp1State(), injection) {
     && (!shot.drugId || shot.drugId === newInj.drugId)
     && ((injection.plannedFor && shot.plannedFor === injection.plannedFor)
       || Math.floor(Date.parse(shot.date) / 60000) === Math.floor(Date.parse(newInj.date) / 60000)))) return state
+  const isEdit = Boolean(injection.id && existingInjections.some(shot => shot.id === injection.id))
   const others = existingInjections.filter(shot => !injection.id || shot.id !== injection.id)
   const isMostRecent = !others.some(shot => new Date(shot.date) > new Date(newInj.date))
+  const prevRemaining = state?.protocol?.penDosesRemaining
+  const nextRemaining = !isEdit && Number.isFinite(Number(prevRemaining)) && Number(prevRemaining) > 0
+    ? Math.max(0, Number(prevRemaining) - 1)
+    : prevRemaining
 
   return {
     ...state,
-    protocol: isMostRecent ? {
+    protocol: {
       ...(state.protocol || {}),
-      lastSite: newInj.site,
-      ...(!state.protocol?.scheduleStart && { currentDoseMg: newInj.doseMg, drugId: newInj.drugId }),
-    } : state.protocol,
+      ...(nextRemaining !== undefined ? { penDosesRemaining: nextRemaining } : {}),
+      ...(isMostRecent ? {
+        lastSite: newInj.site,
+        ...(!state.protocol?.scheduleStart && { currentDoseMg: newInj.doseMg, drugId: newInj.drugId }),
+      } : {}),
+    },
     injections: [newInj, ...others],
+  }
+}
+
+export function archiveGlp1Course(state = initialGlp1State(), summary = {}) {
+  const prevProtocol = state?.protocol || initialGlp1State().protocol
+  const prevInjections = Array.isArray(state?.injections) ? state.injections : []
+  const archivedEntry = {
+    id: `course_${Date.now()}`,
+    archivedAt: new Date().toISOString(),
+    courseTitle: prevProtocol.courseTitle || summary.courseTitle || 'دوره تکمیل‌شده',
+    drugId: prevProtocol.drugId || 'semaglutide',
+    drugName: prevProtocol.customDrugName || summary.displayDrugName || prevProtocol.brandName || 'GLP-1',
+    courseWeeks: prevProtocol.courseWeeks || null,
+    startDate: prevProtocol.courseStartDate || prevInjections.at(-1)?.date || null,
+    totalShots: prevInjections.length,
+    lastDoseMg: prevProtocol.currentDoseMg || null,
+    weightDelta: summary.weightDelta ?? null,
+    injections: prevInjections,
+  }
+  const existingArchived = Array.isArray(state?.archivedCourses) ? state.archivedCourses : []
+
+  return {
+    ...state,
+    protocol: {
+      ...initialGlp1State().protocol,
+      drugId: prevProtocol.drugId || 'semaglutide',
+      brandName: prevProtocol.brandName || 'Ozempic',
+      preferredSites: prevProtocol.preferredSites || initialGlp1State().protocol.preferredSites,
+      dailyFiberGoalG: prevProtocol.dailyFiberGoalG ?? 25,
+      weeklyStrengthGoal: prevProtocol.weeklyStrengthGoal ?? 3,
+      scheduleStart: null,
+      reminderEnabled: false,
+    },
+    injections: [],
+    archivedCourses: [archivedEntry, ...existingArchived],
   }
 }
 

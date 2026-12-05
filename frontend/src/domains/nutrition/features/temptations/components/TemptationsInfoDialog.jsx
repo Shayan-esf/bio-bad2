@@ -31,35 +31,42 @@ export default function TemptationsInfoDialog({ isOpen, onClose }) {
           initial={{ opacity: 0, scale: 0.95, y: 10 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.95, y: 10 }}
-          className="relative z-10 w-full max-w-md overflow-hidden rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xl dark:border-white/10 dark:bg-slate-900 sm:p-6"
+          className="relative z-10 w-full max-w-md overflow-hidden rounded-3xl border border-emerald-500/20 bg-[var(--surface-1)] p-5 shadow-xl sm:p-6"
+          dir="rtl"
         >
           {/* Header */}
-          <div className="mb-4 flex items-center justify-between border-b border-slate-100 pb-3 dark:border-white/10">
-            <div className="flex items-center gap-2.5">
-              <CardIcon name="shieldCheck" tone="teal" size="sm" />
-              <h3 className="text-base font-black text-slate-800 dark:text-slate-100 sm:text-lg">
-                این ماژول چیست؟
-              </h3>
+          <div className="mb-4 flex items-center justify-between gap-3 border-b border-[var(--sep)] pb-3">
+            <div className="flex items-center gap-3 min-w-0">
+              <CardIcon name="shieldCheck" tone="emerald" size="md" />
+              <div className="min-w-0">
+                <h3 className="m-0 text-[15px] font-black text-[var(--label)] leading-snug">
+                  این ماژول چیست؟
+                </h3>
+                <p className="m-0 mt-0.5 text-[11.5px] font-medium text-[var(--label-3)]">
+                  مدیریت هوس‌های غذایی و پیشگیری از پرخوری
+                </p>
+              </div>
             </div>
             <button
               type="button"
               onClick={onClose}
-              className="grid h-8 w-8 place-items-center rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-600 dark:hover:bg-white/5 dark:hover:text-slate-200"
+              aria-label="بستن"
+              className="grid h-8 w-8 cursor-pointer place-items-center rounded-xl bg-[var(--surface-2)] text-[var(--label-2)] transition-colors hover:text-[var(--label)]"
             >
-              <Icon name="x" size={18} />
+              <Icon name="x" size={16} />
             </button>
           </div>
 
           {/* Body */}
-          <div className="space-y-3.5 text-xs font-normal leading-relaxed text-slate-600 dark:text-slate-300 sm:text-sm">
-            <p className="font-semibold text-slate-800 dark:text-slate-100">
+          <div className="space-y-3 text-xs font-normal leading-relaxed text-[var(--label-2)] sm:text-sm">
+            <p className="m-0 font-bold text-[var(--label)]">
               کمک به مدیریت انتخاب‌های غذایی وسوسه‌انگیز بدون رها کردن کل مسیر.
             </p>
-            <p>
+            <p className="m-0">
               هر بار که در برابر وسوسه‌های غذایی «نه» می‌گویید، یک ثبت انجام دهید. محدودیتی در تعداد ثبت‌های روزانه ندارید؛ با این حال مجموع امتیاز قابل دریافت از این ماژول در هر روز حداکثر ۶۰ امتیاز است.
             </p>
-            <div className="rounded-xl border border-teal-500/20 bg-teal-50/60 p-3 dark:bg-teal-950/20">
-              <p className="text-[11px] font-bold text-teal-800 dark:text-teal-200">
+            <div className="rounded-2xl border border-emerald-500/20 bg-emerald-500/10 p-3">
+              <p className="m-0 text-[11.5px] font-bold leading-6 text-emerald-800 dark:text-emerald-200">
                 • سقف امتیاز روزانه: ۶۰ امتیاز (هر ثبت مقاومت ۱۵ امتیاز)
                 <br />
                 • این اطلاعات برای ارزیابی روند و همراهی مربی در پرونده رژیم شما نیز نمایش داده می‌شود.
@@ -72,7 +79,7 @@ export default function TemptationsInfoDialog({ isOpen, onClose }) {
             <button
               type="button"
               onClick={onClose}
-              className="w-full cursor-pointer rounded-xl bg-teal-600 py-2.5 text-sm font-bold text-white transition-colors hover:bg-teal-700 active:scale-[0.98]"
+              className="w-full cursor-pointer rounded-2xl bg-emerald-600 py-3 text-xs font-black text-white shadow-sm shadow-emerald-600/20 transition-colors hover:bg-emerald-700 active:scale-[0.98]"
             >
               متوجه شدم
             </button>

@@ -105,7 +105,7 @@ export default function CaloriesTrendCard({ goal = 2000, days: propDays, goals: 
                 : 'text-[var(--label-2)] hover:text-[var(--label)]'
             }`}
           >
-            ۳ ماه
+            فصل
           </button>
         </div>
       </div>

@@ -1,7 +1,9 @@
 import React, { useState, useMemo } from 'react'
 import { useStore } from '@store/core/useStore.js'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
-import { todayISO } from '@shared/lib/i18n/format.js'
+import { todayISO, startOfWeek, isoOf, weekStartOf } from '@shared/lib/i18n/format.js'
+import { best1RM, formulaOf } from '@domains/workout/lib/progression/onerm.js'
+import { latestMeasurement } from '@domains/workout/lib/history/measurements.js'
 import {
   calculateGoalProgress,
   calculateDailyHabitsProgress,
@@ -14,10 +16,11 @@ import Icon from '@shared/ui/Icon.jsx'
 export default function GoalProximityOverview({ onSelectTab }) {
   const S = useStore(s => s.S)
   const today = todayISO()
-  const [expanded, setExpanded] = useState(true)
+  const [expanded, setExpanded] = useState(false)
+  const safeS = useMemo(() => Array.isArray(S?.bodyweight) ? S : { ...(S || {}), bodyweight: [] }, [S])
 
   // 1. Weight Goal (North Star)
-  const weightProgress = useMemo(() => calculateGoalProgress(S), [S])
+  const weightProgress = useMemo(() => calculateGoalProgress(safeS), [safeS])
   const {
     hasGoal: hasWeightGoal,
     curW,
@@ -38,20 +41,12 @@ export default function GoalProximityOverview({ onSelectTab }) {
   const targetWorkoutDays = Number(S?.goals?.habits?.workoutDaysPerWeek) || Number(S?.profile?.workoutDaysPerWeek) || 4
   const workoutsThisWeek = useMemo(() => {
     const workouts = Array.isArray(S?.workouts) ? S.workouts : []
-    const now = new Date()
-    const day = now.getDay()
-    // Week starts on Saturday (index 6) in Persian calendar
-    const offset = (day + 1) % 7
-    const start = new Date(now)
-    start.setDate(now.getDate() - offset)
-    start.setHours(0, 0, 0, 0)
-    const startIso = start.toISOString().slice(0, 10)
-    const todayStr = now.toISOString().slice(0, 10)
-    return workouts.filter(w => {
+    const startIso = isoOf(startOfWeek(today, weekStartOf(safeS)))
+    return new Set(workouts.map(w => {
       const d = w?.d || w?.date
-      return d && d >= startIso && d <= todayStr
-    }).length
-  }, [S?.workouts])
+      return d && d >= startIso && d <= today ? d : null
+    }).filter(Boolean)).size
+  }, [S?.workouts, safeS, today])
   const workoutPct = Math.min(100, Math.round((workoutsThisWeek / Math.max(1, targetWorkoutDays)) * 100))
 
   // 4. Strength 1RM Targets Progress (if defined)
@@ -60,13 +55,13 @@ export default function GoalProximityOverview({ onSelectTab }) {
     const items = []
     Object.entries(strengthTargets).forEach(([key, info]) => {
       if (info?.targetKg && Number(info.targetKg) > 0) {
-        const curKg = Number(info?.currentKg) || 0
+        const curKg = info?.exerciseId ? Number(best1RM(safeS, info.exerciseId, formulaOf(safeS))?.est) || 0 : 0
         const prog = calculate1RMProgress(curKg, info.targetKg)
         items.push({ key, label: info.labelFa || key, ...prog })
       }
     })
     return items
-  }, [strengthTargets])
+  }, [strengthTargets, safeS])
   const strengthAvgPct = strengthProgressItems.length > 0
     ? Math.round(strengthProgressItems.reduce((acc, it) => acc + (it.pct || 0), 0) / strengthProgressItems.length)
     : null
@@ -74,13 +69,13 @@ export default function GoalProximityOverview({ onSelectTab }) {
   // 5. Body Measurements / BFP Progress (if defined)
   const measurementTargets = S?.goals?.measurements?.targets || {}
   const targetBfp = S?.goals?.measurements?.targetBfp
-  const curBfp = S?.profile?.bodyMeasurements?.bodyFatPct
+  const curBfp = latestMeasurement(safeS, 'bodyFat')?.value ?? S?.profile?.bodyMeasurements?.bodyFatPct
   const bfpProg = targetBfp && curBfp ? calculateMeasurementProgress(curBfp, targetBfp, true) : null
 
   // Compute Overall Proximity Score
   const activeScores = []
   if (hasWeightGoal) activeScores.push(weightPct)
-  if (workoutPct != null) activeScores.push(workoutPct)
+  if (S?.goals?.habits?.workoutDaysPerWeek > 0) activeScores.push(workoutPct)
   if (calPillar?.pct != null) activeScores.push(calPillar.pct)
   if (proteinPillar?.pct != null) activeScores.push(proteinPillar.pct)
   if (waterPillar?.pct != null) activeScores.push(waterPillar.pct)
@@ -166,8 +161,8 @@ export default function GoalProximityOverview({ onSelectTab }) {
               {/* Progress Bar */}
               <div className="h-1.5 w-full rounded-full overflow-hidden bg-black/[0.06] dark:bg-white/10">
                 <div
-                  className="h-full rounded-full bg-gradient-to-l from-blue-500 to-orange-500 transition-all duration-500"
-                  style={{ width: `${Math.max(3, Math.min(100, weightPct))}%` }}
+                  className="h-full rounded-full bg-gradient-to-l from-blue-500 to-blue-700 transition-all duration-500"
+                  style={{ width: `${Math.max(0, Math.min(100, weightPct))}%` }}
                 />
               </div>
 
@@ -209,7 +204,7 @@ export default function GoalProximityOverview({ onSelectTab }) {
               <div className="h-1.5 w-full rounded-full overflow-hidden bg-black/[0.06] dark:bg-white/10">
                 <div
                   className="h-full rounded-full bg-gradient-to-l from-blue-500 to-blue-500 transition-all duration-500"
-                  style={{ width: `${Math.max(3, Math.min(100, workoutPct))}%` }}
+                  style={{ width: `${Math.max(0, Math.min(100, workoutPct))}%` }}
                 />
               </div>
 
@@ -248,8 +243,8 @@ export default function GoalProximityOverview({ onSelectTab }) {
 
               <div className="h-1.5 w-full rounded-full overflow-hidden bg-black/[0.06] dark:bg-white/10">
                 <div
-                  className="h-full rounded-full bg-gradient-to-l from-blue-500 to-yellow-500 transition-all duration-500"
-                  style={{ width: `${Math.max(3, Math.min(100, calPillar?.pct || 0))}%` }}
+                  className="h-full rounded-full bg-gradient-to-l from-blue-500 to-blue-700 transition-all duration-500"
+                  style={{ width: `${Math.max(0, Math.min(100, calPillar?.pct || 0))}%` }}
                 />
               </div>
 
@@ -265,14 +260,14 @@ export default function GoalProximityOverview({ onSelectTab }) {
               onClick={() => onSelectTab?.('habits')}
               role="button"
               tabIndex={0}
-              className="p-2.5 rounded-xl bg-[var(--surface)] border border-black/5 dark:border-white/5 flex flex-col gap-1.5 cursor-pointer active:scale-[0.99] hover:border-emerald-500/30 transition-all"
+              className="p-2.5 rounded-xl bg-[var(--surface)] border border-black/5 dark:border-white/5 flex flex-col gap-1.5 cursor-pointer active:scale-[0.99] hover:border-blue-500/30 transition-all"
             >
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-1.5 text-xs font-bold text-[var(--label)]">
-                  <Icon name="utensils" size={13} className="text-emerald-500 shrink-0" />
+                  <Icon name="utensils" size={13} className="text-blue-500 shrink-0" />
                   <span>پروتئین روزانه</span>
                 </div>
-                <span className="text-[11px] font-black text-emerald-600 dark:text-emerald-400 tabular-nums">
+                <span className="text-[11px] font-black text-blue-600 dark:text-blue-400 tabular-nums">
                   {toPersianDigits(proteinPillar?.pct || 0)}٪
                 </span>
               </div>
@@ -288,8 +283,8 @@ export default function GoalProximityOverview({ onSelectTab }) {
 
               <div className="h-1.5 w-full rounded-full overflow-hidden bg-black/[0.06] dark:bg-white/10">
                 <div
-                  className="h-full rounded-full bg-gradient-to-l from-emerald-500 to-teal-500 transition-all duration-500"
-                  style={{ width: `${Math.max(3, Math.min(100, proteinPillar?.pct || 0))}%` }}
+                  className="h-full rounded-full bg-gradient-to-l from-blue-500 to-blue-700 transition-all duration-500"
+                  style={{ width: `${Math.max(0, Math.min(100, proteinPillar?.pct || 0))}%` }}
                 />
               </div>
 
@@ -329,7 +324,7 @@ export default function GoalProximityOverview({ onSelectTab }) {
               <div className="h-1.5 w-full rounded-full overflow-hidden bg-black/[0.06] dark:bg-white/10">
                 <div
                   className="h-full rounded-full bg-gradient-to-l from-blue-500 to-blue-600 transition-all duration-500"
-                  style={{ width: `${Math.max(3, Math.min(100, waterPillar?.pct || 0))}%` }}
+                  style={{ width: `${Math.max(0, Math.min(100, waterPillar?.pct || 0))}%` }}
                 />
               </div>
 
@@ -369,8 +364,8 @@ export default function GoalProximityOverview({ onSelectTab }) {
 
                 <div className="h-1.5 w-full rounded-full overflow-hidden bg-black/[0.06] dark:bg-white/10">
                   <div
-                    className="h-full rounded-full bg-gradient-to-l from-blue-500 to-cyan-500 transition-all duration-500"
-                    style={{ width: `${Math.max(3, Math.min(100, strengthAvgPct))}%` }}
+                  className="h-full rounded-full bg-gradient-to-l from-blue-500 to-blue-700 transition-all duration-500"
+                    style={{ width: `${Math.max(0, Math.min(100, strengthAvgPct))}%` }}
                   />
                 </div>
 
@@ -383,14 +378,14 @@ export default function GoalProximityOverview({ onSelectTab }) {
                 onClick={() => onSelectTab?.('measurements')}
                 role="button"
                 tabIndex={0}
-                className="p-2.5 rounded-xl bg-[var(--surface)] border border-black/5 dark:border-white/5 flex flex-col gap-1.5 cursor-pointer active:scale-[0.99] hover:border-emerald-500/30 transition-all"
+                className="p-2.5 rounded-xl bg-[var(--surface)] border border-black/5 dark:border-white/5 flex flex-col gap-1.5 cursor-pointer active:scale-[0.99] hover:border-blue-500/30 transition-all"
               >
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-1.5 text-xs font-bold text-[var(--label)]">
-                    <Icon name="ruler" size={13} className="text-emerald-500 shrink-0" />
+                    <Icon name="ruler" size={13} className="text-blue-500 shrink-0" />
                     <span>چربی بدن (BFP)</span>
                   </div>
-                  <span className="text-[11px] font-black text-emerald-600 dark:text-emerald-400 tabular-nums">
+                  <span className="text-[11px] font-black text-blue-600 dark:text-blue-400 tabular-nums">
                     {toPersianDigits(bfpProg.pct)}٪
                   </span>
                 </div>
@@ -402,8 +397,8 @@ export default function GoalProximityOverview({ onSelectTab }) {
 
                 <div className="h-1.5 w-full rounded-full overflow-hidden bg-black/[0.06] dark:bg-white/10">
                   <div
-                    className="h-full rounded-full bg-gradient-to-l from-emerald-500 to-teal-500 transition-all duration-500"
-                    style={{ width: `${Math.max(3, Math.min(100, bfpProg.pct))}%` }}
+                    className="h-full rounded-full bg-gradient-to-l from-blue-500 to-blue-700 transition-all duration-500"
+                    style={{ width: `${Math.max(0, Math.min(100, bfpProg.pct))}%` }}
                   />
                 </div>
 

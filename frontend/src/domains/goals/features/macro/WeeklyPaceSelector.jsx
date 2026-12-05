@@ -41,12 +41,12 @@ export default function WeeklyPaceSelector({
               onClick={() => onSelectPace(p.value)}
               className={`p-2.5 rounded-2xl border text-center transition-all cursor-pointer relative ${
                 sel
-                  ? 'bg-amber-500/10 border-amber-500/50 text-amber-700 dark:text-amber-300 ring-1 ring-amber-500/30'
+                  ? 'bg-blue-500/10 border-blue-500/50 text-blue-800 dark:text-blue-200 ring-1 ring-blue-500/20'
                   : 'bg-[var(--surface-sunken)] border-transparent text-[var(--label-2)] hover:bg-black/5 dark:hover:bg-white/5'
               }`}
             >
               {p.badge && (
-                <span className="absolute -top-1.5 inset-x-0 mx-auto w-fit text-[9px] font-black px-1.5 py-0.2 rounded-full bg-amber-500 text-white shadow-xs">
+                <span className="absolute -top-1.5 inset-x-0 mx-auto w-fit text-[9px] font-black px-1.5 py-0.2 rounded-full bg-blue-600 text-white shadow-xs">
                   {p.badge}
                 </span>
               )}
@@ -63,7 +63,7 @@ export default function WeeklyPaceSelector({
       {eta.weeks > 0 && (
         <div className="p-3 rounded-2xl bg-[var(--surface-sunken)] border border-black/5 dark:border-white/5 flex items-center justify-between gap-2 text-xs">
           <div className="flex items-center gap-1.5 text-[var(--label-2)]">
-            <Icon name="sparkles" size={13} className="text-amber-500 shrink-0" />
+            <Icon name="sparkles" size={13} className="text-blue-500 shrink-0" />
             <span>{caloric.label}</span>
           </div>
 

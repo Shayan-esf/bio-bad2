@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import PageHeader from '@shared/ui/PageHeader.jsx'
+import PageInfoDialog from '@shared/ui/PageInfoDialog.jsx'
+import { ShareCardStudio, useShareCard } from '@shared/ui/share/index.js'
 import { api } from '@shared/api/api.js'
 import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import { useStore } from '@store/core/useStore.js'
@@ -47,6 +49,8 @@ function StravaDashboard() {
   const [selected, setSelected] = useState(null)
   const [detail, setDetail] = useState(null)
   const [detailError, setDetailError] = useState('')
+  const [showInfoDialog, setShowInfoDialog] = useState(false)
+  const share = useShareCard()
   const errorText = code => {
     const text = messages[code]
     return text ? copy(...text) : copy('دریافت اطلاعات Strava ممکن نشد. دوباره تلاش کنید.', 'Could not load Strava data. Try again.')
@@ -143,9 +147,44 @@ function StravaDashboard() {
     ascent: sum.ascent + (item.total_elevation_gain || 0),
   }), { distance: 0, minutes: 0, ascent: 0 }), [filtered])
 
+  const buildStravaShareCard = () => ({
+    kind: 'strava',
+    scope: 'strava',
+    statKey: 'strava',
+    isFa,
+    themeId: 'ember',
+    eyebrow: 'Strava × BioPad',
+    title: copy('خلاصهٔ فعالیت‌های استراوا', 'Strava Activities Summary'),
+    subtitle: connected ? copy('همگام‌شده با حساب استراوا', 'Synced with Strava') : copy('فعالیت‌ها و مسیرهای ورزشی', 'Activities and routes'),
+    hero: {
+      label: copy('مسافت کل بارگذاری‌شده', 'Total distance'),
+      value: filtered.length ? format(totals.distance / 1000) : '0',
+      unit: copy('کیلومتر', 'km'),
+      caption: copy(`${format(filtered.length)} فعالیت ثبت‌شده`, `${filtered.length} activities loaded`),
+      trend: filtered.length > 0 ? 'up' : 'flat',
+    },
+    metrics: [
+      { label: copy('زمان حرکت', 'Moving time'), value: filtered.length ? format(totals.minutes) : '—', sub: copy('دقیقه', 'min'), tone: 'accent' },
+      { label: copy('صعود کل', 'Elevation'), value: filtered.length ? format(totals.ascent) : '—', sub: copy('متر', 'm'), tone: 'info' },
+      { label: copy('فعالیت‌ها', 'Activities'), value: format(filtered.length), sub: copy('جلسه', 'sessions'), tone: 'success' },
+    ],
+    quote: copy('هر کیلومتر ثبت‌شده، استقامت هوازی و آمادگی قلبی را یک پله جلوتر می‌برد.', 'Every logged kilometer builds lasting aerobic endurance.'),
+    hashtags: isFa ? ['#استراوا', '#دویدن', '#بیوپاد'] : ['#Strava', '#BioPad'],
+  })
+
   return (
     <main className="narrow space-y-4 pb-24">
-      <PageHeader title="Strava" sub={copy('فعالیت‌ها و مسیرهای ورزشی', 'Activities and routes')} icon="activity" iconColor="blue" backTo="/addons/strava" />
+      <PageHeader
+        title="Strava"
+        sub={copy('فعالیت‌ها و مسیرهای ورزشی', 'Activities and routes')}
+        icon="activity"
+        iconColor="blue"
+        backTo="/addons/strava"
+        onInfo={() => setShowInfoDialog(true)}
+        infoTitle={copy('راهنمای اتصال و همگام‌سازی Strava', 'Strava sync guide')}
+        onShare={() => share.open(buildStravaShareCard())}
+        shareTitle={copy('اشتراک‌گذاری خلاصه فعالیت‌های Strava', 'Share Strava summary')}
+      />
       <section className="card blue space-y-3 p-4">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
@@ -201,6 +240,41 @@ function StravaDashboard() {
           {hasMore && <button className="btn w-full" disabled={loading} onClick={() => setPage(current => current + 1)}>{copy('فعالیت‌های قدیمی‌تر', 'Older activities')}</button>}
         </section>
       )}
+      <PageInfoDialog
+        isOpen={showInfoDialog}
+        onClose={() => setShowInfoDialog(false)}
+        isFa={isFa}
+        icon="activity"
+        tone="blue"
+        category={copy('همگام‌سازی فعالیت‌ها', 'Activity Sync')}
+        title={copy('راهنمای اتصال Strava به بیوپاد', 'Strava Integration Guide')}
+        bannerTitle={copy('دسترسی امن و فقط‌خواندنی:', 'Secure Read-Only Access:')}
+        bannerText={copy(
+          'با اتصال حساب Strava، فعالیت‌های هوازی، دویدن، دوچرخه‌سواری و مسیرهای شما به‌صورت امن در بیوپاد نمایش داده می‌شوند بدون اینکه تغییری در حساب استراوا ایجاد شود.',
+          'Connect Strava to view your runs, rides, and routes inside BioPad with read-only permissions.'
+        )}
+        pillars={isFa ? [
+          {
+            tone: 'blue',
+            icon: 'activity',
+            tag: 'حریم خصوصی',
+            title: 'نمایش اختصاصی و امکان قطع اتصال آنی',
+            desc: 'داده‌های استراوا فقط برای خود شما نمایش داده می‌شوند و هر زمان بخواهید می‌توانید با یک کلیک اتصال را قطع کنید.',
+            chips: ['فقط‌خواندنی', 'قطع اتصال فوری'],
+          },
+        ] : [
+          {
+            tone: 'blue',
+            icon: 'activity',
+            tag: 'Privacy',
+            title: 'Private view & one-tap disconnect',
+            desc: 'Your Strava activities stay private to your account and can be disconnected at any time.',
+            chips: ['Read-only', 'Instant disconnect'],
+          },
+        ]}
+      />
+
+      <ShareCardStudio {...share.studioProps} />
     </main>
   )
 }

@@ -1,52 +1,140 @@
 import React from 'react'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
-import { TEMPTATION_ITEMS, calcTotalCounts } from '@domains/nutrition/lib/temptations/temptations-model.js'
+import {
+  TEMPTATION_ITEMS,
+  calcTotalCounts,
+  buildWeeklyTemptationTrend,
+  calcTemptationInsights,
+} from '@domains/nutrition/lib/temptations/temptations-model.js'
 
-export default function TemptationsAllTimeStatsCard({ allLogs = [] }) {
+export default function TemptationsAllTimeStatsCard({ allLogs = [], todayIso }) {
   const counts = calcTotalCounts(allLogs)
+  const maxItemCount = Math.max(1, ...TEMPTATION_ITEMS.map(item => counts[item.id] || 0))
+  const weeklyTrend = buildWeeklyTemptationTrend(allLogs, todayIso)
+  const insights = calcTemptationInsights(allLogs)
 
   return (
-    <div className="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-xs transition-colors dark:border-white/10 dark:bg-slate-900/60 sm:p-5">
+    <section
+      className="card emerald rounded-3xl border border-emerald-500/15 bg-[var(--surface-1)] p-4 shadow-sm space-y-4"
+      data-tone="emerald"
+      aria-label="تجربه‌های تاکنون"
+    >
       {/* Header */}
-      <div className="mb-3.5 flex items-center justify-between border-b border-slate-100 pb-2.5 dark:border-white/5">
-        <h2 className="text-base font-black text-slate-800 dark:text-slate-100 sm:text-lg">
+      <div className="flex items-center justify-between gap-2">
+        <h2 className="!m-0 !text-sm !font-black leading-tight text-[var(--label)]">
           تجربه‌های تاکنون
         </h2>
-        <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-bold text-slate-600 dark:bg-white/10 dark:text-slate-300">
-          تعداد کل: {toPersianDigits(counts.totalCount)}
-        </span>
+        <div className="flex items-center gap-1.5">
+          {insights.totalSavedKcal > 0 && (
+            <span className="rounded-full bg-emerald-500/12 px-2.5 py-0.5 text-[10.5px] font-extrabold tabular-nums text-emerald-700 dark:text-emerald-300">
+              {toPersianDigits(insights.totalSavedKcal)} کالری صرفه‌جویی
+            </span>
+          )}
+          <span className="rounded-full bg-emerald-500/12 px-2.5 py-0.5 text-[11px] font-extrabold tabular-nums text-emerald-700 dark:text-emerald-300">
+            تعداد کل: {toPersianDigits(counts.totalCount)}
+          </span>
+        </div>
       </div>
 
+      {/* 7-Day Trend Strip */}
+      {todayIso && (
+        <div className="rounded-2xl border border-emerald-500/15 bg-emerald-500/[0.05] p-3">
+          <div className="mb-2.5 flex items-center justify-between text-[11px]">
+            <span className="font-extrabold text-[var(--label)]">روند ۷ روز اخیر</span>
+            <span className="text-[10.5px] font-semibold text-[var(--label-2)]">امتیاز روزانه از ۶۰</span>
+          </div>
+          <div className="grid grid-cols-7 gap-1.5">
+            {weeklyTrend.map(day => (
+              <div key={day.date} className="flex flex-col items-center gap-1">
+                <div className="flex h-14 w-full items-end justify-center rounded-xl bg-[var(--surface-1)] p-1">
+                  <div
+                    className={`w-full rounded-lg transition-all duration-300 ${
+                      day.score > 0
+                        ? day.isToday
+                          ? 'bg-emerald-600 dark:bg-emerald-400'
+                          : 'bg-emerald-500/65 dark:bg-emerald-500/75'
+                        : 'bg-emerald-500/12'
+                    }`}
+                    style={{ height: `${Math.max(14, day.pct)}%` }}
+                    title={`${toPersianDigits(day.score)} امتیاز`}
+                  />
+                </div>
+                <span className={`text-[10px] font-bold ${day.isToday ? 'text-emerald-700 dark:text-emerald-300' : 'text-[var(--label-3)]'}`}>
+                  {day.label}
+                </span>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Pattern Insights */}
+      {insights.totalResistedCount > 0 && (
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+          {insights.topItem && (
+            <div className="rounded-2xl border border-[var(--sep)] bg-[var(--surface-2)]/70 p-2.5">
+              <span className="block text-[10px] font-semibold text-[var(--label-3)]">بیشترین مقاومت</span>
+              <strong className="mt-1 block truncate text-[11.5px] font-black text-[var(--label)]">
+                {insights.topItem.label}
+              </strong>
+            </div>
+          )}
+          {insights.peakWindowLabel && (
+            <div className="rounded-2xl border border-[var(--sep)] bg-[var(--surface-2)]/70 p-2.5">
+              <span className="block text-[10px] font-semibold text-[var(--label-3)]">ساعت پرچالش</span>
+              <strong className="mt-1 block truncate text-[11.5px] font-black text-[var(--label)]">
+                {insights.peakWindowLabel}
+              </strong>
+            </div>
+          )}
+          {insights.topTrigger && (
+            <div className="col-span-2 rounded-2xl border border-[var(--sep)] bg-[var(--surface-2)]/70 p-2.5 sm:col-span-1">
+              <span className="block text-[10px] font-semibold text-[var(--label-3)]">محرک اصلی</span>
+              <strong className="mt-1 block truncate text-[11.5px] font-black text-[var(--label)]">
+                {insights.topTrigger.label}
+              </strong>
+            </div>
+          )}
+        </div>
+      )}
+
       {/* 2-Column Stats Grid */}
-      <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
+      <div className="grid grid-cols-2 gap-2">
         {TEMPTATION_ITEMS.map(item => {
           const itemCount = counts[item.id] || 0
+          const barPct = itemCount > 0 ? Math.max(12, Math.round((itemCount / maxItemCount) * 100)) : 0
           return (
             <div
               key={item.id}
-              className="flex min-h-18 flex-col justify-between rounded-xl bg-slate-50/80 p-3 transition-colors dark:bg-white/5 sm:p-3.5"
+              className="flex flex-col justify-between rounded-2xl border border-[var(--sep)] bg-[var(--surface-2)]/70 p-3"
             >
-              {/* Item Title */}
-              <div className="flex items-center gap-1.5">
-                <span
-                  className="h-1.5 w-1.5 shrink-0 rounded-full"
-                  style={{ backgroundColor: item.color }}
-                />
-                <span className="text-xs font-semibold text-slate-700 dark:text-slate-300 sm:text-sm">
-                  {item.label}
+              {/* Item Title & Count */}
+              <div className="flex items-start justify-between gap-1.5">
+                <div className="flex min-w-0 items-center gap-1.5">
+                  <span
+                    className="size-1.5 shrink-0 rounded-full"
+                    style={{ backgroundColor: item.color }}
+                  />
+                  <span className="truncate text-[11.5px] font-bold text-[var(--label)]">
+                    {item.label}
+                  </span>
+                </div>
+                <span className="shrink-0 text-sm font-black tabular-nums text-emerald-700 dark:text-emerald-300">
+                  {toPersianDigits(itemCount)}
                 </span>
               </div>
 
-              {/* Item Count */}
-              <div className="mt-2 flex items-baseline justify-end">
-                <span className="text-base font-black text-slate-800 dark:text-slate-100 sm:text-lg">
-                  {toPersianDigits(itemCount)}
-                </span>
+              {/* Relative Bar */}
+              <div className="mt-2.5 h-1.5 overflow-hidden rounded-full bg-emerald-500/12">
+                <div
+                  className="h-full rounded-full bg-emerald-600 transition-all duration-300 dark:bg-emerald-400"
+                  style={{ width: `${barPct}%` }}
+                />
               </div>
             </div>
           )
         })}
       </div>
-    </div>
+    </section>
   )
 }

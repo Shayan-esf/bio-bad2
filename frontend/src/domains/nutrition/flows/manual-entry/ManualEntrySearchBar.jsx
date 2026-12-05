@@ -15,8 +15,8 @@ export default function ManualEntrySearchBar({ searchQuery, setSearchQuery, isLo
           type="text"
           value={searchQuery}
           onChange={e => setSearchQuery(e.target.value)}
-          placeholder="جستجوی غذا (مثلاً: سالاد فصل، قورمه‌سبزی، فیله مرغ...)"
-          className="w-full pl-9 pr-9 py-2.5 rounded-xl sm:rounded-2xl bg-[var(--surface-input)] border border-black/5 dark:border-white/5 focus:border-emerald-500 text-[var(--label)] text-xs font-bold transition-all outline-none"
+          placeholder="جستجوی نام غذا (مثلاً قورمه‌سبزی، فیله مرغ...)"
+          className="w-full rounded-2xl border border-[var(--sep)] bg-[var(--surface-input)] py-2.5 pl-9 pr-9 text-xs font-bold text-[var(--label)] outline-none transition-all focus:border-emerald-500"
         />
         {searchQuery && (
           <button

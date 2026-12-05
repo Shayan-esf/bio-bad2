@@ -1,5 +1,6 @@
 import React from 'react'
 import Icon from '@shared/ui/Icon.jsx'
+import CardIcon from '@shared/ui/CardIcon.jsx'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { useStore } from '@store/core/useStore.js'
 import { useUI } from '@store/ui/useUI.js'
@@ -18,7 +19,7 @@ const TOTAL_QUESTIONS = EATING_PATTERN_QUESTIONS.length
   + EATING_SAFETY_QUESTIONS.length
   + WELLBEING_QUESTIONS.length
 
-const CARD_SURFACE = 'rounded-3xl bg-white bg-[radial-gradient(ellipse_at_top_right,var(--color-emerald-100),transparent_65%)] shadow-sm dark:bg-slate-900 dark:bg-[radial-gradient(ellipse_at_top_right,var(--color-emerald-950),transparent_65%)]'
+const CARD_SURFACE = 'card emerald rounded-3xl border border-emerald-500/15 bg-[var(--surface-1)] shadow-sm'
 
 const COPY = {
   goalLoss: '\u06a9\u0627\u0647\u0634 \u0648\u0632\u0646',
@@ -83,24 +84,22 @@ export default function DietAssessmentCta({ className = '' }) {
   if (isDone) {
     const patternScore = calculateEatingPatternScore(assessment.pattern)
     return (
-      <section className={`${CARD_SURFACE} p-3.5 sm:p-4 ${className}`} dir="rtl">
-        <div className="flex items-start gap-3">
-          <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-100 text-emerald-700 dark:bg-emerald-900/60 dark:text-emerald-300">
-            <Icon name="checkCircle" style={{ fontSize: 18 }} />
-          </div>
+      <section className={`${CARD_SURFACE} p-4 ${className}`} data-tone="emerald" dir="rtl">
+        <div className="flex items-center gap-3">
+          <CardIcon name="checkCircle" tone="emerald" size="md" />
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-              <h3 className="text-sm font-bold leading-6 text-slate-900 dark:text-slate-100">{COPY.completed}</h3>
-              <span className="text-xs text-emerald-800 dark:text-emerald-300">
+              <h3 className="m-0 text-sm font-black leading-6 text-[var(--label)]">{COPY.completed}</h3>
+              <span className="rounded-full bg-emerald-500/12 px-2 py-0.5 text-[10.5px] font-extrabold text-emerald-700 dark:text-emerald-300">
                 {COPY.score}: {toPersianDigits(patternScore.percentage)}٪
               </span>
             </div>
-            <p className="mt-0.5 text-xs leading-5 text-slate-600 dark:text-slate-300">{COPY.personalized}</p>
+            <p className="mb-0 mt-0.5 text-xs leading-5 text-[var(--label-2)]">{COPY.personalized}</p>
           </div>
           <button
             type="button"
             onClick={handleOpenReport}
-            className="min-h-10 shrink-0 rounded-xl border border-emerald-300 bg-white px-3 text-xs font-semibold text-emerald-800 transition-colors hover:bg-emerald-50 active:scale-[0.98] dark:border-emerald-800 dark:bg-slate-900 dark:text-emerald-200 dark:hover:bg-emerald-950"
+            className="min-h-10 shrink-0 cursor-pointer rounded-xl border border-emerald-500/25 bg-emerald-500/10 px-3 text-xs font-extrabold text-emerald-700 transition-colors hover:bg-emerald-500/15 active:scale-[0.98] dark:text-emerald-300"
           >
             {COPY.report}
           </button>
@@ -111,34 +110,32 @@ export default function DietAssessmentCta({ className = '' }) {
 
   const hasStarted = answeredCount > 0
   return (
-    <section className={`${CARD_SURFACE} p-4 sm:p-5 ${className}`} dir="rtl">
+    <section className={`${CARD_SURFACE} p-4 ${className}`} data-tone="emerald" dir="rtl">
       <div className="flex items-start gap-3">
-        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-teal-50 text-teal-700 dark:bg-teal-950/70 dark:text-teal-300">
-          <Icon name="utensils" style={{ fontSize: 19 }} />
-        </div>
+        <CardIcon name="utensils" tone="emerald" size="md" />
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-            <h3 className="text-sm font-bold leading-6 text-slate-900 dark:text-slate-100">
+            <h3 className="m-0 text-sm font-black leading-6 text-[var(--label)]">
               {allAnswered ? 'ارزیابی آماده ثبت نهایی است' : hasStarted ? COPY.resumeTitle : COPY.startTitle}
             </h3>
             {hasStarted && (
-              <span className="rounded-md bg-teal-50 px-2 py-0.5 text-[11px] font-medium text-teal-800 dark:bg-teal-950/70 dark:text-teal-200">
+              <span className="rounded-full bg-emerald-500/12 px-2 py-0.5 text-[10.5px] font-extrabold text-emerald-700 dark:text-emerald-300">
                 {toPersianDigits(answeredCount)} {COPY.answers} {toPersianDigits(TOTAL_QUESTIONS)}
               </span>
             )}
           </div>
-          <p className="mt-1 text-xs leading-5 text-slate-600 dark:text-slate-300 sm:text-[13px]">
+          <p className="mb-0 mt-1 text-xs leading-5 text-[var(--label-2)]">
             {allAnswered ? 'پاسخ‌ها ذخیره شده‌اند. ارزیابی را ثبت کن تا گزارش را ببینی.' : hasStarted ? COPY.saved : COPY.intro}
           </p>
           {hasStarted && (
             <div className="mt-3" aria-label={COPY.progress}>
-              <div className="h-1.5 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
+              <div className="h-1.5 overflow-hidden rounded-full bg-emerald-500/15">
                 <div
-                  className="h-full rounded-full bg-teal-600 transition-[width] duration-200 dark:bg-teal-400"
+                  className="h-full rounded-full bg-emerald-600 transition-[width] duration-200 dark:bg-emerald-400"
                   style={{ width: progress + '%' }}
                 />
               </div>
-              <p className="mt-1.5 text-[11px] leading-4 text-slate-500 dark:text-slate-400">
+              <p className="mb-0 mt-1.5 text-[11px] leading-4 text-[var(--label-3)]">
                 {allAnswered ? 'همه پرسش‌ها پاسخ داده شده' : toPersianDigits(TOTAL_QUESTIONS - answeredCount) + ' ' + COPY.remaining}
               </p>
             </div>
@@ -148,7 +145,7 @@ export default function DietAssessmentCta({ className = '' }) {
       <button
         type="button"
         onClick={handleOpenSheet}
-        className="mt-4 flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-teal-700 px-4 text-sm font-semibold text-white transition-colors hover:bg-teal-800 active:scale-[0.99] dark:bg-teal-600 dark:hover:bg-teal-500 sm:w-auto sm:min-w-48"
+        className="mt-3.5 flex min-h-11 w-full cursor-pointer items-center justify-between rounded-2xl bg-emerald-600 px-4 text-xs font-extrabold text-white shadow-xs transition-colors hover:bg-emerald-700 active:scale-[0.99]"
       >
         <span>{allAnswered ? 'رفتن به ثبت نهایی' : hasStarted ? COPY.resume : COPY.begin}</span>
         <Icon name="chevronLeft" style={{ fontSize: 15 }} />

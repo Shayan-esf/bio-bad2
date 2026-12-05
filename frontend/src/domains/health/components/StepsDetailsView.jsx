@@ -8,6 +8,7 @@ import { todayISO } from '@shared/lib/i18n/format.js'
 import { isLocalhost } from '@app/lib/dev-auth.js'
 import { MOBILE } from '@app/lib/mobile.js'
 import PageHeader from '@shared/ui/PageHeader.jsx'
+import PageInfoDialog from '@shared/ui/PageInfoDialog.jsx'
 import DateStrip from '@shared/ui/DateStrip.jsx'
 import Icon from '@shared/ui/Icon.jsx'
 import HealthDevModeBar from './HealthDevModeBar.jsx'
@@ -39,6 +40,8 @@ export default function StepsDetailsView() {
   const nav = useNavigate()
   const isFa = baseLang(getLang()) === 'fa'
   const user = useStore((s) => s.user)
+  const savedActivityGoals = useStore((s) => s.S?.goals?.activity)
+  const update = useStore((s) => s.update)
   const toast = useUI((s) => s.toast)
 
   // Dev / Admin preview simulation mode
@@ -60,18 +63,20 @@ export default function StepsDetailsView() {
 
   const [currentIso, setCurrentIso] = useState(todayISO())
   const [showShareModal, setShowShareModal] = useState(false)
+  const [showInfoDialog, setShowInfoDialog] = useState(false)
   const [showGoalsModal, setShowGoalsModal] = useState(false)
   const [loading, setLoading] = useState(true)
   const [fetchError, setFetchError] = useState(false)
   const [reloadCounter, setReloadCounter] = useState(0)
 
   // Daily target goals state
-  const [goals, setGoals] = useState({
+  const goals = useMemo(() => ({
     steps: 10000,
     distance: 7,
     calories: 450,
     activeMinutes: 60,
-  })
+    ...(savedActivityGoals || {}),
+  }), [savedActivityGoals])
 
   // Telemetry backend responses
   const [stepsRecords, setStepsRecords] = useState(null)
@@ -218,7 +223,7 @@ export default function StepsDetailsView() {
         aria-hidden="true"
       />
 
-      {/* 2. Page Header with Back, Share, and Settings Actions */}
+      {/* 2. Page Header with Back, Info, Share, and Settings Actions */}
       <PageHeader
         title={isFa ? 'گام‌شمار و تحرک روزانه' : 'Steps & Mobility'}
         subtitle={
@@ -230,25 +235,20 @@ export default function StepsDetailsView() {
         iconColor="emerald"
         iconSize="lg"
         onBack={() => nav(-1)}
+        onInfo={() => setShowInfoDialog(true)}
+        infoTitle={isFa ? 'راهنمای علمی گام‌شمار و NEAT' : 'Steps & NEAT science guide'}
+        onShare={() => setShowShareModal(true)}
+        shareTitle={isFa ? 'اشتراک‌گذاری گزارش گام‌ها' : 'Share steps report'}
         actions={
-          <div className="flex items-center gap-1.5">
-            <button
-              type="button"
-              onClick={() => setShowShareModal(true)}
-              className="w-9 h-9 rounded-2xl bg-[var(--surface-2)] hover:bg-[var(--surface-3)] text-[var(--label)] flex items-center justify-center transition-all border border-[var(--border)] active:scale-95 cursor-pointer shadow-xs"
-              title={isFa ? 'اشتراک‌گذاری' : 'Share'}
-            >
-              <Icon name="share" size={15} />
-            </button>
-            <button
-              type="button"
-              onClick={() => setShowGoalsModal(true)}
-              className="w-9 h-9 rounded-2xl bg-[var(--surface-2)] hover:bg-[var(--surface-3)] text-[var(--label)] flex items-center justify-center transition-all border border-[var(--border)] active:scale-95 cursor-pointer shadow-xs"
-              title={isFa ? 'تنظیم هدف‌ها' : 'Settings'}
-            >
-              <Icon name="gear" size={15} />
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={() => setShowGoalsModal(true)}
+            className="iconbtn"
+            aria-label={isFa ? 'تنظیم هدف‌ها' : 'Settings'}
+            title={isFa ? 'تنظیم هدف‌ها' : 'Settings'}
+          >
+            <Icon name="gear" size={15} />
+          </button>
         }
       />
 
@@ -359,13 +359,71 @@ export default function StepsDetailsView() {
         }}
       />
 
+      {/* Info Dialog */}
+      <PageInfoDialog
+        isOpen={showInfoDialog}
+        onClose={() => setShowInfoDialog(false)}
+        isFa={isFa}
+        icon="steps"
+        tone="emerald"
+        category={isFa ? 'تحرک و NEAT' : 'Mobility & NEAT'}
+        title={isFa ? 'راهنمای علمی گام‌شمار و تحرک روزانه' : 'Steps & Daily Mobility Guide'}
+        bannerTitle={isFa ? 'اهمیت فعالیت غیروَرزشی (NEAT):' : 'Why NEAT Matters:'}
+        bannerTag="7,000 – 10,000+"
+        bannerText={isFa
+          ? 'گام‌های روزانه بخش بزرگی از کالری‌سوزی غیرتمرینی (NEAT) را تشکیل می‌دهند، حساسیت به انسولین را بالا می‌برند و ریکاوری عضلانی بین جلسات تمرین را تسریع می‌کنند.'
+          : 'Daily steps drive non-exercise energy expenditure (NEAT), improve insulin sensitivity, and accelerate active recovery between workouts.'}
+        pillars={isFa ? [
+          {
+            tone: 'emerald',
+            icon: 'steps',
+            tag: 'آستانه سلامت',
+            title: '۱. محدوده طلایی ۷ تا ۱۰ هزار گام روزانه',
+            formula: 'هر ۱۰۰۰ گام ≈ ۰.۷ تا ۰.۸ کیلومتر و ۳۰ تا ۴۵ کیلوکالری',
+            desc: 'پژوهش‌های قلبی-عروقی نشان می‌دهند رسیدن به ۷۰۰۰ تا ۱۰۰۰۰ گام در روز بیشترین اثر را در کاهش ریسک متابولیک و بهبود سلامت قلب دارد.',
+            chips: ['سلامت قلب', 'چربی‌سوزی پایدار', 'کاهش کم‌تحرکی'],
+          },
+          {
+            tone: 'blue',
+            icon: 'bolt',
+            tag: 'آهنگ گام',
+            title: '۲. ریتم پیاده‌روی تند (Cadence > ۱۰۰ گام/دقیقه)',
+            formula: 'پیاده‌روی تند ۱۰ تا ۱۵ دقیقه‌ای بعد از وعده غذا',
+            desc: 'بالا بردن آهنگ گام به بالای ۱۰۰ گام در دقیقه، ضربان قلب را وارد زون هوازی سبک کرده و پیک قند خون پس از غذا را به شکل محسوسی کنترل می‌کند.',
+            chips: ['کنترل قند خون', 'زون هوازی سبک', 'ریکاوری فعال'],
+          },
+        ] : [
+          {
+            tone: 'emerald',
+            icon: 'steps',
+            tag: 'Daily Target',
+            title: '1. The 7,000–10,000 Step Sweet Spot',
+            formula: '1,000 steps ≈ 0.7–0.8 km · ~30–45 kcal',
+            desc: 'Reaching 7k–10k daily steps delivers major cardiometabolic benefits and supports fat loss without adding recovery fatigue.',
+            chips: ['Heart health', 'NEAT burn', 'Active recovery'],
+          },
+          {
+            tone: 'blue',
+            icon: 'bolt',
+            tag: 'Cadence',
+            title: '2. Brisk Walking Cadence (100+ spm)',
+            formula: '10–15 min brisk walk post-meal',
+            desc: 'Sustaining 100+ steps per minute improves glucose uptake after meals and builds aerobic base.',
+            chips: ['Post-meal walk', 'Aerobic base', 'Glucose control'],
+          },
+        ]}
+      />
+
       {/* Goals Modal */}
       <StepsGoalsModal
         isOpen={showGoalsModal}
         onClose={() => setShowGoalsModal(false)}
         initialGoals={goals}
         onSave={(newGoals) => {
-          setGoals(newGoals)
+          update(state => {
+            if (!state.goals) state.goals = {}
+            state.goals.activity = newGoals
+          })
           if (toast) toast(isFa ? 'هدف‌های روزانه به‌روزرسانی شد' : 'Goals saved')
         }}
       />

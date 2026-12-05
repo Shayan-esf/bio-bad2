@@ -5,6 +5,9 @@ import { useUI } from '@store/ui/useUI.js'
 import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import { todayISO } from '@shared/lib/i18n/format.js'
 import PageHeader from '@shared/ui/PageHeader.jsx'
+import PageInfoDialog from '@shared/ui/PageInfoDialog.jsx'
+import { ShareCardStudio, useShareCard } from '@shared/ui/share/index.js'
+import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import {
   dayNoteOf,
   withDayNote,
@@ -43,6 +46,8 @@ export default function DailyNotesView() {
   const [contextTags, setContextTags] = useState(note?.contextTags || [])
   const [text, setText] = useState(note?.text || '')
   const [isSaving, setIsSaving] = useState(false)
+  const [showInfoDialog, setShowInfoDialog] = useState(false)
+  const share = useShareCard()
   const debounceRef = useRef(null)
 
   // Sync state when selected date or note changes
@@ -188,6 +193,36 @@ export default function DailyNotesView() {
     return entries
   }, [S?.dayNotes, S])
 
+  const buildDailyNoteShareCard = () => {
+    const num = n => (isFa ? toPersianDigits(String(n)) : String(n))
+    return {
+      kind: 'daily-note',
+      scope: 'daily-note',
+      statKey: 'daily-note',
+      isFa,
+      themeId: 'plasma',
+      eyebrow: isFa ? 'یادداشت و حس‌وحال روز' : 'Daily Mood & Notes',
+      title: isFa ? 'گزارش آمادگی و ریکاوری روزانه' : 'Daily Readiness & Reflection',
+      subtitle: selectedIso,
+      hero: {
+        label: isFa ? 'روزهای ثبت‌شده' : 'Days logged',
+        value: num(historyEntries.length),
+        unit: isFa ? 'روز' : 'days',
+        caption: energy != null
+          ? (isFa ? `انرژی این روز: ${num(energy)} از ۵` : `Energy: ${energy}/5`)
+          : (isFa ? 'پایش پیوسته انرژی و ریکاوری' : 'Consistent readiness tracking'),
+        trend: historyEntries.length > 0 ? 'up' : 'flat',
+      },
+      metrics: [
+        { label: isFa ? 'انرژی' : 'Energy', value: energy != null ? `${num(energy)}/۵` : '—', sub: isFa ? 'امتیاز' : 'score', tone: 'accent' },
+        { label: isFa ? 'گرفتگی عضلانی' : 'Soreness', value: num(soreness.length), sub: isFa ? 'ناحیه' : 'areas', tone: soreness.length > 2 ? 'warn' : 'success' },
+        { label: isFa ? 'تگ‌های روز' : 'Context', value: num(contextTags.length), sub: isFa ? 'مورد' : 'tags', tone: 'info' },
+      ],
+      quote: text.trim() || (isFa ? 'ثبت روزانه حس‌وحال و انرژی، الگوی واقعی ریکاوری بدن را آشکار می‌کند.' : 'Logging daily energy and recovery reveals what makes you perform best.'),
+      hashtags: isFa ? ['#یادداشت_روزانه', '#ریکاوری', '#بیوپاد'] : ['#DailyJournal', '#BioPad'],
+    }
+  }
+
   return (
     <div className="narrow pb-28">
       {/* 1. Header with unified PageHeader */}
@@ -197,6 +232,10 @@ export default function DailyNotesView() {
         icon="note"
         iconColor="blue"
         onBack={() => (window.history.length > 1 ? nav(-1) : nav('/home'))}
+        onInfo={() => setShowInfoDialog(true)}
+        infoTitle={isFa ? 'راهنمای ثبت حس‌وحال و ریکاوری روزانه' : 'Daily notes & recovery guide'}
+        onShare={() => share.open(buildDailyNoteShareCard())}
+        shareTitle={isFa ? 'اشتراک‌گذاری گزارش روزانه' : 'Share daily note card'}
       />
 
       {/* 2. Quick Day Navigator Pills */}
@@ -256,6 +295,57 @@ export default function DailyNotesView() {
         selectedIso={selectedIso}
         onSelectIso={setSelectedIso}
       />
+
+      <PageInfoDialog
+        isOpen={showInfoDialog}
+        onClose={() => setShowInfoDialog(false)}
+        isFa={isFa}
+        icon="note"
+        tone="blue"
+        category={isFa ? 'پایش ذهنی و ریکاوری' : 'Readiness & Reflection'}
+        title={isFa ? 'راهنمای یادداشت روزانه و ریکاوری' : 'Daily Mood & Notes Guide'}
+        bannerTitle={isFa ? 'چرا ثبت ۳۰ ثانیه‌ای روزانه ارزشمند است؟' : 'Why a 30-second daily check-in works:'}
+        bannerText={isFa
+          ? 'امتیاز انرژی، کیفیت تمرین و نواحی گرفتگی عضلانی در کنار داده‌های خواب و تمرین، نشان می‌دهند کدام عادت‌ها عملکرد شما را بالا می‌برند.'
+          : 'Logging energy, session feel, and muscle soreness alongside sleep and training uncovers what drives your best days.'}
+        pillars={isFa ? [
+          {
+            tone: 'blue',
+            icon: 'bolt',
+            tag: 'آمادگی تمرین',
+            title: '۱. همبستگی انرژی و کیفیت جلسه',
+            desc: 'وقتی چند روز پیاپی انرژی پایین یا گرفتگی بالا ثبت می‌کنید، نشانه نیاز به خواب بیشتر، تغذیه بهتر یا یک جلسه سبک‌تر است.',
+            chips: ['تشخیص خستگی زودهنگام', 'تنظیم شدت تمرین'],
+          },
+          {
+            tone: 'purple',
+            icon: 'note',
+            tag: 'بازتاب شخصی',
+            title: '۲. ثبت عوامل محیطی و یادداشت کوتاه',
+            desc: 'ثبت استرس، سفر، کیفیت خواب یا تغذیه کمک می‌کند نوسان‌های تمرینی را دقیق‌تر تحلیل کنید.',
+            chips: ['تگ‌های روزانه', 'تاریخچه قابل مرور'],
+          },
+        ] : [
+          {
+            tone: 'blue',
+            icon: 'bolt',
+            tag: 'Readiness',
+            title: '1. Spot Fatigue Trends Early',
+            desc: 'Consecutive days of low energy or high soreness signal when to prioritize sleep, nutrition, or a lighter session.',
+            chips: ['Fatigue signals', 'Load adjustment'],
+          },
+          {
+            tone: 'purple',
+            icon: 'note',
+            tag: 'Context',
+            title: '2. Capture Life Context',
+            desc: 'Tagging stress, travel, or sleep quality helps explain performance fluctuations over time.',
+            chips: ['Context tags', 'Searchable history'],
+          },
+        ]}
+      />
+
+      <ShareCardStudio {...share.studioProps} />
     </div>
   )
 }

@@ -215,6 +215,22 @@ export default function TodayGoalDetailSheet({ close }) {
     goalHubSheet({ initialTab })
   }
 
+  // Keep the long-form goal details easy to scan: users can jump straight to
+  // the part they came to review instead of hunting through every section.
+  const goalSections = [
+    { id: 'today-goal-daily', label: '\u0627\u0645\u0631\u0648\u0632', icon: 'target', available: true },
+    { id: 'today-goal-plan', label: '\u0628\u0631\u0646\u0627\u0645\u0647', icon: 'calendar', available: true },
+    { id: 'today-goal-milestones', label: '\u0645\u0631\u0627\u062d\u0644', icon: 'flag', available: milestones.length > 0 },
+    { id: 'today-goal-strength', label: '\u0642\u062f\u0631\u062a\u06cc', icon: 'bolt', available: strengthTargets.length > 0 },
+    { id: 'today-goal-measurements', label: '\u0627\u0646\u062f\u0627\u0632\u0647\u200c\u0647\u0627', icon: 'ruler', available: measurementItems.length > 0 },
+    { id: 'today-goal-water', label: '\u0622\u0628', icon: 'droplet', available: true },
+    { id: 'today-goal-habits', label: '\u0639\u0627\u062f\u062a\u200c\u0647\u0627', icon: 'sparkles', available: true },
+  ].filter(section => section.available)
+
+  const jumpToGoalSection = id => {
+    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }
+
   // Quick add water (+250ml or +500ml)
   const handleAddWater = (amount, label) => {
     if (typeof update !== 'function') return
@@ -318,6 +334,20 @@ export default function TodayGoalDetailSheet({ close }) {
         </button>
       </div>
 
+      <nav aria-label="\u062f\u0633\u062a\u0631\u0633\u06cc \u0633\u0631\u06cc\u0639 \u0628\u0647 \u0628\u062e\u0634\u200c\u0647\u0627\u06cc \u0647\u062f\u0641" className="-mx-1 flex shrink-0 gap-1.5 overflow-x-auto px-1 py-2 no-scrollbar">
+        {goalSections.map(section => (
+          <button
+            key={section.id}
+            type="button"
+            onClick={() => jumpToGoalSection(section.id)}
+            className="inline-flex min-h-8 shrink-0 items-center gap-1.5 rounded-full border border-blue-500/15 bg-blue-500/[0.06] px-3 text-[11px] font-bold text-[var(--label-2)] transition-colors hover:bg-blue-500/15 focus-visible:outline-2 focus-visible:outline-blue-500"
+          >
+            <Icon name={section.icon} size={13} />
+            {section.label}
+          </button>
+        ))}
+      </nav>
+
       {/* Scrollable Content */}
       <div className="overflow-y-auto overflow-x-hidden flex-1 py-3 space-y-3 no-scrollbar relative z-10">
         {/* 1. Overall goal overview */}
@@ -412,7 +442,7 @@ export default function TodayGoalDetailSheet({ close }) {
         )}
 
         {/* 2. Today's commitment */}
-        <div className={`${CARD} space-y-3`}>
+        <div id="today-goal-daily" className={`${CARD} scroll-mt-3 space-y-3`}>
           <SectionHeader
             icon="target"
             onEdit={() => openEditor('habits')}
@@ -528,7 +558,7 @@ export default function TodayGoalDetailSheet({ close }) {
         </div>
 
         {/* 3. Target plan saved in the goal editor */}
-        <div className={`${CARD} space-y-3`}>
+        <div id="today-goal-plan" className={`${CARD} scroll-mt-3 space-y-3`}>
           <SectionHeader icon="calendar" tone="blue" title="برنامه هدف" subtitle="همان چیزی که در ویرایش اهداف ثبت کرده‌اید" onEdit={() => openEditor('habits')} />
 
           <div className={`${TILE} p-2.5`}>
@@ -593,7 +623,7 @@ export default function TodayGoalDetailSheet({ close }) {
 
         {/* 4. Milestone roadmap */}
         {milestones.length > 0 ? (
-          <div className={`${CARD} space-y-3`}>
+          <div id="today-goal-milestones" className={`${CARD} scroll-mt-3 space-y-3`}>
             <SectionHeader
               icon="flag"
               tone="blue"
@@ -643,7 +673,7 @@ export default function TodayGoalDetailSheet({ close }) {
 
         {/* 5. Strength targets */}
         {strengthTargets.length > 0 ? (
-          <div className={`${CARD} space-y-2.5`}>
+          <div id="today-goal-strength" className={`${CARD} scroll-mt-3 space-y-2.5`}>
             <SectionHeader icon="bolt" title="اهداف قدرت (۱RM)" subtitle="رکورد بیشینه یک تکرار" onEdit={() => openEditor('strength')} />
             <div className="grid grid-cols-2 gap-2">
               {strengthTargets.map(t => (
@@ -685,7 +715,7 @@ export default function TodayGoalDetailSheet({ close }) {
 
         {/* 6. Body composition targets */}
         {measurementItems.length > 0 ? (
-          <div className={`${CARD} space-y-2.5`}>
+          <div id="today-goal-measurements" className={`${CARD} scroll-mt-3 space-y-2.5`}>
             <SectionHeader icon="ruler" tone="blue" title="اهداف سایز و ترکیب بدنی" subtitle="آخرین اندازه‌گیری در برابر هدف" onEdit={() => openEditor('measurements')} />
             <div className="grid grid-cols-2 gap-2">
               {measurementItems.map(it => (
@@ -725,7 +755,7 @@ export default function TodayGoalDetailSheet({ close }) {
         ) : null}
 
         {/* 7. Dynamic water target & quick log */}
-        <div className={`${CARD} space-y-3`}>
+        <div id="today-goal-water" className={`${CARD} scroll-mt-3 space-y-3`}>
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2 min-w-0">
               <span className="w-8 h-8 rounded-xl flex items-center justify-center bg-blue-500/15 text-blue-600 dark:text-blue-400 shrink-0">
@@ -793,7 +823,7 @@ export default function TodayGoalDetailSheet({ close }) {
         </div>
 
         {/* 8. Custom habits */}
-        <div className={`${CARD} space-y-2.5`}>
+        <div id="today-goal-habits" className={`${CARD} scroll-mt-3 space-y-2.5`}>
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2 min-w-0">
               <span className="w-8 h-8 rounded-xl flex items-center justify-center bg-blue-500/15 text-blue-600 dark:text-blue-400 shrink-0">

@@ -17,7 +17,6 @@ import {
   updateNutritionEntry,
   toggleVitaminLog,
   toggleMedicalSupplementLog,
-  toggleActiveMedicalSupplement,
   VITAMIN_CATALOG,
   MEDICAL_SUPPLEMENTS_CATALOG,
 } from '@domains/nutrition/lib/nutrition/nutrition.js'
@@ -36,7 +35,6 @@ import {
   NutritionInfoDialog,
 } from '@domains/nutrition/index.js'
 import { NutritionVitaminChecklist } from '@domains/today/features/nutrition/components/NutritionHeroGauge.jsx'
-import { useMedicalSupplementsModel } from '@domains/today/features/nutrition/components/useMedicalSupplementsModel.jsx'
 import NutritionBlogCard from './nutrition/NutritionBlogCard.jsx'
 import NutritionQuickAdd from './nutrition/NutritionQuickAdd.jsx'
 import './nutrition/nutrition-detail.css'
@@ -83,8 +81,6 @@ export default function NutritionView() {
   const targets = S?.nutrition?.targets || {}
   const targetProtein = useMemo(() => calcDailyProteinTarget(S), [S])
   const targetCreatine = targets.creatineTarget || 5
-  const activeVitamins = targets.activeVitamins || ['vit_d3', 'zinc', 'omega3', 'multivitamin']
-  const activeMedicalSupplements = targets.activeMedicalSupplements || []
   const savedPresets = S?.nutrition?.presets || DEFAULT_NUTRITION_PRESETS
   const defaultQuickAddPresets = QUICK_ADD_IDS.map(id => savedPresets.find(preset => preset.id === id)
     ?? DEFAULT_NUTRITION_PRESETS.find(preset => preset.id === id)
@@ -162,21 +158,6 @@ export default function NutritionView() {
       s.nutrition = toggleMedicalSupplementLog(s.nutrition, selectedIso, mId)
     })
   }
-
-  const handleToggleActiveMedicalSupplement = mId => {
-    const isAdding = !(targets.activeMedicalSupplements || []).includes(mId)
-    update(s => {
-      s.nutrition = toggleActiveMedicalSupplement(s.nutrition, mId)
-    })
-    toast(isFa ? (isAdding ? 'مکمل دارویی به روتین اضافه شد' : 'مکمل از روتین حذف شد') : 'Routine updated')
-  }
-
-  const { activeItems: legacySupplements } = useMedicalSupplementsModel({
-    activeMedicalSupplements,
-    dayLog,
-    onToggleActiveMedicalSupplement: handleToggleActiveMedicalSupplement,
-    onToggleDayMedicalSupplement: handleToggleDayMedicalSupplement,
-  })
 
   const handleDeleteEntry = entryId => {
     update(s => {
@@ -273,15 +254,7 @@ export default function NutritionView() {
             <MedicationDailyLog date={selectedIso} today={today} isFa={isFa} jump={jumpToDailyMedications}
               renderSupplements={rows => (
                 <NutritionVitaminChecklist
-                  activeVitamins={activeVitamins}
-                  vitaminsTaken={dayLog.vitamins || []}
-                  onToggleVitamin={handleToggleVitamin}
-                  onOpenSettings={() => handleTabChange('settings')}
                   onAddSupplement={() => nav('/nutrition?tab=settings&section=medications&kind=supplement')}
-                  legacySupplements={legacySupplements}
-                  supplementsTaken={dayLog.medicalSupplements || []}
-                  onToggleSupplement={handleToggleDayMedicalSupplement}
-                  isFuture={selectedIso > today}
                 >
                   {rows}
                 </NutritionVitaminChecklist>
