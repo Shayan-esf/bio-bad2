@@ -76,7 +76,7 @@ export default function MedicationSearchCard({ isFa, onSelect, value, onChange, 
 
   return (
     <div>
-      <label htmlFor="medication-query" className="mb-1.5 block text-xs font-bold">
+      <label htmlFor="medication-query" className="mb-1.5 block pt-2 text-xs font-bold">
         {isSupplement ? t('نام ویتامین یا مکمل', 'Vitamin or supplement name') : t('نام دارو', 'Medication name')}
       </label>
       <div className="relative">
