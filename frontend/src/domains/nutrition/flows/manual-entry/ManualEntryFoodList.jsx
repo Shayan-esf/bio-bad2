@@ -1,4 +1,5 @@
 import { FOOD_UNITS, toFaNum } from '@domains/nutrition/features/calories/calorie-data.js'
+import { checkFoodConflicts } from '@domains/nutrition/features/calories/calorie-cross-sync.js'
 import Icon from '@shared/ui/Icon.jsx'
 
 const CATEGORY_ICONS = {
@@ -26,6 +27,7 @@ function FoodItem3dIcon({ food }) {
 export default function ManualEntryFoodList({
   filteredFoods,
   favoritesList,
+  activeRestrictions = [],
   isLoadingMore,
   handleListScroll,
   handleSelectFood,
@@ -55,13 +57,28 @@ export default function ManualEntryFoodList({
               food.categoryFa,
               `${toFaNum(food.defaultAmount || 100)} ${unitObj.labelFa} (${toFaNum(defGrams)} گرم)`,
             ].filter(Boolean)
+            const conflicts = checkFoodConflicts(food, activeRestrictions)
 
             return (
               <li
                 key={food.id}
                 onClick={() => handleSelectFood(food)}
-                className="group cursor-pointer space-y-2.5 rounded-2xl border border-[var(--sep)] bg-[var(--surface-2)]/70 p-3 shadow-2xs transition-all hover:border-emerald-500/40 hover:bg-[var(--surface-2)]"
+                className={`group cursor-pointer space-y-2.5 rounded-2xl border p-3 shadow-2xs transition-all ${
+                  conflicts.length > 0
+                    ? 'border-amber-500/40 bg-amber-500/[0.05] hover:border-amber-500/70'
+                    : 'border-[var(--sep)] bg-[var(--surface-2)]/70 hover:border-emerald-500/40 hover:bg-[var(--surface-2)]'
+                }`}
               >
+                {conflicts.length > 0 && (
+                  <div className="flex flex-wrap items-center gap-1 text-[10px] font-black text-amber-700 dark:text-amber-300">
+                    <span>⚠️ ناسازگار با:</span>
+                    {conflicts.map(c => (
+                      <span key={c.restrictionId} className="rounded-md bg-amber-500/15 px-1.5 py-0.5">
+                        {c.label}
+                      </span>
+                    ))}
+                  </div>
+                )}
                 {/* Top Row: Icon + Title/Subtitle + Favorite + Add Button */}
                 <div className="flex items-center gap-2.5">
                   <FoodItem3dIcon food={food} />

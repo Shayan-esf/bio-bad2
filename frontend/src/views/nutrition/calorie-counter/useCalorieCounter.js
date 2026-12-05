@@ -5,6 +5,18 @@ import { useUI } from '@store/ui/useUI.js'
 import { todayISO } from '@shared/lib/i18n/format.js'
 import { calculateDayTotals, calculateRealStreak } from '@domains/nutrition/features/calories/calorie-model.js'
 import {
+  DEFAULT_SYNC_PREFS,
+  resolveActiveDietaryRestrictions,
+  extractSupplementNutritionInputs,
+  extractMedicationMealHints,
+  extractCaffeineNutritionInputs,
+  extractHydrationSync,
+  resolveGlp1Guardrails,
+  resolveFastingStatus,
+  calculateWeeklyBanking,
+  calculateProteinPacing,
+} from '@domains/nutrition/features/calories/calorie-cross-sync.js'
+import {
   getTodayRegimen,
   syncRegimenToGoals,
   populateDayWithRegimen,
@@ -15,6 +27,7 @@ export function useCalorieCounter({}) {
   const nav = useNavigate()
   const { state } = useLocation()
   const S = useStore(s => s.S)
+  const user = useStore(s => s.user)
   const update = useStore(s => s.update)
   const toast = useUI(s => s.toast)
 
@@ -60,19 +73,104 @@ export function useCalorieCounter({}) {
     snack: [],
   }
 
-  const dayTotals = useMemo(
+  const baseDayTotals = useMemo(
     () => calculateDayTotals(currentDayLogs),
     [currentDayLogs]
+  )
+
+  const syncPrefs = useMemo(
+    () => ({ ...DEFAULT_SYNC_PREFS, ...(caloriesState.syncPrefs || {}) }),
+    [caloriesState.syncPrefs]
+  )
+  const excludedSyncedIds = useMemo(
+    () => new Set(caloriesState.excludedSyncedByDate?.[selectedDate] || []),
+    [caloriesState.excludedSyncedByDate, selectedDate]
+  )
+
+  // Cross-module synced inputs (Supplements, Caffeine, Hydration)
+  const supplementSync = useMemo(
+    () => (syncPrefs.supplements ? extractSupplementNutritionInputs(selectedDate, S, currentDayLogs) : { items: [], totalCreatineGrams: 0 }),
+    [syncPrefs.supplements, selectedDate, S, currentDayLogs]
+  )
+  const caffeineSync = useMemo(
+    () => (syncPrefs.caffeine ? extractCaffeineNutritionInputs(S, selectedDate) : { items: [], totalCaffeineMg: 0 }),
+    [syncPrefs.caffeine, S, selectedDate]
+  )
+  const hydrationSync = useMemo(
+    () => (syncPrefs.hydration
+      ? extractHydrationSync(S, selectedDate, baseDayTotals, {
+          totalCreatineGrams: supplementSync.totalCreatineGrams,
+          totalCaffeineMg: caffeineSync.totalCaffeineMg,
+        })
+      : { items: [], extraWaterMl: 0, reasons: [] }),
+    [syncPrefs.hydration, S, selectedDate, baseDayTotals, supplementSync.totalCreatineGrams, caffeineSync.totalCaffeineMg]
+  )
+
+  const syncedInputs = useMemo(() => {
+    const all = [
+      ...supplementSync.items,
+      ...caffeineSync.items,
+      ...hydrationSync.items,
+    ]
+    return all.map(item => ({
+      ...item,
+      excluded: item.isDuplicate || excludedSyncedIds.has(item.syncId),
+    }))
+  }, [supplementSync.items, caffeineSync.items, hydrationSync.items, excludedSyncedIds])
+
+  const dayTotals = useMemo(() => {
+    const activeSynced = syncedInputs.filter(i => !i.excluded)
+    if (activeSynced.length === 0) return baseDayTotals
+    const extra = activeSynced.reduce(
+      (acc, i) => ({
+        kcal: acc.kcal + (i.kcal || 0),
+        protein: acc.protein + (i.protein || 0),
+        carbs: acc.carbs + (i.carbs || 0),
+        fat: acc.fat + (i.fat || 0),
+        fiber: acc.fiber + (i.fiber || 0),
+        sugar: acc.sugar + (i.sugar || 0),
+        sodium: acc.sodium + (i.sodium || 0),
+      }),
+      { kcal: 0, protein: 0, carbs: 0, fat: 0, fiber: 0, sugar: 0, sodium: 0 }
+    )
+    return {
+      ...baseDayTotals,
+      kcal: Math.round(baseDayTotals.kcal + extra.kcal),
+      protein: Math.round(baseDayTotals.protein + extra.protein),
+      carbs: Math.round(baseDayTotals.carbs + extra.carbs),
+      fat: Math.round(baseDayTotals.fat + extra.fat),
+      fiber: Math.round((baseDayTotals.fiber + extra.fiber) * 10) / 10,
+      sugar: Math.round((baseDayTotals.sugar + extra.sugar) * 10) / 10,
+      sodium: Math.round(baseDayTotals.sodium + extra.sodium),
+      syncedExtra: extra,
+    }
+  }, [baseDayTotals, syncedInputs])
+
+  const activeRestrictions = useMemo(
+    () => (syncPrefs.restrictions ? resolveActiveDietaryRestrictions(S) : []),
+    [syncPrefs.restrictions, S]
+  )
+  const medicationHints = useMemo(
+    () => (syncPrefs.glp1 ? extractMedicationMealHints() : []),
+    [syncPrefs.glp1]
+  )
+  const glp1Guardrails = useMemo(
+    () => (syncPrefs.glp1 ? resolveGlp1Guardrails(S, dayTotals, profile) : null),
+    [syncPrefs.glp1, S, dayTotals, profile]
+  )
+  const fastingStatus = useMemo(
+    () => (syncPrefs.fasting ? resolveFastingStatus(S, user) : null),
+    [syncPrefs.fasting, S, user]
+  )
+  const proteinPacing = useMemo(
+    () => calculateProteinPacing(dayTotals.bySlot, dayTotals.protein),
+    [dayTotals.bySlot, dayTotals.protein]
   )
 
   const realStreak = useMemo(
     () => calculateRealStreak(days, goals.targetKcal || 2000),
     [days, goals.targetKcal]
   )
-
-  const fiberGrams = useMemo(() => {
-    return dayTotals.carbs > 0 ? Math.round(dayTotals.carbs * 0.1) : 0
-  }, [dayTotals.carbs])
 
   const waterGlasses = S?.hydration?.[selectedDate]?.total != null
     ? Math.round(S.hydration[selectedDate].total / 250)
@@ -175,6 +273,11 @@ export function useCalorieCounter({}) {
     }
   }, [goals, hasWorkoutToday])
 
+  const weeklyBanking = useMemo(
+    () => calculateWeeklyBanking(days, effectiveGoals.targetKcal || 2000, selectedDate),
+    [days, effectiveGoals.targetKcal, selectedDate]
+  )
+
   // Yesterday's ISO date & logs for 1-tap repeat
   const yesterdayIso = useMemo(() => {
     const d = new Date(selectedDate + 'T12:00:00')
@@ -196,9 +299,13 @@ export function useCalorieCounter({}) {
     handleConfirmScanItems,
     handleApplySuggestion,
     handleUpdateWater,
+    handleLogWaterMl,
     handleSaveGoals,
     handleRepeatYesterday,
     handleQuickAddFrequentFood,
+    handleQuickAddMacros,
+    handleToggleSyncPref,
+    handleToggleExcludeSyncedItem,
   } = createCalorieHandlers({
     update,
     toast,
@@ -280,9 +387,22 @@ export function useCalorieCounter({}) {
     handleConfirmScanItems,
     handleApplySuggestion,
     handleUpdateWater,
+    handleLogWaterMl,
     handleSaveGoals,
     handleRepeatYesterday,
     handleQuickAddFrequentFood,
+    handleQuickAddMacros,
+    handleToggleSyncPref,
+    handleToggleExcludeSyncedItem,
+    syncPrefs,
+    syncedInputs,
+    activeRestrictions,
+    medicationHints,
+    glp1Guardrails,
+    fastingStatus,
+    hydrationSync,
+    weeklyBanking,
+    proteinPacing,
     scanFeatures,
   }
 }

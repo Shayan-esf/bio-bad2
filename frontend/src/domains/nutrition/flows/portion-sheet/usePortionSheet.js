@@ -18,6 +18,7 @@ export function usePortionSheet({
   const [amount, setAmount] = useState(
     initialAmount || foodItem?.defaultAmount || 100
   )
+  const [contextTag, setContextTag] = useState(foodItem?.contextTag || null)
 
   useEffect(() => {
     const onKey = (e) => {
@@ -88,6 +89,7 @@ export function usePortionSheet({
       cholesterol: safeNutrients.cholesterol,
       icon: foodItem.icon,
       image: foodItem.image,
+      ...(contextTag ? { contextTag } : {}),
     }
     onSave(slotKey, logItem)
     onClose()
@@ -122,6 +124,8 @@ export function usePortionSheet({
     selectedUnit,
     setSelectedUnit,
     amount,
+    contextTag,
+    setContextTag,
     handleAmountChange,
     setAmountValue: setAmount,
     nutrients,

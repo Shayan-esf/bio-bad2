@@ -5,7 +5,7 @@
 // 4) Satiety & Digestion Log (1-5 quick check-in + sustainability insight)
 
 import { clampCalorieCeiling } from './diet-plan-model.js'
-import { getDayRegimen } from './diet-service.js'
+import { WEEK_DAYS_FA, getDayRegimen } from './diet-service.js'
 
 export const MEAL_LABELS_FA = {
   breakfast: 'صبحانه',
@@ -345,5 +345,223 @@ export function computeSatietySummary(logs = [], recentCount = 7) {
     status,
     insightFa,
     insightEn,
+  }
+}
+
+/* -------------------------------------------------------------------------- */
+/* 5. Single-Meal Logging & Actual Today Nutrition                            */
+/* -------------------------------------------------------------------------- */
+
+export function computeTodayActualNutrition(dayLogs) {
+  const totals = { kcal: 0, protein: 0, carbs: 0, fat: 0, itemsCount: 0 }
+  if (!dayLogs || typeof dayLogs !== 'object') return totals
+  for (const slot of ['breakfast', 'lunch', 'dinner', 'snack']) {
+    const list = Array.isArray(dayLogs[slot]) ? dayLogs[slot] : []
+    for (const item of list) {
+      if (!item || item.consumed === false) continue
+      totals.kcal += Number(item.kcal) || 0
+      totals.protein += Number(item.protein) || 0
+      totals.carbs += Number(item.carbs) || 0
+      totals.fat += Number(item.fat) || 0
+      totals.itemsCount += 1
+    }
+  }
+  totals.kcal = Math.round(totals.kcal)
+  totals.protein = Math.round(totals.protein)
+  totals.carbs = Math.round(totals.carbs)
+  totals.fat = Math.round(totals.fat)
+  return totals
+}
+
+export function isMealSlotLogged(dayLogs, slotKey, slotItems = []) {
+  if (!Array.isArray(slotItems) || slotItems.length === 0) return false
+  const loggedList = Array.isArray(dayLogs?.[slotKey]) ? dayLogs[slotKey].filter(i => i && i.consumed !== false) : []
+  if (loggedList.length === 0) return false
+
+  return slotItems.every(item =>
+    loggedList.some(
+      l =>
+        (item.id && l.regimenMealId === item.id) ||
+        (item.name && (l.nameFa === item.name || l.name === item.name))
+    )
+  )
+}
+
+export function logSingleMealSlotToCalories(dayLogs, slotKey, slotItems = []) {
+  const base = {
+    breakfast: [...(dayLogs?.breakfast || [])],
+    lunch: [...(dayLogs?.lunch || [])],
+    dinner: [...(dayLogs?.dinner || [])],
+    snack: [...(dayLogs?.snack || [])],
+  }
+  if (!base[slotKey] || !Array.isArray(slotItems) || slotItems.length === 0) {
+    return { updatedLogs: base, loggedCount: 0 }
+  }
+
+  let loggedCount = 0
+  for (const item of slotItems) {
+    if (!item?.name) continue
+    const existingIdx = base[slotKey].findIndex(
+      l =>
+        (item.id && l.regimenMealId === item.id) ||
+        (l.nameFa === item.name || l.name === item.name)
+    )
+    if (existingIdx >= 0) {
+      if (base[slotKey][existingIdx].consumed === false) {
+        base[slotKey][existingIdx] = { ...base[slotKey][existingIdx], consumed: true }
+        loggedCount += 1
+      }
+      continue
+    }
+    base[slotKey].push({
+      id: `diet_${item.id || Date.now()}_${loggedCount}`,
+      regimenMealId: item.id,
+      nameFa: item.name,
+      name: item.name,
+      amount: 1,
+      unit: 'portion',
+      unitFa: item.amount || 'وعده',
+      grams: 100,
+      kcal: Number(item.kcal) || 0,
+      protein: Number(item.protein) || 0,
+      carbs: Number(item.carbs) || 0,
+      fat: Number(item.fat) || 0,
+      fromRegimen: true,
+      consumed: true,
+    })
+    loggedCount += 1
+  }
+
+  return { updatedLogs: base, loggedCount }
+}
+
+/* -------------------------------------------------------------------------- */
+/* 6. Smart Grocery List                                                      */
+/* -------------------------------------------------------------------------- */
+
+export const GROCERY_CATEGORIES = [
+  { id: 'protein', labelFa: 'پروتئین و گوشت', labelEn: 'Protein' },
+  { id: 'carbs', labelFa: 'غلات و کربوهیدرات', labelEn: 'Grains & carbs' },
+  { id: 'dairy', labelFa: 'لبنیات', labelEn: 'Dairy' },
+  { id: 'produce', labelFa: 'سبزیجات و میوه', labelEn: 'Produce' },
+  { id: 'other', labelFa: 'مغزیجات و سایر', labelEn: 'Nuts & pantry' },
+]
+
+function classifyGroceryItem(name = '') {
+  const n = name.toLowerCase()
+  if (/مرغ|بوقلمون|ماهی|سالمون|قزل|تن|میگو|گوشت|گوساله|استیک|تخم|سفیده|پروتئین|وی|توفو|سیتان|تمپه|کباب|جوجه/.test(n)) {
+    return 'protein'
+  }
+  if (/شیر|ماست|پنیر|دوغ|کره/.test(n)) {
+    return 'dairy'
+  }
+  if (/برنج|کته|نان|سنگک|تست|جو|اوتمیل|سیب‌زمینی|سیب زمینی|ماکارونی|عدس|لوبیا|نخود|کینوا|پنکیک/.test(n)) {
+    return 'carbs'
+  }
+  if (/سالاد|سبزی|بروکلی|اسفناج|گوجه|خیار|کاهو|کرفس|قارچ|سیب|موز|هندوانه|توت|آووکادو|خرما|لیمو/.test(n)) {
+    return 'produce'
+  }
+  return 'other'
+}
+
+export function buildGroceryListFromPlan(plan, { startDayIdx = 0, daysCount = 7 } = {}) {
+  if (!plan?.weeklyDays) return []
+  const map = new Map()
+  const safeDays = Math.max(1, Math.min(7, Number(daysCount) || 7))
+
+  for (let offset = 0; offset < safeDays; offset++) {
+    const dayIdx = (startDayIdx + offset) % 7
+    const day = getDayRegimen(plan, dayIdx)
+    const foods = extractRegimenFoods(day)
+    for (const food of foods) {
+      const norm = food.name.trim().toLowerCase()
+      if (!norm) continue
+      const existing = map.get(norm)
+      if (existing) {
+        existing.count += 1
+      } else {
+        map.set(norm, {
+          id: `groc_${norm.replace(/\s+/g, '_').slice(0, 32)}`,
+          name: food.name.trim(),
+          amount: food.amount || '',
+          count: 1,
+          category: classifyGroceryItem(food.name),
+        })
+      }
+    }
+  }
+
+  return GROCERY_CATEGORIES.map(cat => ({
+    ...cat,
+    items: Array.from(map.values()).filter(i => i.category === cat.id),
+  })).filter(group => group.items.length > 0)
+}
+
+export function formatGroceryListText(groups = [], { isFa = true, checkedIds = [] } = {}) {
+  const checkedSet = new Set(checkedIds)
+  const lines = [isFa ? 'لیست خرید برنامهٔ غذایی:' : 'Diet plan grocery list:']
+  for (const group of groups) {
+    const pending = group.items.filter(i => !checkedSet.has(i.id))
+    if (pending.length === 0) continue
+    lines.push('')
+    lines.push(`${isFa ? group.labelFa : group.labelEn}:`)
+    for (const item of pending) {
+      const qty = item.count > 1 ? ` ×${item.count}` : ''
+      const amt = item.amount ? ` (${item.amount})` : ''
+      lines.push(`- ${item.name}${amt}${qty}`)
+    }
+  }
+  return lines.join('\n')
+}
+
+/* -------------------------------------------------------------------------- */
+/* 7. Weekly Calorie Banking (Event / Refeed Planner)                         */
+/* -------------------------------------------------------------------------- */
+
+const BANKING_MIN_KCAL = 1200
+
+export function calculateCalorieBanking(plan, { eventDayIdx = 6, extraKcal = 500 } = {}) {
+  const safeEventIdx = Math.max(0, Math.min(6, Number(eventDayIdx) || 0))
+  const safeExtra = Math.max(100, Math.min(1500, Math.round(Number(extraKcal) || 500)))
+
+  const currentDays = WEEK_DAYS_FA.map(d => {
+    const reg = plan ? getDayRegimen(plan, d.idx) : null
+    return {
+      idx: d.idx,
+      dayName: d.name,
+      currentKcal: Math.max(BANKING_MIN_KCAL, Number(reg?.targetKcal) || 2000),
+    }
+  })
+
+  const otherDays = currentDays.filter(d => d.idx !== safeEventIdx)
+  const rawDeduction = Math.round(safeExtra / otherDays.length)
+
+  let totalDeducted = 0
+  const adjustedOthers = new Map()
+  for (const d of otherDays) {
+    const nextKcal = Math.max(BANKING_MIN_KCAL, d.currentKcal - rawDeduction)
+    const actualDed = d.currentKcal - nextKcal
+    totalDeducted += actualDed
+    adjustedOthers.set(d.idx, nextKcal)
+  }
+
+  const days = currentDays.map(d => {
+    if (d.idx === safeEventIdx) {
+      const nextKcal = clampCalorieCeiling(d.currentKcal + totalDeducted)
+      return { ...d, nextKcal, delta: nextKcal - d.currentKcal, isEvent: true }
+    }
+    const nextKcal = adjustedOthers.get(d.idx) ?? d.currentKcal
+    return { ...d, nextKcal, delta: nextKcal - d.currentKcal, isEvent: false }
+  })
+
+  const weeklyBefore = currentDays.reduce((s, d) => s + d.currentKcal, 0)
+  const weeklyAfter = days.reduce((s, d) => s + d.nextKcal, 0)
+
+  return {
+    days,
+    eventDayIdx: safeEventIdx,
+    actualExtra: totalDeducted,
+    weeklyBefore,
+    weeklyAfter,
   }
 }

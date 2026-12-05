@@ -2,6 +2,7 @@ import { useId, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { calculateDayTotals } from '@domains/nutrition/features/calories/calorie-model.js'
 import { MEAL_SLOTS, toFaNum } from '@domains/nutrition/features/calories/calorie-data.js'
+import { MEAL_CONTEXT_TAGS } from '@domains/nutrition/features/calories/calorie-cross-sync.js'
 import CardIcon from '@shared/ui/CardIcon.jsx'
 import Icon from '@shared/ui/Icon.jsx'
 
@@ -290,6 +291,7 @@ export function CalorieBehavioralInsightsCard({ days = {}, selectedDate }) {
     let weekendSum = 0
     let weekendCount = 0
     const foodMap = new Map()
+    const tagMap = new Map()
 
     for (let i = -13; i <= 0; i++) {
       const iso = shiftIso(selectedDate, i)
@@ -319,6 +321,12 @@ export function CalorieBehavioralInsightsCard({ days = {}, selectedDate }) {
             prev.totalProtein += Number(item?.protein) || 0
             foodMap.set(name, prev)
           }
+          if (item?.contextTag) {
+            const prevTag = tagMap.get(item.contextTag) || { id: item.contextTag, count: 0, kcal: 0 }
+            prevTag.count += 1
+            prevTag.kcal += kcal
+            tagMap.set(item.contextTag, prevTag)
+          }
         }
       }
     }
@@ -330,6 +338,13 @@ export function CalorieBehavioralInsightsCard({ days = {}, selectedDate }) {
       pct: grandTotal > 0 ? Math.round((kcal / grandTotal) * 100) : 0,
     }))
     const topFoods = [...foodMap.values()].sort((a, b) => b.count - a.count).slice(0, 4)
+    const contextBreakdown = [...tagMap.values()]
+      .sort((a, b) => b.kcal - a.kcal)
+      .map(t => ({
+        ...t,
+        labelFa: MEAL_CONTEXT_TAGS.find(m => m.id === t.id)?.labelFa || t.id,
+        avgKcal: t.count > 0 ? Math.round(t.kcal / t.count) : 0,
+      }))
 
     return {
       hasData: grandTotal > 0,
@@ -337,6 +352,7 @@ export function CalorieBehavioralInsightsCard({ days = {}, selectedDate }) {
       weekdayAvg: weekdayCount ? Math.round(weekdaySum / weekdayCount) : null,
       weekendAvg: weekendCount ? Math.round(weekendSum / weekendCount) : null,
       topFoods,
+      contextBreakdown,
     }
   }, [days, selectedDate])
 
@@ -397,6 +413,20 @@ export function CalorieBehavioralInsightsCard({ days = {}, selectedDate }) {
                 {analysis.topFoods.map(f => (
                   <span key={f.name} className="rounded-xl bg-emerald-500/[0.08] px-2.5 py-1 text-[11px] font-bold text-(--label)">
                     {f.name} <span className="text-emerald-700 dark:text-emerald-300">({toFaNum(f.count)}×)</span>
+                  </span>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* Context Tags Behavioral Breakdown */}
+          {analysis.contextBreakdown?.length > 0 && (
+            <div className="border-t border-(--sep) pt-3">
+              <div className="mb-2 text-xs font-bold text-(--label-2)">تحلیل برچسب‌های موقعیت وعده</div>
+              <div className="flex flex-wrap gap-1.5">
+                {analysis.contextBreakdown.map(t => (
+                  <span key={t.id} className="rounded-xl border border-(--sep) bg-(--surface-2) px-2.5 py-1 text-[11px] font-bold text-(--label)">
+                    {t.labelFa}: <span className="text-emerald-700 dark:text-emerald-300 tabular-nums">میانگین {toFaNum(t.avgKcal)} کالری ({toFaNum(t.count)}×)</span>
                   </span>
                 ))}
               </div>

@@ -3,7 +3,6 @@ import { todayISO } from '@shared/lib/i18n/format.js'
 import { dayOverrideSheet } from '@app/sheets.jsx'
 import { CardOpenButton } from '@shared/ui'
 import CardIcon from '@shared/ui/CardIcon.jsx'
-import HeroStatusPill from './HeroStatusPill.jsx'
 
 export default function HeroHeader({
   isFa,
@@ -25,18 +24,6 @@ export default function HeroHeader({
         <CardIcon name={iconName} tone={colorKey} size="md" />
 
         <div className="min-w-0 text-start">
-          {!isActive && (
-            <HeroStatusPill
-              isFa={isFa}
-              isActive={isActive}
-              isDone={isDone}
-              hasPlanned={hasPlanned}
-              isSubstituted={isSubstituted}
-              isWeekComplete={isWeekComplete}
-              stateTheme={stateTheme}
-            />
-          )}
-
           <h3 className="m-0 line-clamp-2 text-sm font-extrabold leading-tight text-[var(--label)] sm:text-base">
             {isWeekComplete
               ? (isFa ? 'همه جلسات این هفته انجام شد' : t('All sessions this week completed'))

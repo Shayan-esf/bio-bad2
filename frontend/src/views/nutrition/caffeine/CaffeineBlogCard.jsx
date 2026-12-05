@@ -156,7 +156,7 @@ export default function CaffeineBlogCard() {
 {/* Header with Mode Toggle */}
       <BlogSectionHeader
         icon="coffee"
-        tone="amber"
+        tone="coffee"
         accent="amber"
         title="آموزش و وبلاگ کافئین"
         subtitle="فارماکوکینتیک، تایمینگ تمرین و پنجره خواب"

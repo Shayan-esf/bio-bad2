@@ -19,6 +19,8 @@ export default function CalorieSettingsTab({
   syncWithRegimen,
   todayRegimenData,
   handleToggleSyncRegimen,
+  syncPrefs = {},
+  onToggleSyncPref,
   nav,
 }) {
   const [goalMode, setGoalMode] = useState(goals?.mode === 'manual' ? 'manual' : 'smart')
@@ -96,7 +98,7 @@ export default function CalorieSettingsTab({
   }
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-3.5 [&_.card]:mb-0">
       {/* Coach Regimen Sync Card */}
       <CalorieSyncCard
         syncWithRegimen={syncWithRegimen}
@@ -104,6 +106,49 @@ export default function CalorieSettingsTab({
         handleToggleSyncRegimen={handleToggleSyncRegimen}
         nav={nav}
       />
+
+      {/* Cross-Module Auto-Sync Preferences */}
+      {onToggleSyncPref && (
+        <section className="card flex flex-col gap-2.5 p-4 sm:p-5" aria-label="همگام‌سازی با سایر بخش‌ها">
+          <header className="flex items-start gap-2.5">
+            <CardIcon name="sparkles" tone="emerald" size="sm" />
+            <div className="min-w-0">
+              <h3 className="m-0 text-sm font-black text-(--label)">همگام‌سازی خودکار با سایر بخش‌ها</h3>
+              <p className="m-0 mt-0.5 text-[11px] text-(--label-2)">انتخاب کنید کدام بخش‌ها در کالری، ماکرو و هشدارها لحاظ شوند</p>
+            </div>
+          </header>
+
+          <div className="space-y-2">
+            {[
+              { key: 'supplements', label: 'پروتئین و کالری مکمل‌ها (وی، گینر، امگا۳)' },
+              { key: 'caffeine', label: 'کالری پنهان نوشیدنی‌های کافئینی (لاته، انرژی‌زا)' },
+              { key: 'restrictions', label: 'محدودیت‌های رژیم و آلرژی‌ها (هشدار تعارض)' },
+              { key: 'fasting', label: 'وضعیت پنجره فستینگ و هشدار شکستن فست' },
+              { key: 'glp1', label: 'قواعد ایمنی GLP-1 و زمان‌بندی داروها' },
+              { key: 'hydration', label: 'بازخورد هوشمند آب‌رسانی و مکمل‌های حین تمرین' },
+            ].map(item => {
+              const checked = syncPrefs[item.key] ?? true
+              return (
+                <div key={item.key} className="flex items-center justify-between gap-3 rounded-xl bg-(--surface-2) px-3 py-2">
+                  <span className="text-xs font-bold text-(--label)">{item.label}</span>
+                  <button
+                    type="button"
+                    role="switch"
+                    aria-checked={checked}
+                    aria-label={item.label}
+                    onClick={() => onToggleSyncPref(item.key)}
+                    className={`relative h-6 w-11 shrink-0 cursor-pointer rounded-full transition-colors ${
+                      checked ? 'bg-emerald-600' : 'bg-black/15 dark:bg-white/20'
+                    }`}
+                  >
+                    <span className={`absolute top-0.5 size-5 rounded-full bg-white shadow-sm transition-all ${checked ? 'right-0.5' : 'right-5.5'}`} />
+                  </button>
+                </div>
+              )
+            })}
+          </div>
+        </section>
+      )}
 
       {goals?.isCoachLocked && (
         <div className="flex items-center gap-2 rounded-2xl border border-amber-500/30 bg-amber-500/12 p-3 text-xs text-amber-800 dark:text-amber-300">

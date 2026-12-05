@@ -212,4 +212,41 @@ describe('ThirtyDayChallengeFlow', () => {
     await press(stickyJoin)
     expect(host.querySelector('[data-testid="detail"]')).toBeTruthy()
   })
+
+  it('renders interactive weekly curriculum preview, audience, nutrition, coach note, custom FAQs, and attachment locks', async () => {
+    await mount({
+      ...CHALLENGE,
+      gif: 'https://cdn/preview.gif',
+      price: 150000,
+      coachName: 'استاد رضایی',
+      coachNote: 'هفته اول روی فرم درست تمرکز کن.',
+      nutritionNote: 'روزی ۱.۸ گرم پروتئین به‌ازای هر کیلو وزن بدن.',
+      targetAudience: ['افراد شاغل با وقت محدود', 'علاقه‌مندان به چربی‌سوزی سریع'],
+      faqs: [{ q: 'آیا پشتیبانی دارد؟', a: 'بله، در پنل مربی پاسخگو هستم.' }],
+      attachments: [
+        { id: 'a1', title: 'راهنمای رایگان', url: 'https://cdn/free.pdf', type: 'pdf', isPreview: true },
+        { id: 'a2', title: 'برنامه غذایی کامل', url: 'https://cdn/paid.pdf', type: 'pdf', isPreview: false },
+      ],
+    })
+
+    expect(host.querySelector('img').getAttribute('src')).toBe('https://cdn/preview.gif')
+    expect(host.textContent).toContain('پیش‌نمایش برنامه تمرینی')
+    expect(host.textContent).toContain('افراد شاغل با وقت محدود')
+    expect(host.textContent).toContain('روزی ۱.۸ گرم پروتئین به‌ازای هر کیلو وزن بدن.')
+    expect(host.textContent).toContain('هفته اول روی فرم درست تمرکز کن.')
+    expect(host.textContent).toContain('آیا پشتیبانی دارد؟')
+    expect(host.textContent).toContain('پیش‌نمایش رایگان')
+    expect(host.textContent).toContain('پس از ثبت‌نام')
+
+    const dayTabs = [...host.querySelectorAll('[role="tab"]')]
+    expect(dayTabs.length).toBeGreaterThanOrEqual(7)
+    expect(dayTabs[0].getAttribute('aria-selected')).toBe('true')
+    await press(dayTabs[1])
+    expect(dayTabs[1].getAttribute('aria-selected')).toBe('true')
+
+    const saveBtn = host.querySelector('button[aria-label="ذخیره چالش"]')
+    expect(saveBtn).toBeTruthy()
+    await press(saveBtn)
+    expect(host.querySelector('button[aria-label="حذف از ذخیره‌شده‌ها"]')).toBeTruthy()
+  })
 })

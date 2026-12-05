@@ -1,321 +1,165 @@
 import { useMemo } from 'react'
-import { useNavigate } from 'react-router-dom'
-import { useStore } from '@store/core/useStore.js'
-import { useUI } from '@store/ui/useUI.js'
+import { Link } from 'react-router-dom'
+import { CardOpenButton } from '@shared/ui'
+import CardIcon from '@shared/ui/CardIcon.jsx'
 import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import { todayISO } from '@shared/lib/i18n/format.js'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import {
   calcCaffeineDaySummary,
-  addCaffeineEntry,
   formatTime24,
-  DEFAULT_CAFFEINE_SETTINGS,
-  DEFAULT_CAFFEINE_DRINKS,
   SLEEP_THRESHOLD_MG,
 } from '../../../nutrition/lib/caffeine/caffeine.js'
-import CardIcon from '@shared/ui/CardIcon.jsx'
-import Icon from '@shared/ui/Icon.jsx'
+import { resolveCaffeineSettings } from '../../../nutrition/lib/caffeine/settings.js'
 import CaffeineCupSvg from './CaffeineCupSvg.jsx'
 
 export default function CaffeineTodayCard({ S, today = todayISO() }) {
-  const nav = useNavigate()
   const isFa = baseLang(getLang()) === 'fa'
-  const update = useStore(s => s.update)
-  const toast = useUI(s => s.toast)
 
   const recoveryGoals = S?.goals?.recovery || {}
-  const summary = useMemo(() => {
-    const base = { ...DEFAULT_CAFFEINE_SETTINGS }
-    if (recoveryGoals.maxCaffeineMg) {
-      base.dailyGoal = Number(recoveryGoals.maxCaffeineMg)
-    }
-    if (recoveryGoals.caffeineCutoffHoursBeforeSleep) {
-      base.bufferHours = Number(recoveryGoals.caffeineCutoffHoursBeforeSleep)
-    }
-    if (recoveryGoals.targetBedTime) {
-      const parts = String(recoveryGoals.targetBedTime).split(':').map(Number)
-      if (Number.isFinite(parts[0]) && Number.isFinite(parts[1])) {
-        base.bedtime = parts[0] * 60 + parts[1]
-      }
-    }
-    const merged = { ...base, ...(S?.caffeine?.settings || {}) }
-    return calcCaffeineDaySummary(S?.caffeine, today, new Date(), merged)
-  }, [S?.caffeine, today, recoveryGoals])
+  const settings = useMemo(
+    () => resolveCaffeineSettings(S?.caffeine?.settings, recoveryGoals),
+    [S?.caffeine?.settings, recoveryGoals]
+  )
+  const summary = useMemo(
+    () => calcCaffeineDaySummary(S?.caffeine, today, new Date(), settings),
+    [S?.caffeine, today, settings]
+  )
 
   const cutoffStr = formatTime24(summary.cutoffTime, isFa)
   const isWindowOpen = new Date().getTime() < summary.cutoffTime.getTime()
-
-  // Quick Add Preset
-  const handleQuickAdd = (e, drinkId) => {
-    e.stopPropagation()
-    const drink = DEFAULT_CAFFEINE_DRINKS.find(d => d.id === drinkId)
-    if (!drink) return
-
-    update(draft => {
-      const nextCaffeine = addCaffeineEntry(draft.caffeine, today, {
-        drinkId: drink.id,
-        name: drink.name,
-        kind: drink.kind,
-        serving: drink.serving,
-        mgPerServing: drink.mg,
-        servings: 1,
-        mg: drink.mg,
-        at: new Date().toISOString(),
-      })
-      draft.caffeine = nextCaffeine
-    }, false)
-
-    toast(
-      isFa
-        ? `${drink.name} ثبت شد (+${toPersianDigits(drink.mg)} mg)`
-        : `Added ${drink.name} (+${drink.mg}mg)`
-    )
-  }
-
-  const statusLabel = isWindowOpen
-    ? (isFa ? `پایان پنجره: ${cutoffStr}` : `Cutoff: ${cutoffStr}`)
-    : (isFa ? 'پنجرهٔ خواب بسته شد' : 'Cutoff Passed')
-
-  const statusTone = isWindowOpen ? '#A77450' : '#8C73CC'
   const isBedSafe = summary.remainingAtBed <= SLEEP_THRESHOLD_MG
+  const pct = Math.min(100, summary.goalPct || 0)
+
+  const subtitle = summary.isOverGoal
+    ? (isFa ? `بالاتر از سقف ${toPersianDigits(summary.goal)} mg` : `Over ${summary.goal} mg cap`)
+    : isWindowOpen
+      ? (isFa ? `پنجره باز تا ${cutoffStr}` : `Open until ${cutoffStr}`)
+      : summary.totalMg === 0
+        ? (isFa ? `پنجره از ${cutoffStr} بسته شد` : `Closed since ${cutoffStr}`)
+        : isBedSafe
+          ? (isFa ? 'پنجره بسته · خواب ایمن' : 'Cutoff passed · Sleep safe')
+          : (isFa ? 'پنجره بسته · احتیاط خواب' : 'Cutoff passed · Watch bedtime')
+
+  const statusText = summary.totalMg === 0
+    ? (isFa ? `سقف مجاز امروز: ${toPersianDigits(summary.goal)} میلی‌گرم` : `Daily cap: ${summary.goal} mg`)
+    : summary.isOverGoal
+      ? (isFa
+          ? `${toPersianDigits(summary.totalMg - summary.goal)} میلی‌گرم بالاتر از سقف`
+          : `${summary.totalMg - summary.goal} mg above daily cap`)
+      : (isFa
+          ? `${toPersianDigits(Math.max(0, summary.goal - summary.totalMg))} میلی‌گرم تا سقف روزانه`
+          : `${Math.max(0, summary.goal - summary.totalMg)} mg left to cap`)
 
   return (
-    <div
-      className="card coffee"
-      onClick={() => nav('/caffeine')}
-      style={{
-        padding: '16px',
-        marginBottom: 16,
-        position: 'relative',
-        overflow: 'hidden',
-        cursor: 'pointer',
-      }}
+    <section
+      className="card coffee relative isolate mb-4 p-4"
+      data-tone="coffee"
+      dir={isFa ? 'rtl' : 'ltr'}
+      aria-label={isFa ? 'پنجرهٔ کافئین و خواب' : 'Caffeine & Sleep Window'}
     >
-      {/* 1. Standardized Header Row */}
-      <div
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          gap: 10,
-          marginBottom: 14,
-        }}
-      >
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
-          <CardIcon name="coffee" tone="coffee" size="md" />
-          <div style={{ minWidth: 0 }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-              <h3
-                style={{
-                  margin: 0,
-                  fontSize: 15,
-                  fontWeight: 800,
-                  color: 'var(--label)',
-                  letterSpacing: '-0.02em',
-                }}
-              >
-                {isFa ? 'پنجرهٔ کافئین و خواب' : 'Caffeine & Sleep'}
-              </h3>
-         
+      {/* 1. Standardized Header Row with CardOpenButton */}
+      <header className="flex items-center justify-between gap-2.5">
+        <CardIcon name="coffee" tone="coffee" size="md" />
+        <div className="min-w-0 flex-1 text-start">
+          <h3 className="m-0 text-start text-sm font-extrabold text-[var(--label)]">
+            {isFa ? 'پنجرهٔ کافئین و خواب' : 'Caffeine & Sleep'}
+          </h3>
+          <p className="m-0 mt-0.5 text-start text-xs leading-relaxed text-[var(--label-2)]">
+            {subtitle}
+          </p>
+        </div>
+
+        <CardOpenButton
+          as={Link}
+          to="/caffeine"
+          size="sm"
+          label={isFa ? 'جزئیات پنجره کافئین' : 'View caffeine details'}
+        />
+      </header>
+
+      {/* 2. Row 1: Tinted Hero Summary Block */}
+      <div className="my-3 rounded-2xl bg-[#A77450]/[0.09] p-3">
+        <div className="flex items-center justify-between gap-3">
+          <div className="min-w-0 flex-1">
+            <p className="m-0 text-xs font-semibold text-[var(--label-2)]">
+              {isFa ? 'کافئین ثبت‌شده امروز' : 'Caffeine logged today'}
+            </p>
+            <div className="mt-1 flex flex-wrap items-baseline gap-x-2 tabular-nums">
+              <strong className="text-2xl leading-none font-black text-[var(--label)]">
+                {toPersianDigits(summary.totalMg)}
+              </strong>
+              <span className="text-xs text-[var(--label-2)]">
+                {isFa ? `از ${toPersianDigits(summary.goal)} میلی‌گرم` : `of ${summary.goal} mg`}
+              </span>
             </div>
-            <div className="muted small" style={{ fontSize: 11.5, marginTop: 2 }}>
-              {isFa
-                ? `${toPersianDigits(summary.totalMg)} از ${toPersianDigits(summary.goal)} میلی‌گرم سقف مجاز`
-                : `${summary.totalMg} / ${summary.goal} mg daily cap`}
-            </div>
+          </div>
+
+          <div className="shrink-0">
+            <CaffeineCupSvg size={62} />
           </div>
         </div>
 
-        {/* Standard Icon Details Button */}
-        <button
-          type="button"
-          onClick={e => {
-            e.stopPropagation()
-            nav('/caffeine')
-          }}
-          className="w-8 h-8 rounded-xl bg-[var(--surface-2)] hover:bg-[var(--surface-3)] text-[var(--label-2)] hover:text-[var(--label)] border border-black/5 dark:border-white/5 flex items-center justify-center transition-colors cursor-pointer shrink-0"
-          title={isFa ? 'مشاهده جزئیات پنجرهٔ کافئین' : 'View details'}
-          aria-label="View details"
+        <div
+          role="progressbar"
+          aria-label={isFa ? 'پیشرفت سقف کافئین روزانه' : 'Daily caffeine cap progress'}
+          aria-valuenow={pct}
+          aria-valuemin={0}
+          aria-valuemax={100}
+          className="my-2.5 h-2 overflow-hidden rounded-full bg-black/10 dark:bg-white/10"
         >
-          <Icon name={isFa ? 'chevronLeft' : 'chevronRight'} style={{ fontSize: 13 }} />
-        </button>
-      </div>
-
-      {/* 2. Focused Metrics & 3D Animated Cup Row */}
-      <div
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          gap: 12,
-          marginBottom: 14,
-        }}
-      >
-        <div style={{ flex: 1, minWidth: 0 }}>
-          {/* Main Dosage Metric */}
-          <div style={{ display: 'flex', alignItems: 'baseline', gap: 4 }}>
-            <span style={{ fontSize: 30, fontWeight: 900, color: '#A77450', letterSpacing: '-0.03em' }}>
-              {toPersianDigits(summary.totalMg)}
-            </span>
-            <span style={{ fontSize: 13, fontWeight: 700, color: '#A77450', opacity: 0.85 }}>
-              mg
-            </span>
-            <span className="muted small" style={{ fontSize: 11, marginInlineStart: 6 }}>
-              {isFa
-                ? (summary.isOverGoal ? 'بالاتر از سقف' : `(${toPersianDigits(summary.goalPct)}٪)`)
-                : `(${summary.goalPct}%)`}
-            </span>
-          </div>
-
-          {/* Minimal Clean Cap Progress Bar */}
           <div
+            className="h-full rounded-full motion-safe:transition-[width]"
             style={{
-              height: 5,
-              borderRadius: 99,
-              background: 'var(--surface-3)',
-              overflow: 'hidden',
-              marginTop: 6,
-              marginBottom: 10,
-              maxWidth: 180,
+              width: `${pct}%`,
+              background: summary.isOverGoal ? '#d97706' : '#A77450',
             }}
-          >
-            <div
-              style={{
-                height: '100%',
-                width: `${Math.min(100, summary.goalPct)}%`,
-                background: summary.isOverGoal
-                  ? '#d97706'
-                  : 'linear-gradient(90deg, #A77450, #C4916B)',
-                borderRadius: 99,
-                transition: 'width 0.3s ease',
-              }}
-            />
-          </div>
-
-          {/* Key Quick Badges: Cutoff & Bedtime Blood Level */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
-            <div
-              style={{
-                padding: '4px 8px',
-                borderRadius: 8,
-                background: 'var(--surface-2)',
-                border: '1px solid var(--sep)',
-                fontSize: 10.5,
-                fontWeight: 600,
-                color: 'var(--label)',
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: 4,
-              }}
-            >
-              <Icon name="clock" style={{ fontSize: 11, color: '#A77450' }} />
-              <span>
-                {isFa ? `کات‌آف: ${cutoffStr}` : `Cutoff: ${cutoffStr}`}
-              </span>
-            </div>
-
-            <div
-              style={{
-                padding: '4px 8px',
-                borderRadius: 8,
-                background: isBedSafe ? 'rgba(16, 185, 129, 0.08)' : 'rgba(217, 119, 6, 0.08)',
-                border: `1px solid ${isBedSafe ? '#059669' : '#d97706'}33`,
-                fontSize: 10.5,
-                fontWeight: 700,
-                color: isBedSafe ? '#059669' : '#d97706',
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: 4,
-              }}
-            >
-              <Icon name={isBedSafe ? 'check' : 'moon'} style={{ fontSize: 11 }} />
-              <span>
-                {isFa
-                  ? `خواب: ~${toPersianDigits(summary.remainingAtBed)} mg`
-                  : `Sleep: ~${summary.remainingAtBed}mg`}
-              </span>
-            </div>
-          </div>
+          />
         </div>
 
-        {/* 3D Animated Cup Component */}
-        <CaffeineCupSvg size={86} />
+        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-xs font-semibold text-[var(--label-2)]">
+          <p className="m-0">{statusText}</p>
+          <span className="tabular-nums text-[#8f5f3e] dark:text-[#d7a47e]">
+            {isFa ? `${toPersianDigits(summary.goalPct)}٪ سقف` : `${summary.goalPct}% of cap`}
+          </span>
+        </div>
       </div>
 
-      {/* 3. Streamlined Quick Add Presets */}
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 6 }}>
-        <button
-          type="button"
-          onClick={e => handleQuickAdd(e, 'espresso')}
-          style={{
-            padding: '7px 4px',
-            background: 'var(--surface-2)',
-            border: '1px solid var(--sep)',
-            borderRadius: 10,
-            fontSize: 11,
-            fontWeight: 700,
-            color: 'var(--label)',
-            cursor: 'pointer',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            gap: 4,
-            transition: 'background 0.15s ease',
-          }}
-        >
-          <Icon name="coffee" style={{ fontSize: 13, color: '#A77450' }} />
-          <span>{isFa ? 'اسپرسو' : 'Espresso'}</span>
-          <span style={{ fontSize: 9.5, opacity: 0.65 }}>+۶۰</span>
-        </button>
+      {/* 3. Row 2: Glanceable 3-Column Tiles */}
+      <ul className="m-0 grid list-none grid-cols-3 gap-2 p-0">
+        <li className="min-w-0 rounded-xl bg-black/[0.035] p-2.5 dark:bg-white/[0.06]">
+          <p className="m-0 text-[11px] font-bold text-[var(--label-2)]">
+            {isFa ? 'در خون:' : 'Active:'}
+          </p>
+          <p className="m-0 mt-1 truncate text-xs font-black tabular-nums text-[#8f5f3e] dark:text-[#d7a47e]">
+            ~{toPersianDigits(summary.currentMg)} mg
+          </p>
+        </li>
 
-        <button
-          type="button"
-          onClick={e => handleQuickAdd(e, 'brew')}
-          style={{
-            padding: '7px 4px',
-            background: 'var(--surface-2)',
-            border: '1px solid var(--sep)',
-            borderRadius: 10,
-            fontSize: 11,
-            fontWeight: 700,
-            color: 'var(--label)',
-            cursor: 'pointer',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            gap: 4,
-            transition: 'background 0.15s ease',
-          }}
-        >
-          <Icon name="cup" style={{ fontSize: 13, color: '#A77450' }} />
-          <span>{isFa ? 'قهوه دمی' : 'Brew'}</span>
-          <span style={{ fontSize: 9.5, opacity: 0.65 }}>+۹۵</span>
-        </button>
+        <li className="min-w-0 rounded-xl bg-black/[0.035] p-2.5 dark:bg-white/[0.06]">
+          <p className="m-0 text-[11px] font-bold text-[var(--label-2)]">
+            {isFa ? 'پایان پنجره' : 'Cutoff'}
+          </p>
+          <p className="m-0 mt-1 truncate text-xs font-black tabular-nums text-[var(--label)]">
+            {cutoffStr}
+          </p>
+        </li>
 
-        <button
-          type="button"
-          onClick={e => handleQuickAdd(e, 'pre_workout')}
-          style={{
-            padding: '7px 4px',
-            background: 'rgba(217, 119, 6, 0.08)',
-            border: '1px solid rgba(217, 119, 6, 0.25)',
-            borderRadius: 10,
-            fontSize: 11,
-            fontWeight: 700,
-            color: '#d97706',
-            cursor: 'pointer',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            gap: 4,
-            transition: 'background 0.15s ease',
-          }}
-        >
-          <Icon name="dumbbell" style={{ fontSize: 13 }} />
-          <span>{isFa ? 'پمپ تمرین' : 'Pre-Workout'}</span>
-          <span style={{ fontSize: 9.5, opacity: 0.85 }}>+۲۰۰</span>
-        </button>
-      </div>
-    </div>
+        <li className="min-w-0 rounded-xl bg-black/[0.035] p-2.5 dark:bg-white/[0.06]">
+          <p className="m-0 text-[11px] font-bold text-[var(--label-2)]">
+            {isFa ? 'مانده در خواب' : 'At bedtime'}
+          </p>
+          <p
+            className={`m-0 mt-1 truncate text-xs font-black tabular-nums ${
+              isBedSafe
+                ? 'text-emerald-600 dark:text-emerald-400'
+                : 'text-amber-600 dark:text-amber-400'
+            }`}
+          >
+            ~{toPersianDigits(summary.remainingAtBed)} mg
+          </p>
+        </li>
+      </ul>
+    </section>
   )
 }

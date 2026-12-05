@@ -19,7 +19,7 @@ export default function SleepRangesTab({ S, targetIso }) {
   )
 
   return (
-    <div className="card p-5 rounded-3xl bg-gradient-to-br from-indigo-500/[0.07] via-[var(--surface)] to-[var(--surface)] border border-indigo-500/20 dark:border-indigo-400/20 text-start select-none shadow-xs">
+    <div className="card purple p-5 rounded-3xl border border-purple-500/20 dark:border-purple-400/20 text-start select-none shadow-xs" data-tone="purple">
       {/* 1. Header & Segmented Tab Switcher */}
       <div className="flex items-center justify-between gap-3 mb-4 flex-wrap">
         <div>

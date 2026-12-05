@@ -1,32 +1,52 @@
 import { useState } from 'react'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import Icon from '@shared/ui/Icon.jsx'
+import CardIcon from '@shared/ui/CardIcon.jsx'
 import { TextField, Button } from '@shared/ui/controls.jsx'
-import { QUICK_WATER_SIZES } from '@domains/nutrition/lib/hydration/hydration-model.js'
+import {
+  QUICK_WATER_SIZES,
+  HYDRATION_BEVERAGES,
+} from '@domains/nutrition/lib/hydration/hydration-model.js'
 
-// The 1-tap fill grid plus the custom-ml entry. The amount typed here belongs to this card only;
-// a successful log — from a quick tap or from the custom input — collapses it back to the grid.
-export function QuickFillCard({ hyd, isFa, onAddWater, onUndo }) {
+export function QuickFillCard({ hyd, defaultCupMl = 250, isFa, onAddWater, onUndo }) {
   const [customAmount, setCustomAmount] = useState('')
   const [showCustomInput, setShowCustomInput] = useState(false)
+  const [selectedBevId, setSelectedBevId] = useState('water')
 
-  const add = (amount, type) => {
-    const val = Number(amount)
+  const activeBev = HYDRATION_BEVERAGES.find(b => b.id === selectedBevId) || HYDRATION_BEVERAGES[0]
+
+  const sizes = QUICK_WATER_SIZES.map((sz, idx) =>
+    idx === 0 && Number(defaultCupMl) >= 100
+      ? { ...sz, ml: Number(defaultCupMl) }
+      : sz
+  )
+
+  const add = (rawAmount, type) => {
+    const val = Number(rawAmount)
     if (!val || val <= 0) return
-    onAddWater(val, type)
+    const effectiveMl = Math.round(val * activeBev.factor)
+    const logType = activeBev.id === 'water' ? type : activeBev.id
+    onAddWater(effectiveMl, logType)
     setCustomAmount('')
     setShowCustomInput(false)
   }
 
   return (
-    <div className="card" style={{ padding: 18, marginBottom: 20 }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
-        <div>
-          <h3 style={{ margin: 0, fontSize: 15, fontWeight: 700 }}>
-            {isFa ? 'ثبت سریع نوشیدن آب' : 'Quick Log Water'}
-          </h3>
-          <div className="muted small" style={{ marginTop: 2 }}>
-            {isFa ? 'یک لمس برای افزودن حجم مصرف‌شده' : 'Tap to add logged amount'}
+    <section className="card blue mb-4 p-4" data-tone="blue">
+      <div className="mb-3 flex items-center justify-between gap-2">
+        <div className="flex min-w-0 items-center gap-2.5">
+          <CardIcon name="drop" tone="blue" size="sm" />
+          <div className="min-w-0">
+            <h3 className="m-0 text-sm font-black text-(--label)">
+              {isFa ? 'ثبت سریع آب و نوشیدنی' : 'Quick Log Hydration'}
+            </h3>
+            <p className="m-0 mt-0.5 text-[11px] text-(--label-2)">
+              {activeBev.id === 'water'
+                ? (isFa ? 'یک لمس برای ثبت حجم نوشیده‌شده' : 'One tap to log water intake')
+                : (isFa
+                    ? `${activeBev.labelFa} · ضریب آبرسانی ${toPersianDigits(Math.round(activeBev.factor * 100))}٪`
+                    : `${activeBev.labelEn} · ${Math.round(activeBev.factor * 100)}% hydration factor`)}
+            </p>
           </div>
         </div>
 
@@ -34,99 +54,88 @@ export function QuickFillCard({ hyd, isFa, onAddWater, onUndo }) {
           <button
             type="button"
             onClick={onUndo}
-            style={{
-              background: 'var(--surface-2)',
-              border: '1px solid var(--sep)',
-              borderRadius: 'var(--r-sm)',
-              padding: '4px 10px',
-              fontSize: 11,
-              fontWeight: 600,
-              color: 'var(--label)',
-              cursor: 'pointer',
-              display: 'flex',
-              alignItems: 'center',
-              gap: 4,
-            }}
+            className="inline-flex min-h-9 shrink-0 cursor-pointer items-center gap-1 rounded-xl border border-black/5 bg-(--surface-2) px-2.5 text-[11px] font-bold text-(--label) transition-colors hover:bg-(--surface-3) dark:border-white/5"
           >
-            <Icon name="arrowPath" style={{ fontSize: 12 }} />
-            <span>{isFa ? 'لغو آخرین ثبت' : 'Undo last'}</span>
+            <Icon name="arrowPath" size={12} />
+            <span>{isFa ? 'لغو آخرین' : 'Undo'}</span>
           </button>
         )}
       </div>
 
-      {/* 4 Standard Size Buttons */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 8, marginBottom: 12 }}>
-        {QUICK_WATER_SIZES.map(sz => (
-          <button
-            key={sz.id}
-            type="button"
-            onClick={() => add(sz.ml, sz.id)}
-            style={{
-              background: 'var(--surface-2)',
-              border: '1px solid var(--sep)',
-              borderRadius: 'var(--r-card)',
-              padding: '12px 6px',
-              display: 'flex',
-              flexDirection: 'column',
-              alignItems: 'center',
-              gap: 4,
-              cursor: 'pointer',
-              transition: 'transform 0.1s ease',
-            }}
-            onMouseDown={e => { e.currentTarget.style.transform = 'scale(0.95)' }}
-            onMouseUp={e => { e.currentTarget.style.transform = 'scale(1)' }}
-          >
-            <div
-              style={{
-                width: 32,
-                height: 32,
-                borderRadius: '50%',
-                background: 'color-mix(in srgb, var(--blue) 15%, transparent)',
-                color: 'var(--blue)',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                fontSize: 14,
-              }}
+      {/* Beverage Type Selector (Hydration Factor) */}
+      <div className="mb-3 flex gap-1.5 overflow-x-auto pb-1">
+        {HYDRATION_BEVERAGES.map(bev => {
+          const active = bev.id === selectedBevId
+          return (
+            <button
+              key={bev.id}
+              type="button"
+              onClick={() => setSelectedBevId(bev.id)}
+              className={`inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-xl border px-2.5 py-1.5 text-[11px] font-bold transition-colors ${
+                active
+                  ? 'border-sky-500/50 bg-sky-600 text-white'
+                  : 'border-black/5 bg-(--surface-2) text-(--label-2) hover:text-(--label) dark:border-white/5'
+              }`}
             >
-              <Icon name={sz.icon === 'bottle' ? 'drop' : sz.icon} />
-            </div>
-            <span style={{ fontSize: 12, fontWeight: 800, color: 'var(--label)' }}>
-              +{toPersianDigits(sz.ml)}
-            </span>
-            <span className="muted small" style={{ fontSize: 10 }}>
-              {isFa ? sz.labelFa : sz.labelEn}
-            </span>
-          </button>
-        ))}
+              <Icon name={bev.icon} size={12} />
+              <span>{isFa ? bev.labelFa : bev.labelEn}</span>
+              <span className="text-[9.5px] opacity-80 tabular-nums">
+                {toPersianDigits(Math.round(bev.factor * 100))}٪
+              </span>
+            </button>
+          )
+        })}
       </div>
+
+      {/* 4 Standard Size Buttons */}
+      <div className="mb-3 grid grid-cols-4 gap-2">
+        {sizes.map(sz => {
+          const eff = Math.round(sz.ml * activeBev.factor)
+          return (
+            <button
+              key={sz.id}
+              type="button"
+              onClick={() => add(sz.ml, sz.id)}
+              className="flex min-h-[84px] cursor-pointer flex-col items-center justify-center gap-1 rounded-2xl border border-black/5 bg-(--surface-2) px-1.5 py-2.5 transition-all hover:border-sky-500/35 hover:bg-sky-500/[0.06] active:scale-95 dark:border-white/5"
+            >
+              <span className="flex h-8 w-8 items-center justify-center rounded-full bg-sky-500/12 text-sky-600 dark:text-sky-400">
+                <Icon name={sz.icon === 'bottle' ? 'drop' : sz.icon} size={14} />
+              </span>
+              <span className="text-xs font-black tabular-nums text-(--label)">
+                +{toPersianDigits(eff)}
+              </span>
+              <span className="truncate text-[10px] font-semibold text-(--label-2)">
+                {isFa ? sz.labelFa.split(' ')[0] : sz.labelEn}
+              </span>
+            </button>
+          )
+        })}
+      </div>
+
+      {/* Intra-workout quick button when today has a workout */}
+      {hyd.hasWorkout && (
+        <button
+          type="button"
+          onClick={() => onAddWater(500, 'intra_workout')}
+          className="mb-2.5 flex min-h-10 w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-teal-500/25 bg-teal-500/10 px-3 text-xs font-extrabold text-teal-700 transition-colors hover:bg-teal-500/15 dark:text-teal-300"
+        >
+          <Icon name="dumbbell" size={14} />
+          <span>{isFa ? 'ثبت آب حین تمرین (+۵۰۰ میلی‌لیتر)' : 'Log Intra-Workout Water (+500ml)'}</span>
+        </button>
+      )}
 
       {/* Custom ml Input Toggle */}
       {!showCustomInput ? (
         <button
           type="button"
           onClick={() => setShowCustomInput(true)}
-          style={{
-            width: '100%',
-            padding: '8px 12px',
-            borderRadius: 'var(--r-sm)',
-            background: 'transparent',
-            border: '1px dashed var(--sep)',
-            color: 'var(--label-muted)',
-            fontSize: 12,
-            fontWeight: 600,
-            cursor: 'pointer',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            gap: 6,
-          }}
+          className="flex min-h-10 w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-dashed border-black/15 bg-transparent px-3 text-xs font-bold text-(--label-2) transition-colors hover:border-sky-500/40 hover:text-sky-600 dark:border-white/15"
         >
-          <Icon name="plus" />
-          <span>{isFa ? 'ورود مقدار دلخواه دیگر (میلی‌لیتر)' : 'Enter custom amount (ml)'}</span>
+          <Icon name="plus" size={14} />
+          <span>{isFa ? 'ورود مقدار دلخواه (میلی‌لیتر)' : 'Enter custom amount (ml)'}</span>
         </button>
       ) : (
-        <div style={{ display: 'flex', gap: 8, marginTop: 8 }}>
+        <div className="mt-2 flex items-center gap-2">
           <TextField
             type="number"
             placeholder={isFa ? 'مثلاً ۳۵۰' : 'e.g. 350'}
@@ -147,6 +156,6 @@ export function QuickFillCard({ hyd, isFa, onAddWater, onUndo }) {
           </Button>
         </div>
       )}
-    </div>
+    </section>
   )
 }

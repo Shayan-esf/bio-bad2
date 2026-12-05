@@ -39,7 +39,6 @@ export default function CalorieCounterView() {
     dayTotals,
     hasWorkoutToday,
     workoutBurnKcal,
-    yesterdayLogs,
     realStreak,
     waterGlasses,
     totalItemCount,
@@ -57,9 +56,20 @@ export default function CalorieCounterView() {
     handleConfirmScanItems,
     handleApplySuggestion,
     handleUpdateWater,
+    handleLogWaterMl,
     handleSaveGoals,
-    handleRepeatYesterday,
-    handleQuickAddFrequentFood,
+    handleQuickAddMacros,
+    handleToggleSyncPref,
+    handleToggleExcludeSyncedItem,
+    syncPrefs,
+    syncedInputs,
+    activeRestrictions,
+    medicationHints,
+    glp1Guardrails,
+    fastingStatus,
+    hydrationSync,
+    weeklyBanking,
+    proteinPacing,
     scanFeatures,
   } = useCalorieCounter({})
 
@@ -98,13 +108,11 @@ export default function CalorieCounterView() {
             dayTotals={dayTotals}
             hasWorkoutToday={hasWorkoutToday}
             workoutBurnKcal={workoutBurnKcal}
-            yesterdayLogs={yesterdayLogs}
             nav={nav}
             handleOpenScan={handleOpenScan}
             handleOpenManual={handleOpenManual}
             handleOpenSuggest={handleOpenSuggest}
-            handleRepeatYesterday={handleRepeatYesterday}
-            handleQuickAddFrequentFood={handleQuickAddFrequentFood}
+            handleOpenQuickMacro={() => setActiveFlow('quick_macro')}
             currentDayLogs={currentDayLogs}
             handleEditItem={handleEditItem}
             handleDeleteItem={handleDeleteItem}
@@ -113,6 +121,14 @@ export default function CalorieCounterView() {
             waterGlasses={waterGlasses}
             realStreak={realStreak}
             handleUpdateWater={handleUpdateWater}
+            handleLogWaterMl={handleLogWaterMl}
+            syncedInputs={syncedInputs}
+            activeRestrictions={activeRestrictions}
+            medicationHints={medicationHints}
+            glp1Guardrails={glp1Guardrails}
+            fastingStatus={fastingStatus}
+            hydrationSync={hydrationSync}
+            handleToggleExcludeSyncedItem={handleToggleExcludeSyncedItem}
           />
         )}
 
@@ -124,6 +140,8 @@ export default function CalorieCounterView() {
             waterGlasses={waterGlasses}
             realStreak={realStreak}
             selectedDate={selectedDate}
+            weeklyBanking={weeklyBanking}
+            proteinPacing={proteinPacing}
             S={S}
           />
         )}
@@ -136,6 +154,8 @@ export default function CalorieCounterView() {
             syncWithRegimen={syncWithRegimen}
             todayRegimenData={todayRegimenData}
             handleToggleSyncRegimen={handleToggleSyncRegimen}
+            syncPrefs={syncPrefs}
+            onToggleSyncPref={handleToggleSyncPref}
             nav={nav}
           />
         )}
@@ -169,6 +189,9 @@ export default function CalorieCounterView() {
         handleApplySuggestion={handleApplySuggestion}
         profile={profile}
         handleSaveGoals={handleSaveGoals}
+        handleQuickAddMacros={handleQuickAddMacros}
+        activeRestrictions={activeRestrictions}
+        fastingStatus={fastingStatus}
         showScanComingSoon={showScanComingSoon}
         setShowScanComingSoon={setShowScanComingSoon}
         scanFeatures={scanFeatures}

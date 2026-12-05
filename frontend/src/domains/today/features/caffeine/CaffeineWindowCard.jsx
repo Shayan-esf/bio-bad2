@@ -4,7 +4,6 @@ import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import {
   calcDrinkBedtimeImpact,
   calcLatestSafeTime,
-  calcCaffeineCutoff,
   formatTime24,
   DEFAULT_CAFFEINE_SETTINGS,
   DEFAULT_CAFFEINE_DRINKS,
@@ -22,7 +21,6 @@ export default function CaffeineWindowCard({
   const isFa = baseLang(getLang()) === 'fa'
   const [selectedIndex, setSelectedIndex] = useState(0)
 
-  // Curate 4 athletic & daily options: Espresso (60mg), Filter Brew (95mg), Pre-Workout Booster (200mg), Black Tea (47mg)
   const options = useMemo(() => {
     const list = [
       DEFAULT_CAFFEINE_DRINKS.find(d => d.id === 'espresso'),
@@ -35,28 +33,17 @@ export default function CaffeineWindowCard({
 
   const selectedDrink = options[selectedIndex] || options[0]
 
-  const impact = useMemo(() => {
-    return calcDrinkBedtimeImpact(
-      selectedDrink.mg,
-      now,
-      dayDate,
-      settings,
-      entries
-    )
-  }, [selectedDrink, now, dayDate, settings, entries])
+  const impact = useMemo(
+    () => calcDrinkBedtimeImpact(selectedDrink.mg, now, dayDate, settings, entries),
+    [selectedDrink, now, dayDate, settings, entries]
+  )
 
-  const latestSafe = useMemo(() => {
-    return calcLatestSafeTime(selectedDrink.mg, dayDate, settings, entries, 50)
-  }, [selectedDrink, dayDate, settings, entries])
-
-  const cutoff = useMemo(() => {
-    return calcCaffeineCutoff(dayDate, settings)
-  }, [dayDate, settings])
+  const latestSafe = useMemo(
+    () => calcLatestSafeTime(selectedDrink.mg, dayDate, settings, entries, 50),
+    [selectedDrink, dayDate, settings, entries]
+  )
 
   const isSafe = impact.isSafe
-  const statusColor = isSafe ? '#059669' : '#d97706'
-  const statusBg = isSafe ? 'rgba(16, 185, 129, 0.09)' : 'rgba(245, 158, 11, 0.09)'
-
   const latestStr = latestSafe === null
     ? (isFa ? 'ظرفیت تکمیل' : 'Full')
     : latestSafe.getTime() < now.getTime()
@@ -64,41 +51,26 @@ export default function CaffeineWindowCard({
       : formatTime24(latestSafe, isFa)
 
   return (
-    <div
-      className="card coffee"
-      style={{
-        padding: '16px',
-        marginBottom: 16,
-        position: 'relative',
-        overflow: 'hidden',
-      }}
-    >
-      {/* Header */}
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-          <CardIcon name="timer" tone="coffee" size="md" />
-          <div>
-            <h3 style={{ margin: 0, fontSize: 15, fontWeight: 800, color: 'var(--label)' }}>
-              {isFa ? 'هنوز می‌توانی؟ (شبیه‌ساز اثر خواب)' : 'Can You Still Drink?'}
+    <section className="card coffee relative mb-4 overflow-hidden p-4">
+      <div className="mb-3 flex items-center justify-between gap-2">
+        <div className="flex min-w-0 items-center gap-2.5">
+          <CardIcon name="timer" tone="coffee" size="sm" />
+          <div className="min-w-0">
+            <h3 className="m-0 text-sm font-black text-(--label)">
+              {isFa ? 'هنوز می‌توانی بنوشی؟' : 'Can You Still Drink?'}
             </h3>
-            <div className="muted small" style={{ fontSize: 11, marginTop: 2 }}>
-              {isFa
-                ? 'اثر مصرف نوشیدنی یا پمپ از همین لحظه تا زمان خواب'
-                : 'Sleep impact if consumed right now'}
-            </div>
+            <p className="m-0 mt-0.5 text-[11px] text-(--label-2)">
+              {isFa ? 'شبیه‌ساز اثر نوشیدنی از همین لحظه تا خواب' : 'Bedtime impact if consumed now'}
+            </p>
           </div>
         </div>
+        <span className="shrink-0 text-[11px] font-bold text-(--label-2)">
+          {isFa ? `آخرین فرصت: ${latestStr}` : `Latest: ${latestStr}`}
+        </span>
       </div>
 
-      {/* Drink Select Tabs */}
-      <div
-        style={{
-          display: 'grid',
-          gridTemplateColumns: `repeat(${options.length}, 1fr)`,
-          gap: 6,
-          marginBottom: 14,
-        }}
-      >
+      {/* Drink Selector Pills */}
+      <div className="mb-3 grid grid-cols-4 gap-1.5">
         {options.map((opt, i) => {
           const active = i === selectedIndex
           return (
@@ -106,149 +78,55 @@ export default function CaffeineWindowCard({
               key={opt.id}
               type="button"
               onClick={() => setSelectedIndex(i)}
-              style={{
-                padding: '8px 4px',
-                borderRadius: 12,
-                border: active ? '1.5px solid #A77450' : '1px solid var(--sep)',
-                background: active ? 'rgba(167, 116, 80, 0.12)' : 'var(--surface-2)',
-                color: active ? '#A77450' : 'var(--label-2)',
-                fontWeight: active ? 700 : 500,
-                fontSize: 11,
-                cursor: 'pointer',
-                display: 'flex',
-                flexDirection: 'column',
-                alignItems: 'center',
-                gap: 4,
-                transition: 'all 0.15s ease',
-              }}
+              className={`flex min-h-10 cursor-pointer flex-col items-center justify-center rounded-xl border px-1 py-1.5 text-[11px] transition-colors ${
+                active
+                  ? 'border-[#A77450] bg-[#A77450]/12 font-black text-[#A77450]'
+                  : 'border-black/5 bg-(--surface-2) font-semibold text-(--label-2) dark:border-white/5'
+              }`}
             >
-              <Icon
-                name={opt.kind === 'pre_workout' ? 'dumbbell' : opt.kind === 'tea' ? 'cup' : 'coffee'}
-                style={{ fontSize: 16 }}
-              />
-              <span style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', maxWidth: '100%' }}>
-                {opt.name.split(' ')[0]}
-              </span>
-              <span style={{ fontSize: 9.5, opacity: 0.8 }}>
-                {toPersianDigits(opt.mg)} mg
-              </span>
+              <span className="max-w-full truncate">{opt.name.split(' ')[0]}</span>
+              <span className="text-[9.5px] opacity-80 tabular-nums">{toPersianDigits(opt.mg)}mg</span>
             </button>
           )
         })}
       </div>
 
-      {/* Decision Impact Box */}
+      {/* Compact Verdict + Inline Quick Log */}
       <div
-        style={{
-          padding: '12px 14px',
-          borderRadius: 14,
-          background: statusBg,
-          border: `1px solid ${statusColor}33`,
-          marginBottom: 14,
-          display: 'flex',
-          alignItems: 'center',
-          gap: 12,
-        }}
+        className={`flex items-center justify-between gap-2.5 rounded-xl border p-3 ${
+          isSafe
+            ? 'border-emerald-500/25 bg-emerald-500/[0.08]'
+            : 'border-amber-500/25 bg-amber-500/[0.08]'
+        }`}
       >
-        <div
-          style={{
-            width: 36,
-            height: 36,
-            borderRadius: 10,
-            background: `${statusColor}22`,
-            color: statusColor,
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            flexShrink: 0,
-          }}
-        >
-          <Icon name={isSafe ? 'target' : 'flame'} style={{ fontSize: 20 }} />
-        </div>
-
-        <div style={{ minWidth: 0, flex: 1 }}>
-          <div style={{ fontSize: 13, fontWeight: 800, color: statusColor }}>
+        <div className="min-w-0 flex-1">
+          <div
+            className={`text-xs font-black ${
+              isSafe ? 'text-emerald-700 dark:text-emerald-300' : 'text-amber-700 dark:text-amber-300'
+            }`}
+          >
             {isSafe
-              ? (isFa ? `یک ${selectedDrink.name} الان مشکلی برای خواب نمی‌سازد` : `One ${selectedDrink.name} is safe now`)
-              : (isFa ? `یک ${selectedDrink.name} الان خواب عمیقت را مختل می‌کند` : `Will disrupt your deep sleep`)}
+              ? (isFa ? `ایمن برای خواب (~${toPersianDigits(impact.totalAtBed)}mg در خواب)` : `Safe (~${impact.totalAtBed}mg at bed)`)
+              : (isFa ? `تداخل با خواب (~${toPersianDigits(impact.totalAtBed)}mg در خواب)` : `Sleep risk (~${impact.totalAtBed}mg at bed)`)}
           </div>
-          <div className="muted small" style={{ fontSize: 11, marginTop: 2, color: 'var(--label-2)' }}>
-            {isFa
-              ? `هنگام خواب حدود ${toPersianDigits(impact.totalAtBed)} mg در خون باقی می‌ماند (سطح فعلی: ${toPersianDigits(impact.baselineAtBed)} mg).`
-              : `At bedtime ~${impact.totalAtBed}mg will remain (current: ${impact.baselineAtBed}mg).`}
-          </div>
+          <p className="m-0 mt-0.5 text-[11px] text-(--label-2)">
+            {isSafe
+              ? (isFa ? 'زیر آستانه ۵۰mg در ساعت خواب می‌ماند.' : 'Stays under 50mg at bedtime.')
+              : (isFa ? 'بالای آستانه ۵۰mg — بهتر است به فردا موکول شود.' : 'Above 50mg — consider saving for tomorrow.')}
+          </p>
         </div>
+
+        {onLogDrink && (
+          <button
+            type="button"
+            onClick={() => onLogDrink(selectedDrink)}
+            className="flex min-h-9 shrink-0 cursor-pointer items-center gap-1 rounded-xl bg-[#A77450] px-3 text-[11px] font-black text-white hover:bg-[#926242]"
+          >
+            <Icon name="plus" size={12} />
+            <span>{isFa ? 'ثبت' : 'Log'}</span>
+          </button>
+        )}
       </div>
-
-      {/* Latest Safe Moment vs User's Cutoff Window */}
-      <div
-        style={{
-          display: 'grid',
-          gridTemplateColumns: '1fr 1fr',
-          gap: 10,
-          marginBottom: 14,
-        }}
-      >
-        <div
-          style={{
-            padding: '10px 12px',
-            background: 'var(--surface-2)',
-            borderRadius: 12,
-            border: '1px solid var(--sep)',
-            textAlign: 'center',
-          }}
-        >
-          <div className="muted small" style={{ fontSize: 10 }}>
-            {isFa ? 'آخرین فرصت مجاز' : 'Latest Safe Time'}
-          </div>
-          <div style={{ fontSize: 16, fontWeight: 800, color: 'var(--label)', marginTop: 2 }}>
-            {latestStr}
-          </div>
-        </div>
-
-        <div
-          style={{
-            padding: '10px 12px',
-            background: 'var(--surface-2)',
-            borderRadius: 12,
-            border: '1px solid var(--sep)',
-            textAlign: 'center',
-          }}
-        >
-          <div className="muted small" style={{ fontSize: 10 }}>
-            {isFa ? 'پایان پنجرهٔ روز' : 'Caffeine Cutoff'}
-          </div>
-          <div style={{ fontSize: 16, fontWeight: 800, color: '#A77450', marginTop: 2 }}>
-            {formatTime24(cutoff, isFa)}
-          </div>
-        </div>
-      </div>
-
-      {/* Action Button: Quick Log */}
-      {onLogDrink && (
-        <button
-          type="button"
-          onClick={() => onLogDrink(selectedDrink)}
-          style={{
-            width: '100%',
-            padding: '10px 14px',
-            background: 'transparent',
-            border: '1.5px solid #A77450',
-            color: '#A77450',
-            borderRadius: 12,
-            fontWeight: 700,
-            fontSize: 13,
-            cursor: 'pointer',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            gap: 6,
-          }}
-        >
-          <Icon name="plus" style={{ fontSize: 16 }} />
-          <span>{isFa ? `ثبت ${selectedDrink.name}` : `Log ${selectedDrink.name}`}</span>
-        </button>
-      )}
-    </div>
+    </section>
   )
 }

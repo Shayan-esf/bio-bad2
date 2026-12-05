@@ -1242,6 +1242,16 @@ export function coachManagementRoutes({
         gradient: text(body.gradient || '').slice(0, 120),
         tags: cleanList(body.tags),
         highlights: cleanList(body.highlights),
+        targetAudience: cleanList(body.targetAudience, 8),
+        expectedOutcome: text(body.expectedOutcome || '').trim().slice(0, 300),
+        coachNote: text(body.coachNote || '').trim().slice(0, 600),
+        nutritionNote: text(body.nutritionNote || '').trim().slice(0, 500),
+        faqs: Array.isArray(body.faqs)
+          ? body.faqs.slice(0, 8).map(f => ({
+              q: text(f?.q || '').trim().slice(0, 180),
+              a: text(f?.a || '').trim().slice(0, 500),
+            })).filter(f => f.q && f.a)
+          : (Array.isArray(existing?.faqs) ? existing.faqs : []),
         program: body.program !== undefined
           ? normalizeChallengeProgram(body.program)
           : normalizeChallengeProgram(existing?.program),

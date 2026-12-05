@@ -7,6 +7,7 @@ import {
   GoalsSheet,
 } from '@domains/nutrition/index.js'
 import ComingSoonView from '@shared/ui/ComingSoonView.jsx'
+import CalorieQuickMacroSheet from './CalorieQuickMacroSheet.jsx'
 
 export default function CalorieModals({
   activeFlow,
@@ -25,6 +26,9 @@ export default function CalorieModals({
   handleApplySuggestion,
   profile,
   handleSaveGoals,
+  handleQuickAddMacros,
+  activeRestrictions = [],
+  fastingStatus = null,
   showScanComingSoon,
   setShowScanComingSoon,
   scanFeatures,
@@ -46,6 +50,7 @@ export default function CalorieModals({
         {activeFlow === 'manual' && (
           <ManualEntryFlow
             initialSlot={targetSlot}
+            activeRestrictions={activeRestrictions}
             onClose={() => setActiveFlow(null)}
             onSelectItemForPortion={handleSelectItemForPortion}
           />
@@ -58,6 +63,8 @@ export default function CalorieModals({
             initialAmount={editingItemInfo?.initialAmount}
             initialUnit={editingItemInfo?.initialUnit}
             existingLogId={editingItemInfo?.existingLogId}
+            activeRestrictions={activeRestrictions}
+            fastingStatus={fastingStatus}
             onClose={() => {
               setActiveFlow(null)
               setSelectedFoodForPortion(null)
@@ -79,8 +86,18 @@ export default function CalorieModals({
           <MealSuggestionSheet
             remainingKcal={Math.max(250, (goals.targetKcal || 2000) - dayTotals.kcal)}
             initialSlot={targetSlot}
+            activeRestrictions={activeRestrictions}
             onClose={() => setActiveFlow(null)}
             onApplySuggestion={handleApplySuggestion}
+          />
+        )}
+
+        {activeFlow === 'quick_macro' && (
+          <CalorieQuickMacroSheet
+            initialSlot={targetSlot}
+            fastingStatus={fastingStatus}
+            onClose={() => setActiveFlow(null)}
+            onSave={handleQuickAddMacros}
           />
         )}
 

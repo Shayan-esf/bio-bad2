@@ -1,4 +1,3 @@
-import { useMemo } from 'react'
 import {
   CaloriesQuickActionsCard,
   CaloriesLogSection,
@@ -9,6 +8,7 @@ import CardIcon from '@shared/ui/CardIcon.jsx'
 import Icon from '@shared/ui/Icon.jsx'
 import CalorieDateStrip from './CalorieDateStrip.jsx'
 import CalorieCoachRegimenBadge from './CalorieCoachRegimenBadge.jsx'
+import CalorieCrossSyncPanel from './CalorieCrossSyncPanel.jsx'
 
 export default function CalorieTodayTab({
   selectedDate,
@@ -19,13 +19,11 @@ export default function CalorieTodayTab({
   dayTotals,
   hasWorkoutToday,
   workoutBurnKcal,
-  yesterdayLogs,
   nav,
   handleOpenScan,
   handleOpenManual,
   handleOpenSuggest,
-  handleRepeatYesterday,
-  handleQuickAddFrequentFood,
+  handleOpenQuickMacro,
   currentDayLogs,
   handleEditItem,
   handleDeleteItem,
@@ -34,42 +32,22 @@ export default function CalorieTodayTab({
   waterGlasses,
   realStreak,
   handleUpdateWater,
+  handleLogWaterMl,
+  syncedInputs,
+  activeRestrictions,
+  medicationHints,
+  glp1Guardrails,
+  fastingStatus,
+  hydrationSync,
+  handleToggleExcludeSyncedItem,
 }) {
-  // Compute top 5 frequent foods from recent 14 days for 1-tap quick repeat
-  const frequentFoods = useMemo(() => {
-    const counts = new Map()
-    const entries = Object.entries(days || {})
-      .sort(([a], [b]) => b.localeCompare(a))
-      .slice(0, 14)
-    for (const [, dayObj] of entries) {
-      for (const slot of ['breakfast', 'lunch', 'dinner', 'snack']) {
-        for (const item of dayObj?.[slot] || []) {
-          const key = (item?.nameFa || item?.name || '').trim()
-          if (!key) continue
-          const prev = counts.get(key) || { count: 0, item, slot }
-          prev.count += 1
-          counts.set(key, prev)
-        }
-      }
-    }
-    return [...counts.values()]
-      .sort((a, b) => b.count - a.count)
-      .slice(0, 5)
-  }, [days])
-
-  const yesterdayCount = useMemo(() => {
-    if (!yesterdayLogs) return 0
-    return ['breakfast', 'lunch', 'dinner', 'snack']
-      .reduce((sum, s) => sum + (yesterdayLogs[s]?.length || 0), 0)
-  }, [yesterdayLogs])
-
   const targetKcal = goals?.targetKcal || 2000
   const remainingKcal = Math.max(0, Math.round(targetKcal - (dayTotals?.kcal || 0)))
   const remainingProtein = Math.max(0, Math.round((goals?.proteinGrams || 100) - (dayTotals?.protein || 0)))
   const netEnergy = Math.round((dayTotals?.kcal || 0) - workoutBurnKcal)
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-3.5 [&_.card]:mb-0">
       {/* 1. Date Selector Week Strip */}
       <CalorieDateStrip
         selectedDate={selectedDate}
@@ -77,7 +55,14 @@ export default function CalorieTodayTab({
         S={S}
       />
 
-      {/* 2. Active Coach Regimen Badge */}
+      {/* 2. Quick Actions Card (Scan / Manual / Suggest) — Priority #2 */}
+      <CaloriesQuickActionsCard
+        onOpenScan={() => handleOpenScan('lunch')}
+        onOpenManualEntry={() => handleOpenManual('lunch')}
+        onOpenSuggest={() => handleOpenSuggest('lunch')}
+      />
+
+      {/* 3. Active Coach Regimen Badge */}
       <CalorieCoachRegimenBadge
         todayRegimenData={todayRegimenData}
         S={S}
@@ -85,7 +70,19 @@ export default function CalorieTodayTab({
         nav={nav}
       />
 
-      {/* 3. Workout Burn & Remaining Macro Budget Card */}
+      {/* 4. Cross-Module Sync & Guardrails (Fasting, Diet Restrictions, Supplements, Caffeine, GLP-1, Hydration) */}
+      <CalorieCrossSyncPanel
+        syncedInputs={syncedInputs}
+        activeRestrictions={activeRestrictions}
+        medicationHints={medicationHints}
+        glp1Guardrails={glp1Guardrails}
+        fastingStatus={fastingStatus}
+        hydrationSync={hydrationSync}
+        onToggleExcludeSyncedItem={handleToggleExcludeSyncedItem}
+        nav={nav}
+      />
+
+      {/* 5. Workout Burn & Remaining Macro Budget Card */}
       <section className="card flex flex-col gap-3 p-4 sm:p-5" aria-label="تراز خالص و بودجه باقیمانده">
         <header className="flex items-start justify-between gap-2">
           <div className="flex min-w-0 items-center gap-2.5">
@@ -137,56 +134,17 @@ export default function CalorieTodayTab({
             </span>
           </div>
         )}
+
+        {/* Quick Add Free Macros/Kcal Button */}
+        <button
+          type="button"
+          onClick={() => handleOpenQuickMacro?.('snack')}
+          className="flex min-h-10 w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-dashed border-emerald-500/35 bg-emerald-500/[0.05] px-3 text-xs font-bold text-emerald-700 transition-colors hover:bg-emerald-500/12 dark:text-emerald-300"
+        >
+          <Icon name="bolt" size={14} />
+          <span>ثبت سریع عدد آزاد (کالری و ماکرو بدون جست‌وجو)</span>
+        </button>
       </section>
-
-      {/* 4. Quick Repeat Bar (Copy Yesterday & Frequent Foods) */}
-      {(yesterdayCount > 0 || frequentFoods.length > 0) && (
-        <section className="card flex flex-col gap-2.5 p-4 sm:p-5" aria-label="تکرار سریع غذاها">
-          <header className="flex items-center justify-between gap-2">
-            <div className="flex min-w-0 items-center gap-2.5">
-              <CardIcon name="bolt" tone="emerald" size="sm" />
-              <div className="min-w-0">
-                <h3 className="m-0 text-sm font-black text-(--label)">تکرار سریع</h3>
-                <p className="m-0 mt-0.5 text-[11px] text-(--label-2)">افزودن تک‌کلیکی وعده‌های پرتکرار</p>
-              </div>
-            </div>
-            {yesterdayCount > 0 && (
-              <button
-                type="button"
-                onClick={() => handleRepeatYesterday(yesterdayLogs)}
-                className="inline-flex min-h-9 shrink-0 cursor-pointer items-center gap-1 rounded-xl bg-emerald-600 px-3 text-[11px] font-bold text-white hover:bg-emerald-700"
-              >
-                <Icon name="copy" size={13} />
-                کپی دیروز ({toFaNum(yesterdayCount)})
-              </button>
-            )}
-          </header>
-
-          {frequentFoods.length > 0 && (
-            <div className="flex flex-wrap gap-1.5">
-              {frequentFoods.map(({ item, slot }) => (
-                <button
-                  key={`${slot}_${item.nameFa || item.name}`}
-                  type="button"
-                  onClick={() => handleQuickAddFrequentFood(item, slot)}
-                  className="inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-xl border border-(--sep) bg-(--surface-2) px-2.5 py-1.5 text-[11px] font-bold text-(--label) transition-colors hover:border-emerald-500/40 hover:bg-emerald-500/10"
-                >
-                  <Icon name="plus" size={12} className="text-emerald-600" />
-                  <span>{item.nameFa || item.name}</span>
-                  <span className="text-[10px] text-(--label-2)">({toFaNum(Math.round(item.kcal || 0))})</span>
-                </button>
-              ))}
-            </div>
-          )}
-        </section>
-      )}
-
-      {/* 5. Quick Actions Card (Scan / Manual / Suggest) */}
-      <CaloriesQuickActionsCard
-        onOpenScan={() => handleOpenScan('lunch')}
-        onOpenManualEntry={() => handleOpenManual('lunch')}
-        onOpenSuggest={() => handleOpenSuggest('lunch')}
-      />
 
       {/* 6. Meal Slots & Logged Food Items */}
       <CaloriesLogSection
@@ -199,16 +157,18 @@ export default function CalorieTodayTab({
         onScanFood={slotKey => handleOpenScan(slotKey)}
       />
 
-      {/* 7. Streak & Shared Water Tracker */}
+      {/* 6. Streak & Shared Water Tracker */}
       <CaloriesStreakCard
+        selectedDate={selectedDate}
         days={days}
         goals={goals}
         waterGlasses={waterGlasses}
-        targetGlasses={8}
         streakDays={realStreak.streakDays}
         bestStreakDays={realStreak.bestStreakDays}
         goalKcal={targetKcal}
         onUpdateWater={handleUpdateWater}
+        onLogWaterMl={handleLogWaterMl}
+        onOpenHydration={() => nav?.('/hydration')}
       />
     </div>
   )

@@ -25,76 +25,83 @@ export default function DietActiveSlotCard({
   onOpenSubstitutes,
   onRemoveItem,
 }) {
-  const selectedSlotLabel = slots.find(s => s.key === selectedSlot)?.label
+  const selectedSlotObj = slots.find(s => s.key === selectedSlot)
+  const selectedSlotLabel = selectedSlotObj?.label || 'وعده'
 
   return (
-    <div className="p-4 rounded-2xl bg-[var(--surface-1)] border border-black/5 dark:border-white/5 space-y-3">
-      <div className="flex items-center justify-between flex-wrap gap-2">
-        <div className="flex items-center gap-1.5 flex-wrap">
-          <h3 className="text-xs font-black text-[var(--label)] m-0">
-            اقلام {selectedSlotLabel}:
-          </h3>
-
-          {/* 1-Click Smart Combos button */}
-          <button
-            type="button"
-            onClick={onToggleCombos}
-            className={`px-2 py-0.5 rounded-lg text-[10.5px] font-bold cursor-pointer transition-all flex items-center gap-1 border ${
-              showCombosSection
-                ? 'bg-emerald-600 text-white border-emerald-600 shadow-xs'
-                : 'bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-700 dark:text-emerald-300 border-emerald-500/25'
-            }`}
-            title="مشاهده ترکیب‌های استاندارد و آماده این وعده"
-          >
-            <span>⚡</span>
-            <span>ترکیب‌های آماده</span>
-          </button>
-
-          {/* Auto-balancer button */}
-          <button
-            type="button"
-            onClick={onOpenAutoBalance}
-            className="px-2 py-0.5 rounded-lg bg-teal-500/15 hover:bg-teal-500/25 text-teal-700 dark:text-teal-300 text-[10.5px] font-bold cursor-pointer transition-all flex items-center gap-1 border border-teal-500/25"
-            title="چینش خودکار هوشمند پروتئین و کربو این وعده"
-          >
-            <span>⚖️</span>
-            <span>چینش متوازن</span>
-          </button>
-
-          {/* Copy Meal slot button */}
-          {currentSlotItems.length > 0 && (
-            <button
-              type="button"
-              onClick={onToggleCopySlot}
-              className={`px-2 py-0.5 rounded-lg text-[10.5px] font-bold cursor-pointer transition-all flex items-center gap-1 border ${
-                isCopySlotOpen
-                  ? 'bg-emerald-600 text-white border-emerald-600 shadow-xs'
-                  : 'bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-700 dark:text-emerald-300 border-emerald-500/25'
-              }`}
-              title="کپی کردن اقلام این وعده به وعده دیگر"
-            >
-              <Icon name="copy" style={{ fontSize: 11 }} />
-              <span>کپی وعده</span>
-            </button>
-          )}
+    <section
+      className="card emerald rounded-3xl border border-emerald-500/15 bg-[var(--surface-1)] p-4 space-y-3"
+      data-tone="emerald"
+    >
+      {/* Slot Header + Macro Totals */}
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex items-center gap-2">
+          <span className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-emerald-500/12 text-emerald-600 dark:text-emerald-400">
+            <Icon name={selectedSlotObj?.icon || 'utensils'} size={15} />
+          </span>
+          <div>
+            <h3 className="m-0 text-sm font-black text-[var(--label)]">
+              اقلام {selectedSlotLabel}
+            </h3>
+            <p className="m-0 text-[11px] font-semibold tabular-nums text-[var(--label-2)]">
+              {toPersianDigits(slotTotals.kcal)} کالری · پروتئین {toPersianDigits(slotTotals.protein)} گرم · کربو {toPersianDigits(slotTotals.carbs)} گرم · چربی {toPersianDigits(slotTotals.fat)} گرم
+            </p>
+          </div>
         </div>
+      </div>
 
-        <span className="text-[11px] font-mono text-[var(--label-2)]">
-          مجموع: {toPersianDigits(slotTotals.kcal)} kcal (P: {toPersianDigits(slotTotals.protein)}g | C: {toPersianDigits(slotTotals.carbs)}g | F: {toPersianDigits(slotTotals.fat)}g)
-        </span>
+      {/* Compact Action Chips (Emoji-free) */}
+      <div className="flex flex-wrap items-center gap-1.5">
+        <button
+          type="button"
+          onClick={onToggleCombos}
+          className={`inline-flex min-h-8 cursor-pointer items-center gap-1.5 rounded-xl border px-2.5 text-[11px] font-extrabold transition-colors ${
+            showCombosSection
+              ? 'border-emerald-600 bg-emerald-600 text-white'
+              : 'border-emerald-500/20 bg-emerald-500/10 text-emerald-700 hover:bg-emerald-500/15 dark:text-emerald-300'
+          }`}
+        >
+          <Icon name="sparkles" size={12} />
+          <span>ترکیب‌های آماده</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={onOpenAutoBalance}
+          className="inline-flex min-h-8 cursor-pointer items-center gap-1.5 rounded-xl border border-[var(--sep)] bg-[var(--surface-2)] px-2.5 text-[11px] font-extrabold text-[var(--label)] transition-colors hover:border-emerald-500/35"
+        >
+          <Icon name="scale" size={12} />
+          <span>چینش متوازن</span>
+        </button>
+
+        {currentSlotItems.length > 0 && (
+          <button
+            type="button"
+            onClick={onToggleCopySlot}
+            className={`inline-flex min-h-8 cursor-pointer items-center gap-1.5 rounded-xl border px-2.5 text-[11px] font-extrabold transition-colors ${
+              isCopySlotOpen
+                ? 'border-emerald-600 bg-emerald-600 text-white'
+                : 'border-[var(--sep)] bg-[var(--surface-2)] text-[var(--label)] hover:border-emerald-500/35'
+            }`}
+          >
+            <Icon name="clipboard" size={12} />
+            <span>کپی وعده</span>
+          </button>
+        )}
       </div>
 
       {/* Quick Copy Slot Drawer */}
       {isCopySlotOpen && (
-        <div className="p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-xs space-y-2 animate-in fade-in">
-          <div className="flex items-center justify-between text-[11px] font-bold text-emerald-700 dark:text-emerald-300">
-            <span>کپی اقلام {selectedSlotLabel} به وعده:</span>
+        <div className="space-y-2 rounded-2xl border border-emerald-500/20 bg-emerald-500/[0.06] p-3">
+          <div className="flex items-center justify-between text-[11px] font-extrabold text-emerald-700 dark:text-emerald-300">
+            <span>کپی اقلام {selectedSlotLabel} به:</span>
             <button
               type="button"
               onClick={onCloseCopySlot}
-              className="text-[10px] text-[var(--label-3)] hover:text-[var(--label)] cursor-pointer"
+              aria-label="بستن"
+              className="flex size-6 cursor-pointer items-center justify-center rounded-lg text-[var(--label-2)] hover:text-[var(--label)]"
             >
-              بستن ✕
+              <Icon name="xmark" size={12} />
             </button>
           </div>
           <div className="flex flex-wrap gap-1.5">
@@ -103,9 +110,9 @@ export default function DietActiveSlotCard({
                 key={targetS.key}
                 type="button"
                 onClick={() => onCopySlotToOtherSlot(targetS.key)}
-                className="px-2.5 py-1 rounded-lg bg-[var(--surface-1)] hover:bg-emerald-600 hover:text-white text-xs font-bold transition-colors cursor-pointer border border-black/5 dark:border-white/5"
+                className="min-h-9 cursor-pointer rounded-xl border border-[var(--sep)] bg-[var(--surface-1)] px-3 text-xs font-bold text-[var(--label)] transition-colors hover:border-emerald-500 hover:bg-emerald-600 hover:text-white"
               >
-                به {targetS.label} ↵
+                {targetS.label}
               </button>
             ))}
           </div>
@@ -114,34 +121,35 @@ export default function DietActiveSlotCard({
 
       {/* 1-Click Ready Meal Combos Drawer */}
       {showCombosSection && (
-        <div className="p-3 rounded-2xl bg-gradient-to-r from-emerald-500/10 via-teal-500/10 to-emerald-500/10 border border-emerald-500/20 space-y-2.5 animate-in fade-in">
+        <div className="space-y-2.5 rounded-2xl border border-emerald-500/20 bg-emerald-500/[0.06] p-3">
           <div className="flex items-center justify-between">
-            <div className="flex items-center gap-1.5 text-xs font-black text-[var(--label)]">
-              <span>⚡ ترکیب‌های آماده و محبوب {selectedSlotLabel}:</span>
-            </div>
+            <span className="text-xs font-black text-[var(--label)]">
+              ترکیب‌های آمادهٔ {selectedSlotLabel}
+            </span>
             <button
               type="button"
               onClick={onCloseCombos}
-              className="text-[10px] text-[var(--label-3)] hover:text-[var(--label)] cursor-pointer"
+              aria-label="بستن"
+              className="flex size-6 cursor-pointer items-center justify-center rounded-lg text-[var(--label-2)] hover:text-[var(--label)]"
             >
-              بستن ✕
+              <Icon name="xmark" size={12} />
             </button>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
             {(MEAL_COMBOS_BY_SLOT[selectedSlot] || []).map(combo => (
               <div
                 key={combo.id}
-                className="p-3 rounded-xl bg-[var(--surface-1)] border border-black/5 dark:border-white/5 flex flex-col justify-between gap-2 shadow-2xs hover:border-emerald-500/40 transition-all"
+                className="flex flex-col justify-between gap-2 rounded-2xl border border-[var(--sep)] bg-[var(--surface-1)] p-3"
               >
                 <div>
-                  <div className="flex items-center justify-between gap-2 mb-1">
-                    <span className="font-bold text-xs text-[var(--label)]">{combo.title}</span>
-                    <span className="text-[9.5px] px-1.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 font-mono font-bold shrink-0">
+                  <div className="mb-1 flex items-center justify-between gap-2">
+                    <span className="text-xs font-black text-[var(--label)]">{combo.title}</span>
+                    <span className="shrink-0 rounded-full bg-emerald-500/12 px-2 py-0.5 text-[10px] font-extrabold text-emerald-700 dark:text-emerald-300">
                       {combo.badge}
                     </span>
                   </div>
-                  <p className="text-[10.5px] text-[var(--label-2)] m-0 leading-relaxed">
+                  <p className="m-0 text-[11px] leading-relaxed text-[var(--label-2)]">
                     {combo.desc}
                   </p>
                 </div>
@@ -149,10 +157,10 @@ export default function DietActiveSlotCard({
                 <button
                   type="button"
                   onClick={() => onAddCombo(combo)}
-                  className="w-full py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-black cursor-pointer shadow-xs transition-colors flex items-center justify-center gap-1 mt-1 active:scale-98"
+                  className="flex min-h-9 w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-emerald-600 text-[11px] font-extrabold text-white transition-colors hover:bg-emerald-700"
                 >
-                  <span>افزودن کل این ترکیب به وعده</span>
-                  <span>✓</span>
+                  <Icon name="plus" size={12} />
+                  <span>افزودن ترکیب به وعده</span>
                 </button>
               </div>
             ))}
@@ -160,8 +168,8 @@ export default function DietActiveSlotCard({
         </div>
       )}
 
-      {/* Items in Active Slot with Inline Gram Steppers */}
-      <div className="space-y-1.5">
+      {/* Items in Active Slot */}
+      <div className="space-y-2">
         {currentSlotItems.map(item => {
           const currentG = item.grams || (parseInt(item.amount, 10) || 100)
           const isEditingThis = editingItemId === item.id
@@ -169,35 +177,42 @@ export default function DietActiveSlotCard({
           return (
             <div
               key={item.id}
-              className="p-2.5 rounded-xl bg-[var(--surface-2)] border border-black/5 dark:border-white/5 flex flex-col sm:flex-row sm:items-center justify-between gap-2"
+              className="rounded-2xl border border-[var(--sep)] bg-[var(--surface-2)]/80 p-3 space-y-2.5"
             >
-              <div className="flex items-center gap-2 min-w-0 flex-1">
-                {item.icon && <span className="text-base flex-none">{item.icon}</span>}
+              <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0 flex-1">
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <span className="font-bold text-xs text-[var(--label)] truncate">{item.name}</span>
-                    {item.note && <span className="text-amber-600 dark:text-amber-400 text-[10px]">({item.note})</span>}
+                  <div className="text-[13px] font-black leading-snug text-[var(--label)]">
+                    {item.name}
                   </div>
-                  <div className="text-[11px] text-[var(--label-2)] font-mono flex items-center gap-1.5 flex-wrap mt-0.5">
-                    <span className="font-bold text-emerald-600 dark:text-emerald-400">{toPersianDigits(item.kcal)} kcal</span>
-                    <span>•</span>
-                    <span>P: {toPersianDigits(item.protein)}g</span>
-                    <span>C: {toPersianDigits(item.carbs)}g</span>
-                    <span>F: {toPersianDigits(item.fat)}g</span>
+                  {item.note && (
+                    <span className="mt-0.5 block text-[10.5px] font-semibold text-amber-600 dark:text-amber-400">
+                      {item.note}
+                    </span>
+                  )}
+                  <div className="mt-1 flex flex-wrap items-center gap-2 text-[11px] font-bold tabular-nums text-[var(--label-2)]">
+                    <span className="font-black text-emerald-700 dark:text-emerald-300">
+                      {toPersianDigits(item.kcal || 0)} کالری
+                    </span>
+                    <span>·</span>
+                    <span>پروتئین {toPersianDigits(item.protein || 0)} گرم</span>
+                    <span>·</span>
+                    <span>کربو {toPersianDigits(item.carbs || 0)} گرم</span>
+                    <span>·</span>
+                    <span>چربی {toPersianDigits(item.fat || 0)} گرم</span>
                   </div>
                 </div>
               </div>
 
-              <div className="flex items-center justify-between sm:justify-end gap-2 shrink-0 pt-1 sm:pt-0 border-t sm:border-t-0 border-black/5 dark:border-white/5">
-                {/* Inline Portion Stepper & Direct Gram Editor */}
-                <div className="flex items-center gap-1 bg-[var(--surface-1)] p-0.5 rounded-lg border border-black/5 dark:border-white/5">
+              {/* Controls Row: Portion Stepper + Swap + Delete */}
+              <div className="flex items-center justify-between gap-2 border-t border-[var(--sep)] pt-2">
+                <div className="flex items-center gap-1 rounded-xl border border-[var(--sep)] bg-[var(--surface-1)] p-1">
                   <button
                     type="button"
                     onClick={() => onAdjustItemGrams(selectedSlot, item.id, -25)}
-                    className="w-5 h-5 rounded flex items-center justify-center text-[12px] font-mono font-black text-[var(--label-2)] hover:bg-black/5 dark:hover:bg-white/5 cursor-pointer select-none"
-                    title="کاهش ۲۵ گرم"
+                    aria-label="کاهش ۲۵ گرم"
+                    className="flex size-7 cursor-pointer items-center justify-center rounded-lg text-[var(--label-2)] hover:bg-[var(--surface-2)] hover:text-[var(--label)]"
                   >
-                    -
+                    <Icon name="minus" size={13} />
                   </button>
 
                   {!isEditingThis ? (
@@ -207,31 +222,32 @@ export default function DietActiveSlotCard({
                         setEditingItemId(item.id)
                         setTempItemGrams(String(currentG))
                       }}
-                      className="px-1.5 py-0.5 text-[10.5px] font-mono font-bold text-[var(--label)] hover:text-emerald-600 transition-colors cursor-pointer"
-                      title="کلیک برای ویرایش مستقیم مقدار (گرم)"
+                      className="min-w-14 cursor-pointer px-2 text-center text-xs font-black tabular-nums text-[var(--label)] hover:text-emerald-600"
+                      title="کلیک برای ویرایش مستقیم گرم"
                     >
-                      {toPersianDigits(currentG)}g
+                      {toPersianDigits(currentG)} گرم
                     </button>
                   ) : (
-                    <div className="flex items-center gap-0.5">
+                    <div className="flex items-center gap-1">
                       <input
                         type="number"
+                        inputMode="numeric"
                         value={tempItemGrams}
                         onChange={e => setTempItemGrams(e.target.value)}
                         onKeyDown={e => {
                           if (e.key === 'Enter') onSetItemGrams(selectedSlot, item.id, tempItemGrams)
                           if (e.key === 'Escape') setEditingItemId(null)
                         }}
-                        className="w-12 px-1 py-0.5 text-center font-mono font-bold text-[10px] rounded bg-[var(--surface-2)] border border-emerald-500 text-[var(--label)] focus:outline-none"
+                        className="h-7 w-14 rounded-lg border border-emerald-500 bg-[var(--surface-2)] px-1.5 text-center text-xs font-black tabular-nums text-[var(--label)] outline-none"
                         autoFocus
                       />
                       <button
                         type="button"
                         onClick={() => onSetItemGrams(selectedSlot, item.id, tempItemGrams)}
-                        className="w-5 h-5 rounded bg-emerald-600 text-white flex items-center justify-center text-[9px] cursor-pointer"
-                        title="تایید"
+                        aria-label="تأیید مقدار"
+                        className="flex size-7 cursor-pointer items-center justify-center rounded-lg bg-emerald-600 text-white"
                       >
-                        ✓
+                        <Icon name="check" size={12} />
                       </button>
                     </div>
                   )}
@@ -239,30 +255,29 @@ export default function DietActiveSlotCard({
                   <button
                     type="button"
                     onClick={() => onAdjustItemGrams(selectedSlot, item.id, 25)}
-                    className="w-5 h-5 rounded flex items-center justify-center text-[12px] font-mono font-black text-[var(--label-2)] hover:bg-black/5 dark:hover:bg-white/5 cursor-pointer select-none"
-                    title="افزایش ۲۵ گرم"
+                    aria-label="افزایش ۲۵ گرم"
+                    className="flex size-7 cursor-pointer items-center justify-center rounded-lg text-[var(--label-2)] hover:bg-[var(--surface-2)] hover:text-[var(--label)]"
                   >
-                    +
+                    <Icon name="plus" size={13} />
                   </button>
                 </div>
 
-                {/* Substitutes and Delete */}
-                <div className="flex items-center gap-1 shrink-0">
+                <div className="flex items-center gap-1.5">
                   <button
                     type="button"
                     onClick={() => onOpenSubstitutes(item)}
-                    className="w-7 h-7 rounded-lg text-emerald-600 hover:bg-emerald-500/10 flex items-center justify-center shrink-0 cursor-pointer transition-colors"
-                    title="جایگزین‌های معادل پروتئین"
+                    className="inline-flex min-h-8 cursor-pointer items-center gap-1 rounded-xl bg-emerald-500/10 px-2.5 text-[11px] font-extrabold text-emerald-700 transition-colors hover:bg-emerald-500/20 dark:text-emerald-300"
                   >
-                    <span className="text-xs">🔄</span>
+                    <Icon name="repeat" size={12} />
+                    <span>جایگزین</span>
                   </button>
                   <button
                     type="button"
                     onClick={() => onRemoveItem(selectedSlot, item.id)}
-                    className="w-7 h-7 rounded-lg text-rose-500 hover:bg-rose-500/10 flex items-center justify-center shrink-0 cursor-pointer"
-                    title="حذف"
+                    aria-label="حذف خوراکی"
+                    className="flex size-8 cursor-pointer items-center justify-center rounded-xl text-rose-500 transition-colors hover:bg-rose-500/10"
                   >
-                    <Icon name="trash" style={{ fontSize: 13 }} />
+                    <Icon name="trash" size={14} />
                   </button>
                 </div>
               </div>
@@ -271,11 +286,11 @@ export default function DietActiveSlotCard({
         })}
 
         {currentSlotItems.length === 0 && (
-          <div className="text-center py-5 text-xs text-[var(--label-3)] bg-[var(--surface-2)] rounded-xl">
-            هیچ غذایی برای این وعده تعریف نشده است. از چیپ‌های سریع، ترکیب‌های آماده یا بانک زیر اضافه کنید.
+          <div className="rounded-2xl bg-[var(--surface-2)] py-6 text-center text-xs font-semibold text-[var(--label-2)]">
+            هنوز غذایی برای {selectedSlotLabel} ثبت نشده؛ از ترکیب‌های آماده یا بخش افزودن غذا در پایین اضافه کنید.
           </div>
         )}
       </div>
-    </div>
+    </section>
   )
 }

@@ -157,7 +157,7 @@ export default function SleepWeeklyStagesChart({
   }, [chartColumns, history])
 
   return (
-    <div className="card card-sleep p-5 mb-4 rounded-3xl bg-[var(--surface)] border border-black/[0.06] dark:border-white/[0.08] shadow-xs select-none">
+    <div className="card purple card-sleep p-5 mb-4 rounded-3xl bg-[var(--surface)] border border-black/[0.06] dark:border-white/[0.08] shadow-xs select-none" data-tone="purple">
       {/* 1. Header with Title & Period Tabs */}
       <div className="flex items-center justify-between gap-3 mb-4 flex-wrap">
         <div className="flex items-center gap-2.5">

@@ -59,6 +59,24 @@ export function adminThirtyDayChallengesRoutes({
         gradient: text(body.gradient || '').slice(0, 120),
         tags: cleanList(body.tags),
         highlights: cleanList(body.highlights),
+        targetAudience: body.targetAudience !== undefined
+          ? cleanList(body.targetAudience, 8)
+          : (Array.isArray(existing?.targetAudience) ? existing.targetAudience : []),
+        expectedOutcome: body.expectedOutcome !== undefined
+          ? text(body.expectedOutcome || '').trim().slice(0, 300)
+          : (existing?.expectedOutcome || ''),
+        coachNote: body.coachNote !== undefined
+          ? text(body.coachNote || '').trim().slice(0, 600)
+          : (existing?.coachNote || ''),
+        nutritionNote: body.nutritionNote !== undefined
+          ? text(body.nutritionNote || '').trim().slice(0, 500)
+          : (existing?.nutritionNote || ''),
+        faqs: body.faqs !== undefined
+          ? (Array.isArray(body.faqs) ? body.faqs.slice(0, 8).map(f => ({
+              q: text(f?.q || '').trim().slice(0, 180),
+              a: text(f?.a || '').trim().slice(0, 500),
+            })).filter(f => f.q && f.a) : [])
+          : (Array.isArray(existing?.faqs) ? existing.faqs : []),
         program: body.program !== undefined
           ? normalizeChallengeProgram(body.program)
           : normalizeChallengeProgram(existing?.program),
@@ -186,6 +204,11 @@ export function adminThirtyDayChallengesRoutes({
         gradient: submission.gradient || '',
         tags: cleanList(submission.tags),
         highlights: cleanList(submission.highlights),
+        targetAudience: cleanList(submission.targetAudience, 8),
+        expectedOutcome: text(submission.expectedOutcome || '').trim().slice(0, 300),
+        coachNote: text(submission.coachNote || '').trim().slice(0, 600),
+        nutritionNote: text(submission.nutritionNote || '').trim().slice(0, 500),
+        faqs: Array.isArray(submission.faqs) ? submission.faqs : [],
         participantsCount: Math.max(0, Math.round(Number(submission.participantsCount) || 0)),
         program: normalizeChallengeProgram(submission.program),
         attachments: Array.isArray(submission.attachments) ? submission.attachments : [],

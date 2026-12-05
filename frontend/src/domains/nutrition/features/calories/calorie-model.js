@@ -12,10 +12,15 @@ export function calculateSlotTotals(items = []) {
       acc.protein += it.protein || 0
       acc.carbs += it.carbs || 0
       acc.fat += it.fat || 0
-      acc.fiber += it.fiber || (it.carbs > 15 ? Math.round(it.carbs * 0.08 * 10) / 10 : 0)
+      const hasRealFiber = it.fiber != null && Number.isFinite(Number(it.fiber))
+      acc.fiber += hasRealFiber
+        ? Number(it.fiber)
+        : (it.carbs > 15 ? Math.round(it.carbs * 0.08 * 10) / 10 : 0)
+      acc.sugar += Number(it.sugar) || 0
+      acc.sodium += Number(it.sodium) || 0
       return acc
     },
-    { kcal: 0, protein: 0, carbs: 0, fat: 0, fiber: 0 }
+    { kcal: 0, protein: 0, carbs: 0, fat: 0, fiber: 0, sugar: 0, sodium: 0 }
   )
 }
 
@@ -27,6 +32,8 @@ export function calculateDayTotals(dayLogs = {}) {
   let totalCarbs = 0
   let totalFat = 0
   let totalFiber = 0
+  let totalSugar = 0
+  let totalSodium = 0
 
   for (const slot of slots) {
     const slotItems = dayLogs[slot] || []
@@ -37,6 +44,8 @@ export function calculateDayTotals(dayLogs = {}) {
     totalCarbs += slotTotal.carbs
     totalFat += slotTotal.fat
     totalFiber += slotTotal.fiber
+    totalSugar += slotTotal.sugar
+    totalSodium += slotTotal.sodium
   }
 
   return {
@@ -45,6 +54,8 @@ export function calculateDayTotals(dayLogs = {}) {
     carbs: Math.round(totalCarbs),
     fat: Math.round(totalFat),
     fiber: Math.round(totalFiber * 10) / 10,
+    sugar: Math.round(totalSugar * 10) / 10,
+    sodium: Math.round(totalSodium),
     bySlot,
   }
 }

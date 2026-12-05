@@ -160,4 +160,41 @@ describe('CoachChallengePackageFormModal fields', () => {
     expect(body.program.days[0].title).toBe('سینه و پشت')
     expect(body.program.days[0].exercises[0].exId).toBe('0025')
   })
+
+  it('submits target audience, coach note, nutrition note, expected outcome, and custom FAQs', async () => {
+    const host = await mount(<CoachChallengePackageFormModal coach={{ id: 'c1', name: 'مربی' }} onClose={vi.fn()} onSaved={vi.fn()} />)
+    expect(host.textContent).toContain('امتیاز تکمیل صفحه چالش')
+
+    await change(byPlaceholder(host, 'مثال: چالش'), 'چالش کامل مربی')
+    await change(byPlaceholder(host, 'https://'), '/api/exercise-media/cover.gif')
+
+    const textareas = [...host.querySelectorAll('textarea')]
+    const setTextarea = async (el, value) => {
+      const setter = Object.getOwnPropertyDescriptor(window.HTMLTextAreaElement.prototype, 'value').set
+      await act(async () => {
+        setter.call(el, value)
+        el.dispatchEvent(new Event('input', { bubbles: true }))
+      })
+    }
+    const audienceEl = textareas.find(t => (t.getAttribute('placeholder') || '').includes('کاهش چربی'))
+    const outcomeEl = textareas.find(t => (t.getAttribute('placeholder') || '').includes('روز آخر'))
+    const coachNoteEl = textareas.find(t => (t.getAttribute('placeholder') || '').includes('یادداشت انگیزشی'))
+    const nutritionEl = textareas.find(t => (t.getAttribute('placeholder') || '').includes('پروتئین'))
+
+    await setTextarea(audienceEl, 'افراد مبتدی\nشاغلان پرمشغله')
+    await setTextarea(outcomeEl, 'کاهش ۴ درصد چربی و فرم‌گیری میان‌تنه')
+    await setTextarea(coachNoteEl, 'هر هفته پیشرفتت را ثبت کن.')
+    await setTextarea(nutritionEl, 'آب کافی و پروتئین منظم.')
+
+    await act(async () => {
+      host.querySelector('form').dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }))
+    })
+
+    expect(mocks.api).toHaveBeenCalledTimes(1)
+    const body = JSON.parse(mocks.api.mock.calls[0][1].body)
+    expect(body.targetAudience).toEqual(['افراد مبتدی', 'شاغلان پرمشغله'])
+    expect(body.expectedOutcome).toBe('کاهش ۴ درصد چربی و فرم‌گیری میان‌تنه')
+    expect(body.coachNote).toBe('هر هفته پیشرفتت را ثبت کن.')
+    expect(body.nutritionNote).toBe('آب کافی و پروتئین منظم.')
+  })
 })

@@ -1,150 +1,172 @@
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
+import Icon from '@shared/ui/Icon.jsx'
+import CardIcon from '@shared/ui/CardIcon.jsx'
 
-// A day cell's palette is driven by its status, with the selected day overriding the border.
 function dayTone(status, isSelected) {
   const bg =
     status === 'met'
-      ? 'rgba(34, 197, 94, 0.15)'
+      ? 'bg-emerald-500/15'
       : status === 'deficit'
-        ? 'rgba(239, 68, 68, 0.15)'
+        ? 'bg-rose-500/12'
         : status === 'partial'
-          ? 'rgba(56, 189, 248, 0.15)'
-          : 'var(--surface-2)'
+          ? 'bg-sky-500/12'
+          : 'bg-(--surface-2)'
 
-  const border =
-    isSelected
-      ? '2px solid var(--blue)'
-      : status === 'met'
-        ? '1px solid rgba(34, 197, 94, 0.4)'
-        : status === 'deficit'
-          ? '1px solid rgba(239, 68, 68, 0.4)'
-          : '1px solid var(--sep)'
+  const border = isSelected
+    ? 'border-2 border-sky-600'
+    : status === 'met'
+      ? 'border border-emerald-500/35'
+      : status === 'deficit'
+        ? 'border border-rose-500/35'
+        : 'border border-black/5 dark:border-white/5'
 
   const textColor =
     status === 'met'
-      ? 'var(--green)'
+      ? 'text-emerald-700 dark:text-emerald-300'
       : status === 'deficit'
-        ? 'var(--red)'
-        : 'var(--label)'
+        ? 'text-rose-700 dark:text-rose-300'
+        : 'text-(--label)'
 
-  return { bg, border, textColor }
+  return `${bg} ${border} ${textColor}`
 }
 
-// Month view of water intake: three summary pills, the tappable day matrix and the status legend.
-export function HydrationCalendarCard({ calendarData, today, selectedIso, onSelectIso, isFa }) {
+function shiftYearMonth(ym, deltaMonths) {
+  const [y, m] = ym.split('-').map(Number)
+  const d = new Date(y, (m - 1) + deltaMonths, 1)
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`
+}
+
+function formatMonthLabel(ym, isFa) {
+  const [y, m] = ym.split('-').map(Number)
+  const d = new Date(y, m - 1, 15)
+  try {
+    return new Intl.DateTimeFormat(isFa ? 'fa-IR' : 'en-US', {
+      month: 'long',
+      year: 'numeric',
+    }).format(d)
+  } catch {
+    return ym
+  }
+}
+
+export function HydrationCalendarCard({
+  calendarData,
+  today,
+  selectedIso,
+  onSelectIso,
+  currentYm,
+  onChangeYm,
+  isFa,
+}) {
+  const todayYm = today.slice(0, 7)
+  const canGoNext = currentYm && currentYm < todayYm
+
   return (
-    <div className="card" style={{ padding: 18, marginBottom: 20 }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
-        <div>
-          <h3 style={{ margin: 0, fontSize: 15, fontWeight: 700 }}>
-            {isFa ? 'تقویم هیدراتاسیون و روزهای کم‌آب' : 'Hydration Calendar & Deficit Days'}
-          </h3>
-          <div className="muted small" style={{ marginTop: 2 }}>
-            {isFa ? 'شناسایی روزهایی که کمتر از اندازه استاندارد آب مصرف شده' : 'Identify days with hydration deficit'}
+    <section className="card blue mb-4 p-4" data-tone="blue">
+      <div className="mb-3.5 flex items-center justify-between gap-2">
+        <div className="flex min-w-0 items-center gap-2.5">
+          <CardIcon name="calendar" tone="blue" size="sm" />
+          <div className="min-w-0">
+            <h3 className="m-0 text-sm font-black text-(--label)">
+              {isFa ? 'تقویم ماهانه هیدراتاسیون' : 'Monthly Hydration Calendar'}
+            </h3>
+            <p className="m-0 mt-0.5 text-[11px] text-(--label-2)">
+              {formatMonthLabel(calendarData.yearMonth, isFa)}
+            </p>
           </div>
         </div>
 
-        <div style={{ display: 'flex', gap: 4 }}>
-          <span
-            style={{
-              fontSize: 11,
-              padding: '2px 8px',
-              borderRadius: 999,
-              background: 'rgba(34, 197, 94, 0.12)',
-              color: 'var(--green)',
-              fontWeight: 700,
-            }}
-          >
-            {isFa ? `${toPersianDigits(calendarData.metDaysCount)} روز کامل` : `${calendarData.metDaysCount} Met`}
-          </span>
-          <span
-            style={{
-              fontSize: 11,
-              padding: '2px 8px',
-              borderRadius: 999,
-              background: 'rgba(245, 158, 11, 0.12)',
-              color: 'var(--amber)',
-              fontWeight: 700,
-            }}
-          >
-            {isFa ? `${toPersianDigits(calendarData.deficitDaysCount)} روز کم‌آب` : `${calendarData.deficitDaysCount} Deficit`}
-          </span>
-        </div>
+        {onChangeYm && (
+          <div className="flex shrink-0 items-center gap-1">
+            <button
+              type="button"
+              onClick={() => onChangeYm(shiftYearMonth(currentYm, -1))}
+              className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-xl border border-black/5 bg-(--surface-2) text-(--label-2) hover:bg-(--surface-3) dark:border-white/5"
+              aria-label={isFa ? 'ماه قبل' : 'Previous month'}
+            >
+              <Icon name={isFa ? 'chevronRight' : 'chevronLeft'} size={13} />
+            </button>
+            <button
+              type="button"
+              disabled={!canGoNext}
+              onClick={() => canGoNext && onChangeYm(shiftYearMonth(currentYm, 1))}
+              className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-xl border border-black/5 bg-(--surface-2) text-(--label-2) hover:bg-(--surface-3) disabled:cursor-not-allowed disabled:opacity-40 dark:border-white/5"
+              aria-label={isFa ? 'ماه بعد' : 'Next month'}
+            >
+              <Icon name={isFa ? 'chevronLeft' : 'chevronRight'} size={13} />
+            </button>
+          </div>
+        )}
       </div>
 
       {/* 3 Monthly Metric Pills */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 8, marginBottom: 14 }}>
-        <div style={{ background: 'var(--surface-2)', padding: '10px 8px', borderRadius: 'var(--r-sm)', textAlign: 'center' }}>
-          <div className="muted small" style={{ fontSize: 10 }}>{isFa ? 'میانگین مصرف روزانه' : 'Daily Average'}</div>
-          <div style={{ fontSize: 14, fontWeight: 800, color: 'var(--label)', marginTop: 2 }}>
+      <div className="mb-3.5 grid grid-cols-3 gap-2">
+        <div className="rounded-xl bg-(--surface-2) px-2 py-2.5 text-center">
+          <div className="text-[10px] font-semibold text-(--label-2)">
+            {isFa ? 'میانگین ماه' : 'Monthly Avg'}
+          </div>
+          <div className="mt-0.5 text-xs font-black tabular-nums text-(--label)">
             {toPersianDigits(calendarData.avgDailyMl)} ml
           </div>
         </div>
-        <div style={{ background: 'var(--surface-2)', padding: '10px 8px', borderRadius: 'var(--r-sm)', textAlign: 'center' }}>
-          <div className="muted small" style={{ fontSize: 10 }}>{isFa ? 'روزهای ثبت‌شده' : 'Logged Days'}</div>
-          <div style={{ fontSize: 14, fontWeight: 800, color: 'var(--label)', marginTop: 2 }}>
-            {toPersianDigits(calendarData.loggedDaysCount)} {isFa ? 'روز' : 'days'}
+        <div className="rounded-xl bg-(--surface-2) px-2 py-2.5 text-center">
+          <div className="text-[10px] font-semibold text-(--label-2)">
+            {isFa ? 'روزهای کامل' : 'Met Days'}
+          </div>
+          <div className="mt-0.5 text-xs font-black tabular-nums text-emerald-600 dark:text-emerald-400">
+            {toPersianDigits(calendarData.metDaysCount)} {isFa ? 'روز' : 'days'}
           </div>
         </div>
-        <div style={{ background: 'var(--surface-2)', padding: '10px 8px', borderRadius: 'var(--r-sm)', textAlign: 'center' }}>
-          <div className="muted small" style={{ fontSize: 10 }}>{isFa ? 'بیشترین رکورد آب' : 'Best Volume'}</div>
-          <div style={{ fontSize: 14, fontWeight: 800, color: 'var(--blue)', marginTop: 2 }}>
+        <div className="rounded-xl bg-(--surface-2) px-2 py-2.5 text-center">
+          <div className="text-[10px] font-semibold text-(--label-2)">
+            {isFa ? 'بیشترین رکورد' : 'Best Day'}
+          </div>
+          <div className="mt-0.5 text-xs font-black tabular-nums text-sky-600 dark:text-sky-400">
             {toPersianDigits(calendarData.maxVolume)} ml
           </div>
         </div>
       </div>
 
       {/* Calendar Days Matrix */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', gap: 6 }}>
+      <div className="grid grid-cols-7 gap-1.5">
         {calendarData.days.map(d => {
           const isToday = d.date === today
           const isSelected = d.date === selectedIso
-          const { bg, border, textColor } = dayTone(d.status, isSelected)
+          const toneCls = dayTone(d.status, isSelected)
 
           return (
-            <div
+            <button
               key={d.date}
+              type="button"
               onClick={() => onSelectIso(d.date)}
-              style={{
-                background: bg,
-                border,
-                borderRadius: 'var(--r-sm)',
-                padding: '8px 2px',
-                display: 'flex',
-                flexDirection: 'column',
-                alignItems: 'center',
-                justifyContent: 'center',
-                cursor: 'pointer',
-                position: 'relative',
-                transition: 'transform 0.1s ease',
-              }}
+              className={`flex cursor-pointer flex-col items-center justify-center rounded-xl py-2 transition-transform active:scale-95 ${toneCls}`}
             >
-              <span style={{ fontSize: 12, fontWeight: isToday ? 800 : 600, color: textColor }}>
+              <span className={`text-xs tabular-nums ${isToday ? 'font-black' : 'font-bold'}`}>
                 {toPersianDigits(d.dayNum)}
               </span>
-              <span className="muted small" style={{ fontSize: 9, marginTop: 2 }}>
-                {d.total > 0 ? toPersianDigits(Math.round(d.total / 100) * 100) : '-'}
+              <span className="mt-0.5 text-[9px] tabular-nums opacity-75">
+                {d.total > 0 ? toPersianDigits(Math.round(d.total / 100) * 100) : '–'}
               </span>
-            </div>
+            </button>
           )
         })}
       </div>
 
       {/* Legend */}
-      <div style={{ display: 'flex', justifyContent: 'center', gap: 14, marginTop: 14, fontSize: 11, color: 'var(--label-muted)' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-          <span style={{ width: 8, height: 8, borderRadius: '50%', background: 'var(--green)' }} />
+      <div className="mt-3.5 flex justify-center gap-4 text-[11px] text-(--label-2)">
+        <div className="flex items-center gap-1">
+          <span className="h-2 w-2 rounded-full bg-emerald-500" />
           <span>{isFa ? 'هدف کامل (۱۰۰٪+)' : 'Met'}</span>
         </div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-          <span style={{ width: 8, height: 8, borderRadius: '50%', background: 'var(--blue)' }} />
+        <div className="flex items-center gap-1">
+          <span className="h-2 w-2 rounded-full bg-sky-500" />
           <span>{isFa ? 'نزدیک به هدف' : 'Partial'}</span>
         </div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-          <span style={{ width: 8, height: 8, borderRadius: '50%', background: 'var(--red)' }} />
-          <span>{isFa ? 'کسری شدید آب' : 'Deficit'}</span>
+        <div className="flex items-center gap-1">
+          <span className="h-2 w-2 rounded-full bg-rose-500" />
+          <span>{isFa ? 'کسری آب' : 'Deficit'}</span>
         </div>
       </div>
-    </div>
+    </section>
   )
 }

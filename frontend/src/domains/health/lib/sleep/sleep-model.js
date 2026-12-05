@@ -666,9 +666,12 @@ export function withSleepLogged(S, isoDate, entry) {
 export function withNapAdded(S, isoDate, napMins) {
   const current = sleepOf(S, isoDate)
   const newNap = (current.napMinutes || 0) + Number(napMins)
+  const main = current.recorded ? (current.mainMinutes || 0) : 0
   return withSleepLogged(S, isoDate, {
     ...current,
+    mainMinutes: main,
     napMinutes: newNap,
+    totalMinutes: main + newNap,
   })
 }
 

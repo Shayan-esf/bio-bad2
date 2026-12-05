@@ -7,17 +7,16 @@ import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { useUI } from '@store/ui/useUI.js'
 import { BRAND_BLUE } from '../../lib/brand.js'
 
-const ACCESS_LABEL = { free: 'رایگان', premium: 'پریمیوم', purchased: 'خریداری‌شده', locked: 'قفل' }
-const ACCESS_TINT = { free: 'var(--green)', purchased: 'var(--green)', premium: BRAND_BLUE, locked: 'var(--amber)' }
+const ACCESS_META = {
+  free: { label: 'رایگان', bg: '#eaf9f1', text: '#15803d', dot: '#22c55e' },
+  purchased: { label: 'خریداری‌شده', bg: '#eaf9f1', text: '#15803d', dot: '#22c55e' },
+  premium: { label: 'پریمیوم', bg: '#e0f2fe', text: '#0369a1', dot: '#0ea5e9' },
+  locked: { label: 'قفل', bg: '#fef3c7', text: '#b45309', dot: '#f59e0b' },
+}
+
 const EASE = [0.32, 0.72, 0, 1]
+const FALLBACK_BG = 'linear-gradient(155deg, #1d4ed8 0%, #155dfc 48%, #0a257a 100%)'
 
-const FALLBACK_BG = 'linear-gradient(158deg, #2f6bff 0%, #155dfc 44%, #0a2f9e 100%)'
-const PLAY_BG = 'linear-gradient(150deg, #7fb2ff, #2f6bff 48%, #155dfc)'
-const GRID =
-  'linear-gradient(to right, rgba(255,255,255,.09) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,.09) 1px, transparent 1px)'
-
-/* Tiles sit four across on a phone, so the long form ("۱ ساعت و ۲۰ دقیقه") folds into
-   two ragged lines. Short forms keep every value on one line; the label says the rest. */
 function compactDuration(totalSeconds) {
   const sec = Math.max(0, Math.round(Number(totalSeconds) || 0))
   if (!sec) return '—'
@@ -31,42 +30,57 @@ function compactDuration(totalSeconds) {
     : `${toPersianDigits(hours)} ساعت`
 }
 
-function GlassButton({ label, onClick, children }) {
+function GlassButton({ label, active = false, onClick, children }) {
   return (
     <button
       type="button"
       onClick={onClick}
       aria-label={label}
-      className="grid h-9 w-9 place-items-center rounded-full border border-white/20 bg-black/40 text-white backdrop-blur-md transition-colors hover:bg-black/60 active:scale-95"
+      aria-pressed={active || undefined}
+      className={`grid h-10 w-10 place-items-center rounded-full border backdrop-blur-md transition-all active:scale-95 ${
+        active
+          ? 'border-white/50 bg-white text-[#0a090a] shadow-md'
+          : 'border-white/25 bg-black/40 text-white hover:bg-black/55'
+      }`}
     >
       {children}
     </button>
   )
 }
 
-function Stat({ icon, value, label, color }) {
+function MetricCell({ icon, value, label, pill }) {
   return (
-    <div className="flex min-w-0 flex-col items-center justify-center gap-1 px-1 py-2 text-center">
+    <div className="flex min-w-0 flex-col items-center justify-center gap-1 px-1.5 py-3 text-center">
       <Icon name={icon} size={14} className="text-[var(--label-3)]" />
-      <span
-        className="max-w-full truncate text-[12.5px] font-black leading-none py-1"
-        style={{ color: color || 'var(--label)' }}
-      >
-        {value}
-      </span>
-      <span className="max-w-full truncate text-[9.5px] font-bold text-[var(--label-3)]">{label}</span>
+      {pill ? (
+        <span
+          className="inline-flex max-w-full items-center gap-1 rounded-full px-2 py-0.5 text-[10.5px] font-black"
+          style={{ backgroundColor: pill.bg, color: pill.text }}
+        >
+          <span aria-hidden="true" className="h-1.5 w-1.5 shrink-0 rounded-full" style={{ backgroundColor: pill.dot }} />
+          <span className="truncate">{value}</span>
+        </span>
+      ) : (
+        <span className="max-w-full truncate text-[14px] font-black leading-tight text-[var(--label)]">
+          {value}
+        </span>
+      )}
+      <span className="max-w-full truncate text-[10px] font-bold text-[var(--label-3)]">{label}</span>
     </div>
   )
 }
 
-export default function CourseHero({ course, onPlayIntro }) {
+export default function CourseHero({ course, bookmarked = false, onToggleBookmark, onPlayIntro }) {
   const nav = useNavigate()
   const toast = useUI(s => s.toast)
   const reduce = useReducedMotion()
   const [brokenSrc, setBrokenSrc] = useState(null)
+
   const hasIntro = !!course.introVideoUrl
   const price = Number(course.price) || 0
-  const access = course.isSample ? 'پیش‌نمایش نمونه' : ACCESS_LABEL[course.access] || (price > 0 ? 'پولی' : 'رایگان')
+  const accessMeta = course.isSample
+    ? { label: 'پیش‌نمایش نمونه', bg: '#e0f2fe', text: '#0369a1', dot: '#0ea5e9' }
+    : ACCESS_META[course.access] || (price > 0 ? ACCESS_META.locked : ACCESS_META.free)
   const badge = course.categoryLabel || course.badge
   const showCover = !!course.coverImage && brokenSrc !== course.coverImage
 
@@ -85,119 +99,128 @@ export default function CourseHero({ course, onPlayIntro }) {
   }
 
   return (
-    <div  style={{ paddingTop: 'max(12px, var(--sat))' }}>
+    <div style={{ paddingTop: 'max(12px, var(--sat))' }}>
       <motion.section
-        initial={reduce ? false : { opacity: 0, y: 14 }}
+        initial={reduce ? false : { opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: reduce ? 0 : 0.45, ease: EASE }}
-        className="relative isolate w-full overflow-hidden rounded-3xl border border-[var(--border)] bg-[var(--surface)] shadow-[0_18px_44px_-18px_rgba(10,20,50,.35)]"
+        transition={{ duration: reduce ? 0 : 0.4, ease: EASE }}
+        className="relative isolate w-full overflow-hidden rounded-3xl border border-[var(--border)] bg-[var(--surface)] shadow-[0_12px_36px_-14px_rgba(10,15,30,0.14)]"
       >
+        {/* Cover & Cinematic Video Preview Stage */}
         <div className="relative aspect-[4/3] w-full overflow-hidden sm:aspect-[16/9]">
           {showCover ? (
-            <motion.img
+            <img
               src={publicMediaUrl(course.coverImage)}
               alt={course.title}
               loading="eager"
               fetchPriority="high"
               onError={() => setBrokenSrc(course.coverImage)}
-              initial={reduce ? false : { scale: 1.06 }}
-              animate={reduce ? false : { scale: 1.1 }}
-              transition={reduce ? undefined : { duration: 14, ease: 'easeOut' }}
               className="absolute inset-0 h-full w-full object-cover"
             />
           ) : (
             <span aria-hidden="true" className="absolute inset-0 overflow-hidden" style={{ backgroundImage: FALLBACK_BG }}>
               <span
                 className="absolute inset-0"
-                style={{ background: 'radial-gradient(80% 90% at 82% 0%, rgba(127,178,255,.55), transparent 60%)' }}
+                style={{ background: 'radial-gradient(75% 85% at 85% 5%, rgba(147,197,253,0.48), transparent 60%)' }}
               />
-              <span className="absolute inset-0" style={{ backgroundImage: GRID, backgroundSize: '30px 30px' }} />
               <span
                 className="absolute inset-0"
-                style={{ background: 'radial-gradient(90% 90% at 50% 112%, rgba(4,16,52,.6), transparent 62%)' }}
+                style={{ background: 'radial-gradient(85% 90% at 20% 105%, rgba(4,16,52,0.65), transparent 62%)' }}
               />
-              <Icon name="video" size={150} className="absolute -end-8 top-6 text-white/10" />
-              <Icon name="layers" size={220} className="absolute -bottom-14 -start-10 text-white/[.07]" />
+              <Icon name="video" size={140} className="absolute -end-6 top-8 text-white/10" />
             </span>
           )}
 
+          {/* Balanced Dark Readability Scrim */}
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-black/30"
+            className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-black/30"
           />
 
-          <div className="absolute inset-x-0 top-0 z-20 flex items-center justify-between p-3">
+          {/* Top Navigation & Actions */}
+          <div className="absolute inset-x-0 top-0 z-20 flex items-center justify-between p-3.5">
             <GlassButton
               label="بازگشت"
               onClick={() => (window.history.length > 1 ? nav(-1) : nav('/video-courses'))}
             >
-              <Icon name="chevronRight" size={17} />
+              <Icon name="chevronRight" size={18} />
             </GlassButton>
-            <GlassButton label="اشتراک‌گذاری دوره" onClick={share}>
-              <Icon name="share" size={16} />
-            </GlassButton>
+
+            <div className="flex items-center gap-2">
+              {onToggleBookmark && (
+                <GlassButton
+                  label={bookmarked ? 'حذف از نشان‌شده‌ها' : 'ذخیره دوره'}
+                  active={bookmarked}
+                  onClick={onToggleBookmark}
+                >
+                  <Icon name={bookmarked ? 'bookmarkFill' : 'bookmark'} size={16} />
+                </GlassButton>
+              )}
+              <GlassButton label="اشتراک‌گذاری دوره" onClick={share}>
+                <Icon name="share" size={16} />
+              </GlassButton>
+            </div>
           </div>
 
+          {/* Center Play Intro Button */}
           {hasIntro && (
             <button
               type="button"
               onClick={onPlayIntro}
               aria-label="پخش ویدیو معرفی"
-              className="group absolute inset-0 z-10 flex flex-col items-center justify-center gap-2.5 pb-9"
+              className="group absolute inset-0 z-10 flex flex-col items-center justify-center gap-2.5 pb-10"
             >
-              <span className="relative grid h-[62px] w-[62px] place-items-center">
-                <span aria-hidden="true" className="absolute -inset-4 rounded-full border border-white/20" />
-                {!reduce && (
-                  <motion.span
-                    aria-hidden="true"
-                    animate={{ scale: [1, 1.45], opacity: [0.4, 0] }}
-                    transition={{ duration: 1.9, repeat: Infinity, ease: 'easeOut' }}
-                    className="absolute inset-0 rounded-full"
-                    style={{ backgroundColor: BRAND_BLUE }}
-                  />
-                )}
+              <span className="relative grid h-[64px] w-[64px] place-items-center">
+                <span aria-hidden="true" className="absolute -inset-3 rounded-full border border-white/25" />
                 <span
-                  className="relative grid h-[62px] w-[62px] place-items-center rounded-full text-white shadow-[0_12px_28px_-6px_rgba(21,93,252,.85)] ring-[3px] ring-white/25 transition-transform group-active:scale-95"
-                  style={{ backgroundImage: PLAY_BG }}
+                  className="relative grid h-[64px] w-[64px] place-items-center rounded-full bg-white text-[#0a090a] shadow-[0_14px_34px_-6px_rgba(0,0,0,0.55)] ring-4 ring-white/25 transition-transform duration-200 group-hover:scale-105 group-active:scale-95"
                 >
                   <Icon name="play" size={24} className="ms-0.5" />
                 </span>
               </span>
-              <span className="rounded-full border border-white/20 bg-black/45 px-3 py-1 text-[10.5px] font-black text-white backdrop-blur-md">
+              <span className="rounded-full border border-white/20 bg-black/50 px-3.5 py-1 text-[11px] font-black text-white backdrop-blur-md">
                 پخش پیش‌نمایش
               </span>
             </button>
           )}
 
-          <div className="absolute inset-x-0 bottom-0 z-10 p-4">
-            {badge && (
-              <span
-                className="mb-2 inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10.5px] font-black text-white shadow-[0_6px_18px_-8px_rgba(21,93,252,.95)]"
-                style={{ backgroundColor: BRAND_BLUE }}
-              >
-                <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-white/85" />
-                {badge}
-              </span>
-            )}
-            <h1 className="m-0 line-clamp-2 text-[21px] font-black leading-[1.4] text-white [text-shadow:0_2px_14px_rgba(0,0,0,.45)] sm:text-[24px]">
+          {/* Bottom Title & Category Overlay */}
+          <div className="absolute inset-x-0 bottom-0 z-10 p-4 sm:p-5">
+            <div className="mb-2 flex flex-wrap items-center gap-1.5">
+              {badge && (
+                <span
+                  className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10.5px] font-black text-white shadow-sm"
+                  style={{ backgroundColor: BRAND_BLUE }}
+                >
+                  <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-white/90" />
+                  <span>{badge}</span>
+                </span>
+              )}
+              {course.isSample && (
+                <span className="inline-flex items-center rounded-full border border-white/25 bg-black/45 px-2.5 py-1 text-[10px] font-black text-white/95 backdrop-blur-md">
+                  دوره نمونه
+                </span>
+              )}
+            </div>
+            <h1 className="m-0 line-clamp-2 text-[21px] font-black leading-[1.35] text-white [text-shadow:0_2px_14px_rgba(0,0,0,0.45)] [text-wrap:balance] sm:text-[25px]">
               {course.title}
             </h1>
           </div>
         </div>
 
+        {/* Subtitle */}
         {course.subtitle && (
-          <p className="m-0 line-clamp-3 px-4 py-3 text-[11.5px] font-bold leading-6 text-[var(--label-2)]">
+          <p className="m-0 px-4 py-3.5 text-[13px] font-semibold leading-6 text-[var(--label-2)] [text-wrap:pretty] sm:px-5">
             {course.subtitle}
           </p>
         )}
 
-        <div
-          className="grid grid-cols-4 divide-x divide-[var(--border)] border-t border-[var(--border)] rtl:divide-x-reverse"
-        >
-          <Stat icon="layers" value={toPersianDigits(course.sessionCount || 0)} label="تعداد جلسات" />
-          <Stat icon="clock" value={compactDuration(course.totalDurationSec)} label="زمان کل" />
-          <Stat icon="chart" value={course.level || 'همه سطوح'} label="سطح دوره" />
-          <Stat icon="badgeCheck" value={access} label="دسترسی" color={ACCESS_TINT[course.access]} />
+        {/* 4-Column Ever Health Metric Strip */}
+        <div className="grid grid-cols-4 divide-x divide-[var(--border)] border-t border-[var(--border)] bg-[var(--surface-2)]/65 rtl:divide-x-reverse">
+          <MetricCell icon="layers" value={toPersianDigits(course.sessionCount || 0)} label="تعداد جلسات" />
+          <MetricCell icon="clock" value={compactDuration(course.totalDurationSec)} label="زمان کل" />
+          <MetricCell icon="chart" value={course.level || 'همه سطوح'} label="سطح دوره" />
+          <MetricCell icon="badgeCheck" value={accessMeta.label} label="دسترسی" pill={accessMeta} />
         </div>
       </motion.section>
     </div>

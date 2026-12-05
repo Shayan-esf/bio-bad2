@@ -7,6 +7,8 @@ import PortionSheetNutritionGrid from './portion-sheet/PortionSheetNutritionGrid
 import PortionSheetGlycemicGauges from './portion-sheet/PortionSheetGlycemicGauges.jsx'
 import PortionSheetMicronutrients from './portion-sheet/PortionSheetMicronutrients.jsx'
 import PortionSheetFooter from './portion-sheet/PortionSheetFooter.jsx'
+import { checkFoodConflicts, MEAL_CONTEXT_TAGS } from '@domains/nutrition/features/calories/calorie-cross-sync.js'
+import Icon from '@shared/ui/Icon.jsx'
 
 export default function PortionSheet({
   foodItem,
@@ -14,6 +16,8 @@ export default function PortionSheet({
   initialAmount,
   initialUnit,
   existingLogId,
+  activeRestrictions = [],
+  fastingStatus = null,
   onClose,
   onSave,
   onDelete,
@@ -31,6 +35,8 @@ export default function PortionSheet({
     selectedUnit,
     setSelectedUnit,
     amount,
+    contextTag,
+    setContextTag,
     handleAmountChange,
     setAmountValue,
     nutrients,
@@ -45,6 +51,8 @@ export default function PortionSheet({
     glValue,
     glPercent,
   } = vm
+
+  const conflicts = checkFoodConflicts(foodItem, activeRestrictions)
 
   return createPortal(
     <div
@@ -65,6 +73,24 @@ export default function PortionSheet({
         <PortionSheetHeader categoryTheme={categoryTheme} foodItem={foodItem} onClose={onClose} />
 
         <div className="min-h-0 flex-1 p-4 overflow-y-auto overscroll-contain space-y-5">
+          {conflicts.length > 0 && (
+            <div className="flex items-start gap-2 rounded-2xl border border-amber-500/35 bg-amber-500/10 p-3 text-xs text-amber-800 dark:text-amber-200">
+              <Icon name="shield" size={16} className="mt-0.5 shrink-0 text-amber-600" />
+              <div className="font-bold leading-relaxed">
+                هشدار محدودیت رژیم: این غذا ممکن است با{' '}
+                <span className="underline">{conflicts.map(c => c.label).join('، ')}</span>{' '}
+                تداخل داشته باشد.
+              </div>
+            </div>
+          )}
+
+          {fastingStatus?.isFasting && (
+            <div className="flex items-center gap-2 rounded-2xl border border-purple-500/30 bg-purple-500/10 p-3 text-xs font-bold text-purple-800 dark:text-purple-200">
+              <Icon name="clock" size={15} className="shrink-0" />
+              <span>در حال فستینگ هستید؛ ثبت این وعده فست فعلی را می‌شکند.</span>
+            </div>
+          )}
+
           <PortionSheetPortionControl
             nutrients={nutrients}
             selectedUnit={selectedUnit}
@@ -90,6 +116,31 @@ export default function PortionSheet({
 
           {/* Section: Extra Micronutrients Row */}
           <PortionSheetMicronutrients microChips={microChips} />
+
+          {/* Section: Optional Context Tag */}
+          <div>
+            <div className="mb-2 text-[11px] font-bold text-(--label-2)">برچسب موقعیت وعده (اختیاری)</div>
+            <div className="flex flex-wrap gap-1.5">
+              {MEAL_CONTEXT_TAGS.map(tag => {
+                const active = contextTag === tag.id
+                return (
+                  <button
+                    key={tag.id}
+                    type="button"
+                    onClick={() => setContextTag(active ? null : tag.id)}
+                    className={`inline-flex min-h-8 cursor-pointer items-center gap-1 rounded-xl border px-2.5 text-[11px] font-bold transition-colors ${
+                      active
+                        ? 'border-emerald-600 bg-emerald-600 text-white'
+                        : 'border-(--sep) bg-(--surface-2) text-(--label-2)'
+                    }`}
+                  >
+                    <Icon name={tag.icon} size={12} />
+                    <span>{tag.labelFa}</span>
+                  </button>
+                )
+              })}
+            </div>
+          </div>
         </div>
 
         {/* Footer Action Button */}

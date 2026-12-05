@@ -134,14 +134,29 @@ export default function CoachChallengePackageFormModal({
     gradient: source?.gradient || '',
     tags: Array.isArray(source?.tags) ? source.tags.join('، ') : '',
     highlights: Array.isArray(source?.highlights) ? source.highlights.join('\n') : '',
+    targetAudience: Array.isArray(source?.targetAudience) ? source.targetAudience.join('\n') : '',
+    expectedOutcome: source?.expectedOutcome || '',
+    coachNote: source?.coachNote || '',
+    nutritionNote: source?.nutritionNote || '',
   }))
-  const [activeTab, setActiveTab] = useState('all') // 'all' | 'info' | 'program' | 'attachments'
+  const [activeTab, setActiveTab] = useState('all') // 'all' | 'info' | 'presentation' | 'program' | 'attachments'
   const [previewOpen, setPreviewOpen] = useState(false)
   const [attachments, setAttachments] = useState(() => (Array.isArray(source?.attachments) ? source.attachments.map(a => ({ ...a })) : []))
+  const [faqs, setFaqs] = useState(() => (Array.isArray(source?.faqs) ? source.faqs.map(f => ({ q: f?.q || '', a: f?.a || '' })) : []))
   const [program, setProgram] = useState(() => normalizeProgram(source?.program, source?.daysPerWeek))
   const [uploading, setUploading] = useState('')
   const [saving, setSaving] = useState(false)
   const [errors, setErrors] = useState({})
+
+  const addFaq = () => {
+    setFaqs(prev => [...prev, { q: '', a: '' }])
+  }
+  const updateFaq = (index, patch) => {
+    setFaqs(prev => prev.map((item, i) => (i === index ? { ...item, ...patch } : item)))
+  }
+  const removeFaq = index => {
+    setFaqs(prev => prev.filter((_, i) => i !== index))
+  }
 
   const addAttachment = () => {
     setAttachments(prev => [
@@ -222,6 +237,24 @@ export default function CoachChallengePackageFormModal({
     return Number.isFinite(value) && value > 0 ? value : 0
   }, [form.price])
 
+  const readiness = useMemo(() => {
+    const hasMedia = Boolean(form.image.trim() || form.gif.trim() || form.videoUrl.trim())
+    const hasCore = Boolean(form.title.trim().length >= 3 && hasMedia)
+    const hasProgram = program.days.some(day => day.rest || (day.exercises || []).length > 0)
+    const hasAudienceOrHighlights = splitList(form.targetAudience, /\n+/).length > 0 || splitList(form.highlights, /\n+/).length > 0
+    const hasGuidance = Boolean(form.coachNote.trim() || form.nutritionNote.trim() || form.expectedOutcome.trim())
+    const hasExtras = attachments.some(a => a.title.trim() && a.url.trim()) || faqs.some(f => f.q.trim() && f.a.trim())
+    const checks = [
+      { id: 'core', label: 'عنوان و کاور', done: hasCore },
+      { id: 'program', label: 'برنامه روزها', done: hasProgram },
+      { id: 'audience', label: 'مخاطب و ویژگی‌ها', done: hasAudienceOrHighlights },
+      { id: 'guidance', label: 'پیام مربی و تغذیه', done: hasGuidance },
+      { id: 'extras', label: 'فایل یا سوالات', done: hasExtras },
+    ]
+    const doneCount = checks.filter(c => c.done).length
+    return { checks, percent: Math.round((doneCount / checks.length) * 100) }
+  }, [form, program, attachments, faqs])
+
   const previewChallenge = useMemo(() => ({
     id: submission?.id || 'preview_ch',
     title: form.title.trim() || 'عنوان چالش',
@@ -247,10 +280,15 @@ export default function CoachChallengePackageFormModal({
     gradient: form.gradient.trim(),
     tags: splitList(form.tags),
     highlights: splitList(form.highlights, /\n+/),
+    targetAudience: splitList(form.targetAudience, /\n+/),
+    expectedOutcome: form.expectedOutcome.trim(),
+    coachNote: form.coachNote.trim(),
+    nutritionNote: form.nutritionNote.trim(),
+    faqs: faqs.filter(f => f.q.trim() && f.a.trim()),
     program: program.days.some(day => day.rest || (day.exercises || []).length > 0) ? program : null,
     attachments: attachments.filter(a => a.title.trim() || a.url.trim()),
     active: true,
-  }), [form, livePrice, coach, program, attachments, submission?.id])
+  }), [form, livePrice, coach, program, attachments, faqs, submission?.id])
 
   const handleUpload = async (file, kind) => {
     if (!file) return
@@ -325,6 +363,11 @@ export default function CoachChallengePackageFormModal({
           gradient: form.gradient.trim(),
           tags: splitList(form.tags),
           highlights: splitList(form.highlights, /\n+/),
+          targetAudience: splitList(form.targetAudience, /\n+/),
+          expectedOutcome: form.expectedOutcome.trim(),
+          coachNote: form.coachNote.trim(),
+          nutritionNote: form.nutritionNote.trim(),
+          faqs: faqs.filter(f => f.q.trim() && f.a.trim()),
           program: program.days.some(day => day.rest || (day.exercises || []).length > 0) ? program : null,
           attachments: attachments.filter(a => a.title.trim() || a.url.trim()),
         }),
@@ -395,11 +438,17 @@ export default function CoachChallengePackageFormModal({
       </div>
 
       {/* Tabs */}
-      <div className="flex border-b border-[var(--border)] bg-[var(--surface)] px-4 overflow-x-auto">
+      <div
+        role="tablist"
+        aria-label="بخش‌های فرم پکیج چالش"
+        className="flex border-b border-[var(--border)] bg-[var(--surface)] px-4 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+      >
         <button
           type="button"
+          role="tab"
+          aria-selected={activeTab === 'all'}
           onClick={() => setActiveTab('all')}
-          className={`flex items-center gap-1.5 border-b-2 px-3 py-2.5 text-[11.5px] font-black transition-colors ${
+          className={`flex shrink-0 items-center gap-1.5 whitespace-nowrap border-b-2 px-3 py-2.5 text-[11.5px] font-black transition-colors ${
             activeTab === 'all'
               ? 'border-amber-500 text-amber-600 dark:text-amber-400'
               : 'border-transparent text-[var(--label-3)] hover:text-[var(--label)]'
@@ -411,8 +460,10 @@ export default function CoachChallengePackageFormModal({
 
         <button
           type="button"
+          role="tab"
+          aria-selected={activeTab === 'info'}
           onClick={() => setActiveTab('info')}
-          className={`flex items-center gap-1.5 border-b-2 px-3 py-2.5 text-[11.5px] font-black transition-colors ${
+          className={`flex shrink-0 items-center gap-1.5 whitespace-nowrap border-b-2 px-3 py-2.5 text-[11.5px] font-black transition-colors ${
             activeTab === 'info'
               ? 'border-amber-500 text-amber-600 dark:text-amber-400'
               : 'border-transparent text-[var(--label-3)] hover:text-[var(--label)]'
@@ -424,8 +475,25 @@ export default function CoachChallengePackageFormModal({
 
         <button
           type="button"
+          role="tab"
+          aria-selected={activeTab === 'presentation'}
+          onClick={() => setActiveTab('presentation')}
+          className={`flex shrink-0 items-center gap-1.5 whitespace-nowrap border-b-2 px-3 py-2.5 text-[11.5px] font-black transition-colors ${
+            activeTab === 'presentation'
+              ? 'border-amber-500 text-amber-600 dark:text-amber-400'
+              : 'border-transparent text-[var(--label-3)] hover:text-[var(--label)]'
+          }`}
+        >
+          <Icon name="sparkles" size={13} />
+          <span>محتوای معرفی و سوالات</span>
+        </button>
+
+        <button
+          type="button"
+          role="tab"
+          aria-selected={activeTab === 'program'}
           onClick={() => setActiveTab('program')}
-          className={`flex items-center gap-1.5 border-b-2 px-3 py-2.5 text-[11.5px] font-black transition-colors ${
+          className={`flex shrink-0 items-center gap-1.5 whitespace-nowrap border-b-2 px-3 py-2.5 text-[11.5px] font-black transition-colors ${
             activeTab === 'program'
               ? 'border-amber-500 text-amber-600 dark:text-amber-400'
               : 'border-transparent text-[var(--label-3)] hover:text-[var(--label)]'
@@ -440,8 +508,10 @@ export default function CoachChallengePackageFormModal({
 
         <button
           type="button"
+          role="tab"
+          aria-selected={activeTab === 'attachments'}
           onClick={() => setActiveTab('attachments')}
-          className={`flex items-center gap-1.5 border-b-2 px-3 py-2.5 text-[11.5px] font-black transition-colors ${
+          className={`flex shrink-0 items-center gap-1.5 whitespace-nowrap border-b-2 px-3 py-2.5 text-[11.5px] font-black transition-colors ${
             activeTab === 'attachments'
               ? 'border-amber-500 text-amber-600 dark:text-amber-400'
               : 'border-transparent text-[var(--label-3)] hover:text-[var(--label)]'
@@ -458,6 +528,36 @@ export default function CoachChallengePackageFormModal({
       </div>
 
       <form onSubmit={handleSubmit} noValidate className="flex-1 space-y-3.5 overflow-y-auto p-4 pb-[calc(16px+env(safe-area-inset-bottom))] sm:pb-4">
+        {/* Coach Page Readiness Meter */}
+        <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface-2)] p-3">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-[11px] font-black text-[var(--label)]">امتیاز تکمیل صفحه چالش</span>
+            <span className="rounded-full bg-[var(--surface)] px-2 py-0.5 text-[10.5px] font-black text-emerald-600 dark:text-emerald-400">
+              {toPersianDigits(readiness.percent)}٪
+            </span>
+          </div>
+          <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-[var(--surface-3)]">
+            <div
+              className="h-full rounded-full bg-emerald-500 transition-[width] duration-300"
+              style={{ width: `${readiness.percent}%` }}
+            />
+          </div>
+          <div className="mt-2.5 flex flex-wrap gap-1.5">
+            {readiness.checks.map(check => (
+              <span
+                key={check.id}
+                className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[9.5px] font-bold ${
+                  check.done
+                    ? 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-300'
+                    : 'bg-[var(--surface)] text-[var(--label-3)]'
+                }`}
+              >
+                <Icon name={check.done ? 'check' : 'dot'} size={9} />
+                <span>{check.label}</span>
+              </span>
+            ))}
+          </div>
+        </div>
         {(activeTab === 'all' || activeTab === 'info') && (
           <div className="space-y-3.5">
             {seed && !submission && seedKind !== 'duplicate' && (
@@ -796,6 +896,133 @@ export default function CoachChallengePackageFormModal({
       </div>
     )}
 
+    {(activeTab === 'all' || activeTab === 'presentation') && (
+      <div className="space-y-3.5 rounded-2xl border border-[var(--border)] bg-[var(--surface-2)]/60 p-3.5">
+        <div>
+          <h3 className="m-0 text-xs font-black text-[var(--label)]">محتوای صفحه معرفی و راهنمای شاگرد</h3>
+          <p className="m-0 mt-0.5 text-[10.5px] font-medium text-[var(--label-3)]">
+            این موارد مستقیماً در صفحه جزئیات چالش نمایش داده می‌شوند و اعتماد شاگرد را برای ثبت‌نام بالا می‌برند.
+          </p>
+        </div>
+
+        <div>
+          <label className="mb-1 block text-[11px] font-black text-[var(--label)]">
+            مناسب برای چه کسانی؟ (هر خط یک مورد)
+          </label>
+          <textarea
+            rows={3}
+            value={form.targetAudience}
+            onChange={event => set('targetAudience', event.target.value)}
+            placeholder={'افرادی که به‌دنبال کاهش چربی در ۳۰ روز هستند\nورزشکارانی که روزی ۳۵ دقیقه زمان آزاد دارند'}
+            className={`${fieldClass} resize-y leading-relaxed`}
+          />
+        </div>
+
+        <div>
+          <label className="mb-1 block text-[11px] font-black text-[var(--label)]">
+            نتیجه کلیدی در پایان چالش (اختیاری)
+          </label>
+          <textarea
+            rows={2}
+            maxLength={300}
+            value={form.expectedOutcome}
+            onChange={event => set('expectedOutcome', event.target.value)}
+            placeholder="توضیح بده شاگرد در روز آخر دقیقاً چه تغییری را تجربه خواهد کرد"
+            className={`${fieldClass} resize-y leading-relaxed`}
+          />
+        </div>
+
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <div>
+            <label className="mb-1 block text-[11px] font-black text-[var(--label)]">
+              پیام اختصاصی مربی به شرکت‌کنندگان
+            </label>
+            <textarea
+              rows={3}
+              maxLength={600}
+              value={form.coachNote}
+              onChange={event => set('coachNote', event.target.value)}
+              placeholder="یک یادداشت انگیزشی یا نکته کلیدی از زبان خودت برای شاگردان بنویس"
+              className={`${fieldClass} resize-y leading-relaxed`}
+            />
+          </div>
+
+          <div>
+            <label className="mb-1 block text-[11px] font-black text-[var(--label)]">
+              راهنمای تغذیه و ریکاوری این چالش
+            </label>
+            <textarea
+              rows={3}
+              maxLength={500}
+              value={form.nutritionNote}
+              onChange={event => set('nutritionNote', event.target.value)}
+              placeholder="مثال: ۱.۸ گرم پروتئین به‌ازای هر کیلو وزن بدن و حداقل ۷ ساعت خواب شبانه"
+              className={`${fieldClass} resize-y leading-relaxed`}
+            />
+          </div>
+        </div>
+
+        {/* Custom FAQs */}
+        <div className="space-y-2.5 border-t border-[var(--border)] pt-3">
+          <div className="flex items-center justify-between gap-2">
+            <div>
+              <span className="block text-[11px] font-black text-[var(--label)]">سوالات متداول اختصاصی چالش</span>
+              <span className="block text-[10px] font-medium text-[var(--label-3)]">
+                پاسخ به سوالات رایج درباره آسیب‌ها، پشتیبانی یا جایگزینی حرکات
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={addFaq}
+              disabled={faqs.length >= 8}
+              className="flex shrink-0 items-center gap-1 rounded-xl bg-amber-500/15 px-2.5 py-1.5 text-[10.5px] font-black text-amber-600 disabled:opacity-50 dark:text-amber-300"
+            >
+              <Icon name="plus" size={12} />
+              <span>افزودن پرسش</span>
+            </button>
+          </div>
+
+          {faqs.length > 0 && (
+            <div className="space-y-2">
+              {faqs.map((faq, index) => (
+                <div key={index} className="space-y-2 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-2.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[10.5px] font-black text-[var(--label-2)]">
+                      پرسش {toPersianDigits(index + 1)}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => removeFaq(index)}
+                      aria-label="حذف پرسش"
+                      className="p-1 text-[var(--label-3)] hover:text-rose-500"
+                    >
+                      <Icon name="xmark" size={12} />
+                    </button>
+                  </div>
+                  <input
+                    type="text"
+                    value={faq.q}
+                    maxLength={180}
+                    onChange={e => updateFaq(index, { q: e.target.value })}
+                    placeholder="سوال شاگرد (مثال: آیا با زانودرد خفیف می‌توانم شرکت کنم؟)"
+                    className={fieldClass}
+                  />
+                  <textarea
+                    rows={2}
+                    maxLength={500}
+                    value={faq.a}
+                    onChange={e => updateFaq(index, { a: e.target.value })}
+                    placeholder="پاسخ شفاف و کوتاه مربی..."
+                    className={`${fieldClass} resize-y leading-relaxed`}
+                  />
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+    )}
+
     {(activeTab === 'all' || activeTab === 'program') && (
       <div className="space-y-3">
         <div className="rounded-2xl border border-amber-500/25 bg-amber-500/8 p-3">
@@ -880,6 +1107,16 @@ export default function CoachChallengePackageFormModal({
                   placeholder="توضیح کوتاه درباره فایل (اختیاری)"
                   className={fieldClass}
                 />
+
+                <label className="flex cursor-pointer items-center gap-2 pt-0.5 text-[10.5px] font-bold text-[var(--label-2)]">
+                  <input
+                    type="checkbox"
+                    checked={Boolean(att.isPreview)}
+                    onChange={e => updateAttachment(index, { isPreview: e.target.checked })}
+                    className="h-4 w-4 rounded accent-amber-500"
+                  />
+                  <span>پیش‌نمایش رایگان (حتی در پکیج‌های پولی پیش از خرید قابل دانلود باشد)</span>
+                </label>
               </div>
             ))}
           </div>
@@ -927,6 +1164,7 @@ export default function CoachChallengePackageFormModal({
       {previewOpen && (
         <ThirtyDayChallengeFlow
           challenge={previewChallenge}
+          previewMode
           close={() => setPreviewOpen(false)}
         />
       )}

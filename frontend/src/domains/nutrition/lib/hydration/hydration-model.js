@@ -10,6 +10,15 @@ export const QUICK_WATER_SIZES = [
   { id: 'bottle_lg', ml: 1000, labelFa: 'بطری بزرگ', labelEn: 'Large Bottle', icon: 'bolt' },
 ]
 
+export const HYDRATION_BEVERAGES = [
+  { id: 'water', factor: 1.0, labelFa: 'آب خالص', labelEn: 'Water', icon: 'drop' },
+  { id: 'electrolyte_drink', factor: 1.15, labelFa: 'نوشیدنی الکترولیت', labelEn: 'Electrolyte', icon: 'bolt' },
+  { id: 'tea', factor: 0.95, labelFa: 'چای / دمنوش', labelEn: 'Tea / Herbal', icon: 'cup' },
+  { id: 'milk_doogh', factor: 1.1, labelFa: 'شیر / دوغ', labelEn: 'Milk / Doogh', icon: 'sparkles' },
+  { id: 'juice', factor: 0.9, labelFa: 'آبمیوه طبیعی', labelEn: 'Juice', icon: 'apple' },
+  { id: 'coffee_bev', factor: 0.8, labelFa: 'قهوه', labelEn: 'Coffee', icon: 'coffee' },
+]
+
 export const SMART_SUPPLEMENTS = [
   {
     id: 'electrolytes',
@@ -309,6 +318,182 @@ export function calculateMonthlyHydrationCalendar(S, yearMonth) {
     deficitDaysCount,
     avgDailyMl,
     maxVolume,
+  }
+}
+
+/**
+ * Removes a specific logged water entry by id for the date.
+ */
+export function withWaterEntryRemoved(S, isoDate, logId) {
+  const next = { ...(S || {}) }
+  if (!next.hydration?.[isoDate]) return next
+  const current = next.hydration[isoDate]
+  const logs = Array.isArray(current.logs) ? current.logs : []
+  const targetLog = logs.find(l => l.id === logId)
+  if (!targetLog) return next
+
+  const nextLogs = logs.filter(l => l.id !== logId)
+  const nextTotal = Math.max(0, (Number(current.total) || 0) - (Number(targetLog.amount) || 0))
+
+  next.hydration[isoDate] = {
+    ...current,
+    total: nextTotal,
+    logs: nextLogs,
+    _ts: Date.now(),
+  }
+
+  if (next.calories?.waterGlassesByDate) {
+    next.calories.waterGlassesByDate[isoDate] = Math.round(nextTotal / 250)
+  }
+
+  return next
+}
+
+/**
+ * Computes consecutive days meeting daily hydration target ending at upToIso
+ * (if today isn't met yet, counts streak up to yesterday).
+ */
+export function calculateHydrationStreak(S, upToIso = todayISO()) {
+  const baseDate = new Date(`${upToIso}T12:00:00`)
+  if (Number.isNaN(baseDate.getTime())) return 0
+
+  let streak = 0
+  for (let i = 0; i < 60; i++) {
+    const d = new Date(baseDate)
+    d.setDate(d.getDate() - i)
+    const iso = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+    const entry = hydrationOf(S, iso)
+    if (entry.isMet) {
+      streak++
+    } else if (i === 0) {
+      // Today is still in progress; allow streak from yesterday
+      continue
+    } else {
+      break
+    }
+  }
+  return streak
+}
+
+/**
+ * Computes a 7-day hydration trend ending on anchorIso.
+ */
+export function calculateWeeklyHydrationTrend(S, anchorIso = todayISO(), numDays = 7) {
+  const anchor = new Date(`${anchorIso}T12:00:00`)
+  const days = []
+  let totalWeekMl = 0
+  let loggedDaysCount = 0
+  let metDaysCount = 0
+  let maxMl = 0
+
+  for (let i = numDays - 1; i >= 0; i--) {
+    const d = new Date(anchor)
+    d.setDate(d.getDate() - i)
+    const iso = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+    const entry = hydrationOf(S, iso)
+    if (entry.total > 0) {
+      loggedDaysCount++
+      totalWeekMl += entry.total
+      if (entry.total > maxMl) maxMl = entry.total
+      if (entry.isMet) metDaysCount++
+    }
+    days.push({
+      date: iso,
+      dayNum: d.getDate(),
+      total: entry.total,
+      target: entry.target,
+      pct: entry.pct,
+      isMet: entry.isMet,
+      isDeficit: entry.isDeficit,
+      hasWorkout: entry.hasWorkout,
+      electrolytesCount: entry.electrolytes.length,
+    })
+  }
+
+  const avgDailyMl = loggedDaysCount > 0 ? Math.round(totalWeekMl / loggedDaysCount) : 0
+  const adherencePct = Math.round((metDaysCount / numDays) * 100)
+
+  return {
+    days,
+    totalWeekMl,
+    loggedDaysCount,
+    metDaysCount,
+    avgDailyMl,
+    maxMl,
+    adherencePct,
+  }
+}
+
+/**
+ * Evaluates time-of-day hydration pacing (07:00 - 22:00 waking window).
+ */
+export function calculateHydrationPacing(hyd, now = new Date()) {
+  const hour = now.getHours() + now.getMinutes() / 60
+  const startHour = 7
+  const endHour = 22
+  const fraction = Math.max(0, Math.min(1, (hour - startHour) / (endHour - startHour)))
+  const expectedMl = Math.round((hyd.target * fraction) / 50) * 50
+  const diffMl = hyd.total - expectedMl
+  const glassesLeft = Math.ceil(hyd.deficitMl / 250)
+
+  let status = 'on_track'
+  if (hyd.isMet) status = 'completed'
+  else if (diffMl >= 200) status = 'ahead'
+  else if (diffMl <= -300 && hour >= 10) status = 'behind'
+
+  return {
+    expectedMl,
+    diffMl,
+    glassesLeft,
+    status, // 'completed' | 'ahead' | 'on_track' | 'behind'
+  }
+}
+
+/**
+ * Analyzes time-of-day distribution of logged water over the past N days.
+ * Buckets: morning (05-12), midday (12-17), evening (17-21), night (21-05).
+ */
+export function calculateHydrationTimeOfDay(S, anchorIso = todayISO(), numDays = 7) {
+  const anchor = new Date(`${anchorIso}T12:00:00`)
+  const buckets = {
+    morning: { id: 'morning', labelFa: 'صبح', labelEn: 'Morning', rangeFa: '۵ تا ۱۲', ml: 0, count: 0 },
+    midday: { id: 'midday', labelFa: 'ظهر', labelEn: 'Midday', rangeFa: '۱۲ تا ۱۷', ml: 0, count: 0 },
+    evening: { id: 'evening', labelFa: 'عصر', labelEn: 'Evening', rangeFa: '۱۷ تا ۲۱', ml: 0, count: 0 },
+    night: { id: 'night', labelFa: 'شب', labelEn: 'Night', rangeFa: '۲۱ تا ۵', ml: 0, count: 0 },
+  }
+
+  let totalMl = 0
+  for (let i = 0; i < numDays; i++) {
+    const d = new Date(anchor)
+    d.setDate(d.getDate() - i)
+    const iso = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+    const logs = S?.hydration?.[iso]?.logs || []
+    for (const log of logs) {
+      const amt = Number(log?.amount) || 0
+      if (amt <= 0 || !log?.t) continue
+      const h = new Date(log.t).getHours()
+      const key = h >= 5 && h < 12 ? 'morning' : h >= 12 && h < 17 ? 'midday' : h >= 17 && h < 21 ? 'evening' : 'night'
+      buckets[key].ml += amt
+      buckets[key].count += 1
+      totalMl += amt
+    }
+  }
+
+  const list = Object.values(buckets).map(b => ({
+    ...b,
+    pct: totalMl > 0 ? Math.round((b.ml / totalMl) * 100) : 0,
+  }))
+  const sortedByMl = [...list].sort((a, b) => b.ml - a.ml)
+  const peak = totalMl > 0 ? sortedByMl[0] : null
+  const weakestDaytime = totalMl > 0
+    ? [buckets.morning, buckets.midday, buckets.evening].sort((a, b) => a.ml - b.ml)[0]
+    : null
+
+  return {
+    buckets: list,
+    totalMl,
+    peak,
+    weakestDaytime,
   }
 }
 

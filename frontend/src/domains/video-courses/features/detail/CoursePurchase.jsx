@@ -8,23 +8,48 @@ import { formatPrice } from '../../lib/format.js'
 
 function PurchaseSheet({ course, busy, close, onRequest }) {
   const nav = useNavigate()
+  const [note, setNote] = useState('')
+
   return (
-    <div className="space-y-3 text-start" dir="rtl">
-      <h3 className="m-0 text-[15px] font-black text-[var(--label)]">خرید دوره</h3>
-      <p className="m-0 text-[11px] font-bold leading-relaxed text-[var(--label-2)]">
-        «{course.title}» {course.sessionCount ? `با ${toPersianDigits(course.sessionCount)} جلسه` : ''} برای دسترسی کامل به جلسات، یکی از دو راه را انتخاب کن.
+    <div className="space-y-3.5 text-start" dir="rtl">
+      <div className="flex items-center gap-3">
+        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-[14px] bg-[#dcfce7] text-[#15803d]">
+          <Icon name="shoppingBag" size={18} />
+        </span>
+        <div>
+          <h3 className="m-0 text-[16px] font-black text-[var(--label)]">خرید دوره</h3>
+          <p className="m-0 mt-0.5 text-[11.5px] font-medium text-[var(--label-3)]">دسترسی دائمی به تمام جلسات و فایل‌ها</p>
+        </div>
+      </div>
+
+      <p className="m-0 text-[12.5px] font-medium leading-6 text-[var(--label-2)]">
+        «{course.title}» {course.sessionCount ? `با ${toPersianDigits(course.sessionCount)} جلسه` : ''} — برای دسترسی کامل، یکی از دو راه زیر را انتخاب کن.
       </p>
 
-      <div className="flex items-center justify-between gap-2 rounded-xl border border-[var(--border)] bg-[var(--surface-2)] px-3 py-2.5">
-        <span className="text-[10.5px] font-bold text-[var(--label-3)]">قیمت این دوره</span>
-        <span className="text-[13px] font-black text-[var(--label)]">{formatPrice(course.price)}</span>
+      <div className="flex items-center justify-between gap-2 rounded-2xl border border-[var(--border)] bg-[var(--surface-2)] px-4 py-3">
+        <span className="text-[12px] font-bold text-[var(--label-2)]">قیمت این دوره</span>
+        <span className="text-[16px] font-black text-[var(--label)]">{formatPrice(course.price)}</span>
       </div>
+
+      <label className="block">
+        <span className="mb-1.5 block text-[11px] font-extrabold text-[var(--label-2)]">
+          توضیح یا کد پیگیری (اختیاری)
+        </span>
+        <input
+          type="text"
+          value={note}
+          onChange={event => setNote(event.target.value)}
+          maxLength={300}
+          placeholder="مثلاً: پیام برای ادمین یا شماره پیگیری…"
+          className="h-11 w-full rounded-2xl border border-[var(--border)] bg-[var(--surface-2)] px-3.5 text-[12px] font-bold text-[var(--label)] outline-hidden transition-colors placeholder:text-[var(--label-3)] focus:border-[var(--brand-blue)]"
+        />
+      </label>
 
       <button
         type="button"
-        onClick={() => onRequest(close)}
+        onClick={() => onRequest(close, note)}
         disabled={busy}
-        className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[var(--green)] text-[12.5px] font-black text-stone-950 active:scale-[0.99] disabled:opacity-60"
+        className="flex h-[52px] w-full items-center justify-center gap-2 rounded-2xl bg-[#0a090a] text-[13.5px] font-black text-white transition-transform active:scale-[0.99] disabled:opacity-60 dark:bg-white dark:text-[#0a090a]"
       >
         <Icon name="shoppingBag" size={16} />
         <span>{busy ? 'در حال ثبت…' : `ثبت درخواست خرید دوره (${formatPrice(course.price)})`}</span>
@@ -33,14 +58,14 @@ function PurchaseSheet({ course, busy, close, onRequest }) {
       <button
         type="button"
         onClick={() => { close(); nav('/subscription/plans') }}
-        className="flex h-12 w-full items-center justify-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--surface)] text-[12px] font-black text-[var(--label)] active:scale-[0.99]"
+        className="flex h-12 w-full items-center justify-center gap-2 rounded-2xl border border-[var(--border)] bg-[var(--surface)] text-[12.5px] font-black text-[var(--label)] transition-transform active:scale-[0.99]"
       >
-        <Icon name="crown" size={15} className="text-[var(--brand-blue)]" />
+        <Icon name="crown" size={16} className="text-[var(--brand-blue)]" />
         <span>خرید یا ارتقای اشتراک پریمیوم</span>
       </button>
 
-      <p className="m-0 flex items-start gap-1.5 rounded-xl bg-[var(--surface-2)] px-3 py-2.5 text-[9.5px] font-bold leading-relaxed text-[var(--label-3)]">
-        <Icon name="info" size={12} className="mt-0.5 shrink-0" />
+      <p className="m-0 flex items-start gap-2 rounded-2xl bg-[var(--surface-2)] px-3.5 py-3 text-[11px] font-medium leading-6 text-[var(--label-2)]">
+        <Icon name="info" size={14} className="mt-1 shrink-0 text-[var(--label-3)]" />
         <span>پرداخت در این نسخه آنلاین نیست؛ درخواست خرید برای بررسی به ادمین می‌رسد و پس از تأیید، دوره برای همیشه باز می‌شود. با اشتراک پریمیوم هم به همه دوره‌های پولی دسترسی دارید.</span>
       </p>
     </div>
@@ -68,12 +93,14 @@ export default function CoursePurchase({ course, onChanged, openSignal = 0, pend
 
   if (!course || course.access !== 'locked') return null
 
-  const request = async close => {
+  const request = async (close, noteText = '') => {
     setBusy(true)
     try {
+      const trimmedNote = String(noteText || '').trim()
+      const payload = trimmedNote ? { courseId: course.id, note: trimmedNote } : { courseId: course.id }
       await api('/api/video-courses/purchase', {
         method: 'POST',
-        body: JSON.stringify({ courseId: course.id }),
+        body: JSON.stringify(payload),
       })
       onPendingChange?.(true)
       close?.()

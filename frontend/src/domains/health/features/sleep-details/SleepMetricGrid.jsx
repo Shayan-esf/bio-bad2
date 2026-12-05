@@ -145,7 +145,7 @@ export default function SleepMetricGrid({
   ]
 
   return (
-    <section className="card card-sleep p-5 mb-4 rounded-3xl bg-[var(--surface)] border border-black/[0.06] dark:border-white/[0.08] shadow-xs select-none">
+    <section className="card purple card-sleep p-5 mb-4 rounded-3xl bg-[var(--surface)] border border-black/[0.06] dark:border-white/[0.08] shadow-xs select-none" data-tone="purple">
       {/* 1. Header matching Delband Key Parameters */}
       <div className="flex items-center justify-between mb-3 px-1">
         <div className="flex items-center gap-2">

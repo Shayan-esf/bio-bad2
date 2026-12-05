@@ -7,5 +7,11 @@ export { default as SleepMetricGrid } from './SleepMetricGrid.jsx'
 export { default as SleepMetricList } from './SleepMetricGrid.jsx'
 export { default as SleepMetricDetailSheet } from './SleepMetricDetailSheet.jsx'
 export { default as SleepWeekCalendarStrip } from './SleepWeekCalendarStrip.jsx'
+export { default as SleepSectionNav } from './SleepSectionNav.jsx'
+export { default as SleepHeroCard } from './SleepHeroCard.jsx'
+export { default as SleepTodayTab } from './SleepTodayTab.jsx'
+export { default as SleepTrendsTab } from './SleepTrendsTab.jsx'
+export { default as SleepSettingsTab } from './SleepSettingsTab.jsx'
+export { default as SleepStatsInsights } from './SleepStatsInsights.jsx'
 
 

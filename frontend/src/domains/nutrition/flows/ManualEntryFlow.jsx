@@ -7,6 +7,7 @@ import ManualEntryFoodList from './manual-entry/ManualEntryFoodList.jsx'
 
 export default function ManualEntryFlow({
   initialSlot = 'lunch',
+  activeRestrictions = [],
   onClose,
   onSelectItemForPortion,
   onCommitBasket,
@@ -87,6 +88,7 @@ export default function ManualEntryFlow({
         <ManualEntryFoodList
           filteredFoods={filteredFoods}
           favoritesList={favoritesList}
+          activeRestrictions={activeRestrictions}
           isLoadingMore={isLoadingMore}
           handleListScroll={handleListScroll}
           handleSelectFood={handleSelectFood}

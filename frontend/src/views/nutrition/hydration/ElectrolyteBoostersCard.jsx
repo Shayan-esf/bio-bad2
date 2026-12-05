@@ -5,7 +5,7 @@ import { SMART_SUPPLEMENTS } from '@domains/nutrition/lib/hydration/hydration-mo
 // The smart booster list: each row is a toggle against the selected day's electrolyte set.
 export function ElectrolyteBoostersCard({ hyd, isFa, onToggle }) {
   return (
-    <div className="card" style={{ padding: 18, marginBottom: 20 }}>
+    <div className="card blue" data-tone="blue" style={{ padding: 18, marginBottom: 20 }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
           <CardIcon name="sparkles" tone="purple" size="sm" />

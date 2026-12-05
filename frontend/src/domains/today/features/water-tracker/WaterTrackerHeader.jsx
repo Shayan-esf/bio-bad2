@@ -1,65 +1,51 @@
-import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
+import { Link } from 'react-router-dom'
+import { CardOpenButton } from '@shared/ui'
 import CardIcon from '@shared/ui/CardIcon.jsx'
-import Icon from '@shared/ui/Icon.jsx'
+import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
+
+const PACING_LABEL = {
+  completed: { fa: 'هدف تکمیل شد', en: 'Goal met' },
+  ahead: { fa: 'پیشرو از برنامه', en: 'Ahead of pace' },
+  on_track: { fa: 'روی ریتم استاندارد', en: 'On track' },
+  behind: { fa: 'عقب از ریتم امروز', en: 'Behind pace' },
+}
 
 export default function WaterTrackerHeader({
   isFa,
   hyd,
+  pacing,
   avgLiters,
-  nav,
 }) {
+  const paceText = PACING_LABEL[pacing?.status || 'on_track']
+  const hasLogs = hyd.total > 0
+  const targetLiters = Math.round(((hyd?.target || 2500) / 1000) * 10) / 10
+
+  const subtitle = hasLogs
+    ? (isFa
+        ? `${paceText.fa}${avgLiters != null ? ` · میانگین ${toPersianDigits(avgLiters)}L` : ''}`
+        : `${paceText.en}${avgLiters != null ? ` · Avg ${avgLiters}L` : ''}`)
+    : (isFa
+        ? `هدف امروز: ${toPersianDigits(targetLiters)} لیتر`
+        : `Today's goal: ${targetLiters}L`)
+
   return (
-    <div
-      style={{
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-        gap: 10,
-        marginBottom: 14,
-      }}
-    >
-      <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
-        <CardIcon name="drop" tone="blue" size="md" />
-        <div style={{ minWidth: 0 }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-            <h3
-              style={{
-                margin: 0,
-                fontSize: 15,
-                fontWeight: 800,
-                color: 'var(--label)',
-                letterSpacing: '-0.02em',
-              }}
-            >
-              {isFa ? 'مصرف آب و هیدراتاسیون' : 'Water & Hydration'}
-            </h3>
-          </div>
-          <div className="muted small" style={{ fontSize: 11.5, marginTop: 2 }}>
-            {isFa
-              ? `${toPersianDigits(hyd.total)} از ${toPersianDigits(hyd.target)} میلی‌لیتر هدف روزانه`
-              : `${hyd.total} / ${hyd.target} ml daily goal`}
-            {avgLiters != null && (
-              <span style={{ opacity: 0.85, marginInlineStart: 6 }}>
-                {isFa ? `• میانگین دوره: ${toPersianDigits(avgLiters)}L` : `• Period avg: ${avgLiters}L`}
-              </span>
-            )}
-          </div>
-        </div>
+    <header className="flex items-center justify-between gap-2.5">
+      <CardIcon name="drop" tone="blue" size="md" />
+      <div className="min-w-0 flex-1 text-start">
+        <h3 className="m-0 text-start text-sm font-extrabold text-[var(--label)]">
+          {isFa ? 'مصرف آب و هیدراتاسیون' : 'Water & Hydration'}
+        </h3>
+        <p className="m-0 mt-0.5 text-start text-xs leading-relaxed text-[var(--label-2)]">
+          {subtitle}
+        </p>
       </div>
 
-      {/* Standard Icon Details Button */}
-      <button
-        type="button"
-        onClick={e => {
-          e.stopPropagation()
-          nav('/hydration')
-        }}
-        className="w-8 h-8 rounded-xl bg-[var(--surface-2)] hover:bg-[var(--surface-3)] text-[var(--label-2)] hover:text-[var(--label)] border border-black/5 dark:border-white/5 flex items-center justify-center transition-colors cursor-pointer shrink-0"
-        title={isFa ? 'مشاهده جزئیات هیدراتاسیون' : 'View hydration details'}
-        aria-label="View hydration details"
-      >
-        <Icon name={isFa ? 'chevronLeft' : 'chevronRight'} style={{ fontSize: 13 }} />
-      </button>
-    </div>
+      <CardOpenButton
+        as={Link}
+        to="/hydration"
+        size="sm"
+        label={isFa ? 'جزئیات مصرف آب' : 'View hydration details'}
+      />
+    </header>
   )
 }

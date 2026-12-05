@@ -10,6 +10,12 @@ import {
   buildPrepTasksFromPlan,
   createSatietyLog,
   computeSatietySummary,
+  computeTodayActualNutrition,
+  isMealSlotLogged,
+  logSingleMealSlotToCalories,
+  buildGroceryListFromPlan,
+  formatGroceryListText,
+  calculateCalorieBanking,
 } from './diet-tools-model.js'
 
 describe('diet-tools-model', () => {
@@ -109,6 +115,47 @@ describe('diet-tools-model', () => {
 
     it('returns empty status when there are no logs', () => {
       expect(computeSatietySummary([]).status).toBe('empty')
+    })
+  })
+
+  describe('Single-Meal Logging & Actuals', () => {
+    it('logs a single slot without duplicating already-logged items and sums actuals', () => {
+      const breakfastItems = DEFAULT_DIET_PLAN.weeklyDays[0].meals.breakfast
+      const initial = { breakfast: [], lunch: [], dinner: [], snack: [] }
+
+      expect(isMealSlotLogged(initial, 'breakfast', breakfastItems)).toBe(false)
+
+      const first = logSingleMealSlotToCalories(initial, 'breakfast', breakfastItems)
+      expect(first.loggedCount).toBe(breakfastItems.length)
+      expect(isMealSlotLogged(first.updatedLogs, 'breakfast', breakfastItems)).toBe(true)
+
+      const second = logSingleMealSlotToCalories(first.updatedLogs, 'breakfast', breakfastItems)
+      expect(second.loggedCount).toBe(0)
+
+      const actual = computeTodayActualNutrition(first.updatedLogs)
+      expect(actual.kcal).toBe(breakfastItems.reduce((s, i) => s + i.kcal, 0))
+      expect(actual.protein).toBe(breakfastItems.reduce((s, i) => s + i.protein, 0))
+    })
+  })
+
+  describe('Smart Grocery List', () => {
+    it('aggregates and categorizes items from the diet plan and formats text', () => {
+      const groups = buildGroceryListFromPlan(DEFAULT_DIET_PLAN, { startDayIdx: 0, daysCount: 7 })
+      expect(groups.length).toBeGreaterThan(0)
+      expect(groups.some(g => g.id === 'protein')).toBe(true)
+
+      const text = formatGroceryListText(groups, { isFa: true, checkedIds: [] })
+      expect(text).toContain('لیست خرید')
+    })
+  })
+
+  describe('Weekly Calorie Banking', () => {
+    it('preserves weekly calorie total while shifting calories to the event day', () => {
+      const res = calculateCalorieBanking(DEFAULT_DIET_PLAN, { eventDayIdx: 6, extraKcal: 600 })
+      expect(res.days).toHaveLength(7)
+      const eventDay = res.days.find(d => d.idx === 6)
+      expect(eventDay.delta).toBe(res.actualExtra)
+      expect(res.weeklyAfter).toBe(res.weeklyBefore)
     })
   })
 })

@@ -35,15 +35,13 @@ import {
 import DietDayEditorSheet from '@domains/today/features/diet-regimen/DietDayEditorSheet.jsx'
 import DietRegimenInfoModal from '@domains/today/features/diet-regimen/DietRegimenInfoModal.jsx'
 import DietUgcShareModal from '@domains/today/features/diet-regimen/DietUgcShareModal.jsx'
-import DietPresetsBottomSheet from './diet/DietPresetsBottomSheet.jsx'
 import PlanExportModal from '@domains/plan/components/PlanExportModal.jsx'
-import FastingControlCard from '@domains/today/features/fasting/FastingControlCard.jsx'
 import {
-  DietAssessmentCta,
-  DietUTurnCard,
   getTodayTemptationLogs,
   calcTodayScore,
 } from '@domains/nutrition/index.js'
+import { computeTodayActualNutrition } from '@domains/nutrition/lib/diet/diet-tools-model.js'
+import { useDietToolsActions } from './diet/useDietToolsActions.js'
 import { DietPromoSlider } from './diet/DietPromoSlider.jsx'
 import { DIETARY_STYLE_OPTIONS, withProfileUpdated } from '@shared/lib/profile/profile-model.js'
 import { EmptyDietPlan } from './diet/EmptyDietPlan.jsx'
@@ -51,10 +49,11 @@ import { CoachPrescriptionBanner } from './diet/CoachPrescriptionBanner.jsx'
 import { WeeklyIntelligenceCard } from './diet/WeeklyIntelligenceCard.jsx'
 import { WeekDayStrip } from './diet/WeekDayStrip.jsx'
 import { DayDetailCard } from './diet/DayDetailCard.jsx'
-import SmartFoodSwapCard from './diet/tools/SmartFoodSwapCard.jsx'
-import TdeeMacroCalculatorCard from './diet/tools/TdeeMacroCalculatorCard.jsx'
-import MealPrepTimingCard from './diet/tools/MealPrepTimingCard.jsx'
-import SatietyDigestionCard from './diet/tools/SatietyDigestionCard.jsx'
+import DietPresetsBottomSheet from './diet/DietPresetsBottomSheet.jsx'
+import DietConfirmSheet from './diet/DietConfirmSheet.jsx'
+import DietFoodSwapSheet from './diet/DietFoodSwapSheet.jsx'
+import DietCopyDaySheet from './diet/DietCopyDaySheet.jsx'
+import DietToolsSection from './diet/DietToolsSection.jsx'
 
 export default function DietPlanView() {
   const nav = useNavigate()
@@ -72,6 +71,9 @@ export default function DietPlanView() {
   const [showUgcShareModal, setShowUgcShareModal] = useState(false)
   const [isPresetsModalOpen, setIsPresetsModalOpen] = useState(false)
   const [isExportModalOpen, setIsExportModalOpen] = useState(false)
+  const [isCopyDayOpen, setIsCopyDayOpen] = useState(false)
+  const [swapTarget, setSwapTarget] = useState(null)
+  const [confirmState, setConfirmState] = useState(null)
   const [isEditingCeiling, setIsEditingCeiling] = useState(false)
   const [tempCeilingInput, setTempCeilingInput] = useState('')
   const [isSyncing, setIsSyncing] = useState(false)
@@ -93,8 +95,14 @@ export default function DietPlanView() {
     toast(isFa ? 'سبک رژیم غذایی شما با موفقیت ثبت شد' : 'Dietary style saved')
   }
 
-  // Today UGC data
-  const todayRegimenData = useMemo(() => getTodayRegimen(S, todayISO(), false), [S, S?.dietPlan])
+  // Today UGC data & live actuals from Calorie Counter
+  const todayStr = todayISO()
+  const todayRegimenData = useMemo(() => getTodayRegimen(S, todayStr, false), [S, S?.dietPlan, todayStr])
+  const todayCalorieLogs = S?.calories?.days?.[todayStr] || null
+  const todayActualNutrition = useMemo(
+    () => computeTodayActualNutrition(todayCalorieLogs),
+    [todayCalorieLogs]
+  )
 
   const autoSync = S?.dietPlan?.syncWithCalories ?? true
 
@@ -313,75 +321,30 @@ export default function DietPlanView() {
     toast(isFa ? 'مورد حذف شد' : 'Item removed')
   }
 
-  // Diet Companion Tools: TDEE Apply, Meal Prep & Timing, Satiety & Digestion Logs
-  const mealTiming = S?.dietPlan?.mealTiming || null
-  const prepChecklist = S?.dietPlan?.prepChecklist || null
-  const satietyLogs = S?.dietPlan?.satietyLogs || []
-
-  const handleApplyTdeeTargets = (result, scope = 'week') => {
-    let savedTarget = null
-    const targetDayIndices = scope === 'week' ? [0, 1, 2, 3, 4, 5, 6] : [currentDayIdx]
-    update(draft => {
-      const targetPlan = ensureActiveDietPlan(draft)
-      if (!targetPlan.weeklyDays) targetPlan.weeklyDays = {}
-      for (const idx of targetDayIndices) {
-        const cur = targetPlan.weeklyDays[idx] || DEFAULT_DIET_PLAN.weeklyDays[idx]
-        targetPlan.weeklyDays[idx] = {
-          ...cur,
-          targetKcal: result.targetKcal,
-          proteinGrams: result.proteinGrams,
-          carbsGrams: result.carbsGrams,
-          fatGrams: result.fatGrams,
-        }
-      }
-      targetPlan.updatedAt = new Date().toISOString().split('T')[0]
-      savedTarget = JSON.parse(JSON.stringify(targetPlan))
-
-      if (!draft.calories) draft.calories = {}
-      draft.calories.goals = syncRegimenToGoals(draft, targetPlan.weeklyDays[currentDayIdx])
-    })
-    if (savedTarget) syncToBackend(savedTarget)
-    toast(
-      scope === 'week'
-        ? (isFa ? `هدف ${toPersianDigits(result.targetKcal)} کالری روی کل هفته اعمال شد` : `${result.targetKcal} kcal applied to full week`)
-        : (isFa ? `هدف ${toPersianDigits(result.targetKcal)} کالری روی امروز اعمال شد` : `${result.targetKcal} kcal applied to today`)
-    )
-  }
-
-  const handleUpdateMealTiming = nextTiming => {
-    update(draft => {
-      if (!draft.dietPlan) draft.dietPlan = {}
-      draft.dietPlan.mealTiming = nextTiming
-    })
-  }
-
-  const handleUpdatePrepChecklist = nextChecklist => {
-    update(draft => {
-      if (!draft.dietPlan) draft.dietPlan = {}
-      draft.dietPlan.prepChecklist = nextChecklist
-    })
-  }
-
-  const handleAddSatietyLog = entry => {
-    update(draft => {
-      if (!draft.dietPlan) draft.dietPlan = {}
-      const prev = Array.isArray(draft.dietPlan.satietyLogs) ? draft.dietPlan.satietyLogs : []
-      draft.dietPlan.satietyLogs = [entry, ...prev].slice(0, 60)
-    })
-    toast(isFa ? 'وضعیت سیری و هضم ثبت شد' : 'Satiety & digestion logged')
-  }
-
-  const handleDeleteSatietyLog = logId => {
-    update(draft => {
-      if (!draft.dietPlan?.satietyLogs) return
-      draft.dietPlan.satietyLogs = draft.dietPlan.satietyLogs.filter(item => item.id !== logId)
-    })
-    toast(isFa ? 'مورد حذف شد' : 'Entry removed')
-  }
+  const {
+    handleLogSingleMeal,
+    handleReplaceMealItem,
+    handleCopyToMultipleDays,
+    handleApplyTdeeTargets,
+    handleApplyCalorieBanking,
+    handleUpdateMealTiming,
+    handleUpdatePrepChecklist,
+    handleToggleGroceryChecked,
+    handleClearGroceryChecked,
+    handleAddSatietyLog,
+    handleDeleteSatietyLog,
+  } = useDietToolsActions({
+    update,
+    toast,
+    isFa,
+    selectedDayIdx,
+    currentDayIdx,
+    activeDayRegimen,
+    syncToBackend,
+  })
 
   // Load coach template from backend or fallback
-  const handleLoadCoachTemplate = async () => {
-    if (plan && !window.confirm(isFa ? 'برنامهٔ فعلی با نمونهٔ مربی جایگزین شود؟' : 'Replace your current plan with the coach template?')) return
+  const executeLoadCoachTemplate = async () => {
     setIsSyncing(true)
     const res = await fetchDietTemplate()
     const templateToUse = res?.ok && res?.template ? res.template : DEFAULT_DIET_PLAN
@@ -400,10 +363,22 @@ export default function DietPlanView() {
     toast(isFa ? 'رژیم پیشنهادی مربی با موفقیت فعال و در سرور ذخیره شد' : 'Coach template loaded & saved')
   }
 
-  // Apply a 7-day sports diet preset (Bulk, Cut, Vegan, Keto, etc.)
-  const handleApplySportsPreset = async (presetPlan) => {
-    if (!presetPlan) return
-    if (plan && !window.confirm(isFa ? 'برنامهٔ فعلی با برنامهٔ انتخابی جایگزین شود؟' : 'Replace your current plan with this preset?')) return
+  const handleLoadCoachTemplate = () => {
+    if (!plan) {
+      executeLoadCoachTemplate()
+      return
+    }
+    setConfirmState({
+      title: isFa ? 'جایگزینی با نمونهٔ مربی' : 'Replace with coach template',
+      message: isFa ? 'برنامهٔ فعلی شما با رژیم نمونهٔ مربی جایگزین می‌شود. ادامه می‌دهید؟' : 'Replace your current plan with the coach template?',
+      confirmLabel: isFa ? 'جایگزین کن' : 'Replace',
+      tone: 'emerald',
+      onConfirm: executeLoadCoachTemplate,
+    })
+  }
+
+  // Apply a 7-day sports diet preset
+  const executeApplySportsPreset = async (presetPlan) => {
     const customPlan = buildUserPresetPlan(presetPlan, {
       authorName: S?.profile?.name, isFa, todayISO: todayISO(),
     })
@@ -422,7 +397,22 @@ export default function DietPlanView() {
     setIsSyncing(true)
     await syncToBackend(customPlan)
     setIsSyncing(false)
-    toast(isFa ? `الگوی «${presetPlan.title || 'رژیم ورزشی'}» با موفقیت برای کل هفته اعمال شد!` : 'Sports preset applied')
+    toast(isFa ? `الگوی «${presetPlan.title || 'رژیم ورزشی'}» برای کل هفته اعمال شد` : 'Diet preset applied')
+  }
+
+  const handleApplySportsPreset = (presetPlan) => {
+    if (!presetPlan) return
+    if (!plan) {
+      executeApplySportsPreset(presetPlan)
+      return
+    }
+    setConfirmState({
+      title: isFa ? 'تغییر برنامهٔ غذایی هفته' : 'Replace current diet plan',
+      message: isFa ? `برنامهٔ فعلی شما با الگوی «${presetPlan.title || 'انتخابی'}» جایگزین می‌شود.` : 'Replace your current plan with this preset?',
+      confirmLabel: isFa ? 'اعمال الگو' : 'Apply',
+      tone: 'emerald',
+      onConfirm: () => executeApplySportsPreset(presetPlan),
+    })
   }
 
   // Create a brand new blank plan
@@ -439,8 +429,7 @@ export default function DietPlanView() {
   }
 
   // Delete / clear diet plan
-  const handleDeletePlan = async () => {
-    if (!window.confirm(isFa ? 'آیا از حذف کامل این برنامه رژیم اطمینان دارید؟' : 'Delete this diet plan?')) return
+  const executeDeletePlan = async () => {
     const planIdToDelete = plan?.id
     update(draft => {
       if (!draft.dietPlan) draft.dietPlan = {}
@@ -451,6 +440,16 @@ export default function DietPlanView() {
     await deleteDietPlan(planIdToDelete)
     setIsSyncing(false)
     toast(isFa ? 'برنامه رژیم حذف شد' : 'Plan deleted')
+  }
+
+  const handleDeletePlan = () => {
+    setConfirmState({
+      title: isFa ? 'حذف برنامهٔ غذایی' : 'Delete diet plan',
+      message: isFa ? 'آیا از حذف کامل این برنامهٔ غذایی اطمینان دارید؟ این کار قابل بازگشت نیست.' : 'Are you sure you want to permanently delete this diet plan?',
+      confirmLabel: isFa ? 'حذف برنامه' : 'Delete',
+      tone: 'danger',
+      onConfirm: executeDeletePlan,
+    })
   }
 
   // Refresh manually from backend
@@ -538,7 +537,7 @@ export default function DietPlanView() {
                   : 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-300'
               }`}
             >
-              {isFa ? toPersianDigits(8) : '8'}
+              {isFa ? toPersianDigits(10) : '10'}
             </span>
           </button>
         </div>
@@ -583,6 +582,8 @@ export default function DietPlanView() {
                 <DayDetailCard
                   activeDayRegimen={activeDayRegimen}
                   activeDayTotals={activeDayTotals}
+                  todayCalorieLogs={todayCalorieLogs}
+                  todayActualNutrition={todayActualNutrition}
                   selectedDayIdx={selectedDayIdx}
                   currentDayIdx={currentDayIdx}
                   isEditingCeiling={isEditingCeiling}
@@ -595,8 +596,11 @@ export default function DietPlanView() {
                   onCancelCeiling={() => setIsEditingCeiling(false)}
                   onSaveCeiling={handleUpdateCalorieCeiling}
                   onEditDay={() => setEditingDayIdx(selectedDayIdx)}
+                  onOpenCopyDay={() => setIsCopyDayOpen(true)}
+                  onOpenSwap={(slotKey, itemIndex, item) => setSwapTarget({ slotKey, itemIndex, item })}
                   onSyncGoals={handleSyncSelectedDayGoals}
                   onLogMeals={handleLogSelectedDayMeals}
+                  onLogSingleMeal={handleLogSingleMeal}
                 />
               )}
 
@@ -668,112 +672,64 @@ export default function DietPlanView() {
 
       {/* TAB 2: Diet Companion Tools */}
       {activeTab === 'tools' && editingDayIdx === null && (
-        <section className="mb-4 space-y-3" aria-label={isFa ? 'ابزارهای همراه رژیم' : 'Diet tools'}>
-          {/* Smart Food Swap (جایگزین هوشمند غذا) */}
-          <SmartFoodSwapCard
-            todayRegimen={todayRegimenData?.dayRegimen || activeDayRegimen}
-            isFa={isFa}
-          />
-
-          {/* TDEE & Macro Calculator with Direct Apply */}
-          <TdeeMacroCalculatorCard
-            profile={S?.profile}
-            isFa={isFa}
-            onApplyTargets={handleApplyTdeeTargets}
-          />
-
-          {/* Meal Prep & Timing Checklist */}
-          <MealPrepTimingCard
-            timing={mealTiming}
-            checklist={prepChecklist}
-            plan={plan}
-            currentDayIdx={currentDayIdx}
-            isFa={isFa}
-            onUpdateTiming={handleUpdateMealTiming}
-            onUpdateChecklist={handleUpdatePrepChecklist}
-          />
-
-          {/* Satiety & Digestion Log */}
-          <SatietyDigestionCard
-            logs={satietyLogs}
-            isFa={isFa}
-            onAddLog={handleAddSatietyLog}
-            onDeleteLog={handleDeleteSatietyLog}
-          />
-
-          {/* Diet Assessment & Well-Being CTA */}
-          <DietAssessmentCta />
-
-          {/* Intermittent fasting: enable + configure here, card shows up on Today */}
-          <FastingControlCard S={S} />
-
-          {/* Diet U-Turn (دور برگردان) */}
-          <DietUTurnCard
-            logs={uTurnLogs}
-            onAddLog={handleAddUserUTurnLog}
-            onDeleteLog={handleDeleteUserUTurnLog}
-          />
-
-          {/* Temptations Resistance Tracker */}
-          <button
-            type="button"
-            onClick={() => nav('/temptations')}
-            className="card emerald group block w-full cursor-pointer rounded-3xl border border-emerald-500/15 bg-[var(--surface-1)] p-4 text-start shadow-sm transition-all hover:border-emerald-500/35 active:scale-[0.99]"
-            data-tone="emerald"
-          >
-            <div className="flex items-center justify-between gap-3">
-              <div className="flex min-w-0 items-center gap-3">
-                <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-emerald-500/12 text-emerald-600 ring-1 ring-emerald-500/20 dark:text-emerald-400">
-                  <Icon name="shieldCheck" size={20} />
-                </span>
-                <div className="min-w-0">
-                  <div className="flex flex-wrap items-center gap-1.5">
-                    <strong className="text-sm font-black text-[var(--label)]">
-                      {isFa ? 'مدیریت وسوسه' : 'Craving management'}
-                    </strong>
-                    <span className="rounded-full bg-emerald-500/12 px-2 py-0.5 text-[10px] font-extrabold text-emerald-700 dark:text-emerald-300">
-                      {isFa ? 'مقاومت غذایی' : 'Craving shield'}
-                    </span>
-                  </div>
-                  <p className="mb-0 mt-0.5 text-[11.5px] text-[var(--label-2)]">
-                    {isFa ? 'ثبت لحظه‌های وسوسه و امتیاز مقاومت امروز' : 'Log cravings and track your daily resistance'}
-                  </p>
-                </div>
-              </div>
-              <span className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-emerald-500/10 text-emerald-700 transition-transform group-hover:-translate-x-0.5 dark:text-emerald-300">
-                <Icon name="chevronLeft" size={16} />
-              </span>
-            </div>
-
-            <div className="mt-3 rounded-2xl bg-emerald-500/[0.06] px-3 py-2.5">
-              <div className="mb-1.5 flex items-center justify-between gap-2 text-[11px]">
-                <span className="font-bold text-[var(--label-2)]">
-                  {isFa ? 'امتیاز مقاومت امروز' : 'Today’s resistance score'}
-                </span>
-                <span className="font-black tabular-nums text-emerald-700 dark:text-emerald-300">
-                  {isFa ? `${toPersianDigits(todayTemptationScore)} از ${toPersianDigits(60)}` : `${todayTemptationScore} / 60`}
-                </span>
-              </div>
-              <div className="h-1.5 overflow-hidden rounded-full bg-emerald-500/15">
-                <div
-                  className="h-full rounded-full bg-emerald-600 transition-all dark:bg-emerald-400"
-                  style={{ width: `${Math.min(100, Math.round((todayTemptationScore / 60) * 100))}%` }}
-                />
-              </div>
-            </div>
-          </button>
-        </section>
+        <DietToolsSection
+          S={S}
+          plan={plan}
+          todayRegimen={todayRegimenData?.dayRegimen || activeDayRegimen}
+          currentDayIdx={currentDayIdx}
+          isFa={isFa}
+          uTurnLogs={uTurnLogs}
+          todayTemptationScore={todayTemptationScore}
+          onNavigateTemptations={() => nav('/temptations')}
+          onAddUTurnLog={handleAddUserUTurnLog}
+          onDeleteUTurnLog={handleDeleteUserUTurnLog}
+          onApplyTdeeTargets={handleApplyTdeeTargets}
+          onApplyBanking={handleApplyCalorieBanking}
+          onUpdateMealTiming={handleUpdateMealTiming}
+          onUpdatePrepChecklist={handleUpdatePrepChecklist}
+          onToggleGroceryChecked={handleToggleGroceryChecked}
+          onClearGroceryChecked={handleClearGroceryChecked}
+          onAddSatietyLog={handleAddSatietyLog}
+          onDeleteSatietyLog={handleDeleteSatietyLog}
+          onToast={toast}
+        />
       )}
 
       <DietRegimenInfoModal isOpen={showInfoModal} onClose={() => setShowInfoModal(false)} />
 
-      {/* 9. Dedicated 7-Day Diet Presets Bottom Sheet */}
       <DietPresetsBottomSheet
         isOpen={isPresetsModalOpen}
         onClose={() => setIsPresetsModalOpen(false)}
         onApplyPreset={handleApplySportsPreset}
         authorName={S?.profile?.name || (isFa ? 'ورزشکار' : 'Self')}
         isFa={isFa}
+      />
+
+      <DietFoodSwapSheet
+        target={swapTarget}
+        isFa={isFa}
+        onSelectSwap={handleReplaceMealItem}
+        onClose={() => setSwapTarget(null)}
+      />
+
+      <DietCopyDaySheet
+        isOpen={isCopyDayOpen}
+        plan={plan}
+        sourceDayIdx={selectedDayIdx}
+        isFa={isFa}
+        onConfirmCopy={handleCopyToMultipleDays}
+        onClose={() => setIsCopyDayOpen(false)}
+      />
+
+      <DietConfirmSheet
+        isOpen={Boolean(confirmState)}
+        title={confirmState?.title || ''}
+        message={confirmState?.message || ''}
+        confirmLabel={confirmState?.confirmLabel}
+        tone={confirmState?.tone || 'emerald'}
+        isFa={isFa}
+        onConfirm={confirmState?.onConfirm}
+        onClose={() => setConfirmState(null)}
       />
 
       {/* 10. Universal Official Plan PDF Export Modal */}

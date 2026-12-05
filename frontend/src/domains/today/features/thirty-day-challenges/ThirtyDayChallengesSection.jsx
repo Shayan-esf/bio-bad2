@@ -21,7 +21,7 @@ export default function ThirtyDayChallengesSection({ className = '' }) {
         aria-label="چالش‌های ۳۰ روزه"
       >
         {/* Section Header */}
-        <div className="flex items-center justify-between gap-3 mb-3 px-0.5">
+        <div className="mb-3 flex items-center justify-between gap-3 px-0.5">
           <div className="flex items-center gap-2.5 min-w-0">
             <CardIcon name="trophy" tone="blue" size="md" className="shadow-2xs" />
             <div className="min-w-0">
@@ -33,19 +33,16 @@ export default function ThirtyDayChallengesSection({ className = '' }) {
               </p>
             </div>
           </div>
-
-          {challenges.length > 0 && <button
-            type="button"
-            onClick={() => nav('/thirty-day-challenges')}
-            className="group inline-flex min-h-11 items-center gap-1 rounded-xl px-2 text-xs font-bold text-[var(--label-2)] hover:bg-blue-500/10 focus-visible:outline-2 focus-visible:outline-blue-500 cursor-pointer shrink-0"
-          >
-            <span>همهٔ چالش‌ها</span>
-            <Icon
-              name="chevronLeft"
-              style={{ fontSize: 11 }}
-              className="transition-transform group-hover:-translate-x-0.5 opacity-70 group-hover:opacity-100"
-            />
-          </button>}
+          {challenges.length > 0 && (
+            <button
+              type="button"
+              onClick={() => nav('/thirty-day-challenges')}
+              className="inline-flex min-h-10 shrink-0 cursor-pointer items-center justify-center gap-1 rounded-xl px-2.5 text-xs font-bold text-[var(--label-2)] transition-colors hover:bg-blue-500/10 hover:text-blue-700 focus-visible:outline-2 focus-visible:outline-blue-500 dark:hover:text-blue-300"
+            >
+              <span>مشاهده</span>
+              <Icon name="chevronLeft" style={{ fontSize: 11 }} />
+            </button>
+          )}
         </div>
 
         {/* Horizontal Scrollable Carousel with Snap */}
@@ -125,6 +122,7 @@ export default function ThirtyDayChallengesSection({ className = '' }) {
             ))}
           </div>
         </div>}
+
       </section>
 
       {/* Presentation first; joining opens the day-by-day plan */}

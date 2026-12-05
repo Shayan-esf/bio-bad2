@@ -63,7 +63,7 @@ export default function SleepDurationClockCard({
     : (isFa ? 'رسیدن کامل به هدف ۸ ساعته' : '8h sleep target achieved')
 
   return (
-    <div className="card card-sleep !p-4 sm:!p-5 mb-4 rounded-3xl relative overflow-hidden bg-white/90 dark:bg-[#151221] border border-purple-500/15 dark:border-white/5 shadow-xs">
+    <div className="card purple card-sleep !p-4 sm:!p-5 mb-4 rounded-3xl relative overflow-hidden bg-white/90 dark:bg-[#151221] border border-purple-500/15 dark:border-white/5 shadow-xs" data-tone="purple">
       <div className="flex flex-col sm:flex-row items-center justify-between gap-5" dir="rtl">
         {/* Right side (RTL start): Score, Headline, Goal comparison, Badge */}
         <div className="flex-1 min-w-0 text-start w-full sm:w-auto">

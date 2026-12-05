@@ -77,6 +77,7 @@ export {
   getTodayTemptationLogs,
   calcTodayScore,
   calcTotalCounts,
+  calcSavedCalories,
   createTemptationLog,
 } from './lib/temptations/temptations-model.js'
 

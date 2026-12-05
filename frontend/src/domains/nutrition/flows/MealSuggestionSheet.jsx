@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { motion } from 'framer-motion'
 import { toFaNum, MEAL_SLOTS } from '@domains/nutrition/features/calories/calorie-data.js'
+import { checkFoodConflicts } from '@domains/nutrition/features/calories/calorie-cross-sync.js'
 import Icon from '@shared/ui/Icon.jsx'
 import CardIcon from '@shared/ui/CardIcon.jsx'
 import { appBase } from '@shared/api/app-base.js'
@@ -12,6 +13,7 @@ const suggestUrl = () => appBase().replace(/\/$/, '') + '/api/calorie/suggest'
 export default function MealSuggestionSheet({
   remainingKcal = 600,
   initialSlot = 'lunch',
+  activeRestrictions = [],
   onClose,
   onApplySuggestion,
 }) {
@@ -120,11 +122,23 @@ export default function MealSuggestionSheet({
           ) : error ? (
             <div className="py-8 text-center text-xs text-rose-600 font-bold">{error}</div>
           ) : (
-            suggestions.map((sug, idx) => (
+            suggestions.map((sug, idx) => {
+              const allText = `${sug.titleFa || ''} ${(sug.items || []).map(i => i.nameFa).join(' ')}`
+              const conflicts = checkFoodConflicts(allText, activeRestrictions)
+              return (
               <div
                 key={idx}
-                className="p-4 rounded-2xl bg-[var(--surface-2)] border border-black/5 dark:border-white/5 hover:border-purple-500/40 transition-all shadow-2xs"
+                className={`p-4 rounded-2xl border transition-all shadow-2xs ${
+                  conflicts.length > 0
+                    ? 'bg-amber-500/[0.06] border-amber-500/35'
+                    : 'bg-[var(--surface-2)] border-black/5 dark:border-white/5 hover:border-purple-500/40'
+                }`}
               >
+                {conflicts.length > 0 && (
+                  <div className="mb-2 text-[10.5px] font-black text-amber-700 dark:text-amber-300">
+                    ⚠️ تداخل با محدودیت رژیم: {conflicts.map(c => c.label).join('، ')}
+                  </div>
+                )}
                 <div className="flex items-center justify-between mb-2">
                   <h3 className="text-xs font-black text-[var(--label)] m-0">{sug.titleFa}</h3>
                   <span className="text-xs font-mono font-black text-purple-600 dark:text-purple-400 bg-purple-500/10 px-2.5 py-0.5 rounded-full border border-purple-500/15">
@@ -163,7 +177,8 @@ export default function MealSuggestionSheet({
                   </button>
                 </div>
               </div>
-            ))
+              )
+            })
           )}
         </div>
       </motion.div>

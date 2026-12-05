@@ -9,22 +9,23 @@ import {
   hydrationOf,
   withWaterLogged,
   withWaterUndo,
+  withWaterEntryRemoved,
   withElectrolyteToggled,
   calculateMonthlyHydrationCalendar,
+  calculateWeeklyHydrationTrend,
+  calculateHydrationTimeOfDay,
+  calculateHydrationStreak,
+  calculateHydrationPacing,
   intraWorkoutWaterTotal,
 } from '@domains/nutrition/lib/hydration/hydration-model.js'
 import PageHeader from '@shared/ui/PageHeader.jsx'
-import Icon from '@shared/ui/Icon.jsx'
-import AchievementBadgesCard from '@domains/badges/components/AchievementBadgesCard.jsx'
 import { evaluateHydrationBadges } from '@domains/badges/lib/badges-model.js'
-import DateStrip from '@shared/ui/DateStrip.jsx'
 import { HydrationShareDialog, HydrationInfoDialog } from '@domains/nutrition/index.js'
-import HydrationBlogCard from './hydration/HydrationBlogCard.jsx'
-import { TargetSheet } from './hydration/TargetSheet.jsx'
+import HydrationSectionNav from './hydration/HydrationSectionNav.jsx'
 import { HydrationHeroCard } from './hydration/HydrationHeroCard.jsx'
-import { QuickFillCard } from './hydration/QuickFillCard.jsx'
-import { ElectrolyteBoostersCard } from './hydration/ElectrolyteBoostersCard.jsx'
-import { HydrationCalendarCard } from './hydration/HydrationCalendarCard.jsx'
+import { HydrationTodayTab } from './hydration/HydrationTodayTab.jsx'
+import { HydrationTrendsTab } from './hydration/HydrationTrendsTab.jsx'
+import { HydrationSettingsTab } from './hydration/HydrationSettingsTab.jsx'
 
 export default function HydrationView() {
   const isFa = baseLang(getLang()) === 'fa'
@@ -32,9 +33,9 @@ export default function HydrationView() {
   const S = useStore(s => s.S)
   const update = useStore(s => s.update)
   const toast = useUI(s => s.toast)
-  const openSheet = useUI(s => s.openSheet)
 
   const today = todayISO()
+  const [viewTab, setViewTab] = useState('today')
   const [selectedIso, setSelectedIso] = useState(today)
   const [currentYm, setCurrentYm] = useState(today.slice(0, 7))
   const [showShareDialog, setShowShareDialog] = useState(false)
@@ -42,6 +43,16 @@ export default function HydrationView() {
 
   const hyd = useMemo(() => hydrationOf(S, selectedIso), [S, selectedIso])
   const intraTotal = useMemo(() => intraWorkoutWaterTotal(S, selectedIso), [S, selectedIso])
+  const pacing = useMemo(() => calculateHydrationPacing(hyd), [hyd])
+  const streak = useMemo(() => calculateHydrationStreak(S, today), [S, today])
+  const weeklyTrend = useMemo(
+    () => calculateWeeklyHydrationTrend(S, selectedIso, 7),
+    [S, selectedIso]
+  )
+  const timeOfDay = useMemo(
+    () => calculateHydrationTimeOfDay(S, selectedIso, 7),
+    [S, selectedIso]
+  )
   const calendarData = useMemo(
     () => calculateMonthlyHydrationCalendar(S, currentYm),
     [S, currentYm]
@@ -57,6 +68,7 @@ export default function HydrationView() {
     update(draft => {
       const next = withWaterLogged(draft, selectedIso, val, type)
       draft.hydration = next.hydration
+      if (next.calories) draft.calories = next.calories
     }, false)
 
     toast(
@@ -71,8 +83,18 @@ export default function HydrationView() {
     update(draft => {
       const next = withWaterUndo(draft, selectedIso)
       draft.hydration = next.hydration
+      if (next.calories) draft.calories = next.calories
     }, false)
     toast(isFa ? 'آخرین ثبت آب لغو شد' : 'Last water entry undone')
+  }
+
+  const handleRemoveEntry = logId => {
+    update(draft => {
+      const next = withWaterEntryRemoved(draft, selectedIso, logId)
+      draft.hydration = next.hydration
+      if (next.calories) draft.calories = next.calories
+    }, false)
+    toast(isFa ? 'ثبت آب حذف شد' : 'Water entry removed')
   }
 
   const handleToggleElectrolyte = itemKey => {
@@ -82,19 +104,19 @@ export default function HydrationView() {
     }, false)
   }
 
-  const openTargetSheet = () => {
-    openSheet(close => <TargetSheet close={close} S={S} update={update} isFa={isFa} />)
+  const handleSelectDateFromTrends = iso => {
+    setSelectedIso(iso)
+    setCurrentYm(iso.slice(0, 7))
   }
 
   return (
-    <div className="narrow" style={{ paddingBottom: 60, direction: isFa ? 'rtl' : 'ltr' }}>
-      {/* Top Header */}
+    <div className="narrow px-2 pb-28 select-none" style={{ direction: isFa ? 'rtl' : 'ltr' }}>
       <PageHeader
-        title={isFa ? 'پایش مصرف آب و الکترولیت' : 'Hydration & Electrolytes'}
+        title={isFa ? 'مصرف آب و الکترولیت' : 'Hydration & Electrolytes'}
         subtitle={
           isFa
-            ? `${toPersianDigits(hyd.total)} از ${toPersianDigits(hyd.target)} میلی‌لیتر (${toPersianDigits(hyd.pct)}٪)`
-            : `${hyd.total} of ${hyd.target} ml (${hyd.pct}%)`
+            ? 'پایش هیدراتاسیون، الکترولیت‌ها و روند مصرف'
+            : 'Daily hydration, electrolytes and trends'
         }
         icon="drop"
         iconColor="blue"
@@ -104,76 +126,67 @@ export default function HydrationView() {
         shareTitle={isFa ? 'اشتراک‌گذاری وضعیت آب' : 'Share hydration summary'}
         onInfo={() => setShowInfoDialog(true)}
         infoTitle={isFa ? 'راهنمای علمی و مبانی آب' : 'Hydration science & metrics'}
-        actions={
-          <button
-            type="button"
-            className="iconbtn"
-            onClick={openTargetSheet}
-            title={isFa ? 'تنظیم هدف روزانه' : 'Adjust target'}
-            style={{
-              background: 'var(--surface-2)',
-              color: 'var(--blue)',
-              width: 36,
-              height: 36,
-              borderRadius: 'var(--r-sm)',
-            }}
-          >
-            <Icon name="slider" />
-          </button>
-        }
       />
 
-      {/* Date Navigation Strip */}
-      <div className="mb-4">
-        <DateStrip
-          selectedIso={selectedIso}
-          onSelectIso={setSelectedIso}
-          S={S}
-          tone="blue"
-          icon="drop"
-          title={isFa ? 'تقویم هیدراتاسیون' : 'Hydration Calendar'}
-        />
-      </div>
-
+      {/* 1. Adaptive Hero Card — Expanded on Today, Compact on Trends & Settings */}
       <HydrationHeroCard
         hyd={hyd}
         intraTotal={intraTotal}
+        pacing={pacing}
         selectedIso={selectedIso}
         today={today}
         isFa={isFa}
+        compact={viewTab !== 'today'}
+        onOpenSettings={() => setViewTab('settings')}
       />
 
-      <QuickFillCard
-        hyd={hyd}
-        isFa={isFa}
-        onAddWater={handleAddWater}
-        onUndo={handleUndo}
-      />
+      {/* 2. 3-Tab Segmented Navigation (Today / Trends / Settings) */}
+      <HydrationSectionNav active={viewTab} onSelect={setViewTab} isFa={isFa} />
 
-      <ElectrolyteBoostersCard hyd={hyd} isFa={isFa} onToggle={handleToggleElectrolyte} />
-
-      {/* Achievement Badges Card */}
-      {hydrationBadgeScopes.length > 0 && (
-        <div style={{ marginBottom: 20 }}>
-          <AchievementBadgesCard
-            title={isFa ? 'نشان‌های هیدراتاسیون و آب' : 'Hydration Badges'}
-            scopes={hydrationBadgeScopes}
-            accent="#0284C7"
-            unitLabel={isFa ? 'نشان' : 'Badge'}
+      {/* 3. Active Tab Content */}
+      <div id="hydration-tab-panel">
+        {viewTab === 'today' && (
+          <HydrationTodayTab
+            selectedIso={selectedIso}
+            setSelectedIso={iso => {
+              setSelectedIso(iso)
+              setCurrentYm(iso.slice(0, 7))
+            }}
+            S={S}
+            hyd={hyd}
+            isFa={isFa}
+            onAddWater={handleAddWater}
+            onUndo={handleUndo}
+            onRemoveEntry={handleRemoveEntry}
+            onToggleElectrolyte={handleToggleElectrolyte}
           />
-        </div>
-      )}
+        )}
 
-      <HydrationCalendarCard
-        calendarData={calendarData}
-        today={today}
-        selectedIso={selectedIso}
-        onSelectIso={setSelectedIso}
-        isFa={isFa}
-      />
+        {viewTab === 'trends' && (
+          <HydrationTrendsTab
+            weeklyTrend={weeklyTrend}
+            timeOfDay={timeOfDay}
+            streak={streak}
+            calendarData={calendarData}
+            currentYm={currentYm}
+            onChangeYm={setCurrentYm}
+            today={today}
+            selectedIso={selectedIso}
+            onSelectIso={handleSelectDateFromTrends}
+            hydrationBadgeScopes={hydrationBadgeScopes}
+            isFa={isFa}
+          />
+        )}
 
-      {/* Educational & Blog Carousel */}
-      <HydrationBlogCard />
+        {viewTab === 'settings' && (
+          <HydrationSettingsTab
+            S={S}
+            update={update}
+            toast={toast}
+            isFa={isFa}
+          />
+        )}
+      </div>
 
       {/* Share Modal Dialog */}
       <HydrationShareDialog

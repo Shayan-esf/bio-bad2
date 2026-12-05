@@ -7,7 +7,9 @@ import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import {
   hydrationOf,
   withWaterLogged,
+  withWaterUndo,
   intraWorkoutWaterTotal,
+  calculateHydrationPacing,
 } from '../../../nutrition/lib/hydration/hydration-model.js'
 
 export function useWaterTracker({ S, today }) {
@@ -18,8 +20,8 @@ export function useWaterTracker({ S, today }) {
 
   const hyd = useMemo(() => hydrationOf(S, today), [S, today])
   const intraTotal = useMemo(() => intraWorkoutWaterTotal(S, today), [S, today])
+  const pacing = useMemo(() => calculateHydrationPacing(hyd), [hyd])
 
-  // Quick Add Preset
   const handleQuickAdd = (e, amount, type, label) => {
     e.stopPropagation()
     update(draft => {
@@ -35,11 +37,24 @@ export function useWaterTracker({ S, today }) {
     )
   }
 
+  const handleQuickUndo = e => {
+    e.stopPropagation()
+    if (!hyd.logs.length) return
+    update(draft => {
+      const next = withWaterUndo(draft, today)
+      draft.hydration = next.hydration
+      if (next.calories) draft.calories = next.calories
+    }, false)
+    toast(isFa ? 'آخرین ثبت آب لغو شد' : 'Last water entry undone')
+  }
+
   return {
     nav,
     isFa,
     hyd,
     intraTotal,
+    pacing,
     handleQuickAdd,
+    handleQuickUndo,
   }
 }

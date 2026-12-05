@@ -4,6 +4,11 @@ import {
   calcCaffeineCutoff,
   calcDrinkBedtimeImpact,
   calcLatestSafeTime,
+  calcClearanceTime,
+  calcCortisolWindow,
+  calcTaperStatus,
+  calcMonthlyCaffeineCalendar,
+  calcCaffeineReactionInsights,
   calcCaffeineDaySummary,
   addCaffeineEntry,
   removeCaffeineEntry,
@@ -83,6 +88,56 @@ describe('Caffeine Pharmacokinetic Model', () => {
     expect(latestSafe).not.toBeNull()
     expect(latestSafe.getHours()).toBe(12)
     expect(latestSafe.getMinutes()).toBe(0)
+  })
+
+  it('calculates clearance time when active caffeine drops below sleep threshold', () => {
+    const now = new Date('2026-10-15T10:00:00Z')
+    const entries = [{ id: '1', mg: 200, at: '2026-10-15T10:00:00Z' }]
+    // 200mg -> 50mg takes 2 half-lives = 11 hours
+    const res = calcClearanceTime(entries, now, 5.5, 50)
+    expect(res.isAlreadyClear).toBe(false)
+    expect(res.hoursLeft).toBe(11)
+
+    const clearRes = calcClearanceTime([], now, 5.5, 50)
+    expect(clearRes.isAlreadyClear).toBe(true)
+    expect(clearRes.hoursLeft).toBe(0)
+  })
+
+  it('calculates cortisol window, 7-day taper cap, monthly calendar, and reaction insights', () => {
+    const day = new Date('2026-10-15T12:00:00')
+    const wakeAt7 = { wakeTime: 7 * 60 }
+    const cw = calcCortisolWindow(day, wakeAt7, new Date('2026-10-15T07:30:00'))
+    expect(cw.phase).toBe('wait')
+    expect(cw.windowStart.getHours()).toBe(8)
+    expect(cw.windowEnd.getMinutes()).toBe(30)
+
+    const stateWithTaper = {
+      settings: { dailyGoal: 200 },
+      taperReset: { active: true, startIso: '2026-10-13' }, // Day 3 -> 50%
+      logs: {
+        '2026-10-14': {
+          totalMg: 120,
+          entries: [{ id: 'a', mg: 120, at: '2026-10-14T09:00:00', reaction: 'focus' }],
+        },
+        '2026-10-15': {
+          totalMg: 260,
+          entries: [{ id: 'b', mg: 260, at: '2026-10-15T10:00:00', reaction: 'jitters' }],
+        },
+      },
+    }
+    const taper = calcTaperStatus(stateWithTaper, '2026-10-15', 200)
+    expect(taper.active).toBe(true)
+    expect(taper.dayNumber).toBe(3)
+    expect(taper.effectiveGoal).toBe(100)
+
+    const cal = calcMonthlyCaffeineCalendar(stateWithTaper, '2026-10')
+    expect(cal.loggedDaysCount).toBe(2)
+    expect(cal.cleanDaysCount).toBe(2)
+
+    const reactions = calcCaffeineReactionInsights(stateWithTaper, '2026-10-15', 30)
+    expect(reactions.totalTagged).toBe(2)
+    expect(reactions.maxFocusDayMg).toBe(120)
+    expect(reactions.minJittersDayMg).toBe(260)
   })
 })
 

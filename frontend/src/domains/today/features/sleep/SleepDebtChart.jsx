@@ -22,7 +22,7 @@ export default function SleepDebtChart({ S, targetIso }) {
   }, [debtData.days])
 
   return (
-    <div className="card p-5 rounded-3xl bg-gradient-to-br from-blue-500/[0.07] via-[var(--surface)] to-[var(--surface)] border border-blue-500/20 dark:border-blue-400/20 text-start select-none shadow-xs">
+    <div className="card purple p-5 rounded-3xl border border-purple-500/20 dark:border-purple-400/20 text-start select-none shadow-xs" data-tone="purple">
       {/* 1. Header with Cumulative Debt Badge */}
       <div className="flex items-start justify-between gap-2 mb-4">
         <div>

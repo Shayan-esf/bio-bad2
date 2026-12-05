@@ -1,5 +1,6 @@
 import { toFaNum } from '@domains/nutrition/features/calories/calorie-data.js'
 import { syncRegimenToGoals, populateDayWithRegimen } from '@domains/nutrition/index.js'
+import { hydrationOf, withWaterLogged } from '@domains/nutrition/lib/hydration/hydration-model.js'
 
 export function createCalorieHandlers({
   update,
@@ -177,6 +178,38 @@ export function createCalorieHandlers({
     })
   }
 
+  const handleLogWaterMl = (deltaMl, type = 'glass') => {
+    const amount = Math.round(Number(deltaMl) || 0)
+    if (!amount) return
+    update(draft => {
+      if (amount > 0) {
+        const next = withWaterLogged(draft, selectedDate, amount, type)
+        draft.hydration = next.hydration
+      } else {
+        const cur = hydrationOf(draft, selectedDate)
+        const nextTotal = Math.max(0, cur.total + amount)
+        if (!draft.hydration) draft.hydration = {}
+        const dayEntry = draft.hydration[selectedDate] || {}
+        draft.hydration[selectedDate] = {
+          ...dayEntry,
+          total: nextTotal,
+          target: dayEntry.target || cur.target,
+          logs: Array.isArray(dayEntry.logs) ? dayEntry.logs.slice(0, -1) : [],
+          _ts: Date.now(),
+        }
+      }
+      if (!draft.calories) draft.calories = {}
+      if (!draft.calories.waterGlassesByDate) draft.calories.waterGlassesByDate = {}
+      const updatedTotal = draft.hydration?.[selectedDate]?.total || 0
+      draft.calories.waterGlassesByDate[selectedDate] = Math.round(updatedTotal / 250)
+    })
+    toast?.(
+      amount > 0
+        ? `+${toFaNum(amount)} میلی‌لیتر آب ثبت شد`
+        : `${toFaNum(Math.abs(amount))} میلی‌لیتر از آب امروز کم شد`
+    )
+  }
+
   const handleSaveGoals = ({ goals: newGoals, profile: newProfile }) => {
     update(draft => {
       if (!draft.calories) draft.calories = {}
@@ -241,6 +274,65 @@ export function createCalorieHandlers({
     toast?.(`«${foodItem.nameFa || foodItem.name}» به امروز اضافه شد`)
   }
 
+  const handleQuickAddMacros = ({ slotKey = 'snack', nameFa, kcal, protein = 0, carbs = 0, fat = 0, contextTag = null }) => {
+    const safeKcal = Math.max(1, Math.round(Number(kcal) || 0))
+    const label = (nameFa || '').trim() || 'ثبت سریع کالری'
+    update(draft => {
+      if (!draft.calories) draft.calories = {}
+      if (!draft.calories.days) draft.calories.days = {}
+      if (!draft.calories.days[selectedDate]) {
+        draft.calories.days[selectedDate] = { breakfast: [], lunch: [], dinner: [], snack: [] }
+      }
+      const list = Array.isArray(draft.calories.days[selectedDate][slotKey])
+        ? draft.calories.days[selectedDate][slotKey]
+        : []
+      list.push({
+        id: `qmacro_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+        foodId: 'quick_macro',
+        nameFa: label,
+        amount: 1,
+        unit: 'serving',
+        grams: 100,
+        kcal: safeKcal,
+        protein: Math.max(0, Number(protein) || 0),
+        carbs: Math.max(0, Number(carbs) || 0),
+        fat: Math.max(0, Number(fat) || 0),
+        fiber: 0,
+        sugar: 0,
+        sodium: 0,
+        icon: '⚡',
+        consumed: true,
+        ...(contextTag ? { contextTag } : {}),
+      })
+      draft.calories.days[selectedDate][slotKey] = list
+    })
+    toast?.(`«${label}» (${toFaNum(safeKcal)} کالری) ثبت شد`)
+  }
+
+  const handleToggleSyncPref = (prefKey) => {
+    update(draft => {
+      if (!draft.calories) draft.calories = {}
+      if (!draft.calories.syncPrefs) draft.calories.syncPrefs = {}
+      const current = draft.calories.syncPrefs[prefKey] ?? true
+      draft.calories.syncPrefs[prefKey] = !current
+    })
+  }
+
+  const handleToggleExcludeSyncedItem = (syncId) => {
+    if (!syncId) return
+    update(draft => {
+      if (!draft.calories) draft.calories = {}
+      if (!draft.calories.excludedSyncedByDate) draft.calories.excludedSyncedByDate = {}
+      const list = Array.isArray(draft.calories.excludedSyncedByDate[selectedDate])
+        ? draft.calories.excludedSyncedByDate[selectedDate]
+        : []
+      const exists = list.includes(syncId)
+      draft.calories.excludedSyncedByDate[selectedDate] = exists
+        ? list.filter(id => id !== syncId)
+        : [...list, syncId]
+    })
+  }
+
   return {
     handleToggleSyncRegimen,
     handleToggleConsumed,
@@ -254,8 +346,12 @@ export function createCalorieHandlers({
     handleConfirmScanItems,
     handleApplySuggestion,
     handleUpdateWater,
+    handleLogWaterMl,
     handleSaveGoals,
     handleRepeatYesterday,
     handleQuickAddFrequentFood,
+    handleQuickAddMacros,
+    handleToggleSyncPref,
+    handleToggleExcludeSyncedItem,
   }
 }

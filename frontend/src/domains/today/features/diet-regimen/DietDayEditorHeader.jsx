@@ -1,50 +1,43 @@
 import Icon from '@shared/ui/Icon.jsx'
+import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 
-export default function DietDayEditorHeader({ isFa, formData, onClose, onUpdateField, onSave }) {
+export default function DietDayEditorHeader({ isFa, formData, dayTotals, onClose, onSave }) {
+  const plannedKcal = Math.round(dayTotals?.kcal || 0)
+  const targetKcal = Math.round(formData?.targetKcal || 2000)
+  const plannedProtein = Math.round(dayTotals?.protein || 0)
+  const fmt = n => (isFa ? toPersianDigits(n) : String(n))
+
   return (
-    <header className="flex-none px-4 py-3 bg-[var(--surface-1)] border-b border-black/10 dark:border-white/10 flex items-center justify-between gap-3 shadow-sm">
-      <div className="flex items-center gap-3 min-w-0">
+    <header className="flex flex-none items-center justify-between gap-3 border-b border-[var(--sep)] bg-[var(--surface-1)] px-4 pt-[max(0.75rem,env(safe-area-inset-top))] pb-3">
+      <div className="flex min-w-0 items-center gap-2.5">
         <button
           type="button"
           onClick={onClose}
-          className="w-9 h-9 rounded-xl bg-[var(--surface-2)] text-[var(--label-2)] hover:text-[var(--label)] flex items-center justify-center cursor-pointer transition-colors"
-          title="بستن بدون ذخیره"
+          aria-label={isFa ? 'بستن بدون ذخیره' : 'Close without saving'}
+          className="flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-xl bg-[var(--surface-2)] text-[var(--label-2)] transition-colors hover:text-[var(--label)]"
         >
-          <Icon name="xmark" style={{ fontSize: 16 }} />
+          <Icon name="xmark" size={17} />
         </button>
         <div className="min-w-0">
-          <div className="flex items-center gap-2">
-            <h1 className="text-base font-black text-[var(--label)] m-0 truncate">
-              {isFa ? `تنظیم رژیم: ${formData.dayName}` : `Edit: ${formData.dayName}`}
-            </h1>
-            <button
-              type="button"
-              onClick={() => onUpdateField('isRestDay', !formData.isRestDay)}
-              className={`text-[10px] px-2.5 py-0.5 rounded-full font-bold cursor-pointer transition-colors ${
-                formData.isRestDay
-                  ? 'bg-amber-500/15 text-amber-700 dark:text-amber-300'
-                  : 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
-              }`}
-            >
-              {formData.isRestDay ? 'روز استراحت' : 'روز تمرین'}
-            </button>
-          </div>
-          <p className="text-[11.5px] text-[var(--label-2)] m-0 mt-0.5 truncate">
-            {formData.targetKcal || 2000} kcal • {formData.proteinGrams || 150}g پروتئین
+          <h1 className="m-0 truncate text-sm font-black text-[var(--label)] sm:text-base">
+            {isFa ? `ویرایش برنامهٔ ${formData.dayName || ''}` : `Edit ${formData.dayName || 'day'}`}
+          </h1>
+          <p className="m-0 mt-0.5 truncate text-[11px] font-semibold tabular-nums text-[var(--label-2)]">
+            {isFa
+              ? `${fmt(plannedKcal)} از ${fmt(targetKcal)} کالری · ${fmt(plannedProtein)} گرم پروتئین`
+              : `${plannedKcal} / ${targetKcal} kcal · ${plannedProtein}g protein`}
           </p>
         </div>
       </div>
 
-      <div className="flex items-center gap-2">
-        <button
-          type="button"
-          onClick={onSave}
-          className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs flex items-center gap-1.5 cursor-pointer shadow-sm transition-colors"
-        >
-          <Icon name="check" style={{ fontSize: 13 }} />
-          <span>ذخیره تغییرات</span>
-        </button>
-      </div>
+      <button
+        type="button"
+        onClick={onSave}
+        className="flex min-h-10 shrink-0 cursor-pointer items-center gap-1.5 rounded-xl bg-emerald-600 px-3.5 text-xs font-black text-white shadow-xs transition-colors hover:bg-emerald-700 active:scale-[0.98]"
+      >
+        <Icon name="check" size={14} />
+        <span>{isFa ? 'ذخیره' : 'Save'}</span>
+      </button>
     </header>
   )
 }

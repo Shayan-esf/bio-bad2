@@ -5,8 +5,12 @@ import {
   hydrationOf,
   withWaterLogged,
   withWaterUndo,
+  withWaterEntryRemoved,
   withElectrolyteToggled,
   calculateMonthlyHydrationCalendar,
+  calculateWeeklyHydrationTrend,
+  calculateHydrationStreak,
+  calculateHydrationPacing,
   formatWaterVolume,
   intraWorkoutWaterTotal,
 } from './hydration-model.js'
@@ -119,5 +123,42 @@ describe('hydration-model', () => {
     expect(formatWaterVolume(500, true)).toContain('۵۰۰ میلی‌لیتر')
     expect(formatWaterVolume(2500, true)).toContain('۲٫۵ لیتر')
     expect(formatWaterVolume(2500, false)).toBe('2.5 L')
+  })
+
+  it('removes a specific water entry by id', () => {
+    let S = {}
+    S = withWaterLogged(S, '2026-10-15', 250, 'glass')
+    S = withWaterLogged(S, '2026-10-15', 500, 'bottle')
+    const firstId = hydrationOf(S, '2026-10-15').logs[1].id
+    S = withWaterEntryRemoved(S, '2026-10-15', firstId)
+
+    const hyd = hydrationOf(S, '2026-10-15')
+    expect(hyd.total).toBe(500)
+    expect(hyd.logs).toHaveLength(1)
+  })
+
+  it('computes hydration streak, weekly trend, and time-of-day pacing', () => {
+    const S = {
+      hydrationGoal: 2000,
+      hydrationGoalMode: 'manual',
+      hydration: {
+        '2026-10-13': { total: 2000, target: 2000 },
+        '2026-10-14': { total: 2500, target: 2000 },
+        '2026-10-15': { total: 1000, target: 2000 },
+      },
+    }
+    expect(calculateHydrationStreak(S, '2026-10-15')).toBe(2)
+
+    const week = calculateWeeklyHydrationTrend(S, '2026-10-15', 7)
+    expect(week.days).toHaveLength(7)
+    expect(week.metDaysCount).toBe(2)
+    expect(week.loggedDaysCount).toBe(3)
+
+    const pacingAfternoon = calculateHydrationPacing(
+      hydrationOf(S, '2026-10-15'),
+      new Date('2026-10-15T18:00:00')
+    )
+    expect(pacingAfternoon.status).toBe('behind')
+    expect(pacingAfternoon.glassesLeft).toBe(4)
   })
 })
