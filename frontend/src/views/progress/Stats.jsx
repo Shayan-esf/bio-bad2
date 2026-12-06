@@ -12,7 +12,6 @@ import PageHeader from '@shared/ui/PageHeader.jsx'
 import PageInfoDialog from '@shared/ui/PageInfoDialog.jsx'
 import { ShareCardStudio, useShareCard } from '@shared/ui/share/index.js'
 import {
-  buildActivityShareCard,
   buildMuscleBalanceShareCard,
   buildFatBurnShareCard,
   buildWeightTrendShareCard,
@@ -53,19 +52,8 @@ export default function StatsView() {
         showBack={false}
         onInfo={() => setShowInfoDialog(true)}
         infoTitle={isFa ? 'راهنمای تحلیل عملکرد و شاخص‌های تمرین' : 'Performance analytics guide'}
-        onShare={() => share.open(buildActivityShareCard({ S, isFa }))}
-        shareTitle={isFa ? 'اشتراک‌گذاری کارنامه تمرین' : 'Share training report'}
         actions={
           <div className="flex items-center gap-1.5">
-            <button
-              type="button"
-              className="iconbtn"
-              onClick={() => nav('/coach/trainees')}
-              aria-label={isFa ? 'پنل مربی و شاگردان' : 'Coach Hub'}
-              title={isFa ? 'پنل مربی و شاگردان' : 'Coach Hub'}
-            >
-              <Icon name="dumbbell" />
-            </button>
             <button
               type="button"
               className="iconbtn"

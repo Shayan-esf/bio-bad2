@@ -232,9 +232,6 @@ export default function TodayView() {
             </h1>
             {displayBadge && <UserExclusiveBadge badge={displayBadge} iconOnly size="sm" className="flex-none" />}
           </div>
-          <p className="whitespace-nowrap text-[13px] text-[var(--label-2)]">
-            {today.toLocaleDateString(dateLocale(), { weekday: 'long', day: 'numeric', month: 'long' })}
-          </p>
         </div>
         <div className="flex items-center gap-2">
           <button

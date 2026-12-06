@@ -28,7 +28,7 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(SystemBarsPlugin.class);
         registerPlugin(BioPadPushPlugin.class);
         super.onCreate(savedInstanceState);
-        CatalogMediaClient.install(bridge, getAssets());
+        CatalogMediaClient.install(bridge, getAssets(), getCacheDir());
         passSystemBarsToPage();
     }
 

@@ -96,9 +96,11 @@ describe('DietRegimenTodayCard', () => {
     })
 
     const text = host.textContent
+    expect(text).toContain('رژیم حجم اختصاصی')
     expect(text).toContain('پنج‌شنبه')
-    expect(text).toContain('صبحانه')
-    expect(text).toContain('ناهار')
-    expect(text).toContain('وعده قبل تمرین را جدی بگیرید')
+    expect(text).toContain('۴ وعده')
+    expect(text).toContain('روز تمرین')
+    expect(text).toContain('۱٬۵۲۰')
+    expect(text).not.toContain('وعده قبل تمرین را جدی بگیرید')
   })
 })

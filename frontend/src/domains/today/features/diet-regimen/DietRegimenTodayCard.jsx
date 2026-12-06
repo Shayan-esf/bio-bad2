@@ -5,32 +5,32 @@ import { todayISO as localTodayISO } from '@shared/lib/i18n/format.js'
 import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import { getTodayRegimen, calculateRegimenDayTotals } from '@domains/nutrition/lib/diet/diet-service.js'
 
-const slots = [
-  ['breakfast', 'صبحانه', 'Breakfast'],
-  ['lunch', 'ناهار', 'Lunch'],
-  ['dinner', 'شام', 'Dinner'],
-  ['snack', 'میان‌وعده', 'Snack'],
-]
+const slotKeys = ['breakfast', 'lunch', 'dinner', 'snack']
 
 export default function DietRegimenTodayCard({ S, todayISO = localTodayISO() }) {
   const navigate = useNavigate()
   const isFa = baseLang(getLang()) === 'fa'
   const n = new Intl.NumberFormat(isFa ? 'fa-IR' : 'en', { maximumFractionDigits: 1 }).format
-  const { regimen, dayName, planTitle, hasPlan, isCoachPrescribed, coachName } = getTodayRegimen(S, todayISO, false)
-  const meals = slots.map(([key, fa, en]) => ({
-    key,
-    label: isFa ? fa : en,
-    items: regimen?.meals?.[key] || [],
-  })).filter(meal => meal.items.length > 0)
+  const { regimen, dayName, planTitle, hasPlan } = getTodayRegimen(S, todayISO, false)
+  const mealCount = slotKeys.filter(key => (regimen?.meals?.[key] || []).length > 0).length
   const kcal = isFa ? 'کیلوکالری' : 'kcal'
   const totals = calculateRegimenDayTotals(regimen)
-  const target = regimen?.targetKcal
-  const plannedKcal = target || totals.kcal
+  const plannedKcal = regimen?.targetKcal || totals.kcal
+  const dayType = regimen?.isRestDay
+    ? (isFa ? 'روز استراحت' : 'Rest day')
+    : (isFa ? 'روز تمرین' : 'Training day')
   const macros = [
     [isFa ? 'پروتئین' : 'Protein', regimen?.proteinGrams],
     [isFa ? 'کربوهیدرات' : 'Carbs', regimen?.carbsGrams],
     [isFa ? 'چربی' : 'Fat', regimen?.fatGrams],
   ].filter(([, value]) => value != null)
+  const subtitle = hasPlan
+    ? (planTitle ? `${planTitle} · ${dayName}` : `${dayName} · ${dayType}`)
+    : (isFa ? 'تنظیم وعده‌ها و هدف کالری هفته' : 'Set weekly meals and calorie target')
+  const summaryMeta = [
+    mealCount > 0 ? (isFa ? `${n(mealCount)} وعده` : `${mealCount} ${mealCount === 1 ? 'meal' : 'meals'}`) : null,
+    planTitle ? dayType : null,
+  ].filter(Boolean).join(' · ')
 
   return (
     <section className="mb-4" dir={isFa ? 'rtl' : 'ltr'}>
@@ -41,10 +41,8 @@ export default function DietRegimenTodayCard({ S, todayISO = localTodayISO() }) 
             <h3 className="text-start text-sm font-extrabold text-[var(--label)]">
               {isFa ? 'رژیم غذایی روزانه' : 'Daily Meal Plan'}
             </h3>
-            <p className="mt-0.5 text-start text-xs leading-relaxed text-[var(--label-2)]">
-              {hasPlan
-                ? planTitle || (isFa ? 'وعده‌ها و اهداف غذایی امروز' : 'Today’s meals and nutrition targets')
-                : (isFa ? 'تنظیم وعده‌ها و هدف کالری برای هفته' : 'Set meals and calorie targets for the week')}
+            <p className="mt-0.5 truncate text-start text-xs text-[var(--label-2)]">
+              {subtitle}
             </p>
           </div>
           <CardOpenButton
@@ -56,56 +54,44 @@ export default function DietRegimenTodayCard({ S, todayISO = localTodayISO() }) 
           />
         </header>
         {regimen && hasPlan ? (
-          <>
-            <div className="mt-3 rounded-2xl bg-emerald-500/[0.08] p-3">
-              <p className="text-xs text-[var(--label-2)]">
-                {dayName} · {regimen.isRestDay ? (isFa ? 'روز استراحت' : 'Rest day') : (isFa ? 'روز تمرین' : 'Training day')}
-                {isCoachPrescribed && coachName && ` · ${isFa ? 'مربی' : 'Coach'} ${coachName}`}
-              </p>
-              {plannedKcal > 0 && (
-                <p className="mt-1 flex flex-wrap items-baseline gap-x-2 text-xs text-[var(--label-2)]">
-                  <strong className="text-2xl tabular-nums text-[var(--label)]">{n(plannedKcal)}</strong>
-                  {target
-                    ? (isFa ? `${kcal} هدف امروز` : `${kcal} daily target`)
-                    : (isFa ? `${kcal} در وعده‌های امروز` : `${kcal} in today’s meals`)}
+          <div className="mt-3 rounded-2xl bg-emerald-500/[0.08] p-3">
+            {plannedKcal > 0 ? (
+              <div className="flex flex-wrap items-baseline justify-between gap-2">
+                <p className="flex items-baseline gap-1.5 text-xs text-[var(--label-2)]">
+                  <strong className="text-2xl font-black leading-none tabular-nums text-[var(--label)]">
+                    {n(plannedKcal)}
+                  </strong>
+                  <span>{kcal}</span>
                 </p>
-              )}
-              {macros.length > 0 && (
-                <dl className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-[var(--label-2)]">
-                  {macros.map(([label, value]) => (
-                    <div key={label} className="flex gap-1">
-                      <dt>{label}</dt>
-                      <dd className="font-bold">{n(value)} {isFa ? 'گرم' : 'g'}</dd>
-                    </div>
-                  ))}
-                </dl>
-              )}
-            </div>
-            {meals.length > 0 ? (
-              <ul className="mt-3 grid grid-cols-2 gap-2">
-                {meals.map(({ key, label, items }) => (
-                  <li key={key} className="rounded-xl bg-black/[0.035] p-2.5 text-xs dark:bg-white/[0.06]">
-                    <p className="font-bold text-[var(--label)]">{label}</p>
-                    <p className="mt-1 text-[var(--label-2)]">{n(items.reduce((sum, item) => sum + (Number(item.kcal) || 0), 0))} {kcal}</p>
-                  </li>
-                ))}
-              </ul>
+                {summaryMeta && (
+                  <span className="text-xs font-medium text-[var(--label-2)]">{summaryMeta}</span>
+                )}
+              </div>
             ) : (
-              <p className="mt-3 text-xs text-[var(--label-2)]">{isFa ? 'برای امروز وعده‌ای در برنامه نیست.' : 'No meals planned for today.'}</p>
+              <p className="text-xs text-[var(--label-2)]">
+                {isFa ? 'برای امروز وعده‌ای در برنامه نیست.' : 'No meals planned for today.'}
+              </p>
             )}
-            {regimen.coachNotes && <p className="mt-2 text-xs leading-relaxed text-[var(--label-2)]">{regimen.coachNotes}</p>}
-          </>
+            {macros.length > 0 && (
+              <dl className="mt-2.5 flex flex-wrap gap-x-4 gap-y-1 border-t border-emerald-500/15 pt-2 text-xs tabular-nums text-[var(--label-2)]">
+                {macros.map(([label, value]) => (
+                  <div key={label} className="flex gap-1">
+                    <dt>{label}</dt>
+                    <dd className="font-bold text-[var(--label)]">{n(value)} {isFa ? 'گرم' : 'g'}</dd>
+                  </div>
+                ))}
+              </dl>
+            )}
+          </div>
         ) : (
-          <div className="mt-3 rounded-2xl bg-emerald-500/[0.08] p-3 text-xs text-[var(--label-2)]">
-            <p className="font-bold text-[var(--label)]">
+          <div className="mt-3 rounded-2xl bg-emerald-500/[0.08] px-3 py-2.5 text-xs text-[var(--label-2)]">
+            <p className="font-semibold text-[var(--label)]">
               {hasPlan
                 ? (isFa ? 'برای امروز وعده‌ای در برنامه نیست.' : 'No meals planned for today.')
                 : (isFa ? 'هنوز برنامه‌ای تنظیم نشده' : 'No meal plan yet')}
             </p>
-            {!hasPlan && <p className="mt-1 leading-relaxed">{isFa ? 'وعده‌ها و هدف کالری‌ات را در برنامهٔ هفتگی تنظیم کن.' : 'Set your meals and calorie target in a weekly plan.'}</p>}
           </div>
         )}
-
       </div>
     </section>
   )

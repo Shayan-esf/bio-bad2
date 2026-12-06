@@ -13,7 +13,7 @@
 //   · :active gives a scale/tint response so touch feels acknowledged
 //   · focus-visible draws a ring; pointer interaction never does
 
-import { useRef, useState, useEffect, useCallback, forwardRef } from 'react'
+import { useRef, useState, useEffect, useLayoutEffect, useCallback, forwardRef } from 'react'
 import Icon from './Icon.jsx'
 import { sheetKeyboardInsets } from '../hooks/use-sheet-keyboard.js'
 import { NATIVE_KEYBOARD_EVENT } from '@app/lib/native-keyboard.js'
@@ -115,26 +115,113 @@ export function Switch({ checked, onChange, disabled, ...accessibility }) {
 
 /* ============================ segmented ============================ */
 
+// Splits a multi-word label into two balanced lines so when any option wraps on narrow
+// screens, every multi-word option in the same Segmented control breaks cleanly into 2 rows.
+function splitBalancedLines(label) {
+  if (typeof label !== 'string') return null
+  const trimmed = label.trim()
+  const spaces = []
+  for (let idx = 0; idx < trimmed.length; idx++) {
+    if (trimmed[idx] === ' ') spaces.push(idx)
+  }
+  if (!spaces.length) return null
+  const mid = trimmed.length / 2
+  let best = spaces[0]
+  let bestDist = Math.abs(best - mid)
+  for (let k = 1; k < spaces.length; k++) {
+    const dist = Math.abs(spaces[k] - mid)
+    if (dist < bestDist) {
+      best = spaces[k]
+      bestDist = dist
+    }
+  }
+  return [trimmed.slice(0, best), trimmed.slice(best + 1)]
+}
+
 // options: [{ value, label, icon? }]  — the selected pill slides between cells.
 export function Segmented({ options, value, onChange, className = '' }) {
   const i = Math.max(0, options.findIndex(o => o.value === value))
+  const rootRef = useRef(null)
+  const [stacked, setStacked] = useState(false)
+  const labelSig = options.map(o => (typeof o.label === 'string' ? o.label : o.value)).join('|')
+
+  useLayoutEffect(() => {
+    const el = rootRef.current
+    if (!el) return
+
+    const measure = () => {
+      if (!el.clientWidth) return
+      el.dataset.measuring = '1'
+      let anyWraps = false
+      const buttons = el.querySelectorAll(':scope > button')
+      for (const btn of buttons) {
+        const lbl = btn.querySelector('.seg-lbl')
+        if (!lbl) continue
+        const cs = getComputedStyle(btn)
+        const padX = (parseFloat(cs.paddingLeft) || 0) + (parseFloat(cs.paddingRight) || 0)
+        const iconEl = btn.querySelector('.icn')
+        const iconW = iconEl ? iconEl.getBoundingClientRect().width + 6 : 0
+        const avail = btn.getBoundingClientRect().width - padX - iconW
+        const textW = Math.max(lbl.scrollWidth, lbl.getBoundingClientRect().width)
+        if (avail > 0 && textW > avail - 0.5) {
+          anyWraps = true
+          break
+        }
+      }
+      delete el.dataset.measuring
+      setStacked(prev => (prev === anyWraps ? prev : anyWraps))
+    }
+
+    measure()
+    const fontsReady = typeof document !== 'undefined' && document.fonts?.ready
+    let alive = true
+    if (fontsReady) {
+      fontsReady.then(() => { if (alive) measure() })
+    }
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(measure) : null
+    ro?.observe(el)
+    return () => {
+      alive = false
+      ro?.disconnect()
+    }
+  }, [labelSig, options.length])
+
   return (
-    <div className={'seg ' + className} style={{ '--n': options.length, '--i': i }}>
+    <div
+      ref={rootRef}
+      className={'seg' + (stacked ? ' is-stacked' : '') + (className ? ' ' + className : '')}
+      style={{ '--n': options.length, '--i': i }}
+    >
       <span className="seg-sel" aria-hidden="true" />
-      {options.map(o => (
-        <button
-          key={o.value}
-          type="button"
-          className={o.value === value ? 'on' : ''}
-          aria-pressed={o.value === value}
-          aria-label={o['aria-label'] || o.label || o.value}
-          title={o.title || o.label || o['aria-label'] || undefined}
-          onClick={() => onChange(o.value)}
-        >
-          {o.icon && <Icon name={o.icon} />}
-          {o.label && <span>{o.label}</span>}
-        </button>
-      ))}
+      {options.map(o => {
+        const parts = splitBalancedLines(o.label)
+        return (
+          <button
+            key={o.value}
+            type="button"
+            className={o.value === value ? 'on' : ''}
+            aria-pressed={o.value === value}
+            aria-label={o['aria-label'] || o.label || o.value}
+            title={o.title || o.label || o['aria-label'] || undefined}
+            onClick={() => onChange(o.value)}
+          >
+            {o.icon && <Icon name={o.icon} />}
+            {o.label && (
+              <span className="seg-lbl">
+                {parts ? (
+                  <>
+                    <span className="seg-line">{parts[0]}</span>
+                    <span className="seg-sp"> </span>
+                    <span className="seg-line">{parts[1]}</span>
+                  </>
+                ) : (
+                  o.label
+                )}
+              </span>
+            )}
+          </button>
+        )
+      })}
     </div>
   )
 }

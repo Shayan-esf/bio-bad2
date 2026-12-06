@@ -41,12 +41,14 @@ afterEach(() => {
 })
 
 describe('Plan View Import Modal Integration', () => {
-  it('renders download import button beside share button in header', () => {
+  it('renders import and PDF export buttons without the removed Plan options button', () => {
     act(() => root.render(<Plan />))
     const importBtn = host.querySelector('button[title*="درون‌ریزی"]')
-    const shareBtn = host.querySelector('button[title*="Plan options"]')
+    const exportBtn = host.querySelector('button[aria-label*="PDF"]')
+    const optionsBtn = host.querySelector('button[aria-label="Plan options"]')
     expect(importBtn).toBeTruthy()
-    expect(shareBtn).toBeTruthy()
+    expect(exportBtn).toBeTruthy()
+    expect(optionsBtn).toBeNull()
   })
 
   it('opens PlanImportModal when clicking import button with text tab default and allows switching to JSON', () => {

@@ -6,7 +6,7 @@ param(
     [string]$SdkArchives,
     [string]$ServerUrl = 'https://bio.delbandcare.com:9443',
     [ValidateSet('Full', 'Online', 'Both')]
-    [string]$Catalog = 'Full',
+    [string]$Catalog = 'Online',
     [switch]$UseSyncedBundle
 )
 
@@ -124,10 +124,11 @@ function Build-AndroidApk {
 
     $public = '.\android\app\src\main\assets\public'
     $media = "$public/exercise-media"
+    $models = "$public/models"
     $config = "$public/$CatalogConfig"
     if ($Edition -eq 'Online') {
-        if ((Test-Path $media) -or !(Test-Path $config) -or (Get-Content $config -Raw).Trim() -cne $ServerUrl) {
-            throw 'The online Android bundle must contain the matching media origin and no catalog media. Rebuild without -UseSyncedBundle.'
+        if ((Test-Path $media) -or (Test-Path $models) -or !(Test-Path $config) -or (Get-Content $config -Raw).Trim() -cne $ServerUrl) {
+            throw 'The online Android bundle must contain the matching media origin and no local catalog media or models. Rebuild without -UseSyncedBundle.'
         }
     } elseif ((Test-Path $config) -or !(Test-Path "$media/still/*.webp") -or !(Test-Path "$media/clip/*.mp4")) {
         throw 'The full Android bundle must contain catalog stills and clips. Rebuild without -UseSyncedBundle.'
@@ -151,6 +152,15 @@ function Build-AndroidApk {
         throw 'The synced mobile bundle does not support direct BioPad password login. Rebuild without -UseSyncedBundle.'
     }
     Invoke-BuildStep node @('scripts/check-mobile-bundle.mjs')
+    # Clear stale packaged APK and merged assets so AGP's incremental zip packager never keeps
+    # deleted Full-catalog entries as dead padding inside an Online APK.
+    foreach ($stale in @(
+        '.\android\app\build\outputs\apk\debug\app-debug.apk',
+        '.\android\app\build\intermediates\apk\debug',
+        '.\android\app\build\intermediates\merged_assets\debug'
+    )) {
+        if (Test-Path $stale) { Remove-Item -LiteralPath $stale -Recurse -Force }
+    }
     Invoke-BuildStep '.\android\gradlew.bat' @('-p', 'android', ':app:assembleDebug')
 
     $apk = Get-Item '.\android\app\build\outputs\apk\debug\app-debug.apk'
@@ -176,9 +186,12 @@ try {
         if (!$UseSyncedBundle) {
             # Both builds share the same app bundle. Sync Online before staging the local media.
             if ($edition -eq 'Online') {
-                [IO.File]::WriteAllText((Join-Path $PWD "dist/$catalogConfig"), $ServerUrl)
+                Invoke-BuildStep node @('scripts/prepare-mobile-online.mjs', 'dist', $ServerUrl)
             } else {
                 if (Test-Path "dist/$catalogConfig") { Remove-Item -LiteralPath "dist/$catalogConfig" }
+                if (!(Test-Path 'dist/models') -and (Test-Path 'public/models')) {
+                    Copy-Item -LiteralPath 'public/models' -Destination 'dist/models' -Recurse -Force
+                }
                 Invoke-BuildStep node @('../scripts/catalogue/stage-media.mjs', 'dist')
             }
             Invoke-BuildStep '.\node_modules\.bin\cap.cmd' @('sync', 'android')

@@ -3766,6 +3766,46 @@ html:lang(ar) .seg-sel {
   opacity: .6
 }
 
+.seg .seg-lbl {
+  display: inline-block;
+  text-align: center;
+  line-height: 1.25;
+}
+
+.seg .seg-line {
+  display: inline;
+}
+
+.seg.is-stacked {
+  border-radius: 16px;
+}
+
+.seg.is-stacked .seg-sel {
+  border-radius: 12px;
+}
+
+.seg.is-stacked button {
+  padding: 7px 8px;
+  line-height: 1.25;
+}
+
+.seg.is-stacked .seg-line {
+  display: block;
+}
+
+.seg.is-stacked .seg-sp {
+  display: none;
+}
+
+.seg[data-measuring="1"] .seg-lbl {
+  white-space: nowrap;
+}
+
+.seg[data-measuring="1"] .seg-line,
+.seg[data-measuring="1"] .seg-sp {
+  display: inline;
+}
+
 /* sitting in a list row: shrink to content instead of filling the row. The control never
    shrinks below its labels, so a row whose title and control do not both fit — most translated
    packs at 390px: "Übungs-Animationen" against "Voll · Klein · Aus" — wraps the control onto its

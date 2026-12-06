@@ -6,7 +6,6 @@ import { todayISO } from '@shared/lib/i18n/format.js'
 import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import PageHeader from '@shared/ui/PageHeader.jsx'
-import { ShareCardStudio, useShareCard } from '@shared/ui/share/index.js'
 import Icon from '@shared/ui/Icon.jsx'
 import { isAddonActive } from '@domains/addons/lib/addon-store.js'
 import { effectiveSubscription } from '@domains/subscription/index.js'
@@ -221,42 +220,6 @@ export default function HealthView() {
     setShowSettingsSheet(true)
   }
 
-  const share = useShareCard()
-  const buildHealthOverviewShareCard = () => {
-    const num = n => (isFa ? toPersianDigits(String(n)) : String(n))
-    const stepsVal = telemetry?.steps?.steps != null ? Math.round(telemetry.steps.steps) : 0
-    const sleepMins = telemetry?.sleep?.durationMinutes
-    const sleepVal = sleepMins != null ? Math.round((sleepMins / 60) * 10) / 10 : null
-    const hrRaw = telemetry?.heartRate?.restingBpm ?? telemetry?.heartRate?.latestBpm ?? telemetry?.heartRate?.bpm
-    const hrVal = hrRaw != null ? Math.round(hrRaw) : null
-    return {
-      kind: 'health-hub',
-      scope: 'health',
-      statKey: 'health-hub',
-      isFa,
-      themeId: 'mint',
-      eyebrow: isFa ? 'داشبورد سلامت بیوپاد' : 'BioPad Health Hub',
-      title: isFa ? 'خلاصهٔ شاخص‌های زیستی امروز' : 'Today Biometrics Snapshot',
-      subtitle: isFa ? 'پایش یکپارچه تحرک، خواب و ضربان قلب' : 'Unified mobility, sleep & heart telemetry',
-      hero: {
-        label: isFa ? 'گام‌های امروز' : 'Steps today',
-        value: num(stepsVal.toLocaleString('en-US')),
-        unit: isFa ? 'گام' : 'steps',
-        caption: sleepVal != null
-          ? (isFa ? `خواب دیشب ${num(sleepVal)} ساعت` : `Last sleep ${sleepVal}h`)
-          : (isFa ? 'پایش زنده شاخص‌های زیستی' : 'Live health telemetry'),
-        trend: stepsVal >= 7000 ? 'up' : 'flat',
-      },
-      metrics: [
-        { label: isFa ? 'خواب' : 'Sleep', value: sleepVal != null ? num(sleepVal) : '—', sub: isFa ? 'ساعت' : 'hrs', tone: 'info' },
-        { label: isFa ? 'ضربان استراحت' : 'Resting HR', value: hrVal != null ? num(hrVal) : '—', sub: 'bpm', tone: 'accent' },
-        { label: isFa ? 'گام‌ها' : 'Steps', value: num(stepsVal), sub: isFa ? 'گام' : 'steps', tone: 'success' },
-      ],
-      quote: isFa ? 'بدن سالم حاصل پایش مداوم خواب، تحرک و ریکاوری روزانه است.' : 'Consistent sleep, movement, and recovery build lasting health.',
-      hashtags: isFa ? ['#داشبورد_سلامت', '#بیوپاد'] : ['#HealthHub', '#BioPad'],
-    }
-  }
-
   return (
     <>
       <div className="narrow pb-24 text-start transition-all duration-300">
@@ -267,8 +230,6 @@ export default function HealthView() {
           subtitle={isFa ? 'پایش جامع شاخص‌های زیستی، Health Connect' : 'Health Connect readings'}
           onInfo={() => setShowGuideModal(true)}
           infoTitle={isFa ? 'راهنمای اتصال پایشگر و ساعت به Health Connect' : 'Tracker & Health Connect Guide'}
-          onShare={() => share.open(buildHealthOverviewShareCard())}
-          shareTitle={isFa ? 'اشتراک‌گذاری خلاصه سلامت' : 'Share health snapshot'}
           actions={
             <div className="flex items-center gap-1.5">
               <button
@@ -279,15 +240,6 @@ export default function HealthView() {
                 aria-label={isFa ? 'تاریخچه همگام‌سازی' : 'Sync History'}
               >
                 <Icon name="history" style={{ fontSize: 16 }} />
-              </button>
-              <button
-                type="button"
-                onClick={openHealthSettings}
-                className="iconbtn"
-                title={isFa ? 'تنظیمات سلامت' : 'Health Settings'}
-                aria-label={isFa ? 'تنظیمات سلامت' : 'Health Settings'}
-              >
-                <Icon name="gear" style={{ fontSize: 16 }} />
               </button>
             </div>
           }
@@ -646,7 +598,6 @@ export default function HealthView() {
         onClose={() => setShowWebHealthNotice(false)}
         isFa={isFa}
       />
-      <ShareCardStudio {...share.studioProps} />
     </div>
   </>
   )
