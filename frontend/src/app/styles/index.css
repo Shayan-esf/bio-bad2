@@ -3802,6 +3802,10 @@ html:lang(ar) .seg-sel {
   display: none;
 }
 
+.seg[data-measuring="1"]:not(.seg-inline):not(.seg-theme) button {
+  padding: 6px 12px;
+}
+
 .seg[data-measuring="1"] .seg-lbl {
   white-space: nowrap;
 }

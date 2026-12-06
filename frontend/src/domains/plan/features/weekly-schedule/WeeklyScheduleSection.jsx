@@ -423,9 +423,6 @@ export default function WeeklyScheduleSection({ S, update, nav, mode }) {
         <div className="flex flex-col gap-2">
           <div className="flex items-center justify-between text-xs font-bold text-[var(--label-2)] px-1">
             <h4 className="sec text-xs font-extrabold text-[var(--label-1)] m-0">{isFa ? 'برنامه روزهای هفته' : 'This week'}</h4>
-            <span className="text-[10.5px] font-normal text-[var(--label-3)]">
-              {isFa ? 'ضربه برای تغییر · نگه داشتن برای جزئیات حرکات' : t('Tap to customize · Hold for exercises')}
-            </span>
           </div>
 
           <div className="flex flex-col gap-2">

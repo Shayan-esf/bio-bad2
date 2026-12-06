@@ -149,8 +149,12 @@ export function Segmented({ options, value, onChange, className = '' }) {
     const el = rootRef.current
     if (!el) return
 
-    const measure = () => {
-      if (!el.clientWidth) return
+    let lastWidth = -1
+    const measure = (force = false) => {
+      const width = el.clientWidth
+      if (!width) return
+      if (!force && width === lastWidth) return
+      lastWidth = width
       el.dataset.measuring = '1'
       let anyWraps = false
       const buttons = el.querySelectorAll(':scope > button')
@@ -172,13 +176,15 @@ export function Segmented({ options, value, onChange, className = '' }) {
       setStacked(prev => (prev === anyWraps ? prev : anyWraps))
     }
 
-    measure()
+    measure(true)
     const fontsReady = typeof document !== 'undefined' && document.fonts?.ready
     let alive = true
     if (fontsReady) {
-      fontsReady.then(() => { if (alive) measure() })
+      fontsReady.then(() => { if (alive) measure(true) })
     }
-    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(measure) : null
+    const ro = typeof ResizeObserver !== 'undefined'
+      ? new ResizeObserver(() => measure(false))
+      : null
     ro?.observe(el)
     return () => {
       alive = false
