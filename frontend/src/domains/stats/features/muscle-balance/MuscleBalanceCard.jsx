@@ -180,42 +180,67 @@ export default function MuscleBalanceCard({ S, onShare }) {
     </div>
   })
   const completionSummary = <>
-    {missed.length > 0 && <>
-      <details key={`${win}:${weekOffset}:${on}`} className="group mt-3 rounded-xl bg-[var(--surface-2)]">
-        <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 px-3 py-2 text-xs [&::-webkit-details-marker]:hidden">
-          <span className="grow font-semibold">{on ? t('No hard sets in this period') : t('Not trained in this period')}</span>
-          <span className="shrink-0 rounded-full bg-amber-500/10 px-2 py-0.5 font-semibold tabular-nums">{fmtNum(missed.length)}</span>
-          <Icon name="chevronDown" size={14} className="shrink-0 text-[var(--label-2)] group-open:rotate-180" />
-        </summary>
-        <ul className="m-0 grid list-none grid-cols-2 gap-x-3 gap-y-2 border-t border-[var(--sep)] px-3 py-2.5 text-xs text-[var(--label-2)] sm:grid-cols-3">
-          {missed.map(m => <li key={m}>{t(MUSCLE_NAME[m])}</li>)}
+    {missed.length > 0 && (
+      <div className="mt-3 rounded-2xl border border-[var(--sep)] bg-[var(--surface-2)]/80 p-3">
+        <div className="flex items-center justify-between gap-2 pb-2 border-b border-[var(--sep)]">
+          <div className="flex items-center gap-2 min-w-0">
+            <span className="h-2 w-2 rounded-full bg-amber-500 shrink-0" />
+            <span className="text-xs font-extrabold text-[var(--label)] truncate">
+              {on ? t('No hard sets in this period') : t('Not trained in this period')}
+            </span>
+          </div>
+          <span className="shrink-0 rounded-full bg-amber-500/15 px-2 py-0.5 text-[11px] font-black tabular-nums text-amber-700 dark:text-amber-300">
+            {fmtNum(missed.length)}
+          </span>
+        </div>
+        <ul className="m-0 flex list-none flex-wrap gap-1.5 pt-2.5 p-0">
+          {missed.map(m => (
+            <li
+              key={m}
+              className="rounded-lg border border-[var(--sep)] bg-[var(--surface)] px-2.5 py-1 text-[11px] font-semibold text-[var(--label-2)]"
+            >
+              {t(MUSCLE_NAME[m])}
+            </li>
+          ))}
         </ul>
-      </details>
-    </>}
+      </div>
+    )}
     {!missed.length && worked.length > 0 &&
       <div className="muted small" style={{ marginTop: 10 }}>{on
         ? t('Every muscle group got at least one hard set in this period.')
         : t('Every muscle group got some work in this period.')}</div>}
   </>
-  const muscleListToggle = rowCount => rowCount > MUSCLE_PREVIEW_COUNT && <>
-    <div style={{ height: 8 }} />
-    <Button className="weekly-volume-toggle" trailingIcon={musclesExpanded ? 'chevronUp' : 'chevronDown'} aria-expanded={musclesExpanded}
-      onClick={() => setMusclesExpanded(expanded => !expanded)}>
-      {musclesExpanded ? t('Show less') : `${isFa ? 'مشاهده بیشتر' : t('Show more')} (${fmtNum(rowCount - MUSCLE_PREVIEW_COUNT)})`}
-    </Button>
-  </>
+  const muscleListToggle = rowCount => rowCount > MUSCLE_PREVIEW_COUNT && (
+    <div className="mt-2.5">
+      <Button
+        variant="tinted"
+        className="weekly-volume-toggle !min-h-10 !w-full !rounded-xl !border !border-[var(--sep)] !bg-[var(--surface-2)] !px-3.5 !py-2 !text-xs !font-semibold !text-[var(--label)] transition-colors hover:!bg-[var(--surface-3)] active:scale-[0.99]"
+        trailingIcon="chevronDown"
+        aria-expanded={musclesExpanded}
+        onClick={() => setMusclesExpanded(expanded => !expanded)}
+      >
+        {musclesExpanded ? (isFa ? 'نمایش کمتر' : t('Show less')) : `${isFa ? 'مشاهده بیشتر' : t('Show more')} (${fmtNum(rowCount - MUSCLE_PREVIEW_COUNT)})`}
+      </Button>
+    </div>
+  )
   const completedRows = <>
     {sel && <div className="mrow" data-muscle-volume={sel} style={{ borderTop: 'var(--hair) solid var(--sep)', marginTop: 4, paddingTop: 10 }}>
       <span className="nm"><b>{t(MUSCLE_NAME[sel])}</b></span>
       <span className="v">{sets(sel) ? t('{0} sets', sets(sel)) : on ? t('no hard sets') : t('not trained')}</span>
     </div>}
-    {!sel && completedMuscles.map(m => <div key={m} className="mrow" data-muscle-volume={m}>
-      <span className="nm">{t(MUSCLE_NAME[m])}</span>
-      <span className="bar"><i style={{ width: Math.round(load[m] / max * 100) + '%', background: on ? 'var(--yellow)' : undefined }} /></span>
-      <span className="v">{t('{0} sets', sets(m))}</span>
-    </div>)}
+    {!sel && (
+      <div className="flex flex-col gap-1">
+        {completedMuscles.map(m => (
+          <div key={m} className="mrow rounded-xl px-2.5 !py-2 odd:bg-[var(--surface-2)]/55" data-muscle-volume={m}>
+            <span className="nm !font-bold !text-[var(--label)]">{t(MUSCLE_NAME[m])}</span>
+            <span className="bar !h-2"><i style={{ width: Math.round(load[m] / max * 100) + '%', background: on ? 'var(--yellow)' : undefined }} /></span>
+            <span className="v !font-bold tabular-nums">{t('{0} sets', sets(m))}</span>
+          </div>
+        ))}
+      </div>
+    )}
+    {(sel || musclesExpanded || worked.length <= MUSCLE_PREVIEW_COUNT) && completionSummary}
     {!sel && muscleListToggle(worked.length)}
-    {completionSummary}
   </>
 
   return <div className="card card-sleep">
@@ -256,7 +281,7 @@ export default function MuscleBalanceCard({ S, onShare }) {
         <BodyMap className="tappable" load={load} body={S.body} selected={sel} onMuscle={toggleSel} />
         <BodyMapLegend />
         {weekOffset === 0
-          ? comparisonRows.length ? <>{comparisonRows}{muscleListToggle(comparisonMuscles.length)}{completionSummary}</> : <div className="muted small">{t('No workouts in this period yet.')}</div>
+          ? comparisonRows.length ? <>{comparisonRows}{(sel || musclesExpanded || comparisonMuscles.length <= MUSCLE_PREVIEW_COUNT) && completionSummary}{muscleListToggle(comparisonMuscles.length)}</> : <div className="muted small">{t('No workouts in this period yet.')}</div>
           : inWin.length ? completedRows : <div className="muted small">{t('No workouts in this period yet.')}</div>}
       </div> : inWin.length ? <>
         <BodyMap className="tappable" load={load} body={S.body} selected={sel}

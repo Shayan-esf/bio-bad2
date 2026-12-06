@@ -52,7 +52,7 @@ export default function PlannedWorkoutOverview({
             <Icon name="clock" style={{ fontSize: 11 }} className="text-blue-500" />
             <span>{isFa ? 'مدت تخمینی' : t('Est. Time')}</span>
           </span>
-          <span className="text-[13px] sm:text-sm font-black text-blue-600 dark:text-blue-400 tabular-nums">
+          <span className="text-[13px] sm:text-sm font-black text-[var(--label)] tabular-nums">
             {isFa ? `~${toPersianDigits(estimatedWorkoutMinutes)} دقیقه` : `~${estimatedWorkoutMinutes}m`}
           </span>
         </div>
@@ -94,7 +94,7 @@ export default function PlannedWorkoutOverview({
         </div>
 
         <div className="flex items-center gap-1.5 text-[11px] text-[var(--label-3)] group-hover:text-[var(--label-2)]">
-          <span className="tabular-nums font-bold text-blue-600 dark:text-blue-400">
+          <span className="tabular-nums font-bold text-[var(--label)]">
             {isFa ? `${toPersianDigits(exercises.length)} حرکت` : `${exercises.length} ex`}
           </span>
           <Icon name={expanded ? 'chevronUp' : 'chevronDown'} style={{ fontSize: 11 }} />

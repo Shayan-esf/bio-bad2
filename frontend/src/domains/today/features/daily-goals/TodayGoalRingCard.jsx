@@ -37,10 +37,10 @@ export default function TodayGoalRingCard() {
       initial={reduceMotion ? false : { opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: reduceMotion ? 0 : 0.25 }}
-      className="relative isolate mb-4 overflow-hidden rounded-3xl border border-blue-500/20 bg-[var(--surface-1)] p-4 shadow-xs sm:p-5"
+      className="card blue relative isolate mb-4 p-4 sm:p-5"
+      data-tone="blue"
       dir={isFa ? 'rtl' : 'ltr'}
     >
-      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-36 bg-gradient-to-b from-blue-500/10 to-transparent" />
 
       <header className="flex items-center justify-between gap-2">
         <div className="flex min-w-0 items-center gap-2.5">
@@ -101,10 +101,11 @@ export default function TodayGoalRingCard() {
         </div>
       </div>
 
-      <ul className="grid grid-cols-2 gap-2 [&>li:last-child:nth-child(odd)]:col-span-2">
+      <ul className="m-0 grid list-none grid-cols-2 gap-2.5 p-0 [&>li:last-child:nth-child(odd)]:col-span-2">
         {mainPillars.map(pillar => {
-          const { done, isRestDay, color } = pillar
+          const { done, isRestDay } = pillar
           const pct = done ? 100 : Math.max(0, Math.min(100, pillar.pct || 0))
+          const isComplete = done && !isRestDay
           const progressColor = isRestDay ? '#3B82F6' : done ? '#059669' : '#3B82F6'
           const label = isFa ? pillar.labelFa : isRestDay ? 'Recovery' : EN_LABELS[pillar.id]
           const unit = { protein: 'g', calories: 'kcal', water: 'mL' }[pillar.id]
@@ -117,26 +118,48 @@ export default function TodayGoalRingCard() {
           return (
             <li
               key={pillar.id}
-              className="flex min-w-0 flex-col gap-2 rounded-2xl border border-black/[0.07] bg-[var(--surface-1)] p-2.5 dark:border-white/10"
+              className={`flex min-w-0 flex-col gap-2 rounded-2xl border p-3 transition-colors ${
+                isComplete
+                  ? 'border-emerald-500/15 bg-emerald-500/[0.06] dark:border-emerald-400/15 dark:bg-emerald-500/[0.09]'
+                  : 'border-black/[0.035] bg-black/[0.03] dark:border-white/[0.06] dark:bg-white/[0.045]'
+              }`}
             >
-              <div className="flex items-center gap-1.5">
-                <span
-                  aria-hidden="true"
-                  className="grid size-7 shrink-0 place-items-center rounded-lg"
-                  style={{ color: progressColor, backgroundColor: `${progressColor}1a` }}
-                >
-                  <Icon name={done && !isRestDay ? 'check' : pillar.icon} size={14} />
-                </span>
-                <span className="min-w-0 break-words text-xs font-bold leading-snug text-[var(--label)]">
-                  {label}
-                </span>
+              <div className="flex items-center justify-between gap-1.5">
+                <div className="flex min-w-0 items-center gap-1.5">
+                  <span
+                    aria-hidden="true"
+                    className="grid size-7 shrink-0 place-items-center rounded-xl"
+                    style={{ color: progressColor, backgroundColor: `${progressColor}18` }}
+                  >
+                    <Icon name={isComplete ? 'check' : pillar.icon} size={14} />
+                  </span>
+                  <span className="min-w-0 truncate text-xs font-extrabold text-[var(--label)]">
+                    {label}
+                  </span>
+                </div>
+                {pillar.id !== 'workout' && (
+                  <span
+                    aria-hidden="true"
+                    dir="ltr"
+                    className={`shrink-0 text-[10.5px] font-bold tabular-nums ${
+                      isComplete ? 'text-emerald-600 dark:text-emerald-400' : 'text-[var(--label-3)]'
+                    }`}
+                  >
+                    {number(Math.round(pct))}{isFa ? '٪' : '%'}
+                  </span>
+                )}
               </div>
-              <p className="grow text-xs leading-snug tabular-nums text-[var(--label-2)]">{status}</p>
-              {done && !isRestDay && pillar.id !== 'workout' && (
+              <p className="m-0 grow truncate text-[11.5px] font-medium leading-snug tabular-nums text-[var(--label-2)]">
+                {status}
+              </p>
+              {isComplete && pillar.id !== 'workout' && (
                 <span className="sr-only">{isFa ? 'انجام شد' : 'Complete'}</span>
               )}
-              <div aria-hidden="true" className="h-1 rounded-full bg-black/[0.07] dark:bg-white/10">
-                <div className="h-full rounded-full motion-safe:transition-[width]" style={{ width: `${pct}%`, backgroundColor: progressColor }} />
+              <div aria-hidden="true" className="h-1.5 overflow-hidden rounded-full bg-black/[0.06] dark:bg-white/10">
+                <div
+                  className="h-full rounded-full motion-safe:transition-[width] motion-safe:duration-300"
+                  style={{ width: `${pct}%`, backgroundColor: progressColor }}
+                />
               </div>
             </li>
           )

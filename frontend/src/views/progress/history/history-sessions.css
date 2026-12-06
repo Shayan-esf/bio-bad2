@@ -100,12 +100,29 @@
   background: var(--surface-2);
 }
 
+.history-sessions .history-session-list > .item.workout-card-row {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 10px;
+}
+
+.history-sessions .history-session-list .wrow-top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
 .history-sessions .history-session-list .wrow-title {
-  white-space: normal;
-  overflow-wrap: anywhere;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .history-sessions .history-session-list .wrow-metrics {
+  margin-top: 0;
+  padding-top: 8px;
+  border-top: 1px solid var(--sep);
   flex-wrap: wrap;
 }
 

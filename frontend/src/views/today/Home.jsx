@@ -386,11 +386,13 @@ export default function TodayView() {
         />
       )}
 
-      {/* 11. Daily Training Note, Mood & Energy Tag */}
-      <DailyNoteCard
-        S={S}
-        todayISO={todayISO()}
-      />
+      {/* 11. Daily Training Note, Mood & Energy Tag (Gated by Addon) */}
+      {isAddonActive(S, 'daily_journal') && (
+        <DailyNoteCard
+          S={S}
+          todayISO={todayISO()}
+        />
+      )}
 
       {/* 12. Workplace & Desk Stretch Feature ("الان چی بهت می‌خوره؟") */}
       {/* <WorkplaceStretchCard /> */}

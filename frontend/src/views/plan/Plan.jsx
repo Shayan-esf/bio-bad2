@@ -110,11 +110,11 @@ export default function PlanView() {
         }
       />
 
-      {/* Plan Stats Overview */}
-      <PlanStatsBar S={S} />
-
       {/* Plan Promotional & Educational Slider (Coaches, Challenges, Starter Programs) */}
       <PlanPromoSlider />
+
+      {/* Plan Stats Overview */}
+      <PlanStatsBar S={S} />
 
       {/* Routine Update Prompt — موقتاً کامنت شد (درخواست کاربر)؛ برای نمایش دوباره، بلوک زیر را از کامنت خارج کنید
       <PlanRoutineUpdateNudgeCard

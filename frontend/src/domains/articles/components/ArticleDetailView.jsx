@@ -6,6 +6,8 @@ import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import { useUI } from '@store/ui/useUI.js'
 import { api } from '@shared/api/api.js'
+import { useArticlesAccess } from '../hooks/useArticlesAccess.js'
+import ArticlesPaywallCard from './ArticlesPaywallCard.jsx'
 
 const CATEGORY_MAP = {
   article: { label: 'مقاله علمی', color: '#0284c7' },
@@ -19,6 +21,7 @@ export default function ArticleDetailView() {
   const nav = useNavigate()
   const isFa = baseLang(getLang()) === 'fa'
   const toast = useUI(s => s.toast)
+  const canViewArticles = useArticlesAccess()
 
   const [article, setArticle] = useState(null)
   const [loading, setLoading] = useState(true)
@@ -26,6 +29,10 @@ export default function ArticleDetailView() {
   const [likesCount, setLikesCount] = useState(0)
 
   useEffect(() => {
+    if (!canViewArticles) {
+      setLoading(false)
+      return
+    }
     let unmounted = false
     const fetchArticle = async () => {
       try {
@@ -44,7 +51,11 @@ export default function ArticleDetailView() {
     }
     fetchArticle()
     return () => { unmounted = true }
-  }, [id])
+  }, [id, canViewArticles])
+
+  if (!canViewArticles) {
+    return <ArticlesPaywallCard />
+  }
 
   const handleToggleLike = async () => {
     if (!article) return

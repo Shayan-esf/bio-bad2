@@ -1,6 +1,6 @@
 import Icon from '@shared/ui/Icon.jsx'
 
-export default function ManualEntrySearchBar({ searchQuery, setSearchQuery, isLoading }) {
+export default function ManualEntrySearchBar({ searchQuery, setSearchQuery, isLoading, onFocus }) {
   return (
     <div className="p-3 sm:p-4 pb-1.5 sm:pb-2">
       <div className="relative">
@@ -15,6 +15,7 @@ export default function ManualEntrySearchBar({ searchQuery, setSearchQuery, isLo
           type="text"
           value={searchQuery}
           onChange={e => setSearchQuery(e.target.value)}
+          onFocus={onFocus}
           placeholder="جستجوی نام غذا (مثلاً قورمه‌سبزی، فیله مرغ...)"
           className="w-full rounded-2xl border border-[var(--sep)] bg-[var(--surface-input)] py-2.5 pl-9 pr-9 text-xs font-bold text-[var(--label)] outline-none transition-all focus:border-emerald-500"
         />

@@ -5,6 +5,7 @@ import CardIcon from '@shared/ui/CardIcon.jsx'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import { api } from '@shared/api/api.js'
+import { useArticlesAccess } from '@domains/articles/index.js'
 
 const CATEGORY_MAP = {
   article: { label: 'مقاله علمی', icon: 'note', color: '#0284c7' },
@@ -16,10 +17,15 @@ const CATEGORY_MAP = {
 export default function TodayArticlesCard() {
   const nav = useNavigate()
   const isFa = baseLang(getLang()) === 'fa'
+  const canViewArticles = useArticlesAccess()
   const [articles, setArticles] = useState([])
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
+    if (!canViewArticles) {
+      setLoading(false)
+      return
+    }
     let unmounted = false
     const fetchArticles = async () => {
       try {
@@ -39,8 +45,9 @@ export default function TodayArticlesCard() {
     }
     fetchArticles()
     return () => { unmounted = true }
-  }, [])
+  }, [canViewArticles])
 
+  if (!canViewArticles) return null
   if (loading && articles.length === 0) return null
   if (!loading && articles.length === 0) return null
 

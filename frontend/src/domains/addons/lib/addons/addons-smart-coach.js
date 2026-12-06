@@ -84,4 +84,34 @@ export const SMART_COACH_ADDONS = [
     rating: 4.95,
     retention: 97,
   },
+  // 16. Gym Membership & Club Pass Management
+  {
+    id: 'gym_membership',
+    name: 'مدیریت باشگاه و کارت عضویت',
+    englishName: 'Gym Membership & Club Pass',
+    tagline: 'پیگیری جلسات باقی‌مانده، تاریخ انقضا، سابقه حضور و کارت دیجیتال باشگاه',
+    group: 'aiLifestyle',
+    access: 'free',
+    needs: 'phone',
+    icon: 'trophy',
+    colors: ['#8B5CF6', '#C4B5FD'],
+    enabled: false,
+    badge: 'باشگاه',
+    surface: 'کارت مدیریت باشگاه در صفحه آمار و صفحه اشتراک باشگاه',
+    route: '/membership',
+    recommendedBecause: 'برای پیگیری دقیق جلسات باقی‌مانده، اعتبار اشتراک و تمدید به‌موقع باشگاه',
+    jobs: [
+      {
+        when: 'پیش از پایان ماه یا نزدیک شدن به اتمام جلسات اشتراک',
+        want: 'می‌خواهم تعداد جلسات باقی‌مانده و روزهای اعتبار اشتراک باشگاهی را یک‌جا ببینم.',
+      },
+    ],
+    features: [
+      { icon: 'trophy', title: 'شمارش خودکار جلسات باقی‌مانده', detail: 'محاسبه دقیق جلسات مصرف‌شده، باقی‌مانده و تاریخ انقضای اشتراک' },
+      { icon: 'key', title: 'کارت دیجیتال و سابقه وفاداری', detail: 'ثبت مشخصات باشگاه، کمد، مربی صادرکننده و نشان‌های حضور' },
+    ],
+    installs: 11200,
+    rating: 4.88,
+    retention: 92,
+  },
 ]

@@ -119,4 +119,11 @@ describe('Calorie Dataset & State initialization', () => {
     expect(nut100.micronutrients.calcium).toBe(30)
     expect(nut100.micronutrients.potassium).toBe(180)
   })
+
+  it('has unique food ids across FOOD_DATABASE so React list reconciliation never orphans items', async () => {
+    const { FOOD_DATABASE } = await import('./calorie-dataset.js')
+    const ids = FOOD_DATABASE.map(f => f.id)
+    expect(ids.every(Boolean)).toBe(true)
+    expect(new Set(ids).size).toBe(ids.length)
+  })
 })

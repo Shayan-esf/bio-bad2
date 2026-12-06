@@ -31,11 +31,13 @@ const CATEGORY_META = {
   },
 }
 
-export function useCategoryArticles(category, defaultPosts = []) {
+export function useCategoryArticles(category, defaultPosts = [], options = {}) {
+  const { enabled = true } = options
   const [posts, setPosts] = useState(defaultPosts)
   const [loading, setLoading] = useState(false)
 
   useEffect(() => {
+    if (!enabled) return
     let unmounted = false
 
     const fetchArticles = async () => {
@@ -96,7 +98,7 @@ export function useCategoryArticles(category, defaultPosts = []) {
 
     fetchArticles()
     return () => { unmounted = true }
-  }, [category])
+  }, [category, enabled])
 
   return { posts, loading }
 }

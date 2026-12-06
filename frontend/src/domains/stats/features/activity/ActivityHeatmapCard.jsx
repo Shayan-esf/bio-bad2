@@ -1,9 +1,8 @@
 import { useState, useMemo } from 'react'
 import { useStore } from '@store/core/useStore.js'
-import { bwDeltaColor, weighInsSheet } from '@app/sheets.jsx'
-import { lastBW, streakWeeks, workoutAt } from '../../../workout/lib/history/history.js'
+import { weighInsSheet } from '@app/sheets.jsx'
+import { streakWeeks, workoutAt } from '../../../workout/lib/history/history.js'
 import { t, getLang, baseLang } from '@shared/lib/i18n/i18n.js'
-import { fmtNum } from '@shared/lib/i18n/format.js'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import CardIcon from '@shared/ui/CardIcon.jsx'
 import Icon from '@shared/ui/Icon.jsx'
@@ -39,10 +38,6 @@ export default function ActivityHeatmapCard({ S, nav, workouts, monthW, bwDelta3
 
   const statChips = useMemo(() => {
     const num = (n) => (isFa ? toPersianDigits(n) : n)
-    const bwDeltaValue = bwDelta30 === null ? null : `${bwDelta30 > 0 ? '+' : ''}${num(fmtNum(bwDelta30))}`
-    const bwStyle = bwDelta30 !== null
-      ? { color: bwDeltaColor(bwDelta30, (lastBW(S) || {}).w || 0) }
-      : undefined
     return [
       {
         key: 'total',
@@ -63,19 +58,10 @@ export default function ActivityHeatmapCard({ S, nav, workouts, monthW, bwDelta3
         label: isFa ? 'پیوستگی' : t('Streak'),
         value: num(streak),
         unit: isFa ? 'هفته' : t('Weeks'),
-        sub: `${num(adherence.score)}٪`,
         action: isFa ? 'مشاهده تحلیل پیوستگی و وفاداری' : 'View adherence analysis',
       },
-      {
-        key: 'weight',
-        label: isFa ? 'وزن ۳۰ روز' : t('Weight 30d'),
-        value: bwDeltaValue ?? '—',
-        unit: bwDeltaValue === null ? null : (S.unit || 'kg'),
-        valueStyle: bwStyle,
-        action: isFa ? 'مشاهده تحلیل تغییرات وزن' : 'View weight analysis',
-      },
     ]
-  }, [isFa, workouts, monthW, streak, adherence.score, bwDelta30, S])
+  }, [isFa, workouts, monthW, streak])
 
   return (
     <>
@@ -123,27 +109,26 @@ export default function ActivityHeatmapCard({ S, nav, workouts, monthW, bwDelta3
           />
         </div>
 
-        <div className="mt-2 grid grid-cols-4 divide-x divide-[var(--sep)] rtl:divide-x-reverse border-y border-[var(--sep)] text-center">
+        <div className="mt-2 grid grid-cols-3 gap-2">
           {statChips.map(chip => (
             <button
               key={chip.key}
               type="button"
-              className="min-w-0 px-1 py-1.5 hover:bg-[var(--surface-2)] focus-visible:outline-2 focus-visible:outline-blue-500"
+              className="min-w-0 rounded-xl border border-[color-mix(in_srgb,var(--sep)_35%,transparent)] bg-[var(--surface-2)] px-2.5 py-2 text-center transition-colors hover:bg-[var(--surface-3)] focus-visible:outline-2 focus-visible:outline-blue-500"
               onClick={() => setDetailStatKey(chip.key)}
               title={chip.action}
             >
-              <span className="block text-[10px] font-medium leading-tight text-[var(--label-2)]">{chip.label}</span>
-              <span className="mt-0.5 flex flex-wrap items-baseline justify-center gap-x-1 leading-tight tabular-nums">
+              <span className="block text-[11px] font-medium leading-tight text-[var(--label-2)]">{chip.label}</span>
+              <span className="mt-1 flex flex-wrap items-baseline justify-center gap-x-1 gap-y-0.5 leading-tight tabular-nums">
                 <span className="text-sm font-bold text-[var(--label)]" style={chip.valueStyle}>{chip.value}</span>
-                {chip.unit && <span className="text-[10px] text-[var(--label-2)]">{chip.unit}</span>}
-                {chip.sub && <span className="text-[10px] font-semibold text-[var(--label-2)]">{chip.sub}</span>}
+                {chip.unit && <span className="text-[11px] text-[var(--label-2)]">{chip.unit}</span>}
               </span>
             </button>
           ))}
         </div>
 
-        <div className="mt-3 flex items-start gap-2 text-[11px] leading-relaxed text-[var(--label-2)]">
-          <Icon name="sparkles" className="mt-0.5 shrink-0 text-blue-600 dark:text-blue-400" />
+        <div className="card-spec-insight">
+          <Icon name="sparkles" />
           <span>
             {streak >= 3
               ? (isFa

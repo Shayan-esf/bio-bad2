@@ -7,15 +7,24 @@ import highProteinFoods from '@domains/nutrition/features/calories/high_protein_
 import { PERSIAN_DISH_FOODS } from './calorie-foods-dishes.js'
 import { LEAN_AND_QUICK_FOODS } from './calorie-foods-lean.js'
 
-const BASE_FOOD_DATABASE = [
+const dedupeById = (items) => {
+  const seen = new Set()
+  return items.filter(item => {
+    if (!item?.id || seen.has(item.id)) return false
+    seen.add(item.id)
+    return true
+  })
+}
+
+const BASE_FOOD_DATABASE = dedupeById([
   ...PERSIAN_DISH_FOODS,
   ...LEAN_AND_QUICK_FOODS,
-]
+])
 
-export const FOOD_DATABASE = [
+export const FOOD_DATABASE = dedupeById([
   ...BASE_FOOD_DATABASE,
-  ...highProteinFoods.filter(hp => !BASE_FOOD_DATABASE.some(b => b.id === hp.id))
-]
+  ...highProteinFoods,
+])
 
 /**
  * Expected cumulative share of calories by hour of the day (0-23).

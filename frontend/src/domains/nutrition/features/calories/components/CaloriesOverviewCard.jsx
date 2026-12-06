@@ -31,9 +31,9 @@ export default function CaloriesOverviewCard({
   } = vm
 
   return (
-    <div className="card blue select-none mb-4" data-tone={isOver ? 'rose' : 'blue'}>
+    <div className="card emerald select-none mb-4" data-tone={isOver ? 'rose' : 'emerald'}>
       {/* Top Header Row */}
-      <div className="flex items-center justify-between mb-2">
+      <div className="flex items-center justify-between mb-3">
         <h2 className="text-[17px] font-black text-[var(--label)] m-0 leading-tight">
           کالری امروز
         </h2>
@@ -42,9 +42,9 @@ export default function CaloriesOverviewCard({
         <button
           type="button"
           onClick={onOpenGoals}
-          className="px-3 py-1.5 rounded-full bg-black/[0.04] dark:bg-white/[0.08] hover:bg-black/[0.07] dark:hover:bg-white/[0.12] text-[var(--label)] text-xs font-bold flex items-center gap-1.5 transition-all active:scale-95 cursor-pointer border border-black/5 dark:border-white/5"
+          className="px-3 py-1.5 rounded-full bg-emerald-500/10 hover:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-xs font-bold flex items-center gap-1.5 transition-all active:scale-95 cursor-pointer border border-emerald-500/15"
         >
-          <Icon name="sliders" size={13} className="text-[var(--label-2)]" />
+          <Icon name="sliders" size={13} />
           <span>هدف {formatFa(targetKcal)}</span>
         </button>
       </div>

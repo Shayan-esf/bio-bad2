@@ -55,18 +55,12 @@ export default function SelectedDaySummary({
               <span>{isFa ? 'انجام‌نشده (کسری)' : t('Missed')}</span>
             </span>
           ) : hasSelectedRoutine ? (
-            <>
-              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-black whitespace-nowrap bg-[#155dfc]/10 text-[#155dfc] dark:bg-[#155dfc]/20 dark:text-[#38bdf8] border border-[#155dfc]/20">
-                <Icon name="dumbbell" style={{ fontSize: 9.5 }} />
-                <span>{isFa ? 'برنامه تنظیم‌شده' : t('Scheduled')}</span>
+            isSelectedOverride && (
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9.5px] font-bold whitespace-nowrap bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/25">
+                <Icon name="sliders" style={{ fontSize: 8.5 }} />
+                <span>{isFa ? 'تغییر موقت' : t('Override')}</span>
               </span>
-              {isSelectedOverride && (
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9.5px] font-bold whitespace-nowrap bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/25">
-                  <Icon name="sliders" style={{ fontSize: 8.5 }} />
-                  <span>{isFa ? 'تغییر موقت' : t('Override')}</span>
-                </span>
-              )}
-            </>
+            )
           ) : isSelectedOverride ? (
             <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-black whitespace-nowrap bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/25">
               <Icon name="sliders" style={{ fontSize: 9.5 }} />

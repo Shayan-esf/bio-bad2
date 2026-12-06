@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Carousel, BlogCard, BlogSectionHeader, Icon } from '@shared/ui/index.js'
+import { useArticlesAccess } from '@domains/articles/index.js'
 
 const EDUCATIONAL_POSTS = [
   {
@@ -105,9 +106,12 @@ const EDUCATIONAL_POSTS = [
 ]
 
 export default function CaloriesVideoCard() {
+  const canViewArticles = useArticlesAccess()
   // Display mode: 'carousel' (cards slider) | 'blog' (full article reader view)
   const [viewMode, setViewMode] = useState('carousel')
   const [selectedPostIndex, setSelectedPostIndex] = useState(0)
+
+  if (!canViewArticles) return null
 
   const activePost = EDUCATIONAL_POSTS[selectedPostIndex] || EDUCATIONAL_POSTS[0]
 

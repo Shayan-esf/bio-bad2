@@ -85,7 +85,7 @@ export default function TodayWorkoutHeroCard({
   return (
     <section
       data-tone={colorKey}
-      className={`card ${colorKey} before:hidden mb-4 p-4 sm:p-5 rounded-2xl bg-[var(--surface)] border ${stateTheme.border} shadow-xs relative overflow-hidden transition-all duration-300`}
+      className={`card ${colorKey} relative isolate mb-4 p-4 sm:p-5 overflow-hidden transition-all duration-300`}
     >
       <HeroHeader
         isFa={isFa}

@@ -23,6 +23,7 @@ import { workoutMediaOf, WORKOUT_MEDIA_MAX } from '@domains/media/lib/media-refs
 import { addWorkoutMedia } from '@domains/media/lib/workout-media.js'
 import { syncMedia } from '@domains/media/lib/media-sync.js'
 import { useMediaPicker } from '@domains/media/index.js'
+import { isAddonActive } from '@domains/addons/lib/addon-store.js'
 
 import './weight-detail.css'
 import WeightScaleMetrics from '@domains/weight/features/weight-overview/WeightScaleMetrics.jsx'
@@ -357,14 +358,16 @@ export default function WeightTrendView() {
             <WeightProgressComparison state={S} list={list} displayUnit={displayUnit} isFa={isFa}
               onOpenMeasurements={() => nav('/measurements')} />
 
-            <WeightProgressPhotoCtaCard
-              S={S}
-              isFa={isFa}
-              onOpenUpload={pose => {
-                setPhotoModalPose(pose || 'front')
-                setShowPhotoModal(true)
-              }}
-            />
+            {isAddonActive(S, 'progress_photos') && (
+              <WeightProgressPhotoCtaCard
+                S={S}
+                isFa={isFa}
+                onOpenUpload={pose => {
+                  setPhotoModalPose(pose || 'front')
+                  setShowPhotoModal(true)
+                }}
+              />
+            )}
 
             {weightBadgeScopes.length > 0 && (
               <div className="mb-4">

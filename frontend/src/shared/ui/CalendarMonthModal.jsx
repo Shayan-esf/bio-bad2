@@ -241,9 +241,14 @@ export default function CalendarMonthModal({
       <div className="absolute inset-0" onClick={onClose} />
 
       {/* BioPad Modal Card */}
-      <div role="dialog" aria-modal="true" aria-label={title || undefined} className="relative w-full max-w-md bg-[var(--surface)] text-[var(--label)] border border-black/10 dark:border-white/10 rounded-t-3xl sm:rounded-3xl shadow-2xl overflow-hidden z-10 flex flex-col max-h-[90vh]">
+      <div role="dialog" aria-modal="true" aria-label={title || undefined} className="relative z-10 flex max-h-[88dvh] w-full max-w-md flex-col overflow-hidden rounded-t-3xl border border-black/10 bg-[var(--surface)] text-[var(--label)] shadow-2xl dark:border-white/10 sm:max-h-[90vh] sm:rounded-3xl">
+        {/* Mobile Sheet Handle */}
+        <div className="flex justify-center pt-2 pb-1 bg-[var(--surface-2)]/60 sm:hidden" aria-hidden="true">
+          <span className="h-1 w-10 rounded-full bg-[var(--label-3)]/40" />
+        </div>
+
         {/* Header with CardIcon */}
-        <div className="p-4 border-b border-black/5 dark:border-white/5 flex items-center justify-between gap-3 bg-[var(--surface-2)]/60">
+        <div className="px-3.5 py-3 sm:p-4 border-b border-black/5 dark:border-white/5 flex items-center justify-between gap-2.5 bg-[var(--surface-2)]/60">
           <div className="flex items-center gap-2.5 min-w-0">
             <CardIcon name={icon} tone={tone} size="md" />
             <div className="min-w-0">
@@ -259,33 +264,34 @@ export default function CalendarMonthModal({
           <button
             type="button"
             onClick={onClose}
-            className="w-8 h-8 rounded-full bg-[var(--surface-3)] hover:bg-[var(--surface)] text-[var(--label-2)] hover:text-[var(--label)] flex items-center justify-center cursor-pointer transition-colors"
+            aria-label={isFa ? 'بستن' : 'Close'}
+            className="min-h-10 min-w-10 shrink-0 rounded-full bg-[var(--surface-3)] hover:bg-[var(--surface)] text-[var(--label-2)] hover:text-[var(--label)] flex items-center justify-center cursor-pointer transition-colors"
           >
-            <Icon name="xmark" style={{ fontSize: 13 }} />
+            <Icon name="xmark" style={{ fontSize: 14 }} />
           </button>
         </div>
 
         {/* Month Navigation Row */}
-        <div className="px-4 py-3 flex items-center justify-between border-b border-black/5 dark:border-white/5 bg-[var(--surface)]">
+        <div className="px-3 sm:px-4 py-2.5 sm:py-3 flex items-center justify-between gap-2 border-b border-black/5 dark:border-white/5 bg-[var(--surface)]">
           <button
             type="button"
             onClick={handlePrevMonth}
-            className="h-8 px-2.5 rounded-xl bg-[var(--surface-2)] hover:bg-[var(--surface-3)] text-[var(--label)] border border-black/5 dark:border-white/5 flex items-center gap-1.5 cursor-pointer text-xs font-bold transition-all active:scale-95"
+            className="min-h-9 px-2 sm:px-2.5 shrink-0 rounded-xl bg-[var(--surface-2)] hover:bg-[var(--surface-3)] text-[var(--label)] border border-black/5 dark:border-white/5 flex items-center gap-1 cursor-pointer text-xs font-bold transition-all active:scale-95"
             title={isFa ? 'ماه قبل' : 'Previous Month'}
           >
             <Icon name={isFa ? 'chevronRight' : 'chevronLeft'} style={{ fontSize: 12 }} />
             <span className="text-[11px] font-bold">{isFa ? 'ماه قبل' : 'Prev'}</span>
           </button>
 
-          <div className="flex items-center gap-2">
-            <span className="text-sm font-black text-[var(--label)] tracking-tight">
+          <div className="flex min-w-0 items-center justify-center gap-1.5 sm:gap-2">
+            <span className="truncate text-xs sm:text-sm font-black text-[var(--label)] tracking-tight">
               {monthData.title}
             </span>
             <button
               type="button"
               onClick={handleJumpToday}
               disabled={outsideBounds(today)}
-              className={`px-2 py-0.5 rounded-lg text-[10px] font-black ${toneBgClass} text-white cursor-pointer active:scale-95 transition-all shadow-2xs`}
+              className={`shrink-0 px-2 py-1 rounded-lg text-[10px] font-black ${toneBgClass} text-white cursor-pointer active:scale-95 transition-all shadow-2xs`}
             >
               {isFa ? 'امروز' : 'Today'}
             </button>
@@ -294,7 +300,7 @@ export default function CalendarMonthModal({
           <button
             type="button"
             onClick={handleNextMonth}
-            className="h-8 px-2.5 rounded-xl bg-[var(--surface-2)] hover:bg-[var(--surface-3)] text-[var(--label)] border border-black/5 dark:border-white/5 flex items-center gap-1.5 cursor-pointer text-xs font-bold transition-all active:scale-95"
+            className="min-h-9 px-2 sm:px-2.5 shrink-0 rounded-xl bg-[var(--surface-2)] hover:bg-[var(--surface-3)] text-[var(--label)] border border-black/5 dark:border-white/5 flex items-center gap-1 cursor-pointer text-xs font-bold transition-all active:scale-95"
             title={isFa ? 'ماه بعد' : 'Next Month'}
           >
             <span className="text-[11px] font-bold">{isFa ? 'ماه بعد' : 'Next'}</span>
@@ -303,9 +309,9 @@ export default function CalendarMonthModal({
         </div>
 
         {/* Calendar Body: Weekdays Header + Month Grid */}
-        <div className="p-4 overflow-y-auto flex-1">
+        <div className="p-3 sm:p-4 pb-[max(1rem,env(safe-area-inset-bottom))] overflow-y-auto overscroll-contain flex-1">
           {/* Weekday columns */}
-          <div className="grid grid-cols-7 gap-1.5 mb-2 text-center">
+          <div className="grid grid-cols-7 gap-1 sm:gap-1.5 mb-1.5 sm:mb-2 text-center">
             {monthData.weekdays.map((wd, idx) => (
               <span
                 key={idx}
@@ -318,7 +324,7 @@ export default function CalendarMonthModal({
           </div>
 
           {/* Month day tiles */}
-          <div className="grid grid-cols-7 gap-1.5">
+          <div className="grid grid-cols-7 gap-1 sm:gap-1.5">
             {/* Start offset spacer tiles */}
             {Array.from({ length: monthData.startOffset }).map((_, idx) => (
               <div key={`offset-${idx}`} className="h-10 opacity-0 pointer-events-none" />

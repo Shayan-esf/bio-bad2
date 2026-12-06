@@ -86,26 +86,7 @@ export function heroVisual({ isActive, isDone, hasPlanned, isSubstituted, isWeek
   }
   if (hasPlanned) {
     const glyph = currentRoutine?.emoji ? glyphOf(currentRoutine.emoji) : 'dumbbell'
-    if (currentRoutine?.type === 'warmup' || currentRoutine?.category === 'warmup' || glyph === 'flame') {
-      return { iconName: glyph, colorKey: 'peach' }
-    }
-    if (currentRoutine?.type === 'cardio' || currentRoutine?.category === 'cardio' || ['figureRun', 'bike', 'swim', 'boxing'].includes(glyph)) {
-      return { iconName: glyph, colorKey: 'cyan' }
-    }
-    const n = (currentRoutine?.name || '').toLowerCase()
-    if (n.includes('فشاری') || n.includes('push') || n.includes('chest') || n.includes('سینه') || glyph === 'arm') {
-      return { iconName: glyph, colorKey: 'blue' }
-    }
-    if (n.includes('کششی') || n.includes('pull') || n.includes('back') || n.includes('پشت') || glyph === 'pullup') {
-      return { iconName: glyph, colorKey: 'peach' }
-    }
-    if (n.includes('پا') || n.includes('leg') || n.includes('squat') || glyph === 'legs') {
-      return { iconName: glyph, colorKey: 'mint' }
-    }
-    if (glyph === 'kettlebell' || glyph === 'barbell') {
-      return { iconName: glyph, colorKey: 'indigo' }
-    }
-    return { iconName: glyph, colorKey: 'indigo' }
+    return { iconName: glyph, colorKey: 'blue' }
   }
   return { iconName: 'batteryCharging', colorKey: 'slate' }
 }

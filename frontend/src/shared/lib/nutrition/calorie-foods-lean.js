@@ -5,25 +5,10 @@
 export const LEAN_AND_QUICK_FOODS = [
   // میوه‌ها و سالاد
   {
-    id: 'salad_shirazi',
-    nameFa: 'سالاد شیرازی با آبغوره و نعناع',
-    nameEn: 'Salad Shirazi',
-    category: 'fruits_salads',
-    categoryFa: 'میوه و سالاد',
-    kcalPer100g: 32,
-    proteinPer100g: 1.1,
-    carbsPer100g: 6.2,
-    fatPer100g: 0.4,
-    defaultUnit: 'bowl',
-    defaultAmount: 1,
-    icon: '🥗',
-  },
-  {
     id: 'watermelon',
     nameFa: 'هندوانه شیرین تابستانی',
     nameEn: 'Watermelon',
     category: 'fruits_salads',
-    categoryFa: 'میوه و سالاد',
     categoryFa: 'میوه و سالاد',
     kcalPer100g: 30,
     proteinPer100g: 0.6,

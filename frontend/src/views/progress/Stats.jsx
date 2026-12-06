@@ -109,7 +109,7 @@ export default function StatsView() {
       {isAddonActive(S, 'structural_balance') && <StructuralBalanceCard S={S} nav={nav} />}
 
       {/* 6. Progress Photos Spec Card */}
-      <ProgressPhotosCard S={S} nav={nav} />
+      {isAddonActive(S, 'progress_photos') && <ProgressPhotosCard S={S} nav={nav} />}
 
       {/* 7. Anthropometric Body Measurements Spec Card */}
       <BodyMeasurementsCard S={S} nav={nav} />
@@ -118,7 +118,7 @@ export default function StatsView() {
       {(hasEffort(S) || hasEstimableEffort(S)) && <EffortCard S={S} nav={nav} />}
 
       {/* 9. Gym Membership & Loyalty Tenure Spec Card */}
-      <GymMembershipStatsCard S={S} nav={nav} />
+      {isAddonActive(S, 'gym_membership') && <GymMembershipStatsCard S={S} nav={nav} />}
 
       <PageInfoDialog
         isOpen={showInfoDialog}
@@ -127,7 +127,7 @@ export default function StatsView() {
         icon="chartBar"
         tone="blue"
         category={isFa ? 'تحلیل عملکرد' : 'Performance Analytics'}
-        title={isFa ? 'راهنمای شاخص‌های پیشرفت و آمار تمرین' : 'Training Analytics Guide'}
+        title={isFa ? 'راهنمای آمار تمرین' : 'Training Analytics Guide'}
         bannerTitle={isFa ? 'چطور از صفحه آمار بهترین نتیجه را بگیریم؟' : 'Getting the most from Stats:'}
         bannerText={isFa
           ? 'تمام جلسات تمرینی، تعادل عضلانی، روند وزن و رکوردهای شما اینجا یکپارچه تحلیل می‌شوند تا اضافه‌بار فزاینده و ریکاوری را علمی مدیریت کنید.'

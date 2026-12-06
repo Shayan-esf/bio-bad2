@@ -106,19 +106,19 @@ export default function CalorieTodayTab({
         </header>
 
         <div className="grid grid-cols-3 gap-2 text-center">
-          <div className="rounded-xl bg-emerald-500/[0.07] px-2 py-2.5">
+          <div className="rounded-xl bg-(--surface-2)/85 border border-black/[0.04] dark:border-white/[0.06] px-2 py-2.5">
             <div className="text-[10.5px] text-(--label-2)">تمرین امروز</div>
             <strong className="mt-1 block text-sm font-black tabular-nums text-emerald-700 dark:text-emerald-300">
               {workoutBurnKcal > 0 ? `${toFaNum(workoutBurnKcal)}-` : '۰'}
             </strong>
           </div>
-          <div className="rounded-xl bg-emerald-500/[0.07] px-2 py-2.5">
+          <div className="rounded-xl bg-(--surface-2)/85 border border-black/[0.04] dark:border-white/[0.06] px-2 py-2.5">
             <div className="text-[10.5px] text-(--label-2)">خالص مصرفی</div>
             <strong className="mt-1 block text-sm font-black tabular-nums text-(--label)">
               {toFaNum(Math.max(0, netEnergy))}
             </strong>
           </div>
-          <div className="rounded-xl bg-emerald-500/[0.07] px-2 py-2.5">
+          <div className="rounded-xl bg-(--surface-2)/85 border border-black/[0.04] dark:border-white/[0.06] px-2 py-2.5">
             <div className="text-[10.5px] text-(--label-2)">پروتئین مانده</div>
             <strong className="mt-1 block text-sm font-black tabular-nums text-emerald-700 dark:text-emerald-300">
               {toFaNum(remainingProtein)} گرم
@@ -127,7 +127,7 @@ export default function CalorieTodayTab({
         </div>
 
         {remainingKcal > 0 && remainingProtein > 15 && (
-          <div className="flex items-center justify-between gap-2 rounded-xl bg-emerald-500/[0.06] px-3 py-2 text-[11px] text-(--label-2)">
+          <div className="flex items-center justify-between gap-2 rounded-xl bg-(--surface-2)/75 border border-black/[0.04] dark:border-white/[0.06] px-3 py-2 text-[11px] text-(--label-2)">
             <span>
               برای تکمیل هدف امروز <strong className="text-(--label)">{toFaNum(remainingKcal)} کالری</strong> و{' '}
               <strong className="text-emerald-700 dark:text-emerald-300">{toFaNum(remainingProtein)} گرم پروتئین</strong> مانده است.
@@ -139,9 +139,9 @@ export default function CalorieTodayTab({
         <button
           type="button"
           onClick={() => handleOpenQuickMacro?.('snack')}
-          className="flex min-h-10 w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-dashed border-emerald-500/35 bg-emerald-500/[0.05] px-3 text-xs font-bold text-emerald-700 transition-colors hover:bg-emerald-500/12 dark:text-emerald-300"
+          className="flex min-h-10 w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-dashed border-(--sep) bg-(--surface-2)/75 px-3 text-xs font-bold text-(--label) transition-colors hover:bg-(--surface-2)"
         >
-          <Icon name="bolt" size={14} />
+          <Icon name="bolt" size={14} className="text-emerald-600 dark:text-emerald-400" />
           <span>ثبت سریع عدد آزاد (کالری و ماکرو بدون جست‌وجو)</span>
         </button>
       </section>

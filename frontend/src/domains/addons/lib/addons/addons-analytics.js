@@ -165,7 +165,7 @@ export const ANALYTICS_ADDONS = [
     needs: 'phone',
     icon: 'camera',
     colors: ['#EC4899', '#F9A8D4'],
-    enabled: true,
+    enabled: false,
     badge: 'تصویری',
     surface: 'صفحه عکس‌های پیشرفت در بخش وضعیت',
     route: '/progress-photos',

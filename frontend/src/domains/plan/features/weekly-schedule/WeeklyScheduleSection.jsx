@@ -1,7 +1,7 @@
 import { useState, useRef } from 'react'
 
 import { dayRow } from './day-row.jsx'
-import FixedWeekSearch from './FixedWeekSearch.jsx'
+
 
 import { renderNextUp, renderLoopRows, renderRotationButtons, renderLoopHint, renderFixedDays } from './rotation-view.jsx'
 
@@ -261,10 +261,17 @@ export default function WeeklyScheduleSection({ S, update, nav, mode }) {
   const rotScope = { S, addToSeq, adopt, checkCardio, checkWarmup, dayRow, dayRowScope, editing, expandedRotation, external, extraRoutines, handlePointerDown, handlePointerMove, handlePointerUp, isFa, isLongPressRef, liveQ, loopReorder, nav, nextRoutine, plannedDays, qv, recovery, routineMuscles, routinesById, seq, squircleColor, swipe, takeOut, toggleRotation, update }
   return (
     <div className="flex flex-col gap-3">
-      <div className="plan-mode flex flex-col gap-2.5 rounded-2xl bg-[var(--surface)] p-3">
-        <h3 className="m-0 text-sm font-extrabold text-[var(--label-1)]">
-          {isFa ? 'نحوه زمان‌بندی برنامه' : t('How you train')}
-        </h3>
+      <div className="plan-mode flex flex-col gap-2 rounded-2xl border border-[var(--sep)] bg-[var(--surface)] p-3">
+        <div className="flex items-center justify-between gap-2">
+          <h3 className="m-0 text-xs font-extrabold text-[var(--label-1)]">
+            {isFa ? 'نحوه زمان‌بندی برنامه' : t('How you train')}
+          </h3>
+          <span className="text-[11px] text-[var(--label-3)]">
+            {mode === 'rotation'
+              ? (isFa ? 'بدون وابستگی به روز هفته' : 'Flexible days')
+              : (isFa ? 'تکرار هفتگی ثابت' : 'Weekly repeat')}
+          </span>
+        </div>
 
         <div
           className="seg w-full gap-1 !rounded-xl"
@@ -282,12 +289,12 @@ export default function WeeklyScheduleSection({ S, update, nav, mode }) {
                 type="button"
                 aria-pressed={selected}
                 onClick={() => setScheduleMode(option.value)}
-                className={`!min-h-11 cursor-pointer rounded-lg !px-1.5 !text-xs leading-snug focus-visible:outline-2 focus-visible:outline-offset-2 ${
+                className={`!min-h-9 cursor-pointer rounded-lg !px-2 !text-xs leading-snug focus-visible:outline-2 focus-visible:outline-offset-2 ${
                   selected ? 'on !bg-[var(--surface)] !font-bold shadow-xs' : ''
                 }`}
               >
                 <span className="shrink-0" aria-hidden="true">
-                  <Icon name={option.icon} size={14} />
+                  <Icon name={option.icon} size={13} />
                 </span>
                 <span>{option.label}</span>
               </button>
@@ -295,13 +302,13 @@ export default function WeeklyScheduleSection({ S, update, nav, mode }) {
           })}
         </div>
 
-        <p aria-live="polite" className="m-0 px-0.5 text-xs leading-relaxed text-[var(--label-2)]">
+        <p aria-live="polite" className="m-0 px-0.5 text-[11px] leading-relaxed text-[var(--label-2)]">
           {mode === 'rotation'
             ? (isFa
-                ? 'تمرین‌ها به ترتیب پیش می‌روند. اگر یک روز تمرین نکنی، نوبت بعدی حفظ می‌شود.'
+                ? 'تمرین‌ها به ترتیب پیش می‌روند و با غیبت در یک روز، نوبت بعدی حفظ می‌شود.'
                 : t('Routines in a loop. Whatever is next stays next until you train it, whatever the day.'))
             : (isFa
-                ? 'هر تمرین در روز مشخصی از هفته تکرار می‌شود.'
+                ? 'هر روتین در روز مشخصی از هفته تکرار می‌شود.'
                 : t('The same routines on the same weekdays, every week.'))}
         </p>
       </div>
@@ -421,7 +428,41 @@ export default function WeeklyScheduleSection({ S, update, nav, mode }) {
             </span>
           </div>
 
-          <FixedWeekSearch order={order} dayRoutines={dayRoutines} scope={dayRowScope} />
+          <div className="flex flex-col gap-2">
+            {order.map(d => dayRow(d, dayRoutines(d), dayRowScope))}
+          </div>
+
+          <div className="rounded-2xl border border-[var(--sep)] bg-[var(--surface)] p-3 flex flex-col gap-2.5 select-none">
+            <div className="flex items-center gap-2.5">
+              <span className="w-7 h-7 rounded-xl bg-blue-500/10 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0">
+                <Icon name="palette" size={15} />
+              </span>
+              <div className="min-w-0 flex-1">
+                <div className="text-xs font-extrabold text-[var(--label-1)] leading-tight">
+                  {isFa ? 'راهنمای رنگ کارت‌ها' : t('Color guide')}
+                </div>
+                <div className="text-[10.5px] font-medium text-[var(--label-3)] leading-snug mt-0.5">
+                  {isFa ? 'معنای وضعیت هر روز در برنامه هفتگی' : t('What each day status color means')}
+                </div>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-x-3 gap-y-1.5 flex-wrap pt-2 border-t border-[var(--sep)] text-[10.5px] text-[var(--label-2)] font-semibold">
+              {[
+                { dot: 'bg-emerald-500', label: isFa ? 'انجام‌شده' : t('Completed') },
+                { dot: 'bg-cyan-500', label: isFa ? 'خارج از برنامه' : t('Bonus') },
+                { dot: 'bg-purple-500', label: isFa ? 'جایگزین' : t('Substituted') },
+                { dot: 'bg-rose-500', label: isFa ? 'انجام‌نشده' : t('Missed') },
+                { dot: 'bg-amber-500', label: isFa ? 'امروز' : t('Today') },
+                { dot: 'bg-blue-500', label: isFa ? 'برنامه آینده' : t('Upcoming') },
+              ].map(item => (
+                <span key={item.label} className="inline-flex items-center gap-1.5">
+                  <span className={`w-2 h-2 rounded-full ${item.dot}`} />
+                  <span>{item.label}</span>
+                </span>
+              ))}
+            </div>
+          </div>
         </div>
       )}
     </div>

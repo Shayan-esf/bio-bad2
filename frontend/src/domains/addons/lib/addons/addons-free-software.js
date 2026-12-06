@@ -320,7 +320,7 @@ export const FREE_SOFTWARE_ADDONS = [
     needs: 'phone',
     icon: 'note',
     colors: ['#6366F1', '#A5B4FC'],
-    enabled: true,
+    enabled: false,
     badge: 'ذهن و تمرین',
     surface: 'کارت صفحه امروز و صفحه یادداشت روزانه',
     route: '/daily-note',

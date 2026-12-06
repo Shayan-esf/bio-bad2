@@ -382,3 +382,11 @@ export function effectiveSubscription(sub) {
   }
   return sub
 }
+
+/**
+ * Whether a subscription has Plus or Pro/Premium access.
+ */
+export function hasPlusOrProSubscription(sub) {
+  const current = effectiveSubscription(sub)
+  return current.tier === 'plus' || current.tier === 'premium' || current.tier === 'pro'
+}

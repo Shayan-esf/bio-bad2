@@ -8,7 +8,7 @@ export default function CaloriesMacroBars({
   targetKcal,
 }) {
   return (
-    <div className="space-y-3.5 pt-1">
+    <div className="space-y-2.5 pt-3 border-t border-black/[0.05] dark:border-white/[0.06]">
       <MacroBar
         label="پروتئین"
         value={dayTotals?.protein || 0}

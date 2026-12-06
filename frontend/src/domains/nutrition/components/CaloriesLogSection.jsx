@@ -47,8 +47,6 @@ export default function CaloriesLogSection({
         const isOpen = openSlots[slotKey]
         const slotConsumedTotals = calculateSlotTotals(items)
         const slotEatenKcal = slotConsumedTotals.kcal
-        const slotPlannedKcal = items.reduce((sum, it) => sum + (it.kcal || 0), 0)
-        const hasUnconsumed = items.some(it => it.consumed === false)
         const consumedCount = items.filter(it => it.consumed !== false).length
         const budgetKcal = Math.round(targetKcal * (slot.suggestedRatio || 0.25))
 
@@ -61,7 +59,7 @@ export default function CaloriesLogSection({
             {/* Standard Card Header */}
             <div
               onClick={() => toggleSlot(slotKey)}
-              className="card-header flex items-center justify-between cursor-pointer select-none p-3 sm:p-3.5 gap-2"
+              className="card-header !mb-0 flex items-center justify-between cursor-pointer select-none p-3 sm:p-3.5 gap-2"
             >
               {/* Right Title Wrap with CardIcon */}
               <div className="card-title-wrap flex items-center gap-2.5 min-w-0 flex-1">
@@ -85,31 +83,6 @@ export default function CaloriesLogSection({
 
               {/* Left Action Area */}
               <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-                <div className="text-left font-mono pl-0.5">
-                  <div className="text-xs sm:text-[13px] font-black text-[var(--label)] leading-none whitespace-nowrap">
-                    {toFaNum(slotEatenKcal)}
-                    {hasUnconsumed && (
-                      <span className="text-[10px] text-[var(--label-2)] font-normal"> / {toFaNum(slotPlannedKcal)}</span>
-                    )}
-                  </div>
-                  <div className="text-[9px] text-[var(--label-2)] font-bold mt-0.5">
-                    کالری
-                  </div>
-                </div>
-
-                {items.length > 0 && <button
-                  type="button"
-                  onClick={(e) => {
-                    e.stopPropagation()
-                    onAddFood(slotKey)
-                  }}
-                  className="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-[var(--surface-2)] hover:bg-[var(--surface-3)] text-[var(--label-2)] hover:text-[var(--label)] flex items-center justify-center transition-all cursor-pointer border border-black/5 dark:border-white/5 active:scale-95"
-                  title={`افزودن دستی به ${slot.labelFa}`}
-                  aria-label={`افزودن دستی به ${slot.labelFa}`}
-                >
-                  <Icon name="plus" size={13} />
-                </button>}
-
                 <div
                   className={`w-5 h-5 rounded-lg flex items-center justify-center text-[var(--label-2)] transition-transform duration-200 ${
                     isOpen ? 'rotate-180' : ''
@@ -130,7 +103,7 @@ export default function CaloriesLogSection({
                   transition={{ duration: 0.22, ease: 'easeInOut' }}
                   className="overflow-hidden"
                 >
-                  <div className="p-3 pt-0 sm:p-4 sm:pt-0 border-t border-black/5 dark:border-white/5">
+                  <div className="px-3 pb-3 pt-0 sm:px-3.5 sm:pb-3.5 border-t border-black/5 dark:border-white/5">
                     {items.length === 0 ? (
                       <div className="py-5 text-center flex flex-col items-center justify-center bg-[var(--surface-2)] rounded-2xl border border-dashed border-black/10 dark:border-white/10 my-1">
                         <div className="w-9 h-9 rounded-full bg-[var(--surface-3)] flex items-center justify-center text-[var(--label-3)] mb-2">
@@ -169,7 +142,11 @@ export default function CaloriesLogSection({
                         {items.map(item => {
                           const unitObj = FOOD_UNITS[item.unit] || FOOD_UNITS.grams
                           const isConsumed = item.consumed !== false
-                          const isFromRegimen = !!item.fromRegimen
+                          const unitLabel = unitObj.labelFa || item.unitFa || 'واحد'
+                          const isGramsUnit = item.unit === 'grams' || unitLabel === 'گرم'
+                          const portionText = isGramsUnit
+                            ? `${toFaNum(item.grams || item.amount || 100)} گرم`
+                            : `${toFaNum(item.amount)} ${unitLabel}${item.grams ? ` · ${toFaNum(item.grams)} گرم` : ''}`
 
                           return (
                             <div
@@ -180,8 +157,8 @@ export default function CaloriesLogSection({
                                   : 'bg-amber-500/[0.04] dark:bg-amber-500/[0.07] border-dashed border-amber-500/30'
                               }`}
                             >
-                              {/* Main row: emoji + name/amount + calories */}
-                              <div className="flex items-start gap-2.5 p-3">
+                              {/* Main row: emoji + name + calories */}
+                              <div className="flex items-center gap-2.5 p-3 pb-2">
                                 <span className="w-9 h-9 rounded-xl bg-[var(--surface)] border border-black/5 dark:border-white/5 flex items-center justify-center text-xl select-none shrink-0">
                                   {item.icon || '🍲'}
                                 </span>
@@ -189,22 +166,6 @@ export default function CaloriesLogSection({
                                 <div className="min-w-0 flex-1">
                                   <div className="text-[13px] font-black leading-snug text-[var(--label)] break-words">
                                     {item.nameFa || item.name}
-                                  </div>
-                                  <div className="flex items-center gap-1.5 flex-wrap mt-1 text-[11px] font-bold text-[var(--label-2)]">
-                                    <span>
-                                      {toFaNum(item.amount)} {unitObj.labelFa || item.unitFa || 'واحد'}
-                                    </span>
-                                    <span className="text-[var(--label-3)]">·</span>
-                                    <span>{toFaNum(item.grams || 100)} گرم</span>
-                                    {isFromRegimen && (
-                                      <span className={`text-[9.5px] px-1.5 py-0.5 rounded-md font-black leading-none ${
-                                        isConsumed
-                                          ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'
-                                          : 'bg-amber-500/15 text-amber-600 dark:text-amber-400'
-                                      }`}>
-                                        رژیم
-                                      </span>
-                                    )}
                                   </div>
                                 </div>
 
@@ -214,17 +175,22 @@ export default function CaloriesLogSection({
                                 </div>
                               </div>
 
-                              {/* Macros */}
-                              <div className="flex items-center gap-1.5 flex-wrap px-3 pb-3">
-                                <span className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-sky-500/10 text-sky-600 dark:text-sky-400 text-[10.5px] font-black">
-                                  پروتئین <span className="font-mono">{toFaNum(Math.round(item.protein || 0))}</span>
+                              {/* Compact portion + macros row */}
+                              <div className="flex items-center justify-between gap-2 flex-wrap px-3 pb-2.5">
+                                <span className="text-[11px] font-bold text-[var(--label-2)] whitespace-nowrap">
+                                  {portionText}
                                 </span>
-                                <span className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-amber-500/10 text-amber-600 dark:text-amber-400 text-[10.5px] font-black">
-                                  کربو <span className="font-mono">{toFaNum(Math.round(item.carbs || 0))}</span>
-                                </span>
-                                <span className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-purple-500/10 text-purple-600 dark:text-purple-400 text-[10.5px] font-black">
-                                  چربی <span className="font-mono">{toFaNum(Math.round(item.fat || 0))}</span>
-                                </span>
+                                <div className="flex items-center gap-1 flex-wrap">
+                                  <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-sky-500/10 text-sky-600 dark:text-sky-400 text-[10px] font-black">
+                                    پروتئین <span className="font-mono">{toFaNum(Math.round(item.protein || 0))}</span>
+                                  </span>
+                                  <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-amber-500/10 text-amber-600 dark:text-amber-400 text-[10px] font-black">
+                                    کربو <span className="font-mono">{toFaNum(Math.round(item.carbs || 0))}</span>
+                                  </span>
+                                  <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-purple-500/10 text-purple-600 dark:text-purple-400 text-[10px] font-black">
+                                    چربی <span className="font-mono">{toFaNum(Math.round(item.fat || 0))}</span>
+                                  </span>
+                                </div>
                               </div>
 
                               {/* Actions: consumed toggle + edit (delete lives inside the edit sheet) */}

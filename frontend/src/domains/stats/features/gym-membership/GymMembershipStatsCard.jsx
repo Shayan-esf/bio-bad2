@@ -85,7 +85,7 @@ export default function GymMembershipStatsCard({ S, nav: navProp }) {
           <CardIcon name="trophy" tone="purple" size="md" />
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-              <h2 className="card-spec-title m-0 [overflow-wrap:anywhere]">
+              <h2 className="card-spec-title !m-0 [overflow-wrap:anywhere]">
                 {membership.gymName || (isFa ? 'عضویت باشگاه' : 'Gym Membership')}
               </h2>
               <span
@@ -95,8 +95,9 @@ export default function GymMembershipStatsCard({ S, nav: navProp }) {
                 {statusLabel}
               </span>
             </div>
-            <div className="mt-0.5 flex flex-wrap gap-x-2 text-xs text-[var(--label-2)]">
+            <div className="card-spec-sub flex flex-wrap items-center gap-x-1.5 text-xs text-[var(--label-2)]">
               {membership.planName && <span>{membership.planName}</span>}
+              {membership.planName && <span aria-hidden="true">·</span>}
               <span>{membership.issuedBy === 'coach'
                 ? (isFa ? 'صادرشده توسط مربی' : 'Coach issued')
                 : (isFa ? 'خوداظهاری' : 'Self declared')}</span>

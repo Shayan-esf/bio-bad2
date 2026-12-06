@@ -1149,9 +1149,6 @@ html[dir="rtl"] .sb-back-btn [data-icon="chevronRight"] {
 }
 
 .plan-header-actions .iconbtn {
-  border: 0;
-  box-shadow: none;
-  background: var(--surface-2);
   cursor: pointer;
   pointer-events: auto;
   touch-action: manipulation;
@@ -1165,6 +1162,10 @@ html[dir="rtl"] .sb-back-btn [data-icon="chevronRight"] {
   pointer-events: none;
 }
 
+.plan > .page-header-sticky-wrapper {
+  margin-bottom: 0;
+}
+
 .plan > .page-header-sticky-wrapper .page-header-title-group .sub {
   margin-top: 2px;
   font-size: 11px;
@@ -1172,7 +1173,11 @@ html[dir="rtl"] .sb-back-btn [data-icon="chevronRight"] {
 }
 
 @media (min-width: 640px) {
-  .plan > .page-header-sticky-wrapper .page-header-title-group .sub {
+  .plan > .page-header-sticky-wrapper {
+  margin-bottom: 0;
+}
+
+.plan > .page-header-sticky-wrapper .page-header-title-group .sub {
     font-size: 12px;
     line-height: 16px;
   }

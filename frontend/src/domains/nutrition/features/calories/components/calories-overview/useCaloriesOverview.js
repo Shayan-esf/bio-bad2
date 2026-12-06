@@ -4,9 +4,6 @@ import { EXPECTED_SHARE_BY_HOUR } from '@shared/lib/nutrition/calorie-dataset.js
 import { formatFa, describeArcCCW } from './calories-overview-model.js'
 
 export function useCaloriesOverview({ dayTotals, goals, tdee = 2300 }) {
-  // Center readout mode: false = eaten, true = net
-  const [showNet, setShowNet] = useState(false)
-
   // Focus a specific meal slot to highlight it
   const [focusSlot, setFocusSlot] = useState(null)
 
@@ -16,7 +13,6 @@ export function useCaloriesOverview({ dayTotals, goals, tdee = 2300 }) {
   const remainingKcal = Math.max(0, targetKcal - eatenKcal)
   const overshootKcal = Math.max(0, eatenKcal - targetKcal)
   const overshootShare = targetKcal > 0 ? overshootKcal / targetKcal : 0
-  const netKcal = eatenKcal - tdee
 
   // Expected share at current hour
   const currentHour = new Date().getHours()
@@ -25,13 +21,9 @@ export function useCaloriesOverview({ dayTotals, goals, tdee = 2300 }) {
   const isAhead = drift > 0.08
   const isBehind = drift < -0.08
 
-  // Pace status configuration matching the redesign
+  // Pace status configuration (only shown once user has logged calories)
   const paceConfig = useMemo(() => {
-    if (eatenKcal <= 0) return {
-      text: 'هنوز غذایی برای امروز ثبت نشده است. با ثبت اولین وعده، روند روز نمایش داده می‌شود.',
-      icon: 'utensils', type: 'empty',
-      bgClass: 'bg-blue-500/5 border-blue-500/15 text-[var(--label-2)]',
-    }
+    if (eatenKcal <= 0) return null
     if (isOver) {
       return {
         text: 'از هدف امروز رد شده‌ای — بقیه‌ی روز را سبک بگیر.',
@@ -53,14 +45,14 @@ export function useCaloriesOverview({ dayTotals, goals, tdee = 2300 }) {
         text: 'مصرف کالری کمتر از حد معمول این ساعت است؛ وعده‌ای جا مانده؟',
         icon: 'clock',
         type: 'info',
-        bgClass: 'bg-sky-500/10 dark:bg-sky-500/15 border-sky-500/20 text-sky-800 dark:text-sky-300',
+        bgClass: 'bg-emerald-500/[0.06] dark:bg-emerald-500/10 border-emerald-500/15 text-[var(--label-2)]',
       }
     }
     return {
       text: 'دقیقاً روی ریتم یک روز معمولی هستی.',
       icon: 'check',
       type: 'success',
-      bgClass: 'bg-blue-500/10 border-blue-500/20 text-blue-800 dark:text-blue-300',
+      bgClass: 'bg-emerald-500/10 border-emerald-500/20 text-emerald-800 dark:text-emerald-300',
     }
   }, [eatenKcal, isOver, isAhead, isBehind])
 
@@ -70,8 +62,8 @@ export function useCaloriesOverview({ dayTotals, goals, tdee = 2300 }) {
   const targetFat = goals?.fatGrams || 62
 
   // Circular gauge geometry
-  const size = 236
-  const strokeWidth = 16
+  const size = 208
+  const strokeWidth = 14
   const cx = size / 2
   const cy = size / 2
   const radius = (size - strokeWidth) / 2 - 8
@@ -134,7 +126,7 @@ export function useCaloriesOverview({ dayTotals, goals, tdee = 2300 }) {
         slotKey,
         slot: MEAL_SLOTS[slotKey],
         kcal,
-        color: slotColors[slotKey] || '#0EA5E9',
+        color: slotColors[slotKey] || '#10B981',
         pathData,
         isFocused,
         isDimmed,
@@ -158,7 +150,7 @@ export function useCaloriesOverview({ dayTotals, goals, tdee = 2300 }) {
   const tipAngle = isOver ? -Math.PI / 2 : -Math.PI / 2 - 2 * Math.PI * progress
   const tipX = cx + radius * Math.cos(tipAngle)
   const tipY = cy + radius * Math.sin(tipAngle)
-  const beadColor = isOver ? '#FF5A36' : segments.at(-1)?.color || '#0EA5E9'
+  const beadColor = isOver ? '#FF5A36' : segments.at(-1)?.color || '#10B981'
 
   const handleToggleFocus = (slotKey) => {
     setFocusSlot(prev => (prev === slotKey ? null : slotKey))
@@ -174,16 +166,7 @@ export function useCaloriesOverview({ dayTotals, goals, tdee = 2300 }) {
         number: formatFa(kcal),
         subtitle: `وعده ${slot?.labelFa || ''}`,
         pill: `${toFaNum(pctOfGoal)}٪ از کل روز`,
-        pillClass: 'bg-blue-500/10 text-blue-700 dark:text-blue-300',
-      }
-    }
-
-    if (showNet) {
-      return {
-        number: `${netKcal > 0 ? '+' : ''}${formatFa(netKcal)}`,
-        subtitle: `مصرف ${formatFa(eatenKcal)} − برآورد پایه ${formatFa(tdee)}`,
-        pill: 'تراز برآوردی',
-        pillClass: 'bg-blue-500/10 text-blue-700 dark:text-blue-300',
+        pillClass: 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300',
       }
     }
 
@@ -193,13 +176,11 @@ export function useCaloriesOverview({ dayTotals, goals, tdee = 2300 }) {
       pill: isOver ? `${formatFa(overshootKcal)} بیشتر از هدف` : `${formatFa(remainingKcal)} باقی مانده`,
       pillClass: isOver
         ? 'bg-rose-500/10 text-[#FF5A36] dark:text-rose-400'
-        : 'bg-blue-500/10 text-blue-700 dark:text-blue-300',
+        : 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300',
     }
-  }, [focusSlot, showNet, eatenKcal, targetKcal, isOver, overshootKcal, remainingKcal, netKcal, tdee, mealsKcal])
+  }, [focusSlot, eatenKcal, targetKcal, isOver, overshootKcal, remainingKcal, mealsKcal])
 
   return {
-    showNet,
-    setShowNet,
     focusSlot,
     setFocusSlot,
     targetKcal,
@@ -208,7 +189,7 @@ export function useCaloriesOverview({ dayTotals, goals, tdee = 2300 }) {
     remainingKcal,
     overshootKcal,
     overshootShare,
-    netKcal,
+    tdee,
     paceConfig,
     targetProtein,
     targetCarbs,

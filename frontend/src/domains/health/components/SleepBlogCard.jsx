@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Carousel, BlogCard, BlogSectionHeader, Icon } from '@shared/ui/index'
-import { useCategoryArticles } from '@domains/articles/index.js'
+import { useCategoryArticles, useArticlesAccess } from '@domains/articles/index.js'
 
 const SLEEP_EDUCATIONAL_POSTS = [
   {
@@ -145,9 +145,12 @@ const SLEEP_EDUCATIONAL_POSTS = [
 ]
 
 export default function SleepBlogCard() {
+  const canViewArticles = useArticlesAccess()
   const [viewMode, setViewMode] = useState('carousel')
   const [selectedPostIndex, setSelectedPostIndex] = useState(0)
-  const { posts } = useCategoryArticles('sleep', SLEEP_EDUCATIONAL_POSTS)
+  const { posts } = useCategoryArticles('sleep', SLEEP_EDUCATIONAL_POSTS, { enabled: canViewArticles })
+
+  if (!canViewArticles) return null
 
   const activePost = posts[selectedPostIndex] || posts[0]
 

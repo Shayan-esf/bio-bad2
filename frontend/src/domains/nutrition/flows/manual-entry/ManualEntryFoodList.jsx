@@ -36,7 +36,7 @@ export default function ManualEntryFoodList({
   return (
     <div
       onScroll={handleListScroll}
-      className="flex-1 space-y-2.5 overflow-y-auto overscroll-contain p-3 sm:p-4"
+      className="min-h-0 flex-1 space-y-2.5 overflow-y-auto overscroll-contain p-3 pb-[max(0.75rem,env(safe-area-inset-bottom,0px))] sm:p-4 sm:pb-[max(1rem,env(safe-area-inset-bottom,0px))]"
     >
       {filteredFoods.length === 0 ? (
         <div className="py-12 text-center text-[var(--label-2)]">

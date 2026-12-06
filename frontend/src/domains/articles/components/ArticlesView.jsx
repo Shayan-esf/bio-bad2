@@ -5,6 +5,8 @@ import Icon from '@shared/ui/Icon.jsx'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import { api } from '@shared/api/api.js'
+import { useArticlesAccess } from '../hooks/useArticlesAccess.js'
+import ArticlesPaywallCard from './ArticlesPaywallCard.jsx'
 
 const CATEGORY_MAP = {
   article: { label: 'مقالات علمی', icon: 'note', color: '#0284c7' },
@@ -16,12 +18,17 @@ const CATEGORY_MAP = {
 export default function ArticlesView() {
   const nav = useNavigate()
   const isFa = baseLang(getLang()) === 'fa'
+  const canViewArticles = useArticlesAccess()
   const [articles, setArticles] = useState([])
   const [loading, setLoading] = useState(true)
   const [category, setCategory] = useState('all')
   const [search, setSearch] = useState('')
 
   const loadArticles = async () => {
+    if (!canViewArticles) {
+      setLoading(false)
+      return
+    }
     try {
       setLoading(true)
       let url = '/api/articles'
@@ -40,8 +47,16 @@ export default function ArticlesView() {
   }
 
   useEffect(() => {
+    if (!canViewArticles) {
+      setLoading(false)
+      return
+    }
     loadArticles()
-  }, [category])
+  }, [category, canViewArticles])
+
+  if (!canViewArticles) {
+    return <ArticlesPaywallCard />
+  }
 
   const handleSearchSubmit = e => {
     e.preventDefault()

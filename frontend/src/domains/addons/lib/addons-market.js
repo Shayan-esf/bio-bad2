@@ -22,6 +22,7 @@ export const ADDON_PRIORITY = [
   'fasting_protocol',
   'ai_coach',
   'challenges_gamification',
+  'gym_membership',
   'calorie_counter',
   'diet_regimen',
   'protein_nutrition',

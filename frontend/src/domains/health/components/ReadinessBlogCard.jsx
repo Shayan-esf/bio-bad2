@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Carousel, BlogCard, BlogSectionHeader, Icon } from '@shared/ui/index'
-import { useCategoryArticles } from '@domains/articles/index.js'
+import { useCategoryArticles, useArticlesAccess } from '@domains/articles/index.js'
 import { t, useLang, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 
 const READINESS_EDUCATIONAL_POSTS = [
@@ -148,9 +148,12 @@ const READINESS_EDUCATIONAL_POSTS = [
 export default function ReadinessBlogCard() {
   useLang()
   const isFa = baseLang(getLang()) === 'fa'
+  const canViewArticles = useArticlesAccess()
   const [viewMode, setViewMode] = useState('carousel')
   const [selectedPostIndex, setSelectedPostIndex] = useState(0)
-  const { posts } = useCategoryArticles('readiness', READINESS_EDUCATIONAL_POSTS)
+  const { posts } = useCategoryArticles('readiness', READINESS_EDUCATIONAL_POSTS, { enabled: canViewArticles })
+
+  if (!canViewArticles) return null
 
   const activePost = posts[selectedPostIndex] || posts[0]
 

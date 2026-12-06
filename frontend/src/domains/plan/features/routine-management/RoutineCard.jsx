@@ -4,7 +4,6 @@ import { trRoutineName } from '@shared/lib/i18n/format.js'
 import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { glyphOf } from '@app/lib/glyphs.js'
-import { startFlow } from '@app/sheets.jsx'
 import Icon from '@shared/ui/Icon.jsx'
 import RoutinePreviewDrawer from '../../components/RoutinePreviewDrawer.jsx'
 import { countItemSets } from './RoutineManagementSection.jsx'
@@ -110,10 +109,10 @@ export default function RoutineCard({
       }[color] || 'var(--glow-sleep, #f3e8ff)'
 
   const cardBorderClass = isCardio
-    ? 'border-emerald-500/30 dark:border-emerald-400/30 ring-1 ring-emerald-500/20 shadow-[0_4px_24px_-4px_rgba(16,185,129,0.12)]'
+    ? 'border-emerald-500/30 dark:border-emerald-400/25'
     : isWarmup
-    ? 'border-amber-500/30 dark:border-amber-400/30 ring-1 ring-amber-500/15 shadow-[0_4px_24px_-4px_rgba(245,158,11,0.1)]'
-    : 'border-black/[0.07] dark:border-white/[0.08] shadow-xs hover:shadow-md hover:border-blue-500/30 dark:hover:border-blue-400/30'
+    ? 'border-amber-500/30 dark:border-amber-400/25'
+    : 'border-[var(--sep)] hover:border-blue-500/30'
 
   const squircleTone = isCardio ? 'mint' : isWarmup ? 'peach' : color
   const displayIcon = isCardio
@@ -128,11 +127,6 @@ export default function RoutineCard({
     ? 'bg-gradient-to-br from-amber-500 to-orange-600 text-white shadow-amber-500/20'
     : 'bg-gradient-to-br from-blue-500 to-indigo-600 text-white shadow-blue-500/20'
 
-  const handleStartWorkout = (e) => {
-    e.stopPropagation()
-    startFlow([routine.id])
-  }
-
   return (
     <motion.div
       layout
@@ -140,7 +134,7 @@ export default function RoutineCard({
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, scale: 0.96 }}
       transition={{ duration: 0.2, ease: [0.32, 0.72, 0, 1] }}
-      className={`plan-routine relative overflow-hidden rounded-2xl sm:rounded-3xl bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border transition-all ${cardBorderClass} ${
+      className={`plan-routine relative overflow-hidden rounded-2xl bg-[var(--surface)] border transition-all ${cardBorderClass} ${
         isFlash ? 'ring-2 ring-blue-500' : ''
       } ${!edit ? 'cursor-pointer active:scale-[0.99]' : ''}`}
       onTouchStart={!edit ? handlePointerDown : undefined}
@@ -162,9 +156,9 @@ export default function RoutineCard({
       }}
       {...reorderProps}
     >
-      {/* Corner Glow per DESIGN.md */}
+      {/* Corner Glow */}
       <div
-        className="pointer-events-none absolute -top-12 -right-12 w-44 h-44 rounded-full blur-2xl opacity-40 dark:opacity-25 transition-opacity"
+        className="pointer-events-none absolute -top-12 -right-12 w-36 h-36 rounded-full blur-2xl opacity-30 dark:opacity-20 transition-opacity"
         style={{ background: glowStyle }}
       />
 
@@ -178,13 +172,13 @@ export default function RoutineCard({
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-amber-500/[0.04] via-orange-500/[0.02] to-transparent" />
       )}
 
-      <div className="relative p-3.5 sm:p-4 flex flex-col gap-3">
+      <div className="relative p-3.5 sm:p-4 flex flex-col gap-2.5">
         {/* Top Header Row */}
-        <div className="flex items-center gap-3">
+        <div className="flex items-start gap-3">
           {edit && (
             <button
               type="button"
-              className="w-7 h-7 rounded-full bg-rose-500/15 hover:bg-rose-500/25 text-rose-500 flex items-center justify-center flex-none transition-colors border-0 cursor-pointer"
+              className="plan-minus mt-1.5 w-7 h-7 rounded-full bg-rose-500/15 hover:bg-rose-500/25 text-rose-500 flex items-center justify-center flex-none transition-colors border-0 cursor-pointer"
               aria-label={t('Delete {0}', routine.name)}
               onClick={(e) => {
                 e.stopPropagation()
@@ -195,20 +189,20 @@ export default function RoutineCard({
             </button>
           )}
 
-          <div className={`card-icon-squircle ${squircleTone} w-11 h-11 rounded-2xl flex items-center justify-center text-lg shrink-0 shadow-md ring-4 ring-black/[0.03] dark:ring-white/[0.05] ${iconGradientClass}`}>
+          <div className={`card-icon-squircle ${squircleTone} w-10 h-10 rounded-xl flex items-center justify-center text-base shrink-0 shadow-xs ${iconGradientClass}`}>
             <Icon name={displayIcon} />
           </div>
 
           <div className="min-w-0 flex-1">
             <button
               type="button"
-              className="tt block w-full cursor-pointer rounded-sm text-start text-sm font-extrabold leading-snug text-[var(--label-1)] [overflow-wrap:anywhere] focus-visible:outline-2 focus-visible:outline-offset-2 sm:text-base"
+              className="tt block w-full cursor-pointer rounded-sm text-start text-sm font-extrabold leading-snug text-[var(--label-1)] [overflow-wrap:anywhere] focus-visible:outline-2 focus-visible:outline-offset-2 sm:text-[15px]"
               onClick={() => nav('/plan/r/' + routine.id)}
             >
               {trRoutineName(routine.name)}
             </button>
-            <div className="ss mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-[var(--label-2)]">
-              <span>
+            <div className="ss mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] text-[var(--label-2)]">
+              <span className="font-semibold">
                 {isCardio
                   ? (isFa ? 'هوازی' : 'Cardio')
                   : isWarmup
@@ -216,49 +210,35 @@ export default function RoutineCard({
                     : (isFa ? 'تمرین قدرتی' : 'Strength')}
               </span>
               {days.length > 0 && (
-                <span className="inline-flex items-center gap-1">
+                <span className="inline-flex items-center gap-1 text-[var(--label-2)]">
+                  <span aria-hidden="true">·</span>
                   <Icon name="calendar" size={11} />
                   {days.join(isFa ? '، ' : ', ')}
                 </span>
               )}
+              <span className="inline-flex items-center gap-1 text-[var(--label-3)]">
+                <span aria-hidden="true">·</span>
+                <strong className="font-bold tabular-nums text-[var(--label-1)]">{isFa ? toPersianDigits(exCountNum) : exCountNum}</strong>
+                {isFa ? 'حرکت' : 'exercises'}
+                {!isCardio && !isWarmup && (
+                  <>
+                    <span aria-hidden="true">·</span>
+                    <strong className="font-bold tabular-nums text-[var(--label-1)]">{isFa ? toPersianDigits(setsCount) : setsCount}</strong>
+                    {isFa ? 'ست' : 'sets'}
+                  </>
+                )}
+              </span>
             </div>
           </div>
 
           {edit && (
             <button
               type="button"
-              className="grid size-11 shrink-0 cursor-grab place-items-center rounded-lg text-[var(--label-2)] active:cursor-grabbing focus-visible:outline-2"
+              className="grid size-10 shrink-0 cursor-grab place-items-center rounded-lg text-[var(--label-2)] active:cursor-grabbing focus-visible:outline-2"
               aria-label={t('Move {0}', routine.name)}
               data-reorder-handle
             >
               <Icon name="chevronsUpDown" size={18} />
-            </button>
-          )}
-        </div>
-
-        <div className="flex flex-wrap items-center justify-between gap-x-2 rounded-xl bg-[var(--surface-2)] px-2.5">
-          <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 py-2 text-xs text-[var(--label-2)]">
-            <span>
-              <strong className="text-sm tabular-nums text-[var(--label)]">{isFa ? toPersianDigits(exCountNum) : exCountNum}</strong>
-              {' '}{isFa ? 'حرکت' : 'exercises'}
-            </span>
-            {!isCardio && !isWarmup && (
-              <span>
-                <span className="me-2" aria-hidden="true">·</span>
-                <strong className="text-sm tabular-nums text-[var(--label)]">{isFa ? toPersianDigits(setsCount) : setsCount}</strong>
-                {' '}{isFa ? 'ست' : 'sets'}
-              </span>
-            )}
-          </div>
-          {!edit && (
-            <button
-              type="button"
-              aria-expanded={drawerOpen}
-              className="inline-flex min-h-11 cursor-pointer items-center gap-1 rounded-lg px-1 text-xs font-bold text-blue-700 hover:underline focus-visible:outline-2 dark:text-blue-300"
-              onClick={() => setDrawerOpen(value => !value)}
-            >
-              {drawerOpen ? (isFa ? 'بستن حرکات' : 'Hide exercises') : (isFa ? 'مشاهدهٔ حرکات' : 'View exercises')}
-              <Icon name="chevronDown" size={12} className={drawerOpen ? 'rotate-180' : ''} />
             </button>
           )}
         </div>
@@ -269,13 +249,13 @@ export default function RoutineCard({
             {muscles.map((m) => (
               <span
                 key={m}
-                className="inline-flex items-center px-2.5 py-0.5 rounded-lg text-[11px] font-bold bg-slate-100 dark:bg-slate-800 text-[var(--label)] border border-black/5 dark:border-white/10 shadow-2xs"
+                className="inline-flex items-center px-2 py-0.5 rounded-lg text-[11px] font-semibold bg-[var(--surface-2)] text-[var(--label-2)] border border-[var(--sep)]"
               >
                 {t(m)}
               </span>
             ))}
             {hasCardioAddon && (
-              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg text-[11px] font-bold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[11px] font-semibold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
                 <Icon name="figureRun" style={{ fontSize: 11 }} />
                 <span>{isFa ? '+ هوازی' : '+ Cardio'}</span>
               </span>
@@ -299,39 +279,36 @@ export default function RoutineCard({
         </AnimatePresence>
 
         {/* Card Action Footer */}
-        <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 pt-2 border-t border-[var(--sep)]">
-          <button
-            type="button"
-            className={`inline-flex min-h-11 items-center justify-center gap-1.5 px-3 rounded-xl text-xs sm:text-[13px] font-black text-white active:scale-95 transition-all shadow-sm border-0 cursor-pointer ${
-              isCardio
-                ? 'bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 shadow-emerald-500/25'
-                : isWarmup
-                ? 'bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-500 hover:to-orange-500 shadow-amber-500/25'
-                : 'bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 shadow-blue-500/25'
-            }`}
-            onClick={handleStartWorkout}
-          >
-            <Icon name="play" style={{ fontSize: 12 }} />
-            <span>{isFa ? 'شروع تمرین' : t('Start')}</span>
-          </button>
-
-          <div className="flex items-center gap-1.5">
+        <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[var(--sep)]">
+          {!edit ? (
             <button
               type="button"
-              className="inline-flex min-h-11 items-center gap-1 px-2 rounded-xl text-xs font-bold text-[var(--label-2)] hover:text-[var(--label)] hover:bg-black/5 dark:hover:bg-white/5 active:scale-95 transition-all border-0 bg-transparent cursor-pointer"
+              aria-expanded={drawerOpen}
+              className="inline-flex min-h-9 cursor-pointer items-center gap-1 rounded-xl px-2 text-xs font-bold text-blue-600 hover:bg-blue-500/10 dark:text-blue-400 transition-colors border-0 bg-transparent"
+              onClick={() => setDrawerOpen(value => !value)}
+            >
+              <span>{drawerOpen ? (isFa ? 'بستن' : 'Hide') : (isFa ? 'مشاهدهٔ حرکات' : 'Exercises')}</span>
+              <Icon name="chevronDown" size={11} className={drawerOpen ? 'rotate-180 transition-transform' : 'transition-transform'} />
+            </button>
+          ) : <span />}
+
+          <div className="flex items-center gap-0.5">
+            <button
+              type="button"
+              className="inline-flex min-h-9 items-center gap-1 px-2 rounded-xl text-xs font-semibold text-[var(--label-2)] hover:text-[var(--label-1)] hover:bg-[var(--surface-2)] active:scale-95 transition-all border-0 bg-transparent cursor-pointer"
               onClick={() => onDuplicate(routine)}
               title={isFa ? 'کپی روتین' : t('Copy')}
             >
-              <Icon name="copy" style={{ fontSize: 13 }} />
+              <Icon name="copy" style={{ fontSize: 12 }} />
               <span>{isFa ? 'کپی' : t('Copy')}</span>
             </button>
             <button
               type="button"
-              className="inline-flex min-h-11 items-center gap-1 px-2 rounded-xl text-xs font-bold text-[var(--label-2)] hover:text-[var(--label)] hover:bg-black/5 dark:hover:bg-white/5 active:scale-95 transition-all border-0 bg-transparent cursor-pointer"
+              className="inline-flex min-h-9 items-center gap-1 px-2 rounded-xl text-xs font-semibold text-[var(--label-2)] hover:text-[var(--label-1)] hover:bg-[var(--surface-2)] active:scale-95 transition-all border-0 bg-transparent cursor-pointer"
               onClick={() => nav('/plan/r/' + routine.id)}
               title={isFa ? 'ویرایش روتین' : t('Edit')}
             >
-              <Icon name="gear" style={{ fontSize: 13 }} />
+              <Icon name="gear" style={{ fontSize: 12 }} />
               <span>{isFa ? 'ویرایش' : t('Edit')}</span>
             </button>
           </div>

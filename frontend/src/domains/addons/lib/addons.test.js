@@ -86,6 +86,9 @@ describe('Addon Store State Machine (addon-store)', () => {
     expect(isAddonActive(S, 'protein_nutrition')).toBe(true)
     expect(isAddonActive(S, 'structural_balance')).toBe(false)
     expect(isAddonActive(S, 'fasting_protocol')).toBe(false)
+    expect(isAddonActive(S, 'daily_journal')).toBe(false)
+    expect(isAddonActive(S, 'progress_photos')).toBe(false)
+    expect(isAddonActive(S, 'gym_membership')).toBe(false)
     expect(addonStatusOf(S, 'structural_balance')).toBe(ADDON_STATUS.removed)
   })
 
@@ -141,8 +144,8 @@ describe('Addon Store State Machine (addon-store)', () => {
       },
     }
     const count = activeAddonsCount(S)
-    // 3 active explicitly in S.addons + 12 default-enabled addons not overridden = 15
-    expect(count).toBe(15)
+    // 3 active explicitly in S.addons + 10 default-enabled addons not overridden = 13
+    expect(count).toBe(13)
   })
 
   describe('canAccessAddon & getRequiredTierForAddon', () => {

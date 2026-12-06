@@ -77,29 +77,23 @@ export default function ChallengeProgramPreview({ challenge, accent, onJoinDay }
       className="relative overflow-hidden rounded-[24px] border border-[var(--border)] bg-[var(--surface)] p-4 shadow-[0_4px_20px_-2px_rgba(0,0,0,0.04),0_2px_6px_-1px_rgba(0,0,0,0.02)]"
     >
       {/* Header */}
-      <div className="mb-3 flex items-center justify-between gap-2">
-        <div className="flex items-center gap-2.5">
-          <span
-            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[14px]"
-            style={{ backgroundColor: `${accent}18`, color: accent }}
-          >
-            <Icon name="dumbbell" style={{ fontSize: 17 }} />
-          </span>
-          <div>
-            <h2 className="m-0 text-[15px] font-black leading-snug text-[var(--label)]">
-              پیش‌نمایش برنامه تمرینی
-            </h2>
-            <p className="m-0 mt-0.5 text-[11px] font-medium text-[var(--label-3)]">
-              {current.isCoachAuthored
-                ? `برنامه اختصاصی مربی · چرخه ${fa(days.length)} روزه`
-                : 'نمونه هفته اول · حرکات هر روز قابل ویرایش است'}
-            </p>
-          </div>
-        </div>
-        <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[var(--surface-sunken)] px-2.5 py-1 text-[10.5px] font-bold text-[var(--label-2)]">
-          <span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: accent }} />
-          <span>{fa(days.length)} روز نمونه</span>
+      <div className="mb-3 flex items-center gap-2.5">
+        <span
+          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[12px]"
+          style={{ backgroundColor: `${accent}18`, color: accent }}
+        >
+          <Icon name="dumbbell" style={{ fontSize: 16 }} />
         </span>
+        <div className="min-w-0">
+          <h2 className="m-0 text-[15px] font-black leading-snug text-[var(--label)]">
+            پیش‌نمایش برنامه تمرینی
+          </h2>
+          <p className="m-0 mt-0.5 truncate text-[11px] font-medium text-[var(--label-3)]">
+            {current.isCoachAuthored
+              ? `چرخه ${fa(days.length)} روزه مربی`
+              : 'نمونه هفته اول · قابل ویرایش'}
+          </p>
+        </div>
       </div>
 
       {/* Accessible single-row scrollable day tablist */}

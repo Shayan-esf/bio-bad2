@@ -171,7 +171,7 @@ export default function PlanPromoSlider({
   return (
     <section
       aria-label={label}
-      className={`relative w-full touch-pan-y overflow-hidden rounded-2xl text-white shadow-md sm:rounded-3xl ${className}`}
+      className={`relative w-full touch-pan-y overflow-hidden rounded-2xl bg-slate-900 text-white shadow-md sm:rounded-3xl ${className}`}
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => setIsPaused(false)}
       onFocusCapture={() => setIsPaused(true)}
@@ -190,12 +190,12 @@ export default function PlanPromoSlider({
         className={`absolute inset-0 bg-gradient-to-r ${gradTheme.bg} transition-colors duration-500`}
       />
 
-      <div className="pointer-events-none absolute inset-0 bg-black/30" aria-hidden="true" />
+      <div className="pointer-events-none absolute inset-0 bg-black/25" aria-hidden="true" />
       <div className="pointer-events-none absolute -bottom-4 end-2 -rotate-12 text-white/[0.07]" aria-hidden="true">
         <Icon name={currentSlide.icon || 'dumbbell'} size={88} />
       </div>
 
-      <div className="relative z-10 flex min-h-[132px] flex-col gap-2.5 p-3.5 sm:min-h-[144px] sm:px-5 sm:py-4">
+      <div className="relative z-10 flex min-h-[132px] flex-col gap-2.5 bg-gradient-to-b from-white/[0.06] to-black/20 px-3.5 pb-3.5 pt-2 sm:min-h-[144px] sm:px-5 sm:pb-4">
         {isAdmin && manageLink && (
           <button
             type="button"

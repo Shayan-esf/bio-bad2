@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Carousel, BlogCard, BlogSectionHeader, Icon } from '@shared/ui/index'
 import { useCategoryArticles } from '../../today/useCategoryArticles.jsx'
+import { useArticlesAccess } from '@domains/articles/index.js'
 
 const CAFFEINE_EDUCATIONAL_POSTS = [
   {
@@ -145,9 +146,12 @@ const CAFFEINE_EDUCATIONAL_POSTS = [
 ]
 
 export default function CaffeineBlogCard() {
+  const canViewArticles = useArticlesAccess()
   const [viewMode, setViewMode] = useState('carousel')
   const [selectedPostIndex, setSelectedPostIndex] = useState(0)
-  const { posts } = useCategoryArticles('caffeine', CAFFEINE_EDUCATIONAL_POSTS)
+  const { posts } = useCategoryArticles('caffeine', CAFFEINE_EDUCATIONAL_POSTS, { enabled: canViewArticles })
+
+  if (!canViewArticles) return null
 
   const activePost = posts[selectedPostIndex] || posts[0]
 

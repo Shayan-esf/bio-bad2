@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react'
+import { useState } from 'react'
 import { uid, trRoutineName, exCount } from '@shared/lib/i18n/format.js'
 import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
@@ -51,8 +51,6 @@ export function undoDeleteRoutine(snap) {
 export default function RoutineManagementSection({ S, update, nav }) {
   const [edit, setEdit] = useState(false)
   const [flash, setFlash] = useState(null)
-  const [searchQuery, setSearchQuery] = useState('')
-  const [activeFilter, setActiveFilter] = useState('all')
 
   const swipe = workoutControls(S).swipeSets
   const routines = S.routines || []
@@ -150,47 +148,6 @@ export default function RoutineManagementSection({ S, update, nav }) {
     return inMuscleOrder([...set]).slice(0, 4)
   }
 
-  const isFiltering = Boolean(searchQuery.trim()) || activeFilter !== 'all'
-
-  // Filtered routines based on search & category chip
-  const filteredRoutines = useMemo(() => {
-    return routines.filter(r => {
-      const name = (r.name || '').toLowerCase()
-      // Search matching
-      if (searchQuery.trim()) {
-        const q = searchQuery.toLowerCase().trim()
-        const matchesName = name.includes(q)
-        const matchesEx = (r.ex || []).some(item => {
-          const def = EXIDX[item.id]
-          return def?.name?.toLowerCase().includes(q) || item.name?.toLowerCase().includes(q)
-        })
-        if (!matchesName && !matchesEx) return false
-      }
-
-      // Category chip matching
-      if (activeFilter === 'push') {
-        return name.includes('push') || name.includes('فشاری') || name.includes('chest') || name.includes('سینه')
-      }
-      if (activeFilter === 'pull') {
-        return name.includes('pull') || name.includes('کششی') || name.includes('back') || name.includes('پشت')
-      }
-      if (activeFilter === 'legs') {
-        return name.includes('leg') || name.includes('پا') || name.includes('squat') || name.includes('اسکوات')
-      }
-      if (activeFilter === 'cardio') {
-        return r.type === 'cardio' || r.category === 'cardio' || /هوازی|cardio|دویدن|running|تردمیل|treadmill|دوچرخه|cycling|hiit/i.test(name) || (r.ex || []).some(x => EXIDX[x.id]?.cat === 'cardio' || EXIDX[x.id]?.bp === 'cardio')
-      }
-      if (activeFilter === 'warmup') {
-        return r.type === 'warmup' || r.category === 'warmup' || /گرم کردن|warmup|warm-up|موبیلیتی|mobility|کشش|stretching/i.test(name) || ((r.ex || []).length > 0 && (r.ex || []).every(x => ['mobility', 'stretching', 'yoga', 'rehab'].includes(EXIDX[x.id]?.cat)))
-      }
-      if (activeFilter === 'core') {
-        return name.includes('abs') || name.includes('شکم') || name.includes('core')
-      }
-
-      return true
-    })
-  }, [routines, searchQuery, activeFilter])
-
   const handleCreateRoutine = () => {
     menuSheet({
       title: isFa ? 'افزودن روتین تمرینی' : t('Add Routine'),
@@ -236,102 +193,42 @@ export default function RoutineManagementSection({ S, update, nav }) {
   }
 
   return (
-    <div className="flex flex-col gap-4">
-      <div className="flex min-w-0 flex-col gap-2">
-        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
-          <h3 className="m-0 text-sm font-extrabold text-[var(--label)]">
-            {isFa ? `${toPersianDigits(routines.length)} روتین` : `${routines.length} ${t('routines')}`}
-          </h3>
+    <div className="flex flex-col gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-2 px-0.5">
+        <h3 className="m-0 text-sm font-extrabold text-[var(--label-1)]">
+          {isFa ? `${toPersianDigits(routines.length)} روتین` : `${routines.length} ${t('routines')}`}
+        </h3>
 
-          <div className="flex items-center gap-1">
-            {(routines.length > 1 || edit) && (
-              <button
-                type="button"
-                aria-pressed={edit}
-                onClick={() => setEdit(value => !value)}
-                className="inline-flex min-h-11 cursor-pointer items-center gap-1 rounded-xl px-2 text-xs font-semibold text-[var(--label-2)] hover:bg-[var(--surface-2)] focus-visible:outline-2 focus-visible:outline-offset-2"
-              >
-                <Icon name={edit ? 'check' : 'chevronsUpDown'} size={14} />
-                {edit ? (isFa ? 'اتمام ویرایش' : t('Done')) : (isFa ? 'ویرایش ترتیب' : t('Edit'))}
-              </button>
-            )}
-            {!edit && routines.length > 0 && (
-              <button
-                type="button"
-                onClick={handleCreateRoutine}
-                className="inline-flex min-h-11 cursor-pointer items-center gap-1 rounded-xl bg-[var(--primary-action)] px-3 text-xs font-bold text-[var(--on-primary)] hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2"
-              >
-                <Icon name="plus" size={14} />
-                {isFa ? 'روتین جدید' : t('New routine')}
-              </button>
-            )}
-          </div>
+        <div className="flex items-center gap-1.5">
+          {(routines.length > 1 || edit) && (
+            <button
+              type="button"
+              aria-pressed={edit}
+              onClick={() => setEdit(value => !value)}
+              className="inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-xl border border-[var(--sep)] bg-[var(--surface)] px-2.5 text-xs font-bold text-[var(--label-2)] hover:bg-[var(--surface-2)] focus-visible:outline-2 focus-visible:outline-offset-2"
+            >
+              <Icon name={edit ? 'check' : 'chevronsUpDown'} size={13} />
+              {edit ? (isFa ? 'اتمام ویرایش' : t('Done')) : (isFa ? 'ویرایش ترتیب' : t('Edit'))}
+            </button>
+          )}
+          {!edit && routines.length > 0 && (
+            <button
+              type="button"
+              onClick={handleCreateRoutine}
+              className="inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-xl bg-[var(--primary-action)] px-3 text-xs font-bold text-[var(--on-primary)] hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2"
+            >
+              <Icon name="plus" size={13} />
+              {isFa ? 'روتین جدید' : t('New routine')}
+            </button>
+          )}
         </div>
-
-        {edit && (
-          <p className="m-0 text-xs leading-relaxed text-[var(--label-2)]">
-            {isFa ? 'دستگیرهٔ کنار هر روتین را بکشید تا ترتیب عوض شود.' : 'Drag a routine by its handle to change its order.'}
-          </p>
-        )}
-
-        {!edit && (routines.length > 2 || (routines.length > 0 && isFiltering)) && (
-          <div className="flex flex-col gap-2">
-            <div className="relative flex items-center w-full">
-              <span className="absolute start-3 top-1/2 -translate-y-1/2 text-[var(--label-3)] pointer-events-none flex items-center">
-                <Icon name="magnifier" style={{ fontSize: 14 }} />
-              </span>
-              <input
-                type="search"
-                aria-label={isFa ? 'جستجوی روتین‌ها' : t('Search routines')}
-                value={searchQuery}
-                onChange={e => setSearchQuery(e.target.value)}
-                placeholder={isFa ? 'جستجو در نام روتین یا حرکات…' : t('Search routines or exercises...')}
-                className="w-full min-h-11 ps-9 pe-12 [&::-webkit-search-cancel-button]:hidden rounded-xl bg-[var(--surface-2)] border border-black/8 dark:border-white/8 text-xs font-medium text-[var(--label)] placeholder:text-[var(--label-3)] focus:outline-none focus:ring-2 focus:ring-blue-500/30 transition-all"
-              />
-              {searchQuery && (
-                <button
-                  type="button"
-                  className="absolute end-0 top-1/2 size-11 -translate-y-1/2 text-[var(--label-3)] hover:text-[var(--label)] bg-transparent border-0 cursor-pointer flex items-center justify-center rounded-full"
-                  onClick={() => setSearchQuery('')}
-                  aria-label={t('Clear')}
-                >
-                  <Icon name="xmark" style={{ fontSize: 12 }} />
-                </button>
-              )}
-            </div>
-
-            {/* Clean Category Chips (Zero Emojis) */}
-            <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1">
-              {[
-                { id: 'all', label: isFa ? 'همه' : t('All') },
-                { id: 'push', label: isFa ? 'فشاری' : 'Push' },
-                { id: 'pull', label: isFa ? 'کششی' : 'Pull' },
-                { id: 'legs', label: isFa ? 'پا' : 'Legs' },
-                { id: 'cardio', label: isFa ? 'هوازی' : 'Cardio' },
-                { id: 'warmup', label: isFa ? 'گرم کردن' : 'Warm-up' },
-                { id: 'core', label: isFa ? 'شکم' : 'Core' },
-              ].map(chip => {
-                const active = activeFilter === chip.id
-                return (
-                  <button
-                    key={chip.id}
-                    type="button"
-                    aria-pressed={active}
-                    onClick={() => setActiveFilter(chip.id)}
-                    className={`min-h-9 rounded-full px-3 text-xs font-semibold whitespace-nowrap border cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 ${
-                      active
-                        ? 'bg-black text-white dark:bg-white dark:text-black border-black dark:border-white shadow-2xs'
-                        : 'bg-[var(--surface-2)] text-[var(--label-2)] hover:text-[var(--label)] hover:bg-[var(--surface-3)] border-black/8 dark:border-white/8'
-                    }`}
-                  >
-                    {chip.label}
-                  </button>
-                )
-              })}
-            </div>
-          </div>
-        )}
       </div>
+
+      {edit && (
+        <p className="m-0 px-0.5 text-xs leading-relaxed text-[var(--label-2)]">
+          {isFa ? 'دستگیرهٔ کنار هر روتین را بکشید تا ترتیب عوض شود.' : 'Drag a routine by its handle to change its order.'}
+        </p>
+      )}
 
       {/* Empty State */}
       {routines.length === 0 && (
@@ -376,27 +273,9 @@ export default function RoutineManagementSection({ S, update, nav }) {
         </div>
       )}
 
-      {!edit && routines.length > 0 && isFiltering && filteredRoutines.length === 0 && (
-        <div className="rounded-xl bg-[var(--surface-2)] px-3 py-2 text-center">
-          <p className="m-0 text-xs text-[var(--label-2)]">
-            {isFa ? 'روتینی با این جستجو یا فیلتر پیدا نشد.' : 'No routines match this search or filter.'}
-          </p>
-          <button
-            type="button"
-            onClick={() => {
-              setSearchQuery('')
-              setActiveFilter('all')
-            }}
-            className="min-h-11 cursor-pointer rounded-lg px-2 text-xs font-bold text-[var(--label)] underline underline-offset-4 focus-visible:outline-2"
-          >
-            {isFa ? 'نمایش همهٔ روتین‌ها' : 'Show all routines'}
-          </button>
-        </div>
-      )}
-
       {/* Routine Cards List - has .plan-routines container for test compatibility */}
       <div className="plan-routines flex flex-col gap-3" ref={reorder.listRef}>
-        {(edit || !isFiltering ? routines : filteredRoutines).map((r, i) => {
+        {routines.map((r, i) => {
           const days = daysOf(r.id)
           const muscles = routineMuscles(r)
           const color = squircleColor(r)

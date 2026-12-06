@@ -49,6 +49,7 @@ import { CoachPrescriptionBanner } from './diet/CoachPrescriptionBanner.jsx'
 import { WeeklyIntelligenceCard } from './diet/WeeklyIntelligenceCard.jsx'
 import { WeekDayStrip } from './diet/WeekDayStrip.jsx'
 import { DayDetailCard } from './diet/DayDetailCard.jsx'
+import { DayMealsCard } from './diet/DayMealsCard.jsx'
 import DietPresetsBottomSheet from './diet/DietPresetsBottomSheet.jsx'
 import DietConfirmSheet from './diet/DietConfirmSheet.jsx'
 import DietFoodSwapSheet from './diet/DietFoodSwapSheet.jsx'
@@ -579,29 +580,37 @@ export default function DietPlanView() {
 
               {/* Active Day Detailed Container */}
               {activeDayRegimen && (
-                <DayDetailCard
-                  activeDayRegimen={activeDayRegimen}
-                  activeDayTotals={activeDayTotals}
-                  todayCalorieLogs={todayCalorieLogs}
-                  todayActualNutrition={todayActualNutrition}
-                  selectedDayIdx={selectedDayIdx}
-                  currentDayIdx={currentDayIdx}
-                  isEditingCeiling={isEditingCeiling}
-                  tempCeilingInput={tempCeilingInput}
-                  onTempCeilingChange={setTempCeilingInput}
-                  onStartCeilingEdit={() => {
-                    setTempCeilingInput(String(activeDayRegimen.targetKcal || 2000))
-                    setIsEditingCeiling(true)
-                  }}
-                  onCancelCeiling={() => setIsEditingCeiling(false)}
-                  onSaveCeiling={handleUpdateCalorieCeiling}
-                  onEditDay={() => setEditingDayIdx(selectedDayIdx)}
-                  onOpenCopyDay={() => setIsCopyDayOpen(true)}
-                  onOpenSwap={(slotKey, itemIndex, item) => setSwapTarget({ slotKey, itemIndex, item })}
-                  onSyncGoals={handleSyncSelectedDayGoals}
-                  onLogMeals={handleLogSelectedDayMeals}
-                  onLogSingleMeal={handleLogSingleMeal}
-                />
+                <>
+                  <DayDetailCard
+                    activeDayRegimen={activeDayRegimen}
+                    activeDayTotals={activeDayTotals}
+                    todayActualNutrition={todayActualNutrition}
+                    selectedDayIdx={selectedDayIdx}
+                    currentDayIdx={currentDayIdx}
+                    isEditingCeiling={isEditingCeiling}
+                    tempCeilingInput={tempCeilingInput}
+                    onTempCeilingChange={setTempCeilingInput}
+                    onStartCeilingEdit={() => {
+                      setTempCeilingInput(String(activeDayRegimen.targetKcal || 2000))
+                      setIsEditingCeiling(true)
+                    }}
+                    onCancelCeiling={() => setIsEditingCeiling(false)}
+                    onSaveCeiling={handleUpdateCalorieCeiling}
+                    onEditDay={() => setEditingDayIdx(selectedDayIdx)}
+                    onOpenCopyDay={() => setIsCopyDayOpen(true)}
+                    onSyncGoals={handleSyncSelectedDayGoals}
+                    onLogMeals={handleLogSelectedDayMeals}
+                  />
+
+                  <DayMealsCard
+                    activeDayRegimen={activeDayRegimen}
+                    todayCalorieLogs={todayCalorieLogs}
+                    isToday={selectedDayIdx === currentDayIdx}
+                    onEditDay={() => setEditingDayIdx(selectedDayIdx)}
+                    onOpenSwap={(slotKey, itemIndex, item) => setSwapTarget({ slotKey, itemIndex, item })}
+                    onLogSingleMeal={handleLogSingleMeal}
+                  />
+                </>
               )}
 
               {/* Weekly Intelligence & Sync Card */}

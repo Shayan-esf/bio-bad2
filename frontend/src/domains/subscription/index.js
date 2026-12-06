@@ -16,6 +16,7 @@ export {
   accountAgeMs,
   isNewAccountWithinDays,
   effectiveSubscription,
+  hasPlusOrProSubscription,
 } from './lib/subscription.js'
 
 export { default as SubscriptionGem } from './components/SubscriptionGem.jsx'

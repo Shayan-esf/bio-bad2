@@ -9,8 +9,54 @@ import RoutinePreviewDrawer from '../../components/RoutinePreviewDrawer.jsx'
 import { useStore } from '@store/core/useStore.js'
 import { setsDone, workoutDay } from '@domains/workout/lib/history/history.js'
 import { findRoutineSubstitution, workoutMatchesRoutine } from '@domains/today/features/week-strip/lib/routine-substitution.js'
+import { buildRoutineExercises, estimateWorkoutMinutes } from '@domains/today/features/workout-hero/lib/hero-plan.js'
 
-export const dayRow = (d, rs, { S, checkCardio, checkWarmup, expandedDays, handlePointerDown, handlePointerMove, handlePointerUp, isFa, isLongPressRef, nav, routineMuscles, squircleColor, toggleDay }) => {
+const DAY_STATUS_STYLES = {
+  substituted: {
+    glow: 'rgba(168, 85, 247, 0.24)',
+    gradient: 'from-purple-500/[0.11] via-indigo-500/[0.04] to-transparent',
+    border: 'border-[var(--sep)] shadow-2xs hover:border-[var(--sep-op)]',
+    icon: 'bg-gradient-to-br from-purple-600 to-indigo-600 text-white shadow-purple-500/20',
+  },
+  completed: {
+    glow: 'rgba(16, 185, 129, 0.24)',
+    gradient: 'from-emerald-500/[0.11] via-teal-500/[0.04] to-transparent',
+    border: 'border-[var(--sep)] shadow-2xs hover:border-[var(--sep-op)]',
+    icon: 'bg-gradient-to-br from-emerald-500 to-teal-600 text-white shadow-emerald-500/20',
+  },
+  bonus: {
+    glow: 'rgba(6, 182, 212, 0.24)',
+    gradient: 'from-cyan-500/[0.11] via-sky-500/[0.04] to-transparent',
+    border: 'border-[var(--sep)] shadow-2xs hover:border-[var(--sep-op)]',
+    icon: 'bg-gradient-to-br from-cyan-500 to-sky-600 text-white shadow-cyan-500/20',
+  },
+  missed: {
+    glow: 'rgba(244, 63, 94, 0.22)',
+    gradient: 'from-rose-500/[0.10] via-red-500/[0.03] to-transparent',
+    border: 'border-[var(--sep)] shadow-2xs hover:border-[var(--sep-op)]',
+    icon: 'bg-gradient-to-br from-rose-500 to-red-600 text-white shadow-rose-500/20',
+  },
+  today: {
+    glow: 'rgba(245, 158, 11, 0.24)',
+    gradient: 'from-amber-500/[0.11] via-orange-500/[0.04] to-transparent',
+    border: 'border-[var(--sep)] shadow-2xs hover:border-[var(--sep-op)]',
+    icon: 'bg-gradient-to-br from-amber-500 to-orange-600 text-white shadow-amber-500/20',
+  },
+  upcoming: {
+    glow: 'rgba(59, 130, 246, 0.20)',
+    gradient: 'from-blue-500/[0.09] via-indigo-500/[0.03] to-transparent',
+    border: 'border-[var(--sep)] shadow-2xs hover:border-[var(--sep-op)]',
+    icon: 'bg-gradient-to-br from-blue-500 to-indigo-600 text-white shadow-blue-500/20',
+  },
+  rest: {
+    glow: 'rgba(100, 116, 139, 0.14)',
+    gradient: 'from-slate-500/[0.06] via-slate-500/[0.02] to-transparent',
+    border: 'border-[var(--sep)] border-dashed opacity-85 hover:opacity-100',
+    icon: 'bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 border border-slate-200/60 dark:border-white/10',
+  },
+}
+
+export const dayRow = (d, rs, { S, checkCardio, checkWarmup, expandedDays, handlePointerDown, handlePointerMove, handlePointerUp, isFa, isLongPressRef, nav, routineMuscles, toggleDay }) => {
     const st = S || useStore.getState?.()?.S
     const ws = isFa && st?.weekStart !== 0 ? SATURDAY : weekStartOf(st)
     const currentWeekStart = startOfWeek(todayISO(), ws)
@@ -88,36 +134,39 @@ export const dayRow = (d, rs, { S, checkCardio, checkWarmup, expandedDays, handl
     const isCardio = checkCardio(primaryRoutine)
     const isWarmup = checkWarmup(primaryRoutine)
 
+    const today = todayISO()
+    const isToday = dayIso === today
+    const isPast = dayIso < today
+    const isPlanned = !!(rs && rs.length > 0)
     const isCompleted = !!completedWorkout
-    const isCovered = isCompleted || !!substitutionAsTarget
-    const color = isCardio ? 'mint' : isWarmup ? 'peach' : (primaryRoutine ? squircleColor(primaryRoutine) : 'slate')
+    const isSubstituted = Boolean(substitutionAsPerformer || substitutionAsTarget)
+    const isBonus = isCompleted && !isPlanned && !substitutionAsPerformer
+    const isMissed = !isCompleted && !substitutionAsTarget && isPlanned && isPast
 
-    const glowStyle = isCovered
-      ? (substitutionAsTarget ? 'var(--glow-sleep, #f3e8ff)' : 'var(--glow-activity, #dcfce7)')
-      : hasWorkout
-      ? (isCardio
-          ? 'var(--glow-activity, #dcfce7)'
-          : isWarmup
-          ? 'var(--glow-energy, #ffedd5)'
-          : {
-              blue: 'var(--glow-stress, #e0f2fe)',
-              peach: 'var(--glow-energy, #ffedd5)',
-              mint: 'var(--glow-activity, #dcfce7)',
-              purple: 'var(--glow-sleep, #f3e8ff)',
-            }[color] || 'var(--glow-sleep, #f3e8ff)')
-      : 'var(--glow-sleep, #f3e8ff)'
+    const dayStatus = isSubstituted
+      ? 'substituted'
+      : isBonus
+      ? 'bonus'
+      : isCompleted
+      ? 'completed'
+      : isMissed
+      ? 'missed'
+      : isToday && isPlanned
+      ? 'today'
+      : isPlanned
+      ? 'upcoming'
+      : 'rest'
 
-    const cardBorderClass = isCovered
-      ? (substitutionAsTarget
-          ? 'border-purple-500/40 dark:border-purple-400/35 ring-1 ring-purple-500/20 shadow-[0_4px_20px_-4px_rgba(168,85,247,0.12)]'
-          : 'border-emerald-500/40 dark:border-emerald-400/35 ring-1 ring-emerald-500/20 shadow-[0_4px_20px_-4px_rgba(16,185,129,0.12)]')
-      : hasWorkout
-      ? (isCardio
-          ? 'border-emerald-500/35 dark:border-emerald-400/30 ring-1 ring-emerald-500/15 shadow-[0_4px_20px_-4px_rgba(16,185,129,0.08)]'
-          : isWarmup
-          ? 'border-amber-500/35 dark:border-amber-400/30 ring-1 ring-amber-500/15 shadow-[0_4px_20px_-4px_rgba(245,158,11,0.08)]'
-          : 'border-[var(--sep)] shadow-2xs hover:border-[var(--sep-op)]')
-      : 'border-[var(--sep)] border-dashed opacity-85 hover:opacity-100 hover:border-blue-500/30'
+    const statusStyle = DAY_STATUS_STYLES[dayStatus]
+    const glowStyle = statusStyle.glow
+    const surfaceGradientClass = statusStyle.gradient
+
+    const totalExercisesCount = effectiveRs.reduce((sum, r) => sum + (r?.ex?.length || 0), 0)
+    const estimatedMinutes = hasWorkout && totalExercisesCount > 0
+      ? estimateWorkoutMinutes(buildRoutineExercises(effectiveRs, null, st?.restSec))
+      : 0
+
+    const cardBorderClass = statusStyle.border
 
     // Formatted sub-text according to substitution, single vs multiple routines
     let subText = ''
@@ -143,24 +192,13 @@ export const dayRow = (d, rs, { S, checkCardio, checkWarmup, expandedDays, handl
 
     const muscles = primaryRoutine ? routineMuscles(primaryRoutine) : []
 
-    const iconGradientClass = isCompleted
-      ? (substitutionAsPerformer
-          ? 'bg-gradient-to-br from-purple-600 to-indigo-600 text-white shadow-purple-500/20'
-          : 'bg-gradient-to-br from-emerald-500 to-teal-600 text-white shadow-emerald-500/20')
-      : substitutionAsTarget
-      ? 'bg-gradient-to-br from-purple-500 to-indigo-600 text-white shadow-purple-500/20'
-      : hasWorkout
-      ? (isCardio
-          ? 'bg-gradient-to-br from-emerald-500 to-teal-600 text-white shadow-emerald-500/20'
-          : isWarmup
-          ? 'bg-gradient-to-br from-amber-500 to-orange-600 text-white shadow-amber-500/20'
-          : 'bg-gradient-to-br from-blue-500 to-indigo-600 text-white shadow-blue-500/20')
-      : 'bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 border border-slate-200/60 dark:border-white/10'
+    const iconGradientClass = statusStyle.icon
 
     return (
       <div
         key={d}
         data-day={d}
+        data-status={dayStatus}
         className={`plan-day relative overflow-hidden py-3 px-3.5 rounded-2xl sm:rounded-3xl bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border transition-all cursor-pointer flex flex-col gap-2.5 ${cardBorderClass} hover:shadow-md active:scale-[0.99]`}
         aria-label={t(DAYN[d])}
         role="button"
@@ -193,20 +231,12 @@ export const dayRow = (d, rs, { S, checkCardio, checkWarmup, expandedDays, handl
       >
         {/* Corner Ambient Glow */}
         <div
-          className="pointer-events-none absolute -top-10 -right-10 w-36 h-36 rounded-full blur-2xl opacity-35 dark:opacity-20 transition-opacity"
+          className="pointer-events-none absolute -top-10 -end-10 w-40 h-40 rounded-full blur-2xl opacity-55 dark:opacity-35 transition-opacity"
           style={{ background: glowStyle }}
         />
 
         {/* Atmospheric Material Gradient Texture */}
-        {isCompleted ? (
-          <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-emerald-500/[0.06] via-teal-500/[0.03] to-transparent" />
-        ) : hasWorkout && isCardio ? (
-          <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-emerald-500/[0.04] via-teal-500/[0.02] to-transparent" />
-        ) : hasWorkout && isWarmup ? (
-          <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-amber-500/[0.04] via-orange-500/[0.02] to-transparent" />
-        ) : !hasWorkout ? (
-          <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-slate-500/[0.025] via-slate-500/[0.015] to-transparent" />
-        ) : null}
+        <div className={`pointer-events-none absolute inset-0 bg-gradient-to-br ${surfaceGradientClass}`} />
 
         <div className="relative flex items-center justify-between gap-2">
           <div className="flex items-start gap-2 min-w-0 flex-1">
@@ -227,6 +257,12 @@ export const dayRow = (d, rs, { S, checkCardio, checkWarmup, expandedDays, handl
                   {t(DAYN[d])}
                 </span>
 
+                {isToday && (
+                  <span className="inline-flex items-center gap-1 text-[10px] font-black text-amber-700 dark:text-amber-300 bg-amber-500/15 px-1.5 sm:px-2 py-0.5 rounded-lg border border-amber-500/25 shrink-0">
+                    <span>{isFa ? 'امروز' : t('Today')}</span>
+                  </span>
+                )}
+
                 {substitutionAsPerformer && (
                   <span className="inline-flex items-center gap-1 text-[10px] font-black text-purple-700 dark:text-purple-300 bg-purple-500/15 px-1.5 sm:px-2 py-0.5 rounded-lg border border-purple-500/25 shrink-0">
                     <Icon name="sparkles" style={{ fontSize: 9.5 }} />
@@ -234,7 +270,14 @@ export const dayRow = (d, rs, { S, checkCardio, checkWarmup, expandedDays, handl
                   </span>
                 )}
 
-                {isCompleted && (
+                {isBonus && (
+                  <span className="inline-flex items-center gap-1 text-[10.5px] font-black text-cyan-700 dark:text-cyan-300 bg-cyan-500/15 px-1.5 sm:px-2 py-0.5 rounded-lg border border-cyan-500/25 shrink-0">
+                    <Icon name="checkCircle" style={{ fontSize: 10.5 }} />
+                    <span>{isFa ? 'خارج از برنامه' : t('Bonus')}</span>
+                  </span>
+                )}
+
+                {isCompleted && !isBonus && (
                   <span className="inline-flex items-center gap-1 text-[10.5px] font-black text-emerald-600 dark:text-emerald-400 bg-emerald-500/15 px-1.5 sm:px-2 py-0.5 rounded-lg border border-emerald-500/25 shrink-0">
                     <Icon name="checkCircle" style={{ fontSize: 10.5 }} />
                     <span>{isFa ? 'تکمیل شد' : t('Completed')}</span>
@@ -248,9 +291,9 @@ export const dayRow = (d, rs, { S, checkCardio, checkWarmup, expandedDays, handl
                   </span>
                 )}
 
-                {!hasWorkout && !isCovered && (
-                  <span className="inline-flex items-center gap-1 text-[11px] font-bold text-slate-600 dark:text-slate-300 bg-slate-500/10 px-2 py-0.5 rounded-lg border border-slate-500/20 shrink-0">
-                    {isFa ? 'استراحت' : t('Rest day')}
+                {isMissed && (
+                  <span className="inline-flex items-center gap-1 text-[10.5px] font-black text-rose-600 dark:text-rose-400 bg-rose-500/15 px-1.5 sm:px-2 py-0.5 rounded-lg border border-rose-500/25 shrink-0">
+                    <span>{isFa ? 'انجام‌نشده' : t('Missed')}</span>
                   </span>
                 )}
               </div>
@@ -299,22 +342,32 @@ export const dayRow = (d, rs, { S, checkCardio, checkWarmup, expandedDays, handl
           </div>
         </div>
 
-        {/* Exercise count sits at the left of the muscle summary row. */}
-        {hasWorkout && ((primaryRoutine?.ex?.length || 0) > 0 || (muscles.length > 0 && !isCardio && !isWarmup)) && (
-          <div className="flex items-center justify-between gap-2 pt-1 border-t border-[var(--sep)]">
-            <div className="hidden sm:flex min-w-0 items-center gap-1.5 flex-wrap">
-              {muscles.map(m => (
-                <span
-                  key={m}
-                  className="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-[var(--surface-2)] text-[var(--label-2)] border border-[var(--sep)]"
-                >
-                  {t(m)}
+        {/* Exercise count on the right (start), estimated workout duration on the left (end). */}
+        {hasWorkout && (totalExercisesCount > 0 || (muscles.length > 0 && !isCardio && !isWarmup)) && (
+          <div className="flex items-center justify-between gap-2 pt-1.5 border-t border-[var(--sep)]">
+            <div className="flex min-w-0 items-center gap-1.5 flex-wrap">
+              {totalExercisesCount > 0 && (
+                <span className="shrink-0 whitespace-nowrap text-[11px] font-bold text-[var(--label-2)]">
+                  {exCount(totalExercisesCount)}
                 </span>
-              ))}
+              )}
+              {muscles.length > 0 && !isCardio && !isWarmup && (
+                <div className="hidden sm:flex min-w-0 items-center gap-1.5 flex-wrap">
+                  {muscles.map(m => (
+                    <span
+                      key={m}
+                      className="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-[var(--surface-2)] text-[var(--label-2)] border border-[var(--sep)]"
+                    >
+                      {t(m)}
+                    </span>
+                  ))}
+                </div>
+              )}
             </div>
-            {effectiveRs.length === 1 && (primaryRoutine?.ex?.length || 0) > 0 && (
-              <span className="ms-auto shrink-0 whitespace-nowrap text-[10px] font-bold text-[var(--label-2)]">
-                {exCount(primaryRoutine.ex.length)}
+            {estimatedMinutes > 0 && (
+              <span className="ms-auto inline-flex items-center gap-1 shrink-0 whitespace-nowrap text-[11px] font-bold text-[var(--label-2)] tabular-nums">
+                <Icon name="clock" style={{ fontSize: 11 }} className="text-[var(--label-3)]" />
+                <span>{isFa ? `~${toPersianDigits(estimatedMinutes)} دقیقه` : `~${estimatedMinutes}m`}</span>
               </span>
             )}
           </div>

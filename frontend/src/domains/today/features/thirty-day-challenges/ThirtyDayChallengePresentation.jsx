@@ -155,23 +155,27 @@ function WeeklyRhythmStrip({ challenge, accent }) {
   const restDays = 7 - activeDays
 
   return (
-    <div className="mt-3.5 border-t border-[var(--border)] pt-3.5">
+    <div className="mt-4 border-t border-[var(--border)] pt-3.5">
       <div className="mb-2 flex items-center justify-between gap-2 text-[11px]">
-        <span className="font-bold text-[var(--label-2)]">ریتم هفتگی تمرین و ریکاوری</span>
-        <span className="font-bold text-[var(--label-3)]">
-          {fa(activeDays)} روز تمرین · {fa(restDays)} روز بازیابی
+        <span className="font-bold text-[var(--label-2)]">ریتم هفتگی</span>
+        <span className="font-semibold text-[var(--label-3)]">
+          {fa(activeDays)} تمرین · {fa(restDays)} استراحت
         </span>
       </div>
       <div className="grid grid-cols-7 gap-1.5">
         {slots.map(slot => (
           <div
             key={slot.day}
-            className="flex flex-col items-center gap-1 rounded-[12px] py-2 text-center"
+            title={slot.rest ? 'استراحت' : 'تمرین'}
+            className="flex flex-col items-center justify-center gap-1.5 rounded-xl py-2"
             style={{
-              backgroundColor: slot.rest ? 'var(--surface-sunken)' : `${accent}16`,
+              backgroundColor: slot.rest ? 'var(--surface-sunken)' : `${accent}14`,
             }}
           >
-            <span className="text-[10px] font-bold text-[var(--label-3)]">
+            <span
+              className="text-[10px] font-bold leading-none"
+              style={{ color: slot.rest ? 'var(--label-3)' : 'var(--label-2)' }}
+            >
               ر{fa(slot.day)}
             </span>
             <span
@@ -180,12 +184,6 @@ function WeeklyRhythmStrip({ challenge, accent }) {
                 backgroundColor: slot.rest ? 'var(--border)' : accent,
               }}
             />
-            <span
-              className="text-[9px] font-black leading-none"
-              style={{ color: slot.rest ? 'var(--label-3)' : accent }}
-            >
-              {slot.rest ? 'استراحت' : 'تمرین'}
-            </span>
           </div>
         ))}
       </div>
@@ -868,76 +866,71 @@ export default function ThirtyDayChallengePresentation({
           {/* Overview & Biometric Commitment Card */}
           <section id="challenge-section-overview" className={CARD_SHELL}>
             <div
-              className="pointer-events-none absolute -top-14 -right-14 h-36 w-36 rounded-full opacity-20 blur-3xl"
+              className="pointer-events-none absolute -top-14 -right-14 h-36 w-36 rounded-full opacity-15 blur-3xl"
               style={{ backgroundColor: accent }}
             />
 
+            {/* 1. Primary: Lead description */}
             {challenge.subtitle && (
-              <p className="relative m-0 mb-4 text-[13px] font-medium leading-[1.65] text-[var(--label-2)]">
+              <p className="relative m-0 mb-4 text-[13.5px] font-medium leading-[1.7] text-[var(--label)]">
                 {challenge.subtitle}
               </p>
             )}
 
-            {/* Hero Metric Lockups */}
-            <div className="relative grid grid-cols-2 gap-2.5">
-              <div className="rounded-[16px] bg-[var(--surface-sunken)] p-3">
-                <div className="flex items-center justify-between text-[11px] font-bold text-[var(--label-3)]">
+            {/* 2. Secondary: Core commitment metrics in one calm unified container */}
+            <div className="relative grid grid-cols-2 divide-x divide-x-reverse divide-[var(--border)] rounded-[18px] bg-[var(--surface-sunken)] py-3">
+              <div className="px-3.5">
+                <div className="flex items-center gap-1.5 text-[11px] font-bold text-[var(--label-3)]">
+                  <Icon name="calendar" style={{ fontSize: 12, color: accent }} />
                   <span>مدت چالش</span>
-                  <Icon name="calendar" style={{ fontSize: 13, color: accent }} />
                 </div>
-                <div className="mt-1.5 flex items-baseline gap-1">
-                  <span className="text-[22px] font-black leading-none text-[var(--label)]">
-                    {fa(durationDays)} روز
-                  </span>
+                <div className="mt-1 text-[21px] font-black leading-tight text-[var(--label)] tabular-nums">
+                  {fa(durationDays)} روز
                 </div>
-                <span className="mt-1 block text-[10.5px] font-medium text-[var(--label-3)]">
-                  مجموعاً {fa(totalSessions)} جلسه · ~{fa(totalHours)} ساعت
+                <span className="mt-0.5 block text-[10.5px] font-medium text-[var(--label-3)]">
+                  {fa(totalSessions)} جلسه · ~{fa(totalHours)} ساعت
                 </span>
               </div>
 
-              <div className="rounded-[16px] bg-[var(--surface-sunken)] p-3">
-                <div className="flex items-center justify-between text-[11px] font-bold text-[var(--label-3)]">
+              <div className="px-3.5">
+                <div className="flex items-center gap-1.5 text-[11px] font-bold text-[var(--label-3)]">
+                  <Icon name="clock" style={{ fontSize: 12, color: accent }} />
                   <span>هر جلسه</span>
-                  <Icon name="clock" style={{ fontSize: 13, color: accent }} />
                 </div>
-                <div className="mt-1.5 flex items-baseline gap-1">
-                  <span className="text-[22px] font-black leading-none text-[var(--label)]">
-                    ~{fa(sessionMinutes)} دقیقه
-                  </span>
+                <div className="mt-1 text-[21px] font-black leading-tight text-[var(--label)] tabular-nums">
+                  ~{fa(sessionMinutes)} دقیقه
                 </div>
-                <span className="mt-1 block text-[10.5px] font-medium text-[var(--label-3)]">
+                <span className="mt-0.5 block text-[10.5px] font-medium text-[var(--label-3)]">
                   {fa(daysPerWeek)} جلسه در هفته
                 </span>
               </div>
             </div>
 
-            {/* Level & Equipment inline metadata */}
-            <div className="relative mt-2.5 flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--surface-sunken)] px-3 py-1 text-[11px] font-bold text-[var(--label-2)]">
+            {/* 3. Tertiary: Quiet inline metadata */}
+            <div className="relative mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 px-0.5 text-[11.5px] font-semibold text-[var(--label-2)]">
+              <span className="inline-flex items-center gap-1.5">
                 <Icon name="gauge" style={{ fontSize: 12, color: accent }} />
                 <span>سطح: {challenge.level || 'همه سطوح'}</span>
               </span>
               {challenge.equipment && (
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--surface-sunken)] px-3 py-1 text-[11px] font-bold text-[var(--label-2)]">
+                <span className="inline-flex items-center gap-1.5">
                   <Icon name="dumbbell" style={{ fontSize: 12, color: accent }} />
                   <span>{challenge.equipment}</span>
                 </span>
               )}
             </div>
 
-            {/* 7-day weekly rhythm visualizer */}
+            {/* 4. Compact 7-day weekly rhythm */}
             <WeeklyRhythmStrip challenge={challenge} accent={accent} />
 
-            {/* Nutrition & Recovery Insight Subcard */}
+            {/* 5. Supporting nutrition note (quiet footer) */}
             {nutritionNote && (
-              <div className="relative mt-3.5 flex items-start gap-2 rounded-[16px] bg-[var(--surface-sunken)] p-3">
-                <span className="mt-0.5 shrink-0 text-[13px] leading-none" style={{ color: accent }} aria-hidden="true">✦</span>
-                <div className="min-w-0">
-                  <span className="block text-[11.5px] font-black text-[var(--label)]">راهنمای تغذیه و ریکاوری</span>
-                  <p className="m-0 mt-0.5 text-[11.5px] font-medium leading-relaxed text-[var(--label-2)]">
-                    {nutritionNote}
-                  </p>
-                </div>
+              <div className="relative mt-3.5 flex items-start gap-2 border-t border-[var(--border)] pt-3">
+                <span className="mt-0.5 shrink-0 text-[12px] leading-none" style={{ color: accent }} aria-hidden="true">✦</span>
+                <p className="m-0 text-[11.5px] font-medium leading-relaxed text-[var(--label-2)]">
+                  <span className="font-bold text-[var(--label)]">تغذیه و ریکاوری: </span>
+                  {nutritionNote}
+                </p>
               </div>
             )}
           </section>
@@ -995,44 +988,51 @@ export default function ThirtyDayChallengePresentation({
           {/* Expected Day-30 Outcome */}
           <section className={CARD_SHELL}>
             <div
-              className="pointer-events-none absolute -top-12 -left-12 h-32 w-32 rounded-full opacity-20 blur-3xl"
+              className="pointer-events-none absolute -top-12 -left-12 h-32 w-32 rounded-full opacity-15 blur-3xl"
               style={{ backgroundColor: accent }}
             />
-            <div className="relative flex items-start gap-3">
+            <div className="relative flex items-center gap-3">
               <span
-                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[14px]"
-                style={{ backgroundColor: `${accent}1f`, color: accent }}
+                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[14px]"
+                style={{ backgroundColor: `${accent}18`, color: accent }}
               >
-                <Icon name={outcome.icon} style={{ fontSize: 20 }} />
+                <Icon name={outcome.icon} style={{ fontSize: 18 }} />
               </span>
-              <div className="min-w-0">
-                <div className="flex flex-wrap items-center gap-1.5">
-                  <span
-                    className="inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-black"
-                    style={{ backgroundColor: `${accent}18`, color: accent }}
-                  >
-                    چشم‌انداز روز {fa(durationDays)}
-                  </span>
-                </div>
-                <h2 className="m-0 mt-1.5 text-[15px] font-black leading-snug text-[var(--label)]">
+              <div className="min-w-0 flex-1">
+                <span
+                  className="block text-[10.5px] font-black leading-none"
+                  style={{ color: accent }}
+                >
+                  چشم‌انداز روز {fa(durationDays)}
+                </span>
+                <h2 className="m-0 mt-1 text-[15px] font-black leading-snug text-[var(--label)]">
                   {outcome.title}
                 </h2>
-                <p className="m-0 mt-1 text-[12px] font-medium leading-relaxed text-[var(--label-2)]">
-                  {outcome.desc}
-                </p>
               </div>
             </div>
-            <div className="relative mt-3 flex flex-wrap gap-1.5">
-              {outcome.chips.map(c => (
-                <span
-                  key={c}
-                  className="inline-flex items-center gap-1 whitespace-nowrap rounded-full bg-[var(--surface-sunken)] px-2.5 py-1 text-[10.5px] font-bold text-[var(--label-2)]"
-                >
-                  <Icon name="check" style={{ fontSize: 10, color: accent }} />
-                  <span>{c}</span>
-                </span>
-              ))}
-            </div>
+
+            <p className="relative m-0 mt-3 text-[12.5px] font-medium leading-[1.7] text-[var(--label-2)]">
+              {outcome.desc}
+            </p>
+
+            {outcome.chips.length > 0 && (
+              <div className="relative mt-3.5 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-[var(--border)] pt-3">
+                {outcome.chips.map(c => (
+                  <span
+                    key={c}
+                    className="inline-flex items-center gap-1.5 text-[11px] font-bold text-[var(--label-2)]"
+                  >
+                    <span
+                      className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full"
+                      style={{ backgroundColor: `${accent}1a`, color: accent }}
+                    >
+                      <Icon name="check" style={{ fontSize: 9 }} />
+                    </span>
+                    <span>{c}</span>
+                  </span>
+                ))}
+              </div>
+            )}
           </section>
 
           {/* Highlights & What You Get */}

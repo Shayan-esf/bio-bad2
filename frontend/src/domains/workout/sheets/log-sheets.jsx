@@ -94,40 +94,42 @@ export function WorkoutRow({ w, onClick }) {
   const dur = durPart(w.end - w.start)[0]
   return (
     <div className="item workout-card-row" {...tappable(onClick)}>
-      <span className="card-icon-squircle mini blue wrow-squircle">
-        <Icon name={glyph || 'dumbbell'} />
-      </span>
-      <div className="grow" style={{ minWidth: 0 }}>
-        {/* Title + date stacked */}
-        <div className="wrow-head">
-          <div className="tt wrow-title" title={w.name}>{w.name}</div>
-          <div className="dim small wrow-date">
-            <Icon name="calendar" style={{ fontSize: 10, opacity: 0.6 }} />
-            {fmtDate(w.d, true)}
+      <div className="wrow-top">
+        <span className="card-icon-squircle mini blue wrow-squircle">
+          <Icon name={glyph || 'dumbbell'} />
+        </span>
+        <div className="grow" style={{ minWidth: 0 }}>
+          {/* Title + date stacked */}
+          <div className="wrow-head">
+            <div className="tt wrow-title" title={w.name}>{w.name}</div>
+            <div className="dim small wrow-date">
+              <Icon name="calendar" style={{ fontSize: 10, opacity: 0.6 }} />
+              {fmtDate(w.d, true)}
+            </div>
           </div>
         </div>
-        {/* Metric pills */}
-        <div className="ss wrow-metrics">
-          {dur && <span className="wrow-pill"><Icon name="stopwatch" style={{ fontSize: 11 }} />{dur}</span>}
-          <span className="wrow-pill"><Icon name="check" style={{ fontSize: 11 }} />{tn('{0} set', '{0} sets', setN)}</span>
-          <span className="wrow-pill accent"><Icon name="dumbbell" style={{ fontSize: 11 }} />{fmtVol(w.vol, st.unit)}</span>
-          {w.prs && w.prs.length > 0 && (
-            <span className="wrow-pill pr-pill" title={`${w.prs.length} PR`}>
-              🏆 {w.prs.length} PR
-            </span>
-          )}
-          {mediaN > 0 && (
-            <span
-              className="wrow-pill wrow-media"
-              title={tn('{0} photo or video', '{0} photos or videos', mediaN)}
-              aria-label={tn('{0} photo or video', '{0} photos or videos', mediaN)}
-            >
-              <Icon name="image" style={{ fontSize: 11 }} />{mediaN}
-            </span>
-          )}
-        </div>
+        <Icon name="chevronRight" className="chev" />
       </div>
-      <Icon name="chevronRight" className="chev" />
+      {/* Metric pills */}
+      <div className="ss wrow-metrics">
+        {dur && <span className="wrow-pill"><Icon name="stopwatch" style={{ fontSize: 11 }} />{dur}</span>}
+        <span className="wrow-pill"><Icon name="check" style={{ fontSize: 11 }} />{tn('{0} set', '{0} sets', setN)}</span>
+        <span className="wrow-pill accent"><Icon name="dumbbell" style={{ fontSize: 11 }} />{fmtVol(w.vol, st.unit)}</span>
+        {w.prs && w.prs.length > 0 && (
+          <span className="wrow-pill pr-pill" title={`${w.prs.length} PR`}>
+            🏆 {w.prs.length} PR
+          </span>
+        )}
+        {mediaN > 0 && (
+          <span
+            className="wrow-pill wrow-media"
+            title={tn('{0} photo or video', '{0} photos or videos', mediaN)}
+            aria-label={tn('{0} photo or video', '{0} photos or videos', mediaN)}
+          >
+            <Icon name="image" style={{ fontSize: 11 }} />{mediaN}
+          </span>
+        )}
+      </div>
     </div>
   )
 }

@@ -17,6 +17,7 @@ import {
   grantProfileBonus,
   accountAgeMs,
   isNewAccountWithinDays,
+  hasPlusOrProSubscription,
 } from './subscription.js'
 
 describe('Subscription Domain Logic', () => {
@@ -166,5 +167,15 @@ describe('Subscription Domain Logic', () => {
     expect(isNewAccountWithinDays(null, {})).toBe(false)
     expect(accountAgeMs(null, {})).toBeNull()
     expect(accountAgeMs({ created: new Date(now - 3 * day).toISOString() })).toBeGreaterThanOrEqual(3 * day)
+  })
+
+  it('grants Plus and Pro/Premium access only to paid tiers', () => {
+    expect(hasPlusOrProSubscription(null)).toBe(false)
+    expect(hasPlusOrProSubscription({ tier: 'basic' })).toBe(false)
+    expect(hasPlusOrProSubscription({ tier: 'plus' })).toBe(true)
+    expect(hasPlusOrProSubscription({ tier: 'premium' })).toBe(true)
+    expect(hasPlusOrProSubscription({ tier: 'pro' })).toBe(true)
+    // Legacy demo trial is cleansed to basic
+    expect(hasPlusOrProSubscription({ tier: 'plus', isTrial: true, invoices: [{ id: 'inv_1042' }] })).toBe(false)
   })
 })
