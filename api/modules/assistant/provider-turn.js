@@ -14,9 +14,10 @@ import { assistantShadowRouter } from './harness/shadow.js';
 import { parseReplyAndSuggestions } from './turn-parse.js';
 import { generateLocalAssistantResponse } from './local/replies.js';
 import { callExternalLlm, thkDeepseekConfig } from './provider-client.js';
+import { ASSISTANT_TOOL_SCHEMAS, executeTool } from './tools.js';
 import { log } from '../../kernel/log.js';
 
-export async function runProviderTurn({ startTime, config, message, history, context, ragContext, userProfile, modelId, contextSig, hasPersonalData }) {
+export async function runProviderTurn({ startTime, config, message, history, context, ragContext, userProfile, modelId, contextSig, hasPersonalData, uid = null, readHealthStore = null }) {
   const result = await callExternalLlm({
     config,
     message,
@@ -24,7 +25,9 @@ export async function runProviderTurn({ startTime, config, message, history, con
     context: {
       userBiometrics: context,
       retrievedAppKnowledge: ragContext
-    }
+    },
+    tools: ASSISTANT_TOOL_SCHEMAS,
+    toolExecutor: (name, args) => executeTool(name, args, { uid, clientContext: context, readHealthStore })
   });
   assistantCircuitBreaker.recordSuccess(config.provider);
 
@@ -72,7 +75,7 @@ export async function runProviderTurn({ startTime, config, message, history, con
     metrics: [],
     suggestions: guarded.suggestions,
     exercises: guarded.exercises,
-    action: null,
+    action: parsed.action || null,
     provider: result.provider,
     isLiveLlm: true,
     ragLoaded: !!ragContext,

@@ -294,11 +294,12 @@ export default function FoodScanFlow({
             />
           )}
 
-          {stage === 'analyzing' && <AnalyzingStage />}
+          {stage === 'analyzing' && <AnalyzingStage capturedImage={capturedImage} />}
 
           {stage === 'result' && scanMode === 'plate' && scanResult && (
             <PlateResult
               scanResult={scanResult}
+              capturedImage={capturedImage}
               plateItems={plateItems}
               totals={currentPlateTotals}
               quickFoods={filteredQuickFoods}
@@ -310,7 +311,10 @@ export default function FoodScanFlow({
               onUpdateGrams={handleUpdateItemGrams}
               onDeleteItem={handleDeleteItem}
               onPickAlternative={handlePickAlternative}
-              onRescan={() => setStage('camera')}
+              onRescan={() => {
+                setErrorMsg('')
+                setStage('camera')
+              }}
               onConfirm={() => {
                 onConfirmLog(selectedSlot, plateItems)
                 onClose()

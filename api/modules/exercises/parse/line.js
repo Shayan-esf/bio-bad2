@@ -31,12 +31,26 @@ const isSetWord = t => SET_WORDS.has(t);
 const isTimeWord = t => TIME_WORDS.has(t);
 const isWeightWord = t => WEIGHT_WORDS.has(t);
 
-// A glued "4*12" or "10-12" becomes three tokens, and a spelled count ("سه ست") becomes its number.
-// Nothing is dropped: an unassigned number has to stay visible so the reader can refuse it.
+// Strip decorative bullets/emojis that people copy from Telegram/WhatsApp workout lists.
+const LEADING_DECOR = /^[\s•●▪▫▸▹►➤➜➔✓✔✅🔥💪🏋️‍♂️🏋️‍♀️🏋️⚡⭐🔹🔸📌🎯📋🗓️📅👉👈\-–—]+/u;
+const CLEAN_GLUED_DIGITS_FA = /(\d)([\u0600-\u06ff])/g;
+const CLEAN_GLUED_UNITS_EN = /(\d)(kg|kgs|kilo|kilos|lb|lbs|sec|secs|min|mins|sets?|reps?|s)\b/gi;
+
+// A glued "4*12", "(4*)12", "4ست", "50کیلو" or "10-12" becomes clean tokens, and a spelled count
+// ("سه ست") becomes its number. Nothing is dropped: an unassigned number stays visible so the
+// reader can refuse it.
 function scan(raw) {
-  const folded = foldText(raw)
-    .replace(/(\d)\s*[x*×]\s*(\d)/g, '$1 * $2')
-    .replace(/(\d)\s*[-‐-―]\s*(\d)/g, '$1 - $2');
+  const folded = foldText(String(raw || '').replace(LEADING_DECOR, ''))
+    .replace(/\(\s*(\d{1,2})\s*\*\s*\)\s*(\d{1,3})/g, '$1 * $2')
+    .replace(/[()[\]]/g, ' ')
+    .replace(/(\d)\s*[x*×/]\s*(\d)/g, '$1 * $2')
+    .replace(/(\d)\s*[+＋]\s*(\d)/g, '$1 + $2')
+    .replace(/(^|\s)\*\s*(\d{1,2})(?=\s|$)/g, '$1* $2')
+    .replace(/(\d)\s*[-‐-―]\s*(\d)/g, '$1 - $2')
+    .replace(CLEAN_GLUED_DIGITS_FA, '$1 $2')
+    .replace(CLEAN_GLUED_UNITS_EN, '$1 $2')
+    .replace(/\s+/g, ' ')
+    .trim();
   return folded.split(' ').filter(Boolean).map(t => {
     if (isNumeric(t)) return { t, n: Number(t) };
     const word = NUMBER_WORDS[t];
@@ -63,42 +77,89 @@ export function prescription(raw) {
 
   const out = { sets: null, reps: null, repsMax: null, weight: null, unit: null, restSec: null, sec: null, mode: 'reps' };
   const times = [];
+  const extraNotes = [];
 
   for (let i = 0; i < tokens.length; i++) {
+    // Bare star set count: "*3" or "*4" (e.g. "پرس سینه دستگاه تا حد ناتوانی *3").
+    if (tokens[i].t === '*' && !used[i] && isNum(at(i + 1)) && !isNum(at(i - 1))) {
+      claim(i, t => t === '*');
+      out.sets = out.sets ?? take(i + 1);
+      continue;
+    }
     if (!isNum(at(i))) continue;
     const value = tokens[i].n;
     const next = at(i + 1)?.t;
     const after = at(i + 2)?.t;
 
-    // "4 * 12", and "10 - 12" when the sign is not standing between two separate counts.
-    if (next === '*' || next === '-') {
+    // Pyramid / ladder: "20-15-12-10" or "12-10-8" (3+ dash-separated rungs).
+    if (next === '-' && isNum(at(i + 2)) && at(i + 3)?.t === '-' && isNum(at(i + 4))) {
+      const rungs = [take(i)];
+      let k = i + 1;
+      while (at(k)?.t === '-' && isNum(at(k + 1))) {
+        claim(k, t => t === '-');
+        rungs.push(take(k + 1));
+        k += 2;
+      }
+      out.sets = out.sets ?? rungs.length;
+      out.reps = out.reps ?? rungs[0];
+      extraNotes.push(`هرم ${rungs.join('-')}`);
+      i = k - 1;
+      continue;
+    }
+
+    // "4 * 12", "4 * 10 - 12" (sets x rep-range), "4 در 12", and "10 - 12" (rep range).
+    if (next === '*' || next === '-' || (next === 'در' && isNum(at(i + 2)))) {
       const second = take(i + 2);
       if (second != null) {
-        take(i); claim(i + 1, t => t === '*' || t === '-');
-        if (isRepWord(after)) { out.reps = out.reps ?? value; out.repsMax = second; }
-        else if (next === '*') { out.sets = out.sets ?? value; out.reps = out.reps ?? second; }
-        else { out.reps = out.reps ?? value; out.repsMax = out.repsMax ?? second; }
+        take(i); claim(i + 1, t => t === '*' || t === '-' || t === 'در');
+        if (next === '*' || next === 'در') {
+          out.sets = out.sets ?? value;
+          // Check for sets x rep-range: "3x10-12" or "4*8-12"
+          if (at(i + 3)?.t === '-' && isNum(at(i + 4))) {
+            claim(i + 3, t => t === '-');
+            const ceiling = take(i + 4);
+            out.reps = out.reps ?? second;
+            if (ceiling != null && ceiling > second) out.repsMax = out.repsMax ?? ceiling;
+          } else {
+            out.reps = out.reps ?? second;
+          }
+        } else if (isRepWord(after)) {
+          out.reps = out.reps ?? value; out.repsMax = second;
+        } else {
+          out.reps = out.reps ?? value; out.repsMax = out.repsMax ?? second;
+        }
         continue;
       }
     }
-    // "۳ ست ۱۲ تایی" and "۳ ست ۱۲". A number after the set word is repetitions only when the word
-    // after *that* does not make it a load or a time: "۳ ست ۶۰ ثانیه" is three holds of a minute,
-    // and reading its 60 as a rep count is the mistake this file was written to stop repeating.
+    // "۳ ست ۱۲ تایی", "۳ ست ۸-۱۲", "۳ ست ۸ تا ۱۲" and "۳ ست ۱۲". A number after the set word is
+    // repetitions only when the word after *that* does not make it a load or a time: "۳ ست ۶۰ ثانیه"
+    // is three holds of a minute, and reading its 60 as a rep count is the mistake this file was
+    // written to stop repeating.
     if (isSetWord(next)) {
       out.sets = out.sets ?? take(i);
       claim(i + 1, isSetWord);
       const third = at(i + 2);
       const fourth = at(i + 3)?.t;
       if (isNum(third) && !isTimeWord(fourth) && !isWeightWord(fourth) && !REST_WORDS.has(fourth)) {
-        out.reps = out.reps ?? take(i + 2);
-        claim(i + 3, isRepWord);
+        const repLow = take(i + 2);
+        if ((fourth === '-' || fourth === 'تا') && isNum(at(i + 4))) {
+          claim(i + 3, t => t === '-' || t === 'تا');
+          const repHigh = take(i + 4);
+          out.reps = out.reps ?? repLow;
+          if (repHigh != null && repHigh > repLow) out.repsMax = out.repsMax ?? repHigh;
+          claim(i + 5, isRepWord);
+        } else {
+          out.reps = out.reps ?? repLow;
+          claim(i + 3, isRepWord);
+        }
       }
       continue;
     }
-    // "ست ۱۲" and "تکرار ۱۰", where the word comes first. Only while the field is still empty: a
-    // line that opened with "۳ ست" has already said what its sets are.
+    // "ست ۱۲", "تکرار ۱۰" and "وزنه ۵۰", where the word comes first. Only while the field is still
+    // empty: a line that opened with "۳ ست" has already said what its sets are.
     if (isSetWord(at(i - 1)?.t) && out.sets == null) { out.sets = take(i); continue; }
     if (isRepWord(at(i - 1)?.t) && out.reps == null) { out.reps = take(i); continue; }
+    if (at(i - 1)?.t === 'وزنه' && out.weight == null) { out.weight = take(i); out.unit = 'kg'; continue; }
     if (isRepWord(next)) { out.reps = out.reps ?? take(i); claim(i + 1, isRepWord); continue; }
     if (isWeightWord(next)) {
       out.weight = out.weight ?? take(i);
@@ -138,7 +199,7 @@ export function prescription(raw) {
     else if (out.reps == null && out.repsMax == null) { out.sec = out.sec ?? t.seconds; out.mode = 'time'; }
     else out.restSec = out.restSec ?? t.seconds;
   }
-  const notes = tokens.filter(x => NOTE_WORDS.has(x.t)).map(x => x.t);
+  const notes = [...extraNotes, ...tokens.filter(x => NOTE_WORDS.has(x.t)).map(x => x.t)];
   const leftover = tokens.filter((x, i) => !used[i] && !NOTE_WORDS.has(x.t)).map(x => x.t).join(' ').trim();
   return { ...out, notes, leftover };
 }
@@ -154,9 +215,10 @@ export function prescription(raw) {
  * are checked against each other rather than in order.
  */
 export function headingOf(raw) {
-  const folded = foldText(raw);
+  const cleaned = String(raw || '').replace(LEADING_DECOR, '');
+  const folded = foldText(cleaned);
   const words = splitWords(folded);
-  const signal = normalizeFa(raw);
+  const signal = normalizeFa(cleaned);
   // A heading word has to *lead* the line. "اسپلیت" is a word the bank uses inside names
   // ("اسپلیت اسکوات"), and a line that reads "اسپلیت اسکوات ۳*۱۰" is a lunge with a prescription on
   // it, not the name of a day.
@@ -170,7 +232,7 @@ export function headingOf(raw) {
   // line gets the exercise and loses only the label. The test is a read prescription, not a substring:
   // "دست" (arm) carries "ست" (set) inside it, and the word list threw away every heading that named
   // the arms — "یکشنبه — سرشانه و دست" among them.
-  const claimed = prescription(raw);
+  const claimed = prescription(cleaned);
   if (['sets', 'reps', 'repsMax', 'weight', 'restSec', 'sec'].some(k => claimed[k] != null)) return null;
   const head = words[0];
   const title = (titled
@@ -180,16 +242,23 @@ export function headingOf(raw) {
   // Which day of the week and which session in order are two different things: "شنبه" says
   // Saturday, "جلسه سوم" says third, and "۲." says second without saying anything about the
   // calendar. Both are handed on and the assembler decides what a slot means.
-  return { sequence: ordinal ?? leadNumber, weekday: weekday > 0 ? weekday : null, title: title || signal };
+  return {
+    sequence: ordinal ?? leadNumber,
+    weekday: weekday > 0 ? weekday : null,
+    title: title || signal,
+    numberOnly: !titled && ordinal == null && weekday <= 0 && leadNumber != null,
+  };
 }
 
 /* The words a line is searched with: content words, without the units and counts that say how much
  * of a lift to do rather than which one. "ست", "تایی" and "کیلو" appear in no exercise's name, and
- * leaving them in turns a twenty-token prescription into a twenty-token query. A token carrying a
- * digit is a prescription too — "3x12" survives the fold as one word, and no name contains it.
+ * leaving them in turns a twenty-token prescription into a twenty-token query. Glued list markers
+ * like "1پرس" or ".2بالا" are separated first so the leading word is never lost.
  */
 const MATCH_JUNK = new Set([...SET_WORDS, ...REP_WORDS, ...WEIGHT_WORDS, ...TIME_WORDS, ...REST_WORDS, ...NOTE_WORDS, ...SEARCH_STOP]);
 export function matchWords(raw) {
-  return splitWords(normalizeFa(raw))
+  const unglued = normalizeFa(String(raw || '').replace(LEADING_DECOR, ''))
+    .replace(CLEAN_GLUED_DIGITS_FA, '$1 $2');
+  return splitWords(unglued)
     .filter(w => !isNumeric(w) && !/\d/.test(w) && w.length > 1 && !PARTICLES.has(w) && !MATCH_JUNK.has(w));
 }

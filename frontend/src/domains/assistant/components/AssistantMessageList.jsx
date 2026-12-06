@@ -113,6 +113,8 @@ export default function AssistantMessageList({
   handleSend,
   isLoading,
   onRetry,
+  startRest,
+  handleAiAction,
 }) {
   return (
     <div className="flex flex-col gap-4">
@@ -232,6 +234,39 @@ export default function AssistantMessageList({
                           <AssistantExerciseCard key={exIdx} item={item} isFa={isFa} />
                         ))}
                       </div>
+                    </div>
+                  )}
+
+                  {/* One-Tap AI Action Button (start_rest, save_note, log_water, log_caffeine, swap_exercise) */}
+                  {isComplete && action?.type && action?.label && (
+                    <div className="pt-2 flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (typeof handleAiAction === 'function') {
+                            handleAiAction(action, messageId, msg.text)
+                          } else if (action.type === 'start_rest' && typeof startRest === 'function') {
+                            startRest(Math.max(15, Math.min(600, Number(action.value) || 90)))
+                          } else if (action.type === 'save_note' && typeof handleSaveToDayNote === 'function') {
+                            handleSaveToDayNote(action.value || msg.text, messageId)
+                          }
+                        }}
+                        className={`px-3 py-1.5 rounded-xl text-[11.5px] font-black flex items-center gap-1.5 transition-all cursor-pointer shadow-xs text-white active:scale-95 ${
+                          action.type === 'start_rest'
+                            ? 'bg-emerald-600 hover:bg-emerald-500'
+                            : action.type === 'log_water'
+                              ? 'bg-sky-600 hover:bg-sky-500'
+                              : action.type === 'log_caffeine'
+                                ? 'bg-amber-600 hover:bg-amber-500'
+                                : 'bg-indigo-600 hover:bg-indigo-500'
+                        }`}
+                      >
+                        <Icon
+                          name={action.type === 'start_rest' ? 'clock' : action.type === 'swap_exercise' ? 'refresh' : 'bookmark'}
+                          style={{ fontSize: 12 }}
+                        />
+                        <span>{action.label}</span>
+                      </button>
                     </div>
                   )}
 

@@ -23,7 +23,16 @@ import { customRows } from './catalog.js';
 import { headingOf, matchWords, prescription, splitLines } from './line.js';
 import { matchLine } from './match.js';
 import { eqFamily } from './lexicon.js';
-import { normalizeFa, splitWords } from './normalize.js';
+import { foldText, normalizeFa, splitWords } from './normalize.js';
+
+// "پرس سینه دستگاه + پرس نیمه پایین (4*)12+10" is one line and two lifts. Split only where what
+// follows the plus is a name (not a number like "+10" at the end of a prescription).
+function splitSupersetParts(raw) {
+  const s = String(raw || '').trim();
+  if (!/[+＋]/.test(s)) return [s];
+  const parts = s.split(/\s*[+＋]\s*(?=[^\d\s۰-۹٠-٩])/).map(p => p.trim()).filter(Boolean);
+  return parts.length > 1 ? parts : [s];
+}
 
 // The bounds of one request. Generous against a hand-written note — forty exercises is a lot of a
 // day — and they exist because the work is per line: a megabyte pasted into the box would otherwise
@@ -115,7 +124,90 @@ export function parseRoutineText(text, { customs = [], equipment = [], defaults 
 
   lines.forEach((raw, index) => {
     const head = headingOf(raw);
-    if (head) { current = open(head); return; }
+    if (head) {
+      // A bare numbered line like "1. پرس سینه هالتر" (no "روز/جلسه" and no prescription) could be
+      // an exercise rather than a day heading. Only open a new session if it is NOT a known lift.
+      let treatAsHeading = true;
+      if (head.numberOnly) {
+        const probeWords = matchWords(raw);
+        if (probeWords.length) {
+          const probe = matchLine({ words: probeWords, signal: normalizeFa(raw) }, rows, kit);
+          if (probe.row && (probe.tier === 'A' || probe.confidence === 'high')) treatAsHeading = false;
+        }
+      }
+      if (treatAsHeading) { current = open(head); return; }
+    }
+
+    const parts = splitSupersetParts(raw);
+    if (parts.length > 1) {
+      const wholeP = prescription(raw);
+      const repHalves = (foldText(raw).match(/(\d{1,3})\s*\+\s*(\d{1,3})(?!\s*\d)/) || []).slice(1).map(Number);
+      const added = [];
+      parts.forEach((part, pi) => {
+        const pWords = matchWords(part);
+        if (!pWords.length) return;
+        const found = matchLine({ words: pWords, signal: normalizeFa(part) }, rows, kit);
+        const partP = prescription(part);
+        const mergedP = {
+          ...wholeP,
+          reps: repHalves.length === parts.length ? repHalves[pi] : (partP.reps ?? wholeP.reps),
+          repsMax: repHalves.length === parts.length ? null : (partP.repsMax ?? wholeP.repsMax),
+          sets: partP.sets ?? wholeP.sets,
+          weight: partP.weight ?? wholeP.weight,
+          unit: partP.unit ?? wholeP.unit,
+          restSec: partP.restSec ?? wholeP.restSec,
+          sec: partP.sec ?? wholeP.sec,
+          mode: partP.mode === 'time' ? 'time' : wholeP.mode,
+          notes: [...new Set([...(wholeP.notes || []), ...(partP.notes || [])])],
+        };
+        if (!found.row) {
+          unmatched.push({
+            line: cut(part, NOTE_MAX),
+            index,
+            reason: found.tier === 'C' ? 'body-part-only' : 'not-found',
+            prescription: { ...fill(mergedP, defaults), mode: mergedP.mode },
+            alternatives: found.alternatives.map(a => ({ id: cut(a.id, ID_MAX), nameFa: cut(a.nameFa, NAME_MAX), score: a.score })),
+          });
+          stats.none++;
+          return;
+        }
+        stats[found.confidence]++;
+        const row = found.row;
+        if (current.seen.has(row.id)) {
+          warnings.push(`«${cut(row.fa || row.n, NAME_MAX)}» دو بار در یک جلسه نوشته شده بود و دومی شمار نشد.`);
+          return;
+        }
+        current.seen.add(row.id);
+        if (current.ex.length >= MAX_PER_ROUTINE) return;
+        const note = cut(noteOf(mergedP, found), NOTE_MAX);
+        added.push({
+          id: cut(row.id, ID_MAX),
+          nameFa: cut(row.fa || row.n, NAME_MAX),
+          nameEn: cut(row.n || row.fa, NAME_MAX),
+          ...fill(mergedP, defaults),
+          mode: mergedP.mode,
+          note,
+          confidence: found.confidence,
+          sourceLine: index,
+          alternatives: found.alternatives
+            .filter(a => a.id !== row.id)
+            .slice(0, 3)
+            .map(a => ({ id: cut(a.id, ID_MAX), nameFa: cut(a.nameFa, NAME_MAX), score: a.score })),
+        });
+      });
+      if (added.length > 1) {
+        const sg = `sg-${index}`;
+        const names = added.map(e => e.nameFa);
+        added.forEach((e, i) => {
+          e.sg = sg;
+          const partner = names[i === 0 ? 1 : 0];
+          if (!e.note) e.note = partner ? `سوپرست با ${partner}` : 'سوپرست';
+        });
+      }
+      current.ex.push(...added);
+      return;
+    }
+
     const words = matchWords(raw);
     // A line with no words at all is a rule drawn under a heading or a stray sign, not a mistake.
     if (!words.length) {

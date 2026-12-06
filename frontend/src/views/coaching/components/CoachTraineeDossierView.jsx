@@ -22,7 +22,12 @@ export default function CoachTraineeDossierView({
   handleSaveTemplateToBank,
   handleSendPlan,
   handleAddWorkoutDay,
+  handleDuplicateWorkoutDay,
+  handleCopyPlanToTrainees,
   handleRemoveWorkoutDay,
+  handleCheckinReviewed,
+  isSelectedPlanUnsaved,
+  handleOpenTraineeDossier,
   handleOpenAddExercise,
   handleUpdateExerciseField,
   handleUpdatePlanField,
@@ -72,6 +77,8 @@ export default function CoachTraineeDossierView({
 
       <DossierSubTabContent
         selectedTrainee={selectedTrainee}
+        traineesList={traineesList}
+        isSelectedPlanUnsaved={isSelectedPlanUnsaved}
         dossierSubTab={dossierSubTab}
         setDossierSubTab={setDossierSubTab}
         setIsExportModalOpen={setIsExportModalOpen}
@@ -82,7 +89,11 @@ export default function CoachTraineeDossierView({
         toast={toast}
         handleSendPlan={handleSendPlan}
         handleAddWorkoutDay={handleAddWorkoutDay}
+        handleDuplicateWorkoutDay={handleDuplicateWorkoutDay}
+        handleCopyPlanToTrainees={handleCopyPlanToTrainees}
         handleRemoveWorkoutDay={handleRemoveWorkoutDay}
+        handleCheckinReviewed={handleCheckinReviewed}
+        handleOpenTraineeDossier={handleOpenTraineeDossier}
         handleOpenAddExercise={handleOpenAddExercise}
         handleUpdateExerciseField={handleUpdateExerciseField}
         handleUpdatePlanField={handleUpdatePlanField}

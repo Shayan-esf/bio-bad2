@@ -9,6 +9,10 @@ export default function UsersTable({
   onClearSearch,
   onQuickGhost,
   onOpenCoach,
+  selectionMode = false,
+  selectedIds = [],
+  currentUserId = null,
+  onToggleSelect,
 }) {
   return (
     <div className="card" style={{ margin: 0, padding: 0, overflow: 'hidden' }}>
@@ -20,6 +24,10 @@ export default function UsersTable({
             openUser={openUser}
             onQuickGhost={onQuickGhost}
             onOpenCoach={onOpenCoach}
+            selectable={selectionMode}
+            selected={selectedIds.includes(u.id)}
+            selectDisabled={Boolean(currentUserId && u.id === currentUserId)}
+            onToggleSelect={onToggleSelect}
           />
         ))}
 

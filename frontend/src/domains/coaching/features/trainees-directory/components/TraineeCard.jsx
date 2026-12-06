@@ -34,6 +34,9 @@ export default function TraineeCard({
   onOpenTraineeDossier,
   onPunchTraineeSession,
   onOpenFollowUp,
+  selectable = false,
+  selected = false,
+  onToggleSelect,
 }) {
   const quota = quotaOf(trainee)
   const plan = planStatusOf(trainee)
@@ -61,23 +64,46 @@ export default function TraineeCard({
   const photo = !photoBroken && (trainee.photoUrl || trainee.avatarUrl || trainee.photo || trainee.image || (typeof trainee.avatar === 'string' && (trainee.avatar.startsWith('data:') || trainee.avatar.includes('/') || trainee.avatar.startsWith('http')) ? trainee.avatar : null))
   const avatarId = trainee.avatarId || (!photo && typeof trainee.avatar === 'string' && !trainee.avatar.includes('/') ? trainee.avatar : null)
 
+  const handleCardActivate = () => {
+    if (selectable) {
+      onToggleSelect?.(trainee.id)
+      return
+    }
+    onOpenTraineeDossier?.(trainee.id)
+  }
+
   return (
     <article
-      className="trainee-card group cursor-pointer transition-colors"
-      onClick={() => onOpenTraineeDossier?.(trainee.id)}
+      className={`trainee-card group cursor-pointer transition-colors${
+        selectable && selected ? ' ring-2 ring-[var(--amber)]' : ''
+      }`}
+      onClick={handleCardActivate}
       role="button"
       tabIndex={0}
-      aria-label={`پرونده شاگرد ${trainee.name}`}
+      aria-pressed={selectable ? selected : undefined}
+      aria-label={selectable ? `انتخاب شاگرد ${trainee.name}` : `پرونده شاگرد ${trainee.name}`}
       onKeyDown={e => {
         if (e.key === 'Enter' || e.key === ' ') {
           if (e.target === e.currentTarget || !e.target.closest('button, a, input')) {
             e.preventDefault()
-            onOpenTraineeDossier?.(trainee.id)
+            handleCardActivate()
           }
         }
       }}
     >
       <div className="trainee-card__top">
+        {selectable && (
+          <span
+            aria-hidden="true"
+            className={`grid h-6 w-6 shrink-0 place-items-center rounded-lg border transition-colors ${
+              selected
+                ? 'border-[var(--amber)] bg-[var(--amber)] text-[#20160a]'
+                : 'border-[var(--sep-strong)] bg-[var(--surface-2)]'
+            }`}
+          >
+            {selected && <Icon name="check" size={14} />}
+          </span>
+        )}
         <div className="trainee-card__avatar overflow-hidden" aria-hidden="true">
           {photo ? (
             <img

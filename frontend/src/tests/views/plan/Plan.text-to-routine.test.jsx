@@ -76,7 +76,7 @@ function renderTab() { act(() => root.render(<TextToRoutineTab onClose={vi.fn()}
 function openReview(answer) {
   server.parse = answer
   renderTab()
-  act(() => button('درج نمونه آماده').click())
+  act(() => button('سینه و جلو بازو').click())
   return act(async () => { button('تحلیل و استخراج حرکات').click() })
 }
 
@@ -141,13 +141,15 @@ describe('week-schedule: how a written plan is placed on the week', () => {
 })
 
 describe('full-screen note editor', () => {
-  it('opens the whole screen when the note box is tapped, with the text already in it', () => {
+  it('stays inline when focusing the note box and opens full-screen only when requested', () => {
     renderTab()
     const box = host.querySelector('textarea')
     expect(fullScreen()).toBeNull()
 
     act(() => box.dispatchEvent(new FocusEvent('focusin', { bubbles: true })))
+    expect(fullScreen()).toBeNull()
 
+    act(() => button('تمام‌صفحه').click())
     const wide = fullScreen()
     expect(wide).toBeTruthy()
     expect(wide.querySelector('textarea')).toBeTruthy()
@@ -172,7 +174,7 @@ describe('full-screen note editor', () => {
 
   it('goes back to the short box with «بازگشت» and loses nothing', () => {
     renderTab()
-    act(() => button('درج نمونه آماده').click())
+    act(() => button('سینه و جلو بازو').click())
     act(() => button('تمام‌صفحه').click())
     expect(fullScreen().querySelector('textarea').value).toContain('پرس سینه با هالتر')
 
@@ -293,7 +295,7 @@ describe('the device\'s own table: the note read without the server', () => {
 روز دوم
 پرس سینه دمبل 4*12`)
 
-    const chips = Array.from(host.querySelectorAll('.chips .chip')).map(c => c.textContent.trim())
+    const chips = Array.from(host.querySelectorAll('.chips .chip')).map(c => c.querySelector('span')?.textContent.trim())
     expect(chips).toEqual(['روز اول', 'روز دوم'])
     expect(host.textContent).toContain('شناسه: 0576')
     expect(host.textContent).toContain('جلسه ۱ از ۲')
@@ -328,7 +330,7 @@ describe('the device\'s own table: the note read without the server', () => {
 
     act(() => add.click())
 
-    const chips = Array.from(host.querySelectorAll('.chips .chip')).map(c => c.textContent.trim())
+    const chips = Array.from(host.querySelectorAll('.chips .chip')).map(c => c.querySelector('span')?.textContent.trim())
     expect(chips).toEqual(['روز اول', 'روز ۲'])
     // The new day is the one on screen, and it holds nothing yet — the person fills it.
     expect(host.textContent).toContain('هیچ حرکتی در روتین نیست')

@@ -20,7 +20,12 @@ export default function CoachTraineesDossierSection({ ct }) {
     handleSaveTemplateToBank,
     handleSendPlan,
     handleAddWorkoutDay,
+    handleDuplicateWorkoutDay,
+    handleCopyPlanToTrainees,
     handleRemoveWorkoutDay,
+    handleCheckinReviewed,
+    isSelectedPlanUnsaved,
+    handleOpenTraineeDossier,
     handleOpenAddExercise,
     handleUpdateExerciseField,
     handleUpdatePlanField,
@@ -71,7 +76,12 @@ export default function CoachTraineesDossierSection({ ct }) {
       handleSaveTemplateToBank={handleSaveTemplateToBank}
       handleSendPlan={handleSendPlan}
       handleAddWorkoutDay={handleAddWorkoutDay}
+      handleDuplicateWorkoutDay={handleDuplicateWorkoutDay}
+      handleCopyPlanToTrainees={handleCopyPlanToTrainees}
       handleRemoveWorkoutDay={handleRemoveWorkoutDay}
+      handleCheckinReviewed={handleCheckinReviewed}
+      isSelectedPlanUnsaved={isSelectedPlanUnsaved}
+      handleOpenTraineeDossier={handleOpenTraineeDossier}
       handleOpenAddExercise={handleOpenAddExercise}
       handleUpdateExerciseField={handleUpdateExerciseField}
       handleUpdatePlanField={handleUpdatePlanField}

@@ -34,6 +34,9 @@ export default function CoachFeedbackPanel({
   coachComment,
   setCoachComment,
   onSubmit,
+  onSubmitAndNext,
+  nextPendingTrainee,
+  pendingQueueCount = 0,
   isSubmittingReview,
   reviewSuccessNotice,
   onOpenWorkoutBuilder,
@@ -130,18 +133,29 @@ export default function CoachFeedbackPanel({
         </label>
 
         <DossierChipRail ariaLabel="پیام‌های آماده">
-          {COACH_COMMENT_PRESETS.map((txt, idx) => (
-            <button
-              key={idx}
-              type="button"
-              onClick={() => setCoachComment(txt)}
-              title={txt}
-              className="dossier-chip"
-            >
-              <Icon name="plus" size={12} className="dossier-chip__icon" />
-              پیام آماده {toPersianDigits(idx + 1)}
-            </button>
-          ))}
+          {COACH_COMMENT_PRESETS.map((preset, idx) => {
+            const label = typeof preset === 'string' ? `پیام آماده ${toPersianDigits(idx + 1)}` : preset.label
+            const txt = typeof preset === 'string' ? preset : preset.text
+            return (
+              <button
+                key={idx}
+                type="button"
+                onClick={() =>
+                  setCoachComment(prev => {
+                    const current = (prev || '').trim()
+                    if (!current) return txt
+                    if (current.includes(txt)) return prev
+                    return `${current}\n${txt}`
+                  })
+                }
+                title={txt}
+                className="dossier-chip"
+              >
+                <Icon name="plus" size={12} className="dossier-chip__icon" />
+                {label}
+              </button>
+            )
+          })}
         </DossierChipRail>
 
         <TextArea
@@ -153,15 +167,35 @@ export default function CoachFeedbackPanel({
         />
       </div>
 
-      <button
-        type="button"
-        onClick={onSubmit}
-        disabled={isSubmittingReview}
-        className="inline-flex min-h-[52px] w-full items-center justify-center gap-2 rounded-xl bg-[var(--acc)] px-4 text-[13px] font-black text-[var(--on-acc)] shadow-[0_12px_26px_-18px_var(--acc)] transition-transform active:scale-[0.98] disabled:opacity-60"
-      >
-        <Icon name={isSubmittingReview ? 'repeat' : 'checkCircle'} size={17} className={isSubmittingReview ? 'animate-spin' : ''} />
-        {isSubmittingReview ? 'در حال ثبت تاییدیه و ارسال به شاگرد...' : 'تایید ارزیابی و ارسال بازخورد'}
-      </button>
+      <div className="flex flex-col gap-2 sm:flex-row">
+        <button
+          type="button"
+          onClick={onSubmit}
+          disabled={isSubmittingReview}
+          className="inline-flex min-h-[52px] flex-1 items-center justify-center gap-2 rounded-xl bg-[var(--acc)] px-4 text-[13px] font-black text-[var(--on-acc)] shadow-[0_12px_26px_-18px_var(--acc)] transition-transform active:scale-[0.98] disabled:opacity-60"
+        >
+          <Icon name={isSubmittingReview ? 'repeat' : 'checkCircle'} size={17} className={isSubmittingReview ? 'animate-spin' : ''} />
+          {isSubmittingReview ? 'در حال ثبت تاییدیه و ارسال به شاگرد...' : 'تایید ارزیابی و ارسال بازخورد'}
+        </button>
+
+        {nextPendingTrainee && onSubmitAndNext && (
+          <button
+            type="button"
+            onClick={onSubmitAndNext}
+            disabled={isSubmittingReview}
+            className="inline-flex min-h-[52px] shrink-0 items-center justify-center gap-1.5 rounded-xl border border-[var(--acc)]/40 bg-[var(--acc)]/12 px-4 text-[12.5px] font-black text-[var(--label)] transition-transform active:scale-[0.98] disabled:opacity-60"
+            title={`تایید و رفتن به چک‌این ${nextPendingTrainee.name}`}
+          >
+            <span>تایید و شاگرد بعدی ({nextPendingTrainee.name})</span>
+            {pendingQueueCount > 1 && (
+              <span className="rounded-full bg-[var(--surface)] px-1.5 py-0.5 text-[10px] font-extrabold text-[var(--label-2)]">
+                {toPersianDigits(pendingQueueCount)}
+              </span>
+            )}
+            <Icon name="chevronLeft" size={15} />
+          </button>
+        )}
+      </div>
     </DossierCard>
   )
 }

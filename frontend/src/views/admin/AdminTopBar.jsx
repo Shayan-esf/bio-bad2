@@ -33,6 +33,7 @@ export default function AdminTopBar({
   onExitAdmin,
   onToggleSidebar,
   isSidebarOpen = false,
+  onOpenCommandPalette,
 }) {
   return (
     <header className="adm-viewport-header">
@@ -64,8 +65,34 @@ export default function AdminTopBar({
           </div>
         </div>
 
-        {/* Right Action Controls: Refresh & Exit */}
+        {/* Right Action Controls: Quick Search, Refresh & Exit */}
         <div className="adm-topbar-actions">
+          {onOpenCommandPalette && (
+            <button
+              type="button"
+              onClick={onOpenCommandPalette}
+              className="adm-refresh-btn"
+              title="جستجوی سریع صفحات و کاربران (Ctrl+K)"
+              aria-label="جستجوی سریع پنل مدیریت"
+            >
+              <Icon name="search" size={14} />
+              <span className="adm-btn-text">جستجوی سریع</span>
+              <kbd
+                dir="ltr"
+                style={{
+                  fontSize: 10,
+                  padding: '1px 5px',
+                  borderRadius: 5,
+                  background: 'var(--surface-3)',
+                  color: 'var(--label-2)',
+                  fontFamily: 'monospace',
+                }}
+              >
+                Ctrl+K
+              </kbd>
+            </button>
+          )}
+
           {/* Refresh Button */}
           <button
             type="button"

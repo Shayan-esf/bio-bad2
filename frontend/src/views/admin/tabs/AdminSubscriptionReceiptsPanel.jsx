@@ -16,7 +16,7 @@ export default function AdminSubscriptionReceiptsPanel({
   onRefresh,
 }) {
   const openSheet = useUI(s => s.openSheet)
-  const [filter, setFilter] = useState('all') // all | pending | approved | rejected
+  const [filter, setFilter] = useState('pending') // pending | all | approved | rejected
   const [search, setSearch] = useState('')
   const [showBankSettings, setShowBankSettings] = useState(false)
   const [editBank, setEditBank] = useState(() => ({ ...DEFAULT_ADMIN_BANK_INFO, ...bankInfo }))

@@ -16,8 +16,20 @@ export function parseReplyAndSuggestions(rawReply, fallbackSuggestions = []) {
 
   let text = String(rawReply);
   let suggestions = [];
+  let action = null;
   const exercises = [];
   const seenExIds = new Set();
+
+  // 0. Match [ACTION] type:value | label [/ACTION]
+  const actionMatch = text.match(/\[ACTION\]\s*([^|\]]+?)\s*\|\s*([^\]]+?)\s*\[\/ACTION\]/i);
+  if (actionMatch) {
+    const [rawTypeVal, label] = [actionMatch[1].trim(), actionMatch[2].trim()];
+    const [type, value = ''] = rawTypeVal.split(':').map(s => s.trim());
+    if (type && label) {
+      action = { type, value, label };
+    }
+    text = text.replace(actionMatch[0], '').trim();
+  }
 
   // 1. Match [EXERCISES] ... [/EXERCISES] or [EXERCISES] ... [SUGGESTIONS]
   const exMatch = text.match(/(?:---\s*)?\[EXERCISES\]\s*([\s\S]*?)(?:\[\/EXERCISES\]|(?=\[SUGGESTIONS\]|$))/i);
@@ -89,7 +101,8 @@ export function parseReplyAndSuggestions(rawReply, fallbackSuggestions = []) {
   return {
     reply: text.trim(),
     suggestions: suggestions.slice(0, 3),
-    exercises: exercises.slice(0, 4)
+    exercises: exercises.slice(0, 4),
+    action
   };
 }
 
@@ -98,6 +111,7 @@ export function parseReplyAndSuggestions(rawReply, fallbackSuggestions = []) {
 export function stripMarkupForHistory(text) {
   if (!text || typeof text !== 'string') return '';
   return text
+    .replace(/\[ACTION\][\s\S]*?\[\/ACTION\]/gi, '')
     .replace(/(?:---\s*)?\[EXERCISES\][\s\S]*?(?:\[\/EXERCISES\]|(?=\[SUGGESTIONS\]|$))/gi, '')
     .replace(/(?:---\s*)?\[SUGGESTIONS\][\s\S]*$/gi, '')
     .trim();

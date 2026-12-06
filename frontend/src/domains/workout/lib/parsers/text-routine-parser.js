@@ -30,12 +30,16 @@ export function toEnglishDigits(str) {
  * zero-width non-joiner written as a space, so «سیم‌کش», «سیم کش» and «سيم كش» are one word.
  * The form is for matching only — notes keep the person's own writing.
  */
+const LEADING_DECOR_RE = /^[\s•●▪▫▸▹►➤➜➔✓✔✅🔥💪🏋️‍♂️🏋️‍♀️🏋️⚡⭐🔹🔸📌🎯📋🗓️📅👉👈\-–—]+/u
+
 export function normalizeFa(text) {
-  return toEnglishDigits(String(text || ''))
-    .replace(/[يى]/g, 'ی')
+  return toEnglishDigits(String(text || '').replace(LEADING_DECOR_RE, ''))
+    .replace(/[يىئ]/g, 'ی')
     .replace(/ك/g, 'ک')
+    .replace(/[أإٱآ]/g, 'ا')
     .replace(/[ةۀ]/g, 'ه')
-    .replace(/[\u200b-\u200d\u0640]/g, ' ')
+    .replace(/[٫٬]/g, '.')
+    .replace(/[\u200b-\u200d\u200e\u200f\u0640]/g, ' ')
     .replace(/[«»"'“”]/g, ' ')
     .replace(/\s+/g, ' ')
     .trim()
@@ -91,61 +95,100 @@ export function extractSetsRepsWeight(line, defaults = {}) {
 
   // 1. Sets and reps
   const ladder = flat.match(LADDER_RE)
-  const multMatch = flat.match(/(\d+)\s*(?:[xX*×])\s*(\d+)/)
-  const setRepMatch = norm.match(/(\d+)\s*(?:ست|sets?)\s*(\d+)\s*(?:تایی|تکرار|reps?|تا)?/i)
-  const taMatch = norm.match(/(\d+)\s*(?:تا)\s*(\d+)/)
+  const multRangeMatch = flat.match(/(\d+)\s*(?:[xX*×/]|در)\s*(\d+)\s*[-–—]\s*(\d+)/)
+  const multMatch = !multRangeMatch && flat.match(/(\d+)\s*(?:[xX*×/]|در)\s*(\d+)/)
+  const setRangeMatch = norm.match(/(\d+)\s*(?:ست|sets?|راند)\s*(\d+)\s*(?:[-–—]|تا)\s*(\d+)\s*(?:تایی|تکرار|reps?)?/i)
+  const setTimeOnlyMatch = norm.match(/(\d+)\s*(?:ست|sets?|راند)\s*(\d+)\s*(?:ثانیه|دقیقه|مین|sec|min)/i)
+  const setRepMatch = !setRangeMatch && !setTimeOnlyMatch && norm.match(/(\d+)\s*(?:ست|sets?|راند)\s*(\d+)\s*(?:تایی|تکرار|reps?|تا)?/i)
+  const setsOnlyMatch = norm.match(/(\d+)\s*(?:ست|sets?|راند)(?!\s*\d)/i)
+  const taMatch = !setRangeMatch && norm.match(/(\d+)\s*(?:تا)\s*(\d+)/)
   const bareSets = flat.match(/(?:^|\s)[*×]\s*(\d{1,2})(?:\s|$)/)
+  let hasExplicitReps = false
 
   if (ladder) {
     // A ladder is its own prescription: every rung is a set.
     const rungs = ladder[1].split(/\s*-\s*/).map(Number)
     sets = rungs.length
     reps = rungs[0]
+    hasExplicitReps = true
     out = { ladder: rungs }
+  } else if (setRangeMatch) {
+    sets = parseInt(setRangeMatch[1], 10)
+    const low = parseInt(setRangeMatch[2], 10)
+    const high = parseInt(setRangeMatch[3], 10)
+    reps = high > low ? high : low
+    if (high > low) out = { ...out, repsMin: low }
+    hasExplicitReps = true
+  } else if (multRangeMatch) {
+    sets = parseInt(multRangeMatch[1], 10)
+    const low = parseInt(multRangeMatch[2], 10)
+    const high = parseInt(multRangeMatch[3], 10)
+    reps = high > low ? high : low
+    if (high > low) out = { ...out, repsMin: low }
+    hasExplicitReps = true
+  } else if (setTimeOnlyMatch) {
+    sets = parseInt(setTimeOnlyMatch[1], 10)
   } else if (setRepMatch) {
     sets = parseInt(setRepMatch[1], 10)
     reps = parseInt(setRepMatch[2], 10)
+    hasExplicitReps = true
   } else if (multMatch) {
     sets = parseInt(multMatch[1], 10)
     reps = parseInt(multMatch[2], 10)
+    hasExplicitReps = true
   } else if (taMatch) {
     sets = parseInt(taMatch[1], 10)
     reps = parseInt(taMatch[2], 10)
+    hasExplicitReps = true
+  } else if (setsOnlyMatch) {
+    sets = parseInt(setsOnlyMatch[1], 10)
   } else if (bareSets) {
     sets = parseInt(bareSets[1], 10)
     out = { repsUnknown: true }
   }
 
   // A range is the bottom and the top of what the person works toward.
-  const range = !ladder && flat.match(RANGE_RE)
+  const range = !ladder && !setRangeMatch && !multRangeMatch && flat.match(RANGE_RE)
   if (range && !multMatch?.slice(1).includes(range[1])) {
     const low = parseInt(range[1], 10)
     const high = parseInt(range[2], 10)
     if (low > 0 && high > low) {
       reps = high
       out = { ...out, repsMin: low }
+      hasExplicitReps = true
     }
   }
 
   // 2. Weight
   const weightMatch = norm.match(/(\d+(?:\.\d+)?)\s*(?:کیلو|کیلوگرم|kg|k\b)/i)
-    || norm.match(/(?:با\s*وزنه\s*)(\d+(?:\.\d+)?)/i)
+    || norm.match(/(?:با\s*)?وزنه\s*(\d+(?:\.\d+)?)/i)
     || norm.match(/(?:با\s*دمبل\s*)(\d+(?:\.\d+)?)(?!\s*(?:ست|تکرار|تایی|[xX*×]))/i)
   if (weightMatch) weight = parseFloat(weightMatch[1])
 
-  // 3. Rest
-  const restSecMatch = norm.match(/(?:استراحت\s*)?(\d+)\s*(?:ثانیه|sec|s\b)/i)
-  if (restSecMatch) {
-    restSec = parseInt(restSecMatch[1], 10)
-  } else {
-    const restMinMatch = norm.match(/(?:استراحت\s*)?(\d+)\s*(?:دقیقه|min)/i)
-    if (restMinMatch) restSec = parseInt(restMinMatch[1], 10) * 60
+  // 3. Rest vs Hold duration: a time without "استراحت" and without reps is a hold (e.g. "پلانک ۳ ست ۶۰ ثانیه").
+  const explicitRestSec = norm.match(/(?:استراحت|rest)\s*(\d+)\s*(?:ثانیه|sec|s\b)?/i)
+    || norm.match(/(\d+)\s*(?:ثانیه|sec|s\b)\s*(?:استراحت|rest)/i)
+  const explicitRestMin = norm.match(/(?:استراحت|rest)\s*(\d+)\s*(?:دقیقه|min)/i)
+    || norm.match(/(\d+)\s*(?:دقیقه|min)\s*(?:استراحت|rest)/i)
+  const anySecMatch = norm.match(/(\d+)\s*(?:ثانیه|sec|s\b)/i)
+
+  if (explicitRestSec) {
+    restSec = parseInt(explicitRestSec[1], 10)
+  } else if (explicitRestMin) {
+    restSec = parseInt(explicitRestMin[1], 10) * 60
+  } else if (anySecMatch) {
+    const secVal = parseInt(anySecMatch[1], 10)
+    if (!hasExplicitReps) {
+      out = { ...out, holdSec: secVal }
+    } else {
+      restSec = secVal
+    }
   }
 
   // 4. Cardio time: «۲۰ مین الپتیکال», and the item-number-first spelling «20 .10مین الپتیکال»
   //    where the duration is written before the list marker.
   const dotted = norm.match(MINUTES_DOTTED_RE)
-  const minutes = dotted ? parseInt(dotted[1], 10) : (norm.match(MINUTES_RE) ? parseInt(norm.match(MINUTES_RE)[1], 10) : null)
+  const minutes = dotted ? parseInt(dotted[1], 10) : (!explicitRestMin && norm.match(MINUTES_RE) ? parseInt(norm.match(MINUTES_RE)[1], 10) : null)
   if (minutes) out = { ...out, minutes }
   if (/ناتوانی|failure|to failure/i.test(norm)) out = { ...out, failure: true }
 
@@ -172,7 +215,7 @@ export function getExerciseDisplayName(exId) {
  */
 export function suggestClosestExercises(text, limit = 3) {
   const query = nameOnly(text)
-  const words = query.split(' ').filter(w => w.length > 2)
+  const words = query.split(' ').filter(w => w.length >= 2)
   if (!words.length) return []
   const scored = []
   for (const c of STANDARD_EXERCISES_CATALOG) {
@@ -247,8 +290,12 @@ function itemOf(line, matched, options) {
     alternatives: [],
   }
   if (numbers.repsMin != null) item.repsMin = numbers.repsMin
-  // A cardio row is one bout of minutes, not sets of reps.
-  if (def?.bp === 'cardio' && numbers.minutes) {
+  // A hold (e.g. "پلانک ۳ ست ۶۰ ثانیه") or cardio bout (e.g. "۲۰ مین تردمیل") is timed, not reps.
+  if (numbers.holdSec) {
+    item.mode = 'time'
+    item.sec = numbers.holdSec
+    delete item.reps
+  } else if (def?.bp === 'cardio' && numbers.minutes) {
     item.mode = 'time'
     item.sets = 1
     item.sec = numbers.minutes * 60
@@ -352,6 +399,7 @@ export function parseTextToRoutine(rawText, options = {}) {
       unmatched.push({
         line: text,
         reason: 'not-found',
+        sessionIndex: Math.max(0, sessions.length - 1),
         prescription,
         alternatives: suggestClosestExercises(part),
       })

@@ -102,6 +102,11 @@ export default function CoachOverviewPage({
             onOpenDossier={onOpenDossier}
             onOpenFollowUp={onOpenFollowUp}
             onExtendPlan={onExtendPlan}
+            onViewMore={tab => {
+              if (tab === 'at_risk') onOpenAtRisk?.()
+              else if (tab === 'pending_checkin') onOpenCheckins?.()
+              else onNavigate?.('students')
+            }}
             maxItems={4}
           />
 

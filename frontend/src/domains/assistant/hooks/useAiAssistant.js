@@ -69,6 +69,24 @@ export function useAiAssistant() {
   const [isSelectionMode, setIsSelectionMode] = useState(false)
   const [selectedSessionIds, setSelectedSessionIds] = useState([])
   const [savedRoutineIndices, setSavedRoutineIndices] = useState([])
+  const [isOffline, setIsOffline] = useState(() => (typeof navigator !== 'undefined' ? !navigator.onLine : false))
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return
+    const handleOnline = () => {
+      setIsOffline(false)
+      toast(isFa ? 'اتصال اینترنت برقرار شد' : 'Back online')
+    }
+    const handleOffline = () => {
+      setIsOffline(true)
+    }
+    window.addEventListener('online', handleOnline)
+    window.addEventListener('offline', handleOffline)
+    return () => {
+      window.removeEventListener('online', handleOnline)
+      window.removeEventListener('offline', handleOffline)
+    }
+  }, [isFa, toast])
 
   // Pinned Advice Card at Top of View
   const [pinnedAdvice, setPinnedAdvice] = useState(() => {
@@ -529,10 +547,109 @@ export function useAiAssistant() {
   }
 
   const toggleFeedback = (idx, type) => {
+    const next = feedbackState[idx] === type ? null : type
     setFeedbackState(prev => ({
       ...prev,
-      [idx]: prev[idx] === type ? null : type
+      [idx]: next
     }))
+    if (next === 'up' || next === 'down') {
+      const msg = messages.find((m, i) => (m.id ?? i) === idx) || messages[idx]
+      const msgIndex = messages.indexOf(msg)
+      const prevUser = msgIndex > 0 ? messages.slice(0, msgIndex).reverse().find(m => m.role === 'user') : null
+      fetch('/api/assistant/feedback', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({
+          rating: next,
+          messageId: String(idx),
+          prompt: prevUser?.text || '',
+          reply: msg?.text || '',
+          provider: msg?.structured?.provider || '',
+        })
+      }).catch(() => {})
+    }
+  }
+
+  const handleAiAction = (action, messageId, fallbackText = '') => {
+    if (!action?.type) return
+    if (action.type === 'start_rest') {
+      const sec = Math.max(15, Math.min(600, Number(action.value) || 90))
+      if (typeof startRest === 'function') startRest(sec)
+      toast(isFa ? `تایمر استراحت ${formatDigits(sec)} ثانیه شروع شد` : `Rest timer started (${sec}s)`)
+      return
+    }
+    if (action.type === 'save_note') {
+      handleSaveToDayNote(action.value || fallbackText, messageId)
+      return
+    }
+    if (action.type === 'log_water') {
+      const ml = Math.max(50, Math.min(2000, Number(action.value) || 250))
+      const iso = todayISO()
+      update(state => {
+        state.waterLogs = state.waterLogs || {}
+        state.waterLogs[iso] = (Number(state.waterLogs[iso]) || 0) + ml
+      })
+      toast(isFa ? `${formatDigits(ml)} میلی‌لیتر آب ثبت شد` : `Logged ${ml} ml water`)
+      return
+    }
+    if (action.type === 'log_caffeine') {
+      const mg = Math.max(10, Math.min(600, Number(action.value) || 100))
+      update(state => {
+        state.caffeineLogs = Array.isArray(state.caffeineLogs) ? state.caffeineLogs : []
+        state.caffeineLogs.push({ id: uid(), mg, ts: Date.now(), date: todayISO(), source: 'assistant' })
+      })
+      toast(isFa ? `${formatDigits(mg)} میلی‌گرم کافئین ثبت شد` : `Logged ${mg} mg caffeine`)
+      return
+    }
+    if (action.type === 'swap_exercise') {
+      startQuickSwap()
+    }
+  }
+
+  const togglePinSession = sessionId => {
+    setChatSessions(prev => {
+      const next = prev.map(s => (s.id === sessionId ? { ...s, pinned: !s.pinned } : s))
+      saveChatSessions(next)
+      return next
+    })
+  }
+
+  const handleOfflineTool = kind => {
+    if (kind === 'timer_60') {
+      startRest(60)
+      toast(isFa ? 'تایمر استراحت ۶۰ ثانیه شروع شد' : '60s rest timer started')
+      return
+    }
+    if (kind === 'timer_90') {
+      startRest(90)
+      toast(isFa ? 'تایمر استراحت ۹۰ ثانیه شروع شد' : '90s rest timer started')
+      return
+    }
+    if (kind === 'quick_swap') {
+      startQuickSwap()
+      return
+    }
+    if (kind === 'calc_1rm') {
+      const m = inputText.match(/(\d+(?:\.\d+)?)\s*[x×*]\s*(\d+)/i)
+      if (m) {
+        const w = Number(m[1])
+        const r = Number(m[2])
+        const oneRm = Math.round(w * (1 + r / 30))
+        const nextLoad = +(w * 1.025).toFixed(1)
+        const reply = isFa
+          ? `محاسبه آفلاین ۱RM (فرمول Epley) برای ${formatDigits(w)} کیلو × ${formatDigits(r)} تکرار:\n• ۱RM تخمینی: **${formatDigits(oneRm)} کیلوگرم**\n• پیشنهاد پیشرفت دوگانه (+۲.۵٪): **${formatDigits(nextLoad)} کیلوگرم**`
+          : `Offline 1RM estimate (Epley) for ${w} kg × ${r} reps:\n• Estimated 1RM: **${oneRm} kg**\n• +2.5% overload target: **${nextLoad} kg**`
+        setMessages(prev => [
+          ...prev,
+          { id: uid(), role: 'assistant', text: reply, structured: { provider: 'offline-local' }, time: new Date().toLocaleTimeString(isFa ? 'fa-IR' : 'en-US', { hour: '2-digit', minute: '2-digit' }) }
+        ])
+        setInputText('')
+      } else {
+        setInputText(isFa ? '80x8' : '80x8')
+        toast(isFa ? 'وزنه و تکرار را مثل 80x8 بنویسید و دوباره روی ۱RM بزنید' : 'Type weight×reps like 80x8 and tap 1RM again')
+      }
+    }
   }
 
   const handleTextareaChange = e => {
@@ -638,6 +755,104 @@ export function useAiAssistant() {
     },
   ]
 
+  // Live Biometric Snapshot & Proactive Coaching Cards
+  const liveBiometrics = (() => {
+    try {
+      const bio = extractUserBiometricContext(S) || {}
+      const workouts = Array.isArray(S?.workouts) ? S.workouts : []
+      let daysSinceLastWorkout = null
+      let lastWorkoutTitle = null
+      if (workouts.length > 0) {
+        const sorted = [...workouts]
+          .filter(w => w?.date || w?.ts)
+          .sort((a, b) => (Date.parse(b.date || '') || b.ts || 0) - (Date.parse(a.date || '') || a.ts || 0))
+        if (sorted.length > 0) {
+          const latestMs = Date.parse(sorted[0].date || '') || sorted[0].ts
+          if (Number.isFinite(latestMs)) {
+            daysSinceLastWorkout = Math.max(0, Math.floor((Date.now() - latestMs) / 86400000))
+          }
+          lastWorkoutTitle = sorted[0].name || sorted[0].title || null
+        }
+      }
+      return {
+        battery: bio.battery ?? null,
+        sleepHours: bio.sleepHours ?? null,
+        stress: bio.stress ?? null,
+        hrv: bio.hrv ?? null,
+        steps: bio.steps ?? null,
+        daysSinceLastWorkout,
+        lastWorkoutTitle,
+      }
+    } catch {
+      return { battery: null, sleepHours: null, stress: null, hrv: null, steps: null, daysSinceLastWorkout: null, lastWorkoutTitle: null }
+    }
+  })()
+
+  const proactiveCards = (() => {
+    const cards = []
+    if (liveBiometrics.battery !== null && liveBiometrics.battery < 50) {
+      cards.push({
+        id: 'proactive_low_battery',
+        tone: 'amber',
+        title: isFa ? `آمادگی امروز پایین است (${formatDigits(liveBiometrics.battery)}٪)` : `Low readiness today (${liveBiometrics.battery}%)`,
+        subtitle: isFa ? 'می‌خوای تمرین امروز رو سبک‌تر و ایمن‌تر بچینم؟' : 'Want me to dial back today’s training volume?',
+        prompt: isFa ? `باتری ریکاوری من امروز ${liveBiometrics.battery} درصد است. چطور تمرین امروز را سبک‌تر و بهینه تنظیم کنم؟` : `My readiness is ${liveBiometrics.battery}% today. How should I adjust my workout?`,
+      })
+    } else if (liveBiometrics.sleepHours !== null && liveBiometrics.sleepHours < 6.5) {
+      cards.push({
+        id: 'proactive_low_sleep',
+        tone: 'indigo',
+        title: isFa ? `خواب دیشب کوتاه بود (${formatDigits(liveBiometrics.sleepHours)} ساعت)` : `Short sleep last night (${liveBiometrics.sleepHours}h)`,
+        subtitle: isFa ? 'تنظیم شدت تمرین و پنجره کافئین برای امروز' : 'Adjust training intensity and caffeine timing',
+        prompt: isFa ? `دیشب فقط ${liveBiometrics.sleepHours} ساعت خوابیدم. امروز با چه شدتی تمرین کنم و کافئین چطور مصرف کنم؟` : `I only slept ${liveBiometrics.sleepHours}h last night. How should I adjust training and caffeine today?`,
+      })
+    }
+    if (liveBiometrics.stress !== null && Number(liveBiometrics.stress) >= 4) {
+      cards.push({
+        id: 'proactive_high_stress',
+        tone: 'rose',
+        title: isFa ? `استرس امروز بالا ثبت شده (${formatDigits(liveBiometrics.stress)} از ۵)` : `High stress logged today (${liveBiometrics.stress}/5)`,
+        subtitle: isFa ? 'پیشنهاد تمرین کم‌فشار CNS و ریکاوری عصبی' : 'CNS-friendly workout & stress recovery plan',
+        prompt: isFa ? `سطح استرس من امروز ${liveBiometrics.stress} از ۵ است. چطور تمرین و ریکاوری امروز را تنظیم کنم که به سیستم عصبی فشار نیاید؟` : `My stress today is ${liveBiometrics.stress}/5. How should I adapt today's training and recovery to protect my CNS?`,
+      })
+    }
+    if (liveBiometrics.daysSinceLastWorkout !== null && liveBiometrics.daysSinceLastWorkout >= 4) {
+      cards.push({
+        id: 'proactive_comeback',
+        tone: 'emerald',
+        title: isFa ? `${formatDigits(liveBiometrics.daysSinceLastWorkout)} روز از آخرین تمرین گذشته` : `${liveBiometrics.daysSinceLastWorkout} days since last workout`,
+        subtitle: isFa ? 'برنامه بازگشت بدون کوفتگی شدید (DOMS)' : 'Low-DOMS return-to-training session',
+        prompt: isFa ? `${liveBiometrics.daysSinceLastWorkout} روز است تمرین نکرده‌ام. یک جلسه بازگشت هوشمند با حجم کنترل‌شده و بدون کوفتگی شدید برایم بچین.` : `It has been ${liveBiometrics.daysSinceLastWorkout} days since my last workout. Build a smart low-DOMS comeback session.`,
+      })
+    }
+    return cards.slice(0, 2)
+  })()
+
+  const weeklyBrief = (() => {
+    const workouts = Array.isArray(S?.workouts) ? S.workouts : []
+    const now = Date.now()
+    const recent = workouts.filter(w => {
+      const ms = Date.parse(w?.date || '') || w?.ts
+      return Number.isFinite(ms) && now - ms >= 0 && now - ms <= 7 * 86400000
+    })
+    if (recent.length === 0) return null
+    let totalSets = 0
+    for (const w of recent) {
+      const exs = Array.isArray(w?.exercises) ? w.exercises : []
+      for (const ex of exs) {
+        const sets = Array.isArray(ex?.sets) ? ex.sets : []
+        totalSets += sets.filter(s => s && s.done !== false && (Number(s.reps) > 0 || Number(s.w) > 0)).length
+      }
+    }
+    return {
+      sessions: recent.length,
+      totalSets,
+      prompt: isFa
+        ? `گزارش هفتگی مربی برای من بساز: در ۷ روز اخیر ${recent.length} جلسه تمرین (${totalSets} ست کاری) ثبت کرده‌ام. نقاط قوت، ریسک خستگی و تمرکز هفته آینده‌ام را دقیق بگو.`
+        : `Give me my weekly coach brief: I logged ${recent.length} sessions (${totalSets} working sets) in the last 7 days. Summarize strengths, fatigue risk, and next week's focus.`,
+    }
+  })()
+
   return {
     nav,
     isFa,
@@ -718,6 +933,11 @@ export function useAiAssistant() {
     handleDeleteSelected,
     copyToClipboard,
     toggleFeedback,
+    handleAiAction,
+    togglePinSession,
+    handleOfflineTool,
+    isOffline,
+    setInputText,
     handleTextareaChange,
     filteredSpecialists,
     totalSpecialistPromptsCount,
@@ -725,5 +945,8 @@ export function useAiAssistant() {
     currentExName,
     primaryShortcuts,
     liveWorkoutShortcuts,
+    liveBiometrics,
+    proactiveCards,
+    weeklyBrief,
   }
 }

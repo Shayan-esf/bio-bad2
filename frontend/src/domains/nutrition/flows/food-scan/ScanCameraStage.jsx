@@ -39,6 +39,7 @@ export function ScanCameraStage({
           zoomLevel={camera.zoomLevel}
           onToggleZoom={camera.handleToggleZoom}
           onFlipCamera={camera.handleFlipCamera}
+          onRetryCamera={() => camera.startCamera()}
           scanMode={scanMode}
         />
       </div>

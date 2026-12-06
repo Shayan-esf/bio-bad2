@@ -243,8 +243,29 @@ export function useCoachTrainees() {
   const [churnRiskFilter, setChurnRiskFilter] = useState('all')
   const [traineeFilter, setTraineeFilter] = useState('all')
 
-  // Builder active day
+  // Builder active day & unsaved workout plan drafts
   const [activeDayIdx, setActiveDayIdx] = useState(0)
+  const [unsavedPlanTraineeIds, setUnsavedPlanTraineeIds] = useState(() => new Set())
+
+  const markPlanDraft = useCallback(id => {
+    if (!id) return
+    setUnsavedPlanTraineeIds(prev => {
+      if (prev.has(id)) return prev
+      const next = new Set(prev)
+      next.add(id)
+      return next
+    })
+  }, [])
+
+  const clearPlanDraft = useCallback(id => {
+    if (!id) return
+    setUnsavedPlanTraineeIds(prev => {
+      if (!prev.has(id)) return prev
+      const next = new Set(prev)
+      next.delete(id)
+      return next
+    })
+  }, [])
 
   // Photos comparator state
   const [selectedPoseAngle, setSelectedPoseAngle] = useState('front')
@@ -276,10 +297,78 @@ export function useCoachTrainees() {
   const filteredTrainees = filterTrainees(traineesList, { searchQuery, tierFilter, churnRiskFilter, traineeFilter })
 
   // Handlers
-  const handlerScope = { activeDayIdx, ghostCoach, saveCoachBankItem: coachBankApi.saveCoachBankItem, selectedTrainee, setActiveDayIdx, setActiveMainTab, setDossierSubTab, openDossier, setFollowUpContext, setFollowUpTrainee, setGymClasses, setIsFollowUpModalOpen, setIsRoutineBankModalOpen, setSelectedTraineeId, setTraineesList, toast, user, isPro, freeTraineeCap, traineesList }
+  const handlerScope = {
+    activeDayIdx,
+    clearPlanDraft,
+    ghostCoach,
+    markPlanDraft,
+    saveCoachBankItem: coachBankApi.saveCoachBankItem,
+    selectedTrainee,
+    setActiveDayIdx,
+    setActiveMainTab,
+    setDossierSubTab,
+    openDossier,
+    setFollowUpContext,
+    setFollowUpTrainee,
+    setGymClasses,
+    setIsFollowUpModalOpen,
+    setIsRoutineBankModalOpen,
+    setSelectedTraineeId,
+    setTraineesList,
+    toast,
+    user,
+    isPro,
+    freeTraineeCap,
+    traineesList,
+  }
 
-  const { handleAddCoachNote, handleAddGymClass, handleClassSessionComplete, handleDeleteCoachNote, handleDeleteGymClass, handleExtendTraineePlan, handleIssueInvoice, handleLogMeasurement, handleLogWeighIn, handleOpenFollowUp, handleOpenTraineeDossier, handlePunchTraineeSession, handleRenewSubscription, handleSaveClassAttendance, handleSendDietPlan, handleSendPlan, handleUpdateGymClass, handleUpdateMedicalNotes, handleUpdateNutrition } = useTraineeActionHandlers(handlerScope)
-  const { handleAddTrainee, handleAddWorkoutDay, handleApplyDietPlanToTrainee, handleApplySupplementsToTrainee, handleApplyWorkoutPlanToTrainee, handleOpenAddExercise, handleOpenTemplateModal, handleRemoveExercise, handleRemoveWorkoutDay, handleSaveComprehensiveGoals, handleSaveTemplateToBank, handleSelectCoachBankRoutine, handleSelectRoutineBankPlan, handleSelectStarterTemplate, handleUpdateExerciseField, handleUpdatePlanField } = usePlanCompositionHandlers(handlerScope)
+  const {
+    handleAddCoachNote,
+    handleAddGymClass,
+    handleBulkExtendPlans,
+    handleBulkSendCheckinReminder,
+    handleCheckinReviewed,
+    handleClassSessionComplete,
+    handleDeleteCoachNote,
+    handleDeleteGymClass,
+    handleExtendTraineePlan,
+    handleIssueInvoice,
+    handleLogMeasurement,
+    handleLogWeighIn,
+    handleOpenFollowUp,
+    handleOpenTraineeDossier,
+    handlePunchTraineeSession,
+    handleRenewSubscription,
+    handleSaveClassAttendance,
+    handleSendDietPlan,
+    handleSendPlan,
+    handleUpdateGymClass,
+    handleUpdateMedicalNotes,
+    handleUpdateNutrition,
+  } = useTraineeActionHandlers(handlerScope)
+  const {
+    handleAddTrainee,
+    handleAddWorkoutDay,
+    handleApplyDietPlanToTrainee,
+    handleApplySupplementsToTrainee,
+    handleApplyWorkoutPlanToTrainee,
+    handleBulkApplyWorkoutTemplate,
+    handleCopyPlanToTrainees,
+    handleDuplicateWorkoutDay,
+    handleOpenAddExercise,
+    handleOpenTemplateModal,
+    handleRemoveExercise,
+    handleRemoveWorkoutDay,
+    handleSaveComprehensiveGoals,
+    handleSaveTemplateToBank,
+    handleSelectCoachBankRoutine,
+    handleSelectRoutineBankPlan,
+    handleSelectStarterTemplate,
+    handleUpdateExerciseField,
+    handleUpdatePlanField,
+  } = usePlanCompositionHandlers(handlerScope)
+
+  const isSelectedPlanUnsaved = Boolean(selectedTrainee?.id && unsavedPlanTraineeIds.has(selectedTrainee.id))
 
   return {
     S,
@@ -382,8 +471,15 @@ export function useCoachTrainees() {
     handleUpdatePlanField,
     handleRemoveExercise,
     handleAddWorkoutDay,
+    handleDuplicateWorkoutDay,
+    handleCopyPlanToTrainees,
     handleRemoveWorkoutDay,
     handleApplyWorkoutPlanToTrainee,
+    handleBulkApplyWorkoutTemplate,
+    handleBulkExtendPlans,
+    handleBulkSendCheckinReminder,
+    handleCheckinReviewed,
+    isSelectedPlanUnsaved,
     handleApplyDietPlanToTrainee,
     handleApplySupplementsToTrainee,
     handleSaveComprehensiveGoals,

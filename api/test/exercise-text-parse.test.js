@@ -223,3 +223,39 @@ test('the corpus answers exactly what the recorded baseline says it answers', as
     'node scripts/measure-text-parse.mjs --update records the new answer');
 });
 
+test('real-world Persian gym notes: glued digits, ranges, pyramids, supersets, emojis and aliases', () => {
+  // Glued list number + glued Persian units
+  const glued = parseRoutineText('1پرس سینه هالتر 4ست 12تایی 50کیلو');
+  assert.equal(glued.routines[0].ex[0].sets, 4);
+  assert.equal(glued.routines[0].ex[0].reps, 12);
+  assert.equal(glued.routines[0].ex[0].weight, 50);
+  assert.ok(glued.routines[0].ex[0].nameFa.includes('پرس سینه'));
+
+  // Sets x rep-range (3x10-12 and ۴ ست ۸ تا ۱۲)
+  assert.deepEqual(fieldsOf(prescription('پرس سینه 3x10-12')), { sets: 3, reps: 10, repsMax: 12, mode: 'reps' });
+  assert.deepEqual(fieldsOf(prescription('پرس سینه ۴ ست ۸ تا ۱۲ تکرار')), { sets: 4, reps: 8, repsMax: 12, mode: 'reps' });
+  assert.deepEqual(fieldsOf(prescription('پرس سینه ۴ در ۱۲ با وزنه ۶۰')), { sets: 4, reps: 12, weight: 60, unit: 'kg', mode: 'reps' });
+
+  // Pyramid & bare star & مین duration
+  const pyr = prescription('بالا سینه اسمیت 20-15-12-10');
+  assert.equal(pyr.sets, 4);
+  assert.equal(pyr.reps, 20);
+  assert.ok(pyr.notes.some(n => n.includes('20-15-12-10')));
+  assert.equal(prescription('پرس سینه دستگاه تا حد ناتوانی *3').sets, 3);
+  assert.deepEqual(fieldsOf(prescription('۲۰ مین تردمیل')), { sec: 1200, mode: 'time' });
+
+  // Emojis & colloquial aliases
+  const emojiPlan = parseRoutineText('🔥 روز اول: پا\n✅ اسکات هالتر 4*8 با 80kg\n• هیپ تراست 3*12\n- فیله کمر 3*15');
+  assert.equal(emojiPlan.routines.length, 1);
+  assert.equal(emojiPlan.routines[0].ex.length, 3);
+
+  // Superset line with + and rep halves
+  const ss = parseRoutineText('پرس سینه هالتر + قفسه سینه دمبل (4*)12+10');
+  assert.equal(ss.routines[0].ex.length, 2);
+  assert.ok(ss.routines[0].ex[0].sg);
+  assert.equal(ss.routines[0].ex[0].sg, ss.routines[0].ex[1].sg);
+  assert.equal(ss.routines[0].ex[0].sets, 4);
+  assert.equal(ss.routines[0].ex[0].reps, 12);
+  assert.equal(ss.routines[0].ex[1].reps, 10);
+});
+

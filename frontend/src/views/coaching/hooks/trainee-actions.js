@@ -4,10 +4,23 @@ import { saveDietPlan } from '@domains/nutrition/lib/diet/diet-api.js'
 import { formatJalaliNumeric, toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { todayISO } from '@shared/lib/i18n/format.js'
 import { useStore } from '@store/core/useStore.js'
+import { saveCoachDirective } from '@domains/today/lib/checkin-api.js'
 import { DEFAULT_DOSSIER_SUB } from '../components/dossier/dossier-tabs.js'
 
 export function useTraineeActionHandlers(scope) {
-  const { selectedTrainee, openDossier, setFollowUpContext, setFollowUpTrainee, setGymClasses, setIsFollowUpModalOpen, setTraineesList, toast } = scope
+  const {
+    selectedTrainee,
+    openDossier,
+    setFollowUpContext,
+    setFollowUpTrainee,
+    setGymClasses,
+    setIsFollowUpModalOpen,
+    setTraineesList,
+    clearPlanDraft,
+    ghostCoach,
+    user,
+    toast,
+  } = scope
 
   const handleOpenTraineeDossier = (traineeId, subTab = DEFAULT_DOSSIER_SUB) => {
       openDossier(traineeId, subTab)
@@ -15,17 +28,33 @@ export function useTraineeActionHandlers(scope) {
 
   const handlePunchTraineeSession = (traineeId, e) => {
       e?.stopPropagation()
+      let previousSnapshot = null
+      let punchedResult = null
       setTraineesList(prevList =>
         prevList.map(t => {
           if (t.id !== traineeId) return t
+          previousSnapshot = t
           const punched = punchSessionQuota(t)
-          if (punched.ended) {
-            toast(`جلسات بسته تمرینی «${t.name}» به پایان رسیده و نیازمند تمدید است.`)
-            return t
-          }
-          toast(`۱ جلسه از سهمیه «${t.name}» کسر شد. (مانده: ${toPersianDigits(punched.remaining)} جلسه)`)
+          punchedResult = punched
+          if (punched.ended) return t
           return punched.trainee
         })
+      )
+      if (!previousSnapshot || !punchedResult) return
+      if (punchedResult.ended) {
+        toast(`جلسات بسته تمرینی «${previousSnapshot.name}» به پایان رسیده و نیازمند تمدید است.`)
+        return
+      }
+      const restore = previousSnapshot
+      toast(
+        `۱ جلسه از سهمیه «${restore.name}» کسر شد. (مانده: ${toPersianDigits(punchedResult.remaining)} جلسه)`,
+        {
+          action: 'بازگشت',
+          onAction: () => {
+            setTraineesList(prevList => prevList.map(t => (t.id === traineeId ? restore : t)))
+            toast(`پانچ جلسه «${restore.name}» لغو شد.`)
+          },
+        }
       )
     }
 
@@ -36,13 +65,90 @@ export function useTraineeActionHandlers(scope) {
     }
 
   const handleExtendTraineePlan = traineeId => {
+      let previousSnapshot = null
       setTraineesList(prevList =>
         prevList.map(t => {
           if (t.id !== traineeId) return t
-          toast(`دوره ورزشی «${t.name}» به مدت ۴ هفته و ۱۲ جلسه تمدید شد.`)
+          previousSnapshot = t
           return extendTraineePlan(t)
         })
       )
+      if (!previousSnapshot) return
+      const restore = previousSnapshot
+      toast(`دوره ورزشی «${restore.name}» به مدت ۴ هفته و ۱۲ جلسه تمدید شد.`, {
+        action: 'بازگشت',
+        onAction: () => {
+          setTraineesList(prevList => prevList.map(t => (t.id === traineeId ? restore : t)))
+          toast(`تمدید دوره «${restore.name}» لغو شد.`)
+        },
+      })
+    }
+
+  const handleCheckinReviewed = traineeId => {
+      if (!traineeId) return
+      setTraineesList(prevList =>
+        prevList.map(t =>
+          t.id === traineeId ? { ...t, hasPendingCheckin: false, pendingCheckinCount: 0 } : t
+        )
+      )
+    }
+
+  const handleBulkExtendPlans = traineeIds => {
+      const idSet = new Set(traineeIds || [])
+      if (idSet.size === 0) return
+      const snapshots = new Map()
+      setTraineesList(prevList =>
+        prevList.map(t => {
+          if (!idSet.has(t.id)) return t
+          snapshots.set(t.id, t)
+          return extendTraineePlan(t)
+        })
+      )
+      if (snapshots.size === 0) return
+      toast(`دوره ${toPersianDigits(snapshots.size)} شاگرد به مدت ۴ هفته و ۱۲ جلسه تمدید شد.`, {
+        action: 'بازگشت',
+        onAction: () => {
+          setTraineesList(prevList => prevList.map(t => snapshots.get(t.id) || t))
+          toast('تمدید گروهی دوره‌ها لغو شد.')
+        },
+      })
+    }
+
+  const handleBulkSendCheckinReminder = (traineeIds, customMessage) => {
+      const idSet = new Set(traineeIds || [])
+      if (idSet.size === 0) return
+      const message =
+        (customMessage || '').trim() ||
+        'یادآوری ارزیابی هفتگی: لطفاً وزن ناشتا، درصد پایبندی و عکس‌های پیشرفت این هفته را ثبت کنید.'
+      const coachName = ghostCoach?.name || user?.name || 'مربی بیوپاد'
+      const noteEntry = {
+        date: formatJalaliNumeric(new Date()),
+        text: message,
+        tag: 'checkin_reminder',
+      }
+      const targetUids = []
+      setTraineesList(prevList =>
+        prevList.map(t => {
+          if (!idSet.has(t.id)) return t
+          targetUids.push(t.userId || t.id)
+          const notes = t.notes || {}
+          return {
+            ...t,
+            notes: {
+              ...notes,
+              coachLogs: [noteEntry, ...(notes.coachLogs || [])],
+            },
+          }
+        })
+      )
+      targetUids.forEach(uid => {
+        saveCoachDirective(uid, {
+          message,
+          requiredTasks: ['t_photos', 't_metrics', 't_sleep', 't_adherence'],
+          coachName,
+        }).catch(() => {})
+      })
+      toast(`یادآوری ارزیابی هفتگی برای ${toPersianDigits(idSet.size)} شاگرد ارسال شد.`)
     }
 
   const handleAddGymClass = newClass => {
@@ -133,10 +239,11 @@ export function useTraineeActionHandlers(scope) {
         }
       })
 
+      clearPlanDraft?.(selectedTrainee.id)
       toast(`برنامه تمرینی «${selectedTrainee.name}» با موفقیت همگام‌سازی شد و در صفحه برنامه تمرینات کاربر فعال شد!`)
     }
 
-  const handleUpdateNutrition = (nutrition, dietPlan) => {
+  const handleUpdateNutrition = (nutrition, dietPlan, { silent = false } = {}) => {
       const sync = nutritionSync(selectedTrainee, nutrition, dietPlan)
 
       setTraineesList(prevList =>
@@ -171,12 +278,14 @@ export function useTraineeActionHandlers(scope) {
         })
       }
 
-      toast(`رژیم غذایی و مکمل‌های «${selectedTrainee.name}» با موفقیت همگام‌سازی شد و در پروفایل و صفحه مکمل‌ها ثبت گردید!`)
+      if (!silent) {
+        toast(`رژیم غذایی و مکمل‌های «${selectedTrainee.name}» با موفقیت همگام‌سازی شد و در پروفایل و صفحه مکمل‌ها ثبت گردید!`)
+      }
     }
 
   const handleSendDietPlan = async (nutrition, dietPlan) => {
       if (!selectedTrainee) return
-      handleUpdateNutrition(nutrition, dietPlan)
+      handleUpdateNutrition(nutrition, dietPlan, { silent: true })
       toast(`رژیم غذایی اختصاصی با موفقیت به پروفایل «${selectedTrainee.name}» ارسال شد و برای شاگرد فعال گردید!`)
     }
 
@@ -265,10 +374,12 @@ export function useTraineeActionHandlers(scope) {
       toast('ملاحظات پزشکی و پرهیزهای حرکتی در پرونده سلامت ذخیره شد.')
     }
 
-  const handleAddCoachNote = noteObj => {
+  const handleAddCoachNote = (noteObj, targetTraineeId) => {
+      const targetId = targetTraineeId || selectedTrainee?.id
+      if (!targetId) return
       setTraineesList(prevList =>
         prevList.map(t => {
-          if (t.id !== selectedTrainee.id) return t
+          if (t.id !== targetId) return t
           const notes = t.notes || {}
           const coachLogs = [noteObj, ...(notes.coachLogs || [])]
           return {
@@ -299,5 +410,28 @@ export function useTraineeActionHandlers(scope) {
       toast('یادداشت مربی حذف شد.')
     }
 
-  return { handleAddCoachNote, handleAddGymClass, handleClassSessionComplete, handleDeleteCoachNote, handleDeleteGymClass, handleExtendTraineePlan, handleIssueInvoice, handleLogMeasurement, handleLogWeighIn, handleOpenFollowUp, handleOpenTraineeDossier, handlePunchTraineeSession, handleRenewSubscription, handleSaveClassAttendance, handleSendDietPlan, handleSendPlan, handleUpdateGymClass, handleUpdateMedicalNotes, handleUpdateNutrition }
+  return {
+    handleAddCoachNote,
+    handleAddGymClass,
+    handleBulkExtendPlans,
+    handleBulkSendCheckinReminder,
+    handleCheckinReviewed,
+    handleClassSessionComplete,
+    handleDeleteCoachNote,
+    handleDeleteGymClass,
+    handleExtendTraineePlan,
+    handleIssueInvoice,
+    handleLogMeasurement,
+    handleLogWeighIn,
+    handleOpenFollowUp,
+    handleOpenTraineeDossier,
+    handlePunchTraineeSession,
+    handleRenewSubscription,
+    handleSaveClassAttendance,
+    handleSendDietPlan,
+    handleSendPlan,
+    handleUpdateGymClass,
+    handleUpdateMedicalNotes,
+    handleUpdateNutrition,
+  }
 }

@@ -27,6 +27,13 @@ const historyStore = createDocumentStore({
   shape: value => (Array.isArray(value) ? value.slice(-30) : [])
 });
 
+const feedbackStore = createDocumentStore({
+  dataDir: DATA,
+  prefix: 'assistant-feedback',
+  tag: 'assistant-feedback',
+  shape: value => (Array.isArray(value) ? value.slice(-200) : [])
+});
+
 function loadHistory(uid) {
   return uid ? historyStore.load(uid) : [];
 }
@@ -435,6 +442,31 @@ export function assistantRoutes({ json, readBody, readSession, readHealthStore, 
         historyStore.remove(user.id);
       }
       json(res, 200, { ok: true, cleared: true });
+    },
+
+    'POST /api/assistant/feedback': async (req, res) => {
+      const user = readSession ? readSession(req) : null;
+      const body = await readBody(req);
+      const rating = body?.rating === 'up' || body?.rating === 'down' ? body.rating : null;
+      if (!rating) return json(res, 400, { ok: false, error: 'rating must be up or down' });
+      const list = feedbackStore.load('global');
+      list.push({
+        ts: new Date().toISOString(),
+        uid: user?.id || 'guest',
+        rating,
+        messageId: String(body?.messageId || '').slice(0, 64),
+        prompt: String(body?.prompt || '').slice(0, 400),
+        reply: String(body?.reply || '').slice(0, 600),
+        provider: String(body?.provider || '').slice(0, 64),
+      });
+      feedbackStore.save('global', list);
+      json(res, 200, { ok: true, saved: true });
+    },
+
+    'GET /api/assistant/feedback': async (req, res) => {
+      if (!callerIsAdmin(req)) return json(res, 403, { ok: false, error: 'forbidden' });
+      const items = feedbackStore.load('global');
+      json(res, 200, { ok: true, count: items.length, items: items.slice(-50).reverse() });
     }
   };
 }

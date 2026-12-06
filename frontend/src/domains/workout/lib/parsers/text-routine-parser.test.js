@@ -214,4 +214,16 @@ describe('parseTextToRoutine', () => {
     expect(stats.matched).toBe(0)
     expect(error).toBeDefined()
   })
+
+  it('parses sets x rep-range (3x10-12), Persian در, and timed holds like plank', () => {
+    const range = extractSetsRepsWeight('پرس سینه 3x10-12 با 60kg')
+    expect(range).toMatchObject({ sets: 3, reps: 12, repsMin: 10, weight: 60 })
+
+    const dar = extractSetsRepsWeight('اسکوات ۴ در ۱۲ با وزنه ۸۰')
+    expect(dar).toMatchObject({ sets: 4, reps: 12, weight: 80 })
+
+    const { routine } = parseTextToRoutine('🔥 روز اول: شکم\n✅ پلانک ۳ ست ۶۰ ثانیه')
+    expect(routine.ex).toHaveLength(1)
+    expect(routine.ex[0]).toMatchObject({ mode: 'time', sets: 3, sec: 60 })
+  })
 })

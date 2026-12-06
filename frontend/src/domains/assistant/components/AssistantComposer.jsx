@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { useState, useRef } from 'react'
 import Icon from '@shared/ui/Icon.jsx'
 
 export default function AssistantComposer({
@@ -10,7 +10,41 @@ export default function AssistantComposer({
   handleSend,
   isLoading,
   handleStop,
+  onVoiceTranscript,
 }) {
+  const [isListening, setIsListening] = useState(false)
+  const recognitionRef = useRef(null)
+
+  const toggleVoiceInput = () => {
+    const SpeechRec = typeof window !== 'undefined' && (window.SpeechRecognition || window.webkitSpeechRecognition)
+    if (!SpeechRec) return
+    if (isListening && recognitionRef.current) {
+      recognitionRef.current.stop()
+      setIsListening(false)
+      return
+    }
+    try {
+      const rec = new SpeechRec()
+      rec.lang = isFa ? 'fa-IR' : 'en-US'
+      rec.interimResults = false
+      rec.maxAlternatives = 1
+      rec.onresult = e => {
+        const transcript = e.results?.[0]?.[0]?.transcript?.trim()
+        if (transcript && typeof onVoiceTranscript === 'function') {
+          onVoiceTranscript(transcript)
+        }
+      }
+      rec.onerror = () => setIsListening(false)
+      rec.onend = () => setIsListening(false)
+      recognitionRef.current = rec
+      setIsListening(true)
+      rec.start()
+    } catch {
+      setIsListening(false)
+    }
+  }
+
+  const supportsVoice = typeof window !== 'undefined' && Boolean(window.SpeechRecognition || window.webkitSpeechRecognition)
   return (
     <footer
       className="relative z-20 mx-auto w-full max-w-4xl shrink-0 px-4 pb-5 pt-2"
@@ -45,6 +79,22 @@ export default function AssistantComposer({
             className="min-w-0 flex-1 max-h-32 py-2 px-1 text-[13.5px] bg-transparent text-[var(--label)] placeholder:text-[var(--label-3)] border-0 focus:outline-none resize-none leading-relaxed font-medium"
             dir={isFa ? 'rtl' : 'ltr'}
           />
+
+          {supportsVoice && !isLoading && (
+            <button
+              type="button"
+              onClick={toggleVoiceInput}
+              aria-label={isFa ? 'ورودی صوتی' : 'Voice input'}
+              className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 transition-all cursor-pointer active:scale-95 ${
+                isListening
+                  ? 'bg-rose-500 text-white animate-pulse shadow-md shadow-rose-500/30'
+                  : 'text-[var(--label-3)] hover:text-blue-600 hover:bg-blue-500/10'
+              }`}
+              title={isFa ? (isListening ? 'توقف ضبط صدا' : 'تایپ صوتی') : (isListening ? 'Stop voice' : 'Voice input')}
+            >
+              <Icon name="mic" style={{ fontSize: 15 }} />
+            </button>
+          )}
 
           {isLoading ? (
             <button

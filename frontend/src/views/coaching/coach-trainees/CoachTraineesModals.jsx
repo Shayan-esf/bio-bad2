@@ -1,6 +1,7 @@
 import React from 'react'
 import { getRoutineBankCatalog } from '@domains/workout/lib/trial-plan.js'
 import { setGhostCoach } from '@domains/coaching/lib/trainer/trainer.js'
+import { formatJalaliNumeric } from '@shared/lib/i18n/persian-date.js'
 import { STARTER_TEMPLATES } from '@domains/coaching/lib/coach-trainees-data.js'
 
 // Modals
@@ -51,6 +52,7 @@ export default function CoachTraineesModals({ ct }) {
     setIsFollowUpModalOpen,
     followUpTrainee,
     followUpContext,
+    handleAddCoachNote,
   } = ct
 
   return (
@@ -144,6 +146,12 @@ export default function CoachTraineesModals({ ct }) {
         trainee={followUpTrainee}
         initialContext={followUpContext}
         coachName={ghostCoach?.name || user?.name || 'مربی شما'}
+        onSendInAppNote={(traineeId, text) =>
+          handleAddCoachNote?.(
+            { date: formatJalaliNumeric(new Date()), text, tag: 'follow_up' },
+            traineeId
+          )
+        }
       />
     </>
   )

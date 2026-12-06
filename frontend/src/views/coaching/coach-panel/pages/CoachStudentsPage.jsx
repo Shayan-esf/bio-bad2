@@ -17,6 +17,10 @@ export default function CoachStudentsPage({ ct }) {
     handlePunchTraineeSession,
     handleOpenTraineeDossier,
     handleOpenFollowUp,
+    handleBulkExtendPlans,
+    handleBulkSendCheckinReminder,
+    handleBulkApplyWorkoutTemplate,
+    bankByKind,
   } = ct
 
   return (
@@ -35,6 +39,10 @@ export default function CoachStudentsPage({ ct }) {
       onPunchTraineeSession={handlePunchTraineeSession}
       onOpenTraineeDossier={handleOpenTraineeDossier}
       onOpenFollowUp={handleOpenFollowUp}
+      onBulkExtendPlans={handleBulkExtendPlans}
+      onBulkSendCheckinReminder={handleBulkSendCheckinReminder}
+      onBulkApplyWorkoutTemplate={handleBulkApplyWorkoutTemplate}
+      coachBankWorkouts={bankByKind?.workout || []}
     />
   )
 }

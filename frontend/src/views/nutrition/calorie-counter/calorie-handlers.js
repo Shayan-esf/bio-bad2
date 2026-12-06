@@ -63,8 +63,6 @@ export function createCalorieHandlers({
 
   const handleOpenScan = (slot = 'lunch') => {
     setTargetSlot(slot)
-    // The camera flow is wired but not finished, so every scan entry (the quick-action
-    // card and the per-slot scan buttons) opens the release notice instead of 'scan'.
     setShowScanComingSoon(true)
   }
 

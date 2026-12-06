@@ -86,6 +86,7 @@ export async function processAssistantChat({ uid, message, history = [], context
       return await runProviderTurn({
         startTime, config, message, history, context, ragContext, userProfile, modelId, contextSig,
         hasPersonalData: Boolean(uid || ragResult?.hasPersonalData || Object.keys(context).length),
+        uid, readHealthStore,
       });
     } catch (err) {
       assistantCircuitBreaker.recordFailure(config.provider, err);

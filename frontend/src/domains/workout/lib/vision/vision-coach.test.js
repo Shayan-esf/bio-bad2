@@ -1,7 +1,16 @@
 import { describe, it, expect } from 'vitest';
 import { DEFAULT_RULES, findClientVisionRule } from './rules.js';
+import { buildRuleFromCatalogEntry, resolveVisionRuleForExercise } from './vision-catalog.js';
 import { RepCounterFSM, FSM_STATES } from './rep-counter-fsm.js';
-import { calculateLateralRaiseAngle, calculateTrunkTilt, matchMovementPattern, MovementPatternValidator } from './biomechanics.js';
+import {
+  calculateLateralRaiseAngle,
+  calculateTrunkTilt,
+  checkElbowDrift,
+  checkSpinalFlexion,
+  matchMovementPattern,
+  MovementPatternValidator,
+  scoreRepAgainstReference,
+} from './biomechanics.js';
 
 /**
  * Feed the FSM a synthetic tilt curve: `[{ t, angle }]` sampled at 100 ms. Returns the FSM
@@ -386,6 +395,100 @@ describe('RepCounterFSM TYPE_MISMATCH and PARTIAL rep handling', () => {
     now += 100;
     fsm.update(165, [], now, { isMatch: true, score: 0.95 }, true);
     expect(setFinished).toBe(false);
+  });
+});
+
+describe('pre-extracted reference profiles and DTW form scoring', () => {
+  it('attaches pre-extracted reference clip profiles to all 7 default rules', () => {
+    for (const rule of Object.values(DEFAULT_RULES)) {
+      expect(rule.referenceProfile).toBeDefined();
+      expect(rule.referenceProfile.clipId).toMatch(/^\d{4}$/);
+      expect(rule.referenceProfile.normalizedCurve.length).toBe(24);
+      expect(rule.referenceProfile.detectedFrames).toBeGreaterThan(20);
+    }
+  });
+
+  it('scores a smooth full squat rep highly against the reference clip and penalizes erratic double-bouncing', () => {
+    const smoothSquat = [165, 155, 140, 120, 100, 88, 84, 92, 112, 136, 156, 165];
+    const erraticSquat = [165, 120, 160, 115, 162, 85, 158, 100, 165];
+    const cleanScore = scoreRepAgainstReference(smoothSquat, DEFAULT_RULES.squat.referenceProfile);
+    const erraticScore = scoreRepAgainstReference(erraticSquat, DEFAULT_RULES.squat.referenceProfile);
+
+    expect(cleanScore).not.toBeNull();
+    expect(erraticScore).not.toBeNull();
+    expect(cleanScore.similarity).toBeGreaterThanOrEqual(80);
+    expect(erraticScore.similarity).toBeLessThan(cleanScore.similarity);
+  });
+
+  it('detects elbow drift in bicep curl and spinal flexion in deadlift', () => {
+    // Clean curl: elbow hangs directly below shoulder (angle ~0°)
+    expect(checkElbowDrift({ x: 0, y: 1, z: 0 }, { x: 0, y: 0, z: 0 }, { x: 0, y: 0.5, z: 0 })).toBe(false);
+    // Drifting elbow swung far forward (>35°)
+    expect(checkElbowDrift({ x: 0, y: 1, z: 0 }, { x: 0, y: 0, z: 0 }, { x: 0.5, y: 0.2, z: 0 })).toBe(true);
+
+    // Upright / safe hinge (~45° from vertical)
+    expect(checkSpinalFlexion({ x: 0.5, y: -0.5, z: 0 }, { x: 0, y: 0, z: 0 }, { x: 0, y: 0.6, z: 0 })).toBe(false);
+    // Torso dropped past horizontal (>85° from vertical)
+    expect(checkSpinalFlexion({ x: 1, y: 0.1, z: 0 }, { x: 0, y: 0, z: 0 }, { x: 0, y: 0.6, z: 0 })).toBe(true);
+  });
+
+  it('flags incompleteLockout on partial shoulder press reps', () => {
+    const faults = [];
+    const reps = [];
+    const fsm = new RepCounterFSM(DEFAULT_RULES.shoulder_press, {
+      targetReps: 0,
+      onFault: id => faults.push(id),
+      onRepComplete: rep => reps.push(rep),
+    });
+    let now = 1000;
+    const angles = [75, 80, 100, 120, 138, 140, 135, 110, 90, 75];
+    for (const a of angles) {
+      fsm.update(a, [], now, { isMatch: true, score: 0.95 });
+      now += 120;
+    }
+    expect(reps).toHaveLength(1);
+    expect(reps[0].status).toBe('PARTIAL');
+    expect(faults).toContain('incompleteLockout');
+  });
+});
+
+describe('dynamic 6,500+ exercise vision catalog', () => {
+  it('builds a full RepCounterFSM-compatible rule from a compact catalog entry and counts reps', () => {
+    const entry = {
+      j: 'e', d: 1, r: 155, f: 65, o: 'f', fb: ['k', 'h'],
+      c: [0, 8, 22, 42, 66, 86, 98, 100, 96, 82, 62, 40, 22, 10, 4, 0],
+    };
+    const rule = buildRuleFromCatalogEntry('0022', entry, 'باربل پول‌اور');
+    expect(rule).not.toBeNull();
+    expect(rule.primaryJoint).toBe('elbow');
+    expect(rule.thresholds.readyAngle).toBe(155);
+    expect(rule.thresholds.fullRom).toBe(65);
+    expect(rule.patternSignature.forbiddenDominantJoints).toEqual(['knee', 'hip']);
+
+    const reps = [];
+    const fsm = new RepCounterFSM(rule, { targetReps: 0, onRepComplete: r => reps.push(r) });
+    let now = 1000;
+    for (const a of [155, 145, 125, 100, 75, 65, 72, 95, 125, 150, 155]) {
+      fsm.update(a, [], now, { isMatch: true, score: 0.95 });
+      now += 100;
+    }
+    expect(reps).toHaveLength(1);
+    expect(reps[0].status).toBe('PERFECT');
+    expect(reps[0].referenceSimilarity).toBeGreaterThanOrEqual(80);
+  });
+
+  it('overlays exercise-specific catalog curve onto hand-tuned rules while preserving custom faults', () => {
+    const customCurve = [0, 10, 30, 60, 90, 100, 90, 60, 30, 10, 0];
+    const resolved = resolveVisionRuleForExercise({
+      id: '0026',
+      name: 'barbell bench squat',
+      handTunedRule: DEFAULT_RULES.squat,
+      catalog: { '0026': { j: 'k', d: 1, r: 165, f: 95, o: 'f', fb: ['e'], c: customCurve } },
+    });
+    expect(resolved.id).toBe('squat');
+    expect(resolved.faults.kneeValgus).toBeDefined();
+    expect(resolved.referenceProfile.clipId).toBe('0026');
+    expect(resolved.referenceProfile.normalizedCurve).toEqual(customCurve);
   });
 });
 

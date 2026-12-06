@@ -6,8 +6,8 @@ import {
   MealSuggestionSheet,
   GoalsSheet,
 } from '@domains/nutrition/index.js'
-import ComingSoonView from '@shared/ui/ComingSoonView.jsx'
 import CalorieQuickMacroSheet from './CalorieQuickMacroSheet.jsx'
+import ScanComingSoonModal from './ScanComingSoonModal.jsx'
 
 export default function CalorieModals({
   activeFlow,
@@ -111,17 +111,12 @@ export default function CalorieModals({
         )}
       </AnimatePresence>
 
-      {/* Food Scan with AI Camera Coming Soon Overlay */}
-      {showScanComingSoon && (
-        <ComingSoonView
-          isOverlay={true}
-          title="اسکن هوشمند تصویر غذا با هوش مصنوعی"
-          subtitle="در حال تکمیل الگوریتم‌های بینایی ماشین برای تشخیص خودکار غذا، تخمین وزن و تفکیک بلادرنگ درشت‌مغذی‌ها هستیم."
-          badgeText="به زودی فعال می‌شود • شمارش معکوس انتشار"
-          features={scanFeatures}
-          onClose={() => setShowScanComingSoon(false)}
-        />
-      )}
+      {/* Food Scan Coming Soon Overlay */}
+      <AnimatePresence>
+        {showScanComingSoon && (
+          <ScanComingSoonModal onClose={() => setShowScanComingSoon(false)} />
+        )}
+      </AnimatePresence>
     </>
   )
 }

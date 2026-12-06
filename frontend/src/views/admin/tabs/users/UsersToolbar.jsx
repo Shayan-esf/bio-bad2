@@ -10,6 +10,16 @@ export default function UsersToolbar({
   search = '',
   onSearchChange,
   onCreateClick,
+  onExportCsv,
+  selectionMode = false,
+  onToggleSelectionMode,
+  selectedCount = 0,
+  allSelected = false,
+  selectableCount = 0,
+  onToggleSelectAll,
+  onBulkDisable,
+  onBulkEnable,
+  bulkBusy = false,
 }) {
   return (
     <div className="card" style={{ margin: 0, padding: '18px 20px' }}>
@@ -24,7 +34,49 @@ export default function UsersToolbar({
           </div>
         </div>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap', flex: '1 1 auto', justifyContent: 'flex-end' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', flex: '1 1 auto', justifyContent: 'flex-end' }}>
+          {onExportCsv && (
+            <button
+              type="button"
+              className="btn"
+              onClick={onExportCsv}
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: 6,
+                padding: '8px 12px',
+                borderRadius: 10,
+                fontSize: 12.5,
+                fontWeight: 700,
+                cursor: 'pointer',
+              }}
+            >
+              <Icon name="download" size={14} />
+              <span>خروجی CSV</span>
+            </button>
+          )}
+
+          {onToggleSelectionMode && filteredCount > 0 && (
+            <button
+              type="button"
+              className={`btn ${selectionMode ? 'primary' : ''}`}
+              onClick={onToggleSelectionMode}
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: 6,
+                padding: '8px 12px',
+                borderRadius: 10,
+                fontSize: 12.5,
+                fontWeight: 700,
+                cursor: 'pointer',
+              }}
+            >
+              <Icon name={selectionMode ? 'xmark' : 'check'} size={14} />
+              <span>{selectionMode ? 'لغو انتخاب' : 'اقدام گروهی'}</span>
+            </button>
+          )}
+
           {/* Create New User Button */}
           <button
             type="button"
@@ -88,6 +140,59 @@ export default function UsersToolbar({
           </div>
         </div>
       </div>
+
+      {/* Bulk Actions Bar */}
+      {selectionMode && (
+        <div
+          style={{
+            display: 'flex',
+            flexWrap: 'wrap',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: 10,
+            padding: '10px 14px',
+            marginBottom: 12,
+            borderRadius: 12,
+            border: '1px solid color-mix(in srgb, var(--amber, #f59e0b) 35%, var(--sep))',
+            background: 'color-mix(in srgb, var(--amber, #f59e0b) 8%, var(--surface-2))',
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+            <button
+              type="button"
+              className="chip"
+              onClick={onToggleSelectAll}
+              style={{ margin: 0, fontWeight: 700 }}
+            >
+              {allSelected ? 'لغو انتخاب همه' : `انتخاب همه (${toPersianDigits(selectableCount)})`}
+            </button>
+            <span style={{ fontSize: 12, fontWeight: 800, color: 'var(--label-2)' }}>
+              {toPersianDigits(selectedCount)} کاربر انتخاب‌شده
+            </span>
+          </div>
+
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+            <button
+              type="button"
+              className="btn"
+              disabled={selectedCount === 0 || bulkBusy}
+              onClick={onBulkEnable}
+              style={{ padding: '6px 12px', fontSize: 12, fontWeight: 700 }}
+            >
+              فعال‌سازی گروهی
+            </button>
+            <button
+              type="button"
+              className="btn danger"
+              disabled={selectedCount === 0 || bulkBusy}
+              onClick={onBulkDisable}
+              style={{ padding: '6px 12px', fontSize: 12, fontWeight: 700 }}
+            >
+              مسدودسازی گروهی
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* Filter Chips */}
       <div className="chips" style={{ margin: 0, overflowX: 'auto', paddingBottom: 4 }}>

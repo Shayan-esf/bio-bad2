@@ -10,9 +10,12 @@ import {
   calculateAngle,
   calculateLateralRaiseAngle,
   calculateTrunkTilt,
+  detectUserOrientation,
   checkKneeValgus,
   checkElbowFlare,
+  checkElbowDrift,
   checkExcessiveLean,
+  checkSpinalFlexion,
   checkExcessiveSideBend,
   extractFrameFeatures,
   MovementPatternValidator,
@@ -35,6 +38,10 @@ const LOCAL_WASM_PATH = 'models';
 const LOCAL_MODEL_PATH = 'models/pose_landmarker_lite.task';
 
 const MIN_LANDMARK_VISIBILITY = 0.4;
+// Brief tracking blinks (< 250 ms) shouldn't discard a rep already in progress.
+const POSE_LOST_GRACE_MS = 250;
+// A posture fault must persist across multiple consecutive frames (~180 ms) before firing.
+const FAULT_CONFIRM_MS = 180;
 const isLandmarkVisible = p => !!p && p.x >= 0 && p.x <= 1 && p.y >= 0 && p.y <= 1 &&
   (p.visibility ?? 1) >= MIN_LANDMARK_VISIBILITY;
 const FEATURE_JOINTS = {
@@ -137,6 +144,8 @@ export function usePoseTracker({
     activeFaults: [],
     patternMismatch: false,
     patternValidation: null,
+    orientation: null,
+    orientationHint: null,
     // False when the joints this rule needs are not on screen. Without it, a plant or a
     // shadow that the model mistakes for a body quietly feeds garbage angles to the FSM
     // and the athlete sees "0 reps" with nothing explaining why.
@@ -293,10 +302,14 @@ export function usePoseTracker({
     let stalled = false;
     let angleSamples = [];
     let sampledSide = null;
+    let poseLostSince = null;
+    const faultSince = new Map();
 
     const clearTracking = (now) => {
       angleSamples = [];
       sampledSide = null;
+      poseLostSince = null;
+      faultSince.clear();
       fsmRef.current?.update(null, [], now, null, false);
       smootherRef.current.reset();
       worldSmootherRef.current.reset();
@@ -350,11 +363,14 @@ export function usePoseTracker({
           }
           const rawLandmarks = result.landmarks?.[0];
           if (!rawLandmarks) {
-            clearTracking(now);
-            setPoseData(prev => ({
-              ...prev, landmarks: null, poseVisible: false, currentAngle: null, romPct: 0, fps: currentFps,
-              state: FSM_STATES.IDLE, activeFaults: [], patternMismatch: false, patternValidation: null,
-            }));
+            if (poseLostSince == null) poseLostSince = now;
+            if (now - poseLostSince >= POSE_LOST_GRACE_MS) {
+              clearTracking(now);
+              setPoseData(prev => ({
+                ...prev, landmarks: null, poseVisible: false, currentAngle: null, romPct: 0, fps: currentFps,
+                state: FSM_STATES.IDLE, activeFaults: [], patternMismatch: false, patternValidation: null, orientationHint: null,
+              }));
+            }
           } else {
             const smoothed = smootherRef.current.smooth(rawLandmarks, now);
             const world = result.worldLandmarks?.[0];
@@ -376,56 +392,109 @@ export function usePoseTracker({
                 : calculateAngle(a, joint, b, true);
             };
             const fsm = fsmRef.current;
-            if (!usesTrunkTilt && !sideRef.current) {
-              const candidates = ['left', 'right'].filter(visible);
-              sideRef.current = candidates.sort((a, b) => confidence(b) - confidence(a))[0] ?? null;
+            const visibleSides = usesTrunkTilt ? [] : ['left', 'right'].filter(visible);
+            if (!usesTrunkTilt && (!sideRef.current || !visible(sideRef.current))) {
+              sideRef.current = [...visibleSides].sort((a, b) => confidence(b) - confidence(a))[0] ?? null;
             }
             if (isLateralRaise && fsm?.state === FSM_STATES.READY && fsm.returnedToStart) {
-              const leading = ['left', 'right'].filter(visible).sort((a, b) => angleFor(b) - angleFor(a))[0];
+              const leading = [...visibleSides].sort((a, b) => angleFor(b) - angleFor(a))[0];
               if (leading && angleFor(leading) >= rule.thresholds.startEccentric) sideRef.current = leading;
             }
             const side = sideRef.current;
             const validLandmarks = usesTrunkTilt
               ? tilt.confidence >= 0.5 && [11, 12, 23, 24].every(i => isLandmarkVisible(rawLandmarks[i]))
               : Boolean(side && visible(side));
-            const measuredAngle = validLandmarks ? (usesTrunkTilt ? tilt.tilt : angleFor(side)) : null;
-            const poseVisible = Number.isFinite(measuredAngle);
-            if (!poseVisible) clearTracking(now);
-            if (sampledSide !== side) {
-              angleSamples = [];
-              sampledSide = side;
+            let measuredAngle = null;
+            if (validLandmarks) {
+              if (usesTrunkTilt) {
+                measuredAngle = tilt.tilt;
+              } else if (rule.bilateral && visibleSides.length === 2) {
+                const wL = confidence('left');
+                const wR = confidence('right');
+                const aL = angleFor('left');
+                const aR = angleFor('right');
+                measuredAngle = Math.round((aL * wL + aR * wR) / Math.max(0.01, wL + wR));
+              } else {
+                measuredAngle = angleFor(side);
+              }
             }
-            if (poseVisible) angleSamples = [...angleSamples.slice(-2), measuredAngle];
-            // A single bad landmark frame should not become the peak of a rep.
-            const angle = angleSamples.length === 3
-              ? [...angleSamples].sort((a, b) => a - b)[1] : measuredAngle;
+            const poseVisible = Number.isFinite(measuredAngle);
+            if (!poseVisible) {
+              if (poseLostSince == null) poseLostSince = now;
+              if (now - poseLostSince >= POSE_LOST_GRACE_MS) {
+                clearTracking(now);
+                setPoseData(prev => ({
+                  ...prev, landmarks: smoothed, poseVisible: false, currentAngle: null, romPct: 0, fps: currentFps,
+                  state: FSM_STATES.IDLE, activeFaults: [], patternMismatch: false, patternValidation: null, orientationHint: null,
+                }));
+              }
+            } else {
+              poseLostSince = null;
+              const activeKey = rule.bilateral && visibleSides.length === 2 ? 'both' : side;
+              if (sampledSide !== activeKey) {
+                angleSamples = [];
+                sampledSide = activeKey;
+              }
+              angleSamples = [...angleSamples.slice(-2), measuredAngle];
+              // A single bad landmark frame should not become the peak of a rep.
+              const angle = angleSamples.length === 3
+                ? [...angleSamples].sort((a, b) => a - b)[1] : measuredAngle;
 
-            // Check faults — only meaningful on a pose we can actually see.
-            const detectedFaults = [];
-            if (poseVisible) {
+              // Check user orientation against rule preference
+              const orientation = detectUserOrientation(smoothed);
+              let orientationHint = null;
+              if (rule.preferredOrientation === 'front' && orientation.startsWith('side')) {
+                orientationHint = 'برای دقت بیشتر، روبه‌روی دوربین بایست.';
+              } else if (rule.preferredOrientation === 'side' && orientation === 'front') {
+                orientationHint = 'برای دقت بیشتر، کمی به نیم‌رخ بچرخ.';
+              }
+
+              // Check faults — only meaningful on a pose we can actually see.
+              const rawFaults = [];
               if (usesTrunkTilt) {
                 if (checkExcessiveSideBend(tilt?.tilt, rule.maxTilt ?? 50)) {
-                  detectedFaults.push('excessiveSideBend');
+                  rawFaults.push('excessiveSideBend');
                 }
               } else if (rule.id === 'squat') {
                 if ([23, 24, 25, 26, 27, 28].every(i => isLandmarkVisible(rawLandmarks[i])) && checkKneeValgus(smoothed[23], smoothed[25], smoothed[27], smoothed[24], smoothed[26], smoothed[28])) {
-                  detectedFaults.push('kneeValgus');
+                  rawFaults.push('kneeValgus');
                 }
                 const [shoulder, hip] = side === 'right' ? [12, 24] : [11, 23];
                 if ([shoulder, hip].every(i => isLandmarkVisible(rawLandmarks[i])) && checkExcessiveLean(geometry[shoulder], geometry[hip])) {
-                  detectedFaults.push('excessiveForwardLean');
+                  rawFaults.push('excessiveForwardLean');
                 }
               } else if (rule.id === 'bench_press') {
                 const [hip, shoulder, elbow] = side === 'right' ? [24, 12, 14] : [23, 11, 13];
                 if ([hip, shoulder, elbow].every(i => isLandmarkVisible(rawLandmarks[i])) && checkElbowFlare(geometry[hip], geometry[shoulder], geometry[elbow])) {
-                  detectedFaults.push('elbowFlaring');
+                  rawFaults.push('elbowFlaring');
+                }
+              } else if (rule.id === 'bicep_curl') {
+                const [hip, shoulder, elbow] = side === 'right' ? [24, 12, 14] : [23, 11, 13];
+                if ([hip, shoulder, elbow].every(i => isLandmarkVisible(rawLandmarks[i])) && checkElbowDrift(geometry[hip], geometry[shoulder], geometry[elbow])) {
+                  rawFaults.push('elbowDrift');
+                }
+              } else if (rule.id === 'deadlift') {
+                const [shoulder, hip, knee] = side === 'right' ? [12, 24, 26] : [11, 23, 25];
+                if ([shoulder, hip, knee].every(i => isLandmarkVisible(rawLandmarks[i])) && checkSpinalFlexion(geometry[shoulder], geometry[hip], geometry[knee])) {
+                  rawFaults.push('spinalFlexion');
                 }
               }
-            }
 
-            // Extract features and validate movement pattern against planned exercise
-            let patternValidation = { isMatch: true, score: 1.0 };
-            if (poseVisible) {
+              // Debounce faults so single-frame landmark jitter never triggers false alerts.
+              const rawSet = new Set(rawFaults);
+              for (const key of Array.from(faultSince.keys())) {
+                if (!rawSet.has(key)) faultSince.delete(key);
+              }
+              const detectedFaults = [];
+              for (const faultId of rawFaults) {
+                if (!faultSince.has(faultId)) faultSince.set(faultId, now);
+                if (now - faultSince.get(faultId) >= FAULT_CONFIRM_MS) {
+                  detectedFaults.push(faultId);
+                }
+              }
+
+              // Extract features and validate movement pattern against planned exercise
+              let patternValidation = { isMatch: true, score: 1.0 };
               const features = extractFrameFeatures(geometry, prevFeaturesRef.current, now);
               for (const [joint, sides] of Object.entries(FEATURE_JOINTS)) {
                 const measures = sides.flatMap((indices, index) => indices.every(i => isLandmarkVisible(rawLandmarks[i]))
@@ -437,26 +506,28 @@ export function usePoseTracker({
               if (validatorRef.current) {
                 patternValidation = validatorRef.current.recordFrame(features, now);
               }
-            }
 
-            // Update FSM with pattern validation and pose visibility
-            if (fsmRef.current) {
-              fsmRef.current.update(angle, detectedFaults, now, patternValidation, poseVisible && callbacksRef.current.countingEnabled);
-            }
+              // Update FSM with pattern validation and pose visibility
+              if (fsmRef.current) {
+                fsmRef.current.update(angle, detectedFaults, now, patternValidation, callbacksRef.current.countingEnabled);
+              }
 
-            setPoseData(prev => ({
-              ...prev,
-              landmarks: smoothed,
-              activeJoints: side ? jointsFor(side) : null,
-              currentAngle: angle,
-              romPct: poseVisible ? prev.romPct : 0,
-              state: poseVisible ? prev.state : FSM_STATES.IDLE,
-              fps: currentFps,
-              activeFaults: detectedFaults,
-              poseVisible,
-              patternMismatch: !patternValidation.isMatch,
-              patternValidation,
-            }));
+              setPoseData(prev => ({
+                ...prev,
+                landmarks: smoothed,
+                activeJoints: side ? jointsFor(side) : null,
+                currentAngle: angle,
+                romPct: prev.romPct,
+                state: prev.state,
+                fps: currentFps,
+                activeFaults: detectedFaults,
+                poseVisible: true,
+                orientation,
+                orientationHint,
+                patternMismatch: !patternValidation.isMatch,
+                patternValidation,
+              }));
+            }
           }
         }
       }

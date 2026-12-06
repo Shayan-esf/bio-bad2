@@ -13,9 +13,50 @@ import {
 } from './reader-state.js';
 import {
   summarizeCircadianAndSleep, summarizeInjuriesAndSafety,
-  summarizeSubjectiveFeedback,
+  summarizeStressAndVitals, summarizeSubjectiveFeedback,
 } from './reader-body.js';
 import { summarizeConnectedHealth, summarizeDailyLogs } from './analysis-data.js';
+
+function summarizeTrainingTrends(state, today) {
+  const workouts = Array.isArray(state?.workouts) ? state.workouts : [];
+  const todayMs = Date.parse(`${today}T12:00:00Z`);
+  const parts = [];
+  let daysSinceLastWorkout = null;
+
+  if (workouts.length > 0 && Number.isFinite(todayMs)) {
+    const dates = workouts
+      .map(w => w?.date || (w?.ts ? new Date(w.ts).toISOString().slice(0, 10) : null))
+      .filter(Boolean)
+      .map(d => Date.parse(`${String(d).slice(0, 10)}T12:00:00Z`))
+      .filter(Number.isFinite)
+      .sort((a, b) => b - a);
+
+    if (dates.length > 0) {
+      daysSinceLastWorkout = Math.max(0, Math.round((todayMs - dates[0]) / 86400000));
+      const last7 = dates.filter(ms => todayMs - ms >= 0 && todayMs - ms <= 7 * 86400000).length;
+      const prev7 = dates.filter(ms => todayMs - ms > 7 * 86400000 && todayMs - ms <= 14 * 86400000).length;
+      parts.push(`فاصله از آخرین تمرین: ${daysSinceLastWorkout} روز | جلسات ۷ روز اخیر: ${last7} (هفته قبلش: ${prev7})`);
+      if (daysSinceLastWorkout >= 4) {
+        parts.push('هشدار بازگشت به تمرین: بیش از ۴ روز وقفه ثبت شده؛ برای جلوگیری از کوفتگی شدید (DOMS)، جلسه اول با حجم ملایم و RIR 2-3 پیشنهاد شود.');
+      }
+    }
+  }
+
+  const bwArr = Array.isArray(state?.bodyweight) ? state.bodyweight.filter(e => e && Number.isFinite(Number(e.w))) : [];
+  if (bwArr.length >= 2) {
+    const first = Number(bwArr[Math.max(0, bwArr.length - 8)].w);
+    const last = Number(bwArr[bwArr.length - 1].w);
+    const diff = Math.round((last - first) * 10) / 10;
+    if (diff !== 0) {
+      parts.push(`روند وزن اخیر: ${diff > 0 ? `+${diff}` : diff} کیلوگرم در ثبت‌های اخیر`);
+    }
+  }
+
+  return {
+    text: parts.length > 0 ? `[روندها و پیوستگی اخیر ورزشکار (Trend Intelligence)]:\n• ${parts.join('\n• ')}` : '',
+    daysSinceLastWorkout
+  };
+}
 
 /**
  * Builds the comprehensive structured user context block for RAG prompt augmentation
@@ -47,7 +88,7 @@ export function extractFullUserRagProfile(uid, clientContext = null, { readHealt
       calculatedAge = y > 1300 && y < 1450 ? 1403 - y : 2026 - y;
     }
   }
-  const ageDisplay = calculatedAge ? `${calculatedAge} سال` : '۲۸ سال';
+  const ageDisplay = calculatedAge ? `${calculatedAge} سال` : 'ثبت نشده';
 
   // Goals & Training Level
   const goalMap = {
@@ -62,8 +103,8 @@ export function extractFullUserRagProfile(uid, clientContext = null, { readHealt
     intermediate: 'متوسط (۱ تا ۳ سال)',
     advanced: 'پیشرفته (بیش از ۳ سال)'
   };
-  const userGoal = goalMap[clientUp.goal || profile.goal] || clientUp.goal || profile.goal || 'هایپرتروفی و عضله‌سازی';
-  const userLevel = levelMap[clientUp.trainingLevel || profile.trainingLevel] || 'متوسط (۱ تا ۳ سال)';
+  const userGoal = goalMap[clientUp.goal || profile.goal] || clientUp.goal || profile.goal || 'ثبت نشده';
+  const userLevel = levelMap[clientUp.trainingLevel || profile.trainingLevel] || 'ثبت نشده';
   const userGender = clientUp.gender || profile.gender || state?.body || 'unrecorded';
 
   // Weight & Target Weight
@@ -86,10 +127,12 @@ export function extractFullUserRagProfile(uid, clientContext = null, { readHealt
   const caffeineSummary = summarizeCaffeine(state, today);
   const safetySummary = summarizeInjuriesAndSafety(profile, clientUp);
   const biofeedbackSummary = summarizeSubjectiveFeedback(state, clientContext);
+  const stressVitalsSummary = summarizeStressAndVitals(state, clientContext);
   const circadianSummary = summarizeCircadianAndSleep(profile, clientContext, state);
   const dailyLogsSummary = summarizeDailyLogs(state, message);
   const volumeLoadSummary = summarizeMuscleVolumeLoad(state, clientContext);
   const liftProgressionSummary = summarizeLiftProgression(state);
+  const trends = summarizeTrainingTrends(state, today);
 
   // Client context workout plan if provided
   const workoutPlan = clientContext?.workoutPlan;
@@ -110,11 +153,13 @@ export function extractFullUserRagProfile(uid, clientContext = null, { readHealt
     `• شاخص‌های امروز: باتری ریکاوری: ${readiness} | خواب دیشب: ${sleepHours} (کسری خواب: ${sleepDebt})${todayPlanStr}`,
     safetySummary,
     biofeedbackSummary,
+    stressVitalsSummary,
     circadianSummary,
     healthVitalsSummary,
     dailyLogsSummary,
     volumeLoadSummary,
     liftProgressionSummary,
+    trends.text,
     `• برنامه‌ها و روتین‌های تمرینی کاربر (از صفحه برنامه):\n${routinesSummary}`,
     `• سابقه وزن: ${bwSummary}`,
     `• وضعیت کافئین:\n${caffeineSummary}`,
@@ -131,8 +176,12 @@ export function extractFullUserRagProfile(uid, clientContext = null, { readHealt
       sleepHours: clientContext?.sleepHours ?? null,
       sleepDebtMinutes: clientContext?.sleepDebtMinutes ?? null,
       restingHr: clientContext?.restingHr ?? null,
+      hrv: clientContext?.hrv ?? null,
+      stress: clientContext?.stress ?? null,
+      mood: clientContext?.mood ?? null,
       workoutsCount: (state?.workouts || []).length,
-      routinesCount: (state?.routines || []).length
+      routinesCount: (state?.routines || []).length,
+      daysSinceLastWorkout: trends.daysSinceLastWorkout
     }
   };
 }

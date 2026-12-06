@@ -5,6 +5,17 @@ import { ADMIN_NAV_ITEMS, NAV_GROUPS } from '@data/admin/admin-nav.js'
 
 export { ADMIN_NAV_ITEMS }
 
+const PINNED_TABS_KEY = 'biopad_admin_pinned_tabs'
+
+function readPinnedTabs() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(PINNED_TABS_KEY) || '[]')
+    return Array.isArray(raw) ? raw.filter(id => typeof id === 'string') : []
+  } catch {
+    return []
+  }
+}
+
 export default function AdminSidebar({
   activeTab = 'overview',
   onSelectTab,
@@ -12,6 +23,8 @@ export default function AdminSidebar({
   invitesCount = 0,
   auditCount = 0,
   traineesCount = 0,
+  pendingReceiptsCount = 0,
+  pendingCoachesCount = 0,
   adminUser = null,
   onExitAdmin,
   isOpen = false,
@@ -19,6 +32,21 @@ export default function AdminSidebar({
   isCollapsed: controlledCollapsed,
   onToggleCollapse: controlledToggleCollapse,
 }) {
+  const [navSearch, setNavSearch] = React.useState('')
+  const [pinnedIds, setPinnedIds] = React.useState(readPinnedTabs)
+
+  const togglePin = (tabId, e) => {
+    e?.stopPropagation?.()
+    setPinnedIds(prev => {
+      const next = prev.includes(tabId)
+        ? prev.filter(id => id !== tabId)
+        : [...prev.slice(0, 5), tabId]
+      try {
+        localStorage.setItem(PINNED_TABS_KEY, JSON.stringify(next))
+      } catch {}
+      return next
+    })
+  }
   const [internalCollapsed, setInternalCollapsed] = React.useState(() => {
     try {
       return localStorage.getItem('biopad_admin_sidebar_collapsed') === 'true'
@@ -128,56 +156,173 @@ export default function AdminSidebar({
           </button>
         </div>
 
+      {/* Quick Sidebar Filter (hidden when collapsed) */}
+      {!isCollapsed && (
+        <div style={{ padding: '8px 12px 4px', position: 'relative' }}>
+          <input
+            type="text"
+            value={navSearch}
+            onChange={e => setNavSearch(e.target.value)}
+            placeholder="فیلتر سریع منو..."
+            aria-label="فیلتر سریع منوی مدیریت"
+            style={{
+              width: '100%',
+              padding: '7px 30px 7px 26px',
+              borderRadius: 10,
+              border: '1px solid var(--sep)',
+              background: 'var(--surface-2)',
+              color: 'var(--label)',
+              fontSize: 12,
+              fontWeight: 600,
+              outline: 'none',
+            }}
+          />
+          <Icon
+            name="search"
+            size={13}
+            style={{
+              position: 'absolute',
+              insetInlineStart: 22,
+              top: '50%',
+              transform: 'translateY(-35%)',
+              color: 'var(--label-3)',
+              pointerEvents: 'none',
+            }}
+          />
+          {navSearch && (
+            <button
+              type="button"
+              onClick={() => setNavSearch('')}
+              aria-label="پاک کردن فیلتر منو"
+              style={{
+                position: 'absolute',
+                insetInlineEnd: 20,
+                top: '50%',
+                transform: 'translateY(-35%)',
+                border: 'none',
+                background: 'transparent',
+                color: 'var(--label-3)',
+                cursor: 'pointer',
+                padding: 2,
+              }}
+            >
+              <Icon name="xmark" size={12} />
+            </button>
+          )}
+        </div>
+      )}
+
       {/* Navigation List */}
       <nav className="adm-sidebar-nav" role="tablist">
-        {NAV_GROUPS.map(group => {
-          const items = ADMIN_NAV_ITEMS.filter(it => it.group === group.id && hasAccess(it))
-          if (!items.length) return null
+        {(() => {
+          const q = navSearch.trim().toLowerCase()
+          const badgeFor = item => {
+            if (item.hasBadge === 'users' && usersCount > 0) return toPersianDigits(usersCount)
+            if (item.hasBadge === 'invites' && invitesCount > 0) return toPersianDigits(invitesCount)
+            if (item.hasBadge === 'audit' && auditCount > 0) return toPersianDigits(auditCount)
+            if (item.hasBadge === 'trainees' && traineesCount > 0) return toPersianDigits(traineesCount)
+            if (item.id === 'subscriptions' && pendingReceiptsCount > 0) return toPersianDigits(pendingReceiptsCount)
+            if (item.id === 'coaches' && pendingCoachesCount > 0) return toPersianDigits(pendingCoachesCount)
+            return null
+          }
+
+          const renderNavRow = (item, keyPrefix = '') => {
+            const isActive = activeTab === item.id
+            const badgeVal = badgeFor(item)
+            const isPinned = pinnedIds.includes(item.id)
+            return (
+              <div
+                key={`${keyPrefix}${item.id}`}
+                style={{ display: 'flex', alignItems: 'center', gap: 2 }}
+              >
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={isActive}
+                  onClick={() => {
+                    onSelectTab?.(item.id)
+                    onClose?.()
+                  }}
+                  className={`adm-sidebar-link ${isActive ? 'active' : ''}`}
+                  style={{ flex: 1, minWidth: 0 }}
+                  title={isCollapsed ? item.label : undefined}
+                >
+                  <div className="adm-sidebar-link-inner">
+                    <Icon
+                      name={item.icon}
+                      size={17}
+                      style={{ color: isActive ? 'var(--acc)' : 'var(--label-3)' }}
+                    />
+                    <span>{item.label}</span>
+                  </div>
+
+                  {badgeVal && (
+                    <span className="adm-sidebar-link-badge">
+                      {badgeVal}
+                    </span>
+                  )}
+                </button>
+                {!isCollapsed && (
+                  <button
+                    type="button"
+                    onClick={e => togglePin(item.id, e)}
+                    aria-label={isPinned ? `حذف سنجاق ${item.label}` : `سنجاق کردن ${item.label}`}
+                    title={isPinned ? 'حذف از سنجاق‌شده‌ها' : 'سنجاق به بالای منو'}
+                    style={{
+                      width: 24,
+                      height: 28,
+                      border: 'none',
+                      background: 'transparent',
+                      color: isPinned ? 'var(--amber, #f59e0b)' : 'var(--label-3)',
+                      opacity: isPinned ? 1 : 0.4,
+                      cursor: 'pointer',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      flexShrink: 0,
+                    }}
+                  >
+                    <Icon name={isPinned ? 'star' : 'bookmark'} size={12} />
+                  </button>
+                )}
+              </div>
+            )
+          }
+
+          const pinnedItems = !q
+            ? pinnedIds
+                .map(id => ADMIN_NAV_ITEMS.find(it => it.id === id))
+                .filter(it => it && hasAccess(it))
+            : []
 
           return (
-            <div key={group.id} className="adm-sidebar-group" style={{ marginBottom: 10 }}>
-              <div className="adm-sidebar-section-title">{group.title}</div>
-              {items.map(item => {
-                const isActive = activeTab === item.id
-                let badgeVal = null
-                if (item.hasBadge === 'users' && usersCount > 0) badgeVal = toPersianDigits(usersCount)
-                if (item.hasBadge === 'invites' && invitesCount > 0) badgeVal = toPersianDigits(invitesCount)
-                if (item.hasBadge === 'audit' && auditCount > 0) badgeVal = toPersianDigits(auditCount)
-                if (item.hasBadge === 'trainees' && traineesCount > 0) badgeVal = toPersianDigits(traineesCount)
+            <>
+              {pinnedItems.length > 0 && !isCollapsed && (
+                <div className="adm-sidebar-group" style={{ marginBottom: 10 }}>
+                  <div className="adm-sidebar-section-title">سنجاق‌شده‌ها</div>
+                  {pinnedItems.map(item => renderNavRow(item, 'pin-'))}
+                </div>
+              )}
+
+              {NAV_GROUPS.map(group => {
+                const items = ADMIN_NAV_ITEMS.filter(
+                  it =>
+                    it.group === group.id &&
+                    hasAccess(it) &&
+                    (!q || it.label.toLowerCase().includes(q) || it.id.toLowerCase().includes(q))
+                )
+                if (!items.length) return null
 
                 return (
-                  <button
-                    key={item.id}
-                    type="button"
-                    role="tab"
-                    aria-selected={isActive}
-                    onClick={() => {
-                      onSelectTab?.(item.id)
-                      onClose?.()
-                    }}
-                    className={`adm-sidebar-link ${isActive ? 'active' : ''}`}
-                    title={isCollapsed ? item.label : undefined}
-                  >
-                    <div className="adm-sidebar-link-inner">
-                      <Icon
-                        name={item.icon}
-                        size={17}
-                        style={{ color: isActive ? 'var(--acc)' : 'var(--label-3)' }}
-                      />
-                      <span>{item.label}</span>
-                    </div>
-
-                    {badgeVal && (
-                      <span className="adm-sidebar-link-badge">
-                        {badgeVal}
-                      </span>
-                    )}
-                  </button>
+                  <div key={group.id} className="adm-sidebar-group" style={{ marginBottom: 10 }}>
+                    <div className="adm-sidebar-section-title">{group.title}</div>
+                    {items.map(item => renderNavRow(item))}
+                  </div>
                 )
               })}
-            </div>
+            </>
           )
-        })}
+        })()}
       </nav>
 
       {/* Footer Profile & Exit */}

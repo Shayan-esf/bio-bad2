@@ -16,6 +16,9 @@ export default function AssistantWelcome({
   formatDigits,
   isBetaRestricted,
   setShowBetaNoticeModal,
+  liveBiometrics,
+  proactiveCards = [],
+  weeklyBrief = null,
 }) {
   return (
     <div className="flex flex-col items-center justify-center pt-4 pb-6 text-center animate-fade-in">
@@ -79,6 +82,53 @@ export default function AssistantWelcome({
               {formatDigits(timer.left)}s
             </div>
           )}
+        </div>
+      )}
+
+      {/* Weekly Coach Brief Card */}
+      {weeklyBrief && (
+        <div className="mb-4 w-full text-start">
+          <button
+            type="button"
+            onClick={() => handleSend(weeklyBrief.prompt)}
+            className="w-full p-3.5 rounded-2xl bg-gradient-to-r from-blue-600/12 via-indigo-500/8 to-sky-500/10 border border-blue-500/25 hover:border-blue-500/45 flex items-center justify-between gap-3 transition-all cursor-pointer active:scale-[0.99] shadow-2xs"
+          >
+            <div className="min-w-0">
+              <div className="text-[10.5px] font-black uppercase tracking-wider text-blue-600 dark:text-blue-400">
+                {isFa ? 'گزارش هفتگی مربی' : 'Weekly Coach Brief'}
+              </div>
+              <div className="text-[12.5px] font-black text-[var(--label)] mt-0.5 truncate">
+                {isFa
+                  ? `${formatDigits(weeklyBrief.sessions)} جلسه · ${formatDigits(weeklyBrief.totalSets)} ست کاری در ۷ روز اخیر`
+                  : `${weeklyBrief.sessions} sessions · ${weeklyBrief.totalSets} working sets in last 7d`}
+              </div>
+            </div>
+            <span className="px-2.5 py-1 rounded-xl bg-blue-600 text-white text-[10.5px] font-black shrink-0">
+              {isFa ? 'تحلیل هفته' : 'Review'}
+            </span>
+          </button>
+        </div>
+      )}
+
+      {/* Proactive Coaching Cards based on Live Telemetry */}
+      {Array.isArray(proactiveCards) && proactiveCards.length > 0 && (
+        <div className="mb-4 w-full space-y-2 text-start">
+          {proactiveCards.map(card => (
+            <button
+              key={card.id}
+              type="button"
+              onClick={() => handleSend(card.prompt)}
+              className="w-full p-3 rounded-2xl bg-gradient-to-r from-amber-500/10 via-orange-500/5 to-transparent border border-amber-500/25 hover:border-amber-500/45 flex items-center justify-between gap-3 transition-all cursor-pointer active:scale-[0.99]"
+            >
+              <div className="min-w-0">
+                <div className="text-[12px] font-black text-[var(--label)] truncate">{card.title}</div>
+                <div className="text-[11px] text-[var(--label-2)] truncate mt-0.5">{card.subtitle}</div>
+              </div>
+              <span className="px-2.5 py-1 rounded-xl bg-amber-500/15 text-amber-700 dark:text-amber-300 text-[10.5px] font-black shrink-0">
+                {isFa ? 'بررسی' : 'Check'}
+              </span>
+            </button>
+          ))}
         </div>
       )}
 

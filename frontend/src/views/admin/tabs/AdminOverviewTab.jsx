@@ -22,6 +22,7 @@ export default function AdminOverviewTab({
   activeCount = 0,
   disabledCount = 0,
   invitesCount = 0,
+  pendingCounts = { receipts: 0, coaches: 0, auditFails: 0 },
   inviteOnly = false,
   serverInfo = null,
   openUser,
@@ -90,8 +91,102 @@ export default function AdminOverviewTab({
     },
   ]
 
+  const totalPendingWork =
+    (pendingCounts?.receipts || 0) +
+    (pendingCounts?.coaches || 0) +
+    (pendingCounts?.auditFails || 0)
+
+  const pendingItems = [
+    {
+      id: 'receipts',
+      label: 'فیش‌های واریزی معلق',
+      count: pendingCounts?.receipts || 0,
+      tab: 'subscriptions',
+      icon: 'creditCard',
+      tone: 'var(--amber, #f59e0b)',
+    },
+    {
+      id: 'coaches',
+      label: 'مربیان در انتظار تایید',
+      count: pendingCounts?.coaches || 0,
+      tab: 'coaches',
+      icon: 'dumbbell',
+      tone: '#8b5cf6',
+    },
+    {
+      id: 'audit',
+      label: 'رویدادهای خطای امنیتی',
+      count: pendingCounts?.auditFails || 0,
+      tab: 'audit',
+      icon: 'shield',
+      tone: 'var(--red, #ef4444)',
+    },
+  ]
+
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
+      {/* Actionable Pending Queue Inbox */}
+      <div className="card" style={{ margin: 0, padding: '16px 20px' }}>
+        <div className="row between" style={{ marginBottom: 12, flexWrap: 'wrap', gap: 8 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            <Icon name={totalPendingWork > 0 ? 'bell' : 'checkCircle'} size={17} style={{ color: totalPendingWork > 0 ? 'var(--amber, #f59e0b)' : 'var(--green)' }} />
+            <h2 style={{ margin: 0, fontSize: 15, fontWeight: 800 }}>صندوق کارهای معلق</h2>
+          </div>
+          <span className={`adm-pill ${totalPendingWork > 0 ? 'warn' : 'ok'}`}>
+            {totalPendingWork > 0
+              ? `${toPersianDigits(totalPendingWork)} مورد نیازمند بررسی`
+              : 'همه صف‌ها بررسی شده‌اند'}
+          </span>
+        </div>
+
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(190px, 1fr))', gap: 10 }}>
+          {pendingItems.map(item => (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => onNavigateTab?.(item.tab)}
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                gap: 10,
+                padding: '12px 14px',
+                borderRadius: 12,
+                border: `1px solid ${item.count > 0 ? `color-mix(in srgb, ${item.tone} 35%, var(--sep))` : 'var(--sep)'}`,
+                background: item.count > 0 ? `color-mix(in srgb, ${item.tone} 8%, var(--surface-2))` : 'var(--surface-2)',
+                cursor: 'pointer',
+                textAlign: 'right',
+              }}
+            >
+              <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
+                <span
+                  style={{
+                    width: 32,
+                    height: 32,
+                    borderRadius: 10,
+                    background: 'var(--surface)',
+                    color: item.count > 0 ? item.tone : 'var(--label-3)',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    flexShrink: 0,
+                  }}
+                >
+                  <Icon name={item.icon} size={16} />
+                </span>
+                <div style={{ minWidth: 0 }}>
+                  <div style={{ fontSize: 12.5, fontWeight: 800, color: 'var(--label)' }}>{item.label}</div>
+                  <div style={{ fontSize: 11, fontWeight: 700, color: item.count > 0 ? item.tone : 'var(--label-3)' }}>
+                    {item.count > 0 ? `${toPersianDigits(item.count)} مورد منتظر` : 'بدون مورد معلق'}
+                  </div>
+                </div>
+              </div>
+              <Icon name="chevronLeft" size={14} style={{ color: 'var(--label-3)', flexShrink: 0 }} />
+            </button>
+          ))}
+        </div>
+      </div>
+
       {/* KPI Cards Grid */}
       <div className="adm-kpi-grid">
         {kpis.map(card => (

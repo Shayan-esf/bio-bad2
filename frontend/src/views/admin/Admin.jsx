@@ -41,6 +41,7 @@ import AdminAdminsTab from './tabs/AdminAdminsTab.jsx'
 
 import '@app/styles/admin.css'
 import { UserDetail } from './components/UserDetail.jsx'
+import AdminCommandPalette from './components/AdminCommandPalette.jsx'
 
 
 export default function Admin() {
@@ -53,22 +54,44 @@ export default function Admin() {
   const [invites, setInvites] = useState(null)
   const [inviteOnly, setInviteOnly] = useState(false)
   const [serverInfo, setServerInfo] = useState(null)
+  const [pendingCounts, setPendingCounts] = useState({ receipts: 0, coaches: 0, auditFails: 0 })
+  const [commandOpen, setCommandOpen] = useState(false)
   const [tick, setTick] = useState(0)
-  const [searchParams] = useSearchParams()
+  const [searchParams, setSearchParams] = useSearchParams()
   const requestedTab = searchParams.get('tab')
   const requestedPlacement = searchParams.get('placement')
 
-  const [activeTab, setActiveTab] = useState(() => {
-    const legacy = requestedTab === 'gyms_hero'
+  const resolveTabFromParam = raw => {
+    const legacy = raw === 'gyms_hero'
       ? 'plan_banners'
-      : requestedTab === 'program_bank'
+      : raw === 'program_bank'
         ? 'diet_bank'
-        : requestedTab
-    if (legacy && (legacy === 'overview' || legacy === 'inapp_cards' || ADMIN_NAV_ITEMS.some(item => item.id === legacy))) {
+        : raw
+    if (legacy && (legacy === 'overview' || legacy === 'inapp_cards' || legacy === 'solar' || ADMIN_NAV_ITEMS.some(item => item.id === legacy))) {
       return legacy
     }
     return 'overview'
-  })
+  }
+
+  const [activeTab, setActiveTab] = useState(() => resolveTabFromParam(requestedTab))
+
+  // Keep activeTab in sync with browser Back/Forward URL changes
+  useEffect(() => {
+    const resolved = resolveTabFromParam(requestedTab)
+    setActiveTab(prev => (prev === resolved ? prev : resolved))
+  }, [requestedTab])
+
+  // Global Ctrl+K / Cmd+K shortcut for Command Palette
+  useEffect(() => {
+    const onKeyDown = e => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault()
+        setCommandOpen(v => !v)
+      }
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [])
   const bannerPlacement = requestedPlacement || (requestedTab === 'gyms_hero' ? 'gyms' : 'plan')
   const [isRefreshing, setIsRefreshing] = useState(false)
   const [isSidebarOpen, setIsSidebarOpen] = useState(false)
@@ -93,6 +116,12 @@ export default function Admin() {
   const handleSelectTab = tabId => {
     setActiveTab(tabId)
     setIsSidebarOpen(false)
+    setSearchParams(prev => {
+      const next = new URLSearchParams(prev)
+      if (tabId === 'overview') next.delete('tab')
+      else next.set('tab', tabId)
+      return next
+    })
   }
 
   useEffect(() => {
@@ -137,10 +166,34 @@ export default function Admin() {
       .catch(() => {})
   }
 
+  const loadPendingQueues = () => {
+    return Promise.allSettled([
+      api('/api/admin/subscription-receipts'),
+      api('/api/admin/coaches'),
+      api('/api/admin/audit?limit=1&cat=fail'),
+    ]).then(([receiptsRes, coachesRes, auditRes]) => {
+      const receipts =
+        receiptsRes.status === 'fulfilled' && Array.isArray(receiptsRes.value?.receipts)
+          ? receiptsRes.value.receipts.filter(r => r.status === 'pending').length
+          : 0
+      const coaches =
+        coachesRes.status === 'fulfilled' && Array.isArray(coachesRes.value?.coaches)
+          ? coachesRes.value.coaches.filter(
+              c => c.status === 'pending' || c.hasPendingUpdate || c.showInDedicatedSheet === false
+            ).length
+          : 0
+      const auditFails =
+        auditRes.status === 'fulfilled' && typeof auditRes.value?.total === 'number'
+          ? auditRes.value.total
+          : 0
+      setPendingCounts({ receipts, coaches, auditFails })
+    })
+  }
+
   const handleRefresh = async () => {
     setIsRefreshing(true)
     try {
-      await Promise.allSettled([loadUsers(), loadInvites(), loadHealth()])
+      await Promise.allSettled([loadUsers(), loadInvites(), loadHealth(), loadPendingQueues()])
       setTick(n => n + 1)
     } finally {
       setIsRefreshing(false)
@@ -152,11 +205,24 @@ export default function Admin() {
     loadUsers()
     loadInvites()
     loadHealth()
+    loadPendingQueues()
     const iv = setInterval(() => {
+      // Skip background polling while tab is hidden to avoid unnecessary server load.
+      if (typeof document !== 'undefined' && document.hidden) return
       loadUsers()
       loadHealth()
     }, 15000)
-    return () => clearInterval(iv)
+    const onVisible = () => {
+      if (typeof document !== 'undefined' && !document.hidden) {
+        loadUsers()
+        loadHealth()
+      }
+    }
+    document.addEventListener('visibilitychange', onVisible)
+    return () => {
+      clearInterval(iv)
+      document.removeEventListener('visibilitychange', onVisible)
+    }
   }, [user?.admin])
 
   if (!user?.admin) return null
@@ -209,7 +275,9 @@ export default function Admin() {
         onSelectTab={handleSelectTab}
         usersCount={users ? users.length : 0}
         invitesCount={(invites || []).filter(i => !i.usedBy).length}
-        auditCount={0}
+        auditCount={pendingCounts.auditFails}
+        pendingReceiptsCount={pendingCounts.receipts}
+        pendingCoachesCount={pendingCounts.coaches}
         adminUser={user}
         onExitAdmin={() => nav('/home')}
         isOpen={isSidebarOpen}
@@ -232,6 +300,7 @@ export default function Admin() {
           onExitAdmin={() => nav('/home')}
           onToggleSidebar={() => setIsSidebarOpen(prev => !prev)}
           isSidebarOpen={isSidebarOpen}
+          onOpenCommandPalette={() => setCommandOpen(true)}
         />
 
         {/* Viewport Content Body */}
@@ -246,14 +315,14 @@ export default function Admin() {
             <div className="card" role="alert" style={{ borderColor: 'var(--red)', marginBottom: 20 }}>
               <div className="row between">
                 <h2 style={{ margin: 0, fontSize: 16 }}>
-                  {users ? 'The last update failed' : 'Could not load the users'}
+                  {users ? 'آخرین به‌روزرسانی ناموفق بود' : 'بارگذاری فهرست کاربران ناموفق بود'}
                 </h2>
                 <Button size="sm" icon="reset" onClick={loadUsers}>
-                  Try again
+                  تلاش مجدد
                 </Button>
               </div>
               <div className="adm-lead" style={{ marginBottom: 0 }}>
-                {usersErr} {users ? 'The list below is the last one that loaded.' : 'It tries again every 15 seconds.'}
+                {usersErr} {users ? 'فهرست زیر مربوط به آخرین بارگذاری موفق است.' : 'تلاش مجدد به صورت خودکار هر ۱۵ ثانیه انجام می‌شود.'}
               </div>
             </div>
           )}
@@ -266,10 +335,11 @@ export default function Admin() {
               activeCount={activeCount}
               disabledCount={disabledCount}
               invitesCount={(invites || []).filter(i => !i.usedBy).length}
+              pendingCounts={pendingCounts}
               inviteOnly={inviteOnly}
               serverInfo={serverInfo}
               openUser={openUser}
-              onNavigateTab={setActiveTab}
+              onNavigateTab={handleSelectTab}
             />
           </div>
 
@@ -442,6 +512,15 @@ export default function Admin() {
           </div>
         </main>
       </div>
+
+      <AdminCommandPalette
+        isOpen={commandOpen}
+        onClose={() => setCommandOpen(false)}
+        users={users || []}
+        adminUser={user}
+        onSelectTab={handleSelectTab}
+        onOpenUser={openUser}
+      />
     </div>
   )
 }

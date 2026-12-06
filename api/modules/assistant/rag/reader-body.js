@@ -150,5 +150,67 @@ export function summarizeCircadianAndSleep(profile, clientContext, state) {
     tolerant: 'مقاوم / تحمل بالا'
   };
 
-  return `• ریتم شبانه‌روزی (Circadian Rhythm) و زمان‌بندی بیولوژیک:\n  - ساعت بیداری: ${wakeTime} | ساعت خواب هدف: ${sleepTime} | حساسیت کافئین: ${sensLabels[sensitivity] || sensitivity}\n  - زمان ممنوعیت کافئین (Caffeine Cutoff): ساعت ${cutoffStr} به بعد (جهت جلوگیری از بلوکه شدن گیرنده‌های آدنوزین و اختلال در خواب عمیق SWS)`;
+  const sleepExtras = [];
+  if (clientContext?.sleepQuality) sleepExtras.push(`کیفیت خواب دیشب: ${clientContext.sleepQuality}`);
+  if (clientContext?.sleepAvg7dHours != null) sleepExtras.push(`میانگین خواب ۷ روز اخیر: ${clientContext.sleepAvg7dHours} ساعت`);
+  if (clientContext?.deepSleepMinutes != null || clientContext?.remSleepMinutes != null) {
+    sleepExtras.push(`معماری خواب: عمیق ${clientContext.deepSleepMinutes ?? 'نامشخص'} دقیقه | REM ${clientContext.remSleepMinutes ?? 'نامشخص'} دقیقه`);
+  }
+  if (clientContext?.sleepEfficiency != null) sleepExtras.push(`بازدهی خواب: ${clientContext.sleepEfficiency}٪`);
+  if (Array.isArray(clientContext?.sleepFactors) && clientContext.sleepFactors.length > 0) {
+    sleepExtras.push(`عوامل مؤثر بر خواب دیشب: ${clientContext.sleepFactors.join('، ')}`);
+  }
+
+  const extrasStr = sleepExtras.length > 0 ? `\n  - ${sleepExtras.join('\n  - ')}` : '';
+
+  return `• ریتم شبانه‌روزی (Circadian Rhythm) و زمان‌بندی بیولوژیک:\n  - ساعت بیداری: ${wakeTime} | ساعت خواب هدف: ${sleepTime} | حساسیت کافئین: ${sensLabels[sensitivity] || sensitivity}\n  - زمان ممنوعیت کافئین (Caffeine Cutoff): ساعت ${cutoffStr} به بعد (جهت جلوگیری از بلوکه شدن گیرنده‌های آدنوزین و اختلال در خواب عمیق SWS)${extrasStr}`;
+}
+
+/**
+ * Summarizes stress, mood, HRV/RHR, SpO2, steps, hydration, and today's nutrition snapshot
+ */
+export function summarizeStressAndVitals(state, clientContext) {
+  const lines = [];
+  const todayIso = clientContext?.date || new Date().toISOString().slice(0, 10);
+  const stateReadiness = state?.readiness?.[todayIso] || null;
+
+  const stress = clientContext?.stress ?? stateReadiness?.stress ?? null;
+  const mood = clientContext?.mood ?? stateReadiness?.mood ?? null;
+  const energy = clientContext?.energy ?? stateReadiness?.energy ?? null;
+  const soreness = clientContext?.soreness ?? stateReadiness?.soreness ?? null;
+  const hrv = clientContext?.hrv ?? stateReadiness?.hrvRmssd ?? null;
+  const rhr = clientContext?.restingHr ?? stateReadiness?.restingHeartRate ?? null;
+
+  const mentalParts = [];
+  if (stress != null) mentalParts.push(`استرس امروز: ${stress} از ۵${clientContext?.stressAvg7d != null ? ` (میانگین ۷ روز: ${clientContext.stressAvg7d})` : ''}`);
+  if (mood != null) mentalParts.push(`خلق‌وخو: ${mood} از ۵${clientContext?.moodAvg7d != null ? ` (میانگین ۷ روز: ${clientContext.moodAvg7d})` : ''}`);
+  if (energy != null) mentalParts.push(`انرژی امروز: ${energy} از ۵`);
+  if (soreness != null) mentalParts.push(`سطح کوفتگی: ${soreness} از ۵`);
+  if (mentalParts.length > 0) {
+    lines.push(mentalParts.join(' | '));
+    if (Number(stress) >= 4) {
+      lines.push('هشدار استرس بالا: سطح استرس امروز بالاست؛ فشار سیستم عصبی مرکزی (CNS) کاهش داده شود و از ست‌های تا شکست (RIR 0) پرهیز گردد.');
+    }
+  }
+
+  const vitalParts = [];
+  if (hrv != null) vitalParts.push(`HRV (RMSSD): ${hrv} ms`);
+  if (rhr != null) vitalParts.push(`ضربان استراحت (RHR): ${rhr} bpm`);
+  if (clientContext?.spo2 != null) vitalParts.push(`اکسیژن خون (SpO2): ${clientContext.spo2}٪`);
+  if (clientContext?.respiratoryRate != null) vitalParts.push(`نرخ تنفس: ${clientContext.respiratoryRate}/دقیقه`);
+  if (clientContext?.skinTemp != null) vitalParts.push(`دمای پوست: ${clientContext.skinTemp}°C`);
+  if (vitalParts.length > 0) lines.push(`علائم حیاتی و سنسورها: ${vitalParts.join(' | ')}`);
+
+  const dailyParts = [];
+  if (clientContext?.steps != null) dailyParts.push(`قدم‌های امروز: ${clientContext.steps}`);
+  if (clientContext?.hydrationMl != null) dailyParts.push(`آب مصرفی امروز: ${clientContext.hydrationMl} میلی‌لیتر`);
+  if (clientContext?.nutritionToday) {
+    const n = clientContext.nutritionToday;
+    dailyParts.push(`تغذیه ثبت‌شده امروز: ${n.calories} کالری (پروتئین ${n.proteinG}g، کربوهیدرات ${n.carbsG}g، چربی ${n.fatG}g)`);
+  }
+  if (dailyParts.length > 0) lines.push(dailyParts.join(' | '));
+
+  return lines.length > 0
+    ? `• وضعیت استرس، علائم حیاتی و فعالیت روزانه (Health Telemetry):\n  - ${lines.join('\n  - ')}`
+    : '';
 }

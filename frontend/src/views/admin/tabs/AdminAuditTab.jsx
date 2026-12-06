@@ -13,7 +13,33 @@ export default function AdminAuditTab({ tick = 0 }) {
   const [meta, setMeta] = useState(null)
   const [rows, setRows] = useState([])
   const [cat, setCat] = useState('')
+  const [query, setQuery] = useState('')
   const [loading, setLoading] = useState(false)
+
+  const filteredRows = React.useMemo(() => {
+    const q = query.trim().toLowerCase()
+    if (!q) return rows
+    return rows.filter(e => {
+      const line = auditLine(e)
+      const hay = `${line.title || ''} ${line.detail || ''} ${e.actor || ''} ${e.ip || ''} ${e.action || ''} ${e.type || ''}`.toLowerCase()
+      return hay.includes(q)
+    })
+  }, [rows, query])
+
+  const exportAuditJson = () => {
+    if (!filteredRows.length) {
+      toast('رویدادی برای خروجی وجود ندارد.')
+      return
+    }
+    const blob = new Blob([JSON.stringify(filteredRows, null, 2)], { type: 'application/json;charset=utf-8' })
+    const url = URL.createObjectURL(blob)
+    const a = document.createElement('a')
+    a.href = url
+    a.download = `biopad-audit-${new Date().toISOString().slice(0, 10)}.json`
+    a.click()
+    URL.revokeObjectURL(url)
+    toast(`خروجی ${toPersianDigits(filteredRows.length)} رویداد با موفقیت دانلود شد.`)
+  }
 
   const load = (c, before) => {
     setLoading(true)
@@ -81,19 +107,54 @@ export default function AdminAuditTab({ tick = 0 }) {
             </div>
           </div>
 
-          <button
-            type="button"
-            className="btn danger"
-            onClick={clear}
-            style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 12.5 }}
-          >
-            <Icon name="trash" size={14} />
-            <span>پاکسازی لاگ‌ها</span>
-          </button>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+            <button
+              type="button"
+              className="btn"
+              onClick={exportAuditJson}
+              style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 12.5 }}
+            >
+              <Icon name="download" size={14} />
+              <span>خروجی JSON</span>
+            </button>
+            <button
+              type="button"
+              className="btn danger"
+              onClick={clear}
+              style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 12.5 }}
+            >
+              <Icon name="trash" size={14} />
+              <span>پاکسازی لاگ‌ها</span>
+            </button>
+          </div>
         </div>
 
-        {/* Filter Categories */}
-        <div className="chips" style={{ margin: 0 }}>
+        {/* Search & Filter Categories */}
+        <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 10 }}>
+          <div style={{ position: 'relative', flex: '1 1 220px', maxWidth: 320 }}>
+            <input
+              type="text"
+              value={query}
+              onChange={e => setQuery(e.target.value)}
+              placeholder="جستجوی کاربر، اکشن یا IP..."
+              aria-label="جستجو در لاگ‌های امنیتی"
+              className="adm-search-input"
+              style={{ width: '100%', paddingInlineStart: 32 }}
+            />
+            <Icon
+              name="search"
+              size={14}
+              style={{
+                position: 'absolute',
+                insetInlineStart: 10,
+                top: '50%',
+                transform: 'translateY(-50%)',
+                color: 'var(--label-3)',
+              }}
+            />
+          </div>
+
+          <div className="chips" style={{ margin: 0 }}>
           {[
             ['', 'همه رویدادها'],
             ['auth', 'ورود و احراز هویت'],
@@ -109,14 +170,15 @@ export default function AdminAuditTab({ tick = 0 }) {
               {label}
             </button>
           ))}
+          </div>
         </div>
       </div>
 
       {/* Audit Rows Card */}
       <div className="card" style={{ margin: 0, padding: '10px 16px' }}>
-        {rows.length > 0 ? (
+        {filteredRows.length > 0 ? (
           <div className="list" style={{ gap: 0 }}>
-            {rows.map(e => {
+            {filteredRows.map(e => {
               const line = auditLine(e)
               const isFail = !e.ok
               const isAdmin = auditCat(e.ev) === 'admin'

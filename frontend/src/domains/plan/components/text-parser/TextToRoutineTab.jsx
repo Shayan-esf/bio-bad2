@@ -86,7 +86,7 @@ const NO_BACKEND = {
   empty: 'سرور حرکتی از این متن پیدا نکرد',
 }
 
-export default function TextToRoutineTab({ onClose }) {
+export default function TextToRoutineTab({ onClose, onSwitchToJson }) {
   const S = useStore(s => s.S)
   const update = useStore(s => s.update)
   const toast = useUI(s => s.toast)
@@ -96,14 +96,17 @@ export default function TextToRoutineTab({ onClose }) {
   const [active, setActive] = useState(0)
   const [parsing, setParsing] = useState(false)
   const [errorMsg, setErrorMsg] = useState('')
-  // The note is written on a screen of its own: a plan of a dozen lines does not fit in a box six
-  // rows tall, and the person is transcribing from a paper or another app while they type.
+  const [showGuide, setShowGuide] = useState(false)
+  // Full-screen composer for long multi-day plans, opened explicitly via the expand button.
   const [wide, setWide] = useState(false)
   // How many sessions of this note go on the week calendar. It starts at the number of sessions the
   // note has, which is the week the person wrote; changing it reshapes the week instead.
   const [sessionsPerWeek, setSessionsPerWeek] = useState(MIN_SESSIONS_PER_WEEK)
 
-  const lineCount = text.trim() ? text.trim().split('\n').filter(Boolean).length : 0
+  const nonEmptyLines = text.trim() ? text.trim().split(/\r?\n/).map(l => l.trim()).filter(Boolean) : []
+  const lineCount = nonEmptyLines.length
+  const looksLikeJson = /^\s*\{[\s\S]*"routines"/.test(text) || /^\s*\{\s*"opengym_plan"/.test(text)
+  const estimatedDays = nonEmptyLines.filter(l => /^(?:[\s•\-✅🔥💪📌]*)(?:روز|جلسه|شنبه|یک\s*شنبه|دوشنبه|سه\s*شنبه|چهار\s*شنبه|پنج\s*شنبه|جمعه|day|session)\b/i.test(l)).length
 
   const handleSelectSample = (sample) => {
     setText(sample.text)
@@ -195,7 +198,8 @@ export default function TextToRoutineTab({ onClose }) {
   const handlePickForLine = (read, chosen) => {
     const add = pick => setParsedData(prev => {
       const routines = prev.routines.slice()
-      routines[active] = { ...routines[active], ex: [...(routines[active].ex || []), pickedExercise(pick, read)] }
+      const targetIdx = (typeof read?.sessionIndex === 'number' && routines[read.sessionIndex]) ? read.sessionIndex : active
+      routines[targetIdx] = { ...routines[targetIdx], ex: [...(routines[targetIdx].ex || []), pickedExercise(pick, read)] }
       const left = prev.unmatched.filter(u => u !== read)
       return { ...prev, routines, unmatched: left, unmatchedLines: left.map(u => u.line) }
     })
@@ -208,6 +212,16 @@ export default function TextToRoutineTab({ onClose }) {
       add(pick)
       picker.close()
     }, { title: 'انتخاب حرکت برای این خط', like: read.alternatives?.[0]?.id })
+  }
+
+  const handleRemoveDay = (idx) => {
+    if (!parsedData || parsedData.routines.length <= 1) return
+    setParsedData(prev => {
+      const routines = prev.routines.filter((_, i) => i !== idx)
+      return { ...prev, routines }
+    })
+    setActive(prev => (prev >= idx ? Math.max(0, prev - 1) : prev))
+    setSessionsPerWeek(prev => clampSessionCount(Math.min(prev, parsedData.routines.length - 1)))
   }
 
   /* A day the note did not have. The review starts from what was read, but a plan is the person's:
@@ -333,7 +347,10 @@ export default function TextToRoutineTab({ onClose }) {
           autoFocus
           value={text}
           onChange={e => setText(e.target.value)}
-          onKeyDown={e => { if (e.key === 'Escape') setWide(false) }}
+          onKeyDown={e => {
+            if (e.key === 'Escape') { e.stopPropagation(); setWide(false) }
+            if ((e.ctrlKey || e.metaKey) && e.key === 'Enter' && text.trim() && !parsing) handleParse()
+          }}
           placeholder={`مثال:\nروز اول: سینه و بازو\nپرس سینه با هالتر ۴ ست ۱۰ تایی با ۵۰ کیلو\nبالاسینه دمبل ۳*۱۲ با ۲۰ کیلو\nشنا سوئدی ۳ تا ۲۰`}
           className="flex-1 w-full min-h-0 p-4 bg-transparent text-sm font-medium leading-loose text-[var(--label)] placeholder:text-[var(--label-3)] focus:outline-none resize-none"
           aria-label="متن برنامه تمرینی"
@@ -369,28 +386,68 @@ export default function TextToRoutineTab({ onClose }) {
     )
   }
 
+  const StepIndicator = ({ step }) => (
+    <div className="flex items-center gap-2 text-[11px] font-bold">
+      <button
+        type="button"
+        onClick={() => { if (step === 2) setParsedData(null) }}
+        disabled={step === 1}
+        className={`flex items-center gap-1.5 border-0 bg-transparent p-0 ${
+          step === 1 ? 'text-[var(--label)] cursor-default' : 'text-emerald-600 dark:text-emerald-400 cursor-pointer hover:underline'
+        }`}
+      >
+        <span className={`w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-black ${
+          step === 1 ? 'bg-blue-600 text-white' : 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400'
+        }`}>
+          {step === 1 ? toPersianDigits(1) : <Icon name="check" style={{ fontSize: 10 }} />}
+        </span>
+        <span>ورود متن</span>
+      </button>
+      <div className="flex-1 h-px bg-black/10 dark:bg-white/10" />
+      <div className={`flex items-center gap-1.5 ${step === 2 ? 'text-[var(--label)]' : 'text-[var(--label-3)]'}`}>
+        <span className={`w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-black ${
+          step === 2 ? 'bg-blue-600 text-white' : 'bg-black/8 dark:bg-white/8 text-[var(--label-3)]'
+        }`}>
+          {toPersianDigits(2)}
+        </span>
+        <span>بررسی و ذخیره</span>
+      </div>
+    </div>
+  )
+
   if (parsedData) {
     const notes = [
       parsedData.source === 'local' && `«${NO_BACKEND[parsedData.status] || 'سرور پاسخ نداد'}»؛ این حرکات را جدول نام‌های داخل برنامه ساخته و هر کدام باید تأیید شوند.`,
       ...parsedData.warnings,
     ].filter(Boolean)
+    const totalExercises = parsedData.routines.reduce((sum, r) => sum + (r.ex?.length || 0), 0)
+    const lowConfidenceCount = parsedData.routines.reduce((sum, r) => sum + (r.ex || []).filter(e => e.confidence === 'low').length, 0)
     return (
       <div className="flex flex-col gap-3">
-        <div className="chips">
-          {parsedData.routines.map((r, i) => (
-            <button
-              key={r.id}
-              type="button"
-              onClick={() => setActive(i)}
-              className={'chip nocap' + (i === active ? ' on' : '')}
-            >
-              {r.name || `جلسه ${toPersianDigits(i + 1)}`}
-            </button>
-          ))}
+        <StepIndicator step={2} />
+
+        {/* Session Tabs */}
+        <div className="chips flex items-center gap-1.5 flex-wrap">
+          {parsedData.routines.map((r, i) => {
+            const hasLow = (r.ex || []).some(e => e.confidence === 'low')
+            return (
+              <div key={r.id} className="inline-flex items-center">
+                <button
+                  type="button"
+                  onClick={() => setActive(i)}
+                  className={'chip nocap inline-flex items-center gap-1.5' + (i === active ? ' on' : '')}
+                >
+                  <span>{r.name || `جلسه ${toPersianDigits(i + 1)}`}</span>
+                  <span className="text-[10px] opacity-75">({toPersianDigits(r.ex?.length || 0)})</span>
+                  {hasLow && <span className="w-1.5 h-1.5 rounded-full bg-amber-500 inline-block" title="دارای حرکت نیازمند تأیید" />}
+                </button>
+              </div>
+            )
+          })}
           <button
             type="button"
             onClick={handleAddDay}
-            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-[11px] font-bold border border-dashed border-blue-500/40 text-blue-600 dark:text-blue-400 bg-blue-500/5 hover:bg-blue-500/10 active:scale-95 transition-all cursor-pointer shrink-0"
+            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full text-[11px] font-bold border border-dashed border-blue-500/40 text-blue-600 dark:text-blue-400 bg-blue-500/5 hover:bg-blue-500/10 active:scale-95 transition-all cursor-pointer shrink-0"
             title="افزودن یک روز (جلسه) تازه به این برنامه"
           >
             <Icon name="plusCircle" style={{ fontSize: 12 }} />
@@ -399,7 +456,7 @@ export default function TextToRoutineTab({ onClose }) {
         </div>
 
         {notes.length > 0 && (
-          <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/20 text-[11px] text-amber-700 dark:text-amber-300 flex flex-col gap-1">
+          <div className="p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/20 text-[11px] text-amber-700 dark:text-amber-300 flex flex-col gap-1">
             {notes.map((n, i) => (
               <div key={i} className="font-bold flex items-start gap-1.5">
                 <Icon name="info" style={{ fontSize: 13 }} className="shrink-0 mt-0.5" />
@@ -414,188 +471,179 @@ export default function TextToRoutineTab({ onClose }) {
           sessionIndex={active}
           unmatched={parsedData.unmatched}
           sessionsTotal={parsedData.routines.length}
+          totalExercises={totalExercises}
+          lowConfidenceCount={lowConfidenceCount}
           sessionsPerWeek={sessionsPerWeek}
           weekDays={trainingDays(parsedData.routines, sessionsPerWeek)}
           maxSessionsPerWeek={MAX_SESSIONS_PER_WEEK}
           onSessionsPerWeekChange={setSessionsPerWeek}
           onUpdateRoutine={handleUpdateRoutine}
+          onRemoveDay={parsedData.routines.length > 1 ? () => handleRemoveDay(active) : null}
           onPickForLine={handlePickForLine}
           onAddExercise={handleAddExercise}
           onApply={handleApply}
-          onBack={() => { setParsedData(null); setWide(true) }}
+          onBack={() => { setParsedData(null); setWide(false) }}
         />
       </div>
     )
   }
 
   return (
-    <div className="flex flex-col gap-3.5">
-      {/* Intro Hero Card */}
-      <div className="relative overflow-hidden p-3.5 rounded-2xl bg-gradient-to-br from-blue-500/10 via-indigo-500/5 to-purple-500/10 border border-blue-500/15">
-        <div className="flex items-start gap-3">
-          <div className="w-9 h-9 rounded-xl bg-blue-500/15 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0 text-base shadow-2xs">
-            <Icon name="sparkles" />
-          </div>
-          <div className="flex-1 min-w-0">
-            <div className="flex items-center gap-2 flex-wrap">
-              <h3 className="text-xs font-black text-[var(--label)]">
-                تبدیل هوشمند متن عامیانه به روتین استاندارد
-              </h3>
-              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-500/15 text-blue-600 dark:text-blue-400 border border-blue-500/20">
-                هوشمند و خودکار
-              </span>
-            </div>
-            <p className="text-[11px] text-[var(--label-2)] mt-1 leading-relaxed">
-              برنامه تمرینی خود را به زبان ساده بنویسید یا کپی کنید. ست‌ها، تکرارها و وزنه‌ها به صورت خودکار تفکیک و به حرکات ورزشی کاتالوگ متصل می‌شوند.
-            </p>
-          </div>
-        </div>
-      </div>
+    <div className="flex flex-col gap-3">
+      <StepIndicator step={1} />
 
-      {/* Preset Samples Section */}
-      <div className="flex flex-col gap-2">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-1.5 text-xs font-bold text-[var(--label)]">
-            <Icon name="dumbbell" style={{ fontSize: 13 }} className="text-blue-500" />
-            <span>نمونه‌های آماده (کلیک برای درج سریع):</span>
-          </div>
-          <button
-            type="button"
-            onClick={() => handleSelectSample(SAMPLES[0])}
-            className="text-[11px] text-blue-600 dark:text-blue-400 font-bold hover:underline border-0 bg-transparent cursor-pointer flex items-center gap-1"
-          >
-            <Icon name="sparkles" style={{ fontSize: 11 }} />
-            <span>درج نمونه آماده</span>
-          </button>
-        </div>
-
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-          {SAMPLES.map(sample => {
-            const isSelected = text.trim() === sample.text.trim()
-            return (
-              <button
-                key={sample.id}
-                type="button"
-                onClick={() => handleSelectSample(sample)}
-                className={`flex flex-col text-right p-2.5 rounded-xl border transition-all cursor-pointer text-xs ${
-                  isSelected
-                    ? 'bg-blue-500/10 border-blue-500/40 shadow-2xs ring-1 ring-blue-500/30'
-                    : 'bg-[var(--surface-2)] hover:bg-black/5 dark:hover:bg-white/5 border-black/8 dark:border-white/8'
-                }`}
-              >
-                <div className="flex items-center justify-between w-full mb-1">
-                  <span className={`w-6 h-6 rounded-lg flex items-center justify-center text-xs ${
-                    isSelected ? 'bg-blue-500 text-white' : 'bg-black/5 dark:bg-white/5 text-[var(--label-2)]'
-                  }`}>
-                    <Icon name={sample.icon} />
-                  </span>
-                  <span className="text-[10px] text-[var(--label-3)] font-medium">
-                    {sample.badge}
-                  </span>
-                </div>
-                <span className="font-bold text-[11px] text-[var(--label)] line-clamp-1">
-                  {sample.title}
-                </span>
-                <span className="text-[10px] text-[var(--label-2)] mt-0.5 line-clamp-1">
-                  {sample.category}
-                </span>
-              </button>
-            )
-          })}
-        </div>
-      </div>
-
-      {/* Syntax Guide Bar */}
-      <div className="p-2.5 rounded-xl bg-amber-500/5 dark:bg-amber-500/10 border border-amber-500/15 flex flex-col gap-1.5 text-[11px]">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-1.5 font-bold text-amber-700 dark:text-amber-400">
-            <Icon name="lightbulb" style={{ fontSize: 13 }} />
-            <span>راهنمای ساختار نگارش:</span>
-          </div>
-          <span className="text-[10px] text-[var(--label-3)]">انعطاف‌پذیر با زبان عامیانه</span>
-        </div>
-        <div className="flex items-center gap-2 flex-wrap text-[10px] text-[var(--label-2)]">
-          <div className="flex items-center gap-1 px-2 py-1 rounded-lg bg-[var(--surface-2)] border border-black/5 dark:border-white/5">
-            <span className="font-bold text-[var(--label)]">ست و تکرار:</span>
-            <code className="text-blue-600 dark:text-blue-400 font-mono">۴ ست ۱۰ تایی</code>
-            <span>یا</span>
-            <code className="text-blue-600 dark:text-blue-400 font-mono">3x12</code>
-            <span>یا</span>
-            <code className="text-blue-600 dark:text-blue-400 font-mono">۳ تا ۱۵</code>
-          </div>
-          <div className="flex items-center gap-1 px-2 py-1 rounded-lg bg-[var(--surface-2)] border border-black/5 dark:border-white/5">
-            <span className="font-bold text-[var(--label)]">وزنه و استراحت:</span>
-            <code className="text-indigo-600 dark:text-indigo-400 font-mono">با ۵۰ کیلو</code>
-            <span>•</span>
-            <code className="text-indigo-600 dark:text-indigo-400 font-mono">استراحت ۶۰ ثانیه</code>
-          </div>
-        </div>
-      </div>
-
-      {/* Text Area Input */}
-      <div className="flex flex-col gap-1.5">
-        <div className="flex items-center justify-between">
-          <label className="text-xs font-bold text-[var(--label-2)] flex items-center gap-1.5">
-            <Icon name="note" style={{ fontSize: 13 }} />
-            <span>متن برنامه تمرینی:</span>
+      {/* Unified Text Editor Card — Primary focus immediately visible */}
+      <div className="rounded-2xl bg-[var(--surface-2)] border border-black/10 dark:border-white/10 focus-within:border-blue-500/50 focus-within:ring-2 focus-within:ring-blue-500/15 transition-all overflow-hidden">
+        {/* Editor Toolbar */}
+        <div className="flex items-center justify-between gap-2 px-3 py-2 border-b border-black/6 dark:border-white/6 bg-black/[0.015] dark:bg-white/[0.02]">
+          <label htmlFor="plan-text-input" className="text-xs font-bold text-[var(--label)] flex items-center gap-1.5">
+            <Icon name="note" style={{ fontSize: 13 }} className="text-blue-500" />
+            <span>متن برنامه تمرینی</span>
           </label>
-          <div className="flex items-center gap-2">
-            {text && (
-              <button
-                type="button"
-                onClick={() => setText('')}
-                className="text-[11px] text-rose-500 hover:text-rose-600 font-bold flex items-center gap-1 border-0 bg-transparent cursor-pointer transition-colors"
-              >
-                <Icon name="trash" style={{ fontSize: 11 }} />
-                <span>پاک کردن</span>
-              </button>
-            )}
+          <div className="flex items-center gap-1">
             <button
               type="button"
               onClick={handlePasteClipboard}
-              className="text-[11px] text-[var(--label-2)] hover:text-[var(--label)] font-bold flex items-center gap-1 border-0 bg-transparent cursor-pointer transition-colors"
+              className="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-blue-500/10 text-blue-600 dark:text-blue-400 hover:bg-blue-500/15 transition-colors border-0 cursor-pointer flex items-center gap-1"
               title="چسباندن متن از حافظه کلیپ‌بورد"
             >
               <Icon name="clipboard" style={{ fontSize: 11 }} />
-              <span>جای‌گذاری متن</span>
+              <span>جای‌گذاری</span>
             </button>
             <button
               type="button"
               onClick={() => setWide(true)}
-              className="text-[11px] text-[var(--label-2)] hover:text-[var(--label)] font-bold flex items-center gap-1 border-0 bg-transparent cursor-pointer transition-colors"
+              className="text-[11px] text-[var(--label-2)] hover:text-[var(--label)] hover:bg-black/5 dark:hover:bg-white/5 px-2 py-1 rounded-lg font-bold flex items-center gap-1 border-0 bg-transparent cursor-pointer transition-colors"
               title="نگارش تمام‌صفحه"
             >
               <Icon name="expand" style={{ fontSize: 11 }} />
               <span>تمام‌صفحه</span>
             </button>
+            {text && (
+              <button
+                type="button"
+                onClick={() => { setText(''); setErrorMsg('') }}
+                className="text-[11px] text-rose-500 hover:text-rose-600 hover:bg-rose-500/10 px-2 py-1 rounded-lg font-bold flex items-center gap-1 border-0 bg-transparent cursor-pointer transition-colors"
+                title="پاک کردن متن"
+              >
+                <Icon name="trash" style={{ fontSize: 11 }} />
+                <span>پاک کردن</span>
+              </button>
+            )}
           </div>
         </div>
 
-        <div className="relative">
-          <textarea
-            rows={6}
-            value={text}
-            onFocus={() => setWide(true)}
-            onChange={e => setText(e.target.value)}
-            placeholder={`مثال:\nروز اول: سینه و بازو\nپرس سینه با هالتر ۴ ست ۱۰ تایی با ۵۰ کیلو\nبالاسینه دمبل ۳*۱۲ با ۲۰ کیلو\nشنا سوئدی ۳ تا ۲۰`}
-            className="w-full p-3.5 pb-8 rounded-2xl bg-[var(--surface-2)] border border-black/8 dark:border-white/8 text-xs font-medium text-[var(--label)] placeholder:text-[var(--label-3)] focus:outline-none focus:ring-2 focus:ring-blue-500/30 transition-all resize-y leading-relaxed"
-          />
-          <div className="absolute bottom-2.5 start-3 end-3 flex items-center justify-between text-[10px] pointer-events-none text-[var(--label-3)]">
-            <span>
-              {text.trim() ? (
-                <span className="text-emerald-600 dark:text-emerald-400 font-bold flex items-center gap-1">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 inline-block animate-pulse" />
-                  آماده برای تحلیل
+        {/* Textarea */}
+        <textarea
+          id="plan-text-input"
+          rows={7}
+          value={text}
+          onChange={e => { setText(e.target.value); if (errorMsg) setErrorMsg('') }}
+          onKeyDown={e => {
+            if ((e.ctrlKey || e.metaKey) && e.key === 'Enter' && text.trim() && !parsing) {
+              e.preventDefault()
+              handleParse()
+            }
+          }}
+          placeholder={`مثال:\nروز اول: سینه و جلو بازو\nپرس سینه هالتر ۴ ست ۱۰ تایی با ۵۰ کیلو\nبالاسینه دمبل ۳*۱۲ با ۲۰ کیلو\nشنا سوئدی ۳ تا ۱۵`}
+          className="w-full p-3.5 bg-transparent border-0 text-xs font-medium text-[var(--label)] placeholder:text-[var(--label-3)] focus:outline-none resize-none leading-7 block"
+        />
+
+        {/* Non-overlapping Status Bar */}
+        <div className="flex items-center justify-between gap-2 px-3 py-2 border-t border-black/6 dark:border-white/6 bg-black/[0.015] dark:bg-white/[0.02] text-[10.5px] text-[var(--label-3)]">
+          <div className="flex items-center gap-2 min-w-0">
+            {text.trim() ? (
+              <span className="text-emerald-600 dark:text-emerald-400 font-bold flex items-center gap-1.5">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 inline-block" />
+                <span>
+                  {estimatedDays > 0
+                    ? `${toPersianDigits(estimatedDays)} روز · ${toPersianDigits(lineCount)} خط`
+                    : `${toPersianDigits(lineCount)} خط آماده تحلیل`}
                 </span>
-              ) : (
-                <span>متن خود را وارد کنید یا یک نمونه انتخاب کنید</span>
-              )}
-            </span>
-            <span>
-              {toPersianDigits(lineCount)} خط • {toPersianDigits(text.length)} کاراکتر
-            </span>
+              </span>
+            ) : (
+              <span>از تلگرام، واتساپ یا یادداشت کپی کنید</span>
+            )}
+          </div>
+
+          <button
+            type="button"
+            onClick={() => setShowGuide(v => !v)}
+            className="text-[10.5px] font-bold text-[var(--label-2)] hover:text-blue-600 dark:hover:text-blue-400 flex items-center gap-1 border-0 bg-transparent cursor-pointer shrink-0 p-0"
+          >
+            <Icon name="lightbulb" style={{ fontSize: 12 }} />
+            <span>راهنمای نگارش</span>
+            <Icon name={showGuide ? 'chevronUp' : 'chevronDown'} style={{ fontSize: 10 }} />
+          </button>
+        </div>
+      </div>
+
+      {/* Smart JSON Detection Banner */}
+      {looksLikeJson && onSwitchToJson && (
+        <div className="p-2.5 rounded-xl bg-blue-500/10 border border-blue-500/25 flex items-center justify-between gap-2 text-xs">
+          <div className="flex items-center gap-2 text-blue-700 dark:text-blue-300 font-bold text-[11px]">
+            <Icon name="info" style={{ fontSize: 14 }} className="shrink-0" />
+            <span>این متن فرمت JSON دارد. می‌خواهید مستقیماً وارد تب JSON شود؟</span>
+          </div>
+          <button
+            type="button"
+            onClick={() => onSwitchToJson(text)}
+            className="px-2.5 py-1.5 rounded-lg bg-blue-600 text-white text-[11px] font-bold border-0 cursor-pointer shrink-0 hover:bg-blue-700 transition-colors"
+          >
+            بررسی به عنوان JSON
+          </button>
+        </div>
+      )}
+
+      {/* Collapsible Syntax Guide */}
+      {showGuide && (
+        <div className="p-3 rounded-xl bg-[var(--surface-2)] border border-black/8 dark:border-white/8 flex flex-col gap-2 text-[11px] text-[var(--label-2)]">
+          <div className="font-bold text-[var(--label)] flex items-center justify-between">
+            <span>فرمت‌های قابل تشخیص خودکار:</span>
+            <span className="text-[10px] font-normal text-[var(--label-3)]">فارسی و انگلیسی</span>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-[10.5px]">
+            <div className="px-2.5 py-1.5 rounded-lg bg-[var(--surface-3)]">
+              <span className="font-bold text-[var(--label)]">ست و تکرار: </span>
+              <span>۴ ست ۱۰ تایی · 3x12 · 3x10-12 · ۳ تا ۱۵</span>
+            </div>
+            <div className="px-2.5 py-1.5 rounded-lg bg-[var(--surface-3)]">
+              <span className="font-bold text-[var(--label)]">وزنه و استراحت: </span>
+              <span>با ۵۰ کیلو · 20kg · استراحت ۶۰ ثانیه</span>
+            </div>
+            <div className="px-2.5 py-1.5 rounded-lg bg-[var(--surface-3)]">
+              <span className="font-bold text-[var(--label)]">سوپرست و هرمی: </span>
+              <span>حرکت ۱ + حرکت ۲ (4*)12+10 · 20-15-12-10</span>
+            </div>
+            <div className="px-2.5 py-1.5 rounded-lg bg-[var(--surface-3)]">
+              <span className="font-bold text-[var(--label)]">تفکیک روزها: </span>
+              <span>روز اول: سینه · شنبه · جلسه ۲</span>
+            </div>
           </div>
         </div>
+      )}
+
+      {/* Compact Quick Samples Row */}
+      <div className="flex items-center gap-1.5 flex-wrap">
+        <span className="text-[11px] font-bold text-[var(--label-3)] shrink-0">نمونه آماده:</span>
+        {SAMPLES.map(sample => {
+          const isSelected = text.trim() === sample.text.trim()
+          return (
+            <button
+              key={sample.id}
+              type="button"
+              onClick={() => handleSelectSample(sample)}
+              className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-[11px] font-bold border transition-all cursor-pointer ${
+                isSelected
+                  ? 'bg-blue-500/12 border-blue-500/40 text-blue-600 dark:text-blue-400'
+                  : 'bg-[var(--surface-2)] hover:bg-black/5 dark:hover:bg-white/5 border-black/8 dark:border-white/8 text-[var(--label-2)]'
+              }`}
+            >
+              <Icon name={sample.icon} style={{ fontSize: 12 }} />
+              <span>{sample.title}</span>
+            </button>
+          )
+        })}
       </div>
 
       {/* Error Message */}
@@ -607,7 +655,7 @@ export default function TextToRoutineTab({ onClose }) {
       )}
 
       {/* Action CTA */}
-      <div className="flex items-center gap-2 pt-1">
+      <div className="flex items-center gap-2 pt-0.5">
         <button
           type="button"
           onClick={handleParse}
@@ -618,8 +666,8 @@ export default function TextToRoutineTab({ onClose }) {
               : 'bg-black/5 dark:bg-white/5 text-[var(--label-3)] cursor-not-allowed'
           }`}
         >
-          <Icon name="sparkles" style={{ fontSize: 14 }} />
-          <span>{parsing ? 'در حال تحلیل…' : 'تحلیل و استخراج حرکات'}</span>
+          <Icon name={parsing ? 'clock' : 'check'} style={{ fontSize: 14 }} />
+          <span>{parsing ? 'در حال تحلیل و تطبیق با کاتالوگ…' : 'تحلیل و استخراج حرکات'}</span>
         </button>
       </div>
     </div>

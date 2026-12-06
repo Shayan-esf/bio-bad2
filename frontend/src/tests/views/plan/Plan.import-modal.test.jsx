@@ -54,19 +54,19 @@ describe('Plan View Import Modal Integration', () => {
     const importBtn = host.querySelector('button[title*="درون‌ریزی"]')
     act(() => importBtn.click())
 
-    // Modal should now be open
-    expect(host.textContent).toContain('درون‌ریزی برنامه تمرینی')
-    expect(host.textContent).toContain('متن هوشمند / عامیانه')
-    expect(host.textContent).toContain('تبدیل هوشمند متن عامیانه به روتین استاندارد')
+    // Modal is portaled to document.body
+    expect(document.body.textContent).toContain('درون‌ریزی برنامه تمرینی')
+    expect(document.body.textContent).toContain('متن هوشمند / عامیانه')
+    expect(document.body.textContent).toContain('متن برنامه تمرینی')
 
     // Switch to JSON tab
-    const jsonTabBtn = Array.from(host.querySelectorAll('button')).find(b => b.textContent.includes('فایل پیشرفته JSON'))
+    const jsonTabBtn = Array.from(document.body.querySelectorAll('button')).find(b => b.textContent.includes('فایل پیشرفته JSON'))
     expect(jsonTabBtn).toBeTruthy()
     act(() => jsonTabBtn.click())
 
-    expect(host.textContent).toContain('ورزش پیش‌فرض: بدنسازی')
-    expect(host.textContent).toContain('دانلود بانک شناسه‌ها')
-    expect(host.textContent).toContain('پیش از شروع: تنظیم تجهیزات')
+    expect(document.body.textContent).toContain('ورزش پیش‌فرض: بدنسازی')
+    expect(document.body.textContent).toContain('دانلود بانک شناسه‌ها')
+    expect(document.body.textContent).toContain('پیش از شروع: تنظیم تجهیزات')
   })
 
   it('populates sample text, parses routine, and previews exercises', async () => {
@@ -74,25 +74,25 @@ describe('Plan View Import Modal Integration', () => {
     const importBtn = host.querySelector('button[title*="درون‌ریزی"]')
     act(() => importBtn.click())
 
-    // Click "درج نمونه آماده"
-    const sampleBtn = Array.from(host.querySelectorAll('button')).find(b => b.textContent.includes('درج نمونه آماده'))
+    // Click quick sample chip
+    const sampleBtn = Array.from(document.body.querySelectorAll('button')).find(b => b.textContent.includes('سینه و جلو بازو'))
     expect(sampleBtn).toBeTruthy()
     act(() => sampleBtn.click())
 
-    const textarea = host.querySelector('textarea')
+    const textarea = document.body.querySelector('textarea')
     expect(textarea.value).toContain('پرس سینه با هالتر')
 
     // Click "تحلیل و استخراج حرکات" — the note now goes to the server first, so the answer
     // arrives a tick after the click.
-    const parseBtn = Array.from(host.querySelectorAll('button')).find(b => b.textContent.includes('تحلیل و استخراج حرکات'))
+    const parseBtn = Array.from(document.body.querySelectorAll('button')).find(b => b.textContent.includes('تحلیل و استخراج حرکات'))
     expect(parseBtn).toBeTruthy()
     await act(async () => { parseBtn.click() })
 
     // The mocked api() answers {} to everything, which is no routine at all: the preview here is
     // the one the device's own table made, under the note that says so.
-    expect(host.textContent).toContain('این حرکات را جدول نام‌های داخل برنامه ساخته')
-    expect(host.textContent).toContain('پیش‌نمایش روتین استخراج‌شده')
-    expect(host.textContent).toContain('تایید و ذخیره در برنامه')
+    expect(document.body.textContent).toContain('این حرکات را جدول نام‌های داخل برنامه ساخته')
+    expect(document.body.textContent).toContain('پیش‌نمایش روتین استخراج‌شده')
+    expect(document.body.textContent).toContain('تایید و ذخیره در برنامه')
   })
 
   it('shows every session the catalogue returned and stores the one plan it makes', async () => {
@@ -123,22 +123,22 @@ describe('Plan View Import Modal Integration', () => {
 
     act(() => root.render(<Plan />))
     act(() => host.querySelector('button[title*="درون‌ریزی"]').click())
-    act(() => Array.from(host.querySelectorAll('button')).find(b => b.textContent.includes('درج نمونه آماده')).click())
-    await act(async () => { Array.from(host.querySelectorAll('button')).find(b => b.textContent.includes('تحلیل و استخراج حرکات')).click() })
+    act(() => Array.from(document.body.querySelectorAll('button')).find(b => b.textContent.includes('سینه و جلو بازو')).click())
+    await act(async () => { Array.from(document.body.querySelectorAll('button')).find(b => b.textContent.includes('تحلیل و استخراج حرکات')).click() })
 
     // Both sessions are there to look at, and the preview holds the first one.
-    const chips = Array.from(host.querySelectorAll('.chips .chip')).map(c => c.textContent)
+    const chips = Array.from(document.body.querySelectorAll('.chips .chip')).map(c => c.querySelector('span')?.textContent.trim())
     expect(chips).toEqual(['سینه و جلو بازو', 'پا'])
-    expect(host.textContent).toContain('پرس سینه هالتر')
-    expect(host.textContent).not.toContain('اسکوات هالتر')
+    expect(document.body.textContent).toContain('پرس سینه هالتر')
+    expect(document.body.textContent).not.toContain('اسکوات هالتر')
     // Nothing said the server could not be reached, so no fallback note is on screen.
-    expect(host.textContent).not.toContain('جدول نام‌های داخل برنامه')
+    expect(document.body.textContent).not.toContain('جدول نام‌های داخل برنامه')
 
-    act(() => Array.from(host.querySelectorAll('.chips .chip'))[1].click())
-    expect(host.textContent).toContain('اسکوات هالتر')
+    act(() => Array.from(document.body.querySelectorAll('.chips .chip'))[1].click())
+    expect(document.body.textContent).toContain('اسکوات هالتر')
 
-    act(() => Array.from(host.querySelectorAll('button')).find(b => b.textContent.includes('جایگزینی کل برنامه')).click())
-    await act(async () => { Array.from(host.querySelectorAll('button')).find(b => b.textContent.includes('تایید و ذخیره در برنامه')).click() })
+    act(() => Array.from(document.body.querySelectorAll('button')).find(b => b.textContent.includes('جایگزینی کل برنامه')).click())
+    await act(async () => { Array.from(document.body.querySelectorAll('button')).find(b => b.textContent.includes('تایید و ذخیره در برنامه')).click() })
 
     const S = useStore.getState().S
     expect(S.routines).toHaveLength(2)
@@ -175,23 +175,23 @@ describe('Plan View Import Modal Integration', () => {
 
     act(() => root.render(<Plan />))
     act(() => host.querySelector('button[title*="درون‌ریزی"]').click())
-    act(() => Array.from(host.querySelectorAll('button')).find(b => b.textContent.includes('درج نمونه آماده')).click())
-    await act(async () => { Array.from(host.querySelectorAll('button')).find(b => b.textContent.includes('تحلیل و استخراج حرکات')).click() })
+    act(() => Array.from(document.body.querySelectorAll('button')).find(b => b.textContent.includes('سینه و جلو بازو')).click())
+    await act(async () => { Array.from(document.body.querySelectorAll('button')).find(b => b.textContent.includes('تحلیل و استخراج حرکات')).click() })
 
     const box = 'خطوطی که در کاتالوگ تشخیص داده نشدند'
-    expect(host.textContent).toContain(box)
+    expect(document.body.textContent).toContain(box)
 
-    act(() => Array.from(host.querySelectorAll('button')).find(b => b.textContent.includes('انتخاب حرکت')).click())
+    act(() => Array.from(document.body.querySelectorAll('button')).find(b => b.textContent.includes('انتخاب حرکت')).click())
     // opened next to the closest name the catalogue found for that line
     expect(exercisePicker).toHaveBeenCalledWith(expect.any(Function), { title: 'انتخاب حرکت برای این خط', like: '0123' })
     const onPick = exercisePicker.mock.calls.at(-1)[0]
 
     act(() => onPick({ id: '0123', n: 'incline dumbbell press', fa: 'پرس بالا سینه دمبل' }))
-    expect(host.textContent).not.toContain(box)
-    expect(host.textContent).toContain('شناسه: 0123')
+    expect(document.body.textContent).not.toContain(box)
+    expect(document.body.textContent).toContain('شناسه: 0123')
 
-    act(() => Array.from(host.querySelectorAll('button')).find(b => b.textContent.includes('جایگزینی کل برنامه')).click())
-    await act(async () => { Array.from(host.querySelectorAll('button')).find(b => b.textContent.includes('تایید و ذخیره در برنامه')).click() })
+    act(() => Array.from(document.body.querySelectorAll('button')).find(b => b.textContent.includes('جایگزینی کل برنامه')).click())
+    await act(async () => { Array.from(document.body.querySelectorAll('button')).find(b => b.textContent.includes('تایید و ذخیره در برنامه')).click() })
 
     const ex = useStore.getState().S.routines[0].ex
     expect(ex.map(e => e.id)).toEqual(['0025', '0123'])
@@ -220,25 +220,25 @@ describe('Plan View Import Modal Integration', () => {
 
     act(() => root.render(<Plan />))
     act(() => host.querySelector('button[title*="درون‌ریزی"]').click())
-    act(() => Array.from(host.querySelectorAll('button')).find(b => b.textContent.includes('درج نمونه آماده')).click())
-    await act(async () => { Array.from(host.querySelectorAll('button')).find(b => b.textContent.includes('تحلیل و استخراج حرکات')).click() })
+    act(() => Array.from(document.body.querySelectorAll('button')).find(b => b.textContent.includes('سینه و جلو بازو')).click())
+    await act(async () => { Array.from(document.body.querySelectorAll('button')).find(b => b.textContent.includes('تحلیل و استخراج حرکات')).click() })
 
-    expect(host.textContent).toContain('نیاز به تأیید شما')
+    expect(document.body.textContent).toContain('نیاز به تأیید شما')
 
-    act(() => Array.from(host.querySelectorAll('button')).find(b => b.textContent.trim() === 'جلو بازو دمبل').click())
-    expect(host.textContent).not.toContain('نیاز به تأیید شما')
-    expect(host.textContent).toContain('شناسه: 0294')
+    act(() => Array.from(document.body.querySelectorAll('button')).find(b => b.textContent.trim() === 'جلو بازو دمبل').click())
+    expect(document.body.textContent).not.toContain('نیاز به تأیید شما')
+    expect(document.body.textContent).toContain('شناسه: 0294')
 
     exercisePicker.mockClear()
-    act(() => Array.from(host.querySelectorAll('button')).find(b => b.textContent.includes('حرکت دیگری انتخاب کنید')).click())
+    act(() => Array.from(document.body.querySelectorAll('button')).find(b => b.textContent.includes('حرکت دیگری انتخاب کنید')).click())
     // seeded on the lift the row holds now, not on the one the matcher first guessed
     expect(exercisePicker).toHaveBeenCalledTimes(1)
     expect(exercisePicker).toHaveBeenCalledWith(expect.any(Function), { title: 'انتخاب حرکت', like: '0294' })
     act(() => exercisePicker.mock.calls[0][0]({ id: '0500', n: 'cable crossover', fa: 'قفسه سینه سیمکش' }))
-    expect(host.textContent).toContain('شناسه: 0500')
+    expect(document.body.textContent).toContain('شناسه: 0500')
 
-    act(() => Array.from(host.querySelectorAll('button')).find(b => b.textContent.includes('جایگزینی کل برنامه')).click())
-    await act(async () => { Array.from(host.querySelectorAll('button')).find(b => b.textContent.includes('تایید و ذخیره در برنامه')).click() })
+    act(() => Array.from(document.body.querySelectorAll('button')).find(b => b.textContent.includes('جایگزینی کل برنامه')).click())
+    await act(async () => { Array.from(document.body.querySelectorAll('button')).find(b => b.textContent.includes('تایید و ذخیره در برنامه')).click() })
 
     const ex = useStore.getState().S.routines[0].ex
     expect(ex.map(e => e.id)).toEqual(['0500', '0025'])

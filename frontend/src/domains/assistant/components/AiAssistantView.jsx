@@ -82,6 +82,11 @@ export default function AiAssistantView() {
     handleDeleteSelected,
     copyToClipboard,
     toggleFeedback,
+    handleAiAction,
+    togglePinSession,
+    handleOfflineTool,
+    isOffline,
+    setInputText,
     handleTextareaChange,
     filteredSpecialists,
     totalSpecialistPromptsCount,
@@ -89,6 +94,9 @@ export default function AiAssistantView() {
     currentExName,
     primaryShortcuts,
     liveWorkoutShortcuts,
+    liveBiometrics,
+    proactiveCards,
+    weeklyBrief,
   } = useAiAssistant()
 
   return (
@@ -121,8 +129,8 @@ export default function AiAssistantView() {
         handleSelectModel={handleSelectModel}
       />
 
-      {/* Live Rest Timer & Active Workout HUD Banner */}
-      {messages.length > 0 && (
+      {/* Live Rest Timer, Biometric Strip, Offline Banner & Active Workout HUD */}
+      {(isOffline || messages.length > 0 || activeWorkout || (timer && timer.left > 0) || liveBiometrics?.battery !== null || liveBiometrics?.sleepHours !== null || liveBiometrics?.stress !== null || liveBiometrics?.hrv !== null) && (
         <AssistantHud
           isFa={isFa}
           timer={timer}
@@ -137,6 +145,10 @@ export default function AiAssistantView() {
           pinnedAdvice={pinnedAdvice}
           setPinnedAdvice={setPinnedAdvice}
           toast={toast}
+          liveBiometrics={liveBiometrics}
+          handleSend={handleSend}
+          isOffline={isOffline}
+          handleOfflineTool={handleOfflineTool}
         />
       )}
 
@@ -162,6 +174,9 @@ export default function AiAssistantView() {
             formatDigits={formatDigits}
             isBetaRestricted={isBetaRestricted}
             setShowBetaNoticeModal={setShowBetaNoticeModal}
+            liveBiometrics={liveBiometrics}
+            proactiveCards={proactiveCards}
+            weeklyBrief={weeklyBrief}
           />
         ) : (
           <AssistantMessageList
@@ -182,6 +197,8 @@ export default function AiAssistantView() {
             handleSend={handleSend}
             isLoading={isLoading}
             onRetry={() => handleSend(null, true)}
+            startRest={startRest}
+            handleAiAction={handleAiAction}
           />
         )}
       </main>
@@ -208,6 +225,7 @@ export default function AiAssistantView() {
         handleSend={handleSend}
         isLoading={isLoading}
         handleStop={handleStop}
+        onVoiceTranscript={text => setInputText(prev => (prev ? `${prev} ${text}` : text))}
       />
 
       {/* 5. History & Archive Sheet */}
@@ -229,6 +247,7 @@ export default function AiAssistantView() {
         handleDeleteSelected={handleDeleteSelected}
         selectSession={selectSession}
         toggleSelectSession={toggleSelectSession}
+        togglePinSession={togglePinSession}
         currentSessionId={currentSessionId}
         startNewChat={startNewChat}
       />

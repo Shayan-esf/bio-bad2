@@ -219,19 +219,88 @@ export function extractUserBiometricContext({ S: snapshot, activeWorkout: workou
       caffeineSensitivity: prof.caffeineSensitivity || 'normal'
     };
 
+    // Today & 7-day Readiness / Stress / Mood / Energy / Soreness
+    const todayReadinessLog = S?.readiness?.[iso] || null;
+    const recentReadinessLogs = Object.entries(S?.readiness || {})
+      .filter(([d, v]) => v && (v.recorded || v.stress != null || v.mood != null || v.energy != null))
+      .sort(([a], [b]) => b.localeCompare(a))
+      .slice(0, 7)
+      .map(([d, v]) => ({
+        date: d,
+        stress: v.stress ?? null,
+        mood: v.mood ?? null,
+        energy: v.energy ?? null,
+        soreness: v.soreness ?? null,
+        hrvRmssd: v.hrvRmssd ?? null,
+        restingHeartRate: v.restingHeartRate ?? null,
+      }));
+
+    const avgOf = (arr, key) => {
+      const vals = arr.map(x => Number(x[key])).filter(Number.isFinite);
+      return vals.length ? +(vals.reduce((a, b) => a + b, 0) / vals.length).toFixed(1) : null;
+    };
+
+    // 7-day Sleep summary
+    const recentSleepLogs = Object.entries(S?.sleep || {})
+      .filter(([, v]) => v && (Number(v.totalMinutes) > 0 || Number(v.durationMinutes) > 0))
+      .sort(([a], [b]) => b.localeCompare(a))
+      .slice(0, 7)
+      .map(([d, v]) => ({
+        date: d,
+        hours: +(((Number(v.totalMinutes) || Number(v.durationMinutes) || 0)) / 60).toFixed(1),
+        quality: v.quality ?? null,
+        factors: Array.isArray(v.factors) ? v.factors : [],
+      }));
+
+    // Today's nutrition macros & hydration
+    const todayCalDay = S?.calories?.days?.[iso] || null;
+    const calItems = Array.isArray(todayCalDay?.items) ? todayCalDay.items : (Array.isArray(todayCalDay?.entries) ? todayCalDay.entries : []);
+    const nutritionToday = calItems.length > 0 ? {
+      calories: Math.round(calItems.reduce((s, it) => s + (Number(it.kcal ?? it.calories) || 0), 0)),
+      proteinG: Math.round(calItems.reduce((s, it) => s + (Number(it.p ?? it.protein) || 0), 0)),
+      carbsG: Math.round(calItems.reduce((s, it) => s + (Number(it.c ?? it.carbs) || 0), 0)),
+      fatG: Math.round(calItems.reduce((s, it) => s + (Number(it.f ?? it.fat) || 0), 0)),
+    } : null;
+
+    // Steps & connected health snapshot
+    const healthDay = S?.health?.dailySummaries?.[iso] || S?.healthData?.[iso] || null;
+    const stepsToday = healthDay?.steps ?? S?.steps?.[iso] ?? null;
+
     return {
       date: iso,
       workoutTimePreference: activeWorkoutLimit(S, iso),
       weightUnit: S?.unit || 'kg',
       battery: readiness?.score ?? null,
-      readinessStatus: readiness?.status?.label ?? null,
-      restingHr: readiness?.pillars?.hrv?.rhr ?? null,
-      hrv: readiness?.pillars?.hrv?.value ?? null,
-      sleepHours: sp && sp.totalMinutes > 0 ? +(sp.totalMinutes / 60).toFixed(1) : null,
+      readinessStatus: readiness?.status?.label ?? readiness?.label ?? null,
+      restingHr: readiness?.pillars?.hrv?.rhr ?? todayReadinessLog?.restingHeartRate ?? healthDay?.restingHeartRate ?? null,
+      hrv: readiness?.pillars?.hrv?.value ?? todayReadinessLog?.hrvRmssd ?? healthDay?.hrvRmssd ?? null,
+      stress: todayReadinessLog?.stress ?? null,
+      mood: todayReadinessLog?.mood ?? null,
+      energy: todayReadinessLog?.energy ?? null,
+      soreness: todayReadinessLog?.soreness ?? null,
+      stressAvg7d: avgOf(recentReadinessLogs, 'stress'),
+      moodAvg7d: avgOf(recentReadinessLogs, 'mood'),
+      energyAvg7d: avgOf(recentReadinessLogs, 'energy'),
+      sleepHours: sp && sp.totalMinutes > 0 ? +(sp.totalMinutes / 60).toFixed(1) : (healthDay?.sleepMinutes ? +(healthDay.sleepMinutes / 60).toFixed(1) : null),
       sleepDebtMinutes: sp?.debtMinutes ?? null,
+      sleepQuality: sp?.quality ?? null,
+      sleepBedTime: sp?.bedTime ?? null,
+      sleepWakeTime: sp?.wakeTime ?? null,
+      sleepFactors: Array.isArray(sp?.factors) ? sp.factors : [],
+      deepSleepMinutes: sp?.deepMinutes ?? healthDay?.deepSleepMinutes ?? null,
+      remSleepMinutes: sp?.remMinutes ?? healthDay?.remSleepMinutes ?? null,
+      sleepEfficiency: sp?.efficiency ?? healthDay?.sleepEfficiency ?? null,
+      sleepAvg7dHours: avgOf(recentSleepLogs, 'hours'),
+      steps: stepsToday,
+      spo2: healthDay?.oxygenSaturation ?? null,
+      respiratoryRate: healthDay?.respiratoryRate ?? null,
+      skinTemp: healthDay?.skinTemperature ?? null,
       caffeineMg: S?.caffeine?.logs?.[iso]?.length
         ? S.caffeine.logs[iso].reduce((sum, log) => sum + (Number(log.amount) || 0), 0) : null,
-      hydrationMl: S?.calories?.days?.[iso]?.waterMl ?? null,
+      hydrationMl: todayCalDay?.waterMl ?? S?.waterLogs?.[iso] ?? null,
+      nutritionToday,
+      recentReadinessLogs,
+      recentSleepLogs,
       dayNotes: S?.dayNotes || {},
       activeWorkout,
       userProfile,

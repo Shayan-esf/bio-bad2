@@ -105,7 +105,9 @@ export default function TextRoutineExerciseRow({
   return (
     <div className={embedded
       ? 'flex flex-col gap-3'
-      : 'flex flex-col gap-3 p-3.5 rounded-2xl bg-[var(--surface-2)] border border-black/8 dark:border-white/8 transition-all'}>
+      : `flex flex-col gap-3 p-3.5 rounded-2xl bg-[var(--surface-2)] border transition-all ${
+        unsure ? 'border-amber-500/35' : 'border-black/8 dark:border-white/8'
+      }`}>
       <div className="flex items-start gap-3">
         <div className="relative shrink-0">
           {ex.missing ? (
@@ -175,6 +177,9 @@ export default function TextRoutineExerciseRow({
 
           <div className="text-[10px] leading-4 text-[var(--label-3)]">
             شناسه: <span className="font-mono">{item.id}</span>
+            {item.repsMin != null && item.reps != null && !timed && (
+              <span> · بازه {toPersianDigits(item.repsMin)} تا {toPersianDigits(item.reps)} تکرار</span>
+            )}
           </div>
           {item.note && (
             <div className="text-[10px] leading-4 text-[var(--label-2)]">یادداشت خط: {item.note}</div>
@@ -223,6 +228,16 @@ export default function TextRoutineExerciseRow({
           lift that looked right on the second try can still be the wrong lift, and this is the last
           screen where fixing it costs nothing. */}
       <div className="flex items-center gap-1.5 flex-wrap">
+        {unsure && (
+          <button
+            type="button"
+            onClick={() => onChange({ ...item, confidence: 'high', alternatives: [] })}
+            className="text-[11px] font-bold px-2.5 py-1.5 rounded-lg bg-emerald-500/12 border border-emerald-500/25 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/20 transition-colors cursor-pointer flex items-center gap-1"
+          >
+            <Icon name="check" style={{ fontSize: 11 }} />
+            <span>تأیید همین حرکت</span>
+          </button>
+        )}
         <button
           type="button"
           onClick={choose}

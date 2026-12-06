@@ -5,7 +5,7 @@ import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { useStore } from '@store/core/useStore.js'
 
 export function usePlanCompositionHandlers(scope) {
-  const { activeDayIdx, ghostCoach, saveCoachBankItem, selectedTrainee, setActiveDayIdx, setIsRoutineBankModalOpen, setTraineesList, toast, user, isPro, freeTraineeCap, traineesList, setActiveMainTab } = scope
+  const { activeDayIdx, ghostCoach, saveCoachBankItem, selectedTrainee, setActiveDayIdx, setIsRoutineBankModalOpen, setTraineesList, markPlanDraft, toast, user, isPro, freeTraineeCap, traineesList, setActiveMainTab } = scope
 
   const handleOpenAddExercise = () => {
       exercisePicker(pickedEx => {
@@ -34,6 +34,7 @@ export function usePlanCompositionHandlers(scope) {
             return { ...t, workoutDays: days }
           })
         )
+        markPlanDraft?.(selectedTrainee.id)
         toast(`حرکت «${exName}» از کاتالوگ به جلسه اضافه شد.`)
       }, { title: 'انتخاب حرکت از کاتالوگ بیوپاد' })
     }
@@ -73,6 +74,7 @@ export function usePlanCompositionHandlers(scope) {
         })
       )
       setActiveDayIdx(0)
+      markPlanDraft?.(selectedTrainee.id)
       toast(`الگوی «${tpl.title}» روی برنامه شاگرد اعمال شد.`)
     }
 
@@ -93,6 +95,7 @@ export function usePlanCompositionHandlers(scope) {
         })
       )
       setActiveDayIdx(0)
+      markPlanDraft?.(selectedTrainee.id)
       toast(`الگوی «${record.title}» از بانک شما روی برنامه شاگرد اعمال شد.`)
     }
 
@@ -111,6 +114,7 @@ export function usePlanCompositionHandlers(scope) {
         })
       )
       setActiveDayIdx(0)
+      markPlanDraft?.(selectedTrainee.id)
       toast(`برنامه «${item.planTitleFa}» از بانک روتین‌ها با موفقیت درون‌ریزی شد!`)
     }
 
@@ -127,6 +131,7 @@ export function usePlanCompositionHandlers(scope) {
           return { ...t, workoutDays: days }
         })
       )
+      markPlanDraft?.(selectedTrainee.id)
     }
 
   const handleUpdatePlanField = (field, val) => {
@@ -138,6 +143,7 @@ export function usePlanCompositionHandlers(scope) {
     setTraineesList(prevList =>
       prevList.map(t => (t.id === selectedTrainee.id ? { ...t, [field]: next } : t))
     )
+    markPlanDraft?.(selectedTrainee.id)
   }
 
   const handleRemoveExercise = exId => {
@@ -151,6 +157,7 @@ export function usePlanCompositionHandlers(scope) {
           return { ...t, workoutDays: days }
         })
       )
+      markPlanDraft?.(selectedTrainee.id)
       toast('حرکت حذف شد.')
     }
 
@@ -170,7 +177,98 @@ export function usePlanCompositionHandlers(scope) {
         })
       )
       setActiveDayIdx((selectedTrainee.workoutDays || []).length)
+      markPlanDraft?.(selectedTrainee.id)
       toast('روز تمرینی جدید افزوده شد.')
+    }
+
+  const handleDuplicateWorkoutDay = dayIdx => {
+      if (!selectedTrainee) return
+      const currentDays = selectedTrainee.workoutDays || []
+      const sourceDay = currentDays[dayIdx]
+      if (!sourceDay) return
+      const cloned = structuredClone(sourceDay)
+      cloned.dayId = `d_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`
+      cloned.title = `${sourceDay.title} (کپی)`
+      setTraineesList(prevList =>
+        prevList.map(t => {
+          if (t.id !== selectedTrainee.id) return t
+          const days = [...(t.workoutDays || [])]
+          days.splice(dayIdx + 1, 0, cloned)
+          return { ...t, workoutDays: days }
+        })
+      )
+      setActiveDayIdx(dayIdx + 1)
+      markPlanDraft?.(selectedTrainee.id)
+      toast(`جلسه «${sourceDay.title}» کپی شد.`)
+    }
+
+  const handleCopyPlanToTrainees = targetTraineeIds => {
+      if (!selectedTrainee) return
+      const sourceDays = selectedTrainee.workoutDays || []
+      if (!sourceDays.length) {
+        toast('برنامه این شاگرد هنوز جلسه‌ای برای کپی کردن ندارد.')
+        return
+      }
+      const idSet = new Set((targetTraineeIds || []).filter(id => id && id !== selectedTrainee.id))
+      if (idSet.size === 0) return
+      const snapshots = new Map()
+      const targetNames = []
+      setTraineesList(prevList =>
+        prevList.map(t => {
+          if (!idSet.has(t.id)) return t
+          snapshots.set(t.id, t)
+          targetNames.push(t.name)
+          return {
+            ...t,
+            split: selectedTrainee.split || t.split,
+            currentPlanName: selectedTrainee.currentPlanName || t.currentPlanName,
+            periodizationPhase: selectedTrainee.periodizationPhase || t.periodizationPhase,
+            planWeek: selectedTrainee.planWeek ?? t.planWeek,
+            planTotalWeeks: selectedTrainee.planTotalWeeks ?? t.planTotalWeeks,
+            workoutDays: structuredClone(sourceDays),
+          }
+        })
+      )
+      if (snapshots.size === 0) return
+      snapshots.forEach((_, id) => markPlanDraft?.(id))
+      const label =
+        snapshots.size === 1
+          ? `برنامه تمرینی روی پرونده «${targetNames[0]}» کپی شد.`
+          : `برنامه تمرینی برای ${toPersianDigits(snapshots.size)} شاگرد کپی شد.`
+      toast(label, {
+        action: 'بازگشت',
+        onAction: () => {
+          setTraineesList(prevList => prevList.map(t => snapshots.get(t.id) || t))
+          toast('کپی برنامه لغو شد.')
+        },
+      })
+    }
+
+  const handleBulkApplyWorkoutTemplate = (traineeIds, workoutDays, splitTitle) => {
+      const idSet = new Set(traineeIds || [])
+      if (idSet.size === 0 || !Array.isArray(workoutDays) || !workoutDays.length) return
+      const snapshots = new Map()
+      setTraineesList(prevList =>
+        prevList.map(t => {
+          if (!idSet.has(t.id)) return t
+          snapshots.set(t.id, t)
+          return {
+            ...t,
+            split: splitTitle || t.split,
+            currentPlanName: splitTitle || t.currentPlanName,
+            workoutDays: structuredClone(workoutDays),
+          }
+        })
+      )
+      if (snapshots.size === 0) return
+      snapshots.forEach((_, id) => markPlanDraft?.(id))
+      toast(`الگوی «${splitTitle || 'تمرینی'}» برای ${toPersianDigits(snapshots.size)} شاگرد اعمال شد.`, {
+        action: 'بازگشت',
+        onAction: () => {
+          setTraineesList(prevList => prevList.map(t => snapshots.get(t.id) || t))
+          toast('انتساب گروهی الگو لغو شد.')
+        },
+      })
     }
 
   const handleRemoveWorkoutDay = dayIdx => {
@@ -182,6 +280,7 @@ export function usePlanCompositionHandlers(scope) {
         })
       )
       setActiveDayIdx(0)
+      markPlanDraft?.(selectedTrainee.id)
       toast('جلسه تمرینی حذف شد.')
     }
 
@@ -301,5 +400,25 @@ export function usePlanCompositionHandlers(scope) {
       toast(`شاگرد «${form.name}» ثبت شد.`)
     }
 
-  return { handleAddTrainee, handleAddWorkoutDay, handleApplyDietPlanToTrainee, handleApplySupplementsToTrainee, handleApplyWorkoutPlanToTrainee, handleOpenAddExercise, handleOpenTemplateModal, handleRemoveExercise, handleRemoveWorkoutDay, handleSaveComprehensiveGoals, handleSaveTemplateToBank, handleSelectCoachBankRoutine, handleSelectRoutineBankPlan, handleSelectStarterTemplate, handleUpdateExerciseField, handleUpdatePlanField }
+  return {
+    handleAddTrainee,
+    handleAddWorkoutDay,
+    handleApplyDietPlanToTrainee,
+    handleApplySupplementsToTrainee,
+    handleApplyWorkoutPlanToTrainee,
+    handleBulkApplyWorkoutTemplate,
+    handleCopyPlanToTrainees,
+    handleDuplicateWorkoutDay,
+    handleOpenAddExercise,
+    handleOpenTemplateModal,
+    handleRemoveExercise,
+    handleRemoveWorkoutDay,
+    handleSaveComprehensiveGoals,
+    handleSaveTemplateToBank,
+    handleSelectCoachBankRoutine,
+    handleSelectRoutineBankPlan,
+    handleSelectStarterTemplate,
+    handleUpdateExerciseField,
+    handleUpdatePlanField,
+  }
 }

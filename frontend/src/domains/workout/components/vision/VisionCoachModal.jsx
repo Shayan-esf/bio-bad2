@@ -62,6 +62,14 @@ export default function VisionCoachModal({
 
   const ready = readySet === currentSet;
   const visible = isCameraActive && poseData.poseVisible;
+  const prevStateRef = useRef(poseData.state);
+  useEffect(() => {
+    const prev = prevStateRef.current;
+    prevStateRef.current = poseData.state;
+    if (phase === 'workout' && ready && poseData.state === 'INFLECTION' && prev !== 'INFLECTION') {
+      voiceCoach.announceFullRom?.();
+    }
+  }, [phase, ready, poseData.state]);
   useEffect(() => {
     if (phase !== 'workout' || ready || !visible || showGuide) { setCountdown(null); return; }
     setCountdown(3);

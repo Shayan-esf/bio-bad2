@@ -24,10 +24,8 @@ export default function CoachShortcutGrid({
   onOpenBundlesCompare,
   onOpenCheckins,
   onOpenAtRisk,
-  onOpenClasses,
   onOpenDietBank,
   onOpenSupplementBank,
-  onOpenRequests,
   onOpenWorkoutBank,
 }) {
   return (
@@ -43,7 +41,6 @@ export default function CoachShortcutGrid({
           onClick={onOpenCheckins}
         />
         <Shortcut icon="warning" label="پیگیری ریزش" caption="شاگردان در خطر" onClick={onOpenAtRisk} />
-        <Shortcut icon="dumbbell" label="کلاس‌ها" caption="سانس‌ها و ظرفیت" onClick={onOpenClasses} />
         <Shortcut
           icon="barbell"
           label="بانک برنامه تمرینی"
@@ -68,7 +65,6 @@ export default function CoachShortcutGrid({
           caption="باندل کامل و مقایسه برنامه‌ها"
           onClick={onOpenBundlesCompare}
         />
-        <Shortcut icon="bell" label="درخواست‌ها" caption="صف تایید شاگرد" onClick={onOpenRequests} />
       </div>
     </section>
   )

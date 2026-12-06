@@ -73,6 +73,7 @@ export default function PoseCanvas({
     if (!canvas) return;
     syncSize();
     const ctx = canvas.getContext('2d');
+    if (!ctx) return;
     ctx.clearRect(0, 0, canvas.width, canvas.height);
 
     const W = canvas.width || 640;

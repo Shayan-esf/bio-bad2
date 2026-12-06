@@ -19,6 +19,8 @@ import DossierSummaryPane from '../../coach-panel/dossier/DossierSummaryPane.jsx
 
 export default function DossierSubTabContent({
   selectedTrainee,
+  traineesList = [],
+  isSelectedPlanUnsaved = false,
   dossierSubTab,
   setDossierSubTab,
   setIsExportModalOpen,
@@ -29,7 +31,11 @@ export default function DossierSubTabContent({
   toast,
   handleSendPlan,
   handleAddWorkoutDay,
+  handleDuplicateWorkoutDay,
+  handleCopyPlanToTrainees,
   handleRemoveWorkoutDay,
+  handleCheckinReviewed,
+  handleOpenTraineeDossier,
   handleOpenAddExercise,
   handleUpdateExerciseField,
   handleUpdatePlanField,
@@ -85,12 +91,16 @@ export default function DossierSubTabContent({
       {activeSub === 'workout_builder' && (
         <WorkoutBuilderSection
           selectedTrainee={selectedTrainee}
+          otherTrainees={traineesList.filter(t => t.id !== selectedTrainee?.id)}
+          isPlanUnsaved={isSelectedPlanUnsaved}
           activeDayIdx={activeDayIdx}
           setActiveDayIdx={setActiveDayIdx}
           onOpenTemplateModal={handleOpenTemplateModal}
           onSaveTemplate={handleSaveTemplateToBank}
           onSendPlan={handleSendPlan}
           onAddWorkoutDay={handleAddWorkoutDay}
+          onDuplicateWorkoutDay={handleDuplicateWorkoutDay}
+          onCopyPlanToTrainees={handleCopyPlanToTrainees}
           onRemoveWorkoutDay={handleRemoveWorkoutDay}
           onOpenAddExerciseModal={handleOpenAddExercise}
           onUpdateExerciseField={handleUpdateExerciseField}
@@ -190,6 +200,10 @@ export default function DossierSubTabContent({
       {activeSub === 'weekly_checkins' && (
         <TraineeCheckinsSection
           selectedTrainee={selectedTrainee}
+          pendingCheckinTrainees={traineesList.filter(t => t.hasPendingCheckin)}
+          onSelectNextPendingTrainee={nextId => handleOpenTraineeDossier?.(nextId, 'weekly_checkins')}
+          onCheckinReviewed={handleCheckinReviewed}
+          toast={toast}
           onOpenWorkoutBuilder={() => setDossierSubTab('workout_builder')}
           onOpenNutritionRx={() => setDossierSubTab('nutrition_rx')}
         />

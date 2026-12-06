@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react'
+import React, { useState, useMemo, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import Icon from '@shared/ui/Icon.jsx'
@@ -21,6 +21,7 @@ export default function CoachActionCenterCard({
   onOpenDossier,
   onOpenFollowUp,
   onExtendPlan,
+  onViewMore,
   maxItems,
 }) {
   const [activeTab, setActiveTab] = useState('at_risk')
@@ -33,6 +34,15 @@ export default function CoachActionCenterCard({
       expiring: list.filter(isExpiringPlan),
     }
   }, [trainees])
+
+  // Auto-select the first non-empty bucket so the coach never lands on an empty tab while other tabs have urgent items.
+  useEffect(() => {
+    if ((buckets[activeTab]?.length || 0) > 0) return
+    const firstNonEmpty = TABS.find(tab => buckets[tab.id].length > 0)
+    if (firstNonEmpty && firstNonEmpty.id !== activeTab) {
+      setActiveTab(firstNonEmpty.id)
+    }
+  }, [buckets, activeTab])
 
   const totalUrgentCount =
     buckets.at_risk.length + buckets.pending_checkin.length + buckets.expiring.length
@@ -177,30 +187,61 @@ export default function CoachActionCenterCard({
                   </div>
 
                   <div className="flex items-center gap-1.5 border-t border-[var(--sep)] pt-2">
-                    <button
-                      type="button"
-                      onClick={e => {
-                        e.stopPropagation()
-                        onOpenFollowUp?.(trainee, activeTab)
-                      }}
-                      className="flex flex-1 cursor-pointer items-center justify-center gap-1 rounded-lg bg-[var(--label)] px-2 py-1.5 text-[10.5px] font-bold text-[var(--surface)] transition-opacity hover:opacity-90"
-                      title="ارسال پیام پیگیری"
-                    >
-                      <Icon name="chat" size={12} />
-                      <span>پیگیری</span>
-                    </button>
+                    {activeTab === 'pending_checkin' ? (
+                      <>
+                        <button
+                          type="button"
+                          onClick={e => {
+                            e.stopPropagation()
+                            onOpenDossier?.(trainee.id, 'weekly_checkins')
+                          }}
+                          className="flex flex-1 cursor-pointer items-center justify-center gap-1 rounded-lg bg-[var(--label)] px-2 py-1.5 text-[10.5px] font-bold text-[var(--surface)] transition-opacity hover:opacity-90"
+                          title="بررسی ارزیابی هفتگی"
+                        >
+                          <Icon name="clipboard" size={12} />
+                          <span>بررسی چک‌این</span>
+                        </button>
 
-                    <button
-                      type="button"
-                      onClick={e => {
-                        e.stopPropagation()
-                        onOpenDossier?.(trainee.id)
-                      }}
-                      className="cursor-pointer rounded-lg border border-[var(--sep)] bg-[var(--surface)] px-2.5 py-1.5 text-[10.5px] font-bold text-[var(--label-2)] transition-colors hover:text-[var(--label)]"
-                      title="مشاهده پرونده شاگرد"
-                    >
-                      پرونده
-                    </button>
+                        <button
+                          type="button"
+                          onClick={e => {
+                            e.stopPropagation()
+                            onOpenFollowUp?.(trainee, activeTab)
+                          }}
+                          className="cursor-pointer rounded-lg border border-[var(--sep)] bg-[var(--surface)] px-2.5 py-1.5 text-[10.5px] font-bold text-[var(--label-2)] transition-colors hover:text-[var(--label)]"
+                          title="ارسال پیام پیگیری"
+                        >
+                          پیگیری
+                        </button>
+                      </>
+                    ) : (
+                      <>
+                        <button
+                          type="button"
+                          onClick={e => {
+                            e.stopPropagation()
+                            onOpenFollowUp?.(trainee, activeTab)
+                          }}
+                          className="flex flex-1 cursor-pointer items-center justify-center gap-1 rounded-lg bg-[var(--label)] px-2 py-1.5 text-[10.5px] font-bold text-[var(--surface)] transition-opacity hover:opacity-90"
+                          title="ارسال پیام پیگیری"
+                        >
+                          <Icon name="chat" size={12} />
+                          <span>پیگیری</span>
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={e => {
+                            e.stopPropagation()
+                            onOpenDossier?.(trainee.id)
+                          }}
+                          className="cursor-pointer rounded-lg border border-[var(--sep)] bg-[var(--surface)] px-2.5 py-1.5 text-[10.5px] font-bold text-[var(--label-2)] transition-colors hover:text-[var(--label)]"
+                          title="مشاهده پرونده شاگرد"
+                        >
+                          پرونده
+                        </button>
+                      </>
+                    )}
 
                     {activeTab === 'expiring' && onExtendPlan && (
                       <button
@@ -224,9 +265,20 @@ export default function CoachActionCenterCard({
       )}
 
       {hiddenCount > 0 && (
-        <p className="m-0 text-[11px] font-bold text-[var(--label-3)]">
-          و {toPersianDigits(hiddenCount)} مورد دیگر
-        </p>
+        onViewMore ? (
+          <button
+            type="button"
+            onClick={() => onViewMore(activeTab)}
+            className="inline-flex cursor-pointer items-center gap-1 rounded-lg text-[11px] font-extrabold text-[var(--amber)] transition-opacity hover:opacity-80"
+          >
+            <span>مشاهده {toPersianDigits(hiddenCount)} مورد دیگر</span>
+            <Icon name="chevronLeft" size={12} />
+          </button>
+        ) : (
+          <p className="m-0 text-[11px] font-bold text-[var(--label-3)]">
+            و {toPersianDigits(hiddenCount)} مورد دیگر
+          </p>
+        )
       )}
     </div>
   )

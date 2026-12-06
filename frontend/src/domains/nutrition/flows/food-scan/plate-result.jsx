@@ -6,6 +6,7 @@ import Icon from '@shared/ui/Icon.jsx'
 
 export function PlateResult({
   scanResult,
+  capturedImage,
   plateItems,
   totals,
   quickFoods,
@@ -28,7 +29,15 @@ export function PlateResult({
       {/* What the camera thinks this plate is */}
       <div className="p-4 rounded-2xl bg-[var(--surface-2)] border border-black/5 dark:border-white/5 mb-4">
         <div className="flex items-center gap-3">
-          <span className="text-2xl leading-none">{scanResult.icon || '🍲'}</span>
+          {capturedImage ? (
+            <img
+              src={capturedImage}
+              alt={scanResult.dishNameFa}
+              className="w-12 h-12 rounded-xl object-cover shrink-0 border border-black/10 dark:border-white/10"
+            />
+          ) : (
+            <span className="text-2xl leading-none">{scanResult.icon || '🍲'}</span>
+          )}
           <div className="flex-1 min-w-0">
             <h3 className="text-[15px] font-black text-[var(--label)] truncate">
               {scanResult.dishNameFa}
@@ -118,6 +127,12 @@ export function PlateResult({
           )}
         </AnimatePresence>
 
+        {plateItems.length === 0 && (
+          <div className="p-4 rounded-2xl bg-[var(--surface-2)] border border-dashed border-black/10 dark:border-white/10 text-center text-xs text-[var(--label-2)] font-bold">
+            همه اقلام حذف شدند. از «افزودن جز» غذا اضافه کنید یا اسکن مجدد بزنید.
+          </div>
+        )}
+
         {plateItems.map(item => (
           <div
             key={item.id}
@@ -143,15 +158,33 @@ export function PlateResult({
               </div>
             </div>
 
-            <input
-              type="range"
-              min={20}
-              max={500}
-              step={10}
-              value={item.grams}
-              onChange={e => onUpdateGrams(item.id, Number(e.target.value))}
-              className="w-full mt-2 accent-emerald-600 cursor-pointer"
-            />
+            <div className="flex items-center gap-2 mt-2">
+              <button
+                type="button"
+                onClick={() => onUpdateGrams(item.id, (item.grams || 100) - 25)}
+                className="w-7 h-7 rounded-lg bg-[var(--surface)] border border-black/5 dark:border-white/5 text-[11px] font-black text-[var(--label-2)] hover:text-[var(--label)] flex items-center justify-center shrink-0 cursor-pointer active:scale-95"
+                title="۲۵ گرم کمتر"
+              >
+                -
+              </button>
+              <input
+                type="range"
+                min={20}
+                max={500}
+                step={10}
+                value={item.grams}
+                onChange={e => onUpdateGrams(item.id, Number(e.target.value))}
+                className="w-full accent-emerald-600 cursor-pointer"
+              />
+              <button
+                type="button"
+                onClick={() => onUpdateGrams(item.id, (item.grams || 100) + 25)}
+                className="w-7 h-7 rounded-lg bg-[var(--surface)] border border-black/5 dark:border-white/5 text-[11px] font-black text-[var(--label-2)] hover:text-[var(--label)] flex items-center justify-center shrink-0 cursor-pointer active:scale-95"
+                title="۲۵ گرم بیشتر"
+              >
+                +
+              </button>
+            </div>
           </div>
         ))}
       </div>

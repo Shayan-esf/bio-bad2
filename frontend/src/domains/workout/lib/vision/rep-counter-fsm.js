@@ -4,7 +4,7 @@
  * ROM validation, and automatic set completion.
  */
 
-import { calculateRomPct } from './biomechanics.js';
+import { calculateRomPct, scoreRepAgainstReference } from './biomechanics.js';
 
 export const FSM_STATES = {
   IDLE: 'IDLE',
@@ -46,6 +46,8 @@ export class RepCounterFSM {
     this.eccentricStartTime = 0;
     this.inflectionTime = 0;
     this.currentRepFaults = new Set();
+    this.currentRepTrajectory = [];
+    this.referenceProfile = options.referenceProfile || rule.referenceProfile || null;
 
     // Inactivity / auto-complete tracking
     this.isSetCompleted = false;
@@ -88,6 +90,7 @@ export class RepCounterFSM {
     this.currentMinAngle = 180;
     this.currentMaxAngle = 0;
     this.currentRepFaults.clear();
+    this.currentRepTrajectory = [];
     this.isSetCompleted = false;
     this.calibration = null;
     this.returnedToStart = true;
@@ -155,6 +158,7 @@ export class RepCounterFSM {
     // Never connect a movement before an occlusion to one after it.
     if (!poseVisible || !Number.isFinite(rawAngle)) {
       this.currentRepFaults.clear();
+      this.currentRepTrajectory = [];
       this.returnedToStart = true;
       this.setState(FSM_STATES.IDLE);
       return;
@@ -165,6 +169,7 @@ export class RepCounterFSM {
     if (patternValidation && patternValidation.isMatch === false) {
       if (this.state !== FSM_STATES.REJECTED && this.state !== FSM_STATES.IDLE) {
         this.currentRepFaults.clear();
+        this.currentRepTrajectory = [];
         this.returnedToStart = false;
         this.setState(FSM_STATES.REJECTED);
         this.onTypeMismatch(patternValidation);
@@ -237,6 +242,7 @@ export class RepCounterFSM {
           this.currentMinAngle = angle;
           this.currentMaxAngle = angle;
           this.currentRepFaults.clear();
+          this.currentRepTrajectory = [t.readyAngle];
           this.setState(FSM_STATES.ECCENTRIC);
         }
         break;
@@ -292,6 +298,9 @@ export class RepCounterFSM {
     const isActivePhase = this.state === FSM_STATES.ECCENTRIC ||
       this.state === FSM_STATES.INFLECTION ||
       this.state === FSM_STATES.CONCENTRIC;
+    if (isActivePhase && this.currentRepTrajectory.length < 240) {
+      this.currentRepTrajectory.push(angle);
+    }
     if (activeFaults.length > 0 && isActivePhase) {
       activeFaults.forEach(f => {
         if (!this.currentRepFaults.has(f)) {
@@ -339,6 +348,7 @@ export class RepCounterFSM {
       if (isTooFast || isTooSmall) {
         // Ghost rep: reset back to READY without counting
         this.currentRepFaults.clear();
+        this.currentRepTrajectory = [];
         this.returnedToStart = atStart;
         this.setState(FSM_STATES.READY);
         return;
@@ -350,15 +360,31 @@ export class RepCounterFSM {
       const repRomPct = calculateRomPct(peakAngle, t.readyAngle, t.fullRom);
       const isFullRom = isDecreasingMotion ? peakAngle <= t.parallelRom : peakAngle >= t.parallelRom;
 
+      // Check rep-level lockout fault (e.g. shoulder_press incomplete lockout)
+      if (!isFullRom && this.rule.faults?.incompleteLockout && !this.currentRepFaults.has('incompleteLockout')) {
+        this.currentRepFaults.add('incompleteLockout');
+        this.onFault('incompleteLockout', this.rule.faults.incompleteLockout);
+      }
+
+      // Compare rep angle curve against pre-extracted reference clip profile (if available)
+      const refMatch = this.referenceProfile
+        ? scoreRepAgainstReference(this.currentRepTrajectory, this.referenceProfile)
+        : null;
+      this.currentRepTrajectory = [];
+
       // Partial rep evaluation: if ROM < 85% or severe form errors detected
       const isPartial = !isFullRom || repRomPct < 85;
-      const isCleanHighRom = isFullRom && repRomPct >= 92 && this.currentRepFaults.size === 0;
+      const refOk = !refMatch || refMatch.similarity >= 78;
+      const isCleanHighRom = isFullRom && repRomPct >= 92 && this.currentRepFaults.size === 0 && refOk;
       const status = isPartial ? 'PARTIAL' : (isCleanHighRom ? 'PERFECT' : 'VALID');
 
       // Compute individual rep Form Score (0-100)
       let formScore = 100;
       if (repRomPct < 90) {
         formScore -= Math.round((90 - repRomPct) * 0.5);
+      }
+      if (refMatch && refMatch.similarity < 85) {
+        formScore -= Math.min(18, Math.round((85 - refMatch.similarity) * 0.4));
       }
       formScore -= this.currentRepFaults.size * 8;
       if (isCleanHighRom) formScore = 100;
@@ -388,6 +414,7 @@ export class RepCounterFSM {
         errors: Array.from(this.currentRepFaults),
         faults: Array.from(this.currentRepFaults),
         patternMatchScore: patternValidation?.score ?? 1.0,
+        ...(refMatch ? { referenceSimilarity: refMatch.similarity, dtwErrorDeg: refMatch.dtwErrorDeg } : {}),
         timestamp: new Date().toISOString(),
       };
 
@@ -417,6 +444,11 @@ export class RepCounterFSM {
     const validReps = this.repsHistory.filter(r => r.status === 'VALID' || r.status === 'PERFECT').length;
     const partialReps = this.repsHistory.filter(r => r.status === 'PARTIAL').length;
 
+    const refScored = this.repsHistory.filter(r => typeof r.referenceSimilarity === 'number');
+    const averageReferenceSimilarity = refScored.length
+      ? Math.round(refScored.reduce((a, r) => a + r.referenceSimilarity, 0) / refScored.length)
+      : null;
+
     const summary = {
       completedReps: this.repCount,
       validReps,
@@ -426,6 +458,7 @@ export class RepCounterFSM {
       reps: this.repsHistory,
       averageRomPct: Math.round(this.repsHistory.reduce((a, r) => a + r.romPct, 0) / count),
       formScore: Math.round(totalFormScore / count),
+      ...(averageReferenceSimilarity != null ? { averageReferenceSimilarity } : {}),
       tempo: {
         avgEccentricSec: Number((totalEccentric / count).toFixed(1)),
         avgConcentricSec: Number((totalConcentric / count).toFixed(1)),

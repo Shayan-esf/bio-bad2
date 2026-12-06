@@ -1,4 +1,4 @@
-import { useRef } from 'react'
+import { useRef, useEffect } from 'react'
 import { detectBarcode, analyzePlateOnDevice, playScanFeedback } from '../../lib/calorie/food-scanner.js'
 
 // Everything that turns a picture into a result: the shutter on the live stream, an uploaded
@@ -15,13 +15,25 @@ export function useScanCapture({
   onBarcodeFound,
 }) {
   const fileInputRef = useRef(null)
+  const analysisTimerRef = useRef(null)
+
+  useEffect(() => {
+    return () => {
+      if (analysisTimerRef.current) {
+        clearTimeout(analysisTimerRef.current)
+      }
+    }
+  }, [])
 
   const processPlateCanvas = (canvas) => {
     stopCamera()
     setStage('analyzing')
     setErrorMsg('')
 
-    setTimeout(() => {
+    if (analysisTimerRef.current) {
+      clearTimeout(analysisTimerRef.current)
+    }
+    analysisTimerRef.current = setTimeout(() => {
       try {
         const result = analyzePlateOnDevice(canvas)
         if (result && !result.rejected && result.items?.length > 0) {
@@ -71,6 +83,7 @@ export function useScanCapture({
 
   const handleFileUpload = (e) => {
     const file = e.target.files?.[0]
+    e.target.value = ''
     if (!file) return
 
     const reader = new FileReader()

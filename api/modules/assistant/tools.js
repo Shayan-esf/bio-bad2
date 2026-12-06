@@ -64,12 +64,43 @@ export const ASSISTANT_TOOL_SCHEMAS = [
   }
 ];
 
+const TOOL_CACHE_TTL_MS = 5 * 60 * 1000;
+const TOOL_CACHE_MAX = 200;
+const CACHEABLE_TOOLS = new Set(['lookup_catalogue_exercise', 'find_smart_substitution', 'calculate_1rm_and_overload']);
+const toolResultCache = new Map();
+
+function getCachedToolResult(name, args) {
+  if (!CACHEABLE_TOOLS.has(name)) return null;
+  const key = `${name}:${JSON.stringify(args || {})}`;
+  const entry = toolResultCache.get(key);
+  if (!entry) return null;
+  if (Date.now() > entry.expiresAt) {
+    toolResultCache.delete(key);
+    return null;
+  }
+  return entry.value;
+}
+
+function setCachedToolResult(name, args, value) {
+  if (!CACHEABLE_TOOLS.has(name)) return;
+  if (toolResultCache.size >= TOOL_CACHE_MAX) {
+    const firstKey = toolResultCache.keys().next().value;
+    if (firstKey) toolResultCache.delete(firstKey);
+  }
+  const key = `${name}:${JSON.stringify(args || {})}`;
+  toolResultCache.set(key, { value, expiresAt: Date.now() + TOOL_CACHE_TTL_MS });
+}
+
 /**
  * Deterministically executes a tool call and returns structured JSON result.
  */
 export async function executeTool(name, args = {}, context = {}) {
+  const cached = getCachedToolResult(name, args);
+  if (cached) return cached;
+
   const { uid, clientContext, readHealthStore } = context;
 
+  let result;
   switch (name) {
     case 'lookup_catalogue_exercise': {
       const q = String(args.query || '').trim();
@@ -79,7 +110,7 @@ export async function executeTool(name, args = {}, context = {}) {
         equipment: args.equipment
       });
 
-      return {
+      result = {
         query: q,
         count: results.length,
         exercises: results.map(r => ({
@@ -89,6 +120,8 @@ export async function executeTool(name, args = {}, context = {}) {
           equipment: r.equipment
         }))
       };
+      setCachedToolResult(name, args, result);
+      return result;
     }
 
     case 'find_smart_substitution': {

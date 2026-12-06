@@ -64,6 +64,7 @@ function exOf(e) {
     if (ceiling != null && ceiling > reps) ex.repsMin = reps
   }
   if (num(e.restSec) != null) ex.restSec = num(e.restSec)
+  if (e.sg) ex.sg = String(e.sg)
   return ex
 }
 

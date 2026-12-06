@@ -3,6 +3,10 @@
  * Client-side biomechanical rules catalog and matching heuristic.
  */
 
+import referenceProfilesData from './reference-profiles.json' with { type: 'json' };
+
+const REFERENCE_PROFILES = referenceProfilesData?.profiles || {};
+
 export const LANDMARK_INDEXES = {
   NOSE: 0,
   LEFT_SHOULDER: 11,
@@ -27,6 +31,7 @@ export const DEFAULT_RULES = {
     category: 'shoulders',
     primaryJoint: 'shoulder',
     metric: 'jointAngle',
+    preferredOrientation: 'front',
     angleLabel: 'زاویه بازو',
     framingHint: 'روبه‌روی دوربین بایست تا لگن، شانه و آرنج در کادر باشند.',
     startHint: 'بازو را از کنار بدن بالا بیاور و دوباره به حالت شروع برگردان.',
@@ -293,6 +298,7 @@ export const DEFAULT_RULES = {
     primaryJoint: 'trunk',
     bilateral: false,
     metric: 'trunkTilt',
+    preferredOrientation: 'front',
     calibrated: true,
     // Shown at the "joint angle" slot of the HUD: there is no joint, the trunk is leaning.
     angleLabel: 'شیب تنه',
@@ -338,6 +344,12 @@ export const DEFAULT_RULES = {
     },
   },
 };
+
+for (const [id, rule] of Object.entries(DEFAULT_RULES)) {
+  if (REFERENCE_PROFILES[id]) {
+    rule.referenceProfile = REFERENCE_PROFILES[id];
+  }
+}
 
 
 // A target muscle does not identify a motion. Only match movement families with a counting rule.

@@ -122,6 +122,8 @@ export default function PeriodizationHeaderCard({
   isDeloadRecommended,
   onOpenTemplateModal,
   onSaveTemplate,
+  onCopyPlanToTrainee,
+  isPlanUnsaved = false,
   onOpenCalculator,
   onSendPlan,
   planCautionCount = 0,
@@ -205,6 +207,12 @@ export default function PeriodizationHeaderCard({
                 فاز: {activePhase.shortName}
               </motion.span>
             </AnimatePresence>
+            {isPlanUnsaved && (
+              <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-amber-500/40 bg-amber-500/12 px-2.5 py-1 text-[10px] font-black text-amber-700 dark:text-amber-300">
+                <Icon name="warning" size={11} />
+                پیش‌نویس ارسال‌نشده
+              </span>
+            )}
           </div>
           <p className="m-0 mt-0.5 text-[11.5px] font-semibold leading-6 text-[var(--label-3)]">
             جلسات، فاز پریودایزیشن، سوپرست، بار ۱RM و ملاحظات بیومکانیک
@@ -219,6 +227,11 @@ export default function PeriodizationHeaderCard({
         <ActionButton icon="bookmark" onClick={onSaveTemplate} reduce={reduce}>
           ذخیره در بانک تمرین
         </ActionButton>
+        {onCopyPlanToTrainee && (
+          <ActionButton icon="users" onClick={onCopyPlanToTrainee} reduce={reduce}>
+            کپی به شاگرد دیگر
+          </ActionButton>
+        )}
         {onOpenCalculator && (
           <ActionButton icon="calculator" onClick={onOpenCalculator} reduce={reduce}>
             ماشین‌حساب ۱RM

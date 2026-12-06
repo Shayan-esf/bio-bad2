@@ -14,6 +14,7 @@ import ExerciseBuilderRow from './components/ExerciseBuilderRow.jsx'
 import OneRmLoadSheet from './components/OneRmLoadSheet.jsx'
 import BiomechanicCautionSheet from './components/BiomechanicCautionSheet.jsx'
 import SendPlanReviewSheet from './components/SendPlanReviewSheet.jsx'
+import CopyPlanToTraineeSheet from './components/CopyPlanToTraineeSheet.jsx'
 import {
   detectContraindication,
   estimateOneRmBase,
@@ -25,12 +26,16 @@ const CAUTION_CUE = 'ملاحظه مربی: با وزنه سبک و تمرکز �
 
 export default function WorkoutBuilderSection({
   selectedTrainee,
+  otherTrainees = [],
+  isPlanUnsaved = false,
   activeDayIdx,
   setActiveDayIdx,
   onOpenTemplateModal,
   onSaveTemplate,
   onSendPlan,
   onAddWorkoutDay,
+  onDuplicateWorkoutDay,
+  onCopyPlanToTrainees,
   onRemoveWorkoutDay,
   onOpenAddExerciseModal,
   onUpdateExerciseField,
@@ -106,6 +111,20 @@ export default function WorkoutBuilderSection({
     exit: { opacity: 0, y: -4, transition: { duration: reduce ? 0 : 0.16 } },
   }
 
+  const openCopyToTrainee = () =>
+    openSheet(
+      close => (
+        <CopyPlanToTraineeSheet
+          sourceTraineeName={selectedTrainee?.name}
+          dayCount={workoutDays.length}
+          trainees={otherTrainees}
+          onCopy={onCopyPlanToTrainees}
+          close={close}
+        />
+      ),
+      { kind: 'sheet' }
+    )
+
   const openSendReview = () =>
     openSheet(
       close => (
@@ -173,6 +192,12 @@ export default function WorkoutBuilderSection({
         isDeloadRecommended={isDeloadRecommended}
         onOpenTemplateModal={onOpenTemplateModal}
         onSaveTemplate={onSaveTemplate}
+        onCopyPlanToTrainee={
+          onCopyPlanToTrainees && otherTrainees.length > 0 && workoutDays.length > 0
+            ? openCopyToTrainee
+            : undefined
+        }
+        isPlanUnsaved={isPlanUnsaved}
         onOpenCalculator={() => oneRepMaxSheet({ exerciseName: currentDay?.exercises?.[0]?.name || '' })}
         onSendPlan={openSendReview}
         planCautionCount={planCautionCount}
@@ -207,6 +232,20 @@ export default function WorkoutBuilderSection({
                 <Icon name="plus" size={13} />
                 <span>افزودن حرکت</span>
               </motion.button>
+
+              {onDuplicateWorkoutDay && (
+                <motion.button
+                  type="button"
+                  onClick={() => onDuplicateWorkoutDay(activeIdx)}
+                  whileTap={reduce ? undefined : { scale: 0.94 }}
+                  className={`inline-flex h-11 shrink-0 items-center justify-center gap-1.5 rounded-xl border border-[var(--sep)] bg-[var(--surface-2)] px-3 text-[11.5px] font-black text-[var(--label-2)] transition-colors hover:text-[var(--label)] active:bg-[var(--surface-3)] ${focusRing}`}
+                  title="کپی این روز تمرینی"
+                  aria-label={`کپی جلسه ${currentDay.title}`}
+                >
+                  <Icon name="copy" size={14} />
+                  <span className="hidden min-[420px]:inline">کپی این روز</span>
+                </motion.button>
+              )}
 
               {workoutDays.length > 1 && (
                 <motion.button

@@ -15,10 +15,86 @@ export default function AssistantHud({
   pinnedAdvice,
   setPinnedAdvice,
   toast,
+  liveBiometrics,
+  handleSend,
+  isOffline = false,
+  handleOfflineTool,
   PINNED_ADVICE_KEY = 'biopod_pinned_ai_advice_v1',
 }) {
+  const hasBio = liveBiometrics && (
+    liveBiometrics.battery !== null ||
+    liveBiometrics.sleepHours !== null ||
+    liveBiometrics.stress !== null ||
+    liveBiometrics.hrv !== null ||
+    liveBiometrics.daysSinceLastWorkout !== null
+  )
   return (
     <>
+      {/* Offline / Weak-Signal Gym Tools Banner */}
+      {isOffline && (
+        <div className="relative z-20 w-full max-w-2xl mx-auto px-4 pt-2">
+          <div className="p-2.5 px-3 rounded-2xl bg-amber-500/15 border border-amber-500/35 bg-white/95 dark:bg-[#141522]/95 backdrop-blur-xl text-start shadow-xs">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2 min-w-0">
+                <span className="w-2 h-2 rounded-full bg-amber-500 shrink-0" />
+                <span className="text-[11.5px] font-black text-amber-800 dark:text-amber-200 truncate">
+                  {isFa ? 'آفلاین / آنتن ضعیف — ابزارهای محلی باشگاه فعال‌اند' : 'Offline — Local gym tools ready'}
+                </span>
+              </div>
+            </div>
+            {typeof handleOfflineTool === 'function' && (
+              <div className="mt-2 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+                {[
+                  { id: 'timer_60', label: isFa ? 'تایمر ۶۰ث' : '60s Rest' },
+                  { id: 'timer_90', label: isFa ? 'تایمر ۹۰ث' : '90s Rest' },
+                  { id: 'quick_swap', label: isFa ? 'تعویض حرکت محلی' : 'Local Swap' },
+                  { id: 'calc_1rm', label: isFa ? 'محاسبه ۱RM' : '1RM Calc' },
+                ].map(tool => (
+                  <button
+                    key={tool.id}
+                    type="button"
+                    onClick={() => handleOfflineTool(tool.id)}
+                    className="shrink-0 px-2.5 py-1 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-900 dark:text-amber-200 text-[10.5px] font-black transition-colors cursor-pointer active:scale-95"
+                  >
+                    {tool.label}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* Live Biometric Awareness Strip */}
+      {hasBio && (
+        <div className="relative z-20 w-full max-w-2xl mx-auto px-4 pt-2">
+          <div className="px-3 py-1.5 rounded-xl bg-white/80 dark:bg-[#141522]/85 border border-black/[0.06] dark:border-white/[0.08] backdrop-blur-md flex items-center gap-2 overflow-x-auto no-scrollbar text-[11px] font-bold text-[var(--label-2)]">
+            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0" />
+            {liveBiometrics.battery !== null && (
+              <span className="shrink-0">{isFa ? `آمادگی ${formatDigits(liveBiometrics.battery)}٪` : `Readiness ${liveBiometrics.battery}%`}</span>
+            )}
+            {liveBiometrics.sleepHours !== null && (
+              <span className="shrink-0 opacity-80">· {isFa ? `خواب ${formatDigits(liveBiometrics.sleepHours)} ساعت` : `Sleep ${liveBiometrics.sleepHours}h`}</span>
+            )}
+            {liveBiometrics.stress !== null && (
+              <span className={`shrink-0 ${Number(liveBiometrics.stress) >= 4 ? 'text-rose-600 dark:text-rose-400' : 'opacity-80'}`}>
+                · {isFa ? `استرس ${formatDigits(liveBiometrics.stress)}/۵` : `Stress ${liveBiometrics.stress}/5`}
+              </span>
+            )}
+            {liveBiometrics.hrv !== null && (
+              <span className="shrink-0 opacity-80">· HRV {formatDigits(Math.round(liveBiometrics.hrv))}</span>
+            )}
+            {liveBiometrics.daysSinceLastWorkout !== null && (
+              <span className="shrink-0 opacity-80">
+                · {liveBiometrics.daysSinceLastWorkout === 0
+                  ? (isFa ? 'تمرین امروز ثبت شده' : 'Trained today')
+                  : (isFa ? `آخرین تمرین: ${formatDigits(liveBiometrics.daysSinceLastWorkout)} روز پیش` : `Last workout: ${liveBiometrics.daysSinceLastWorkout}d ago`)}
+              </span>
+            )}
+          </div>
+        </div>
+      )}
+
       {/* In-Gym Active Workout & Live Rest Timer HUD Banner */}
       {timer && timer.left > 0 ? (
         <div className="relative z-20 w-full max-w-2xl mx-auto px-4 pt-2">
@@ -101,6 +177,24 @@ export default function AssistantHud({
               </button>
             </div>
           </div>
+          {typeof handleSend === 'function' && (
+            <div className="mt-1.5 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+              {[
+                { label: isFa ? 'ست قبلی سخت بود' : 'Last set felt heavy', prompt: isFa ? 'ست قبلی خیلی سنگین بود و RIR نزدیک صفر شد. برای ست بعدی وزنه یا استراحت را چطور تنظیم کنم؟' : 'Last set felt very heavy (near failure). How should I adjust load or rest for the next set?' },
+                { label: isFa ? 'درد مفصل دارم' : 'Joint discomfort', prompt: isFa ? 'حین حرکت فعلی احساس درد/ناراحتی خفیف مفصل دارم. چطور فرم را اصلاح کنم یا با چه حرکت ایمنی جایگزینش کنم؟' : 'I feel mild joint discomfort on my current exercise. How should I adjust or swap it safely?' },
+                { label: isFa ? 'دستگاه پر است' : 'Machine is taken', prompt: isFa ? 'دستگاه حرکت فعلی شلوغ است. بهترین جایگزین هم‌عضله با دمبل یا سیم‌کش چیست؟' : 'The machine for my current exercise is taken. Give me the best dumbbell or cable swap.' },
+              ].map(chip => (
+                <button
+                  key={chip.label}
+                  type="button"
+                  onClick={() => handleSend(chip.prompt)}
+                  className="shrink-0 px-2.5 py-1 rounded-full bg-sky-500/10 hover:bg-sky-500/20 border border-sky-500/20 text-[10.5px] font-bold text-sky-700 dark:text-sky-300 transition-colors cursor-pointer active:scale-95"
+                >
+                  {chip.label}
+                </button>
+              ))}
+            </div>
+          )}
         </div>
       ) : null}
 

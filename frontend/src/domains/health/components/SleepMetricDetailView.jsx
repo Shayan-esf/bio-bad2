@@ -791,6 +791,20 @@ export default function SleepMetricDetailView() {
         infoTitle={isFa ? `راهنمای علمی ${currentCfg.title}` : `Guide: ${currentCfg.title}`}
         actions={
           <div className="flex items-center gap-1.5">
+            <button
+              type="button"
+              className="iconbtn text-blue-600 dark:text-blue-400"
+              onClick={() => {
+                const q = isFa
+                  ? `شاخص «${currentCfg.title}» خواب من رو تحلیل کن و بگو چطور کیفیت خواب و ریکاوری امشب رو بهتر کنم؟`
+                  : `Analyze my sleep metric (${currentCfg.title}) and tell me how to improve recovery tonight.`
+                nav(`/assistant?q=${encodeURIComponent(q)}`)
+              }}
+              aria-label={isFa ? 'تحلیل با دستیار هوشمند' : 'Ask AI Assistant'}
+              title={isFa ? 'تحلیل با دستیار هوشمند' : 'Ask AI Assistant'}
+            >
+              <Icon name="sparkles" style={{ fontSize: 16 }} />
+            </button>
             <span
               className="px-2.5 py-1 rounded-xl text-[11px] font-black text-white shadow-2xs"
               style={{ backgroundColor: currentCfg.color }}

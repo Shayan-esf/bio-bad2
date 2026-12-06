@@ -55,14 +55,18 @@ export default function PlanImportModal({ isOpen, onClose }) {
 
   const fileInputRef = useRef(null)
 
-  // Reset or initialize on open
+  // Reset or initialize on open + Escape key to close
   useEffect(() => {
-    if (isOpen) {
-      setErrorMessage('')
-      setCopiedPrompt(false)
-      setCopiedJson(false)
+    if (!isOpen) return
+    setErrorMessage('')
+    setCopiedPrompt(false)
+    setCopiedJson(false)
+    const onKey = (e) => {
+      if (e.key === 'Escape') onClose()
     }
-  }, [isOpen])
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [isOpen, onClose])
 
   // Handle sport checkbox toggle
   const handleBodybuildingToggle = (checked) => {
@@ -138,6 +142,15 @@ export default function PlanImportModal({ isOpen, onClose }) {
       setErrorMessage(err.message || 'خطا در خواندن فایل برنامه')
     }
   }, [S.unit, selectedSport, strictCatalog, toast])
+
+  const handleSwitchToJsonWithText = useCallback((rawJson) => {
+    setImportTab('json')
+    setMode('paste')
+    setPasteText(rawJson)
+    if (rawJson?.trim()) {
+      processJsonContent(rawJson, 'متن الصاق‌شده')
+    }
+  }, [processJsonContent])
 
   // Handle file input change
   const handleFileChange = (e) => {
@@ -217,7 +230,7 @@ export default function PlanImportModal({ isOpen, onClose }) {
   if (!isOpen) return null
 
   return (
-    <div className="plan-import-overlay" onClick={onClose} role="dialog" aria-modal="true" aria-label="ایمپورت برنامه تمرینی">
+    <div className="plan-import-overlay" onClick={onClose} role="dialog" aria-modal="true" aria-labelledby="plan-import-title">
       <div className="plan-import-modal" onClick={e => e.stopPropagation()}>
         {/* Grab bar for mobile feel */}
         <div className="modal-grab-bar" />
@@ -225,47 +238,53 @@ export default function PlanImportModal({ isOpen, onClose }) {
         {/* Modal Header */}
         <div className="modal-hdr">
           <div className="modal-hdr-text">
-            <div className="modal-badge">
-              <Icon name="sparkles" size={14} />
-              <span>هوش مصنوعی و پشتیبان</span>
-            </div>
-            <h2>درون‌ریزی برنامه تمرینی</h2>
-            <p className="modal-sub">قالب استاندارد JSON را بردارید، با هوش مصنوعی پر کنید و بارگذاری کنید.</p>
+            <h2 id="plan-import-title">درون‌ریزی برنامه تمرینی</h2>
+            <p className="modal-sub">
+              {importTab === 'text'
+                ? 'متن برنامه را بنویسید یا از مربی و چت کپی کنید؛ حرکات و ست‌ها خودکار استخراج می‌شوند.'
+                : 'قالب استاندارد JSON را با هوش مصنوعی بسازید و فایل یا متن آن را بارگذاری کنید.'}
+            </p>
           </div>
-          <button className="modal-close-btn" onClick={onClose} aria-label={t('Cancel')} title={t('Cancel')}>
+          <button type="button" className="modal-close-btn" onClick={onClose} aria-label={t('Cancel')} title={t('Cancel')}>
             <Icon name="xmark" />
           </button>
         </div>
 
         {/* Tab Switcher: Text Parser vs Advanced JSON */}
-        <div className="flex items-center gap-1.5 p-1 mx-4 sm:mx-6 my-2 rounded-xl bg-[var(--surface-3)] border border-black/5 dark:border-white/5">
+        <div className="flex items-center gap-1.5 p-1 mx-4 sm:mx-5 mt-3 mb-1 rounded-xl bg-[var(--surface-3)] border border-black/5 dark:border-white/5 shrink-0" role="tablist">
           <button
             type="button"
+            role="tab"
+            aria-selected={importTab === 'text'}
             onClick={() => setImportTab('text')}
-            className={`flex-1 py-1.5 px-3 rounded-lg text-xs font-bold transition-all border-0 cursor-pointer ${
+            className={`flex-1 py-2 px-3 rounded-lg text-xs font-bold transition-all border-0 cursor-pointer flex items-center justify-center gap-1.5 ${
               importTab === 'text'
                 ? 'bg-white dark:bg-slate-800 text-[var(--label)] shadow-2xs'
                 : 'text-[var(--label-2)] hover:text-[var(--label)] bg-transparent'
             }`}
           >
-            متن هوشمند / عامیانه
+            <Icon name="note" style={{ fontSize: 13 }} />
+            <span>متن هوشمند / عامیانه</span>
           </button>
           <button
             type="button"
+            role="tab"
+            aria-selected={importTab === 'json'}
             onClick={() => setImportTab('json')}
-            className={`flex-1 py-1.5 px-3 rounded-lg text-xs font-bold transition-all border-0 cursor-pointer ${
+            className={`flex-1 py-2 px-3 rounded-lg text-xs font-bold transition-all border-0 cursor-pointer flex items-center justify-center gap-1.5 ${
               importTab === 'json'
                 ? 'bg-white dark:bg-slate-800 text-[var(--label)] shadow-2xs'
                 : 'text-[var(--label-2)] hover:text-[var(--label)] bg-transparent'
             }`}
           >
-            فایل پیشرفته JSON
+            <Icon name="download" style={{ fontSize: 13 }} />
+            <span>فایل پیشرفته JSON</span>
           </button>
         </div>
 
         <div className="modal-scroll-body">
           {importTab === 'text' ? (
-            <TextToRoutineTab onClose={onClose} />
+            <TextToRoutineTab onClose={onClose} onSwitchToJson={handleSwitchToJsonWithText} />
           ) : (
             <>
               {/* INTRO: Guidance on equipment & sport selection to optimize tokens */}

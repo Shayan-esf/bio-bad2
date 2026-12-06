@@ -11,6 +11,7 @@ export function ScanViewfinder({
   zoomLevel,
   onToggleZoom,
   onFlipCamera,
+  onRetryCamera,
   scanMode,
 }) {
   return (
@@ -27,9 +28,19 @@ export function ScanViewfinder({
           <div className="w-14 h-14 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center mb-3">
             <Icon name="camera" size={28} />
           </div>
-          <p className="text-xs text-neutral-300 font-bold">
+          <p className="text-xs text-neutral-300 font-bold leading-relaxed">
             {cameraError || 'در حال راه‌اندازی دوربین...'}
           </p>
+          {cameraError && onRetryCamera && (
+            <button
+              type="button"
+              onClick={onRetryCamera}
+              className="mt-3 px-3.5 py-1.5 rounded-full bg-white/10 hover:bg-white/20 text-white text-[11px] font-bold flex items-center gap-1.5 cursor-pointer transition-colors"
+            >
+              <Icon name="arrowsRotate" size={12} />
+              <span>تلاش مجدد</span>
+            </button>
+          )}
         </div>
       )}
 
@@ -42,7 +53,7 @@ export function ScanViewfinder({
       {/* Viewfinder Controls Overlay */}
       {isCameraActive && (
         <div className="absolute top-3 inset-x-3 flex items-center justify-between pointer-events-auto">
-          {hasTorch && scanMode !== 'barcode' ? (
+          {hasTorch ? (
             <button
               type="button"
               onClick={onToggleTorch}
@@ -79,6 +90,16 @@ export function ScanViewfinder({
               <Icon name="arrowsRotate" size={15} />
             </button>
           </div>
+        </div>
+      )}
+
+      {isCameraActive && scanMode === 'barcode' && (
+        <div className="absolute inset-x-6 top-1/2 -translate-y-1/2 h-0.5 bg-emerald-400/80 shadow-[0_0_12px_rgba(52,211,153,0.9)] animate-pulse pointer-events-none" />
+      )}
+
+      {isCameraActive && scanMode === 'plate' && (
+        <div className="absolute bottom-3 inset-x-3 bg-black/55 backdrop-blur-md rounded-xl p-1.5 text-center text-[10.5px] text-neutral-200 font-bold pointer-events-none">
+          بشقاب را در مرکز کادر قرار دهید
         </div>
       )}
 

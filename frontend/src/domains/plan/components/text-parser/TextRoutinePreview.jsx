@@ -56,11 +56,13 @@ export default function TextRoutinePreview({
   sessionIndex = 0,
   unmatched = [],
   sessionsTotal = 1,
+  lowConfidenceCount = 0,
   sessionsPerWeek = 1,
   weekDays = [],
   maxSessionsPerWeek = MAX_SESSIONS_PER_WEEK,
   onSessionsPerWeekChange,
   onUpdateRoutine,
+  onRemoveDay,
   onApply,
   onBack,
   onPickForLine,
@@ -102,16 +104,21 @@ export default function TextRoutinePreview({
   return (
     <div className="flex flex-col gap-4">
       {/* Header Summary */}
-      <div className="flex items-center justify-between p-3.5 rounded-2xl bg-blue-500/10 border border-blue-500/20">
-        <div className="flex items-center gap-2.5">
-          <div className="w-10 h-10 rounded-xl bg-blue-500 text-white flex items-center justify-center text-lg shadow-sm">
+      <div className="flex items-center justify-between gap-2 p-3 rounded-2xl bg-[var(--surface-2)] border border-black/8 dark:border-white/8">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <div className="w-9 h-9 rounded-xl bg-blue-500/12 text-blue-600 dark:text-blue-400 flex items-center justify-center text-base shrink-0">
             <Icon name={routine?.emoji || 'dumbbell'} />
           </div>
-          <div>
-            <div className="text-xs font-black text-blue-600 dark:text-blue-400">
-              پیش‌نمایش روتین استخراج‌شده
+          <div className="min-w-0">
+            <div className="text-xs font-black text-[var(--label)] flex items-center gap-1.5 flex-wrap">
+              <span>پیش‌نمایش روتین استخراج‌شده</span>
+              {lowConfidenceCount > 0 && (
+                <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-amber-500/12 text-amber-700 dark:text-amber-300">
+                  {toPersianDigits(lowConfidenceCount)} نیاز به تأیید
+                </span>
+              )}
             </div>
-            <div className="text-[11px] text-[var(--label-2)]">
+            <div className="text-[11px] text-[var(--label-2)] mt-0.5">
               {toPersianDigits(exercises.length)} حرکت تشخیص داده شد
               {sessionsTotal > 1 && (
                 <span className="text-[var(--label-3)]">
@@ -122,13 +129,26 @@ export default function TextRoutinePreview({
           </div>
         </div>
 
-        <button
-          type="button"
-          onClick={onBack}
-          className="text-xs font-bold text-[var(--label-2)] hover:text-[var(--label)] px-2.5 py-1 rounded-lg hover:bg-black/5 dark:hover:bg-white/5 transition-all border-0 bg-transparent cursor-pointer"
-        >
-          ویرایش متن
-        </button>
+        <div className="flex items-center gap-1 shrink-0">
+          {onRemoveDay && (
+            <button
+              type="button"
+              onClick={onRemoveDay}
+              className="p-1.5 rounded-lg text-rose-500 hover:bg-rose-500/10 transition-all border-0 bg-transparent cursor-pointer"
+              title="حذف این جلسه"
+              aria-label="حذف این جلسه"
+            >
+              <Icon name="trash" style={{ fontSize: 13 }} />
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={onBack}
+            className="text-xs font-bold text-blue-600 dark:text-blue-400 hover:bg-blue-500/10 px-2.5 py-1.5 rounded-lg transition-all border-0 bg-transparent cursor-pointer"
+          >
+            ویرایش متن
+          </button>
+        </div>
       </div>
 
       {/* Routine Name Input */}

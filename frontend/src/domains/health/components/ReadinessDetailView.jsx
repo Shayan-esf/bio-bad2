@@ -74,15 +74,32 @@ export default function ReadinessDetailView() {
         onInfo={() => setShowInfoDialog(true)}
         infoTitle={t('Readiness science guide')}
         actions={
-          <button
-            type="button"
-            className="iconbtn"
-            onClick={() => setShowCheckInForm(prev => !prev)}
-            aria-label={showCheckInForm ? t('Close') : t('Log Mood')}
-            title={showCheckInForm ? t('Close') : t('Log Mood')}
-          >
-            <Icon name="pencil" style={{ fontSize: 17 }} />
-          </button>
+          <div className="flex items-center gap-1.5">
+            <button
+              type="button"
+              className="iconbtn text-blue-600 dark:text-blue-400"
+              onClick={() => {
+                const score = readiness?.score ?? readiness?.battery
+                const q = isFa
+                  ? `وضعیت آمادگی و ریکاوری من${score != null ? ` (${score}٪)` : ''} رو تحلیل کن و بگو امروز با چه شدتی تمرین کنم؟`
+                  : `Analyze my readiness${score != null ? ` (${score}%)` : ''} and tell me how hard I should train today.`
+                nav(`/assistant?q=${encodeURIComponent(q)}`)
+              }}
+              aria-label={isFa ? 'تحلیل با دستیار هوشمند' : 'Ask AI Assistant'}
+              title={isFa ? 'تحلیل با دستیار هوشمند' : 'Ask AI Assistant'}
+            >
+              <Icon name="sparkles" style={{ fontSize: 16 }} />
+            </button>
+            <button
+              type="button"
+              className="iconbtn"
+              onClick={() => setShowCheckInForm(prev => !prev)}
+              aria-label={showCheckInForm ? t('Close') : t('Log Mood')}
+              title={showCheckInForm ? t('Close') : t('Log Mood')}
+            >
+              <Icon name="pencil" style={{ fontSize: 17 }} />
+            </button>
+          </div>
         }
       />
 

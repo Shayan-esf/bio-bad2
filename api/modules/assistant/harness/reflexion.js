@@ -8,6 +8,8 @@ import { checkInjuryContraindication } from '../rag/guardrails.js';
 
 export function evaluateResponseQuality(parsedExercises = [], userProfile = {}) {
   const injuries = userProfile?.injuries || [];
+  const battery = userProfile?.battery ?? null;
+  const stress = userProfile?.stress ?? null;
   const violations = [];
 
   for (const ex of parsedExercises) {
@@ -15,6 +17,9 @@ export function evaluateResponseQuality(parsedExercises = [], userProfile = {}) 
     const contra = checkInjuryContraindication(id, injuries);
     if (!contra.safe) {
       violations.push(`حرکت پیشنهادی با شناسه ${id} به دلیل آسیب «${contra.injury}» پرخطر است. باید با حرکت ایمن کاتالوگ مانند ${contra.substituteId} (${contra.substituteName}) جایگزین شود.`);
+    }
+    if ((battery !== null && battery < 40 || (stress !== null && Number(stress) >= 4)) && ex.note && /(?:RIR\s*0|شکست|failure|ماکزیمم|1RM|حداکثر توان)/i.test(ex.note)) {
+      violations.push(`آمادگی کاربر پایین یا استرس او بالاست؛ نباید برای حرکت ${id} تمرین تا شکست (RIR 0) یا فشار ماکزیمم تجویز شود. شدت را به RIR 2-3 کاهش دهید.`);
     }
   }
 

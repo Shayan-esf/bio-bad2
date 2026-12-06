@@ -168,7 +168,7 @@ export function getAssistantConfig(requestedModel = null, requestedProvider = nu
 /**
  * Call external LLM endpoint
  */
-export async function callExternalLlm({ config, message, history = [], context = {} }) {
+export async function callExternalLlm({ config, message, history = [], context = {}, tools = null, toolExecutor = null }) {
   const { provider, apiKey, baseUrl, model } = config;
   const messages = buildLlmMessages({ message, history, context });
 
@@ -191,45 +191,89 @@ export async function callExternalLlm({ config, message, history = [], context =
     callableModel = 'deepseek-v4-flash:free';
   }
 
-  const requestPayload = {
-    method: 'POST',
-    headers: {
-      'authorization': `Bearer ${apiKey}`,
-      'content-type': 'application/json'
-    },
-    body: JSON.stringify({
+  const formattedTools = Array.isArray(tools) && tools.length > 0
+    ? tools.map(t => ({ type: 'function', function: t }))
+    : undefined;
+
+  const sendCompletion = async (msgs, includeTools = true) => {
+    const bodyObj = {
       model: callableModel,
-      messages,
+      messages: msgs,
       temperature: 0.7,
       max_tokens: 1200
-    })
-  };
+    };
+    if (includeTools && formattedTools) {
+      bodyObj.tools = formattedTools;
+      bodyObj.tool_choice = 'auto';
+    }
+    const requestPayload = {
+      method: 'POST',
+      headers: {
+        'authorization': `Bearer ${apiKey}`,
+        'content-type': 'application/json'
+      },
+      body: JSON.stringify(bodyObj)
+    };
 
-  let res;
-  try {
-    res = await fetchFn(completionsUrl, requestPayload);
-  } catch (primaryErr) {
-    // If 127.0.0.1 failed, try localhost fallback (e.g. IPv6 / IPv4 binding)
-    if (completionsUrl.includes('127.0.0.1')) {
-      const altUrl = completionsUrl.replace('127.0.0.1', 'localhost');
-      try {
-        res = await fetchFn(altUrl, requestPayload);
-      } catch {
+    let res;
+    try {
+      res = await fetchFn(completionsUrl, requestPayload);
+    } catch (primaryErr) {
+      if (completionsUrl.includes('127.0.0.1')) {
+        const altUrl = completionsUrl.replace('127.0.0.1', 'localhost');
+        try {
+          res = await fetchFn(altUrl, requestPayload);
+        } catch {
+          throw primaryErr;
+        }
+      } else {
         throw primaryErr;
       }
-    } else {
-      throw primaryErr;
     }
+
+    if (!res.ok) {
+      const err = await res.text();
+      throw new Error(`LLM error (${res.status}): ${err}`);
+    }
+    return res.json();
+  };
+
+  let data = await sendCompletion(messages, true);
+  let choiceMsg = data.choices?.[0]?.message;
+
+  // Bounded tool-calling loop (max 2 rounds)
+  let rounds = 0;
+  while (choiceMsg?.tool_calls?.length && typeof toolExecutor === 'function' && rounds < 2) {
+    rounds += 1;
+    messages.push({
+      role: 'assistant',
+      content: choiceMsg.content || null,
+      tool_calls: choiceMsg.tool_calls
+    });
+
+    for (const tc of choiceMsg.tool_calls) {
+      let args = {};
+      try {
+        args = typeof tc.function?.arguments === 'string'
+          ? JSON.parse(tc.function.arguments || '{}')
+          : (tc.function?.arguments || {});
+      } catch {
+        args = {};
+      }
+      const toolResult = await toolExecutor(tc.function?.name, args);
+      messages.push({
+        role: 'tool',
+        tool_call_id: tc.id,
+        content: JSON.stringify(toolResult)
+      });
+    }
+
+    data = await sendCompletion(messages, rounds < 2);
+    choiceMsg = data.choices?.[0]?.message;
   }
 
-  if (!res.ok) {
-    const err = await res.text();
-    throw new Error(`LLM error (${res.status}): ${err}`);
-  }
-
-  const data = await res.json();
-  const reply = data.choices?.[0]?.message?.content || data.reply || data.response || data.message || (typeof data === 'string' ? data : '');
-  return { reply, provider: provider || 'openai' };
+  const reply = choiceMsg?.content || data.reply || data.response || data.message || (typeof data === 'string' ? data : '');
+  return { reply, provider: provider || 'openai', toolRounds: rounds };
 }
 
 /* Tier 2 failover and the shadow comparison want the same thing: TokenHarbor's DeepSeek-V3. The

@@ -9,6 +9,7 @@ import {
   getSmartSubstitutions,
   getSportsScienceKnowledgeChunk
 } from './knowledge-retriever.js';
+import { detectQueryTopic, pruneAugmentedContext } from '../harness/pruner.js';
 
 export function buildRagPrompt({ uid, message, clientContext = null, readHealthStore = null }) {
   const q = (message || '').trim();
@@ -35,9 +36,12 @@ export function buildRagPrompt({ uid, message, clientContext = null, readHealthS
   // 4. Retrieve Sports Science Heuristics
   const scienceChunk = getSportsScienceKnowledgeChunk(q);
 
+  const topic = detectQueryTopic(q);
+  const prunedUserChunk = topic ? pruneAugmentedContext(userRag.textChunk, topic) : userRag.textChunk;
+
   // 5. Combine and Assemble Context
   const contextSections = [
-    userRag.textChunk,
+    prunedUserChunk,
     swapsChunk,
     exercisesChunk,
     scienceChunk

@@ -6,11 +6,26 @@ import { CharacterAvatar } from '@domains/companion/index.js'
 import UserBadges from './UserBadges.jsx'
 import { isCoachAccount, rel } from './userFilters.js'
 
-export default function UserRow({ user: u, openUser, onQuickGhost, onOpenCoach }) {
+export default function UserRow({
+  user: u,
+  openUser,
+  onQuickGhost,
+  onOpenCoach,
+  selectable = false,
+  selected = false,
+  selectDisabled = false,
+  onToggleSelect,
+}) {
   return (
     <div
       className="item adm-user-row"
-      onClick={() => openUser?.(u.id)}
+      onClick={() => {
+        if (selectable) {
+          if (!selectDisabled) onToggleSelect?.(u.id)
+          return
+        }
+        openUser?.(u.id)
+      }}
       style={{
         padding: '14px 18px',
         borderBottom: '1px solid var(--sep)',
@@ -18,14 +33,34 @@ export default function UserRow({ user: u, openUser, onQuickGhost, onOpenCoach }
         alignItems: 'center',
         justifyContent: 'space-between',
         gap: 16,
-        cursor: 'pointer',
+        cursor: selectable && selectDisabled ? 'not-allowed' : 'pointer',
         opacity: u.disabled ? 0.6 : 1,
-        background: 'transparent',
+        background: selectable && selected ? 'color-mix(in srgb, var(--amber, #f59e0b) 10%, transparent)' : 'transparent',
         transition: 'background 0.15s ease',
       }}
     >
       {/* User Info Cell */}
       <div style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0, flex: 1 }}>
+        {selectable && (
+          <span
+            aria-hidden="true"
+            style={{
+              width: 22,
+              height: 22,
+              borderRadius: 7,
+              border: `1.5px solid ${selected ? 'var(--amber, #f59e0b)' : 'var(--sep-strong, var(--sep))'}`,
+              background: selected ? 'var(--amber, #f59e0b)' : 'var(--surface-2)',
+              color: '#20160a',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              flexShrink: 0,
+              opacity: selectDisabled ? 0.35 : 1,
+            }}
+          >
+            {selected && <Icon name="check" size={13} />}
+          </span>
+        )}
         {(() => {
           const photo = u.photoUrl || u.avatarUrl || u.photo || (typeof u.avatar === 'string' && (u.avatar.startsWith('data:') || u.avatar.includes('/') || u.avatar.startsWith('http')) ? u.avatar : null)
           const avatarId = u.avatarId || (!photo && typeof u.avatar === 'string' && !u.avatar.includes('/') ? u.avatar : null)

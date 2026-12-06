@@ -121,3 +121,64 @@ describe('applying the coach own workout bank from inside the dossier', () => {
     )
   })
 })
+
+describe('duplicating workout days and copying plans across trainees', () => {
+  it('duplicates a workout day right after the source day and switches focus to it', () => {
+    const markPlanDraft = vi.fn()
+    const scope = render(buildScope({ markPlanDraft }))
+
+    act(() => handlers.handleDuplicateWorkoutDay(0))
+
+    const next = scope.setTraineesList.mock.calls[0][0]([trainee])
+    expect(next[0].workoutDays).toHaveLength(2)
+    expect(next[0].workoutDays[1].title).toBe('روز قدیمی (کپی)')
+    expect(next[0].workoutDays[1].dayId).not.toBe(next[0].workoutDays[0].dayId)
+    expect(scope.setActiveDayIdx).toHaveBeenCalledWith(1)
+    expect(markPlanDraft).toHaveBeenCalledWith('t1')
+  })
+
+  it('copies the current plan directly to selected trainees with an undo action', () => {
+    const other = { id: 't2', name: 'آرمان رستگار', split: 'خالی', workoutDays: [] }
+    let list = [trainee, other]
+    const setTraineesList = vi.fn(updater => {
+      list = updater(list)
+    })
+    const markPlanDraft = vi.fn()
+    const scope = render(buildScope({ setTraineesList, markPlanDraft }))
+
+    act(() => handlers.handleCopyPlanToTrainees(['t2']))
+
+    expect(list[1].workoutDays).toHaveLength(1)
+    expect(list[1].workoutDays[0].title).toBe('روز قدیمی')
+    expect(list[1].split).toBe('قدیمی')
+    expect(markPlanDraft).toHaveBeenCalledWith('t2')
+
+    const [, toastOpts] = scope.toast.mock.calls[0]
+    expect(toastOpts?.action).toBe('بازگشت')
+    act(() => toastOpts.onAction())
+    expect(list[1].workoutDays).toHaveLength(0)
+    expect(list[1].split).toBe('خالی')
+  })
+
+  it('applies a workout template in bulk to multiple trainees with undo', () => {
+    const other = { id: 't2', name: 'آرمان رستگار', split: 'خالی', workoutDays: [] }
+    let list = [trainee, other]
+    const setTraineesList = vi.fn(updater => {
+      list = updater(list)
+    })
+    const scope = render(buildScope({ setTraineesList }))
+    const templateDays = [{ dayId: 'd1', title: 'روز ۱: بالاتنه', exercises: [] }]
+
+    act(() => handlers.handleBulkApplyWorkoutTemplate(['t1', 't2'], templateDays, 'بالاتنه/پایین‌تنه'))
+
+    expect(list[0].split).toBe('بالاتنه/پایین‌تنه')
+    expect(list[1].split).toBe('بالاتنه/پایین‌تنه')
+    expect(list[1].workoutDays).toHaveLength(1)
+
+    const [, toastOpts] = scope.toast.mock.calls[0]
+    expect(toastOpts?.action).toBe('بازگشت')
+    act(() => toastOpts.onAction())
+    expect(list[1].split).toBe('خالی')
+    expect(list[1].workoutDays).toHaveLength(0)
+  })
+})

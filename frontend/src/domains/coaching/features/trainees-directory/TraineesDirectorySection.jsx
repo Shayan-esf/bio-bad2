@@ -1,10 +1,11 @@
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import Icon from '@shared/ui/Icon.jsx'
 import { Button, SearchField } from '@shared/ui/controls.jsx'
 import { useUI } from '@store/ui/useUI.js'
 import TraineeCard from './components/TraineeCard.jsx'
 import TraineeFiltersSheet from './components/TraineeFiltersSheet.jsx'
+import { BulkCheckinReminderSheet, BulkTemplateAssignSheet } from './components/BulkActionsSheets.jsx'
 
 const fa = toPersianDigits
 
@@ -40,8 +41,76 @@ export default function TraineesDirectorySection({
   onPunchTraineeSession,
   onOpenTraineeDossier,
   onOpenFollowUp,
+  onBulkExtendPlans,
+  onBulkSendCheckinReminder,
+  onBulkApplyWorkoutTemplate,
+  coachBankWorkouts = [],
 }) {
   const openSheet = useUI(s => s.openSheet)
+  const [selectionMode, setSelectionMode] = useState(false)
+  const [selectedIds, setSelectedIds] = useState([])
+
+  const hasBulkHandlers = Boolean(
+    onBulkExtendPlans || onBulkSendCheckinReminder || onBulkApplyWorkoutTemplate
+  )
+
+  const toggleSelectionMode = () => {
+    setSelectionMode(prev => {
+      if (prev) setSelectedIds([])
+      return !prev
+    })
+  }
+
+  const toggleSelectTrainee = id => {
+    setSelectedIds(prev => (prev.includes(id) ? prev.filter(x => x !== id) : [...prev, id]))
+  }
+
+  const allFilteredSelected =
+    filteredTrainees.length > 0 && filteredTrainees.every(t => selectedIds.includes(t.id))
+
+  const toggleSelectAllFiltered = () => {
+    if (allFilteredSelected) {
+      setSelectedIds([])
+      return
+    }
+    setSelectedIds(filteredTrainees.map(t => t.id))
+  }
+
+  const finishBulk = () => {
+    setSelectedIds([])
+    setSelectionMode(false)
+  }
+
+  const openBulkReminder = () =>
+    openSheet(
+      close => (
+        <BulkCheckinReminderSheet
+          count={selectedIds.length}
+          onSend={msg => {
+            onBulkSendCheckinReminder?.(selectedIds, msg)
+            finishBulk()
+          }}
+          close={close}
+        />
+      ),
+      { kind: 'sheet' }
+    )
+
+  const openBulkTemplate = () =>
+    openSheet(
+      close => (
+        <BulkTemplateAssignSheet
+          count={selectedIds.length}
+          coachBankWorkouts={coachBankWorkouts}
+          onApply={(days, split) => {
+            onBulkApplyWorkoutTemplate?.(selectedIds, days, split)
+            finishBulk()
+          }}
+          close={close}
+        />
+      ),
+      { kind: 'sheet' }
+    )
 
   const filterCount =
     (tierFilter !== 'all' ? 1 : 0) +
@@ -87,6 +156,8 @@ export default function TraineesDirectorySection({
     onOpenTraineeDossier,
     onPunchTraineeSession,
     onOpenFollowUp,
+    selectable: selectionMode,
+    onToggleSelect: toggleSelectTrainee,
   }
 
   return (
@@ -95,9 +166,20 @@ export default function TraineesDirectorySection({
         <div className="directory-head">
           <h2 className="directory-head__title">فهرست شاگردان</h2>
           <span className="directory-head__count">{fa(traineesCount)} شاگرد</span>
-          <Button variant="primary" icon="plus" onClick={onOpenIntakeModal}>
-            شاگرد جدید
-          </Button>
+          <div className="flex items-center gap-2">
+            {hasBulkHandlers && filteredTrainees.length > 0 && (
+              <Button
+                variant={selectionMode ? 'primary' : 'tinted'}
+                icon={selectionMode ? 'xmark' : 'check'}
+                onClick={toggleSelectionMode}
+              >
+                {selectionMode ? 'لغو انتخاب' : 'اقدام گروهی'}
+              </Button>
+            )}
+            <Button variant="primary" icon="plus" onClick={onOpenIntakeModal}>
+              شاگرد جدید
+            </Button>
+          </div>
         </div>
 
         <div className="directory-controls">
@@ -112,6 +194,69 @@ export default function TraineesDirectorySection({
             {filterCount > 0 ? `فیلترها (${fa(filterCount)})` : 'فیلترها'}
           </Button>
         </div>
+
+        {selectionMode && (
+          <div
+            className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[var(--amber)]/35 bg-[var(--amber)]/8 p-3"
+            role="region"
+            aria-label="نوار اقدامات گروهی شاگردان"
+          >
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={toggleSelectAllFiltered}
+                className="inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-xl border border-[var(--sep)] bg-[var(--surface)] px-3 text-[11.5px] font-extrabold text-[var(--label)]"
+              >
+                <Icon name="check" size={13} />
+                <span>{allFilteredSelected ? 'لغو انتخاب همه' : `انتخاب همه (${fa(filteredTrainees.length)})`}</span>
+              </button>
+              <span className="text-[11.5px] font-black text-[var(--label-2)]">
+                {fa(selectedIds.length)} انتخاب‌شده
+              </span>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-1.5">
+              {onBulkSendCheckinReminder && (
+                <button
+                  type="button"
+                  disabled={selectedIds.length === 0}
+                  onClick={openBulkReminder}
+                  className="inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-xl bg-[var(--label)] px-3 text-[11px] font-black text-[var(--surface)] disabled:cursor-not-allowed disabled:opacity-45"
+                >
+                  <Icon name="clipboard" size={13} />
+                  <span>یادآوری چک‌این</span>
+                </button>
+              )}
+
+              {onBulkApplyWorkoutTemplate && (
+                <button
+                  type="button"
+                  disabled={selectedIds.length === 0}
+                  onClick={openBulkTemplate}
+                  className="inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-xl bg-[var(--amber)] px-3 text-[11px] font-black text-[#20160a] disabled:cursor-not-allowed disabled:opacity-45"
+                >
+                  <Icon name="barbell" size={13} />
+                  <span>انتساب الگوی تمرین</span>
+                </button>
+              )}
+
+              {onBulkExtendPlans && (
+                <button
+                  type="button"
+                  disabled={selectedIds.length === 0}
+                  onClick={() => {
+                    onBulkExtendPlans(selectedIds)
+                    finishBulk()
+                  }}
+                  className="inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-xl border border-[var(--sep)] bg-[var(--surface)] px-3 text-[11px] font-black text-[var(--label)] disabled:cursor-not-allowed disabled:opacity-45"
+                >
+                  <Icon name="repeat" size={13} />
+                  <span>تمدید +۴ هفته</span>
+                </button>
+              )}
+            </div>
+          </div>
+        )}
       </section>
 
       {filteredTrainees.length === 0 ? (
@@ -146,7 +291,12 @@ export default function TraineesDirectorySection({
               </h3>
               <div className="directory-list">
                 {attention.map(trainee => (
-                  <TraineeCard key={trainee.id} trainee={trainee} {...cardProps} />
+                  <TraineeCard
+                    key={trainee.id}
+                    trainee={trainee}
+                    selected={selectedIds.includes(trainee.id)}
+                    {...cardProps}
+                  />
                 ))}
               </div>
             </section>
@@ -161,7 +311,12 @@ export default function TraineesDirectorySection({
               )}
               <div className="directory-list">
                 {rest.map(trainee => (
-                  <TraineeCard key={trainee.id} trainee={trainee} {...cardProps} />
+                  <TraineeCard
+                    key={trainee.id}
+                    trainee={trainee}
+                    selected={selectedIds.includes(trainee.id)}
+                    {...cardProps}
+                  />
                 ))}
               </div>
             </section>

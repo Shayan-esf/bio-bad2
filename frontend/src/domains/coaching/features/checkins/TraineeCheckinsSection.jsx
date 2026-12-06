@@ -2,6 +2,7 @@ import { useState, useEffect, useMemo } from 'react'
 import { motion, useReducedMotion } from 'framer-motion'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import Icon from '@shared/ui/Icon.jsx'
+import { useUI } from '@store/ui/useUI.js'
 import StatusPill from '@domains/coaching/components/ui/StatusPill.jsx'
 import DossierCard from '@domains/coaching/components/ui/DossierCard.jsx'
 import DossierEmptyState from '@domains/coaching/components/ui/DossierEmptyState.jsx'
@@ -57,7 +58,16 @@ export default function TraineeCheckinsSection({
   selectedTrainee,
   onOpenWorkoutBuilder,
   onOpenNutritionRx,
+  pendingCheckinTrainees = [],
+  onSelectNextPendingTrainee,
+  onCheckinReviewed,
+  toast: toastProp,
 }) {
+  const notify = toastProp || (msg => useUI.getState().toast?.(msg))
+  const nextPendingTrainee = useMemo(
+    () => pendingCheckinTrainees.find(t => t.id !== selectedTrainee?.id) || null,
+    [pendingCheckinTrainees, selectedTrainee?.id]
+  )
   const reduce = useReducedMotion()
   const [checkins, setCheckins] = useState([])
   const [isLoading, setIsLoading] = useState(false)
@@ -165,11 +175,11 @@ export default function TraineeCheckinsSection({
         setDirectiveNotice('ابلاغیه و تکالیف جدید این هفته با موفقیت برای شاگرد ارسال شد.')
         setTimeout(() => setShowDirectiveEditor(false), 1400)
       } else {
-        alert(`خطا در ثبت ابلاغیه: ${res.error || 'عدم دسترسی'}`)
+        notify(`خطا در ثبت ابلاغیه: ${res.error || 'عدم دسترسی'}`)
       }
     } catch (err) {
       setIsSavingDirective(false)
-      alert(`خطا: ${err.message}`)
+      notify(`خطا در ثبت ابلاغیه: ${err.message}`)
     }
   }
 
@@ -179,7 +189,7 @@ export default function TraineeCheckinsSection({
     )
   }
 
-  const handleReviewSubmit = async () => {
+  const handleReviewSubmit = async (goNext = false) => {
     if (!activeCheckin || !traineeUid) return
     setIsSubmittingReview(true)
 
@@ -194,7 +204,7 @@ export default function TraineeCheckinsSection({
       if (res.ok) {
         setReviewSuccessNotice('بازخورد و تاییدیه مربی با موفقیت در پرونده شاگرد ثبت شد.')
         setCheckins(prev =>
-          prev.map(c => (c.id === activeCheckin.id ? res.checkin : c))
+          prev.map(c => (c.id === activeCheckin.id ? (res.checkin || { ...c, status: 'reviewed' }) : c))
         )
       } else {
         setCheckins(prev =>
@@ -215,9 +225,17 @@ export default function TraineeCheckinsSection({
         )
         setReviewSuccessNotice('بازخورد مربی به صورت محلی در پرونده شاگرد تایید شد.')
       }
+      onCheckinReviewed?.(selectedTrainee?.id)
+      if (goNext && nextPendingTrainee && onSelectNextPendingTrainee) {
+        onSelectNextPendingTrainee(nextPendingTrainee.id)
+      }
     } catch {
       setIsSubmittingReview(false)
       setReviewSuccessNotice('ارزیابی شاگرد تایید شد.')
+      onCheckinReviewed?.(selectedTrainee?.id)
+      if (goNext && nextPendingTrainee && onSelectNextPendingTrainee) {
+        onSelectNextPendingTrainee(nextPendingTrainee.id)
+      }
     }
   }
 
@@ -634,7 +652,10 @@ export default function TraineeCheckinsSection({
             setPlanAdjustment={setPlanAdjustment}
             coachComment={coachComment}
             setCoachComment={setCoachComment}
-            onSubmit={handleReviewSubmit}
+            onSubmit={() => handleReviewSubmit(false)}
+            onSubmitAndNext={() => handleReviewSubmit(true)}
+            nextPendingTrainee={nextPendingTrainee}
+            pendingQueueCount={pendingCheckinTrainees.length}
             isSubmittingReview={isSubmittingReview}
             reviewSuccessNotice={reviewSuccessNotice}
             onOpenWorkoutBuilder={onOpenWorkoutBuilder}

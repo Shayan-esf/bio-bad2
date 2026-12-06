@@ -46,15 +46,27 @@ export const ALIASES = dict({
   // types "لانگز" or "لانج", and neither is a typo of the other. These are read alongside the
   // English words, because the row that says "Dumbbell Lunge" is the same row that says "لانژ دمبل".
   'لانگز': ['lunge', 'لانژ'], 'لانج': ['lunge', 'لانژ'], 'لانجز': ['lunge', 'لانژ'],
+  'اسکات': ['squat', 'اسکوات'],
   'فیس پول': 'face pull',
   'پول اور': 'pullover',
-  'هک': 'hack squat',
+  'هک': 'hack squat', 'هاک': 'hack squat', 'هاگ': 'hack squat',
   'شراگ': 'shrug',
-  'دیپ': 'dip',
+  'دیپ': 'dip', 'پارالل': 'dip',
   'برپی': 'burpee',
   'لت': 'pulldown',
   'قایقی': 'row', 'قایم': 'row',
   'فلای': 'fly', 'فلاای': ['fly', 'فلای'], 'فلی': ['fly', 'فلای'],
+  'پک دک': ['pec deck', 'butterfly', 'fly'], 'پروانه': ['butterfly', 'fly'],
+  'کراس اوور': ['crossover', 'cable fly'], 'کراساور': ['crossover', 'cable fly'],
+  'لاری': 'preacher',
+  'هیپ تراست': 'hip thrust', 'پل باسن': ['glute bridge', 'hip thrust'],
+  'فیله کمر': ['hyperextension', 'back extension'], 'فیله': ['hyperextension', 'back extension'],
+  'کیک بک': 'kickback',
+  'ارنولد': 'arnold',
+  'نشر جانب': 'lateral raise', 'نشر از جانب': 'lateral raise', 'نشر بغل': 'lateral raise',
+  'نشر جلو': 'front raise', 'نشر از جلو': 'front raise',
+  'نشر خم': ['rear lateral raise', 'bent over lateral raise'],
+  'اسکی فضایی': 'elliptical',
   'سوپرمن': 'superman',
   'گود مورنینگ': 'good morning',
   'فارمر': ['farmer', 'farmers'], 'فامرز': ['farmer', 'farmers'],
@@ -130,11 +142,11 @@ export const WEEKDAYS = ['شنبه', 'یکشنبه', 'دوشنبه', 'سه‌ش�
 // What a number means where it sits. `ست` counts sets, `تایی` counts reps, and a unit of time with
 // no rep count next to it is a hold, not a rest — the mistake the old parser made of "پلانک ۳ ست ۶۰
 // ثانیه", which came out as 10 reps and 60 seconds of rest.
-export const SET_WORDS = set(['ست', 'ستها', 'set', 'sets']);
+export const SET_WORDS = set(['ست', 'ستها', 'set', 'sets', 'راند', 'round', 'rounds']);
 export const REP_WORDS = set(['تایی', 'تکرار', 'تکرارها', 'rep', 'reps']);
-export const WEIGHT_WORDS = set(['کیلو', 'کیلوگرم', 'kg', 'kgs', 'kilos', 'kilo', 'پوند', 'lb', 'lbs', 'وزن']);
-export const SECOND_WORDS = set(['ثانیه', 'ثانیهها', 'sec', 'secs', 'second', 'seconds']);
-export const MINUTE_WORDS = set(['دقیقه', 'دقایق', 'min', 'mins', 'minute', 'minutes']);
+export const WEIGHT_WORDS = set(['کیلو', 'کیلوگرم', 'kg', 'kgs', 'kilos', 'kilo', 'پوند', 'lb', 'lbs', 'وزن', 'وزنه']);
+export const SECOND_WORDS = set(['ثانیه', 'ثانیهها', 'sec', 'secs', 'second', 'seconds', 's']);
+export const MINUTE_WORDS = set(['دقیقه', 'دقایق', 'مین', 'مینیوت', 'min', 'mins', 'minute', 'minutes']);
 export const REST_WORDS = set(['استراحت', 'ریست', 'rest', 'break']);
 export const HOLD_WORDS = set(['نگه', 'نگه داشتن', 'هولد', 'hold', 'iso']);
 export const NOTE_WORDS = set([

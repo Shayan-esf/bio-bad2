@@ -35,10 +35,20 @@ export default function QuickFollowUpModal({
   trainee,
   initialContext = 'at_risk',
   coachName = 'مربی فیتنس',
+  onSendInAppNote,
 }) {
   const [selectedTemplateId, setSelectedTemplateId] = useState(initialContext || 'at_risk')
   const [messageText, setMessageText] = useState('')
+  const [customPhone, setCustomPhone] = useState('')
   const [isCopied, setIsCopied] = useState(false)
+
+  // Re-sync selected template & phone every time the modal opens for a trainee/context.
+  useEffect(() => {
+    if (!isOpen) return
+    setSelectedTemplateId(initialContext || 'at_risk')
+    setCustomPhone(trainee?.phone || '')
+    setIsCopied(false)
+  }, [isOpen, initialContext, trainee?.id, trainee?.phone])
 
   // Update text when trainee or template changes
   useEffect(() => {
@@ -49,6 +59,14 @@ export default function QuickFollowUpModal({
 
   if (!isOpen || !trainee) return null
 
+  const cleanPhone = (customPhone || '').replace(/[^0-9]/g, '')
+  const hasValidPhone = cleanPhone.length >= 10
+  const intlPhone = cleanPhone.startsWith('0')
+    ? '98' + cleanPhone.slice(1)
+    : cleanPhone.startsWith('98')
+      ? cleanPhone
+      : cleanPhone ? '98' + cleanPhone : ''
+
   const handleCopy = () => {
     navigator?.clipboard?.writeText?.(messageText).then(() => {
       setIsCopied(true)
@@ -57,12 +75,23 @@ export default function QuickFollowUpModal({
   }
 
   const handleOpenWhatsApp = () => {
-    // Sanitize phone
-    const cleanPhone = (trainee.phone || '').replace(/[^0-9]/g, '')
-    // Persian phone normalization: replace starting 0 with 98
-    const intlPhone = cleanPhone.startsWith('0') ? '98' + cleanPhone.slice(1) : cleanPhone || '989123456789'
+    if (!hasValidPhone) return
     const url = `https://wa.me/${intlPhone}?text=${encodeURIComponent(messageText)}`
     window.open(url, '_blank')
+    onClose()
+  }
+
+  const handleOpenTelegram = () => {
+    if (!hasValidPhone) return
+    const url = `https://t.me/+${intlPhone}`
+    navigator?.clipboard?.writeText?.(messageText).catch(() => {})
+    window.open(url, '_blank')
+    onClose()
+  }
+
+  const handleSendInApp = () => {
+    if (!messageText.trim() || !onSendInAppNote) return
+    onSendInAppNote(trainee.id, messageText.trim())
     onClose()
   }
 
@@ -88,7 +117,7 @@ export default function QuickFollowUpModal({
                   <span>پیگیری سریع و پیام واتساپ</span>
                 </h3>
                 <p className="text-xs text-[var(--label-2)] mt-0.5">
-                  ارسال مستقیم پیام اختصاصی به {trainee.name} ({trainee.phone || 'بدون شماره'})
+                  ارسال مستقیم پیام اختصاصی به {trainee.name} ({customPhone || 'بدون شماره'})
                 </p>
               </div>
             </div>
@@ -121,6 +150,24 @@ export default function QuickFollowUpModal({
               ))}
             </div>
 
+            {/* Phone warning / manual input when phone is missing */}
+            {!hasValidPhone && (
+              <div className="rounded-2xl border border-amber-500/30 bg-amber-500/10 p-3 space-y-2">
+                <div className="text-[11.5px] font-extrabold text-amber-700 dark:text-amber-300">
+                  شماره تماس معتبری برای {trainee.name} ثبت نشده است. برای ارسال در واتساپ یا تلگرام شماره را وارد کنید یا پیام را درون برنامه ثبت کنید.
+                </div>
+                <input
+                  type="tel"
+                  dir="ltr"
+                  value={customPhone}
+                  onChange={e => setCustomPhone(e.target.value)}
+                  placeholder="09123456789"
+                  aria-label="شماره تماس شاگرد"
+                  className="w-full rounded-xl border border-amber-500/30 bg-[var(--surface-1)] px-3 py-2 text-xs font-mono text-[var(--label)] focus:outline-amber-500"
+                />
+              </div>
+            )}
+
             {/* Editable message textarea */}
             <div className="space-y-1.5 pt-1">
               <div className="flex items-center justify-between text-xs">
@@ -139,27 +186,54 @@ export default function QuickFollowUpModal({
           </div>
 
           {/* Footer Action buttons */}
-          <div className="p-4 sm:p-5 border-t border-black/5 dark:border-white/5 bg-[var(--surface-2)] flex items-center justify-between gap-3">
-            <button
-              type="button"
-              onClick={handleCopy}
-              className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer border ${
-                isCopied
-                  ? 'bg-emerald-600 text-white border-emerald-600'
-                  : 'bg-[var(--surface-1)] text-[var(--label-2)] border-black/10 dark:border-white/10 hover:border-emerald-500'
-              }`}
-            >
-              <span>{isCopied ? '✓ کپی شد' : '📋 کپی متن'}</span>
-            </button>
+          <div className="p-4 sm:p-5 border-t border-black/5 dark:border-white/5 bg-[var(--surface-2)] flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={handleCopy}
+                className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer border ${
+                  isCopied
+                    ? 'bg-emerald-600 text-white border-emerald-600'
+                    : 'bg-[var(--surface-1)] text-[var(--label-2)] border-black/10 dark:border-white/10 hover:border-emerald-500'
+                }`}
+              >
+                <span>{isCopied ? '✓ کپی شد' : '📋 کپی متن'}</span>
+              </button>
 
-            <button
-              type="button"
-              onClick={handleOpenWhatsApp}
-              className="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-black transition-all cursor-pointer shadow-md shadow-emerald-600/25 active:scale-95 flex items-center gap-2"
-            >
-              <span>ارسال در واتساپ</span>
-              <span>💬</span>
-            </button>
+              {onSendInAppNote && (
+                <button
+                  type="button"
+                  onClick={handleSendInApp}
+                  disabled={!messageText.trim()}
+                  className="px-3.5 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer border border-black/10 dark:border-white/10 bg-[var(--surface-1)] text-[var(--label)] hover:border-[var(--acc)] disabled:opacity-50"
+                >
+                  ثبت در یادداشت شاگرد
+                </button>
+              )}
+            </div>
+
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={handleOpenTelegram}
+                disabled={!hasValidPhone}
+                title={hasValidPhone ? 'کپی متن و باز کردن تلگرام' : 'ابتدا شماره تماس را وارد کنید'}
+                className="px-3.5 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-black transition-all cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed active:scale-95"
+              >
+                تلگرام
+              </button>
+
+              <button
+                type="button"
+                onClick={handleOpenWhatsApp}
+                disabled={!hasValidPhone}
+                title={hasValidPhone ? 'ارسال مستقیم در واتساپ' : 'ابتدا شماره تماس را وارد کنید'}
+                className="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-black transition-all cursor-pointer shadow-md shadow-emerald-600/25 active:scale-95 disabled:opacity-45 disabled:cursor-not-allowed flex items-center gap-1.5"
+              >
+                <span>ارسال در واتساپ</span>
+                <span>💬</span>
+              </button>
+            </div>
           </div>
         </motion.div>
       </div>
