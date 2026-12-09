@@ -344,4 +344,34 @@ export const FREE_SOFTWARE_ADDONS = [
     rating: 4.88,
     retention: 91,
   },
+  // 10. Contextual Daily Smart Tip Banner
+  {
+    id: 'smart_tip',
+    name: 'یادداشت روز و پیشنهاد هوشمند',
+    englishName: 'Daily Smart Tip',
+    tagline: 'پیشنهادهای کوتاه و متناسب با وضعیت تمرین امروز در صفحهٔ امروز',
+    group: 'aiLifestyle',
+    access: 'free',
+    needs: 'phone',
+    icon: 'spark',
+    colors: ['#0EA5E9', '#38BDF8'],
+    enabled: false,
+    badge: 'پیشنهاد روز',
+    surface: 'بنر یادداشت روز در صفحه امروز',
+    route: '/',
+    recommendedBecause: 'برای دریافت نکته‌های کاربردی گرم‌کردن، ریکاوری و تمرکز متناسب با برنامهٔ روز',
+    jobs: [
+      {
+        when: 'پیش از شروع تمرین یا در روزهای استراحت',
+        want: 'می‌خواهم یک نکتهٔ کوتاه و مرتبط با وضعیت امروز ببینم تا کیفیت تمرین یا ریکاوری بهتر شود.',
+      },
+    ],
+    features: [
+      { icon: 'spark', title: 'پیشنهاد متناسب با وضعیت امروز', detail: 'تطبیق با روز تمرین، انجام‌شده یا استراحت' },
+      { icon: 'clock', title: 'خلاصه و قابل اجرا', detail: 'نکته‌های کوتاه و کاربردی بدون شلوغی' },
+    ],
+    installs: 8900,
+    rating: 4.82,
+    retention: 87,
+  },
 ]

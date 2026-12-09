@@ -172,19 +172,14 @@ export function sleepDays(records) {
       if (previous?.stage === stage && previous.end === start) previous.end = end
       else stages.push({ start, end, stage })
     }
-    // Keep uncovered portions of a sleep session in the total; stage samples can be sparse.
-    // Linked Health Connect fragments can leave gaps even though the consolidated sleep
-    // session's bed and wake times span them. Use the consolidated window for total sleep.
-    const asleep = apple ? totals.deep + totals.rem + totals.light + totals.sleeping
-      : Math.max(0, last.end - first.start - totals.awake)
+    // Only the union of recorded sessions contributes to sleep. Missing stages inside a
+    // session still count, while gaps between separate sessions and naps do not.
+    const asleep = totals.deep + totals.rem + totals.light + totals.sleeping + (apple ? 0 : totals.unknown)
     const hasStages = sessions.some(session => session.stages.length)
     const hasNamedStages = totals.deep + totals.rem + totals.light + totals.sleeping > 0
     const minutes = ms => Math.round(ms / 60000)
     const durationMinutes = minutes(asleep)
-    const completedStages = hasNamedStages && !apple
-      ? attachSleepGapsToNearestStage(stages, first.start, last.end)
-      : stages
-    const completedTotals = roundedStageMinutes(completedStages, apple ? minutes(totals.deep + totals.rem + totals.light) : durationMinutes)
+    const completedTotals = roundedStageMinutes(stages, apple ? minutes(totals.deep + totals.rem + totals.light) : durationMinutes)
     return {
       ...first,
       date: last.date,
@@ -192,7 +187,7 @@ export function sleepDays(records) {
       endZoneOffsetSeconds: last.endZoneOffsetSeconds,
       wakeTime: last.wakeTime,
       sessions,
-      stages: hasStages ? completedStages : [],
+      stages: hasStages ? stages : [],
       durationMinutes,
       deepMinutes: hasNamedStages ? completedTotals.deep : null,
       remMinutes: hasNamedStages ? completedTotals.rem : null,

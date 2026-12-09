@@ -310,7 +310,7 @@ export default function TodayGoalDetailSheet({ close }) {
       role="dialog"
       aria-modal="true"
       dir="rtl"
-      className="relative flex flex-col max-h-[min(calc(90dvh-64px),calc(100dvh-var(--sat,0px)-var(--sab,0px)-72px))] text-start overflow-hidden text-[var(--label)]"
+      className="relative flex flex-col flex-1 min-h-0 h-full w-full max-w-[680px] mx-auto text-start overflow-hidden text-[var(--label)]"
     >
       {/* Header Row */}
       <div className="flex items-center justify-between gap-3 pt-1 pb-3 border-b border-black/5 dark:border-white/10 relative z-10">

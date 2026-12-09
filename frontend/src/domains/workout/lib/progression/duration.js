@@ -4,6 +4,26 @@
 // a value off the old 60/90/120/150/180 list ("1:45") reads the same everywhere.
 import { t, tn } from '@shared/lib/i18n/i18n.js'
 
+export function countItemSets(item) {
+  if (!item) return 0
+  if (Array.isArray(item.sets)) return item.sets.length || 3
+  if (typeof item.sets === 'number' && item.sets > 0) return item.sets
+  return Number(item.targetSets) || 3
+}
+
+/** Estimate workout duration in minutes, including rest and transitions. */
+export function estimateRoutineDuration(exercises, restSecDefault = 90) {
+  if (!exercises?.length) return 0
+  let totalSec = 0
+  exercises.forEach((item, idx) => {
+    const sets = countItemSets(item)
+    const rest = Number(item.restSec) > 0 ? Number(item.restSec) : restSecDefault
+    totalSec += sets * (45 + rest)
+    if (idx > 0) totalSec += 60
+  })
+  return Math.max(5, Math.round(totalSec / 60))
+}
+
 // The rest timer's range: 0 is "no rest timer", 15 minutes the most a wheel offers.
 export const REST_MAX = 15 * 60
 // A rest-pause burst's rest: never 0 (lib/history/history.js clamps it to 5 s), five minutes at most.

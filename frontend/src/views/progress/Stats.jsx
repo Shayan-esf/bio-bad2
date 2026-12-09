@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useStore } from '@store/core/useStore.js'
-import { workoutDay } from '@domains/workout/lib/history/history.js'
+import { streakWeeks, workoutDay } from '@domains/workout/lib/history/history.js'
 import { todayISO } from '@shared/lib/i18n/format.js'
 import { t, getLang, baseLang } from '@shared/lib/i18n/i18n.js'
 import { loadOfWeeklyPlan } from '@domains/exercises/lib/muscles.js'
@@ -13,6 +13,7 @@ import PageInfoDialog from '@shared/ui/PageInfoDialog.jsx'
 import { ShareCardStudio, useShareCard } from '@shared/ui/share/index.js'
 import {
   buildMuscleBalanceShareCard,
+  buildConsistencyShareCard,
   buildFatBurnShareCard,
   buildWeightTrendShareCard,
   buildExerciseProgressShareCard,
@@ -80,7 +81,21 @@ export default function StatsView() {
       {(workouts.length > 0 || Object.keys(loadOfWeeklyPlan(S)).length > 0) && (
         <MuscleBalanceCard
           S={S}
-          onShare={data => share.open(buildMuscleBalanceShareCard({ ...data, isFa }))}
+          onShare={data => {
+            const streak = streakWeeks(S)
+            share.openTabs([
+              {
+                id: 'consistency',
+                label: isFa ? 'پیوستگی و استریک' : 'Streak and consistency',
+                card: buildConsistencyShareCard({ workouts, streak, unit: S.unit, isFa }),
+              },
+              {
+                id: 'muscles',
+                label: isFa ? 'عضلات درگیر' : 'Muscles worked',
+                card: buildMuscleBalanceShareCard({ ...data, streak, isFa }),
+              },
+            ], 'muscles')
+          }}
         />
       )}
 

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { api } from '@shared/api/api.js'
 import Icon from '@shared/ui/Icon.jsx'
-import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
+import { fmtNum } from '@shared/lib/i18n/format.js'
 
 export function ConfettiCanvas() {
   const canvasRef = useRef(null)
@@ -70,7 +70,6 @@ export function ConfettiCanvas() {
 
 export function WorkoutVisionSummaryCard({ w, isFa }) {
   const [telemetry, setTelemetry] = useState(null)
-  const [loading, setLoading] = useState(true)
 
   const inlineVisionSets = useMemo(() => {
     const list = []
@@ -90,105 +89,41 @@ export function WorkoutVisionSummaryCard({ w, isFa }) {
       api(`/api/vision/analytics?workoutId=${encodeURIComponent(w.id)}`)
         .then(res => {
           if (mounted && res?.ok && res.totalEntries > 0) {
-            setTelemetry(res)
+            setTelemetry({ id: w.id, result: res })
           }
         })
         .catch(() => {})
-        .finally(() => {
-          if (mounted) setLoading(false)
-        })
-    } else {
-      setLoading(false)
     }
     return () => { mounted = false }
   }, [w.id])
 
-  const hasData = (telemetry && telemetry.totalEntries > 0) || inlineVisionSets.length > 0
-  // While the analytics request is in flight the card used to fall through to the report below
-  // with placeholder 85%/90% numbers: a fabricated form score shown for as long as the fetch took.
-  if (loading) return null
-  if (!hasData) {
-    return (
-      <div className="finish-card finish-vision-card is-empty">
-        <div className="finish-card-header">
-          <span className="card-icon-squircle mini teal" style={{ background: 'rgba(20, 184, 166, 0.15)', color: '#0d9488' }}>
-            <Icon name="camera" />
-          </span>
-          <div className="finish-card-header-text">
-            <div className="finish-card-title">{isFa ? 'مربی بینایی هوشمند' : 'AI Vision Coach'}</div>
-            <div className="finish-card-sub">
-              {isFa
-                ? 'تمرین بعدی دوربین حرکات را روشن کنید تا زاویه مفاصل و شمارش تکرارها زنده تحلیل شود.'
-                : 'Turn on the camera in your next session for live joint angles and rep counting.'}
-            </div>
-          </div>
-        </div>
-      </div>
-    )
+  const report = telemetry?.id === w.id ? telemetry?.result : null
+  const totalSets = report?.totalEntries ?? inlineVisionSets.length
+  if (!(totalSets > 0)) return null
+
+  const values = key => inlineVisionSets.map(set => set[key]).filter(Number.isFinite)
+  const average = key => {
+    const measured = values(key)
+    return measured.length ? measured.reduce((sum, value) => sum + value, 0) / measured.length : null
   }
+  const reps = values('completedReps')
+  const metrics = [
+    { label: isFa ? 'امتیاز فرم' : 'Form score', value: report?.summary?.averageFormScore ?? average('formScore'), percent: true },
+    { label: isFa ? 'دامنهٔ حرکت' : 'Range of motion', value: report?.summary?.averageRomPct ?? average('averageRomPct'), percent: true },
+    { label: isFa ? 'تکرار ثبت‌شده' : 'Tracked reps', value: report?.summary?.totalReps ?? (reps.length ? reps.reduce((sum, value) => sum + value, 0) : null) },
+  ].filter(metric => Number.isFinite(metric.value))
 
-  const summary = telemetry?.summary || {}
-  const totalVisionSets = telemetry?.totalEntries || inlineVisionSets.length
-  const avgFormScore = summary.averageFormScore ?? Math.round(
-    inlineVisionSets.reduce((sum, s) => sum + (s.formScore || s.averageRomPct || 85), 0) / (inlineVisionSets.length || 1)
-  )
-  const avgRomPct = summary.averageRomPct ?? Math.round(
-    inlineVisionSets.reduce((sum, s) => sum + (s.averageRomPct || 90), 0) / (inlineVisionSets.length || 1)
-  )
-  const totalReps = summary.totalReps ?? inlineVisionSets.reduce((sum, s) => sum + (s.completedReps || 0), 0)
-  const feedback = telemetry?.coachingFeedback || (
-    avgFormScore >= 90
-      ? (isFa ? 'تکنیک و پایداری مفاصل در این جلسه در بالاترین سطح استاندارد بود.' : 'Outstanding biomechanical form and joint stability.')
-      : avgFormScore >= 75
-        ? (isFa ? 'دامنه نوسان مطلوب بود. روی کنترل سرعت فاز منفی تمرکز کنید.' : 'Good range of motion. Keep tension during the eccentric phase.')
-        : (isFa ? 'دامنه حرکتی برخی تکرارها ناقص بود. وزنه‌ها را کنترل‌شده‌تر جابجا کنید.' : 'Incomplete ROM detected on some reps. Prioritize control over load.')
-  )
-
-  const scoreColor = avgFormScore >= 85 ? '#10b981' : avgFormScore >= 70 ? '#f59e0b' : '#ef4444'
-
-  return (
-    <div className="finish-card finish-vision-card" style={{ background: 'linear-gradient(135deg, rgba(20, 184, 166, 0.12), rgba(14, 165, 233, 0.05))', border: '1px solid rgba(20, 184, 166, 0.25)' }}>
-      <div className="finish-card-header">
-        <span className="card-icon-squircle mini teal" style={{ background: 'rgba(20, 184, 166, 0.2)', color: '#0d9488' }}>
-          <Icon name="camera" />
-        </span>
-        <div className="finish-card-header-text">
-          <div className="finish-card-title">{isFa ? 'گزارش تکنیک هوش مصنوعی (AI Vision)' : 'AI Vision Technique Report'}</div>
-          <div className="finish-card-sub">
-            {isFa ? `${toPersianDigits(totalVisionSets)} ست پایش زنده با دوربین` : `${totalVisionSets} sets tracked with live camera`}
-          </div>
-        </div>
-        <div style={{ marginInlineStart: 'auto', display: 'flex', alignItems: 'center', gap: 4, padding: '4px 10px', borderRadius: 999, background: `${scoreColor}18`, border: `1px solid ${scoreColor}40`, color: scoreColor, fontWeight: 900, fontSize: 13 }}>
-          <Icon name="checkCircle" style={{ fontSize: 13 }} />
-          <span>{isFa ? `${toPersianDigits(avgFormScore)}٪` : `${avgFormScore}%`}</span>
-        </div>
-      </div>
-
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 8, margin: '12px 0 10px' }}>
-        <div style={{ padding: '8px 10px', borderRadius: 12, background: 'var(--surface)', border: '1px solid var(--sep)', textAlign: 'center' }}>
-          <div style={{ fontSize: 10, color: 'var(--label-3)', fontWeight: 700 }}>{isFa ? 'نمره بیومکانیک' : 'Form Score'}</div>
-          <div style={{ fontSize: 15, fontWeight: 900, color: scoreColor, marginTop: 2 }}>
-            {isFa ? `${toPersianDigits(avgFormScore)}٪` : `${avgFormScore}%`}
-          </div>
-        </div>
-        <div style={{ padding: '8px 10px', borderRadius: 12, background: 'var(--surface)', border: '1px solid var(--sep)', textAlign: 'center' }}>
-          <div style={{ fontSize: 10, color: 'var(--label-3)', fontWeight: 700 }}>{isFa ? 'میانگین ROM' : 'Avg ROM'}</div>
-          <div style={{ fontSize: 15, fontWeight: 900, color: '#0d9488', marginTop: 2 }}>
-            {isFa ? `${toPersianDigits(avgRomPct)}٪` : `${avgRomPct}%`}
-          </div>
-        </div>
-        <div style={{ padding: '8px 10px', borderRadius: 12, background: 'var(--surface)', border: '1px solid var(--sep)', textAlign: 'center' }}>
-          <div style={{ fontSize: 10, color: 'var(--label-3)', fontWeight: 700 }}>{isFa ? 'تکرار مانیتورشده' : 'Tracked Reps'}</div>
-          <div style={{ fontSize: 15, fontWeight: 900, color: 'var(--label)', marginTop: 2 }}>
-            {isFa ? toPersianDigits(totalReps) : totalReps}
-          </div>
-        </div>
-      </div>
-
-      <div style={{ display: 'flex', alignItems: 'flex-start', gap: 8, padding: '9px 12px', borderRadius: 12, background: 'var(--surface-2)', border: '1px solid var(--sep)', fontSize: 11.5, color: 'var(--label)', lineHeight: 1.6 }}>
-        <Icon name="sparkles" style={{ fontSize: 14, color: '#0d9488', flexShrink: 0, marginTop: 2 }} />
-        <span>{feedback}</span>
-      </div>
-    </div>
-  )
+  return <section className="workout-recap-card finish-vision-card">
+    <header className="workout-recap-heading">
+      <h3>{isFa ? 'تحلیل تکنیک با دوربین' : 'Camera technique report'}</h3>
+      <span className="small muted">{isFa ? `${fmtNum(totalSets)} ست` : `${fmtNum(totalSets)} sets`}</span>
+    </header>
+    {metrics.length > 0 && <dl className="workout-recap-metrics">
+      {metrics.map(({ label, value, percent }) => <div key={label}>
+        <dt>{label}</dt>
+        <dd>{fmtNum(Math.round(value))}{percent && (isFa ? '٪' : '%')}</dd>
+      </div>)}
+    </dl>}
+    {report?.coachingFeedback && <p className="small muted">{report.coachingFeedback}</p>}
+  </section>
 }

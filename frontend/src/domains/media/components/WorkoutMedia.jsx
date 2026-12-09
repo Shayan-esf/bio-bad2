@@ -22,6 +22,7 @@ import { useMediaPicker } from './CustomMediaField.jsx'
 import { CustomThumb, MediaView } from './CustomMedia.jsx'
 import { Button } from '@shared/ui/controls.jsx'
 import Icon from '@shared/ui/Icon.jsx'
+import CardIcon from '@shared/ui/CardIcon.jsx'
 
 const toast = m => useUI.getState().toast(m)
 
@@ -50,7 +51,7 @@ export const serverTakesWorkoutMedia = (user, config) => !user || !config || !co
  * is nothing to show and nothing could be added (a server that does not keep them, a browser
  * that cannot store them).
  */
-export default function WorkoutMediaSection({ w, hint = false }) {
+export default function WorkoutMediaSection({ w, hint = false, recap = false }) {
   const rec = useRecord(w)
   const update = useStore(s => s.update)
   const user = useStore(s => s.user)
@@ -141,10 +142,8 @@ export default function WorkoutMediaSection({ w, hint = false }) {
   }
 
   return <div
-    className={`wmedia relative flex flex-col gap-3 p-3.5 sm:p-4 my-2.5 rounded-2xl bg-[var(--surface-1)] border transition-all duration-200 select-none ${
-      isDragging
-        ? 'border-blue-500 bg-blue-500/5 ring-2 ring-blue-500/30'
-        : 'border-[var(--sep)] shadow-2xs hover:border-[var(--border-glass)]'
+    className={`wmedia ${recap ? 'workout-recap-media' : ''} relative flex flex-col gap-3 p-4 my-2.5 select-none ${
+      isDragging ? 'wmedia-dragging' : ''
     }`}
     onDragOver={onDragOver}
     onDragLeave={onDragLeave}
@@ -152,15 +151,13 @@ export default function WorkoutMediaSection({ w, hint = false }) {
   >
     {/* Header */}
     <div className="wmedia-header flex items-center justify-between gap-3">
-      <div className="wmedia-title-row flex items-center gap-2.5 min-w-0">
-        <span className="w-8 h-8 rounded-xl bg-blue-500/15 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0">
-          <Icon name="camera" size={15} />
-        </span>
+      <div className="wmedia-title-row flex items-center gap-3 min-w-0">
+        <CardIcon name="camera" tone="blue" size="md" />
         <div className="min-w-0">
-          <div className="wmedia-h text-xs sm:text-sm font-black text-[var(--label)] leading-snug truncate">
+          <div className="wmedia-h text-sm font-extrabold text-[var(--label)] leading-snug truncate">
             {t('Photos & videos')}
           </div>
-          <div className="wmedia-sub text-[11px] text-[var(--label-3)] truncate mt-0.5">
+          <div className="wmedia-sub text-xs text-[var(--label-2)] truncate mt-0.5">
             {list.length > 0
               ? (isFa ? `${toPersianDigits(list.length)} از ${toPersianDigits(WORKOUT_MEDIA_MAX)} فایل ذخیره شده` : `${list.length} of ${WORKOUT_MEDIA_MAX} files`)
               : (isFa ? 'عکس‌های پیشرفت یا بررسی فرم حرکات' : t('A progress photo or a form-check video, kept with this workout.'))}
@@ -168,15 +165,12 @@ export default function WorkoutMediaSection({ w, hint = false }) {
         </div>
       </div>
       <span
-        className={`wmedia-badge-count inline-flex items-center px-2 py-0.5 rounded-full text-[10.5px] font-black tabular-nums border shrink-0 transition-colors ${
-          list.length > 0
-            ? 'active bg-blue-500/15 text-blue-600 dark:text-blue-400 border-blue-500/30'
-            : 'bg-[var(--surface-2)] text-[var(--label-3)] border-[var(--sep)]'
+        dir="ltr"
+        className={`wmedia-badge-count inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-bold tabular-nums shrink-0 transition-colors ${
+          list.length > 0 ? 'active' : ''
         }`}
       >
-        {list.length > 0
-          ? (isFa ? `${toPersianDigits(list.length)}/${toPersianDigits(WORKOUT_MEDIA_MAX)}` : `${list.length}/${WORKOUT_MEDIA_MAX}`)
-          : (isFa ? 'بدون فایل' : 'Empty')}
+        {isFa ? `${toPersianDigits(list.length)} / ${toPersianDigits(WORKOUT_MEDIA_MAX)}` : `${list.length}/${WORKOUT_MEDIA_MAX}`}
       </span>
     </div>
 
@@ -237,33 +231,23 @@ export default function WorkoutMediaSection({ w, hint = false }) {
             } ${isDragging ? 'dragging border-blue-500 bg-blue-500/10' : ''}`}
           >
             {list.length === 0 ? (
-              <div className="wmedia-empty-zone flex flex-col sm:flex-row items-center gap-3 sm:gap-4 w-full">
-                <div className="wmedia-empty-plus-circle w-12 h-12 rounded-2xl bg-blue-500/15 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0 border border-blue-500/20 text-xl shadow-xs transition-transform group-hover:scale-105">
-                  <Icon name={busy ? 'spinner' : (isDragging ? 'arrowDown' : 'cloud')} size={22} />
+              <div className="wmedia-empty-zone">
+                <div className="wmedia-empty-plus-circle">
+                  <Icon name={busy ? 'spinner' : (isDragging ? 'arrowDown' : 'plus')} size={18} />
                 </div>
-                <div className="wmedia-empty-info flex-1 min-w-0 flex flex-col items-center sm:items-start text-center sm:text-start gap-1">
-                  <span className="wmedia-empty-cta text-sm font-black text-[var(--label)] leading-snug">
+                <div className="wmedia-empty-info">
+                  <span className="wmedia-empty-cta">
                     {busy ? t('Loading…') : (isDragging ? (isFa ? 'فایل را رها کنید' : 'Drop file here') : t('Add photo or video'))}
                   </span>
-                  <span className="wmedia-empty-hint text-xs text-[var(--label-3)] leading-relaxed max-w-sm">
+                  <span className="wmedia-empty-hint">
                     {isFa
-                      ? 'فایل را بکشید یا برای انتخاب عکس یا ویدیوی فرم حرکت ضربه بزنید'
-                      : t('A progress photo or a form-check video, kept with this workout.')}
+                      ? `عکس یا ویدیو · حداکثر ${toPersianDigits(WORKOUT_MEDIA_MAX)} فایل`
+                      : `Photo or video · Max ${WORKOUT_MEDIA_MAX}`}
                   </span>
-                  <div className="wmedia-empty-chips flex items-center justify-center sm:justify-start gap-2 mt-2 flex-wrap">
-                    <span className="wmedia-empty-chip inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[var(--surface-3)] text-[10.5px] font-bold text-[var(--label-2)] border border-[var(--sep)] whitespace-nowrap">
-                      <Icon name="image" size={11} />
-                      <span>{isFa ? 'عکس' : 'Photo'}</span>
-                    </span>
-                    <span className="wmedia-empty-chip inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[var(--surface-3)] text-[10.5px] font-bold text-[var(--label-2)] border border-[var(--sep)] whitespace-nowrap">
-                      <Icon name="play" size={10} />
-                      <span>{isFa ? 'ویدیو' : 'Video'}</span>
-                    </span>
-                    <span className="wmedia-empty-chip limit inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-blue-500/15 text-blue-600 dark:text-blue-400 text-[10.5px] font-black border border-blue-500/25 tabular-nums whitespace-nowrap">
-                      <span>{isFa ? `حداکثر ${toPersianDigits(WORKOUT_MEDIA_MAX)} فایل` : `Max ${WORKOUT_MEDIA_MAX}`}</span>
-                    </span>
-                  </div>
                 </div>
+                <span className="wmedia-empty-action-pill" aria-hidden="true">
+                  {isFa ? 'انتخاب فایل' : t('Add')}
+                </span>
               </div>
             ) : (
               <>

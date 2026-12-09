@@ -118,6 +118,27 @@ export async function saveRemoteFile(data) {
 // Keep enough dates queued to cover normal app use between foregrounds without creating an
 // unbounded notification list. The next sync cancels and replaces this whole window.
 export const REMINDER_WINDOW_DAYS = 60
+const PROGRESS_PHOTO_ID = 7000
+
+export function buildProgressPhotoNotifications(S, now = new Date()) {
+  const pr = S?.progressReminder
+  if (!pr?.on) return []
+  const days = Math.max(3, Math.min(90, Number(pr.days) || 14))
+  const [hour, minute] = String(pr.time || '09:00').split(':').map(Number)
+  if (!Number.isInteger(hour) || !Number.isInteger(minute)) return []
+  const at = new Date(now.getFullYear(), now.getMonth(), now.getDate() + days, hour, minute, 0, 0)
+  if (at <= now) return []
+  const fa = baseLang(getLang()) === 'fa'
+  return [{
+    id: PROGRESS_PHOTO_ID,
+    title: fa ? 'یادآور عکس پیشرفت بیوپاد' : 'BioPad Progress Photo',
+    body: fa
+      ? `زمان ثبت عکس پیشرفت دوره‌ای (${toPersianDigits(String(days))} روزه) فرا رسیده است.`
+      : `Time for your ${days}-day progress photo check-in.`,
+    schedule: { at, allowWhileIdle: true },
+    extra: { route: '/progress-photos' },
+  }]
+}
 const WORKOUT_SNOOZE = 'biopad_workout_notification_snooze'
 export function clearWorkoutSnooze() {
   try { localStorage.removeItem(WORKOUT_SNOOZE) } catch { /* local storage unavailable */ }
@@ -403,6 +424,7 @@ async function scheduleReminders(S, interactive) {
       ...Array.from({ length: CHECKIN_WINDOW_DAYS }, (_, d) => ({ id: CHECKIN_ID_BASE + d })),
       ...Array.from({ length: SOLAR_WINDOW_DAYS }, (_, d) => ({ id: SOLAR_ID_BASE + d })),
       { id: FASTING_ID },
+      { id: PROGRESS_PHOTO_ID },
       ...Array.from({ length: 16 }, (_, index) => ({ id: 6000 + index })),
     ] }).catch(() => {})
     // Each builder gates itself on its own switch: the fasting end-of-fast note belongs to the
@@ -413,6 +435,7 @@ async function scheduleReminders(S, interactive) {
       ...buildMorningCheckInNotifications(S),
       ...buildSolarNotifications(S),
       ...buildFastingNotifications(S),
+      ...buildProgressPhotoNotifications(S),
       ...(S?.glp1?.protocol?.reminderEnabled ? getGlp1ReminderSlots(S.glp1, new Date()).map((slot, index) => ({
         id: 6000 + index,
         title: 'یادآور بیوپاد',
@@ -442,7 +465,7 @@ async function scheduleReminders(S, interactive) {
         channelId,
         smallIcon: 'ic_stat_dumbbell',
         iconColor: '#2563eb',
-        extra: item.extra || { route: item.id === FASTING_ID ? '/fasting' : item.id >= 6000 ? '/glp1' :
+        extra: item.extra || { route: item.id === FASTING_ID ? '/fasting' : item.id === PROGRESS_PHOTO_ID ? '/progress-photos' : item.id >= 6000 ? '/glp1' :
           item.id >= SOLAR_ID_BASE ? '/solar' : '/home' },
       })) })
     } else await LocalNotifications.schedule({ notifications: onDevice })
@@ -488,6 +511,15 @@ export function onAppActive(cb) {
   // Returned, not dropped, for the same reason as in initReminderSync.
   import('@capacitor/app').then(({ App }) =>
     App.addListener('appStateChange', ({ isActive }) => { if (isActive) cb() })
+  ).catch(() => {})
+}
+
+// Runs cb whenever the native shell moves to the background — the store flushes any pending
+// save/push before Android suspends or kills the WebView. No-op off mobile.
+export function onAppBackground(cb) {
+  if (!MOBILE) return
+  import('@capacitor/app').then(({ App }) =>
+    App.addListener('appStateChange', ({ isActive }) => { if (!isActive) cb() })
   ).catch(() => {})
 }
 

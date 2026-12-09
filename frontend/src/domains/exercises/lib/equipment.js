@@ -145,3 +145,10 @@ export function equipmentIcon(eq) {
   if (low.includes('rope')) return 'steps'
   return 'dumbbell'
 }
+
+export {
+  locationProfileName,
+  presetEquipmentForLocation,
+  equipmentPriorityForLocation,
+  applyWorkoutLocationEquipment,
+} from '@shared/lib/profile/location-equipment.js'

@@ -37,9 +37,10 @@ export function plainRow(s, i, ctx) {
   const { col1, col2, col3, timed, editing, working, optsId, onSetRowRef, openSetMenu, setNumOf, sideTagOf, failMark, failSay, onStartTimed, onToggle } = ctx
   const cell = (row, j, col, cls) => cellOf(row, j, col, cls, ctx)
   const effortCell = (row, j, col) => effortCellOf(row, j, col, ctx)
+  const warm = isWarmupRow(s)
   return (
-    <div ref={el => onSetRowRef?.(i, el)} className={'setrow' + (s.done ? ' done' : '') + (col3 ? ' eff3' : '') + (timed ? ' timed' : '') + (isWarmupRow(s) ? ' warmup' : '')}>
-      <button type="button" className="n" aria-label={failSay(s, sideTagOf(s) ? t('Set {0} ({1})', setNumOf(s, i), sideTagOf(s)) : t('Set {0}', setNumOf(s, i)))} aria-describedby={optsId} title={t('More')} onClick={() => openSetMenu(s, i)}>{setNumOf(s, i)}{failMark(s)}</button>
+    <div ref={el => onSetRowRef?.(i, el)} className={'setrow' + (s.done ? ' done' : '') + (col3 ? ' eff3' : '') + (timed ? ' timed' : '') + (warm ? ' warmup' : '')}>
+      <button type="button" className="n" aria-label={failSay(s, sideTagOf(s) ? t('Set {0} ({1})', setNumOf(s, i), sideTagOf(s)) : t('Set {0}', setNumOf(s, i)))} aria-describedby={optsId} title={t('More')} onClick={() => openSetMenu(s, i)}>{warm ? <Icon name="sunrise" size={13} /> : setNumOf(s, i)}{failMark(s)}</button>
       {/* Both words sit in the pill's one grid cell (::before/::after, hidden), so Left and
           Right are as wide as the longer of the two in every language and the inputs
           after them line up (#322). */}
@@ -62,9 +63,10 @@ export function plainRow(s, i, ctx) {
 export function sideStack(s, i, phaseNum, ctx) {
   const { col1, col2, col3, failSay, failMark, openSetMenu, optsId, onSetRowRef,
     loadStep, stepLoad, setDropField, setClusterField, removeDrop, removeCluster } = ctx
+  const warm = isWarmupRow(s)
   return (
-    <div ref={el => onSetRowRef?.(i, el)} className={'setrow-side' + (s.done ? ' done' : '') + (isWarmupRow(s) ? ' warmup' : '')}>
-      <button type="button" className="n" aria-label={failSay(s, t('Set {0}', phaseNum))} aria-describedby={optsId} title={t('More')} onClick={() => openSetMenu(s, i)}>{phaseNum}{failMark(s)}</button>
+    <div ref={el => onSetRowRef?.(i, el)} className={'setrow-side' + (s.done ? ' done' : '') + (warm ? ' warmup' : '')}>
+      <button type="button" className="n" aria-label={failSay(s, t('Set {0}', phaseNum))} aria-describedby={optsId} title={t('More')} onClick={() => openSetMenu(s, i)}>{warm ? <Icon name="sunrise" size={13} /> : phaseNum}{failMark(s)}</button>
       <div className="side-rows">
         {sideRow(s, i, 'L', col1, col2, col3, ctx)}
         <SetExtras row={s} i={i} side="L" loadStep={loadStep} stepLoad={stepLoad} onDropField={setDropField} onClusterField={setClusterField} onRemoveDrop={removeDrop} onRemoveCluster={removeCluster} />

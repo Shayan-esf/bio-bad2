@@ -1,22 +1,17 @@
 import { motion } from 'framer-motion'
-import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { beep } from '@app/lib/sound.js'
 import { WORKOUT_DAYS_FEEDBACK } from '@domains/companion/lib/onboarding-data.jsx'
-
-
+import WeeklySessionsRingPicker from '@shared/ui/pickers/WeeklySessionsRingPicker.jsx'
 
 export default function StepWorkoutDays({
   workoutDays = 3,
   onSelectDays,
   palette,
 }) {
-  const daysRow1 = [1, 2, 3, 4, 5, 6]
-  const daysRow2 = [7]
-
   const feedback =
     WORKOUT_DAYS_FEEDBACK[workoutDays] || WORKOUT_DAYS_FEEDBACK[3]
 
-  const handleSelect = (val) => {
+  const handleSelect = val => {
     onSelectDays(val)
     try {
       beep(true, 780 + val * 60, 0.04, 0)
@@ -42,68 +37,12 @@ export default function StepWorkoutDays({
         روزی که انتخاب می‌کنی، یه قراره با خودت.
       </p>
 
-      {/* Number Selectors Container */}
-      <div className="w-full max-w-sm flex flex-col items-center gap-3">
-        {/* Row 1: 1 to 6 */}
-        <div className="flex items-center justify-center gap-2 sm:gap-2.5 w-full">
-          {daysRow1.map((num) => {
-            const isSelected = Number(workoutDays) === num
-            return (
-              <motion.button
-                key={num}
-                type="button"
-                whileTap={{ scale: 0.9 }}
-                onClick={() => handleSelect(num)}
-                className={`w-11 h-11 sm:w-12 sm:h-12 rounded-full font-black text-[17px] sm:text-[18px] flex items-center justify-center transition-all cursor-pointer shadow-sm ${
-                  isSelected
-                    ? 'text-white shadow-md'
-                    : 'bg-gray-100 dark:bg-white/10 text-gray-700 dark:text-gray-200 hover:bg-gray-200 dark:hover:bg-white/15'
-                }`}
-                style={
-                  isSelected
-                    ? {
-                        backgroundColor: palette?.primary || '#2563EB',
-                        boxShadow: `0 8px 16px -4px ${palette?.glow || '#60A5FA'}66`,
-                      }
-                    : undefined
-                }
-              >
-                {toPersianDigits(num)}
-              </motion.button>
-            )
-          })}
-        </div>
-
-        {/* Row 2: 7 Centered */}
-        <div className="flex items-center justify-center">
-          {daysRow2.map((num) => {
-            const isSelected = Number(workoutDays) === num
-            return (
-              <motion.button
-                key={num}
-                type="button"
-                whileTap={{ scale: 0.9 }}
-                onClick={() => handleSelect(num)}
-                className={`w-11 h-11 sm:w-12 sm:h-12 rounded-full font-black text-[17px] sm:text-[18px] flex items-center justify-center transition-all cursor-pointer shadow-sm ${
-                  isSelected
-                    ? 'text-white shadow-md'
-                    : 'bg-gray-100 dark:bg-white/10 text-gray-700 dark:text-gray-200 hover:bg-gray-200 dark:hover:bg-white/15'
-                }`}
-                style={
-                  isSelected
-                    ? {
-                        backgroundColor: palette?.primary || '#2563EB',
-                        boxShadow: `0 8px 16px -4px ${palette?.glow || '#60A5FA'}66`,
-                      }
-                    : undefined
-                }
-              >
-                {toPersianDigits(num)}
-              </motion.button>
-            )
-          })}
-        </div>
-      </div>
+      {/* Interactive 7-Segment Goal Ring + Pill Selector */}
+      <WeeklySessionsRingPicker
+        value={workoutDays}
+        onChange={handleSelect}
+        accentColor={palette?.primary || '#2563EB'}
+      />
 
       {/* Reactive Motivation Note */}
       <motion.div

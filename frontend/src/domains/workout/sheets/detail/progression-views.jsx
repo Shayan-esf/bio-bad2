@@ -55,9 +55,11 @@ export function WorkoutMusclesView({ w, st, isFa }) {
         setSelectedMuscle={setSelectedMuscle}
       />
 
-      {/* Muscle Distribution Bars Card */}
+      {/* Muscle Distribution Radar Card */}
       <MuscleBarsCard
         isFa={isFa}
+        body={st?.body}
+        loadMap={loadMap}
         muscleList={muscleList}
         selectedMuscle={selectedMuscle}
         setSelectedMuscle={setSelectedMuscle}

@@ -4,7 +4,7 @@ import { useStore } from '@store/core/useStore.js'
 import { useUI } from '@store/ui/useUI.js'
 import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
-import Icon from '@shared/ui/Icon.jsx'
+import Icon, { ICON_NAMES } from '@shared/ui/Icon.jsx'
 import { confirmSheet } from '@app/sheets.jsx'
 import {
   addonById,
@@ -66,12 +66,14 @@ export default function AddonDetailView() {
   const isFa = baseLang(getLang()) === 'fa'
   const S = useStore(s => s.S)
   const user = useStore(s => s.user)
+  const presenterMode = useStore(s => s.presenterMode)
   const update = useStore(s => s.update)
   const toast = useUI(s => s.toast)
 
-  const isAdmin = Boolean(user?.admin || isLocalhost())
+  const isAdmin = !presenterMode && Boolean(user?.admin || isLocalhost())
   const currentSub = useMemo(() => effectiveSubscription(S?.subscription), [S?.subscription])
   const addon = useMemo(() => addonById(addonId), [addonId])
+  const addonIcon = ICON_NAMES.includes(addon?.icon) ? addon.icon : 'sparkles'
 
   const [showSubModal, setShowSubModal] = useState(false)
   const [selectedPlanIdx, setSelectedPlanIdx] = useState(0)
@@ -227,7 +229,7 @@ export default function AddonDetailView() {
               className="grid h-16 w-16 shrink-0 place-items-center rounded-[20px] text-white shadow-lg"
               style={{ background: `linear-gradient(135deg, ${primaryColor}, ${secondaryColor})` }}
             >
-              <Icon name={addon.icon || 'sparkles'} size={30} />
+              <Icon name={addonIcon} size={30} />
             </div>
 
             <div className="min-w-0 flex-1">

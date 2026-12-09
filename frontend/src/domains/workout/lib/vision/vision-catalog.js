@@ -124,10 +124,10 @@ export function buildRuleFromCatalogEntry(exerciseId, entry, exerciseName = '') 
   const decreasing = entry.d === 1 || readyAngle > fullRom;
   const dir = decreasing ? -1 : 1;
 
-  const startEccentric = Math.round(readyAngle + dir * Math.max(8, span * 0.16));
-  const parallelRom = Math.round(readyAngle + dir * (span * 0.82));
+  const startEccentric = Math.round(readyAngle + dir * Math.max(8, span * 0.2));
+  const parallelRom = Math.round(readyAngle + dir * (span * 0.8));
   const partialCutoff = Math.round(readyAngle + dir * (span * 0.45));
-  const lockoutAngle = Math.round(readyAngle + dir * Math.max(4, span * 0.08));
+  const lockoutAngle = Math.round(readyAngle + dir * Math.max(8, span * 0.22));
   const orientation = entry.o === 's' ? 'side' : 'front';
   const forbidden = Array.isArray(entry.fb)
     ? entry.fb.map(code => JOINT_EXPAND[code]).filter(j => j && j !== primaryJoint)
@@ -140,6 +140,7 @@ export function buildRuleFromCatalogEntry(exerciseId, entry, exerciseName = '') 
     name: exerciseName || String(exerciseId),
     primaryJoint,
     bilateral: spec.bilateral,
+    alternating: entry.a === 1,
     metric: spec.metric,
     calibrated: Boolean(spec.calibrated),
     focus: spec.focus || 'joint',
@@ -171,20 +172,29 @@ export function buildRuleFromCatalogEntry(exerciseId, entry, exerciseName = '') 
   };
 }
 
+const ALTERNATING_RE = /\b(?:alternate|alternating|single arm|one arm|single leg|one leg)\b|تناوبی|یکی در میان|تک[\s\u200c]?دست|تک[\s\u200c]?پا/i;
+
 /**
  * Resolve the best vision rule for any exercise:
  * - If a hand-tuned rule exists (with custom fault detectors), overlay this specific
- *   exercise's pre-extracted clip curve when available.
+ *   exercise's pre-extracted clip curve ONLY when its extracted primary joint matches.
  * - Otherwise dynamically build a full rule from the pre-extracted 6,500+ exercise catalog.
+ * - Automatically marks alternating / single-limb exercises so usePoseTracker follows
+ *   the active/leading limb instead of averaging it with the resting limb.
  */
 export function resolveVisionRuleForExercise({ id, name, ex, handTunedRule, catalog }) {
   const normId = String(id || '').trim();
+  const fullName = `${name || ''} ${ex?.n || ''}`;
+  const alternating = ALTERNATING_RE.test(fullName);
   const entry = catalog?.[normId] || (ex?.femaleVariant ? catalog?.[String(ex.femaleVariant)] : null);
 
   if (handTunedRule) {
-    if (entry && Array.isArray(entry.c) && entry.c.length >= 6) {
+    const entryJoint = entry ? JOINT_EXPAND[entry.j] : null;
+    const jointMatches = entryJoint === handTunedRule.primaryJoint;
+    const base = alternating ? { ...handTunedRule, alternating: true } : handTunedRule;
+    if (jointMatches && Array.isArray(entry.c) && entry.c.length >= 6) {
       return {
-        ...handTunedRule,
+        ...base,
         referenceProfile: {
           ...(handTunedRule.referenceProfile || {}),
           clipId: normId || handTunedRule.referenceProfile?.clipId,
@@ -195,11 +205,12 @@ export function resolveVisionRuleForExercise({ id, name, ex, handTunedRule, cata
         },
       };
     }
-    return handTunedRule;
+    return base;
   }
 
   if (entry) {
-    return buildRuleFromCatalogEntry(normId, entry, name);
+    const built = buildRuleFromCatalogEntry(normId, entry, name);
+    return built && alternating ? { ...built, alternating: true } : built;
   }
   return null;
 }

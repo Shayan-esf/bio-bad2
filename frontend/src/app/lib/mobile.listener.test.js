@@ -62,3 +62,12 @@ describe('onAppActive — the App plugin rejecting must not go unhandled', () =>
     expect(unhandled).toEqual([])
   })
 })
+
+describe('onAppBackground — the App plugin rejecting must not go unhandled', () => {
+  it('reaches the catch instead of raising an unhandled rejection', async () => {
+    const m = await load()
+    m.onAppBackground(() => {})
+    await settled(() => mocks.App.calls > 0)
+    expect(unhandled).toEqual([])
+  })
+})

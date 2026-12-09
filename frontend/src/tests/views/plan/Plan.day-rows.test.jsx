@@ -146,8 +146,8 @@ describe('Plan — the weekday rows', () => {
     expect(tuesday.textContent).toContain('جلسه سوم: سرشانه و کول')
     // 2. Shows it was completed on Monday
     expect(tuesday.textContent).toMatch(/انجام‌شده در دوشنبه|Done on Monday/)
-    // 3. Shows substitution badge
-    expect(tuesday.textContent).toMatch(/جلسه جایگزین|Substituted/)
+    // 3. Does not show purple substitution badge on the original planned day
+    expect(tuesday.textContent).not.toMatch(/جلسه جایگزین|Substituted/)
   })
 })
 

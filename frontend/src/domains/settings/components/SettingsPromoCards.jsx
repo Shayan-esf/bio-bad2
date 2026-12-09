@@ -1,5 +1,6 @@
 import React from 'react'
 import Icon from '@shared/ui/Icon.jsx'
+import UserExclusiveBadge from '@shared/ui/UserExclusiveBadge.jsx'
 import { CharacterAvatar } from '@domains/companion/index.js'
 import CoachWhistle3dSvg from '@shared/ui/CoachWhistle3dSvg.jsx'
 import AddonCube3dSvg from '@shared/ui/AddonCube3dSvg.jsx'
@@ -15,6 +16,7 @@ export function SettingsAccountCard({
   acct,
   sync,
   user,
+  displayBadge,
   open,
   openComprehensiveAnalysisSheet,
   questionnaireStats,
@@ -40,7 +42,10 @@ export function SettingsAccountCard({
         >
           <CharacterAvatar id={profile.avatarId || 'gym_titan'} src={profile.photoUrl} size={48} ring />
           <span className="min-w-0 flex-1">
-            <span className="lrow-t block text-[var(--label)] [overflow-wrap:anywhere]">{acct.title}</span>
+            <span className="flex items-center gap-1.5">
+              <span className="lrow-t block min-w-0 text-[var(--label)] [overflow-wrap:anywhere]">{acct.title}</span>
+              {displayBadge && <UserExclusiveBadge badge={displayBadge} iconOnly size="sm" interactive={false} className="flex-none" />}
+            </span>
             <span className="lrow-s mt-0.5 flex items-start gap-1.5 text-xs leading-snug text-[var(--label-2)]">
               <span className={`mt-1.5 size-1.5 shrink-0 rounded-full ${needsSyncReview ? 'bg-amber-500' : user ? 'bg-emerald-500' : 'bg-neutral-400'}`} aria-hidden="true" />
               <span className={needsSyncReview ? "font-semibold text-amber-800 dark:text-amber-300" : undefined}>{acct.sub}</span>

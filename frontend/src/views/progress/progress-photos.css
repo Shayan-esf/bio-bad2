@@ -1,0 +1,354 @@
+/* Progress Photos & Muscle Map Timeline — Minimalist Dark-First Design */
+
+.pp-page-shell {
+  position: relative;
+  min-height: calc(100vh - 80px);
+  background-image: radial-gradient(color-mix(in srgb, var(--label) 11%, transparent) 1px, transparent 1px);
+  background-size: 22px 22px;
+  background-position: 0 0;
+}
+
+/* Segmented Pill Toggle (Photos / Muscle Map) */
+.pp-mode-switch {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 9999px;
+  background: color-mix(in srgb, var(--surface) 88%, var(--bg));
+  border: 1px solid color-mix(in srgb, var(--label) 10%, transparent);
+  backdrop-filter: blur(10px);
+}
+
+.pp-mode-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  height: 40px;
+  border-radius: 9999px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--label-2);
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  transition: background-color 180ms ease, color 180ms ease, transform 120ms ease, box-shadow 180ms ease;
+}
+
+.pp-mode-btn:active {
+  transform: scale(0.98);
+}
+
+.pp-mode-btn.is-active {
+  background: var(--label);
+  color: var(--bg);
+  box-shadow: 0 2px 10px color-mix(in srgb, var(--label) 18%, transparent);
+}
+
+/* Interval / Reminder Pill Bar */
+.pp-pill-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2px;
+  padding: 4px;
+  border-radius: 9999px;
+  background: color-mix(in srgb, var(--surface) 90%, var(--bg));
+  border: 1px solid color-mix(in srgb, var(--label) 9%, transparent);
+}
+
+.pp-pill-option {
+  flex: 1 1 0;
+  min-width: 0;
+  height: 36px;
+  padding: 0 8px;
+  border-radius: 9999px;
+  border: none;
+  background: transparent;
+  color: var(--label-2);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 160ms ease, color 160ms ease, transform 120ms ease;
+}
+
+.pp-pill-option:hover {
+  color: var(--label);
+}
+
+.pp-pill-option.is-active {
+  background: var(--label);
+  color: var(--bg);
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--label) 16%, transparent);
+}
+
+/* Empty State Card */
+.pp-empty-hero {
+  border-radius: 26px;
+  background: color-mix(in srgb, var(--surface) 94%, var(--bg));
+  border: 1px solid color-mix(in srgb, var(--label) 9%, transparent);
+  padding: 28px 20px 26px;
+  text-align: center;
+}
+
+.pp-pose-ghost-tile {
+  width: 62px;
+  height: 76px;
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--label) 6%, var(--surface));
+  border: 1px solid color-mix(in srgb, var(--label) 10%, transparent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--label-3);
+}
+
+/* Muscle Map Timeline Warm Amber/Terracotta Scale (matches reference screenshots) */
+.pp-heat-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 1 1 auto;
+}
+
+.pp-heat-seg {
+  flex: 1 1 0;
+  height: 5px;
+  border-radius: 9999px;
+}
+
+.pp-heat-seg.l0 { background: #525257; }
+.pp-heat-seg.l1 { background: #7f4320; }
+.pp-heat-seg.l2 { background: #b86228; }
+.pp-heat-seg.l3 { background: #e38735; }
+.pp-heat-seg.l4 { background: #f8be68; }
+
+:root[data-theme="light"] .pp-heat-seg.l0 {
+  background: #d4d4d8;
+}
+
+.pp-muscle-card {
+  border-radius: 24px;
+  background: color-mix(in srgb, var(--surface) 95%, var(--bg));
+  border: 1px solid color-mix(in srgb, var(--label) 9%, transparent);
+  padding: 18px 14px 16px;
+}
+
+.pp-muscle-card .bodymap {
+  --bm-base: #4a4a50;
+  gap: 12px;
+  max-width: 340px;
+  margin: 0 auto;
+}
+
+:root[data-theme="light"] .pp-muscle-card .bodymap {
+  --bm-base: #d4d4d8;
+}
+
+.pp-muscle-card .bm-v {
+  max-height: 230px;
+}
+
+.pp-muscle-card .bm-sil {
+  fill: #35353a;
+}
+
+:root[data-theme="light"] .pp-muscle-card .bm-sil {
+  fill: #e4e4e7;
+}
+
+.pp-muscle-card .bm-v path {
+  stroke: #1b1b1e;
+  stroke-width: 2.2;
+}
+
+:root[data-theme="light"] .pp-muscle-card .bm-v path {
+  stroke: #ffffff;
+}
+
+.pp-muscle-card .bm-m.l0 { fill: var(--bm-base); }
+.pp-muscle-card .bm-m.l1 { fill: #7f4320; }
+.pp-muscle-card .bm-m.l2 { fill: #b86228; }
+.pp-muscle-card .bm-m.l3 { fill: #e38735; }
+.pp-muscle-card .bm-m.l4 { fill: #f8be68; }
+
+/* Vertical Timeline Rail */
+.pp-timeline-item {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr);
+  gap: 10px;
+  position: relative;
+}
+
+.pp-timeline-rail {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  position: relative;
+}
+
+.pp-timeline-dot {
+  width: 11px;
+  height: 11px;
+  border-radius: 9999px;
+  background: #e0a57c;
+  margin-top: 5px;
+  flex-shrink: 0;
+  box-shadow: 0 0 0 4px color-mix(in srgb, #e0a57c 18%, transparent);
+}
+
+.pp-timeline-line {
+  width: 0;
+  flex: 1 1 auto;
+  border-inline-start: 1.5px dashed color-mix(in srgb, #e0a57c 42%, transparent);
+  margin-top: 6px;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.pp-timeline-span-badge {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  padding: 2px 4px;
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--label-3);
+  font-size: 10px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* Primary Bottom Pill CTA */
+.pp-bottom-cta-wrap {
+  position: fixed;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 18px);
+  inset-inline: 0;
+  z-index: 30;
+  display: flex;
+  justify-content: center;
+  padding: 0 16px;
+  pointer-events: none;
+}
+
+.pp-bottom-cta {
+  pointer-events: auto;
+  width: 100%;
+  max-width: 480px;
+  height: 52px;
+  border-radius: 9999px;
+  border: none;
+  background: var(--label);
+  color: var(--bg);
+  font-size: 14px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+  box-shadow: 0 10px 28px color-mix(in srgb, #000 35%, transparent);
+  transition: transform 140ms ease, opacity 140ms ease;
+}
+
+.pp-bottom-cta:active {
+  transform: scale(0.985);
+}
+
+.pp-bottom-cta:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Bottom Sheet (Pose & Source Picker) */
+.pp-sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: rgba(0, 0, 0, 0.65);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.pp-sheet-panel {
+  width: 100%;
+  max-width: 520px;
+  border-radius: 28px 28px 0 0;
+  background: var(--surface);
+  border-top: 1px solid color-mix(in srgb, var(--label) 12%, transparent);
+  padding: 12px 16px calc(env(safe-area-inset-bottom, 0px) + 22px);
+  box-shadow: 0 -16px 40px rgba(0, 0, 0, 0.45);
+}
+
+.pp-sheet-handle {
+  width: 38px;
+  height: 4px;
+  border-radius: 9999px;
+  background: color-mix(in srgb, var(--label) 22%, transparent);
+  margin: 0 auto 16px;
+}
+
+.pp-sheet-row {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 18px;
+  border-radius: 18px;
+  background: color-mix(in srgb, var(--label) 4%, var(--surface));
+  border: 1px solid color-mix(in srgb, var(--label) 11%, transparent);
+  color: var(--label);
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  text-align: start;
+  transition: background-color 140ms ease, border-color 140ms ease, transform 120ms ease;
+}
+
+.pp-sheet-row:hover {
+  background: color-mix(in srgb, var(--label) 8%, var(--surface));
+  border-color: color-mix(in srgb, var(--label) 20%, transparent);
+}
+
+.pp-sheet-row:active {
+  transform: scale(0.99);
+}
+
+.pp-sheet-group {
+  border-radius: 20px;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--label) 5%, var(--surface));
+  border: 1px solid color-mix(in srgb, var(--label) 11%, transparent);
+}
+
+.pp-sheet-group-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 17px 18px;
+  background: transparent;
+  border: none;
+  color: var(--label);
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  text-align: start;
+  transition: background-color 140ms ease;
+}
+
+.pp-sheet-group-btn:hover {
+  background: color-mix(in srgb, var(--label) 7%, transparent);
+}
+
+.pp-sheet-group-divider {
+  height: 1px;
+  background: color-mix(in srgb, var(--label) 9%, transparent);
+  margin-inline: 16px;
+}

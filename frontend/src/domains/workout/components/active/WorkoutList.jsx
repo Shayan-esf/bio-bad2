@@ -45,13 +45,13 @@ export default function WorkoutList({
                 const entry = A.entries[idx]
                 return <div key={idx} ref={el => bindExRef(entry, el)} className="ss-ex" data-exidx={idx}>
                   {k > 0 && <div className="ss-amp">+</div>}
-                  <ExerciseBlock entryIdx={idx} compact dense={dense} onSetRowRef={(setIdx, el) => bindSetRef(entry, setIdx, el)}
+                  <ExerciseBlock entryIdx={idx} compact dense={dense} showRestTimer={idx === cur} onSetRowRef={(setIdx, el) => bindSetRef(entry, setIdx, el)}
                     {...blockProps(idx)} />
                 </div>
               })}
             </div>
           ) : (
-            <ExerciseBlock entryIdx={u[0]} dense={dense}
+            <ExerciseBlock entryIdx={u[0]} dense={dense} showRestTimer={u[0] === cur}
               onPairPrev={u[0] > 0 ? () => pairAt(u[0] - 1, u[0]) : null}
               onPairNext={u[0] < A.entries.length - 1 ? () => pairAt(u[0], u[0] + 1) : null}
               {...blockProps(u[0])} />

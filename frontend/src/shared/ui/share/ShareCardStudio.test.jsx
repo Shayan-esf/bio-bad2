@@ -12,7 +12,13 @@ globalThis.IS_REACT_ACT_ENVIRONMENT = true
 
 // happy-dom has no 2D context, so the canvas is stood in for by the real layout engine: the
 // studio still receives the same layout object the browser would hand it, shed layers included.
-const paint = { fail: false }
+const paint = { fail: false, blob: null }
+const native = vi.hoisted(() => ({ enabled: false, share: vi.fn() }))
+vi.mock('@app/lib/mobile.js', async (importOriginal) => ({
+  ...await importOriginal(),
+  get MOBILE() { return native.enabled },
+  shareExportBlob: native.share,
+}))
 vi.mock('./share-card-canvas.js', async (importOriginal) => {
   const actual = await importOriginal()
   return {
@@ -20,7 +26,7 @@ vi.mock('./share-card-canvas.js', async (importOriginal) => {
     paintShareCard: async (canvas, card, opts = {}) => (
       paint.fail ? null : { width: 540, height: 960, layout: actual.computeShareLayout(card, opts.formatId) }
     ),
-    renderShareCardBlob: async () => null,
+    renderShareCardBlob: async () => paint.blob,
   }
 })
 
@@ -76,6 +82,9 @@ beforeEach(() => {
   _setLangState('fa', null, null, null)
   localStorage.clear()
   paint.fail = false
+  paint.blob = null
+  native.enabled = false
+  native.share.mockReset().mockResolvedValue(undefined)
   document.body.classList.remove('hide-tabbar')
   host = document.createElement('div')
   document.body.appendChild(host)
@@ -89,6 +98,39 @@ afterEach(() => {
 })
 
 describe('ShareCardStudio', () => {
+  it('passes the rendered PNG to native sharing on mobile', async () => {
+    native.enabled = true
+    paint.blob = new Blob(['image'], { type: 'image/png' })
+    render()
+    await settle()
+    await act(async () => byLabel('اشتراک‌گذاری تصویر').click())
+    expect(native.share).toHaveBeenCalledWith(paint.blob, expect.stringMatching(/\.png$/))
+  })
+
+  it('does not download an image after the browser share sheet is cancelled', async () => {
+    paint.blob = new Blob(['image'], { type: 'image/png' })
+    const share = vi.fn().mockRejectedValue(new DOMException('Dismissed', 'AbortError'))
+    const download = vi.spyOn(HTMLAnchorElement.prototype, 'click')
+    const previousShare = navigator.share
+    const previousCanShare = navigator.canShare
+    Object.defineProperties(navigator, {
+      share: { configurable: true, value: share },
+      canShare: { configurable: true, value: () => true },
+    })
+    try {
+      render()
+      await settle()
+      await act(async () => byLabel('اشتراک‌گذاری تصویر').click())
+      expect(share).toHaveBeenCalledOnce()
+      expect(download).not.toHaveBeenCalled()
+    } finally {
+      Object.defineProperties(navigator, {
+        share: { configurable: true, value: previousShare },
+        canShare: { configurable: true, value: previousCanShare },
+      })
+    }
+  })
+
   it('stays out of the DOM until it is opened', () => {
     act(() => { root.render(<ShareCardStudio isOpen={false} onClose={() => {}} card={card} />) })
     expect(host.innerHTML).toBe('')

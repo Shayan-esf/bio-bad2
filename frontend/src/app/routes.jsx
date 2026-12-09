@@ -67,6 +67,9 @@ const ShopOrdersView = lazyDefault(() => import('@views/shop/ShopOrdersView.jsx'
 const CoachShopView = lazyDefault(() => import('@views/shop/CoachShopView.jsx'))
 const CharacterOnboardingView = lazyDefault(() => import('@views/companion/CharacterOnboardingView.jsx'))
 const NutritionView = lazyDefault(() => import('@views/nutrition/NutritionView.jsx'))
+const NutritionCareView = lazyDefault(() => import('@views/nutrition/NutritionCareView.jsx'))
+const ToolsView = lazyDefault(() => import('@views/tools/ToolsView.jsx'))
+const ToolDetailView = lazyDefault(() => import('@views/tools/ToolDetailView.jsx'))
 const NutritionAnalyticsView = lazyDefault(() => import('@views/nutrition/NutritionAnalyticsView.jsx'))
 const DietPlanView = lazyDefault(() => import('@views/nutrition/DietPlanView.jsx'))
 const CalorieCounterView = lazyDefault(() => import('@views/nutrition/CalorieCounterView.jsx'))
@@ -80,6 +83,7 @@ const SolarView = lazyDefault(() => import('@domains/solar/components/SolarView.
 const SolarDirectoryView = lazyDefault(() => import('@views/solar/SolarDirectoryView.jsx'))
 const SolarCoachDetailView = lazyDefault(() => import('@views/solar/SolarCoachDetailView.jsx'))
 const NotificationsView = lazyDefault(() => import('@views/notifications/NotificationsView.jsx'))
+const SocialProfileView = lazyDefault(() => import('@views/profile/SocialProfileView.jsx'))
 
 /** Everything behind the sign-in and onboarding gates: one place for the route table. */
 export default function AppRoutes() {
@@ -93,6 +97,7 @@ export default function AppRoutes() {
         <Route path="/welcome" element={<IntroOnboardingView />} />
         <Route path="/onboarding" element={<OnboardingQuestionnaireView onComplete={goHome} onSkip={goHome} />} />
         <Route path="/home" element={<Home />} />
+        <Route path="/profile" element={<SocialProfileView />} />
         <Route path="/notifications" element={<NotificationsView />} />
         {/* Gym check-in — switched off in Settings, the route falls through to the
             catch-all redirect below. */}
@@ -115,6 +120,9 @@ export default function AppRoutes() {
         <Route path="/weight" element={<Navigate to="/weight-trend" replace />} />
         <Route path="/daily-note" element={<DailyNotesView />} />
         <Route path="/nutrition" element={<NutritionView />} />
+        <Route path="/nutrition-care" element={<NutritionCareView />} />
+        <Route path="/tools" element={<ToolsView />} />
+        <Route path="/tools/:toolId" element={<ToolDetailView />} />
         <Route path="/diet-plan" element={<DietPlanView />} />
         <Route path="/diet" element={<Navigate to="/diet-plan" replace />} />
         <Route path="/health" element={<HealthView />} />

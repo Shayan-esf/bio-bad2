@@ -2,7 +2,7 @@ import { useEffect, useDeferredValue, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useStore } from '@store/core/useStore.js'
 import { EXDB, BODYPARTS, allExercises, equipmentOf, searchExercises, similarExercises, loadServerExercises, subscribeServerExercises } from '@domains/exercises/lib/exercises.js'
-import { activeProfile, exAvailable } from '@domains/exercises/lib/equipment.js'
+import { activeProfile, exAvailable, equipmentPriorityForLocation } from '@domains/exercises/lib/equipment.js'
 import { musclesForBodyParts, partitionByPrimaryMuscle } from '@domains/exercises/lib/muscles.js'
 import { tn, t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
@@ -48,13 +48,15 @@ export default function ExercisesView() {
     return isFilteringProfile ? allList.filter(e => exAvailable(S, e)) : allList
   }, [allList, isFilteringProfile, S])
 
+  const workoutLocation = S?.profile?.workoutLocation || ''
+  const eqPriority = useMemo(() => equipmentPriorityForLocation(workoutLocation), [workoutLocation])
+
   const eqList = useMemo(() => {
     const raw = equipmentOf(profileExercises)
-    const priority = ['leverage machine', 'dumbbell', 'cable']
-    const first = priority.filter(p => raw.includes(p))
-    const rest = raw.filter(p => !priority.includes(p))
+    const first = eqPriority.filter(p => raw.includes(p))
+    const rest = raw.filter(p => !eqPriority.includes(p))
     return [...first, ...rest]
-  }, [profileExercises])
+  }, [profileExercises, eqPriority])
 
   const availableBps = useMemo(() => {
     const bpsInKit = isFilteringProfile ? new Set(profileExercises.map(e => e.bp).filter(Boolean)) : null
@@ -141,9 +143,24 @@ export default function ExercisesView() {
   const finalFiltered = effectiveEqs.length ? eqFiltered.filter(e => e.eq && effectiveEqs.includes(e.eq)) : eqFiltered
   const favFiltered = onlyFavs ? finalFiltered.filter(e => isFav(S, e.id)) : finalFiltered
   // A muscle filter asks "does this lift work that muscle": the lifts built for it lead and the
-  // ones where it only assists go to the end. Favourites still come first inside each group.
+  // ones where it only assists go to the end. Favourites still come first inside each group,
+  // followed by the active workout location's priority equipment (e.g. machines/cables for gym).
+  const sortWithLocationPriority = list => {
+    if (!workoutLocation) return sortFavouritesFirst(list, S)
+    const favs = new Set(favIds(S))
+    const rankOf = eq => {
+      const idx = eqPriority.indexOf(eq)
+      return idx === -1 ? eqPriority.length : idx
+    }
+    return [...list].sort((a, b) => {
+      const af = favs.has(a.id) ? 0 : 1
+      const bf = favs.has(b.id) ? 0 : 1
+      if (af !== bf) return af - bf
+      return rankOf(a.eq) - rankOf(b.eq)
+    })
+  }
   const [movers, helpers] = partitionByPrimaryMuscle(favFiltered, musclesForBodyParts(effectiveBps))
-  const f = [...sortFavouritesFirst(movers, S), ...sortFavouritesFirst(helpers, S)]
+  const f = [...sortWithLocationPriority(movers), ...sortWithLocationPriority(helpers)]
 
   useRevealActiveChip(bpStrip, bp)
   useRevealActiveChip(eqStrip, eq)

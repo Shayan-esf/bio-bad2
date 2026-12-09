@@ -163,6 +163,7 @@ export default defineConfig({
   plugins: [tailwindcss(), react(), umami, flavor, swStamp, catalogueMedia, versionDev, calorieApiDev],
   base: './',
   server: {
+    host: '127.0.0.1',
     // Capacitor copies the web bundle into native projects, which also contain build outputs.
     // Changes there do not participate in web HMR.
     watch: {

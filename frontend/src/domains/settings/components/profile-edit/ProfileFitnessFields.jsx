@@ -2,10 +2,11 @@ import React from 'react'
 import Icon from '@shared/ui/Icon.jsx'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import WorkoutDurationStopwatchDial from '@shared/ui/pickers/WorkoutDurationStopwatchDial.jsx'
+import WeeklySessionsRingPicker from '@shared/ui/pickers/WeeklySessionsRingPicker.jsx'
+import { WorkoutLocationPicker } from '@domains/exercises/index.js'
 import {
   OCCUPATION_OPTIONS,
   DAILY_ACTIVITY_INTENSITY_OPTIONS,
-  WORKOUT_LOCATION_OPTIONS,
   INJURY_BODY_CARDS,
 } from '@shared/lib/profile/profile-model.js'
 import {
@@ -53,85 +54,62 @@ export default function ProfileFitnessFields({
       )}
 
       {/* 13. Daily Activity Level */}
-      {fieldKey === 'dailyActivity' && (
-        <div className="space-y-2.5">
-          {DAILY_ACTIVITY_INTENSITY_OPTIONS.map(act => {
-            const active = val === act.id
-            return (
-              <div
-                key={act.id}
-                role="button"
-                tabIndex={0}
-                onClick={() => {
-                  setVal(act.id)
-                  handleSaveAndClose(act.id)
-                }}
-                className={`p-3.5 rounded-2xl border flex items-center justify-between gap-3 cursor-pointer ${
-                  active ? 'bg-emerald-500/15 border-emerald-500/40' : 'bg-[var(--surface-2)] border-black/5 dark:border-white/5'
-                }`}
-              >
-                <div className="text-[13.5px] font-black text-[var(--label)]">{act.labelFa}</div>
-                {active && <Icon name="check" className="text-emerald-600" />}
+      {fieldKey === 'dailyActivity' && (() => {
+        const ACTIVITY_SHORT = {
+          sedentary: 'کم‌تحرک',
+          light: 'فعالیت سبک',
+          moderate: 'فعالیت متوسط',
+          heavy: 'فعالیت سنگین',
+          extreme: 'بسیار شدید',
+        }
+        const idx = Math.max(0, DAILY_ACTIVITY_INTENSITY_OPTIONS.findIndex(a => a.id === val))
+        const currentAct = DAILY_ACTIVITY_INTENSITY_OPTIONS[idx] || DAILY_ACTIVITY_INTENSITY_OPTIONS[2]
+        return (
+          <div className="space-y-4 py-1">
+            <WeeklySessionsRingPicker
+              total={DAILY_ACTIVITY_INTENSITY_OPTIONS.length}
+              value={idx + 1}
+              onChange={level => {
+                const picked = DAILY_ACTIVITY_INTENSITY_OPTIONS[level - 1]
+                if (picked) setVal(picked.id)
+              }}
+              accentColor="#059669"
+              subtitle={ACTIVITY_SHORT[currentAct.id] || 'سطح فعالیت'}
+              ariaGroupLabel="سطح فعالیت بدنی روزانه"
+            />
+
+            <div className="p-3.5 rounded-2xl bg-[var(--surface-2)] border border-black/5 dark:border-white/10 flex items-center justify-between gap-3">
+              <div className="text-[13px] font-black text-[var(--label)] leading-snug">
+                {currentAct.labelFa}
               </div>
-            )
-          })}
-        </div>
-      )}
+              <span className="shrink-0 px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-[11px] font-black font-mono tabular-nums">
+                ×{toPersianDigits(currentAct.mult)}
+              </span>
+            </div>
+          </div>
+        )
+      })()}
 
       {/* 14. Workout Days */}
       {fieldKey === 'workoutDays' && (
-        <div className="space-y-4 text-center">
-          <div className="text-[44px] font-black tabular-nums text-[var(--label)]">
-            {toPersianDigits(val || 4)}{' '}
-            <span className="text-[16px] font-bold text-[var(--label-2)]">روز در هفته</span>
-          </div>
-          <div className="grid grid-cols-5 gap-2">
-            {[2, 3, 4, 5, 6].map(d => (
-              <button
-                key={d}
-                type="button"
-                onClick={() => {
-                  setVal(d)
-                  handleSaveAndClose(d)
-                }}
-                className={`py-3.5 rounded-2xl font-black text-[15px] border cursor-pointer transition-all ${
-                  Number(val) === d ? 'bg-blue-600 text-white border-blue-600 shadow-sm scale-105' : 'bg-[var(--surface-2)] border-black/5 text-[var(--label)]'
-                }`}
-              >
-                {toPersianDigits(d)} روز
-              </button>
-            ))}
-          </div>
+        <div className="py-2">
+          <WeeklySessionsRingPicker
+            value={Number(val) || 4}
+            onChange={d => setVal(d)}
+          />
         </div>
       )}
 
       {/* 15. Workout Location */}
       {fieldKey === 'workoutLocation' && (
-        <div className="space-y-2.5">
-          {WORKOUT_LOCATION_OPTIONS.map(loc => {
-            const active = val === loc.id
-            return (
-              <div
-                key={loc.id}
-                role="button"
-                tabIndex={0}
-                onClick={() => {
-                  setVal(loc.id)
-                  handleSaveAndClose(loc.id)
-                }}
-                className={`p-3.5 rounded-2xl border flex items-center justify-between gap-3 cursor-pointer ${
-                  active ? 'bg-blue-500/15 border-blue-500/40' : 'bg-[var(--surface-2)] border-black/5 dark:border-white/5'
-                }`}
-              >
-                <div>
-                  <div className="text-[14px] font-black text-[var(--label)]">{loc.labelFa}</div>
-                  <div className="text-[11px] text-[var(--label-2)] mt-0.5">{loc.descFa}</div>
-                </div>
-                {active && <Icon name="check" className="text-blue-600" />}
-              </div>
-            )
-          })}
-        </div>
+        <WorkoutLocationPicker
+          location={val || 'commercial_gym'}
+          onLocationChange={loc => {
+            setVal(loc)
+            handleSaveAndClose(loc)
+          }}
+          compact
+        />
       )}
 
       {/* 16. Fitness Level */}

@@ -30,11 +30,17 @@ const DAY_STATUS_STYLES = {
     border: 'border-[var(--sep)] shadow-2xs hover:border-[var(--sep-op)]',
     icon: 'bg-gradient-to-br from-cyan-500 to-sky-600 text-white shadow-cyan-500/20',
   },
-  missed: {
-    glow: 'rgba(244, 63, 94, 0.22)',
-    gradient: 'from-rose-500/[0.10] via-red-500/[0.03] to-transparent',
+  frozen: {
+    glow: 'rgba(14, 165, 233, 0.22)',
+    gradient: 'from-sky-500/[0.11] via-cyan-500/[0.04] to-transparent',
     border: 'border-[var(--sep)] shadow-2xs hover:border-[var(--sep-op)]',
-    icon: 'bg-gradient-to-br from-rose-500 to-red-600 text-white shadow-rose-500/20',
+    icon: 'bg-gradient-to-br from-sky-500 to-cyan-600 text-white shadow-sky-500/20',
+  },
+  missed: {
+    glow: 'rgba(100, 116, 139, 0.16)',
+    gradient: 'from-slate-500/[0.08] via-slate-500/[0.02] to-transparent',
+    border: 'border-[var(--sep)] shadow-2xs hover:border-[var(--sep-op)]',
+    icon: 'bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-300',
   },
   today: {
     glow: 'rgba(245, 158, 11, 0.24)',
@@ -56,7 +62,7 @@ const DAY_STATUS_STYLES = {
   },
 }
 
-export const dayRow = (d, rs, { S, checkCardio, checkWarmup, expandedDays, handlePointerDown, handlePointerMove, handlePointerUp, isFa, isLongPressRef, nav, routineMuscles, toggleDay }) => {
+export const dayRow = (d, rs, { S, checkCardio, checkWarmup, expandedDays, frozenDaySet = new Set(), handlePointerDown, handlePointerMove, handlePointerUp, isFa, isLongPressRef, nav, routineMuscles, toggleDay }) => {
     const st = S || useStore.getState?.()?.S
     const ws = isFa && st?.weekStart !== 0 ? SATURDAY : weekStartOf(st)
     const currentWeekStart = startOfWeek(todayISO(), ws)
@@ -139,9 +145,10 @@ export const dayRow = (d, rs, { S, checkCardio, checkWarmup, expandedDays, handl
     const isPast = dayIso < today
     const isPlanned = !!(rs && rs.length > 0)
     const isCompleted = !!completedWorkout
-    const isSubstituted = Boolean(substitutionAsPerformer || substitutionAsTarget)
+    const isSubstituted = Boolean(substitutionAsPerformer)
+    const isFrozen = Boolean(!isCompleted && !substitutionAsTarget && frozenDaySet?.has?.(dayIso))
     const isBonus = isCompleted && !isPlanned && !substitutionAsPerformer
-    const isMissed = !isCompleted && !substitutionAsTarget && isPlanned && isPast
+    const isMissed = !isCompleted && !substitutionAsTarget && !isFrozen && isPlanned && isPast
 
     const dayStatus = isSubstituted
       ? 'substituted'
@@ -149,6 +156,8 @@ export const dayRow = (d, rs, { S, checkCardio, checkWarmup, expandedDays, handl
       ? 'bonus'
       : isCompleted
       ? 'completed'
+      : isFrozen
+      ? 'frozen'
       : isMissed
       ? 'missed'
       : isToday && isPlanned
@@ -245,7 +254,7 @@ export const dayRow = (d, rs, { S, checkCardio, checkWarmup, expandedDays, handl
                 className={`card-icon-squircle mini flex-none w-9 h-9 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl flex items-center justify-center shrink-0 shadow-xs ring-4 ring-black/[0.03] dark:ring-white/[0.05] ${iconGradientClass}`}
               >
                 <Icon
-                  name={hasWorkout ? (isCardio ? 'figureRun' : isWarmup ? 'flame' : glyphOf(primaryRoutine?.emoji)) : 'batteryCharging'}
+                  name={isFrozen ? 'snowflake' : hasWorkout ? (isCardio ? 'figureRun' : isWarmup ? 'flame' : glyphOf(primaryRoutine?.emoji)) : 'batteryCharging'}
                   style={{ fontSize: 15 }}
                 />
               </span>
@@ -284,15 +293,15 @@ export const dayRow = (d, rs, { S, checkCardio, checkWarmup, expandedDays, handl
                   </span>
                 )}
 
-                {!isCompleted && substitutionAsTarget && (
-                  <span className="inline-flex items-center gap-1 text-[10.5px] font-black text-purple-700 dark:text-purple-300 bg-purple-500/15 px-1.5 sm:px-2 py-0.5 rounded-lg border border-purple-500/25 shrink-0">
-                    <Icon name="checkCircle" style={{ fontSize: 10.5 }} />
-                    <span>{isFa ? 'جلسه جایگزین' : t('Substituted')}</span>
+                {isFrozen && (
+                  <span className="inline-flex items-center gap-1 text-[10.5px] font-black text-sky-700 dark:text-sky-300 bg-sky-500/15 px-1.5 sm:px-2 py-0.5 rounded-lg border border-sky-500/25 shrink-0">
+                    <Icon name="snowflake" style={{ fontSize: 10 }} />
+                    <span>{isFa ? 'پوشش فریز' : t('Frozen')}</span>
                   </span>
                 )}
 
                 {isMissed && (
-                  <span className="inline-flex items-center gap-1 text-[10.5px] font-black text-rose-600 dark:text-rose-400 bg-rose-500/15 px-1.5 sm:px-2 py-0.5 rounded-lg border border-rose-500/25 shrink-0">
+                  <span className="inline-flex items-center gap-1 text-[10.5px] font-black text-[var(--label-2)] bg-black/[0.05] dark:bg-white/[0.08] px-1.5 sm:px-2 py-0.5 rounded-lg border border-[var(--sep)] shrink-0">
                     <span>{isFa ? 'انجام‌نشده' : t('Missed')}</span>
                   </span>
                 )}
@@ -427,58 +436,6 @@ export const dayRow = (d, rs, { S, checkCardio, checkWarmup, expandedDays, handl
                     >
                       <Icon name="documentText" style={{ fontSize: 12 }} />
                       <span>{isFa ? 'گزارش و خروجی' : t('Export Report')}</span>
-                    </button>
-                  </div>
-                </div>
-              )}
-
-              {/* Substituted on Another Day Banner */}
-              {!isCompleted && substitutionAsTarget && (
-                <div className="p-3.5 mt-1.5 mb-2 rounded-2xl bg-gradient-to-r from-purple-500/10 via-indigo-500/10 to-purple-500/5 border border-purple-500/30 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-2xs">
-                  <div className="flex items-center gap-2.5 min-w-0">
-                    <div className="w-8.5 h-8.5 rounded-xl bg-gradient-to-br from-purple-500 to-indigo-600 text-white flex items-center justify-center shadow-xs shrink-0">
-                      <Icon name="sparkles" style={{ fontSize: 18 }} />
-                    </div>
-                    <div className="min-w-0">
-                      <div className="flex items-center gap-1.5 flex-wrap">
-                        <span className="text-xs font-black text-purple-700 dark:text-purple-300">
-                          {isFa ? `این جلسه در ${substitutedDayName} انجام شده است` : t('This session was completed on {0}', substitutedDayName)}
-                        </span>
-                        <span className="inline-flex items-center gap-1 px-2 py-0.2 rounded-full text-[9.5px] font-black bg-purple-500/20 text-purple-700 dark:text-purple-300 border border-purple-500/30">
-                          <Icon name="check" style={{ fontSize: 9 }} />
-                          <span>{isFa ? 'جلسه جایگزین' : t('Substituted')}</span>
-                        </span>
-                      </div>
-                      <div className="text-[10.5px] font-medium text-[var(--label-2)] mt-0.5 truncate flex items-center gap-1.5 flex-wrap">
-                        {substitutionAsTarget.workout?.d && (
-                          <span>
-                            {isFa ? `ثبت‌شده در ${fmtDate(substitutionAsTarget.workout.d, true)}` : fmtDate(substitutionAsTarget.workout.d, true)}
-                          </span>
-                        )}
-                        {substitutionAsTarget.workout && setsDone(substitutionAsTarget.workout) > 0 && (
-                          <>
-                            <span className="opacity-40">•</span>
-                            <span>{isFa ? `${toPersianDigits(setsDone(substitutionAsTarget.workout))} ست انجام‌شده` : `${setsDone(substitutionAsTarget.workout)} sets`}</span>
-                          </>
-                        )}
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="flex items-center gap-1.5 shrink-0 self-end sm:self-center">
-                    <button
-                      type="button"
-                      onClick={e => {
-                        e.stopPropagation()
-                        if (typeof workoutDetailSheet === 'function' && substitutionAsTarget.workout) {
-                          workoutDetailSheet(substitutionAsTarget.workout)
-                        }
-                      }}
-                      className="px-2.5 py-1.5 rounded-xl text-[11px] font-black text-purple-700 dark:text-purple-300 bg-purple-500/15 hover:bg-purple-500/25 active:scale-95 transition-all flex items-center gap-1 cursor-pointer border border-purple-500/25 shadow-2xs"
-                      title={isFa ? 'مشاهده تمرین جایگزین' : t('View substituted workout')}
-                    >
-                      <Icon name="documentText" style={{ fontSize: 12 }} />
-                      <span>{isFa ? 'مشاهده تمرین' : t('View workout')}</span>
                     </button>
                   </div>
                 </div>

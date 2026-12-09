@@ -5,8 +5,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import RestTimer from './RestTimer.jsx'
 import { useUI } from '@store/ui/useUI.js'
 import { useStore } from '@store/core/useStore.js'
-import { todayISO } from '@shared/lib/i18n/format.js'
-import { intraWorkoutWaterTotal } from '../../nutrition/lib/hydration/hydration-model.js'
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true
 
@@ -40,84 +38,12 @@ afterEach(() => {
   vi.useRealTimers()
 })
 
-const mount = () => act(() => root.render(<RestTimer />))
-
-describe('RestTimer Intra-Workout Hydration Pacer', () => {
-  it('renders hydration pacer banner during set rest period', () => {
+describe('RestTimer without hydration pacer modal', () => {
+  it('does not render any intra-workout hydration pacer banner during rest', () => {
     act(() => useUI.getState().startRest(90, 0))
-    mount()
-
-    const banner = host.querySelector('.intra-pacer-banner')
-    expect(banner).not.toBeNull()
-
-    const btns = [...host.querySelectorAll('.intra-pacer-btn')]
-    expect(btns).toHaveLength(2)
-    expect(btns[0].textContent).toContain('150ml')
-    expect(btns[1].textContent).toContain('200ml')
-  })
-
-  it('logs 150ml intra-workout hydration on button tap', () => {
-    act(() => useUI.getState().startRest(90, 0))
-    mount()
-
-    const btns = [...host.querySelectorAll('.intra-pacer-btn')]
-    act(() => btns[0].click())
-
-    const S = useStore.getState().S
-    const today = todayISO()
-    expect(intraWorkoutWaterTotal(S, today)).toBe(150)
-    expect(S.hydration[today].logs[0].type).toBe('intra_workout')
-  })
-
-  it('logs 200ml intra-workout hydration and accumulates total', () => {
-    act(() => useUI.getState().startRest(90, 0))
-    mount()
-
-    const btns = [...host.querySelectorAll('.intra-pacer-btn')]
-    act(() => btns[0].click()) // +150
-    act(() => btns[1].click()) // +200
-
-    const S = useStore.getState().S
-    const today = todayISO()
-    expect(intraWorkoutWaterTotal(S, today)).toBe(350)
-  })
-
-  it('dismisses banner for the current rest when close icon is clicked', () => {
-    act(() => useUI.getState().startRest(90, 0))
-    mount()
-
-    expect(host.querySelector('.intra-pacer-banner')).not.toBeNull()
-    const closeBtn = host.querySelector('.intra-pacer-close')
-    act(() => closeBtn.click())
+    act(() => root.render(<RestTimer />))
 
     expect(host.querySelector('.intra-pacer-banner')).toBeNull()
-
-    // Next rest period re-enables the banner
-    act(() => useUI.getState().startRest(60, 1))
-    mount()
-    expect(host.querySelector('.intra-pacer-banner')).not.toBeNull()
-  })
-
-  it('does not render banner if intraHydrationPacer is disabled in settings', () => {
-    useStore.setState({
-      S: {
-        ...useStore.getState().S,
-        intraHydrationPacer: false,
-      },
-    })
-    act(() => useUI.getState().startRest(90, 0))
-    mount()
-
-    expect(host.querySelector('.intra-pacer-banner')).toBeNull()
-  })
-
-  it('does not render banner during switch-sides pause or work timer', () => {
-    act(() => useUI.getState().startRest(10, 0, { kind: 'switch' }))
-    mount()
-    expect(host.querySelector('.intra-pacer-banner')).toBeNull()
-
-    act(() => useUI.getState().startWork(30, 'Plank', () => {}))
-    mount()
-    expect(host.querySelector('.intra-pacer-banner')).toBeNull()
+    expect(document.body.classList.contains('resting-pacer')).toBe(false)
   })
 })

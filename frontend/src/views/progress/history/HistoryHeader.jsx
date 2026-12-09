@@ -19,7 +19,7 @@ export default function HistoryHeader({
       <PageHeader
         title={
           activeTab === 'records'
-            ? (isFa ? 'رکوردهای تمرینی' : t('Exercise progression & PRs'))
+            ? (isFa ? 'پیشرفت تمرینی' : t('Exercise progress'))
             : activeTab === 'calculator'
             ? (isFa ? 'محاسبه‌گر ۱RM' : '1RM Calculator')
             : (isFa ? 'تاریخچهٔ جلسات' : t('Workout history'))

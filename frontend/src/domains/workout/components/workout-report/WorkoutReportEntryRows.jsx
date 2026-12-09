@@ -60,7 +60,7 @@ export function WorkoutReportEntryRows({ w, st, isFa, nameOf, units }) {
           )}
         </div>
         <div className="wd-ex-chev-circle">
-          <Icon name="chevronRight" className="chev" />
+          <Icon name={isFa ? 'chevronLeft' : 'chevronRight'} className="chev" />
         </div>
       </div>
     )

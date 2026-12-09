@@ -19,7 +19,7 @@ export function useWorkoutMuscles({ w }) {
         return {
           slug,
           name: t(MUSCLE_NAME[slug] || slug),
-          sets,
+          sets: Math.round(sets * 10) / 10,
           pct,
           isHigh: pct >= 25,
         }

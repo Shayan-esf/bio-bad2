@@ -26,7 +26,7 @@ const update = (...a) => useStore.getState().update(...a)
 const ui = () => useUI.getState()
 const toast = m => ui().toast(m)
 
-export function DayOverride({ iso, close }) {
+export function DayOverride({ iso, close, onSelectRoutine }) {
   const st = useStore(s => s.S)
   const dayPlan = st?.dayPlan || {}
   const routines = Array.isArray(st?.routines) ? st.routines : []
@@ -66,6 +66,11 @@ export function DayOverride({ iso, close }) {
   const pinnedOn = Object.entries(dayPlan).filter(([d, id]) => d >= todayISO() && remaining.includes(id)).sort()
     .reduce((m, [d, id]) => (m[id] ? m : { ...m, [id]: d }), {})
   const set = v => {
+    if (onSelectRoutine) {
+      close()
+      onSelectRoutine(v)
+      return
+    }
     update(s => {
       s.dayPlan = s.dayPlan || {}
       if (!v) {
@@ -144,6 +149,15 @@ export function DayOverride({ iso, close }) {
       </div>
     )
   }
+  if (onSelectRoutine) return <>
+    <h3>{isFa ? 'انتخاب روتین تمرین' : 'Choose a workout routine'}</h3>
+    {routines.length ? (
+      <div className="list">{[...coach, ...routines.filter(r => !remaining.includes(r.id))].map(row)}</div>
+    ) : (
+      <p className="muted">{isFa ? 'هنوز روتینی برای تمرین ندارید.' : 'You have no workout routines yet.'}</p>
+    )}
+  </>
+
   return <>
     <div className="mb-4 p-3.5 rounded-2xl bg-white/70 dark:bg-white/[0.04] border border-slate-200/80 dark:border-white/10 shadow-xs backdrop-blur-xs">
       <div className="flex items-center gap-3">
@@ -164,18 +178,17 @@ export function DayOverride({ iso, close }) {
       </div>
     </div>
     {missed && (
-      <div className="flex gap-2 mb-3.5 flex-wrap">
-        <Button variant="primary" icon="plusCircle" onClick={logIt} className="flex-1 min-w-[140px] shadow-xs">
-          {isFa ? 'ثبت دستی جلسه این روز' : t('Log this workout')}
+      <div className="flex gap-2 mb-3.5">
+        <Button variant="primary" onClick={logIt} className="flex-1 whitespace-nowrap shadow-xs">
+          {isFa ? 'ثبت این جلسه' : t('Log this workout')}
         </Button>
         {effIds[0] && (
           <Button
             variant="secondary"
-            icon="pencil"
             onClick={() => closeThenNav(close, `/plan/r/${effIds[0]}`)}
-            className="flex-1 min-w-[140px]"
+            className="flex-1 whitespace-nowrap"
           >
-            {isFa ? 'ویرایش حرکات روتین در برنامه' : t('Edit routine exercises')}
+            {isFa ? 'ویرایش روتین' : t('Edit routine exercises')}
           </Button>
         )}
       </div>
@@ -294,7 +307,9 @@ export function DayOverride({ iso, close }) {
   </>
 }
 
-export const dayOverrideSheet = iso => ui().openSheet(close => <DayOverride iso={iso} close={close} />)
+export const dayOverrideSheet = (iso, onSelectRoutine) => ui().openSheet(close => (
+  <DayOverride iso={iso} close={close} onSelectRoutine={onSelectRoutine} />
+))
 
 export function DayNote({ iso, close }) {
   const noteRef = useRef(null)

@@ -28,6 +28,7 @@ import { webauthnOK, IS_ANDROID } from '@shared/api/api.js'
 import { pushSupported } from '@app/lib/push.js'
 
 import { ConnectedGymsView } from '@domains/gym/index.js'
+import { SettingsWidgetsPage } from '@domains/widgets/index.js'
 import { SettingsRoot } from './SettingsRoot.jsx'
 
 import {
@@ -246,6 +247,7 @@ export default function Settings({ page = null, find = null, via = null }) {
     units: () => (S.unit || 'kg') + ' · ' + (LANGS[lang] || lang),
     equipment: () => (S.equipFilterOn && activeProfile ? activeProfile.name : t('Everything')),
     look: () => themeLabel + ' · ' + accentLabel(S),
+    widgets: () => (lang === 'fa' ? (S.widgetGlass ? '۹ ویجت · شیشه‌ای' : '۹ ویجت') : (S.widgetGlass ? '9 widgets · Glass' : '9 widgets')),
     coach: () => (coachLocal?.mode === 'server' ? t('Your server') : coachLocal?.mode === 'byok' ? t('Your API key') : t('Off')),
     gyms: () => (lang === 'fa' ? 'مشاهده' : 'View'),
     data: () => '',
@@ -304,12 +306,13 @@ export default function Settings({ page = null, find = null, via = null }) {
   const pages = {
     workout: () => <SettingsWorkoutPage S={S} update={update} open={open} wakeOK={wakeOK} />,
     advanced: () => <SettingsAdvancedPage S={S} update={update} />,
-    alerts: () => <SettingsAlertsPage S={S} update={update} android={android} />,
+    alerts: () => <SettingsAlertsPage S={S} update={update} android={android} toast={toast} />,
     reminders: () => <NotificationsCard S={S} update={update} toast={toast} />,
     plan: () => <SettingsPlanPage S={S} update={update} mode={mode} setScheduleMode={setScheduleMode} liveQ={liveQ} externalQ={externalQ} lang={lang} nav={nav} toast={toast} />,
     units: () => <SettingsUnitsPage S={S} update={update} setUnit={setUnit} lang={lang} ctx={ctx} />,
     equipment: () => <EquipmentCard S={S} update={update} />,
     look: () => <SettingsLookPage S={S} update={update} user={user} />,
+    widgets: () => <SettingsWidgetsPage S={S} update={update} android={android} toast={toast} />,
     data: () => <SettingsDataPage S={S} update={update} user={user} coachLocal={coachLocal} android={android} backupDir={backupDir} hasMedia={hasMedia} lang={lang} nav={nav} toast={toast} />,
     about: () => <SettingsAboutPage lang={lang} user={user} android={android} updateInfo={updateInfo} checking={checking} onUpdateRowClick={onUpdateRowClick} checkNow={checkNow} standalone={standalone} />,
     account: () => <SettingsAccountPage S={S} update={update} user={user} passkeys={passkeys} pwOn={pwOn} credsV={credsV} credsChanged={credsChanged} disconnect={disconnect} signOutHere={signOutHere} signOutEverywhere={signOutEverywhere} openComprehensiveAnalysisSheet={openComprehensiveAnalysisSheet} openDedicatedCoachSheet={openDedicatedCoachSheet} resetDemo={resetDemo} lang={lang} nav={nav} toast={toast} />,

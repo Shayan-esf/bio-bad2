@@ -495,3 +495,18 @@ describe('a rotation pass a merge leaves complete', () => {
     expect(q.since).toBeGreaterThanOrEqual(now)
   })
 })
+
+describe('immediate push ("now")', () => {
+  it('pushes immediately without waiting for the 1500ms debounce', async () => {
+    vi.useFakeTimers()
+    signedIn({ ...clone(DEF), _ts: 100 })
+    api.mockResolvedValueOnce({ ok: true, rev: 2 })
+
+    useStore.getState().update(s => { s.workouts.push(workout('w-now')) }, 'now')
+    await Promise.resolve()
+    await Promise.resolve()
+
+    expect(puts()).toHaveLength(1)
+    expect(puts()[0].state.workouts.map(w => w.id)).toEqual(['w-now'])
+  })
+})

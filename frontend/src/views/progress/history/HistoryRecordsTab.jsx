@@ -1,3 +1,4 @@
+import { useRef } from 'react'
 import { t } from '@shared/lib/i18n/i18n.js'
 import Icon from '@shared/ui/Icon.jsx'
 import AchievementBadgesCard from '@domains/badges/components/AchievementBadgesCard.jsx'
@@ -6,6 +7,7 @@ import RecordsOverviewCard from './RecordsOverviewCard.jsx'
 import ProgressionChartCard from './ProgressionChartCard.jsx'
 import HistoryFilters from './HistoryFilters.jsx'
 import ExerciseRecordsList from './ExerciseRecordsList.jsx'
+import { PersonalRecordsCard, StrengthBalanceSummaryCard, WeeklyProgressCard } from './ExerciseProgressOverview.jsx'
 
 export default function HistoryRecordsTab({
   activeTab,
@@ -39,11 +41,39 @@ export default function HistoryRecordsTab({
   unit,
   nav,
 }) {
+  const chartRef = useRef(null)
+  const showStrength = id => {
+    setSelectedExId(id)
+    setChartMetric('e1rm')
+    chartRef.current?.scrollIntoView?.({ block: 'nearest' })
+  }
+
   return (
     <>
       {/* TAB 1: EXERCISE PROGRESSION & PRs */}
       {activeTab === 'records' && (
         <div className="rec-page">
+          <div className="exercise-progress-stack">
+            <WeeklyProgressCard records={exerciseRecords} isFa={isFa} num={num} onSelectExercise={showStrength} />
+            <div ref={chartRef} className="exercise-progress-anchor">
+              <ProgressionChartCard
+                currentChartEx={currentChartEx}
+                records={exerciseRecords}
+                setSelectedExId={setSelectedExId}
+                isFa={isFa}
+                chartMetric={chartMetric}
+                setChartMetric={setChartMetric}
+                historyData={historyData}
+                chartPoints={chartPoints}
+                displayUnit={displayUnit}
+                unit={unit}
+                num={num}
+                weight={weight}
+              />
+            </div>
+            <StrengthBalanceSummaryCard isFa={isFa} num={num} weight={weight} displayUnit={displayUnit} />
+            <PersonalRecordsCard records={exerciseRecords} isFa={isFa} num={num} weight={weight} displayUnit={displayUnit} />
+          </div>
           <StrengthTargetCard />
 
           {/* Achievement Badges Card for PRs & Records */}
@@ -75,17 +105,6 @@ export default function HistoryRecordsTab({
                 weight={weight}
               />
 
-              {/* Interactive Progression Chart Card */}
-              <ProgressionChartCard
-                currentChartEx={currentChartEx}
-                isFa={isFa}
-                chartMetric={chartMetric}
-                setChartMetric={setChartMetric}
-                historyData={historyData}
-                chartPoints={chartPoints}
-                displayUnit={displayUnit}
-              />
-
               {/* Search & Muscle Filters */}
               <HistoryFilters
                 q={q}
@@ -107,7 +126,10 @@ export default function HistoryRecordsTab({
                 filteredExercises={filteredExercises}
                 isFa={isFa}
                 currentChartExId={currentChartExId}
-                setSelectedExId={setSelectedExId}
+                setSelectedExId={id => {
+                  setSelectedExId(id)
+                  chartRef.current?.scrollIntoView?.({ block: 'nearest' })
+                }}
                 weight={weight}
                 displayUnit={displayUnit}
                 num={num}

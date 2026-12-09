@@ -70,7 +70,8 @@ public class RestAlertPlugin extends Plugin {
             call.reject("at must be in the future");
             return;
         }
-        RestAlert.setAccentColor((int) number(call, "accent", 0xFF30D158L), (int) number(call, "ink", 0xFF000000L));
+        RestAlert.setAccentColor((int) number(call, "accent", 0xFF155DFCL), (int) number(call, "ink", 0xFFFFFFFFL));
+        RestAlert.setCustomAudio(call.getString("customSoundUri", null), call.getString("alarmStyle", "loud"));
         RestAlert.setLabels(
                 call.getString("pause", "Pause"),
                 call.getString("resume", "Resume"),
@@ -161,8 +162,8 @@ public class RestAlertPlugin extends Plugin {
 
     @PluginMethod
     public void setAccent(PluginCall call) {
-        int color = (int) number(call, "accent", 0xFF30D158L);
-        int ink = (int) number(call, "ink", 0xFF000000L);
+        int color = (int) number(call, "accent", 0xFF155DFCL);
+        int ink = (int) number(call, "ink", 0xFFFFFFFFL);
         RestAlert.setAccentColor(color, ink);
         Context ctx = getContext();
         if (ctx != null) {

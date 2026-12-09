@@ -1,7 +1,8 @@
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { usePoseTracker } from '@domains/workout/lib/vision/usePoseTracker.js';
 import { voiceCoach } from '@domains/workout/lib/vision/voiceCoach.js';
+import { isSideSet } from '@domains/workout/lib/workout-model.js';
 import { t } from '@shared/lib/i18n/i18n.js';
 import { useSetFlow } from './hooks/useSetFlow.js';
 import { DEFAULT_REST_SEC, PHASE_META, TRUNK_PHASE_LABEL } from './lib/vision-chrome.js';
@@ -40,22 +41,65 @@ export default function VisionCoachModal({
     handleRepComplete, handleFault, handleTypeMismatch, handleSetFinished, skipRest, commitSet, correctReps,
   } = useSetFlow({ restSec, currentSetIdx, sets, singleSet, exerciseName, feedbackMode, onCompleteSet });
 
+  const currentRow = sets[currentSet];
+  const isSideRow = isSideSet(currentRow);
+  const [sidePhase, setSidePhase] = useState(() => (isSideRow && currentRow?.sides?.L?.done && !currentRow?.sides?.R?.done ? 'R' : 'L'));
+  useEffect(() => {
+    const row = sets[currentSet];
+    if (isSideSet(row)) {
+      setSidePhase(row.sides?.L?.done && !row.sides?.R?.done ? 'R' : 'L');
+    } else {
+      setSidePhase('L');
+    }
+  }, [currentSet, sets]);
+  const activeSide = isSideRow ? sidePhase : null;
+
+  const isTimed = rule?.metric === 'isometricHold';
+  const effectiveRule = useMemo(() => {
+    if (!rule || !activeSide) return rule;
+    return { ...rule, lockedSide: activeSide === 'L' ? 'left' : 'right' };
+  }, [rule, activeSide]);
+
   const repsFor = index => {
     const set = sets[index];
+    if (!set) return isTimed ? 30 : 10;
+    if (isSideSet(set)) {
+      const sideObj = set.sides?.[activeSide || 'L'];
+      if (sideObj?.max) return 0;
+      const reps = Number(sideObj?.r || set.r || defaultTarget || 10);
+      return Number.isFinite(reps) && reps > 0 ? Math.max(1, Math.round(reps)) : 10;
+    }
     if (set?.max) return 0;
+    if (isTimed) {
+      const sec = Number(set?.sec || defaultTarget || 30);
+      return Number.isFinite(sec) && sec > 0 ? Math.max(5, Math.round(sec)) : 30;
+    }
     const reps = Number(set?.r || defaultTarget || 10);
     return Number.isFinite(reps) && reps > 0 ? Math.max(1, Math.round(reps)) : 10;
   };
   const targetReps = repsFor(currentSet);
+  const onTrackerSetFinished = summary => {
+    if (isSideRow && activeSide === 'L' && !currentRow?.sides?.R?.done) {
+      onCompleteSet?.(summary, currentSet, { hasNext: true, side: 'L' });
+      voiceCoach.announceSetFinished?.(summary.completedReps);
+      voiceCoach.speak?.('حالا سمت راست', true);
+      setSidePhase('R');
+      return;
+    }
+    if (isSideRow && activeSide === 'R') {
+      onCompleteSet?.(summary, currentSet, { hasNext: false, side: 'R' });
+    }
+    handleSetFinished(summary);
+  };
   const {
     videoRef, isModelLoading, isCameraStarting, actualFacingMode, isCameraActive, error,
     poseData, startCamera, finishSet,
   } = usePoseTracker({
-    rule, targetReps, facingMode, setIndex: currentSet,
+    rule: effectiveRule, targetReps, facingMode, setIndex: isSideRow ? `${currentSet}-${activeSide}` : currentSet,
     onRepComplete: handleRepComplete,
     onFault: handleFault,
     onTypeMismatch: handleTypeMismatch,
-    onSetFinished: handleSetFinished,
+    onSetFinished: onTrackerSetFinished,
     enabled: phase === 'workout',
     countingEnabled: readySet === currentSet && !showGuide,
   });
@@ -122,18 +166,20 @@ export default function VisionCoachModal({
             onClose={closeCoach}
           />
           <VisionViewfinder
-            videoRef={videoRef} facingMode={actualFacingMode} poseData={poseData} rule={rule}
-            activeJoints={poseData.activeJoints || rule?.angleJoints?.left} focus={focus}
+            videoRef={videoRef} facingMode={actualFacingMode} poseData={poseData} rule={effectiveRule}
+            activeJoints={poseData.activeJoints || effectiveRule?.angleJoints?.left} focus={focus}
             isModelLoading={isModelLoading} isCameraStarting={isCameraStarting} error={error}
             isCameraActive={isCameraActive} onRetryCamera={startCamera} showGuide={showGuide}
             onCloseGuide={() => setShowGuide(false)} exerciseName={exerciseName}
             repFlash={repFlash} latestCue={latestCue} onClose={closeCoach}
             countdown={countdown} ready={ready} lostTracking={lostTracking} referenceClip={referenceClip}
           />
-          {rule && <VisionTelemetry
+          {effectiveRule && <VisionTelemetry
             phaseMeta={phaseMeta} phaseLabel={poseData.poseVisible ? phaseLabel : 'در انتظار تصویر'}
             poseData={poseData} targetReps={targetReps} repPct={repPct} repFlash={repFlash}
-            angleLabel={rule.angleLabel || t('زاویه مفصل')}
+            angleLabel={effectiveRule.angleLabel || t('زاویه مفصل')}
+            activeSide={activeSide}
+            isTimed={isTimed}
             onManualComplete={finishSet}
           />}
         </div>

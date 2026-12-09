@@ -12,6 +12,8 @@ export const PHASE_META = {
   ECCENTRIC:  { label: 'حرکت به سمت اوج', chip: 'bg-sky-500/15 text-sky-300', dot: 'bg-sky-500' },
   INFLECTION: { label: 'نقطه اوج',        chip: 'bg-amber-500/[0.12] text-amber-700 dark:bg-amber-500/15 dark:text-amber-300', dot: 'bg-amber-500' },
   CONCENTRIC: { label: 'بازگشت به شروع', chip: 'bg-sky-500/15 text-sky-300', dot: 'bg-sky-400' },
+  HOLDING:    { label: 'در حال نگه‌داری', chip: 'bg-emerald-500/15 text-emerald-300', dot: 'bg-emerald-400' },
+  PAUSED:     { label: 'فرم را اصلاح کن', chip: 'bg-amber-500/15 text-amber-300', dot: 'bg-amber-400' },
   REJECTED:   { label: 'مغایرت با برنامه', chip: 'bg-rose-500/[0.15] text-rose-700 dark:bg-rose-500/20 dark:text-rose-300', dot: 'bg-rose-500' },
 };
 

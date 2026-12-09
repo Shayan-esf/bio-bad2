@@ -91,6 +91,8 @@ export function useOnboardingBridge(companion) {
           occupation: c.occupation,
           dailyActivityLevel: c.dailyActivityLevel,
           workoutDaysPerWeek: c.workoutDays,
+          workoutLocation: c.workoutLocation,
+          equipment: c.availableEquipment,
           sessionDurationMinutes: c.workoutDuration,
           fitnessLevel: c.fitnessLevel,
           previousJourney: c.previousJourney,

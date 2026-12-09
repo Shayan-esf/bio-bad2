@@ -295,7 +295,7 @@ export default function GoalSettingSheet({ close, initialTab = 'macro' }) {
   }
 
   return (
-    <div className="flex flex-col max-h-[min(90dvh,calc(100dvh-var(--sat,0px)-var(--sab,0px)-48px))] overflow-hidden -mx-[18px] -mt-2 -mb-[calc(20px+var(--sab))]" dir="rtl">
+    <div className="goal-setting-sheet flex h-full min-h-0 flex-1 flex-col overflow-hidden bg-[var(--bg)] pt-[var(--sat,0px)]" dir="rtl">
       {/* 1. Header */}
       <GoalSheetHeader currentWeight={curWeight} close={close} />
 
@@ -303,7 +303,7 @@ export default function GoalSettingSheet({ close, initialTab = 'macro' }) {
       <GoalNavigationTabs activeTab={tab} onSelectTab={setTab} />
 
       {/* 3. Tab Body Content */}
-      <div ref={contentRef} className="flex-1 overflow-y-auto px-4 py-4 sm:px-5">
+      <div ref={contentRef} className="min-h-0 flex-1 overflow-y-auto px-4 py-4 sm:px-5">
         <AnimatePresence mode="wait">
           <motion.div
             key={tab}

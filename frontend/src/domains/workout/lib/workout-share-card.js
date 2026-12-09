@@ -1,7 +1,7 @@
 import { setsDone, workoutVolume, workoutDuration, workoutDay } from './history/history.js'
 import { loadOfWorkouts, MUSCLE_NAME } from '../../exercises/lib/muscles.js'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
-import { fmtDate, fmtDur, fmtVol } from '@shared/lib/i18n/format.js'
+import { fmtDate, fmtDur, fmtNum, fmtVol } from '@shared/lib/i18n/format.js'
 import { shareAchievementOf, buildWidgetAchievement } from '@shared/ui/stat-widgets/widget-tiers.js'
 
 export const WORKOUT_SESSION_LADDER = [
@@ -90,7 +90,7 @@ export function buildWorkoutReportShareCard(w, { st = {}, isFa = true, nameOf = 
   const hero = hasVolume
     ? {
         label: isFa ? 'حجم کل جابه‌جا شده' : 'Total Volume',
-        value: num(fmtVol(volume, unit)),
+        value: num(fmtNum(volume)),
         unit,
         caption: isFa ? `${num(totalSets)} ست کاری · ${durText}` : `${totalSets} work sets · ${durText}`,
         trend: prsCount > 0 ? 'up' : 'flat',

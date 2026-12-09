@@ -515,16 +515,8 @@ export function matchMovementPattern(features, patternSignature, motionExcursion
     };
   }
 
-  // Check angle ranges if specified in patternSignature
-  if (patternSignature.angleRanges) {
-    for (const [joint, range] of Object.entries(patternSignature.angleRanges)) {
-      const currentAngle = features.angles?.[joint];
-      if (typeof currentAngle === 'number' && range.concentricMax && currentAngle > range.concentricMax + 20) {
-        // Significantly beyond allowed lockout angle
-        return { isMatch: false, score: 0.5, reason: 'angle_out_of_range' };
-      }
-    }
-  }
+  // Overshooting beyond nominal lockout/peak angles (e.g. deeper squat or fuller extension)
+  // is valid mobility and should not trigger a movement-type mismatch.
 
   // If primary joint has active movement, confidence is high
   const score = maxPrimaryActivity > 15 ? 0.95 : 0.85;

@@ -6,7 +6,7 @@
   --font-num: 'IRANYekanXFaNum', 'IRANYekanX', sans-serif;
 }
 
-/* ── Vision Coach keyframes (used via Tailwind arbitrary animate-[...]) ── */
+/* â”€â”€ Vision Coach keyframes (used via Tailwind arbitrary animate-[...]) â”€â”€ */
 @keyframes fadeDown {
   from { opacity: 0; transform: translate(-50%, -10px) scale(0.95); }
   to   { opacity: 1; transform: translate(-50%, 0)     scale(1);    }
@@ -53,14 +53,14 @@
 
 /* The app themes from `data-theme` on <html> (the settings switch), not from the OS.
    Tailwind v4's stock `dark:` follows prefers-color-scheme, so the two disagreed
-   whenever they were set differently — measured with the OS dark and the app light,
+   whenever they were set differently â€” measured with the OS dark and the app light,
    `dark:text-blue-400` was drawing #60A5FA on the light canvas at 2.54:1. Re-anchoring
    the variant here makes every `dark:` in the app track the same switch `:root[data-theme]`
    styles every other component from. */
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
 /* ============================================================================
-   Ever Health Design System (سیستم طراحی بیوپاد)
+   Ever Health Design System (Ø³ÛŒØ³ØªÙ… Ø·Ø±Ø§Ø­ÛŒ Ø¨ÛŒÙˆÙ¾Ø§Ø¯)
    ----------------------------------------------------------------------------
    The Luminescent Sanctuary & Clinical Warmth
    Iranian Persian RTL luxury health & biometric design system.
@@ -79,7 +79,7 @@
   --font-num: 'IRANYekanXFaNum', 'IRANYekanX', sans-serif;
   font-family: var(--font-family-base);
 
-  /* surfaces — Ever Health Pearl Alabaster Canvas & Pure White Card standard */
+  /* surfaces â€” Ever Health Pearl Alabaster Canvas & Pure White Card standard */
   --bg: #f5f7fb;
   /* Pearl Alabaster Canvas */
   --bg-el: #ffffff;
@@ -571,7 +571,7 @@
 /* `@import "tailwindcss"` above puts every utility inside a cascade layer, and CSS that
    is NOT in a layer beats all layered CSS regardless of specificity. These resets are
    Tailwind's own preflight again, so unlayered they silently outranked every `p-*`,
-   `px-*`, `py-*` and `m-*` in the app — the paddings were declared and computed to 0.
+   `px-*`, `py-*` and `m-*` in the app â€” the paddings were declared and computed to 0.
    In `@layer base` they still win over preflight (same layer, later) but no longer
    beat `@layer utilities`, which is what the pages are written with. */
 @layer base {
@@ -744,7 +744,7 @@ button,
 
 /* exercise names and body-part/equipment terms arrive lowercase from the dataset,
    so tags and chips capitalise by default. Anything that is a unit or a sentence opts
-   back out — blanket-capitalising turned "60 kg" into "60 Kg" and a whole hint into
+   back out â€” blanket-capitalising turned "60 kg" into "60 Kg" and a whole hint into
    Title Case. The compound selectors are needed: .tag/.chip come later in this file
    and would otherwise win on source order. */
 .nocap,
@@ -806,6 +806,17 @@ body.no-tabbar.resting #app {
   height: calc(100dvh - var(--conn) - var(--ghost));
 }
 
+#app.app-profile-shell,
+:root[data-native-kb] #app.app-profile-shell {
+  padding-top: calc(var(--conn) + var(--ghost)) !important;
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+  padding-inline: 0 !important;
+  max-width: none !important;
+  width: 100% !important;
+  margin-inline: 0 !important;
+}
+
 /* Modals / sheets that request hiding the navigation tab bar */
 body.hide-tabbar #tabbar,
 .hide-tabbar #tabbar {
@@ -833,7 +844,7 @@ body.hide-tabbar #tabbar,
   animation: viewfade var(--med) var(--ease)
 }
 
-/* The tour's 3D object drifts a few pixels — the one moving thing on an otherwise still page.
+/* The tour's 3D object drifts a few pixels â€” the one moving thing on an otherwise still page.
    The global prefers-reduced-motion rule above turns it off with every other animation. */
 @keyframes intro-float {
   0%, 100% { transform: translateY(0) }
@@ -924,7 +935,7 @@ button.conn:active {
   color: var(--red)
 }
 
-/* a deliberate local setup: said, not flagged — one small line, no fill */
+/* a deliberate local setup: said, not flagged â€” one small line, no fill */
 .conn-bar.quiet .conn-row {
   padding: 2px 0 4px
 }
@@ -951,7 +962,7 @@ button.conn:active {
   background: var(--acc-soft)
 }
 
-/* its × (#454): beside the line, not inside its button, so hiding it never also connects */
+/* its Ã— (#454): beside the line, not inside its button, so hiding it never also connects */
 .conn-x {
   flex: none;
   display: grid;
@@ -1318,7 +1329,7 @@ h4.sec {
   overflow: hidden;
 }
 
-/* Atmospheric corner glows — aligned with the header icon: on the RIGHT in RTL, on the LEFT in LTR */
+/* Atmospheric corner glows â€” aligned with the header icon: on the RIGHT in RTL, on the LEFT in LTR */
 .card::before {
   content: '';
   position: absolute;
@@ -2555,10 +2566,10 @@ html:not([dir="rtl"]) #tabbar button.start {
 }
 
 /* NOTE on every backdrop-filter pair in this file: the -webkit- line comes first and the
-   standard property last, which is the order a prefixed/standard pair wants — whichever is
+   standard property last, which is the order a prefixed/standard pair wants â€” whichever is
    written last wins in the cascade, and that should be the standard name.
 
-   Where backdrop-filter is genuinely unsupported there is no glass either — only the alpha,
+   Where backdrop-filter is genuinely unsupported there is no glass either â€” only the alpha,
    and the page shows through unblurred, which is the worst of both. Older Android WebViews
    never had it, and "reduce transparency" accessibility settings drop it. Those surfaces go
    fully opaque instead. Keep this in sync with the rules above. */
@@ -2912,7 +2923,7 @@ html:not([dir="rtl"]) #tabbar button.start {
   visibility: hidden
 }
 
-/* favourite marker (issue #6): a small yellow star glued to the exercise name — distinct from
+/* favourite marker (issue #6): a small yellow star glued to the exercise name â€” distinct from
    the accent "chosen" tag at the row's end, which means "already in a routine or the log" */
 .fav-star {
   color: var(--yellow);
@@ -2947,7 +2958,7 @@ html:not([dir="rtl"]) #tabbar button.start {
 }
 
 /* Exercise cards (S.exerciseView 'cards', ExerciseViewToggle): the Library, the picker and the
-   muscle explorer as a grid of pictures with the name underneath — two across on a phone, more
+   muscle explorer as a grid of pictures with the name underneath â€” two across on a phone, more
    as the page or sheet widens. The id-prefixed selectors outrank the desktop rules further down
    that make every #app list two columns and every sheet list one. The catalogue pictures are
    180px, which is why a card stays near that size instead of filling a phone's width. */
@@ -3266,7 +3277,7 @@ html:not([dir="rtl"]) #tabbar button.start {
 
 /* The chip hit-area (.chip::before, inset:-6px) must not poke out of the strip vertically:
    overflow-x:auto makes overflow-y auto as well, and that 6px of positioned overflow gave
-   the 32px row a 36px scroll height — a diagonal swipe, wheel or drag then scrolled the
+   the 32px row a 36px scroll height â€” a diagonal swipe, wheel or drag then scrolled the
    whole row up by 4px and left it there. Vertical slop is clipped by the strip anyway. */
 .chips .chip::before {
   top: 0;
@@ -3597,7 +3608,7 @@ textarea.input {
   user-select: none;
 }
 
-/* The × that empties the search (Library and the exercise picker), the same round button as
+/* The Ã— that empties the search (Library and the exercise picker), the same round button as
    SearchField's, at the end of the field; the count moves in beside it while both show. */
 .search .clear {
   position: absolute;
@@ -3816,8 +3827,8 @@ html:lang(ar) .seg-sel {
 }
 
 /* sitting in a list row: shrink to content instead of filling the row. The control never
-   shrinks below its labels, so a row whose title and control do not both fit — most translated
-   packs at 390px: "Übungs-Animationen" against "Voll · Klein · Aus" — wraps the control onto its
+   shrinks below its labels, so a row whose title and control do not both fit â€” most translated
+   packs at 390px: "Ãœbungs-Animationen" against "Voll Â· Klein Â· Aus" â€” wraps the control onto its
    own line under the title instead of painting it over the title. */
 .seg-inline {
   flex: none;
@@ -3902,10 +3913,10 @@ html:lang(ar) .seg-sel {
 }
 
 /* A date or time field is as wide as the browser draws it and will not give way, and neither will
-   the title beside it once that is down to its longest word: the Polish "Godzina rozpoczęcia" plus
+   the title beside it once that is down to its longest word: the Polish "Godzina rozpoczÄ™cia" plus
    the clock leaves a 320px row 17px short, and the field then hangs over the edge of the card with
    its picker icon. Such a row wraps the field onto a line of its own under the title instead, still
-   flush right — the same way a row carrying an inline segmented control does. */
+   flush right â€” the same way a row carrying an inline segmented control does. */
 .lrow:has(.timef) {
   flex-wrap: wrap
 }
@@ -4262,8 +4273,8 @@ html:lang(ar) .seg-sel {
   }
 
   /* The muscle, equipment and best chips restate what the exercise's own name already says
-     ("سیم‌کش" / cable under a cable exercise), and on a phone the strip of three pushed the first
-     set row off the card. The tags that change what you do — cardio, per side, replaced, added —
+     ("Ø³ÛŒÙ…â€ŒÚ©Ø´" / cable under a cable exercise), and on a phone the strip of three pushed the first
+     set row off the card. The tags that change what you do â€” cardio, per side, replaced, added â€”
      stay. */
   .ex-tags> :is(.ex-tg-tag, .ex-eq-tag, .ex-best-tag) {
     display: none
@@ -4339,7 +4350,7 @@ html:lang(ar) .seg-sel {
   font-size: 13px
 }
 
-/* superset: both exercises are on screen together, so the animations have to give way —
+/* superset: both exercises are on screen together, so the animations have to give way â€”
    at 180px you had to scroll a full screen between two exercises done back-to-back */
 .exmedia.compact img {
   height: 120px
@@ -5224,10 +5235,10 @@ html:lang(ar) .seg-sel {
 }
 
 /* The number outranks the buttons in every set row, not only the ones with an effort column
-   that #235 covered: a 320 px phone left 0–6 px for the reps number and showed 102.5 as "102",
+   that #235 covered: a 320 px phone left 0â€“6 px for the reps number and showed 102.5 as "102",
    and the cardio row's 10.5 km/h read "10" at 368 px (QA C2, C21, C24). The field reserves the
-   widest value it shows at its font — "227.5" kg, "100" reps or "10.5" km/h (`--num`, incl.
-   the field's 4 px padding and 2 px against font rounding) — and the two buttons give up width
+   widest value it shows at its font â€” "227.5" kg, "100" reps or "10.5" km/h (`--num`, incl.
+   the field's 4 px padding and 2 px against font rounding) â€” and the two buttons give up width
    first, down to an 18 px floor, before anything is clipped. The cell itself is never narrower
    than number + two floors, so the row's flex hands a starving cell width from the others
    instead of clipping its buttons. */
@@ -5263,7 +5274,7 @@ html:lang(ar) .seg-sel {
   min-width: calc(var(--num) + 2*var(--btn-floor))
 }
 
-/* no buttons (Workout controls → steppers off): the number alone is the floor. The header
+/* no buttons (Workout controls â†’ steppers off): the number alone is the floor. The header
    carries the same `plain` so its columns freeze where the cells do. */
 .setrow .stp.plain,
 .sethead.plain .w-sp,
@@ -5279,7 +5290,7 @@ html:lang(ar) .seg-sel {
 /* A timed hold logs the seconds in the first column and the load in the second, so the two
    columns swap roles: the load carries "227.5" and needs the wider reserve and the bigger share,
    the seconds column "120". Without the swap the load input was 35 px for a 41.7 px "102.5" at
-   368 and 412 px — "102.5 kg" read "102.!" — while the seconds column sat on 67 px for "120". */
+   368 and 412 px â€” "102.5 kg" read "102.!" â€” while the seconds column sat on 67 px for "120". */
 .setrow.timed .stp.w,
 .sethead.timed .w-sp {
   flex: 1;
@@ -5298,7 +5309,7 @@ html:lang(ar) .seg-sel {
    inside `.stp`, so the stepper's 32px fixed button width (which wrapped "RIR") never applies. */
 /* flex-basis:0 so the button's width comes from its flex share, not its text, and the column
    never jumps between an empty "RIR" and a logged "2". The unrated state uses `.is-empty`, not
-   the generic `.empty` (which is a full-page empty-state with 44px padding — sharing that name
+   the generic `.empty` (which is a full-page empty-state with 44px padding â€” sharing that name
    inflated the cell to ~90px). */
 .setrow .effcell,
 .sethead .eff-sp {
@@ -5306,8 +5317,8 @@ html:lang(ar) .seg-sel {
   min-width: 0
 }
 
-/* The whole effort column — empty cell, logged cell and header label alike, so the row does not
-   jump when a rating is added and the label does not drift — never goes below what the logged
+/* The whole effort column â€” empty cell, logged cell and header label alike, so the row does not
+   jump when a rating is added and the label does not drift â€” never goes below what the logged
    stepper needs at its floor: 28 px value + two 16 px buttons + the 1.5 px borders. The row's
    flex hands the difference back to weight and reps, whose own buttons shrink for it. */
 .setrow .effcell,
@@ -5347,9 +5358,9 @@ html:lang(ar) .seg-sel {
   letter-spacing: .02em
 }
 
-/* a logged rating becomes a −/value/+ stepper, tinted by its effort band: the band colour
+/* a logged rating becomes a âˆ’/value/+ stepper, tinted by its effort band: the band colour
    fills the cell at low opacity (set inline via color-mix), borders it, and colours the value.
-   the +/− buttons step 0.5 on the profile's scale; the value opens the picker. it carries the
+   the +/âˆ’ buttons step 0.5 on the profile's scale; the value opens the picker. it carries the
    same column flex as the plain .effcell so the row does not jump when a rating is added. */
 .setrow .effcell-stp,
 .setrow.eff3 .effcell-stp {
@@ -5374,7 +5385,7 @@ html:lang(ar) .seg-sel {
 }
 
 /* the value is the tap target for the picker, so it keeps a 28 px finger's width for "8.5" and
-   the −/+ shrink first — on a 368 px phone it had collapsed to 4 px under its own digits, and a
+   the âˆ’/+ shrink first â€” on a 368 px phone it had collapsed to 4 px under its own digits, and a
    tap on the number stepped the rating instead of opening the picker (QA C22) */
 .effcell-stp .val {
   flex: 1;
@@ -5456,7 +5467,7 @@ html:lang(ar) .seg-sel {
 }
 
 /* effort quick picker sheet: colour-coded preset buttons, hardest (purple) first */
-/* effort picker: the ⋯-menu list with the value in the icon square, tinted per band; the
+/* effort picker: the â‹¯-menu list with the value in the icon square, tinted per band; the
    exact-value row carries the same stepper as the logged cell in the set row. */
 .effpick.menu-list .menu-item .effpick-n {
   background: var(--bc);
@@ -5729,7 +5740,7 @@ html:lang(ar) .seg-sel {
 
 /* one-sided (unilateral) sets (issue #60): the set number sits beside a two-row L/R stack, each
    side its own weight/reps/effort + done tick. The two inner rows reuse .setrow so their columns
-   line up with the header exactly like a straight set — only the leading .n circle is replaced by
+   line up with the header exactly like a straight set â€” only the leading .n circle is replaced by
    a small L/R badge of the same width. */
 .setrow-side {
   display: flex;
@@ -5761,7 +5772,7 @@ html:lang(ar) .seg-sel {
 }
 
 /* inner side rows: no leading number circle (the badge takes its place), no top hairline between
-   the two sides of the same set — they read as one unit. */
+   the two sides of the same set â€” they read as one unit. */
 .setrow-side .setrow.side {
   padding: 4px 0
 }
@@ -5807,7 +5818,7 @@ html:lang(ar) .seg-sel {
 }
 
 /* The header is laid out like a straight row, but in front of an L/R row's weight cell sit the
-   set number, its gap AND the side badge, so over per-side rows the labels stood 17–23 px left
+   set number, its gap AND the side badge, so over per-side rows the labels stood 17â€“23 px left
    of their cells (QA C5). `.per-side` (set by Workout.jsx) widens the number slot by the badge
    and takes the badge's gap as its own, so header and rows share one column track; with an
    effort column it also mirrors the side rows' own shares (reps 1.4, effort .6). */
@@ -5844,7 +5855,7 @@ html:lang(ar) .seg-sel {
     gap: 5px
   }
 
-  /* and on every L/R row, with or without an effort column — the default profile (no effort,
+  /* and on every L/R row, with or without an effort column â€” the default profile (no effort,
      buttons on) lost the per-side reps number the same way at 320 and 368 px (QA C2, C3) */
   .setrow-side .setrow.side {
     gap: 4px
@@ -5883,17 +5894,17 @@ html:lang(ar) .seg-sel {
   }
 }
 
-/* The effort column steps down twice on the way to a narrow screen, not once. Its −/+ are gone
+/* The effort column steps down twice on the way to a narrow screen, not once. Its âˆ’/+ are gone
    below 360 px (see the 359 px query), and from 366 px an L/R row carries them at full size in a
-   sets card two insets deep — in a list unit, or in a superset card. In between it could do
+   sets card two insets deep â€” in a list unit, or in a superset card. In between it could do
    neither: the 64 px the pill needs for a 28 px value and two 16 px button floors left the row
-   6, 5, 4, 3, 2 and 1 px wider than its card's content box at 360–365 px, so its done tick sat
-   in the card's side padding. The −/+ give way there too, to a 12 px floor — they are what the
-   cell sheds first, a pixel further down they go altogether — and the row keeps everything that
+   6, 5, 4, 3, 2 and 1 px wider than its card's content box at 360â€“365 px, so its done tick sat
+   in the card's side padding. The âˆ’/+ give way there too, to a 12 px floor â€” they are what the
+   cell sheds first, a pixel further down they go altogether â€” and the row keeps everything that
    carries meaning: the rating stays a 28 px tap target, the weight and reps columns keep their
    numbers, their buttons and their floors, and the header keeps its single line ("WEIGHT (KG)"
    has 1.5 px to spare in a 77 px column and would wrap if the weight column paid instead).
-   An L/R row in a superset in the list view has no −/+ to shrink below 430 px; the rule for it
+   An L/R row in a superset in the list view has no âˆ’/+ to shrink below 430 px; the rule for it
    below is more specific and keeps the cell at 34 px. */
 @media (min-width:360px) and (max-width:365px) {
 
@@ -5910,10 +5921,10 @@ html:lang(ar) .seg-sel {
 }
 
 /* An L/R row with an effort column inside a superset in the list view sits behind three insets
-   (unit, superset card, sets card). It used to drop the RIR −/+ here and hand the width to an
-   oversized weight cell — but the rating is the field you reach for most on a unilateral set, so
-   it keeps the same −/+ stepper a normal row has, just shrunk, and the weight cell pays for it
-   instead. The effort cell reserves its 28 px value plus two 12 px button floors (≈54 px); the
+   (unit, superset card, sets card). It used to drop the RIR âˆ’/+ here and hand the width to an
+   oversized weight cell â€” but the rating is the field you reach for most on a unilateral set, so
+   it keeps the same âˆ’/+ stepper a normal row has, just shrunk, and the weight cell pays for it
+   instead. The effort cell reserves its 28 px value plus two 12 px button floors (â‰ˆ54 px); the
    weight column gives up the matching width (a per-side weight is one limb's load, so its 48 px
    reserve was generous), so the row's total is unchanged and everything still fits at 412 px. */
 @media (max-width:429px) {
@@ -5948,7 +5959,7 @@ html:lang(ar) .seg-sel {
 
 /* Below 360 px a row with an effort column cannot hold three numbers and six buttons: with the
    set number, tick and gaps gone a card leaves ~178 px, and 102.5 / 12 / 8.5 at their floors need
-   ~197. The effort −/+ give way there on every row — the value stays (26 px for "8.5" plus the
+   ~197. The effort âˆ’/+ give way there on every row â€” the value stays (26 px for "8.5" plus the
    border), still opens the picker on tap, and the picker's exact row steps in halves as before;
    weight and reps keep their buttons. */
 @media (max-width:359px) {
@@ -5973,8 +5984,8 @@ html:lang(ar) .seg-sel {
   }
 
   /* an L/R row with an effort column is still over by 14 px in a card at 320 px (badge 20, 77 + 66 +
-     29 for the three cells, tick 30, four gaps): one notch further there — 16 px button floors
-     and a 13 px number — and it fits with two pixels to spare. Not with the buttons off (`plain`),
+     29 for the three cells, tick 30, four gaps): one notch further there â€” 16 px button floors
+     and a 13 px number â€” and it fits with two pixels to spare. Not with the buttons off (`plain`),
      where the number alone is the floor. */
   .setrow-side .setrow.side.eff3 .stp.w:not(.plain),
   .setrow-side .setrow.side.eff3 .stp.r:not(.plain),
@@ -6042,7 +6053,7 @@ html:lang(ar) .seg-sel {
 }
 
 /* Under an L/R row the set number already sits outside the .side-rows box, so the indent that
-   tucks a straight row's drops under its number would be paid twice — at 320 px both number
+   tucks a straight row's drops under its number would be paid twice â€” at 320 px both number
    fields of a per-side drop collapsed to 0 px (QA C3). The label starts under the badge instead. */
 .setrow-side .side-rows .subrow {
   padding-inline-start: 0
@@ -6090,7 +6101,7 @@ html:lang(ar) .seg-sel {
   flex: none
 }
 
-/* label 46, two minis at their floors 70 + 60, the ✕ and three gaps: 252 px with the indent — the
+/* label 46, two minis at their floors 70 + 60, the âœ• and three gaps: 252 px with the indent â€” the
    whole row at 320 px. The label starts under the number circle's inner edge there instead. */
 @media (max-width:359px) {
 
@@ -6313,7 +6324,7 @@ html:lang(ar) .seg-sel {
   font-size: 14px;
 }
 
-/* The line with its own dismiss at the end: the line keeps the room and the × stays a bare glyph,
+/* The line with its own dismiss at the end: the line keeps the room and the Ã— stays a bare glyph,
    so the pair still reads as one quiet note instead of two boxes competing with the sets below. */
 .progline-row {
   gap: 4px;
@@ -6423,7 +6434,7 @@ html:lang(ar) .seg-sel {
   background: color-mix(in srgb, var(--orange) 14%, transparent)
 }
 
-/* start a timed set (issue #16) — sits where you'd otherwise reach for the checkbox */
+/* start a timed set (issue #16) â€” sits where you'd otherwise reach for the checkbox */
 .setrow .setgo {
   width: 30px;
   height: 30px;
@@ -6469,7 +6480,7 @@ html:lang(ar) .seg-sel {
 
 /* The double-progression row holds four (Step / Reps from / Reps up to / Deload 1RM). Each stepper
    already spends 64px on its two buttons, so four abreast left the input 1px at 320 and 13px at
-   368 — "1.25" showed as "1.2", "90" as "9(". Below 480px the row wraps into two pairs instead;
+   368 â€” "1.25" showed as "1.2", "90" as "9(". Below 480px the row wraps into two pairs instead;
    from there up four abreast still leaves the input 40px or more. The basis is half the row minus
    half the gap, so each line takes exactly two. */
 @media (max-width:479px) {
@@ -6659,7 +6670,7 @@ html:lang(ar) .seg-sel {
 }
 
 /* Hidden copies of both labels, at their natural width, that RestTimer measures to decide
-   whether Skip shows its label or only its icon (skip-forward, or × once Ready). */
+   whether Skip shows its label or only its icon (skip-forward, or Ã— once Ready). */
 #timer .acts .skip {
   position: relative
 }
@@ -6691,7 +6702,7 @@ html:lang(ar) .seg-sel {
   opacity: .5
 }
 
-/* work timer (issue #16): the same bar doing the opposite job — outlined and tinted so a
+/* work timer (issue #16): the same bar doing the opposite job â€” outlined and tinted so a
    glance tells "you are holding this" apart from "you are recovering". */
 #timer.working {
   box-shadow: inset 0 0 0 var(--hair) var(--acc), 0 12px 34px -8px rgba(0, 0, 0, .55)
@@ -6959,7 +6970,7 @@ body.no-tabbar.resting.resting-pacer #app {
 
 .sheet:has(.picker-search) {
   bottom: max(var(--picker-keyboard-bottom, 0px), var(--native-kb, 0px));
-  /* with the keyboard up the sheet is capped by the visual viewport — which still starts
+  /* with the keyboard up the sheet is capped by the visual viewport â€” which still starts
      under the notch, hence the inset here too */
   max-height: min(90vh, calc(100dvh - var(--sat) - 8px - var(--native-kb, 0px)), calc(var(--picker-visual-height, 100vh) - var(--sat) - 8px));
 }
@@ -6987,6 +6998,25 @@ body.no-tabbar.resting.resting-pacer #app {
   overflow: hidden;
   padding-top: 6px;
   padding-bottom: max(16px, calc(12px + var(--sab)));
+}
+
+.sheet:has(.goal-setting-sheet) {
+  top: 0;
+  bottom: 0;
+  height: 100vh;
+  height: 100dvh;
+  max-height: 100vh;
+  max-height: 100dvh;
+  border-radius: 0;
+  border-top: none;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.sheet:has(.goal-setting-sheet) .grab {
+  display: none;
 }
 
 @keyframes sheetup {
@@ -7356,7 +7386,7 @@ body.no-tabbar.resting.resting-pacer #app {
   color: var(--label-3);
 }
 
-/* the row a working set usually lands on — the anchor the others are read against */
+/* the row a working set usually lands on â€” the anchor the others are read against */
 .efftbl .r.on {
   background: var(--acc-soft)
 }
@@ -7679,7 +7709,7 @@ body.no-tabbar.resting.resting-pacer #app {
 }
 
 /* left/top are written by LineChart after measuring the label, so it can never be
-   pushed under the `.chart` clip at either edge — hence no offset here. */
+   pushed under the `.chart` clip at either edge â€” hence no offset here. */
 .ctip {
   position: absolute;
   left: 0;
@@ -7939,7 +7969,7 @@ body.no-tabbar.resting.resting-pacer #app {
 
 /* Under ~520px the date, the button and the day's numbers cannot share one line without all
    three wrapping, so the numbers stay beside the date and the action drops to its own
-   centred line — still the middle of the tile, still one glance. */
+   centred line â€” still the middle of the tile, still one glance. */
 @media (max-width: 520px) {
   .hm-inspector {
     grid-template-columns: minmax(0, 1fr) auto;
@@ -8032,7 +8062,7 @@ body.no-tabbar.resting.resting-pacer #app {
 /* --- muscle map --- */
 /* Reuses the .hm-c level ramp above, so one accent scale means one thing app-wide. */
 /* An untrained muscle is derived from the text colour rather than a fixed surface, so
-   the body keeps the same contrast in both themes — pinned to --surface-2 it was all
+   the body keeps the same contrast in both themes â€” pinned to --surface-2 it was all
    but invisible on a white card. */
 .bodymap {
   display: flex;
@@ -8182,7 +8212,7 @@ body.no-tabbar.resting.resting-pacer #app {
   flex: none
 }
 
-/* A headline number inside a card — tile weight without a tile around it, for the pair of
+/* A headline number inside a card â€” tile weight without a tile around it, for the pair of
    readings at the top of the effort card. */
 .stat-v {
   font-size: 26px;
@@ -8498,7 +8528,7 @@ body.no-tabbar.resting #toast {
   pointer-events: none
 }
 
-/* The user's own colour (Settings → Accent color): a rainbow ring until there is one, then filled
+/* The user's own colour (Settings â†’ Accent color): a rainbow ring until there is one, then filled
    with it. The native colour input lies over it, invisible, so the tap lands on the input itself. */
 .swatch-own {
   display: inline-flex;
@@ -8581,7 +8611,7 @@ body.no-tabbar.resting #toast {
   white-space: nowrap
 }
 
-/* A1, A2…: a member's place in the round (#293). */
+/* A1, A2â€¦: a member's place in the round (#293). */
 .ss-pos {
   flex: none;
   min-width: 26px;
@@ -8832,13 +8862,13 @@ body.no-tabbar.resting #toast {
 
 /* A superset nests a card inside the page's own gutter, so its inset is paid twice. On a
    narrow phone that left the weight and reps steppers too tight to show a three-digit
-   number — reported as "the reps textbox becomes too small when superset on mobile". The
+   number â€” reported as "the reps textbox becomes too small when superset on mobile". The
    card only gives up its own padding; the rows inside keep their spacing.
    The give-back runs to 404 px rather than 400, because it may not end before the full insets
    fit: at 401 px they snapped back to 16 + 14 + 14 per side and took 48 px off the row while the
-   screen had gained one, so a plain row with an effort column in a superset in the list view —
-   285 px of cells in a 281 px card — was 4, 3, 2 and 1 px wider than its card's content box at
-   401–404 px and its done tick sat in the card's side padding. 405 px is the width where those
+   screen had gained one, so a plain row with an effort column in a superset in the list view â€”
+   285 px of cells in a 281 px card â€” was 4, 3, 2 and 1 px wider than its card's content box at
+   401â€“404 px and its done tick sat in the card's side padding. 405 px is the width where those
    285 px and the three full insets first add up to the screen, so that is where it ends. */
 @media (max-width:404px) {
   .ss-card {
@@ -8849,7 +8879,7 @@ body.no-tabbar.resting #toast {
      in the list view a third; with an L/R row's set number, badge, two steppers, effort and tick
      it is the line that decides whether the numbers fit. 8 px each, and the superset card inside
      a unit keeps 4 (none below 360), so every set row has the same 256 px at 320 as in a plain
-     card, and 296–304 at 368. */
+     card, and 296â€“304 at 368. */
   .wl-unit .card,
   .ss-card .card {
     padding-inline: 8px
@@ -8867,7 +8897,7 @@ body.no-tabbar.resting #toast {
 }
 
 /* A set list is a section of its exercise, not a second card. Inside a superset it carried its own
-   ring, its own 24px radius and its own corner glow on top of the group's own surface — a panel
+   ring, its own 24px radius and its own corner glow on top of the group's own surface â€” a panel
    floating in a panel, with a green blob behind the column labels. Flat, square and glowless, with
    a hairline above, it reads as belonging to the exercise over it. */
 .ss-card .card {
@@ -8918,7 +8948,7 @@ body.no-tabbar.resting #toast {
 }
 
 /* --- workout list view: every unit stacked, the current one outlined --- */
-/* minmax(0, …): a grid's default `auto` track is at least as wide as its widest content, so a set
+/* minmax(0, â€¦): a grid's default `auto` track is at least as wide as its widest content, so a set
    row whose cells have floors (see .setrow .stp) would widen the whole unit past the screen and
    push the ticks off it. Capped, a row that does not fit overflows its own card instead. */
 .workout-list {
@@ -9781,7 +9811,7 @@ button.wl-summary {
   background: color-mix(in srgb, var(--label) 5%, var(--surface-2));
 }
 
-/* part of the give-back above — one edge for all three insets of a row in the list view */
+/* part of the give-back above â€” one edge for all three insets of a row in the list view */
 @media (max-width:404px) {
   .wl-unit {
     padding: 10px 8px 2px
@@ -9825,7 +9855,7 @@ button.wl-summary {
   letter-spacing: -.012em;
   margin-top: 2px;
   color: var(--label);
-  /* two lines before the ellipsis: "Leg Day — in progress" grows past one line in hu/tr/th/pt-BR */
+  /* two lines before the ellipsis: "Leg Day â€” in progress" grows past one line in hu/tr/th/pt-BR */
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
@@ -10088,7 +10118,7 @@ button.wl-summary {
   color: var(--label);
 }
 
-/* Only where a pointer really hovers — on a phone :hover sticks to the row after the tap.
+/* Only where a pointer really hovers â€” on a phone :hover sticks to the row after the tap.
    Lighter than :active, which goes all the way to --surface-3, so the two stay distinct. */
 @media (hover:hover) {
   .today-row:hover {
@@ -10104,7 +10134,7 @@ button.wl-summary {
   }
 }
 
-/* --------------------------------------------------- desktop (≥1000px) --- */
+/* --------------------------------------------------- desktop (â‰¥1000px) --- */
 .cols {
   display: block
 }
@@ -10241,8 +10271,8 @@ button.wl-summary {
 
 /* ------------------------------------------------------- gym check-in -- */
 /* Mobile-only feature (views/today/CheckIn.jsx): saved membership codes shown as QR, swiped
-   through horizontally. The rail is a scroll-snap track — one card per viewport, no JS
-   carousel — with a trailing "+" card to add another. */
+   through horizontally. The rail is a scroll-snap track â€” one card per viewport, no JS
+   carousel â€” with a trailing "+" card to add another. */
 .ci-rail {
   display: flex;
   gap: 14px;
@@ -10274,7 +10304,7 @@ button.wl-summary {
   transition: transform var(--fast), box-shadow var(--fast), opacity var(--fast);
 }
 
-/* header row: edit — title — trash. The two icon buttons are equal fixed widths so the title,
+/* header row: edit â€” title â€” trash. The two icon buttons are equal fixed widths so the title,
    flexed between them, stays optically centered on the card no matter how long it is. */
 .ci-card-hd {
   display: flex;
@@ -10308,8 +10338,8 @@ button.wl-summary {
   font-variant-numeric: tabular-nums
 }
 
-/* reorder row under a card (only shown with >1 card): ◀ position ▶ to nudge the card one slot
-   along the rail. A plain, reliable control — no drag gesture to fight the horizontal scroll. */
+/* reorder row under a card (only shown with >1 card): â—€ position â–¶ to nudge the card one slot
+   along the rail. A plain, reliable control â€” no drag gesture to fight the horizontal scroll. */
 .ci-reorder {
   display: flex;
   align-items: center;
@@ -10347,7 +10377,7 @@ button.wl-summary {
   transition: opacity var(--fast)
 }
 
-/* the trailing add card — a big + on a dashed outline, same footprint as a real card */
+/* the trailing add card â€” a big + on a dashed outline, same footprint as a real card */
 .ci-add {
   scroll-snap-align: center;
   flex: 0 0 100%;
@@ -10379,7 +10409,7 @@ button.wl-summary {
   font-weight: 500
 }
 
-/* dots under the rail — which card you're on. Purely a hint; the rail itself is the control. */
+/* dots under the rail â€” which card you're on. Purely a hint; the rail itself is the control. */
 .ci-dots {
   display: flex;
   justify-content: center;
@@ -10401,7 +10431,7 @@ button.wl-summary {
 }
 
 /* browser camera sheet (components/CameraScan.jsx): the video fills a portrait plate, a dashed
-   square in the middle says "put the code here" — decoding reads the whole frame regardless. */
+   square in the middle says "put the code here" â€” decoding reads the whole frame regardless. */
 .cam-wrap {
   position: relative;
   width: 100%;
@@ -10467,7 +10497,7 @@ button.wl-summary {
   flex-wrap: wrap
 }
 
-/* Long words (German "Hinzufügen") push the loop's buttons off a 320 px screen; they drop
+/* Long words (German "HinzufÃ¼gen") push the loop's buttons off a 320 px screen; they drop
    to their own line instead and stay on the trailing edge. */
 .plan-sec-h>.plan-sec-acts {
   margin-inline-start: auto
@@ -11138,7 +11168,7 @@ button.wl-summary {
   line-height: 1.6
 }
 
-/* The root rows' previews ("2:00 de descanso · Tarjetas", "Som · Vibração") are two or three facts, and a
+/* The root rows' previews ("2:00 de descanso Â· Tarjetas", "Som Â· VibraÃ§Ã£o") are two or three facts, and a
    one-line ellipsis cut all but the first. They wrap instead, up to three lines, and never below
    their longest word (min-content, since overflow:hidden would make auto mean 0). On the narrowest phones there is no room beside
    the title at all, so the preview moves under it, like a subtitle. */
@@ -11351,7 +11381,7 @@ button.wl-summary {
 }
 
 /* Switch: the knob rests at inline-start (the right, in RTL), so "on" travels the other
-   way — the physical +20px would push it out of the track. */
+   way â€” the physical +20px would push it out of the track. */
 [dir="rtl"] .sw.on .knob {
   transform: translateX(-20px)
 }
@@ -12061,8 +12091,7 @@ button.wl-summary {
   font-weight: 500;
   line-height: 1.4;
   color: var(--label-3);
-  margin-top: 4px;
-  direction: ltr;
+  margin-top: 3px;
   text-align: start;
 }
 
@@ -12254,20 +12283,585 @@ button.wl-summary {
 .exdetail-tools {
   margin-block: 16px;
   border: 1px solid var(--border-hairline);
-  border-radius: 14px;
+  border-radius: 16px;
   background: var(--surface-2);
+  overflow: hidden;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
-.exdetail-tools > summary {
-  padding: 12px;
-  border-radius: inherit;
-  font-size: 13px;
-  font-weight: 600;
+.exdetail-tools[open] {
+  border-color: color-mix(in srgb, var(--acc) 28%, var(--border-hairline));
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04);
+}
+
+.exdetail-tools > summary.exdetail-tools-summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 12px 14px;
   cursor: pointer;
+  user-select: none;
+  transition: background-color 0.16s ease;
+}
+
+.exdetail-tools > summary.exdetail-tools-summary::-webkit-details-marker {
+  display: none;
+}
+
+.exdetail-tools > summary.exdetail-tools-summary:hover {
+  background: color-mix(in srgb, var(--acc) 4%, transparent);
+}
+
+.exdetail-tools > summary.exdetail-tools-summary:focus-visible {
+  outline: 2px solid var(--acc);
+  outline-offset: -2px;
+  border-radius: 16px;
+}
+
+.exdetail-tools-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 11px;
+  background: color-mix(in srgb, var(--acc) 12%, var(--surface-3));
+  color: var(--acc);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.exdetail-tools-heading {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.exdetail-tools-title {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--label);
+  line-height: 1.25;
+}
+
+.exdetail-tools-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.exdetail-tools-chip {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--label-2);
+  background: var(--surface-3);
+  border: 1px solid var(--border-hairline);
+  padding: 2px 7px;
+  border-radius: 999px;
+  line-height: 1.35;
+  font-variant-numeric: tabular-nums;
+}
+
+.exdetail-tools-chevron {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--label-3);
+  flex-shrink: 0;
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.16s ease, color 0.16s ease;
+}
+
+.exdetail-tools[open] > summary .exdetail-tools-chevron {
+  transform: rotate(180deg);
+  background: color-mix(in srgb, var(--acc) 12%, transparent);
+  color: var(--acc);
+}
+
+.exdetail-tools::details-content {
+  interpolate-size: allow-keywords;
+  overflow: clip;
+  contain: layout;
+}
+
+.exdetail-tools:not([open])::details-content {
+  block-size: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .exdetail-tools::details-content {
+    transition: block-size 0.26s ease, content-visibility 0.26s ease;
+    transition-behavior: allow-discrete;
+  }
 }
 
 .exdetail-tools-content {
-  padding: 0 12px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 10px 12px 12px;
+  border-top: 1px solid var(--border-hairline);
+}
+
+.exdetail-tool-card {
+  background: var(--surface-1, var(--bg));
+  border: 1px solid var(--border-hairline);
+  border-radius: 13px;
+  padding: 12px;
+}
+
+.exdetail-tool-card-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.exdetail-tool-card-ico {
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  background: var(--surface-3);
+  color: var(--label-2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.exdetail-tool-card-title {
+  margin: 0;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--label);
+  flex: 1;
+}
+
+.exdetail-tool-badge {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--label-3);
+  background: var(--surface-2);
+  border: 1px solid var(--border-hairline);
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-variant-numeric: tabular-nums;
+}
+
+.exdetail-tool-badge.on {
+  color: var(--acc);
+  background: color-mix(in srgb, var(--acc) 10%, var(--surface-2));
+  border-color: color-mix(in srgb, var(--acc) 24%, transparent);
+}
+
+.exdetail-tool-card .small.dim:last-child {
+  margin-bottom: 0 !important;
+}
+
+.exdetail-onerm-log {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  margin-bottom: 10px;
+  border-radius: 10px;
+  border: 1px solid color-mix(in srgb, var(--yellow) 26%, var(--border-hairline));
+  background: color-mix(in srgb, var(--yellow) 7%, var(--surface-2));
+  color: var(--label-2);
+  font-size: 12px;
+  text-align: start;
+  cursor: pointer;
+  transition: transform 0.14s ease, border-color 0.16s ease;
+}
+
+.exdetail-onerm-log:active {
+  transform: scale(0.99);
+}
+
+.exdetail-onerm-log-icon {
+  color: var(--yellow);
+  display: inline-flex;
+  flex-shrink: 0;
+}
+
+.exdetail-onerm-log-text {
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+}
+
+.exdetail-onerm-result {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--acc) 8%, var(--surface-2));
+  border: 1px solid color-mix(in srgb, var(--acc) 20%, var(--border-hairline));
+  margin-bottom: 10px;
+}
+
+.exdetail-onerm-result-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.exdetail-onerm-result-label {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--label);
+}
+
+.exdetail-onerm-result-formula {
+  font-size: 11px;
+  color: var(--label-3);
+}
+
+.exdetail-onerm-result-val {
+  font-size: 21px;
+  font-weight: 900;
+  color: var(--acc);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.exdetail-onerm-zones {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.exdetail-onerm-zone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 7px 6px;
+  border-radius: 10px;
+  background: var(--surface-2);
+  border: 1px solid var(--border-hairline);
+  text-align: center;
+}
+
+.exdetail-onerm-zone-pct {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--acc);
+}
+
+.exdetail-onerm-zone-load {
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--label);
+  font-variant-numeric: tabular-nums;
+}
+
+.exdetail-onerm-zone-sub {
+  font-size: 10px;
+  color: var(--label-3);
+  line-height: 1.25;
+}
+
+.exdetail-onerm-hint {
+  line-height: 1.45;
+}
+
+/* Inline Exercise History Section (above Similar Exercises) */
+.exdetail-history-section {
+  margin-top: 20px;
+  margin-bottom: 8px;
+}
+
+.exdetail-history-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.exdetail-history-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+
+.exdetail-history-icon {
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--blue, var(--acc)) 12%, var(--surface-2));
+  color: var(--blue, var(--acc));
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.exdetail-history-title {
+  margin: 0 !important;
+}
+
+.exdetail-history-count {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--label-3);
+  background: var(--surface-2);
+  border: 1px solid var(--border-hairline);
+  padding: 2px 8px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.exdetail-history-all-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 4px 8px;
+  border-radius: 8px;
+  border: none;
+  background: transparent;
+  color: var(--acc);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.16s ease;
+}
+
+.exdetail-history-all-btn:hover {
+  background: color-mix(in srgb, var(--acc) 10%, transparent);
+}
+
+.exdetail-history-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 10px;
+  padding: 18px 16px;
+  border-radius: 16px;
+  background: var(--surface-2);
+  border: 1px dashed var(--border-hairline);
+}
+
+.exdetail-history-empty-ico {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--surface-3);
+  color: var(--label-3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.exdetail-history-empty-body {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-width: 300px;
+}
+
+.exdetail-history-empty-title {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--label);
+}
+
+.exdetail-history-empty-sub {
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--label-3);
+}
+
+.exdetail-history-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 12px;
+  border-radius: 16px;
+  background: var(--surface-2);
+  border: 1px solid var(--border-hairline);
+}
+
+.exdetail-history-kpis {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.exdetail-history-kpi {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 9px 10px;
+  border-radius: 12px;
+  background: var(--surface-1, var(--bg));
+  border: 1px solid var(--border-hairline);
+  min-width: 0;
+}
+
+.exdetail-history-kpi-label {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--label-3);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.exdetail-kpi-trophy {
+  color: var(--yellow);
+}
+
+.exdetail-history-kpi-val {
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--label);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.exdetail-history-kpi-val.trend-up {
+  color: var(--green, #10b981);
+}
+
+.exdetail-history-kpi-val.trend-down {
+  color: var(--red, #ef4444);
+}
+
+.exdetail-history-kpi-val.trend-flat {
+  color: var(--label-2);
+}
+
+.exdetail-history-chart-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+  border-radius: 12px;
+  background: var(--surface-1, var(--bg));
+  border: 1px solid var(--border-hairline);
+}
+
+.exdetail-history-seg {
+  margin: 0 !important;
+}
+
+.exdetail-history-chart {
+  width: 100%;
+}
+
+.exdetail-history-sessions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.exdetail-history-row {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 10px 11px;
+  border-radius: 12px;
+  background: var(--surface-1, var(--bg));
+  border: 1px solid var(--border-hairline);
+}
+
+.exdetail-history-row-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.exdetail-history-row-date {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--label);
+}
+
+.exdetail-history-row-val {
+  font-size: 13px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.exdetail-history-sets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.exdetail-set-chip {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--label-2);
+  background: var(--surface-2);
+  border: 1px solid var(--border-hairline);
+  padding: 3px 8px;
+  border-radius: 8px;
+  font-variant-numeric: tabular-nums;
+}
+
+.exdetail-history-row-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  color: var(--label-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.exdetail-history-footer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding-top: 2px;
+}
+
+.exdetail-history-more-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border-hairline);
+  background: var(--surface-1, var(--bg));
+  color: var(--label-2);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.16s ease, border-color 0.16s ease;
+}
+
+.exdetail-history-more-btn:hover {
+  background: var(--surface-3);
+}
+
+.exdetail-history-more-btn.accent {
+  color: var(--acc);
+  border-color: color-mix(in srgb, var(--acc) 26%, var(--border-hairline));
 }
 
 .exdetail-custom-actions {
@@ -12699,7 +13293,7 @@ button.wl-summary {
 }
 
 /* ============================================================================
-   Plan Import Modal (درون‌ریزی هوشمند برنامه تمرینی)
+   Plan Import Modal (Ø¯Ø±ÙˆÙ†â€ŒØ±ÛŒØ²ÛŒ Ù‡ÙˆØ´Ù…Ù†Ø¯ Ø¨Ø±Ù†Ø§Ù…Ù‡ ØªÙ…Ø±ÛŒÙ†ÛŒ)
    ========================================================================== */
 
 .plan-import-overlay {
@@ -13859,7 +14453,7 @@ button.wl-summary {
 }
 
 /* ============================================================================
-   Enhanced Home Page (صفحه اصلی ارتقایافته بیوپاد)
+   Enhanced Home Page (ØµÙØ­Ù‡ Ø§ØµÙ„ÛŒ Ø§Ø±ØªÙ‚Ø§ÛŒØ§ÙØªÙ‡ Ø¨ÛŒÙˆÙ¾Ø§Ø¯)
    ========================================================================== */
 
 /* 1. Readiness & Bio-Status Card */
@@ -17548,7 +18142,7 @@ button.wl-summary {
   .center.workout-finish-center,
   .center:has(.workout-finish-modal) {
     width: min(92vw, 540px);
-    /* a definite height, so the inner 100% resolves and the body — not the clipped card —
+    /* a definite height, so the inner 100% resolves and the body â€” not the clipped card â€”
        carries the scroll. With an auto height the summary ran past the viewport and the
        bottom of a long session was unreachable on desktop. */
     height: min(92dvh, 900px);
@@ -17809,7 +18403,7 @@ button.wl-summary {
   margin: 0 0 8px 0;
   max-width: 100%;
   overflow-wrap: anywhere;
-  /* "روز دوم: زیربغل، پشت، کول، شکم و هوازی" is a normal routine name and used to push the
+  /* "Ø±ÙˆØ² Ø¯ÙˆÙ…: Ø²ÛŒØ±Ø¨ØºÙ„ØŒ Ù¾Ø´ØªØŒ Ú©ÙˆÙ„ØŒ Ø´Ú©Ù… Ùˆ Ù‡ÙˆØ§Ø²ÛŒ" is a normal routine name and used to push the
      date and duration off the first screen on a phone */
   display: -webkit-box;
   -webkit-line-clamp: 2;
@@ -17906,7 +18500,7 @@ button.wl-summary {
   color: var(--label-3);
   font-weight: 500;
   line-height: 1.3;
-  /* the ellipsis cut "۱ ساعت و ۰ دقیقه" and the set breakdown on a 360px phone; two lines
+  /* the ellipsis cut "Û± Ø³Ø§Ø¹Øª Ùˆ Û° Ø¯Ù‚ÛŒÙ‚Ù‡" and the set breakdown on a 360px phone; two lines
      always fit and the grid keeps both tiles in a row the same height */
   display: -webkit-box;
   -webkit-line-clamp: 2;
@@ -18446,7 +19040,7 @@ button.wl-summary {
 }
 
 /* ============================================================================
-   Records & PRs tab (History → پیشرفت و رکوردهای تمرینی)
+   Records & PRs tab (History â†’ Ù¾ÛŒØ´Ø±ÙØª Ùˆ Ø±Ú©ÙˆØ±Ø¯Ù‡Ø§ÛŒ ØªÙ…Ø±ÛŒÙ†ÛŒ)
    Rebuilt on the Ever Health card language: pearl canvas, 24px floating cards
    with hairline borders and an atmospheric corner glow, hero value + muted
    denomination, an insight subcard at the foot of every card. Replaces the raw
@@ -18944,7 +19538,7 @@ button.wl-summary {
 }
 
 /* ============================================================================
-   Smart Exercise Swap in Gym (تعویض هوشمند حرکت در باشگاه)
+   Smart Exercise Swap in Gym (ØªØ¹ÙˆÛŒØ¶ Ù‡ÙˆØ´Ù…Ù†Ø¯ Ø­Ø±Ú©Øª Ø¯Ø± Ø¨Ø§Ø´Ú¯Ø§Ù‡)
    ========================================================================== */
 .smart-swap-panel {
   margin-bottom: 12px;
@@ -19320,7 +19914,7 @@ button.wl-summary {
 }
 
 /* ============================================================================
-   Fasting Planner — Branded Select & Smooth Intrinsic-Size Disclosure
+   Fasting Planner â€” Branded Select & Smooth Intrinsic-Size Disclosure
    ========================================================================== */
 :root {
   interpolate-size: allow-keywords;
@@ -19440,4 +20034,2833 @@ button.wl-summary {
   .fasting-select::picker-icon {
     transition: none !important;
   }
+}
+
+/* Prevent page scroll chaining when a native modal <dialog> is open */
+dialog:modal {
+  overscroll-behavior: contain;
+}
+dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+
+/* Custom exercise form */
+.cex-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.cex-subtitle {
+  margin-top: -8px;
+}
+
+.cex-field,
+.cex-subfield {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.cex-label {
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--label-3);
+}
+
+.cex-chips-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.cex-chips-wrap .chip {
+  margin: 0;
+}
+
+.cex-more-chip {
+  background: transparent;
+  border-style: dashed;
+  color: var(--brand-blue, var(--accent));
+}
+
+.cex-info-note {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 11px;
+  border-radius: 12px;
+  background: var(--surface-2);
+  border: 1px solid var(--border-hairline);
+  font-size: 12.5px;
+  color: var(--label-2);
+}
+
+.cex-adv {
+  border: 1px solid var(--border-hairline);
+  border-radius: 16px;
+  background: var(--surface-2);
+}
+
+.cex-adv-summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 13px 14px;
+  border-radius: inherit;
+  cursor: pointer;
+  user-select: none;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--label-1);
+}
+
+.cex-adv-summary::-webkit-details-marker {
+  display: none;
+}
+
+.cex-adv-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.cex-adv-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: var(--r-pill);
+  background: var(--brand-blue, var(--accent));
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.cex-adv-chev {
+  color: var(--label-3);
+  transition: transform 0.2s ease;
+}
+
+.cex-adv[open] > .cex-adv-summary .cex-adv-chev {
+  transform: rotate(180deg);
+}
+
+.cex-adv::details-content {
+  interpolate-size: allow-keywords;
+  overflow: clip;
+  contain: layout;
+}
+
+.cex-adv:not([open])::details-content {
+  block-size: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .cex-adv::details-content {
+    transition: block-size 0.25s ease, content-visibility 0.25s ease;
+    transition-behavior: allow-discrete;
+  }
+}
+
+.cex-adv-body {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 4px 14px 14px;
+}
+
+.cex-muscle-rows {
+  border: 1px solid var(--border-hairline);
+  border-radius: 14px;
+  background: var(--surface);
+  overflow: hidden;
+}
+
+.cex-textarea {
+  resize: vertical;
+  min-height: 76px;
+  line-height: 1.5;
+}
+
+.cex-param-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.cex-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 2px;
+}
+
+/* CustomMediaField upgraded card & link input */
+.cmf {
+  margin-top: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  border-radius: 16px;
+  background: var(--surface);
+  border: 1px solid var(--border-hairline);
+}
+
+.cmf-dropzone {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 12px;
+  border-radius: 13px;
+  border: 1.5px dashed color-mix(in srgb, var(--brand-blue, var(--blue)) 32%, var(--border-hairline));
+  background: color-mix(in srgb, var(--brand-blue, var(--blue)) 4%, var(--surface-2));
+  transition: border-color var(--fast), background var(--fast);
+}
+
+.cmf-dropzone.disabled {
+  opacity: 0.65;
+  border-style: solid;
+}
+
+.cmf-drop-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  color: var(--brand-blue, var(--blue));
+  background: color-mix(in srgb, var(--brand-blue, var(--blue)) 14%, transparent);
+}
+
+.cmf-drop-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.cmf-drop-title {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--label-1);
+}
+
+.cmf-drop-sub {
+  font-size: 12px;
+  color: var(--label-3);
+  line-height: 1.35;
+  margin-top: 2px;
+}
+
+.cmf-preview {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 10px;
+  border-radius: 13px;
+  background: var(--surface-2);
+  border: 1px solid var(--border-hairline);
+}
+
+.cmf-preview-meta {
+  flex: 1;
+  min-width: 0;
+}
+
+.cmf-preview-title {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--label-1);
+  margin-bottom: 2px;
+}
+
+.cmf-thumb .thumb {
+  width: 52px;
+  height: 52px;
+  border-radius: 10px;
+  border: 1px solid var(--border-hairline);
+}
+
+.cmf-thumb .thumb-x {
+  font-size: 18px;
+}
+
+.cmf-sub {
+  font-size: 12px;
+  color: var(--label-2);
+}
+
+.cmf-note {
+  margin: 0;
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 7px 10px;
+  border-radius: 10px;
+  background: var(--surface-2);
+  line-height: 1.4;
+}
+
+.cmf-note .icn {
+  flex: none;
+  margin-top: 2px;
+}
+
+.cmf-note.warn {
+  color: var(--orange, #f59e0b);
+  background: color-mix(in srgb, var(--orange, #f59e0b) 10%, transparent);
+}
+
+.cmf-link-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-inline: 12px;
+  border-radius: var(--r-subcard);
+  background: var(--surface-input, var(--surface-2));
+  border: 1px solid var(--border-hairline);
+  transition: box-shadow var(--fast), border-color var(--fast);
+}
+
+.cmf-link-wrap:focus-within {
+  box-shadow: 0 0 0 2px var(--brand-blue, #155dfc);
+}
+
+.cmf-link-ico {
+  color: var(--label-3);
+  flex: none;
+}
+
+.cmf-link {
+  margin-top: 0;
+  flex: 1;
+  min-width: 0;
+  border: 0 !important;
+  background: transparent !important;
+  padding: 11px 0 !important;
+  box-shadow: none !important;
+  font-size: 14px;
+}
+
+.cmf-link-open,
+.cmf-link-clear {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  color: var(--label-3);
+  flex: none;
+  transition: background var(--fast), color var(--fast);
+}
+
+.cmf-link-open:hover,
+.cmf-link-clear:hover {
+  background: var(--surface-3);
+  color: var(--label-1);
+}
+
+
+/* ==========================================================================
+   Full-screen Exercise Detail Modal + Back Button + Exercise Settings Sheet
+   ========================================================================== */
+.sheet.exdetail-sheet-full {
+  top: 0;
+  bottom: 0;
+  inset-inline-start: 0;
+  inset-inline-end: 0;
+  width: 100%;
+  max-width: 100%;
+  height: 100dvh;
+  max-height: 100dvh;
+  border-radius: 0;
+  border-top: none;
+  padding-top: max(12px, var(--sat, 0px));
+  padding-bottom: max(28px, calc(16px + var(--sab, 0px)));
+  box-shadow: none;
+}
+
+.sheet.exdetail-sheet-full > .grab {
+  display: none;
+}
+
+.exdetail-fullscreen {
+  max-width: 640px;
+  margin-inline: auto;
+}
+
+.exdetail-sheet-full .exdetail-header {
+  position: sticky;
+  top: calc(-1 * max(12px, var(--sat, 0px)));
+  z-index: 6;
+  background: var(--surface);
+  padding-block: 8px 10px;
+  margin-bottom: 8px;
+  border-bottom: 1px solid var(--border-hairline);
+}
+
+.exdetail-back-btn {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--surface-2);
+  border: 1px solid var(--border-hairline);
+  color: var(--label);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color 0.16s ease, transform 0.14s ease;
+}
+
+.exdetail-back-btn:hover {
+  background: var(--surface-3);
+}
+
+.exdetail-back-btn:active {
+  transform: scale(0.95);
+}
+
+.exdetail-settings-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 12px 14px;
+  margin-block: 12px 16px;
+  border: 1px solid var(--border-hairline);
+  border-radius: 16px;
+  background: var(--surface-2);
+  color: inherit;
+  text-align: start;
+  cursor: pointer;
+  transition: background-color 0.16s ease, border-color 0.2s ease, transform 0.14s ease;
+}
+
+.exdetail-settings-btn:hover {
+  background: color-mix(in srgb, var(--acc) 4%, var(--surface-2));
+  border-color: color-mix(in srgb, var(--acc) 26%, var(--border-hairline));
+}
+
+.exdetail-settings-btn:active {
+  transform: scale(0.99);
+}
+
+.exset-sheet {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.exset-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border-hairline);
+}
+
+.exset-back-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--surface-2);
+  border: 1px solid var(--border-hairline);
+  color: var(--label);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.exset-header-text {
+  flex: 1;
+  min-width: 0;
+  text-align: center;
+}
+
+.exset-title {
+  margin: 0 !important;
+  font-size: 16px !important;
+  font-weight: 700 !important;
+  color: var(--label);
+}
+
+.exset-sub {
+  font-size: 12px;
+  color: var(--label-3);
+  margin-top: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.exset-stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.exset-stp-btn {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 1px solid var(--border-hairline);
+  background: var(--surface-3);
+  color: var(--label);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform 0.12s ease, background-color 0.16s ease;
+}
+
+.exset-stp-btn:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--acc) 14%, var(--surface-3));
+}
+
+.exset-stp-btn:active:not(:disabled) {
+  transform: scale(0.92);
+}
+
+.exset-stp-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.exset-stp-val {
+  min-width: 52px;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--label);
+  font-variant-numeric: tabular-nums;
+}
+
+
+/* ==========================================================================
+   Reference Card Layout for Tools & Settings + Collapsible History
+   ========================================================================== */
+.exdetail-card-btn {
+  margin-block: 12px;
+  border: 1px solid var(--border-hairline);
+  border-radius: 18px;
+  background: var(--surface-2);
+  overflow: hidden;
+  transition: border-color 0.2s ease, background-color 0.16s ease;
+}
+
+button.exdetail-settings-btn.exdetail-card-btn {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px;
+  margin-block: 12px 16px;
+  color: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+button.exdetail-settings-btn.exdetail-card-btn:hover {
+  background: color-mix(in srgb, var(--surface-3) 55%, var(--surface-2));
+  border-color: color-mix(in srgb, var(--label-3) 35%, var(--border-hairline));
+}
+
+button.exdetail-settings-btn.exdetail-card-btn:active {
+  transform: scale(0.992);
+}
+
+.exdetail-tools.exdetail-card-btn > summary.exdetail-tools-summary {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 12px;
+  padding: 14px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.exdetail-tools.exdetail-card-btn > summary.exdetail-tools-summary::-webkit-details-marker {
+  display: none;
+}
+
+.exdetail-tools.exdetail-card-btn > summary.exdetail-tools-summary:hover {
+  background: color-mix(in srgb, var(--surface-3) 55%, var(--surface-2));
+}
+
+.exdetail-tools.exdetail-card-btn[open] {
+  border-color: color-mix(in srgb, var(--label-3) 35%, var(--border-hairline));
+  box-shadow: none;
+}
+
+.exdetail-card-top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+}
+
+.exdetail-card-ico {
+  width: 24px;
+  height: 24px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--label-2);
+  flex-shrink: 0;
+}
+
+.exdetail-card-title {
+  flex: 1;
+  min-width: 0;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--label);
+  line-height: 1.3;
+}
+
+.exdetail-card-chev {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--label-3);
+  flex-shrink: 0;
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+details[open] > summary .exdetail-card-chev {
+  transform: rotate(180deg);
+}
+
+.exdetail-card-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 10px;
+  width: 100%;
+}
+
+.exdetail-card-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--surface-3) 72%, var(--surface-2));
+  border: 1px solid var(--border-hairline);
+  min-width: 0;
+}
+
+.exdetail-card-tile-label {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--label-3);
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.exdetail-card-tile-val {
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--label);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Collapsible History Section */
+.exdetail-history-details {
+  border: 1px solid var(--border-hairline);
+  border-radius: 18px;
+  background: var(--surface-2);
+  overflow: hidden;
+}
+
+.exdetail-history-summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px;
+  cursor: pointer;
+  user-select: none;
+  transition: background-color 0.16s ease;
+}
+
+.exdetail-history-summary::-webkit-details-marker {
+  display: none;
+}
+
+.exdetail-history-summary:hover {
+  background: color-mix(in srgb, var(--surface-3) 55%, var(--surface-2));
+}
+
+.exdetail-history-details::details-content {
+  interpolate-size: allow-keywords;
+  overflow: clip;
+  contain: layout;
+}
+
+.exdetail-history-details:not([open])::details-content {
+  block-size: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .exdetail-history-details::details-content {
+    transition: block-size 0.26s ease, content-visibility 0.26s ease;
+    transition-behavior: allow-discrete;
+  }
+}
+
+.exdetail-history-body {
+  padding: 0 12px 12px;
+  border-top: 1px solid var(--border-hairline);
+}
+
+.exdetail-history-body > .exdetail-history-card,
+.exdetail-history-body > .exdetail-history-empty {
+  border: none;
+  background: transparent;
+  padding-inline: 0;
+  padding-bottom: 2px;
+}
+
+
+.exdetail-sheet-full .exdetail-header {
+  align-items: center;
+  gap: 10px;
+}
+
+.exdetail-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+
+/* Minimal single-row Training Tools summary matching reference */
+.exdetail-tools.exdetail-card-btn > summary.exdetail-tools-summary.exdetail-tools-minimal {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+}
+
+.exdetail-tools-minimal-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.exdetail-tools-minimal-sub {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--label-3);
+  line-height: 1.35;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-variant-numeric: tabular-nums;
+}
+
+.exdetail-tools-circle-chev {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--surface-3);
+  border: 1px solid var(--border-hairline);
+  color: var(--label-2);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.16s ease, color 0.16s ease;
+}
+
+.exdetail-tools[open] > summary .exdetail-tools-circle-chev {
+  transform: rotate(180deg);
+}
+
+
+/* Full-width sticky header matching app subpage header (--bg + rounded square .iconbtn) */
+.sheet.exdetail-sheet-full {
+  padding: 0 0 max(28px, calc(16px + var(--sab, 0px)));
+  background: var(--bg);
+}
+
+.exdetail-fullscreen {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+}
+
+.exdetail-sheet-full .exdetail-header {
+  position: sticky;
+  top: 0;
+  z-index: 6;
+  width: 100%;
+  background: var(--bg);
+  padding: max(10px, var(--sat, 0px)) 16px 10px;
+  margin-bottom: 0;
+  border-bottom: 1px solid var(--border-hairline);
+  align-items: center;
+  gap: 10px;
+}
+
+.exdetail-sheet-full .exdetail-header.scrolled .exdetail-name {
+  font-size: 18px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.exdetail-body {
+  max-width: 640px;
+  margin-inline: auto;
+  padding: 12px 16px 0;
+}
+
+.exdetail-sheet-full .exdetail-back-btn,
+.exdetail-sheet-full .fav-btn.exdetail-fav-btn {
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  background: var(--surface);
+  border: 1px solid var(--border-hairline);
+}
+
+.exdetail-sheet-full .fav-btn.exdetail-fav-btn.on,
+.exdetail-sheet-full .fav-btn.exdetail-fav-btn.active {
+  background: color-mix(in srgb, var(--yellow) 14%, var(--surface));
+}
+
+
+/* ==========================================================================
+   SettingsRoot: Monochrome Detached Cards & Section Titles (Reference Match)
+   ========================================================================== */
+.settings-root .sect-t {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--label-3);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 0 6px 8px;
+}
+
+.settings-root .sect-b {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  border-radius: 0;
+  overflow: visible;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.settings-root .lrow.sp-root-row {
+  min-height: 58px;
+  padding: 12px 14px;
+  gap: 13px;
+  background: var(--surface);
+  border: 1px solid var(--border-hairline);
+  border-radius: 18px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.02);
+}
+
+.settings-root .lrow.sp-root-row + .lrow.sp-root-row::before {
+  display: none;
+}
+
+.settings-root .lrow.sp-root-row .lrow-i {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: var(--surface-3);
+  color: var(--label-2);
+  font-size: 17px;
+}
+
+.settings-root .lrow.sp-root-row .lrow-t {
+  font-size: 14.5px;
+  font-weight: 650;
+  color: var(--label);
+}
+
+.settings-root .lrow.sp-root-row .lrow-s {
+  font-size: 12px;
+  color: var(--label-3);
+}
+
+.settings-root .lrow.sp-root-row.tap:hover {
+  background: color-mix(in srgb, var(--surface-2) 70%, var(--surface));
+  border-color: color-mix(in srgb, var(--label-3) 32%, var(--border-hairline));
+}
+
+.settings-root .lrow.sp-root-row.tap:active {
+  background: var(--surface-2);
+  transform: scale(0.992);
+}
+
+
+/* Fix vertical centering of .exdetail-name (override .sheet h3 margin-bottom: 14px) and unify .exdetail-fav-btn with .iconbtn theme */
+.sheet.exdetail-sheet-full .exdetail-header-text {
+  min-height: 38px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.sheet.exdetail-sheet-full .exdetail-name {
+  margin: 0;
+}
+
+.sheet.exdetail-sheet-full .fav-btn.exdetail-fav-btn {
+  color: var(--label);
+  background: var(--surface);
+  border: 1px solid var(--border-hairline);
+}
+
+.sheet.exdetail-sheet-full .fav-btn.exdetail-fav-btn:hover {
+  background: var(--surface-3);
+  color: var(--label);
+  transform: none;
+}
+
+.sheet.exdetail-sheet-full .fav-btn.exdetail-fav-btn.on,
+.sheet.exdetail-sheet-full .fav-btn.exdetail-fav-btn.active {
+  background: var(--primary-action, #0a090a);
+  color: var(--on-primary, #ffffff);
+  border-color: transparent;
+}
+
+:root[data-theme="dark"] .sheet.exdetail-sheet-full .fav-btn.exdetail-fav-btn.on,
+:root[data-theme="dark"] .sheet.exdetail-sheet-full .fav-btn.exdetail-fav-btn.active {
+  background: #ffffff;
+  color: #0a090a;
+}
+
+
+/* Match exact standard .iconbtn appearance (surface-3, --card-border, --label) on ExerciseDetail header buttons */
+.sheet.exdetail-sheet-full .exdetail-back-btn,
+.sheet.exdetail-sheet-full .fav-btn.exdetail-fav-btn {
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  background: var(--surface-3);
+  color: var(--label);
+  border: var(--card-border);
+}
+
+.sheet.exdetail-sheet-full .exdetail-back-btn:hover,
+.sheet.exdetail-sheet-full .fav-btn.exdetail-fav-btn:hover {
+  background: var(--surface-2);
+  color: var(--label);
+}
+
+.sheet.exdetail-sheet-full .exdetail-back-btn:active,
+.sheet.exdetail-sheet-full .fav-btn.exdetail-fav-btn:active {
+  background: var(--surface-2);
+  transform: scale(.92);
+}
+
+
+/* ==========================================================================
+   RoutineEdit â€” Ever Health UX polish (cards, controls & bottom action bar)
+   ========================================================================== */
+
+.routine-edit-page {
+  padding-bottom: 24px;
+}
+
+/* Editable routine title inside PageHeader */
+.routine-title-input {
+  width: 100%;
+  font-weight: 800;
+  font-size: 18px;
+  letter-spacing: -.02em;
+  color: var(--label);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  padding: 5px 8px;
+  margin-inline-start: -8px;
+  transition: background var(--fast) var(--ease), border-color var(--fast) var(--ease);
+}
+
+.routine-title-input:hover {
+  background: var(--surface-2);
+}
+
+.routine-title-input:focus-visible {
+  outline: none;
+  background: var(--surface);
+  border-color: color-mix(in srgb, var(--brand-blue) 45%, transparent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand-blue) 14%, transparent);
+}
+
+/* Hero summary strip + primary Start Workout CTA */
+.routine-hero-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.routine-summary-pills {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.routine-summary-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: var(--r-pill);
+  background: var(--surface);
+  border: var(--card-border);
+  box-shadow: 0 2px 8px -2px rgba(0, 0, 0, .04);
+  color: var(--label-2);
+  font-size: 12px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.routine-summary-pill .icn {
+  font-size: 14px;
+  color: var(--label-3);
+}
+
+.routine-summary-pill.is-deload {
+  background: var(--status-medium-bg, #fef3c7);
+  color: var(--status-medium-text, #b45309);
+  border-color: color-mix(in srgb, var(--orange) 22%, transparent);
+}
+
+.routine-summary-pill.is-deload .icn {
+  color: var(--status-medium-text, #b45309);
+}
+
+.routine-start-btn {
+  width: 100%;
+  min-height: 52px;
+  font-size: 16px;
+  font-weight: 800;
+  border-radius: 18px;
+}
+
+.routine-start-btn:disabled {
+  opacity: .45;
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+/* Progression & Deload settings card + insight subcard */
+.routine-prog-card {
+  margin-bottom: 10px;
+}
+
+.routine-prog-card.is-deload > .lrow:first-child {
+  opacity: .56;
+  transition: opacity var(--fast) var(--ease);
+}
+
+.routine-prog-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 14px;
+  margin: 0 0 18px;
+  border-radius: var(--r-subcard);
+  background: var(--surface-2);
+  border: var(--card-border);
+  color: var(--label-2);
+  font-size: 12.5px;
+  line-height: 1.6;
+}
+
+.routine-prog-note-ico {
+  flex: none;
+  margin-top: 2px;
+  font-size: 15px;
+  color: var(--brand-blue);
+}
+
+.routine-prog-note.is-deload {
+  background: color-mix(in srgb, var(--orange) 8%, var(--surface));
+  border-color: color-mix(in srgb, var(--orange) 22%, transparent);
+  color: var(--label);
+}
+
+.routine-prog-note.is-deload .routine-prog-note-ico {
+  color: var(--orange);
+}
+
+/* Missing equipment warning card */
+.routine-warn-card {
+  margin-bottom: 18px;
+  padding: 14px 16px;
+  background: color-mix(in srgb, var(--orange) 7%, var(--surface));
+  border: 1px solid color-mix(in srgb, var(--orange) 28%, transparent);
+  --card-glow-1: rgba(255, 159, 10, .18);
+  --card-glow-2: rgba(255, 159, 10, .05);
+}
+
+.routine-warn-inner {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.routine-warn-text {
+  color: var(--label);
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+/* Exercise section header & Add button */
+.routine-edit-page .routine-ex-h {
+  margin-top: 6px;
+  margin-bottom: 10px;
+  align-items: center;
+  gap: 10px;
+}
+
+.routine-add-btn {
+  flex-shrink: 0;
+  margin-inline-start: auto;
+  background: var(--surface);
+  border: var(--card-border);
+  box-shadow: 0 2px 8px -2px rgba(0, 0, 0, .05);
+  color: var(--label);
+  font-weight: 700;
+}
+
+.routine-add-btn:hover {
+  background: var(--surface-2);
+}
+
+/* Exercise row cards */
+.routine-edit-page .routine-list {
+  gap: 10px;
+}
+
+.routine-edit-page .ss-label-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  margin-block: 10px 6px;
+  margin-inline-start: 2px;
+  border-radius: var(--r-pill);
+  background: color-mix(in srgb, var(--brand-blue) 10%, var(--surface));
+  border: 1px solid color-mix(in srgb, var(--brand-blue) 20%, transparent);
+  color: var(--brand-blue);
+  font-size: 12px;
+  font-weight: 700;
+  min-height: 30px;
+  transition: background var(--fast) var(--ease), transform var(--fast) var(--ease);
+}
+
+.routine-edit-page .ss-label-btn:hover {
+  background: color-mix(in srgb, var(--brand-blue) 16%, var(--surface));
+}
+
+.routine-edit-page .routine-ex-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  padding: 14px;
+  border-radius: var(--r-card);
+  min-height: 78px;
+  gap: 10px;
+  background: var(--surface);
+  border: var(--card-border);
+  box-shadow: var(--card-shadow);
+  transition: background var(--fast) var(--ease), box-shadow var(--fast) var(--ease), border-color var(--fast) var(--ease), transform var(--fast) var(--ease);
+}
+
+.routine-ex-main {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-width: 0;
+}
+
+@media (hover:hover) and (pointer:fine) {
+  .routine-edit-page .routine-ex-card:hover {
+    box-shadow: 0 10px 26px -8px rgba(0, 0, 0, .09), 0 2px 6px -2px rgba(0, 0, 0, .04);
+    border-color: color-mix(in srgb, var(--label) 11%, transparent);
+  }
+}
+
+.routine-edit-page .routine-ex-card.in-ss {
+  background: color-mix(in srgb, var(--brand-blue) 4%, var(--surface));
+  border: 1px solid color-mix(in srgb, var(--brand-blue) 22%, transparent);
+  box-shadow: var(--card-shadow);
+}
+
+.routine-ex-thumb-wrap {
+  position: relative;
+  flex: none;
+  width: 54px;
+  height: 54px;
+}
+
+.routine-edit-page .routine-ex-card .thumb {
+  width: 54px;
+  height: 54px;
+  border-radius: 15px;
+  border: 1px solid var(--border-hairline, rgba(0, 0, 0, .06));
+  background: var(--surface-2);
+}
+
+.routine-ex-badge {
+  position: absolute;
+  top: -5px;
+  inset-inline-start: -5px;
+  min-width: 22px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: 7px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10.5px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  background: var(--surface);
+  color: var(--label-2);
+  border: 1px solid var(--border-hairline, rgba(0, 0, 0, .08));
+  box-shadow: 0 2px 6px rgba(0, 0, 0, .08);
+}
+
+.routine-ex-badge.is-ss {
+  background: var(--brand-blue);
+  color: #ffffff;
+  border-color: transparent;
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--brand-blue) 35%, transparent);
+}
+
+.routine-ex-title-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.routine-edit-page .routine-ex-card .tt {
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--label);
+  line-height: 1.35;
+  letter-spacing: -.01em;
+}
+
+.routine-ex-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  margin-top: 6px;
+}
+
+.routine-edit-page .routine-ex-card .routine-ex-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px;
+  border-radius: var(--r-pill);
+  font-size: 11.5px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.3;
+  margin-top: 0;
+  background: var(--surface-2);
+  color: var(--label-2);
+  border: 1px solid var(--border-hairline, rgba(0, 0, 0, .04));
+}
+
+.routine-edit-page .routine-ex-card .routine-ex-pill.is-volume {
+  background: var(--status-good-bg, #eaf9f1);
+  color: var(--status-good-text, #15803d);
+  border-color: transparent;
+}
+
+.routine-edit-page .routine-ex-card .routine-ex-pill.is-rest .icn {
+  font-size: 11px;
+  color: var(--label-3);
+}
+
+:root[data-theme="dark"] .routine-edit-page .routine-ex-card .routine-ex-pill.is-volume {
+  background: color-mix(in srgb, #22c55e 16%, transparent);
+  color: #86efac;
+}
+
+.routine-ex-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  width: 100%;
+  margin-top: 0;
+  padding: 8px 11px;
+  border-radius: 12px;
+  background: var(--surface-2);
+  border: 1px solid var(--border-hairline, rgba(0, 0, 0, .04));
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.5;
+  color: var(--label-2);
+  text-align: start;
+}
+
+.routine-ex-note-ico {
+  flex: none;
+  margin-top: 3px;
+  font-size: 12px;
+  color: var(--label-3);
+}
+
+.routine-equip-tag {
+  flex: none;
+  color: var(--orange);
+  background: color-mix(in srgb, var(--orange) 12%, transparent);
+  border: 1px solid color-mix(in srgb, var(--orange) 28%, transparent);
+  padding: 3px 6px;
+}
+
+/* Trailing exercise card controls (Link + Move Up/Down) */
+.routine-row-ctrls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+}
+
+.routine-link-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 11px;
+  font-size: 15px;
+  background: var(--surface-2);
+  border: 1px solid transparent;
+  color: var(--label-2);
+  transition: background var(--fast) var(--ease), color var(--fast) var(--ease), transform var(--fast) var(--ease);
+}
+
+.routine-link-btn:hover {
+  background: var(--surface-3);
+  color: var(--label);
+}
+
+.routine-link-btn.on-ss {
+  background: color-mix(in srgb, var(--brand-blue) 14%, transparent);
+  color: var(--brand-blue);
+  border-color: color-mix(in srgb, var(--brand-blue) 28%, transparent);
+}
+
+.routine-move-group {
+  display: inline-flex;
+  align-items: center;
+  background: var(--surface-2);
+  border-radius: 11px;
+  padding: 2px;
+  gap: 2px;
+  border: 1px solid var(--border-hairline, rgba(0, 0, 0, .04));
+}
+
+.routine-move-btn {
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  font-size: 12px;
+  background: transparent;
+  color: var(--label-2);
+}
+
+.routine-move-btn:hover:not(:disabled) {
+  background: var(--surface);
+  color: var(--label);
+}
+
+.routine-move-btn:disabled {
+  opacity: .26;
+  cursor: default;
+}
+
+/* Empty state card */
+.routine-empty-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 28px 20px;
+  border-radius: var(--r-card);
+  background: var(--surface);
+  border: var(--card-border);
+  box-shadow: var(--card-shadow);
+  margin-bottom: 8px;
+}
+
+.routine-empty-text {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--label-2);
+}
+
+/* Superset helper tip directly under exercises */
+.routine-superset-tip {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 12px 4px 16px;
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--label-3);
+}
+
+.routine-superset-tip-ico {
+  flex: none;
+  margin-top: 3px;
+  font-size: 13px;
+}
+
+/* Muscle Coverage Card (Ever Health Standard Card) */
+.routine-muscle-card {
+  margin-top: 16px;
+  margin-bottom: 0;
+  padding: 18px 16px 16px;
+  --card-glow-1: rgba(77, 206, 124, .2);
+  --card-glow-2: rgba(77, 206, 124, .05);
+}
+
+.routine-muscle-head {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.routine-muscle-title-group {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.routine-muscle-heading h2 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--label);
+  line-height: 1.3;
+}
+
+.routine-muscle-count {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 28px;
+  height: 28px;
+  padding: 0 9px;
+  border-radius: var(--r-pill);
+  background: var(--status-good-bg, #eaf9f1);
+  color: var(--status-good-text, #15803d);
+  font-size: 12px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.routine-bodymap-stage {
+  position: relative;
+  z-index: 1;
+  background: var(--surface-2);
+  border-radius: var(--r-subcard);
+  padding: 12px 8px;
+  border: var(--card-border);
+}
+
+.routine-mchips {
+  position: relative;
+  z-index: 1;
+  margin-top: 12px;
+  gap: 6px;
+}
+
+.routine-mchips .mchip.is-primary {
+  background: var(--status-good-bg, #eaf9f1);
+  color: var(--status-good-text, #15803d);
+  border-color: transparent;
+  font-weight: 700;
+}
+
+/* Bottom Footer Actions â€” Structured Utility Row + Isolated Danger Zone */
+.routine-footer-actions {
+  margin-top: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.routine-secondary-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+@media (max-width: 360px) {
+  .routine-secondary-actions {
+    grid-template-columns: 1fr;
+  }
+}
+
+.routine-action-btn {
+  min-height: 50px;
+  padding: 12px 14px;
+  border-radius: var(--r-subcard);
+  background: var(--surface);
+  color: var(--label);
+  border: var(--card-border);
+  box-shadow: var(--card-shadow);
+  font-size: 13.5px;
+  font-weight: 700;
+  gap: 8px;
+}
+
+.routine-action-btn .icn {
+  font-size: 17px;
+  color: var(--label-2);
+}
+
+.routine-action-btn:hover:not(:disabled) {
+  background: var(--surface-2);
+  border-color: color-mix(in srgb, var(--label) 12%, transparent);
+}
+
+.routine-action-btn:disabled {
+  opacity: .42;
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+.routine-danger-zone {
+  padding-top: 14px;
+  border-top: 1px solid var(--sep);
+}
+
+.routine-delete-btn {
+  min-height: 48px;
+  border-radius: var(--r-subcard);
+  font-size: 14px;
+  font-weight: 700;
+  background: var(--status-high-bg, #fee2e2);
+  color: var(--status-high-text, #b91c1c);
+  border: 1px solid color-mix(in srgb, var(--status-high-text, #b91c1c) 14%, transparent);
+}
+
+.routine-delete-btn .icn {
+  font-size: 17px;
+}
+
+.routine-delete-btn:hover {
+  background: color-mix(in srgb, var(--status-high-text, #b91c1c) 14%, var(--status-high-bg, #fee2e2));
+}
+
+:root[data-theme="dark"] .routine-action-btn {
+  background: var(--surface-2);
+}
+
+:root[data-theme="dark"] .routine-delete-btn {
+  background: color-mix(in srgb, #ef4444 16%, transparent);
+  color: #fca5a5;
+  border-color: color-mix(in srgb, #ef4444 26%, transparent);
+}
+
+
+/* ==========================================================================
+   RoutineEdit â€” Color Swatches, Schedule & Group Card
+   ========================================================================== */
+
+/* Color accent dot tint on glyph button */
+.routine-edit-page[data-routine-color="peach"] .routine-glyph-btn { background: #ffedd5; color: #c2410c; }
+.routine-edit-page[data-routine-color="purple"] .routine-glyph-btn { background: #f3e8ff; color: #7c3aed; }
+.routine-edit-page[data-routine-color="mint"] .routine-glyph-btn { background: #dcfce7; color: #15803d; }
+.routine-edit-page[data-routine-color="blue"] .routine-glyph-btn { background: #e0f2fe; color: #0369a1; }
+.routine-edit-page[data-routine-color="amber"] .routine-glyph-btn { background: #fef3c7; color: #b45309; }
+.routine-edit-page[data-routine-color="pink"] .routine-glyph-btn { background: #fce7f3; color: #be185d; }
+
+:root[data-theme="dark"] .routine-edit-page[data-routine-color] .routine-glyph-btn {
+  background: var(--surface-3);
+  color: var(--label);
+}
+
+/* Meta card holding Color swatches + Schedule days + Group row */
+.routine-meta-card {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 16px;
+  margin-bottom: 16px;
+  border-radius: var(--r-card);
+  background: var(--surface);
+  border: var(--card-border);
+  box-shadow: var(--card-shadow);
+}
+
+/* 6 Pastel color swatches */
+.routine-color-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 2px 2px 4px;
+}
+
+.routine-color-dot {
+  position: relative;
+  width: 36px;
+  height: 36px;
+  border-radius: 9999px;
+  background: var(--swatch);
+  border: 2px solid transparent;
+  cursor: pointer;
+  flex: none;
+  transition: transform var(--fast) var(--ease), box-shadow var(--fast) var(--ease);
+}
+
+.routine-color-dot:hover {
+  transform: scale(1.07);
+}
+
+.routine-color-dot:active {
+  transform: scale(.94);
+}
+
+.routine-color-dot.is-selected {
+  box-shadow: 0 0 0 2.5px var(--surface), 0 0 0 4.5px var(--label);
+}
+
+.routine-color-dot:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2.5px var(--surface), 0 0 0 4.5px var(--brand-blue);
+}
+
+/* Schedule 7-day circular toggles */
+.routine-schedule-block {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.routine-meta-label {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--label-3);
+  letter-spacing: .02em;
+  padding-inline-start: 2px;
+}
+
+.routine-days-row {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.routine-day-pill {
+  aspect-ratio: 1 / 1;
+  max-width: 44px;
+  width: 100%;
+  margin: 0 auto;
+  border-radius: 9999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 700;
+  background: var(--surface-2);
+  color: var(--label-2);
+  border: 1px solid var(--border-hairline, rgba(0, 0, 0, .05));
+  cursor: pointer;
+  transition: background var(--fast) var(--ease), color var(--fast) var(--ease), transform var(--fast) var(--ease), box-shadow var(--fast) var(--ease);
+}
+
+.routine-day-pill:hover {
+  background: var(--surface-3);
+  color: var(--label);
+}
+
+.routine-day-pill:active {
+  transform: scale(.92);
+}
+
+.routine-day-pill.is-active {
+  background: var(--primary-action, #0a090a);
+  color: var(--on-primary, #ffffff);
+  border-color: transparent;
+  box-shadow: 0 4px 12px -2px rgba(10, 9, 10, .24);
+}
+
+:root[data-theme="dark"] .routine-day-pill.is-active {
+  background: #ffffff;
+  color: #0a090a;
+  box-shadow: 0 4px 12px -2px rgba(255, 255, 255, .2);
+}
+
+/* Group / Folder selector row */
+.routine-group-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 14px;
+  border-radius: var(--r-subcard);
+  background: var(--surface-2);
+  border: 1px solid var(--border-hairline, rgba(0, 0, 0, .04));
+  color: var(--label);
+  cursor: pointer;
+  transition: background var(--fast) var(--ease), border-color var(--fast) var(--ease);
+}
+
+.routine-group-row:hover {
+  background: var(--surface-3);
+}
+
+.routine-group-row:active {
+  transform: scale(.99);
+}
+
+.routine-group-lead {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.routine-group-ico {
+  width: 30px;
+  height: 30px;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--surface);
+  color: var(--label-2);
+  font-size: 16px;
+  border: var(--card-border);
+}
+
+.routine-group-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--label);
+}
+
+.routine-group-trail {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.routine-group-val {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--label);
+  max-width: 160px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.routine-group-val.is-empty {
+  font-weight: 500;
+  color: var(--label-3);
+}
+
+.routine-group-chev {
+  font-size: 14px;
+  color: var(--label-3);
+}
+
+/* Group picker bottom sheet form */
+.routine-group-form {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.routine-group-form .field {
+  flex: 1;
+  min-width: 0;
+}
+
+/* Exercises header count, estimated duration & subtitle */
+.routine-edit-page .routine-ex-title-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.routine-edit-page .routine-ex-meta {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.routine-edit-page .routine-ex-count {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  border-radius: var(--r-pill);
+  background: var(--surface);
+  border: var(--card-border);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--label-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.routine-edit-page .routine-ex-duration {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px;
+  border-radius: var(--r-pill);
+  background: color-mix(in srgb, var(--brand-blue, #3b82f6) 10%, var(--surface));
+  border: 1px solid color-mix(in srgb, var(--brand-blue, #3b82f6) 20%, transparent);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--brand-blue, #2563eb);
+  font-variant-numeric: tabular-nums;
+}
+
+.routine-edit-page .routine-ex-duration .icn {
+  font-size: 13px;
+  flex-shrink: 0;
+}
+
+.routine-ex-subtitle {
+  margin: -4px 2px 12px;
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: var(--label-2);
+}
+
+
+/* ==========================================================================
+   ExerciseHistory â€” Session Cards (Ever Health Polish)
+   ========================================================================== */
+
+.exhist-list {
+  gap: 10px;
+}
+
+.item.exhist-card {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 10px;
+  padding: 14px 16px;
+  border-radius: var(--r-card);
+  background: var(--surface);
+  border: var(--card-border);
+  box-shadow: var(--card-shadow);
+}
+
+.item.exhist-card.is-pr {
+  background: color-mix(in srgb, var(--yellow) 6%, var(--surface));
+  border-color: color-mix(in srgb, var(--yellow) 28%, transparent);
+}
+
+.exhist-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.exhist-date {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--label);
+}
+
+.exhist-hero-val {
+  flex: none;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 3px;
+  padding: 4px 10px;
+  border-radius: var(--r-pill);
+  background: color-mix(in srgb, var(--brand-blue) 10%, transparent);
+  color: var(--brand-blue);
+  font-size: 14px;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.exhist-hero-unit {
+  font-size: 11px;
+  font-weight: 600;
+  opacity: .85;
+}
+
+.item.exhist-card .ss.exhist-sets-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 0;
+}
+
+.exhist-set-item {
+  display: inline-flex;
+  align-items: center;
+}
+
+.exhist-set-sep {
+  font-size: 0;
+  width: 0;
+  overflow: hidden;
+  user-select: none;
+}
+
+.exhist-set-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 10px;
+  background: var(--surface-2);
+  border: 1px solid var(--border-hairline, rgba(0, 0, 0, .05));
+  color: var(--label);
+  font-size: 12.5px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.exhist-stats {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding-top: 8px;
+  border-top: 1px solid var(--sep);
+}
+
+.exhist-stat-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 9px;
+  border-radius: var(--r-pill);
+  background: var(--surface-2);
+  color: var(--label-2);
+  font-size: 11.5px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.exhist-stat-pill .icn {
+  font-size: 12px;
+  color: var(--label-3);
+}
+
+.exhist-stat-pill.is-e1rm {
+  background: var(--status-good-bg, #eaf9f1);
+  color: var(--status-good-text, #15803d);
+}
+
+.exhist-stat-pill.is-e1rm .icn {
+  color: var(--status-good-text, #15803d);
+}
+
+:root[data-theme="dark"] .exhist-stat-pill.is-e1rm {
+  background: color-mix(in srgb, #22c55e 16%, transparent);
+  color: #86efac;
+}
+
+:root[data-theme="dark"] .exhist-stat-pill.is-e1rm .icn {
+  color: #86efac;
+}
+
+
+/* ==========================================================================
+   WorkoutReportHighlights â€” Ever Health Cards & Sub-Metric Tiles
+   ========================================================================== */
+
+.wd-quick-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+@media (max-width: 480px) {
+  .wd-quick-cards-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.wd-quick-highlight-card {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  text-align: start;
+  background: var(--surface);
+  border: var(--card-border);
+  border-radius: var(--r-card);
+  box-shadow: var(--card-shadow);
+  padding: 16px;
+  cursor: pointer;
+  transition: transform var(--fast) var(--ease), box-shadow var(--fast) var(--ease), border-color var(--fast) var(--ease);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.wd-quick-highlight-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  inset-inline-start: 0;
+  width: 180px;
+  height: 140px;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.wd-card-progression {
+  background: var(--surface);
+  border-color: var(--border-hairline);
+}
+
+.wd-card-muscles {
+  background: var(--surface);
+  border-color: var(--border-hairline);
+}
+
+.wd-card-progression::before {
+  background: radial-gradient(circle 160px at 100% 0%, rgba(21, 93, 252, .12) 0%, transparent 72%);
+}
+
+.wd-card-muscles::before {
+  background: radial-gradient(circle 160px at 100% 0%, rgba(77, 206, 124, .16) 0%, transparent 72%);
+}
+
+[dir="ltr"] .wd-card-progression::before {
+  background: radial-gradient(circle 160px at 0% 0%, rgba(21, 93, 252, .12) 0%, transparent 72%);
+}
+
+[dir="ltr"] .wd-card-muscles::before {
+  background: radial-gradient(circle 160px at 0% 0%, rgba(77, 206, 124, .16) 0%, transparent 72%);
+}
+
+@media (hover:hover) and (pointer:fine) {
+  .wd-quick-highlight-card:hover {
+    box-shadow: 0 8px 24px -6px rgba(0, 0, 0, .08);
+    border-color: color-mix(in srgb, var(--label) 11%, transparent);
+  }
+}
+
+.wd-quick-highlight-card:active {
+  transform: scale(0.98);
+}
+
+.wd-qc-header {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.wd-qc-title-group {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+}
+
+.wd-qc-title {
+  flex: none;
+  font-weight: 800;
+  font-size: 14px;
+  color: var(--label);
+  line-height: 1.3;
+}
+
+.wd-qc-nav {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--surface-2);
+  border: 1px solid var(--border-hairline, rgba(0, 0, 0, .04));
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  color: var(--label-2);
+  transition: background var(--fast) var(--ease), color var(--fast) var(--ease);
+}
+
+.wd-quick-highlight-card:hover .wd-qc-nav {
+  background: var(--surface-3);
+  color: var(--label);
+}
+
+.wd-qc-chev {
+  font-size: 12px;
+}
+
+.wd-qc-stat-row {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(76px, 1fr));
+  gap: 8px;
+}
+
+.wd-qc-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 9px 10px;
+  border-radius: 14px;
+  background: var(--surface-2);
+  border: 1px solid var(--border-hairline, rgba(0, 0, 0, .04));
+}
+
+.wd-qc-stat-val {
+  font-size: 20px;
+  font-weight: 900;
+  line-height: 1.05;
+  font-variant-numeric: tabular-nums;
+}
+
+.wd-qc-stat-val.gold  { color: #d97706; }
+.wd-qc-stat-val.green { color: #15803d; }
+.wd-qc-stat-val.blue  { color: #155dfc; }
+
+:root[data-theme="dark"] .wd-qc-stat-val.gold  { color: #fbbf24; }
+:root[data-theme="dark"] .wd-qc-stat-val.green { color: #4ade80; }
+:root[data-theme="dark"] .wd-qc-stat-val.blue  { color: #60a5fa; }
+
+.wd-qc-stat-lbl {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--label-2);
+  white-space: nowrap;
+}
+
+.wd-qc-tags {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.wd-qc-muscle-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 11px;
+  border-radius: var(--r-pill);
+  font-size: 11.5px;
+  font-weight: 600;
+  background: var(--surface-2);
+  color: var(--label-2);
+  border: 1px solid var(--border-hairline, rgba(0, 0, 0, .04));
+}
+
+.wd-qc-muscle-tag.primary {
+  background: var(--status-good-bg, #eaf9f1);
+  color: var(--status-good-text, #15803d);
+  border-color: transparent;
+  font-weight: 700;
+}
+
+:root[data-theme="dark"] .wd-qc-muscle-tag.primary {
+  background: color-mix(in srgb, #22c55e 16%, transparent);
+  color: #86efac;
+}
+
+.wd-qc-empty {
+  position: relative;
+  z-index: 1;
+  font-size: 12px;
+  color: var(--label-2);
+  margin: 0;
+  font-weight: 500;
+}
+
+
+/* ==========================================================================
+   WorkoutMediaSection & FinishPrCard â€” Ever Health Polish
+   ========================================================================== */
+
+.wmedia,
+.wmedia.workout-recap-media {
+  position: relative;
+  overflow: hidden;
+  background: var(--surface);
+  border: var(--card-border);
+  border-radius: var(--r-card);
+  box-shadow: var(--card-shadow);
+  padding: 18px 16px;
+}
+
+.wmedia::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  inset-inline-start: 0;
+  width: 220px;
+  height: 180px;
+  pointer-events: none;
+  z-index: 0;
+  background: radial-gradient(circle 200px at 100% 0%, rgba(21, 93, 252, .12) 0%, transparent 72%);
+}
+
+[dir="ltr"] .wmedia::before {
+  background: radial-gradient(circle 200px at 0% 0%, rgba(21, 93, 252, .12) 0%, transparent 72%);
+}
+
+.wmedia > * {
+  position: relative;
+  z-index: 1;
+}
+
+.wmedia.wmedia-dragging {
+  border-color: var(--brand-blue);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand-blue) 16%, transparent);
+}
+
+.wmedia-badge-count {
+  background: var(--surface-2);
+  border: 1px solid var(--border-hairline, rgba(0, 0, 0, .05));
+  color: var(--label-2);
+}
+
+.wmedia-badge-count.active {
+  background: color-mix(in srgb, var(--brand-blue) 12%, transparent);
+  color: var(--brand-blue);
+  border-color: color-mix(in srgb, var(--brand-blue) 26%, transparent);
+}
+
+.wmedia .wmedia-add.wmedia-add-empty,
+.workout-recap-media .wmedia-add.wmedia-add-empty {
+  border-radius: var(--r-subcard);
+  border: 1.5px dashed color-mix(in srgb, var(--brand-blue) 28%, var(--sep));
+  background: var(--surface-2);
+  padding: 14px;
+  transition: background var(--fast) var(--ease), border-color var(--fast) var(--ease), transform var(--fast) var(--ease);
+}
+
+.wmedia .wmedia-add.wmedia-add-empty:hover {
+  background: color-mix(in srgb, var(--brand-blue) 5%, var(--surface-2));
+  border-color: color-mix(in srgb, var(--brand-blue) 48%, transparent);
+}
+
+.workout-recap-media .wmedia-empty-zone {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  text-align: start;
+  gap: 12px;
+}
+
+.workout-recap-media .wmedia-empty-info {
+  align-items: flex-start;
+}
+
+/* FinishPrCard â€” Ever Health Trophy Card */
+.workout-recap-card.finish-pr-card {
+  border: var(--card-border);
+  background: var(--surface);
+  box-shadow: var(--card-shadow);
+}
+
+.workout-recap-card.finish-pr-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  inset-inline-start: 0;
+  width: 240px;
+  height: 190px;
+  pointer-events: none;
+  z-index: 0;
+  background: radial-gradient(circle 210px at 100% 0%, rgba(255, 159, 10, .20) 0%, rgba(255, 159, 10, .05) 48%, transparent 74%);
+}
+
+[dir="ltr"] .workout-recap-card.finish-pr-card::before {
+  background: radial-gradient(circle 210px at 0% 0%, rgba(255, 159, 10, .20) 0%, rgba(255, 159, 10, .05) 48%, transparent 74%);
+}
+
+.finish-pr-head {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.finish-pr-lead {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+}
+
+.finish-pr-count-pill {
+  flex: none;
+  padding: 4px 10px;
+  border-radius: var(--r-pill);
+  background: var(--status-medium-bg, #fef3c7);
+  color: var(--status-medium-text, #b45309);
+  font-size: 11.5px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.finish-pr-list {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.finish-pr-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: var(--r-subcard);
+  background: var(--surface-2);
+  border: 1px solid var(--border-hairline, rgba(0, 0, 0, .04));
+}
+
+.finish-pr-name {
+  font-size: 13.5px;
+  font-weight: 800;
+  color: var(--label);
+  min-width: 0;
+  flex: 1;
+}
+
+.finish-pr-trail {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+}
+
+.finish-pr-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 9px;
+  border-radius: var(--r-pill);
+  background: var(--status-medium-bg, #fef3c7);
+  color: var(--status-medium-text, #b45309);
+  font-size: 11px;
+  font-weight: 800;
+  flex: none;
+}
+
+.finish-pr-badge .icn {
+  font-size: 11px;
+}
+
+.finish-pr-badge.e1rm {
+  background: var(--status-good-bg, #eaf9f1);
+  color: var(--status-good-text, #15803d);
+}
+
+.finish-pr-e1rm-val {
+  font-size: 12.5px;
+  font-weight: 800;
+  color: var(--label);
+  font-variant-numeric: tabular-nums;
+}
+
+
+/* ==========================================================================
+   StartChooser â€” Other Routines Cards (Ever Health Polish)
+   ========================================================================== */
+
+.start-routine-card {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  border-radius: var(--r-card);
+  background: var(--surface);
+  border: var(--card-border);
+  box-shadow: var(--card-shadow);
+  text-align: start;
+  transition: box-shadow var(--fast) var(--ease), border-color var(--fast) var(--ease), transform var(--fast) var(--ease);
+}
+
+.start-routine-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  inset-inline-start: 0;
+  width: 210px;
+  height: 160px;
+  pointer-events: none;
+  z-index: 0;
+  background: radial-gradient(circle 190px at 100% 0%, rgba(99, 102, 241, .12) 0%, transparent 72%);
+}
+
+[dir="ltr"] .start-routine-card::before {
+  background: radial-gradient(circle 190px at 0% 0%, rgba(99, 102, 241, .12) 0%, transparent 72%);
+}
+
+.start-routine-card[data-tone="mint"]::before,
+.start-routine-card[data-tone="emerald"]::before {
+  background: radial-gradient(circle 190px at 100% 0%, rgba(77, 206, 124, .16) 0%, transparent 72%);
+}
+
+.start-routine-card[data-tone="blue"]::before,
+.start-routine-card[data-tone="cyan"]::before {
+  background: radial-gradient(circle 190px at 100% 0%, rgba(65, 176, 241, .16) 0%, transparent 72%);
+}
+
+.start-routine-card[data-tone="peach"]::before,
+.start-routine-card[data-tone="amber"]::before {
+  background: radial-gradient(circle 190px at 100% 0%, rgba(255, 159, 10, .16) 0%, transparent 72%);
+}
+
+.start-routine-card[data-tone="purple"]::before {
+  background: radial-gradient(circle 190px at 100% 0%, rgba(139, 92, 246, .16) 0%, transparent 72%);
+}
+
+.start-routine-card[data-tone="pink"]::before {
+  background: radial-gradient(circle 190px at 100% 0%, rgba(236, 72, 153, .14) 0%, transparent 72%);
+}
+
+@media (hover:hover) and (pointer:fine) {
+  .start-routine-card:hover {
+    box-shadow: 0 10px 26px -8px rgba(0, 0, 0, .09), 0 2px 6px -2px rgba(0, 0, 0, .04);
+    border-color: color-mix(in srgb, var(--label) 11%, transparent);
+  }
+}
+
+.start-routine-card > * {
+  position: relative;
+  z-index: 1;
+}
+
+.start-routine-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.start-routine-lead {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+  flex: 1;
+}
+
+.start-routine-head-text {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.start-routine-title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--label);
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.start-routine-group-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  align-self: flex-start;
+  padding: 2px 8px;
+  border-radius: var(--r-pill);
+  background: var(--surface-2);
+  border: 1px solid var(--border-hairline, rgba(0, 0, 0, .05));
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--label-2);
+}
+
+.start-routine-group-pill .icn {
+  font-size: 10px;
+  color: var(--label-3);
+}
+
+.start-routine-cta {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 38px;
+  padding: 0 14px;
+  border-radius: var(--r-pill);
+  background: var(--primary-action, #0a090a);
+  color: var(--on-primary, #ffffff);
+  font-size: 12.5px;
+  font-weight: 800;
+  border: 0;
+  cursor: pointer;
+  box-shadow: 0 4px 12px -2px rgba(10, 9, 10, .2);
+  transition: transform var(--fast) var(--ease), opacity var(--fast) var(--ease);
+}
+
+:root[data-theme="dark"] .start-routine-cta {
+  background: #ffffff;
+  color: #0a090a;
+  box-shadow: 0 4px 12px -2px rgba(255, 255, 255, .18);
+}
+
+.start-routine-cta .icn {
+  font-size: 11px;
+}
+
+.start-routine-cta:hover {
+  opacity: .92;
+}
+
+.start-routine-cta:active {
+  transform: scale(.95);
+}
+
+.start-routine-metrics {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.start-routine-metric {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: var(--r-pill);
+  background: var(--surface-2);
+  border: 1px solid var(--border-hairline, rgba(0, 0, 0, .04));
+  color: var(--label-2);
+  font-size: 11.5px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.start-routine-metric .icn {
+  font-size: 12px;
+  color: var(--label-3);
+}
+
+.start-routine-metric.is-time {
+  background: color-mix(in srgb, var(--brand-blue) 10%, transparent);
+  color: var(--brand-blue);
+  border-color: transparent;
+}
+
+.start-routine-metric.is-time .icn {
+  color: var(--brand-blue);
+}
+
+.start-routine-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding-top: 10px;
+  border-top: 1px solid var(--sep);
+}
+
+.start-routine-muscles {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+  min-width: 0;
+}
+
+.start-routine-muscle {
+  padding: 3px 9px;
+  border-radius: var(--r-pill);
+  background: var(--surface-2);
+  color: var(--label-2);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.start-routine-muscle.is-primary {
+  background: var(--status-good-bg, #eaf9f1);
+  color: var(--status-good-text, #15803d);
+  font-weight: 700;
+}
+
+:root[data-theme="dark"] .start-routine-muscle.is-primary {
+  background: color-mix(in srgb, #22c55e 16%, transparent);
+  color: #86efac;
+}
+
+.start-routine-preview-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border-radius: var(--r-pill);
+  background: var(--surface-2);
+  border: 1px solid var(--border-hairline, rgba(0, 0, 0, .05));
+  color: var(--label-2);
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background var(--fast) var(--ease), color var(--fast) var(--ease);
+}
+
+.start-routine-preview-btn:hover {
+  background: var(--surface-3);
+  color: var(--label);
+}
+
+.start-routine-preview-btn .icn {
+  font-size: 11px;
+}
+
+.start-routine-preview-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px;
+  border-radius: var(--r-subcard);
+  background: var(--surface-2);
+  border: 1px solid var(--border-hairline, rgba(0, 0, 0, .04));
+}
+
+.start-routine-preview-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  padding: 7px 9px;
+  border-radius: 10px;
+  background: transparent;
+  border: 0;
+  text-align: start;
+  cursor: pointer;
+  transition: background var(--fast) var(--ease);
+}
+
+.start-routine-preview-row:hover {
+  background: var(--surface);
+}
+
+.start-routine-preview-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--label);
+}
+
+.start-routine-preview-idx {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--surface);
+  color: var(--label-3);
+  font-size: 10.5px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.start-routine-preview-sets {
+  flex: none;
+  padding: 2px 8px;
+  border-radius: var(--r-pill);
+  background: var(--surface);
+  color: var(--label-2);
+  font-size: 11px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+
+/* Compact & clean empty dropzone for WorkoutMediaSection */
+.wmedia,
+.wmedia.workout-recap-media {
+  gap: 12px;
+  padding: 16px;
+}
+
+.wmedia-grid.empty {
+  display: block;
+  width: 100%;
+  padding: 0;
+  text-align: start;
+}
+
+.wmedia .wmedia-add.wmedia-add-empty,
+.workout-recap-media .wmedia-add.wmedia-add-empty {
+  width: 100%;
+  min-height: 80px;
+  padding: 16px 18px;
+  border-radius: var(--r-subcard);
+  border: 1.5px dashed color-mix(in srgb, var(--brand-blue) 28%, var(--sep));
+  background: var(--surface-2);
+  display: flex;
+  align-items: center;
+}
+
+.workout-recap-media .wmedia-empty-zone {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  text-align: start;
+}
+
+.wmedia-empty-plus-circle {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--brand-blue) 12%, transparent);
+  color: var(--brand-blue);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.wmedia-empty-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+}
+
+.wmedia-empty-cta {
+  font-size: 13.5px;
+  font-weight: 800;
+  color: var(--label);
+  line-height: 1.3;
+}
+
+.wmedia-empty-hint {
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--label-2);
+  line-height: 1.4;
+}
+
+.wmedia-empty-action-pill {
+  flex: none;
+  padding: 6px 12px;
+  border-radius: var(--r-pill);
+  background: var(--surface);
+  border: 1px solid var(--border-hairline, rgba(0, 0, 0, .06));
+  color: var(--brand-blue);
+  font-size: 11.5px;
+  font-weight: 800;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, .04);
+}
+
+
+/* Full-screen TodayGoalDetailSheet */
+.sheet.today-goal-sheet-full {
+  top: 0;
+  bottom: 0;
+  inset-inline-start: 0;
+  inset-inline-end: 0;
+  width: 100%;
+  max-width: 100%;
+  height: 100dvh;
+  max-height: 100dvh;
+  border-radius: 0;
+  border-top: none;
+  padding: max(12px, var(--sat, 0px)) 16px max(24px, calc(16px + var(--sab, 0px)));
+  box-shadow: none;
+  display: flex;
+  flex-direction: column;
+}
+
+.sheet.today-goal-sheet-full > .grab {
+  display: none;
 }

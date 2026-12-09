@@ -276,7 +276,7 @@ export default function ProfileSettingsHub({
   }
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-4 settings-root">
       {/* Profile Header & Progress Summary Card */}
       <div className="relative overflow-hidden rounded-[28px] border border-black/5 dark:border-white/10 bg-[var(--surface-card)] p-4 sm:p-5 shadow-xs">
         <div className="pointer-events-none absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-[#0284C7]/10 via-[#0284C7]/4 to-transparent" />
@@ -357,16 +357,16 @@ export default function ProfileSettingsHub({
           )}
         </div>
 
-        {(typeof openAccountSheet === 'function' || typeof openComprehensiveAnalysisSheet === 'function') && (
+        {(typeof nav === 'function' || typeof openAccountSheet === 'function' || typeof openComprehensiveAnalysisSheet === 'function') && (
           <div className="relative mt-3 flex flex-col sm:flex-row gap-2">
-            {typeof openAccountSheet === 'function' && (
+            {(typeof nav === 'function' || typeof openAccountSheet === 'function') && (
               <button
                 type="button"
-                onClick={openAccountSheet}
+                onClick={() => (typeof nav === 'function' ? nav('/profile') : openAccountSheet?.())}
                 className="flex-1 min-h-[42px] flex items-center justify-center gap-1.5 px-3 rounded-xl bg-[var(--surface-2)] hover:bg-[var(--surface-3)] active:scale-[0.98] text-[var(--label)] font-bold text-[12px] cursor-pointer transition-all"
               >
                 <Icon name="personCircle" style={{ fontSize: 14 }} />
-                <span>اطلاعات حساب</span>
+                <span>پروفایل اجتماعی</span>
               </button>
             )}
             {typeof openComprehensiveAnalysisSheet === 'function' && (
@@ -387,15 +387,14 @@ export default function ProfileSettingsHub({
       <Section title="بدن من">
         <Row
           icon="person"
-          iconTint="var(--blue)"
           title="جنسیت"
           value={rawProfile.gender === 'female' ? 'دختر' : rawProfile.gender === 'male' ? 'پسر' : 'تعیین نشده'}
           accessory="chevron"
+          className="sp-root-row"
           onClick={() => openEdit('gender', 'جنسیت', 'تعیین جنسیت فیزیولوژیک برای محاسبات سوخت‌وساز', rawProfile.gender, 1)}
         />
         <Row
           icon="calendar"
-          iconTint="var(--indigo)"
           title="سن و تاریخ تولد"
           value={
             rawAge
@@ -403,54 +402,55 @@ export default function ProfileSettingsHub({
               : 'تعیین نشده'
           }
           accessory="chevron"
+          className="sp-root-row"
           onClick={() => openEdit('age', 'تاریخ تولد و سن', 'محاسبه خودکار سن و محدوده ضربان قلب', rawAge, 1)}
         />
         <Row
           icon="ruler"
-          iconTint="var(--teal)"
           title="قد"
           value={rawHeight ? `${toPersianDigits(rawHeight)} سانتی‌متر` : 'ثبت نشده'}
           accessory="chevron"
+          className="sp-root-row"
           onClick={() => openEdit('height', 'قد و ساختار بدنی', 'استادیومتری و تناسب طولی', rawHeight, 5)}
         />
         <Row
           icon="scale"
-          iconTint="var(--green)"
           title="وزن فعلی"
           value={rawWeight ? `${toPersianDigits(rawWeight)} کیلوگرم` : 'ثبت نشده'}
           accessory="chevron"
+          className="sp-root-row"
           onClick={() => openEdit('weight', 'وزن فعلی بدن', 'شاخص پایه سوخت‌وساز و دوز ماکروها', rawWeight, 6)}
         />
         <Row
           icon="ruler"
-          iconTint="var(--orange)"
           title="دور کمر"
           value={profile.waistCm ? `${toPersianDigits(profile.waistCm)} سانتی‌متر` : 'ثبت نشده'}
           accessory="chevron"
+          className="sp-root-row"
           onClick={() => openEdit('waist', 'اندازه دور کمر', 'پایش درصد چربی و تقارن میان‌تنه', profile.waistCm, 7)}
         />
         <Row
           icon="ruler"
-          iconTint="var(--purple)"
           title="دور مچ"
           value={profile.wristCm ? `${toPersianDigits(profile.wristCm)} سانتی‌متر` : 'ثبت نشده'}
           accessory="chevron"
+          className="sp-root-row"
           onClick={() => openEdit('wrist', 'اندازه دور مچ دست', 'محاسبه پتانسیل اسکلتی و ساختار استخوانی', profile.wristCm, 7)}
         />
         <Row
           icon="cross"
-          iconTint="var(--rose, #F43F5E)"
           title="وضعیت سلامت"
           value={formatConditionsSummary(rawProfile.medicalConditions, rawProfile.medicalConditionsOther)}
           accessory="chevron"
+          className="sp-root-row"
           onClick={() => openEdit('medicalConditions', 'وضعیت سلامت', 'موارد مرتبط با سوابق بیماری و شرایط پزشکی را انتخاب کنید', { list: rawProfile.medicalConditions || [], otherText: rawProfile.medicalConditionsOther || '' }, 15)}
         />
         <Row
           icon="pill"
-          iconTint="var(--indigo, #6366F1)"
           title="داروها"
           value={formatMedicationsSummary(rawProfile.medications, rawProfile.medicationsOther)}
           accessory="chevron"
+          className="sp-root-row"
           onClick={() => openEdit('medications', 'داروها', 'داروهای مصرفی مداوم یا در حال مصرف را انتخاب کنید', { list: rawProfile.medications || [], otherText: rawProfile.medicationsOther || '' }, 16)}
         />
       </Section>
@@ -459,26 +459,26 @@ export default function ProfileSettingsHub({
       <Section title="مسیر من">
         <Row
           icon="trophy"
-          iconTint="var(--orange)"
           title="هدف اصلی"
           value={hasStoredGoal ? goalLabel : 'تعیین نشده'}
           accessory="chevron"
+          className="sp-root-row"
           onClick={() => openEdit('goal', 'هدف اصلی تمرین و فیتنس', 'اولویت برنامه‌ریزی هوشمند بیوپاد', rawProfile.goal, 4)}
         />
         <Row
           icon="scale"
-          iconTint="var(--teal)"
           title="وزن هدف"
           value={rawTargetWeight ? `${toPersianDigits(rawTargetWeight)} کیلوگرم` : 'تعیین نشده'}
           accessory="chevron"
+          className="sp-root-row"
           onClick={() => openEdit('targetWeight', 'وزن هدف دلخواه', 'وزن ایده‌آل مدنظر شما', rawTargetWeight, 6)}
         />
         <Row
           icon="speed"
-          iconTint="var(--blue)"
           title="سرعت رسیدن به هدف"
           value={PACE_OPTIONS.find(o => o.value === profile.weightLossPace)?.title || `${toPersianDigits(profile.weightLossPace || 500)} گرم در هفته`}
           accessory="chevron"
+          className="sp-root-row"
           onClick={() => openEdit('pace', 'سرعت رسیدن به هدف', 'نرخ تغییر وزن هفتگی ایمن و پایدار', profile.weightLossPace, 6)}
         />
       </Section>
@@ -487,38 +487,38 @@ export default function ProfileSettingsHub({
       <Section title="هدف‌ها">
         <Row
           icon="flame"
-          iconTint="var(--orange)"
           title="کالری روزانه"
           subtitle="محاسبه خودکار از وزن، قد و هدف"
           value={profile.dailyCalories ? `${toPersianDigits(profile.dailyCalories)} کالری` : 'تعیین نشده'}
           accessory="chevron"
+          className="sp-root-row"
           onClick={() => openEdit('calories', 'هدف کالری روزانه', 'سقف انرژی دریافتی متناسب با هدف', profile.dailyCalories, 9)}
         />
         <Row
           icon="chart"
-          iconTint="var(--purple)"
           title="مواد مغذی"
           subtitle="درصد کربوهیدرات / پروتئین / چربی · برای محاسبه دوباره بزن"
           value={`${toPersianDigits(profile.macros.carbsPercent)}/${toPersianDigits(profile.macros.proteinPercent)}/${toPersianDigits(profile.macros.fatPercent)}٪`}
           accessory="chevron"
+          className="sp-root-row"
           onClick={handleRegenerateNutrition}
         />
         <Row
           icon="drop"
-          iconTint="var(--blue)"
           title="آب"
           subtitle="پیشنهاد بر اساس وزن و فعالیت روزانه"
           value={profile.dailyWaterMl ? `${toPersianDigits(profile.dailyWaterMl)} میلی‌لیتر` : 'تعیین نشده'}
           accessory="chevron"
+          className="sp-root-row"
           onClick={() => openEdit('water', 'هدف هیدراتاسیون و آب روزانه', 'نوشیدن آب برای ریکاوری و دفع سموم', profile.dailyWaterMl)}
         />
         <Row
           icon="figureRun"
-          iconTint="var(--green)"
           title="قدم روزانه"
           subtitle="هدف فعالیت هوازی روزمره"
           value={profile.dailySteps ? toPersianDigits(profile.dailySteps) : 'تعیین نشده'}
           accessory="chevron"
+          className="sp-root-row"
           onClick={() => openEdit('steps', 'هدف گام‌شمار روزانه', 'فعالیت هوازی و NEAT روزانه', profile.dailySteps)}
         />
       </Section>
@@ -527,18 +527,18 @@ export default function ProfileSettingsHub({
       <Section title="سبک زندگی">
         <Row
           icon="person"
-          iconTint="var(--indigo)"
           title="کار و روزمره"
           value={OCCUPATION_OPTIONS.find(o => o.id === profile.occupation)?.labelFa || 'دانش‌آموز یا دانشجو'}
           accessory="chevron"
+          className="sp-root-row"
           onClick={() => openEdit('occupation', 'شغل و روزمره', 'وضعیت تحرک شغلی و برنامه روزانه', profile.occupation, 0)}
         />
         <Row
           icon="bolt"
-          iconTint="var(--orange)"
           title="سطح فعالیت روزانه"
           value={DAILY_ACTIVITY_INTENSITY_OPTIONS.find(a => a.id === profile.dailyActivityLevel)?.labelFa?.split('،')[0] || 'کار فیزیکی سنگین'}
           accessory="chevron"
+          className="sp-root-row"
           onClick={() => openEdit('dailyActivity', 'سطح فعالیت بدنی روزانه', 'میزان انرژی مصرفی در طول روز', profile.dailyActivityLevel, 0)}
         />
       </Section>
@@ -547,82 +547,82 @@ export default function ProfileSettingsHub({
       <Section title="تمرین">
         <Row
           icon="calendar"
-          iconTint="var(--blue)"
           title="روزهای تمرین در هفته"
           value={`${toPersianDigits(profile.workoutDaysPerWeek || 4)} روز در هفته`}
           accessory="chevron"
+          className="sp-root-row"
           onClick={() => openEdit('workoutDays', 'روزهای تمرین در هفته', 'تعداد جلسات تمرینی در برنامه هفتگی', profile.workoutDaysPerWeek, 12)}
         />
         <Row
           icon="house"
-          iconTint="var(--teal)"
           title="جای تمرین"
           value={WORKOUT_LOCATION_OPTIONS.find(l => l.id === profile.workoutLocation)?.labelFa || 'خونه'}
           accessory="chevron"
+          className="sp-root-row"
           onClick={() => openEdit('workoutLocation', 'محل تمرین و امکانات', 'تجهیزات و محیط تمرین در دسترس', profile.workoutLocation, 10)}
         />
         <Row
           icon="dumbbell"
-          iconTint="var(--purple)"
           title="سطح تمرین"
           value={FITNESS_LEVEL_OPTIONS.find(f => f.id === profile.fitnessLevel)?.titleFa || 'حرفه‌ای'}
           accessory="chevron"
+          className="sp-root-row"
           onClick={() => openEdit('fitnessLevel', 'سطح و سابقه تمرین', 'میزان آشنایی با حرکات و بار تمرینی', profile.fitnessLevel, 3)}
         />
         <Row
           icon="clock"
-          iconTint="var(--orange)"
           title="مدت هر جلسه"
           value={`${toPersianDigits(profile.sessionDurationMinutes || 60)} دقیقه`}
           accessory="chevron"
+          className="sp-root-row"
           onClick={() => openEdit('duration', 'مدت زمان هر جلسه تمرین', 'زمان در دسترس برای تمرین و استراحت', profile.sessionDurationMinutes, 13)}
         />
         <Row
           icon="figureStrength"
-          iconTint="var(--red)"
           title="تمرکز تمرین"
           value={formattedFocusMuscles}
           accessory="chevron"
+          className="sp-root-row"
           onClick={() => openEdit('focusMuscles', 'تمرکز عضلانی و تقارن', 'اولویت‌های هایپرتروفی و رشد', profile.focusMuscles, 14)}
         />
         <Row
           icon="history"
-          iconTint="var(--blue)"
           title="تجربهٔ قبلی"
           value={PREVIOUS_JOURNEY_OPTIONS.find(pj => pj.id === profile.previousJourney)?.titleFa || 'رسیدم و بیشتر می‌خوام'}
           accessory="chevron"
+          className="sp-root-row"
           onClick={() => openEdit('previousJourney', 'تجربه قبلی از ورزش', 'سابقه موفقیت یا افت در برنامه‌های قبلی', profile.previousJourney, 3)}
         />
         <Row
           icon="bolt"
-          iconTint="var(--yellow)"
           title="شدت دلخواه"
           value={INTENSITY_OPTIONS.find(i => i.id === profile.workoutIntensity)?.titleFa || 'یه کم چالشی'}
           accessory="chevron"
+          className="sp-root-row"
           onClick={() => openEdit('intensity', 'شدت تمرین دلخواه', 'فشار و آستانه خستگی عضلانی', profile.workoutIntensity)}
         />
         <Row
           icon="shield"
-          iconTint="var(--red)"
           title="آسیب و محدودیت"
           value={formattedInjuries}
           accessory="chevron"
+          className="sp-root-row"
           onClick={() => openEdit('injuries', 'آسیب‌دیدگی و محدودیت حرکتی', 'حذف حرکات پرخطر از برنامه تمرینی', profile.injuries, 15)}
         />
         <Row
           icon="speaker"
-          iconTint="var(--indigo)"
           title="در حین تمرین"
           subtitle="صدا، لرزش و شمارش صوتی"
           accessory="chevron"
+          className="sp-root-row"
           onClick={() => openEdit('inWorkoutCues', 'تنظیمات حین تمرین', 'راهنماهای صوتی، هپتیک و بوق ست', profile.inWorkoutCues)}
         />
         <Row
           icon="refresh"
-          iconTint="var(--green)"
           title="ساخت دوباره برنامهٔ تمرین"
           subtitle="روزها، جا، تمرکز و سطح؛ با همون صفحه‌های شروع"
           accessory="chevron"
+          className="sp-root-row"
           onClick={handleRegenerateWorkout}
         />
       </Section>
@@ -631,101 +631,101 @@ export default function ProfileSettingsHub({
       <Section title="تغذیه">
         <Row
           icon="apple"
-          iconTint="var(--green)"
           title="نوع رژیم"
           value={DIETARY_STYLE_OPTIONS.find(d => d.id === profile.dietaryStyle)?.labelFa || 'متعادل'}
           accessory="chevron"
+          className="sp-root-row"
           onClick={() => openEdit('dietaryStyle', 'سبک و الگوی تغذیه', 'رژیم غذایی و چارچوب ماکروها', profile.dietaryStyle, 9)}
         />
         <Row
           icon="shield"
-          iconTint="var(--orange)"
           title="حساسیت و محدودیت"
           value={formattedAllergies}
           accessory="chevron"
+          className="sp-root-row"
           onClick={() => openEdit('allergies', 'حساسیت‌های غذایی', 'غذاهای آلرژی‌زا و ممنوعه', profile.allergies)}
         />
         <Row
           icon="utensils"
-          iconTint="var(--teal)"
           title="وعده‌های روز"
           value={formattedDailyMeals}
           accessory="chevron"
+          className="sp-root-row"
           onClick={() => openEdit('dailyMeals', 'تعداد وعده‌های غذایی در روز', 'تقسیم کالری و پروتئین بین وعده‌ها', profile.dailyMeals)}
         />
         <Row
           icon="clock"
-          iconTint="var(--purple)"
           title="فستینگ"
           value={`${toPersianDigits(profile.fastingHours || 14)} ساعت`}
           accessory="chevron"
+          className="sp-root-row"
           onClick={() => openEdit('fastingHours', 'پنجره فستینگ و ناشتایی', 'ساعات ناشتایی متناوب', profile.fastingHours)}
         />
         <Row
           icon="flame"
-          iconTint="var(--orange)"
           title="آشپزی"
           value={COOKING_PREF_OPTIONS.find(c => c.id === profile.cookingPreference)?.titleFa || 'آشپزی سریع'}
           accessory="chevron"
+          className="sp-root-row"
           onClick={() => openEdit('cooking', 'سبک آشپزی', 'میزان زمان در دسترس برای پخت غذا', profile.cookingPreference)}
         />
         <Row
           icon="plate"
-          iconTint="var(--blue)"
           title="تنوع وعده‌ها"
           value={MEAL_VARIETY_OPTIONS.find(m => m.id === profile.mealVariety)?.titleFa || 'تنوع متعادل'}
           accessory="chevron"
+          className="sp-root-row"
           onClick={() => openEdit('variety', 'تنوع غذایی در طول هفته', 'میزان تغییر در منوی روزانه', profile.mealVariety)}
         />
         <Row
           icon="xmark"
-          iconTint="var(--red)"
           title="غذاهایی که دوست نداری"
           value={profile.dislikedFoods?.length ? `${toPersianDigits(profile.dislikedFoods.length)} مورد` : 'تعیین نشده'}
           accessory="chevron"
+          className="sp-root-row"
           onClick={() => openEdit('dislikedFoods', 'غذاهای نامطلوب', 'حذف اقلام نامطلوب از منوی پیشنهادی', profile.dislikedFoods)}
         />
         <Row
           icon="person"
-          iconTint="var(--indigo)"
           title="تعداد افراد خانه"
           value={`${toPersianDigits(profile.householdSize || 2)} نفر`}
           accessory="chevron"
+          className="sp-root-row"
           onClick={() => openEdit('householdSize', 'تعداد افراد خانواده', 'محاسبه حجم آشپزی و سهم‌بندی', profile.householdSize)}
         />
         <Row
           icon="flame"
-          iconTint="var(--orange)"
           title="الگوی غذا خوردن و کنترل پرخوری"
           subtitle="سنجش مقاومت در برابر پرخوری هیجانی و موقعیتی"
           value={patternScore ? `${toPersianDigits(patternScore.percentage)}٪ (${patternScore.labelFa})` : 'ارزیابی نشده'}
           accessory="chevron"
+          className="sp-root-row"
           onClick={() => openEatingAssessment('pattern')}
         />
         <Row
           icon="shield"
-          iconTint="var(--red)"
           title="ایمنی غذا خوردن"
           subtitle="غربالگری رفتارهای پرخطر و وسواس وزنی"
           value={safetyScore ? safetyScore.labelFa : 'ارزیابی نشده'}
           accessory="chevron"
+          className="sp-root-row"
           onClick={() => openEatingAssessment('safety')}
         />
         <Row
           icon="sun"
-          iconTint="var(--teal)"
           title="شاخص بهزیستی"
           subtitle="نشاط روحی، کیفیت خواب و آرامش در دو هفته اخیر"
           value={wellbeingScore ? `${toPersianDigits(wellbeingScore.percentage)}٪` : 'ارزیابی نشده'}
           accessory="chevron"
+          className="sp-root-row"
           onClick={() => openEatingAssessment('wellbeing')}
         />
         <Row
           icon="refresh"
-          iconTint="var(--green)"
           title="ساخت دوباره برنامهٔ تغذیه"
           subtitle="کالری، وعده‌ها و غذاهات؛ با همون صفحه‌های شروع"
           accessory="chevron"
+          className="sp-root-row"
           onClick={handleRegenerateNutrition}
         />
       </Section>
@@ -734,11 +734,11 @@ export default function ProfileSettingsHub({
       <Section title="سلامت و دستگاه">
         <Row
           icon="heart"
-          iconTint="var(--red)"
           title="همگام‌سازی سلامت"
           subtitle="Apple Health · Health Connect"
           value={profile.healthSyncEnabled ? 'روشن' : 'خاموش'}
           accessory="chevron"
+          className="sp-root-row"
           onClick={() => {
             if (typeof openHealthSheet === 'function') {
               openHealthSheet()
@@ -751,10 +751,10 @@ export default function ProfileSettingsHub({
         />
         <Row
           icon="sparkles"
-          iconTint="var(--blue)"
           title="نام گردولک"
           value={profile.mascotName || 'فندق'}
           accessory="chevron"
+          className="sp-root-row"
           onClick={() => openEdit('mascotName', 'نام کاراکتر گردولک', 'شخصی‌سازی نام همراه ۳بعدی شما', profile.mascotName)}
         />
       </Section>
@@ -763,11 +763,11 @@ export default function ProfileSettingsHub({
       <Section title="اعلان‌ها">
         <Row
           icon="bell"
-          iconTint="var(--red)"
           title="اعلان‌ها"
           subtitle="لحن، دسته‌ها و صدای یادآورها"
           value={profile.notificationsEnabled ? 'روشن' : 'خاموش'}
           accessory="chevron"
+          className="sp-root-row"
           onClick={() => {
             openSheet(close => (
               <div className="p-4 sm:p-5 max-w-lg mx-auto">

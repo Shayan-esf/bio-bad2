@@ -14,6 +14,7 @@ import {
 } from '@shared/lib/profile/profile-model.js'
 import { AVATAR_CHARACTERS } from '@domains/companion/index.js'
 import { buildTailoredTrialPlan, applyTrialPlanToStore } from '@domains/workout/lib/trial-plan.js'
+import { applyWorkoutLocationEquipment } from '@domains/exercises/lib/equipment.js'
 import {
   computeProgressPercent,
   buildOnboardingProfileUpdates,
@@ -83,6 +84,8 @@ export default function OnboardingQuestionnaireView({ onComplete, onSkip, isShee
   const [bloodType, setBloodType] = useState(currentProfile.bloodType || '')
   const [goal, setGoal] = useState(currentProfile.goal || 'hypertrophy')
   const [workoutDaysPerWeek, setWorkoutDaysPerWeek] = useState(currentProfile.workoutDaysPerWeek || 3)
+  const [workoutLocation, setWorkoutLocation] = useState(currentProfile.workoutLocation || 'commercial_gym')
+  const [availableEquipment, setAvailableEquipment] = useState(null)
   const [autoAssignRoutines, setAutoAssignRoutines] = useState(true)
 
   // Step 4: Health conditions & medications
@@ -174,6 +177,7 @@ export default function OnboardingQuestionnaireView({ onComplete, onSkip, isShee
       bloodType,
       goal,
       workoutDaysPerWeek,
+      workoutLocation,
       medicalConditions,
       medicalConditionsOther,
       medications,
@@ -181,8 +185,9 @@ export default function OnboardingQuestionnaireView({ onComplete, onSkip, isShee
     })
 
     update(s => {
-      const next = withProfileUpdated(s, updates)
+      const next = withProfileUpdated(s, { ...updates, workoutLocation })
       Object.assign(s, next)
+      applyWorkoutLocationEquipment(s, workoutLocation, availableEquipment)
 
       // Auto-assign starter routines if requested and user has no existing routines
       if (autoAssignRoutines && (!Array.isArray(s.routines) || s.routines.length === 0)) {
@@ -321,6 +326,10 @@ export default function OnboardingQuestionnaireView({ onComplete, onSkip, isShee
               setGoal={setGoal}
               workoutDaysPerWeek={workoutDaysPerWeek}
               setWorkoutDaysPerWeek={setWorkoutDaysPerWeek}
+              workoutLocation={workoutLocation}
+              setWorkoutLocation={setWorkoutLocation}
+              availableEquipment={availableEquipment}
+              setAvailableEquipment={setAvailableEquipment}
               autoAssignRoutines={autoAssignRoutines}
               setAutoAssignRoutines={setAutoAssignRoutines}
             />

@@ -39,6 +39,7 @@ export default function LineChart({
   invert = false,
   series = null,
   compactInsets = false,
+  showDateTicks = true,
 }) {
   const svgRef = useRef(null)
   const wrapRef = useRef(null)
@@ -63,8 +64,8 @@ export default function LineChart({
   if (!points || points.length === 0) return <div className="empty small">{t('No data yet')}</div>
   const H = h
   const P = compactInsets
-    ? { l: axes ? 20 : 6, r: 6, t: 6, b: axes ? 18 : 6 }
-    : { l: axes ? 34 : 8, r: 12, t: 10, b: axes ? 22 : 8 }
+    ? { l: axes ? 20 : 6, r: 6, t: 6, b: axes && showDateTicks ? 18 : 6 }
+    : { l: axes ? 34 : 8, r: 12, t: 10, b: axes && showDateTicks ? 22 : 8 }
   const single = points.length === 1
   const pts = single ? [points[0], points[0]] : points
   const multi = Array.isArray(series) && series.length > 0
@@ -96,6 +97,8 @@ export default function LineChart({
         </g>
       )
     }
+  }
+  if (axes && showDateTicks) {
     const d0 = new Date(t0), d1 = new Date(t1)
     const ticks = []
     let m = new Date(d0.getFullYear(), d0.getMonth() + 1, 1)

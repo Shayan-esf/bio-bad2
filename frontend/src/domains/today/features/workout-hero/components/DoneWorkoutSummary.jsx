@@ -2,25 +2,36 @@ import { t } from '@shared/lib/i18n/i18n.js'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { fmtNum } from '@shared/lib/i18n/format.js'
 
+function formatCompactDuration(raw, isFa) {
+  if (!raw) return '—'
+  const str = String(raw).trim()
+  if (!isFa) return str
+  // Shorten verbose Persian duration strings like "1 ساعت و 0 دقیقه" -> "۱ ساعت" or "1 ساعت و 25 دقیقه" -> "۱ س ۲۵ د"
+  const compact = str
+    .replace(/\s*و\s*[0۰]\s*دقیقه/g, '')
+    .replace(/\s*ساعت\s*و\s*(\d+|[۰-۹]+)\s*دقیقه/g, ' س $1 د')
+  return toPersianDigits(compact)
+}
+
 export default function DoneWorkoutSummary({ isFa, doneVol, doneSetsCount, doneDuration, unit }) {
   return (
-    <div className="mb-4 grid grid-cols-3 gap-2 p-2.5 rounded-xl bg-[var(--surface-2)]/70 border border-black/5 dark:border-white/5">
-      <div className="flex flex-col items-center justify-center text-center p-1">
-        <span className="text-[10.5px] font-medium text-[var(--label-3)] mb-0.5">{isFa ? 'حجم کل' : t('Volume')}</span>
-        <span className="text-[13.5px] font-black text-[var(--label)] tabular-nums">
+    <div className="mb-3 grid grid-cols-3 gap-1.5 rounded-xl border border-black/5 bg-[var(--surface-2)]/70 p-2 dark:border-white/5">
+      <div className="flex min-w-0 flex-col items-center justify-center p-1 text-center">
+        <span className="mb-0.5 text-[10.5px] font-medium text-[var(--label-3)]">{isFa ? 'حجم کل' : t('Volume')}</span>
+        <span className="whitespace-nowrap text-xs font-black tabular-nums text-[var(--label)] sm:text-[13.5px]">
           {isFa ? `${toPersianDigits(fmtNum(Math.round(doneVol)))} ${unit || 'kg'}` : `${fmtNum(Math.round(doneVol))} ${unit || 'kg'}`}
         </span>
       </div>
-      <div className="flex flex-col items-center justify-center text-center p-1 border-x border-black/5 dark:border-white/5">
-        <span className="text-[10.5px] font-medium text-[var(--label-3)] mb-0.5">{isFa ? 'ست‌های ثبت شده' : t('Sets done')}</span>
-        <span className="text-[13.5px] font-black text-[var(--label)] tabular-nums">
+      <div className="flex min-w-0 flex-col items-center justify-center border-x border-black/5 p-1 text-center dark:border-white/5">
+        <span className="mb-0.5 text-[10.5px] font-medium text-[var(--label-3)]">{isFa ? 'ست‌های ثبت شده' : t('Sets done')}</span>
+        <span className="whitespace-nowrap text-xs font-black tabular-nums text-[var(--label)] sm:text-[13.5px]">
           {isFa ? `${toPersianDigits(doneSetsCount)} ست` : `${doneSetsCount} sets`}
         </span>
       </div>
-      <div className="flex flex-col items-center justify-center text-center p-1">
-        <span className="text-[10.5px] font-medium text-[var(--label-3)] mb-0.5">{isFa ? 'مدت زمان' : t('Duration')}</span>
-        <span className="text-[13.5px] font-black text-[var(--label)] tabular-nums">
-          {doneDuration ? (isFa ? toPersianDigits(doneDuration) : doneDuration) : '—'}
+      <div className="flex min-w-0 flex-col items-center justify-center p-1 text-center">
+        <span className="mb-0.5 text-[10.5px] font-medium text-[var(--label-3)]">{isFa ? 'مدت زمان' : t('Duration')}</span>
+        <span className="whitespace-nowrap text-xs font-black tabular-nums text-[var(--label)] sm:text-[13.5px]">
+          {formatCompactDuration(doneDuration, isFa)}
         </span>
       </div>
     </div>

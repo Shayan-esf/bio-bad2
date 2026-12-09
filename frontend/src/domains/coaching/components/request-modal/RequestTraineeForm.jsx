@@ -1,6 +1,7 @@
 import React from 'react'
 import Icon from '@shared/ui/Icon.jsx'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
+import { HeightPickerField } from '@shared/ui/pickers/HeightStadiometerRuler.jsx'
 
 export function RequestTraineeForm({
   isFa = true,
@@ -89,16 +90,14 @@ export function RequestTraineeForm({
             />
           </div>
           <div>
-            <label className="block text-[10px] font-bold text-[var(--label-3)] mb-1">
-              {isFa ? 'قد (سانتی‌متر)' : 'Height (cm)'}
-            </label>
-            <input
-              type="number"
-              dir="ltr"
+            <HeightPickerField
               value={heightCm}
-              onChange={e => setHeightCm(e.target.value)}
-              placeholder="178"
-              className="w-full px-3 py-2 rounded-xl bg-[var(--surface-card)] text-[11.5px] text-[var(--label)] border border-black/5 dark:border-white/5 focus:outline-none focus:border-amber-500"
+              onChange={v => setHeightCm(String(v))}
+              min={100}
+              max={250}
+              placeholder={178}
+              label={isFa ? 'قد (سانتی‌متر)' : 'Height (cm)'}
+              className="w-full text-start px-3 py-2 rounded-xl bg-[var(--surface-card)] text-[11.5px] text-[var(--label)] border border-black/5 dark:border-white/5 hover:border-amber-500/50 transition-colors cursor-pointer"
             />
           </div>
         </div>

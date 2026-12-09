@@ -5,6 +5,7 @@ import { useStore } from '@store/core/useStore.js'
 import { t, exerciseNameFor } from '@shared/lib/i18n/i18n.js'
 import Icon from '@shared/ui/Icon.jsx'
 import CustomMedia, { CustomThumb } from './CustomMedia.jsx'
+import ExerciseArtFallback from './ExerciseArtFallback.jsx'
 
 // An exercise's picture, wherever one shows. A custom exercise goes to CustomMedia.jsx — its own
 // photo, GIF, video or link, from the local media store — and never through imgSrc/gifSrc, which
@@ -239,7 +240,7 @@ function BuiltinMedia({ ex, id, compact, minimizable }) {
     <>
       <div className={'exmedia' + (compact ? ' compact' : '') + (mini ? ' mini' : '') + (failed === 'all' ? ' broken' : '')} id={id} onClick={onTap}>
         {failed === 'all'
-          ? <div className="exmedia-x"><Icon name="dumbbell" /></div>
+          ? <ExerciseArtFallback exerciseId={ex.id} label={exerciseNameFor(ex)} />
           : showGif && isVideoSrc(gifSrc(ex, body))
             ? <video ref={autoplayMuted} className="catvid" src={gifSrc(ex, body)} poster={imgSrc(ex, body)} autoPlay muted loop playsInline disablePictureInPicture
                 aria-label={exerciseNameFor(ex)} onError={onError} />

@@ -6,7 +6,7 @@ import { registerCustom, healCustomEx } from '@domains/exercises/lib/exercises.j
 import { DEMO, DEMO_SEEDED } from '@app/lib/demo.js'
 import { rememberDefaultLang } from '@shared/lib/i18n/default-lang.js'
 import { guestAllowed } from '@app/lib/guest.js'
-import { MOBILE, SERVER_URL, initReminderSync, nativeLoad, nativeSave, onAppActive, readJsonFile, saveRemoteFile, syncReminder, writeAutoBackup, writeJsonFile } from '@app/lib/mobile.js'
+import { MOBILE, SERVER_URL, initReminderSync, nativeLoad, nativeSave, onAppActive, onAppBackground, readJsonFile, saveRemoteFile, syncReminder, writeAutoBackup, writeJsonFile } from '@app/lib/mobile.js'
 import { disconnectAndroidPush } from '@app/lib/android-push.js'
 import { initHealthSync } from '@domains/health/platform/health-sync.js'
 import { syncProviderWorkouts } from '@domains/health/platform/health-provider.js'
@@ -25,6 +25,8 @@ import { loadRemote, chooseLocal, forgetRemote, connect, normalizeServerUrl, ren
 import { loadCfAccess } from '@shared/api/cf-access.js'
 import { loadCoachDevice, saveCoachDevice, coachDeviceSettings } from '@domains/coaching/lib/coach/coach-device.js'
 import { sanitizeAccent } from '@app/lib/accent.js'
+import { PRESENTER_DEMO_USER } from '@app/lib/presenter.js'
+import { buildPresenterState } from '@app/lib/presenterSeed.js'
 import { ensureHydratedProfileOnImport } from '@shared/lib/profile/profile-model.js'
 import { createPersistence, readStoredSync, storedOwed } from './sync-marks.js'
 import {
@@ -60,6 +62,7 @@ export const useStore = create((set, get) => {
   let fpOf = null          // the copy the stored fingerprint was last taken of (confirmed)
   let keeping = null       // phone: the file write of what keepForPrevious set aside, until it lands
   let mirrorQ = Promise.resolve()   // phone: the file mirror's writes, one after the other (saveMirror)
+  let presenterSnapshot = null      // real { S, user } held in memory while Presenter Mode is active
   // The write of the saved copy this tab last read or made, and whose copy it was (joinSaved).
   let seenWid = (() => { try { return localStorage.getItem(WID_KEY) } catch { return null } })()
   let seenOwner = (() => { try { return localStorage.getItem('gym_owner') } catch { return null } })()
@@ -251,6 +254,12 @@ export const useStore = create((set, get) => {
     return true
   }
   const persist = (S, push = true, stamp = true) => {
+    if (get()?.presenterMode) {
+      S.customEx = healCustomEx(S.customEx)
+      registerCustom(S.customEx || [])
+      set({ S })
+      return
+    }
     if (refuseStale(S)) return
     const { base, owed } = metaOf()   // the copy being replaced; the new one stands where it stood
     const joined = joinSaved(S, get()?.S)
@@ -306,7 +315,12 @@ export const useStore = create((set, get) => {
       // would carry it with a stale (or no) baseRev. It waits for finishBoot.
       if (!get().ready) { pushPending = true; return }
       clearTimeout(pushTm)
-      pushTm = setTimeout(() => get().pushState(), 1500)
+      if (push === 'now') {
+        pushTm = null
+        get().pushState()
+      } else {
+        pushTm = setTimeout(() => get().pushState(), 1500)
+      }
     }
   }
   // Boot's last step: from here on changes push, and one made during boot goes now.
@@ -483,6 +497,7 @@ export const useStore = create((set, get) => {
   }
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flush() })
   window.addEventListener('pagehide', flush)   // Safari kills the home-screen app without a visibilitychange at times
+  onAppBackground(flush)
 
   // The owner check in setUser only runs in the tab that signs in. Another tab of the same
   // browser still holding the previous profile, or a guest's copy, would keep writing it over the
@@ -996,8 +1011,8 @@ export const useStore = create((set, get) => {
     try {
       const stored = JSON.parse(localStorage.getItem('gym_user'))
       if (stored) return stored
-      // Auto default admin on localhost
-      const isLocal = typeof window !== 'undefined' && (
+      // Auto default admin on localhost (never on Capacitor mobile builds, where hostname is localhost)
+      const isLocal = !MOBILE && typeof window !== 'undefined' && (
         window.location.hostname === 'localhost' ||
         window.location.hostname === '127.0.0.1' ||
         window.location.hostname.endsWith('.local') ||
@@ -1079,6 +1094,45 @@ export const useStore = create((set, get) => {
     coachLocal: null,
     async setCoachLocal(patch) {
       set({ coachLocal: coachDeviceSettings(await saveCoachDevice(patch)) })
+    },
+    // Isolated Lite Presenter Mode: runs in-memory with best-case sample data and hides all
+    // admin/dev UI without touching localStorage or syncing to the server.
+    presenterMode: false,
+    enterPresenterMode() {
+      if (get().presenterMode) return
+      const curS = get().S
+      const curUser = get().user
+      presenterSnapshot = {
+        S: clone(curS),
+        user: curUser ? clone(curUser) : null,
+      }
+      const demoS = buildPresenterState(curS)
+      registerCustom(demoS.customEx || [])
+      set({
+        presenterMode: true,
+        S: demoS,
+        user: { ...PRESENTER_DEMO_USER },
+      })
+    },
+    exitPresenterMode() {
+      if (!get().presenterMode) return
+      const snap = presenterSnapshot
+      presenterSnapshot = null
+      const restoredS = snap?.S || loadState()
+      const coachExs = Array.isArray(restoredS?.trainer?.bank)
+        ? restoredS.trainer.bank.filter(item => item?.kind === 'exercise' && item?.payload?.id).map(item => item.payload)
+        : []
+      const assignedCoachExs = Array.isArray(restoredS?.coachExercises) ? restoredS.coachExercises : []
+      registerCustom([...(restoredS.customEx || []), ...coachExs, ...assignedCoachExs])
+      set({
+        presenterMode: false,
+        S: restoredS,
+        user: snap ? snap.user : null,
+      })
+    },
+    togglePresenterMode() {
+      if (get().presenterMode) get().exitPresenterMode()
+      else get().enterPresenterMode()
     },
 
     // Mutate a draft of S via producer fn, then persist + schedule sync. Every routine the change
@@ -1375,7 +1429,7 @@ export const useStore = create((set, get) => {
     // many asked), and the promise returned covers that follow-up too, so a caller that awaits
     // before signing out knows the last change is on the server.
     async pushState() {
-      if (!get().user || get().isGhost) return
+      if (!get().user || get().isGhost || get().presenterMode) return
       clearTimeout(pushTm)
       pushTm = null
       if (adoptHold) return   // the sign-in has not decided what this copy is yet (adoptProfile)
@@ -1390,7 +1444,7 @@ export const useStore = create((set, get) => {
     // in the debounce goes first — the server's answer is then the one that already includes it,
     // and the push itself is what catches a conflict.
     async pullState() {
-      if (adoptHold) return   // as pushState: adoptProfile reads the server itself
+      if (adoptHold || get().presenterMode) return   // as pushState: adoptProfile reads the server itself
       if (pulling) return pulling
       pulling = (async () => {
         try {

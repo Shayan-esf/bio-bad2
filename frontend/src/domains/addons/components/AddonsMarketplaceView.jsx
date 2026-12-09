@@ -163,7 +163,8 @@ export default function AddonsMarketplaceView() {
   const toast = useUI(s => s.toast)
 
   const user = useStore(s => s.user)
-  const isAdmin = Boolean(user?.admin || isLocalhost())
+  const presenterMode = useStore(s => s.presenterMode)
+  const isAdmin = !presenterMode && Boolean(user?.admin || isLocalhost())
   const currentSub = useMemo(() => effectiveSubscription(S?.subscription), [S?.subscription])
   const [blockedAddon, setBlockedAddon] = useState(null)
 

@@ -26,6 +26,7 @@ import { useFocusPointers } from './focus-view/useFocusPointers.js'
 import { useVisionSetLog } from '../../hooks/useVisionSetLog.js'
 import { createFocusMenus } from './focus-view/focus-menus.js'
 import WorkoutExerciseMedia from './WorkoutExerciseMedia.jsx'
+import RestTimer from '../RestTimer.jsx'
 
 export default function FocusView({
   entryIdx, unit, onToggle, onToggleSide, onField, onMutateSet, onStartTimed,
@@ -75,7 +76,7 @@ export default function FocusView({
   }
 
   const { visionModalOpen, visionRule, activeSetIdx, handleVisionSetComplete, setVisionModalOpen } =
-    useVisionSetLog({ entry, entryIdx, ex, singleSet: unit.length > 1, onField, onToggle })
+    useVisionSetLog({ entry, entryIdx, ex, singleSet: unit.length > 1, onField, onToggle, onToggleSide })
   const openVision = () => {
     clearPointer(entryIdx)
     setVisionModalOpen(true)
@@ -103,6 +104,7 @@ export default function FocusView({
       </Prescription>
       {locked && <p className="focus-lock-note" role="status">{t('Complete set {0} to edit this one.', firstOpenSet + 1)}</p>}
 
+      <RestTimer inline />
       <div data-testid="focus-set" className={(set.done ? 'complete ' : '') + (locked ? 'locked' : '')}>
         {isSideSet(set) ? <div className="focus-sides"><FocusSideSet side="L" set={set} setIdx={setIdx} S={S} loadStep={loadStep} stepLoad={stepLoad} readOnly={readOnly} onMutateSet={onMutateSet} onToggleSide={onToggleSide} onProgress={onProgress} /><FocusSideSet side="R" set={set} setIdx={setIdx} S={S} loadStep={loadStep} stepLoad={stepLoad} readOnly={readOnly} onMutateSet={onMutateSet} onToggleSide={onToggleSide} onProgress={onProgress} /></div> : <>
           <FocusSetControls mode={mode} set={set} entry={entry} setIdx={setIdx} ex={ex} S={S} readOnly={readOnly} busy={busy} loadStep={loadStep} stepLoad={stepLoad} speedUnit={speedUnit} onField={onField} onStartTimed={onStartTimed} onProgress={onProgress} />

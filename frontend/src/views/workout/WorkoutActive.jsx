@@ -1,5 +1,7 @@
 import Icon from '@shared/ui/Icon.jsx'
 import { Button } from '@shared/ui/controls.jsx'
+import LightSessionBanner from '@domains/workout/components/LightSessionBanner.jsx'
+import { sessionNoProg } from '@domains/workout/lib/session-noprog.js'
 import WorkoutChips from '@domains/workout/components/WorkoutChips.jsx'
 import WorkoutScrollAnchor from '@domains/workout/components/WorkoutScrollAnchor.jsx'
 import { afterScrollRestore, scrollRestorePending } from '@app/components/Modals.jsx'
@@ -57,7 +59,7 @@ export function ActiveWorkout() {
     afterScrollRestore, scrollRestorePending,
   })
 
-  const { mutEntry, setField, modeAt, addSet, removeSet, addWarmup, removeSetAt, pairAt, unpairAt,
+  const { mutEntry, setField, modeAt, addSet, removeSet, addWarmup, removeWarmup, removeSetAt, pairAt, unpairAt,
     onPairPrev, onPairNext, moveUnitAt, moveCurrentUnit, setNoProg, routineKeepsOut,
     noProgSwitchable, toggleSessionNoProg, swapExercise,
   } = useWorkoutSetOps({ A, S, update, editing, focusMode, cur, isSuperset, focusPointerEpoch, lastCur, progressHighWater })
@@ -78,12 +80,13 @@ export function ActiveWorkout() {
   // One prop object per entry so the card and list layouts share the exact same wiring.
   const ctx = {
     editing, A, S, work, update, toggle, startTimed, routineKeepsOut, confirmRemoveExercise,
-    setField, mutEntry, addSet, removeSet, addWarmup, removeSetAt, moveUnitAt, swapExercise, setNoProg,
+    setField, mutEntry, addSet, removeSet, addWarmup, removeWarmup, removeSetAt, moveUnitAt, swapExercise, setNoProg,
   }
   const blockProps = idx => blockPropsFor(idx, ctx)
   const chipRow = A.entries.length > 0 && (wc.exerciseChips || !listMode)
     ? <WorkoutChips entries={A.entries} cur={cur} onPick={pickChip} showChips={wc.exerciseChips}
-      listMode={listMode} navigateUnit={navigateUnit} />
+      listMode={listMode} navigateUnit={navigateUnit} sessionId={A.id} onMove={moveUnitAt}
+      onToggleLight={noProgSwitchable ? toggleSessionNoProg : undefined} />
     : null
 
   return <WorkoutScrollAnchor enabled={collapseOn} collapsed={[...collapsed].join(',')}>
@@ -94,6 +97,7 @@ export function ActiveWorkout() {
           const unit = units.find(group => group.includes(index))
           if (unit) pickChip({ unit, key: unit.join('-'), entry: index })
         }} />
+      {sessionNoProg(A) && <LightSessionBanner onTurnOff={noProgSwitchable ? toggleSessionNoProg : undefined} />}
       {editing ? <p className="workout-mode-note muted small">{t('Editing a saved workout. Date and duration stay unchanged.')}</p>
         : A.backfill && <p className="workout-mode-note muted small">{t('Logging a past workout, so no rest timers.')}</p>}
 

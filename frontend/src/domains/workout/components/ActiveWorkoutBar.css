@@ -1,0 +1,200 @@
+/* ==========================================================================
+   Floating Active Workout Mini-Bar (above #tabbar when outside /workout)
+   ========================================================================== */
+#active-workout-bar {
+  position: fixed;
+  left: 50%;
+  bottom: calc(74px + var(--sab));
+  transform: translateX(-50%);
+  width: calc(100% - 20px);
+  max-width: 520px;
+  z-index: 49;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-block: 8px;
+  padding-inline-start: 18px;
+  padding-inline-end: 8px;
+  border-radius: 9999px;
+  background: rgba(28, 28, 30, 0.96);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 0 12px 32px -6px rgba(0, 0, 0, 0.42), 0 2px 8px -1px rgba(0, 0, 0, 0.24);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  backdrop-filter: saturate(180%) blur(20px);
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  box-sizing: border-box;
+  animation: awbSlideUp 0.22s var(--ease, cubic-bezier(0.22, 1, 0.36, 1));
+  transition: transform 0.14s ease, background 0.14s ease;
+}
+
+#active-workout-bar:active {
+  transform: translateX(-50%) scale(0.985);
+}
+
+:root[data-theme="dark"] #active-workout-bar {
+  background: rgba(34, 35, 40, 0.96);
+  border-color: rgba(255, 255, 255, 0.12);
+  box-shadow: 0 14px 38px -6px rgba(0, 0, 0, 0.65), 0 4px 12px -2px rgba(0, 0, 0, 0.4);
+}
+
+body.hide-tabbar #active-workout-bar,
+.hide-tabbar #active-workout-bar {
+  display: none !important;
+  pointer-events: none !important;
+}
+
+@keyframes awbSlideUp {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 10px);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+
+.awb-info {
+  min-width: 0;
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.awb-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  line-height: 1.2;
+  color: rgba(255, 255, 255, 0.54);
+}
+
+#active-workout-bar.is-running .awb-status {
+  color: #34d399;
+}
+
+.awb-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #34d399;
+  box-shadow: 0 0 8px rgba(52, 211, 153, 0.8);
+  animation: awbPulse 1.8s ease-in-out infinite;
+}
+
+@keyframes awbPulse {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.45;
+    transform: scale(0.8);
+  }
+}
+
+.awb-title {
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.25;
+  color: #ffffff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.awb-end {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.awb-time {
+  font-size: 14px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: rgba(255, 255, 255, 0.65);
+  line-height: 1;
+}
+
+.awb-btn {
+  width: 42px;
+  height: 42px;
+  border-radius: 9999px;
+  border: none;
+  background: #ffffff;
+  color: #111113;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+  flex-shrink: 0;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+  transition: transform 0.12s ease, opacity 0.12s ease;
+}
+
+.awb-btn:active {
+  transform: scale(0.92);
+}
+
+.awb-btn .icn {
+  font-size: 18px;
+}
+
+.awb-btn .awb-play-icn {
+  fill: currentColor;
+  stroke: currentColor;
+  stroke-linejoin: round;
+  transform: translateX(1px);
+}
+
+[dir="rtl"] .awb-btn .awb-play-icn {
+  transform: translateX(1px);
+}
+
+.awb-btn .awb-pause-icn {
+  --icon-stroke: 2.4;
+}
+
+/* Keep page scroll content and floating RestTimer clear of the mini-bar */
+body.has-active-workout-bar #app {
+  padding-bottom: calc(168px + var(--sab));
+}
+
+body.has-active-workout-bar #timer {
+  bottom: calc(144px + var(--sab));
+}
+
+body.has-active-workout-bar.resting #app {
+  padding-bottom: calc(242px + var(--sab));
+}
+
+@media (min-width: 1000px) {
+  #active-workout-bar {
+    bottom: 80px;
+    width: calc(100% - 32px);
+    max-width: 520px;
+  }
+
+  body.has-active-workout-bar #app {
+    padding-bottom: calc(184px + var(--sab));
+  }
+
+  body.has-active-workout-bar #timer {
+    bottom: 152px;
+  }
+
+  body.has-active-workout-bar.resting #app {
+    padding-bottom: calc(268px + var(--sab));
+  }
+}

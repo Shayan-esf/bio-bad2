@@ -14,6 +14,8 @@ import android.media.AudioFocusRequest;
 import android.media.AudioManager;
 import android.media.AudioFormat;
 import android.media.AudioTrack;
+import android.media.MediaPlayer;
+import android.net.Uri;
 import android.os.Build;
 import android.os.PowerManager;
 import android.os.VibrationAttributes;
@@ -54,8 +56,10 @@ public final class RestAlert {
     private static String labMinus = "\u2212 15s";
     private static String labPlus = "+ 15s";
     private static String labSkip = "Skip";
-    private static int lastAccent = 0xFF30D158;
-    private static int lastInk = 0xFF000000;
+    private static int lastAccent = 0xFF155DFC;
+    private static int lastInk = 0xFFFFFFFF;
+    private static String lastCustomSoundUri = null;
+    private static String lastAlarmStyle = "loud";
     static final int COUNTDOWN_ID = 41;
     static final int NOTIFICATION_ID = 42;
     static final String COUNTDOWN_CHANNEL_ID = "rest-countdown";
@@ -118,6 +122,11 @@ public final class RestAlert {
     public static void setAccentColor(int accent, int ink) {
         lastAccent = accent;
         lastInk = ink;
+    }
+
+    public static void setCustomAudio(String customSoundUri, String alarmStyle) {
+        lastCustomSoundUri = (customSoundUri != null && !customSoundUri.isEmpty()) ? customSoundUri : null;
+        lastAlarmStyle = (alarmStyle != null && !alarmStyle.isEmpty()) ? alarmStyle : "loud";
     }
 
     public static void setLabels(String pause, String resume, String minus, String plus, String skip) {
@@ -194,8 +203,12 @@ public final class RestAlert {
             else if (!shown && vibrate) vibrateFallback(ctx);
             // Locked or in the background, the page does not play its chime, so this is the one:
             // the same sound as Settings → Sound picks for the page (RestTone.render).
-            boolean play = intent.getBooleanExtra("sound", true);
-            if (play) playSound(ctx, toneOf(intent));
+            boolean play = intent.getBooleanExtra("sound", true) && !"vibrate".equals(lastAlarmStyle);
+            if (play) {
+                if (lastCustomSoundUri == null || !playCustomFile(ctx, lastCustomSoundUri, "quiet".equals(lastAlarmStyle))) {
+                    playSound(ctx, toneOf(intent));
+                }
+            }
             // The countdown card is the foreground-service notification. Drop it once the
             // "rest over" alert is up and the tone has played, including when the WebView is
             // frozen. Not before the tone: the service is what keeps this process in the
@@ -247,7 +260,7 @@ public final class RestAlert {
         Notification.Builder b = Build.VERSION.SDK_INT >= 26
                 ? new Notification.Builder(ctx, channelId)
                 : new Notification.Builder(ctx);
-        b.setSmallIcon(R.drawable.ic_stat_dumbbell)
+        b.setSmallIcon(R.drawable.ic_stat_brand)
                 .setContentTitle(title)
                 .setWhen(System.currentTimeMillis())
                 .setShowWhen(true)
@@ -445,7 +458,7 @@ public final class RestAlert {
         Notification.Builder b = Build.VERSION.SDK_INT >= 26
                 ? new Notification.Builder(ctx, COUNTDOWN_CHANNEL_ID)
                 : new Notification.Builder(ctx);
-        b.setSmallIcon(R.drawable.ic_stat_dumbbell)
+        b.setSmallIcon(R.drawable.ic_stat_brand)
                 .setShowWhen(false)
                 .setOngoing(true)
                 .setCategory(Notification.CATEGORY_PROGRESS)
@@ -575,7 +588,7 @@ public final class RestAlert {
                 frames = track.write(samples, 0, samples.length);
                 if (frames <= 0) { Log.w("openGym", "rest tone: write returned " + frames); return; }
             }
-            track.setVolume(1f);
+            track.setVolume("quiet".equals(lastAlarmStyle) ? 0.45f : 1f);
             am = (AudioManager) ctx.getSystemService(Context.AUDIO_SERVICE);
             focus = duck(am, attrs);
             stopCurrent();
@@ -605,6 +618,33 @@ public final class RestAlert {
                 if (current == track) current = null;
             }
             unduck(am, focus);
+        }
+    }
+
+    private static boolean playCustomFile(Context ctx, String uriStr, boolean quiet) {
+        MediaPlayer mp = null;
+        try {
+            mp = new MediaPlayer();
+            mp.setAudioAttributes(new AudioAttributes.Builder()
+                    .setUsage(quiet ? AudioAttributes.USAGE_NOTIFICATION : AudioAttributes.USAGE_ALARM)
+                    .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                    .build());
+            mp.setDataSource(ctx, Uri.parse(uriStr));
+            float vol = quiet ? 0.45f : 1f;
+            mp.setVolume(vol, vol);
+            mp.prepare();
+            mp.start();
+            int dur = Math.min(8000, Math.max(500, mp.getDuration()));
+            Thread.sleep(dur);
+            return true;
+        } catch (Exception e) {
+            Log.w("openGym", "custom alarm playback failed, falling back to built-in tone", e);
+            return false;
+        } finally {
+            if (mp != null) {
+                try { mp.stop(); } catch (Exception ignored) {}
+                try { mp.release(); } catch (Exception ignored) {}
+            }
         }
     }
 

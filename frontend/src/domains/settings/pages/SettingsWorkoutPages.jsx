@@ -1,9 +1,12 @@
-import React, { forwardRef } from 'react'
+import React, { forwardRef, useEffect, useState } from 'react'
 import Icon from '@shared/ui/Icon.jsx'
 import { Section, Row, SelectRow, Switch, Segmented, Button } from '@shared/ui/controls.jsx'
 import { useStore } from '@store/core/useStore.js'
 import { useUI } from '@store/ui/useUI.js'
-import { t } from '@shared/lib/i18n/i18n.js'
+import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
+import { canScheduleExactAlarms, openExactAlarmSettings } from '@domains/workout/lib/sound-bridge.js'
+import AlertsShowcase from '../components/AlertsShowcase.jsx'
+import { SystemNotifSoundSheet, CustomAlarmSoundSheet } from '../components/CustomSoundSheet.jsx'
 import { REST_MAX, REST_PAUSE_MIN, REST_PAUSE_MAX, fmtRest, fmtDuration } from '@domains/workout/lib/progression/duration.js'
 import { durationSheet } from '@shared/ui/DurationWheel.jsx'
 import { effortOf } from '@domains/workout/lib/history/history.js'
@@ -97,10 +100,6 @@ export function SettingsWorkoutPage({ S, update, open, wakeOK }) {
     <Section title={t('Rest')} footer={t('Each exercise can have its own rest too. Set it in the exercise settings of a routine.')}>
       {restRow}
       {restPauseRow}
-      <Row icon="drop" iconTint="var(--blue)" title={t('Intra-workout hydration pacer')}
-        subtitle={t('Remind to sip 150–200ml water or electrolytes during rest periods.')}>
-        <Switch checked={S.intraHydrationPacer !== false} onChange={v => update(s => { s.intraHydrationPacer = v })} />
-      </Row>
     </Section>
     <Section title={t('Logging')}>
       <Row icon="gauge" iconTint="var(--purple)" title={t('Effort per set')}>
@@ -192,17 +191,85 @@ export function SettingsAdvancedPage({ S, update }) {
   </>
 }
 
-export function SettingsAlertsPage({ S, update, android }) {
+export function SettingsAlertsPage({ S, update, android, toast }) {
   const canVibrate = vibrateSupported()
   const iPhone = appleTouchDevice()
+  const isFa = baseLang(getLang()) === 'fa'
+  const [exactAllowed, setExactAllowed] = useState(true)
+
+  useEffect(() => {
+    if (!MOBILE || !android) return
+    canScheduleExactAlarms().then(setExactAllowed).catch(() => setExactAllowed(true))
+  }, [android])
+
+  const openCustomAlarm = () => {
+    useUI.getState().openSheet(close => <CustomAlarmSoundSheet S={S} update={update} toast={toast} close={close} />)
+  }
+  const openSystemSound = () => {
+    useUI.getState().openSheet(close => <SystemNotifSoundSheet S={S} update={update} close={close} />)
+  }
 
   return <>
+    <AlertsShowcase alarmStyle={S.alarmStyle || 'loud'} restGlow={S.restGlow !== false} />
+
+    {MOBILE && android && !exactAllowed && (
+      <div className="my-3 rounded-2xl border border-amber-500/30 bg-[#fef3c7] p-3.5 text-xs text-[#92400e] dark:bg-amber-950/50 dark:text-amber-200">
+        <div className="font-bold">
+          {isFa ? 'دسترسی آلارم دقیق غیرفعال است' : 'Exact alarm permission is off'}
+        </div>
+        <p className="mt-1 leading-relaxed">
+          {isFa
+            ? 'برای اینکه آلارم پایان استراحت وقتی صفحه گوشی خاموش است دقیقاً سر ثانیه زنگ بزند، دسترسی آلارم دقیق را فعال کنید.'
+            : 'Enable Exact Alarms in Android settings so rest timers ring on time with the screen locked.'}
+        </p>
+        <button
+          type="button"
+          className="mt-2 rounded-full bg-[#0a090a] px-3.5 py-1.5 text-[11px] font-bold text-white dark:bg-white dark:text-[#0a090a]"
+          onClick={() => openExactAlarmSettings().catch(() => {})}
+        >
+          {isFa ? 'باز کردن تنظیمات سیستم' : 'Open system settings'}
+        </button>
+      </div>
+    )}
+
     <Section title={t('When a rest ends')}>
       <Row icon="speaker" iconTint="var(--pink)" title={t('Play a sound')}>
         <Switch checked={!!S.sound} onChange={v => { if (v) unlock(true); update(s => { s.sound = v }) }} />
       </Row>
+      <Row icon="bell" iconTint="#155dfc" title={isFa ? 'سبک آلارم' : 'Alarm style'}>
+        <Segmented
+          className="seg-inline"
+          options={[
+            { value: 'loud', label: isFa ? 'بلند' : 'Loud' },
+            { value: 'quiet', label: isFa ? 'آرام' : 'Quiet' },
+            { value: 'vibrate', label: isFa ? 'لرزش' : 'Vibrate' },
+          ]}
+          value={S.alarmStyle || 'loud'}
+          onChange={v => update(s => { s.alarmStyle = v })}
+        />
+      </Row>
       {S.sound && <Row icon="speaker" iconTint="var(--pink)" title={t('Sound')} value={t(REST_SOUND_LABEL[restSoundOf(S)])}
         accessory="chevron" onClick={restSoundSheet} />}
+      {MOBILE && android && S.sound && (
+        <Row
+          icon="folder"
+          iconTint="#7131f5"
+          title={isFa ? 'صدای سفارشی آلارم' : 'Custom alarm file'}
+          value={S.alarmSoundName || (isFa ? 'پیش‌فرض' : 'Default')}
+          accessory="chevron"
+          onClick={openCustomAlarm}
+        />
+      )}
+      {MOBILE && android && (
+        <Row
+          icon="bell"
+          iconTint="#0ea5e9"
+          title={isFa ? 'زنگ نوتیفیکیشن سیستم' : 'Notification ringtone'}
+          value={S.notifSoundName || (isFa ? 'پیش‌فرض گوشی' : 'Default')}
+          accessory="chevron"
+          onClick={openSystemSound}
+        />
+      )}
       {S.sound && playOnSilentSupported() && (
         <Row icon="speaker" iconTint="var(--orange)" title={t('Play even on silent')}
           subtitle={<>{t('Music playing on this phone stops during a workout and does not resume by itself.')}<br />{t('iPhone only')}</>}>
@@ -223,6 +290,28 @@ export function SettingsAlertsPage({ S, update, android }) {
       )}
       <Row icon="sun" iconTint="var(--yellow)" title={t('Flash the screen')}>
         <Switch checked={!!S.timerFlash} onChange={v => update(s => { s.timerFlash = v })} />
+      </Row>
+      <Row
+        icon="sparkles"
+        iconTint="#155dfc"
+        title={isFa ? 'هالهٔ نوری پایان استراحت' : 'Rest-end edge glow'}
+        subtitle={isFa ? 'نور ملایم پیرامون صفحه هنگام اتمام استراحت' : 'Subtle BioPad perimeter glow when rest finishes'}
+      >
+        <Switch
+          checked={S.restGlow !== false}
+          onChange={v => {
+            update(s => { s.restGlow = v })
+            if (v) window.dispatchEvent(new CustomEvent('biopad:rest-glow'))
+          }}
+        />
+      </Row>
+      <Row
+        icon="speaker"
+        iconTint="#22c55e"
+        title={isFa ? 'صدای اعلان کوتاه (Toast)' : 'Toast feedback sound'}
+        subtitle={isFa ? 'افکت صوتی ظریف هنگام ثبت ست یا ذخیره تغییرات' : 'Subtle chime on quick in-app confirmations'}
+      >
+        <Switch checked={!!S.toastSound} onChange={v => update(s => { s.toastSound = v })} />
       </Row>
     </Section>
   </>

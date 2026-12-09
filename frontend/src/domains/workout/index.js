@@ -1,7 +1,9 @@
 export {
   RestTimer,
+  RestGlowOverlay,
   SUGGESTED_SET_SCHEMES,
   WorkoutChips,
+  LightSessionBanner,
   WorkoutScrollAnchor,
   WorkoutSetSchemePicker,
   WorkoutSettings,

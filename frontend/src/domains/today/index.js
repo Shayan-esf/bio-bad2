@@ -22,8 +22,11 @@ export { default as TodayChallengesCard } from './features/challenges/TodayChall
 export { TodaySmartEventsBanner } from './features/smart-events/TodaySmartEventsBanner.jsx'
 export { detectTodayEvents } from './features/smart-events/smart-events-detector.js'
 export { default as TodayGoalRingCard } from './features/daily-goals/TodayGoalRingCard.jsx'
+export { default as TodayOnboardingChecklistCard } from './features/daily-goals/TodayOnboardingChecklistCard.jsx'
 export { default as TodayGoalDetailSheet } from './features/daily-goals/TodayGoalDetailSheet.jsx'
 export { default as ThirtyDayChallengeFlow } from './features/thirty-day-challenges/ThirtyDayChallengeFlow.jsx'
 export { default as Glp1TodayCard } from './features/glp1/Glp1TodayCard.jsx'
+export { default as FastingTodayCard } from './features/fasting/FastingTodayCard.jsx'
+export { default as TodaySolarSection } from './features/solar/TodaySolarSection.jsx'
 
 

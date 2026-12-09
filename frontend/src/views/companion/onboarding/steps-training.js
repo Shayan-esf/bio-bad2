@@ -2,6 +2,7 @@
 import StepInjury from '../StepInjury.jsx'
 import StepInjuryReaction from '../StepInjuryReaction.jsx'
 import StepCategoryIntro from '../StepCategoryIntro.jsx'
+import StepWorkoutLocation from '../StepWorkoutLocation.jsx'
 import StepPreviousJourney from '../StepPreviousJourney.jsx'
 import StepExperience from '../StepExperience.jsx'
 import StepIntensity from '../StepIntensity.jsx'
@@ -26,9 +27,23 @@ export const TRAINING_STEPS = {
     props: ({ injuries, onNext, palette }) => ({ injuries, onNext, palette }),
   },
   17: {
-    key: 'step-cat-intro',
-    Component: StepCategoryIntro,
-    props: ({ onNext, palette }) => ({ onNext, palette }),
+    key: 'step-workout-location',
+    Component: StepWorkoutLocation,
+    props: ({
+      workoutLocation,
+      availableEquipment,
+      setWorkoutLocation,
+      setAvailableEquipment,
+      onNext,
+      palette,
+    }) => ({
+      workoutLocation,
+      availableEquipment,
+      onLocationChange: setWorkoutLocation,
+      onEquipmentChange: setAvailableEquipment,
+      onNext,
+      palette,
+    }),
   },
   18: {
     key: 'step-prev-journey',

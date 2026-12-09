@@ -48,6 +48,7 @@ export default function HealthView() {
   const nav = useNavigate()
   const S = useStore(s => s.S)
   const user = useStore(s => s.user)
+  const presenterMode = useStore(s => s.presenterMode)
   const update = useStore(s => s.update)
   const toast = useUI(s => s.toast)
   const isFa = baseLang(getLang()) === 'fa'
@@ -55,8 +56,8 @@ export default function HealthView() {
   const currentSub = effectiveSubscription(S?.subscription)
   const isPaid = currentSub.tier === 'plus' || currentSub.tier === 'premium'
 
-  // Developer / Admin simulation mode
-  const isDevAdmin = isLocalhost() || Boolean(user?.admin) || Boolean(user?.isLocalAdmin) || (typeof window !== 'undefined' && window.location.search.includes('dev=1'))
+  // Developer / Admin simulation mode (disabled in Presenter Mode)
+  const isDevAdmin = !presenterMode && (isLocalhost() || Boolean(user?.admin) || Boolean(user?.isLocalAdmin) || (typeof window !== 'undefined' && window.location.search.includes('dev=1')))
   const [devMode, setDevMode] = useState(() => {
     try {
       return sessionStorage.getItem('biopod_health_dev_mode') || 'live'
@@ -95,7 +96,7 @@ export default function HealthView() {
   const userGender = String(S?.profile?.gender || user?.gender || S?.gender || '').toLowerCase().trim()
   const isFemale = userGender === 'female' || userGender === 'woman' || userGender === 'زن' || userGender === 'خانم' || userGender === 'خانوم' || userGender === 'بانو'
   const isMale = userGender === 'male' || userGender === 'man' || userGender === 'مرد' || userGender === 'اقا' || userGender === 'آقا'
-  const shouldShowWomensCard = isLocalhost() || (isDevAdmin && showAllDevCards) || (!isMale && isFemale && isAddonActive(S, 'health_menstrual_cycle'))
+  const shouldShowWomensCard = (!presenterMode && isLocalhost()) || (isDevAdmin && showAllDevCards) || (!isMale && isFemale && isAddonActive(S, 'health_menstrual_cycle'))
 
   // Health Connect status & state
   const [loading, setLoading] = useState(true)
@@ -104,7 +105,7 @@ export default function HealthView() {
   const [showSettingsSheet, setShowSettingsSheet] = useState(false)
   const [showHistorySheet, setShowHistorySheet] = useState(false)
   const [showGuideModal, setShowGuideModal] = useState(false)
-  const [showWebHealthNotice, setShowWebHealthNotice] = useState(() => !MOBILE)
+  const [showWebHealthNotice, setShowWebHealthNotice] = useState(() => !MOBILE && !presenterMode)
   const [vitals, setVitals] = useState(null)
   const [syncReport, setSyncReport] = useState(null)
   const manualSyncPending = useRef(false)
@@ -202,10 +203,12 @@ export default function HealthView() {
     healthConfig: { ...healthConfig, at: readHistory[0]?.timestamp ?? 0 },
   })
 
-  // Simulated telemetry in Dev Mode (Localhost / Admin)
-  const telemetry = !MOBILE && isDevAdmin && devMode !== 'live'
-    ? resolveDevHealthTelemetry(devMode, liveTelemetry)
-    : liveTelemetry
+  // Simulated telemetry in Presenter Mode (always rich sample) or Dev Mode (Localhost / Admin)
+  const telemetry = presenterMode
+    ? resolveDevHealthTelemetry('sample', liveTelemetry)
+    : (!MOBILE && isDevAdmin && devMode !== 'live'
+      ? resolveDevHealthTelemetry(devMode, liveTelemetry)
+      : liveTelemetry)
 
   const handleCardClick = (cardConfig) => {
     if (loading) return
@@ -303,8 +306,8 @@ export default function HealthView() {
           </button>
         </div>
 
-        {/* 3. Dev Mode Controller (Localhost only) */}
-        {isLocalhost() && (
+        {/* 3. Dev Mode Controller (Localhost only, hidden in Presenter Mode) */}
+        {isLocalhost() && !presenterMode && (
           <HealthDevModeBar
             mode={devMode}
             onModeChange={handleDevModeChange}

@@ -6,6 +6,7 @@ import { RTL_LANGS } from '@shared/lib/i18n/i18n-core.js'
 import { WC_DEFAULT } from '@domains/workout/lib/workout-controls.js'
 import { DEFAULT_TEMPLATE_ID } from '@domains/workout/lib/progression/structuralBalanceTemplates.js'
 import { sanitizeAccent } from '@app/lib/accent.js'
+import { DEFAULT_THEME_PACK, DEFAULT_THEME_OPTIONS, sanitizeThemePack } from '@app/lib/theme-registry.js'
 import { DEFAULT_NUTRITION_TARGETS, DEFAULT_NUTRITION_PRESETS } from '@domains/nutrition/lib/nutrition/nutrition.js'
 import { DEFAULT_CAFFEINE_SETTINGS } from '@domains/nutrition/lib/caffeine/caffeine.js'
 import { DEFAULT_FASTING_STATE, normalizeFasting } from '@domains/nutrition/lib/fasting/fasting.js'
@@ -73,7 +74,10 @@ export const gainedWorkoutMedia = (prev, next) => {
 }
 export const DEF = {
   unit: 'kg', restSec: 90, restPauseSec: 15, sound: true, soundOnSilent: false, vibrateOnSilent: false, timerFlash: false, timedSetOvertime: false, keepAwake: true, lang: 'fa',
-  theme: 'light', accent: 'lime', body: 'male', targetW: null,
+  alarmStyle: 'loud', alarmSoundUri: null, alarmSoundName: null, notifSoundUri: null, notifSoundName: null, restGlow: true, toastSound: false,
+  widgetGlass: false, widgetOpacity: 0.92,
+  smartReminder: false, progressReminder: { on: false, days: 14, time: '09:00' },
+  theme: 'light', themePack: DEFAULT_THEME_PACK, themeOptions: { ...DEFAULT_THEME_OPTIONS }, accent: 'lime', body: 'male', targetW: null,
   weightGoalMarginKg: 0,
   bodyweight: [], routines: [], week: {}, dayPlan: {},
   // A note per day off (#261): { [iso]: { tag, text, _ts } } (lib/workout/day-notes.js). A noted day is
@@ -193,6 +197,9 @@ export const DEF = {
   // lib/workout/bar.js). Personal equipment, so it syncs with the account but never travels in a
   // shared plan. Logged weights stay the total — this only feeds the plate math.
   barWeights: {},
+  // Per-exercise default settings (repsOnly, eachSide, restSec, weightStack, suggestQuick,
+  // countBodyweight, bodyweightShare, assisted, prog, warmupSets), keyed by exercise id.
+  exSettings: {},
   // Plate inventory, per unit: { lb: { 45: 1, 35: 1, …, _ts }, kg: { … } } — pairs of each size
   // you own (lib/workout/plates.js), stamped with when the list was last changed so a sync keeps the
   // later one (lib/sync/sync-merge.js). Kept per unit: a 45 lb plate is not a 20.4 kg one, so a unit
@@ -393,7 +400,7 @@ export function loadState() {
     const raw = localStorage.getItem(KEY)
     if (raw) {
       const saved = JSON.parse(raw)
-      const s = sanitizeAccent(Object.assign(clone(DEF), saved))
+      const s = sanitizeThemePack(sanitizeAccent(Object.assign(clone(DEF), saved)))
       if (!saved.lang) s.lang = detectedLang()
       if (s.calories) s.calories = purgeDummyCalorieData(s.calories)
       sanitizeWorkouts(s.workouts)
@@ -416,7 +423,7 @@ export const hasData = st => !!((st.workouts || []).length || (st.routines || []
 // session belongs to the device that is currently running it.
 export function restoredStateFor(local, remote, dirty = false) {
   if (!remote || (hasData(local) && (dirty || (remote._ts || 0) < (local._ts || 0)))) return null
-  const next = sanitizeAccent(Object.assign(clone(DEF), remote))
+  const next = sanitizeThemePack(sanitizeAccent(Object.assign(clone(DEF), remote)))
   if (local.active) next.active = local.active
   if (next.calories) next.calories = purgeDummyCalorieData(next.calories)
   sanitizeWeeklyPlan(next)

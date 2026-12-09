@@ -4,7 +4,7 @@ import Icon from '@shared/ui/Icon.jsx'
 
 export default function GoalSheetFooter({ weightDelta, estimatedWeeks, isLoss, hasWeightGoal, onSave, onCancel }) {
   return (
-    <div className="shrink-0 border-t border-black/5 bg-[var(--surface)] px-4 pb-[max(12px,var(--sab,0px))] pt-3 dark:border-white/10 sm:px-5">
+    <div className="mt-auto shrink-0 border-t border-black/5 bg-[var(--bg)]/90 px-4 pb-[max(14px,var(--sab,0px))] pt-3 backdrop-blur-md dark:border-white/10 sm:px-5">
       <div className="mb-2.5 truncate text-center text-[11px] text-[var(--label-2)]">
         {hasWeightGoal && weightDelta > 0
           ? <span>{toPersianDigits(weightDelta)} کیلوگرم {isLoss ? 'کاهش' : 'افزایش'}{estimatedWeeks > 0 && ` · حدود ${toPersianDigits(estimatedWeeks)} هفته`}</span>

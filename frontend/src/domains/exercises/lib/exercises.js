@@ -1,6 +1,7 @@
 import { publicMediaUrl } from '../../../shared/api/public-media-url.js'
 import { EXDB, EXALIAS } from './exercises-data.js'
 import MUSCLE_MAP from '@data/exercises/exercise-muscle-map.json' with { type: 'json' }
+import GYMMANE_ALIASES from '@data/exercises/gymmane-aliases.json' with { type: 'json' }
 import { COACHING_DATA } from './exercise-coaching-data.js'
 import V13_IDS from '@data/exercises/catalogue-v13-ids.json' with { type: 'json' }
 import { WARMUP_EXERCISES } from './warmup-exercises.js'
@@ -390,9 +391,11 @@ function corpusOf(e) {
   const hit = corpusCache.get(e)
   if (hit && hit.v === v) return hit
   const sm = Array.isArray(e?.sm) ? e.sm : []
+  const aliases = GYMMANE_ALIASES[e?.id] || []
   const name = normalizeStr(exerciseNameSearchText(e))
   const s = normalizeStr([
     name,
+    ...aliases,
     e?.tg || '', t(e?.tg || ''),
     e?.eq || '', t(e?.eq || ''),
     e?.bp || '', t(e?.bp || ''),

@@ -8,7 +8,7 @@ import { openExerciseRest, openProgressionSettings, routineUpdateFor } from './e
 // `ctx` is the screen's own handler bundle (useWorkoutSetOps, useWorkoutToggle, useWorkoutMenus).
 export function blockPropsFor(idx, ctx) {
   const { editing, A, S, work, update, toggle, startTimed, routineKeepsOut, confirmRemoveExercise,
-    setField, mutEntry, addSet, removeSet, addWarmup, removeSetAt, moveUnitAt, swapExercise, setNoProg } = ctx
+    setField, mutEntry, addSet, removeSet, addWarmup, removeWarmup, removeSetAt, moveUnitAt, swapExercise, setNoProg } = ctx
   return {
     editing,
     onSwap: () => swapExercise(idx),
@@ -25,6 +25,7 @@ export function blockPropsFor(idx, ctx) {
     onAddSet: () => addSet(idx),
     onRemoveSet: () => removeSet(idx),
     onAddWarmup: () => addWarmup(idx),
+    onRemoveWarmup: () => removeWarmup(idx),
     onRemoveSetAt: i => removeSetAt(idx, i),
     onCopySetAt: i => copyActiveSet(idx, i),
     onStartTimed: (i, onFocusProgress) => startTimed(idx, i, onFocusProgress),

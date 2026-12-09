@@ -24,18 +24,34 @@ const volumeOf = w => {
 }
 
 // GitHub-style activity heatmap, shaded by the selected time or volume metric per day.
-export default function Heatmap({ S, onDay, compact = false, metric: selectedMetric, onMetricChange, footerAction }) {
+export default function Heatmap({
+  S,
+  onDay,
+  compact = false,
+  metric: selectedMetric,
+  onMetricChange,
+  footerAction,
+  weeks = 52,
+  showAllDayLabels = false,
+  hideInspector = false,
+  hideLegend = false,
+  largeCells = false,
+  allowEmptyDayClick = false,
+  frozenDays,
+}) {
   const wrapRef = useRef(null)
   const [localMetric, setLocalMetric] = useState(() => normalizeMetric(selectedMetric ?? S?.heatmapMetric))
   useEffect(() => {
-    if (wrapRef.current) {
-      wrapRef.current.scrollLeft = wrapRef.current.scrollWidth
-      const raf = requestAnimationFrame(() => {
-        if (wrapRef.current) wrapRef.current.scrollLeft = wrapRef.current.scrollWidth
-      })
-      return () => cancelAnimationFrame(raf)
+    const scrollToLatest = () => {
+      const el = wrapRef.current
+      if (!el) return
+      const isRtl = typeof getComputedStyle === 'function' && getComputedStyle(el).direction === 'rtl'
+      el.scrollLeft = isRtl ? -el.scrollWidth : el.scrollWidth
     }
-  }, [])
+    scrollToLatest()
+    const raf = requestAnimationFrame(scrollToLatest)
+    return () => cancelAnimationFrame(raf)
+  }, [weeks])
 
   const metric = normalizeMetric(selectedMetric ?? localMetric)
   const metricValue = metric === 'vol' ? 'vol' : 'min'
@@ -46,6 +62,7 @@ export default function Heatmap({ S, onDay, compact = false, metric: selectedMet
   }
 
   const isFa = isFaLang()
+  const frozenLabel = isFa ? 'فریز پیوستگی' : t('Streak freeze')
 
   const agg = {}
   ;(S.workouts || []).forEach(w => {
@@ -77,25 +94,43 @@ export default function Heatmap({ S, onDay, compact = false, metric: selectedMet
   const ws = isFa ? 6 : weekStartOf(S)
   const end = new Date(today)
   end.setDate(today.getDate() - weekDayOffset(today.getDay(), ws))
+  const totalWeeks = Math.max(1, Number(weeks) || 52)
   const start = new Date(end)
-  start.setDate(end.getDate() - 52 * 7)
+  start.setDate(end.getDate() - totalWeeks * 7)
 
   const dayLabels = Array(7).fill(null)
   if (isFa) {
-    dayLabels[0] = 'ش'
-    dayLabels[2] = 'د'
-    dayLabels[4] = 'چ'
-    dayLabels[6] = 'ج'
+    if (showAllDayLabels) {
+      dayLabels[0] = 'ش'
+      dayLabels[1] = 'ی'
+      dayLabels[2] = 'د'
+      dayLabels[3] = 'س'
+      dayLabels[4] = 'چ'
+      dayLabels[5] = 'پ'
+      dayLabels[6] = 'ج'
+    } else {
+      dayLabels[0] = 'ش'
+      dayLabels[2] = 'د'
+      dayLabels[4] = 'چ'
+      dayLabels[6] = 'ج'
+    }
   } else {
-    dayLabels[weekDayOffset(1, ws)] = 'Mon'
-    dayLabels[weekDayOffset(3, ws)] = 'Wed'
-    dayLabels[weekDayOffset(5, ws)] = 'Fri'
+    if (showAllDayLabels) {
+      const letters = ['S', 'M', 'T', 'W', 'T', 'F', 'S']
+      for (let d = 0; d < 7; d++) {
+        dayLabels[d] = letters[(ws + d) % 7]
+      }
+    } else {
+      dayLabels[weekDayOffset(1, ws)] = 'Mon'
+      dayLabels[weekDayOffset(3, ws)] = 'Wed'
+      dayLabels[weekDayOffset(5, ws)] = 'Fri'
+    }
   }
 
   const months = [],
     cols = []
   let lastMonth = -1
-  for (let wk = 0; wk <= 52; wk++) {
+  for (let wk = 0; wk <= totalWeeks; wk++) {
     const colStart = new Date(start)
     colStart.setDate(start.getDate() + wk * 7)
 
@@ -117,7 +152,7 @@ export default function Heatmap({ S, onDay, compact = false, metric: selectedMet
         const p = getPersianDate(colStart)
         if (p.day <= 14) firstDayP = p
       }
-      if (firstDayP && wk < 51) {
+      if (firstDayP && wk < totalWeeks - 1) {
         monthLabel = firstDayP.monthName
         isMonthStart = true
         lastMonth = firstDayP.month
@@ -129,7 +164,7 @@ export default function Heatmap({ S, onDay, compact = false, metric: selectedMet
       )
     } else {
       const mo = colStart.getMonth()
-      const showM = mo !== lastMonth && colStart.getDate() <= 7 && wk < 51
+      const showM = mo !== lastMonth && colStart.getDate() <= 7 && wk < totalWeeks - 1
       isMonthStart = showM
       months.push(<span key={wk}>{showM ? t(MONTHS[mo]) : ''}</span>)
       if (colStart.getDate() <= 7) lastMonth = mo
@@ -142,12 +177,14 @@ export default function Heatmap({ S, onDay, compact = false, metric: selectedMet
       const key = isoOf(day)
       const a = agg[key]
       const note = !a && dayNoteOf(S, key)
+      const isFrozen = !a && day < today && frozenDays?.has(key)
       const isToday = key === todayISO()
       const isSelected = key === selectedDayKey
       const cls =
         'hm-c l' +
         level(a) +
         (note ? ' noted' : '') +
+        (isFrozen ? ' frozen !bg-blue-500/15 !text-blue-600 ring-1 ring-inset ring-blue-500/40 dark:!bg-blue-500/20 dark:!text-blue-400 dark:ring-blue-400/40' : '') +
         (isToday ? ' today' : '') +
         (day > today ? ' future' : '') +
         (isSelected ? ' selected' : '')
@@ -160,7 +197,8 @@ export default function Heatmap({ S, onDay, compact = false, metric: selectedMet
           ? ` · ${tn('{0} workout', '{0} workouts', a.n)} · ${t('{0} min', a.min)} · ${fmtVol(a.vol, S.unit)}`
           : note
           ? ` · ${dayNoteLine(note, t)}`
-          : '')
+          : '') +
+        (isFrozen ? ` · ${frozenLabel}` : '')
 
       cells.push(
         <div
@@ -170,15 +208,17 @@ export default function Heatmap({ S, onDay, compact = false, metric: selectedMet
           onMouseEnter={day <= today ? () => setSelectedDayKey(key) : undefined}
           {...(day <= today ? tappable(() => {
             setSelectedDayKey(key)
-            if (a || note) {
+            if (allowEmptyDayClick || a || note || isFrozen) {
               onDay?.(key)
             }
           }) : {})}
-        />
+        >
+          {isFrozen && <Icon name="snowflake" size={12} className="text-blue-600 dark:text-blue-400" />}
+        </div>
       )
     }
     cols.push(
-      <div key={wk} className={'hm-col' + (isMonthStart ? ' hm-col-mstart' : '')}>
+      <div key={wk} className={'hm-col' + (isMonthStart && !largeCells ? ' hm-col-mstart' : '')}>
         {cells}
       </div>
     )
@@ -204,7 +244,7 @@ export default function Heatmap({ S, onDay, compact = false, metric: selectedMet
   return (
     <>
       {!compact && metricControl}
-      <div className={compact ? 'hm-layout !my-0' : 'hm-layout'}>
+      <div className={`hm-layout${compact ? ' !my-0' : ''}${largeCells ? ' hm-large' : ''}`}>
         <div className="hm-days-col">
           <div className="hm-days-spacer" />
           <div className="hm-days">
@@ -213,13 +253,17 @@ export default function Heatmap({ S, onDay, compact = false, metric: selectedMet
             ))}
           </div>
         </div>
-        <div className="hm-wrap" ref={wrapRef}>
+        <div
+          className="hm-wrap"
+          ref={wrapRef}
+          style={largeCells ? { '--hm-cols': totalWeeks + 1 } : undefined}
+        >
           <div className="hm-months">{months}</div>
           <div className="hm-grid">{cols}</div>
         </div>
       </div>
 
-      {compact ? (
+      {!hideInspector && (compact ? (
         <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-xl bg-[var(--surface-2)] px-3 py-2 text-xs leading-relaxed" aria-live="polite">
           <span className="inline-flex items-center gap-1.5 font-semibold text-[var(--label)]">
             {selDateTitle}
@@ -274,25 +318,27 @@ export default function Heatmap({ S, onDay, compact = false, metric: selectedMet
             </div>
           )}
         </div>
-      </div>}
+      </div>)}
 
-      <div className={compact ? 'mt-3 flex min-w-0 flex-nowrap items-center justify-between gap-2' : ''}>
-        {compact && (footerAction ?? metricControl)}
-        <div
-          className={compact ? 'hm-legend !mt-0 shrink-0 !gap-1 whitespace-nowrap' : 'hm-legend'}
-          role="group"
-          aria-label={t(metric === 'vol' ? 'Volume' : 'Time')}
-        >
-          <span>{t(compact ? 'Less' : (metric === 'vol' ? 'Less volume' : 'Less time'))}</span>
-          <div className="hm-c l0" aria-hidden="true" />
-          <div className="hm-c l1" aria-hidden="true" />
-          <div className="hm-c l2" aria-hidden="true" />
-          <div className="hm-c l3" aria-hidden="true" />
-          <div className="hm-c l4" aria-hidden="true" />
-          <span>{t(compact ? 'More' : (metric === 'vol' ? 'More volume' : 'More time'))}</span>
+      {!hideLegend && (
+        <div className={compact ? 'mt-3 flex min-w-0 flex-nowrap items-center justify-between gap-2' : ''}>
+          {compact && (footerAction ?? metricControl)}
+          <div
+            className={compact ? 'hm-legend !mt-0 shrink-0 !gap-1 whitespace-nowrap' : 'hm-legend'}
+            role="group"
+            aria-label={t(metric === 'vol' ? 'Volume' : 'Time')}
+          >
+            <span>{t(compact ? 'Less' : (metric === 'vol' ? 'Less volume' : 'Less time'))}</span>
+            <div className="hm-c l0" aria-hidden="true" />
+            <div className="hm-c l1" aria-hidden="true" />
+            <div className="hm-c l2" aria-hidden="true" />
+            <div className="hm-c l3" aria-hidden="true" />
+            <div className="hm-c l4" aria-hidden="true" />
+            <span>{t(compact ? 'More' : (metric === 'vol' ? 'More volume' : 'More time'))}</span>
+          </div>
         </div>
-      </div>
-      {!compact && <div className="hm-caption">{t('Tap any day to inspect and view details')}</div>}
+      )}
+      {!compact && !hideInspector && <div className="hm-caption">{t('Tap any day to inspect and view details')}</div>}
     </>
   )
 }

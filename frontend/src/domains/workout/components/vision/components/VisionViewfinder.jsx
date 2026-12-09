@@ -19,11 +19,16 @@ export default function VisionViewfinder({
   const framingHint = rule?.framingHint || (focus === 'trunk'
     ? 'شانه‌ها و لگن را داخل کادر نگه دار.'
     : 'مفصل درگیر و دو سمت آن را داخل کادر نگه دار.');
+  const phaseGuideHint = poseData.state === 'INFLECTION'
+    ? 'به اوج رسیدی — حالا کنترل‌شده به سمت خط پایین برگردان.'
+    : poseData.state === 'CONCENTRIC'
+      ? 'تا محدودهٔ آبی پایین برگردان تا تکرار ثبت شود.'
+      : null;
   const trackingHint = !poseData.poseVisible ? (lostTracking ? `شمارش مکث کرد. ${framingHint}` : framingHint)
     : poseData.patternMismatch ? `برای ادامه، ${exerciseName || 'حرکت برنامه'} را اجرا کن.`
     : !ready ? (poseData.orientationHint || 'در کادر بمان تا شمارش شروع شود.')
     : poseData.state === 'IDLE' ? (poseData.orientationHint || rule?.startHint || 'برای شروع شمارش، به وضعیت شروع حرکت برگرد.')
-    : latestCue?.text || poseData.orientationHint;
+    : latestCue?.text || phaseGuideHint || poseData.orientationHint;
 
   return (
     <div className="relative m-2 flex min-h-44 flex-1 items-center justify-center overflow-hidden rounded-3xl border border-white/10 bg-slate-900 sm:m-3">
@@ -46,6 +51,7 @@ export default function VisionViewfinder({
             state={poseData.state}
             hasFault={(poseData.activeFaults?.length || 0) > 0}
             poseVisible={poseData.poseVisible}
+            isTimed={rule.metric === 'isometricHold'}
           />
         )}
         {hasClip && !showGuide && (showPip ? (

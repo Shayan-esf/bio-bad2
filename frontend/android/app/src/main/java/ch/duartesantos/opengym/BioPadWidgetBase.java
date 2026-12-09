@@ -1,0 +1,346 @@
+package ch.duartesantos.opengym;
+
+import android.app.AlarmManager;
+import android.app.PendingIntent;
+import android.appwidget.AppWidgetManager;
+import android.appwidget.AppWidgetProvider;
+import android.content.ComponentName;
+import android.content.Context;
+import android.content.Intent;
+import android.content.SharedPreferences;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
+import android.graphics.Canvas;
+import android.graphics.Color;
+import android.graphics.Paint;
+import android.graphics.RadialGradient;
+import android.graphics.RectF;
+import android.graphics.Shader;
+import android.graphics.Typeface;
+import android.os.Build;
+import android.os.VibrationEffect;
+import android.os.Vibrator;
+import android.view.View;
+import android.widget.RemoteViews;
+
+import java.io.File;
+import java.io.FileOutputStream;
+import java.util.Calendar;
+import java.util.Locale;
+
+/**
+ * Base provider for all 9 BioPad Home Screen Widgets.
+ * Handles Light/Dark rendered PNGs, BioPad glass/opacity card background,
+ * midnight rollover alarms, and deep-link navigation into MainActivity.
+ */
+public abstract class BioPadWidgetBase extends AppWidgetProvider {
+    public static final String PREFS = "biopad_widgets";
+    public static final String OPEN_ROUTE_EXTRA = "biopad_open_route";
+    public static final String ACTION_NEW_DAY = "ch.duartesantos.opengym.WIDGET_NEW_DAY";
+    public static final String ACTION_ADD_WATER = "ch.duartesantos.opengym.WIDGET_ADD_WATER";
+    public static final String ACTION_ADD_PROTEIN = "ch.duartesantos.opengym.WIDGET_ADD_PROTEIN";
+    public static final String PENDING_KEY = "pending_nutrition_logs";
+
+    protected abstract String widgetKey();
+
+    protected String targetRoute() {
+        return "/home";
+    }
+
+    protected int layoutRes() {
+        return R.layout.widget_image_card;
+    }
+
+    @Override
+    public void onReceive(Context context, Intent intent) {
+        String action = intent != null ? intent.getAction() : null;
+        if (ACTION_NEW_DAY.equals(action)
+                || Intent.ACTION_TIME_CHANGED.equals(action)
+                || Intent.ACTION_TIMEZONE_CHANGED.equals(action)) {
+            refreshClass(context, getClass());
+            return;
+        }
+        super.onReceive(context, intent);
+    }
+
+    @Override
+    public void onUpdate(Context context, AppWidgetManager mgr, int[] ids) {
+        SharedPreferences prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+        for (int id : ids) {
+            RemoteViews rv = new RemoteViews(context.getPackageName(), layoutRes());
+            bindCard(rv, prefs);
+            bindThemedImage(context, rv, prefs, widgetKey(), targetRoute());
+            onBindExtras(context, rv, prefs);
+            mgr.updateAppWidget(id, rv);
+        }
+        scheduleMidnightRollover(context);
+    }
+
+    protected void onBindExtras(Context context, RemoteViews rv, SharedPreferences prefs) {
+        // Subclasses (Water/Protein) override to attach quick-add button PendingIntents.
+    }
+
+    @Override
+    public void onDisabled(Context context) {
+        super.onDisabled(context);
+        AlarmManager am = (AlarmManager) context.getSystemService(Context.ALARM_SERVICE);
+        if (am != null) am.cancel(newDayIntent(context));
+    }
+
+    public static void refreshClass(Context context, Class<? extends AppWidgetProvider> cls) {
+        AppWidgetManager mgr = AppWidgetManager.getInstance(context);
+        int[] ids = mgr.getAppWidgetIds(new ComponentName(context, cls));
+        if (ids != null && ids.length > 0) {
+            Intent intent = new Intent(context, cls);
+            intent.setAction(AppWidgetManager.ACTION_APPWIDGET_UPDATE);
+            intent.putExtra(AppWidgetManager.EXTRA_APPWIDGET_IDS, ids);
+            context.sendBroadcast(intent);
+        }
+    }
+
+    public static void refreshAll(Context context) {
+        Class<?>[] all = new Class<?>[] {
+            TodayWidgetProvider.class,
+            WeekWidgetProvider.class,
+            StatsWidgetProvider.class,
+            HeatmapWidgetProvider.class,
+            BodyWidgetProvider.class,
+            MusclesWidgetProvider.class,
+            WaterWidgetProvider.class,
+            ProteinWidgetProvider.class,
+            KcalWidgetProvider.class,
+        };
+        for (Class<?> c : all) {
+            @SuppressWarnings("unchecked")
+            Class<? extends AppWidgetProvider> provider = (Class<? extends AppWidgetProvider>) c;
+            refreshClass(context, provider);
+        }
+    }
+
+    protected void bindThemedImage(Context context, RemoteViews rv, SharedPreferences prefs, String key, String route) {
+        String lightPath = prefs.getString("img_" + key + "_light", null);
+        String darkPath = prefs.getString("img_" + key + "_dark", null);
+        Bitmap light = decodeBitmap(lightPath);
+        Bitmap dark = decodeBitmap(darkPath);
+        Bitmap shown = light != null ? light : dark;
+
+        if (shown != null) {
+            rv.setImageViewBitmap(R.id.widget_image, shown);
+            rv.setImageViewBitmap(R.id.widget_image_night, dark != null ? dark : shown);
+        } else {
+            rv.setImageViewResource(R.id.widget_image, R.drawable.ic_stat_brand);
+            rv.setImageViewResource(R.id.widget_image_night, R.drawable.ic_stat_brand);
+        }
+
+        PendingIntent open = openAppIntent(context, route, key.hashCode());
+        rv.setOnClickPendingIntent(R.id.widget_root, open);
+        rv.setOnClickPendingIntent(R.id.widget_image, open);
+        rv.setOnClickPendingIntent(R.id.widget_image_night, open);
+    }
+
+    protected void bindCard(RemoteViews rv, SharedPreferences prefs) {
+        boolean glass = prefs.getBoolean("glass", false);
+        float opacity = prefs.getFloat("opacity", 0.92f);
+        int alpha = glass ? Math.round(Math.max(0.35f, Math.min(1f, opacity)) * 255f) : 255;
+
+        rv.setViewVisibility(R.id.widget_bg, View.VISIBLE);
+        rv.setViewVisibility(R.id.widget_bg_night, View.VISIBLE);
+        rv.setInt(R.id.widget_bg, "setColorFilter", Color.WHITE);
+        rv.setInt(R.id.widget_bg, "setImageAlpha", alpha);
+        rv.setInt(R.id.widget_bg_night, "setColorFilter", 0xFF141821);
+        rv.setInt(R.id.widget_bg_night, "setImageAlpha", alpha);
+    }
+
+    public static PendingIntent openAppIntent(Context context, String route, int reqCode) {
+        Intent intent = new Intent(context, MainActivity.class);
+        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+        intent.putExtra(OPEN_ROUTE_EXTRA, route);
+        return PendingIntent.getActivity(
+                context,
+                reqCode,
+                intent,
+                PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT
+        );
+    }
+
+    protected static String todayStamp() {
+        Calendar c = Calendar.getInstance();
+        return String.format(
+                Locale.ROOT,
+                "%04d-%02d-%02d",
+                c.get(Calendar.YEAR),
+                c.get(Calendar.MONTH) + 1,
+                c.get(Calendar.DAY_OF_MONTH)
+        );
+    }
+
+    protected static void appendPendingLog(Context context, String kind, int amount) {
+        SharedPreferences prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+        String existing = prefs.getString(PENDING_KEY, "");
+        String entry = kind + "," + todayStamp() + "," + amount;
+        String next = (existing == null || existing.isEmpty()) ? entry : (existing + ";" + entry);
+        prefs.edit().putString(PENDING_KEY, next).apply();
+    }
+
+    protected static void hapticTick(Context context) {
+        try {
+            Vibrator v = (Vibrator) context.getSystemService(Context.VIBRATOR_SERVICE);
+            if (v == null || !v.hasVibrator()) return;
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                v.vibrate(VibrationEffect.createOneShot(28, VibrationEffect.DEFAULT_AMPLITUDE));
+            } else {
+                v.vibrate(28);
+            }
+        } catch (Exception ignored) {
+        }
+    }
+
+    protected static void saveInstantVesselBitmaps(Context context, boolean isWater, int val, int goal) {
+        SharedPreferences prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+        boolean glass = prefs.getBoolean("glass", false);
+        float opacity = prefs.getFloat("opacity", 0.92f);
+        boolean isFa = prefs.getBoolean("is_fa", true);
+        String key = isWater ? "water" : "protein";
+        File dir = new File(context.getFilesDir(), "biopad_widgets");
+        if (!dir.exists()) dir.mkdirs();
+        SharedPreferences.Editor ed = prefs.edit();
+        for (boolean dark : new boolean[] { false, true }) {
+            Bitmap bmp = drawVesselBitmap(isWater, dark, isFa, val, Math.max(1, goal), glass, opacity);
+            File out = new File(dir, key + "_" + (dark ? "dark" : "light") + ".png");
+            try (FileOutputStream fos = new FileOutputStream(out)) {
+                bmp.compress(Bitmap.CompressFormat.PNG, 95, fos);
+                ed.putString("img_" + key + "_" + (dark ? "dark" : "light"), out.getAbsolutePath());
+            } catch (Exception ignored) {
+            } finally {
+                bmp.recycle();
+            }
+        }
+        ed.apply();
+    }
+
+    private static Bitmap drawVesselBitmap(boolean isWater, boolean dark, boolean isFa, int val, int goal, boolean glass, float opacity) {
+        int w = 340, h = 340;
+        Bitmap bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
+        Canvas c = new Canvas(bmp);
+        Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+
+        int alpha = glass ? Math.round(Math.max(0.35f, Math.min(1f, opacity)) * 255f) : 255;
+        int cardBg = dark ? Color.argb(alpha, 20, 24, 33) : Color.argb(alpha, 255, 255, 255);
+        int subBg = dark ? 0xFF1D2230 : 0xFFF9FAFB;
+        int ink = dark ? 0xFFF8FAFC : 0xFF0A090A;
+        int sec = dark ? 0xFF94A3B8 : 0xFF6B7280;
+        int accent = isWater ? (dark ? 0xFF38BDF8 : 0xFF0EA5E9) : (dark ? 0xFFA78BFA : 0xFF7131F5);
+        int glow = isWater ? (dark ? 0x330EA5E9 : 0xFFE0F2FE) : (dark ? 0x337131F5 : 0xFFF3E8FF);
+        int badgeBg = isWater ? (dark ? 0xFF082F49 : 0xFFE0F2FE) : (dark ? 0xFF2E1065 : 0xFFF3E8FF);
+
+        RectF card = new RectF(0, 0, w, h);
+        p.setColor(cardBg);
+        c.drawRoundRect(card, 44, 44, p);
+
+        // Atmospheric corner glow
+        p.setShader(new RadialGradient(w * 0.85f, h * 0.14f, 220, glow, Color.TRANSPARENT, Shader.TileMode.CLAMP));
+        c.drawRoundRect(card, 44, 44, p);
+        p.setShader(null);
+
+        // Header title & percentage badge
+        int pct = Math.min(100, Math.round((val * 100f) / Math.max(1, goal)));
+        p.setTypeface(Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD));
+        p.setColor(ink);
+        p.setTextSize(24f);
+        p.setTextAlign(isFa ? Paint.Align.RIGHT : Paint.Align.LEFT);
+        String title = isWater ? (isFa ? "آب روزانه" : "Water") : (isFa ? "پروتئین" : "Protein");
+        c.drawText(title, isFa ? w - 30 : 30, 52, p);
+
+        String pctStr = (isFa ? toPersianDigits(String.valueOf(pct)) + "٪" : pct + "%");
+        p.setTextSize(18f);
+        float bw = p.measureText(pctStr) + 26f;
+        float bx = isFa ? 28f : (w - 28f - bw);
+        p.setColor(badgeBg);
+        c.drawRoundRect(new RectF(bx, 28, bx + bw, 60), 16, 16, p);
+        p.setColor(accent);
+        p.setTextAlign(Paint.Align.CENTER);
+        c.drawText(pctStr, bx + bw / 2f, 50, p);
+
+        // Liquid fill container
+        RectF box = new RectF(32, 86, w - 32, 174);
+        p.setColor(subBg);
+        c.drawRoundRect(box, 24, 24, p);
+        c.save();
+        android.graphics.Path clip = new android.graphics.Path();
+        clip.addRoundRect(box, 24, 24, android.graphics.Path.Direction.CW);
+        c.clipPath(clip);
+        float fillH = Math.max(8f, box.height() * Math.min(1f, val / (float) Math.max(1, goal)));
+        p.setColor(Color.argb(dark ? 90 : 56, Color.red(accent), Color.green(accent), Color.blue(accent)));
+        c.drawRect(box.left, box.bottom - fillH, box.right, box.bottom, p);
+        c.restore();
+
+        // Main numeric value & goal
+        String mainNum = isWater
+                ? String.format(Locale.US, "%.1f", val / 1000f)
+                : String.valueOf(val);
+        if (isFa) mainNum = toPersianDigits(mainNum.replace('.', '٫'));
+        String unit = isWater
+                ? (isFa ? "از " + toPersianDigits(String.format(Locale.US, "%.1f", goal / 1000f).replace('.', '٫')) + " لیتر" : "/ " + String.format(Locale.US, "%.1f L", goal / 1000f))
+                : (isFa ? "از " + toPersianDigits(String.valueOf(goal)) + " گرم" : "/ " + goal + " g");
+
+        p.setColor(ink);
+        p.setTextSize(42f);
+        p.setTextAlign(Paint.Align.CENTER);
+        c.drawText(mainNum, w / 2f, 134, p);
+        p.setTypeface(Typeface.create(Typeface.SANS_SERIF, Typeface.NORMAL));
+        p.setColor(sec);
+        p.setTextSize(17f);
+        c.drawText(unit, w / 2f, 162, p);
+
+        // Bottom quick-add pill
+        p.setColor(accent);
+        c.drawRoundRect(new RectF(32, h - 58, w - 32, h - 20), 19, 19, p);
+        p.setColor(Color.WHITE);
+        p.setTypeface(Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD));
+        p.setTextSize(18f);
+        String pill = isWater ? (isFa ? "+ ۲۵۰ میلی‌لیتر" : "+ 250 ml") : (isFa ? "+ ۲۴ گرم" : "+ 24 g");
+        c.drawText(pill, w / 2f, h - 33, p);
+
+        return bmp;
+    }
+
+    private static String toPersianDigits(String s) {
+        if (s == null) return "";
+        StringBuilder sb = new StringBuilder(s.length());
+        for (int i = 0; i < s.length(); i++) {
+            char ch = s.charAt(i);
+            if (ch >= '0' && ch <= '9') sb.append((char) ('۰' + (ch - '0')));
+            else sb.append(ch);
+        }
+        return sb.toString();
+    }
+
+    private Bitmap decodeBitmap(String path) {
+        if (path == null || path.isEmpty()) return null;
+        File f = new File(path);
+        if (!f.exists()) return null;
+        return BitmapFactory.decodeFile(path);
+    }
+
+    private void scheduleMidnightRollover(Context context) {
+        AlarmManager am = (AlarmManager) context.getSystemService(Context.ALARM_SERVICE);
+        if (am == null) return;
+        Calendar next = Calendar.getInstance();
+        next.add(Calendar.DAY_OF_YEAR, 1);
+        next.set(Calendar.HOUR_OF_DAY, 0);
+        next.set(Calendar.MINUTE, 0);
+        next.set(Calendar.SECOND, 5);
+        next.set(Calendar.MILLISECOND, 0);
+        am.setAndAllowWhileIdle(AlarmManager.RTC, next.getTimeInMillis(), newDayIntent(context));
+    }
+
+    private PendingIntent newDayIntent(Context context) {
+        Intent i = new Intent(context, getClass()).setAction(ACTION_NEW_DAY);
+        return PendingIntent.getBroadcast(
+                context,
+                getClass().getName().hashCode(),
+                i,
+                PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT
+        );
+    }
+}

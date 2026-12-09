@@ -24,13 +24,13 @@ export const SHARE_THEMES = [
     chart: ['#FB923C', '#FBBF24', '#38BDF8', '#34D399', '#F472B6', '#A78BFA'],
   },
   {
-    id: 'performance', nameFa: 'شب‌تمرین', nameEn: 'Night Session', mode: 'dark',
-    bg: ['#0B1226', '#070C1A', '#03050C'], surface: 'rgba(255,255,255,0.055)', surfaceAlt: 'rgba(255,255,255,0.09)',
-    ink: '#F0F9FF', muted: 'rgba(240,249,255,0.66)', faint: 'rgba(240,249,255,0.38)',
-    accent: '#22D3EE', accent2: '#A3E635', accent3: '#818CF8',
-    success: '#4ADE80', warn: '#FACC15', danger: '#FB7185', info: '#60A5FA',
-    glow: 'rgba(34,211,238,0.3)', glow2: 'rgba(163,230,53,0.16)', grid: 'rgba(240,249,255,0.07)', border: 'rgba(34,211,238,0.3)',
-    chart: ['#22D3EE', '#A3E635', '#818CF8', '#F472B6', '#FBBF24', '#4ADE80'],
+    id: 'performance', nameFa: 'آبی شب', nameEn: 'Night Blue', mode: 'dark',
+    bg: ['#0B152B', '#070E1E', '#040712'], surface: 'rgba(255,255,255,0.055)', surfaceAlt: 'rgba(255,255,255,0.09)',
+    ink: '#F0F9FF', muted: 'rgba(240,249,255,0.68)', faint: 'rgba(240,249,255,0.4)',
+    accent: '#38BDF8', accent2: '#3B82F6', accent3: '#60A5FA',
+    success: '#34D399', warn: '#FBBF24', danger: '#FB7185', info: '#60A5FA',
+    glow: 'rgba(56,189,248,0.28)', glow2: 'rgba(59,130,246,0.18)', grid: 'rgba(240,249,255,0.07)', border: 'rgba(56,189,248,0.32)',
+    chart: ['#38BDF8', '#3B82F6', '#60A5FA', '#34D399', '#818CF8', '#22D3EE'],
   },
   {
     id: 'plasma', nameFa: 'پلاسما', nameEn: 'Plasma', mode: 'dark',
@@ -114,7 +114,54 @@ export function shareDateText(isFa, now = new Date()) {
 const clamp = (n, lo, hi) => Math.max(lo, Math.min(hi, n))
 
 function normalizeChart(chart) {
-  if (!chart || !Array.isArray(chart.points)) return null
+  if (!chart) return null
+  if (chart.type === 'heatmap') {
+    const cols = clamp(Number(chart.cols) || 16, 4, 26)
+    const rows = clamp(Number(chart.rows) || 7, 1, 7)
+    const cells = Array.isArray(chart.cells)
+      ? chart.cells.slice(0, cols * rows).map(v => clamp(Math.round(Number(v) || 0), 0, 4))
+      : []
+    const summary = Array.isArray(chart.summary)
+      ? chart.summary.slice(0, 3).map(item => ({
+        label: String(item?.label || ''),
+        value: String(item?.value || ''),
+      }))
+      : []
+    return {
+      type: 'heatmap',
+      cols,
+      rows,
+      cells,
+      summary,
+      caption: chart.caption || '',
+    }
+  }
+  if (chart.type === 'bodymap') {
+    const points = Array.isArray(chart.points)
+      ? chart.points
+        .map((p, i) => ({ x: Number.isFinite(p?.x) ? p.x : i, y: Number(p?.y), label: p?.label || '' }))
+        .filter(p => Number.isFinite(p.y))
+      : []
+    const topMuscles = Array.isArray(chart.topMuscles)
+      ? chart.topMuscles.slice(0, 6).map(m => ({
+        slug: String(m?.slug || ''),
+        label: String(m?.label || ''),
+        sets: Number(m?.sets) || 0,
+        pct: clamp(Math.round(Number(m?.pct) || 0), 0, 100),
+      }))
+      : []
+    return {
+      type: 'bodymap',
+      body: chart.body === 'female' ? 'female' : 'male',
+      mode: chart.mode || 'balance',
+      levels: chart.levels && typeof chart.levels === 'object' ? { ...chart.levels } : {},
+      topMuscles,
+      points,
+      unit: chart.unit || '',
+      caption: chart.caption || '',
+    }
+  }
+  if (!Array.isArray(chart.points)) return null
   const points = chart.points
     .map((p, i) => ({ x: Number.isFinite(p?.x) ? p.x : i, y: Number(p?.y), label: p?.label || '' }))
     .filter(p => Number.isFinite(p.y))

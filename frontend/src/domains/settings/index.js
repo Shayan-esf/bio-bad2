@@ -79,6 +79,10 @@ export { default as AccountInfoSheet } from './components/AccountInfoSheet.jsx'
 export { default as ProfileSettingsHub } from './components/ProfileSettingsHub.jsx'
 export { default as HealthConditionsSelector } from './components/profile-edit/HealthConditionsSelector.jsx'
 export { default as MedicationsSelector } from './components/profile-edit/MedicationsSelector.jsx'
+export { default as ThemeManagerSection } from './components/ThemeManagerSection.jsx'
+export { default as PresenterModeCard } from './components/PresenterModeCard.jsx'
+export { default as AlertsShowcase } from './components/AlertsShowcase.jsx'
+export { SystemNotifSoundSheet, CustomAlarmSoundSheet } from './components/CustomSoundSheet.jsx'
 
 export {
   PAGES,

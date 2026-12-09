@@ -37,7 +37,7 @@ export function MediaRow() {
   const sub = remote
     ? [usage, pending ? t('{0} waiting to upload', pending) : null].filter(Boolean).join(' · ') || undefined
     : t('Kept on this device only. Export with photos & videos keeps a copy.')
-  return <Row icon="image" iconTint="var(--teal)" title={t('Photos & videos')} subtitle={sub}
+  return <Row className="sp-root-row" icon="image" title={t('Photos & videos')} subtitle={sub}
     onClick={remote ? () => syncMedia({ force: true, retryRejected: true }) : undefined} />
 }
 
@@ -45,7 +45,7 @@ export function AccountIdRow({ id }) {
   const toast = useUI(s => s.toast)
   if (!id) return null
   const copy = async () => { if (await copyText(id)) toast(t('Account ID copied')) }
-  return <Row icon="personCircle" iconTint="var(--grey)" title={t('Account ID')} subtitle={<span className="acct-id">{id}</span>} onClick={copy} />
+  return <Row className="sp-root-row" icon="personCircle" title={t('Account ID')} subtitle={<span className="acct-id">{id}</span>} onClick={copy} />
 }
 
 export function PairSheet({ close }) {
@@ -155,7 +155,7 @@ export function SettingsAccountPage({
     <RegisterInline close={close} setUser={setUser} pushState={pushState} pullState={pullState} toast={toast} />
   ))
 
-  return <>
+  return <div className="settings-root">
     <ProfileSettingsHub
       openComprehensiveAnalysisSheet={openComprehensiveAnalysisSheet}
       openAvatarPicker={openAvatarPicker}
@@ -166,46 +166,46 @@ export function SettingsAccountPage({
     />
 
     {user && isCoachUser(user, S) && <Section title={lang === 'fa' ? 'پنل مربی' : 'Coach panel'}>
-      <Row icon="dumbbell" iconTint="var(--green)" title={lang === 'fa' ? 'مدیریت هنرجویان' : 'Manage trainees'}
+      <Row icon="dumbbell" title={lang === 'fa' ? 'مدیریت هنرجویان' : 'Manage trainees'}
         subtitle={lang === 'fa' ? 'برنامه‌ها، پیگیری‌ها و درخواست‌های هنرجویان' : 'Plans, check-ins and trainee requests'}
-        accessory="chevron" onClick={() => nav('/coach/trainees')} />
+        accessory="chevron" className="sp-root-row" onClick={() => nav('/coach/trainees')} />
     </Section>}
 
     {user && !DEMO && <ServerSyncSection>
       {MOBILE && <>
-        {user.admin && <Row icon="crown" iconTint="var(--indigo)" title={t('Admin dashboard')} accessory="chevron" onClick={() => nav('/admin')} />}
+        {user.admin && <Row icon="crown" title={t('Admin dashboard')} accessory="chevron" className="sp-root-row" onClick={() => nav('/admin')} />}
         <AccountIdRow id={user.id} />
-        <Row icon="signOut" iconTint="var(--red)" title={t('Disconnect')} danger onClick={disconnect} />
+        <Row className="sp-root-row" icon="signOut" title={t('Disconnect')} danger onClick={disconnect} />
       </>}
     </ServerSyncSection>}
 
     {!(MOBILE && user) && <Section title={MOBILE ? t('Your data') : DEMO ? t('Demo') : t('Account')}>
       {MOBILE ? <>
-        <Row icon="lock" iconTint="var(--acc)" title={t('All data stays on this phone')} subtitle={t('No account, no cloud. Back it up anytime in Data & backup.')} />
-        <Row icon="cloud" iconTint="var(--indigo)" title={t('Connect to my server')} subtitle={t('Sync this device to your own self-hosted openGym instead.')} accessory="chevron"
+        <Row className="sp-root-row" icon="lock" title={t('All data stays on this phone')} subtitle={t('No account, no cloud. Back it up anytime in Data & backup.')} />
+        <Row icon="cloud" title={t('Connect to my server')} subtitle={t('Sync this device to your own self-hosted openGym instead.')} accessory="chevron" className="sp-root-row"
           onClick={connectServer} />
         <KeptChangesRows />
       </> : DEMO ? <>
-        <Row icon="info" iconTint="var(--acc)" title={t('You’re in the demo')} subtitle={t('Example data, stored only in this browser. Go wild and change anything you like.')} />
-        <Row icon="reset" iconTint="var(--blue)" title={t('Reset demo data')} accessory="chevron"
+        <Row className="sp-root-row" icon="info" title={t('You’re in the demo')} subtitle={t('Example data, stored only in this browser. Go wild and change anything you like.')} />
+        <Row icon="reset" title={t('Reset demo data')} accessory="chevron" className="sp-root-row"
           onClick={() => confirmSheet({ title: t('Reset demo data?'), message: t('Puts the example plan, workouts and weigh-ins back the way they started.'), confirmText: t('Reset'), onConfirm: () => { resetDemo(); nav('/home'); toast(t('Demo data reset')) } })} />
-        <Row icon="rocket" iconTint="var(--indigo)" title={t('Self-host openGym')} subtitle={t('Passkey sign-in, sync across your devices, your own data.')} accessory="chevron"
+        <Row icon="rocket" title={t('Self-host openGym')} subtitle={t('Passkey sign-in, sync across your devices, your own data.')} accessory="chevron" className="sp-root-row"
           onClick={() => window.open(REPO, '_blank', 'noopener')} />
       </> : user ? <>
-        {user.admin && <Row icon="crown" iconTint="var(--indigo)" title={t('Admin dashboard')} accessory="chevron" onClick={() => nav('/admin')} />}
+        {user.admin && <Row icon="crown" title={t('Admin dashboard')} accessory="chevron" className="sp-root-row" onClick={() => nav('/admin')} />}
         <PasskeysRow state={passkeys.st} changed={credsChanged} />
         <DeviceLinkRow state={passkeys.st} />
-        <Row icon="qr" iconTint="var(--blue)" title={t('Pair the mobile app')} subtitle={t('Connect the openGym app on your phone to this account.')} accessory="chevron"
+        <Row icon="qr" title={t('Pair the mobile app')} subtitle={t('Connect the openGym app on your phone to this account.')} accessory="chevron" className="sp-root-row"
           onClick={() => useUI.getState().openSheet(close => <PairSheet close={close} />)} />
         {pwOn && <PasswordRow version={credsV} />}
-        <Row icon="signOut" iconTint="var(--red)" title={t('Sign out')} danger onClick={signOutHere} />
-        <Row icon="shield" iconTint="var(--red)" title={t('Sign out everywhere')} subtitle={t('Ends this profile’s sessions on all your devices.')} danger onClick={signOutEverywhere} />
+        <Row className="sp-root-row" icon="signOut" title={t('Sign out')} danger onClick={signOutHere} />
+        <Row className="sp-root-row" icon="shield" title={t('Sign out everywhere')} subtitle={t('Ends this profile’s sessions on all your devices.')} danger onClick={signOutEverywhere} />
         <AccountIdRow id={user.id} />
       </> : <>
         {isLocalhost() && (
           <Row
             icon="bolt"
-            iconTint="#0284C7"
+           
             title="ورود سریع به حساب مدیر لوکال‌هاست"
             subtitle="فعال‌سازی آنی اکانت شایان (مدیر) بدون پسکی و بدون پسورد"
             accessory="chevron"
@@ -213,23 +213,23 @@ export function SettingsAccountPage({
           />
         )}
         {webauthnOK() ? <>
-          <Row icon="plusCircle" iconTint="var(--acc)" title={t('Create passkey profile')} subtitle={t('Keeps your data safe and separate per person.')} accessory="chevron" onClick={registerHere} />
-          <Row icon="fingerprint" iconTint="var(--blue)" title={t('Sign in with passkey')} accessory="chevron" onClick={passkeySignIn} />
-          {pwOn && <Row icon="plusCircle" iconTint="var(--orange)" title={t('Create profile with a password')} accessory="chevron" onClick={openPasswordRegister} />}
-          {pwOn && <Row icon="key" iconTint="var(--orange)" title={t('Sign in with password')} accessory="chevron" onClick={() => openPasswordSignIn()} />}
-          <Row icon="qr" iconTint="var(--blue)" title={t('Use a code from your other device')} accessory="chevron" onClick={openDeviceLinkRedeem} />
+          <Row icon="plusCircle" title={t('Create passkey profile')} subtitle={t('Keeps your data safe and separate per person.')} accessory="chevron" className="sp-root-row" onClick={registerHere} />
+          <Row icon="fingerprint" title={t('Sign in with passkey')} accessory="chevron" className="sp-root-row" onClick={passkeySignIn} />
+          {pwOn && <Row icon="plusCircle" title={t('Create profile with a password')} accessory="chevron" className="sp-root-row" onClick={openPasswordRegister} />}
+          {pwOn && <Row icon="key" title={t('Sign in with password')} accessory="chevron" className="sp-root-row" onClick={() => openPasswordSignIn()} />}
+          <Row icon="qr" title={t('Use a code from your other device')} accessory="chevron" className="sp-root-row" onClick={openDeviceLinkRedeem} />
           <KeptChangesRows />
         </> : pwOn ? <>
-          <Row icon="plusCircle" iconTint="var(--acc)" title={t('Create new profile')} subtitle={t('Keeps your data safe and separate per person.')} accessory="chevron" onClick={openPasswordRegister} />
-          <Row icon="key" iconTint="var(--orange)" title={t('Sign in with password')} accessory="chevron" onClick={() => openPasswordSignIn()} />
+          <Row icon="plusCircle" title={t('Create new profile')} subtitle={t('Keeps your data safe and separate per person.')} accessory="chevron" className="sp-root-row" onClick={openPasswordRegister} />
+          <Row icon="key" title={t('Sign in with password')} accessory="chevron" className="sp-root-row" onClick={() => openPasswordSignIn()} />
           <KeptChangesRows />
         </> : <>
-          <Row icon="lock" iconTint="var(--grey)" title={t('Passkeys not supported in this browser.')} />
+          <Row className="sp-root-row" icon="lock" title={t('Passkeys not supported in this browser.')} />
           <KeptChangesRows />
         </>}
       </>}
     </Section>}
 
     {!user && !DEMO && !MOBILE && !(showsConnection(S) && showsLocalLine(S)) && <p className="sect-f" style={{ marginTop: -18, marginBottom: 22 }}>{t('Guest mode: your data lives only in this browser.')}</p>}
-  </>
+  </div>
 }

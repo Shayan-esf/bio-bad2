@@ -1,16 +1,17 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useEffect } from 'react'
 import { useUI } from '@store/ui/useUI.js'
 import { useStore } from '@store/core/useStore.js'
 import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
-import { todayISO } from '@shared/lib/i18n/format.js'
-import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
+import { completedWorkoutAt } from '../lib/finish-workout.js'
 import { REST_MAX } from '../lib/progression/duration.js'
-import { withWaterLogged, intraWorkoutWaterTotal } from '../../nutrition/lib/hydration/hydration-model.js'
-import { durationSheet } from '@shared/ui/DurationWheel.jsx'
+import RestRulerSheet from './RestRulerSheet.jsx'
 import { Button } from '@shared/ui/controls.jsx'
+import Elapsed from '@shared/ui/Elapsed.jsx'
 import Icon from '@shared/ui/Icon.jsx'
+import './RestTimer.css'
 
 const clock = sec => Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0')
+const TICK_COUNT = 32
 
 // The clock is a button: a tap opens the wheel at the time that is left, for a rest that wants
 // to be a round 2:00 rather than eight taps of +15. 0:00 ends the rest, like Skip. What is left
@@ -18,14 +19,18 @@ const clock = sec => Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '
 // nobody turned changes nothing: the rest keeps the seconds it counted down meanwhile, and one
 // that ran out (or a switch-sides pause that ended) is not started again.
 export function adjustRestSheet() {
-  const tm = useUI.getState().timer
+  const ui = useUI.getState()
+  const tm = ui.timer
   if (!tm) return
   const opened = tm.ready ? 0 : Math.min(tm.left, REST_MAX)
-  durationSheet({
-    title: t('Time left'), value: opened, max: REST_MAX, off: t('Skip'),
-    footer: t('Scroll to 0:00 to end the rest now.'),
-    onDone: v => applyRestLeft(v, opened),
-  })
+  ui.openSheet(close => (
+    <RestRulerSheet
+      initialSec={opened || tm.total || 60}
+      onApply={v => applyRestLeft(v, opened)}
+      onSkip={() => useUI.getState().stopRest()}
+      close={close}
+    />
+  ))
 }
 
 // What the wheel's Done does to the rest as it is by then: a new time left, the rest ended at
@@ -40,90 +45,45 @@ export function applyRestLeft(v, opened) {
   if (v !== now.left) ui.addRest(v - now.left)
 }
 
-// One bar, two meanings: the rest countdown between sets, and the work countdown during a
-// timed set (issue #16). They are mutually exclusive by construction — startWork() stops any
-// running rest — so the bar can never have to show both, and a work set gets its own colour
-// plus a "Done" that logs the time actually held.
-//
-// v1.3.11: on the workout screen (which has no tab bar, see App.jsx) the bar is docked at the
-// bottom edge instead of floating as a card over the next set's row, and it is one row: the
-// clock (tap to set it), then −15 s, +15 s, pause and Skip. The progress runs along its top edge,
-// so it takes no width from the buttons. Elsewhere it sits on top of the tab bar.
-// Skip's label, when the longer of Skip and Dismiss would not fit beside the other buttons
-// (German or Russian on a 390 px phone): an icon then, named in full for a screen reader, rather
-// than "Überspr…". Measured from hidden copies of both labels, so the choice is the same for
-// counting and Ready and the row never reflows between them.
-function useSkipFits(actsRef, deps) {
-  const [fits, setFits] = useState(true)
-  useLayoutEffect(() => {
-    const acts = actsRef.current
-    if (!acts) return
-    const measure = () => {
-      const skip = acts.querySelector('.skip')
-      const probes = [...acts.querySelectorAll('.skip-probe > span')]
-      if (!skip || !probes.length) return
-      const need = Math.max(...probes.map(p => p.getBoundingClientRect().width))
-      const cs = getComputedStyle(skip)
-      const pad = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight) + parseFloat(cs.borderLeftWidth) + parseFloat(cs.borderRightWidth)
-      const others = [...acts.children].filter(c => c !== skip).reduce((sum, c) => sum + c.getBoundingClientRect().width, 0)
-      const gap = parseFloat(getComputedStyle(acts).columnGap) || 0
-      const room = acts.clientWidth - others - gap * (acts.children.length - 1)
-      setFits(!(need > 0) || need + (pad || 0) <= room + 0.5)
+function sessionSetCounts(active) {
+  const entries = active?.entries
+  if (!Array.isArray(entries) || !entries.length) return { done: 0, total: 0 }
+  let done = 0
+  let total = 0
+  for (const entry of entries) {
+    const sets = entry?.sets
+    if (!Array.isArray(sets)) continue
+    for (const s of sets) {
+      total++
+      if (s?.done) done++
     }
-    measure()
-    if (typeof ResizeObserver === 'undefined') return
-    const ro = new ResizeObserver(measure)
-    ro.observe(acts)
-    return () => ro.disconnect()
-  }, deps)
-  return fits
+  }
+  return { done, total }
 }
 
-export default function RestTimer() {
+export default function RestTimer({ inline = false }) {
   const timer = useUI(s => s.timer)
   const work = useUI(s => s.work)
   const { addRest, stopRest, pauseRest, resumeRest, finishWorkEarly, stopWork } = useUI()
-  const on = work || timer
-  const actsRef = useRef(null)
-  const skipFits = useSkipFits(actsRef, [!!timer && !work, t('Skip'), t('Dismiss')])
-
   const S = useStore(s => s.S)
-  const update = useStore(s => s.update)
-  const toast = useUI(s => s.toast)
+  const on = work || timer
   const isFa = baseLang(getLang()) === 'fa'
-  const pacerEnabled = S?.intraHydrationPacer !== false
-  const [dismissedRestEndsAt, setDismissedRestEndsAt] = useState(null)
-  const showPacer = pacerEnabled && !!timer && timer.kind !== 'switch' && dismissedRestEndsAt !== timer.endsAt
-  const today = todayISO()
-  const intraTotal = intraWorkoutWaterTotal(S, today)
 
-  const handlePacerLog = amount => {
-    update(draft => {
-      const next = withWaterLogged(draft, today, amount, 'intra_workout')
-      draft.hydration = next.hydration
-    }, false)
-    toast(
-      isFa
-        ? `💧 ${toPersianDigits(amount)} میلی‌لیتر آب/الکترولیت حین تمرین ثبت شد`
-        : `💧 Added ${amount}ml intra-workout hydration`
-    )
-  }
-
-  // The page keeps room at its bottom for the bar (index.css body.resting), so the last set and
-  // the Finish button can scroll clear of it.
+  // Only reserve bottom padding on #app when rendered as a floating overlay (outside /workout).
   useEffect(() => {
+    if (inline) return
     document.body.classList.toggle('resting', !!on)
-    document.body.classList.toggle('resting-pacer', !!(timer && !work && showPacer))
     return () => {
       document.body.classList.remove('resting')
-      document.body.classList.remove('resting-pacer')
     }
-  }, [!!on, !!(timer && !work && showPacer)])
+  }, [!!on, inline])
+
   if (!on) return null
+
   const pct = Math.max(0, Math.min(100, (on.left / on.total) * 100))
 
   if (work) return (
-    <div id="timer" className="working">
+    <div id="timer" className={'working' + (inline ? ' rest-inline' : '')}>
       <div className="bar" aria-hidden="true"><i style={{ width: pct + '%' }} /></div>
       <div className="tclock">
         <span className="t">{work.left <= 0 && work.overtime ? '+' + clock(-work.left) : clock(work.left)}</span>
@@ -135,88 +95,151 @@ export default function RestTimer() {
       </div>
     </div>
   )
-  // −15 and +15 sit together in number-line order; Skip is pushed to the far edge, away from the
-  // button you tap to buy more time. Pause sits between them as an icon (#193): it holds the
-  // time, it neither adds nor ends it. A rest that is over has nothing left to hold, so Ready
-  // offers no pause, but its slot stays (an invisible stand-in) and Skip is as wide as Dismiss
-  // (both labels share one cell, one of them hidden), and the clock keeps room for the other of
-  // its two faces (data-alt, a hidden line in index.css): the row never reflows when the rest
-  // turns Ready, so a thumb on +15 never lands on −15.
-  const label = timer.kind === 'switch' ? t('Switch sides') : timer.paused ? t('Paused') : t('Rest')
+
+  const label = timer.kind === 'switch'
+    ? t('Switch sides')
+    : timer.paused
+      ? t('Paused')
+      : timer.ready
+        ? t('Ready')
+        : t('Rest')
+
+  const filledTicks = timer.ready
+    ? TICK_COUNT
+    : Math.max(0, Math.min(TICK_COUNT, Math.round((pct / 100) * TICK_COUNT)))
+
+  const active = S?.active
+  const hasElapsed = !!active && !active.backfill && !active.editingWorkoutId && active.start > 0
+  const completedAt = hasElapsed ? completedWorkoutAt(active) : null
+  const { done: doneSets, total: totalSets } = sessionSetCounts(active)
+
+  const clockText = timer.ready ? t('Ready') : clock(timer.left)
+  const elapsedLabel = isFa ? 'زمان تمرین' : 'ELAPSED'
+  const setsLabel = isFa ? 'ست‌ها' : 'SETS'
+
   return (
-    <div id="timer" className={'rest' + (timer.paused ? ' paused' : '') + (timer.kind === 'switch' ? ' switch' : '') + (timer.ready ? ' ready' : '') + (showPacer ? ' has-pacer' : '')}>
-      <div className="bar" aria-hidden="true"><i style={{ width: pct + '%' }} /></div>
-      {showPacer && (
-        <div className="intra-pacer-banner">
-          <div className="intra-pacer-info">
-            <span className="intra-pacer-badge">
-              <Icon name="drop" />
+    <div
+      id="timer"
+      className={
+        'rest rt-blue rt-green' +
+        (inline ? ' rest-inline' : '') +
+        (timer.paused ? ' paused' : '') +
+        (timer.kind === 'switch' ? ' switch' : '') +
+        (timer.ready ? ' ready' : '')
+      }
+    >
+      {/* Top cap row: -15 pill | elevated RESTING tab | +15 pill */}
+      <div className="rt-top" dir="ltr">
+        <button
+          type="button"
+          className="rt-pill adj"
+          onClick={() => addRest(-15)}
+          aria-label={isFa ? 'کاهش ۱۵ ثانیه' : 'Subtract 15 seconds'}
+        >
+          −15
+        </button>
+
+        <div className="rt-tab" dir={isFa ? 'rtl' : 'ltr'}>
+          {!timer.paused && <span className="rt-dot" aria-hidden="true" />}
+          <span className="lbl">{label}</span>
+        </div>
+
+        <button
+          type="button"
+          className="rt-pill adj"
+          disabled={!timer.ready && timer.left >= REST_MAX}
+          onClick={() => addRest(15)}
+          aria-label={isFa ? 'افزایش ۱۵ ثانیه' : 'Add 15 seconds'}
+        >
+          +15
+        </button>
+      </div>
+
+      {/* Main blue-themed card */}
+      <div className="rt-card">
+        {/* Segmented vertical tick progress meter */}
+        <div
+          className="rt-ticks"
+          role="button"
+          tabIndex={-1}
+          onClick={adjustRestSheet}
+          aria-hidden="true"
+          dir="ltr"
+        >
+          {Array.from({ length: TICK_COUNT }, (_, i) => (
+            <span key={i} className={'rt-tick' + (i < filledTicks ? ' on' : '')} />
+          ))}
+        </div>
+
+        {/* 3-column metrics + center hero countdown */}
+        <div className="rt-grid">
+          <div className="rt-stat">
+            <span className="rt-stat-val">
+              {hasElapsed
+                ? <Elapsed start={active.start} end={completedAt ?? active.pausedAt} showHours />
+                : '—'}
             </span>
-            <div className="intra-pacer-text">
-              <div className="intra-pacer-title">
-                {t('Intra-Workout Hydration')}
-              </div>
-              <div className="intra-pacer-sub">
-                <span>{t('150–200ml sip')}</span>
-                {intraTotal > 0 && (
-                  <span className="intra-pacer-total">
-                    {' · '}{isFa ? `مجموع: ${toPersianDigits(intraTotal)} ml` : `Total: ${intraTotal}ml`}
-                  </span>
-                )}
-              </div>
-            </div>
+            <span className="rt-stat-lbl">{elapsedLabel}</span>
           </div>
-          <div className="intra-pacer-actions">
-            <button
-              type="button"
-              className="intra-pacer-btn"
-              onClick={() => handlePacerLog(150)}
-              title={t('Log 150ml')}
+
+          <button
+            type="button"
+            className="tclock"
+            onClick={adjustRestSheet}
+            aria-label={(timer.ready ? t('Ready') : clock(timer.left)) + '. ' + t('Change the time left')}
+          >
+            <span
+              className="t"
+              dir="ltr"
+              role={timer.ready ? 'status' : undefined}
+              data-alt={timer.ready ? '0:00' : t('Ready')}
             >
-              <Icon name="plus" />
-              <span>{isFa ? `${toPersianDigits(150)}ml` : '150ml'}</span>
-            </button>
-            <button
-              type="button"
-              className="intra-pacer-btn"
-              onClick={() => handlePacerLog(200)}
-              title={t('Log 200ml')}
-            >
-              <Icon name="plus" />
-              <span>{isFa ? `${toPersianDigits(200)}ml` : '200ml'}</span>
-            </button>
-            <button
-              type="button"
-              className="intra-pacer-close"
-              onClick={() => setDismissedRestEndsAt(timer.endsAt)}
-              aria-label={t('Dismiss for this rest')}
-            >
-              <Icon name="xmark" />
-            </button>
+              {clockText}
+            </span>
+          </button>
+
+          <div className="rt-stat">
+            <span className="rt-stat-val" dir="ltr">
+              {totalSets > 0 ? `${doneSets}/${totalSets}` : '—'}
+            </span>
+            <span className="rt-stat-lbl">{setsLabel}</span>
           </div>
         </div>
-      )}
-      <div className="timer-main-row">
-        <button type="button" className="tclock" onClick={adjustRestSheet}
-          aria-label={(timer.ready ? t('Ready') : clock(timer.left)) + '. ' + t('Change the time left')}>
-          <span className="t" role={timer.ready ? 'status' : undefined} data-alt={timer.ready ? '0:00' : t('Ready')}>{timer.ready ? t('Ready') : clock(timer.left)}</span>
-          <span className="lbl">{label}<Icon name="chevronDown" /></span>
-        </button>
-        <div className="acts" ref={actsRef}>
-          <Button size="sm" className="adj" icon="minus" onClick={() => addRest(-15)}>15s</Button>
-          <Button size="sm" className="adj" icon="plus" disabled={!timer.ready && timer.left >= REST_MAX} onClick={() => addRest(15)}>15s</Button>
-          {timer.ready
-            ? <Button size="sm" className="pause-slot" icon="pause" disabled tabIndex={-1} aria-hidden="true" />
-            : <Button size="sm" className="pause" icon={timer.paused ? 'play' : 'pause'}
-              aria-label={t(timer.paused ? 'Resume' : 'Pause')} aria-pressed={!!timer.paused}
-              onClick={timer.paused ? resumeRest : pauseRest} />}
-          <button type="button" className={'btn primary sm skip' + (skipFits ? '' : ' icon-only')} onClick={stopRest}
-            aria-label={skipFits ? undefined : t(timer.ready ? 'Dismiss' : 'Skip')}>
-            {skipFits
-              ? <span><span className="on">{t(timer.ready ? 'Dismiss' : 'Skip')}</span>
-                <span className="off" aria-hidden="true">{t(timer.ready ? 'Skip' : 'Dismiss')}</span></span>
-              : <Icon name={timer.ready ? 'xmark' : 'skipForward'} />}
-            <span className="skip-probe" aria-hidden="true"><span>{t('Skip')}</span><span>{t('Dismiss')}</span></span>
+
+        {/* Compact action bar: Pause/Resume (left, compact) & Skip/Dismiss (right, primary) */}
+        <div className="acts rt-actions" dir="ltr">
+          {timer.ready ? (
+            <button
+              type="button"
+              className="rt-btn pause-slot"
+              disabled
+              tabIndex={-1}
+              aria-hidden="true"
+            >
+              <Icon name="pause" />
+            </button>
+          ) : (
+            <button
+              type="button"
+              className="rt-btn secondary pause"
+              aria-label={t(timer.paused ? 'Resume' : 'Pause')}
+              aria-pressed={!!timer.paused}
+              onClick={timer.paused ? resumeRest : pauseRest}
+            >
+              <Icon name={timer.paused ? 'play' : 'pause'} />
+              <span>{t(timer.paused ? 'Resume' : 'Pause')}</span>
+            </button>
+          )}
+
+          <button
+            type="button"
+            className="rt-btn primary skip"
+            onClick={stopRest}
+          >
+            <span>
+              <span className="on">{t(timer.ready ? 'Dismiss' : 'Skip')}</span>
+              <span className="off" aria-hidden="true">{t(timer.ready ? 'Skip' : 'Dismiss')}</span>
+            </span>
           </button>
         </div>
       </div>

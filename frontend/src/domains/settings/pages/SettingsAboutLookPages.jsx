@@ -1,10 +1,13 @@
 import React, { useState, useEffect, useRef, forwardRef } from 'react'
 import Icon from '@shared/ui/Icon.jsx'
 import { Section, Row, SelectRow, Switch, Segmented } from '@shared/ui/controls.jsx'
-import { t } from '@shared/lib/i18n/i18n.js'
+import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { DEMO } from '@app/lib/demo.js'
 import { MOBILE } from '@app/lib/mobile.js'
+import { isLocalhost } from '@app/lib/dev-auth.js'
+import { isAdminSurfaceVisible } from '@app/lib/presenter.js'
+import { useStore } from '@store/core/useStore.js'
 import { IS_ANDROID } from '@shared/api/api.js'
 import { confirmSheet, menuSheet, equipmentProfileSheet, plateInventorySheet, dumbbellInventorySheet } from '@app/sheets.jsx'
 import ChangelogModal from '@shared/ui/ChangelogModal.jsx'
@@ -17,6 +20,8 @@ import { ALL_EQUIPMENT, newProfile } from '@domains/exercises/lib/equipment.js'
 import { dumbbellsOf } from '@domains/exercises/lib/dumbbells.js'
 import { inventoryFor, ownsPlates } from '@domains/workout/lib/plates.js'
 import { figureOf } from '@domains/exercises/lib/exercises.js'
+import ThemeManagerSection from '../components/ThemeManagerSection.jsx'
+import PresenterModeCard from '../components/PresenterModeCard.jsx'
 
 export const DownloadProgress = forwardRef(function DownloadProgress(_, ref) {
   const [pct, setPct] = useState(0)
@@ -257,59 +262,72 @@ export function HealthConnectCard({ S, toast, update }) {
 }
 
 export function SettingsLookPage({ S, update, user }) {
-  return <>
-    <Section footer={DEMO || MOBILE || !user ? undefined : t('synced with your profile')}>
-      {/* <Row icon="moon" iconTint="var(--indigo)" title={t('Theme')}>
-        <Segmented
-          className="seg-inline seg-theme"
-          options={[
-            { value: 'light', icon: 'sun', 'aria-label': t('Light'), title: t('Light') },
-            { value: 'dark', icon: 'moon', 'aria-label': t('Dark'), title: t('Dark') },
-            { value: 'system', icon: 'mobile', 'aria-label': t('System'), title: t('System') },
-          ]}
-          value={S.theme || 'light'}
-          onChange={v => update(s => { s.theme = v })}
-        />
-      </Row> */}
-      <div className="lrow" style={{ flexWrap: 'wrap', rowGap: 12, paddingBottom: 14 }}>
-        <span className="lrow-i" style={{ '--tint': 'var(--purple)' }}><Icon name="palette" /></span>
-        <span className="lrow-m"><span className="lrow-t">{t('Accent color')}</span></span>
-        <span className="lrow-v">{accentLabel(S)}</span>
-        <AccentSwatches S={S} update={update} />
-      </div>
-      <Row icon="figureStrength" iconTint="var(--teal)" title={t('Body diagram')}>
-        <Segmented
-          className="seg-inline"
-          options={[{ value: 'male', label: t('Male') }, { value: 'female', label: t('Female') }]}
-          value={S.body === 'female' ? 'female' : 'male'}
-          onChange={v => update(s => { s.body = v })}
-        />
-      </Row>
-      <Row icon="figureStrength" iconTint="var(--teal)" title={t('Exercise drawings')}
-        subtitle={t('Where an exercise is drawn on both figures. Your workouts stay exactly as they are.')}>
-        <Segmented
-          className="seg-inline"
-          options={[{ value: 'male', label: t('Male') }, { value: 'female', label: t('Female') }]}
-          value={figureOf(S)}
-          onChange={v => update(s => { s.exFigure = v })}
-        />
-      </Row>
-    </Section>
-    <Section title={t('On Home')}>
-      <Row icon="qr" iconTint="var(--blue)" title={t('Gym check-in')}
-        subtitle={t('Show a card on Home with your membership QR codes.')}>
-        <Switch checked={S.checkIn !== false} onChange={v => update(s => { s.checkIn = v })} />
-      </Row>
-      <Row icon="scale" iconTint="var(--green)" title={t('Body weight')}
-        subtitle={t('Show the body weight card on Home.')}>
-        <Switch checked={S.showWeightCard !== false} onChange={v => update(s => { s.showWeightCard = v })} />
-      </Row>
-      {!DEMO && <Row icon="cloud" iconTint="var(--blue)" title={t('Show connection status')}
-        subtitle={t('Off: the bar at the top is hidden. A dot on Home still warns when syncing is stuck.')}>
-        <Switch checked={S.connStatus !== false} onChange={v => update(s => { s.connStatus = v; if (v) s.connLocal = true })} />
-      </Row>}
-    </Section>
-  </>
+  const presenterMode = useStore(s => s.presenterMode)
+  const lang = baseLang(getLang())
+  const showPresenterSection = presenterMode || isAdminSurfaceVisible({
+    user,
+    presenterMode,
+    localhost: isLocalhost(),
+  })
+
+  return (
+    <div className="space-y-4">
+      {/* Admin-only Presenter Mode Controller (moved here from Settings root) */}
+      {showPresenterSection && (
+        <PresenterModeCard lang={lang} />
+      )}
+
+      {/* Redesigned Theme Manager & Extensible Options */}
+      <ThemeManagerSection
+        S={S}
+        update={update}
+        footer={DEMO || MOBILE || !user ? undefined : t('synced with your profile')}
+      />
+
+      {/* Accent Color & Visual Figures */}
+      <Section title={lang === 'fa' ? 'رنگ تاکیدی و گرافیک' : t('Accent color')}>
+        <div className="lrow" style={{ flexWrap: 'wrap', rowGap: 12, paddingBottom: 14 }}>
+          <span className="lrow-i" style={{ '--tint': 'var(--purple)' }}><Icon name="palette" /></span>
+          <span className="lrow-m"><span className="lrow-t">{t('Accent color')}</span></span>
+          <span className="lrow-v">{accentLabel(S)}</span>
+          <AccentSwatches S={S} update={update} />
+        </div>
+        <Row icon="figureStrength" iconTint="var(--teal)" title={t('Body diagram')}>
+          <Segmented
+            className="seg-inline"
+            options={[{ value: 'male', label: t('Male') }, { value: 'female', label: t('Female') }]}
+            value={S.body === 'female' ? 'female' : 'male'}
+            onChange={v => update(s => { s.body = v })}
+          />
+        </Row>
+        <Row icon="figureStrength" iconTint="var(--teal)" title={t('Exercise drawings')}
+          subtitle={t('Where an exercise is drawn on both figures. Your workouts stay exactly as they are.')}>
+          <Segmented
+            className="seg-inline"
+            options={[{ value: 'male', label: t('Male') }, { value: 'female', label: t('Female') }]}
+            value={figureOf(S)}
+            onChange={v => update(s => { s.exFigure = v })}
+          />
+        </Row>
+      </Section>
+
+      {/* Home Screen Cards */}
+      <Section title={t('On Home')}>
+        <Row icon="qr" iconTint="var(--blue)" title={t('Gym check-in')}
+          subtitle={t('Show a card on Home with your membership QR codes.')}>
+          <Switch checked={S.checkIn !== false} onChange={v => update(s => { s.checkIn = v })} />
+        </Row>
+        <Row icon="scale" iconTint="var(--green)" title={t('Body weight')}
+          subtitle={t('Show the body weight card on Home.')}>
+          <Switch checked={S.showWeightCard !== false} onChange={v => update(s => { s.showWeightCard = v })} />
+        </Row>
+        {!DEMO && <Row icon="cloud" iconTint="var(--blue)" title={t('Show connection status')}
+          subtitle={t('Off: the bar at the top is hidden. A dot on Home still warns when syncing is stuck.')}>
+          <Switch checked={S.connStatus !== false} onChange={v => update(s => { s.connStatus = v; if (v) s.connLocal = true })} />
+        </Row>}
+      </Section>
+    </div>
+  )
 }
 
 export function SettingsAboutPage({

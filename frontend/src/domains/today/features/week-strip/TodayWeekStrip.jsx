@@ -1,5 +1,4 @@
 import TodayWeekStripHeader from './TodayWeekStripHeader.jsx'
-import WeekStreakCard from './WeekStreakCard.jsx'
 import WeekDaysGrid from './components/WeekDaysGrid.jsx'
 import WeekLegend from './components/WeekLegend.jsx'
 import WeekProgressBar from './WeekProgressBar.jsx'
@@ -14,6 +13,7 @@ export default function TodayWeekStrip({
   weekOffset,
   setWeekOffset,
   doneDays,
+  frozenDays,
   plannedPerWeek,
   doneThisWeek,
   weekGoalPct,
@@ -21,10 +21,7 @@ export default function TodayWeekStrip({
   const {
     today,
     isFa,
-    streakData,
     frozenDaySet,
-    streakExpanded,
-    setStreakExpanded,
     selectedIso,
     selectedRoutines,
     isSelectedDone,
@@ -44,6 +41,7 @@ export default function TodayWeekStrip({
     doneThisWeek,
     weekOffset,
     doneDays,
+    frozenDays,
   })
 
   return (
@@ -59,14 +57,6 @@ export default function TodayWeekStrip({
         weekOffset={weekOffset}
         setWeekOffset={setWeekOffset}
         today={today}
-      />
-
-      {/* 2. Athletic Consistency & Streak Shield Card */}
-      <WeekStreakCard
-        isFa={isFa}
-        expanded={streakExpanded}
-        onToggle={() => setStreakExpanded(v => !v)}
-        streak={streakData}
       />
 
       {/* 3. Weekly Progress Goal Bar */}

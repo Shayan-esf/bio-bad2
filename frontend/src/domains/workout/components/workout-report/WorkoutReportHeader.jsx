@@ -14,25 +14,18 @@ export function WorkoutReportHeader({ w, st, isFa, navigate, saveNote, onShare, 
         saveNote()
         navigate(-1)
       }}
+      onShare={onShare}
+      shareTitle={isFa ? 'اشتراک‌گذاری تصویر تمرین' : 'Share workout image'}
       actions={
-        <div className="flex items-center gap-1.5">
-          <button
-            type="button"
-            onClick={onShare}
-            className="w-9 h-9 rounded-2xl bg-white dark:bg-slate-800 hover:bg-slate-100 text-slate-800 dark:text-white flex items-center justify-center transition-all border border-slate-200/60 dark:border-white/10 active:scale-95 cursor-pointer shadow-xs"
-            title={isFa ? 'اشتراک‌گذاری گزارش تصویری' : 'Share as image'}
-          >
-            <Icon name="share" size={16} />
-          </button>
-          <button
-            type="button"
-            onClick={onCopy}
-            className="w-9 h-9 rounded-2xl bg-white dark:bg-slate-800 hover:bg-slate-100 text-slate-800 dark:text-white flex items-center justify-center transition-all border border-slate-200/60 dark:border-white/10 active:scale-95 cursor-pointer shadow-xs"
-            title={isFa ? 'کپی متن تمرین' : 'Copy text'}
-          >
-            <Icon name="copy" size={16} />
-          </button>
-        </div>
+        <button
+          type="button"
+          className="iconbtn"
+          onClick={onCopy}
+          aria-label={isFa ? 'کپی متن تمرین' : 'Copy workout text'}
+          title={isFa ? 'کپی متن تمرین' : 'Copy workout text'}
+        >
+          <Icon name="copy" size={14} />
+        </button>
       }
     />
   )

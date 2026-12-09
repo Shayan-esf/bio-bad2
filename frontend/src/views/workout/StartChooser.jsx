@@ -11,27 +11,7 @@ import { EXIDX } from '@domains/exercises/lib/exercises.js'
 import { startFlow, dayOverrideSheet, exerciseDetailSheet, logPastWorkoutSheet } from '@app/sheets.jsx'
 import Icon from '@shared/ui/Icon.jsx'
 import CardIcon from '@shared/ui/CardIcon.jsx'
-
-/** Count planned sets for an exercise entry accurately */
-const countItemSets = item => {
-  if (!item) return 0
-  if (Array.isArray(item.sets)) return item.sets.length || 3
-  if (typeof item.sets === 'number' && item.sets > 0) return item.sets
-  return Number(item.targetSets) || 3
-}
-
-/** Estimate workout duration in minutes */
-const estimateRoutineDuration = (exercises, restSecDefault = 90) => {
-  if (!exercises?.length) return 0
-  let totalSec = 0
-  exercises.forEach((item, idx) => {
-    const sets = countItemSets(item)
-    const rest = Number(item.restSec) > 0 ? Number(item.restSec) : restSecDefault
-    totalSec += sets * (45 + rest)
-    if (idx > 0) totalSec += 60 // transition buffer between exercises
-  })
-  return Math.max(5, Math.round(totalSec / 60))
-}
+import { countItemSets, estimateRoutineDuration } from '@domains/workout/lib/progression/duration.js'
 
 /** Extract up to 4 distinct targeted muscle labels */
 const extractRoutineMuscles = exercises => {
@@ -45,9 +25,10 @@ const extractRoutineMuscles = exercises => {
   return Array.from(set).slice(0, 4)
 }
 
-/** Map routine glyph / type to a cohesive color tone */
+/** Map routine glyph / type / saved color to a cohesive color tone */
 const toneForRoutine = (routine, defaultTone = 'emerald') => {
   if (!routine) return defaultTone
+  if (routine.color) return routine.color
   const glyph = routine.emoji ? glyphOf(routine.emoji) : 'dumbbell'
   if (routine.type === 'warmup' || routine.category === 'warmup' || glyph === 'flame') return 'peach'
   if (routine.type === 'cardio' || routine.category === 'cardio' || ['figureRun', 'bike', 'swim', 'boxing'].includes(glyph)) return 'cyan'
@@ -338,7 +319,7 @@ export default function StartChooser() {
             </div>
           </div>
 
-          <div className="space-y-2.5">
+          <div className="space-y-3">
             {others.map(r => {
               const rGlyph = r.emoji ? glyphOf(r.emoji) : 'dumbbell'
               const rTone = toneForRoutine(r, 'indigo')
@@ -349,101 +330,108 @@ export default function StartChooser() {
               const isPreviewOpen = previewRoutineId === r.id
 
               return (
-                <div
+                <article
                   key={r.id}
-                  className="rounded-2xl p-3.5 bg-[var(--surface-1)] hover:bg-[var(--surface-2)]/70 border border-black/6 dark:border-white/6 shadow-2xs transition-all text-start"
+                  className="start-routine-card"
+                  data-tone={rTone}
                 >
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="flex items-start gap-2.5 min-w-0">
-                      <div className="shrink-0 mt-0.5">
-                        <CardIcon name={rGlyph} tone={rTone} size="sm" />
-                      </div>
-
-                      <div className="min-w-0">
-                        <h4 className="text-[13.5px] sm:text-sm font-black text-[var(--label)] m-0 leading-snug truncate">
-                          {r.name}
-                        </h4>
-
-                        {/* Metadata Row: Exercises · Sets · Duration */}
-                        <div className="flex items-center gap-1.5 text-[11px] text-[var(--label-3)] mt-1 tabular-nums font-semibold flex-wrap">
-                          <span>{isFa ? `${toPersianDigits(rExercises.length)} حرکت` : `${rExercises.length} ex`}</span>
-                          <span>·</span>
-                          <span>{isFa ? `${toPersianDigits(rSets)} ست` : `${rSets} sets`}</span>
-                          <span>·</span>
-                          <span className="text-blue-600 dark:text-blue-400">
-                            {isFa ? `~${toPersianDigits(rDuration)} دقیقه` : `~${rDuration}m`}
+                  <div className="start-routine-top">
+                    <div className="start-routine-lead">
+                      <CardIcon name={rGlyph} tone={rTone} size="md" />
+                      <div className="start-routine-head-text">
+                        <h4 className="start-routine-title">{r.name}</h4>
+                        {r.group && (
+                          <span className="start-routine-group-pill">
+                            <Icon name="folder" aria-hidden="true" />
+                            <span>{r.group}</span>
                           </span>
-                        </div>
-
-                        {/* Muscle tags */}
-                        {rMuscles.length > 0 && (
-                          <div className="flex items-center gap-1 flex-wrap mt-2">
-                            {rMuscles.map(m => (
-                              <span
-                                key={m}
-                                className="px-1.5 py-0.2 rounded-md bg-[var(--surface-2)] text-[10px] font-bold text-[var(--label-2)]"
-                              >
-                                {m}
-                              </span>
-                            ))}
-                          </div>
                         )}
                       </div>
                     </div>
 
-                    {/* Actions: Preview & Start */}
-                    <div className="shrink-0 flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => startFlow([r.id])}
+                      className="start-routine-cta"
+                    >
+                      <Icon name="play" aria-hidden="true" />
+                      <span>{isFa ? 'شروع' : t('Start')}</span>
+                    </button>
+                  </div>
+
+                  {/* Scannable metric pills */}
+                  <div className="start-routine-metrics">
+                    <span className="start-routine-metric">
+                      <Icon name="dumbbell" aria-hidden="true" />
+                      <span>{isFa ? `${toPersianDigits(rExercises.length)} حرکت` : `${rExercises.length} ex`}</span>
+                    </span>
+                    <span className="start-routine-metric">
+                      <Icon name="layers" aria-hidden="true" />
+                      <span>{isFa ? `${toPersianDigits(rSets)} ست` : `${rSets} sets`}</span>
+                    </span>
+                    <span className="start-routine-metric is-time">
+                      <Icon name="clock" aria-hidden="true" />
+                      <span>{isFa ? `~${toPersianDigits(rDuration)} دقیقه` : `~${rDuration}m`}</span>
+                    </span>
+                  </div>
+
+                  {/* Muscle tags + Preview toggle footer */}
+                  {(rMuscles.length > 0 || rExercises.length > 0) && (
+                    <div className="start-routine-footer">
+                      <div className="start-routine-muscles">
+                        {rMuscles.map((m, idx) => (
+                          <span
+                            key={m}
+                            className={'start-routine-muscle' + (idx === 0 ? ' is-primary' : '')}
+                          >
+                            {m}
+                          </span>
+                        ))}
+                      </div>
+
                       {rExercises.length > 0 && (
                         <button
                           type="button"
                           onClick={() => setPreviewRoutineId(prev => (prev === r.id ? null : r.id))}
-                          className="w-8 h-8 rounded-xl bg-[var(--surface-2)] hover:bg-[var(--surface-3)] text-[var(--label-2)] flex items-center justify-center transition-all cursor-pointer"
-                          title={isFa ? 'پیش‌نمایش حرکات' : t('Preview')}
-                          aria-label={isFa ? 'پیش‌نمایش حرکات' : t('Preview')}
+                          className="start-routine-preview-btn"
+                          aria-expanded={isPreviewOpen}
                         >
-                          <Icon name={isPreviewOpen ? 'chevronUp' : 'list'} style={{ fontSize: 12 }} />
+                          <span>{isFa ? (isPreviewOpen ? 'بستن حرکات' : 'مشاهده حرکات') : (isPreviewOpen ? t('Hide') : t('Preview'))}</span>
+                          <Icon name={isPreviewOpen ? 'chevronUp' : 'chevronDown'} aria-hidden="true" />
                         </button>
                       )}
-
-                      <button
-                        type="button"
-                        onClick={() => startFlow([r.id])}
-                        className="flex items-center gap-1 px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs shadow-2xs active:scale-95 transition-all cursor-pointer"
-                      >
-                        <Icon name="play" style={{ fontSize: 10 }} />
-                        <span>{isFa ? 'شروع' : t('Start')}</span>
-                      </button>
                     </div>
-                  </div>
+                  )}
 
                   {/* Expandable Mini Preview for this Routine */}
                   {isPreviewOpen && rExercises.length > 0 && (
-                    <div className="mt-3 pt-2.5 border-t border-black/5 dark:border-white/5 space-y-1">
+                    <div className="start-routine-preview-list">
                       {rExercises.map((item, idx) => {
                         const ex = EXIDX[item?.id] || (item?.id ? { id: item.id, n: item.name || item.id, bp: item.bodyPart || 'other' } : null)
                         const sets = countItemSets(item)
                         const name = ex ? exerciseNameFor(ex) : item.name || item.id
                         return (
-                          <div
+                          <button
                             key={item.id + '-' + idx}
+                            type="button"
                             onClick={() => ex && exerciseDetailSheet(ex)}
-                            className="p-1.5 px-2 rounded-lg hover:bg-[var(--surface-2)] flex items-center justify-between text-xs cursor-pointer"
+                            className="start-routine-preview-row"
                           >
-                            <span className="truncate text-[var(--label)] font-semibold">
-                              <span className="text-[var(--label-3)] me-1.5 tabular-nums">
-                                {isFa ? `${toPersianDigits(idx + 1)}.` : `${idx + 1}.`}
+                            <span className="start-routine-preview-name">
+                              <span className="start-routine-preview-idx">
+                                {isFa ? toPersianDigits(idx + 1) : idx + 1}
                               </span>
-                              {name}
+                              <span className="truncate">{name}</span>
                             </span>
-                            <span className="text-[10.5px] text-[var(--label-2)] font-bold shrink-0 tabular-nums">
+                            <span className="start-routine-preview-sets">
                               {isFa ? `${toPersianDigits(sets)} ست` : `${sets} sets`}
                             </span>
-                          </div>
+                          </button>
                         )
                       })}
                     </div>
                   )}
-                </div>
+                </article>
               )
             })}
           </div>

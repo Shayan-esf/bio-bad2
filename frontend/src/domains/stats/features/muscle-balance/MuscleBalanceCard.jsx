@@ -1,10 +1,13 @@
 import { useMemo, useState } from 'react'
 import { workoutAt } from '../../../workout/lib/history/history.js'
-import { fmtNum, fmtDate, todayISO, weekStartOf, exerciseNameText } from '@shared/lib/i18n/format.js'
+import { fmtNum, fmtDate, todayISO, isoOf, startOfWeek, weekStartOf, SATURDAY, exerciseNameText } from '@shared/lib/i18n/format.js'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { t, tn, getLang, baseLang } from '@shared/lib/i18n/i18n.js'
 import { exerciseHistorySheet } from '@app/sheets.jsx'
+import { useUI } from '@store/ui/useUI.js'
 import Icon from '@shared/ui/Icon.jsx'
+import MuscleGoalsSheet from './MuscleGoalsSheet.jsx'
+import MuscleRadarDetails from './MuscleRadarDetails.jsx'
 import BodyMap, { BodyMapLegend } from '@shared/ui/charts/BodyMap.jsx'
 import { loadOfWeeklyPlan, loadOfWorkouts, muscleBalanceWindow, rankOf, MUSCLES, MUSCLE_NAME, musclesOf } from '../../../exercises/lib/muscles.js'
 import { fatigueOf, strengthOf, STRENGTH_FLOOR } from '../../../workout/lib/progression/recovery.js'
@@ -90,19 +93,36 @@ export default function MuscleBalanceCard({ S, onShare }) {
   const isFa = baseLang(getLang()) === 'fa'
   const weekly = win === 7
   const toggleSel = slug => setSel(s => s === slug ? null : slug)
+  const weekStart = isFa ? SATURDAY : weekStartOf(S)
   const selectedWeek = useMemo(() => {
-    const start = new Date(weekStartOf(S))
+    const start = startOfWeek(todayISO(), weekStart)
     start.setDate(start.getDate() + weekOffset * 7)
-    return todayISO(start)
-  }, [S, weekOffset])
+    return isoOf(start)
+  }, [weekStart, weekOffset])
   const inWin = useMemo(
-    () => weekly ? muscleBalanceWindow(S.workouts, 7, selectedWeek) : muscleBalanceWindow(S.workouts, win),
-    [S.workouts, weekly, win, selectedWeek],
+    () => weekly
+      ? muscleBalanceWindow(S.workouts, 7, Date.now(), selectedWeek, weekStart)
+      : muscleBalanceWindow(S.workouts, win),
+    [S.workouts, weekly, win, selectedWeek, weekStart],
   )
   const rated = useMemo(() => inWin.some(w => (w.entries || []).some(e => (e.sets || []).some(s => s.rir != null))), [inWin])
   const on = hard && rated ? isHardSet : null
   const load = useMemo(() => loadOfWorkouts(inWin, on), [inWin, on])
   const plannedLoad = useMemo(() => loadOfWeeklyPlan(S), [S])
+  const goalTargets = S.goals?.performance?.weeklyTargetSetsPerMuscle
+  const hasMuscleGoals = useMemo(
+    () => Boolean(goalTargets && MUSCLES.some(m => goalTargets[m] != null)),
+    [goalTargets],
+  )
+  const targetLoad = useMemo(() => {
+    if (!hasMuscleGoals) return plannedLoad
+    const merged = { ...plannedLoad }
+    for (const m of MUSCLES) {
+      if (goalTargets[m] != null) merged[m] = Number(goalTargets[m]) || 0
+    }
+    return merged
+  }, [hasMuscleGoals, plannedLoad, goalTargets])
+  const openGoalsSheet = () => useUI.getState().openSheet(close => <MuscleGoalsSheet close={close} />)
   const rank = rankOf(load)
   const max = rank.worked.length ? load[rank.worked[0]] : 1
   const opts = useMemo(() => ({ unit: S.unit, bodyweightKg: bodyweightKgOf(S) }), [S.unit, S.bodyweight])
@@ -156,16 +176,16 @@ export default function MuscleBalanceCard({ S, onShare }) {
   const muscleExercises = useMemo(() => sel ? strengthExerciseRowsForMuscle(S, now, sel) : [], [S, now, sel])
   const worked = rank.worked
   const missed = rank.missed
-  const completedMuscles = musclesExpanded ? worked : worked.slice(0, MUSCLE_PREVIEW_COUNT)
+  const completedMuscles = worked.slice(0, MUSCLE_PREVIEW_COUNT)
   const comparisonMuscles = useMemo(() => {
-    const list = [...new Set([...Object.keys(plannedLoad), ...Object.keys(load)])]
-      .filter(m => (plannedLoad[m] || 0) > 0 || (load[m] || 0) > 0)
-    list.sort((a, b) => (plannedLoad[b] || 0) - (plannedLoad[a] || 0) || (load[b] || 0) - (load[a] || 0) || t(MUSCLE_NAME[a]).localeCompare(t(MUSCLE_NAME[b])))
+    const list = [...new Set([...Object.keys(targetLoad), ...Object.keys(load)])]
+      .filter(m => (targetLoad[m] || 0) > 0 || (load[m] || 0) > 0)
+    list.sort((a, b) => (targetLoad[b] || 0) - (targetLoad[a] || 0) || (load[b] || 0) - (load[a] || 0) || t(MUSCLE_NAME[a]).localeCompare(t(MUSCLE_NAME[b])))
     return list
-  }, [plannedLoad, load])
-  const comparisonRows = (musclesExpanded ? comparisonMuscles : comparisonMuscles.slice(0, MUSCLE_PREVIEW_COUNT)).map(muscle => {
+  }, [targetLoad, load])
+  const comparisonRows = comparisonMuscles.slice(0, MUSCLE_PREVIEW_COUNT).map(muscle => {
     const completed = Math.round((load[muscle] || 0) * 10) / 10
-    const target = Math.round((plannedLoad[muscle] || 0) * 10) / 10
+    const target = Math.round((targetLoad[muscle] || 0) * 10) / 10
     const fill = target > 0 ? Math.min(100, Math.round((completed / target) * 100)) : (completed > 0 ? 100 : 0)
     const percentage = target > 0 ? Math.round((completed / target) * 100) : null
     const completedSets = t('{0} sets', fmtNum(completed))
@@ -210,7 +230,7 @@ export default function MuscleBalanceCard({ S, onShare }) {
         ? t('Every muscle group got at least one hard set in this period.')
         : t('Every muscle group got some work in this period.')}</div>}
   </>
-  const muscleListToggle = rowCount => rowCount > MUSCLE_PREVIEW_COUNT && (
+  const muscleListToggle = rowCount => rowCount > 0 && (
     <div className="mt-2.5">
       <Button
         variant="tinted"
@@ -219,58 +239,136 @@ export default function MuscleBalanceCard({ S, onShare }) {
         aria-expanded={musclesExpanded}
         onClick={() => setMusclesExpanded(expanded => !expanded)}
       >
-        {musclesExpanded ? (isFa ? 'نمایش کمتر' : t('Show less')) : `${isFa ? 'مشاهده بیشتر' : t('Show more')} (${fmtNum(rowCount - MUSCLE_PREVIEW_COUNT)})`}
+        {musclesExpanded
+          ? (isFa ? 'نمایش کمتر' : t('Show less'))
+          : (rowCount > MUSCLE_PREVIEW_COUNT
+            ? `${isFa ? 'جزئیات بیشتر' : t('Show more')} (${fmtNum(rowCount - MUSCLE_PREVIEW_COUNT)})`
+            : (isFa ? 'جزئیات بیشتر' : t('More details')))}
       </Button>
     </div>
   )
   const completedRows = <>
-    {sel && <div className="mrow" data-muscle-volume={sel} style={{ borderTop: 'var(--hair) solid var(--sep)', marginTop: 4, paddingTop: 10 }}>
-      <span className="nm"><b>{t(MUSCLE_NAME[sel])}</b></span>
-      <span className="v">{sets(sel) ? t('{0} sets', sets(sel)) : on ? t('no hard sets') : t('not trained')}</span>
-    </div>}
-    {!sel && (
-      <div className="flex flex-col gap-1">
-        {completedMuscles.map(m => (
-          <div key={m} className="mrow rounded-xl px-2.5 !py-2 odd:bg-[var(--surface-2)]/55" data-muscle-volume={m}>
-            <span className="nm !font-bold !text-[var(--label)]">{t(MUSCLE_NAME[m])}</span>
-            <span className="bar !h-2"><i style={{ width: Math.round(load[m] / max * 100) + '%', background: on ? 'var(--yellow)' : undefined }} /></span>
-            <span className="v !font-bold tabular-nums">{t('{0} sets', sets(m))}</span>
-          </div>
-        ))}
-      </div>
-    )}
-    {(sel || musclesExpanded || worked.length <= MUSCLE_PREVIEW_COUNT) && completionSummary}
-    {!sel && muscleListToggle(worked.length)}
+    {musclesExpanded ? (
+      <MuscleRadarDetails
+        load={load}
+        body={S.body}
+        selected={sel}
+        onSelect={toggleSel}
+      />
+    ) : <>
+      {sel && <div className="mrow" data-muscle-volume={sel} style={{ borderTop: 'var(--hair) solid var(--sep)', marginTop: 4, paddingTop: 10 }}>
+        <span className="nm"><b>{t(MUSCLE_NAME[sel])}</b></span>
+        <span className="v">{sets(sel) ? t('{0} sets', sets(sel)) : on ? t('no hard sets') : t('not trained')}</span>
+      </div>}
+      {!sel && (
+        <div className="flex flex-col gap-1">
+          {completedMuscles.map(m => (
+            <div key={m} className="mrow rounded-xl px-2.5 !py-2 odd:bg-[var(--surface-2)]/55" data-muscle-volume={m}>
+              <span className="nm !font-bold !text-[var(--label)]">{t(MUSCLE_NAME[m])}</span>
+              <span className="bar !h-2"><i style={{ width: Math.round(load[m] / max * 100) + '%', background: on ? 'var(--yellow)' : undefined }} /></span>
+              <span className="v !font-bold tabular-nums">{t('{0} sets', sets(m))}</span>
+            </div>
+          ))}
+        </div>
+      )}
+      {(sel || worked.length <= MUSCLE_PREVIEW_COUNT) && completionSummary}
+    </>}
+    {(!sel || musclesExpanded) && muscleListToggle(worked.length)}
   </>
 
-  return <div className="card card-sleep">
-    <Segmented className="seg-range" value={view} onChange={setView}
-      options={[
-        { value: 'balance', label: isFa ? 'تعادل عضلات' : t('Muscle balance') },
-        { value: 'fatigue', label: isFa ? 'نقشه ریکاوری' : t('Fatigue') },
-        { value: 'strength', label: isFa ? 'حفظ قدرت' : t('Strength') },
-      ]} />
-    {view === 'balance' ? <>
-      <div className="row between items-center" style={{ marginBottom: 8 }}>
-        <h2 style={{ margin: 0 }}>{isFa ? 'تعادل عضلانی' : t('Muscle balance')} <span className="dim" style={{ textTransform: 'none', letterSpacing: 0 }}>· {on ? (isFa ? 'بر مبنای ست‌های پرفشار' : t('by hard sets')) : (isFa ? 'بر مبنای ست‌های انجام‌شده' : t('by sets worked'))}</span></h2>
-        <div className="flex items-center gap-1.5 shrink-0">
-          {onShare && (
-            <button
-              type="button"
-              className="iconbtn sm"
-              onClick={() => onShare({ load, win, totalSets: Object.values(load).reduce((a, b) => a + b, 0) })}
-              title={isFa ? 'اشتراک‌گذاری کارنامه تعادل عضلانی' : 'Share muscle balance report'}
-              aria-label={isFa ? 'اشتراک‌گذاری کارنامه تعادل عضلانی' : 'Share muscle balance report'}
-            >
-              <Icon name="share" size={15} />
-            </button>
-          )}
-          {!weekly && rated && <Button size="sm" icon="gauge" style={on ? { color: 'var(--yellow)' } : undefined}
-            onClick={() => { setHard(h => !h); setSel(null); setMusclesExpanded(false) }}>{on ? (isFa ? 'پرفشار' : t('Hard')) : (isFa ? 'همه' : t('All'))}</Button>}
+  const activeTab = view === 'balance' ? (win === 30 ? '30d' : 'week') : view
+  const handleTabChange = next => {
+    setSel(null)
+    setMusclesExpanded(false)
+    if (next === 'week') {
+      setView('balance')
+      setWin(7)
+    } else if (next === '30d') {
+      setView('balance')
+      setWin(30)
+    } else {
+      setView(next)
+    }
+  }
+
+  const cardSubtitle = view === 'fatigue'
+    ? (isFa ? 'وضعیت ریکاوری و آمادگی عضلات' : t('Recovery & muscle readiness'))
+    : view === 'strength'
+      ? (isFa ? 'حفظ قدرت و روند تمرینی عضلات' : t('Retained muscle strength'))
+      : (isFa ? 'تعادل ست‌های هفتگی و پوشش عضلات' : t('Weekly sets balance & coverage'))
+
+  return <div className="card blue card-spec">
+    <div className="card-spec-header" style={{ marginBottom: 12 }}>
+      <div className="card-spec-header-right">
+        <span className="card-icon-squircle blue">
+          <Icon name="figureStrength" />
+        </span>
+        <div style={{ minWidth: 0 }}>
+          <h2 className="card-spec-title" style={{ margin: 0 }}>
+            {isFa ? 'نقشه عضلات' : t('Muscle map')}
+          </h2>
+          <div className="card-spec-sub">{cardSubtitle}</div>
         </div>
       </div>
-      <Segmented className="seg-range" value={win} onChange={v => { setWin(v); setSel(null); setMusclesExpanded(false) }}
-        options={[{ value: 7, label: t('Week') }, { value: 30, label: '30d' }, { value: 90, label: '90d' }, { value: 0, label: t('All') }]} />
+      <div className="flex items-center gap-1.5 shrink-0">
+        {view === 'balance' && !weekly && rated && (
+          <button
+            type="button"
+            onClick={() => { setHard(h => !h); setSel(null); setMusclesExpanded(false) }}
+            style={on ? { color: 'var(--yellow)' } : undefined}
+            className="inline-flex h-9 items-center gap-1 rounded-full border border-[var(--sep)] bg-[var(--surface-2)] px-3 text-xs font-bold text-[var(--label-2)] transition-all hover:bg-[var(--surface-3)] hover:text-[var(--label)] active:scale-95"
+          >
+            <Icon name="gauge" size={14} />
+            <span>{on ? (isFa ? 'پرفشار' : t('Hard')) : (isFa ? 'همه' : t('All'))}</span>
+          </button>
+        )}
+        {onShare && (
+          <button
+            type="button"
+            onClick={() => onShare({
+              load: view === 'fatigue' ? fatigue : view === 'strength' ? strength : load,
+              win,
+              view,
+              body: S.body || 'male',
+              totalSets: Object.values(load).reduce((a, b) => a + b, 0),
+              sessionsCount: inWin.length,
+              fatigueSummary: view === 'fatigue' ? fatigueSummary : null,
+            })}
+            title={isFa ? 'اشتراک‌گذاری نقشه عضلات' : 'Share muscle map'}
+            aria-label={isFa ? 'اشتراک‌گذاری نقشه عضلات' : 'Share muscle map'}
+            className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[var(--sep)] bg-[var(--surface-2)] text-[var(--label-2)] transition-all hover:bg-[var(--surface-3)] hover:text-[var(--label)] active:scale-95"
+          >
+            <Icon name="share" size={15} />
+          </button>
+        )}
+        <button
+          type="button"
+          onClick={openGoalsSheet}
+          style={{
+            background: 'var(--primary-action, var(--label))',
+            color: 'var(--on-primary, var(--surface))',
+          }}
+          className="inline-flex h-9 items-center gap-1.5 rounded-full px-3.5 text-xs font-extrabold shadow-sm transition-all hover:opacity-90 active:scale-95"
+        >
+          <Icon name="target" size={14} />
+          <span>{isFa ? 'هدف' : t('Goals')}</span>
+        </button>
+      </div>
+    </div>
+
+    <Segmented
+      className="seg-range"
+      value={activeTab}
+      onChange={handleTabChange}
+      options={[
+        { value: 'week', label: t('Week') },
+        { value: '30d', label: isFa ? '۳۰ روز' : '30D' },
+        { value: 'fatigue', label: isFa ? 'ریکاوری' : t('Recovery') },
+        { value: 'strength', label: isFa ? 'قدرت' : t('Strength') },
+      ]}
+    />
+
+    {view === 'balance' ? <>
       {weekly ? <div data-weekly-volume-comparison data-week={selectedWeek}>
         <div className="row between" style={{ margin: '10px 0 6px' }}>
           <button className="iconbtn sm" aria-label={t('Previous week')} onClick={() => { setWeekOffset(offset => offset - 1); setSel(null); setMusclesExpanded(false) }}><Icon name={isFa ? 'chevronRight' : 'chevronLeft'} /></button>
@@ -281,7 +379,22 @@ export default function MuscleBalanceCard({ S, onShare }) {
         <BodyMap className="tappable" load={load} body={S.body} selected={sel} onMuscle={toggleSel} />
         <BodyMapLegend />
         {weekOffset === 0
-          ? comparisonRows.length ? <>{comparisonRows}{(sel || musclesExpanded || comparisonMuscles.length <= MUSCLE_PREVIEW_COUNT) && completionSummary}{muscleListToggle(comparisonMuscles.length)}</> : <div className="muted small">{t('No workouts in this period yet.')}</div>
+          ? comparisonRows.length ? <>
+            {musclesExpanded ? (
+              <MuscleRadarDetails
+                load={load}
+                targetLoad={targetLoad}
+                body={S.body}
+                selected={sel}
+                onSelect={toggleSel}
+                showTargets
+              />
+            ) : <>
+              {comparisonRows}
+              {(sel || comparisonMuscles.length <= MUSCLE_PREVIEW_COUNT) && completionSummary}
+            </>}
+            {muscleListToggle(comparisonMuscles.length)}
+          </> : <div className="muted small">{t('No workouts in this period yet.')}</div>
           : inWin.length ? completedRows : <div className="muted small">{t('No workouts in this period yet.')}</div>}
       </div> : inWin.length ? <>
         <BodyMap className="tappable" load={load} body={S.body} selected={sel}
@@ -290,15 +403,7 @@ export default function MuscleBalanceCard({ S, onShare }) {
         {completedRows}
       </> : <div className="muted small">{t('No workouts in this period yet.')}</div>}
     </> : view === 'fatigue' ? <>
-      <div className="row between" style={{ marginBottom: 8 }}>
-        <h2 style={{ margin: 0 }}>{isFa ? 'نقشه ریکاوری و آمادگی عضلات' : t('Fatigue & Recovery')}</h2>
-        <span className="dim small">
-          {isFa
-            ? `${toPersianDigits(fatigueSummary.ready)} آماده · ${toPersianDigits(fatigueSummary.recovering)} ریکاوری`
-            : `${fatigueSummary.ready} ready · ${fatigueSummary.recovering} rec`}
-        </span>
-      </div>
-      <div className="flex items-center gap-1.5 my-2 flex-wrap">
+      <div className="flex items-center gap-1.5 mt-3 mb-2 flex-wrap">
         <span className="px-2 py-0.5 rounded-md text-[11px] font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">
           ● {isFa ? `${toPersianDigits(fatigueSummary.ready)} عضله آماده تمرین` : `${fatigueSummary.ready} ready`}
         </span>
@@ -332,7 +437,7 @@ export default function MuscleBalanceCard({ S, onShare }) {
       </div>}
       {!sel && <div className="muted small" style={{ marginTop: 8 }}>{isFa ? 'روی هر عضله ضربه بزنید تا جزئیات زمان و درصد آمادگی آن را ببینید.' : t('Tap a muscle to see its details.')}</div>}
     </> : <>
-      <h2>{t('Strength')}</h2>
+      <div style={{ marginTop: 10 }} />
       <BodyMap className="tappable hm-strength" load={strength} thresholds={STRENGTH_LEVELS} body={S.body} selected={sel} onMuscle={toggleSel} />
       <StrengthLegend />
       <div className="muted small" style={{ marginTop: 10 }}>{t('Strength shows retained muscle strength. Train again to reset it.')}</div>

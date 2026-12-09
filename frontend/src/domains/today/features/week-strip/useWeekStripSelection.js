@@ -2,7 +2,6 @@ import { useState, useMemo, useEffect, useCallback } from 'react'
 import { t, baseLang, getLang, dateLocale } from '@shared/lib/i18n/i18n.js'
 import { todayISO, isoOf, DAYS } from '@shared/lib/i18n/format.js'
 import { effectiveRoutines, workoutDay } from '@domains/workout/lib/history/history.js'
-import { calculateTargetStreak } from '../streak/streak-calc.js'
 import { computeWeekDeficit, deficitKeyOf } from './lib/week-deficit.js'
 import { findRoutineSubstitution, isDayPlanOverridden } from './lib/routine-substitution.js'
 
@@ -13,16 +12,12 @@ export function useWeekStripSelection({
   doneThisWeek,
   weekOffset,
   doneDays,
+  frozenDays,
 }) {
   const today = todayISO()
   const isFa = baseLang(getLang()) === 'fa'
 
-  const streakData = useMemo(() => {
-    return calculateTargetStreak({ S, today: new Date(today + 'T12:00:00'), plannedPerWeek })
-  }, [S, today, plannedPerWeek])
-  const { frozenDays = [] } = streakData
   const frozenDaySet = useMemo(() => new Set(frozenDays), [frozenDays])
-  const [streakExpanded, setStreakExpanded] = useState(false)
 
   // Selected date state (defaults to today)
   const [selectedIso, setSelectedIso] = useState(today)
@@ -122,10 +117,7 @@ export function useWeekStripSelection({
   return {
     today,
     isFa,
-    streakData,
     frozenDaySet,
-    streakExpanded,
-    setStreakExpanded,
     selectedIso,
     setDismissedDeficits,
     selectedRoutines,

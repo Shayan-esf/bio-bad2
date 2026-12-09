@@ -256,6 +256,29 @@
   margin-block: 8px 0;
 }
 
+.active-workout .ex-set-actions-split {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 2px;
+  padding-inline: 4px;
+}
+
+.active-workout .ex-set-actions .btn.ghost {
+  color: var(--label-2);
+}
+
+@media (hover: hover) {
+  .active-workout .ex-set-actions .btn.ghost:hover {
+    color: var(--label);
+  }
+}
+
+.active-workout .ex-set-actions .btn.ghost:active {
+  color: var(--label);
+}
+
 .ss-hd {
   display: grid;
   grid-template-areas: "icon title action" "icon rest action";
@@ -365,13 +388,59 @@
   color: var(--workout-blue-ink);
 }
 
+.active-workout .setslot .swrow {
+  border-radius: 12px;
+}
+
+.active-workout .setph {
+  margin: 6px 4px 6px;
+}
+
+[dir="rtl"] .active-workout .setph {
+  letter-spacing: 0;
+  text-transform: none;
+  font-weight: 600;
+}
+
+.active-workout .setph-warmup {
+  color: #b45309;
+}
+
+.active-workout .setph-warmup::after {
+  background: color-mix(in srgb, #f59e0b 24%, var(--sep));
+}
+
+[data-theme="dark"] .active-workout .setph-warmup {
+  color: #fbbf24;
+}
+
+.active-workout .setrow-side.warmup > .n {
+  background: color-mix(in srgb, #f59e0b 16%, var(--surface-2));
+  color: #d97706;
+  font-weight: 700;
+  border: 1px solid rgba(245, 158, 11, 0.28);
+}
+
+[data-theme="dark"] .active-workout .setrow-side.warmup > .n {
+  color: #fbbf24;
+}
+
 .active-workout .setslot[data-next-set] {
   border-radius: 12px;
   background: color-mix(in srgb, var(--brand-blue) 5%, var(--surface));
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--workout-blue-ink) 36%, var(--surface));
 }
 
-.setslot[data-next-set] :is(.setrow:not(.done, .warmup) > .n, .setrow-side > .n) {
+.active-workout .setslot[data-next-set][data-warmup] {
+  background: color-mix(in srgb, #f59e0b 8%, var(--surface));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, #d97706 38%, var(--surface));
+}
+
+.active-workout .setslot[data-next-set][data-warmup] .setrow.warmup {
+  background: transparent;
+}
+
+.setslot[data-next-set] :is(.setrow:not(.done, .warmup) > .n, .setrow-side:not(.warmup) > .n) {
   background: color-mix(in srgb, var(--brand-blue) 12%, var(--surface));
   color: var(--workout-blue-ink);
   font-weight: 750;
@@ -380,6 +449,14 @@
 .setslot[data-next-set] .chk:not(.on) {
   background: var(--surface);
   box-shadow: inset 0 0 0 1.8px var(--workout-blue-ink);
+}
+
+.setslot[data-next-set][data-warmup] .chk:not(.on) {
+  box-shadow: inset 0 0 0 1.8px #d97706;
+}
+
+[data-theme="dark"] .setslot[data-next-set][data-warmup] .chk:not(.on) {
+  box-shadow: inset 0 0 0 1.8px #fbbf24;
 }
 
 .setslot[data-next-set] .plateline {

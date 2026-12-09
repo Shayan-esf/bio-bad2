@@ -1,4 +1,4 @@
-import { deleteActiveSet } from '../lib/workout-set-ops.js'
+import { deleteActiveSet, removeActiveWarmups } from '../lib/workout-set-ops.js'
 import { modeOf, removeLastSet, pairAdjacent, unpairSuperset } from '../lib/history/history.js'
 import { canMoveActiveWorkoutUnit, moveActiveWorkoutUnit, canMoveActiveWorkoutEntry, moveActiveWorkoutEntry } from '../lib/active-workout-order.js'
 import { sessionNoProg, setSessionNoProg, setEntryNoProg } from '../lib/session-noprog.js'
@@ -19,6 +19,7 @@ export function useWorkoutSetOps({ A, S, update, editing, focusMode, cur, isSupe
   const addSet = idx => mutEntry(idx, e => applyAddSet(e))
   const removeSet = idx => mutEntry(idx, e => { e.sets = removeLastSet(e.sets) })
   const addWarmup = idx => mutEntry(idx, e => applyAddWarmup(e, S))
+  const removeWarmup = idx => removeActiveWarmups(idx, { editing })
   // The set-number menu's Remove and the swipe both go through deleteActiveSet, Undo and all.
   const removeSetAt = (idx, i) => deleteActiveSet(idx, i, { editing })
   const pairAt = (first, second) => update(s => {
@@ -83,7 +84,7 @@ export function useWorkoutSetOps({ A, S, update, editing, focusMode, cur, isSupe
   }
 
   return {
-    mutEntry, setField, modeAt, addSet, removeSet, addWarmup, removeSetAt,
+    mutEntry, setField, modeAt, addSet, removeSet, addWarmup, removeWarmup, removeSetAt,
     pairAt, unpairAt, onPairPrev, onPairNext, moveUnitAt, moveCurrentUnit,
     setNoProg, routineKeepsOut, noProgSwitchable, toggleSessionNoProg, swapExercise,
   }

@@ -1,4 +1,4 @@
-import { useRef } from 'react'
+import { useMemo, useRef } from 'react'
 import { closeThenNav } from '@app/lib/nav.js'
 import { exerciseNameFor, t } from '@shared/lib/i18n/i18n.js'
 import { EXIDX } from '@domains/exercises/lib/exercises.js'
@@ -15,7 +15,14 @@ import { FinishFeelCard } from './finish-summary/FinishFeelCard.jsx'
 import { FinishPrCard } from './finish-summary/FinishPrCard.jsx'
 import { FinishMusclesCard } from './finish-summary/FinishMusclesCard.jsx'
 import { FinishExercisesList } from './finish-summary/FinishExercisesList.jsx'
+import { FinishInsightsCard } from './finish-summary/FinishInsightsCard.jsx'
 import { FinishActions } from './finish-summary/FinishActions.jsx'
+import Icon from '@shared/ui/Icon.jsx'
+import CardIcon from '@shared/ui/CardIcon.jsx'
+import { computeWorkoutReportStats } from '../../components/workout-report/workout-report-stats.js'
+import WorkoutReportHealth from '../../components/workout-report/WorkoutReportHealth.jsx'
+import { WorkoutMuscleFeedback, WorkoutVolumeComparison } from '../../components/workout-report/WorkoutReportFeedback.jsx'
+import { dayNoteOf } from '../../lib/day-notes.js'
 
 // Two regions: the close bar stays put while the sheet body scrolls under it. A close button
 // placed inside the scroller (as it was) left the sheet with no visible way out once the user
@@ -31,23 +38,15 @@ export function FinishSummary({ w, prs, e1prs = [], close }) {
   const {
     st,
     isFa,
-    durationStr,
     doneSets,
-    workSets,
-    warmupSets,
-    volStr,
     prCount,
-    hasCardioOnly,
-    hasBodyweightOnly,
-    isMobility,
     loadMap,
     topMuscles,
   } = useFinishSummaryStats({ w, prs, e1prs })
   const { feel, selectFeel, FEEL_ITEMS } = useFinishFeel({ w, isFa })
-  const comparisons = finishCompare(st, w).filter(row => row.last?.length)
-  const comparable = comparisons.find(row => row.today.length === row.last.length
-    && row.today.every((set, index) => set.w === row.last[index].w))
-  const repChange = comparable?.today.reduce((delta, set, index) => delta + set.r - comparable.last[index].r, 0)
+  const rows = useMemo(() => finishCompare(st, w), [st, w])
+  const comparisons = rows.filter(row => row.last?.length)
+  const reportStats = useMemo(() => computeWorkoutReportStats({ w, st, isFa }), [w, st, isFa])
 
   function analyze() {
     const sets = list => list.map(set => `${set.r}×${set.w}`).join(', ')
@@ -61,55 +60,53 @@ export function FinishSummary({ w, prs, e1prs = [], close }) {
 
   return (
     <div className="workout-finish-modal" role="dialog" aria-modal="true" aria-label={t('Workout complete!')}>
-      <FinishTopBar close={close} onWheel={onTopBarWheel} />
+      <FinishTopBar isFa={isFa} close={close} onWheel={onTopBarWheel} />
 
       <div className="finish-scroll-body" ref={scrollRef}>
         <FinishHero
           isFa={isFa}
           w={w}
           prCount={prCount}
-          doneSets={doneSets}
-          durationStr={durationStr}
+          routineGlyph={reportStats.routineGlyph}
+          scoreFormatted={reportStats.scoreFormatted}
         />
-        <FinishMetricsGrid
+        <FinishMetricsGrid isFa={isFa} w={w} unit={st.unit} doneSets={doneSets} />
+        <FinishInsightsCard
           isFa={isFa}
-          durationStr={durationStr}
-          volStr={volStr}
-          doneSets={doneSets}
-          workSets={workSets}
-          warmupSets={warmupSets}
-          prCount={prCount}
-          w={w}
-          hasCardioOnly={hasCardioOnly}
-          hasBodyweightOnly={hasBodyweightOnly}
-          isMobility={isMobility}
+          done={reportStats.done}
+          planned={reportStats.planned}
+          hasRoutine={reportStats.hasRoutine}
+          weightUp={reportStats.weightUp}
+          repsUp={reportStats.repsUp}
+          topMuscles={topMuscles}
         />
-
-        {/* The reward rides directly under the numbers, ahead of the one question the sheet asks. */}
         <FinishPrCard isFa={isFa} prs={prs} e1prs={e1prs} prCount={prCount} st={st} />
-
-        <FinishFeelCard isFa={isFa} FEEL_ITEMS={FEEL_ITEMS} feel={feel} selectFeel={selectFeel} />
-
-        <FinishMusclesCard isFa={isFa} loadMap={loadMap} topMuscles={topMuscles} st={st} />
-
+        <WorkoutVolumeComparison w={w} st={st} isFa={isFa} />
+        <WorkoutReportHealth workout={w} isFa={isFa} energy={dayNoteOf(st, workoutDay(w))?.energy} />
         <FinishExercisesList isFa={isFa} w={w} prs={prs} st={st} />
-
-        <LastAndNext st={st} w={w} />
-        <div className="finish-card space-y-2">
-          {comparable && <p>{exerciseNameFor(EXIDX[comparable.id]) || comparable.id} · {repChange >= 0 ? '+' : ''}{repChange} {isFa ? 'تکرار با وزنه‌های یکسان' : 'reps at matching weights'}</p>}
-          <button type="button" className="btn" onClick={analyze}>
-            {isFa ? 'تحلیل این جلسه با دستیار' : 'Analyze this workout'}
-          </button>
-        </div>
-
         <CardioDone st={st} w={w} />
-
+        <LastAndNext st={st} rows={rows} onAnalyze={analyze} />
+        <FinishMusclesCard loadMap={loadMap} topMuscles={topMuscles} st={st} />
         <WorkoutVisionSummaryCard w={w} isFa={isFa} />
-
-        <WorkoutMediaSection w={w} hint />
-
-        <FinishActions close={close} w={w} isFa={isFa} />
+        <FinishFeelCard isFa={isFa} FEEL_ITEMS={FEEL_ITEMS} feel={feel} selectFeel={selectFeel} />
+        <WorkoutMuscleFeedback workout={w} loadMap={loadMap} isFa={isFa} />
+        <WorkoutMediaSection w={w} hint recap />
+        {w.id != null && (
+          <button
+            type="button"
+            className="workout-recap-card finish-full-report-card"
+            onClick={() => closeThenNav(close, '/workout/report/' + encodeURIComponent(w.id))}
+          >
+            <CardIcon name="chartLine" tone="blue" size="sm" />
+            <span className="finish-full-report-copy">
+              <strong>{isFa ? 'گزارش کامل تمرین' : 'Full workout report'}</strong>
+              <small>{isFa ? 'نمودار پیشرفت، نقشه عضلات و جزئیات بیشتر' : 'Progression charts, muscle map & more details'}</small>
+            </span>
+            <Icon name={isFa ? 'chevronLeft' : 'chevronRight'} className="finish-full-report-arrow" aria-hidden="true" />
+          </button>
+        )}
       </div>
+      <FinishActions close={close} w={w} isFa={isFa} />
     </div>
   )
 }

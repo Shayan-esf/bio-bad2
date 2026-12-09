@@ -42,6 +42,8 @@ describe('RoutineEdit — Add exercise at the top', () => {
     const firstRow = host.querySelector('[data-routine-row]')
     expect(add.compareDocumentPosition(firstRow) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
     expect(add.closest('.routine-ex-h').querySelector('h4').textContent).toBe('Exercises')
+    expect(add.closest('.routine-ex-h').querySelector('.routine-ex-count').textContent).toBe('2')
+    expect(add.closest('.routine-ex-h').querySelector('.routine-ex-duration').textContent).toContain('min')
     // and there is only the one
     expect([...host.querySelectorAll('button')].filter(b => b.textContent.trim() === 'Add exercise').length).toBe(1)
   })
@@ -50,6 +52,8 @@ describe('RoutineEdit — Add exercise at the top', () => {
     mount([])
     expect(addButton()).toBeTruthy()
     expect(host.textContent).toContain('No exercises yet.')
+    expect(host.querySelector('.routine-ex-h .routine-ex-count')).toBeNull()
+    expect(host.querySelector('.routine-ex-h .routine-ex-duration')).toBeNull()
   })
 
   it('adds at the defaults from "+", and through the settings from a tap', () => {

@@ -31,7 +31,7 @@ export function useHistory({}) {
   const [q, setQ] = useState('')
   const [selectedMuscle, setSelectedMuscle] = useState('all')
   const [selectedExId, setSelectedExId] = useState(null)
-  const [chartMetric, setChartMetric] = useState('weight') // 'weight' | 'e1rm' | 'volume'
+  const [preferredMetric, setChartMetric] = useState('e1rm')
   const [progressionType, setProgressionType] = useState('all') // 'all' | 'weight' | 'volume' | 'maintained'
 
   const switchTab = tab => {
@@ -67,11 +67,15 @@ export function useHistory({}) {
   )
 
   // Active chart exercise calculation
-  const currentChartExId = selectedExId || exerciseRecords[0]?.id
-  const currentChartEx = exerciseRecords.find(r => r.id === currentChartExId) || exerciseRecords[0]
+  const currentChartEx = exerciseRecords.find(r => r.id === selectedExId)
+    || exerciseRecords.find(r => r.best1rm > 0)
+    || exerciseRecords[0]
+  const currentChartExId = currentChartEx?.id
   const historyData = useMemo(() => {
-    return currentChartExId ? exerciseHistory(S, currentChartExId, { limit: 100 }) : null
+    return currentChartExId ? exerciseHistory(S, currentChartExId, { limit: Infinity }) : null
   }, [S, currentChartExId])
+  const chartMetric = (preferredMetric === 'e1rm' && !historyData?.e1rmPoints.length)
+    || (preferredMetric === 'volume' && historyData?.mode !== 'reps') ? 'weight' : preferredMetric
 
   const chartPoints = useMemo(
     () => chartPointsFor(historyData, chartMetric, { isFa, unit, displayUnit }),

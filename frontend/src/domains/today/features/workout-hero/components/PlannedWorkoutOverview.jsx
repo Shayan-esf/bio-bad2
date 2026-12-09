@@ -21,46 +21,28 @@ export default function PlannedWorkoutOverview({
   unit,
 }) {
   return (
-    <div className="mb-4 flex flex-col">
-      {/* 1. Glance Metrics Row: Harmonious 3-Column Grid */}
-      <div className="grid grid-cols-3 gap-2 p-2.5 rounded-xl bg-[var(--surface-2)]/80 border border-black/5 dark:border-white/5 mb-2.5 shadow-2xs">
-        {/* Exercises Count */}
-        <div className="flex flex-col items-center justify-center text-center">
-          <span className="text-[10px] font-semibold text-[var(--label-3)] mb-0.5 flex items-center gap-1">
-            <Icon name="dumbbell" style={{ fontSize: 11 }} className="text-indigo-500" />
-            <span>{isFa ? 'حرکات' : t('Exercises')}</span>
-          </span>
-          <span className="text-[13px] sm:text-sm font-black text-[var(--label)] tabular-nums">
-            {isFa ? `${toPersianDigits(plannedExCount)} حرکت` : `${plannedExCount} ex`}
-          </span>
-        </div>
-
-        {/* Target Sets Count */}
-        <div className="flex flex-col items-center justify-center text-center border-x border-black/5 dark:border-white/5">
-          <span className="text-[10px] font-semibold text-[var(--label-3)] mb-0.5 flex items-center gap-1">
-            <Icon name="flame" style={{ fontSize: 11 }} className="text-amber-500" />
-            <span>{isFa ? 'ست‌های هدف' : t('Sets')}</span>
-          </span>
-          <span className="text-[13px] sm:text-sm font-black text-[var(--label)] tabular-nums">
-            {isFa ? `${toPersianDigits(totalPlannedSets)} ست` : `${totalPlannedSets} sets`}
-          </span>
-        </div>
-
-        {/* Est Duration */}
-        <div className="flex flex-col items-center justify-center text-center">
-          <span className="text-[10px] font-semibold text-[var(--label-3)] mb-0.5 flex items-center gap-1">
-            <Icon name="clock" style={{ fontSize: 11 }} className="text-blue-500" />
-            <span>{isFa ? 'مدت تخمینی' : t('Est. Time')}</span>
-          </span>
-          <span className="text-[13px] sm:text-sm font-black text-[var(--label)] tabular-nums">
-            {isFa ? `~${toPersianDigits(estimatedWorkoutMinutes)} دقیقه` : `~${estimatedWorkoutMinutes}m`}
-          </span>
-        </div>
+    <div className="mb-3 flex flex-col gap-2">
+      {/* 1. Compact single-line metrics strip */}
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 px-0.5 text-xs font-bold tabular-nums text-[var(--label-2)]">
+        <span className="inline-flex items-center gap-1">
+          <Icon name="dumbbell" style={{ fontSize: 12 }} className="text-indigo-500" />
+          <span>{isFa ? `${toPersianDigits(plannedExCount)} حرکت` : `${plannedExCount} ex`}</span>
+        </span>
+        <span aria-hidden="true" className="text-[var(--label-3)]">·</span>
+        <span className="inline-flex items-center gap-1">
+          <Icon name="flame" style={{ fontSize: 12 }} className="text-amber-500" />
+          <span>{isFa ? `${toPersianDigits(totalPlannedSets)} ست` : `${totalPlannedSets} sets`}</span>
+        </span>
+        <span aria-hidden="true" className="text-[var(--label-3)]">·</span>
+        <span className="inline-flex items-center gap-1">
+          <Icon name="clock" style={{ fontSize: 12 }} className="text-blue-500" />
+          <span>{isFa ? `~${toPersianDigits(estimatedWorkoutMinutes)} دقیقه` : `~${estimatedWorkoutMinutes}m`}</span>
+        </span>
       </div>
 
       {/* 2. Target Muscles Strip (hidden on mobile to keep the card calm) */}
       {focusMuscles.length > 0 && (
-        <div className="hidden sm:flex items-center gap-1.5 flex-wrap mb-2.5 px-0.5">
+        <div className="hidden sm:flex items-center gap-1.5 flex-wrap px-0.5">
           <span className="text-[10.5px] font-bold text-[var(--label-3)] shrink-0">
             {isFa ? 'عضلات هدف:' : t('Target muscles:')}
           </span>
@@ -80,7 +62,7 @@ export default function PlannedWorkoutOverview({
       <button
         type="button"
         onClick={() => setExpanded(v => !v)}
-        className="w-full flex items-center justify-between py-2 px-3 rounded-xl bg-[var(--surface-2)]/60 hover:bg-[var(--surface-2)] border border-black/5 dark:border-white/5 transition-all text-xs font-bold text-[var(--label-2)] hover:text-[var(--label)] cursor-pointer select-none group"
+        className="w-full flex items-center justify-between py-2 px-3 rounded-xl bg-[var(--surface-2)]/70 hover:bg-[var(--surface-2)] border border-black/5 dark:border-white/5 transition-all text-xs font-bold text-[var(--label-2)] hover:text-[var(--label)] cursor-pointer select-none group"
       >
         <div className="flex items-center gap-2">
           <div className="w-5 h-5 rounded-md bg-blue-500/10 text-blue-600 dark:text-blue-400 flex items-center justify-center">
@@ -93,12 +75,7 @@ export default function PlannedWorkoutOverview({
           </span>
         </div>
 
-        <div className="flex items-center gap-1.5 text-[11px] text-[var(--label-3)] group-hover:text-[var(--label-2)]">
-          <span className="tabular-nums font-bold text-[var(--label)]">
-            {isFa ? `${toPersianDigits(exercises.length)} حرکت` : `${exercises.length} ex`}
-          </span>
-          <Icon name={expanded ? 'chevronUp' : 'chevronDown'} style={{ fontSize: 11 }} />
-        </div>
+        <Icon name={expanded ? 'chevronUp' : 'chevronDown'} style={{ fontSize: 12 }} className="text-[var(--label-3)] group-hover:text-[var(--label-2)]" />
       </button>
 
       {/* 4. Expandable Exercises List */}

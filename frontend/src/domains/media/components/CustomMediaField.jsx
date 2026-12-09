@@ -15,12 +15,12 @@ import { useEffect, useRef, useState } from 'react'
 import { useStore } from '@store/core/useStore.js'
 import { useUI } from '@store/ui/useUI.js'
 import { t } from '@shared/lib/i18n/i18n.js'
-import { mediaOf, fmtClip } from '../lib/media-refs.js'
+import { mediaOf, fmtClip, cleanUrl } from '../lib/media-refs.js'
 import { mediaStore } from '../lib/media-store.js'
 import { MOBILE } from '@app/lib/mobile.js'
 import { limitsFrom, fmtMB, MB } from '../lib/media-limits.js'
 import { CustomThumb } from './CustomMedia.jsx'
-import { Row, Button } from '@shared/ui/controls.jsx'
+import { Button } from '@shared/ui/controls.jsx'
 import Icon from '@shared/ui/Icon.jsx'
 
 const toast = m => useUI.getState().toast(m)
@@ -136,27 +136,70 @@ export default function CustomMediaField({ media, url, onChange }) {
   // unit through the packs' own "{0} MB", so it reads Mo, МБ, م.ب where it should, and the
   // number with the language's own decimal mark).
   const sizeLine = m ? [m.dur != null && m.kind !== 'image' ? fmtClip(m.dur) : null, t('{0} MB', fmtMB(Math.max(0.1, m.size / MB), { fixed: true }))].filter(Boolean).join(' · ') : null
-  const subtitle = m
-    ? <span className="cmf-sub"><Icon name={KIND_ICON[m.kind]} />{sizeLine}</span>
-    : t('Optional. A picture makes it easier to spot in a list.')
+  const validUrl = url && url.trim() ? cleanUrl(url) : null
 
   return <div className="cmf">
-    <Row icon="image" iconTint="var(--blue)" title={t('Photo, GIF or video')} subtitle={subtitle}>
-      <div className="cmf-act">
-        {m && <span className="cmf-thumb"><CustomThumb ex={{ custom: true, media: m }} /></span>}
-        {/* Hidden on a server that will never take a file; shown but off where this browser
-            cannot keep one, with the note below saying why. */}
-        {showAdd && <Button variant="tinted" size="sm" icon={busy ? undefined : 'image'} disabled={!canAdd} onClick={() => fileRef.current?.click()}>
-          {busy ? t('Loading…') : m ? t('Change') : t('Add')}
-        </Button>}
-        {m && <Button variant="ghost" size="sm" icon="xmark" aria-label={t('Remove')} title={t('Remove')} disabled={busy} onClick={() => { setWarning(null); onChange({ media: null }) }} />}
+    {m ? (
+      <div className="cmf-preview">
+        <span className="cmf-thumb"><CustomThumb ex={{ custom: true, media: m }} /></span>
+        <div className="cmf-preview-meta">
+          <div className="cmf-preview-title">{t('Photo, GIF or video')}</div>
+          <div className="cmf-sub">
+            <Icon name={KIND_ICON[m.kind]} />
+            <span>{sizeLine}</span>
+          </div>
+        </div>
+        <div className="cmf-act">
+          {showAdd && <Button variant="tinted" size="sm" icon={busy ? undefined : 'image'} disabled={!canAdd} onClick={() => fileRef.current?.click()}>
+            {busy ? t('Loading…') : t('Change')}
+          </Button>}
+          <Button variant="ghost" size="sm" icon="xmark" aria-label={t('Remove')} title={t('Remove')} disabled={busy} onClick={() => { setWarning(null); onChange({ media: null }) }} />
+        </div>
       </div>
-    </Row>
+    ) : (
+      <div className={'cmf-dropzone' + (!canAdd ? ' disabled' : '')}>
+        <div className="cmf-drop-icon">
+          <Icon name="image" size={20} />
+        </div>
+        <div className="cmf-drop-text">
+          <div className="cmf-drop-title">{t('Photo, GIF or video')}</div>
+          <div className="cmf-drop-sub">{t('Optional. A picture makes it easier to spot in a list.')}</div>
+        </div>
+        {showAdd && (
+          <Button variant="tinted" size="sm" icon={busy ? undefined : 'plus'} disabled={!canAdd} onClick={() => fileRef.current?.click()}>
+            {busy ? t('Loading…') : t('Add')}
+          </Button>
+        )}
+      </div>
+    )}
     <input ref={fileRef} type="file" accept="image/*,video/*" hidden onChange={onFile} />
-    {warning && <div className="small dim cmf-note">{warning}</div>}
-    {note && <div className="small dim cmf-note">{note}</div>}
-    <input className="input cmf-link" type="url" inputMode="url" autoCapitalize="off" autoCorrect="off" spellCheck={false}
-      dir={url ? 'ltr' : undefined} placeholder={t('Video or guide link (optional)')}
-      value={url || ''} onChange={e => onChange({ url: e.target.value })} />
+    {warning && (
+      <div className="small cmf-note warn">
+        <Icon name="alert" size={13} />
+        <span>{warning}</span>
+      </div>
+    )}
+    {note && (
+      <div className="small dim cmf-note">
+        <Icon name="info" size={13} />
+        <span>{note}</span>
+      </div>
+    )}
+    <div className="cmf-link-wrap">
+      <Icon name="link" size={15} className="cmf-link-ico" />
+      <input className="input cmf-link" type="url" inputMode="url" autoCapitalize="off" autoCorrect="off" spellCheck={false}
+        dir={url ? 'ltr' : undefined} placeholder={t('Video or guide link (optional)')}
+        value={url || ''} onChange={e => onChange({ url: e.target.value })} />
+      {validUrl && (
+        <a className="cmf-link-open" href={validUrl} target="_blank" rel="noopener noreferrer" aria-label={t('Open')} title={validUrl}>
+          <Icon name="external" size={14} />
+        </a>
+      )}
+      {!!url && (
+        <button type="button" className="cmf-link-clear" aria-label={t('Clear')} onClick={() => onChange({ url: '' })}>
+          <Icon name="xmark" size={14} />
+        </button>
+      )}
+    </div>
   </div>
 }

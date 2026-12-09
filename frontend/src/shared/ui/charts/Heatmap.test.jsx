@@ -67,6 +67,35 @@ it('honors a saved volume preference on the next render', () => {
   expect([...host.querySelectorAll('button')].find(e => e.textContent === 'Volume').getAttribute('aria-pressed')).toBe('true')
 })
 
+it('marks protected days until their freezes are revoked', () => {
+  const days = [1, 2, 3, 0].map(offset => {
+    const day = new Date()
+    day.setDate(day.getDate() - offset)
+    return isoOf(day)
+  })
+  const [first, second, workoutDayKey, today] = days
+  const S = { workouts: [{ d: workoutDayKey, vol: 100 }], unit: 'kg' }
+  const onDay = vi.fn()
+  host = document.createElement('div'); document.body.appendChild(host); root = createRoot(host)
+  const renderHeatmap = (metric, frozenDays) => act(() => root.render(
+    <Heatmap S={S} metric={metric} frozenDays={frozenDays} onDay={onDay} compact largeCells hideInspector hideLegend />
+  ))
+  const frozenCells = () => [...host.querySelectorAll('.hm-grid .hm-c.frozen')]
+
+  const protectedDays = new Set([first, second, workoutDayKey, today])
+  renderHeatmap('time', protectedDays)
+  expect(frozenCells().map(cell => cell.title.slice(0, 10))).toEqual([second, first])
+  expect(frozenCells()[0].title).toContain('Streak freeze')
+  act(() => frozenCells()[0].click())
+  expect(onDay).toHaveBeenCalledWith(second)
+
+  renderHeatmap('vol', protectedDays)
+  expect(frozenCells()).toHaveLength(2)
+
+  renderHeatmap('vol', new Set())
+  expect(frozenCells()).toHaveLength(0)
+})
+
 const baseS = { workouts: [], unit: 'kg' }
 const render = weekStart => {
   if (!host) { host = document.createElement('div'); document.body.appendChild(host); root = createRoot(host) }

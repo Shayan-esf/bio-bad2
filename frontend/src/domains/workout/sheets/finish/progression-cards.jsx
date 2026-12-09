@@ -6,7 +6,7 @@ import Icon from '@shared/ui/Icon.jsx'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { setLabel } from '@domains/workout/lib/history/history.js'
 import { speedUnitOf } from '@domains/workout/lib/progression/speed.js'
-import { finishCompare, finishCardio } from '@domains/workout/lib/finish-compare.js'
+import { finishCardio } from '@domains/workout/lib/finish-compare.js'
 
 export function setsLine(sets, unit) {
   const ws = new Set(sets.map(s => s.w))
@@ -22,29 +22,22 @@ export const TREND = { 1: ['arrowUp', 'var(--green)'], 0: ['minus', 'var(--text-
 
 const COMPARE_ROWS = 3
 
-export function LastAndNext({ st, w }) {
+export function LastAndNext({ st, rows, onAnalyze }) {
   const [open, setOpen] = useState(false)
-  const rows = finishCompare(st, w)
-  if (!rows.length) return null
   const isFa = baseLang(getLang()) === 'fa'
   const nextWord = { up: t('step up'), hold: t('same again'), down: t('lighter'), deload: t('deload') }
   // Same reasoning as the exercises list: a full routine repeats every name twice on this
   // sheet, so the comparison opens on the three that changed the plan.
   const shown = open ? rows : rows.slice(0, COMPARE_ROWS)
   return (
-    <div className="finish-card finish-progression-card">
-      <div className="finish-card-header">
-        <span className="card-icon-squircle mini blue">
-          <Icon name="chartLine" />
-        </span>
-        <div className="finish-card-header-text">
-          <div className="finish-card-title">{t('Last time and next time')}</div>
-          <div className="finish-card-sub">
-            {isFa ? 'مقایسه عملکرد و پیشنهاد وزنه جلسه بعد' : 'Session comparison & next targets'}
-          </div>
-        </div>
-      </div>
-      <div className="finish-compare-list">
+    <section className="workout-recap-card finish-progression-card">
+      <header className="workout-recap-heading">
+        <h3>{isFa ? 'مقایسه و هدف بعدی' : 'Comparison and next targets'}</h3>
+      </header>
+      {!rows.length && <p className="small muted">
+        {isFa ? 'برای این جلسه دادهٔ مقایسهٔ ست‌ها در دسترس نیست.' : 'No set comparison is available for this session.'}
+      </p>}
+      <div className="finish-compare-list finish-metric-list">
         {shown.map(row => {
           const ex = EXIDX[row.id]
           const tr = row.trend == null ? null : TREND[row.trend]
@@ -109,24 +102,26 @@ export function LastAndNext({ st, w }) {
           </span>
         </button>
       )}
-    </div>
+      <button type="button" className="finish-analyze-btn" onClick={onAnalyze}>
+        <Icon name="sparkles" />
+        {isFa ? 'تحلیل تمرین با دستیار' : 'Analyze with assistant'}
+      </button>
+    </section>
   )
 }
 
 export function CardioDone({ st, w }) {
   const rows = finishCardio(w)
+  const isFa = baseLang(getLang()) === 'fa'
+  const speedUnit = speedUnitOf(st)
   if (!rows.length) return null
   return (
-    <div className="finish-card finish-cardio-card">
-      <div className="finish-card-header">
-        <span className="card-icon-squircle mini orange">
-          <Icon name="activity" />
-        </span>
-        <div className="finish-card-header-text">
-          <div className="finish-card-title">{t('Cardio')}</div>
-        </div>
-      </div>
-      <div className="finish-compare-list">
+    <section className="workout-recap-card finish-cardio-card">
+      <header className="workout-recap-heading">
+        <h3>{t('Cardio')}</h3>
+        <span className="small muted">{fmtNum(rows.length)}</span>
+      </header>
+      <div className="finish-compare-list finish-metric-list">
         {rows.map((row, i) => {
           const ex = EXIDX[row.id]
           return (
@@ -135,12 +130,15 @@ export function CardioDone({ st, w }) {
                 {ex ? exerciseNameFor(ex) : row.id}
               </span>
               <div className="finish-cardio-detail">
-                {row.sets.map(x => setLabel(row.id, x, row.target, speedUnitOf(st))).join('  ·  ')}
+                {row.sets.map((set, index) => {
+                  const label = setLabel(row.id, set, row.target, speedUnit)
+                  return <bdi key={index}>{isFa ? toPersianDigits(label) : label}</bdi>
+                })}
               </div>
             </div>
           )
         })}
       </div>
-    </div>
+    </section>
   )
 }

@@ -92,6 +92,41 @@ export function MobileReminderCard({ S, update, toast }) {
         {S.reminder?.on && (
           <NudgeRows S={S} setReminder={setReminder} />
         )}
+        <Row
+          icon="sparkles"
+          iconTint="#155dfc"
+          title={fa ? 'یادآور هوشمند تمرین' : 'Smart workout reminder'}
+          subtitle={fa ? 'تنظیم خودکار زمان یادآور بر اساس ساعت معمول تمرین شما' : 'Adapts reminder time to your usual training hour'}
+        >
+          <Switch
+            checked={!!S.smartReminder}
+            onChange={v => update(s => { s.smartReminder = v })}
+          />
+        </Row>
+      </Section>
+
+      <Section title={fa ? 'یادآور عکس پیشرفت' : 'Progress photo reminder'}>
+        <Row
+          icon="image"
+          iconTint="#ec4899"
+          title={fa ? 'یادآور دوره‌ای عکس پیشرفت' : 'Periodic progress photo'}
+          subtitle={fa ? 'ثبت منظم تغییرات بدنی هر ۱۴ روز یک‌بار' : 'Regular body check-in reminder every 14 days'}
+        >
+          <Switch
+            checked={!!S.progressReminder?.on}
+            onChange={v => update(s => { s.progressReminder = { ...(s.progressReminder || { days: 14, time: '09:00' }), on: v } })}
+          />
+        </Row>
+        {S.progressReminder?.on && (
+          <Row icon="clock" iconTint="#7131f5" title={fa ? 'ساعت یادآور' : 'Reminder time'}>
+            <input
+              type="time"
+              className="timef"
+              value={S.progressReminder?.time || '09:00'}
+              onChange={e => update(s => { s.progressReminder = { ...(s.progressReminder || { on: true, days: 14 }), time: e.target.value } })}
+            />
+          </Row>
+        )}
       </Section>
 
       <Section title={fa ? 'یادآوری سرویس‌ها' : 'Service reminders'}>
@@ -147,6 +182,7 @@ export function PushCard({ S, update, toast }) {
   const [busy, setBusy] = useState(false)
   const lang = getLang()
   const isFa = baseLang(lang) === 'fa'
+  const fa = isFa
 
   useEffect(() => {
     if (!supported) return
@@ -261,6 +297,41 @@ export function PushCard({ S, update, toast }) {
         {S.reminder?.on && (
           <NudgeRows S={S} setReminder={setReminder} />
         )}
+        <Row
+          icon="sparkles"
+          iconTint="#155dfc"
+          title={fa ? 'یادآور هوشمند تمرین' : 'Smart workout reminder'}
+          subtitle={fa ? 'تنظیم خودکار زمان یادآور بر اساس ساعت معمول تمرین شما' : 'Adapts reminder time to your usual training hour'}
+        >
+          <Switch
+            checked={!!S.smartReminder}
+            onChange={v => update(s => { s.smartReminder = v })}
+          />
+        </Row>
+      </Section>
+
+      <Section title={fa ? 'یادآور عکس پیشرفت' : 'Progress photo reminder'}>
+        <Row
+          icon="image"
+          iconTint="#ec4899"
+          title={fa ? 'یادآور دوره‌ای عکس پیشرفت' : 'Periodic progress photo'}
+          subtitle={fa ? 'ثبت منظم تغییرات بدنی هر ۱۴ روز یک‌بار' : 'Regular body check-in reminder every 14 days'}
+        >
+          <Switch
+            checked={!!S.progressReminder?.on}
+            onChange={v => update(s => { s.progressReminder = { ...(s.progressReminder || { days: 14, time: '09:00' }), on: v } })}
+          />
+        </Row>
+        {S.progressReminder?.on && (
+          <Row icon="clock" iconTint="#7131f5" title={fa ? 'ساعت یادآور' : 'Reminder time'}>
+            <input
+              type="time"
+              className="timef"
+              value={S.progressReminder?.time || '09:00'}
+              onChange={e => update(s => { s.progressReminder = { ...(s.progressReminder || { on: true, days: 14 }), time: e.target.value } })}
+            />
+          </Row>
+        )}
       </Section>
 
       <WaterReminderSection S={S} setReminder={setReminder} />
@@ -280,6 +351,7 @@ export function WaterReminderSection({ S, setReminder }) {
   const r = S.reminder || {}
   const lang = getLang()
   const isFa = baseLang(lang) === 'fa'
+  const fa = isFa
   const isWaterOn = !!r.waterReminder
   const intervalHours = r.waterIntervalHours || 2
   const startTime = r.waterStartTime || '08:00'
@@ -375,6 +447,7 @@ export function CustomRemindersSection({ S, update, toast }) {
   const [editingItem, setEditingItem] = useState(null)
   const lang = getLang()
   const isFa = baseLang(lang) === 'fa'
+  const fa = isFa
   const reminders = Array.isArray(S?.customReminders) ? S.customReminders : []
 
   const handleToggle = (id, checked) => {

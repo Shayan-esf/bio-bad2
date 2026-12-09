@@ -1,70 +1,101 @@
 import { t } from '@shared/lib/i18n/i18n.js'
-import { todayISO } from '@shared/lib/i18n/format.js'
-import { dayOverrideSheet } from '@app/sheets.jsx'
-import { CardOpenButton } from '@shared/ui'
-import CardIcon from '@shared/ui/CardIcon.jsx'
-import { compactHeroTitle } from '../lib/hero-title.js'
+import Icon from '@shared/ui/Icon.jsx'
+import { getRestReasonMeta } from './RestReasonSheet.jsx'
+
+const DAY_PREFIX_RE = /^((?:روز|جلسهٔ?|بخش)\s+[\u0600-\u06FF\d]+|(?:day|session|workout)\s+[a-z0-9]+)\s*(?:[:：]|[-–—]\s+|\s+[-–—]\s+)/i
+
+function splitDayPrefix(name) {
+  const raw = typeof name === 'string' ? name.trim() : ''
+  if (!raw) return { prefix: null, title: '' }
+  const m = raw.match(DAY_PREFIX_RE)
+  if (!m) return { prefix: null, title: raw }
+  const rest = raw.slice(m[0].length).trim()
+  return rest ? { prefix: m[1].trim(), title: rest } : { prefix: null, title: raw }
+}
 
 export default function HeroHeader({
   isFa,
   iconName,
-  colorKey,
-  stateTheme,
   isActive,
   isDone,
   hasPlanned,
   isSubstituted,
   isWeekComplete,
   todayName,
+  isSelectedToday = true,
+  isSelectedPast = false,
+  isSelectedFrozen = false,
+  isOffRoutineDone = false,
+  isOverridden = false,
+  reasonTag = null,
 }) {
-  const isRest = !isActive && !isDone && !hasPlanned && !isSubstituted && !isWeekComplete
-  const { title: compactName, prefix: dayPrefix } = compactHeroTitle(todayName, isFa)
+  const reason = getRestReasonMeta(reasonTag)
+  const { title: cleanTitle } = splitDayPrefix(todayName)
 
   const heading = isWeekComplete
     ? (isFa ? 'همه جلسات این هفته انجام شد' : t('All sessions this week completed'))
-    : compactName || (isDone ? (isFa ? 'تمرین تکمیل‌شده امروز' : t("Today's Workout")) : isSubstituted ? (isFa ? 'جلسه جایگزین‌شده' : t('Substituted Session')) : (isFa ? 'روز استراحت و ریکاوری' : t('Rest day')))
+    : reason && !isDone && !isActive && !isSubstituted
+      ? (isFa ? `استراحت · ${reason.fa}` : `Rest · ${reason.en}`)
+      : cleanTitle || (
+          isDone
+            ? (isFa
+                ? (isSelectedToday ? 'تمرین امروز انجام شد' : 'تمرین تکمیل‌شده')
+                : (isSelectedToday ? t("Today's Workout") : t('Completed workout')))
+            : isSubstituted
+              ? (isFa ? 'جلسه جایگزین‌شده' : t('Substituted Session'))
+              : (isFa ? 'روز استراحت و ریکاوری' : t('Rest day'))
+        )
 
-  const statusText = isWeekComplete
-    ? (isFa ? 'جلسه‌های ثبت‌شده را در تقویم ببین' : 'Review your logged sessions in the calendar')
+  // Short, focused status badge — date & day prefix sit quietly beside it
+  const statusTag = isWeekComplete
+    ? (isFa ? 'هفته تکمیل شد' : 'Week complete')
     : isActive
-      ? (isFa ? 'در حال اجرا' : 'Workout in progress')
+      ? (isFa ? 'در حال اجرا' : 'In progress')
       : isDone
-        ? (isFa ? 'در تاریخچه ثبت شد' : 'Saved in workout history')
+        ? (isOffRoutineDone
+            ? (isFa ? 'جایگزین' : 'Off-routine')
+            : (isFa ? 'تکمیل‌شده' : 'Completed'))
         : isSubstituted
-          ? (isFa ? 'جایگزین‌شده برای امروز' : 'Replaced with another session')
-          : hasPlanned
-            ? (isFa ? 'برنامهٔ امروز' : "Today's plan")
-            : (isFa ? 'برای امروز جلسهٔ تمرینی برنامه‌ریزی نشده' : 'No workout is scheduled for today')
+          ? (isFa ? 'جایگزین‌شده' : 'Substituted')
+          : reason
+            ? (isFa ? 'استراحت ثبت‌شده' : 'Excused rest')
+            : isSelectedFrozen && hasPlanned
+              ? (isFa ? 'پوشش فریز' : 'Frozen')
+              : isSelectedPast && hasPlanned
+                ? (isFa ? 'انجام‌نشده' : 'Missed')
+                : hasPlanned
+                  ? (isOverridden
+                      ? (isFa ? 'تغییر موقت' : 'Rescheduled')
+                      : (isFa ? (isSelectedToday ? 'برنامهٔ امروز' : 'برنامهٔ تمرین') : (isSelectedToday ? "TODAY'S ROUTINE" : 'PLANNED')))
+                  : (isFa ? 'روز استراحت' : 'REST DAY')
 
-  const subtitle = !isWeekComplete && dayPrefix ? `${dayPrefix} · ${statusText}` : statusText
+  const badgeTone = isActive || (isDone && !isOffRoutineDone) || isWeekComplete
+    ? 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-300'
+    : isSubstituted || (isDone && isOffRoutineDone)
+      ? 'bg-purple-500/12 text-purple-700 dark:text-purple-300'
+      : reason || (hasPlanned && isOverridden)
+        ? 'bg-amber-500/14 text-amber-700 dark:text-amber-300'
+        : isSelectedFrozen && hasPlanned
+          ? 'bg-sky-500/12 text-sky-700 dark:text-sky-300'
+          : isSelectedPast && hasPlanned
+            ? 'bg-rose-500/12 text-rose-600 dark:text-rose-400'
+            : hasPlanned
+              ? 'bg-blue-500/10 text-blue-700 dark:text-blue-300'
+              : 'bg-black/[0.05] text-[var(--label-2)] dark:bg-white/[0.08]'
 
   return (
-    <div className={`flex items-center justify-between gap-3 ${isRest ? 'mb-2' : 'mb-3.5'}`}>
-      <div className="flex items-center gap-3 min-w-0">
-        <CardIcon name={iconName} tone={colorKey} size="md" />
+    <div className="mb-3 flex items-start justify-between gap-2 text-start">
+      <h3
+        title={todayName || undefined}
+        className="m-0 min-w-0 flex-1 line-clamp-2 text-base font-black leading-snug tracking-tight text-[var(--label)] sm:text-lg"
+      >
+        {heading}
+      </h3>
 
-        <div className="min-w-0 text-start">
-          <h3
-            title={todayName || undefined}
-            className="m-0 truncate text-sm font-extrabold leading-tight text-[var(--label)] sm:text-base"
-          >
-            {heading}
-          </h3>
-          <p className="mt-0.5 truncate text-xs leading-snug text-[var(--label-2)]">
-            {subtitle}
-          </p>
-        </div>
-      </div>
-
-      {/* Quick Edit/Change Plan Button */}
-      <CardOpenButton
-        size="sm"
-        iconName="pencil"
-        iconSize={15}
-        label={t('Edit')}
-        onClick={() => dayOverrideSheet(todayISO())}
-        className="shrink-0"
-      />
+      <span className={`inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-[10.5px] font-bold leading-snug ${badgeTone}`}>
+        <Icon name={reason && !isDone && !isActive && !isSubstituted ? reason.icon : iconName} style={{ fontSize: 11 }} />
+        <span>{statusTag}</span>
+      </span>
     </div>
   )
 }

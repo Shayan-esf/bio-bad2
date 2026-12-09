@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="start_workout"
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_play"
+        android:shortcutShortLabel="@string/shortcut_start_short"
+        android:shortcutLongLabel="@string/shortcut_start_long">
+        <intent
+            android:action="android.intent.action.MAIN"
+            android:targetPackage="ch.duartesantos.opengym"
+            android:targetClass="ch.duartesantos.opengym.MainActivity">
+            <extra android:name="biopad_open_route" android:value="/workout" />
+        </intent>
+    </shortcut>
+    <shortcut
+        android:shortcutId="log_water"
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_water"
+        android:shortcutShortLabel="@string/shortcut_water_short"
+        android:shortcutLongLabel="@string/shortcut_water_long">
+        <intent
+            android:action="android.intent.action.MAIN"
+            android:targetPackage="ch.duartesantos.opengym"
+            android:targetClass="ch.duartesantos.opengym.MainActivity">
+            <extra android:name="biopad_open_route" android:value="/hydration" />
+        </intent>
+    </shortcut>
+    <shortcut
+        android:shortcutId="gym_pass"
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_pass"
+        android:shortcutShortLabel="@string/shortcut_pass_short"
+        android:shortcutLongLabel="@string/shortcut_pass_long">
+        <intent
+            android:action="android.intent.action.MAIN"
+            android:targetPackage="ch.duartesantos.opengym"
+            android:targetClass="ch.duartesantos.opengym.MainActivity">
+            <extra android:name="biopad_open_route" android:value="/gym-membership" />
+        </intent>
+    </shortcut>
+</shortcuts>

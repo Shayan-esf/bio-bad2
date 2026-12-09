@@ -128,6 +128,7 @@ export default function RoutineManagementSection({ S, update, nav }) {
   const daysOf = id => order.filter(d => [].concat(S.week?.[d] || []).includes(id)).map(d => t(DAYS[d]))
 
   const squircleColor = r => {
+    if (r?.color) return r.color
     const n = (r.name || '').toLowerCase()
     if (n.includes('فشاری') || n.includes('push') || n.includes('chest') || n.includes('سینه')) return 'blue'
     if (n.includes('کششی') || n.includes('pull') || n.includes('back') || n.includes('پشت')) return 'peach'

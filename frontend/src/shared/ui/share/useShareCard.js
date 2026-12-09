@@ -9,10 +9,22 @@ import { useCallback, useMemo, useState } from 'react'
  *   <ShareCardStudio {...share.studioProps} />
  */
 export function useShareCard() {
-  const [card, setCard] = useState(null)
-  const open = useCallback((next) => setCard(next || {}), [])
-  const close = useCallback(() => setCard(null), [])
-  const isOpen = card !== null
-  const studioProps = useMemo(() => ({ isOpen, onClose: close, card: card || {} }), [isOpen, close, card])
-  return { card, isOpen, open, close, studioProps }
+  const [state, setState] = useState(null)
+  const open = useCallback((next) => setState({ card: next || {}, tabs: null, initialTabId: null }), [])
+  const openTabs = useCallback((tabs, initialTabId = null) => {
+    const list = Array.isArray(tabs) ? tabs.filter(Boolean) : []
+    if (!list.length) return
+    const first = list.find(t => t.id === initialTabId) || list[0]
+    setState({ card: first.card || {}, tabs: list, initialTabId: first.id })
+  }, [])
+  const close = useCallback(() => setState(null), [])
+  const isOpen = state !== null
+  const studioProps = useMemo(() => ({
+    isOpen,
+    onClose: close,
+    card: state?.card || {},
+    tabs: state?.tabs || null,
+    initialTabId: state?.initialTabId || null,
+  }), [isOpen, close, state])
+  return { card: state?.card ?? null, isOpen, open, openTabs, close, studioProps }
 }

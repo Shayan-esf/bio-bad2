@@ -72,20 +72,16 @@ describe('exercise history sheet', () => {
     expect(host.textContent).toContain('70 kg')
   })
 
-  it('is reachable from the exercise detail sheet once there is history', () => {
+  it('shows inline history on the exercise detail sheet once there is history', () => {
     exerciseDetailSheet(EXIDX[EX])
     const before = renderTop()
-    expect([...before.querySelectorAll('button')].some(b => b.textContent === 'History')).toBe(false)
+    expect(before.querySelector('.exdetail-history-empty')).toBeTruthy()
+    expect(before.querySelectorAll('.exdetail-history-row')).toHaveLength(0)
 
     useStore.setState(s => ({ S: { ...s.S, workouts: [session(0, [{ w: 60, r: 5, done: true }])] } }))
     useUI.setState({ sheets: [] })
     exerciseDetailSheet(EXIDX[EX])
     const host = renderTop()
-    const btn = [...host.querySelectorAll('button')].find(b => b.textContent === 'History')
-    expect(btn).toBeTruthy()
-    act(() => { btn.click() })
-    expect(useUI.getState().sheets).toHaveLength(2)
-    const top = renderTop()
-    expect(top.querySelectorAll('.list .item')).toHaveLength(1)
+    expect(host.querySelectorAll('.exdetail-history-row')).toHaveLength(1)
   })
 })

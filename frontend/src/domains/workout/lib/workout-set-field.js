@@ -3,7 +3,7 @@ import { ownedWeightsFor } from '../../exercises/lib/dumbbells.js'
 import { defaultIncrement } from './progression/progression.js'
 import { modeOf, isPerSide, cascadeWeight, insertWarmupRow, barFloor } from './history/history.js'
 import { inclineFrom } from './incline.js'
-import { isSideSet, makeSideSet, WEIGHT_ORIGIN_MANUAL } from './workout-model.js'
+import { isSideSet, isWarmupRow, makeSideSet, WEIGHT_ORIGIN_MANUAL } from './workout-model.js'
 
 /**
  * The three writers a set row's own edits need, moved out of the workout screen untouched:
@@ -75,9 +75,61 @@ export function applyAddSet(e) {
   }
 }
 
+function setWarmupReps(row, reps, perSide) {
+  if (!row || !Number.isFinite(reps) || reps <= 0) return row
+  if (perSide && isSideSet(row)) {
+    const each = Math.max(1, Math.round(reps / 2))
+    return {
+      ...row,
+      r: each * 2,
+      sides: {
+        L: { ...row.sides.L, r: each },
+        R: { ...row.sides.R, r: each },
+      },
+    }
+  }
+  return { ...row, r: reps }
+}
+
 export function applyAddWarmup(e, S) {
-  const m = modeOf({ ...(e.target || {}), id: e.id })
+  const cfg = { ...(e.target || {}), id: e.id }
+  const m = modeOf(cfg)
+  const floor = barFloor(S, e.id)
   // A warm-up of a dumbbell lift lands on a bell you own when the profile lists them (#376).
-  const ramp = (m === 'reps' && ownedWeightsFor(S, { ...(e.target || {}), id: e.id })) || defaultIncrement(e.id, S.unit)
-  e.sets = insertWarmupRow(e.sets, m, e.target || {}, ramp, barFloor(S, e.id))
+  const ramp = (m === 'reps' && ownedWeightsFor(S, cfg)) || defaultIncrement(e.id, S.unit)
+
+  // When warm-ups already exist (e.g. manual add from the ⋯ menu or shortcuts), append one more rung.
+  if (e.sets.some(isWarmupRow) || m !== 'reps') {
+    e.sets = insertWarmupRow(e.sets, m, e.target || {}, ramp, floor)
+    return
+  }
+
+  const work = e.sets.find(s => !isWarmupRow(s))
+  const workW = Number(work?.w ?? e.target?.weight ?? 0) || 0
+  const workR = Number(work?.r ?? e.target?.reps ?? 10) || 10
+  const perSide = isPerSide(cfg)
+  const baseReps = perSide ? Math.max(1, Math.round(workR / 2)) : workR
+  const scaleReps = n => (perSide ? n * 2 : n)
+  const firstReps = scaleReps(Math.max(5, Math.min(baseReps, 8)))
+  const secondReps = scaleReps(Math.max(3, Math.min(baseReps, 5)))
+
+  const oneSet = insertWarmupRow(e.sets, m, e.target || {}, ramp, floor)
+  const w1 = Number(oneSet[0]?.w) || 0
+  const twoSetMinLoad = S?.unit === 'lb' ? 45 : 20
+
+  // Heavy enough for a two-step ramp (~50% then ~75%) only when the second rung is strictly
+  // between the first warm-up and the working weight (never duplicate weights, never on light/BW sets).
+  if (workW > 0 && (floor > 0 ? workW > floor : workW >= twoSetMinLoad)) {
+    const twoSets = insertWarmupRow(oneSet, m, e.target || {}, ramp, floor)
+    const w2 = Number(twoSets[1]?.w) || 0
+    if (w2 > w1 && w2 < workW) {
+      twoSets[0] = setWarmupReps(twoSets[0], firstReps, perSide)
+      twoSets[1] = setWarmupReps(twoSets[1], secondReps, perSide)
+      e.sets = twoSets
+      return
+    }
+  }
+
+  oneSet[0] = setWarmupReps(oneSet[0], firstReps, perSide)
+  e.sets = oneSet
 }

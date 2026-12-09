@@ -24,6 +24,7 @@ import { useVisionSetLog } from '../../hooks/useVisionSetLog.js'
 import { loadLine as loadLineOf, loadSummaryText } from '../exercise-block/set-load-line.jsx'
 import { setSlots } from '../exercise-block/set-slots.jsx'
 import { headerBlock, tagsRow, planLine, refLine, guidanceRow, setActionsRow, visionModal } from '../exercise-block/exercise-block-meta.jsx'
+import RestTimer from '../RestTimer.jsx'
 
 /**
  * One exercise of the live session. What is left here is the wiring: what the rows mean (mode,
@@ -31,7 +32,7 @@ import { headerBlock, tagsRow, planLine, refLine, guidanceRow, setActionsRow, vi
  * lib/workout-block-menus.js, all handed to the render helpers of components/exercise-block/ as
  * one `ctx`. Those helpers hold the markup, moved verbatim.
  */
-export function ExerciseBlock({ entryIdx, compact, dense, editing, highlightSet, onToggle, onToggleSide, onField, onAddSet, onRemoveSet, onAddWarmup, onRemoveSetAt, onCopySetAt, onStartTimed, onPairPrev, onPairNext, onSetRowRef, onProgressionSettings, onRest, onNoProg, routineUpdate, onSwap, onMoveUp, onMoveDown, canMoveUp, canMoveDown, onRemoveExercise, busy }) {
+export function ExerciseBlock({ entryIdx, compact, dense, editing, highlightSet, showRestTimer, onToggle, onToggleSide, onField, onAddSet, onRemoveSet, onAddWarmup, onRemoveWarmup, onRemoveSetAt, onCopySetAt, onStartTimed, onPairPrev, onPairNext, onSetRowRef, onProgressionSettings, onRest, onNoProg, routineUpdate, onSwap, onMoveUp, onMoveDown, canMoveUp, canMoveDown, onRemoveExercise, busy }) {
   const S = useStore(s => s.S)
   const update = useStore(s => s.update)
   const working = useUI(s => s.work)
@@ -42,7 +43,7 @@ export function ExerciseBlock({ entryIdx, compact, dense, editing, highlightSet,
   const entry = S.active.entries[entryIdx]
   const ex = exOr(entry.id)
   const { visionModalOpen, setVisionModalOpen, visionRule, activeSetIdx, handleVisionSetComplete } =
-    useVisionSetLog({ entry, entryIdx, ex, singleSet: compact, onField, onToggle })
+    useVisionSetLog({ entry, entryIdx, ex, singleSet: compact, onField, onToggle, onToggleSide })
   const mode = modeOf({ ...(entry.target || {}), id: entry.id })
   const cardio = mode === 'cardio'
   const timed = mode === 'time'
@@ -139,7 +140,7 @@ export function ExerciseBlock({ entryIdx, compact, dense, editing, highlightSet,
     visionModalOpen, setVisionModalOpen, visionRule, activeSetIdx, handleVisionSetComplete,
     visionSingleSet: compact, visionRestSec: entry.target?.restSec ?? S.restSec, openMore, openSetMenu,
     nextSetIdx: !editing && isCurrent ? entry.sets.findIndex(s => !s.done) : -1,
-    onToggle, onToggleSide, onField, onAddSet, onRemoveSet, onAddWarmup, onRemoveSetAt, onCopySetAt, onStartTimed, onPairPrev, onPairNext, onSetRowRef,
+    onToggle, onToggleSide, onField, onAddSet, onRemoveSet, onAddWarmup, onRemoveWarmup, onRemoveSetAt, onCopySetAt, onStartTimed, onPairPrev, onPairNext, onSetRowRef,
     onProgressionSettings, onRest, onNoProg, routineUpdate, onSwap, onMoveUp, onMoveDown, canMoveUp, canMoveDown, onRemoveExercise }
   return <>
     <WorkoutExerciseMedia key={entry.id} ex={ex} size={S.gifSize} compact={compact || dense} />
@@ -165,6 +166,7 @@ export function ExerciseBlock({ entryIdx, compact, dense, editing, highlightSet,
     {planLine(ctx)}
     {refLine(ctx)}
     </>}
+    {showRestTimer && <RestTimer inline />}
     <div className="card workout-set-card">
       {/* the header carries the same eff3/timed sizing as the rows, or the labels drift off their
           columns; over L/R rows it also has to skip the side badge that sits in front of the weight cell */}

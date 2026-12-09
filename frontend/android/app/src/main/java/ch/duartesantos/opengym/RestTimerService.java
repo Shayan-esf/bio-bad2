@@ -26,8 +26,8 @@ public class RestTimerService extends Service {
     private String minusLabel = "\u2212 15s";
     private String plusLabel = "+ 15s";
     private String skipLabel = "Skip";
-    private int accent = 0xFF30D158;
-    private int ink = 0xFF000000;
+    private int accent = 0xFF155DFC;
+    private int ink = 0xFFFFFFFF;
     private PowerManager.WakeLock cpu;
     private final Runnable tick = new Runnable() {
         @Override

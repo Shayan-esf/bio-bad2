@@ -25,6 +25,7 @@ export function sameMuscleFirst(list, ex) {
 export {
   MOVEMENT_PATTERNS,
   getMovementPattern,
+  getProgressionNeighbors,
   isJointFriendly,
   getSwapReasonBadge,
   getSmartExerciseSwaps

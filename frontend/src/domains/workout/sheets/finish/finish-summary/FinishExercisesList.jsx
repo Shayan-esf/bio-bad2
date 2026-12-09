@@ -1,95 +1,70 @@
-import { useState } from 'react'
-import { EXIDX } from '@domains/exercises/lib/exercises.js'
-import { t, exerciseNameFor, exerciseNameClass } from '@shared/lib/i18n/i18n.js'
+import { useId, useState } from 'react'
+import { exOr } from '@domains/exercises/lib/exercises.js'
+import { exerciseNameText, fmtNum } from '@shared/lib/i18n/format.js'
+import { t } from '@shared/lib/i18n/i18n.js'
 import Icon from '@shared/ui/Icon.jsx'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
+import { bestWeightForEntry, setLabel } from '../../../lib/history/history.js'
+import { hasCompletedWork, isWarmupRow } from '../../../lib/workout-model.js'
+import { speedUnitOf } from '../../../lib/progression/speed.js'
 
-/* Exercises Summary List. A full routine is 12 rows and the sheet also lists the comparison
-   underneath it; four rows and a count keep the card from becoming a wall of near-identical
-   text, and the rest is one tap away. */
 const COLLAPSED_ROWS = 4
 
 export function FinishExercisesList({ isFa, w, prs, st }) {
   const [open, setOpen] = useState(false)
+  const listId = useId()
   const entries = w.entries || []
   if (!entries.length) return null
   const shown = open ? entries : entries.slice(0, COLLAPSED_ROWS)
-  const hidden = entries.length - shown.length
-  return (
-    <div className="finish-card finish-exercises-summary-card">
-      <div className="finish-card-header">
-        <span className="card-icon-squircle mini blue">
-          <Icon name="list" />
-        </span>
-        <div className="finish-card-header-text">
-          <div className="finish-card-title">{isFa ? 'حرکات اجرا شده' : t('Exercises')}</div>
-          <div className="finish-card-sub">
-            {isFa ? `${toPersianDigits(entries.length)} حرکت در این برنامه` : `${entries.length} movements in this routine`}
-          </div>
-        </div>
-      </div>
-      <div className="finish-ex-list">
-        {shown.map((entry, idx) => {
-          const ex = EXIDX[entry.id]
-          const dSets = (entry.sets || []).filter(s => s.done)
-          const bestW = dSets.length ? Math.max(...dSets.map(s => s.w || 0)) : 0
-          const totalReps = dSets.reduce((sum, s) => sum + (s.r || 0), 0)
-          return (
-            <div key={idx} className="finish-ex-item">
-              <span className="finish-ex-idx" aria-hidden="true">{isFa ? toPersianDigits(idx + 1) : idx + 1}</span>
-              <div className="finish-ex-item-info">
-                <div className="row" style={{ gap: 6, alignItems: 'center' }}>
-                  <span className={'tt ' + exerciseNameClass(ex)} style={{ fontWeight: 700, fontSize: 13.5 }}>
-                    {ex ? exerciseNameFor(ex) : entry.id}
-                  </span>
-                  {entry.replaced && (
-                    <span className="finish-tag-badge replaced">
-                      <Icon name="swap" style={{ fontSize: 9.5 }} />
-                      <span>{isFa ? 'حرکت جایگزین' : t('Replaced')}</span>
-                    </span>
-                  )}
-                  {entry.added && (
-                    <span className="finish-tag-badge added">
-                      <Icon name="plus" style={{ fontSize: 9.5 }} />
-                      <span>{isFa ? 'حرکت اضافه' : t('Added')}</span>
-                    </span>
-                  )}
-                </div>
-                <span className="finish-ex-item-sub">
-                  {dSets.length > 0 ? (
-                    isFa
-                      ? `${toPersianDigits(dSets.length)} ست ${bestW > 0 ? `· بیشترین: ${toPersianDigits(bestW)} ${st.unit}` : (totalReps > 0 ? `· مجموع ${toPersianDigits(totalReps)} تکرار` : '')}`
-                      : `${dSets.length} sets ${bestW > 0 ? `· Top: ${bestW} ${st.unit}` : (totalReps > 0 ? `· ${totalReps} total reps` : '')}`
-                  ) : (
-                    isFa ? 'بدون ست ثبت‌شده' : 'No sets logged'
-                  )}
-                </span>
-              </div>
-              {prs.includes(entry.id) && (
-                <span className="finish-pr-badge">
-                  <Icon name="trophy" style={{ fontSize: 10 }} />
-                  <span>{isFa ? 'رکورد جدید' : t('New PR')}</span>
-                </span>
-              )}
-            </div>
-          )
-        })}
-      </div>
-      {entries.length > COLLAPSED_ROWS && (
-        <button
-          type="button"
-          className="finish-more-btn"
-          onClick={() => setOpen(v => !v)}
-          aria-expanded={open}
-        >
-          <Icon name={open ? 'chevronUp' : 'chevronDown'} style={{ fontSize: 12 }} />
-          <span>
-            {open
-              ? (isFa ? 'نمایش کمتر' : 'Show less')
-              : (isFa ? `${toPersianDigits(hidden)} حرکت دیگر` : `${hidden} more exercises`)}
-          </span>
-        </button>
-      )}
+  const speedUnit = speedUnitOf(st)
+
+  return <section className="workout-recap-card">
+    <header className="workout-recap-heading">
+      <h3>{isFa ? 'حرکات این جلسه' : 'Session exercises'}</h3>
+      <span className="small muted">{fmtNum(entries.length)}</span>
+    </header>
+    <div id={listId} className="finish-detail-list">
+      {shown.map((entry, index) => {
+        const sets = (entry.sets || []).filter(hasCompletedWork)
+        const workSets = sets.filter(set => !isWarmupRow(set)).length
+        const bestWeight = bestWeightForEntry(entry)
+        const title = exerciseNameText(exOr(entry.id)) || entry.n || entry.id
+        const tags = [
+          prs.includes(entry.id) && (isFa ? 'رکورد جدید' : t('New PR')),
+          entry.replaced && t('Replaced'),
+          entry.added && t('Added'),
+        ].filter(Boolean)
+        return <details key={`${entry.id}-${index}`} className="finish-detail-row">
+          <summary>
+            <span className="finish-detail-index">{fmtNum(index + 1)}</span>
+            <span className="finish-detail-name">
+              <strong>{title}</strong>
+              <small>{[
+                isFa ? `${fmtNum(workSets)} ست کاری` : `${fmtNum(workSets)} work sets`,
+                sets.length > workSets && (isFa ? `${fmtNum(sets.length - workSets)} ست گرم‌کردنی` : `${fmtNum(sets.length - workSets)} warm-up sets`),
+                bestWeight > 0 && `${fmtNum(bestWeight)} ${st.unit}`,
+                ...tags,
+              ].filter(Boolean).join(' · ')}</small>
+            </span>
+            <Icon name="chevronDown" />
+          </summary>
+          {sets.length ? <ol className="finish-logged-sets">
+            {sets.map((set, setIndex) => {
+              const label = setLabel(entry.id, set, entry.target, speedUnit)
+              return <li key={setIndex}>
+                <span>{fmtNum(setIndex + 1)}{isWarmupRow(set) && ` · ${isFa ? 'گرم‌کردنی' : 'Warm-up'}`}</span>
+                <bdi>{isFa ? toPersianDigits(label) : label}</bdi>
+              </li>
+            })}
+          </ol> : <p className="muted small">{isFa ? 'ستی ثبت نشده است' : 'No sets logged'}</p>}
+        </details>
+      })}
     </div>
-  )
+    {entries.length > COLLAPSED_ROWS && <button type="button" className="finish-more-btn"
+      onClick={() => setOpen(value => !value)} aria-expanded={open} aria-controls={listId}>
+      <Icon name={open ? 'chevronUp' : 'chevronDown'} />
+      {open ? (isFa ? 'نمایش کمتر' : 'Show less')
+        : (isFa ? `نمایش ${fmtNum(entries.length - COLLAPSED_ROWS)} حرکت دیگر` : `Show ${entries.length - COLLAPSED_ROWS} more exercises`)}
+    </button>}
+  </section>
 }

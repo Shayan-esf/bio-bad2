@@ -1,8 +1,9 @@
-import { fmtNum } from '@shared/lib/i18n/format.js'
+import { fmtNum, isoOf, todayISO } from '@shared/lib/i18n/format.js'
+import { t } from '@shared/lib/i18n/i18n.js'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { buildWidgetAchievement, shareAchievementOf } from '@shared/ui/stat-widgets/widget-tiers.js'
-import { streakWeeks, workoutAt, workoutDay } from '@domains/workout/lib/history/history.js'
-import { MUSCLE_NAME } from '@domains/exercises/lib/muscles.js'
+import { streakWeeks, workoutAt, workoutDay, workoutDuration, workoutVolume } from '@domains/workout/lib/history/history.js'
+import { MUSCLE_NAME, levelsOf } from '@domains/exercises/lib/muscles.js'
 import { ACTIVITY_LADDERS, getActivityAchievement } from './activity-achievements.js'
 
 // The cards an athlete would actually post: a training track record, a personal record, a body
@@ -259,9 +260,18 @@ export function buildMuscleBalanceShareCard({
   load = {},
   isFa = true,
   win = 7,
+  view = 'balance',
+  body = 'male',
   totalSets = null,
+  fatigueSummary = null,
+  sessionsCount = null,
+  streak = null,
 } = {}) {
   const num = (n) => (isFa ? toPersianDigits(fmtNum(Number(n))) : fmtNum(Number(n)))
+  const labelOf = (slug) => {
+    const key = MUSCLE_NAME[slug] || slug
+    return isFa ? t(key) : key
+  }
 
   const worked = Object.entries(load)
     .filter(([, s]) => Number(s) > 0)
@@ -271,21 +281,59 @@ export function buildMuscleBalanceShareCard({
     ? totalSets
     : worked.reduce((acc, [, s]) => acc + (Number(s) || 0), 0)
 
-  const topMuscleNames = worked.slice(0, 3).map(([slug]) => (isFa ? (MUSCLE_NAME[slug] || slug) : slug))
+  const maxLoad = worked.length ? Number(worked[0][1]) || 1 : 1
+  const topMuscleNames = worked.slice(0, 3).map(([slug]) => labelOf(slug))
   const primaryMuscle = topMuscleNames[0] || (isFa ? 'کل بدن' : 'Full body')
 
   const points = worked.slice(0, 7).map(([slug, s], i) => ({
     x: i,
     y: Math.round(Number(s) * 10) / 10,
-    label: isFa ? (MUSCLE_NAME[slug] || slug) : slug,
+    label: labelOf(slug),
   }))
 
-  const chart = points.length >= 2 ? {
-    type: 'bars',
+  const topMuscles = worked.slice(0, 4).map(([slug, s]) => {
+    const val = Math.round(Number(s) * 10) / 10
+    return {
+      slug,
+      label: labelOf(slug),
+      sets: val,
+      pct: Math.min(100, Math.round((val / maxLoad) * 100)),
+    }
+  })
+
+  const fatigueThresholds = [
+    { at: 0, level: 0 },
+    { at: 0.15, level: 1 },
+    { at: 0.25, level: 2 },
+    { at: 0.4, level: 3 },
+    { at: 0.55, level: 4, exclusive: true },
+  ]
+  const strengthThresholds = [
+    { at: 0.5, level: 0 },
+    { at: 0.625, level: 1 },
+    { at: 0.75, level: 2 },
+    { at: 0.875, level: 3 },
+    { at: 1, level: 4 },
+  ]
+  const levels = levelsOf(
+    load,
+    view === 'fatigue' ? fatigueThresholds : view === 'strength' ? strengthThresholds : undefined,
+  )
+
+  const isFatigue = view === 'fatigue'
+  const isStrength = view === 'strength'
+  const winLabelFa = win === 7 ? '۷ روز اخیر' : `${toPersianDigits(win)} روز اخیر`
+
+  const chart = {
+    type: 'bodymap',
+    body: body === 'female' ? 'female' : 'male',
+    mode: view,
+    levels,
+    topMuscles,
     points,
     unit: isFa ? 'ست' : 'sets',
-    caption: isFa ? `توزیع ست‌های کاری در بازهٔ ${win === 7 ? 'هفتگی' : `${win} روزه`}` : `${win}-day muscle set distribution`,
-  } : null
+    caption: '',
+  }
 
   const achievementRaw = buildWidgetAchievement({
     statKey: 'sets',
@@ -297,40 +345,152 @@ export function buildMuscleBalanceShareCard({
   })
   const achievement = shareAchievementOf(achievementRaw)
 
+  const readyPct = fatigueSummary
+    ? Math.round((fatigueSummary.ready / Math.max(1, fatigueSummary.ready + fatigueSummary.recovering + fatigueSummary.fatigued)) * 100)
+    : null
+
+  const metrics = sessionsCount != null || streak != null
+    ? [
+      { label: isFa ? 'جلسات' : 'SESSIONS', value: num(sessionsCount ?? 0), tone: 'accent' },
+      { label: isFa ? 'ست‌ها' : 'SETS', value: num(Math.round(calculatedSets)), tone: 'info' },
+      { label: isFa ? 'هفته پیوستگی' : 'WEEK STREAK', value: num(streak ?? 0), tone: 'accent2' },
+    ]
+    : [
+      { label: isFa ? 'عضلهٔ لیدر' : 'Lead Muscle', value: primaryMuscle, tone: 'accent' },
+      { label: isFa ? 'گروه‌های فعال' : 'Active Groups', value: num(worked.length), tone: 'info' },
+      { label: isFa ? 'پوشش بدن' : 'Coverage', value: num(worked.length ? Math.min(100, Math.round((worked.length / 8) * 100)) : 0) + (isFa ? '٪' : '%'), tone: 'accent2' },
+    ]
+
   return {
     kind: 'muscle_balance',
     scope: 'muscle_balance',
     statKey: 'sets',
     isFa,
-    eyebrow: isFa ? 'کارنامهٔ تعادل عضلانی بیوپاد' : 'BioPad Muscle Balance Report',
-    title: isFa ? 'تقارن و تفکیک عضلات من' : 'My Muscle Symmetry & Balance',
-    subtitle: isFa ? `پایش هوشمند در بازهٔ ${win === 7 ? 'هفتگی' : `${win} روزه`}` : `${win}-day smart muscle tracking`,
-    hero: {
-      label: isFa ? 'ست‌های موثر ثبت‌شده' : 'Total Work Sets',
+    eyebrow: isFa ? `بیوپاد · ${winLabelFa}` : `BioPad · Last ${win} days`,
+    title: isFa
+      ? (isFatigue ? 'نقشه ریکاوری عضلات من' : isStrength ? 'نقشه حفظ قدرت من' : 'تقارن و تفکیک عضلات من')
+      : (isFatigue ? 'Muscle recovery' : isStrength ? 'Muscle strength' : 'Muscles worked'),
+    subtitle: '',
+    hero: isFatigue && readyPct != null ? {
+      label: isFa ? 'آمادگی کل بدن' : 'Body readiness',
+      value: num(readyPct),
+      unit: isFa ? '٪' : '%',
+      caption: '',
+      trend: readyPct >= 75 ? 'up' : 'flat',
+    } : {
+      label: isFa ? 'ست‌های ثبت‌شده' : 'Work sets',
       value: num(Math.round(calculatedSets)),
       unit: isFa ? 'ست' : 'sets',
-      caption: isFa ? `تمرکز اصلی روی ${primaryMuscle}` : `Primary focus on ${primaryMuscle}`,
+      caption: '',
       trend: calculatedSets >= 12 ? 'up' : 'flat',
     },
-    metrics: [
-      { label: isFa ? 'عضلهٔ لیدر' : 'Lead Muscle', value: primaryMuscle, tone: 'accent' },
-      { label: isFa ? 'گروه‌های فعال' : 'Active Groups', value: num(worked.length), sub: isFa ? 'گروه عضلانی' : 'muscle groups', tone: 'success' },
-      { label: isFa ? 'توالی تمرین' : 'Secondary', value: topMuscleNames[1] || '—', tone: 'accent2' },
-      { label: isFa ? 'تکمیل برنامه' : 'Target Ratio', value: num(worked.length ? Math.min(100, Math.round((worked.length / 8) * 100)) : 0) + (isFa ? '٪' : '%'), tone: 'info' },
-    ],
+    metrics,
     chart,
     achievement,
     quote: isFa
       ? 'تقارن عضلانی و بالانس ساختاری، ضامن ماندگاری و پیشگیری از آسیب است.'
       : 'Structural balance and muscular symmetry are the greatest shields against injury.',
-    basis: isFa
-      ? `${num(worked.length)} گروه عضلانی در بیوپاد (BioPad) ثبت شد`
-      : `${worked.length} muscle groups tracked in BioPad`,
-    hashtags: isFa ? ['#بیوپاد', '#تعادل_عضلات', '#تقارن', '#BioPad'] : ['#BioPad', '#MuscleBalance', '#Symmetry'],
+    basis: '',
+    hashtags: isFa ? ['#بیوپاد', '#نقشه_عضلات', '#BioPad'] : ['#BioPad', '#MuscleMap'],
     handle: '@biopad.app',
-    footer: isFa ? 'ثبت‌شده در بیوپاد · پایش هوشمند عملکرد' : 'Logged in BioPad · Smart Performance Tracking',
-    themeId: 'carbon',
-    formatId: 'story',
+    footer: isFa ? 'ثبت‌شده در بیوپاد' : 'Logged in BioPad',
+    themeId: 'performance',
+    formatId: 'post',
+    show: {
+      achievement: false,
+      chart: true,
+      metrics: true,
+      quote: false,
+      hashtags: false,
+    },
+  }
+}
+
+export function buildConsistencyShareCard({
+  workouts = [],
+  streak = 0,
+  unit = 'kg',
+  isFa = true,
+} = {}) {
+  const num = (n) => (isFa ? toPersianDigits(fmtNum(Number(n))) : fmtNum(Number(n)))
+  const list = workouts || []
+  const cols = 16
+  const rows = 7
+  const totalDays = cols * rows
+  const countsByDay = new Map()
+  let totalMinutes = 0
+  let totalVolume = 0
+
+  for (const w of list) {
+    const day = workoutDay(w)
+    if (day) countsByDay.set(day, (countsByDay.get(day) || 0) + 1)
+    totalMinutes += workoutDuration(w) || 0
+    totalVolume += workoutVolume(w) || 0
+  }
+
+  const today = new Date(`${todayISO()}T12:00:00`)
+  const cells = []
+  for (let offset = totalDays - 1; offset >= 0; offset -= 1) {
+    const d = new Date(today)
+    d.setDate(today.getDate() - offset)
+    const count = countsByDay.get(isoOf(d)) || 0
+    cells.push(count === 0 ? 0 : count === 1 ? 3 : 4)
+  }
+
+  const hours = Math.round((totalMinutes / 60) * 10) / 10
+  const tons = Math.round((totalVolume / 1000) * 10) / 10
+  const volText = tons >= 1
+    ? (isFa ? `${num(tons)} تن` : `${fmtNum(tons)}t`)
+    : (isFa ? `${num(Math.round(totalVolume))} ${unit === 'lb' ? 'پوند' : 'ک‌گ'}` : `${fmtNum(Math.round(totalVolume))} ${unit}`)
+
+  const activeDays16w = cells.filter(v => v > 0).length
+  const activeDays28 = cells.slice(-28).filter(v => v > 0).length
+  const weeklyAvg = Math.round((activeDays16w / cols) * 10) / 10
+
+  return {
+    kind: 'consistency',
+    scope: 'activity',
+    statKey: 'streak',
+    isFa,
+    eyebrow: isFa ? 'پیوستگی تمرین' : 'CONSISTENCY',
+    title: isFa ? 'پیوستگی و استریک' : 'Streak & consistency',
+    subtitle: '',
+    hero: {
+      label: isFa ? 'روند پیوسته' : 'Consistency',
+      value: num(streak),
+      unit: isFa ? 'هفته پیوستگی' : 'week streak',
+      caption: '',
+      trend: streak >= 2 ? 'up' : 'flat',
+    },
+    chart: {
+      type: 'heatmap',
+      cols,
+      rows,
+      cells,
+      summary: [
+        { label: isFa ? 'روز فعال (۱۶ هفته)' : 'Active (16w)', value: num(activeDays16w) },
+        { label: isFa ? '۲۸ روز اخیر' : 'Last 28d', value: num(activeDays28) },
+        { label: isFa ? 'میانگین هفتگی' : 'Weekly avg', value: num(weeklyAvg) },
+      ],
+      caption: '',
+    },
+    metrics: [
+      { label: isFa ? 'جلسات' : 'SESSIONS', value: num(list.length), tone: 'accent' },
+      { label: isFa ? 'زمان تمرین' : 'TRAINED', value: isFa ? `${num(hours)} ساعت` : `${fmtNum(hours)}h`, tone: 'info' },
+      { label: isFa ? 'حجم کل' : 'VOLUME', value: volText, tone: 'accent2' },
+    ],
+    hashtags: isFa ? ['#بیوپاد', '#پیوستگی', '#BioPad'] : ['#BioPad', '#Consistency'],
+    handle: '@biopad.app',
+    footer: isFa ? 'ثبت‌شده در بیوپاد' : 'Logged in BioPad',
+    themeId: 'performance',
+    formatId: 'post',
+    show: {
+      achievement: false,
+      chart: true,
+      metrics: true,
+      quote: false,
+      hashtags: false,
+    },
   }
 }
 

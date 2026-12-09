@@ -24,6 +24,27 @@ export const LANDMARK_INDEXES = {
 };
 
 export const DEFAULT_RULES = {
+  front_raise: {
+    id: 'front_raise',
+    name: 'نشر جلو',
+    aliases: ['0387', '1230', '4341', '6075', 'front raise', 'alternate front raise', 'نشر جلو', 'نشر از جلو'],
+    category: 'shoulders',
+    primaryJoint: 'shoulder',
+    bilateral: true,
+    metric: 'jointAngle',
+    preferredOrientation: 'side',
+    angleLabel: 'زاویه شانه',
+    framingHint: 'کمی به نیم‌رخ بایست تا لگن، شانه و آرنج داخل کادر باشند.',
+    startHint: 'دست را صاف از جلو تا هم‌سطح شانه بالا بیاور و برگردان.',
+    angleJoints: { left: [23, 11, 13], right: [24, 12, 14] },
+    thresholds: { readyAngle: 18, startEccentric: 32, fullRom: 85, parallelRom: 72, partialCutoff: 48, lockoutAngle: 30 },
+    minEccentricMs: 180,
+    minAngleSwing: 25,
+    patternSignature: {
+      primaryJoints: ['shoulder'],
+      forbiddenDominantJoints: ['knee', 'hip'],
+    },
+  },
   lateral_raise: {
     id: 'lateral_raise',
     name: 'نشر جانب',
@@ -154,12 +175,12 @@ export const DEFAULT_RULES = {
     },
     bodyParts: ['upper arms', 'lower arms'],
     thresholds: {
-      readyAngle: 155,
-      startEccentric: 135,
-      fullRom: 50,
-      parallelRom: 65,
-      partialCutoff: 90,
-      lockoutAngle: 150,
+      readyAngle: 150,
+      startEccentric: 130,
+      fullRom: 55,
+      parallelRom: 74,
+      partialCutoff: 95,
+      lockoutAngle: 130,
     },
     faults: {
       elbowDrift: {
@@ -352,6 +373,91 @@ for (const [id, rule] of Object.entries(DEFAULT_RULES)) {
 }
 
 
+export const TIMED_RULES = {
+  plank: {
+    id: 'plank',
+    name: 'پلانک',
+    aliases: ['plank', 'forearm plank', 'high plank', 'elbow plank', 'پلانک'],
+    category: 'core',
+    primaryJoint: 'hip',
+    bilateral: false,
+    metric: 'isometricHold',
+    preferredOrientation: 'side',
+    angleLabel: 'امتداد بدن',
+    framingHint: 'از نیم‌رخ در کادر قرار بگیر تا شانه، لگن و مچ پا دیده شوند.',
+    startHint: 'بدن را در یک خط صاف نگه دار تا تایمر شروع شود.',
+    angleJoints: { left: [11, 23, 27], right: [12, 24, 28] },
+    thresholds: { minAngle: 148, maxAngle: 185, fullRom: 175, readyAngle: 175 },
+    holdCueFa: 'کمر را صاف نگه دار و شکم را منقبض کن',
+  },
+  side_plank: {
+    id: 'side_plank',
+    name: 'پلانک پهلو',
+    aliases: ['side plank', 'side bridge', 'پلانک پهلو', 'پلانک جانبی'],
+    category: 'core',
+    primaryJoint: 'hip',
+    bilateral: false,
+    metric: 'isometricHold',
+    preferredOrientation: 'front',
+    angleLabel: 'امتداد پهلو',
+    framingHint: 'روبه‌روی دوربین در حالت پلانک پهلو قرار بگیر.',
+    startHint: 'لگن را بالا نگه دار تا شانه، لگن و مچ پا در یک خط باشند.',
+    angleJoints: { left: [11, 23, 27], right: [12, 24, 28] },
+    thresholds: { minAngle: 148, maxAngle: 185, fullRom: 175, readyAngle: 175 },
+    holdCueFa: 'لگن را پایین نینداز',
+  },
+  wall_sit: {
+    id: 'wall_sit',
+    name: 'وال‌سیت',
+    aliases: ['wall sit', 'wall squat', 'وال سیت', 'وال‌سیت', 'نشستن کنار دیوار'],
+    category: 'legs',
+    primaryJoint: 'knee',
+    bilateral: false,
+    metric: 'isometricHold',
+    preferredOrientation: 'side',
+    angleLabel: 'زاویه زانو',
+    framingHint: 'از نیم‌رخ در کادر باش تا لگن، زانو و مچ پا دیده شوند.',
+    startHint: 'زانوها را حدود ۹۰ درجه خم کن و ثابت بمان.',
+    angleJoints: { left: [23, 25, 27], right: [24, 26, 28] },
+    thresholds: { minAngle: 72, maxAngle: 118, fullRom: 90, readyAngle: 90 },
+    holdCueFa: 'زانوها را نزدیک ۹۰ درجه نگه دار',
+  },
+  dead_hang: {
+    id: 'dead_hang',
+    name: 'آویزان شدن از بارفیکس',
+    aliases: ['3297', 'dead hang', 'active hang', 'arch hang', 'آویزان', 'دد هنگ'],
+    category: 'back',
+    primaryJoint: 'shoulder',
+    bilateral: true,
+    metric: 'isometricHold',
+    preferredOrientation: 'front',
+    angleLabel: 'کشش شانه',
+    framingHint: 'روبه‌روی دوربین باش تا لگن، شانه و آرنج در کادر باشند.',
+    startHint: 'با دست‌های کشیده آویزان بمان تا تایمر بشمارد.',
+    angleJoints: { left: [23, 11, 13], right: [24, 12, 14] },
+    thresholds: { minAngle: 140, maxAngle: 185, fullRom: 170, readyAngle: 170 },
+    holdCueFa: 'دست‌ها را صاف نگه دار',
+  },
+};
+
+export function findTimedVisionRule(id = '', name = '', ex = null) {
+  const normId = String(id).toLowerCase().trim();
+  const normName = String(name || ex?.n || '').toLowerCase()
+    .replace(/[يى]/g, 'ی').replace(/ك/g, 'ک').replace(/[\u200c_-]/g, ' ').replace(/\s+/g, ' ').trim();
+
+  for (const rule of Object.values(TIMED_RULES)) {
+    if (rule.id === normId || rule.aliases.includes(normId)) return rule;
+  }
+  if (/side plank|side bridge|پلانک (?:پهلو|جانبی)/.test(normName)) return TIMED_RULES.side_plank;
+  if (/plank|پلانک/.test(normName)) return TIMED_RULES.plank;
+  if (/wall sit|wall squat|وال\s*سیت|نشستن کنار دیوار/.test(normName)) return TIMED_RULES.wall_sit;
+  if (/dead hang|active hang|arch hang|دد هنگ|آویزان/.test(normName)) return TIMED_RULES.dead_hang;
+  if (ex?.cat === 'isometric' || /\bhold\b/.test(normName)) {
+    return { ...TIMED_RULES.plank, id: `timed_${normId || 'hold'}`, name: name || ex?.n || 'نگه‌داری' };
+  }
+  return null;
+}
+
 // A target muscle does not identify a motion. Only match movement families with a counting rule.
 export function findClientVisionRule(id = '', name = '', ex = null) {
   const normId = String(id).toLowerCase().trim();
@@ -361,6 +467,8 @@ export function findClientVisionRule(id = '', name = '', ex = null) {
   for (const rule of Object.values(DEFAULT_RULES)) {
     if (rule.id === normId || rule.aliases.includes(normId)) return rule;
   }
+  if (/\bfront (?:[a-z]+ )?raises?\b|نشر (?:از )?جلو/.test(normName) &&
+      !/\b(?:leg|hip|calf)\b/.test(normName)) return DEFAULT_RULES.front_raise;
   if (/\b(?:lateral|side) (?:[a-z]+ )?raises?\b|نشر (?:از )?(?:جانب|طرفین|بغل)/.test(normName) &&
       !/\b(?:leg|hip|rear|front|lying|plank|over|landmine)\b|خمیده|خوابیده/.test(normName)) return DEFAULT_RULES.lateral_raise;
   if (/side bends?|lateral (flexion|bend)|خم شدن به پهلو|خمش جانبی/.test(normName)) return DEFAULT_RULES.side_bend;

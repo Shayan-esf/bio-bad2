@@ -88,6 +88,51 @@ export function deleteActiveSet(idx, i, { editing = false } = {}) {
   ui.toast(msg, { action: t('Undo'), onAction: () => undoDeleteSet(token) })
   return true
 }
+/** Removes all warm-up sets from active entry `idx`, keeping running timers aligned with the
+ *  shifted row indexes. In a live session, at least one set always stays. */
+export function removeActiveWarmups(idx, { editing = false } = {}) {
+  const A = useStore.getState().S.active
+  const e = A?.entries?.[idx]
+  if (!e?.sets?.length) return false
+  const warmIndices = []
+  for (let i = 0; i < e.sets.length; i++) {
+    if (isWarmupRow(e.sets[i])) warmIndices.push(i)
+  }
+  if (!warmIndices.length) return false
+  const remaining = e.sets.filter(row => !isWarmupRow(row))
+  const ui = useUI.getState()
+  if (!editing && remaining.length === 0) { ui.toast(t('Keep at least one set, champ')); return false }
+  const isRemoved = j => j != null && warmIndices.includes(j)
+  const shiftFor = j => warmIndices.filter(k => k < j).length
+  const holdHere = ui.work && ((holdAt && holdAt.idx === idx && isRemoved(holdAt.i)) || (ui.work.owner && ui.work.owner.idx === idx && isRemoved(ui.work.owner.i)))
+  if (holdHere) {
+    holdAt = null
+    ui.stopWork()
+  } else {
+    if (holdAt && holdAt.idx === idx) {
+      const delta = shiftFor(holdAt.i)
+      if (delta) holdAt = { ...holdAt, i: holdAt.i - delta }
+    }
+    const wk = ui.work
+    if (wk?.owner && wk.owner.idx === idx) {
+      const delta = shiftFor(wk.owner.i)
+      if (delta) setUI({ work: { ...wk, owner: { ...wk.owner, i: wk.owner.i - delta } } })
+    }
+  }
+  const rest = ui.timer
+  if (rest && rest.forIdx === idx && isRemoved(rest.forSet)) {
+    ui.stopRest()
+  } else if (rest && rest.forIdx === idx && rest.forSet != null) {
+    const delta = shiftFor(rest.forSet)
+    if (delta) setUI({ timer: { ...rest, forSet: rest.forSet - delta } })
+  }
+  useStore.getState().update(s => {
+    const en = s.active?.entries?.[idx]
+    if (!en) return
+    en.sets = en.sets.filter(row => !isWarmupRow(row))
+  }, true)
+  return true
+}
 /** Puts a removed set back exactly as it was, at its old place in the same exercise. If the
  *  exercise moved, it is found by its id; if it is gone, or the workout is, there is nothing to
  *  put it back into. */

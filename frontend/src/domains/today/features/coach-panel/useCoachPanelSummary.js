@@ -14,6 +14,7 @@ import { summarizeCoachOverview, coachEntryAlerts } from '@domains/coaching/lib/
 export function useCoachPanelSummary() {
   const S = useStore(s => s.S)
   const user = useStore(s => s.user)
+  const presenterMode = useStore(s => s.presenterMode)
   const [ghost, setGhost] = useState(() => getGhostCoach())
   const [remote, setRemote] = useState(null)
 
@@ -24,7 +25,7 @@ export function useCoachPanelSummary() {
   }, [])
 
   const isCoach = isCoachUser(user, S)
-  const visible = Boolean(isCoach || ghost || user?.admin)
+  const visible = !presenterMode && Boolean(isCoach || ghost || user?.admin)
   const coachId = ghost?.id || user?.coachId || ''
 
   useEffect(() => {

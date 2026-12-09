@@ -47,13 +47,13 @@ export default function WorkoutCards({
           const entry = A.entries[idx]
           return <div key={idx} ref={el => bindExRef(entry, el)} className="ss-ex" data-exidx={idx}>
             {k > 0 && <div className="ss-amp">+</div>}
-            <ExerciseBlock entryIdx={idx} compact onSetRowRef={(setIdx, el) => bindSetRef(entry, setIdx, el)}
+            <ExerciseBlock entryIdx={idx} compact showRestTimer={idx === cur} onSetRowRef={(setIdx, el) => bindSetRef(entry, setIdx, el)}
               {...blockProps(idx)} />
           </div>
         })}
       </div>
     ) : (
-      <ExerciseBlock entryIdx={cur} onPairPrev={onPairPrev} onPairNext={onPairNext} {...blockProps(cur)} />
+      <ExerciseBlock entryIdx={cur} showRestTimer onPairPrev={onPairPrev} onPairNext={onPairNext} {...blockProps(cur)} />
     )}
     </SwipeCards>
   </>

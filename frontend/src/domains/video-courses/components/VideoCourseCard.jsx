@@ -87,7 +87,7 @@ export default function VideoCourseCard({ course, className = '' }) {
           </div>
         </div>
 
-        <div className="space-y-1.5">
+        <div className="flex flex-col gap-2">
           <h3 className="m-0 line-clamp-2 text-[15px] font-black leading-snug text-white [text-shadow:0_2px_10px_rgba(0,0,0,0.45)] sm:text-[16px]">
             {course.title}
           </h3>

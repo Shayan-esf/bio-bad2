@@ -6,6 +6,7 @@ import { exerciseNoteSheet, exerciseHistorySheet } from '@app/sheets.jsx'
 import { MUSCLE_NAME } from '../../../exercises/lib/muscles.js'
 import { bestSetFor } from '../../../exercises/lib/exercise-history.js'
 import { RTL_LETTER } from '../../lib/workout-set-ops.js'
+import { isWarmupRow } from '../../lib/workout-model.js'
 import { isPerSide, setLabel, setsRepsOf, setSpanAt } from '../../lib/history/history.js'
 import { isPyramid, pyramidLabel } from '../../lib/progression/pyramid.js'
 import { speedUnitOf } from '../../lib/progression/speed.js'
@@ -154,14 +155,26 @@ export function guidanceRow(ctx) {
 // tick on a row is that. So they are the same quiet xs ghost as a superset's Unpair, and
 // they take the width their words need rather than the width of the card.
 export function setActionsRow(ctx) {
-  const { entry, wc, onAddSet, onAddWarmup, onRemoveSet } = ctx
+  const { entry, wc, onAddSet, onAddWarmup, onRemoveWarmup, onRemoveSet } = ctx
+  const hasWarmup = entry.sets.some(isWarmupRow)
   return <>
     <div style={{ height: 8 }} />
     {wc.setShortcuts ? <div className="row ex-set-actions" style={{ flexWrap: 'wrap', gap: 4 }}>
-      <Button size="xs" variant="ghost" icon="plus" onClick={onAddSet}>{t('Add set')}</Button>
+      <Button size="xs" variant="ghost" onClick={onAddSet}>{t('Add set')}</Button>
       <Button size="xs" variant="ghost" icon="sunrise" onClick={onAddWarmup}>{t('Add warm-up set')}</Button>
       <Button size="xs" variant="ghost" icon="minus" disabled={entry.sets.length <= setSpanAt(entry.sets, entry.sets.length - 1)[1]} onClick={onRemoveSet}>{t('Remove set')}</Button>
-    </div> : <Button size="xs" variant="ghost" icon="plus" onClick={onAddSet}>{t('Add set')}</Button>}
+    </div> : <div className="ex-set-actions ex-set-actions-split">
+      <Button size="xs" variant="ghost" onClick={onAddSet}>{t('Add set')}</Button>
+      {(onAddWarmup || onRemoveWarmup) && (
+        <Button
+          size="xs"
+          variant="ghost"
+          onClick={hasWarmup ? onRemoveWarmup : onAddWarmup}
+        >
+          {hasWarmup ? t('Remove warm-up') : t('Warm-up')}
+        </Button>
+      )}
+    </div>}
   </>
 }
 

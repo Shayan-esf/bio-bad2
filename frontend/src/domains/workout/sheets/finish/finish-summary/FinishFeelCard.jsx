@@ -3,18 +3,11 @@ import Icon from '@shared/ui/Icon.jsx'
 
 export function FinishFeelCard({ isFa, FEEL_ITEMS, feel, selectFeel }) {
   return (
-    <div className="finish-card finish-feel-card">
-      <div className="finish-card-header">
-        <span className="card-icon-squircle mini peach">
-          <Icon name="bolt" />
-        </span>
-        <div className="finish-card-header-text">
-          <div className="finish-card-title">{isFa ? 'کیفیت و احساس تمرین' : t('Workout Feel')}</div>
-          <div className="finish-card-sub">
-            {isFa ? 'بازخورد بدنی بعد از اتمام جلسه' : 'How was your intensity and energy today?'}
-          </div>
-        </div>
-      </div>
+    <section className="workout-recap-card finish-feel-card">
+      <header className="workout-recap-heading">
+        <h3>{isFa ? 'حست از تمرین' : t('Workout Feel')}</h3>
+        <span className="small muted" role="status">{feel ? (isFa ? 'ثبت شد' : 'Saved') : t('Optional')}</span>
+      </header>
       <div className="finish-feel-grid">
         {FEEL_ITEMS.map(item => {
           const active = feel === item.id
@@ -22,7 +15,7 @@ export function FinishFeelCard({ isFa, FEEL_ITEMS, feel, selectFeel }) {
             <button
               key={item.id}
               type="button"
-              className={`finish-feel-btn ${item.tone} ${active ? 'active' : ''}`}
+              className={`finish-feel-btn ${active ? 'active' : ''}`}
               onClick={() => selectFeel(item.id)}
               aria-pressed={active}
             >
@@ -33,6 +26,6 @@ export function FinishFeelCard({ isFa, FEEL_ITEMS, feel, selectFeel }) {
           )
         })}
       </div>
-    </div>
+    </section>
   )
 }

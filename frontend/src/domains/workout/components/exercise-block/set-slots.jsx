@@ -1,3 +1,4 @@
+import { Fragment } from 'react'
 import Icon from '@shared/ui/Icon.jsx'
 import SetExtras from './SetExtras.jsx'
 import { t, tn } from '@shared/lib/i18n/i18n.js'
@@ -30,8 +31,8 @@ export function setSlots(ctx) {
     const [spanStart, spanCount] = setSpanAt(entry.sets, i)
     const pairHead = spanCount === 2 && spanStart === i
     const pairTail = spanCount === 2 && spanStart !== i
-    return <div key={i} className="setslot" data-next-set={!pairTail && (i === nextSetIdx || (pairHead && i + 1 === nextSetIdx)) || undefined}>
-      {isFirstWarmup && <div className="setph">{t('Warm-up')}</div>}
+    return <Fragment key={i}>
+      {isFirstWarmup && <div className="setph setph-warmup">{t('Warm-up')}</div>}
       {!warm && warmBefore && <div className="setsep" />}
       {/* A pyramid's Max set: the reps are what you managed, not a number to hit. */}
       {/* With the record to beat at this set's weight or heavier, from before this session. */}
@@ -40,24 +41,26 @@ export function setSlots(ctx) {
         if (!rec) return null
         return ' · ' + (rec.w > 0 ? tn('Record: {0} rep at {1}', 'Record: {0} reps at {1}', rec.r, fmtNum(rec.w) + ' ' + S.unit) : tn('Record: {0} rep', 'Record: {0} reps', rec.r))
       })()}</div>}
-      {!pairTail && swipeRow(s, i, perSide && isSideSet(s) ? sideStack(s, i, phaseNum)
-        : pairHead ? <>{plainRow(s, i)}{plainRow(entry.sets[i + 1], i + 1)}</> : plainRow(s, i))}
-      {swipeHint && swipeHint.i === i && swipeOn && <div className="swhint">
-        <button type="button" onClick={() => setUI({ swipeHint: null })}>
-          <Icon name="swap" /><span>{t('Psst: swipe a set. Left deletes, right copies.')}</span><Icon name="xmark" />
-        </button>
-      </div>}
-      {loadLine(String(i))}
-      {/* Drop-sets and rest-pause bursts extend this same row — no long rest, no new set.
-          A planned exercise arrives with these already filled in (applyIntensifierPlan);
-          every value here is just as editable as the main row's own weight/reps. */}
-      {!warm && mode === 'reps' && <>
-        <SetExtras row={s} i={i} loadStep={loadStep} stepLoad={stepLoad} onDropField={setDropField} onClusterField={setClusterField} onRemoveDrop={removeDrop} onRemoveCluster={removeCluster} onLoadLine={loadLine} />
-        {wc.setShortcuts && <div className="setextra">
-          {!isRestPauseSet(s) && <button className="chip add" onClick={() => addDropRow(i)}><Icon name="arrowDown" />{t('+ Drop')}</button>}
-          {!isDropSet(s) && <button className="chip add" onClick={() => addBurstRow(i)}><Icon name="bolt" />{t('+ Burst')}</button>}
+      <div className="setslot" data-warmup={warm || undefined} data-next-set={!pairTail && (i === nextSetIdx || (pairHead && i + 1 === nextSetIdx)) || undefined}>
+        {!pairTail && swipeRow(s, i, perSide && isSideSet(s) ? sideStack(s, i, phaseNum)
+          : pairHead ? <>{plainRow(s, i)}{plainRow(entry.sets[i + 1], i + 1)}</> : plainRow(s, i))}
+        {swipeHint && swipeHint.i === i && swipeOn && <div className="swhint">
+          <button type="button" onClick={() => setUI({ swipeHint: null })}>
+            <Icon name="swap" /><span>{t('Psst: swipe a set. Left deletes, right copies.')}</span><Icon name="xmark" />
+          </button>
         </div>}
-      </>}
-    </div>
+        {loadLine(String(i))}
+        {/* Drop-sets and rest-pause bursts extend this same row — no long rest, no new set.
+            A planned exercise arrives with these already filled in (applyIntensifierPlan);
+            every value here is just as editable as the main row's own weight/reps. */}
+        {!warm && mode === 'reps' && <>
+          <SetExtras row={s} i={i} loadStep={loadStep} stepLoad={stepLoad} onDropField={setDropField} onClusterField={setClusterField} onRemoveDrop={removeDrop} onRemoveCluster={removeCluster} onLoadLine={loadLine} />
+          {wc.setShortcuts && <div className="setextra">
+            {!isRestPauseSet(s) && <button className="chip add" onClick={() => addDropRow(i)}><Icon name="arrowDown" />{t('+ Drop')}</button>}
+            {!isDropSet(s) && <button className="chip add" onClick={() => addBurstRow(i)}><Icon name="bolt" />{t('+ Burst')}</button>}
+          </div>}
+        </>}
+      </div>
+    </Fragment>
   })
 }

@@ -57,9 +57,8 @@ describe('TodayGoalRingCard', () => {
 
     const text = host.textContent
     expect(text).toContain('مأموریت‌های امروز')
-    expect(text).toContain('پیشرفت امروز')
-    expect(text).toContain('مأموریت انجام شده')
-    expect(text).toContain('جلسه باشگاه')
+    expect(text).toContain('۱ از ۴ مأموریت انجام شده')
+    expect(text).toContain('تمرین')
     expect(text).toContain('پروتئین')
     expect(text).toContain('کالری')
     expect(text).toContain('آب')
@@ -95,7 +94,7 @@ describe('TodayGoalRingCard', () => {
 
     const openSheet = vi.spyOn(useUI.getState(), 'openSheet').mockImplementation(() => {})
     try {
-      const btn = [...host.querySelectorAll('button')].find(button => button.textContent === 'جزئیات مأموریت‌ها')
+      const btn = host.querySelector('button[aria-label="جزئیات مأموریت‌ها"]')
       act(() => btn.click())
       expect(openSheet).toHaveBeenCalledTimes(1)
       const renderSheet = openSheet.mock.calls[0][0]
@@ -150,7 +149,7 @@ describe('TodayGoalRingCard', () => {
     act(() => root.render(<TodayGoalRingCard />))
 
     const text = host.textContent
-    expect(text).toContain('جلسه باشگاه')
+    expect(text).toContain('تمرین')
     expect(text).toContain('پروتئین')
     expect(text).toContain('کالری')
     expect(text).toContain('آب')

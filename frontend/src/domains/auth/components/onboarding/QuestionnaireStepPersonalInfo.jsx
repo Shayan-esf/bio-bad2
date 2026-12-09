@@ -5,6 +5,8 @@ import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { CharacterAvatar } from '@domains/companion/index.js'
 import { FITNESS_GOALS, BLOOD_TYPES } from '@shared/lib/profile/profile-model.js'
 import { toNumber } from '@shared/lib/validation/fields.js'
+import { HeightPickerField } from '@shared/ui/pickers/HeightStadiometerRuler.jsx'
+import { WorkoutLocationPicker } from '@domains/exercises/index.js'
 
 // What is wrong with the box above it, said while the person is still in it rather than after
 // the save they were about to make.
@@ -40,6 +42,10 @@ export default function QuestionnaireStepPersonalInfo({
   setGoal,
   workoutDaysPerWeek,
   setWorkoutDaysPerWeek,
+  workoutLocation,
+  setWorkoutLocation,
+  availableEquipment,
+  setAvailableEquipment,
   autoAssignRoutines,
   setAutoAssignRoutines,
 }) {
@@ -289,22 +295,16 @@ export default function QuestionnaireStepPersonalInfo({
         </span>
 
         <div className="grid grid-cols-2 gap-3">
-          <div className="p-3 rounded-2xl bg-[var(--surface-2)] border border-black/5 dark:border-white/5">
-            <label className="block text-[11px] font-extrabold text-[var(--label-3)] mb-1">
-              قد (سانتی‌متر)
-            </label>
-            <div className="flex items-center gap-1">
-              <input
-                type="number"
-                min="100"
-                max="250"
-                value={heightCm}
-                onChange={e => setHeightCm(e.target.value)}
-                placeholder="178"
-                className="w-full text-[15px] font-black font-mono text-[var(--label)] bg-transparent border-0 focus:outline-none"
-              />
-              <span className="text-[11px] text-[var(--label-3)] font-bold">cm</span>
-            </div>
+          <div>
+            <HeightPickerField
+              value={heightCm}
+              onChange={v => setHeightCm(String(v))}
+              gender={gender}
+              min={100}
+              max={250}
+              placeholder={178}
+              label="قد (سانتی‌متر)"
+            />
             <FieldError msg={errors.heightCm} />
           </div>
 
@@ -445,6 +445,20 @@ export default function QuestionnaireStepPersonalInfo({
               </button>
             ))}
           </div>
+        </div>
+
+        {/* Workout Location & Auto Equipment Filter */}
+        <div className="pt-2 border-t border-black/5 dark:border-white/5 space-y-2">
+          <span className="text-[11px] font-extrabold text-[var(--label-3)] block">
+            کجا تمرین می‌کنید؟ (فیلتر خودکار تجهیزات)
+          </span>
+          <WorkoutLocationPicker
+            location={workoutLocation || 'commercial_gym'}
+            equipment={availableEquipment}
+            onLocationChange={setWorkoutLocation}
+            onEquipmentChange={setAvailableEquipment}
+            compact
+          />
         </div>
 
         {/* Starter Routine Auto-Assignment Checkbox & Adaptive Preview */}

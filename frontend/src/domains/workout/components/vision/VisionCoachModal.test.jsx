@@ -2,7 +2,7 @@
 import { act, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { DEFAULT_RULES } from '@domains/workout/lib/vision/rules.js';
+import { DEFAULT_RULES, TIMED_RULES } from '@domains/workout/lib/vision/rules.js';
 import VisionCoachModal from './VisionCoachModal.jsx';
 
 let tracker;
@@ -21,7 +21,7 @@ vi.mock('@domains/workout/lib/vision/usePoseTracker.js', () => ({
   },
 }));
 vi.mock('@domains/workout/lib/vision/voiceCoach.js', () => ({
-  voiceCoach: { setEnabled: vi.fn(), announceSetFinished: vi.fn(), announceFullRom: vi.fn() },
+  voiceCoach: { setEnabled: vi.fn(), announceSetFinished: vi.fn(), announceFullRom: vi.fn(), speak: vi.fn() },
 }));
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
@@ -124,4 +124,72 @@ it('renders the live reactive ROM gauge and toggleable PiP reference clip while 
   act(() => pip.querySelector('button[aria-label="بستن ویدیو مرجع"]').click());
   expect(document.querySelector('[data-testid="vision-pip-reference"]')).toBeNull();
   expect(document.querySelector('button[aria-label="نمایش ویدیو مرجع"]')).not.toBeNull();
+});
+
+it('supports unilateral side sets (L -> R) and timed isometric holds', () => {
+  const complete = vi.fn();
+  mockTrackerState = {
+    videoRef: null,
+    actualFacingMode: 'user',
+    isCameraActive: true,
+    error: null,
+    poseData: {
+      landmarks: null,
+      currentAngle: 120,
+      repCount: 0,
+      holdSec: 0,
+      isHolding: false,
+      romPct: 0,
+      poseVisible: true,
+      state: 'READY',
+      activeFaults: [],
+    },
+    finishSet: vi.fn(),
+  };
+
+  act(() => root.render(
+    <VisionCoachModal
+      rule={DEFAULT_RULES.bicep_curl}
+      exerciseName="جلوبازو تک‌دست"
+      sets={[{ sides: { L: { r: 8, done: false }, R: { r: 8, done: false } } }]}
+      currentSetIdx={0}
+      onCompleteSet={complete}
+      onClose={vi.fn()}
+    />,
+  ));
+
+  expect(document.body.textContent).toContain('سمت چپ');
+  expect(tracker.rule.lockedSide).toBe('left');
+
+  act(() => {
+    tracker.onSetFinished({ completedReps: 8, averageRomPct: 95 });
+  });
+  expect(complete).toHaveBeenCalledWith({ completedReps: 8, averageRomPct: 95 }, 0, { hasNext: true, side: 'L' });
+  expect(document.body.textContent).toContain('سمت راست');
+  expect(tracker.rule.lockedSide).toBe('right');
+
+  // Timed isometric mode (plank)
+  mockTrackerState.poseData = {
+    ...mockTrackerState.poseData,
+    currentAngle: 174,
+    holdSec: 18,
+    isHolding: true,
+    romPct: 60,
+    state: 'HOLDING',
+  };
+
+  act(() => root.render(
+    <VisionCoachModal
+      rule={TIMED_RULES.plank}
+      exerciseName="پلانک"
+      sets={[{ sec: 30 }]}
+      currentSetIdx={0}
+      onCompleteSet={vi.fn()}
+      onClose={vi.fn()}
+    />,
+  ));
+
+  expect(document.body.textContent).toContain('زمان (ثانیه)');
+  expect(document.body.textContent).toContain('در حال نگه‌داری');
+  expect(document.body.textContent).toContain('ثابت ✓');
 });

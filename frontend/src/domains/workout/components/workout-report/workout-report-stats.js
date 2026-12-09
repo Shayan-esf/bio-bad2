@@ -82,5 +82,5 @@ export function computeWorkoutReportStats({ w, st, isFa }) {
   const groups = sessionSections(w.entries)
   const grouped = groups.length > 1 || (groups[0] && groups[0].rid && (w.routineIds || []).length > 1)
 
-  return { dur, totalSets, routineObj, routineGlyph, tabOptions, topMuscleTags, weightUp, repsUp, prs, scoreFormatted, groups, grouped }
+  return { dur, loadMap, totalSets, routineObj, routineGlyph, tabOptions, topMuscleTags, weightUp, repsUp, prs, scoreFormatted, groups, grouped, done, planned, hasRoutine: Boolean(routineObj) }
 }

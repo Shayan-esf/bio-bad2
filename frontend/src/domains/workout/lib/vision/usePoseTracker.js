@@ -126,6 +126,7 @@ export function usePoseTracker({
   const validatorRef = useRef(null);
   const prevFeaturesRef = useRef(null);
   const animFrameId = useRef(null);
+  const holdRef = useRef({ ms: 0, totalMs: 0, lastTick: null, completed: false, lastAngle: null });
 
   const [isModelLoading, setIsModelLoading] = useState(false);
   const [isCameraStarting, setIsCameraStarting] = useState(false);
@@ -139,6 +140,8 @@ export function usePoseTracker({
     currentAngle: null,
     romPct: 0,
     repCount: 0,
+    holdSec: 0,
+    isHolding: false,
     state: FSM_STATES.IDLE,
     fps: 0,
     activeFaults: [],
@@ -168,6 +171,16 @@ export function usePoseTracker({
     worldSmootherRef.current.reset();
     validatorRef.current = new MovementPatternValidator(rule.patternSignature);
     prevFeaturesRef.current = null;
+    holdRef.current = { ms: 0, totalMs: 0, lastTick: null, completed: false, lastAngle: null };
+
+    if (rule.metric === 'isometricHold') {
+      fsmRef.current = null;
+      setPoseData(prev => ({
+        ...prev, landmarks: null, poseVisible: false, currentAngle: null, repCount: 0,
+        holdSec: 0, isHolding: false, romPct: 0, state: FSM_STATES.IDLE, patternMismatch: false, patternValidation: null,
+      }));
+      return;
+    }
 
     fsmRef.current = new RepCounterFSM(rule, {
       targetReps,
@@ -195,7 +208,7 @@ export function usePoseTracker({
         }));
       },
     });
-    setPoseData(prev => ({ ...prev, landmarks: null, poseVisible: false, currentAngle: null, repCount: 0, romPct: 0, state: FSM_STATES.IDLE, patternMismatch: false, patternValidation: null }));
+    setPoseData(prev => ({ ...prev, landmarks: null, poseVisible: false, currentAngle: null, repCount: 0, holdSec: 0, isHolding: false, romPct: 0, state: FSM_STATES.IDLE, patternMismatch: false, patternValidation: null }));
   }, [rule, targetReps, setIndex]);
 
   const stopCamera = useCallback(() => {
@@ -288,7 +301,30 @@ export function usePoseTracker({
     return stopCamera;
   }, [startCamera, stopCamera]);
 
-  const finishSet = () => fsmRef.current?.finishSet();
+  const finishSet = () => {
+    if (rule?.metric === 'isometricHold') {
+      const h = holdRef.current;
+      const completedSec = Math.max(1, Math.round(h.ms / 1000));
+      if (h.completed || h.ms < 500) return;
+      h.completed = true;
+      const stability = h.totalMs > 0 ? Math.round((h.ms / h.totalMs) * 100) : 100;
+      const formScore = Math.max(50, Math.min(100, stability));
+      callbacksRef.current.onSetFinished?.({
+        isTimed: true,
+        completedSec,
+        completedReps: completedSec,
+        targetSec: targetReps,
+        targetReps,
+        validReps: 1,
+        partialReps: 0,
+        averageRomPct: stability,
+        formScore,
+        reps: [],
+      });
+      return;
+    }
+    fsmRef.current?.finishSet();
+  };
 
   // Inference loop
   useEffect(() => {
@@ -316,6 +352,7 @@ export function usePoseTracker({
       validatorRef.current?.reset();
       prevFeaturesRef.current = null;
       sideRef.current = null;
+      holdRef.current.lastTick = null;
     };
 
     const renderLoop = () => {
@@ -392,11 +429,14 @@ export function usePoseTracker({
                 : calculateAngle(a, joint, b, true);
             };
             const fsm = fsmRef.current;
-            const visibleSides = usesTrunkTilt ? [] : ['left', 'right'].filter(visible);
-            if (!usesTrunkTilt && (!sideRef.current || !visible(sideRef.current))) {
+            const lockedSide = rule.lockedSide === 'left' || rule.lockedSide === 'right' ? rule.lockedSide : null;
+            const visibleSides = usesTrunkTilt
+              ? []
+              : (lockedSide ? [lockedSide] : ['left', 'right']).filter(visible);
+            if (!usesTrunkTilt && (!sideRef.current || !visible(sideRef.current) || (lockedSide && sideRef.current !== lockedSide))) {
               sideRef.current = [...visibleSides].sort((a, b) => confidence(b) - confidence(a))[0] ?? null;
             }
-            if (isLateralRaise && fsm?.state === FSM_STATES.READY && fsm.returnedToStart) {
+            if (isLateralRaise && !lockedSide && fsm?.state === FSM_STATES.READY && fsm.returnedToStart) {
               const leading = [...visibleSides].sort((a, b) => angleFor(b) - angleFor(a))[0];
               if (leading && angleFor(leading) >= rule.thresholds.startEccentric) sideRef.current = leading;
             }
@@ -405,15 +445,25 @@ export function usePoseTracker({
               ? tilt.confidence >= 0.5 && [11, 12, 23, 24].every(i => isLandmarkVisible(rawLandmarks[i]))
               : Boolean(side && visible(side));
             let measuredAngle = null;
+            let activeSide = side;
             if (validLandmarks) {
               if (usesTrunkTilt) {
                 measuredAngle = tilt.tilt;
-              } else if (rule.bilateral && visibleSides.length === 2) {
+              } else if (!lockedSide && (rule.bilateral || rule.alternating) && visibleSides.length === 2) {
                 const wL = confidence('left');
                 const wR = confidence('right');
                 const aL = angleFor('left');
                 const aR = angleFor('right');
-                measuredAngle = Math.round((aL * wL + aR * wR) / Math.max(0.01, wL + wR));
+                const isDecreasing = (rule.thresholds?.readyAngle ?? 165) > (rule.thresholds?.fullRom ?? 85);
+                // For alternating / single-limb exercises (or when one limb clearly leads while the
+                // other rests), track the active limb instead of averaging it with the resting limb.
+                if (rule.alternating || Math.abs(aL - aR) >= 22) {
+                  const leftLeads = isDecreasing ? aL <= aR : aL >= aR;
+                  activeSide = leftLeads ? 'left' : 'right';
+                  measuredAngle = leftLeads ? aL : aR;
+                } else {
+                  measuredAngle = Math.round((aL * wL + aR * wR) / Math.max(0.01, wL + wR));
+                }
               } else {
                 measuredAngle = angleFor(side);
               }
@@ -430,7 +480,7 @@ export function usePoseTracker({
               }
             } else {
               poseLostSince = null;
-              const activeKey = rule.bilateral && visibleSides.length === 2 ? 'both' : side;
+              const activeKey = (rule.bilateral || rule.alternating) && visibleSides.length === 2 ? 'both' : activeSide;
               if (sampledSide !== activeKey) {
                 angleSamples = [];
                 sampledSide = activeKey;
@@ -493,40 +543,93 @@ export function usePoseTracker({
                 }
               }
 
-              // Extract features and validate movement pattern against planned exercise
-              let patternValidation = { isMatch: true, score: 1.0 };
-              const features = extractFrameFeatures(geometry, prevFeaturesRef.current, now);
-              for (const [joint, sides] of Object.entries(FEATURE_JOINTS)) {
-                const measures = sides.flatMap((indices, index) => indices.every(i => isLandmarkVisible(rawLandmarks[i]))
-                  ? [features.angles[joint + (index === 0 ? 'L' : 'R')]] : []);
-                features.angles[joint] = measures.length ? measures.reduce((sum, value) => sum + value, 0) / measures.length : null;
-              }
-              features.angles[rule.primaryJoint] = angle;
-              prevFeaturesRef.current = features;
-              if (validatorRef.current) {
-                patternValidation = validatorRef.current.recordFrame(features, now);
-              }
+              // Timed / isometric hold evaluation (plank, side plank, wall sit, dead hang)
+              if (rule.metric === 'isometricHold') {
+                const minA = rule.thresholds?.minAngle ?? 145;
+                const maxA = rule.thresholds?.maxAngle ?? 185;
+                const isHolding = angle >= minA && angle <= maxA;
+                const h = holdRef.current;
+                const activeCounting = callbacksRef.current.countingEnabled && !h.completed;
+                if (activeCounting && h.lastTick != null) {
+                  const dt = Math.min(250, Math.max(0, now - h.lastTick));
+                  h.totalMs += dt;
+                  if (isHolding) h.ms += dt;
+                }
+                h.lastTick = activeCounting ? now : null;
+                const holdSec = Math.floor(h.ms / 1000);
+                const holdPct = targetReps > 0 ? Math.min(100, Math.round((holdSec / targetReps) * 100)) : (isHolding ? 100 : 0);
+                const holdFaults = activeCounting && !isHolding ? ['formBreak'] : [];
 
-              // Update FSM with pattern validation and pose visibility
-              if (fsmRef.current) {
-                fsmRef.current.update(angle, detectedFaults, now, patternValidation, callbacksRef.current.countingEnabled);
-              }
+                if (activeCounting && targetReps > 0 && h.ms >= targetReps * 1000 && !h.completed) {
+                  h.completed = true;
+                  const stability = h.totalMs > 0 ? Math.round((h.ms / h.totalMs) * 100) : 100;
+                  callbacksRef.current.onSetFinished?.({
+                    isTimed: true,
+                    completedSec: targetReps,
+                    completedReps: targetReps,
+                    targetSec: targetReps,
+                    targetReps,
+                    validReps: 1,
+                    partialReps: 0,
+                    averageRomPct: stability,
+                    formScore: Math.max(50, Math.min(100, stability)),
+                    reps: [],
+                  });
+                }
 
-              setPoseData(prev => ({
-                ...prev,
-                landmarks: smoothed,
-                activeJoints: side ? jointsFor(side) : null,
-                currentAngle: angle,
-                romPct: prev.romPct,
-                state: prev.state,
-                fps: currentFps,
-                activeFaults: detectedFaults,
-                poseVisible: true,
-                orientation,
-                orientationHint,
-                patternMismatch: !patternValidation.isMatch,
-                patternValidation,
-              }));
+                setPoseData(prev => ({
+                  ...prev,
+                  landmarks: smoothed,
+                  activeJoints: activeSide ? jointsFor(activeSide) : null,
+                  currentAngle: angle,
+                  romPct: holdPct,
+                  holdSec,
+                  isHolding,
+                  state: !activeCounting ? FSM_STATES.IDLE : (isHolding ? 'HOLDING' : 'PAUSED'),
+                  fps: currentFps,
+                  activeFaults: holdFaults,
+                  poseVisible: true,
+                  orientation,
+                  orientationHint,
+                  patternMismatch: false,
+                  patternValidation: { isMatch: true, score: 1 },
+                }));
+              } else {
+                // Extract features and validate movement pattern against planned exercise
+                let patternValidation = { isMatch: true, score: 1.0 };
+                const features = extractFrameFeatures(geometry, prevFeaturesRef.current, now);
+                for (const [joint, sides] of Object.entries(FEATURE_JOINTS)) {
+                  const measures = sides.flatMap((indices, index) => indices.every(i => isLandmarkVisible(rawLandmarks[i]))
+                    ? [features.angles[joint + (index === 0 ? 'L' : 'R')]] : []);
+                  features.angles[joint] = measures.length ? measures.reduce((sum, value) => sum + value, 0) / measures.length : null;
+                }
+                features.angles[rule.primaryJoint] = angle;
+                prevFeaturesRef.current = features;
+                if (validatorRef.current) {
+                  patternValidation = validatorRef.current.recordFrame(features, now);
+                }
+
+                // Update FSM with pattern validation and pose visibility
+                if (fsmRef.current) {
+                  fsmRef.current.update(angle, detectedFaults, now, patternValidation, callbacksRef.current.countingEnabled);
+                }
+
+                setPoseData(prev => ({
+                  ...prev,
+                  landmarks: smoothed,
+                  activeJoints: activeSide ? jointsFor(activeSide) : null,
+                  currentAngle: angle,
+                  romPct: prev.romPct,
+                  state: prev.state,
+                  fps: currentFps,
+                  activeFaults: detectedFaults,
+                  poseVisible: true,
+                  orientation,
+                  orientationHint,
+                  patternMismatch: !patternValidation.isMatch,
+                  patternValidation,
+                }));
+              }
             }
           }
         }

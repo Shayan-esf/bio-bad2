@@ -9,10 +9,15 @@ import { Segmented } from '@shared/ui/controls.jsx'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { ShareCardStudio, useShareCard } from '@shared/ui/share/index.js'
 import { WorkoutProgressionView, WorkoutMusclesView } from '../sheets/detail/progression-views.jsx'
-import WorkoutHeartZonesCard from './WorkoutHeartZonesCard.jsx'
+import WorkoutReportHealth from './workout-report/WorkoutReportHealth.jsx'
+import { WorkoutMuscleFeedback, WorkoutVolumeComparison } from './workout-report/WorkoutReportFeedback.jsx'
+import { FinishMetricsGrid } from '../sheets/finish/finish-summary/FinishMetricsGrid.jsx'
+import { FinishPrCard } from '../sheets/finish/finish-summary/FinishPrCard.jsx'
+import { dayNoteOf } from '../lib/day-notes.js'
+import { workoutDay } from '../lib/history/history.js'
+import { sameWorkout } from '../lib/workout-date.js'
 import { WorkoutReportHeader } from './workout-report/WorkoutReportHeader.jsx'
 import { WorkoutReportHero } from './workout-report/WorkoutReportHero.jsx'
-import { WorkoutReportHighlights } from './workout-report/WorkoutReportHighlights.jsx'
 import { WorkoutReportGroups } from './workout-report/WorkoutReportEntryRows.jsx'
 import { WorkoutReportNoteCard } from './workout-report/WorkoutReportNoteCard.jsx'
 import { WorkoutReportNotFound } from './workout-report/WorkoutReportNotFound.jsx'
@@ -33,7 +38,9 @@ export default function WorkoutReportView() {
 
   // Find workout by ID, timestamp, or location state
   const w = useMemo(() => {
-    if (location.state?.workout) return location.state.workout
+    if (location.state?.workout) {
+      return st.workouts?.find(item => sameWorkout(item, location.state.workout)) ?? location.state.workout
+    }
     if (!id) return st.workouts?.[st.workouts.length - 1] || null
     return (
       (st.workouts || []).find(
@@ -62,9 +69,9 @@ export default function WorkoutReportView() {
   // If workout not found
   if (!w) return <WorkoutReportNotFound isFa={isFa} navigate={navigate} />
 
-  const { dur, totalSets, routineGlyph, tabOptions, topMuscleTags, weightUp, repsUp, prs, scoreFormatted, groups, grouped } =
+  const { loadMap, totalSets, routineGlyph, tabOptions, prs, scoreFormatted, groups, grouped } =
     computeWorkoutReportStats({ w, st, isFa })
-  const { copyAsText, exportFit, shareAsImage, editWorkout, repeatToday, changeDate, changeDuration, saveAsRoutine, deleteWorkout } =
+  const { copyAsText, exportFit, editWorkout, repeatToday, changeDate, changeDuration, saveAsRoutine, deleteWorkout } =
     createWorkoutReportActions({ w, st, note, nameOf, update, toast, ui, navigate, saveNote, latest, initial, onShare: handleShare })
 
   return (
@@ -73,7 +80,8 @@ export default function WorkoutReportView() {
       <WorkoutReportHeader w={w} st={st} isFa={isFa} navigate={navigate} saveNote={saveNote} onShare={handleShare} onCopy={copyAsText} />
 
       {/* 2. Hero Card with Stats */}
-      <WorkoutReportHero w={w} st={st} dur={dur} totalSets={totalSets} routineGlyph={routineGlyph} isFa={isFa} scoreFormatted={scoreFormatted} />
+      <WorkoutReportHero w={w} prCount={prs} routineGlyph={routineGlyph} isFa={isFa} scoreFormatted={scoreFormatted} />
+      <FinishMetricsGrid w={w} isFa={isFa} unit={st.unit} doneSets={totalSets} />
 
       {/* 3. Segmented Navigation Tabs */}
       <div className="wd-nav-tabs-wrapper mb-4">
@@ -85,11 +93,11 @@ export default function WorkoutReportView() {
       {/* TAB 1: SUMMARY (خلاصه) */}
       {activeTab === 'summary' && (
         <>
-          {/* Health Connect Heart Rate & Fat Burn Zones Component */}
-          <WorkoutHeartZonesCard workout={w} />
-
-          {/* Quick Highlight Cards */}
-          <WorkoutReportHighlights setActiveTab={setActiveTab} isFa={isFa} weightUp={weightUp} repsUp={repsUp} prs={prs} topMuscleTags={topMuscleTags} />
+          <WorkoutVolumeComparison w={w} st={st} isFa={isFa} />
+          <WorkoutReportHealth workout={w} isFa={isFa} energy={dayNoteOf(st, workoutDay(w))?.energy} />
+          <FinishPrCard isFa={isFa} prs={w.prs || []} e1prs={[]} prCount={prs} st={st} />
+          <WorkoutMuscleFeedback workout={w} loadMap={loadMap} isFa={isFa} />
+          <WorkoutMediaSection w={w} recap />
 
           {/* Exercise Breakdown List */}
           <div className="wd-exercises-section" style={{ marginBottom: 14 }}>
@@ -119,7 +127,7 @@ export default function WorkoutReportView() {
             <WorkoutReportGroups w={w} st={st} isFa={isFa} nameOf={nameOf} grouped={grouped} groups={groups} />
           </div>
 
-          <WorkoutMediaSection w={w} />
+          <WorkoutMediaSection w={w} recap />
 
           <WorkoutReportNoteCard noteRef={noteRef} note={note} setNote={setNote} onNoteFocus={onNoteFocus} saveNote={saveNote} />
         </>

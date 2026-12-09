@@ -5,6 +5,7 @@ export { profileOf, withProfileUpdated, calculateBMI, calculateBMR, calculateIde
 import { profileOf, withProfileUpdated, calculateBMI, calculateBMR, calculateIdealWeightRange, FITNESS_GOALS } from './profile-model.js'
 import { useCompanionStore } from '@domains/companion/store/companion-store.js'
 import { useStore } from '@store/core/useStore.js'
+import { applyWorkoutLocationEquipment } from './location-equipment.js'
 
 /**
  * Activity multiplier mapped to numeric factor
@@ -290,6 +291,14 @@ export function syncProfileFields(rawUpdates = {}, updateFn = null) {
         ...(updates.healthSyncEnabled !== undefined ? { healthSyncEnabled: Boolean(updates.healthSyncEnabled) } : {}),
         ...(updates.avatarId ? { avatarId: updates.avatarId } : {}),
         ...(updates.photoUrl !== undefined ? { photoUrl: updates.photoUrl } : {}),
+        ...(updates.handle !== undefined ? { handle: updates.handle } : {}),
+        ...(updates.bio !== undefined ? { bio: updates.bio } : {}),
+        ...(updates.badge !== undefined ? { badge: updates.badge } : {}),
+        ...(updates.bannerUrl !== undefined ? { bannerUrl: updates.bannerUrl } : {}),
+        ...(updates.hideWeightOnProfile !== undefined ? { hideWeightOnProfile: Boolean(updates.hideWeightOnProfile) } : {}),
+        ...(updates.pinnedMedals !== undefined ? { pinnedMedals: updates.pinnedMedals } : {}),
+        ...(updates.seenMedals !== undefined ? { seenMedals: updates.seenMedals } : {}),
+        ...(updates.socialMoments !== undefined ? { socialMoments: updates.socialMoments } : {}),
         ...(updates.mascotName ? { mascotName: updates.mascotName } : {}),
         ...(updates.mascotColor ? { mascotColor: updates.mascotColor } : {}),
         ...(updates.eatingAssessment !== undefined ? { eatingAssessment: updates.eatingAssessment } : {}),
@@ -304,6 +313,14 @@ export function syncProfileFields(rawUpdates = {}, updateFn = null) {
 
       const nextS = withProfileUpdated(s, profileUpdates)
       Object.assign(s, nextS)
+
+      if ((updates.workoutLocation || updates.equipment) && updates.skipAutoEquip !== true) {
+        applyWorkoutLocationEquipment(
+          s,
+          updates.workoutLocation || curProfile.workoutLocation || 'commercial_gym',
+          updates.equipment || null,
+        )
+      }
 
       // Also record latest weigh-in into bodyweight history
       if (updates.weightKg && Array.isArray(s.bodyweight)) {

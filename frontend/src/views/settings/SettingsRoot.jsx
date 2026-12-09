@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import Icon from '@shared/ui/Icon.jsx'
 import ChangelogModal from '@shared/ui/ChangelogModal.jsx'
@@ -17,6 +17,8 @@ import {
   SettingsSubscriptionCard,
   SettingsReferralCard,
 } from '@domains/settings/index.js'
+import { useStore } from '@store/core/useStore.js'
+import { isAdminSurfaceVisible } from '@app/lib/presenter.js'
 import { PLAN_TIERS, getActivePlanTiers, effectiveSubscription } from '@domains/subscription/lib/subscription.js'
 import { profileOf, getQuestionnaireStats } from '@shared/lib/profile/profile-model.js'
 import { getGhostCoach, isCoachUser } from '@domains/coaching/lib/trainer/trainer.js'
@@ -24,6 +26,7 @@ import { t, tn } from '@shared/lib/i18n/i18n.js'
 import { isLocalhost } from '@app/lib/dev-auth.js'
 import { useUI } from '@store/ui/useUI.js'
 import { Section, Row, Segmented } from '@shared/ui/controls.jsx'
+import { todayGoalDetailSheet } from '@app/sheets.jsx'
 
 export function SettingsRoot({
   S,
@@ -46,6 +49,33 @@ export function SettingsRoot({
   const routerNav = useNavigate()
   const nav = propNav || routerNav
   const [showChangelogModal, setShowChangelogModal] = useState(false)
+  const presenterMode = useStore(s => s.presenterMode)
+  const showAdminSurfaces = isAdminSurfaceVisible({ user, presenterMode, localhost: isLocalhost() })
+
+  const displayBadge = useMemo(() => {
+    if (presenterMode) return null
+    if (user?.badge && user.badge.title) return user.badge
+    if (user?.admin) {
+      return {
+        id: 'admin_badge',
+        title: user.adminRole === 'content_manager'
+          ? 'مدیر محتوا'
+          : user.adminRole === 'community_manager'
+          ? 'مدیر اعضا'
+          : user.adminRole === 'marketing_manager'
+          ? 'مدیر مارکتینگ'
+          : user.adminRole === 'support_auditor'
+          ? 'ناظر سیستم'
+          : 'مدیر کل',
+        icon: 'crown',
+        color: '#f59e0b',
+        styleType: 'gold',
+        effect: 'shimmer',
+        description: 'مدیریت و راهبری سامانه بیو پاد',
+      }
+    }
+    return null
+  }, [presenterMode, user?.badge, user?.admin, user?.adminRole])
 
   const openHealthConnectSheet = propOpenHealthConnectSheet || (() => {
     useUI.getState().openSheet(close => (
@@ -78,7 +108,7 @@ export function SettingsRoot({
   const ghostCoach = getGhostCoach()
   const isCoach = isCoachUser(user, S)
   const hasCoachRole = user?.role === 'coach' || user?.role === 'trainer'
-  const canSeeCoachCard = Boolean(user?.admin || isCoach || ghostCoach)
+  const canSeeCoachCard = !presenterMode && Boolean(user?.admin || isCoach || ghostCoach)
   const sub = effectiveSubscription(S?.subscription)
   const allTiers = getActivePlanTiers(S)
   const tier = allTiers[sub.tier] || allTiers.basic || PLAN_TIERS.basic
@@ -91,36 +121,25 @@ export function SettingsRoot({
     : MOBILE ? { title: profile.fullName || t('This phone'), sub: t('All data stays on this phone') }
     : { title: profile.fullName || t('Guest'), sub: t('Your data lives on this device. Sign in to sync.') }
 
+  const groupTitle = firstId => {
+    const isFa = lang === 'fa'
+    switch (firstId) {
+      case 'workout': return isFa ? 'تمرین و هشدارها' : 'Training & alerts'
+      case 'plan': return isFa ? 'برنامه و تجهیزات' : 'Plan & equipment'
+      case 'look': return isFa ? 'ظاهر و مربی' : 'Appearance & coach'
+      case 'data': return isFa ? 'داده‌ها و درباره برنامه' : 'Data & about'
+      default: return undefined
+    }
+  }
+
   return (
-    <div className="narrow">
+    <div className="narrow settings-root">
       <div className="sp-root-header sp-root-hdr">
         <h1 className="sp-root-title">{t('Settings')}</h1>
         <button className="iconbtn sp-back active:scale-95" onClick={home} aria-label={t('Home')}>
           <Icon name="chevronLeft" /><span className="sr-only">{t('Home')}</span>
         </button>
       </div>
-          {/* Theme Quick Switcher (commented out temporarily) */}
-          {/* <div className="card card-sleep" style={{ padding: '16px 18px', marginBottom: 16 }}>
-            <div className="row between" style={{ gap: 12, alignItems: 'center' }}>
-              <div className="row" style={{ gap: 14, alignItems: 'center' }}>
-                <span className="card-icon-squircle blue">
-                  <Icon name="palette" />
-                </span>
-                <span style={{ fontSize: 16, fontWeight: 700 }}>{t('Theme')}</span>
-              </div>
-              <Segmented
-                className="seg-inline seg-theme"
-                options={[
-                  { value: 'light', icon: 'sun', 'aria-label': t('Light'), title: t('Light') },
-                  { value: 'dark', icon: 'moon', 'aria-label': t('Dark'), title: t('Dark') },
-                  { value: 'system', icon: 'mobile', 'aria-label': t('System'), title: t('System') },
-                ]}
-                value={S.theme || 'light'}
-                onChange={v => update(s => { s.theme = v })}
-              />
-            </div>
-          </div> */}
-
           {/* User Account & Questionnaire Card */}
           <SettingsAccountCard
             profile={profile}
@@ -128,6 +147,7 @@ export function SettingsRoot({
             tier={tier}
             sync={sync}
             user={user}
+            displayBadge={displayBadge}
             open={open}
             openComprehensiveAnalysisSheet={openComprehensiveAnalysisSheet}
             questionnaireStats={questionnaireStats}
@@ -138,17 +158,15 @@ export function SettingsRoot({
           {/* Quick links to screens that have no tab of their own */}
           <Section title={lang === 'fa' ? 'دسترسی سریع' : 'Quick access'}>
             <Row
-              icon="dumbbell"
-              iconTint="#EA580C"
-              title={lang === 'fa' ? 'شروع تمرین' : 'Start a workout'}
-              subtitle={lang === 'fa' ? 'تمرین امروز یا جلسهٔ نیمه‌کاره را ادامه بده' : "Start today's session or continue one in progress"}
+              icon="target"
+              title={lang === 'fa' ? 'هدف‌گذاری و تعهد روزانه' : 'Daily Goals & Commitment'}
+              subtitle={lang === 'fa' ? 'جزئیات تعهد، اهداف روزانه، آب و عادت‌ها' : 'Daily commitment, goals, hydration & habits'}
               accessory="chevron"
-              onClick={() => nav('/workout')}
+              onClick={() => todayGoalDetailSheet()}
               className="sp-root-row"
             />
             <Row
               icon="trophy"
-              iconTint="#F59E0B"
               title={lang === 'fa' ? 'چالش‌ها' : 'Challenges'}
               subtitle={lang === 'fa' ? 'چالش‌های ۳۰ روزه و برنامه‌های تحول' : '30-day challenges and transformation plans'}
               accessory="chevron"
@@ -157,7 +175,6 @@ export function SettingsRoot({
             />
             <Row
               icon="video"
-              iconTint="var(--purple)"
               title={lang === 'fa' ? 'دوره‌های ویدیویی' : 'Video courses'}
               subtitle={lang === 'fa' ? 'آموزش‌های ویدیویی بیوپاد و مربی‌ها؛ رایگان یا خرید تک‌دوره' : 'Video lessons from BioPad and coaches, free or single purchase'}
               accessory="chevron"
@@ -166,7 +183,6 @@ export function SettingsRoot({
             />
             <Row
               icon="shoppingBag"
-              iconTint="#10B981"
               title={lang === 'fa' ? 'فروشگاه و مکمل‌ها' : 'Shop & Supplements'}
               subtitle={lang === 'fa' ? 'فروش مستقیم بیوپاد و مربیان: مکمل، مراقبت پوست، پوشاک و تجهیزات' : 'Direct from BioPad and coaches: supplements, skin care, gear & apparel'}
               accessory="chevron"
@@ -218,12 +234,11 @@ export function SettingsRoot({
 
           {/* Standard Settings Groups */}
           {ROOT_GROUPS.map(g => g.filter(id => pageVisible(id, ctx))).filter(g => g.length).map(g => (
-            <Section key={g[0]}>
+            <Section key={g[0]} title={groupTitle(g[0])}>
               {g.map(id => (
                 <Row
                   key={id}
                   icon={PAGES[id].icon}
-                  iconTint={PAGES[id].tint}
                   title={t(PAGES[id].title)}
                   value={preview[id]?.() || null}
                   accessory="chevron"
@@ -234,8 +249,8 @@ export function SettingsRoot({
             </Section>
           ))}
 
-          {/* Admin Panel Direct Entry */}
-          {(user?.admin || isLocalhost()) && (
+          {/* Admin Panel Direct Entry (hidden in Presenter Mode) */}
+          {showAdminSurfaces && (
             <Section title={lang === 'fa' ? 'مدیریت و کنترل سرور' : 'Administration'}>
               <Row
                 icon="crown"
@@ -290,7 +305,7 @@ export function SettingsRoot({
           </Section>
 
           {/* Logout Button */}
-          {user && !DEMO && (
+          {user && !DEMO && !presenterMode && (
             <div className="mt-6 mb-2">
               <button
                 type="button"

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
+import { MOBILE, shareExportBlob } from '@app/lib/mobile.js'
 import { copyText } from '@app/lib/clipboard.js'
 import Icon from '@shared/ui/Icon.jsx'
 import {
@@ -55,11 +56,20 @@ export default function ShareCardStudio({
   isOpen,
   onClose,
   card,
+  tabs = null,
+  initialTabId = null,
   scope,
   statKey,
   onSaved,
 }) {
-  const base = useMemo(() => normalizeShareCard(card), [card])
+  const hasTabs = Array.isArray(tabs) && tabs.length > 1
+  const [activeTabId, setActiveTabId] = useState(() => initialTabId || tabs?.[0]?.id || null)
+  const activeTabCard = useMemo(() => {
+    if (!hasTabs) return card
+    const found = tabs.find((item) => item.id === activeTabId) || tabs[0]
+    return found?.card || card
+  }, [hasTabs, tabs, activeTabId, card])
+  const base = useMemo(() => normalizeShareCard(activeTabCard), [activeTabCard])
   const baseRef = useRef(base)
   baseRef.current = base
   const isFa = base.isFa
@@ -78,7 +88,10 @@ export default function ShareCardStudio({
   // Only on the open transition: a parent re-render must not wipe what the athlete is composing.
   useEffect(() => {
     if (!isOpen) return
-    const b = baseRef.current
+    const nextTabId = hasTabs ? (initialTabId || tabs[0]?.id || null) : null
+    setActiveTabId(nextTabId)
+    const initialRaw = hasTabs ? ((tabs.find((item) => item.id === nextTabId) || tabs[0])?.card || card) : baseRef.current
+    const b = normalizeShareCard(initialRaw)
     setFormatId(b.formatId)
     setThemeId(b.themeId)
     setShow(b.show)
@@ -86,7 +99,15 @@ export default function ShareCardStudio({
     setStamp(b.stamp || UGC_STAMPS[0].emoji)
     setPhoto(b.photo)
     setFeedback(null)
-  }, [isOpen])
+  }, [isOpen, hasTabs, initialTabId])
+
+  const handleSelectTab = (tab) => {
+    if (!tab || tab.id === activeTabId) return
+    setActiveTabId(tab.id)
+    const next = normalizeShareCard(tab.card)
+    setShow(next.show)
+    setFeedback(null)
+  }
 
   useEffect(() => {
     if (!isOpen) return
@@ -206,17 +227,25 @@ export default function ShareCardStudio({
         say(isFa ? 'ساخت تصویر در این مرورگر ممکن نشد' : 'This browser could not build the image', 'warn')
         return
       }
-      const file = new File([blob], shareCardFileName(liveCard, formatId), { type: 'image/png' })
-      if (navigator.canShare?.({ files: [file] }) && navigator.share) {
+      const filename = shareCardFileName(liveCard, formatId)
+      if (MOBILE) {
+        await shareExportBlob(blob, filename)
+        return
+      }
+      const file = typeof File === 'function' ? new File([blob], filename, { type: 'image/png' }) : null
+      if (file && navigator.canShare?.({ files: [file] }) && navigator.share) {
         try {
           await navigator.share({ files: [file], title: liveCard.title, text: shareCardText(liveCard) })
           say(isFa ? 'کارت به اشتراک گذاشته شد' : 'Card shared')
           return
-        } catch { /* dismissed: fall through to the download */ }
+        } catch (error) {
+          if (error?.name === 'AbortError') return
+        }
       }
       downloadBlob(blob)
       say(isFa ? 'کارت تصویری ذخیره شد' : 'Card image saved')
-    } catch {
+    } catch (error) {
+      if (error?.name === 'AbortError' || /cancel|dismiss/i.test(error?.message ?? '')) return
       say(isFa ? 'اشتراک‌گذاری ممکن نشد' : 'Sharing failed', 'warn')
     } finally {
       setBusy(false)
@@ -338,7 +367,9 @@ export default function ShareCardStudio({
               </span>
               <div className="min-w-0">
                 <h3 id="share-studio-title" className="m-0 truncate text-[15px] font-black text-slate-900 dark:text-white">
-                  {isFa ? 'استودیوی کارت اشتراک' : 'Share card studio'}
+                  {hasTabs
+                    ? (isFa ? 'چی می‌خوای به اشتراک بذاری؟' : 'What do you want to show?')
+                    : (isFa ? 'استودیوی کارت اشتراک' : 'Share card studio')}
                 </h3>
                 <p className="m-0 truncate text-[11px] font-medium text-slate-500 dark:text-slate-400">
                   {isFa ? 'همان چیزی که می‌بینی، دانلود می‌شود' : 'What you see is what downloads'}
@@ -354,6 +385,37 @@ export default function ShareCardStudio({
               <Icon name="xmark" size={15} />
             </button>
           </div>
+
+          {hasTabs && (
+            <div className="shrink-0 border-b border-slate-100 px-4 py-2.5 dark:border-slate-800 sm:px-6">
+              <div
+                role="tablist"
+                aria-label={isFa ? 'انتخاب نوع کارت اشتراک' : 'Share card type'}
+                className="mx-auto grid max-w-md grid-cols-2 gap-1 rounded-full border border-slate-200/80 bg-slate-100/90 p-1 dark:border-white/10 dark:bg-slate-800/80"
+              >
+                {tabs.map((tab) => {
+                  const active = tab.id === activeTabId
+                  return (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      role="tab"
+                      aria-selected={active}
+                      onClick={() => handleSelectTab(tab)}
+                      className={`cursor-pointer rounded-full px-3 py-2 text-[12px] font-extrabold transition-all ${
+                        active
+                          ? 'text-white shadow-sm'
+                          : 'text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white'
+                      }`}
+                      style={active ? { background: `linear-gradient(135deg, ${theme.accent}, ${theme.accent2})` } : undefined}
+                    >
+                      {tab.label}
+                    </button>
+                  )
+                })}
+              </div>
+            </div>
+          )}
 
           {/* Body: preview + control rail */}
           <div className={`grid flex-1 gap-4 overflow-y-auto p-4 sm:p-6 lg:grid-cols-[minmax(0,380px)_minmax(0,1fr)] ${SCROLL}`}>
@@ -556,6 +618,7 @@ export default function ShareCardStudio({
                   <button
                     type="button"
                     onClick={handleShareImage}
+                    aria-label={isFa ? 'اشتراک‌گذاری تصویر' : 'Share image'}
                     disabled={busy}
                     className="flex cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white py-2.5 text-[11px] font-bold text-slate-700 transition-all active:scale-[0.98] disabled:opacity-60 dark:border-white/10 dark:bg-slate-900/60 dark:text-slate-200"
                   >

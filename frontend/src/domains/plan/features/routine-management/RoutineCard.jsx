@@ -104,7 +104,9 @@ export default function RoutineCard({
     : {
         blue: 'var(--glow-stress, #e0f2fe)',
         peach: 'var(--glow-energy, #ffedd5)',
+        amber: 'var(--glow-energy, #ffedd5)',
         mint: 'var(--glow-activity, #dcfce7)',
+        pink: 'var(--glow-cycle, #fce7f3)',
         purple: 'var(--glow-sleep, #f3e8ff)',
       }[color] || 'var(--glow-sleep, #f3e8ff)'
 

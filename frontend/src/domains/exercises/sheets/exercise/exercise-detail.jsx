@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 
 import { useStore } from '@store/core/useStore.js'
 
@@ -26,7 +26,7 @@ import LineChart from '@shared/ui/charts/LineChart.jsx'
 
 import Icon from '@shared/ui/Icon.jsx'
 
-import { Button, Segmented, Stepper } from '@shared/ui/controls.jsx'
+import { Button, Segmented } from '@shared/ui/controls.jsx'
 
 import { glyphOf, DEFAULT_GLYPH } from '@app/lib/glyphs.js'
 
@@ -38,11 +38,9 @@ import { sameMuscleFirst } from '@domains/exercises/lib/similar-exercises.js'
 
 import { MUSCLE_NAME, canonicalMuscle } from '@domains/exercises/lib/muscles.js'
 
-import { estimate1RM, best1RM, REP_CAP, formulaOf, FORMULA_NAMES } from '@domains/workout/lib/progression/onerm.js'
-
 import { exerciseHistory } from '@domains/exercises/lib/exercise-history.js'
 
-import { isBellEx, dbLoadFor, withDbLoad, currentDbLoad } from '@domains/exercises/lib/dumbbells.js'
+import { isBellEx, currentDbLoad } from '@domains/exercises/lib/dumbbells.js'
 
 
 
@@ -73,38 +71,19 @@ import { trainedBy } from './trained-by.js'
 
 import { customExSheet, deleteCustomEx } from './custom-exercise.jsx'
 
-import { BarWeightEditor, DbLoadPicker } from './bar-loads.jsx'
-
 import { exConfigSheet } from './ex-config.jsx'
 
+import { OneRM, ExerciseToolsSection } from './exercise-tools.jsx'
 
-export function OneRM({ ex }) {
-  const st = useStore(s => s.S)
-  const best = best1RM(st, ex.id)
-  const [w, setW] = useState(best ? best.w : (st.exWeights[ex.id] || {}).w || 20)
-  const [r, setR] = useState(best ? best.r : 5)
-  const est = estimate1RM(w, r, formulaOf(st))
-  return <>
-    <h4 className="sec">{t('Estimated 1RM')}</h4>
-    {best && <div className="small" style={{ marginBottom: 8 }}>
-      {t('From your log:')} <b className="accent">{fmtNum(best.est)} {st.unit}</b>
-      <span className="dim"> · {t('{0} × {1} on {2}', fmtNum(best.w) + ' ' + st.unit, best.r, fmtDate(best.d, true))}</span>
-    </div>}
-    <div className="row cfgrow" style={{ marginBottom: 10 }}>
-      <Stepper label={t('Weight ({0})', st.unit)} value={w} step={2.5} onChange={setW} />
-      <Stepper label={t('Reps')} value={r} step={1} decimal={false} onChange={setR} />
-    </div>
-    <div className="row between" style={{ marginBottom: 4 }}>
-      <span className="muted small">{t('Estimate')}</span>
-      <b className="accent" style={{ fontSize: 20 }}>{est === null ? '–' : fmtNum(est) + ' ' + st.unit}</b>
-    </div>
-    <div className="small dim">{est === null
-      ? t('Enter a weight and 1–{0} reps. Beyond that it’s basically guesswork.', REP_CAP)
-      : formulaOf(st) === 'weighted'
-        ? t('A blend of seven formulas: calculated from one set, not a tested max.')
-        : t('{0} formula: calculated from one set, not a tested max.', FORMULA_NAMES[formulaOf(st)])}</div>
-  </>
-}
+import { ExerciseDetailHistory } from './exercise-detail-history.jsx'
+
+import { exerciseSettingsSheet, exerciseSettingsFor } from './exercise-settings.jsx'
+
+import { POLICY_NAME } from '@domains/workout/lib/progression/progression.js'
+
+import { fmtRest } from '@domains/workout/lib/progression/duration.js'
+
+export { OneRM }
 
 
 
@@ -189,31 +168,68 @@ export function ExerciseDetail({ ex, close, routineSpecs }) {
   const isUserPersonalCustom = (st?.customEx || []).some(c => c && c.id === ex?.id)
   const isAdminAdded = !isUserPersonalCustom && !!(ex?.adminAdded || ex?.createdBy || ex?.source === 'admin' || ex?.custom)
 
-  return <>
-    <div className="exdetail-header">
+  const [scrolled, setScrolled] = useState(false)
+  const rootRef = useRef(null)
+
+  useEffect(() => {
+    const sheet = rootRef.current?.closest('.sheet')
+    if (!sheet) return
+    const onScroll = () => setScrolled(sheet.scrollTop > 12)
+    onScroll()
+    sheet.addEventListener('scroll', onScroll, { passive: true })
+    return () => sheet.removeEventListener('scroll', onScroll)
+  }, [ex?.id])
+
+  const cfg = exerciseSettingsFor(st, ex)
+  const activeRest = cfg.restSec > 0 ? cfg.restSec : (st.restSec || 90)
+  const settingsTiles = [
+    {
+      label: isFa ? 'زمان استراحت' : 'REST TIMER',
+      value: fmtRest(activeRest),
+    },
+    {
+      label: isFa ? 'الگوی پیشرفت' : 'PROGRESSION',
+      value: t(POLICY_NAME[cfg.prog] || cfg.prog),
+    },
+  ]
+
+  return <div ref={rootRef} className="exdetail-fullscreen">
+    <div className={'exdetail-header' + (scrolled ? ' scrolled' : '')}>
       <div className="exdetail-header-text">
         <h3 className={'exdetail-name ' + exerciseNameClass(ex)}>{exerciseNameFor(ex, false)}</h3>
-        {ex?.n && exerciseNameFor(ex, false).toLowerCase() !== ex.n.toLowerCase() && (
+        {!scrolled && ex?.n && exerciseNameFor(ex, false).toLowerCase() !== ex.n.toLowerCase() && (
           <div className="exdetail-sub capitalize">
-            <span dir="ltr">{ex.n}</span>
+            <bdi dir="ltr">{ex.n}</bdi>
           </div>
         )}
-        {isAdminAdded && (
+        {!scrolled && isAdminAdded && (
           <div className="exdetail-admin-badge">
             <Icon name="crown" size={13} />
             <span>{isFa ? 'اضافه شده توسط ادمین' : 'Added by Admin'}</span>
           </div>
         )}
       </div>
-      <button
-        className={'iconbtn fav-btn exdetail-fav-btn' + (fav ? ' on active' : '')}
-        aria-pressed={fav}
-        aria-label={fav ? t('Remove from favourites') : t('Add to favourites')}
-        onClick={flipFav}
-      >
-        <Icon name={fav ? 'bookmarkFill' : 'bookmark'} />
-      </button>
+      <div className="exdetail-header-actions">
+        <button
+          className={'iconbtn fav-btn exdetail-fav-btn' + (fav ? ' on active' : '')}
+          aria-pressed={fav}
+          aria-label={fav ? t('Remove from favourites') : t('Add to favourites')}
+          onClick={flipFav}
+        >
+          <Icon name={fav ? 'bookmarkFill' : 'bookmark'} />
+        </button>
+        <button
+          type="button"
+          className="iconbtn exdetail-back-btn"
+          aria-label={t('Back')}
+          onClick={close}
+        >
+          <Icon name={isFa ? 'chevronLeft' : 'chevronRight'} size={18} />
+        </button>
+      </div>
     </div>
+
+    <div className="exdetail-body">
 
     {routineSpecs?.length > 0 && (
       <section className="my-3 rounded-2xl bg-[var(--surface-2)] p-3">
@@ -245,11 +261,6 @@ export function ExerciseDetail({ ex, close, routineSpecs }) {
       <Button variant="primary" icon="plus" onClick={() => addToRoutineSheet(ex)}>
         {t('Add to my plan')}
       </Button>
-      {last && (
-        <Button size="sm" icon="history" onClick={() => exerciseHistorySheet(ex.id)}>
-          {t('History')}
-        </Button>
-      )}
     </div>
 
     {descFor(ex) && <div className="exdetail-note">{descFor(ex)}</div>}
@@ -471,30 +482,44 @@ export function ExerciseDetail({ ex, close, routineSpecs }) {
       </div>
     )}
 
-    {(showPlateLoading || showDumbbellLoad || showOneRM) && (
-      <details className="exdetail-tools">
-        <summary>{isFa ? 'ابزارهای تمرین' : 'Training tools'}</summary>
-        <div className="exdetail-tools-content">
-          {showPlateLoading && <>
-            <h4 className="sec">{t('Plate loading')}</h4>
-            <BarWeightEditor ex={ex} extra={t('You still log the total weight. This only feeds the plate line under each set.')} />
-          </>}
+    <ExerciseToolsSection
+      ex={ex}
+      showPlateLoading={showPlateLoading}
+      showDumbbellLoad={showDumbbellLoad}
+      showOneRM={showOneRM}
+    />
 
-          {/* The exercise's own default meaning of its weight (S.dbLoad), stamped like the loading
-              above. A routine can still pick its own on the exercise's settings. */}
-          {showDumbbellLoad && <>
-            <h4 className="sec">{t('Weight means')}</h4>
-            <DbLoadPicker ex={ex} value={dbLoadFor(st, ex.id)}
-              onChange={v => update(s => { s.dbLoad = withDbLoad(s.dbLoad, ex.id, v) })} />
-          </>}
+    <button
+      type="button"
+      className="exdetail-settings-btn exdetail-card-btn"
+      onClick={() => exerciseSettingsSheet(ex)}
+    >
+      <div className="exdetail-card-top">
+        <span className="exdetail-card-ico" aria-hidden="true">
+          <Icon name="slider" size={18} />
+        </span>
+        <span className="exdetail-card-title">
+          {isFa ? 'تنظیمات این حرکت' : 'Settings for this exercise'}
+        </span>
+        <span className="exdetail-card-chev" aria-hidden="true">
+          <Icon name={isFa ? 'chevronLeft' : 'chevronRight'} size={16} />
+        </span>
+      </div>
+      <div className="exdetail-card-tiles">
+        {settingsTiles.map((tile, idx) => (
+          <div key={idx} className="exdetail-card-tile">
+            <span className="exdetail-card-tile-label">{tile.label}</span>
+            <b className="exdetail-card-tile-val"><bdi>{tile.value}</bdi></b>
+          </div>
+        ))}
+      </div>
+    </button>
 
-          {/* No one-rep max on an assistance machine: the load is the help you were given, so the
-              calculator would answer "your 1RM is 23 kg" about a number that gets smaller as you get
-              stronger (issue #232). Cardio has none for the same kind of reason. */}
-          {showOneRM && <OneRM ex={ex} />}
-        </div>
-      </details>
-    )}
+    {/* Inline Exercise History Section right above Similar Exercises */}
+    <ExerciseDetailHistory
+      ex={ex}
+      onAddToRoutine={() => addToRoutineSheet(ex)}
+    />
 
     {/* Similar Exercises Cards Section */}
     {similarExs.length > 0 && (
@@ -521,16 +546,19 @@ export function ExerciseDetail({ ex, close, routineSpecs }) {
     {!isCustomEx(ex) && !ex.missing && <a className="small dim exfix-link" target="_blank" rel="noopener"
       href={'https://github.com/DuarteSantos8/openGym/issues/new?template=exercise.yml&exercise=' + encodeURIComponent(ex.id + ', ' + ex.n)}>
       <Icon name="pencil" /> {t('Suggest a fix for this exercise')}</a>}
-  </>
+    </div>
+  </div>
 }
 
-export const exerciseDetailSheet = (ex, routineSpecs) => ui().openSheet(close => <ExerciseDetail ex={ex} close={close} routineSpecs={routineSpecs} />)
+export const exerciseDetailSheet = (ex, routineSpecs) =>
+  ui().openSheet(close => <ExerciseDetail ex={ex} close={close} routineSpecs={routineSpecs} />, { cls: 'exdetail-sheet-full' })
 
 export function ExerciseHistory({ exId }) {
   const st = useStore(s => s.S)
   const ex = exOr(exId)
   const h = useMemo(() => exerciseHistory(st, exId), [st.workouts, exId])
   const [curve, setCurve] = useState('top')
+  const isFa = baseLang(getLang()) === 'fa'
   const onE1 = curve === 'e1rm' && h.e1rmPoints.length > 0
   const unit = h.metric === 'weight' ? st.unit : h.metric === 'reps' ? t('reps') : h.metric === 'sec' ? 's' : t('min')
   const e1Best = useMemo(() => Math.max(0, ...h.e1rmPoints.map(p => p.y)), [h])
@@ -538,10 +566,6 @@ export function ExerciseHistory({ exId }) {
     <h3 className={exerciseNameClass(ex)}>{exerciseNameFor(ex)}</h3>
     <div className="empty"><div className="ico"><Icon name="history" /></div>{t('No sessions logged yet')}</div>
   </>
-  const tail = s => [
-    s.volume > 0 && t('Volume') + ' ' + fmtVol(s.volume, st.unit),
-    s.e1rm != null && t('Est. 1RM') + ' ' + fmtNum(s.e1rm) + ' ' + st.unit,
-  ].filter(Boolean).join(' · ')
   return <>
     <h3 className={exerciseNameClass(ex)} style={{ marginBottom: 2 }}>{exerciseNameFor(ex)}</h3>
     <div className="muted small" style={{ marginBottom: 10 }}>{t('Exercise history')} · {tn('{0} session', '{0} sessions', h.total)}</div>
@@ -556,15 +580,49 @@ export function ExerciseHistory({ exId }) {
       {t('Best:')} <b className="accent">{fmtNum(onE1 ? e1Best : h.best)} {onE1 ? st.unit : unit}</b>
     </div>
     <h4 className="sec">{h.sessions.length < h.total ? t('Last {0} sessions', h.sessions.length) : t('Sessions')}</h4>
-    <div className="list">
-      {h.sessions.map(s => <div key={s.id} className="item" style={{ alignItems: 'flex-start' }}>
-        <div className="grow">
-          <div className="tt">{fmtDate(s.d, true)} {s.pr && <span className="pr"><Icon name="trophy" />PR</span>}</div>
-          <div className="ss">{s.sets.map(x => setLabel(exId, x, s.target, speedUnitOf(st))).join('  ·  ')}</div>
-          {tail(s) && <div className="small dim" style={{ marginTop: 3 }}>{tail(s)}</div>}
-        </div>
-        {s.value != null && s.value > 0 && <b className="accent nocap" style={{ whiteSpace: 'nowrap' }}>{fmtNum(s.value)} {unit}</b>}
-      </div>)}
+    <div className="list exhist-list">
+      {h.sessions.map(s => {
+        const formatVal = v => (isFa ? toPersianDigits(v) : v)
+        return (
+          <div key={s.id} className={'item exhist-card' + (s.pr ? ' is-pr' : '')}>
+            <div className="exhist-head">
+              <div className="tt exhist-date">
+                <span>{fmtDate(s.d, true)}</span>
+                {s.pr && <span className="pr"><Icon name="trophy" />PR</span>}
+              </div>
+              {s.value != null && s.value > 0 && (
+                <b className="exhist-hero-val">{fmtNum(s.value)} <span className="exhist-hero-unit">{unit}</span></b>
+              )}
+            </div>
+
+            <div className="ss exhist-sets-row">
+              {s.sets.map((x, idx) => (
+                <span key={idx} className="exhist-set-item">
+                  {idx > 0 && <span className="exhist-set-sep" aria-hidden="true">{'  ·  '}</span>}
+                  <span className="exhist-set-chip">{formatVal(setLabel(exId, x, s.target, speedUnitOf(st)))}</span>
+                </span>
+              ))}
+            </div>
+
+            {(s.volume > 0 || s.e1rm != null) && (
+              <div className="exhist-stats">
+                {s.volume > 0 && (
+                  <span className="exhist-stat-pill">
+                    <Icon name="layers" aria-hidden="true" />
+                    <span>{t('Volume')} {fmtVol(s.volume, st.unit)}</span>
+                  </span>
+                )}
+                {s.e1rm != null && (
+                  <span className="exhist-stat-pill is-e1rm">
+                    <Icon name="bolt" aria-hidden="true" />
+                    <span>{t('Est. 1RM')} {fmtNum(s.e1rm)} {st.unit}</span>
+                  </span>
+                )}
+              </div>
+            )}
+          </div>
+        )
+      })}
     </div>
   </>
 }

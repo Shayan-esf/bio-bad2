@@ -8,7 +8,7 @@ import React, { act } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createRoot } from 'react-dom/client'
 import { useStore } from '../../../store/core/useStore.js'
-import { startFlow, beginWorkout } from '../../../app/sheets.jsx'
+import { startFlow, beginWorkout, dayOverrideSheet } from '../../../app/sheets.jsx'
 import Home from '../../../views/today/Home.jsx'
 
 const nav = vi.fn()
@@ -28,7 +28,7 @@ beforeEach(() => {
   document.body.appendChild(host)
   root = createRoot(host)
 })
-afterEach(() => { act(() => root.unmount()); host.remove() })
+afterEach(() => { act(() => root.unmount()); host.remove(); vi.useRealTimers() })
 
 // Every weekday points at a routine and the weigh-in is off: today is always planned, and the
 // weigh-in sheet's own way through to the Start screen never opens.
@@ -62,6 +62,12 @@ describe('Home — the way to the Start screen when a plan already owns today', 
     expect(pickBtn).toBeTruthy()
     act(() => { pickBtn.click() })
     expect(dayOverrideSheet).toHaveBeenCalled()
+    const [, selectRoutine] = dayOverrideSheet.mock.lastCall
+    vi.useFakeTimers()
+    act(() => selectRoutine('r1'))
+    expect(host.querySelector('[role="timer"]').textContent).toBe('4')
+    act(() => vi.advanceTimersByTime(4000))
+    expect(beginWorkout).toHaveBeenCalledExactlyOnceWith(['r1'])
   })
 
   it('goes away once a session is running — that screen resumes it, it does not choose', () => {
@@ -88,13 +94,43 @@ describe('Home — the way to the Start screen when a plan already owns today', 
     expect(row.querySelector('.tag').textContent).toBe('Resume')
   })
 
-  it('starts today routine directly via beginWorkout when clicking primary CTA on a planned day', () => {
+  it('starts the planned routine only after the four-second countdown', () => {
+    vi.useFakeTimers()
     setS()
     mount()
     const startBtn = [...host.querySelectorAll('button')].find(b => b.textContent.includes('Start workout') || b.textContent.includes('شروع تمرین'))
     expect(startBtn).toBeTruthy()
     act(() => { startBtn.click() })
-    expect(beginWorkout).toHaveBeenCalledWith(['r1'])
+    expect(host.querySelector('[role="timer"]').textContent).toBe('4')
+    act(() => vi.advanceTimersByTime(3999))
+    expect(host.querySelector('[role="timer"]').textContent).toBe('1')
+    expect(beginWorkout).not.toHaveBeenCalled()
+    act(() => vi.advanceTimersByTime(1))
+    expect(beginWorkout).toHaveBeenCalledExactlyOnceWith(['r1'])
     expect(startFlow).not.toHaveBeenCalled()
+  })
+
+  it('clears the timer when the countdown is cancelled', () => {
+    vi.useFakeTimers()
+    setS(); mount()
+    const startBtn = [...host.querySelectorAll('button')].find(b => b.textContent.includes('Start workout'))
+    act(() => startBtn.click())
+    const cancel = [...host.querySelectorAll('dialog button')].find(button => button.textContent.includes('Cancel'))
+    act(() => cancel.click())
+    act(() => vi.advanceTimersByTime(4000))
+    expect(host.querySelector('dialog')).toBeNull()
+    expect(beginWorkout).not.toHaveBeenCalled()
+  })
+
+  it('starts immediately on request without starting a second time after four seconds', () => {
+    vi.useFakeTimers()
+    setS(); mount()
+    const startBtn = [...host.querySelectorAll('button')].find(b => b.textContent.includes('Start workout'))
+    act(() => startBtn.click())
+    expect(host.querySelector('dialog').textContent).toContain('Push')
+    const startNow = [...host.querySelectorAll('dialog button')].find(button => button.textContent.includes('Start now'))
+    act(() => startNow.click())
+    act(() => vi.advanceTimersByTime(4000))
+    expect(beginWorkout).toHaveBeenCalledExactlyOnceWith(['r1'])
   })
 })

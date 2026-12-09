@@ -1,4 +1,6 @@
-import { useState, useRef } from 'react'
+import { useState, useRef, useMemo } from 'react'
+import { calculateTargetStreak } from '@domains/today/features/streak/streak-calc.js'
+import { computePlannedSessionsPerWeek } from '@domains/today/features/week-strip/lib/routine-substitution.js'
 
 import { dayRow } from './day-row.jsx'
 
@@ -257,7 +259,18 @@ export default function WeeklyScheduleSection({ S, update, nav, mode }) {
   }
 
 
-  const dayRowScope = { S, checkCardio, checkWarmup, expandedDays, handlePointerDown, handlePointerMove, handlePointerUp, isFa, isLongPressRef, nav, routineMuscles, squircleColor, toggleDay }
+  const frozenDaySet = useMemo(() => {
+    const todayIso = todayISO()
+    const plannedPerWeek = computePlannedSessionsPerWeek(S)
+    const { frozenDays } = calculateTargetStreak({
+      S,
+      today: new Date(todayIso + 'T12:00:00'),
+      plannedPerWeek,
+    })
+    return new Set(frozenDays || [])
+  }, [S])
+
+  const dayRowScope = { S, checkCardio, checkWarmup, expandedDays, frozenDaySet, handlePointerDown, handlePointerMove, handlePointerUp, isFa, isLongPressRef, nav, routineMuscles, squircleColor, toggleDay }
   const rotScope = { S, addToSeq, adopt, checkCardio, checkWarmup, dayRow, dayRowScope, editing, expandedRotation, external, extraRoutines, handlePointerDown, handlePointerMove, handlePointerUp, isFa, isLongPressRef, liveQ, loopReorder, nav, nextRoutine, plannedDays, qv, recovery, routineMuscles, routinesById, seq, squircleColor, swipe, takeOut, toggleRotation, update }
   return (
     <div className="flex flex-col gap-3">

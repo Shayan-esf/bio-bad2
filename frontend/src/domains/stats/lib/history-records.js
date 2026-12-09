@@ -4,8 +4,9 @@ import { fmtNum } from '@shared/lib/i18n/format.js'
 import { EXIDX, exOr } from '@domains/exercises/lib/exercises.js'
 import { exerciseNameFor } from '@shared/lib/i18n/i18n.js'
 import { MUSCLE_NAME, MUSCLES, canonicalMuscle } from '@domains/exercises/lib/muscles.js'
-import { bestWeightFor, completedRepsOf } from '@domains/workout/lib/history/history.js'
+import { bestWeightFor, bestWeightForEntry, completedRepsOf } from '@domains/workout/lib/history/history.js'
 import { best1RM } from '@domains/workout/lib/progression/onerm.js'
+import { hasCompletedWork, isWarmupRow } from '@domains/workout/lib/workout-model.js'
 import { dayNoteOf } from '@domains/workout/lib/day-notes.js'
 
 // Newest first: every workout, and in between them the days off you left a note on (#261). A
@@ -27,6 +28,7 @@ export function exerciseRecordsOf(S, workouts) {
   const exMap = new Map()
 
   for (const w of chronological) {
+    const completedExercises = new Set()
     for (const entry of w.entries || []) {
       if (!entry.id) continue
       const exId = entry.id
@@ -42,6 +44,7 @@ export function exerciseRecordsOf(S, workouts) {
           bestReps: 0,
           best1rm: 0,
           sessions: 0,
+          completedSessions: 0,
           totalSets: 0,
           totalVolume: 0,
           lastDate: w.d,
@@ -78,6 +81,13 @@ export function exerciseRecordsOf(S, workouts) {
         }
       }
 
+      if (!completedExercises.has(exId) && (
+        (entry.sets || []).some(set => hasCompletedWork(set) && !isWarmupRow(set))
+        || bestWeightForEntry(entry) > 0
+      )) {
+        record.completedSessions += 1
+        completedExercises.add(exId)
+      }
       if (sessionDoneSets > 0 || sessionMaxW > 0) {
         record.sessionHistory.push({
           date: w.d,
@@ -194,12 +204,11 @@ export function chartPointsFor(historyData, chartMetric, { isFa, unit, displayUn
       .filter(p => p.y > 0)
       .sort((a, b) => (a.t || 0) - (b.t || 0))
   }
+  const metricUnit = ({ reps: isFa ? 'تکرار' : 'reps', min: isFa ? 'دقیقه' : 'min', sec: isFa ? 'ثانیه' : 'sec' })[historyData.metric] || displayUnit
   return (historyData.points || []).map(p => ({
     t: p.t,
     y: p.y,
     d: p.d,
-    note: isFa
-      ? `${toPersianDigits(fmtNum(p.y))} ${historyData.metric === 'reps' ? 'تکرار' : displayUnit}`
-      : `${fmtNum(p.y)} ${historyData.metric === 'reps' ? 'reps' : unit}`
+    note: `${isFa ? toPersianDigits(fmtNum(p.y)) : fmtNum(p.y)} ${metricUnit}`
   }))
 }

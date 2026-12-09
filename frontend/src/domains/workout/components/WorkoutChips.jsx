@@ -6,7 +6,8 @@ import { exerciseChips } from '../../exercises/lib/exercise-chips.js'
 import { revealChip } from '@shared/hooks/use-sheet-keyboard.js'
 import { t } from '@shared/lib/i18n/i18n.js'
 import { fmtNum } from '@shared/lib/i18n/format.js'
-import { menuSheet } from '@app/sheets.jsx'
+import { useUI } from '@store/ui/useUI.js'
+import WorkoutOverviewSheet from './WorkoutOverviewSheet.jsx'
 
 // The chip row at the top of a running workout (#323, the "coloured dots" of #163): one numbered
 // chip per exercise, a superset as one chip, filled as far as it is done (empty, half, full), so
@@ -20,21 +21,22 @@ import { menuSheet } from '@app/sheets.jsx'
 // Functions, so each word is a literal t() call the string checks can see.
 const STATE_WORD = { done: () => t('Finished'), partial: () => t('Started'), todo: () => t('Not started yet') }
 
-export default function WorkoutChips({ entries, cur, onPick, showChips, listMode, navigateUnit }) {
+export default function WorkoutChips({ entries, cur, onPick, showChips, listMode, navigateUnit, sessionId, onMove, onToggleLight }) {
   const strip = useRef(null)
   const chips = exerciseChips(entries, cur)
   const current = chips.find(c => c.current)
   const curKey = current?.key
   const namesOf = chip => chip.unit.map(idx => exerciseNameText(exOr(entries[idx].id))).join(' + ')
-  const openPicker = () => menuSheet({
-    title: t('Exercises in this workout'),
-    items: chips.map(chip => ({
-      label: namesOf(chip),
-      sub: `${fmtNum(chip.n)} · ${STATE_WORD[chip.state]()}`,
-      on: chip.current,
-      onClick: () => onPick(chip),
-    })),
-  })
+  const pickerActions = useRef(null)
+  useEffect(() => {
+    pickerActions.current = { onPick, onMove, onToggleLight }
+  }, [onPick, onMove, onToggleLight])
+  const openPicker = () => useUI.getState().openSheet(close => (
+    <WorkoutOverviewSheet sessionId={sessionId} close={close}
+      onPick={chip => pickerActions.current?.onPick(chip)}
+      onMove={onMove && ((index, direction) => pickerActions.current?.onMove(index, direction))}
+      onToggleLight={onToggleLight && (() => pickerActions.current?.onToggleLight())} />
+  ))
   // Keep the current chip in view along the strip, as the filter strips do (useRevealActiveChip):
   // after a tap, a swipe to the next card, or the marker moving on. Only the strip scrolls.
   useEffect(() => {

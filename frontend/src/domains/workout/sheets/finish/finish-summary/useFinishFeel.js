@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { stampWorkout } from '@domains/sync/lib/sync-merge.js'
 import { useStore } from '@store/core/useStore.js'
 import { sameWorkout } from '@domains/workout/lib/workout-date.js'
 
@@ -6,13 +6,13 @@ import { sameWorkout } from '@domains/workout/lib/workout-date.js'
    the moment a chip is pressed, and pressing the active chip clears it again. */
 export function useFinishFeel({ w, isFa }) {
   const update = useStore(s => s.update)
-  const [feel, setFeel] = useState(w.feel || null)
-  const selectFeel = (fId) => {
-    const next = feel === fId ? null : fId
-    setFeel(next)
+  const feel = useStore(s => s.S.workouts.find(item => sameWorkout(item, w))?.feel ?? null)
+  const selectFeel = fId => {
     update(s => {
-      const item = s.workouts.find(x => x.id === w.id || sameWorkout(x, w))
-      if (item) item.feel = next
+      const item = s.workouts.find(record => sameWorkout(record, w))
+      if (!item) return
+      item.feel = item.feel === fId ? null : fId
+      stampWorkout(item)
     })
     useStore.getState().autoBackupNow?.()
   }

@@ -4,6 +4,8 @@
  * tailored for scenarios like "Machine Busy" (دستگاه اشغال است) or "Joint Discomfort" (درد مفاصل).
  */
 
+import PROGRESSION_LADDERS from '@data/exercises/progression-ladders.json' with { type: 'json' }
+
 export const MOVEMENT_PATTERNS = {
   PUSH_HORIZONTAL: 'push_horizontal',
   PUSH_VERTICAL: 'push_vertical',
@@ -70,6 +72,28 @@ export function getMovementPattern(ex) {
   if (tg === 'calves' || bp === 'lower legs') return MOVEMENT_PATTERNS.CALVES
 
   return MOVEMENT_PATTERNS.OTHER
+}
+
+/**
+ * Return easier (regression) and harder (progression) exercise IDs along a
+ * curated calisthenics/strength progression ladder, or null if none applies.
+ * @param {string} exerciseId
+ * @returns {{ family: string, easier: { id: string, name: string } | null, harder: { id: string, name: string } | null } | null}
+ */
+export function getProgressionNeighbors(exerciseId) {
+  if (!exerciseId) return null
+  const ladders = PROGRESSION_LADDERS?.ladders || []
+  for (const ladder of ladders) {
+    const idx = ladder.steps.findIndex(step => step.id === exerciseId)
+    if (idx !== -1) {
+      return {
+        family: ladder.family,
+        easier: idx > 0 ? ladder.steps[idx - 1] : null,
+        harder: idx < ladder.steps.length - 1 ? ladder.steps[idx + 1] : null,
+      }
+    }
+  }
+  return null
 }
 
 /**

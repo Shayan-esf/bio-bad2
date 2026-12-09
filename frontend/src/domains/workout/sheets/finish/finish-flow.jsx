@@ -273,7 +273,7 @@ export function doFinishWorkout() {
     // A rotation pass this app manages starts its next pass the moment the last session lands
     // (lib/workout/rotation.js). A planner's queue is left alone: it completes and waits for its writer.
     refillAfter(s, w)
-  })
+  }, 'now')
   useStore.getState().autoBackupNow()
 
   // Auto-deduct & notify if athlete holds an active gym membership with limited sessions

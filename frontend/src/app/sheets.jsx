@@ -62,5 +62,5 @@ export function confirmSheet(opts) {
 
 export const challengesSheet = () => ui().openSheet(close => <ChallengesView isSheet={true} onClose={close} />)
 
-export const todayGoalDetailSheet = () => ui().openSheet(close => <TodayGoalDetailSheet close={close} />)
+export const todayGoalDetailSheet = () => ui().openSheet(close => <TodayGoalDetailSheet close={close} />, { cls: 'today-goal-sheet-full' })
 

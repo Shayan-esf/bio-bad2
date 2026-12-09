@@ -7,6 +7,8 @@ const PENDING = 'biopod_intro_pending_'
 const SEEN = 'biopod_intro_seen_'
 // Written by the first version of the sheet modal, before this module existed. Read only.
 const LEGACY_SEEN = 'biopod_intro_seen'
+const CHECKLIST_ACTIVE = 'biopod_onboarding_checklist_active_'
+const CHECKLIST_DONE = 'biopod_onboarding_checklist_done_'
 
 const storage = () => {
   try {
@@ -40,6 +42,7 @@ const write = (key, value) => {
 export function markAppIntroPending(userId) {
   if (!userId) return
   write(PENDING + userId, '1')
+  write(CHECKLIST_ACTIVE + userId, '1')
 }
 
 export function isAppIntroPending(userId) {
@@ -57,4 +60,20 @@ export function markAppIntroSeen(userId) {
 export function hasSeenAppIntro(userId) {
   if (!userId) return false
   return read(SEEN + userId) === 'true' || read(LEGACY_SEEN) === 'true'
+}
+
+export function isOnboardingChecklistActive(userId) {
+  if (!userId) return false
+  return read(CHECKLIST_ACTIVE + userId) === '1'
+}
+
+export function isOnboardingChecklistDone(userId) {
+  if (!userId) return false
+  return read(CHECKLIST_DONE + userId) === 'true'
+}
+
+export function markOnboardingChecklistDone(userId) {
+  if (!userId) return
+  write(CHECKLIST_ACTIVE + userId, null)
+  write(CHECKLIST_DONE + userId, 'true')
 }

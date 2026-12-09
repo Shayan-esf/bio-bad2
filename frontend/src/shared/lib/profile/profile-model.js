@@ -23,6 +23,14 @@ export const DEFAULT_PROFILE = {
   motivationLevel: 5, // 0 - 10 readiness / motivation scale
   avatarId: 'gym_titan',
   photoUrl: '', // Base64 data-URL or custom image URL
+  handle: '',
+  bio: '',
+  badge: 'blue', // 'gold' | 'blue' | 'green' | ''
+  bannerUrl: '',
+  hideWeightOnProfile: false,
+  pinnedMedals: [],
+  seenMedals: [],
+  socialMoments: [], // [{ id, url, createdAt }]
 
   // Onboarding intake questionnaire («پرسش‌نامه شناخت و تخصص کاربر»):
   onboardingDone: false,

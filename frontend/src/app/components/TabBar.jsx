@@ -42,6 +42,7 @@ export default function TabBar({ onStart }) {
   if (isPanel) return null
 
   const cur = loc.pathname.split('/')[1] || 'home'
+  if (cur === 'workout' && !!S.active) return null
   const on = k =>
     cur === k ||
     (cur === 'history' && k === 'stats') ||

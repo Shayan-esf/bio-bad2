@@ -191,9 +191,11 @@ export class RepCounterFSM {
     const angle = this.calibrate(rawAngle);
     const t = this.thresholds;
     const isDecreasingMotion = this.isDecreasingMotion;
-    const readyTolerance = Math.min(8, Math.abs(t.startEccentric - t.readyAngle) / 2);
-    const atStart = isDecreasingMotion
-      ? angle >= t.readyAngle - readyTolerance : angle <= t.readyAngle + readyTolerance;
+    // Calculate ROM progress percentage (0% at start, 100% at fullRom, overshoots clamped to 100%)
+    const romPct = calculateRomPct(angle, t.readyAngle, t.fullRom);
+    const readyTolerance = Math.min(12, Math.abs(t.startEccentric - t.readyAngle) / 2);
+    const atStart = (isDecreasingMotion
+      ? angle >= t.readyAngle - readyTolerance : angle <= t.readyAngle + readyTolerance) || romPct <= 22;
 
     // Recover from REJECTED when pattern matches again and user returns to start
     if (this.state === FSM_STATES.REJECTED) {
@@ -212,9 +214,6 @@ export class RepCounterFSM {
         return;
       }
     }
-
-    // Calculate ROM progress percentage
-    const romPct = calculateRomPct(angle, t.readyAngle, t.fullRom);
 
     // State machine transitions — runs BEFORE fault recording so fault check
     // sees the post-transition state (faults in the READY→ECCENTRIC frame are
@@ -254,10 +253,10 @@ export class RepCounterFSM {
         this.currentMinAngle = Math.min(this.currentMinAngle, angle);
         this.currentMaxAngle = Math.max(this.currentMaxAngle, angle);
 
-        // Check if reached inflection point (peak ROM)
-        const reachedInflection = isDecreasingMotion
+        // Check if reached inflection point (80% ROM target or rule parallelRom)
+        const reachedInflection = romPct >= 80 || (isDecreasingMotion
           ? (angle <= t.fullRom || angle <= t.parallelRom)
-          : (angle >= t.fullRom || angle >= t.parallelRom);
+          : (angle >= t.fullRom || angle >= t.parallelRom));
 
         // Or starting to reverse direction before full ROM (partial rep). Measured
         // against the ground travelled so far, so it also fires when the metric bottoms
@@ -327,15 +326,19 @@ export class RepCounterFSM {
     this.currentMinAngle = Math.min(this.currentMinAngle, angle);
     this.currentMaxAngle = Math.max(this.currentMaxAngle, angle);
 
-    const tolerance = Math.min(8, Math.abs(t.startEccentric - t.lockoutAngle) / 2);
+    const totalSpan = Math.abs(t.readyAngle - t.fullRom);
+    const returnMargin = Math.min(
+      Math.max(10, Math.round(totalSpan * 0.28)),
+      t.partialCutoff != null ? Math.round(Math.abs(t.readyAngle - t.partialCutoff) * 0.6) : Math.round(totalSpan * 0.28),
+    );
+    const effectiveLockout = isDecreasingMotion
+      ? Math.min(t.lockoutAngle, t.readyAngle - returnMargin)
+      : Math.max(t.lockoutAngle, t.readyAngle + returnMargin);
     const reachedLockout = isDecreasingMotion
-      ? angle >= t.lockoutAngle - tolerance
-      : angle <= t.lockoutAngle + tolerance;
+      ? angle >= effectiveLockout
+      : angle <= effectiveLockout;
 
     if (reachedLockout) {
-      const readyTolerance = Math.min(8, Math.abs(t.startEccentric - t.readyAngle) / 2);
-      const atStart = isDecreasingMotion
-        ? angle >= t.readyAngle - readyTolerance : angle <= t.readyAngle + readyTolerance;
       const peakAngle = isDecreasingMotion ? this.currentMinAngle : this.currentMaxAngle;
       const cutoff = t.partialCutoff;
       const reachedMinimumRange = cutoff == null || (isDecreasingMotion ? peakAngle <= cutoff : peakAngle >= cutoff);
@@ -349,7 +352,7 @@ export class RepCounterFSM {
         // Ghost rep: reset back to READY without counting
         this.currentRepFaults.clear();
         this.currentRepTrajectory = [];
-        this.returnedToStart = atStart;
+        this.returnedToStart = true;
         this.setState(FSM_STATES.READY);
         return;
       }
@@ -358,7 +361,7 @@ export class RepCounterFSM {
       this.repCount++;
 
       const repRomPct = calculateRomPct(peakAngle, t.readyAngle, t.fullRom);
-      const isFullRom = isDecreasingMotion ? peakAngle <= t.parallelRom : peakAngle >= t.parallelRom;
+      const isFullRom = repRomPct >= 80 || (isDecreasingMotion ? peakAngle <= t.parallelRom : peakAngle >= t.parallelRom);
 
       // Check rep-level lockout fault (e.g. shoulder_press incomplete lockout)
       if (!isFullRom && this.rule.faults?.incompleteLockout && !this.currentRepFaults.has('incompleteLockout')) {
@@ -372,19 +375,19 @@ export class RepCounterFSM {
         : null;
       this.currentRepTrajectory = [];
 
-      // Partial rep evaluation: if ROM < 85% or severe form errors detected
-      const isPartial = !isFullRom || repRomPct < 85;
-      const refOk = !refMatch || refMatch.similarity >= 78;
-      const isCleanHighRom = isFullRom && repRomPct >= 92 && this.currentRepFaults.size === 0 && refOk;
+      // Full rep at >= 80% ROM; partial below 80%
+      const isPartial = !isFullRom;
+      const refOk = !refMatch || refMatch.similarity >= 72;
+      const isCleanHighRom = isFullRom && repRomPct >= 80 && this.currentRepFaults.size === 0 && refOk;
       const status = isPartial ? 'PARTIAL' : (isCleanHighRom ? 'PERFECT' : 'VALID');
 
       // Compute individual rep Form Score (0-100)
       let formScore = 100;
-      if (repRomPct < 90) {
-        formScore -= Math.round((90 - repRomPct) * 0.5);
+      if (repRomPct < 80) {
+        formScore -= Math.round((80 - repRomPct) * 0.6);
       }
-      if (refMatch && refMatch.similarity < 85) {
-        formScore -= Math.min(18, Math.round((85 - refMatch.similarity) * 0.4));
+      if (refMatch && refMatch.similarity < 80) {
+        formScore -= Math.min(18, Math.round((80 - refMatch.similarity) * 0.4));
       }
       formScore -= this.currentRepFaults.size * 8;
       if (isCleanHighRom) formScore = 100;
@@ -421,8 +424,8 @@ export class RepCounterFSM {
       this.repsHistory.push(repData);
       this.onRepComplete(repData, this.repCount);
 
-      // Return to READY state
-      this.returnedToStart = atStart;
+      // Return to READY state — immediately re-armed once the return zone is reached
+      this.returnedToStart = true;
       this.setState(FSM_STATES.READY);
 
       // Check if target reps reached -> finish set

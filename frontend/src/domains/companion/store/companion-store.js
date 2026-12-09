@@ -122,6 +122,8 @@ function loadInitialState() {
         obstacles: parsed.obstacles || [],
         philosophyPriority: parsed.philosophyPriority || 'diet_first',
         workoutDays: parsed.workoutDays || 3,
+        workoutLocation: parsed.workoutLocation || 'commercial_gym',
+        availableEquipment: parsed.availableEquipment || null,
         targetMuscles: parsed.targetMuscles || ['all'],
         fitnessLevel: parsed.fitnessLevel || 'advanced',
         previousJourney: parsed.previousJourney || 'reached_lost',
@@ -174,6 +176,8 @@ function loadInitialState() {
     obstacles: [],
     philosophyPriority: 'diet_first',
     workoutDays: 3,
+    workoutLocation: 'commercial_gym',
+    availableEquipment: null,
     targetMuscles: ['all'],
     fitnessLevel: 'advanced',
     previousJourney: 'reached_lost',
@@ -225,6 +229,8 @@ function persistState(state) {
       obstacles: state.obstacles,
       philosophyPriority: state.philosophyPriority,
       workoutDays: state.workoutDays,
+      workoutLocation: state.workoutLocation,
+      availableEquipment: state.availableEquipment,
       targetMuscles: state.targetMuscles,
       fitnessLevel: state.fitnessLevel,
       previousJourney: state.previousJourney,
@@ -355,6 +361,16 @@ export const useCompanionStore = create((set, get) => ({
   setWorkoutDuration: (workoutDuration) => {
     const num = Math.max(15, Math.min(120, Number(workoutDuration) || 60))
     set({ workoutDuration: num })
+    persistState(get())
+  },
+
+  setWorkoutLocation: (workoutLocation) => {
+    set({ workoutLocation: workoutLocation || 'commercial_gym' })
+    persistState(get())
+  },
+
+  setAvailableEquipment: (availableEquipment) => {
+    set({ availableEquipment: Array.isArray(availableEquipment) ? availableEquipment : null })
     persistState(get())
   },
 

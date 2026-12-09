@@ -109,7 +109,7 @@ describe('WeeklyScheduleSection — semantic day card colors', () => {
 
     if (pastWd !== undefined) {
       expect(card(pastWd).getAttribute('data-status')).toBe('missed')
-      expect(card(pastWd).innerHTML).toContain('from-rose-500')
+      expect(card(pastWd).innerHTML).toContain('from-slate-500')
     }
     if (pastWd2 !== undefined) {
       expect(card(pastWd2).getAttribute('data-status')).toBe('completed')
@@ -149,7 +149,7 @@ describe('WeeklyScheduleSection — semantic day card colors', () => {
     const tue = host.querySelector('.plan-day[data-day="2"]')
     expect(mon.getAttribute('data-status')).toBe('substituted')
     expect(mon.innerHTML).toContain('from-purple-600')
-    expect(tue.getAttribute('data-status')).toBe('substituted')
-    expect(tue.innerHTML).toContain('from-purple-600')
+    expect(tue.getAttribute('data-status')).not.toBe('substituted')
+    expect(tue.innerHTML).not.toContain('from-purple-600')
   })
 })

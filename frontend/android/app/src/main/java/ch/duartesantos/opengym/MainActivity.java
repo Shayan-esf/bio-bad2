@@ -1,5 +1,6 @@
 package ch.duartesantos.opengym;
 
+import android.content.Intent;
 import android.os.Build;
 import android.os.Bundle;
 import android.view.View;
@@ -17,6 +18,7 @@ public class MainActivity extends BridgeActivity {
     private float barBottom = -1;
     // How much of the page the soft keyboard covers, in CSS pixels; 0 while it is down.
     private float keyboard = 0;
+    private String pendingOpenRoute = null;
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
@@ -27,9 +29,41 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(BackupFolderPlugin.class);
         registerPlugin(SystemBarsPlugin.class);
         registerPlugin(BioPadPushPlugin.class);
+        registerPlugin(BioPadWidgetsPlugin.class);
+        registerPlugin(LiveWorkoutPlugin.class);
+        registerPlugin(SoundBridgePlugin.class);
+        registerPlugin(QuickTilesPlugin.class);
         super.onCreate(savedInstanceState);
         CatalogMediaClient.install(bridge, getAssets(), getCacheDir());
         passSystemBarsToPage();
+        captureOpenRoute(getIntent());
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        captureOpenRoute(intent);
+        dispatchPendingRoute();
+    }
+
+    private void captureOpenRoute(Intent intent) {
+        if (intent == null) return;
+        String route = intent.getStringExtra(BioPadWidgetBase.OPEN_ROUTE_EXTRA);
+        if (route != null && route.startsWith("/")) {
+            pendingOpenRoute = route;
+            intent.removeExtra(BioPadWidgetBase.OPEN_ROUTE_EXTRA);
+        }
+    }
+
+    private void dispatchPendingRoute() {
+        if (pendingOpenRoute == null || bridge == null || bridge.getWebView() == null) return;
+        String safe = pendingOpenRoute.replace("'", "");
+        pendingOpenRoute = null;
+        bridge.getWebView().evaluateJavascript(
+                "window.dispatchEvent(new CustomEvent('biopad:open-route',{detail:{route:'" + safe + "'}}))",
+                null
+        );
     }
 
     /**
@@ -67,6 +101,7 @@ public class MainActivity extends BridgeActivity {
             public void onPageLoaded(WebView view) {
                 applyBars(view);
                 view.evaluateJavascript(keyboardScript(keyboard), null);
+                dispatchPendingRoute();
             }
         });
         ViewCompat.requestApplyInsets(holder);

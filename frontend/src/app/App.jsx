@@ -29,7 +29,11 @@ import SyncBanner from '@domains/sync/components/SyncBanner.jsx'
 import GhostModeBanner from '@shared/ui/GhostModeBanner.jsx'
 import ChangelogModal from '@shared/ui/ChangelogModal.jsx'
 import RestTimer from '@domains/workout/components/RestTimer.jsx'
+import ActiveWorkoutBar from '@domains/workout/components/ActiveWorkoutBar.jsx'
+import RestGlowOverlay from '@domains/workout/components/RestGlowOverlay.jsx'
 import TimerFlash from './components/TimerFlash.jsx'
+import PresenterModePill from './components/PresenterModePill.jsx'
+import { isLocalhost } from './lib/dev-auth.js'
 import { openDeviceLinkRedeem } from '@domains/auth/components/Passkeys.jsx'
 import { isAppIntroPending } from '@domains/auth/lib/first-run.js'
 import AccountBannedScreen from '@domains/auth/components/AccountBannedScreen.jsx'
@@ -50,8 +54,23 @@ function Shell() {
   const navigate = useNavigate()
   const loc = useLocation()
   const navType = useNavigationType()
-  const { S, user, ready, banInfo } = useStore()
+  const { S, user, ready, banInfo, presenterMode } = useStore()
+  // Quick keyboard shortcut (Alt+Shift+P) to toggle Lite Presenter Mode for admins/localhost
+  useEffect(() => {
+    const onKeyDown = e => {
+      if (e.altKey && e.shiftKey && (e.key === 'P' || e.key === 'p')) {
+        const st = useStore.getState()
+        if (st.presenterMode || st.user?.admin || isLocalhost()) {
+          e.preventDefault()
+          st.togglePresenterMode()
+        }
+      }
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [])
   const isAssistantRoute = loc.pathname.replace(/\/+$/, '') === '/assistant'
+  const isProfileRoute = loc.pathname.replace(/\/+$/, '') === '/profile'
   // iOS: whether timer sounds get past the ring/silent switch (Settings → Sounds). Page-level,
   // so it is applied here on load and on change rather than at each beep.
   useEffect(() => { setPlayOnSilent(!!S.soundOnSilent) }, [S.soundOnSilent])
@@ -208,7 +227,7 @@ function Shell() {
   // A running workout has the whole screen (v1.3.11): no tab bar, and the rest bar docks to the
   // bottom edge in its place. Its header's ⌄ goes back to the app, where the tab bar's Resume
   // brings it back.
-  const inWorkout = loc.pathname === '/workout' && !!S.active
+  const inWorkout = loc.pathname.replace(/\/+$/, '') === '/workout' && !!S.active
   const isAdmin = loc.pathname.startsWith('/admin')
   const isCoach = loc.pathname.startsWith('/coach') || loc.pathname === '/trainer' || loc.pathname === '/settings/trainees'
   const isCoachPanelRoute = loc.pathname === '/coach/trainees' || loc.pathname === '/trainer' || loc.pathname === '/settings/trainees'
@@ -224,7 +243,7 @@ function Shell() {
 
   useEffect(() => {
     document.body.classList.toggle('no-tabbar', inWorkout || isCompanionOnboarding || isPanel || isVideoCourseDetail || isIntroView)
-    document.body.classList.toggle('hide-tabbar', isCompanionOnboarding || isPanel || isIntroView)
+    document.body.classList.toggle('hide-tabbar', inWorkout || isCompanionOnboarding || isPanel || isIntroView)
     // The tour is the one page that grows past the phone column on a desktop canvas
     // (app/styles/index.css). Scoped to the body so the rule cannot leak to other pages.
     document.body.classList.toggle('is-intro-route', isIntroView)
@@ -244,6 +263,60 @@ function Shell() {
     document.body.classList.toggle('is-coach-panel', isCoachPanelRoute)
     return () => document.body.classList.remove('is-coach-panel')
   }, [isCoachPanelRoute])
+
+  // Native deep-link from Home Screen Widgets, Quick Settings Tiles, and Launcher Shortcuts
+  useEffect(() => {
+    const onOpenRoute = e => {
+      const target = e?.detail?.route
+      if (typeof target === 'string' && target.startsWith('/')) navigate(target)
+    }
+    window.addEventListener('biopad:open-route', onOpenRoute)
+    return () => window.removeEventListener('biopad:open-route', onOpenRoute)
+  }, [navigate])
+
+  // Sync BioPad Home Screen Widgets, Quick Settings Tiles, and drain offline widget logs (mobile only)
+  useEffect(() => {
+    if (!MOBILE || !ready) return undefined
+    let active = true
+    import('@domains/widgets/platform/widgets-bridge.js').then(m => {
+      if (!active) return
+      m.drainPendingWidgetLogs(useStore.getState().update).catch(() => {})
+      m.syncHomeWidgets(S).catch(() => {})
+      m.syncQuickTiles(S).catch(() => {})
+    }).catch(() => {})
+    return () => { active = false }
+  }, [S, ready])
+
+  // Sync Live Workout ongoing notification (Android) & Live Activity / Dynamic Island (iOS)
+  const restTimer = useUI(s => s.timer)
+  useEffect(() => {
+    if (!MOBILE || !ready) return undefined
+    let active = true
+    import('@domains/workout/lib/live-workout.js').then(m => {
+      if (!active) return
+      m.syncLiveWorkout(S.active, restTimer, lang).catch(() => {})
+    }).catch(() => {})
+    return () => { active = false }
+  }, [S.active, restTimer, lang, ready])
+
+  // Handle lock-screen action buttons from Android LiveWorkoutNotifier
+  useEffect(() => {
+    if (!MOBILE) return undefined
+    let unbind = () => {}
+    let cancelled = false
+    import('@domains/workout/lib/live-workout.js').then(m => {
+      if (cancelled) return
+      unbind = m.bindLiveWorkoutActions(ev => {
+        const id = ev?.id
+        const ui = useUI.getState()
+        if (id === 'skip_rest') ui.stopRest()
+        else if (id === 'plus_15') ui.addRest(15)
+        else if (id === 'pause') ui.pauseRest()
+        else if (id === 'resume') ui.resumeRest()
+      })
+    }).catch(() => {})
+    return () => { cancelled = true; unbind() }
+  }, [])
 
   const authed = user || isGuest
   const noTabs = inWorkout || isPanel || needsMobileOnboarding || isCompanionOnboarding || isVideoCourseDetail || isIntroView || isAssistantRoute
@@ -265,7 +338,7 @@ function Shell() {
     <>
       {/* keyed on the route: a view that throws is contained, and switching tabs
           re-mounts the boundary, so the tab bar is always a way out */}
-      <div id="app" className={`vfade ${isAdmin ? 'app-admin-shell' : ''} ${isAssistantRoute && authed && !needsMobileOnboarding && !introPending ? 'app-assistant-shell' : ''}`} key={loc.pathname}>
+      <div id="app" className={`vfade ${isAdmin ? 'app-admin-shell' : ''} ${isAssistantRoute && authed && !needsMobileOnboarding && !introPending ? 'app-assistant-shell' : ''} ${isProfileRoute ? 'app-profile-shell' : ''}`} key={loc.pathname}>
         <ErrorBoundary>
           {!authed ? <Login /> : needsMobileOnboarding ? <MobileOnboarding /> : introPending && !isIntroView ? <Navigate to="/welcome" replace /> : <AppRoutes />}
         </ErrorBoundary>
@@ -273,15 +346,18 @@ function Shell() {
       {/* Outside #app: the view's fade-in animates a transform, and a fixed element inside it
           would ride along with the page for the length of it. Decides for itself when to show —
           including on the sign-in screen, when the server has just ended the session. */}
-      <GhostModeBanner />
+      {!presenterMode && <GhostModeBanner />}
       <SyncBanner />
-      <ChangelogModal autoCheck />
-      <Suspense fallback={null}><WelcomeSubscriptionModal /></Suspense>
+      {!presenterMode && <ChangelogModal autoCheck />}
+      {!presenterMode && <Suspense fallback={null}><WelcomeSubscriptionModal /></Suspense>}
+      {!noTabs && <ActiveWorkoutBar />}
       {!noTabs && <TabBar onStart={startFlow} />}
-      <RestTimer />
+      <PresenterModePill />
+      {!inWorkout && <RestTimer />}
       <Modals />
       <Toast />
       <TimerFlash />
+      <RestGlowOverlay />
     </>
   )
 }

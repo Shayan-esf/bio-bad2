@@ -721,6 +721,78 @@ export function evaluateWorkoutPrBadges(S) {
   ]
 }
 
+/**
+ * Long-term lifetime consistency awards (sets, sessions, training hours).
+ */
+export function evaluateLifetimeAwards(S) {
+  const workouts = S?.workouts || []
+  const totalWorkouts = workouts.length
+  const totalSets = workouts.reduce(
+    (sum, w) => sum + (w.entries || []).reduce((es, e) => es + (e.sets || []).filter(s => s.done).length, 0),
+    0,
+  )
+  const totalHours = Math.floor(workouts.reduce((sum, w) => sum + (Number(w.dur) || 0), 0) / 3600)
+
+  return [
+    {
+      id: 'sets_total_1000',
+      title: 'هزار ست پولادین',
+      requirement: 'تکمیل ۱۰۰۰ ست تمرینی در کارنامه',
+      detail: 'هزار ست متعهدانه؛ پایه و اساس استقامت عضلانی و مهارت حرکتی.',
+      icon: 'flame',
+      color: '#F59E0B',
+      progress: Math.min(1, totalSets / 1000),
+      earned: totalSets >= 1000,
+      earnedAt: totalSets >= 1000 ? `${toPersianDigits(totalSets)} ست` : null,
+      currentValue: totalSets,
+      targetValue: 1000,
+      unit: 'ست',
+    },
+    {
+      id: 'workouts_total_100',
+      title: 'صد جلسه تمرین',
+      requirement: 'تکمیل ۱۰۰ جلسه تمرین ثبت‌شده',
+      detail: 'ثبات سه‌رقمی؛ ورزش به بخشی جدایی‌ناپذیر از سبک زندگی شما تبدیل شده است.',
+      icon: 'trophy',
+      color: '#10B981',
+      progress: Math.min(1, totalWorkouts / 100),
+      earned: totalWorkouts >= 100,
+      earnedAt: totalWorkouts >= 100 ? `${toPersianDigits(totalWorkouts)} جلسه` : null,
+      currentValue: totalWorkouts,
+      targetValue: 100,
+      unit: 'جلسه',
+    },
+    {
+      id: 'hours_total_100',
+      title: 'صد ساعت باشگاه',
+      requirement: 'ثبت ۱۰۰ ساعت زمان خالص تمرین',
+      detail: 'صد ساعت سرمایه‌گذاری مستقیم روی قدرت، سلامت قلب و متابولیسم.',
+      icon: 'clock',
+      color: '#0EA5E9',
+      progress: Math.min(1, totalHours / 100),
+      earned: totalHours >= 100,
+      earnedAt: totalHours >= 100 ? `${toPersianDigits(totalHours)} ساعت` : null,
+      currentValue: totalHours,
+      targetValue: 100,
+      unit: 'ساعت',
+    },
+    {
+      id: 'workouts_total_365',
+      title: 'قهرمان ۳۶۵ روزه',
+      requirement: 'تکمیل ۳۶۵ جلسه تمرین در تاریخچه',
+      detail: 'یک سال کاملِ تمرین؛ نشانِ نهایی تعهد و استمرار ورزشی.',
+      icon: 'crown',
+      color: '#EAB308',
+      progress: Math.min(1, totalWorkouts / 365),
+      earned: totalWorkouts >= 365,
+      earnedAt: totalWorkouts >= 365 ? `${toPersianDigits(totalWorkouts)} جلسه` : null,
+      currentValue: totalWorkouts,
+      targetValue: 365,
+      unit: 'جلسه',
+    },
+  ]
+}
+
 export { evaluateCaffeineBadges } from './badges-model-nutrition.js'
 export { evaluateCalorieBadges } from './badges-model-nutrition.js'
 export { evaluateHydrationBadges } from './badges-model-nutrition.js'

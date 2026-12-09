@@ -29,7 +29,7 @@ export function accentColors(key) {
   return { accent: argb(accent), ink: argb(ink) }
 }
 
-export function buildRestAlert({ at, title, countdownTitle, totalSec, accent, sound = true, classic = false, tone = null, vibrate = true, alarmBuzz = false, now = Date.now() } = {}) {
+export function buildRestAlert({ at, title, countdownTitle, totalSec, accent = '#155dfc', sound = true, classic = false, tone = null, vibrate = true, alarmBuzz = false, alarmStyle = 'loud', customSoundUri = null, now = Date.now() } = {}) {
   if (typeof at !== 'number' || !(at > now)) return null
   // Settings → Sound (#306): one of lib/app/sound.js REST_SOUNDS; without one, `classic` decides, as before.
   const kind = Object.hasOwn(REST_SOUNDS, tone) ? tone : classic === true ? 'classic' : 'chime'
@@ -60,6 +60,8 @@ export function buildRestAlert({ at, title, countdownTitle, totalSec, accent, so
     // Settings → "Vibrate when the phone is on silent" (#375): the end buzzes as an alarm, which
     // silent mode lets through, instead of through the notification channel, which it mutes.
     alarmBuzz: !!vibrate && !!alarmBuzz,
+    alarmStyle: alarmStyle || 'loud',
+    customSoundUri: customSoundUri || null,
     localOnly: false,
     visibility: 'public',
     importance: 'high',
@@ -95,7 +97,7 @@ const restPlugin = () => pluginP || (pluginP = (async () => {
 export function armRestAlert(at, opts = {}) {
   if (!MOBILE) return Promise.resolve(false)
   const mine = ++token
-  const alert = buildRestAlert({ at, title: opts.title, countdownTitle: opts.countdownTitle, totalSec: opts.totalSec, accent: opts.accent, sound: opts.sound, classic: opts.classic === true, tone: opts.tone, vibrate: opts.vibrate !== false, alarmBuzz: !!opts.alarmBuzz })
+  const alert = buildRestAlert({ at, title: opts.title, countdownTitle: opts.countdownTitle, totalSec: opts.totalSec, accent: opts.accent, sound: opts.sound, classic: opts.classic === true, tone: opts.tone, vibrate: opts.vibrate !== false, alarmBuzz: !!opts.alarmBuzz, alarmStyle: opts.alarmStyle || 'loud', customSoundUri: opts.customSoundUri || null })
   if (!alert) return Promise.resolve(false)
   // Outside the chain and never awaited: the alarm, its tone and the alarm buzz do not need the
   // notification permission, and a dialog left open while the phone is put away must not hold

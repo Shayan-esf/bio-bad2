@@ -19,7 +19,7 @@ const DETAIL_CACHE_PREFIX = 'biopad:health-detail:v4:'
 const DETAIL_CACHE_MAX_AGE = 7 * 24 * 60 * 60 * 1000
 
 function detailCacheKey({ date, type, limit, historyDays, historyThrough }) {
-  return `${DETAIL_CACHE_PREFIX}${type}:${date}:${limit}:${historyDays}${historyThrough ? `:${historyThrough}` : ''}`
+  return `${DETAIL_CACHE_PREFIX}${type === 'sleep' ? 'sleep-v2' : type}:${date}:${limit}:${historyDays}${historyThrough ? `:${historyThrough}` : ''}`
 }
 
 function readCachedDetail(key) {

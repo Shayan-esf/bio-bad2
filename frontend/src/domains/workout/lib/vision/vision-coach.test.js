@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { DEFAULT_RULES, findClientVisionRule } from './rules.js';
+import { DEFAULT_RULES, TIMED_RULES, findClientVisionRule, findTimedVisionRule } from './rules.js';
 import { buildRuleFromCatalogEntry, resolveVisionRuleForExercise } from './vision-catalog.js';
 import { RepCounterFSM, FSM_STATES } from './rep-counter-fsm.js';
 import {
@@ -489,6 +489,74 @@ describe('dynamic 6,500+ exercise vision catalog', () => {
     expect(resolved.faults.kneeValgus).toBeDefined();
     expect(resolved.referenceProfile.clipId).toBe('0026');
     expect(resolved.referenceProfile.normalizedCurve).toEqual(customCurve);
+  });
+
+  it('counts constant-tension bicep curls at >=80% ROM without requiring full dead-straight lockout', () => {
+    const reps = [];
+    const fsm = new RepCounterFSM(DEFAULT_RULES.bicep_curl, {
+      targetReps: 0,
+      onRepComplete: r => reps.push(r),
+    });
+    let now = 1000;
+    // Two reps: user curls to 72° (~82% ROM) and lowers only to 125° (natural tension, not 155° lockout)
+    const twoCurls = [
+      138, 128, 110, 90, 74, 72, 85, 108, 125,
+      115, 95, 75, 70, 88, 112, 126,
+    ];
+    for (const a of twoCurls) {
+      fsm.update(a, [], now, { isMatch: true, score: 0.95 });
+      now += 120;
+    }
+    expect(reps).toHaveLength(2);
+    expect(reps[0].isFullRom).toBe(true);
+    expect(reps[1].isFullRom).toBe(true);
+  });
+
+  it('does not reject reps when the athlete overshoots past nominal peak or lockout angles', () => {
+    const res = matchMovementPattern(
+      { angles: { elbow: 179 }, angularVelocities: { elbow: 40, knee: 2, hip: 2 } },
+      DEFAULT_RULES.bicep_curl.patternSignature,
+    );
+    expect(res.isMatch).toBe(true);
+  });
+
+  it('resolves alternating front raise (4341) to shoulder joint with alternating flag and counts reps', () => {
+    const handTuned = findClientVisionRule('4341', 'نشر جلو تناوبی دمبل');
+    expect(handTuned).toBe(DEFAULT_RULES.front_raise);
+
+    const resolved = resolveVisionRuleForExercise({
+      id: '4341',
+      name: 'نشر جلو تناوبی دمبل',
+      handTunedRule: handTuned,
+      // Even if a noisy 2D catalog entry picked elbow, shoulder must remain the primary joint
+      catalog: { '4341': { j: 'e', d: 0, r: 73, f: 107, o: 'f', c: [0, 50, 100, 50, 0] } },
+    });
+    expect(resolved.primaryJoint).toBe('shoulder');
+    expect(resolved.angleLabel).toBe('زاویه شانه');
+    expect(resolved.alternating).toBe(true);
+
+    const reps = [];
+    const fsm = new RepCounterFSM(resolved, { targetReps: 0, onRepComplete: r => reps.push(r) });
+    let now = 1000;
+    const twoFrontRaises = [
+      18, 25, 40, 58, 74, 82, 70, 50, 32, 24,
+      36, 54, 72, 84, 72, 52, 34, 22,
+    ];
+    for (const a of twoFrontRaises) {
+      fsm.update(a, [], now, { isMatch: true, score: 0.95 });
+      now += 100;
+    }
+    expect(reps).toHaveLength(2);
+    expect(reps[0].isFullRom).toBe(true);
+    expect(reps[1].isFullRom).toBe(true);
+  });
+
+  it('resolves timed/isometric rules for plank, side plank, wall sit, and dead hang', () => {
+    expect(findTimedVisionRule('', 'پلانک')).toBe(TIMED_RULES.plank);
+    expect(findTimedVisionRule('', 'Side Plank')).toBe(TIMED_RULES.side_plank);
+    expect(findTimedVisionRule('', 'Wall Sit')).toBe(TIMED_RULES.wall_sit);
+    expect(findTimedVisionRule('3297', 'Dead Hang')).toBe(TIMED_RULES.dead_hang);
+    expect(TIMED_RULES.plank.metric).toBe('isometricHold');
   });
 });
 

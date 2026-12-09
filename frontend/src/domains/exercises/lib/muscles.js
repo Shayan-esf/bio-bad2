@@ -11,7 +11,7 @@ import { isWarmupRow } from '../../workout/lib/workout-model.js'
 import { EXIDX, smOf } from './exercises.js'
 import { todayISO, weekKey, MONDAY } from '@shared/lib/i18n/format.js'
 import { queueOf } from '../../sync/lib/queue.js'
-import { workoutAt } from '../../workout/lib/history/history.js'
+import { workoutAt, workoutDay } from '../../workout/lib/history/history.js'
 
 // The muscles a map can shade, in head-to-toe order — also the order of any list
 // built from them, so "what am I neglecting" reads top-down like a body.
@@ -311,11 +311,15 @@ export const loadOfWorkouts = (workouts, pick) =>
  * first weekday — the caller passes it since this takes workouts rather than the whole state.
  */
 export function muscleBalanceWindow(workouts, win, now = Date.now(), today = todayISO(), ws = MONDAY) {
-  return (workouts || []).filter(workout => win === 0
-    ? true
-    : win === 7
-      ? weekKey(workout.d, ws) === weekKey(today, ws)
-      : workoutAt(workout) > now - win * 86400000)
+  const targetWeek = win === 7 ? weekKey(today, ws) : null
+  return (workouts || []).filter(workout => {
+    if (win === 0) return true
+    if (win === 7) {
+      const day = workoutDay(workout)
+      return Boolean(day) && weekKey(day, ws) === targetWeek
+    }
+    return workoutAt(workout) > now - win * 86400000
+  })
 }
 
 /** Load a routine *would* produce, from its planned set counts. */

@@ -52,39 +52,24 @@ export default function TodayArticlesCard() {
   if (!loading && articles.length === 0) return null
 
   return (
-    <div
-      className="card"
-      style={{
-        margin: '0 0 16px',
-        padding: '16px 18px',
-        borderRadius: 20,
-        background: 'var(--surface)',
-        border: '1px solid var(--sep)',
-        boxShadow: '0 4px 20px rgba(0,0,0,0.04)',
-      }}
-    >
-      {/* 1. Header with standardized icon button matching other cards */}
-      <div className="flex items-center justify-between gap-2.5 mb-3.5">
+    <div className="card !mb-4 !rounded-[20px] !p-4">
+      {/* Header */}
+      <div className="mb-3 flex items-center justify-between gap-2.5">
         <div
           onClick={() => nav('/articles')}
-          className="flex items-center gap-2.5 min-w-0 cursor-pointer group"
+          className="group flex min-w-0 cursor-pointer items-center gap-2.5"
           title={isFa ? 'مشاهده همه مقالات و پادکست‌ها' : 'View all articles'}
         >
-          <CardIcon name="book" tone="green" size="md" className="group-hover:scale-105 transition-transform" />
-          <div className="min-w-0">
-            <h3 style={{ margin: 0, fontSize: 15, fontWeight: 800, color: 'var(--label)' }}>
-              {isFa ? 'دانش، مقالات و پادکست‌های روز' : 'Daily Knowledge & Podcasts'}
-            </h3>
-            <div style={{ fontSize: 11, color: 'var(--label-3)', marginTop: 2 }}>
-              {isFa ? 'مطالب آموزشی و علمی اختصاصی بیوپاد' : 'Scientific guides and audio episodes'}
-            </div>
-          </div>
+          <CardIcon name="book" tone="green" size="sm" className="transition-transform group-hover:scale-105" />
+          <h3 className="m-0 truncate text-[14.5px] font-extrabold text-[var(--label)]">
+            {isFa ? 'مقالات و پادکست‌ها' : 'Daily Knowledge & Podcasts'}
+          </h3>
         </div>
 
         <button
           type="button"
           onClick={() => nav('/articles')}
-          className="w-8 h-8 rounded-xl bg-[var(--surface-2)] hover:bg-[var(--surface-3)] text-[var(--label-2)] hover:text-[var(--label)] border border-black/5 dark:border-white/5 flex items-center justify-center transition-colors cursor-pointer shrink-0"
+          className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-xl bg-[var(--surface-2)] text-[var(--label-2)] transition-colors hover:bg-[var(--surface-3)] hover:text-[var(--label)]"
           title={isFa ? 'مشاهده همه مقالات و پادکست‌ها' : 'View all articles'}
           aria-label={isFa ? 'مشاهده همه' : 'View all'}
         >
@@ -92,103 +77,48 @@ export default function TodayArticlesCard() {
         </button>
       </div>
 
-      {/* 2. List of latest articles */}
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+      {/* Article list */}
+      <div className="flex flex-col divide-y divide-[var(--sep)]">
         {articles.map(a => {
           const cat = CATEGORY_MAP[a.category] || CATEGORY_MAP.article
+          const durationText = a.category === 'podcast'
+            ? (a.duration || `${toPersianDigits(a.readTime)} دقیقه`)
+            : `${toPersianDigits(a.readTime)} دقیقه`
+
           return (
-            <div
+            <button
               key={a.id}
+              type="button"
               onClick={() => nav(`/articles/${a.id}`)}
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: 12,
-                padding: '8px',
-                borderRadius: 14,
-                background: 'var(--surface-2)',
-                border: '1px solid var(--sep)',
-                cursor: 'pointer',
-                transition: 'transform 0.1s ease',
-              }}
+              className="flex w-full cursor-pointer items-center gap-3 border-0 bg-transparent py-2.5 text-start transition-opacity first:pt-0.5 last:pb-0.5 hover:opacity-80"
             >
-              {/* Thumbnail */}
-              <div
-                style={{
-                  width: 64,
-                  height: 64,
-                  borderRadius: 10,
-                  overflow: 'hidden',
-                  flexShrink: 0,
-                  position: 'relative',
-                  background: 'var(--surface-3)',
-                }}
-              >
+              <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-xl bg-[var(--surface-2)]">
                 <img
                   src={a.coverImage || 'https://images.unsplash.com/photo-1517838277536-f5f99be501cd?auto=format&fit=crop&w=300&q=80'}
                   alt={a.title}
-                  style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                  className="h-full w-full object-cover"
                 />
                 {a.category === 'podcast' && (
-                  <div
-                    style={{
-                      position: 'absolute',
-                      inset: 0,
-                      background: 'rgba(0,0,0,0.3)',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      color: '#fff',
-                    }}
-                  >
-                    <Icon name="play" size={14} />
+                  <div className="absolute inset-0 flex items-center justify-center bg-black/35 text-white">
+                    <Icon name="play" size={13} />
                   </div>
                 )}
               </div>
 
-              {/* Title & Info */}
-              <div style={{ flex: 1, minWidth: 0 }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 3 }}>
-                  <span
-                    style={{
-                      fontSize: 10,
-                      fontWeight: 800,
-                      padding: '2px 6px',
-                      borderRadius: 4,
-                      background: `color-mix(in srgb, ${cat.color} 15%, transparent)`,
-                      color: cat.color,
-                    }}
-                  >
-                    {a.categoryTitleFa || cat.label}
-                  </span>
-                  <span style={{ fontSize: 10.5, color: 'var(--label-3)' }}>
-                    {a.category === 'podcast'
-                      ? (a.duration || `${toPersianDigits(a.readTime)} دقیقه`)
-                      : `${toPersianDigits(a.readTime)} دقیقه`}
-                  </span>
-                </div>
-
-                <div
-                  style={{
-                    fontSize: 13,
-                    fontWeight: 700,
-                    color: 'var(--label)',
-                    lineHeight: 1.35,
-                    overflow: 'hidden',
-                    textOverflow: 'ellipsis',
-                    whiteSpace: 'nowrap',
-                  }}
-                >
+              <div className="min-w-0 flex-1">
+                <div className="truncate text-[13px] font-bold leading-snug text-[var(--label)]">
                   {a.title}
                 </div>
-
-                <div style={{ fontSize: 11, color: 'var(--label-3)', marginTop: 2 }}>
-                  {a.author?.name || 'تیم علمی بیوپاد'}
+                <div className="mt-1 flex items-center gap-1.5 text-[11px] font-medium text-[var(--label-3)]">
+                  <span style={{ color: cat.color }} className="font-semibold">
+                    {a.categoryTitleFa || cat.label}
+                  </span>
+                  <span>·</span>
+                  <span>{durationText}</span>
                 </div>
               </div>
 
-              <Icon name={isFa ? 'chevronLeft' : 'chevronRight'} size={14} style={{ color: 'var(--label-3)', flexShrink: 0 }} />
-            </div>
+            </button>
           )
         })}
       </div>

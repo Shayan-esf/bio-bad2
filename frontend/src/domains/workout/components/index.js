@@ -5,6 +5,8 @@
 //
 //   import { RestTimer, WorkoutChips } from '../components/workout'
 export { default as RestTimer, adjustRestSheet, applyRestLeft } from './RestTimer.jsx'
+export { default as RestGlowOverlay } from './RestGlowOverlay.jsx'
+export { default as LightSessionBanner } from './LightSessionBanner.jsx'
 export { default as WorkoutChips } from './WorkoutChips.jsx'
 export { default as WorkoutScrollAnchor } from './WorkoutScrollAnchor.jsx'
 export { WorkoutSettings, workoutSettingsSheet } from './WorkoutSettingsSheet.jsx'

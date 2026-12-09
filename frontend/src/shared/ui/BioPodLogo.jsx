@@ -1,22 +1,27 @@
-import { useEffect } from 'react'
-import { motion, useAnimation } from 'framer-motion'
+import { useEffect, useCallback, useRef } from 'react'
+import { motion, useAnimation, useReducedMotion } from 'framer-motion'
 
 /**
  * Animated BioPod vector mark.
  * - Draws smile arc from 0 to 100% (pathLength: 0 -> 1).
  * - Draws outer circle arc.
  * - Pops the top dot in after stroke drawing finishes.
- * - Replays smoothly on hover.
+ * - Supports an optional `loading` state for a calm biometric heartbeat pulse.
+ * - Replays smoothly on hover or tap when `interactive` is true.
  */
 export default function BioPodLogo({
   size = 72,
   interactive = true,
+  loading = false,
   className = '',
   outerColor = '#155DFC',
   smileColor = '#6796FE',
   dotColor = '#155DFC',
+  onInteract,
 }) {
   const controls = useAnimation()
+  const shouldReduceMotion = useReducedMotion()
+  const mountedRef = useRef(true)
 
   const smileVariants = {
     hidden: { pathLength: 0, opacity: 0 },
@@ -24,8 +29,15 @@ export default function BioPodLogo({
       pathLength: 1,
       opacity: 1,
       transition: {
-        pathLength: { duration: 0.75, ease: [0.16, 1, 0.3, 1] },
+        pathLength: { duration: shouldReduceMotion ? 0.2 : 0.75, ease: [0.16, 1, 0.3, 1] },
         opacity: { duration: 0.2 },
+      },
+    },
+    pulse: {
+      pathLength: 1,
+      opacity: [1, 0.76, 1],
+      transition: {
+        opacity: { duration: 2.4, repeat: Infinity, ease: 'easeInOut' },
       },
     },
   }
@@ -36,9 +48,13 @@ export default function BioPodLogo({
       pathLength: 1,
       opacity: 1,
       transition: {
-        pathLength: { duration: 0.85, ease: [0.16, 1, 0.3, 1] },
+        pathLength: { duration: shouldReduceMotion ? 0.2 : 0.85, ease: [0.16, 1, 0.3, 1] },
         opacity: { duration: 0.2 },
       },
+    },
+    pulse: {
+      pathLength: 1,
+      opacity: 1,
     },
   }
 
@@ -47,31 +63,61 @@ export default function BioPodLogo({
     visible: {
       scale: 1,
       opacity: 1,
+      transition: shouldReduceMotion
+        ? { duration: 0.2 }
+        : {
+            delay: 0.72, // pops immediately after smile finishes drawing
+            type: 'spring',
+            stiffness: 420,
+            damping: 15,
+          },
+    },
+    pulse: {
+      scale: [1, 1.16, 1],
+      opacity: [1, 0.84, 1],
       transition: {
-        delay: 0.72, // pops immediately after smile finishes drawing
-        type: 'spring',
-        stiffness: 420,
-        damping: 15,
+        duration: 2.4,
+        repeat: Infinity,
+        ease: 'easeInOut',
       },
     },
   }
 
-  const playAnimation = () => {
-    controls.set('hidden')
-    controls.start('visible')
-  }
+  const runSequence = useCallback(
+    async (resetFirst = false) => {
+      if (resetFirst && !shouldReduceMotion) {
+        controls.set('hidden')
+      }
+      await controls.start('visible')
+      if (mountedRef.current && loading && !shouldReduceMotion) {
+        controls.start('pulse')
+      }
+    },
+    [controls, loading, shouldReduceMotion],
+  )
+
+  const handleReplay = useCallback(() => {
+    if (!interactive) return
+    onInteract?.()
+    runSequence(true)
+  }, [interactive, onInteract, runSequence])
 
   useEffect(() => {
-    controls.start('visible')
-  }, [controls])
+    mountedRef.current = true
+    runSequence(false)
+    return () => {
+      mountedRef.current = false
+    }
+  }, [runSequence])
 
   return (
     <motion.div
       className={`relative inline-flex items-center justify-center select-none ${interactive ? 'cursor-pointer' : ''} ${className}`}
       style={{ width: size, height: size }}
-      whileHover={interactive ? { scale: 1.08 } : undefined}
-      whileTap={interactive ? { scale: 0.94 } : undefined}
-      onMouseEnter={interactive ? playAnimation : undefined}
+      whileHover={interactive && !shouldReduceMotion ? { scale: 1.07 } : undefined}
+      whileTap={interactive && !shouldReduceMotion ? { scale: 0.93 } : undefined}
+      onMouseEnter={interactive && !loading ? handleReplay : undefined}
+      onClick={interactive ? handleReplay : undefined}
       role="img"
       aria-label="BioPad Logo"
     >
@@ -81,7 +127,7 @@ export default function BioPodLogo({
         initial={{ opacity: 0, scale: 0.8 }}
         animate={{ opacity: 0.75, scale: 1.2 }}
         transition={{ duration: 1 }}
-        whileHover={interactive ? { opacity: 1, scale: 1.45, filter: 'blur(20px)' } : undefined}
+        whileHover={interactive && !shouldReduceMotion ? { opacity: 1, scale: 1.45, filter: 'blur(20px)' } : undefined}
       />
 
       <motion.svg

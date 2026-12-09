@@ -4,17 +4,19 @@ import { useStore } from '@store/core/useStore.js'
 import { useUI } from '@store/ui/useUI.js'
 import { exOr } from '@domains/exercises/lib/exercises.js'
 import { activeProfile, exAvailable } from '@domains/exercises/lib/equipment.js'
-import { uid, exerciseNameText } from '@shared/lib/i18n/format.js'
-import { t, exerciseNameFor, exerciseNameClass } from '@shared/lib/i18n/i18n.js'
+import { uid, exerciseNameText, weekOrder, weekStartOf, SATURDAY, DAYS, DAYN } from '@shared/lib/i18n/format.js'
+import { t, tn, baseLang, getLang, exerciseNameFor, exerciseNameClass } from '@shared/lib/i18n/i18n.js'
+import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { supersetUnits, moveRoutineEntry, cleanupSg, exLine, defaultConfig } from '@domains/workout/lib/history/history.js'
 import { Thumb } from '@domains/media/components/Media.jsx'
 import { glyphPicker, exercisePicker, exConfigSheet, confirmSheet, supersetSheet, startFlow } from '@app/sheets.jsx'
 import { supersetMeta, setSupersetMeta } from '@domains/workout/lib/superset-meta.js'
-import { fmtRest } from '@domains/workout/lib/progression/duration.js'
+import { estimateRoutineDuration, fmtRest } from '@domains/workout/lib/progression/duration.js'
 import Icon from '@shared/ui/Icon.jsx'
+import CardIcon from '@shared/ui/CardIcon.jsx'
 import PageHeader from '@shared/ui/PageHeader.jsx'
 import { glyphOf } from '@app/lib/glyphs.js'
-import { Button, Row, SelectRow, Switch } from '@shared/ui/controls.jsx'
+import { Button, Row, SelectRow, Switch, TextField } from '@shared/ui/controls.jsx'
 import SwipeRow from '@shared/ui/SwipeRow.jsx'
 import { workoutControls } from '@domains/workout/lib/workout-controls.js'
 import { copyRoutine, deleteRoutine, replaceSlotExercise } from '@domains/workout/lib/routines.js'
@@ -26,10 +28,65 @@ import BodyMap from '@shared/ui/charts/BodyMap.jsx'
 import { loadOfRoutine, rankOf, MUSCLE_NAME } from '@domains/exercises/lib/muscles.js'
 import { reorderRoutineUnit } from '@domains/workout/lib/routine-edit.js'
 import { removeRoutineExercise, undoRemoveRoutineExercise } from './lib/routine-remove.js'
+import { ShareCardStudio, useShareCard } from '@shared/ui/share/index.js'
+import { buildRoutineShareCard } from '@domains/plan/lib/plan-share-card.js'
 
 export const ROUTINE_LONG_PRESS_MS = 380
 export const ROUTINE_DRAG_SLOP = 8
 export { reorderRoutineUnit, removeRoutineExercise, undoRemoveRoutineExercise }
+
+const ROUTINE_COLORS = [
+  { id: 'peach',  hex: '#f6c8ad', labelFa: 'هلویی',  labelEn: 'Peach' },
+  { id: 'purple', hex: '#b59df8', labelFa: 'یاسی',   labelEn: 'Purple' },
+  { id: 'mint',   hex: '#a4d4a2', labelFa: 'نعنایی', labelEn: 'Mint' },
+  { id: 'blue',   hex: '#9ec5ea', labelFa: 'آبی',    labelEn: 'Blue' },
+  { id: 'amber',  hex: '#ecd088', labelFa: 'طلایی',  labelEn: 'Amber' },
+  { id: 'pink',   hex: '#eea8ba', labelFa: 'صورتی',  labelEn: 'Pink' },
+]
+
+const FA_DAY_INITIAL = { 6: 'ش', 0: 'ی', 1: 'د', 2: 'س', 3: 'چ', 4: 'پ', 5: 'ج' }
+const PRESET_GROUPS = ['PPL', 'Upper / Lower', 'Full Body', 'Strength']
+
+function RoutineGroupSheet({ current, existing, isFa, onSelect, close }) {
+  const [draft, setDraft] = useState('')
+  const options = [...new Set([...existing, ...PRESET_GROUPS])].filter(Boolean)
+  const commitCustom = e => {
+    e.preventDefault()
+    const clean = draft.trim()
+    if (!clean) return
+    onSelect(clean)
+    close()
+  }
+  return (
+    <>
+      <h3>{isFa ? 'گروه روتین' : t('Group')}</h3>
+      <form className="routine-group-form" onSubmit={commitCustom}>
+        <TextField
+          value={draft}
+          onChange={e => setDraft(e.target.value)}
+          placeholder={isFa ? 'نام گروه جدید (مثلاً PPL)...' : 'New group name (e.g. PPL)...'}
+          aria-label={isFa ? 'نام گروه جدید' : 'New group name'}
+        />
+        <Button type="submit" size="sm" variant="primary" disabled={!draft.trim()}>
+          {isFa ? 'ذخیره' : t('Save')}
+        </Button>
+      </form>
+      <div className="sect-b">
+        <button type="button" className="lrow tap" onClick={() => { onSelect(''); close() }}>
+          <span className="lrow-m"><span className="lrow-t">{isFa ? 'بدون گروه' : t('None')}</span></span>
+          {!current && <Icon name="check" className="lrow-k" />}
+        </button>
+        {options.map(group => (
+          <button key={group} type="button" className="lrow tap" onClick={() => { onSelect(group); close() }}>
+            <span className="lrow-m"><span className="lrow-t">{group}</span></span>
+            {current === group && <Icon name="check" className="lrow-k" />}
+          </button>
+        ))}
+      </div>
+      <div style={{ height: 8 }} />
+    </>
+  )
+}
 
 const clamp = (value, low, high) => Math.max(low, Math.min(high, value))
 
@@ -311,8 +368,10 @@ export default function RoutineEdit() {
   const nav = useNavigate()
   const { id } = useParams()
   const S = useStore(s => s.S)
+  const user = useStore(s => s.user)
   const update = useStore(s => s.update)
   const toast = useUI(s => s.toast)
+  const share = useShareCard()
   const r = S.routines.find(x => x.id === id)
   useEffect(() => { if (!r) nav('/plan') }, [!!r])
   // Editing here has no explicit "save" — every field change persists immediately. A single
@@ -406,22 +465,95 @@ export default function RoutineEdit() {
   const profile = activeProfile(S)
   const missingCount = profile ? r.ex.filter(e => !exAvailable(S, exOr(e.id))).length : 0
   const swipe = workoutControls(S).swipeSets
+  const totalSets = r.ex.reduce((sum, e) => sum + (Number(e.sets) || 0), 0)
+  const isDeload = r.excludeFromProgression === true
+  const isFa = baseLang(getLang()) === 'fa'
+  const activeColor = r.color || 'mint'
+  const ws = isFa && S?.weekStart !== 0 ? SATURDAY : weekStartOf(S)
+  const dayOrder = weekOrder(ws)
 
-  return <div className="narrow">
+  const toggleDay = day => update(s => {
+    s.week = s.week || {}
+    const ids = [].concat(s.week[day] || [])
+    if (ids.includes(id)) {
+      const next = ids.filter(rid => rid !== id)
+      if (next.length) s.week[day] = next
+      else delete s.week[day]
+    } else {
+      s.week[day] = [...ids, id]
+    }
+  })
+
+  const duplicateRoutine = () => {
+    const copy = copyRoutine(r, t('Copy'))
+    update(s => { s.routines.push(copy) })
+    nav('/plan/r/' + copy.id)
+  }
+
+  const confirmDeleteRoutine = () => confirmSheet({
+    title: t('Delete routine?'), message: t('“{0}” and its exercises will be removed.', r.name), confirmText: t('Delete'), danger: true,
+    onConfirm: () => {
+      update(s => { deleteRoutine(s, id) })
+      nav('/plan')
+    }
+  })
+
+  const openUgcShare = () => {
+    const load = loadOfRoutine(r)
+    const { worked } = rankOf(load)
+    const workedNames = worked.map(m => t(MUSCLE_NAME[m]))
+    const scheduledDays = dayOrder
+      .filter(d => [].concat(S.week?.[d] || []).includes(id))
+      .map(d => t(DAYN[d]))
+    const exercises = r.ex.map(item => ({ name: exerciseNameText(exOr(item.id)) }))
+    share.open(buildRoutineShareCard({
+      routine: r,
+      exercises,
+      workedMuscles: workedNames,
+      scheduledDays,
+      isFa,
+      athleteName: user?.name || '',
+    }))
+  }
+
+  const openGroupPicker = () => {
+    const existing = (S.routines || []).map(x => x.group).filter(Boolean)
+    useUI.getState().openSheet(close => (
+      <RoutineGroupSheet
+        current={r.group || ''}
+        existing={existing}
+        isFa={isFa}
+        onSelect={next => update(s => {
+          const routine = s.routines.find(x => x.id === id)
+          if (!routine) return
+          if (next) routine.group = next
+          else delete routine.group
+        })}
+        close={close}
+      />
+    ))
+  }
+
+  const durationMinutes = estimateRoutineDuration(r.ex, S?.restSec || 90)
+  const durationLabel = isFa ? `حدود ${toPersianDigits(String(durationMinutes))} دقیقه` : `About ${durationMinutes} min`
+
+  return <div className="narrow routine-edit-page" data-routine-color={activeColor}>
     <PageHeader
       title={
         <input
-          className="input"
+          className="input routine-title-input"
           defaultValue={r.name}
-          style={{ fontWeight: 600, fontSize: 19, letterSpacing: '-.021em' }}
+          aria-label={t('Routine name')}
           onChange={e => update(s => { s.routines.find(x => x.id === id).name = e.target.value.trim() || t('Routine') })}
         />
       }
       onBack={() => nav('/plan')}
+      onShare={r.ex.length ? openUgcShare : undefined}
+      shareTitle={isFa ? 'ساخت کارت اشتراک‌گذاری' : t('Share')}
       actions={
         <button
           type="button"
-          className="iconbtn"
+          className="iconbtn routine-glyph-btn"
           aria-label={t('Pick an icon')}
           title={t('Pick an icon')}
           onClick={() => glyphPicker(r.emoji, g => update(s => { s.routines.find(x => x.id === id).emoji = g }))}
@@ -431,17 +563,102 @@ export default function RoutineEdit() {
       }
     />
 
-    <Button
-      variant="primary"
-      icon="play"
-      disabled={!r.ex.length}
-      onClick={() => startFlow([r.id])}
-      style={{ marginBottom: 16, width: '100%', height: 46, fontSize: 16, fontWeight: 700 }}
-    >
-      {t('Start workout')}
-    </Button>
+    <div className="routine-meta-card">
+      <div className="routine-color-row" role="radiogroup" aria-label={isFa ? 'رنگ روتین' : 'Routine color'}>
+        {ROUTINE_COLORS.map(c => {
+          const selected = activeColor === c.id
+          return (
+            <button
+              key={c.id}
+              type="button"
+              role="radio"
+              aria-checked={selected}
+              aria-label={isFa ? c.labelFa : c.labelEn}
+              title={isFa ? c.labelFa : c.labelEn}
+              className={'routine-color-dot' + (selected ? ' is-selected' : '')}
+              style={{ '--swatch': c.hex }}
+              onClick={() => update(s => { s.routines.find(x => x.id === id).color = c.id })}
+            />
+          )
+        })}
+      </div>
 
-    <div className="sect-b" style={{ marginBottom: 16 }}>
+      <div className="routine-schedule-block">
+        <div className="routine-meta-label">{isFa ? 'برنامه هفتگی' : t('Schedule')}</div>
+        <div className="routine-days-row" role="group" aria-label={isFa ? 'روزهای هفته' : t('Schedule')}>
+          {dayOrder.map(d => {
+            const active = [].concat(S.week?.[d] || []).includes(id)
+            const shortLabel = isFa ? FA_DAY_INITIAL[d] : t(DAYS[d]).slice(0, 1)
+            return (
+              <button
+                key={d}
+                type="button"
+                className={'routine-day-pill' + (active ? ' is-active' : '')}
+                aria-label={t(DAYN[d])}
+                title={t(DAYN[d])}
+                aria-pressed={active}
+                onClick={() => toggleDay(d)}
+              >
+                {shortLabel}
+              </button>
+            )
+          })}
+        </div>
+      </div>
+
+      <button type="button" className="routine-group-row" onClick={openGroupPicker}>
+        <span className="routine-group-lead">
+          <span className="routine-group-ico"><Icon name="folder" /></span>
+          <span className="routine-group-title">{isFa ? 'گروه' : t('Group')}</span>
+        </span>
+        <span className="routine-group-trail">
+          <span className={'routine-group-val' + (r.group ? '' : ' is-empty')}>
+            {r.group || (isFa ? 'بدون گروه' : t('None'))}
+          </span>
+          <Icon name="chevronLeft" className="routine-group-chev" />
+        </span>
+      </button>
+    </div>
+
+    <div className="routine-hero-panel">
+      <div className="routine-summary-pills" aria-label={t('Routine summary')}>
+        <span className="routine-summary-pill">
+          <Icon name="dumbbell" />
+          <span>{tn('{0} exercise', '{0} exercises', r.ex.length)}</span>
+        </span>
+        {totalSets > 0 && (
+          <span className="routine-summary-pill">
+            <Icon name="layers" />
+            <span>{tn('{0} set', '{0} sets', totalSets)}</span>
+          </span>
+        )}
+        {durationMinutes > 0 && (
+          <span className="routine-summary-pill">
+            <Icon name="clock" />
+            <span>{durationLabel}</span>
+          </span>
+        )}
+        {isDeload && (
+          <span className="routine-summary-pill is-deload">
+            <Icon name="chartLineSlash" />
+            <span>{t('Deload routine')}</span>
+          </span>
+        )}
+        <Button size="sm" variant="tinted" className="routine-add-btn" onClick={addExercise}>{t('Add exercise')}</Button>
+      </div>
+
+      <Button
+        variant="primary"
+        icon="play"
+        disabled={!r.ex.length}
+        onClick={() => startFlow([r.id])}
+        className="routine-start-btn"
+      >
+        {t('Start workout')}
+      </Button>
+    </div>
+
+    <div className={'sect-b routine-prog-card' + (isDeload ? ' is-deload' : '')}>
       <SelectRow icon="chartLine" title={t('Progression')} sheetTitle={t('Progression')}
         value={r.prog || 'linear'} onChange={v => update(s => { s.routines.find(x => x.id === id).prog = v })}
         options={POLICIES_FOR.reps.map(p => ({ value: p, label: t(POLICY_NAME[p]), subtitle: t(POLICY_DESC[p]) }))} />
@@ -452,32 +669,31 @@ export default function RoutineEdit() {
           progresses from (session-start.js, history.js entryExcluded). */}
       <Row icon="chartLineSlash" iconTint="var(--orange)" title={t('Deload routine')}
         subtitle={t('Its workouts do not count toward progression. They still show in history and statistics.')}>
-        <Switch checked={r.excludeFromProgression === true} onChange={v => update(s => {
+        <Switch checked={isDeload} onChange={v => update(s => {
           const routine = s.routines.find(x => x.id === id)
           if (v) routine.excludeFromProgression = true
           else delete routine.excludeFromProgression
         })} />
       </Row>
     </div>
-    <div className="small dim" style={{ margin: '-10px 2px 16px' }}>
-      {r.excludeFromProgression
+    <div className={'small dim routine-prog-note' + (isDeload ? ' is-deload' : '')}>
+      <Icon name={isDeload ? 'info' : 'sparkles'} className="routine-prog-note-ico" aria-hidden="true" />
+      <span>{isDeload
         ? t('A deload routine opens at the numbers set here, so the progression above does not apply to it.') + ' ' + t('The next regular target continues from the last included workout.')
-        : t(POLICY_DESC[r.prog || 'linear'] || POLICY_DESC.linear) + ' ' + t('Applies to every exercise in this routine that does not set its own rule.')}
+        : t(POLICY_DESC[r.prog || 'linear'] || POLICY_DESC.linear) + ' ' + t('Applies to every exercise in this routine that does not set its own rule.')}</span>
     </div>
 
-    {missingCount > 0 && <div className="card" style={{ marginBottom: 16, borderColor: 'var(--orange)' }}>
-      <div className="row" style={{ gap: 8, alignItems: 'center' }}>
-        <Icon name="warning" style={{ color: 'var(--orange)' }} />
-        <div className="small">{t('{0} of {1} exercises need equipment outside "{2}"', missingCount, r.ex.length, profile.name)}</div>
+    {missingCount > 0 && <div className="card routine-warn-card">
+      <div className="routine-warn-inner">
+        <CardIcon name="warning" tone="amber" size="sm" />
+        <div className="small routine-warn-text">{t('{0} of {1} exercises need equipment outside "{2}"', missingCount, r.ex.length, profile.name)}</div>
       </div>
     </div>}
-
-    {/* "Add exercise" heads the list (v1.3.11): with it under the last exercise, a long routine
-        had to be scrolled to the bottom before anything could be added. */}
-    <div className="row between plan-sec-h routine-ex-h">
-      <h4 className="sec">{t('Exercises')}</h4>
-      <Button size="sm" variant="tinted" icon="plus" onClick={addExercise}>{t('Add exercise')}</Button>
-    </div>
+    <p className="routine-ex-subtitle">
+      {isFa
+        ? 'تعداد ست و وزنهٔ هر حرکت را انتخاب کنید؛ جلسهٔ تمرین با همین مقادیر آماده باز می‌شود.'
+        : 'Pick how many sets you want of each one. The workout opens with them ready.'}
+    </p>
     {r.ex.length ? <div ref={reorder.listRef} onClickCapture={reorder.onClickCapture}
       className={'list routine-list' + (reorder.drag ? ' is-reordering' : '')}>{r.ex.map((e, i) => {
       // An unresolvable id is shown rather than skipped — hiding it left an entry you
@@ -494,24 +710,68 @@ export default function RoutineEdit() {
       // to take it out. The row itself is no button (it holds the link and Move buttons, which a
       // screen reader would lose inside one): the name is, a real <button> a click bubbles up
       // from. The long press treats it as the row (data-row-open, useRoutineReorder).
-      const item = <div className={'item' + (inSS.has(i) ? ' in-ss' : '')} onClick={() => {
+      const itemMetrics = exLine(e, S.unit, speedUnitOf(S))
+      const formattedMetrics = isFa ? toPersianDigits(itemMetrics) : itemMetrics
+      const metricParts = formattedMetrics.split(' · ').filter(Boolean)
+      const primaryMetric = metricParts[0] || formattedMetrics
+      const extraMetrics = metricParts.slice(1)
+      const restBadge = e.restSec > 0 ? (isFa ? toPersianDigits(fmtRest(e.restSec)) : fmtRest(e.restSec)) : null
+      const indexBadge = isFa ? toPersianDigits(String(i + 1)) : String(i + 1)
+
+      const item = <div className={'item routine-ex-card' + (inSS.has(i) ? ' in-ss' : '')} onClick={() => {
           exConfigSheet(ex, e, cfg => edit(x => { x[i] = { id: x[i].id, sg: x[i].sg, ...(x[i].sg ? { sgName: x[i].sgName, sgRest: x[i].sgRest } : {}), ...cfg }; cleanupSg(x) }), removeHere, r, null, () => replace(i))
         }}>
-          {/* Shown on pointer devices only (index.css .routine-grip); the Move buttons and the
-              long press stay the way in for a keyboard and a finger. */}
-          <span className="routine-grip" data-drag-handle aria-hidden="true" title={t('Reorder exercises')}><Icon name="grip" /></span>
-          {ssPos.has(i) && <span className="ss-pos" aria-label={t('Superset position {0}', ssPos.get(i))}>{ssPos.get(i)}</span>}
-          <Thumb ex={ex} />
-          <button type="button" className="grow item-open" data-row-open><span className={`tt ${exerciseNameClass(ex)}`}>{exerciseNameFor(ex)}</span><span className="ss">{exLine(e, S.unit, speedUnitOf(S))}</span>
-            {e.note && <span className="small dim" style={{ marginTop: 2 }}>{e.note}</span>}</button>
-          {noEquip && <span className="tag" style={{ color: 'var(--orange)', borderColor: 'var(--orange)' }} title={t('Needs {0}, which isn’t in your active profile', t(ex.eq))}><Icon name="warning" /></span>}
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 2, flex: 'none', alignItems: 'center' }}>
-            {i > 0 && <button className={'iconbtn' + (linkedPrev ? ' on-ss' : '')} title={t('Superset with exercise above')} style={{ width: 32, height: 28, borderRadius: 8, fontSize: 15 }} onClick={ev => { ev.stopPropagation(); toggleLink(i) }}><Icon name="link" /></button>}
-            <div style={{ display: 'flex', gap: 2 }}>
-              <button className="iconbtn" aria-label={t('Move up')} title={leavesUp ? t('Move out of the superset') : t('Move up')} disabled={!moveRoutineEntry(r.ex, i, -1)} style={{ width: 28, height: 24, borderRadius: 7, fontSize: 12 }} onClick={ev => { ev.stopPropagation(); move(i, -1) }}><Icon name="chevronUp" /></button>
-              <button className="iconbtn" aria-label={t('Move down')} title={leavesDown ? t('Move out of the superset') : t('Move down')} disabled={!moveRoutineEntry(r.ex, i, 1)} style={{ width: 28, height: 24, borderRadius: 7, fontSize: 12 }} onClick={ev => { ev.stopPropagation(); move(i, 1) }}><Icon name="chevronDown" /></button>
+          <div className="routine-ex-main">
+            {/* Shown on pointer devices only (index.css .routine-grip); the Move buttons and the
+                long press stay the way in for a keyboard and a finger. */}
+            <span className="routine-grip" data-drag-handle aria-hidden="true" title={t('Reorder exercises')}><Icon name="grip" /></span>
+
+            <div className="routine-ex-thumb-wrap">
+              <Thumb ex={ex} />
+              {ssPos.has(i)
+                ? <span className="ss-pos routine-ex-badge is-ss" aria-label={t('Superset position {0}', ssPos.get(i))}>{ssPos.get(i)}</span>
+                : <span className="routine-ex-badge" aria-hidden="true">{indexBadge}</span>}
+            </div>
+
+            <button type="button" className="grow item-open" data-row-open>
+              <span className="routine-ex-title-row">
+                <span className={`tt ${exerciseNameClass(ex)}`}>{exerciseNameFor(ex)}</span>
+                {noEquip && (
+                  <span className="tag routine-equip-tag" title={t('Needs {0}, which isn’t in your active profile', t(ex.eq))}>
+                    <Icon name="warning" />
+                  </span>
+                )}
+              </span>
+
+              <span className="routine-ex-meta">
+                <span className="ss routine-ex-pill is-volume">{primaryMetric}</span>
+                {extraMetrics.map((part, idx) => (
+                  <span key={idx} className="routine-ex-pill">{part}</span>
+                ))}
+                {restBadge && (
+                  <span className="routine-ex-pill is-rest">
+                    <Icon name="clock" />
+                    <span>{restBadge}</span>
+                  </span>
+                )}
+              </span>
+            </button>
+
+            <div className="routine-row-ctrls">
+              {i > 0 && <button type="button" className={'iconbtn routine-link-btn' + (linkedPrev ? ' on-ss' : '')} title={t('Superset with exercise above')} aria-label={t('Superset with exercise above')} aria-pressed={!!linkedPrev} onClick={ev => { ev.stopPropagation(); toggleLink(i) }}><Icon name="link" /></button>}
+              <div className="routine-move-group">
+                <button type="button" className="iconbtn routine-move-btn" aria-label={t('Move up')} title={leavesUp ? t('Move out of the superset') : t('Move up')} disabled={!moveRoutineEntry(r.ex, i, -1)} onClick={ev => { ev.stopPropagation(); move(i, -1) }}><Icon name="chevronUp" /></button>
+                <button type="button" className="iconbtn routine-move-btn" aria-label={t('Move down')} title={leavesDown ? t('Move out of the superset') : t('Move down')} disabled={!moveRoutineEntry(r.ex, i, 1)} onClick={ev => { ev.stopPropagation(); move(i, 1) }}><Icon name="chevronDown" /></button>
+              </div>
             </div>
           </div>
+
+          {e.note && (
+            <div className="routine-ex-note">
+              <Icon name="editNote" className="routine-ex-note-ico" aria-hidden="true" />
+              <span>{isFa ? toPersianDigits(e.note) : e.note}</span>
+            </div>
+          )}
         </div>
       return <div key={i} data-routine-row data-ex-index={i}
         className={'routine-drag-row' + (isDragging ? ' is-dragging' : '')}
@@ -534,37 +794,81 @@ export default function RoutineEdit() {
           : item}
       </div>
     })}{reorder.drag && <div className="routine-drop-indicator" data-testid="routine-drop-indicator"
-      aria-hidden="true" style={{ top: `${reorder.drag.indicatorTop}px` }} />}</div> : <div className="empty"><div className="ico"><Icon name="dumbbell" /></div>{t('No exercises yet. Add your first one!')}</div>}
+      aria-hidden="true" style={{ top: `${reorder.drag.indicatorTop}px` }} />}</div> : <div className="empty routine-empty-card">
+      <CardIcon name="dumbbell" tone="slate" size="lg" className="routine-empty-ico" />
+      <p className="routine-empty-text">{t('No exercises yet. Add your first one!')}</p>
+    </div>}
+
+    {r.ex.length >= 2 && (
+      <div className="small dim routine-superset-tip">
+        <Icon name="link" className="routine-superset-tip-ico" aria-hidden="true" />
+        <span>{t('Tap the link button on an exercise to superset it with the one above. You’ll do them back-to-back.')}</span>
+      </div>
+    )}
 
     {/* Coverage of the routine as planned, so a gap shows up while you're building it
         rather than after a month of training around it. */}
     {r.ex.length > 0 && (() => {
       const load = loadOfRoutine(r)
       const { worked } = rankOf(load)
-      return <div className="card" style={{ marginTop: 12 }}>
-        <h2>{t('What this session hits')}</h2>
-        <BodyMap load={load} body={S.body} />
-        <div className="mchips">
-          {worked.slice(0, 6).map(m => <span key={m} className="mchip">{t(MUSCLE_NAME[m])}</span>)}
+      return <section className="card routine-muscle-card">
+        <div className="routine-muscle-head">
+          <div className="routine-muscle-title-group">
+            <CardIcon name="flame" tone="mint" size="md" />
+            <div className="routine-muscle-heading">
+              <h2>{t('What this session hits')}</h2>
+            </div>
+          </div>
+          {worked.length > 0 && (
+            <span className="routine-muscle-count">{worked.length}</span>
+          )}
         </div>
-      </div>
+        <div className="routine-bodymap-stage">
+          <BodyMap load={load} body={S.body} />
+        </div>
+        {worked.length > 0 && (
+          <div className="mchips routine-mchips">
+            {worked.slice(0, 6).map((m, idx) => (
+              <span key={m} className={'mchip' + (idx < 2 ? ' is-primary' : '')}>{t(MUSCLE_NAME[m])}</span>
+            ))}
+          </div>
+        )}
+      </section>
     })()}
 
-    <div className="small dim row" style={{ margin: '10px 2px', gap: 5 }}><Icon name="link" style={{ fontSize: 13 }} />{t('Tap the link button on an exercise to superset it with the one above. You’ll do them back-to-back.')}</div>
-    <Button onClick={() => {
-      const copy = copyRoutine(r, t('Copy'))
-      update(s => { s.routines.push(copy) })
-      nav('/plan/r/' + copy.id)
-    }}>{t('Copy routine')}</Button>
-    <div style={{ height: 10 }} />
-    <Button disabled={!r.ex.length} onClick={printRoutine}>{t('Print / Save as PDF')}</Button>
-    <div style={{ height: 10 }} />
-    <Button variant="danger" onClick={() => confirmSheet({
-      title: t('Delete routine?'), message: t('“{0}” and its exercises will be removed.', r.name), confirmText: t('Delete'), danger: true,
-      onConfirm: () => {
-        update(s => { deleteRoutine(s, id) })
-        nav('/plan')
-      }
-    })}>{t('Delete routine')}</Button>
+    <footer className="routine-footer-actions">
+      <div className="routine-secondary-actions">
+        <Button
+          variant="tinted"
+          icon="copy"
+          className="routine-action-btn"
+          onClick={duplicateRoutine}
+        >
+          {t('Copy routine')}
+        </Button>
+        <Button
+          variant="tinted"
+          icon="printer"
+          className="routine-action-btn"
+          disabled={!r.ex.length}
+          onClick={printRoutine}
+        >
+          {t('Print / Save as PDF')}
+        </Button>
+      </div>
+
+      <div className="routine-danger-zone">
+        <Button
+          variant="danger"
+          icon="trash"
+          className="routine-delete-btn"
+          onClick={confirmDeleteRoutine}
+        >
+          {t('Delete routine')}
+        </Button>
+      </div>
+    </footer>
+
+    <ShareCardStudio {...share.studioProps} />
   </div>
 }
