@@ -1,6 +1,6 @@
 import { motion } from 'framer-motion'
+import { CardHeader } from '@shared/ui'
 import Icon from '@shared/ui/Icon.jsx'
-import CardIcon from '@shared/ui/CardIcon.jsx'
 
 export default function CaloriesQuickActionsCard({
   onOpenScan,
@@ -12,19 +12,13 @@ export default function CaloriesQuickActionsCard({
       data-tone="mint"
       aria-label="ثبت سریع وعده"
     >
-      <header className="flex items-start justify-between gap-2">
-        <div className="flex min-w-0 items-center gap-2.5">
-          <CardIcon name="plus" tone="emerald" size="sm" />
-          <div className="min-w-0">
-            <h3 className="m-0 text-sm font-black text-(--label)">
-              ثبت سریع وعده
-            </h3>
-            <p className="m-0 mt-0.5 text-[11px] text-(--label-2)">
-              جست‌وجو در بانک غذا یا اسکن با دوربین
-            </p>
-          </div>
-        </div>
-      </header>
+      <CardHeader
+        title="ثبت سریع وعده"
+        icon="plus"
+        tone="emerald"
+        showOpen={false}
+        className="!mb-0"
+      />
 
       <div className="flex items-center gap-2">
         <motion.button

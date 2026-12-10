@@ -3,8 +3,8 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { fmtNum, fmtDate } from '@shared/lib/i18n/format.js'
 import { bwSheet } from '@app/sheets.jsx'
+import { CardHeader, CardIcon } from '@shared/ui'
 import Icon from '@shared/ui/Icon.jsx'
-import CardIcon from '@shared/ui/CardIcon.jsx'
 
 export default function WeightHistoryList({
   weeks,
@@ -23,22 +23,18 @@ export default function WeightHistoryList({
       transition={{ duration: 0.35, delay: 0.2 }}
       className="card card-energy"
     >
-      <div className="flex items-center justify-between gap-2 mb-3.5">
-        <div className="flex items-center gap-2.5 min-w-0">
-          <CardIcon name="history" tone="peach" size="md" />
-          <div className="min-w-0">
-            <h2 className="text-[13.5px] font-black m-0 text-[var(--label)] leading-tight">
-              {isFa ? 'تاریخچه ثبت وزن' : 'Weigh-ins Log History'}
-            </h2>
-            <p className="text-[10.5px] text-[var(--label-3)] m-0 mt-0.5">
-              {isFa ? 'دسته‌بندی خودکار به تفکیک هفته' : 'Grouped by training weeks'}
-            </p>
-          </div>
-        </div>
-        <span className="text-[10.5px] font-bold px-2 py-1 rounded-full bg-[var(--surface-2)] border border-[var(--sep)] text-[var(--label-2)] whitespace-nowrap shrink-0">
-          {isFa ? `${toPersianDigits(weeks.length)} هفته` : `${weeks.length} weeks`}
-        </span>
-      </div>
+      <CardHeader
+        title={isFa ? 'تاریخچه وزن' : 'Weigh-ins History'}
+        subtitle={isFa ? 'تفکیک هفتگی ثبت‌ها' : 'Grouped by week'}
+        icon="history"
+        tone="peach"
+        showOpen={false}
+        actions={
+          <span className="text-[10.5px] font-bold px-2 py-1 rounded-full bg-[var(--surface-2)] border border-[var(--sep)] text-[var(--label-2)] whitespace-nowrap shrink-0">
+            {isFa ? `${toPersianDigits(weeks.length)} هفته` : `${weeks.length} weeks`}
+          </span>
+        }
+      />
 
       {weeks.length > 0 && (
         <button type="button" className="weight-detail-secondary mb-3 text-xs" onClick={() => bwSheet({ allowPastDate: true })}>

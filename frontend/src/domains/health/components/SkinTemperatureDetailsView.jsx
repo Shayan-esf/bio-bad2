@@ -201,32 +201,14 @@ export default function SkinTemperatureDetailsView() {
       {/* 2. Page Header */}
         <PageHeader
           title={isFa ? 'دمای پوست' : 'Skin Temperature'}
-          subtitle={
-            isFa
-              ? 'پایش انحراف دمای مچ دست نسبت به خط پایه خواب'
-              : 'Wrist skin temperature deviation from baseline'
-          }
+          subtitle={isFa ? 'پایش انحراف دمای پوست' : 'Skin temperature baseline'}
+          icon="thermometer"
+          iconColor="amber"
           onBack={() => nav('/health')}
-          actions={
-            <div className="flex items-center gap-1.5">
-              <button
-                type="button"
-                onClick={() => setShowInfoModal(true)}
-                className="w-9 h-9 rounded-2xl bg-white dark:bg-slate-800 hover:bg-slate-100 text-slate-900 dark:text-white flex items-center justify-center transition-all border border-slate-200/60 dark:border-white/10 active:scale-95 cursor-pointer shadow-xs"
-                title={isFa ? 'راهنمای بالینی دمای پوست' : 'Skin Temp Clinical Guide'}
-              >
-                <Icon name="info" size={16} />
-              </button>
-              <button
-                type="button"
-                onClick={() => setShowShareModal(true)}
-                className="w-9 h-9 rounded-2xl bg-white dark:bg-slate-800 hover:bg-slate-100 text-slate-900 dark:text-white flex items-center justify-center transition-all border border-slate-200/60 dark:border-white/10 active:scale-95 cursor-pointer shadow-xs"
-                title={isFa ? 'اشتراک‌گذاری گزارش' : 'Share Report'}
-              >
-                <Icon name="share" size={16} />
-              </button>
-            </div>
-          }
+          onInfo={() => setShowInfoModal(true)}
+          infoTitle={isFa ? 'راهنمای بالینی دمای پوست' : 'Skin Temp Clinical Guide'}
+          onShare={() => setShowShareModal(true)}
+          shareTitle={isFa ? 'اشتراک‌گذاری گزارش' : 'Share Report'}
         />
 
         {/* 3. Dev Mode Controller (Visible on localhost & admin) */}

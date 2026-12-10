@@ -18,20 +18,13 @@ const SORTS = [
   { id: 'fast', label: 'سریع‌ترین' },
 ]
 
-function CoverStat({ value, label }) {
-  return (
-    <div className="min-w-0 flex-1 border-s border-white/15 px-1 text-center first:border-s-0">
-      <span className="block truncate text-[10.5px] font-black leading-none text-white">{value}</span>
-      <span className="mt-0.5 block truncate text-[8.5px] font-bold leading-none text-white/65">{label}</span>
-    </div>
-  )
-}
+const TRANSITION_EASE = [0.22, 1, 0.36, 1]
 
 function SummaryStat({ value, label, divider }) {
   return (
-    <div className={`flex flex-1 flex-col items-center justify-center gap-0.5 px-2 py-3 text-center ${divider ? 'border-s border-[var(--border)]' : ''}`}>
-      <span className="text-[15px] font-black leading-none text-[var(--label)]">{value}</span>
-      <span className="text-[10px] font-bold text-[var(--label-3)]">{label}</span>
+    <div className={`flex flex-1 flex-col items-center justify-center gap-1 px-3 py-3 text-center ${divider ? 'border-s border-[var(--border)]' : ''}`}>
+      <span className="text-base font-semibold tabular-nums leading-none text-[var(--label)]">{value}</span>
+      <span className="text-xs font-normal text-[var(--label-3)]">{label}</span>
     </div>
   )
 }
@@ -112,7 +105,7 @@ export default function ThirtyDayChallengesView() {
     <div className="narrow pb-20 text-start" dir="rtl">
       <PageHeader
         title="چالش‌های ۳۰ روزه"
-        subtitle="برنامه‌های آمادهٔ تحول یک‌ماهه؛ یک چالش را انتخاب کن و برنامهٔ روزهایش را ببین"
+        subtitle="برنامه‌های یک‌ماهه عادت‌سازی"
         icon="trophy"
         iconColor="amber"
         backTo="/home"
@@ -126,64 +119,64 @@ export default function ThirtyDayChallengesView() {
         <button
           type="button"
           onClick={() => nav('/coach/trainees?tab=challenge_studio&new=1')}
-          className="mb-4 flex w-full items-center gap-3 rounded-2xl border border-indigo-500/25 bg-indigo-500/8 p-3 text-start transition-transform active:scale-[0.99]"
+          className="mb-4 flex w-full items-center gap-3 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 text-start transition-colors hover:bg-[var(--surface-2)] active:scale-[0.98]"
         >
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-indigo-500/15 text-indigo-600 dark:text-indigo-300">
-            <Icon name="crown" size={18} />
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--surface-2)] text-[var(--label-2)]">
+            <Icon name="crown" size={16} />
           </span>
           <span className="min-w-0 flex-1">
-            <span className="block text-[12.5px] font-black text-[var(--label)]">پکیج اختصاصی خودت را بساز</span>
-            <span className="mt-0.5 block text-[10.5px] font-bold leading-relaxed text-[var(--label-3)]">
-              از قالب‌های آماده شروع کن یا از صفر بساز؛ بعد از تایید ادمین در همین کاتالوگ منتشر می‌شود.
+            <span className="block text-sm font-semibold text-[var(--label)]">پکیج اختصاصی بسازید</span>
+            <span className="mt-1 block text-xs leading-relaxed text-[var(--label-3)]">
+              از قالب‌های آماده شروع کنید یا از صفر بسازید؛ پس از تایید در کاتالوگ منتشر می‌شود
             </span>
           </span>
-          <span className="inline-flex shrink-0 items-center gap-1 rounded-xl bg-indigo-600 px-3 py-2 text-[11px] font-black text-white">
-            <Icon name="plus" size={13} />
+          <span className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg bg-[var(--label)] px-3 text-xs font-medium text-[var(--surface)]">
+            <Icon name="plus" size={16} />
             <span className="whitespace-nowrap">ساخت پکیج</span>
           </span>
         </button>
       )}
 
       {challenges.length > 0 && (
-        <div className="mb-4 flex items-stretch overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] shadow-xs">
+        <div className="mb-4 flex items-stretch overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)]">
           <SummaryStat value={toPersianDigits(challenges.length)} label="چالش فعال" />
           <SummaryStat value={toPersianDigits(summary.participants.toLocaleString('fa-IR'))} label="شرکت‌کننده" divider />
-          <SummaryStat value={`~${toPersianDigits(summary.avgMinutes)} دقیقه`} label="میانگین جلسه" divider />
+          <SummaryStat value={`${toPersianDigits(summary.avgMinutes)} دقیقه`} label="میانگین جلسه" divider />
         </div>
       )}
 
       {categories.length > 1 && (
         <>
-          <div className="mb-3 flex items-center gap-2">
+          <div className="mb-4 flex items-center gap-2">
             <button
               type="button"
               onClick={() => setFiltersOpen(v => !v)}
               aria-expanded={filtersOpen}
-              className={`inline-flex h-10 items-center gap-1.5 rounded-xl border px-3.5 text-xs font-extrabold transition-all active:scale-95 ${
+              className={`inline-flex h-10 items-center gap-2 rounded-lg border px-3.5 text-xs font-medium transition-colors active:scale-[0.98] ${
                 filtersOpen
                   ? 'border-[var(--label)] bg-[var(--label)] text-[var(--surface)]'
-                  : 'border-[var(--border)] bg-[var(--surface)] text-[var(--label)]'
+                  : 'border-[var(--border)] bg-[var(--surface)] text-[var(--label)] hover:bg-[var(--surface-2)]'
               }`}
             >
-              <Icon name="filter" style={{ fontSize: 14 }} />
+              <Icon name="filter" size={16} />
               <span>فیلترها</span>
               {activeFilterCount > 0 && (
-                <span className={`flex h-[17px] min-w-[17px] items-center justify-center rounded-full px-1 text-[10px] font-black ${
+                <span className={`flex h-5 min-w-5 items-center justify-center rounded-md px-1 text-xs font-medium tabular-nums ${
                   filtersOpen
                     ? 'bg-[var(--surface)] text-[var(--label)]'
-                    : 'bg-[var(--label)] text-[var(--surface)]'
+                    : 'bg-[var(--surface-2)] text-[var(--label)]'
                 }`}>
                   {toPersianDigits(activeFilterCount)}
                 </span>
               )}
               <Icon
                 name="chevronDown"
-                style={{ fontSize: 11 }}
+                size={16}
                 className={`transition-transform duration-200 ${filtersOpen ? 'rotate-180' : ''}`}
               />
             </button>
 
-            <span className="ms-auto text-[11px] font-bold text-[var(--label-3)]">
+            <span className="ms-auto text-xs font-normal tabular-nums text-[var(--label-3)]">
               {toPersianDigits(visible.length)} چالش
             </span>
           </div>
@@ -195,19 +188,19 @@ export default function ThirtyDayChallengesView() {
                 initial={{ height: 0, opacity: 0 }}
                 animate={{ height: 'auto', opacity: 1 }}
                 exit={{ height: 0, opacity: 0 }}
-                transition={{ duration: 0.22, ease: [0.32, 0.72, 0, 1] }}
+                transition={{ duration: 0.2, ease: TRANSITION_EASE }}
                 className="overflow-hidden"
               >
-                <div className="mb-4 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 shadow-xs">
+                <div className="mb-4 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4">
                   <div className="mb-2 flex items-center justify-between gap-2">
-                    <span className="text-[11px] font-extrabold text-[var(--label-3)]">دسته‌بندی</span>
+                    <span className="text-xs font-medium text-[var(--label-3)]">دسته‌بندی</span>
                     {activeFilterCount > 0 && (
                       <button
                         type="button"
                         onClick={resetFilters}
-                        className="flex items-center gap-1 text-[11px] font-bold text-[var(--label-2)]"
+                        className="flex items-center gap-1.5 text-xs font-medium text-[var(--label-2)] hover:text-[var(--label)]"
                       >
-                        <Icon name="xmark" style={{ fontSize: 10 }} />
+                        <Icon name="xmark" size={16} />
                         <span>پاک کردن</span>
                       </button>
                     )}
@@ -217,10 +210,10 @@ export default function ThirtyDayChallengesView() {
                     <button
                       type="button"
                       onClick={() => setCategory('all')}
-                      className={`shrink-0 whitespace-nowrap rounded-full border px-3.5 py-2 text-[11px] font-bold transition-all ${
+                      className={`shrink-0 whitespace-nowrap rounded-lg border px-3 py-2 text-xs font-medium tabular-nums transition-colors ${
                         category === 'all'
                           ? 'border-[var(--label)] bg-[var(--label)] text-[var(--surface)]'
-                          : 'border-[var(--border)] bg-[var(--surface)] text-[var(--label-2)]'
+                          : 'border-[var(--border)] bg-[var(--surface)] text-[var(--label-2)] hover:text-[var(--label)]'
                       }`}
                     >
                       همه ({toPersianDigits(challenges.length)})
@@ -230,10 +223,10 @@ export default function ThirtyDayChallengesView() {
                         key={cat.id}
                         type="button"
                         onClick={() => setCategory(cat.id)}
-                        className={`shrink-0 whitespace-nowrap rounded-full border px-3.5 py-2 text-[11px] font-bold transition-all ${
+                        className={`shrink-0 whitespace-nowrap rounded-lg border px-3 py-2 text-xs font-medium tabular-nums transition-colors ${
                           category === cat.id
                             ? 'border-[var(--label)] bg-[var(--label)] text-[var(--surface)]'
-                            : 'border-[var(--border)] bg-[var(--surface)] text-[var(--label-2)]'
+                            : 'border-[var(--border)] bg-[var(--surface)] text-[var(--label-2)] hover:text-[var(--label)]'
                         }`}
                       >
                         {cat.label} ({toPersianDigits(cat.count)})
@@ -241,17 +234,17 @@ export default function ThirtyDayChallengesView() {
                     ))}
                   </div>
 
-                  <span className="mb-2 mt-4 block text-[11px] font-extrabold text-[var(--label-3)]">ترتیب نمایش</span>
+                  <span className="mb-2 mt-4 block text-xs font-medium text-[var(--label-3)]">ترتیب نمایش</span>
                   <div className="grid grid-cols-3 gap-2">
                     {SORTS.map(option => (
                       <button
                         key={option.id}
                         type="button"
                         onClick={() => setSort(option.id)}
-                        className={`h-10 whitespace-nowrap rounded-xl border text-[11px] font-bold transition-all ${
+                        className={`h-10 whitespace-nowrap rounded-lg border text-xs font-medium transition-colors ${
                           sort === option.id
                             ? 'border-[var(--label)] bg-[var(--label)] text-[var(--surface)]'
-                            : 'border-[var(--border)] bg-[var(--surface)] text-[var(--label-2)]'
+                            : 'border-[var(--border)] bg-[var(--surface)] text-[var(--label-2)] hover:text-[var(--label)]'
                         }`}
                       >
                         {option.label}
@@ -266,9 +259,9 @@ export default function ThirtyDayChallengesView() {
       )}
 
       {visible.length === 0 ? (
-        <div className="py-14 text-center rounded-2xl bg-[var(--surface-sunken)]/60 border border-[var(--border)]">
-          <Icon name="trophy" style={{ fontSize: 26 }} className="text-[var(--label-3)] mb-2" />
-          <p className="text-xs font-bold text-[var(--label-2)]">در حال حاضر چالش ۳۰ روزه‌ای برای نمایش وجود ندارد.</p>
+        <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] px-4 py-12 text-center">
+          <Icon name="trophy" size={24} className="mx-auto mb-2 text-[var(--label-3)]" />
+          <p className="m-0 text-sm font-medium text-[var(--label-2)]">در حال حاضر چالش ۳۰ روزه‌ای برای نمایش وجود ندارد</p>
         </div>
       ) : (
         <div className="flex flex-col gap-4">
@@ -276,93 +269,63 @@ export default function ThirtyDayChallengesView() {
             <motion.div
               key={ch.id}
               layout
-              initial={{ opacity: 0, y: 10 }}
+              initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.24, delay: Math.min(index, 5) * 0.04 }}
+              transition={{ duration: 0.24, delay: Math.min(index, 5) * 0.04, ease: TRANSITION_EASE }}
               onClick={() => setSelectedChallenge(ch)}
-              className="group overflow-hidden rounded-[24px] bg-[var(--surface)] border border-[var(--border)] shadow-xs cursor-pointer active:scale-[0.99] transition-transform"
+              role="button"
+              tabIndex={0}
+              onKeyDown={event => {
+                if (event.key === 'Enter' || event.key === ' ') {
+                  event.preventDefault()
+                  setSelectedChallenge(ch)
+                }
+              }}
+              className="group relative h-44 cursor-pointer overflow-hidden rounded-2xl border border-[var(--border)] bg-[#0a090a] transition-[border-color,transform] duration-200 hover:border-[var(--label-3)] focus-visible:outline-2 focus-visible:outline-offset-2 active:scale-[0.98] sm:h-48"
             >
-              {/* Cover */}
-              <div className="relative min-h-44 sm:min-h-48">
-                <img
-                  src={publicMediaUrl(ch.image)}
-                  alt=""
-                  loading="lazy"
-                  className="absolute inset-0 w-full h-full object-cover pointer-events-none"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-black via-black/60 to-black/10 pointer-events-none" />
+              <img
+                src={publicMediaUrl(ch.image)}
+                alt=""
+                loading="lazy"
+                className="pointer-events-none absolute inset-0 h-full w-full object-cover"
+              />
+              {/* Directional RTL scrim: keeps right side calm & readable under Persian text */}
+              <div className="pointer-events-none absolute inset-0 bg-gradient-to-l from-black/85 via-black/45 to-black/15" />
+              <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent" />
 
-                <div className="relative z-10 flex min-h-44 flex-col justify-between gap-2 p-3.5 sm:min-h-48">
-                  <div className="flex items-start justify-between gap-2">
-                    {ch.badge ? (
-                      <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[10.5px] font-bold bg-white/20 backdrop-blur-md text-white border border-white/15 whitespace-nowrap">
-                        {ch.badge}
-                      </span>
-                    ) : <span />}
-
-                    <span
-                      className="inline-flex items-center rounded-full px-2.5 py-1 text-[10.5px] font-black text-white border border-white/20 whitespace-nowrap"
-                      style={{ backgroundColor: `${ch.accentColor || '#f59e0b'}dd` }}
-                    >
-                      {ch.categoryLabel || ch.category}
-                    </span>
-                  </div>
-
-                  <div>
-                    <h3 className="text-base font-black text-white leading-snug m-0 line-clamp-2">{ch.title}</h3>
-                    <p className="text-[11px] text-white/80 mt-0.5 mb-0 leading-normal line-clamp-1 font-medium">{ch.subtitle}</p>
-                  </div>
-
-                  {/* The three time-facts that decide the pick, in one breath on the cover */}
-                  <div className="flex items-stretch overflow-hidden rounded-lg bg-black/35 py-1.5">
-                    <CoverStat value={`${toPersianDigits(ch.durationDays || 30)} روز`} label={ch.level || 'همه سطوح'} />
-                    <CoverStat value={`${toPersianDigits(ch.daysPerWeek || 0)} روز/هفته`} label="جلسه" />
-                    <CoverStat value={`~${toPersianDigits(ch.sessionMinutes || 0)} دقیقه`} label="هر جلسه" />
-                  </div>
-                </div>
-              </div>
-
-              <div className="flex flex-col gap-2.5 p-3.5">
-                <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-                  <span className="text-xs font-medium text-[var(--label-2)]">
+              <div className="relative z-10 flex h-full flex-col justify-between p-4">
+                {/* Top row: quiet price/access on the end (left in RTL) */}
+                <div className="flex items-start justify-between gap-2">
+                  <span className="text-xs font-medium text-white/75">
                     {ch.coachName || 'کاتالوگ رسمی'}
                   </span>
-                  <span className="text-xs font-extrabold text-[var(--label)]">
+                  <span className="inline-flex shrink-0 items-center rounded-md bg-black/55 px-2 py-1 text-xs font-medium tabular-nums text-white">
                     {Number(ch.price) > 0
-                      ? `${Number(ch.price).toLocaleString('fa-IR')} تومان`
+                      ? `${toPersianDigits(Number(ch.price).toLocaleString('fa-IR'))} تومان`
                       : 'رایگان'}
                   </span>
                 </div>
 
-                {Array.isArray(ch.highlights) && ch.highlights[0] && (
-                  <p className="m-0 line-clamp-2 text-xs leading-relaxed text-[var(--label-2)]">
-                    {ch.highlights[0]}
-                  </p>
-                )}
+                {/* Bottom-start block: Title + 1 category tag + 1 meta line */}
+                <div className="flex max-w-[88%] flex-col items-start gap-2">
+                  <h3 className="m-0 line-clamp-2 text-base font-semibold leading-snug text-white sm:text-lg">
+                    {ch.title}
+                  </h3>
 
-                {(ch.equipment || ch.participantsCount > 0) && (
-                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-[var(--label-2)]">
-                    {ch.equipment && <span>{ch.equipment}</span>}
-                    {ch.participantsCount > 0 && (
-                      <span className="inline-flex items-center gap-1">
-                        <Icon name="users" size={12} />
-                        {ch.participantsCount.toLocaleString('fa-IR')} شرکت‌کننده
-                      </span>
-                    )}
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="inline-flex items-center rounded-md bg-[var(--brand-blue,#155dfc)] px-2.5 py-0.5 text-xs font-medium text-white">
+                      {ch.categoryLabel || ch.category}
+                    </span>
+                    <span className="inline-flex items-center gap-1.5 text-xs tabular-nums text-white/85">
+                      <Icon name="clock" size={16} className="text-white/75" />
+                      <span>{toPersianDigits(ch.durationDays || 30)} روز</span>
+                      <span aria-hidden="true" className="text-white/45">·</span>
+                      <span>{toPersianDigits(ch.daysPerWeek || 0)} روز در هفته</span>
+                      <span aria-hidden="true" className="text-white/45">·</span>
+                      <span>{toPersianDigits(ch.sessionMinutes || 0)} دقیقه</span>
+                    </span>
                   </div>
-                )}
-
-                <button
-                  type="button"
-                  className="inline-flex min-h-11 w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-[var(--accent)] px-3 text-xs font-bold text-[var(--on-acc)] focus-visible:outline-2 focus-visible:outline-offset-2"
-                  onClick={event => {
-                    event.stopPropagation()
-                    setSelectedChallenge(ch)
-                  }}
-                >
-                  مشاهدهٔ چالش
-                  <Icon name="chevronLeft" size={12} />
-                </button>
+                </div>
               </div>
             </motion.div>
           ))}

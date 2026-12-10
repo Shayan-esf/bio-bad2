@@ -2,7 +2,7 @@ import { measurementEntryHasValues, toMeasurementDisplay } from '../../../workou
 import { tappable } from '@shared/hooks/use-sheet-keyboard.js'
 import { t, getLang, baseLang } from '@shared/lib/i18n/i18n.js'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
-import { CardOpenButton } from '@shared/ui'
+import { CardHeader } from '@shared/ui'
 import Icon from '@shared/ui/Icon.jsx'
 
 export default function BodyMeasurementsCard({ S, nav }) {
@@ -12,19 +12,15 @@ export default function BodyMeasurementsCard({ S, nav }) {
 
   if (!list.length) {
     return (
-      <div className="card card-sleep card-spec" {...tappable(() => nav('/measurements'))} style={{ cursor: 'pointer' }}>
-        <div className="card-spec-header">
-          <div className="card-spec-header-right">
-            <span className="card-icon-squircle purple">
-              <Icon name="ruler" />
-            </span>
-            <div>
-              <h2 className="card-spec-title" style={{ margin: 0 }}>{isFa ? 'اندازه‌گیری ابعاد و ترکیب بدن' : t('Body measurements')}</h2>
-              <div className="card-spec-sub">{isFa ? 'روند اندازه‌های بدن' : t('Body measurement trends')}</div>
-            </div>
-          </div>
-          <CardOpenButton label={t('Open')} onClick={() => nav('/measurements')} />
-        </div>
+      <div className="card card-sleep card-spec overflow-hidden" {...tappable(() => nav('/measurements'))} style={{ cursor: 'pointer' }}>
+        <CardHeader
+          title={isFa ? 'ابعاد بدن' : t('Body measurements')}
+          subtitle={isFa ? 'روند اندازه‌های بدن' : t('Body measurement trends')}
+          icon="ruler"
+          tone="purple"
+          openLabel={t('Open')}
+          onOpen={() => nav('/measurements')}
+        />
 
         <div className="card-spec-empty">
           <div className="card-spec-empty-icon purple">
@@ -90,19 +86,15 @@ export default function BodyMeasurementsCard({ S, nav }) {
   }
 
   return (
-    <div className="card card-sleep card-spec" {...tappable(() => nav('/measurements'))} style={{ cursor: 'pointer' }}>
-      <div className="card-spec-header">
-        <div className="card-spec-header-right">
-          <span className="card-icon-squircle purple">
-            <Icon name="ruler" />
-          </span>
-          <div>
-            <h2 className="card-spec-title" style={{ margin: 0 }}>{isFa ? 'اندازه‌گیری ابعاد و ترکیب بدن' : t('Body measurements')}</h2>
-            <div className="card-spec-sub">{isFa ? 'روند اندازه‌های بدن' : t('Body measurement trends')}</div>
-          </div>
-        </div>
-        <CardOpenButton label={t('Open')} onClick={() => nav('/measurements')} />
-      </div>
+    <div className="card card-sleep card-spec overflow-hidden" {...tappable(() => nav('/measurements'))} style={{ cursor: 'pointer' }}>
+      <CardHeader
+        title={isFa ? 'ابعاد بدن' : t('Body measurements')}
+        subtitle={isFa ? 'روند اندازه‌های بدن' : t('Body measurement trends')}
+        icon="ruler"
+        tone="purple"
+        openLabel={t('Open')}
+        onOpen={() => nav('/measurements')}
+      />
 
       <div className="card-spec-metric-row">
         <div className="card-spec-metric-val" style={{ display: 'flex', alignItems: 'baseline', gap: 6 }}>

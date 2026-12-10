@@ -22,25 +22,20 @@ export default function ThirtyDayChallengesSection({ className = '' }) {
       >
         {/* Section Header */}
         <div className="mb-3 flex items-center justify-between gap-3 px-0.5">
-          <div className="flex items-center gap-2.5 min-w-0">
-            <CardIcon name="trophy" tone="blue" size="md" className="shadow-2xs" />
-            <div className="min-w-0">
-              <h3 className="text-sm sm:text-[15px] font-black text-[var(--label)] tracking-tight leading-snug m-0">
-                چالش‌های ۳۰ روزه
-              </h3>
-              <p className="mt-0.5 text-xs leading-relaxed text-[var(--label-2)]">
-                {challenges.length ? 'برنامه‌های تمرینی با زمان‌بندی هفتگی' : 'فعلاً چالشی برای شروع در دسترس نیست'}
-              </p>
-            </div>
+          <div className="flex min-w-0 items-center gap-2.5">
+            <CardIcon name="trophy" tone="blue" size="sm" className="shadow-2xs" />
+            <h3 className="m-0 min-w-0 truncate text-lg font-extrabold leading-tight tracking-tight text-[var(--label)] sm:text-xl">
+              چالش‌های ۳۰ روزه
+            </h3>
           </div>
           {challenges.length > 0 && (
             <button
               type="button"
               onClick={() => nav('/thirty-day-challenges')}
-              className="inline-flex min-h-10 shrink-0 cursor-pointer items-center justify-center gap-1 rounded-xl px-2.5 text-xs font-bold text-[var(--label-2)] transition-colors hover:bg-blue-500/10 hover:text-blue-700 focus-visible:outline-2 focus-visible:outline-blue-500 dark:hover:text-blue-300"
+              className="group inline-flex min-h-10 shrink-0 cursor-pointer items-center justify-center gap-1 rounded-xl border-0 bg-transparent px-2.5 text-xs font-bold text-[var(--label-2)] transition-colors hover:bg-blue-500/10 hover:text-blue-700 focus-visible:outline-2 focus-visible:outline-blue-500 dark:hover:text-blue-300"
             >
               <span>مشاهده</span>
-              <Icon name="chevronLeft" style={{ fontSize: 11 }} />
+              <Icon name="chevronLeft" className="text-current transition-transform group-hover:-translate-x-0.5" />
             </button>
           )}
         </div>

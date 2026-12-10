@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion'
+import { CardHeader } from '@shared/ui'
 import Icon from '@shared/ui/Icon.jsx'
 
 export default function CourseFaq({ faqs = [] }) {
@@ -12,15 +13,12 @@ export default function CourseFaq({ faqs = [] }) {
       id="course-faq"
       className="rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-4 shadow-[0_4px_20px_-2px_rgba(0,0,0,0.04),0_2px_6px_-1px_rgba(0,0,0,0.02)]"
     >
-      <div className="mb-3.5 flex items-center gap-3">
-        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-[14px] bg-[#e0f2fe] text-[#0ea5e9] dark:bg-sky-500/15 dark:text-sky-300">
-          <Icon name="chat" size={18} />
-        </span>
-        <div>
-          <h2 className="m-0 text-[16px] font-black text-[var(--label)]">سوالات متداول</h2>
-          <p className="m-0 mt-0.5 text-[11px] font-medium text-[var(--label-3)]">پاسخ پرسش‌های رایج درباره دوره</p>
-        </div>
-      </div>
+      <CardHeader
+        title="سوالات متداول"
+        icon="chat"
+        tone="blue"
+        showOpen={false}
+      />
 
       <div className="space-y-2.5">
         {faqs.map((faq, index) => {

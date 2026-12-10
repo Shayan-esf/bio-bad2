@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { fetchFoods } from '@domains/nutrition/lib/calorie/calorie-api.js'
 import { computeFoodNutrients } from '@domains/nutrition/features/calories/calorie-model.js'
 import { toAsciiDigits, toPersianDigits } from '@shared/lib/i18n/persian-date.js'
-import CardIcon from '@shared/ui/CardIcon.jsx'
+import { CardHeader, CardIcon } from '@shared/ui'
 import Icon, { ICON_NAMES } from '@shared/ui/Icon.jsx'
 
 const PAGE_SIZE = 8
@@ -96,14 +96,13 @@ export default function NutritionQuickAdd({ isFa, presets, onAdd }) {
   }
 
   return (
-    <section className="card mb-4 rounded-2xl p-4" aria-label={isFa ? 'افزودن سریع' : 'Quick add'}>
-      <div className="mb-3 flex items-center gap-2.5">
-        <CardIcon name="plus" tone="blue" size="md" />
-        <div>
-          <h2 className="m-0 text-sm font-extrabold text-[var(--label)]">{isFa ? 'افزودن سریع' : 'Quick add'}</h2>
-          <p className="m-0 mt-0.5 text-xs text-[var(--label-2)]">{isFa ? 'جست‌وجوی غذا و میان‌برهای ثبت مصرف' : 'Find foods or use a saved shortcut'}</p>
-        </div>
-      </div>
+    <section className="card blue mb-4 rounded-2xl p-4" data-tone="blue" aria-label={isFa ? 'افزودن سریع' : 'Quick add'}>
+      <CardHeader
+        title={isFa ? 'افزودن سریع' : 'Quick add'}
+        icon="plus"
+        tone="blue"
+        showOpen={false}
+      />
       <div className="flex min-h-12 items-center gap-2 rounded-xl bg-[var(--surface-2)] px-3 text-[var(--label-2)] has-[input:focus]:ring-2 has-[input:focus]:ring-blue-600">
         <Icon name="search" size={17} />
         <input

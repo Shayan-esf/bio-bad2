@@ -1,5 +1,4 @@
-import { CardOpenButton } from '@shared/ui'
-import CardIcon from '@shared/ui/CardIcon.jsx'
+import { CardHeader } from '@shared/ui'
 import Icon from '@shared/ui/Icon.jsx'
 import SmartScale3dSvg from '../../components/SmartScale3dSvg.jsx'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
@@ -39,44 +38,15 @@ export default function BodyCompositionCard({
       }}
     >
       {/* 1. Header Row */}
-      <div
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          gap: 10,
-          marginBottom: 14,
-        }}
-      >
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
-          <CardIcon name="scale" tone="mint" size="md" />
-          <div style={{ minWidth: 0 }}>
-            <h3
-              style={{
-                margin: 0,
-                fontSize: 15,
-                fontWeight: 800,
-                color: 'var(--label)',
-                letterSpacing: '-0.02em',
-              }}
-            >
-              {isFa ? 'ترکیب بدنی و آنتروپومتری' : 'Body Composition & Weight'}
-            </h3>
-            <div className="muted small" style={{ fontSize: 11.5, marginTop: 2 }}>
-              {isAvailable
-                ? (isFa ? 'ترازوی هوشمند بیوامپدانس و درصد بافت‌های بدن' : 'Smart bioimpedance scale telemetry')
-                : (isFa ? 'هنوز داده‌ای ثبت نشده است' : 'No body composition recorded')}
-            </div>
-          </div>
-        </div>
-
-        {/* Standard Icon Details Button */}
-        <CardOpenButton
-            size="sm"
-            label={isFa ? 'مشاهده جزئیات ترکیب بدنی' : 'View composition details'}
-            onClick={onClick}
-          />
-      </div>
+      <CardHeader
+        showSubtitle
+        title={isFa ? 'ترکیب بدنی' : 'Body Composition'}
+        subtitle={isAvailable ? (isFa ? 'وزن و درصد چربی' : 'Weight & body fat') : (isFa ? 'داده‌ای ثبت نشده' : 'No data yet')}
+        icon="scale"
+        tone="mint"
+        openLabel={isFa ? 'مشاهده جزئیات ترکیب بدنی' : 'View composition details'}
+        onOpen={onClick}
+      />
 
       {/* 2. Primary Metric & Health Insight Row */}
       <div

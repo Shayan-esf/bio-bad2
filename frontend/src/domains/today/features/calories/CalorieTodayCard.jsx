@@ -1,9 +1,8 @@
-import { CardOpenButton } from '@shared/ui'
+import { CardHeader } from '@shared/ui'
 import { Link } from 'react-router-dom'
 import { calculateDayTotals } from '../../../nutrition/features/calories/calorie-model.js'
 import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import { todayISO as localTodayISO } from '@shared/lib/i18n/format.js'
-import CardIcon from '@shared/ui/CardIcon.jsx'
 import FastingProgressRing from '../fasting/FastingProgressRing.jsx'
 
 const macros = [
@@ -41,25 +40,16 @@ export default function CalorieTodayCard({ S, todayISO = localTodayISO() }) {
       aria-label={isFa ? 'کالری‌شمار و درشت‌مغذی‌ها' : 'Calories & Macros'}
     >
       {/* 1. Standardized Header Row */}
-      <header className="flex items-center justify-between gap-2.5">
-        <CardIcon name="apple" tone="emerald" size="md" />
-        <div className="min-w-0 flex-1 text-start">
-          <h3 className="m-0 text-start text-sm font-extrabold text-[var(--label)]">
-            {isFa ? 'کالری‌شمار و درشت‌مغذی‌ها' : 'Calories & Macros'}
-          </h3>
-          <p className="m-0 mt-0.5 truncate text-start text-xs leading-relaxed text-[var(--label-2)]">
-            {status}
-          </p>
-        </div>
-        <CardOpenButton
-          as={Link}
-          to="/calories"
-          size="sm"
-          label={hasLogs
-            ? (isFa ? 'ثبت غذا و جزئیات' : 'Log food and view details')
-            : (isFa ? 'ثبت اولین وعده' : 'Log first meal')}
-        />
-      </header>
+      <CardHeader
+        title={isFa ? 'کالری‌شمار' : 'Calories & Macros'}
+        subtitle={status}
+        icon="apple"
+        tone="emerald"
+        openLabel={hasLogs
+          ? (isFa ? 'ثبت غذا و جزئیات' : 'Log food and view details')
+          : (isFa ? 'ثبت اولین وعده' : 'Log first meal')}
+        openButtonProps={{ as: Link, to: '/calories' }}
+      />
 
       {/* 2. Tinted Hero Summary Block */}
       <div className="my-3 rounded-2xl bg-emerald-500/[0.08] p-3">

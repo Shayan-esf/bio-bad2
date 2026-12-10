@@ -225,12 +225,8 @@ export default function StepsDetailsView() {
 
       {/* 2. Page Header with Back, Info, Share, and Settings Actions */}
       <PageHeader
-        title={isFa ? 'گام‌شمار و تحرک روزانه' : 'Steps & Mobility'}
-        subtitle={
-          isFa
-            ? 'پایش ۲۴ ساعته گام‌ها، مسافت، آهنگ حرکت و ریکاوری فعال'
-            : '24-hour steps telemetry, mobility cadence & active recovery'
-        }
+        title={isFa ? 'گام‌شمار' : 'Steps'}
+        subtitle={isFa ? 'تحرک و گام‌های روزانه' : 'Daily steps & mobility'}
         icon="steps"
         iconColor="emerald"
         iconSize="lg"

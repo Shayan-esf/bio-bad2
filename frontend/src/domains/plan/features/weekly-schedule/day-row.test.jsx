@@ -128,7 +128,7 @@ describe('WeeklyScheduleSection — semantic day card colors', () => {
     }
   })
 
-  it('assigns substituted status (purple) when a planned routine is completed on another day', () => {
+  it('assigns substituted status (purple) only to the planned target day when its routine is completed on another day', () => {
     const routines = [{ id: 'r-sub', name: 'Legs', ex: [] }]
     const S = {
       unit: 'kg',
@@ -147,9 +147,10 @@ describe('WeeklyScheduleSection — semantic day card colors', () => {
 
     const mon = host.querySelector('.plan-day[data-day="1"]')
     const tue = host.querySelector('.plan-day[data-day="2"]')
-    expect(mon.getAttribute('data-status')).toBe('substituted')
-    expect(mon.innerHTML).toContain('from-purple-600')
-    expect(tue.getAttribute('data-status')).not.toBe('substituted')
-    expect(tue.innerHTML).not.toContain('from-purple-600')
+    expect(tue.getAttribute('data-status')).toBe('substituted')
+    expect(tue.innerHTML).toContain('from-purple-600')
+    expect(tue.textContent).toContain('Replaced on')
+    expect(mon.getAttribute('data-status')).not.toBe('substituted')
+    expect(mon.innerHTML).not.toContain('from-purple-600')
   })
 })

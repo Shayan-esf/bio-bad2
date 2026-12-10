@@ -80,12 +80,12 @@ export default function StepsHourlyCard({
           <CardIcon name="clock" tone="blue" size="sm" />
           <div>
             <h3 className="text-sm sm:text-base font-black text-[var(--label)] m-0 truncate">
-              {isFa ? 'توزیع قدم‌های شبانه‌روز' : 'Daily Hourly Cadence'}
+              {isFa ? 'توزیع گام‌های روز' : 'Hourly Steps'}
             </h3>
             <p className="text-[11px] text-[var(--label-2)] m-0 mt-0.5">
               {chartMode === 'hourly'
-                ? isFa ? 'میزان گام‌های ثبت‌شده در هر ساعت' : 'Steps registered per hour slot'
-                : isFa ? 'روند صعودی انباشت گام تا هدف روزانه' : 'Cumulative steps accumulation curve'}
+                ? isFa ? 'گام‌های هر ساعت' : 'Steps per hour'
+                : isFa ? 'روند تجمعی تا هدف' : 'Cumulative progress'}
             </p>
           </div>
         </div>

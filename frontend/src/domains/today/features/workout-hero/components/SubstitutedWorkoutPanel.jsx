@@ -18,8 +18,8 @@ export default function SubstitutedWorkoutPanel({
         <div className="min-w-0">
           <p className="text-xs text-[var(--label-2)] leading-relaxed m-0 font-medium">
             {isFa
-              ? `جایگزین این جلسه (${routineTitle}) را در ${dateLabel} رفتی؛ امروز استراحت کن.`
-              : t('You already completed this session ({0}) on {1}. Rest today.', routineTitle, dateLabel)}
+              ? `برنامهٔ «${routineTitle}» را ${dateLabel} به‌جای امروز رفتی.`
+              : t('You did “{0}” on {1} instead of today.', routineTitle, dateLabel)}
           </p>
         </div>
       </div>

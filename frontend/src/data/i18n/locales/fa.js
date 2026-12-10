@@ -358,7 +358,7 @@ export default {
   'This browser doesn\'t do passkeys, but you can still use openGym locally on this device.': 'این مرورگر از کلیدهای عبور پشتیبانی نمی‌کند، اما همچنان می‌توانید از برنامه به صورت محلی روی این دستگاه استفاده کنید.',
   'This browser doesn\'t support passkeys, and this instance requires an account. Try a browser or device with passkey support.': 'این مرورگر از کلیدهای عبور پشتیبانی نمی‌کند و این سامانه به حساب کاربری نیاز دارد. از یک مرورگر یا دستگاه دارای پشتیبانی از کلید عبور استفاده کنید.',
   'Continue without account': 'ادامه بدون حساب کاربری',
-  'Passkeys use {0}. No passwords to remember.': 'کلیدهای عبور از {0} استفاده می‌کنند. نیازی به حفظ رمز عبور نیست.',
+  'Passkeys use {0}. No passwords to remember.': 'ورود بدون رمز با {0}.',
   'Each profile keeps its own plan, workouts & body weight.': 'هر پروفایل برنامه، تمرین‌ها و وزن بدن مختص به خود را نگه‌داری می‌کند.',
   'Account': 'حساب کاربری',
   'Sign out?': 'خروج از حساب؟',

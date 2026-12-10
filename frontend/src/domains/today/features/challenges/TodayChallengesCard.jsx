@@ -1,7 +1,6 @@
 import React, { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { CardOpenButton } from '@shared/ui'
-import CardIcon from '@shared/ui/CardIcon.jsx'
+import { CardHeader } from '@shared/ui'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { formatRemainingDays } from '../../../challenges/lib/challenges-model.js'
 import { useChallenges } from '../../../challenges/index.js'
@@ -43,30 +42,20 @@ export default function TodayChallengesCard({ className = '' }) {
 
   return (
     <section
-      className={`card blue relative isolate mb-4 p-4 ${className}`}
+      className={`card blue relative isolate mb-4 overflow-hidden p-4 ${className}`}
       data-tone="blue"
       dir="rtl"
       aria-label="چالش‌های ورزشی"
     >
       {/* 1. Standardized Header Row */}
-      <header className="flex items-center justify-between gap-2.5">
-        <CardIcon name="trophy" tone="blue" size="md" />
-        <div className="min-w-0 flex-1 text-start">
-          <h3 className="m-0 text-start text-sm font-extrabold text-[var(--label)]">
-            چالش‌های ورزشی
-          </h3>
-          <p className="m-0 mt-0.5 text-start text-xs leading-relaxed text-[var(--label-2)]">
-            {subtitle}
-          </p>
-        </div>
-
-        <CardOpenButton
-          as={Link}
-          to="/challenges"
-          size="sm"
-          label="مشاهده جزئیات چالش‌ها"
-        />
-      </header>
+      <CardHeader
+        title="چالش‌های ورزشی"
+        subtitle={subtitle}
+        icon="trophy"
+        tone="blue"
+        openLabel="مشاهده جزئیات چالش‌ها"
+        openButtonProps={{ as: Link, to: '/challenges' }}
+      />
 
       {/* 2. Clean Blue Summary Box */}
       <div className="my-3 rounded-2xl bg-blue-500/[0.08] p-3">

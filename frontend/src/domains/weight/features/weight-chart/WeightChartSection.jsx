@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import CardIcon from '@shared/ui/CardIcon.jsx'
+import { CardHeader } from '@shared/ui'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { fmtNum } from '@shared/lib/i18n/format.js'
 import WeightInteractiveLineChart from './WeightInteractiveLineChart.jsx'
@@ -19,22 +19,22 @@ export default function WeightChartSection({ chartPoints, comparison, targetW, r
 
   return (
     <section className="card card-energy text-start" aria-labelledby="weight-chart-title">
-      <div className="weight-detail-chart-header">
-        <div className="weight-detail-heading">
-          <CardIcon name="chartLine" tone="peach" size="md" />
-          <div className="min-w-0">
-            <h2 id="weight-chart-title">{isFa ? 'روند وزن' : 'Weight trend'}</h2>
-            <p>{isFa ? 'تغییرات وزن در بازه' : 'Weight changes over time'}</p>
+      <CardHeader
+        title={isFa ? 'روند وزن' : 'Weight trend'}
+        subtitle={isFa ? 'تغییرات وزن در بازه' : 'Changes over time'}
+        icon="chartLine"
+        tone="peach"
+        showOpen={false}
+        actions={
+          <div className="weight-detail-tabs weight-detail-ranges" role="group" aria-label={isFa ? 'بازهٔ نمودار' : 'Chart range'}>
+            {ranges.map(([value, label]) => (
+              <button type="button" key={value} aria-pressed={range === value} onClick={() => setRange(value)}>
+                {label}
+              </button>
+            ))}
           </div>
-        </div>
-        <div className="weight-detail-tabs weight-detail-ranges" role="group" aria-label={isFa ? 'بازهٔ نمودار' : 'Chart range'}>
-          {ranges.map(([value, label]) => (
-            <button type="button" key={value} aria-pressed={range === value} onClick={() => setRange(value)}>
-              {label}
-            </button>
-          ))}
-        </div>
-      </div>
+        }
+      />
 
       {count ? (
         <>

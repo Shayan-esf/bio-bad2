@@ -1,6 +1,6 @@
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
-import CardIcon from '@shared/ui/CardIcon.jsx'
+import { CardHeader } from '@shared/ui'
 import Icon from '@shared/ui/Icon.jsx'
 
 export default function NutritionLogsTimeline({
@@ -32,20 +32,18 @@ export default function NutritionLogsTimeline({
   }
 
   return (
-    <div className="card p-4 mb-4 rounded-2xl bg-[var(--surface)] border border-black/5 dark:border-white/5 shadow-xs">
-      <div className="flex items-center justify-between gap-3 mb-4">
-        <div className="flex items-center gap-2.5">
-          <CardIcon name="clipboard" tone="blue" size="md" />
-          <div>
-            <h3 className="m-0 text-[15px] font-bold text-[var(--label)]">
-              {isFa ? 'ثبت‌های این روز' : 'Daily intake log'}
-            </h3>
-            <p className="m-0 text-[12px] text-[var(--label-2)]">
-              {toPersianDigits(totalCount)} {isFa ? 'مورد ثبت شده' : 'items recorded'}
-            </p>
-          </div>
-        </div>
-      </div>
+    <div className="card blue p-4 mb-4 rounded-2xl bg-[var(--surface)] border border-black/5 dark:border-white/5 shadow-xs" data-tone="blue">
+      <CardHeader
+        title={isFa ? 'ثبت‌های امروز' : 'Daily intake log'}
+        icon="clipboard"
+        tone="blue"
+        showOpen={false}
+        actions={
+          <span className="rounded-full bg-[var(--surface-2)] px-2.5 py-0.5 text-xs font-extrabold tabular-nums text-[var(--label-2)]">
+            {toPersianDigits(totalCount)}
+          </span>
+        }
+      />
 
       <div className="flex flex-col divide-y divide-black/5 dark:divide-white/5">
         {entries.map(entry => (

@@ -1,7 +1,6 @@
 import { useMemo } from 'react'
 import { Link } from 'react-router-dom'
-import { CardOpenButton } from '@shared/ui'
-import CardIcon from '@shared/ui/CardIcon.jsx'
+import { CardHeader } from '@shared/ui'
 import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import { todayISO } from '@shared/lib/i18n/format.js'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
@@ -53,30 +52,20 @@ export default function CaffeineTodayCard({ S, today = todayISO() }) {
 
   return (
     <section
-      className="card coffee relative isolate mb-4 p-4"
+      className="card coffee relative isolate mb-4 overflow-hidden p-4"
       data-tone="coffee"
       dir={isFa ? 'rtl' : 'ltr'}
       aria-label={isFa ? 'پنجرهٔ کافئین و خواب' : 'Caffeine & Sleep Window'}
     >
-      {/* 1. Standardized Header Row with CardOpenButton */}
-      <header className="flex items-center justify-between gap-2.5">
-        <CardIcon name="coffee" tone="coffee" size="md" />
-        <div className="min-w-0 flex-1 text-start">
-          <h3 className="m-0 text-start text-sm font-extrabold text-[var(--label)]">
-            {isFa ? 'پنجرهٔ کافئین و خواب' : 'Caffeine & Sleep'}
-          </h3>
-          <p className="m-0 mt-0.5 text-start text-xs leading-relaxed text-[var(--label-2)]">
-            {subtitle}
-          </p>
-        </div>
-
-        <CardOpenButton
-          as={Link}
-          to="/caffeine"
-          size="sm"
-          label={isFa ? 'جزئیات پنجره کافئین' : 'View caffeine details'}
-        />
-      </header>
+      {/* 1. Standardized Header Row */}
+      <CardHeader
+        title={isFa ? 'پنجرهٔ کافئین' : 'Caffeine Window'}
+        subtitle={subtitle}
+        icon="coffee"
+        tone="coffee"
+        openLabel={isFa ? 'جزئیات پنجره کافئین' : 'View caffeine details'}
+        openButtonProps={{ as: Link, to: '/caffeine' }}
+      />
 
       {/* 2. Row 1: Tinted Hero Summary Block */}
       <div className="my-3 rounded-2xl bg-[#A77450]/[0.09] p-3">

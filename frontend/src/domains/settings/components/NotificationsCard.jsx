@@ -132,7 +132,7 @@ export function MobileReminderCard({ S, update, toast }) {
       <Section title={fa ? 'یادآوری سرویس‌ها' : 'Service reminders'}>
         {[
           ['/fasting', fa ? 'پایان ناشتایی' : 'End of fast', S.fasting?.reminder],
-          ['/glp1', fa ? 'همیار بیومتابولیک' : 'Metabolic support', S.glp1?.protocol?.reminderEnabled],
+          ['/glp1', fa ? 'همراه درمان GLP-1' : 'GLP-1 treatment companion', S.glp1?.protocol?.reminderEnabled],
           ['/solar', fa ? 'جلسه سولار' : 'Solar session', solarReminderOf(S).on],
         ].map(([route, title, enabled]) => (
           <Row key={route} icon="clock" iconTint="var(--blue)" title={title}

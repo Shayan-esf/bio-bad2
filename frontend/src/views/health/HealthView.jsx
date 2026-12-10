@@ -6,6 +6,7 @@ import { todayISO } from '@shared/lib/i18n/format.js'
 import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import PageHeader from '@shared/ui/PageHeader.jsx'
+import { CardHeader } from '@shared/ui'
 import Icon from '@shared/ui/Icon.jsx'
 import { isAddonActive } from '@domains/addons/lib/addon-store.js'
 import { effectiveSubscription } from '@domains/subscription/index.js'
@@ -225,12 +226,14 @@ export default function HealthView() {
 
   return (
     <>
-      <div className="narrow pb-24 text-start transition-all duration-300">
+      <div className="narrow page-sections pb-24 text-start transition-all duration-300">
         {/* 1. Page Header */}
         <PageHeader
           showBack={false}
           title={isFa ? 'داشبورد سلامت' : 'Health Hub'}
-          subtitle={isFa ? 'پایش جامع شاخص‌های زیستی، Health Connect' : 'Health Connect readings'}
+          subtitle={isFa ? 'شاخص‌های زیستی روزانه' : 'Daily health metrics'}
+          icon="heartPulse"
+          iconColor="rose"
           onInfo={() => setShowGuideModal(true)}
           infoTitle={isFa ? 'راهنمای اتصال پایشگر و ساعت به Health Connect' : 'Tracker & Health Connect Guide'}
           actions={
@@ -252,7 +255,7 @@ export default function HealthView() {
         {!isPaid && !isDevAdmin && (
           <div
             onClick={() => nav('/settings/subscription')}
-            className="mb-4 p-3.5 rounded-2xl bg-gradient-to-r from-sky-500/15 via-blue-500/15 to-purple-500/15 border border-sky-500/30 hover:border-sky-500/50 flex items-center justify-between gap-3 cursor-pointer transition-all active:scale-[0.99] shadow-sm"
+            className="p-3.5 rounded-2xl bg-gradient-to-r from-sky-500/15 via-blue-500/15 to-purple-500/15 border border-sky-500/30 hover:border-sky-500/50 flex items-center justify-between gap-3 cursor-pointer transition-all active:scale-[0.99] shadow-sm"
           >
             <div className="flex items-center gap-2.5 min-w-0">
               <div className="w-8 h-8 rounded-xl bg-sky-500/20 text-sky-600 dark:text-sky-400 flex items-center justify-center shrink-0">
@@ -282,7 +285,7 @@ export default function HealthView() {
         {/* 2. Quick Connection Guide Banner */}
         <div
           onClick={() => setShowGuideModal(true)}
-          className="mb-4 p-3 rounded-2xl bg-gradient-to-r from-emerald-500/10 via-teal-500/10 to-sky-500/10 border border-emerald-500/20 hover:border-emerald-500/40 flex items-center justify-between gap-3 cursor-pointer transition-all active:scale-[0.99] group shadow-xs"
+          className="p-3 rounded-2xl bg-gradient-to-r from-emerald-500/10 via-teal-500/10 to-sky-500/10 border border-emerald-500/20 hover:border-emerald-500/40 flex items-center justify-between gap-3 cursor-pointer transition-all active:scale-[0.99] group shadow-xs"
         >
           <div className="flex items-center gap-2.5 min-w-0">
             <div className="w-8 h-8 rounded-xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
@@ -317,7 +320,7 @@ export default function HealthView() {
         )}
 
       {/* 4. Modular Health Cards Grid / Stack */}
-      <div className="space-y-4">
+      <div className="page-sections">
         {/* Sync Device Hub */}
         <HealthSyncCard
           loading={(!MOBILE && isDevAdmin && devMode === 'checking') || loading}
@@ -477,14 +480,53 @@ export default function HealthView() {
 
         {/* 6. Women's Health & Menstrual Cycle (بانوان) */}
         {shouldShowWomensCard && (
-          <button type="button" className="card w-full p-4 text-start" onClick={() => handleCardClick({ route: '/health/records/menstruation' })}>
-            <span className="block font-semibold">{isFa ? 'دوره‌های ثبت‌شده' : 'Recorded periods'}</span>
-            <span className="muted small">
-              {isConnected && latestPeriod
-                ? new Date(latestPeriod.start).toLocaleDateString(isFa ? 'fa-IR' : 'en')
-                : (isFa ? 'داده‌ای در Health Connect ثبت نشده است.' : 'No Health Connect record.')}
-            </span>
-          </button>
+          <div
+            role="button"
+            tabIndex={0}
+            className="card pink w-full !p-4 text-start cursor-pointer"
+            data-tone="pink"
+            onClick={() => handleCardClick({ route: '/health/records/menstruation' })}
+            onKeyDown={e => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault()
+                handleCardClick({ route: '/health/records/menstruation' })
+              }
+            }}
+          >
+            <CardHeader
+              showSubtitle
+              title={isFa ? 'دوره‌های ثبت‌شده' : 'Recorded periods'}
+              subtitle={isConnected && latestPeriod
+                ? (isFa ? 'آخرین دوره ثبت‌شده' : 'Latest recorded period')
+                : (isFa ? 'پایش چرخه و سلامت بانوان' : 'Cycle & women’s health tracking')}
+              icon="flower"
+              tone="pink"
+              openLabel={isFa ? 'مشاهده جزئیات دوره‌های ثبت‌شده' : 'View recorded periods'}
+              onOpen={() => handleCardClick({ route: '/health/records/menstruation' })}
+              className="!mb-0"
+            />
+            {isConnected && latestPeriod ? (
+              <div className="mt-3 flex items-center justify-between rounded-2xl border border-black/[0.04] bg-[var(--surface-2)]/85 px-3.5 py-2.5 dark:border-white/[0.06]">
+                <span className="text-xs font-semibold text-[var(--label-2)]">
+                  {isFa ? 'شروع آخرین دوره' : 'Latest start'}
+                </span>
+                <span className="text-sm font-black tabular-nums text-[var(--label)]">
+                  {new Date(latestPeriod.start).toLocaleDateString(isFa ? 'fa-IR' : 'en')}
+                </span>
+              </div>
+            ) : (
+              <div className="mt-3 flex items-center gap-2.5 rounded-2xl border border-dashed border-black/10 bg-[var(--surface-2)]/75 px-3.5 py-3 dark:border-white/10">
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-pink-500/10 text-pink-600 dark:text-pink-300">
+                  <Icon name="flower" size={15} />
+                </span>
+                <span className="text-xs font-medium leading-relaxed text-[var(--label-2)]">
+                  {isConnected
+                    ? (isFa ? 'هنوز دوره‌ای ثبت نشده است؛ برای ثبت یا مشاهده تاریخچه ضربه بزنید.' : 'No periods recorded yet. Tap to log or view history.')
+                    : (isFa ? 'برای همگام‌سازی خودکار Health Connect را متصل کنید یا به صورت دستی ثبت نمایید.' : 'Connect Health Connect to sync automatically, or tap to log manually.')}
+                </span>
+              </div>
+            )}
+          </div>
         )}
 
         {/* Energy Burn & Active Calories (Gated by Addon) */}

@@ -27,6 +27,7 @@ const LABEL_EN = {
 
 export default function FastingStatusBadge({ status, isFa, className = '' }) {
   const key = BADGE[status] ? status : 'idle'
+  if (key === 'fasting') return null
   return (
     <span className={`text-[10px] px-1.5 py-0.5 rounded-full font-black whitespace-nowrap ${BADGE[key]} ${className}`}>
       {isFa ? LABEL_FA[key] : LABEL_EN[key]}

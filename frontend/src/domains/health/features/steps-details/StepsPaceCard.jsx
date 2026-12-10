@@ -62,10 +62,10 @@ export default function StepsPaceCard({
           <CardIcon name="bolt" tone="mint" size="sm" />
           <div>
             <h3 className="text-sm sm:text-base font-black text-[var(--label)] m-0 truncate">
-              {isFa ? 'آهنگ قدم‌زدن (کادنس)' : 'Walking Cadence & Pace'}
+              {isFa ? 'آهنگ قدم‌زدن' : 'Walking Cadence'}
             </h3>
             <p className="text-[11px] text-[var(--label-2)] m-0 mt-0.5">
-              {isFa ? 'گام بر دقیقه (SPM) و بازه‌های هوازی تند' : 'Steps per minute & brisk cardio thresholds'}
+              {isFa ? 'گام بر دقیقه (SPM)' : 'Steps per minute'}
             </p>
           </div>
         </div>

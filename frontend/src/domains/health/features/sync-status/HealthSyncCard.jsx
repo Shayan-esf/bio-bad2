@@ -1,5 +1,4 @@
-import { CardOpenButton } from '@shared/ui'
-import CardIcon from '@shared/ui/CardIcon.jsx'
+import { CardHeader } from '@shared/ui'
 import Icon from '@shared/ui/Icon.jsx'
 import SyncBeacon3dSvg from '../../components/SyncBeacon3dSvg.jsx'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
@@ -106,35 +105,26 @@ export default function HealthSyncCard({
       }}
     >
       {/* 1. Header Row */}
-      <div className="flex items-center justify-between gap-2.5 mb-3 relative z-10">
-        <div className="flex items-center gap-2.5 min-w-0">
-          <CardIcon name="sensors" tone={tone} size="md" />
-          <div className="min-w-0">
-            <h3 className="m-0 text-[15px] font-extrabold text-[var(--label)] tracking-tight leading-tight truncate">
-              {isFa
-                ? (isApple ? 'پایشگر و اتصال Apple Health' : 'پایشگر و اتصال Health Connect')
-                : (isApple ? 'Apple Health Hub' : 'Health Connect Hub')}
-            </h3>
-            <div className="text-[11.5px] text-[var(--label-2)] mt-0.5 leading-snug truncate">
-              {isChecking
-                ? (isFa ? `بررسی ارتباط با ${isApple ? 'Apple Health' : 'Health Connect'} و وضعیت سنسورها` : `Checking ${isApple ? 'Apple Health' : 'Health Connect'} & sensor stream`)
-                : (isFa ? 'جریان تله‌متری خودکار ساعت هوشمند و سنسورهای زیستی' : 'Wearable sensor telemetry stream')}
-            </div>
-          </div>
-        </div>
-
-        {/* Standard Icon Details Button */}
-        <CardOpenButton
-            size="sm"
-            label={isFa ? 'مشاهده جزئیات همگام‌سازی' : 'View sync details'}
-            disabled={isChecking}
-            onClick={() => {
-              if (isChecking) return
-              if (onClick) onClick()
-              else if (onOpenSettings) onOpenSettings()
-            }}
-          />
-      </div>
+      <CardHeader
+        showSubtitle
+        title={isApple ? 'Apple Health' : 'Health Connect'}
+        subtitle={
+          isChecking
+            ? (isFa ? 'در حال بررسی اتصال...' : 'Checking connection...')
+            : lastSyncStr
+              ? (isFa ? `آخرین همگام‌سازی در ${toPersianDigits(lastSyncStr)}` : `Last sync at ${lastSyncStr}`)
+              : (isFa ? 'تله‌متری ساعت هوشمند' : 'Wearable sensor sync')
+        }
+        icon="sensors"
+        tone={tone === 'sky' ? 'blue' : tone}
+        openLabel={isFa ? 'مشاهده جزئیات همگام‌سازی' : 'View sync details'}
+        openButtonProps={{ disabled: isChecking }}
+        onOpen={() => {
+          if (isChecking) return
+          if (onClick) onClick()
+          else if (onOpenSettings) onOpenSettings()
+        }}
+      />
 
       {/* 2. Primary Metric & Health Insight Row */}
       <div className="flex items-center justify-between gap-3 my-2 relative z-10">

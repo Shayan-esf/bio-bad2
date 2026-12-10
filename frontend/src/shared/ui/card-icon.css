@@ -1,0 +1,125 @@
+/* ============================================================================
+   Core UI CardIcon — Frosted White Glass Squircle with Luminous Colored Glyph
+   Applies automatically to all detail-page cards, modals, and sections.
+   ============================================================================ */
+
+.card-icon-squircle {
+  --ci-rgb: 139, 92, 246;
+  --ci-color: #7c3aed;
+  --ci-color-dark: #a78bfa;
+  width: 46px;
+  height: 46px;
+  border-radius: 15px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 23px;
+  --icon-stroke: 2.1;
+  flex: none;
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.96) 0%, rgba(255, 255, 255, 0.76) 100%);
+  border: 1.5px solid rgba(255, 255, 255, 0.96);
+  box-shadow:
+    0 6px 16px -6px rgba(var(--ci-rgb), 0.26),
+    0 2px 6px rgba(15, 23, 42, 0.04),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  color: var(--ci-color);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.card-icon-squircle .icn {
+  width: 1em;
+  height: 1em;
+  font-size: 1em;
+  display: block;
+  filter: drop-shadow(0 2px 5px rgba(var(--ci-rgb), 0.28));
+}
+
+.card-icon-squircle.mint,
+.card-icon-squircle.green,
+.card-icon-squircle.emerald {
+  --ci-rgb: 16, 185, 129;
+  --ci-color: #059669;
+  --ci-color-dark: #34d399;
+}
+
+.card-icon-squircle.blue,
+.card-icon-squircle.sky {
+  --ci-rgb: 56, 189, 248;
+  --ci-color: #0ea5e9;
+  --ci-color-dark: #38bdf8;
+}
+
+.card-icon-squircle.indigo {
+  --ci-rgb: 99, 102, 241;
+  --ci-color: #4f46e5;
+  --ci-color-dark: #818cf8;
+}
+
+.card-icon-squircle.purple {
+  --ci-rgb: 139, 92, 246;
+  --ci-color: #7c3aed;
+  --ci-color-dark: #a78bfa;
+}
+
+.card-icon-squircle.peach,
+.card-icon-squircle.orange {
+  --ci-rgb: 249, 115, 22;
+  --ci-color: #ea580c;
+  --ci-color-dark: #fb923c;
+}
+
+.card-icon-squircle.amber {
+  --ci-rgb: 245, 158, 11;
+  --ci-color: #d97706;
+  --ci-color-dark: #fbbf24;
+}
+
+.card-icon-squircle.cyan,
+.card-icon-squircle.teal {
+  --ci-rgb: 6, 182, 212;
+  --ci-color: #0891b2;
+  --ci-color-dark: #22d3ee;
+}
+
+.card-icon-squircle.pink {
+  --ci-rgb: 236, 72, 153;
+  --ci-color: #db2777;
+  --ci-color-dark: #f472b6;
+}
+
+.card-icon-squircle.rose,
+.card-icon-squircle.red {
+  --ci-rgb: 244, 63, 94;
+  --ci-color: #e11d48;
+  --ci-color-dark: #fb7185;
+}
+
+.card-icon-squircle.coffee {
+  --ci-rgb: 167, 116, 80;
+  --ci-color: #9a6341;
+  --ci-color-dark: #d4a373;
+}
+
+.card-icon-squircle.neutral,
+.card-icon-squircle.slate {
+  --ci-rgb: 148, 163, 184;
+  --ci-color: #475569;
+  --ci-color-dark: #94a3b8;
+}
+
+:root[data-theme="dark"] .card-icon-squircle {
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0.04) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow:
+    0 6px 16px -6px rgba(var(--ci-rgb), 0.24),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  color: var(--ci-color-dark);
+}
+
+.card-icon-squircle.mini {
+  width: 40px;
+  height: 40px;
+  border-radius: 13px;
+  font-size: 20px;
+}

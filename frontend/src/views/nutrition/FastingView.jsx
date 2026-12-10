@@ -2,6 +2,7 @@ import PersianDateField from '@shared/ui/pickers/PersianDateField.jsx'
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import FastingHistory from './FastingHistory.jsx'
+import FastingTodayInsights from './FastingTodayInsights.jsx'
 import FastingTodaySummary from './FastingTodaySummary.jsx'
 import FastingPlanner from './FastingPlanner.jsx'
 import { fastingPlanSessions, fastingDay } from '@domains/nutrition/lib/fasting/fasting-plan.js'
@@ -48,6 +49,7 @@ export default function FastingView() {
 
   const [now, setNow] = useState(() => Date.now())
   const [viewTab, setViewTab] = useState('today')
+  const [showProtocolList, setShowProtocolList] = useState(false)
   const [sheet, setSheet] = useState(null)
   const [resetPending, setResetPending] = useState(null)
   const [pastEnd, setPastEnd] = useState('')
@@ -400,6 +402,71 @@ export default function FastingView() {
             ].map(([id, label, icon]) => <button key={id} type="button" aria-current={viewTab === id ? 'page' : undefined} onClick={() => setViewTab(id)} className={`flex min-h-11 items-center justify-center gap-1.5 rounded-xl text-xs font-black transition-colors ${viewTab === id ? 'bg-blue-700 text-white shadow-sm' : 'text-[var(--label-2)] hover:bg-blue-500/10'}`}><Icon name={icon} size={15} />{label}</button>)}
           </nav>
           <div hidden={viewTab !== 'today'}>
+          <section className="card mb-4 p-4" aria-label={isFa ? 'پروتکل فستینگ انتخاب‌شده' : 'Selected fasting protocol'}>
+            <button
+              type="button"
+              aria-expanded={showProtocolList}
+              onClick={() => setShowProtocolList(open => !open)}
+              className="flex min-h-11 w-full cursor-pointer items-center justify-between gap-2.5 text-start"
+            >
+              <div className="flex min-w-0 items-center gap-2.5">
+                <CardIcon name="timer" tone="blue" size="sm" />
+                <div className="min-w-0">
+                  <div className="text-[11px] font-bold text-[var(--label-2)]">{isFa ? 'تایپ فستینگ انتخاب‌شده' : 'Selected fasting type'}</div>
+                  <div className="mt-0.5 truncate text-sm font-black text-[var(--label)]">
+                    {isFa ? activeProtocol.labelFa : `${activeProtocol.fastHours}:${activeProtocol.eatHours}`}
+                  </div>
+                  <div className="mt-0.5 truncate text-[11px] text-[var(--label-2)]">
+                    {isFa ? activeProtocol.descFa : `${activeProtocol.fastHours}h fast • ${activeProtocol.eatHours}h eating`}
+                  </div>
+                </div>
+              </div>
+              <span className="flex shrink-0 items-center gap-1 rounded-xl bg-blue-500/10 px-2.5 py-1.5 text-[11px] font-bold text-blue-700 dark:text-blue-300">
+                <span>{isFa ? 'تغییر' : 'Change'}</span>
+                <Icon name="chevronDown" size={14} className={`transition-transform ${showProtocolList ? 'rotate-180' : ''}`} />
+              </span>
+            </button>
+
+            {showProtocolList && (
+              <div className="mt-3 border-t border-(--sep) pt-3">
+                {running && (
+                  <p className="m-0 mb-2.5 text-[11px] font-bold text-[var(--label-2)]">
+                    {isFa ? 'برای تغییر پروتکل، اول بازهٔ فعلی را لغو یا تمام کن.' : 'Finish or discard the active fast to switch protocol.'}
+                  </p>
+                )}
+                <div className="grid grid-cols-2 gap-2">
+                  {FASTING_PROTOCOLS.map(p => {
+                    const active = protocolId === p.id
+                    return (
+                      <button
+                        key={p.id}
+                        type="button"
+                        aria-pressed={active}
+                        disabled={running}
+                        onClick={() => {
+                          actions.setProtocol(p.id)
+                          setShowProtocolList(false)
+                        }}
+                        className={`rounded-xl border p-2.5 text-start transition-colors ${
+                          active
+                            ? 'border-blue-500/60 bg-blue-500/10'
+                            : 'border-black/5 bg-black/[0.02] dark:border-white/5 dark:bg-white/[0.03]'
+                        } ${running ? 'cursor-not-allowed opacity-60' : 'cursor-pointer hover:border-blue-500/40'}`}
+                      >
+                        <div className={`text-xs font-black ${active ? 'text-blue-600 dark:text-blue-400' : 'text-[var(--label)]'}`}>
+                          {isFa ? p.labelFa : `${p.fastHours}:${p.eatHours}`}
+                        </div>
+                        <div className="mt-0.5 text-[10px] font-bold text-[var(--label-3)]">
+                          {isFa ? p.descFa : `${p.fastHours}h fast • ${p.eatHours}h eating`}
+                        </div>
+                      </button>
+                    )
+                  })}
+                </div>
+              </div>
+            )}
+          </section>
+
           {nextPlan && <div className="card mb-4 flex items-center justify-between gap-3 p-4">
             <div className="flex min-w-0 items-center gap-2.5">
               <CardIcon name="calendar" tone="blue" size="sm" />
@@ -411,6 +478,7 @@ export default function FastingView() {
             <button type="button" onClick={() => canStartNextPlan ? startPlannedFast(nextPlan.protocol) : setViewTab('settings')} className="min-h-10 shrink-0 rounded-xl bg-blue-500/10 px-2.5 text-[11px] font-bold text-blue-700 dark:text-blue-300">{canStartNextPlan ? (isFa ? 'شروع ناشتایی' : 'Start fast') : (isFa ? 'برنامه' : 'Plan')}</button>
           </div>}
           <FastingTodaySummary entries={historyEntries} now={now} isFa={isFa} onOpenTrends={() => setViewTab('trends')} />
+          <FastingTodayInsights w={w} activeProtocol={activeProtocol} now={now} isFa={isFa} />
 
           </div>
           <div hidden={viewTab !== 'settings'}>

@@ -8,7 +8,7 @@ import { AnimatePresence, motion } from 'framer-motion'
 import RoutinePreviewDrawer from '../../components/RoutinePreviewDrawer.jsx'
 import { useStore } from '@store/core/useStore.js'
 import { setsDone, workoutDay } from '@domains/workout/lib/history/history.js'
-import { findRoutineSubstitution, workoutMatchesRoutine } from '@domains/today/features/week-strip/lib/routine-substitution.js'
+import { findRoutineSubstitution } from '@domains/today/features/week-strip/lib/routine-substitution.js'
 import { buildRoutineExercises, estimateWorkoutMinutes } from '@domains/today/features/workout-hero/lib/hero-plan.js'
 
 const DAY_STATUS_STYLES = {
@@ -77,7 +77,7 @@ export const dayRow = (d, rs, { S, checkCardio, checkWarmup, expandedDays, froze
     const loggedExercises = completedWorkout?.entries || []
 
     // --- Routine Substitution Detection ---
-    // Direction A: This day was scheduled for a routine, but that routine was completed on another day this week
+    // This day was scheduled for a routine, but that routine was completed on another day this week
     const substitutionAsTarget = (!completedWorkout && rs && rs.length > 0)
       ? findRoutineSubstitution({ S: st, iso: dayIso, routines: rs, wkStart: currentWeekStart })
       : null
@@ -87,53 +87,8 @@ export const dayRow = (d, rs, { S, checkCardio, checkWarmup, expandedDays, froze
       : null
     const substitutedDayName = substitutedDate ? t(DAYN[substitutedDate.getDay()]) : ''
 
-    // Direction B: A workout was completed on THIS day that substituted a routine originally planned for another day
-    let substitutionAsPerformer = null
-    if (completedWorkout) {
-      // 1. Check if any other weekday in this week has this workout as its substitution
-      for (let i = 0; i < 7; i++) {
-        const otherDate = new Date(currentWeekStart)
-        otherDate.setDate(currentWeekStart.getDate() + i)
-        const otherIso = isoOf(otherDate)
-        if (otherIso === dayIso) continue
-        const sub = findRoutineSubstitution({ S: st, iso: otherIso, wkStart: currentWeekStart })
-        if (sub && sub.substitutedIso === dayIso) {
-          const tWd = otherDate.getDay()
-          substitutionAsPerformer = {
-            ...sub,
-            targetWd: tWd,
-            targetDayName: t(DAYN[tWd]),
-          }
-          break
-        }
-      }
-
-      // 2. Fallback check: If completedWorkout matches a routine planned on another weekday in st.week
-      if (!substitutionAsPerformer) {
-        const matchedRoutine = (st?.routines || []).find(r => workoutMatchesRoutine(completedWorkout, r))
-        if (matchedRoutine && (!rs || !rs.some(r => r.id === matchedRoutine.id))) {
-          const originDayKey = Object.keys(st?.week || {}).find(wDay => {
-            const ids = [].concat(st.week[wDay] || [])
-            return ids.includes(matchedRoutine.id)
-          })
-          if (originDayKey !== undefined && Number(originDayKey) !== d) {
-            const tWd = Number(originDayKey)
-            substitutionAsPerformer = {
-              routine: matchedRoutine,
-              routineName: matchedRoutine.name,
-              targetWd: tWd,
-              targetDayName: t(DAYN[tWd]),
-              workout: completedWorkout,
-            }
-          }
-        }
-      }
-    }
-
     // Effective routines to display for this day
-    const effectiveRs = (rs && rs.length > 0)
-      ? rs
-      : (substitutionAsPerformer?.routine ? [substitutionAsPerformer.routine] : [])
+    const effectiveRs = (rs && rs.length > 0) ? rs : []
 
     const hasWorkout = effectiveRs && effectiveRs.length > 0
     const primaryRoutine = hasWorkout ? effectiveRs[0] : null
@@ -145,9 +100,9 @@ export const dayRow = (d, rs, { S, checkCardio, checkWarmup, expandedDays, froze
     const isPast = dayIso < today
     const isPlanned = !!(rs && rs.length > 0)
     const isCompleted = !!completedWorkout
-    const isSubstituted = Boolean(substitutionAsPerformer)
+    const isSubstituted = Boolean(substitutionAsTarget)
     const isFrozen = Boolean(!isCompleted && !substitutionAsTarget && frozenDaySet?.has?.(dayIso))
-    const isBonus = isCompleted && !isPlanned && !substitutionAsPerformer
+    const isBonus = isCompleted && !isPlanned
     const isMissed = !isCompleted && !substitutionAsTarget && !isFrozen && isPlanned && isPast
 
     const dayStatus = isSubstituted
@@ -183,11 +138,6 @@ export const dayRow = (d, rs, { S, checkCardio, checkWarmup, expandedDays, froze
       subText = isFa
         ? `${trRoutineName(primaryRoutine?.name || substitutionAsTarget.routineName)} در ${substitutedDayName} انجام شد`
         : t('{0} was completed on {1}', trRoutineName(primaryRoutine?.name || substitutionAsTarget.routineName), substitutedDayName)
-    } else if (substitutionAsPerformer) {
-      const exLen = primaryRoutine?.ex?.length || 0
-      subText = isFa
-        ? `انجام‌شده به‌جای برنامه ${substitutionAsPerformer.targetDayName}${exLen > 0 ? ` · ${toPersianDigits(exLen)} حرکت` : ''}`
-        : t('Completed instead of {0}', substitutionAsPerformer.targetDayName)
     } else if (hasWorkout) {
       if (effectiveRs.length === 1) {
         const exLen = primaryRoutine?.ex?.length || 0
@@ -251,7 +201,8 @@ export const dayRow = (d, rs, { S, checkCardio, checkWarmup, expandedDays, froze
           <div className="flex items-start gap-2 min-w-0 flex-1">
             <div className="flex flex-none">
               <span
-                className={`card-icon-squircle mini flex-none w-9 h-9 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl flex items-center justify-center shrink-0 shadow-xs ring-4 ring-black/[0.03] dark:ring-white/[0.05] ${iconGradientClass}`}
+                className={`card-icon-squircle neutral mini flex-none w-9 h-9 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl flex items-center justify-center shrink-0 shadow-xs ring-4 ring-black/[0.03] dark:ring-white/[0.05] !text-[var(--label)] ${iconGradientClass}`}
+                style={{ '--ci-rgb': '15, 23, 42' }}
               >
                 <Icon
                   name={isFrozen ? 'snowflake' : hasWorkout ? (isCardio ? 'figureRun' : isWarmup ? 'flame' : glyphOf(primaryRoutine?.emoji)) : 'batteryCharging'}
@@ -272,10 +223,10 @@ export const dayRow = (d, rs, { S, checkCardio, checkWarmup, expandedDays, froze
                   </span>
                 )}
 
-                {substitutionAsPerformer && (
+                {substitutionAsTarget && (
                   <span className="inline-flex items-center gap-1 text-[10px] font-black text-purple-700 dark:text-purple-300 bg-purple-500/15 px-1.5 sm:px-2 py-0.5 rounded-lg border border-purple-500/25 shrink-0">
                     <Icon name="sparkles" style={{ fontSize: 9.5 }} />
-                    <span>{isFa ? `جایگزین ${substitutionAsPerformer.targetDayName}` : t('Replaced {0}', substitutionAsPerformer.targetDayName)}</span>
+                    <span>{isFa ? `جایگزین با ${substitutedDayName}` : t('Replaced on {0}', substitutedDayName)}</span>
                   </span>
                 )}
 

@@ -330,7 +330,7 @@ export default function NotificationsView() {
     <div className="narrow pb-12">
       <PageHeader
         title={t('Notifications')}
-        sub={isFa ? 'مرکز اعلانات، پیام‌ها و هشدارهای سیستم' : 'Alerts, announcements & notifications'}
+        sub={isFa ? 'پیام‌ها و هشدارها' : 'Alerts & updates'}
         icon="bell"
         iconColor="amber"
         showBack={true}

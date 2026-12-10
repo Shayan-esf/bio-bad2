@@ -10,7 +10,14 @@ import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { dayOverrideSheet, startFlow, beginWorkout } from '@app/sheets.jsx'
 import Icon from '@shared/ui/Icon.jsx'
-import { HomeFolder, ToolsPeek, NutritionPeek } from '@shared/ui'
+import ToolsShortcutPeek from '@domains/tools/components/ToolsShortcutPeek.jsx'
+import {
+  HomeFolder,
+  NutritionPeek,
+  HomeStretchPeek,
+  PainReliefPeek,
+  VideoCoursesPeek,
+} from '@shared/ui'
 import { queueOf, queueView, weekTally } from '@domains/sync/lib/queue.js'
 import { scheduleModeOf, rotationIds } from '@domains/workout/lib/rotation.js'
 import { findRoutineSubstitution, computePlannedSessionsPerWeek } from '@domains/today/features/week-strip/lib/routine-substitution.js'
@@ -23,7 +30,7 @@ import RoutineQueueSection from '@domains/today/features/routine-queue/RoutineQu
 import TodayWorkoutHeroCard from '@domains/today/features/workout-hero/TodayWorkoutHeroCard.jsx'
 import WorkoutStartCountdown from '@domains/today/features/workout-hero/components/WorkoutStartCountdown.jsx'
 import { ThirtyDayChallengesSection } from '@domains/today/features/thirty-day-challenges/index.js'
-import { VideoCoursesCarousel } from '@domains/video-courses/index.js'
+import { isHomeSectionVisible } from '@domains/subscription/lib/home-visibility.js'
 import TodayOnboardingChecklistCard, {
   getOnboardingChecklistItems,
   shouldShowOnboardingChecklist,
@@ -35,7 +42,12 @@ import TodaySmartTipBanner from '@domains/today/features/smart-tip/TodaySmartTip
 import CalorieTodayCard from '@domains/today/features/calories/CalorieTodayCard.jsx'
 import TodayArticlesCard from '@domains/today/features/articles/TodayArticlesCard.jsx'
 import { WorkplaceStretchCard } from '@domains/today/features/workplace-stretch/index.js'
-import { detectTodayEvents } from '@domains/today/index.js'
+import {
+  DailyNoteCard,
+  SleepTodayCard,
+  TodaySolarSection,
+  detectTodayEvents,
+} from '@domains/today/index.js'
 import TodayDedicatedCoachCard from '@domains/today/features/coach/TodayDedicatedCoachCard.jsx'
 import CoachPanelEntryCard from '@domains/today/features/coach-panel/CoachPanelEntryCard.jsx'
 import TodayChallengesCard from '@domains/today/features/challenges/TodayChallengesCard.jsx'
@@ -97,7 +109,11 @@ export default function TodayView() {
   const startIso = isoOf(wkStart)
   const endIso = isoOf(wkEnd)
   const doneThisWeek = useMemo(() => {
-    return (S?.workouts || []).filter(w => w?.d && w.d >= startIso && w.d <= endIso).length
+    const days = new Set()
+    for (const w of S?.workouts || []) {
+      if (w?.d && w.d >= startIso && w.d <= endIso) days.add(w.d)
+    }
+    return days.size
   }, [S?.workouts, startIso, endIso])
 
   const plannedPerWeek = useMemo(() => {
@@ -135,19 +151,6 @@ export default function TodayView() {
   const doneVol = doneToday ? (Number.isFinite(doneToday.vol) ? doneToday.vol : workoutVolume(doneToday)) : 0
   const doneSetsCount = doneToday ? (setsDone(doneToday) || 0) : 0
   const doneDuration = doneToday?.end && doneToday?.start && doneToday.end > doneToday.start ? fmtDur(doneToday.end - doneToday.start) : null
-  const plannedSetsCount = useMemo(() => {
-    const list = todayRoutines.length > 0 ? todayRoutines : (routine ? [routine] : [])
-    return list.reduce((total, r) => {
-      return total + (r.ex || []).reduce((acc, x) => {
-        const s = Array.isArray(x.sets)
-          ? (x.sets.length || 3)
-          : (typeof x.sets === 'number' && x.sets > 0
-              ? x.sets
-              : (Number(x.targetSets) || 3))
-        return acc + s
-      }, 0)
-    }, 0)
-  }, [todayRoutines, routine])
   const plannedExCount = useMemo(() => todayRoutines.reduce((acc, r) => acc + (r.ex?.length || 0), 0), [todayRoutines])
 
   const onQueueStart = id => {
@@ -185,7 +188,7 @@ export default function TodayView() {
   }, [user?.id, onboardingChecklistComplete])
 
   return (
-    <div className="narrow">
+    <div className="narrow page-sections today-home-sections">
       {pendingRoutineIds && (
         <WorkoutStartCountdown
           routineName={pendingRoutineIds.map(id => S?.routines?.find(r => r.id === id)?.name).filter(Boolean).map(trRoutineName).join(' + ')}
@@ -201,7 +204,7 @@ export default function TodayView() {
         />
       )}
       {/* 1. Header with BioPad Mark & Welcome */}
-      <header className="page-header-sticky-wrapper mb-4 flex items-center justify-between gap-2 sm:gap-3">
+      <header className="page-header-sticky-wrapper flex items-center justify-between gap-2 sm:gap-3">
         <div className="flex min-w-0 items-center gap-1.5 sm:gap-2">
           <img src="/biopod_mark.svg" alt="" width={28} height={28} className="h-7 w-7 flex-none" />
           <h1 className="m-0 min-w-0 truncate text-[22px] font-extrabold leading-tight tracking-tight text-[var(--label)] min-[420px]:text-[26px]">
@@ -286,7 +289,6 @@ export default function TodayView() {
         doneSetsCount={doneSetsCount}
         doneDuration={doneDuration}
         plannedExCount={plannedExCount}
-        plannedSetsCount={plannedSetsCount}
         weekComplete={weekComplete}
         wkStart={wkStart}
         doneDays={doneDays}
@@ -314,13 +316,18 @@ export default function TodayView() {
       {/* 8. Calorie Counter & Macronutrients Card */}
       <CalorieTodayCard S={S} todayISO={todayISO()} />
 
+      {/* Active Today Add-on Cards: Sleep, Daily Note, Solar */}
+      {isAddonActive(S, 'sleep_recovery') && <SleepTodayCard S={S} today={currentDateIso} />}
+      {isAddonActive(S, 'daily_journal') && <DailyNoteCard S={S} todayISO={currentDateIso} />}
+      {!presenterMode && isAddonActive(S, 'solar_lotion') && <TodaySolarSection />}
+
       {/* Tools & Nutrition/Self-Care Folders Row */}
-      <div className="mb-4 grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-2 gap-4">
         <HomeFolder
           title={isFa ? 'ابزارها' : 'Tools'}
           detail={isFa ? '۳۵ محاسبه‌گر و ابزار' : '35 calculators inside'}
           tone="blue"
-          peek={<ToolsPeek />}
+          peek={<ToolsShortcutPeek />}
           onTap={() => nav('/tools')}
         />
         <HomeFolder
@@ -333,12 +340,37 @@ export default function TodayView() {
       </div>
 
       {/* 30-Day Challenges Feature (Ready-made Challenge Workout Programs) */}
-      {!presenterMode && <ThirtyDayChallengesSection />}
+      {!presenterMode && isHomeSectionVisible(S, 'thirtyDayChallenges', user) && <ThirtyDayChallengesSection />}
+
+      <div className="grid grid-cols-2 gap-4">
+        <HomeFolder
+          title={isFa ? 'تمرین در خانه' : 'Home & Stretch'}
+          detail={isFa ? 'کششی و بدون وسیله' : 'No-equipment routines'}
+          tone="indigo"
+          peek={<HomeStretchPeek />}
+          onTap={() => nav('/home-programs')}
+        />
+        <HomeFolder
+          title={isFa ? 'تسکین درد' : 'Pain Relief'}
+          detail={isFa ? 'کمر، شانه، گردن و مفاصل' : 'Back, shoulder, neck & joints'}
+          tone="rose"
+          peek={<PainReliefPeek />}
+          onTap={() => nav('/pain-relief')}
+        />
+      </div>
+
+      {!presenterMode && isHomeSectionVisible(S, 'videoCourses', user) && (
+        <HomeFolder
+          title={isFa ? 'دوره‌های ویدیویی' : 'Video Courses'}
+          detail={isFa ? 'آموزش حرکات ورزشی با مربی' : 'Coach-led exercise videos'}
+          tone="blue"
+          peek={<VideoCoursesPeek />}
+          onTap={() => nav('/video-courses')}
+        />
+      )}
 
       {/* 13. BioPad Knowledge, Articles & Podcast Card */}
       {!presenterMode && <TodayArticlesCard />}
-
-      {!presenterMode && <VideoCoursesCarousel />}
 
       {/* 12. Workplace & Desk Stretch Feature ("الان چی بهت می‌خوره؟") */}
       {/* <WorkplaceStretchCard /> */}

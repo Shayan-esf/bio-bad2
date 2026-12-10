@@ -281,7 +281,7 @@ export default function Glp1Trends({ injections, symptoms, weights = [], unit, d
               {compact ? 'خلاصهٔ ۴ هفتهٔ اخیر' : 'روند تزریق و اثرگذاری'}
             </h2>
             <p className="m-0 mt-0.5 text-[11px] text-(--label-2)">
-              تزریق‌ها، پیگیری حال و تغییر وزن در بازه انتخابی
+              تزریق، حال روزانه و وزن
             </p>
           </div>
         </header>
@@ -324,7 +324,7 @@ export default function Glp1Trends({ injections, symptoms, weights = [], unit, d
             <div className="min-w-0">
               <h3 className="m-0 text-sm font-black text-(--label)">تحلیل اثرگذاری دارو</h3>
               <p className="m-0 mt-0.5 text-[11px] text-(--label-2)">
-                مقایسه کنترل اشتها و هوس غذایی در روزهای اوج اثر نسبت به پایان هفته
+                کنترل اشتها در اوج اثر
               </p>
             </div>
           </header>

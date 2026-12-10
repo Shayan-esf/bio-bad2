@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { toFaNum } from '@domains/nutrition/features/calories/calorie-data.js'
-import CardIcon from '@shared/ui/CardIcon.jsx'
+import { CardHeader } from '@shared/ui'
 import Icon from '@shared/ui/Icon.jsx'
 
 const SOURCE_BADGE_STYLES = {
@@ -45,7 +45,7 @@ export default function CalorieCrossSyncPanel({
       {/* 1. Fasting Window Status Card */}
       {fastingStatus?.enabled && (
         <section
-          className={`card select-none flex items-center justify-between gap-3 border ${
+          className={`card select-none border ${
             fastingStatus.isFasting
               ? 'purple border-purple-500/25'
               : 'emerald border-emerald-500/25'
@@ -53,36 +53,21 @@ export default function CalorieCrossSyncPanel({
           data-tone={fastingStatus.isFasting ? 'purple' : 'emerald'}
           aria-label="وضعیت فستینگ"
         >
-          <div className="flex min-w-0 items-center gap-2.5">
-            <CardIcon
-              name="clock"
-              tone={fastingStatus.isFasting ? 'purple' : 'emerald'}
-              size="sm"
-            />
-            <div className="min-w-0">
-              <h3 className="m-0 text-sm font-black text-(--label)">
-                {fastingStatus.isFasting ? 'در حال فستینگ' : 'در پنجره غذاخوری'}
-              </h3>
-              <p className="m-0 mt-0.5 truncate text-[11px] font-medium text-(--label-2) tabular-nums">
-                {fastingStatus.isFasting
-                  ? `پروتکل ${formatProtocol(fastingStatus.protocol)} · ${toFaNum(fastingStatus.remainingHours)} ساعت و ${toFaNum(fastingStatus.remainingMins)} دقیقه مانده`
-                  : `پروتکل ${formatProtocol(fastingStatus.protocol)} · زمان مجاز ثبت وعده`}
-              </p>
-            </div>
-          </div>
-
-          <button
-            type="button"
-            onClick={() => nav?.('/fasting')}
-            className={`inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-xl px-3 py-1.5 text-[11px] font-black transition-colors ${
+          <CardHeader
+            title={fastingStatus.isFasting ? 'در حال فستینگ' : 'پنجره غذاخوری'}
+            subtitle={
               fastingStatus.isFasting
-                ? 'bg-purple-500/15 text-purple-700 hover:bg-purple-500/25 dark:text-purple-300'
-                : 'bg-emerald-500/12 text-emerald-700 hover:bg-emerald-500/20 dark:text-emerald-300'
-            }`}
-          >
-            <span>فستینگ</span>
-            <Icon name="chevronLeft" size={12} />
-          </button>
+                ? (fastingStatus.remainingHours > 0 || fastingStatus.remainingMins > 0
+                    ? `پروتکل ${formatProtocol(fastingStatus.protocol)} · ${toFaNum(fastingStatus.remainingHours)}:${toFaNum(String(fastingStatus.remainingMins).padStart(2, '0'))} مانده`
+                    : `پروتکل ${formatProtocol(fastingStatus.protocol)} · تکمیل شده`)
+                : `پروتکل ${formatProtocol(fastingStatus.protocol)} · وقت تغذیه`
+            }
+            icon="clock"
+            tone={fastingStatus.isFasting ? 'purple' : 'emerald'}
+            openLabel="فستینگ"
+            onOpen={() => nav?.('/fasting')}
+            className="!mb-0"
+          />
         </section>
       )}
 
@@ -153,29 +138,31 @@ export default function CalorieCrossSyncPanel({
 
       {/* 5. Synced Auto-Inputs Card (Supplements / Caffeine / Hydration) */}
       {syncedInputs.length > 0 && (
-        <section className="card flex flex-col gap-2.5 p-3.5 sm:p-4" aria-label="ورودی‌های همگام‌شده امروز">
-          <button
-            type="button"
+        <section className="card emerald flex flex-col gap-2.5 p-3.5 sm:p-4" data-tone="emerald" aria-label="ورودی‌های همگام‌شده امروز">
+          <div
+            role="button"
+            tabIndex={0}
             onClick={() => setExpanded(v => !v)}
-            className="flex w-full cursor-pointer items-center justify-between gap-2 text-right"
+            onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setExpanded(v => !v) } }}
+            className="w-full cursor-pointer"
           >
-            <div className="flex min-w-0 items-center gap-2.5">
-              <CardIcon name="sparkles" tone="emerald" size="sm" />
-              <div className="min-w-0">
-                <h3 className="m-0 text-xs font-black text-(--label)">
-                  ورودی‌های خودکار از سایر بخش‌ها ({toFaNum(activeSynced.length)})
-                </h3>
-                <p className="m-0 mt-0.5 text-[11px] text-(--label-2) tabular-nums">
-                  +{toFaNum(syncedKcal)} کالری · +{toFaNum(syncedProtein)} گرم پروتئین
-                </p>
-              </div>
-            </div>
-            <Icon
-              name={expanded ? 'chevronUp' : 'chevronDown'}
-              size={16}
-              className="shrink-0 text-(--label-2)"
+            <CardHeader
+              title={`ورودی‌های خودکار (${toFaNum(activeSynced.length)})`}
+              subtitle={`+${toFaNum(syncedKcal)} کالری · +${toFaNum(syncedProtein)}g پروتئین`}
+              icon="sparkles"
+              tone="emerald"
+              size="sm"
+              showOpen={false}
+              className="!mb-0"
+              actions={
+                <Icon
+                  name={expanded ? 'chevronUp' : 'chevronDown'}
+                  size={16}
+                  className="shrink-0 text-(--label-2)"
+                />
+              }
             />
-          </button>
+          </div>
 
           {expanded && (
             <ul className="m-0 list-none space-y-1.5 border-t border-(--sep) pt-2.5 p-0">

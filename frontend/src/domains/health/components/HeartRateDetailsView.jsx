@@ -255,11 +255,7 @@ export default function HeartRateDetailsView() {
       {/* 2. Page Header with Back, Share, and Info */}
       <PageHeader
         title={isFa ? 'ضربان قلب و HRV' : 'Heart Rate & HRV'}
-        subtitle={
-          isFa
-            ? 'پایش ۲۴ ساعته نبض، تغییرپذیری ضربان و ریکاوری سیستم عصبی'
-            : '24-hour cardiac telemetry & autonomic recovery'
-        }
+        subtitle={isFa ? 'پایش ۲۴ ساعته نبض' : '24-hour heart rate'}
         icon="heart"
         iconColor="rose"
         iconSize="lg"

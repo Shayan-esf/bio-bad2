@@ -8,7 +8,7 @@ import {
   DEFAULT_CAFFEINE_SETTINGS,
   DEFAULT_CAFFEINE_DRINKS,
 } from '../../../nutrition/lib/caffeine/caffeine.js'
-import CardIcon from '@shared/ui/CardIcon.jsx'
+import { CardHeader } from '@shared/ui'
 import Icon from '@shared/ui/Icon.jsx'
 
 export default function CaffeineWindowCard({
@@ -52,22 +52,17 @@ export default function CaffeineWindowCard({
 
   return (
     <section className="card coffee relative mb-4 overflow-hidden p-4">
-      <div className="mb-3 flex items-center justify-between gap-2">
-        <div className="flex min-w-0 items-center gap-2.5">
-          <CardIcon name="timer" tone="coffee" size="sm" />
-          <div className="min-w-0">
-            <h3 className="m-0 text-sm font-black text-(--label)">
-              {isFa ? 'هنوز می‌توانی بنوشی؟' : 'Can You Still Drink?'}
-            </h3>
-            <p className="m-0 mt-0.5 text-[11px] text-(--label-2)">
-              {isFa ? 'شبیه‌ساز اثر نوشیدنی از همین لحظه تا خواب' : 'Bedtime impact if consumed now'}
-            </p>
-          </div>
-        </div>
-        <span className="shrink-0 text-[11px] font-bold text-(--label-2)">
-          {isFa ? `آخرین فرصت: ${latestStr}` : `Latest: ${latestStr}`}
-        </span>
-      </div>
+      <CardHeader
+        title={isFa ? 'هنوز می‌توانی بنوشی؟' : 'Can You Still Drink?'}
+        icon="timer"
+        tone="coffee"
+        showOpen={false}
+        actions={
+          <span className="shrink-0 text-[11px] font-bold text-(--label-2)">
+            {isFa ? `آخرین فرصت: ${latestStr}` : `Latest: ${latestStr}`}
+          </span>
+        }
+      />
 
       {/* Drink Selector Pills */}
       <div className="mb-3 grid grid-cols-4 gap-1.5">

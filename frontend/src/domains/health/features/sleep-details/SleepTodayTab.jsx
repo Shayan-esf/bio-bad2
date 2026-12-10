@@ -256,10 +256,10 @@ export default function SleepTodayTab({
               <CardIcon name="sparkles" tone="purple" size="sm" />
               <div className="min-w-0">
                 <h3 className="m-0 text-sm font-black text-[var(--label)]">
-                  {isFa ? 'نیاز خواب هوشمند امروز' : 'Strain-Adaptive Sleep Need'}
+                  {isFa ? 'نیاز خواب امروز' : 'Daily Sleep Need'}
                 </h3>
                 <p className="m-0 mt-0.5 text-[11px] text-[var(--label-2)]">
-                  {isFa ? 'محاسبه‌شده بر اساس تمرین دیروز و بدهی خواب' : 'Adjusted for workout load & sleep debt'}
+                  {isFa ? 'بر اساس تمرین و بدهی خواب' : 'Based on load & sleep debt'}
                 </p>
               </div>
             </div>
@@ -347,10 +347,10 @@ export default function SleepTodayTab({
             <CardIcon name="heart" tone="purple" size="sm" />
             <div>
               <h3 className="m-0 text-sm font-black text-[var(--label)]">
-                {isFa ? 'سیگنال‌های حیاتی در زمان خواب' : 'Vitals During Sleep'}
+                {isFa ? 'سیگنال‌های حیاتی خواب' : 'Sleep Vitals'}
               </h3>
               <p className="m-0 mt-0.5 text-[11px] text-[var(--label-2)]">
-                {isFa ? 'اندازه‌گیری‌های سنسور ساعت هوشمند در طول شب' : 'Overnight wearable biometric readings'}
+                {isFa ? 'ثبت سنسور ساعت در شب' : 'Overnight wearable readings'}
               </p>
             </div>
           </div>
@@ -400,10 +400,10 @@ export default function SleepTodayTab({
           <CardIcon name="chart" tone="purple" size="sm" />
           <div className="min-w-0">
             <div className="text-xs font-black text-[var(--label)]">
-              {isFa ? 'مشاهده اینسایت آمار، بدهی خواب و نظم هفتگی' : 'View Sleep Insights, Debt & Weekly Consistency'}
+              {isFa ? 'آمار و بدهی خواب' : 'Sleep Insights & Debt'}
             </div>
             <div className="mt-0.5 text-[11px] text-[var(--label-2)]">
-              {isFa ? 'تحلیل ۷ روزه، عوامل مؤثر، فازهای خواب و ریتم شبانه‌روزی' : '7-day stats, sleep factors, stages & circadian regularity'}
+              {isFa ? 'تحلیل ۷ روزه و فازهای خواب' : '7-day stats & sleep stages'}
             </div>
           </div>
         </div>

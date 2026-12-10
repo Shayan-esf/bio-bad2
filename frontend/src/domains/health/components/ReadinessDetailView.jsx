@@ -64,7 +64,7 @@ export default function ReadinessDetailView() {
       {/* 1. Universal Centralized Page Header */}
       <PageHeader
         title={t('CNS Battery & Readiness')}
-        subtitle={t('3D biological battery & recovery model based on sleep, stress, and training strain')}
+        subtitle={isFa ? 'آمادگی و ریکاوری عصبی' : 'CNS battery & recovery'}
         icon="bolt"
         iconColor="emerald"
         iconSize="lg"

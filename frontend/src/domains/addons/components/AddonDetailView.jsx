@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useState } from 'react'
-import { useParams, useNavigate } from 'react-router-dom'
+import { useParams, useNavigate, useLocation } from 'react-router-dom'
 import { useStore } from '@store/core/useStore.js'
 import { useUI } from '@store/ui/useUI.js'
 import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
+import { CardHeader } from '@shared/ui'
 import Icon, { ICON_NAMES } from '@shared/ui/Icon.jsx'
 import { confirmSheet } from '@app/sheets.jsx'
 import {
@@ -51,18 +52,40 @@ function Stat({ icon, value, label, accent }) {
   )
 }
 
-function SectionHeader({ icon, color, title }) {
+function SectionHeader({ icon, title, tone = 'blue' }) {
   return (
-    <div className="mb-2.5 flex items-center gap-1.5 px-0.5">
-      <Icon name={icon} size={14} style={{ color }} />
-      <h2 className="text-[13.5px] font-extrabold text-[var(--label)]">{title}</h2>
-    </div>
+    <CardHeader
+      title={title}
+      icon={icon}
+      tone={tone}
+      size="sm"
+      showOpen={false}
+      className="!mb-2.5"
+    />
   )
 }
 
 export default function AddonDetailView() {
   const { addonId } = useParams()
   const nav = useNavigate()
+  const location = useLocation()
+  const returnTo = location.state?.returnTo
+  const directFromReturnTo = Boolean(location.state?.directFromReturnTo)
+  const handleBack = () => {
+    if (directFromReturnTo && window.history.length > 1) {
+      nav(-1)
+      return
+    }
+    if (returnTo) {
+      nav(returnTo, { replace: true })
+      return
+    }
+    if (window.history.length > 1) {
+      nav(-1)
+    } else {
+      nav('/marketplace')
+    }
+  }
   const isFa = baseLang(getLang()) === 'fa'
   const S = useStore(s => s.S)
   const user = useStore(s => s.user)
@@ -106,10 +129,10 @@ export default function AddonDetailView() {
         </p>
         <button
           type="button"
-          onClick={() => nav('/marketplace')}
+          onClick={handleBack}
           className="mt-4 rounded-xl bg-[var(--surface-2)] px-4 py-2 text-[13px] font-bold text-[var(--label)]"
         >
-          {isFa ? 'بازگشت به کتابخانه' : 'Back to the library'}
+          {isFa ? 'بازگشت' : 'Go back'}
         </button>
       </div>
     )
@@ -198,7 +221,7 @@ export default function AddonDetailView() {
       <header className="mb-3 mt-2 flex items-center justify-between gap-2">
         <button
           type="button"
-          onClick={() => nav(-1)}
+          onClick={handleBack}
           className="iconbtn"
           title={isFa ? 'بازگشت' : 'Back'}
           aria-label={isFa ? 'بازگشت' : 'Back'}

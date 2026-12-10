@@ -214,32 +214,14 @@ export default function BloodOxygenDetailView() {
       {/* 2. Page Header */}
         <PageHeader
           title={isFa ? 'اکسیژن خون' : 'Blood Oxygen'}
-          subtitle={
-            isFa
-              ? 'پایش تهویه ریوی و اشباع مویرگی'
-              : 'Capillary oxygen saturation & nocturnal ventilation'
-          }
+          subtitle={isFa ? 'اشباع اکسیژن SpO2' : 'SpO2 saturation'}
+          icon="wind"
+          iconColor="cyan"
           onBack={() => nav('/health')}
-          actions={
-            <div className="flex items-center gap-1.5">
-              <button
-                type="button"
-                onClick={() => setShowInfoModal(true)}
-                className="w-9 h-9 rounded-2xl bg-white dark:bg-slate-800 hover:bg-slate-100 text-[#0A090A] dark:text-white flex items-center justify-center transition-all border border-slate-200/60 dark:border-white/10 active:scale-95 cursor-pointer shadow-xs"
-                title={isFa ? 'راهنمای بالینی SpO2' : 'SpO2 Clinical Guide'}
-              >
-                <Icon name="info" size={16} />
-              </button>
-              <button
-                type="button"
-                onClick={() => setShowShareModal(true)}
-                className="w-9 h-9 rounded-2xl bg-white dark:bg-slate-800 hover:bg-slate-100 text-[#0A090A] dark:text-white flex items-center justify-center transition-all border border-slate-200/60 dark:border-white/10 active:scale-95 cursor-pointer shadow-xs"
-                title={isFa ? 'اشتراک‌گذاری گزارش' : 'Share Report'}
-              >
-                <Icon name="share" size={16} />
-              </button>
-            </div>
-          }
+          onInfo={() => setShowInfoModal(true)}
+          infoTitle={isFa ? 'راهنمای بالینی SpO2' : 'SpO2 Clinical Guide'}
+          onShare={() => setShowShareModal(true)}
+          shareTitle={isFa ? 'اشتراک‌گذاری گزارش' : 'Share Report'}
         />
 
         {/* 3. Dev Mode Controller (Visible on localhost & admin) */}

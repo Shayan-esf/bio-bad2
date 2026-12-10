@@ -17,9 +17,9 @@ const PRICE_FILTERS = [
 ]
 
 const chip = active =>
-  `shrink-0 whitespace-nowrap rounded-full border px-3.5 py-2 text-[11.5px] font-extrabold transition-all active:scale-95 ${
+  `shrink-0 whitespace-nowrap rounded-lg border px-3 py-2 text-xs font-medium tabular-nums transition-colors active:scale-[0.98] ${
     active
-      ? 'border-[#0a090a] bg-[#0a090a] text-white dark:border-white dark:bg-white dark:text-[#0a090a]'
+      ? 'border-[var(--label)] bg-[var(--label)] text-[var(--surface)]'
       : 'border-[var(--border)] bg-[var(--surface)] text-[var(--label-2)] hover:text-[var(--label)]'
   }`
 
@@ -102,8 +102,8 @@ export default function VideoCoursesCatalog({ courses = [], loading = false, err
             type="search"
             value={query}
             onChange={event => setQuery(event.target.value)}
-            placeholder="جستجوی دوره، مربی یا موضوع…"
-            className="h-12 w-full rounded-2xl border border-[var(--border)] bg-[var(--surface)] pe-10 ps-4 text-[13px] font-bold text-[var(--label)] shadow-[0_2px_10px_-2px_rgba(0,0,0,0.03)] outline-hidden transition-colors placeholder:text-[var(--label-3)] focus:border-[var(--brand-blue)]"
+            placeholder="جستجوی دوره یا مربی"
+            className="h-12 w-full rounded-2xl border border-[var(--border)] bg-[var(--surface)] pe-10 ps-4 text-sm font-normal text-[var(--label)] outline-hidden transition-colors placeholder:text-[var(--label-3)] focus:border-[var(--brand-blue)]"
           />
         </label>
 
@@ -113,24 +113,24 @@ export default function VideoCoursesCatalog({ courses = [], loading = false, err
             type="button"
             onClick={() => setFiltersOpen(open => !open)}
             aria-expanded={filtersOpen}
-            className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-2xl border px-3.5 text-[12px] font-extrabold transition-all active:scale-95 ${
+            className={`inline-flex h-10 items-center gap-2 rounded-lg border px-3.5 text-xs font-medium transition-colors active:scale-[0.98] ${
               filtersOpen
-                ? 'border-[#0a090a] bg-[#0a090a] text-white dark:border-white dark:bg-white dark:text-[#0a090a]'
-                : 'border-[var(--border)] bg-[var(--surface)] text-[var(--label)]'
+                ? 'border-[var(--label)] bg-[var(--label)] text-[var(--surface)]'
+                : 'border-[var(--border)] bg-[var(--surface)] text-[var(--label)] hover:bg-[var(--surface-2)]'
             }`}
           >
-            <Icon name="filter" size={14} />
+            <Icon name="filter" size={16} />
             <span>فیلترها</span>
             {activeFilters > 0 && (
               <span
-                className={`flex h-[18px] min-w-[18px] items-center justify-center rounded-full px-1 text-[10px] font-black ${
-                  filtersOpen ? 'bg-white text-[#0a090a] dark:bg-[#0a090a] dark:text-white' : 'bg-[#0a090a] text-white dark:bg-white dark:text-[#0a090a]'
+                className={`flex h-5 min-w-5 items-center justify-center rounded-md px-1 text-xs font-medium tabular-nums ${
+                  filtersOpen ? 'bg-[var(--surface)] text-[var(--label)]' : 'bg-[var(--surface-2)] text-[var(--label)]'
                 }`}
               >
                 {toPersianDigits(activeFilters)}
               </span>
             )}
-            <Icon name="chevronDown" size={12} className={`transition-transform duration-200 ${filtersOpen ? 'rotate-180' : ''}`} />
+            <Icon name="chevronDown" size={16} className={`transition-transform duration-200 ${filtersOpen ? 'rotate-180' : ''}`} />
           </button>
 
           {savedCount > 0 && (
@@ -138,13 +138,13 @@ export default function VideoCoursesCatalog({ courses = [], loading = false, err
               type="button"
               onClick={() => setSavedOnly(v => !v)}
               aria-pressed={savedOnly}
-              className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-2xl border px-3.5 text-[12px] font-extrabold transition-all active:scale-95 ${
+              className={`inline-flex h-10 items-center gap-1.5 rounded-lg border px-3.5 text-xs font-medium tabular-nums transition-colors active:scale-[0.98] ${
                 savedOnly
                   ? 'border-[var(--brand-blue)] bg-[var(--brand-blue)] text-white'
-                  : 'border-[var(--border)] bg-[var(--surface)] text-[var(--label-2)]'
+                  : 'border-[var(--border)] bg-[var(--surface)] text-[var(--label-2)] hover:text-[var(--label)]'
               }`}
             >
-              <Icon name={savedOnly ? 'bookmarkFill' : 'bookmark'} size={13} />
+              <Icon name={savedOnly ? 'bookmarkFill' : 'bookmark'} size={16} />
               <span>نشان‌شده‌ها ({toPersianDigits(savedCount)})</span>
             </button>
           )}
@@ -153,24 +153,24 @@ export default function VideoCoursesCatalog({ courses = [], loading = false, err
             <button
               type="button"
               onClick={reset}
-              className="inline-flex min-h-[40px] items-center gap-1 rounded-2xl px-2.5 text-[11.5px] font-bold text-[var(--label-2)] hover:text-[var(--label)]"
+              className="inline-flex h-10 items-center gap-1.5 rounded-lg px-2.5 text-xs font-medium text-[var(--label-2)] transition-colors hover:text-[var(--label)]"
             >
-              <Icon name="xmark" size={12} />
+              <Icon name="xmark" size={16} />
               <span>پاک کردن</span>
             </button>
           )}
 
-          <span className="ms-auto whitespace-nowrap text-[11.5px] font-bold text-[var(--label-3)]">
-            {loading ? 'در حال دریافت…' : `${toPersianDigits(visible.length)} دوره`}
+          <span className="ms-auto whitespace-nowrap text-xs font-normal tabular-nums text-[var(--label-3)]">
+            {loading ? 'در حال دریافت' : `${toPersianDigits(visible.length)} دوره`}
           </span>
         </div>
 
         {/* Collapsible Filter Panel */}
         {filtersOpen && (
-          <div className="space-y-4 rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-4 shadow-[0_4px_20px_-2px_rgba(0,0,0,0.04)]">
+          <div className="space-y-4 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4">
             {categories.length > 1 && (
               <div>
-                <span className="mb-2 block text-[11.5px] font-extrabold text-[var(--label-3)]">دسته‌بندی</span>
+                <span className="mb-2 block text-xs font-medium text-[var(--label-3)]">دسته‌بندی</span>
                 <div className="flex flex-wrap gap-2">
                   <button type="button" onClick={() => setCategory('all')} className={chip(category === 'all')}>
                     همه ({toPersianDigits(courses.length)})
@@ -185,17 +185,17 @@ export default function VideoCoursesCatalog({ courses = [], loading = false, err
             )}
 
             <div>
-              <span className="mb-2 block text-[11.5px] font-extrabold text-[var(--label-3)]">نوع دسترسی</span>
+              <span className="mb-2 block text-xs font-medium text-[var(--label-3)]">نوع دسترسی</span>
               <div className="grid grid-cols-3 gap-2">
                 {PRICE_FILTERS.map(option => (
                   <button
                     key={option.id}
                     type="button"
                     onClick={() => setPrice(option.id)}
-                    className={`min-h-[42px] rounded-2xl border text-[12px] font-extrabold transition-all ${
+                    className={`h-10 rounded-lg border text-xs font-medium transition-colors ${
                       price === option.id
-                        ? 'border-[#0a090a] bg-[#0a090a] text-white dark:border-white dark:bg-white dark:text-[#0a090a]'
-                        : 'border-[var(--border)] bg-[var(--surface-2)] text-[var(--label-2)]'
+                        ? 'border-[var(--label)] bg-[var(--label)] text-[var(--surface)]'
+                        : 'border-[var(--border)] bg-[var(--surface-2)] text-[var(--label-2)] hover:text-[var(--label)]'
                     }`}
                   >
                     {option.label}
@@ -206,7 +206,7 @@ export default function VideoCoursesCatalog({ courses = [], loading = false, err
 
             {levels.length > 1 && (
               <div>
-                <span className="mb-2 block text-[11.5px] font-extrabold text-[var(--label-3)]">سطح</span>
+                <span className="mb-2 block text-xs font-medium text-[var(--label-3)]">سطح</span>
                 <div className="flex flex-wrap gap-2">
                   <button type="button" onClick={() => setLevel('all')} className={chip(level === 'all')}>همه</button>
                   {levels.map(item => (
@@ -217,17 +217,17 @@ export default function VideoCoursesCatalog({ courses = [], loading = false, err
             )}
 
             <div>
-              <span className="mb-2 block text-[11.5px] font-extrabold text-[var(--label-3)]">ترتیب نمایش</span>
+              <span className="mb-2 block text-xs font-medium text-[var(--label-3)]">ترتیب نمایش</span>
               <div className="grid grid-cols-3 gap-2">
                 {SORTS.map(option => (
                   <button
                     key={option.id}
                     type="button"
                     onClick={() => setSort(option.id)}
-                    className={`min-h-[42px] rounded-2xl border text-[12px] font-extrabold transition-all ${
+                    className={`h-10 rounded-lg border text-xs font-medium transition-colors ${
                       sort === option.id
-                        ? 'border-[#0a090a] bg-[#0a090a] text-white dark:border-white dark:bg-white dark:text-[#0a090a]'
-                        : 'border-[var(--border)] bg-[var(--surface-2)] text-[var(--label-2)]'
+                        ? 'border-[var(--label)] bg-[var(--label)] text-[var(--surface)]'
+                        : 'border-[var(--border)] bg-[var(--surface-2)] text-[var(--label-2)] hover:text-[var(--label)]'
                     }`}
                   >
                     {option.label}
@@ -240,25 +240,25 @@ export default function VideoCoursesCatalog({ courses = [], loading = false, err
       </div>
 
       {loading ? (
-        <div className="grid grid-cols-1 gap-3.5 md:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           {[0, 1, 2, 3].map(index => (
-            <div key={index} className="h-[212px] animate-pulse rounded-3xl border border-[var(--border)] bg-[var(--surface-2)]" />
+            <div key={index} className="h-44 rounded-2xl border border-[var(--border)] bg-[var(--surface-2)]" />
           ))}
         </div>
       ) : error ? (
-        <div className="rounded-3xl border border-[var(--border)] bg-[var(--surface)] px-4 py-12 text-center shadow-xs">
-          <Icon name="cloudSlash" size={26} className="mx-auto mb-2.5 text-[var(--label-3)]" />
-          <p className="m-0 text-[13px] font-bold text-[var(--label-2)]">{error}</p>
+        <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] px-4 py-12 text-center">
+          <Icon name="cloudSlash" size={24} className="mx-auto mb-2 text-[var(--label-3)]" />
+          <p className="m-0 text-sm font-medium text-[var(--label-2)]">{error}</p>
         </div>
       ) : visible.length === 0 ? (
-        <div className="rounded-3xl border border-[var(--border)] bg-[var(--surface)] px-4 py-12 text-center shadow-xs">
-          <Icon name="video" size={28} className="mx-auto mb-2.5 text-[var(--label-3)]" />
-          <p className="m-0 text-[13px] font-bold text-[var(--label-2)]">
-            {emptyHint || (courses.length ? 'دوره‌ای با این فیلترها پیدا نشد.' : 'هنوز دوره‌ای منتشر نشده است.')}
+        <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] px-4 py-12 text-center">
+          <Icon name="video" size={24} className="mx-auto mb-2 text-[var(--label-3)]" />
+          <p className="m-0 text-sm font-medium text-[var(--label-2)]">
+            {emptyHint || (courses.length ? 'دوره‌ای با این فیلترها پیدا نشد' : 'هنوز دوره‌ای منتشر نشده است')}
           </p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 gap-3.5 md:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           {visible.map(course => (
             <VideoCourseCard key={course.id} course={course} />
           ))}

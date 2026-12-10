@@ -14,14 +14,25 @@ export const FASTING_HISTORY_LIMIT = 90
 const FUTURE_TOLERANCE_MS = 5 * 60 * 1000
 
 export const FASTING_PROTOCOLS = [
-  { id: '16_8', fastHours: 16, eatHours: 8, labelFa: '۱۶:۸ استاندارد', shortFa: '۱۶:۸', descFa: '۱۶ ساعت ناشتایی • ۸ ساعت تغذیه' },
-  { id: '18_6', fastHours: 18, eatHours: 6, labelFa: '۱۸:۶ پیشرفته', shortFa: '۱۸:۶', descFa: '۱۸ ساعت ناشتایی • ۶ ساعت تغذیه' },
-  { id: '14_10', fastHours: 14, eatHours: 10, labelFa: '۱۴:۱۰ ملایم', shortFa: '۱۴:۱۰', descFa: '۱۴ ساعت ناشتایی • ۱۰ ساعت تغذیه' },
-  { id: '20_4', fastHours: 20, eatHours: 4, labelFa: '۲۰:۴ جنگجو', shortFa: '۲۰:۴', descFa: '۲۰ ساعت ناشتایی • ۴ ساعت تغذیه' },
+  { id: '14_10', fastHours: 14, eatHours: 10, durationDays: 30, labelFa: '۱۴:۱۰', shortFa: '۱۴:۱۰', descFa: '۱۴ ساعت ناشتایی • ۱۰ ساعت تغذیه · ۳۰ روزه' },
+  { id: '12_12', fastHours: 12, eatHours: 12, durationDays: 30, labelFa: '۱۲:۱۲', shortFa: '۱۲:۱۲', descFa: '۱۲ ساعت ناشتایی • ۱۲ ساعت تغذیه · ۳۰ روزه' },
+  { id: '16_8_no_dinner', fastHours: 16, eatHours: 8, durationDays: 30, labelFa: '۱۶:۸ بدون شام', shortFa: '۱۶:۸', descFa: '۱۶ ساعت ناشتایی • ۸ ساعت تغذیه · ۳۰ روزه' },
+  { id: '16_8_no_breakfast', fastHours: 16, eatHours: 8, durationDays: 30, labelFa: '۱۶:۸ بدون صبحانه', shortFa: '۱۶:۸', descFa: '۱۶ ساعت ناشتایی • ۸ ساعت تغذیه · ۳۰ روزه' },
+  { id: '5_2', fastHours: 24, eatHours: 0, durationDays: 30, labelFa: '۵:۲', shortFa: '۵:۲', descFa: '۵ روز عادی • ۲ روز فست · ۳۰ روزه' },
+  { id: '6_1', fastHours: 24, eatHours: 0, durationDays: 30, labelFa: '۶:۱', shortFa: '۶:۱', descFa: '۶ روز عادی • ۱ روز فست · ۳۰ روزه' },
+  { id: 'roze', fastHours: 15, eatHours: 9, durationDays: 30, labelFa: 'روزه‌داری', shortFa: 'روزه', descFa: 'از سحر تا افطار · ۳۰ روزه' },
 ]
 
+const LEGACY_FASTING_PROTOCOLS = [
+  { id: '16_8', fastHours: 16, eatHours: 8, durationDays: 30, labelFa: '۱۶:۸ استاندارد', shortFa: '۱۶:۸', descFa: '۱۶ ساعت ناشتایی • ۸ ساعت تغذیه' },
+  { id: '18_6', fastHours: 18, eatHours: 6, durationDays: 30, labelFa: '۱۸:۶ پیشرفته', shortFa: '۱۸:۶', descFa: '۱۸ ساعت ناشتایی • ۶ ساعت تغذیه' },
+  { id: '20_4', fastHours: 20, eatHours: 4, durationDays: 30, labelFa: '۲۰:۴ جنگجو', shortFa: '۲۰:۴', descFa: '۲۰ ساعت ناشتایی • ۴ ساعت تغذیه' },
+]
+
+const ALL_FASTING_PROTOCOLS = [...FASTING_PROTOCOLS, ...LEGACY_FASTING_PROTOCOLS]
+
 export const DEFAULT_FASTING_STATE = {
-  protocol: '16_8',
+  protocol: '16_8_no_breakfast',
   isFasting: true,
   startTime: null,
   reminder: false,
@@ -30,14 +41,14 @@ export const DEFAULT_FASTING_STATE = {
 }
 
 export function protocolById(id) {
-  return FASTING_PROTOCOLS.find(p => p.id === id) || FASTING_PROTOCOLS[0]
+  return ALL_FASTING_PROTOCOLS.find(p => p.id === id) || FASTING_PROTOCOLS[3]
 }
 
 // The first version of the card wrote an ad-hoc { protocol, isFasting, startTime } blob, and
 // loadState replaces the default wholesale — so every reader normalizes, not just the loader.
 export function normalizeFasting(raw) {
   const src = raw && typeof raw === 'object' ? raw : {}
-  const protocol = FASTING_PROTOCOLS.some(p => p.id === src.protocol)
+  const protocol = ALL_FASTING_PROTOCOLS.some(p => p.id === src.protocol)
     ? src.protocol
     : DEFAULT_FASTING_STATE.protocol
   const at = Number(src.startTime)
@@ -51,7 +62,7 @@ export function normalizeFasting(raw) {
       /^\d{4}-\d{2}-\d{2}$/.test(day)
       && /^([01]\d|2[0-3]):[0-5]\d$/.test(session?.time || '')
       && Number.isFinite(new Date(day + 'T' + session.time).getTime())
-      && FASTING_PROTOCOLS.some(item => item.id === session.protocol)
+      && ALL_FASTING_PROTOCOLS.some(item => item.id === session.protocol)
     )),
   }
 }

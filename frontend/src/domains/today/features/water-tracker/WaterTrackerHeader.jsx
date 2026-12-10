@@ -1,6 +1,5 @@
 import { Link } from 'react-router-dom'
-import { CardOpenButton } from '@shared/ui'
-import CardIcon from '@shared/ui/CardIcon.jsx'
+import { CardHeader } from '@shared/ui'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 
 const PACING_LABEL = {
@@ -29,23 +28,13 @@ export default function WaterTrackerHeader({
         : `Today's goal: ${targetLiters}L`)
 
   return (
-    <header className="flex items-center justify-between gap-2.5">
-      <CardIcon name="drop" tone="blue" size="md" />
-      <div className="min-w-0 flex-1 text-start">
-        <h3 className="m-0 text-start text-sm font-extrabold text-[var(--label)]">
-          {isFa ? 'مصرف آب و هیدراتاسیون' : 'Water & Hydration'}
-        </h3>
-        <p className="m-0 mt-0.5 text-start text-xs leading-relaxed text-[var(--label-2)]">
-          {subtitle}
-        </p>
-      </div>
-
-      <CardOpenButton
-        as={Link}
-        to="/hydration"
-        size="sm"
-        label={isFa ? 'جزئیات مصرف آب' : 'View hydration details'}
-      />
-    </header>
+    <CardHeader
+      title={isFa ? 'مصرف آب' : 'Hydration'}
+      subtitle={subtitle}
+      icon="drop"
+      tone="blue"
+      openLabel={isFa ? 'جزئیات مصرف آب' : 'View hydration details'}
+      openButtonProps={{ as: Link, to: '/hydration' }}
+    />
   )
 }

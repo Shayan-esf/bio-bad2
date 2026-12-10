@@ -76,7 +76,7 @@ export default function PlanView() {
   const isFa = baseLang(getLang()) === 'fa'
 
   return (
-    <div className="narrow plan flex flex-col gap-4 pb-20">
+    <div className="narrow plan page-sections pb-20">
       {/* Header Row */}
       <PageHeader
         title={isFa ? 'برنامه تمرینی' : t('Plan')}
@@ -110,8 +110,9 @@ export default function PlanView() {
         }
       />
 
-      {/* Plan Promotional & Educational Slider (Coaches, Challenges, Starter Programs) */}
+      {/* Plan Promotional & Educational Slider — موقتاً کامنت شد (درخواست کاربر)؛ برای نمایش دوباره، خط زیر را از کامنت خارج کنید
       <PlanPromoSlider />
+      */}
 
       {/* Plan Stats Overview */}
       <PlanStatsBar S={S} />
@@ -131,17 +132,15 @@ export default function PlanView() {
       )}
 
       {/* Segmented Switcher */}
-      <div className="pt-1">
-        <Segmented
-          className="plan-views"
-          value={view}
-          onChange={setView}
-          options={[
-            { value: 'schedule', label: isFa ? 'زمان‌بندی و چرخه' : t('Schedule') },
-            { value: 'routines', label: isFa ? 'مدیریت روتین‌ها' : t('Routines') }
-          ]}
-        />
-      </div>
+      <Segmented
+        className="plan-views"
+        value={view}
+        onChange={setView}
+        options={[
+          { value: 'schedule', label: isFa ? 'زمان‌بندی و چرخه' : t('Schedule') },
+          { value: 'routines', label: isFa ? 'مدیریت روتین‌ها' : t('Routines') }
+        ]}
+      />
 
       {/* Active View Section with Motion Transition */}
       <AnimatePresence mode="wait">

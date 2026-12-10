@@ -1,7 +1,8 @@
 import { t, dateLocale, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import { isoOf, DAYS, startOfWeek, weekStartOf, SATURDAY } from '@shared/lib/i18n/format.js'
 import { effectiveRoutines, effectiveRoutineIds, workoutDay } from '@domains/workout/lib/history/history.js'
-import { pinState } from '@domains/sync/lib/queue.js'
+import { pinState, queueOf } from '@domains/sync/lib/queue.js'
+import { scheduleModeOf, rotationIds } from '@domains/workout/lib/rotation.js'
 
 function normalizeText(str) {
   if (!str || typeof str !== 'string') return ''
@@ -70,7 +71,7 @@ export function formatSubstitutedDate(iso) {
   if (!iso) return ''
   try {
     const d = new Date(iso + 'T12:00:00')
-    const weekday = t(DAYS[d.getDay()])
+    const weekday = d.toLocaleDateString(dateLocale(), { weekday: 'long' })
     const formatted = d.toLocaleDateString(dateLocale(), {
       day: 'numeric',
       month: 'long',
@@ -139,27 +140,36 @@ export function findRoutineSubstitution({ S, iso, routines = null, wkStart = nul
 export function computePlannedSessionsPerWeek(S, wkStart = null) {
   if (!S) return 0
 
-  // 1. Target sessions configured in weekly workout plan routines
+  // 1. Days assigned with valid routines in the weekly schedule (S.week)
+  const ownDays = Object.values(S.week || {}).filter(ids =>
+    [].concat(ids || []).filter(id => (S.routines || []).some(r => r.id === id)).length > 0
+  ).length
+
+  // 2. Active rotation or coach queue session count
+  const liveQueue = queueOf(S)
+  const rotIds = rotationIds(S)
+  const qCount = (Array.isArray(liveQueue?.ids) ? liveQueue.ids.length : 0) ||
+    (Array.isArray(S.queue?.ids) ? S.queue.ids.length : 0) ||
+    rotIds.length ||
+    (Array.isArray(S.rotation?.sequence) ? S.rotation.sequence.length : 0)
+
+  // 3. Target sessions configured in weekly workout plan routines (fallback only)
   const routineCount = Array.isArray(S.routines)
     ? S.routines.filter(r => r && (r.ex?.length || r.exercises?.length || r.name)).length
     : 0
 
-  // 2. Days assigned with routines in the weekly schedule (S.week)
-  const ownDays = Object.values(S.week || {}).filter(ids =>
-    [].concat(ids || []).filter(id => (S.routines || []).some(r => r.id === id)).length
-  ).length
-
-  // 3. Rotation or coach queue session count
-  const qCount = (Array.isArray(S.queue?.ids) ? S.queue.ids.length : 0) ||
-    (Array.isArray(S.rotation?.sequence) ? S.rotation.sequence.length : 0)
-
   // 4. Target weekly sessions explicitly set in profile / questionnaire
   const targetSessions = Number(S.targetWeeklySessions || S.profile?.workoutDaysPerWeek || 0)
 
-  // The weekly plan target represents the actual number of sessions configured in the program.
-  // If the plan has 4 sessions (e.g. 4 routines or 4 scheduled days), progress must evaluate against 4.
-  const planSessions = Math.max(ownDays, routineCount, qCount)
-  if (planSessions > 0) return Math.min(7, planSessions)
+  // Follow the active schedule mode from the Plan page so unscheduled library routines
+  // in S.routines do not inflate the weekly target.
+  const isRotation = scheduleModeOf(S) === 'rotation'
+  const activePlanSessions = isRotation
+    ? (qCount || ownDays)
+    : (ownDays || qCount)
+  if (activePlanSessions > 0) return Math.min(7, activePlanSessions)
+
+  if (routineCount > 0) return Math.min(7, routineCount)
 
   if (targetSessions > 0) return Math.min(7, targetSessions)
 

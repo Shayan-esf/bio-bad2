@@ -1,5 +1,4 @@
-import { CardOpenButton } from '@shared/ui'
-import CardIcon from '@shared/ui/CardIcon.jsx'
+import { CardHeader } from '@shared/ui'
 import Icon from '@shared/ui/Icon.jsx'
 import OxygenDroplet3dSvg from '../../components/OxygenDroplet3dSvg.jsx'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
@@ -55,47 +54,21 @@ export default function BloodOxygenCard({
       }}
     >
       {/* 1. Header Row */}
-      <div
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          gap: 10,
-          marginBottom: 14,
-        }}
-      >
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
-          <CardIcon name="drop" tone="cyan" size="md" />
-          <div style={{ minWidth: 0 }}>
-            <h3
-              style={{
-                margin: 0,
-                fontSize: 15,
-                fontWeight: 800,
-                color: 'var(--label)',
-                letterSpacing: '-0.02em',
-              }}
-            >
-              {isFa ? 'سطح اکسیژن خون (SpO2)' : 'Blood Oxygen (SpO2)'}
-            </h3>
-            <div className="muted small" style={{ fontSize: 11.5, marginTop: 2 }}>
-              {isAvailable
-                ? (isFa
-                    ? 'پایش تنفسی روزانه و درصد اشباع اکسیژن مویرگی در خواب'
-                    : 'Peripheral capillary oxygen saturation & breathing quality')
-                : (emptyMessage ?? (isFa ? 'هنوز داده‌ای ثبت نشده است' : 'No SpO₂ measurement available'))}
-              {recordedAt && <div>{recordedAt}</div>}
-            </div>
-          </div>
-        </div>
-
-        {/* Standard Icon Details Button */}
-        <CardOpenButton
-            size="sm"
-            label={isFa ? 'مشاهده جزئیات اکسیژن خون' : 'View SpO2 details'}
-            onClick={onClick}
-          />
-      </div>
+      <CardHeader
+        showSubtitle
+        title={isFa ? 'اکسیژن خون' : 'Blood Oxygen'}
+        subtitle={
+          recordedAt
+            ? (isFa ? `آخرین محاسبه در ${recordedAt}` : `Last updated ${recordedAt}`)
+            : isAvailable
+              ? (isFa ? 'اشباع اکسیژن SpO2' : 'SpO2 saturation')
+              : (emptyMessage ?? (isFa ? 'داده‌ای ثبت نشده' : 'No data yet'))
+        }
+        icon="drop"
+        tone="cyan"
+        openLabel={isFa ? 'مشاهده جزئیات اکسیژن خون' : 'View SpO2 details'}
+        onOpen={onClick}
+      />
 
       {/* 2. Primary Metric & Health Insight Row */}
       <div

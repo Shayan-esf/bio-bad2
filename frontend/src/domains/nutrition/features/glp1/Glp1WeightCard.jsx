@@ -11,13 +11,18 @@ export default function Glp1WeightCard({ injections, weights = [], unit, date })
   const gradId = useId()
   const [selectedDay, setSelectedDay] = useState(null)
 
-  const shotDaySet = new Set(
-    injections
-      .map(shot => new Date(shot.date))
-      .filter(time => Number.isFinite(+time))
-      .map(isoOf)
-  )
-  const firstDay = [...shotDaySet].sort()[0]
+  const shotsByDay = new Map()
+  for (const shot of injections) {
+    const time = new Date(shot.date)
+    if (!shot.date || !Number.isFinite(+time)) continue
+    const day = isoOf(time)
+    if (day > date) continue
+    const doses = shotsByDay.get(day) || []
+    if (Number.isFinite(Number(shot.doseMg)) && Number(shot.doseMg) > 0) doses.push(Number(shot.doseMg))
+    shotsByDay.set(day, doses)
+  }
+  const shotDays = [...shotsByDay.keys()].sort()
+  const firstDay = shotDays[0]
 
   const readings = new Map()
   for (const entry of weights) {
@@ -47,19 +52,23 @@ export default function Glp1WeightCard({ injections, weights = [], unit, date })
   const yMin = minW - padY
   const yMax = maxW + padY
   const W = 320
-  const H = 112
-  const padX = 16
+  const H = 126
+  const padX = 20
   const topY = 12
-  const bottomY = 94
+  const bottomY = 92
 
-  const plotted = chartPoints.map(([day, weight], idx) => {
-    const x = chartPoints.length === 1
-      ? W / 2
-      : padX + (idx / (chartPoints.length - 1)) * (W - padX * 2)
+  const visibleShotDays = shotDays.slice(-12).filter(day => ordered.length <= 12 || day >= chartPoints[0][0])
+  const timeline = [...visibleShotDays, ...chartPoints.map(([day]) => day)].sort()
+  const start = Date.parse(timeline[0])
+  const end = Date.parse(timeline.at(-1))
+  const xFor = day => start === end ? W / 2 : padX + (Date.parse(day) - start) / (end - start) * (W - padX * 2)
+  const doseLabel = day => shotsByDay.get(day).map(dose => dose.toLocaleString('fa-IR')).join('، ')
+
+  const plotted = chartPoints.map(([day, weight]) => {
     const y = yMax === yMin
       ? (topY + bottomY) / 2
       : bottomY - ((weight - yMin) / (yMax - yMin)) * (bottomY - topY)
-    return { day, weight, x, y, hasShot: shotDaySet.has(day) }
+    return { day, weight, x: xFor(day), y, hasShot: shotsByDay.has(day) }
   })
 
   const linePath = plotted.map((pt, idx) => `${idx === 0 ? 'M' : 'L'} ${pt.x.toFixed(1)} ${pt.y.toFixed(1)}`).join(' ')
@@ -74,7 +83,7 @@ export default function Glp1WeightCard({ injections, weights = [], unit, date })
         <div className="flex min-w-0 items-center gap-2.5">
           <CardIcon name="scale" tone="blue" size="sm" />
           <div className="min-w-0">
-            <h2 id="glp1-weight-title" className="m-0 text-sm font-black text-(--label)">روند کاهش وزن در دوره</h2>
+            <h2 id="glp1-weight-title" className="m-0 text-sm font-black text-(--label)">روند وزن و دوز ثبت‌شده</h2>
             <p className="m-0 mt-0.5 text-[11px] text-(--label-2)">
               {firstDay ? `از ${dateLabel(firstDay)} · همگام با کارت وزن` : 'مقایسه وزن‌های ثبت‌شده با تزریق‌ها'}
             </p>
@@ -116,7 +125,10 @@ export default function Glp1WeightCard({ injections, weights = [], unit, date })
             ))}
           </dl>
 
-          {/* Interactive SVG Area + Line Chart */}
+        </>
+      )}
+
+      {plotted.length > 0 && (
           <div className="rounded-2xl bg-(--surface-card) p-3" aria-label="نمودار روند وزن دوره">
             <div className="mb-1 flex items-center justify-between text-[11px] text-(--label-2)">
               <span className="font-bold text-(--label)">نمودار تغییرات وزن</span>
@@ -160,6 +172,28 @@ export default function Glp1WeightCard({ injections, weights = [], unit, date })
               })}
 
               {areaPath && <path d={areaPath} fill={`url(#${gradId})`} />}
+              {visibleShotDays.map((day, idx) => {
+                const x = xFor(day)
+                const rawDoses = shotsByDay.get(day) || []
+                const pillText = rawDoses.length > 0 ? `${fa(String(rawDoses.at(-1)).replace('.', '/'))}mg` : null
+                const showPill = pillText && (visibleShotDays.length <= 5 || idx === 0 || idx === visibleShotDays.length - 1 || idx % 2 === 0)
+                const pillX = Math.max(22, Math.min(W - 22, x))
+                return (
+                  <g key={day}>
+                    <line x1={x} x2={x} y1={topY} y2={bottomY} stroke="rgb(79, 70, 229)" strokeOpacity="0.55" strokeDasharray="3 3">
+                      <title>{dateLabel(day)}، {doseLabel(day) || 'دوز ثبت نشده'}</title>
+                    </line>
+                    {showPill && (
+                      <g transform={`translate(${pillX}, ${bottomY + 12})`}>
+                        <rect x="-18" y="-8" width="36" height="15" rx="7.5" fill="rgb(79, 70, 229)" fillOpacity="0.14" />
+                        <text x="0" y="2.5" textAnchor="middle" dir="ltr" className="fill-indigo-700 text-[8.5px] font-black dark:fill-indigo-300">
+                          {pillText}
+                        </text>
+                      </g>
+                    )}
+                  </g>
+                )
+              })}
               {linePath && (
                 <path
                   d={linePath}
@@ -232,7 +266,7 @@ export default function Glp1WeightCard({ injections, weights = [], unit, date })
                   {dateLabel(activePoint.day)}
                   {activePoint.hasShot && (
                     <span className="ms-1.5 rounded-md bg-indigo-500/15 px-1.5 py-0.5 text-[10px] font-bold text-indigo-700 dark:text-indigo-300">
-                      روز تزریق
+                      {doseLabel(activePoint.day) ? `${doseLabel(activePoint.day)} میلی‌گرم` : 'روز تزریق'}
                     </span>
                   )}
                 </span>
@@ -240,7 +274,20 @@ export default function Glp1WeightCard({ injections, weights = [], unit, date })
               </div>
             )}
           </div>
-        </>
+      )}
+
+      {visibleShotDays.length > 0 && (
+        <details className="rounded-xl bg-(--surface-2) px-3 py-2 text-xs">
+          <summary className="cursor-pointer font-bold">دوزهای اخیر روی خط زمان</summary>
+          <dl className="m-0 mt-2 grid gap-2">
+            {[...visibleShotDays].reverse().map(day => (
+              <div className="flex justify-between gap-2" key={day}>
+                <dt>{dateLabel(day)}</dt>
+                <dd className="m-0 font-bold">{doseLabel(day) ? `${doseLabel(day)} میلی‌گرم` : 'دوز ثبت نشده'}</dd>
+              </div>
+            ))}
+          </dl>
+        </details>
       )}
 
       <Link to="/weight-trend" className="flex min-h-11 items-center justify-center gap-1.5 rounded-xl bg-blue-500/10 px-3 text-xs font-bold text-blue-700 transition-colors hover:bg-blue-500/15 dark:text-blue-300">

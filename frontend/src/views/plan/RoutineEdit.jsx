@@ -539,6 +539,8 @@ export default function RoutineEdit() {
 
   return <div className="narrow routine-edit-page" data-routine-color={activeColor}>
     <PageHeader
+      icon="dumbbell"
+      iconColor="blue"
       title={
         <input
           className="input routine-title-input"

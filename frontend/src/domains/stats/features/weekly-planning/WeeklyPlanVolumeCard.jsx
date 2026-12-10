@@ -1,4 +1,4 @@
-import { CardOpenButton } from '@shared/ui';
+import { CardHeader } from '@shared/ui'
 import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { loadOfWeeklyPlan, rankOf, MUSCLE_NAME } from '../../../exercises/lib/muscles.js'
@@ -70,28 +70,20 @@ export default function WeeklyPlanVolume({ S, nav: navProp }) {
 
   return (
     <div
-      className="card card-activity card-spec"
+      className="card card-activity card-spec overflow-hidden"
       id="weekly-volume"
       data-weekly-muscle-volume
       {...tappable(() => nav('/plan'))}
       style={{ cursor: 'pointer' }}
     >
-      <div className="card-spec-header">
-        <div className="card-spec-header-right">
-          <span className="card-icon-squircle mint">
-            <Icon name="layers" />
-          </span>
-          <div>
-            <h2 className="card-spec-title" style={{ margin: 0 }}>
-              {isFa ? 'برنامه‌ریزی حجم عضلانی هفتگی' : t('Weekly muscle volume')}
-            </h2>
-            <div className="card-spec-sub">
-              {isFa ? 'توزیع هدف‌گذاری ست‌های تمرینی در طول هفته' : t('Sets programmed across all weekday routines and rotations.')}
-            </div>
-          </div>
-        </div>
-        <CardOpenButton label={t("Plan")} onClick={() => nav("/plan")} />
-      </div>
+      <CardHeader
+        title={isFa ? 'حجم عضلانی هفتگی' : t('Weekly muscle volume')}
+        subtitle={isFa ? 'توزیع ست‌های تمرینی هفته' : t('Weekly programmed sets')}
+        icon="layers"
+        tone="mint"
+        openLabel={t('Plan')}
+        onOpen={() => nav('/plan')}
+      />
 
       <div className="card-spec-metric-row">
         <div className="card-spec-metric-val">

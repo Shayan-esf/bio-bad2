@@ -1,7 +1,6 @@
-import { CardOpenButton } from '@shared/ui'
+import { CardHeader } from '@shared/ui'
 import { todayISO } from '@shared/lib/i18n/format.js'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
-import CardIcon from '@shared/ui/CardIcon.jsx'
 import {
   solarNextSession,
   solarStats,
@@ -96,31 +95,17 @@ export default function SolarTodayCard({
       />
 
       {/* Top Header Row */}
-      <div className="flex items-center justify-between gap-2.5">
-        <div className="flex items-center gap-2.5 min-w-0">
-          <CardIcon name="sun" tone="amber" size="md" />
-          <div className="min-w-0">
-            <div className="flex items-center gap-1.5 flex-wrap">
-              <h3 className="m-0 text-sm font-black text-[var(--label)] leading-tight truncate">
-                {isFa ? 'سولار و لوسیون بدن' : 'Solarium & Lotion Care'}
-              </h3>
-
-            </div>
-            <p className="text-[11.5px] text-[var(--label-2)] m-0 mt-1 truncate">
-              {isFa
-                ? `${stats.package.label} · ${n(stats.perWeek)} جلسه در هفته`
-                : `${stats.package.label} · ${stats.perWeek} sessions/wk`}
-            </p>
-          </div>
-        </div>
-        {onOpen && (
-          <CardOpenButton
-            size="sm"
-            label={isFa ? 'جلسه‌ها و جزئیات پکیج' : 'Sessions and package details'}
-            onClick={onOpen}
-          />
-        )}
-      </div>
+      <CardHeader
+        title={isFa ? 'سولار و لوسیون' : 'Solarium & Lotion'}
+        subtitle={isFa
+          ? `${stats.package.label} · ${n(stats.perWeek)} جلسه در هفته`
+          : `${stats.package.label} · ${stats.perWeek} sessions/wk`}
+        icon="sun"
+        tone="amber"
+        openLabel={onOpen ? (isFa ? 'جلسه‌ها و جزئیات پکیج' : 'Sessions and package details') : undefined}
+        onOpen={onOpen || undefined}
+        showOpen={Boolean(onOpen)}
+      />
 
       {/* Two-column hero glance (modeled after FastingTodayCard) */}
       <div className="mt-3 flex items-center justify-between gap-3 rounded-2xl bg-amber-500/[0.07] p-3">

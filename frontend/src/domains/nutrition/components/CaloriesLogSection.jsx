@@ -69,9 +69,6 @@ export default function CaloriesLogSection({
                     <h4 className="text-[13.5px] sm:text-[14.5px] font-black text-[var(--label)] m-0 leading-tight">
                       {slot.labelFa}
                     </h4>
-                    <span className="font-mono text-[9.5px] px-1.5 py-0.5 rounded-md bg-[var(--surface-2)] text-[var(--label-2)] border border-black/5 dark:border-white/5 whitespace-nowrap">
-                      تارگت: {toFaNum(budgetKcal)}
-                    </span>
                   </div>
                   <div className="text-[10.5px] sm:text-[11px] text-[var(--label-2)] mt-0.5 font-medium truncate">
                     {items.length > 0
@@ -127,7 +124,15 @@ export default function CaloriesLogSection({
                         <div className="px-0.5">
                           <div className="flex items-center justify-between text-[11px] font-bold text-[var(--label-2)] mb-1.5">
                             <span>سهم این وعده از تارگت روز</span>
-                            <span className="font-mono text-[var(--label)]">
+                            <span
+                              className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[10.5px] font-extrabold tabular-nums ${
+                                slotEatenKcal > budgetKcal
+                                  ? 'bg-rose-500/12 text-rose-700 dark:text-rose-300'
+                                  : slotEatenKcal > 0
+                                    ? 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-300'
+                                    : 'border border-black/5 bg-[var(--surface-2)] text-[var(--label-2)] dark:border-white/10'
+                              }`}
+                            >
                               {toFaNum(slotEatenKcal)} از {toFaNum(budgetKcal)}
                             </span>
                           </div>

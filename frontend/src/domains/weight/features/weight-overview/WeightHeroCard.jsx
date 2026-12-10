@@ -1,8 +1,8 @@
 import { fmtNum, fmtDate, todayISO } from '@shared/lib/i18n/format.js'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { bwSheet } from '@app/sheets.jsx'
+import { CardHeader } from '@shared/ui'
 import Icon from '@shared/ui/Icon.jsx'
-import CardIcon from '@shared/ui/CardIcon.jsx'
 import { WeightReminder } from './WeightTrackingExtras.jsx'
 import WeightScale3dSvg from '../../components/WeightScale3dSvg.jsx'
 
@@ -14,15 +14,16 @@ export default function WeightHeroCard({ latest, prev, displayUnit, isFa, isLogg
     <section className="card card-energy weight-detail-hero" aria-label={isFa ? 'آخرین وزن' : 'Latest weight'}>
       <div className="flex items-center justify-between gap-3">
         <div className="min-w-0">
-          <div className="weight-detail-heading">
-            <CardIcon name="scale" tone="peach" size="md" />
-            <div className="min-w-0">
-              <h2>{isFa ? 'آخرین وزن' : 'Latest weight'}</h2>
-              <p>{latest
-                ? (isLoggedToday ? (isFa ? 'ثبت امروز' : 'Logged today') : fmtDate(latest.d))
-                : (isFa ? 'برای شروع، وزن خود را ثبت کنید.' : 'Log your first weigh-in to get started.')}</p>
-            </div>
-          </div>
+          <CardHeader
+            title={isFa ? 'آخرین وزن' : 'Latest weight'}
+            subtitle={latest
+              ? (isLoggedToday ? (isFa ? 'ثبت امروز' : 'Logged today') : fmtDate(latest.d))
+              : (isFa ? 'اولین وزن را ثبت کنید' : 'Log your first weigh-in')}
+            icon="scale"
+            tone="peach"
+            showOpen={false}
+            className="!mb-2"
+          />
           {latest && (
             <>
               <div className="my-1 flex flex-wrap items-baseline gap-x-2">

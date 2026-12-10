@@ -1,4 +1,5 @@
 import { publicMediaUrl } from '@shared/api/public-media-url.js'
+import { CardHeader } from '@shared/ui'
 import Icon from '@shared/ui/Icon.jsx'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { BRAND_BLUE } from '../../lib/brand.js'
@@ -27,25 +28,17 @@ export default function CourseAttachments({ attachments = [], accent = BRAND_BLU
       id="course-attachments"
       className="rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-4 shadow-[0_4px_20px_-2px_rgba(0,0,0,0.04),0_2px_6px_-1px_rgba(0,0,0,0.02)]"
     >
-      <div className="mb-3.5 flex items-center justify-between gap-2">
-        <div className="flex items-center gap-3">
-          <span
-            className="grid h-10 w-10 shrink-0 place-items-center rounded-[14px]"
-            style={{ backgroundColor: `${accent}18`, color: accent }}
-          >
-            <Icon name="fileText" size={18} />
+      <CardHeader
+        title="فایل‌های دوره"
+        icon="fileText"
+        tone="blue"
+        showOpen={false}
+        actions={
+          <span className="rounded-full bg-[var(--surface-3)] px-2.5 py-1 text-[10.5px] font-extrabold text-[var(--label-2)]">
+            {toPersianDigits(attachments.length)} فایل
           </span>
-          <div>
-            <h2 className="m-0 text-[16px] font-black text-[var(--label)]">فایل‌ها و مستندات دوره</h2>
-            <p className="m-0 mt-0.5 text-[11px] font-medium text-[var(--label-3)]">
-              جزوه‌ها و منابع تمرینی قابل دانلود
-            </p>
-          </div>
-        </div>
-        <span className="rounded-full bg-[var(--surface-3)] px-2.5 py-1 text-[10.5px] font-extrabold text-[var(--label-2)]">
-          {toPersianDigits(attachments.length)} فایل دانلودی
-        </span>
-      </div>
+        }
+      />
 
       <ul className="m-0 list-none space-y-2.5 p-0">
         {attachments.map(att => {

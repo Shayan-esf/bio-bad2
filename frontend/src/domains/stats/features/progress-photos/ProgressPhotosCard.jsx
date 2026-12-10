@@ -1,4 +1,4 @@
-import { CardOpenButton } from '@shared/ui';
+import { CardHeader } from '@shared/ui'
 import { useMemo } from 'react'
 import { workoutMediaOf } from '../../../media/lib/media-refs.js'
 import { tappable } from '@shared/hooks/use-sheet-keyboard.js'
@@ -19,19 +19,15 @@ export default function ProgressPhotosCard({ S, nav }) {
   }, [S?.workouts])
 
   return (
-    <div className="card card-energy card-spec" {...tappable(() => nav('/progress-photos'))} style={{ cursor: 'pointer' }}>
-      <div className="card-spec-header">
-        <div className="card-spec-header-right">
-          <span className="card-icon-squircle peach">
-            <Icon name="camera" />
-          </span>
-          <div>
-            <h2 className="card-spec-title" style={{ margin: 0 }}>{isFa ? 'تصاویر پیشرفت بدنی' : t('Progress photos')}</h2>
-            <div className="card-spec-sub">{isFa ? 'اسلایدر قبل/بعد و آرشیو تغییرات فیگور' : t('Every photo you kept with a workout, lined up by date.')}</div>
-          </div>
-        </div>
-        <CardOpenButton label={t("Open")} onClick={() => nav("/progress-photos")} />
-      </div>
+    <div className="card card-energy card-spec overflow-hidden" {...tappable(() => nav('/progress-photos'))} style={{ cursor: 'pointer' }}>
+      <CardHeader
+        title={isFa ? 'تصاویر پیشرفت' : t('Progress photos')}
+        subtitle={isFa ? 'مقایسه قبل و بعد' : t('Before & after timeline')}
+        icon="camera"
+        tone="peach"
+        openLabel={t('Open')}
+        onOpen={() => nav('/progress-photos')}
+      />
 
       <div className="card-spec-metric-row">
         <div className="card-spec-metric-val">

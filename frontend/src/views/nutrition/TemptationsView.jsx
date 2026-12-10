@@ -113,7 +113,7 @@ export default function TemptationsView() {
     <div className="narrow pb-24" dir="rtl">
       <PageHeader
         title="مدیریت وسوسه"
-        subtitle="ثبت مقاومت در برابر انتخاب‌های وسوسه‌انگیز"
+        subtitle="کنترل وسوسه‌های غذایی"
         icon="shieldCheck"
         iconColor="emerald"
         iconSize="lg"

@@ -1,9 +1,13 @@
 import { useState } from 'react'
-import { Link, useLocation } from 'react-router-dom'
+import { useLocation } from 'react-router-dom'
 import Glp1SectionNav from './Glp1SectionNav.jsx'
 import Glp1Journey from './Glp1Journey.jsx'
 import Glp1LogShotModal from './Glp1LogShotModal.jsx'
+import Glp1OnboardingIntroSheet from './Glp1OnboardingIntroSheet.jsx'
+import Glp1OnboardingModal from './Glp1OnboardingModal.jsx'
+import Glp1QuestionnaireCard from './Glp1QuestionnaireCard.jsx'
 import Glp1TodayTab from './Glp1TodayTab.jsx'
+import Glp1TreatmentOverview from './Glp1TreatmentOverview.jsx'
 import Glp1TrendsTab from './Glp1TrendsTab.jsx'
 import Glp1SettingsTab from './Glp1SettingsTab.jsx'
 import PageHeader from '@shared/ui/PageHeader.jsx'
@@ -16,6 +20,7 @@ import { useStore } from '@store/core/useStore.js'
 import { useUI } from '@store/ui/useUI.js'
 import { MEAL_SLOTS } from '../calories/calorie-data.js'
 import { addGlp1Injection, archiveGlp1Course, logGlp1Symptoms } from '../../lib/glp1/glp1-store.js'
+import { applyGlp1Onboarding, isGlp1OnboardingNeeded } from '../../lib/glp1/glp1-onboarding.js'
 import { getGlp1Overview } from '../../lib/glp1/glp1-overview.js'
 import { withElectrolyteToggled, withWaterLogged } from '../../lib/hydration/hydration-model.js'
 import { addNutritionEntry, DEFAULT_NUTRITION_TARGETS } from '../../lib/nutrition/nutrition.js'
@@ -23,15 +28,6 @@ import { addNutritionEntry, DEFAULT_NUTRITION_TARGETS } from '../../lib/nutritio
 const ADDON_PATH = '/addons/glp1_companion'
 const ACTION = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-3 py-2 text-xs font-bold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500'
 const PRIMARY = `${ACTION} bg-blue-700 text-white hover:bg-blue-800`
-const SECONDARY = `${ACTION} bg-(--surface-2) text-(--label) hover:bg-(--surface-3)`
-
-const PHASE_TONE = {
-  neutral: 'bg-blue-500/10 text-(--label-2)',
-  blue: 'bg-blue-500/15 text-blue-700 dark:text-blue-300',
-  purple: 'bg-indigo-500/15 text-indigo-700 dark:text-indigo-300',
-  emerald: 'bg-sky-500/15 text-sky-700 dark:text-sky-300',
-  amber: 'bg-blue-500/15 text-blue-800 dark:text-blue-200',
-}
 
 const resolveInitialTab = section => {
   if (section === 'settings') return 'settings'
@@ -43,28 +39,32 @@ export default function Glp1DetailView() {
   const { state } = useLocation()
   const fromToday = state?.from === 'today'
   const S = useStore(s => s.S)
+  const userName = useStore(s => s.user?.name) || S?.profile?.name || S?.profile?.firstName || ''
   const update = useStore(s => s.update)
   const toast = useUI(s => s.toast)
 
   const [viewTab, setViewTab] = useState(() => resolveInitialTab(state?.section))
   const [showShotDialog, setShowShotDialog] = useState(false)
   const [showInfoDialog, setShowInfoDialog] = useState(false)
+  const [showOnboardingModal, setShowOnboardingModal] = useState(false)
+  const [introDismissed, setIntroDismissed] = useState(false)
   const [plannedFor, setPlannedFor] = useState(null)
   const [editing, setEditing] = useState(null)
   const share = useShareCard()
 
+  const needsOnboarding = isGlp1OnboardingNeeded(S?.glp1)
+  const showIntroSheet = needsOnboarding && !introDismissed && !showOnboardingModal
+
+  const handleCompleteOnboarding = answers => {
+    update(s => {
+      s.glp1 = applyGlp1Onboarding(s.glp1, answers)
+    })
+    setIntroDismissed(true)
+    toast?.('همراه درمان GLP-1 با موفقیت تنظیم شد')
+  }
+
   const date = todayISO()
   const [checkInDate, setCheckInDate] = useState(date)
-
-  const jumpTo = section => {
-    const targetTab = resolveInitialTab(section)
-    setViewTab(targetTab)
-    if (section === 'symptoms') {
-      setTimeout(() => document.getElementById('glp1-checkin')?.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' }), 0)
-    } else {
-      document.getElementById('glp1-section')?.scrollIntoView?.({ block: 'nearest' })
-    }
-  }
 
   const { injections = [], mealLogs = [], symptoms = [] } = S?.glp1 || {}
   const recordedSymptoms = symptoms.find(entry => entry.date === checkInDate)
@@ -79,6 +79,12 @@ export default function Glp1DetailView() {
   const saveShot = shot => {
     update(s => { s.glp1 = addGlp1Injection(s.glp1, shot) })
     toast?.(editing ? 'تزریق به‌روزرسانی شد' : 'تزریق ثبت شد')
+  }
+
+  const openShot = (shot = null) => {
+    setEditing(shot)
+    setPlannedFor(shot?.plannedFor ?? null)
+    setShowShotDialog(true)
   }
 
   const addWater = (amount, type) => {
@@ -117,11 +123,12 @@ export default function Glp1DetailView() {
     toast?.('تنظیمات دوره ذخیره شد')
   }
 
-  const toggleReminder = enabled => {
+  const addPersonalDrug = name => {
     update(s => {
-      if (s.glp1?.protocol?.scheduleStart) s.glp1.protocol.reminderEnabled = enabled
+      s.glp1 ||= {}
+      const names = Array.isArray(s.glp1.personalDrugNames) ? s.glp1.personalDrugNames : []
+      if (!names.includes(name)) s.glp1.personalDrugNames = [...names, name]
     })
-    toast?.(enabled ? 'یادآور تزریق فعال شد' : 'یادآور تزریق خاموش شد')
   }
 
   const saveHydrationGoal = targetMl => {
@@ -215,7 +222,7 @@ export default function Glp1DetailView() {
     const proteinGoal = overview.proteinTarget ? Math.round(overview.proteinTarget) : null
 
     return {
-      category: 'همیار بیومتابولیک GLP-1',
+      category: 'همراه درمان GLP-1',
       title: dose ? `${drugLabel} · ${toPersianDigits(dose)} میلی‌گرم` : drugLabel,
       subtitle: protocolLine || scheduleLabel,
       hero: courseProgress.pct != null
@@ -254,75 +261,42 @@ export default function Glp1DetailView() {
         },
       ],
       quote: 'تداوم در پروتئین کافی، آبرسانی و ثبت منظم تزریق، بهترین نتیجه را در دوره GLP-1 می‌سازد.',
-      hashtags: ['#GLP1', '#همیار_بیومتابولیک', '#بیوپاد'],
+      hashtags: ['#GLP1', '#همراه_درمان', '#بیوپاد'],
     }
   }
 
   return (
     <div className="narrow glp1-view pb-24 text-(--label)" dir="rtl">
       <PageHeader
-        title="همیار بیومتابولیک GLP-1"
+        title="همراه درمان GLP-1"
         subtitle="زمان‌بندی تزریق، تغذیه و روند دوره"
         icon="cross"
         iconColor="blue"
         iconSize="lg"
         backTo={fromToday ? '/home' : ADDON_PATH}
-        infoTitle="راهنمای همیار بیومتابولیک"
+        infoTitle="راهنمای همراه درمان GLP-1"
         onInfo={() => setShowInfoDialog(true)}
         shareTitle="اشتراک‌گذاری گزارش دوره GLP-1"
         onShare={() => share.open(buildGlp1ShareCard())}
       />
 
-      {/* Hero Card — expanded on Today, compact on Trends & Settings */}
-      <section className="card blue mb-4 p-4" data-tone="blue">
-        <div className="flex items-center gap-2.5 min-w-0">
-          <CardIcon name="cross" tone="blue" size="md" />
-          <div className="min-w-0 flex-1">
-            <div className="flex flex-wrap items-center gap-1.5">
-              <h2 className="m-0 truncate text-base font-black text-(--label)">
-                {drugLabel}{dose ? ` · ${toPersianDigits(dose)} میلی‌گرم` : ''}
-              </h2>
-              <span className={`rounded-full px-2 py-0.5 text-[10.5px] font-bold ${PHASE_TONE[phaseInfo.tone] || PHASE_TONE.neutral}`}>
-                {phaseInfo.labelFa}
-              </span>
-            </div>
-            <p className="m-0 mt-1 truncate text-[11px] text-(--label-2)">{protocolLine}</p>
+      <section aria-label="خلاصهٔ دوره" className="card mb-3 flex min-w-0 flex-wrap items-center justify-between gap-x-3 gap-y-2 px-3 py-2.5">
+        <div className="flex min-w-0 flex-1 items-center gap-2">
+          <CardIcon name="cross" tone="blue" size="sm" />
+          <div className="min-w-0">
+            <h2 className="m-0 truncate text-sm font-black text-(--label)">{drugLabel}</h2>
+            <p className="m-0 mt-0.5 text-xs text-(--label-2)">{overview.nextShot ? scheduleLabel : phaseInfo.labelFa}</p>
           </div>
         </div>
-
-        {viewTab !== 'today' ? (
-          <div className="mt-3 flex items-center justify-between gap-2 rounded-xl bg-blue-500/[0.07] px-3 py-2 text-xs text-(--label-2)">
-            <span className="truncate">{scheduleLabel}</span>
-            <strong className="shrink-0 font-black tabular-nums text-blue-700 dark:text-blue-300">
-              {courseProgress.remainingShots != null
-                ? `${toPersianDigits(courseProgress.remainingShots)} نوبت مانده`
-                : `${toPersianDigits(courseProgress.completedShots)} تزریق`}
-            </strong>
-          </div>
-        ) : (
-          <>
-            <div className="mt-4">
-              <Glp1Journey
-                glp1={S?.glp1}
-                lastShot={lastShot}
-                onSection={jumpTo}
-                onShot={slot => { setPlannedFor(slot); setShowShotDialog(true) }}
-              />
-            </div>
-
-            <div className="mt-4 grid grid-cols-2 gap-2 border-t border-black/5 pt-3 dark:border-white/10">
-              <button
-                type="button"
-                className={PRIMARY}
-                onClick={() => { setEditing(null); setPlannedFor(null); setShowShotDialog(true) }}
-              >
-                <Icon name="plus" size={16} /> ثبت تزریق
-              </button>
-              <Link to="/calories" state={{ openFoodEntry: true }} className={SECONDARY}>
-                <Icon name="utensils" size={16} /> ثبت وعده
-              </Link>
-            </div>
-          </>
+        {courseProgress.remainingShots > 0 && (
+          <span className="shrink-0 text-xs font-semibold text-(--label-2)">
+            {toPersianDigits(courseProgress.remainingShots)} نوبت مانده
+          </span>
+        )}
+        {viewTab === 'today' && (
+          <button type="button" className={`${PRIMARY} mt-1 w-full`} onClick={() => openShot()}>
+            <Icon name="plus" size={16} /> ثبت تزریق
+          </button>
         )}
       </section>
 
@@ -331,52 +305,95 @@ export default function Glp1DetailView() {
 
       <div id="glp1-section" className="scroll-mt-24">
         {viewTab === 'today' && (
-          <Glp1TodayTab
-            overview={overview}
-            date={date}
-            checkInDate={checkInDate}
-            setCheckInDate={setCheckInDate}
-            recordedSymptoms={recordedSymptoms}
-            loggedSlots={loggedSlots}
-            mealLogs={mealLogs}
-            symptomsCount={symptoms.length}
-            onAddWater={addWater}
-            onAddProtein={addProtein}
-            onToggleElectrolyte={toggleElectrolyte}
-            onSaveSymptom={saveSymptom}
-            onQuickShot={() => { setEditing(null); setPlannedFor(null); setShowShotDialog(true) }}
-            onOpenTrends={() => setViewTab('trends')}
-            onOpenSettings={() => setViewTab('settings')}
-          />
+          <>
+            {needsOnboarding && (
+              <Glp1QuestionnaireCard
+                completed={false}
+                onStart={() => setShowOnboardingModal(true)}
+              />
+            )}
+            <details className="card mb-4 px-3 py-2.5">
+              <summary className="cursor-pointer rounded text-sm font-bold focus-visible:outline-2 focus-visible:outline-blue-500">
+                جزئیات زمان‌بندی تزریق
+              </summary>
+              <div className="mt-3">
+                <Glp1Journey
+                  glp1={S?.glp1}
+                  lastShot={lastShot}
+                  nextShot={overview.nextShot}
+                  phase={phaseInfo.phase}
+                />
+              </div>
+            </details>
+            <Glp1TreatmentOverview
+              overview={overview}
+              protocol={S?.glp1?.protocol}
+              weights={S?.bodyweight}
+              unit={S?.unit}
+              date={date}
+              archivedCourses={S?.glp1?.archivedCourses}
+              onEditShot={openShot}
+              onOpenTrends={() => {
+                setViewTab('trends')
+                requestAnimationFrame(() => document.getElementById('glp1-shot-history')?.scrollIntoView?.({ block: 'start' }))
+              }}
+            />
+            <Glp1TodayTab
+              overview={overview}
+              date={date}
+              checkInDate={checkInDate}
+              setCheckInDate={setCheckInDate}
+              recordedSymptoms={recordedSymptoms}
+              loggedSlots={loggedSlots}
+              mealLogs={mealLogs}
+              symptomsCount={symptoms.length}
+              onAddWater={addWater}
+              onAddProtein={addProtein}
+              onToggleElectrolyte={toggleElectrolyte}
+              onSaveSymptom={saveSymptom}
+              onOpenTrends={() => setViewTab('trends')}
+              onOpenSettings={() => setViewTab('settings')}
+            />
+          </>
         )}
 
         {viewTab === 'trends' && (
           <Glp1TrendsTab
             overview={overview}
+            protocol={S?.glp1?.protocol}
             injections={injections}
             symptoms={symptoms}
             weights={S?.bodyweight}
+            archivedCourses={S?.glp1?.archivedCourses}
             unit={S?.unit}
             date={date}
-            onAddShot={() => { setEditing(null); setPlannedFor(null); setShowShotDialog(true) }}
-            onEditShot={shot => { setEditing(shot); setPlannedFor(shot.plannedFor); setShowShotDialog(true) }}
+            onAddShot={() => openShot()}
+            onEditShot={openShot}
             onCopyToast={msg => toast?.(msg)}
           />
         )}
 
         {viewTab === 'settings' && (
-          <Glp1SettingsTab
-            S={S}
-            overview={overview}
-            saveProtocol={saveProtocol}
-            onSaveHydrationGoal={saveHydrationGoal}
-            onResetHydrationGoal={resetHydrationGoal}
-            onSaveProteinGoal={saveProteinGoal}
-            onSaveWeightTargets={saveWeightTargets}
-            onToggleReminder={toggleReminder}
-            onArchiveCourse={archiveCourse}
-            toast={toast}
-          />
+          <div className="flex flex-col gap-4">
+            <Glp1QuestionnaireCard
+              completed={!needsOnboarding}
+              drugLabel={drugLabel}
+              doseMg={dose}
+              onStart={() => setShowOnboardingModal(true)}
+            />
+            <Glp1SettingsTab
+              S={S}
+              overview={overview}
+              saveProtocol={saveProtocol}
+              onAddPersonalDrug={addPersonalDrug}
+              onSaveHydrationGoal={saveHydrationGoal}
+              onResetHydrationGoal={resetHydrationGoal}
+              onSaveProteinGoal={saveProteinGoal}
+              onSaveWeightTargets={saveWeightTargets}
+              onArchiveCourse={archiveCourse}
+              toast={toast}
+            />
+          </div>
         )}
       </div>
 
@@ -402,7 +419,7 @@ export default function Glp1DetailView() {
         icon="cross"
         tone="blue"
         category="زمان‌بندی تزریق، تغذیه و پایش دوره"
-        title="راهنمای همیار بیومتابولیک GLP-1"
+        title="راهنمای همراه درمان GLP-1"
         bannerText="در دورهٔ مصرف GLP-1، نظم در ثبت تزریق‌ها، دریافت پروتئین کافی و آبرسانی منظم کمک می‌کند کاهش وزن با حفظ عضله و کمترین عوارض گوارشی پیش برود."
         pillars={[
           {
@@ -428,6 +445,25 @@ export default function Glp1DetailView() {
           },
         ]}
       />
+
+      <Glp1OnboardingIntroSheet
+        isOpen={showIntroSheet}
+        onClose={() => setIntroDismissed(true)}
+        onStart={() => {
+          setIntroDismissed(true)
+          setShowOnboardingModal(true)
+        }}
+      />
+
+      {showOnboardingModal && (
+        <Glp1OnboardingModal
+          isOpen
+          onClose={() => setShowOnboardingModal(false)}
+          onComplete={handleCompleteOnboarding}
+          userName={userName}
+          initialProtocol={S?.glp1?.protocol}
+        />
+      )}
 
       <ShareCardStudio {...share.studioProps} />
     </div>

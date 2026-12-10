@@ -203,4 +203,57 @@ describe('Day sheet list in a coach week', () => {
     // Wednesday is automatically cleared from s.week
     expect(S.week[3]).toBeUndefined()
   })
+
+  it('marks the weekday default routine and distinguishes completed-this-week rows from active selection', () => {
+    const today = todayISO()
+    const todayWd = new Date(today + 'T12:00:00').getDay()
+    const yesterday = daysFromToday(-1)
+    const doneYesterday = {
+      id: 'w-d1-prev',
+      d: yesterday,
+      start: new Date(yesterday + 'T10:00:00').getTime(),
+      end: new Date(yesterday + 'T11:00:00').getTime(),
+      routineIds: ['d1'],
+      routineId: 'd1',
+      name: 'US W1 D1',
+      entries: [],
+    }
+    setS({
+      queue: null,
+      week: { [todayWd]: ['d2'] },
+      dayPlan: { [today]: 'own' },
+      workouts: [doneYesterday],
+    })
+    dayOverrideSheet(today)
+    const host = renderTop()
+
+    // Weekly default routine carries the Weekly default badge even when overridden
+    const defaultRow = rowOf(host, 'US W1 D2')
+    expect(defaultRow.textContent).toContain('Weekly default')
+    expect(defaultRow.getAttribute('aria-current')).toBeNull()
+
+    // Overridden active routine has aria-current="true"
+    const activeRow = rowOf(host, 'Core')
+    expect(activeRow.getAttribute('aria-current')).toBe('true')
+
+    // Routine completed earlier this week is disabled with Done stamp, not marked aria-current
+    const completedRow = rowOf(host, 'US W1 D1')
+    expect(completedRow.getAttribute('aria-disabled')).toBe('true')
+    expect(completedRow.getAttribute('aria-current')).toBeNull()
+    expect(completedRow.textContent).toContain('Done')
+
+    // Reset row previews what it reverts to
+    const resetRow = rowOf(host, 'Back to weekly plan')
+    expect(resetRow.textContent).toContain('Reverts to: US W1 D2')
+  })
+
+  it('marks Rest as Weekly default when no routine is assigned to that weekday', () => {
+    const tomorrow = daysFromToday(1)
+    setS({ queue: null, week: {}, dayPlan: {} })
+    dayOverrideSheet(tomorrow)
+    const host = renderTop()
+    const restRow = rowOf(host, 'Rest / skip this day')
+    expect(restRow.textContent).toContain('Weekly default')
+    expect(restRow.getAttribute('aria-current')).toBe('true')
+  })
 })

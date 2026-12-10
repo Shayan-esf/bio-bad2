@@ -1,6 +1,5 @@
 import { Link } from 'react-router-dom'
-import { CardOpenButton } from '@shared/ui'
-import CardIcon from '@shared/ui/CardIcon.jsx'
+import { CardHeader } from '@shared/ui'
 import { isoOf, todayISO as localToday, toPersianDigits as fa } from '@shared/lib/i18n/format.js'
 import { getGlp1Schedule } from '@domains/nutrition/lib/glp1/glp1-schedule.js'
 import { calcDailyProteinTarget } from '@domains/nutrition/lib/nutrition/nutrition.js'
@@ -28,21 +27,15 @@ export default function Glp1TodayCard({ S, todayISO = localToday() }) {
         : 'هنوز تزریقی برای این دوره ثبت نشده'
 
   return (
-    <section className="card blue relative mb-4 overflow-hidden p-4" dir="rtl" aria-label="همیار بیومتابولیک GLP-1">
-      <header className="relative flex items-center gap-2.5">
-        <CardIcon name="cross" tone="blue" size="md" />
-        <div className="min-w-0 flex-1">
-          <h3 className="m-0 text-sm font-black text-(--label)">همیار بیومتابولیک <bdi dir="ltr">GLP-1</bdi></h3>
-          <p className="m-0 mt-0.5 text-xs leading-relaxed text-(--label-2)">{subtitle}</p>
-        </div>
-        <CardOpenButton
-          as={Link}
-          to="/glp1"
-          state={{ from: 'today' }}
-          className="shrink-0"
-          label="مشاهده جزئیات همیار"
-        />
-      </header>
+    <section className="card blue relative mb-4 overflow-hidden p-4" dir="rtl" aria-label="همراه درمان GLP-1">
+      <CardHeader
+        title={<>همراه درمان <bdi dir="ltr">GLP-1</bdi></>}
+        subtitle={subtitle}
+        icon="cross"
+        tone="blue"
+        openLabel="مشاهده جزئیات همراه درمان"
+        openButtonProps={{ as: Link, to: '/glp1', state: { from: 'today' } }}
+      />
 
       <div className="relative mt-3 grid grid-cols-2 gap-2.5">
         <NutritionMetricTile label="آب امروز" visual={<WaterGlass3dSvg size={42} fillPct={waterProgress} />}

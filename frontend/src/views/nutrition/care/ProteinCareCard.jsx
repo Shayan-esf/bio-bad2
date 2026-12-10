@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { CardIcon, CardOpenButton } from '@shared/ui'
+import { CardHeader } from '@shared/ui'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import {
   calcDailyProteinTarget,
@@ -24,25 +24,16 @@ export default function ProteinCareCard({ S, todayISO, isFa }) {
       dir={isFa ? 'rtl' : 'ltr'}
       aria-label={isFa ? 'پروتئین و مکمل‌های ورزشی' : 'Protein & Supplements'}
     >
-      <header className="flex items-center justify-between gap-2.5">
-        <CardIcon name="pill" tone="blue" size="md" />
-        <div className="min-w-0 flex-1 text-start">
-          <h3 className="m-0 text-start text-sm font-extrabold text-[var(--label)]">
-            {isFa ? 'پروتئین و مکمل‌های ورزشی' : 'Protein & Supplements'}
-          </h3>
-          <p className="m-0 mt-0.5 truncate text-start text-xs text-[var(--label-2)]">
-            {protein > 0
-              ? (isFa ? `${fmt(pct)}٪ از هدف پروتئین روزانه` : `${pct}% of daily protein goal`)
-              : (isFa ? 'ثبت شیک، وعده پروتئینی، کراتین و ویتامین' : 'Log protein, creatine & daily vitamins')}
-          </p>
-        </div>
-        <CardOpenButton
-          as={Link}
-          to="/nutrition"
-          size="sm"
-          label={isFa ? 'ورود و ثبت' : 'Open'}
-        />
-      </header>
+      <CardHeader
+        title={isFa ? 'پروتئین و مکمل‌ها' : 'Protein & Supplements'}
+        subtitle={protein > 0
+          ? (isFa ? `${fmt(pct)}٪ از هدف روزانه` : `${pct}% of daily goal`)
+          : (isFa ? 'پروتئین، کراتین و ویتامین' : 'Protein, creatine & vitamins')}
+        icon="pill"
+        tone="blue"
+        openLabel={isFa ? 'ورود و ثبت' : 'Open'}
+        openButtonProps={{ as: Link, to: '/nutrition' }}
+      />
 
       <div className="my-3 rounded-2xl bg-blue-500/[0.08] p-3">
         <div className="flex items-baseline justify-between gap-2">

@@ -106,7 +106,7 @@ export default function HeroActions({
       <button
         type="button"
         onClick={handlePrimaryClick}
-        className={`flex h-11 min-w-0 flex-1 cursor-pointer items-center justify-center gap-2 rounded-full border-0 px-5 text-sm font-black transition-all duration-200 active:scale-[0.98] ${
+        className={`flex h-12 min-w-0 flex-1 cursor-pointer items-center justify-center gap-2 rounded-full border-0 px-5 text-sm font-black transition-all duration-200 active:scale-[0.98] ${
           isPrimarySolid
             ? 'bg-[var(--primary-action)] text-[var(--on-primary)] shadow-sm hover:opacity-90'
             : 'bg-[var(--surface-2)] text-[var(--label)] shadow-2xs hover:bg-[var(--surface-3)]'
@@ -122,7 +122,7 @@ export default function HeroActions({
           onClick={handleSecondaryClick}
           aria-label={secondaryLabel}
           title={secondaryLabel}
-          className="grid h-11 w-11 shrink-0 cursor-pointer place-items-center rounded-full border-0 bg-[var(--surface-2)]/90 text-[var(--label)] transition-all duration-150 hover:bg-[var(--surface-3)] active:scale-95 dark:bg-white/[0.06] dark:hover:bg-white/[0.11]"
+          className="grid h-12 w-12 shrink-0 cursor-pointer place-items-center rounded-full border-0 bg-black/[0.06] text-[var(--label)] transition-all duration-150 hover:bg-black/[0.1] active:scale-95 dark:bg-white/[0.07] dark:hover:bg-white/[0.12]"
         >
           <Icon name={secondaryIcon} style={{ fontSize: 17 }} />
         </button>

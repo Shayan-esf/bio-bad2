@@ -16,9 +16,6 @@ export default function ThisWeekStrip({
   doneDays,
   frozenDaySet,
   substitutedDayMap = {},
-  plannedPerWeek = 0,
-  doneThisWeek = 0,
-  weekGoalPct = 0,
   isFa,
   onSelectDay,
 }) {
@@ -43,12 +40,13 @@ export default function ThisWeekStrip({
       const isToday = iso === today
       const isSelected = iso === selectedIso
       const isPast = iso < today
+      const isSubstituted = Boolean(substitutedDayMap?.[iso])
       const isSubstitutedSource = substitutedSourceSet.has(iso)
       const isOverridden = isDayPlanOverridden(S, iso)
-      const isFrozen = Boolean(frozenDaySet?.has?.(iso))
+      const isFrozen = Boolean(frozenDaySet?.has?.(iso)) && !isSubstituted
       const note = dayNoteOf(S, iso)
       const reasonMeta = getRestReasonMeta(note?.tag)
-      const isMissed = isPast && hasPlannedRoutine && !done && !isFrozen && !reasonMeta
+      const isMissed = isPast && hasPlannedRoutine && !done && !isFrozen && !isSubstituted && !reasonMeta
 
       let isOffRoutineDone = false
       if (done) {
@@ -66,6 +64,7 @@ export default function ThisWeekStrip({
         hasPlannedRoutine,
         done,
         isOffRoutineDone,
+        isSubstituted,
         isOverridden,
         isToday,
         isSelected,
@@ -82,36 +81,6 @@ export default function ThisWeekStrip({
 
   return (
     <div className="rounded-[26px] border border-black/[0.06] bg-[var(--surface-1)] px-3 py-3 shadow-xs dark:border-white/[0.08] sm:px-4">
-      {plannedPerWeek > 0 && (
-        <div className="mb-2.5 flex items-center justify-between gap-3 px-1">
-          <span className="text-[11px] font-bold text-[var(--label-2)]">
-            {isFa ? 'این هفته' : t('This week')}
-          </span>
-          <div className="flex items-center gap-2">
-            <div
-              role="progressbar"
-              aria-label={isFa ? 'پیشرفت برنامه هفتگی' : 'Weekly Progress'}
-              aria-valuenow={Math.max(0, Math.min(100, weekGoalPct))}
-              className="h-1.5 w-16 overflow-hidden rounded-full bg-black/[0.07] dark:bg-white/[0.1] sm:w-20"
-            >
-              <div
-                className={`h-full rounded-full transition-[width] duration-500 ease-out motion-reduce:transition-none ${
-                  doneThisWeek >= plannedPerWeek
-                    ? 'bg-emerald-500'
-                    : 'bg-blue-600 dark:bg-blue-500'
-                }`}
-                style={{ width: `${Math.max(0, Math.min(100, weekGoalPct))}%` }}
-              />
-            </div>
-            <span className="text-[11px] font-extrabold tabular-nums text-[var(--label-2)]">
-              {isFa
-                ? `${toPersianDigits(doneThisWeek)} از ${toPersianDigits(plannedPerWeek)} جلسه`
-                : `${doneThisWeek}/${plannedPerWeek}`}
-            </span>
-          </div>
-        </div>
-      )}
-
       {/* 7-day circular strip for the current week */}
       <div className="grid grid-cols-7 gap-1" role="group" aria-label={isFa ? 'روزهای این هفته' : 'Days of this week'}>
         {days.map(day => {

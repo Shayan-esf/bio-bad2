@@ -1,11 +1,20 @@
 import { describe, expect, it } from 'vitest'
-import { getGlp1Schedule } from './glp1-schedule.js'
+import { getGlp1ReminderSlots, getGlp1Schedule } from './glp1-schedule.js'
 import { addGlp1Injection } from './glp1-store.js'
 
 describe('GLP-1 scheduled schedule', () => {
   const protocol = { drugId: 'semaglutide', currentDoseMg: 0.5, scheduleStart: '2026-12-01T10:00' }
   const now = new Date('2026-12-02T12:00')
   const shot = { id: 'existing', drugId: 'semaglutide', doseMg: 0.25, date: new Date('2026-12-02T09:30').toISOString(), plannedFor: '2026-12-01T10:00' }
+
+  it('moves weekly notifications to the selected day and time while preserving injection slots', () => {
+    const state = { protocol: { ...protocol, reminderDay: 6, reminderTime: '09:15' }, injections: [] }
+    expect(getGlp1ReminderSlots(state, now)[0]).toMatchObject({
+      key: '2026-12-08T10:00',
+      date: new Date('2026-12-05T09:15'),
+    })
+    expect(getGlp1Schedule(state, now).next.date).toEqual(new Date('2026-12-08T10:00'))
+  })
 
   it('keeps the prescribed date and dose when recording a late injection', () => {
     const state = { protocol, injections: [] }

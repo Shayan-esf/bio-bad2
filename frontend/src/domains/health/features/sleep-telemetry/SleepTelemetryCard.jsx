@@ -1,5 +1,4 @@
-import { CardOpenButton } from '@shared/ui'
-import CardIcon from '@shared/ui/CardIcon.jsx'
+import { CardHeader } from '@shared/ui'
 import Icon from '@shared/ui/Icon.jsx'
 import { SleepScore3dOrb } from '@domains/today/index.js'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
@@ -61,50 +60,23 @@ export default function SleepTelemetryCard({
       }}
     >
       {/* 1. Header Row */}
-      <div
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          gap: 10,
-          marginBottom: 12,
-        }}
-      >
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
-          <CardIcon name="moon" tone="blue" size="md" />
-          <div style={{ minWidth: 0 }}>
-            <h3
-              style={{
-                margin: 0,
-                fontSize: 15,
-                fontWeight: 800,
-                color: 'var(--label)',
-                letterSpacing: '-0.02em',
-              }}
-            >
-              {isFa ? 'پایش خواب و استیج‌ها' : 'Sleep Telemetry & Stages'}
-            </h3>
-            <div className="muted small" style={{ fontSize: 11.5, marginTop: 2 }}>
-              {isChecking
-                ? (isFa ? `در حال اسکن سنسورهای ${providerName}...` : `Scanning ${providerName} sensors...`)
-                : isAvailable
-                ? (isFa ? `تفکیک دقیق فازهای خواب با سنسور ساعت (${providerName})` : `Wearable sleep stages via ${providerName}`)
-                : !isConnected
-                ? (isFa ? 'هنوز خوابی ثبت نشده است' : 'No sleep recorded yet')
-                : (isFa ? `متصل به ${providerName} · آماده دریافت خواب شبانه` : `Connected to ${providerName} · Awaiting sleep`)}
-            </div>
-          </div>
-        </div>
-
-        {/* Details */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-          <CardOpenButton
-            size="sm"
-            label={isFa ? 'مشاهده جزئیات خواب' : 'View sleep details'}
-            onClick={onClick}
-          />
-        </div>
-      </div>
+      <CardHeader
+        showSubtitle
+        title={isFa ? 'خواب' : 'Sleep'}
+        subtitle={
+          isChecking
+            ? (isFa ? 'در حال همگام‌سازی...' : 'Syncing sensors...')
+            : isAvailable
+              ? (isFa ? `تفکیک فازهای خواب (${providerName})` : `Sleep stages · ${providerName}`)
+              : !isConnected
+                ? (isFa ? 'داده‌ای ثبت نشده' : 'No sleep recorded')
+                : (isFa ? 'آماده دریافت خواب شبانه' : 'Awaiting sleep data')
+        }
+        icon="moon"
+        tone="blue"
+        openLabel={isFa ? 'مشاهده جزئیات خواب' : 'View sleep details'}
+        onOpen={onClick}
+      />
 
       
 

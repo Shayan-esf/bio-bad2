@@ -101,7 +101,7 @@ export default function ChallengesView({ onClose, isSheet = false }) {
       {/* 1. Standard Page Header (Blue theme, clean actions without extra button) */}
       <PageHeader
         title="چالش‌های ورزشی"
-        subtitle="ثبت روزانه، چالش‌های مربی و جدول رتبه‌بندی"
+        subtitle="چالش‌های روزانه و رتبه‌بندی"
         icon="trophy"
         iconColor="blue"
         iconSize="lg"

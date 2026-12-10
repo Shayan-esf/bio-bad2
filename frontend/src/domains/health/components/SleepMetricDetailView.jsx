@@ -780,7 +780,7 @@ export default function SleepMetricDetailView() {
       {/* 1. Standard Page Header */}
       <PageHeader
         title={currentCfg.title}
-        subtitle={isFa ? 'تحلیل جامع و تله‌متری سنسورهای هوشمند' : 'Clinical sensor telemetry & physiology'}
+        subtitle={isFa ? 'تحلیل سنسورهای خواب' : 'Sleep sensor metrics'}
         icon={currentCfg.icon}
         iconColor="purple"
         iconSize="lg"

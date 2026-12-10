@@ -1,4 +1,4 @@
-import { CardOpenButton } from '@shared/ui';
+import { CardHeader } from '@shared/ui'
 import { useMemo } from 'react'
 import { motion } from 'framer-motion'
 import { TEMPLATES, DEFAULT_TEMPLATE_ID } from '../../../workout/lib/progression/structuralBalanceTemplates.js'
@@ -7,7 +7,6 @@ import { EXIDX } from '../../../exercises/lib/exercises.js'
 import { tappable } from '@shared/hooks/use-sheet-keyboard.js'
 import { t, getLang, baseLang } from '@shared/lib/i18n/i18n.js'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
-import CardIcon from '@shared/ui/CardIcon.jsx'
 import Icon from '@shared/ui/Icon.jsx'
 
 export default function StructuralBalanceCard({ S, nav }) {
@@ -122,21 +121,15 @@ export default function StructuralBalanceCard({ S, nav }) {
       onMouseDown={e => { e.currentTarget.style.transform = 'scale(0.99)' }}
       onMouseUp={e => { e.currentTarget.style.transform = 'scale(1)' }}
     >
-      {/* 1. Header Row matching Today & Spec cards */}
-      <div className="card-spec-header">
-        <div className="card-spec-header-right">
-          <CardIcon name="gauge" tone="blue" size="md" />
-          <div style={{ minWidth: 0 }}>
-            <h2 className="card-spec-title" style={{ margin: 0 }}>
-              {isFa ? 'تعادل ساختاری عضلات' : t('Structural balance')}
-            </h2>
-            <div className="card-spec-sub">
-              {isFa ? 'ارزیابی توازن قدرت و هارمونی لیفت‌های اصلی' : t('See which lift is holding back the rest.')}
-            </div>
-          </div>
-        </div>
-        <CardOpenButton label={t("Open")} onClick={() => nav("/structural-balance")} />
-      </div>
+      {/* 1. Header Row */}
+      <CardHeader
+        title={isFa ? 'تعادل ساختاری' : t('Structural balance')}
+        subtitle={isFa ? 'توازن قدرت لیفت‌های اصلی' : t('Lift balance overview')}
+        icon="gauge"
+        tone="blue"
+        openLabel={t('Open')}
+        onOpen={() => nav('/structural-balance')}
+      />
 
       {/* 2. Hero Score Metric & Badge Row */}
       <div className="card-spec-metric-row">

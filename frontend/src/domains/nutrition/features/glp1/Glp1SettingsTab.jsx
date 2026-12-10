@@ -4,12 +4,15 @@ import PersianDateField from '@shared/ui/pickers/PersianDateField.jsx'
 import CardIcon from '@shared/ui/CardIcon.jsx'
 import Icon from '@shared/ui/Icon.jsx'
 import { toPersianDigits as fa } from '@shared/lib/i18n/format.js'
-import { MOBILE, ensureNotifyPermission } from '@app/lib/mobile.js'
+import { useUI } from '@store/ui/useUI.js'
+import Glp1ReminderSheet, { REMINDER_DAYS } from './Glp1ReminderSheet.jsx'
 import { addonsInGroup } from '@domains/addons/lib/addons-data.js'
 import { GLP1_DRUGS, INJECTION_SITES, calculateGlp1ProteinTarget } from '../../lib/glp1/glp1-model.js'
+import { GLP1_ONBOARDING_DRUGS } from '../../lib/glp1/glp1-onboarding.js'
 import { glp1SlotDate } from '../../lib/glp1/glp1-schedule.js'
 
 const RELATED_ADDONS = addonsInGroup('nutrition').filter(addon => addon.id !== 'glp1_companion')
+const RECEIVED_DRUGS = GLP1_ONBOARDING_DRUGS.filter(drug => drug.id !== 'other')
 const COURSE_WEEK_PRESETS = [4, 8, 12, 16, 24]
 const PEN_DOSE_PRESETS = [4, 6, 8, 15]
 const PANEL = 'card flex flex-col gap-3 p-4 sm:p-5'
@@ -26,15 +29,40 @@ const formatDate = value => {
     : ''
 }
 
+function CollapsibleChoiceRow({ label, valueLabel, open, onToggle, children }) {
+  return (
+    <div className="min-w-0">
+      <button
+        type="button"
+        aria-expanded={open}
+        onClick={onToggle}
+        className="flex min-h-11 w-full cursor-pointer items-center justify-between gap-2 rounded-xl bg-(--surface-2) px-3 py-2 text-xs font-bold text-(--label) transition-colors hover:bg-(--surface-3) focus-visible:outline-2 focus-visible:outline-blue-500"
+      >
+        <span className="text-(--label-2)">{label}</span>
+        <span className="flex items-center gap-1.5 font-black text-(--label)">
+          <span>{valueLabel}</span>
+          <Icon
+            name="chevronDown"
+            size={16}
+            aria-hidden="true"
+            className={`shrink-0 text-(--label-2) transition-transform ${open ? 'rotate-180' : ''}`}
+          />
+        </span>
+      </button>
+      {open && <div className="mt-2.5">{children}</div>}
+    </div>
+  )
+}
+
 export default function Glp1SettingsTab({
   S,
   overview,
   saveProtocol,
+  onAddPersonalDrug,
   onSaveHydrationGoal,
   onResetHydrationGoal,
   onSaveProteinGoal,
   onSaveWeightTargets,
-  onToggleReminder,
   onArchiveCourse,
   toast,
 }) {
@@ -43,6 +71,9 @@ export default function Glp1SettingsTab({
   const { activeDrug, dose, hydration, proteinTarget, lastWeight, courseProgress, penStock, titration, fiber, weeklyStrength } = overview
 
   const [customDrugName, setCustomDrugName] = useState(protocol.customDrugName || '')
+  const [receivedDrugName, setReceivedDrugName] = useState(null)
+  const savedReceivedDrugName = protocol.receivedDrugName || courseProgress.displayDrugName
+  const displayedDrugName = receivedDrugName ?? savedReceivedDrugName
   const [courseTitle, setCourseTitle] = useState(protocol.courseTitle || '')
   const [courseStartDate, setCourseStartDate] = useState(protocol.courseStartDate || '')
   const [prescriberNote, setPrescriberNote] = useState(protocol.prescriberNote || '')
@@ -61,7 +92,23 @@ export default function Glp1SettingsTab({
   const [customDoseInput, setCustomDoseInput] = useState(protocol.currentDoseMg ? String(protocol.currentDoseMg) : '')
   const [customTargetDoseInput, setCustomTargetDoseInput] = useState(protocol.targetDoseMg ? String(protocol.targetDoseMg) : '')
   const [confirmArchive, setConfirmArchive] = useState(false)
+  const [editingMedication, setEditingMedication] = useState(false)
+  const [openField, setOpenField] = useState(null)
+  const toggleField = key => setOpenField(prev => (prev === key ? null : key))
   const isCustomDrug = activeDrug.id === 'custom'
+  const weeklyReminder = activeDrug.frequencyHours === 168
+  const reminderStart = glp1SlotDate(protocol.scheduleStart)
+  const reminderTime = protocol.reminderTime || protocol.scheduleStart?.slice(11)
+  const reminderDay = weeklyReminder && reminderStart
+    ? REMINDER_DAYS[protocol.reminderTime ? protocol.reminderDay ?? reminderStart.getDay() : reminderStart.getDay()]
+    : null
+  const reminderSummary = protocol.reminderEnabled && reminderStart
+    ? [reminderDay, fa(reminderTime)].filter(Boolean).join(' · ')
+    : 'خاموش'
+  const hasCourse = Boolean(
+    protocol.scheduleStart || protocol.courseStartDate || protocol.courseTitle ||
+    protocol.currentDoseMg || protocol.courseWeeks || S?.glp1?.injections?.length
+  )
 
   const preferredSites = Array.isArray(protocol.preferredSites) && protocol.preferredSites.length > 0
     ? protocol.preferredSites
@@ -82,19 +129,6 @@ export default function Glp1SettingsTab({
     saveProtocol({ preferredSites: nextSites })
   }
 
-  const handleReminderToggle = async () => {
-    const nextEnabled = !protocol.reminderEnabled
-    if (!protocol.scheduleStart) {
-      toast?.('ابتدا تاریخ و ساعت شروع برنامه تزریق را ذخیره کنید')
-      return
-    }
-    if (nextEnabled && (!MOBILE || !await ensureNotifyPermission())) {
-      toast?.('یادآور نوبت به مجوز اعلان در نسخهٔ اندروید نیاز دارد')
-      return
-    }
-    onToggleReminder(nextEnabled)
-  }
-
   const saveCourseWeeks = weeksValue => {
     const parsed = Math.round(Number(weeksValue))
     if (!Number.isFinite(parsed) || parsed < 1 || parsed > 104) return
@@ -105,11 +139,69 @@ export default function Glp1SettingsTab({
   const saveCourseRecord = event => {
     event.preventDefault()
     saveProtocol({
-      customDrugName: customDrugName.trim(),
+      ...(receivedDrugName === null ? {} : { receivedDrugName }),
       courseTitle: courseTitle.trim(),
       courseStartDate: courseStartDate || null,
       prescriberNote: prescriberNote.trim(),
     })
+    setReceivedDrugName(null)
+  }
+
+  const openReceivedDrugPicker = () => {
+    const personalDrugs = Array.isArray(S?.glp1?.personalDrugNames) ? S.glp1.personalDrugNames : []
+    const options = [
+      ...RECEIVED_DRUGS,
+      ...[...new Set([...personalDrugs, savedReceivedDrugName])]
+        .filter(name => name && !RECEIVED_DRUGS.some(drug => drug.label === name))
+        .map(name => ({ id: `personal:${name}`, label: name, subtitle: 'داروی شخصی' })),
+    ]
+
+    useUI.getState().openSheet(close => (
+      <div dir="rtl" className="flex max-h-[60dvh] flex-col gap-3 p-4">
+        <h2 className="m-0 shrink-0 text-base font-black">انتخاب داروی دریافتی</h2>
+        <div className="min-h-0 space-y-2 overflow-y-auto overscroll-contain" data-nodrag="">
+          {options.map(drug => (
+            <button
+              key={drug.id}
+              type="button"
+              aria-pressed={drug.label === displayedDrugName}
+              className={choice(drug.label === displayedDrugName) + ' w-full justify-between! text-start'}
+              onClick={() => {
+                setReceivedDrugName(drug.label)
+                close()
+              }}
+            >
+              <span className="flex flex-col gap-0.5">
+                <span className="text-sm">{drug.label}</span>
+                <span className="text-xs font-medium text-(--label-2)">{drug.subtitle}</span>
+              </span>
+              {drug.label === displayedDrugName && <Icon name="check" size={16} aria-hidden="true" />}
+            </button>
+          ))}
+        </div>
+        <details className="shrink-0 rounded-xl bg-(--surface-2) p-2.5">
+          <summary className="cursor-pointer rounded text-sm font-bold text-blue-700 dark:text-blue-300">
+            افزودن داروی دیگر
+          </summary>
+          <form
+            className="mt-2 flex gap-2"
+            onSubmit={event => {
+              event.preventDefault()
+              const name = new FormData(event.currentTarget).get('drugName')?.trim()
+              if (!name) return
+              const existing = options.find(drug => drug.label.toLocaleLowerCase('fa') === name.toLocaleLowerCase('fa'))
+              if (!existing || !RECEIVED_DRUGS.includes(existing)) onAddPersonalDrug(existing?.label || name)
+              setReceivedDrugName(existing?.label || name)
+              close()
+            }}
+          >
+            <input name="drugName" required maxLength={80} aria-label="نام داروی شخصی"
+              placeholder="نام دارو" className={INPUT + ' mt-0! min-w-0 flex-1'} />
+            <button type="submit" className={PRIMARY + ' shrink-0'}>افزودن</button>
+          </form>
+        </details>
+      </div>
+    ))
   }
 
   const addTitrationStep = event => {
@@ -126,6 +218,21 @@ export default function Glp1SettingsTab({
 
   const removeTitrationStep = startWeek => {
     saveProtocol({ titrationPlan: titration.plan.filter(item => Number(item.startWeek) !== startWeek) })
+  }
+
+  const endCourse = () => {
+    onArchiveCourse()
+    setConfirmArchive(false)
+    setEditingMedication(false)
+    setCustomDrugName('')
+    setReceivedDrugName(null)
+    setCourseTitle('')
+    setCourseStartDate('')
+    setPrescriberNote('')
+    setScheduleStart('')
+    setCustomWeeks('')
+    setCustomDoseInput('')
+    setCustomTargetDoseInput('')
   }
 
   return (
@@ -145,7 +252,7 @@ export default function Glp1SettingsTab({
         <div className="rounded-2xl bg-blue-500/[0.08] p-3">
           <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
             <span className="font-black text-blue-800 dark:text-blue-200">
-              {courseProgress.courseTitle || 'پرونده فعال'}: {courseProgress.displayDrugName}
+              {courseProgress.courseTitle || 'پرونده فعال'}: {savedReceivedDrugName}
             </span>
             <span className="font-bold text-blue-700 dark:text-blue-300">
               {courseProgress.remainingShots != null
@@ -172,17 +279,19 @@ export default function Glp1SettingsTab({
         </div>
 
         <form className="flex flex-col gap-3" onSubmit={saveCourseRecord}>
-          <label className="block text-xs font-bold text-(--label-2)">
-            نام داروی دریافتی در پرونده (برند یا قلم دارو)
-            <input
-              type="text"
-              maxLength={80}
-              placeholder={`مثلاً: ${activeDrug.brandFa.split(' / ')[0]} قلم آبی`}
-              value={customDrugName}
-              onChange={event => setCustomDrugName(event.target.value)}
-              className={INPUT}
-            />
-          </label>
+          <div className="text-xs font-bold text-(--label-2)">
+            <span id="glp1-received-drug-label">نام داروی دریافتی در پرونده</span>
+            <button
+              type="button"
+              aria-haspopup="dialog"
+              aria-labelledby="glp1-received-drug-label glp1-received-drug-value"
+              onClick={openReceivedDrugPicker}
+              className={SECONDARY + ' mt-1.5 w-full justify-between! text-start'}
+            >
+              <span id="glp1-received-drug-value">{displayedDrugName}</span>
+              <Icon name="chevronDown" size={16} aria-hidden="true" />
+            </button>
+          </div>
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <label className="block text-xs font-bold text-(--label-2)">
@@ -197,14 +306,35 @@ export default function Glp1SettingsTab({
               />
             </label>
 
-            <label className="block text-xs font-bold text-(--label-2)">
-              تاریخ شروع دوره
-              <PersianDateField
-                value={courseStartDate}
-                onChange={event => setCourseStartDate(event.target.value)}
-                className={SECONDARY + ' mt-1.5 block w-full'}
-              />
+            <label dir="rtl" className="flex min-w-0 items-center justify-between gap-3 text-xs font-bold text-(--label-2) sm:col-span-2">
+              <span className="shrink-0">تاریخ شروع دوره</span>
+              <span className="shrink-0">
+                <PersianDateField
+                  value={courseStartDate}
+                  onChange={event => setCourseStartDate(event.target.value)}
+                  aria-label="انتخاب تاریخ شمسی"
+                  className={SECONDARY}
+                />
+              </span>
             </label>
+
+            <button
+              type="button"
+              aria-haspopup="dialog"
+              onClick={() => useUI.getState().openSheet(close => (
+                <Glp1ReminderSheet protocol={protocol} weekly={weeklyReminder} onSave={saveProtocol} close={close} />
+              ))}
+              className="flex min-h-11 w-full cursor-pointer items-center justify-between gap-3 rounded-xl bg-(--surface-2) px-3 py-2 text-xs font-bold text-(--label-2) transition-colors hover:bg-(--surface-3) focus-visible:outline-2 focus-visible:outline-blue-500 sm:col-span-2"
+            >
+              <span className="flex items-center gap-2 text-(--label)">
+                <Icon name="bell" size={16} className="shrink-0 text-blue-700 dark:text-blue-300" />
+                <span>یادآوری دارو</span>
+              </span>
+              <span className="flex items-center gap-1.5 font-black text-(--label)">
+                <span>{reminderSummary}</span>
+                <Icon name="chevronLeft" size={15} className="shrink-0 text-(--label-2)" />
+              </span>
+            </button>
           </div>
 
           <label className="block text-xs font-bold text-(--label-2)">
@@ -242,8 +372,12 @@ export default function Glp1SettingsTab({
           )}
         </header>
 
-        <fieldset className="min-w-0">
-          <legend className="mb-2 text-xs font-bold text-(--label-2)">تعداد کل دوزهای هر قلم</legend>
+        <CollapsibleChoiceRow
+          label="تعداد کل دوزهای هر قلم"
+          valueLabel={penStock.total != null ? `${fa(penStock.total)} دوز` : 'انتخاب نشده'}
+          open={openField === 'penTotal'}
+          onToggle={() => toggleField('penTotal')}
+        >
           <div className="grid grid-cols-4 gap-1.5">
             {PEN_DOSE_PRESETS.map(doses => (
               <button
@@ -251,13 +385,16 @@ export default function Glp1SettingsTab({
                 type="button"
                 className={choice(penStock.total === doses)}
                 aria-pressed={penStock.total === doses}
-                onClick={() => saveProtocol({ penDosesTotal: doses, penDosesRemaining: doses })}
+                onClick={() => {
+                  saveProtocol({ penDosesTotal: doses, penDosesRemaining: doses })
+                  setOpenField(null)
+                }}
               >
                 {fa(doses)} دوز
               </button>
             ))}
           </div>
-        </fieldset>
+        </CollapsibleChoiceRow>
 
         {penStock.total != null && (
           <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-blue-500/[0.06] p-3">
@@ -295,269 +432,281 @@ export default function Glp1SettingsTab({
 
       {/* 3. Medication & Dose + Titration Schedule */}
       <section className={PANEL} aria-label="دارو و دوز مصرفی">
-        <header className="flex items-start gap-2.5">
+        <h3 className="m-0 text-sm font-black text-(--label)">دارو و دوز مصرفی</h3>
+        <button
+          type="button"
+          className="flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-xl bg-(--surface-2) px-3 py-2 text-start hover:bg-(--surface-3) focus-visible:outline-2 focus-visible:outline-blue-500"
+          aria-expanded={editingMedication}
+          aria-controls="glp1-medication-editor"
+          onClick={() => {
+            setEditingMedication(open => !open)
+          }}
+        >
           <CardIcon name="cross" tone="blue" size="sm" />
-          <div className="min-w-0">
-            <h3 className="m-0 text-sm font-black text-(--label)">نوع دارو، دوز و تیتراسیون</h3>
-            <p className="m-0 mt-0.5 text-[11px] text-(--label-2)">انتخاب دارو، دوز و برنامه افزایش دوز</p>
-          </div>
-        </header>
+          <span className="min-w-0 flex-1">
+            <span className="block text-sm font-black text-(--label)">{courseProgress.displayDrugName}</span>
+            {dose > 0 && <span className="mt-0.5 block text-xs text-(--label-2)">{fa(dose)} میلی‌گرم</span>}
+          </span>
+          <Icon name="chevronDown" size={18} aria-hidden="true"
+            className={`shrink-0 text-(--label-2) transition-transform ${editingMedication ? 'rotate-180' : ''}`} />
+        </button>
 
-        <fieldset className="min-w-0">
-          <legend className="mb-2 text-xs font-bold text-(--label-2)">داروی مصرفی</legend>
-          <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-4">
-            {Object.values(GLP1_DRUGS).map(drug => (
-              <button
-                key={drug.id}
-                type="button"
-                className={choice(activeDrug.id === drug.id)}
-                aria-pressed={activeDrug.id === drug.id}
-                onClick={() => {
-                  if (drug.id === activeDrug.id) return
+        <div id="glp1-medication-editor" hidden={!editingMedication}>
+          <div className="flex min-w-0 flex-col gap-3 border-t border-(--sep) pt-3">
+            {isCustomDrug && protocol.drugPresetId === 'other' ? (
+              <form
+                className="flex flex-col gap-3 rounded-2xl bg-blue-500/[0.06] p-3"
+                onSubmit={event => {
+                  event.preventDefault()
+                  const name = customDrugName.trim()
+                  if (!name) return
+                  const parsedDose = Number(customDoseInput)
+                  const parsedTarget = Number(customTargetDoseInput)
+                  const days = customFreqType === 'daily' ? 1 : Math.max(1, Math.round(Number(customFreqDays) || 7))
                   saveProtocol({
-                    drugId: drug.id,
-                    brandName: drug.brandName,
-                    currentDoseMg: null,
-                    targetDoseMg: null,
-                    scheduleStart: null,
-                    reminderEnabled: false,
+                    drugId: 'custom',
+                    customDrugName: name,
+                    brandName: name,
+                    customFrequencyType: customFreqType,
+                    customFrequencyDays: days,
+                    currentDoseMg: Number.isFinite(parsedDose) && parsedDose > 0 ? parsedDose : null,
+                    targetDoseMg: Number.isFinite(parsedTarget) && parsedTarget > 0 ? parsedTarget : null,
                   })
-                  setScheduleStart('')
-                  setStepDose(String(drug.dosesMg[1] || drug.dosesMg[0]))
                 }}
               >
-                <span className="flex flex-col items-center leading-tight">
-                  <span>{drug.brandFa.split(' / ')[0]}</span>
-                  <span className="mt-0.5 text-[10px] font-medium opacity-75">{drug.type === 'weekly' ? 'هفتگی' : 'روزانه'}</span>
-                </span>
-              </button>
-            ))}
+                <div className="text-xs font-extrabold text-blue-800 dark:text-blue-200">مشخصات داروی سفارشی</div>
+                <label className="block text-xs font-bold text-(--label-2)">
+                  نام دارو
+                  <input
+                    type="text"
+                    maxLength={80}
+                    required
+                    placeholder="مثلاً: اسپارتینا"
+                    value={customDrugName}
+                    onChange={event => setCustomDrugName(event.target.value)}
+                    className="mt-1.5 block min-h-11 w-full rounded-xl border border-(--sep) bg-(--surface-card) px-3 text-xs font-bold text-(--label)"
+                  />
+                </label>
+
+                <div className="grid grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    aria-pressed={customFreqType === 'weekly'}
+                    onClick={() => { setCustomFreqType('weekly'); if (!Number(customFreqDays) || Number(customFreqDays) < 2) setCustomFreqDays('7') }}
+                    className={choice(customFreqType === 'weekly')}
+                  >
+                    هفتگی / چندروزه
+                  </button>
+                  <button
+                    type="button"
+                    aria-pressed={customFreqType === 'daily'}
+                    onClick={() => { setCustomFreqType('daily'); setCustomFreqDays('1') }}
+                    className={choice(customFreqType === 'daily')}
+                  >
+                    روزانه
+                  </button>
+                </div>
+
+                {customFreqType === 'weekly' && (
+                  <label className="block text-xs font-bold text-(--label-2)">
+                    فاصله بین هر تزریق (روز)
+                    <input
+                      type="number"
+                      min={2}
+                      max={30}
+                      inputMode="numeric"
+                      value={customFreqDays}
+                      onChange={event => setCustomFreqDays(event.target.value)}
+                      className="mt-1.5 block min-h-11 w-full rounded-xl border border-(--sep) bg-(--surface-card) px-3 text-xs font-bold text-(--label)"
+                    />
+                  </label>
+                )}
+
+                <div className="grid grid-cols-2 gap-2">
+                  <label className="block text-xs font-bold text-(--label-2)">
+                    دوز فعلی (میلی‌گرم)
+                    <input
+                      type="number"
+                      min={0.05}
+                      max={50}
+                      step="any"
+                      inputMode="decimal"
+                      placeholder="مثلاً ۲.۵"
+                      value={customDoseInput}
+                      onChange={event => setCustomDoseInput(event.target.value)}
+                      className="mt-1.5 block min-h-11 w-full rounded-xl border border-(--sep) bg-(--surface-card) px-3 text-xs font-bold text-(--label)"
+                    />
+                  </label>
+                  <label className="block text-xs font-bold text-(--label-2)">
+                    دوز هدف (اختیاری)
+                    <input
+                      type="number"
+                      min={0.05}
+                      max={50}
+                      step="any"
+                      inputMode="decimal"
+                      placeholder="مثلاً ۵"
+                      value={customTargetDoseInput}
+                      onChange={event => setCustomTargetDoseInput(event.target.value)}
+                      className="mt-1.5 block min-h-11 w-full rounded-xl border border-(--sep) bg-(--surface-card) px-3 text-xs font-bold text-(--label)"
+                    />
+                  </label>
+                </div>
+
+                <button type="submit" className={PRIMARY} disabled={!customDrugName.trim()}>
+                  ذخیره مشخصات دارو
+                </button>
+              </form>
+            ) : (
+              <>
+                <CollapsibleChoiceRow
+                  label={`دوز فعلی (${activeDrug.unit})`}
+                  valueLabel={dose > 0 ? `${fa(dose)} میلی‌گرم` : 'انتخاب نشده'}
+                  open={openField === 'currentDose'}
+                  onToggle={() => toggleField('currentDose')}
+                >
+                  <fieldset className="min-w-0">
+                    <legend className="sr-only">دوز فعلی ({activeDrug.unit})</legend>
+                    <div className="flex flex-wrap gap-2">
+                      {activeDrug.dosesMg.map(value => (
+                        <button
+                          key={value}
+                          type="button"
+                          className={choice(dose === value)}
+                          aria-pressed={dose === value}
+                          onClick={() => {
+                            saveProtocol({ currentDoseMg: value })
+                            setOpenField(null)
+                          }}
+                        >
+                          {fa(value)} میلی‌گرم
+                        </button>
+                      ))}
+                    </div>
+                  </fieldset>
+                </CollapsibleChoiceRow>
+
+                <div className="border-t border-(--sep) pt-3">
+                  <CollapsibleChoiceRow
+                    label="دوز هدف دوره (اختیاری)"
+                    valueLabel={Number(protocol.targetDoseMg) > 0 ? `${fa(protocol.targetDoseMg)} میلی‌گرم` : 'تنظیم نشده'}
+                    open={openField === 'targetDose'}
+                    onToggle={() => toggleField('targetDose')}
+                  >
+                    <fieldset className="min-w-0">
+                      <legend className="sr-only">دوز هدف دوره (اختیاری)</legend>
+                      <div className="flex flex-wrap gap-2">
+                        {activeDrug.dosesMg.map(value => (
+                          <button
+                            key={value}
+                            type="button"
+                            className={choice(Number(protocol.targetDoseMg) === value)}
+                            aria-pressed={Number(protocol.targetDoseMg) === value}
+                            onClick={() => {
+                              saveProtocol({ targetDoseMg: Number(protocol.targetDoseMg) === value ? null : value })
+                              setOpenField(null)
+                            }}
+                          >
+                            {fa(value)} میلی‌گرم
+                          </button>
+                        ))}
+                      </div>
+                    </fieldset>
+                  </CollapsibleChoiceRow>
+                </div>
+              </>
+            )}
+
+            {/* Titration Schedule */}
+            <div className="border-t border-(--sep) pt-3">
+              <div className="mb-2 text-xs font-extrabold text-(--label)">برنامه تیتراسیون (پله‌های ارتقای دوز)</div>
+              {titration.plan.length > 0 && (
+                <ul className="m-0 mb-2.5 list-none space-y-1.5 p-0">
+                  {titration.plan.map(step => (
+                    <li key={step.startWeek} className="flex items-center justify-between gap-2 rounded-xl bg-blue-500/[0.07] px-3 py-2 text-xs">
+                      <span className="font-bold text-(--label)">
+                        از هفته {fa(step.startWeek)} · <strong className="text-blue-700 dark:text-blue-300">{fa(step.doseMg)} میلی‌گرم</strong>
+                      </span>
+                      <button
+                        type="button"
+                        aria-label={`حذف پله هفته ${fa(step.startWeek)}`}
+                        onClick={() => removeTitrationStep(step.startWeek)}
+                        className="rounded-lg px-2 py-1 text-[11px] font-bold text-(--label-2) hover:bg-blue-500/15"
+                      >
+                        حذف
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              <form onSubmit={addTitrationStep} className="grid grid-cols-3 gap-2">
+                <input
+                  type="number"
+                  min={1}
+                  max={104}
+                  inputMode="numeric"
+                  aria-label="شماره هفته شروع دوز"
+                  placeholder="از هفته..."
+                  value={stepWeek}
+                  onChange={event => setStepWeek(event.target.value)}
+                  className="min-h-11 rounded-xl border border-(--sep) bg-(--surface-2) px-2.5 text-xs font-bold text-(--label)"
+                />
+                {isCustomDrug ? (
+                  <input
+                    type="number"
+                    min={0.05}
+                    max={50}
+                    step="any"
+                    inputMode="decimal"
+                    aria-label="دوز پله تیتراسیون"
+                    placeholder="دوز (mg)"
+                    value={stepDose}
+                    onChange={event => setStepDose(event.target.value)}
+                    className="min-h-11 rounded-xl border border-(--sep) bg-(--surface-2) px-2.5 text-xs font-bold text-(--label)"
+                  />
+                ) : (
+                  <select
+                    aria-label="دوز پله تیتراسیون"
+                    value={stepDose}
+                    onChange={event => setStepDose(event.target.value)}
+                    className="min-h-11 rounded-xl border border-(--sep) bg-(--surface-2) px-2 text-xs font-bold text-(--label)"
+                  >
+                    {activeDrug.dosesMg.map(val => (
+                      <option key={val} value={val}>{fa(val)} میلی‌گرم</option>
+                    ))}
+                  </select>
+                )}
+                <button type="submit" className={SECONDARY}>افزودن پله</button>
+              </form>
+            </div>
+          </div>
+        </div>
+
+        {hasCourse && <div className="border-t border-(--sep) pt-3">
+          {confirmArchive ? (
+            <div className="rounded-xl bg-(--surface-2) p-3">
+              <p className="m-0 text-xs text-(--label)">
+                با قطع دوره در بیوپاد، سوابق آن آرشیو و برنامه و یادآور تزریق پاک می‌شوند.
+              </p>
+              <div className="mt-2.5 flex flex-wrap gap-2">
+                <button type="button" className={`${ACTION} bg-red-700 text-white hover:bg-red-800`} onClick={endCourse}>
+                  تأیید قطع دوره
+                </button>
+                <button type="button" className={SECONDARY} onClick={() => setConfirmArchive(false)}>
+                  انصراف
+                </button>
+              </div>
+            </div>
+          ) : (
             <button
               type="button"
-              className={choice(isCustomDrug)}
-              aria-pressed={isCustomDrug}
-              onClick={() => {
-                if (isCustomDrug) return
-                saveProtocol({
-                  drugId: 'custom',
-                  brandName: customDrugName.trim() || 'داروی سفارشی',
-                  customFrequencyType: customFreqType,
-                  customFrequencyDays: customFreqType === 'daily' ? 1 : (Number(customFreqDays) || 7),
-                })
-              }}
+              className={`${ACTION} w-full bg-red-500/10 text-red-700 hover:bg-red-500/15 dark:text-red-300`}
+              onClick={() => setConfirmArchive(true)}
             >
-              <span className="flex flex-col items-center leading-tight">
-                <span>داروی دیگر</span>
-                <span className="mt-0.5 text-[10px] font-medium opacity-75">مثل اسپارتینا</span>
-              </span>
+              قطع دوره
             </button>
-          </div>
-        </fieldset>
-
-        {isCustomDrug ? (
-          <form
-            className="flex flex-col gap-3 rounded-2xl bg-blue-500/[0.06] p-3"
-            onSubmit={event => {
-              event.preventDefault()
-              const name = customDrugName.trim()
-              if (!name) return
-              const parsedDose = Number(customDoseInput)
-              const parsedTarget = Number(customTargetDoseInput)
-              const days = customFreqType === 'daily' ? 1 : Math.max(1, Math.round(Number(customFreqDays) || 7))
-              saveProtocol({
-                drugId: 'custom',
-                customDrugName: name,
-                brandName: name,
-                customFrequencyType: customFreqType,
-                customFrequencyDays: days,
-                currentDoseMg: Number.isFinite(parsedDose) && parsedDose > 0 ? parsedDose : null,
-                targetDoseMg: Number.isFinite(parsedTarget) && parsedTarget > 0 ? parsedTarget : null,
-              })
-            }}
-          >
-            <div className="text-xs font-extrabold text-blue-800 dark:text-blue-200">مشخصات داروی سفارشی</div>
-            <label className="block text-xs font-bold text-(--label-2)">
-              نام دارو
-              <input
-                type="text"
-                maxLength={80}
-                required
-                placeholder="مثلاً: اسپارتینا"
-                value={customDrugName}
-                onChange={event => setCustomDrugName(event.target.value)}
-                className="mt-1.5 block min-h-11 w-full rounded-xl border border-(--sep) bg-(--surface-card) px-3 text-xs font-bold text-(--label)"
-              />
-            </label>
-
-            <div className="grid grid-cols-2 gap-2">
-              <button
-                type="button"
-                aria-pressed={customFreqType === 'weekly'}
-                onClick={() => { setCustomFreqType('weekly'); if (!Number(customFreqDays) || Number(customFreqDays) < 2) setCustomFreqDays('7') }}
-                className={choice(customFreqType === 'weekly')}
-              >
-                هفتگی / چندروزه
-              </button>
-              <button
-                type="button"
-                aria-pressed={customFreqType === 'daily'}
-                onClick={() => { setCustomFreqType('daily'); setCustomFreqDays('1') }}
-                className={choice(customFreqType === 'daily')}
-              >
-                روزانه
-              </button>
-            </div>
-
-            {customFreqType === 'weekly' && (
-              <label className="block text-xs font-bold text-(--label-2)">
-                فاصله بین هر تزریق (روز)
-                <input
-                  type="number"
-                  min={2}
-                  max={30}
-                  inputMode="numeric"
-                  value={customFreqDays}
-                  onChange={event => setCustomFreqDays(event.target.value)}
-                  className="mt-1.5 block min-h-11 w-full rounded-xl border border-(--sep) bg-(--surface-card) px-3 text-xs font-bold text-(--label)"
-                />
-              </label>
-            )}
-
-            <div className="grid grid-cols-2 gap-2">
-              <label className="block text-xs font-bold text-(--label-2)">
-                دوز فعلی (میلی‌گرم)
-                <input
-                  type="number"
-                  min={0.05}
-                  max={50}
-                  step="any"
-                  inputMode="decimal"
-                  placeholder="مثلاً ۲.۵"
-                  value={customDoseInput}
-                  onChange={event => setCustomDoseInput(event.target.value)}
-                  className="mt-1.5 block min-h-11 w-full rounded-xl border border-(--sep) bg-(--surface-card) px-3 text-xs font-bold text-(--label)"
-                />
-              </label>
-              <label className="block text-xs font-bold text-(--label-2)">
-                دوز هدف (اختیاری)
-                <input
-                  type="number"
-                  min={0.05}
-                  max={50}
-                  step="any"
-                  inputMode="decimal"
-                  placeholder="مثلاً ۵"
-                  value={customTargetDoseInput}
-                  onChange={event => setCustomTargetDoseInput(event.target.value)}
-                  className="mt-1.5 block min-h-11 w-full rounded-xl border border-(--sep) bg-(--surface-card) px-3 text-xs font-bold text-(--label)"
-                />
-              </label>
-            </div>
-
-            <button type="submit" className={PRIMARY} disabled={!customDrugName.trim()}>
-              ذخیره مشخصات دارو
-            </button>
-          </form>
-        ) : (
-          <>
-            <fieldset className="min-w-0">
-              <legend className="mb-2 text-xs font-bold text-(--label-2)">دوز فعلی ({activeDrug.unit})</legend>
-              <div className="flex flex-wrap gap-2">
-                {activeDrug.dosesMg.map(value => (
-                  <button
-                    key={value}
-                    type="button"
-                    className={choice(dose === value)}
-                    aria-pressed={dose === value}
-                    onClick={() => saveProtocol({ currentDoseMg: value })}
-                  >
-                    {fa(value)} میلی‌گرم
-                  </button>
-                ))}
-              </div>
-            </fieldset>
-
-            <fieldset className="min-w-0 border-t border-(--sep) pt-3">
-              <legend className="mb-2 text-xs font-bold text-(--label-2)">دوز هدف دوره (اختیاری)</legend>
-              <div className="flex flex-wrap gap-2">
-                {activeDrug.dosesMg.map(value => (
-                  <button
-                    key={value}
-                    type="button"
-                    className={choice(Number(protocol.targetDoseMg) === value)}
-                    aria-pressed={Number(protocol.targetDoseMg) === value}
-                    onClick={() => saveProtocol({ targetDoseMg: Number(protocol.targetDoseMg) === value ? null : value })}
-                  >
-                    {fa(value)} میلی‌گرم
-                  </button>
-                ))}
-              </div>
-            </fieldset>
-          </>
-        )}
-
-        {/* Titration Schedule */}
-        <div className="border-t border-(--sep) pt-3">
-          <div className="mb-2 text-xs font-extrabold text-(--label)">برنامه تیتراسیون (پله‌های ارتقای دوز)</div>
-          {titration.plan.length > 0 && (
-            <ul className="m-0 mb-2.5 list-none space-y-1.5 p-0">
-              {titration.plan.map(step => (
-                <li key={step.startWeek} className="flex items-center justify-between gap-2 rounded-xl bg-blue-500/[0.07] px-3 py-2 text-xs">
-                  <span className="font-bold text-(--label)">
-                    از هفته {fa(step.startWeek)} · <strong className="text-blue-700 dark:text-blue-300">{fa(step.doseMg)} میلی‌گرم</strong>
-                  </span>
-                  <button
-                    type="button"
-                    aria-label={`حذف پله هفته ${fa(step.startWeek)}`}
-                    onClick={() => removeTitrationStep(step.startWeek)}
-                    className="rounded-lg px-2 py-1 text-[11px] font-bold text-(--label-2) hover:bg-blue-500/15"
-                  >
-                    حذف
-                  </button>
-                </li>
-              ))}
-            </ul>
           )}
-          <form onSubmit={addTitrationStep} className="grid grid-cols-3 gap-2">
-            <input
-              type="number"
-              min={1}
-              max={104}
-              inputMode="numeric"
-              aria-label="شماره هفته شروع دوز"
-              placeholder="از هفته..."
-              value={stepWeek}
-              onChange={event => setStepWeek(event.target.value)}
-              className="min-h-11 rounded-xl border border-(--sep) bg-(--surface-2) px-2.5 text-xs font-bold text-(--label)"
-            />
-            {isCustomDrug ? (
-              <input
-                type="number"
-                min={0.05}
-                max={50}
-                step="any"
-                inputMode="decimal"
-                aria-label="دوز پله تیتراسیون"
-                placeholder="دوز (mg)"
-                value={stepDose}
-                onChange={event => setStepDose(event.target.value)}
-                className="min-h-11 rounded-xl border border-(--sep) bg-(--surface-2) px-2.5 text-xs font-bold text-(--label)"
-              />
-            ) : (
-              <select
-                aria-label="دوز پله تیتراسیون"
-                value={stepDose}
-                onChange={event => setStepDose(event.target.value)}
-                className="min-h-11 rounded-xl border border-(--sep) bg-(--surface-2) px-2 text-xs font-bold text-(--label)"
-              >
-                {activeDrug.dosesMg.map(val => (
-                  <option key={val} value={val}>{fa(val)} میلی‌گرم</option>
-                ))}
-              </select>
-            )}
-            <button type="submit" className={SECONDARY}>افزودن پله</button>
-          </form>
-        </div>
+        </div>}
       </section>
 
       {/* 4. Course Duration & Schedule */}
@@ -570,43 +719,56 @@ export default function Glp1SettingsTab({
           </div>
         </header>
 
-        <fieldset className="min-w-0">
-          <legend className="mb-2 text-xs font-bold text-(--label-2)">مدت دوره (هفته)</legend>
-          <div className="grid grid-cols-3 gap-2 sm:flex sm:flex-wrap">
-            {COURSE_WEEK_PRESETS.map(weeks => (
+        <CollapsibleChoiceRow
+          label="مدت دوره (هفته)"
+          valueLabel={Number(protocol.courseWeeks) > 0 ? `${fa(protocol.courseWeeks)} هفته` : 'تنظیم نشده'}
+          open={openField === 'courseWeeks'}
+          onToggle={() => toggleField('courseWeeks')}
+        >
+          <fieldset className="min-w-0">
+            <legend className="sr-only">مدت دوره (هفته)</legend>
+            <div className="grid grid-cols-3 gap-2 sm:flex sm:flex-wrap">
+              {COURSE_WEEK_PRESETS.map(weeks => (
+                <button
+                  key={weeks}
+                  type="button"
+                  className={choice(Number(protocol.courseWeeks) === weeks)}
+                  aria-pressed={Number(protocol.courseWeeks) === weeks}
+                  onClick={() => {
+                    saveCourseWeeks(weeks)
+                    setOpenField(null)
+                  }}
+                >
+                  {fa(weeks)} هفته
+                </button>
+              ))}
+            </div>
+            <div className="mt-2.5 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
+              <input
+                type="number"
+                min={1}
+                max={104}
+                inputMode="numeric"
+                aria-label="مدت دلخواه دوره به هفته"
+                placeholder="تعداد هفته دلخواه"
+                value={customWeeks}
+                onChange={event => setCustomWeeks(event.target.value)}
+                className="min-h-11 flex-1 rounded-xl border border-(--sep) bg-(--surface-2) px-3 text-xs font-bold text-(--label)"
+              />
               <button
-                key={weeks}
                 type="button"
-                className={choice(Number(protocol.courseWeeks) === weeks)}
-                aria-pressed={Number(protocol.courseWeeks) === weeks}
-                onClick={() => saveCourseWeeks(weeks)}
+                className={SECONDARY}
+                onClick={() => {
+                  saveCourseWeeks(customWeeks)
+                  setOpenField(null)
+                }}
+                disabled={!Number(customWeeks) || Number(customWeeks) < 1 || Number(customWeeks) > 104}
               >
-                {fa(weeks)} هفته
+                ثبت مدت
               </button>
-            ))}
-          </div>
-          <div className="mt-2.5 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
-            <input
-              type="number"
-              min={1}
-              max={104}
-              inputMode="numeric"
-              aria-label="مدت دلخواه دوره به هفته"
-              placeholder="تعداد هفته دلخواه"
-              value={customWeeks}
-              onChange={event => setCustomWeeks(event.target.value)}
-              className="min-h-11 flex-1 rounded-xl border border-(--sep) bg-(--surface-2) px-3 text-xs font-bold text-(--label)"
-            />
-            <button
-              type="button"
-              className={SECONDARY}
-              onClick={() => saveCourseWeeks(customWeeks)}
-              disabled={!Number(customWeeks) || Number(customWeeks) < 1 || Number(customWeeks) > 104}
-            >
-              ثبت مدت
-            </button>
-          </div>
-        </fieldset>
+            </div>
+          </fieldset>
+        </CollapsibleChoiceRow>
 
         <form
           className="min-w-0 space-y-3 border-t border-(--sep) pt-4"
@@ -653,34 +815,21 @@ export default function Glp1SettingsTab({
         </form>
       </section>
 
-      {/* 5. Injection Reminder */}
-      <section className="card flex items-center justify-between gap-3 p-4">
-        <div className="flex min-w-0 items-start gap-2.5">
-          <CardIcon name="bell" tone="blue" size="sm" />
-          <div className="min-w-0">
-            <h3 className="m-0 text-sm font-black text-(--label)">یادآوری نوبت تزریق</h3>
-            <p className="mb-0 mt-0.5 text-[11px] text-(--label-2)">
-              {MOBILE
-                ? 'در زمان مقرر نوبت تزریق، اعلان روی گوشی دریافت کن'
-                : 'یادآور گوشی در نسخهٔ اندروید در دسترس است'}
-            </p>
-          </div>
-        </div>
+      <section className={PANEL}>
         <button
           type="button"
-          role="switch"
-          aria-checked={Boolean(protocol.reminderEnabled && protocol.scheduleStart)}
-          onClick={handleReminderToggle}
-          aria-label="یادآوری نوبت تزریق"
-          className={`relative h-7 w-12 shrink-0 rounded-full transition-colors ${
-            protocol.reminderEnabled && protocol.scheduleStart ? 'bg-blue-600' : 'bg-black/15 dark:bg-white/20'
-          }`}
+          className="flex min-h-11 w-full items-center gap-2.5 rounded-xl text-start focus-visible:outline-2 focus-visible:outline-blue-500"
+          aria-haspopup="dialog"
+          onClick={() => useUI.getState().openSheet(close => (
+            <Glp1ReminderSheet protocol={protocol} weekly={weeklyReminder} onSave={saveProtocol} close={close} />
+          ))}
         >
-          <span
-            className={`absolute top-1 size-5 rounded-full bg-white shadow-sm transition-all ${
-              protocol.reminderEnabled && protocol.scheduleStart ? 'right-1' : 'right-6'
-            }`}
-          />
+          <CardIcon name="bell" tone="blue" size="sm" />
+          <span className="min-w-0 flex-1">
+            <span className="block text-sm font-black text-(--label)">یادآور تزریق</span>
+            <span className="mt-0.5 block text-xs text-(--label-2)">{reminderSummary}</span>
+          </span>
+          <Icon name="chevronLeft" size={16} className="shrink-0 text-(--label-2)" />
         </button>
       </section>
 
@@ -881,73 +1030,34 @@ export default function Glp1SettingsTab({
             <p className="m-0 mt-0.5 text-[11px] text-(--label-2)">نواحی مورد نظر برای پیشنهاد خودکار چرخش محل تزریق</p>
           </div>
         </header>
-        <div className="grid grid-cols-2 gap-2">
-          {INJECTION_SITES.map(site => {
-            const selected = preferredSites.includes(site.id)
-            return (
-              <button
-                key={site.id}
-                type="button"
-                aria-pressed={selected}
-                onClick={() => togglePreferredSite(site.id)}
-                className={choice(selected)}
-              >
-                {site.labelFa}
-              </button>
-            )
-          })}
-        </div>
+        <CollapsibleChoiceRow
+          label="نواحی انتخاب‌شده"
+          valueLabel={`${fa(preferredSites.length)} موضع`}
+          open={openField === 'preferredSites'}
+          onToggle={() => toggleField('preferredSites')}
+        >
+          <div className="grid grid-cols-2 gap-2">
+            {INJECTION_SITES.map(site => {
+              const selected = preferredSites.includes(site.id)
+              return (
+                <button
+                  key={site.id}
+                  type="button"
+                  aria-pressed={selected}
+                  onClick={() => togglePreferredSite(site.id)}
+                  className={choice(selected)}
+                >
+                  {site.labelFa}
+                </button>
+              )
+            })}
+          </div>
+        </CollapsibleChoiceRow>
       </section>
 
-      {/* 8. Course Lifecycle (Archive & Start New Course) */}
-      <section className={PANEL} aria-label="مدیریت دوره‌ها و آرشیو">
-        <header className="flex items-start gap-2.5">
-          <CardIcon name="clock" tone="blue" size="sm" />
-          <div className="min-w-0">
-            <h3 className="m-0 text-sm font-black text-(--label)">مدیریت دوره‌ها و آرشیو</h3>
-            <p className="m-0 mt-0.5 text-[11px] text-(--label-2)">با پایان دوره یا تغییر دارو، دوره فعلی را آرشیو و دوره جدید شروع کنید</p>
-          </div>
-        </header>
-
-        {!confirmArchive ? (
-          <button
-            type="button"
-            className={SECONDARY + ' w-full'}
-            onClick={() => setConfirmArchive(true)}
-          >
-            آرشیو دوره فعلی و شروع دوره جدید
-          </button>
-        ) : (
-          <div className="rounded-2xl bg-blue-500/[0.08] p-3 text-xs">
-            <p className="m-0 font-bold text-(--label)">
-              تزریق‌های دوره فعلی در آرشیو ذخیره می‌شوند و یک پرونده تازه برای دوره جدید باز می‌شود. ادامه می‌دهید؟
-            </p>
-            <div className="mt-2.5 flex gap-2">
-              <button
-                type="button"
-                className={PRIMARY}
-                onClick={() => {
-                  onArchiveCourse()
-                  setConfirmArchive(false)
-                  setCustomDrugName('')
-                  setCourseTitle('')
-                  setCourseStartDate('')
-                  setPrescriberNote('')
-                  setScheduleStart('')
-                  setCustomWeeks('')
-                }}
-              >
-                تایید و شروع دوره جدید
-              </button>
-              <button type="button" className={SECONDARY} onClick={() => setConfirmArchive(false)}>
-                انصراف
-              </button>
-            </div>
-          </div>
-        )}
-
-        {archivedCourses.length > 0 && (
-          <details className="border-t border-(--sep) pt-3">
+      {archivedCourses.length > 0 && (
+        <section className={PANEL}>
+          <details>
             <summary className="cursor-pointer text-xs font-bold text-(--label-2)">
               دوره‌های آرشیوشده ({fa(archivedCourses.length)} دوره)
             </summary>
@@ -966,8 +1076,8 @@ export default function Glp1SettingsTab({
               ))}
             </ul>
           </details>
-        )}
-      </section>
+        </section>
+      )}
 
       {/* 9. Related Nutrition Addons */}
       <details className="card p-4 sm:p-5">

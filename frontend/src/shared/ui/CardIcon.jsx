@@ -1,12 +1,13 @@
 import Icon from './Icon.jsx'
+import './card-icon.css'
 
 /**
- * Standardized Card Icon squircle primitive used across all cards and section headers.
- * Optimizes icon-to-container ratio to eliminate excessive inner padding.
+ * Standardized Core UI frosted-glass squircle icon primitive used across all cards,
+ * detail sections, and modals.
  *
  * @param {string} name - Icon glyph name (e.g. 'dumbbell', 'moon', 'scale', 'bolt', 'flame')
- * @param {string} tone - Theme tone: 'amber' | 'purple' | 'blue' | 'indigo' | 'mint' | 'emerald' | 'peach' | 'orange' | 'cyan' | 'pink' | 'slate' | 'neutral'
- * @param {'sm' | 'md' | 'lg'} size - Squircle dimensions ('sm': 32px, 'md': 40px, 'lg': 46px)
+ * @param {string} tone - Theme tone: 'amber' | 'purple' | 'blue' | 'indigo' | 'mint' | 'emerald' | 'peach' | 'orange' | 'cyan' | 'pink' | 'rose' | 'coffee' | 'slate' | 'neutral'
+ * @param {'sm' | 'md' | 'lg'} size - Squircle dimensions ('sm': 36px, 'md': 46px, 'lg': 50px)
  * @param {string} className - Optional Tailwind or custom classes
  * @param {object} style - Optional inline styles
  */
@@ -25,14 +26,14 @@ export default function CardIcon({
     teal: 'cyan',
     orange: 'peach',
     red: 'rose',
+    sky: 'blue',
   }
   const resolvedTone = toneMap[tone] || tone
 
-  // Standard dimensions & tightened inner padding (larger icon font-size relative to container)
   const sizeMap = {
-    sm: { box: 32, icon: 18, radius: 10 },
-    md: { box: 40, icon: 22, radius: 12 },
-    lg: { box: 46, icon: 25, radius: 14 },
+    sm: { box: 34, icon: 18, radius: 11 },
+    md: { box: 40, icon: 21, radius: 13 },
+    lg: { box: 46, icon: 23, radius: 15 },
   }
 
   const { box, icon, radius } = sizeMap[size] || sizeMap.md

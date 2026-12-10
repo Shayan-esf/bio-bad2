@@ -1,26 +1,17 @@
+import { CardHeader } from '@shared/ui'
 import Icon from '@shared/ui/Icon.jsx'
-import CardIcon from '@shared/ui/CardIcon.jsx'
 import { SMART_SUPPLEMENTS } from '@domains/nutrition/lib/hydration/hydration-model.js'
 
 // The smart booster list: each row is a toggle against the selected day's electrolyte set.
 export function ElectrolyteBoostersCard({ hyd, isFa, onToggle }) {
   return (
     <div className="card blue" data-tone="blue" style={{ padding: 18, marginBottom: 20 }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-          <CardIcon name="sparkles" tone="purple" size="sm" />
-          <div>
-            <h3 style={{ margin: 0, fontSize: 15, fontWeight: 700 }}>
-              {isFa ? 'الکترولیت‌ها و مکمل‌های همراه آب' : 'Electrolytes & Supplement Boosters'}
-            </h3>
-            <div className="muted small" style={{ marginTop: 2 }}>
-              {isFa
-                ? 'ترکیبات پیشنهادی هوشمند برای جذب حداکثری آب و ریکاوری'
-                : 'Smart boosters to enhance hydration and prevent cramps'}
-            </div>
-          </div>
-        </div>
-      </div>
+      <CardHeader
+        title={isFa ? 'الکترولیت‌ها و مکمل‌ها' : 'Electrolytes & Boosters'}
+        icon="sparkles"
+        tone="purple"
+        showOpen={false}
+      />
 
       {/* Supplements List */}
       <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>

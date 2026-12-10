@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { CardHeader } from '@shared/ui'
 import Icon from '@shared/ui/Icon.jsx'
 import { useUI } from '@store/ui/useUI.js'
 import { api } from '@shared/api/api.js'
@@ -12,15 +13,13 @@ function PurchaseSheet({ course, busy, close, onRequest }) {
 
   return (
     <div className="space-y-3.5 text-start" dir="rtl">
-      <div className="flex items-center gap-3">
-        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-[14px] bg-[#dcfce7] text-[#15803d]">
-          <Icon name="shoppingBag" size={18} />
-        </span>
-        <div>
-          <h3 className="m-0 text-[16px] font-black text-[var(--label)]">خرید دوره</h3>
-          <p className="m-0 mt-0.5 text-[11.5px] font-medium text-[var(--label-3)]">دسترسی دائمی به تمام جلسات و فایل‌ها</p>
-        </div>
-      </div>
+      <CardHeader
+        title="خرید دوره"
+        icon="shoppingBag"
+        tone="mint"
+        showOpen={false}
+        className="!mb-0"
+      />
 
       <p className="m-0 text-[12.5px] font-medium leading-6 text-[var(--label-2)]">
         «{course.title}» {course.sessionCount ? `با ${toPersianDigits(course.sessionCount)} جلسه` : ''} — برای دسترسی کامل، یکی از دو راه زیر را انتخاب کن.

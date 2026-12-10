@@ -1,7 +1,6 @@
 import { useMemo } from 'react'
 import { Link } from 'react-router-dom'
-import { CardOpenButton } from '@shared/ui'
-import CardIcon from '@shared/ui/CardIcon.jsx'
+import { CardHeader } from '@shared/ui'
 import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import { todayISO } from '@shared/lib/i18n/format.js'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
@@ -60,34 +59,24 @@ export default function SleepTodayCard({ S, today = todayISO() }) {
 
   return (
     <section
-      className="card purple relative isolate mb-4 p-4"
+      className="card purple relative isolate mb-4 overflow-hidden p-4"
       data-tone="purple"
       dir={isFa ? 'rtl' : 'ltr'}
       aria-label={isFa ? 'پنجرهٔ خواب و ریکاوری' : 'Sleep & Recovery Window'}
     >
       {/* 1. Standardized Header Row */}
-      <header className="flex items-center justify-between gap-2.5">
-        <CardIcon name="moon" tone="purple" size="md" />
-        <div className="min-w-0 flex-1 text-start">
-          <h3 className="m-0 text-start text-sm font-extrabold text-[var(--label)]">
-            {isFa ? 'پنجرهٔ خواب و ریکاوری' : 'Sleep & Recovery Window'}
-          </h3>
-          <p className="m-0 mt-0.5 text-start text-xs leading-relaxed text-[var(--label-2)]">
-            {hasRecorded
-              ? (isFa
-                  ? `${evalScore.pillFa}${sleepEntry.napMinutes > 0 ? ` · +${toPersianDigits(sleepEntry.napMinutes)} د چرت` : ''}`
-                  : `${evalScore.score}% score${sleepEntry.napMinutes > 0 ? ` · +${sleepEntry.napMinutes}m nap` : ''}`)
-              : (isFa ? 'خواب دیشب را ثبت کن تا ریکاوری دقیق شود' : 'Log last night’s sleep to calibrate recovery')}
-          </p>
-        </div>
-
-        <CardOpenButton
-          as={Link}
-          to="/sleep"
-          size="sm"
-          label={isFa ? 'جزئیات پنجره خواب' : 'View sleep window details'}
-        />
-      </header>
+      <CardHeader
+        title={isFa ? 'خواب و ریکاوری' : 'Sleep & Recovery'}
+        subtitle={hasRecorded
+          ? (isFa
+              ? `${evalScore.pillFa}${sleepEntry.napMinutes > 0 ? ` · +${toPersianDigits(sleepEntry.napMinutes)} د چرت` : ''}`
+              : `${evalScore.score}% score${sleepEntry.napMinutes > 0 ? ` · +${sleepEntry.napMinutes}m nap` : ''}`)
+          : (isFa ? 'ثبت خواب دیشب' : 'Log last night’s sleep')}
+        icon="moon"
+        tone="purple"
+        openLabel={isFa ? 'جزئیات پنجره خواب' : 'View sleep window details'}
+        openButtonProps={{ as: Link, to: '/sleep' }}
+      />
 
       {/* 2. Tinted Hero Summary Block with Progress Bar & 3D Score Orb */}
       <div className="my-3 rounded-2xl bg-purple-500/[0.08] p-3">

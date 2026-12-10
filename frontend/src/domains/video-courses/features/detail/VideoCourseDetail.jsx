@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { motion, useReducedMotion } from 'framer-motion'
+import { CardHeader } from '@shared/ui'
 import Icon from '@shared/ui/Icon.jsx'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { useUI } from '@store/ui/useUI.js'
@@ -48,37 +49,32 @@ function ProgressCard({ completedCount, totalCount, percent, nextSession, onResu
       />
 
       <div className="relative">
-        <div className="flex items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
-            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-[14px] bg-[#dcfce7] text-[#15803d] dark:bg-emerald-500/15 dark:text-emerald-300">
-              <Icon name={doneAll ? 'trophy' : 'target'} size={18} />
-            </span>
-            <div>
-              <h2 className="m-0 text-[16px] font-black text-[var(--label)]">پیشرفت شما در دوره</h2>
-              <p className="m-0 mt-0.5 text-[11px] font-medium text-[var(--label-3)]">
-                {doneAll ? 'تمام جلسات با موفقیت تکمیل شد' : 'ذخیره خودکار روی دستگاه شما'}
-              </p>
-            </div>
-          </div>
-
-          <span
-            className="inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1 text-[10.5px] font-black"
-            style={
-              doneAll
-                ? { backgroundColor: '#eaf9f1', color: '#15803d' }
-                : completedCount > 0
-                  ? { backgroundColor: '#e0f2fe', color: '#0369a1' }
-                  : { backgroundColor: '#f3f4f6', color: '#374151' }
-            }
-          >
+        <CardHeader
+          title="پیشرفت دوره"
+          icon={doneAll ? 'trophy' : 'target'}
+          tone="mint"
+          showOpen={false}
+          className="!mb-0"
+          actions={
             <span
-              aria-hidden="true"
-              className="h-1.5 w-1.5 rounded-full"
-              style={{ backgroundColor: doneAll ? '#22c55e' : completedCount > 0 ? '#0ea5e9' : '#6b7280' }}
-            />
-            <span>{toPersianDigits(percent)}٪</span>
-          </span>
-        </div>
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1 text-[10.5px] font-black"
+              style={
+                doneAll
+                  ? { backgroundColor: '#eaf9f1', color: '#15803d' }
+                  : completedCount > 0
+                    ? { backgroundColor: '#e0f2fe', color: '#0369a1' }
+                    : { backgroundColor: '#f3f4f6', color: '#374151' }
+              }
+            >
+              <span
+                aria-hidden="true"
+                className="h-1.5 w-1.5 rounded-full"
+                style={{ backgroundColor: doneAll ? '#22c55e' : completedCount > 0 ? '#0ea5e9' : '#6b7280' }}
+              />
+              <span>{toPersianDigits(percent)}٪</span>
+            </span>
+          }
+        />
 
         {/* Hero Value & Denominator Anchor */}
         <div className="mt-3.5 flex items-baseline gap-1.5">
@@ -309,15 +305,12 @@ export default function VideoCourseDetail({ course, onChanged, previewMode = fal
         {highlights.length > 0 && (
           <Reveal>
             <section className="rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-4 shadow-[0_4px_20px_-2px_rgba(0,0,0,0.04),0_2px_6px_-1px_rgba(0,0,0,0.02)]">
-              <div className="mb-3.5 flex items-center gap-3">
-                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-[14px] bg-[#ffedd5] text-[#f97316] dark:bg-orange-500/15 dark:text-orange-300">
-                  <Icon name="sparkles" size={18} />
-                </span>
-                <div>
-                  <h2 className="m-0 text-[16px] font-black text-[var(--label)]">چی یاد می‌گیری؟</h2>
-                  <p className="m-0 mt-0.5 text-[11px] font-medium text-[var(--label-3)]">دستاوردهای کلیدی این دوره</p>
-                </div>
-              </div>
+              <CardHeader
+                title="چی یاد می‌گیری؟"
+                icon="sparkles"
+                tone="peach"
+                showOpen={false}
+              />
               <ul className="m-0 grid list-none gap-2.5 p-0 sm:grid-cols-2">
                 {highlights.map(item => (
                   <li
@@ -362,15 +355,12 @@ export default function VideoCourseDetail({ course, onChanged, previewMode = fal
               id="course-description"
               className="rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-4 shadow-[0_4px_20px_-2px_rgba(0,0,0,0.04),0_2px_6px_-1px_rgba(0,0,0,0.02)]"
             >
-              <div className="mb-3 flex items-center gap-3">
-                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-[14px] bg-[#f3e8ff] text-[#7131f5] dark:bg-purple-500/15 dark:text-purple-300">
-                  <Icon name="note" size={18} />
-                </span>
-                <div>
-                  <h2 className="m-0 text-[16px] font-black text-[var(--label)]">توضیحات دوره</h2>
-                  <p className="m-0 mt-0.5 text-[11px] font-medium text-[var(--label-3)]">معرفی کامل و ساختار آموزش</p>
-                </div>
-              </div>
+              <CardHeader
+                title="توضیحات دوره"
+                icon="note"
+                tone="purple"
+                showOpen={false}
+              />
               <p className="m-0 whitespace-pre-line text-[13px] font-medium leading-7 text-[var(--label-2)] [text-wrap:pretty]">
                 {course.description}
               </p>

@@ -6,8 +6,8 @@ import { effectiveRoutines, setsDone, workoutDay, workoutVolume } from '@domains
 import { dayNoteOf } from '@domains/workout/lib/day-notes.js'
 import { LightSessionBanner } from '@domains/workout/index.js'
 import { sessionNoProg } from '@domains/workout/lib/session-noprog.js'
-import { figureOf } from '@domains/exercises/lib/exercises.js'
-import { buildRoutineExercises, estimateWorkoutMinutes, countPlannedSets, collectFocusMuscles } from './lib/hero-plan.js'
+import { loadOf, loadOfActive, loadOfRoutine, loadOfWorkouts } from '@domains/exercises/lib/muscles.js'
+import { buildRoutineExercises, estimateWorkoutMinutes } from './lib/hero-plan.js'
 import { COLOR_THEMES, heroVisual } from './lib/hero-theme.js'
 import { findRoutineSubstitution, isDayPlanOverridden, workoutMatchesRoutine } from '../week-strip/lib/routine-substitution.js'
 import HeroHeader from './components/HeroHeader.jsx'
@@ -21,6 +21,8 @@ import HeroActions from './components/HeroActions.jsx'
 import LegacyTodayRow from './components/LegacyTodayRow.jsx'
 import ThisWeekStrip from './components/ThisWeekStrip.jsx'
 import { getRestReasonMeta } from './components/RestReasonSheet.jsx'
+import WorkoutHeroArtwork, { pickFocusMuscles } from './components/WorkoutHeroArtwork.jsx'
+import './workout-hero.css'
 
 export default function TodayWorkoutHeroCard({
   S,
@@ -34,7 +36,6 @@ export default function TodayWorkoutHeroCard({
   doneSetsCount = 0,
   doneDuration = null,
   plannedExCount = 0,
-  plannedSetsCount = 0,
   weekComplete = false,
   // Current-week strip props (when provided, renders the unified two-part card)
   wkStart = null,
@@ -47,7 +48,6 @@ export default function TodayWorkoutHeroCard({
   const isFa = baseLang(getLang()) === 'fa'
   const todayIso = todayISO()
   const [selectedIso, setSelectedIso] = useState(todayIso)
-  const [expanded, setExpanded] = useState(false)
 
   // Keep selectedIso inside the current week if the day rolls over
   useEffect(() => {
@@ -67,7 +67,6 @@ export default function TodayWorkoutHeroCard({
 
   const handleSelectDay = iso => {
     setSelectedIso(iso)
-    setExpanded(false)
   }
 
   const isSelectedToday = selectedIso === todayIso
@@ -148,10 +147,21 @@ export default function TodayWorkoutHeroCard({
   const reasonTag = reasonMeta ? reasonMeta.id : null
   const isSelectedFrozen = frozenDaySet.has(selectedIso) && !isSubstituted
   const isOverridden = useMemo(() => isDayPlanOverridden(S, selectedIso), [S, selectedIso])
-  const isSubstitutedSource = useMemo(
-    () => Object.values(substitutedDayMap || {}).some(sub => sub?.substitutedIso === selectedIso),
+  const substitutedSourceEntry = useMemo(
+    () => Object.values(substitutedDayMap || {}).find(sub => sub?.substitutedIso === selectedIso) || null,
     [substitutedDayMap, selectedIso]
   )
+  const isSubstitutedSource = Boolean(substitutedSourceEntry)
+  const substitutedForDayLabel = useMemo(() => {
+    const targetIso = substitutedSourceEntry?.targetIso
+    if (!targetIso) return ''
+    try {
+      const d = new Date(targetIso + 'T12:00:00')
+      return t(DAYS[d.getDay()])
+    } catch {
+      return ''
+    }
+  }, [substitutedSourceEntry])
   const hasExplicitDayOverride = Boolean(S?.dayPlan?.[selectedIso] && S.dayPlan[selectedIso] !== 'rest')
   const isOffRoutineDone = useMemo(() => {
     if (!isDone) return false
@@ -163,8 +173,6 @@ export default function TodayWorkoutHeroCard({
   const hasPlanned = Boolean(targetRoutines.length > 0) && !isDone && !isActive && !isSubstituted && !reasonTag
   const isWeekComplete = isSelectedToday && Boolean(weekComplete) && !isActive
 
-  const figure = useMemo(() => figureOf(S), [S?.exFigure, S?.body])
-
   const routineExercises = useMemo(
     () => buildRoutineExercises(selectedDayRoutines, selectedPrimaryRoutine, S?.restSec),
     [selectedDayRoutines, selectedPrimaryRoutine, S?.restSec]
@@ -175,16 +183,10 @@ export default function TodayWorkoutHeroCard({
     [routineExercises]
   )
 
-  const resolvedPlannedExCount = isSelectedToday
-    ? plannedExCount
-    : selectedDayRoutines.reduce((acc, r) => acc + (r.ex?.length || 0), 0)
+  const resolvedPlannedExCount = routineExercises.length || (isSelectedToday ? plannedExCount : 0)
 
-  const totalPlannedSets = useMemo(
-    () => countPlannedSets(routineExercises, isSelectedToday ? plannedSetsCount : 0),
-    [routineExercises, isSelectedToday, plannedSetsCount]
-  )
-
-  const focusMuscles = useMemo(() => collectFocusMuscles(routineExercises), [routineExercises])
+  const activeWorkout = isActive ? S.active : null
+  const substitutedWorkout = substitution?.workout
 
   const selectedDateLabel = useMemo(() => {
     try {
@@ -211,43 +213,112 @@ export default function TodayWorkoutHeroCard({
   const selectedRoutineIds = useMemo(() => targetRoutines.map(r => r.id).filter(Boolean), [targetRoutines])
   const hasWeekStrip = Boolean(wkStart)
 
+  const customExMap = useMemo(
+    () => Object.fromEntries((S?.customEx || []).map(ex => [ex.id, ex])),
+    [S?.customEx]
+  )
+
+  const muscleLoad = useMemo(() => {
+    if (isWeekComplete && !isDone) return {}
+    if (isActive && activeWorkout) {
+      const doneLoad = loadOfActive(activeWorkout)
+      if (Object.keys(doneLoad).length > 0) return doneLoad
+      return loadOf(
+        (activeWorkout.entries || []).map(e => ({
+          id: e.id,
+          ex: e.exercise || customExMap[e.id] || e,
+          sets: (e.sets || []).length || 1,
+        }))
+      )
+    }
+    if (isDone && selectedDoneWorkout) {
+      const doneLoad = loadOfWorkouts([selectedDoneWorkout])
+      if (Object.keys(doneLoad).length > 0) return doneLoad
+    }
+    if (isSubstituted && substitutedWorkout) {
+      const subLoad = loadOfWorkouts([substitutedWorkout])
+      if (Object.keys(subLoad).length > 0) return subLoad
+    }
+    if (hasPlanned || (isDone && targetRoutines.length > 0)) {
+      const total = {}
+      targetRoutines.forEach(r => {
+        for (const [slug, sets] of Object.entries(loadOfRoutine(r, customExMap))) {
+          total[slug] = (total[slug] || 0) + sets
+        }
+      })
+      return total
+    }
+    return {}
+  }, [isWeekComplete, isDone, isActive, activeWorkout, selectedDoneWorkout, isSubstituted, substitutedWorkout, hasPlanned, targetRoutines, customExMap])
+
+  // High-frequency athletes (>5 sessions/week) typically run single-focus splits -> 1 zoomed muscle.
+  const maxMuscleFocus = plannedPerWeek > 5 ? 1 : 2
+  const focusCount = useMemo(
+    () => pickFocusMuscles(muscleLoad, maxMuscleFocus).length,
+    [muscleLoad, maxMuscleFocus]
+  )
+  const hasSideArtwork = isActive || (hasPlanned && !isWeekComplete) || focusCount > 0
+
   const heroSection = (
     <section
       data-tone={colorKey}
-      className={`card ${colorKey} relative isolate overflow-hidden rounded-[24px] p-3.5 transition-all duration-300 sm:p-4 ${
+      className={`workout-hero card ${colorKey} relative isolate overflow-hidden rounded-[26px] px-5 py-6 sm:px-6 sm:py-7 ${
         hasWeekStrip ? '!mb-0' : 'mb-6'
       }`}
     >
+      <WorkoutHeroArtwork
+        isTraining={isActive || (hasPlanned && !isWeekComplete)}
+        iconName={iconName}
+        muscleLoad={muscleLoad}
+        body={S?.body || 'male'}
+        maxFocus={maxMuscleFocus}
+      />
       <motion.div
         key={selectedIso}
         initial={{ opacity: 0.72, y: 3 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.16, ease: 'easeOut' }}
-        className="relative"
+        className="relative z-10"
       >
-        <HeroHeader
-          isFa={isFa}
-          iconName={iconName}
-          isActive={isActive}
-          isDone={isDone}
-          hasPlanned={hasPlanned}
-          isSubstituted={isSubstituted}
-          isWeekComplete={isWeekComplete}
-          todayName={selectedDayName}
-          isSelectedToday={isSelectedToday}
-          selectedDateLabel={selectedDateLabel}
-          isSelectedPast={isSelectedPast}
-          isSelectedFrozen={isSelectedFrozen}
-          isOffRoutineDone={isOffRoutineDone}
-          isOverridden={isOverridden}
-          reasonTag={reasonTag}
-        />
+        <div
+          className={
+            focusCount > 1
+              ? 'pe-[122px] sm:pe-[136px]'
+              : hasSideArtwork
+                ? 'pe-[114px] sm:pe-[128px]'
+                : undefined
+          }
+        >
+          <HeroHeader
+            isFa={isFa}
+            isActive={isActive}
+            isDone={isDone}
+            hasPlanned={hasPlanned}
+            isSubstituted={isSubstituted}
+            isWeekComplete={isWeekComplete}
+            todayName={trRoutineName(activeWorkout?.name || selectedDoneWorkout?.name || substitutedWorkout?.name || selectedDayName)}
+            isSelectedToday={isSelectedToday}
+            isSelectedPast={isSelectedPast}
+            isSelectedFrozen={isSelectedFrozen}
+            isOffRoutineDone={isOffRoutineDone}
+            substitutedForDayLabel={substitutedForDayLabel}
+            isOverridden={isOverridden}
+            reasonTag={reasonTag}
+          />
+
+          {isActive ? (
+            <ActiveWorkoutBanner isFa={isFa} workout={activeWorkout} />
+          ) : !isWeekComplete && !isDone && !isSubstituted && hasPlanned ? (
+            <PlannedWorkoutOverview
+              isFa={isFa}
+              plannedExCount={resolvedPlannedExCount}
+              estimatedWorkoutMinutes={estimatedWorkoutMinutes}
+            />
+          ) : null}
+        </div>
 
         {isActive ? (
-          <>
-            <ActiveWorkoutBanner isFa={isFa} nav={nav} />
-            {sessionNoProg(S.active) && <LightSessionBanner />}
-          </>
+          sessionNoProg(S.active) && <LightSessionBanner />
         ) : isWeekComplete ? (
           <>
             {isDone && (
@@ -275,31 +346,14 @@ export default function TodayWorkoutHeroCard({
             substitution={substitution}
             todayName={selectedDayName}
           />
-        ) : hasPlanned ? (
-          <PlannedWorkoutOverview
-            isFa={isFa}
-            exercises={routineExercises}
-            focusMuscles={focusMuscles}
-            plannedExCount={resolvedPlannedExCount}
-            totalPlannedSets={totalPlannedSets}
-            estimatedWorkoutMinutes={estimatedWorkoutMinutes}
-            stateTheme={stateTheme}
-            routine={selectedPrimaryRoutine}
-            todayRoutines={selectedDayRoutines}
-            nav={nav}
-            figure={figure}
-            expanded={expanded}
-            setExpanded={setExpanded}
-            unit={S?.unit}
-          />
-        ) : (
+        ) : !hasPlanned ? (
           <RestDayPanel
             isFa={isFa}
             iso={selectedIso}
             isSelectedToday={isSelectedToday}
             reasonTag={reasonTag}
           />
-        )}
+        ) : null}
 
         <HeroActions
           isFa={isFa}

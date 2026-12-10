@@ -2,13 +2,13 @@
 import React, { act } from 'react'
 import { createRoot } from 'react-dom/client'
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
-import { BrowserRouter, MemoryRouter, Route, Routes, useLocation } from 'react-router-dom'
+import { BrowserRouter } from 'react-router-dom'
 import { todayISO } from '@shared/lib/i18n/format.js'
 import Glp1DetailView from './Glp1DetailView.jsx'
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true
 
-const storeMock = vi.hoisted(() => ({ draft: null }))
+const storeMock = vi.hoisted(() => ({ draft: null, openSheet: vi.fn() }))
 
 vi.mock('@store/core/useStore.js', () => ({
   useStore: vi.fn(selector =>
@@ -61,12 +61,12 @@ vi.mock('@store/core/useStore.js', () => ({
 }))
 
 vi.mock('@store/ui/useUI.js', () => ({
-  useUI: vi.fn(selector =>
+  useUI: Object.assign(vi.fn(selector =>
     selector({
       toast: vi.fn(),
       openSheet: vi.fn(),
     })
-  ),
+  ), { getState: () => ({ openSheet: storeMock.openSheet }) }),
 }))
 
 describe('Glp1DetailView', () => {
@@ -88,7 +88,7 @@ describe('Glp1DetailView', () => {
     host.remove()
   })
 
-  it('renders Fasting-style Today / Trends / Settings tabs and switches sections cleanly', () => {
+  it('renders Fasting-style Today / Trends / Settings tabs and switches sections cleanly', async () => {
     act(() => {
       root.render(
         <BrowserRouter>
@@ -103,13 +103,20 @@ describe('Glp1DetailView', () => {
         .click()
     })
 
-    expect(host.textContent).toContain('همیار بیومتابولیک GLP-1')
-    expect(host.querySelector('button[aria-label="راهنمای همیار بیومتابولیک"]')).not.toBeNull()
+    expect(host.textContent).toContain('همراه درمان GLP-1')
+    expect(host.querySelector('button[aria-label="راهنمای همراه درمان GLP-1"]')).not.toBeNull()
     expect(host.querySelector('a[href="/addons/glp1_companion"]')).toBeNull()
     expect(host.querySelectorAll('nav[aria-label="بخش‌های همیار"] button')).toHaveLength(3)
 
     // Default tab is Today: phase guide, muscle/fiber/electrolyte, meals, symptoms, remaining course
     expect(host.textContent).toContain('خلاصه دوره')
+    expect(host.textContent).toContain('مجموع دوز ثبت‌شده۱ میلی‌گرم')
+    expect(host.textContent).toContain('روند وزن و دوز ثبت‌شده')
+    expect(host.textContent).toContain('تزریق‌های اخیر')
+    const summaryActions = host.querySelectorAll('section[aria-label="خلاصهٔ دوره"] button')
+    expect(summaryActions).toHaveLength(1)
+    expect(summaryActions[0].textContent.trim()).toBe('ثبت تزریق')
+    expect(host.querySelector('.glp1-shot-dock')).toBeNull()
     expect(host.textContent).toContain('۱۰ نوبت')
     expect(host.textContent).toContain('راهنمای عملی امروز')
     expect(host.textContent).toContain('پیشنهاد چرخش محل تزریق بعدی')
@@ -132,9 +139,9 @@ describe('Glp1DetailView', () => {
     openTab('روند')
     expect(host.querySelector('[aria-labelledby="glp1-weight-title"]').textContent).toContain('۲ کیلوگرم کاهش وزن')
     expect(host.querySelector('svg[aria-label="نمودار خطی وزن‌های ثبت‌شده در دوره GLP-1"]')).not.toBeNull()
-    expect(host.querySelector('svg[aria-label="منحنی سطح تخمینی فعال دارو"]')).not.toBeNull()
+    expect(host.querySelector('svg[aria-label="منحنی سطح فعال دارو"]')).not.toBeNull()
     expect(host.textContent).toContain('تحلیل اثرگذاری دارو')
-    expect(host.textContent).toContain('سابقه چرخش محل تزریق')
+    expect(host.querySelector('section[aria-label="چرخش محل تزریق"]')).not.toBeNull()
     expect(host.textContent).toContain('گزارش ویزیت پزشک')
     expect(host.textContent).toContain('تاریخچه تزریق‌ها')
     const eightWeeks = Array.from(host.querySelectorAll('button')).find(button => button.textContent.trim() === '۸ هفته')
@@ -151,11 +158,29 @@ describe('Glp1DetailView', () => {
     expect(host.textContent).toContain('برنامه تیتراسیون')
     expect(host.textContent).toContain('مدت دوره و زمان‌بندی تزریق')
     expect(host.textContent).toContain('نیازهای روزانه و اهداف مشترک')
-    expect(host.textContent).toContain('مدیریت دوره‌ها و آرشیو')
+    const medicationEditor = host.querySelector('#glp1-medication-editor')
+    const editMedication = host.querySelector('[aria-controls="glp1-medication-editor"]')
+    expect(medicationEditor.hidden).toBe(true)
+    act(() => editMedication.click())
+    expect(medicationEditor.hidden).toBe(false)
+    expect(medicationEditor.textContent).not.toContain('داروهای دیگر')
+    act(() => editMedication.click())
+    expect(medicationEditor.hidden).toBe(true)
+    const receivedDrugPicker = host.querySelector('button[aria-labelledby~="glp1-received-drug-label"]')
+    expect(host.querySelector('[aria-controls="glp1-other-drugs"]')).toBeNull()
+    act(() => receivedDrugPicker.click())
+    expect(medicationEditor.hidden).toBe(true)
+    expect(storeMock.openSheet).toHaveBeenCalledWith(expect.any(Function))
+    storeMock.openSheet.mockClear()
+    expect(host.textContent).toContain('قطع دوره')
+    const penTotalToggle = Array.from(host.querySelectorAll('button')).find(button => button.textContent.includes('تعداد کل دوزهای هر قلم'))
+    act(() => penTotalToggle.click())
     const fourDosesBtn = Array.from(host.querySelectorAll('button')).find(button => button.textContent.trim() === '۴ دوز')
     act(() => fourDosesBtn.click())
     expect(storeMock.draft.glp1.protocol.penDosesTotal).toBe(4)
     expect(storeMock.draft.glp1.protocol.penDosesRemaining).toBe(4)
+    const courseWeeksToggle = Array.from(host.querySelectorAll('button')).find(button => button.textContent.includes('مدت دوره (هفته)'))
+    act(() => courseWeeksToggle.click())
     const sixteenWeeksBtn = Array.from(host.querySelectorAll('button')).find(button => button.textContent.trim() === '۱۶ هفته')
     act(() => sixteenWeeksBtn.click())
     expect(storeMock.draft.glp1.protocol.courseWeeks).toBe(16)
@@ -166,7 +191,7 @@ describe('Glp1DetailView', () => {
     const calendar = document.body.querySelector('[role="dialog"]')
     expect(calendar.parentElement.dir).toBe('rtl')
     act(() => Array.from(calendar.querySelectorAll('button')).find(button => button.textContent.trim() === 'امروز').click())
-    expect(schedule.querySelector('input[type="time"]').value).toBe('')
+    await vi.waitFor(() => expect(storeMock.openSheet).toHaveBeenCalled())
     expect(schedule.querySelector('input[type="datetime-local"]')).toBeNull()
   })
 
@@ -198,22 +223,10 @@ describe('Glp1DetailView', () => {
     expect(storeMock.draft.nutrition.logs[todayISO()].entries).toHaveLength(1)
   })
 
-  it('opens the shared food entry from the GLP-1 page', () => {
-    function FoodRoute() {
-      return <output>{useLocation().state?.openFoodEntry ? 'manual entry' : 'overview'}</output>
-    }
-
-    act(() => root.render(
-      <MemoryRouter initialEntries={['/glp1']}>
-        <Routes>
-          <Route path="/glp1" element={<Glp1DetailView />} />
-          <Route path="/calories" element={<FoodRoute />} />
-        </Routes>
-      </MemoryRouter>
-    ))
+  it('omits the standalone meal entry shortcut from the GLP-1 page', () => {
+    act(() => root.render(<BrowserRouter><Glp1DetailView /></BrowserRouter>))
 
     const entryLink = Array.from(host.querySelectorAll('a[href="/calories"]')).find(link => link.textContent.trim() === 'ثبت وعده')
-    act(() => entryLink.click())
-    expect(host.querySelector('output').textContent).toBe('manual entry')
+    expect(entryLink).toBeUndefined()
   })
 })

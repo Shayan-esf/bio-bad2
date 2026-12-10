@@ -1,4 +1,4 @@
-import { CardOpenButton } from '@shared/ui';
+import { CardHeader } from '@shared/ui'
 import { useMemo, useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
@@ -74,52 +74,19 @@ export default function FatBurnStatsCard({ S, nav: navProp, onShare }) {
       />
 
       {/* Header Row */}
-      <div className="flex items-center justify-between gap-2 mb-3 relative z-10">
-        <div className="flex items-center gap-2.5 min-w-0">
-          <span className="w-9 h-9 rounded-2xl bg-gradient-to-tr from-emerald-500 to-teal-400 text-white flex items-center justify-center shadow-xs shadow-emerald-500/20 shrink-0">
-            <Icon name="flame" size={18} />
+      <CardHeader
+        title={isFa ? 'چربی‌سوزی هوازی' : 'Aerobic Fat Burn'}
+        subtitle={isFa ? 'پایش تمرین در زون ۲' : t('Zone 2 training')}
+        icon="flame"
+        tone="mint"
+        badge={!serverData && isDevAdmin ? (
+          <span className="px-2 py-0.5 rounded-full text-[9px] font-black bg-amber-500/15 text-amber-700 dark:text-amber-400 border border-amber-500/20 shrink-0">
+            {isFa ? 'شبیه‌ساز' : 'Mock'}
           </span>
-          <div className="min-w-0">
-            <div className="flex items-center gap-2 min-w-0">
-              <h3 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white m-0 truncate">
-                {isFa ? 'چربی‌سوزی هوازی' : 'Aerobic Fat Burn'}
-              </h3>
-              {!serverData && isDevAdmin && (
-                <span className="px-2 py-0.5 rounded-full text-[9px] font-black bg-amber-500/15 text-amber-700 dark:text-amber-400 border border-amber-500/20 shrink-0">
-                  {isFa ? 'شبیه‌ساز' : 'Mock'}
-                </span>
-              )}
-            </div>
-            <div className="card-spec-sub truncate">
-              {isFa ? 'پایش تمرین در محدوده زون ۲ و مصرف کالری هوازی' : t('Zone 2 training and aerobic calorie burn')}
-            </div>
-          </div>
-        </div>
-
-        <div className="flex items-center gap-1.5 shrink-0">
-          {/* {onShare && (
-            <button
-              type="button"
-              className="card-circle-open-btn"
-              onClick={e => {
-                e.stopPropagation()
-                onShare({
-                  z2Mins,
-                  dailyTargetMins,
-                  weekZ2Mins: data.weekFatBurnMinutes || 0,
-                  weeklyTargetMins: 180,
-                  todayKcal: aerobicCalories,
-                })
-              }}
-              aria-label={isFa ? 'اشتراک‌گذاری کارت چربی‌سوزی' : 'Share fat burn card'}
-              title={isFa ? 'اشتراک‌گذاری کارت چربی‌سوزی' : 'Share fat burn card'}
-            >
-              <Icon name="share" className="w-4 h-4" />
-            </button>
-          )} */}
-          <CardOpenButton label={isFa ? "مشاهده تحلیل چربی‌سوزی" : t("Fat burn analytics")} onClick={() => nav("/fat-burn")} />
-        </div>
-      </div>
+        ) : undefined}
+        openLabel={isFa ? 'مشاهده تحلیل چربی‌سوزی' : t('Fat burn analytics')}
+        onOpen={() => nav('/fat-burn')}
+      />
 
       {/* Zone 2 Daily Goal Meter */}
       <div className="p-3.5 rounded-2xl bg-slate-50/80 dark:bg-slate-800/40 relative z-10">

@@ -1,4 +1,4 @@
-import { CardOpenButton } from '@shared/ui';
+import { CardHeader } from '@shared/ui'
 import { useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { baseLang, getLang, t } from '@shared/lib/i18n/i18n.js'
@@ -9,7 +9,6 @@ import {
   calculateAllTimeMembershipStats,
   calculateMembershipBadges,
 } from '../../../membership/lib/membership-model.js'
-import CardIcon from '@shared/ui/CardIcon.jsx'
 import Icon from '@shared/ui/Icon.jsx'
 
 export default function GymMembershipStatsCard({ S, nav: navProp }) {
@@ -30,16 +29,15 @@ export default function GymMembershipStatsCard({ S, nav: navProp }) {
 
   if (!stats.hasMembership) {
     return (
-      <div className="card blue card-spec">
-        <div className="flex items-center gap-3">
-          <CardIcon name="trophy" tone="blue" size="md" />
-          <div className="min-w-0">
-            <h2 className="card-spec-title" style={{ margin: 0 }}>{isFa ? 'عضویت باشگاه' : 'Gym Membership'}</h2>
-            <div className="card-spec-sub">
-              {isFa ? 'هنوز اشتراکی ثبت نشده است.' : 'No membership has been added yet.'}
-            </div>
-          </div>
-        </div>
+      <div className="card blue card-spec overflow-hidden">
+        <CardHeader
+          title={isFa ? 'عضویت باشگاه' : 'Gym Membership'}
+          subtitle={isFa ? 'اشتراکی ثبت نشده' : 'No membership yet'}
+          icon="trophy"
+          tone="blue"
+          showOpen={false}
+          className="!mb-0"
+        />
         <button
           type="button"
           className="mt-3 inline-flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 text-sm font-bold text-white transition-colors hover:bg-blue-700 focus-visible:outline-2 focus-visible:outline-offset-2"
@@ -79,33 +77,28 @@ export default function GymMembershipStatsCard({ S, nav: navProp }) {
   ]
 
   return (
-    <div className="card purple card-spec">
-      <div className="card-spec-header">
-        <div className="card-spec-header-right min-w-0">
-          <CardIcon name="trophy" tone="purple" size="md" />
-          <div className="min-w-0">
-            <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-              <h2 className="card-spec-title !m-0 [overflow-wrap:anywhere]">
-                {membership.gymName || (isFa ? 'عضویت باشگاه' : 'Gym Membership')}
-              </h2>
-              <span
-                className="rounded-full px-2 py-0.5 text-[11px] font-bold"
-                style={{ color: statusColor, background: `color-mix(in srgb, ${statusColor} 12%, transparent)` }}
-              >
-                {statusLabel}
-              </span>
-            </div>
-            <div className="card-spec-sub flex flex-wrap items-center gap-x-1.5 text-xs text-[var(--label-2)]">
-              {membership.planName && <span>{membership.planName}</span>}
-              {membership.planName && <span aria-hidden="true">·</span>}
-              <span>{membership.issuedBy === 'coach'
-                ? (isFa ? 'صادرشده توسط مربی' : 'Coach issued')
-                : (isFa ? 'خوداظهاری' : 'Self declared')}</span>
-            </div>
-          </div>
-        </div>
-        <CardOpenButton label={t("Open")} onClick={openMembership} />
-      </div>
+    <div className="card purple card-spec overflow-hidden">
+      <CardHeader
+        title={membership.gymName || (isFa ? 'عضویت باشگاه' : 'Gym Membership')}
+        subtitle={[
+          membership.planName || null,
+          membership.issuedBy === 'coach'
+            ? (isFa ? 'صادرشده توسط مربی' : 'Coach issued')
+            : (isFa ? 'خوداظهاری' : 'Self declared'),
+        ].filter(Boolean).join(' · ')}
+        icon="trophy"
+        tone="purple"
+        badge={
+          <span
+            className="rounded-full px-2 py-0.5 text-[11px] font-bold"
+            style={{ color: statusColor, background: `color-mix(in srgb, ${statusColor} 12%, transparent)` }}
+          >
+            {statusLabel}
+          </span>
+        }
+        openLabel={t('Open')}
+        onOpen={openMembership}
+      />
 
       <div className="mt-3 rounded-xl bg-[var(--surface-2)] p-3">
         <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">

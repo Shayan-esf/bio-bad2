@@ -7,7 +7,7 @@ import {
   DEFAULT_CAFFEINE_SETTINGS,
   SLEEP_THRESHOLD_MG,
 } from '../../../nutrition/lib/caffeine/caffeine.js'
-import CardIcon from '@shared/ui/CardIcon.jsx'
+import { CardHeader } from '@shared/ui'
 import { useCaffeineChartModel } from './chart/useCaffeineChartModel.js'
 import CaffeineChartSvg from './chart/CaffeineChartSvg.jsx'
 import CaffeineChartLegend from './chart/CaffeineChartLegend.jsx'
@@ -51,32 +51,24 @@ export default function CaffeineTraceChart({
   return (
     <section className="card coffee relative mb-4 overflow-hidden p-4">
       {/* Compact Header + Live/Scrub Readout */}
-      <div className="mb-3 flex items-center justify-between gap-2">
-        <div className="flex min-w-0 items-center gap-2.5">
-          <CardIcon name="chart" tone="coffee" size="sm" />
-          <div className="min-w-0">
-            <h3 className="m-0 text-sm font-black text-(--label)">
-              {isFa ? 'رد کافئین در بدنت' : 'Caffeine Elimination Curve'}
-            </h3>
-            <p className="m-0 mt-0.5 text-[11px] text-(--label-2)">
-              {isFa
-                ? `نیمه‌عمر ${toPersianDigits(settings.halfLifeHours || 5.5)} ساعت · لمس روی نمودار برای بررسی`
-                : `Half-life ${settings.halfLifeHours || 5.5}h · Touch curve to scrub`}
-            </p>
+      <CardHeader
+        title={isFa ? 'رد کافئین در بدنت' : 'Caffeine Curve'}
+        icon="chart"
+        tone="coffee"
+        showOpen={false}
+        actions={
+          <div className="shrink-0 rounded-xl bg-[#A77450]/10 px-2.5 py-1.5 text-end tabular-nums">
+            <div className="text-[10px] font-bold text-(--label-2)">
+              {scrubFraction !== null
+                ? formatTime24(activeTime, isFa)
+                : (isFa ? 'همین حالا' : 'Now')}
+            </div>
+            <div className="text-xs font-black text-[#A77450]">
+              {toPersianDigits(activeMg)} mg
+            </div>
           </div>
-        </div>
-
-        <div className="shrink-0 rounded-xl bg-[#A77450]/10 px-2.5 py-1.5 text-end tabular-nums">
-          <div className="text-[10px] font-bold text-(--label-2)">
-            {scrubFraction !== null
-              ? formatTime24(activeTime, isFa)
-              : (isFa ? 'همین حالا' : 'Now')}
-          </div>
-          <div className="text-xs font-black text-[#A77450]">
-            {toPersianDigits(activeMg)} mg
-          </div>
-        </div>
-      </div>
+        }
+      />
 
       {/* Interactive SVG Curve */}
       <CaffeineChartSvg

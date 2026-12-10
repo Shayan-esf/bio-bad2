@@ -21,17 +21,18 @@ const at = (...args) => new Date(...args).getTime()
 const NOW = at(2026, 4, 11, 22, 30)
 
 describe('fasting protocols', () => {
-  it('offers four protocols, each a full 24-hour day', () => {
-    expect(FASTING_PROTOCOLS).toHaveLength(4)
+  it('offers seven protocols, each a full 24-hour day', () => {
+    expect(FASTING_PROTOCOLS).toHaveLength(7)
     for (const p of FASTING_PROTOCOLS) {
       expect(p.fastHours + p.eatHours).toBe(24)
       expect(p.fastHours).toBeGreaterThan(0)
+      expect(p.durationDays).toBe(30)
     }
-    expect(new Set(FASTING_PROTOCOLS.map(p => p.id)).size).toBe(4)
+    expect(new Set(FASTING_PROTOCOLS.map(p => p.id)).size).toBe(7)
   })
 
   it('falls back to the standard protocol for an unknown id', () => {
-    expect(protocolById('bogus').id).toBe('16_8')
+    expect(protocolById('bogus').id).toBe('16_8_no_breakfast')
     expect(protocolById('18_6').fastHours).toBe(18)
   })
 })

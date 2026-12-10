@@ -9,6 +9,14 @@ export const DEFERRED_STEPS = {
 
 export const QUICK_STEP_INDICES = [0, 1, 2, 4, 5, 6, 10]
 
+export const STEP_GROUPS = [
+  { id: 'profile', label: 'پروفایل و انگیزش', steps: [0, 1, 2] },
+  { id: 'body', label: 'هدف و ترکیب بدن', steps: [3, 4, 5, 6] },
+  { id: 'lifestyle', label: 'ابعاد، خواب و تغذیه', steps: [7, 8, 9] },
+  { id: 'training', label: 'برنامه و تجهیزات', steps: [10, 11, 12, 13] },
+  { id: 'health', label: 'آناتومی، سلامت و مکمل', steps: [14, 15, 16] },
+]
+
 export const STEP_HEADERS = [
   { index: 0, titleFa: 'شغل و سبک زندگی', subtitleFa: 'کارت چیه و فعالیتت چطوره؟', category: 'لایف‌استایل', icon: 'person' },
   { index: 1, titleFa: 'مشخصات فردی و هویت', subtitleFa: 'نام، جنسیت و تاریخ تولد', category: 'پروفایل', icon: 'person' },

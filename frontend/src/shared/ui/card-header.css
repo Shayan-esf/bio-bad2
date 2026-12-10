@@ -1,0 +1,200 @@
+/* ============================================================================
+   Core UI CardHeader — Soft Top-Start Glow + Frosted Squircle + Floating Circle Chevron
+   ============================================================================ */
+
+.card-header-core {
+  --ch-rgb: 56, 189, 248;
+  --ch-color: #0ea5e9;
+  --ch-color-dark: #38bdf8;
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.card-header-core[data-tone="blue"] {
+  --ch-rgb: 56, 189, 248;
+  --ch-color: #0ea5e9;
+  --ch-color-dark: #38bdf8;
+}
+
+.card-header-core[data-tone="amber"] {
+  --ch-rgb: 245, 158, 11;
+  --ch-color: #d97706;
+  --ch-color-dark: #fbbf24;
+}
+
+.card-header-core[data-tone="peach"] {
+  --ch-rgb: 249, 115, 22;
+  --ch-color: #ea580c;
+  --ch-color-dark: #fb923c;
+}
+
+.card-header-core[data-tone="mint"] {
+  --ch-rgb: 16, 185, 129;
+  --ch-color: #059669;
+  --ch-color-dark: #34d399;
+}
+
+.card-header-core[data-tone="purple"] {
+  --ch-rgb: 139, 92, 246;
+  --ch-color: #7c3aed;
+  --ch-color-dark: #a78bfa;
+}
+
+.card-header-core[data-tone="indigo"] {
+  --ch-rgb: 99, 102, 241;
+  --ch-color: #4f46e5;
+  --ch-color-dark: #818cf8;
+}
+
+.card-header-core[data-tone="cyan"] {
+  --ch-rgb: 6, 182, 212;
+  --ch-color: #0891b2;
+  --ch-color-dark: #22d3ee;
+}
+
+.card-header-core[data-tone="pink"] {
+  --ch-rgb: 236, 72, 153;
+  --ch-color: #db2777;
+  --ch-color-dark: #f472b6;
+}
+
+.card-header-core[data-tone="rose"] {
+  --ch-rgb: 244, 63, 94;
+  --ch-color: #e11d48;
+  --ch-color-dark: #fb7185;
+}
+
+.card-header-core[data-tone="coffee"] {
+  --ch-rgb: 167, 116, 80;
+  --ch-color: #9a6341;
+  --ch-color-dark: #d4a373;
+}
+
+.card-header-core[data-tone="slate"],
+.card-header-core[data-tone="neutral"] {
+  --ch-rgb: 148, 163, 184;
+  --ch-color: #475569;
+  --ch-color-dark: #94a3b8;
+}
+
+/* Card surface already provides its seamless atmospheric corner glow (--card-glow-1 / --card-glow-2),
+   so CardHeader stays transparent and never clips a second gradient band. */
+
+/* Frosted white glass squircle icon */
+.card-header-squircle {
+  width: 40px;
+  height: 40px;
+  border-radius: 13px;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.96) 0%, rgba(255, 255, 255, 0.76) 100%);
+  border: 1.5px solid rgba(255, 255, 255, 0.96);
+  box-shadow:
+    0 5px 14px -6px rgba(var(--ch-rgb), 0.26),
+    0 2px 5px rgba(15, 23, 42, 0.04),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  color: var(--ch-color);
+  --icon-stroke: 2.1;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.card-header-squircle--sm {
+  width: 36px;
+  height: 36px;
+  border-radius: 12px;
+}
+
+.card-header-squircle--tall {
+  width: 46px;
+  height: 46px;
+  border-radius: 15px;
+}
+
+.card-header-squircle .card-header-glyph {
+  width: 21px;
+  height: 21px;
+  font-size: 21px;
+  display: block;
+  filter: drop-shadow(0 2px 4px rgba(var(--ch-rgb), 0.28));
+}
+
+.card-header-squircle--sm .card-header-glyph {
+  width: 19px;
+  height: 19px;
+  font-size: 19px;
+}
+
+.card-header-squircle--tall .card-header-glyph {
+  width: 23px;
+  height: 23px;
+  font-size: 23px;
+}
+
+:root[data-theme="dark"] .card-header-squircle {
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0.04) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow:
+    0 5px 14px -6px rgba(var(--ch-rgb), 0.24),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  color: var(--ch-color-dark);
+}
+
+/* Title & concise subtitle */
+.card-header-title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--label);
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+}
+
+.card-header-sub {
+  margin-top: 2px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--label-3);
+  line-height: 1.35;
+}
+
+/* Circular floating white open chevron button (beats legacy .trend-widget & theme overrides) */
+.card-header-core .card-circle-open-btn.card-header-open-btn,
+:root[data-theme="light"] .card-header-core .card-circle-open-btn.card-header-open-btn {
+  width: 38px;
+  height: 38px;
+  border-radius: 9999px;
+  background: #ffffff;
+  color: var(--label);
+  border: 1px solid rgba(15, 23, 42, 0.04);
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.07), 0 1px 3px rgba(15, 23, 42, 0.04);
+  transition: transform var(--fast), box-shadow var(--fast), background var(--fast);
+}
+
+.card-header-core .card-circle-open-btn.card-header-open-btn:hover,
+:root[data-theme="light"] .card-header-core .card-circle-open-btn.card-header-open-btn:hover {
+  background: #ffffff;
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.1), 0 2px 4px rgba(15, 23, 42, 0.05);
+}
+
+.card-header-core .card-circle-open-btn.card-header-open-btn:active {
+  transform: scale(0.94);
+}
+
+:root[data-theme="dark"] .card-header-core .card-circle-open-btn.card-header-open-btn {
+  background: rgba(30, 41, 59, 0.88);
+  color: var(--label);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
+}
+
+:root[data-theme="dark"] .card-header-core .card-circle-open-btn.card-header-open-btn:hover {
+  background: rgba(51, 65, 85, 0.92);
+}

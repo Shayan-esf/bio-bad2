@@ -1,5 +1,4 @@
-import { CardOpenButton } from '@shared/ui'
-import CardIcon from '@shared/ui/CardIcon.jsx'
+import { CardHeader } from '@shared/ui'
 import Icon from '@shared/ui/Icon.jsx'
 import CyclePetal3dSvg from '../../components/CyclePetal3dSvg.jsx'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
@@ -71,44 +70,15 @@ export default function MenstrualCycleCard({
       }}
     >
       {/* 1. Header Row */}
-      <div
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          gap: 10,
-          marginBottom: 14,
-        }}
-      >
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
-          <CardIcon name="flower" tone="pink" size="md" />
-          <div style={{ minWidth: 0 }}>
-            <h3
-              style={{
-                margin: 0,
-                fontSize: 15,
-                fontWeight: 800,
-                color: 'var(--label)',
-                letterSpacing: '-0.02em',
-              }}
-            >
-              {isFa ? 'سلامت زنان و چرخه فیزیولوژیک' : "Women's Health & Cycle"}
-            </h3>
-            <div className="muted small" style={{ fontSize: 11.5, marginTop: 2 }}>
-              {isAvailable
-                ? (isFa ? 'هماهنگی بار تمرینی و تغذیه با فاز هورمونی' : 'Hormone-adaptive training & metabolic periodization')
-                : (isFa ? 'هنوز چرخه‌ای ثبت نشده است' : 'No cycle data registered')}
-            </div>
-          </div>
-        </div>
-
-        {/* Standard Icon Details Button */}
-        <CardOpenButton
-            size="sm"
-            label={isFa ? 'مشاهده جزئیات چرخه' : 'View cycle details'}
-            onClick={onClick}
-          />
-      </div>
+      <CardHeader
+        showSubtitle
+        title={isFa ? 'سلامت بانوان' : "Women's Health"}
+        subtitle={isAvailable ? currentPhase.name : (isFa ? 'چرخه‌ای ثبت نشده' : 'No cycle data')}
+        icon="flower"
+        tone="pink"
+        openLabel={isFa ? 'مشاهده جزئیات چرخه' : 'View cycle details'}
+        onOpen={onClick}
+      />
 
       {/* 2. Primary Metric & Health Insight Row */}
       <div

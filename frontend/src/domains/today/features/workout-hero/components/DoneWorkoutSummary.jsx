@@ -15,7 +15,7 @@ function formatCompactDuration(raw, isFa) {
 
 export default function DoneWorkoutSummary({ isFa, doneVol, doneSetsCount, doneDuration, unit }) {
   return (
-    <div className="mb-3 grid grid-cols-3 gap-1.5 rounded-xl border border-black/5 bg-[var(--surface-2)]/70 p-2 dark:border-white/5">
+    <div className="relative z-10 mb-5 grid grid-cols-3 gap-1.5 rounded-xl border border-black/5 bg-[var(--surface-2)]/95 p-2 backdrop-blur-xs dark:border-white/5">
       <div className="flex min-w-0 flex-col items-center justify-center p-1 text-center">
         <span className="mb-0.5 text-[10.5px] font-medium text-[var(--label-3)]">{isFa ? 'حجم کل' : t('Volume')}</span>
         <span className="whitespace-nowrap text-xs font-black tabular-nums text-[var(--label)] sm:text-[13.5px]">

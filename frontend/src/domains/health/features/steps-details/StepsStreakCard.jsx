@@ -64,10 +64,10 @@ export default function StepsStreakCard({
           <CardIcon name="flame" tone="orange" size="sm" />
           <div>
             <h3 className="text-sm sm:text-base font-black text-[var(--label)] m-0 truncate">
-              {isFa ? 'پیوستگی و رگه هفتگی' : 'Weekly Habit Streak'}
+              {isFa ? 'پیوستگی هفتگی' : 'Weekly Streak'}
             </h3>
             <p className="text-[11px] text-[var(--label-2)] m-0 mt-0.5">
-              {isFa ? 'زنجیره روزهای متوالی دستیابی به هدف گام' : 'Consecutive days reaching daily target'}
+              {isFa ? 'روزهای متوالی هدف گام' : 'Consecutive goal days'}
             </p>
           </div>
         </div>

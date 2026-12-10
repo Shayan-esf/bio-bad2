@@ -1,5 +1,5 @@
 import { toFaNum } from '@domains/nutrition/features/calories/calorie-data.js'
-import CardIcon from '@shared/ui/CardIcon.jsx'
+import { CardHeader } from '@shared/ui'
 import Icon from '@shared/ui/Icon.jsx'
 
 export default function CalorieCoachRegimenBadge({ todayRegimenData, S, goals, nav }) {
@@ -71,26 +71,15 @@ export default function CalorieCoachRegimenBadge({ todayRegimenData, S, goals, n
       className="card emerald select-none border border-emerald-500/25"
       data-tone="emerald"
     >
-      {/* Top Header Row — Icon + Compact Title Stack + Live Pill */}
-      <div className="flex items-center justify-between gap-2.5">
-        <div className="flex items-center gap-2.5 min-w-0 flex-1">
-          <CardIcon name="trophy" tone="emerald" size="md" />
-          <div className="min-w-0 flex-1">
-            <h4 className="text-[14px] font-black text-[var(--label)] leading-tight truncate">
-              رژیم اختصاصی مربی
-            </h4>
-            <div className="flex items-center gap-1.5 mt-0.5 text-[11px] font-bold text-emerald-700 dark:text-emerald-300 truncate">
-              <Icon name="checkCircle" size={12} className="text-emerald-600 dark:text-emerald-400 shrink-0" />
-              <span className="truncate">{coachSubtitle}</span>
-            </div>
-          </div>
-        </div>
-
-        <span className="inline-flex items-center gap-1.5 text-[10px] font-extrabold px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/25 shrink-0">
-          <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-          اهداف تجویزی
-        </span>
-      </div>
+      {/* Top Header Row */}
+      <CardHeader
+        title="رژیم مربی"
+        subtitle={coachSubtitle}
+        icon="trophy"
+        tone="emerald"
+        showOpen={false}
+        className="!mb-0"
+      />
 
       {/* Full-Width Prescribed Targets Grid (zero empty space under icon) */}
       {hasTargets ? (

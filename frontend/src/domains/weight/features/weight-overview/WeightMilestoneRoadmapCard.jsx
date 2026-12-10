@@ -5,8 +5,8 @@ import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { fmtNum } from '@shared/lib/i18n/format.js'
 import { calculateGoalProgress } from '../../../goals/lib/goals-model.js'
 import { goalSheet } from '@app/sheets.jsx'
+import { CardHeader } from '@shared/ui'
 import Icon from '@shared/ui/Icon.jsx'
-import CardIcon from '@shared/ui/CardIcon.jsx'
 
 export default function WeightMilestoneRoadmapCard() {
   const S = useStore(s => s.S)
@@ -28,25 +28,22 @@ export default function WeightMilestoneRoadmapCard() {
   if (!hasGoal || !milestones.length) {
     return (
       <div className="card card-energy mb-4">
-        <div className="flex items-start gap-3">
-          <CardIcon name="trophy" tone="peach" size="md" />
-          <div className="min-w-0 flex-1">
-            <h4 className="text-[13px] font-black text-[var(--label)] m-0">
-              هدف نهایی وزن تعریف نشده است
-            </h4>
-            <p className="text-[11px] text-[var(--label-2)] mt-1 mb-0 leading-relaxed">
-              برای ساخت نقشه راه و ایستگاه‌های ۴گانه کاهش یا افزایش وزن، هدف خود را تعیین کنید.
-            </p>
-            <button
-              type="button"
-              onClick={() => goalSheet()}
-              className="mt-3 w-full h-11 rounded-xl text-xs font-black bg-[var(--primary-action)] text-[var(--on-primary)] inline-flex items-center justify-center gap-1.5 cursor-pointer transition-transform active:scale-[0.98]"
-            >
-              <Icon name="target" size={15} />
-              تعیین هدف
-            </button>
-          </div>
-        </div>
+        <CardHeader
+          title="هدف وزن تعریف نشده"
+          subtitle="تعیین هدف برای نقشه راه"
+          icon="trophy"
+          tone="peach"
+          showOpen={false}
+          className="!mb-2"
+        />
+        <button
+          type="button"
+          onClick={() => goalSheet()}
+          className="mt-2 w-full h-11 rounded-xl text-xs font-black bg-[var(--primary-action)] text-[var(--on-primary)] inline-flex items-center justify-center gap-1.5 cursor-pointer transition-transform active:scale-[0.98]"
+        >
+          <Icon name="target" size={15} />
+          تعیین هدف
+        </button>
       </div>
     )
   }
@@ -59,30 +56,24 @@ export default function WeightMilestoneRoadmapCard() {
       className="card card-energy mb-4"
     >
       {/* Header with Edit Action */}
-      <div className="flex items-center justify-between gap-3 mb-3.5">
-        <div className="flex items-center gap-2.5 min-w-0">
-          <CardIcon name="trophy" tone="peach" size="md" />
-          <div className="min-w-0">
-            <h3 className="text-[13.5px] font-black text-[var(--label)] m-0 leading-tight">
-              نقشه ایستگاه‌های پیشرفت
-            </h3>
-            <p className="text-[10.5px] font-medium text-[var(--label-2)] mt-0.5 mb-0 leading-snug">
-              {isLoss ? 'مسیر کاهش وزن و چربی‌سوزی' : 'مسیر افزایش حجم'} از{' '}
-              {toPersianDigits(fmtNum(startW))} تا {toPersianDigits(fmtNum(targetW))} کیلوگرم
-            </p>
-          </div>
-        </div>
-
-        <button
-          type="button"
-          onClick={() => goalSheet()}
-          className="w-10 h-10 rounded-xl border border-[var(--sep)] bg-[var(--surface-2)] text-[var(--label-2)] hover:text-[var(--label)] inline-flex items-center justify-center cursor-pointer transition-colors shrink-0 active:scale-95"
-          title="ویرایش هدف"
-          aria-label="ویرایش هدف"
-        >
-          <Icon name="pencil" size={15} />
-        </button>
-      </div>
+      <CardHeader
+        title="نقشه ایستگاه‌های پیشرفت"
+        subtitle={`${isLoss ? 'کاهش وزن' : 'افزایش حجم'} · ${toPersianDigits(fmtNum(startW))} تا ${toPersianDigits(fmtNum(targetW))} kg`}
+        icon="trophy"
+        tone="peach"
+        showOpen={false}
+        actions={
+          <button
+            type="button"
+            onClick={() => goalSheet()}
+            className="w-10 h-10 rounded-xl border border-[var(--sep)] bg-[var(--surface-2)] text-[var(--label-2)] hover:text-[var(--label)] inline-flex items-center justify-center cursor-pointer transition-colors shrink-0 active:scale-95"
+            title="ویرایش هدف"
+            aria-label="ویرایش هدف"
+          >
+            <Icon name="pencil" size={15} />
+          </button>
+        }
+      />
 
       {/* Stations Timeline */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">

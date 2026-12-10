@@ -68,8 +68,8 @@ export default function ShopListingView() {
     <div className="narrow pb-24 text-start" dir="rtl">
       {/* Top Header */}
       <PageHeader
-        title="فروشگاه و مکمل‌ها"
-        subtitle="مکمل، مراقبت پوست، پوشاک و تجهیزات ورزشی"
+        title="فروشگاه"
+        subtitle="مکمل و تجهیزات ورزشی"
         icon="shoppingBag"
         iconColor="emerald"
         backTo="/settings"

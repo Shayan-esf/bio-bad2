@@ -44,7 +44,6 @@ export default function Glp1TodayTab({
   onAddProtein,
   onToggleElectrolyte,
   onSaveSymptom,
-  onQuickShot,
   onOpenTrends,
   onOpenSettings,
 }) {
@@ -209,13 +208,6 @@ export default function Glp1TodayTab({
             <div className="text-[11px] font-bold text-(--label-2)">پیشنهاد چرخش محل تزریق بعدی</div>
             <div className="mt-0.5 text-xs font-black text-blue-800 dark:text-blue-200">{suggestedNextSite.labelFa}</div>
           </div>
-          <button
-            type="button"
-            onClick={onQuickShot}
-            className="min-h-9 shrink-0 rounded-xl bg-blue-700 px-3 text-xs font-bold text-white hover:bg-blue-800"
-          >
-            ثبت تزریق
-          </button>
         </div>
       </section>
 

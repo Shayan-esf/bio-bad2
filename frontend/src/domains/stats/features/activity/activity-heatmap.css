@@ -6,11 +6,13 @@
 }
 
 .hm-layout.hm-large .hm-days-col {
-  padding: 0;
+  padding: 2px 0 0;
   flex: none;
 }
 
-.hm-layout.hm-large .hm-days-spacer {
+.hm-layout.hm-large .hm-days-spacer,
+[dir="rtl"] .hm-layout.hm-large .hm-days-spacer {
+  display: block;
   height: 16px;
   margin-bottom: 6px;
 }

@@ -3,7 +3,7 @@ import { api } from '@shared/api/api.js'
 import { todayISO } from '@shared/lib/i18n/format.js'
 import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
-import CardIcon from '@shared/ui/CardIcon.jsx'
+import { CardHeader } from '@shared/ui'
 import { useStore } from '@store/core/useStore.js'
 import { calcNutritionStats } from '@domains/nutrition/lib/nutrition/nutrition.js'
 import { computeRoutineAdherence } from '@domains/nutrition/lib/medication/adherence.js'
@@ -76,22 +76,25 @@ function useRoutineIntakeHistory(fromIso, toIso) {
 
 function TrendCard({ title, icon, isFa, format, trend, summary, children }) {
   return (
-    <section className="card min-w-0 space-y-3 rounded-2xl p-4 sm:p-5" aria-label={title}>
-      <div className="flex items-center justify-between gap-2">
-        <div className="flex min-w-0 items-center gap-2">
-          <CardIcon name={icon} tone="blue" size="sm" />
-          <h2 className="m-0 min-w-0 text-sm font-extrabold leading-tight text-[var(--label)] sm:text-base">{title}</h2>
-        </div>
-        <div role="group" aria-label={isFa ? 'بازه زمانی' : 'Date range'} className="inline-flex shrink-0 items-center rounded-full bg-[var(--surface-2)] p-0.5">
-          {RANGES.map(range => (
-            <button key={range} type="button" aria-pressed={trend.range === range}
-              onClick={() => trend.changeRange(range)}
-              className="min-h-8 min-w-8 rounded-full px-1 text-xs font-bold tabular-nums text-[var(--label-2)] aria-pressed:bg-blue-500/10 aria-pressed:text-blue-700 dark:aria-pressed:text-blue-300">
-              {format(range)}<span className="sr-only"> {isFa ? 'روز' : 'days'}</span>
-            </button>
-          ))}
-        </div>
-      </div>
+    <section className="card blue min-w-0 space-y-3 rounded-2xl p-4 sm:p-5" data-tone="blue" aria-label={title}>
+      <CardHeader
+        title={title}
+        icon={icon}
+        tone="blue"
+        showOpen={false}
+        className="!mb-0"
+        actions={
+          <div role="group" aria-label={isFa ? 'بازه زمانی' : 'Date range'} className="inline-flex shrink-0 items-center rounded-full bg-[var(--surface-2)] p-0.5">
+            {RANGES.map(range => (
+              <button key={range} type="button" aria-pressed={trend.range === range}
+                onClick={() => trend.changeRange(range)}
+                className="min-h-8 min-w-8 rounded-full px-1 text-xs font-bold tabular-nums text-[var(--label-2)] aria-pressed:bg-blue-500/10 aria-pressed:text-blue-700 dark:aria-pressed:text-blue-300">
+                {format(range)}<span className="sr-only"> {isFa ? 'روز' : 'days'}</span>
+              </button>
+            ))}
+          </div>
+        }
+      />
       <dl className="m-0 grid grid-cols-2 gap-2">
         {summary.map(([label, value]) => (
           <div key={label} className="rounded-xl bg-[var(--surface-2)] p-2.5">

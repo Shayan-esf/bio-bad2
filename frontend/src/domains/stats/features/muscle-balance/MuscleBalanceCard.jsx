@@ -5,6 +5,7 @@ import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { t, tn, getLang, baseLang } from '@shared/lib/i18n/i18n.js'
 import { exerciseHistorySheet } from '@app/sheets.jsx'
 import { useUI } from '@store/ui/useUI.js'
+import { CardHeader } from '@shared/ui'
 import Icon from '@shared/ui/Icon.jsx'
 import MuscleGoalsSheet from './MuscleGoalsSheet.jsx'
 import MuscleRadarDetails from './MuscleRadarDetails.jsx'
@@ -292,25 +293,21 @@ export default function MuscleBalanceCard({ S, onShare }) {
   }
 
   const cardSubtitle = view === 'fatigue'
-    ? (isFa ? 'وضعیت ریکاوری و آمادگی عضلات' : t('Recovery & muscle readiness'))
+    ? (isFa ? 'ریکاوری عضلات' : t('Muscle recovery'))
     : view === 'strength'
-      ? (isFa ? 'حفظ قدرت و روند تمرینی عضلات' : t('Retained muscle strength'))
-      : (isFa ? 'تعادل ست‌های هفتگی و پوشش عضلات' : t('Weekly sets balance & coverage'))
+      ? (isFa ? 'حفظ قدرت عضلات' : t('Retained strength'))
+      : (isFa ? 'تعادل ست‌های هفتگی' : t('Weekly sets balance'))
 
   return <div className="card blue card-spec">
-    <div className="card-spec-header" style={{ marginBottom: 12 }}>
-      <div className="card-spec-header-right">
-        <span className="card-icon-squircle blue">
-          <Icon name="figureStrength" />
-        </span>
-        <div style={{ minWidth: 0 }}>
-          <h2 className="card-spec-title" style={{ margin: 0 }}>
-            {isFa ? 'نقشه عضلات' : t('Muscle map')}
-          </h2>
-          <div className="card-spec-sub">{cardSubtitle}</div>
-        </div>
-      </div>
-      <div className="flex items-center gap-1.5 shrink-0">
+    <CardHeader
+      title={isFa ? 'نقشه عضلات' : t('Muscle map')}
+      subtitle={cardSubtitle}
+      icon="figureStrength"
+      tone="blue"
+      showOpen={false}
+      className="!mb-3"
+      actions={
+        <div className="flex items-center gap-1.5 shrink-0">
         {view === 'balance' && !weekly && rated && (
           <button
             type="button"
@@ -353,8 +350,9 @@ export default function MuscleBalanceCard({ S, onShare }) {
           <Icon name="target" size={14} />
           <span>{isFa ? 'هدف' : t('Goals')}</span>
         </button>
-      </div>
-    </div>
+        </div>
+      }
+    />
 
     <Segmented
       className="seg-range"

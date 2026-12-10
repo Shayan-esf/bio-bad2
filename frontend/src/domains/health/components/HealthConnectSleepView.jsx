@@ -373,12 +373,8 @@ export default function HealthConnectSleepView() {
     <div className="narrow pb-24 select-none text-start transition-all duration-300" style={{ direction: isFa ? 'rtl' : 'ltr' }}>
       {/* 1. Standard Page Header */}
       <PageHeader
-        title={isFa ? 'پنجرهٔ خواب و ریکاوری' : 'Sleep & Recovery Window'}
-        subtitle={
-          isFa
-            ? 'پایش هوشمند خواب، ریتم شبانه‌روزی و بدهی ریکاوری'
-            : 'Wearable & circadian sleep telemetry, debt & recovery'
-        }
+        title={isFa ? 'خواب و ریکاوری' : 'Sleep & Recovery'}
+        subtitle={isFa ? 'ریتم خواب شبانه‌روزی' : 'Circadian sleep window'}
         icon="moon"
         iconColor="purple"
         iconSize="lg"

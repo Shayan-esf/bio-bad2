@@ -3,8 +3,8 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { useStore } from '@store/core/useStore.js'
 import { toFaNum } from '@domains/nutrition/features/calories/calorie-data.js'
 import { calculateRealCalorieTrends } from '@domains/nutrition/features/calories/calorie-model.js'
+import { CardHeader } from '@shared/ui'
 import Icon from '@shared/ui/Icon.jsx'
-import CardIcon from '@shared/ui/CardIcon.jsx'
 
 function MiniMacroBar({ label, value, goal, color }) {
   const ratio = goal > 0 ? Math.min(1, value / goal) : 0
@@ -58,56 +58,35 @@ export default function CaloriesTrendCard({ goal = 2000, days: propDays, goals: 
 
   return (
     <div className="card emerald select-none" data-tone="emerald">
-      {/* Top Header Row with Range Pills */}
-      <div className="card-header flex items-center justify-between mb-4">
-        <div className="card-title-wrap flex items-center gap-3">
-          <CardIcon name="bar-chart-2" tone="emerald" size="md" />
-          <div>
-            <h3 className="text-[15px] font-black text-[var(--label)] m-0 leading-tight">
-              روند دریافت کالری
-            </h3>
-            <span className="text-[11px] font-medium text-[var(--label-2)] mt-0.5 block">
-              تاریخچه و میانگین در مقایسه با تارگت
-            </span>
-          </div>
-        </div>
+      {/* Top Header Row */}
+      <CardHeader
+        title="روند دریافت کالری"
+        subtitle={`میانگین ${toFaNum(average)} · هدف ${toFaNum(effectiveGoal)} کالری`}
+        icon="bar-chart-2"
+        tone="emerald"
+        showOpen={false}
+      />
 
-        {/* Range Pills */}
-        <div className="bg-[var(--surface-2)] p-1 rounded-xl flex items-center gap-1 border border-black/5 dark:border-white/5">
+      {/* Range Tabs on its own row */}
+      <div className="mb-4 grid grid-cols-3 gap-1 rounded-xl border border-black/5 bg-[var(--surface-2)] p-1 dark:border-white/5">
+        {[
+          { id: 'week', label: 'هفته' },
+          { id: 'month', label: 'ماه' },
+          { id: 'threeMonths', label: 'فصل' },
+        ].map(tab => (
           <button
+            key={tab.id}
             type="button"
-            onClick={() => handleRangeChange('week')}
-            className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${
-              range === 'week'
-                ? 'bg-[var(--surface)] text-emerald-600 dark:text-emerald-400 shadow-2xs font-black'
-                : 'text-[var(--label-2)] hover:text-[var(--label)]'
+            onClick={() => handleRangeChange(tab.id)}
+            className={`h-8 whitespace-nowrap rounded-lg text-xs transition-colors cursor-pointer ${
+              range === tab.id
+                ? 'bg-[var(--surface)] text-emerald-600 dark:text-emerald-400 shadow-2xs font-semibold'
+                : 'font-medium text-[var(--label-2)] hover:text-[var(--label)]'
             }`}
           >
-            هفته
+            {tab.label}
           </button>
-          <button
-            type="button"
-            onClick={() => handleRangeChange('month')}
-            className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${
-              range === 'month'
-                ? 'bg-[var(--surface)] text-emerald-600 dark:text-emerald-400 shadow-2xs font-black'
-                : 'text-[var(--label-2)] hover:text-[var(--label)]'
-            }`}
-          >
-            ماه
-          </button>
-          <button
-            type="button"
-            onClick={() => handleRangeChange('threeMonths')}
-            className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${
-              range === 'threeMonths'
-                ? 'bg-[var(--surface)] text-emerald-600 dark:text-emerald-400 shadow-2xs font-black'
-                : 'text-[var(--label-2)] hover:text-[var(--label)]'
-            }`}
-          >
-            فصل
-          </button>
-        </div>
+        ))}
       </div>
 
       {/* 3 Summary Stats */}

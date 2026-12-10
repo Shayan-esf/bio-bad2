@@ -6,114 +6,103 @@ import { getCourseProgressSummary } from '../hooks/useCourseProgress.js'
 import { formatDuration, formatPrice } from '../lib/format.js'
 import { BRAND_BLUE } from '../lib/brand.js'
 
-function AccessChip({ course }) {
+function AccessTag({ course }) {
   const price = Number(course.price) || 0
-  const base =
-    'inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1 text-[10.5px] font-black backdrop-blur-md'
+  const base = 'inline-flex shrink-0 items-center whitespace-nowrap rounded-md bg-black/55 px-2 py-1 text-xs font-medium tabular-nums text-white'
 
   if (course.access === 'purchased') {
-    return (
-      <span className={`${base} bg-[#eaf9f1]/95 text-[#15803d]`}>
-        <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-[#22c55e]" />
-        <span>خریداری‌شده</span>
-      </span>
-    )
+    return <span className={base}>خریداری‌شده</span>
   }
   if (course.access === 'premium') {
-    return (
-      <span className={`${base} bg-[#e0f2fe]/95 text-[#0369a1]`}>
-        <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-[#0ea5e9]" />
-        <span>پریمیوم</span>
-      </span>
-    )
+    return <span className={base}>پریمیوم</span>
   }
   if (price > 0) {
-    return (
-      <span className={`${base} border border-white/15 bg-black/65 text-amber-200`}>
-        {formatPrice(price)}
-      </span>
-    )
+    return <span className={base}>{formatPrice(price)}</span>
   }
-  return (
-    <span className={`${base} bg-[#eaf9f1]/95 text-[#15803d]`}>
-      <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-[#22c55e]" />
-      <span>رایگان</span>
-    </span>
-  )
+  return <span className={base}>رایگان</span>
 }
 
 export default function VideoCourseCard({ course, className = '' }) {
   const cover = course.coverImage || ''
-  const accent = course.accentColor && course.accentColor !== '#8b5cf6' ? course.accentColor : BRAND_BLUE
   const progress = getCourseProgressSummary(course.id, Number(course.sessionCount) || 0)
+  const tagLabel = course.categoryLabel || course.badge || course.level
 
   return (
     <Link
       to={`/video-courses/${encodeURIComponent(course.id)}`}
-      className={`group relative block h-[212px] shrink-0 snap-start overflow-hidden rounded-3xl border border-[var(--border)] bg-[var(--surface)] shadow-[0_6px_24px_-6px_rgba(10,15,30,0.12)] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_14px_34px_-10px_rgba(10,15,30,0.2)] ${className}`}
+      className={`group relative block h-44 shrink-0 snap-start overflow-hidden rounded-2xl border border-[var(--border)] bg-[#0a090a] transition-[border-color,transform] duration-200 hover:border-[var(--label-3)] active:scale-[0.98] sm:h-48 ${className}`}
     >
       {cover ? (
         <img
           src={publicMediaUrl(cover)}
           alt=""
           loading="lazy"
-          className="pointer-events-none absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+          className="pointer-events-none absolute inset-0 h-full w-full object-cover"
         />
       ) : (
         <div
           className="absolute inset-0 flex items-center justify-center"
-          style={{ backgroundImage: `linear-gradient(150deg, ${accent}cc, #0a1433 82%)` }}
+          style={{ backgroundColor: '#111827' }}
         >
-          <Icon name="video" size={38} className="text-white/20" />
+          <Icon name="video" size={24} className="text-white/25" />
         </div>
       )}
 
-      <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/92 via-black/38 to-black/20" />
+      {/* Directional RTL scrim for calm right-side text legibility */}
+      <div className="pointer-events-none absolute inset-0 bg-gradient-to-l from-black/85 via-black/45 to-black/15" />
+      <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent" />
 
       <div className="relative z-10 flex h-full flex-col justify-between p-4 text-start">
         <div className="flex items-start justify-between gap-2">
-          <AccessChip course={course} />
-          <div className="flex items-center gap-1.5">
+          <span className="truncate text-xs font-medium text-white/75">
+            {course.coachName || 'دوره ویدیویی'}
+          </span>
+          <div className="flex shrink-0 items-center gap-2">
             {progress.percent > 0 && (
-              <span className="inline-flex shrink-0 items-center rounded-full bg-black/55 px-2 py-0.5 text-[10px] font-black text-emerald-300 backdrop-blur-md">
+              <span className="text-xs font-medium tabular-nums text-[#4dce7c]">
                 {toPersianDigits(progress.percent)}٪
               </span>
             )}
-            {(course.badge || course.level) && (
-              <span className="inline-flex shrink-0 items-center whitespace-nowrap rounded-full border border-white/20 bg-black/40 px-2 py-0.5 text-[9.5px] font-bold text-white/95 backdrop-blur-md">
-                {course.badge || course.level}
-              </span>
-            )}
+            <AccessTag course={course} />
           </div>
         </div>
 
-        <div className="flex flex-col gap-2">
-          <h3 className="m-0 line-clamp-2 text-[15px] font-black leading-snug text-white [text-shadow:0_2px_10px_rgba(0,0,0,0.45)] sm:text-[16px]">
+        <div className="flex max-w-[90%] flex-col items-start gap-2">
+          <h3 className="m-0 line-clamp-2 text-base font-semibold leading-snug text-white">
             {course.title}
           </h3>
 
-          <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[11px] font-bold text-white/85">
-            <span className="flex min-w-0 items-center gap-1">
-              <Icon name="personCircle" size={13} className="shrink-0 text-white/70" />
-              <span className="truncate">{course.coachName || course.categoryLabel || 'دوره ویدیویی'}</span>
-            </span>
-            {course.sessionCount > 0 && (
-              <span className="shrink-0 whitespace-nowrap text-white/75">
-                {toPersianDigits(course.sessionCount || 0)} جلسه
+          <div className="flex flex-wrap items-center gap-2">
+            {tagLabel && (
+              <span
+                className="inline-flex items-center rounded-md px-2.5 py-0.5 text-xs font-medium text-white"
+                style={{ backgroundColor: BRAND_BLUE }}
+              >
+                {tagLabel}
               </span>
             )}
-            {Number(course.totalDurationSec) > 0 && (
-              <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap text-white/75">
-                <Icon name="clock" size={11} />
-                <span>{formatDuration(course.totalDurationSec)}</span>
-              </span>
-            )}
+            <div className="flex items-center gap-2 text-xs tabular-nums text-white/85">
+              {course.sessionCount > 0 && (
+                <span className="whitespace-nowrap">
+                  {toPersianDigits(course.sessionCount)} جلسه
+                </span>
+              )}
+              {course.sessionCount > 0 && Number(course.totalDurationSec) > 0 && (
+                <span aria-hidden="true" className="text-white/45">·</span>
+              )}
+              {Number(course.totalDurationSec) > 0 && (
+                <span className="inline-flex items-center gap-1 whitespace-nowrap">
+                  <Icon name="clock" size={16} className="text-white/75" />
+                  <span>{formatDuration(course.totalDurationSec)}</span>
+                </span>
+              )}
+            </div>
           </div>
 
           {progress.percent > 0 && (
-            <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/20">
+            <div className="h-1 w-full overflow-hidden rounded-full bg-white/20">
               <div
-                className="h-full rounded-full bg-[#4dce7c] transition-all duration-300"
+                className="h-full rounded-full bg-[#4dce7c] transition-[width] duration-300"
                 style={{ width: `${progress.percent}%` }}
               />
             </div>

@@ -1,5 +1,4 @@
-import { CardOpenButton } from '@shared/ui'
-import CardIcon from '@shared/ui/CardIcon.jsx'
+import { CardHeader } from '@shared/ui'
 import Icon from '@shared/ui/Icon.jsx'
 import HrvSinus3dSvg from '../../components/HrvSinus3dSvg.jsx'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
@@ -63,44 +62,15 @@ export default function HrvRecoveryCard({
       }}
     >
       {/* 1. Header Row */}
-      <div
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          gap: 10,
-          marginBottom: 14,
-        }}
-      >
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
-          <CardIcon name="heart" tone="purple" size="md" />
-          <div style={{ minWidth: 0 }}>
-            <h3
-              style={{
-                margin: 0,
-                fontSize: 15,
-                fontWeight: 800,
-                color: 'var(--label)',
-                letterSpacing: '-0.02em',
-              }}
-            >
-              {isFa ? 'تغییرپذیری ضربان قلب (HRV)' : 'Heart Rate Variability'}
-            </h3>
-            <div className="muted small" style={{ fontSize: 11.5, marginTop: 2 }}>
-              {isAvailable
-                ? (isFa ? 'شاخص RMSSD و توازن سیستم عصبی خودکار (CNS)' : 'RMSSD index & Autonomic nervous balance')
-                : (isFa ? 'هنوز داده‌ای ثبت نشده است' : 'No HRV recorded today')}
-            </div>
-          </div>
-        </div>
-
-        {/* Standard Icon Details Button */}
-        <CardOpenButton
-            size="sm"
-            label={isFa ? 'مشاهده جزئیات ریکاوری عصبی' : 'View HRV details'}
-            onClick={onClick}
-          />
-      </div>
+      <CardHeader
+        showSubtitle
+        title={isFa ? 'تغییرپذیری ضربان (HRV)' : 'HRV & Recovery'}
+        subtitle={isAvailable ? (isFa ? 'توازن سیستم عصبی' : 'Autonomic balance') : (isFa ? 'داده‌ای ثبت نشده' : 'No data yet')}
+        icon="heart"
+        tone="purple"
+        openLabel={isFa ? 'مشاهده جزئیات ریکاوری عصبی' : 'View HRV details'}
+        onOpen={onClick}
+      />
 
       {/* 2. Primary Metric & Health Insight Row */}
       <div

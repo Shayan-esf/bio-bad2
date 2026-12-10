@@ -10,6 +10,8 @@ export function WorkoutReportHeader({ w, st, isFa, navigate, saveNote, onShare, 
     <PageHeader
       title={w.name || (isFa ? 'گزارش تمرین' : 'Workout Report')}
       subtitle={[fmtDate(w.d, true), ...(w.bw ? [fmtNum(w.bw) + ' ' + st.unit] : [])].join(' · ')}
+      icon="dumbbell"
+      iconColor="mint"
       onBack={() => {
         saveNote()
         navigate(-1)

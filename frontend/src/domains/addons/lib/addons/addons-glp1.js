@@ -2,8 +2,8 @@ import { PRO_PLANS } from './addons-smart-coach.js'
 
 export const GLP1_ADDON = {
   id: 'glp1_companion',
-  name: 'همیار بیومتابولیک GLP-1',
-  englishName: 'GLP-1 Metabolic Companion',
+  name: 'همراه درمان GLP-1',
+  englishName: 'GLP-1 Treatment Companion',
   tagline: 'تزریق‌ها و علائم روزانه در کنار آب، وعده‌ها، پروتئین و روند وزن ثبت‌شده در بیوپاد',
   group: 'nutrition',
   access: 'pro',
@@ -12,7 +12,7 @@ export const GLP1_ADDON = {
   colors: ['#8B5CF6', '#A78BFA'],
   enabled: false,
   badge: 'پریمیوم',
-  surface: 'صفحه امروز و دفتر همیار GLP-1',
+  surface: 'صفحه امروز و دفتر همراه درمان GLP-1',
   route: '/glp1',
   plans: PRO_PLANS,
   jobs: [

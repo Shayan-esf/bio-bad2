@@ -73,11 +73,11 @@ export function HydrationSettingsTab({ S, update, toast, isFa }) {
           <CardIcon name="slider" tone="blue" size="sm" />
           <div>
             <h3 className="m-0 text-sm font-black text-(--label)">
-              {isFa ? 'روش محاسبهٔ هدف روزانه' : 'Daily Target Method'}
+              {isFa ? 'روش محاسبهٔ هدف' : 'Daily Target Method'}
             </h3>
             <p className="m-0 mt-0.5 text-[11px] text-(--label-2)">
               {isFa
-                ? 'محاسبهٔ هوشمند بر اساس وزن و تمرین یا عدد ثابت دستی'
+                ? 'هوشمند یا عدد ثابت دستی'
                 : 'Physiological smart formula or fixed manual target'}
             </p>
           </div>
@@ -186,7 +186,7 @@ export function HydrationSettingsTab({ S, update, toast, isFa }) {
                   {isFa ? 'تعدیل‌کننده‌های هوشمند' : 'Smart Modifiers'}
                 </h3>
                 <p className="m-0 mt-0.5 text-[11px] text-(--label-2)">
-                  {isFa ? 'افزودن خودکار بانس آب در شرایط خاص' : 'Automatic hydration bonuses'}
+                  {isFa ? 'افزودن خودکار بانس آب' : 'Automatic hydration bonuses'}
                 </p>
               </div>
             </div>
@@ -317,10 +317,10 @@ export function HydrationSettingsTab({ S, update, toast, isFa }) {
           <CardIcon name="cup" tone="blue" size="sm" />
           <div>
             <h3 className="m-0 text-sm font-black text-(--label)">
-              {isFa ? 'لیوان شخصی و یادآور هوشمند' : 'Custom Cup & Smart Reminder'}
+              {isFa ? 'لیوان شخصی و یادآور' : 'Custom Cup & Smart Reminder'}
             </h3>
             <p className="m-0 mt-0.5 text-[11px] text-(--label-2)">
-              {isFa ? 'شخصی‌سازی دکمهٔ ثبت سریع و ریتم اعلان‌ها' : 'Customize your 1-tap glass size and reminders'}
+              {isFa ? 'حجم ثبت سریع و اعلان‌ها' : 'Customize your 1-tap glass size and reminders'}
             </p>
           </div>
         </div>

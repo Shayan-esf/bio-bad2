@@ -187,7 +187,7 @@ export default function CaffeineView() {
     <div className="narrow px-2 pb-28 select-none" style={{ direction: isFa ? 'rtl' : 'ltr' }}>
       <PageHeader
         title={isFa ? 'پنجرهٔ کافئین' : 'Caffeine Window'}
-        subtitle={isFa ? 'ردپای متابولیک، زمان‌بندی خواب و مکمل قبل تمرین' : 'Metabolic trace, sleep cutoff and pre-workout'}
+        subtitle={isFa ? 'زمان‌بندی کافئین و خواب' : 'Caffeine & sleep cutoff'}
         icon="coffee"
         iconColor="coffee"
         iconSize="lg"

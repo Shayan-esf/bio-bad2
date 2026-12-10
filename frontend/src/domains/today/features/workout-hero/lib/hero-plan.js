@@ -1,5 +1,5 @@
 import { EXIDX } from '@domains/exercises/lib/exercises.js'
-import { t, exerciseNameFor } from '@shared/lib/i18n/i18n.js'
+import { exerciseNameFor } from '@shared/lib/i18n/i18n.js'
 
 const DEFAULT_REST_SEC = 90
 const DEFAULT_REPS = '۱۰-۱۲'
@@ -74,21 +74,4 @@ export function estimateWorkoutMinutes(exercises) {
     }
   })
   return Math.max(5, Math.round(totalSec / 60))
-}
-
-export function countPlannedSets(exercises, fallbackCount) {
-  if (exercises.length > 0) {
-    return exercises.reduce((sum, e) => sum + (e.sets || 3), 0)
-  }
-  return fallbackCount || 0
-}
-
-// Key targeted muscles for a quick glance, capped at four chips.
-export function collectFocusMuscles(exercises) {
-  const set = new Set()
-  exercises.forEach(ex => {
-    if (ex.def?.tg) set.add(t(ex.def.tg))
-    else if (ex.bp) set.add(t(ex.bp))
-  })
-  return Array.from(set).slice(0, 4)
 }

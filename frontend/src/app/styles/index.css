@@ -172,6 +172,7 @@
   --r: 16px;
   --r-sm: 10px;
   --pad: 16px;
+  --section-gap: 16px;
   --icon-stroke: 1.8;
 
   /* card elevations & borders */
@@ -760,6 +761,30 @@ button,
   margin: 0 auto;
 }
 
+/* Standardized vertical spacing between page sections (mobile-first).
+   The container owns the rhythm via `gap: var(--section-gap)` and neutralizes
+   legacy `.card` / utility block margins on direct children (and single-card
+   section wrappers) so adjacent sections never double-stack margins + gap. */
+.page-sections {
+  display: flex;
+  flex-direction: column;
+  gap: var(--section-gap);
+}
+
+/* Give the Today screen a little more breathing room on phone layouts. */
+.today-home-sections {
+  gap: 24px;
+}
+
+.page-sections > * {
+  margin-block: 0;
+}
+
+.page-sections > .card,
+.page-sections > * > .card:last-child {
+  margin-block-end: 0;
+}
+
 /* The first-run tour (domains/auth/components/IntroOnboardingView.jsx) is the one page that
    leaves the phone column: its slide is two columns on a desktop canvas, and 560px would
    strand it in the middle of the screen. Below 1024px the shell is exactly the phone layout. */
@@ -1120,38 +1145,7 @@ html[dir="rtl"] .sb-back-btn [data-icon="chevronRight"] {
   transition: background var(--fast), transform var(--fast);
 }
 
-/* PageHeader standardized sticky shell */
-.page-header-sticky-wrapper {
-  position: sticky;
-  top: calc(var(--sat, 0px) + var(--conn, 0px) + var(--ghost, 0px));
-  z-index: 30;
-  margin-inline: 0;
-  padding-inline: 0;
-  padding-top: 6px;
-  padding-bottom: 8px;
-  background: var(--bg);
-  box-sizing: border-box;
-}
-
-.page-header-sticky-wrapper::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 50%;
-  width: 100vw;
-  transform: translateX(-50%);
-  background: var(--bg);
-  z-index: -1;
-  pointer-events: none;
-}
-
-@media (min-width: 640px) {
-  .page-header-sticky-wrapper {
-    padding-top: 8px;
-    padding-bottom: 10px;
-  }
-}
+/* PageHeader core UI styles live in shared/ui/page-header.css */
 
 .plan-header-actions {
   position: relative;
@@ -1540,163 +1534,7 @@ h4.sec {
   min-width: 0;
 }
 
-.card-icon-squircle {
-  width: 40px;
-  height: 40px;
-  border-radius: 12px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 22px;
-  --icon-stroke: 2.2;
-  flex: none;
-  background: var(--surface-3);
-  color: var(--label);
-}
-
-.card-icon-squircle .icn {
-  width: 22px;
-  height: 22px;
-  font-size: 22px;
-  display: block;
-}
-
-.card-icon-squircle.mint,
-.card-icon-squircle.green {
-  background: #e6fcf0;
-  color: #059669
-}
-
-.card-icon-squircle.blue {
-  background: #e0f2fe;
-  color: #0284c7
-}
-
-.card-icon-squircle.indigo {
-  background: #e0e7ff;
-  color: #4f46e5;
-}
-
-.card-icon-squircle.purple {
-  background: #f3e8ff;
-  color: #7c3aed
-}
-
-.card-icon-squircle.peach {
-  background: #ffedd5;
-  color: #ea580c
-}
-
-.card-icon-squircle.amber {
-  background: #fef3c7;
-  color: #d97706;
-}
-
-.card-icon-squircle.cyan {
-  background: #cffafe;
-  color: #0891b2;
-}
-
-.card-icon-squircle.pink {
-  background: #fce7f3;
-  color: #db2777
-}
-
-.card-icon-squircle.rose {
-  background: #ffe4e6;
-  color: #e11d48;
-}
-
-.card-icon-squircle.coffee {
-  background: #FAF3EC;
-  color: #A77450;
-}
-
-.card-icon-squircle.neutral {
-  background: var(--surface-3);
-  color: var(--label-2)
-}
-
-.card-icon-squircle.slate {
-  background: #f1f5f9;
-  color: #64748b;
-}
-
-:root[data-theme="dark"] .card-icon-squircle.slate {
-  background: rgba(148, 163, 184, .18);
-  color: #94a3b8;
-}
-
-:root[data-theme="dark"] .card-icon-squircle.mint,
-:root[data-theme="dark"] .card-icon-squircle.green {
-  background: rgba(16, 185, 129, .18);
-  color: #34d399
-}
-
-:root[data-theme="dark"] .card-icon-squircle.blue {
-  background: rgba(14, 165, 233, .18);
-  color: #38bdf8
-}
-
-:root[data-theme="dark"] .card-icon-squircle.indigo {
-  background: rgba(99, 102, 241, .18);
-  color: #818cf8
-}
-
-:root[data-theme="dark"] .card-icon-squircle.purple {
-  background: rgba(139, 92, 246, .18);
-  color: #a78bfa
-}
-
-:root[data-theme="dark"] .card-icon-squircle.peach {
-  background: rgba(249, 115, 22, .18);
-  color: #fb923c
-}
-
-:root[data-theme="dark"] .card-icon-squircle.amber {
-  background: rgba(245, 158, 11, .22);
-  color: #fbbf24;
-}
-
-:root[data-theme="dark"] .card-icon-squircle.cyan {
-  background: rgba(6, 182, 212, .18);
-  color: #22d3ee
-}
-
-:root[data-theme="dark"] .card-icon-squircle.pink {
-  background: rgba(236, 72, 153, .18);
-  color: #f472b6
-}
-
-:root[data-theme="dark"] .card-icon-squircle.rose {
-  background: rgba(244, 63, 94, .18);
-  color: #fb7185;
-}
-
-:root[data-theme="dark"] .card-icon-squircle.coffee {
-  background: rgba(167, 116, 80, .22);
-  color: #d4a373;
-}
-
-:root[data-theme="dark"] .card-icon-squircle.neutral {
-  background: rgba(156, 163, 175, .15);
-  color: #9ca3af
-}
-
-.card-icon-squircle.mini {
-  width: 40px;
-  height: 40px;
-  border-radius: 13px;
-  font-size: 21px;
-  --icon-stroke: 2.3;
-}
-
-.card-icon-squircle.mini .icn {
-  width: 21px;
-  height: 21px;
-  font-size: 21px;
-  --icon-stroke: 2.3;
-}
+/* CardIcon (.card-icon-squircle) core UI styles live in shared/ui/card-icon.css */
 
 .card-title-text {
   min-width: 0
@@ -16246,12 +16084,6 @@ button.wl-summary {
   border-radius: 12px;
   background: repeating-linear-gradient(to top, var(--sep) 0 1px, transparent 1px 22px),
     linear-gradient(to top, color-mix(in srgb, var(--trend-accent) 6%, transparent), transparent);
-}
-.trend-widget .card-circle-open-btn {
-  box-shadow: none;
-  color: var(--label);
-  background: var(--surface-2);
-  border-radius: 12px;
 }
 .trend-widget .trend-caption {
   display: flex;

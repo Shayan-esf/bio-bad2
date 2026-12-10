@@ -11,10 +11,10 @@ export function HydrationTimePatternCard({ timeOfDay, isFa }) {
         <CardIcon name="clock" tone="blue" size="sm" />
         <div>
           <h3 className="m-0 text-sm font-black text-(--label)">
-            {isFa ? 'الگوی زمانی نوشیدن آب (۷ روز)' : 'Time-of-Day Pattern (7d)'}
+            {isFa ? 'الگوی زمانی (۷ روز)' : 'Time-of-Day Pattern (7d)'}
           </h3>
           <p className="m-0 mt-0.5 text-[11px] text-(--label-2)">
-            {isFa ? 'بیشتر آبت را در چه ساعتی از روز می‌نوشی؟' : 'When you drink most of your fluids'}
+            {isFa ? 'ساعات اوج مصرف آب' : 'When you drink most of your fluids'}
           </p>
         </div>
       </div>

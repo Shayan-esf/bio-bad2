@@ -25,6 +25,7 @@ vi.mock('@store/ui/useUI.js', () => ({
 }))
 
 import TodayWorkoutHeroCard from '../../../domains/today/features/workout-hero/TodayWorkoutHeroCard.jsx'
+import { pickFocusMuscles } from '../../../domains/today/features/workout-hero/components/WorkoutHeroArtwork.jsx'
 import { RestReasonSheet } from '../../../domains/today/features/workout-hero/components/RestReasonSheet.jsx'
 import { dayOverrideSheet } from '../../../app/sheets.jsx'
 
@@ -53,6 +54,43 @@ function buildWeekStartContainingToday() {
 }
 
 describe('TodayWorkoutHeroCard — unified two-part week strip & rest reasons', () => {
+  it('keeps the planned workout compact and shows set progress only during the session', () => {
+    const routine = {
+      id: 'legs',
+      name: 'Leg day',
+      ex: [{ id: 'planned-squat', name: 'Squat', sets: 3 }],
+    }
+    const state = { unit: 'kg', workouts: [], routines: [routine], week: {}, dayPlan: {} }
+    const onToday = vi.fn()
+    const renderCard = S => root.render(
+      <TodayWorkoutHeroCard S={S} todayRoutines={[routine]} routine={routine} todayName={routine.name} onToday={onToday} />
+    )
+
+    act(() => renderCard(state))
+    expect(host.querySelector('.workout-hero > .card-decor[aria-hidden="true"] svg')).not.toBeNull()
+    expect(host.querySelectorAll('.workout-hero-metric')).toHaveLength(2)
+    expect(host.querySelector('.workout-hero-metric').textContent).toContain('۱ حرکت')
+    expect(host.querySelector('button.workout-hero-metric, .workout-hero button[aria-expanded], .workout-hero .bodymap')).toBeNull()
+    expect(host.querySelector('progress')).toBeNull()
+    const start = [...host.querySelectorAll('button')].find(button => button.textContent === 'شروع تمرین')
+    act(() => start.click())
+    expect(onToday).toHaveBeenCalledOnce()
+
+    act(() => renderCard({
+      ...state,
+      active: {
+        name: 'Upper body',
+        entries: [
+          { id: 'logged-press', sets: [{ done: true }] },
+          { id: 'planned-squat', sets: [{ done: false }] },
+        ],
+      },
+    }))
+    expect(host.querySelectorAll('.workout-hero-metric')).toHaveLength(1)
+    expect(host.querySelector('progress').getAttribute('value')).toBe('1')
+    expect(host.querySelector('progress').getAttribute('max')).toBe('2')
+  })
+
   it('renders 7 days of this week with no past/next week navigation arrows', () => {
     const wkStart = buildWeekStartContainingToday()
     act(() => {
@@ -79,7 +117,6 @@ describe('TodayWorkoutHeroCard — unified two-part week strip & rest reasons', 
     expect(strip).not.toBeNull()
     const dayButtons = strip.querySelectorAll('button')
     expect(dayButtons.length).toBe(7)
-    expect(host.textContent).toContain('این هفته')
     expect(host.textContent).not.toContain('هفته قبل')
     expect(host.textContent).not.toContain('هفته بعد')
   })
@@ -220,7 +257,6 @@ describe('TodayWorkoutHeroCard — unified two-part week strip & rest reasons', 
     const tue = new Date(wkStart)
     tue.setDate(wkStart.getDate() + 1)
     const monIso = isoOf(mon)
-    const tueIso = isoOf(tue)
     const pullRoutine = { id: 'r-pull', name: 'روز دوم: زیربغل', ex: [{ id: 'ex1', sets: 3, reps: '10' }] }
 
     act(() => {
@@ -260,5 +296,31 @@ describe('TodayWorkoutHeroCard — unified two-part week strip & rest reasons', 
     // Tuesday (index 1) had Pull scheduled and performed on Monday -> NOT purple substituted state
     expect(dayButtons[1].getAttribute('aria-label')).not.toContain('جایگزین‌شده')
     expect(dayButtons[1].innerHTML).not.toContain('bg-purple-500/18')
+  })
+
+  it('picks up to 2 distinct muscle regions by load, and 1 region for >5 sessions/week specialists', () => {
+    const legsAndAbs = { quadriceps: 5, gluteal: 6, hamstring: 3.2, abs: 4 }
+    expect(pickFocusMuscles(legsAndAbs, 2)).toEqual(['quadriceps', 'abs'])
+    expect(pickFocusMuscles(legsAndAbs, 1)).toEqual(['quadriceps'])
+    // Minor secondary stabilizer (<25% of top load) should not take a second focus slot
+    expect(pickFocusMuscles({ quadriceps: 8, 'lower-back': 1 }, 2)).toEqual(['quadriceps'])
+  })
+
+  it('shows session number eyebrow and trims trailing cardio from the hero title', () => {
+    const routine = { id: 'r-legs', name: 'روز چهارم: عضلات پا، شکم و هوازی', ex: [{ id: 'ex1', sets: 3 }] }
+    act(() => {
+      root.render(
+        <TodayWorkoutHeroCard
+          S={{ unit: 'kg', workouts: [], routines: [routine], week: {}, dayPlan: {} }}
+          todayRoutines={[routine]}
+          routine={routine}
+          todayName={routine.name}
+          onToday={vi.fn()}
+        />
+      )
+    })
+    const heading = host.querySelector('.workout-hero h3')
+    expect(heading.textContent).toBe('عضلات پا، شکم')
+    expect(host.textContent).toContain('جلسه چهارم')
   })
 })

@@ -6,7 +6,7 @@ import { Thumb } from '@domains/media/index.js'
 import { recentStrengthInsights, strengthBalanceSummary, weightedPersonalRecords, workoutWeekSummary } from '@domains/stats/features/exercise-progress/progress-summary.js'
 import { DAYS, DAYN, fmtDate, fmtDateRange, SATURDAY, SUNDAY, todayISO, weekStartOf } from '@shared/lib/i18n/format.js'
 import { exerciseNameFor, t } from '@shared/lib/i18n/i18n.js'
-import CardOpenButton from '@shared/ui/CardOpenButton.jsx'
+import { CardHeader } from '@shared/ui'
 import Icon from '@shared/ui/Icon.jsx'
 import { useStore } from '@store/core/useStore.js'
 import './exercise-progress.css'
@@ -29,11 +29,18 @@ export function WeeklyProgressCard({ records, isFa, num, onSelectExercise }) {
     : `Last 4 weeks · ${push} push sets and ${pull} pull sets`
 
   return (
-    <section className="card exercise-progress-panel">
-      <header className="exercise-progress-heading">
-        <h2>{isFa ? 'پیشرفت هفتگی' : 'Weekly progress'}</h2>
-        <span>{num(total)} {isFa ? 'ست کاری' : 'working sets'}</span>
-      </header>
+    <section className="card blue exercise-progress-panel" data-tone="blue">
+      <CardHeader
+        title={isFa ? 'پیشرفت هفتگی' : 'Weekly progress'}
+        icon="chart"
+        tone="blue"
+        showOpen={false}
+        actions={
+          <span className="text-xs font-bold tabular-nums text-[var(--label-2)]">
+            {num(total)} {isFa ? 'ست کاری' : 'working sets'}
+          </span>
+        }
+      />
       <div className="exercise-week-navigation">
         <button type="button" className="exercise-progress-icon" disabled={!hasOlderWeeks} aria-label={isFa ? 'هفتهٔ قبل' : 'Previous week'} onClick={() => setWeeksBack(weeksBack + 1)}>
           <Icon name={isFa ? 'chevronRight' : 'chevronLeft'} size={15} />
@@ -92,14 +99,14 @@ export function StrengthBalanceSummaryCard({ isFa, num, weight, displayUnit }) {
   const visibleRows = showAll ? rows : rows.slice(0, 3)
   const shownDifferences = visibleRows.some(row => row.difference != null)
   return (
-    <section className="card exercise-progress-panel">
-      <header className="exercise-progress-heading">
-        <div>
-          <h2>{isFa ? 'تعادل قدرت' : 'Strength balance'}</h2>
-          <span>{t(template)}</span>
-        </div>
-        <CardOpenButton as={Link} to="/structural-balance" size="sm" label={isFa ? 'جزئیات تعادل قدرت' : 'Strength balance details'} />
-      </header>
+    <section className="card blue exercise-progress-panel" data-tone="blue">
+      <CardHeader
+        title={isFa ? 'تعادل قدرت' : 'Strength balance'}
+        icon="scale"
+        tone="blue"
+        openLabel={isFa ? 'جزئیات تعادل قدرت' : 'Strength balance details'}
+        openButtonProps={{ as: Link, to: '/structural-balance' }}
+      />
       <p className="exercise-balance-summary">
         {assessed
           ? (isFa ? `${num(reached)} از ${num(assessed)} حرکت به نسبت هدف رسیده‌اند.` : `${reached} of ${assessed} assessed movements meet the target ratio.`)
@@ -158,11 +165,18 @@ export function PersonalRecordsCard({ records, isFa, num, weight, displayUnit })
   const visible = showAll ? sorted : sorted.slice(0, 3)
 
   return (
-    <section className="card exercise-progress-panel">
-      <header className="exercise-progress-heading">
-        <h2><Icon name="trophy" size={17} />{isFa ? 'رکوردهای شخصی وزنه' : 'Personal weight records'}</h2>
-        <span>{num(ranked.length)}</span>
-      </header>
+    <section className="card amber exercise-progress-panel" data-tone="amber">
+      <CardHeader
+        title={isFa ? 'رکوردهای شخصی' : 'Personal records'}
+        icon="trophy"
+        tone="amber"
+        showOpen={false}
+        actions={
+          <span className="rounded-full bg-[var(--surface-2)] px-2.5 py-0.5 text-xs font-extrabold tabular-nums text-[var(--label-2)]">
+            {num(ranked.length)}
+          </span>
+        }
+      />
       {ranked.length > 1 && (
         <div className="exercise-progress-metrics" role="group" aria-label={isFa ? 'مرتب‌سازی رکوردها' : 'Sort records'}>
           <button type="button" aria-pressed={sortBy === 'weight'} onClick={() => setSortBy('weight')}>{isFa ? 'سنگین‌ترین' : 'Heaviest'}</button>

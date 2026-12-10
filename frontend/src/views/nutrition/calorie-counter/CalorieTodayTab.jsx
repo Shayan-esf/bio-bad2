@@ -4,7 +4,7 @@ import {
   CaloriesStreakCard,
 } from '@domains/nutrition/index.js'
 import { toFaNum } from '@domains/nutrition/features/calories/calorie-data.js'
-import CardIcon from '@shared/ui/CardIcon.jsx'
+import { CardHeader } from '@shared/ui'
 import Icon from '@shared/ui/Icon.jsx'
 import CalorieDateStrip from './CalorieDateStrip.jsx'
 import CalorieCoachRegimenBadge from './CalorieCoachRegimenBadge.jsx'
@@ -83,27 +83,24 @@ export default function CalorieTodayTab({
       />
 
       {/* 5. Workout Burn & Remaining Macro Budget Card */}
-      <section className="card flex flex-col gap-3 p-4 sm:p-5" aria-label="تراز خالص و بودجه باقیمانده">
-        <header className="flex items-start justify-between gap-2">
-          <div className="flex min-w-0 items-center gap-2.5">
-            <CardIcon name="flame" tone="emerald" size="sm" />
-            <div className="min-w-0">
-              <h3 className="m-0 text-sm font-black text-(--label)">تراز انرژی و بودجه امروز</h3>
-              <p className="m-0 mt-0.5 text-[11px] text-(--label-2)">
-                {hasWorkoutToday
-                  ? `روز تمرین فعال${goals?.appliedTrainingBonusKcal ? ` (+${toFaNum(goals.appliedTrainingBonusKcal)} کالری چرخه تمرین)` : ''}`
-                  : 'موجودی باقیمانده برای وعده‌های بعدی'}
-              </p>
-            </div>
-          </div>
-          <button
-            type="button"
-            onClick={() => handleOpenSuggest('dinner')}
-            className="shrink-0 cursor-pointer rounded-xl bg-emerald-500/12 px-2.5 py-1.5 text-[11px] font-bold text-emerald-700 hover:bg-emerald-500/20 dark:text-emerald-300"
-          >
-            پیشنهاد وعده
-          </button>
-        </header>
+      <section className="card emerald flex flex-col gap-3 p-4 sm:p-5" data-tone="emerald" aria-label="تراز خالص و بودجه باقیمانده">
+        <CardHeader
+          title="تراز انرژی امروز"
+          subtitle={hasWorkoutToday ? 'روز تمرین فعال' : 'بودجه باقیمانده امروز'}
+          icon="flame"
+          tone="emerald"
+          showOpen={false}
+          className="!mb-0"
+          actions={
+            <button
+              type="button"
+              onClick={() => handleOpenSuggest('dinner')}
+              className="shrink-0 cursor-pointer rounded-xl bg-emerald-500/12 px-2.5 py-1.5 text-[11px] font-bold text-emerald-700 hover:bg-emerald-500/20 dark:text-emerald-300"
+            >
+              پیشنهاد وعده
+            </button>
+          }
+        />
 
         <div className="grid grid-cols-3 gap-2 text-center">
           <div className="rounded-xl bg-(--surface-2)/85 border border-black/[0.04] dark:border-white/[0.06] px-2 py-2.5">

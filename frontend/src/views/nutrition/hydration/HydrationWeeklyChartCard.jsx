@@ -22,10 +22,10 @@ export function HydrationWeeklyChartCard({
           <CardIcon name="chart" tone="blue" size="sm" />
           <div>
             <h3 className="m-0 text-sm font-black text-(--label)">
-              {isFa ? 'روند ۷ روز اخیر' : 'Past 7 Days Trend'}
+              {isFa ? 'روند ۷ روز اخیر' : 'Past 7 Days'}
             </h3>
             <p className="m-0 mt-0.5 text-[11px] text-(--label-2)">
-              {isFa ? 'برای مشاهدهٔ جزئیات هر روز، روی ستون آن بزن' : 'Tap any bar to inspect that day'}
+              {isFa ? 'برای جزئیات روی هر روز بزن' : 'Tap any bar for details'}
             </p>
           </div>
         </div>

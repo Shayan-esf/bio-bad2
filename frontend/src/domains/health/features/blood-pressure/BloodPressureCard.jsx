@@ -1,5 +1,4 @@
-import { CardOpenButton } from '@shared/ui'
-import CardIcon from '@shared/ui/CardIcon.jsx'
+import { CardHeader } from '@shared/ui'
 import Icon from '@shared/ui/Icon.jsx'
 import VascularGauge3dSvg from '../../components/VascularGauge3dSvg.jsx'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
@@ -61,44 +60,15 @@ export default function BloodPressureCard({
       }}
     >
       {/* 1. Header Row */}
-      <div
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          gap: 10,
-          marginBottom: 14,
-        }}
-      >
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
-          <CardIcon name="activity" tone="indigo" size="md" />
-          <div style={{ minWidth: 0 }}>
-            <h3
-              style={{
-                margin: 0,
-                fontSize: 15,
-                fontWeight: 800,
-                color: 'var(--label)',
-                letterSpacing: '-0.02em',
-              }}
-            >
-              {isFa ? 'فشار خون و سلامت عروق' : 'Blood Pressure Telemetry'}
-            </h3>
-            <div className="muted small" style={{ fontSize: 11.5, marginTop: 2 }}>
-              {isAvailable
-                ? (isFa ? 'سنجش فشار شریانی سیستولیک و دیاستولیک' : 'Arterial systolic & diastolic vascular metrics')
-                : (isFa ? 'هنوز داده‌ای ثبت نشده است' : 'No blood pressure recorded today')}
-            </div>
-          </div>
-        </div>
-
-        {/* Standard Icon Details Button */}
-        <CardOpenButton
-            size="sm"
-            label={isFa ? 'مشاهده جزئیات فشار خون' : 'View blood pressure details'}
-            onClick={onClick}
-          />
-      </div>
+      <CardHeader
+        showSubtitle
+        title={isFa ? 'فشار خون' : 'Blood Pressure'}
+        subtitle={isAvailable ? (isFa ? 'فشار سیستولیک و دیاستولیک' : 'Systolic & diastolic') : (isFa ? 'داده‌ای ثبت نشده' : 'No data yet')}
+        icon="activity"
+        tone="indigo"
+        openLabel={isFa ? 'مشاهده جزئیات فشار خون' : 'View blood pressure details'}
+        onOpen={onClick}
+      />
 
       {/* 2. Primary Metric & Health Insight Row */}
       <div

@@ -68,6 +68,7 @@ const CoachShopView = lazyDefault(() => import('@views/shop/CoachShopView.jsx'))
 const CharacterOnboardingView = lazyDefault(() => import('@views/companion/CharacterOnboardingView.jsx'))
 const NutritionView = lazyDefault(() => import('@views/nutrition/NutritionView.jsx'))
 const NutritionCareView = lazyDefault(() => import('@views/nutrition/NutritionCareView.jsx'))
+const GuidedProgramsView = lazyDefault(() => import('@views/today/GuidedProgramsView.jsx'))
 const ToolsView = lazyDefault(() => import('@views/tools/ToolsView.jsx'))
 const ToolDetailView = lazyDefault(() => import('@views/tools/ToolDetailView.jsx'))
 const NutritionAnalyticsView = lazyDefault(() => import('@views/nutrition/NutritionAnalyticsView.jsx'))
@@ -121,6 +122,8 @@ export default function AppRoutes() {
         <Route path="/daily-note" element={<DailyNotesView />} />
         <Route path="/nutrition" element={<NutritionView />} />
         <Route path="/nutrition-care" element={<NutritionCareView />} />
+        <Route path="/home-programs" element={<GuidedProgramsView collectionId="home-stretch" />} />
+        <Route path="/pain-relief" element={<GuidedProgramsView collectionId="pain-relief" />} />
         <Route path="/tools" element={<ToolsView />} />
         <Route path="/tools/:toolId" element={<ToolDetailView />} />
         <Route path="/diet-plan" element={<DietPlanView />} />

@@ -310,4 +310,125 @@ describe('streak-calc (Session Continuity & Weekly Target)', () => {
     expect(res.freezesRemainingThisMonth).toBe(2)
     expect(res.sessionStreak).toBe(1)
   })
+
+  it('recharges freeze allowance in a new month when streak was preserved and freezes Tue+Wed after Sun->Mon substitution', () => {
+    const S = {
+      weekStart: 6,
+      routines: [
+        { id: 'r1', name: 'شنبه' },
+        { id: 'r2', name: 'یکشنبه' },
+        { id: 'r3', name: 'سه‌شنبه' },
+        { id: 'r4', name: 'چهارشنبه' },
+      ],
+      week: { 6: ['r1'], 0: ['r2'], 2: ['r3'], 3: ['r4'] },
+      workouts: [
+        // November: missed Sun 2026-11-29 (1 freeze in Nov), preserved streak
+        { d: '2026-11-28', routineIds: ['r1'] },
+        { d: '2026-12-01', routineIds: ['r3'] },
+        { d: '2026-12-02', routineIds: ['r4'] },
+        // Current week in December: Sat done, Sun routine done on Mon, Tue & Wed missed
+        { d: '2026-12-05', routineIds: ['r1'] },
+        { d: '2026-12-07', routineIds: ['r2'] },
+      ],
+    }
+    const res = calculateTargetStreak({ S, today: new Date('2026-12-10T12:00:00') })
+    expect(res.frozenDays).toContain('2026-12-08')
+    expect(res.frozenDays).toContain('2026-12-09')
+    expect(res.frozenDays).not.toContain('2026-12-06')
+    expect(res.freezesUsedThisMonth).toBe(2)
+    expect(res.freezesRemainingThisMonth).toBe(0)
+    expect(res.streakState).toBe('frozen')
+  })
+
+  it('preserves the longest valid recent streak and freezes Tue+Wed even if an earlier miss in the same month exhausted the old chain', () => {
+    const S = {
+      weekStart: 6,
+      routines: [
+        { id: 'r1', name: 'شنبه' },
+        { id: 'r2', name: 'یکشنبه' },
+        { id: 'r3', name: 'سه‌شنبه' },
+        { id: 'r4', name: 'چهارشنبه' },
+      ],
+      week: { 6: ['r1'], 0: ['r2'], 2: ['r3'], 3: ['r4'] },
+      workouts: [
+        // Earlier in the same month (Dec): missed Tue Dec 1 (1 freeze), then Wed Dec 2 done
+        { d: '2026-11-29', routineIds: ['r2'] },
+        { d: '2026-12-02', routineIds: ['r4'] },
+        // Current week: Sat done, Sun done on Mon, Tue & Wed missed (2 freezes)
+        { d: '2026-12-05', routineIds: ['r1'] },
+        { d: '2026-12-07', routineIds: ['r2'] },
+      ],
+    }
+    const res = calculateTargetStreak({ S, today: new Date('2026-12-10T12:00:00') })
+    expect(res.sessionStreak).toBe(3)
+    expect(res.frozenDays).toEqual(['2026-12-08', '2026-12-09'])
+    expect(res.freezesUsedThisMonth).toBe(2)
+    expect(res.freezesRemainingThisMonth).toBe(0)
+    expect(res.streakState).toBe('frozen')
+  })
+
+  it('bridges a freeze-covered week in streakWeeks without breaking prior weeks or incrementing the count', () => {
+    const S = {
+      weekStart: 6,
+      routines: [
+        { id: 'r1', name: 'شنبه' },
+        { id: 'r2', name: 'یکشنبه' },
+        { id: 'r3', name: 'سه‌شنبه' },
+        { id: 'r4', name: 'چهارشنبه' },
+      ],
+      week: { 6: ['r1'], 0: ['r2'], 2: ['r3'], 3: ['r4'] },
+      workouts: [
+        // 2 weeks ago (Nov 21..27): all 4 sessions completed -> 1 completed week
+        { d: '2026-11-21', routineIds: ['r1'] },
+        { d: '2026-11-22', routineIds: ['r2'] },
+        { d: '2026-11-24', routineIds: ['r3'] },
+        { d: '2026-11-25', routineIds: ['r4'] },
+        // Last week (Nov 28..Dec 4): 3 sessions + 1 freeze (Tue Dec 1) -> bridged, not incremented
+        { d: '2026-11-28', routineIds: ['r1'] },
+        { d: '2026-11-29', routineIds: ['r2'] },
+        { d: '2026-12-02', routineIds: ['r4'] },
+        // This week (Dec 5..11): 3 sessions so far (in progress)
+        { d: '2026-12-05', routineIds: ['r1'] },
+        { d: '2026-12-06', routineIds: ['r2'] },
+        { d: '2026-12-08', routineIds: ['r3'] },
+      ],
+    }
+    const res = calculateTargetStreak({ S, today: new Date('2026-12-10T12:00:00'), plannedPerWeek: 4 })
+    expect(res.frozenDays).toContain('2026-12-01')
+    expect(res.streakWeeks).toBe(1)
+
+    // Completing Thursday's 4th session (Wed Dec 9 was frozen, or Thu workout) completes this week -> 2
+    S.workouts.push({ d: '2026-12-10', routineIds: ['r4'] })
+    const resAfter = calculateTargetStreak({ S, today: new Date('2026-12-10T12:00:00'), plannedPerWeek: 4 })
+    expect(resAfter.streakWeeks).toBe(2)
+  })
+
+  it('counts 1 week when only a freeze-bridged week exists with 0 prior completed weeks, and 2 when this week completes', () => {
+    const S = {
+      weekStart: 6,
+      routines: [
+        { id: 'r1', name: 'شنبه' },
+        { id: 'r2', name: 'یکشنبه' },
+        { id: 'r3', name: 'سه‌شنبه' },
+        { id: 'r4', name: 'چهارشنبه' },
+      ],
+      week: { 6: ['r1'], 0: ['r2'], 2: ['r3'], 3: ['r4'] },
+      workouts: [
+        // Last week: 3 sessions + 1 freeze (Tue Dec 1)
+        { d: '2026-11-28', routineIds: ['r1'] },
+        { d: '2026-11-29', routineIds: ['r2'] },
+        { d: '2026-12-02', routineIds: ['r4'] },
+        // This week: 3 sessions so far
+        { d: '2026-12-05', routineIds: ['r1'] },
+        { d: '2026-12-06', routineIds: ['r2'] },
+        { d: '2026-12-08', routineIds: ['r3'] },
+      ],
+    }
+    const res = calculateTargetStreak({ S, today: new Date('2026-12-10T12:00:00'), plannedPerWeek: 4 })
+    expect(res.streakWeeks).toBe(1)
+
+    S.workouts.push({ d: '2026-12-10', routineIds: ['r4'] })
+    const resAfter = calculateTargetStreak({ S, today: new Date('2026-12-10T12:00:00'), plannedPerWeek: 4 })
+    expect(resAfter.streakWeeks).toBe(2)
+  })
 })

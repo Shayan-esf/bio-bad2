@@ -91,6 +91,6 @@ describe('Glp1TodayCard', () => {
     expect(host.textContent).not.toContain('نوبت تزریق امروز')
     expect(host.textContent).not.toContain('اوزمپیک')
     expect(host.querySelector('[role="progressbar"][aria-label="پروتئین"]').getAttribute('aria-valuenow')).toBe('0')
-    expect(host.querySelector('header a.card-circle-open-btn').getAttribute('aria-label')).toBe('مشاهده جزئیات همیار')
+    expect(host.querySelector('header a.card-circle-open-btn').getAttribute('aria-label')).toBe('مشاهده جزئیات همراه درمان')
   })
 })

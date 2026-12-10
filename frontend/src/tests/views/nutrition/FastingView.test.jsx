@@ -56,7 +56,7 @@ describe('FastingView', () => {
   it('shows protocol choice and empty history when idle', async () => {
     await mount(makeS({ addons: { fasting_protocol: 'active' } }))
     expect(host.textContent).toContain('شروع از الان')
-    expect(host.textContent).toContain('۱۶:۸ استاندارد')
+    expect(host.textContent).toContain('۱۶:۸ بدون صبحانه')
     expect(host.textContent).toContain('سابقه ناشتایی')
     expect(host.textContent).toContain('با پایان اولین ناشتایی')
   })

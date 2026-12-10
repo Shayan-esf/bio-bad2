@@ -1,7 +1,6 @@
 import { useNavigate } from 'react-router-dom'
 import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
-import { CardOpenButton } from '@shared/ui'
-import CardIcon from '@shared/ui/CardIcon.jsx'
+import { CardHeader } from '@shared/ui'
 import Icon from '@shared/ui/Icon.jsx'
 import { useNutritionTodayModel } from './useNutritionTodayModel.js'
 import NutritionProteinTile from './NutritionProteinTile.jsx'
@@ -80,45 +79,20 @@ export default function NutritionTodayCard({ S, todayISO: iso, hideSupplements =
 
           <div className="relative z-10 flex flex-col gap-3">
             {/* Top Header Row */}
-            <div className="flex items-center justify-between gap-2.5">
-              <div className="flex items-center gap-2.5 min-w-0">
-                <CardIcon name="pill" tone="blue" size="md" />
-                <div className="min-w-0">
-                  <div className="flex items-center gap-2">
-                    <h3
-                      style={{
-                        margin: 0,
-                        fontSize: 15,
-                        fontWeight: 800,
-                        color: 'var(--label)',
-                        letterSpacing: '-0.02em',
-                      }}
-                    >
-                      {isFa ? 'تغذیه و پروتئین روز' : t('Daily Nutrition')}
-                    </h3>
-                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-500/15 text-blue-600 dark:text-blue-400 border border-blue-500/20">
-                      {isFa ? 'هدف مشخص نشده' : 'No target'}
-                    </span>
-                  </div>
-                  <div className="text-[12px] font-medium text-[var(--label-2)] mt-0.5">
-                    {isFa ? 'هنوز هدف پروتئین و مکملت رو ست نکردی' : "You haven't set your protein & supplement goals yet"}
-                  </div>
-                </div>
-              </div>
-
-              <button
-                type="button"
-                onClick={e => {
-                  e.stopPropagation()
-                  nav('/nutrition?tab=settings')
-                }}
-                className="w-8 h-8 rounded-xl bg-[var(--surface-2)] hover:bg-[var(--surface-3)] text-[var(--label-2)] hover:text-[var(--label)] border border-black/5 dark:border-white/5 flex items-center justify-center transition-colors cursor-pointer shrink-0"
-                title={isFa ? 'تنظیم اهداف تغذیه و مکمل‌ها' : t('Configure targets')}
-                aria-label={t('Configure targets')}
-              >
-                <Icon name={isFa ? 'chevronLeft' : 'chevronRight'} style={{ fontSize: 13 }} />
-              </button>
-            </div>
+            <CardHeader
+              title={isFa ? 'تغذیه و پروتئین' : t('Daily Nutrition')}
+              subtitle={isFa ? 'تنظیم هدف پروتئین و مکمل' : 'Set protein & supplement goals'}
+              icon="pill"
+              tone="blue"
+              badge={
+                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-500/15 text-blue-600 dark:text-blue-400 border border-blue-500/20">
+                  {isFa ? 'هدف مشخص نشده' : 'No target'}
+                </span>
+              }
+              openLabel={t('Configure targets')}
+              onOpen={() => nav('/nutrition?tab=settings')}
+              className="!mb-0"
+            />
 
             {/* Prompt Description */}
             <p className="text-xs sm:text-[12.5px] text-[var(--label-2)] leading-relaxed m-0">
@@ -154,21 +128,15 @@ export default function NutritionTodayCard({ S, todayISO: iso, hideSupplements =
 
   return (
     <section className="mb-2">
-      <div className="card blue !p-4" data-tone="blue">
-        <div className="mb-3 flex items-center justify-between gap-2.5">
-          <div className="flex min-w-0 items-center gap-2.5">
-            <CardIcon name="pill" tone="blue" size="md" />
-            <div className="min-w-0">
-              <h3 className="m-0 truncate text-[15px] font-extrabold text-[var(--label)]">
-                {isFa ? 'تغذیه و پروتئین روز' : t('Daily Nutrition')}
-              </h3>
-              <p className="m-0 mt-0.5 truncate text-[11px] font-medium text-[var(--label-2)]" title={nutritionSubtitle}>
-                {nutritionSubtitle}
-              </p>
-            </div>
-          </div>
-          <CardOpenButton label={isFa ? "جزئیات بیشتر" : "More details"} onClick={() => nav("/nutrition")} />
-        </div>
+      <div className="card blue overflow-hidden !p-4" data-tone="blue">
+        <CardHeader
+          title={isFa ? 'تغذیه و پروتئین' : t('Daily Nutrition')}
+          subtitle={nutritionSubtitle}
+          icon="pill"
+          tone="blue"
+          openLabel={isFa ? 'جزئیات بیشتر' : 'More details'}
+          onOpen={() => nav('/nutrition')}
+        />
 
         <div className={`grid ${colsClass} gap-2.5`}>
           {/* 1. Protein Tile */}

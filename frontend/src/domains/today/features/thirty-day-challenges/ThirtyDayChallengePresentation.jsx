@@ -2,6 +2,7 @@ import { publicMediaUrl } from '@shared/api/public-media-url.js'
 import React, { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
+import { CardHeader } from '@shared/ui'
 import Icon from '@shared/ui/Icon.jsx'
 import { api } from '@shared/api/api.js'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
@@ -206,30 +207,20 @@ function JourneyMap({ accent, durationDays }) {
         className="pointer-events-none absolute -top-12 -right-12 h-32 w-32 rounded-full opacity-20 blur-3xl"
         style={{ backgroundColor: accent }}
       />
-      <div className="relative mb-4 flex items-center justify-between gap-2">
-        <div className="flex items-center gap-2.5">
+      <CardHeader
+        title={`مسیر ${fa(durationDays)} روزه تو`}
+        icon="repeat"
+        tone="amber"
+        showOpen={false}
+        actions={
           <span
-            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[14px]"
+            className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-1 text-[10px] font-bold"
             style={{ backgroundColor: `${accent}18`, color: accent }}
           >
-            <Icon name="repeat" style={{ fontSize: 17 }} />
+            مرحله به مرحله
           </span>
-          <div>
-            <h2 className="m-0 text-[15px] font-black leading-snug text-[var(--label)]">
-              مسیر {fa(durationDays)} روزه تو
-            </h2>
-            <p className="m-0 mt-0.5 text-[11px] font-medium text-[var(--label-3)]">
-              افزایش پله‌ای فشار در ۴ فاز ساختاریافته
-            </p>
-          </div>
-        </div>
-        <span
-          className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-1 text-[10px] font-bold"
-          style={{ backgroundColor: `${accent}18`, color: accent }}
-        >
-          مرحله به مرحله
-        </span>
-      </div>
+        }
+      />
 
       <ol className="relative m-0 list-none space-y-2.5 p-0">
         {phases.map((w, i) => (
@@ -284,22 +275,12 @@ function Faq({ items, accent }) {
   const [open, setOpen] = useState(0)
   return (
     <section id="challenge-section-faq" className={CARD_SHELL}>
-      <div className="mb-3 flex items-center gap-2.5">
-        <span
-          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[14px]"
-          style={{ backgroundColor: `${accent}18`, color: accent }}
-        >
-          <Icon name="info" style={{ fontSize: 17 }} />
-        </span>
-        <div>
-          <h2 className="m-0 text-[15px] font-black leading-snug text-[var(--label)]">
-            قبل از شروع، خوب است بدانی
-          </h2>
-          <p className="m-0 mt-0.5 text-[11px] font-medium text-[var(--label-3)]">
-            پاسخ کوتاه به پرسش‌های پرتکرار شرکت‌کنندگان
-          </p>
-        </div>
-      </div>
+      <CardHeader
+        title="سوالات متداول"
+        icon="info"
+        tone="amber"
+        showOpen={false}
+      />
 
       <div className="divide-y divide-[var(--border)]">
         {items.map((item, i) => {
@@ -472,26 +453,19 @@ function CoachProfileCard({ challenge, accent, onNavigate }) {
   )
 }
 
-function OfficialCard({ accent }) {
+function OfficialCard() {
   return (
     <section id="challenge-section-coach" className={CARD_SHELL}>
-      <div className="flex items-center gap-3">
-        <span
-          className="flex h-12 w-12 shrink-0 items-center justify-center rounded-[16px]"
-          style={{ backgroundColor: `${accent}18`, color: accent }}
-        >
-          <Icon name="trophy" style={{ fontSize: 20 }} />
-        </span>
-        <div className="min-w-0 flex-1">
-          <div className="flex items-center gap-1.5">
-            <span className="truncate text-[14px] font-black text-[var(--label)]">تیم تخصصی بیوپاد</span>
-            <Icon name="badgeCheck" style={{ fontSize: 15 }} className="shrink-0 text-emerald-600" />
-          </div>
-          <span className="mt-0.5 block text-[11.5px] font-medium text-[var(--label-3)]">
-            چالش رسمی مجموعه · طراحی و پشتیبانی توسط تیم علمی بیوپاد
-          </span>
-        </div>
-      </div>
+      <CardHeader
+        title="تیم تخصصی بیوپاد"
+        subtitle="چالش رسمی مجموعه"
+        showSubtitle
+        icon="trophy"
+        tone="amber"
+        badge={<Icon name="badgeCheck" style={{ fontSize: 16 }} className="shrink-0 text-emerald-600" />}
+        showOpen={false}
+        className="!mb-0"
+      />
     </section>
   )
 }
@@ -1109,27 +1083,17 @@ export default function ThirtyDayChallengePresentation({
           {/* Downloadable Attachments & Documents (respecting isPreview lock on paid packages) */}
           {attachments.length > 0 && (
             <section className={CARD_SHELL}>
-              <div className="mb-3 flex items-center justify-between gap-2">
-                <div className="flex items-center gap-2.5">
-                  <span
-                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[14px]"
-                    style={{ backgroundColor: `${accent}18`, color: accent }}
-                  >
-                    <Icon name="fileText" style={{ fontSize: 16 }} />
+              <CardHeader
+                title="فایل‌های چالش"
+                icon="fileText"
+                tone="amber"
+                showOpen={false}
+                actions={
+                  <span className="rounded-full bg-[var(--surface-sunken)] px-2.5 py-0.5 text-[10.5px] font-bold text-[var(--label-2)]">
+                    {fa(attachments.length)} فایل
                   </span>
-                  <div>
-                    <h2 className="m-0 text-[14.5px] font-black text-[var(--label)]">
-                      فایل‌ها و مستندات دوره چالش
-                    </h2>
-                    <p className="m-0 mt-0.5 text-[11px] font-medium text-[var(--label-3)]">
-                      جزوه‌ها و فایل‌های تکمیلی همراه این برنامه
-                    </p>
-                  </div>
-                </div>
-                <span className="rounded-full bg-[var(--surface-sunken)] px-2.5 py-0.5 text-[10.5px] font-bold text-[var(--label-2)]">
-                  {fa(attachments.length)} فایل
-                </span>
-              </div>
+                }
+              />
 
               <ul className="m-0 list-none space-y-2 p-0">
                 {attachments.map((att, i) => {

@@ -227,8 +227,8 @@ export default function DailyNotesView() {
     <div className="narrow pb-28">
       {/* 1. Header with unified PageHeader */}
       <PageHeader
-        title={isFa ? 'یادداشت و حس‌وحال روز' : t('Daily Mood & Notes')}
-        subtitle={isFa ? 'ثبت سطح انرژی، کیفیت تمرین و تحلیل ریکاوری' : t('Track energy, session feel and recovery')}
+        title={isFa ? 'یادداشت روزانه' : t('Daily Mood & Notes')}
+        subtitle={isFa ? 'انرژی و کیفیت روزانه' : t('Daily energy & feel')}
         icon="note"
         iconColor="blue"
         onBack={() => (window.history.length > 1 ? nav(-1) : nav('/home'))}

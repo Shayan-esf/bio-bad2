@@ -5,7 +5,7 @@ import {
   CaloriesVideoCard,
 } from '@domains/nutrition/index.js'
 import { MEAL_SLOTS, toFaNum } from '@domains/nutrition/features/calories/calorie-data.js'
-import CardIcon from '@shared/ui/CardIcon.jsx'
+import { CardHeader } from '@shared/ui'
 import {
   CalorieMacroTrendCard,
   CalorieWeightBalanceCard,
@@ -28,25 +28,26 @@ export default function CalorieStatsTab({
     <div className="flex flex-col gap-3.5 [&_.card]:mb-0">
       {/* 0. Weekly Calorie Banking & Protein Pacing + Real Micros */}
       {weeklyBanking && (
-        <section className="card flex flex-col gap-3 p-4 sm:p-5" aria-label="بودجه هفتگی و کیفیت توزیع">
-          <div className="flex items-center justify-between gap-2">
-            <div className="flex min-w-0 items-center gap-2.5">
-              <CardIcon name="calendar" tone="emerald" size="sm" />
-              <div className="min-w-0">
-                <h3 className="m-0 text-sm font-black text-(--label)">بودجه هفتگی کالری</h3>
-                <p className="m-0 mt-0.5 text-[11px] text-(--label-2)">
-                  {weeklyBanking.deltaSoFar > 150
-                    ? `${toFaNum(weeklyBanking.deltaSoFar)} کالری مازاد در هفته · پیشنهاد روزانه: ${toFaNum(weeklyBanking.adjustedDailyTarget)}`
-                    : weeklyBanking.deltaSoFar < -150
-                      ? `${toFaNum(Math.abs(weeklyBanking.deltaSoFar))} کالری ذخیره برای روزهای بعد هفته`
-                      : 'تراز هفتگی کاملاً روی ریل هدف است'}
-                </p>
-              </div>
-            </div>
-            <span className="shrink-0 rounded-full bg-emerald-500/12 px-2.5 py-0.5 text-[11px] font-black tabular-nums text-emerald-700 dark:text-emerald-300">
-              {toFaNum(weeklyBanking.remainingWeeklyBudget)} مانده
-            </span>
-          </div>
+        <section className="card emerald flex flex-col gap-3 p-4 sm:p-5" data-tone="emerald" aria-label="بودجه هفتگی و کیفیت توزیع">
+          <CardHeader
+            title="بودجه هفتگی کالری"
+            subtitle={
+              weeklyBanking.deltaSoFar > 150
+                ? `${toFaNum(weeklyBanking.deltaSoFar)} کالری مازاد · هدف ${toFaNum(weeklyBanking.adjustedDailyTarget)}`
+                : weeklyBanking.deltaSoFar < -150
+                  ? `${toFaNum(Math.abs(weeklyBanking.deltaSoFar))} کالری ذخیره هفته`
+                  : 'تراز هفتگی روی هدف'
+            }
+            icon="calendar"
+            tone="emerald"
+            showOpen={false}
+            className="!mb-0"
+            actions={
+              <span className="shrink-0 rounded-full bg-emerald-500/12 px-2.5 py-0.5 text-[11px] font-black tabular-nums text-emerald-700 dark:text-emerald-300">
+                {toFaNum(weeklyBanking.remainingWeeklyBudget)} مانده
+              </span>
+            }
+          />
 
           {/* Real Micros Row: Fiber, Sugar, Sodium */}
           <div className="grid grid-cols-3 gap-2 text-center">

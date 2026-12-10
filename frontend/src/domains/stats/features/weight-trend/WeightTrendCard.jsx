@@ -1,4 +1,4 @@
-import { CardOpenButton } from '@shared/ui';
+import { CardHeader } from '@shared/ui'
 import { useNavigate } from 'react-router-dom'
 import { bwSheet, goalSheet } from '@app/sheets.jsx'
 import { fmtNum } from '@shared/lib/i18n/format.js'
@@ -33,24 +33,15 @@ export default function WeightTrendCard({ S, nav: navProp }) {
   const openDetail = () => nav('/weight-trend')
 
   const header = (
-    <div className="card-spec-header">
-      <div className="card-spec-header-right">
-        <span className="card-icon-squircle peach">
-          <Icon name="scale" />
-        </span>
-        <div style={{ minWidth: 0 }}>
-          <h2 className="card-spec-title" style={{ margin: 0 }}>
-            {isFa ? 'روند و تغییرات وزن بدن' : t('Body weight')}
-          </h2>
-          <div className="card-spec-sub">
-            {isFa ? 'میانگین هفتگی و فاصله تا هدف' : t('Weekly average and goal gap')}
-          </div>
-        </div>
-      </div>
-      <div className="flex items-center gap-1.5 shrink-0">
-        <CardOpenButton label={hasData ? t("All weigh-ins") : t("Log body weight")} iconName={hasData ? undefined : "plus"} onClick={() => hasData ? openDetail() : bwSheet()} />
-      </div>
-    </div>
+    <CardHeader
+      title={isFa ? 'روند وزن بدن' : t('Body weight')}
+      subtitle={isFa ? 'میانگین هفتگی و هدف' : t('Weekly average & goal')}
+      icon="scale"
+      tone="peach"
+      openLabel={hasData ? t('All weigh-ins') : t('Log body weight')}
+      openButtonProps={hasData ? undefined : { iconName: 'plus' }}
+      onOpen={() => (hasData ? openDetail() : bwSheet())}
+    />
   )
 
   if (!hasData) {

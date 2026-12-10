@@ -1,0 +1,157 @@
+.workout-hero {
+  --workout-hero-accent: #38a0eb;
+  --workout-hero-muscle: #38a0eb;
+  --wh-base: color-mix(in srgb, var(--label) 11%, var(--surface-1));
+  --wh-sil: color-mix(in srgb, var(--label) 8%, var(--surface-1));
+}
+
+.workout-hero[data-tone="emerald"] {
+  --workout-hero-accent: #22b887;
+  --workout-hero-muscle: #22b887;
+}
+
+.workout-hero[data-tone="purple"] {
+  --workout-hero-accent: #a77aee;
+  --workout-hero-muscle: #a77aee;
+}
+
+.workout-hero[data-tone="slate"] {
+  --workout-hero-accent: #8799b2;
+  --workout-hero-muscle: #8799b2;
+}
+
+.workout-hero-art {
+  inset: 0;
+  color: var(--workout-hero-accent);
+  overflow: hidden;
+  border-radius: inherit;
+  background: radial-gradient(
+    220px 160px at 0% 24%,
+    color-mix(in srgb, var(--workout-hero-accent) 9%, transparent),
+    transparent 74%
+  );
+}
+
+:root[dir="ltr"] .workout-hero-art {
+  background: radial-gradient(
+    220px 160px at 100% 24%,
+    color-mix(in srgb, var(--workout-hero-accent) 9%, transparent),
+    transparent 74%
+  );
+}
+
+/* Zoomed anatomical focus on 1 or 2 target muscle regions (left in RTL, right in LTR) */
+.workout-hero-anatomy {
+  position: absolute;
+  inset-block-start: 18px;
+  inset-inline-end: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.workout-hero-anatomy.is-single {
+  width: 90px;
+  height: 90px;
+}
+
+.workout-hero-anatomy.is-dual {
+  width: 108px;
+  height: 78px;
+}
+
+@media (min-width: 640px) {
+  .workout-hero-anatomy {
+    inset-block-start: 20px;
+    inset-inline-end: 22px;
+    gap: 10px;
+  }
+
+  .workout-hero-anatomy.is-single {
+    width: 100px;
+    height: 100px;
+  }
+
+  .workout-hero-anatomy.is-dual {
+    width: 120px;
+    height: 86px;
+  }
+}
+
+.workout-hero-anatomy-item {
+  flex: 1 1 0;
+  min-width: 0;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 16px;
+  -webkit-mask-image: radial-gradient(ellipse 92% 92% at 50% 48%, #000 72%, transparent 100%);
+  mask-image: radial-gradient(ellipse 92% 92% at 50% 48%, #000 72%, transparent 100%);
+}
+
+.workout-hero-anatomy-svg {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+.workout-hero-anatomy-svg .wh-sil {
+  fill: var(--wh-sil);
+}
+
+.workout-hero-anatomy-svg .wh-m {
+  fill: var(--wh-base);
+  transition: fill 220ms ease;
+}
+
+.workout-hero-anatomy-svg .wh-m.l4 {
+  fill: var(--workout-hero-muscle);
+  filter: drop-shadow(0 0 5px color-mix(in srgb, var(--workout-hero-muscle) 38%, transparent));
+}
+
+.workout-hero-vector {
+  position: absolute;
+  inset-block-start: 12px;
+  inset-inline-end: 14px;
+  width: 108px;
+  height: 100px;
+  opacity: .14;
+}
+
+.workout-hero-vector.workout-hero-vector-icon {
+  width: 82px;
+  height: 82px;
+  inset-block-start: 16px;
+  inset-inline-end: 18px;
+  transform: rotate(-10deg);
+  --icon-stroke: 1.15;
+}
+
+.workout-hero-metrics {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 24px;
+}
+
+.workout-hero-metric {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--label) 6%, transparent);
+  color: var(--label-2);
+  font-size: .75rem;
+  font-weight: 700;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+
+.workout-hero-progress {
+  width: 56px;
+  height: 4px;
+  accent-color: var(--workout-hero-accent);
+}

@@ -45,11 +45,13 @@ export default function StatsView() {
   const bwDelta30 = bw30.length > 1 ? bw30[bw30.length - 1].w - bw30[0].w : null
 
   return (
-    <div className="narrow max-w-2xl w-full mx-auto flex flex-col gap-4 pb-20">
+    <div className="narrow page-sections max-w-2xl w-full mx-auto pb-20">
       {/* Header */}
       <PageHeader
-        title={isFa ? 'آمار و تحلیل عملکرد' : t('Stats')}
-        subtitle={isFa ? 'پایش جامع پیشرفت، رکوردها و بار تمرینی' : t('Progress & history')}
+        title={isFa ? 'آمار عملکرد' : t('Stats')}
+        subtitle={isFa ? 'پیشرفت و رکوردها' : t('Progress & history')}
+        icon="chart"
+        iconColor="indigo"
         showBack={false}
         onInfo={() => setShowInfoDialog(true)}
         infoTitle={isFa ? 'راهنمای تحلیل عملکرد و شاخص‌های تمرین' : 'Performance analytics guide'}
@@ -68,6 +70,7 @@ export default function StatsView() {
         }
       />
 
+      <div className="page-sections">
       {/* 1. Activity Heatmap & Top Stats */}
       <ActivityHeatmapCard
         S={S}
@@ -134,6 +137,7 @@ export default function StatsView() {
 
       {/* 9. Gym Membership & Loyalty Tenure Spec Card */}
       {isAddonActive(S, 'gym_membership') && <GymMembershipStatsCard S={S} nav={nav} />}
+      </div>
 
       <PageInfoDialog
         isOpen={showInfoDialog}

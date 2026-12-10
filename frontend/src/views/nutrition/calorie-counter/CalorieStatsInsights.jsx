@@ -3,10 +3,10 @@ import { Link } from 'react-router-dom'
 import { calculateDayTotals } from '@domains/nutrition/features/calories/calorie-model.js'
 import { MEAL_SLOTS, toFaNum } from '@domains/nutrition/features/calories/calorie-data.js'
 import { MEAL_CONTEXT_TAGS } from '@domains/nutrition/features/calories/calorie-cross-sync.js'
-import CardIcon from '@shared/ui/CardIcon.jsx'
+import { CardHeader } from '@shared/ui'
 import Icon from '@shared/ui/Icon.jsx'
 
-const PANEL = 'card flex flex-col gap-3 p-4 sm:p-5'
+const PANEL = 'card emerald flex flex-col gap-3 p-4 sm:p-5'
 
 function shiftIso(baseIso, offsetDays) {
   const d = new Date(baseIso + 'T12:00:00')
@@ -83,18 +83,19 @@ export function CalorieMacroTrendCard({ days = {}, goals = {}, selectedDate }) {
 
   return (
     <section className={PANEL} aria-label="روند درشت‌مغذی‌ها">
-      <header className="flex items-start justify-between gap-2">
-        <div className="flex min-w-0 items-center gap-2.5">
-          <CardIcon name="chart" tone="emerald" size="sm" />
-          <div className="min-w-0">
-            <h3 className="m-0 text-sm font-black text-(--label)">روند درشت‌مغذی‌ها</h3>
-            <p className="m-0 mt-0.5 text-[11px] text-(--label-2)">میانگین واقعی در برابر هدف روزانه</p>
-          </div>
-        </div>
-        <span className="shrink-0 rounded-full bg-emerald-500/12 px-2.5 py-0.5 text-[11px] font-black text-emerald-700 dark:text-emerald-300">
-          {toFaNum(adherencePct)}٪ هدف
-        </span>
-      </header>
+      <CardHeader
+        title="روند درشت‌مغذی‌ها"
+        subtitle="میانگین در برابر هدف روزانه"
+        icon="chart"
+        tone="emerald"
+        showOpen={false}
+        className="!mb-0"
+        actions={
+          <span className="shrink-0 rounded-full bg-emerald-500/12 px-2.5 py-0.5 text-[11px] font-black text-emerald-700 dark:text-emerald-300">
+            {toFaNum(adherencePct)}٪ هدف
+          </span>
+        }
+      />
 
       {/* Range & Macro Controls */}
       <div className="grid grid-cols-3 gap-1 rounded-xl bg-emerald-500/[0.08] p-1">
@@ -245,18 +246,15 @@ export function CalorieWeightBalanceCard({ days = {}, goals = {}, weights = [], 
 
   return (
     <section className={PANEL} aria-label="تراز کالری در برابر وزن واقعی">
-      <header className="flex items-start justify-between gap-2">
-        <div className="flex min-w-0 items-center gap-2.5">
-          <CardIcon name="scale" tone="emerald" size="sm" />
-          <div className="min-w-0">
-            <h3 className="m-0 text-sm font-black text-(--label)">تراز کالری و وزن ۱۴ روزه</h3>
-            <p className="m-0 mt-0.5 text-[11px] text-(--label-2)">مقایسه کسری/مازاد انرژی با وزن واقعی ثبت‌شده</p>
-          </div>
-        </div>
-        <Link to="/weight-trend" className="shrink-0 text-xs font-bold text-emerald-700 hover:underline dark:text-emerald-300">
-          کارت وزن
-        </Link>
-      </header>
+      <CardHeader
+        title="تراز کالری و وزن"
+        subtitle="مقایسه انرژی و وزن ۱۴ روزه"
+        icon="scale"
+        tone="emerald"
+        openLabel="کارت وزن"
+        openButtonProps={{ as: Link, to: '/weight-trend' }}
+        className="!mb-0"
+      />
 
       <div className="grid grid-cols-2 gap-2 text-center text-xs">
         <div className="rounded-xl bg-emerald-500/[0.07] p-2.5">
@@ -358,13 +356,14 @@ export function CalorieBehavioralInsightsCard({ days = {}, selectedDate }) {
 
   return (
     <section className={PANEL} aria-label="اینسایت‌های رفتاری تغذیه">
-      <header className="flex items-start gap-2.5">
-        <CardIcon name="sparkles" tone="emerald" size="sm" />
-        <div className="min-w-0">
-          <h3 className="m-0 text-sm font-black text-(--label)">اینسایت‌های رفتاری تغذیه</h3>
-          <p className="m-0 mt-0.5 text-[11px] text-(--label-2)">سهم هر وعده، مقایسه آخر هفته و غذاهای پرتکرار ۱۴ روزه</p>
-        </div>
-      </header>
+      <CardHeader
+        title="الگوی رفتاری تغذیه"
+        subtitle="سهم وعده‌ها و غذاهای پرتکرار"
+        icon="sparkles"
+        tone="emerald"
+        showOpen={false}
+        className="!mb-0"
+      />
 
       {!analysis.hasData ? (
         <p className="m-0 rounded-xl bg-emerald-500/[0.06] p-3 text-xs text-(--label-2)">
@@ -472,17 +471,14 @@ export function CalorieConsistencyHeatmapCard({ days = {}, goals = {}, selectedD
 
   return (
     <section className={PANEL} aria-label="نقشه حرارتی پایبندی ۳۰ روزه">
-      <header className="flex items-start justify-between gap-2">
-        <div className="flex min-w-0 items-center gap-2.5">
-          <CardIcon name="calendar" tone="emerald" size="sm" />
-          <div className="min-w-0">
-            <h3 className="m-0 text-sm font-black text-(--label)">نقشه پایبندی ۳۰ روزه</h3>
-            <p className="m-0 mt-0.5 text-[11px] text-(--label-2)">
-              {toFaNum(loggedCount)} روز ثبت‌شده · {toFaNum(metCount)} روز در محدوده هدف
-            </p>
-          </div>
-        </div>
-      </header>
+      <CardHeader
+        title="نقشه پایبندی ۳۰ روزه"
+        subtitle={`${toFaNum(loggedCount)} روز ثبت‌شده · ${toFaNum(metCount)} روز روی هدف`}
+        icon="calendar"
+        tone="emerald"
+        showOpen={false}
+        className="!mb-0"
+      />
 
       <div className="grid grid-cols-10 gap-1.5">
         {cells.map(cell => (

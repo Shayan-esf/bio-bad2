@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { fmtNum, todayISO } from '@shared/lib/i18n/format.js'
-import { shareReportText, simulatedPacing } from '@domains/nutrition/lib/nutrition/analytics.js'
+import { simulatedPacing } from '@domains/nutrition/lib/nutrition/analytics.js'
 import PageHeader from '@shared/ui/PageHeader.jsx'
 import { ShareCardStudio, useShareCard } from '@shared/ui/share/index.js'
 import { NutritionInfoDialog } from '@domains/nutrition/index.js'
@@ -24,7 +24,6 @@ export default function NutritionAnalyticsView() {
   const [timeframe, setTimeframe] = useState('7d') // '7d' | '14d' | '30d' | '90d'
   const [chartMetric, setChartMetric] = useState('kcal') // 'kcal' | 'macros' | 'protein_kg' | 'cumulative'
   const [selectedDayIdx, setSelectedDayIdx] = useState(null)
-  const [copied, setCopied] = useState(false)
   const [simDeltaKcal, setSimDeltaKcal] = useState(0)
   const [showInfoDialog, setShowInfoDialog] = useState(false)
   const share = useShareCard()
@@ -34,17 +33,6 @@ export default function NutritionAnalyticsView() {
     weightCorrelation, workoutFueling, hydration, foodDiversity, targets,
   } = useNutritionAnalytics({ timeframe, chartMetric })
   const { targetKcal, targetProtein, targetCarbs, targetFat } = targets
-
-  // Copy share report
-  const handleShareReport = () => {
-    const summaryText = shareReportText({ isFa, timeframe, stats, targetKcal, hydration })
-
-    if (navigator?.clipboard?.writeText) {
-      navigator.clipboard.writeText(summaryText)
-      setCopied(true)
-      setTimeout(() => setCopied(false), 2000)
-    }
-  }
 
   const activeDay = selectedDayIdx !== null && dailyRangeData[selectedDayIdx] ? dailyRangeData[selectedDayIdx] : null
 
@@ -87,47 +75,16 @@ export default function NutritionAnalyticsView() {
     <div className="flex flex-col gap-4 pb-20">
       {/* 1. Header with Info & Share Actions */}
       <PageHeader
-        title={isFa ? 'تحلیل تخصصی تغذیه' : 'Nutrition Analytics'}
-        subtitle={isFa ? 'پایش عمیق تراز انرژی، درشت‌مغذی‌ها و سوخت تمرین' : 'In-depth energy balance, macro targets, and athletic fueling'}
+        title={isFa ? 'تحلیل تغذیه' : 'Nutrition Analytics'}
+        subtitle={isFa ? 'تراز انرژی و درشت‌مغذی‌ها' : 'Energy & macro balance'}
         icon="apple"
         iconColor="emerald"
         showBack={true}
-        onBack={() => nav('/stats')}
+        onBack={() => (window.history.length > 1 ? nav(-1) : nav('/nutrition-care'))}
         onInfo={() => setShowInfoDialog(true)}
         infoTitle={isFa ? 'راهنمای علمی تحلیل تغذیه و درشت‌مغذی‌ها' : 'Nutrition analytics science guide'}
         onShare={() => share.open(buildAnalyticsShareCard())}
         shareTitle={isFa ? 'اشتراک‌گذاری گزارش تصویری تغذیه' : 'Share nutrition card'}
-        actions={
-          <div className="flex items-center gap-1.5">
-            <button
-              type="button"
-              className="iconbtn"
-              onClick={handleShareReport}
-              aria-label={isFa ? 'کپی متن گزارش' : 'Copy text report'}
-              title={isFa ? 'کپی متن گزارش برای مربی' : 'Copy report text'}
-            >
-              <Icon name={copied ? 'check' : 'copy'} />
-            </button>
-            <button
-              type="button"
-              className="iconbtn"
-              onClick={() => nav('/diet-plan')}
-              aria-label={isFa ? 'برنامه رژیم' : 'Diet Plan'}
-              title={isFa ? 'تنظیم برنامه غذایی' : 'Diet Plan'}
-            >
-              <Icon name="apple" />
-            </button>
-            <button
-              type="button"
-              className="iconbtn"
-              onClick={() => nav('/calories')}
-              aria-label={isFa ? 'کالری‌شمار' : 'Calories'}
-              title={isFa ? 'کالری‌شمار روزانه' : 'Calories'}
-            >
-              <Icon name="plus" />
-            </button>
-          </div>
-        }
       />
 
       {/* 2. Timeframe Tags (7D, 14D, 30D, 90D) */}
@@ -140,10 +97,9 @@ export default function NutritionAnalyticsView() {
             setSelectedDayIdx(null)
           }}
           options={[
-            { value: '7d', label: isFa ? '۷ روز اخیر' : '7 Days' },
-            { value: '14d', label: isFa ? '۱۴ روز' : '14 Days' },
-            { value: '30d', label: isFa ? '۳۰ روز' : '30 Days' },
-            { value: '90d', label: isFa ? 'فصلی (۹۰ روز)' : '90 Days' },
+            { value: '7d', label: isFa ? 'هفته' : '7 Days' },
+            { value: '30d', label: isFa ? 'ماه' : '30 Days' },
+            { value: '90d', label: isFa ? 'فصل' : '90 Days' },
           ]}
         />
       </div>

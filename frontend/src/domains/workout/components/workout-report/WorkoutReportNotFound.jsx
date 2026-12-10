@@ -6,6 +6,8 @@ export function WorkoutReportNotFound({ isFa, navigate }) {
       <PageHeader
         title={isFa ? 'گزارش تمرین' : 'Workout Report'}
         subtitle={isFa ? 'جلسه تمرینی یافت نشد' : 'Workout session not found'}
+        icon="dumbbell"
+        iconColor="slate"
         onBack={() => navigate('/history')}
       />
       <div className="card p-8 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/10 text-center">

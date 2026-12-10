@@ -118,7 +118,9 @@ export default function HealthRecordsDetailView() {
     <div className="narrow space-y-4 pb-24">
       <PageHeader
         title={metricTitle}
+        subtitle={isFa ? 'گزارش سنسورهای سلامت' : 'Health Connect readings'}
         icon={config.icon}
+        iconColor="blue"
         onBack={() => nav('/health')}
         onInfo={() => setShowInfoDialog(true)}
         infoTitle={isFa ? `راهنمای ${metricTitle}` : `${metricTitle} guide`}

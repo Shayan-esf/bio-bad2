@@ -211,9 +211,9 @@ export default function ExercisesView() {
   const isFa = baseLang(getLang()) === 'fa'
 
   return (
-    <>
+    <div className="page-sections">
       {/* 1. Header: Integrated Title, Count Badge, and Search Action Button */}
-      <header className="w-full flex items-center justify-between gap-3 mb-3.5" dir={isFa ? 'rtl' : 'ltr'}>
+      <header className="w-full flex items-center justify-between gap-3" dir={isFa ? 'rtl' : 'ltr'}>
         <div className="flex items-center gap-2.5 min-w-0 text-start">
           <h1 className="text-2xl font-black text-[var(--label)] m-0 tracking-tight leading-none">
             {isFa ? 'بانک حرکات' : t('Exercises')}
@@ -240,7 +240,7 @@ export default function ExercisesView() {
         </button>
       </header>
 
-      <CatalogPromoSlider className="mb-3.5" />
+      <CatalogPromoSlider />
 
       <ExerciseFilterBar
         q={q}
@@ -284,6 +284,6 @@ export default function ExercisesView() {
         similar={similar}
         q={q}
       />
-    </>
+    </div>
   )
 }

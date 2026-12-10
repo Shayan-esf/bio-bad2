@@ -1,4 +1,4 @@
-import { CardOpenButton } from '@shared/ui';
+import { CardHeader } from '@shared/ui'
 import { useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useStore } from '@store/core/useStore.js'
@@ -9,7 +9,6 @@ import { calculateRealCalorieTrends } from '../../../nutrition/features/calories
 import { bodyweightKgOf } from '../../../workout/lib/progression/structuralBalance.js'
 import { lastBW } from '../../../workout/lib/history/history.js'
 import { tappable } from '@shared/hooks/use-sheet-keyboard.js'
-import CardIcon from '@shared/ui/CardIcon.jsx'
 import Icon from '@shared/ui/Icon.jsx'
 
 export default function NutritionStatsCard({ S, nav: navProp }) {
@@ -82,20 +81,14 @@ export default function NutritionStatsCard({ S, nav: navProp }) {
       onMouseUp={e => { e.currentTarget.style.transform = 'scale(1)' }}
     >
       {/* 1. Header Row */}
-      <div className="card-spec-header">
-        <div className="card-spec-header-right">
-          <CardIcon name="apple" tone="mint" size="md" />
-          <div style={{ minWidth: 0 }}>
-            <h2 className="card-spec-title" style={{ margin: 0 }}>
-              {isFa ? 'تغذیه و کالری' : t('Nutrition & macros')}
-            </h2>
-            <div className="card-spec-sub">
-              {isFa ? 'میانگین مصرف هفتگی و توازن درشت‌مغذی‌ها' : t('Weekly energy balance & macro split')}
-            </div>
-          </div>
-        </div>
-        <CardOpenButton label={isFa ? "تحلیل تغذیه" : t("Nutrition analytics")} onClick={() => nav("/nutrition-analytics")} />
-      </div>
+      <CardHeader
+        title={isFa ? 'تغذیه و کالری' : t('Nutrition & macros')}
+        subtitle={isFa ? 'میانگین مصرف هفتگی' : t('Weekly energy balance')}
+        icon="apple"
+        tone="mint"
+        openLabel={isFa ? 'تحلیل تغذیه' : t('Nutrition analytics')}
+        onOpen={() => nav('/nutrition-analytics')}
+      />
 
       {/* 2. Hero Metric Row */}
       <div className="card-spec-metric-row">

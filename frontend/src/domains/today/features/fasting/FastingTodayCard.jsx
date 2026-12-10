@@ -11,8 +11,7 @@ import {
   fmtHM,
 } from '@domains/nutrition/lib/fasting/fasting.js'
 import FastingProgressRing from './FastingProgressRing.jsx'
-import CardIcon from '@shared/ui/CardIcon.jsx'
-import { CardOpenButton } from '@shared/ui'
+import { CardHeader } from '@shared/ui'
 
 const TONES = {
   idle: {
@@ -116,22 +115,14 @@ export default function FastingTodayCard() {
       aria-label={isFa ? 'فستینگ متناوب' : 'Intermittent Fasting'}
     >
       {/* 1. Standardized Header Row */}
-      <header className="flex items-center justify-between gap-2.5">
-        <CardIcon name={eating ? 'utensils' : 'timer'} tone={tone.card} size="md" />
-        <div className="min-w-0 flex-1 text-start">
-          <h3 className="m-0 text-start text-sm font-extrabold text-[var(--label)]">
-            {isFa ? 'فستینگ متناوب' : 'Intermittent Fasting'}
-          </h3>
-          <p className="m-0 mt-0.5 text-start text-xs leading-relaxed text-[var(--label-2)]">
-            {statusSubtitle}
-          </p>
-        </div>
-        <CardOpenButton
-          size="sm"
-          label={isFa ? 'باز کردن فستینگ' : 'Open fasting'}
-          onClick={() => nav('/fasting')}
-        />
-      </header>
+      <CardHeader
+        title={isFa ? 'فستینگ متناوب' : 'Intermittent Fasting'}
+        subtitle={statusSubtitle}
+        icon={eating ? 'utensils' : 'timer'}
+        tone={tone.card}
+        openLabel={isFa ? 'باز کردن فستینگ' : 'Open fasting'}
+        onOpen={() => nav('/fasting')}
+      />
 
       {/* 2. Tinted Hero Summary Block */}
       <div className={`my-3 rounded-2xl ${tone.heroBg} p-3`}>

@@ -107,24 +107,24 @@ export function calculateTargetStreak({ S, today = new Date(), plannedPerWeek = 
     || Object.values(S?.dayPlan || {}).some(id => routineIds.has(id))
   let recentSessionChain = []
   let frozenDays = []
-  let freezesUsed = 0
+  const monthFreezes = new Map()
   const planState = hasSchedule ? { ...S, workouts } : S
   const lastWorkoutIso = sortedDates.at(-1)
   const daysSinceLastWorkout = daysBetween(lastWorkoutIso, todayIso)
 
-  for (const iso of sortedDates) {
-    const previous = recentSessionChain[0]?.d
-    const gap = previous ? daysBetween(previous, iso) : 0
-    const misses = previous && hasSchedule ? missedSessions(planState, previous, iso, todayIso) : []
-    if (freezesUsed + misses.length > FREEZE_ALLOWANCE || (!hasSchedule && gap > 3)) {
-      recentSessionChain = []
-      frozenDays = []
-      freezesUsed = 0
-    } else {
-      frozenDays.push(...misses)
-      freezesUsed += misses.length
+  const addFreezesForDates = (dates) => {
+    const added = new Map()
+    for (const mIso of dates) {
+      const mk = getMonthKey(mIso, isFa)
+      const nextCount = (monthFreezes.get(mk) || 0) + (added.get(mk) || 0) + 1
+      if (nextCount > FREEZE_ALLOWANCE) return false
+      added.set(mk, (added.get(mk) || 0) + 1)
     }
-    recentSessionChain.unshift({ d: iso, gap: recentSessionChain.length ? gap : 0, status: 'connected' })
+    for (const [mk, cnt] of added) {
+      monthFreezes.set(mk, (monthFreezes.get(mk) || 0) + cnt)
+    }
+    frozenDays.push(...dates)
+    return true
   }
 
   const completedRestDays = Math.max(0, daysSinceLastWorkout - 1)
@@ -132,17 +132,34 @@ export function calculateTargetStreak({ S, today = new Date(), plannedPerWeek = 
   const pendingFreezeCount = hasSchedule
     ? pendingMisses.length
     : Number(completedRestDays >= 4) + Number(completedRestDays >= 8) + Number(completedRestDays >= 15)
-  const streakBroken = freezesUsed + pendingFreezeCount > FREEZE_ALLOWANCE
 
-  if (streakBroken) {
-    recentSessionChain = []
-    frozenDays = []
-    freezesUsed = 0
+  let streakBroken = false
+  if (hasSchedule) {
+    streakBroken = !addFreezesForDates(pendingMisses)
   } else {
-    freezesUsed += pendingFreezeCount
-    frozenDays.push(...pendingMisses)
-    recentSessionChain[0].status = 'active'
+    if (pendingFreezeCount > FREEZE_ALLOWANCE) {
+      streakBroken = true
+    } else if (pendingFreezeCount > 0) {
+      monthFreezes.set(currentMonthKey, pendingFreezeCount)
+    }
   }
+
+  if (!streakBroken) {
+    recentSessionChain.push({ d: lastWorkoutIso, gap: 0, status: 'active' })
+    for (let i = sortedDates.length - 2; i >= 0; i--) {
+      const curr = sortedDates[i]
+      const next = sortedDates[i + 1]
+      const gap = daysBetween(curr, next)
+      if (!hasSchedule && gap > 3) break
+      const misses = hasSchedule ? missedSessions(planState, curr, next, todayIso) : []
+      if (hasSchedule && !addFreezesForDates(misses)) break
+      recentSessionChain[recentSessionChain.length - 1].gap = gap
+      recentSessionChain.push({ d: curr, gap: 0, status: 'connected' })
+    }
+    frozenDays.sort()
+  }
+
+  const freezesUsedThisMonth = monthFreezes.get(currentMonthKey) || 0
 
   const sessionStreak = recentSessionChain.length
   const isSessionStreakActive = sessionStreak > 0
@@ -188,12 +205,20 @@ export function calculateTargetStreak({ S, today = new Date(), plannedPerWeek = 
     workoutsByWeek.set(wk, (workoutsByWeek.get(wk) || 0) + 1)
   })
 
+  const frozenByWeek = new Map()
+  frozenDays.forEach(d => {
+    const wk = weekKey(d, ws)
+    frozenByWeek.set(wk, (frozenByWeek.get(wk) || 0) + 1)
+  })
+
   // Current week metrics
   const currentWkKey = weekKey(todayIso, ws)
   const doneThisWeek = workoutsByWeek.get(currentWkKey) || 0
   const isThisWeekDone = doneThisWeek >= target
 
   let streakWeeks = 0
+  let priorCompletedWeeks = 0
+  let bridgedWeeks = 0
   let totalStreakSessions = doneThisWeek
   const history = []
 
@@ -231,20 +256,31 @@ export function calculateTargetStreak({ S, today = new Date(), plannedPerWeek = 
     if (wk < earliestWeekKey) break
 
     const count = workoutsByWeek.get(wk) || 0
+    const frozenInWeek = frozenByWeek.get(wk) || 0
     const completed = count >= target
+    const bridgedByFreeze = !completed && frozenInWeek > 0 && (count + frozenInWeek) >= target
     history.push({
       weekKey: wk,
       count,
       target,
-      status: completed ? 'completed' : 'broken',
+      status: completed ? 'completed' : bridgedByFreeze ? 'frozen' : 'broken',
       isCurrentWeek: false,
       date: new Date(walker),
     })
-    if (!completed) break
+    if (!completed && !bridgedByFreeze) break
 
-    streakWeeks++
+    if (completed) {
+      streakWeeks++
+      priorCompletedWeeks++
+    } else if (bridgedByFreeze) {
+      bridgedWeeks++
+    }
     totalStreakSessions += count
     walker.setDate(walker.getDate() - 7)
+  }
+
+  if (bridgedWeeks > 0 && priorCompletedWeeks === 0) {
+    streakWeeks += 1
   }
 
   const streakState = streakBroken ? 'not_started' : freezeShieldActive ? 'frozen' : 'active'
@@ -259,8 +295,8 @@ export function calculateTargetStreak({ S, today = new Date(), plannedPerWeek = 
     targetMonth,
     doneThisWeek,
     doneThisMonth,
-    freezesUsedThisMonth: freezesUsed,
-    freezesRemainingThisMonth: FREEZE_ALLOWANCE - freezesUsed,
+    freezesUsedThisMonth,
+    freezesRemainingThisMonth: FREEZE_ALLOWANCE - freezesUsedThisMonth,
     freezeShieldActive,
     daysSinceLastWorkout,
     frozenDays,

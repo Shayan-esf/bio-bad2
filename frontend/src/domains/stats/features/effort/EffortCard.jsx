@@ -7,6 +7,7 @@ import { anchorsByWorkout, resolveSetRir, LB_TO_KG } from '../../../workout/lib/
 import { fmtNum } from '@shared/lib/i18n/format.js'
 import { t, getLang, baseLang } from '@shared/lib/i18n/i18n.js'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
+import { CardHeader } from '@shared/ui'
 import LineChart from '@shared/ui/charts/LineChart.jsx'
 import { Segmented } from '@shared/ui/controls.jsx'
 import Icon from '@shared/ui/Icon.jsx'
@@ -46,34 +47,15 @@ export default function EffortCard({ S, nav }) {
   return (
     <div className="card card-stress card-spec">
       {/* Header */}
-      <div className="card-spec-header">
-        <div className="card-spec-header-right">
-          <span className="card-icon-squircle bg-amber-500/10 text-amber-600 dark:text-amber-400">
-            <Icon name="gauge" />
-          </span>
-          <div>
-            <h2 className="card-spec-title" style={{ margin: 0 }}>
-              {isFa ? 'شدت تمرین' : t('Effort')}
-            </h2>
-            <div className="card-spec-sub">
-              {isFa
-                ? 'پایش فاصله تا واماندگی عضلانی و ست‌های پرفشار'
-                : t('How close to failure your working sets land') + (estimated ? ' · ' + t('estimated') : '')}
-            </div>
-          </div>
-        </div>
-        {nav && (
-          <button
-            className="inline-flex min-h-10 shrink-0 items-center gap-1 rounded-xl bg-[var(--surface-2)] px-2.5 text-xs font-semibold text-[var(--label-2)]"
-            onClick={() => nav('/history')}
-            aria-label={t('History')}
-            type="button"
-          >
-            <span className="hidden min-[360px]:inline">{t('History')}</span>
-            <Icon name={isFa ? 'chevronLeft' : 'chevronRight'} />
-          </button>
-        )}
-      </div>
+      <CardHeader
+        title={isFa ? 'شدت تمرین' : t('Effort')}
+        subtitle={isFa ? 'فاصله تا واماندگی عضلانی' : t('Proximity to failure')}
+        icon="gauge"
+        tone="blue"
+        openLabel={nav ? t('History') : undefined}
+        onOpen={nav ? () => nav('/history') : undefined}
+        showOpen={Boolean(nav)}
+      />
 
       <div style={{ margin: '4px 0' }}>
         <Segmented

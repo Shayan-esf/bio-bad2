@@ -1,5 +1,4 @@
-import { CardOpenButton } from '@shared/ui'
-import CardIcon from '@shared/ui/CardIcon.jsx'
+import { CardHeader } from '@shared/ui'
 import Icon from '@shared/ui/Icon.jsx'
 import { CalorieFlameRing3d } from '@domains/today/index.js'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
@@ -41,46 +40,21 @@ export default function CaloriesBurnCard({
       }}
     >
       {/* 1. Header Row */}
-      <div
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          gap: 10,
-          marginBottom: 14,
-        }}
-      >
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
-          <CardIcon name="flame" tone="orange" size="md" />
-          <div style={{ minWidth: 0 }}>
-            <h3
-              style={{
-                margin: 0,
-                fontSize: 15,
-                fontWeight: 800,
-                color: 'var(--label)',
-                letterSpacing: '-0.02em',
-              }}
-            >
-              {isFa ? 'کالری‌سوزی و مصرف انرژی' : 'Energy Expenditure & Burn'}
-            </h3>
-            <div className="muted small" style={{ fontSize: 11.5, marginTop: 2 }}>
-              {isAvailable
-                ? (isFa
-                    ? `${toPersianDigits(activeCalories)} از ${toPersianDigits(goal)} کالری فعال هدف`
-                    : `${activeCalories} / ${goal} kcal active burn`)
-                : (isFa ? 'هنوز کالری ثبت نشده است' : 'No active calories recorded')}
-            </div>
-          </div>
-        </div>
-
-        {/* Standard Icon Details Button */}
-        <CardOpenButton
-            size="sm"
-            label={isFa ? 'مشاهده جزئیات مصرف انرژی' : 'View energy details'}
-            onClick={onClick}
-          />
-      </div>
+      <CardHeader
+        showSubtitle
+        title={isFa ? 'کالری‌سوزی' : 'Active Burn'}
+        subtitle={
+          isAvailable
+            ? (isFa
+                ? `${toPersianDigits(activeCalories)} از ${toPersianDigits(goal)} کالری`
+                : `${activeCalories} / ${goal} kcal`)
+            : (isFa ? 'داده‌ای ثبت نشده' : 'No data yet')
+        }
+        icon="flame"
+        tone="peach"
+        openLabel={isFa ? 'مشاهده جزئیات مصرف انرژی' : 'View energy details'}
+        onOpen={onClick}
+      />
 
       {/* 2. Primary Metric & Health Insight Row */}
       <div

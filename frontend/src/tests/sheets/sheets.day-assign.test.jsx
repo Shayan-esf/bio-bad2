@@ -36,15 +36,16 @@ beforeEach(() => {
 afterEach(() => { act(() => root.unmount()); host.remove() })
 
 describe('the weekday picker', () => {
-  it('ticks what is on the day and adds a second routine for a combined day, staying open', () => {
+  it('ticks what is on the day and replaces it when picking another routine (single-select)', () => {
     dayAssignSheet(1)
     renderTop()
     expect(host.querySelector('h3').textContent).toBe('Monday')
     expect(row('Push').getAttribute('aria-pressed')).toBe('true')
     expect(row('Core').getAttribute('aria-pressed')).toBe('false')
     tap(row('Core'))
-    expect(week()[1]).toEqual(['push', 'core'])
+    expect(week()[1]).toEqual(['core'])
     expect(useUI.getState().sheets.length).toBe(1)
+    expect(row('Push').getAttribute('aria-pressed')).toBe('false')
     expect(row('Core').getAttribute('aria-pressed')).toBe('true')
   })
 

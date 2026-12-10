@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { CardIcon, CardOpenButton } from '@shared/ui'
+import { CardHeader } from '@shared/ui'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import {
   DAILY_MAX_SCORE,
@@ -23,25 +23,16 @@ export default function TemptationsCareCard({ S, todayISO, isFa }) {
       dir={isFa ? 'rtl' : 'ltr'}
       aria-label={isFa ? 'مدیریت وسوسه و انتخاب آگاهانه' : 'Craving & Temptation Control'}
     >
-      <header className="flex items-center justify-between gap-2.5">
-        <CardIcon name="shieldCheck" tone="emerald" size="md" />
-        <div className="min-w-0 flex-1 text-start">
-          <h3 className="m-0 text-start text-sm font-extrabold text-[var(--label)]">
-            {isFa ? 'مدیریت وسوسه و کنترل هوس' : 'Craving & Temptation Control'}
-          </h3>
-          <p className="m-0 mt-0.5 truncate text-start text-xs text-[var(--label-2)]">
-            {todayLogs.length > 0
-              ? (isFa ? `${fmt(todayLogs.length)} مقاومت موفق امروز` : `${todayLogs.length} resisted today`)
-              : (isFa ? 'ثبت «نه» آگاهانه و صرفه‌جویی کالری' : 'Log mindful refusals & calories saved')}
-          </p>
-        </div>
-        <CardOpenButton
-          as={Link}
-          to="/temptations"
-          size="sm"
-          label={isFa ? 'مدیریت وسوسه' : 'Open'}
-        />
-      </header>
+      <CardHeader
+        title={isFa ? 'مدیریت وسوسه' : 'Craving Control'}
+        subtitle={todayLogs.length > 0
+          ? (isFa ? `${fmt(todayLogs.length)} مقاومت موفق امروز` : `${todayLogs.length} resisted today`)
+          : (isFa ? 'کنترل وسوسه‌های غذایی' : 'Mindful refusals')}
+        icon="shieldCheck"
+        tone="emerald"
+        openLabel={isFa ? 'مدیریت وسوسه' : 'Open'}
+        openButtonProps={{ as: Link, to: '/temptations' }}
+      />
 
       <div className="mt-3 grid grid-cols-2 gap-2.5">
         <div className="rounded-2xl bg-emerald-500/[0.08] p-3">

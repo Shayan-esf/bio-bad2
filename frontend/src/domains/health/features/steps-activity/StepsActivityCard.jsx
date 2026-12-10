@@ -1,5 +1,4 @@
-import { CardOpenButton } from '@shared/ui'
-import CardIcon from '@shared/ui/CardIcon.jsx'
+import { CardHeader } from '@shared/ui'
 import Icon from '@shared/ui/Icon.jsx'
 import ActivityRing3dSvg from '../../components/ActivityRing3dSvg.jsx'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
@@ -41,46 +40,21 @@ export default function StepsActivityCard({
       }}
     >
       {/* 1. Standard Header Row */}
-      <div
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          gap: 10,
-          marginBottom: 14,
-        }}
-      >
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
-          <CardIcon name="steps" tone="amber" size="md" />
-          <div style={{ minWidth: 0 }}>
-            <h3
-              style={{
-                margin: 0,
-                fontSize: 15,
-                fontWeight: 800,
-                color: 'var(--label)',
-                letterSpacing: '-0.02em',
-              }}
-            >
-              {isFa ? 'گام‌شمار و تحرک روزانه' : 'Daily Steps & Mobility'}
-            </h3>
-            <div className="muted small" style={{ fontSize: 11.5, marginTop: 2 }}>
-              {isAvailable
-                ? (isFa
-                    ? `${toPersianDigits(steps.toLocaleString())} از ${toPersianDigits(goal.toLocaleString())} گام هدف`
-                    : `${steps.toLocaleString()} / ${goal.toLocaleString()} steps`)
-                : (emptyMessage ?? (isFa ? 'هنوز داده‌ای ثبت نشده است' : 'No steps recorded today'))}
-            </div>
-          </div>
-        </div>
-
-        {/* Standard Icon Details Button */}
-        <CardOpenButton
-            size="sm"
-            label={isFa ? 'مشاهده جزئیات تحرک' : 'View mobility details'}
-            onClick={onClick}
-          />
-      </div>
+      <CardHeader
+        showSubtitle
+        title={isFa ? 'گام‌شمار' : 'Steps'}
+        subtitle={
+          isAvailable
+            ? (isFa
+                ? `${toPersianDigits(steps.toLocaleString())} از ${toPersianDigits(goal.toLocaleString())} گام`
+                : `${steps.toLocaleString()} / ${goal.toLocaleString()} steps`)
+            : (emptyMessage ?? (isFa ? 'داده‌ای ثبت نشده' : 'No steps yet'))
+        }
+        icon="steps"
+        tone="amber"
+        openLabel={isFa ? 'مشاهده جزئیات تحرک' : 'View mobility details'}
+        onOpen={onClick}
+      />
 
       {/* 2. Primary Metric & Health Insight Row */}
       <div

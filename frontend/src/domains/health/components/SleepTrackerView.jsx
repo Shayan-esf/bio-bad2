@@ -87,12 +87,8 @@ export default function SleepTrackerView() {
     <div className="narrow pb-20 select-none text-start">
       {/* 1. Standard Centralized Page Header */}
       <PageHeader
-        title={isFa ? 'پایش خواب و ریکاوری عصبی' : 'Sleep & CNS Recovery'}
-        subtitle={
-          isFa
-            ? 'خوداظهاری هوشمند، سنجش بدهی خواب و تطبیق با بار تمرینی'
-            : 'Self-reported circadian sleep tracker'
-        }
+        title={isFa ? 'خواب و ریکاوری' : 'Sleep & Recovery'}
+        subtitle={isFa ? 'بدهی خواب و ریکاوری' : 'Sleep debt & recovery'}
         icon="moon"
         iconColor="purple"
         iconSize="lg"

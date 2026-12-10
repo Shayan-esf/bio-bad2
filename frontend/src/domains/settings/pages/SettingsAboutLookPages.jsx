@@ -20,6 +20,7 @@ import { ALL_EQUIPMENT, newProfile } from '@domains/exercises/lib/equipment.js'
 import { dumbbellsOf } from '@domains/exercises/lib/dumbbells.js'
 import { inventoryFor, ownsPlates } from '@domains/workout/lib/plates.js'
 import { figureOf } from '@domains/exercises/lib/exercises.js'
+import { HOME_SECTION_AUDIENCE_OPTIONS, getHomeSectionAudience } from '@domains/subscription/lib/home-visibility.js'
 import ThemeManagerSection from '../components/ThemeManagerSection.jsx'
 import PresenterModeCard from '../components/PresenterModeCard.jsx'
 
@@ -325,6 +326,34 @@ export function SettingsLookPage({ S, update, user }) {
           subtitle={t('Off: the bar at the top is hidden. A dot on Home still warns when syncing is stuck.')}>
           <Switch checked={S.connStatus !== false} onChange={v => update(s => { s.connStatus = v; if (v) s.connLocal = true })} />
         </Row>}
+        <SelectRow
+          icon="trophy"
+          iconTint="var(--blue)"
+          title={lang === 'fa' ? 'نمایش چالش‌های ۳۰ روزه' : '30-day challenges visibility'}
+          subtitle={lang === 'fa' ? 'انتخاب مشتریان مجاز برای مشاهده در صفحه امروز' : 'Choose which audience sees this on Home'}
+          value={getHomeSectionAudience(S, 'thirtyDayChallenges')}
+          onChange={v => update(s => {
+            s.homeSections = { ...(s.homeSections || {}), thirtyDayChallenges: v }
+          })}
+          options={HOME_SECTION_AUDIENCE_OPTIONS.map(o => ({
+            value: o.value,
+            label: lang === 'fa' ? o.labelFa : o.labelEn,
+          }))}
+        />
+        <SelectRow
+          icon="video"
+          iconTint="var(--blue)"
+          title={lang === 'fa' ? 'نمایش دوره‌های ویدیویی' : 'Video courses visibility'}
+          subtitle={lang === 'fa' ? 'انتخاب مشتریان مجاز برای مشاهده در صفحه امروز' : 'Choose which audience sees this on Home'}
+          value={getHomeSectionAudience(S, 'videoCourses')}
+          onChange={v => update(s => {
+            s.homeSections = { ...(s.homeSections || {}), videoCourses: v }
+          })}
+          options={HOME_SECTION_AUDIENCE_OPTIONS.map(o => ({
+            value: o.value,
+            label: lang === 'fa' ? o.labelFa : o.labelEn,
+          }))}
+        />
       </Section>
     </div>
   )

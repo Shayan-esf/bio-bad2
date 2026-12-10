@@ -1,10 +1,9 @@
-import { CardOpenButton } from '@shared/ui'
+import { CardHeader } from '@shared/ui'
 import { Link } from 'react-router-dom'
 import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { useStore } from '@store/core/useStore.js'
 import Icon from '@shared/ui/Icon.jsx'
-import CardIcon from '@shared/ui/CardIcon.jsx'
 import { dayNoteOf, withDayNote, ENERGY_LEVELS } from '../../../workout/lib/day-notes.js'
 
 export default function DailyNoteCard({ S, todayISO: iso }) {
@@ -25,26 +24,19 @@ export default function DailyNoteCard({ S, todayISO: iso }) {
   }
 
   return (
-    <section data-tone="blue" className="card blue mb-4 p-4" dir={isFa ? 'rtl' : 'ltr'}>
-      <header className="flex items-center justify-between gap-2.5">
-        <CardIcon name="note" tone="blue" size="md" />
-        <div className="min-w-0 flex-1 text-start">
-          <h3 className="text-start text-sm font-extrabold text-[var(--label)]">{isFa ? 'یادداشت و حس‌وحال روز' : 'Daily Mood & Notes'}</h3>
-          <p className="mt-0.5 text-start text-xs leading-relaxed text-[var(--label-2)]">
-            {note?.text?.trim()
-              ? (isFa ? 'یادداشت امروز ثبت شده' : 'Today’s note is saved')
-              : (isFa ? 'ثبت انرژی و یادداشت کوتاه امروز' : 'Log your energy and a short note')}
-          </p>
-        </div>
-          <CardOpenButton
-            as={Link}
-            to="/daily-note"
-            size="sm"
-            label={isFa
-              ? (note?.text?.trim() ? 'یادداشت‌ها و تاریخچه' : 'نوشتن یادداشت')
-              : (note?.text?.trim() ? 'Notes and history' : 'Write a note')}
-          />
-      </header>
+    <section data-tone="blue" className="card blue overflow-hidden mb-4 p-4" dir={isFa ? 'rtl' : 'ltr'}>
+      <CardHeader
+        title={isFa ? 'یادداشت روزانه' : 'Daily Notes'}
+        subtitle={note?.text?.trim()
+          ? (isFa ? 'یادداشت امروز ثبت شده' : 'Today’s note is saved')
+          : (isFa ? 'ثبت انرژی و یادداشت امروز' : 'Log energy & short note')}
+        icon="note"
+        tone="blue"
+        openLabel={isFa
+          ? (note?.text?.trim() ? 'یادداشت‌ها و تاریخچه' : 'نوشتن یادداشت')
+          : (note?.text?.trim() ? 'Notes and history' : 'Write a note')}
+        openButtonProps={{ as: Link, to: '/daily-note' }}
+      />
 
       <div role="group" aria-label={isFa ? 'امتیاز انرژی امروز' : 'Today’s energy score'} className="mt-3 min-w-0 rounded-2xl bg-blue-500/[0.06] p-3">
         <div className="mb-2 flex flex-wrap items-baseline justify-between gap-x-2 gap-y-1">

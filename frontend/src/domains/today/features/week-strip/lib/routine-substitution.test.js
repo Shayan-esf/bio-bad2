@@ -211,6 +211,46 @@ describe('routine-substitution', () => {
     expect(weekGoalPct).toBe(75)
   })
 
+  it('uses scheduled days in S.week rather than extra unscheduled routines in S.routines', () => {
+    const S_extraRoutines = {
+      week: {
+        6: ['r1'],
+        0: ['r2'],
+        2: ['r3'],
+        4: ['r4'],
+      },
+      routines: [
+        { id: 'r1', name: 'جلسه ۱', ex: [{ id: '0025' }] },
+        { id: 'r2', name: 'جلسه ۲', ex: [{ id: '0025' }] },
+        { id: 'r3', name: 'جلسه ۳', ex: [{ id: '0025' }] },
+        { id: 'r4', name: 'جلسه ۴', ex: [{ id: '0025' }] },
+        { id: 'r5', name: 'تمرین ذخیره ۱', ex: [{ id: '0025' }] },
+        { id: 'r6', name: 'تمرین ذخیره ۲', ex: [{ id: '0025' }] },
+      ],
+      workouts: [],
+    }
+    expect(computePlannedSessionsPerWeek(S_extraRoutines)).toBe(4)
+  })
+
+  it('uses active rotation/queue length in rotation mode even when S.routines has more items', () => {
+    const S_rot = {
+      scheduleMode: 'rotation',
+      week: {},
+      queue: { ids: ['r1', 'r2', 'r3'], since: 0, startsOn: '2026-10-31' },
+      rotation: { id: 'rot1', sequence: ['r1', 'r2', 'r3'] },
+      routines: [
+        { id: 'r1', name: 'جلسه ۱', ex: [{ id: '0025' }] },
+        { id: 'r2', name: 'جلسه ۲', ex: [{ id: '0025' }] },
+        { id: 'r3', name: 'جلسه ۳', ex: [{ id: '0025' }] },
+        { id: 'r4', name: 'تمرین ذخیره ۱', ex: [{ id: '0025' }] },
+        { id: 'r5', name: 'تمرین ذخیره ۲', ex: [{ id: '0025' }] },
+        { id: 'r6', name: 'تمرین ذخیره ۳', ex: [{ id: '0025' }] },
+      ],
+      workouts: [],
+    }
+    expect(computePlannedSessionsPerWeek(S_rot)).toBe(3)
+  })
+
   describe('week scoping', () => {
     const plannedSaturday = {
       week: { 6: ['r1'] },

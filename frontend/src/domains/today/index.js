@@ -28,5 +28,12 @@ export { default as ThirtyDayChallengeFlow } from './features/thirty-day-challen
 export { default as Glp1TodayCard } from './features/glp1/Glp1TodayCard.jsx'
 export { default as FastingTodayCard } from './features/fasting/FastingTodayCard.jsx'
 export { default as TodaySolarSection } from './features/solar/TodaySolarSection.jsx'
+export {
+  GUIDED_PROGRAM_COLLECTIONS,
+  getGuidedProgramCollection,
+  groupGuidedPrograms,
+  ProgramVisualCard,
+  ProgramPreviewDialog,
+} from './features/guided-programs/index.js'
 
 

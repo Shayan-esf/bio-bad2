@@ -1,16 +1,22 @@
-import { t } from '@shared/lib/i18n/i18n.js'
-import Icon from '@shared/ui/Icon.jsx'
+import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
+import { setsDone, setUnitsTotal } from '@domains/workout/lib/history/history.js'
 
-export default function ActiveWorkoutBanner({ isFa, nav }) {
+export default function ActiveWorkoutBanner({ isFa, workout }) {
+  const total = setUnitsTotal(workout?.entries)
+  if (!total) return null
+
+  const done = setsDone(workout)
+  const label = isFa ? 'پیشرفت ست‌ها' : 'Set progress'
+  const count = isFa
+    ? `${toPersianDigits(done)} از ${toPersianDigits(total)}`
+    : `${done} of ${total}`
+
   return (
-    <div className="mb-4 p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-xs font-bold text-emerald-700 dark:text-emerald-300 flex items-center justify-between gap-2">
-      <div className="flex items-center gap-2 min-w-0">
-        <Icon name="timer" style={{ fontSize: 16 }} className="shrink-0 text-emerald-500" />
-        <span className="truncate">{isFa ? 'تمرین در حال اجرا است؛ برای ثبت ست‌ها ادامه دهید.' : t('Workout is currently in progress. Return to log sets.')}</span>
-      </div>
-      <span className="text-[11px] font-black underline shrink-0 cursor-pointer" onClick={() => nav('/workout')}>
-        {isFa ? 'ورود به صفحه تمرین' : t('Open')}
+    <div className="workout-hero-metrics">
+      <span className="workout-hero-metric">
+        {count} {isFa ? 'ست' : 'sets'}
       </span>
+      <progress className="workout-hero-progress" aria-label={label} aria-valuetext={count} value={done} max={total} />
     </div>
   )
 }

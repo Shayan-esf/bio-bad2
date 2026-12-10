@@ -12,23 +12,20 @@ export default function VideoCoursesView() {
     <div className="narrow pb-20 text-start" dir="rtl">
       <PageHeader
         title="دوره‌های ویدیویی"
-        subtitle="آموزش‌های ویدیویی بیوپاد و مربی‌ها؛ رایگان یا با خرید تک‌دوره"
+        subtitle="آموزش‌های ویدیویی مربی‌ها"
         icon="video"
-        iconColor="purple"
+        iconColor="blue"
         backTo="/home"
       />
 
       {!loading && !error && courses.length > 0 && (
-        <div className="mb-4 flex flex-wrap items-center gap-2 rounded-2xl border border-[var(--border)] bg-[var(--surface)] px-3.5 py-2.5 text-[11.5px] font-bold text-[var(--label-2)] shadow-[0_2px_10px_-2px_rgba(0,0,0,0.03)]">
-          <span className="inline-flex items-center gap-1.5 font-black text-[var(--label)]">
-            <Icon name="video" size={14} className="text-[var(--brand-blue)]" />
+        <div className="mb-4 flex flex-wrap items-center gap-2 rounded-2xl border border-[var(--border)] bg-[var(--surface)] px-4 py-3 text-xs tabular-nums text-[var(--label-2)]">
+          <span className="inline-flex items-center gap-1.5 font-semibold text-[var(--label)]">
+            <Icon name="video" size={16} className="text-[var(--label-2)]" />
             <span>{toPersianDigits(courses.length)} دوره</span>
           </span>
           <span aria-hidden="true" className="text-[var(--label-3)]">·</span>
-          <span className="inline-flex items-center gap-1 rounded-full bg-[#eaf9f1] px-2 py-0.5 text-[10.5px] font-black text-[#15803d]">
-            <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-[#22c55e]" />
-            <span>{toPersianDigits(freeCount)} دوره رایگان</span>
-          </span>
+          <span>{toPersianDigits(freeCount)} دوره رایگان</span>
           {totalSessions > 0 && (
             <>
               <span aria-hidden="true" className="text-[var(--label-3)]">·</span>

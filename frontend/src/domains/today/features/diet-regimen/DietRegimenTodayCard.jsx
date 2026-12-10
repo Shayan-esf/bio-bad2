@@ -1,6 +1,5 @@
-import { CardOpenButton } from '@shared/ui'
+import { CardHeader } from '@shared/ui'
 import { useNavigate } from 'react-router-dom'
-import CardIcon from '@shared/ui/CardIcon.jsx'
 import { todayISO as localTodayISO } from '@shared/lib/i18n/format.js'
 import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import { getTodayRegimen, calculateRegimenDayTotals } from '@domains/nutrition/lib/diet/diet-service.js'
@@ -34,25 +33,17 @@ export default function DietRegimenTodayCard({ S, todayISO = localTodayISO() }) 
 
   return (
     <section className="mb-4" dir={isFa ? 'rtl' : 'ltr'}>
-      <div className="card emerald relative isolate p-4" data-tone="emerald">
-        <header className="flex items-center justify-between gap-2.5">
-          <CardIcon name="clipboard" tone="emerald" size="md" />
-          <div className="min-w-0 flex-1 text-start">
-            <h3 className="text-start text-sm font-extrabold text-[var(--label)]">
-              {isFa ? 'رژیم غذایی روزانه' : 'Daily Meal Plan'}
-            </h3>
-            <p className="mt-0.5 truncate text-start text-xs text-[var(--label-2)]">
-              {subtitle}
-            </p>
-          </div>
-          <CardOpenButton
-            size="sm"
-            label={hasPlan
-              ? (isFa ? 'مشاهده برنامه غذایی' : 'View meal plan')
-              : (isFa ? 'تنظیم و دریافت برنامه رژیم' : 'Set up meal plan')}
-            onClick={() => navigate('/diet-plan')}
-          />
-        </header>
+      <div className="card emerald relative isolate overflow-hidden p-4" data-tone="emerald">
+        <CardHeader
+          title={isFa ? 'برنامه غذایی' : 'Meal Plan'}
+          subtitle={subtitle}
+          icon="clipboard"
+          tone="emerald"
+          openLabel={hasPlan
+            ? (isFa ? 'مشاهده برنامه غذایی' : 'View meal plan')
+            : (isFa ? 'تنظیم و دریافت برنامه رژیم' : 'Set up meal plan')}
+          onOpen={() => navigate('/diet-plan')}
+        />
         {regimen && hasPlan ? (
           <div className="mt-3 rounded-2xl bg-emerald-500/[0.08] p-3">
             {plannedKcal > 0 ? (

@@ -1,6 +1,7 @@
 import { publicMediaUrl } from '@shared/api/public-media-url.js'
 import { useMemo, useState } from 'react'
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion'
+import { CardHeader } from '@shared/ui'
 import Icon from '@shared/ui/Icon.jsx'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { formatDuration } from '../../lib/format.js'
@@ -210,41 +211,34 @@ export default function CourseSessions({
       id="course-sessions"
       className="relative overflow-hidden rounded-3xl border border-[var(--border)] bg-[var(--surface)] shadow-[0_4px_20px_-2px_rgba(0,0,0,0.04),0_2px_6px_-1px_rgba(0,0,0,0.02)]"
     >
-      {/* Header Row — Ever Health Standard */}
-      <div className="flex flex-wrap items-center justify-between gap-2.5 border-b border-[var(--border)] p-4">
-        <div className="flex items-center gap-3">
-          <span
-            className="grid h-10 w-10 shrink-0 place-items-center rounded-[14px]"
-            style={{ backgroundColor: `${accent}18`, color: accent }}
-          >
-            <Icon name="layers" size={18} />
-          </span>
-          <div>
-            <h2 className="m-0 text-[16px] font-black text-[var(--label)]">جلسات دوره</h2>
-            <p className="m-0 mt-0.5 text-[11px] font-medium text-[var(--label-3)]">
-              {toPersianDigits(sessions.length)} جلسه آموزشی
-              {previewCount > 0 ? ` · ${toPersianDigits(previewCount)} پیش‌نمایش رایگان` : ''}
-            </p>
-          </div>
-        </div>
-
-        <div className="flex items-center gap-1.5">
-          {hasChapters && groups.length > 1 && (
-            <button
-              type="button"
-              onClick={toggleAllChapters}
-              className="rounded-full bg-[var(--surface-3)] px-3 py-1.5 text-[10.5px] font-extrabold text-[var(--label-2)] transition-colors hover:text-[var(--label)]"
-            >
-              {allCollapsed ? 'باز کردن فصل‌ها' : 'بستن فصل‌ها'}
-            </button>
-          )}
-          <span
-            className="whitespace-nowrap rounded-full px-2.5 py-1 text-[11px] font-black text-white"
-            style={{ backgroundColor: accent }}
-          >
-            {toPersianDigits(sessions.length)} جلسه
-          </span>
-        </div>
+      {/* Header Row */}
+      <div className="border-b border-[var(--border)] p-4">
+        <CardHeader
+          title="جلسات دوره"
+          icon="layers"
+          tone="blue"
+          showOpen={false}
+          className="!mb-0"
+          actions={
+            <div className="flex items-center gap-1.5">
+              {hasChapters && groups.length > 1 && (
+                <button
+                  type="button"
+                  onClick={toggleAllChapters}
+                  className="rounded-full bg-[var(--surface-3)] px-3 py-1.5 text-[10.5px] font-extrabold text-[var(--label-2)] transition-colors hover:text-[var(--label)]"
+                >
+                  {allCollapsed ? 'باز کردن فصل‌ها' : 'بستن فصل‌ها'}
+                </button>
+              )}
+              <span
+                className="whitespace-nowrap rounded-full px-2.5 py-1 text-[11px] font-black text-white"
+                style={{ backgroundColor: accent }}
+              >
+                {toPersianDigits(sessions.length)} جلسه
+              </span>
+            </div>
+          }
+        />
       </div>
 
       {/* Optional Quick Filter Pills when course has >= 5 sessions */}

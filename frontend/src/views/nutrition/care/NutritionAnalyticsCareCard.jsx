@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
 import { Link } from 'react-router-dom'
-import { CardIcon, CardOpenButton } from '@shared/ui'
+import { CardHeader } from '@shared/ui'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { calculateDayTotals } from '@domains/nutrition/features/calories/calorie-model.js'
 
@@ -38,25 +38,16 @@ export default function NutritionAnalyticsCareCard({ S, isFa }) {
       dir={isFa ? 'rtl' : 'ltr'}
       aria-label={isFa ? 'آنالیز متابولیسم و TDEE' : 'Metabolism & TDEE Analytics'}
     >
-      <header className="flex items-center justify-between gap-2.5">
-        <CardIcon name="chart" tone="amber" size="md" />
-        <div className="min-w-0 flex-1 text-start">
-          <h3 className="m-0 text-start text-sm font-extrabold text-[var(--label)]">
-            {isFa ? 'آنالیز متابولیسم و TDEE پویا' : 'Adaptive TDEE & Nutrition Analytics'}
-          </h3>
-          <p className="m-0 mt-0.5 truncate text-start text-xs text-[var(--label-2)]">
-            {summary.daysLogged > 0
-              ? (isFa ? `بر پایه ${fmt(summary.daysLogged)} روز ثبت‌شده اخیر` : `Based on ${summary.daysLogged} recent logged days`)
-              : (isFa ? 'پایش تراز انرژی، توزیع وعده و همبستگی وزن' : 'Energy balance, meal timing & weight trend')}
-          </p>
-        </div>
-        <CardOpenButton
-          as={Link}
-          to="/nutrition-analytics"
-          size="sm"
-          label={isFa ? 'مشاهده تحلیل' : 'Analytics'}
-        />
-      </header>
+      <CardHeader
+        title={isFa ? 'تحلیل متابولیسم' : 'TDEE Analytics'}
+        subtitle={summary.daysLogged > 0
+          ? (isFa ? `بر پایه ${fmt(summary.daysLogged)} روز اخیر` : `${summary.daysLogged} recent days`)
+          : (isFa ? 'تراز انرژی و روند وزن' : 'Energy & weight trend')}
+        icon="chart"
+        tone="amber"
+        openLabel={isFa ? 'مشاهده تحلیل' : 'Analytics'}
+        openButtonProps={{ as: Link, to: '/nutrition-analytics' }}
+      />
 
       <div className="mt-3 grid grid-cols-3 gap-2">
         <div className="rounded-xl bg-amber-500/[0.08] p-2.5">

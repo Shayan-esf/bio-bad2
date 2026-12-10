@@ -44,6 +44,21 @@ export function getGlp1Schedule(glp1, now = new Date()) {
 }
 
 export function getGlp1ReminderSlots(glp1, now) {
-  return getSlots(glp1, now, 14).filter(slot => !slot.completed && slot.date > now
-    && slot.date.getTime() <= now.getTime() + 15 * 86400000)
+  const protocol = glp1?.protocol
+  const time = protocol?.reminderTime
+  const day = protocol?.reminderDay
+  const customTime = /^(?:[01]\d|2[0-3]):[0-5]\d$/.test(time || '')
+  const offsetDay = customTime && Number.isInteger(day) && day >= 0 && day <= 6
+    && resolveGlp1Drug(protocol)?.frequencyHours === 168
+  return getSlots(glp1, now, offsetDay ? 21 : 14)
+    .map(slot => {
+      if (!customTime) return slot
+      const date = new Date(slot.date)
+      if (offsetDay) date.setDate(date.getDate() - (date.getDay() - day + 7) % 7)
+      const [hour, minute] = time.split(':').map(Number)
+      date.setHours(hour, minute, 0, 0)
+      return { ...slot, date }
+    })
+    .filter(slot => !slot.completed && slot.date > now
+      && slot.date.getTime() <= now.getTime() + 15 * 86400000)
 }

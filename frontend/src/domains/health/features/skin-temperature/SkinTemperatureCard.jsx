@@ -1,5 +1,4 @@
-import { CardOpenButton } from '@shared/ui'
-import CardIcon from '@shared/ui/CardIcon.jsx'
+import { CardHeader } from '@shared/ui'
 import Icon from '@shared/ui/Icon.jsx'
 import ThermalCapsule3dSvg from '../../components/ThermalCapsule3dSvg.jsx'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
@@ -61,46 +60,21 @@ export default function SkinTemperatureCard({
       }}
     >
       {/* 1. Header Row */}
-      <div
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          gap: 10,
-          marginBottom: 14,
-        }}
-      >
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
-          <CardIcon name="thermometer" tone="peach" size="md" />
-          <div style={{ minWidth: 0 }}>
-            <h3
-              style={{
-                margin: 0,
-                fontSize: 15,
-                fontWeight: 800,
-                color: 'var(--label)',
-                letterSpacing: '-0.02em',
-              }}
-            >
-              {isFa ? 'تغییرات دمای پوست' : 'Skin Temperature Changes'}
-            </h3>
-            <div className="muted small" style={{ fontSize: 11.5, marginTop: 2 }}>
-              {wristCelsius != null ? (isFa ? 'اندازه‌گیری شبانه اپل واچ' : 'Apple Watch overnight reading') : isAvailable
-                ? (isFa
-                    ? 'انحراف دمای مچ دست نسبت به خط پایه فیزیولوژیک خواب'
-                    : 'Wrist skin temperature deviation from circadian baseline')
-                : (isFa ? 'هنوز داده‌ای ثبت نشده است' : 'No skin temperature recorded')}
-            </div>
-          </div>
-        </div>
-
-        {/* Standard Icon Details Button */}
-        <CardOpenButton
-            size="sm"
-            label={isFa ? 'مشاهده جزئیات دمای پوست' : 'View temperature details'}
-            onClick={onClick}
-          />
-      </div>
+      <CardHeader
+        showSubtitle
+        title={isFa ? 'دمای پوست' : 'Skin Temperature'}
+        subtitle={
+          wristCelsius != null
+            ? (isFa ? 'اندازه‌گیری شبانه اپل واچ' : 'Apple Watch overnight')
+            : isAvailable
+              ? (isFa ? 'انحراف نسبت به خط پایه' : 'Deviation from baseline')
+              : (emptyMessage ?? (isFa ? 'داده‌ای ثبت نشده' : 'No data yet'))
+        }
+        icon="thermometer"
+        tone="amber"
+        openLabel={isFa ? 'مشاهده جزئیات دمای پوست' : 'View temperature details'}
+        onOpen={onClick}
+      />
 
       {/* 2. Primary Metric & Health Insight Row */}
       <div

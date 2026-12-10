@@ -16,6 +16,7 @@ import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 
 import { menuSheet, confirmSheet } from '@app/sheets.jsx'
 
+import { CardHeader } from '@shared/ui'
 import Icon from '@shared/ui/Icon.jsx'
 
 
@@ -443,19 +444,15 @@ export default function WeeklyScheduleSection({ S, update, nav, mode }) {
           </div>
 
           <div className="rounded-2xl border border-[var(--sep)] bg-[var(--surface)] p-3 flex flex-col gap-2.5 select-none">
-            <div className="flex items-center gap-2.5">
-              <span className="w-7 h-7 rounded-xl bg-blue-500/10 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0">
-                <Icon name="palette" size={15} />
-              </span>
-              <div className="min-w-0 flex-1">
-                <div className="text-xs font-extrabold text-[var(--label-1)] leading-tight">
-                  {isFa ? 'راهنمای رنگ کارت‌ها' : t('Color guide')}
-                </div>
-                <div className="text-[10.5px] font-medium text-[var(--label-3)] leading-snug mt-0.5">
-                  {isFa ? 'معنای وضعیت هر روز در برنامه هفتگی' : t('What each day status color means')}
-                </div>
-              </div>
-            </div>
+            <CardHeader
+              title={isFa ? 'راهنمای رنگ‌ها' : t('Color guide')}
+              subtitle={isFa ? 'وضعیت روزهای هفته' : t('Day status colors')}
+              icon="palette"
+              tone="blue"
+              size="sm"
+              showOpen={false}
+              className="!mb-0"
+            />
 
             <div className="flex items-center gap-x-3 gap-y-1.5 flex-wrap pt-2 border-t border-[var(--sep)] text-[10.5px] text-[var(--label-2)] font-semibold">
               {[

@@ -1,17 +1,17 @@
 import React, { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
-import Icon from '@shared/ui/Icon.jsx'
 import CardIcon from '@shared/ui/CardIcon.jsx'
+import Icon from '@shared/ui/Icon.jsx'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import { api } from '@shared/api/api.js'
 import { useArticlesAccess } from '@domains/articles/index.js'
 
 const CATEGORY_MAP = {
-  article: { label: 'مقاله علمی', icon: 'note', color: '#0284c7' },
-  podcast: { label: 'پادکست صوتی', icon: 'play', color: '#8b5cf6' },
-  workout_guide: { label: 'راهنمای تمرین', icon: 'dumbbell', color: '#10b981' },
-  nutrition: { label: 'تغذیه ورزشی', icon: 'tag', color: '#f59e0b' },
+  article: { label: 'مقاله علمی', icon: 'note' },
+  podcast: { label: 'پادکست صوتی', icon: 'play' },
+  workout_guide: { label: 'راهنمای تمرین', icon: 'dumbbell' },
+  nutrition: { label: 'تغذیه ورزشی', icon: 'tag' },
 }
 
 export default function TodayArticlesCard() {
@@ -52,47 +52,50 @@ export default function TodayArticlesCard() {
   if (!loading && articles.length === 0) return null
 
   return (
-    <div className="card !mb-4 !rounded-[20px] !p-4">
-      {/* Header */}
-      <div className="mb-3 flex items-center justify-between gap-2.5">
-        <div
-          onClick={() => nav('/articles')}
-          className="group flex min-w-0 cursor-pointer items-center gap-2.5"
-          title={isFa ? 'مشاهده همه مقالات و پادکست‌ها' : 'View all articles'}
-        >
-          <CardIcon name="book" tone="green" size="sm" className="transition-transform group-hover:scale-105" />
-          <h3 className="m-0 truncate text-[14.5px] font-extrabold text-[var(--label)]">
-            {isFa ? 'مقالات و پادکست‌ها' : 'Daily Knowledge & Podcasts'}
+    <section
+      className="mb-4 space-y-3 text-start"
+      dir={isFa ? 'rtl' : 'ltr'}
+      aria-label={isFa ? 'مقالات و پادکست‌ها' : 'Articles & Podcasts'}
+    >
+      {/* Clean Section Header (matching VideoCoursesCarousel) */}
+      <div className="flex items-center justify-between gap-3 px-0.5">
+        <div className="flex min-w-0 items-center gap-2.5">
+          <CardIcon name="book" tone="mint" size="sm" className="shadow-2xs" />
+          <h3 className="m-0 min-w-0 truncate text-lg font-extrabold leading-tight tracking-tight text-[var(--label)] sm:text-xl">
+            {isFa ? 'مقالات و پادکست‌ها' : 'Articles & Podcasts'}
           </h3>
         </div>
 
         <button
           type="button"
           onClick={() => nav('/articles')}
-          className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-xl bg-[var(--surface-2)] text-[var(--label-2)] transition-colors hover:bg-[var(--surface-3)] hover:text-[var(--label)]"
-          title={isFa ? 'مشاهده همه مقالات و پادکست‌ها' : 'View all articles'}
-          aria-label={isFa ? 'مشاهده همه' : 'View all'}
+          className="group inline-flex min-h-10 shrink-0 cursor-pointer items-center justify-center gap-1 rounded-xl border-0 bg-transparent px-2.5 text-xs font-bold text-[var(--label-2)] transition-colors hover:bg-emerald-500/10 hover:text-emerald-700 focus-visible:outline-2 focus-visible:outline-emerald-500 dark:hover:text-emerald-300"
+          aria-label={isFa ? 'مشاهده مقالات و پادکست‌ها' : 'View all articles'}
         >
-          <Icon name={isFa ? 'chevronLeft' : 'chevronRight'} style={{ fontSize: 13 }} />
+          <span>{isFa ? 'مشاهده' : 'View all'}</span>
+          <Icon
+            name={isFa ? 'chevronLeft' : 'chevronRight'}
+            className="text-current transition-transform group-hover:-translate-x-0.5"
+          />
         </button>
       </div>
 
-      {/* Article list */}
-      <div className="flex flex-col divide-y divide-[var(--sep)]">
+      {/* Individual Article Cards */}
+      <div className="flex flex-col gap-2.5">
         {articles.map(a => {
           const cat = CATEGORY_MAP[a.category] || CATEGORY_MAP.article
           const durationText = a.category === 'podcast'
             ? (a.duration || `${toPersianDigits(a.readTime)} دقیقه`)
-            : `${toPersianDigits(a.readTime)} دقیقه`
+            : `${toPersianDigits(a.readTime)} دقیقه مطالعه`
 
           return (
             <button
               key={a.id}
               type="button"
               onClick={() => nav(`/articles/${a.id}`)}
-              className="flex w-full cursor-pointer items-center gap-3 border-0 bg-transparent py-2.5 text-start transition-opacity first:pt-0.5 last:pb-0.5 hover:opacity-80"
+              className="flex w-full cursor-pointer items-center gap-3 rounded-2xl border border-black/[0.06] bg-[var(--surface-1)] p-3 text-start shadow-xs transition-all hover:bg-[var(--surface-2)] active:scale-[0.99] focus-visible:outline-2 focus-visible:outline-emerald-500 dark:border-white/[0.08]"
             >
-              <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-xl bg-[var(--surface-2)]">
+              <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-xl bg-[var(--surface-2)]">
                 <img
                   src={a.coverImage || 'https://images.unsplash.com/photo-1517838277536-f5f99be501cd?auto=format&fit=crop&w=300&q=80'}
                   alt={a.title}
@@ -100,28 +103,25 @@ export default function TodayArticlesCard() {
                 />
                 {a.category === 'podcast' && (
                   <div className="absolute inset-0 flex items-center justify-center bg-black/35 text-white">
-                    <Icon name="play" size={13} />
+                    <Icon name="play" size={15} />
                   </div>
                 )}
               </div>
 
               <div className="min-w-0 flex-1">
-                <div className="truncate text-[13px] font-bold leading-snug text-[var(--label)]">
+                <div className="truncate text-[13.5px] font-bold leading-snug text-[var(--label)]">
                   {a.title}
                 </div>
-                <div className="mt-1 flex items-center gap-1.5 text-[11px] font-medium text-[var(--label-3)]">
-                  <span style={{ color: cat.color }} className="font-semibold">
-                    {a.categoryTitleFa || cat.label}
-                  </span>
-                  <span>·</span>
+                <div className="mt-1 flex items-center gap-1.5 text-[11.5px] font-medium tabular-nums text-[var(--label-3)]">
+                  <span>{a.categoryTitleFa || cat.label}</span>
+                  <span aria-hidden="true">·</span>
                   <span>{durationText}</span>
                 </div>
               </div>
-
             </button>
           )
         })}
       </div>
-    </div>
+    </section>
   )
 }

@@ -7,8 +7,8 @@ export default function CalorieCounterHeader({
 }) {
   return (
     <PageHeader
-      title="کالری‌شمار و متابولیسم"
-      subtitle="پایش درشت‌مغذی‌ها، تعادل انرژی و آب روزانه"
+      title="کالری‌شمار"
+      subtitle="درشت‌مغذی‌ها و انرژی روزانه"
       icon="apple"
       iconColor="emerald"
       iconSize="lg"

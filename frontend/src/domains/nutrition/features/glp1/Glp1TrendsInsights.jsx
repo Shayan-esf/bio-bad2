@@ -41,13 +41,13 @@ export function Glp1DrugLevelChart({ injections = [], date }) {
   const areaPath = `${linePath} L ${plotted.at(-1).x.toFixed(1)} ${bottomY} L ${plotted[0].x.toFixed(1)} ${bottomY} Z`
 
   return (
-    <section className={PANEL} aria-label="نمودار سطح تخمینی فعال دارو">
+    <section className={PANEL} aria-label="نمودار سطح فعال دارو">
       <header className="flex items-start justify-between gap-2">
         <div className="flex min-w-0 items-center gap-2.5">
           <CardIcon name="sparkles" tone="blue" size="sm" />
           <div className="min-w-0">
-            <h3 className="m-0 text-sm font-black text-(--label)">سطح تخمینی فعال دارو</h3>
-            <p className="m-0 mt-0.5 text-[11px] text-(--label-2)">برآورد نیمه‌عمر دارو از ۱۴ روز قبل تا ۷ روز آینده</p>
+            <h3 className="m-0 text-sm font-black text-(--label)">سطح فعال دارو</h3>
+            <p className="m-0 mt-0.5 text-[11px] text-(--label-2)">برآورد نیمه‌عمر ۱۴ روز اخیر</p>
           </div>
         </div>
         {hasAny && todayPt && (
@@ -63,7 +63,7 @@ export function Glp1DrugLevelChart({ injections = [], date }) {
         </p>
       ) : (
         <div className="flex flex-col gap-2 rounded-2xl bg-blue-500/[0.06] p-3">
-          <svg role="img" aria-label="منحنی سطح تخمینی فعال دارو" viewBox={`0 0 ${W} ${H}`} className="h-32 w-full overflow-visible">
+          <svg role="img" aria-label="منحنی سطح فعال دارو" viewBox={`0 0 ${W} ${H}`} className="h-32 w-full overflow-visible">
             <defs>
               <linearGradient id={gradId} x1="0" y1="0" x2="0" y2="1">
                 <stop offset="0%" stopColor="rgb(37, 99, 235)" stopOpacity="0.3" />
@@ -146,13 +146,13 @@ export function Glp1SiteRotationCard({ injections = [], suggestedNextSite }) {
   const maxCount = Math.max(1, ...counts.values())
 
   return (
-    <section className={PANEL} aria-label="سابقه چرخش محل تزریق">
+    <section className={PANEL} aria-label="چرخش محل تزریق">
       <header className="flex items-start justify-between gap-2">
         <div className="flex min-w-0 items-center gap-2.5">
           <CardIcon name="target" tone="blue" size="sm" />
           <div className="min-w-0">
-            <h3 className="m-0 text-sm font-black text-(--label)">سابقه چرخش محل تزریق</h3>
-            <p className="m-0 mt-0.5 text-[11px] text-(--label-2)">پراکندگی تزریق‌ها برای پیشگیری از حساسیت موضعی</p>
+            <h3 className="m-0 text-sm font-black text-(--label)">چرخش محل تزریق</h3>
+            <p className="m-0 mt-0.5 text-[11px] text-(--label-2)">پراکندگی نواحی تزریق</p>
           </div>
         </div>
         {suggestedNextSite && (
@@ -229,7 +229,7 @@ export function Glp1DoctorReportCard({ overview, injections = [], symptoms = [],
         <CardIcon name="notes" tone="blue" size="sm" />
         <div className="min-w-0">
           <h3 className="m-0 text-sm font-black text-(--label)">گزارش ویزیت پزشک</h3>
-          <p className="m-0 mt-0.5 text-[11px] text-(--label-2)">خلاصه آماده کپی برای ارائه در جلسه ویزیت</p>
+          <p className="m-0 mt-0.5 text-[11px] text-(--label-2)">خلاصه آماده برای ویزیت</p>
         </div>
       </header>
 
