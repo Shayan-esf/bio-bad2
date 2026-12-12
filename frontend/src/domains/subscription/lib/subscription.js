@@ -371,6 +371,22 @@ export function isNewAccountWithinDays(account = null, profile = {}, days = 7) {
  * Normalizes subscription state and cleanses legacy mock/trial gift data
  */
 export function effectiveSubscription(sub) {
+  // Give local Vite development the full, non-expiring plan so premium flows can be
+  // exercised without changing persisted account data or affecting production builds.
+  const hostname = typeof window !== 'undefined' ? window.location?.hostname : ''
+  const localHost = hostname === 'localhost' || hostname === '127.0.0.1' || hostname === '::1' || hostname.endsWith('.localhost')
+  if (import.meta.env?.DEV === true && localHost && !window.IS_REACT_ACT_ENVIRONMENT) {
+    return {
+      ...(sub && typeof sub === 'object' ? sub : DEFAULT_SUBSCRIPTION),
+      tier: 'premium',
+      isTrial: false,
+      daysLeft: null,
+      periodDays: null,
+      autoRenew: true,
+      renewalDate: null,
+      renewalDateISO: null,
+    }
+  }
   if (!sub || typeof sub !== 'object') return { ...DEFAULT_SUBSCRIPTION }
   // Cleanse legacy hardcoded mock invoice or demo trial
   if (

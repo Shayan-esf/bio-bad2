@@ -119,10 +119,13 @@ export default function ChallengeWorkoutSettingsSheet({ close }) {
           {items.map(it => {
             const isChecked = Boolean(settings[it.key])
             return (
-              <div
+              <button
+                type="button"
+                role="switch"
+                aria-checked={isChecked}
                 key={it.key}
                 onClick={() => toggle(it.key)}
-                className="flex items-center justify-between pt-3.5 first:pt-0 cursor-pointer group"
+                className="flex w-full min-h-12 items-center justify-between pt-3.5 first:pt-0 cursor-pointer group text-start"
               >
                 {/* Switch (Pill Toggle) on Start in RTL */}
                 <div
@@ -148,7 +151,7 @@ export default function ChallengeWorkoutSettingsSheet({ close }) {
                     <Icon name={it.icon} style={{ fontSize: 16 }} />
                   </div>
                 </div>
-              </div>
+              </button>
             )
           })}
         </div>

@@ -10,16 +10,17 @@ const ui = () => useUI.getState()
 
 /* Celebratory CTA Action Buttons (Done + Share Image) */
 export function FinishActions({ close, w, isFa }) {
+  const challenge = w.challenge
   return (
     <div className="finish-bottom-action">
       <div className="finish-actions-row">
         <Button
           variant="primary"
           icon="check"
-          onClick={() => closeThenNav(close, '/home')}
+          onClick={() => closeThenNav(close, challenge ? '/thirty-day-challenges' : '/home', challenge ? { state: { challengeRunId: challenge.runId } } : undefined)}
           className="finish-hero-done-btn"
         >
-          {isFa ? 'بازگشت به امروز' : 'Back to Today'}
+          {challenge ? (isFa ? 'بازگشت به چالش' : 'Back to challenge') : (isFa ? 'بازگشت به امروز' : 'Back to Today')}
         </Button>
         <button
           type="button"

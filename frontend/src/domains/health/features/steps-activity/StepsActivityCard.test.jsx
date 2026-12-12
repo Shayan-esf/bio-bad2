@@ -80,4 +80,36 @@ describe('StepsActivityCard', () => {
     expect(text).toContain('--')
     expect(text).toContain('هنوز داده‌ای ثبت نشده است')
   })
+
+  it('shows phone sensor badge, live cadence, and permission button when applicable', () => {
+    const onReq = vi.fn()
+    act(() => {
+      root.render(
+        <StepsActivityCard
+          steps={4200}
+          goal={10000}
+          source="phone_sensor"
+          liveCadenceSpm={112}
+        />
+      )
+    })
+    expect(host.textContent).toContain('۱۱۲ گام/دق')
+
+    act(() => {
+      root.render(
+        <StepsActivityCard
+          steps={null}
+          hasData={false}
+          phoneStatus={{ hasStepCounter: true, granted: false }}
+          onRequestPhonePermission={onReq}
+        />
+      )
+    })
+    const btn = Array.from(host.querySelectorAll('button')).find(b => b.textContent.includes('فعال‌سازی گام‌شمار گوشی'))
+    expect(btn).toBeTruthy()
+    act(() => {
+      btn.dispatchEvent(new MouseEvent('click', { bubbles: true }))
+    })
+    expect(onReq).toHaveBeenCalledTimes(1)
+  })
 })

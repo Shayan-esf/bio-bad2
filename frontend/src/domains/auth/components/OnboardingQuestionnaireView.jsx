@@ -33,7 +33,7 @@ import QuestionnaireAvatarModal from './onboarding/QuestionnaireAvatarModal.jsx'
  * automatically populates user's profile upon completion with biometrics,
  * character avatar identity, fitness goals, and starter routines.
  */
-export default function OnboardingQuestionnaireView({ onComplete, onSkip, isSheet = false, close }) {
+export default function OnboardingQuestionnaireView({ onComplete, onSkip, isSheet = false, close, createPlan = false }) {
   const S = useStore(s => s.S)
   const user = useStore(s => s.user)
   const update = useStore(s => s.update)
@@ -190,8 +190,9 @@ export default function OnboardingQuestionnaireView({ onComplete, onSkip, isShee
       applyWorkoutLocationEquipment(s, workoutLocation, availableEquipment)
 
       // Auto-assign starter routines if requested and user has no existing routines
-      if (autoAssignRoutines && (!Array.isArray(s.routines) || s.routines.length === 0)) {
-        const trialPlan = buildTailoredTrialPlan(updates, s)
+      if (createPlan || (autoAssignRoutines && (!Array.isArray(s.routines) || s.routines.length === 0))) {
+        const equipment = s.equipProfiles?.find(item => item.id === s.activeEquipId)?.equipment
+        const trialPlan = buildTailoredTrialPlan({ ...currentProfile, ...updates, accessibleEquipment: equipment }, s)
         if (trialPlan) {
           // The third slot is the toast, not an options object — the save below already says its
           // own line, so this one stays quiet.
@@ -221,7 +222,7 @@ export default function OnboardingQuestionnaireView({ onComplete, onSkip, isShee
       dir="rtl"
       className={`onboarding-questionnaire w-full flex flex-col justify-between ${
         isSheet
-          ? 'h-full max-h-[88vh] px-4 pt-2 pb-6'
+          ? 'min-h-0 h-full max-h-[88vh] px-4 pt-2 pb-6'
           : 'min-h-screen max-w-xl mx-auto px-4 py-6 sm:py-8'
       }`}
     >
@@ -244,35 +245,37 @@ export default function OnboardingQuestionnaireView({ onComplete, onSkip, isShee
               <span className="text-[11px] font-black tracking-wide text-[#0284C7] bg-[#0284C7]/10 dark:bg-[#0284C7]/20 px-2.5 py-0.5 rounded-full border border-[#0284C7]/25">
                 مرحله {toPersianDigits(stepNumber)} از ۴
               </span>
-              <span className="text-[11px] font-bold text-[var(--label-3)] mr-2" dir="ltr">
+              {!createPlan && <span className="text-[11px] font-bold text-[var(--label-3)] mr-2" dir="ltr">
                 {stepNumber} / 4
-              </span>
+              </span>}
             </div>
           </div>
 
-          <button
+          {!createPlan && <button
             type="button"
             onClick={handleSkip}
             className="text-[12px] font-extrabold text-[var(--label-3)] hover:text-[#0284C7] px-2.5 py-1 rounded-lg hover:bg-black/5 dark:hover:bg-white/5 transition-colors cursor-pointer flex items-center gap-1"
           >
             <span>رد کردن</span>
             <Icon name="chevronLeft" style={{ fontSize: 11 }} />
-          </button>
+          </button>}
         </div>
 
         {/* Progress Bar */}
-        <div className="w-full bg-black/5 dark:bg-white/10 h-1.5 rounded-full overflow-hidden">
+        {createPlan ? <div className="flex w-full gap-1.5" role="progressbar" aria-label="پیشرفت مراحل" aria-valuemin={1} aria-valuemax={4} aria-valuenow={stepNumber}>
+          {[0, 1, 2, 3].map(index => <div key={index} className={`h-1.5 flex-1 rounded-full ${index <= step ? 'bg-[#0284C7]' : 'bg-black/5 dark:bg-white/10'}`} />)}
+        </div> : <div className="w-full bg-black/5 dark:bg-white/10 h-1.5 rounded-full overflow-hidden">
           <motion.div
             className="h-full rounded-full bg-gradient-to-l from-[#0284C7] via-[#38BDF8] to-[#0284C7]"
             initial={{ width: '33%' }}
             animate={{ width: `${progressPercent}%` }}
             transition={{ duration: 0.35, ease: 'easeInOut' }}
           />
-        </div>
+        </div>}
       </header>
 
       {/* Main Content Area with Animated Step Transitions */}
-      <main className="flex-1 overflow-y-auto pr-0.5 pb-4">
+      <main className="min-h-0 flex-1 overflow-y-auto pr-0.5 pb-4">
         <AnimatePresence mode="wait">
           {step === 0 && (
             <QuestionnaireStepSpecialty
@@ -330,6 +333,7 @@ export default function OnboardingQuestionnaireView({ onComplete, onSkip, isShee
               setWorkoutLocation={setWorkoutLocation}
               availableEquipment={availableEquipment}
               setAvailableEquipment={setAvailableEquipment}
+              createPlan={createPlan}
               autoAssignRoutines={autoAssignRoutines}
               setAutoAssignRoutines={setAutoAssignRoutines}
             />
@@ -374,7 +378,7 @@ export default function OnboardingQuestionnaireView({ onComplete, onSkip, isShee
             className="w-full h-12 rounded-2xl text-[14px] font-black flex items-center justify-center gap-2 bg-gradient-to-r from-emerald-600 to-teal-500 text-white hover:brightness-105 active:scale-[0.99] shadow-md shadow-emerald-500/20 cursor-pointer"
           >
             <Icon name="check" style={{ fontSize: 14 }} />
-            <span>تکمیل پروفایل و شروع در بیوپاد</span>
+            <span>{createPlan ? 'تکمیل و ساخت برنامه' : 'تکمیل پروفایل و شروع در بیوپاد'}</span>
           </button>
         )}
       </footer>

@@ -11,6 +11,7 @@ export {
   applyRestLeft,
   workoutSettingsSheet,
   ActiveWorkoutHud,
+  WorkoutSessionClock,
   ActiveWorkoutControls,
   WorkoutCards,
   WorkoutList,

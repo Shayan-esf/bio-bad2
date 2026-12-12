@@ -13,6 +13,16 @@ export const PRESENTER_DEMO_USER = {
   gender: 'male',
 }
 
+export const EMPTY_FIRST_RUN_USER = {
+  id: 'presenter_empty_user',
+  name: 'کاربر اولیه',
+  admin: false,
+  isLocalAdmin: false,
+  isPresenterDemo: true,
+  isEmptyFirstRun: true,
+  gender: 'male',
+}
+
 /**
  * Minimal, high-impact add-on set for Lite Presentation Mode.
  * Prevents visual clutter on first glance while showcasing core capabilities

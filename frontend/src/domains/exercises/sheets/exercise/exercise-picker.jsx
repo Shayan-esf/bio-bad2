@@ -104,26 +104,25 @@ export function SmartSwapPanel({ likeEx, all, onPick, hasSearch }) {
       <div className="smart-swap-hero-box">
         <div className="smart-swap-current-card">
           <div className="smart-swap-current-info">
-            <span className="smart-swap-badge">
-              <Icon name="swap" style={{ fontSize: 12 }} />
-              <span>{isFa ? 'تعویض هوشمند' : 'Smart Swap'}</span>
-            </span>
-            <span className={'tt ' + exerciseNameClass(likeEx)} style={{ fontWeight: 700, fontSize: 13.5 }}>
+            <span className="smart-swap-eyebrow">{isFa ? 'حرکت فعلی' : 'Current exercise'}</span>
+            <span className={'tt smart-swap-current-name ' + exerciseNameClass(likeEx)}>
               {exerciseNameFor(likeEx)}
             </span>
           </div>
           <div className="smart-swap-current-tags">
-            <span className="smart-swap-pill-tag accent">
+            <span className="smart-swap-pill-tag">
               <span>{t(MUSCLE_NAME[likeEx.tg] || likeEx.tg || likeEx.bp)}</span>
             </span>
             {likeEx.eq && <span className="smart-swap-pill-tag">{t(likeEx.eq)}</span>}
           </div>
         </div>
 
-        <div className="smart-swap-triggers-row">
+        <div className="smart-swap-filter-label">{isFa ? 'دلیل تعویض (اختیاری)' : 'Reason for swapping (optional)'}</div>
+        <div className="smart-swap-triggers-row" role="group" aria-label={isFa ? 'دلیل تعویض' : 'Reason for swapping'}>
           <button
             type="button"
             className={`smart-trigger-btn busy ${swapReason === 'busy' ? 'active' : ''}`}
+            aria-pressed={swapReason === 'busy'}
             onClick={() => setSwapReason(r => r === 'busy' ? 'all' : 'busy')}
           >
             <Icon name="bolt" />
@@ -133,6 +132,7 @@ export function SmartSwapPanel({ likeEx, all, onPick, hasSearch }) {
           <button
             type="button"
             className={`smart-trigger-btn joint ${swapReason === 'joint' ? 'active' : ''}`}
+            aria-pressed={swapReason === 'joint'}
             onClick={() => setSwapReason(r => r === 'joint' ? 'all' : 'joint')}
           >
             <Icon name="heart" />
@@ -142,8 +142,7 @@ export function SmartSwapPanel({ likeEx, all, onPick, hasSearch }) {
 
         <div className="smart-swap-eq-section">
           <span className="smart-swap-eq-label">
-            <Icon name="kettlebell" style={{ fontSize: 11.5, opacity: 0.7 }} />
-            <span>{isFa ? 'تجهیزات:' : 'Equipment:'}</span>
+            <span>{isFa ? 'تجهیزات جایگزین' : 'Alternative equipment'}</span>
           </span>
           <div className="smart-swap-eq-strip">
             {EQ_ITEMS.map(item => (
@@ -151,6 +150,7 @@ export function SmartSwapPanel({ likeEx, all, onPick, hasSearch }) {
                 key={item.id}
                 type="button"
                 className={`smart-swap-eq-btn ${smartEq === item.id ? 'active' : ''}`}
+                aria-pressed={smartEq === item.id}
                 onClick={() => setSmartEq(item.id)}
               >
                 {item.label}
@@ -232,6 +232,7 @@ export const SAME = '≈'
 
 export function ExercisePicker({ onPick, title, close, like }) {
   const st = useStore(s => s.S)
+  const isFa = baseLang(getLang()) === 'fa'
   const usage = usageMap(st)
   const [q, setQ] = useState('')
   // What a swap is away from: the picker opens on what trains the same muscle, if anything you
@@ -313,9 +314,9 @@ export function ExercisePicker({ onPick, title, close, like }) {
       <ExerciseViewToggle /></div></div>
     {profile && <div className="small dim row" style={{ margin: '8px 0 2px', gap: 6, alignItems: 'center' }}>
       <Icon name="kettlebell" style={{ fontSize: 13 }} />
-      {showAll ? t('Showing all equipment') : t('Showing what you have in "{0}"', profile.name)}
+      {isFa ? (showAll ? 'همه تجهیزات' : profile.name) : showAll ? t('Showing all equipment') : t('Showing what you have in "{0}"', profile.name)}
       <button className="chip nocap" style={{ marginInlineStart: 'auto', padding: '3px 10px', fontSize: 12 }} onClick={() => setShowAll(v => !v)}>
-        {showAll ? t('Filter by "{0}"', profile.name) : t('Show all equipment')}
+        {isFa ? (showAll ? 'فقط باشگاه' : 'همه') : showAll ? t('Filter by "{0}"', profile.name) : t('Show all equipment')}
       </button>
     </div>}
     {/* Changing muscle group keeps the equipment filter: if it still has exercises under the new

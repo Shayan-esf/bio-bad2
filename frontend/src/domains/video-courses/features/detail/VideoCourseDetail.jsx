@@ -6,7 +6,6 @@ import Icon from '@shared/ui/Icon.jsx'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { useUI } from '@store/ui/useUI.js'
 import CourseHero from './CourseHero.jsx'
-import CourseCoach from './CourseCoach.jsx'
 import CourseSessions from './CourseSessions.jsx'
 import CourseAttachments from './CourseAttachments.jsx'
 import CourseFaq from './CourseFaq.jsx'
@@ -16,8 +15,7 @@ import { useCourseBookmarks, useCourseProgress } from '../../hooks/useCourseProg
 import { BRAND_BLUE } from '../../lib/brand.js'
 import { formatDuration, formatPrice } from '../../lib/format.js'
 
-const AVATAR_HUES = ['#f59e0b', '#10b981', '#0ea5e9', '#8b5cf6']
-const BAR_SCRIM = 'linear-gradient(to top, var(--bg) 60%, color-mix(in srgb, var(--bg) 78%, transparent) 82%, transparent)'
+const BAR_SCRIM = 'linear-gradient(to top, var(--bg) 55%, color-mix(in srgb, var(--bg) 72%, transparent) 80%, transparent)'
 const SEGMENTS = 20
 
 function Reveal({ children, delay = 0, className = '' }) {
@@ -40,87 +38,65 @@ function ProgressCard({ completedCount, totalCount, percent, nextSession, onResu
   const doneAll = totalCount > 0 && completedCount >= totalCount
 
   return (
-    <section className="relative overflow-hidden rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-4 shadow-[0_4px_20px_-2px_rgba(0,0,0,0.04),0_2px_6px_-1px_rgba(0,0,0,0.02)]">
-      {/* Subtle Activity Mint Atmospheric Glow */}
-      <span
-        aria-hidden="true"
-        className="pointer-events-none absolute -end-10 -top-12 h-36 w-36 rounded-full opacity-80 blur-3xl dark:opacity-20"
-        style={{ background: 'radial-gradient(circle, #dcfce7 0%, transparent 72%)' }}
-      />
-
-      <div className="relative">
-        <CardHeader
-          title="پیشرفت دوره"
-          icon={doneAll ? 'trophy' : 'target'}
-          tone="mint"
-          showOpen={false}
-          className="!mb-0"
-          actions={
-            <span
-              className="inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1 text-[10.5px] font-black"
-              style={
-                doneAll
-                  ? { backgroundColor: '#eaf9f1', color: '#15803d' }
-                  : completedCount > 0
-                    ? { backgroundColor: '#e0f2fe', color: '#0369a1' }
-                    : { backgroundColor: '#f3f4f6', color: '#374151' }
-              }
-            >
-              <span
-                aria-hidden="true"
-                className="h-1.5 w-1.5 rounded-full"
-                style={{ backgroundColor: doneAll ? '#22c55e' : completedCount > 0 ? '#0ea5e9' : '#6b7280' }}
-              />
-              <span>{toPersianDigits(percent)}٪</span>
-            </span>
-          }
-        />
-
-        {/* Hero Value & Denominator Anchor */}
-        <div className="mt-3.5 flex items-baseline gap-1.5">
-          <span className="text-[30px] font-black leading-none text-[var(--label)]">
+    <section className="border-t border-[var(--border)] pt-5">
+      <div className="flex items-center justify-between gap-3">
+        <div className="flex items-baseline gap-1.5">
+          <span className="text-[24px] font-black leading-none tabular-nums text-[var(--label)]">
             {toPersianDigits(completedCount)}
           </span>
-          <span className="text-[14px] font-medium text-[var(--label-2)]">
-            / {toPersianDigits(totalCount)} جلسه تکمیل‌شده
+          <span className="text-[13px] font-medium text-[var(--label-2)]">
+            از {toPersianDigits(totalCount)} جلسه تکمیل‌شده
           </span>
         </div>
 
-        {/* Segmented Pill Progress Bar (DESIGN.md 3.4) */}
-        <div className="mt-3 flex items-center gap-1" aria-hidden="true">
-          {Array.from({ length: SEGMENTS }).map((_, i) => (
-            <span
-              key={i}
-              className={`h-2.5 flex-1 rounded-full transition-colors duration-300 ${
-                i < filledCount ? 'bg-[#4dce7c]' : 'bg-[#e5e7eb] dark:bg-white/12'
-              }`}
-            />
-          ))}
-        </div>
+        <span
+          className="inline-flex shrink-0 items-center rounded-full px-2.5 py-1 text-[11px] font-extrabold tabular-nums"
+          style={
+            doneAll
+              ? { backgroundColor: '#eaf9f1', color: '#15803d' }
+              : completedCount > 0
+                ? { backgroundColor: '#e0f2fe', color: '#0369a1' }
+                : { backgroundColor: '#f3f4f6', color: '#374151' }
+          }
+        >
+          {toPersianDigits(percent)}٪
+        </span>
+      </div>
 
-        {/* Insight Subcard (DESIGN.md Standard) */}
-        <div className="mt-3.5 flex items-center justify-between gap-3 rounded-2xl bg-[var(--surface-2)] px-3.5 py-3">
-          <p className="m-0 flex min-w-0 flex-1 items-start gap-2 text-[12px] font-medium leading-6 text-[var(--label-2)]">
-            <span aria-hidden="true" className="mt-0.5 shrink-0 text-[13px] font-black text-[var(--brand-blue)]">✦</span>
-            <span className="truncate">
-              {doneAll
-                ? 'آفرین! هر زمان خواستی می‌توانی جلسات را دوباره مرور کنی.'
-                : nextSession
-                  ? `قدم بعدی: «${nextSession.title}»${Number(nextSession.durationSec) > 0 ? ` (${formatDuration(nextSession.durationSec)})` : ''}`
-                  : 'با اولین جلسه، روند یادگیری خودت را شروع کن.'}
-            </span>
-          </p>
-          {nextSession && !doneAll && (
-            <button
-              type="button"
-              onClick={onResume}
-              className="inline-flex min-h-[34px] shrink-0 items-center gap-1 rounded-xl bg-[#0a090a] px-3 py-1.5 text-[11px] font-black text-white transition-transform active:scale-95 dark:bg-white dark:text-[#0a090a]"
-            >
-              <Icon name="play" size={11} />
-              <span>پخش</span>
-            </button>
-          )}
-        </div>
+      {/* Segmented Pill Progress Bar */}
+      <div className="mt-3 flex items-center gap-1" aria-hidden="true">
+        {Array.from({ length: SEGMENTS }).map((_, i) => (
+          <span
+            key={i}
+            className={`h-2 flex-1 rounded-full transition-colors duration-300 ${
+              i < filledCount ? 'bg-[#4dce7c]' : 'bg-[var(--border)]'
+            }`}
+          />
+        ))}
+      </div>
+
+      {/* Insight Line */}
+      <div className="mt-3 flex items-center justify-between gap-3">
+        <p className="m-0 flex min-w-0 flex-1 items-center gap-2 text-[12px] font-medium leading-6 text-[var(--label-2)]">
+          <span aria-hidden="true" className="shrink-0 text-[13px] font-black text-[var(--brand-blue)]">✦</span>
+          <span className="truncate">
+            {doneAll
+              ? 'آفرین! هر زمان خواستی می‌توانی جلسات را دوباره مرور کنی.'
+              : nextSession
+                ? `قدم بعدی: «${nextSession.title}»${Number(nextSession.durationSec) > 0 ? ` (${formatDuration(nextSession.durationSec)})` : ''}`
+                : 'با اولین جلسه، روند یادگیری خودت را شروع کن.'}
+          </span>
+        </p>
+        {nextSession && !doneAll && (
+          <button
+            type="button"
+            onClick={onResume}
+            className="inline-flex h-8 shrink-0 cursor-pointer items-center gap-1 rounded-full bg-[#0a090a] px-3.5 text-[11px] font-extrabold text-white transition-transform active:scale-95 dark:bg-white dark:text-[#0a090a]"
+          >
+            <Icon name="play" size={11} />
+            <span>پخش</span>
+          </button>
+        )}
       </div>
     </section>
   )
@@ -143,17 +119,17 @@ function StartBar({ course, pending, completedCount, nextSession, onStart, onBuy
     body = (
       <div className="pointer-events-auto mx-auto max-w-md">
         {access === 'premium' && (
-          <div className="mb-2 flex items-center justify-center gap-1.5 text-[11px] font-extrabold text-[var(--brand-blue)]">
-            <Icon name="crown" size={13} />
+          <div className="mb-1.5 flex items-center justify-center gap-1.5 text-[11px] font-bold text-[var(--brand-blue)]">
+            <Icon name="crown" size={12} />
             <span>با اشتراک پریمیوم باز شده است</span>
           </div>
         )}
         <button
           type="button"
           onClick={onStart}
-          className="flex h-[52px] w-full items-center justify-center gap-2 rounded-2xl bg-[#0a090a] px-4 text-[14px] font-black text-white shadow-[0_12px_28px_-8px_rgba(10,9,10,0.45)] transition-transform active:scale-[0.98] dark:bg-white dark:text-[#0a090a]"
+          className="flex h-[50px] w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-[#0a090a] px-5 text-[13.5px] font-black text-white shadow-[0_10px_28px_-6px_rgba(10,9,10,0.45)] transition-transform active:scale-[0.985] dark:bg-white dark:text-[#0a090a]"
         >
-          <Icon name="play" size={16} />
+          <Icon name="play" size={15} />
           <span className="truncate">{resumeLabel}</span>
         </button>
       </div>
@@ -164,12 +140,12 @@ function StartBar({ course, pending, completedCount, nextSession, onStart, onBuy
         <button
           type="button"
           disabled
-          className="flex h-[52px] w-full cursor-default items-center justify-center gap-2 rounded-2xl bg-[#fef3c7] text-[13.5px] font-black text-[#b45309] dark:bg-amber-500/20 dark:text-amber-300"
+          className="flex h-[50px] w-full cursor-default items-center justify-center gap-2 rounded-full bg-amber-500/15 text-[13px] font-extrabold text-amber-700 backdrop-blur-md dark:text-amber-300"
         >
-          <Icon name="hourglass" size={16} />
+          <Icon name="hourglass" size={15} />
           <span>در انتظار تأیید ادمین</span>
         </button>
-        <p className="m-0 mt-2 text-center text-[11px] font-bold leading-relaxed text-[var(--label-2)]">
+        <p className="m-0 mt-1.5 text-center text-[11px] font-medium leading-relaxed text-[var(--label-2)]">
           درخواست خرید شما در حال بررسی است؛ پس از تأیید، دوره باز می‌شود.
         </p>
       </div>
@@ -180,18 +156,18 @@ function StartBar({ course, pending, completedCount, nextSession, onStart, onBuy
         <button
           type="button"
           onClick={onBuy}
-          className="flex h-[52px] w-full items-center justify-center gap-2 rounded-2xl bg-[#0a090a] px-4 text-[14px] font-black text-white shadow-[0_12px_28px_-8px_rgba(10,9,10,0.45)] transition-transform active:scale-[0.98] dark:bg-white dark:text-[#0a090a]"
+          className="flex h-[50px] w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-[#0a090a] px-5 text-[13.5px] font-black text-white shadow-[0_10px_28px_-6px_rgba(10,9,10,0.45)] transition-transform active:scale-[0.985] dark:bg-white dark:text-[#0a090a]"
         >
-          <Icon name="lock" size={16} />
+          <Icon name="lock" size={15} />
           <span>خرید دوره · {formatPrice(price)}</span>
         </button>
         <button
           type="button"
           onClick={() => nav('/subscription/plans')}
-          className="mt-2 flex h-11 w-full items-center justify-center gap-2 rounded-2xl border border-[var(--border)] bg-[var(--surface)] text-[12px] font-black text-[var(--label)] shadow-xs transition-transform active:scale-[0.98]"
+          className="mt-1.5 flex h-9 w-full cursor-pointer items-center justify-center gap-1.5 rounded-full text-[11.5px] font-bold text-[var(--label-2)] transition-colors hover:text-[var(--label)]"
         >
-          <Icon name="crown" size={15} className="text-[var(--brand-blue)]" />
-          <span>باز کردن با اشتراک پریمیوم</span>
+          <Icon name="crown" size={13} className="text-[var(--brand-blue)]" />
+          <span>یا باز کردن با اشتراک پریمیوم</span>
         </button>
       </div>
     )
@@ -219,12 +195,14 @@ export default function VideoCourseDetail({ course, onChanged, previewMode = fal
   const faqs = Array.isArray(course.faqs) ? course.faqs : []
   const accent = BRAND_BLUE
   const buyers = Number(course.buyersCount) || 0
+  const upcoming = course.isUpcoming
+  const canInteract = !previewMode && !upcoming
   const access = course?.access || 'locked'
-  const unlocked = access !== 'locked'
+  const unlocked = !upcoming && access !== 'locked'
 
-  const progress = useCourseProgress(previewMode ? '' : course.id, sessions)
+  const progress = useCourseProgress(canInteract ? course.id : '', sessions)
   const { isBookmarked, toggleBookmark } = useCourseBookmarks()
-  const bookmarked = !previewMode && isBookmarked(course.id)
+  const bookmarked = canInteract && isBookmarked(course.id)
 
   const handleBookmark = () => {
     const added = toggleBookmark(course.id)
@@ -232,7 +210,7 @@ export default function VideoCourseDetail({ course, onChanged, previewMode = fal
   }
 
   const openSession = session => {
-    if (!session) return
+    if (!session || upcoming) return
     if (!previewMode && session.id) progress.setLastSession(session.id)
     setPlaying(session)
   }
@@ -244,50 +222,27 @@ export default function VideoCourseDetail({ course, onChanged, previewMode = fal
     }
   }
 
-  const jumpLinks = [
-    { id: 'course-sessions', label: 'سرفصل‌ها', show: sessions.length > 0 },
-    { id: 'course-attachments', label: 'فایل‌ها', show: attachments.length > 0 },
-    { id: 'course-description', label: 'توضیحات', show: !!course.description },
-    { id: 'course-faq', label: 'سوالات متداول', show: faqs.length > 0 },
-  ].filter(item => item.show)
-
-  const scrollToSection = id => {
-    if (typeof document === 'undefined') return
-    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-  }
-
-  const barPad = previewMode ? 24 : unlocked ? 112 : purchasePending ? 132 : 196
+  const barPad = !canInteract ? 24 : unlocked ? 112 : purchasePending ? 132 : 196
 
   return (
     <div className="narrow text-start" dir="rtl">
       <CourseHero
         course={course}
         bookmarked={bookmarked}
-        onToggleBookmark={previewMode ? undefined : handleBookmark}
+        onToggleBookmark={canInteract ? handleBookmark : undefined}
         onPlayIntro={() => setPlaying({ title: 'ویدیو معرفی دوره', videoUrl: course.introVideoUrl, description: course.subtitle })}
       />
 
-      {/* Quick Section Navigation Strip */}
-      {jumpLinks.length >= 2 && (
-        <nav
-          aria-label="بخش‌های دوره"
-          className="mt-3.5 flex items-center gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-        >
-          {jumpLinks.map(item => (
-            <button
-              key={item.id}
-              type="button"
-              onClick={() => scrollToSection(item.id)}
-              className="shrink-0 whitespace-nowrap rounded-full border border-[var(--border)] bg-[var(--surface)] px-3.5 py-2 text-[11.5px] font-extrabold text-[var(--label-2)] shadow-2xs transition-colors hover:text-[var(--label)] active:scale-95"
-            >
-              {item.label}
-            </button>
-          ))}
-        </nav>
-      )}
-
-      <div className="mt-4 space-y-4" style={{ paddingBottom: barPad }}>
-        {/* Student Progress & Insight Card (Ever Health Standard) */}
+      <div className="mt-5 space-y-6" style={{ paddingBottom: barPad }}>
+        {upcoming && (
+          <div className="flex items-start gap-3 rounded-2xl bg-[var(--surface-2)] px-4 py-3 text-[var(--label-2)]">
+            <Icon name="hourglass" size={17} className="mt-0.5 shrink-0 text-[var(--brand-blue)]" />
+            <p className="m-0 text-[13px] font-medium leading-6">
+              پخش جلسه‌ها پس از انتشار دوره فعال می‌شود. از همین حالا می‌توانی سرفصل‌ها را مرور کنی.
+            </p>
+          </div>
+        )}
+        {/* Student Progress & Insight */}
         {unlocked && sessions.length > 0 && !previewMode && (
           <Reveal>
             <ProgressCard
@@ -300,24 +255,25 @@ export default function VideoCourseDetail({ course, onChanged, previewMode = fal
           </Reveal>
         )}
 
-        <Reveal><CourseCoach course={course} accent={accent} /></Reveal>
-
         {highlights.length > 0 && (
           <Reveal>
-            <section className="rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-4 shadow-[0_4px_20px_-2px_rgba(0,0,0,0.04),0_2px_6px_-1px_rgba(0,0,0,0.02)]">
+            <section className="border-t border-[var(--border)] pt-6">
               <CardHeader
                 title="چی یاد می‌گیری؟"
                 icon="sparkles"
                 tone="peach"
+                size="sm"
                 showOpen={false}
               />
               <ul className="m-0 grid list-none gap-2.5 p-0 sm:grid-cols-2">
                 {highlights.map(item => (
                   <li
                     key={item}
-                    className="flex items-start gap-2 rounded-2xl bg-[var(--surface-2)] px-3 py-2.5 text-[12.5px] font-semibold leading-6 text-[var(--label)]"
+                    className="flex items-start gap-2.5 py-0.5 text-[12.5px] font-semibold leading-6 text-[var(--label)]"
                   >
-                    <Icon name="checkCircle" size={15} className="mt-1 shrink-0 text-[#22c55e]" />
+                    <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-emerald-500/12 text-emerald-600 dark:text-emerald-400">
+                      <Icon name="check" size={11} />
+                    </span>
                     <span>{item}</span>
                   </li>
                 ))}
@@ -329,6 +285,7 @@ export default function VideoCourseDetail({ course, onChanged, previewMode = fal
         <Reveal delay={0.04}>
           <CourseSessions
             sessions={sessions}
+            syllabusOnly={upcoming}
             completedSet={previewMode ? undefined : progress.completedSet}
             lastSessionId={previewMode ? '' : progress.lastSessionId}
             canTrack={unlocked && !previewMode}
@@ -351,17 +308,15 @@ export default function VideoCourseDetail({ course, onChanged, previewMode = fal
 
         {course.description && (
           <Reveal>
-            <section
-              id="course-description"
-              className="rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-4 shadow-[0_4px_20px_-2px_rgba(0,0,0,0.04),0_2px_6px_-1px_rgba(0,0,0,0.02)]"
-            >
+            <section id="course-description" className="border-t border-[var(--border)] pt-6">
               <CardHeader
                 title="توضیحات دوره"
                 icon="note"
                 tone="purple"
+                size="sm"
                 showOpen={false}
               />
-              <p className="m-0 whitespace-pre-line text-[13px] font-medium leading-7 text-[var(--label-2)] [text-wrap:pretty]">
+              <p className="m-0 whitespace-pre-line text-[13px] font-medium leading-[1.85] text-[var(--label-2)] [text-wrap:pretty]">
                 {course.description}
               </p>
             </section>
@@ -370,22 +325,14 @@ export default function VideoCourseDetail({ course, onChanged, previewMode = fal
 
         {buyers > 0 && (
           <Reveal>
-            <section className="flex items-center gap-3.5 rounded-3xl border border-emerald-500/20 bg-[#eaf9f1]/70 p-4 dark:bg-emerald-500/10">
-              <div className="flex shrink-0 items-center">
-                {AVATAR_HUES.map((hue, i) => (
-                  <span
-                    key={hue}
-                    className="flex h-9 w-9 items-center justify-center rounded-full border-2 border-[var(--surface)] text-white shadow-xs"
-                    style={{ backgroundColor: hue, marginInlineStart: i ? -10 : 0 }}
-                  >
-                    <Icon name="person" size={13} />
-                  </span>
-                ))}
-              </div>
-              <p className="m-0 text-[12.5px] font-extrabold leading-relaxed text-[var(--label)]">
+            <section className="flex items-center gap-3 border-t border-[var(--border)] pt-5 text-[var(--label)]">
+              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-emerald-500/12 text-emerald-600 dark:text-emerald-400">
+                <Icon name="badgeCheck" size={18} />
+              </span>
+              <p className="m-0 text-[13px] font-extrabold leading-relaxed text-[var(--label)]">
                 {toPersianDigits(buyers.toLocaleString('fa-IR'))} نفر این دوره را تهیه کرده‌اند
-                <span className="mt-0.5 block text-[11.5px] font-medium text-[var(--label-2)]">
-                  تو هم می‌توانی نفر بعدی باشی.
+                <span className="mt-0.5 block text-[11.5px] font-medium text-[var(--label-3)]">
+                  دسترسی همیشگی به جلسات و بروزرسانی‌های دوره
                 </span>
               </p>
             </section>
@@ -395,7 +342,7 @@ export default function VideoCourseDetail({ course, onChanged, previewMode = fal
         <Reveal><CourseFaq faqs={faqs} /></Reveal>
       </div>
 
-      {!previewMode && (
+      {canInteract && (
         <>
           <CoursePurchase
             course={course}

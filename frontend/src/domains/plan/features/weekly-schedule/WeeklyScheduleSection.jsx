@@ -439,7 +439,7 @@ export default function WeeklyScheduleSection({ S, update, nav, mode }) {
             <h4 className="sec text-xs font-extrabold text-[var(--label-1)] m-0">{isFa ? 'برنامه روزهای هفته' : 'This week'}</h4>
           </div>
 
-          <div className="flex flex-col gap-2">
+          <div className="flex flex-col gap-2.5">
             {order.map(d => dayRow(d, dayRoutines(d), dayRowScope))}
           </div>
 

@@ -265,6 +265,25 @@ export function markEntryUndone(x, k, base, del) {
 export function mergeEntry(a, b) {
   const [n, o] = (Number(b?._ts) || 0) > (Number(a?._ts) || 0) ? [b, a] : [a, b]
   const out = clone(n)
+  // Keep independent challenge runs and combine days completed on separate devices.
+  const challengeRuns = new Map()
+  for (const run of [...(o.challengeRuns || []), ...(n.challengeRuns || [])]) {
+    if (!run?.runId) continue
+    const previous = challengeRuns.get(run.runId)
+    const completedDays = [...new Set([...(previous?.completedDays || []), ...(run.completedDays || [])])].sort((a, b) => a - b)
+    challengeRuns.set(run.runId, {
+      ...previous, ...run, completedDays,
+      completedAt: run.completedAt || previous?.completedAt || (completedDays.length >= run.durationDays ? Date.now() : undefined),
+      lastCompletedDate: [previous?.lastCompletedDate, run.lastCompletedDate].filter(Boolean).sort().at(-1),
+    })
+  }
+  if (challengeRuns.size) out.challengeRuns = [...challengeRuns.values()].sort((a, b) => a.startedAt - b.startedAt)
+  if (n.guidedProgress || o.guidedProgress) {
+    out.guidedProgress = { ...(o.guidedProgress || {}) }
+    for (const [key, progress] of Object.entries(n.guidedProgress || {})) {
+      if (!out.guidedProgress[key] || (progress.updatedAt || 0) >= (out.guidedProgress[key].updatedAt || 0)) out.guidedProgress[key] = progress
+    }
+  }
   const f = { ...(isMap(o._f) ? o._f : {}) }
   for (const [k, v] of Object.entries(isMap(n._f) ? n._f : {})) if (!((Number(f[k]) || 0) > (Number(v) || 0))) f[k] = v
   const u = {}

@@ -65,11 +65,11 @@ describe('CoachPanelEntryCard', () => {
   it('shows the coach their roster, requests, urgent items and classes', async () => {
     await mount()
     expect(host.textContent).toContain('پنل مربی · شایان')
-    expect(host.textContent).toContain('حساب مربی')
+    expect(host.textContent).not.toContain('حساب مربی')
     expect(stats()).toEqual(['۲شاگرد', '۲درخواست', '۱اقدام فوری', '۲سانس'])
     expect(host.textContent).toContain('نیما')
     expect(host.textContent).toContain('۹ روز بدون ثبت تمرین')
-    expect(host.textContent).toContain('ورود و بررسی ۱ مورد فوری')
+    expect(card().getAttribute('aria-label')).toContain('ورود و بررسی ۱ مورد فوری')
   })
 
   it('opens the coach panel from the card itself', async () => {
@@ -110,7 +110,7 @@ describe('CoachPanelEntryCard', () => {
     session.user = { id: 'u3', name: 'شایان', admin: true }
     await mount()
     expect(host.textContent).toContain('پنل مربی · مربی احمدی')
-    expect(host.textContent).toContain('حالت گوست')
+    expect(host.textContent).not.toContain('حالت گوست')
     expect(api.mock.calls[0][0]).toBe('/api/coach/my-trainees?coachId=c9')
   })
 
@@ -118,7 +118,8 @@ describe('CoachPanelEntryCard', () => {
     session.user = { id: 'u3', name: 'شایان', admin: true }
     await mount()
     expect(host.textContent).toContain('پنل مربیان')
-    expect(host.textContent).toContain('مدیریت مربیان')
+    expect(host.textContent).not.toContain('دسترسی ادمین')
+    expect(host.textContent).not.toContain('مدیریت مربیان · ورود به پنل هر مربی')
     expect(host.textContent).not.toContain('صف بررسی ادمین')
     expect(stats()).toEqual(['۱مربی', '۰منتظر تایید', '۱فعال'])
     expect(api.mock.calls.map(c => c[0])).toEqual(['/api/admin/coaches'])
@@ -152,7 +153,7 @@ describe('CoachPanelEntryCard', () => {
     await mount()
     expect(host.textContent).toContain('همه‌چیز در مسیر')
     expect(host.textContent).toContain('مورد فوری برای امروز نیست')
-    expect(host.textContent).toContain('ورود به پنل مربی')
+    expect(card().getAttribute('aria-label')).toContain('ورود به پنل مربی')
     expect(host.textContent).not.toContain('مورد دیگر')
   })
 

@@ -66,7 +66,7 @@ export default function CardHeader({
             {iconNode || <Icon name={icon} className="card-header-glyph" />}
           </span>
         )}
-        <div className="min-w-0 flex-1">
+        <div className="min-w-0 flex-1 flex flex-col justify-center">
           <div className="flex items-center gap-1.5 min-w-0">
             <h3 className="card-header-title truncate min-w-0">{title}</h3>
             {badge && <span className="flex-none shrink-0">{badge}</span>}

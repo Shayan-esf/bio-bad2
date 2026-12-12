@@ -2,13 +2,13 @@ import React from 'react'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import Icon from '@shared/ui/Icon.jsx'
 
-export default function ChallengeBottomAction({ plan, selectedDay, handleStartWorkout, isPremium = true, purchasePrice = 0 }) {
+export default function ChallengeBottomAction({ plan, selectedDay, handleStartWorkout, isPremium = true, purchasePrice = 0, completed = false, onMarkComplete }) {
   const isPurchase = Number(purchasePrice) > 0
-  const label = isPurchase
+  const label = completed ? `روز ${toPersianDigits(selectedDay)} تکمیل شد` : plan.isRestDay && plan.restKind === 'recovery' ? 'اجرای ریکاوری اختیاری' : plan.isRestDay && plan.restKind ? 'ثبت روز استراحت' : isPurchase
     ? 'درخواست پکیج از مربی'
     : isPremium
       ? plan.isRestDay
-        ? 'حرکات کششی ریکاوری'
+        ? plan.restKind ? 'ثبت روز استراحت' : 'حرکات کششی ریکاوری'
         : `شروع روز ${toPersianDigits(selectedDay)}`
       : 'ارتقا به پریمیوم برای شروع'
 
@@ -22,11 +22,17 @@ export default function ChallengeBottomAction({ plan, selectedDay, handleStartWo
       }}
     >
       <div className="pointer-events-auto mx-auto max-w-md">
+        {onMarkComplete && (
+          <button type="button" onClick={onMarkComplete} className="mb-2 w-full rounded-full bg-[var(--surface)] px-4 py-3 text-[13px] font-bold text-[var(--label)]">
+            تمرین این روز را انجام داده‌ام؛ ثبت تکمیل
+          </button>
+        )}
         <button
           type="button"
           onClick={handleStartWorkout}
+          disabled={completed}
           aria-label={label}
-          className="flex h-13 w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-[var(--accent)] text-[14px] font-black text-[var(--on-acc)] shadow-xl transition-transform active:scale-[0.98] sm:text-base"
+          className="flex h-13 w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-black text-white dark:bg-white dark:text-black text-[14px] font-black shadow-xl transition-transform active:scale-[0.98] disabled:cursor-default disabled:opacity-60 sm:text-base"
         >
           {isPurchase ? (
             <>

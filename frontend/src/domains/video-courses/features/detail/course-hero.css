@@ -1,0 +1,10 @@
+.course-scrolled-header {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 40;
+}
+
+.course-scrolled-header > .page-header-shell {
+  margin-bottom: 0;
+  padding: calc(12px + var(--sat, 0px) + var(--conn, 0px) + var(--ghost, 0px)) var(--pad, 16px) 12px;
+}

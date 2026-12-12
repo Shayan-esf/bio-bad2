@@ -1,4 +1,6 @@
 import { t } from '@shared/lib/i18n/i18n.js'
+import Icon from '@shared/ui/Icon.jsx'
+import '@shared/ui/card-header.css'
 import { getRestReasonMeta } from './RestReasonSheet.jsx'
 
 const DAY_PREFIX_RE = /^((?:روز|جلسهٔ?|بخش)\s+[\u0600-\u06FF\d]+|(?:day|session|workout)\s+[a-z0-9]+)\s*(?:[:：]|[-–—]\s+|\s+[-–—]\s+)/i
@@ -29,6 +31,8 @@ export default function HeroHeader({
   substitutedForDayLabel = '',
   isOverridden = false,
   reasonTag = null,
+  iconName = null,
+  tone = 'blue',
 }) {
   const reason = getRestReasonMeta(reasonTag)
   const { sessionLabel, title: cleanTitle } = parseRoutineTitle(todayName, isFa)
@@ -71,19 +75,29 @@ export default function HeroHeader({
                       : (sessionLabel || (isFa ? (isSelectedToday ? 'برنامهٔ امروز' : 'برنامهٔ تمرین') : (isSelectedToday ? "TODAY'S ROUTINE" : 'PLANNED ROUTINE'))))
                   : null
 
+  const headerTone = tone === 'emerald' ? 'mint' : tone
+
   return (
-    <div className="mb-4 flex flex-col items-start gap-1.5 text-start">
-      {eyebrow && (
-        <span className={`text-[11px] font-bold tracking-wide text-[var(--label-3)] ${!isFa ? 'uppercase' : ''}`}>
-          {eyebrow}
-        </span>
-      )}
-      <h3
-        title={todayName || undefined}
-        className="m-0 max-w-full text-[1.2rem] font-black leading-[1.28] tracking-[-0.015em] text-[var(--label)] sm:text-[1.4rem]"
-      >
-        {heading}
-      </h3>
+    <div className="mb-4 text-start">
+      <div className="card-header-core !mb-0 !justify-start" data-tone={headerTone}>
+        <div className="flex min-w-0 flex-1 items-center gap-2.5">
+          {!hasPlanned && !isActive && !isDone && !isSubstituted && !isWeekComplete && (
+            <span className="card-header-squircle" aria-hidden="true">
+              <Icon name={!iconName || iconName === 'calendar' ? 'dumbbell' : iconName} className="card-header-glyph" />
+            </span>
+          )}
+          <div className="min-w-0 flex-1">
+            {eyebrow && (
+              <span className={`block text-[11px] font-bold tracking-wide text-[var(--label-3)] ${!isFa ? 'uppercase' : ''}`}>
+                {eyebrow}
+              </span>
+            )}
+            <h3 title={todayName || undefined} className="card-header-title min-w-0">
+              {heading}
+            </h3>
+          </div>
+        </div>
+      </div>
     </div>
   )
 }

@@ -27,7 +27,9 @@ import { useConnectionTrouble } from '@domains/sync/components/SyncBanner.jsx'
 import ReadinessHeroCard from '@domains/today/features/readiness/ReadinessHeroCard.jsx'
 import MorningCheckInBanner from '@domains/today/features/readiness/MorningCheckInBanner.jsx'
 import RoutineQueueSection from '@domains/today/features/routine-queue/RoutineQueueSection.jsx'
+import CardHeader from '@shared/ui/CardHeader.jsx'
 import TodayWorkoutHeroCard from '@domains/today/features/workout-hero/TodayWorkoutHeroCard.jsx'
+import FirstPlanCard from '@domains/today/features/workout-hero/FirstPlanCard.jsx'
 import WorkoutStartCountdown from '@domains/today/features/workout-hero/components/WorkoutStartCountdown.jsx'
 import { ThirtyDayChallengesSection } from '@domains/today/features/thirty-day-challenges/index.js'
 import { isHomeSectionVisible } from '@domains/subscription/lib/home-visibility.js'
@@ -51,15 +53,83 @@ import {
 import TodayDedicatedCoachCard from '@domains/today/features/coach/TodayDedicatedCoachCard.jsx'
 import CoachPanelEntryCard from '@domains/today/features/coach-panel/CoachPanelEntryCard.jsx'
 import TodayChallengesCard from '@domains/today/features/challenges/TodayChallengesCard.jsx'
+import ThirtyDayChallengeFlow from '@domains/today/features/thirty-day-challenges/ThirtyDayChallengeFlow.jsx'
+import { getGuidedProgramCollection } from '@domains/today/features/guided-programs/guided-programs-data.js'
+import { buildGuidedTimeline } from '@domains/today/features/guided-programs/lower-back-routine.js'
+import { isWeeklyPlanWorkout } from '@domains/workout/lib/independent-program.js'
 import { isAddonActive } from '@domains/addons/lib/addon-store.js'
 import { isLocalhost } from '@app/lib/dev-auth.js'
+
+function NextSession({ date }) {
+  if (!date || Number.isNaN(date.getTime())) return null
+  const today = new Date()
+  today.setHours(0, 0, 0, 0)
+  const day = new Date(date)
+  day.setHours(0, 0, 0, 0)
+  const relative = day.getTime() <= today.getTime() ? 'امروز یا هر زمان که آماده‌ای' : new Intl.DateTimeFormat('fa-IR-u-ca-persian', { weekday: 'long', day: 'numeric', month: 'long' }).format(day)
+  return <div className="mt-4 flex items-center gap-2 rounded-xl bg-white/55 px-3 py-2.5 text-sm font-bold text-[var(--label-2)] dark:bg-white/10"><Icon name="calendar" size={18} /><span>تمرین بعدی پیشنهادی: <strong className="text-[var(--label)]">{relative}</strong></span></div>
+}
+
+function ProgramProgress({ value, total, unit, label, complete }) {
+  const safeTotal = Math.max(0, Number(total) || 0)
+  const current = Math.min(safeTotal, Math.max(0, Number(value) || 0))
+  const percent = safeTotal ? (current / safeTotal) * 100 : 0
+  return (
+    <div className="mt-5">
+      <div className="flex items-end justify-between gap-3">
+        <div className="flex items-baseline gap-1.5 text-[var(--label)]">
+          <span className="text-[30px] font-black leading-none tabular-nums">{toPersianDigits(current)}</span>
+          <span className="text-sm font-bold text-[var(--label-2)]">از {toPersianDigits(safeTotal)} {unit}</span>
+        </div>
+        <span className={`text-sm font-black tabular-nums ${complete ? 'text-emerald-700 dark:text-emerald-300' : 'text-blue-700 dark:text-blue-300'}`}>{toPersianDigits(Math.round(percent))}٪</span>
+      </div>
+      <div className={`mt-3 h-3 overflow-hidden rounded-full ${complete ? 'bg-emerald-900/20 dark:bg-emerald-100/25' : 'bg-blue-900/20 dark:bg-blue-100/25'}`} role="progressbar" aria-label={label} aria-valuemin={0} aria-valuemax={safeTotal} aria-valuenow={current}>
+        <div className={`h-full rounded-full transition-[width] duration-300 ${complete ? 'bg-emerald-600 dark:bg-emerald-400' : 'bg-blue-600 dark:bg-blue-400'}`} style={{ width: `${percent}%` }} />
+      </div>
+    </div>
+  )
+}
 
 export default function TodayView() {
   const nav = useNavigate()
   const S = useStore(s => s.S)
   const user = useStore(s => s.user)
   const presenterMode = useStore(s => s.presenterMode)
+  const presenterModeKind = useStore(s => s.presenterModeKind)
+  const isSamplePresenter = presenterMode && presenterModeKind !== 'empty'
   const update = useStore(s => s.update)
+  const [challengeOpen, setChallengeOpen] = useState(false)
+  const challengeRuns = S?.challengeRuns || []
+  const tracked = S?.trackedProgram
+  const trackedChallenge = challengeRuns.find(run => run.runId === tracked?.runId)
+  const challengeRun = tracked?.type === 'guided' ? null : (trackedChallenge ? [...challengeRuns].reverse().find(run => run.challengeId === trackedChallenge.challengeId) : [...challengeRuns].reverse().find(run => !run.completedAt) || challengeRuns.at(-1))
+  const guidedCollection = tracked?.type === 'guided' ? getGuidedProgramCollection(tracked.collectionId) : null
+  const guidedProgram = guidedCollection?.programs.find(program => program.id === tracked?.programId)
+  const guidedProgress = guidedProgram ? S?.guidedProgress?.[`${tracked.collectionId}:${guidedProgram.id}`] : null
+  const guidedLength = guidedProgram ? buildGuidedTimeline(guidedProgram).length : 0
+  const challengeNextDay = challengeRun && Array.from({ length: challengeRun.durationDays }, (_, i) => i + 1).find(day => !challengeRun.completedDays.includes(day))
+  const challengeCompletedToday = challengeRun?.lastCompletedDate === todayISO()
+  const challengeTodayWorkout = challengeCompletedToday && [...(S?.workouts || [])].reverse().find(w => w.d === todayISO() && w.challenge?.runId === challengeRun.runId && challengeRun.completedDays.includes(w.challenge.day))
+  const guidedIsPainRelief = tracked?.collectionId === 'pain-relief'
+  const guidedNextSession = guidedProgress?.finished && !guidedProgress?.endedEarly && guidedProgress?.finishedAt
+    ? new Date(new Date(guidedProgress.finishedAt).setDate(new Date(guidedProgress.finishedAt).getDate() + 2)) : null
+  const challengeNextSession = (() => {
+    if (!challengeRun?.lastCompletedDate || challengeRun.completedAt || !challengeNextDay) return null
+    const date = new Date(`${challengeRun.lastCompletedDate}T12:00:00`)
+    const days = challengeRun.challenge?.program?.days
+    const lastDay = Math.max(0, ...challengeRun.completedDays)
+    let next = lastDay + 1
+    while (next <= challengeRun.durationDays) {
+      const rest = Array.isArray(days) && days.length
+        ? days[(next - 1) % days.length]?.rest
+        : next % 7 === 0
+      if (!rest) break
+      next += 1
+    }
+    if (next > challengeRun.durationDays) return null
+    date.setDate(date.getDate() + next - lastDay)
+    return date
+  })()
   const trouble = useConnectionTrouble()
 
   // Clean name without literal "(مدیر)" suffix
@@ -95,7 +165,8 @@ export default function TodayView() {
   }, [wkStart])
 
   const doneDays = useMemo(() => new Set((S?.workouts || []).map(w => w.d)), [S?.workouts])
-  const loggedToday = useMemo(() => (S?.workouts || []).filter(w => w.d === todayISO()), [S?.workouts])
+  const planDoneDays = useMemo(() => new Set((S?.workouts || []).filter(isWeeklyPlanWorkout).map(w => w.d)), [S?.workouts])
+  const loggedToday = useMemo(() => (S?.workouts || []).filter(w => isWeeklyPlanWorkout(w) && w.d === todayISO()), [S?.workouts])
   const queueIds = queueOf(S)?.ids || []
   const coveredToday = id => !queueIds.includes(id) && loggedToday.some(w => (Array.isArray(w.routineIds) ? w.routineIds : [w.routineId]).includes(id))
   const doneToday = (todayRoutines.length > 0 && todayRoutines.every(r => coveredToday(r.id)) && loggedToday.at(-1)) || null
@@ -111,7 +182,7 @@ export default function TodayView() {
   const doneThisWeek = useMemo(() => {
     const days = new Set()
     for (const w of S?.workouts || []) {
-      if (w?.d && w.d >= startIso && w.d <= endIso) days.add(w.d)
+      if (isWeeklyPlanWorkout(w) && w.d && w.d >= startIso && w.d <= endIso) days.add(w.d)
     }
     return days.size
   }, [S?.workouts, startIso, endIso])
@@ -177,7 +248,7 @@ export default function TodayView() {
 
   const showOnboardingChecklist = shouldShowOnboardingChecklist(S, user?.id, presenterMode)
   const onboardingChecklistComplete = useMemo(
-    () => getOnboardingChecklistItems(S).every(item => item.done),
+    () => getOnboardingChecklistItems(S).filter(item => item.id !== 'supplements').every(item => item.done),
     [S]
   )
 
@@ -247,6 +318,10 @@ export default function TodayView() {
         </div>
       </header>
 
+      {showOnboardingChecklist && (
+        <TodayOnboardingChecklistCard onLogWorkout={onToday} />
+      )}
+
       {/* The coach's own panel door — only for a coach, a ghost session or an admin */}
       {!presenterMode && <CoachPanelEntryCard />}
 
@@ -277,7 +352,7 @@ export default function TodayView() {
       />
 
       {/* 4. Unified Today Workout Hero & This-Week Strip */}
-      <TodayWorkoutHeroCard
+      {!S.active && !S.queue && !rotationIds(S).length && !Object.values(S.week || {}).some(ids => [].concat(ids || []).some(id => (S.routines || []).some(r => r.id === id))) ? <FirstPlanCard /> : <TodayWorkoutHeroCard
         S={S}
         nav={nav}
         todayRoutines={todayRoutines}
@@ -291,22 +366,46 @@ export default function TodayView() {
         plannedExCount={plannedExCount}
         weekComplete={weekComplete}
         wkStart={wkStart}
-        doneDays={doneDays}
+        doneDays={planDoneDays}
         frozenDays={frozenDays}
         plannedPerWeek={plannedPerWeek}
         doneThisWeek={doneThisWeek}
         weekGoalPct={weekGoalPct}
-      />
+      />}
 
       {/* 5. Active Challenges Card (Public & Coach Assigned - Gated by Addon) */}
       {isAddonActive(S, 'challenges_gamification') && (
         <TodayChallengesCard />
       )}
 
-      {/* 5. Onboarding Checklist (shown only during initial onboarding) */}
-      {showOnboardingChecklist && (
-        <TodayOnboardingChecklistCard onLogWorkout={onToday} />
+      {guidedProgram && (
+        <section className={`workout-hero card ${guidedProgress?.finished && !guidedProgress?.endedEarly ? 'emerald' : 'blue'} relative isolate overflow-hidden rounded-[26px] px-5 py-6 text-start`} data-tone={guidedProgress?.finished && !guidedProgress?.endedEarly ? 'emerald' : 'blue'} dir="rtl" aria-label="پیگیری برنامه">
+          <CardHeader title={guidedProgram.title} icon={guidedIsPainRelief ? "heart" : "stretch"} tone={guidedIsPainRelief ? "rose" : "indigo"} showOpen={false} className="!mb-0" />
+          <ProgramProgress value={guidedProgress?.position || 0} total={guidedLength} unit="بخش" label="پیشرفت تمرین" complete={guidedProgress?.finished && !guidedProgress?.endedEarly} />
+          <NextSession date={guidedNextSession} />
+          <button type="button" className="mt-4 min-h-12 w-full rounded-xl bg-black px-4 text-sm font-bold text-white dark:bg-white dark:text-black" onClick={() => nav(`${guidedCollection.route}/${guidedProgram.id}${guidedProgress?.finished ? '' : '?play=1'}`)}>{guidedProgress?.finished ? 'مشاهده تمرین' : guidedIsPainRelief ? 'ادامه تمرین تسکین درد' : 'ادامه تمرین کششی'}</button>
+        </section>
       )}
+      {challengeRun && (challengeNextDay || challengeRun.completedAt) && (
+        <section className={`workout-hero card ${challengeRun.completedAt ? 'emerald' : 'blue'} relative isolate overflow-hidden rounded-[26px] px-5 py-6 text-start sm:px-6`} data-tone={challengeRun.completedAt ? 'emerald' : 'blue'} dir="rtl" aria-label="پیگیری چالش">
+          <div className="relative z-10">
+            <CardHeader
+              title={challengeRun.challenge.title}
+              icon="trophy"
+              tone={challengeRun.completedAt ? 'mint' : 'blue'}
+              showOpen={false}
+              className="!mb-0"
+            />
+            <ProgramProgress value={challengeRun.completedDays.length} total={challengeRun.durationDays} unit="روز" label="پیشرفت چالش" complete={challengeRun.completedAt} />
+            <NextSession date={challengeNextSession} />
+            <div className={`mt-4 grid gap-2 ${challengeRun.completedAt ? 'grid-cols-2' : 'grid-cols-1'}`}>
+              <button type="button" className="min-h-12 rounded-xl bg-black px-4 text-sm font-bold text-white transition-opacity active:opacity-80 dark:bg-white dark:text-black" onClick={() => challengeTodayWorkout ? nav('/workout/detail/' + (challengeTodayWorkout.id || challengeTodayWorkout.start || challengeTodayWorkout.d), { state: { workout: challengeTodayWorkout } }) : setChallengeOpen(true)}>{challengeTodayWorkout ? 'مشاهده گزارش' : challengeRun.completedAt ? 'مشاهده چالش' : `ادامه روز ${toPersianDigits(challengeNextDay)}`}</button>
+              {challengeRun.completedAt && <button type="button" className="min-h-12 rounded-xl bg-[var(--surface-2)] px-4 text-sm font-bold text-[var(--label)] transition-opacity active:opacity-80" onClick={() => nav('/thirty-day-challenges')}>چالش جدید</button>}
+            </div>
+          </div>
+        </section>
+      )}
+      {challengeOpen && challengeRun && <ThirtyDayChallengeFlow challenge={challengeRun.challenge} dayNum={challengeNextDay || 1} resume={!challengeRun.completedAt} close={() => setChallengeOpen(false)} />}
       {/* 6. Daily Weight & Biometrics Card */}
       <DailyStatsCards
         S={S}
@@ -319,7 +418,7 @@ export default function TodayView() {
       {/* Active Today Add-on Cards: Sleep, Daily Note, Solar */}
       {isAddonActive(S, 'sleep_recovery') && <SleepTodayCard S={S} today={currentDateIso} />}
       {isAddonActive(S, 'daily_journal') && <DailyNoteCard S={S} todayISO={currentDateIso} />}
-      {!presenterMode && isAddonActive(S, 'solar_lotion') && <TodaySolarSection />}
+      {!isSamplePresenter && isAddonActive(S, 'solar_lotion') && <TodaySolarSection />}
 
       {/* Tools & Nutrition/Self-Care Folders Row */}
       <div className="grid grid-cols-2 gap-4">
@@ -340,7 +439,7 @@ export default function TodayView() {
       </div>
 
       {/* 30-Day Challenges Feature (Ready-made Challenge Workout Programs) */}
-      {!presenterMode && isHomeSectionVisible(S, 'thirtyDayChallenges', user) && <ThirtyDayChallengesSection />}
+      {!isSamplePresenter && isHomeSectionVisible(S, 'thirtyDayChallenges', user) && <ThirtyDayChallengesSection />}
 
       <div className="grid grid-cols-2 gap-4">
         <HomeFolder
@@ -359,7 +458,7 @@ export default function TodayView() {
         />
       </div>
 
-      {!presenterMode && isHomeSectionVisible(S, 'videoCourses', user) && (
+      {!isSamplePresenter && isHomeSectionVisible(S, 'videoCourses', user) && (
         <HomeFolder
           title={isFa ? 'دوره‌های ویدیویی' : 'Video Courses'}
           detail={isFa ? 'آموزش حرکات ورزشی با مربی' : 'Coach-led exercise videos'}
@@ -370,7 +469,7 @@ export default function TodayView() {
       )}
 
       {/* 13. BioPad Knowledge, Articles & Podcast Card */}
-      {!presenterMode && <TodayArticlesCard />}
+      {!isSamplePresenter && <TodayArticlesCard />}
 
       {/* 12. Workplace & Desk Stretch Feature ("الان چی بهت می‌خوره؟") */}
       {/* <WorkplaceStretchCard /> */}

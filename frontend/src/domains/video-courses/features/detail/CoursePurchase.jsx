@@ -48,7 +48,7 @@ function PurchaseSheet({ course, busy, close, onRequest }) {
         type="button"
         onClick={() => onRequest(close, note)}
         disabled={busy}
-        className="flex h-[52px] w-full items-center justify-center gap-2 rounded-2xl bg-[#0a090a] text-[13.5px] font-black text-white transition-transform active:scale-[0.99] disabled:opacity-60 dark:bg-white dark:text-[#0a090a]"
+        className="flex h-[50px] w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-[#0a090a] text-[13.5px] font-black text-white shadow-sm transition-transform active:scale-[0.985] disabled:opacity-60 dark:bg-white dark:text-[#0a090a]"
       >
         <Icon name="shoppingBag" size={16} />
         <span>{busy ? 'در حال ثبت…' : `ثبت درخواست خرید دوره (${formatPrice(course.price)})`}</span>
@@ -57,9 +57,9 @@ function PurchaseSheet({ course, busy, close, onRequest }) {
       <button
         type="button"
         onClick={() => { close(); nav('/subscription/plans') }}
-        className="flex h-12 w-full items-center justify-center gap-2 rounded-2xl border border-[var(--border)] bg-[var(--surface)] text-[12.5px] font-black text-[var(--label)] transition-transform active:scale-[0.99]"
+        className="flex h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface)] text-[12.5px] font-extrabold text-[var(--label)] transition-colors hover:bg-[var(--surface-2)] active:scale-[0.985]"
       >
-        <Icon name="crown" size={16} className="text-[var(--brand-blue)]" />
+        <Icon name="crown" size={15} className="text-[var(--brand-blue)]" />
         <span>خرید یا ارتقای اشتراک پریمیوم</span>
       </button>
 

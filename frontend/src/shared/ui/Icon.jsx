@@ -70,7 +70,7 @@ const P = {
   bike: <><circle cx="6.2" cy="16.2" r="3.5" /><circle cx="17.8" cy="16.2" r="3.5" /><path d="m6.2 16.2 4.3-7.4h4.9l2.4 7.4M9.3 8.8h4.5M13.8 8.8l-2.6 7.4" /></>,
   swim: <><circle cx="8.8" cy="8.2" r="1.8" /><path d="m10.9 10 4.6-2.2 3.3 3.4" /><path d="M3.5 15.6c1.6-1.3 3.1-1.3 4.7 0s3.1 1.3 4.7 0 3.1-1.3 4.7 0c.9.7 1.7.9 2.6.5" /></>,
   boxing: <><path d="M7.6 8.6A4.6 4.6 0 0 1 12.2 4h1.6a5.4 5.4 0 0 1 5.4 5.4v2.4a3 3 0 0 1-3 3H7.6Z" /><path d="M7.6 14.8v2.3a2.6 2.6 0 0 0 2.6 2.6h5.2a2.6 2.6 0 0 0 2.6-2.6v-2.3" /><path d="M7.6 9.8H6.3a1.8 1.8 0 0 0 0 3.6h1.3" /></>,
-  stretch: <><circle cx="14.4" cy="5.4" r="1.9" /><path d="M14.4 8.2c-3 1.4-5 4-5.8 7.4" /><path d="M8.6 15.6 6.2 20M8.6 15.6l4.6 4.4" /><path d="M12.6 9.6 18 12" /></>,
+  stretch: <><circle cx="15.6" cy="4.9" r="1.8" /><path d="M13.8 8.1 10.6 10l-2.1 4.3 4.2 1.1 2.8-4.1" /><path d="m10.6 10-3.1-.7-1.6-2.5M13.8 8.1l2.7 2 2.8-.5" /><path d="m8.5 14.3-2.1 4.9H3.9m8.8-3.8 2.6 3.8h3.1" /></>,
 
   /* ---- actions ---- */
   utensils: <path d="M12 2v20M17 5v6a3 3 0 0 1-3 3v8M7 2v6a3 3 0 0 0 3 3v11M7 2h6" />,
@@ -139,6 +139,8 @@ const P = {
   // what reads as a finish line at 16px
   flag: <><path d="M6 20.4V4.2" /><path d="M6.4 5.2h13v9.2h-13" /><path d="M12.9 5.2v9.2M6.4 9.8h13" /></>,
   chartLine: <path d="M3.6 20.2V4.4M3.6 20.2h16.8M6.4 16.4l3.9-4.8 3.1 2.7 5.2-6.6" />,
+  // progression: a clear rising trend with its own forward arrow
+  chartLineUp: <><path d="M3.8 19.8V4.4M3.8 19.8h16.4" /><path d="m6.4 15.8 3.6-4.2 3.2 2.3 5.4-6.4" /><path d="M15.5 7.5h3.1v3.1" /></>,
   dot: <circle cx="12" cy="12" r="4.2" fill="currentColor" stroke="none" />,
   more: <><circle cx="5.5" cy="12" r="1.6" fill="currentColor" stroke="none" /><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none" /><circle cx="18.5" cy="12" r="1.6" fill="currentColor" stroke="none" /></>,
   // the drag handle: two columns of three dots, the grip a pointer-device user looks for
@@ -190,6 +192,8 @@ const P = {
   gauge: <><path d="M4.2 16.6a8 8 0 1 1 15.6 0" /><path d="m12 14.4 3.6-4.6" /><circle cx="12" cy="14.6" r="1.2" /></>,
   // don't count for progression, and a deload routine (pause is only for pausing)
   chartLineSlash: <><path d="M3.6 20.2V4.4M3.6 20.2h16.8M6.4 16.4l3.9-4.8 3.1 2.7 5.2-6.6" /><path d="M4.6 4.6 19.8 19.8" /></>,
+  // deload: the training trend is intentionally paused for recovery
+  chartLinePause: <><path d="M3.8 19.8V4.4M3.8 19.8h16.4M6.4 15.8l3.6-4.2 2.4 1.7" /><path d="M15.7 7.4v5.2M19 7.4v5.2" /></>,
   // warm-up (flame is the streak only)
   sunrise: <path d="M3.6 17.4h16.8M7.6 17.4a4.4 4.4 0 0 1 8.8 0M12 6.4v2.4M5.4 10.2 7 11.8M18.6 10.2 17 11.8M8.4 20.4h7.2" />,
   plusCircle: <><circle cx="12" cy="12" r="8.2" /><path d="M12 8.2v7.6M8.2 12h7.6" /></>,

@@ -5,6 +5,12 @@ import { buildSessionEntries } from './session-start.js'
 import { makeSideSet, setSideField, toggleSide, WEIGHT_ORIGIN_MANUAL } from './workout-model.js'
 
 describe('completed workout boundary', () => {
+  it('retains the challenge identity in the saved workout', () => {
+    const challenge = { challengeId: 'challenge-1', runId: 'run-1', day: 2 }
+    const completed = buildCompletedWorkout({ id: 'w1', d: '2026-12-11', start: 1, routineIds: [], name: 'Day 2', entries: [], challenge }, { end: 2 })
+    expect(completed.challenge).toEqual(challenge)
+    expect(completed.routineIds).toEqual([])
+  })
   it('builds the same legacy-shaped record doFinishWorkout stores and keeps it visible', () => {
     const active = {
       id: 'active-1', d: '2026-08-08', start: 1000, routineIds: ['routine-1'], name: 'Push', bw: 80,

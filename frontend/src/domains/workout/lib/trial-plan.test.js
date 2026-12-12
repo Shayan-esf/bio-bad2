@@ -10,6 +10,15 @@ import {
 } from './trial-plan.js'
 
 describe('Trial Workout Program Engine (trial-plan.js)', () => {
+  it('selects a goal-specific bank while preserving the requested weekly schedule', () => {
+    const strength = buildTailoredTrialPlan({ goal: 'strength', goalDetail: 'foundation', workoutDaysPerWeek: 4, experienceYears: 2 })
+    const conditioning = buildTailoredTrialPlan({ goal: 'fitness', goalDetail: 'conditioning', workoutDaysPerWeek: 3, experienceYears: 3, trainingIntensity: 'high' })
+    const beginner = buildTailoredTrialPlan({ goal: 'fitness', goalDetail: 'conditioning', workoutDaysPerWeek: 3, experienceYears: 0, trainingIntensity: 'light' })
+    expect(strength.planType).toBe('strength-foundation')
+    expect(strength.schedule).toHaveLength(4)
+    expect(conditioning.planType).toBe('conditioning')
+    expect(beginner.routines.some(routine => routine.key.startsWith('trial-fatloss'))).toBe(false)
+  })
   it('generates 3-day Full Body trial plan as default', () => {
     const profile = {}
     const plan = buildTailoredTrialPlan(profile)

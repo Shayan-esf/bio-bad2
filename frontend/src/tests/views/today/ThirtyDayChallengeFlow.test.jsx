@@ -2,7 +2,7 @@
 import React, { act } from 'react'
 import { createRoot } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { MemoryRouter } from 'react-router-dom'
+import { MemoryRouter, useLocation } from 'react-router-dom'
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true
 
@@ -43,6 +43,7 @@ vi.mock('../../../shared/api/api.js', () => ({ api: mocks.api }))
 import ThirtyDayChallengeFlow from '../../../domains/today/features/thirty-day-challenges/ThirtyDayChallengeFlow.jsx'
 
 const settle = () => act(async () => { await new Promise(r => setTimeout(r, 400)) })
+const Location = () => <span data-testid="location">{useLocation().pathname}</span>
 
 describe('ThirtyDayChallengeFlow', () => {
   let host, root, closed
@@ -57,7 +58,8 @@ describe('ThirtyDayChallengeFlow', () => {
   const mount = async (challenge = CHALLENGE) => {
     await act(async () => {
       root.render(
-        <MemoryRouter>
+        <MemoryRouter initialEntries={['/thirty-day-challenges']}>
+          <Location />
           <ThirtyDayChallengeFlow challenge={challenge} dayNum={1} close={() => { closed += 1 }} />
         </MemoryRouter>,
       )
@@ -159,15 +161,14 @@ describe('ThirtyDayChallengeFlow', () => {
     expect(closed).toBe(0)
   })
 
-  it('returns to the presentation when the day plan is backed out of', async () => {
+  it('returns to today when the day plan is closed', async () => {
     await mount()
     const join = [...host.querySelectorAll('button')].find(b => b.textContent.includes('شرکت در چالش'))
     await press(join)
     const back = [...host.querySelector('[data-testid="detail"]').querySelectorAll('button')].find(b => b.textContent.includes('بازگشت به معرفی'))
     await press(back)
-    expect(host.querySelector('[data-testid="detail"]')).toBeNull()
-    expect(host.textContent).toContain('شرکت در چالش')
-    expect(closed).toBe(0)
+    expect(closed).toBe(1)
+    expect(host.querySelector('[data-testid="location"]').textContent).toBe('/home')
   })
 
   it('closes the whole flow from the presentation back button', async () => {

@@ -56,7 +56,7 @@ export default function ActiveWorkoutControls({
     </div>}
 
     <details className="workout-session-details">
-      <summary><Icon name="list" /><span>{t('Session details')}</span><Icon name="chevronDown" /></summary>
+      <summary><span>{t('Session details')}</span><Icon name="chevronDown" /></summary>
       <div className="workout-session-details-body">
         <div className="workout-live-stats-strip">
           <div className="w-stat-pill" title={t('Volume')}>
@@ -136,7 +136,6 @@ export default function ActiveWorkoutControls({
       ) : (
         <div className="finish-content">
           <div className="finish-leading">
-            <Icon name="check" className="finish-icn" />
             <span className="finish-title">{t('Finish workout early')}</span>
           </div>
           <span className="finish-progress-capsule">

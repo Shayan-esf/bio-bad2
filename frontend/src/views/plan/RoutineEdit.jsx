@@ -642,7 +642,7 @@ export default function RoutineEdit() {
         )}
         {isDeload && (
           <span className="routine-summary-pill is-deload">
-            <Icon name="chartLineSlash" />
+            <Icon name="chartLinePause" />
             <span>{t('Deload routine')}</span>
           </span>
         )}
@@ -661,7 +661,7 @@ export default function RoutineEdit() {
     </div>
 
     <div className={'sect-b routine-prog-card' + (isDeload ? ' is-deload' : '')}>
-      <SelectRow icon="chartLine" title={t('Progression')} sheetTitle={t('Progression')}
+      <SelectRow icon="chartLineUp" iconTint="var(--brand-blue)" title={t('Progression')} sheetTitle={t('Progression')}
         value={r.prog || 'linear'} onChange={v => update(s => { s.routines.find(x => x.id === id).prog = v })}
         options={POLICIES_FOR.reps.map(p => ({ value: p, label: t(POLICY_NAME[p]), subtitle: t(POLICY_DESC[p]) }))} />
       {/* Two controls that read alike and are not (issue #294). Progression picks how this
@@ -669,7 +669,7 @@ export default function RoutineEdit() {
           This switch decides whether the routine's workouts count at all: a deload routine's
           sessions open at its own numbers and are never the baseline the next regular session
           progresses from (session-start.js, history.js entryExcluded). */}
-      <Row icon="chartLineSlash" iconTint="var(--orange)" title={t('Deload routine')}
+      <Row icon="chartLinePause" iconTint="var(--orange)" title={t('Deload routine')}
         subtitle={t('Its workouts do not count toward progression. They still show in history and statistics.')}>
         <Switch checked={isDeload} onChange={v => update(s => {
           const routine = s.routines.find(x => x.id === id)

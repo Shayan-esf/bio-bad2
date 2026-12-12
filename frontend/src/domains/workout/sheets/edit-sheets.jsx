@@ -232,11 +232,32 @@ export const supersetSheet = (meta, onSave) => ui().openSheet(close => <Superset
 export function WorkoutComplete({ close }) {
   const clockStopped = completedWorkoutAt(useStore(s => s.S.active)) != null
   return <div style={{ textAlign: 'center', padding: '8px 0' }}>
-    <div style={{ fontSize: 44, display: 'flex', justifyContent: 'center', color: 'var(--acc)' }}><Icon name="checkCircle" /></div>
+    <div style={{
+      display: 'grid', justifyItems: 'center', gap: 14, marginBottom: 16,
+      padding: '26px 20px 20px', borderRadius: 24,
+      background: 'color-mix(in srgb, #22c55e 9%, var(--surface))',
+    }}>
+      <div role="status" aria-live="polite" aria-label="همه حرکت‌ها کامل شد" style={{
+        position: 'relative', width: 108, height: 108, display: 'grid', placeItems: 'center', borderRadius: '50%',
+        background: 'color-mix(in srgb, #22c55e 12%, var(--surface))',
+        boxShadow: '0 0 0 9px color-mix(in srgb, #22c55e 6%, transparent)',
+      }}>
+        <span aria-hidden="true" style={{ position: 'absolute', top: 5, right: 3, color: '#16a34a', fontSize: 22 }}>✦</span>
+        <span aria-hidden="true" style={{ position: 'absolute', bottom: 8, left: 0, color: '#22c55e', fontSize: 15 }}>✦</span>
+        <span aria-hidden="true" style={{ width: 76, height: 76, display: 'grid', placeItems: 'center', borderRadius: '50%', color: 'white', background: 'linear-gradient(145deg, #4ade80, #15803d)', boxShadow: '0 8px 18px rgba(22, 163, 74, .28), inset 0 1px 2px rgba(255,255,255,.35)' }}>
+          <svg width="45" height="45" viewBox="0 0 48 48" fill="none"><path d="M12 24.5 20.5 33 36.5 16" stroke="currentColor" strokeWidth="4.5" strokeLinecap="round" strokeLinejoin="round" /></svg>
+        </span>
+      </div>
+      <strong style={{ color: 'var(--label)', fontSize: 16 }}>همهٔ حرکت‌ها کامل شد</strong>
+      <div role="progressbar" aria-label="تکمیل تمرین" aria-valuemin={0} aria-valuemax={100} aria-valuenow={100}
+        style={{ width: '100%', height: 8, overflow: 'hidden', borderRadius: 999, background: 'color-mix(in srgb, #15803d 15%, var(--surface))' }}>
+        <div style={{ width: '100%', height: '100%', borderRadius: 'inherit', background: '#22c55e' }} />
+      </div>
+    </div>
     <h3 style={{ margin: '8px 0' }}>{t("That's the whole workout!")}</h3>
     <div className="muted small" style={{ marginBottom: 16 }}>{clockStopped
-      ? t('The timer stopped at your last set. Save the workout or add another exercise.')
-      : t("All exercises done. Nice work! Finish up, or add another one if you've got more in you.")}</div>
+      ? 'زمان تمرین ثبت شده؛ می‌توانی تمرین را ذخیره کنی یا حرکت دیگری اضافه کنی.'
+      : 'با انجام همهٔ حرکت‌های این جلسه، تمرینت را کامل کردی. می‌توانی تمامش کنی یا یک حرکت دیگر اضافه کنی.'}</div>
     <Button variant="primary" icon="flag" onClick={() => { close(); finishWorkout() }}>{t('Finish workout')}</Button>
     <div style={{ height: 8 }} />
     <Button onClick={() => { close(); useUI.getState().toast(t('Keep going: tap “+ Add exercise” below')) }}>{t('Continue workout')}</Button>

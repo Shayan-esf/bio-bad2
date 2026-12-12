@@ -3,6 +3,7 @@ import { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import Icon from '@shared/ui/Icon.jsx'
 import PageHeader from '@shared/ui/PageHeader.jsx'
+import PageInfoDialog from '@shared/ui/PageInfoDialog.jsx'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import { api } from '@shared/api/api.js'
@@ -63,6 +64,7 @@ export default function ArticlesView() {
   const [category, setCategory] = useState('all')
   const [search, setSearch] = useState('')
   const [query, setQuery] = useState('')
+  const [showInfoDialog, setShowInfoDialog] = useState(false)
   const requestUrl = `/api/articles${category === 'all' && !query ? '' : `?${new URLSearchParams([
     ...(category !== 'all' ? [['category', category]] : []),
     ...(query ? [['q', query]] : []),
@@ -90,15 +92,17 @@ export default function ArticlesView() {
 
   return (
     <div className="narrow pb-24" dir={isFa ? 'rtl' : 'ltr'}>
-      <header className="mb-5">
-        <PageHeader
-          title={isFa ? 'مرکز دانش' : 'Knowledge Hub'}
-          icon="note"
-          iconSize="sm"
-          iconColor="blue"
-          sticky={false}
-          backAriaLabel={isFa ? 'بازگشت' : 'Back'}
-        />
+      <PageHeader
+        title={isFa ? 'مرکز دانش' : 'Knowledge Hub'}
+        icon="note"
+        iconSize="sm"
+        iconColor="blue"
+        backAriaLabel={isFa ? 'بازگشت' : 'Back'}
+        onInfo={() => setShowInfoDialog(true)}
+        infoTitle={isFa ? 'راهنمای مرکز دانش' : 'Knowledge Hub guide'}
+      />
+
+      <div className="mb-5">
 
         <form
           role="search"
@@ -151,7 +155,7 @@ export default function ArticlesView() {
             </button>
           ))}
         </div>
-      </header>
+      </div>
 
       {loading || articles.length === 0 ? (
         <div role="status" className="py-12 text-center text-sm text-[var(--label-2)]">
@@ -169,6 +173,42 @@ export default function ArticlesView() {
           ))}
         </div>
       )}
+
+      <PageInfoDialog
+        isOpen={showInfoDialog}
+        onClose={() => setShowInfoDialog(false)}
+        isFa={isFa}
+        icon="note"
+        tone="blue"
+        category={isFa ? 'مقالات، پادکست‌ها و راهنماها' : 'Articles, podcasts, and guides'}
+        title={isFa ? 'راهنمای مرکز دانش' : 'About the Knowledge Hub'}
+        bannerText={isFa
+          ? 'اینجا محتوای آموزشی و کاربردی مرتبط با تمرین و سلامت را پیدا می‌کنی. دسته‌بندی یا جست‌وجو را انتخاب کن و برای خواندن یا شنیدن، یک مورد را باز کن.'
+          : 'Find practical learning content about training and health. Choose a category or search, then open an item to read or listen.'}
+        pillars={[
+          {
+            tone: 'blue',
+            icon: 'magnifier',
+            tag: isFa ? 'پیدا کردن محتوا' : 'Find content',
+            title: isFa ? 'جست‌وجو و دسته‌بندی' : 'Search and browse',
+            desc: isFa ? 'برای محدود کردن فهرست، از جست‌وجو و فیلترهای بالای صفحه استفاده کن.' : 'Use search and the filters at the top to narrow the list.',
+          },
+          {
+            tone: 'purple',
+            icon: 'note',
+            tag: isFa ? 'یادگیری' : 'Learn',
+            title: isFa ? 'مقاله و راهنمای تمرین' : 'Articles and training guides',
+            desc: isFa ? 'مطالب را باز کن تا جزئیات و نکته‌های کامل هر موضوع را ببینی.' : 'Open an item to read its full details and practical guidance.',
+          },
+          {
+            tone: 'cyan',
+            icon: 'play',
+            tag: isFa ? 'شنیدن' : 'Listen',
+            title: isFa ? 'پادکست‌ها' : 'Podcasts',
+            desc: isFa ? 'پادکست‌ها را از همین فهرست انتخاب کن و مدت‌زمان آن‌ها را پیش از باز کردن ببین.' : 'Choose podcasts from this list and check their duration before opening.',
+          },
+        ]}
+      />
     </div>
   )
 }

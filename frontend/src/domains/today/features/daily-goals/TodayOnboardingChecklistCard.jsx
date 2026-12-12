@@ -4,8 +4,8 @@ import { motion, useReducedMotion } from 'framer-motion'
 import { useStore } from '@store/core/useStore.js'
 import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import { bwSheet } from '@app/sheets.jsx'
-import { measurementLogSheet } from '@views/progress/Measurements.jsx'
-import { progressPhotosOf } from '@domains/stats/lib/progress-photos-meta.js'
+import { getActiveDietPlan } from '@domains/nutrition/lib/diet/diet-service.js'
+import { CardHeader } from '@shared/ui'
 import {
   isOnboardingChecklistActive,
   isOnboardingChecklistDone,
@@ -15,21 +15,21 @@ import Icon from '@shared/ui/Icon.jsx'
 export function getOnboardingChecklistItems(S) {
   const hasWorkout = (S?.workouts?.length || 0) > 0
   const hasWeight = (S?.bodyweight?.length || 0) > 0
-  const hasMeasurements = (S?.measurements?.length || 0) > 0
-  const hasPhoto = progressPhotosOf(S).length > 0
+  const hasDiet = Boolean(getActiveDietPlan(S, false))
+  const hasSupplements = (S?.nutrition?.targets?.activeMedicalSupplements?.length || 0) > 0 || (S?.profile?.supplements?.length || 0) > 0
 
   return [
     { id: 'workout', done: hasWorkout },
     { id: 'weight', done: hasWeight },
-    { id: 'measurements', done: hasMeasurements },
-    { id: 'photo', done: hasPhoto },
+    { id: 'diet', done: hasDiet },
+    { id: 'supplements', done: hasSupplements },
   ]
 }
 
 export function shouldShowOnboardingChecklist(S, userId, presenterMode = false) {
   if (presenterMode) return true
   const items = getOnboardingChecklistItems(S)
-  if (items.every(item => item.done)) return false
+  if (items.filter(item => item.id !== 'supplements').every(item => item.done)) return false
   if (isOnboardingChecklistDone(userId)) return false
   if (isOnboardingChecklistActive(userId)) return true
   return items.every(item => !item.done)
@@ -59,16 +59,16 @@ export default function TodayOnboardingChecklistCard({ onLogWorkout }) {
         onClick: () => bwSheet(),
       },
       {
-        id: 'measurements',
-        done: statusById.measurements,
-        label: isFa ? 'اندازه‌گیری بدنت را انجام بده' : 'Take your measurements',
-        onClick: () => measurementLogSheet(),
+        id: 'diet',
+        done: statusById.diet,
+        label: isFa ? 'برنامه غذایی‌ات را ثبت کن' : 'Set up your meal plan',
+        onClick: () => nav('/diet-plan'),
       },
       {
-        id: 'photo',
-        done: statusById.photo,
-        label: isFa ? 'اولین عکس پیشرفتت را بگیر' : 'Take your first progress photo',
-        onClick: () => nav('/progress-photos'),
+        id: 'supplements',
+        done: statusById.supplements,
+        label: isFa ? 'مکمل‌ها و داروهایت را ثبت کن' : 'Set up supplements and medications',
+        onClick: () => nav('/nutrition?tab=settings&section=medications'),
       },
     ]
   }, [S, isFa, nav, onLogWorkout])
@@ -78,22 +78,25 @@ export default function TodayOnboardingChecklistCard({ onLogWorkout }) {
       initial={reduceMotion ? false : { opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: reduceMotion ? 0 : 0.25 }}
-      className="card relative isolate mb-4 border border-black/[0.06] p-4 sm:p-5 dark:border-white/[0.08]"
+      className="card relative isolate mb-4 border border-blue-500/15 p-4 before:!hidden sm:p-5 dark:border-blue-400/15"
+      style={{
+        backgroundImage: 'linear-gradient(135deg, color-mix(in srgb, #3b82f6 8%, var(--surface)) 0%, var(--surface) 58%, color-mix(in srgb, #0ea5e9 5%, var(--surface)) 100%)',
+      }}
       dir={isFa ? 'rtl' : 'ltr'}
       aria-label={isFa ? 'شروع سریع و ثبت داده‌های اولیه' : 'Quick start checklist'}
     >
-      <header>
-        <h3 className="m-0 text-[15px] font-extrabold leading-snug text-[var(--label)] sm:text-base">
-          {isFa
-            ? 'این‌ها را پر کن تا بقیه صفحه خودش کامل شود'
-            : 'Fill these in and the rest of the page fills itself'}
-        </h3>
-        <p className="mt-1 text-xs leading-relaxed text-[var(--label-2)]">
-          {isFa
-            ? 'هر عددی که اینجا می‌بینی از ثبت‌های خودت می‌آید. هیچ داده‌ای به جایی فرستاده نمی‌شود.'
-            : 'Every number here comes from what you log. Nothing is sent anywhere.'}
-        </p>
-      </header>
+      <CardHeader
+        title={isFa
+          ? 'این‌ها را پر کن تا بقیه صفحه خودش کامل شود'
+          : 'Fill these in and the rest of the page fills itself'}
+        subtitle={isFa
+          ? 'هر عددی که اینجا می‌بینی از ثبت‌های خودت می‌آید. هیچ داده‌ای به جایی فرستاده نمی‌شود.'
+          : 'Every number here comes from what you log. Nothing is sent anywhere.'}
+        showSubtitle
+        icon="clipboard"
+        tone="blue"
+        className="!mb-0"
+      />
 
       <ul className="m-0 mt-3.5 flex list-none flex-col gap-0.5 p-0">
         {items.map(item => (

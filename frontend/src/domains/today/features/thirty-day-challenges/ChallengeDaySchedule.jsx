@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useRef } from 'react'
 import Icon from '@shared/ui/Icon.jsx'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 
-export default function ChallengeDaySchedule({ plan, selectedDay, handleDaySelect, durationDays = 30, restDays = null }) {
+export default function ChallengeDaySchedule({ plan, selectedDay, handleDaySelect, durationDays = 30, restDays = null, completedDays = [] }) {
   const itemRefs = useRef({})
   const week = Math.ceil(selectedDay / 7)
   const totalDays = Math.min(120, Math.max(1, Number(durationDays) || 30))
@@ -11,19 +11,22 @@ export default function ChallengeDaySchedule({ plan, selectedDay, handleDaySelec
   // Keep the active day in view when the plan opens or the day changes.
   useEffect(() => {
     const node = itemRefs.current[selectedDay]
-    if (node && typeof node.scrollIntoView === 'function') {
-      node.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' })
+    const container = node?.parentElement
+    if (node && container && typeof container.scrollBy === 'function') {
+      const item = node.getBoundingClientRect()
+      const viewport = container.getBoundingClientRect()
+      container.scrollBy({ left: item.left + item.width / 2 - (viewport.left + viewport.width / 2), behavior: 'smooth' })
     }
   }, [selectedDay])
 
   return (
-    <section className="mb-4">
+    <section className="mb-6">
       <div className="mb-2 flex items-center justify-between gap-2 px-1">
-        <h2 className="m-0 text-[11px] font-black text-[var(--label-2)]">برنامه {toPersianDigits(totalDays)} روزه</h2>
+        <h2 className="m-0 text-[13px] font-black text-[var(--label)]">برنامه {toPersianDigits(totalDays)} روزه</h2>
         <span
           className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2 py-0.5 text-[10.5px] font-black ${
             plan.isRestDay
-              ? 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-400'
+              ? 'bg-[var(--surface-2)] text-[var(--label-2)]'
               : 'bg-[var(--surface-2)] text-[var(--label-2)]'
           }`}
         >
@@ -45,6 +48,7 @@ export default function ChallengeDaySchedule({ plan, selectedDay, handleDaySelec
         {days.map(d => {
           const isRest = restDays ? restDays.has(d) : d % 7 === 0
           const isCurrent = d === selectedDay
+          const completed = completedDays.includes(d)
           return (
             <button
               key={d}
@@ -54,17 +58,19 @@ export default function ChallengeDaySchedule({ plan, selectedDay, handleDaySelec
               type="button"
               onClick={() => handleDaySelect(d)}
               aria-current={isCurrent ? 'true' : undefined}
-              aria-label={`روز ${toPersianDigits(d)}${isRest ? ' ریکاوری' : ''}`}
-              className={`flex h-10 w-10 shrink-0 snap-center cursor-pointer flex-col items-center justify-center rounded-2xl border text-[12px] font-black transition-all ${
-                isCurrent
-                  ? 'border-transparent bg-[var(--accent)] text-[var(--on-acc)] shadow-md'
+              aria-label={`روز ${toPersianDigits(d)}${completed ? ' تکمیل‌شده' : isRest ? ' ریکاوری' : ''}`}
+              className={`flex h-12 w-12 shrink-0 snap-center cursor-pointer flex-col items-center justify-center rounded-2xl border pt-1 text-[12px] font-black transition-all ${
+                completed
+                  ? 'border-emerald-600 bg-emerald-600 text-white'
+                  : isCurrent
+                  ? 'border-transparent bg-black text-white dark:bg-white dark:text-black'
                   : isRest
                     ? 'border-[var(--border)] bg-[var(--surface-2)] text-[var(--label-3)]'
                     : 'border-[var(--border)] bg-[var(--surface)] text-[var(--label-2)] hover:text-[var(--label)]'
               }`}
             >
-              <span className="leading-none">{toPersianDigits(d)}</span>
-              {isRest && <Icon name="moon" style={{ fontSize: 8 }} className="mt-0.5" />}
+              {completed ? <Icon name="check" aria-hidden="true" style={{ width: 20, height: 20 }} /> : <span className="leading-none">{toPersianDigits(d)}</span>}
+              {!completed && isRest && <Icon name="moon" style={{ fontSize: 8 }} className="mt-0.5" />}
             </button>
           )
         })}

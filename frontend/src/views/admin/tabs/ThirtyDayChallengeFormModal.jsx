@@ -113,7 +113,7 @@ export function ThirtyDayChallengeFormModal({ challenge, onClose, onSaved }) {
     sessionMinutes: Number(form.sessionMinutes) || 35,
     participantsCount: Math.max(0, Math.round(Number(form.participantsCount) || 0)),
     equipment: form.equipment,
-    image: form.image || 'https://images.unsplash.com/photo-1517838277536-f5f99be501cd?auto=format&fit=crop&w=800&q=80',
+    image: form.image,
     gif: form.gif,
     videoUrl: form.videoUrl.trim(),
     price: Math.max(0, Math.round(Number(form.price) || 0)),
@@ -130,10 +130,6 @@ export function ThirtyDayChallengeFormModal({ challenge, onClose, onSaved }) {
     e.preventDefault()
     if (!form.title.trim()) {
       toast('لطفاً عنوان چالش را وارد کنید')
-      return
-    }
-    if (!form.image.trim()) {
-      toast('آدرس تصویر کاور چالش الزامی است')
       return
     }
 
@@ -507,7 +503,7 @@ export function ThirtyDayChallengeFormModal({ challenge, onClose, onSaved }) {
           </div>
 
           <div>
-            <label className="adm-field-label">آدرس تصویر کاور *</label>
+            <label className="adm-field-label">آدرس تصویر کاور (اختیاری)</label>
             <input
               type="url"
               dir="ltr"
@@ -515,7 +511,6 @@ export function ThirtyDayChallengeFormModal({ challenge, onClose, onSaved }) {
               value={form.image}
               onChange={e => set('image', e.target.value)}
               style={{ ...inputStyle, fontFamily: 'monospace', fontSize: 12 }}
-              required
             />
           </div>
 

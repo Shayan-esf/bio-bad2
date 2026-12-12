@@ -7,6 +7,7 @@ import { MUSCLE_NAME } from '../../../exercises/lib/muscles.js'
 import { bestSetFor } from '../../../exercises/lib/exercise-history.js'
 import { RTL_LETTER } from '../../lib/workout-set-ops.js'
 import { isWarmupRow } from '../../lib/workout-model.js'
+import { dismissGuidance } from '../../lib/progression/dismiss-guidance.js'
 import { isPerSide, setLabel, setsRepsOf, setSpanAt } from '../../lib/history/history.js'
 import { isPyramid, pyramidLabel } from '../../lib/progression/pyramid.js'
 import { speedUnitOf } from '../../lib/progression/speed.js'
@@ -140,14 +141,13 @@ export function guidanceRow(ctx) {
   const { guidance, plan, entry, entryIdx, onProgressionSettings, update } = ctx
   return guidance && onProgressionSettings && !entry.hideGuide && <div className="row progline-row">
     <button type="button" className={'progline' + (plan.kind === 'deload' ? ' warn' : '')}
-      aria-label={t('Open exercise settings')} onClick={onProgressionSettings}>
-      <Icon name={plan.kind === 'up' ? 'arrowUp' : plan.kind === 'deload' ? 'arrowDown' : 'lightbulb'} />
-      <span><strong>{t(guidance.policyLabel)}</strong> · {t(...guidance.why)}</span>
+      aria-label={`${t(guidance.policyLabel)}. ${t(...guidance.why)}. ${t('Open exercise settings')}`} onClick={onProgressionSettings}>
+      <span className="progline-copy"><strong>{t(guidance.policyLabel)}</strong><span>{t(...guidance.why)}</span></span>
     </button>
     {/* Quiet for this session only: the line stays on the exercise's own settings sheet, and a
         new session brings it back — the flag sits on the live entry, which finishing drops. */}
     <button type="button" className="iconbtn progline-x" aria-label={t('Dismiss')} title={t('Dismiss')} data-swipe-ignore
-      onClick={() => update(s => { s.active.entries[entryIdx].hideGuide = true })}><Icon name="xmark" /></button>
+      onClick={() => update(s => { dismissGuidance(s, s.active.entries[entryIdx]) })}><Icon name="xmark" /></button>
   </div>
 }
 

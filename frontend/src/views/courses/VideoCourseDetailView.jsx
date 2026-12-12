@@ -2,7 +2,7 @@ import { Link, useParams } from 'react-router-dom'
 import Icon from '@shared/ui/Icon.jsx'
 import { useVideoCourse, VideoCourseDetail } from '@domains/video-courses/index.js'
 
-import { sampleVideoCourses } from '@domains/video-courses/lib/sample-courses.js'
+import { upcomingVideoCourses } from '@domains/video-courses/lib/upcoming-courses.js'
 
 function BackLink() {
   return (
@@ -18,8 +18,8 @@ function BackLink() {
 
 export default function VideoCourseDetailView() {
   const { id } = useParams()
-  const sample = sampleVideoCourses.find(course => course.id === id)
-  if (sample) return <VideoCourseDetail key={id} course={sample} />
+  const upcoming = upcomingVideoCourses.find(course => course.id === id)
+  if (upcoming) return <VideoCourseDetail key={id} course={upcoming} />
   return <RemoteCourseDetail key={id} id={id} />
 }
 

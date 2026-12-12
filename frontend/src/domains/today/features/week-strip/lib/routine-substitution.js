@@ -3,6 +3,7 @@ import { isoOf, DAYS, startOfWeek, weekStartOf, SATURDAY } from '@shared/lib/i18
 import { effectiveRoutines, effectiveRoutineIds, workoutDay } from '@domains/workout/lib/history/history.js'
 import { pinState, queueOf } from '@domains/sync/lib/queue.js'
 import { scheduleModeOf, rotationIds } from '@domains/workout/lib/rotation.js'
+import { isWeeklyPlanWorkout } from '@domains/workout/lib/independent-program.js'
 
 function normalizeText(str) {
   if (!str || typeof str !== 'string') return ''
@@ -16,7 +17,7 @@ function normalizeText(str) {
 }
 
 export function workoutMatchesRoutine(w, pr) {
-  if (!w || !pr) return false
+  if (!isWeeklyPlanWorkout(w) || !pr) return false
   const rids = Array.isArray(w.routineIds) ? w.routineIds : (w.routineId ? [w.routineId] : [])
   if (rids.includes(pr.id)) return true
   const entryRids = (w.entries || []).map(e => e.rid).filter(Boolean)

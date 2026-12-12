@@ -228,3 +228,78 @@ export function buildPresenterState(currentS = null) {
   S._ts = Date.now()
   return S
 }
+
+// A clean first-run profile for product walkthroughs: defaults only, with no sample history
+// or prefilled logs. Keep the device's appearance preferences just like the sample presenter.
+export function buildEmptyPresenterState(currentS = null) {
+  const S = freshState()
+  S.lang = 'fa'
+  S.langAuto = false
+  S.theme = currentS?.theme || 'light'
+  S.themePack = resolveThemePackId(currentS) || DEFAULT_THEME_PACK
+  S.accent = currentS?.accent || 'lime'
+  if (currentS?.accentCustom) S.accentCustom = currentS.accentCustom
+  S.connStatus = false
+  S.connLocal = false
+  S.checkIn = false
+  // Keep the walkthrough visibly identical to a brand-new account, even if a future
+  // default in DEF adds sample entries to one of these collections.
+  S.bodyweight = []
+  S.measurements = []
+  S.workouts = []
+  S.routines = []
+  S.week = {}
+  S.dayPlan = {}
+  S.readiness = {}
+  S.sleep = {}
+  S.hydration = {}
+  S.calories = { ...(S.calories || {}), days: {} }
+  S.nutrition = { ...(S.nutrition || {}), logs: {} }
+  S.caffeine = { ...(S.caffeine || {}), logs: {} }
+  S.measurementEnabled = null
+  S.customMeasurements = []
+  S.customEx = []
+  S.active = null
+  S.queue = null
+  S.rotation = null
+  S.scheduleMode = null
+  S.dayNotes = {}
+  S.exNotes = {}
+  S.exWeights = {}
+  S.favEx = []
+  S.temptations = { logs: [] }
+  S.gymCards = []
+  S.gymMembership = null
+  S.dietPlan = null
+  S.challengeRuns = []
+  S.trackedProgram = null
+  S.guidedProgress = {}
+  S.coachExercises = []
+  S.dedicatedCoachId = null
+  S.coachId = null
+  S.coach = null
+  S.addons = {}
+  S.trainer = {
+    ...(S.trainer || {}),
+    classes: [],
+    trainees: [],
+    attendance: {},
+    templates: [],
+    exerciseAliases: {},
+  }
+  S.profile = {
+    ...(S.profile || {}),
+    fullName: 'کاربر اولیه',
+    firstName: '',
+    lastName: '',
+    gender: '',
+    heightCm: null,
+    weightKg: null,
+    targetWeightKg: null,
+    waistCm: null,
+    deepProfileDone: false,
+    fullAnalysisDone: false,
+  }
+  S._ts = Date.now()
+  return S
+}

@@ -12,6 +12,20 @@ const SLOT_CONFIG = {
   snack: { tone: 'peach', icon: 'cookie' },
 }
 
+// Colors describe the dominant macronutrient, not whether a food is healthy.
+function getFoodTone(item) {
+  const macros = [
+    { value: Number(item.protein) * 4, label: 'پروتئین غالب', classes: 'bg-emerald-500/[0.04] dark:bg-emerald-500/[0.07] border-emerald-500/25' },
+    { value: Number(item.carbs) * 4, label: 'کربوهیدرات غالب', classes: 'bg-yellow-500/[0.04] dark:bg-yellow-500/[0.07] border-yellow-500/25' },
+    { value: Number(item.fat) * 9, label: 'چربی غالب', classes: 'bg-orange-500/[0.04] dark:bg-orange-500/[0.07] border-orange-500/25' },
+  ].map(macro => ({ ...macro, value: Number.isFinite(macro.value) ? Math.max(0, macro.value) : 0 }))
+  const total = macros.reduce((sum, macro) => sum + macro.value, 0)
+  if (!total) return { label: 'اطلاعات درشت‌مغذی کافی نیست', classes: 'bg-[var(--surface-2)] border-black/5 dark:border-white/5' }
+  const dominant = macros.reduce((best, macro) => macro.value > best.value ? macro : best)
+  if (dominant.value / total < 0.5) return { label: 'ترکیب متعادل درشت‌مغذی‌ها', classes: 'bg-blue-500/[0.04] dark:bg-blue-500/[0.07] border-blue-500/25' }
+  return dominant
+}
+
 export default function CaloriesLogSection({
   dayLogs = {},
   targetKcal = 2000,
@@ -147,6 +161,7 @@ export default function CaloriesLogSection({
                         {items.map(item => {
                           const unitObj = FOOD_UNITS[item.unit] || FOOD_UNITS.grams
                           const isConsumed = item.consumed !== false
+                          const foodTone = getFoodTone(item)
                           const unitLabel = unitObj.labelFa || item.unitFa || 'واحد'
                           const isGramsUnit = item.unit === 'grams' || unitLabel === 'گرم'
                           const portionText = isGramsUnit
@@ -156,20 +171,13 @@ export default function CaloriesLogSection({
                           return (
                             <div
                               key={item.id}
-                              className={`rounded-2xl transition-all border overflow-hidden ${
-                                isConsumed
-                                  ? 'bg-[var(--surface-2)] border-black/5 dark:border-white/5'
-                                  : 'bg-amber-500/[0.04] dark:bg-amber-500/[0.07] border-dashed border-amber-500/30'
-                              }`}
+                              className={`rounded-2xl transition-all border overflow-hidden ${foodTone.classes} ${isConsumed ? '' : 'border-dashed'}`}
+                              title={foodTone.label}
                             >
-                              {/* Main row: emoji + name + calories */}
+                              {/* Main row: name + calories */}
                               <div className="flex items-center gap-2.5 p-3 pb-2">
-                                <span className="w-9 h-9 rounded-xl bg-[var(--surface)] border border-black/5 dark:border-white/5 flex items-center justify-center text-xl select-none shrink-0">
-                                  {item.icon || '🍲'}
-                                </span>
-
                                 <div className="min-w-0 flex-1">
-                                  <div className="text-[13px] font-black leading-snug text-[var(--label)] break-words">
+                                  <div className="text-[15px] font-semibold leading-snug text-[var(--label)] break-words">
                                     {item.nameFa || item.name}
                                   </div>
                                 </div>

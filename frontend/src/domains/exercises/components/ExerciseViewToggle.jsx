@@ -8,7 +8,7 @@ export default function ExerciseViewToggle({ className = '' }) {
   return (
     <button
       type="button"
-      className={`iconbtn ${cards ? 'on' : ''} ${className}`}
+      className={`iconbtn ex-view-btn ${cards ? 'on' : ''} ${className}`}
       aria-label={t('Cards')}
       aria-pressed={cards}
       onClick={() => update(s => { s.exerciseView = cards ? 'list' : 'cards' })}

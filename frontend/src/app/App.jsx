@@ -240,10 +240,12 @@ function Shell() {
   const introPending = !!user && isAppIntroPending(user.id)
   // Video course detail: immersive page with its own fixed StartBar, so the bottom tab bar is hidden.
   const isVideoCourseDetail = loc.pathname.startsWith('/video-courses/') && loc.pathname !== '/video-courses'
+  const isArticleDetail = loc.pathname.startsWith('/articles/') && loc.pathname !== '/articles'
+  const isGuidedProgramDetail = /^\/(pain-relief|home-programs)\/[^/]+\/?$/.test(loc.pathname)
 
   useEffect(() => {
-    document.body.classList.toggle('no-tabbar', inWorkout || isCompanionOnboarding || isPanel || isVideoCourseDetail || isIntroView)
-    document.body.classList.toggle('hide-tabbar', inWorkout || isCompanionOnboarding || isPanel || isIntroView)
+    document.body.classList.toggle('no-tabbar', inWorkout || isCompanionOnboarding || isPanel || isVideoCourseDetail || isArticleDetail || isGuidedProgramDetail || isIntroView)
+    document.body.classList.toggle('hide-tabbar', inWorkout || isCompanionOnboarding || isPanel || isGuidedProgramDetail || isIntroView)
     // The tour is the one page that grows past the phone column on a desktop canvas
     // (app/styles/index.css). Scoped to the body so the rule cannot leak to other pages.
     document.body.classList.toggle('is-intro-route', isIntroView)
@@ -252,7 +254,7 @@ function Shell() {
       document.body.classList.remove('hide-tabbar')
       document.body.classList.remove('is-intro-route')
     }
-  }, [inWorkout, isCompanionOnboarding, isPanel, isVideoCourseDetail, isIntroView])
+  }, [inWorkout, isCompanionOnboarding, isPanel, isVideoCourseDetail, isArticleDetail, isGuidedProgramDetail, isIntroView])
 
   useEffect(() => {
     document.body.classList.toggle('is-admin-route', isAdmin)
@@ -319,7 +321,7 @@ function Shell() {
   }, [])
 
   const authed = user || isGuest
-  const noTabs = inWorkout || isPanel || needsMobileOnboarding || isCompanionOnboarding || isVideoCourseDetail || isIntroView || isAssistantRoute
+  const noTabs = inWorkout || isPanel || needsMobileOnboarding || isCompanionOnboarding || isVideoCourseDetail || isArticleDetail || isGuidedProgramDetail || isIntroView || isAssistantRoute
 
   if (banInfo?.isBanned) {
     return (

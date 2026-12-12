@@ -40,7 +40,7 @@
   );
 }
 
-/* Zoomed anatomical focus on 1 or 2 target muscle regions (left in RTL, right in LTR) */
+/* Zoomed region figures covering top impacted regions (left in RTL, right in LTR) */
 .workout-hero-anatomy {
   position: absolute;
   inset-block-start: 18px;
@@ -57,8 +57,8 @@
 }
 
 .workout-hero-anatomy.is-dual {
-  width: 108px;
-  height: 78px;
+  width: 112px;
+  height: 82px;
 }
 
 @media (min-width: 640px) {
@@ -74,8 +74,8 @@
   }
 
   .workout-hero-anatomy.is-dual {
-    width: 120px;
-    height: 86px;
+    width: 124px;
+    height: 90px;
   }
 }
 

@@ -24,6 +24,12 @@ import {
   canReadHealthProvider,
   HEALTH_PROVIDERS,
 } from '@domains/health/platform/health-provider.js'
+import {
+  getPhoneActivityStatus,
+  readPhoneTodaySteps,
+  requestPhoneActivityPermission,
+  subscribePhoneSteps,
+} from '@domains/health/platform/phone-activity.js'
 
 // Sub-components & Features
 import HealthSyncBanner from '@domains/health/components/HealthSyncBanner.jsx'
@@ -50,6 +56,7 @@ export default function HealthView() {
   const S = useStore(s => s.S)
   const user = useStore(s => s.user)
   const presenterMode = useStore(s => s.presenterMode)
+  const presenterModeKind = useStore(s => s.presenterModeKind)
   const update = useStore(s => s.update)
   const toast = useUI(s => s.toast)
   const isFa = baseLang(getLang()) === 'fa'
@@ -113,6 +120,58 @@ export default function HealthView() {
   const [readHistory, setReadHistory] = useState([])
   const [latestPeriod, setLatestPeriod] = useState(null)
   const [refreshCount, setRefreshCount] = useState(0)
+  const [phoneStatus, setPhoneStatus] = useState(null)
+  const [phoneSteps, setPhoneSteps] = useState(null)
+  const [liveCadenceSpm, setLiveCadenceSpm] = useState(0)
+  const cadenceTimerRef = useRef(null)
+
+  useEffect(() => {
+    if (!MOBILE) return
+    let mounted = true
+    getPhoneActivityStatus().then(async (st) => {
+      if (!mounted) return
+      setPhoneStatus(st)
+      if (st?.available) {
+        const res = await readPhoneTodaySteps().catch(() => null)
+        if (mounted && res?.available) setPhoneSteps(res)
+      }
+    }).catch(() => {})
+    return () => { mounted = false }
+  }, [refreshCount])
+
+  useEffect(() => {
+    if (!MOBILE || !phoneStatus?.available) return
+    return subscribePhoneSteps(({ steps, cadenceSpm }) => {
+      setPhoneSteps(prev => ({
+        ...(prev || {}),
+        available: true,
+        source: 'phone_sensor',
+        steps: steps != null ? Number(steps) : (prev?.steps ?? 0),
+      }))
+      if (cadenceSpm > 0) {
+        setLiveCadenceSpm(cadenceSpm)
+        if (cadenceTimerRef.current) clearTimeout(cadenceTimerRef.current)
+        cadenceTimerRef.current = setTimeout(() => setLiveCadenceSpm(0), 6000)
+      }
+    })
+  }, [phoneStatus?.available])
+
+  useEffect(() => () => {
+    if (cadenceTimerRef.current) clearTimeout(cadenceTimerRef.current)
+  }, [])
+
+  const handleRequestPhonePermission = async () => {
+    const res = await requestPhoneActivityPermission()
+    const nextStatus = await getPhoneActivityStatus().catch(() => null)
+    if (nextStatus) setPhoneStatus(nextStatus)
+    if (res?.granted) {
+      const stepsRes = await readPhoneTodaySteps().catch(() => null)
+      if (stepsRes?.available) setPhoneSteps(stepsRes)
+      toast(isFa ? 'دسترسی فعالیت بدنی فعال شد' : 'Physical activity permission granted')
+    } else if (res?.permissionState === 'denied') {
+      toast(isFa ? 'دسترسی فعالیت بدنی رد شد؛ از تنظیمات گوشی فعال کنید' : 'Physical activity permission denied')
+    }
+  }
 
   useEffect(() => {
     const refreshOnReturn = () => {
@@ -196,6 +255,7 @@ export default function HealthView() {
   const liveTelemetry = resolveHealthTelemetry({
     vitals,
     aggregates: vitals?.aggs,
+    phoneActivity: phoneSteps,
     S,
     deviceOnly: true,
     isConnected,
@@ -204,9 +264,9 @@ export default function HealthView() {
     healthConfig: { ...healthConfig, at: readHistory[0]?.timestamp ?? 0 },
   })
 
-  // Simulated telemetry in Presenter Mode (always rich sample) or Dev Mode (Localhost / Admin)
+  // Simulated telemetry in Presenter Mode ('sample' or 'empty') or Dev Mode (Localhost / Admin)
   const telemetry = presenterMode
-    ? resolveDevHealthTelemetry('sample', liveTelemetry)
+    ? resolveDevHealthTelemetry(presenterModeKind === 'empty' ? 'empty' : 'sample', liveTelemetry)
     : (!MOBILE && isDevAdmin && devMode !== 'live'
       ? resolveDevHealthTelemetry(devMode, liveTelemetry)
       : liveTelemetry)
@@ -345,6 +405,10 @@ export default function HealthView() {
             distanceMeters={telemetry.steps.distanceMeters}
             activeMinutes={telemetry.steps.activeMinutes}
             hasData={telemetry.steps.hasData}
+            source={telemetry.steps.source}
+            liveCadenceSpm={liveCadenceSpm}
+            phoneStatus={phoneStatus}
+            onRequestPhonePermission={handleRequestPhonePermission}
             onClick={() =>
               handleCardClick({
                 route: '/steps',

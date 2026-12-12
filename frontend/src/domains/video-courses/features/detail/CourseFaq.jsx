@@ -9,36 +9,38 @@ export default function CourseFaq({ faqs = [] }) {
   if (faqs.length === 0) return null
 
   return (
-    <section
-      id="course-faq"
-      className="rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-4 shadow-[0_4px_20px_-2px_rgba(0,0,0,0.04),0_2px_6px_-1px_rgba(0,0,0,0.02)]"
-    >
+    <section id="course-faq" className="border-t border-[var(--border)] pt-6">
       <CardHeader
         title="سوالات متداول"
         icon="chat"
         tone="blue"
+        size="sm"
         showOpen={false}
       />
 
-      <div className="space-y-2.5">
+      <div className="divide-y divide-[var(--border)]">
         {faqs.map((faq, index) => {
           const open = openIndex === index
           return (
             <div
               key={index}
-              className="overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface-2)]"
+              className="overflow-hidden first:pt-0 last:pb-0"
             >
               <button
                 type="button"
                 onClick={() => setOpenIndex(open ? -1 : index)}
                 aria-expanded={open}
-                className="flex min-h-[48px] w-full items-center gap-3 px-3.5 py-3 text-start"
+                className="flex min-h-[48px] w-full cursor-pointer items-center gap-3 py-3 text-start transition-colors hover:text-[var(--brand-blue)]"
               >
-                <span className="min-w-0 flex-1 text-[13px] font-extrabold leading-relaxed text-[var(--label)]">
+                <span className="min-w-0 flex-1 text-[13.5px] font-extrabold leading-relaxed text-[var(--label)]">
                   {faq.q}
                 </span>
-                <span className="grid h-7 w-7 shrink-0 place-items-center rounded-xl bg-[var(--surface)] text-[var(--label-2)]">
-                  <Icon name={open ? 'minus' : 'plus'} size={13} />
+                <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full text-[var(--label-2)] transition-transform duration-200">
+                  <Icon
+                    name="chevronDown"
+                    size={14}
+                    className={`transition-transform duration-200 ${open ? 'rotate-180' : ''}`}
+                  />
                 </span>
               </button>
 
@@ -51,7 +53,7 @@ export default function CourseFaq({ faqs = [] }) {
                     transition={{ duration: reduce ? 0 : 0.2, ease: [0.32, 0.72, 0, 1] }}
                     className="overflow-hidden"
                   >
-                    <p className="m-0 border-t border-[var(--border)] bg-[var(--surface)]/70 px-3.5 py-3 text-[12.5px] font-medium leading-7 text-[var(--label-2)] [text-wrap:pretty]">
+                    <p className="m-0 pb-3.5 text-[12.5px] font-medium leading-[1.8] text-[var(--label-2)] [text-wrap:pretty]">
                       {faq.a}
                     </p>
                   </motion.div>

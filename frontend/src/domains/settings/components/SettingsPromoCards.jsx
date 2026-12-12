@@ -316,17 +316,6 @@ export function SettingsTraineesCard({ canSeeCoachCard, ghostCoach, user, profil
                     ? (lang === 'fa' ? `پنل مربیگری (${ghostCoach.name})` : `Coach Portal (${ghostCoach.name})`)
                     : (lang === 'fa' ? 'پنل مربی و مدیریت شاگردان' : 'Coach & Trainee Portal')}
                 </span>
-                {ghostCoach ? (
-                  <span className="text-[10px] font-black px-2.5 py-0.5 rounded-full bg-purple-500/20 text-purple-900 dark:text-purple-200 shrink-0 border border-purple-500/30">
-                    {lang === 'fa' ? 'حالت گوست فعال' : 'Ghost Mode'}
-                  </span>
-                ) : (
-                  <span className="text-[10px] font-black px-2.5 py-0.5 rounded-full bg-[#059669]/15 text-[#059669] dark:text-emerald-300 shrink-0 border border-[#059669]/20 dark:border-emerald-400/25">
-                    {lang === 'fa'
-                      ? (user?.admin ? 'دسترسی ادمین' : `${toPersianDigits(profile.coachActiveTrainees || 12)} شاگرد فعال`)
-                      : (user?.admin ? 'Admin Access' : '12 active trainees')}
-                  </span>
-                )}
               </div>
               <div className="text-[11.5px] text-[var(--label-2)] truncate mt-0.5 font-medium">
                 {ghostCoach
@@ -343,6 +332,17 @@ export function SettingsTraineesCard({ canSeeCoachCard, ghostCoach, user, profil
 
         <div className="mt-3.5 pt-3 border-t border-black/5 dark:border-white/10 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
           <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5 text-[11px] font-bold">
+            {ghostCoach ? (
+              <span className="text-[10px] font-black px-2.5 py-0.5 rounded-full bg-purple-500/20 text-purple-900 dark:text-purple-200 shrink-0 border border-purple-500/30">
+                {lang === 'fa' ? 'حالت گوست فعال' : 'Ghost Mode'}
+              </span>
+            ) : (
+              <span className="text-[10px] font-black px-2.5 py-0.5 rounded-full bg-[#059669]/15 text-[#059669] dark:text-emerald-300 shrink-0 border border-[#059669]/20 dark:border-emerald-400/25">
+                {lang === 'fa'
+                  ? (user?.admin ? 'دسترسی ادمین' : `${toPersianDigits(profile.coachActiveTrainees || 12)} شاگرد فعال`)
+                  : (user?.admin ? 'Admin Access' : '12 active trainees')}
+              </span>
+            )}
             <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-white/80 dark:bg-black/30 backdrop-blur-sm text-[#059669] dark:text-emerald-300 border border-[#059669]/20 dark:border-emerald-400/25 shrink-0 shadow-2xs">
               <Icon name="personCircle" style={{ fontSize: 11 }} />
               <span>{lang === 'fa' ? 'شاگردان' : 'Trainees'}</span>
@@ -350,10 +350,6 @@ export function SettingsTraineesCard({ canSeeCoachCard, ghostCoach, user, profil
             <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-white/80 dark:bg-black/30 backdrop-blur-sm text-[#0284C7] dark:text-sky-300 border border-[#0284C7]/20 dark:border-sky-400/25 shrink-0 shadow-2xs">
               <Icon name="calendar" style={{ fontSize: 11 }} />
               <span>{lang === 'fa' ? 'سانس‌ها' : 'Classes'}</span>
-            </span>
-            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-white/80 dark:bg-black/30 backdrop-blur-sm text-[#6366F1] dark:text-indigo-300 border border-[#6366F1]/20 dark:border-indigo-400/25 shrink-0 shadow-2xs">
-              <Icon name="dumbbell" style={{ fontSize: 11 }} />
-              <span>{lang === 'fa' ? 'برنامه شخصی' : 'Plans'}</span>
             </span>
           </div>
 

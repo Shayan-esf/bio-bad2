@@ -1,6 +1,5 @@
 import { useNavigate } from 'react-router-dom'
 import Icon from '@shared/ui/Icon.jsx'
-import CoachWhistle3dSvg from '@shared/ui/CoachWhistle3dSvg.jsx'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import { useCoachPanelSummary } from './useCoachPanelSummary.js'
@@ -10,27 +9,18 @@ const ADMIN_PATH = '/admin?tab=coaches'
 
 const SKINS = {
   coach: {
-    shell: 'border-emerald-500/25 dark:border-emerald-400/20 bg-gradient-to-br from-emerald-500/15 via-teal-500/10 to-cyan-500/15 dark:from-emerald-500/12 dark:via-teal-500/8 dark:to-cyan-500/10',
-    glow: 'bg-emerald-400/30 dark:bg-emerald-500/20',
-    badge: 'border-emerald-500/25 bg-emerald-500/15 text-emerald-800 dark:text-emerald-200',
-    mark: 'border-emerald-500/20 bg-emerald-500/12 text-emerald-700 dark:text-emerald-300',
-    cta: 'from-emerald-500 via-teal-600 to-emerald-600 border-emerald-400/30 shadow-emerald-500/25',
+    tone: 'emerald',
+    icon: 'dumbbell',
     ring: 'focus-visible:ring-emerald-500/50',
   },
   ghost: {
-    shell: 'border-violet-500/25 dark:border-violet-400/20 bg-gradient-to-br from-indigo-500/15 via-violet-500/10 to-purple-500/15 dark:from-indigo-500/12 dark:via-violet-500/8 dark:to-purple-500/10',
-    glow: 'bg-violet-400/30 dark:bg-violet-500/20',
-    badge: 'border-violet-500/25 bg-violet-500/15 text-violet-800 dark:text-violet-200',
-    mark: 'border-violet-500/20 bg-violet-500/12 text-violet-700 dark:text-violet-300',
-    cta: 'from-violet-600 via-indigo-600 to-purple-600 border-violet-400/30 shadow-violet-500/25',
+    tone: 'purple',
+    icon: 'personCircle',
     ring: 'focus-visible:ring-violet-500/50',
   },
   admin: {
-    shell: 'border-sky-500/25 dark:border-sky-400/20 bg-gradient-to-br from-sky-500/15 via-indigo-500/10 to-slate-500/15 dark:from-sky-500/12 dark:via-indigo-500/8 dark:to-slate-500/10',
-    glow: 'bg-sky-400/30 dark:bg-sky-500/20',
-    badge: 'border-sky-500/25 bg-sky-500/15 text-sky-800 dark:text-sky-200',
-    mark: 'border-sky-500/20 bg-sky-500/12 text-sky-700 dark:text-sky-300',
-    cta: 'from-sky-600 via-indigo-600 to-sky-700 border-sky-400/30 shadow-sky-500/25',
+    tone: 'blue',
+    icon: 'fingerprint',
     ring: 'focus-visible:ring-sky-500/50',
   },
 }
@@ -71,17 +61,17 @@ function alertReason(alert, isFa, num) {
 
 function Stat({ icon, value, label, tone, isFa, hot }) {
   return (
-    <span className="relative block min-w-0 rounded-2xl border border-black/5 bg-white/70 px-2 py-2 backdrop-blur-sm dark:border-white/10 dark:bg-black/25">
+    <span className="relative flex min-w-0 flex-col items-center justify-center gap-1 rounded-xl bg-black/[0.035] p-2.5 dark:bg-white/[0.06]">
       {hot && (
-        <span className="absolute end-1.5 top-1.5 h-1.5 w-1.5 rounded-full bg-amber-500 animate-pulse motion-reduce:animate-none" aria-hidden="true" />
+        <span className="absolute end-1.5 top-1.5 h-1.5 w-1.5 rounded-full bg-amber-500" aria-hidden="true" />
       )}
-      <span className={`flex items-center gap-1 ${tone}`}>
-        <Icon name={icon} size={12} className="shrink-0" />
-        <span className="text-[15px] font-black leading-none tabular-nums">
+      <span className={`flex items-center gap-1.5 ${tone}`}>
+        <Icon name={icon} size={14} className="shrink-0" />
+        <span className="text-[16px] font-extrabold leading-none tabular-nums">
           {isFa ? toPersianDigits(value) : value}
         </span>
       </span>
-      <span className="mt-1 block truncate text-[10px] font-bold text-[var(--label-3)]">{label}</span>
+      <span className="block max-w-full truncate text-[10px] font-bold text-[var(--label-2)]">{label}</span>
     </span>
   )
 }
@@ -133,16 +123,6 @@ export default function CoachPanelEntryCard({ className = '' }) {
       ? (isFa ? `پنل مربی · ${coachName}` : `Coach panel · ${coachName}`)
       : (isFa ? 'پنل مربی' : 'Coach panel')
 
-  const badge = isAdmin
-    ? (isFa ? 'دسترسی ادمین' : 'Admin access')
-    : mode === 'ghost'
-      ? (isFa ? 'حالت گوست' : 'Ghost mode')
-      : (isFa ? 'حساب مربی' : 'Coach account')
-
-  const subtitle = isAdmin
-    ? (isFa ? 'مدیریت مربیان · ورود به پنل هر مربی' : 'Manage coaches · open any panel')
-    : (isFa ? 'امروز چه کسی به تو نیاز دارد؟' : 'Who needs you today?')
-
   const rows = alerts.length > 0
     ? alerts
     : counts.activeTrainees === 0
@@ -151,8 +131,6 @@ export default function CoachPanelEntryCard({ className = '' }) {
 
   const shown = rows.slice(0, 2)
   const overflow = rows.length - shown.length
-  const hot = isAdmin ? pendingProfiles > 0 : counts.urgent > 0 || counts.pendingRequests > 0
-
   const ctaLabel = isAdmin
     ? (pendingProfiles > 0
       ? (isFa ? `بررسی ${num(pendingProfiles)} پروفایل منتظر` : `Review ${num(pendingProfiles)} waiting profiles`)
@@ -168,65 +146,41 @@ export default function CoachPanelEntryCard({ className = '' }) {
       type="button"
       onClick={() => nav(isAdmin ? ADMIN_PATH : PANEL_PATH)}
       aria-label={`${title} — ${ctaLabel}`}
-      className={`group relative mb-3.5 block w-full overflow-hidden rounded-3xl border p-3.5 text-start shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 sm:p-4 motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:active:scale-100 animate-[coachEntryIn_420ms_var(--ease)_both] motion-reduce:animate-none ${skin.shell} ${skin.ring} ${className}`}
+      data-tone={skin.tone}
+      className={`card ${skin.tone} group relative isolate mb-4 block w-full cursor-pointer overflow-hidden p-4 text-start transition-all hover:shadow-md active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 motion-reduce:transition-none motion-reduce:active:scale-100 ${skin.ring} ${className}`}
     >
-      <span className={`pointer-events-none absolute -top-16 -end-12 h-40 w-40 rounded-full blur-2xl ${skin.glow}`} aria-hidden="true" />
-      <span className="pointer-events-none absolute inset-y-0 left-0 w-1/3 bg-gradient-to-r from-transparent via-white/25 to-transparent animate-[coachEntrySheen_6s_ease-in-out_infinite] motion-reduce:hidden dark:via-white/10" aria-hidden="true" />
-
-      <span className="relative flex items-center gap-3">
-        {mode === 'coach' ? (
-          <CoachWhistle3dSvg size={46} className="transition-transform duration-300 group-hover:scale-105 group-hover:-rotate-6 motion-reduce:transition-none" />
-        ) : (
-          <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border ${skin.mark}`}>
-            <Icon name={mode === 'ghost' ? 'personCircle' : 'fingerprint'} size={22} />
+      <span className="card-header-core" data-tone={skin.tone}>
+        <span className="flex min-w-0 flex-1 items-center gap-2.5 text-start">
+          <span className="card-header-squircle" aria-hidden="true">
+            <Icon name={skin.icon} className="card-header-glyph" />
           </span>
-        )}
-
-        <span className="min-w-0 flex-1">
-          <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
-            <span className="truncate text-[16px] font-extrabold text-[var(--label)]">{title}</span>
-            <span className={`shrink-0 rounded-full border px-2 py-0.5 text-[9.5px] font-black ${skin.badge}`}>
-              {badge}
-            </span>
-          </span>
-          <span className="mt-1 flex items-center gap-1.5">
-            {hot && (
-              <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-amber-500 animate-pulse motion-reduce:animate-none" aria-hidden="true" />
-            )}
-            <span className="truncate text-[11.5px] font-bold text-[var(--label-2)]">
-              {subtitle}
-            </span>
-          </span>
+          <h3 className="card-header-title min-w-0 truncate">{title}</h3>
+        </span>
+        <span className="card-circle-open-btn card-header-open-btn" aria-hidden="true">
+          <Icon name={chevron} />
         </span>
       </span>
 
       {isAdmin ? (
-        <span className="relative mt-3 grid grid-cols-3 gap-1.5">
+        <span className="relative grid grid-cols-3 gap-2">
           <Stat icon="users" value={directory ? directory.coaches : '—'} label={isFa ? 'مربی' : 'Coaches'} tone="text-sky-700 dark:text-sky-300" isFa={isFa} />
           <Stat icon="hourglass" value={directory ? pendingProfiles : '—'} label={isFa ? 'منتظر تایید' : 'Pending'} tone="text-amber-700 dark:text-amber-300" isFa={isFa} hot={pendingProfiles > 0} />
           <Stat icon="checkCircle" value={directory ? directory.published : '—'} label={isFa ? 'فعال' : 'Live'} tone="text-emerald-700 dark:text-emerald-300" isFa={isFa} />
         </span>
       ) : (
         <>
-          <span className="relative mt-3 block rounded-2xl border border-black/5 bg-white/45 p-1.5 backdrop-blur-sm dark:border-white/10 dark:bg-black/20">
-            <span className="mb-1 flex items-center justify-between gap-2 px-1">
-              <span className="truncate text-[9.5px] font-black tracking-wide text-[var(--label-3)]">
-                {isFa ? 'مهم‌ترین‌های امروز' : 'Today’s priorities'}
+          <span className="relative mb-2 flex flex-col gap-1.5 rounded-2xl bg-emerald-500/[0.06] p-2 dark:bg-emerald-500/[0.08]">
+            {shown.map((alert, i) => (
+              <AlertRow key={alert.id} alert={alert} isFa={isFa} num={num} index={i} />
+            ))}
+            {overflow > 0 && (
+              <span className="self-end text-[10px] font-bold text-[var(--label-3)]">
+                {isFa ? `+${num(overflow)} مورد دیگر` : `+${overflow} more`}
               </span>
-              {overflow > 0 && (
-                <span className="shrink-0 rounded-full border border-black/10 bg-white/70 px-1.5 py-px text-[9px] font-black text-[var(--label-2)] dark:border-white/15 dark:bg-black/30">
-                  {isFa ? `+${num(overflow)} مورد دیگر` : `+${overflow} more`}
-                </span>
-              )}
-            </span>
-            <span className="flex flex-col gap-1">
-              {shown.map((alert, i) => (
-                <AlertRow key={alert.id} alert={alert} isFa={isFa} num={num} index={i} />
-              ))}
-            </span>
+            )}
           </span>
 
-          <span className="relative mt-2.5 grid grid-cols-4 gap-1.5">
+          <span className="relative grid grid-cols-4 gap-1.5">
             <Stat icon="users" value={counts.activeTrainees} label={isFa ? 'شاگرد' : 'Trainees'} tone="text-emerald-700 dark:text-emerald-300" isFa={isFa} />
             <Stat icon="bell" value={counts.pendingRequests} label={isFa ? 'درخواست' : 'Requests'} tone="text-sky-700 dark:text-sky-300" isFa={isFa} hot={counts.pendingRequests > 0} />
             <Stat icon="bolt" value={counts.urgent} label={isFa ? 'اقدام فوری' : 'Urgent'} tone="text-amber-700 dark:text-amber-300" isFa={isFa} hot={counts.urgent > 0} />
@@ -235,18 +189,6 @@ export default function CoachPanelEntryCard({ className = '' }) {
         </>
       )}
 
-      <span className={`relative mt-3 flex w-full items-center justify-center gap-1.5 rounded-2xl border bg-gradient-to-r px-4 py-2.5 text-[12.5px] font-black text-white shadow-md transition-transform duration-300 group-hover:scale-[1.01] motion-reduce:transition-none ${skin.cta} ${hot ? 'animate-[coachCtaGlow_2.6s_ease-in-out_infinite] motion-reduce:animate-none' : ''}`}>
-        <span className="truncate">{ctaLabel}</span>
-        <Icon name={chevron} size={13} className="shrink-0 transition-transform duration-300 group-hover:-translate-x-0.5 rtl:group-hover:-translate-x-0.5 ltr:group-hover:translate-x-0.5 motion-reduce:transition-none" />
-      </span>
-
-      {!isAdmin && (
-        <span className="relative mt-2 block truncate text-center text-[10px] font-bold text-[var(--label-3)]">
-          {isFa
-            ? 'شاگردان · سانس‌ها · بانک برنامه و رژیم · چالش ۳۰ روزه · استودیو ویدیو'
-            : 'Trainees · Classes · Plan & diet banks · 30-day challenges · Video studio'}
-        </span>
-      )}
     </button>
   )
 }

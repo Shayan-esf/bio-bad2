@@ -1,0 +1,9 @@
+.exercise-difficulty { display: inline-flex; flex: 0 0 auto; min-width: 36px; flex-direction: column; align-items: center; gap: 3px; color: var(--label-2); font-size: 9px; font-weight: 700; line-height: 1.2; white-space: nowrap; }
+.exercise-difficulty-bars { display: flex; direction: ltr; align-items: end; gap: 2px; height: 16px; }
+.exercise-difficulty-bars > span { width: 4px; border-radius: 3px; background: var(--label-4, #d9d9d9); }
+.exercise-difficulty-bars > span:nth-child(1) { height: 8px; }
+.exercise-difficulty-bars > span:nth-child(2) { height: 12px; }
+.exercise-difficulty-bars > span:nth-child(3) { height: 16px; }
+.exercise-difficulty--1 .is-active { background: #20b88a; }
+.exercise-difficulty--2 .is-active { background: #f2c100; }
+.exercise-difficulty--3 .is-active { background: #ef6b45; }

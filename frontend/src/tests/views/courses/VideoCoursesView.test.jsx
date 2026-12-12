@@ -122,6 +122,10 @@ describe('VideoCoursesView', () => {
     state.courses = []
     await mount()
     expect(txt(host)).toContain('هنوز دوره‌ای منتشر نشده است.')
+    const upcoming = host.querySelector('section[aria-labelledby="upcoming-video-courses"]')
+    expect(upcoming.querySelectorAll('a')).toHaveLength(3)
+    expect(txt(upcoming)).toContain('به‌زودی فعال می‌شود')
+    expect(upcoming.querySelector('a').getAttribute('href')).toBe('/video-courses/biopad-strong-at-home')
   })
 
   it('shows the server error instead of an invented list', async () => {

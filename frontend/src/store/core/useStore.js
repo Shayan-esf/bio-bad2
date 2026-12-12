@@ -25,8 +25,8 @@ import { loadRemote, chooseLocal, forgetRemote, connect, normalizeServerUrl, ren
 import { loadCfAccess } from '@shared/api/cf-access.js'
 import { loadCoachDevice, saveCoachDevice, coachDeviceSettings } from '@domains/coaching/lib/coach/coach-device.js'
 import { sanitizeAccent } from '@app/lib/accent.js'
-import { PRESENTER_DEMO_USER } from '@app/lib/presenter.js'
-import { buildPresenterState } from '@app/lib/presenterSeed.js'
+import { EMPTY_FIRST_RUN_USER, PRESENTER_DEMO_USER } from '@app/lib/presenter.js'
+import { buildPresenterState, buildEmptyPresenterState } from '@app/lib/presenterSeed.js'
 import { ensureHydratedProfileOnImport } from '@shared/lib/profile/profile-model.js'
 import { createPersistence, readStoredSync, storedOwed } from './sync-marks.js'
 import {
@@ -339,7 +339,7 @@ export const useStore = create((set, get) => {
   // server is pushed on the same occasion. A phone that sat in a pocket all afternoon and a
   // desktop tab left open all week used to show, and then push, whatever they last had.
   const checkRev = async (force = false) => {
-    if (!get().user || !get().ready || document.visibilityState === 'hidden') return
+    if (!get().user || !get().ready || get().presenterMode || document.visibilityState === 'hidden') return
     if (!force && Date.now() - lastCheck < CHECK_MIN_MS) return
     lastCheck = Date.now()
     // A sign-in still deciding what becomes of this copy: no check of its own. One whose adoption
@@ -1098,20 +1098,28 @@ export const useStore = create((set, get) => {
     // Isolated Lite Presenter Mode: runs in-memory with best-case sample data and hides all
     // admin/dev UI without touching localStorage or syncing to the server.
     presenterMode: false,
-    enterPresenterMode() {
+    presenterModeKind: null,
+    enterPresenterMode(kind = 'sample') {
       if (get().presenterMode) return
       const curS = get().S
       const curUser = get().user
       presenterSnapshot = {
         S: clone(curS),
         user: curUser ? clone(curUser) : null,
+        isGhost: get().isGhost,
+        ghostAdmin: get().ghostAdmin,
+        ghostReason: get().ghostReason,
       }
-      const demoS = buildPresenterState(curS)
+      const demoS = kind === 'empty' ? buildEmptyPresenterState(curS) : buildPresenterState(curS)
       registerCustom(demoS.customEx || [])
       set({
         presenterMode: true,
+        presenterModeKind: kind === 'empty' ? 'empty' : 'sample',
         S: demoS,
-        user: { ...PRESENTER_DEMO_USER },
+        user: { ...(kind === 'empty' ? EMPTY_FIRST_RUN_USER : PRESENTER_DEMO_USER) },
+        isGhost: false,
+        ghostAdmin: null,
+        ghostReason: null,
       })
     },
     exitPresenterMode() {
@@ -1126,8 +1134,12 @@ export const useStore = create((set, get) => {
       registerCustom([...(restoredS.customEx || []), ...coachExs, ...assignedCoachExs])
       set({
         presenterMode: false,
+        presenterModeKind: null,
         S: restoredS,
         user: snap ? snap.user : null,
+        isGhost: snap ? !!snap.isGhost : false,
+        ghostAdmin: snap ? snap.ghostAdmin : null,
+        ghostReason: snap ? snap.ghostReason : null,
       })
     },
     togglePresenterMode() {

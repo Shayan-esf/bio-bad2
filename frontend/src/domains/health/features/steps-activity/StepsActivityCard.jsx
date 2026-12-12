@@ -11,6 +11,10 @@ export default function StepsActivityCard({
   activeMinutes = 48,
   hasData = steps != null,
   emptyMessage,
+  source = null,
+  liveCadenceSpm = 0,
+  phoneStatus = null,
+  onRequestPhonePermission = null,
   onClick
 }) {
   const isFa = baseLang(getLang()) === 'fa'
@@ -18,9 +22,12 @@ export default function StepsActivityCard({
   const pct = isAvailable ? Math.min(100, Math.round((steps / goal) * 100)) : null
   const distanceKm = isAvailable && distanceMeters != null ? (distanceMeters / 1000).toFixed(1) : null
   const activeMin = isAvailable && activeMinutes != null ? activeMinutes : null
+  const canEnablePhoneSensor = !isAvailable && Boolean(phoneStatus?.hasStepCounter && !phoneStatus?.granted && onRequestPhonePermission)
 
   const insightText = !isAvailable
-    ? (isFa ? 'داده‌های تحرک و گام‌شمار پس از همگام‌سازی ساعت نمایش داده می‌شوند' : 'Step telemetry will appear once wearable syncs')
+    ? (canEnablePhoneSensor
+        ? (isFa ? 'با فعال‌سازی دسترسی فعالیت بدنی، گام‌های گوشی خودکار ثبت می‌شوند' : 'Allow Physical Activity to count steps directly from your phone')
+        : (isFa ? 'داده‌های تحرک و گام‌شمار پس از همگام‌سازی ساعت نمایش داده می‌شوند' : 'Step telemetry will appear once wearable syncs'))
     : pct >= 100
     ? (isFa ? 'هدف پیاده‌روی روزانه محقق شده است' : 'Daily step target reached')
     : pct >= 70
@@ -82,6 +89,36 @@ export default function StepsActivityCard({
             <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--label-2)' }}>
               {isFa ? 'گام' : 'steps'}
             </span>
+            {isAvailable && source === 'phone_sensor' && (
+              <span
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: 4,
+                  padding: '2px 7px',
+                  borderRadius: 999,
+                  fontSize: 10,
+                  fontWeight: 700,
+                  backgroundColor: liveCadenceSpm > 0 ? 'rgba(16, 185, 129, 0.14)' : 'var(--surface-2)',
+                  color: liveCadenceSpm > 0 ? '#10B981' : 'var(--label-2)',
+                  border: '1px solid var(--border)',
+                }}
+              >
+                {liveCadenceSpm > 0 && (
+                  <span
+                    style={{
+                      width: 6,
+                      height: 6,
+                      borderRadius: '50%',
+                      backgroundColor: '#10B981',
+                    }}
+                  />
+                )}
+                {liveCadenceSpm > 0
+                  ? (isFa ? `${toPersianDigits(liveCadenceSpm)} گام/دق` : `${liveCadenceSpm} spm`)
+                  : (isFa ? 'حسگر گوشی' : 'Phone sensor')}
+              </span>
+            )}
           </div>
 
           <div
@@ -97,6 +134,33 @@ export default function StepsActivityCard({
           >
             {insightText}
           </div>
+
+          {canEnablePhoneSensor && (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation()
+                onRequestPhonePermission()
+              }}
+              style={{
+                marginTop: 8,
+                padding: '6px 10px',
+                borderRadius: 10,
+                backgroundColor: 'rgba(245, 158, 11, 0.16)',
+                color: '#D97706',
+                border: '1px solid rgba(245, 158, 11, 0.32)',
+                fontSize: 11,
+                fontWeight: 800,
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 6,
+                cursor: 'pointer',
+              }}
+            >
+              <Icon name="steps" size={12} />
+              <span>{isFa ? 'فعال‌سازی گام‌شمار گوشی (فعالیت بدنی)' : 'Enable Phone Pedometer (Physical Activity)'}</span>
+            </button>
+          )}
         </div>
 
         <ActivityRing3dSvg pct={pct} size={86} />

@@ -106,17 +106,38 @@ export function buildTailoredTrialPlan(profile = {}, S = {}) {
     planSubtitleFa = 'چرخه حرفه‌ای فشاری، کششی و پا با حجم کنترل‌شده'
   }
 
+  // The goal-specific bank is opt-in so existing plans without a detailed goal keep their layout.
+  // Use the selected weekly days and cycle through the chosen ready-made routines.
+  if (profile.goalDetail) {
+    let selected = baseRoutines
+    if (profile.goalDetail === 'foundation' && goal === 'strength') selected = TRIAL_STRENGTH_5X5
+    else if (profile.goalDetail === 'conditioning' && (goal === 'fat_loss' || goal === 'fitness') && !isBeginner && profile.trainingIntensity !== 'light') selected = TRIAL_FAT_LOSS_HIIT
+    else if (profile.goalDetail === 'balanced') selected = TRIAL_FULL_BODY
+    if (selected !== baseRoutines) {
+      baseRoutines = selected
+      scheduleTemplate = scheduleTemplate.map((item, index) => ({ ...item, routineKey: selected[index % selected.length][0] }))
+      planType = profile.goalDetail === 'foundation' ? 'strength-foundation' : selected === TRIAL_FAT_LOSS_HIIT ? 'conditioning' : 'full-body-balanced'
+      planTitleFa = selected === TRIAL_STRENGTH_5X5 ? 'برنامه قدرت پایه' : selected === TRIAL_FAT_LOSS_HIIT ? 'برنامه آمادگی و تمرین پرتحرک' : 'برنامه متعادل کل بدن'
+      planSubtitleFa = `${daysCount} جلسه در هفته، متناسب با هدف انتخابی`
+    }
+  }
+
   // Adjust for home equipment if needed
   let equipment = profile.accessibleEquipment
   if (isHome && (!equipment || equipment.length === 0)) {
     equipment = ['dumbbell', 'bodyweight']
   }
   const fittedRoutinesRaw = equipment?.length ? fitTrialRoutines(baseRoutines, equipment) : baseRoutines
+  const duration = Number(profile.sessionDurationMinutes)
+  const exerciseLimit = duration === 30 ? 3 : duration === 45 ? 5 : Infinity
+  const intensity = profile.trainingIntensity
 
   // Mint concrete routines with unique IDs
   const routines = fittedRoutinesRaw.map(([key, name, emoji, exList]) => {
-    const ex = exList.map(([exId, defaultSets, defaultReps]) => {
-      const { sets, reps } = adjustSetReps(defaultSets, defaultReps, goal, isBeginner)
+    const ex = exList.slice(0, exerciseLimit).map(([exId, defaultSets, defaultReps]) => {
+      const adjusted = adjustSetReps(defaultSets, defaultReps, goal, isBeginner)
+      const sets = intensity === 'light' ? Math.max(2, adjusted.sets - 1) : intensity === 'high' && !isBeginner ? Math.min(5, adjusted.sets + 1) : adjusted.sets
+      const reps = adjusted.reps
       const def = EXIDX[exId]
       return {
         id: exId,
@@ -155,7 +176,7 @@ export function buildTailoredTrialPlan(profile = {}, S = {}) {
     planTitleFa,
     planSubtitleFa,
     daysPerWeek: schedule.length,
-    estimatedMinutesPerSession: 35,
+    estimatedMinutesPerSession: duration || 35,
     goal,
     isBeginner,
     isTailored: Boolean(profile.goal || profile.workoutDaysPerWeek),

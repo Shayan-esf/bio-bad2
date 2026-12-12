@@ -46,6 +46,7 @@ export default function QuestionnaireStepPersonalInfo({
   setWorkoutLocation,
   availableEquipment,
   setAvailableEquipment,
+  createPlan = false,
   autoAssignRoutines,
   setAutoAssignRoutines,
 }) {
@@ -463,7 +464,7 @@ export default function QuestionnaireStepPersonalInfo({
 
         {/* Starter Routine Auto-Assignment Checkbox & Adaptive Preview */}
         <div className="p-2.5 rounded-2xl bg-[var(--surface-2)]">
-          <div
+          {!createPlan && <div
             role="button"
             tabIndex={0}
             onClick={() => setAutoAssignRoutines(v => !v)}
@@ -489,7 +490,7 @@ export default function QuestionnaireStepPersonalInfo({
             >
               {autoAssignRoutines && <Icon name="check" style={{ fontSize: 11 }} />}
             </div>
-          </div>
+          </div>}
         </div>
       </div>
     </motion.div>

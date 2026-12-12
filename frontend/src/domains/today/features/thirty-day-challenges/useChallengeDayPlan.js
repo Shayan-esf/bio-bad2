@@ -1,5 +1,7 @@
 import { useState, useMemo, useEffect } from 'react'
 import { vibrate } from '@app/lib/sound.js'
+import { exercisePicker } from '@app/sheets.jsx'
+import { exerciseNameText } from '@shared/lib/i18n/format.js'
 import {
   generateChallengeDayPlan,
   calculateChallengeDayStats,
@@ -56,6 +58,9 @@ export function useChallengeDayPlan({ challenge, dayNum, toast }) {
       cooldownEnabled,
       intensity,
       roundsCount: plan.roundsCount,
+      layout: plan.layout,
+      restBetweenExercises: plan.restBetweenExercises,
+      restBetweenRounds: plan.restBetweenRounds,
       warmupExercises: plan.warmupExercises,
       mainExercises: plan.mainExercises,
       cooldownExercises: plan.cooldownExercises,
@@ -75,22 +80,27 @@ export function useChallengeDayPlan({ challenge, dayNum, toast }) {
     })
   }
 
-  // Swap exercise with an alternative
+  // Choose a real catalogue exercise to replace the current movement.
   const handleSwap = (listKey, index) => {
-    vibrate?.(25)
-    toast('حرکت با حرکت جایگزین تعویض شد')
-    setPlan(prev => {
-      const list = [...prev[listKey]]
-      const item = { ...list[index] }
-      // Mock toggle between time/reps variation
-      if (item.type === 'time') {
-        item.timeSec = item.timeSec === 40 ? 30 : 40
-      } else {
-        item.reps = item.reps === 15 ? 12 : 15
-      }
-      list[index] = item
-      return { ...prev, [listKey]: list }
-    })
+    const current = plan[listKey]?.[index]
+    if (!current) return
+
+    const picker = exercisePicker(ex => {
+      vibrate?.(25)
+      setPlan(prev => {
+        const list = [...(prev[listKey] || [])]
+        const item = list[index]
+        if (!item) return prev
+        list[index] = {
+          ...item,
+          exId: String(ex.id),
+          name: exerciseNameText(ex) || ex.name || item.name,
+        }
+        return { ...prev, [listKey]: list }
+      })
+      picker.close()
+      toast('تمرین جایگزین شد')
+    }, { title: 'تعویض حرکت', like: current.exId })
   }
 
   return {

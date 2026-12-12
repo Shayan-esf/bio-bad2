@@ -12,37 +12,36 @@ function SectionToggle({ checked, onChange, label }) {
       aria-checked={checked}
       aria-label={label}
       onClick={onChange}
-      className={`relative h-6 w-11 shrink-0 cursor-pointer rounded-full p-0.5 transition-colors duration-200 ${
-        checked ? 'bg-[var(--accent)]' : 'bg-[var(--label-4)]'
-      }`}
+      className="flex h-11 w-12 shrink-0 cursor-pointer items-center justify-center rounded-full"
     >
       <span
-        className={`block h-5 w-5 rounded-full transition-transform duration-200 ${
-          checked
-            ? '-translate-x-5 bg-[var(--on-acc)]'
-            : 'translate-x-0 bg-[var(--surface)] shadow-xs'
+        dir="ltr"
+        className={`flex h-7 w-12 items-center rounded-full p-0.5 transition-colors duration-200 ${
+          checked ? 'bg-blue-600' : 'bg-[var(--label-4)]'
         }`}
-      />
+      >
+        <span className={`h-6 w-6 rounded-full bg-white shadow-sm transition-transform duration-200 ${checked ? 'translate-x-5' : ''}`} />
+      </span>
     </button>
   )
 }
 
-function SectionHeading({ icon, tone, title, count, toggle }) {
+function SectionHeading({ icon, title, count, toggle }) {
   return (
-    <div className="flex items-center justify-between gap-2 px-1">
-      <div className="flex min-w-0 items-center gap-2">
+    <div className="flex min-h-14 items-center justify-between gap-3 px-1">
+      <div className="flex min-w-0 items-center gap-3">
         <span
-          className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg ${tone}`}
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[var(--surface-2)] text-[var(--label)]"
           aria-hidden="true"
         >
-          <Icon name={icon} style={{ fontSize: 13 }} />
+          <Icon name={icon} style={{ fontSize: 21 }} />
         </span>
-        <h3 className="m-0 truncate text-[13.5px] font-black text-[var(--label)]">{title}</h3>
-        {toggle}
+        <div className="min-w-0">
+          <h3 className="m-0 text-base font-black leading-snug text-[var(--label)]">{title}</h3>
+          <p className="m-0 mt-0.5 text-xs font-bold leading-snug text-[var(--label-2)]">{count}</p>
+        </div>
       </div>
-      <span className="shrink-0 whitespace-nowrap rounded-full bg-[var(--surface-2)] px-2 py-0.5 text-[10.5px] font-bold text-[var(--label-2)]">
-        {count}
-      </span>
+      {toggle}
     </div>
   )
 }
@@ -71,6 +70,7 @@ export default function ChallengeExerciseSections({
       <ChallengeExerciseRow
         key={ex.id}
         exercise={ex}
+        rounds={listKey === 'mainExercises' && plan.layout !== 'sets' ? plan.roundsCount : 1}
         isEditMode={isEditMode}
         onSwap={() => handleSwap(listKey, idx)}
         onMoveUp={idx > 0 ? () => moveExercise(listKey, idx, -1) : null}
@@ -78,11 +78,23 @@ export default function ChallengeExerciseSections({
       />
     ))
 
+  if (plan.isRestDay && plan.restKind) {
+    if (plan.restKind !== 'recovery') return <EmptyNotice>امروز استراحت کن و برای جلسه بعدی آماده شو.</EmptyNotice>
+    return (
+      <section className="space-y-2.5">
+        <div>
+          <h3 className="m-0 text-base font-black text-[var(--label)]">ریکاوری اختیاری</h3>
+          <p className="m-0 mt-1 text-xs text-[var(--label-2)]">این فعالیت‌ها اختیاری‌اند و در تکمیل روزهای تمرین حساب نمی‌شوند.</p>
+        </div>
+        <div className="space-y-2">{renderRows('mainExercises', plan.mainExercises)}</div>
+      </section>
+    )
+  }
   return (
     <>
       {/* Hint + edit switch */}
       <section className="mb-3 flex items-center justify-between gap-2 px-1">
-        <span className="text-[11px] font-bold leading-snug text-[var(--label-2)]">
+        <span className="text-xs font-bold leading-snug text-[var(--label-2)]">
           {isEditMode
             ? 'با فلش‌ها ترتیب رو عوض کن یا حرکت رو جایگزین کن'
             : 'روی هر حرکت بزن تا جزئیاتش رو ببینی'}
@@ -95,10 +107,10 @@ export default function ChallengeExerciseSections({
             setIsEditMode(!isEditMode)
           }}
           aria-pressed={isEditMode}
-          className={`flex h-9 shrink-0 cursor-pointer items-center gap-1.5 rounded-xl px-3 text-[11.5px] font-black shadow-2xs transition-colors ${
+          className={`flex h-11 shrink-0 cursor-pointer items-center gap-1.5 rounded-xl px-3 text-[11.5px] font-black transition-colors ${
             isEditMode
-              ? 'bg-[var(--accent)] text-[var(--on-acc)]'
-              : 'border border-[var(--border)] bg-[var(--surface)] text-[var(--label)]'
+              ? 'bg-black text-white dark:bg-white dark:text-black'
+              : 'bg-[var(--surface-2)] text-[var(--label-2)] hover:bg-[var(--surface-3)] hover:text-[var(--label)]'
           }`}
         >
           <Icon name={isEditMode ? 'check' : 'note'} style={{ fontSize: 12 }} />
@@ -110,13 +122,8 @@ export default function ChallengeExerciseSections({
       <section className="mb-4 space-y-2.5">
         <SectionHeading
           icon="flame"
-          tone="bg-orange-500/12 text-orange-600 dark:text-orange-400"
           title="گرم‌کردن"
-          count={
-            warmupEnabled
-              ? `${toPersianDigits(plan.warmupExercises.length)} حرکت`
-              : 'خاموش'
-          }
+          count={`${toPersianDigits(plan.warmupExercises.length)} حرکت`}
           toggle={
             <SectionToggle
               checked={warmupEnabled}
@@ -144,9 +151,8 @@ export default function ChallengeExerciseSections({
       <section className="mb-4 space-y-2.5">
         <SectionHeading
           icon="dumbbell"
-          tone="bg-violet-500/12 text-violet-600 dark:text-violet-400"
           title="تمرین"
-          count={`${toPersianDigits(plan.roundsCount)} دور · ${toPersianDigits(plan.mainExercises.length)} حرکت`}
+          count={plan.layout === 'sets' ? `${toPersianDigits(plan.mainExercises.length)} حرکت · ست‌های مستقل` : `${toPersianDigits(plan.roundsCount)} دور · ${toPersianDigits(plan.mainExercises.length)} حرکت`}
         />
         <div className="space-y-2">{renderRows('mainExercises', plan.mainExercises)}</div>
       </section>
@@ -155,13 +161,8 @@ export default function ChallengeExerciseSections({
       <section className="mb-6 space-y-2.5">
         <SectionHeading
           icon="stretch"
-          tone="bg-emerald-500/12 text-emerald-700 dark:text-emerald-400"
           title="سردکردن"
-          count={
-            cooldownEnabled
-              ? `${toPersianDigits(plan.cooldownExercises.length)} حرکت`
-              : 'خاموش'
-          }
+          count={`${toPersianDigits(plan.cooldownExercises.length)} حرکت`}
           toggle={
             <SectionToggle
               checked={cooldownEnabled}

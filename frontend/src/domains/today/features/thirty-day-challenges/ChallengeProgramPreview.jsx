@@ -90,7 +90,7 @@ export default function ChallengeProgramPreview({ challenge, accent, onJoinDay }
           </h2>
           <p className="m-0 mt-0.5 truncate text-[11px] font-medium text-[var(--label-3)]">
             {current.isCoachAuthored
-              ? `چرخه ${fa(days.length)} روزه مربی`
+              ? 'نمونه هفته اول برنامه'
               : 'نمونه هفته اول · قابل ویرایش'}
           </p>
         </div>
@@ -160,7 +160,7 @@ export default function ChallengeProgramPreview({ challenge, accent, onJoinDay }
                 </span>
               ) : (
                 <span className="inline-flex items-center gap-1 rounded-full bg-[var(--surface)] px-2 py-0.5 text-[10px] font-bold text-[var(--label-2)]">
-                  {fa(plan.roundsCount)} راند
+                  {plan.layout === 'sets' ? 'ست‌های مستقل' : `${fa(plan.roundsCount)} راند`}
                 </span>
               )}
             </div>

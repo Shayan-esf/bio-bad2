@@ -13,6 +13,7 @@ import { glyphOf } from '@app/lib/glyphs.js'
 import { useSheetKeyboard, tappable } from '@shared/hooks/use-sheet-keyboard.js'
 import { deriveSessionName } from '@domains/workout/lib/session-merge.js'
 import { workoutsOn } from '@domains/workout/lib/history/backfill.js'
+import { isWeeklyPlanWorkout } from '@domains/workout/lib/independent-program.js'
 import { moveWorkout, sameWorkout, startTimeOf, durationMinOf, setWorkoutDuration, MAX_DURATION_MIN, endsInFuture } from '@domains/workout/lib/workout-date.js'
 import { queueRemaining, pinState } from '@domains/sync/lib/queue.js'
 import { DAY_NOTE_TAGS, DAY_NOTE_LABEL, DAY_NOTE_ICON, dayNoteOf, canNoteDay, withDayNote } from '@domains/workout/lib/day-notes.js'
@@ -59,7 +60,8 @@ export function DayOverride({ iso, close, onSelectRoutine }) {
   const today = todayISO()
   const isToday = iso === today
   const isPast = iso < today
-  const dayWorkouts = workoutsOn(st, iso)
+  const dayWorkouts = workoutsOn(st, iso).filter(workout =>
+    isWeeklyPlanWorkout(workout) && (workout.routineId || workout.routineIds?.length || workout.entries?.some(entry => entry.rid)))
   const isLogged = dayWorkouts.length > 0
   const lastLogged = dayWorkouts.at(-1) || null
   const lastLoggedDurMs = lastLogged ? Math.max(0, (lastLogged.end || 0) - (lastLogged.start || 0)) : 0

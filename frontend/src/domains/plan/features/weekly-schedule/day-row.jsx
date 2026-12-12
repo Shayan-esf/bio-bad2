@@ -3,6 +3,7 @@ import { t, tn } from '@shared/lib/i18n/i18n.js'
 import { dayAssignSheet, workoutDetailSheet } from '@app/sheets.jsx'
 import { glyphOf } from '@app/lib/glyphs.js'
 import Icon from '@shared/ui/Icon.jsx'
+import { HeaderIconBadge } from '@shared/ui/PageHeader.jsx'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { AnimatePresence, motion } from 'framer-motion'
 import RoutinePreviewDrawer from '../../components/RoutinePreviewDrawer.jsx'
@@ -10,6 +11,7 @@ import { useStore } from '@store/core/useStore.js'
 import { setsDone, workoutDay } from '@domains/workout/lib/history/history.js'
 import { findRoutineSubstitution } from '@domains/today/features/week-strip/lib/routine-substitution.js'
 import { buildRoutineExercises, estimateWorkoutMinutes } from '@domains/today/features/workout-hero/lib/hero-plan.js'
+import { isWeeklyPlanWorkout } from '@domains/workout/lib/independent-program.js'
 
 const DAY_STATUS_STYLES = {
   substituted: {
@@ -55,9 +57,9 @@ const DAY_STATUS_STYLES = {
     icon: 'bg-gradient-to-br from-blue-500 to-indigo-600 text-white shadow-blue-500/20',
   },
   rest: {
-    glow: 'rgba(100, 116, 139, 0.14)',
-    gradient: 'from-slate-500/[0.06] via-slate-500/[0.02] to-transparent',
-    border: 'border-[var(--sep)] border-dashed opacity-85 hover:opacity-100',
+    glow: 'transparent',
+    gradient: 'from-transparent to-transparent',
+    border: 'border-black/[0.10] dark:border-white/[0.12] shadow-2xs',
     icon: 'bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 border border-slate-200/60 dark:border-white/10',
   },
 }
@@ -71,7 +73,7 @@ export const dayRow = (d, rs, { S, checkCardio, checkWarmup, expandedDays, froze
     dayDate.setDate(currentWeekStart.getDate() + offsetDays)
     const dayIso = isoOf(dayDate)
 
-    const workoutsOnDay = (st?.workouts || []).filter(w => workoutDay(w) === dayIso)
+    const workoutsOnDay = (st?.workouts || []).filter(w => isWeeklyPlanWorkout(w) && workoutDay(w) === dayIso)
     const completedWorkout = workoutsOnDay.length > 0 ? workoutsOnDay[workoutsOnDay.length - 1] : null
     const completedDay = completedWorkout ? workoutDay(completedWorkout) : null
     const loggedExercises = completedWorkout?.entries || []
@@ -151,14 +153,14 @@ export const dayRow = (d, rs, { S, checkCardio, checkWarmup, expandedDays, froze
 
     const muscles = primaryRoutine ? routineMuscles(primaryRoutine) : []
 
-    const iconGradientClass = statusStyle.icon
+    const iconTone = { substituted: 'purple', completed: 'mint', bonus: 'cyan', frozen: 'blue', missed: 'slate', today: 'amber', upcoming: 'blue', rest: 'slate' }[dayStatus]
 
     return (
       <div
         key={d}
         data-day={d}
         data-status={dayStatus}
-        className={`plan-day relative overflow-hidden py-3 px-3.5 rounded-2xl sm:rounded-3xl bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border transition-all cursor-pointer flex flex-col gap-2.5 ${cardBorderClass} hover:shadow-md active:scale-[0.99]`}
+        className={`plan-day relative overflow-hidden py-3 px-4 rounded-2xl bg-[var(--surface-card)] !border-0 transition-all cursor-pointer flex flex-col gap-2.5 ${cardBorderClass} hover:shadow-md active:scale-[0.99]`}
         aria-label={t(DAYN[d])}
         role="button"
         tabIndex={0}
@@ -197,18 +199,17 @@ export const dayRow = (d, rs, { S, checkCardio, checkWarmup, expandedDays, froze
         {/* Atmospheric Material Gradient Texture */}
         <div className={`pointer-events-none absolute inset-0 bg-gradient-to-br ${surfaceGradientClass}`} />
 
-        <div className="relative flex items-center justify-between gap-2">
-          <div className="flex items-start gap-2 min-w-0 flex-1">
+        <div className="relative flex items-center justify-between gap-3">
+          <div className="flex items-center gap-3 min-w-0 flex-1">
             <div className="flex flex-none">
-              <span
-                className={`card-icon-squircle neutral mini flex-none w-9 h-9 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl flex items-center justify-center shrink-0 shadow-xs ring-4 ring-black/[0.03] dark:ring-white/[0.05] !text-[var(--label)] ${iconGradientClass}`}
-                style={{ '--ci-rgb': '15, 23, 42' }}
-              >
-                <Icon
-                  name={isFrozen ? 'snowflake' : hasWorkout ? (isCardio ? 'figureRun' : isWarmup ? 'flame' : glyphOf(primaryRoutine?.emoji)) : 'batteryCharging'}
-                  style={{ fontSize: 15 }}
-                />
-              </span>
+              <HeaderIconBadge
+                name={isFrozen ? 'snowflake' : hasWorkout ? (isCardio ? 'figureRun' : isWarmup ? 'flame' : glyphOf(primaryRoutine?.emoji)) : 'calendar'}
+                tone={iconTone}
+                size="sm"
+                className="plan-day-icon"
+                style={{ width: 36, height: 36, boxShadow: 'none', border: 'none' }}
+                aria-hidden="true"
+              />
             </div>
 
             <div className="min-w-0 flex-1">
@@ -264,7 +265,7 @@ export const dayRow = (d, rs, { S, checkCardio, checkWarmup, expandedDays, froze
                 </div>
               )}
 
-              {(subText || (hasWorkout && (isCardio || isWarmup))) && <div className="ss text-[11px] font-medium text-[var(--label-2)] mt-0.5 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 leading-snug">
+              {(subText || (hasWorkout && (isCardio || isWarmup))) && <div className="ss text-[12px] font-medium text-[var(--label-2)] mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 leading-snug">
                 {subText}
                 {hasWorkout && isCardio && (
                   <>
@@ -413,12 +414,13 @@ export const dayRow = (d, rs, { S, checkCardio, checkWarmup, expandedDays, froze
               ) : !isCompleted && (
                 <div className="p-3 mt-1 rounded-2xl bg-[var(--surface-2)] border border-[var(--sep)] text-center text-xs text-[var(--label-2)]">
                   {isFa ? 'این روز به عنوان استراحت و ریکاوری ثبت شده است.' : t('Rest day. No routines planned.')}
-                  <span
-                    className="mt-2 text-xs font-bold text-blue-600 block mx-auto underline cursor-pointer"
+                  <button
+                    type="button"
+                    className="mt-2 flex min-h-[44px] w-full items-center justify-center rounded-xl text-sm font-bold text-blue-600 underline cursor-pointer bg-transparent border-0"
                     onClick={() => dayAssignSheet(d)}
                   >
                     {isFa ? '+ برنامه‌ریزی تمرین برای این روز' : t('+ Plan a routine')}
-                  </span>
+                  </button>
                 </div>
               )}
             </motion.div>

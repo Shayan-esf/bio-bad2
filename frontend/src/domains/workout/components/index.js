@@ -14,6 +14,7 @@ export { default as WorkoutSetSchemePicker, SUGGESTED_SET_SCHEMES } from './Work
 
 // Active workout components
 export { default as ActiveWorkoutHud } from './active/ActiveWorkoutHud.jsx'
+export { WorkoutSessionClock } from './active/WorkoutSessionTime.jsx'
 export { default as ActiveWorkoutControls } from './active/ActiveWorkoutControls.jsx'
 export { default as WorkoutCards } from './active/WorkoutCards.jsx'
 export { default as WorkoutList } from './active/WorkoutList.jsx'

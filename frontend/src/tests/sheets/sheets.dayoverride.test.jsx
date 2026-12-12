@@ -50,6 +50,23 @@ beforeEach(() => {
 afterEach(() => { act(() => { mounted.splice(0).forEach(r => r.unmount()) }) })
 
 describe('Day sheet header in a coach week', () => {
+  it('shows only workouts from a routine as logged for the day', () => {
+    const today = todayISO()
+    const workout = { id: 'independent', d: today, start: Date.now() - 60000, end: Date.now(), name: 'Independent activity', entries: [] }
+    setS({ queue: null, workouts: [
+      { ...workout, challenge: { runId: 'run' }, routineIds: ['d1'] },
+      { ...workout, id: 'guided', guidedProgram: { id: 'stretch' }, routineIds: ['d1'] },
+      { ...workout, id: 'free' },
+    ] })
+    dayOverrideSheet(today)
+    expect(renderTop().textContent).not.toContain('Logged workout')
+
+    setS({ queue: null, workouts: [{ ...workout, id: 'routine', name: 'Routine workout', routineIds: ['d1'] }, { ...workout, id: 'challenge', challenge: { runId: 'run' } }] })
+    dayOverrideSheet(today)
+    const host = renderTop()
+    expect(host.textContent).toContain('Routine workout')
+    expect(host.textContent).not.toContain('Independent activity')
+  })
   it('names the queue session for today, with the weekday\'s own routine after it', () => {
     setS()
     dayOverrideSheet(todayISO())

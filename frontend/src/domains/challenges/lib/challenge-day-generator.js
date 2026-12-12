@@ -6,6 +6,7 @@
 
 import { EXIDX, exOr } from '../../exercises/lib/exercises.js'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
+import biopadChallengeData from './biopad-official-challenges.json'
 
 // Standard warm-up routines bank using verified catalogue IDs
 export const CATALOGUE_WARMUPS = [
@@ -175,26 +176,48 @@ function buildCoachProgramDay(challenge, days, dayNum, intensity) {
   }
 
   if (!template || template.rest) {
+    const recoveryExercises = template?.restKind === 'recovery'
+      ? (template.exercises || []).map((original, index) => {
+        const mapped = biopadChallengeData.legacyExerciseMap[original.exId]
+        return {
+          ...original,
+          ...(mapped ? { ...mapped } : {}),
+          id: `${original.exId}_recovery_d${dayNum}_${index}`,
+          exId: mapped?.exId || original.exId,
+          name: mapped?.name || original.name,
+          setCount: 1,
+          restSec: 0,
+        }
+      })
+      : []
     return {
       ...base,
       isRestDay: true,
+      restKind: template?.restKind,
       roundsCount: 1,
+      layout: 'sets',
       warmupEnabled: false,
-      cooldownEnabled: true,
+      cooldownEnabled: false,
       warmupExercises: [],
-      mainExercises: [],
-      cooldownExercises: JSON.parse(JSON.stringify(CATALOGUE_COOLDOWNS))
+      mainExercises: recoveryExercises,
+      cooldownExercises: []
     }
   }
 
   const multiplier = intensity === 'lighter' ? 0.8 : intensity === 'harder' ? 1.25 : 1
-  const mainExercises = (template.exercises || []).map((exercise, index) => ({
+  const difficulty = intensity === 'lighter' ? 'light' : intensity === 'harder' ? 'hard' : 'medium'
+  const difficultyLabel = intensity === 'lighter' ? 'سبک' : intensity === 'harder' ? 'سخت' : 'متوسط'
+  const mapExercise = (original, index) => {
+    const mapped = biopadChallengeData.legacyExerciseMap[original.exId]
+    const exercise = mapped ? { ...original, ...(original.name !== mapped.name ? { alternative: '' } : {}), ...mapped } : original
+    return ({
+    ...exercise,
     id: `${exercise.exId}_coach_d${dayNum}_${index}`,
     exId: exercise.exId,
     name: exercise.name,
     type: exercise.type === 'time' ? 'time' : 'reps',
-    difficulty: 'medium',
-    difficultyLabel: 'برنامه مربی',
+    difficulty,
+    difficultyLabel,
     calories: Math.max(8, Math.round(22 * multiplier)),
     timeSec: exercise.type === 'time'
       ? Math.max(10, Math.round(((Number(exercise.timeSec) || 30) * multiplier) / 5) * 5)
@@ -202,17 +225,21 @@ function buildCoachProgramDay(challenge, days, dayNum, intensity) {
     reps: exercise.type === 'time'
       ? undefined
       : Math.max(4, Math.round((Number(exercise.reps) || 10) * multiplier))
-  }))
+  }) }
+  const mainExercises = (template.exercises || []).map(mapExercise)
 
   return {
     ...base,
     isRestDay: false,
     roundsCount: Math.max(1, Math.min(6, Number(template.rounds) || 1)),
+    layout: template.layout === 'sets' ? 'sets' : 'rounds',
+    restBetweenExercises: template.restBetweenExercises,
+    restBetweenRounds: template.restBetweenRounds,
     warmupEnabled: true,
     cooldownEnabled: true,
-    warmupExercises: CATALOGUE_WARMUPS.map(item => ({ ...item })),
+    warmupExercises: Array.isArray(template.warmupExercises) ? template.warmupExercises.map(mapExercise) : CATALOGUE_WARMUPS.map(item => ({ ...item })),
     mainExercises,
-    cooldownExercises: JSON.parse(JSON.stringify(CATALOGUE_COOLDOWNS))
+    cooldownExercises: Array.isArray(template.cooldownExercises) ? template.cooldownExercises.map(mapExercise) : JSON.parse(JSON.stringify(CATALOGUE_COOLDOWNS))
   }
 }
 
@@ -316,6 +343,9 @@ export function calculateChallengeDayStats({
   cooldownEnabled = true,
   intensity = 'normal',
   roundsCount = 2,
+  layout = 'rounds',
+  restBetweenExercises = 20,
+  restBetweenRounds = 60,
   warmupExercises = [],
   mainExercises = [],
   cooldownExercises = [],
@@ -339,10 +369,12 @@ export function calculateChallengeDayStats({
   // 2. Main Workout
   if (mainExercises.length > 0) {
     mainExercises.forEach(ex => {
-      const dur = (ex.type === 'time' ? ex.timeSec || 30 : (ex.reps || 10) * 3) * roundsCount
-      const rest = 20 * roundsCount
+      const sets = layout === 'sets' ? Number(ex.setCount) || roundsCount : roundsCount
+      const dur = (ex.type === 'time' ? ex.timeSec || 30 : (ex.reps || 10) * 3) * sets
+      const setRest = ex.restSec != null ? Number(ex.restSec) : restBetweenRounds
+      const rest = layout === 'sets' ? Math.max(0, sets - 1) * setRest + restBetweenExercises : 20 * sets
       totalSeconds += dur + rest
-      totalCalories += (ex.calories || 20) * roundsCount
+      totalCalories += (ex.calories || 20) * sets
       exercisesCount += 1
     })
   }

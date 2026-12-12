@@ -3,58 +3,127 @@ import Icon from '@shared/ui/Icon.jsx'
 import { useBodyPaths } from '@shared/ui/charts/BodyMap.jsx'
 import { INERT, MUSCLES, rankOf } from '@domains/exercises/lib/muscles.js'
 
-// View side, anatomical region group, and normalized viewBox crop [fx, fy, fw, fh] per muscle
-// so dual figures share a consistent anatomical scale.
-const MUSCLE_FOCUS = {
-  chest: { view: 'front', region: 'chest', crop: [0.24, 0.13, 0.52, 0.34] },
-  deltoids: { view: 'front', region: 'shoulders', crop: [0.20, 0.12, 0.60, 0.34] },
-  trapezius: { view: 'back', region: 'back', crop: [0.26, 0.10, 0.48, 0.34] },
-  'upper-back': { view: 'back', region: 'back', crop: [0.22, 0.14, 0.56, 0.34] },
-  serratus: { view: 'front', region: 'core', crop: [0.24, 0.18, 0.52, 0.34] },
-  'lower-back': { view: 'back', region: 'back', crop: [0.24, 0.24, 0.52, 0.34] },
-  biceps: { view: 'front', region: 'biceps', crop: [0.54, 0.18, 0.38, 0.30] },
-  triceps: { view: 'back', region: 'triceps', crop: [0.54, 0.18, 0.38, 0.30] },
-  forearm: { view: 'front', region: 'arms', crop: [0.60, 0.28, 0.36, 0.30] },
-  abs: { view: 'front', region: 'core', crop: [0.24, 0.21, 0.52, 0.34] },
-  obliques: { view: 'front', region: 'core', crop: [0.24, 0.21, 0.52, 0.34] },
-  gluteal: { view: 'back', region: 'legs', crop: [0.24, 0.40, 0.52, 0.34] },
-  quadriceps: { view: 'front', region: 'legs', crop: [0.24, 0.46, 0.52, 0.36] },
-  hamstring: { view: 'back', region: 'legs', crop: [0.24, 0.46, 0.52, 0.36] },
-  adductors: { view: 'front', region: 'legs', crop: [0.24, 0.44, 0.52, 0.36] },
-  'hip-flexors': { view: 'front', region: 'legs', crop: [0.24, 0.38, 0.52, 0.34] },
-  calves: { view: 'back', region: 'legs', crop: [0.24, 0.64, 0.52, 0.34] },
-  tibialis: { view: 'front', region: 'legs', crop: [0.24, 0.64, 0.52, 0.34] },
+const REGIONS = {
+  chest: { view: 'front', crop: [0.24, 0.13, 0.52, 0.30], slugs: ['chest'] },
+  shoulders: { view: 'front', crop: [0.20, 0.12, 0.60, 0.30], slugs: ['deltoids'] },
+  back: { view: 'back', crop: [0.22, 0.12, 0.56, 0.38], slugs: ['upper-back', 'trapezius', 'lower-back'] },
+  biceps: { view: 'front', crop: [0.52, 0.18, 0.38, 0.30], slugs: ['biceps'] },
+  triceps: { view: 'back', crop: [0.52, 0.18, 0.38, 0.30], slugs: ['triceps'] },
+  forearm: { view: 'front', crop: [0.60, 0.28, 0.36, 0.30], slugs: ['forearm'] },
+  core: { view: 'front', crop: [0.24, 0.21, 0.52, 0.34], slugs: ['abs', 'obliques', 'serratus'] },
+  legs: {
+    view: 'front',
+    crop: [0.22, 0.44, 0.56, 0.50],
+    slugs: ['quadriceps', 'hamstring', 'gluteal', 'adductors', 'hip-flexors', 'calves', 'tibialis'],
+  },
 }
 
-// Minimum peak load ratio vs the #1 region for a second distinct region to earn its own focus crop.
-const SECOND_REGION_THRESHOLD = 0.25
+const SLUG_TO_REGION = Object.fromEntries(
+  Object.entries(REGIONS).flatMap(([region, cfg]) => cfg.slugs.map(slug => [slug, region]))
+)
 
-export function pickFocusMuscles(muscleLoad, maxCount = 2) {
-  if (!muscleLoad) return []
-  const { worked } = rankOf(muscleLoad)
-  if (!worked.length) return []
+const TITLE_KEYWORD_RULES = [
+  { re: /پشت\s*بازو|سه‌?\s*سر|tricep/i, slugs: ['triceps'] },
+  { re: /جلو\s*بازو|دو\s*سر|bicep/i, slugs: ['biceps'] },
+  { re: /پشت\s*پا|همسترینگ|hamstring/i, slugs: ['hamstring'] },
+  { re: /چهار\s*سر|جلوی?\s*ران|quad/i, slugs: ['quadriceps'] },
+  { re: /سر\s*شانه|شانه|دلتوئید|shoulder|delt/i, slugs: ['deltoids'] },
+  { re: /سینه|پرس\s*سینه|chest|pec|bench/i, slugs: ['chest'] },
+  { re: /زیر\s*بغل|لت|پشت(?!\s*(?:بازو|پا))|lats?|upper\s*back|rows?/i, slugs: ['upper-back'] },
+  { re: /کول|ذوزنقه|traps?|trapezius/i, slugs: ['trapezius'] },
+  { re: /فیله|کمر|lower\s*back/i, slugs: ['lower-back'] },
+  { re: /ساعد|forearm/i, slugs: ['forearm'] },
+  { re: /شکم|سیکس\s*پک|میان‌?\s*تنه|کر\b|abs?|core|abdom/i, slugs: ['abs'] },
+  { re: /پهلو|oblique/i, slugs: ['obliques'] },
+  { re: /باسن|گلوت|glute/i, slugs: ['gluteal'] },
+  { re: /ساق|calves|calf/i, slugs: ['calves'] },
+  { re: /(?:^|[\s،,:؛-])پا(?:$|[\s،,:؛-])|ران|اسکوات|legs?|lower\s*body|squat/i, slugs: ['quadriceps', 'hamstring', 'gluteal', 'calves'] },
+  { re: /پوش|هل\s*دادن|\bpush\b/i, slugs: ['chest', 'deltoids', 'triceps'] },
+  { re: /پول|کشش|\bpull\b/i, slugs: ['upper-back', 'biceps'] },
+  { re: /بالا\s*تنه|upper\s*body/i, slugs: ['chest', 'upper-back', 'deltoids'] },
+  { re: /فول\s*بادی|کل\s*بدن|full\s*body/i, slugs: ['chest', 'upper-back', 'quadriceps', 'abs'] },
+]
 
-  const chosen = []
-  const seenRegions = new Set()
-  const topLoad = Number(muscleLoad[worked[0]]) || 0
+/** Stage 2: detect target muscle slugs from workout/routine title keywords. */
+export function detectMusclesFromTitle(title) {
+  const raw = typeof title === 'string' ? title.trim() : ''
+  if (!raw) return {}
 
-  for (const slug of worked) {
-    const meta = MUSCLE_FOCUS[slug]
-    if (!meta || seenRegions.has(meta.region)) continue
-    const loadVal = Number(muscleLoad[slug]) || 0
-    if (chosen.length > 0 && topLoad > 0 && loadVal / topLoad < SECOND_REGION_THRESHOLD) {
-      continue
+  const detected = {}
+  TITLE_KEYWORD_RULES.forEach(rule => {
+    if (rule.re.test(raw)) {
+      rule.slugs.forEach(slug => {
+        detected[slug] = (detected[slug] || 0) + 1
+      })
     }
-    // For the legs region, prefer the iconic front thighs (quadriceps) view when quads are meaningfully worked.
-    let picked = slug
-    if (meta.region === 'legs' && slug !== 'quadriceps') {
-      const quadLoad = Number(muscleLoad.quadriceps) || 0
-      if (quadLoad > 0 && quadLoad >= loadVal * 0.7) {
-        picked = 'quadriceps'
+  })
+
+  if (!detected.biceps && !detected.triceps && /(?:^|[\s،,:؛-])بازو(?:$|[\s،,:؛-])|\barms?\b/i.test(raw)) {
+    detected.biceps = 1
+    detected.triceps = 1
+  }
+
+  return detected
+}
+
+/**
+ * Pick up to `maxCount` (default 2, or 1 for >5/wk specialists) distinct anatomical regions
+ * ranked by exercise load + title keyword priority. Each region figure highlights all worked
+ * muscles within that region.
+ */
+export function pickFocusRegions(muscleLoad, maxCount = 2, titleLoad = null) {
+  const combined = { ...(muscleLoad || {}) }
+  const maxEx = Math.max(0, ...Object.values(combined).map(v => Number(v) || 0))
+  if (titleLoad) {
+    for (const [slug, val] of Object.entries(titleLoad)) {
+      if ((Number(val) || 0) > 0) {
+        // Ensure muscles explicitly named in the title are never drowned out by heavier primary exercises
+        combined[slug] = Math.max(Number(combined[slug]) || 0, maxEx > 0 ? maxEx * 0.7 : 1)
       }
     }
-    seenRegions.add(meta.region)
-    chosen.push(picked)
+  }
+
+  const { worked } = rankOf(combined)
+  if (!worked.length) return []
+
+  const regionScores = {}
+  const titleRegions = new Set(
+    Object.keys(titleLoad || {})
+      .filter(s => (Number(titleLoad[s]) || 0) > 0)
+      .map(s => SLUG_TO_REGION[s])
+      .filter(Boolean)
+  )
+
+  for (const slug of worked) {
+    const region = SLUG_TO_REGION[slug]
+    if (!region) continue
+    regionScores[region] = (regionScores[region] || 0) + (Number(combined[slug]) || 0)
+  }
+
+  const orderedRegions = Object.keys(regionScores).sort((a, b) => {
+    const aTitle = titleRegions.has(a) ? 1 : 0
+    const bTitle = titleRegions.has(b) ? 1 : 0
+    if (aTitle !== bTitle) return bTitle - aTitle
+    return regionScores[b] - regionScores[a]
+  })
+
+  if (!orderedRegions.length) return []
+  const topScore = regionScores[orderedRegions[0]] || 0
+  const chosen = []
+
+  for (const region of orderedRegions) {
+    if (chosen.length > 0 && !titleRegions.has(region) && topScore > 0 && regionScores[region] / topScore < 0.25) {
+      continue
+    }
+    const cfg = REGIONS[region]
+    // Highlight all worked muscles in this region (or all region muscles if it came from title only)
+    const workedInRegion = cfg.slugs.filter(s => (Number(combined[s]) || 0) > 0)
+    const highlight = workedInRegion.length ? workedInRegion : cfg.slugs
+    // For legs when only back-of-leg muscles (glutes/hamstrings) were worked and no quads, use back view
+    const view = region === 'legs' && !highlight.includes('quadriceps') && (highlight.includes('gluteal') || highlight.includes('hamstring'))
+      ? 'back'
+      : cfg.view
+    chosen.push({ region, view, crop: cfg.crop, highlight })
     if (chosen.length >= maxCount) break
   }
 
@@ -67,8 +136,9 @@ function cropViewBox(vbStr, crop) {
   return `${vx + vw * fx} ${vy + vh * fy} ${vw * fw} ${vh * fh}`
 }
 
-function FocusedMuscleFigure({ view, crop, primarySlug }) {
+function FocusedRegionFigure({ view, crop, highlight }) {
   const vb = cropViewBox(view.vb, crop)
+  const targetSet = useMemo(() => new Set(highlight), [highlight])
   return (
     <div className="workout-hero-anatomy-item">
       <svg
@@ -81,7 +151,7 @@ function FocusedMuscleFigure({ view, crop, primarySlug }) {
           (view.p[slug] || []).map((d, i) => <path key={`i-${slug}-${i}`} className="wh-sil" d={d} />)
         )}
         {MUSCLES.map(slug => {
-          const isTarget = slug === primarySlug
+          const isTarget = targetSet.has(slug)
           return (view.p[slug] || []).map((d, i) => (
             <path key={`m-${slug}-${i}`} className={`wh-m ${isTarget ? 'l4' : 'l0'}`} d={d} />
           ))
@@ -95,37 +165,37 @@ export default function WorkoutHeroArtwork({
   isTraining,
   iconName,
   muscleLoad = null,
+  titleLoad = null,
   body = 'male',
   maxFocus = 2,
 }) {
-  const focusSlugs = useMemo(
-    () => pickFocusMuscles(muscleLoad, maxFocus),
-    [muscleLoad, maxFocus]
+  const focusRegions = useMemo(
+    () => pickFocusRegions(muscleLoad, maxFocus, titleLoad),
+    [muscleLoad, maxFocus, titleLoad]
   )
 
   const paths = useBodyPaths()
-  const geo = focusSlugs.length && paths ? (paths[body] || paths.male) : null
+  const geo = focusRegions.length && paths ? (paths[body] || paths.male) : null
   const figures = useMemo(() => {
     if (!geo) return []
-    return focusSlugs
-      .map(slug => {
-        const meta = MUSCLE_FOCUS[slug]
-        const view = meta ? geo[meta.view] : null
-        return view ? { slug, view, crop: meta.crop } : null
+    return focusRegions
+      .map(item => {
+        const view = geo[item.view]
+        return view ? { ...item, view } : null
       })
       .filter(Boolean)
-  }, [geo, focusSlugs])
+  }, [geo, focusRegions])
 
   return (
     <div className="card-decor workout-hero-art" aria-hidden="true">
       {figures.length > 0 ? (
         <div className={`workout-hero-anatomy ${figures.length > 1 ? 'is-dual' : 'is-single'}`}>
           {figures.map(fig => (
-            <FocusedMuscleFigure
-              key={fig.slug}
+            <FocusedRegionFigure
+              key={fig.region}
               view={fig.view}
               crop={fig.crop}
-              primarySlug={fig.slug}
+              highlight={fig.highlight}
             />
           ))}
         </div>

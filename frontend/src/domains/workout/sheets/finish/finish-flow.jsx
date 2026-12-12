@@ -30,7 +30,7 @@ export function finishWorkout() {
   finishWorkoutSheet()
 }
 
-export function finishWorkoutSheet({ onDiscard } = {}) {
+export function finishWorkoutSheet() {
   if (S().active?.editingWorkoutId) { saveWorkoutEdits(); return }
   const A = S().active
   if (!A) return
@@ -162,18 +162,22 @@ export function finishWorkoutSheet({ onDiscard } = {}) {
           )}
         </div>
 
-        {/* Motivational Retention Message */}
         <div style={{
-          padding: '10px 12px', borderRadius: 12,
-          background: 'rgba(16, 185, 129, 0.08)', border: '1px solid rgba(16, 185, 129, 0.2)',
-          color: '#10b981', fontSize: 12, lineHeight: 1.6, textAlign: 'center', marginBottom: 16,
+          display: 'flex', alignItems: 'flex-start', gap: 10,
+          padding: '12px 14px', borderRadius: 14,
+          background: 'var(--surface-2)', color: 'var(--label)', marginBottom: 16,
         }}>
-          <Icon name="sparkles" style={{ fontSize: 13, marginInlineEnd: 6 }} />
-          <span>
-            {isFa
-              ? 'حیفه تا اینجا اومدی و رها کنی؛ با تکمیل این چند ست به هدف امروزت می‌رسی و پیشرفتت ثبت میشه!'
-              : 'You came this far! Finish these remaining sets to complete 100% of your target.'}
-          </span>
+          <Icon name="sparkles" style={{ width: 18, height: 18, flexShrink: 0, color: 'var(--blue)', marginTop: 2 }} />
+          <div style={{ textAlign: 'start', minWidth: 0 }}>
+            <div style={{ fontSize: 13, fontWeight: 700, lineHeight: 1.6 }}>
+              {isFa ? 'پیشرفتت ارزشمنده' : 'Your progress matters'}
+            </div>
+            <div style={{ color: 'var(--label-2)', fontSize: 12, lineHeight: 1.7, marginTop: 2 }}>
+              {isFa
+                ? 'می‌تونی ادامه بدی یا همین‌جا تمرین رو تموم کنی و پیشرفتت رو ذخیره کنی.'
+                : 'Keep going, or finish now and save the progress you’ve made.'}
+            </div>
+          </div>
         </div>
 
         {/* Actions */}
@@ -196,18 +200,6 @@ export function finishWorkoutSheet({ onDiscard } = {}) {
             {isFa ? 'پایان زودهنگام و ذخیره پیشرفت' : t('Finish early & save progress')}
           </Button>
 
-          {onDiscard && (
-            <button
-              type="button"
-              onClick={() => { close(); onDiscard() }}
-              style={{
-                background: 'none', border: 'none', color: 'var(--red)', fontSize: 12,
-                cursor: 'pointer', padding: '6px 0', textAlign: 'center', marginTop: 2,
-              }}
-            >
-              {isFa ? 'لغو و حذف جلسه' : t('Discard workout')}
-            </button>
-          )}
         </div>
       </div>
     ))
@@ -268,11 +260,21 @@ export function doFinishWorkout() {
         }
       })
       s.workouts.push(w)
+      // Saving a challenge session confirms the day, even when some planned sets were skipped.
+      // An empty session (the “finish without saving” path) must not advance the challenge.
+      if (A.challenge && w.entries.length > 0) {
+        const run = (s.challengeRuns || []).find(item => item.runId === A.challenge.runId)
+        if (run && !run.completedDays.includes(A.challenge.day)) {
+          run.completedDays.push(A.challenge.day)
+          run.lastCompletedDate = w.d
+          if (run.completedDays.length >= run.durationDays) run.completedAt = Date.now()
+        }
+      }
     }
     s.active = null
     // A rotation pass this app manages starts its next pass the moment the last session lands
     // (lib/workout/rotation.js). A planner's queue is left alone: it completes and waits for its writer.
-    refillAfter(s, w)
+    if (!A.challenge) refillAfter(s, w)
   }, 'now')
   useStore.getState().autoBackupNow()
 

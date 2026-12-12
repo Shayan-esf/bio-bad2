@@ -1,156 +1,52 @@
-import React from 'react'
+import React, { useId } from 'react'
 
-/**
- * ChallengeGordolMascot
- * 3D-styled Blue Titan Bodybuilder mascot standing proudly with crossed arms.
- * Matches exact aesthetics from the user's reference mockup.
- */
 export default function ChallengeGordolMascot({ className = '', size = 180 }) {
+  const id = useId().replace(/:/g, '')
+  const skin = `skin-${id}`
+  const shirt = `shirt-${id}`
+
   return (
     <div
-      className={`relative flex items-center justify-center select-none pointer-events-none ${className}`}
+      className={`pointer-events-none relative flex select-none items-center justify-center ${className}`}
       style={{ width: size, height: size * 1.15 }}
       aria-hidden="true"
     >
-      <svg
-        viewBox="0 0 280 340"
-        className="w-full h-full overflow-visible drop-shadow-md"
-        fill="none"
-        xmlns="http://www.w3.org/2000/svg"
-      >
+      <svg viewBox="0 0 160 184" className="h-full w-full overflow-visible" fill="none">
         <defs>
-          {/* Floor Shadow */}
-          <radialGradient id="gordolFloorShadow" cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stopColor="#0f172a" stopOpacity="0.35" />
-            <stop offset="60%" stopColor="#0f172a" stopOpacity="0.12" />
-            <stop offset="100%" stopColor="#0f172a" stopOpacity="0" />
-          </radialGradient>
-
-          {/* 3D Blue Titan Skin Gradient */}
-          <linearGradient id="titanSkinGrad" x1="140" y1="20" x2="140" y2="310" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor="#93C5FD" />
-            <stop offset="25%" stopColor="#60A5FA" />
-            <stop offset="65%" stopColor="#3B82F6" />
-            <stop offset="100%" stopColor="#1D4ED8" />
+          <linearGradient id={skin} x1="45" y1="16" x2="115" y2="125" gradientUnits="userSpaceOnUse">
+            <stop stopColor="#A7D4FF" />
+            <stop offset="1" stopColor="#438BEB" />
           </linearGradient>
-
-          {/* Pectorals & Muscle Highlight Specular */}
-          <linearGradient id="muscleSpecular" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.5" />
-            <stop offset="40%" stopColor="#DBEAFE" stopOpacity="0.2" />
-            <stop offset="100%" stopColor="#3B82F6" stopOpacity="0" />
-          </linearGradient>
-
-          {/* Dark Athletic Shorts */}
-          <linearGradient id="shortsGrad" x1="140" y1="180" x2="140" y2="240" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor="#334155" />
-            <stop offset="60%" stopColor="#1E293B" />
-            <stop offset="100%" stopColor="#0F172A" />
+          <linearGradient id={shirt} x1="47" y1="75" x2="112" y2="135" gradientUnits="userSpaceOnUse">
+            <stop stopColor="#34445E" />
+            <stop offset="1" stopColor="#17243B" />
           </linearGradient>
         </defs>
 
-        {/* Floor Ambient Shadow */}
-        <ellipse cx="140" cy="322" rx="72" ry="12" fill="url(#gordolFloorShadow)" />
-
-        {/* Feet */}
-        <path d="M110 310 C100 310 94 316 98 322 C102 328 122 328 126 322 C128 318 122 310 110 310 Z" fill="#2563EB" />
-        <path d="M170 310 C180 310 186 316 182 322 C178 328 158 328 154 322 C152 318 158 310 170 310 Z" fill="#2563EB" />
-
-        {/* Legs / Calves / Quads */}
-        <path d="M106 230 C104 260 102 285 110 315 C116 315 124 285 126 230 Z" fill="#3B82F6" />
-        <path d="M174 230 C176 260 178 285 170 315 C164 315 156 285 154 230 Z" fill="#3B82F6" />
-
-        {/* Athletic Patterned Shorts */}
-        <path
-          d="M100 185 C112 182 168 182 180 185 L186 232 C172 236 156 236 146 226 C136 236 120 236 94 232 Z"
-          fill="url(#shortsGrad)"
-        />
-        {/* Shorts texture accents */}
-        <path d="M110 196 Q115 198 118 205" stroke="#475569" strokeWidth="2" strokeLinecap="round" opacity="0.6" />
-        <path d="M162 196 Q167 198 170 205" stroke="#475569" strokeWidth="2" strokeLinecap="round" opacity="0.6" />
-
-        {/* Muscular Abdominals (6-pack) */}
-        <g opacity="0.9">
-          <rect x="122" y="145" width="16" height="11" rx="3" fill="#2563EB" />
-          <rect x="142" y="145" width="16" height="11" rx="3" fill="#2563EB" />
-          <rect x="122" y="159" width="16" height="11" rx="3" fill="#1D4ED8" />
-          <rect x="142" y="159" width="16" height="11" rx="3" fill="#1D4ED8" />
-          <rect x="124" y="173" width="14" height="9" rx="2" fill="#1E40AF" />
-          <rect x="142" y="173" width="14" height="9" rx="2" fill="#1E40AF" />
-        </g>
-
-        {/* Torso & Huge Shoulders (Delts) */}
-        <path
-          d="M72 108 C64 125 68 155 86 175 C94 184 106 186 112 186 L168 186 C174 186 186 184 194 175 C212 155 216 125 208 108 C198 90 178 86 160 86 L120 86 C102 86 82 90 72 108 Z"
-          fill="url(#titanSkinGrad)"
-        />
-
-        {/* Massive Pectoral Muscles (Chest) */}
-        {/* Left Pec */}
-        <path
-          d="M86 106 C86 94 120 92 136 98 C138 122 136 138 122 142 C104 146 86 130 86 106 Z"
-          fill="url(#titanSkinGrad)"
-        />
-        <path
-          d="M92 104 C94 98 116 96 130 102 C132 118 126 130 118 134 C104 136 94 124 92 104 Z"
-          fill="url(#muscleSpecular)"
-        />
-
-        {/* Right Pec */}
-        <path
-          d="M194 106 C194 94 160 92 144 98 C142 122 144 138 158 142 C176 146 194 130 194 106 Z"
-          fill="url(#titanSkinGrad)"
-        />
-        <path
-          d="M188 104 C186 98 164 96 150 102 C148 118 154 130 162 134 C176 136 186 124 188 104 Z"
-          fill="url(#muscleSpecular)"
-        />
-
-        {/* Crossed Muscular Arms in Front */}
-        {/* Left Bicep & Forearm folding over */}
-        <path
-          d="M68 112 C60 130 68 162 86 172 C102 180 148 180 162 165 C166 160 164 150 154 150 C138 150 104 154 94 146 C84 138 80 120 84 112 Z"
-          fill="#3B82F6"
-        />
-        {/* Right Bicep & Forearm folding across */}
-        <path
-          d="M212 112 C220 130 212 162 194 172 C178 180 132 180 118 165 C114 160 116 150 126 150 C142 150 176 154 186 146 C196 138 200 120 196 112 Z"
-          fill="#2563EB"
-        />
-
-        {/* Head & Neck */}
-        {/* Neck */}
-        <path d="M120 74 L120 90 L160 90 L160 74 Z" fill="#2563EB" />
-
-        {/* Cute Mascot Head */}
-        <ellipse cx="140" cy="54" rx="28" ry="32" fill="url(#titanSkinGrad)" />
-        <ellipse cx="136" cy="46" rx="20" ry="22" fill="url(#muscleSpecular)" opacity="0.6" />
-
-        {/* Friendly Expressive Cute Eyes */}
-        <g>
-          {/* Left Eye */}
-          <ellipse cx="130" cy="52" rx="4.5" ry="5.5" fill="#FFFFFF" />
-          <circle cx="131" cy="52" r="2.8" fill="#0F172A" />
-          <circle cx="132" cy="50.5" r="1.1" fill="#FFFFFF" />
-
-          {/* Right Eye */}
-          <ellipse cx="150" cy="52" rx="4.5" ry="5.5" fill="#FFFFFF" />
-          <circle cx="149" cy="52" r="2.8" fill="#0F172A" />
-          <circle cx="150" cy="50.5" r="1.1" fill="#FFFFFF" />
-
-          {/* Cute Smile */}
-          <path
-            d="M135 63 Q140 68 145 63"
-            stroke="#0F172A"
-            strokeWidth="2"
-            strokeLinecap="round"
-            fill="none"
-          />
-
-          {/* Subtle Cheerful Cheeks */}
-          <ellipse cx="123" cy="58" rx="3.5" ry="2" fill="#F43F5E" opacity="0.4" />
-          <ellipse cx="157" cy="58" rx="3.5" ry="2" fill="#F43F5E" opacity="0.4" />
-        </g>
+        <ellipse cx="80" cy="174" rx="48" ry="6" fill="#182F50" opacity=".12" />
+        {/* Shoes and legs */}
+        <path d="M59 128h18l-3 32H60zM83 128h18l-1 32H86z" fill={`url(#${skin})`} />
+        <path d="M58 156h18v7c0 5-5 8-11 8H53c-3 0-5-2-4-5 1-4 5-7 9-10ZM84 156h17c4 3 8 6 9 10 1 3-1 5-4 5H94c-6 0-10-3-10-8z" fill="#24334C" />
+        <path d="M51 166h23M86 166h22" stroke="#F8FAFC" strokeWidth="3" strokeLinecap="round" />
+        {/* Arms and athletic top */}
+        <path d="M48 79c-10 2-17 11-18 25l-2 15c-.5 7 3 11 8 11 5 0 8-4 9-9l4-16M112 79c10 2 17 11 18 25l2 15c.5 7-3 11-8 11-5 0-8-4-9-9l-4-16" fill={`url(#${skin})`} />
+        <path d="M50 79c8-5 18-7 30-7s22 2 30 7l4 15-6 4-2 31H54l-2-31-6-4z" fill={`url(#${shirt})`} />
+        <path d="M54 126h52l3 18H83l-3-6-3 6H51z" fill="#17243B" />
+        <path d="M68 79c2 6 6 9 12 9s10-3 12-9" stroke="#71839C" strokeWidth="2.5" strokeLinecap="round" />
+        <path d="M73 105l7-7 7 7-7 7z" fill="#A7D4FF" opacity=".9" />
+        <path d="M78 103h4v4h-4z" fill="#34445E" />
+        {/* Friendly oversized face */}
+        <path d="M68 69h24v13c-3 4-7 6-12 6s-9-2-12-6z" fill="#65A6F1" />
+        <ellipse cx="80" cy="44" rx="32" ry="35" fill={`url(#${skin})`} />
+        <path d="M50 38c2-20 15-30 30-30 16 0 28 10 30 27-9-2-15-7-19-13-8 8-22 13-41 16Z" fill="#263851" />
+        <path d="M57 28c6-11 17-16 29-15" stroke="#536781" strokeWidth="3" strokeLinecap="round" opacity=".7" />
+        <path d="M61 45c3-2 7-2 10 0M89 45c3-2 7-2 10 0" stroke="#304A70" strokeWidth="2.5" strokeLinecap="round" />
+        <ellipse cx="66" cy="52" rx="3.5" ry="4.5" fill="#1C3354" />
+        <ellipse cx="94" cy="52" rx="3.5" ry="4.5" fill="#1C3354" />
+        <circle cx="67" cy="51" r="1" fill="white" /><circle cx="95" cy="51" r="1" fill="white" />
+        <ellipse cx="58" cy="60" rx="5" ry="2.5" fill="#F59FAE" opacity=".5" />
+        <ellipse cx="102" cy="60" rx="5" ry="2.5" fill="#F59FAE" opacity=".5" />
+        <path d="M73 62c2 4 5 5 7 5s5-1 7-5" stroke="#26466E" strokeWidth="2.5" strokeLinecap="round" />
       </svg>
     </div>
   )

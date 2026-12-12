@@ -1,0 +1,1173 @@
+/* Guided stretching & mobility session — calm, interactive, RTL-first layout */
+
+@property --value {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
+
+/* A running session owns its own safe-area and content padding. */
+#app:has(.guided-session) {
+  padding: 0;
+}
+
+.guided-session {
+  --gs-accent: var(--blue, #155dfc);
+  --gs-rest: #0f9d7a;
+  --gs-done: #16a34a;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-height: 100dvh;
+  box-sizing: border-box;
+  padding: 0 var(--pad, 16px) calc(40px + var(--sab, 0px));
+}
+
+.guided-session[data-kind="rest"] {
+  --gs-accent: var(--gs-rest);
+}
+
+.guided-session[data-kind="done"] {
+  --gs-accent: var(--gs-done);
+}
+
+.guided-session button:focus-visible,
+.guided-session summary:focus-visible {
+  outline: 2px solid var(--gs-accent);
+  outline-offset: 3px;
+}
+
+/* The same workout HUD is used here with a timed-session navigation row. */
+.gs-header-wrap {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  min-width: 0;
+  margin-inline: calc(-1 * var(--pad, 16px));
+  padding: calc(var(--sat, 0px) + var(--conn, 0px) + var(--ghost, 0px)) var(--pad, 16px) 0;
+  background: var(--surface);
+}
+
+.gs-header-wrap .whdr-title-row {
+  padding-top: 0.75rem;
+}
+
+/* Keep breathing room under the sticky header while the media scrolls behind it. */
+.gs-header-wrap:has(.workout-card-hud[data-compact]) {
+  padding-bottom: 16px;
+}
+
+.gs-header-wrap:has(.workout-card-hud[data-compact])::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: 16px;
+  background: var(--bg);
+  pointer-events: none;
+}
+
+.guided-session .gs-hud-picker {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex: 1;
+  min-width: 0;
+  gap: 8px;
+  padding: 4px 10px;
+  text-align: start;
+}
+
+.gs-hud-picker > span {
+  display: grid;
+  min-width: 0;
+  line-height: 1.35;
+}
+
+.gs-hud-picker small {
+  color: var(--label-2);
+  font-size: 11px;
+}
+
+.gs-hud-picker strong {
+  overflow: hidden;
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.gs-hud-sheet { padding: 8px 16px 24px; }
+.gs-hud-sheet h3 { margin: 0 0 14px; }
+.gs-hud-sheet-list { display: grid; gap: 8px; max-height: 60vh; overflow-y: auto; }
+.gs-hud-sheet-list button {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: center;
+  min-height: 48px;
+  padding: 10px 12px;
+  border: 1px solid var(--border-hairline);
+  border-radius: 12px;
+  background: var(--surface-2);
+  color: var(--label);
+  text-align: start;
+}
+.gs-hud-sheet-list button[aria-current] { border-color: var(--blue); }
+.gs-hud-sheet-list small { color: var(--label-2); white-space: nowrap; }
+
+.gs-session-menu {
+  display: grid;
+  gap: 12px;
+  padding: 8px 16px 24px;
+  color: var(--label);
+}
+.gs-session-menu-heading, .gs-session-menu-group, .gs-session-menu-discard {
+  border-radius: 20px;
+  background: var(--surface);
+}
+.gs-session-menu-heading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+}
+.gs-session-menu-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 14px;
+  background: var(--surface-2);
+}
+.gs-session-menu-heading > div { display: grid; gap: 2px; min-width: 0; }
+.gs-session-menu-heading small { color: var(--label-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gs-session-menu h3 { margin: 4px 4px 0; font-size: 13px; color: var(--label-2); }
+.gs-session-menu-group { overflow: hidden; }
+.gs-session-menu-group button, .gs-session-menu-discard {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 12px;
+  min-height: 60px;
+  padding: 8px 12px;
+  border: 0;
+  background: var(--surface);
+  color: var(--label);
+  text-align: start;
+  font: inherit;
+  cursor: pointer;
+}
+.gs-session-menu-group button + button { border-top: 1px solid var(--border-hairline); }
+.gs-session-menu-discard, .gs-discard-confirm { color: #d33f49; }
+
+@media (max-width: 600px) {
+  .gs-header-wrap.active-workout .workout-card-hud {
+    position: static;
+    margin: 0;
+    padding: 0 0 1px;
+  }
+}
+
+/* Main flow body — normal vertical scroll, zero fixed bottom overlap */
+.gs-body {
+  display: grid;
+  gap: 14px;
+}
+
+/* Hero visual stage — spacious, crisp GIF display */
+.gs-visual-stage {
+  width: 100%;
+}
+
+.gs-media-frame {
+  width: 100%;
+  overflow: hidden;
+  border-radius: 24px;
+  border: 0;
+  background: #fff;
+  box-shadow: 0 10px 28px color-mix(in srgb, #0a090a 6%, transparent);
+}
+
+.gs-media-frame .exmedia {
+  margin-bottom: 0;
+  border-radius: 0;
+  background: #fff;
+}
+
+.gs-media-frame .exmedia > :is(img, video, .exmedia-x) {
+  width: 100%;
+  height: clamp(240px, 38dvh, 340px);
+  object-fit: contain;
+}
+
+/* Rest stage card — calm breathing aesthetic + next movement preview */
+.gs-rest-card {
+  display: grid;
+  gap: 16px;
+  justify-items: center;
+  text-align: center;
+  padding: 26px 20px 20px;
+  border-radius: 24px;
+  border: 0;
+  background:
+    radial-gradient(ellipse at 50% 0%, color-mix(in srgb, var(--gs-rest) 14%, transparent) 0%, transparent 72%),
+    var(--surface);
+  box-shadow: 0 10px 28px color-mix(in srgb, var(--gs-rest) 8%, transparent);
+}
+
+.gs-rest-orb {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 82px;
+  height: 82px;
+}
+
+.gs-rest-orb-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--gs-rest) 16%, transparent);
+  animation: gs-breathe 4.4s ease-in-out infinite;
+}
+
+.gs-rest-orb-core {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--gs-rest) 20%, var(--surface));
+  color: var(--gs-rest);
+}
+
+@keyframes gs-breathe {
+  0%, 100% { transform: scale(0.92); opacity: 0.55; }
+  50% { transform: scale(1.16); opacity: 1; }
+}
+
+.gs-rest-copy {
+  display: grid;
+  gap: 6px;
+  max-width: 420px;
+}
+
+.gs-rest-tag {
+  font-size: 12px;
+  font-weight: 750;
+  color: var(--gs-rest);
+}
+
+.gs-rest-copy h1 {
+  margin: 0;
+  font-size: clamp(22px, 5vw, 28px);
+  font-weight: 900;
+  line-height: 1.4;
+  color: var(--label);
+}
+
+.gs-rest-copy p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.85;
+  color: var(--label-2);
+}
+
+.gs-rest-upnext {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 18px;
+  border: 0;
+  background: var(--surface-2);
+  text-align: start;
+}
+
+.gs-rest-upnext-thumb {
+  flex: 0 0 52px;
+  height: 52px;
+  border-radius: 14px;
+  overflow: hidden;
+  background: #fff;
+  display: grid;
+  place-items: center;
+}
+
+.gs-rest-upnext-thumb .thumb {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.gs-rest-upnext-copy {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+
+.gs-rest-upnext-copy span {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--label-3);
+}
+
+.gs-rest-upnext-copy strong {
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--label);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.gs-rest-upnext-sec {
+  flex: none;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--gs-rest) 14%, var(--surface));
+  color: var(--gs-rest);
+  font-size: 12px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Exercise title + multi-set pills */
+.gs-identity {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  min-width: 0;
+  text-align: start;
+}
+
+.gs-title-block {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+  flex: 1;
+}
+
+.gs-title-block h1 {
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 20px;
+  font-weight: 900;
+  line-height: 1.45;
+  color: var(--label);
+}
+
+.gs-title-en {
+  margin: 0;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--label-3);
+  letter-spacing: 0.01em;
+  text-align: right;
+  text-transform: capitalize;
+}
+
+.gs-sets-strip {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 7px;
+}
+
+.gs-set-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--sep);
+  background: var(--surface);
+  color: var(--label-2);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 750;
+  flex: none;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+}
+
+.gs-set-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--label) 26%, transparent);
+}
+
+.gs-set-pill.is-current {
+  min-height: 32px;
+  padding: 5px 12px;
+  border: 0;
+  border-radius: 11px;
+  background: color-mix(in srgb, var(--blue) 12%, var(--surface));
+  color: var(--blue);
+  font-size: 12px;
+  font-weight: 850;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+[data-theme="dark"] .gs-set-pill.is-current {
+  color: #a8c7ff;
+}
+
+.gs-set-pill.is-current .gs-set-dot {
+  background: var(--gs-accent);
+}
+
+.gs-set-pill.is-done {
+  border-color: color-mix(in srgb, var(--gs-done) 36%, var(--sep));
+  background: color-mix(in srgb, var(--gs-done) 10%, var(--surface));
+  color: var(--gs-done);
+}
+
+/* Inline player card — timer ring + quick adjust + pause/resume/skip right above the fold */
+.gs-player-card {
+  display: grid;
+  gap: 20px;
+  padding: 18px;
+  border-radius: 24px;
+  border: 0;
+  background: linear-gradient(150deg, color-mix(in srgb, var(--gs-accent) 8%, var(--surface)), var(--surface) 72%);
+  box-shadow: 0 8px 24px color-mix(in srgb, var(--label) 5%, transparent);
+}
+
+.guided-session .gs-control-card {
+  display: grid;
+  gap: 12px;
+  border: 0;
+}
+
+.guided-session .gs-control-card .workout-session-clock { margin: 0; border: 0; }
+.gs-session-actions button:disabled { opacity: .45; cursor: default; }
+
+.gs-finish-confirm {
+  display: grid;
+  gap: 12px;
+  padding: 12px 20px 24px;
+  text-align: center;
+}
+.gs-finish-confirm-icon {
+  display: grid;
+  place-items: center;
+  justify-self: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 18px;
+  background: color-mix(in srgb, #f59e0b 16%, var(--surface));
+  color: #b76a00;
+}
+.gs-finish-confirm h3 { margin: 0; color: var(--label); }
+.gs-finish-confirm p { margin: 0 0 4px; color: var(--label-2); line-height: 1.8; font-size: 13px; }
+.gs-finish-confirm .gs-btn { width: 100%; }
+
+.gs-player-heading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.gs-player-heading > div {
+  flex: 1;
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.gs-player-heading strong { color: var(--label); font-size: 16px; font-weight: 700; line-height: 1.5; }
+.gs-player-heading > div > span { color: var(--label-2); font-size: 12px; font-weight: 400; line-height: 1.5; }
+.gs-player-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 9px;
+  border-radius: 999px;
+  color: var(--gs-accent);
+  background: color-mix(in srgb, var(--gs-accent) 10%, var(--surface));
+  font-size: 12px;
+  font-weight: 600;
+}
+.gs-player-status > span { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.gs-player-card[data-paused] .gs-player-status { color: var(--label-2); background: var(--surface-2); }
+
+.gs-timer-hint {
+  display: grid;
+  gap: 3px;
+  padding-inline: 3px;
+  margin-bottom: 4px;
+}
+.gs-timer-hint strong { color: var(--label); font-size: 14px; font-weight: 700; line-height: 1.5; }
+.gs-timer-hint span { color: var(--label-2); font-size: 12px; font-weight: 400; line-height: 1.5; }
+
+.gs-timer-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.gs-ring-wrap {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: none;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 25%, var(--surface), color-mix(in srgb, var(--gs-accent) 9%, var(--surface)));
+  box-shadow: 0 5px 20px color-mix(in srgb, var(--gs-accent) 13%, transparent), inset 0 0 0 1px color-mix(in srgb, var(--gs-accent) 8%, transparent);
+  cursor: pointer;
+  transition: transform 160ms ease;
+}
+
+.gs-ring-wrap:active { transform: scale(.96); }
+
+/* Semantic <progress> ring using conic-gradient + border-area with mask-image fallback */
+progress.gs-progress-ring {
+  --size: clamp(128px, 36vw, 150px);
+  --thickness: 9px;
+  --track-color: color-mix(in srgb, var(--label) 9%, transparent);
+  --fill-color: var(--gs-accent);
+  appearance: none;
+  width: var(--size);
+  height: var(--size);
+  border-radius: 50%;
+  border: var(--thickness) solid transparent;
+  background: conic-gradient(
+    var(--fill-color) calc(var(--value, 0) * 1%),
+    var(--track-color) 0
+  );
+  background-origin: border-box;
+  background-clip: border-area;
+  transition: --value 0s linear;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  progress.gs-progress-ring {
+    transition: --value 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+}
+
+progress.gs-progress-ring::-webkit-progress-bar,
+progress.gs-progress-ring::-webkit-progress-value {
+  display: none;
+  background: none;
+}
+
+progress.gs-progress-ring::-moz-progress-bar {
+  display: none;
+  background: none;
+}
+
+@supports not (background-clip: border-area) {
+  progress.gs-progress-ring {
+    border: 0;
+    mask-image: radial-gradient(
+      transparent calc(50% - var(--thickness)),
+      black calc(50% - var(--thickness) + 0.5px)
+    );
+    -webkit-mask-image: radial-gradient(
+      transparent calc(50% - var(--thickness)),
+      black calc(50% - var(--thickness) + 0.5px)
+    );
+  }
+}
+
+@media (forced-colors: active) {
+  progress.gs-progress-ring {
+    forced-color-adjust: none;
+    --fill-color: CanvasText;
+    --track-color: Canvas;
+  }
+}
+
+.gs-ring-center {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  pointer-events: none;
+}
+
+.gs-ring-caption {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--label-2);
+}
+
+.guided-timer {
+  font-size: 34px;
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  line-height: 1.08;
+  font-variant-numeric: tabular-nums;
+  color: var(--label);
+}
+
+.gs-ring-action {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--gs-accent) 12%, var(--surface));
+  color: var(--gs-accent);
+}
+
+.gs-quick-adjust {
+  flex: 1;
+  display: grid;
+  gap: 8px;
+}
+
+.gs-chip-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--sep);
+  border-radius: 14px;
+  background: var(--surface-2);
+  color: var(--label);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s ease, transform 0.12s ease;
+}
+
+.gs-chip-btn:active {
+  transform: scale(0.97);
+}
+
+.gs-controls-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.gs-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 50px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 16px;
+  cursor: pointer;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 800;
+  transition: transform 0.12s ease, opacity 0.15s ease, background-color 0.15s ease;
+}
+
+.gs-btn:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.gs-btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.gs-btn-icon {
+  flex: 0 0 50px;
+  padding: 0;
+  background: var(--surface-2);
+  color: var(--label);
+}
+
+.gs-btn-primary {
+  flex: 1 1 auto;
+  background: var(--primary-action, #0a090a);
+  color: var(--on-primary, #fff);
+}
+
+.gs-btn-ghost {
+  flex: 0 0 auto;
+  background: var(--surface-2);
+  color: var(--label);
+  font-size: 13px;
+  padding-inline: 14px;
+}
+
+.gs-btn-outline {
+  width: 100%;
+  min-height: 46px;
+  border: 1px solid var(--sep);
+  background: var(--surface);
+  color: var(--label);
+  font-size: 13px;
+}
+
+/* Execution guide card */
+.gs-cue-card {
+  display: grid;
+  gap: 12px;
+  padding: 16px 18px;
+  border-radius: 22px;
+  border: 0;
+  background: linear-gradient(145deg, color-mix(in srgb, var(--blue) 7%, var(--surface)), var(--surface) 75%);
+}
+
+.gs-cue-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.gs-cue-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--label);
+}
+
+.gs-dose-pill {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--blue) 10%, var(--surface));
+  color: var(--blue);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.gs-cue-text {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.9;
+  color: var(--label-2);
+}
+
+/* Interactive exercise queue */
+.gs-queue-card {
+  display: grid;
+  gap: 12px;
+  padding: 16px;
+  border-radius: 24px;
+  border: 1px solid var(--border-hairline, var(--sep));
+  background: var(--surface);
+}
+
+.gs-queue-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.gs-queue-head h2 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 850;
+  color: var(--label);
+}
+
+.gs-queue-head span {
+  font-size: 12px;
+  font-weight: 650;
+  color: var(--label-3);
+}
+
+.gs-queue-list {
+  display: grid;
+  gap: 8px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.gs-queue-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 8px 10px;
+  border-radius: 16px;
+  border: 1px solid transparent;
+  background: var(--surface-2);
+  color: var(--label);
+  text-align: start;
+  font: inherit;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.gs-queue-item.is-current {
+  border-color: color-mix(in srgb, var(--gs-accent) 40%, var(--sep));
+  background: color-mix(in srgb, var(--gs-accent) 8%, var(--surface));
+}
+
+.gs-queue-item.is-done {
+  opacity: 0.78;
+}
+
+.gs-queue-thumb {
+  flex: 0 0 48px;
+  height: 48px;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #fff;
+  display: grid;
+  place-items: center;
+}
+
+.gs-queue-thumb .thumb {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.gs-queue-info {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+
+.gs-queue-info strong {
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--label);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.gs-queue-info span {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--label-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.gs-queue-state {
+  flex: 0 0 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  color: var(--label-3);
+}
+
+.gs-queue-item.is-done .gs-queue-state {
+  color: var(--gs-done);
+}
+
+.gs-queue-live-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--gs-accent);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--gs-accent) 18%, transparent);
+}
+
+.gs-queue-num {
+  font-size: 12px;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Collapsible session details — mirrors ActiveWorkoutControls */
+.gs-session-details {
+  border-radius: 20px;
+  border: 1px solid var(--border-hairline, var(--sep));
+  background: var(--surface);
+  overflow: hidden;
+}
+
+.gs-session-details summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  padding-inline: 16px;
+  cursor: pointer;
+  list-style: none;
+  color: var(--label);
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.gs-session-details summary::-webkit-details-marker {
+  display: none;
+}
+
+.gs-details-chevron {
+  margin-inline-start: auto;
+  color: var(--label-3);
+  transition: transform 0.2s ease;
+}
+
+.gs-session-details[open] .gs-details-chevron {
+  transform: rotate(180deg);
+}
+
+.gs-session-details-body {
+  display: grid;
+  gap: 12px;
+  padding: 0 16px 16px;
+}
+
+.gs-stats-strip {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.gs-stat-pill {
+  display: grid;
+  gap: 4px;
+  padding: 10px 8px;
+  border-radius: 14px;
+  background: var(--surface-2);
+  text-align: center;
+}
+
+.gs-stat-pill span {
+  font-size: 11px;
+  font-weight: 650;
+  color: var(--label-3);
+}
+
+.gs-stat-pill strong {
+  font-size: 15px;
+  font-weight: 900;
+  color: var(--label);
+  font-variant-numeric: tabular-nums;
+}
+
+.gs-safety {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0;
+  padding: 12px;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--gs-accent) 7%, var(--surface-2));
+  font-size: 12px;
+  line-height: 1.85;
+  color: var(--label-2);
+}
+
+.gs-safety .icn {
+  flex: none;
+  margin-top: 2px;
+  color: var(--gs-accent);
+}
+
+/* Completed view */
+.gs-done {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  width: 100%;
+  box-sizing: border-box;
+  margin: 0 auto;
+  padding: calc(20px + var(--sat, 0px)) 0 24px;
+  text-align: center;
+  max-width: 480px;
+}
+
+ .gs-done-illustration {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: min(100%, 300px);
+  aspect-ratio: 1.25;
+  overflow: hidden;
+  border-radius: 28px;
+  background: radial-gradient(circle at 50% 45%, #e1fbf7 0%, #edf6ff 49%, #f5f8ff 100%);
+  isolation: isolate;
+}
+.gs-done-orbit {
+  position: absolute;
+  border: 1px solid rgba(64, 154, 198, .18);
+  border-radius: 50%;
+}
+.gs-done-orbit-outer { width: 190px; height: 190px; animation: gs-orbit 12s linear infinite; }
+.gs-done-orbit-inner { width: 148px; height: 148px; border-style: dashed; animation: gs-orbit 18s linear infinite reverse; }
+.gs-done-orbit-outer::after, .gs-done-orbit-inner::after {
+  content: ''; position: absolute; top: 14%; left: 12%; width: 8px; height: 8px;
+  border-radius: 50%; background: #8adfd6; box-shadow: 0 0 0 4px rgba(138, 223, 214, .18);
+}
+.gs-done-medal {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 110px;
+  height: 110px;
+  border: 7px solid rgba(255, 255, 255, .75);
+  border-radius: 36px;
+  background: linear-gradient(145deg, #7be8d5, #48a8e8);
+  box-shadow: 0 15px 28px rgba(45, 136, 182, .28), inset 0 2px 6px rgba(255, 255, 255, .65), inset 0 -7px 12px rgba(32, 111, 170, .18);
+  animation: gs-medal-enter .8s cubic-bezier(.2, 1.4, .4, 1) both, gs-medal-float 3s ease-in-out .8s infinite;
+}
+.gs-done-medal svg { width: 64px; height: 64px; filter: drop-shadow(0 3px 2px rgba(26, 107, 145, .25)); }
+.gs-done-medal path { stroke: white; stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 48; stroke-dashoffset: 48; animation: gs-check-draw .55s ease .4s forwards; }
+.gs-done-spark { position: absolute; color: #50b9c9; font-size: 23px; animation: gs-spark 2.4s ease-in-out infinite; }
+.gs-done-spark-one { top: 20%; left: 22%; }
+.gs-done-spark-two { bottom: 23%; right: 20%; color: #69c5ed; font-size: 18px; animation-delay: .6s; }
+.gs-done-spark-three { top: 24%; right: 23%; color: #6acbb4; font-size: 19px; animation-delay: 1.2s; }
+.gs-done-illustration.is-early .gs-done-spark { display: none; }
+@keyframes gs-orbit { to { transform: rotate(360deg); } }
+@keyframes gs-medal-enter { from { opacity: 0; transform: scale(.5) rotate(-12deg); } to { opacity: 1; transform: scale(1) rotate(0); } }
+@keyframes gs-medal-float { 50% { transform: translateY(-7px); } }
+@keyframes gs-check-draw { to { stroke-dashoffset: 0; } }
+@keyframes gs-spark { 50% { opacity: .35; transform: scale(.7) rotate(20deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .gs-done-illustration *, .gs-done-illustration *::after { animation: none !important; }
+  .gs-done-medal path { stroke-dashoffset: 0; }
+}
+.gs-done-eyebrow { color: var(--blue); font-size: 12px; font-weight: 700; }
+
+.gs-done h1 {
+  margin: 4px 0 0;
+  font-size: 24px;
+  font-weight: 750;
+  color: var(--label);
+}
+
+.gs-done p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.9;
+  color: var(--label-2);
+}
+
+.gs-done-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  width: 100%;
+  margin-block: 6px;
+}
+
+.gs-done-stats > div {
+  display: grid;
+  gap: 4px;
+  padding: 14px 8px;
+  border-radius: 18px;
+  background: var(--surface);
+  border: 0;
+}
+
+.gs-done-stats strong {
+  font-size: 20px;
+  font-weight: 750;
+  color: var(--label);
+  font-variant-numeric: tabular-nums;
+}
+.gs-done-stats strong small { font-size: 12px; font-weight: 500; color: var(--label-2); }
+
+.gs-followup {
+  width: 100%;
+  box-sizing: border-box;
+  display: grid;
+  gap: 14px;
+  padding: 16px;
+  border-radius: 22px;
+  background: var(--surface);
+  text-align: start;
+}
+.gs-followup-head { display: flex; align-items: center; gap: 10px; }
+.gs-followup-head > div { min-width: 0; }
+.gs-followup-head h2 { margin: 0; color: var(--label); font-size: 15px; font-weight: 700; }
+.gs-followup-head p { margin: 3px 0 0; color: var(--label-2); font-size: 12px; line-height: 1.5; }
+.gs-followup-days { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
+.gs-followup-days > div { display: grid; gap: 5px; padding: 10px 6px; border-radius: 14px; background: color-mix(in srgb, var(--blue) 7%, var(--surface)); text-align: center; }
+.gs-followup-days span { color: var(--label-2); font-size: 11px; }
+.gs-followup-days strong { color: var(--label); font-size: 12px; font-weight: 700; line-height: 1.5; }
+.gs-done .gs-followup-note { color: var(--label-2); font-size: 12px; line-height: 1.8; }
+
+.gs-done-stats span {
+  font-size: 11px;
+  font-weight: 650;
+  color: var(--label-3);
+}
+
+.gs-done .gs-btn {
+  margin-top: 8px;
+  width: 100%;
+}
+
+/* Keep the media, timer and session controls aligned in a readable desktop grid. */
+@media (min-width: 760px) {
+  .guided-session .gs-body {
+    grid-template-columns: minmax(0, 1fr) minmax(320px, .9fr);
+    grid-template-areas:
+      "visual identity"
+      "visual player"
+      "cue control";
+    grid-template-rows: auto auto 1fr;
+    align-items: start;
+    gap: 18px;
+  }
+
+  .guided-session .gs-visual-stage { grid-area: visual; min-width: 0; }
+  .guided-session .gs-identity { grid-area: identity; min-width: 0; }
+  .guided-session .gs-player-card { grid-area: player; min-width: 0; }
+  .guided-session .gs-cue-card { grid-area: cue; min-width: 0; }
+  .guided-session .gs-control-wrap { grid-area: control; min-width: 0; width: 100%; }
+  .guided-session .gs-media-frame .exmedia > :is(img, video, .exmedia-x) {
+    height: clamp(320px, 42vh, 400px);
+  }
+  .guided-session .gs-player-heading { flex-wrap: wrap; }
+  .guided-session .gs-player-heading > div { min-width: 120px; }
+  .guided-session .gs-player-status { white-space: nowrap; }
+  .guided-session .gs-timer-row { justify-content: center; gap: 16px; }
+  .guided-session progress.gs-progress-ring { --size: 140px; }
+  .guided-session .gs-quick-adjust { min-width: 0; max-width: 160px; }
+  .guided-session .gs-chip-btn { white-space: nowrap; padding-inline: 10px; }
+  .guided-session .gs-timer-hint strong,
+  .guided-session .gs-timer-hint span { overflow-wrap: normal; }
+  .guided-session .gs-title-block h1 { white-space: normal; overflow-wrap: anywhere; }
+
+  .guided-session[data-kind="rest"] .gs-body {
+    grid-template-areas:
+      "visual player"
+      "visual control";
+    grid-template-rows: auto 1fr;
+  }
+}
+
+@media (min-width: 760px) and (max-width: 900px) {
+  .guided-session .gs-body { grid-template-columns: minmax(0, 1fr) minmax(300px, .95fr); }
+  .guided-session .gs-player-card { padding: 16px; gap: 16px; }
+  .guided-session progress.gs-progress-ring { --size: 128px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gs-rest-orb-ring {
+    animation: none;
+  }
+
+  .guided-session-progress-segment::before,
+  .guided-session-progress-segment::after,
+  .gs-btn,
+  .gs-chip-btn,
+  .gs-details-chevron {
+    transition: none;
+  }
+}

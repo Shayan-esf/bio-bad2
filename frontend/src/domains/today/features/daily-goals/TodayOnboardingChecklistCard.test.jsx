@@ -62,8 +62,8 @@ describe('TodayOnboardingChecklistCard', () => {
     expect(text).toContain('هر عددی که اینجا می‌بینی از ثبت‌های خودت می‌آید')
     expect(text).toContain('اولین تمرینت را ثبت کن')
     expect(text).toContain('وزن بدنت را یادداشت کن')
-    expect(text).toContain('اندازه‌گیری بدنت را انجام بده')
-    expect(text).toContain('اولین عکس پیشرفتت را بگیر')
+    expect(text).toContain('برنامه غذایی‌ات را ثبت کن')
+    expect(text).toContain('مکمل‌ها و داروهایت را ثبت کن')
     expect(host.querySelectorAll('button')).toHaveLength(4)
   })
 
@@ -87,8 +87,9 @@ describe('TodayOnboardingChecklistCard', () => {
     expect(text).toContain('Fill these in and the rest of the page fills itself')
     expect(text).toContain('Log your first workout')
     expect(text).toContain('Write down your body weight')
-    expect(text).toContain('Take your measurements')
-    expect(text).toContain('Take your first progress photo')
+    expect(text).not.toContain('Take your measurements')
+    expect(text).toContain('Set up your meal plan')
+    expect(text).toContain('Set up supplements and medications')
   })
 
   it('marks completed items and invokes the right action on click', () => {
@@ -121,14 +122,15 @@ describe('TodayOnboardingChecklistCard', () => {
     const openSheet = vi.spyOn(useUI.getState(), 'openSheet').mockImplementation(() => {})
     try {
       act(() => buttons[1].click())
-      act(() => buttons[2].click())
-      expect(openSheet).toHaveBeenCalledTimes(2)
+      expect(openSheet).toHaveBeenCalledTimes(1)
     } finally {
       openSheet.mockRestore()
     }
 
+    act(() => buttons[2].click())
+    expect(mockNavigate).toHaveBeenCalledWith('/diet-plan')
     act(() => buttons[3].click())
-    expect(mockNavigate).toHaveBeenCalledWith('/progress-photos')
+    expect(mockNavigate).toHaveBeenCalledWith('/nutrition?tab=settings&section=medications')
   })
 
   it('controls visibility based on first-run registration and completion state', () => {
@@ -154,6 +156,8 @@ describe('TodayOnboardingChecklistCard', () => {
       }],
       bodyweight: [{ d: '2026-12-09', w: 78 }],
       measurements: [{ d: '2026-12-09', waist: 82 }],
+      dietPlan: { plans: [{ id: 'diet' }], activePlanId: 'diet' },
+      nutrition: { targets: { activeMedicalSupplements: ['vitamin'] } },
     }
 
     // Existing user with partial data before feature rollout: do not hide TodayGoalRingCard

@@ -1,87 +1,45 @@
 import { publicMediaUrl } from '@shared/api/public-media-url.js'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { useNavigate } from 'react-router-dom'
 import { motion, useReducedMotion } from 'framer-motion'
 import Icon from '@shared/ui/Icon.jsx'
+import HeroNavigation, { HeroGlassButton as GlassButton } from '@shared/ui/HeroNavigation.jsx'
+import PageHeader from '@shared/ui/PageHeader.jsx'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { useUI } from '@store/ui/useUI.js'
-import { BRAND_BLUE } from '../../lib/brand.js'
+import { COMING_SOON_LABEL } from '../../lib/upcoming-courses.js'
+import './course-hero.css'
 
 const ACCESS_META = {
-  free: { label: 'رایگان', bg: '#eaf9f1', text: '#15803d', dot: '#22c55e' },
-  purchased: { label: 'خریداری‌شده', bg: '#eaf9f1', text: '#15803d', dot: '#22c55e' },
-  premium: { label: 'پریمیوم', bg: '#e0f2fe', text: '#0369a1', dot: '#0ea5e9' },
-  locked: { label: 'قفل', bg: '#fef3c7', text: '#b45309', dot: '#f59e0b' },
+  free: { label: 'رایگان', pillClass: 'bg-white/90 text-slate-950' },
+  purchased: { label: 'خریداری‌شده', pillClass: 'bg-emerald-300/95 text-slate-950' },
+  premium: { label: 'پریمیوم', pillClass: 'bg-amber-300/95 text-slate-950' },
+  locked: { label: 'پولی', pillClass: 'bg-white/90 text-slate-950' },
 }
 
 const EASE = [0.32, 0.72, 0, 1]
-const FALLBACK_BG = 'linear-gradient(155deg, #1d4ed8 0%, #155dfc 48%, #0a257a 100%)'
-
-function compactDuration(totalSeconds) {
-  const sec = Math.max(0, Math.round(Number(totalSeconds) || 0))
-  if (!sec) return '—'
-  if (sec < 60) return `${toPersianDigits(sec)} ثانیه`
-  const mins = Math.round(sec / 60)
-  if (mins < 60) return `${toPersianDigits(mins)} دقیقه`
-  const hours = Math.floor(mins / 60)
-  const rest = mins % 60
-  return rest
-    ? `${toPersianDigits(hours)}:${toPersianDigits(String(rest).padStart(2, '0'))}`
-    : `${toPersianDigits(hours)} ساعت`
-}
-
-function GlassButton({ label, active = false, onClick, children }) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      aria-label={label}
-      aria-pressed={active || undefined}
-      className={`grid h-10 w-10 place-items-center rounded-full border backdrop-blur-md transition-all active:scale-95 ${
-        active
-          ? 'border-white/50 bg-white text-[#0a090a] shadow-md'
-          : 'border-white/25 bg-black/40 text-white hover:bg-black/55'
-      }`}
-    >
-      {children}
-    </button>
-  )
-}
-
-function MetricCell({ icon, value, label, pill }) {
-  return (
-    <div className="flex min-w-0 flex-col items-center justify-center gap-1 px-1.5 py-3 text-center">
-      <Icon name={icon} size={14} className="text-[var(--label-3)]" />
-      {pill ? (
-        <span
-          className="inline-flex max-w-full items-center gap-1 rounded-full px-2 py-0.5 text-[10.5px] font-black"
-          style={{ backgroundColor: pill.bg, color: pill.text }}
-        >
-          <span aria-hidden="true" className="h-1.5 w-1.5 shrink-0 rounded-full" style={{ backgroundColor: pill.dot }} />
-          <span className="truncate">{value}</span>
-        </span>
-      ) : (
-        <span className="max-w-full truncate text-[14px] font-black leading-tight text-[var(--label)]">
-          {value}
-        </span>
-      )}
-      <span className="max-w-full truncate text-[10px] font-bold text-[var(--label-3)]">{label}</span>
-    </div>
-  )
-}
+const FALLBACK_BG = 'linear-gradient(155deg, #0f172a 0%, #1e3a8a 52%, #0a1938 100%)'
 
 export default function CourseHero({ course, bookmarked = false, onToggleBookmark, onPlayIntro }) {
   const nav = useNavigate()
   const toast = useUI(s => s.toast)
   const reduce = useReducedMotion()
   const [brokenSrc, setBrokenSrc] = useState(null)
+  const [scrolled, setScrolled] = useState(() => window.scrollY > 16)
+  useEffect(() => {
+    const update = () => setScrolled(window.scrollY > 16)
+    update()
+    window.addEventListener('scroll', update, { passive: true })
+    return () => window.removeEventListener('scroll', update)
+  }, [])
+  const back = () => (window.history.length > 1 ? nav(-1) : nav('/video-courses'))
 
-  const hasIntro = !!course.introVideoUrl
+  const hasIntro = !course.isUpcoming && !!course.introVideoUrl
   const price = Number(course.price) || 0
-  const accessMeta = course.isSample
-    ? { label: 'پیش‌نمایش نمونه', bg: '#e0f2fe', text: '#0369a1', dot: '#0ea5e9' }
-    : ACCESS_META[course.access] || (price > 0 ? ACCESS_META.locked : ACCESS_META.free)
-  const badge = course.categoryLabel || course.badge
+  let accessMeta = ACCESS_META[course.access] || (price > 0 ? ACCESS_META.locked : ACCESS_META.free)
+  if (course.isSample) accessMeta = { label: 'پیش‌نمایش نمونه', pillClass: 'bg-white/90 text-slate-950' }
+  if (course.isUpcoming) accessMeta = { label: COMING_SOON_LABEL, pillClass: 'bg-slate-950/85 text-white ring-white/25' }
   const showCover = !!course.coverImage && brokenSrc !== course.coverImage
 
   const share = async () => {
@@ -98,129 +56,138 @@ export default function CourseHero({ course, bookmarked = false, onToggleBookmar
     }
   }
 
+
   return (
-    <div style={{ paddingTop: 'max(12px, var(--sat))' }}>
+    <div className="-mx-4 -mt-4 sm:mx-0 sm:mt-0" style={{ paddingTop: 'var(--sat, 0px)' }}>
+      {scrolled && createPortal(
+        <div className="course-scrolled-header" dir="rtl">
+          <PageHeader
+            title={course.title}
+            sticky={false}
+            onBack={back}
+            onShare={share}
+            actions={onToggleBookmark && (
+              <button
+                type="button"
+                className="iconbtn page-header-btn"
+                aria-label={bookmarked ? 'حذف از نشان‌شده‌ها' : 'نشان کردن'}
+                aria-pressed={bookmarked}
+                onClick={onToggleBookmark}
+              >
+                <Icon name={bookmarked ? 'bookmarkFill' : 'bookmark'} size={16} />
+              </button>
+            )}
+          />
+        </div>, document.body,
+      )}
       <motion.section
         initial={reduce ? false : { opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: reduce ? 0 : 0.4, ease: EASE }}
-        className="relative isolate w-full overflow-hidden rounded-3xl border border-[var(--border)] bg-[var(--surface)] shadow-[0_12px_36px_-14px_rgba(10,15,30,0.14)]"
+        transition={{ duration: reduce ? 0 : 0.36, ease: EASE }}
+        className="relative isolate flex min-h-[320px] w-full flex-col justify-between overflow-hidden rounded-none bg-slate-950 p-4 text-start text-white shadow-none ring-0 sm:rounded-3xl sm:border-0 sm:shadow-[0_14px_38px_-14px_rgba(15,23,42,0.45)] sm:ring-1 sm:ring-black/10 dark:sm:ring-white/10 sm:min-h-[360px] sm:p-5"
       >
-        {/* Cover & Cinematic Video Preview Stage */}
-        <div className="relative aspect-[4/3] w-full overflow-hidden sm:aspect-[16/9]">
-          {showCover ? (
-            <img
-              src={publicMediaUrl(course.coverImage)}
-              alt={course.title}
-              loading="eager"
-              fetchPriority="high"
-              onError={() => setBrokenSrc(course.coverImage)}
-              className="absolute inset-0 h-full w-full object-cover"
-            />
-          ) : (
-            <span aria-hidden="true" className="absolute inset-0 overflow-hidden" style={{ backgroundImage: FALLBACK_BG }}>
-              <span
-                className="absolute inset-0"
-                style={{ background: 'radial-gradient(75% 85% at 85% 5%, rgba(147,197,253,0.48), transparent 60%)' }}
-              />
-              <span
-                className="absolute inset-0"
-                style={{ background: 'radial-gradient(85% 90% at 20% 105%, rgba(4,16,52,0.65), transparent 62%)' }}
-              />
-              <Icon name="video" size={140} className="absolute -end-6 top-8 text-white/10" />
-            </span>
-          )}
-
-          {/* Balanced Dark Readability Scrim */}
-          <span
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-black/30"
+        {/* Full-Bleed Cover Image */}
+        {showCover ? (
+          <img
+            src={publicMediaUrl(course.coverImage)}
+            alt={course.title}
+            loading="eager"
+            fetchPriority="high"
+            onError={() => setBrokenSrc(course.coverImage)}
+            className={`pointer-events-none absolute inset-0 h-full w-full object-cover ${course.isUpcoming ? 'object-[center_34%]' : 'object-center'}`}
           />
+        ) : (
+          <span aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden" style={{ backgroundImage: FALLBACK_BG }}>
+            <span
+              className="absolute inset-0"
+              style={{ background: 'radial-gradient(75% 85% at 85% 5%, rgba(147,197,253,0.38), transparent 60%)' }}
+            />
+            <Icon name="video" size={130} className="absolute -end-4 top-8 text-white/10" />
+          </span>
+        )}
 
-          {/* Top Navigation & Actions */}
-          <div className="absolute inset-x-0 top-0 z-20 flex items-center justify-between p-3.5">
-            <GlassButton
-              label="بازگشت"
-              onClick={() => (window.history.length > 1 ? nav(-1) : nav('/video-courses'))}
-            >
-              <Icon name="chevronRight" size={18} />
-            </GlassButton>
+        {/* Progressive Backdrop Blur behind Lower Content Zone */}
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-[62%] backdrop-blur-md"
+          style={{
+            maskImage: 'linear-gradient(to top, black 0%, black 48%, transparent 100%)',
+            WebkitMaskImage: 'linear-gradient(to top, black 0%, black 48%, transparent 100%)',
+          }}
+        />
 
-            <div className="flex items-center gap-2">
-              {onToggleBookmark && (
-                <GlassButton
-                  label={bookmarked ? 'حذف از نشان‌شده‌ها' : 'ذخیره دوره'}
-                  active={bookmarked}
-                  onClick={onToggleBookmark}
-                >
-                  <Icon name={bookmarked ? 'bookmarkFill' : 'bookmark'} size={16} />
-                </GlassButton>
-              )}
-              <GlassButton label="اشتراک‌گذاری دوره" onClick={share}>
-                <Icon name="share" size={16} />
+        {/* Smooth Dark Legibility Scrim */}
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 bottom-0 z-20 h-3 bg-gradient-to-b from-transparent to-[var(--bg)] sm:hidden"
+        />
+
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-gradient-to-t from-slate-950/95 via-slate-950/50 via-52% to-slate-950/25"
+        />
+
+        {/* Top Navigation & Actions */}
+        <div className={scrolled ? 'invisible' : ''} inert={scrolled}>
+        <HeroNavigation onBack={back}>
+            {onToggleBookmark && (
+              <GlassButton
+                label={bookmarked ? 'حذف از نشان‌شده‌ها' : 'ذخیره دوره'}
+                active={bookmarked}
+                onClick={onToggleBookmark}
+              >
+                <Icon name={bookmarked ? 'bookmarkFill' : 'bookmark'} size={16} />
               </GlassButton>
-            </div>
-          </div>
+            )}
+            <GlassButton label="اشتراک‌گذاری دوره" onClick={share}>
+              <Icon name="share" size={16} />
+            </GlassButton>
+        </HeroNavigation>
+        </div>
 
-          {/* Center Play Intro Button */}
-          {hasIntro && (
+        {/* Center Play Intro Button */}
+        {hasIntro && (
+          <div className="relative z-10 my-auto flex items-center justify-center py-4">
             <button
               type="button"
               onClick={onPlayIntro}
               aria-label="پخش ویدیو معرفی"
-              className="group absolute inset-0 z-10 flex flex-col items-center justify-center gap-2.5 pb-10"
+              className="group grid h-14 w-14 cursor-pointer place-items-center rounded-full bg-white/95 text-slate-950 shadow-[0_12px_30px_-6px_rgba(0,0,0,0.55)] ring-4 ring-white/20 backdrop-blur-md transition-transform duration-200 hover:scale-105 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-500"
             >
-              <span className="relative grid h-[64px] w-[64px] place-items-center">
-                <span aria-hidden="true" className="absolute -inset-3 rounded-full border border-white/25" />
-                <span
-                  className="relative grid h-[64px] w-[64px] place-items-center rounded-full bg-white text-[#0a090a] shadow-[0_14px_34px_-6px_rgba(0,0,0,0.55)] ring-4 ring-white/25 transition-transform duration-200 group-hover:scale-105 group-active:scale-95"
-                >
-                  <Icon name="play" size={24} className="ms-0.5" />
-                </span>
-              </span>
-              <span className="rounded-full border border-white/20 bg-black/50 px-3.5 py-1 text-[11px] font-black text-white backdrop-blur-md">
-                پخش پیش‌نمایش
-              </span>
+              <Icon name="play" size={22} className="ms-0.5" />
             </button>
-          )}
-
-          {/* Bottom Title & Category Overlay */}
-          <div className="absolute inset-x-0 bottom-0 z-10 p-4 sm:p-5">
-            <div className="mb-2 flex flex-wrap items-center gap-1.5">
-              {badge && (
-                <span
-                  className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10.5px] font-black text-white shadow-sm"
-                  style={{ backgroundColor: BRAND_BLUE }}
-                >
-                  <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-white/90" />
-                  <span>{badge}</span>
-                </span>
-              )}
-              {course.isSample && (
-                <span className="inline-flex items-center rounded-full border border-white/25 bg-black/45 px-2.5 py-1 text-[10px] font-black text-white/95 backdrop-blur-md">
-                  دوره نمونه
-                </span>
-              )}
-            </div>
-            <h1 className="m-0 line-clamp-2 text-[21px] font-black leading-[1.35] text-white [text-shadow:0_2px_14px_rgba(0,0,0,0.45)] [text-wrap:balance] sm:text-[25px]">
-              {course.title}
-            </h1>
           </div>
-        </div>
-
-        {/* Subtitle */}
-        {course.subtitle && (
-          <p className="m-0 px-4 py-3.5 text-[13px] font-semibold leading-6 text-[var(--label-2)] [text-wrap:pretty] sm:px-5">
-            {course.subtitle}
-          </p>
         )}
 
-        {/* 4-Column Ever Health Metric Strip */}
-        <div className="grid grid-cols-4 divide-x divide-[var(--border)] border-t border-[var(--border)] bg-[var(--surface-2)]/65 rtl:divide-x-reverse">
-          <MetricCell icon="layers" value={toPersianDigits(course.sessionCount || 0)} label="تعداد جلسات" />
-          <MetricCell icon="clock" value={compactDuration(course.totalDurationSec)} label="زمان کل" />
-          <MetricCell icon="chart" value={course.level || 'همه سطوح'} label="سطح دوره" />
-          <MetricCell icon="badgeCheck" value={accessMeta.label} label="دسترسی" pill={accessMeta} />
+        {/* Unified Bottom Content — Pill, Title, Subtitle & Meta */}
+        <div className="relative z-10 mt-auto flex w-full flex-col items-start gap-2.5 pt-6">
+          <span className={`inline-flex shrink-0 items-center rounded-full px-3 py-1 text-[11px] font-extrabold shadow-xs ring-1 ring-black/5 backdrop-blur-md ${accessMeta.pillClass}`}>
+            {accessMeta.label}
+          </span>
+
+          <h1 className="m-0 line-clamp-2 text-[20px] font-black leading-[1.35] tracking-tight text-white [text-shadow:0_2px_14px_rgba(0,0,0,0.55)] [text-wrap:balance] sm:text-[24px]">
+            {course.title}
+          </h1>
+
+          {course.subtitle && (
+            <p className="m-0 line-clamp-2 text-[12.5px] font-medium leading-[1.65] text-white/80 [text-shadow:0_1px_8px_rgba(0,0,0,0.45)] [text-wrap:pretty] sm:text-[13px]">
+              {course.subtitle}
+            </p>
+          )}
+
+          <div dir="rtl" className="mt-0.5 flex w-full items-center justify-between gap-3 border-t border-white/12 pt-2.5">
+            <span className="truncate text-[11px] font-semibold text-white/90">محتوای رسمی بیوپاد</span>
+            <div className="flex shrink-0 flex-wrap items-center justify-end gap-x-3 gap-y-1 text-[11px] font-semibold tabular-nums text-white/90 [text-shadow:0_1px_6px_rgba(0,0,0,0.45)]">
+            <span className="inline-flex items-center gap-1.5">
+              <Icon name="layers" size={13} className="shrink-0 text-white/75" />
+              <span>{toPersianDigits(course.sessionCount || 0)} جلسه</span>
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <Icon name="chart" size={13} className="shrink-0 text-white/75" />
+              <span>{course.level || 'همه سطوح'}</span>
+            </span>
+            </div>
+          </div>
         </div>
       </motion.section>
     </div>

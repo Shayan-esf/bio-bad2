@@ -1,4 +1,5 @@
 import { byMeasurementTime, healthRecordDate, recordTime, sleepDays } from './provider-records.js'
+import { estimateMobilityFromSteps } from '../platform/phone-activity.js'
 
 /**
  * Health Telemetry Adapter
@@ -94,6 +95,7 @@ export function resolveHealthTelemetry({
   vitals = null,
   aggregates = null,
   backendData: syncedData = null,
+  phoneActivity = null,
   deviceOnly = false,
   S = null,
   isConnected = false,
@@ -120,16 +122,26 @@ export function resolveHealthTelemetry({
     : hrSamples
 
   // 1. Steps & Mobility
-  const rawSteps = (isConnected && aggs.steps != null) ? aggs.steps : (daily.steps ?? null)
+  const hasHcSteps = isConnected && aggs.steps != null
+  const hasPhoneSteps = !hasHcSteps && Boolean(phoneActivity?.available && phoneActivity?.steps != null)
+  const rawSteps = hasHcSteps
+    ? aggs.steps
+    : (hasPhoneSteps ? phoneActivity.steps : (daily.steps ?? null))
   const hasSteps = rawSteps != null
   const steps = hasSteps ? Math.round(Number(rawSteps)) : null
-  const stepsGoal = Number(S?.goals?.steps) || 10000
+  const stepsSource = hasHcSteps
+    ? (aggs.stepsSource || 'health_connect')
+    : (hasPhoneSteps ? (phoneActivity.source || 'phone_sensor') : null)
+  const stepsGoal = Number(S?.goals?.activity?.steps ?? S?.goals?.steps) || 10000
+  const estimatedMobility = hasSteps && stepsSource === 'phone_sensor'
+    ? estimateMobilityFromSteps(steps, S)
+    : null
   const distanceMeters = hasSteps && aggs.distanceMeters != null
     ? Math.round(Number(aggs.distanceMeters))
-    : (daily.distanceMeters ?? null)
+    : (estimatedMobility?.distanceMeters ?? daily.distanceMeters ?? null)
   const activeMinutes = hasSteps && aggs.activeMinutes != null
     ? Math.round(Number(aggs.activeMinutes))
-    : (daily.activeMinutes ?? null)
+    : (estimatedMobility?.activeMinutes ?? daily.activeMinutes ?? null)
 
   // 2. Heart Rate
   const restingRecord = latest(vit.restingHeartRate)
@@ -279,6 +291,7 @@ export function resolveHealthTelemetry({
       goal: stepsGoal,
       distanceMeters,
       activeMinutes,
+      source: stepsSource,
       hasData: hasSteps,
     },
     heartRate: {

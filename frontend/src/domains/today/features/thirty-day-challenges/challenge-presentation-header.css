@@ -1,0 +1,37 @@
+.challenge-presentation-header {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 40;
+}
+
+.challenge-presentation-header > .page-header-shell {
+  margin-bottom: 0;
+  padding: calc(12px + env(safe-area-inset-top, 0px)) 16px 12px;
+}
+
+.challenge-presentation-header .page-header-shell::before {
+  opacity: 0;
+  transition: opacity var(--fast);
+}
+
+.challenge-presentation-header.is-scrolled .page-header-shell::before {
+  opacity: 1;
+}
+
+.challenge-presentation-header:not(.is-scrolled) .page-header-title-group {
+  display: none;
+}
+
+.challenge-presentation-header:not(.is-scrolled) .page-header-controls {
+  width: 100%;
+  justify-content: space-between;
+}
+
+.challenge-presentation-header:not(.is-scrolled) .page-header-btn {
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  background: rgba(2, 6, 23, 0.45);
+  color: #fff;
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}

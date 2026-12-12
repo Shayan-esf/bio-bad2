@@ -25,7 +25,7 @@ vi.mock('@store/ui/useUI.js', () => ({
 }))
 
 import TodayWorkoutHeroCard from '../../../domains/today/features/workout-hero/TodayWorkoutHeroCard.jsx'
-import { pickFocusMuscles } from '../../../domains/today/features/workout-hero/components/WorkoutHeroArtwork.jsx'
+import { detectMusclesFromTitle, pickFocusRegions } from '../../../domains/today/features/workout-hero/components/WorkoutHeroArtwork.jsx'
 import { RestReasonSheet } from '../../../domains/today/features/workout-hero/components/RestReasonSheet.jsx'
 import { dayOverrideSheet } from '../../../app/sheets.jsx'
 
@@ -298,12 +298,20 @@ describe('TodayWorkoutHeroCard — unified two-part week strip & rest reasons', 
     expect(dayButtons[1].innerHTML).not.toContain('bg-purple-500/18')
   })
 
-  it('picks up to 2 distinct muscle regions by load, and 1 region for >5 sessions/week specialists', () => {
-    const legsAndAbs = { quadriceps: 5, gluteal: 6, hamstring: 3.2, abs: 4 }
-    expect(pickFocusMuscles(legsAndAbs, 2)).toEqual(['quadriceps', 'abs'])
-    expect(pickFocusMuscles(legsAndAbs, 1)).toEqual(['quadriceps'])
-    // Minor secondary stabilizer (<25% of top load) should not take a second focus slot
-    expect(pickFocusMuscles({ quadriceps: 8, 'lower-back': 1 }, 2)).toEqual(['quadriceps'])
+  it('picks distinct zoomed regions for legs+abs and shoulders+biceps, and 1 region for >5/wk specialists', () => {
+    const legsAndAbs = { quadriceps: 12, hamstring: 8, gluteal: 9, calves: 6, abs: 3 }
+    const legsTitle = detectMusclesFromTitle('روز چهارم: عضلات پا، شکم و هوازی')
+    const pickedLegsAbs = pickFocusRegions(legsAndAbs, 2, legsTitle)
+    expect(pickedLegsAbs.map(r => r.region)).toEqual(['legs', 'core'])
+    expect(pickedLegsAbs[0].highlight).toEqual(['quadriceps', 'hamstring', 'gluteal', 'calves'])
+    expect(pickedLegsAbs[1].highlight).toEqual(['abs'])
+
+    const shoulderAndBiceps = { deltoids: 30, biceps: 6 }
+    const armTitle = detectMusclesFromTitle('جایگزین سرشانه، جلو بازو')
+    const pickedArms = pickFocusRegions(shoulderAndBiceps, 2, armTitle)
+    expect(pickedArms.map(r => r.region)).toEqual(['shoulders', 'biceps'])
+
+    expect(pickFocusRegions(legsAndAbs, 1, legsTitle).map(r => r.region)).toEqual(['legs'])
   })
 
   it('shows session number eyebrow and trims trailing cardio from the hero title', () => {

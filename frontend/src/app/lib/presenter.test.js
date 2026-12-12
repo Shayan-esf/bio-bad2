@@ -2,12 +2,13 @@
 import { describe, it, expect, beforeEach } from 'vitest'
 import {
   PRESENTER_DEMO_USER,
+  EMPTY_FIRST_RUN_USER,
   PRESENTER_ESSENTIAL_ADDON_IDS,
   PRESENTER_DISABLED_ADDON_IDS,
   buildPresenterAddonsMap,
   isAdminSurfaceVisible,
 } from './presenter.js'
-import { buildPresenterState } from './presenterSeed.js'
+import { buildPresenterState, buildEmptyPresenterState } from './presenterSeed.js'
 import { todayISO } from '@shared/lib/i18n/format.js'
 import { KEY } from '@store/core/state.js'
 import { useStore } from '@store/core/useStore.js'
@@ -79,5 +80,59 @@ describe('presenter mode', () => {
     expect(useStore.getState().user?.id).toBe('usr_real')
     expect(useStore.getState().user?.admin).toBe(true)
     expect(useStore.getState().S.profile.fullName).toBe('شایان واقعی')
+  })
+
+  it('builds a completely empty first-run state and enters empty presenter mode without leaking real data', () => {
+    const emptyS = buildEmptyPresenterState({ theme: 'dark', themePack: 'biopad-classic', accent: 'sky', lang: 'en' })
+    expect(emptyS.lang).toBe('fa')
+    expect(emptyS.langAuto).toBe(false)
+    expect(emptyS.theme).toBe('dark')
+    expect(emptyS.workouts).toEqual([])
+    expect(emptyS.routines).toEqual([])
+    expect(emptyS.week).toEqual({})
+    expect(emptyS.bodyweight).toEqual([])
+    expect(emptyS.measurements).toEqual([])
+    expect(emptyS.queue).toBeNull()
+    expect(emptyS.rotation).toBeNull()
+    expect(emptyS.scheduleMode).toBeNull()
+    expect(emptyS.challengeRuns).toEqual([])
+    expect(emptyS.trackedProgram).toBeNull()
+    expect(emptyS.guidedProgress).toEqual({})
+    expect(emptyS.dietPlan).toBeNull()
+    expect(emptyS.gymMembership).toBeNull()
+    expect(emptyS.trainer.trainees).toEqual([])
+    expect(emptyS.trainer.classes).toEqual([])
+
+    const realAdmin = { id: 'usr_real', name: 'شایان', admin: true }
+    useStore.setState({ user: realAdmin, isGhost: true })
+    useStore.getState().update(s => {
+      s.routines = [{ id: 'r1', name: 'Push', ex: [{ id: '0025' }] }]
+      s.workouts = [{ id: 'w1', d: todayISO(), entries: [] }]
+      s.queue = { ids: ['r1'] }
+      s.lang = 'en'
+    }, false)
+
+    useStore.getState().enterPresenterMode('empty')
+    const st = useStore.getState()
+    expect(st.presenterMode).toBe(true)
+    expect(st.presenterModeKind).toBe('empty')
+    expect(st.isGhost).toBe(false)
+    expect(st.user?.id).toBe(EMPTY_FIRST_RUN_USER.id)
+    expect(st.user?.isEmptyFirstRun).toBe(true)
+    expect(st.user?.admin).toBe(false)
+    expect(st.S.lang).toBe('fa')
+    expect(st.S.routines).toEqual([])
+    expect(st.S.workouts).toEqual([])
+    expect(st.S.queue).toBeNull()
+
+    useStore.getState().exitPresenterMode()
+    const restored = useStore.getState()
+    expect(restored.presenterMode).toBe(false)
+    expect(restored.presenterModeKind).toBeNull()
+    expect(restored.isGhost).toBe(true)
+    expect(restored.user?.id).toBe('usr_real')
+    expect(restored.S.lang).toBe('en')
+    expect(restored.S.routines).toHaveLength(1)
+    expect(restored.S.workouts).toHaveLength(1)
   })
 })

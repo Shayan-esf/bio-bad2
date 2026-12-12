@@ -1,9 +1,12 @@
+import { canAccessChallenge, requiresChallengeSubscription } from '@domains/challenges/lib/challenge-access.js'
 import { publicMediaUrl } from '@shared/api/public-media-url.js'
 import React, { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
 import { CardHeader } from '@shared/ui'
 import Icon from '@shared/ui/Icon.jsx'
+import PageHeader from '@shared/ui/PageHeader.jsx'
+import './challenge-presentation-header.css'
 import { api } from '@shared/api/api.js'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { useStore } from '@store/core/useStore.js'
@@ -11,7 +14,6 @@ import { canAccessCoachPortal } from '@domains/coaching/lib/trainer/trainer.js'
 import ChallengeProgramPreview from './ChallengeProgramPreview.jsx'
 
 const fa = toPersianDigits
-const SAVED_STORAGE_KEY = 'biopod_saved_challenges_v1'
 
 const includedItems = durationDays => [
   { icon: 'calendar', title: 'برنامه روزبه‌روز', desc: `تقویم ${fa(durationDays)} روزه با تمرین مشخص برای هر روز` },
@@ -73,40 +75,10 @@ const stepsFor = durationDays => [
   { icon: 'trophy', title: `روز ${fa(durationDays)} نتیجه را ببین`, desc: 'پیشرفتت را در آینه و آمار ببین' },
 ]
 
-const QUICK_NAV = [
-  { id: 'challenge-section-overview', label: 'نمای کلی' },
-  { id: 'challenge-section-program', label: 'برنامه تمرین' },
-  { id: 'challenge-section-journey', label: 'مسیر پیشرفت' },
-  { id: 'challenge-section-coach', label: 'مربی و فایل‌ها' },
-  { id: 'challenge-section-faq', label: 'سوالات' },
-]
-
 const AVATAR_HUES = ['#f59e0b', '#10b981', '#0ea5e9', '#a855f7']
 
 const CARD_SHELL =
   'relative overflow-hidden rounded-[24px] border border-[var(--border)] bg-[var(--surface)] p-4 shadow-[0_4px_20px_-2px_rgba(0,0,0,0.04),0_2px_6px_-1px_rgba(0,0,0,0.02)]'
-
-function readSavedIds() {
-  try {
-    const raw = window.localStorage?.getItem(SAVED_STORAGE_KEY)
-    const parsed = raw ? JSON.parse(raw) : []
-    return Array.isArray(parsed) ? parsed : []
-  } catch {
-    return []
-  }
-}
-
-function toggleSavedId(id) {
-  const current = readSavedIds()
-  const exists = current.includes(id)
-  const next = exists ? current.filter(item => item !== id) : [...current, id]
-  try {
-    window.localStorage?.setItem(SAVED_STORAGE_KEY, JSON.stringify(next))
-  } catch {
-    // ignore storage quota / private mode
-  }
-  return !exists
-}
 
 function SegmentedIntensityPills({ percent, accent, count = 16 }) {
   const activeCount = Math.round((Math.min(100, Math.max(0, percent)) / 100) * count)
@@ -126,79 +98,13 @@ function SegmentedIntensityPills({ percent, accent, count = 16 }) {
   )
 }
 
-function WeeklyRhythmStrip({ challenge, accent }) {
-  const daysPerWeek = Math.min(7, Math.max(1, Number(challenge.daysPerWeek) || 4))
-  const customDays = Array.isArray(challenge.program?.days) ? challenge.program.days : []
-
-  const slots = useMemo(() => {
-    if (customDays.length > 0) {
-      return Array.from({ length: 7 }, (_, idx) => {
-        const template = customDays[idx % customDays.length]
-        return { day: idx + 1, rest: Boolean(template?.rest) }
-      })
-    }
-    // Distribute active days evenly across 7 days with day 7 always recovery when daysPerWeek < 7
-    const restIndices = new Set()
-    const restCount = 7 - daysPerWeek
-    if (restCount >= 1) restIndices.add(6)
-    if (restCount >= 2) restIndices.add(3)
-    if (restCount >= 3) restIndices.add(1)
-    if (restCount >= 4) restIndices.add(5)
-    if (restCount >= 5) restIndices.add(2)
-    if (restCount >= 6) restIndices.add(4)
-    return Array.from({ length: 7 }, (_, idx) => ({
-      day: idx + 1,
-      rest: restIndices.has(idx),
-    }))
-  }, [customDays, daysPerWeek])
-
-  const activeDays = slots.filter(s => !s.rest).length
-  const restDays = 7 - activeDays
-
-  return (
-    <div className="mt-4 border-t border-[var(--border)] pt-3.5">
-      <div className="mb-2 flex items-center justify-between gap-2 text-[11px]">
-        <span className="font-bold text-[var(--label-2)]">ریتم هفتگی</span>
-        <span className="font-semibold text-[var(--label-3)]">
-          {fa(activeDays)} تمرین · {fa(restDays)} استراحت
-        </span>
-      </div>
-      <div className="grid grid-cols-7 gap-1.5">
-        {slots.map(slot => (
-          <div
-            key={slot.day}
-            title={slot.rest ? 'استراحت' : 'تمرین'}
-            className="flex flex-col items-center justify-center gap-1.5 rounded-xl py-2"
-            style={{
-              backgroundColor: slot.rest ? 'var(--surface-sunken)' : `${accent}14`,
-            }}
-          >
-            <span
-              className="text-[10px] font-bold leading-none"
-              style={{ color: slot.rest ? 'var(--label-3)' : 'var(--label-2)' }}
-            >
-              ر{fa(slot.day)}
-            </span>
-            <span
-              className="h-1.5 w-4 rounded-full"
-              style={{
-                backgroundColor: slot.rest ? 'var(--border)' : accent,
-              }}
-            />
-          </div>
-        ))}
-      </div>
-    </div>
-  )
-}
-
-function JourneyMap({ accent, durationDays }) {
+function JourneyMap({ accent, durationDays, customPhases }) {
   const loads = [35, 60, 90, 70]
   const phases = WEEKS.map((w, i) => ({
-    ...w,
+    ...w, ...(customPhases?.[i] || {}),
     load: loads[i],
-    start: Math.round((i * durationDays) / WEEKS.length) + 1,
-    end: Math.round(((i + 1) * durationDays) / WEEKS.length),
+    start: customPhases?.length && durationDays === 30 ? i * 7 + 1 : Math.round((i * durationDays) / WEEKS.length) + 1,
+    end: customPhases?.length && durationDays === 30 ? (i === 3 ? 30 : (i + 1) * 7) : Math.round(((i + 1) * durationDays) / WEEKS.length),
   }))
 
   return (
@@ -250,11 +156,11 @@ function JourneyMap({ accent, durationDays }) {
                 مرحله {fa(i + 1)} · {w.desc}
               </span>
               <div className="mt-2.5 flex items-center gap-2">
-                <span className="shrink-0 text-[10px] font-bold text-[var(--label-3)]">شدت</span>
+                {!customPhases?.length && <><span className="shrink-0 text-[10px] font-bold text-[var(--label-3)]">شدت</span>
                 <SegmentedIntensityPills percent={w.load} accent={accent} />
                 <span className="shrink-0 text-[10.5px] font-black" style={{ color: accent }}>
                   {fa(w.load)}٪
-                </span>
+                </span></>}
               </div>
             </div>
           </li>
@@ -264,7 +170,7 @@ function JourneyMap({ accent, durationDays }) {
       <div className="mt-3 flex items-start gap-2 rounded-[16px] bg-[var(--surface-sunken)] px-3.5 py-2.5 text-[11.5px] font-medium leading-relaxed text-[var(--label-2)]">
         <span className="mt-0.5 shrink-0 text-[13px] leading-none" style={{ color: accent }} aria-hidden="true">✦</span>
         <span>
-          هر مرحله یک پله جلوتر؛ شدت تمرین‌ها به‌تدریج بالا می‌رود تا بدنت بدون آسیب فرصت سازگاری و رشد داشته باشد.
+          با توجه به توان خودت پیش برو و کیفیت حرکت را در اولویت بگذار.
         </span>
       </div>
     </section>
@@ -457,7 +363,7 @@ function OfficialCard() {
   return (
     <section id="challenge-section-coach" className={CARD_SHELL}>
       <CardHeader
-        title="تیم تخصصی بیوپاد"
+        title="تیم بیوپاد"
         subtitle="چالش رسمی مجموعه"
         showSubtitle
         icon="trophy"
@@ -486,15 +392,11 @@ export default function ThirtyDayChallengePresentation({
 
   const [videoFailed, setVideoFailed] = useState(false)
   const [gifFailed, setGifFailed] = useState(false)
-  const [muted, setMuted] = useState(true)
   const [scroll, setScroll] = useState({ y: 0, p: 0 })
-  const [saved, setSaved] = useState(() => (challenge?.id ? readSavedIds().includes(challenge.id) : false))
-  const [shareFeedback, setShareFeedback] = useState('')
 
   useEffect(() => {
     setVideoFailed(false)
     setGifFailed(false)
-    if (challenge?.id) setSaved(readSavedIds().includes(challenge.id))
   }, [challenge?.id, challenge?.videoUrl, challenge?.gif])
 
   useEffect(() => {
@@ -510,13 +412,15 @@ export default function ThirtyDayChallengePresentation({
   const gifSrc = String(challenge.gif || '').trim()
   const showVideo = Boolean(videoSrc) && !videoFailed
   const showGif = !showVideo && Boolean(gifSrc) && !gifFailed
+  const subscriptionOnly = requiresChallengeSubscription(challenge)
+  const subscription = useStore(s => s.S?.subscription)
+  const locked = !previewMode && !canAccessChallenge(challenge, subscription)
   const price = Number(challenge.price) || 0
   const participants = Number(challenge.participantsCount) || 0
   const durationDays = challenge.durationDays || 30
   const daysPerWeek = Number(challenge.daysPerWeek) || 4
   const sessionMinutes = Number(challenge.sessionMinutes) || 30
-  const totalSessions = Math.max(1, Math.round((durationDays / 7) * daysPerWeek))
-  const totalHours = Math.max(1, Math.round((totalSessions * sessionMinutes) / 60))
+  const totalSessions = Number(challenge.totalSessions) || Math.max(1, Math.round((durationDays / 7) * daysPerWeek))
   const highlights = Array.isArray(challenge.highlights) ? challenge.highlights.filter(Boolean) : []
   const targetAudience = Array.isArray(challenge.targetAudience) ? challenge.targetAudience.filter(Boolean) : []
   const tags = Array.isArray(challenge.tags) ? challenge.tags.filter(Boolean) : []
@@ -524,10 +428,10 @@ export default function ThirtyDayChallengePresentation({
   const nutritionNote = String(challenge.nutritionNote || '').trim()
   const baseOutcome = OUTCOMES[challenge.category] || fallbackOutcome(durationDays)
   const outcome = challenge.expectedOutcome
-    ? { ...baseOutcome, desc: challenge.expectedOutcome }
+    ? { ...baseOutcome, title: challenge.outcomeTitle || baseOutcome.title, desc: challenge.expectedOutcome, chips: challenge.outcomeTitle ? [] : baseOutcome.chips }
     : baseOutcome
   const isCoachChallenge = Boolean(challenge.coachName || challenge.coachId)
-  const sticky = scroll.y > 250
+  const sticky = scroll.y > 16
 
   const goTo = path => { close?.(); nav(path) }
 
@@ -552,17 +456,6 @@ export default function ThirtyDayChallengePresentation({
     : []
   const faqItems = customFaqs.length > 0 ? [...customFaqs, ...defaultFaqs] : defaultFaqs
 
-  const toggleSound = () => {
-    const next = !muted
-    setMuted(next)
-    if (videoRef.current) videoRef.current.muted = next
-  }
-
-  const handleToggleSave = () => {
-    if (!challenge.id) return
-    setSaved(toggleSavedId(challenge.id))
-  }
-
   const handleShare = async () => {
     const shareText = `${challenge.title} — ${challenge.subtitle || `چالش ${fa(durationDays)} روزه بیوپاد`}`
     const shareUrl = typeof window !== 'undefined' ? window.location.href : ''
@@ -573,20 +466,9 @@ export default function ThirtyDayChallengePresentation({
       }
       if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
         await navigator.clipboard.writeText(`${shareText}\n${shareUrl}`)
-        setShareFeedback('کپی شد')
-        setTimeout(() => setShareFeedback(''), 2000)
       }
     } catch {
       // user cancelled share sheet
-    }
-  }
-
-  const jumpToSection = id => {
-    const root = scrollContainerRef.current
-    if (!root) return
-    const target = root.querySelector(`#${id}`)
-    if (target && typeof target.scrollIntoView === 'function') {
-      target.scrollIntoView({ behavior: 'smooth', block: 'start' })
     }
   }
 
@@ -619,52 +501,9 @@ export default function ThirtyDayChallengePresentation({
         />
       </div>
 
-      {/* Compact sticky header once the hero scrolls away */}
-      <AnimatePresence>
-        {sticky && (
-          <motion.div
-            initial={{ y: -56, opacity: 0 }}
-            animate={{ y: 0, opacity: 1 }}
-            exit={{ y: -56, opacity: 0 }}
-            transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-            className="fixed inset-x-0 top-0 z-40 border-b border-[var(--border)] bg-[color-mix(in_srgb,var(--bg)_88%,transparent)] backdrop-blur-xl"
-            style={{ paddingTop: 'env(safe-area-inset-top)' }}
-          >
-            <div className="mx-auto flex h-14 max-w-md items-center gap-2.5 px-3">
-              <button
-                type="button"
-                onClick={close}
-                aria-label="بازگشت"
-                className="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full border border-[var(--border)] bg-[var(--surface)] text-[var(--label-2)] transition-colors hover:text-[var(--label)]"
-              >
-                <Icon name="chevronRight" style={{ fontSize: 14 }} />
-              </button>
-              {!showVideo && (
-                <img
-                  src={publicMediaUrl(showGif ? gifSrc : challenge.image)}
-                  alt=""
-                  className="h-9 w-9 shrink-0 rounded-[12px] object-cover"
-                />
-              )}
-              <div className="min-w-0 flex-1">
-                <span className="block truncate text-[12.5px] font-black text-[var(--label)]">
-                  {challenge.title}
-                </span>
-                <span className="block truncate text-[10px] font-bold text-[var(--label-3)]">
-                  {price > 0 ? `${fa(price.toLocaleString('fa-IR'))} تومان` : 'رایگان'} · {fa(durationDays)} روز
-                </span>
-              </div>
-              <button
-                type="button"
-                onClick={() => onJoin?.()}
-                className="flex h-9 shrink-0 cursor-pointer items-center justify-center gap-1 rounded-[12px] bg-[var(--label)] px-3.5 text-[11.5px] font-black text-[var(--surface)] transition-transform active:scale-[0.98]"
-              >
-                <span>شرکت در چالش</span>
-              </button>
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      <div className={`challenge-presentation-header${sticky ? ' is-scrolled' : ''}`}>
+        <PageHeader title={challenge.title} sticky={false} onBack={close} onShare={handleShare} />
+      </div>
 
       <div className="mx-auto max-w-md pb-44">
         {/* Coach preview mode indicator */}
@@ -692,7 +531,7 @@ export default function ThirtyDayChallengePresentation({
               src={publicMediaUrl(videoSrc)}
               poster={publicMediaUrl(challenge.image || undefined)}
               autoPlay
-              muted={muted}
+              muted
               loop
               playsInline
               onError={() => setVideoFailed(true)}
@@ -705,119 +544,37 @@ export default function ThirtyDayChallengePresentation({
               onError={() => setGifFailed(true)}
               className="absolute inset-0 h-full w-full object-cover"
             />
-          ) : (
+          ) : challenge.image ? (
             <img
               src={publicMediaUrl(challenge.image)}
               alt={challenge.title}
               className="absolute inset-0 h-full w-full object-cover"
             />
-          )}
+          ) : null}
 
           {/* High-contrast editorial scrim */}
           <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/90 via-black/45 to-black/25" />
 
-          {/* Top floating controls */}
-          <div className="absolute inset-x-0 top-0 z-10 flex items-center justify-between gap-2 p-3.5 pt-[max(14px,env(safe-area-inset-top))]">
-            <button
-              type="button"
-              onClick={close}
-              aria-label="بازگشت"
-              className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-white/15 bg-black/45 text-white backdrop-blur-md transition-colors hover:bg-black/65"
-            >
-              <Icon name="chevronRight" style={{ fontSize: 15 }} />
-            </button>
-
-            <div className="flex items-center gap-1.5">
-              {showVideo && (
-                <button
-                  type="button"
-                  onClick={toggleSound}
-                  aria-label={muted ? 'پخش صدای ویدیو' : 'قطع صدای ویدیو'}
-                  className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-white/15 bg-black/45 text-white backdrop-blur-md transition-colors hover:bg-black/65"
-                >
-                  <Icon name={muted ? 'volumeX' : 'volume2'} style={{ fontSize: 15 }} />
-                </button>
-              )}
-
-              <button
-                type="button"
-                onClick={handleToggleSave}
-                aria-label={saved ? 'حذف از ذخیره‌شده‌ها' : 'ذخیره چالش'}
-                aria-pressed={saved}
-                className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-white/15 bg-black/45 text-white backdrop-blur-md transition-colors hover:bg-black/65"
-              >
-                <Icon
-                  name={saved ? 'bookmarkFill' : 'bookmark'}
-                  style={{ fontSize: 15, color: saved ? accent : undefined }}
-                />
-              </button>
-
-              <button
-                type="button"
-                onClick={handleShare}
-                aria-label="اشتراک‌گذاری چالش"
-                className="flex h-10 cursor-pointer items-center justify-center gap-1 rounded-full border border-white/15 bg-black/45 px-2.5 text-white backdrop-blur-md transition-colors hover:bg-black/65"
-              >
-                <Icon name="share" style={{ fontSize: 14 }} />
-                {shareFeedback && <span className="text-[10px] font-bold">{shareFeedback}</span>}
-              </button>
-
-              <span className="inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-full border border-white/15 bg-black/45 px-3 text-[11px] font-black text-white backdrop-blur-md">
-                <Icon name="trophy" style={{ fontSize: 13, color: accent }} />
-                <span>چالش {fa(durationDays)} روزه</span>
-              </span>
-            </div>
-          </div>
-
           {/* Hero Bottom Title Lockup */}
           <div className="absolute inset-x-0 bottom-0 z-10 p-4 pb-5">
-            <div className="mb-2 flex flex-wrap items-center gap-1.5">
-              <span
-                className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-0.5 text-[10.5px] font-black text-stone-950"
-                style={{ backgroundColor: accent }}
-              >
-                {challenge.categoryLabel || challenge.category}
-              </span>
-              {challenge.badge && (
-                <span className="inline-flex items-center whitespace-nowrap rounded-full border border-white/20 bg-white/15 px-2.5 py-0.5 text-[10.5px] font-bold text-white backdrop-blur-md">
-                  {challenge.badge}
-                </span>
-              )}
-              {showGif && (
-                <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-white/20 bg-black/40 px-2 py-0.5 text-[10px] font-bold text-white backdrop-blur-md">
-                  <Icon name="video" style={{ fontSize: 11 }} />
-                  <span>پیش‌نمایش متحرک</span>
-                </span>
-              )}
-            </div>
             <h1
               id={titleId}
               className="m-0 text-[21px] font-black leading-[1.3] text-white sm:text-[23px]"
             >
               {challenge.title}
             </h1>
+            <div className="mt-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-t border-white/15 pt-2.5 text-[11px] font-semibold text-white/90">
+              <span>{fa(durationDays)} روز چالش</span>
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                <span className="inline-flex items-center gap-1.5"><Icon name="layers" size={13} />{challenge.categoryLabel || challenge.category}</span>
+                {challenge.badge && <span className="inline-flex items-center gap-1.5"><Icon name="chart" size={13} />{challenge.badge}</span>}
+              </div>
+            </div>
           </div>
         </div>
 
         {/* Main Content Stack */}
         <div className="space-y-4 px-4 pt-4">
-          {/* Quick-jump section nav */}
-          <nav
-            aria-label="بخش‌های صفحه چالش"
-            className="flex gap-1.5 overflow-x-auto pb-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-          >
-            {QUICK_NAV.map(item => (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => jumpToSection(item.id)}
-                className="shrink-0 cursor-pointer whitespace-nowrap rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 py-1.5 text-[11px] font-bold text-[var(--label-2)] transition-colors hover:border-[var(--label-3)] hover:text-[var(--label)]"
-              >
-                {item.label}
-              </button>
-            ))}
-          </nav>
-
           {/* Coach quick remix banner when a coach browses the catalog */}
           {!previewMode && isCoachViewer && (
             <div className="flex items-center justify-between gap-2.5 rounded-[18px] border border-indigo-500/20 bg-indigo-500/8 px-3.5 py-2.5">
@@ -837,71 +594,52 @@ export default function ThirtyDayChallengePresentation({
             </div>
           )}
 
-          {/* Overview & Biometric Commitment Card */}
-          <section id="challenge-section-overview" className={CARD_SHELL}>
-            <div
-              className="pointer-events-none absolute -top-14 -right-14 h-36 w-36 rounded-full opacity-15 blur-3xl"
-              style={{ backgroundColor: accent }}
-            />
-
-            {/* 1. Primary: Lead description */}
-            {challenge.subtitle && (
-              <p className="relative m-0 mb-4 text-[13.5px] font-medium leading-[1.7] text-[var(--label)]">
-                {challenge.subtitle}
+          {/* A concise overview of the time and equipment commitment. */}
+          <section id="challenge-section-overview" className={CARD_SHELL} aria-labelledby="challenge-overview-heading">
+            <h2 id="challenge-overview-heading" className="m-0 text-lg font-black leading-snug text-[var(--label)]">
+              درباره چالش
+            </h2>
+            {(challenge.description || challenge.subtitle) && (
+              <p className="mb-0 mt-2 text-sm font-medium leading-7 text-[var(--label-2)]">
+                {challenge.description || challenge.subtitle}
               </p>
             )}
 
-            {/* 2. Secondary: Core commitment metrics in one calm unified container */}
-            <div className="relative grid grid-cols-2 divide-x divide-x-reverse divide-[var(--border)] rounded-[18px] bg-[var(--surface-sunken)] py-3">
-              <div className="px-3.5">
-                <div className="flex items-center gap-1.5 text-[11px] font-bold text-[var(--label-3)]">
-                  <Icon name="calendar" style={{ fontSize: 12, color: accent }} />
-                  <span>مدت چالش</span>
-                </div>
-                <div className="mt-1 text-[21px] font-black leading-tight text-[var(--label)] tabular-nums">
-                  {fa(durationDays)} روز
-                </div>
-                <span className="mt-0.5 block text-[10.5px] font-medium text-[var(--label-3)]">
-                  {fa(totalSessions)} جلسه · ~{fa(totalHours)} ساعت
-                </span>
+            <dl className="mb-0 mt-4 grid grid-cols-2 gap-x-4 gap-y-4 rounded-2xl bg-[var(--surface-2)] p-4">
+              <div className="min-w-0">
+                <dt className="text-xs font-bold text-[var(--label-2)]">مدت چالش</dt>
+                <dd className="m-0 mt-1 text-lg font-black leading-snug tabular-nums text-[var(--label)]">{fa(durationDays)} روز</dd>
               </div>
-
-              <div className="px-3.5">
-                <div className="flex items-center gap-1.5 text-[11px] font-bold text-[var(--label-3)]">
-                  <Icon name="clock" style={{ fontSize: 12, color: accent }} />
-                  <span>هر جلسه</span>
-                </div>
-                <div className="mt-1 text-[21px] font-black leading-tight text-[var(--label)] tabular-nums">
-                  ~{fa(sessionMinutes)} دقیقه
-                </div>
-                <span className="mt-0.5 block text-[10.5px] font-medium text-[var(--label-3)]">
-                  {fa(daysPerWeek)} جلسه در هفته
-                </span>
+              <div className="min-w-0">
+                <dt className="text-xs font-bold text-[var(--label-2)]">زمان هر جلسه</dt>
+                <dd className="m-0 mt-1 text-lg font-black leading-snug tabular-nums text-[var(--label)]">حدود {fa(sessionMinutes)} دقیقه</dd>
               </div>
-            </div>
+              <div className="min-w-0">
+                <dt className="text-xs font-bold text-[var(--label-2)]">تعداد جلسات</dt>
+                <dd className="m-0 mt-1 text-base font-bold leading-snug tabular-nums text-[var(--label)]">حدود {fa(totalSessions)} جلسه</dd>
+              </div>
+              <div className="min-w-0">
+                <dt className="text-xs font-bold text-[var(--label-2)]">تعداد جلسات هفتگی</dt>
+                <dd className="m-0 mt-1 text-base font-bold leading-snug tabular-nums text-[var(--label)]">{fa(daysPerWeek)} جلسه</dd>
+              </div>
+            </dl>
 
-            {/* 3. Tertiary: Quiet inline metadata */}
-            <div className="relative mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 px-0.5 text-[11.5px] font-semibold text-[var(--label-2)]">
-              <span className="inline-flex items-center gap-1.5">
-                <Icon name="gauge" style={{ fontSize: 12, color: accent }} />
-                <span>سطح: {challenge.level || 'همه سطوح'}</span>
-              </span>
+            <dl className="mb-0 mt-4 space-y-3 text-sm leading-relaxed">
+              <div className="flex items-start justify-between gap-4">
+                <dt className="shrink-0 font-bold text-[var(--label-2)]">سطح</dt>
+                <dd className="m-0 text-end font-bold text-[var(--label)]">{challenge.level || 'همه سطوح'}</dd>
+              </div>
               {challenge.equipment && (
-                <span className="inline-flex items-center gap-1.5">
-                  <Icon name="dumbbell" style={{ fontSize: 12, color: accent }} />
-                  <span>{challenge.equipment}</span>
-                </span>
+                <div className="flex items-start justify-between gap-4">
+                  <dt className="shrink-0 font-bold text-[var(--label-2)]">تجهیزات</dt>
+                  <dd className="m-0 text-end font-bold text-[var(--label)]">{challenge.equipment}</dd>
+                </div>
               )}
-            </div>
+            </dl>
 
-            {/* 4. Compact 7-day weekly rhythm */}
-            <WeeklyRhythmStrip challenge={challenge} accent={accent} />
-
-            {/* 5. Supporting nutrition note (quiet footer) */}
             {nutritionNote && (
-              <div className="relative mt-3.5 flex items-start gap-2 border-t border-[var(--border)] pt-3">
-                <span className="mt-0.5 shrink-0 text-[12px] leading-none" style={{ color: accent }} aria-hidden="true">✦</span>
-                <p className="m-0 text-[11.5px] font-medium leading-relaxed text-[var(--label-2)]">
+              <div className="mt-4 border-t border-[var(--border)] pt-4">
+                <p className="m-0 text-sm font-medium leading-7 text-[var(--label-2)]">
                   <span className="font-bold text-[var(--label)]">تغذیه و ریکاوری: </span>
                   {nutritionNote}
                 </p>
@@ -957,7 +695,9 @@ export default function ThirtyDayChallengePresentation({
           )}
 
           {/* 4-Phase Journey Map */}
-          <JourneyMap accent={accent} durationDays={durationDays} />
+          <JourneyMap accent={accent} durationDays={durationDays} customPhases={challenge.phases} />
+
+          {challenge.safetyNote && <section className={CARD_SHELL}><h2 className="m-0 text-sm font-black text-[var(--label)]">پیش از شروع</h2><p className="mb-0 mt-2 text-sm leading-7 text-[var(--label-2)]">{challenge.safetyNote}</p></section>}
 
           {/* Expected Day-30 Outcome */}
           <section className={CARD_SHELL}>
@@ -1208,34 +948,14 @@ export default function ThirtyDayChallengePresentation({
             'linear-gradient(to top, var(--bg) 82%, color-mix(in srgb, var(--bg) 88%, transparent) 92%, transparent)',
         }}
       >
-        <div className="pointer-events-auto mx-auto max-w-md rounded-[22px] border border-[var(--border)] bg-[color-mix(in_srgb,var(--surface)_94%,transparent)] p-3 shadow-[0_-8px_28px_-6px_rgba(0,0,0,0.08)] backdrop-blur-xl">
-          <div className="mb-2.5 flex items-center justify-between px-1 text-[11.5px] font-bold">
-            <span className="text-[var(--label-2)]">شروع فوری برنامه روزبه‌روز</span>
-            <span
-              className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-0.5 text-[11px] font-black ${
-                price > 0
-                  ? 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-300'
-                  : 'bg-[var(--surface-sunken)] text-[var(--label)]'
-              }`}
-            >
-              <span className={`h-1.5 w-1.5 rounded-full ${price > 0 ? 'bg-emerald-500' : 'bg-[var(--label-3)]'}`} />
-              {price > 0 ? `${fa(price.toLocaleString('fa-IR'))} تومان` : 'رایگان'}
-            </span>
-          </div>
-
+        <div className="pointer-events-auto mx-auto max-w-md">
           <motion.button
             type="button"
             onClick={() => onJoin?.()}
             whileTap={{ scale: 0.985 }}
-            className="flex h-[54px] w-full cursor-pointer flex-col items-center justify-center gap-0.5 rounded-[16px] bg-[var(--label)] text-[var(--surface)] transition-opacity hover:opacity-95"
+            className="flex h-[54px] w-full cursor-pointer items-center justify-center rounded-[16px] bg-black text-[14.5px] font-black text-white transition-opacity hover:opacity-90"
           >
-            <span className="flex items-center gap-2 text-[14.5px] font-black">
-              <Icon name="flame" style={{ fontSize: 16, color: accent }} />
-              <span>شرکت در چالش</span>
-            </span>
-            <span className="text-[10.5px] font-bold opacity-75">
-              {fa(totalSessions)} جلسه تمرین • شروع از روز {fa(1)}
-            </span>
+            شرکت در چالش
           </motion.button>
         </div>
       </footer>

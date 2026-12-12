@@ -104,10 +104,10 @@ describe('VideoCourseDetailView', () => {
     host.remove()
   })
 
-  const mount = async () => {
+  const mount = async (id = 'vc_paid') => {
     await act(async () => {
       root.render(
-        <MemoryRouter initialEntries={['/video-courses/vc_paid']}>
+          <MemoryRouter initialEntries={[`/video-courses/${id}`]}>
           <Routes>
             <Route path="/video-courses/:id" element={<VideoCourseDetailView />} />
           </Routes>
@@ -285,6 +285,19 @@ describe('VideoCourseDetailView', () => {
     const sent = state.posts.find(entry => entry.path === '/api/video-courses/purchase')
     expect(sent?.body).toEqual({ courseId: 'vc_paid' })
     expect(txt(host)).toContain('در انتظار تأیید ادمین')
+  })
+
+  it('lets visitors read an upcoming lesson without opening the player or purchase sheet', async () => {
+    await mount('biopad-strong-at-home')
+    expect(txt(host)).toContain('به‌زودی فعال می‌شود')
+    expect(txt(host)).toContain('سرفصل‌های دوره')
+    const lesson = await tap(host, 'اسکوات تا صندلی')
+    expect(lesson.getAttribute('aria-expanded')).toBe('true')
+    expect(txt(host)).toContain('نشستن و برخاستن کنترل‌شده')
+    expect(button(host, 'خرید دوره')).toBeFalsy()
+    expect(button(host, 'شروع تماشا')).toBeFalsy()
+    expect(host.querySelector('video, iframe')).toBeNull()
+    expect(sheets).toHaveLength(0)
   })
 
   it('shows the pending state without reopening the sheet', async () => {

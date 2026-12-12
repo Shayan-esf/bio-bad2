@@ -7,6 +7,7 @@ import { dayNoteOf } from '@domains/workout/lib/day-notes.js'
 import Icon from '@shared/ui/Icon.jsx'
 import { isDayPlanOverridden, workoutMatchesRoutine } from '../../week-strip/lib/routine-substitution.js'
 import { getRestReasonMeta, openRestReasonSheet } from './RestReasonSheet.jsx'
+import { isWeeklyPlanWorkout } from '@domains/workout/lib/independent-program.js'
 
 export default function ThisWeekStrip({
   wkStart,
@@ -50,7 +51,7 @@ export default function ThisWeekStrip({
 
       let isOffRoutineDone = false
       if (done) {
-        const dayWorkouts = (S?.workouts || []).filter(w => workoutDay(w) === iso)
+        const dayWorkouts = (S?.workouts || []).filter(w => isWeeklyPlanWorkout(w) && workoutDay(w) === iso)
         const doneMatchesPlanned = dayWorkouts.some(w => effRoutines.some(pr => workoutMatchesRoutine(w, pr)))
         const hasExplicitDayOverride = Boolean(S?.dayPlan?.[iso] && S.dayPlan[iso] !== 'rest')
         isOffRoutineDone = isSubstitutedSource || isOverridden || hasExplicitDayOverride || !hasPlannedRoutine || !doneMatchesPlanned

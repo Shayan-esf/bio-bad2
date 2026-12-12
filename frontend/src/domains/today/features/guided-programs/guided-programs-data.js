@@ -7,6 +7,10 @@
  * with BioPad catalogue movements without changing the view contract.
  */
 
+import { LOWER_BACK_ROUTINE } from './lower-back-routine.js'
+import { PAIN_RELIEF_ROUTINES } from './pain-relief-routines.js'
+import { HOME_ROUTINES } from './home-routines.js'
+
 export const GUIDED_PROGRAM_COLLECTIONS = {
   'home-stretch': {
     id: 'home-stretch',
@@ -130,7 +134,12 @@ export const GUIDED_PROGRAM_COLLECTIONS = {
         visualVariant: 'night-calm',
         exercises: [],
       },
-    ],
+      {"id": "hs-core-stability", "title": "تمرین شکم و مرکز بدن", "description": "تمرین شکم و مرکز بدن", "minutes": 12, "exerciseCount": 10, "section": null, "isHero": false, "hasCrown": false, "ctaLabel": null, "equipment": "بدون وسیله", "level": "مبتدی", "targetArea": "شکم و مرکز بدن", "visualVariant": "home-strength", "exercises": []},
+      {"id": "hs-standing-mobility", "title": "کشش ایستاده در محل کار", "description": "کشش ایستاده در محل کار", "minutes": 6, "exerciseCount": 8, "section": null, "isHero": false, "hasCrown": false, "ctaLabel": null, "equipment": "بدون وسیله", "level": "مبتدی", "targetArea": "کل بدن", "visualVariant": "upper-stretch", "exercises": []},
+      {"id": "hs-quiet-cardio", "title": "هوازی بدون پرش", "description": "هوازی بدون پرش", "minutes": 15, "exerciseCount": 12, "section": null, "isHero": false, "hasCrown": false, "ctaLabel": null, "equipment": "بدون وسیله", "level": "مبتدی", "targetArea": "کل بدن", "visualVariant": "cardio-home", "exercises": []},
+      {"id": "hs-lower-strength", "title": "تقویت پا و باسن", "description": "تقویت پا و باسن", "minutes": 16, "exerciseCount": 12, "section": null, "isHero": false, "hasCrown": false, "ctaLabel": null, "equipment": "بدون وسیله", "level": "مبتدی", "targetArea": "پا و باسن", "visualVariant": "lower-stretch", "exercises": []},
+      {"id": "hs-post-workout", "title": "سردکردن پس از تمرین", "description": "سردکردن پس از تمرین", "minutes": 8, "exerciseCount": 10, "section": null, "isHero": false, "hasCrown": false, "ctaLabel": null, "equipment": "بدون وسیله", "level": "مبتدی", "targetArea": "کل بدن", "visualVariant": "night-calm", "exercises": []},
+    ].map(program => ({ ...program, ...HOME_ROUTINES[program.id] })),
   },
 
   'pain-relief': {
@@ -138,7 +147,7 @@ export const GUIDED_PROGRAM_COLLECTIONS = {
     route: '/pain-relief',
     titleFa: 'تسکین درد',
     titleEn: 'Pain Relief',
-    subtitleFa: 'برنامه‌های ملایم و اصلاحی برای کاهش گرفتگی و درد',
+    subtitleFa: 'حرکات ملایم برای کاهش درد',
     subtitleEn: 'Gentle relief & corrective mobility routines',
     headerIcon: 'heart',
     headerTone: 'rose',
@@ -148,7 +157,7 @@ export const GUIDED_PROGRAM_COLLECTIONS = {
         title: 'کشش کمر ۱۲ دقیقه‌ای',
         description: 'کاهش فشار روی مهره‌های کمری و آزادسازی گرفتگی پایین کمر با حرکات ایمن.',
         minutes: 12,
-        exerciseCount: 21,
+        exerciseCount: LOWER_BACK_ROUTINE.exercises.length,
         section: null,
         isHero: true,
         hasCrown: false,
@@ -157,7 +166,7 @@ export const GUIDED_PROGRAM_COLLECTIONS = {
         level: 'ملایم',
         targetArea: 'پایین کمر',
         visualVariant: 'back-relief',
-        exercises: [],
+        ...LOWER_BACK_ROUTINE,
       },
       {
         id: 'pr-shoulder-stiffness',
@@ -173,7 +182,7 @@ export const GUIDED_PROGRAM_COLLECTIONS = {
         level: 'ملایم',
         targetArea: 'شانه و کتف',
         visualVariant: 'shoulder-relief',
-        exercises: [],
+        ...PAIN_RELIEF_ROUTINES['pr-shoulder-stiffness'],
       },
       {
         id: 'pr-neck-desk',
@@ -189,7 +198,7 @@ export const GUIDED_PROGRAM_COLLECTIONS = {
         level: 'ملایم',
         targetArea: 'گردن و کول',
         visualVariant: 'neck-relief',
-        exercises: [],
+        ...PAIN_RELIEF_ROUTINES['pr-neck-desk'],
       },
       {
         id: 'pr-sciatica-hip',
@@ -205,7 +214,7 @@ export const GUIDED_PROGRAM_COLLECTIONS = {
         level: 'ملایم',
         targetArea: 'لگن و کمر',
         visualVariant: 'hip-relief',
-        exercises: [],
+        ...PAIN_RELIEF_ROUTINES['pr-sciatica-hip'],
       },
       {
         id: 'pr-knee-care',
@@ -221,7 +230,7 @@ export const GUIDED_PROGRAM_COLLECTIONS = {
         level: 'ملایم',
         targetArea: 'زانو و ران',
         visualVariant: 'knee-relief',
-        exercises: [],
+        ...PAIN_RELIEF_ROUTINES['pr-knee-care'],
       },
       {
         id: 'pr-wrist-forearm',
@@ -237,7 +246,7 @@ export const GUIDED_PROGRAM_COLLECTIONS = {
         level: 'ملایم',
         targetArea: 'مچ و ساعد',
         visualVariant: 'wrist-relief',
-        exercises: [],
+        ...PAIN_RELIEF_ROUTINES['pr-wrist-forearm'],
       },
     ],
   },
@@ -254,9 +263,24 @@ export function getGuidedProgramCollection(collectionId) {
 export function groupGuidedPrograms(programs = []) {
   const hero = []
   const groupMap = new Map()
+  const painGroups = {
+    'pr-lower-back-12': ['کمر و ستون فقرات', 'کشش‌های آرام برای کاهش خشکی و گرفتگی کمر و بازیابی راحت‌تر دامنهٔ حرکت.'],
+    'pr-shoulder-stiffness': ['گردن و شانه', 'حرکات ملایم برای رهاسازی تنش و بهتر شدن حرکت گردن و شانه.'],
+    'pr-neck-desk': ['گردن و شانه', 'حرکات ملایم برای رهاسازی تنش و بهتر شدن حرکت گردن و شانه.'],
+    'pr-sciatica-hip': ['لگن و انتشار درد پا', 'کشش کنترل‌شده برای تحرک لگن؛ در دامنه‌ای بمانید که درد را بیشتر نکند.'],
+    'pr-knee-care': ['زانو و مچ پا', 'حرکات سبک برای حفظ انعطاف و تحرک پایین‌تنه در دامنهٔ راحت.'],
+    'pr-wrist-forearm': ['مچ دست و ساعد', 'کشش‌های کوتاه برای کاهش خشکی ناشی از کارهای تکراری دست.'],
+  }
 
   for (const program of programs) {
-    if (!program.section) {
+    const painGroup = painGroups[program.id]
+    if (painGroup) {
+      const [title, description] = painGroup
+      if (!groupMap.has(title)) groupMap.set(title, { description, items: [] })
+      groupMap.get(title).items.push(program)
+      continue
+    }
+      if (!program.section) {
       hero.push(program)
       continue
     }
@@ -266,9 +290,10 @@ export function groupGuidedPrograms(programs = []) {
     groupMap.get(program.section).push(program)
   }
 
-  const sections = Array.from(groupMap.entries()).map(([title, items]) => ({
+  const sections = Array.from(groupMap.entries()).map(([title, group]) => ({
     title,
-    items,
+    description: group.items ? group.description : '',
+    items: group.items || group,
   }))
 
   return { hero, sections }

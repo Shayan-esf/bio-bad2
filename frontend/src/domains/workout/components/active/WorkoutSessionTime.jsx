@@ -4,24 +4,35 @@ import { t } from '@shared/lib/i18n/i18n.js'
 
 const LONG_WORKOUT_SECONDS = 3 * 60 * 60
 
+export function WorkoutSessionClock({ label, value, paused = false, onToggle, disabled = false, readyToSave = false, valueId }) {
+  const actionLabel = paused ? t('Resume workout') : t('Pause workout')
+  return (
+    <div className="workout-session-clock">
+      <div className="workout-session-clock-reading">
+        <span>{label}</span>
+        <strong id={valueId} dir="ltr">{value}</strong>
+      </div>
+      {readyToSave ? <Icon name="checkCircle" size={24} /> : (
+        <button type="button" className="whdr-clock" onClick={onToggle} disabled={disabled}
+          aria-label={actionLabel} aria-describedby={valueId} title={actionLabel}>
+          <Icon name={paused ? 'play' : 'pause'} size={24} />
+        </button>
+      )}
+    </div>
+  )
+}
+
 export default function WorkoutSessionTime({ start, pausedAt, completedAt, onPause, timingSet }) {
   const readyToSave = completedAt != null
 
   return (
-    <div className="workout-session-clock">
-      <Icon name="timer" className="workout-session-clock-icon" />
-      <div className="workout-session-clock-reading">
-        <span>{t(readyToSave ? 'Ready to save' : 'Duration')}</span>
-        <strong id="active-workout-elapsed">
-          <Elapsed start={start} end={completedAt ?? pausedAt} showHours warningAfterSeconds={LONG_WORKOUT_SECONDS} />
-        </strong>
-      </div>
-      {readyToSave ? <Icon name="checkCircle" /> : (
-        <button type="button" className="whdr-clock" onClick={onPause} disabled={timingSet}
-          aria-label={t('Pause workout')} aria-describedby="active-workout-elapsed" title={t('Pause workout')}>
-          <Icon name="pause" />
-        </button>
-      )}
-    </div>
+    <WorkoutSessionClock
+      label={t(readyToSave ? 'Ready to save' : 'Duration')}
+      value={<Elapsed start={start} end={completedAt ?? pausedAt} showHours warningAfterSeconds={LONG_WORKOUT_SECONDS} />}
+      valueId="active-workout-elapsed"
+      onToggle={onPause}
+      disabled={timingSet}
+      readyToSave={readyToSave}
+    />
   )
 }

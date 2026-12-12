@@ -28,16 +28,16 @@ export function useArticlesDirectory() {
   }, [])
 
   const handleSeedDefaults = async () => {
-    if (!confirm('آیا مایلید تمام ۲۰ محتوای آموزشی استاندارد کاروسل‌های پایین صفحات مجدداً همگام‌سازی شوند؟')) return
+    if (!confirm('مقاله‌های قدیمی حذف و ۱۲ مقالهٔ پایه جایگزین می‌شوند. پادکست‌ها حفظ می‌شوند. ادامه می‌دهید؟')) return
     try {
       setSeeding(true)
       const res = await api('/api/admin/articles/seed-defaults', { method: 'POST' })
       if (res?.ok) {
-        toast(`تعداد ${toPersianDigits(res.count || 0)} کارت آموزشی استاندارد با موفقیت بارگذاری شد ✅`)
+        toast(`${toPersianDigits(res.count || 0)} مقالهٔ پایه در مرکز دانش قرار گرفت.`)
         await loadArticles()
       }
     } catch (err) {
-      toast(err.message || 'خطا در همگام‌سازی محتواها')
+      toast(err.message || 'بازنشانی مقاله‌ها انجام نشد.')
     } finally {
       setSeeding(false)
     }

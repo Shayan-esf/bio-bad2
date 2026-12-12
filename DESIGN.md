@@ -320,3 +320,7 @@ rounded:
 - هرگز ارقام انگلیسی را در متون یا چارت‌ها باقی نگذارید.
 - هرگز در نمایش وضعیت از کپسول‌های تک‌رنگ بدون نقطه نشانگر یا بدون کنتراست استاندارد استفاده نکنید.
 - هرگز ساختار هدر کارت‌ها (آیکون پاستلی راست + دکمه ناوبری چپ) را در فیچرهای جدید برهم نزنید.
+
+## Secondary button standard
+
+When a request calls for a secondary button, use the visual treatment of the PageHeader info button (`iconbtn page-header-btn page-header-info-btn`) as the reference. Its source of truth is `frontend/src/shared/ui/page-header.css` and the existing theme tokens: `background: var(--surface-3)`, `color: var(--label)`, `border: var(--card-border)`, `border-radius: 12px`, and `box-shadow: none`. On hover use `var(--surface-2)`; on press use `transform: scale(0.95)`, with `background` and `transform` transitioning at `var(--fast)`. Preserve this neutral, visible surface and border in light and dark themes. The reference icon button is 38 × 38 px; adapt width, height, and padding for text buttons while keeping the same visual treatment and appropriate touch target.

@@ -2,12 +2,16 @@
 import React, { act } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createRoot } from 'react-dom/client'
-import { MemoryRouter } from 'react-router-dom'
+import { MemoryRouter, Route, Routes, useParams } from 'react-router-dom'
 import { setLang } from '@shared/lib/i18n/i18n.js'
 import GuidedProgramsView from '@views/today/GuidedProgramsView.jsx'
 import { HomeFolder, HomeStretchPeek, PainReliefPeek } from '@shared/ui'
 
 let host, root
+
+function ProgramRouteProbe() {
+  return <div data-program-route={useParams().programId}>جزئیات برنامه</div>
+}
 
 beforeEach(async () => {
   globalThis.IS_REACT_ACT_ENVIRONMENT = true
@@ -66,11 +70,14 @@ describe('Guided program shortcuts', () => {
 })
 
 describe('GuidedProgramsView', () => {
-  it('renders pain-relief programs and opens/closes preview dialog on card tap', async () => {
+  it('opens the selected program detail route from the collection', async () => {
     await act(async () => {
       root.render(
-        <MemoryRouter>
-          <GuidedProgramsView collectionId="pain-relief" />
+        <MemoryRouter initialEntries={['/pain-relief']}>
+          <Routes>
+            <Route path="/pain-relief" element={<GuidedProgramsView collectionId="pain-relief" />} />
+            <Route path="/pain-relief/:programId" element={<ProgramRouteProbe />} />
+          </Routes>
         </MemoryRouter>
       )
     })
@@ -88,18 +95,7 @@ describe('GuidedProgramsView', () => {
       card.click()
     })
 
-    const dialog = host.querySelector('[role="dialog"]')
-    expect(dialog).not.toBeNull()
-    expect(dialog.textContent).toContain('فهرست حرکات و اجرای مرحله‌به‌مرحله')
-
-    const closeBtn = Array.from(dialog.querySelectorAll('button')).find(btn =>
-      btn.textContent.trim() === 'متوجه شدم'
-    )
-    await act(async () => {
-      closeBtn.click()
-    })
-
-    expect(host.querySelector('[role="dialog"]')).toBeNull()
+    expect(host.querySelector('[data-program-route]').getAttribute('data-program-route')).toBe('pr-shoulder-stiffness')
   })
 
   it('renders home-stretch collection with grouped sections', async () => {

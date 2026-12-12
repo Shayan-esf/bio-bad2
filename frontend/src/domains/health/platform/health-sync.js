@@ -32,7 +32,10 @@ let pluginP = null
 const plugin = () => pluginP || (pluginP = (async () => {
   if (!(await isAndroid())) return null
   const { registerPlugin } = await import('@capacitor/core')
-  return { HC: registerPlugin('HealthConnect') }
+  return {
+    HC: registerPlugin('HealthConnect'),
+    PhoneActivity: registerPlugin('PhoneActivity')
+  }
 })().catch(() => null))
 
 // The file's content, read once and then kept here: a save while it is off (the usual case) must
@@ -253,13 +256,35 @@ export async function readHealthAggregates({ startTime, endTime, includeHourlySt
   endTime ??= today.endTime
   const p = await plugin()
   if (!p || endTime <= startTime) return {}
+  let aggregates = {}
+  let healthConnectError = null
   try {
-    return await p.HC.readAggregates({ start: startTime, end: endTime, includeHourlySteps })
+    aggregates = await p.HC.readAggregates({ start: startTime, end: endTime, includeHourlySteps })
   } catch (err) {
-    if (strict) throw err
-    console.warn('[health-sync] read aggregates failed:', err.message)
-    return {}
+    healthConnectError = err
   }
+  // Health Connect remains the source for distance, calories and historical records. If it
+  // has no step total for today (or is not authorized), use Android's on-device step sensor.
+  if (aggregates?.steps == null) {
+    try {
+      const phone = await p.PhoneActivity.readTodaySteps()
+      if (phone?.available) {
+        return {
+          ...aggregates,
+          steps: phone.steps,
+          stepsSource: phone.source,
+          ...(includeHourlySteps && Array.isArray(phone.hourlySteps) && phone.hourlySteps.length > 0
+            ? { hourlySteps: phone.hourlySteps }
+            : {}),
+        }
+      }
+    } catch (sensorError) {
+      if (strict) throw sensorError
+    }
+  }
+  if (healthConnectError && strict) throw healthConnectError
+  if (healthConnectError) console.warn('[health-sync] read aggregates failed:', healthConnectError.message)
+  return aggregates
 }
 
 /**

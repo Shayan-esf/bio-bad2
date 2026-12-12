@@ -18,21 +18,20 @@ export default function ChallengeHeroSection({
   handleIntensityChange,
 }) {
   const isRestDay = Boolean(plan.isRestDay)
-  const participants = Number(challenge?.participantsCount) || 0
   const durationDays = Math.min(120, Math.max(1, Number(challenge?.durationDays) || 30))
   const week = Math.min(Math.ceil(durationDays / 7), Math.ceil(selectedDay / 7))
 
   return (
-    <section className="relative mb-4 overflow-hidden rounded-[26px] border border-[var(--border)] bg-[var(--surface)] p-4 shadow-xs">
+    <section className="relative mb-6 overflow-hidden rounded-[26px] border border-[var(--border)] bg-[var(--surface)] p-4 shadow-xs">
       {/* Soft biometric glow behind the mascot */}
       <div
         aria-hidden="true"
         className={`pointer-events-none absolute -right-8 -top-14 h-40 w-40 rounded-full blur-3xl ${
-          isRestDay ? 'bg-emerald-400/25' : 'bg-sky-400/25'
+          'bg-black/5 dark:bg-white/5'
         }`}
       />
 
-      <div className="relative flex items-center gap-3">
+      <div className="relative flex items-center gap-4">
         {challenge?.gif ? (
           <div className="relative h-[104px] w-[104px] shrink-0 overflow-hidden rounded-2xl border border-[var(--border)]">
             <img
@@ -46,44 +45,25 @@ export default function ChallengeHeroSection({
             </span>
           </div>
         ) : (
-          <ChallengeGordolMascot size={104} className="shrink-0" />
+          <div className="relative flex h-32 w-28 shrink-0 items-end justify-center overflow-hidden rounded-[24px] bg-[var(--surface-2)]">
+            <div aria-hidden="true" className="absolute inset-x-3 top-3 aspect-square rounded-full bg-white/70 dark:bg-white/10" />
+            <ChallengeGordolMascot size={112} className="relative translate-y-1" />
+          </div>
         )}
 
-        <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-center gap-1.5">
-            <span
-              className={`inline-flex items-center whitespace-nowrap rounded-full px-2 py-1 text-[10.5px] font-black ${
-                isRestDay
-                  ? 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-400'
-                  : 'bg-sky-500/12 text-sky-700 dark:text-sky-400'
-              }`}
-            >
-              {plan.categoryLabel}
-            </span>
-            <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full bg-[var(--surface-2)] px-2 py-1 text-[10.5px] font-bold text-[var(--label-2)]">
-              <Icon name={isRestDay ? 'moon' : 'calendar'} style={{ fontSize: 11 }} />
-              {isRestDay ? 'ریکاوری' : `هفته ${toPersianDigits(week)}`}
-            </span>
-          </div>
-
-          <h1 className="mt-2 mb-1 text-[26px] font-black leading-none tracking-tight text-[var(--label)]">
+        <div className="min-w-0 flex-1 text-start">
+          <p className="m-0 text-base font-bold leading-relaxed text-[var(--label)]">{plan.categoryLabel}</p>
+          <h1 className="mb-0 mt-2 flex flex-wrap items-baseline gap-x-1.5 gap-y-1 text-2xl font-black leading-snug text-[var(--label)]">
             روز {toPersianDigits(selectedDay)}
-            <span className="mr-1 align-baseline text-xs font-bold text-[var(--label-3)]">
+            <span className="text-sm font-bold text-[var(--label-2)]">
               از {toPersianDigits(durationDays)}
             </span>
           </h1>
-
-          {plan.dayTitle && (
-            <p className="m-0 mt-1 text-[12px] font-black text-[var(--label)]">
-              برنامه امروز: {plan.dayTitle}
-            </p>
-          )}
-
-          <p className="m-0 text-[11.5px] font-bold leading-relaxed text-[var(--label-2)]">
-            {plan.quote}
+          <p className="mb-0 mt-2 inline-flex items-center rounded-full bg-[var(--surface-2)] px-2.5 py-1 text-sm font-bold leading-snug text-[var(--label-2)]">
+            {isRestDay ? 'روز ریکاوری' : `هفته ${toPersianDigits(week)}`}
           </p>
 
-          <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[10.5px] font-bold text-[var(--label-3)]">
+          {(challenge?.coachName || Number(challenge?.price) > 0) && <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-bold text-[var(--label-2)]">
             {challenge?.coachName && (
               <span className="inline-flex items-center gap-1 whitespace-nowrap">
                 <Icon name="person" style={{ fontSize: 11 }} />
@@ -96,27 +76,21 @@ export default function ChallengeHeroSection({
                 {toPersianDigits(Number(challenge.price).toLocaleString('fa-IR'))} تومان
               </span>
             )}
-            {participants > 0 && (
-              <span className="inline-flex items-center gap-1 whitespace-nowrap">
-                <Icon name="users" style={{ fontSize: 11 }} />
-                {toPersianDigits(participants.toLocaleString('fa-IR'))} نفر همراهت
-              </span>
-            )}
-            <span className="inline-flex items-center gap-1 whitespace-nowrap">
-              <Icon name="repeat" style={{ fontSize: 11 }} />
-              {isRestDay
-                ? `${toPersianDigits(plan.mainExercises.length)} حرکت کششی`
-                : `${toPersianDigits(plan.roundsCount)} دور تمرین`}
-            </span>
-          </div>
+          </div>}
         </div>
       </div>
+
+      {plan.quote && (
+        <p className="relative mb-0 mt-4 text-sm font-medium leading-7 text-[var(--label-2)]">
+          {plan.quote}
+        </p>
+      )}
 
       {/* Intensity segmented control */}
       <div
         role="group"
         aria-label="شدت تمرین"
-        className="relative mt-3 grid grid-cols-3 gap-1 rounded-2xl border border-[var(--border)] bg-[var(--surface-2)] p-1"
+        className="relative mt-4 grid grid-cols-3 gap-1 rounded-2xl border border-[var(--border)] bg-[var(--surface-2)] p-1"
       >
         {INTENSITIES.map(item => {
           const active = intensity === item.key
@@ -126,9 +100,9 @@ export default function ChallengeHeroSection({
               type="button"
               aria-pressed={active}
               onClick={() => handleIntensityChange(item.key)}
-              className={`flex h-9 cursor-pointer items-center justify-center gap-1 rounded-xl text-[11.5px] font-black transition-colors ${
+              className={`flex h-11 cursor-pointer items-center justify-center gap-1 rounded-xl text-sm font-bold transition-colors ${
                 active
-                  ? 'bg-[var(--accent)] text-[var(--on-acc)] shadow-xs'
+                  ? 'bg-black text-white dark:bg-white dark:text-black shadow-xs'
                   : 'text-[var(--label-2)] hover:text-[var(--label)]'
               }`}
             >

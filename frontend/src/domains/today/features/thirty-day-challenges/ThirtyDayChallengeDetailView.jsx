@@ -1,3 +1,4 @@
+import { canAccessChallenge } from '@domains/challenges/lib/challenge-access.js'
 import React, { useState, useRef, useEffect, useMemo } from 'react'
 import { createPortal } from 'react-dom'
 import { AnimatePresence, motion } from 'framer-motion'
@@ -12,7 +13,6 @@ import ChallengeWorkoutSettingsSheet from './ChallengeWorkoutSettingsSheet.jsx'
 import { startFlow } from '@app/sheets.jsx'
 import { buildChallengeWorkoutEntries } from '@domains/challenges/lib/challenge-workout.js'
 import { useChallengeDayPlan } from './useChallengeDayPlan.js'
-import { effectiveSubscription } from '@domains/subscription/index.js'
 import ChallengeDetailHeader from './ChallengeDetailHeader.jsx'
 import ChallengeHeroSection from './ChallengeHeroSection.jsx'
 import ChallengeDaySchedule from './ChallengeDaySchedule.jsx'
@@ -22,6 +22,7 @@ import ChallengeBottomAction from './ChallengeBottomAction.jsx'
 
 export default function ThirtyDayChallengeDetailView({
   challenge,
+  run,
   dayNum = 1,
   close,
   onWorkoutStart = close,
@@ -89,8 +90,23 @@ export default function ThirtyDayChallengeDetailView({
     return () => window.removeEventListener('keydown', onKey)
   }, [close])
 
-  const currentSub = effectiveSubscription(S?.subscription)
-  const isPremium = currentSub.tier === 'premium'
+  const isPremium = canAccessChallenge(challenge, S?.subscription)
+  const savedDayWorkout = run && (S?.workouts || []).some(workout =>
+    workout.challenge?.runId === run.runId && workout.challenge?.day === selectedDay)
+
+  const markSavedDayComplete = () => {
+    update(s => {
+      const current = (s.challengeRuns || []).find(item => item.runId === run.runId)
+      if (!current || current.completedDays.includes(selectedDay)) return
+      current.completedDays.push(selectedDay)
+      current.completedDays.sort((a, b) => a - b)
+      if (current.completedDays.length >= current.durationDays) current.completedAt = Date.now()
+    }, 'now')
+    const nextDay = Array.from({ length: run.durationDays }, (_, i) => i + 1)
+      .find(day => day !== selectedDay && !run.completedDays.includes(day))
+    if (nextDay) handleDaySelect(nextDay)
+    toast('روز چالش تکمیل شد')
+  }
 
   // A coach-sourced card with a price is sold as the coach's own package: the CTA sends a
   // coaching request carrying this challenge, instead of the membership gate below.
@@ -120,15 +136,26 @@ export default function ThirtyDayChallengeDetailView({
 
   // Start workout routine
   const handleStartWorkout = () => {
+    if (!isPremium) {
+      toast('برای شروع این چالش به اشتراک فعال نیاز داری.')
+      nav('/settings/subscription')
+      close?.()
+      return
+    }
+    if (plan.isRestDay && plan.restKind === 'rest' && run) {
+      update(s => {
+        const current = (s.challengeRuns || []).find(item => item.runId === run.runId)
+        if (!current || current.completedDays.includes(selectedDay)) return
+        current.completedDays.push(selectedDay)
+        current.completedDays.sort((a, b) => a - b)
+        if (current.completedDays.length >= current.durationDays) current.completedAt = Date.now()
+      }, 'now')
+      toast('روز استراحت ثبت شد')
+      return
+    }
     if (isPaidPackage) {
       vibrate?.(20)
       setPurchaseOpen(true)
-      return
-    }
-    if (!isPremium) {
-      toast('چالش‌های ۳۰ روزه ویژه کاربران پلن پریمیوم است.')
-      nav('/settings/subscription')
-      close?.()
       return
     }
     if (useStore.getState().S.active) {
@@ -142,7 +169,8 @@ export default function ThirtyDayChallengeDetailView({
     }
     vibrate?.(40)
     onWorkoutStart?.()
-    startFlow(null, () => entries)
+    const isOptionalRecovery = plan.isRestDay && plan.restKind === 'recovery'
+    startFlow(null, () => entries, run && !isOptionalRecovery ? { name: `${challenge.title} · روز ${toPersianDigits(selectedDay)}`, challenge: { runId: run.runId, challengeId: challenge.id, day: selectedDay } } : undefined)
   }
 
   return (
@@ -185,10 +213,11 @@ export default function ThirtyDayChallengeDetailView({
           handleDaySelect={handleDaySelect}
           durationDays={challenge?.durationDays || 30}
           restDays={programRestDays}
+          completedDays={run?.completedDays || []}
         />
 
         {/* Dynamic Quick Stats Bar (3 Cards) */}
-        <ChallengeStatsBar stats={stats} />
+        {!(plan.isRestDay && plan.restKind) && <ChallengeStatsBar stats={stats} plan={plan} />}
 
         <ChallengeExerciseSections
           plan={plan}
@@ -210,6 +239,8 @@ export default function ThirtyDayChallengeDetailView({
         handleStartWorkout={handleStartWorkout}
         isPremium={isPremium}
         purchasePrice={purchasePrice}
+        completed={run?.completedDays?.includes(selectedDay)}
+        onMarkComplete={savedDayWorkout && !run?.completedDays?.includes(selectedDay) ? markSavedDayComplete : undefined}
       />
 
       {purchaseOpen && purchaseCoach && createPortal(

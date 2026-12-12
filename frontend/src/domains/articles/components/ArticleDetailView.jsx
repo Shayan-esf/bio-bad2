@@ -2,18 +2,20 @@ import { publicMediaUrl } from '@shared/api/public-media-url.js'
 import React, { useState, useEffect } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import Icon from '@shared/ui/Icon.jsx'
+import PageHeader from '@shared/ui/PageHeader.jsx'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import { useUI } from '@store/ui/useUI.js'
 import { api } from '@shared/api/api.js'
 import { useArticlesAccess } from '../hooks/useArticlesAccess.js'
 import ArticlesPaywallCard from './ArticlesPaywallCard.jsx'
+import './article-detail.css'
 
 const CATEGORY_MAP = {
-  article: { label: 'مقاله علمی', color: '#0284c7' },
-  podcast: { label: 'پادکست صوتی', color: '#8b5cf6' },
-  workout_guide: { label: 'راهنمای تمرین', color: '#10b981' },
-  nutrition: { label: 'تغذیه ورزشی', color: '#f59e0b' },
+  article: { label: 'مقاله علمی', color: '#0284c7', icon: 'note', tone: 'blue' },
+  podcast: { label: 'پادکست صوتی', color: '#8b5cf6', icon: 'mic', tone: 'purple' },
+  workout_guide: { label: 'راهنمای تمرین', color: '#10b981', icon: 'dumbbell', tone: 'mint' },
+  nutrition: { label: 'تغذیه ورزشی', color: '#f59e0b', icon: 'apple', tone: 'amber' },
 }
 
 export default function ArticleDetailView() {
@@ -99,6 +101,7 @@ export default function ArticleDetailView() {
   if (!article) return null
 
   const catInfo = CATEGORY_MAP[article.category] || CATEGORY_MAP.article
+  const isEditorialTeam = article.author?.name === 'تیم تحریریه بیوپاد'
 
   return (
     <div
@@ -109,38 +112,22 @@ export default function ArticleDetailView() {
       }}
     >
       {/* 1. Top Navigation Bar */}
-      <div
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          padding: '12px 4px 16px',
-        }}
-      >
-        <button
-          type="button"
-          onClick={() => nav(-1)}
-          className="iconbtn"
-          style={{ width: 36, height: 36 }}
-          aria-label="بازگشت"
-        >
-          <Icon name={isFa ? 'chevron-right' : 'chevron-left'} />
-        </button>
-
-        <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--label-2)' }}>
-          {article.categoryTitleFa || catInfo.label}
-        </span>
-
-        <button
-          type="button"
-          onClick={handleShare}
-          className="iconbtn"
-          style={{ width: 36, height: 36 }}
-          aria-label="اشتراک‌گذاری"
-        >
-          <Icon name="share" />
-        </button>
-      </div>
+      <PageHeader
+        title={article.categoryTitleFa || catInfo.label}
+        subtitle={
+          article.category === 'podcast'
+            ? (article.duration || (isFa ? `${toPersianDigits(article.readTime)} دقیقه` : `${article.readTime} min`))
+            : (isFa ? `${toPersianDigits(article.readTime)} دقیقه مطالعه` : `${article.readTime} min read`)
+        }
+        icon={catInfo.icon}
+        iconColor={catInfo.tone}
+        iconSize="sm"
+        sticky={true}
+        onBack={() => (window.history.length > 1 ? nav(-1) : nav('/articles'))}
+        backAriaLabel={isFa ? 'بازگشت' : 'Back'}
+        onShare={handleShare}
+        shareTitle={isFa ? 'اشتراک‌گذاری' : 'Share'}
+      />
 
       {/* 2. Cover Banner */}
       <div
@@ -191,48 +178,45 @@ export default function ArticleDetailView() {
         {article.title}
       </h1>
 
-      <div
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          paddingBottom: 16,
-          marginBottom: 16,
-          borderBottom: '1px solid var(--sep)',
-          gap: 12,
-        }}
-      >
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+      <div className="article-author-meta">
+        <div style={{ display: 'flex', alignItems: 'center', gap: 11, minWidth: 0 }}>
           <div
             style={{
-              width: 40,
-              height: 40,
-              borderRadius: 99,
-              background: `color-mix(in srgb, ${catInfo.color} 20%, transparent)`,
+              width: 46,
+              height: 46,
+              flex: '0 0 46px',
+              borderRadius: isEditorialTeam ? 16 : 99,
+              background: isEditorialTeam ? undefined : `color-mix(in srgb, ${catInfo.color} 16%, var(--surface))`,
               color: catInfo.color,
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
               fontWeight: 800,
-              fontSize: 16,
+              fontSize: 17,
+              border: isEditorialTeam ? undefined : '1px solid color-mix(in srgb, currentColor 12%, transparent)',
             }}
+            className={isEditorialTeam ? 'article-editorial-avatar' : undefined}
           >
-            {article.author?.name ? article.author.name[0] : 'B'}
+            {isEditorialTeam ? (
+              <img
+                src="/biopod_mark.svg"
+                alt="لوگوی بیوپاد"
+                style={{ width: 31, height: 31, objectFit: 'contain' }}
+              />
+            ) : (
+              article.author?.name ? article.author.name[0] : 'B'
+            )}
           </div>
-          <div>
-            <div style={{ fontSize: 13.5, fontWeight: 800, color: 'var(--label)' }}>
+          <div style={{ minWidth: 0 }}>
+            <div style={{ fontSize: 13.5, fontWeight: 900, color: 'var(--label)', lineHeight: 1.4 }}>
               {article.author?.name || 'تیم علمی بیوپاد'}
             </div>
-            <div style={{ fontSize: 11, color: 'var(--label-3)' }}>
+            <div style={{ fontSize: 11, color: 'var(--label-3)', marginTop: 3, lineHeight: 1.45 }}>
               {article.author?.role || 'مربی رسمی'}
             </div>
           </div>
         </div>
 
-        <div style={{ textAlign: 'left', fontSize: 11, color: 'var(--label-3)' }}>
-          <div>{toPersianDigits(article.views || 0)} بازدید</div>
-          <div style={{ marginTop: 2 }}>{article.publishedAt ? new Date(article.publishedAt).toLocaleDateString(isFa ? 'fa-IR' : 'en-US') : ''}</div>
-        </div>
       </div>
 
       {/* 4. Podcast Player (if podcast) */}

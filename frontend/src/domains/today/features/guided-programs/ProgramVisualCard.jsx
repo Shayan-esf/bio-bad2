@@ -1,4 +1,5 @@
 import Icon from '@shared/ui/Icon.jsx'
+import { getProgramCover } from './program-covers.js'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 
 const VISUAL_THEMES = {
@@ -44,42 +45,7 @@ const VISUAL_THEMES = {
     accent: '#818cf8',
     motif: 'wave',
   },
-  'back-relief': {
-    bg: 'linear-gradient(125deg, #1a171c 0%, #33252c 50%, #4a2d33 100%)',
-    orb: 'radial-gradient(circle at 20% 38%, rgba(251, 113, 133, 0.28), transparent 58%)',
-    accent: '#fb7185',
-    motif: 'mat',
-  },
-  'shoulder-relief': {
-    bg: 'linear-gradient(125deg, #181c22 0%, #27323d 48%, #364552 100%)',
-    orb: 'radial-gradient(circle at 18% 36%, rgba(250, 204, 21, 0.26), transparent 58%)',
-    accent: '#facc15',
-    motif: 'stretch',
-  },
-  'neck-relief': {
-    bg: 'linear-gradient(125deg, #1b1824 0%, #2f2542 52%, #442f54 100%)',
-    orb: 'radial-gradient(circle at 22% 40%, rgba(232, 121, 249, 0.26), transparent 58%)',
-    accent: '#e879f9',
-    motif: 'wave',
-  },
-  'hip-relief': {
-    bg: 'linear-gradient(125deg, #1d1a18 0%, #382a21 52%, #4f3829 100%)',
-    orb: 'radial-gradient(circle at 22% 40%, rgba(251, 146, 60, 0.28), transparent 58%)',
-    accent: '#fb923c',
-    motif: 'mat',
-  },
-  'knee-relief': {
-    bg: 'linear-gradient(125deg, #161f26 0%, #203642 52%, #294c57 100%)',
-    orb: 'radial-gradient(circle at 20% 40%, rgba(56, 189, 248, 0.26), transparent 58%)',
-    accent: '#38bdf8',
-    motif: 'pulse',
-  },
-  'wrist-relief': {
-    bg: 'linear-gradient(125deg, #1e191c 0%, #38252f 52%, #4e2f3d 100%)',
-    orb: 'radial-gradient(circle at 20% 38%, rgba(244, 114, 182, 0.26), transparent 58%)',
-    accent: '#f472b6',
-    motif: 'wave',
-  },
+
 }
 
 function CardBackdropArt({ motif, accent }) {
@@ -131,14 +97,121 @@ function CardBackdropArt({ motif, accent }) {
   )
 }
 
+const HOME_PROGRAM_COVERS = new Set(['hs-back-stretch-12', 'hs-upper-body-stretch', 'hs-upper-home-strength', 'hs-fullbody-morning', 'hs-fullbody-cardio', 'hs-lower-hip-stretch', 'hs-night-relax', 'hs-core-stability', 'hs-standing-mobility', 'hs-quiet-cardio', 'hs-lower-strength', 'hs-post-workout'])
+
+const PAIN_RELIEF_COVERS = {
+  'back-relief': 'lower-back',
+  'shoulder-relief': 'shoulder',
+  'neck-relief': 'neck',
+  'hip-relief': 'sciatica-arad',
+  'knee-relief': 'knee',
+  'wrist-relief': 'wrist',
+}
+
+function PainReliefCard({ program, onSelect }) {
+  const duration = `${toPersianDigits(program.minutes)} دقیقه`
+  const exerciseCount = `${toPersianDigits(program.exerciseCount)} تمرین`
+
+  return (
+    <button
+      type="button"
+      onClick={() => onSelect(program)}
+      aria-label={`${program.title} — ${duration}، ${exerciseCount}`}
+      className="group relative isolate flex aspect-[3/2] w-full cursor-pointer flex-col justify-between overflow-hidden rounded-3xl bg-slate-950 p-4 text-start text-white shadow-[0_10px_28px_-12px_rgba(15,23,42,0.38)] ring-1 ring-black/10 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_16px_34px_-12px_rgba(15,23,42,0.48)] active:scale-[0.985] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 dark:ring-white/10 sm:p-5"
+    >
+      <img
+        src={getProgramCover(program)}
+        alt=""
+        loading={program.isHero ? 'eager' : 'lazy'}
+        decoding="async"
+        className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center motion-safe:transition-transform motion-safe:duration-500 motion-safe:ease-out motion-safe:group-hover:scale-105"
+      />
+
+      {/* Progressive Backdrop Blur behind Bottom Text */}
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-[38%] backdrop-blur-[6px]"
+        style={{
+          maskImage: 'linear-gradient(to top, black 0%, black 44%, transparent 100%)',
+          WebkitMaskImage: 'linear-gradient(to top, black 0%, black 44%, transparent 100%)',
+        }}
+      />
+
+      {/* Smooth Dark Legibility Scrim */}
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/10 via-45% to-transparent"
+      />
+
+      {/* Subtle Inner Rim Highlight */}
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 rounded-3xl ring-1 ring-inset ring-white/15"
+      />
+
+      {/* Top Row — Empty unless featured with crown */}
+      <div className="relative z-10 flex w-full items-center justify-between gap-2">
+        {program.hasCrown && (
+          <span
+            className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-amber-300/90 text-slate-950 shadow-xs backdrop-blur-md"
+            aria-hidden="true"
+          >
+            <Icon name="crown" size={16} />
+          </span>
+        )}
+      </div>
+
+      {/* Bottom Content */}
+      <div className="relative z-10 flex w-full flex-col gap-2.5">
+        <span className="line-clamp-2 text-[18px] font-black leading-[1.35] tracking-tight text-white [text-shadow:0_2px_12px_rgba(0,0,0,0.55)] sm:text-[20px]">
+          {program.title}
+        </span>
+
+        <div className="flex items-center justify-between gap-3 border-t border-white/12 pt-2.5">
+          <span className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 text-[12px] font-semibold text-white/90 [text-shadow:0_1px_6px_rgba(0,0,0,0.45)]">
+            <span className="inline-flex shrink-0 items-center gap-1">
+              <Icon name="clock" size={13} className="shrink-0 text-white/75" aria-hidden="true" />
+              <span>{duration}</span>
+            </span>
+            <span className="inline-flex shrink-0 items-center gap-1">
+              <Icon name="bolt" size={13} className="shrink-0 text-white/75" aria-hidden="true" />
+              <span>{exerciseCount}</span>
+            </span>
+          </span>
+
+          {program.ctaLabel ? (
+            <span
+              aria-hidden="true"
+              className="inline-flex shrink-0 items-center justify-center rounded-full bg-white/95 px-4 py-1.5 text-xs font-black text-slate-950 shadow-sm transition-transform duration-200 group-hover:scale-[1.03]"
+            >
+              {program.ctaLabel}
+            </span>
+          ) : (
+            <span
+              aria-hidden="true"
+              className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white/18 text-white ring-1 ring-white/20 backdrop-blur-sm transition-all duration-200 group-hover:-translate-x-0.5 group-hover:bg-white/28"
+            >
+              <Icon name="chevronLeft" size={14} />
+            </span>
+          )}
+        </div>
+      </div>
+    </button>
+  )
+}
+
 /**
  * Full-width visual program card styled after the reference "برنامه‌های تمرینی" screen.
  * Supports standard metadata cards (duration + exercise count) and featured CTA cards
  * (crown + short description + high-contrast "بزن بریم!" pill).
  */
 export default function ProgramVisualCard({ program, onSelect }) {
+  const cover = PAIN_RELIEF_COVERS[program.visualVariant]
+  if (cover) return <PainReliefCard program={program} onSelect={onSelect} />
+
   const theme = VISUAL_THEMES[program.visualVariant] || VISUAL_THEMES['back-stretch']
   const isFeaturedCta = Boolean(program.ctaLabel)
+  const homeCover = HOME_PROGRAM_COVERS.has(program.id) ? `/img/home-program-banners/${program.id}.webp` : null
 
   return (
     <article className="w-full">
@@ -147,82 +220,97 @@ export default function ProgramVisualCard({ program, onSelect }) {
         onClick={() => onSelect(program)}
         aria-label={`${program.title} — ${toPersianDigits(program.minutes)} دقیقه، ${toPersianDigits(program.exerciseCount)} تمرین`}
         style={{ background: theme.bg }}
-        className={`group relative isolate flex w-full cursor-pointer flex-col justify-between overflow-hidden rounded-[24px] border border-white/10 p-5 text-start text-white shadow-[0_10px_24px_rgba(0,0,0,0.16)] transition-transform duration-200 ease-out active:scale-[0.985] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 motion-reduce:transition-none dark:shadow-[0_12px_28px_rgba(0,0,0,0.42)] ${
-          isFeaturedCta ? 'min-h-[178px]' : 'min-h-[154px]'
-        }`}
+        className={`group relative isolate flex w-full cursor-pointer flex-col justify-between overflow-hidden rounded-3xl p-5 text-start text-white shadow-[0_10px_28px_-12px_rgba(15,23,42,0.38)] ring-1 ring-black/10 transition-all duration-200 ease-out hover:-translate-y-0.5 hover:shadow-[0_16px_34px_-12px_rgba(15,23,42,0.48)] active:scale-[0.985] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 motion-reduce:transition-none dark:ring-white/10 aspect-[3/2]`}
       >
         {/* Ambient spotlight + geometric motif */}
         <div aria-hidden="true" className="pointer-events-none absolute inset-0" style={{ background: theme.orb }} />
-        <CardBackdropArt motif={theme.motif} accent={theme.accent} />
+        {homeCover ? (
+          <img
+            src={homeCover}
+            alt=""
+            loading={program.isHero ? 'eager' : 'lazy'}
+            decoding="async"
+            className="pointer-events-none absolute inset-0 h-full w-full object-cover motion-safe:transition-transform motion-safe:duration-500 motion-safe:group-hover:scale-105"
+          />
+        ) : <CardBackdropArt motif={theme.motif} accent={theme.accent} />}
 
-        {/* Directional readability scrim (stronger on the RTL text start side) */}
+        {/* Subtle Progressive Blur behind Bottom Text Zone */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-gradient-to-l from-black/72 via-black/38 to-black/18"
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-[44%] backdrop-blur-[6px]"
+          style={{
+            maskImage: 'linear-gradient(to top, black 0%, black 45%, transparent 100%)',
+            WebkitMaskImage: 'linear-gradient(to top, black 0%, black 45%, transparent 100%)',
+          }}
         />
 
-        {/* Top Row: Crown / Equipment Pill */}
-        <div className="relative z-10 flex w-full items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            {program.hasCrown ? (
-              <span
-                className="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-amber-400/20 text-amber-300 ring-1 ring-amber-300/35 backdrop-blur-md"
-                aria-hidden="true"
-              >
-                <Icon name="crown" size={18} />
-              </span>
-            ) : (
-              <span className="inline-flex items-center rounded-full border border-white/15 bg-black/35 px-2.5 py-1 text-[10.5px] font-bold text-white/90 backdrop-blur-md">
-                {program.equipment || 'بدون وسیله'}
-              </span>
-            )}
-          </div>
+        {/* Smooth Dark Legibility Scrim */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-gradient-to-t from-slate-950/85 via-slate-950/15 via-45% to-transparent"
+        />
 
-          <span className="inline-flex items-center rounded-full bg-white/10 px-2.5 py-1 text-[10px] font-bold text-white/80 backdrop-blur-md">
-            {program.targetArea}
-          </span>
+        {/* Subtle Inner Rim Highlight */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 rounded-3xl ring-1 ring-inset ring-white/15"
+        />
+
+        {/* Top Row — Single Clean Pill (Crown or Equipment) */}
+        <div className="relative z-10 flex w-full items-center justify-between gap-2">
+          {program.hasCrown ? (
+            <span
+              className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-amber-300/20 text-amber-200 ring-1 ring-amber-300/35 backdrop-blur-md"
+              aria-hidden="true"
+            >
+              <Icon name="crown" size={16} />
+            </span>
+          ) : (
+            <span className="inline-flex items-center rounded-full bg-white/14 px-3 py-1 text-[11px] font-bold text-white/95 ring-1 ring-white/18 backdrop-blur-md">
+              {program.equipment || 'بدون وسیله'}
+            </span>
+          )}
         </div>
 
         {/* Main Content */}
-        <div className="relative z-10 mt-4 flex w-full flex-col gap-2">
-          <h3 className="m-0 text-[19px] font-black leading-snug tracking-tight text-white [text-shadow:0_2px_10px_rgba(0,0,0,0.45)] sm:text-[21px]">
-            {program.title}
-          </h3>
+        <div className="relative z-10 mt-4 flex w-full flex-col gap-2.5">
+          <div className="flex flex-col gap-1.5">
+            <h3 className="m-0 text-[18px] font-black leading-[1.38] tracking-tight text-white [text-shadow:0_2px_12px_rgba(0,0,0,0.45)] sm:text-[20px]">
+              {program.title}
+            </h3>
 
-          {isFeaturedCta ? (
-            <>
+            {isFeaturedCta && program.description && (
               <p className="m-0 max-w-[92%] text-[12.5px] font-medium leading-relaxed text-white/85">
                 {program.description}
               </p>
-              <div className="mt-2 flex items-center justify-between gap-3">
-                <div className="flex items-center gap-3 text-[11.5px] font-bold text-white/80">
-                  <span className="inline-flex items-center gap-1">
-                    <Icon name="clock" size={13} className="text-white/75" />
-                    <span>{toPersianDigits(program.minutes)} دقیقه</span>
-                  </span>
-                  <span className="inline-flex items-center gap-1">
-                    <Icon name="bolt" size={13} className="text-amber-300" />
-                    <span>{toPersianDigits(program.exerciseCount)} تمرین</span>
-                  </span>
-                </div>
+            )}
+          </div>
 
-                <span className="inline-flex shrink-0 items-center justify-center rounded-full bg-white px-5 py-2 text-[13px] font-black text-slate-950 shadow-md transition-transform duration-200 group-hover:scale-[1.03] motion-reduce:transition-none">
-                  {program.ctaLabel}
-                </span>
-              </div>
-            </>
-          ) : (
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[12.5px] font-bold text-white/88">
-              <span className="inline-flex items-center gap-1.5">
-                <Icon name="clock" size={14} className="text-white/80" />
+          <div className="flex items-center justify-between gap-3 border-t border-white/12 pt-2.5">
+            <div className="flex min-w-0 flex-wrap items-center gap-x-3.5 gap-y-1 text-[12px] font-semibold text-white/90 [text-shadow:0_1px_6px_rgba(0,0,0,0.4)]">
+              <span className="inline-flex shrink-0 items-center gap-1.5">
+                <Icon name="clock" size={13} className="shrink-0 text-white/75" />
                 <span>{toPersianDigits(program.minutes)} دقیقه</span>
               </span>
-              <span className="inline-flex items-center gap-1.5">
-                <Icon name="bolt" size={14} className="text-amber-300" />
+              <span className="inline-flex shrink-0 items-center gap-1.5">
+                <Icon name="bolt" size={13} className="shrink-0 text-white/75" />
                 <span>{toPersianDigits(program.exerciseCount)} تمرین</span>
               </span>
             </div>
-          )}
+
+            {isFeaturedCta ? (
+              <span className="inline-flex shrink-0 items-center justify-center rounded-full bg-white/95 px-4.5 py-1.5 text-[12.5px] font-black text-slate-950 shadow-sm transition-transform duration-200 group-hover:scale-[1.03] motion-reduce:transition-none">
+                {program.ctaLabel}
+              </span>
+            ) : (
+              <span
+                aria-hidden="true"
+                className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white/18 text-white ring-1 ring-white/20 backdrop-blur-sm transition-all duration-200 group-hover:-translate-x-0.5 group-hover:bg-white/28"
+              >
+                <Icon name="chevronLeft" size={14} />
+              </span>
+            )}
+          </div>
         </div>
       </button>
     </article>

@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { PageHeader } from '@shared/ui'
+import PageInfoModal from '@shared/ui/PageInfoModal.jsx'
 import { TOOL_GROUPS, TOOLS_META, ToolArt, ToolDetailPanel, getToolCardGradient } from '@domains/tools/index.js'
 
 function ToolTierBadge({ tool, isFa, compact = false }) {
@@ -30,6 +31,7 @@ export default function ToolsView() {
   const isFa = baseLang(getLang()) === 'fa'
   const nav = useNavigate()
   const [selectedId, setSelectedId] = useState(TOOLS_META[0].id)
+  const [showInfo, setShowInfo] = useState(false)
   const countLabel = isFa
     ? `${toPersianDigits(TOOLS_META.length)} ابزار و محاسبه‌گر`
     : `${TOOLS_META.length} calculators & tools`
@@ -43,6 +45,8 @@ export default function ToolsView() {
         iconColor="blue"
         iconSize="md"
         onBack={() => (window.history.length > 1 ? nav(-1) : nav('/home'))}
+        onInfo={() => setShowInfo(true)}
+        infoTitle={isFa ? 'راهنمای ابزارها' : 'Tools guide'}
       />
 
       {/* Mobile: 2-column grid grouped by category */}
@@ -132,6 +136,24 @@ export default function ToolsView() {
           <ToolDetailPanel key={selectedId} toolId={selectedId} embedded />
         </div>
       </div>
+      <PageInfoModal
+        isOpen={showInfo}
+        onClose={() => setShowInfo(false)}
+        title={isFa ? 'راهنمای ابزارها' : 'About the tools'}
+        subtitle={isFa ? 'ابزارهای محاسباتی و کمکی را بر اساس نیازت پیدا کن.' : 'Find calculators and helpers by what you need.'}
+        icon="sliders"
+        tone="blue"
+        isFa={isFa}
+        sections={isFa ? [
+          { icon: 'grid', title: 'دسته‌بندی ابزارها', description: 'ابزارها در گروه‌های موضوعی کنار هم قرار گرفته‌اند تا سریع‌تر گزینهٔ مناسب را پیدا کنی.' },
+          { icon: 'calculator', title: 'انتخاب و استفاده', description: 'روی کارت هر ابزار بزن تا جزئیات و ورودی‌های آن باز شود. در نمایشگر بزرگ، با انتخاب کارت می‌توانی ابزار را همان‌جا ببینی.' },
+          { icon: 'info', title: 'نشان دسترسی', description: 'برچسب هر کارت سطح دسترسی آن ابزار را نشان می‌دهد؛ جزئیات هر ابزار را پیش از استفاده بررسی کن.' },
+        ] : [
+          { icon: 'grid', title: 'Browse by category', description: 'Tools are grouped by topic to help you find the right calculator or helper.' },
+          { icon: 'calculator', title: 'Open a tool', description: 'Select a card to open its inputs and details. On larger screens, selecting a card previews it beside the catalog.' },
+          { icon: 'info', title: 'Access labels', description: 'The badge on each card shows its access tier. Check each tool’s details before using it.' },
+        ]}
+      />
     </div>
   )
 }

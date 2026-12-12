@@ -289,5 +289,19 @@ describe('health-telemetry-adapter', () => {
       expect(telemetry.bodyComposition.weightKg).toBe(79.5)
       expect(telemetry.bodyComposition.bmi).toBe(24.0)
     })
+
+    it('resolves phoneActivity steps and estimates distance/activeMinutes when Health Connect is disconnected', () => {
+      const telemetry = resolveHealthTelemetry({
+        isConnected: false,
+        phoneActivity: { available: true, steps: 5000, source: 'phone_sensor' },
+        S: { profile: { height: 180, weight: 80 }, goals: { activity: { steps: 8000 } } },
+      })
+      expect(telemetry.steps.hasData).toBe(true)
+      expect(telemetry.steps.steps).toBe(5000)
+      expect(telemetry.steps.goal).toBe(8000)
+      expect(telemetry.steps.source).toBe('phone_sensor')
+      expect(telemetry.steps.distanceMeters).toBeGreaterThan(3000)
+      expect(telemetry.steps.activeMinutes).toBe(50)
+    })
   })
 })

@@ -1,5 +1,12 @@
 import { byMeasurementTime, healthDayRange, healthRecordDate, recordTime, sleepDays } from '../model/provider-records.js'
 import { canReadHealthProvider, getProviderStatus, loadHealthConfig, readProviderAggregates, readProviderVitals } from './health-provider.js'
+import { MOBILE } from '@app/lib/mobile.js'
+import {
+  estimateMobilityFromSteps,
+  getPhoneActivityStatus,
+  readPhoneStepHistory,
+  readPhoneTodaySteps,
+} from './phone-activity.js'
 
 const DEVICE_FIELDS = {
   blood_oxygen: 'oxygenSaturation',
@@ -62,9 +69,61 @@ async function readDetailVitals(startTime, endTime, fields) {
   return pendingVitals.get(key)
 }
 
+async function readPhoneStepsRecords(date, limit) {
+  if (!MOBILE) return []
+  const status = await getPhoneActivityStatus().catch(() => null)
+  if (!status?.available) return []
+
+  const today = healthRecordDate(Date.now())
+  const [todayRes, historyRes] = await Promise.all([
+    date === today ? readPhoneTodaySteps().catch(() => null) : Promise.resolve(null),
+    readPhoneStepHistory().catch(() => null),
+  ])
+
+  const byDate = new Map()
+  for (const item of historyRes?.history || []) {
+    if (item?.date && item.steps != null) {
+      byDate.set(item.date, { date: item.date, steps: Number(item.steps), stepsSource: 'phone_sensor' })
+    }
+  }
+  if (todayRes?.available) {
+    for (const item of todayRes.history || []) {
+      if (item?.date && item.steps != null && !byDate.has(item.date)) {
+        byDate.set(item.date, { date: item.date, steps: Number(item.steps), stepsSource: 'phone_sensor' })
+      }
+    }
+    byDate.set(today, {
+      date: today,
+      steps: Number(todayRes.steps ?? 0),
+      stepsSource: 'phone_sensor',
+      hourlySteps: Array.isArray(todayRes.hourlySteps) ? todayRes.hourlySteps : [],
+    })
+  } else if (byDate.has(today) && Array.isArray(historyRes?.hourlySteps)) {
+    byDate.get(today).hourlySteps = historyRes.hourlySteps
+  }
+
+  const { startTime } = healthDayRange(date)
+  const records = []
+  for (let index = 0; index < Math.min(limit, 30); index++) {
+    const day = new Date(startTime)
+    day.setDate(day.getDate() - index)
+    const recordDate = healthRecordDate(day.getTime())
+    const entry = byDate.get(recordDate)
+    if (!entry) continue
+    const est = estimateMobilityFromSteps(entry.steps)
+    records.push({
+      ...entry,
+      ...est,
+    })
+  }
+  return records
+}
+
 async function readDeviceRecords(type, date, limit, historyDays, historyThrough) {
   const [status, config] = await Promise.all([getProviderStatus(), loadHealthConfig()])
-  if (!canReadHealthProvider(status) || !config.on) return []
+  if (!canReadHealthProvider(status) || !config.on) {
+    return type === 'steps' ? await readPhoneStepsRecords(date, limit) : []
+  }
 
   const { startTime, endTime } = healthDayRange(date)
   if (!(endTime > startTime)) return []
@@ -78,9 +137,22 @@ async function readDeviceRecords(type, date, limit, historyDays, historyThrough)
       day.setDate(day.getDate() - index)
       const recordDate = healthRecordDate(day.getTime())
       const totals = await readProviderAggregates({ ...healthDayRange(recordDate), includeHourlySteps: index === 0 })
-      return totals?.steps != null ? { ...totals, date: recordDate } : null
+      if (totals?.steps == null) return null
+      if (totals.stepsSource === 'phone_sensor') {
+        const est = estimateMobilityFromSteps(totals.steps)
+        return {
+          ...totals,
+          distanceMeters: totals.distanceMeters ?? est.distanceMeters,
+          activeMinutes: totals.activeMinutes ?? est.activeMinutes,
+          activeCalories: totals.activeCalories ?? est.activeCalories,
+          date: recordDate,
+        }
+      }
+      return { ...totals, date: recordDate }
     }))
-    return records.filter(Boolean)
+    const valid = records.filter(Boolean)
+    if (valid.length > 0) return valid
+    return await readPhoneStepsRecords(date, limit)
   }
 
   // Sleep records can start the previous evening and belong to their local wake-up day.

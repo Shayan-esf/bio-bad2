@@ -143,14 +143,14 @@ export function DayNoteRow({ iso, note }) {
   </div>
 }
 
-export function startFlow(routineIds, selectEntries) {
+export function startFlow(routineIds, selectEntries, sessionMeta) {
   // The weigh-in is a setting (Settings → During a workout, issue #137): off goes straight
   // into the session with no body weight on it, same as "Start without weighing in".
-  if (S().weighIn === false) { beginWorkout(routineIds, null, selectEntries); return }
-  bwSheet({ required: true, onDone: bw => beginWorkout(routineIds, bw, selectEntries) })
+  if (S().weighIn === false) { beginWorkout(routineIds, null, selectEntries, sessionMeta); return }
+  bwSheet({ required: true, onDone: bw => beginWorkout(routineIds, bw, selectEntries, sessionMeta) })
 }
 
-export function beginWorkout(routineIds, bw, selectEntries) {
+export function beginWorkout(routineIds, bw, selectEntries, sessionMeta) {
   const st = S()
   if (selectEntries && st.active) { toast(t('Finish the current workout first.')); return }
   const { entries, routineIds: rids, routines } = buildCombinedEntries(st, routineIds)
@@ -163,7 +163,8 @@ export function beginWorkout(routineIds, bw, selectEntries) {
       // A session tracks its routines as a list; per-entry `rid` carries which one each
       // exercise came from. No top-level `excludeFromProgression` — per-entry `noProg` does it.
       routineIds: startedIds,
-      name: deriveSessionName(routines.filter(r => startedIds.includes(r.id)).map(r => r.name)) || t('Freestyle'),
+      name: sessionMeta?.name || deriveSessionName(routines.filter(r => startedIds.includes(r.id)).map(r => r.name)) || t('Freestyle'),
+      ...(sessionMeta?.challenge ? { challenge: sessionMeta.challenge } : {}),
       bw: bw || null, cur: 0, entries: sessionEntries,
       // Snapshot the layout at start so the header ⋮ can change it for this session only —
       // changing the saved default (Settings → Workout view) mid-session leaves it alone.

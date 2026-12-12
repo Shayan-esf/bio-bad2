@@ -17,13 +17,13 @@ const int = (value, min, max, fallback) => {
   return Math.min(max, Math.max(min, n))
 }
 
-export function normalizeChallengeProgram(raw, maxDays = 14) {
+export function normalizeChallengeProgram(raw, maxDays = 120) {
   if (!raw || typeof raw !== 'object') return null
 
   const days = (Array.isArray(raw.days) ? raw.days : [])
     .slice(0, maxDays)
     .map((day, index) => {
-      const exercises = (Array.isArray(day?.exercises) ? day.exercises : [])
+      const cleanExercises = list => (Array.isArray(list) ? list : [])
         .slice(0, 15)
         .map(exercise => {
           const exId = str(exercise?.exId || exercise?.id).slice(0, 40)
@@ -34,20 +34,33 @@ export function normalizeChallengeProgram(raw, maxDays = 14) {
             exId,
             name,
             type,
+            perSide: exercise?.perSide === true,
+            ...(exercise?.setCount != null ? { setCount: int(exercise.setCount, 1, 6, 3) } : {}),
+            ...(exercise?.restSec != null ? { restSec: int(exercise.restSec, 0, 600, 0) } : {}),
+            cue: str(exercise?.cue).slice(0, 300),
+            alternative: str(exercise?.alternative).slice(0, 200),
             reps: int(exercise?.reps, 1, 100, 12),
             timeSec: int(exercise?.timeSec, 5, 600, 30)
           }
         })
         .filter(Boolean)
 
+      const exercises = cleanExercises(day?.exercises)
+
       return {
         id: str(day?.id || `day_${index + 1}`).slice(0, 40),
         title: str(day?.title).slice(0, 80),
         targetMuscles: str(day?.targetMuscles).slice(0, 80),
         rest: day?.rest === true,
+        restKind: ['rest', 'recovery'].includes(day?.restKind) ? day.restKind : undefined,
+        ...(day?.layout === 'sets' ? { layout: 'sets' } : {}),
         rounds: int(day?.rounds, 1, 6, 2),
+        restBetweenExercises: int(day?.restBetweenExercises, 0, 600, 0),
+        restBetweenRounds: int(day?.restBetweenRounds, 0, 600, 0),
         note: str(day?.note).slice(0, 300),
-        exercises
+        exercises,
+        ...(Array.isArray(day?.warmupExercises) ? { warmupExercises: cleanExercises(day.warmupExercises) } : {}),
+        ...(Array.isArray(day?.cooldownExercises) ? { cooldownExercises: cleanExercises(day.cooldownExercises) } : {})
       }
     })
     .filter(day => day.exercises.length > 0 || (day.rest && (day.title || day.note)))

@@ -4,6 +4,7 @@ import { todayISO, isoOf, DAYS } from '@shared/lib/i18n/format.js'
 import { effectiveRoutines, workoutDay } from '@domains/workout/lib/history/history.js'
 import { computeWeekDeficit, deficitKeyOf } from './lib/week-deficit.js'
 import { findRoutineSubstitution, isDayPlanOverridden } from './lib/routine-substitution.js'
+import { isWeeklyPlanWorkout } from '@domains/workout/lib/independent-program.js'
 
 export function useWeekStripSelection({
   S,
@@ -79,7 +80,7 @@ export function useWeekStripSelection({
   // Workouts logged on the selected date
   const selectedWorkouts = useMemo(() => {
     if (!selectedIso || !S?.workouts) return []
-    return S.workouts.filter(w => workoutDay(w) === selectedIso)
+    return S.workouts.filter(w => isWeeklyPlanWorkout(w) && workoutDay(w) === selectedIso)
   }, [S?.workouts, selectedIso])
 
   const selectDay = useCallback(iso => {

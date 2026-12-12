@@ -21,8 +21,9 @@ import HeroActions from './components/HeroActions.jsx'
 import LegacyTodayRow from './components/LegacyTodayRow.jsx'
 import ThisWeekStrip from './components/ThisWeekStrip.jsx'
 import { getRestReasonMeta } from './components/RestReasonSheet.jsx'
-import WorkoutHeroArtwork, { pickFocusMuscles } from './components/WorkoutHeroArtwork.jsx'
+import WorkoutHeroArtwork, { detectMusclesFromTitle, pickFocusRegions } from './components/WorkoutHeroArtwork.jsx'
 import './workout-hero.css'
+import { isWeeklyPlanWorkout } from '@domains/workout/lib/independent-program.js'
 
 export default function TodayWorkoutHeroCard({
   S,
@@ -104,7 +105,7 @@ export default function TodayWorkoutHeroCard({
   const selectedDoneWorkout = useMemo(() => {
     if (isSelectedToday) return doneToday
     if (!S?.workouts || !selectedIso) return null
-    const logs = S.workouts.filter(w => workoutDay(w) === selectedIso)
+    const logs = S.workouts.filter(w => isWeeklyPlanWorkout(w) && workoutDay(w) === selectedIso)
     return logs.at(-1) || null
   }, [isSelectedToday, doneToday, S?.workouts, selectedIso])
 
@@ -128,7 +129,7 @@ export default function TodayWorkoutHeroCard({
     return null
   }, [isSelectedToday, doneDuration, selectedDoneWorkout])
 
-  const isActive = isSelectedToday && Boolean(S?.active)
+  const isActive = isSelectedToday && isWeeklyPlanWorkout(S?.active)
   const isDone = Boolean(selectedDoneWorkout)
 
   const targetRoutines = useMemo(
@@ -218,44 +219,72 @@ export default function TodayWorkoutHeroCard({
     [S?.customEx]
   )
 
-  const muscleLoad = useMemo(() => {
-    if (isWeekComplete && !isDone) return {}
-    if (isActive && activeWorkout) {
-      const doneLoad = loadOfActive(activeWorkout)
-      if (Object.keys(doneLoad).length > 0) return doneLoad
-      return loadOf(
-        (activeWorkout.entries || []).map(e => ({
+  const { muscleLoad, titleLoad } = useMemo(() => {
+    if (isWeekComplete && !isDone) return { muscleLoad: {}, titleLoad: {} }
+
+    let exerciseLoad = {}
+    const entriesLoad = entries =>
+      loadOf(
+        (entries || []).map(e => ({
           id: e.id,
           ex: e.exercise || customExMap[e.id] || e,
           sets: (e.sets || []).length || 1,
         }))
       )
-    }
-    if (isDone && selectedDoneWorkout) {
+
+    if (isActive && activeWorkout) {
+      const doneLoad = loadOfActive(activeWorkout)
+      exerciseLoad = Object.keys(doneLoad).length > 0 ? doneLoad : entriesLoad(activeWorkout.entries)
+    } else if (isDone && selectedDoneWorkout) {
       const doneLoad = loadOfWorkouts([selectedDoneWorkout])
-      if (Object.keys(doneLoad).length > 0) return doneLoad
-    }
-    if (isSubstituted && substitutedWorkout) {
+      exerciseLoad = Object.keys(doneLoad).length > 0 ? doneLoad : entriesLoad(selectedDoneWorkout.entries)
+      if (!Object.keys(exerciseLoad).length && !isOffRoutineDone && targetRoutines.length > 0) {
+        targetRoutines.forEach(r => {
+          for (const [slug, sets] of Object.entries(loadOfRoutine(r, customExMap))) {
+            exerciseLoad[slug] = (exerciseLoad[slug] || 0) + sets
+          }
+        })
+      }
+    } else if (isSubstituted && substitutedWorkout) {
       const subLoad = loadOfWorkouts([substitutedWorkout])
-      if (Object.keys(subLoad).length > 0) return subLoad
-    }
-    if (hasPlanned || (isDone && targetRoutines.length > 0)) {
-      const total = {}
+      exerciseLoad = Object.keys(subLoad).length > 0 ? subLoad : entriesLoad(substitutedWorkout.entries)
+    } else if (hasPlanned) {
       targetRoutines.forEach(r => {
         for (const [slug, sets] of Object.entries(loadOfRoutine(r, customExMap))) {
-          total[slug] = (total[slug] || 0) + sets
+          exerciseLoad[slug] = (exerciseLoad[slug] || 0) + sets
         }
       })
-      return total
+    } else {
+      return { muscleLoad: {}, titleLoad: {} }
     }
-    return {}
-  }, [isWeekComplete, isDone, isActive, activeWorkout, selectedDoneWorkout, isSubstituted, substitutedWorkout, hasPlanned, targetRoutines, customExMap])
 
-  // High-frequency athletes (>5 sessions/week) typically run single-focus splits -> 1 zoomed muscle.
+    const displayTitle = trRoutineName(
+      activeWorkout?.name || selectedDoneWorkout?.name || substitutedWorkout?.name || selectedDayName
+    )
+    return {
+      muscleLoad: exerciseLoad,
+      titleLoad: detectMusclesFromTitle(displayTitle),
+    }
+  }, [
+    isWeekComplete,
+    isDone,
+    isActive,
+    activeWorkout,
+    selectedDoneWorkout,
+    isOffRoutineDone,
+    isSubstituted,
+    substitutedWorkout,
+    hasPlanned,
+    targetRoutines,
+    customExMap,
+    selectedDayName,
+  ])
+
+  // High-frequency athletes (>5 sessions/week) focus on 1 primary region; others show up to 2 distinct zoomed regions.
   const maxMuscleFocus = plannedPerWeek > 5 ? 1 : 2
   const focusCount = useMemo(
-    () => pickFocusMuscles(muscleLoad, maxMuscleFocus).length,
-    [muscleLoad, maxMuscleFocus]
+    () => pickFocusRegions(muscleLoad, maxMuscleFocus, titleLoad).length,
+    [muscleLoad, maxMuscleFocus, titleLoad]
   )
   const hasSideArtwork = isActive || (hasPlanned && !isWeekComplete) || focusCount > 0
 
@@ -270,6 +299,7 @@ export default function TodayWorkoutHeroCard({
         isTraining={isActive || (hasPlanned && !isWeekComplete)}
         iconName={iconName}
         muscleLoad={muscleLoad}
+        titleLoad={titleLoad}
         body={S?.body || 'male'}
         maxFocus={maxMuscleFocus}
       />
@@ -283,9 +313,9 @@ export default function TodayWorkoutHeroCard({
         <div
           className={
             focusCount > 1
-              ? 'pe-[122px] sm:pe-[136px]'
+              ? 'pe-[124px] sm:pe-[140px]'
               : hasSideArtwork
-                ? 'pe-[114px] sm:pe-[128px]'
+                ? 'pe-[106px] sm:pe-[120px]'
                 : undefined
           }
         >
@@ -304,6 +334,8 @@ export default function TodayWorkoutHeroCard({
             substitutedForDayLabel={substitutedForDayLabel}
             isOverridden={isOverridden}
             reasonTag={reasonTag}
+            iconName={iconName}
+            tone={colorKey}
           />
 
           {isActive ? (
@@ -352,6 +384,8 @@ export default function TodayWorkoutHeroCard({
             iso={selectedIso}
             isSelectedToday={isSelectedToday}
             reasonTag={reasonTag}
+            iconName={iconName}
+            tone={colorKey}
           />
         ) : null}
 

@@ -1,7 +1,6 @@
 import { useNavigate } from 'react-router-dom'
 import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import { CardHeader } from '@shared/ui'
-import Icon from '@shared/ui/Icon.jsx'
 import { useNutritionTodayModel } from './useNutritionTodayModel.js'
 import NutritionProteinTile from './NutritionProteinTile.jsx'
 import NutritionCreatineTile from './NutritionCreatineTile.jsx'
@@ -84,13 +83,6 @@ export default function NutritionTodayCard({ S, todayISO: iso, hideSupplements =
               subtitle={isFa ? 'تنظیم هدف پروتئین و مکمل' : 'Set protein & supplement goals'}
               icon="pill"
               tone="blue"
-              badge={
-                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-500/15 text-blue-600 dark:text-blue-400 border border-blue-500/20">
-                  {isFa ? 'هدف مشخص نشده' : 'No target'}
-                </span>
-              }
-              openLabel={t('Configure targets')}
-              onOpen={() => nav('/nutrition?tab=settings')}
               className="!mb-0"
             />
 
@@ -102,11 +94,7 @@ export default function NutritionTodayCard({ S, todayISO: iso, hideSupplements =
             </p>
 
             {/* Actions Bar / CTA */}
-            <div className="flex items-center justify-between gap-3 pt-2.5 border-t border-black/[0.05] dark:border-white/[0.06]">
-              <div className="hidden sm:inline-flex items-center gap-1.5 text-[11px] font-medium text-blue-600 dark:text-blue-400">
-                <Icon name="bolt" style={{ fontSize: 12 }} />
-                <span>{isFa ? 'محاسبه خودکار بر اساس وزن و فعالیت' : 'Auto calculation based on weight'}</span>
-              </div>
+            <div className="pt-1">
 
               <button
                 type="button"
@@ -114,9 +102,8 @@ export default function NutritionTodayCard({ S, todayISO: iso, hideSupplements =
                   e.stopPropagation()
                   nav('/nutrition?tab=settings')
                 }}
-                className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold text-white bg-blue-600 hover:bg-blue-700 active:scale-95 transition-all shadow-xs shadow-blue-500/25 border-0 cursor-pointer whitespace-nowrap w-full sm:w-auto"
+                className="inline-flex min-h-[48px] w-full items-center justify-center rounded-xl px-4 py-2.5 text-[16px] font-bold text-white bg-black hover:bg-neutral-800 active:scale-95 transition-all border-0 cursor-pointer"
               >
-                <Icon name="sparkles" style={{ fontSize: 13 }} />
                 <span>{isFa ? 'تنظیم هدف پروتئین و مکمل' : 'Set Nutrition Goal'}</span>
               </button>
             </div>

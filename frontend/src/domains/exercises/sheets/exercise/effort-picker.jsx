@@ -60,21 +60,23 @@ const toast = m => ui().toast(m)
 export const glyphPicker = (current, onPick) => {
   const cur = glyphOf(current)
   return ui().openSheet(close => <>
-    <h3>{t('Pick an icon')}</h3>
-    {GLYPH_GROUPS.map(g => (
-      <div key={g.key} style={{ marginBottom: 14 }}>
-        <div className="sect-t" style={{ padding: '0 2px 7px' }}>{t(g.key)}</div>
-        <div className="glyph-grid">
-          {g.items.map(n => (
-            <button key={n} className={'glyph-cell' + (n === cur ? ' on' : '')}
-              onClick={() => { close(); onPick(n) }} aria-label={n}>
-              <Icon name={n} />
-            </button>
-          ))}
+    <div className="glyph-picker">
+      <h3>{t('Pick an icon')}</h3>
+      {GLYPH_GROUPS.map(g => (
+        <div key={g.key} className="glyph-picker-group">
+          <div className="sect-t glyph-picker-heading">{t(g.key)}</div>
+          <div className="glyph-grid">
+            {g.items.map(n => (
+              <button key={n} type="button" className={'glyph-cell' + (n === cur ? ' on' : '')}
+                onClick={() => { close(); onPick(n) }} aria-label={n} aria-pressed={n === cur}>
+                <Icon name={n} />
+              </button>
+            ))}
+          </div>
         </div>
-      </div>
-    ))}
-    <div style={{ height: 4 }} />
+      ))}
+      <div className="glyph-picker-end" />
+    </div>
   </>)
 }
 

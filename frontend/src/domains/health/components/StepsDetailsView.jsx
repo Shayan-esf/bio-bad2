@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from 'react'
+import { useState, useEffect, useMemo, useRef } from 'react'
 import { HEALTH_WEEKDAYS_FA, healthWeekDates } from '../lib/health-week.js'
 import { useNavigate } from 'react-router-dom'
 import { useStore } from '@store/core/useStore.js'
@@ -32,8 +32,15 @@ import {
   STEPS_DEFAULT_LOG,
 } from '../lib/steps/steps-helper.js'
 import { evaluateStepsBadges } from '@domains/badges/index.js'
+import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import HealthConnectReadings from './HealthConnectReadings.jsx'
 import { fetchHealthDetailRecords } from '../platform/health-detail-data.js'
+import {
+  estimateMobilityFromSteps,
+  getPhoneActivityStatus,
+  requestPhoneActivityPermission,
+  subscribePhoneSteps,
+} from '../platform/phone-activity.js'
 import { HEALTH_SAMPLE_STEPS_DETAIL } from '../lib/health-dev-samples.js'
 
 export default function StepsDetailsView() {
@@ -80,7 +87,53 @@ export default function StepsDetailsView() {
 
   // Telemetry backend responses
   const [stepsRecords, setStepsRecords] = useState(null)
+  const [phoneStatus, setPhoneStatus] = useState(null)
+  const [livePhoneSteps, setLivePhoneSteps] = useState(null)
+  const [liveCadenceSpm, setLiveCadenceSpm] = useState(0)
+  const cadenceTimerRef = useRef(null)
+  const S = useStore((s) => s.S)
   const userLogs = effectiveMode === 'sample' ? STEPS_DEFAULT_LOG : []
+
+  useEffect(() => {
+    if (!MOBILE) return
+    let mounted = true
+    getPhoneActivityStatus().then((st) => {
+      if (mounted) setPhoneStatus(st)
+    }).catch(() => {})
+    return () => { mounted = false }
+  }, [reloadCounter])
+
+  useEffect(() => {
+    if (!MOBILE || effectiveMode !== 'live' || !phoneStatus?.available || currentIso !== todayISO()) {
+      setLivePhoneSteps(null)
+      setLiveCadenceSpm(0)
+      return
+    }
+    return subscribePhoneSteps(({ steps, cadenceSpm }) => {
+      if (steps != null) setLivePhoneSteps(Number(steps))
+      if (cadenceSpm > 0) {
+        setLiveCadenceSpm(cadenceSpm)
+        if (cadenceTimerRef.current) clearTimeout(cadenceTimerRef.current)
+        cadenceTimerRef.current = setTimeout(() => setLiveCadenceSpm(0), 6000)
+      }
+    })
+  }, [effectiveMode, phoneStatus?.available, currentIso])
+
+  useEffect(() => () => {
+    if (cadenceTimerRef.current) clearTimeout(cadenceTimerRef.current)
+  }, [])
+
+  const handleRequestPhonePermission = async () => {
+    const res = await requestPhoneActivityPermission()
+    const nextStatus = await getPhoneActivityStatus().catch(() => null)
+    if (nextStatus) setPhoneStatus(nextStatus)
+    if (res?.granted) {
+      setReloadCounter(c => c + 1)
+      if (toast) toast(isFa ? 'دسترسی فعالیت بدنی فعال شد' : 'Physical activity permission granted')
+    } else if (res?.permissionState === 'denied') {
+      if (toast) toast(isFa ? 'دسترسی فعالیت بدنی رد شد؛ از تنظیمات گوشی فعال کنید' : 'Physical activity permission denied')
+    }
+  }
 
   useEffect(() => {
     let mounted = true
@@ -150,9 +203,15 @@ export default function StepsDetailsView() {
       }
     }
 
-    // Direct Live Server Data / Health Connect
+    // Direct Live Server Data / Health Connect / Phone Activity Sensor
     const records = (stepsRecords?.records || []).filter(record => record.date <= currentIso && record.steps != null)
     const dayRecord = records.find(record => record.date === currentIso)
+    const isTodayLive = currentIso === todayISO() && livePhoneSteps != null
+    const usingPhoneSensor = dayRecord?.stepsSource === 'phone_sensor' || (isTodayLive && dayRecord?.steps == null)
+    const resolvedSteps = isTodayLive && usingPhoneSensor
+      ? Math.max(Number(dayRecord?.steps ?? 0), livePhoneSteps)
+      : Number(dayRecord?.steps ?? 0)
+    const est = usingPhoneSensor ? estimateMobilityFromSteps(resolvedSteps, S) : null
     const trends = list => list.map(record => ({ label: record.date.slice(5), date: record.date, steps: record.steps }))
     const weekBars = trends(records.filter(record => {
       const start = new Date(`${currentIso}T00:00:00`)
@@ -160,12 +219,14 @@ export default function StepsDetailsView() {
       return new Date(`${record.date}T00:00:00`) >= start
     }))
     return {
-      hasData: dayRecord?.steps != null,
-      todaySteps: Number(dayRecord?.steps ?? 0),
-      distanceKm: dayRecord?.distanceMeters != null ? dayRecord.distanceMeters / 1000 : null,
-      calories: dayRecord?.activeCalories ?? null,
-      activeMinutes: dayRecord?.activeMinutes ?? null,
-      hourly: (dayRecord?.hourlySteps ?? []).map(record => ({ hour: new Date(record.time).getHours(), steps: record.steps })),
+      hasData: dayRecord?.steps != null || isTodayLive,
+      todaySteps: resolvedSteps,
+      distanceKm: dayRecord?.distanceMeters != null
+        ? dayRecord.distanceMeters / 1000
+        : (est?.distanceMeters != null ? est.distanceMeters / 1000 : null),
+      calories: dayRecord?.activeCalories ?? est?.activeCalories ?? null,
+      activeMinutes: dayRecord?.activeMinutes ?? est?.activeMinutes ?? null,
+      hourly: (dayRecord?.hourlySteps ?? []).map(record => ({ hour: record.hour ?? new Date(record.time).getHours(), steps: record.steps })),
       cadence: [],
       weekBars,
       trendSeries: {
@@ -176,7 +237,7 @@ export default function StepsDetailsView() {
         })) : weekBars,
         month: trends(records.slice(-30)), sixMonths: [] },
     }
-  }, [effectiveMode, stepsRecords, currentIso, isFa])
+  }, [effectiveMode, stepsRecords, currentIso, isFa, livePhoneSteps, S])
 
   // Consecutive days meeting steps goal
   const streak = useMemo(() => {
@@ -271,15 +332,46 @@ export default function StepsDetailsView() {
         />
       </div>
 
-      {/* 5. Health Connect Sync Notification Banner if no data */}
+      {/* 5. Physical Activity / Health Connect Status Banner */}
+      {effectiveMode === 'live' && MOBILE && phoneStatus?.available && currentIso === todayISO() && (
+        <div className="mb-4 px-3.5 py-2.5 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 text-xs text-[var(--label)] flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2 min-w-0">
+            <span className="w-2 h-2 rounded-full bg-emerald-500 shrink-0 animate-pulse" />
+            <span className="font-bold truncate">
+              {isFa ? 'حسگر فعالیت بدنی گوشی فعال است' : 'Phone Physical Activity sensor active'}
+            </span>
+          </div>
+          {liveCadenceSpm > 0 && (
+            <span className="px-2 py-0.5 rounded-lg bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 font-extrabold shrink-0">
+              {isFa ? `${toPersianDigits(liveCadenceSpm)} گام/دقیقه` : `${liveCadenceSpm} spm`}
+            </span>
+          )}
+        </div>
+      )}
+
       {!biometrics.hasData && effectiveMode === 'live' && !loading && (
-        <div className="mb-4 p-3 rounded-2xl bg-amber-500/10 border border-amber-500/20 text-xs text-[var(--label)] flex items-center gap-2.5">
-          <Icon name="info" size={16} className="text-amber-600 shrink-0" />
-          <span>
-            {isFa
-              ? 'داده‌ای برای این روز از Health Connect ثبت نشده است. می‌توانید با تغییر تاریخ یا از طریق منوی بالا حالت نمونه را برای بررسی فیچرها مشاهده کنید.'
-              : 'No steps recorded in Health Connect for this day.'}
-          </span>
+        <div className="mb-4 p-3 rounded-2xl bg-amber-500/10 border border-amber-500/20 text-xs text-[var(--label)] flex items-center justify-between gap-2.5">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <Icon name="info" size={16} className="text-amber-600 shrink-0" />
+            <span>
+              {MOBILE && phoneStatus?.hasStepCounter && !phoneStatus?.granted
+                ? (isFa
+                    ? 'برای شمارش خودکار گام‌ها با گوشی، دسترسی «فعالیت بدنی» را فعال کنید.'
+                    : 'Enable Physical Activity permission to count steps directly from your phone.')
+                : (isFa
+                    ? 'داده‌ای برای این روز ثبت نشده است. می‌توانید با تغییر تاریخ یا اتصال Health Connect اطلاعات را ببینید.'
+                    : 'No steps recorded for this day.')}
+            </span>
+          </div>
+          {MOBILE && phoneStatus?.hasStepCounter && !phoneStatus?.granted && (
+            <button
+              type="button"
+              onClick={handleRequestPhonePermission}
+              className="px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-[11px] font-extrabold shrink-0 cursor-pointer transition-colors"
+            >
+              {isFa ? 'فعال‌سازی' : 'Enable'}
+            </button>
+          )}
         </div>
       )}
 

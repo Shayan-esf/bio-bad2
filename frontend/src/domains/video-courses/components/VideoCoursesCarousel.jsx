@@ -1,17 +1,10 @@
 import { Link } from 'react-router-dom'
 import Icon from '@shared/ui/Icon.jsx'
 import CardIcon from '@shared/ui/CardIcon.jsx'
-import { useVideoCourses } from '../hooks/useVideoCourses.js'
 import VideoCourseCard from './VideoCourseCard.jsx'
-import { sampleVideoCourses } from '../lib/sample-courses.js'
+import { upcomingVideoCourses } from '../lib/upcoming-courses.js'
 
 export default function VideoCoursesCarousel() {
-  const { courses } = useVideoCourses()
-  const playableCourses = courses.filter(course => course.sessionCount > 0)
-  const visibleCourses = sampleVideoCourses.map(sample =>
-    playableCourses.find(course => (Number(course.price) > 0) === (sample.price > 0)) || sample
-  )
-
   return (
     <section className="mb-4 space-y-3 text-start" dir="rtl" aria-label="دوره‌های ویدیویی">
       <div className="flex items-center justify-between gap-3 px-0.5">
@@ -40,7 +33,7 @@ export default function VideoCoursesCarousel() {
           className="flex items-stretch gap-3 overflow-x-auto pb-2 pt-0.5 snap-x snap-mandatory scrollbar-none"
           style={{ WebkitOverflowScrolling: 'touch', scrollbarWidth: 'none' }}
         >
-          {visibleCourses.map(course => (
+          {upcomingVideoCourses.slice(0, 3).map(course => (
             <VideoCourseCard
               key={course.id}
               course={course}
