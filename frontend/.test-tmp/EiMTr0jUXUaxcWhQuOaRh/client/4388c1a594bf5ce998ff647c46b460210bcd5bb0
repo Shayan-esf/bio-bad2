@@ -1,0 +1,41 @@
+__vite_ssr_exportName__("linkTokenFromSearch", () => { try { return linkTokenFromSearch } catch {} });
+__vite_ssr_exportName__("stripLinkFromUrl", () => { try { return stripLinkFromUrl } catch {} });
+__vite_ssr_exportName__("deviceLinkUrl", () => { try { return deviceLinkUrl } catch {} });
+__vite_ssr_exportName__("deviceLabel", () => { try { return deviceLabel } catch {} });
+// Device-link URL is origin + ?link=TOKEN. HashRouter never sees that query, so we read
+// window.location.search directly rather than the router.
+//
+// The token is the one-time code a signed-in device shows (components/auth/Passkeys.jsx, #95): the
+// QR code carries this link, and opening it on the other device lands on the sheet that redeems
+// the code there.
+function linkTokenFromSearch(search) {
+	return new URLSearchParams(search.startsWith("?") ? search.slice(1) : search).get("link") || "";
+};
+function stripLinkFromUrl() {
+	if (typeof window === "undefined") return;
+	const u = new URL(window.location.href);
+	if (!u.searchParams.has("link")) return;
+	u.searchParams.delete("link");
+	const q = u.searchParams.toString();
+	history.replaceState({}, "", u.pathname + (q ? "?" + q : "") + u.hash);
+};
+// The link for a code: this app's own address, a subpath deployment included, which is also the
+// only origin a passkey for this instance can be created on. Built here rather than by the server,
+// which knows its ORIGIN but not the path the app is served under.
+function deviceLinkUrl(code, loc = window.location) {
+	return loc.origin + loc.pathname + "?link=" + encodeURIComponent(code);
+};
+// A first name for a new passkey, from the browser that makes it — "Chrome · Android",
+// "Safari · iPhone" — so a list of several says which is which without anyone typing. Product
+// names only, nothing to translate; the owner can rename it. Empty when nothing is recognised.
+function deviceLabel(ua = typeof navigator === "undefined" ? "" : navigator.userAgent) {
+	const s = String(ua || "");
+	const os = /iPhone/.test(s) ? "iPhone" : /iPad/.test(s) ? "iPad" : /Android/.test(s) ? "Android" : /CrOS/.test(s) ? "ChromeOS" : /Macintosh|Mac OS X/.test(s) ? "Mac" : /Windows/.test(s) ? "Windows" : /Linux/.test(s) ? "Linux" : "";
+	// Order matters: every Chromium browser says "Chrome", and Chrome says "Safari".
+	const browser = /Edg(e|A|iOS)?\//.test(s) ? "Edge" : /OPR\/|Opera/.test(s) ? "Opera" : /SamsungBrowser/.test(s) ? "Samsung Internet" : /Firefox\/|FxiOS/.test(s) ? "Firefox" : /Chrome\/|CriOS/.test(s) ? "Chrome" : /Safari\//.test(s) ? "Safari" : "";
+	return [browser, os].filter(Boolean).join(" · ");
+}
+//# sourceMappingSource=vite-generated
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJtYXBwaW5ncyI6IkFBQUEsQ0FBQTs7Ozs7Ozs7OztBQU9PLFNBQVMsb0JBQW9CLFFBQVE7Q0FDMUMsT0FBTyxJQUFJLGdCQUFnQixPQUFPLFdBQVcsR0FBRyxJQUFJLE9BQU8sTUFBTSxDQUFDLElBQUksTUFBTSxDQUFDLENBQUMsSUFBSSxNQUFNLEtBQUs7QUFDL0Y7QUFFTyxTQUFTLG1CQUFtQjtDQUNqQyxJQUFJLE9BQU8sV0FBVyxhQUFhO0NBQ25DLE1BQU0sSUFBSSxJQUFJLElBQUksT0FBTyxTQUFTLElBQUk7Q0FDdEMsSUFBSSxDQUFDLEVBQUUsYUFBYSxJQUFJLE1BQU0sR0FBRztDQUNqQyxFQUFFLGFBQWEsT0FBTyxNQUFNO0NBQzVCLE1BQU0sSUFBSSxFQUFFLGFBQWEsU0FBUztDQUNsQyxRQUFRLGFBQWEsQ0FBQyxHQUFHLElBQUksRUFBRSxZQUFZLElBQUksTUFBTSxJQUFJLE1BQU0sRUFBRSxJQUFJO0FBQ3ZFOzs7O0FBS08sU0FBUyxjQUFjLE1BQU0sTUFBTSxPQUFPLFVBQVU7Q0FDekQsT0FBTyxJQUFJLFNBQVMsSUFBSSxXQUFXLFdBQVcsbUJBQW1CLElBQUk7QUFDdkU7Ozs7QUFLTyxTQUFTLFlBQVksS0FBSyxPQUFPLGNBQWMsY0FBYyxLQUFLLFVBQVUsV0FBVztDQUM1RixNQUFNLElBQUksT0FBTyxNQUFNLEVBQUU7Q0FDekIsTUFBTSxLQUFLLFNBQVMsS0FBSyxDQUFDLElBQUksV0FBVyxPQUFPLEtBQUssQ0FBQyxJQUFJLFNBQVMsVUFBVSxLQUFLLENBQUMsSUFBSSxZQUNuRixPQUFPLEtBQUssQ0FBQyxJQUFJLGFBQWEscUJBQXFCLEtBQUssQ0FBQyxJQUFJLFFBQVEsVUFBVSxLQUFLLENBQUMsSUFBSSxZQUN6RixRQUFRLEtBQUssQ0FBQyxJQUFJLFVBQVU7O0NBRWhDLE1BQU0sVUFBVSxrQkFBa0IsS0FBSyxDQUFDLElBQUksU0FBUyxjQUFjLEtBQUssQ0FBQyxJQUFJLFVBQ3pFLGlCQUFpQixLQUFLLENBQUMsSUFBSSxxQkFBcUIsa0JBQWtCLEtBQUssQ0FBQyxJQUFJLFlBQzVFLGlCQUFpQixLQUFLLENBQUMsSUFBSSxXQUFXLFdBQVcsS0FBSyxDQUFDLElBQUksV0FBVztDQUMxRSxPQUFPLENBQUMsU0FBUyxFQUFFLENBQUMsQ0FBQyxPQUFPLE9BQU8sQ0FBQyxDQUFDLEtBQUssS0FBSztBQUNqRCIsIm5hbWVzIjpbXSwiaWdub3JlTGlzdCI6W10sInNvdXJjZXMiOlsiZGV2aWNlLWxpbmsuanMiXSwic291cmNlc0NvbnRlbnQiOlsiLy8gRGV2aWNlLWxpbmsgVVJMIGlzIG9yaWdpbiArID9saW5rPVRPS0VOLiBIYXNoUm91dGVyIG5ldmVyIHNlZXMgdGhhdCBxdWVyeSwgc28gd2UgcmVhZFxyXG4vLyB3aW5kb3cubG9jYXRpb24uc2VhcmNoIGRpcmVjdGx5IHJhdGhlciB0aGFuIHRoZSByb3V0ZXIuXHJcbi8vXHJcbi8vIFRoZSB0b2tlbiBpcyB0aGUgb25lLXRpbWUgY29kZSBhIHNpZ25lZC1pbiBkZXZpY2Ugc2hvd3MgKGNvbXBvbmVudHMvYXV0aC9QYXNza2V5cy5qc3gsICM5NSk6IHRoZVxyXG4vLyBRUiBjb2RlIGNhcnJpZXMgdGhpcyBsaW5rLCBhbmQgb3BlbmluZyBpdCBvbiB0aGUgb3RoZXIgZGV2aWNlIGxhbmRzIG9uIHRoZSBzaGVldCB0aGF0IHJlZGVlbXNcclxuLy8gdGhlIGNvZGUgdGhlcmUuXHJcblxyXG5leHBvcnQgZnVuY3Rpb24gbGlua1Rva2VuRnJvbVNlYXJjaChzZWFyY2gpIHtcclxuICByZXR1cm4gbmV3IFVSTFNlYXJjaFBhcmFtcyhzZWFyY2guc3RhcnRzV2l0aCgnPycpID8gc2VhcmNoLnNsaWNlKDEpIDogc2VhcmNoKS5nZXQoJ2xpbmsnKSB8fCAnJ1xyXG59XHJcblxyXG5leHBvcnQgZnVuY3Rpb24gc3RyaXBMaW5rRnJvbVVybCgpIHtcclxuICBpZiAodHlwZW9mIHdpbmRvdyA9PT0gJ3VuZGVmaW5lZCcpIHJldHVyblxyXG4gIGNvbnN0IHUgPSBuZXcgVVJMKHdpbmRvdy5sb2NhdGlvbi5ocmVmKVxyXG4gIGlmICghdS5zZWFyY2hQYXJhbXMuaGFzKCdsaW5rJykpIHJldHVyblxyXG4gIHUuc2VhcmNoUGFyYW1zLmRlbGV0ZSgnbGluaycpXHJcbiAgY29uc3QgcSA9IHUuc2VhcmNoUGFyYW1zLnRvU3RyaW5nKClcclxuICBoaXN0b3J5LnJlcGxhY2VTdGF0ZSh7fSwgJycsIHUucGF0aG5hbWUgKyAocSA/ICc/JyArIHEgOiAnJykgKyB1Lmhhc2gpXHJcbn1cclxuXHJcbi8vIFRoZSBsaW5rIGZvciBhIGNvZGU6IHRoaXMgYXBwJ3Mgb3duIGFkZHJlc3MsIGEgc3VicGF0aCBkZXBsb3ltZW50IGluY2x1ZGVkLCB3aGljaCBpcyBhbHNvIHRoZVxyXG4vLyBvbmx5IG9yaWdpbiBhIHBhc3NrZXkgZm9yIHRoaXMgaW5zdGFuY2UgY2FuIGJlIGNyZWF0ZWQgb24uIEJ1aWx0IGhlcmUgcmF0aGVyIHRoYW4gYnkgdGhlIHNlcnZlcixcclxuLy8gd2hpY2gga25vd3MgaXRzIE9SSUdJTiBidXQgbm90IHRoZSBwYXRoIHRoZSBhcHAgaXMgc2VydmVkIHVuZGVyLlxyXG5leHBvcnQgZnVuY3Rpb24gZGV2aWNlTGlua1VybChjb2RlLCBsb2MgPSB3aW5kb3cubG9jYXRpb24pIHtcclxuICByZXR1cm4gbG9jLm9yaWdpbiArIGxvYy5wYXRobmFtZSArICc/bGluaz0nICsgZW5jb2RlVVJJQ29tcG9uZW50KGNvZGUpXHJcbn1cclxuXHJcbi8vIEEgZmlyc3QgbmFtZSBmb3IgYSBuZXcgcGFzc2tleSwgZnJvbSB0aGUgYnJvd3NlciB0aGF0IG1ha2VzIGl0IOKAlCBcIkNocm9tZSDCtyBBbmRyb2lkXCIsXHJcbi8vIFwiU2FmYXJpIMK3IGlQaG9uZVwiIOKAlCBzbyBhIGxpc3Qgb2Ygc2V2ZXJhbCBzYXlzIHdoaWNoIGlzIHdoaWNoIHdpdGhvdXQgYW55b25lIHR5cGluZy4gUHJvZHVjdFxyXG4vLyBuYW1lcyBvbmx5LCBub3RoaW5nIHRvIHRyYW5zbGF0ZTsgdGhlIG93bmVyIGNhbiByZW5hbWUgaXQuIEVtcHR5IHdoZW4gbm90aGluZyBpcyByZWNvZ25pc2VkLlxyXG5leHBvcnQgZnVuY3Rpb24gZGV2aWNlTGFiZWwodWEgPSB0eXBlb2YgbmF2aWdhdG9yID09PSAndW5kZWZpbmVkJyA/ICcnIDogbmF2aWdhdG9yLnVzZXJBZ2VudCkge1xyXG4gIGNvbnN0IHMgPSBTdHJpbmcodWEgfHwgJycpXHJcbiAgY29uc3Qgb3MgPSAvaVBob25lLy50ZXN0KHMpID8gJ2lQaG9uZScgOiAvaVBhZC8udGVzdChzKSA/ICdpUGFkJyA6IC9BbmRyb2lkLy50ZXN0KHMpID8gJ0FuZHJvaWQnXHJcbiAgICA6IC9Dck9TLy50ZXN0KHMpID8gJ0Nocm9tZU9TJyA6IC9NYWNpbnRvc2h8TWFjIE9TIFgvLnRlc3QocykgPyAnTWFjJyA6IC9XaW5kb3dzLy50ZXN0KHMpID8gJ1dpbmRvd3MnXHJcbiAgICA6IC9MaW51eC8udGVzdChzKSA/ICdMaW51eCcgOiAnJ1xyXG4gIC8vIE9yZGVyIG1hdHRlcnM6IGV2ZXJ5IENocm9taXVtIGJyb3dzZXIgc2F5cyBcIkNocm9tZVwiLCBhbmQgQ2hyb21lIHNheXMgXCJTYWZhcmlcIi5cclxuICBjb25zdCBicm93c2VyID0gL0VkZyhlfEF8aU9TKT9cXC8vLnRlc3QocykgPyAnRWRnZScgOiAvT1BSXFwvfE9wZXJhLy50ZXN0KHMpID8gJ09wZXJhJ1xyXG4gICAgOiAvU2Ftc3VuZ0Jyb3dzZXIvLnRlc3QocykgPyAnU2Ftc3VuZyBJbnRlcm5ldCcgOiAvRmlyZWZveFxcL3xGeGlPUy8udGVzdChzKSA/ICdGaXJlZm94J1xyXG4gICAgOiAvQ2hyb21lXFwvfENyaU9TLy50ZXN0KHMpID8gJ0Nocm9tZScgOiAvU2FmYXJpXFwvLy50ZXN0KHMpID8gJ1NhZmFyaScgOiAnJ1xyXG4gIHJldHVybiBbYnJvd3Nlciwgb3NdLmZpbHRlcihCb29sZWFuKS5qb2luKCcgwrcgJylcclxufVxyXG4iXSwiZmlsZSI6Ii9zcmMvc2hhcmVkL2FwaS9kZXZpY2UtbGluay5qcyJ9
+
+//# vitestCache=W3siZmlsZSI6IjEiLCJpZCI6IjEiLCJ1cmwiOiIyIiwiaW1wb3J0ZWRVcmxzIjoiMyIsIm1hcHBpbmdzIjpmYWxzZX0sIkQ6L2NvZGUvbmV3LXNwb3J0IDIvZnJvbnRlbmQvc3JjL3NoYXJlZC9hcGkvZGV2aWNlLWxpbmsuanMiLCIvc3JjL3NoYXJlZC9hcGkvZGV2aWNlLWxpbmsuanMiLFtdXQ==

@@ -1,0 +1,64 @@
+__vite_ssr_exportName__("useHydrationShare", () => { try { return useHydrationShare } catch {} });
+const __vite_ssr_import_0__ = await __vite_ssr_import__("/node_modules/react/index.js", {"importedNames":["useState"]});
+const __vite_ssr_import_1__ = await __vite_ssr_import__("/src/shared/lib/i18n/persian-date.js", {"importedNames":["toPersianDigits","getPersianDate"]});
+
+
+function useHydrationShare({ total = 2100, target = 2800, pct = 75, isMet = false, intraTotal = 450, electrolytesCount = 2, onCopySuccess }) {
+	const [copied, setCopied] = (0,__vite_ssr_import_0__.useState)(false);
+	const [copiedImg, setCopiedImg] = (0,__vite_ssr_import_0__.useState)(false);
+	const [isExporting, setIsExporting] = (0,__vite_ssr_import_0__.useState)(false);
+	const [cardTheme, setCardTheme] = (0,__vite_ssr_import_0__.useState)("light");
+	const pDate = (0,__vite_ssr_import_1__.getPersianDate)(new Date());
+	const dateFormatted = `${pDate.weekdayName} ${(0,__vite_ssr_import_1__.toPersianDigits)(pDate.day)} ${pDate.monthName} ${(0,__vite_ssr_import_1__.toPersianDigits)(pDate.year)}`;
+	const remaining = Math.max(0, target - total);
+	const clampedPct = Math.min(100, Math.max(0, pct));
+	const isDark = cardTheme === "dark";
+	const shareText = `💧 کارنامه تخصصی هیدراتاسیون و الکترولیت در بیوپاد:
+🌊 حجم کل مصرفی: ${(0,__vite_ssr_import_1__.toPersianDigits)(total)} از هدف ${(0,__vite_ssr_import_1__.toPersianDigits)(target)} میلی‌لیتر (${(0,__vite_ssr_import_1__.toPersianDigits)(clampedPct)}٪)
+⚡ مایعات الکترولیتی حین تمرین: ${(0,__vite_ssr_import_1__.toPersianDigits)(intraTotal)} میلی‌لیتر
+🧂 نوبت‌های مکمل الکترولیت: ${(0,__vite_ssr_import_1__.toPersianDigits)(electrolytesCount)} نوبت ثبت‌شده
+🎯 وضعیت توازن سلولی: ${isMet ? "هدف روزانه با موفقیت تکمیل شد ✓" : `${(0,__vite_ssr_import_1__.toPersianDigits)(remaining)} میلی‌لیتر تا هدف روزانه`}
+🧬 پایش اسمزی سلول و تعریق ورزشی • هوش مصنوعی بیوپاد`;
+	const handleCopy = async () => {
+		if (navigator.clipboard) {
+			await navigator.clipboard.writeText(shareText);
+			setCopied(true);
+			onCopySuccess?.("خلاصه هیدراتاسیون کپی شد");
+			setTimeout(() => setCopied(false), 2e3);
+		}
+	};
+	const handleNativeShare = async () => {
+		if (navigator.share) {
+			try {
+				await navigator.share({
+					title: "کارنامه تخصصی هیدراتاسیون بیوپاد",
+					text: shareText
+				});
+			} catch {
+				handleCopy();
+			}
+		} else {
+			handleCopy();
+		}
+	};
+	return {
+		copied,
+		copiedImg,
+		setCopiedImg,
+		isExporting,
+		setIsExporting,
+		cardTheme,
+		setCardTheme,
+		isDark,
+		pDate,
+		dateFormatted,
+		remaining,
+		clampedPct,
+		handleCopy,
+		handleNativeShare
+	};
+}
+//# sourceMappingSource=vite-generated
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJtYXBwaW5ncyI6IkFBQUEsQ0FBQTtBQUFBO0FBQ0E7OztBQUVPLFNBQVMsa0JBQWtCLEVBQ2hDLFFBQVEsTUFDUixTQUFTLE1BQ1QsTUFBTSxJQUNOLFFBQVEsT0FDUixhQUFhLEtBQ2Isb0JBQW9CLEdBQ3BCLGlCQUNDO0NBQ0QsTUFBTSxDQUFDLFFBQVEsYUFBYSxtQ0FBUyxLQUFLO0NBQzFDLE1BQU0sQ0FBQyxXQUFXLGdCQUFnQixtQ0FBUyxLQUFLO0NBQ2hELE1BQU0sQ0FBQyxhQUFhLGtCQUFrQixtQ0FBUyxLQUFLO0NBQ3BELE1BQU0sQ0FBQyxXQUFXLGdCQUFnQixtQ0FBUyxPQUFPO0NBRWxELE1BQU0sUUFBUSx5Q0FBZSxJQUFJLEtBQUssQ0FBQztDQUN2QyxNQUFNLGdCQUFnQixHQUFHLE1BQU0sWUFBWSxHQUFHLDBDQUFnQixNQUFNLEdBQUcsRUFBRSxHQUFHLE1BQU0sVUFBVSxHQUFHLDBDQUFnQixNQUFNLElBQUk7Q0FDekgsTUFBTSxZQUFZLEtBQUssSUFBSSxHQUFHLFNBQVMsS0FBSztDQUM1QyxNQUFNLGFBQWEsS0FBSyxJQUFJLEtBQUssS0FBSyxJQUFJLEdBQUcsR0FBRyxDQUFDO0NBQ2pELE1BQU0sU0FBUyxjQUFjO0NBRTdCLE1BQU0sWUFBWTttQkFDRCwwQ0FBZ0IsS0FBSyxFQUFFLFVBQVUsMENBQWdCLE1BQU0sRUFBRSxjQUFjLDBDQUFnQixVQUFVLEVBQUU7aUNBQ3JGLDBDQUFnQixVQUFVLEVBQUU7OEJBQy9CLDBDQUFnQixpQkFBaUIsRUFBRTt3QkFDekMsUUFBUSxvQ0FBb0MsR0FBRywwQ0FBZ0IsU0FBUyxFQUFFOztDQUdoRyxNQUFNLGFBQWEsWUFBWTtFQUM3QixJQUFJLFVBQVUsV0FBVztHQUN2QixNQUFNLFVBQVUsVUFBVSxVQUFVLFNBQVM7R0FDN0MsVUFBVSxJQUFJO0dBQ2QsZ0JBQWdCLDBCQUEwQjtHQUMxQyxpQkFBaUIsVUFBVSxLQUFLLEdBQUcsR0FBSTtFQUN6QztDQUNGO0NBRUEsTUFBTSxvQkFBb0IsWUFBWTtFQUNwQyxJQUFJLFVBQVUsT0FBTztHQUNuQixJQUFJO0lBQ0YsTUFBTSxVQUFVLE1BQU07S0FDcEIsT0FBTztLQUNQLE1BQU07SUFDUixDQUFDO0dBQ0gsUUFBUTtJQUNOLFdBQVc7R0FDYjtFQUNGLE9BQU87R0FDTCxXQUFXO0VBQ2I7Q0FDRjtDQUVBLE9BQU87RUFDTDtFQUNBO0VBQ0E7RUFDQTtFQUNBO0VBQ0E7RUFDQTtFQUNBO0VBQ0E7RUFDQTtFQUNBO0VBQ0E7RUFDQTtFQUNBO0NBQ0Y7QUFDRiIsIm5hbWVzIjpbXSwiaWdub3JlTGlzdCI6W10sInNvdXJjZXMiOlsidXNlSHlkcmF0aW9uU2hhcmUuanMiXSwic291cmNlc0NvbnRlbnQiOlsiaW1wb3J0IHsgdXNlU3RhdGUgfSBmcm9tICdyZWFjdCdcbmltcG9ydCB7IHRvUGVyc2lhbkRpZ2l0cywgZ2V0UGVyc2lhbkRhdGUgfSBmcm9tICdAc2hhcmVkL2xpYi9pMThuL3BlcnNpYW4tZGF0ZS5qcydcblxuZXhwb3J0IGZ1bmN0aW9uIHVzZUh5ZHJhdGlvblNoYXJlKHtcbiAgdG90YWwgPSAyMTAwLFxuICB0YXJnZXQgPSAyODAwLFxuICBwY3QgPSA3NSxcbiAgaXNNZXQgPSBmYWxzZSxcbiAgaW50cmFUb3RhbCA9IDQ1MCxcbiAgZWxlY3Ryb2x5dGVzQ291bnQgPSAyLFxuICBvbkNvcHlTdWNjZXNzLFxufSkge1xuICBjb25zdCBbY29waWVkLCBzZXRDb3BpZWRdID0gdXNlU3RhdGUoZmFsc2UpXG4gIGNvbnN0IFtjb3BpZWRJbWcsIHNldENvcGllZEltZ10gPSB1c2VTdGF0ZShmYWxzZSlcbiAgY29uc3QgW2lzRXhwb3J0aW5nLCBzZXRJc0V4cG9ydGluZ10gPSB1c2VTdGF0ZShmYWxzZSlcbiAgY29uc3QgW2NhcmRUaGVtZSwgc2V0Q2FyZFRoZW1lXSA9IHVzZVN0YXRlKCdsaWdodCcpIC8vICdsaWdodCcgfCAnZGFyaydcblxuICBjb25zdCBwRGF0ZSA9IGdldFBlcnNpYW5EYXRlKG5ldyBEYXRlKCkpXG4gIGNvbnN0IGRhdGVGb3JtYXR0ZWQgPSBgJHtwRGF0ZS53ZWVrZGF5TmFtZX0gJHt0b1BlcnNpYW5EaWdpdHMocERhdGUuZGF5KX0gJHtwRGF0ZS5tb250aE5hbWV9ICR7dG9QZXJzaWFuRGlnaXRzKHBEYXRlLnllYXIpfWBcbiAgY29uc3QgcmVtYWluaW5nID0gTWF0aC5tYXgoMCwgdGFyZ2V0IC0gdG90YWwpXG4gIGNvbnN0IGNsYW1wZWRQY3QgPSBNYXRoLm1pbigxMDAsIE1hdGgubWF4KDAsIHBjdCkpXG4gIGNvbnN0IGlzRGFyayA9IGNhcmRUaGVtZSA9PT0gJ2RhcmsnXG5cbiAgY29uc3Qgc2hhcmVUZXh0ID0gYPCfkqcg2qnYp9ix2YbYp9mF2Ycg2KrYrti12LXbjCDZh9uM2K/Ysdin2KrYp9iz24zZiNmGINmIINin2YTaqdiq2LHZiNmE24zYqiDYr9ixINio24zZiNm+2KfYrzpcbvCfjIog2K3YrNmFINqp2YQg2YXYtdix2YHbjDogJHt0b1BlcnNpYW5EaWdpdHModG90YWwpfSDYp9iyINmH2K/ZgSAke3RvUGVyc2lhbkRpZ2l0cyh0YXJnZXQpfSDZhduM2YTbjOKAjNmE24zYqtixICgke3RvUGVyc2lhbkRpZ2l0cyhjbGFtcGVkUGN0KX3ZqilcbuKaoSDZhdin24zYudin2Kog2KfZhNqp2KrYsdmI2YTbjNiq24wg2K3bjNmGINiq2YXYsduM2YY6ICR7dG9QZXJzaWFuRGlnaXRzKGludHJhVG90YWwpfSDZhduM2YTbjOKAjNmE24zYqtixXG7wn6eCINmG2YjYqNiq4oCM2YfYp9uMINmF2qnZhdmEINin2YTaqdiq2LHZiNmE24zYqjogJHt0b1BlcnNpYW5EaWdpdHMoZWxlY3Ryb2x5dGVzQ291bnQpfSDZhtmI2KjYqiDYq9io2KrigIzYtNiv2YdcbvCfjq8g2YjYtti524zYqiDYqtmI2KfYstmGINiz2YTZiNmE24w6ICR7aXNNZXQgPyAn2YfYr9mBINix2YjYstin2YbZhyDYqNinINmF2YjZgdmC24zYqiDYqtqp2YXbjNmEINi02K8g4pyTJyA6IGAke3RvUGVyc2lhbkRpZ2l0cyhyZW1haW5pbmcpfSDZhduM2YTbjOKAjNmE24zYqtixINiq2Kcg2YfYr9mBINix2YjYstin2YbZh2B9XG7wn6esINm+2KfbjNi0INin2LPZhdiy24wg2LPZhNmI2YQg2Ygg2KrYudix24zZgiDZiNix2LLYtNuMIOKAoiDZh9mI2LQg2YXYtdmG2YjYuduMINio24zZiNm+2KfYr2BcblxuICBjb25zdCBoYW5kbGVDb3B5ID0gYXN5bmMgKCkgPT4ge1xuICAgIGlmIChuYXZpZ2F0b3IuY2xpcGJvYXJkKSB7XG4gICAgICBhd2FpdCBuYXZpZ2F0b3IuY2xpcGJvYXJkLndyaXRlVGV4dChzaGFyZVRleHQpXG4gICAgICBzZXRDb3BpZWQodHJ1ZSlcbiAgICAgIG9uQ29weVN1Y2Nlc3M/Lign2K7ZhNin2LXZhyDZh9uM2K/Ysdin2KrYp9iz24zZiNmGINqp2b7bjCDYtNivJylcbiAgICAgIHNldFRpbWVvdXQoKCkgPT4gc2V0Q29waWVkKGZhbHNlKSwgMjAwMClcbiAgICB9XG4gIH1cblxuICBjb25zdCBoYW5kbGVOYXRpdmVTaGFyZSA9IGFzeW5jICgpID0+IHtcbiAgICBpZiAobmF2aWdhdG9yLnNoYXJlKSB7XG4gICAgICB0cnkge1xuICAgICAgICBhd2FpdCBuYXZpZ2F0b3Iuc2hhcmUoe1xuICAgICAgICAgIHRpdGxlOiAn2qnYp9ix2YbYp9mF2Ycg2KrYrti12LXbjCDZh9uM2K/Ysdin2KrYp9iz24zZiNmGINio24zZiNm+2KfYrycsXG4gICAgICAgICAgdGV4dDogc2hhcmVUZXh0LFxuICAgICAgICB9KVxuICAgICAgfSBjYXRjaCB7XG4gICAgICAgIGhhbmRsZUNvcHkoKVxuICAgICAgfVxuICAgIH0gZWxzZSB7XG4gICAgICBoYW5kbGVDb3B5KClcbiAgICB9XG4gIH1cblxuICByZXR1cm4ge1xuICAgIGNvcGllZCxcbiAgICBjb3BpZWRJbWcsXG4gICAgc2V0Q29waWVkSW1nLFxuICAgIGlzRXhwb3J0aW5nLFxuICAgIHNldElzRXhwb3J0aW5nLFxuICAgIGNhcmRUaGVtZSxcbiAgICBzZXRDYXJkVGhlbWUsXG4gICAgaXNEYXJrLFxuICAgIHBEYXRlLFxuICAgIGRhdGVGb3JtYXR0ZWQsXG4gICAgcmVtYWluaW5nLFxuICAgIGNsYW1wZWRQY3QsXG4gICAgaGFuZGxlQ29weSxcbiAgICBoYW5kbGVOYXRpdmVTaGFyZSxcbiAgfVxufSJdLCJmaWxlIjoiL3NyYy9kb21haW5zL251dHJpdGlvbi9jb21wb25lbnRzL2RpYWxvZ3MvaHlkcmF0aW9uLXNoYXJlL3VzZUh5ZHJhdGlvblNoYXJlLmpzIn0=
+
+//# vitestCache=W3siZmlsZSI6IjEiLCJpZCI6IjEiLCJ1cmwiOiIyIiwiaW1wb3J0ZWRVcmxzIjoiMyIsIm1hcHBpbmdzIjpmYWxzZX0sIkQ6L2NvZGUvbmV3LXNwb3J0IDIvZnJvbnRlbmQvc3JjL2RvbWFpbnMvbnV0cml0aW9uL2NvbXBvbmVudHMvZGlhbG9ncy9oeWRyYXRpb24tc2hhcmUvdXNlSHlkcmF0aW9uU2hhcmUuanMiLCIvc3JjL2RvbWFpbnMvbnV0cml0aW9uL2NvbXBvbmVudHMvZGlhbG9ncy9oeWRyYXRpb24tc2hhcmUvdXNlSHlkcmF0aW9uU2hhcmUuanMiLFtdXQ==

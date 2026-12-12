@@ -1,0 +1,78 @@
+__vite_ssr_exportName__("completeBodyAnalysis", () => { try { return completeBodyAnalysis } catch {} });
+const __vite_ssr_import_0__ = await __vite_ssr_import__("/src/domains/workout/lib/trial-plan.js", {"importedNames":["buildTailoredTrialPlan","applyTrialPlanToStore"]});
+const __vite_ssr_import_1__ = await __vite_ssr_import__("/src/domains/subscription/lib/subscription.js", {"importedNames":["grantProfileBonus"]});
+
+
+// The final press of the analysis: mark the profile complete, top up the welcome bonus once, and
+// seed a fitted trial plan for someone who has no routines yet.
+function completeBodyAnalysis({ update, sync, draft, currentProfile, isFa, toast, close }) {
+	sync({
+		fullAnalysisDone: true,
+		deepProfileDone: true
+	});
+	const { occupation, occupations, preferredMachines, fullName, gender, mascotName, mascotColor, avatarId, birthDate, bloodType, biggestChallenge, biggestChallenges, trainingExperience, dailyActivity, goal, goals, heightCm, weightKg, targetWeightKg, measurements, wakeTime, sleepTime, dietaryStyle, workoutLocation, equipment, workoutDays, sessionDuration, focusMuscles, hasInjuries, injuryZones, supplements } = draft;
+	let bonusResult = null;
+	update((s) => {
+		// Grant +20 days bonus if not claimed yet (total 30 days)
+		if (!s.subscription) s.subscription = {};
+		bonusResult = (0,__vite_ssr_import_1__.grantProfileBonus)(s.subscription);
+		if (bonusResult?.granted && bonusResult.sub) {
+			s.subscription = bonusResult.sub;
+		};
+		// Auto load fitting trial plan if user has no routines
+		if (!Array.isArray(s.routines) || s.routines.length === 0) {
+			const trialPlan = (0,__vite_ssr_import_0__.buildTailoredTrialPlan)({
+				occupation,
+				occupations,
+				preferredMachines,
+				sports: currentProfile.sports || ["بدنسازی"],
+				fullName: String(fullName || "").trim() || currentProfile.fullName,
+				gender,
+				mascotName,
+				mascotColor,
+				avatarId,
+				birthDate: String(birthDate || "").trim(),
+				bloodType: bloodType || currentProfile.bloodType,
+				biggestChallenge,
+				biggestChallenges,
+				trainingExperienceRange: trainingExperience,
+				dailyActivityIntensity: dailyActivity,
+				goal,
+				goals,
+				heightCm: Number(heightCm) || null,
+				weightKg: Number(weightKg) || null,
+				targetWeightKg: Number(targetWeightKg) || null,
+				bodyMeasurements: measurements,
+				wakeTime,
+				sleepTime,
+				dietaryStyle,
+				workoutLocation,
+				accessibleEquipment: equipment,
+				workoutDaysPerWeek: Number(workoutDays) || 3,
+				sessionDurationMinutes: Number(sessionDuration) || 60,
+				sessionDuration: Number(sessionDuration) || 60,
+				focusMuscles,
+				hasInjuries,
+				injuryZones: hasInjuries ? injuryZones : [],
+				supplements
+			}, s);
+			if (trialPlan) {
+				(0,__vite_ssr_import_0__.applyTrialPlanToStore)((fn) => {
+					fn(s);
+				}, trialPlan, null, isFa);
+			}
+		}
+	});
+	if (toast) {
+		if (bonusResult?.granted) {
+			toast(isFa ? "🎉 تبریک! آنالیز بدن تکمیل شد و ۲۰ روز اشتراک هدیه (مجموعاً ۳۰ روز اشتراک رایگان) فعال گردید!" : "Profile completed! 20 bonus trial days added (total 30 days).");
+		} else {
+			toast(isFa ? "آنالیز ۱۷ مرحله‌ای با موفقیت ذخیره شد و پرونده بیومتریک تکمیل گردید!" : "17-step fitness analysis completed successfully!");
+		}
+	};
+	if (close) close();
+}
+//# sourceMappingSource=vite-generated
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJtYXBwaW5ncyI6IkFBQUEsQ0FBQTtBQUFBO0FBQ0E7Ozs7O0FBSU8sU0FBUyxxQkFBcUIsRUFBRSxRQUFRLE1BQU0sT0FBTyxnQkFBZ0IsTUFBTSxPQUFPLFNBQVM7Q0FDaEcsS0FBSztFQUFFLGtCQUFrQjtFQUFNLGlCQUFpQjtDQUFLLENBQUM7Q0FFdEQsTUFBTSxFQUNKLFlBQVksYUFBYSxtQkFBbUIsVUFBVSxRQUFRLFlBQVksYUFBYSxVQUN2RixXQUFXLFdBQVcsa0JBQWtCLG1CQUFtQixvQkFBb0IsZUFDL0UsTUFBTSxPQUFPLFVBQVUsVUFBVSxnQkFBZ0IsY0FBYyxVQUFVLFdBQVcsY0FDcEYsaUJBQWlCLFdBQVcsYUFBYSxpQkFBaUIsY0FBYyxhQUFhLGFBQ3JGLGdCQUNFO0NBRUosSUFBSSxjQUFjO0NBRWxCLFFBQU8sTUFBSzs7RUFFVixJQUFJLENBQUMsRUFBRSxjQUFjLEVBQUUsZUFBZSxDQUFDO0VBQ3ZDLGNBQWMsNENBQWtCLEVBQUUsWUFBWTtFQUM5QyxJQUFJLGFBQWEsV0FBVyxZQUFZLEtBQUs7R0FDM0MsRUFBRSxlQUFlLFlBQVk7RUFDL0I7O0VBR0EsSUFBSSxDQUFDLE1BQU0sUUFBUSxFQUFFLFFBQVEsS0FBSyxFQUFFLFNBQVMsV0FBVyxHQUFHO0dBQ3pELE1BQU0sWUFBWSxpREFBdUI7SUFDdkM7SUFDQTtJQUNBO0lBQ0EsUUFBUSxlQUFlLFVBQVUsQ0FBQyxTQUFTO0lBQzNDLFVBQVUsT0FBTyxZQUFZLEVBQUUsQ0FBQyxDQUFDLEtBQUssS0FBSyxlQUFlO0lBQzFEO0lBQ0E7SUFDQTtJQUNBO0lBQ0EsV0FBVyxPQUFPLGFBQWEsRUFBRSxDQUFDLENBQUMsS0FBSztJQUN4QyxXQUFXLGFBQWEsZUFBZTtJQUN2QztJQUNBO0lBQ0EseUJBQXlCO0lBQ3pCLHdCQUF3QjtJQUN4QjtJQUNBO0lBQ0EsVUFBVSxPQUFPLFFBQVEsS0FBSztJQUM5QixVQUFVLE9BQU8sUUFBUSxLQUFLO0lBQzlCLGdCQUFnQixPQUFPLGNBQWMsS0FBSztJQUMxQyxrQkFBa0I7SUFDbEI7SUFDQTtJQUNBO0lBQ0E7SUFDQSxxQkFBcUI7SUFDckIsb0JBQW9CLE9BQU8sV0FBVyxLQUFLO0lBQzNDLHdCQUF3QixPQUFPLGVBQWUsS0FBSztJQUNuRCxpQkFBaUIsT0FBTyxlQUFlLEtBQUs7SUFDNUM7SUFDQTtJQUNBLGFBQWEsY0FBYyxjQUFjLENBQUM7SUFDMUM7R0FDRixHQUFHLENBQUM7R0FDSixJQUFJLFdBQVc7SUFDYixpREFDRSxPQUFNO0tBQUUsR0FBRyxDQUFDO0lBQUUsR0FDZCxXQUNBLE1BQ0EsSUFDRjtHQUNGO0VBQ0Y7Q0FDRixDQUFDO0NBRUQsSUFBSSxPQUFPO0VBQ1QsSUFBSSxhQUFhLFNBQVM7R0FDeEIsTUFBTSxPQUFPLGtHQUFrRywrREFBK0Q7RUFDaEwsT0FBTztHQUNMLE1BQU0sT0FBTyx5RUFBeUUsa0RBQWtEO0VBQzFJO0NBQ0Y7Q0FDQSxJQUFJLE9BQU8sTUFBTTtBQUNuQiIsIm5hbWVzIjpbXSwiaWdub3JlTGlzdCI6W10sInNvdXJjZXMiOlsiY29tcGxldGUtYW5hbHlzaXMuanMiXSwic291cmNlc0NvbnRlbnQiOlsiaW1wb3J0IHsgYnVpbGRUYWlsb3JlZFRyaWFsUGxhbiwgYXBwbHlUcmlhbFBsYW5Ub1N0b3JlIH0gZnJvbSAnLi4vLi4vLi4vd29ya291dC9saWIvdHJpYWwtcGxhbi5qcydcbmltcG9ydCB7IGdyYW50UHJvZmlsZUJvbnVzIH0gZnJvbSAnLi4vLi4vLi4vc3Vic2NyaXB0aW9uL2xpYi9zdWJzY3JpcHRpb24uanMnXG5cbi8vIFRoZSBmaW5hbCBwcmVzcyBvZiB0aGUgYW5hbHlzaXM6IG1hcmsgdGhlIHByb2ZpbGUgY29tcGxldGUsIHRvcCB1cCB0aGUgd2VsY29tZSBib251cyBvbmNlLCBhbmRcbi8vIHNlZWQgYSBmaXR0ZWQgdHJpYWwgcGxhbiBmb3Igc29tZW9uZSB3aG8gaGFzIG5vIHJvdXRpbmVzIHlldC5cbmV4cG9ydCBmdW5jdGlvbiBjb21wbGV0ZUJvZHlBbmFseXNpcyh7IHVwZGF0ZSwgc3luYywgZHJhZnQsIGN1cnJlbnRQcm9maWxlLCBpc0ZhLCB0b2FzdCwgY2xvc2UgfSkge1xuICBzeW5jKHsgZnVsbEFuYWx5c2lzRG9uZTogdHJ1ZSwgZGVlcFByb2ZpbGVEb25lOiB0cnVlIH0pXG5cbiAgY29uc3Qge1xuICAgIG9jY3VwYXRpb24sIG9jY3VwYXRpb25zLCBwcmVmZXJyZWRNYWNoaW5lcywgZnVsbE5hbWUsIGdlbmRlciwgbWFzY290TmFtZSwgbWFzY290Q29sb3IsIGF2YXRhcklkLFxuICAgIGJpcnRoRGF0ZSwgYmxvb2RUeXBlLCBiaWdnZXN0Q2hhbGxlbmdlLCBiaWdnZXN0Q2hhbGxlbmdlcywgdHJhaW5pbmdFeHBlcmllbmNlLCBkYWlseUFjdGl2aXR5LFxuICAgIGdvYWwsIGdvYWxzLCBoZWlnaHRDbSwgd2VpZ2h0S2csIHRhcmdldFdlaWdodEtnLCBtZWFzdXJlbWVudHMsIHdha2VUaW1lLCBzbGVlcFRpbWUsIGRpZXRhcnlTdHlsZSxcbiAgICB3b3Jrb3V0TG9jYXRpb24sIGVxdWlwbWVudCwgd29ya291dERheXMsIHNlc3Npb25EdXJhdGlvbiwgZm9jdXNNdXNjbGVzLCBoYXNJbmp1cmllcywgaW5qdXJ5Wm9uZXMsXG4gICAgc3VwcGxlbWVudHMsXG4gIH0gPSBkcmFmdFxuXG4gIGxldCBib251c1Jlc3VsdCA9IG51bGxcblxuICB1cGRhdGUocyA9PiB7XG4gICAgLy8gR3JhbnQgKzIwIGRheXMgYm9udXMgaWYgbm90IGNsYWltZWQgeWV0ICh0b3RhbCAzMCBkYXlzKVxuICAgIGlmICghcy5zdWJzY3JpcHRpb24pIHMuc3Vic2NyaXB0aW9uID0ge31cbiAgICBib251c1Jlc3VsdCA9IGdyYW50UHJvZmlsZUJvbnVzKHMuc3Vic2NyaXB0aW9uKVxuICAgIGlmIChib251c1Jlc3VsdD8uZ3JhbnRlZCAmJiBib251c1Jlc3VsdC5zdWIpIHtcbiAgICAgIHMuc3Vic2NyaXB0aW9uID0gYm9udXNSZXN1bHQuc3ViXG4gICAgfVxuXG4gICAgLy8gQXV0byBsb2FkIGZpdHRpbmcgdHJpYWwgcGxhbiBpZiB1c2VyIGhhcyBubyByb3V0aW5lc1xuICAgIGlmICghQXJyYXkuaXNBcnJheShzLnJvdXRpbmVzKSB8fCBzLnJvdXRpbmVzLmxlbmd0aCA9PT0gMCkge1xuICAgICAgY29uc3QgdHJpYWxQbGFuID0gYnVpbGRUYWlsb3JlZFRyaWFsUGxhbih7XG4gICAgICAgIG9jY3VwYXRpb24sXG4gICAgICAgIG9jY3VwYXRpb25zLFxuICAgICAgICBwcmVmZXJyZWRNYWNoaW5lcyxcbiAgICAgICAgc3BvcnRzOiBjdXJyZW50UHJvZmlsZS5zcG9ydHMgfHwgWyfYqNiv2YbYs9in2LLbjCddLFxuICAgICAgICBmdWxsTmFtZTogU3RyaW5nKGZ1bGxOYW1lIHx8ICcnKS50cmltKCkgfHwgY3VycmVudFByb2ZpbGUuZnVsbE5hbWUsXG4gICAgICAgIGdlbmRlcixcbiAgICAgICAgbWFzY290TmFtZSxcbiAgICAgICAgbWFzY290Q29sb3IsXG4gICAgICAgIGF2YXRhcklkLFxuICAgICAgICBiaXJ0aERhdGU6IFN0cmluZyhiaXJ0aERhdGUgfHwgJycpLnRyaW0oKSxcbiAgICAgICAgYmxvb2RUeXBlOiBibG9vZFR5cGUgfHwgY3VycmVudFByb2ZpbGUuYmxvb2RUeXBlLFxuICAgICAgICBiaWdnZXN0Q2hhbGxlbmdlLFxuICAgICAgICBiaWdnZXN0Q2hhbGxlbmdlcyxcbiAgICAgICAgdHJhaW5pbmdFeHBlcmllbmNlUmFuZ2U6IHRyYWluaW5nRXhwZXJpZW5jZSxcbiAgICAgICAgZGFpbHlBY3Rpdml0eUludGVuc2l0eTogZGFpbHlBY3Rpdml0eSxcbiAgICAgICAgZ29hbCxcbiAgICAgICAgZ29hbHMsXG4gICAgICAgIGhlaWdodENtOiBOdW1iZXIoaGVpZ2h0Q20pIHx8IG51bGwsXG4gICAgICAgIHdlaWdodEtnOiBOdW1iZXIod2VpZ2h0S2cpIHx8IG51bGwsXG4gICAgICAgIHRhcmdldFdlaWdodEtnOiBOdW1iZXIodGFyZ2V0V2VpZ2h0S2cpIHx8IG51bGwsXG4gICAgICAgIGJvZHlNZWFzdXJlbWVudHM6IG1lYXN1cmVtZW50cyxcbiAgICAgICAgd2FrZVRpbWUsXG4gICAgICAgIHNsZWVwVGltZSxcbiAgICAgICAgZGlldGFyeVN0eWxlLFxuICAgICAgICB3b3Jrb3V0TG9jYXRpb24sXG4gICAgICAgIGFjY2Vzc2libGVFcXVpcG1lbnQ6IGVxdWlwbWVudCxcbiAgICAgICAgd29ya291dERheXNQZXJXZWVrOiBOdW1iZXIod29ya291dERheXMpIHx8IDMsXG4gICAgICAgIHNlc3Npb25EdXJhdGlvbk1pbnV0ZXM6IE51bWJlcihzZXNzaW9uRHVyYXRpb24pIHx8IDYwLFxuICAgICAgICBzZXNzaW9uRHVyYXRpb246IE51bWJlcihzZXNzaW9uRHVyYXRpb24pIHx8IDYwLFxuICAgICAgICBmb2N1c011c2NsZXMsXG4gICAgICAgIGhhc0luanVyaWVzLFxuICAgICAgICBpbmp1cnlab25lczogaGFzSW5qdXJpZXMgPyBpbmp1cnlab25lcyA6IFtdLFxuICAgICAgICBzdXBwbGVtZW50cyxcbiAgICAgIH0sIHMpXG4gICAgICBpZiAodHJpYWxQbGFuKSB7XG4gICAgICAgIGFwcGx5VHJpYWxQbGFuVG9TdG9yZShcbiAgICAgICAgICBmbiA9PiB7IGZuKHMpIH0sXG4gICAgICAgICAgdHJpYWxQbGFuLFxuICAgICAgICAgIG51bGwsXG4gICAgICAgICAgaXNGYVxuICAgICAgICApXG4gICAgICB9XG4gICAgfVxuICB9KVxuXG4gIGlmICh0b2FzdCkge1xuICAgIGlmIChib251c1Jlc3VsdD8uZ3JhbnRlZCkge1xuICAgICAgdG9hc3QoaXNGYSA/ICfwn46JINiq2KjYsduM2qkhINii2YbYp9mE24zYsiDYqNiv2YYg2KraqdmF24zZhCDYtNivINmIINuy27Ag2LHZiNiyINin2LTYqtix2KfaqSDZh9iv24zZhyAo2YXYrNmF2YjYudin2Ysg27PbsCDYsdmI2LIg2KfYtNiq2LHYp9qpINix2KfbjNqv2KfZhikg2YHYudin2YQg2q/Ysdiv24zYryEnIDogJ1Byb2ZpbGUgY29tcGxldGVkISAyMCBib251cyB0cmlhbCBkYXlzIGFkZGVkICh0b3RhbCAzMCBkYXlzKS4nKVxuICAgIH0gZWxzZSB7XG4gICAgICB0b2FzdChpc0ZhID8gJ9ii2YbYp9mE24zYsiDbsdu3INmF2LHYrdmE2YfigIzYp9uMINio2Kcg2YXZiNmB2YLbjNiqINiw2K7bjNix2Ycg2LTYryDZiCDZvtix2YjZhtiv2Ycg2KjbjNmI2YXYqtix24zaqSDYqtqp2YXbjNmEINqv2LHYr9uM2K8hJyA6ICcxNy1zdGVwIGZpdG5lc3MgYW5hbHlzaXMgY29tcGxldGVkIHN1Y2Nlc3NmdWxseSEnKVxuICAgIH1cbiAgfVxuICBpZiAoY2xvc2UpIGNsb3NlKClcbn1cbiJdLCJmaWxlIjoiL3NyYy9kb21haW5zL3dlaWdodC9jb21wb25lbnRzL2NvbXByZWhlbnNpdmUvY29tcGxldGUtYW5hbHlzaXMuanMifQ==
+
+//# vitestCache=W3siZmlsZSI6IjEiLCJpZCI6IjEiLCJ1cmwiOiIyIiwiaW1wb3J0ZWRVcmxzIjoiMyIsIm1hcHBpbmdzIjpmYWxzZX0sIkQ6L2NvZGUvbmV3LXNwb3J0IDIvZnJvbnRlbmQvc3JjL2RvbWFpbnMvd2VpZ2h0L2NvbXBvbmVudHMvY29tcHJlaGVuc2l2ZS9jb21wbGV0ZS1hbmFseXNpcy5qcyIsIi9zcmMvZG9tYWlucy93ZWlnaHQvY29tcG9uZW50cy9jb21wcmVoZW5zaXZlL2NvbXBsZXRlLWFuYWx5c2lzLmpzIixbXV0=

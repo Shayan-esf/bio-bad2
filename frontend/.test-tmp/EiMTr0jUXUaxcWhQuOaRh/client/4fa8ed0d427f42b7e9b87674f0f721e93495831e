@@ -1,0 +1,103 @@
+__vite_ssr_exportName__("FocusSetExtras", () => { try { return FocusSetExtras } catch {} });
+const __vite_ssr_import_0__ = await __vite_ssr_import__("/src/shared/lib/i18n/i18n.js", {"importedNames":["t"]});
+const __vite_ssr_import_1__ = await __vite_ssr_import__("/src/domains/workout/lib/workout-model.js", {"importedNames":["clustersOf","setClusterAt","setDropAt"]});
+const __vite_ssr_import_2__ = await __vite_ssr_import__("/src/shared/ui/controls.jsx", {"importedNames":["Stepper"]});
+const __vite_ssr_import_3__ = await __vite_ssr_import__("/node_modules/react/jsx-dev-runtime.js", {"importedNames":["jsxDEV"]});
+
+
+
+var _jsxFileName = "D:/code/new-sport 2/frontend/src/domains/workout/components/active/focus-view/FocusSetExtras.jsx";
+
+function FocusSetExtras({ drops, bursts, setIdx, loadStep, stepLoad, readOnly, onMutateSet }) {
+	return /* @__PURE__ */ (0,__vite_ssr_import_3__.jsxDEV)("div", {
+		className: "focus-extras",
+		children: [drops.map((drop, index) => /* @__PURE__ */ (0,__vite_ssr_import_3__.jsxDEV)("div", {
+			className: "focus-extra",
+			children: [
+				/* @__PURE__ */ (0,__vite_ssr_import_3__.jsxDEV)("span", { children: (0,__vite_ssr_import_0__.t)("Drop {0}", index + 1) }, void 0, false, {
+					fileName: _jsxFileName,
+					lineNumber: 8,
+					columnNumber: 7
+				}, this),
+				/* @__PURE__ */ (0,__vite_ssr_import_3__.jsxDEV)((0,__vite_ssr_import_2__.Stepper), {
+					label: (0,__vite_ssr_import_0__.t)("Load"),
+					ariaLabel: "load",
+					value: drop.w || 0,
+					step: loadStep,
+					onStep: stepLoad,
+					disabled: readOnly,
+					onChange: (value) => onMutateSet(setIdx, (row) => (0,__vite_ssr_import_1__.setDropAt)(row, index, { w: value }))
+				}, void 0, false, {
+					fileName: _jsxFileName,
+					lineNumber: 9,
+					columnNumber: 7
+				}, this),
+				/* @__PURE__ */ (0,__vite_ssr_import_3__.jsxDEV)((0,__vite_ssr_import_2__.Stepper), {
+					label: (0,__vite_ssr_import_0__.t)("Reps"),
+					ariaLabel: "reps",
+					value: drop.r || 0,
+					step: 1,
+					decimal: false,
+					disabled: readOnly,
+					onChange: (value) => onMutateSet(setIdx, (row) => (0,__vite_ssr_import_1__.setDropAt)(row, index, { r: value }))
+				}, void 0, false, {
+					fileName: _jsxFileName,
+					lineNumber: 11,
+					columnNumber: 7
+				}, this)
+			]
+		}, `drop-${index}`, true, {
+			fileName: _jsxFileName,
+			lineNumber: 7,
+			columnNumber: 33
+		}, this)), bursts.map((burst, index) => /* @__PURE__ */ (0,__vite_ssr_import_3__.jsxDEV)("div", {
+			className: "focus-extra",
+			children: [
+				/* @__PURE__ */ (0,__vite_ssr_import_3__.jsxDEV)("span", { children: (0,__vite_ssr_import_0__.t)("Burst {0}", index + 1) }, void 0, false, {
+					fileName: _jsxFileName,
+					lineNumber: 15,
+					columnNumber: 7
+				}, this),
+				/* @__PURE__ */ (0,__vite_ssr_import_3__.jsxDEV)((0,__vite_ssr_import_2__.Stepper), {
+					label: (0,__vite_ssr_import_0__.t)("Reps"),
+					ariaLabel: "reps",
+					value: burst.r || 0,
+					step: 1,
+					decimal: false,
+					disabled: readOnly,
+					onChange: (value) => onMutateSet(setIdx, (row) => {
+						const delta = (Number(value) || 0) - ((0,__vite_ssr_import_1__.clustersOf)(row)[index]?.r ?? row.clusters?.[index]?.r ?? 0);
+						return {
+							...(0,__vite_ssr_import_1__.setClusterAt)(row, index, { r: value }),
+							r: Math.max(0, (row.r || 0) + delta)
+						};
+					})
+				}, void 0, false, {
+					fileName: _jsxFileName,
+					lineNumber: 16,
+					columnNumber: 7
+				}, this),
+				/* @__PURE__ */ (0,__vite_ssr_import_3__.jsxDEV)("span", {
+					className: "dim small",
+					children: [burst.restSec, "s"]
+				}, void 0, true, {
+					fileName: _jsxFileName,
+					lineNumber: 21,
+					columnNumber: 7
+				}, this)
+			]
+		}, `burst-${index}`, true, {
+			fileName: _jsxFileName,
+			lineNumber: 14,
+			columnNumber: 35
+		}, this))]
+	}, void 0, true, {
+		fileName: _jsxFileName,
+		lineNumber: 6,
+		columnNumber: 10
+	}, this);
+}
+//# sourceMappingSource=vite-generated
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJtYXBwaW5ncyI6IkFBQUEsQ0FBQTtBQUFBO0FBQ0E7QUFDQTs7Ozs7OztBQUVPLFNBQVMsZUFBZSxFQUFFLE9BQU8sUUFBUSxRQUFRLFVBQVUsVUFBVSxVQUFVLGVBQWU7Q0FDbkcsT0FBTyxpREFBQyxPQUFEO0VBQUssV0FBVTtZQUFmLENBQ0osTUFBTSxLQUFLLE1BQU0sVUFBVSxpREFBQyxPQUFEO0dBQUssV0FBVTthQUFmO0lBQzFCLGlEQUFDLFFBQUQsWUFBTyw0QkFBRSxZQUFZLFFBQVEsQ0FBQyxFQUFROzs7OztJQUN0QyxvREFBQyxnQ0FBRDtLQUFTLE9BQU8sNEJBQUUsTUFBTTtLQUFHLFdBQVU7S0FBTyxPQUFPLEtBQUssS0FBSztLQUFHLE1BQU07S0FBVSxRQUFRO0tBQVUsVUFBVTtLQUMxRyxXQUFVLFVBQVMsWUFBWSxTQUFRLFFBQU8sb0NBQVUsS0FBSyxPQUFPLEVBQUUsR0FBRyxNQUFNLENBQUMsQ0FBQztJQUFJOzs7OztJQUN2RixvREFBQyxnQ0FBRDtLQUFTLE9BQU8sNEJBQUUsTUFBTTtLQUFHLFdBQVU7S0FBTyxPQUFPLEtBQUssS0FBSztLQUFHLE1BQU07S0FBRyxTQUFTO0tBQU8sVUFBVTtLQUNqRyxXQUFVLFVBQVMsWUFBWSxTQUFRLFFBQU8sb0NBQVUsS0FBSyxPQUFPLEVBQUUsR0FBRyxNQUFNLENBQUMsQ0FBQztJQUFJOzs7OztHQUNwRjtLQU55RCxRQUFROzs7O1NBTWpFLENBQUMsR0FDTCxPQUFPLEtBQUssT0FBTyxVQUFVLGlEQUFDLE9BQUQ7R0FBSyxXQUFVO2FBQWY7SUFDNUIsaURBQUMsUUFBRCxZQUFPLDRCQUFFLGFBQWEsUUFBUSxDQUFDLEVBQVE7Ozs7O0lBQ3ZDLG9EQUFDLGdDQUFEO0tBQVMsT0FBTyw0QkFBRSxNQUFNO0tBQUcsV0FBVTtLQUFPLE9BQU8sTUFBTSxLQUFLO0tBQUcsTUFBTTtLQUFHLFNBQVM7S0FBTyxVQUFVO0tBQ2xHLFdBQVUsVUFBUyxZQUFZLFNBQVEsUUFBTztNQUM1QyxNQUFNLFNBQVMsT0FBTyxLQUFLLEtBQUssTUFBTSxxQ0FBVyxHQUFHLENBQUMsQ0FBQyxNQUFNLEVBQUUsS0FBSyxJQUFJLFdBQVcsTUFBTSxFQUFFLEtBQUs7TUFDL0YsT0FBTztPQUFFLEdBQUcsdUNBQWEsS0FBSyxPQUFPLEVBQUUsR0FBRyxNQUFNLENBQUM7T0FBRyxHQUFHLEtBQUssSUFBSSxJQUFJLElBQUksS0FBSyxLQUFLLEtBQUs7TUFBRTtLQUMzRixDQUFDO0lBQUk7Ozs7O0lBQ1AsaURBQUMsUUFBRDtLQUFNLFdBQVU7ZUFBaEIsQ0FBNkIsTUFBTSxTQUFRLEdBQU87Ozs7OztHQUMvQztLQVIyRCxTQUFTOzs7O1NBUXBFLENBQUMsQ0FDSDs7Ozs7O0FBQ1AiLCJuYW1lcyI6W10sImlnbm9yZUxpc3QiOltdLCJzb3VyY2VzIjpbIkZvY3VzU2V0RXh0cmFzLmpzeCJdLCJzb3VyY2VzQ29udGVudCI6WyJpbXBvcnQgeyB0IH0gZnJvbSAnQHNoYXJlZC9saWIvaTE4bi9pMThuLmpzJ1xuaW1wb3J0IHsgY2x1c3RlcnNPZiwgc2V0Q2x1c3RlckF0LCBzZXREcm9wQXQgfSBmcm9tICdAZG9tYWlucy93b3Jrb3V0L2xpYi93b3Jrb3V0LW1vZGVsLmpzJ1xuaW1wb3J0IHsgU3RlcHBlciB9IGZyb20gJ0BzaGFyZWQvdWkvY29udHJvbHMuanN4J1xuXG5leHBvcnQgZnVuY3Rpb24gRm9jdXNTZXRFeHRyYXMoeyBkcm9wcywgYnVyc3RzLCBzZXRJZHgsIGxvYWRTdGVwLCBzdGVwTG9hZCwgcmVhZE9ubHksIG9uTXV0YXRlU2V0IH0pIHtcbiAgcmV0dXJuIDxkaXYgY2xhc3NOYW1lPVwiZm9jdXMtZXh0cmFzXCI+XG4gICAge2Ryb3BzLm1hcCgoZHJvcCwgaW5kZXgpID0+IDxkaXYgY2xhc3NOYW1lPVwiZm9jdXMtZXh0cmFcIiBrZXk9e2Bkcm9wLSR7aW5kZXh9YH0+XG4gICAgICA8c3Bhbj57dCgnRHJvcCB7MH0nLCBpbmRleCArIDEpfTwvc3Bhbj5cbiAgICAgIDxTdGVwcGVyIGxhYmVsPXt0KCdMb2FkJyl9IGFyaWFMYWJlbD1cImxvYWRcIiB2YWx1ZT17ZHJvcC53IHx8IDB9IHN0ZXA9e2xvYWRTdGVwfSBvblN0ZXA9e3N0ZXBMb2FkfSBkaXNhYmxlZD17cmVhZE9ubHl9XG4gICAgICAgIG9uQ2hhbmdlPXt2YWx1ZSA9PiBvbk11dGF0ZVNldChzZXRJZHgsIHJvdyA9PiBzZXREcm9wQXQocm93LCBpbmRleCwgeyB3OiB2YWx1ZSB9KSl9IC8+XG4gICAgICA8U3RlcHBlciBsYWJlbD17dCgnUmVwcycpfSBhcmlhTGFiZWw9XCJyZXBzXCIgdmFsdWU9e2Ryb3AuciB8fCAwfSBzdGVwPXsxfSBkZWNpbWFsPXtmYWxzZX0gZGlzYWJsZWQ9e3JlYWRPbmx5fVxuICAgICAgICBvbkNoYW5nZT17dmFsdWUgPT4gb25NdXRhdGVTZXQoc2V0SWR4LCByb3cgPT4gc2V0RHJvcEF0KHJvdywgaW5kZXgsIHsgcjogdmFsdWUgfSkpfSAvPlxuICAgIDwvZGl2Pil9XG4gICAge2J1cnN0cy5tYXAoKGJ1cnN0LCBpbmRleCkgPT4gPGRpdiBjbGFzc05hbWU9XCJmb2N1cy1leHRyYVwiIGtleT17YGJ1cnN0LSR7aW5kZXh9YH0+XG4gICAgICA8c3Bhbj57dCgnQnVyc3QgezB9JywgaW5kZXggKyAxKX08L3NwYW4+XG4gICAgICA8U3RlcHBlciBsYWJlbD17dCgnUmVwcycpfSBhcmlhTGFiZWw9XCJyZXBzXCIgdmFsdWU9e2J1cnN0LnIgfHwgMH0gc3RlcD17MX0gZGVjaW1hbD17ZmFsc2V9IGRpc2FibGVkPXtyZWFkT25seX1cbiAgICAgICAgb25DaGFuZ2U9e3ZhbHVlID0+IG9uTXV0YXRlU2V0KHNldElkeCwgcm93ID0+IHtcbiAgICAgICAgICBjb25zdCBkZWx0YSA9IChOdW1iZXIodmFsdWUpIHx8IDApIC0gKGNsdXN0ZXJzT2Yocm93KVtpbmRleF0/LnIgPz8gcm93LmNsdXN0ZXJzPy5baW5kZXhdPy5yID8/IDApXG4gICAgICAgICAgcmV0dXJuIHsgLi4uc2V0Q2x1c3RlckF0KHJvdywgaW5kZXgsIHsgcjogdmFsdWUgfSksIHI6IE1hdGgubWF4KDAsIChyb3cuciB8fCAwKSArIGRlbHRhKSB9XG4gICAgICAgIH0pfSAvPlxuICAgICAgPHNwYW4gY2xhc3NOYW1lPVwiZGltIHNtYWxsXCI+e2J1cnN0LnJlc3RTZWN9czwvc3Bhbj5cbiAgICA8L2Rpdj4pfVxuICA8L2Rpdj5cbn1cbiJdLCJmaWxlIjoiL3NyYy9kb21haW5zL3dvcmtvdXQvY29tcG9uZW50cy9hY3RpdmUvZm9jdXMtdmlldy9Gb2N1c1NldEV4dHJhcy5qc3gifQ==
+
+//# vitestCache=W3siZmlsZSI6IjEiLCJpZCI6IjEiLCJ1cmwiOiIyIiwiaW1wb3J0ZWRVcmxzIjoiMyIsIm1hcHBpbmdzIjpmYWxzZX0sIkQ6L2NvZGUvbmV3LXNwb3J0IDIvZnJvbnRlbmQvc3JjL2RvbWFpbnMvd29ya291dC9jb21wb25lbnRzL2FjdGl2ZS9mb2N1cy12aWV3L0ZvY3VzU2V0RXh0cmFzLmpzeCIsIi9zcmMvZG9tYWlucy93b3Jrb3V0L2NvbXBvbmVudHMvYWN0aXZlL2ZvY3VzLXZpZXcvRm9jdXNTZXRFeHRyYXMuanN4IixbXV0=

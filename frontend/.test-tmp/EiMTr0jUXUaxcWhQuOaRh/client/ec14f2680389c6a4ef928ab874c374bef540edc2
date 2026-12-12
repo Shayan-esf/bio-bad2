@@ -1,0 +1,49 @@
+__vite_ssr_exportName__("useWorkoutMuscles", () => { try { return useWorkoutMuscles } catch {} });
+const __vite_ssr_import_0__ = await __vite_ssr_import__("/node_modules/react/index.js", {"importedNames":["useMemo","useState"]});
+const __vite_ssr_import_1__ = await __vite_ssr_import__("/src/domains/exercises/lib/exercises.js", {"importedNames":["EXIDX"]});
+const __vite_ssr_import_2__ = await __vite_ssr_import__("/src/shared/lib/i18n/i18n.js", {"importedNames":["t"]});
+const __vite_ssr_import_3__ = await __vite_ssr_import__("/src/domains/exercises/lib/muscles.js", {"importedNames":["loadOfWorkouts","MUSCLE_NAME"]});
+
+
+
+
+/* The muscle tab's world: how the session's load split across muscles, and which exercises the
+tapped muscle came from. */
+function useWorkoutMuscles({ w }) {
+	const [selectedMuscle, setSelectedMuscle] = (0,__vite_ssr_import_0__.useState)(null);
+	const loadMap = (0,__vite_ssr_import_0__.useMemo)(() => (0,__vite_ssr_import_3__.loadOfWorkouts)([w]), [w]);
+	const muscleList = (0,__vite_ssr_import_0__.useMemo)(() => {
+		const totalLoad = Object.values(loadMap || {}).reduce((sum, v) => sum + (v || 0), 0);
+		return Object.entries(loadMap || {}).filter(([, sets]) => sets > 0).sort((a, b) => b[1] - a[1]).map(([slug, sets]) => {
+			const pct = totalLoad > 0 ? Math.round(sets / totalLoad * 100) : 0;
+			return {
+				slug,
+				name: (0,__vite_ssr_import_2__.t)(__vite_ssr_import_3__.MUSCLE_NAME[slug] || slug),
+				sets: Math.round(sets * 10) / 10,
+				pct,
+				isHigh: pct >= 25
+			};
+		});
+	}, [loadMap]);
+	const exercisesForSelectedMuscle = (0,__vite_ssr_import_0__.useMemo)(() => {
+		if (!selectedMuscle) return [];
+		return (w.entries || []).filter((entry) => {
+			const ex = __vite_ssr_import_1__.EXIDX[entry.id];
+			if (!ex) return false;
+			if (ex.muscle === selectedMuscle) return true;
+			if (Array.isArray(ex.secondaryMuscles) && ex.secondaryMuscles.includes(selectedMuscle)) return true;
+			return false;
+		});
+	}, [w, selectedMuscle]);
+	return {
+		selectedMuscle,
+		setSelectedMuscle,
+		loadMap,
+		muscleList,
+		exercisesForSelectedMuscle
+	};
+}
+//# sourceMappingSource=vite-generated
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJtYXBwaW5ncyI6IkFBQUEsQ0FBQTtBQUFBO0FBQ0E7QUFDQTtBQUNBOzs7Ozs7O0FBSU8sU0FBUyxrQkFBa0IsRUFBRSxLQUFLO0NBQ3ZDLE1BQU0sQ0FBQyxnQkFBZ0IscUJBQXFCLG1DQUFTLElBQUk7Q0FDekQsTUFBTSxVQUFVLHdDQUFjLHlDQUFlLENBQUMsQ0FBQyxDQUFDLEdBQUcsQ0FBQyxDQUFDLENBQUM7Q0FFdEQsTUFBTSxhQUFhLHdDQUFjO0VBQy9CLE1BQU0sWUFBWSxPQUFPLE9BQU8sV0FBVyxDQUFDLENBQUMsQ0FBQyxDQUFDLFFBQVEsS0FBSyxNQUFNLE9BQU8sS0FBSyxJQUFJLENBQUM7RUFDbkYsT0FBTyxPQUFPLFFBQVEsV0FBVyxDQUFDLENBQUMsQ0FBQyxDQUNqQyxRQUFRLEdBQUcsVUFBVSxPQUFPLENBQUMsQ0FBQyxDQUM5QixNQUFNLEdBQUcsTUFBTSxFQUFFLEtBQUssRUFBRSxFQUFFLENBQUMsQ0FDM0IsS0FBSyxDQUFDLE1BQU0sVUFBVTtHQUNyQixNQUFNLE1BQU0sWUFBWSxJQUFJLEtBQUssTUFBTyxPQUFPLFlBQWEsR0FBRyxJQUFJO0dBQ25FLE9BQU87SUFDTDtJQUNBLE1BQU0sNEJBQUUsa0NBQVksU0FBUyxJQUFJO0lBQ2pDLE1BQU0sS0FBSyxNQUFNLE9BQU8sRUFBRSxJQUFJO0lBQzlCO0lBQ0EsUUFBUSxPQUFPO0dBQ2pCO0VBQ0YsQ0FBQztDQUNMLEdBQUcsQ0FBQyxPQUFPLENBQUM7Q0FFWixNQUFNLDZCQUE2Qix3Q0FBYztFQUMvQyxJQUFJLENBQUMsZ0JBQWdCLE9BQU8sQ0FBQztFQUM3QixRQUFRLEVBQUUsV0FBVyxDQUFDLEVBQUMsQ0FBRSxRQUFPLFVBQVM7R0FDdkMsTUFBTSxLQUFLLDRCQUFNLE1BQU07R0FDdkIsSUFBSSxDQUFDLElBQUksT0FBTztHQUNoQixJQUFJLEdBQUcsV0FBVyxnQkFBZ0IsT0FBTztHQUN6QyxJQUFJLE1BQU0sUUFBUSxHQUFHLGdCQUFnQixLQUFLLEdBQUcsaUJBQWlCLFNBQVMsY0FBYyxHQUFHLE9BQU87R0FDL0YsT0FBTztFQUNULENBQUM7Q0FDSCxHQUFHLENBQUMsR0FBRyxjQUFjLENBQUM7Q0FFdEIsT0FBTztFQUFFO0VBQWdCO0VBQW1CO0VBQVM7RUFBWTtDQUEyQjtBQUM5RiIsIm5hbWVzIjpbXSwiaWdub3JlTGlzdCI6W10sInNvdXJjZXMiOlsidXNlV29ya291dE11c2NsZXMuanMiXSwic291cmNlc0NvbnRlbnQiOlsiaW1wb3J0IHsgdXNlTWVtbywgdXNlU3RhdGUgfSBmcm9tICdyZWFjdCdcbmltcG9ydCB7IEVYSURYIH0gZnJvbSAnQGRvbWFpbnMvZXhlcmNpc2VzL2xpYi9leGVyY2lzZXMuanMnXG5pbXBvcnQgeyB0IH0gZnJvbSAnQHNoYXJlZC9saWIvaTE4bi9pMThuLmpzJ1xuaW1wb3J0IHsgbG9hZE9mV29ya291dHMsIE1VU0NMRV9OQU1FIH0gZnJvbSAnQGRvbWFpbnMvZXhlcmNpc2VzL2xpYi9tdXNjbGVzLmpzJ1xuXG4vKiBUaGUgbXVzY2xlIHRhYidzIHdvcmxkOiBob3cgdGhlIHNlc3Npb24ncyBsb2FkIHNwbGl0IGFjcm9zcyBtdXNjbGVzLCBhbmQgd2hpY2ggZXhlcmNpc2VzIHRoZVxuICAgdGFwcGVkIG11c2NsZSBjYW1lIGZyb20uICovXG5leHBvcnQgZnVuY3Rpb24gdXNlV29ya291dE11c2NsZXMoeyB3IH0pIHtcbiAgY29uc3QgW3NlbGVjdGVkTXVzY2xlLCBzZXRTZWxlY3RlZE11c2NsZV0gPSB1c2VTdGF0ZShudWxsKVxuICBjb25zdCBsb2FkTWFwID0gdXNlTWVtbygoKSA9PiBsb2FkT2ZXb3Jrb3V0cyhbd10pLCBbd10pXG5cbiAgY29uc3QgbXVzY2xlTGlzdCA9IHVzZU1lbW8oKCkgPT4ge1xuICAgIGNvbnN0IHRvdGFsTG9hZCA9IE9iamVjdC52YWx1ZXMobG9hZE1hcCB8fCB7fSkucmVkdWNlKChzdW0sIHYpID0+IHN1bSArICh2IHx8IDApLCAwKVxuICAgIHJldHVybiBPYmplY3QuZW50cmllcyhsb2FkTWFwIHx8IHt9KVxuICAgICAgLmZpbHRlcigoWywgc2V0c10pID0+IHNldHMgPiAwKVxuICAgICAgLnNvcnQoKGEsIGIpID0+IGJbMV0gLSBhWzFdKVxuICAgICAgLm1hcCgoW3NsdWcsIHNldHNdKSA9PiB7XG4gICAgICAgIGNvbnN0IHBjdCA9IHRvdGFsTG9hZCA+IDAgPyBNYXRoLnJvdW5kKChzZXRzIC8gdG90YWxMb2FkKSAqIDEwMCkgOiAwXG4gICAgICAgIHJldHVybiB7XG4gICAgICAgICAgc2x1ZyxcbiAgICAgICAgICBuYW1lOiB0KE1VU0NMRV9OQU1FW3NsdWddIHx8IHNsdWcpLFxuICAgICAgICAgIHNldHM6IE1hdGgucm91bmQoc2V0cyAqIDEwKSAvIDEwLFxuICAgICAgICAgIHBjdCxcbiAgICAgICAgICBpc0hpZ2g6IHBjdCA+PSAyNSxcbiAgICAgICAgfVxuICAgICAgfSlcbiAgfSwgW2xvYWRNYXBdKVxuXG4gIGNvbnN0IGV4ZXJjaXNlc0ZvclNlbGVjdGVkTXVzY2xlID0gdXNlTWVtbygoKSA9PiB7XG4gICAgaWYgKCFzZWxlY3RlZE11c2NsZSkgcmV0dXJuIFtdXG4gICAgcmV0dXJuICh3LmVudHJpZXMgfHwgW10pLmZpbHRlcihlbnRyeSA9PiB7XG4gICAgICBjb25zdCBleCA9IEVYSURYW2VudHJ5LmlkXVxuICAgICAgaWYgKCFleCkgcmV0dXJuIGZhbHNlXG4gICAgICBpZiAoZXgubXVzY2xlID09PSBzZWxlY3RlZE11c2NsZSkgcmV0dXJuIHRydWVcbiAgICAgIGlmIChBcnJheS5pc0FycmF5KGV4LnNlY29uZGFyeU11c2NsZXMpICYmIGV4LnNlY29uZGFyeU11c2NsZXMuaW5jbHVkZXMoc2VsZWN0ZWRNdXNjbGUpKSByZXR1cm4gdHJ1ZVxuICAgICAgcmV0dXJuIGZhbHNlXG4gICAgfSlcbiAgfSwgW3csIHNlbGVjdGVkTXVzY2xlXSlcblxuICByZXR1cm4geyBzZWxlY3RlZE11c2NsZSwgc2V0U2VsZWN0ZWRNdXNjbGUsIGxvYWRNYXAsIG11c2NsZUxpc3QsIGV4ZXJjaXNlc0ZvclNlbGVjdGVkTXVzY2xlIH1cbn1cbiJdLCJmaWxlIjoiL3NyYy9kb21haW5zL3dvcmtvdXQvc2hlZXRzL2RldGFpbC9wcm9ncmVzc2lvbi12aWV3cy91c2VXb3Jrb3V0TXVzY2xlcy5qcyJ9
+
+//# vitestCache=W3siZmlsZSI6IjEiLCJpZCI6IjEiLCJ1cmwiOiIyIiwiaW1wb3J0ZWRVcmxzIjoiMyIsIm1hcHBpbmdzIjpmYWxzZX0sIkQ6L2NvZGUvbmV3LXNwb3J0IDIvZnJvbnRlbmQvc3JjL2RvbWFpbnMvd29ya291dC9zaGVldHMvZGV0YWlsL3Byb2dyZXNzaW9uLXZpZXdzL3VzZVdvcmtvdXRNdXNjbGVzLmpzIiwiL3NyYy9kb21haW5zL3dvcmtvdXQvc2hlZXRzL2RldGFpbC9wcm9ncmVzc2lvbi12aWV3cy91c2VXb3Jrb3V0TXVzY2xlcy5qcyIsW11d

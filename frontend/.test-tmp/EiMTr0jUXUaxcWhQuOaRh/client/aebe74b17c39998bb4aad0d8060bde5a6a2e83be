@@ -1,0 +1,56 @@
+__vite_ssr_exportName__("INCLINE_MAX", () => { try { return INCLINE_MAX } catch {} });
+__vite_ssr_exportName__("INCLINE_STEP", () => { try { return INCLINE_STEP } catch {} });
+__vite_ssr_exportName__("clampIncline", () => { try { return clampIncline } catch {} });
+__vite_ssr_exportName__("inclineFits", () => { try { return inclineFits } catch {} });
+__vite_ssr_exportName__("hasIncline", () => { try { return hasIncline } catch {} });
+__vite_ssr_exportName__("inclineFrom", () => { try { return inclineFrom } catch {} });
+const __vite_ssr_import_0__ = await __vite_ssr_import__("/src/domains/exercises/lib/exercises.js", {"importedNames":["isCustomEx"]});
+// Treadmill incline per cardio set (Discord "Add incline level for treadmill").
+//
+// A cardio set is minutes at a speed; `incline` is the grade on top of it, in percent, on the
+// set itself: { min: 30, speed: 5.5, incline: 12, done: true }. It is optional everywhere. A set
+// without it is a flat one, exactly what every set logged before this was, so nothing stored is
+// ever rewritten and an older app that does not know the key leaves it alone (the server puts a
+// key it never knew back from the stored copy, api/sync-stamps.js keepKeys).
+
+// Treadmills top out around 15 %, incline trainers at 40 %. Half a percent is the finest step
+// any of them shows.
+const INCLINE_MAX = 40;
+const INCLINE_STEP = .5;
+/**
+* A typed or stepped incline as it is stored: on the half percent, between 0 and 40. Nothing
+* (a cleared field) stays nothing, so the key goes rather than holding a 0 nobody typed.
+*/
+function clampIncline(v) {
+	if (v == null || v === "") return null;
+	const n = Number(v);
+	if (!Number.isFinite(n)) return null;
+	return Math.min(INCLINE_MAX, Math.max(0, Math.round(n / INCLINE_STEP) * INCLINE_STEP));
+};
+// Where a grade means something: on the machines that have one, and on foot, where a hill is the
+// same thing outdoors. Read off the catalogue's English name and equipment. A bike, a rower, a
+// rope or a jumping jack has no incline to set, whatever else its name says.
+const HILLY = /treadmill|\bwalk|\brun\b|running|\bjog|sprint|stepmill|stair|stepper|elliptical|cross ?trainer|\bhik(e|ing)|incline|trot|march/i;
+const FLAT = /bike|bicycl|cycl|row(ing|er)?\b|rope|skat|swim|\bski\b|erg\b|jack|burpee|punch|shuffle|hop|jump|climber|crawl/i;
+const HILLY_EQ = new Set(["elliptical machine", "stepmill machine"]);
+/**
+* Whether a cardio exercise offers the incline column. A catalogue exercise does when its name
+* or equipment says treadmill, walking, running, stairs or elliptical. Your own exercise does
+* unless its name says it is a bike, a rower and the like: its name can be in any language, and
+* an optional field you never fill costs nothing.
+*/
+function inclineFits(ex) {
+	if (!ex || typeof ex !== "object") return false;
+	const name = String(ex.n || "");
+	if (FLAT.test(name)) return false;
+	if (HILLY.test(name) || HILLY_EQ.has(String(ex.eq || "").toLowerCase())) return true;
+	return (0,__vite_ssr_import_0__.isCustomEx)(ex);
+};
+/** Whether a set carries a grade worth showing: anything above flat. */
+const hasIncline = (s) => Number(s?.incline) > 0;
+/** What a new row takes over from the set it follows: its incline, when it had one. */
+const inclineFrom = (s) => hasIncline(s) ? { incline: Number(s.incline) } : {};
+//# sourceMappingSource=vite-generated
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJtYXBwaW5ncyI6IkFBQUEsQ0FBQTs7Ozs7O0FBT0E7Ozs7Ozs7Ozs7O0FBSU8sTUFBTSxjQUFjO0FBQ3BCLE1BQU0sZUFBZTs7Ozs7QUFNckIsU0FBUyxhQUFhLEdBQUc7Q0FDOUIsSUFBSSxLQUFLLFFBQVEsTUFBTSxJQUFJLE9BQU87Q0FDbEMsTUFBTSxJQUFJLE9BQU8sQ0FBQztDQUNsQixJQUFJLENBQUMsT0FBTyxTQUFTLENBQUMsR0FBRyxPQUFPO0NBQ2hDLE9BQU8sS0FBSyxJQUFJLGFBQWEsS0FBSyxJQUFJLEdBQUcsS0FBSyxNQUFNLElBQUksWUFBWSxJQUFJLFlBQVksQ0FBQztBQUN2Rjs7OztBQUtBLE1BQU0sUUFBUTtBQUNkLE1BQU0sT0FBTztBQUNiLE1BQU0sV0FBVyxJQUFJLElBQUksQ0FBQyxzQkFBc0Isa0JBQWtCLENBQUM7Ozs7Ozs7QUFRNUQsU0FBUyxZQUFZLElBQUk7Q0FDOUIsSUFBSSxDQUFDLE1BQU0sT0FBTyxPQUFPLFVBQVUsT0FBTztDQUMxQyxNQUFNLE9BQU8sT0FBTyxHQUFHLEtBQUssRUFBRTtDQUM5QixJQUFJLEtBQUssS0FBSyxJQUFJLEdBQUcsT0FBTztDQUM1QixJQUFJLE1BQU0sS0FBSyxJQUFJLEtBQUssU0FBUyxJQUFJLE9BQU8sR0FBRyxNQUFNLEVBQUUsQ0FBQyxDQUFDLFlBQVksQ0FBQyxHQUFHLE9BQU87Q0FDaEYsT0FBTyxxQ0FBVyxFQUFFO0FBQ3RCOztBQUdPLE1BQU0sY0FBYSxNQUFLLE9BQU8sR0FBRyxPQUFPLElBQUk7O0FBRzdDLE1BQU0sZUFBYyxNQUFNLFdBQVcsQ0FBQyxJQUFJLEVBQUUsU0FBUyxPQUFPLEVBQUUsT0FBTyxFQUFFLElBQUksQ0FBQyIsIm5hbWVzIjpbXSwiaWdub3JlTGlzdCI6W10sInNvdXJjZXMiOlsiaW5jbGluZS5qcyJdLCJzb3VyY2VzQ29udGVudCI6WyIvLyBUcmVhZG1pbGwgaW5jbGluZSBwZXIgY2FyZGlvIHNldCAoRGlzY29yZCBcIkFkZCBpbmNsaW5lIGxldmVsIGZvciB0cmVhZG1pbGxcIikuXHJcbi8vXHJcbi8vIEEgY2FyZGlvIHNldCBpcyBtaW51dGVzIGF0IGEgc3BlZWQ7IGBpbmNsaW5lYCBpcyB0aGUgZ3JhZGUgb24gdG9wIG9mIGl0LCBpbiBwZXJjZW50LCBvbiB0aGVcclxuLy8gc2V0IGl0c2VsZjogeyBtaW46IDMwLCBzcGVlZDogNS41LCBpbmNsaW5lOiAxMiwgZG9uZTogdHJ1ZSB9LiBJdCBpcyBvcHRpb25hbCBldmVyeXdoZXJlLiBBIHNldFxyXG4vLyB3aXRob3V0IGl0IGlzIGEgZmxhdCBvbmUsIGV4YWN0bHkgd2hhdCBldmVyeSBzZXQgbG9nZ2VkIGJlZm9yZSB0aGlzIHdhcywgc28gbm90aGluZyBzdG9yZWQgaXNcclxuLy8gZXZlciByZXdyaXR0ZW4gYW5kIGFuIG9sZGVyIGFwcCB0aGF0IGRvZXMgbm90IGtub3cgdGhlIGtleSBsZWF2ZXMgaXQgYWxvbmUgKHRoZSBzZXJ2ZXIgcHV0cyBhXHJcbi8vIGtleSBpdCBuZXZlciBrbmV3IGJhY2sgZnJvbSB0aGUgc3RvcmVkIGNvcHksIGFwaS9zeW5jLXN0YW1wcy5qcyBrZWVwS2V5cykuXHJcbmltcG9ydCB7IGlzQ3VzdG9tRXggfSBmcm9tICcuLi8uLi9leGVyY2lzZXMvbGliL2V4ZXJjaXNlcy5qcydcclxuXHJcbi8vIFRyZWFkbWlsbHMgdG9wIG91dCBhcm91bmQgMTUgJSwgaW5jbGluZSB0cmFpbmVycyBhdCA0MCAlLiBIYWxmIGEgcGVyY2VudCBpcyB0aGUgZmluZXN0IHN0ZXBcclxuLy8gYW55IG9mIHRoZW0gc2hvd3MuXHJcbmV4cG9ydCBjb25zdCBJTkNMSU5FX01BWCA9IDQwXHJcbmV4cG9ydCBjb25zdCBJTkNMSU5FX1NURVAgPSAwLjVcclxuXHJcbi8qKlxyXG4gKiBBIHR5cGVkIG9yIHN0ZXBwZWQgaW5jbGluZSBhcyBpdCBpcyBzdG9yZWQ6IG9uIHRoZSBoYWxmIHBlcmNlbnQsIGJldHdlZW4gMCBhbmQgNDAuIE5vdGhpbmdcclxuICogKGEgY2xlYXJlZCBmaWVsZCkgc3RheXMgbm90aGluZywgc28gdGhlIGtleSBnb2VzIHJhdGhlciB0aGFuIGhvbGRpbmcgYSAwIG5vYm9keSB0eXBlZC5cclxuICovXHJcbmV4cG9ydCBmdW5jdGlvbiBjbGFtcEluY2xpbmUodikge1xyXG4gIGlmICh2ID09IG51bGwgfHwgdiA9PT0gJycpIHJldHVybiBudWxsXHJcbiAgY29uc3QgbiA9IE51bWJlcih2KVxyXG4gIGlmICghTnVtYmVyLmlzRmluaXRlKG4pKSByZXR1cm4gbnVsbFxyXG4gIHJldHVybiBNYXRoLm1pbihJTkNMSU5FX01BWCwgTWF0aC5tYXgoMCwgTWF0aC5yb3VuZChuIC8gSU5DTElORV9TVEVQKSAqIElOQ0xJTkVfU1RFUCkpXHJcbn1cclxuXHJcbi8vIFdoZXJlIGEgZ3JhZGUgbWVhbnMgc29tZXRoaW5nOiBvbiB0aGUgbWFjaGluZXMgdGhhdCBoYXZlIG9uZSwgYW5kIG9uIGZvb3QsIHdoZXJlIGEgaGlsbCBpcyB0aGVcclxuLy8gc2FtZSB0aGluZyBvdXRkb29ycy4gUmVhZCBvZmYgdGhlIGNhdGFsb2d1ZSdzIEVuZ2xpc2ggbmFtZSBhbmQgZXF1aXBtZW50LiBBIGJpa2UsIGEgcm93ZXIsIGFcclxuLy8gcm9wZSBvciBhIGp1bXBpbmcgamFjayBoYXMgbm8gaW5jbGluZSB0byBzZXQsIHdoYXRldmVyIGVsc2UgaXRzIG5hbWUgc2F5cy5cclxuY29uc3QgSElMTFkgPSAvdHJlYWRtaWxsfFxcYndhbGt8XFxicnVuXFxifHJ1bm5pbmd8XFxiam9nfHNwcmludHxzdGVwbWlsbHxzdGFpcnxzdGVwcGVyfGVsbGlwdGljYWx8Y3Jvc3MgP3RyYWluZXJ8XFxiaGlrKGV8aW5nKXxpbmNsaW5lfHRyb3R8bWFyY2gvaVxyXG5jb25zdCBGTEFUID0gL2Jpa2V8YmljeWNsfGN5Y2x8cm93KGluZ3xlcik/XFxifHJvcGV8c2thdHxzd2ltfFxcYnNraVxcYnxlcmdcXGJ8amFja3xidXJwZWV8cHVuY2h8c2h1ZmZsZXxob3B8anVtcHxjbGltYmVyfGNyYXdsL2lcclxuY29uc3QgSElMTFlfRVEgPSBuZXcgU2V0KFsnZWxsaXB0aWNhbCBtYWNoaW5lJywgJ3N0ZXBtaWxsIG1hY2hpbmUnXSlcclxuXHJcbi8qKlxyXG4gKiBXaGV0aGVyIGEgY2FyZGlvIGV4ZXJjaXNlIG9mZmVycyB0aGUgaW5jbGluZSBjb2x1bW4uIEEgY2F0YWxvZ3VlIGV4ZXJjaXNlIGRvZXMgd2hlbiBpdHMgbmFtZVxyXG4gKiBvciBlcXVpcG1lbnQgc2F5cyB0cmVhZG1pbGwsIHdhbGtpbmcsIHJ1bm5pbmcsIHN0YWlycyBvciBlbGxpcHRpY2FsLiBZb3VyIG93biBleGVyY2lzZSBkb2VzXHJcbiAqIHVubGVzcyBpdHMgbmFtZSBzYXlzIGl0IGlzIGEgYmlrZSwgYSByb3dlciBhbmQgdGhlIGxpa2U6IGl0cyBuYW1lIGNhbiBiZSBpbiBhbnkgbGFuZ3VhZ2UsIGFuZFxyXG4gKiBhbiBvcHRpb25hbCBmaWVsZCB5b3UgbmV2ZXIgZmlsbCBjb3N0cyBub3RoaW5nLlxyXG4gKi9cclxuZXhwb3J0IGZ1bmN0aW9uIGluY2xpbmVGaXRzKGV4KSB7XHJcbiAgaWYgKCFleCB8fCB0eXBlb2YgZXggIT09ICdvYmplY3QnKSByZXR1cm4gZmFsc2VcclxuICBjb25zdCBuYW1lID0gU3RyaW5nKGV4Lm4gfHwgJycpXHJcbiAgaWYgKEZMQVQudGVzdChuYW1lKSkgcmV0dXJuIGZhbHNlXHJcbiAgaWYgKEhJTExZLnRlc3QobmFtZSkgfHwgSElMTFlfRVEuaGFzKFN0cmluZyhleC5lcSB8fCAnJykudG9Mb3dlckNhc2UoKSkpIHJldHVybiB0cnVlXHJcbiAgcmV0dXJuIGlzQ3VzdG9tRXgoZXgpXHJcbn1cclxuXHJcbi8qKiBXaGV0aGVyIGEgc2V0IGNhcnJpZXMgYSBncmFkZSB3b3J0aCBzaG93aW5nOiBhbnl0aGluZyBhYm92ZSBmbGF0LiAqL1xyXG5leHBvcnQgY29uc3QgaGFzSW5jbGluZSA9IHMgPT4gTnVtYmVyKHM/LmluY2xpbmUpID4gMFxyXG5cclxuLyoqIFdoYXQgYSBuZXcgcm93IHRha2VzIG92ZXIgZnJvbSB0aGUgc2V0IGl0IGZvbGxvd3M6IGl0cyBpbmNsaW5lLCB3aGVuIGl0IGhhZCBvbmUuICovXHJcbmV4cG9ydCBjb25zdCBpbmNsaW5lRnJvbSA9IHMgPT4gKGhhc0luY2xpbmUocykgPyB7IGluY2xpbmU6IE51bWJlcihzLmluY2xpbmUpIH0gOiB7fSlcclxuIl0sImZpbGUiOiIvc3JjL2RvbWFpbnMvd29ya291dC9saWIvaW5jbGluZS5qcyJ9
+
+//# vitestCache=W3siZmlsZSI6IjEiLCJpZCI6IjEiLCJ1cmwiOiIyIiwiaW1wb3J0ZWRVcmxzIjoiMyIsIm1hcHBpbmdzIjpmYWxzZX0sIkQ6L2NvZGUvbmV3LXNwb3J0IDIvZnJvbnRlbmQvc3JjL2RvbWFpbnMvd29ya291dC9saWIvaW5jbGluZS5qcyIsIi9zcmMvZG9tYWlucy93b3Jrb3V0L2xpYi9pbmNsaW5lLmpzIixbXV0=

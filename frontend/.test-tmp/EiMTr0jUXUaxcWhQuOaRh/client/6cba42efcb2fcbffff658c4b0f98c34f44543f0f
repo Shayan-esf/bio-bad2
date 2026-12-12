@@ -1,0 +1,60 @@
+__vite_ssr_exportName__("hasWorkoutMedia", () => { try { return hasWorkoutMedia } catch {} });
+__vite_ssr_exportName__("default", () => { try { return WorkoutThumb } catch {} });
+const __vite_ssr_import_0__ = await __vite_ssr_import__("/src/domains/exercises/lib/exercises.js", {"importedNames":["isCustomEx"]});
+const __vite_ssr_import_1__ = await __vite_ssr_import__("/src/domains/media/lib/media-refs.js", {"importedNames":["mediaOf","cleanUrl"]});
+const __vite_ssr_import_2__ = await __vite_ssr_import__("/src/shared/lib/i18n/i18n.js", {"importedNames":["t"]});
+const __vite_ssr_import_3__ = await __vite_ssr_import__("/src/domains/media/components/Media.jsx", {"importedNames":["Thumb"]});
+const __vite_ssr_import_4__ = await __vite_ssr_import__("/src/shared/ui/Icon.jsx", {"importedNames":["default"]});
+const __vite_ssr_import_5__ = await __vite_ssr_import__("/node_modules/react/jsx-dev-runtime.js", {"importedNames":["jsxDEV"]});
+
+
+
+
+
+var _jsxFileName = "D:/code/new-sport 2/frontend/src/domains/media/components/WorkoutThumb.jsx";
+
+// Whether an exercise has anything for the workout's media slot to show: a catalogue image or animation,
+// for a built-in, its own photo, video or link for a custom one (CustomMedia.jsx).
+const hasWorkoutMedia = (ex) => !!ex && !!(ex.gif || ex.img || (0,__vite_ssr_import_0__.isCustomEx)(ex) && ((0,__vite_ssr_import_1__.mediaOf)(ex) || (0,__vite_ssr_import_1__.cleanUrl)(ex.url)));
+// The small picture next to the exercise name when animations are set to Small (v1.3.11): the
+// sets get the screen. A tap opens the exercise's own detail sheet — the same "How to do it" the
+// ⋯ menu offers — so the picture is a way into the movement, not a second control for the
+// animation-size setting (which the sheet and Settings both still carry).
+function WorkoutThumb({ ex, onOpen }) {
+	// data-swipe-ignore: a thumb is a precise target, and a tap that drifts a few pixels sideways
+	// would otherwise start a card swipe and get its click swallowed, so the picture would answer
+	// nothing at all. The card is still swipeable from every other part of it.
+	return /* @__PURE__ */ (0,__vite_ssr_import_5__.jsxDEV)("button", {
+		type: "button",
+		className: "wthumb",
+		"data-swipe-ignore": true,
+		"aria-label": (0,__vite_ssr_import_2__.t)("How to do it"),
+		title: (0,__vite_ssr_import_2__.t)("How to do it"),
+		onClick: onOpen,
+		children: [/* @__PURE__ */ (0,__vite_ssr_import_5__.jsxDEV)((0,__vite_ssr_import_3__.Thumb), { ex }, void 0, false, {
+			fileName: _jsxFileName,
+			lineNumber: 20,
+			columnNumber: 5
+		}, this), /* @__PURE__ */ (0,__vite_ssr_import_5__.jsxDEV)("span", {
+			className: "wthumb-x",
+			"aria-hidden": "true",
+			children: /* @__PURE__ */ (0,__vite_ssr_import_5__.jsxDEV)((0,__vite_ssr_import_4__.default), { name: "info" }, void 0, false, {
+				fileName: _jsxFileName,
+				lineNumber: 21,
+				columnNumber: 51
+			}, this)
+		}, void 0, false, {
+			fileName: _jsxFileName,
+			lineNumber: 21,
+			columnNumber: 5
+		}, this)]
+	}, void 0, true, {
+		fileName: _jsxFileName,
+		lineNumber: 19,
+		columnNumber: 10
+	}, this);
+}
+//# sourceMappingSource=vite-generated
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJtYXBwaW5ncyI6IkFBQUEsQ0FBQTs7QUFBQTtBQUNBO0FBQ0E7QUFDQTtBQUNBOzs7Ozs7Ozs7OztBQUlPLE1BQU0sbUJBQWtCLE9BQU0sQ0FBQyxDQUFDLE1BQU0sQ0FBQyxFQUFFLEdBQUcsT0FBTyxHQUFHLE9BQVEscUNBQVcsRUFBRSxNQUFNLGtDQUFRLEVBQUUsS0FBSyxtQ0FBUyxHQUFHLEdBQUc7Ozs7O0FBTXZHLFNBQVMsYUFBYSxFQUFFLElBQUksVUFBVTs7OztDQUluRCxPQUFPLGlEQUFDLFVBQUQ7RUFBUSxNQUFLO0VBQVMsV0FBVTtFQUFTO0VBQWtCLGNBQVksNEJBQUUsY0FBYztFQUFHLE9BQU8sNEJBQUUsY0FBYztFQUFHLFNBQVM7WUFBN0gsQ0FDTCxvREFBQyw4QkFBRCxFQUFXLEdBQUs7Ozs7WUFDaEIsaURBQUMsUUFBRDtHQUFNLFdBQVU7R0FBVyxlQUFZO2FBQU8sb0RBQUMsZ0NBQUQsRUFBTSxNQUFLLE9BQVE7Ozs7O0VBQU87Ozs7VUFDbEU7Ozs7OztBQUNWIiwibmFtZXMiOltdLCJpZ25vcmVMaXN0IjpbXSwic291cmNlcyI6WyJXb3Jrb3V0VGh1bWIuanN4Il0sInNvdXJjZXNDb250ZW50IjpbImltcG9ydCB7IGlzQ3VzdG9tRXggfSBmcm9tICcuLi8uLi9leGVyY2lzZXMvbGliL2V4ZXJjaXNlcy5qcydcclxuaW1wb3J0IHsgbWVkaWFPZiwgY2xlYW5VcmwgfSBmcm9tICcuLi9saWIvbWVkaWEtcmVmcy5qcydcclxuaW1wb3J0IHsgdCB9IGZyb20gJ0BzaGFyZWQvbGliL2kxOG4vaTE4bi5qcydcclxuaW1wb3J0IHsgVGh1bWIgfSBmcm9tICcuL01lZGlhLmpzeCdcclxuaW1wb3J0IEljb24gZnJvbSAnQHNoYXJlZC91aS9JY29uLmpzeCdcclxuXHJcbi8vIFdoZXRoZXIgYW4gZXhlcmNpc2UgaGFzIGFueXRoaW5nIGZvciB0aGUgd29ya291dCdzIG1lZGlhIHNsb3QgdG8gc2hvdzogYSBjYXRhbG9ndWUgaW1hZ2Ugb3IgYW5pbWF0aW9uLFxyXG4vLyBmb3IgYSBidWlsdC1pbiwgaXRzIG93biBwaG90bywgdmlkZW8gb3IgbGluayBmb3IgYSBjdXN0b20gb25lIChDdXN0b21NZWRpYS5qc3gpLlxyXG5leHBvcnQgY29uc3QgaGFzV29ya291dE1lZGlhID0gZXggPT4gISFleCAmJiAhIShleC5naWYgfHwgZXguaW1nIHx8IChpc0N1c3RvbUV4KGV4KSAmJiAobWVkaWFPZihleCkgfHwgY2xlYW5VcmwoZXgudXJsKSkpKVxyXG5cclxuLy8gVGhlIHNtYWxsIHBpY3R1cmUgbmV4dCB0byB0aGUgZXhlcmNpc2UgbmFtZSB3aGVuIGFuaW1hdGlvbnMgYXJlIHNldCB0byBTbWFsbCAodjEuMy4xMSk6IHRoZVxyXG4vLyBzZXRzIGdldCB0aGUgc2NyZWVuLiBBIHRhcCBvcGVucyB0aGUgZXhlcmNpc2UncyBvd24gZGV0YWlsIHNoZWV0IOKAlCB0aGUgc2FtZSBcIkhvdyB0byBkbyBpdFwiIHRoZVxyXG4vLyDii68gbWVudSBvZmZlcnMg4oCUIHNvIHRoZSBwaWN0dXJlIGlzIGEgd2F5IGludG8gdGhlIG1vdmVtZW50LCBub3QgYSBzZWNvbmQgY29udHJvbCBmb3IgdGhlXHJcbi8vIGFuaW1hdGlvbi1zaXplIHNldHRpbmcgKHdoaWNoIHRoZSBzaGVldCBhbmQgU2V0dGluZ3MgYm90aCBzdGlsbCBjYXJyeSkuXHJcbmV4cG9ydCBkZWZhdWx0IGZ1bmN0aW9uIFdvcmtvdXRUaHVtYih7IGV4LCBvbk9wZW4gfSkge1xyXG4gIC8vIGRhdGEtc3dpcGUtaWdub3JlOiBhIHRodW1iIGlzIGEgcHJlY2lzZSB0YXJnZXQsIGFuZCBhIHRhcCB0aGF0IGRyaWZ0cyBhIGZldyBwaXhlbHMgc2lkZXdheXNcclxuICAvLyB3b3VsZCBvdGhlcndpc2Ugc3RhcnQgYSBjYXJkIHN3aXBlIGFuZCBnZXQgaXRzIGNsaWNrIHN3YWxsb3dlZCwgc28gdGhlIHBpY3R1cmUgd291bGQgYW5zd2VyXHJcbiAgLy8gbm90aGluZyBhdCBhbGwuIFRoZSBjYXJkIGlzIHN0aWxsIHN3aXBlYWJsZSBmcm9tIGV2ZXJ5IG90aGVyIHBhcnQgb2YgaXQuXHJcbiAgcmV0dXJuIDxidXR0b24gdHlwZT1cImJ1dHRvblwiIGNsYXNzTmFtZT1cInd0aHVtYlwiIGRhdGEtc3dpcGUtaWdub3JlIGFyaWEtbGFiZWw9e3QoJ0hvdyB0byBkbyBpdCcpfSB0aXRsZT17dCgnSG93IHRvIGRvIGl0Jyl9IG9uQ2xpY2s9e29uT3Blbn0+XHJcbiAgICA8VGh1bWIgZXg9e2V4fSAvPlxyXG4gICAgPHNwYW4gY2xhc3NOYW1lPVwid3RodW1iLXhcIiBhcmlhLWhpZGRlbj1cInRydWVcIj48SWNvbiBuYW1lPVwiaW5mb1wiIC8+PC9zcGFuPlxyXG4gIDwvYnV0dG9uPlxyXG59XHJcbiJdLCJmaWxlIjoiL3NyYy9kb21haW5zL21lZGlhL2NvbXBvbmVudHMvV29ya291dFRodW1iLmpzeCJ9
+
+//# vitestCache=W3siZmlsZSI6IjEiLCJpZCI6IjEiLCJ1cmwiOiIyIiwiaW1wb3J0ZWRVcmxzIjoiMyIsIm1hcHBpbmdzIjpmYWxzZX0sIkQ6L2NvZGUvbmV3LXNwb3J0IDIvZnJvbnRlbmQvc3JjL2RvbWFpbnMvbWVkaWEvY29tcG9uZW50cy9Xb3Jrb3V0VGh1bWIuanN4IiwiL3NyYy9kb21haW5zL21lZGlhL2NvbXBvbmVudHMvV29ya291dFRodW1iLmpzeCIsW11d

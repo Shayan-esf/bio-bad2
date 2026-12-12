@@ -1,0 +1,24 @@
+__vite_ssr_exportName__("DEMO", () => { try { return DEMO } catch {} });
+__vite_ssr_exportName__("DEMO_SEEDED", () => { try { return DEMO_SEEDED } catch {} });
+__vite_ssr_exportName__("REPO", () => { try { return REPO } catch {} });
+__vite_ssr_import_meta__.env = {"BASE_URL": "/", "DEV": true, "MODE": "test", "PROD": false, "SSR": false};// Demo build (VITE_DEMO=1) — what runs on the GitHub Pages deployment.
+//
+// Pages can only serve static files, so there is no API: passkey sign-in, per-profile sync
+// and the admin dashboard all need the Node backend and are simply not part of a demo build.
+// The app therefore stays in guest mode (everything in localStorage) and boots with a seeded
+// example history (demoSeed.js), so the charts, heatmap, streaks and "last time you lifted…"
+// pre-fills have something to show instead of an empty shell.
+//
+// Only these three constants are shared with normal builds: Vite replaces VITE_DEMO at build
+// time, so the demo-only UI folds away and the seed generator — imported dynamically — never
+// lands in a self-hosted bundle.
+const DEMO = Object.assign(
+	/* istanbul ignore next */
+	globalThis.__vitest_worker__?.metaEnv ?? __vite_ssr_import_meta__.env
+).VITE_DEMO === "1";
+const DEMO_SEEDED = "gym_demo_seeded_v1";
+const REPO = "https://gitlab.com/DuarteSantos8/opengym";
+//# sourceMappingSource=vite-generated
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJtYXBwaW5ncyI6IkFBQUEsQ0FBQTs7Ozs7Ozs7Ozs7Ozs7QUFXTyxNQUFNLE9BQU87O0NBQUE7QUFBQSxDQUFlLENBQUMsY0FBYztBQUMzQyxNQUFNLGNBQWM7QUFDcEIsTUFBTSxPQUFPIiwibmFtZXMiOltdLCJpZ25vcmVMaXN0IjpbXSwic291cmNlcyI6WyJkZW1vLmpzIl0sInNvdXJjZXNDb250ZW50IjpbIi8vIERlbW8gYnVpbGQgKFZJVEVfREVNTz0xKSDigJQgd2hhdCBydW5zIG9uIHRoZSBHaXRIdWIgUGFnZXMgZGVwbG95bWVudC5cclxuLy9cclxuLy8gUGFnZXMgY2FuIG9ubHkgc2VydmUgc3RhdGljIGZpbGVzLCBzbyB0aGVyZSBpcyBubyBBUEk6IHBhc3NrZXkgc2lnbi1pbiwgcGVyLXByb2ZpbGUgc3luY1xyXG4vLyBhbmQgdGhlIGFkbWluIGRhc2hib2FyZCBhbGwgbmVlZCB0aGUgTm9kZSBiYWNrZW5kIGFuZCBhcmUgc2ltcGx5IG5vdCBwYXJ0IG9mIGEgZGVtbyBidWlsZC5cclxuLy8gVGhlIGFwcCB0aGVyZWZvcmUgc3RheXMgaW4gZ3Vlc3QgbW9kZSAoZXZlcnl0aGluZyBpbiBsb2NhbFN0b3JhZ2UpIGFuZCBib290cyB3aXRoIGEgc2VlZGVkXHJcbi8vIGV4YW1wbGUgaGlzdG9yeSAoZGVtb1NlZWQuanMpLCBzbyB0aGUgY2hhcnRzLCBoZWF0bWFwLCBzdHJlYWtzIGFuZCBcImxhc3QgdGltZSB5b3UgbGlmdGVk4oCmXCJcclxuLy8gcHJlLWZpbGxzIGhhdmUgc29tZXRoaW5nIHRvIHNob3cgaW5zdGVhZCBvZiBhbiBlbXB0eSBzaGVsbC5cclxuLy9cclxuLy8gT25seSB0aGVzZSB0aHJlZSBjb25zdGFudHMgYXJlIHNoYXJlZCB3aXRoIG5vcm1hbCBidWlsZHM6IFZpdGUgcmVwbGFjZXMgVklURV9ERU1PIGF0IGJ1aWxkXHJcbi8vIHRpbWUsIHNvIHRoZSBkZW1vLW9ubHkgVUkgZm9sZHMgYXdheSBhbmQgdGhlIHNlZWQgZ2VuZXJhdG9yIOKAlCBpbXBvcnRlZCBkeW5hbWljYWxseSDigJQgbmV2ZXJcclxuLy8gbGFuZHMgaW4gYSBzZWxmLWhvc3RlZCBidW5kbGUuXHJcbmV4cG9ydCBjb25zdCBERU1PID0gaW1wb3J0Lm1ldGEuZW52LlZJVEVfREVNTyA9PT0gJzEnXHJcbmV4cG9ydCBjb25zdCBERU1PX1NFRURFRCA9ICdneW1fZGVtb19zZWVkZWRfdjEnXHJcbmV4cG9ydCBjb25zdCBSRVBPID0gJ2h0dHBzOi8vZ2l0bGFiLmNvbS9EdWFydGVTYW50b3M4L29wZW5neW0nXHJcbiJdLCJmaWxlIjoiL3NyYy9hcHAvbGliL2RlbW8uanMifQ==
+
+//# vitestCache=W3siZmlsZSI6IjEiLCJpZCI6IjEiLCJ1cmwiOiIyIiwiaW1wb3J0ZWRVcmxzIjoiMyIsIm1hcHBpbmdzIjpmYWxzZX0sIkQ6L2NvZGUvbmV3LXNwb3J0IDIvZnJvbnRlbmQvc3JjL2FwcC9saWIvZGVtby5qcyIsIi9zcmMvYXBwL2xpYi9kZW1vLmpzIixbXV0=

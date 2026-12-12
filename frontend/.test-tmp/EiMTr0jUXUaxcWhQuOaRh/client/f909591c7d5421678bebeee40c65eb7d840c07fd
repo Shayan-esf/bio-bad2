@@ -1,0 +1,47 @@
+__vite_ssr_exportName__("KMH_PER_MPH", () => { try { return KMH_PER_MPH } catch {} });
+__vite_ssr_exportName__("speedUnitOf", () => { try { return speedUnitOf } catch {} });
+__vite_ssr_exportName__("speedLabel", () => { try { return speedLabel } catch {} });
+__vite_ssr_exportName__("toSpeed", () => { try { return toSpeed } catch {} });
+__vite_ssr_exportName__("fromSpeed", () => { try { return fromSpeed } catch {} });
+__vite_ssr_exportName__("fmtSpeed", () => { try { return fmtSpeed } catch {} });
+const __vite_ssr_import_0__ = await __vite_ssr_import__("/src/shared/lib/i18n/format.js", {"importedNames":["fmtNum"]});
+// Cardio speed in km/h or mph (Discord "miles per hour").
+//
+// Speed is stored in km/h, always: in a routine, in a logged set, in a shared plan file and in
+// what the Coach and the MCP bridge read. Only what is shown and what is typed follow the
+// profile's speed unit. Switching the unit therefore rewrites nothing, two devices on different
+// settings never disagree about a number, and a plan shared between a km/h and an mph profile
+// needs no conversion. The weight unit works the other way round (lib/progression/units.js walks every
+// stored weight), because a load has to land on plates in the unit you load; a speed does not.
+
+// Exact: the international mile is 1609.344 m.
+const KMH_PER_MPH = 1.609344;
+/**
+* The unit speeds are shown in: 'kmh' or 'mph'. Until the profile chooses one (Settings →
+* General) it follows the weight unit — a profile in pounds reads mph — so imperial users get
+* miles without looking for a setting, and a kg lifter on an mph treadmill can still pick it.
+*/
+const speedUnitOf = (S) => S?.speedUnit === "mph" || S?.speedUnit === "kmh" ? S.speedUnit : S?.unit === "lb" ? "mph" : "kmh";
+/** The unit's short label, as the numbers carry it: "km/h" or "mph". */
+const speedLabel = (unit) => unit === "mph" ? "mph" : "km/h";
+/*
+* km/h to the unit on screen and back. In km/h both are the identity, so a profile that never
+* chose mph sees and stores exactly what it always did. In mph the stored km/h is kept to
+* hundredths: that is fine enough that any speed typed in mph with up to two decimals reads
+* back as typed (the stored value is at most 0.005 km/h, 0.0031 mph, off, and the display
+* rounds to hundredths), and it keeps a typed "6" from being stored as 9.656064.
+*/
+function toSpeed(kmh, unit) {
+	if (unit !== "mph" || kmh == null || kmh === "" || !Number.isFinite(Number(kmh))) return kmh;
+	return Math.round(Number(kmh) / KMH_PER_MPH * 100) / 100;
+};
+function fromSpeed(value, unit) {
+	if (unit !== "mph" || value == null || value === "" || !Number.isFinite(Number(value))) return value;
+	return Math.round(Number(value) * KMH_PER_MPH * 100) / 100;
+};
+/** "8 km/h" or "5 mph" — a stored km/h speed, shown in `unit`. */
+const fmtSpeed = (kmh, unit) => `${(0,__vite_ssr_import_0__.fmtNum)(toSpeed(Number(kmh) || 0, unit))} ${speedLabel(unit)}`;
+//# sourceMappingSource=vite-generated
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJtYXBwaW5ncyI6IkFBQUEsQ0FBQTs7Ozs7O0FBUUE7Ozs7Ozs7Ozs7O0FBR08sTUFBTSxjQUFjOzs7Ozs7QUFPcEIsTUFBTSxlQUFjLE1BQU0sR0FBRyxjQUFjLFNBQVMsR0FBRyxjQUFjLFFBQVEsRUFBRSxZQUFZLEdBQUcsU0FBUyxPQUFPLFFBQVE7O0FBR3RILE1BQU0sY0FBYSxTQUFTLFNBQVMsUUFBUSxRQUFROzs7Ozs7OztBQVNyRCxTQUFTLFFBQVEsS0FBSyxNQUFNO0NBQ2pDLElBQUksU0FBUyxTQUFTLE9BQU8sUUFBUSxRQUFRLE1BQU0sQ0FBQyxPQUFPLFNBQVMsT0FBTyxHQUFHLENBQUMsR0FBRyxPQUFPO0NBQ3pGLE9BQU8sS0FBSyxNQUFNLE9BQU8sR0FBRyxJQUFJLGNBQWMsR0FBRyxJQUFJO0FBQ3ZEO0FBQ08sU0FBUyxVQUFVLE9BQU8sTUFBTTtDQUNyQyxJQUFJLFNBQVMsU0FBUyxTQUFTLFFBQVEsVUFBVSxNQUFNLENBQUMsT0FBTyxTQUFTLE9BQU8sS0FBSyxDQUFDLEdBQUcsT0FBTztDQUMvRixPQUFPLEtBQUssTUFBTSxPQUFPLEtBQUssSUFBSSxjQUFjLEdBQUcsSUFBSTtBQUN6RDs7QUFHTyxNQUFNLFlBQVksS0FBSyxTQUFTLEdBQUcsaUNBQU8sUUFBUSxPQUFPLEdBQUcsS0FBSyxHQUFHLElBQUksQ0FBQyxFQUFFLEdBQUcsV0FBVyxJQUFJIiwibmFtZXMiOltdLCJpZ25vcmVMaXN0IjpbXSwic291cmNlcyI6WyJzcGVlZC5qcyJdLCJzb3VyY2VzQ29udGVudCI6WyIvLyBDYXJkaW8gc3BlZWQgaW4ga20vaCBvciBtcGggKERpc2NvcmQgXCJtaWxlcyBwZXIgaG91clwiKS5cclxuLy9cclxuLy8gU3BlZWQgaXMgc3RvcmVkIGluIGttL2gsIGFsd2F5czogaW4gYSByb3V0aW5lLCBpbiBhIGxvZ2dlZCBzZXQsIGluIGEgc2hhcmVkIHBsYW4gZmlsZSBhbmQgaW5cclxuLy8gd2hhdCB0aGUgQ29hY2ggYW5kIHRoZSBNQ1AgYnJpZGdlIHJlYWQuIE9ubHkgd2hhdCBpcyBzaG93biBhbmQgd2hhdCBpcyB0eXBlZCBmb2xsb3cgdGhlXHJcbi8vIHByb2ZpbGUncyBzcGVlZCB1bml0LiBTd2l0Y2hpbmcgdGhlIHVuaXQgdGhlcmVmb3JlIHJld3JpdGVzIG5vdGhpbmcsIHR3byBkZXZpY2VzIG9uIGRpZmZlcmVudFxyXG4vLyBzZXR0aW5ncyBuZXZlciBkaXNhZ3JlZSBhYm91dCBhIG51bWJlciwgYW5kIGEgcGxhbiBzaGFyZWQgYmV0d2VlbiBhIGttL2ggYW5kIGFuIG1waCBwcm9maWxlXHJcbi8vIG5lZWRzIG5vIGNvbnZlcnNpb24uIFRoZSB3ZWlnaHQgdW5pdCB3b3JrcyB0aGUgb3RoZXIgd2F5IHJvdW5kIChsaWIvcHJvZ3Jlc3Npb24vdW5pdHMuanMgd2Fsa3MgZXZlcnlcclxuLy8gc3RvcmVkIHdlaWdodCksIGJlY2F1c2UgYSBsb2FkIGhhcyB0byBsYW5kIG9uIHBsYXRlcyBpbiB0aGUgdW5pdCB5b3UgbG9hZDsgYSBzcGVlZCBkb2VzIG5vdC5cclxuaW1wb3J0IHsgZm10TnVtIH0gZnJvbSAnQHNoYXJlZC9saWIvaTE4bi9mb3JtYXQuanMnXHJcblxyXG4vLyBFeGFjdDogdGhlIGludGVybmF0aW9uYWwgbWlsZSBpcyAxNjA5LjM0NCBtLlxyXG5leHBvcnQgY29uc3QgS01IX1BFUl9NUEggPSAxLjYwOTM0NFxyXG5cclxuLyoqXHJcbiAqIFRoZSB1bml0IHNwZWVkcyBhcmUgc2hvd24gaW46ICdrbWgnIG9yICdtcGgnLiBVbnRpbCB0aGUgcHJvZmlsZSBjaG9vc2VzIG9uZSAoU2V0dGluZ3Mg4oaSXHJcbiAqIEdlbmVyYWwpIGl0IGZvbGxvd3MgdGhlIHdlaWdodCB1bml0IOKAlCBhIHByb2ZpbGUgaW4gcG91bmRzIHJlYWRzIG1waCDigJQgc28gaW1wZXJpYWwgdXNlcnMgZ2V0XHJcbiAqIG1pbGVzIHdpdGhvdXQgbG9va2luZyBmb3IgYSBzZXR0aW5nLCBhbmQgYSBrZyBsaWZ0ZXIgb24gYW4gbXBoIHRyZWFkbWlsbCBjYW4gc3RpbGwgcGljayBpdC5cclxuICovXHJcbmV4cG9ydCBjb25zdCBzcGVlZFVuaXRPZiA9IFMgPT4gKFM/LnNwZWVkVW5pdCA9PT0gJ21waCcgfHwgUz8uc3BlZWRVbml0ID09PSAna21oJyA/IFMuc3BlZWRVbml0IDogUz8udW5pdCA9PT0gJ2xiJyA/ICdtcGgnIDogJ2ttaCcpXHJcblxyXG4vKiogVGhlIHVuaXQncyBzaG9ydCBsYWJlbCwgYXMgdGhlIG51bWJlcnMgY2FycnkgaXQ6IFwia20vaFwiIG9yIFwibXBoXCIuICovXHJcbmV4cG9ydCBjb25zdCBzcGVlZExhYmVsID0gdW5pdCA9PiAodW5pdCA9PT0gJ21waCcgPyAnbXBoJyA6ICdrbS9oJylcclxuXHJcbi8qXHJcbiAqIGttL2ggdG8gdGhlIHVuaXQgb24gc2NyZWVuIGFuZCBiYWNrLiBJbiBrbS9oIGJvdGggYXJlIHRoZSBpZGVudGl0eSwgc28gYSBwcm9maWxlIHRoYXQgbmV2ZXJcclxuICogY2hvc2UgbXBoIHNlZXMgYW5kIHN0b3JlcyBleGFjdGx5IHdoYXQgaXQgYWx3YXlzIGRpZC4gSW4gbXBoIHRoZSBzdG9yZWQga20vaCBpcyBrZXB0IHRvXHJcbiAqIGh1bmRyZWR0aHM6IHRoYXQgaXMgZmluZSBlbm91Z2ggdGhhdCBhbnkgc3BlZWQgdHlwZWQgaW4gbXBoIHdpdGggdXAgdG8gdHdvIGRlY2ltYWxzIHJlYWRzXHJcbiAqIGJhY2sgYXMgdHlwZWQgKHRoZSBzdG9yZWQgdmFsdWUgaXMgYXQgbW9zdCAwLjAwNSBrbS9oLCAwLjAwMzEgbXBoLCBvZmYsIGFuZCB0aGUgZGlzcGxheVxyXG4gKiByb3VuZHMgdG8gaHVuZHJlZHRocyksIGFuZCBpdCBrZWVwcyBhIHR5cGVkIFwiNlwiIGZyb20gYmVpbmcgc3RvcmVkIGFzIDkuNjU2MDY0LlxyXG4gKi9cclxuZXhwb3J0IGZ1bmN0aW9uIHRvU3BlZWQoa21oLCB1bml0KSB7XHJcbiAgaWYgKHVuaXQgIT09ICdtcGgnIHx8IGttaCA9PSBudWxsIHx8IGttaCA9PT0gJycgfHwgIU51bWJlci5pc0Zpbml0ZShOdW1iZXIoa21oKSkpIHJldHVybiBrbWhcclxuICByZXR1cm4gTWF0aC5yb3VuZChOdW1iZXIoa21oKSAvIEtNSF9QRVJfTVBIICogMTAwKSAvIDEwMFxyXG59XHJcbmV4cG9ydCBmdW5jdGlvbiBmcm9tU3BlZWQodmFsdWUsIHVuaXQpIHtcclxuICBpZiAodW5pdCAhPT0gJ21waCcgfHwgdmFsdWUgPT0gbnVsbCB8fCB2YWx1ZSA9PT0gJycgfHwgIU51bWJlci5pc0Zpbml0ZShOdW1iZXIodmFsdWUpKSkgcmV0dXJuIHZhbHVlXHJcbiAgcmV0dXJuIE1hdGgucm91bmQoTnVtYmVyKHZhbHVlKSAqIEtNSF9QRVJfTVBIICogMTAwKSAvIDEwMFxyXG59XHJcblxyXG4vKiogXCI4IGttL2hcIiBvciBcIjUgbXBoXCIg4oCUIGEgc3RvcmVkIGttL2ggc3BlZWQsIHNob3duIGluIGB1bml0YC4gKi9cclxuZXhwb3J0IGNvbnN0IGZtdFNwZWVkID0gKGttaCwgdW5pdCkgPT4gYCR7Zm10TnVtKHRvU3BlZWQoTnVtYmVyKGttaCkgfHwgMCwgdW5pdCkpfSAke3NwZWVkTGFiZWwodW5pdCl9YFxyXG4iXSwiZmlsZSI6Ii9zcmMvZG9tYWlucy93b3Jrb3V0L2xpYi9wcm9ncmVzc2lvbi9zcGVlZC5qcyJ9
+
+//# vitestCache=W3siZmlsZSI6IjEiLCJpZCI6IjEiLCJ1cmwiOiIyIiwiaW1wb3J0ZWRVcmxzIjoiMyIsIm1hcHBpbmdzIjpmYWxzZX0sIkQ6L2NvZGUvbmV3LXNwb3J0IDIvZnJvbnRlbmQvc3JjL2RvbWFpbnMvd29ya291dC9saWIvcHJvZ3Jlc3Npb24vc3BlZWQuanMiLCIvc3JjL2RvbWFpbnMvd29ya291dC9saWIvcHJvZ3Jlc3Npb24vc3BlZWQuanMiLFtdXQ==

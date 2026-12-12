@@ -1,0 +1,61 @@
+__vite_ssr_exportName__("WorkoutNoteCard", () => { try { return WorkoutNoteCard } catch {} });
+const __vite_ssr_import_0__ = await __vite_ssr_import__("/src/shared/ui/Icon.jsx", {"importedNames":["default"]});
+const __vite_ssr_import_1__ = await __vite_ssr_import__("/src/domains/workout/lib/history/history.js", {"importedNames":["NOTE_MAX"]});
+const __vite_ssr_import_2__ = await __vite_ssr_import__("/src/shared/lib/i18n/i18n.js", {"importedNames":["t"]});
+const __vite_ssr_import_3__ = await __vite_ssr_import__("/node_modules/react/jsx-dev-runtime.js", {"importedNames":["jsxDEV"]});
+
+
+
+var _jsxFileName = "D:/code/new-sport 2/frontend/src/domains/workout/sheets/detail/WorkoutNoteCard.jsx";
+
+/* The note box appears on both the summary and the exercises tab; it is the same controlled
+textarea backed by useWorkoutDetailNote, so the two stay in step. */
+function WorkoutNoteCard({ noteRef, note, setNote, onNoteFocus, saveNote }) {
+	return /* @__PURE__ */ (0,__vite_ssr_import_3__.jsxDEV)("div", {
+		className: "wd-note-card",
+		children: [/* @__PURE__ */ (0,__vite_ssr_import_3__.jsxDEV)("div", {
+			className: "wd-note-card-hdr",
+			children: [/* @__PURE__ */ (0,__vite_ssr_import_3__.jsxDEV)((0,__vite_ssr_import_0__.default), {
+				name: "note",
+				style: {
+					fontSize: 15,
+					color: "var(--brand-blue)"
+				}
+			}, void 0, false, {
+				fileName: _jsxFileName,
+				lineNumber: 11,
+				columnNumber: 9
+			}, this), /* @__PURE__ */ (0,__vite_ssr_import_3__.jsxDEV)("span", { children: (0,__vite_ssr_import_2__.t)("Session note") }, void 0, false, {
+				fileName: _jsxFileName,
+				lineNumber: 12,
+				columnNumber: 9
+			}, this)]
+		}, void 0, true, {
+			fileName: _jsxFileName,
+			lineNumber: 10,
+			columnNumber: 7
+		}, this), /* @__PURE__ */ (0,__vite_ssr_import_3__.jsxDEV)("textarea", {
+			ref: noteRef,
+			className: "input",
+			rows: 2,
+			maxLength: __vite_ssr_import_1__.NOTE_MAX,
+			value: note,
+			placeholder: (0,__vite_ssr_import_2__.t)("How the session went as a whole."),
+			onFocus: onNoteFocus,
+			onChange: (e) => setNote(e.target.value),
+			onBlur: saveNote
+		}, void 0, false, {
+			fileName: _jsxFileName,
+			lineNumber: 14,
+			columnNumber: 7
+		}, this)]
+	}, void 0, true, {
+		fileName: _jsxFileName,
+		lineNumber: 9,
+		columnNumber: 5
+	}, this);
+}
+//# sourceMappingSource=vite-generated
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJtYXBwaW5ncyI6IkFBQUEsQ0FBQTtBQUFBO0FBQ0E7QUFDQTs7Ozs7Ozs7O0FBSU8sU0FBUyxnQkFBZ0IsRUFBRSxTQUFTLE1BQU0sU0FBUyxhQUFhLFlBQVk7Q0FDakYsT0FDRSxpREFBQyxPQUFEO0VBQUssV0FBVTtZQUFmLENBQ0UsaURBQUMsT0FBRDtHQUFLLFdBQVU7YUFBZixDQUNFLG9EQUFDLGdDQUFEO0lBQU0sTUFBSztJQUFPLE9BQU87S0FBRSxVQUFVO0tBQUksT0FBTztJQUFvQjtHQUFJOzs7O2FBQ3hFLGlEQUFDLFFBQUQsWUFBTyw0QkFBRSxjQUFjLEVBQVE7Ozs7V0FDNUI7Ozs7O1lBQ0wsaURBQUMsWUFBRDtHQUFVLEtBQUs7R0FBUyxXQUFVO0dBQVEsTUFBTTtHQUFHLFdBQVc7R0FBVSxPQUFPO0dBQzdFLGFBQWEsNEJBQUUsa0NBQWtDO0dBQ2pELFNBQVM7R0FBYSxXQUFVLE1BQUssUUFBUSxFQUFFLE9BQU8sS0FBSztHQUFHLFFBQVE7RUFBVzs7OztVQUNoRjs7Ozs7O0FBRVQiLCJuYW1lcyI6W10sImlnbm9yZUxpc3QiOltdLCJzb3VyY2VzIjpbIldvcmtvdXROb3RlQ2FyZC5qc3giXSwic291cmNlc0NvbnRlbnQiOlsiaW1wb3J0IEljb24gZnJvbSAnQHNoYXJlZC91aS9JY29uLmpzeCdcbmltcG9ydCB7IE5PVEVfTUFYIH0gZnJvbSAnQGRvbWFpbnMvd29ya291dC9saWIvaGlzdG9yeS9oaXN0b3J5LmpzJ1xuaW1wb3J0IHsgdCB9IGZyb20gJ0BzaGFyZWQvbGliL2kxOG4vaTE4bi5qcydcblxuLyogVGhlIG5vdGUgYm94IGFwcGVhcnMgb24gYm90aCB0aGUgc3VtbWFyeSBhbmQgdGhlIGV4ZXJjaXNlcyB0YWI7IGl0IGlzIHRoZSBzYW1lIGNvbnRyb2xsZWRcbiAgIHRleHRhcmVhIGJhY2tlZCBieSB1c2VXb3Jrb3V0RGV0YWlsTm90ZSwgc28gdGhlIHR3byBzdGF5IGluIHN0ZXAuICovXG5leHBvcnQgZnVuY3Rpb24gV29ya291dE5vdGVDYXJkKHsgbm90ZVJlZiwgbm90ZSwgc2V0Tm90ZSwgb25Ob3RlRm9jdXMsIHNhdmVOb3RlIH0pIHtcbiAgcmV0dXJuIChcbiAgICA8ZGl2IGNsYXNzTmFtZT1cIndkLW5vdGUtY2FyZFwiPlxuICAgICAgPGRpdiBjbGFzc05hbWU9XCJ3ZC1ub3RlLWNhcmQtaGRyXCI+XG4gICAgICAgIDxJY29uIG5hbWU9XCJub3RlXCIgc3R5bGU9e3sgZm9udFNpemU6IDE1LCBjb2xvcjogJ3ZhcigtLWJyYW5kLWJsdWUpJyB9fSAvPlxuICAgICAgICA8c3Bhbj57dCgnU2Vzc2lvbiBub3RlJyl9PC9zcGFuPlxuICAgICAgPC9kaXY+XG4gICAgICA8dGV4dGFyZWEgcmVmPXtub3RlUmVmfSBjbGFzc05hbWU9XCJpbnB1dFwiIHJvd3M9ezJ9IG1heExlbmd0aD17Tk9URV9NQVh9IHZhbHVlPXtub3RlfVxuICAgICAgICBwbGFjZWhvbGRlcj17dCgnSG93IHRoZSBzZXNzaW9uIHdlbnQgYXMgYSB3aG9sZS4nKX1cbiAgICAgICAgb25Gb2N1cz17b25Ob3RlRm9jdXN9IG9uQ2hhbmdlPXtlID0+IHNldE5vdGUoZS50YXJnZXQudmFsdWUpfSBvbkJsdXI9e3NhdmVOb3RlfSAvPlxuICAgIDwvZGl2PlxuICApXG59XG4iXSwiZmlsZSI6Ii9zcmMvZG9tYWlucy93b3Jrb3V0L3NoZWV0cy9kZXRhaWwvV29ya291dE5vdGVDYXJkLmpzeCJ9
+
+//# vitestCache=W3siZmlsZSI6IjEiLCJpZCI6IjEiLCJ1cmwiOiIyIiwiaW1wb3J0ZWRVcmxzIjoiMyIsIm1hcHBpbmdzIjpmYWxzZX0sIkQ6L2NvZGUvbmV3LXNwb3J0IDIvZnJvbnRlbmQvc3JjL2RvbWFpbnMvd29ya291dC9zaGVldHMvZGV0YWlsL1dvcmtvdXROb3RlQ2FyZC5qc3giLCIvc3JjL2RvbWFpbnMvd29ya291dC9zaGVldHMvZGV0YWlsL1dvcmtvdXROb3RlQ2FyZC5qc3giLFtdXQ==

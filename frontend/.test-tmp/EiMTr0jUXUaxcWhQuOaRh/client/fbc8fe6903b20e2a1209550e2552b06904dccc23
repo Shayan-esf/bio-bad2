@@ -1,0 +1,243 @@
+__vite_ssr_exportName__("scheduleModeOf", () => { try { return scheduleModeOf } catch {} });
+__vite_ssr_exportName__("queueRecovery", () => { try { return queueRecovery } catch {} });
+__vite_ssr_exportName__("rotationIds", () => { try { return rotationIds } catch {} });
+__vite_ssr_exportName__("startPass", () => { try { return startPass } catch {} });
+__vite_ssr_exportName__("saveRotation", () => { try { return saveRotation } catch {} });
+__vite_ssr_exportName__("stopPass", () => { try { return stopPass } catch {} });
+__vite_ssr_exportName__("chooseRotation", () => { try { return chooseRotation } catch {} });
+__vite_ssr_exportName__("chooseFixedWeek", () => { try { return chooseFixedWeek } catch {} });
+__vite_ssr_exportName__("startNewPass", () => { try { return startNewPass } catch {} });
+__vite_ssr_exportName__("refillAfter", () => { try { return refillAfter } catch {} });
+__vite_ssr_exportName__("refillIfComplete", () => { try { return refillIfComplete } catch {} });
+const __vite_ssr_import_0__ = await __vite_ssr_import__("/src/shared/lib/i18n/format.js", {"importedNames":["isoOf","todayISO","uid"]});
+const __vite_ssr_import_1__ = await __vite_ssr_import__("/src/domains/sync/lib/queue.js", {"importedNames":["queueOf","queueView"]});
+// Rotation — the in-app half of the queue (lib/sync/queue.js).
+//
+//   S.rotation = null | { id: string, sequence: string[], label: string }
+//
+// `S.rotation` is a DEFINITION, never a live queue: what the calendar, the reminders and the MCP
+// resolve is always `S.queue`. `scheduleModeOf` is Home/Plan's own display choice: a live queue
+// always wins regardless of `S.scheduleMode` (an external writer never has to know the flag
+// exists), and the flag itself exists only to hold Rotation selected — weekday grid hidden, both
+// screens showing the rotation editor — from the moment it is chosen through to the first
+// routine being added, since there is no queue yet at that point to derive anything from.
+//
+// OWNERSHIP — `S.queue.rotationId === S.rotation.id` marks a pass this app manages: only such a
+// pass refills itself when it completes. A planner's queue omits `rotationId`, so it completes
+// and waits for its writer; saving it from Plan's editor adopts it (stamps the id) and opts it
+// into refill from that point on. The token also stops a stale saved rotation from reclaiming
+// somebody else's queue that happens to hold the same routine ids.
+//
+// THE ONE-DAY BOUNDARY — a new pass created by a completion starts the day AFTER the workout
+// that closed the old one. The done rule (queue.js) credits a workout dated on or after
+// `startsOn` whose name matches the routine even when its `start` predates `since` — the
+// fallback for an early or unreliable clock. Without the boundary the session that finished the
+// old pass would immediately tick an item of the new one.
+
+
+const routineIdsOf = (w) => Array.isArray(w?.routineIds) ? w.routineIds : w?.routineId ? [w.routineId] : [];
+const dayAfter = (iso) => {
+	const d = new Date(iso + "T12:00:00");
+	d.setDate(d.getDate() + 1);
+	return (0,__vite_ssr_import_0__.isoOf)(d);
+};
+/** 'rotation' while a usable live queue exists, or once chosen with nothing built yet (S.scheduleMode). */
+const scheduleModeOf = (S) => (0,__vite_ssr_import_1__.queueOf)(S) || S?.scheduleMode === "rotation" ? "rotation" : "week";
+/** A queue payload arrived but is unusable (malformed, duplicate-only, all-deleted): Week + a fix-up in Plan. */
+const queueRecovery = (S) => S?.queue != null && !(0,__vite_ssr_import_1__.queueOf)(S);
+/** The saved sequence's routines that still exist, first occurrence of each — the ids a new pass gets. */
+const rotationIds = (S) => {
+	const seq = Array.isArray(S?.rotation?.sequence) ? S.rotation.sequence : [];
+	const routines = Array.isArray(S?.routines) ? S.routines : [];
+	return seq.filter((id, i) => seq.indexOf(id) === i && routines.some((r) => r.id === id));
+};
+const newPass = (ids, label, rotationId, startsOn, since) => ({
+	ids,
+	since,
+	startsOn,
+	label,
+	rotationId
+});
+/** Workouts that could have credited `q`'s pass: dated on/after its startsOn, matching one of its ids. */
+const creditWindow = (s, q) => (s.workouts || []).filter((w) => String(w.d || "") >= q.startsOn && routineIdsOf(w).some((id) => q.ids.includes(id)));
+/**
+* `now`, or later still when a workout already in the credit window would otherwise re-credit
+* the new pass — a backdated or future-clock finish, or one just written by the caller. The done
+* rule's first clause is `w.start >= since` with no date bound of its own, so `since` is the only
+* thing keeping an old pass's own workouts from also ticking the new one.
+*/
+const sinceAfter = (s, q, now) => Math.max(now, ...creditWindow(s, q).map((w) => (w.start ?? 0) + 1));
+/**
+* Clears dayPlan pins dated `today` or later that name one of `ids` — a pass no longer owns
+* them (dropped, replaced by a refill, or ended outright), so a leftover pin never resurfaces as
+* an "open" pin on a session that isn't this pass's any more (pinState, queue.js) or, once no
+* queue is left at all, as a plain routine override history.js was never meant to read it as.
+*/
+const sweepPins = (s, ids, today) => {
+	if (!ids.length) return;
+	Object.keys(s.dayPlan || {}).forEach((iso) => {
+		if (iso >= today && ids.includes(s.dayPlan[iso])) delete s.dayPlan[iso];
+	});
+};
+/** Settings → Rotation with a saved rotation and no queue. False when nothing valid is left to start. */
+function startPass(s, today = (0,__vite_ssr_import_0__.todayISO)(), now = Date.now()) {
+	const ids = rotationIds(s);
+	if (!ids.length) return false;
+	s.queue = newPass(ids, s.rotation.label || "", s.rotation.id, today, now);
+	return true;
+};
+/**
+* Plan's editor save: create the rotation on the first save, adopt an externally written queue,
+* or apply an ordinary edit. An edit keeps the running pass's `since`/`startsOn`, and the done
+* rule is by routine id since `since`, so progress already logged survives a reorder — and an id
+* added back after it was already trained today reads as done straight away.
+*/
+function saveRotation(s, ids, label, today = (0,__vite_ssr_import_0__.todayISO)(), now = Date.now()) {
+	if (!ids.length) return;
+	const prev = (0,__vite_ssr_import_1__.queueOf)(s);
+	s.rotation = {
+		id: s.rotation?.id ?? (0,__vite_ssr_import_0__.uid)(),
+		sequence: ids,
+		label
+	};
+	s.queue = {
+		ids,
+		since: prev?.since ?? now,
+		startsOn: prev?.startsOn ?? today,
+		label,
+		rotationId: s.rotation.id,
+		...prev?.strict === true ? { strict: true } : {}
+	};
+	// A session dropped from the rotation leaves its future pin behind otherwise — dayPlan then
+	// still resolves that date to a session the queue no longer has (pinState/queue.js).
+	sweepPins(s, (prev?.ids || []).filter((id) => !ids.includes(id)), today);
+	// An edit (e.g. removing the last session still to do) can leave the pass complete on the
+	// spot — without this it would sit idle until a workout happened to reach refillAfter. Only an
+	// edit that removed or reordered sessions of a pass that already existed: a pass this save just
+	// created or grew is complete only because its sessions were trained already, and those
+	// workouts are exactly what it should be showing as done (building the loop one routine at a
+	// time after training the first one today). The new pass follows refill semantics: it starts
+	// the day after the last workout that credited this one, so nothing already logged re-ticks it.
+	if (prev && ids.every((id) => prev.ids.includes(id)) && (0,__vite_ssr_import_1__.queueView)(s, today)?.complete) {
+		const q = (0,__vite_ssr_import_1__.queueOf)(s);
+		const last = lastCreditDay(s);
+		sweepPins(s, q.ids, today);
+		s.queue = newPass(rotationIds(s), label, s.rotation.id, last ? dayAfter(last) : today, sinceAfter(s, q, now));
+	}
+};
+/**
+* Ends the current pass without touching the saved sequence — "Use Fixed Week", or the editor
+* emptied down to nothing. Sweeps the same future pins saveRotation does, so a dropped pass never
+* resurfaces as a plain routine override (history.js) once the weekday plan is back in charge.
+*/
+function stopPass(s, today = (0,__vite_ssr_import_0__.todayISO)()) {
+	const q = (0,__vite_ssr_import_1__.queueOf)(s);
+	if (q) sweepPins(s, q.ids, today);
+	s.queue = null;
+};
+/**
+* "How you train: Rotation", the one switch Plan and Settings share. Holds Rotation selected
+* (S.scheduleMode) and starts a pass from the saved sequence when there is one to start. A
+* malformed queue is not a live pass: Plan's recovery is the honest answer there, not a new pass
+* written over data another client may still fix. Returns true when a pass started.
+*/
+function chooseRotation(s, today = (0,__vite_ssr_import_0__.todayISO)(), now = Date.now()) {
+	s.scheduleMode = "rotation";
+	if (queueRecovery(s) || !rotationIds(s).length) return false;
+	return startPass(s, today, now);
+};
+/**
+* "How you train: Fixed week". Stops this app's own pass and keeps the saved sequence for a
+* later start; the weekday plan was never touched. A planner's queue (no matching rotationId)
+* is never this app's to drop, so only the mode flag moves for it.
+*/
+function chooseFixedWeek(s, today = (0,__vite_ssr_import_0__.todayISO)()) {
+	const q = (0,__vite_ssr_import_1__.queueOf)(s);
+	const external = !!q && (!s.rotation || q.rotationId !== s.rotation.id);
+	if (!external) stopPass(s, today);
+	s.scheduleMode = "week";
+};
+/** The latest day a workout could have credited the current pass, or null. */
+const lastCreditDay = (s) => {
+	const q = (0,__vite_ssr_import_1__.queueOf)(s);
+	if (!q) return null;
+	const days = creditWindow(s, q).map((w) => w.d);
+	return days.length ? days.sort().at(-1) : null;
+};
+/**
+* Plan's "Start new pass": throw the current pass away and begin the saved sequence again, right
+* now. Today is its first day, so Home, Start and the day sheet all name its first session as
+* today's, and nothing logged before this moment counts for it (`strict`, queue.js): a session
+* done earlier today was the old pass's, even under the same routine name.
+*/
+function startNewPass(s, today = (0,__vite_ssr_import_0__.todayISO)(), now = Date.now()) {
+	if (!s.rotation) return;
+	const ids = rotationIds(s);
+	if (!ids.length) return;
+	const q = (0,__vite_ssr_import_1__.queueOf)(s);
+	if (q) sweepPins(s, q.ids, today);
+	// A live workout on one of the loop's routines, already running when the loop is started over,
+	// belongs to the new pass: otherwise `strict` + since=now means it never counts once finished.
+	// Still never earlier than the old pass's own workouts (sinceAfter's floor).
+	const a = s.active;
+	const running = a && !a.backfill && Number.isFinite(a.start) && a.start <= now && routineIdsOf(a).some((id) => ids.includes(id));
+	const since = running ? q ? sinceAfter(s, q, a.start) : a.start : q ? sinceAfter(s, q, now) : now;
+	s.queue = {
+		...newPass(ids, s.rotation.label || "", s.rotation.id, today, since),
+		strict: true
+	};
+};
+/** Is `ids` some circular ordering of `seq`? (Both already normalized, so ids are unique.) */
+const isCircular = (ids, seq) => {
+	if (!ids.length || ids.length !== seq.length) return false;
+	const i = seq.indexOf(ids[0]);
+	return i >= 0 && ids.every((id, n) => seq[(i + n) % seq.length] === id);
+};
+/** `seq` rotated to begin just after `afterId`; unchanged when the id is not in it. */
+const rotate = (seq, afterId) => {
+	const i = seq.indexOf(afterId);
+	return i < 0 ? seq : [...seq.slice(i + 1), ...seq.slice(0, i + 1)];
+};
+/**
+* Called with the state a finished workout has just been written into. Replaces a COMPLETE pass
+* this app manages with the next one and returns true; returns false — leaving `S.queue`
+* untouched — for an incomplete pass, a queue with no matching `rotationId`, or a managed pass
+* that no longer matches its rotation (the editor will resync it on the next save).
+*
+* The next pass is the rotation, rotated so it begins after the final queue id this workout
+* credited: `[A,B,C]` closed by C repeats as `[A,B,C]`, closed by B becomes `[C,A,B]`.
+*/
+function refillAfter(s, w, today = (0,__vite_ssr_import_0__.todayISO)(), now = Date.now()) {
+	const q = (0,__vite_ssr_import_1__.queueOf)(s);
+	if (!q?.rotationId || !s.rotation?.id || q.rotationId !== s.rotation.id) return false;
+	if (!(0,__vite_ssr_import_1__.queueView)(s, today)?.complete) return false;
+	const seq = rotationIds(s);
+	if (!isCircular(q.ids, seq)) return false;
+	const credited = routineIdsOf(w);
+	const last = q.ids.filter((id) => credited.includes(id)).at(-1) ?? null;
+	const bound = [w.d, lastCreditDay(s)].filter(Boolean).sort().at(-1);
+	sweepPins(s, q.ids, today);
+	// The rotation's own label only — never the closing pass's (q.label): once adopted from a
+	// planner, that would otherwise repeat its original week name ("US W1") on every pass this app
+	// generates on its own from then on.
+	s.queue = newPass(rotate(seq, last), s.rotation.label || "", s.rotation.id, dayAfter(bound), sinceAfter(s, q, now));
+	return true;
+};
+/**
+* A complete pass this app manages, refilled as the finish that completed it would have
+* (refillAfter), taking the latest workout that credited it as that finish. For a copy that
+* reached this state without a finish on this device: a sync merge that took both devices'
+* sessions of the pass, or kept the other copy's queue over this one's refill. Returns true when
+* it refilled; anything else (no managed pass, an incomplete one) is left alone.
+*/
+function refillIfComplete(s, today = (0,__vite_ssr_import_0__.todayISO)(), now = Date.now()) {
+	const q = (0,__vite_ssr_import_1__.queueOf)(s);
+	if (!q?.rotationId || !s.rotation?.id || q.rotationId !== s.rotation.id) return false;
+	if (!(0,__vite_ssr_import_1__.queueView)(s, today)?.complete) return false;
+	const last = creditWindow(s, q).sort((x, y) => x.d === y.d ? (x.start || 0) - (y.start || 0) : x.d < y.d ? -1 : 1).at(-1);
+	return last ? refillAfter(s, last, today, now) : false;
+}
+//# sourceMappingSource=vite-generated
+//# sourceMappingURL=data:application/json;base64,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QUNuQixJQUFJLENBQUMsR0FBRyxjQUFjLENBQUMsRUFBRSxVQUFVLE1BQU0sRUFBRSxlQUFlLEVBQUUsU0FBUyxJQUFJLE9BQU87Q0FDaEYsSUFBSSxDQUFDLG9DQUFVLEdBQUcsS0FBSyxDQUFDLEVBQUUsVUFBVSxPQUFPO0NBQzNDLE1BQU0sT0FBTyxhQUFhLEdBQUcsQ0FBQyxDQUFDLENBQzVCLE1BQU0sR0FBRyxNQUFPLEVBQUUsTUFBTSxFQUFFLEtBQUssRUFBRSxTQUFTLE1BQU0sRUFBRSxTQUFTLEtBQUssRUFBRSxJQUFJLEVBQUUsSUFBSSxDQUFDLElBQUksQ0FBRSxDQUFDLENBQUMsR0FBRyxDQUFDLENBQUM7Q0FDN0YsT0FBTyxPQUFPLFlBQVksR0FBRyxNQUFNLE9BQU8sR0FBRyxJQUFJO0FBQ25EIiwibmFtZXMiOltdLCJpZ25vcmVMaXN0IjpbXSwic291cmNlcyI6WyJyb3RhdGlvbi5qcyJdLCJzb3VyY2VzQ29udGVudCI6WyIvLyBSb3RhdGlvbiDigJQgdGhlIGluLWFwcCBoYWxmIG9mIHRoZSBxdWV1ZSAobGliL3N5bmMvcXVldWUuanMpLlxyXG4vL1xyXG4vLyAgIFMucm90YXRpb24gPSBudWxsIHwgeyBpZDogc3RyaW5nLCBzZXF1ZW5jZTogc3RyaW5nW10sIGxhYmVsOiBzdHJpbmcgfVxyXG4vL1xyXG4vLyBgUy5yb3RhdGlvbmAgaXMgYSBERUZJTklUSU9OLCBuZXZlciBhIGxpdmUgcXVldWU6IHdoYXQgdGhlIGNhbGVuZGFyLCB0aGUgcmVtaW5kZXJzIGFuZCB0aGUgTUNQXHJcbi8vIHJlc29sdmUgaXMgYWx3YXlzIGBTLnF1ZXVlYC4gYHNjaGVkdWxlTW9kZU9mYCBpcyBIb21lL1BsYW4ncyBvd24gZGlzcGxheSBjaG9pY2U6IGEgbGl2ZSBxdWV1ZVxyXG4vLyBhbHdheXMgd2lucyByZWdhcmRsZXNzIG9mIGBTLnNjaGVkdWxlTW9kZWAgKGFuIGV4dGVybmFsIHdyaXRlciBuZXZlciBoYXMgdG8ga25vdyB0aGUgZmxhZ1xyXG4vLyBleGlzdHMpLCBhbmQgdGhlIGZsYWcgaXRzZWxmIGV4aXN0cyBvbmx5IHRvIGhvbGQgUm90YXRpb24gc2VsZWN0ZWQg4oCUIHdlZWtkYXkgZ3JpZCBoaWRkZW4sIGJvdGhcclxuLy8gc2NyZWVucyBzaG93aW5nIHRoZSByb3RhdGlvbiBlZGl0b3Ig4oCUIGZyb20gdGhlIG1vbWVudCBpdCBpcyBjaG9zZW4gdGhyb3VnaCB0byB0aGUgZmlyc3RcclxuLy8gcm91dGluZSBiZWluZyBhZGRlZCwgc2luY2UgdGhlcmUgaXMgbm8gcXVldWUgeWV0IGF0IHRoYXQgcG9pbnQgdG8gZGVyaXZlIGFueXRoaW5nIGZyb20uXHJcbi8vXHJcbi8vIE9XTkVSU0hJUCDigJQgYFMucXVldWUucm90YXRpb25JZCA9PT0gUy5yb3RhdGlvbi5pZGAgbWFya3MgYSBwYXNzIHRoaXMgYXBwIG1hbmFnZXM6IG9ubHkgc3VjaCBhXHJcbi8vIHBhc3MgcmVmaWxscyBpdHNlbGYgd2hlbiBpdCBjb21wbGV0ZXMuIEEgcGxhbm5lcidzIHF1ZXVlIG9taXRzIGByb3RhdGlvbklkYCwgc28gaXQgY29tcGxldGVzXHJcbi8vIGFuZCB3YWl0cyBmb3IgaXRzIHdyaXRlcjsgc2F2aW5nIGl0IGZyb20gUGxhbidzIGVkaXRvciBhZG9wdHMgaXQgKHN0YW1wcyB0aGUgaWQpIGFuZCBvcHRzIGl0XHJcbi8vIGludG8gcmVmaWxsIGZyb20gdGhhdCBwb2ludCBvbi4gVGhlIHRva2VuIGFsc28gc3RvcHMgYSBzdGFsZSBzYXZlZCByb3RhdGlvbiBmcm9tIHJlY2xhaW1pbmdcclxuLy8gc29tZWJvZHkgZWxzZSdzIHF1ZXVlIHRoYXQgaGFwcGVucyB0byBob2xkIHRoZSBzYW1lIHJvdXRpbmUgaWRzLlxyXG4vL1xyXG4vLyBUSEUgT05FLURBWSBCT1VOREFSWSDigJQgYSBuZXcgcGFzcyBjcmVhdGVkIGJ5IGEgY29tcGxldGlvbiBzdGFydHMgdGhlIGRheSBBRlRFUiB0aGUgd29ya291dFxyXG4vLyB0aGF0IGNsb3NlZCB0aGUgb2xkIG9uZS4gVGhlIGRvbmUgcnVsZSAocXVldWUuanMpIGNyZWRpdHMgYSB3b3Jrb3V0IGRhdGVkIG9uIG9yIGFmdGVyXHJcbi8vIGBzdGFydHNPbmAgd2hvc2UgbmFtZSBtYXRjaGVzIHRoZSByb3V0aW5lIGV2ZW4gd2hlbiBpdHMgYHN0YXJ0YCBwcmVkYXRlcyBgc2luY2VgIOKAlCB0aGVcclxuLy8gZmFsbGJhY2sgZm9yIGFuIGVhcmx5IG9yIHVucmVsaWFibGUgY2xvY2suIFdpdGhvdXQgdGhlIGJvdW5kYXJ5IHRoZSBzZXNzaW9uIHRoYXQgZmluaXNoZWQgdGhlXHJcbi8vIG9sZCBwYXNzIHdvdWxkIGltbWVkaWF0ZWx5IHRpY2sgYW4gaXRlbSBvZiB0aGUgbmV3IG9uZS5cclxuXHJcbmltcG9ydCB7IGlzb09mLCB0b2RheUlTTywgdWlkIH0gZnJvbSAnQHNoYXJlZC9saWIvaTE4bi9mb3JtYXQuanMnXHJcbmltcG9ydCB7IHF1ZXVlT2YsIHF1ZXVlVmlldyB9IGZyb20gJy4uLy4uL3N5bmMvbGliL3F1ZXVlLmpzJ1xyXG5cclxuY29uc3Qgcm91dGluZUlkc09mID0gdyA9PiAoQXJyYXkuaXNBcnJheSh3Py5yb3V0aW5lSWRzKSA/IHcucm91dGluZUlkcyA6ICh3Py5yb3V0aW5lSWQgPyBbdy5yb3V0aW5lSWRdIDogW10pKVxyXG5jb25zdCBkYXlBZnRlciA9IGlzbyA9PiB7IGNvbnN0IGQgPSBuZXcgRGF0ZShpc28gKyAnVDEyOjAwOjAwJyk7IGQuc2V0RGF0ZShkLmdldERhdGUoKSArIDEpOyByZXR1cm4gaXNvT2YoZCkgfVxyXG5cclxuLyoqICdyb3RhdGlvbicgd2hpbGUgYSB1c2FibGUgbGl2ZSBxdWV1ZSBleGlzdHMsIG9yIG9uY2UgY2hvc2VuIHdpdGggbm90aGluZyBidWlsdCB5ZXQgKFMuc2NoZWR1bGVNb2RlKS4gKi9cclxuZXhwb3J0IGNvbnN0IHNjaGVkdWxlTW9kZU9mID0gUyA9PiAocXVldWVPZihTKSB8fCBTPy5zY2hlZHVsZU1vZGUgPT09ICdyb3RhdGlvbicpID8gJ3JvdGF0aW9uJyA6ICd3ZWVrJ1xyXG5cclxuLyoqIEEgcXVldWUgcGF5bG9hZCBhcnJpdmVkIGJ1dCBpcyB1bnVzYWJsZSAobWFsZm9ybWVkLCBkdXBsaWNhdGUtb25seSwgYWxsLWRlbGV0ZWQpOiBXZWVrICsgYSBmaXgtdXAgaW4gUGxhbi4gKi9cclxuZXhwb3J0IGNvbnN0IHF1ZXVlUmVjb3ZlcnkgPSBTID0+IFM/LnF1ZXVlICE9IG51bGwgJiYgIXF1ZXVlT2YoUylcclxuXHJcbi8qKiBUaGUgc2F2ZWQgc2VxdWVuY2UncyByb3V0aW5lcyB0aGF0IHN0aWxsIGV4aXN0LCBmaXJzdCBvY2N1cnJlbmNlIG9mIGVhY2gg4oCUIHRoZSBpZHMgYSBuZXcgcGFzcyBnZXRzLiAqL1xyXG5leHBvcnQgY29uc3Qgcm90YXRpb25JZHMgPSBTID0+IHtcclxuICBjb25zdCBzZXEgPSBBcnJheS5pc0FycmF5KFM/LnJvdGF0aW9uPy5zZXF1ZW5jZSkgPyBTLnJvdGF0aW9uLnNlcXVlbmNlIDogW11cclxuICBjb25zdCByb3V0aW5lcyA9IEFycmF5LmlzQXJyYXkoUz8ucm91dGluZXMpID8gUy5yb3V0aW5lcyA6IFtdXHJcbiAgcmV0dXJuIHNlcS5maWx0ZXIoKGlkLCBpKSA9PiBzZXEuaW5kZXhPZihpZCkgPT09IGkgJiYgcm91dGluZXMuc29tZShyID0+IHIuaWQgPT09IGlkKSlcclxufVxyXG5cclxuY29uc3QgbmV3UGFzcyA9IChpZHMsIGxhYmVsLCByb3RhdGlvbklkLCBzdGFydHNPbiwgc2luY2UpID0+ICh7IGlkcywgc2luY2UsIHN0YXJ0c09uLCBsYWJlbCwgcm90YXRpb25JZCB9KVxyXG5cclxuLyoqIFdvcmtvdXRzIHRoYXQgY291bGQgaGF2ZSBjcmVkaXRlZCBgcWAncyBwYXNzOiBkYXRlZCBvbi9hZnRlciBpdHMgc3RhcnRzT24sIG1hdGNoaW5nIG9uZSBvZiBpdHMgaWRzLiAqL1xyXG5jb25zdCBjcmVkaXRXaW5kb3cgPSAocywgcSkgPT4gKHMud29ya291dHMgfHwgW10pXHJcbiAgLmZpbHRlcih3ID0+IFN0cmluZyh3LmQgfHwgJycpID49IHEuc3RhcnRzT24gJiYgcm91dGluZUlkc09mKHcpLnNvbWUoaWQgPT4gcS5pZHMuaW5jbHVkZXMoaWQpKSlcclxuXHJcbi8qKlxyXG4gKiBgbm93YCwgb3IgbGF0ZXIgc3RpbGwgd2hlbiBhIHdvcmtvdXQgYWxyZWFkeSBpbiB0aGUgY3JlZGl0IHdpbmRvdyB3b3VsZCBvdGhlcndpc2UgcmUtY3JlZGl0XHJcbiAqIHRoZSBuZXcgcGFzcyDigJQgYSBiYWNrZGF0ZWQgb3IgZnV0dXJlLWNsb2NrIGZpbmlzaCwgb3Igb25lIGp1c3Qgd3JpdHRlbiBieSB0aGUgY2FsbGVyLiBUaGUgZG9uZVxyXG4gKiBydWxlJ3MgZmlyc3QgY2xhdXNlIGlzIGB3LnN0YXJ0ID49IHNpbmNlYCB3aXRoIG5vIGRhdGUgYm91bmQgb2YgaXRzIG93biwgc28gYHNpbmNlYCBpcyB0aGUgb25seVxyXG4gKiB0aGluZyBrZWVwaW5nIGFuIG9sZCBwYXNzJ3Mgb3duIHdvcmtvdXRzIGZyb20gYWxzbyB0aWNraW5nIHRoZSBuZXcgb25lLlxyXG4gKi9cclxuY29uc3Qgc2luY2VBZnRlciA9IChzLCBxLCBub3cpID0+IE1hdGgubWF4KG5vdywgLi4uY3JlZGl0V2luZG93KHMsIHEpLm1hcCh3ID0+ICh3LnN0YXJ0ID8/IDApICsgMSkpXHJcblxyXG4vKipcclxuICogQ2xlYXJzIGRheVBsYW4gcGlucyBkYXRlZCBgdG9kYXlgIG9yIGxhdGVyIHRoYXQgbmFtZSBvbmUgb2YgYGlkc2Ag4oCUIGEgcGFzcyBubyBsb25nZXIgb3duc1xyXG4gKiB0aGVtIChkcm9wcGVkLCByZXBsYWNlZCBieSBhIHJlZmlsbCwgb3IgZW5kZWQgb3V0cmlnaHQpLCBzbyBhIGxlZnRvdmVyIHBpbiBuZXZlciByZXN1cmZhY2VzIGFzXHJcbiAqIGFuIFwib3BlblwiIHBpbiBvbiBhIHNlc3Npb24gdGhhdCBpc24ndCB0aGlzIHBhc3MncyBhbnkgbW9yZSAocGluU3RhdGUsIHF1ZXVlLmpzKSBvciwgb25jZSBub1xyXG4gKiBxdWV1ZSBpcyBsZWZ0IGF0IGFsbCwgYXMgYSBwbGFpbiByb3V0aW5lIG92ZXJyaWRlIGhpc3RvcnkuanMgd2FzIG5ldmVyIG1lYW50IHRvIHJlYWQgaXQgYXMuXHJcbiAqL1xyXG5jb25zdCBzd2VlcFBpbnMgPSAocywgaWRzLCB0b2RheSkgPT4ge1xyXG4gIGlmICghaWRzLmxlbmd0aCkgcmV0dXJuXHJcbiAgT2JqZWN0LmtleXMocy5kYXlQbGFuIHx8IHt9KS5mb3JFYWNoKGlzbyA9PiB7XHJcbiAgICBpZiAoaXNvID49IHRvZGF5ICYmIGlkcy5pbmNsdWRlcyhzLmRheVBsYW5baXNvXSkpIGRlbGV0ZSBzLmRheVBsYW5baXNvXVxyXG4gIH0pXHJcbn1cclxuXHJcbi8qKiBTZXR0aW5ncyDihpIgUm90YXRpb24gd2l0aCBhIHNhdmVkIHJvdGF0aW9uIGFuZCBubyBxdWV1ZS4gRmFsc2Ugd2hlbiBub3RoaW5nIHZhbGlkIGlzIGxlZnQgdG8gc3RhcnQuICovXHJcbmV4cG9ydCBmdW5jdGlvbiBzdGFydFBhc3MocywgdG9kYXkgPSB0b2RheUlTTygpLCBub3cgPSBEYXRlLm5vdygpKSB7XHJcbiAgY29uc3QgaWRzID0gcm90YXRpb25JZHMocylcclxuICBpZiAoIWlkcy5sZW5ndGgpIHJldHVybiBmYWxzZVxyXG4gIHMucXVldWUgPSBuZXdQYXNzKGlkcywgcy5yb3RhdGlvbi5sYWJlbCB8fCAnJywgcy5yb3RhdGlvbi5pZCwgdG9kYXksIG5vdylcclxuICByZXR1cm4gdHJ1ZVxyXG59XHJcblxyXG4vKipcclxuICogUGxhbidzIGVkaXRvciBzYXZlOiBjcmVhdGUgdGhlIHJvdGF0aW9uIG9uIHRoZSBmaXJzdCBzYXZlLCBhZG9wdCBhbiBleHRlcm5hbGx5IHdyaXR0ZW4gcXVldWUsXHJcbiAqIG9yIGFwcGx5IGFuIG9yZGluYXJ5IGVkaXQuIEFuIGVkaXQga2VlcHMgdGhlIHJ1bm5pbmcgcGFzcydzIGBzaW5jZWAvYHN0YXJ0c09uYCwgYW5kIHRoZSBkb25lXHJcbiAqIHJ1bGUgaXMgYnkgcm91dGluZSBpZCBzaW5jZSBgc2luY2VgLCBzbyBwcm9ncmVzcyBhbHJlYWR5IGxvZ2dlZCBzdXJ2aXZlcyBhIHJlb3JkZXIg4oCUIGFuZCBhbiBpZFxyXG4gKiBhZGRlZCBiYWNrIGFmdGVyIGl0IHdhcyBhbHJlYWR5IHRyYWluZWQgdG9kYXkgcmVhZHMgYXMgZG9uZSBzdHJhaWdodCBhd2F5LlxyXG4gKi9cclxuZXhwb3J0IGZ1bmN0aW9uIHNhdmVSb3RhdGlvbihzLCBpZHMsIGxhYmVsLCB0b2RheSA9IHRvZGF5SVNPKCksIG5vdyA9IERhdGUubm93KCkpIHtcclxuICBpZiAoIWlkcy5sZW5ndGgpIHJldHVyblxyXG4gIGNvbnN0IHByZXYgPSBxdWV1ZU9mKHMpXHJcbiAgcy5yb3RhdGlvbiA9IHsgaWQ6IHMucm90YXRpb24/LmlkID8/IHVpZCgpLCBzZXF1ZW5jZTogaWRzLCBsYWJlbCB9XHJcbiAgcy5xdWV1ZSA9IHtcclxuICAgIGlkcyxcclxuICAgIHNpbmNlOiBwcmV2Py5zaW5jZSA/PyBub3csXHJcbiAgICBzdGFydHNPbjogcHJldj8uc3RhcnRzT24gPz8gdG9kYXksXHJcbiAgICBsYWJlbCxcclxuICAgIHJvdGF0aW9uSWQ6IHMucm90YXRpb24uaWQsXHJcbiAgICAuLi4ocHJldj8uc3RyaWN0ID09PSB0cnVlID8geyBzdHJpY3Q6IHRydWUgfSA6IHt9KSxcclxuICB9XHJcbiAgLy8gQSBzZXNzaW9uIGRyb3BwZWQgZnJvbSB0aGUgcm90YXRpb24gbGVhdmVzIGl0cyBmdXR1cmUgcGluIGJlaGluZCBvdGhlcndpc2Ug4oCUIGRheVBsYW4gdGhlblxyXG4gIC8vIHN0aWxsIHJlc29sdmVzIHRoYXQgZGF0ZSB0byBhIHNlc3Npb24gdGhlIHF1ZXVlIG5vIGxvbmdlciBoYXMgKHBpblN0YXRlL3F1ZXVlLmpzKS5cclxuICBzd2VlcFBpbnMocywgKHByZXY/LmlkcyB8fCBbXSkuZmlsdGVyKGlkID0+ICFpZHMuaW5jbHVkZXMoaWQpKSwgdG9kYXkpXHJcbiAgLy8gQW4gZWRpdCAoZS5nLiByZW1vdmluZyB0aGUgbGFzdCBzZXNzaW9uIHN0aWxsIHRvIGRvKSBjYW4gbGVhdmUgdGhlIHBhc3MgY29tcGxldGUgb24gdGhlXHJcbiAgLy8gc3BvdCDigJQgd2l0aG91dCB0aGlzIGl0IHdvdWxkIHNpdCBpZGxlIHVudGlsIGEgd29ya291dCBoYXBwZW5lZCB0byByZWFjaCByZWZpbGxBZnRlci4gT25seSBhblxyXG4gIC8vIGVkaXQgdGhhdCByZW1vdmVkIG9yIHJlb3JkZXJlZCBzZXNzaW9ucyBvZiBhIHBhc3MgdGhhdCBhbHJlYWR5IGV4aXN0ZWQ6IGEgcGFzcyB0aGlzIHNhdmUganVzdFxyXG4gIC8vIGNyZWF0ZWQgb3IgZ3JldyBpcyBjb21wbGV0ZSBvbmx5IGJlY2F1c2UgaXRzIHNlc3Npb25zIHdlcmUgdHJhaW5lZCBhbHJlYWR5LCBhbmQgdGhvc2VcclxuICAvLyB3b3Jrb3V0cyBhcmUgZXhhY3RseSB3aGF0IGl0IHNob3VsZCBiZSBzaG93aW5nIGFzIGRvbmUgKGJ1aWxkaW5nIHRoZSBsb29wIG9uZSByb3V0aW5lIGF0IGFcclxuICAvLyB0aW1lIGFmdGVyIHRyYWluaW5nIHRoZSBmaXJzdCBvbmUgdG9kYXkpLiBUaGUgbmV3IHBhc3MgZm9sbG93cyByZWZpbGwgc2VtYW50aWNzOiBpdCBzdGFydHNcclxuICAvLyB0aGUgZGF5IGFmdGVyIHRoZSBsYXN0IHdvcmtvdXQgdGhhdCBjcmVkaXRlZCB0aGlzIG9uZSwgc28gbm90aGluZyBhbHJlYWR5IGxvZ2dlZCByZS10aWNrcyBpdC5cclxuICBpZiAocHJldiAmJiBpZHMuZXZlcnkoaWQgPT4gcHJldi5pZHMuaW5jbHVkZXMoaWQpKSAmJiBxdWV1ZVZpZXcocywgdG9kYXkpPy5jb21wbGV0ZSkge1xyXG4gICAgY29uc3QgcSA9IHF1ZXVlT2YocylcclxuICAgIGNvbnN0IGxhc3QgPSBsYXN0Q3JlZGl0RGF5KHMpXHJcbiAgICBzd2VlcFBpbnMocywgcS5pZHMsIHRvZGF5KVxyXG4gICAgcy5xdWV1ZSA9IG5ld1Bhc3Mocm90YXRpb25JZHMocyksIGxhYmVsLCBzLnJvdGF0aW9uLmlkLCBsYXN0ID8gZGF5QWZ0ZXIobGFzdCkgOiB0b2RheSwgc2luY2VBZnRlcihzLCBxLCBub3cpKVxyXG4gIH1cclxufVxyXG5cclxuLyoqXHJcbiAqIEVuZHMgdGhlIGN1cnJlbnQgcGFzcyB3aXRob3V0IHRvdWNoaW5nIHRoZSBzYXZlZCBzZXF1ZW5jZSDigJQgXCJVc2UgRml4ZWQgV2Vla1wiLCBvciB0aGUgZWRpdG9yXHJcbiAqIGVtcHRpZWQgZG93biB0byBub3RoaW5nLiBTd2VlcHMgdGhlIHNhbWUgZnV0dXJlIHBpbnMgc2F2ZVJvdGF0aW9uIGRvZXMsIHNvIGEgZHJvcHBlZCBwYXNzIG5ldmVyXHJcbiAqIHJlc3VyZmFjZXMgYXMgYSBwbGFpbiByb3V0aW5lIG92ZXJyaWRlIChoaXN0b3J5LmpzKSBvbmNlIHRoZSB3ZWVrZGF5IHBsYW4gaXMgYmFjayBpbiBjaGFyZ2UuXHJcbiAqL1xyXG5leHBvcnQgZnVuY3Rpb24gc3RvcFBhc3MocywgdG9kYXkgPSB0b2RheUlTTygpKSB7XHJcbiAgY29uc3QgcSA9IHF1ZXVlT2YocylcclxuICBpZiAocSkgc3dlZXBQaW5zKHMsIHEuaWRzLCB0b2RheSlcclxuICBzLnF1ZXVlID0gbnVsbFxyXG59XHJcblxyXG4vKipcclxuICogXCJIb3cgeW91IHRyYWluOiBSb3RhdGlvblwiLCB0aGUgb25lIHN3aXRjaCBQbGFuIGFuZCBTZXR0aW5ncyBzaGFyZS4gSG9sZHMgUm90YXRpb24gc2VsZWN0ZWRcclxuICogKFMuc2NoZWR1bGVNb2RlKSBhbmQgc3RhcnRzIGEgcGFzcyBmcm9tIHRoZSBzYXZlZCBzZXF1ZW5jZSB3aGVuIHRoZXJlIGlzIG9uZSB0byBzdGFydC4gQVxyXG4gKiBtYWxmb3JtZWQgcXVldWUgaXMgbm90IGEgbGl2ZSBwYXNzOiBQbGFuJ3MgcmVjb3ZlcnkgaXMgdGhlIGhvbmVzdCBhbnN3ZXIgdGhlcmUsIG5vdCBhIG5ldyBwYXNzXHJcbiAqIHdyaXR0ZW4gb3ZlciBkYXRhIGFub3RoZXIgY2xpZW50IG1heSBzdGlsbCBmaXguIFJldHVybnMgdHJ1ZSB3aGVuIGEgcGFzcyBzdGFydGVkLlxyXG4gKi9cclxuZXhwb3J0IGZ1bmN0aW9uIGNob29zZVJvdGF0aW9uKHMsIHRvZGF5ID0gdG9kYXlJU08oKSwgbm93ID0gRGF0ZS5ub3coKSkge1xyXG4gIHMuc2NoZWR1bGVNb2RlID0gJ3JvdGF0aW9uJ1xyXG4gIGlmIChxdWV1ZVJlY292ZXJ5KHMpIHx8ICFyb3RhdGlvbklkcyhzKS5sZW5ndGgpIHJldHVybiBmYWxzZVxyXG4gIHJldHVybiBzdGFydFBhc3MocywgdG9kYXksIG5vdylcclxufVxyXG5cclxuLyoqXHJcbiAqIFwiSG93IHlvdSB0cmFpbjogRml4ZWQgd2Vla1wiLiBTdG9wcyB0aGlzIGFwcCdzIG93biBwYXNzIGFuZCBrZWVwcyB0aGUgc2F2ZWQgc2VxdWVuY2UgZm9yIGFcclxuICogbGF0ZXIgc3RhcnQ7IHRoZSB3ZWVrZGF5IHBsYW4gd2FzIG5ldmVyIHRvdWNoZWQuIEEgcGxhbm5lcidzIHF1ZXVlIChubyBtYXRjaGluZyByb3RhdGlvbklkKVxyXG4gKiBpcyBuZXZlciB0aGlzIGFwcCdzIHRvIGRyb3AsIHNvIG9ubHkgdGhlIG1vZGUgZmxhZyBtb3ZlcyBmb3IgaXQuXHJcbiAqL1xyXG5leHBvcnQgZnVuY3Rpb24gY2hvb3NlRml4ZWRXZWVrKHMsIHRvZGF5ID0gdG9kYXlJU08oKSkge1xyXG4gIGNvbnN0IHEgPSBxdWV1ZU9mKHMpXHJcbiAgY29uc3QgZXh0ZXJuYWwgPSAhIXEgJiYgKCFzLnJvdGF0aW9uIHx8IHEucm90YXRpb25JZCAhPT0gcy5yb3RhdGlvbi5pZClcclxuICBpZiAoIWV4dGVybmFsKSBzdG9wUGFzcyhzLCB0b2RheSlcclxuICBzLnNjaGVkdWxlTW9kZSA9ICd3ZWVrJ1xyXG59XHJcblxyXG4vKiogVGhlIGxhdGVzdCBkYXkgYSB3b3Jrb3V0IGNvdWxkIGhhdmUgY3JlZGl0ZWQgdGhlIGN1cnJlbnQgcGFzcywgb3IgbnVsbC4gKi9cclxuY29uc3QgbGFzdENyZWRpdERheSA9IHMgPT4ge1xyXG4gIGNvbnN0IHEgPSBxdWV1ZU9mKHMpXHJcbiAgaWYgKCFxKSByZXR1cm4gbnVsbFxyXG4gIGNvbnN0IGRheXMgPSBjcmVkaXRXaW5kb3cocywgcSkubWFwKHcgPT4gdy5kKVxyXG4gIHJldHVybiBkYXlzLmxlbmd0aCA/IGRheXMuc29ydCgpLmF0KC0xKSA6IG51bGxcclxufVxyXG5cclxuLyoqXHJcbiAqIFBsYW4ncyBcIlN0YXJ0IG5ldyBwYXNzXCI6IHRocm93IHRoZSBjdXJyZW50IHBhc3MgYXdheSBhbmQgYmVnaW4gdGhlIHNhdmVkIHNlcXVlbmNlIGFnYWluLCByaWdodFxyXG4gKiBub3cuIFRvZGF5IGlzIGl0cyBmaXJzdCBkYXksIHNvIEhvbWUsIFN0YXJ0IGFuZCB0aGUgZGF5IHNoZWV0IGFsbCBuYW1lIGl0cyBmaXJzdCBzZXNzaW9uIGFzXHJcbiAqIHRvZGF5J3MsIGFuZCBub3RoaW5nIGxvZ2dlZCBiZWZvcmUgdGhpcyBtb21lbnQgY291bnRzIGZvciBpdCAoYHN0cmljdGAsIHF1ZXVlLmpzKTogYSBzZXNzaW9uXHJcbiAqIGRvbmUgZWFybGllciB0b2RheSB3YXMgdGhlIG9sZCBwYXNzJ3MsIGV2ZW4gdW5kZXIgdGhlIHNhbWUgcm91dGluZSBuYW1lLlxyXG4gKi9cclxuZXhwb3J0IGZ1bmN0aW9uIHN0YXJ0TmV3UGFzcyhzLCB0b2RheSA9IHRvZGF5SVNPKCksIG5vdyA9IERhdGUubm93KCkpIHtcclxuICBpZiAoIXMucm90YXRpb24pIHJldHVyblxyXG4gIGNvbnN0IGlkcyA9IHJvdGF0aW9uSWRzKHMpXHJcbiAgaWYgKCFpZHMubGVuZ3RoKSByZXR1cm5cclxuICBjb25zdCBxID0gcXVldWVPZihzKVxyXG4gIGlmIChxKSBzd2VlcFBpbnMocywgcS5pZHMsIHRvZGF5KVxyXG4gIC8vIEEgbGl2ZSB3b3Jrb3V0IG9uIG9uZSBvZiB0aGUgbG9vcCdzIHJvdXRpbmVzLCBhbHJlYWR5IHJ1bm5pbmcgd2hlbiB0aGUgbG9vcCBpcyBzdGFydGVkIG92ZXIsXHJcbiAgLy8gYmVsb25ncyB0byB0aGUgbmV3IHBhc3M6IG90aGVyd2lzZSBgc3RyaWN0YCArIHNpbmNlPW5vdyBtZWFucyBpdCBuZXZlciBjb3VudHMgb25jZSBmaW5pc2hlZC5cclxuICAvLyBTdGlsbCBuZXZlciBlYXJsaWVyIHRoYW4gdGhlIG9sZCBwYXNzJ3Mgb3duIHdvcmtvdXRzIChzaW5jZUFmdGVyJ3MgZmxvb3IpLlxyXG4gIGNvbnN0IGEgPSBzLmFjdGl2ZVxyXG4gIGNvbnN0IHJ1bm5pbmcgPSBhICYmICFhLmJhY2tmaWxsICYmIE51bWJlci5pc0Zpbml0ZShhLnN0YXJ0KSAmJiBhLnN0YXJ0IDw9IG5vdyAmJiByb3V0aW5lSWRzT2YoYSkuc29tZShpZCA9PiBpZHMuaW5jbHVkZXMoaWQpKVxyXG4gIGNvbnN0IHNpbmNlID0gcnVubmluZyA/IChxID8gc2luY2VBZnRlcihzLCBxLCBhLnN0YXJ0KSA6IGEuc3RhcnQpIDogKHEgPyBzaW5jZUFmdGVyKHMsIHEsIG5vdykgOiBub3cpXHJcbiAgcy5xdWV1ZSA9IHsgLi4ubmV3UGFzcyhpZHMsIHMucm90YXRpb24ubGFiZWwgfHwgJycsIHMucm90YXRpb24uaWQsIHRvZGF5LCBzaW5jZSksIHN0cmljdDogdHJ1ZSB9XHJcbn1cclxuXHJcbi8qKiBJcyBgaWRzYCBzb21lIGNpcmN1bGFyIG9yZGVyaW5nIG9mIGBzZXFgPyAoQm90aCBhbHJlYWR5IG5vcm1hbGl6ZWQsIHNvIGlkcyBhcmUgdW5pcXVlLikgKi9cclxuY29uc3QgaXNDaXJjdWxhciA9IChpZHMsIHNlcSkgPT4ge1xyXG4gIGlmICghaWRzLmxlbmd0aCB8fCBpZHMubGVuZ3RoICE9PSBzZXEubGVuZ3RoKSByZXR1cm4gZmFsc2VcclxuICBjb25zdCBpID0gc2VxLmluZGV4T2YoaWRzWzBdKVxyXG4gIHJldHVybiBpID49IDAgJiYgaWRzLmV2ZXJ5KChpZCwgbikgPT4gc2VxWyhpICsgbikgJSBzZXEubGVuZ3RoXSA9PT0gaWQpXHJcbn1cclxuXHJcbi8qKiBgc2VxYCByb3RhdGVkIHRvIGJlZ2luIGp1c3QgYWZ0ZXIgYGFmdGVySWRgOyB1bmNoYW5nZWQgd2hlbiB0aGUgaWQgaXMgbm90IGluIGl0LiAqL1xyXG5jb25zdCByb3RhdGUgPSAoc2VxLCBhZnRlcklkKSA9PiB7XHJcbiAgY29uc3QgaSA9IHNlcS5pbmRleE9mKGFmdGVySWQpXHJcbiAgcmV0dXJuIGkgPCAwID8gc2VxIDogWy4uLnNlcS5zbGljZShpICsgMSksIC4uLnNlcS5zbGljZSgwLCBpICsgMSldXHJcbn1cclxuXHJcbi8qKlxyXG4gKiBDYWxsZWQgd2l0aCB0aGUgc3RhdGUgYSBmaW5pc2hlZCB3b3Jrb3V0IGhhcyBqdXN0IGJlZW4gd3JpdHRlbiBpbnRvLiBSZXBsYWNlcyBhIENPTVBMRVRFIHBhc3NcclxuICogdGhpcyBhcHAgbWFuYWdlcyB3aXRoIHRoZSBuZXh0IG9uZSBhbmQgcmV0dXJucyB0cnVlOyByZXR1cm5zIGZhbHNlIOKAlCBsZWF2aW5nIGBTLnF1ZXVlYFxyXG4gKiB1bnRvdWNoZWQg4oCUIGZvciBhbiBpbmNvbXBsZXRlIHBhc3MsIGEgcXVldWUgd2l0aCBubyBtYXRjaGluZyBgcm90YXRpb25JZGAsIG9yIGEgbWFuYWdlZCBwYXNzXHJcbiAqIHRoYXQgbm8gbG9uZ2VyIG1hdGNoZXMgaXRzIHJvdGF0aW9uICh0aGUgZWRpdG9yIHdpbGwgcmVzeW5jIGl0IG9uIHRoZSBuZXh0IHNhdmUpLlxyXG4gKlxyXG4gKiBUaGUgbmV4dCBwYXNzIGlzIHRoZSByb3RhdGlvbiwgcm90YXRlZCBzbyBpdCBiZWdpbnMgYWZ0ZXIgdGhlIGZpbmFsIHF1ZXVlIGlkIHRoaXMgd29ya291dFxyXG4gKiBjcmVkaXRlZDogYFtBLEIsQ11gIGNsb3NlZCBieSBDIHJlcGVhdHMgYXMgYFtBLEIsQ11gLCBjbG9zZWQgYnkgQiBiZWNvbWVzIGBbQyxBLEJdYC5cclxuICovXHJcbmV4cG9ydCBmdW5jdGlvbiByZWZpbGxBZnRlcihzLCB3LCB0b2RheSA9IHRvZGF5SVNPKCksIG5vdyA9IERhdGUubm93KCkpIHtcclxuICBjb25zdCBxID0gcXVldWVPZihzKVxyXG4gIGlmICghcT8ucm90YXRpb25JZCB8fCAhcy5yb3RhdGlvbj8uaWQgfHwgcS5yb3RhdGlvbklkICE9PSBzLnJvdGF0aW9uLmlkKSByZXR1cm4gZmFsc2VcclxuICBpZiAoIXF1ZXVlVmlldyhzLCB0b2RheSk/LmNvbXBsZXRlKSByZXR1cm4gZmFsc2VcclxuICBjb25zdCBzZXEgPSByb3RhdGlvbklkcyhzKVxyXG4gIGlmICghaXNDaXJjdWxhcihxLmlkcywgc2VxKSkgcmV0dXJuIGZhbHNlXHJcbiAgY29uc3QgY3JlZGl0ZWQgPSByb3V0aW5lSWRzT2YodylcclxuICBjb25zdCBsYXN0ID0gcS5pZHMuZmlsdGVyKGlkID0+IGNyZWRpdGVkLmluY2x1ZGVzKGlkKSkuYXQoLTEpID8/IG51bGxcclxuICBjb25zdCBib3VuZCA9IFt3LmQsIGxhc3RDcmVkaXREYXkocyldLmZpbHRlcihCb29sZWFuKS5zb3J0KCkuYXQoLTEpXHJcbiAgc3dlZXBQaW5zKHMsIHEuaWRzLCB0b2RheSlcclxuICAvLyBUaGUgcm90YXRpb24ncyBvd24gbGFiZWwgb25seSDigJQgbmV2ZXIgdGhlIGNsb3NpbmcgcGFzcydzIChxLmxhYmVsKTogb25jZSBhZG9wdGVkIGZyb20gYVxyXG4gIC8vIHBsYW5uZXIsIHRoYXQgd291bGQgb3RoZXJ3aXNlIHJlcGVhdCBpdHMgb3JpZ2luYWwgd2VlayBuYW1lIChcIlVTIFcxXCIpIG9uIGV2ZXJ5IHBhc3MgdGhpcyBhcHBcclxuICAvLyBnZW5lcmF0ZXMgb24gaXRzIG93biBmcm9tIHRoZW4gb24uXHJcbiAgcy5xdWV1ZSA9IG5ld1Bhc3Mocm90YXRlKHNlcSwgbGFzdCksIHMucm90YXRpb24ubGFiZWwgfHwgJycsIHMucm90YXRpb24uaWQsIGRheUFmdGVyKGJvdW5kKSwgc2luY2VBZnRlcihzLCBxLCBub3cpKVxyXG4gIHJldHVybiB0cnVlXHJcbn1cclxuXHJcbi8qKlxyXG4gKiBBIGNvbXBsZXRlIHBhc3MgdGhpcyBhcHAgbWFuYWdlcywgcmVmaWxsZWQgYXMgdGhlIGZpbmlzaCB0aGF0IGNvbXBsZXRlZCBpdCB3b3VsZCBoYXZlXHJcbiAqIChyZWZpbGxBZnRlciksIHRha2luZyB0aGUgbGF0ZXN0IHdvcmtvdXQgdGhhdCBjcmVkaXRlZCBpdCBhcyB0aGF0IGZpbmlzaC4gRm9yIGEgY29weSB0aGF0XHJcbiAqIHJlYWNoZWQgdGhpcyBzdGF0ZSB3aXRob3V0IGEgZmluaXNoIG9uIHRoaXMgZGV2aWNlOiBhIHN5bmMgbWVyZ2UgdGhhdCB0b29rIGJvdGggZGV2aWNlcydcclxuICogc2Vzc2lvbnMgb2YgdGhlIHBhc3MsIG9yIGtlcHQgdGhlIG90aGVyIGNvcHkncyBxdWV1ZSBvdmVyIHRoaXMgb25lJ3MgcmVmaWxsLiBSZXR1cm5zIHRydWUgd2hlblxyXG4gKiBpdCByZWZpbGxlZDsgYW55dGhpbmcgZWxzZSAobm8gbWFuYWdlZCBwYXNzLCBhbiBpbmNvbXBsZXRlIG9uZSkgaXMgbGVmdCBhbG9uZS5cclxuICovXHJcbmV4cG9ydCBmdW5jdGlvbiByZWZpbGxJZkNvbXBsZXRlKHMsIHRvZGF5ID0gdG9kYXlJU08oKSwgbm93ID0gRGF0ZS5ub3coKSkge1xyXG4gIGNvbnN0IHEgPSBxdWV1ZU9mKHMpXHJcbiAgaWYgKCFxPy5yb3RhdGlvbklkIHx8ICFzLnJvdGF0aW9uPy5pZCB8fCBxLnJvdGF0aW9uSWQgIT09IHMucm90YXRpb24uaWQpIHJldHVybiBmYWxzZVxyXG4gIGlmICghcXVldWVWaWV3KHMsIHRvZGF5KT8uY29tcGxldGUpIHJldHVybiBmYWxzZVxyXG4gIGNvbnN0IGxhc3QgPSBjcmVkaXRXaW5kb3cocywgcSlcclxuICAgIC5zb3J0KCh4LCB5KSA9PiAoeC5kID09PSB5LmQgPyAoeC5zdGFydCB8fCAwKSAtICh5LnN0YXJ0IHx8IDApIDogeC5kIDwgeS5kID8gLTEgOiAxKSkuYXQoLTEpXHJcbiAgcmV0dXJuIGxhc3QgPyByZWZpbGxBZnRlcihzLCBsYXN0LCB0b2RheSwgbm93KSA6IGZhbHNlXHJcbn1cclxuIl0sImZpbGUiOiIvc3JjL2RvbWFpbnMvd29ya291dC9saWIvcm90YXRpb24uanMifQ==
+
+//# vitestCache=W3siZmlsZSI6IjEiLCJpZCI6IjEiLCJ1cmwiOiIyIiwiaW1wb3J0ZWRVcmxzIjoiMyIsIm1hcHBpbmdzIjpmYWxzZX0sIkQ6L2NvZGUvbmV3LXNwb3J0IDIvZnJvbnRlbmQvc3JjL2RvbWFpbnMvd29ya291dC9saWIvcm90YXRpb24uanMiLCIvc3JjL2RvbWFpbnMvd29ya291dC9saWIvcm90YXRpb24uanMiLFtdXQ==

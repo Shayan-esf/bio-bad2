@@ -1,0 +1,59 @@
+__vite_ssr_exportName__("default", () => { try { return ChallengeSectionNav } catch {} });
+const __vite_ssr_import_0__ = await __vite_ssr_import__("/src/shared/ui/Icon.jsx", {"importedNames":["default"]});
+const __vite_ssr_import_1__ = await __vite_ssr_import__("/node_modules/react/jsx-dev-runtime.js", {"importedNames":["jsxDEV"]});
+
+var _jsxFileName = "D:/code/new-sport 2/frontend/src/domains/challenges/components/ChallengeSectionNav.jsx";
+
+const TABS = [
+	{
+		id: "today",
+		label: "امروز",
+		icon: "trophy"
+	},
+	{
+		id: "trends",
+		label: "روند",
+		icon: "chart"
+	},
+	{
+		id: "settings",
+		label: "تنظیمات",
+		icon: "gear"
+	}
+];
+function ChallengeSectionNav({ active, onSelect }) {
+	return /* @__PURE__ */ (0,__vite_ssr_import_1__.jsxDEV)("nav", {
+		"aria-label": "بخش‌های چالش‌های ورزشی",
+		className: "mb-4 grid grid-cols-3 gap-1.5 rounded-2xl bg-blue-500/[0.07] p-1.5",
+		children: TABS.map(({ id, label, icon }) => {
+			const isActive = id === active;
+			return /* @__PURE__ */ (0,__vite_ssr_import_1__.jsxDEV)("button", {
+				type: "button",
+				"aria-current": isActive ? "page" : undefined,
+				"aria-controls": "challenges-tab-panel",
+				onClick: () => onSelect(id),
+				className: `flex min-h-11 cursor-pointer items-center justify-center gap-1.5 rounded-xl px-2 text-xs font-black transition-colors focus-visible:outline-2 focus-visible:outline-blue-500 ${isActive ? "bg-blue-700 text-white shadow-sm" : "text-[var(--label-2)] hover:bg-blue-500/10"}`,
+				children: [/* @__PURE__ */ (0,__vite_ssr_import_1__.jsxDEV)((0,__vite_ssr_import_0__.default), {
+					name: icon,
+					size: 15
+				}, void 0, false, {
+					fileName: _jsxFileName,
+					lineNumber: 30,
+					columnNumber: 13
+				}, this), label]
+			}, id, true, {
+				fileName: _jsxFileName,
+				lineNumber: 18,
+				columnNumber: 11
+			}, this);
+		})
+	}, void 0, false, {
+		fileName: _jsxFileName,
+		lineNumber: 11,
+		columnNumber: 5
+	}, this);
+}
+//# sourceMappingSource=vite-generated
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJtYXBwaW5ncyI6IkFBQUEsQ0FBQTtBQUFBOzs7OztBQUVBLE1BQU0sT0FBTztDQUNYO0VBQUUsSUFBSTtFQUFTLE9BQU87RUFBUyxNQUFNO0NBQVM7Q0FDOUM7RUFBRSxJQUFJO0VBQVUsT0FBTztFQUFRLE1BQU07Q0FBUTtDQUM3QztFQUFFLElBQUk7RUFBWSxPQUFPO0VBQVcsTUFBTTtDQUFPO0FBQ25EO0FBRWUsU0FBUyxvQkFBb0IsRUFBRSxRQUFRLFlBQVk7Q0FDaEUsT0FDRSxpREFBQyxPQUFEO0VBQ0UsY0FBVztFQUNYLFdBQVU7WUFFVCxLQUFLLEtBQUssRUFBRSxJQUFJLE9BQU8sV0FBVztHQUNqQyxNQUFNLFdBQVcsT0FBTztHQUN4QixPQUNFLGlEQUFDLFVBQUQ7SUFFRSxNQUFLO0lBQ0wsZ0JBQWMsV0FBVyxTQUFTO0lBQ2xDLGlCQUFjO0lBQ2QsZUFBZSxTQUFTLEVBQUU7SUFDMUIsV0FBVyxnTEFDVCxXQUNJLHFDQUNBO2NBVFIsQ0FZRSxvREFBQyxnQ0FBRDtLQUFNLE1BQU07S0FBTSxNQUFNO0lBQUs7Ozs7Y0FDNUIsS0FDSztNQWJEOzs7O1VBYUM7RUFFWixDQUFDO0NBQ0U7Ozs7O0FBRVQiLCJuYW1lcyI6W10sImlnbm9yZUxpc3QiOltdLCJzb3VyY2VzIjpbIkNoYWxsZW5nZVNlY3Rpb25OYXYuanN4Il0sInNvdXJjZXNDb250ZW50IjpbImltcG9ydCBJY29uIGZyb20gJ0BzaGFyZWQvdWkvSWNvbi5qc3gnXG5cbmNvbnN0IFRBQlMgPSBbXG4gIHsgaWQ6ICd0b2RheScsIGxhYmVsOiAn2KfZhdix2YjYsicsIGljb246ICd0cm9waHknIH0sXG4gIHsgaWQ6ICd0cmVuZHMnLCBsYWJlbDogJ9ix2YjZhtivJywgaWNvbjogJ2NoYXJ0JyB9LFxuICB7IGlkOiAnc2V0dGluZ3MnLCBsYWJlbDogJ9iq2YbYuNuM2YXYp9iqJywgaWNvbjogJ2dlYXInIH0sXG5dXG5cbmV4cG9ydCBkZWZhdWx0IGZ1bmN0aW9uIENoYWxsZW5nZVNlY3Rpb25OYXYoeyBhY3RpdmUsIG9uU2VsZWN0IH0pIHtcbiAgcmV0dXJuIChcbiAgICA8bmF2XG4gICAgICBhcmlhLWxhYmVsPVwi2KjYrti04oCM2YfYp9uMINqG2KfZhNi04oCM2YfYp9uMINmI2LHYsti024xcIlxuICAgICAgY2xhc3NOYW1lPVwibWItNCBncmlkIGdyaWQtY29scy0zIGdhcC0xLjUgcm91bmRlZC0yeGwgYmctYmx1ZS01MDAvWzAuMDddIHAtMS41XCJcbiAgICA+XG4gICAgICB7VEFCUy5tYXAoKHsgaWQsIGxhYmVsLCBpY29uIH0pID0+IHtcbiAgICAgICAgY29uc3QgaXNBY3RpdmUgPSBpZCA9PT0gYWN0aXZlXG4gICAgICAgIHJldHVybiAoXG4gICAgICAgICAgPGJ1dHRvblxuICAgICAgICAgICAga2V5PXtpZH1cbiAgICAgICAgICAgIHR5cGU9XCJidXR0b25cIlxuICAgICAgICAgICAgYXJpYS1jdXJyZW50PXtpc0FjdGl2ZSA/ICdwYWdlJyA6IHVuZGVmaW5lZH1cbiAgICAgICAgICAgIGFyaWEtY29udHJvbHM9XCJjaGFsbGVuZ2VzLXRhYi1wYW5lbFwiXG4gICAgICAgICAgICBvbkNsaWNrPXsoKSA9PiBvblNlbGVjdChpZCl9XG4gICAgICAgICAgICBjbGFzc05hbWU9e2BmbGV4IG1pbi1oLTExIGN1cnNvci1wb2ludGVyIGl0ZW1zLWNlbnRlciBqdXN0aWZ5LWNlbnRlciBnYXAtMS41IHJvdW5kZWQteGwgcHgtMiB0ZXh0LXhzIGZvbnQtYmxhY2sgdHJhbnNpdGlvbi1jb2xvcnMgZm9jdXMtdmlzaWJsZTpvdXRsaW5lLTIgZm9jdXMtdmlzaWJsZTpvdXRsaW5lLWJsdWUtNTAwICR7XG4gICAgICAgICAgICAgIGlzQWN0aXZlXG4gICAgICAgICAgICAgICAgPyAnYmctYmx1ZS03MDAgdGV4dC13aGl0ZSBzaGFkb3ctc20nXG4gICAgICAgICAgICAgICAgOiAndGV4dC1bdmFyKC0tbGFiZWwtMildIGhvdmVyOmJnLWJsdWUtNTAwLzEwJ1xuICAgICAgICAgICAgfWB9XG4gICAgICAgICAgPlxuICAgICAgICAgICAgPEljb24gbmFtZT17aWNvbn0gc2l6ZT17MTV9IC8+XG4gICAgICAgICAgICB7bGFiZWx9XG4gICAgICAgICAgPC9idXR0b24+XG4gICAgICAgIClcbiAgICAgIH0pfVxuICAgIDwvbmF2PlxuICApXG59XG4iXSwiZmlsZSI6Ii9zcmMvZG9tYWlucy9jaGFsbGVuZ2VzL2NvbXBvbmVudHMvQ2hhbGxlbmdlU2VjdGlvbk5hdi5qc3gifQ==
+
+//# vitestCache=W3siZmlsZSI6IjEiLCJpZCI6IjEiLCJ1cmwiOiIyIiwiaW1wb3J0ZWRVcmxzIjoiMyIsIm1hcHBpbmdzIjpmYWxzZX0sIkQ6L2NvZGUvbmV3LXNwb3J0IDIvZnJvbnRlbmQvc3JjL2RvbWFpbnMvY2hhbGxlbmdlcy9jb21wb25lbnRzL0NoYWxsZW5nZVNlY3Rpb25OYXYuanN4IiwiL3NyYy9kb21haW5zL2NoYWxsZW5nZXMvY29tcG9uZW50cy9DaGFsbGVuZ2VTZWN0aW9uTmF2LmpzeCIsW11d

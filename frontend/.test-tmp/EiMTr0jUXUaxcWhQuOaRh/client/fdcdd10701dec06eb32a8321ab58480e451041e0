@@ -1,0 +1,104 @@
+__vite_ssr_exportName__("NATIVE_KEYBOARD_EVENT", () => { try { return NATIVE_KEYBOARD_EVENT } catch {} });
+__vite_ssr_exportName__("nativeKeyboardHeight", () => { try { return nativeKeyboardHeight } catch {} });
+__vite_ssr_exportName__("visibleBottom", () => { try { return visibleBottom } catch {} });
+__vite_ssr_exportName__("revealAboveKeyboard", () => { try { return revealAboveKeyboard } catch {} });
+__vite_ssr_exportName__("startNativeKeyboard", () => { try { return startNativeKeyboard } catch {} });
+/* The soft keyboard on Android 15. An app that targets it is drawn edge to edge, and then
+adjustResize no longer shrinks the window when the keyboard comes up: innerHeight and the
+visualViewport keep their full height, so nothing on the page can tell that the bottom third
+of the screen is keys. First-launch "Connect to my server" and Home → Body weight had their
+inputs and buttons under the keyboard (Android QA, v1.3.9).
+
+MainActivity.keyboardScript passes the covered height as --native-kb on <html> (CSS pixels,
+0px when the keyboard is down), sets data-native-kb while it is up, and fires
+'opengym:native-keyboard'. The stylesheet lifts sheets and pads the page by it; this module
+keeps the focused field in view. Older Android versions still resize the window, never get
+the variable, and read 0 here — nothing changes for them, nor in a browser or on iOS. */
+const NATIVE_KEYBOARD_EVENT = "opengym:native-keyboard";
+// Room left between a revealed field and the keyboard's top edge.
+const MARGIN = 16;
+function nativeKeyboardHeight(doc = typeof document !== "undefined" ? document : null) {
+	const el = doc?.documentElement;
+	if (!el?.style) return 0;
+	const v = parseFloat(el.style.getPropertyValue("--native-kb"));
+	return Number.isFinite(v) && v > 0 ? v : 0;
+};
+/* The part of the screen the keyboard leaves: the visual viewport where the system shrinks it,
+the layout viewport less --native-kb where it does not, whichever is smaller. */
+function visibleBottom(win = typeof window !== "undefined" ? window : null) {
+	if (!win) return 0;
+	const vv = win.visualViewport;
+	const visual = vv ? (vv.offsetTop || 0) + (vv.height || win.innerHeight) : win.innerHeight;
+	return Math.min(visual, win.innerHeight - nativeKeyboardHeight(win.document));
+};
+function scrollsVertically(el, win) {
+	if (!el || el.nodeType !== 1) return false;
+	if (el.classList?.contains("sheet")) return true;
+	const oy = win.getComputedStyle?.(el)?.overflowY;
+	return (oy === "auto" || oy === "scroll") && el.scrollHeight > el.clientHeight;
+}
+/* Scroll the nearest scrollable ancestor (the sheet, most often; the page otherwise) just
+enough that `el` sits above the keyboard. Only that one scroller moves: scrollIntoView would
+walk every ancestor and, with the layout viewport still full height, think the field visible.
+Returns the distance scrolled, 0 when the field was already clear. */
+function revealAboveKeyboard(el, win = typeof window !== "undefined" ? window : null) {
+	if (!el || !win || typeof el.getBoundingClientRect !== "function") return 0;
+	const doc = win.document;
+	let scroller = el.parentElement;
+	while (scroller && scroller !== doc.body && scroller !== doc.documentElement && !scrollsVertically(scroller, win)) {
+		scroller = scroller.parentElement;
+	};
+	const page = !scroller || scroller === doc.body || scroller === doc.documentElement;
+	const r = el.getBoundingClientRect();
+	let bottom = visibleBottom(win) - MARGIN;
+	let top = MARGIN;
+	if (!page) {
+		const s = scroller.getBoundingClientRect();
+		bottom = Math.min(bottom, s.bottom - MARGIN);
+		top = Math.max(top, s.top + MARGIN);
+	};
+	let delta = 0;
+	if (r.bottom > bottom) delta = r.bottom - bottom;
+	// A tall field (a textarea) keeps its top on screen rather than its foot.
+	if (r.top - delta < top) delta = r.top - top;
+	if (!delta) return 0;
+	if (page) {
+		const se = doc.scrollingElement || doc.documentElement;
+		const before = se.scrollTop;
+		win.scrollTo?.(0, before + delta);
+		return (se.scrollTop || 0) - before || delta;
+	};
+	const before = scroller.scrollTop || 0;
+	scroller.scrollTop = before + delta;
+	return (scroller.scrollTop || 0) - before;
+};
+const isField = (el) => !!el && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName || ""));
+/* Installed once at start-up. Does anything only while --native-kb is above 0, so where the
+system resizes the window (Android 14 and older, iOS, browsers) the WebView's own
+reveal-on-focus keeps doing the work. */
+function startNativeKeyboard(win = typeof window !== "undefined" ? window : null) {
+	if (!win?.addEventListener) return () => {};
+	let frame = 0;
+	const reveal = () => {
+		if (frame) (win.cancelAnimationFrame || clearTimeout)(frame);
+		// After the sheet has taken its new bottom: one frame for the style, one for layout.
+		frame = (win.requestAnimationFrame || ((f) => setTimeout(f, 16)))(() => {
+			frame = 0;
+			const el = win.document.activeElement;
+			if (nativeKeyboardHeight(win.document) > 0 && isField(el)) revealAboveKeyboard(el, win);
+		});
+	};
+	const onFocus = (e) => {
+		if (isField(e.target)) reveal();
+	};
+	win.addEventListener(NATIVE_KEYBOARD_EVENT, reveal);
+	win.document.addEventListener("focusin", onFocus);
+	return () => {
+		win.removeEventListener(NATIVE_KEYBOARD_EVENT, reveal);
+		win.document.removeEventListener("focusin", onFocus);
+	};
+}
+//# sourceMappingSource=vite-generated
+//# sourceMappingURL=data:application/json;base64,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QUs7O0VBRTNELFNBQVMsSUFBSSwyQkFBMEIsTUFBSyxXQUFXLEdBQUcsRUFBRSxHQUFFLE9BQVE7R0FDcEUsUUFBUTtHQUNSLE1BQU0sS0FBSyxJQUFJLFNBQVM7R0FDeEIsSUFBSSxxQkFBcUIsSUFBSSxRQUFRLElBQUksS0FBSyxRQUFRLEVBQUUsR0FBRyxvQkFBb0IsSUFBSSxHQUFHO0VBQ3hGLENBQUM7Q0FDSDtDQUNBLE1BQU0sV0FBVSxNQUFLO0VBQUUsSUFBSSxRQUFRLEVBQUUsTUFBTSxHQUFHLE9BQU87Q0FBRTtDQUN2RCxJQUFJLGlCQUFpQix1QkFBdUIsTUFBTTtDQUNsRCxJQUFJLFNBQVMsaUJBQWlCLFdBQVcsT0FBTztDQUNoRCxhQUFhO0VBQ1gsSUFBSSxvQkFBb0IsdUJBQXVCLE1BQU07RUFDckQsSUFBSSxTQUFTLG9CQUFvQixXQUFXLE9BQU87Q0FDckQ7QUFDRiIsIm5hbWVzIjpbXSwiaWdub3JlTGlzdCI6W10sInNvdXJjZXMiOlsibmF0aXZlLWtleWJvYXJkLmpzIl0sInNvdXJjZXNDb250ZW50IjpbIi8qIFRoZSBzb2Z0IGtleWJvYXJkIG9uIEFuZHJvaWQgMTUuIEFuIGFwcCB0aGF0IHRhcmdldHMgaXQgaXMgZHJhd24gZWRnZSB0byBlZGdlLCBhbmQgdGhlblxyXG4gICBhZGp1c3RSZXNpemUgbm8gbG9uZ2VyIHNocmlua3MgdGhlIHdpbmRvdyB3aGVuIHRoZSBrZXlib2FyZCBjb21lcyB1cDogaW5uZXJIZWlnaHQgYW5kIHRoZVxyXG4gICB2aXN1YWxWaWV3cG9ydCBrZWVwIHRoZWlyIGZ1bGwgaGVpZ2h0LCBzbyBub3RoaW5nIG9uIHRoZSBwYWdlIGNhbiB0ZWxsIHRoYXQgdGhlIGJvdHRvbSB0aGlyZFxyXG4gICBvZiB0aGUgc2NyZWVuIGlzIGtleXMuIEZpcnN0LWxhdW5jaCBcIkNvbm5lY3QgdG8gbXkgc2VydmVyXCIgYW5kIEhvbWUg4oaSIEJvZHkgd2VpZ2h0IGhhZCB0aGVpclxyXG4gICBpbnB1dHMgYW5kIGJ1dHRvbnMgdW5kZXIgdGhlIGtleWJvYXJkIChBbmRyb2lkIFFBLCB2MS4zLjkpLlxyXG5cclxuICAgTWFpbkFjdGl2aXR5LmtleWJvYXJkU2NyaXB0IHBhc3NlcyB0aGUgY292ZXJlZCBoZWlnaHQgYXMgLS1uYXRpdmUta2Igb24gPGh0bWw+IChDU1MgcGl4ZWxzLFxyXG4gICAwcHggd2hlbiB0aGUga2V5Ym9hcmQgaXMgZG93biksIHNldHMgZGF0YS1uYXRpdmUta2Igd2hpbGUgaXQgaXMgdXAsIGFuZCBmaXJlc1xyXG4gICAnb3Blbmd5bTpuYXRpdmUta2V5Ym9hcmQnLiBUaGUgc3R5bGVzaGVldCBsaWZ0cyBzaGVldHMgYW5kIHBhZHMgdGhlIHBhZ2UgYnkgaXQ7IHRoaXMgbW9kdWxlXHJcbiAgIGtlZXBzIHRoZSBmb2N1c2VkIGZpZWxkIGluIHZpZXcuIE9sZGVyIEFuZHJvaWQgdmVyc2lvbnMgc3RpbGwgcmVzaXplIHRoZSB3aW5kb3csIG5ldmVyIGdldFxyXG4gICB0aGUgdmFyaWFibGUsIGFuZCByZWFkIDAgaGVyZSDigJQgbm90aGluZyBjaGFuZ2VzIGZvciB0aGVtLCBub3IgaW4gYSBicm93c2VyIG9yIG9uIGlPUy4gKi9cclxuXHJcbmV4cG9ydCBjb25zdCBOQVRJVkVfS0VZQk9BUkRfRVZFTlQgPSAnb3Blbmd5bTpuYXRpdmUta2V5Ym9hcmQnXHJcblxyXG4vLyBSb29tIGxlZnQgYmV0d2VlbiBhIHJldmVhbGVkIGZpZWxkIGFuZCB0aGUga2V5Ym9hcmQncyB0b3AgZWRnZS5cclxuY29uc3QgTUFSR0lOID0gMTZcclxuXHJcbmV4cG9ydCBmdW5jdGlvbiBuYXRpdmVLZXlib2FyZEhlaWdodChkb2MgPSB0eXBlb2YgZG9jdW1lbnQgIT09ICd1bmRlZmluZWQnID8gZG9jdW1lbnQgOiBudWxsKSB7XHJcbiAgY29uc3QgZWwgPSBkb2M/LmRvY3VtZW50RWxlbWVudFxyXG4gIGlmICghZWw/LnN0eWxlKSByZXR1cm4gMFxyXG4gIGNvbnN0IHYgPSBwYXJzZUZsb2F0KGVsLnN0eWxlLmdldFByb3BlcnR5VmFsdWUoJy0tbmF0aXZlLWtiJykpXHJcbiAgcmV0dXJuIE51bWJlci5pc0Zpbml0ZSh2KSAmJiB2ID4gMCA/IHYgOiAwXHJcbn1cclxuXHJcbi8qIFRoZSBwYXJ0IG9mIHRoZSBzY3JlZW4gdGhlIGtleWJvYXJkIGxlYXZlczogdGhlIHZpc3VhbCB2aWV3cG9ydCB3aGVyZSB0aGUgc3lzdGVtIHNocmlua3MgaXQsXHJcbiAgIHRoZSBsYXlvdXQgdmlld3BvcnQgbGVzcyAtLW5hdGl2ZS1rYiB3aGVyZSBpdCBkb2VzIG5vdCwgd2hpY2hldmVyIGlzIHNtYWxsZXIuICovXHJcbmV4cG9ydCBmdW5jdGlvbiB2aXNpYmxlQm90dG9tKHdpbiA9IHR5cGVvZiB3aW5kb3cgIT09ICd1bmRlZmluZWQnID8gd2luZG93IDogbnVsbCkge1xyXG4gIGlmICghd2luKSByZXR1cm4gMFxyXG4gIGNvbnN0IHZ2ID0gd2luLnZpc3VhbFZpZXdwb3J0XHJcbiAgY29uc3QgdmlzdWFsID0gdnYgPyAodnYub2Zmc2V0VG9wIHx8IDApICsgKHZ2LmhlaWdodCB8fCB3aW4uaW5uZXJIZWlnaHQpIDogd2luLmlubmVySGVpZ2h0XHJcbiAgcmV0dXJuIE1hdGgubWluKHZpc3VhbCwgd2luLmlubmVySGVpZ2h0IC0gbmF0aXZlS2V5Ym9hcmRIZWlnaHQod2luLmRvY3VtZW50KSlcclxufVxyXG5cclxuZnVuY3Rpb24gc2Nyb2xsc1ZlcnRpY2FsbHkoZWwsIHdpbikge1xyXG4gIGlmICghZWwgfHwgZWwubm9kZVR5cGUgIT09IDEpIHJldHVybiBmYWxzZVxyXG4gIGlmIChlbC5jbGFzc0xpc3Q/LmNvbnRhaW5zKCdzaGVldCcpKSByZXR1cm4gdHJ1ZVxyXG4gIGNvbnN0IG95ID0gd2luLmdldENvbXB1dGVkU3R5bGU/LihlbCk/Lm92ZXJmbG93WVxyXG4gIHJldHVybiAob3kgPT09ICdhdXRvJyB8fCBveSA9PT0gJ3Njcm9sbCcpICYmIGVsLnNjcm9sbEhlaWdodCA+IGVsLmNsaWVudEhlaWdodFxyXG59XHJcblxyXG4vKiBTY3JvbGwgdGhlIG5lYXJlc3Qgc2Nyb2xsYWJsZSBhbmNlc3RvciAodGhlIHNoZWV0LCBtb3N0IG9mdGVuOyB0aGUgcGFnZSBvdGhlcndpc2UpIGp1c3RcclxuICAgZW5vdWdoIHRoYXQgYGVsYCBzaXRzIGFib3ZlIHRoZSBrZXlib2FyZC4gT25seSB0aGF0IG9uZSBzY3JvbGxlciBtb3Zlczogc2Nyb2xsSW50b1ZpZXcgd291bGRcclxuICAgd2FsayBldmVyeSBhbmNlc3RvciBhbmQsIHdpdGggdGhlIGxheW91dCB2aWV3cG9ydCBzdGlsbCBmdWxsIGhlaWdodCwgdGhpbmsgdGhlIGZpZWxkIHZpc2libGUuXHJcbiAgIFJldHVybnMgdGhlIGRpc3RhbmNlIHNjcm9sbGVkLCAwIHdoZW4gdGhlIGZpZWxkIHdhcyBhbHJlYWR5IGNsZWFyLiAqL1xyXG5leHBvcnQgZnVuY3Rpb24gcmV2ZWFsQWJvdmVLZXlib2FyZChlbCwgd2luID0gdHlwZW9mIHdpbmRvdyAhPT0gJ3VuZGVmaW5lZCcgPyB3aW5kb3cgOiBudWxsKSB7XHJcbiAgaWYgKCFlbCB8fCAhd2luIHx8IHR5cGVvZiBlbC5nZXRCb3VuZGluZ0NsaWVudFJlY3QgIT09ICdmdW5jdGlvbicpIHJldHVybiAwXHJcbiAgY29uc3QgZG9jID0gd2luLmRvY3VtZW50XHJcbiAgbGV0IHNjcm9sbGVyID0gZWwucGFyZW50RWxlbWVudFxyXG4gIHdoaWxlIChzY3JvbGxlciAmJiBzY3JvbGxlciAhPT0gZG9jLmJvZHkgJiYgc2Nyb2xsZXIgIT09IGRvYy5kb2N1bWVudEVsZW1lbnQgJiYgIXNjcm9sbHNWZXJ0aWNhbGx5KHNjcm9sbGVyLCB3aW4pKSB7XHJcbiAgICBzY3JvbGxlciA9IHNjcm9sbGVyLnBhcmVudEVsZW1lbnRcclxuICB9XHJcbiAgY29uc3QgcGFnZSA9ICFzY3JvbGxlciB8fCBzY3JvbGxlciA9PT0gZG9jLmJvZHkgfHwgc2Nyb2xsZXIgPT09IGRvYy5kb2N1bWVudEVsZW1lbnRcclxuICBjb25zdCByID0gZWwuZ2V0Qm91bmRpbmdDbGllbnRSZWN0KClcclxuICBsZXQgYm90dG9tID0gdmlzaWJsZUJvdHRvbSh3aW4pIC0gTUFSR0lOXHJcbiAgbGV0IHRvcCA9IE1BUkdJTlxyXG4gIGlmICghcGFnZSkge1xyXG4gICAgY29uc3QgcyA9IHNjcm9sbGVyLmdldEJvdW5kaW5nQ2xpZW50UmVjdCgpXHJcbiAgICBib3R0b20gPSBNYXRoLm1pbihib3R0b20sIHMuYm90dG9tIC0gTUFSR0lOKVxyXG4gICAgdG9wID0gTWF0aC5tYXgodG9wLCBzLnRvcCArIE1BUkdJTilcclxuICB9XHJcbiAgbGV0IGRlbHRhID0gMFxyXG4gIGlmIChyLmJvdHRvbSA+IGJvdHRvbSkgZGVsdGEgPSByLmJvdHRvbSAtIGJvdHRvbVxyXG4gIC8vIEEgdGFsbCBmaWVsZCAoYSB0ZXh0YXJlYSkga2VlcHMgaXRzIHRvcCBvbiBzY3JlZW4gcmF0aGVyIHRoYW4gaXRzIGZvb3QuXHJcbiAgaWYgKHIudG9wIC0gZGVsdGEgPCB0b3ApIGRlbHRhID0gci50b3AgLSB0b3BcclxuICBpZiAoIWRlbHRhKSByZXR1cm4gMFxyXG4gIGlmIChwYWdlKSB7XHJcbiAgICBjb25zdCBzZSA9IGRvYy5zY3JvbGxpbmdFbGVtZW50IHx8IGRvYy5kb2N1bWVudEVsZW1lbnRcclxuICAgIGNvbnN0IGJlZm9yZSA9IHNlLnNjcm9sbFRvcFxyXG4gICAgd2luLnNjcm9sbFRvPy4oMCwgYmVmb3JlICsgZGVsdGEpXHJcbiAgICByZXR1cm4gKHNlLnNjcm9sbFRvcCB8fCAwKSAtIGJlZm9yZSB8fCBkZWx0YVxyXG4gIH1cclxuICBjb25zdCBiZWZvcmUgPSBzY3JvbGxlci5zY3JvbGxUb3AgfHwgMFxyXG4gIHNjcm9sbGVyLnNjcm9sbFRvcCA9IGJlZm9yZSArIGRlbHRhXHJcbiAgcmV0dXJuIChzY3JvbGxlci5zY3JvbGxUb3AgfHwgMCkgLSBiZWZvcmVcclxufVxyXG5cclxuY29uc3QgaXNGaWVsZCA9IGVsID0+ICEhZWwgJiYgKGVsLmlzQ29udGVudEVkaXRhYmxlIHx8IC9eKElOUFVUfFRFWFRBUkVBfFNFTEVDVCkkLy50ZXN0KGVsLnRhZ05hbWUgfHwgJycpKVxyXG5cclxuLyogSW5zdGFsbGVkIG9uY2UgYXQgc3RhcnQtdXAuIERvZXMgYW55dGhpbmcgb25seSB3aGlsZSAtLW5hdGl2ZS1rYiBpcyBhYm92ZSAwLCBzbyB3aGVyZSB0aGVcclxuICAgc3lzdGVtIHJlc2l6ZXMgdGhlIHdpbmRvdyAoQW5kcm9pZCAxNCBhbmQgb2xkZXIsIGlPUywgYnJvd3NlcnMpIHRoZSBXZWJWaWV3J3Mgb3duXHJcbiAgIHJldmVhbC1vbi1mb2N1cyBrZWVwcyBkb2luZyB0aGUgd29yay4gKi9cclxuZXhwb3J0IGZ1bmN0aW9uIHN0YXJ0TmF0aXZlS2V5Ym9hcmQod2luID0gdHlwZW9mIHdpbmRvdyAhPT0gJ3VuZGVmaW5lZCcgPyB3aW5kb3cgOiBudWxsKSB7XHJcbiAgaWYgKCF3aW4/LmFkZEV2ZW50TGlzdGVuZXIpIHJldHVybiAoKSA9PiB7fVxyXG4gIGxldCBmcmFtZSA9IDBcclxuICBjb25zdCByZXZlYWwgPSAoKSA9PiB7XHJcbiAgICBpZiAoZnJhbWUpICh3aW4uY2FuY2VsQW5pbWF0aW9uRnJhbWUgfHwgY2xlYXJUaW1lb3V0KShmcmFtZSlcclxuICAgIC8vIEFmdGVyIHRoZSBzaGVldCBoYXMgdGFrZW4gaXRzIG5ldyBib3R0b206IG9uZSBmcmFtZSBmb3IgdGhlIHN0eWxlLCBvbmUgZm9yIGxheW91dC5cclxuICAgIGZyYW1lID0gKHdpbi5yZXF1ZXN0QW5pbWF0aW9uRnJhbWUgfHwgKGYgPT4gc2V0VGltZW91dChmLCAxNikpKSgoKSA9PiB7XHJcbiAgICAgIGZyYW1lID0gMFxyXG4gICAgICBjb25zdCBlbCA9IHdpbi5kb2N1bWVudC5hY3RpdmVFbGVtZW50XHJcbiAgICAgIGlmIChuYXRpdmVLZXlib2FyZEhlaWdodCh3aW4uZG9jdW1lbnQpID4gMCAmJiBpc0ZpZWxkKGVsKSkgcmV2ZWFsQWJvdmVLZXlib2FyZChlbCwgd2luKVxyXG4gICAgfSlcclxuICB9XHJcbiAgY29uc3Qgb25Gb2N1cyA9IGUgPT4geyBpZiAoaXNGaWVsZChlLnRhcmdldCkpIHJldmVhbCgpIH1cclxuICB3aW4uYWRkRXZlbnRMaXN0ZW5lcihOQVRJVkVfS0VZQk9BUkRfRVZFTlQsIHJldmVhbClcclxuICB3aW4uZG9jdW1lbnQuYWRkRXZlbnRMaXN0ZW5lcignZm9jdXNpbicsIG9uRm9jdXMpXHJcbiAgcmV0dXJuICgpID0+IHtcclxuICAgIHdpbi5yZW1vdmVFdmVudExpc3RlbmVyKE5BVElWRV9LRVlCT0FSRF9FVkVOVCwgcmV2ZWFsKVxyXG4gICAgd2luLmRvY3VtZW50LnJlbW92ZUV2ZW50TGlzdGVuZXIoJ2ZvY3VzaW4nLCBvbkZvY3VzKVxyXG4gIH1cclxufVxyXG4iXSwiZmlsZSI6Ii9zcmMvYXBwL2xpYi9uYXRpdmUta2V5Ym9hcmQuanMifQ==
+
+//# vitestCache=W3siZmlsZSI6IjEiLCJpZCI6IjEiLCJ1cmwiOiIyIiwiaW1wb3J0ZWRVcmxzIjoiMyIsIm1hcHBpbmdzIjpmYWxzZX0sIkQ6L2NvZGUvbmV3LXNwb3J0IDIvZnJvbnRlbmQvc3JjL2FwcC9saWIvbmF0aXZlLWtleWJvYXJkLmpzIiwiL3NyYy9hcHAvbGliL25hdGl2ZS1rZXlib2FyZC5qcyIsW11d

@@ -4,11 +4,13 @@ services:
   api:
     image: opengym-api:dev
     build:
-      context: ./api
+      context: .
+      dockerfile: api/Dockerfile
       target: base
     command: ["node", "--watch", "server.js"]
     volumes:
       - ./api:/app
+      - ./frontend/src/domains/challenges/lib/biopad-official-challenges.json:/frontend/src/domains/challenges/lib/biopad-official-challenges.json:ro
       - /app/node_modules
       - ./data:/data
       - ./coach-auth:/coach-auth

@@ -1,0 +1,87 @@
+__vite_ssr_exportName__("withTimeout", () => { try { return withTimeout } catch {} });
+__vite_ssr_exportName__("secureGet", () => { try { return secureGet } catch {} });
+__vite_ssr_exportName__("secureSet", () => { try { return secureSet } catch {} });
+__vite_ssr_exportName__("secureRemove", () => { try { return secureRemove } catch {} });
+__vite_ssr_exportName__("getApiKey", () => { try { return getApiKey } catch {} });
+__vite_ssr_exportName__("setApiKey", () => { try { return setApiKey } catch {} });
+__vite_ssr_exportName__("clearApiKey", () => { try { return clearApiKey } catch {} });
+// Where the phone keeps the user's own API key: the platform's secure storage — the Keychain on
+// iOS, the Keystore-backed EncryptedSharedPreferences on Android — and nowhere else. Never in
+// S (which syncs and exports), never in localStorage (which the WebView evicts and any page on
+// the same origin can read), never in the coach device file next to it.
+//
+// The plugin is imported lazily and every call is wrapped: on a plain web dev run it stores
+// to localStorage by its own admission, and in a test there is no platform at all. In both
+// cases the fallback is a process-local map that forgets on reload, which is the honest
+// behaviour for a place that cannot keep a secret.
+const KEY = "coach.apiKey";
+const memory = new Map();
+// The loaded plugin travels inside a plain object, never as a promise's own value (no `await`
+// or `.then` may ever hand the proxy back bare — the wrapper below is the whole point). Capacitor's
+// registerPlugin() hands out a Proxy that answers EVERY property name with a native-method
+// wrapper — `then` included — so a promise that resolves to the proxy itself takes it for a
+// thenable, calls SecureStorage.then() on the native side ("not implemented on android"), and
+// never settles. That one await hung the whole feature on the phone: "Save and use the Coach"
+// greyed out forever, the key "not saved", the Coach "thinking" without end (issues #42, #58).
+let pluginPromise = null;
+function plugin() {
+	if (!pluginPromise) {
+		pluginPromise = __vite_ssr_dynamic_import__("/node_modules/@aparajita/capacitor-secure-storage/dist/esm/index.js").then((m) => ({ store: m && m.SecureStorage && typeof m.SecureStorage.get === "function" ? m.SecureStorage : null })).catch(() => ({ store: null }));
+	};
+	return pluginPromise;
+}
+// A native call that never answers must not hang the setup screen behind a greyed-out button
+// (issue #42: "Save and use the Coach" stayed disabled forever on one Android 16 phone). After
+// this long the platform store is treated as unavailable and the process-local map takes over.
+const NATIVE_TIMEOUT_MS = 4e3;
+const withTimeout = (promise, ms = NATIVE_TIMEOUT_MS) => new Promise((resolve, reject) => {
+	const tm = setTimeout(() => reject(new Error("secure storage timed out")), ms);
+	promise.then((v) => {
+		clearTimeout(tm);
+		resolve(v);
+	}, (e) => {
+		clearTimeout(tm);
+		reject(e);
+	});
+});
+// Any small secret under a key of its own, with the same fallbacks: shared/api/cf-access.js keeps the
+// Cloudflare Access service token here, beside the Coach's API key.
+async function secureGet(key) {
+	const { store: p } = await plugin();
+	if (p) {
+		try {
+			const v = await withTimeout(p.get(key));
+			return typeof v === "string" && v ? v : null;
+		} catch {}
+	};
+	return memory.get(key) || null;
+};
+async function secureSet(key, value) {
+	const v = String(value || "").trim();
+	if (!v) return secureRemove(key);
+	const { store: p } = await plugin();
+	if (p) {
+		try {
+			await withTimeout(p.set(key, v));
+			memory.delete(key);
+			return;
+		} catch {}
+	};
+	memory.set(key, v);
+};
+async function secureRemove(key) {
+	const { store: p } = await plugin();
+	if (p) {
+		try {
+			await withTimeout(p.remove(key));
+		} catch {}
+	};
+	memory.delete(key);
+};
+const getApiKey = () => secureGet(KEY);
+const setApiKey = (value) => secureSet(KEY, value);
+const clearApiKey = () => secureRemove(KEY);
+//# sourceMappingSource=vite-generated
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJtYXBwaW5ncyI6IkFBQUEsQ0FBQTs7Ozs7Ozs7Ozs7Ozs7OztBQVNBLE1BQU0sTUFBTTtBQUNaLE1BQU0sU0FBUyxJQUFJLElBQUk7Ozs7Ozs7O0FBU3ZCLElBQUksZ0JBQWdCO0FBQ3BCLFNBQVMsU0FBUztDQUNoQixJQUFJLENBQUMsZUFBZTtFQUNsQixnQkFBZ0IsNEJBQU8sMENBQ3BCLFFBQUssS0FBUSxVQUFPLENBQUssRUFBRSxpQkFBaUIsT0FBTyxFQUFFLG1CQUFjLEdBQVEsdUJBQWUsUUFBZ0IsVUFDMUcsbUJBQWUsRUFBTyxLQUFLLEVBQUU7Q0FDbEM7Q0FDQSxPQUFPO0FBQ1Q7Ozs7QUFLQSxNQUFNLG9CQUFvQjtBQUNuQixNQUFNLGVBQWUsU0FBUyxLQUFLLHNCQUFzQixJQUFJLFNBQVMsU0FBUyxXQUFXO0NBQy9GLE1BQU0sS0FBSyxpQkFBaUIsT0FBTyxJQUFJLE1BQU0sMEJBQTBCLENBQUMsR0FBRyxFQUFFO0NBQzdFLFFBQVEsTUFBSyxNQUFLO0VBQUUsYUFBYSxFQUFFO0VBQUcsUUFBUSxDQUFDO0NBQUUsSUFBRyxNQUFLO0VBQUUsYUFBYSxFQUFFO0VBQUcsT0FBTyxDQUFDO0NBQUUsQ0FBQztBQUMxRixDQUFDOzs7QUFJTSxlQUFlLFVBQVUsS0FBSztDQUNuQyxNQUFNLEVBQUUsT0FBTyxNQUFNLE1BQU0sT0FBTztDQUNsQyxJQUFJLEdBQUc7RUFDTCxJQUFJO0dBQUUsTUFBTSxJQUFJLE1BQU0sWUFBWSxFQUFFLElBQUksR0FBRyxDQUFDO0dBQUcsT0FBTyxPQUFPLE1BQU0sWUFBWSxJQUFJLElBQUk7RUFBSyxRQUFRLENBQXFCO0NBQzNIO0NBQ0EsT0FBTyxPQUFPLElBQUksR0FBRyxLQUFLO0FBQzVCO0FBQ08sZUFBZSxVQUFVLEtBQUssT0FBTztDQUMxQyxNQUFNLElBQUksT0FBTyxTQUFTLEVBQUUsQ0FBQyxDQUFDLEtBQUs7Q0FDbkMsSUFBSSxDQUFDLEdBQUcsT0FBTyxhQUFhLEdBQUc7Q0FDL0IsTUFBTSxFQUFFLE9BQU8sTUFBTSxNQUFNLE9BQU87Q0FDbEMsSUFBSSxHQUFHO0VBQ0wsSUFBSTtHQUFFLE1BQU0sWUFBWSxFQUFFLElBQUksS0FBSyxDQUFDLENBQUM7R0FBRyxPQUFPLE9BQU8sR0FBRztHQUFHO0VBQU8sUUFBUSxDQUFxQjtDQUNsRztDQUNBLE9BQU8sSUFBSSxLQUFLLENBQUM7QUFDbkI7QUFDTyxlQUFlLGFBQWEsS0FBSztDQUN0QyxNQUFNLEVBQUUsT0FBTyxNQUFNLE1BQU0sT0FBTztDQUNsQyxJQUFJLEdBQUc7RUFBRSxJQUFJO0dBQUUsTUFBTSxZQUFZLEVBQUUsT0FBTyxHQUFHLENBQUM7RUFBRSxRQUFRLENBQXlCO0NBQUU7Q0FDbkYsT0FBTyxPQUFPLEdBQUc7QUFDbkI7QUFFTyxNQUFNLGtCQUFrQixVQUFVLEdBQUc7QUFDckMsTUFBTSxhQUFZLFVBQVMsVUFBVSxLQUFLLEtBQUs7QUFDL0MsTUFBTSxvQkFBb0IsYUFBYSxHQUFHIiwibmFtZXMiOltdLCJpZ25vcmVMaXN0IjpbXSwic291cmNlcyI6WyJjb2FjaC1zZWNyZXRzLmpzIl0sInNvdXJjZXNDb250ZW50IjpbIi8vIFdoZXJlIHRoZSBwaG9uZSBrZWVwcyB0aGUgdXNlcidzIG93biBBUEkga2V5OiB0aGUgcGxhdGZvcm0ncyBzZWN1cmUgc3RvcmFnZSDigJQgdGhlIEtleWNoYWluIG9uXHJcbi8vIGlPUywgdGhlIEtleXN0b3JlLWJhY2tlZCBFbmNyeXB0ZWRTaGFyZWRQcmVmZXJlbmNlcyBvbiBBbmRyb2lkIOKAlCBhbmQgbm93aGVyZSBlbHNlLiBOZXZlciBpblxyXG4vLyBTICh3aGljaCBzeW5jcyBhbmQgZXhwb3J0cyksIG5ldmVyIGluIGxvY2FsU3RvcmFnZSAod2hpY2ggdGhlIFdlYlZpZXcgZXZpY3RzIGFuZCBhbnkgcGFnZSBvblxyXG4vLyB0aGUgc2FtZSBvcmlnaW4gY2FuIHJlYWQpLCBuZXZlciBpbiB0aGUgY29hY2ggZGV2aWNlIGZpbGUgbmV4dCB0byBpdC5cclxuLy9cclxuLy8gVGhlIHBsdWdpbiBpcyBpbXBvcnRlZCBsYXppbHkgYW5kIGV2ZXJ5IGNhbGwgaXMgd3JhcHBlZDogb24gYSBwbGFpbiB3ZWIgZGV2IHJ1biBpdCBzdG9yZXNcclxuLy8gdG8gbG9jYWxTdG9yYWdlIGJ5IGl0cyBvd24gYWRtaXNzaW9uLCBhbmQgaW4gYSB0ZXN0IHRoZXJlIGlzIG5vIHBsYXRmb3JtIGF0IGFsbC4gSW4gYm90aFxyXG4vLyBjYXNlcyB0aGUgZmFsbGJhY2sgaXMgYSBwcm9jZXNzLWxvY2FsIG1hcCB0aGF0IGZvcmdldHMgb24gcmVsb2FkLCB3aGljaCBpcyB0aGUgaG9uZXN0XHJcbi8vIGJlaGF2aW91ciBmb3IgYSBwbGFjZSB0aGF0IGNhbm5vdCBrZWVwIGEgc2VjcmV0LlxyXG5jb25zdCBLRVkgPSAnY29hY2guYXBpS2V5J1xyXG5jb25zdCBtZW1vcnkgPSBuZXcgTWFwKClcclxuXHJcbi8vIFRoZSBsb2FkZWQgcGx1Z2luIHRyYXZlbHMgaW5zaWRlIGEgcGxhaW4gb2JqZWN0LCBuZXZlciBhcyBhIHByb21pc2UncyBvd24gdmFsdWUgKG5vIGBhd2FpdGBcclxuLy8gb3IgYC50aGVuYCBtYXkgZXZlciBoYW5kIHRoZSBwcm94eSBiYWNrIGJhcmUg4oCUIHRoZSB3cmFwcGVyIGJlbG93IGlzIHRoZSB3aG9sZSBwb2ludCkuIENhcGFjaXRvcidzXHJcbi8vIHJlZ2lzdGVyUGx1Z2luKCkgaGFuZHMgb3V0IGEgUHJveHkgdGhhdCBhbnN3ZXJzIEVWRVJZIHByb3BlcnR5IG5hbWUgd2l0aCBhIG5hdGl2ZS1tZXRob2RcclxuLy8gd3JhcHBlciDigJQgYHRoZW5gIGluY2x1ZGVkIOKAlCBzbyBhIHByb21pc2UgdGhhdCByZXNvbHZlcyB0byB0aGUgcHJveHkgaXRzZWxmIHRha2VzIGl0IGZvciBhXHJcbi8vIHRoZW5hYmxlLCBjYWxscyBTZWN1cmVTdG9yYWdlLnRoZW4oKSBvbiB0aGUgbmF0aXZlIHNpZGUgKFwibm90IGltcGxlbWVudGVkIG9uIGFuZHJvaWRcIiksIGFuZFxyXG4vLyBuZXZlciBzZXR0bGVzLiBUaGF0IG9uZSBhd2FpdCBodW5nIHRoZSB3aG9sZSBmZWF0dXJlIG9uIHRoZSBwaG9uZTogXCJTYXZlIGFuZCB1c2UgdGhlIENvYWNoXCJcclxuLy8gZ3JleWVkIG91dCBmb3JldmVyLCB0aGUga2V5IFwibm90IHNhdmVkXCIsIHRoZSBDb2FjaCBcInRoaW5raW5nXCIgd2l0aG91dCBlbmQgKGlzc3VlcyAjNDIsICM1OCkuXHJcbmxldCBwbHVnaW5Qcm9taXNlID0gbnVsbFxyXG5mdW5jdGlvbiBwbHVnaW4oKSB7XHJcbiAgaWYgKCFwbHVnaW5Qcm9taXNlKSB7XHJcbiAgICBwbHVnaW5Qcm9taXNlID0gaW1wb3J0KCdAYXBhcmFqaXRhL2NhcGFjaXRvci1zZWN1cmUtc3RvcmFnZScpXHJcbiAgICAgIC50aGVuKG0gPT4gKHsgc3RvcmU6IG0gJiYgbS5TZWN1cmVTdG9yYWdlICYmIHR5cGVvZiBtLlNlY3VyZVN0b3JhZ2UuZ2V0ID09PSAnZnVuY3Rpb24nID8gbS5TZWN1cmVTdG9yYWdlIDogbnVsbCB9KSlcclxuICAgICAgLmNhdGNoKCgpID0+ICh7IHN0b3JlOiBudWxsIH0pKVxyXG4gIH1cclxuICByZXR1cm4gcGx1Z2luUHJvbWlzZVxyXG59XHJcblxyXG4vLyBBIG5hdGl2ZSBjYWxsIHRoYXQgbmV2ZXIgYW5zd2VycyBtdXN0IG5vdCBoYW5nIHRoZSBzZXR1cCBzY3JlZW4gYmVoaW5kIGEgZ3JleWVkLW91dCBidXR0b25cclxuLy8gKGlzc3VlICM0MjogXCJTYXZlIGFuZCB1c2UgdGhlIENvYWNoXCIgc3RheWVkIGRpc2FibGVkIGZvcmV2ZXIgb24gb25lIEFuZHJvaWQgMTYgcGhvbmUpLiBBZnRlclxyXG4vLyB0aGlzIGxvbmcgdGhlIHBsYXRmb3JtIHN0b3JlIGlzIHRyZWF0ZWQgYXMgdW5hdmFpbGFibGUgYW5kIHRoZSBwcm9jZXNzLWxvY2FsIG1hcCB0YWtlcyBvdmVyLlxyXG5jb25zdCBOQVRJVkVfVElNRU9VVF9NUyA9IDQwMDBcclxuZXhwb3J0IGNvbnN0IHdpdGhUaW1lb3V0ID0gKHByb21pc2UsIG1zID0gTkFUSVZFX1RJTUVPVVRfTVMpID0+IG5ldyBQcm9taXNlKChyZXNvbHZlLCByZWplY3QpID0+IHtcclxuICBjb25zdCB0bSA9IHNldFRpbWVvdXQoKCkgPT4gcmVqZWN0KG5ldyBFcnJvcignc2VjdXJlIHN0b3JhZ2UgdGltZWQgb3V0JykpLCBtcylcclxuICBwcm9taXNlLnRoZW4odiA9PiB7IGNsZWFyVGltZW91dCh0bSk7IHJlc29sdmUodikgfSwgZSA9PiB7IGNsZWFyVGltZW91dCh0bSk7IHJlamVjdChlKSB9KVxyXG59KVxyXG5cclxuLy8gQW55IHNtYWxsIHNlY3JldCB1bmRlciBhIGtleSBvZiBpdHMgb3duLCB3aXRoIHRoZSBzYW1lIGZhbGxiYWNrczogc2hhcmVkL2FwaS9jZi1hY2Nlc3MuanMga2VlcHMgdGhlXHJcbi8vIENsb3VkZmxhcmUgQWNjZXNzIHNlcnZpY2UgdG9rZW4gaGVyZSwgYmVzaWRlIHRoZSBDb2FjaCdzIEFQSSBrZXkuXHJcbmV4cG9ydCBhc3luYyBmdW5jdGlvbiBzZWN1cmVHZXQoa2V5KSB7XHJcbiAgY29uc3QgeyBzdG9yZTogcCB9ID0gYXdhaXQgcGx1Z2luKClcclxuICBpZiAocCkge1xyXG4gICAgdHJ5IHsgY29uc3QgdiA9IGF3YWl0IHdpdGhUaW1lb3V0KHAuZ2V0KGtleSkpOyByZXR1cm4gdHlwZW9mIHYgPT09ICdzdHJpbmcnICYmIHYgPyB2IDogbnVsbCB9IGNhdGNoIHsgLyogZmFsbCB0aHJvdWdoICovIH1cclxuICB9XHJcbiAgcmV0dXJuIG1lbW9yeS5nZXQoa2V5KSB8fCBudWxsXHJcbn1cclxuZXhwb3J0IGFzeW5jIGZ1bmN0aW9uIHNlY3VyZVNldChrZXksIHZhbHVlKSB7XHJcbiAgY29uc3QgdiA9IFN0cmluZyh2YWx1ZSB8fCAnJykudHJpbSgpXHJcbiAgaWYgKCF2KSByZXR1cm4gc2VjdXJlUmVtb3ZlKGtleSlcclxuICBjb25zdCB7IHN0b3JlOiBwIH0gPSBhd2FpdCBwbHVnaW4oKVxyXG4gIGlmIChwKSB7XHJcbiAgICB0cnkgeyBhd2FpdCB3aXRoVGltZW91dChwLnNldChrZXksIHYpKTsgbWVtb3J5LmRlbGV0ZShrZXkpOyByZXR1cm4gfSBjYXRjaCB7IC8qIGZhbGwgdGhyb3VnaCAqLyB9XHJcbiAgfVxyXG4gIG1lbW9yeS5zZXQoa2V5LCB2KVxyXG59XHJcbmV4cG9ydCBhc3luYyBmdW5jdGlvbiBzZWN1cmVSZW1vdmUoa2V5KSB7XHJcbiAgY29uc3QgeyBzdG9yZTogcCB9ID0gYXdhaXQgcGx1Z2luKClcclxuICBpZiAocCkgeyB0cnkgeyBhd2FpdCB3aXRoVGltZW91dChwLnJlbW92ZShrZXkpKSB9IGNhdGNoIHsgLyogbm90aGluZyB0byBjbGVhciAqLyB9IH1cclxuICBtZW1vcnkuZGVsZXRlKGtleSlcclxufVxyXG5cclxuZXhwb3J0IGNvbnN0IGdldEFwaUtleSA9ICgpID0+IHNlY3VyZUdldChLRVkpXHJcbmV4cG9ydCBjb25zdCBzZXRBcGlLZXkgPSB2YWx1ZSA9PiBzZWN1cmVTZXQoS0VZLCB2YWx1ZSlcclxuZXhwb3J0IGNvbnN0IGNsZWFyQXBpS2V5ID0gKCkgPT4gc2VjdXJlUmVtb3ZlKEtFWSlcclxuIl0sImZpbGUiOiIvc3JjL2RvbWFpbnMvY29hY2hpbmcvbGliL2NvYWNoL2NvYWNoLXNlY3JldHMuanMifQ==
+
+//# vitestCache=W3siZmlsZSI6IjEiLCJpZCI6IjEiLCJ1cmwiOiIyIiwiaW1wb3J0ZWRVcmxzIjoiMyIsIm1hcHBpbmdzIjpmYWxzZX0sIkQ6L2NvZGUvbmV3LXNwb3J0IDIvZnJvbnRlbmQvc3JjL2RvbWFpbnMvY29hY2hpbmcvbGliL2NvYWNoL2NvYWNoLXNlY3JldHMuanMiLCIvc3JjL2RvbWFpbnMvY29hY2hpbmcvbGliL2NvYWNoL2NvYWNoLXNlY3JldHMuanMiLFtdXQ==

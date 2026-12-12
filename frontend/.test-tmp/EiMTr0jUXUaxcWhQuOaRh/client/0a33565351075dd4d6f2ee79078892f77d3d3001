@@ -1,0 +1,44 @@
+__vite_ssr_exportName__("entryProgress", () => { try { return entryProgress } catch {} });
+__vite_ssr_exportName__("exerciseChips", () => { try { return exerciseChips } catch {} });
+const __vite_ssr_import_0__ = await __vite_ssr_import__("/src/domains/workout/lib/history/history.js", {"importedNames":["supersetUnits"]});
+const __vite_ssr_import_1__ = await __vite_ssr_import__("/src/domains/workout/lib/workout-model.js", {"importedNames":["isWarmupRow","isSideSet"]});
+// The chip row at the top of a running workout (#323, the "coloured dots" of #163): one chip per
+// unit (a superset is one chip), saying how far along it is. It needs no new data, only the
+// session's own rows, so it lives here as a plain function the view and the tests share.
+
+
+// Anything ticked counts as a start, one side of a per-side set included.
+const touched = (s) => !!(s.done || (0,__vite_ssr_import_1__.isSideSet)(s) && (s.sides.L?.done || s.sides.R?.done));
+/** How far one exercise is: 'done' once every work set is ticked (a warm-up you skipped does not
+*  hold the chip back), 'partial' once anything is ticked, else 'todo'. An exercise with no rows
+*  yet has nothing done. */
+function entryProgress(entry) {
+	const sets = entry?.sets || [];
+	const work = sets.filter((s) => !(0,__vite_ssr_import_1__.isWarmupRow)(s));
+	if (work.length && work.every((s) => s.done)) return "done";
+	return sets.some(touched) ? "partial" : "todo";
+};
+/** One chip per unit: { key, unit, n, state, current }. A superset is done when all of its
+*  members are, and started when any of them is. `cur` is the session's marker (s.active.cur). */
+function exerciseChips(entries, cur) {
+	const list = Array.isArray(entries) ? entries : [];
+	return (0,__vite_ssr_import_0__.supersetUnits)(list).map((unit, k) => {
+		const states = unit.map((idx) => entryProgress(list[idx]));
+		const state = states.every((s) => s === "done") ? "done" : states.some((s) => s !== "todo") ? "partial" : "todo";
+		const isAdded = unit.some((idx) => !!list[idx]?.added);
+		const isReplaced = unit.some((idx) => !!list[idx]?.replaced);
+		return {
+			key: unit.join("-"),
+			unit,
+			n: k + 1,
+			state,
+			current: unit.includes(cur),
+			isAdded,
+			isReplaced
+		};
+	});
+}
+//# sourceMappingSource=vite-generated
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJtYXBwaW5ncyI6IkFBQUEsQ0FBQTs7QUFHQTtBQUNBOzs7Ozs7O0FBR0EsTUFBTSxXQUFVLE1BQUssQ0FBQyxFQUFFLEVBQUUsUUFBUyxvQ0FBVSxDQUFDLE1BQU0sRUFBRSxNQUFNLEdBQUcsUUFBUSxFQUFFLE1BQU0sR0FBRzs7OztBQUszRSxTQUFTLGNBQWMsT0FBTztDQUNuQyxNQUFNLE9BQU8sT0FBTyxRQUFRLENBQUM7Q0FDN0IsTUFBTSxPQUFPLEtBQUssUUFBTyxNQUFLLENBQUMsc0NBQVksQ0FBQyxDQUFDO0NBQzdDLElBQUksS0FBSyxVQUFVLEtBQUssT0FBTSxNQUFLLEVBQUUsSUFBSSxHQUFHLE9BQU87Q0FDbkQsT0FBTyxLQUFLLEtBQUssT0FBTyxJQUFJLFlBQVk7QUFDMUM7OztBQUlPLFNBQVMsY0FBYyxTQUFTLEtBQUs7Q0FDMUMsTUFBTSxPQUFPLE1BQU0sUUFBUSxPQUFPLElBQUksVUFBVSxDQUFDO0NBQ2pELE9BQU8sd0NBQWMsSUFBSSxDQUFDLENBQUMsS0FBSyxNQUFNLE1BQU07RUFDMUMsTUFBTSxTQUFTLEtBQUssS0FBSSxRQUFPLGNBQWMsS0FBSyxJQUFJLENBQUM7RUFDdkQsTUFBTSxRQUFRLE9BQU8sT0FBTSxNQUFLLE1BQU0sTUFBTSxJQUFJLFNBQVMsT0FBTyxNQUFLLE1BQUssTUFBTSxNQUFNLElBQUksWUFBWTtFQUN0RyxNQUFNLFVBQVUsS0FBSyxNQUFLLFFBQU8sQ0FBQyxDQUFDLEtBQUssSUFBSSxFQUFFLEtBQUs7RUFDbkQsTUFBTSxhQUFhLEtBQUssTUFBSyxRQUFPLENBQUMsQ0FBQyxLQUFLLElBQUksRUFBRSxRQUFRO0VBQ3pELE9BQU87R0FBRSxLQUFLLEtBQUssS0FBSyxHQUFHO0dBQUc7R0FBTSxHQUFHLElBQUk7R0FBRztHQUFPLFNBQVMsS0FBSyxTQUFTLEdBQUc7R0FBRztHQUFTO0VBQVc7Q0FDeEcsQ0FBQztBQUNIIiwibmFtZXMiOltdLCJpZ25vcmVMaXN0IjpbXSwic291cmNlcyI6WyJleGVyY2lzZS1jaGlwcy5qcyJdLCJzb3VyY2VzQ29udGVudCI6WyIvLyBUaGUgY2hpcCByb3cgYXQgdGhlIHRvcCBvZiBhIHJ1bm5pbmcgd29ya291dCAoIzMyMywgdGhlIFwiY29sb3VyZWQgZG90c1wiIG9mICMxNjMpOiBvbmUgY2hpcCBwZXJcclxuLy8gdW5pdCAoYSBzdXBlcnNldCBpcyBvbmUgY2hpcCksIHNheWluZyBob3cgZmFyIGFsb25nIGl0IGlzLiBJdCBuZWVkcyBubyBuZXcgZGF0YSwgb25seSB0aGVcclxuLy8gc2Vzc2lvbidzIG93biByb3dzLCBzbyBpdCBsaXZlcyBoZXJlIGFzIGEgcGxhaW4gZnVuY3Rpb24gdGhlIHZpZXcgYW5kIHRoZSB0ZXN0cyBzaGFyZS5cclxuaW1wb3J0IHsgc3VwZXJzZXRVbml0cyB9IGZyb20gJy4uLy4uL3dvcmtvdXQvbGliL2hpc3RvcnkvaGlzdG9yeS5qcydcclxuaW1wb3J0IHsgaXNXYXJtdXBSb3csIGlzU2lkZVNldCB9IGZyb20gJy4uLy4uL3dvcmtvdXQvbGliL3dvcmtvdXQtbW9kZWwuanMnXHJcblxyXG4vLyBBbnl0aGluZyB0aWNrZWQgY291bnRzIGFzIGEgc3RhcnQsIG9uZSBzaWRlIG9mIGEgcGVyLXNpZGUgc2V0IGluY2x1ZGVkLlxyXG5jb25zdCB0b3VjaGVkID0gcyA9PiAhIShzLmRvbmUgfHwgKGlzU2lkZVNldChzKSAmJiAocy5zaWRlcy5MPy5kb25lIHx8IHMuc2lkZXMuUj8uZG9uZSkpKVxyXG5cclxuLyoqIEhvdyBmYXIgb25lIGV4ZXJjaXNlIGlzOiAnZG9uZScgb25jZSBldmVyeSB3b3JrIHNldCBpcyB0aWNrZWQgKGEgd2FybS11cCB5b3Ugc2tpcHBlZCBkb2VzIG5vdFxyXG4gKiAgaG9sZCB0aGUgY2hpcCBiYWNrKSwgJ3BhcnRpYWwnIG9uY2UgYW55dGhpbmcgaXMgdGlja2VkLCBlbHNlICd0b2RvJy4gQW4gZXhlcmNpc2Ugd2l0aCBubyByb3dzXHJcbiAqICB5ZXQgaGFzIG5vdGhpbmcgZG9uZS4gKi9cclxuZXhwb3J0IGZ1bmN0aW9uIGVudHJ5UHJvZ3Jlc3MoZW50cnkpIHtcclxuICBjb25zdCBzZXRzID0gZW50cnk/LnNldHMgfHwgW11cclxuICBjb25zdCB3b3JrID0gc2V0cy5maWx0ZXIocyA9PiAhaXNXYXJtdXBSb3cocykpXHJcbiAgaWYgKHdvcmsubGVuZ3RoICYmIHdvcmsuZXZlcnkocyA9PiBzLmRvbmUpKSByZXR1cm4gJ2RvbmUnXHJcbiAgcmV0dXJuIHNldHMuc29tZSh0b3VjaGVkKSA/ICdwYXJ0aWFsJyA6ICd0b2RvJ1xyXG59XHJcblxyXG4vKiogT25lIGNoaXAgcGVyIHVuaXQ6IHsga2V5LCB1bml0LCBuLCBzdGF0ZSwgY3VycmVudCB9LiBBIHN1cGVyc2V0IGlzIGRvbmUgd2hlbiBhbGwgb2YgaXRzXHJcbiAqICBtZW1iZXJzIGFyZSwgYW5kIHN0YXJ0ZWQgd2hlbiBhbnkgb2YgdGhlbSBpcy4gYGN1cmAgaXMgdGhlIHNlc3Npb24ncyBtYXJrZXIgKHMuYWN0aXZlLmN1cikuICovXHJcbmV4cG9ydCBmdW5jdGlvbiBleGVyY2lzZUNoaXBzKGVudHJpZXMsIGN1cikge1xyXG4gIGNvbnN0IGxpc3QgPSBBcnJheS5pc0FycmF5KGVudHJpZXMpID8gZW50cmllcyA6IFtdXHJcbiAgcmV0dXJuIHN1cGVyc2V0VW5pdHMobGlzdCkubWFwKCh1bml0LCBrKSA9PiB7XHJcbiAgICBjb25zdCBzdGF0ZXMgPSB1bml0Lm1hcChpZHggPT4gZW50cnlQcm9ncmVzcyhsaXN0W2lkeF0pKVxyXG4gICAgY29uc3Qgc3RhdGUgPSBzdGF0ZXMuZXZlcnkocyA9PiBzID09PSAnZG9uZScpID8gJ2RvbmUnIDogc3RhdGVzLnNvbWUocyA9PiBzICE9PSAndG9kbycpID8gJ3BhcnRpYWwnIDogJ3RvZG8nXHJcbiAgICBjb25zdCBpc0FkZGVkID0gdW5pdC5zb21lKGlkeCA9PiAhIWxpc3RbaWR4XT8uYWRkZWQpXHJcbiAgICBjb25zdCBpc1JlcGxhY2VkID0gdW5pdC5zb21lKGlkeCA9PiAhIWxpc3RbaWR4XT8ucmVwbGFjZWQpXHJcbiAgICByZXR1cm4geyBrZXk6IHVuaXQuam9pbignLScpLCB1bml0LCBuOiBrICsgMSwgc3RhdGUsIGN1cnJlbnQ6IHVuaXQuaW5jbHVkZXMoY3VyKSwgaXNBZGRlZCwgaXNSZXBsYWNlZCB9XHJcbiAgfSlcclxufVxyXG4iXSwiZmlsZSI6Ii9zcmMvZG9tYWlucy9leGVyY2lzZXMvbGliL2V4ZXJjaXNlLWNoaXBzLmpzIn0=
+
+//# vitestCache=W3siZmlsZSI6IjEiLCJpZCI6IjEiLCJ1cmwiOiIyIiwiaW1wb3J0ZWRVcmxzIjoiMyIsIm1hcHBpbmdzIjpmYWxzZX0sIkQ6L2NvZGUvbmV3LXNwb3J0IDIvZnJvbnRlbmQvc3JjL2RvbWFpbnMvZXhlcmNpc2VzL2xpYi9leGVyY2lzZS1jaGlwcy5qcyIsIi9zcmMvZG9tYWlucy9leGVyY2lzZXMvbGliL2V4ZXJjaXNlLWNoaXBzLmpzIixbXV0=

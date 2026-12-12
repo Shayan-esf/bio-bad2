@@ -1,0 +1,75 @@
+__vite_ssr_exportName__("default", () => { try { return CardIcon } catch {} });
+const __vite_ssr_import_0__ = await __vite_ssr_import__("/src/shared/ui/Icon.jsx", {"importedNames":["default"]});
+const __vite_ssr_import_1__ = await __vite_ssr_import__("/src/shared/ui/card-icon.css");
+const __vite_ssr_import_2__ = await __vite_ssr_import__("/node_modules/react/jsx-dev-runtime.js", {"importedNames":["jsxDEV"]});
+
+
+var _jsxFileName = "D:/code/new-sport 2/frontend/src/shared/ui/CardIcon.jsx";
+
+/**
+* Standardized Core UI frosted-glass squircle icon primitive used across all cards,
+* detail sections, and modals.
+*
+* @param {string} name - Icon glyph name (e.g. 'dumbbell', 'moon', 'scale', 'bolt', 'flame')
+* @param {string} tone - Theme tone: 'amber' | 'purple' | 'blue' | 'indigo' | 'mint' | 'emerald' | 'peach' | 'orange' | 'cyan' | 'pink' | 'rose' | 'coffee' | 'slate' | 'neutral'
+* @param {'sm' | 'md' | 'lg'} size - Squircle dimensions ('sm': 36px, 'md': 46px, 'lg': 50px)
+* @param {string} className - Optional Tailwind or custom classes
+* @param {object} style - Optional inline styles
+*/
+function CardIcon({ name, tone = "purple", size = "md", className = "", style = {}, ...rest }) {
+	// Normalize tones
+	const toneMap = {
+		green: "mint",
+		emerald: "mint",
+		teal: "cyan",
+		orange: "peach",
+		red: "rose",
+		sky: "blue"
+	};
+	const resolvedTone = toneMap[tone] || tone;
+	const sizeMap = {
+		sm: {
+			box: 34,
+			icon: 18,
+			radius: 11
+		},
+		md: {
+			box: 40,
+			icon: 21,
+			radius: 13
+		},
+		lg: {
+			box: 46,
+			icon: 23,
+			radius: 15
+		}
+	};
+	const { box, icon, radius } = sizeMap[size] || sizeMap.md;
+	return /* @__PURE__ */ (0,__vite_ssr_import_2__.jsxDEV)("span", {
+		className: `card-icon-squircle ${resolvedTone} flex-none shrink-0 flex items-center justify-center transition-colors ${className}`,
+		style: {
+			width: box,
+			height: box,
+			borderRadius: radius,
+			fontSize: icon,
+			...style
+		},
+		...rest,
+		children: /* @__PURE__ */ (0,__vite_ssr_import_2__.jsxDEV)((0,__vite_ssr_import_0__.default), {
+			name,
+			style: { fontSize: "1em" }
+		}, void 0, false, {
+			fileName: _jsxFileName,
+			lineNumber: 53,
+			columnNumber: 7
+		}, this)
+	}, void 0, false, {
+		fileName: _jsxFileName,
+		lineNumber: 42,
+		columnNumber: 5
+	}, this);
+}
+//# sourceMappingSource=vite-generated
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJtYXBwaW5ncyI6IkFBQUEsQ0FBQTtBQUFBO0FBQ0E7Ozs7Ozs7Ozs7Ozs7Ozs7QUFZZSxTQUFTLFNBQVMsRUFDL0IsTUFDQSxPQUFPLFVBQ1AsT0FBTyxNQUNQLFlBQVksSUFDWixRQUFRLENBQUMsR0FDVCxHQUFHLFFBQ0Y7O0NBRUQsTUFBTSxVQUFVO0VBQ2QsT0FBTztFQUNQLFNBQVM7RUFDVCxNQUFNO0VBQ04sUUFBUTtFQUNSLEtBQUs7RUFDTCxLQUFLO0NBQ1A7Q0FDQSxNQUFNLGVBQWUsUUFBUSxTQUFTO0NBRXRDLE1BQU0sVUFBVTtFQUNkLElBQUk7R0FBRSxLQUFLO0dBQUksTUFBTTtHQUFJLFFBQVE7RUFBRztFQUNwQyxJQUFJO0dBQUUsS0FBSztHQUFJLE1BQU07R0FBSSxRQUFRO0VBQUc7RUFDcEMsSUFBSTtHQUFFLEtBQUs7R0FBSSxNQUFNO0dBQUksUUFBUTtFQUFHO0NBQ3RDO0NBRUEsTUFBTSxFQUFFLEtBQUssTUFBTSxXQUFXLFFBQVEsU0FBUyxRQUFRO0NBRXZELE9BQ0UsaURBQUMsUUFBRDtFQUNFLFdBQVcsc0JBQXNCLGFBQWEseUVBQXlFO0VBQ3ZILE9BQU87R0FDTCxPQUFPO0dBQ1AsUUFBUTtHQUNSLGNBQWM7R0FDZCxVQUFVO0dBQ1YsR0FBRztFQUNMO0VBQ0EsR0FBSTtZQUVKLG9EQUFDLGdDQUFEO0dBQVk7R0FBTSxPQUFPLEVBQUUsVUFBVSxNQUFNO0VBQUk7Ozs7O0NBQzNDOzs7OztBQUVWIiwibmFtZXMiOltdLCJpZ25vcmVMaXN0IjpbXSwic291cmNlcyI6WyJDYXJkSWNvbi5qc3giXSwic291cmNlc0NvbnRlbnQiOlsiaW1wb3J0IEljb24gZnJvbSAnLi9JY29uLmpzeCdcbmltcG9ydCAnLi9jYXJkLWljb24uY3NzJ1xuXG4vKipcbiAqIFN0YW5kYXJkaXplZCBDb3JlIFVJIGZyb3N0ZWQtZ2xhc3Mgc3F1aXJjbGUgaWNvbiBwcmltaXRpdmUgdXNlZCBhY3Jvc3MgYWxsIGNhcmRzLFxuICogZGV0YWlsIHNlY3Rpb25zLCBhbmQgbW9kYWxzLlxuICpcbiAqIEBwYXJhbSB7c3RyaW5nfSBuYW1lIC0gSWNvbiBnbHlwaCBuYW1lIChlLmcuICdkdW1iYmVsbCcsICdtb29uJywgJ3NjYWxlJywgJ2JvbHQnLCAnZmxhbWUnKVxuICogQHBhcmFtIHtzdHJpbmd9IHRvbmUgLSBUaGVtZSB0b25lOiAnYW1iZXInIHwgJ3B1cnBsZScgfCAnYmx1ZScgfCAnaW5kaWdvJyB8ICdtaW50JyB8ICdlbWVyYWxkJyB8ICdwZWFjaCcgfCAnb3JhbmdlJyB8ICdjeWFuJyB8ICdwaW5rJyB8ICdyb3NlJyB8ICdjb2ZmZWUnIHwgJ3NsYXRlJyB8ICduZXV0cmFsJ1xuICogQHBhcmFtIHsnc20nIHwgJ21kJyB8ICdsZyd9IHNpemUgLSBTcXVpcmNsZSBkaW1lbnNpb25zICgnc20nOiAzNnB4LCAnbWQnOiA0NnB4LCAnbGcnOiA1MHB4KVxuICogQHBhcmFtIHtzdHJpbmd9IGNsYXNzTmFtZSAtIE9wdGlvbmFsIFRhaWx3aW5kIG9yIGN1c3RvbSBjbGFzc2VzXG4gKiBAcGFyYW0ge29iamVjdH0gc3R5bGUgLSBPcHRpb25hbCBpbmxpbmUgc3R5bGVzXG4gKi9cbmV4cG9ydCBkZWZhdWx0IGZ1bmN0aW9uIENhcmRJY29uKHtcbiAgbmFtZSxcbiAgdG9uZSA9ICdwdXJwbGUnLFxuICBzaXplID0gJ21kJyxcbiAgY2xhc3NOYW1lID0gJycsXG4gIHN0eWxlID0ge30sXG4gIC4uLnJlc3Rcbn0pIHtcbiAgLy8gTm9ybWFsaXplIHRvbmVzXG4gIGNvbnN0IHRvbmVNYXAgPSB7XG4gICAgZ3JlZW46ICdtaW50JyxcbiAgICBlbWVyYWxkOiAnbWludCcsXG4gICAgdGVhbDogJ2N5YW4nLFxuICAgIG9yYW5nZTogJ3BlYWNoJyxcbiAgICByZWQ6ICdyb3NlJyxcbiAgICBza3k6ICdibHVlJyxcbiAgfVxuICBjb25zdCByZXNvbHZlZFRvbmUgPSB0b25lTWFwW3RvbmVdIHx8IHRvbmVcblxuICBjb25zdCBzaXplTWFwID0ge1xuICAgIHNtOiB7IGJveDogMzQsIGljb246IDE4LCByYWRpdXM6IDExIH0sXG4gICAgbWQ6IHsgYm94OiA0MCwgaWNvbjogMjEsIHJhZGl1czogMTMgfSxcbiAgICBsZzogeyBib3g6IDQ2LCBpY29uOiAyMywgcmFkaXVzOiAxNSB9LFxuICB9XG5cbiAgY29uc3QgeyBib3gsIGljb24sIHJhZGl1cyB9ID0gc2l6ZU1hcFtzaXplXSB8fCBzaXplTWFwLm1kXG5cbiAgcmV0dXJuIChcbiAgICA8c3BhblxuICAgICAgY2xhc3NOYW1lPXtgY2FyZC1pY29uLXNxdWlyY2xlICR7cmVzb2x2ZWRUb25lfSBmbGV4LW5vbmUgc2hyaW5rLTAgZmxleCBpdGVtcy1jZW50ZXIganVzdGlmeS1jZW50ZXIgdHJhbnNpdGlvbi1jb2xvcnMgJHtjbGFzc05hbWV9YH1cbiAgICAgIHN0eWxlPXt7XG4gICAgICAgIHdpZHRoOiBib3gsXG4gICAgICAgIGhlaWdodDogYm94LFxuICAgICAgICBib3JkZXJSYWRpdXM6IHJhZGl1cyxcbiAgICAgICAgZm9udFNpemU6IGljb24sXG4gICAgICAgIC4uLnN0eWxlLFxuICAgICAgfX1cbiAgICAgIHsuLi5yZXN0fVxuICAgID5cbiAgICAgIDxJY29uIG5hbWU9e25hbWV9IHN0eWxlPXt7IGZvbnRTaXplOiAnMWVtJyB9fSAvPlxuICAgIDwvc3Bhbj5cbiAgKVxufVxuIl0sImZpbGUiOiIvc3JjL3NoYXJlZC91aS9DYXJkSWNvbi5qc3gifQ==
+
+//# vitestCache=W3siZmlsZSI6IjEiLCJpZCI6IjEiLCJ1cmwiOiIyIiwiaW1wb3J0ZWRVcmxzIjoiMyIsIm1hcHBpbmdzIjpmYWxzZX0sIkQ6L2NvZGUvbmV3LXNwb3J0IDIvZnJvbnRlbmQvc3JjL3NoYXJlZC91aS9DYXJkSWNvbi5qc3giLCIvc3JjL3NoYXJlZC91aS9DYXJkSWNvbi5qc3giLFtdXQ==

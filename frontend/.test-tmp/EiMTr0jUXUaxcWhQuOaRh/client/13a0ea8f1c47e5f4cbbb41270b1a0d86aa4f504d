@@ -1,0 +1,42 @@
+__vite_ssr_exportName__("applyMorphToAccessories", () => { try { return applyMorphToAccessories } catch {} });
+__vite_ssr_exportName__("applyGenderToAccessories", () => { try { return applyGenderToAccessories } catch {} });
+/**
+* Live updates of the already-built character accessories. The name and gender effects call
+* these instead of rebuilding the scene, so they only touch visibility and cheek colour.
+*/
+/** Applies a character morph (cheeks + optional accessory) to the mounted accessories. */
+function applyMorphToAccessories(accessories, morph) {
+	const acc = accessories;
+	if (acc.cheeks) {
+		acc.cheeks.visible = !!morph.cheeks;
+		if (morph.cheekColor && acc.cheekMat) {
+			acc.cheekMat.color.set(morph.cheekColor);
+		}
+	};
+	if (acc.lionEars) {
+		acc.lionEars.visible = morph.accessory === "lion_ears";
+	};
+	if (acc.headband) {
+		acc.headband.visible = morph.accessory === "headband";
+	};
+	if (acc.sprout) {
+		acc.sprout.visible = morph.accessory === "sprout";
+	};
+	if (acc.pistachioCap) {
+		acc.pistachioCap.visible = morph.accessory === "pistachio_cap";
+	}
+};
+/** Shows/hides the female bow hairpin and eyelashes. */
+function applyGenderToAccessories(accessories, gender) {
+	const isFem = gender === "female";
+	if (accessories.femaleBow) {
+		accessories.femaleBow.visible = isFem;
+	};
+	if (accessories.femaleLashes) {
+		accessories.femaleLashes.visible = isFem;
+	}
+}
+//# sourceMappingSource=vite-generated
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJtYXBwaW5ncyI6IkFBQUEsQ0FBQTs7Ozs7OztBQU1PLFNBQVMsd0JBQXdCLGFBQWEsT0FBTztDQUMxRCxNQUFNLE1BQU07Q0FDWixJQUFJLElBQUksUUFBUTtFQUNkLElBQUksT0FBTyxVQUFVLENBQUMsQ0FBQyxNQUFNO0VBQzdCLElBQUksTUFBTSxjQUFjLElBQUksVUFBVTtHQUNwQyxJQUFJLFNBQVMsTUFBTSxJQUFJLE1BQU0sVUFBVTtFQUN6QztDQUNGO0NBQ0EsSUFBSSxJQUFJLFVBQVU7RUFDaEIsSUFBSSxTQUFTLFVBQVUsTUFBTSxjQUFjO0NBQzdDO0NBQ0EsSUFBSSxJQUFJLFVBQVU7RUFDaEIsSUFBSSxTQUFTLFVBQVUsTUFBTSxjQUFjO0NBQzdDO0NBQ0EsSUFBSSxJQUFJLFFBQVE7RUFDZCxJQUFJLE9BQU8sVUFBVSxNQUFNLGNBQWM7Q0FDM0M7Q0FDQSxJQUFJLElBQUksY0FBYztFQUNwQixJQUFJLGFBQWEsVUFBVSxNQUFNLGNBQWM7Q0FDakQ7QUFDRjs7QUFHTyxTQUFTLHlCQUF5QixhQUFhLFFBQVE7Q0FDNUQsTUFBTSxRQUFRLFdBQVc7Q0FDekIsSUFBSSxZQUFZLFdBQVc7RUFDekIsWUFBWSxVQUFVLFVBQVU7Q0FDbEM7Q0FDQSxJQUFJLFlBQVksY0FBYztFQUM1QixZQUFZLGFBQWEsVUFBVTtDQUNyQztBQUNGIiwibmFtZXMiOltdLCJpZ25vcmVMaXN0IjpbXSwic291cmNlcyI6WyJjb21wYW5pb24tbW9ycGgtYXBwbHkuanMiXSwic291cmNlc0NvbnRlbnQiOlsiLyoqXG4gKiBMaXZlIHVwZGF0ZXMgb2YgdGhlIGFscmVhZHktYnVpbHQgY2hhcmFjdGVyIGFjY2Vzc29yaWVzLiBUaGUgbmFtZSBhbmQgZ2VuZGVyIGVmZmVjdHMgY2FsbFxuICogdGhlc2UgaW5zdGVhZCBvZiByZWJ1aWxkaW5nIHRoZSBzY2VuZSwgc28gdGhleSBvbmx5IHRvdWNoIHZpc2liaWxpdHkgYW5kIGNoZWVrIGNvbG91ci5cbiAqL1xuXG4vKiogQXBwbGllcyBhIGNoYXJhY3RlciBtb3JwaCAoY2hlZWtzICsgb3B0aW9uYWwgYWNjZXNzb3J5KSB0byB0aGUgbW91bnRlZCBhY2Nlc3Nvcmllcy4gKi9cbmV4cG9ydCBmdW5jdGlvbiBhcHBseU1vcnBoVG9BY2Nlc3NvcmllcyhhY2Nlc3NvcmllcywgbW9ycGgpIHtcbiAgY29uc3QgYWNjID0gYWNjZXNzb3JpZXNcbiAgaWYgKGFjYy5jaGVla3MpIHtcbiAgICBhY2MuY2hlZWtzLnZpc2libGUgPSAhIW1vcnBoLmNoZWVrc1xuICAgIGlmIChtb3JwaC5jaGVla0NvbG9yICYmIGFjYy5jaGVla01hdCkge1xuICAgICAgYWNjLmNoZWVrTWF0LmNvbG9yLnNldChtb3JwaC5jaGVla0NvbG9yKVxuICAgIH1cbiAgfVxuICBpZiAoYWNjLmxpb25FYXJzKSB7XG4gICAgYWNjLmxpb25FYXJzLnZpc2libGUgPSBtb3JwaC5hY2Nlc3NvcnkgPT09ICdsaW9uX2VhcnMnXG4gIH1cbiAgaWYgKGFjYy5oZWFkYmFuZCkge1xuICAgIGFjYy5oZWFkYmFuZC52aXNpYmxlID0gbW9ycGguYWNjZXNzb3J5ID09PSAnaGVhZGJhbmQnXG4gIH1cbiAgaWYgKGFjYy5zcHJvdXQpIHtcbiAgICBhY2Muc3Byb3V0LnZpc2libGUgPSBtb3JwaC5hY2Nlc3NvcnkgPT09ICdzcHJvdXQnXG4gIH1cbiAgaWYgKGFjYy5waXN0YWNoaW9DYXApIHtcbiAgICBhY2MucGlzdGFjaGlvQ2FwLnZpc2libGUgPSBtb3JwaC5hY2Nlc3NvcnkgPT09ICdwaXN0YWNoaW9fY2FwJ1xuICB9XG59XG5cbi8qKiBTaG93cy9oaWRlcyB0aGUgZmVtYWxlIGJvdyBoYWlycGluIGFuZCBleWVsYXNoZXMuICovXG5leHBvcnQgZnVuY3Rpb24gYXBwbHlHZW5kZXJUb0FjY2Vzc29yaWVzKGFjY2Vzc29yaWVzLCBnZW5kZXIpIHtcbiAgY29uc3QgaXNGZW0gPSBnZW5kZXIgPT09ICdmZW1hbGUnXG4gIGlmIChhY2Nlc3Nvcmllcy5mZW1hbGVCb3cpIHtcbiAgICBhY2Nlc3Nvcmllcy5mZW1hbGVCb3cudmlzaWJsZSA9IGlzRmVtXG4gIH1cbiAgaWYgKGFjY2Vzc29yaWVzLmZlbWFsZUxhc2hlcykge1xuICAgIGFjY2Vzc29yaWVzLmZlbWFsZUxhc2hlcy52aXNpYmxlID0gaXNGZW1cbiAgfVxufVxuIl0sImZpbGUiOiIvc3JjL2RvbWFpbnMvY29tcGFuaW9uL2xpYi9jb21wYW5pb24tbW9ycGgtYXBwbHkuanMifQ==
+
+//# vitestCache=W3siZmlsZSI6IjEiLCJpZCI6IjEiLCJ1cmwiOiIyIiwiaW1wb3J0ZWRVcmxzIjoiMyIsIm1hcHBpbmdzIjpmYWxzZX0sIkQ6L2NvZGUvbmV3LXNwb3J0IDIvZnJvbnRlbmQvc3JjL2RvbWFpbnMvY29tcGFuaW9uL2xpYi9jb21wYW5pb24tbW9ycGgtYXBwbHkuanMiLCIvc3JjL2RvbWFpbnMvY29tcGFuaW9uL2xpYi9jb21wYW5pb24tbW9ycGgtYXBwbHkuanMiLFtdXQ==

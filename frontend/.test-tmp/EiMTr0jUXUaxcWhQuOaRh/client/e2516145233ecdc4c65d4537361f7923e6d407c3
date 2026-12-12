@@ -1,0 +1,84 @@
+__vite_ssr_exportName__("countItemSets", () => { try { return countItemSets } catch {} });
+__vite_ssr_exportName__("estimateRoutineDuration", () => { try { return estimateRoutineDuration } catch {} });
+__vite_ssr_exportName__("REST_MAX", () => { try { return REST_MAX } catch {} });
+__vite_ssr_exportName__("REST_PAUSE_MIN", () => { try { return REST_PAUSE_MIN } catch {} });
+__vite_ssr_exportName__("REST_PAUSE_MAX", () => { try { return REST_PAUSE_MAX } catch {} });
+__vite_ssr_exportName__("clampDuration", () => { try { return clampDuration } catch {} });
+__vite_ssr_exportName__("splitDuration", () => { try { return splitDuration } catch {} });
+__vite_ssr_exportName__("joinDuration", () => { try { return joinDuration } catch {} });
+__vite_ssr_exportName__("fmtDuration", () => { try { return fmtDuration } catch {} });
+__vite_ssr_exportName__("durationText", () => { try { return durationText } catch {} });
+__vite_ssr_exportName__("fmtRest", () => { try { return fmtRest } catch {} });
+const __vite_ssr_import_0__ = await __vite_ssr_import__("/src/shared/lib/i18n/i18n.js", {"importedNames":["t","tn"]});
+// Durations in whole seconds, as the rest timer stores them (S.restSec, S.restPauseSec, an
+// exercise's target.restSec). The scroll-wheel picker (shared/ui/DurationWheel.jsx) reads and
+// writes them as minutes + seconds, and every place that shows one goes through fmtDuration, so
+// a value off the old 60/90/120/150/180 list ("1:45") reads the same everywhere.
+
+function countItemSets(item) {
+	if (!item) return 0;
+	if (Array.isArray(item.sets)) return item.sets.length || 3;
+	if (typeof item.sets === "number" && item.sets > 0) return item.sets;
+	return Number(item.targetSets) || 3;
+};
+/** Estimate workout duration in minutes, including rest and transitions. */
+function estimateRoutineDuration(exercises, restSecDefault = 90) {
+	if (!exercises?.length) return 0;
+	let totalSec = 0;
+	exercises.forEach((item, idx) => {
+		const sets = countItemSets(item);
+		const rest = Number(item.restSec) > 0 ? Number(item.restSec) : restSecDefault;
+		totalSec += sets * (45 + rest);
+		if (idx > 0) totalSec += 60;
+	});
+	return Math.max(5, Math.round(totalSec / 60));
+};
+// The rest timer's range: 0 is "no rest timer", 15 minutes the most a wheel offers.
+const REST_MAX = 15 * 60;
+// A rest-pause burst's rest: never 0 (lib/history/history.js clamps it to 5 s), five minutes at most.
+const REST_PAUSE_MIN = 5;
+const REST_PAUSE_MAX = 5 * 60;
+/** Whole seconds within [min, max]. Anything that is not a number reads as `min`. */
+function clampDuration(sec, min = 0, max = REST_MAX) {
+	const n = Math.round(Number(sec));
+	if (!Number.isFinite(n)) return min;
+	return Math.min(max, Math.max(min, n));
+};
+/** { m, s } for a number of seconds: 90 → { m: 1, s: 30 }. */
+function splitDuration(sec) {
+	const n = Math.max(0, Math.round(Number(sec)) || 0);
+	return {
+		m: Math.floor(n / 60),
+		s: n % 60
+	};
+};
+/** Minutes and seconds back into seconds, clamped to the wheel's range. */
+function joinDuration(m, s, min = 0, max = REST_MAX) {
+	return clampDuration((Number(m) || 0) * 60 + (Number(s) || 0), min, max);
+};
+/**
+* The short form a row shows: "45s" under a minute, "1:30" from a minute up, "Off" for 0 when
+* the caller says 0 means off. Digits stay Western, like the rest of the app's numbers.
+*/
+function fmtDuration(sec, { off = null } = {}) {
+	const n = Math.max(0, Math.round(Number(sec)) || 0);
+	if (!n && off != null) return off;
+	if (n < 60) return n + "s";
+	const { m, s } = splitDuration(n);
+	return m + ":" + String(s).padStart(2, "0");
+};
+/**
+* What a screen reader says: "1 minute 30 seconds", "45 seconds", "2 minutes". 0 is `off` when
+* given (the rest timer's "Off"), "0 seconds" otherwise.
+*/
+function durationText(sec, { off = null } = {}) {
+	const { m, s } = splitDuration(sec);
+	if (!m && !s) return off != null ? off : (0,__vite_ssr_import_0__.tn)("{0} second", "{0} seconds", 0);
+	return [m ? (0,__vite_ssr_import_0__.tn)("{0} minute", "{0} minutes", m) : null, s ? (0,__vite_ssr_import_0__.tn)("{0} second", "{0} seconds", s) : null].filter(Boolean).join(" ");
+};
+/** The rest timer's own wording for a row or a preview: "1:30" or "Off". */
+const fmtRest = (sec) => fmtDuration(sec, { off: (0,__vite_ssr_import_0__.t)("Off") });
+//# sourceMappingSource=vite-generated
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJtYXBwaW5ncyI6IkFBQUEsQ0FBQTs7Ozs7Ozs7Ozs7QUFJQTs7Ozs7O0FBRU8sU0FBUyxjQUFjLE1BQU07Q0FDbEMsSUFBSSxDQUFDLE1BQU0sT0FBTztDQUNsQixJQUFJLE1BQU0sUUFBUSxLQUFLLElBQUksR0FBRyxPQUFPLEtBQUssS0FBSyxVQUFVO0NBQ3pELElBQUksT0FBTyxLQUFLLFNBQVMsWUFBWSxLQUFLLE9BQU8sR0FBRyxPQUFPLEtBQUs7Q0FDaEUsT0FBTyxPQUFPLEtBQUssVUFBVSxLQUFLO0FBQ3BDOztBQUdPLFNBQVMsd0JBQXdCLFdBQVcsaUJBQWlCLElBQUk7Q0FDdEUsSUFBSSxDQUFDLFdBQVcsUUFBUSxPQUFPO0NBQy9CLElBQUksV0FBVztDQUNmLFVBQVUsU0FBUyxNQUFNLFFBQVE7RUFDL0IsTUFBTSxPQUFPLGNBQWMsSUFBSTtFQUMvQixNQUFNLE9BQU8sT0FBTyxLQUFLLE9BQU8sSUFBSSxJQUFJLE9BQU8sS0FBSyxPQUFPLElBQUk7RUFDL0QsWUFBWSxRQUFRLEtBQUs7RUFDekIsSUFBSSxNQUFNLEdBQUcsWUFBWTtDQUMzQixDQUFDO0NBQ0QsT0FBTyxLQUFLLElBQUksR0FBRyxLQUFLLE1BQU0sV0FBVyxFQUFFLENBQUM7QUFDOUM7O0FBR08sTUFBTSxXQUFXLEtBQUs7O0FBRXRCLE1BQU0saUJBQWlCO0FBQ3ZCLE1BQU0saUJBQWlCLElBQUk7O0FBRzNCLFNBQVMsY0FBYyxLQUFLLE1BQU0sR0FBRyxNQUFNLFVBQVU7Q0FDMUQsTUFBTSxJQUFJLEtBQUssTUFBTSxPQUFPLEdBQUcsQ0FBQztDQUNoQyxJQUFJLENBQUMsT0FBTyxTQUFTLENBQUMsR0FBRyxPQUFPO0NBQ2hDLE9BQU8sS0FBSyxJQUFJLEtBQUssS0FBSyxJQUFJLEtBQUssQ0FBQyxDQUFDO0FBQ3ZDOztBQUdPLFNBQVMsY0FBYyxLQUFLO0NBQ2pDLE1BQU0sSUFBSSxLQUFLLElBQUksR0FBRyxLQUFLLE1BQU0sT0FBTyxHQUFHLENBQUMsS0FBSyxDQUFDO0NBQ2xELE9BQU87RUFBRSxHQUFHLEtBQUssTUFBTSxJQUFJLEVBQUU7RUFBRyxHQUFHLElBQUk7Q0FBRztBQUM1Qzs7QUFHTyxTQUFTLGFBQWEsR0FBRyxHQUFHLE1BQU0sR0FBRyxNQUFNLFVBQVU7Q0FDMUQsT0FBTyxlQUFlLE9BQU8sQ0FBQyxLQUFLLEtBQUssTUFBTSxPQUFPLENBQUMsS0FBSyxJQUFJLEtBQUssR0FBRztBQUN6RTs7Ozs7QUFNTyxTQUFTLFlBQVksS0FBSyxFQUFFLE1BQU0sU0FBUyxDQUFDLEdBQUc7Q0FDcEQsTUFBTSxJQUFJLEtBQUssSUFBSSxHQUFHLEtBQUssTUFBTSxPQUFPLEdBQUcsQ0FBQyxLQUFLLENBQUM7Q0FDbEQsSUFBSSxDQUFDLEtBQUssT0FBTyxNQUFNLE9BQU87Q0FDOUIsSUFBSSxJQUFJLElBQUksT0FBTyxJQUFJO0NBQ3ZCLE1BQU0sRUFBRSxHQUFHLE1BQU0sY0FBYyxDQUFDO0NBQ2hDLE9BQU8sSUFBSSxNQUFNLE9BQU8sQ0FBQyxDQUFDLENBQUMsU0FBUyxHQUFHLEdBQUc7QUFDNUM7Ozs7O0FBTU8sU0FBUyxhQUFhLEtBQUssRUFBRSxNQUFNLFNBQVMsQ0FBQyxHQUFHO0NBQ3JELE1BQU0sRUFBRSxHQUFHLE1BQU0sY0FBYyxHQUFHO0NBQ2xDLElBQUksQ0FBQyxLQUFLLENBQUMsR0FBRyxPQUFPLE9BQU8sT0FBTyxNQUFNLDZCQUFHLGNBQWMsZUFBZSxDQUFDO0NBQzFFLE9BQU8sQ0FBQyxJQUFJLDZCQUFHLGNBQWMsZUFBZSxDQUFDLElBQUksTUFBTSxJQUFJLDZCQUFHLGNBQWMsZUFBZSxDQUFDLElBQUksSUFBSSxDQUFDLENBQ2xHLE9BQU8sT0FBTyxDQUFDLENBQUMsS0FBSyxHQUFHO0FBQzdCOztBQUdPLE1BQU0sV0FBVSxRQUFPLFlBQVksS0FBSyxFQUFFLEtBQUssNEJBQUUsS0FBSyxFQUFFLENBQUMiLCJuYW1lcyI6W10sImlnbm9yZUxpc3QiOltdLCJzb3VyY2VzIjpbImR1cmF0aW9uLmpzIl0sInNvdXJjZXNDb250ZW50IjpbIi8vIER1cmF0aW9ucyBpbiB3aG9sZSBzZWNvbmRzLCBhcyB0aGUgcmVzdCB0aW1lciBzdG9yZXMgdGhlbSAoUy5yZXN0U2VjLCBTLnJlc3RQYXVzZVNlYywgYW5cclxuLy8gZXhlcmNpc2UncyB0YXJnZXQucmVzdFNlYykuIFRoZSBzY3JvbGwtd2hlZWwgcGlja2VyIChzaGFyZWQvdWkvRHVyYXRpb25XaGVlbC5qc3gpIHJlYWRzIGFuZFxyXG4vLyB3cml0ZXMgdGhlbSBhcyBtaW51dGVzICsgc2Vjb25kcywgYW5kIGV2ZXJ5IHBsYWNlIHRoYXQgc2hvd3Mgb25lIGdvZXMgdGhyb3VnaCBmbXREdXJhdGlvbiwgc29cclxuLy8gYSB2YWx1ZSBvZmYgdGhlIG9sZCA2MC85MC8xMjAvMTUwLzE4MCBsaXN0IChcIjE6NDVcIikgcmVhZHMgdGhlIHNhbWUgZXZlcnl3aGVyZS5cclxuaW1wb3J0IHsgdCwgdG4gfSBmcm9tICdAc2hhcmVkL2xpYi9pMThuL2kxOG4uanMnXHJcblxyXG5leHBvcnQgZnVuY3Rpb24gY291bnRJdGVtU2V0cyhpdGVtKSB7XHJcbiAgaWYgKCFpdGVtKSByZXR1cm4gMFxyXG4gIGlmIChBcnJheS5pc0FycmF5KGl0ZW0uc2V0cykpIHJldHVybiBpdGVtLnNldHMubGVuZ3RoIHx8IDNcclxuICBpZiAodHlwZW9mIGl0ZW0uc2V0cyA9PT0gJ251bWJlcicgJiYgaXRlbS5zZXRzID4gMCkgcmV0dXJuIGl0ZW0uc2V0c1xyXG4gIHJldHVybiBOdW1iZXIoaXRlbS50YXJnZXRTZXRzKSB8fCAzXHJcbn1cclxuXHJcbi8qKiBFc3RpbWF0ZSB3b3Jrb3V0IGR1cmF0aW9uIGluIG1pbnV0ZXMsIGluY2x1ZGluZyByZXN0IGFuZCB0cmFuc2l0aW9ucy4gKi9cclxuZXhwb3J0IGZ1bmN0aW9uIGVzdGltYXRlUm91dGluZUR1cmF0aW9uKGV4ZXJjaXNlcywgcmVzdFNlY0RlZmF1bHQgPSA5MCkge1xyXG4gIGlmICghZXhlcmNpc2VzPy5sZW5ndGgpIHJldHVybiAwXHJcbiAgbGV0IHRvdGFsU2VjID0gMFxyXG4gIGV4ZXJjaXNlcy5mb3JFYWNoKChpdGVtLCBpZHgpID0+IHtcclxuICAgIGNvbnN0IHNldHMgPSBjb3VudEl0ZW1TZXRzKGl0ZW0pXHJcbiAgICBjb25zdCByZXN0ID0gTnVtYmVyKGl0ZW0ucmVzdFNlYykgPiAwID8gTnVtYmVyKGl0ZW0ucmVzdFNlYykgOiByZXN0U2VjRGVmYXVsdFxyXG4gICAgdG90YWxTZWMgKz0gc2V0cyAqICg0NSArIHJlc3QpXHJcbiAgICBpZiAoaWR4ID4gMCkgdG90YWxTZWMgKz0gNjBcclxuICB9KVxyXG4gIHJldHVybiBNYXRoLm1heCg1LCBNYXRoLnJvdW5kKHRvdGFsU2VjIC8gNjApKVxyXG59XHJcblxyXG4vLyBUaGUgcmVzdCB0aW1lcidzIHJhbmdlOiAwIGlzIFwibm8gcmVzdCB0aW1lclwiLCAxNSBtaW51dGVzIHRoZSBtb3N0IGEgd2hlZWwgb2ZmZXJzLlxyXG5leHBvcnQgY29uc3QgUkVTVF9NQVggPSAxNSAqIDYwXHJcbi8vIEEgcmVzdC1wYXVzZSBidXJzdCdzIHJlc3Q6IG5ldmVyIDAgKGxpYi9oaXN0b3J5L2hpc3RvcnkuanMgY2xhbXBzIGl0IHRvIDUgcyksIGZpdmUgbWludXRlcyBhdCBtb3N0LlxyXG5leHBvcnQgY29uc3QgUkVTVF9QQVVTRV9NSU4gPSA1XHJcbmV4cG9ydCBjb25zdCBSRVNUX1BBVVNFX01BWCA9IDUgKiA2MFxyXG5cclxuLyoqIFdob2xlIHNlY29uZHMgd2l0aGluIFttaW4sIG1heF0uIEFueXRoaW5nIHRoYXQgaXMgbm90IGEgbnVtYmVyIHJlYWRzIGFzIGBtaW5gLiAqL1xyXG5leHBvcnQgZnVuY3Rpb24gY2xhbXBEdXJhdGlvbihzZWMsIG1pbiA9IDAsIG1heCA9IFJFU1RfTUFYKSB7XHJcbiAgY29uc3QgbiA9IE1hdGgucm91bmQoTnVtYmVyKHNlYykpXHJcbiAgaWYgKCFOdW1iZXIuaXNGaW5pdGUobikpIHJldHVybiBtaW5cclxuICByZXR1cm4gTWF0aC5taW4obWF4LCBNYXRoLm1heChtaW4sIG4pKVxyXG59XHJcblxyXG4vKiogeyBtLCBzIH0gZm9yIGEgbnVtYmVyIG9mIHNlY29uZHM6IDkwIOKGkiB7IG06IDEsIHM6IDMwIH0uICovXHJcbmV4cG9ydCBmdW5jdGlvbiBzcGxpdER1cmF0aW9uKHNlYykge1xyXG4gIGNvbnN0IG4gPSBNYXRoLm1heCgwLCBNYXRoLnJvdW5kKE51bWJlcihzZWMpKSB8fCAwKVxyXG4gIHJldHVybiB7IG06IE1hdGguZmxvb3IobiAvIDYwKSwgczogbiAlIDYwIH1cclxufVxyXG5cclxuLyoqIE1pbnV0ZXMgYW5kIHNlY29uZHMgYmFjayBpbnRvIHNlY29uZHMsIGNsYW1wZWQgdG8gdGhlIHdoZWVsJ3MgcmFuZ2UuICovXHJcbmV4cG9ydCBmdW5jdGlvbiBqb2luRHVyYXRpb24obSwgcywgbWluID0gMCwgbWF4ID0gUkVTVF9NQVgpIHtcclxuICByZXR1cm4gY2xhbXBEdXJhdGlvbigoTnVtYmVyKG0pIHx8IDApICogNjAgKyAoTnVtYmVyKHMpIHx8IDApLCBtaW4sIG1heClcclxufVxyXG5cclxuLyoqXHJcbiAqIFRoZSBzaG9ydCBmb3JtIGEgcm93IHNob3dzOiBcIjQ1c1wiIHVuZGVyIGEgbWludXRlLCBcIjE6MzBcIiBmcm9tIGEgbWludXRlIHVwLCBcIk9mZlwiIGZvciAwIHdoZW5cclxuICogdGhlIGNhbGxlciBzYXlzIDAgbWVhbnMgb2ZmLiBEaWdpdHMgc3RheSBXZXN0ZXJuLCBsaWtlIHRoZSByZXN0IG9mIHRoZSBhcHAncyBudW1iZXJzLlxyXG4gKi9cclxuZXhwb3J0IGZ1bmN0aW9uIGZtdER1cmF0aW9uKHNlYywgeyBvZmYgPSBudWxsIH0gPSB7fSkge1xyXG4gIGNvbnN0IG4gPSBNYXRoLm1heCgwLCBNYXRoLnJvdW5kKE51bWJlcihzZWMpKSB8fCAwKVxyXG4gIGlmICghbiAmJiBvZmYgIT0gbnVsbCkgcmV0dXJuIG9mZlxyXG4gIGlmIChuIDwgNjApIHJldHVybiBuICsgJ3MnXHJcbiAgY29uc3QgeyBtLCBzIH0gPSBzcGxpdER1cmF0aW9uKG4pXHJcbiAgcmV0dXJuIG0gKyAnOicgKyBTdHJpbmcocykucGFkU3RhcnQoMiwgJzAnKVxyXG59XHJcblxyXG4vKipcclxuICogV2hhdCBhIHNjcmVlbiByZWFkZXIgc2F5czogXCIxIG1pbnV0ZSAzMCBzZWNvbmRzXCIsIFwiNDUgc2Vjb25kc1wiLCBcIjIgbWludXRlc1wiLiAwIGlzIGBvZmZgIHdoZW5cclxuICogZ2l2ZW4gKHRoZSByZXN0IHRpbWVyJ3MgXCJPZmZcIiksIFwiMCBzZWNvbmRzXCIgb3RoZXJ3aXNlLlxyXG4gKi9cclxuZXhwb3J0IGZ1bmN0aW9uIGR1cmF0aW9uVGV4dChzZWMsIHsgb2ZmID0gbnVsbCB9ID0ge30pIHtcclxuICBjb25zdCB7IG0sIHMgfSA9IHNwbGl0RHVyYXRpb24oc2VjKVxyXG4gIGlmICghbSAmJiAhcykgcmV0dXJuIG9mZiAhPSBudWxsID8gb2ZmIDogdG4oJ3swfSBzZWNvbmQnLCAnezB9IHNlY29uZHMnLCAwKVxyXG4gIHJldHVybiBbbSA/IHRuKCd7MH0gbWludXRlJywgJ3swfSBtaW51dGVzJywgbSkgOiBudWxsLCBzID8gdG4oJ3swfSBzZWNvbmQnLCAnezB9IHNlY29uZHMnLCBzKSA6IG51bGxdXHJcbiAgICAuZmlsdGVyKEJvb2xlYW4pLmpvaW4oJyAnKVxyXG59XHJcblxyXG4vKiogVGhlIHJlc3QgdGltZXIncyBvd24gd29yZGluZyBmb3IgYSByb3cgb3IgYSBwcmV2aWV3OiBcIjE6MzBcIiBvciBcIk9mZlwiLiAqL1xyXG5leHBvcnQgY29uc3QgZm10UmVzdCA9IHNlYyA9PiBmbXREdXJhdGlvbihzZWMsIHsgb2ZmOiB0KCdPZmYnKSB9KVxyXG4iXSwiZmlsZSI6Ii9zcmMvZG9tYWlucy93b3Jrb3V0L2xpYi9wcm9ncmVzc2lvbi9kdXJhdGlvbi5qcyJ9
+
+//# vitestCache=W3siZmlsZSI6IjEiLCJpZCI6IjEiLCJ1cmwiOiIyIiwiaW1wb3J0ZWRVcmxzIjoiMyIsIm1hcHBpbmdzIjpmYWxzZX0sIkQ6L2NvZGUvbmV3LXNwb3J0IDIvZnJvbnRlbmQvc3JjL2RvbWFpbnMvd29ya291dC9saWIvcHJvZ3Jlc3Npb24vZHVyYXRpb24uanMiLCIvc3JjL2RvbWFpbnMvd29ya291dC9saWIvcHJvZ3Jlc3Npb24vZHVyYXRpb24uanMiLFtdXQ==

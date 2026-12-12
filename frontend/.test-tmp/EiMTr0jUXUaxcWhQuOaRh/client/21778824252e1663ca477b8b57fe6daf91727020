@@ -1,0 +1,52 @@
+__vite_ssr_exportName__("default", () => { try { return QrCanvas } catch {} });
+const __vite_ssr_import_0__ = await __vite_ssr_import__("/node_modules/react/index.js", {"importedNames":["useEffect","useRef","useState"]});
+const __vite_ssr_import_1__ = await __vite_ssr_import__("/src/app/lib/qr.js", {"importedNames":["renderQrToCanvas"]});
+const __vite_ssr_import_2__ = await __vite_ssr_import__("/src/shared/lib/i18n/i18n.js", {"importedNames":["t"]});
+const __vite_ssr_import_3__ = await __vite_ssr_import__("/node_modules/react/jsx-dev-runtime.js", {"importedNames":["jsxDEV"]});
+
+
+
+var _jsxFileName = "D:/code/new-sport 2/frontend/src/shared/ui/qr/QrCanvas.jsx";
+
+// Renders a gym check-in code as a QR image on a <canvas>. lean-qr draws one module per pixel;
+// CSS (.qr-canvas) scales it up with image-rendering: pixelated so it stays razor-sharp at any
+// display size without re-generating. Regenerated from `value` on every change — we never store
+// the picture (see lib/app/qr.js).
+//
+// The lib loads via dynamic import, so the first paint is a frame behind; a plain box holds the
+// space until then. A render failure (empty value, lib load error) shows nothing rather than a
+// broken canvas — the caller decides what an unusable card looks like.
+function QrCanvas({ value, size = 240, className = "" }) {
+	const ref = (0,__vite_ssr_import_0__.useRef)(null);
+	const [ok, setOk] = (0,__vite_ssr_import_0__.useState)(false);
+	(0,__vite_ssr_import_0__.useEffect)(() => {
+		let alive = true;
+		setOk(false);
+		(0,__vite_ssr_import_1__.renderQrToCanvas)(ref.current, value).then((mods) => {
+			if (alive) setOk(mods > 0);
+		}).catch(() => {
+			if (alive) setOk(false);
+		});
+		return () => {
+			alive = false;
+		};
+	}, [value]);
+	return /* @__PURE__ */ (0,__vite_ssr_import_3__.jsxDEV)("canvas", {
+		ref,
+		className: "qr-canvas " + className,
+		style: {
+			width: size,
+			height: size,
+			opacity: ok ? 1 : 0
+		},
+		"aria-label": (0,__vite_ssr_import_2__.t)("QR code")
+	}, void 0, false, {
+		fileName: _jsxFileName,
+		lineNumber: 27,
+		columnNumber: 5
+	}, this);
+}
+//# sourceMappingSource=vite-generated
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJtYXBwaW5ncyI6IkFBQUEsQ0FBQTtBQUFBO0FBQ0E7QUFDQTs7Ozs7Ozs7Ozs7Ozs7O0FBVWUsU0FBUyxTQUFTLEVBQUUsT0FBTyxPQUFPLEtBQUssWUFBWSxNQUFNO0NBQ3RFLE1BQU0sTUFBTSxpQ0FBTyxJQUFJO0NBQ3ZCLE1BQU0sQ0FBQyxJQUFJLFNBQVMsbUNBQVMsS0FBSztDQUVsQywwQ0FBZ0I7RUFDZCxJQUFJLFFBQVE7RUFDWixNQUFNLEtBQUs7RUFDWCwyQ0FBaUIsSUFBSSxTQUFTLEtBQUssQ0FBQyxDQUNqQyxNQUFLLFNBQVE7R0FBRSxJQUFJLE9BQU8sTUFBTSxPQUFPLENBQUM7RUFBRSxDQUFDLENBQUMsQ0FDNUMsWUFBWTtHQUFFLElBQUksT0FBTyxNQUFNLEtBQUs7RUFBRSxDQUFDO0VBQzFDLGFBQWE7R0FBRSxRQUFRO0VBQU07Q0FDL0IsR0FBRyxDQUFDLEtBQUssQ0FBQztDQUVWLE9BQ0UsaURBQUMsVUFBRDtFQUNPO0VBQ0wsV0FBVyxlQUFlO0VBQzFCLE9BQU87R0FBRSxPQUFPO0dBQU0sUUFBUTtHQUFNLFNBQVMsS0FBSyxJQUFJO0VBQUU7RUFDeEQsY0FBWSw0QkFBRSxTQUFTO0NBQ3hCOzs7OztBQUVMIiwibmFtZXMiOltdLCJpZ25vcmVMaXN0IjpbXSwic291cmNlcyI6WyJRckNhbnZhcy5qc3giXSwic291cmNlc0NvbnRlbnQiOlsiaW1wb3J0IHsgdXNlRWZmZWN0LCB1c2VSZWYsIHVzZVN0YXRlIH0gZnJvbSAncmVhY3QnXHJcbmltcG9ydCB7IHJlbmRlclFyVG9DYW52YXMgfSBmcm9tICdAYXBwL2xpYi9xci5qcydcclxuaW1wb3J0IHsgdCB9IGZyb20gJy4uLy4uL2xpYi9pMThuL2kxOG4uanMnXHJcblxyXG4vLyBSZW5kZXJzIGEgZ3ltIGNoZWNrLWluIGNvZGUgYXMgYSBRUiBpbWFnZSBvbiBhIDxjYW52YXM+LiBsZWFuLXFyIGRyYXdzIG9uZSBtb2R1bGUgcGVyIHBpeGVsO1xyXG4vLyBDU1MgKC5xci1jYW52YXMpIHNjYWxlcyBpdCB1cCB3aXRoIGltYWdlLXJlbmRlcmluZzogcGl4ZWxhdGVkIHNvIGl0IHN0YXlzIHJhem9yLXNoYXJwIGF0IGFueVxyXG4vLyBkaXNwbGF5IHNpemUgd2l0aG91dCByZS1nZW5lcmF0aW5nLiBSZWdlbmVyYXRlZCBmcm9tIGB2YWx1ZWAgb24gZXZlcnkgY2hhbmdlIOKAlCB3ZSBuZXZlciBzdG9yZVxyXG4vLyB0aGUgcGljdHVyZSAoc2VlIGxpYi9hcHAvcXIuanMpLlxyXG4vL1xyXG4vLyBUaGUgbGliIGxvYWRzIHZpYSBkeW5hbWljIGltcG9ydCwgc28gdGhlIGZpcnN0IHBhaW50IGlzIGEgZnJhbWUgYmVoaW5kOyBhIHBsYWluIGJveCBob2xkcyB0aGVcclxuLy8gc3BhY2UgdW50aWwgdGhlbi4gQSByZW5kZXIgZmFpbHVyZSAoZW1wdHkgdmFsdWUsIGxpYiBsb2FkIGVycm9yKSBzaG93cyBub3RoaW5nIHJhdGhlciB0aGFuIGFcclxuLy8gYnJva2VuIGNhbnZhcyDigJQgdGhlIGNhbGxlciBkZWNpZGVzIHdoYXQgYW4gdW51c2FibGUgY2FyZCBsb29rcyBsaWtlLlxyXG5leHBvcnQgZGVmYXVsdCBmdW5jdGlvbiBRckNhbnZhcyh7IHZhbHVlLCBzaXplID0gMjQwLCBjbGFzc05hbWUgPSAnJyB9KSB7XHJcbiAgY29uc3QgcmVmID0gdXNlUmVmKG51bGwpXHJcbiAgY29uc3QgW29rLCBzZXRPa10gPSB1c2VTdGF0ZShmYWxzZSlcclxuXHJcbiAgdXNlRWZmZWN0KCgpID0+IHtcclxuICAgIGxldCBhbGl2ZSA9IHRydWVcclxuICAgIHNldE9rKGZhbHNlKVxyXG4gICAgcmVuZGVyUXJUb0NhbnZhcyhyZWYuY3VycmVudCwgdmFsdWUpXHJcbiAgICAgIC50aGVuKG1vZHMgPT4geyBpZiAoYWxpdmUpIHNldE9rKG1vZHMgPiAwKSB9KVxyXG4gICAgICAuY2F0Y2goKCkgPT4geyBpZiAoYWxpdmUpIHNldE9rKGZhbHNlKSB9KVxyXG4gICAgcmV0dXJuICgpID0+IHsgYWxpdmUgPSBmYWxzZSB9XHJcbiAgfSwgW3ZhbHVlXSlcclxuXHJcbiAgcmV0dXJuIChcclxuICAgIDxjYW52YXNcclxuICAgICAgcmVmPXtyZWZ9XHJcbiAgICAgIGNsYXNzTmFtZT17J3FyLWNhbnZhcyAnICsgY2xhc3NOYW1lfVxyXG4gICAgICBzdHlsZT17eyB3aWR0aDogc2l6ZSwgaGVpZ2h0OiBzaXplLCBvcGFjaXR5OiBvayA/IDEgOiAwIH19XHJcbiAgICAgIGFyaWEtbGFiZWw9e3QoJ1FSIGNvZGUnKX1cclxuICAgIC8+XHJcbiAgKVxyXG59XHJcbiJdLCJmaWxlIjoiL3NyYy9zaGFyZWQvdWkvcXIvUXJDYW52YXMuanN4In0=
+
+//# vitestCache=W3siZmlsZSI6IjEiLCJpZCI6IjEiLCJ1cmwiOiIyIiwiaW1wb3J0ZWRVcmxzIjoiMyIsIm1hcHBpbmdzIjpmYWxzZX0sIkQ6L2NvZGUvbmV3LXNwb3J0IDIvZnJvbnRlbmQvc3JjL3NoYXJlZC91aS9xci9RckNhbnZhcy5qc3giLCIvc3JjL3NoYXJlZC91aS9xci9RckNhbnZhcy5qc3giLFtdXQ==

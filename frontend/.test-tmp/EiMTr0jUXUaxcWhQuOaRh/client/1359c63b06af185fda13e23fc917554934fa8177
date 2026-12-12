@@ -1,0 +1,96 @@
+__vite_ssr_exportName__("SOLAR_PACKAGES", () => { try { return SOLAR_PACKAGES } catch {} });
+__vite_ssr_exportName__("SOLAR_PLANS", () => { try { return SOLAR_PLANS } catch {} });
+__vite_ssr_exportName__("SOLAR_ADDONS", () => { try { return SOLAR_ADDONS } catch {} });
+// The solarium module: session packages, UV/lotion logging and the attendance stats a coach
+// programme feeds. Lives in the health group because it rides on the same skin/biometrics shelf.
+const SOLAR_PACKAGES = [
+	{
+		id: "starter",
+		label: "پکیج ۴ جلسه",
+		priceToman: 39e4,
+		period: "ماهانه",
+		sessions: 4,
+		perWeek: 1,
+		note: "۱ جلسه در هفته + راهنمای لوسیون"
+	},
+	{
+		id: "steady",
+		label: "پکیج ۸ جلسه",
+		priceToman: 69e4,
+		period: "ماهانه",
+		sessions: 8,
+		perWeek: 2,
+		savingPercent: 12,
+		note: "۲ جلسه در هفته + لوسیون SPF ۳۰"
+	},
+	{
+		id: "pro",
+		label: "پکیج ۱۲ جلسه",
+		priceToman: 94e4,
+		period: "ماهانه",
+		sessions: 12,
+		perWeek: 3,
+		savingPercent: 20,
+		note: "۳ جلسه در هفته + لوسیون اختصاصی پوست"
+	}
+];
+const SOLAR_PLANS = SOLAR_PACKAGES.map(({ label, priceToman, period, savingPercent, note }) => ({
+	label,
+	priceToman,
+	period,
+	...savingPercent ? { savingPercent } : {},
+	...note ? { note } : {}
+}));
+const SOLAR_ADDONS = [{
+	id: "solar_lotion",
+	name: "سولار و لوسیون بدن",
+	englishName: "Solarium & Lotion Care",
+	tagline: "پکیج جلسات سولار، ثبت زمان و UV، لوسیون محافظ و آمار رفت‌وآمد هفتگی",
+	group: "health",
+	access: "plus",
+	needs: "phone",
+	icon: "sun",
+	colors: ["#F59E0B", "#FBBF24"],
+	enabled: false,
+	badge: "پکیجی",
+	surface: "صفحه سولار و لوسیون",
+	route: "/solar",
+	plans: SOLAR_PLANS,
+	recommendedBecause: "برای اجرای برنامه سولار مربی با زمان و UV کنترل‌شده و انتخاب لوسیون متناسب با نوع پوست",
+	jobs: [{
+		when: "قبل از ورود به سولاریوم یا آفتاب مستقیم",
+		want: "می‌خواهم بدانم امروز چند دقیقه و با چه SPF مجازم و کدام نواحی بدن باید پوشیده بماند."
+	}, {
+		when: "پایان هفته و بررسی رفت‌وآمد",
+		want: "می‌خواهم جلسات گذرانده و باقی‌مانده پکیجم را ببینم تا از سقف UV عبور نکنم."
+	}],
+	features: [
+		{
+			icon: "sun",
+			title: "راهنمای جلسه بر اساس شاخص UV",
+			detail: "زمان مجاز هر جلسه با توجه به UV و حساسیت پوست"
+		},
+		{
+			icon: "drop",
+			title: "ثبت لوسیون و SPF",
+			detail: "پایش لوسیون برنزه‌کننده یا ضدآفتاب و نواحی پوشش‌داده‌شده"
+		},
+		{
+			icon: "chart",
+			title: "آمار رفت‌وآمد و باقی‌مانده پکیج",
+			detail: "جلسات هفته، روند حضور ماهانه و سهم مصرف پکیج"
+		},
+		{
+			icon: "bell",
+			title: "پیوند با برنامه مربی",
+			detail: "اعلان برنامه سولار صادرشده در پنل مربی و ثبت یک‌لمسی جلسه"
+		}
+	],
+	installs: 6400,
+	rating: 4.91,
+	retention: 93
+}];
+//# sourceMappingSource=vite-generated
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJtYXBwaW5ncyI6IkFBQUEsQ0FBQTs7Ozs7QUFHTyxNQUFNLGlCQUFpQjtDQUM1QjtFQUNFLElBQUk7RUFDSixPQUFPO0VBQ1AsWUFBWTtFQUNaLFFBQVE7RUFDUixVQUFVO0VBQ1YsU0FBUztFQUNULE1BQU07Q0FDUjtDQUNBO0VBQ0UsSUFBSTtFQUNKLE9BQU87RUFDUCxZQUFZO0VBQ1osUUFBUTtFQUNSLFVBQVU7RUFDVixTQUFTO0VBQ1QsZUFBZTtFQUNmLE1BQU07Q0FDUjtDQUNBO0VBQ0UsSUFBSTtFQUNKLE9BQU87RUFDUCxZQUFZO0VBQ1osUUFBUTtFQUNSLFVBQVU7RUFDVixTQUFTO0VBQ1QsZUFBZTtFQUNmLE1BQU07Q0FDUjtBQUNGO0FBRU8sTUFBTSxjQUFjLGVBQWUsS0FBSyxFQUFFLE9BQU8sWUFBWSxRQUFRLGVBQWUsWUFBWTtDQUNyRztDQUNBO0NBQ0E7Q0FDQSxHQUFJLGdCQUFnQixFQUFFLGNBQWMsSUFBSSxDQUFDO0NBQ3pDLEdBQUksT0FBTyxFQUFFLEtBQUssSUFBSSxDQUFDO0FBQ3pCLEVBQUU7QUFFSyxNQUFNLGVBQWUsQ0FDMUI7Q0FDRSxJQUFJO0NBQ0osTUFBTTtDQUNOLGFBQWE7Q0FDYixTQUFTO0NBQ1QsT0FBTztDQUNQLFFBQVE7Q0FDUixPQUFPO0NBQ1AsTUFBTTtDQUNOLFFBQVEsQ0FBQyxXQUFXLFNBQVM7Q0FDN0IsU0FBUztDQUNULE9BQU87Q0FDUCxTQUFTO0NBQ1QsT0FBTztDQUNQLE9BQU87Q0FDUCxvQkFDRTtDQUNGLE1BQU0sQ0FDSjtFQUNFLE1BQU07RUFDTixNQUFNO0NBQ1IsR0FDQTtFQUNFLE1BQU07RUFDTixNQUFNO0NBQ1IsQ0FDRjtDQUNBLFVBQVU7RUFDUjtHQUNFLE1BQU07R0FDTixPQUFPO0dBQ1AsUUFBUTtFQUNWO0VBQ0E7R0FDRSxNQUFNO0dBQ04sT0FBTztHQUNQLFFBQVE7RUFDVjtFQUNBO0dBQ0UsTUFBTTtHQUNOLE9BQU87R0FDUCxRQUFRO0VBQ1Y7RUFDQTtHQUNFLE1BQU07R0FDTixPQUFPO0dBQ1AsUUFBUTtFQUNWO0NBQ0Y7Q0FDQSxVQUFVO0NBQ1YsUUFBUTtDQUNSLFdBQVc7QUFDYixDQUNGIiwibmFtZXMiOltdLCJpZ25vcmVMaXN0IjpbXSwic291cmNlcyI6WyJhZGRvbnMtc29sYXIuanMiXSwic291cmNlc0NvbnRlbnQiOlsiLy8gVGhlIHNvbGFyaXVtIG1vZHVsZTogc2Vzc2lvbiBwYWNrYWdlcywgVVYvbG90aW9uIGxvZ2dpbmcgYW5kIHRoZSBhdHRlbmRhbmNlIHN0YXRzIGEgY29hY2hcbi8vIHByb2dyYW1tZSBmZWVkcy4gTGl2ZXMgaW4gdGhlIGhlYWx0aCBncm91cCBiZWNhdXNlIGl0IHJpZGVzIG9uIHRoZSBzYW1lIHNraW4vYmlvbWV0cmljcyBzaGVsZi5cblxuZXhwb3J0IGNvbnN0IFNPTEFSX1BBQ0tBR0VTID0gW1xuICB7XG4gICAgaWQ6ICdzdGFydGVyJyxcbiAgICBsYWJlbDogJ9m+2qnbjNisINu0INis2YTYs9mHJyxcbiAgICBwcmljZVRvbWFuOiAzOTAwMDAsXG4gICAgcGVyaW9kOiAn2YXYp9mH2KfZhtmHJyxcbiAgICBzZXNzaW9uczogNCxcbiAgICBwZXJXZWVrOiAxLFxuICAgIG5vdGU6ICfbsSDYrNmE2LPZhyDYr9ixINmH2YHYqtmHICsg2LHYp9mH2YbZhdin24wg2YTZiNiz24zZiNmGJyxcbiAgfSxcbiAge1xuICAgIGlkOiAnc3RlYWR5JyxcbiAgICBsYWJlbDogJ9m+2qnbjNisINu4INis2YTYs9mHJyxcbiAgICBwcmljZVRvbWFuOiA2OTAwMDAsXG4gICAgcGVyaW9kOiAn2YXYp9mH2KfZhtmHJyxcbiAgICBzZXNzaW9uczogOCxcbiAgICBwZXJXZWVrOiAyLFxuICAgIHNhdmluZ1BlcmNlbnQ6IDEyLFxuICAgIG5vdGU6ICfbsiDYrNmE2LPZhyDYr9ixINmH2YHYqtmHICsg2YTZiNiz24zZiNmGIFNQRiDbs9uwJyxcbiAgfSxcbiAge1xuICAgIGlkOiAncHJvJyxcbiAgICBsYWJlbDogJ9m+2qnbjNisINux27Ig2KzZhNiz2YcnLFxuICAgIHByaWNlVG9tYW46IDk0MDAwMCxcbiAgICBwZXJpb2Q6ICfZhdin2YfYp9mG2YcnLFxuICAgIHNlc3Npb25zOiAxMixcbiAgICBwZXJXZWVrOiAzLFxuICAgIHNhdmluZ1BlcmNlbnQ6IDIwLFxuICAgIG5vdGU6ICfbsyDYrNmE2LPZhyDYr9ixINmH2YHYqtmHICsg2YTZiNiz24zZiNmGINin2K7Yqti12KfYtduMINm+2YjYs9iqJyxcbiAgfSxcbl1cblxuZXhwb3J0IGNvbnN0IFNPTEFSX1BMQU5TID0gU09MQVJfUEFDS0FHRVMubWFwKCh7IGxhYmVsLCBwcmljZVRvbWFuLCBwZXJpb2QsIHNhdmluZ1BlcmNlbnQsIG5vdGUgfSkgPT4gKHtcbiAgbGFiZWwsXG4gIHByaWNlVG9tYW4sXG4gIHBlcmlvZCxcbiAgLi4uKHNhdmluZ1BlcmNlbnQgPyB7IHNhdmluZ1BlcmNlbnQgfSA6IHt9KSxcbiAgLi4uKG5vdGUgPyB7IG5vdGUgfSA6IHt9KSxcbn0pKVxuXG5leHBvcnQgY29uc3QgU09MQVJfQURET05TID0gW1xuICB7XG4gICAgaWQ6ICdzb2xhcl9sb3Rpb24nLFxuICAgIG5hbWU6ICfYs9mI2YTYp9ixINmIINmE2YjYs9uM2YjZhiDYqNiv2YYnLFxuICAgIGVuZ2xpc2hOYW1lOiAnU29sYXJpdW0gJiBMb3Rpb24gQ2FyZScsXG4gICAgdGFnbGluZTogJ9m+2qnbjNisINis2YTYs9in2Kog2LPZiNmE2KfYsdiMINir2KjYqiDYstmF2KfZhiDZiCBVVtiMINmE2YjYs9uM2YjZhiDZhdit2KfZgdi4INmIINii2YXYp9ixINix2YHYquKAjNmI2KLZhdivINmH2YHYqtqv24wnLFxuICAgIGdyb3VwOiAnaGVhbHRoJyxcbiAgICBhY2Nlc3M6ICdwbHVzJyxcbiAgICBuZWVkczogJ3Bob25lJyxcbiAgICBpY29uOiAnc3VuJyxcbiAgICBjb2xvcnM6IFsnI0Y1OUUwQicsICcjRkJCRjI0J10sXG4gICAgZW5hYmxlZDogZmFsc2UsXG4gICAgYmFkZ2U6ICfZvtqp24zYrNuMJyxcbiAgICBzdXJmYWNlOiAn2LXZgdit2Ycg2LPZiNmE2KfYsSDZiCDZhNmI2LPbjNmI2YYnLFxuICAgIHJvdXRlOiAnL3NvbGFyJyxcbiAgICBwbGFuczogU09MQVJfUExBTlMsXG4gICAgcmVjb21tZW5kZWRCZWNhdXNlOlxuICAgICAgJ9io2LHYp9uMINin2KzYsdin24wg2KjYsdmG2KfZhdmHINiz2YjZhNin2LEg2YXYsdio24wg2KjYpyDYstmF2KfZhiDZiCBVViDaqdmG2KrYsdmE4oCM2LTYr9mHINmIINin2YbYqtiu2KfYqCDZhNmI2LPbjNmI2YYg2YXYqtmG2KfYs9ioINio2Kcg2YbZiNi5INm+2YjYs9iqJyxcbiAgICBqb2JzOiBbXG4gICAgICB7XG4gICAgICAgIHdoZW46ICfZgtio2YQg2KfYsiDZiNix2YjYryDYqNmHINiz2YjZhNin2LHbjNmI2YUg24zYpyDYotmB2KrYp9ioINmF2LPYqtmC24zZhScsXG4gICAgICAgIHdhbnQ6ICfZhduM4oCM2K7ZiNin2YfZhSDYqNiv2KfZhtmFINin2YXYsdmI2LIg2obZhtivINiv2YLbjNmC2Ycg2Ygg2KjYpyDahtmHIFNQRiDZhdis2KfYstmFINmIINqp2K/Yp9mFINmG2YjYp9it24wg2KjYr9mGINio2KfbjNivINm+2YjYtNuM2K/ZhyDYqNmF2KfZhtivLicsXG4gICAgICB9LFxuICAgICAge1xuICAgICAgICB3aGVuOiAn2b7Yp9uM2KfZhiDZh9mB2KrZhyDZiCDYqNix2LHYs9uMINix2YHYquKAjNmI2KLZhdivJyxcbiAgICAgICAgd2FudDogJ9mF24zigIzYrtmI2KfZh9mFINis2YTYs9in2Kog2q/YsNix2KfZhtiv2Ycg2Ygg2KjYp9mC24zigIzZhdin2YbYr9mHINm+2qnbjNis2YUg2LHYpyDYqNio24zZhtmFINiq2Kcg2KfYsiDYs9mC2YEgVVYg2LnYqNmI2LEg2YbaqdmG2YUuJyxcbiAgICAgIH0sXG4gICAgXSxcbiAgICBmZWF0dXJlczogW1xuICAgICAge1xuICAgICAgICBpY29uOiAnc3VuJyxcbiAgICAgICAgdGl0bGU6ICfYsdin2YfZhtmF2KfbjCDYrNmE2LPZhyDYqNixINin2LPYp9izINi02KfYrti1IFVWJyxcbiAgICAgICAgZGV0YWlsOiAn2LLZhdin2YYg2YXYrNin2LIg2YfYsSDYrNmE2LPZhyDYqNinINiq2YjYrNmHINio2YcgVVYg2Ygg2K3Ys9in2LPbjNiqINm+2YjYs9iqJyxcbiAgICAgIH0sXG4gICAgICB7XG4gICAgICAgIGljb246ICdkcm9wJyxcbiAgICAgICAgdGl0bGU6ICfYq9io2Kog2YTZiNiz24zZiNmGINmIIFNQRicsXG4gICAgICAgIGRldGFpbDogJ9m+2KfbjNi0INmE2YjYs9uM2YjZhiDYqNix2YbYstmH4oCM2qnZhtmG2K/ZhyDbjNinINi22K/YotmB2KrYp9ioINmIINmG2YjYp9it24wg2b7ZiNi02LTigIzYr9in2K/Zh+KAjNi02K/ZhycsXG4gICAgICB9LFxuICAgICAge1xuICAgICAgICBpY29uOiAnY2hhcnQnLFxuICAgICAgICB0aXRsZTogJ9ii2YXYp9ixINix2YHYquKAjNmI2KLZhdivINmIINio2KfZgtuM4oCM2YXYp9mG2K/ZhyDZvtqp24zYrCcsXG4gICAgICAgIGRldGFpbDogJ9is2YTYs9in2Kog2YfZgdiq2YfYjCDYsdmI2YbYryDYrdi22YjYsSDZhdin2YfYp9mG2Ycg2Ygg2LPZh9mFINmF2LXYsdmBINm+2qnbjNisJyxcbiAgICAgIH0sXG4gICAgICB7XG4gICAgICAgIGljb246ICdiZWxsJyxcbiAgICAgICAgdGl0bGU6ICfZvtuM2YjZhtivINio2Kcg2KjYsdmG2KfZhdmHINmF2LHYqNuMJyxcbiAgICAgICAgZGV0YWlsOiAn2KfYudmE2KfZhiDYqNix2YbYp9mF2Ycg2LPZiNmE2KfYsSDYtdin2K/Ysdi02K/ZhyDYr9ixINm+2YbZhCDZhdix2KjbjCDZiCDYq9io2Kog24zaqeKAjNmE2YXYs9uMINis2YTYs9mHJyxcbiAgICAgIH0sXG4gICAgXSxcbiAgICBpbnN0YWxsczogNjQwMCxcbiAgICByYXRpbmc6IDQuOTEsXG4gICAgcmV0ZW50aW9uOiA5MyxcbiAgfSxcbl1cbiJdLCJmaWxlIjoiL3NyYy9kb21haW5zL2FkZG9ucy9saWIvYWRkb25zL2FkZG9ucy1zb2xhci5qcyJ9
+
+//# vitestCache=W3siZmlsZSI6IjEiLCJpZCI6IjEiLCJ1cmwiOiIyIiwiaW1wb3J0ZWRVcmxzIjoiMyIsIm1hcHBpbmdzIjpmYWxzZX0sIkQ6L2NvZGUvbmV3LXNwb3J0IDIvZnJvbnRlbmQvc3JjL2RvbWFpbnMvYWRkb25zL2xpYi9hZGRvbnMvYWRkb25zLXNvbGFyLmpzIiwiL3NyYy9kb21haW5zL2FkZG9ucy9saWIvYWRkb25zL2FkZG9ucy1zb2xhci5qcyIsW11d

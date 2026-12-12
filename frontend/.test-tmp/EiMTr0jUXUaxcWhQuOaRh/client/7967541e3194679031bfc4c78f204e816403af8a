@@ -1,0 +1,95 @@
+__vite_ssr_exportName__("default", () => { try { return QuestionnaireStepHealth } catch {} });
+const __vite_ssr_import_0__ = await __vite_ssr_import__("/node_modules/react/index.js", {"importedNames":["default"]});
+const __vite_ssr_import_1__ = await __vite_ssr_import__("/node_modules/framer-motion/dist/es/index.mjs", {"importedNames":["motion"]});
+const __vite_ssr_import_2__ = await __vite_ssr_import__("/src/domains/settings/index.js", {"importedNames":["HealthConditionsSelector","MedicationsSelector"]});
+const __vite_ssr_import_3__ = await __vite_ssr_import__("/node_modules/react/jsx-dev-runtime.js", {"importedNames":["jsxDEV"]});
+
+
+
+var _jsxFileName = "D:/code/new-sport 2/frontend/src/domains/auth/components/onboarding/QuestionnaireStepHealth.jsx";
+
+function QuestionnaireStepHealth({ medicalConditions = [], setMedicalConditions, medicalConditionsOther = "", setMedicalConditionsOther, medications = [], setMedications, medicationsOther = "", setMedicationsOther }) {
+	return /* @__PURE__ */ (0,__vite_ssr_import_3__.jsxDEV)(__vite_ssr_import_1__.motion.div, {
+		initial: {
+			opacity: 0,
+			x: -16
+		},
+		animate: {
+			opacity: 1,
+			x: 0
+		},
+		exit: {
+			opacity: 0,
+			x: 16
+		},
+		transition: { duration: .25 },
+		className: "space-y-4",
+		children: [
+			/* @__PURE__ */ (0,__vite_ssr_import_3__.jsxDEV)("div", { children: [/* @__PURE__ */ (0,__vite_ssr_import_3__.jsxDEV)("h1", {
+				className: "text-[20px] font-black text-[var(--label)] leading-snug",
+				children: "وضعیت سلامت و داروها"
+			}, void 0, false, {
+				fileName: _jsxFileName,
+				lineNumber: 25,
+				columnNumber: 9
+			}, this), /* @__PURE__ */ (0,__vite_ssr_import_3__.jsxDEV)("p", {
+				className: "text-[12px] text-[var(--label-3)] mt-1 leading-relaxed",
+				children: "برای تطبیق دقیق برنامه تمرینی و تغذیه با شرایط بدنی شما، سوابق سلامت خود را مشخص کنید."
+			}, void 0, false, {
+				fileName: _jsxFileName,
+				lineNumber: 28,
+				columnNumber: 9
+			}, this)] }, void 0, true, {
+				fileName: _jsxFileName,
+				lineNumber: 24,
+				columnNumber: 7
+			}, this),
+			/* @__PURE__ */ (0,__vite_ssr_import_3__.jsxDEV)("div", {
+				className: "p-4 rounded-3xl bg-[var(--surface-card)] border border-black/5 dark:border-white/10 shadow-xs",
+				children: /* @__PURE__ */ (0,__vite_ssr_import_3__.jsxDEV)((0,__vite_ssr_import_2__.HealthConditionsSelector), {
+					selected: medicalConditions,
+					onChange: setMedicalConditions,
+					otherText: medicalConditionsOther,
+					onOtherTextChange: setMedicalConditionsOther,
+					title: "وضعیت سلامت",
+					subtitle: "موارد مرتبط را انتخاب کنید."
+				}, void 0, false, {
+					fileName: _jsxFileName,
+					lineNumber: 35,
+					columnNumber: 9
+				}, this)
+			}, void 0, false, {
+				fileName: _jsxFileName,
+				lineNumber: 34,
+				columnNumber: 7
+			}, this),
+			/* @__PURE__ */ (0,__vite_ssr_import_3__.jsxDEV)("div", {
+				className: "p-4 rounded-3xl bg-[var(--surface-card)] border border-black/5 dark:border-white/10 shadow-xs",
+				children: /* @__PURE__ */ (0,__vite_ssr_import_3__.jsxDEV)((0,__vite_ssr_import_2__.MedicationsSelector), {
+					selected: medications,
+					onChange: setMedications,
+					otherText: medicationsOther,
+					onOtherTextChange: setMedicationsOther,
+					title: "داروها",
+					subtitle: "داروهای مصرفی خود را انتخاب کنید."
+				}, void 0, false, {
+					fileName: _jsxFileName,
+					lineNumber: 47,
+					columnNumber: 9
+				}, this)
+			}, void 0, false, {
+				fileName: _jsxFileName,
+				lineNumber: 46,
+				columnNumber: 7
+			}, this)
+		]
+	}, "step-4-health", true, {
+		fileName: _jsxFileName,
+		lineNumber: 16,
+		columnNumber: 5
+	}, this);
+}
+//# sourceMappingSource=vite-generated
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJtYXBwaW5ncyI6IkFBQUEsQ0FBQTtBQUFBO0FBQ0E7QUFDQTs7Ozs7OztBQUVlLFNBQVMsd0JBQXdCLEVBQzlDLG9CQUFvQixDQUFDLEdBQ3JCLHNCQUNBLHlCQUF5QixJQUN6QiwyQkFDQSxjQUFjLENBQUMsR0FDZixnQkFDQSxtQkFBbUIsSUFDbkIsdUJBQ0M7Q0FDRCxPQUNFLGlEQUFDLDZCQUFPLEtBQVI7RUFFRSxTQUFTO0dBQUUsU0FBUztHQUFHLEdBQUcsQ0FBQztFQUFHO0VBQzlCLFNBQVM7R0FBRSxTQUFTO0dBQUcsR0FBRztFQUFFO0VBQzVCLE1BQU07R0FBRSxTQUFTO0dBQUcsR0FBRztFQUFHO0VBQzFCLFlBQVksRUFBRSxVQUFVLElBQUs7RUFDN0IsV0FBVTtZQU5aO0dBUUUsaURBQUMsT0FBRCxhQUNFLGlEQUFDLE1BQUQ7SUFBSSxXQUFVO2NBQTBEO0dBRXBFOzs7O2FBQ0osaURBQUMsS0FBRDtJQUFHLFdBQVU7Y0FBeUQ7R0FFbkU7Ozs7V0FDQTs7Ozs7R0FHTCxpREFBQyxPQUFEO0lBQUssV0FBVTtjQUNiLG9EQUFDLGlEQUFEO0tBQ0UsVUFBVTtLQUNWLFVBQVU7S0FDVixXQUFXO0tBQ1gsbUJBQW1CO0tBQ25CLE9BQU07S0FDTixVQUFTO0lBQ1Y7Ozs7O0dBQ0U7Ozs7O0dBR0wsaURBQUMsT0FBRDtJQUFLLFdBQVU7Y0FDYixvREFBQyw0Q0FBRDtLQUNFLFVBQVU7S0FDVixVQUFVO0tBQ1YsV0FBVztLQUNYLG1CQUFtQjtLQUNuQixPQUFNO0tBQ04sVUFBUztJQUNWOzs7OztHQUNFOzs7OztFQUNLO0lBdkNOOzs7O1FBdUNNO0FBRWhCIiwibmFtZXMiOltdLCJpZ25vcmVMaXN0IjpbXSwic291cmNlcyI6WyJRdWVzdGlvbm5haXJlU3RlcEhlYWx0aC5qc3giXSwic291cmNlc0NvbnRlbnQiOlsiaW1wb3J0IFJlYWN0IGZyb20gJ3JlYWN0J1xuaW1wb3J0IHsgbW90aW9uIH0gZnJvbSAnZnJhbWVyLW1vdGlvbidcbmltcG9ydCB7IEhlYWx0aENvbmRpdGlvbnNTZWxlY3RvciwgTWVkaWNhdGlvbnNTZWxlY3RvciB9IGZyb20gJ0Bkb21haW5zL3NldHRpbmdzL2luZGV4LmpzJ1xuXG5leHBvcnQgZGVmYXVsdCBmdW5jdGlvbiBRdWVzdGlvbm5haXJlU3RlcEhlYWx0aCh7XG4gIG1lZGljYWxDb25kaXRpb25zID0gW10sXG4gIHNldE1lZGljYWxDb25kaXRpb25zLFxuICBtZWRpY2FsQ29uZGl0aW9uc090aGVyID0gJycsXG4gIHNldE1lZGljYWxDb25kaXRpb25zT3RoZXIsXG4gIG1lZGljYXRpb25zID0gW10sXG4gIHNldE1lZGljYXRpb25zLFxuICBtZWRpY2F0aW9uc090aGVyID0gJycsXG4gIHNldE1lZGljYXRpb25zT3RoZXIsXG59KSB7XG4gIHJldHVybiAoXG4gICAgPG1vdGlvbi5kaXZcbiAgICAgIGtleT1cInN0ZXAtNC1oZWFsdGhcIlxuICAgICAgaW5pdGlhbD17eyBvcGFjaXR5OiAwLCB4OiAtMTYgfX1cbiAgICAgIGFuaW1hdGU9e3sgb3BhY2l0eTogMSwgeDogMCB9fVxuICAgICAgZXhpdD17eyBvcGFjaXR5OiAwLCB4OiAxNiB9fVxuICAgICAgdHJhbnNpdGlvbj17eyBkdXJhdGlvbjogMC4yNSB9fVxuICAgICAgY2xhc3NOYW1lPVwic3BhY2UteS00XCJcbiAgICA+XG4gICAgICA8ZGl2PlxuICAgICAgICA8aDEgY2xhc3NOYW1lPVwidGV4dC1bMjBweF0gZm9udC1ibGFjayB0ZXh0LVt2YXIoLS1sYWJlbCldIGxlYWRpbmctc251Z1wiPlxuICAgICAgICAgINmI2LbYuduM2Kog2LPZhNin2YXYqiDZiCDYr9in2LHZiNmH2KdcbiAgICAgICAgPC9oMT5cbiAgICAgICAgPHAgY2xhc3NOYW1lPVwidGV4dC1bMTJweF0gdGV4dC1bdmFyKC0tbGFiZWwtMyldIG10LTEgbGVhZGluZy1yZWxheGVkXCI+XG4gICAgICAgICAg2KjYsdin24wg2KrYt9io24zZgiDYr9mC24zZgiDYqNix2YbYp9mF2Ycg2KrZhdix24zZhtuMINmIINiq2LrYsNuM2Ycg2KjYpyDYtNix2KfbjNi3INio2K/ZhtuMINi02YXYp9iMINiz2YjYp9io2YIg2LPZhNin2YXYqiDYrtmI2K8g2LHYpyDZhdi02K7YtSDaqdmG24zYry5cbiAgICAgICAgPC9wPlxuICAgICAgPC9kaXY+XG5cbiAgICAgIHsvKiAxLiBIZWFsdGggQ29uZGl0aW9ucyBDYXJkICovfVxuICAgICAgPGRpdiBjbGFzc05hbWU9XCJwLTQgcm91bmRlZC0zeGwgYmctW3ZhcigtLXN1cmZhY2UtY2FyZCldIGJvcmRlciBib3JkZXItYmxhY2svNSBkYXJrOmJvcmRlci13aGl0ZS8xMCBzaGFkb3cteHNcIj5cbiAgICAgICAgPEhlYWx0aENvbmRpdGlvbnNTZWxlY3RvclxuICAgICAgICAgIHNlbGVjdGVkPXttZWRpY2FsQ29uZGl0aW9uc31cbiAgICAgICAgICBvbkNoYW5nZT17c2V0TWVkaWNhbENvbmRpdGlvbnN9XG4gICAgICAgICAgb3RoZXJUZXh0PXttZWRpY2FsQ29uZGl0aW9uc090aGVyfVxuICAgICAgICAgIG9uT3RoZXJUZXh0Q2hhbmdlPXtzZXRNZWRpY2FsQ29uZGl0aW9uc090aGVyfVxuICAgICAgICAgIHRpdGxlPVwi2YjYtti524zYqiDYs9mE2KfZhdiqXCJcbiAgICAgICAgICBzdWJ0aXRsZT1cItmF2YjYp9ix2K8g2YXYsdiq2KjYtyDYsdinINin2YbYqtiu2KfYqCDaqdmG24zYry5cIlxuICAgICAgICAvPlxuICAgICAgPC9kaXY+XG5cbiAgICAgIHsvKiAyLiBNZWRpY2F0aW9ucyBDYXJkICovfVxuICAgICAgPGRpdiBjbGFzc05hbWU9XCJwLTQgcm91bmRlZC0zeGwgYmctW3ZhcigtLXN1cmZhY2UtY2FyZCldIGJvcmRlciBib3JkZXItYmxhY2svNSBkYXJrOmJvcmRlci13aGl0ZS8xMCBzaGFkb3cteHNcIj5cbiAgICAgICAgPE1lZGljYXRpb25zU2VsZWN0b3JcbiAgICAgICAgICBzZWxlY3RlZD17bWVkaWNhdGlvbnN9XG4gICAgICAgICAgb25DaGFuZ2U9e3NldE1lZGljYXRpb25zfVxuICAgICAgICAgIG90aGVyVGV4dD17bWVkaWNhdGlvbnNPdGhlcn1cbiAgICAgICAgICBvbk90aGVyVGV4dENoYW5nZT17c2V0TWVkaWNhdGlvbnNPdGhlcn1cbiAgICAgICAgICB0aXRsZT1cItiv2KfYsdmI2YfYp1wiXG4gICAgICAgICAgc3VidGl0bGU9XCLYr9in2LHZiNmH2KfbjCDZhdi12LHZgduMINiu2YjYryDYsdinINin2YbYqtiu2KfYqCDaqdmG24zYry5cIlxuICAgICAgICAvPlxuICAgICAgPC9kaXY+XG4gICAgPC9tb3Rpb24uZGl2PlxuICApXG59XG4iXSwiZmlsZSI6Ii9zcmMvZG9tYWlucy9hdXRoL2NvbXBvbmVudHMvb25ib2FyZGluZy9RdWVzdGlvbm5haXJlU3RlcEhlYWx0aC5qc3gifQ==
+
+//# vitestCache=W3siZmlsZSI6IjEiLCJpZCI6IjEiLCJ1cmwiOiIyIiwiaW1wb3J0ZWRVcmxzIjoiMyIsIm1hcHBpbmdzIjpmYWxzZX0sIkQ6L2NvZGUvbmV3LXNwb3J0IDIvZnJvbnRlbmQvc3JjL2RvbWFpbnMvYXV0aC9jb21wb25lbnRzL29uYm9hcmRpbmcvUXVlc3Rpb25uYWlyZVN0ZXBIZWFsdGguanN4IiwiL3NyYy9kb21haW5zL2F1dGgvY29tcG9uZW50cy9vbmJvYXJkaW5nL1F1ZXN0aW9ubmFpcmVTdGVwSGVhbHRoLmpzeCIsW11d

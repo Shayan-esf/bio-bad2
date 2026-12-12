@@ -1,0 +1,289 @@
+__vite_ssr_exportName__("REST_ALERT_ID", () => { try { return REST_ALERT_ID } catch {} });
+__vite_ssr_exportName__("REST_CHANNEL_ID", () => { try { return REST_CHANNEL_ID } catch {} });
+__vite_ssr_exportName__("REST_QUIET_CHANNEL_ID", () => { try { return REST_QUIET_CHANNEL_ID } catch {} });
+__vite_ssr_exportName__("accentColors", () => { try { return accentColors } catch {} });
+__vite_ssr_exportName__("buildRestAlert", () => { try { return buildRestAlert } catch {} });
+__vite_ssr_exportName__("armRestAlert", () => { try { return armRestAlert } catch {} });
+__vite_ssr_exportName__("disarmRestAlert", () => { try { return disarmRestAlert } catch {} });
+__vite_ssr_exportName__("holdRestAlert", () => { try { return holdRestAlert } catch {} });
+__vite_ssr_exportName__("bindNativeRest", () => { try { return bindNativeRest } catch {} });
+__vite_ssr_exportName__("buzzAsAlarm", () => { try { return buzzAsAlarm } catch {} });
+__vite_ssr_exportName__("setRestAccent", () => { try { return setRestAccent } catch {} });
+__vite_ssr_exportName__("NOTIF_ASKED_KEY", () => { try { return NOTIF_ASKED_KEY } catch {} });
+__vite_ssr_exportName__("askNotifPermissionOnce", () => { try { return askNotifPermissionOnce } catch {} });
+__vite_ssr_exportName__("_resetNotifAsk", () => { try { return _resetNotifAsk } catch {} });
+const __vite_ssr_import_0__ = await __vite_ssr_import__("/src/shared/lib/i18n/i18n-core.js", {"importedNames":["t"]});
+const __vite_ssr_import_1__ = await __vite_ssr_import__("/src/shared/lib/i18n/format.js", {"importedNames":["argb"]});
+const __vite_ssr_import_2__ = await __vite_ssr_import__("/src/app/lib/accent.js", {"importedNames":["accentPair"]});
+const __vite_ssr_import_3__ = await __vite_ssr_import__("/src/app/lib/mobile.js", {"importedNames":["MOBILE","isAndroid"]});
+const __vite_ssr_import_4__ = await __vite_ssr_import__("/src/domains/workout/lib/rest-sounds.js", {"importedNames":["REST_SOUNDS"]});
+// Rest-over alert for the Capacitor app.
+//
+// The in-page countdown is a setInterval in the WebView. Android freezes that as soon as the
+// screen locks, so the beep never runs and nothing is posted. Scheduling a real alarm at
+// startRest() is what still fires with the screen off: the receiver posts the notification
+// and plays the end tone. The card in the notification shade is the in-app shape: clock plus
+// a shrinking bar. The lock screen shows it only when notifications are allowed and the
+// system is set to show them there.
+//
+// The web build keeps Web Push (useUI). This file no-ops there; MOBILE is a build-time flag.
+
+
+
+
+
+const REST_ALERT_ID = 42;
+const REST_CHANNEL_ID = "rest-over";
+// Settings → Vibrate off. A notification channel's vibration is the system's to keep once the
+// channel exists, so the app cannot switch it off on 'rest-over': an end that must not buzz is
+// posted on a second channel that never vibrates (RestAlert.java).
+const REST_QUIET_CHANNEL_ID = "rest-over-quiet";
+// One object the native side schedules. Public + high is what the notification shade can show.
+// The lock screen follows the user's notification settings.
+// `key` is a preset's key or the user's own colour as '#rrggbb' (lib/app/accent.js accentValue).
+function accentColors(key) {
+	const { accent, ink } = (0,__vite_ssr_import_2__.accentPair)(key);
+	return {
+		accent: (0,__vite_ssr_import_1__.argb)(accent),
+		ink: (0,__vite_ssr_import_1__.argb)(ink)
+	};
+};
+function buildRestAlert({ at, title, countdownTitle, totalSec, accent = "#155dfc", sound = true, classic = false, tone = null, vibrate = true, alarmBuzz = false, alarmStyle = "loud", customSoundUri = null, now = Date.now() } = {}) {
+	if (typeof at !== "number" || !(at > now)) return null;
+	// Settings → Sound (#306): one of lib/app/sound.js REST_SOUNDS; without one, `classic` decides, as before.
+	const kind = Object.hasOwn((0,__vite_ssr_import_4__.REST_SOUNDS), tone) ? tone : classic === true ? "classic" : "chime";
+	const totalMs = Math.max(1e3, Math.round((totalSec > 0 ? totalSec : (at - now) / 1e3) * 1e3));
+	const colors = accentColors(accent);
+	return {
+		id: REST_ALERT_ID,
+		channelId: vibrate ? REST_CHANNEL_ID : REST_QUIET_CHANNEL_ID,
+		title: title || (0,__vite_ssr_import_0__.t)("Rest’s over. Next set!"),
+		countdownTitle: countdownTitle || (0,__vite_ssr_import_0__.t)("Rest"),
+		pause: (0,__vite_ssr_import_0__.t)("Pause"),
+		resume: (0,__vite_ssr_import_0__.t)("Resume"),
+		minus: "− 15s",
+		plus: "+ 15s",
+		skip: (0,__vite_ssr_import_0__.t)("Skip"),
+		accent: colors.accent,
+		ink: colors.ink,
+		totalMs,
+		at,
+		allowWhileIdle: true,
+		sound: !!sound,
+		// Settings → Sound: the native side plays the same end tone the page does (RestTone.java).
+		// `tone` names it; `classic` stays for an app shell from before #306, which reads only that
+		// and plays the chime for every other pick.
+		tone: kind,
+		classic: kind === "classic",
+		vibrate: !!vibrate,
+		// Settings → "Vibrate when the phone is on silent" (#375): the end buzzes as an alarm, which
+		// silent mode lets through, instead of through the notification channel, which it mutes.
+		alarmBuzz: !!vibrate && !!alarmBuzz,
+		alarmStyle: alarmStyle || "loud",
+		customSoundUri: customSoundUri || null,
+		localOnly: false,
+		visibility: "public",
+		importance: "high"
+	};
+};
+// Serialises schedule/cancel. startRest() disarms the previous alarm and arms the next in
+// the same turn; if those two bridge calls raced, a cancel finishing last would swallow the
+// new alarm. `token` stops a slow schedule from adopting the beep after a later disarm.
+let chain = Promise.resolve();
+let token = 0;
+const enqueue = (fn) => {
+	const run = chain.then(fn, fn);
+	chain = run.then(() => {}, () => {});
+	return run;
+};
+// The native plugin, registered once: registerPlugin() warns on every call after the first. It
+// travels inside an object because a Capacitor plugin proxy answers `then` with a native call that
+// never settles, so a promise resolved with the bare proxy hangs for good (the Coach hang, #42).
+// Anything but the Android app gets null and registers nothing: iOS has no RestAlert, and every
+// call to it there, addListener included, rejects.
+let pluginP = null;
+const restPlugin = () => pluginP || (pluginP = (async () => {
+	if (!await (0,__vite_ssr_import_3__.isAndroid)()) return null;
+	const { registerPlugin } = await __vite_ssr_dynamic_import__("/node_modules/@capacitor/core/dist/index.cjs.js");
+	return { RestAlert: registerPlugin("RestAlert") };
+})().catch(() => null));
+// Resolves true only when an Android alarm was scheduled. Callers use false as
+// "fall back to the server push" — web, iOS, and a failed schedule.
+function armRestAlert(at, opts = {}) {
+	if (!__vite_ssr_import_3__.MOBILE) return Promise.resolve(false);
+	const mine = ++token;
+	const alert = buildRestAlert({
+		at,
+		title: opts.title,
+		countdownTitle: opts.countdownTitle,
+		totalSec: opts.totalSec,
+		accent: opts.accent,
+		sound: opts.sound,
+		classic: opts.classic === true,
+		tone: opts.tone,
+		vibrate: opts.vibrate !== false,
+		alarmBuzz: !!opts.alarmBuzz,
+		alarmStyle: opts.alarmStyle || "loud",
+		customSoundUri: opts.customSoundUri || null
+	});
+	if (!alert) return Promise.resolve(false);
+	// Outside the chain and never awaited: the alarm, its tone and the alarm buzz do not need the
+	// notification permission, and a dialog left open while the phone is put away must not hold
+	// the alarm back until the rest is long over.
+	askNotifPermissionOnce();
+	return enqueue(async () => {
+		let kind = "failed";
+		try {
+			kind = await deliver(alert);
+		} catch {
+			kind = "failed";
+		};
+		if (mine !== token) return false;
+		return kind === "android";
+	});
+};
+function disarmRestAlert() {
+	token++;
+	if (!__vite_ssr_import_3__.MOBILE) return;
+	enqueue(async () => {
+		try {
+			await cancelDelivered();
+		} catch {}
+	});
+};
+// The rest was paused in the app (#193): the notification stops its clock at the time held and
+// offers Resume, and the alarm for the old end is called off. Resuming arms it again for the new
+// end like any other rest; time added or taken while paused holds it again at the new figure.
+function holdRestAlert(leftSec, totalSec) {
+	token++;
+	if (!__vite_ssr_import_3__.MOBILE) return;
+	enqueue(async () => {
+		const p = await restPlugin();
+		if (p) await p.RestAlert.hold({
+			id: REST_ALERT_ID,
+			leftMs: Math.max(1, leftSec) * 1e3,
+			totalMs: Math.max(1, totalSec) * 1e3
+		});
+	});
+};
+// What the notification's own buttons did (pause, ±15s, skip), for useUI to mirror in the bar.
+let onNativeRest = null;
+function bindNativeRest(cb) {
+	onNativeRest = cb;
+};
+// Caught, and only on Android: in the iOS app this listener used to reject at startup with
+// nobody to catch it.
+if (__vite_ssr_import_3__.MOBILE) {
+	restPlugin().then((p) => p && p.RestAlert.addListener("rest", (ev) => {
+		if (onNativeRest) onNativeRest(ev);
+	})).catch(() => {});
+};
+// A buzz that silent mode lets through (#375): the native side vibrates as an alarm. Resolves true
+// once it did, false anywhere it cannot (the web, iOS, a failed call) for the caller to buzz the
+// ordinary way instead. Never resolves with the plugin itself — see restPlugin.
+function buzzAsAlarm(pattern) {
+	if (!__vite_ssr_import_3__.MOBILE) return Promise.resolve(false);
+	const p = Array.isArray(pattern) ? pattern.filter((n) => Number.isFinite(n) && n >= 0).map(Math.round) : Number.isFinite(pattern) && pattern > 0 ? [Math.round(pattern)] : [];
+	if (!p.length) return Promise.resolve(false);
+	return restPlugin().then((plugin) => plugin ? plugin.RestAlert.buzz({ pattern: p }).then(() => true) : false).catch(() => false);
+};
+// The running countdown repaints with this swatch. No-op when no rest is on screen.
+function setRestAccent(key) {
+	if (!__vite_ssr_import_3__.MOBILE) return;
+	const { accent, ink } = accentColors(key);
+	enqueue(async () => {
+		const p = await restPlugin();
+		if (p) await p.RestAlert.setAccent({
+			accent,
+			ink
+		});
+	});
+};
+// The notification permission is asked once, the first time a rest starts. The answer is kept:
+// Android lets an app ask again after a "Don't allow", and asking on every rest would pop the
+// dialog between every set. Settings → Notifications in the system is where it changes later.
+const NOTIF_ASKED_KEY = "gym_rest_notif_asked";
+let askP = null;
+const readAsked = () => {
+	try {
+		return localStorage.getItem(NOTIF_ASKED_KEY);
+	} catch {
+		return null;
+	}
+};
+const writeAsked = (v) => {
+	try {
+		localStorage.setItem(NOTIF_ASKED_KEY, v);
+	} catch {}
+};
+function askNotifPermissionOnce() {
+	if (askP) return askP;
+	askP = (async () => {
+		try {
+			if (!await (0,__vite_ssr_import_3__.isAndroid)()) return false;
+			const { LocalNotifications } = await __vite_ssr_dynamic_import__("/node_modules/@capacitor/local-notifications/dist/plugin.cjs.js");
+			const perm = await LocalNotifications.checkPermissions();
+			if (perm.display === "granted") return true;
+			if (perm.display === "denied" || readAsked()) return false;
+			const got = await LocalNotifications.requestPermissions();
+			// Kept only once really answered. Leaving the app closes the dialog and reports "denied",
+			// but the permission still reads 'prompt' then: nobody chose, so the next launch asks again
+			// (this one does not: askP holds the answer for the rest of the session).
+			const after = got.display === "granted" ? got : await LocalNotifications.checkPermissions().catch(() => got);
+			if (after.display !== "prompt") writeAsked(got.display === "granted" ? "granted" : "denied");
+			return got.display === "granted";
+		} catch {
+			return false;
+		}
+	})();
+	return askP;
+};
+// Test seam: a fresh launch.
+function _resetNotifAsk() {
+	askP = null;
+};
+async function deliver(alert) {
+	// The end passed while the call waited its turn (a slow bridge, a frozen WebView): nothing to
+	// ring any more, and the plugin would refuse it ("at must be in the future").
+	if (!(alert.at > Date.now())) return "expired";
+	const p = await restPlugin();
+	if (!p) return "skipped";
+	const { RestAlert } = p;
+	if (!(alert.at > Date.now())) return "expired";
+	// Sound, the alarm buzz and the alarm itself need no notification permission; only the
+	// countdown card does, and askNotifPermissionOnce() asks for it on the side.
+	await RestAlert.schedule({
+		id: alert.id,
+		at: alert.at,
+		title: alert.title,
+		sound: alert.sound,
+		classic: alert.classic,
+		tone: alert.tone,
+		// The end of a rest the app is not in front for: the notification, or the buzz standing in
+		// for it where notifications are off. With the app in front the page buzzes (lib/app/sound.js).
+		vibrate: alert.vibrate,
+		alarmBuzz: alert.alarmBuzz,
+		channelId: alert.channelId,
+		visibility: alert.visibility,
+		importance: alert.importance,
+		localOnly: alert.localOnly,
+		countdownTitle: alert.countdownTitle,
+		totalMs: alert.totalMs,
+		pause: alert.pause,
+		resume: alert.resume,
+		minus: alert.minus,
+		plus: alert.plus,
+		skip: alert.skip,
+		accent: alert.accent,
+		ink: alert.ink
+	});
+	return "android";
+}
+async function cancelDelivered() {
+	const p = await restPlugin();
+	if (p) await p.RestAlert.cancel({ id: REST_ALERT_ID });
+}
+//# sourceMappingSource=vite-generated
+//# sourceMappingURL=data:application/json;base64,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LElBQUksY0FBYyxDQUFDO0FBQ3ZEIiwibmFtZXMiOltdLCJpZ25vcmVMaXN0IjpbXSwic291cmNlcyI6WyJyZXN0LWFsZXJ0LmpzIl0sInNvdXJjZXNDb250ZW50IjpbIi8vIFJlc3Qtb3ZlciBhbGVydCBmb3IgdGhlIENhcGFjaXRvciBhcHAuXHJcbi8vXHJcbi8vIFRoZSBpbi1wYWdlIGNvdW50ZG93biBpcyBhIHNldEludGVydmFsIGluIHRoZSBXZWJWaWV3LiBBbmRyb2lkIGZyZWV6ZXMgdGhhdCBhcyBzb29uIGFzIHRoZVxyXG4vLyBzY3JlZW4gbG9ja3MsIHNvIHRoZSBiZWVwIG5ldmVyIHJ1bnMgYW5kIG5vdGhpbmcgaXMgcG9zdGVkLiBTY2hlZHVsaW5nIGEgcmVhbCBhbGFybSBhdFxyXG4vLyBzdGFydFJlc3QoKSBpcyB3aGF0IHN0aWxsIGZpcmVzIHdpdGggdGhlIHNjcmVlbiBvZmY6IHRoZSByZWNlaXZlciBwb3N0cyB0aGUgbm90aWZpY2F0aW9uXHJcbi8vIGFuZCBwbGF5cyB0aGUgZW5kIHRvbmUuIFRoZSBjYXJkIGluIHRoZSBub3RpZmljYXRpb24gc2hhZGUgaXMgdGhlIGluLWFwcCBzaGFwZTogY2xvY2sgcGx1c1xyXG4vLyBhIHNocmlua2luZyBiYXIuIFRoZSBsb2NrIHNjcmVlbiBzaG93cyBpdCBvbmx5IHdoZW4gbm90aWZpY2F0aW9ucyBhcmUgYWxsb3dlZCBhbmQgdGhlXHJcbi8vIHN5c3RlbSBpcyBzZXQgdG8gc2hvdyB0aGVtIHRoZXJlLlxyXG4vL1xyXG4vLyBUaGUgd2ViIGJ1aWxkIGtlZXBzIFdlYiBQdXNoICh1c2VVSSkuIFRoaXMgZmlsZSBuby1vcHMgdGhlcmU7IE1PQklMRSBpcyBhIGJ1aWxkLXRpbWUgZmxhZy5cclxuaW1wb3J0IHsgdCB9IGZyb20gJ0BzaGFyZWQvbGliL2kxOG4vaTE4bi1jb3JlLmpzJ1xyXG5pbXBvcnQgeyBhcmdiIH0gZnJvbSAnQHNoYXJlZC9saWIvaTE4bi9mb3JtYXQuanMnXHJcbmltcG9ydCB7IGFjY2VudFBhaXIgfSBmcm9tICdAYXBwL2xpYi9hY2NlbnQuanMnXHJcbmltcG9ydCB7IE1PQklMRSwgaXNBbmRyb2lkIH0gZnJvbSAnQGFwcC9saWIvbW9iaWxlLmpzJ1xyXG5pbXBvcnQgeyBSRVNUX1NPVU5EUyB9IGZyb20gJy4vcmVzdC1zb3VuZHMuanMnXHJcblxyXG5leHBvcnQgY29uc3QgUkVTVF9BTEVSVF9JRCA9IDQyXHJcbmV4cG9ydCBjb25zdCBSRVNUX0NIQU5ORUxfSUQgPSAncmVzdC1vdmVyJ1xyXG4vLyBTZXR0aW5ncyDihpIgVmlicmF0ZSBvZmYuIEEgbm90aWZpY2F0aW9uIGNoYW5uZWwncyB2aWJyYXRpb24gaXMgdGhlIHN5c3RlbSdzIHRvIGtlZXAgb25jZSB0aGVcclxuLy8gY2hhbm5lbCBleGlzdHMsIHNvIHRoZSBhcHAgY2Fubm90IHN3aXRjaCBpdCBvZmYgb24gJ3Jlc3Qtb3Zlcic6IGFuIGVuZCB0aGF0IG11c3Qgbm90IGJ1enogaXNcclxuLy8gcG9zdGVkIG9uIGEgc2Vjb25kIGNoYW5uZWwgdGhhdCBuZXZlciB2aWJyYXRlcyAoUmVzdEFsZXJ0LmphdmEpLlxyXG5leHBvcnQgY29uc3QgUkVTVF9RVUlFVF9DSEFOTkVMX0lEID0gJ3Jlc3Qtb3Zlci1xdWlldCdcclxuXHJcbi8vIE9uZSBvYmplY3QgdGhlIG5hdGl2ZSBzaWRlIHNjaGVkdWxlcy4gUHVibGljICsgaGlnaCBpcyB3aGF0IHRoZSBub3RpZmljYXRpb24gc2hhZGUgY2FuIHNob3cuXHJcbi8vIFRoZSBsb2NrIHNjcmVlbiBmb2xsb3dzIHRoZSB1c2VyJ3Mgbm90aWZpY2F0aW9uIHNldHRpbmdzLlxyXG4vLyBga2V5YCBpcyBhIHByZXNldCdzIGtleSBvciB0aGUgdXNlcidzIG93biBjb2xvdXIgYXMgJyNycmdnYmInIChsaWIvYXBwL2FjY2VudC5qcyBhY2NlbnRWYWx1ZSkuXHJcbmV4cG9ydCBmdW5jdGlvbiBhY2NlbnRDb2xvcnMoa2V5KSB7XHJcbiAgY29uc3QgeyBhY2NlbnQsIGluayB9ID0gYWNjZW50UGFpcihrZXkpXHJcbiAgcmV0dXJuIHsgYWNjZW50OiBhcmdiKGFjY2VudCksIGluazogYXJnYihpbmspIH1cclxufVxyXG5cclxuZXhwb3J0IGZ1bmN0aW9uIGJ1aWxkUmVzdEFsZXJ0KHsgYXQsIHRpdGxlLCBjb3VudGRvd25UaXRsZSwgdG90YWxTZWMsIGFjY2VudCA9ICcjMTU1ZGZjJywgc291bmQgPSB0cnVlLCBjbGFzc2ljID0gZmFsc2UsIHRvbmUgPSBudWxsLCB2aWJyYXRlID0gdHJ1ZSwgYWxhcm1CdXp6ID0gZmFsc2UsIGFsYXJtU3R5bGUgPSAnbG91ZCcsIGN1c3RvbVNvdW5kVXJpID0gbnVsbCwgbm93ID0gRGF0ZS5ub3coKSB9ID0ge30pIHtcclxuICBpZiAodHlwZW9mIGF0ICE9PSAnbnVtYmVyJyB8fCAhKGF0ID4gbm93KSkgcmV0dXJuIG51bGxcclxuICAvLyBTZXR0aW5ncyDihpIgU291bmQgKCMzMDYpOiBvbmUgb2YgbGliL2FwcC9zb3VuZC5qcyBSRVNUX1NPVU5EUzsgd2l0aG91dCBvbmUsIGBjbGFzc2ljYCBkZWNpZGVzLCBhcyBiZWZvcmUuXHJcbiAgY29uc3Qga2luZCA9IE9iamVjdC5oYXNPd24oUkVTVF9TT1VORFMsIHRvbmUpID8gdG9uZSA6IGNsYXNzaWMgPT09IHRydWUgPyAnY2xhc3NpYycgOiAnY2hpbWUnXHJcbiAgY29uc3QgdG90YWxNcyA9IE1hdGgubWF4KDEwMDAsIE1hdGgucm91bmQoKHRvdGFsU2VjID4gMCA/IHRvdGFsU2VjIDogKGF0IC0gbm93KSAvIDEwMDApICogMTAwMCkpXHJcbiAgY29uc3QgY29sb3JzID0gYWNjZW50Q29sb3JzKGFjY2VudClcclxuICByZXR1cm4ge1xyXG4gICAgaWQ6IFJFU1RfQUxFUlRfSUQsXHJcbiAgICBjaGFubmVsSWQ6IHZpYnJhdGUgPyBSRVNUX0NIQU5ORUxfSUQgOiBSRVNUX1FVSUVUX0NIQU5ORUxfSUQsXHJcbiAgICB0aXRsZTogdGl0bGUgfHwgdCgnUmVzdOKAmXMgb3Zlci4gTmV4dCBzZXQhJyksXHJcbiAgICBjb3VudGRvd25UaXRsZTogY291bnRkb3duVGl0bGUgfHwgdCgnUmVzdCcpLFxyXG4gICAgcGF1c2U6IHQoJ1BhdXNlJyksXHJcbiAgICByZXN1bWU6IHQoJ1Jlc3VtZScpLFxyXG4gICAgbWludXM6ICfiiJIgMTVzJyxcclxuICAgIHBsdXM6ICcrIDE1cycsXHJcbiAgICBza2lwOiB0KCdTa2lwJyksXHJcbiAgICBhY2NlbnQ6IGNvbG9ycy5hY2NlbnQsXHJcbiAgICBpbms6IGNvbG9ycy5pbmssXHJcbiAgICB0b3RhbE1zLFxyXG4gICAgYXQsXHJcbiAgICBhbGxvd1doaWxlSWRsZTogdHJ1ZSxcclxuICAgIHNvdW5kOiAhIXNvdW5kLFxyXG4gICAgLy8gU2V0dGluZ3Mg4oaSIFNvdW5kOiB0aGUgbmF0aXZlIHNpZGUgcGxheXMgdGhlIHNhbWUgZW5kIHRvbmUgdGhlIHBhZ2UgZG9lcyAoUmVzdFRvbmUuamF2YSkuXHJcbiAgICAvLyBgdG9uZWAgbmFtZXMgaXQ7IGBjbGFzc2ljYCBzdGF5cyBmb3IgYW4gYXBwIHNoZWxsIGZyb20gYmVmb3JlICMzMDYsIHdoaWNoIHJlYWRzIG9ubHkgdGhhdFxyXG4gICAgLy8gYW5kIHBsYXlzIHRoZSBjaGltZSBmb3IgZXZlcnkgb3RoZXIgcGljay5cclxuICAgIHRvbmU6IGtpbmQsXHJcbiAgICBjbGFzc2ljOiBraW5kID09PSAnY2xhc3NpYycsXHJcbiAgICB2aWJyYXRlOiAhIXZpYnJhdGUsXHJcbiAgICAvLyBTZXR0aW5ncyDihpIgXCJWaWJyYXRlIHdoZW4gdGhlIHBob25lIGlzIG9uIHNpbGVudFwiICgjMzc1KTogdGhlIGVuZCBidXp6ZXMgYXMgYW4gYWxhcm0sIHdoaWNoXHJcbiAgICAvLyBzaWxlbnQgbW9kZSBsZXRzIHRocm91Z2gsIGluc3RlYWQgb2YgdGhyb3VnaCB0aGUgbm90aWZpY2F0aW9uIGNoYW5uZWwsIHdoaWNoIGl0IG11dGVzLlxyXG4gICAgYWxhcm1CdXp6OiAhIXZpYnJhdGUgJiYgISFhbGFybUJ1enosXHJcbiAgICBhbGFybVN0eWxlOiBhbGFybVN0eWxlIHx8ICdsb3VkJyxcclxuICAgIGN1c3RvbVNvdW5kVXJpOiBjdXN0b21Tb3VuZFVyaSB8fCBudWxsLFxyXG4gICAgbG9jYWxPbmx5OiBmYWxzZSxcclxuICAgIHZpc2liaWxpdHk6ICdwdWJsaWMnLFxyXG4gICAgaW1wb3J0YW5jZTogJ2hpZ2gnLFxyXG4gIH1cclxufVxyXG5cclxuLy8gU2VyaWFsaXNlcyBzY2hlZHVsZS9jYW5jZWwuIHN0YXJ0UmVzdCgpIGRpc2FybXMgdGhlIHByZXZpb3VzIGFsYXJtIGFuZCBhcm1zIHRoZSBuZXh0IGluXHJcbi8vIHRoZSBzYW1lIHR1cm47IGlmIHRob3NlIHR3byBicmlkZ2UgY2FsbHMgcmFjZWQsIGEgY2FuY2VsIGZpbmlzaGluZyBsYXN0IHdvdWxkIHN3YWxsb3cgdGhlXHJcbi8vIG5ldyBhbGFybS4gYHRva2VuYCBzdG9wcyBhIHNsb3cgc2NoZWR1bGUgZnJvbSBhZG9wdGluZyB0aGUgYmVlcCBhZnRlciBhIGxhdGVyIGRpc2FybS5cclxubGV0IGNoYWluID0gUHJvbWlzZS5yZXNvbHZlKClcclxubGV0IHRva2VuID0gMFxyXG5cclxuY29uc3QgZW5xdWV1ZSA9IGZuID0+IHtcclxuICBjb25zdCBydW4gPSBjaGFpbi50aGVuKGZuLCBmbilcclxuICBjaGFpbiA9IHJ1bi50aGVuKCgpID0+IHt9LCAoKSA9PiB7fSlcclxuICByZXR1cm4gcnVuXHJcbn1cclxuXHJcbi8vIFRoZSBuYXRpdmUgcGx1Z2luLCByZWdpc3RlcmVkIG9uY2U6IHJlZ2lzdGVyUGx1Z2luKCkgd2FybnMgb24gZXZlcnkgY2FsbCBhZnRlciB0aGUgZmlyc3QuIEl0XHJcbi8vIHRyYXZlbHMgaW5zaWRlIGFuIG9iamVjdCBiZWNhdXNlIGEgQ2FwYWNpdG9yIHBsdWdpbiBwcm94eSBhbnN3ZXJzIGB0aGVuYCB3aXRoIGEgbmF0aXZlIGNhbGwgdGhhdFxyXG4vLyBuZXZlciBzZXR0bGVzLCBzbyBhIHByb21pc2UgcmVzb2x2ZWQgd2l0aCB0aGUgYmFyZSBwcm94eSBoYW5ncyBmb3IgZ29vZCAodGhlIENvYWNoIGhhbmcsICM0MikuXHJcbi8vIEFueXRoaW5nIGJ1dCB0aGUgQW5kcm9pZCBhcHAgZ2V0cyBudWxsIGFuZCByZWdpc3RlcnMgbm90aGluZzogaU9TIGhhcyBubyBSZXN0QWxlcnQsIGFuZCBldmVyeVxyXG4vLyBjYWxsIHRvIGl0IHRoZXJlLCBhZGRMaXN0ZW5lciBpbmNsdWRlZCwgcmVqZWN0cy5cclxubGV0IHBsdWdpblAgPSBudWxsXHJcbmNvbnN0IHJlc3RQbHVnaW4gPSAoKSA9PiBwbHVnaW5QIHx8IChwbHVnaW5QID0gKGFzeW5jICgpID0+IHtcclxuICBpZiAoIShhd2FpdCBpc0FuZHJvaWQoKSkpIHJldHVybiBudWxsXHJcbiAgY29uc3QgeyByZWdpc3RlclBsdWdpbiB9ID0gYXdhaXQgaW1wb3J0KCdAY2FwYWNpdG9yL2NvcmUnKVxyXG4gIHJldHVybiB7IFJlc3RBbGVydDogcmVnaXN0ZXJQbHVnaW4oJ1Jlc3RBbGVydCcpIH1cclxufSkoKS5jYXRjaCgoKSA9PiBudWxsKSlcclxuXHJcbi8vIFJlc29sdmVzIHRydWUgb25seSB3aGVuIGFuIEFuZHJvaWQgYWxhcm0gd2FzIHNjaGVkdWxlZC4gQ2FsbGVycyB1c2UgZmFsc2UgYXNcclxuLy8gXCJmYWxsIGJhY2sgdG8gdGhlIHNlcnZlciBwdXNoXCIg4oCUIHdlYiwgaU9TLCBhbmQgYSBmYWlsZWQgc2NoZWR1bGUuXHJcbmV4cG9ydCBmdW5jdGlvbiBhcm1SZXN0QWxlcnQoYXQsIG9wdHMgPSB7fSkge1xyXG4gIGlmICghTU9CSUxFKSByZXR1cm4gUHJvbWlzZS5yZXNvbHZlKGZhbHNlKVxyXG4gIGNvbnN0IG1pbmUgPSArK3Rva2VuXHJcbiAgY29uc3QgYWxlcnQgPSBidWlsZFJlc3RBbGVydCh7IGF0LCB0aXRsZTogb3B0cy50aXRsZSwgY291bnRkb3duVGl0bGU6IG9wdHMuY291bnRkb3duVGl0bGUsIHRvdGFsU2VjOiBvcHRzLnRvdGFsU2VjLCBhY2NlbnQ6IG9wdHMuYWNjZW50LCBzb3VuZDogb3B0cy5zb3VuZCwgY2xhc3NpYzogb3B0cy5jbGFzc2ljID09PSB0cnVlLCB0b25lOiBvcHRzLnRvbmUsIHZpYnJhdGU6IG9wdHMudmlicmF0ZSAhPT0gZmFsc2UsIGFsYXJtQnV6ejogISFvcHRzLmFsYXJtQnV6eiwgYWxhcm1TdHlsZTogb3B0cy5hbGFybVN0eWxlIHx8ICdsb3VkJywgY3VzdG9tU291bmRVcmk6IG9wdHMuY3VzdG9tU291bmRVcmkgfHwgbnVsbCB9KVxyXG4gIGlmICghYWxlcnQpIHJldHVybiBQcm9taXNlLnJlc29sdmUoZmFsc2UpXHJcbiAgLy8gT3V0c2lkZSB0aGUgY2hhaW4gYW5kIG5ldmVyIGF3YWl0ZWQ6IHRoZSBhbGFybSwgaXRzIHRvbmUgYW5kIHRoZSBhbGFybSBidXp6IGRvIG5vdCBuZWVkIHRoZVxyXG4gIC8vIG5vdGlmaWNhdGlvbiBwZXJtaXNzaW9uLCBhbmQgYSBkaWFsb2cgbGVmdCBvcGVuIHdoaWxlIHRoZSBwaG9uZSBpcyBwdXQgYXdheSBtdXN0IG5vdCBob2xkXHJcbiAgLy8gdGhlIGFsYXJtIGJhY2sgdW50aWwgdGhlIHJlc3QgaXMgbG9uZyBvdmVyLlxyXG4gIGFza05vdGlmUGVybWlzc2lvbk9uY2UoKVxyXG4gIHJldHVybiBlbnF1ZXVlKGFzeW5jICgpID0+IHtcclxuICAgIGxldCBraW5kID0gJ2ZhaWxlZCdcclxuICAgIHRyeSB7IGtpbmQgPSBhd2FpdCBkZWxpdmVyKGFsZXJ0KSB9IGNhdGNoIHsga2luZCA9ICdmYWlsZWQnIH1cclxuICAgIGlmIChtaW5lICE9PSB0b2tlbikgcmV0dXJuIGZhbHNlXHJcbiAgICByZXR1cm4ga2luZCA9PT0gJ2FuZHJvaWQnXHJcbiAgfSlcclxufVxyXG5cclxuZXhwb3J0IGZ1bmN0aW9uIGRpc2FybVJlc3RBbGVydCgpIHtcclxuICB0b2tlbisrXHJcbiAgaWYgKCFNT0JJTEUpIHJldHVyblxyXG4gIGVucXVldWUoYXN5bmMgKCkgPT4ge1xyXG4gICAgdHJ5IHsgYXdhaXQgY2FuY2VsRGVsaXZlcmVkKCkgfSBjYXRjaCB7IC8qIHRoZSBuZXh0IGFybSByZXBsYWNlcyB0aGlzIGFsYXJtICovIH1cclxuICB9KVxyXG59XHJcblxyXG4vLyBUaGUgcmVzdCB3YXMgcGF1c2VkIGluIHRoZSBhcHAgKCMxOTMpOiB0aGUgbm90aWZpY2F0aW9uIHN0b3BzIGl0cyBjbG9jayBhdCB0aGUgdGltZSBoZWxkIGFuZFxyXG4vLyBvZmZlcnMgUmVzdW1lLCBhbmQgdGhlIGFsYXJtIGZvciB0aGUgb2xkIGVuZCBpcyBjYWxsZWQgb2ZmLiBSZXN1bWluZyBhcm1zIGl0IGFnYWluIGZvciB0aGUgbmV3XHJcbi8vIGVuZCBsaWtlIGFueSBvdGhlciByZXN0OyB0aW1lIGFkZGVkIG9yIHRha2VuIHdoaWxlIHBhdXNlZCBob2xkcyBpdCBhZ2FpbiBhdCB0aGUgbmV3IGZpZ3VyZS5cclxuZXhwb3J0IGZ1bmN0aW9uIGhvbGRSZXN0QWxlcnQobGVmdFNlYywgdG90YWxTZWMpIHtcclxuICB0b2tlbisrXHJcbiAgaWYgKCFNT0JJTEUpIHJldHVyblxyXG4gIGVucXVldWUoYXN5bmMgKCkgPT4ge1xyXG4gICAgY29uc3QgcCA9IGF3YWl0IHJlc3RQbHVnaW4oKVxyXG4gICAgaWYgKHApIGF3YWl0IHAuUmVzdEFsZXJ0LmhvbGQoeyBpZDogUkVTVF9BTEVSVF9JRCwgbGVmdE1zOiBNYXRoLm1heCgxLCBsZWZ0U2VjKSAqIDEwMDAsIHRvdGFsTXM6IE1hdGgubWF4KDEsIHRvdGFsU2VjKSAqIDEwMDAgfSlcclxuICB9KVxyXG59XHJcblxyXG4vLyBXaGF0IHRoZSBub3RpZmljYXRpb24ncyBvd24gYnV0dG9ucyBkaWQgKHBhdXNlLCDCsTE1cywgc2tpcCksIGZvciB1c2VVSSB0byBtaXJyb3IgaW4gdGhlIGJhci5cclxubGV0IG9uTmF0aXZlUmVzdCA9IG51bGxcclxuZXhwb3J0IGZ1bmN0aW9uIGJpbmROYXRpdmVSZXN0KGNiKSB7IG9uTmF0aXZlUmVzdCA9IGNiIH1cclxuXHJcbi8vIENhdWdodCwgYW5kIG9ubHkgb24gQW5kcm9pZDogaW4gdGhlIGlPUyBhcHAgdGhpcyBsaXN0ZW5lciB1c2VkIHRvIHJlamVjdCBhdCBzdGFydHVwIHdpdGhcclxuLy8gbm9ib2R5IHRvIGNhdGNoIGl0LlxyXG5pZiAoTU9CSUxFKSB7XHJcbiAgcmVzdFBsdWdpbigpXHJcbiAgICAudGhlbihwID0+IHAgJiYgcC5SZXN0QWxlcnQuYWRkTGlzdGVuZXIoJ3Jlc3QnLCBldiA9PiB7IGlmIChvbk5hdGl2ZVJlc3QpIG9uTmF0aXZlUmVzdChldikgfSkpXHJcbiAgICAuY2F0Y2goKCkgPT4ge30pXHJcbn1cclxuXHJcbi8vIEEgYnV6eiB0aGF0IHNpbGVudCBtb2RlIGxldHMgdGhyb3VnaCAoIzM3NSk6IHRoZSBuYXRpdmUgc2lkZSB2aWJyYXRlcyBhcyBhbiBhbGFybS4gUmVzb2x2ZXMgdHJ1ZVxyXG4vLyBvbmNlIGl0IGRpZCwgZmFsc2UgYW55d2hlcmUgaXQgY2Fubm90ICh0aGUgd2ViLCBpT1MsIGEgZmFpbGVkIGNhbGwpIGZvciB0aGUgY2FsbGVyIHRvIGJ1enogdGhlXHJcbi8vIG9yZGluYXJ5IHdheSBpbnN0ZWFkLiBOZXZlciByZXNvbHZlcyB3aXRoIHRoZSBwbHVnaW4gaXRzZWxmIOKAlCBzZWUgcmVzdFBsdWdpbi5cclxuZXhwb3J0IGZ1bmN0aW9uIGJ1enpBc0FsYXJtKHBhdHRlcm4pIHtcclxuICBpZiAoIU1PQklMRSkgcmV0dXJuIFByb21pc2UucmVzb2x2ZShmYWxzZSlcclxuICBjb25zdCBwID0gQXJyYXkuaXNBcnJheShwYXR0ZXJuKSA/IHBhdHRlcm4uZmlsdGVyKG4gPT4gTnVtYmVyLmlzRmluaXRlKG4pICYmIG4gPj0gMCkubWFwKE1hdGgucm91bmQpIDogKE51bWJlci5pc0Zpbml0ZShwYXR0ZXJuKSAmJiBwYXR0ZXJuID4gMCA/IFtNYXRoLnJvdW5kKHBhdHRlcm4pXSA6IFtdKVxyXG4gIGlmICghcC5sZW5ndGgpIHJldHVybiBQcm9taXNlLnJlc29sdmUoZmFsc2UpXHJcbiAgcmV0dXJuIHJlc3RQbHVnaW4oKVxyXG4gICAgLnRoZW4ocGx1Z2luID0+IChwbHVnaW4gPyBwbHVnaW4uUmVzdEFsZXJ0LmJ1enooeyBwYXR0ZXJuOiBwIH0pLnRoZW4oKCkgPT4gdHJ1ZSkgOiBmYWxzZSkpXHJcbiAgICAuY2F0Y2goKCkgPT4gZmFsc2UpXHJcbn1cclxuXHJcbi8vIFRoZSBydW5uaW5nIGNvdW50ZG93biByZXBhaW50cyB3aXRoIHRoaXMgc3dhdGNoLiBOby1vcCB3aGVuIG5vIHJlc3QgaXMgb24gc2NyZWVuLlxyXG5leHBvcnQgZnVuY3Rpb24gc2V0UmVzdEFjY2VudChrZXkpIHtcclxuICBpZiAoIU1PQklMRSkgcmV0dXJuXHJcbiAgY29uc3QgeyBhY2NlbnQsIGluayB9ID0gYWNjZW50Q29sb3JzKGtleSlcclxuICBlbnF1ZXVlKGFzeW5jICgpID0+IHtcclxuICAgIGNvbnN0IHAgPSBhd2FpdCByZXN0UGx1Z2luKClcclxuICAgIGlmIChwKSBhd2FpdCBwLlJlc3RBbGVydC5zZXRBY2NlbnQoeyBhY2NlbnQsIGluayB9KVxyXG4gIH0pXHJcbn1cclxuXHJcbi8vIFRoZSBub3RpZmljYXRpb24gcGVybWlzc2lvbiBpcyBhc2tlZCBvbmNlLCB0aGUgZmlyc3QgdGltZSBhIHJlc3Qgc3RhcnRzLiBUaGUgYW5zd2VyIGlzIGtlcHQ6XHJcbi8vIEFuZHJvaWQgbGV0cyBhbiBhcHAgYXNrIGFnYWluIGFmdGVyIGEgXCJEb24ndCBhbGxvd1wiLCBhbmQgYXNraW5nIG9uIGV2ZXJ5IHJlc3Qgd291bGQgcG9wIHRoZVxyXG4vLyBkaWFsb2cgYmV0d2VlbiBldmVyeSBzZXQuIFNldHRpbmdzIOKGkiBOb3RpZmljYXRpb25zIGluIHRoZSBzeXN0ZW0gaXMgd2hlcmUgaXQgY2hhbmdlcyBsYXRlci5cclxuZXhwb3J0IGNvbnN0IE5PVElGX0FTS0VEX0tFWSA9ICdneW1fcmVzdF9ub3RpZl9hc2tlZCdcclxubGV0IGFza1AgPSBudWxsXHJcbmNvbnN0IHJlYWRBc2tlZCA9ICgpID0+IHsgdHJ5IHsgcmV0dXJuIGxvY2FsU3RvcmFnZS5nZXRJdGVtKE5PVElGX0FTS0VEX0tFWSkgfSBjYXRjaCB7IHJldHVybiBudWxsIH0gfVxyXG5jb25zdCB3cml0ZUFza2VkID0gdiA9PiB7IHRyeSB7IGxvY2FsU3RvcmFnZS5zZXRJdGVtKE5PVElGX0FTS0VEX0tFWSwgdikgfSBjYXRjaCB7IC8qIGFza2VkIGFnYWluIG5leHQgbGF1bmNoICovIH0gfVxyXG5cclxuZXhwb3J0IGZ1bmN0aW9uIGFza05vdGlmUGVybWlzc2lvbk9uY2UoKSB7XHJcbiAgaWYgKGFza1ApIHJldHVybiBhc2tQXHJcbiAgYXNrUCA9IChhc3luYyAoKSA9PiB7XHJcbiAgICB0cnkge1xyXG4gICAgICBpZiAoIShhd2FpdCBpc0FuZHJvaWQoKSkpIHJldHVybiBmYWxzZVxyXG4gICAgICBjb25zdCB7IExvY2FsTm90aWZpY2F0aW9ucyB9ID0gYXdhaXQgaW1wb3J0KCdAY2FwYWNpdG9yL2xvY2FsLW5vdGlmaWNhdGlvbnMnKVxyXG4gICAgICBjb25zdCBwZXJtID0gYXdhaXQgTG9jYWxOb3RpZmljYXRpb25zLmNoZWNrUGVybWlzc2lvbnMoKVxyXG4gICAgICBpZiAocGVybS5kaXNwbGF5ID09PSAnZ3JhbnRlZCcpIHJldHVybiB0cnVlXHJcbiAgICAgIGlmIChwZXJtLmRpc3BsYXkgPT09ICdkZW5pZWQnIHx8IHJlYWRBc2tlZCgpKSByZXR1cm4gZmFsc2VcclxuICAgICAgY29uc3QgZ290ID0gYXdhaXQgTG9jYWxOb3RpZmljYXRpb25zLnJlcXVlc3RQZXJtaXNzaW9ucygpXHJcbiAgICAgIC8vIEtlcHQgb25seSBvbmNlIHJlYWxseSBhbnN3ZXJlZC4gTGVhdmluZyB0aGUgYXBwIGNsb3NlcyB0aGUgZGlhbG9nIGFuZCByZXBvcnRzIFwiZGVuaWVkXCIsXHJcbiAgICAgIC8vIGJ1dCB0aGUgcGVybWlzc2lvbiBzdGlsbCByZWFkcyAncHJvbXB0JyB0aGVuOiBub2JvZHkgY2hvc2UsIHNvIHRoZSBuZXh0IGxhdW5jaCBhc2tzIGFnYWluXHJcbiAgICAgIC8vICh0aGlzIG9uZSBkb2VzIG5vdDogYXNrUCBob2xkcyB0aGUgYW5zd2VyIGZvciB0aGUgcmVzdCBvZiB0aGUgc2Vzc2lvbikuXHJcbiAgICAgIGNvbnN0IGFmdGVyID0gZ290LmRpc3BsYXkgPT09ICdncmFudGVkJyA/IGdvdCA6IGF3YWl0IExvY2FsTm90aWZpY2F0aW9ucy5jaGVja1Blcm1pc3Npb25zKCkuY2F0Y2goKCkgPT4gZ290KVxyXG4gICAgICBpZiAoYWZ0ZXIuZGlzcGxheSAhPT0gJ3Byb21wdCcpIHdyaXRlQXNrZWQoZ290LmRpc3BsYXkgPT09ICdncmFudGVkJyA/ICdncmFudGVkJyA6ICdkZW5pZWQnKVxyXG4gICAgICByZXR1cm4gZ290LmRpc3BsYXkgPT09ICdncmFudGVkJ1xyXG4gICAgfSBjYXRjaCB7XHJcbiAgICAgIHJldHVybiBmYWxzZVxyXG4gICAgfVxyXG4gIH0pKClcclxuICByZXR1cm4gYXNrUFxyXG59XHJcblxyXG4vLyBUZXN0IHNlYW06IGEgZnJlc2ggbGF1bmNoLlxyXG5leHBvcnQgZnVuY3Rpb24gX3Jlc2V0Tm90aWZBc2soKSB7IGFza1AgPSBudWxsIH1cclxuXHJcbmFzeW5jIGZ1bmN0aW9uIGRlbGl2ZXIoYWxlcnQpIHtcclxuICAvLyBUaGUgZW5kIHBhc3NlZCB3aGlsZSB0aGUgY2FsbCB3YWl0ZWQgaXRzIHR1cm4gKGEgc2xvdyBicmlkZ2UsIGEgZnJvemVuIFdlYlZpZXcpOiBub3RoaW5nIHRvXHJcbiAgLy8gcmluZyBhbnkgbW9yZSwgYW5kIHRoZSBwbHVnaW4gd291bGQgcmVmdXNlIGl0IChcImF0IG11c3QgYmUgaW4gdGhlIGZ1dHVyZVwiKS5cclxuICBpZiAoIShhbGVydC5hdCA+IERhdGUubm93KCkpKSByZXR1cm4gJ2V4cGlyZWQnXHJcbiAgY29uc3QgcCA9IGF3YWl0IHJlc3RQbHVnaW4oKVxyXG4gIGlmICghcCkgcmV0dXJuICdza2lwcGVkJ1xyXG4gIGNvbnN0IHsgUmVzdEFsZXJ0IH0gPSBwXHJcbiAgaWYgKCEoYWxlcnQuYXQgPiBEYXRlLm5vdygpKSkgcmV0dXJuICdleHBpcmVkJ1xyXG4gIC8vIFNvdW5kLCB0aGUgYWxhcm0gYnV6eiBhbmQgdGhlIGFsYXJtIGl0c2VsZiBuZWVkIG5vIG5vdGlmaWNhdGlvbiBwZXJtaXNzaW9uOyBvbmx5IHRoZVxyXG4gIC8vIGNvdW50ZG93biBjYXJkIGRvZXMsIGFuZCBhc2tOb3RpZlBlcm1pc3Npb25PbmNlKCkgYXNrcyBmb3IgaXQgb24gdGhlIHNpZGUuXHJcbiAgYXdhaXQgUmVzdEFsZXJ0LnNjaGVkdWxlKHtcclxuICAgIGlkOiBhbGVydC5pZCxcclxuICAgIGF0OiBhbGVydC5hdCxcclxuICAgIHRpdGxlOiBhbGVydC50aXRsZSxcclxuICAgIHNvdW5kOiBhbGVydC5zb3VuZCxcclxuICAgIGNsYXNzaWM6IGFsZXJ0LmNsYXNzaWMsXHJcbiAgICB0b25lOiBhbGVydC50b25lLFxyXG4gICAgLy8gVGhlIGVuZCBvZiBhIHJlc3QgdGhlIGFwcCBpcyBub3QgaW4gZnJvbnQgZm9yOiB0aGUgbm90aWZpY2F0aW9uLCBvciB0aGUgYnV6eiBzdGFuZGluZyBpblxyXG4gICAgLy8gZm9yIGl0IHdoZXJlIG5vdGlmaWNhdGlvbnMgYXJlIG9mZi4gV2l0aCB0aGUgYXBwIGluIGZyb250IHRoZSBwYWdlIGJ1enplcyAobGliL2FwcC9zb3VuZC5qcykuXHJcbiAgICB2aWJyYXRlOiBhbGVydC52aWJyYXRlLFxyXG4gICAgYWxhcm1CdXp6OiBhbGVydC5hbGFybUJ1enosXHJcbiAgICBjaGFubmVsSWQ6IGFsZXJ0LmNoYW5uZWxJZCxcclxuICAgIHZpc2liaWxpdHk6IGFsZXJ0LnZpc2liaWxpdHksXHJcbiAgICBpbXBvcnRhbmNlOiBhbGVydC5pbXBvcnRhbmNlLFxyXG4gICAgbG9jYWxPbmx5OiBhbGVydC5sb2NhbE9ubHksXHJcbiAgICBjb3VudGRvd25UaXRsZTogYWxlcnQuY291bnRkb3duVGl0bGUsXHJcbiAgICB0b3RhbE1zOiBhbGVydC50b3RhbE1zLFxyXG4gICAgcGF1c2U6IGFsZXJ0LnBhdXNlLFxyXG4gICAgcmVzdW1lOiBhbGVydC5yZXN1bWUsXHJcbiAgICBtaW51czogYWxlcnQubWludXMsXHJcbiAgICBwbHVzOiBhbGVydC5wbHVzLFxyXG4gICAgc2tpcDogYWxlcnQuc2tpcCxcclxuICAgIGFjY2VudDogYWxlcnQuYWNjZW50LFxyXG4gICAgaW5rOiBhbGVydC5pbmssXHJcbiAgfSlcclxuICByZXR1cm4gJ2FuZHJvaWQnXHJcbn1cclxuXHJcbmFzeW5jIGZ1bmN0aW9uIGNhbmNlbERlbGl2ZXJlZCgpIHtcclxuICBjb25zdCBwID0gYXdhaXQgcmVzdFBsdWdpbigpXHJcbiAgaWYgKHApIGF3YWl0IHAuUmVzdEFsZXJ0LmNhbmNlbCh7IGlkOiBSRVNUX0FMRVJUX0lEIH0pXHJcbn1cclxuIl0sImZpbGUiOiIvc3JjL2RvbWFpbnMvd29ya291dC9saWIvcmVzdC1hbGVydC5qcyJ9
+
+//# vitestCache=W3siZmlsZSI6IjEiLCJpZCI6IjEiLCJ1cmwiOiIyIiwiaW1wb3J0ZWRVcmxzIjoiMyIsIm1hcHBpbmdzIjpmYWxzZX0sIkQ6L2NvZGUvbmV3LXNwb3J0IDIvZnJvbnRlbmQvc3JjL2RvbWFpbnMvd29ya291dC9saWIvcmVzdC1hbGVydC5qcyIsIi9zcmMvZG9tYWlucy93b3Jrb3V0L2xpYi9yZXN0LWFsZXJ0LmpzIixbXV0=

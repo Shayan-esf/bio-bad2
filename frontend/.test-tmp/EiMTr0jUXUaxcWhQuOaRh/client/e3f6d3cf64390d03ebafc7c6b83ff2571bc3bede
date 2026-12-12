@@ -1,0 +1,125 @@
+__vite_ssr_exportName__("readStoredSync", () => { try { return readStoredSync } catch {} });
+__vite_ssr_exportName__("storedOwed", () => { try { return storedOwed } catch {} });
+__vite_ssr_exportName__("createPersistence", () => { try { return createPersistence } catch {} });
+const __vite_ssr_import_0__ = await __vite_ssr_import__("/src/store/core/state.js", {"importedNames":["SYNC_KEY","DIRTY_KEY"]});
+// Where the copy in memory stands with the server, and what the saved copy owes it — the
+// store's sync bookkeeping against localStorage. `base` is the revision the copy descends from
+// (as { rev, ts, wid }); `owed` says it holds a change the server has not seen. Both belong to
+// the copy, per tab; the marker and the dirty flag written beside the saved copy are shared by
+// every tab of the browser, which is where several of the rules below come from.
+
+const readStoredSync = () => {
+	try {
+		return JSON.parse(localStorage.getItem((0,__vite_ssr_import_0__.SYNC_KEY))) || null;
+	} catch {
+		return null;
+	}
+};
+const storedOwed = () => {
+	try {
+		return localStorage.getItem((0,__vite_ssr_import_0__.DIRTY_KEY)) === "1";
+	} catch {
+		return false;
+	}
+};
+function createPersistence(get) {
+	/* Where the copy in memory stands with the server: the revision it descends from (`base`, as
+	{ rev, ts }) and whether it owes the server a change (`owed`). Both belong to the copy, per
+	tab. The marker and the dirty flag in localStorage are shared by every tab of the browser:
+	a tab left open used to quote the revision ANOTHER tab had just synced, so the server saw a
+	current baseRev, took the stale copy without a 409, and the workout logged in the other tab
+	was gone (#283); and a tab that owed nothing read another tab's failed push as its own,
+	merged where it should have adopted, and brought back what the other tab had just deleted.
+	Every copy this store puts in place records where it stands; storage is only where a copy
+	loaded fresh (a new tab, a reload) learns it, which is why persist writes them beside it.
+	A copy set on the store directly, not through persist, has nothing recorded yet: it takes
+	what storage says the first time it is asked, and keeps that. */
+	const meta = new WeakMap();
+	const metaOf = (S = get().S) => {
+		let m = meta.get(S);
+		if (!m) {
+			m = {
+				base: readStoredSync(),
+				owed: storedOwed()
+			};
+			meta.set(S, m);
+		};
+		return m;
+	};
+	// The saved copy is not the one in memory: its last write was refused (storage full). The
+	// marker and the dirty flag then must not describe the copy in memory, or a restart loads the
+	// older saved copy as one in step with a newer revision, calls it synced, and its next push
+	// (a conditional one that matches) deletes from the server everything it received meanwhile.
+	// Until a write lands again the marker is left out (a restart merges, its first-sync path) and
+	// the copy stays owed.
+	let lag = false;
+	const lagged = () => lag;
+	const writeRefused = () => {
+		lag = true;
+	};
+	const saveMarker = (base) => {
+		try {
+			if (!base || lag) {
+				localStorage.removeItem((0,__vite_ssr_import_0__.SYNC_KEY));
+				return;
+			};
+			const v = JSON.stringify(base);
+			// Unchanged, it is not written again: other tabs react to this key moving (see below).
+			if (localStorage.getItem((0,__vite_ssr_import_0__.SYNC_KEY)) !== v) localStorage.setItem((0,__vite_ssr_import_0__.SYNC_KEY), v);
+		} catch {}
+	};
+	const writeLanded = (base) => {
+		lag = false;
+		saveMarker(base);
+	};
+	const saveOwed = (owed) => {
+		try {
+			if (owed || lag) localStorage.setItem((0,__vite_ssr_import_0__.DIRTY_KEY), "1");
+			else localStorage.removeItem((0,__vite_ssr_import_0__.DIRTY_KEY));
+		} catch {}
+	};
+	// `wid`: the write id of the server's document at that revision (api/server.js PUT /api/data):
+	// the same `rev` after the server went back in time names a different document.
+	const writeSync = (rev, ts, wid) => {
+		const base = {
+			rev,
+			ts: ts || 0,
+			...typeof wid === "string" ? { wid } : {}
+		};
+		meta.set(get().S, {
+			...metaOf(),
+			base
+		});
+		saveMarker(base);
+	};
+	const dropSync = () => {
+		meta.set(get().S, {
+			...metaOf(),
+			base: null
+		});
+		saveMarker(null);
+	};
+	const markOwed = (owed) => {
+		meta.set(get().S, {
+			...metaOf(),
+			owed
+		});
+		saveOwed(owed);
+	};
+	return {
+		meta,
+		metaOf,
+		saveMarker,
+		saveOwed,
+		writeSync,
+		dropSync,
+		markOwed,
+		lagged,
+		writeLanded,
+		writeRefused
+	};
+}
+//# sourceMappingSource=vite-generated
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJtYXBwaW5ncyI6IkFBQUEsQ0FBQTs7O0FBS0E7Ozs7Ozs7QUFFTyxNQUFNLHVCQUF1QjtDQUFFLElBQUk7RUFBRSxPQUFPLEtBQUssTUFBTSxhQUFhLFdBQVEsK0JBQVEsQ0FBQyxLQUFLO0NBQUssUUFBUTtFQUFFLE9BQU87Q0FBSztBQUFFO0FBQ3ZILE1BQU0sbUJBQW1CO0NBQUUsSUFBSTtFQUFFLE9BQU8sYUFBYSxXQUFRLGdDQUFTLE1BQU07Q0FBSSxRQUFRO0VBQUUsT0FBTztDQUFNO0FBQUU7QUFFekcsU0FBUyxrQkFBa0IsS0FBSzs7Ozs7Ozs7Ozs7O0NBWXJDLE1BQU0sT0FBTyxJQUFJLFFBQVE7Q0FDekIsTUFBTSxVQUFVLElBQUksSUFBSSxDQUFDLENBQUMsTUFBTTtFQUM5QixJQUFJLElBQUksS0FBSyxJQUFJLENBQUM7RUFDbEIsSUFBSSxDQUFDLEdBQUc7R0FBRSxJQUFJO0lBQUUsTUFBTSxlQUFlO0lBQUcsTUFBTSxXQUFXO0dBQUU7R0FBRyxLQUFLLElBQUksR0FBRyxDQUFDO0VBQUU7RUFDN0UsT0FBTztDQUNUOzs7Ozs7O0NBT0EsSUFBSSxNQUFNO0NBQ1YsTUFBTSxlQUFlO0NBQ3JCLE1BQU0scUJBQXFCO0VBQUUsTUFBTTtDQUFLO0NBQ3hDLE1BQU0sY0FBYSxTQUFRO0VBQ3pCLElBQUk7R0FDRixJQUFJLENBQUMsUUFBUSxLQUFLO0lBQUUsYUFBYSxjQUFXLCtCQUFRO0lBQUc7R0FBTztHQUM5RCxNQUFNLElBQUksS0FBSyxVQUFVLElBQUk7O0dBRTdCLElBQUksYUFBYSxXQUFRLCtCQUFRLE1BQU0sR0FBRyxhQUFhLFdBQVEsaUNBQVUsQ0FBQztFQUM1RSxRQUFRLENBQXlEO0NBQ25FO0NBQ0EsTUFBTSxlQUFjLFNBQVE7RUFBRSxNQUFNO0VBQU8sV0FBVyxJQUFJO0NBQUU7Q0FDNUQsTUFBTSxZQUFXLFNBQVE7RUFBRSxJQUFJO0dBQUUsSUFBSSxRQUFRLEtBQUssYUFBYSxXQUFRLGtDQUFXLEdBQUc7UUFBUSxhQUFhLGNBQVcsZ0NBQVM7RUFBRSxRQUFRLENBQWlCO0NBQUU7OztDQUczSixNQUFNLGFBQWEsS0FBSyxJQUFJLFFBQVE7RUFDbEMsTUFBTSxPQUFPO0dBQUU7R0FBSyxJQUFJLE1BQU07R0FBRyxHQUFJLE9BQU8sUUFBUSxXQUFXLEVBQUUsSUFBSSxJQUFJLENBQUM7RUFBRztFQUM3RSxLQUFLLElBQUksSUFBSSxDQUFDLENBQUMsR0FBRztHQUFFLEdBQUcsT0FBTztHQUFHO0VBQUssQ0FBQztFQUN2QyxXQUFXLElBQUk7Q0FDakI7Q0FDQSxNQUFNLGlCQUFpQjtFQUFFLEtBQUssSUFBSSxJQUFJLENBQUMsQ0FBQyxHQUFHO0dBQUUsR0FBRyxPQUFPO0dBQUcsTUFBTTtFQUFLLENBQUM7RUFBRyxXQUFXLElBQUk7Q0FBRTtDQUMxRixNQUFNLFlBQVcsU0FBUTtFQUFFLEtBQUssSUFBSSxJQUFJLENBQUMsQ0FBQyxHQUFHO0dBQUUsR0FBRyxPQUFPO0dBQUc7RUFBSyxDQUFDO0VBQUcsU0FBUyxJQUFJO0NBQUU7Q0FDcEYsT0FBTztFQUFFO0VBQU07RUFBUTtFQUFZO0VBQVU7RUFBVztFQUFVO0VBQVU7RUFBUTtFQUFhO0NBQWE7QUFDaEgiLCJuYW1lcyI6W10sImlnbm9yZUxpc3QiOltdLCJzb3VyY2VzIjpbInN5bmMtbWFya3MuanMiXSwic291cmNlc0NvbnRlbnQiOlsiLy8gV2hlcmUgdGhlIGNvcHkgaW4gbWVtb3J5IHN0YW5kcyB3aXRoIHRoZSBzZXJ2ZXIsIGFuZCB3aGF0IHRoZSBzYXZlZCBjb3B5IG93ZXMgaXQg4oCUIHRoZVxuLy8gc3RvcmUncyBzeW5jIGJvb2trZWVwaW5nIGFnYWluc3QgbG9jYWxTdG9yYWdlLiBgYmFzZWAgaXMgdGhlIHJldmlzaW9uIHRoZSBjb3B5IGRlc2NlbmRzIGZyb21cbi8vIChhcyB7IHJldiwgdHMsIHdpZCB9KTsgYG93ZWRgIHNheXMgaXQgaG9sZHMgYSBjaGFuZ2UgdGhlIHNlcnZlciBoYXMgbm90IHNlZW4uIEJvdGggYmVsb25nIHRvXG4vLyB0aGUgY29weSwgcGVyIHRhYjsgdGhlIG1hcmtlciBhbmQgdGhlIGRpcnR5IGZsYWcgd3JpdHRlbiBiZXNpZGUgdGhlIHNhdmVkIGNvcHkgYXJlIHNoYXJlZCBieVxuLy8gZXZlcnkgdGFiIG9mIHRoZSBicm93c2VyLCB3aGljaCBpcyB3aGVyZSBzZXZlcmFsIG9mIHRoZSBydWxlcyBiZWxvdyBjb21lIGZyb20uXG5pbXBvcnQgeyBTWU5DX0tFWSwgRElSVFlfS0VZIH0gZnJvbSAnLi9zdGF0ZS5qcydcblxuZXhwb3J0IGNvbnN0IHJlYWRTdG9yZWRTeW5jID0gKCkgPT4geyB0cnkgeyByZXR1cm4gSlNPTi5wYXJzZShsb2NhbFN0b3JhZ2UuZ2V0SXRlbShTWU5DX0tFWSkpIHx8IG51bGwgfSBjYXRjaCB7IHJldHVybiBudWxsIH0gfVxuZXhwb3J0IGNvbnN0IHN0b3JlZE93ZWQgPSAoKSA9PiB7IHRyeSB7IHJldHVybiBsb2NhbFN0b3JhZ2UuZ2V0SXRlbShESVJUWV9LRVkpID09PSAnMScgfSBjYXRjaCB7IHJldHVybiBmYWxzZSB9IH1cblxuZXhwb3J0IGZ1bmN0aW9uIGNyZWF0ZVBlcnNpc3RlbmNlKGdldCkge1xuICAvKiBXaGVyZSB0aGUgY29weSBpbiBtZW1vcnkgc3RhbmRzIHdpdGggdGhlIHNlcnZlcjogdGhlIHJldmlzaW9uIGl0IGRlc2NlbmRzIGZyb20gKGBiYXNlYCwgYXNcbiAgICAgeyByZXYsIHRzIH0pIGFuZCB3aGV0aGVyIGl0IG93ZXMgdGhlIHNlcnZlciBhIGNoYW5nZSAoYG93ZWRgKS4gQm90aCBiZWxvbmcgdG8gdGhlIGNvcHksIHBlclxuICAgICB0YWIuIFRoZSBtYXJrZXIgYW5kIHRoZSBkaXJ0eSBmbGFnIGluIGxvY2FsU3RvcmFnZSBhcmUgc2hhcmVkIGJ5IGV2ZXJ5IHRhYiBvZiB0aGUgYnJvd3NlcjpcbiAgICAgYSB0YWIgbGVmdCBvcGVuIHVzZWQgdG8gcXVvdGUgdGhlIHJldmlzaW9uIEFOT1RIRVIgdGFiIGhhZCBqdXN0IHN5bmNlZCwgc28gdGhlIHNlcnZlciBzYXcgYVxuICAgICBjdXJyZW50IGJhc2VSZXYsIHRvb2sgdGhlIHN0YWxlIGNvcHkgd2l0aG91dCBhIDQwOSwgYW5kIHRoZSB3b3Jrb3V0IGxvZ2dlZCBpbiB0aGUgb3RoZXIgdGFiXG4gICAgIHdhcyBnb25lICgjMjgzKTsgYW5kIGEgdGFiIHRoYXQgb3dlZCBub3RoaW5nIHJlYWQgYW5vdGhlciB0YWIncyBmYWlsZWQgcHVzaCBhcyBpdHMgb3duLFxuICAgICBtZXJnZWQgd2hlcmUgaXQgc2hvdWxkIGhhdmUgYWRvcHRlZCwgYW5kIGJyb3VnaHQgYmFjayB3aGF0IHRoZSBvdGhlciB0YWIgaGFkIGp1c3QgZGVsZXRlZC5cbiAgICAgRXZlcnkgY29weSB0aGlzIHN0b3JlIHB1dHMgaW4gcGxhY2UgcmVjb3JkcyB3aGVyZSBpdCBzdGFuZHM7IHN0b3JhZ2UgaXMgb25seSB3aGVyZSBhIGNvcHlcbiAgICAgbG9hZGVkIGZyZXNoIChhIG5ldyB0YWIsIGEgcmVsb2FkKSBsZWFybnMgaXQsIHdoaWNoIGlzIHdoeSBwZXJzaXN0IHdyaXRlcyB0aGVtIGJlc2lkZSBpdC5cbiAgICAgQSBjb3B5IHNldCBvbiB0aGUgc3RvcmUgZGlyZWN0bHksIG5vdCB0aHJvdWdoIHBlcnNpc3QsIGhhcyBub3RoaW5nIHJlY29yZGVkIHlldDogaXQgdGFrZXNcbiAgICAgd2hhdCBzdG9yYWdlIHNheXMgdGhlIGZpcnN0IHRpbWUgaXQgaXMgYXNrZWQsIGFuZCBrZWVwcyB0aGF0LiAqL1xuICBjb25zdCBtZXRhID0gbmV3IFdlYWtNYXAoKVxuICBjb25zdCBtZXRhT2YgPSAoUyA9IGdldCgpLlMpID0+IHtcbiAgICBsZXQgbSA9IG1ldGEuZ2V0KFMpXG4gICAgaWYgKCFtKSB7IG0gPSB7IGJhc2U6IHJlYWRTdG9yZWRTeW5jKCksIG93ZWQ6IHN0b3JlZE93ZWQoKSB9OyBtZXRhLnNldChTLCBtKSB9XG4gICAgcmV0dXJuIG1cbiAgfVxuICAvLyBUaGUgc2F2ZWQgY29weSBpcyBub3QgdGhlIG9uZSBpbiBtZW1vcnk6IGl0cyBsYXN0IHdyaXRlIHdhcyByZWZ1c2VkIChzdG9yYWdlIGZ1bGwpLiBUaGVcbiAgLy8gbWFya2VyIGFuZCB0aGUgZGlydHkgZmxhZyB0aGVuIG11c3Qgbm90IGRlc2NyaWJlIHRoZSBjb3B5IGluIG1lbW9yeSwgb3IgYSByZXN0YXJ0IGxvYWRzIHRoZVxuICAvLyBvbGRlciBzYXZlZCBjb3B5IGFzIG9uZSBpbiBzdGVwIHdpdGggYSBuZXdlciByZXZpc2lvbiwgY2FsbHMgaXQgc3luY2VkLCBhbmQgaXRzIG5leHQgcHVzaFxuICAvLyAoYSBjb25kaXRpb25hbCBvbmUgdGhhdCBtYXRjaGVzKSBkZWxldGVzIGZyb20gdGhlIHNlcnZlciBldmVyeXRoaW5nIGl0IHJlY2VpdmVkIG1lYW53aGlsZS5cbiAgLy8gVW50aWwgYSB3cml0ZSBsYW5kcyBhZ2FpbiB0aGUgbWFya2VyIGlzIGxlZnQgb3V0IChhIHJlc3RhcnQgbWVyZ2VzLCBpdHMgZmlyc3Qtc3luYyBwYXRoKSBhbmRcbiAgLy8gdGhlIGNvcHkgc3RheXMgb3dlZC5cbiAgbGV0IGxhZyA9IGZhbHNlXG4gIGNvbnN0IGxhZ2dlZCA9ICgpID0+IGxhZ1xuICBjb25zdCB3cml0ZVJlZnVzZWQgPSAoKSA9PiB7IGxhZyA9IHRydWUgfVxuICBjb25zdCBzYXZlTWFya2VyID0gYmFzZSA9PiB7XG4gICAgdHJ5IHtcbiAgICAgIGlmICghYmFzZSB8fCBsYWcpIHsgbG9jYWxTdG9yYWdlLnJlbW92ZUl0ZW0oU1lOQ19LRVkpOyByZXR1cm4gfVxuICAgICAgY29uc3QgdiA9IEpTT04uc3RyaW5naWZ5KGJhc2UpXG4gICAgICAvLyBVbmNoYW5nZWQsIGl0IGlzIG5vdCB3cml0dGVuIGFnYWluOiBvdGhlciB0YWJzIHJlYWN0IHRvIHRoaXMga2V5IG1vdmluZyAoc2VlIGJlbG93KS5cbiAgICAgIGlmIChsb2NhbFN0b3JhZ2UuZ2V0SXRlbShTWU5DX0tFWSkgIT09IHYpIGxvY2FsU3RvcmFnZS5zZXRJdGVtKFNZTkNfS0VZLCB2KVxuICAgIH0gY2F0Y2ggeyAvKiBzdG9yYWdlIHJlZnVzZWQg4oCUIHRoZSBjb3B5IGluIG1lbW9yeSBzdGlsbCBrbm93cyAqLyB9XG4gIH1cbiAgY29uc3Qgd3JpdGVMYW5kZWQgPSBiYXNlID0+IHsgbGFnID0gZmFsc2U7IHNhdmVNYXJrZXIoYmFzZSkgfVxuICBjb25zdCBzYXZlT3dlZCA9IG93ZWQgPT4geyB0cnkgeyBpZiAob3dlZCB8fCBsYWcpIGxvY2FsU3RvcmFnZS5zZXRJdGVtKERJUlRZX0tFWSwgJzEnKTsgZWxzZSBsb2NhbFN0b3JhZ2UucmVtb3ZlSXRlbShESVJUWV9LRVkpIH0gY2F0Y2ggeyAvKiBhcyBhYm92ZSAqLyB9IH1cbiAgLy8gYHdpZGA6IHRoZSB3cml0ZSBpZCBvZiB0aGUgc2VydmVyJ3MgZG9jdW1lbnQgYXQgdGhhdCByZXZpc2lvbiAoYXBpL3NlcnZlci5qcyBQVVQgL2FwaS9kYXRhKTpcbiAgLy8gdGhlIHNhbWUgYHJldmAgYWZ0ZXIgdGhlIHNlcnZlciB3ZW50IGJhY2sgaW4gdGltZSBuYW1lcyBhIGRpZmZlcmVudCBkb2N1bWVudC5cbiAgY29uc3Qgd3JpdGVTeW5jID0gKHJldiwgdHMsIHdpZCkgPT4ge1xuICAgIGNvbnN0IGJhc2UgPSB7IHJldiwgdHM6IHRzIHx8IDAsIC4uLih0eXBlb2Ygd2lkID09PSAnc3RyaW5nJyA/IHsgd2lkIH0gOiB7fSkgfVxuICAgIG1ldGEuc2V0KGdldCgpLlMsIHsgLi4ubWV0YU9mKCksIGJhc2UgfSlcbiAgICBzYXZlTWFya2VyKGJhc2UpXG4gIH1cbiAgY29uc3QgZHJvcFN5bmMgPSAoKSA9PiB7IG1ldGEuc2V0KGdldCgpLlMsIHsgLi4ubWV0YU9mKCksIGJhc2U6IG51bGwgfSk7IHNhdmVNYXJrZXIobnVsbCkgfVxuICBjb25zdCBtYXJrT3dlZCA9IG93ZWQgPT4geyBtZXRhLnNldChnZXQoKS5TLCB7IC4uLm1ldGFPZigpLCBvd2VkIH0pOyBzYXZlT3dlZChvd2VkKSB9XG4gIHJldHVybiB7IG1ldGEsIG1ldGFPZiwgc2F2ZU1hcmtlciwgc2F2ZU93ZWQsIHdyaXRlU3luYywgZHJvcFN5bmMsIG1hcmtPd2VkLCBsYWdnZWQsIHdyaXRlTGFuZGVkLCB3cml0ZVJlZnVzZWQgfVxufVxuIl0sImZpbGUiOiIvc3JjL3N0b3JlL2NvcmUvc3luYy1tYXJrcy5qcyJ9
+
+//# vitestCache=W3siZmlsZSI6IjEiLCJpZCI6IjEiLCJ1cmwiOiIyIiwiaW1wb3J0ZWRVcmxzIjoiMyIsIm1hcHBpbmdzIjpmYWxzZX0sIkQ6L2NvZGUvbmV3LXNwb3J0IDIvZnJvbnRlbmQvc3JjL3N0b3JlL2NvcmUvc3luYy1tYXJrcy5qcyIsIi9zcmMvc3RvcmUvY29yZS9zeW5jLW1hcmtzLmpzIixbXV0=

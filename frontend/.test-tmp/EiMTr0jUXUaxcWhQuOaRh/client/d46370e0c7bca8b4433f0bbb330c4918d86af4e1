@@ -1,0 +1,29 @@
+__vite_ssr_exportName__("useAutoMore", () => { try { return useAutoMore } catch {} });
+const __vite_ssr_import_0__ = await __vite_ssr_import__("/node_modules/react/index.js", {"importedNames":["useCallback","useRef"]});
+
+/* Long lists that page with a "Show more" button (the Library, the exercise picker, the muscle
+explorer) load their next page by themselves: the button fires once it comes within about a
+screen of the viewport, so scrolling through the catalogue never stops at it. Inside a sheet
+the sheet's own scroll clips the button, so there it fires as the button scrolls into view.
+
+Returns a callback ref for the button. The button itself stays: for a keyboard, a screen reader
+or a browser without IntersectionObserver it is still the way on. `onMore` may change on every
+render; the latest one is called. */
+function useAutoMore(onMore) {
+	const more = (0,__vite_ssr_import_0__.useRef)(onMore);
+	more.current = onMore;
+	const observer = (0,__vite_ssr_import_0__.useRef)(null);
+	return (0,__vite_ssr_import_0__.useCallback)((el) => {
+		observer.current?.disconnect();
+		observer.current = null;
+		if (!el || typeof IntersectionObserver !== "function") return;
+		observer.current = new IntersectionObserver((entries) => {
+			if (entries.some((e) => e.isIntersecting)) more.current();
+		}, { rootMargin: "0px 0px 100% 0px" });
+		observer.current.observe(el);
+	}, []);
+}
+//# sourceMappingSource=vite-generated
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJtYXBwaW5ncyI6IkFBQUEsQ0FBQTtBQUFBOzs7Ozs7Ozs7O0FBVU8sU0FBUyxZQUFZLFFBQVE7Q0FDbEMsTUFBTSxPQUFPLGlDQUFPLE1BQU07Q0FDMUIsS0FBSyxVQUFVO0NBQ2YsTUFBTSxXQUFXLGlDQUFPLElBQUk7Q0FDNUIsT0FBTyx1Q0FBWSxPQUFNO0VBQ3ZCLFNBQVMsU0FBUyxXQUFXO0VBQzdCLFNBQVMsVUFBVTtFQUNuQixJQUFJLENBQUMsTUFBTSxPQUFPLHlCQUF5QixZQUFZO0VBQ3ZELFNBQVMsVUFBVSxJQUFJLHNCQUFxQixZQUFXO0dBQ3JELElBQUksUUFBUSxNQUFLLE1BQUssRUFBRSxjQUFjLEdBQUcsS0FBSyxRQUFRO0VBQ3hELEdBQUcsRUFBRSxZQUFZLG1CQUFtQixDQUFDO0VBQ3JDLFNBQVMsUUFBUSxRQUFRLEVBQUU7Q0FDN0IsR0FBRyxDQUFDLENBQUM7QUFDUCIsIm5hbWVzIjpbXSwiaWdub3JlTGlzdCI6W10sInNvdXJjZXMiOlsidXNlLWF1dG8tbW9yZS5qcyJdLCJzb3VyY2VzQ29udGVudCI6WyJpbXBvcnQgeyB1c2VDYWxsYmFjaywgdXNlUmVmIH0gZnJvbSAncmVhY3QnXHJcblxyXG4vKiBMb25nIGxpc3RzIHRoYXQgcGFnZSB3aXRoIGEgXCJTaG93IG1vcmVcIiBidXR0b24gKHRoZSBMaWJyYXJ5LCB0aGUgZXhlcmNpc2UgcGlja2VyLCB0aGUgbXVzY2xlXHJcbiAgIGV4cGxvcmVyKSBsb2FkIHRoZWlyIG5leHQgcGFnZSBieSB0aGVtc2VsdmVzOiB0aGUgYnV0dG9uIGZpcmVzIG9uY2UgaXQgY29tZXMgd2l0aGluIGFib3V0IGFcclxuICAgc2NyZWVuIG9mIHRoZSB2aWV3cG9ydCwgc28gc2Nyb2xsaW5nIHRocm91Z2ggdGhlIGNhdGFsb2d1ZSBuZXZlciBzdG9wcyBhdCBpdC4gSW5zaWRlIGEgc2hlZXRcclxuICAgdGhlIHNoZWV0J3Mgb3duIHNjcm9sbCBjbGlwcyB0aGUgYnV0dG9uLCBzbyB0aGVyZSBpdCBmaXJlcyBhcyB0aGUgYnV0dG9uIHNjcm9sbHMgaW50byB2aWV3LlxyXG5cclxuICAgUmV0dXJucyBhIGNhbGxiYWNrIHJlZiBmb3IgdGhlIGJ1dHRvbi4gVGhlIGJ1dHRvbiBpdHNlbGYgc3RheXM6IGZvciBhIGtleWJvYXJkLCBhIHNjcmVlbiByZWFkZXJcclxuICAgb3IgYSBicm93c2VyIHdpdGhvdXQgSW50ZXJzZWN0aW9uT2JzZXJ2ZXIgaXQgaXMgc3RpbGwgdGhlIHdheSBvbi4gYG9uTW9yZWAgbWF5IGNoYW5nZSBvbiBldmVyeVxyXG4gICByZW5kZXI7IHRoZSBsYXRlc3Qgb25lIGlzIGNhbGxlZC4gKi9cclxuZXhwb3J0IGZ1bmN0aW9uIHVzZUF1dG9Nb3JlKG9uTW9yZSkge1xyXG4gIGNvbnN0IG1vcmUgPSB1c2VSZWYob25Nb3JlKVxyXG4gIG1vcmUuY3VycmVudCA9IG9uTW9yZVxyXG4gIGNvbnN0IG9ic2VydmVyID0gdXNlUmVmKG51bGwpXHJcbiAgcmV0dXJuIHVzZUNhbGxiYWNrKGVsID0+IHtcclxuICAgIG9ic2VydmVyLmN1cnJlbnQ/LmRpc2Nvbm5lY3QoKVxyXG4gICAgb2JzZXJ2ZXIuY3VycmVudCA9IG51bGxcclxuICAgIGlmICghZWwgfHwgdHlwZW9mIEludGVyc2VjdGlvbk9ic2VydmVyICE9PSAnZnVuY3Rpb24nKSByZXR1cm5cclxuICAgIG9ic2VydmVyLmN1cnJlbnQgPSBuZXcgSW50ZXJzZWN0aW9uT2JzZXJ2ZXIoZW50cmllcyA9PiB7XHJcbiAgICAgIGlmIChlbnRyaWVzLnNvbWUoZSA9PiBlLmlzSW50ZXJzZWN0aW5nKSkgbW9yZS5jdXJyZW50KClcclxuICAgIH0sIHsgcm9vdE1hcmdpbjogJzBweCAwcHggMTAwJSAwcHgnIH0pXHJcbiAgICBvYnNlcnZlci5jdXJyZW50Lm9ic2VydmUoZWwpXHJcbiAgfSwgW10pXHJcbn1cclxuIl0sImZpbGUiOiIvc3JjL3NoYXJlZC9ob29rcy91c2UtYXV0by1tb3JlLmpzIn0=
+
+//# vitestCache=W3siZmlsZSI6IjEiLCJpZCI6IjEiLCJ1cmwiOiIyIiwiaW1wb3J0ZWRVcmxzIjoiMyIsIm1hcHBpbmdzIjpmYWxzZX0sIkQ6L2NvZGUvbmV3LXNwb3J0IDIvZnJvbnRlbmQvc3JjL3NoYXJlZC9ob29rcy91c2UtYXV0by1tb3JlLmpzIiwiL3NyYy9zaGFyZWQvaG9va3MvdXNlLWF1dG8tbW9yZS5qcyIsW11d

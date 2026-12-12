@@ -1,0 +1,77 @@
+__vite_ssr_exportName__("syncFingerprint", () => { try { return syncFingerprint } catch {} });
+__vite_ssr_exportName__("countChanges", () => { try { return countChanges } catch {} });
+/* How much of this device's copy the server has not seen yet.
+*
+* Signing out and disconnecting refuse to wipe a copy that still owes the server something, and
+* say how much ("3 changes are not on your server"). The store keeps a small fingerprint of the
+* last copy this device and the server agreed on — one hash per workout, weigh-in, routine and
+* custom exercise, one for everything else (settings, the week plan, working weights, notes) —
+* and counts what differs from it. It is a count of things touched, not a diff: two edits to the
+* same workout are one change, and a changed setting and a changed plan are one change together.
+*/
+const list = (v) => Array.isArray(v) ? v : [];
+// FNV-1a over the JSON text: cheap, stable across runs, and plenty to tell an entry that is the
+// same from one that was edited.
+function hash(v) {
+	const s = JSON.stringify(v) ?? "";
+	let h = 2166136261;
+	for (let i = 0; i < s.length; i++) {
+		h ^= s.charCodeAt(i);
+		h = Math.imul(h, 16777619) >>> 0;
+	};
+	return h.toString(36);
+}
+const workoutKey = (w) => w?.id != null ? w.id : `${w?.d}|${w?.start}`;
+// The lists counted entry by entry, keyed the way lib/sync/sync-merge.js unions them.
+const LISTS = {
+	w: ["workouts", workoutKey],
+	b: ["bodyweight", (e) => e?.d],
+	r: ["routines", (r) => r?.id],
+	c: ["customEx", (e) => e?.id]
+};
+// Not content: the stamps and the revision say when, not what (`deleted` and `edited` go with a
+// change the lists or the rest already count); the running workout never syncs.
+const NOT_CONTENT = new Set([
+	"_ts",
+	"_rev",
+	"active",
+	"deleted",
+	"edited",
+	...Object.values(LISTS).map(([f]) => f)
+]);
+/** A fingerprint of `S`: per-entry hashes of the counted lists, one hash (`s`) for the rest. */
+function syncFingerprint(S) {
+	const fp = {};
+	for (const [k, [field, key]] of Object.entries(LISTS)) {
+		fp[k] = {};
+		for (const x of list(S?.[field])) {
+			const id = key(x);
+			if (id != null) fp[k][id] = hash(x);
+		}
+	};
+	const rest = {};
+	for (const f of Object.keys(S || {}).sort()) if (!NOT_CONTENT.has(f)) rest[f] = S[f];
+	fp.s = hash(rest);
+	return fp;
+};
+/**
+* How many entries of `S` were added, edited or removed since the copy `fp` was taken of, plus
+* one when anything else changed. null when there is no fingerprint to compare with — the device
+* last agreed with the server before it kept one, so it cannot say how much is waiting.
+*/
+function countChanges(S, fp) {
+	if (!fp || typeof fp !== "object") return null;
+	const now = syncFingerprint(S);
+	let n = now.s !== fp.s ? 1 : 0;
+	for (const k of Object.keys(LISTS)) {
+		const a = now[k] || {};
+		const b = fp[k] || {};
+		for (const id of Object.keys(a)) if (a[id] !== b[id]) n++;
+		for (const id of Object.keys(b)) if (!(id in a)) n++;
+	};
+	return n;
+}
+//# sourceMappingSource=vite-generated
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJtYXBwaW5ncyI6IkFBQUEsQ0FBQTs7Ozs7Ozs7Ozs7QUFVQSxNQUFNLFFBQU8sTUFBTSxNQUFNLFFBQVEsQ0FBQyxJQUFJLElBQUksQ0FBQzs7O0FBSTNDLFNBQVMsS0FBSyxHQUFHO0NBQ2YsTUFBTSxJQUFJLEtBQUssVUFBVSxDQUFDLEtBQUs7Q0FDL0IsSUFBSSxJQUFJO0NBQ1IsS0FBSyxJQUFJLElBQUksR0FBRyxJQUFJLEVBQUUsUUFBUSxLQUFLO0VBQUUsS0FBSyxFQUFFLFdBQVcsQ0FBQztFQUFHLElBQUksS0FBSyxLQUFLLEdBQUcsUUFBVSxNQUFNO0NBQUU7Q0FDOUYsT0FBTyxFQUFFLFNBQVMsRUFBRTtBQUN0QjtBQUVBLE1BQU0sY0FBYSxNQUFNLEdBQUcsTUFBTSxPQUFPLEVBQUUsS0FBSyxHQUFHLEdBQUcsRUFBRSxHQUFHLEdBQUc7O0FBRTlELE1BQU0sUUFBUTtDQUNaLEdBQUcsQ0FBQyxZQUFZLFVBQVU7Q0FDMUIsR0FBRyxDQUFDLGVBQWMsTUFBSyxHQUFHLENBQUM7Q0FDM0IsR0FBRyxDQUFDLGFBQVksTUFBSyxHQUFHLEVBQUU7Q0FDMUIsR0FBRyxDQUFDLGFBQVksTUFBSyxHQUFHLEVBQUU7QUFDNUI7OztBQUdBLE1BQU0sY0FBYyxJQUFJLElBQUk7Q0FBQztDQUFPO0NBQVE7Q0FBVTtDQUFXO0NBQVUsR0FBRyxPQUFPLE9BQU8sS0FBSyxDQUFDLENBQUMsS0FBSyxDQUFDLE9BQU8sQ0FBQztBQUFDLENBQUM7O0FBRzVHLFNBQVMsZ0JBQWdCLEdBQUc7Q0FDakMsTUFBTSxLQUFLLENBQUM7Q0FDWixLQUFLLE1BQU0sQ0FBQyxHQUFHLENBQUMsT0FBTyxTQUFTLE9BQU8sUUFBUSxLQUFLLEdBQUc7RUFDckQsR0FBRyxLQUFLLENBQUM7RUFDVCxLQUFLLE1BQU0sS0FBSyxLQUFLLElBQUksTUFBTSxHQUFHO0dBQ2hDLE1BQU0sS0FBSyxJQUFJLENBQUM7R0FDaEIsSUFBSSxNQUFNLE1BQU0sR0FBRyxFQUFFLENBQUMsTUFBTSxLQUFLLENBQUM7RUFDcEM7Q0FDRjtDQUNBLE1BQU0sT0FBTyxDQUFDO0NBQ2QsS0FBSyxNQUFNLEtBQUssT0FBTyxLQUFLLEtBQUssQ0FBQyxDQUFDLENBQUMsQ0FBQyxLQUFLLEdBQUcsSUFBSSxDQUFDLFlBQVksSUFBSSxDQUFDLEdBQUcsS0FBSyxLQUFLLEVBQUU7Q0FDbEYsR0FBRyxJQUFJLEtBQUssSUFBSTtDQUNoQixPQUFPO0FBQ1Q7Ozs7OztBQU9PLFNBQVMsYUFBYSxHQUFHLElBQUk7Q0FDbEMsSUFBSSxDQUFDLE1BQU0sT0FBTyxPQUFPLFVBQVUsT0FBTztDQUMxQyxNQUFNLE1BQU0sZ0JBQWdCLENBQUM7Q0FDN0IsSUFBSSxJQUFJLElBQUksTUFBTSxHQUFHLElBQUksSUFBSTtDQUM3QixLQUFLLE1BQU0sS0FBSyxPQUFPLEtBQUssS0FBSyxHQUFHO0VBQ2xDLE1BQU0sSUFBSSxJQUFJLE1BQU0sQ0FBQztFQUNyQixNQUFNLElBQUksR0FBRyxNQUFNLENBQUM7RUFDcEIsS0FBSyxNQUFNLE1BQU0sT0FBTyxLQUFLLENBQUMsR0FBRyxJQUFJLEVBQUUsUUFBUSxFQUFFLEtBQUs7RUFDdEQsS0FBSyxNQUFNLE1BQU0sT0FBTyxLQUFLLENBQUMsR0FBRyxJQUFJLEVBQUUsTUFBTSxJQUFJO0NBQ25EO0NBQ0EsT0FBTztBQUNUIiwibmFtZXMiOltdLCJpZ25vcmVMaXN0IjpbXSwic291cmNlcyI6WyJzeW5jLWNoYW5nZXMuanMiXSwic291cmNlc0NvbnRlbnQiOlsiLyogSG93IG11Y2ggb2YgdGhpcyBkZXZpY2UncyBjb3B5IHRoZSBzZXJ2ZXIgaGFzIG5vdCBzZWVuIHlldC5cclxuICpcclxuICogU2lnbmluZyBvdXQgYW5kIGRpc2Nvbm5lY3RpbmcgcmVmdXNlIHRvIHdpcGUgYSBjb3B5IHRoYXQgc3RpbGwgb3dlcyB0aGUgc2VydmVyIHNvbWV0aGluZywgYW5kXHJcbiAqIHNheSBob3cgbXVjaCAoXCIzIGNoYW5nZXMgYXJlIG5vdCBvbiB5b3VyIHNlcnZlclwiKS4gVGhlIHN0b3JlIGtlZXBzIGEgc21hbGwgZmluZ2VycHJpbnQgb2YgdGhlXHJcbiAqIGxhc3QgY29weSB0aGlzIGRldmljZSBhbmQgdGhlIHNlcnZlciBhZ3JlZWQgb24g4oCUIG9uZSBoYXNoIHBlciB3b3Jrb3V0LCB3ZWlnaC1pbiwgcm91dGluZSBhbmRcclxuICogY3VzdG9tIGV4ZXJjaXNlLCBvbmUgZm9yIGV2ZXJ5dGhpbmcgZWxzZSAoc2V0dGluZ3MsIHRoZSB3ZWVrIHBsYW4sIHdvcmtpbmcgd2VpZ2h0cywgbm90ZXMpIOKAlFxyXG4gKiBhbmQgY291bnRzIHdoYXQgZGlmZmVycyBmcm9tIGl0LiBJdCBpcyBhIGNvdW50IG9mIHRoaW5ncyB0b3VjaGVkLCBub3QgYSBkaWZmOiB0d28gZWRpdHMgdG8gdGhlXHJcbiAqIHNhbWUgd29ya291dCBhcmUgb25lIGNoYW5nZSwgYW5kIGEgY2hhbmdlZCBzZXR0aW5nIGFuZCBhIGNoYW5nZWQgcGxhbiBhcmUgb25lIGNoYW5nZSB0b2dldGhlci5cclxuICovXHJcblxyXG5jb25zdCBsaXN0ID0gdiA9PiAoQXJyYXkuaXNBcnJheSh2KSA/IHYgOiBbXSlcclxuXHJcbi8vIEZOVi0xYSBvdmVyIHRoZSBKU09OIHRleHQ6IGNoZWFwLCBzdGFibGUgYWNyb3NzIHJ1bnMsIGFuZCBwbGVudHkgdG8gdGVsbCBhbiBlbnRyeSB0aGF0IGlzIHRoZVxyXG4vLyBzYW1lIGZyb20gb25lIHRoYXQgd2FzIGVkaXRlZC5cclxuZnVuY3Rpb24gaGFzaCh2KSB7XHJcbiAgY29uc3QgcyA9IEpTT04uc3RyaW5naWZ5KHYpID8/ICcnXHJcbiAgbGV0IGggPSAweDgxMWM5ZGM1XHJcbiAgZm9yIChsZXQgaSA9IDA7IGkgPCBzLmxlbmd0aDsgaSsrKSB7IGggXj0gcy5jaGFyQ29kZUF0KGkpOyBoID0gTWF0aC5pbXVsKGgsIDB4MDEwMDAxOTMpID4+PiAwIH1cclxuICByZXR1cm4gaC50b1N0cmluZygzNilcclxufVxyXG5cclxuY29uc3Qgd29ya291dEtleSA9IHcgPT4gKHc/LmlkICE9IG51bGwgPyB3LmlkIDogYCR7dz8uZH18JHt3Py5zdGFydH1gKVxyXG4vLyBUaGUgbGlzdHMgY291bnRlZCBlbnRyeSBieSBlbnRyeSwga2V5ZWQgdGhlIHdheSBsaWIvc3luYy9zeW5jLW1lcmdlLmpzIHVuaW9ucyB0aGVtLlxyXG5jb25zdCBMSVNUUyA9IHtcclxuICB3OiBbJ3dvcmtvdXRzJywgd29ya291dEtleV0sXHJcbiAgYjogWydib2R5d2VpZ2h0JywgZSA9PiBlPy5kXSxcclxuICByOiBbJ3JvdXRpbmVzJywgciA9PiByPy5pZF0sXHJcbiAgYzogWydjdXN0b21FeCcsIGUgPT4gZT8uaWRdLFxyXG59XHJcbi8vIE5vdCBjb250ZW50OiB0aGUgc3RhbXBzIGFuZCB0aGUgcmV2aXNpb24gc2F5IHdoZW4sIG5vdCB3aGF0IChgZGVsZXRlZGAgYW5kIGBlZGl0ZWRgIGdvIHdpdGggYVxyXG4vLyBjaGFuZ2UgdGhlIGxpc3RzIG9yIHRoZSByZXN0IGFscmVhZHkgY291bnQpOyB0aGUgcnVubmluZyB3b3Jrb3V0IG5ldmVyIHN5bmNzLlxyXG5jb25zdCBOT1RfQ09OVEVOVCA9IG5ldyBTZXQoWydfdHMnLCAnX3JldicsICdhY3RpdmUnLCAnZGVsZXRlZCcsICdlZGl0ZWQnLCAuLi5PYmplY3QudmFsdWVzKExJU1RTKS5tYXAoKFtmXSkgPT4gZildKVxyXG5cclxuLyoqIEEgZmluZ2VycHJpbnQgb2YgYFNgOiBwZXItZW50cnkgaGFzaGVzIG9mIHRoZSBjb3VudGVkIGxpc3RzLCBvbmUgaGFzaCAoYHNgKSBmb3IgdGhlIHJlc3QuICovXHJcbmV4cG9ydCBmdW5jdGlvbiBzeW5jRmluZ2VycHJpbnQoUykge1xyXG4gIGNvbnN0IGZwID0ge31cclxuICBmb3IgKGNvbnN0IFtrLCBbZmllbGQsIGtleV1dIG9mIE9iamVjdC5lbnRyaWVzKExJU1RTKSkge1xyXG4gICAgZnBba10gPSB7fVxyXG4gICAgZm9yIChjb25zdCB4IG9mIGxpc3QoUz8uW2ZpZWxkXSkpIHtcclxuICAgICAgY29uc3QgaWQgPSBrZXkoeClcclxuICAgICAgaWYgKGlkICE9IG51bGwpIGZwW2tdW2lkXSA9IGhhc2goeClcclxuICAgIH1cclxuICB9XHJcbiAgY29uc3QgcmVzdCA9IHt9XHJcbiAgZm9yIChjb25zdCBmIG9mIE9iamVjdC5rZXlzKFMgfHwge30pLnNvcnQoKSkgaWYgKCFOT1RfQ09OVEVOVC5oYXMoZikpIHJlc3RbZl0gPSBTW2ZdXHJcbiAgZnAucyA9IGhhc2gocmVzdClcclxuICByZXR1cm4gZnBcclxufVxyXG5cclxuLyoqXHJcbiAqIEhvdyBtYW55IGVudHJpZXMgb2YgYFNgIHdlcmUgYWRkZWQsIGVkaXRlZCBvciByZW1vdmVkIHNpbmNlIHRoZSBjb3B5IGBmcGAgd2FzIHRha2VuIG9mLCBwbHVzXHJcbiAqIG9uZSB3aGVuIGFueXRoaW5nIGVsc2UgY2hhbmdlZC4gbnVsbCB3aGVuIHRoZXJlIGlzIG5vIGZpbmdlcnByaW50IHRvIGNvbXBhcmUgd2l0aCDigJQgdGhlIGRldmljZVxyXG4gKiBsYXN0IGFncmVlZCB3aXRoIHRoZSBzZXJ2ZXIgYmVmb3JlIGl0IGtlcHQgb25lLCBzbyBpdCBjYW5ub3Qgc2F5IGhvdyBtdWNoIGlzIHdhaXRpbmcuXHJcbiAqL1xyXG5leHBvcnQgZnVuY3Rpb24gY291bnRDaGFuZ2VzKFMsIGZwKSB7XHJcbiAgaWYgKCFmcCB8fCB0eXBlb2YgZnAgIT09ICdvYmplY3QnKSByZXR1cm4gbnVsbFxyXG4gIGNvbnN0IG5vdyA9IHN5bmNGaW5nZXJwcmludChTKVxyXG4gIGxldCBuID0gbm93LnMgIT09IGZwLnMgPyAxIDogMFxyXG4gIGZvciAoY29uc3QgayBvZiBPYmplY3Qua2V5cyhMSVNUUykpIHtcclxuICAgIGNvbnN0IGEgPSBub3dba10gfHwge31cclxuICAgIGNvbnN0IGIgPSBmcFtrXSB8fCB7fVxyXG4gICAgZm9yIChjb25zdCBpZCBvZiBPYmplY3Qua2V5cyhhKSkgaWYgKGFbaWRdICE9PSBiW2lkXSkgbisrXHJcbiAgICBmb3IgKGNvbnN0IGlkIG9mIE9iamVjdC5rZXlzKGIpKSBpZiAoIShpZCBpbiBhKSkgbisrXHJcbiAgfVxyXG4gIHJldHVybiBuXHJcbn1cclxuIl0sImZpbGUiOiIvc3JjL2RvbWFpbnMvc3luYy9saWIvc3luYy1jaGFuZ2VzLmpzIn0=
+
+//# vitestCache=W3siZmlsZSI6IjEiLCJpZCI6IjEiLCJ1cmwiOiIyIiwiaW1wb3J0ZWRVcmxzIjoiMyIsIm1hcHBpbmdzIjpmYWxzZX0sIkQ6L2NvZGUvbmV3LXNwb3J0IDIvZnJvbnRlbmQvc3JjL2RvbWFpbnMvc3luYy9saWIvc3luYy1jaGFuZ2VzLmpzIiwiL3NyYy9kb21haW5zL3N5bmMvbGliL3N5bmMtY2hhbmdlcy5qcyIsW11d

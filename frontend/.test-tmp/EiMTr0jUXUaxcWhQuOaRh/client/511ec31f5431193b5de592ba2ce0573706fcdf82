@@ -1,0 +1,87 @@
+__vite_ssr_exportName__("SAMPLE_WINDOW_BACK_HOURS", () => { try { return SAMPLE_WINDOW_BACK_HOURS } catch {} });
+__vite_ssr_exportName__("SAMPLE_WINDOW_FORWARD_HOURS", () => { try { return SAMPLE_WINDOW_FORWARD_HOURS } catch {} });
+__vite_ssr_exportName__("SAMPLE_WINDOW_HOURS", () => { try { return SAMPLE_WINDOW_HOURS } catch {} });
+__vite_ssr_exportName__("SAMPLE_PERIOD_HOURS", () => { try { return SAMPLE_PERIOD_HOURS } catch {} });
+__vite_ssr_exportName__("wrapHour", () => { try { return wrapHour } catch {} });
+__vite_ssr_exportName__("formatClockHour", () => { try { return formatClockHour } catch {} });
+__vite_ssr_exportName__("formatClockNow", () => { try { return formatClockNow } catch {} });
+__vite_ssr_exportName__("getSampleClockWindow", () => { try { return getSampleClockWindow } catch {} });
+__vite_ssr_exportName__("buildWindowTicks", () => { try { return buildWindowTicks } catch {} });
+__vite_ssr_exportName__("windowPct", () => { try { return windowPct } catch {} });
+__vite_ssr_exportName__("rebaseWindowEvents", () => { try { return rebaseWindowEvents } catch {} });
+const __vite_ssr_import_0__ = await __vite_ssr_import__("/src/shared/lib/i18n/persian-date.js", {"importedNames":["toPersianDigits"]});
+
+// Sample-mode day timelines are anchored to the phone clock: the line covers the
+// last 3 hours up to the current hour, while the axis continues 2 hours ahead so
+// the chart always ends with an empty tail.
+const SAMPLE_WINDOW_BACK_HOURS = 3;
+const SAMPLE_WINDOW_FORWARD_HOURS = 2;
+const SAMPLE_WINDOW_HOURS = SAMPLE_WINDOW_BACK_HOURS + SAMPLE_WINDOW_FORWARD_HOURS;
+const SAMPLE_PERIOD_HOURS = 6;
+function wrapHour(hour) {
+	return (hour % 24 + 24) % 24;
+};
+function formatClockHour(hour, { persian = true } = {}) {
+	const totalMinutes = Math.round(wrapHour(hour) * 60) % (24 * 60);
+	const hh = String(Math.floor(totalMinutes / 60)).padStart(2, "0");
+	const mm = String(totalMinutes % 60).padStart(2, "0");
+	const label = `${hh}:${mm}`;
+	return persian ? (0,__vite_ssr_import_0__.toPersianDigits)(label) : label;
+};
+function formatClockNow(now = new Date(), { persian = true } = {}) {
+	const hh = String(now.getHours()).padStart(2, "0");
+	const mm = String(now.getMinutes()).padStart(2, "0");
+	const label = `${hh}:${mm}`;
+	return persian ? (0,__vite_ssr_import_0__.toPersianDigits)(label) : label;
+};
+function getSampleClockWindow(now = new Date()) {
+	const anchorHour = now.getHours();
+	return {
+		anchorHour,
+		anchorMinute: now.getMinutes(),
+		startHour: anchorHour - SAMPLE_WINDOW_BACK_HOURS,
+		endHour: anchorHour + SAMPLE_WINDOW_FORWARD_HOURS,
+		spanHours: SAMPLE_WINDOW_HOURS,
+		dataHours: SAMPLE_WINDOW_BACK_HOURS
+	};
+};
+function buildWindowTicks(window) {
+	if (!window) return null;
+	const ticks = [];
+	for (let i = 0; i <= window.spanHours; i++) {
+		ticks.push(formatClockHour(window.startHour + i));
+	};
+	return ticks;
+};
+// Percentage of the plot width for an hour counted from the window start.
+function windowPct(hour, window) {
+	if (!window) return hour / SAMPLE_PERIOD_HOURS * 100;
+	return Math.max(0, Math.min(window.spanHours, hour)) / window.spanHours * 100;
+};
+// Sample events are authored on a fixed 00–06 clock; squeeze them into the
+// window's data span and relabel their times with the real phone clock.
+function rebaseWindowEvents(events, window) {
+	if (!window || !Array.isArray(events)) return events;
+	const scale = window.dataHours / SAMPLE_PERIOD_HOURS;
+	return events.map((ev) => {
+		const startHour = (ev.startHour ?? 0) * scale;
+		const endHour = (ev.endHour ?? ev.startHour ?? 0) * scale;
+		const markerHour = (ev.markerHour ?? ev.endHour ?? ev.startHour ?? 0) * scale;
+		const range = `${formatClockHour(window.startHour + startHour)} - ${formatClockHour(window.startHour + endHour)}`;
+		return {
+			...ev,
+			startHour,
+			endHour,
+			markerHour,
+			timeRange: range,
+			timeSpan: range,
+			timeRangeFa: range,
+			timeRangeEn: range,
+			timeRangeLabel: range
+		};
+	});
+}
+//# sourceMappingSource=vite-generated
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJtYXBwaW5ncyI6IkFBQUEsQ0FBQTs7Ozs7Ozs7Ozs7QUFBQTs7Ozs7QUFLTyxNQUFNLDJCQUEyQjtBQUNqQyxNQUFNLDhCQUE4QjtBQUNwQyxNQUFNLHNCQUFzQiwyQkFBMkI7QUFDdkQsTUFBTSxzQkFBc0I7QUFFNUIsU0FBUyxTQUFTLE1BQU07Q0FDN0IsUUFBUyxPQUFPLEtBQU0sTUFBTTtBQUM5QjtBQUVPLFNBQVMsZ0JBQWdCLE1BQU0sRUFBRSxVQUFVLFNBQVMsQ0FBQyxHQUFHO0NBQzdELE1BQU0sZUFBZSxLQUFLLE1BQU0sU0FBUyxJQUFJLElBQUksRUFBRSxLQUFLLEtBQUs7Q0FDN0QsTUFBTSxLQUFLLE9BQU8sS0FBSyxNQUFNLGVBQWUsRUFBRSxDQUFDLENBQUMsQ0FBQyxTQUFTLEdBQUcsR0FBRztDQUNoRSxNQUFNLEtBQUssT0FBTyxlQUFlLEVBQUUsQ0FBQyxDQUFDLFNBQVMsR0FBRyxHQUFHO0NBQ3BELE1BQU0sUUFBUSxHQUFHLEdBQUcsR0FBRztDQUN2QixPQUFPLFVBQVUsMENBQWdCLEtBQUssSUFBSTtBQUM1QztBQUVPLFNBQVMsZUFBZSxNQUFNLElBQUksS0FBSyxHQUFHLEVBQUUsVUFBVSxTQUFTLENBQUMsR0FBRztDQUN4RSxNQUFNLEtBQUssT0FBTyxJQUFJLFNBQVMsQ0FBQyxDQUFDLENBQUMsU0FBUyxHQUFHLEdBQUc7Q0FDakQsTUFBTSxLQUFLLE9BQU8sSUFBSSxXQUFXLENBQUMsQ0FBQyxDQUFDLFNBQVMsR0FBRyxHQUFHO0NBQ25ELE1BQU0sUUFBUSxHQUFHLEdBQUcsR0FBRztDQUN2QixPQUFPLFVBQVUsMENBQWdCLEtBQUssSUFBSTtBQUM1QztBQUVPLFNBQVMscUJBQXFCLE1BQU0sSUFBSSxLQUFLLEdBQUc7Q0FDckQsTUFBTSxhQUFhLElBQUksU0FBUztDQUNoQyxPQUFPO0VBQ0w7RUFDQSxjQUFjLElBQUksV0FBVztFQUM3QixXQUFXLGFBQWE7RUFDeEIsU0FBUyxhQUFhO0VBQ3RCLFdBQVc7RUFDWCxXQUFXO0NBQ2I7QUFDRjtBQUVPLFNBQVMsaUJBQWlCLFFBQVE7Q0FDdkMsSUFBSSxDQUFDLFFBQVEsT0FBTztDQUNwQixNQUFNLFFBQVEsQ0FBQztDQUNmLEtBQUssSUFBSSxJQUFJLEdBQUcsS0FBSyxPQUFPLFdBQVcsS0FBSztFQUMxQyxNQUFNLEtBQUssZ0JBQWdCLE9BQU8sWUFBWSxDQUFDLENBQUM7Q0FDbEQ7Q0FDQSxPQUFPO0FBQ1Q7O0FBR08sU0FBUyxVQUFVLE1BQU0sUUFBUTtDQUN0QyxJQUFJLENBQUMsUUFBUSxPQUFRLE9BQU8sc0JBQXVCO0NBQ25ELE9BQVEsS0FBSyxJQUFJLEdBQUcsS0FBSyxJQUFJLE9BQU8sV0FBVyxJQUFJLENBQUMsSUFBSSxPQUFPLFlBQWE7QUFDOUU7OztBQUlPLFNBQVMsbUJBQW1CLFFBQVEsUUFBUTtDQUNqRCxJQUFJLENBQUMsVUFBVSxDQUFDLE1BQU0sUUFBUSxNQUFNLEdBQUcsT0FBTztDQUM5QyxNQUFNLFFBQVEsT0FBTyxZQUFZO0NBQ2pDLE9BQU8sT0FBTyxLQUFJLE9BQU07RUFDdEIsTUFBTSxhQUFhLEdBQUcsYUFBYSxLQUFLO0VBQ3hDLE1BQU0sV0FBVyxHQUFHLFdBQVcsR0FBRyxhQUFhLEtBQUs7RUFDcEQsTUFBTSxjQUFjLEdBQUcsY0FBYyxHQUFHLFdBQVcsR0FBRyxhQUFhLEtBQUs7RUFDeEUsTUFBTSxRQUFRLEdBQUcsZ0JBQWdCLE9BQU8sWUFBWSxTQUFTLEVBQUUsS0FBSyxnQkFBZ0IsT0FBTyxZQUFZLE9BQU87RUFDOUcsT0FBTztHQUNMLEdBQUc7R0FDSDtHQUNBO0dBQ0E7R0FDQSxXQUFXO0dBQ1gsVUFBVTtHQUNWLGFBQWE7R0FDYixhQUFhO0dBQ2IsZ0JBQWdCO0VBQ2xCO0NBQ0YsQ0FBQztBQUNIIiwibmFtZXMiOltdLCJpZ25vcmVMaXN0IjpbXSwic291cmNlcyI6WyJzYW1wbGUtY2xvY2std2luZG93LmpzIl0sInNvdXJjZXNDb250ZW50IjpbImltcG9ydCB7IHRvUGVyc2lhbkRpZ2l0cyB9IGZyb20gJ0BzaGFyZWQvbGliL2kxOG4vcGVyc2lhbi1kYXRlLmpzJ1xuXG4vLyBTYW1wbGUtbW9kZSBkYXkgdGltZWxpbmVzIGFyZSBhbmNob3JlZCB0byB0aGUgcGhvbmUgY2xvY2s6IHRoZSBsaW5lIGNvdmVycyB0aGVcbi8vIGxhc3QgMyBob3VycyB1cCB0byB0aGUgY3VycmVudCBob3VyLCB3aGlsZSB0aGUgYXhpcyBjb250aW51ZXMgMiBob3VycyBhaGVhZCBzb1xuLy8gdGhlIGNoYXJ0IGFsd2F5cyBlbmRzIHdpdGggYW4gZW1wdHkgdGFpbC5cbmV4cG9ydCBjb25zdCBTQU1QTEVfV0lORE9XX0JBQ0tfSE9VUlMgPSAzXG5leHBvcnQgY29uc3QgU0FNUExFX1dJTkRPV19GT1JXQVJEX0hPVVJTID0gMlxuZXhwb3J0IGNvbnN0IFNBTVBMRV9XSU5ET1dfSE9VUlMgPSBTQU1QTEVfV0lORE9XX0JBQ0tfSE9VUlMgKyBTQU1QTEVfV0lORE9XX0ZPUldBUkRfSE9VUlNcbmV4cG9ydCBjb25zdCBTQU1QTEVfUEVSSU9EX0hPVVJTID0gNlxuXG5leHBvcnQgZnVuY3Rpb24gd3JhcEhvdXIoaG91cikge1xuICByZXR1cm4gKChob3VyICUgMjQpICsgMjQpICUgMjRcbn1cblxuZXhwb3J0IGZ1bmN0aW9uIGZvcm1hdENsb2NrSG91cihob3VyLCB7IHBlcnNpYW4gPSB0cnVlIH0gPSB7fSkge1xuICBjb25zdCB0b3RhbE1pbnV0ZXMgPSBNYXRoLnJvdW5kKHdyYXBIb3VyKGhvdXIpICogNjApICUgKDI0ICogNjApXG4gIGNvbnN0IGhoID0gU3RyaW5nKE1hdGguZmxvb3IodG90YWxNaW51dGVzIC8gNjApKS5wYWRTdGFydCgyLCAnMCcpXG4gIGNvbnN0IG1tID0gU3RyaW5nKHRvdGFsTWludXRlcyAlIDYwKS5wYWRTdGFydCgyLCAnMCcpXG4gIGNvbnN0IGxhYmVsID0gYCR7aGh9OiR7bW19YFxuICByZXR1cm4gcGVyc2lhbiA/IHRvUGVyc2lhbkRpZ2l0cyhsYWJlbCkgOiBsYWJlbFxufVxuXG5leHBvcnQgZnVuY3Rpb24gZm9ybWF0Q2xvY2tOb3cobm93ID0gbmV3IERhdGUoKSwgeyBwZXJzaWFuID0gdHJ1ZSB9ID0ge30pIHtcbiAgY29uc3QgaGggPSBTdHJpbmcobm93LmdldEhvdXJzKCkpLnBhZFN0YXJ0KDIsICcwJylcbiAgY29uc3QgbW0gPSBTdHJpbmcobm93LmdldE1pbnV0ZXMoKSkucGFkU3RhcnQoMiwgJzAnKVxuICBjb25zdCBsYWJlbCA9IGAke2hofToke21tfWBcbiAgcmV0dXJuIHBlcnNpYW4gPyB0b1BlcnNpYW5EaWdpdHMobGFiZWwpIDogbGFiZWxcbn1cblxuZXhwb3J0IGZ1bmN0aW9uIGdldFNhbXBsZUNsb2NrV2luZG93KG5vdyA9IG5ldyBEYXRlKCkpIHtcbiAgY29uc3QgYW5jaG9ySG91ciA9IG5vdy5nZXRIb3VycygpXG4gIHJldHVybiB7XG4gICAgYW5jaG9ySG91cixcbiAgICBhbmNob3JNaW51dGU6IG5vdy5nZXRNaW51dGVzKCksXG4gICAgc3RhcnRIb3VyOiBhbmNob3JIb3VyIC0gU0FNUExFX1dJTkRPV19CQUNLX0hPVVJTLFxuICAgIGVuZEhvdXI6IGFuY2hvckhvdXIgKyBTQU1QTEVfV0lORE9XX0ZPUldBUkRfSE9VUlMsXG4gICAgc3BhbkhvdXJzOiBTQU1QTEVfV0lORE9XX0hPVVJTLFxuICAgIGRhdGFIb3VyczogU0FNUExFX1dJTkRPV19CQUNLX0hPVVJTXG4gIH1cbn1cblxuZXhwb3J0IGZ1bmN0aW9uIGJ1aWxkV2luZG93VGlja3Mod2luZG93KSB7XG4gIGlmICghd2luZG93KSByZXR1cm4gbnVsbFxuICBjb25zdCB0aWNrcyA9IFtdXG4gIGZvciAobGV0IGkgPSAwOyBpIDw9IHdpbmRvdy5zcGFuSG91cnM7IGkrKykge1xuICAgIHRpY2tzLnB1c2goZm9ybWF0Q2xvY2tIb3VyKHdpbmRvdy5zdGFydEhvdXIgKyBpKSlcbiAgfVxuICByZXR1cm4gdGlja3Ncbn1cblxuLy8gUGVyY2VudGFnZSBvZiB0aGUgcGxvdCB3aWR0aCBmb3IgYW4gaG91ciBjb3VudGVkIGZyb20gdGhlIHdpbmRvdyBzdGFydC5cbmV4cG9ydCBmdW5jdGlvbiB3aW5kb3dQY3QoaG91ciwgd2luZG93KSB7XG4gIGlmICghd2luZG93KSByZXR1cm4gKGhvdXIgLyBTQU1QTEVfUEVSSU9EX0hPVVJTKSAqIDEwMFxuICByZXR1cm4gKE1hdGgubWF4KDAsIE1hdGgubWluKHdpbmRvdy5zcGFuSG91cnMsIGhvdXIpKSAvIHdpbmRvdy5zcGFuSG91cnMpICogMTAwXG59XG5cbi8vIFNhbXBsZSBldmVudHMgYXJlIGF1dGhvcmVkIG9uIGEgZml4ZWQgMDDigJMwNiBjbG9jazsgc3F1ZWV6ZSB0aGVtIGludG8gdGhlXG4vLyB3aW5kb3cncyBkYXRhIHNwYW4gYW5kIHJlbGFiZWwgdGhlaXIgdGltZXMgd2l0aCB0aGUgcmVhbCBwaG9uZSBjbG9jay5cbmV4cG9ydCBmdW5jdGlvbiByZWJhc2VXaW5kb3dFdmVudHMoZXZlbnRzLCB3aW5kb3cpIHtcbiAgaWYgKCF3aW5kb3cgfHwgIUFycmF5LmlzQXJyYXkoZXZlbnRzKSkgcmV0dXJuIGV2ZW50c1xuICBjb25zdCBzY2FsZSA9IHdpbmRvdy5kYXRhSG91cnMgLyBTQU1QTEVfUEVSSU9EX0hPVVJTXG4gIHJldHVybiBldmVudHMubWFwKGV2ID0+IHtcbiAgICBjb25zdCBzdGFydEhvdXIgPSAoZXYuc3RhcnRIb3VyID8/IDApICogc2NhbGVcbiAgICBjb25zdCBlbmRIb3VyID0gKGV2LmVuZEhvdXIgPz8gZXYuc3RhcnRIb3VyID8/IDApICogc2NhbGVcbiAgICBjb25zdCBtYXJrZXJIb3VyID0gKGV2Lm1hcmtlckhvdXIgPz8gZXYuZW5kSG91ciA/PyBldi5zdGFydEhvdXIgPz8gMCkgKiBzY2FsZVxuICAgIGNvbnN0IHJhbmdlID0gYCR7Zm9ybWF0Q2xvY2tIb3VyKHdpbmRvdy5zdGFydEhvdXIgKyBzdGFydEhvdXIpfSAtICR7Zm9ybWF0Q2xvY2tIb3VyKHdpbmRvdy5zdGFydEhvdXIgKyBlbmRIb3VyKX1gXG4gICAgcmV0dXJuIHtcbiAgICAgIC4uLmV2LFxuICAgICAgc3RhcnRIb3VyLFxuICAgICAgZW5kSG91cixcbiAgICAgIG1hcmtlckhvdXIsXG4gICAgICB0aW1lUmFuZ2U6IHJhbmdlLFxuICAgICAgdGltZVNwYW46IHJhbmdlLFxuICAgICAgdGltZVJhbmdlRmE6IHJhbmdlLFxuICAgICAgdGltZVJhbmdlRW46IHJhbmdlLFxuICAgICAgdGltZVJhbmdlTGFiZWw6IHJhbmdlXG4gICAgfVxuICB9KVxufVxuIl0sImZpbGUiOiIvc3JjL2RvbWFpbnMvaGVhbHRoL2xpYi9zYW1wbGUtY2xvY2std2luZG93LmpzIn0=
+
+//# vitestCache=W3siZmlsZSI6IjEiLCJpZCI6IjEiLCJ1cmwiOiIyIiwiaW1wb3J0ZWRVcmxzIjoiMyIsIm1hcHBpbmdzIjpmYWxzZX0sIkQ6L2NvZGUvbmV3LXNwb3J0IDIvZnJvbnRlbmQvc3JjL2RvbWFpbnMvaGVhbHRoL2xpYi9zYW1wbGUtY2xvY2std2luZG93LmpzIiwiL3NyYy9kb21haW5zL2hlYWx0aC9saWIvc2FtcGxlLWNsb2NrLXdpbmRvdy5qcyIsW11d

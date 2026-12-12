@@ -1,0 +1,44 @@
+__vite_ssr_exportName__("setNav", () => { try { return setNav } catch {} });
+__vite_ssr_exportName__("hasNav", () => { try { return hasNav } catch {} });
+__vite_ssr_exportName__("nav", () => { try { return nav } catch {} });
+__vite_ssr_exportName__("onSheetEntry", () => { try { return onSheetEntry } catch {} });
+__vite_ssr_exportName__("closeThenNav", () => { try { return closeThenNav } catch {} });
+__vite_ssr_exportName__("navToWorkout", () => { try { return navToWorkout } catch {} });
+// Lets non-component modules (sheet flows) navigate. App registers the router's navigate.
+const defaultNav = () => {};
+let _nav = defaultNav;
+const setNav = (fn) => {
+	_nav = fn;
+};
+const hasNav = () => _nav !== defaultNav;
+// `opts` goes to the router as is ({ replace: true }).
+const nav = (to, opts) => opts ? _nav(to, opts) : _nav(to);
+// Every open sheet sits on a history entry of its own (Modals.jsx), and closing it walks back
+// only while the page is still where the sheet opened. A sheet that closes and moves to another
+// page at once left that entry behind: back from the new page landed on it, the same page with
+// no sheet, and the next back seemed to do nothing. The new page takes the sheet's entry instead.
+const onSheetEntry = () => {
+	try {
+		return !!globalThis.history?.state?.openGymSheet;
+	} catch {
+		return false;
+	}
+};
+function closeThenNav(close, to, options) {
+	const replace = onSheetEntry();
+	close();
+	nav(to, replace ? {
+		...options,
+		replace: true
+	} : options);
+};
+// Into the workout screen: from the routine chooser (already #/workout) or from a sheet's entry,
+// the session takes that entry, so one back leaves it rather than landing on itself.
+function navToWorkout() {
+	const here = String(globalThis.location?.hash || "").startsWith("#/workout");
+	nav("/workout", here || onSheetEntry() ? { replace: true } : undefined);
+}
+//# sourceMappingSource=vite-generated
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJtYXBwaW5ncyI6IkFBQUEsQ0FBQTs7Ozs7OztBQUNBLE1BQU0sbUJBQW1CLENBQUM7QUFDMUIsSUFBSSxPQUFPO0FBQ0osTUFBTSxVQUFTLE9BQU07Q0FBRSxPQUFPO0FBQUc7QUFDakMsTUFBTSxlQUFlLFNBQVM7O0FBRTlCLE1BQU0sT0FBTyxJQUFJLFNBQVUsT0FBTyxLQUFLLElBQUksSUFBSSxJQUFJLEtBQUssRUFBRTs7Ozs7QUFNMUQsTUFBTSxxQkFBcUI7Q0FDaEMsSUFBSTtFQUFFLE9BQU8sQ0FBQyxDQUFDLFdBQVcsU0FBUyxPQUFPO0NBQWEsUUFBUTtFQUFFLE9BQU87Q0FBTTtBQUNoRjtBQUVPLFNBQVMsYUFBYSxPQUFPLElBQUksU0FBUztDQUMvQyxNQUFNLFVBQVUsYUFBYTtDQUM3QixNQUFNO0NBQ04sSUFBSSxJQUFJLFVBQVU7RUFBRSxHQUFHO0VBQVMsU0FBUztDQUFLLElBQUksT0FBTztBQUMzRDs7O0FBSU8sU0FBUyxlQUFlO0NBQzdCLE1BQU0sT0FBTyxPQUFPLFdBQVcsVUFBVSxRQUFRLEVBQUUsQ0FBQyxDQUFDLFdBQVcsV0FBVztDQUMzRSxJQUFJLFlBQVksUUFBUSxhQUFhLElBQUksRUFBRSxTQUFTLEtBQUssSUFBSSxTQUFTO0FBQ3hFIiwibmFtZXMiOltdLCJpZ25vcmVMaXN0IjpbXSwic291cmNlcyI6WyJuYXYuanMiXSwic291cmNlc0NvbnRlbnQiOlsiLy8gTGV0cyBub24tY29tcG9uZW50IG1vZHVsZXMgKHNoZWV0IGZsb3dzKSBuYXZpZ2F0ZS4gQXBwIHJlZ2lzdGVycyB0aGUgcm91dGVyJ3MgbmF2aWdhdGUuXHJcbmNvbnN0IGRlZmF1bHROYXYgPSAoKSA9PiB7fVxyXG5sZXQgX25hdiA9IGRlZmF1bHROYXZcclxuZXhwb3J0IGNvbnN0IHNldE5hdiA9IGZuID0+IHsgX25hdiA9IGZuIH1cclxuZXhwb3J0IGNvbnN0IGhhc05hdiA9ICgpID0+IF9uYXYgIT09IGRlZmF1bHROYXZcclxuLy8gYG9wdHNgIGdvZXMgdG8gdGhlIHJvdXRlciBhcyBpcyAoeyByZXBsYWNlOiB0cnVlIH0pLlxyXG5leHBvcnQgY29uc3QgbmF2ID0gKHRvLCBvcHRzKSA9PiAob3B0cyA/IF9uYXYodG8sIG9wdHMpIDogX25hdih0bykpXHJcblxyXG4vLyBFdmVyeSBvcGVuIHNoZWV0IHNpdHMgb24gYSBoaXN0b3J5IGVudHJ5IG9mIGl0cyBvd24gKE1vZGFscy5qc3gpLCBhbmQgY2xvc2luZyBpdCB3YWxrcyBiYWNrXHJcbi8vIG9ubHkgd2hpbGUgdGhlIHBhZ2UgaXMgc3RpbGwgd2hlcmUgdGhlIHNoZWV0IG9wZW5lZC4gQSBzaGVldCB0aGF0IGNsb3NlcyBhbmQgbW92ZXMgdG8gYW5vdGhlclxyXG4vLyBwYWdlIGF0IG9uY2UgbGVmdCB0aGF0IGVudHJ5IGJlaGluZDogYmFjayBmcm9tIHRoZSBuZXcgcGFnZSBsYW5kZWQgb24gaXQsIHRoZSBzYW1lIHBhZ2Ugd2l0aFxyXG4vLyBubyBzaGVldCwgYW5kIHRoZSBuZXh0IGJhY2sgc2VlbWVkIHRvIGRvIG5vdGhpbmcuIFRoZSBuZXcgcGFnZSB0YWtlcyB0aGUgc2hlZXQncyBlbnRyeSBpbnN0ZWFkLlxyXG5leHBvcnQgY29uc3Qgb25TaGVldEVudHJ5ID0gKCkgPT4ge1xyXG4gIHRyeSB7IHJldHVybiAhIWdsb2JhbFRoaXMuaGlzdG9yeT8uc3RhdGU/Lm9wZW5HeW1TaGVldCB9IGNhdGNoIHsgcmV0dXJuIGZhbHNlIH1cclxufVxyXG5cclxuZXhwb3J0IGZ1bmN0aW9uIGNsb3NlVGhlbk5hdihjbG9zZSwgdG8sIG9wdGlvbnMpIHtcclxuICBjb25zdCByZXBsYWNlID0gb25TaGVldEVudHJ5KClcclxuICBjbG9zZSgpXHJcbiAgbmF2KHRvLCByZXBsYWNlID8geyAuLi5vcHRpb25zLCByZXBsYWNlOiB0cnVlIH0gOiBvcHRpb25zKVxyXG59XHJcblxyXG4vLyBJbnRvIHRoZSB3b3Jrb3V0IHNjcmVlbjogZnJvbSB0aGUgcm91dGluZSBjaG9vc2VyIChhbHJlYWR5ICMvd29ya291dCkgb3IgZnJvbSBhIHNoZWV0J3MgZW50cnksXHJcbi8vIHRoZSBzZXNzaW9uIHRha2VzIHRoYXQgZW50cnksIHNvIG9uZSBiYWNrIGxlYXZlcyBpdCByYXRoZXIgdGhhbiBsYW5kaW5nIG9uIGl0c2VsZi5cclxuZXhwb3J0IGZ1bmN0aW9uIG5hdlRvV29ya291dCgpIHtcclxuICBjb25zdCBoZXJlID0gU3RyaW5nKGdsb2JhbFRoaXMubG9jYXRpb24/Lmhhc2ggfHwgJycpLnN0YXJ0c1dpdGgoJyMvd29ya291dCcpXHJcbiAgbmF2KCcvd29ya291dCcsIGhlcmUgfHwgb25TaGVldEVudHJ5KCkgPyB7IHJlcGxhY2U6IHRydWUgfSA6IHVuZGVmaW5lZClcclxufVxyXG4iXSwiZmlsZSI6Ii9zcmMvYXBwL2xpYi9uYXYuanMifQ==
+
+//# vitestCache=W3siZmlsZSI6IjEiLCJpZCI6IjEiLCJ1cmwiOiIyIiwiaW1wb3J0ZWRVcmxzIjoiMyIsIm1hcHBpbmdzIjpmYWxzZX0sIkQ6L2NvZGUvbmV3LXNwb3J0IDIvZnJvbnRlbmQvc3JjL2FwcC9saWIvbmF2LmpzIiwiL3NyYy9hcHAvbGliL25hdi5qcyIsW11d

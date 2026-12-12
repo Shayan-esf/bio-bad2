@@ -1,0 +1,44 @@
+__vite_ssr_exportName__("default", () => { try { return HeartEducationalCard } catch {} });
+const __vite_ssr_import_0__ = await __vite_ssr_import__("/src/shared/lib/i18n/i18n.js", {"importedNames":["baseLang","getLang"]});
+const __vite_ssr_import_1__ = await __vite_ssr_import__("/src/domains/health/components/HealthEducationalCard.jsx", {"importedNames":["default"]});
+const __vite_ssr_import_2__ = await __vite_ssr_import__("/node_modules/react/jsx-dev-runtime.js", {"importedNames":["jsxDEV"]});
+
+
+var _jsxFileName = "D:/code/new-sport 2/frontend/src/domains/health/features/heart-details/HeartEducationalCard.jsx";
+
+function HeartEducationalCard() {
+	const isFa = (0,__vite_ssr_import_0__.baseLang)((0,__vite_ssr_import_0__.getLang)()) === "fa";
+	const items = [
+		{
+			id: "hrv-interval",
+			title: isFa ? "۱. فاصله بین ضربان‌ها یکنواخت نیست" : "1. Heartbeat intervals are not identical",
+			desc: isFa ? "قلب سالم مانند مترونوم مکانیکی ضربان نمی‌زند؛ فاصله میلی‌ثانیه‌ای بین هر دو ضربه متوالی پیوسته در حال تغییر است. این نوسان طبیعی را تغییرپذیری ضربان قلب (HRV) می‌نامند." : "A healthy heart does not beat like a metronome. Millisecond variations between successive R-R intervals represent natural adaptability."
+		},
+		{
+			id: "cns-balance",
+			title: isFa ? "۲. شاخص توازن سیستم عصبی مرکزی (CNS)" : "2. Autonomic Nervous System Window",
+			desc: isFa ? "سیستم سمپاتیک (پدال گاز / استرس) ضربان را تندتر و یکنواخت‌تر می‌کند؛ سیستم پاراسمپاتیک (ترمز / ریکاوری واگال) فاصله بین ضربان‌ها را متغیر می‌سازد. HRV بالا یعنی شاخه ریکاوری قوی و آماده دریافت بار تمرینی سنگین." : "Sympathetic tone accelerates heart rate and decreases variability. Parasympathetic tone enhances RMSSD variability, indicating neural readiness."
+		},
+		{
+			id: "autoregulation",
+			title: isFa ? "۳. خودتنظیمی هوشمند تمرین (Autoregulation)" : "3. Training Autoregulation",
+			desc: isFa ? "اگر HRV صبحگاهی شما به زیر محدوده معمول افت کند، نشانه بار اضافه، کم‌خوابی یا کم‌آبی است. در این روزها برنامه BioPad هوشمندانه پیشنهاد سبک کردن حجم یا جابجایی تمرین پرفشار را می‌دهد." : "Morning HRV below personal baseline signals incomplete recovery or systemic stress, recommending workout volume deloading."
+		}
+	];
+	return /* @__PURE__ */ (0,__vite_ssr_import_2__.jsxDEV)((0,__vite_ssr_import_1__.default), {
+		title: isFa ? "HRV چیست و چرا برای ریکاوری ورزشکار حیاتی است؟" : "What is HRV and why does it matter?",
+		subtitle: isFa ? "راهنمای علمی شاخص RMSSD و توازن سیستم عصبی خودکار" : "Science guide on autonomic balance & RMSSD",
+		icon: "heart",
+		tone: "purple",
+		items,
+		initialExpandedIndex: 0
+	}, void 0, false, {
+		fileName: _jsxFileName,
+		lineNumber: 32,
+		columnNumber: 5
+	}, this);
+}
+//# sourceMappingSource=vite-generated
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJtYXBwaW5ncyI6IkFBQUEsQ0FBQTtBQUFBO0FBQ0E7Ozs7OztBQUVlLFNBQVMsdUJBQXVCO0NBQzdDLE1BQU0sT0FBTyxtQ0FBUyxtQ0FBUyxNQUFNO0NBRXJDLE1BQU0sUUFBUTtFQUNaO0dBQ0UsSUFBSTtHQUNKLE9BQU8sT0FBTyx1Q0FBdUM7R0FDckQsTUFBTSxPQUNGLDZLQUNBO0VBQ047RUFDQTtHQUNFLElBQUk7R0FDSixPQUFPLE9BQU8seUNBQXlDO0dBQ3ZELE1BQU0sT0FDRix1TkFDQTtFQUNOO0VBQ0E7R0FDRSxJQUFJO0dBQ0osT0FBTyxPQUFPLCtDQUErQztHQUM3RCxNQUFNLE9BQ0YsMkxBQ0E7RUFDTjtDQUNGO0NBRUEsT0FDRSxvREFBQyxnQ0FBRDtFQUNFLE9BQU8sT0FBTyxtREFBbUQ7RUFDakUsVUFBVSxPQUFPLHNEQUFzRDtFQUN2RSxNQUFLO0VBQ0wsTUFBSztFQUNFO0VBQ1Asc0JBQXNCO0NBQ3ZCOzs7OztBQUVMIiwibmFtZXMiOltdLCJpZ25vcmVMaXN0IjpbXSwic291cmNlcyI6WyJIZWFydEVkdWNhdGlvbmFsQ2FyZC5qc3giXSwic291cmNlc0NvbnRlbnQiOlsiaW1wb3J0IHsgYmFzZUxhbmcsIGdldExhbmcgfSBmcm9tICdAc2hhcmVkL2xpYi9pMThuL2kxOG4uanMnXG5pbXBvcnQgSGVhbHRoRWR1Y2F0aW9uYWxDYXJkIGZyb20gJy4uLy4uL2NvbXBvbmVudHMvSGVhbHRoRWR1Y2F0aW9uYWxDYXJkLmpzeCdcblxuZXhwb3J0IGRlZmF1bHQgZnVuY3Rpb24gSGVhcnRFZHVjYXRpb25hbENhcmQoKSB7XG4gIGNvbnN0IGlzRmEgPSBiYXNlTGFuZyhnZXRMYW5nKCkpID09PSAnZmEnXG5cbiAgY29uc3QgaXRlbXMgPSBbXG4gICAge1xuICAgICAgaWQ6ICdocnYtaW50ZXJ2YWwnLFxuICAgICAgdGl0bGU6IGlzRmEgPyAn27EuINmB2KfYtdmE2Ycg2KjbjNmGINi22LHYqNin2YbigIzZh9inINuM2qnZhtmI2KfYrtiqINmG24zYs9iqJyA6ICcxLiBIZWFydGJlYXQgaW50ZXJ2YWxzIGFyZSBub3QgaWRlbnRpY2FsJyxcbiAgICAgIGRlc2M6IGlzRmFcbiAgICAgICAgPyAn2YLZhNioINiz2KfZhNmFINmF2KfZhtmG2K8g2YXYqtix2YjZhtmI2YUg2YXaqdin2YbbjNqp24wg2LbYsdio2KfZhiDZhtmF24zigIzYstmG2K/YmyDZgdin2LXZhNmHINmF24zZhNuM4oCM2KvYp9mG24zZh+KAjNin24wg2KjbjNmGINmH2LEg2K/ZiCDYttix2KjZhyDZhdiq2YjYp9mE24wg2b7bjNmI2LPYqtmHINiv2LEg2K3Yp9mEINiq2LrbjNuM2LEg2KfYs9iqLiDYp9uM2YYg2YbZiNiz2KfZhiDYt9io24zYuduMINix2Kcg2KrYutuM24zYsdm+2LDbjNix24wg2LbYsdio2KfZhiDZgtmE2KggKEhSVikg2YXbjOKAjNmG2KfZhdmG2K8uJ1xuICAgICAgICA6ICdBIGhlYWx0aHkgaGVhcnQgZG9lcyBub3QgYmVhdCBsaWtlIGEgbWV0cm9ub21lLiBNaWxsaXNlY29uZCB2YXJpYXRpb25zIGJldHdlZW4gc3VjY2Vzc2l2ZSBSLVIgaW50ZXJ2YWxzIHJlcHJlc2VudCBuYXR1cmFsIGFkYXB0YWJpbGl0eS4nXG4gICAgfSxcbiAgICB7XG4gICAgICBpZDogJ2Nucy1iYWxhbmNlJyxcbiAgICAgIHRpdGxlOiBpc0ZhID8gJ9uyLiDYtNin2K7YtSDYqtmI2KfYstmGINiz24zYs9iq2YUg2LnYtdio24wg2YXYsdqp2LLbjCAoQ05TKScgOiAnMi4gQXV0b25vbWljIE5lcnZvdXMgU3lzdGVtIFdpbmRvdycsXG4gICAgICBkZXNjOiBpc0ZhXG4gICAgICAgID8gJ9iz24zYs9iq2YUg2LPZhdm+2KfYqtuM2qkgKNm+2K/Yp9mEINqv2KfYsiAvINin2LPYqtix2LMpINi22LHYqNin2YYg2LHYpyDYqtmG2K/YqtixINmIINuM2qnZhtmI2KfYrtiq4oCM2KrYsSDZhduM4oCM2qnZhtiv2Jsg2LPbjNiz2KrZhSDZvtin2LHYp9iz2YXZvtin2KrbjNqpICjYqtix2YXYsiAvINix24zaqdin2YjYsduMINmI2Kfar9in2YQpINmB2KfYtdmE2Ycg2KjbjNmGINi22LHYqNin2YbigIzZh9inINix2Kcg2YXYqti624zYsSDZhduM4oCM2LPYp9iy2K8uIEhSViDYqNin2YTYpyDbjNi52YbbjCDYtNin2K7ZhyDYsduM2qnYp9mI2LHbjCDZgtmI24wg2Ygg2KLZhdin2K/ZhyDYr9ix24zYp9mB2Kog2KjYp9ixINiq2YXYsduM2YbbjCDYs9mG2q/bjNmGLidcbiAgICAgICAgOiAnU3ltcGF0aGV0aWMgdG9uZSBhY2NlbGVyYXRlcyBoZWFydCByYXRlIGFuZCBkZWNyZWFzZXMgdmFyaWFiaWxpdHkuIFBhcmFzeW1wYXRoZXRpYyB0b25lIGVuaGFuY2VzIFJNU1NEIHZhcmlhYmlsaXR5LCBpbmRpY2F0aW5nIG5ldXJhbCByZWFkaW5lc3MuJ1xuICAgIH0sXG4gICAge1xuICAgICAgaWQ6ICdhdXRvcmVndWxhdGlvbicsXG4gICAgICB0aXRsZTogaXNGYSA/ICfbsy4g2K7ZiNiv2KrZhti424zZhduMINmH2YjYtNmF2YbYryDYqtmF2LHbjNmGIChBdXRvcmVndWxhdGlvbiknIDogJzMuIFRyYWluaW5nIEF1dG9yZWd1bGF0aW9uJyxcbiAgICAgIGRlc2M6IGlzRmFcbiAgICAgICAgPyAn2Kfar9ixIEhSViDYtdio2K3ar9in2YfbjCDYtNmF2Kcg2KjZhyDYstuM2LEg2YXYrdiv2YjYr9mHINmF2LnZhdmI2YQg2KfZgdiqINqp2YbYr9iMINmG2LTYp9mG2Ycg2KjYp9ixINin2LbYp9mB2YfYjCDaqdmF4oCM2K7ZiNin2KjbjCDbjNinINqp2YXigIzYotio24wg2KfYs9iqLiDYr9ixINin24zZhiDYsdmI2LLZh9inINio2LHZhtin2YXZhyBCaW9QYWQg2YfZiNi02YXZhtiv2KfZhtmHINm+24zYtNmG2YfYp9ivINiz2KjaqSDaqdix2K/ZhiDYrdis2YUg24zYpyDYrNin2KjYrNin24zbjCDYqtmF2LHbjNmGINm+2LHZgdi02KfYsSDYsdinINmF24zigIzYr9mH2K8uJ1xuICAgICAgICA6ICdNb3JuaW5nIEhSViBiZWxvdyBwZXJzb25hbCBiYXNlbGluZSBzaWduYWxzIGluY29tcGxldGUgcmVjb3Zlcnkgb3Igc3lzdGVtaWMgc3RyZXNzLCByZWNvbW1lbmRpbmcgd29ya291dCB2b2x1bWUgZGVsb2FkaW5nLidcbiAgICB9XG4gIF1cblxuICByZXR1cm4gKFxuICAgIDxIZWFsdGhFZHVjYXRpb25hbENhcmRcbiAgICAgIHRpdGxlPXtpc0ZhID8gJ0hSViDahtuM2LPYqiDZiCDahtix2Kcg2KjYsdin24wg2LHbjNqp2KfZiNix24wg2YjYsdiy2LTaqdin2LEg2K3bjNin2KrbjCDYp9iz2KrYnycgOiAnV2hhdCBpcyBIUlYgYW5kIHdoeSBkb2VzIGl0IG1hdHRlcj8nfVxuICAgICAgc3VidGl0bGU9e2lzRmEgPyAn2LHYp9mH2YbZhdin24wg2LnZhNmF24wg2LTYp9iu2LUgUk1TU0Qg2Ygg2KrZiNin2LLZhiDYs9uM2LPYqtmFINi52LXYqNuMINiu2YjYr9qp2KfYsScgOiAnU2NpZW5jZSBndWlkZSBvbiBhdXRvbm9taWMgYmFsYW5jZSAmIFJNU1NEJ31cbiAgICAgIGljb249XCJoZWFydFwiXG4gICAgICB0b25lPVwicHVycGxlXCJcbiAgICAgIGl0ZW1zPXtpdGVtc31cbiAgICAgIGluaXRpYWxFeHBhbmRlZEluZGV4PXswfVxuICAgIC8+XG4gIClcbn1cbiJdLCJmaWxlIjoiL3NyYy9kb21haW5zL2hlYWx0aC9mZWF0dXJlcy9oZWFydC1kZXRhaWxzL0hlYXJ0RWR1Y2F0aW9uYWxDYXJkLmpzeCJ9
+
+//# vitestCache=W3siZmlsZSI6IjEiLCJpZCI6IjEiLCJ1cmwiOiIyIiwiaW1wb3J0ZWRVcmxzIjoiMyIsIm1hcHBpbmdzIjpmYWxzZX0sIkQ6L2NvZGUvbmV3LXNwb3J0IDIvZnJvbnRlbmQvc3JjL2RvbWFpbnMvaGVhbHRoL2ZlYXR1cmVzL2hlYXJ0LWRldGFpbHMvSGVhcnRFZHVjYXRpb25hbENhcmQuanN4IiwiL3NyYy9kb21haW5zL2hlYWx0aC9mZWF0dXJlcy9oZWFydC1kZXRhaWxzL0hlYXJ0RWR1Y2F0aW9uYWxDYXJkLmpzeCIsW11d

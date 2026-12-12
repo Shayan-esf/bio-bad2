@@ -130,7 +130,7 @@ function PainReliefCard({ program, onSelect }) {
       {/* Progressive Backdrop Blur behind Bottom Text */}
       <span
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 bottom-0 h-[38%] backdrop-blur-[6px]"
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-[25%] backdrop-blur-[6px]"
         style={{
           maskImage: 'linear-gradient(to top, black 0%, black 44%, transparent 100%)',
           WebkitMaskImage: 'linear-gradient(to top, black 0%, black 44%, transparent 100%)',
@@ -211,7 +211,7 @@ export default function ProgramVisualCard({ program, onSelect }) {
 
   const theme = VISUAL_THEMES[program.visualVariant] || VISUAL_THEMES['back-stretch']
   const isFeaturedCta = Boolean(program.ctaLabel)
-  const homeCover = HOME_PROGRAM_COVERS.has(program.id) ? `/img/home-program-banners/${program.id}.webp` : null
+  const homeCover = HOME_PROGRAM_COVERS.has(program.id) ? `/img/home-program-banners-v2/${program.id}.webp` : null
 
   return (
     <article className="w-full">

@@ -1,0 +1,441 @@
+__vite_ssr_exportName__("default", () => { try { return ActivityStatsDetailModal } catch {} });
+const __vite_ssr_import_0__ = await __vite_ssr_import__("/node_modules/react/index.js", {"importedNames":["useState","useMemo","useEffect"]});
+const __vite_ssr_import_1__ = await __vite_ssr_import__("/node_modules/framer-motion/dist/es/index.mjs", {"importedNames":["motion","AnimatePresence"]});
+const __vite_ssr_import_2__ = await __vite_ssr_import__("/src/shared/lib/i18n/i18n.js", {"importedNames":["baseLang","getLang"]});
+const __vite_ssr_import_3__ = await __vite_ssr_import__("/src/shared/ui/Icon.jsx", {"importedNames":["default"]});
+const __vite_ssr_import_4__ = await __vite_ssr_import__("/src/shared/ui/stat-widgets/StatAchievementPanel.jsx", {"importedNames":["default"]});
+const __vite_ssr_import_5__ = await __vite_ssr_import__("/src/shared/ui/stat-widgets/StatAchievementUgcPanel.jsx", {"importedNames":["default"]});
+const __vite_ssr_import_6__ = await __vite_ssr_import__("/src/shared/ui/stat-widgets/widget-tiers.js", {"importedNames":["tierUi"]});
+const __vite_ssr_import_7__ = await __vite_ssr_import__("/src/domains/stats/lib/activity-stats-insights.js", {"importedNames":["getActivityStatInsight"]});
+const __vite_ssr_import_8__ = await __vite_ssr_import__("/src/domains/stats/lib/activity-achievements.js", {"importedNames":["getActivityAchievement"]});
+const __vite_ssr_import_9__ = await __vite_ssr_import__("/node_modules/react/jsx-dev-runtime.js", {"importedNames":["jsxDEV"]});
+
+
+
+
+
+
+
+
+
+var _jsxFileName = "D:/code/new-sport 2/frontend/src/domains/stats/dialogs/ActivityStatsDetailModal.jsx";
+
+const STAT_TABS = [
+	{
+		key: "total",
+		labelFa: "کل جلسات",
+		icon: "dumbbell"
+	},
+	{
+		key: "month",
+		labelFa: "این ماه",
+		icon: "calendar"
+	},
+	{
+		key: "adherence",
+		labelFa: "وفاداری",
+		icon: "flame"
+	},
+	{
+		key: "weight",
+		labelFa: "وزن",
+		icon: "scale"
+	}
+];
+function ActivityStatsDetailModal({ isOpen, initialStatKey = "total", workouts = [], monthW = 0, adherence = {}, streak = 0, bwDelta30 = null, unit = "kg", onClose, onNavigateHistory, onOpenWeighIns }) {
+	const isFa = (0,__vite_ssr_import_2__.baseLang)((0,__vite_ssr_import_2__.getLang)()) === "fa";
+	const [activeKey, setActiveKey] = (0,__vite_ssr_import_0__.useState)(initialStatKey);
+	const [tone, setTone] = (0,__vite_ssr_import_0__.useState)("energetic");
+	(0,__vite_ssr_import_0__.useEffect)(() => {
+		if (isOpen && initialStatKey) setActiveKey(initialStatKey);
+	}, [isOpen, initialStatKey]);
+	(0,__vite_ssr_import_0__.useEffect)(() => {
+		if (!isOpen) return;
+		document.body.classList.add("hide-tabbar");
+		return () => {
+			document.body.classList.remove("hide-tabbar");
+		};
+	}, [isOpen]);
+	(0,__vite_ssr_import_0__.useEffect)(() => {
+		if (!isOpen) return;
+		const onKey = (e) => {
+			if (e.key === "Escape") onClose?.();
+		};
+		window.addEventListener("keydown", onKey);
+		return () => window.removeEventListener("keydown", onKey);
+	}, [isOpen, onClose]);
+	const insight = (0,__vite_ssr_import_0__.useMemo)(() => (0,__vite_ssr_import_7__.getActivityStatInsight)({
+		statKey: activeKey,
+		workouts,
+		monthW,
+		adherence,
+		streak,
+		bwDelta30,
+		unit,
+		mascotState: tone,
+		isFa
+	}), [
+		activeKey,
+		workouts,
+		monthW,
+		adherence,
+		streak,
+		bwDelta30,
+		unit,
+		tone,
+		isFa
+	]);
+	const achievement = (0,__vite_ssr_import_0__.useMemo)(() => (0,__vite_ssr_import_8__.getActivityAchievement)({
+		statKey: activeKey,
+		workouts,
+		monthW,
+		adherence,
+		streak,
+		bwDelta30,
+		isFa
+	}), [
+		activeKey,
+		workouts,
+		monthW,
+		adherence,
+		streak,
+		bwDelta30,
+		isFa
+	]);
+	const themeStyle = (0,__vite_ssr_import_6__.tierUi)(achievement.tierId);
+	if (!isOpen) return null;
+	return /* @__PURE__ */ (0,__vite_ssr_import_9__.jsxDEV)((0,__vite_ssr_import_1__.AnimatePresence), { children: /* @__PURE__ */ (0,__vite_ssr_import_9__.jsxDEV)("div", {
+		className: "fixed inset-0 z-50 flex flex-col justify-end sm:justify-center items-center bg-black/70 backdrop-blur-md",
+		onClick: onClose,
+		role: "dialog",
+		"aria-modal": "true",
+		"aria-labelledby": "activity-stat-modal-title",
+		children: /* @__PURE__ */ (0,__vite_ssr_import_9__.jsxDEV)(__vite_ssr_import_1__.motion.div, {
+			initial: {
+				y: "100%",
+				opacity: .5
+			},
+			animate: {
+				y: 0,
+				opacity: 1
+			},
+			exit: {
+				y: "100%",
+				opacity: 0
+			},
+			transition: {
+				type: "spring",
+				damping: 28,
+				stiffness: 320
+			},
+			onClick: (e) => e.stopPropagation(),
+			className: "w-full max-w-lg rounded-t-[32px] sm:rounded-b-[32px] bg-white dark:bg-slate-900 border-t sm:border border-slate-200/90 dark:border-white/10 shadow-2xl p-4 sm:p-6 text-start relative overflow-hidden h-[90vh] sm:h-auto max-h-[92vh] flex flex-col",
+			children: [
+				/* @__PURE__ */ (0,__vite_ssr_import_9__.jsxDEV)("div", { className: "w-12 h-1.5 rounded-full bg-slate-300 dark:bg-slate-700 mx-auto mb-3 shrink-0 sm:hidden" }, void 0, false, {
+					fileName: _jsxFileName,
+					lineNumber: 96,
+					columnNumber: 11
+				}, this),
+				/* @__PURE__ */ (0,__vite_ssr_import_9__.jsxDEV)("div", {
+					className: "flex items-start justify-between gap-2 mb-3 shrink-0",
+					children: [/* @__PURE__ */ (0,__vite_ssr_import_9__.jsxDEV)("div", { children: [/* @__PURE__ */ (0,__vite_ssr_import_9__.jsxDEV)("div", {
+						className: "flex items-center gap-1.5 mb-1",
+						children: [/* @__PURE__ */ (0,__vite_ssr_import_9__.jsxDEV)("span", {
+							className: `text-[11px] font-bold px-2 py-0.5 rounded-full ${themeStyle.badge}`,
+							children: insight.badge
+						}, void 0, false, {
+							fileName: _jsxFileName,
+							lineNumber: 102,
+							columnNumber: 17
+						}, this), /* @__PURE__ */ (0,__vite_ssr_import_9__.jsxDEV)("span", {
+							className: "text-[11px] font-medium text-slate-400 dark:text-slate-500",
+							children: insight.status
+						}, void 0, false, {
+							fileName: _jsxFileName,
+							lineNumber: 105,
+							columnNumber: 17
+						}, this)]
+					}, void 0, true, {
+						fileName: _jsxFileName,
+						lineNumber: 101,
+						columnNumber: 15
+					}, this), /* @__PURE__ */ (0,__vite_ssr_import_9__.jsxDEV)("h3", {
+						id: "activity-stat-modal-title",
+						className: "text-lg sm:text-xl font-black text-slate-900 dark:text-white m-0",
+						children: insight.title
+					}, void 0, false, {
+						fileName: _jsxFileName,
+						lineNumber: 109,
+						columnNumber: 15
+					}, this)] }, void 0, true, {
+						fileName: _jsxFileName,
+						lineNumber: 100,
+						columnNumber: 13
+					}, this), /* @__PURE__ */ (0,__vite_ssr_import_9__.jsxDEV)("button", {
+						type: "button",
+						onClick: onClose,
+						className: "w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-500 dark:text-slate-400 flex items-center justify-center transition-colors cursor-pointer shrink-0",
+						"aria-label": isFa ? "بستن" : "Close",
+						children: /* @__PURE__ */ (0,__vite_ssr_import_9__.jsxDEV)((0,__vite_ssr_import_3__.default), {
+							name: "xmark",
+							size: 16
+						}, void 0, false, {
+							fileName: _jsxFileName,
+							lineNumber: 120,
+							columnNumber: 15
+						}, this)
+					}, void 0, false, {
+						fileName: _jsxFileName,
+						lineNumber: 114,
+						columnNumber: 13
+					}, this)]
+				}, void 0, true, {
+					fileName: _jsxFileName,
+					lineNumber: 99,
+					columnNumber: 11
+				}, this),
+				/* @__PURE__ */ (0,__vite_ssr_import_9__.jsxDEV)("div", {
+					className: "grid grid-cols-4 gap-1 p-1 rounded-2xl bg-slate-100 dark:bg-slate-800/70 mb-3.5 shrink-0",
+					children: STAT_TABS.map((tab) => {
+						const active = tab.key === activeKey;
+						return /* @__PURE__ */ (0,__vite_ssr_import_9__.jsxDEV)("button", {
+							type: "button",
+							onClick: () => setActiveKey(tab.key),
+							className: `flex items-center justify-center gap-1 py-1.5 px-1.5 rounded-xl text-[11px] font-bold transition-all cursor-pointer ${active ? "bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-xs" : "text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-white"}`,
+							children: [/* @__PURE__ */ (0,__vite_ssr_import_9__.jsxDEV)((0,__vite_ssr_import_3__.default), {
+								name: tab.icon,
+								size: 12
+							}, void 0, false, {
+								fileName: _jsxFileName,
+								lineNumber: 139,
+								columnNumber: 19
+							}, this), /* @__PURE__ */ (0,__vite_ssr_import_9__.jsxDEV)("span", { children: tab.labelFa }, void 0, false, {
+								fileName: _jsxFileName,
+								lineNumber: 140,
+								columnNumber: 19
+							}, this)]
+						}, tab.key, true, {
+							fileName: _jsxFileName,
+							lineNumber: 129,
+							columnNumber: 17
+						}, this);
+					})
+				}, void 0, false, {
+					fileName: _jsxFileName,
+					lineNumber: 125,
+					columnNumber: 11
+				}, this),
+				/* @__PURE__ */ (0,__vite_ssr_import_9__.jsxDEV)("div", {
+					className: "flex-1 overflow-y-auto space-y-3.5 pe-1 text-[12px] leading-relaxed",
+					children: [
+						/* @__PURE__ */ (0,__vite_ssr_import_9__.jsxDEV)((0,__vite_ssr_import_4__.default), {
+							achievement,
+							widgetType: activeKey,
+							quote: insight.quote,
+							tone,
+							onToneChange: setTone,
+							isFa,
+							size: 168
+						}, void 0, false, {
+							fileName: _jsxFileName,
+							lineNumber: 149,
+							columnNumber: 13
+						}, this),
+						/* @__PURE__ */ (0,__vite_ssr_import_9__.jsxDEV)("div", {
+							className: "p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/60 dark:border-white/5 space-y-2.5",
+							children: [
+								/* @__PURE__ */ (0,__vite_ssr_import_9__.jsxDEV)("div", {
+									className: "flex items-baseline justify-between",
+									children: [/* @__PURE__ */ (0,__vite_ssr_import_9__.jsxDEV)("span", {
+										className: "text-[11.5px] font-semibold text-slate-500 dark:text-slate-400",
+										children: isFa ? "وضعیت فعلی شما" : "Current Value"
+									}, void 0, false, {
+										fileName: _jsxFileName,
+										lineNumber: 162,
+										columnNumber: 17
+									}, this), /* @__PURE__ */ (0,__vite_ssr_import_9__.jsxDEV)("div", {
+										className: "flex items-baseline gap-1",
+										children: [/* @__PURE__ */ (0,__vite_ssr_import_9__.jsxDEV)("span", {
+											className: "text-2xl font-black text-slate-900 dark:text-white",
+											children: insight.value
+										}, void 0, false, {
+											fileName: _jsxFileName,
+											lineNumber: 166,
+											columnNumber: 19
+										}, this), /* @__PURE__ */ (0,__vite_ssr_import_9__.jsxDEV)("span", {
+											className: "text-[11.5px] font-medium text-slate-500 dark:text-slate-400",
+											children: insight.unit
+										}, void 0, false, {
+											fileName: _jsxFileName,
+											lineNumber: 169,
+											columnNumber: 19
+										}, this)]
+									}, void 0, true, {
+										fileName: _jsxFileName,
+										lineNumber: 165,
+										columnNumber: 17
+									}, this)]
+								}, void 0, true, {
+									fileName: _jsxFileName,
+									lineNumber: 161,
+									columnNumber: 15
+								}, this),
+								/* @__PURE__ */ (0,__vite_ssr_import_9__.jsxDEV)("p", {
+									className: "text-[12px] text-slate-600 dark:text-slate-300 leading-normal m-0",
+									children: insight.summary
+								}, void 0, false, {
+									fileName: _jsxFileName,
+									lineNumber: 175,
+									columnNumber: 15
+								}, this),
+								/* @__PURE__ */ (0,__vite_ssr_import_9__.jsxDEV)("div", {
+									className: "grid grid-cols-2 gap-2 pt-2 border-t border-slate-200/50 dark:border-white/5",
+									children: insight.chips.map((c, i) => /* @__PURE__ */ (0,__vite_ssr_import_9__.jsxDEV)("div", {
+										className: "p-2.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200/50 dark:border-white/5",
+										children: [/* @__PURE__ */ (0,__vite_ssr_import_9__.jsxDEV)("div", {
+											className: "text-[10px] text-slate-400 dark:text-slate-500 truncate",
+											children: c.label
+										}, void 0, false, {
+											fileName: _jsxFileName,
+											lineNumber: 182,
+											columnNumber: 21
+										}, this), /* @__PURE__ */ (0,__vite_ssr_import_9__.jsxDEV)("div", {
+											className: "text-[11.5px] font-bold text-slate-800 dark:text-slate-200 mt-0.5 truncate",
+											children: c.value
+										}, void 0, false, {
+											fileName: _jsxFileName,
+											lineNumber: 183,
+											columnNumber: 21
+										}, this)]
+									}, i, true, {
+										fileName: _jsxFileName,
+										lineNumber: 181,
+										columnNumber: 19
+									}, this))
+								}, void 0, false, {
+									fileName: _jsxFileName,
+									lineNumber: 179,
+									columnNumber: 15
+								}, this)
+							]
+						}, void 0, true, {
+							fileName: _jsxFileName,
+							lineNumber: 160,
+							columnNumber: 13
+						}, this),
+						/* @__PURE__ */ (0,__vite_ssr_import_9__.jsxDEV)((0,__vite_ssr_import_5__.default), {
+							scope: "activity",
+							achievement,
+							metricLabel: insight.title,
+							valueText: insight.value,
+							unitText: insight.unit,
+							isFa
+						}, void 0, false, {
+							fileName: _jsxFileName,
+							lineNumber: 190,
+							columnNumber: 13
+						}, this)
+					]
+				}, void 0, true, {
+					fileName: _jsxFileName,
+					lineNumber: 147,
+					columnNumber: 11
+				}, this),
+				/* @__PURE__ */ (0,__vite_ssr_import_9__.jsxDEV)("div", {
+					className: "mt-3.5 pt-2.5 border-t border-slate-100 dark:border-slate-800 shrink-0 flex items-center gap-2",
+					children: [
+						(activeKey === "total" || activeKey === "month") && onNavigateHistory && /* @__PURE__ */ (0,__vite_ssr_import_9__.jsxDEV)("button", {
+							type: "button",
+							onClick: () => {
+								onClose?.();
+								onNavigateHistory();
+							},
+							className: "py-3 px-3.5 rounded-2xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-bold text-[12px] transition-all cursor-pointer flex items-center justify-center gap-1 shrink-0 active:scale-[0.98]",
+							children: [/* @__PURE__ */ (0,__vite_ssr_import_9__.jsxDEV)((0,__vite_ssr_import_3__.default), {
+								name: "clock",
+								size: 14
+							}, void 0, false, {
+								fileName: _jsxFileName,
+								lineNumber: 208,
+								columnNumber: 17
+							}, this), /* @__PURE__ */ (0,__vite_ssr_import_9__.jsxDEV)("span", { children: isFa ? "مشاهده تاریخچه" : "View History" }, void 0, false, {
+								fileName: _jsxFileName,
+								lineNumber: 209,
+								columnNumber: 17
+							}, this)]
+						}, void 0, true, {
+							fileName: _jsxFileName,
+							lineNumber: 203,
+							columnNumber: 15
+						}, this),
+						activeKey === "weight" && onOpenWeighIns && /* @__PURE__ */ (0,__vite_ssr_import_9__.jsxDEV)("button", {
+							type: "button",
+							onClick: () => {
+								onClose?.();
+								onOpenWeighIns();
+							},
+							className: "py-3 px-3.5 rounded-2xl bg-purple-500/10 hover:bg-purple-500/20 text-purple-700 dark:text-purple-300 font-bold text-[12px] transition-all cursor-pointer flex items-center justify-center gap-1 shrink-0 active:scale-[0.98]",
+							children: [/* @__PURE__ */ (0,__vite_ssr_import_9__.jsxDEV)((0,__vite_ssr_import_3__.default), {
+								name: "scale",
+								size: 14
+							}, void 0, false, {
+								fileName: _jsxFileName,
+								lineNumber: 219,
+								columnNumber: 17
+							}, this), /* @__PURE__ */ (0,__vite_ssr_import_9__.jsxDEV)("span", { children: isFa ? "دفترچه توزین" : "Weigh-ins" }, void 0, false, {
+								fileName: _jsxFileName,
+								lineNumber: 220,
+								columnNumber: 17
+							}, this)]
+						}, void 0, true, {
+							fileName: _jsxFileName,
+							lineNumber: 214,
+							columnNumber: 15
+						}, this),
+						/* @__PURE__ */ (0,__vite_ssr_import_9__.jsxDEV)("button", {
+							type: "button",
+							onClick: onClose,
+							className: `flex-1 py-3 rounded-2xl text-white font-bold text-[13px] shadow-sm transition-all cursor-pointer flex items-center justify-center gap-1.5 active:scale-[0.99] ${themeStyle.btn}`,
+							children: [/* @__PURE__ */ (0,__vite_ssr_import_9__.jsxDEV)((0,__vite_ssr_import_3__.default), {
+								name: "check",
+								size: 16
+							}, void 0, false, {
+								fileName: _jsxFileName,
+								lineNumber: 229,
+								columnNumber: 15
+							}, this), /* @__PURE__ */ (0,__vite_ssr_import_9__.jsxDEV)("span", { children: isFa ? "متوجه شدم" : "Got it" }, void 0, false, {
+								fileName: _jsxFileName,
+								lineNumber: 230,
+								columnNumber: 15
+							}, this)]
+						}, void 0, true, {
+							fileName: _jsxFileName,
+							lineNumber: 224,
+							columnNumber: 13
+						}, this)
+					]
+				}, void 0, true, {
+					fileName: _jsxFileName,
+					lineNumber: 201,
+					columnNumber: 11
+				}, this)
+			]
+		}, void 0, true, {
+			fileName: _jsxFileName,
+			lineNumber: 87,
+			columnNumber: 9
+		}, this)
+	}, void 0, false, {
+		fileName: _jsxFileName,
+		lineNumber: 80,
+		columnNumber: 7
+	}, this) }, void 0, false, {
+		fileName: _jsxFileName,
+		lineNumber: 79,
+		columnNumber: 5
+	}, this);
+}
+//# sourceMappingSource=vite-generated
+//# sourceMappingURL=data:application/json;base64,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LGNBQWMsU0FBZTs7OztlQUNyQzs7Ozs7O0tBQ0w7Ozs7OztHQUNLOzs7Ozs7Q0FDVDs7OztVQUNVOzs7OztBQUVyQiIsIm5hbWVzIjpbXSwiaWdub3JlTGlzdCI6W10sInNvdXJjZXMiOlsiQWN0aXZpdHlTdGF0c0RldGFpbE1vZGFsLmpzeCJdLCJzb3VyY2VzQ29udGVudCI6WyJpbXBvcnQgeyB1c2VTdGF0ZSwgdXNlTWVtbywgdXNlRWZmZWN0IH0gZnJvbSAncmVhY3QnXG5pbXBvcnQgeyBtb3Rpb24sIEFuaW1hdGVQcmVzZW5jZSB9IGZyb20gJ2ZyYW1lci1tb3Rpb24nXG5pbXBvcnQgeyBiYXNlTGFuZywgZ2V0TGFuZyB9IGZyb20gJ0BzaGFyZWQvbGliL2kxOG4vaTE4bi5qcydcbmltcG9ydCBJY29uIGZyb20gJ0BzaGFyZWQvdWkvSWNvbi5qc3gnXG5pbXBvcnQgU3RhdEFjaGlldmVtZW50UGFuZWwgZnJvbSAnQHNoYXJlZC91aS9zdGF0LXdpZGdldHMvU3RhdEFjaGlldmVtZW50UGFuZWwuanN4J1xuaW1wb3J0IFN0YXRBY2hpZXZlbWVudFVnY1BhbmVsIGZyb20gJ0BzaGFyZWQvdWkvc3RhdC13aWRnZXRzL1N0YXRBY2hpZXZlbWVudFVnY1BhbmVsLmpzeCdcbmltcG9ydCB7IHRpZXJVaSB9IGZyb20gJ0BzaGFyZWQvdWkvc3RhdC13aWRnZXRzL3dpZGdldC10aWVycy5qcydcbmltcG9ydCB7IGdldEFjdGl2aXR5U3RhdEluc2lnaHQgfSBmcm9tICcuLi9saWIvYWN0aXZpdHktc3RhdHMtaW5zaWdodHMuanMnXG5pbXBvcnQgeyBnZXRBY3Rpdml0eUFjaGlldmVtZW50IH0gZnJvbSAnLi4vbGliL2FjdGl2aXR5LWFjaGlldmVtZW50cy5qcydcblxuY29uc3QgU1RBVF9UQUJTID0gW1xuICB7IGtleTogJ3RvdGFsJywgbGFiZWxGYTogJ9qp2YQg2KzZhNiz2KfYqicsIGljb246ICdkdW1iYmVsbCcgfSxcbiAgeyBrZXk6ICdtb250aCcsIGxhYmVsRmE6ICfYp9uM2YYg2YXYp9mHJywgaWNvbjogJ2NhbGVuZGFyJyB9LFxuICB7IGtleTogJ2FkaGVyZW5jZScsIGxhYmVsRmE6ICfZiNmB2KfYr9in2LHbjCcsIGljb246ICdmbGFtZScgfSxcbiAgeyBrZXk6ICd3ZWlnaHQnLCBsYWJlbEZhOiAn2YjYstmGJywgaWNvbjogJ3NjYWxlJyB9LFxuXVxuXG5leHBvcnQgZGVmYXVsdCBmdW5jdGlvbiBBY3Rpdml0eVN0YXRzRGV0YWlsTW9kYWwoe1xuICBpc09wZW4sXG4gIGluaXRpYWxTdGF0S2V5ID0gJ3RvdGFsJyxcbiAgd29ya291dHMgPSBbXSxcbiAgbW9udGhXID0gMCxcbiAgYWRoZXJlbmNlID0ge30sXG4gIHN0cmVhayA9IDAsXG4gIGJ3RGVsdGEzMCA9IG51bGwsXG4gIHVuaXQgPSAna2cnLFxuICBvbkNsb3NlLFxuICBvbk5hdmlnYXRlSGlzdG9yeSxcbiAgb25PcGVuV2VpZ2hJbnMsXG59KSB7XG4gIGNvbnN0IGlzRmEgPSBiYXNlTGFuZyhnZXRMYW5nKCkpID09PSAnZmEnXG4gIGNvbnN0IFthY3RpdmVLZXksIHNldEFjdGl2ZUtleV0gPSB1c2VTdGF0ZShpbml0aWFsU3RhdEtleSlcbiAgY29uc3QgW3RvbmUsIHNldFRvbmVdID0gdXNlU3RhdGUoJ2VuZXJnZXRpYycpXG5cbiAgdXNlRWZmZWN0KCgpID0+IHtcbiAgICBpZiAoaXNPcGVuICYmIGluaXRpYWxTdGF0S2V5KSBzZXRBY3RpdmVLZXkoaW5pdGlhbFN0YXRLZXkpXG4gIH0sIFtpc09wZW4sIGluaXRpYWxTdGF0S2V5XSlcblxuICB1c2VFZmZlY3QoKCkgPT4ge1xuICAgIGlmICghaXNPcGVuKSByZXR1cm5cbiAgICBkb2N1bWVudC5ib2R5LmNsYXNzTGlzdC5hZGQoJ2hpZGUtdGFiYmFyJylcbiAgICByZXR1cm4gKCkgPT4ge1xuICAgICAgZG9jdW1lbnQuYm9keS5jbGFzc0xpc3QucmVtb3ZlKCdoaWRlLXRhYmJhcicpXG4gICAgfVxuICB9LCBbaXNPcGVuXSlcblxuICB1c2VFZmZlY3QoKCkgPT4ge1xuICAgIGlmICghaXNPcGVuKSByZXR1cm5cbiAgICBjb25zdCBvbktleSA9IChlKSA9PiB7IGlmIChlLmtleSA9PT0gJ0VzY2FwZScpIG9uQ2xvc2U/LigpIH1cbiAgICB3aW5kb3cuYWRkRXZlbnRMaXN0ZW5lcigna2V5ZG93bicsIG9uS2V5KVxuICAgIHJldHVybiAoKSA9PiB3aW5kb3cucmVtb3ZlRXZlbnRMaXN0ZW5lcigna2V5ZG93bicsIG9uS2V5KVxuICB9LCBbaXNPcGVuLCBvbkNsb3NlXSlcblxuICBjb25zdCBpbnNpZ2h0ID0gdXNlTWVtbyhcbiAgICAoKSA9PiBnZXRBY3Rpdml0eVN0YXRJbnNpZ2h0KHtcbiAgICAgIHN0YXRLZXk6IGFjdGl2ZUtleSxcbiAgICAgIHdvcmtvdXRzLFxuICAgICAgbW9udGhXLFxuICAgICAgYWRoZXJlbmNlLFxuICAgICAgc3RyZWFrLFxuICAgICAgYndEZWx0YTMwLFxuICAgICAgdW5pdCxcbiAgICAgIG1hc2NvdFN0YXRlOiB0b25lLFxuICAgICAgaXNGYSxcbiAgICB9KSxcbiAgICBbYWN0aXZlS2V5LCB3b3Jrb3V0cywgbW9udGhXLCBhZGhlcmVuY2UsIHN0cmVhaywgYndEZWx0YTMwLCB1bml0LCB0b25lLCBpc0ZhXVxuICApXG5cbiAgY29uc3QgYWNoaWV2ZW1lbnQgPSB1c2VNZW1vKFxuICAgICgpID0+IGdldEFjdGl2aXR5QWNoaWV2ZW1lbnQoeyBzdGF0S2V5OiBhY3RpdmVLZXksIHdvcmtvdXRzLCBtb250aFcsIGFkaGVyZW5jZSwgc3RyZWFrLCBid0RlbHRhMzAsIGlzRmEgfSksXG4gICAgW2FjdGl2ZUtleSwgd29ya291dHMsIG1vbnRoVywgYWRoZXJlbmNlLCBzdHJlYWssIGJ3RGVsdGEzMCwgaXNGYV1cbiAgKVxuXG4gIGNvbnN0IHRoZW1lU3R5bGUgPSB0aWVyVWkoYWNoaWV2ZW1lbnQudGllcklkKVxuXG4gIGlmICghaXNPcGVuKSByZXR1cm4gbnVsbFxuXG4gIHJldHVybiAoXG4gICAgPEFuaW1hdGVQcmVzZW5jZT5cbiAgICAgIDxkaXZcbiAgICAgICAgY2xhc3NOYW1lPVwiZml4ZWQgaW5zZXQtMCB6LTUwIGZsZXggZmxleC1jb2wganVzdGlmeS1lbmQgc206anVzdGlmeS1jZW50ZXIgaXRlbXMtY2VudGVyIGJnLWJsYWNrLzcwIGJhY2tkcm9wLWJsdXItbWRcIlxuICAgICAgICBvbkNsaWNrPXtvbkNsb3NlfVxuICAgICAgICByb2xlPVwiZGlhbG9nXCJcbiAgICAgICAgYXJpYS1tb2RhbD1cInRydWVcIlxuICAgICAgICBhcmlhLWxhYmVsbGVkYnk9XCJhY3Rpdml0eS1zdGF0LW1vZGFsLXRpdGxlXCJcbiAgICAgID5cbiAgICAgICAgPG1vdGlvbi5kaXZcbiAgICAgICAgICBpbml0aWFsPXt7IHk6ICcxMDAlJywgb3BhY2l0eTogMC41IH19XG4gICAgICAgICAgYW5pbWF0ZT17eyB5OiAwLCBvcGFjaXR5OiAxIH19XG4gICAgICAgICAgZXhpdD17eyB5OiAnMTAwJScsIG9wYWNpdHk6IDAgfX1cbiAgICAgICAgICB0cmFuc2l0aW9uPXt7IHR5cGU6ICdzcHJpbmcnLCBkYW1waW5nOiAyOCwgc3RpZmZuZXNzOiAzMjAgfX1cbiAgICAgICAgICBvbkNsaWNrPXsoZSkgPT4gZS5zdG9wUHJvcGFnYXRpb24oKX1cbiAgICAgICAgICBjbGFzc05hbWU9XCJ3LWZ1bGwgbWF4LXctbGcgcm91bmRlZC10LVszMnB4XSBzbTpyb3VuZGVkLWItWzMycHhdIGJnLXdoaXRlIGRhcms6Ymctc2xhdGUtOTAwIGJvcmRlci10IHNtOmJvcmRlciBib3JkZXItc2xhdGUtMjAwLzkwIGRhcms6Ym9yZGVyLXdoaXRlLzEwIHNoYWRvdy0yeGwgcC00IHNtOnAtNiB0ZXh0LXN0YXJ0IHJlbGF0aXZlIG92ZXJmbG93LWhpZGRlbiBoLVs5MHZoXSBzbTpoLWF1dG8gbWF4LWgtWzkydmhdIGZsZXggZmxleC1jb2xcIlxuICAgICAgICA+XG4gICAgICAgICAgey8qIFRvcCBCb3R0b20tU2hlZXQgRHJhZyBIYW5kbGUgKi99XG4gICAgICAgICAgPGRpdiBjbGFzc05hbWU9XCJ3LTEyIGgtMS41IHJvdW5kZWQtZnVsbCBiZy1zbGF0ZS0zMDAgZGFyazpiZy1zbGF0ZS03MDAgbXgtYXV0byBtYi0zIHNocmluay0wIHNtOmhpZGRlblwiIC8+XG5cbiAgICAgICAgICB7LyogSGVhZGVyIFJvdyAqL31cbiAgICAgICAgICA8ZGl2IGNsYXNzTmFtZT1cImZsZXggaXRlbXMtc3RhcnQganVzdGlmeS1iZXR3ZWVuIGdhcC0yIG1iLTMgc2hyaW5rLTBcIj5cbiAgICAgICAgICAgIDxkaXY+XG4gICAgICAgICAgICAgIDxkaXYgY2xhc3NOYW1lPVwiZmxleCBpdGVtcy1jZW50ZXIgZ2FwLTEuNSBtYi0xXCI+XG4gICAgICAgICAgICAgICAgPHNwYW4gY2xhc3NOYW1lPXtgdGV4dC1bMTFweF0gZm9udC1ib2xkIHB4LTIgcHktMC41IHJvdW5kZWQtZnVsbCAke3RoZW1lU3R5bGUuYmFkZ2V9YH0+XG4gICAgICAgICAgICAgICAgICB7aW5zaWdodC5iYWRnZX1cbiAgICAgICAgICAgICAgICA8L3NwYW4+XG4gICAgICAgICAgICAgICAgPHNwYW4gY2xhc3NOYW1lPVwidGV4dC1bMTFweF0gZm9udC1tZWRpdW0gdGV4dC1zbGF0ZS00MDAgZGFyazp0ZXh0LXNsYXRlLTUwMFwiPlxuICAgICAgICAgICAgICAgICAge2luc2lnaHQuc3RhdHVzfVxuICAgICAgICAgICAgICAgIDwvc3Bhbj5cbiAgICAgICAgICAgICAgPC9kaXY+XG4gICAgICAgICAgICAgIDxoMyBpZD1cImFjdGl2aXR5LXN0YXQtbW9kYWwtdGl0bGVcIiBjbGFzc05hbWU9XCJ0ZXh0LWxnIHNtOnRleHQteGwgZm9udC1ibGFjayB0ZXh0LXNsYXRlLTkwMCBkYXJrOnRleHQtd2hpdGUgbS0wXCI+XG4gICAgICAgICAgICAgICAge2luc2lnaHQudGl0bGV9XG4gICAgICAgICAgICAgIDwvaDM+XG4gICAgICAgICAgICA8L2Rpdj5cblxuICAgICAgICAgICAgPGJ1dHRvblxuICAgICAgICAgICAgICB0eXBlPVwiYnV0dG9uXCJcbiAgICAgICAgICAgICAgb25DbGljaz17b25DbG9zZX1cbiAgICAgICAgICAgICAgY2xhc3NOYW1lPVwidy04IGgtOCByb3VuZGVkLWZ1bGwgYmctc2xhdGUtMTAwIGhvdmVyOmJnLXNsYXRlLTIwMCBkYXJrOmJnLXNsYXRlLTgwMCBkYXJrOmhvdmVyOmJnLXNsYXRlLTcwMCB0ZXh0LXNsYXRlLTUwMCBkYXJrOnRleHQtc2xhdGUtNDAwIGZsZXggaXRlbXMtY2VudGVyIGp1c3RpZnktY2VudGVyIHRyYW5zaXRpb24tY29sb3JzIGN1cnNvci1wb2ludGVyIHNocmluay0wXCJcbiAgICAgICAgICAgICAgYXJpYS1sYWJlbD17aXNGYSA/ICfYqNiz2KrZhicgOiAnQ2xvc2UnfVxuICAgICAgICAgICAgPlxuICAgICAgICAgICAgICA8SWNvbiBuYW1lPVwieG1hcmtcIiBzaXplPXsxNn0gLz5cbiAgICAgICAgICAgIDwvYnV0dG9uPlxuICAgICAgICAgIDwvZGl2PlxuXG4gICAgICAgICAgey8qIFNlZ21lbnRlZCBNZXRyaWMgVGFicyAqL31cbiAgICAgICAgICA8ZGl2IGNsYXNzTmFtZT1cImdyaWQgZ3JpZC1jb2xzLTQgZ2FwLTEgcC0xIHJvdW5kZWQtMnhsIGJnLXNsYXRlLTEwMCBkYXJrOmJnLXNsYXRlLTgwMC83MCBtYi0zLjUgc2hyaW5rLTBcIj5cbiAgICAgICAgICAgIHtTVEFUX1RBQlMubWFwKCh0YWIpID0+IHtcbiAgICAgICAgICAgICAgY29uc3QgYWN0aXZlID0gdGFiLmtleSA9PT0gYWN0aXZlS2V5XG4gICAgICAgICAgICAgIHJldHVybiAoXG4gICAgICAgICAgICAgICAgPGJ1dHRvblxuICAgICAgICAgICAgICAgICAga2V5PXt0YWIua2V5fVxuICAgICAgICAgICAgICAgICAgdHlwZT1cImJ1dHRvblwiXG4gICAgICAgICAgICAgICAgICBvbkNsaWNrPXsoKSA9PiBzZXRBY3RpdmVLZXkodGFiLmtleSl9XG4gICAgICAgICAgICAgICAgICBjbGFzc05hbWU9e2BmbGV4IGl0ZW1zLWNlbnRlciBqdXN0aWZ5LWNlbnRlciBnYXAtMSBweS0xLjUgcHgtMS41IHJvdW5kZWQteGwgdGV4dC1bMTFweF0gZm9udC1ib2xkIHRyYW5zaXRpb24tYWxsIGN1cnNvci1wb2ludGVyICR7XG4gICAgICAgICAgICAgICAgICAgIGFjdGl2ZVxuICAgICAgICAgICAgICAgICAgICAgID8gJ2JnLXdoaXRlIGRhcms6Ymctc2xhdGUtNzAwIHRleHQtc2xhdGUtOTAwIGRhcms6dGV4dC13aGl0ZSBzaGFkb3cteHMnXG4gICAgICAgICAgICAgICAgICAgICAgOiAndGV4dC1zbGF0ZS01MDAgZGFyazp0ZXh0LXNsYXRlLTQwMCBob3Zlcjp0ZXh0LXNsYXRlLTgwMCBkYXJrOmhvdmVyOnRleHQtd2hpdGUnXG4gICAgICAgICAgICAgICAgICB9YH1cbiAgICAgICAgICAgICAgICA+XG4gICAgICAgICAgICAgICAgICA8SWNvbiBuYW1lPXt0YWIuaWNvbn0gc2l6ZT17MTJ9IC8+XG4gICAgICAgICAgICAgICAgICA8c3Bhbj57dGFiLmxhYmVsRmF9PC9zcGFuPlxuICAgICAgICAgICAgICAgIDwvYnV0dG9uPlxuICAgICAgICAgICAgICApXG4gICAgICAgICAgICB9KX1cbiAgICAgICAgICA8L2Rpdj5cblxuICAgICAgICAgIHsvKiBTY3JvbGxhYmxlIEJvZHk6IDNEIEFjdGlvbiBXaWRnZXQgJiBTY2llbnRpZmljIEluc2lnaHQgKi99XG4gICAgICAgICAgPGRpdiBjbGFzc05hbWU9XCJmbGV4LTEgb3ZlcmZsb3cteS1hdXRvIHNwYWNlLXktMy41IHBlLTEgdGV4dC1bMTJweF0gbGVhZGluZy1yZWxheGVkXCI+XG4gICAgICAgICAgICB7LyogVGllcmVkIGFjaGlldmVtZW50IHdpZGdldDogc3RhZ2UgbGFkZGVyLCBwcm9ncmVzcyByaW5nIGFuZCB1bmxvY2sgYnVyc3QgKi99XG4gICAgICAgICAgICA8U3RhdEFjaGlldmVtZW50UGFuZWxcbiAgICAgICAgICAgICAgYWNoaWV2ZW1lbnQ9e2FjaGlldmVtZW50fVxuICAgICAgICAgICAgICB3aWRnZXRUeXBlPXthY3RpdmVLZXl9XG4gICAgICAgICAgICAgIHF1b3RlPXtpbnNpZ2h0LnF1b3RlfVxuICAgICAgICAgICAgICB0b25lPXt0b25lfVxuICAgICAgICAgICAgICBvblRvbmVDaGFuZ2U9e3NldFRvbmV9XG4gICAgICAgICAgICAgIGlzRmE9e2lzRmF9XG4gICAgICAgICAgICAgIHNpemU9ezE2OH1cbiAgICAgICAgICAgIC8+XG5cbiAgICAgICAgICAgIHsvKiBNZXRyaWMgSW5zaWdodCAmIERldGFpbHMgQ2FyZCAqL31cbiAgICAgICAgICAgIDxkaXYgY2xhc3NOYW1lPVwicC00IHJvdW5kZWQtMnhsIGJnLXNsYXRlLTUwIGRhcms6Ymctc2xhdGUtODAwLzUwIGJvcmRlciBib3JkZXItc2xhdGUtMjAwLzYwIGRhcms6Ym9yZGVyLXdoaXRlLzUgc3BhY2UteS0yLjVcIj5cbiAgICAgICAgICAgICAgPGRpdiBjbGFzc05hbWU9XCJmbGV4IGl0ZW1zLWJhc2VsaW5lIGp1c3RpZnktYmV0d2VlblwiPlxuICAgICAgICAgICAgICAgIDxzcGFuIGNsYXNzTmFtZT1cInRleHQtWzExLjVweF0gZm9udC1zZW1pYm9sZCB0ZXh0LXNsYXRlLTUwMCBkYXJrOnRleHQtc2xhdGUtNDAwXCI+XG4gICAgICAgICAgICAgICAgICB7aXNGYSA/ICfZiNi22LnbjNiqINmB2LnZhNuMINi02YXYpycgOiAnQ3VycmVudCBWYWx1ZSd9XG4gICAgICAgICAgICAgICAgPC9zcGFuPlxuICAgICAgICAgICAgICAgIDxkaXYgY2xhc3NOYW1lPVwiZmxleCBpdGVtcy1iYXNlbGluZSBnYXAtMVwiPlxuICAgICAgICAgICAgICAgICAgPHNwYW4gY2xhc3NOYW1lPVwidGV4dC0yeGwgZm9udC1ibGFjayB0ZXh0LXNsYXRlLTkwMCBkYXJrOnRleHQtd2hpdGVcIj5cbiAgICAgICAgICAgICAgICAgICAge2luc2lnaHQudmFsdWV9XG4gICAgICAgICAgICAgICAgICA8L3NwYW4+XG4gICAgICAgICAgICAgICAgICA8c3BhbiBjbGFzc05hbWU9XCJ0ZXh0LVsxMS41cHhdIGZvbnQtbWVkaXVtIHRleHQtc2xhdGUtNTAwIGRhcms6dGV4dC1zbGF0ZS00MDBcIj5cbiAgICAgICAgICAgICAgICAgICAge2luc2lnaHQudW5pdH1cbiAgICAgICAgICAgICAgICAgIDwvc3Bhbj5cbiAgICAgICAgICAgICAgICA8L2Rpdj5cbiAgICAgICAgICAgICAgPC9kaXY+XG5cbiAgICAgICAgICAgICAgPHAgY2xhc3NOYW1lPVwidGV4dC1bMTJweF0gdGV4dC1zbGF0ZS02MDAgZGFyazp0ZXh0LXNsYXRlLTMwMCBsZWFkaW5nLW5vcm1hbCBtLTBcIj5cbiAgICAgICAgICAgICAgICB7aW5zaWdodC5zdW1tYXJ5fVxuICAgICAgICAgICAgICA8L3A+XG5cbiAgICAgICAgICAgICAgPGRpdiBjbGFzc05hbWU9XCJncmlkIGdyaWQtY29scy0yIGdhcC0yIHB0LTIgYm9yZGVyLXQgYm9yZGVyLXNsYXRlLTIwMC81MCBkYXJrOmJvcmRlci13aGl0ZS81XCI+XG4gICAgICAgICAgICAgICAge2luc2lnaHQuY2hpcHMubWFwKChjLCBpKSA9PiAoXG4gICAgICAgICAgICAgICAgICA8ZGl2IGtleT17aX0gY2xhc3NOYW1lPVwicC0yLjUgcm91bmRlZC14bCBiZy13aGl0ZSBkYXJrOmJnLXNsYXRlLTgwMCBib3JkZXIgYm9yZGVyLXNsYXRlLTIwMC81MCBkYXJrOmJvcmRlci13aGl0ZS81XCI+XG4gICAgICAgICAgICAgICAgICAgIDxkaXYgY2xhc3NOYW1lPVwidGV4dC1bMTBweF0gdGV4dC1zbGF0ZS00MDAgZGFyazp0ZXh0LXNsYXRlLTUwMCB0cnVuY2F0ZVwiPntjLmxhYmVsfTwvZGl2PlxuICAgICAgICAgICAgICAgICAgICA8ZGl2IGNsYXNzTmFtZT1cInRleHQtWzExLjVweF0gZm9udC1ib2xkIHRleHQtc2xhdGUtODAwIGRhcms6dGV4dC1zbGF0ZS0yMDAgbXQtMC41IHRydW5jYXRlXCI+e2MudmFsdWV9PC9kaXY+XG4gICAgICAgICAgICAgICAgICA8L2Rpdj5cbiAgICAgICAgICAgICAgICApKX1cbiAgICAgICAgICAgICAgPC9kaXY+XG4gICAgICAgICAgICA8L2Rpdj5cblxuICAgICAgICAgICAgey8qIFVzZXItZ2VuZXJhdGVkIGFjaGlldmVtZW50IGxvZzogbm90ZSwgc3RhbXAsIHBob3RvIGFuZCBhIHNoYXJlYWJsZSBjYXJkICovfVxuICAgICAgICAgICAgPFN0YXRBY2hpZXZlbWVudFVnY1BhbmVsXG4gICAgICAgICAgICAgIHNjb3BlPVwiYWN0aXZpdHlcIlxuICAgICAgICAgICAgICBhY2hpZXZlbWVudD17YWNoaWV2ZW1lbnR9XG4gICAgICAgICAgICAgIG1ldHJpY0xhYmVsPXtpbnNpZ2h0LnRpdGxlfVxuICAgICAgICAgICAgICB2YWx1ZVRleHQ9e2luc2lnaHQudmFsdWV9XG4gICAgICAgICAgICAgIHVuaXRUZXh0PXtpbnNpZ2h0LnVuaXR9XG4gICAgICAgICAgICAgIGlzRmE9e2lzRmF9XG4gICAgICAgICAgICAvPlxuICAgICAgICAgIDwvZGl2PlxuXG4gICAgICAgICAgey8qIEJvdHRvbSBBY3Rpb24gUm93ICovfVxuICAgICAgICAgIDxkaXYgY2xhc3NOYW1lPVwibXQtMy41IHB0LTIuNSBib3JkZXItdCBib3JkZXItc2xhdGUtMTAwIGRhcms6Ym9yZGVyLXNsYXRlLTgwMCBzaHJpbmstMCBmbGV4IGl0ZW1zLWNlbnRlciBnYXAtMlwiPlxuICAgICAgICAgICAgeyhhY3RpdmVLZXkgPT09ICd0b3RhbCcgfHwgYWN0aXZlS2V5ID09PSAnbW9udGgnKSAmJiBvbk5hdmlnYXRlSGlzdG9yeSAmJiAoXG4gICAgICAgICAgICAgIDxidXR0b25cbiAgICAgICAgICAgICAgICB0eXBlPVwiYnV0dG9uXCJcbiAgICAgICAgICAgICAgICBvbkNsaWNrPXsoKSA9PiB7IG9uQ2xvc2U/LigpOyBvbk5hdmlnYXRlSGlzdG9yeSgpIH19XG4gICAgICAgICAgICAgICAgY2xhc3NOYW1lPVwicHktMyBweC0zLjUgcm91bmRlZC0yeGwgYmctc2xhdGUtMTAwIGhvdmVyOmJnLXNsYXRlLTIwMCBkYXJrOmJnLXNsYXRlLTgwMCBkYXJrOmhvdmVyOmJnLXNsYXRlLTcwMCB0ZXh0LXNsYXRlLTcwMCBkYXJrOnRleHQtc2xhdGUtMjAwIGZvbnQtYm9sZCB0ZXh0LVsxMnB4XSB0cmFuc2l0aW9uLWFsbCBjdXJzb3ItcG9pbnRlciBmbGV4IGl0ZW1zLWNlbnRlciBqdXN0aWZ5LWNlbnRlciBnYXAtMSBzaHJpbmstMCBhY3RpdmU6c2NhbGUtWzAuOThdXCJcbiAgICAgICAgICAgICAgPlxuICAgICAgICAgICAgICAgIDxJY29uIG5hbWU9XCJjbG9ja1wiIHNpemU9ezE0fSAvPlxuICAgICAgICAgICAgICAgIDxzcGFuPntpc0ZhID8gJ9mF2LTYp9mH2K/ZhyDYqtin2LHbjNiu2obZhycgOiAnVmlldyBIaXN0b3J5J308L3NwYW4+XG4gICAgICAgICAgICAgIDwvYnV0dG9uPlxuICAgICAgICAgICAgKX1cblxuICAgICAgICAgICAge2FjdGl2ZUtleSA9PT0gJ3dlaWdodCcgJiYgb25PcGVuV2VpZ2hJbnMgJiYgKFxuICAgICAgICAgICAgICA8YnV0dG9uXG4gICAgICAgICAgICAgICAgdHlwZT1cImJ1dHRvblwiXG4gICAgICAgICAgICAgICAgb25DbGljaz17KCkgPT4geyBvbkNsb3NlPy4oKTsgb25PcGVuV2VpZ2hJbnMoKSB9fVxuICAgICAgICAgICAgICAgIGNsYXNzTmFtZT1cInB5LTMgcHgtMy41IHJvdW5kZWQtMnhsIGJnLXB1cnBsZS01MDAvMTAgaG92ZXI6YmctcHVycGxlLTUwMC8yMCB0ZXh0LXB1cnBsZS03MDAgZGFyazp0ZXh0LXB1cnBsZS0zMDAgZm9udC1ib2xkIHRleHQtWzEycHhdIHRyYW5zaXRpb24tYWxsIGN1cnNvci1wb2ludGVyIGZsZXggaXRlbXMtY2VudGVyIGp1c3RpZnktY2VudGVyIGdhcC0xIHNocmluay0wIGFjdGl2ZTpzY2FsZS1bMC45OF1cIlxuICAgICAgICAgICAgICA+XG4gICAgICAgICAgICAgICAgPEljb24gbmFtZT1cInNjYWxlXCIgc2l6ZT17MTR9IC8+XG4gICAgICAgICAgICAgICAgPHNwYW4+e2lzRmEgPyAn2K/Zgdiq2LHahtmHINiq2YjYstuM2YYnIDogJ1dlaWdoLWlucyd9PC9zcGFuPlxuICAgICAgICAgICAgICA8L2J1dHRvbj5cbiAgICAgICAgICAgICl9XG5cbiAgICAgICAgICAgIDxidXR0b25cbiAgICAgICAgICAgICAgdHlwZT1cImJ1dHRvblwiXG4gICAgICAgICAgICAgIG9uQ2xpY2s9e29uQ2xvc2V9XG4gICAgICAgICAgICAgIGNsYXNzTmFtZT17YGZsZXgtMSBweS0zIHJvdW5kZWQtMnhsIHRleHQtd2hpdGUgZm9udC1ib2xkIHRleHQtWzEzcHhdIHNoYWRvdy1zbSB0cmFuc2l0aW9uLWFsbCBjdXJzb3ItcG9pbnRlciBmbGV4IGl0ZW1zLWNlbnRlciBqdXN0aWZ5LWNlbnRlciBnYXAtMS41IGFjdGl2ZTpzY2FsZS1bMC45OV0gJHt0aGVtZVN0eWxlLmJ0bn1gfVxuICAgICAgICAgICAgPlxuICAgICAgICAgICAgICA8SWNvbiBuYW1lPVwiY2hlY2tcIiBzaXplPXsxNn0gLz5cbiAgICAgICAgICAgICAgPHNwYW4+e2lzRmEgPyAn2YXYqtmI2KzZhyDYtNiv2YUnIDogJ0dvdCBpdCd9PC9zcGFuPlxuICAgICAgICAgICAgPC9idXR0b24+XG4gICAgICAgICAgPC9kaXY+XG4gICAgICAgIDwvbW90aW9uLmRpdj5cbiAgICAgIDwvZGl2PlxuICAgIDwvQW5pbWF0ZVByZXNlbmNlPlxuICApXG59XG4iXSwiZmlsZSI6Ii9zcmMvZG9tYWlucy9zdGF0cy9kaWFsb2dzL0FjdGl2aXR5U3RhdHNEZXRhaWxNb2RhbC5qc3gifQ==
+
+//# vitestCache=W3siZmlsZSI6IjEiLCJpZCI6IjEiLCJ1cmwiOiIyIiwiaW1wb3J0ZWRVcmxzIjoiMyIsIm1hcHBpbmdzIjpmYWxzZX0sIkQ6L2NvZGUvbmV3LXNwb3J0IDIvZnJvbnRlbmQvc3JjL2RvbWFpbnMvc3RhdHMvZGlhbG9ncy9BY3Rpdml0eVN0YXRzRGV0YWlsTW9kYWwuanN4IiwiL3NyYy9kb21haW5zL3N0YXRzL2RpYWxvZ3MvQWN0aXZpdHlTdGF0c0RldGFpbE1vZGFsLmpzeCIsW11d

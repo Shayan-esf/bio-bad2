@@ -1,0 +1,114 @@
+__vite_ssr_exportName__("default", () => { try { return PauseOverlay } catch {} });
+const __vite_ssr_import_0__ = await __vite_ssr_import__("/node_modules/react/index.js", {"importedNames":["useEffect","useState"]});
+const __vite_ssr_import_1__ = await __vite_ssr_import__("/src/shared/ui/Icon.jsx", {"importedNames":["default"]});
+const __vite_ssr_import_2__ = await __vite_ssr_import__("/src/shared/lib/i18n/persian-date.js", {"importedNames":["toPersianDigits"]});
+const __vite_ssr_import_3__ = await __vite_ssr_import__("/src/shared/lib/i18n/i18n.js", {"importedNames":["getLang","baseLang","t"]});
+const __vite_ssr_import_4__ = await __vite_ssr_import__("/node_modules/react/jsx-dev-runtime.js", {"importedNames":["jsxDEV"]});
+
+
+
+
+var _jsxFileName = "D:/code/new-sport 2/frontend/src/domains/workout/components/active/PauseOverlay.jsx";
+
+function PauseOverlay({ pausedAt, onResume, onFinish }) {
+	const [elapsed, setElapsed] = (0,__vite_ssr_import_0__.useState)(() => Math.max(0, Math.floor((Date.now() - (pausedAt || Date.now())) / 1e3)));
+	const isFa = (0,__vite_ssr_import_3__.baseLang)((0,__vite_ssr_import_3__.getLang)()) === "fa";
+	(0,__vite_ssr_import_0__.useEffect)(() => {
+		const tick = () => {
+			setElapsed(Math.max(0, Math.floor((Date.now() - (pausedAt || Date.now())) / 1e3)));
+		};
+		tick();
+		const timer = setInterval(tick, 1e3);
+		return () => clearInterval(timer);
+	}, [pausedAt]);
+	const mins = Math.floor(elapsed / 60);
+	const secs = elapsed % 60;
+	const timeFormatted = `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+	return /* @__PURE__ */ (0,__vite_ssr_import_4__.jsxDEV)("div", {
+		className: "fixed inset-0 z-[70] flex items-center justify-center overflow-y-auto p-4 bg-slate-950/75 backdrop-blur-sm",
+		role: "dialog",
+		"aria-modal": "true",
+		"aria-labelledby": "paused-workout-title",
+		children: /* @__PURE__ */ (0,__vite_ssr_import_4__.jsxDEV)("div", {
+			className: "my-auto w-full max-w-sm rounded-3xl bg-[var(--surface)] p-6 shadow-xl flex flex-col items-center text-center",
+			children: [
+				/* @__PURE__ */ (0,__vite_ssr_import_4__.jsxDEV)("h2", {
+					id: "paused-workout-title",
+					className: "text-xl font-bold mb-4",
+					children: isFa ? "تمرین متوقف شد" : (0,__vite_ssr_import_3__.t)("Workout Paused")
+				}, void 0, false, {
+					fileName: _jsxFileName,
+					lineNumber: 31,
+					columnNumber: 9
+				}, this),
+				/* @__PURE__ */ (0,__vite_ssr_import_4__.jsxDEV)("div", {
+					className: "w-full py-4 px-6 rounded-2xl bg-[var(--surface-2)] mb-4 flex flex-col items-center",
+					children: [/* @__PURE__ */ (0,__vite_ssr_import_4__.jsxDEV)("span", {
+						className: "text-xs font-semibold muted mb-1",
+						children: isFa ? "مدت زمان توقف" : "Paused Duration"
+					}, void 0, false, {
+						fileName: _jsxFileName,
+						lineNumber: 35,
+						columnNumber: 11
+					}, this), /* @__PURE__ */ (0,__vite_ssr_import_4__.jsxDEV)("span", {
+						className: "text-3xl font-bold tabular-nums",
+						dir: "ltr",
+						children: isFa ? (0,__vite_ssr_import_2__.toPersianDigits)(timeFormatted) : timeFormatted
+					}, void 0, false, {
+						fileName: _jsxFileName,
+						lineNumber: 38,
+						columnNumber: 11
+					}, this)]
+				}, void 0, true, {
+					fileName: _jsxFileName,
+					lineNumber: 34,
+					columnNumber: 9
+				}, this),
+				/* @__PURE__ */ (0,__vite_ssr_import_4__.jsxDEV)("button", {
+					type: "button",
+					autoFocus: true,
+					onClick: onResume,
+					className: "btn primary w-full min-h-11",
+					children: [/* @__PURE__ */ (0,__vite_ssr_import_4__.jsxDEV)((0,__vite_ssr_import_1__.default), {
+						name: "play",
+						style: { fontSize: 18 }
+					}, void 0, false, {
+						fileName: _jsxFileName,
+						lineNumber: 48,
+						columnNumber: 11
+					}, this), /* @__PURE__ */ (0,__vite_ssr_import_4__.jsxDEV)("span", { children: isFa ? "ادامه تمرین" : (0,__vite_ssr_import_3__.t)("Resume workout") }, void 0, false, {
+						fileName: _jsxFileName,
+						lineNumber: 49,
+						columnNumber: 11
+					}, this)]
+				}, void 0, true, {
+					fileName: _jsxFileName,
+					lineNumber: 42,
+					columnNumber: 9
+				}, this),
+				onFinish && /* @__PURE__ */ (0,__vite_ssr_import_4__.jsxDEV)("button", {
+					type: "button",
+					onClick: onFinish,
+					className: "btn ghost mt-2 min-h-11",
+					children: isFa ? "پایان تمرین" : (0,__vite_ssr_import_3__.t)("Finish workout")
+				}, void 0, false, {
+					fileName: _jsxFileName,
+					lineNumber: 53,
+					columnNumber: 11
+				}, this)
+			]
+		}, void 0, true, {
+			fileName: _jsxFileName,
+			lineNumber: 30,
+			columnNumber: 7
+		}, this)
+	}, void 0, false, {
+		fileName: _jsxFileName,
+		lineNumber: 24,
+		columnNumber: 5
+	}, this);
+}
+//# sourceMappingSource=vite-generated
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJtYXBwaW5ncyI6IkFBQUEsQ0FBQTtBQUFBO0FBQ0E7QUFDQTtBQUNBOzs7Ozs7OztBQUVlLFNBQVMsYUFBYSxFQUFFLFVBQVUsVUFBVSxZQUFZO0NBQ3JFLE1BQU0sQ0FBQyxTQUFTLGNBQWMseUNBQWUsS0FBSyxJQUFJLEdBQUcsS0FBSyxPQUFPLEtBQUssSUFBSSxLQUFLLFlBQVksS0FBSyxJQUFJLE1BQU0sR0FBSSxDQUFDLENBQUM7Q0FDcEgsTUFBTSxPQUFPLG1DQUFTLG1DQUFTLE1BQU07Q0FFckMsMENBQWdCO0VBQ2QsTUFBTSxhQUFhO0dBQ2pCLFdBQVcsS0FBSyxJQUFJLEdBQUcsS0FBSyxPQUFPLEtBQUssSUFBSSxLQUFLLFlBQVksS0FBSyxJQUFJLE1BQU0sR0FBSSxDQUFDLENBQUM7RUFDcEY7RUFDQSxLQUFLO0VBQ0wsTUFBTSxRQUFRLFlBQVksTUFBTSxHQUFJO0VBQ3BDLGFBQWEsY0FBYyxLQUFLO0NBQ2xDLEdBQUcsQ0FBQyxRQUFRLENBQUM7Q0FFYixNQUFNLE9BQU8sS0FBSyxNQUFNLFVBQVUsRUFBRTtDQUNwQyxNQUFNLE9BQU8sVUFBVTtDQUN2QixNQUFNLGdCQUFnQixHQUFHLE9BQU8sSUFBSSxDQUFDLENBQUMsU0FBUyxHQUFHLEdBQUcsRUFBRSxHQUFHLE9BQU8sSUFBSSxDQUFDLENBQUMsU0FBUyxHQUFHLEdBQUc7Q0FFdEYsT0FDRSxpREFBQyxPQUFEO0VBQ0UsV0FBVTtFQUNWLE1BQUs7RUFDTCxjQUFXO0VBQ1gsbUJBQWdCO1lBRWhCLGlEQUFDLE9BQUQ7R0FBSyxXQUFVO2FBQWY7SUFDRSxpREFBQyxNQUFEO0tBQUksSUFBRztLQUF1QixXQUFVO2VBQ3JDLE9BQU8sbUJBQW1CLDRCQUFFLGdCQUFnQjtJQUMzQzs7Ozs7SUFDSixpREFBQyxPQUFEO0tBQUssV0FBVTtlQUFmLENBQ0UsaURBQUMsUUFBRDtNQUFNLFdBQVU7Z0JBQ2IsT0FBTyxrQkFBa0I7S0FDdEI7Ozs7ZUFDTixpREFBQyxRQUFEO01BQU0sV0FBVTtNQUFrQyxLQUFJO2dCQUNuRCxPQUFPLDBDQUFnQixhQUFhLElBQUk7S0FDckM7Ozs7YUFDSDs7Ozs7O0lBQ0wsaURBQUMsVUFBRDtLQUNFLE1BQUs7S0FDTDtLQUNBLFNBQVM7S0FDVCxXQUFVO2VBSlosQ0FNRSxvREFBQyxnQ0FBRDtNQUFNLE1BQUs7TUFBTyxPQUFPLEVBQUUsVUFBVSxHQUFHO0tBQUk7Ozs7ZUFDNUMsaURBQUMsUUFBRCxZQUFPLE9BQU8sZ0JBQWdCLDRCQUFFLGdCQUFnQixFQUFROzs7O2FBQ2xEOzs7Ozs7SUFFUCxZQUNDLGlEQUFDLFVBQUQ7S0FDRSxNQUFLO0tBQ0wsU0FBUztLQUNULFdBQVU7ZUFFVCxPQUFPLGdCQUFnQiw0QkFBRSxnQkFBZ0I7SUFDcEM7Ozs7O0dBRVA7Ozs7OztDQUNGOzs7OztBQUVUIiwibmFtZXMiOltdLCJpZ25vcmVMaXN0IjpbXSwic291cmNlcyI6WyJQYXVzZU92ZXJsYXkuanN4Il0sInNvdXJjZXNDb250ZW50IjpbImltcG9ydCB7IHVzZUVmZmVjdCwgdXNlU3RhdGUgfSBmcm9tICdyZWFjdCdcbmltcG9ydCBJY29uIGZyb20gJ0BzaGFyZWQvdWkvSWNvbi5qc3gnXG5pbXBvcnQgeyB0b1BlcnNpYW5EaWdpdHMgfSBmcm9tICdAc2hhcmVkL2xpYi9pMThuL3BlcnNpYW4tZGF0ZS5qcydcbmltcG9ydCB7IGdldExhbmcsIGJhc2VMYW5nLCB0IH0gZnJvbSAnQHNoYXJlZC9saWIvaTE4bi9pMThuLmpzJ1xuXG5leHBvcnQgZGVmYXVsdCBmdW5jdGlvbiBQYXVzZU92ZXJsYXkoeyBwYXVzZWRBdCwgb25SZXN1bWUsIG9uRmluaXNoIH0pIHtcbiAgY29uc3QgW2VsYXBzZWQsIHNldEVsYXBzZWRdID0gdXNlU3RhdGUoKCkgPT4gTWF0aC5tYXgoMCwgTWF0aC5mbG9vcigoRGF0ZS5ub3coKSAtIChwYXVzZWRBdCB8fCBEYXRlLm5vdygpKSkgLyAxMDAwKSkpXG4gIGNvbnN0IGlzRmEgPSBiYXNlTGFuZyhnZXRMYW5nKCkpID09PSAnZmEnXG5cbiAgdXNlRWZmZWN0KCgpID0+IHtcbiAgICBjb25zdCB0aWNrID0gKCkgPT4ge1xuICAgICAgc2V0RWxhcHNlZChNYXRoLm1heCgwLCBNYXRoLmZsb29yKChEYXRlLm5vdygpIC0gKHBhdXNlZEF0IHx8IERhdGUubm93KCkpKSAvIDEwMDApKSlcbiAgICB9XG4gICAgdGljaygpXG4gICAgY29uc3QgdGltZXIgPSBzZXRJbnRlcnZhbCh0aWNrLCAxMDAwKVxuICAgIHJldHVybiAoKSA9PiBjbGVhckludGVydmFsKHRpbWVyKVxuICB9LCBbcGF1c2VkQXRdKVxuXG4gIGNvbnN0IG1pbnMgPSBNYXRoLmZsb29yKGVsYXBzZWQgLyA2MClcbiAgY29uc3Qgc2VjcyA9IGVsYXBzZWQgJSA2MFxuICBjb25zdCB0aW1lRm9ybWF0dGVkID0gYCR7U3RyaW5nKG1pbnMpLnBhZFN0YXJ0KDIsICcwJyl9OiR7U3RyaW5nKHNlY3MpLnBhZFN0YXJ0KDIsICcwJyl9YFxuXG4gIHJldHVybiAoXG4gICAgPGRpdlxuICAgICAgY2xhc3NOYW1lPVwiZml4ZWQgaW5zZXQtMCB6LVs3MF0gZmxleCBpdGVtcy1jZW50ZXIganVzdGlmeS1jZW50ZXIgb3ZlcmZsb3cteS1hdXRvIHAtNCBiZy1zbGF0ZS05NTAvNzUgYmFja2Ryb3AtYmx1ci1zbVwiXG4gICAgICByb2xlPVwiZGlhbG9nXCJcbiAgICAgIGFyaWEtbW9kYWw9XCJ0cnVlXCJcbiAgICAgIGFyaWEtbGFiZWxsZWRieT1cInBhdXNlZC13b3Jrb3V0LXRpdGxlXCJcbiAgICA+XG4gICAgICA8ZGl2IGNsYXNzTmFtZT1cIm15LWF1dG8gdy1mdWxsIG1heC13LXNtIHJvdW5kZWQtM3hsIGJnLVt2YXIoLS1zdXJmYWNlKV0gcC02IHNoYWRvdy14bCBmbGV4IGZsZXgtY29sIGl0ZW1zLWNlbnRlciB0ZXh0LWNlbnRlclwiPlxuICAgICAgICA8aDIgaWQ9XCJwYXVzZWQtd29ya291dC10aXRsZVwiIGNsYXNzTmFtZT1cInRleHQteGwgZm9udC1ib2xkIG1iLTRcIj5cbiAgICAgICAgICB7aXNGYSA/ICfYqtmF2LHbjNmGINmF2KrZiNmC2YEg2LTYrycgOiB0KCdXb3Jrb3V0IFBhdXNlZCcpfVxuICAgICAgICA8L2gyPlxuICAgICAgICA8ZGl2IGNsYXNzTmFtZT1cInctZnVsbCBweS00IHB4LTYgcm91bmRlZC0yeGwgYmctW3ZhcigtLXN1cmZhY2UtMildIG1iLTQgZmxleCBmbGV4LWNvbCBpdGVtcy1jZW50ZXJcIj5cbiAgICAgICAgICA8c3BhbiBjbGFzc05hbWU9XCJ0ZXh0LXhzIGZvbnQtc2VtaWJvbGQgbXV0ZWQgbWItMVwiPlxuICAgICAgICAgICAge2lzRmEgPyAn2YXYr9iqINiy2YXYp9mGINiq2YjZgtmBJyA6ICdQYXVzZWQgRHVyYXRpb24nfVxuICAgICAgICAgIDwvc3Bhbj5cbiAgICAgICAgICA8c3BhbiBjbGFzc05hbWU9XCJ0ZXh0LTN4bCBmb250LWJvbGQgdGFidWxhci1udW1zXCIgZGlyPVwibHRyXCI+XG4gICAgICAgICAgICB7aXNGYSA/IHRvUGVyc2lhbkRpZ2l0cyh0aW1lRm9ybWF0dGVkKSA6IHRpbWVGb3JtYXR0ZWR9XG4gICAgICAgICAgPC9zcGFuPlxuICAgICAgICA8L2Rpdj5cbiAgICAgICAgPGJ1dHRvblxuICAgICAgICAgIHR5cGU9XCJidXR0b25cIlxuICAgICAgICAgIGF1dG9Gb2N1c1xuICAgICAgICAgIG9uQ2xpY2s9e29uUmVzdW1lfVxuICAgICAgICAgIGNsYXNzTmFtZT1cImJ0biBwcmltYXJ5IHctZnVsbCBtaW4taC0xMVwiXG4gICAgICAgID5cbiAgICAgICAgICA8SWNvbiBuYW1lPVwicGxheVwiIHN0eWxlPXt7IGZvbnRTaXplOiAxOCB9fSAvPlxuICAgICAgICAgIDxzcGFuPntpc0ZhID8gJ9in2K/Yp9mF2Ycg2KrZhdix24zZhicgOiB0KCdSZXN1bWUgd29ya291dCcpfTwvc3Bhbj5cbiAgICAgICAgPC9idXR0b24+XG5cbiAgICAgICAge29uRmluaXNoICYmIChcbiAgICAgICAgICA8YnV0dG9uXG4gICAgICAgICAgICB0eXBlPVwiYnV0dG9uXCJcbiAgICAgICAgICAgIG9uQ2xpY2s9e29uRmluaXNofVxuICAgICAgICAgICAgY2xhc3NOYW1lPVwiYnRuIGdob3N0IG10LTIgbWluLWgtMTFcIlxuICAgICAgICAgID5cbiAgICAgICAgICAgIHtpc0ZhID8gJ9m+2KfbjNin2YYg2KrZhdix24zZhicgOiB0KCdGaW5pc2ggd29ya291dCcpfVxuICAgICAgICAgIDwvYnV0dG9uPlxuICAgICAgICApfVxuICAgICAgPC9kaXY+XG4gICAgPC9kaXY+XG4gIClcbn1cbiJdLCJmaWxlIjoiL3NyYy9kb21haW5zL3dvcmtvdXQvY29tcG9uZW50cy9hY3RpdmUvUGF1c2VPdmVybGF5LmpzeCJ9
+
+//# vitestCache=W3siZmlsZSI6IjEiLCJpZCI6IjEiLCJ1cmwiOiIyIiwiaW1wb3J0ZWRVcmxzIjoiMyIsIm1hcHBpbmdzIjpmYWxzZX0sIkQ6L2NvZGUvbmV3LXNwb3J0IDIvZnJvbnRlbmQvc3JjL2RvbWFpbnMvd29ya291dC9jb21wb25lbnRzL2FjdGl2ZS9QYXVzZU92ZXJsYXkuanN4IiwiL3NyYy9kb21haW5zL3dvcmtvdXQvY29tcG9uZW50cy9hY3RpdmUvUGF1c2VPdmVybGF5LmpzeCIsW11d

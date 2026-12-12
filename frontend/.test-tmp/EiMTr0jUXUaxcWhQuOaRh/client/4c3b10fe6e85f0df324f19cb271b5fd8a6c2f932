@@ -1,0 +1,163 @@
+__vite_ssr_exportName__("GYM_EQUIPMENT_LIST", () => { try { return GYM_EQUIPMENT_LIST } catch {} });
+__vite_ssr_exportName__("locationProfileName", () => { try { return locationProfileName } catch {} });
+__vite_ssr_exportName__("presetEquipmentForLocation", () => { try { return presetEquipmentForLocation } catch {} });
+__vite_ssr_exportName__("equipmentPriorityForLocation", () => { try { return equipmentPriorityForLocation } catch {} });
+__vite_ssr_exportName__("applyWorkoutLocationEquipment", () => { try { return applyWorkoutLocationEquipment } catch {} });
+// Pure location-to-equipment presets and catalog priority helpers (layer-safe for shared/ and domains/).
+const GYM_EQUIPMENT_LIST = [
+	"body weight",
+	"dumbbell",
+	"cable",
+	"barbell",
+	"ez barbell",
+	"olympic barbell",
+	"trap bar",
+	"kettlebell",
+	"landmine",
+	"leverage machine",
+	"smith machine",
+	"sled machine",
+	"assisted",
+	"band",
+	"resistance band",
+	"suspension trainer",
+	"weighted",
+	"weight plate",
+	"medicine ball",
+	"stability ball",
+	"bosu ball",
+	"sandbag",
+	"rope",
+	"roller",
+	"wheel roller",
+	"elliptical machine",
+	"stationary bike",
+	"skierg machine",
+	"stepmill machine",
+	"upper body ergometer",
+	"bench",
+	"pull-up bar"
+];
+const LOCATION_PROFILE_NAMES = {
+	commercial_gym: "باشگاه مجهز",
+	private_gym: "باشگاه خصوصی",
+	home_gym: "باشگاه خانگی",
+	home: "منزل (تجهیزات سبک)",
+	outdoor: "فضای باز و پارک"
+};
+function locationProfileName(location) {
+	return LOCATION_PROFILE_NAMES[location] || "تجهیزات من";
+};
+function presetEquipmentForLocation(location) {
+	if (location === "home_gym") {
+		return [
+			"body weight",
+			"dumbbell",
+			"barbell",
+			"ez barbell",
+			"kettlebell",
+			"band",
+			"resistance band",
+			"weight plate",
+			"wheel roller",
+			"bench",
+			"pull-up bar"
+		];
+	};
+	if (location === "home") {
+		return [
+			"body weight",
+			"band",
+			"resistance band",
+			"dumbbell",
+			"kettlebell",
+			"stability ball",
+			"wheel roller"
+		];
+	};
+	if (location === "outdoor") {
+		return [
+			"body weight",
+			"pull-up bar",
+			"band",
+			"resistance band",
+			"kettlebell",
+			"rope",
+			"tire"
+		];
+	};
+	return [...GYM_EQUIPMENT_LIST];
+};
+function equipmentPriorityForLocation(location) {
+	if (location === "commercial_gym" || location === "private_gym") {
+		return [
+			"leverage machine",
+			"cable",
+			"smith machine",
+			"machine",
+			"barbell",
+			"dumbbell"
+		];
+	};
+	if (location === "home_gym") {
+		return [
+			"dumbbell",
+			"barbell",
+			"kettlebell",
+			"body weight",
+			"band"
+		];
+	};
+	if (location === "home") {
+		return [
+			"body weight",
+			"band",
+			"resistance band",
+			"dumbbell",
+			"kettlebell"
+		];
+	};
+	if (location === "outdoor") {
+		return [
+			"body weight",
+			"pull-up bar",
+			"band",
+			"kettlebell"
+		];
+	};
+	return [
+		"leverage machine",
+		"dumbbell",
+		"cable"
+	];
+};
+function applyWorkoutLocationEquipment(s, location, customEquipment = null) {
+	if (!s) return;
+	const eqList = Array.isArray(customEquipment) && customEquipment.length > 0 ? [...new Set(customEquipment)] : presetEquipmentForLocation(location);
+	const targetId = s.activeEquipId || "loc_default";
+	const profiles = Array.isArray(s.equipProfiles) ? [...s.equipProfiles] : [];
+	const idx = profiles.findIndex((p) => p.id === targetId);
+	const nextProfile = {
+		id: targetId,
+		name: locationProfileName(location),
+		equipment: eqList,
+		accV: 1,
+		configured: true,
+		location: location || "commercial_gym"
+	};
+	if (idx >= 0) {
+		profiles[idx] = {
+			...profiles[idx],
+			...nextProfile
+		};
+	} else {
+		profiles.unshift(nextProfile);
+	};
+	s.equipProfiles = profiles;
+	s.activeEquipId = targetId;
+	s.equipFilterOn = true;
+}
+//# sourceMappingSource=vite-generated
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJtYXBwaW5ncyI6IkFBQUEsQ0FBQTs7Ozs7O0FBRU8sTUFBTSxxQkFBcUI7Q0FDaEM7Q0FDQTtDQUNBO0NBQ0E7Q0FDQTtDQUNBO0NBQ0E7Q0FDQTtDQUNBO0NBQ0E7Q0FDQTtDQUNBO0NBQ0E7Q0FDQTtDQUNBO0NBQ0E7Q0FDQTtDQUNBO0NBQ0E7Q0FDQTtDQUNBO0NBQ0E7Q0FDQTtDQUNBO0NBQ0E7Q0FDQTtDQUNBO0NBQ0E7Q0FDQTtDQUNBO0NBQ0E7Q0FDQTtBQUNGO0FBRUEsTUFBTSx5QkFBeUI7Q0FDN0IsZ0JBQWdCO0NBQ2hCLGFBQWE7Q0FDYixVQUFVO0NBQ1YsTUFBTTtDQUNOLFNBQVM7QUFDWDtBQUVPLFNBQVMsb0JBQW9CLFVBQVU7Q0FDNUMsT0FBTyx1QkFBdUIsYUFBYTtBQUM3QztBQUVPLFNBQVMsMkJBQTJCLFVBQVU7Q0FDbkQsSUFBSSxhQUFhLFlBQVk7RUFDM0IsT0FBTztHQUNMO0dBQ0E7R0FDQTtHQUNBO0dBQ0E7R0FDQTtHQUNBO0dBQ0E7R0FDQTtHQUNBO0dBQ0E7RUFDRjtDQUNGO0NBQ0EsSUFBSSxhQUFhLFFBQVE7RUFDdkIsT0FBTztHQUNMO0dBQ0E7R0FDQTtHQUNBO0dBQ0E7R0FDQTtHQUNBO0VBQ0Y7Q0FDRjtDQUNBLElBQUksYUFBYSxXQUFXO0VBQzFCLE9BQU87R0FDTDtHQUNBO0dBQ0E7R0FDQTtHQUNBO0dBQ0E7R0FDQTtFQUNGO0NBQ0Y7Q0FDQSxPQUFPLENBQUMsR0FBRyxrQkFBa0I7QUFDL0I7QUFFTyxTQUFTLDZCQUE2QixVQUFVO0NBQ3JELElBQUksYUFBYSxvQkFBb0IsYUFBYSxlQUFlO0VBQy9ELE9BQU87R0FBQztHQUFvQjtHQUFTO0dBQWlCO0dBQVc7R0FBVztFQUFVO0NBQ3hGO0NBQ0EsSUFBSSxhQUFhLFlBQVk7RUFDM0IsT0FBTztHQUFDO0dBQVk7R0FBVztHQUFjO0dBQWU7RUFBTTtDQUNwRTtDQUNBLElBQUksYUFBYSxRQUFRO0VBQ3ZCLE9BQU87R0FBQztHQUFlO0dBQVE7R0FBbUI7R0FBWTtFQUFZO0NBQzVFO0NBQ0EsSUFBSSxhQUFhLFdBQVc7RUFDMUIsT0FBTztHQUFDO0dBQWU7R0FBZTtHQUFRO0VBQVk7Q0FDNUQ7Q0FDQSxPQUFPO0VBQUM7RUFBb0I7RUFBWTtDQUFPO0FBQ2pEO0FBRU8sU0FBUyw4QkFBOEIsR0FBRyxVQUFVLGtCQUFrQixNQUFNO0NBQ2pGLElBQUksQ0FBQyxHQUFHO0NBQ1IsTUFBTSxTQUFTLE1BQU0sUUFBUSxlQUFlLEtBQUssZ0JBQWdCLFNBQVMsSUFDdEUsQ0FBQyxHQUFHLElBQUksSUFBSSxlQUFlLENBQUMsSUFDNUIsMkJBQTJCLFFBQVE7Q0FDdkMsTUFBTSxXQUFXLEVBQUUsaUJBQWlCO0NBQ3BDLE1BQU0sV0FBVyxNQUFNLFFBQVEsRUFBRSxhQUFhLElBQUksQ0FBQyxHQUFHLEVBQUUsYUFBYSxJQUFJLENBQUM7Q0FDMUUsTUFBTSxNQUFNLFNBQVMsV0FBVSxNQUFLLEVBQUUsT0FBTyxRQUFRO0NBQ3JELE1BQU0sY0FBYztFQUNsQixJQUFJO0VBQ0osTUFBTSxvQkFBb0IsUUFBUTtFQUNsQyxXQUFXO0VBQ1gsTUFBTTtFQUNOLFlBQVk7RUFDWixVQUFVLFlBQVk7Q0FDeEI7Q0FDQSxJQUFJLE9BQU8sR0FBRztFQUNaLFNBQVMsT0FBTztHQUFFLEdBQUcsU0FBUztHQUFNLEdBQUc7RUFBWTtDQUNyRCxPQUFPO0VBQ0wsU0FBUyxRQUFRLFdBQVc7Q0FDOUI7Q0FDQSxFQUFFLGdCQUFnQjtDQUNsQixFQUFFLGdCQUFnQjtDQUNsQixFQUFFLGdCQUFnQjtBQUNwQiIsIm5hbWVzIjpbXSwiaWdub3JlTGlzdCI6W10sInNvdXJjZXMiOlsibG9jYXRpb24tZXF1aXBtZW50LmpzIl0sInNvdXJjZXNDb250ZW50IjpbIi8vIFB1cmUgbG9jYXRpb24tdG8tZXF1aXBtZW50IHByZXNldHMgYW5kIGNhdGFsb2cgcHJpb3JpdHkgaGVscGVycyAobGF5ZXItc2FmZSBmb3Igc2hhcmVkLyBhbmQgZG9tYWlucy8pLlxuXG5leHBvcnQgY29uc3QgR1lNX0VRVUlQTUVOVF9MSVNUID0gW1xuICAnYm9keSB3ZWlnaHQnLFxuICAnZHVtYmJlbGwnLFxuICAnY2FibGUnLFxuICAnYmFyYmVsbCcsXG4gICdleiBiYXJiZWxsJyxcbiAgJ29seW1waWMgYmFyYmVsbCcsXG4gICd0cmFwIGJhcicsXG4gICdrZXR0bGViZWxsJyxcbiAgJ2xhbmRtaW5lJyxcbiAgJ2xldmVyYWdlIG1hY2hpbmUnLFxuICAnc21pdGggbWFjaGluZScsXG4gICdzbGVkIG1hY2hpbmUnLFxuICAnYXNzaXN0ZWQnLFxuICAnYmFuZCcsXG4gICdyZXNpc3RhbmNlIGJhbmQnLFxuICAnc3VzcGVuc2lvbiB0cmFpbmVyJyxcbiAgJ3dlaWdodGVkJyxcbiAgJ3dlaWdodCBwbGF0ZScsXG4gICdtZWRpY2luZSBiYWxsJyxcbiAgJ3N0YWJpbGl0eSBiYWxsJyxcbiAgJ2Jvc3UgYmFsbCcsXG4gICdzYW5kYmFnJyxcbiAgJ3JvcGUnLFxuICAncm9sbGVyJyxcbiAgJ3doZWVsIHJvbGxlcicsXG4gICdlbGxpcHRpY2FsIG1hY2hpbmUnLFxuICAnc3RhdGlvbmFyeSBiaWtlJyxcbiAgJ3NraWVyZyBtYWNoaW5lJyxcbiAgJ3N0ZXBtaWxsIG1hY2hpbmUnLFxuICAndXBwZXIgYm9keSBlcmdvbWV0ZXInLFxuICAnYmVuY2gnLFxuICAncHVsbC11cCBiYXInLFxuXVxuXG5jb25zdCBMT0NBVElPTl9QUk9GSUxFX05BTUVTID0ge1xuICBjb21tZXJjaWFsX2d5bTogJ9io2KfYtNqv2KfZhyDZhdis2YfYsicsXG4gIHByaXZhdGVfZ3ltOiAn2KjYp9i02q/Yp9mHINiu2LXZiNi124wnLFxuICBob21lX2d5bTogJ9io2KfYtNqv2KfZhyDYrtin2Ybar9uMJyxcbiAgaG9tZTogJ9mF2YbYstmEICjYqtis2YfbjNiy2KfYqiDYs9io2qkpJyxcbiAgb3V0ZG9vcjogJ9mB2LbYp9uMINio2KfYsiDZiCDZvtin2LHaqScsXG59XG5cbmV4cG9ydCBmdW5jdGlvbiBsb2NhdGlvblByb2ZpbGVOYW1lKGxvY2F0aW9uKSB7XG4gIHJldHVybiBMT0NBVElPTl9QUk9GSUxFX05BTUVTW2xvY2F0aW9uXSB8fCAn2KrYrNmH24zYstin2Kog2YXZhidcbn1cblxuZXhwb3J0IGZ1bmN0aW9uIHByZXNldEVxdWlwbWVudEZvckxvY2F0aW9uKGxvY2F0aW9uKSB7XG4gIGlmIChsb2NhdGlvbiA9PT0gJ2hvbWVfZ3ltJykge1xuICAgIHJldHVybiBbXG4gICAgICAnYm9keSB3ZWlnaHQnLFxuICAgICAgJ2R1bWJiZWxsJyxcbiAgICAgICdiYXJiZWxsJyxcbiAgICAgICdleiBiYXJiZWxsJyxcbiAgICAgICdrZXR0bGViZWxsJyxcbiAgICAgICdiYW5kJyxcbiAgICAgICdyZXNpc3RhbmNlIGJhbmQnLFxuICAgICAgJ3dlaWdodCBwbGF0ZScsXG4gICAgICAnd2hlZWwgcm9sbGVyJyxcbiAgICAgICdiZW5jaCcsXG4gICAgICAncHVsbC11cCBiYXInLFxuICAgIF1cbiAgfVxuICBpZiAobG9jYXRpb24gPT09ICdob21lJykge1xuICAgIHJldHVybiBbXG4gICAgICAnYm9keSB3ZWlnaHQnLFxuICAgICAgJ2JhbmQnLFxuICAgICAgJ3Jlc2lzdGFuY2UgYmFuZCcsXG4gICAgICAnZHVtYmJlbGwnLFxuICAgICAgJ2tldHRsZWJlbGwnLFxuICAgICAgJ3N0YWJpbGl0eSBiYWxsJyxcbiAgICAgICd3aGVlbCByb2xsZXInLFxuICAgIF1cbiAgfVxuICBpZiAobG9jYXRpb24gPT09ICdvdXRkb29yJykge1xuICAgIHJldHVybiBbXG4gICAgICAnYm9keSB3ZWlnaHQnLFxuICAgICAgJ3B1bGwtdXAgYmFyJyxcbiAgICAgICdiYW5kJyxcbiAgICAgICdyZXNpc3RhbmNlIGJhbmQnLFxuICAgICAgJ2tldHRsZWJlbGwnLFxuICAgICAgJ3JvcGUnLFxuICAgICAgJ3RpcmUnLFxuICAgIF1cbiAgfVxuICByZXR1cm4gWy4uLkdZTV9FUVVJUE1FTlRfTElTVF1cbn1cblxuZXhwb3J0IGZ1bmN0aW9uIGVxdWlwbWVudFByaW9yaXR5Rm9yTG9jYXRpb24obG9jYXRpb24pIHtcbiAgaWYgKGxvY2F0aW9uID09PSAnY29tbWVyY2lhbF9neW0nIHx8IGxvY2F0aW9uID09PSAncHJpdmF0ZV9neW0nKSB7XG4gICAgcmV0dXJuIFsnbGV2ZXJhZ2UgbWFjaGluZScsICdjYWJsZScsICdzbWl0aCBtYWNoaW5lJywgJ21hY2hpbmUnLCAnYmFyYmVsbCcsICdkdW1iYmVsbCddXG4gIH1cbiAgaWYgKGxvY2F0aW9uID09PSAnaG9tZV9neW0nKSB7XG4gICAgcmV0dXJuIFsnZHVtYmJlbGwnLCAnYmFyYmVsbCcsICdrZXR0bGViZWxsJywgJ2JvZHkgd2VpZ2h0JywgJ2JhbmQnXVxuICB9XG4gIGlmIChsb2NhdGlvbiA9PT0gJ2hvbWUnKSB7XG4gICAgcmV0dXJuIFsnYm9keSB3ZWlnaHQnLCAnYmFuZCcsICdyZXNpc3RhbmNlIGJhbmQnLCAnZHVtYmJlbGwnLCAna2V0dGxlYmVsbCddXG4gIH1cbiAgaWYgKGxvY2F0aW9uID09PSAnb3V0ZG9vcicpIHtcbiAgICByZXR1cm4gWydib2R5IHdlaWdodCcsICdwdWxsLXVwIGJhcicsICdiYW5kJywgJ2tldHRsZWJlbGwnXVxuICB9XG4gIHJldHVybiBbJ2xldmVyYWdlIG1hY2hpbmUnLCAnZHVtYmJlbGwnLCAnY2FibGUnXVxufVxuXG5leHBvcnQgZnVuY3Rpb24gYXBwbHlXb3Jrb3V0TG9jYXRpb25FcXVpcG1lbnQocywgbG9jYXRpb24sIGN1c3RvbUVxdWlwbWVudCA9IG51bGwpIHtcbiAgaWYgKCFzKSByZXR1cm5cbiAgY29uc3QgZXFMaXN0ID0gQXJyYXkuaXNBcnJheShjdXN0b21FcXVpcG1lbnQpICYmIGN1c3RvbUVxdWlwbWVudC5sZW5ndGggPiAwXG4gICAgPyBbLi4ubmV3IFNldChjdXN0b21FcXVpcG1lbnQpXVxuICAgIDogcHJlc2V0RXF1aXBtZW50Rm9yTG9jYXRpb24obG9jYXRpb24pXG4gIGNvbnN0IHRhcmdldElkID0gcy5hY3RpdmVFcXVpcElkIHx8ICdsb2NfZGVmYXVsdCdcbiAgY29uc3QgcHJvZmlsZXMgPSBBcnJheS5pc0FycmF5KHMuZXF1aXBQcm9maWxlcykgPyBbLi4ucy5lcXVpcFByb2ZpbGVzXSA6IFtdXG4gIGNvbnN0IGlkeCA9IHByb2ZpbGVzLmZpbmRJbmRleChwID0+IHAuaWQgPT09IHRhcmdldElkKVxuICBjb25zdCBuZXh0UHJvZmlsZSA9IHtcbiAgICBpZDogdGFyZ2V0SWQsXG4gICAgbmFtZTogbG9jYXRpb25Qcm9maWxlTmFtZShsb2NhdGlvbiksXG4gICAgZXF1aXBtZW50OiBlcUxpc3QsXG4gICAgYWNjVjogMSxcbiAgICBjb25maWd1cmVkOiB0cnVlLFxuICAgIGxvY2F0aW9uOiBsb2NhdGlvbiB8fCAnY29tbWVyY2lhbF9neW0nLFxuICB9XG4gIGlmIChpZHggPj0gMCkge1xuICAgIHByb2ZpbGVzW2lkeF0gPSB7IC4uLnByb2ZpbGVzW2lkeF0sIC4uLm5leHRQcm9maWxlIH1cbiAgfSBlbHNlIHtcbiAgICBwcm9maWxlcy51bnNoaWZ0KG5leHRQcm9maWxlKVxuICB9XG4gIHMuZXF1aXBQcm9maWxlcyA9IHByb2ZpbGVzXG4gIHMuYWN0aXZlRXF1aXBJZCA9IHRhcmdldElkXG4gIHMuZXF1aXBGaWx0ZXJPbiA9IHRydWVcbn1cbiJdLCJmaWxlIjoiL3NyYy9zaGFyZWQvbGliL3Byb2ZpbGUvbG9jYXRpb24tZXF1aXBtZW50LmpzIn0=
+
+//# vitestCache=W3siZmlsZSI6IjEiLCJpZCI6IjEiLCJ1cmwiOiIyIiwiaW1wb3J0ZWRVcmxzIjoiMyIsIm1hcHBpbmdzIjpmYWxzZX0sIkQ6L2NvZGUvbmV3LXNwb3J0IDIvZnJvbnRlbmQvc3JjL3NoYXJlZC9saWIvcHJvZmlsZS9sb2NhdGlvbi1lcXVpcG1lbnQuanMiLCIvc3JjL3NoYXJlZC9saWIvcHJvZmlsZS9sb2NhdGlvbi1lcXVpcG1lbnQuanMiLFtdXQ==

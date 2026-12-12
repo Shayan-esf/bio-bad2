@@ -1,0 +1,68 @@
+__vite_ssr_exportName__("default", () => { try { return SubPageHeader } catch {} });
+const __vite_ssr_import_0__ = await __vite_ssr_import__("/src/shared/ui/Icon.jsx", {"importedNames":["default"]});
+const __vite_ssr_import_1__ = await __vite_ssr_import__("/node_modules/react/jsx-dev-runtime.js", {"importedNames":["jsxDEV"]});
+
+var _jsxFileName = "D:/code/new-sport 2/frontend/src/shared/ui/SubPageHeader.jsx";
+
+/**
+* The one-row header above a sub-page: the page title at the reading edge (right in Persian), the
+* back control at the far side. Both always share a row — a long title is cut with an ellipsis
+* rather than pushed under the button.
+*
+* The back control is the header's icon button (.iconbtn's plate, radius, size, border and press
+* state) — the same plate as Settings' own back button. It is named by the word it shows
+* ("Settings", "Workout"), so a voice command for the visible word reaches it; on a phone that
+* word is screen-reader text and only the chevron shows.
+*
+* @param {object} props
+* @param {React.ReactNode} props.title - Page title
+* @param {React.ReactNode} props.backLabel - Where the back button goes; also its accessible name
+* @param {() => void} props.onBack
+* @param {React.ReactNode} [props.actions] - Optional buttons between the title and the back control
+* @param {string} [props.className] - Extra classes for the row
+*/
+function SubPageHeader({ title, backLabel, onBack, actions, className = "" }) {
+	return /* @__PURE__ */ (0,__vite_ssr_import_1__.jsxDEV)("div", {
+		className: `sp-nav${className ? " " + className : ""}`,
+		children: [
+			/* @__PURE__ */ (0,__vite_ssr_import_1__.jsxDEV)("h1", {
+				className: "sp-title",
+				children: title
+			}, void 0, false, {
+				fileName: _jsxFileName,
+				lineNumber: 23,
+				columnNumber: 7
+			}, this),
+			actions,
+			/* @__PURE__ */ (0,__vite_ssr_import_1__.jsxDEV)("button", {
+				type: "button",
+				onClick: onBack,
+				className: "iconbtn sp-back gap-1 px-0 active:scale-95 min-[641px]:w-auto min-[641px]:px-3",
+				children: [/* @__PURE__ */ (0,__vite_ssr_import_1__.jsxDEV)((0,__vite_ssr_import_0__.default), { name: "chevronLeft" }, void 0, false, {
+					fileName: _jsxFileName,
+					lineNumber: 30,
+					columnNumber: 9
+				}, this), /* @__PURE__ */ (0,__vite_ssr_import_1__.jsxDEV)("span", {
+					className: "truncate text-[15px] font-semibold max-[640px]:sr-only",
+					children: backLabel
+				}, void 0, false, {
+					fileName: _jsxFileName,
+					lineNumber: 30,
+					columnNumber: 36
+				}, this)]
+			}, void 0, true, {
+				fileName: _jsxFileName,
+				lineNumber: 25,
+				columnNumber: 7
+			}, this)
+		]
+	}, void 0, true, {
+		fileName: _jsxFileName,
+		lineNumber: 22,
+		columnNumber: 5
+	}, this);
+}
+//# sourceMappingSource=vite-generated
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJtYXBwaW5ncyI6IkFBQUEsQ0FBQTtBQUFBOzs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7O0FBbUJlLFNBQVMsY0FBYyxFQUFFLE9BQU8sV0FBVyxRQUFRLFNBQVMsWUFBWSxNQUFNO0NBQzNGLE9BQ0UsaURBQUMsT0FBRDtFQUFLLFdBQVcsU0FBUyxZQUFZLE1BQU0sWUFBWTtZQUF2RDtHQUNFLGlEQUFDLE1BQUQ7SUFBSSxXQUFVO2NBQVk7R0FBVTs7Ozs7R0FDbkM7R0FDRCxpREFBQyxVQUFEO0lBQ0UsTUFBSztJQUNMLFNBQVM7SUFDVCxXQUFVO2NBSFosQ0FLRSxvREFBQyxnQ0FBRCxFQUFNLE1BQUssY0FBZTs7OztjQUFDLGlEQUFDLFFBQUQ7S0FBTSxXQUFVO2VBQTBEO0lBQWdCOzs7O1lBQy9HOzs7Ozs7RUFDTDs7Ozs7O0FBRVQiLCJuYW1lcyI6W10sImlnbm9yZUxpc3QiOltdLCJzb3VyY2VzIjpbIlN1YlBhZ2VIZWFkZXIuanN4Il0sInNvdXJjZXNDb250ZW50IjpbImltcG9ydCBJY29uIGZyb20gJy4vSWNvbi5qc3gnXG5cbi8qKlxuICogVGhlIG9uZS1yb3cgaGVhZGVyIGFib3ZlIGEgc3ViLXBhZ2U6IHRoZSBwYWdlIHRpdGxlIGF0IHRoZSByZWFkaW5nIGVkZ2UgKHJpZ2h0IGluIFBlcnNpYW4pLCB0aGVcbiAqIGJhY2sgY29udHJvbCBhdCB0aGUgZmFyIHNpZGUuIEJvdGggYWx3YXlzIHNoYXJlIGEgcm93IOKAlCBhIGxvbmcgdGl0bGUgaXMgY3V0IHdpdGggYW4gZWxsaXBzaXNcbiAqIHJhdGhlciB0aGFuIHB1c2hlZCB1bmRlciB0aGUgYnV0dG9uLlxuICpcbiAqIFRoZSBiYWNrIGNvbnRyb2wgaXMgdGhlIGhlYWRlcidzIGljb24gYnV0dG9uICguaWNvbmJ0bidzIHBsYXRlLCByYWRpdXMsIHNpemUsIGJvcmRlciBhbmQgcHJlc3NcbiAqIHN0YXRlKSDigJQgdGhlIHNhbWUgcGxhdGUgYXMgU2V0dGluZ3MnIG93biBiYWNrIGJ1dHRvbi4gSXQgaXMgbmFtZWQgYnkgdGhlIHdvcmQgaXQgc2hvd3NcbiAqIChcIlNldHRpbmdzXCIsIFwiV29ya291dFwiKSwgc28gYSB2b2ljZSBjb21tYW5kIGZvciB0aGUgdmlzaWJsZSB3b3JkIHJlYWNoZXMgaXQ7IG9uIGEgcGhvbmUgdGhhdFxuICogd29yZCBpcyBzY3JlZW4tcmVhZGVyIHRleHQgYW5kIG9ubHkgdGhlIGNoZXZyb24gc2hvd3MuXG4gKlxuICogQHBhcmFtIHtvYmplY3R9IHByb3BzXG4gKiBAcGFyYW0ge1JlYWN0LlJlYWN0Tm9kZX0gcHJvcHMudGl0bGUgLSBQYWdlIHRpdGxlXG4gKiBAcGFyYW0ge1JlYWN0LlJlYWN0Tm9kZX0gcHJvcHMuYmFja0xhYmVsIC0gV2hlcmUgdGhlIGJhY2sgYnV0dG9uIGdvZXM7IGFsc28gaXRzIGFjY2Vzc2libGUgbmFtZVxuICogQHBhcmFtIHsoKSA9PiB2b2lkfSBwcm9wcy5vbkJhY2tcbiAqIEBwYXJhbSB7UmVhY3QuUmVhY3ROb2RlfSBbcHJvcHMuYWN0aW9uc10gLSBPcHRpb25hbCBidXR0b25zIGJldHdlZW4gdGhlIHRpdGxlIGFuZCB0aGUgYmFjayBjb250cm9sXG4gKiBAcGFyYW0ge3N0cmluZ30gW3Byb3BzLmNsYXNzTmFtZV0gLSBFeHRyYSBjbGFzc2VzIGZvciB0aGUgcm93XG4gKi9cbmV4cG9ydCBkZWZhdWx0IGZ1bmN0aW9uIFN1YlBhZ2VIZWFkZXIoeyB0aXRsZSwgYmFja0xhYmVsLCBvbkJhY2ssIGFjdGlvbnMsIGNsYXNzTmFtZSA9ICcnIH0pIHtcbiAgcmV0dXJuIChcbiAgICA8ZGl2IGNsYXNzTmFtZT17YHNwLW5hdiR7Y2xhc3NOYW1lID8gJyAnICsgY2xhc3NOYW1lIDogJyd9YH0+XG4gICAgICA8aDEgY2xhc3NOYW1lPVwic3AtdGl0bGVcIj57dGl0bGV9PC9oMT5cbiAgICAgIHthY3Rpb25zfVxuICAgICAgPGJ1dHRvblxuICAgICAgICB0eXBlPVwiYnV0dG9uXCJcbiAgICAgICAgb25DbGljaz17b25CYWNrfVxuICAgICAgICBjbGFzc05hbWU9XCJpY29uYnRuIHNwLWJhY2sgZ2FwLTEgcHgtMCBhY3RpdmU6c2NhbGUtOTUgbWluLVs2NDFweF06dy1hdXRvIG1pbi1bNjQxcHhdOnB4LTNcIlxuICAgICAgPlxuICAgICAgICA8SWNvbiBuYW1lPVwiY2hldnJvbkxlZnRcIiAvPjxzcGFuIGNsYXNzTmFtZT1cInRydW5jYXRlIHRleHQtWzE1cHhdIGZvbnQtc2VtaWJvbGQgbWF4LVs2NDBweF06c3Itb25seVwiPntiYWNrTGFiZWx9PC9zcGFuPlxuICAgICAgPC9idXR0b24+XG4gICAgPC9kaXY+XG4gIClcbn1cbiJdLCJmaWxlIjoiL3NyYy9zaGFyZWQvdWkvU3ViUGFnZUhlYWRlci5qc3gifQ==
+
+//# vitestCache=W3siZmlsZSI6IjEiLCJpZCI6IjEiLCJ1cmwiOiIyIiwiaW1wb3J0ZWRVcmxzIjoiMyIsIm1hcHBpbmdzIjpmYWxzZX0sIkQ6L2NvZGUvbmV3LXNwb3J0IDIvZnJvbnRlbmQvc3JjL3NoYXJlZC91aS9TdWJQYWdlSGVhZGVyLmpzeCIsIi9zcmMvc2hhcmVkL3VpL1N1YlBhZ2VIZWFkZXIuanN4IixbXV0=

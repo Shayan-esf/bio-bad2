@@ -5,7 +5,8 @@ services:
   api:
     image: opengym-api:latest
     build:
-      context: ./api
+      context: .
+      dockerfile: api/Dockerfile
       target: ${API_TARGET:-default}
     restart: unless-stopped
     env_file: .env

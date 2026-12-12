@@ -1,0 +1,137 @@
+__vite_ssr_exportName__("DEFAULT_GLYPH", () => { try { return DEFAULT_GLYPH } catch {} });
+__vite_ssr_exportName__("GLYPH_GROUPS", () => { try { return GLYPH_GROUPS } catch {} });
+__vite_ssr_exportName__("GLYPHS", () => { try { return GLYPHS } catch {} });
+__vite_ssr_exportName__("OLD_PICKER_GLYPHS", () => { try { return OLD_PICKER_GLYPHS } catch {} });
+__vite_ssr_exportName__("KNOWN_GLYPHS", () => { try { return KNOWN_GLYPHS } catch {} });
+__vite_ssr_exportName__("glyphOf", () => { try { return glyphOf } catch {} });
+const __vite_ssr_import_0__ = await __vite_ssr_import__("/src/shared/ui/Icon.jsx", {"importedNames":["ICON_NAMES"]});
+// Routine glyphs.
+//
+// Routines used to store a literal emoji in `r.emoji` ('💪', '🦵', …). The
+// redesign stores an icon key instead, but the field keeps its name so existing
+// synced state stays readable by both builds — no migration, no lost routines.
+//
+// glyphOf() accepts either form: a known icon key passes through, a legacy emoji
+// is mapped, and anything unrecognised falls back to the default.
+
+const DEFAULT_GLYPH = "figureStrength";
+// The picker offers glyphs that describe a TRAINING DAY — the split, the kit, or
+// the kind of session. The first version offered trophy/medal/crown/flag/star,
+// which say how a workout went, not what it is; nobody names a routine "crown".
+// Grouped, because 20 loose icons is a wall — you scan the group first.
+const GLYPH_GROUPS = [
+	{
+		key: "Strength",
+		items: [
+			"figureStrength",
+			"arm",
+			"abs",
+			"legs",
+			"pullup"
+		]
+	},
+	{
+		key: "Equipment",
+		items: [
+			"dumbbell",
+			"barbell",
+			"kettlebell",
+			"plate",
+			"machine"
+		]
+	},
+	{
+		key: "Cardio",
+		items: [
+			"figureRun",
+			"bike",
+			"swim",
+			"boxing",
+			"timer"
+		]
+	},
+	{
+		key: "Recovery",
+		items: [
+			"stretch",
+			"moon",
+			"heart",
+			"flame",
+			"bolt"
+		]
+	}
+];
+const GLYPHS = GLYPH_GROUPS.flatMap((g) => g.items);
+// Legacy emoji → icon key, so routines created before the redesign keep a
+// sensible glyph instead of all collapsing onto the default.
+const LEGACY = {
+	"💪": "arm",
+	"🦾": "arm",
+	"🫸": "figureStrength",
+	"🫷": "pullup",
+	"🏋️": "dumbbell",
+	"🏋": "dumbbell",
+	"🏋️‍♀️": "dumbbell",
+	"🦵": "legs",
+	"🍑": "legs",
+	"🔥": "flame",
+	"⚡": "bolt",
+	"💥": "bolt",
+	"🧨": "bolt",
+	"😤": "flame",
+	"🏃": "figureRun",
+	"🏃‍♀️": "figureRun",
+	"🚴": "bike",
+	"🏊": "swim",
+	"🤸": "stretch",
+	"🧘": "stretch",
+	"🧘‍♀️": "stretch",
+	"🥊": "boxing",
+	"🧗": "pullup",
+	"⛰️": "figureRun",
+	"🏔️": "figureRun",
+	"🚀": "bolt",
+	"🎯": "target",
+	"🏆": "trophy",
+	"🥇": "medal",
+	"⭐": "star",
+	"🌟": "star",
+	"👑": "crown",
+	"🛡️": "shield",
+	"⚔️": "shield",
+	"❤️‍🔥": "heart",
+	"🦍": "kettlebell",
+	"🐂": "barbell",
+	"🐻": "kettlebell",
+	"🦁": "boxing",
+	"🐺": "figureRun",
+	"🦈": "swim",
+	"🤖": "machine"
+};
+// Every icon key a routine can hold: what the picker offers, what the first picker offered, and
+// what an old emoji maps onto. The Coach keeps exactly these when a plan comes back
+// (api/modules/coach/core/glyphs.js; coach-parity.test.js holds the two lists together).
+const OLD_PICKER_GLYPHS = [
+	"trophy",
+	"medal",
+	"crown",
+	"flag",
+	"star"
+];
+const KNOWN_GLYPHS = [...new Set([
+	...GLYPHS,
+	...OLD_PICKER_GLYPHS,
+	...Object.values(LEGACY)
+])];
+function glyphOf(v) {
+	if (!v) return DEFAULT_GLYPH;
+	if (__vite_ssr_import_0__.ICON_NAMES.includes(v)) return v;
+	if (LEGACY[v]) return LEGACY[v];
+	// strip variation selectors / ZWJ sequences and retry the base emoji
+	const base = [...v].filter((c) => c !== "️" && c !== "‍")[0];
+	return LEGACY[base] || DEFAULT_GLYPH;
+}
+//# sourceMappingSource=vite-generated
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJtYXBwaW5ncyI6IkFBQUEsQ0FBQTs7Ozs7O0FBU0E7Ozs7Ozs7Ozs7QUFFTyxNQUFNLGdCQUFnQjs7Ozs7QUFNdEIsTUFBTSxlQUFlO0NBQzFCO0VBQUUsS0FBSztFQUFhLE9BQU87R0FBQztHQUFrQjtHQUFPO0dBQU87R0FBUTtFQUFRO0NBQUU7Q0FDOUU7RUFBRSxLQUFLO0VBQWEsT0FBTztHQUFDO0dBQVk7R0FBVztHQUFjO0dBQVM7RUFBUztDQUFFO0NBQ3JGO0VBQUUsS0FBSztFQUFhLE9BQU87R0FBQztHQUFhO0dBQVE7R0FBUTtHQUFVO0VBQU87Q0FBRTtDQUM1RTtFQUFFLEtBQUs7RUFBYSxPQUFPO0dBQUM7R0FBVztHQUFRO0dBQVM7R0FBUztFQUFNO0NBQUU7QUFDM0U7QUFDTyxNQUFNLFNBQVMsYUFBYSxTQUFRLE1BQUssRUFBRSxLQUFLOzs7QUFJdkQsTUFBTSxTQUFTO0NBQ2IsTUFBTTtDQUFPLE1BQU07Q0FBTyxNQUFNO0NBQWtCLE1BQU07Q0FDeEQsT0FBTztDQUFZLE1BQU07Q0FBWSxVQUFVO0NBQy9DLE1BQU07Q0FBUSxNQUFNO0NBQ3BCLE1BQU07Q0FBUyxLQUFLO0NBQVEsTUFBTTtDQUFRLE1BQU07Q0FBUSxNQUFNO0NBQzlELE1BQU07Q0FBYSxTQUFTO0NBQWEsTUFBTTtDQUFRLE1BQU07Q0FDN0QsTUFBTTtDQUFXLE1BQU07Q0FBVyxTQUFTO0NBQzNDLE1BQU07Q0FBVSxNQUFNO0NBQVUsTUFBTTtDQUFhLE9BQU87Q0FBYSxNQUFNO0NBQzdFLE1BQU07Q0FBVSxNQUFNO0NBQVUsTUFBTTtDQUFTLEtBQUs7Q0FBUSxNQUFNO0NBQ2xFLE1BQU07Q0FBUyxPQUFPO0NBQVUsTUFBTTtDQUFVLFNBQVM7Q0FDekQsTUFBTTtDQUFjLE1BQU07Q0FBVyxNQUFNO0NBQWMsTUFBTTtDQUMvRCxNQUFNO0NBQWEsTUFBTTtDQUFRLE1BQU07QUFDekM7Ozs7QUFLTyxNQUFNLG9CQUFvQjtDQUFDO0NBQVU7Q0FBUztDQUFTO0NBQVE7QUFBTTtBQUNyRSxNQUFNLGVBQWUsQ0FBQyxHQUFHLElBQUksSUFBSTtDQUFDLEdBQUc7Q0FBUSxHQUFHO0NBQW1CLEdBQUcsT0FBTyxPQUFPLE1BQU07QUFBQyxDQUFDLENBQUM7QUFFN0YsU0FBUyxRQUFRLEdBQUc7Q0FDekIsSUFBSSxDQUFDLEdBQUcsT0FBTztDQUNmLElBQUksaUNBQVcsU0FBUyxDQUFDLEdBQUcsT0FBTztDQUNuQyxJQUFJLE9BQU8sSUFBSSxPQUFPLE9BQU87O0NBRTdCLE1BQU0sT0FBTyxDQUFDLEdBQUcsQ0FBQyxDQUFDLENBQUMsUUFBTyxNQUFLLE1BQU0sT0FBTyxNQUFNLEdBQUcsQ0FBQyxDQUFDO0NBQ3hELE9BQU8sT0FBTyxTQUFTO0FBQ3pCIiwibmFtZXMiOltdLCJpZ25vcmVMaXN0IjpbXSwic291cmNlcyI6WyJnbHlwaHMuanMiXSwic291cmNlc0NvbnRlbnQiOlsiLy8gUm91dGluZSBnbHlwaHMuXHJcbi8vXHJcbi8vIFJvdXRpbmVzIHVzZWQgdG8gc3RvcmUgYSBsaXRlcmFsIGVtb2ppIGluIGByLmVtb2ppYCAoJ/CfkqonLCAn8J+mtScsIOKApikuIFRoZVxyXG4vLyByZWRlc2lnbiBzdG9yZXMgYW4gaWNvbiBrZXkgaW5zdGVhZCwgYnV0IHRoZSBmaWVsZCBrZWVwcyBpdHMgbmFtZSBzbyBleGlzdGluZ1xyXG4vLyBzeW5jZWQgc3RhdGUgc3RheXMgcmVhZGFibGUgYnkgYm90aCBidWlsZHMg4oCUIG5vIG1pZ3JhdGlvbiwgbm8gbG9zdCByb3V0aW5lcy5cclxuLy9cclxuLy8gZ2x5cGhPZigpIGFjY2VwdHMgZWl0aGVyIGZvcm06IGEga25vd24gaWNvbiBrZXkgcGFzc2VzIHRocm91Z2gsIGEgbGVnYWN5IGVtb2ppXHJcbi8vIGlzIG1hcHBlZCwgYW5kIGFueXRoaW5nIHVucmVjb2duaXNlZCBmYWxscyBiYWNrIHRvIHRoZSBkZWZhdWx0LlxyXG5cclxuaW1wb3J0IHsgSUNPTl9OQU1FUyB9IGZyb20gJ0BzaGFyZWQvdWkvSWNvbi5qc3gnXHJcblxyXG5leHBvcnQgY29uc3QgREVGQVVMVF9HTFlQSCA9ICdmaWd1cmVTdHJlbmd0aCdcclxuXHJcbi8vIFRoZSBwaWNrZXIgb2ZmZXJzIGdseXBocyB0aGF0IGRlc2NyaWJlIGEgVFJBSU5JTkcgREFZIOKAlCB0aGUgc3BsaXQsIHRoZSBraXQsIG9yXHJcbi8vIHRoZSBraW5kIG9mIHNlc3Npb24uIFRoZSBmaXJzdCB2ZXJzaW9uIG9mZmVyZWQgdHJvcGh5L21lZGFsL2Nyb3duL2ZsYWcvc3RhcixcclxuLy8gd2hpY2ggc2F5IGhvdyBhIHdvcmtvdXQgd2VudCwgbm90IHdoYXQgaXQgaXM7IG5vYm9keSBuYW1lcyBhIHJvdXRpbmUgXCJjcm93blwiLlxyXG4vLyBHcm91cGVkLCBiZWNhdXNlIDIwIGxvb3NlIGljb25zIGlzIGEgd2FsbCDigJQgeW91IHNjYW4gdGhlIGdyb3VwIGZpcnN0LlxyXG5leHBvcnQgY29uc3QgR0xZUEhfR1JPVVBTID0gW1xyXG4gIHsga2V5OiAnU3RyZW5ndGgnLCAgaXRlbXM6IFsnZmlndXJlU3RyZW5ndGgnLCAnYXJtJywgJ2FicycsICdsZWdzJywgJ3B1bGx1cCddIH0sXHJcbiAgeyBrZXk6ICdFcXVpcG1lbnQnLCBpdGVtczogWydkdW1iYmVsbCcsICdiYXJiZWxsJywgJ2tldHRsZWJlbGwnLCAncGxhdGUnLCAnbWFjaGluZSddIH0sXHJcbiAgeyBrZXk6ICdDYXJkaW8nLCAgICBpdGVtczogWydmaWd1cmVSdW4nLCAnYmlrZScsICdzd2ltJywgJ2JveGluZycsICd0aW1lciddIH0sXHJcbiAgeyBrZXk6ICdSZWNvdmVyeScsICBpdGVtczogWydzdHJldGNoJywgJ21vb24nLCAnaGVhcnQnLCAnZmxhbWUnLCAnYm9sdCddIH0sXHJcbl1cclxuZXhwb3J0IGNvbnN0IEdMWVBIUyA9IEdMWVBIX0dST1VQUy5mbGF0TWFwKGcgPT4gZy5pdGVtcylcclxuXHJcbi8vIExlZ2FjeSBlbW9qaSDihpIgaWNvbiBrZXksIHNvIHJvdXRpbmVzIGNyZWF0ZWQgYmVmb3JlIHRoZSByZWRlc2lnbiBrZWVwIGFcclxuLy8gc2Vuc2libGUgZ2x5cGggaW5zdGVhZCBvZiBhbGwgY29sbGFwc2luZyBvbnRvIHRoZSBkZWZhdWx0LlxyXG5jb25zdCBMRUdBQ1kgPSB7XHJcbiAgJ/CfkqonOiAnYXJtJywgJ/Cfpr4nOiAnYXJtJywgJ/Cfq7gnOiAnZmlndXJlU3RyZW5ndGgnLCAn8J+rtyc6ICdwdWxsdXAnLFxyXG4gICfwn4+L77iPJzogJ2R1bWJiZWxsJywgJ/Cfj4snOiAnZHVtYmJlbGwnLCAn8J+Pi++4j+KAjeKZgO+4jyc6ICdkdW1iYmVsbCcsXHJcbiAgJ/CfprUnOiAnbGVncycsICfwn42RJzogJ2xlZ3MnLFxyXG4gICfwn5SlJzogJ2ZsYW1lJywgJ+KaoSc6ICdib2x0JywgJ/CfkqUnOiAnYm9sdCcsICfwn6eoJzogJ2JvbHQnLCAn8J+YpCc6ICdmbGFtZScsXHJcbiAgJ/Cfj4MnOiAnZmlndXJlUnVuJywgJ/Cfj4PigI3imYDvuI8nOiAnZmlndXJlUnVuJywgJ/CfmrQnOiAnYmlrZScsICfwn4+KJzogJ3N3aW0nLFxyXG4gICfwn6S4JzogJ3N0cmV0Y2gnLCAn8J+nmCc6ICdzdHJldGNoJywgJ/Cfp5jigI3imYDvuI8nOiAnc3RyZXRjaCcsXHJcbiAgJ/CfpYonOiAnYm94aW5nJywgJ/Cfp5cnOiAncHVsbHVwJywgJ+KbsO+4jyc6ICdmaWd1cmVSdW4nLCAn8J+PlO+4jyc6ICdmaWd1cmVSdW4nLCAn8J+agCc6ICdib2x0JyxcclxuICAn8J+Oryc6ICd0YXJnZXQnLCAn8J+Phic6ICd0cm9waHknLCAn8J+lhyc6ICdtZWRhbCcsICfirZAnOiAnc3RhcicsICfwn4yfJzogJ3N0YXInLFxyXG4gICfwn5GRJzogJ2Nyb3duJywgJ/Cfm6HvuI8nOiAnc2hpZWxkJywgJ+KalO+4jyc6ICdzaGllbGQnLCAn4p2k77iP4oCN8J+UpSc6ICdoZWFydCcsXHJcbiAgJ/Cfpo0nOiAna2V0dGxlYmVsbCcsICfwn5CCJzogJ2JhcmJlbGwnLCAn8J+Quyc6ICdrZXR0bGViZWxsJywgJ/CfpoEnOiAnYm94aW5nJyxcclxuICAn8J+Quic6ICdmaWd1cmVSdW4nLCAn8J+miCc6ICdzd2ltJywgJ/CfpJYnOiAnbWFjaGluZScsXHJcbn1cclxuXHJcbi8vIEV2ZXJ5IGljb24ga2V5IGEgcm91dGluZSBjYW4gaG9sZDogd2hhdCB0aGUgcGlja2VyIG9mZmVycywgd2hhdCB0aGUgZmlyc3QgcGlja2VyIG9mZmVyZWQsIGFuZFxyXG4vLyB3aGF0IGFuIG9sZCBlbW9qaSBtYXBzIG9udG8uIFRoZSBDb2FjaCBrZWVwcyBleGFjdGx5IHRoZXNlIHdoZW4gYSBwbGFuIGNvbWVzIGJhY2tcclxuLy8gKGFwaS9tb2R1bGVzL2NvYWNoL2NvcmUvZ2x5cGhzLmpzOyBjb2FjaC1wYXJpdHkudGVzdC5qcyBob2xkcyB0aGUgdHdvIGxpc3RzIHRvZ2V0aGVyKS5cclxuZXhwb3J0IGNvbnN0IE9MRF9QSUNLRVJfR0xZUEhTID0gWyd0cm9waHknLCAnbWVkYWwnLCAnY3Jvd24nLCAnZmxhZycsICdzdGFyJ11cclxuZXhwb3J0IGNvbnN0IEtOT1dOX0dMWVBIUyA9IFsuLi5uZXcgU2V0KFsuLi5HTFlQSFMsIC4uLk9MRF9QSUNLRVJfR0xZUEhTLCAuLi5PYmplY3QudmFsdWVzKExFR0FDWSldKV1cclxuXHJcbmV4cG9ydCBmdW5jdGlvbiBnbHlwaE9mKHYpIHtcclxuICBpZiAoIXYpIHJldHVybiBERUZBVUxUX0dMWVBIXHJcbiAgaWYgKElDT05fTkFNRVMuaW5jbHVkZXModikpIHJldHVybiB2XHJcbiAgaWYgKExFR0FDWVt2XSkgcmV0dXJuIExFR0FDWVt2XVxyXG4gIC8vIHN0cmlwIHZhcmlhdGlvbiBzZWxlY3RvcnMgLyBaV0ogc2VxdWVuY2VzIGFuZCByZXRyeSB0aGUgYmFzZSBlbW9qaVxyXG4gIGNvbnN0IGJhc2UgPSBbLi4udl0uZmlsdGVyKGMgPT4gYyAhPT0gJ++4jycgJiYgYyAhPT0gJ+KAjScpWzBdXHJcbiAgcmV0dXJuIExFR0FDWVtiYXNlXSB8fCBERUZBVUxUX0dMWVBIXHJcbn1cclxuIl0sImZpbGUiOiIvc3JjL2FwcC9saWIvZ2x5cGhzLmpzIn0=
+
+//# vitestCache=W3siZmlsZSI6IjEiLCJpZCI6IjEiLCJ1cmwiOiIyIiwiaW1wb3J0ZWRVcmxzIjoiMyIsIm1hcHBpbmdzIjpmYWxzZX0sIkQ6L2NvZGUvbmV3LXNwb3J0IDIvZnJvbnRlbmQvc3JjL2FwcC9saWIvZ2x5cGhzLmpzIiwiL3NyYy9hcHAvbGliL2dseXBocy5qcyIsW11d

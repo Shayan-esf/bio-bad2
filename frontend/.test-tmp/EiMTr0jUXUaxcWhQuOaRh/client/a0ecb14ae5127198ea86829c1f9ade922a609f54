@@ -1,0 +1,42 @@
+__vite_ssr_exportName__("default", () => { try { return OxygenTrendChartCard } catch {} });
+const __vite_ssr_import_0__ = await __vite_ssr_import__("/src/domains/health/features/oxygen-details/OxygenTodayCard.jsx", {"importedNames":["default"]});
+const __vite_ssr_import_1__ = await __vite_ssr_import__("/src/domains/health/features/oxygen-details/OxygenVariationCard.jsx", {"importedNames":["default"]});
+const __vite_ssr_import_2__ = await __vite_ssr_import__("/node_modules/react/jsx-dev-runtime.js", {"importedNames":["jsxDEV"]});
+
+
+var _jsxFileName = "D:/code/new-sport 2/frontend/src/domains/health/features/oxygen-details/OxygenTrendChartCard.jsx";
+
+/**
+* Composite wrapper presenting both the 24-hour timeline card (OxygenTodayCard)
+* and the multi-period trend card (OxygenVariationCard), matching Flutter's stack.
+*/
+function OxygenTrendChartCard({ dailySeries = [], currentSpo2 = 96, lastCalculatedTime = "۱۲:۴۵", hasData = true }) {
+	return /* @__PURE__ */ (0,__vite_ssr_import_2__.jsxDEV)("div", {
+		className: "space-y-4",
+		children: [/* @__PURE__ */ (0,__vite_ssr_import_2__.jsxDEV)((0,__vite_ssr_import_0__.default), {
+			dailySeries,
+			currentSpo2,
+			lastCalculatedTime,
+			hasData
+		}, void 0, false, {
+			fileName: _jsxFileName,
+			lineNumber: 16,
+			columnNumber: 7
+		}, this), /* @__PURE__ */ (0,__vite_ssr_import_2__.jsxDEV)((0,__vite_ssr_import_1__.default), {
+			lastCalculatedTime,
+			hasData
+		}, void 0, false, {
+			fileName: _jsxFileName,
+			lineNumber: 22,
+			columnNumber: 7
+		}, this)]
+	}, void 0, true, {
+		fileName: _jsxFileName,
+		lineNumber: 15,
+		columnNumber: 5
+	}, this);
+}
+//# sourceMappingSource=vite-generated
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJtYXBwaW5ncyI6IkFBQUEsQ0FBQTtBQUFBO0FBQ0E7Ozs7Ozs7Ozs7QUFNZSxTQUFTLHFCQUFxQixFQUMzQyxjQUFjLENBQUMsR0FDZixjQUFjLElBQ2QscUJBQXFCLFNBQ3JCLFVBQVUsUUFDVDtDQUNELE9BQ0UsaURBQUMsT0FBRDtFQUFLLFdBQVU7WUFBZixDQUNFLG9EQUFDLGdDQUFEO0dBQ2U7R0FDQTtHQUNPO0dBQ1g7RUFDVjs7OztZQUNELG9EQUFDLGdDQUFEO0dBQ3NCO0dBQ1g7RUFDVjs7OztVQUNFOzs7Ozs7QUFFVCIsIm5hbWVzIjpbXSwiaWdub3JlTGlzdCI6W10sInNvdXJjZXMiOlsiT3h5Z2VuVHJlbmRDaGFydENhcmQuanN4Il0sInNvdXJjZXNDb250ZW50IjpbImltcG9ydCBPeHlnZW5Ub2RheUNhcmQgZnJvbSAnLi9PeHlnZW5Ub2RheUNhcmQuanN4J1xuaW1wb3J0IE94eWdlblZhcmlhdGlvbkNhcmQgZnJvbSAnLi9PeHlnZW5WYXJpYXRpb25DYXJkLmpzeCdcblxuLyoqXG4gKiBDb21wb3NpdGUgd3JhcHBlciBwcmVzZW50aW5nIGJvdGggdGhlIDI0LWhvdXIgdGltZWxpbmUgY2FyZCAoT3h5Z2VuVG9kYXlDYXJkKVxuICogYW5kIHRoZSBtdWx0aS1wZXJpb2QgdHJlbmQgY2FyZCAoT3h5Z2VuVmFyaWF0aW9uQ2FyZCksIG1hdGNoaW5nIEZsdXR0ZXIncyBzdGFjay5cbiAqL1xuZXhwb3J0IGRlZmF1bHQgZnVuY3Rpb24gT3h5Z2VuVHJlbmRDaGFydENhcmQoe1xuICBkYWlseVNlcmllcyA9IFtdLFxuICBjdXJyZW50U3BvMiA9IDk2LFxuICBsYXN0Q2FsY3VsYXRlZFRpbWUgPSAn27HbsjrbtNu1JyxcbiAgaGFzRGF0YSA9IHRydWUsXG59KSB7XG4gIHJldHVybiAoXG4gICAgPGRpdiBjbGFzc05hbWU9XCJzcGFjZS15LTRcIj5cbiAgICAgIDxPeHlnZW5Ub2RheUNhcmRcbiAgICAgICAgZGFpbHlTZXJpZXM9e2RhaWx5U2VyaWVzfVxuICAgICAgICBjdXJyZW50U3BvMj17Y3VycmVudFNwbzJ9XG4gICAgICAgIGxhc3RDYWxjdWxhdGVkVGltZT17bGFzdENhbGN1bGF0ZWRUaW1lfVxuICAgICAgICBoYXNEYXRhPXtoYXNEYXRhfVxuICAgICAgLz5cbiAgICAgIDxPeHlnZW5WYXJpYXRpb25DYXJkXG4gICAgICAgIGxhc3RDYWxjdWxhdGVkVGltZT17bGFzdENhbGN1bGF0ZWRUaW1lfVxuICAgICAgICBoYXNEYXRhPXtoYXNEYXRhfVxuICAgICAgLz5cbiAgICA8L2Rpdj5cbiAgKVxufVxuIl0sImZpbGUiOiIvc3JjL2RvbWFpbnMvaGVhbHRoL2ZlYXR1cmVzL294eWdlbi1kZXRhaWxzL094eWdlblRyZW5kQ2hhcnRDYXJkLmpzeCJ9
+
+//# vitestCache=W3siZmlsZSI6IjEiLCJpZCI6IjEiLCJ1cmwiOiIyIiwiaW1wb3J0ZWRVcmxzIjoiMyIsIm1hcHBpbmdzIjpmYWxzZX0sIkQ6L2NvZGUvbmV3LXNwb3J0IDIvZnJvbnRlbmQvc3JjL2RvbWFpbnMvaGVhbHRoL2ZlYXR1cmVzL294eWdlbi1kZXRhaWxzL094eWdlblRyZW5kQ2hhcnRDYXJkLmpzeCIsIi9zcmMvZG9tYWlucy9oZWFsdGgvZmVhdHVyZXMvb3h5Z2VuLWRldGFpbHMvT3h5Z2VuVHJlbmRDaGFydENhcmQuanN4IixbXV0=

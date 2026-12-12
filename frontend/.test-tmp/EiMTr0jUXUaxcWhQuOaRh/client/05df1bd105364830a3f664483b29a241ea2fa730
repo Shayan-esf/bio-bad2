@@ -1,0 +1,64 @@
+__vite_ssr_exportName__("nativeFetch", () => { try { return nativeFetch } catch {} });
+// A fetch for the phone that does not go through the WebView.
+//
+// The Coach's HTTP adapters take an injectable `fetch`. In the native app the WebView's origin
+// is capacitor://localhost, and a provider that has no CORS story for that origin would refuse
+// the preflight before a single byte of the request went out. CapacitorHttp.request() makes
+// the call from native code instead, where CORS does not exist.
+//
+// Deliberately an explicit shim rather than the `plugins.CapacitorHttp.enabled` switch: that
+// flag replaces window.fetch for the whole app, which would silently reroute every api() call
+// a paired phone makes to its own server as well. Only the Coach's provider calls go this way.
+//
+// Only the subset the adapters use is implemented: method, headers, a JSON body, an abort
+// signal, and a response with ok/status/text()/json().
+async function nativeFetch(url, init = {}) {
+	let cap = null;
+	try {
+		cap = await __vite_ssr_dynamic_import__("/node_modules/@capacitor/core/dist/index.cjs.js");
+	} catch {};
+	if (!cap || !cap.Capacitor || !cap.Capacitor.isNativePlatform()) return fetch(url, init);
+	const headers = { ...init.headers || {} };
+	let data = init.body;
+	if (typeof data === "string") {
+		try {
+			data = JSON.parse(data);
+		} catch {}
+	};
+	const readTimeout = 40 * 6e4;
+	// Capacitor iOS maps connectTimeout to URLRequest.timeoutInterval and ignores readTimeout
+	// whenever both are present. Give that single timer the full transport budget; Android keeps
+	// the two phases separate and can still fail a dead connection quickly.
+	const connectTimeout = cap.Capacitor.getPlatform() === "ios" ? readTimeout : 3e4;
+	const request = cap.CapacitorHttp.request({
+		url,
+		method: init.method || "GET",
+		headers,
+		data,
+		// The read timeout is not the job timeout: that is the AbortSignal's job (see abortOf),
+		// and coach-local.js derives it from the provider. This only has to be longer than any
+		// job may legitimately run, so a local model on a laptop is never cut off by the transport.
+		responseType: "text",
+		connectTimeout,
+		readTimeout
+	});
+	const res = init.signal ? await Promise.race([request, abortOf(init.signal)]) : await request;
+	const text = typeof res.data === "string" ? res.data : res.data == null ? "" : JSON.stringify(res.data);
+	return {
+		ok: res.status >= 200 && res.status < 300,
+		status: res.status,
+		text: async () => text,
+		json: async () => JSON.parse(text)
+	};
+};
+function abortOf(signal) {
+	return new Promise((_, reject) => {
+		const err = () => reject(Object.assign(new Error("aborted"), { name: "AbortError" }));
+		if (signal.aborted) return err();
+		signal.addEventListener("abort", err, { once: true });
+	});
+}
+//# sourceMappingSource=vite-generated
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJtYXBwaW5ncyI6IkFBQUEsQ0FBQTs7Ozs7Ozs7Ozs7Ozs7QUFhTyxlQUFlLFlBQVksS0FBSyxPQUFPLENBQUMsR0FBRztDQUNoRCxJQUFJLE1BQU07Q0FDVixJQUFJO0VBQUUsTUFBTSxNQUFNLDRCQUFPO0NBQW1CLFFBQVEsQ0FBOEI7Q0FDbEYsSUFBSSxDQUFDLE9BQU8sQ0FBQyxJQUFJLGFBQWEsQ0FBQyxJQUFJLFVBQVUsaUJBQWlCLEdBQUcsT0FBTyxNQUFNLEtBQUssSUFBSTtDQUV2RixNQUFNLFVBQVUsRUFBRSxHQUFJLEtBQUssV0FBVyxDQUFDLEVBQUc7Q0FDMUMsSUFBSSxPQUFPLEtBQUs7Q0FDaEIsSUFBSSxPQUFPLFNBQVMsVUFBVTtFQUFFLElBQUk7R0FBRSxPQUFPLEtBQUssTUFBTSxJQUFJO0VBQUUsUUFBUSxDQUFtQjtDQUFFO0NBRTNGLE1BQU0sY0FBYyxLQUFLOzs7O0NBSXpCLE1BQU0saUJBQWlCLElBQUksVUFBVSxZQUFZLE1BQU0sUUFBUSxjQUFjO0NBQzdFLE1BQU0sVUFBVSxJQUFJLGNBQWMsUUFBUTtFQUN4QztFQUFLLFFBQVEsS0FBSyxVQUFVO0VBQU87RUFBUzs7OztFQUk1QyxjQUFjO0VBQVE7RUFBZ0I7Q0FDeEMsQ0FBQztDQUNELE1BQU0sTUFBTSxLQUFLLFNBQVMsTUFBTSxRQUFRLEtBQUssQ0FBQyxTQUFTLFFBQVEsS0FBSyxNQUFNLENBQUMsQ0FBQyxJQUFJLE1BQU07Q0FDdEYsTUFBTSxPQUFPLE9BQU8sSUFBSSxTQUFTLFdBQVcsSUFBSSxPQUFPLElBQUksUUFBUSxPQUFPLEtBQUssS0FBSyxVQUFVLElBQUksSUFBSTtDQUN0RyxPQUFPO0VBQ0wsSUFBSSxJQUFJLFVBQVUsT0FBTyxJQUFJLFNBQVM7RUFDdEMsUUFBUSxJQUFJO0VBQ1osTUFBTSxZQUFZO0VBQ2xCLE1BQU0sWUFBWSxLQUFLLE1BQU0sSUFBSTtDQUNuQztBQUNGO0FBRUEsU0FBUyxRQUFRLFFBQVE7Q0FDdkIsT0FBTyxJQUFJLFNBQVMsR0FBRyxXQUFXO0VBQ2hDLE1BQU0sWUFBWSxPQUFPLE9BQU8sT0FBTyxJQUFJLE1BQU0sU0FBUyxHQUFHLEVBQUUsTUFBTSxhQUFhLENBQUMsQ0FBQztFQUNwRixJQUFJLE9BQU8sU0FBUyxPQUFPLElBQUk7RUFDL0IsT0FBTyxpQkFBaUIsU0FBUyxLQUFLLEVBQUUsTUFBTSxLQUFLLENBQUM7Q0FDdEQsQ0FBQztBQUNIIiwibmFtZXMiOltdLCJpZ25vcmVMaXN0IjpbXSwic291cmNlcyI6WyJjYXBhY2l0b3ItZmV0Y2guanMiXSwic291cmNlc0NvbnRlbnQiOlsiLy8gQSBmZXRjaCBmb3IgdGhlIHBob25lIHRoYXQgZG9lcyBub3QgZ28gdGhyb3VnaCB0aGUgV2ViVmlldy5cclxuLy9cclxuLy8gVGhlIENvYWNoJ3MgSFRUUCBhZGFwdGVycyB0YWtlIGFuIGluamVjdGFibGUgYGZldGNoYC4gSW4gdGhlIG5hdGl2ZSBhcHAgdGhlIFdlYlZpZXcncyBvcmlnaW5cclxuLy8gaXMgY2FwYWNpdG9yOi8vbG9jYWxob3N0LCBhbmQgYSBwcm92aWRlciB0aGF0IGhhcyBubyBDT1JTIHN0b3J5IGZvciB0aGF0IG9yaWdpbiB3b3VsZCByZWZ1c2VcclxuLy8gdGhlIHByZWZsaWdodCBiZWZvcmUgYSBzaW5nbGUgYnl0ZSBvZiB0aGUgcmVxdWVzdCB3ZW50IG91dC4gQ2FwYWNpdG9ySHR0cC5yZXF1ZXN0KCkgbWFrZXNcclxuLy8gdGhlIGNhbGwgZnJvbSBuYXRpdmUgY29kZSBpbnN0ZWFkLCB3aGVyZSBDT1JTIGRvZXMgbm90IGV4aXN0LlxyXG4vL1xyXG4vLyBEZWxpYmVyYXRlbHkgYW4gZXhwbGljaXQgc2hpbSByYXRoZXIgdGhhbiB0aGUgYHBsdWdpbnMuQ2FwYWNpdG9ySHR0cC5lbmFibGVkYCBzd2l0Y2g6IHRoYXRcclxuLy8gZmxhZyByZXBsYWNlcyB3aW5kb3cuZmV0Y2ggZm9yIHRoZSB3aG9sZSBhcHAsIHdoaWNoIHdvdWxkIHNpbGVudGx5IHJlcm91dGUgZXZlcnkgYXBpKCkgY2FsbFxyXG4vLyBhIHBhaXJlZCBwaG9uZSBtYWtlcyB0byBpdHMgb3duIHNlcnZlciBhcyB3ZWxsLiBPbmx5IHRoZSBDb2FjaCdzIHByb3ZpZGVyIGNhbGxzIGdvIHRoaXMgd2F5LlxyXG4vL1xyXG4vLyBPbmx5IHRoZSBzdWJzZXQgdGhlIGFkYXB0ZXJzIHVzZSBpcyBpbXBsZW1lbnRlZDogbWV0aG9kLCBoZWFkZXJzLCBhIEpTT04gYm9keSwgYW4gYWJvcnRcclxuLy8gc2lnbmFsLCBhbmQgYSByZXNwb25zZSB3aXRoIG9rL3N0YXR1cy90ZXh0KCkvanNvbigpLlxyXG5leHBvcnQgYXN5bmMgZnVuY3Rpb24gbmF0aXZlRmV0Y2godXJsLCBpbml0ID0ge30pIHtcclxuICBsZXQgY2FwID0gbnVsbFxyXG4gIHRyeSB7IGNhcCA9IGF3YWl0IGltcG9ydCgnQGNhcGFjaXRvci9jb3JlJykgfSBjYXRjaCB7IC8qIG5vdCBhIENhcGFjaXRvciBidWlsZCAqLyB9XHJcbiAgaWYgKCFjYXAgfHwgIWNhcC5DYXBhY2l0b3IgfHwgIWNhcC5DYXBhY2l0b3IuaXNOYXRpdmVQbGF0Zm9ybSgpKSByZXR1cm4gZmV0Y2godXJsLCBpbml0KVxyXG5cclxuICBjb25zdCBoZWFkZXJzID0geyAuLi4oaW5pdC5oZWFkZXJzIHx8IHt9KSB9XHJcbiAgbGV0IGRhdGEgPSBpbml0LmJvZHlcclxuICBpZiAodHlwZW9mIGRhdGEgPT09ICdzdHJpbmcnKSB7IHRyeSB7IGRhdGEgPSBKU09OLnBhcnNlKGRhdGEpIH0gY2F0Y2ggeyAvKiBzZW5kIGFzLWlzICovIH0gfVxyXG5cclxuICBjb25zdCByZWFkVGltZW91dCA9IDQwICogNjAwMDBcclxuICAvLyBDYXBhY2l0b3IgaU9TIG1hcHMgY29ubmVjdFRpbWVvdXQgdG8gVVJMUmVxdWVzdC50aW1lb3V0SW50ZXJ2YWwgYW5kIGlnbm9yZXMgcmVhZFRpbWVvdXRcclxuICAvLyB3aGVuZXZlciBib3RoIGFyZSBwcmVzZW50LiBHaXZlIHRoYXQgc2luZ2xlIHRpbWVyIHRoZSBmdWxsIHRyYW5zcG9ydCBidWRnZXQ7IEFuZHJvaWQga2VlcHNcclxuICAvLyB0aGUgdHdvIHBoYXNlcyBzZXBhcmF0ZSBhbmQgY2FuIHN0aWxsIGZhaWwgYSBkZWFkIGNvbm5lY3Rpb24gcXVpY2tseS5cclxuICBjb25zdCBjb25uZWN0VGltZW91dCA9IGNhcC5DYXBhY2l0b3IuZ2V0UGxhdGZvcm0oKSA9PT0gJ2lvcycgPyByZWFkVGltZW91dCA6IDMwMDAwXHJcbiAgY29uc3QgcmVxdWVzdCA9IGNhcC5DYXBhY2l0b3JIdHRwLnJlcXVlc3Qoe1xyXG4gICAgdXJsLCBtZXRob2Q6IGluaXQubWV0aG9kIHx8ICdHRVQnLCBoZWFkZXJzLCBkYXRhLFxyXG4gICAgLy8gVGhlIHJlYWQgdGltZW91dCBpcyBub3QgdGhlIGpvYiB0aW1lb3V0OiB0aGF0IGlzIHRoZSBBYm9ydFNpZ25hbCdzIGpvYiAoc2VlIGFib3J0T2YpLFxyXG4gICAgLy8gYW5kIGNvYWNoLWxvY2FsLmpzIGRlcml2ZXMgaXQgZnJvbSB0aGUgcHJvdmlkZXIuIFRoaXMgb25seSBoYXMgdG8gYmUgbG9uZ2VyIHRoYW4gYW55XHJcbiAgICAvLyBqb2IgbWF5IGxlZ2l0aW1hdGVseSBydW4sIHNvIGEgbG9jYWwgbW9kZWwgb24gYSBsYXB0b3AgaXMgbmV2ZXIgY3V0IG9mZiBieSB0aGUgdHJhbnNwb3J0LlxyXG4gICAgcmVzcG9uc2VUeXBlOiAndGV4dCcsIGNvbm5lY3RUaW1lb3V0LCByZWFkVGltZW91dFxyXG4gIH0pXHJcbiAgY29uc3QgcmVzID0gaW5pdC5zaWduYWwgPyBhd2FpdCBQcm9taXNlLnJhY2UoW3JlcXVlc3QsIGFib3J0T2YoaW5pdC5zaWduYWwpXSkgOiBhd2FpdCByZXF1ZXN0XHJcbiAgY29uc3QgdGV4dCA9IHR5cGVvZiByZXMuZGF0YSA9PT0gJ3N0cmluZycgPyByZXMuZGF0YSA6IHJlcy5kYXRhID09IG51bGwgPyAnJyA6IEpTT04uc3RyaW5naWZ5KHJlcy5kYXRhKVxyXG4gIHJldHVybiB7XHJcbiAgICBvazogcmVzLnN0YXR1cyA+PSAyMDAgJiYgcmVzLnN0YXR1cyA8IDMwMCxcclxuICAgIHN0YXR1czogcmVzLnN0YXR1cyxcclxuICAgIHRleHQ6IGFzeW5jICgpID0+IHRleHQsXHJcbiAgICBqc29uOiBhc3luYyAoKSA9PiBKU09OLnBhcnNlKHRleHQpXHJcbiAgfVxyXG59XHJcblxyXG5mdW5jdGlvbiBhYm9ydE9mKHNpZ25hbCkge1xyXG4gIHJldHVybiBuZXcgUHJvbWlzZSgoXywgcmVqZWN0KSA9PiB7XHJcbiAgICBjb25zdCBlcnIgPSAoKSA9PiByZWplY3QoT2JqZWN0LmFzc2lnbihuZXcgRXJyb3IoJ2Fib3J0ZWQnKSwgeyBuYW1lOiAnQWJvcnRFcnJvcicgfSkpXHJcbiAgICBpZiAoc2lnbmFsLmFib3J0ZWQpIHJldHVybiBlcnIoKVxyXG4gICAgc2lnbmFsLmFkZEV2ZW50TGlzdGVuZXIoJ2Fib3J0JywgZXJyLCB7IG9uY2U6IHRydWUgfSlcclxuICB9KVxyXG59XHJcbiJdLCJmaWxlIjoiL3NyYy9zaGFyZWQvYXBpL2NhcGFjaXRvci1mZXRjaC5qcyJ9
+
+//# vitestCache=W3siZmlsZSI6IjEiLCJpZCI6IjEiLCJ1cmwiOiIyIiwiaW1wb3J0ZWRVcmxzIjoiMyIsIm1hcHBpbmdzIjpmYWxzZX0sIkQ6L2NvZGUvbmV3LXNwb3J0IDIvZnJvbnRlbmQvc3JjL3NoYXJlZC9hcGkvY2FwYWNpdG9yLWZldGNoLmpzIiwiL3NyYy9zaGFyZWQvYXBpL2NhcGFjaXRvci1mZXRjaC5qcyIsW11d

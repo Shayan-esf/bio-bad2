@@ -21,14 +21,14 @@ const officialBanners = {
   gym_glutes_legs_beginner_30: 'gym-legs',
   gym_upper_lower_intermediate_30: 'upper-lower',
   gym_ppl_intermediate_30: 'ppl',
-  gym_strength_foundations_30: 'strength',
+  gym_strength_foundations_30: 'strength-pink',
   gym_shred_fatburn_intermediate_30: 'shred',
   gym_vtaper_shoulders_back_30: 'vtaper',
 }
 
 function withOfficialBanners(challenges) {
   return challenges.map(challenge => officialBanners[challenge.id]
-    ? { ...challenge, image: `/img/challenge-banners/${officialBanners[challenge.id]}.png` }
+    ? { ...challenge, image: `/img/challenge-banners/${officialBanners[challenge.id]}.webp` }
     : challenge)
 }
 

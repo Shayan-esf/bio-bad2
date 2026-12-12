@@ -1,0 +1,36 @@
+__vite_ssr_exportName__("Media", () => { try { return __vite_ssr_import_0__.default } catch {} });
+__vite_ssr_exportName__("Thumb", () => { try { return __vite_ssr_import_0__.Thumb } catch {} });
+__vite_ssr_exportName__("autoplayMuted", () => { try { return __vite_ssr_import_0__.autoplayMuted } catch {} });
+__vite_ssr_exportName__("CustomMedia", () => { try { return __vite_ssr_import_1__.default } catch {} });
+__vite_ssr_exportName__("CustomThumb", () => { try { return __vite_ssr_import_1__.CustomThumb } catch {} });
+__vite_ssr_exportName__("MediaView", () => { try { return __vite_ssr_import_1__.MediaView } catch {} });
+__vite_ssr_exportName__("LinkCard", () => { try { return __vite_ssr_import_1__.LinkCard } catch {} });
+__vite_ssr_exportName__("useMediaUrl", () => { try { return __vite_ssr_import_1__.useMediaUrl } catch {} });
+__vite_ssr_exportName__("openExternal", () => { try { return __vite_ssr_import_1__.openExternal } catch {} });
+__vite_ssr_exportName__("CustomMediaField", () => { try { return __vite_ssr_import_2__.default } catch {} });
+__vite_ssr_exportName__("useMediaPicker", () => { try { return __vite_ssr_import_2__.useMediaPicker } catch {} });
+__vite_ssr_exportName__("mediaErrorText", () => { try { return __vite_ssr_import_2__.mediaErrorText } catch {} });
+__vite_ssr_exportName__("WorkoutMediaSection", () => { try { return __vite_ssr_import_3__.default } catch {} });
+__vite_ssr_exportName__("workoutMediaCount", () => { try { return __vite_ssr_import_3__.workoutMediaCount } catch {} });
+__vite_ssr_exportName__("serverTakesWorkoutMedia", () => { try { return __vite_ssr_import_3__.serverTakesWorkoutMedia } catch {} });
+__vite_ssr_exportName__("openWorkoutMediaViewer", () => { try { return __vite_ssr_import_3__.openWorkoutMediaViewer } catch {} });
+__vite_ssr_exportName__("WorkoutMediaViewer", () => { try { return __vite_ssr_import_3__.WorkoutMediaViewer } catch {} });
+__vite_ssr_exportName__("WorkoutThumb", () => { try { return __vite_ssr_import_4__.default } catch {} });
+__vite_ssr_exportName__("hasWorkoutMedia", () => { try { return __vite_ssr_import_4__.hasWorkoutMedia } catch {} });
+const __vite_ssr_import_0__ = await __vite_ssr_import__("/src/domains/media/components/Media.jsx", {"importedNames":["default","Thumb","autoplayMuted"]});
+const __vite_ssr_import_1__ = await __vite_ssr_import__("/src/domains/media/components/CustomMedia.jsx", {"importedNames":["default","CustomThumb","MediaView","LinkCard","useMediaUrl","openExternal"]});
+const __vite_ssr_import_2__ = await __vite_ssr_import__("/src/domains/media/components/CustomMediaField.jsx", {"importedNames":["default","useMediaPicker","mediaErrorText"]});
+const __vite_ssr_import_3__ = await __vite_ssr_import__("/src/domains/media/components/WorkoutMedia.jsx", {"importedNames":["default","workoutMediaCount","serverTakesWorkoutMedia","openWorkoutMediaViewer","WorkoutMediaViewer"]});
+const __vite_ssr_import_4__ = await __vite_ssr_import__("/src/domains/media/components/WorkoutThumb.jsx", {"importedNames":["default","hasWorkoutMedia"]});
+// Everything the app shows as a picture, a GIF or a clip: a built-in exercise's catalogue
+// animation, a custom exercise's own photo/video/link, the editor's field for it, and a logged
+// workout's photos and videos. Every file is shown from the local media store
+// (lib/media/media-store.js) — nothing is ever loaded straight from a server URL.
+//
+// Files inside components/ never import this barrel; only code outside components/ does:
+//
+//   import { Media, Thumb } from '../components/media'
+//# sourceMappingSource=vite-generated
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJtYXBwaW5ncyI6IkFBQUEsQ0FBQTs7Ozs7Ozs7Ozs7Ozs7Ozs7OztBQVFBO0FBQ0E7QUFDQTtBQUNBO0FBSUEiLCJuYW1lcyI6W10sImlnbm9yZUxpc3QiOltdLCJzb3VyY2VzIjpbImluZGV4LmpzIl0sInNvdXJjZXNDb250ZW50IjpbIi8vIEV2ZXJ5dGhpbmcgdGhlIGFwcCBzaG93cyBhcyBhIHBpY3R1cmUsIGEgR0lGIG9yIGEgY2xpcDogYSBidWlsdC1pbiBleGVyY2lzZSdzIGNhdGFsb2d1ZVxuLy8gYW5pbWF0aW9uLCBhIGN1c3RvbSBleGVyY2lzZSdzIG93biBwaG90by92aWRlby9saW5rLCB0aGUgZWRpdG9yJ3MgZmllbGQgZm9yIGl0LCBhbmQgYSBsb2dnZWRcbi8vIHdvcmtvdXQncyBwaG90b3MgYW5kIHZpZGVvcy4gRXZlcnkgZmlsZSBpcyBzaG93biBmcm9tIHRoZSBsb2NhbCBtZWRpYSBzdG9yZVxuLy8gKGxpYi9tZWRpYS9tZWRpYS1zdG9yZS5qcykg4oCUIG5vdGhpbmcgaXMgZXZlciBsb2FkZWQgc3RyYWlnaHQgZnJvbSBhIHNlcnZlciBVUkwuXG4vL1xuLy8gRmlsZXMgaW5zaWRlIGNvbXBvbmVudHMvIG5ldmVyIGltcG9ydCB0aGlzIGJhcnJlbDsgb25seSBjb2RlIG91dHNpZGUgY29tcG9uZW50cy8gZG9lczpcbi8vXG4vLyAgIGltcG9ydCB7IE1lZGlhLCBUaHVtYiB9IGZyb20gJy4uL2NvbXBvbmVudHMvbWVkaWEnXG5leHBvcnQgeyBkZWZhdWx0IGFzIE1lZGlhLCBUaHVtYiwgYXV0b3BsYXlNdXRlZCB9IGZyb20gJy4vTWVkaWEuanN4J1xuZXhwb3J0IHsgZGVmYXVsdCBhcyBDdXN0b21NZWRpYSwgQ3VzdG9tVGh1bWIsIE1lZGlhVmlldywgTGlua0NhcmQsIHVzZU1lZGlhVXJsLCBvcGVuRXh0ZXJuYWwgfSBmcm9tICcuL0N1c3RvbU1lZGlhLmpzeCdcbmV4cG9ydCB7IGRlZmF1bHQgYXMgQ3VzdG9tTWVkaWFGaWVsZCwgdXNlTWVkaWFQaWNrZXIsIG1lZGlhRXJyb3JUZXh0IH0gZnJvbSAnLi9DdXN0b21NZWRpYUZpZWxkLmpzeCdcbmV4cG9ydCB7XG4gIGRlZmF1bHQgYXMgV29ya291dE1lZGlhU2VjdGlvbiwgd29ya291dE1lZGlhQ291bnQsIHNlcnZlclRha2VzV29ya291dE1lZGlhLFxuICBvcGVuV29ya291dE1lZGlhVmlld2VyLCBXb3Jrb3V0TWVkaWFWaWV3ZXIsXG59IGZyb20gJy4vV29ya291dE1lZGlhLmpzeCdcbmV4cG9ydCB7IGRlZmF1bHQgYXMgV29ya291dFRodW1iLCBoYXNXb3Jrb3V0TWVkaWEgfSBmcm9tICcuL1dvcmtvdXRUaHVtYi5qc3gnXG4iXSwiZmlsZSI6Ii9zcmMvZG9tYWlucy9tZWRpYS9jb21wb25lbnRzL2luZGV4LmpzIn0=
+
+//# vitestCache=W3siZmlsZSI6IjEiLCJpZCI6IjEiLCJ1cmwiOiIyIiwiaW1wb3J0ZWRVcmxzIjoiMyIsIm1hcHBpbmdzIjpmYWxzZX0sIkQ6L2NvZGUvbmV3LXNwb3J0IDIvZnJvbnRlbmQvc3JjL2RvbWFpbnMvbWVkaWEvY29tcG9uZW50cy9pbmRleC5qcyIsIi9zcmMvZG9tYWlucy9tZWRpYS9jb21wb25lbnRzL2luZGV4LmpzIixbXV0=

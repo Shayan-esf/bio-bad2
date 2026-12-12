@@ -17,9 +17,9 @@ const read = f => fs.readFileSync(path.join(API, f), 'utf8');
 const rootImports = src => [...src.matchAll(/(?:from\s+|import\s*\(\s*)['"]\.\/([^'"/]+\.js)['"]/g)].map(m => m[1]);
 
 test('every root-level module server.js needs is on the Dockerfile COPY line', () => {
-  const line = read('Dockerfile').split('\n').find(l => /^COPY\s+server\.js\b/.test(l));
+  const line = read('Dockerfile').split('\n').find(l => /^COPY\s+api\/server\.js\b/.test(l));
   assert.ok(line, 'the COPY line that carries server.js');
-  const copied = new Set(line.trim().split(/\s+/).slice(1, -1));
+  const copied = new Set(line.trim().split(/\s+/).slice(1, -1).map(f => f.replace(/^api\//, '')));
 
   const needed = new Set(['server.js']);
   const queue = ['server.js'];
@@ -44,7 +44,7 @@ test('every root-level module server.js needs is on the Dockerfile COPY line', (
 test('every module directory server.js imports is copied by Dockerfile', () => {
   const dockerfile = read('Dockerfile');
   const copiedDirs = new Set(
-    [...dockerfile.matchAll(/^COPY\s+(\S+)\s+\.\/(\S+)\s*$/gm)]
+    [...dockerfile.matchAll(/^COPY\s+api\/(\S+)\s+\.\/(\S+)\s*$/gm)]
       .filter(m => m[1] === m[2])
       .map(m => m[1]),
   );
@@ -64,9 +64,9 @@ test('every module directory server.js imports is copied by Dockerfile', () => {
    container crash-looped on ERR_MODULE_NOT_FOUND. So resolve every relative specifier instead of
    matching its shape: the only question is which api-root file it lands on. */
 test('every api-root module a directory imports is on the Dockerfile COPY line', () => {
-  const line = read('Dockerfile').split('\n').find(l => /^COPY\s+server\.js\b/.test(l));
+  const line = read('Dockerfile').split('\n').find(l => /^COPY\s+api\/server\.js\b/.test(l));
   assert.ok(line, 'the COPY line that carries server.js');
-  const copied = new Set(line.trim().split(/\s+/).slice(1, -1));
+  const copied = new Set(line.trim().split(/\s+/).slice(1, -1).map(f => f.replace(/^api\//, '')));
 
   const landed = new Set();
   for (const file of jsFilesUnder('modules', 'kernel', 'store')) {
@@ -79,6 +79,12 @@ test('every api-root module a directory imports is on the Dockerfile COPY line',
   assert.ok(landed.size > 0, 'a module directory imports at least one api-root file');
   const missing = [...landed].filter(f => !copied.has(f)).sort();
   assert.deepEqual(missing, [], `add ${missing.join(', ')} to the COPY line in api/Dockerfile`);
+});
+
+test('challenge seed data is copied to the path resolved inside the image', () => {
+  const source = 'frontend/src/domains/challenges/lib/biopad-official-challenges.json';
+  assert.ok(fs.existsSync(path.join(API, '..', source)));
+  assert.ok(read('Dockerfile').split('\n').some(line => line.trim() === `COPY ${source} /${source}`));
 });
 
 // Every .js file under the given api-level directories, as paths relative to the api root.

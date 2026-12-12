@@ -1,0 +1,87 @@
+__vite_ssr_exportName__("matchLocale", () => { try { return matchLocale } catch {} });
+__vite_ssr_exportName__("autoLang", () => { try { return autoLang } catch {} });
+__vite_ssr_exportName__("rememberDefaultLang", () => { try { return rememberDefaultLang } catch {} });
+__vite_ssr_exportName__("effectiveLang", () => { try { return effectiveLang } catch {} });
+__vite_ssr_exportName__("browserLangs", () => { try { return browserLangs } catch {} });
+const __vite_ssr_import_0__ = await __vite_ssr_import__("/src/shared/lib/i18n/i18n-core.js", {"importedNames":["LANGS"]});
+// Which language a profile that never picked one should be in (#303).
+//
+// A profile's language is a setting like any other and is synced with it, so "never chose" has
+// to be a fact in the state rather than a guess: `lang: 'en'` is also what everybody who picked
+// English has. `langAuto: true` marks a copy that started fresh on this build and has not had a
+// language picked in Settings since. Copies older than it carry no mark and are left exactly as
+// they are — including every existing profile whose `lang` is the old default.
+//
+// For a marked copy, the instance's DEFAULT_LANG (GET /api/config `default_lang`) comes first,
+// then the first of the browser's languages this app speaks, then English.
+//
+// That answer is worked out where the language is used (effectiveLang) and never written back
+// into the state. It depends on the device — two phones of one profile can have browsers in two
+// languages — and the state is synced: a derived language stored in it would be pushed by one
+// device, pulled by the other, re-derived there and pushed back, round after round. `lang` is
+// only written when someone picks one in Settings, which also clears the mark.
+
+const KEYS = Object.keys((0,__vite_ssr_import_0__.LANGS));
+/** A language tag ('pt-BR', 'pt_br', 'de-AT', 'en-US') as one of LANGS' keys, or null. */
+function matchLocale(tag) {
+	if (typeof tag !== "string") return null;
+	const want = tag.trim().replace(/_/g, "-").toLowerCase();
+	if (!want) return null;
+	const exact = KEYS.find((k) => k.toLowerCase() === want);
+	if (exact) return exact;
+	const base = want.split("-")[0];
+	// Traditional Chinese arrives as zh-Hant(-TW), zh-HK or zh-MO, never as the pack's own 'zh-TW';
+	// the bare base would read it as Simplified.
+	if (base === "zh" && KEYS.includes("zh-TW") && /^zh-(hant|hk|mo)(-|$)/.test(want)) return "zh-TW";
+	return KEYS.includes(base) ? base : null;
+};
+/** The language a copy that never chose one should be in, or null for a copy that chose. */
+function autoLang(S, config, navLangs = []) {
+	if (!S || S.langAuto !== true) return null;
+	return matchLocale(config?.default_lang) || (navLangs || []).map(matchLocale).find(Boolean) || "fa";
+};
+// The instance's DEFAULT_LANG as last seen on this device, so a boot does not show the browser's
+// language (or the copy's stored one) until /api/config answers and then switch. '' means the
+// instance has none; null means this device has not asked yet.
+const CACHE_KEY = "gym_default_lang";
+function rememberDefaultLang(config) {
+	try {
+		localStorage.setItem(CACHE_KEY, typeof config?.default_lang === "string" ? config.default_lang : "");
+	} catch {}
+};
+function cachedDefaultLang() {
+	try {
+		const v = localStorage.getItem(CACHE_KEY);
+		return v !== null ? v : "fa";
+	} catch {
+		return "fa";
+	}
+}
+/**
+* The language to show this copy in, on this device: its own `lang`, or for a copy that never
+* picked one, what autoLang says. Before the config is in, the default this device last saw
+* stands in for it; with none seen yet the copy's stored language is used unchanged.
+*/
+function effectiveLang(S, config, navLangs = browserLangs()) {
+	const own = S && typeof S.lang === "string" && S.lang || "fa";
+	if (!S || S.langAuto !== true) return own;
+	let cfg = config;
+	if (!cfg) {
+		const seen = cachedDefaultLang();
+		if (seen === null) return own;
+		cfg = { default_lang: seen };
+	};
+	return autoLang(S, cfg, navLangs) || own;
+};
+function browserLangs() {
+	try {
+		const list = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language];
+		return list.filter(Boolean);
+	} catch {
+		return [];
+	}
+}
+//# sourceMappingSource=vite-generated
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJtYXBwaW5ncyI6IkFBQUEsQ0FBQTs7Ozs7QUFnQkE7Ozs7Ozs7Ozs7Ozs7Ozs7OztBQUVBLE1BQU0sT0FBTyxPQUFPLFFBQUssNEJBQUs7O0FBR3ZCLFNBQVMsWUFBWSxLQUFLO0NBQy9CLElBQUksT0FBTyxRQUFRLFVBQVUsT0FBTztDQUNwQyxNQUFNLE9BQU8sSUFBSSxLQUFLLENBQUMsQ0FBQyxRQUFRLE1BQU0sR0FBRyxDQUFDLENBQUMsWUFBWTtDQUN2RCxJQUFJLENBQUMsTUFBTSxPQUFPO0NBQ2xCLE1BQU0sUUFBUSxLQUFLLE1BQUssTUFBSyxFQUFFLFlBQVksTUFBTSxJQUFJO0NBQ3JELElBQUksT0FBTyxPQUFPO0NBQ2xCLE1BQU0sT0FBTyxLQUFLLE1BQU0sR0FBRyxDQUFDLENBQUM7OztDQUc3QixJQUFJLFNBQVMsUUFBUSxLQUFLLFNBQVMsT0FBTyxLQUFLLHdCQUF3QixLQUFLLElBQUksR0FBRyxPQUFPO0NBQzFGLE9BQU8sS0FBSyxTQUFTLElBQUksSUFBSSxPQUFPO0FBQ3RDOztBQUdPLFNBQVMsU0FBUyxHQUFHLFFBQVEsV0FBVyxDQUFDLEdBQUc7Q0FDakQsSUFBSSxDQUFDLEtBQUssRUFBRSxhQUFhLE1BQU0sT0FBTztDQUN0QyxPQUFPLFlBQVksUUFBUSxZQUFZLE1BQ2pDLFlBQVksQ0FBQyxFQUFDLENBQUUsSUFBSSxXQUFXLENBQUMsQ0FBQyxLQUFLLE9BQU8sS0FDOUM7QUFDUDs7OztBQUtBLE1BQU0sWUFBWTtBQUNYLFNBQVMsb0JBQW9CLFFBQVE7Q0FDMUMsSUFBSTtFQUFFLGFBQWEsUUFBUSxXQUFXLE9BQU8sUUFBUSxpQkFBaUIsV0FBVyxPQUFPLGVBQWUsRUFBRTtDQUFFLFFBQVEsQ0FBZTtBQUNwSTtBQUNBLFNBQVMsb0JBQW9CO0NBQzNCLElBQUk7RUFDRixNQUFNLElBQUksYUFBYSxRQUFRLFNBQVM7RUFDeEMsT0FBTyxNQUFNLE9BQU8sSUFBSTtDQUMxQixRQUFRO0VBQUUsT0FBTztDQUFLO0FBQ3hCOzs7Ozs7QUFPTyxTQUFTLGNBQWMsR0FBRyxRQUFRLFdBQVcsYUFBYSxHQUFHO0NBQ2xFLE1BQU0sTUFBTyxLQUFLLE9BQU8sRUFBRSxTQUFTLFlBQVksRUFBRSxRQUFTO0NBQzNELElBQUksQ0FBQyxLQUFLLEVBQUUsYUFBYSxNQUFNLE9BQU87Q0FDdEMsSUFBSSxNQUFNO0NBQ1YsSUFBSSxDQUFDLEtBQUs7RUFDUixNQUFNLE9BQU8sa0JBQWtCO0VBQy9CLElBQUksU0FBUyxNQUFNLE9BQU87RUFDMUIsTUFBTSxFQUFFLGNBQWMsS0FBSztDQUM3QjtDQUNBLE9BQU8sU0FBUyxHQUFHLEtBQUssUUFBUSxLQUFLO0FBQ3ZDO0FBRU8sU0FBUyxlQUFlO0NBQzdCLElBQUk7RUFDRixNQUFNLE9BQU8sVUFBVSxhQUFhLFVBQVUsVUFBVSxTQUFTLFVBQVUsWUFBWSxDQUFDLFVBQVUsUUFBUTtFQUMxRyxPQUFPLEtBQUssT0FBTyxPQUFPO0NBQzVCLFFBQVE7RUFBRSxPQUFPLENBQUM7Q0FBRTtBQUN0QiIsIm5hbWVzIjpbXSwiaWdub3JlTGlzdCI6W10sInNvdXJjZXMiOlsiZGVmYXVsdC1sYW5nLmpzIl0sInNvdXJjZXNDb250ZW50IjpbIi8vIFdoaWNoIGxhbmd1YWdlIGEgcHJvZmlsZSB0aGF0IG5ldmVyIHBpY2tlZCBvbmUgc2hvdWxkIGJlIGluICgjMzAzKS5cclxuLy9cclxuLy8gQSBwcm9maWxlJ3MgbGFuZ3VhZ2UgaXMgYSBzZXR0aW5nIGxpa2UgYW55IG90aGVyIGFuZCBpcyBzeW5jZWQgd2l0aCBpdCwgc28gXCJuZXZlciBjaG9zZVwiIGhhc1xyXG4vLyB0byBiZSBhIGZhY3QgaW4gdGhlIHN0YXRlIHJhdGhlciB0aGFuIGEgZ3Vlc3M6IGBsYW5nOiAnZW4nYCBpcyBhbHNvIHdoYXQgZXZlcnlib2R5IHdobyBwaWNrZWRcclxuLy8gRW5nbGlzaCBoYXMuIGBsYW5nQXV0bzogdHJ1ZWAgbWFya3MgYSBjb3B5IHRoYXQgc3RhcnRlZCBmcmVzaCBvbiB0aGlzIGJ1aWxkIGFuZCBoYXMgbm90IGhhZCBhXHJcbi8vIGxhbmd1YWdlIHBpY2tlZCBpbiBTZXR0aW5ncyBzaW5jZS4gQ29waWVzIG9sZGVyIHRoYW4gaXQgY2Fycnkgbm8gbWFyayBhbmQgYXJlIGxlZnQgZXhhY3RseSBhc1xyXG4vLyB0aGV5IGFyZSDigJQgaW5jbHVkaW5nIGV2ZXJ5IGV4aXN0aW5nIHByb2ZpbGUgd2hvc2UgYGxhbmdgIGlzIHRoZSBvbGQgZGVmYXVsdC5cclxuLy9cclxuLy8gRm9yIGEgbWFya2VkIGNvcHksIHRoZSBpbnN0YW5jZSdzIERFRkFVTFRfTEFORyAoR0VUIC9hcGkvY29uZmlnIGBkZWZhdWx0X2xhbmdgKSBjb21lcyBmaXJzdCxcclxuLy8gdGhlbiB0aGUgZmlyc3Qgb2YgdGhlIGJyb3dzZXIncyBsYW5ndWFnZXMgdGhpcyBhcHAgc3BlYWtzLCB0aGVuIEVuZ2xpc2guXHJcbi8vXHJcbi8vIFRoYXQgYW5zd2VyIGlzIHdvcmtlZCBvdXQgd2hlcmUgdGhlIGxhbmd1YWdlIGlzIHVzZWQgKGVmZmVjdGl2ZUxhbmcpIGFuZCBuZXZlciB3cml0dGVuIGJhY2tcclxuLy8gaW50byB0aGUgc3RhdGUuIEl0IGRlcGVuZHMgb24gdGhlIGRldmljZSDigJQgdHdvIHBob25lcyBvZiBvbmUgcHJvZmlsZSBjYW4gaGF2ZSBicm93c2VycyBpbiB0d29cclxuLy8gbGFuZ3VhZ2VzIOKAlCBhbmQgdGhlIHN0YXRlIGlzIHN5bmNlZDogYSBkZXJpdmVkIGxhbmd1YWdlIHN0b3JlZCBpbiBpdCB3b3VsZCBiZSBwdXNoZWQgYnkgb25lXHJcbi8vIGRldmljZSwgcHVsbGVkIGJ5IHRoZSBvdGhlciwgcmUtZGVyaXZlZCB0aGVyZSBhbmQgcHVzaGVkIGJhY2ssIHJvdW5kIGFmdGVyIHJvdW5kLiBgbGFuZ2AgaXNcclxuLy8gb25seSB3cml0dGVuIHdoZW4gc29tZW9uZSBwaWNrcyBvbmUgaW4gU2V0dGluZ3MsIHdoaWNoIGFsc28gY2xlYXJzIHRoZSBtYXJrLlxyXG5pbXBvcnQgeyBMQU5HUyB9IGZyb20gJy4vaTE4bi1jb3JlLmpzJ1xyXG5cclxuY29uc3QgS0VZUyA9IE9iamVjdC5rZXlzKExBTkdTKVxyXG5cclxuLyoqIEEgbGFuZ3VhZ2UgdGFnICgncHQtQlInLCAncHRfYnInLCAnZGUtQVQnLCAnZW4tVVMnKSBhcyBvbmUgb2YgTEFOR1MnIGtleXMsIG9yIG51bGwuICovXHJcbmV4cG9ydCBmdW5jdGlvbiBtYXRjaExvY2FsZSh0YWcpIHtcclxuICBpZiAodHlwZW9mIHRhZyAhPT0gJ3N0cmluZycpIHJldHVybiBudWxsXHJcbiAgY29uc3Qgd2FudCA9IHRhZy50cmltKCkucmVwbGFjZSgvXy9nLCAnLScpLnRvTG93ZXJDYXNlKClcclxuICBpZiAoIXdhbnQpIHJldHVybiBudWxsXHJcbiAgY29uc3QgZXhhY3QgPSBLRVlTLmZpbmQoayA9PiBrLnRvTG93ZXJDYXNlKCkgPT09IHdhbnQpXHJcbiAgaWYgKGV4YWN0KSByZXR1cm4gZXhhY3RcclxuICBjb25zdCBiYXNlID0gd2FudC5zcGxpdCgnLScpWzBdXHJcbiAgLy8gVHJhZGl0aW9uYWwgQ2hpbmVzZSBhcnJpdmVzIGFzIHpoLUhhbnQoLVRXKSwgemgtSEsgb3IgemgtTU8sIG5ldmVyIGFzIHRoZSBwYWNrJ3Mgb3duICd6aC1UVyc7XHJcbiAgLy8gdGhlIGJhcmUgYmFzZSB3b3VsZCByZWFkIGl0IGFzIFNpbXBsaWZpZWQuXHJcbiAgaWYgKGJhc2UgPT09ICd6aCcgJiYgS0VZUy5pbmNsdWRlcygnemgtVFcnKSAmJiAvXnpoLShoYW50fGhrfG1vKSgtfCQpLy50ZXN0KHdhbnQpKSByZXR1cm4gJ3poLVRXJ1xyXG4gIHJldHVybiBLRVlTLmluY2x1ZGVzKGJhc2UpID8gYmFzZSA6IG51bGxcclxufVxyXG5cclxuLyoqIFRoZSBsYW5ndWFnZSBhIGNvcHkgdGhhdCBuZXZlciBjaG9zZSBvbmUgc2hvdWxkIGJlIGluLCBvciBudWxsIGZvciBhIGNvcHkgdGhhdCBjaG9zZS4gKi9cclxuZXhwb3J0IGZ1bmN0aW9uIGF1dG9MYW5nKFMsIGNvbmZpZywgbmF2TGFuZ3MgPSBbXSkge1xyXG4gIGlmICghUyB8fCBTLmxhbmdBdXRvICE9PSB0cnVlKSByZXR1cm4gbnVsbFxyXG4gIHJldHVybiBtYXRjaExvY2FsZShjb25maWc/LmRlZmF1bHRfbGFuZylcclxuICAgIHx8IChuYXZMYW5ncyB8fCBbXSkubWFwKG1hdGNoTG9jYWxlKS5maW5kKEJvb2xlYW4pXHJcbiAgICB8fCAnZmEnXHJcbn1cclxuXHJcbi8vIFRoZSBpbnN0YW5jZSdzIERFRkFVTFRfTEFORyBhcyBsYXN0IHNlZW4gb24gdGhpcyBkZXZpY2UsIHNvIGEgYm9vdCBkb2VzIG5vdCBzaG93IHRoZSBicm93c2VyJ3NcclxuLy8gbGFuZ3VhZ2UgKG9yIHRoZSBjb3B5J3Mgc3RvcmVkIG9uZSkgdW50aWwgL2FwaS9jb25maWcgYW5zd2VycyBhbmQgdGhlbiBzd2l0Y2guICcnIG1lYW5zIHRoZVxyXG4vLyBpbnN0YW5jZSBoYXMgbm9uZTsgbnVsbCBtZWFucyB0aGlzIGRldmljZSBoYXMgbm90IGFza2VkIHlldC5cclxuY29uc3QgQ0FDSEVfS0VZID0gJ2d5bV9kZWZhdWx0X2xhbmcnXHJcbmV4cG9ydCBmdW5jdGlvbiByZW1lbWJlckRlZmF1bHRMYW5nKGNvbmZpZykge1xyXG4gIHRyeSB7IGxvY2FsU3RvcmFnZS5zZXRJdGVtKENBQ0hFX0tFWSwgdHlwZW9mIGNvbmZpZz8uZGVmYXVsdF9sYW5nID09PSAnc3RyaW5nJyA/IGNvbmZpZy5kZWZhdWx0X2xhbmcgOiAnJykgfSBjYXRjaCB7IC8qIGlnbm9yZSAqLyB9XHJcbn1cclxuZnVuY3Rpb24gY2FjaGVkRGVmYXVsdExhbmcoKSB7XHJcbiAgdHJ5IHtcclxuICAgIGNvbnN0IHYgPSBsb2NhbFN0b3JhZ2UuZ2V0SXRlbShDQUNIRV9LRVkpXHJcbiAgICByZXR1cm4gdiAhPT0gbnVsbCA/IHYgOiAnZmEnXHJcbiAgfSBjYXRjaCB7IHJldHVybiAnZmEnIH1cclxufVxyXG5cclxuLyoqXHJcbiAqIFRoZSBsYW5ndWFnZSB0byBzaG93IHRoaXMgY29weSBpbiwgb24gdGhpcyBkZXZpY2U6IGl0cyBvd24gYGxhbmdgLCBvciBmb3IgYSBjb3B5IHRoYXQgbmV2ZXJcclxuICogcGlja2VkIG9uZSwgd2hhdCBhdXRvTGFuZyBzYXlzLiBCZWZvcmUgdGhlIGNvbmZpZyBpcyBpbiwgdGhlIGRlZmF1bHQgdGhpcyBkZXZpY2UgbGFzdCBzYXdcclxuICogc3RhbmRzIGluIGZvciBpdDsgd2l0aCBub25lIHNlZW4geWV0IHRoZSBjb3B5J3Mgc3RvcmVkIGxhbmd1YWdlIGlzIHVzZWQgdW5jaGFuZ2VkLlxyXG4gKi9cclxuZXhwb3J0IGZ1bmN0aW9uIGVmZmVjdGl2ZUxhbmcoUywgY29uZmlnLCBuYXZMYW5ncyA9IGJyb3dzZXJMYW5ncygpKSB7XHJcbiAgY29uc3Qgb3duID0gKFMgJiYgdHlwZW9mIFMubGFuZyA9PT0gJ3N0cmluZycgJiYgUy5sYW5nKSB8fCAnZmEnXHJcbiAgaWYgKCFTIHx8IFMubGFuZ0F1dG8gIT09IHRydWUpIHJldHVybiBvd25cclxuICBsZXQgY2ZnID0gY29uZmlnXHJcbiAgaWYgKCFjZmcpIHtcclxuICAgIGNvbnN0IHNlZW4gPSBjYWNoZWREZWZhdWx0TGFuZygpXHJcbiAgICBpZiAoc2VlbiA9PT0gbnVsbCkgcmV0dXJuIG93blxyXG4gICAgY2ZnID0geyBkZWZhdWx0X2xhbmc6IHNlZW4gfVxyXG4gIH1cclxuICByZXR1cm4gYXV0b0xhbmcoUywgY2ZnLCBuYXZMYW5ncykgfHwgb3duXHJcbn1cclxuXHJcbmV4cG9ydCBmdW5jdGlvbiBicm93c2VyTGFuZ3MoKSB7XHJcbiAgdHJ5IHtcclxuICAgIGNvbnN0IGxpc3QgPSBuYXZpZ2F0b3IubGFuZ3VhZ2VzICYmIG5hdmlnYXRvci5sYW5ndWFnZXMubGVuZ3RoID8gbmF2aWdhdG9yLmxhbmd1YWdlcyA6IFtuYXZpZ2F0b3IubGFuZ3VhZ2VdXHJcbiAgICByZXR1cm4gbGlzdC5maWx0ZXIoQm9vbGVhbilcclxuICB9IGNhdGNoIHsgcmV0dXJuIFtdIH1cclxufVxyXG4iXSwiZmlsZSI6Ii9zcmMvc2hhcmVkL2xpYi9pMThuL2RlZmF1bHQtbGFuZy5qcyJ9
+
+//# vitestCache=W3siZmlsZSI6IjEiLCJpZCI6IjEiLCJ1cmwiOiIyIiwiaW1wb3J0ZWRVcmxzIjoiMyIsIm1hcHBpbmdzIjpmYWxzZX0sIkQ6L2NvZGUvbmV3LXNwb3J0IDIvZnJvbnRlbmQvc3JjL3NoYXJlZC9saWIvaTE4bi9kZWZhdWx0LWxhbmcuanMiLCIvc3JjL3NoYXJlZC9saWIvaTE4bi9kZWZhdWx0LWxhbmcuanMiLFtdXQ==

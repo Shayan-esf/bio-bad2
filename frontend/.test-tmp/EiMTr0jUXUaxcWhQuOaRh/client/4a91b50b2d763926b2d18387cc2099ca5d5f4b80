@@ -1,0 +1,67 @@
+__vite_ssr_exportName__("COACH_MODES", () => { try { return COACH_MODES } catch {} });
+__vite_ssr_exportName__("loadCoachDevice", () => { try { return loadCoachDevice } catch {} });
+__vite_ssr_exportName__("saveCoachDevice", () => { try { return saveCoachDevice } catch {} });
+__vite_ssr_exportName__("coachDeviceSettings", () => { try { return coachDeviceSettings } catch {} });
+__vite_ssr_exportName__("_resetCoachDevice", () => { try { return _resetCoachDevice } catch {} });
+const __vite_ssr_import_0__ = await __vite_ssr_import__("/src/app/lib/mobile.js", {"importedNames":["readJsonFile","writeJsonFile"]});
+// Mobile build only: how the Coach runs on this phone, and the little it keeps between runs.
+//
+// Deliberately NOT part of S. S is the training log — it syncs to a paired server, travels in
+// the JSON export, and is what "back up your data" means. Which provider this phone talks to,
+// the pseudonym it uses, today's run count and a proposal waiting to be looked at are device
+// facts, so they live in their own file next to the remote-pairing one. The API key itself is
+// not even here: see coach-secrets.js.
+//
+// This module is intentionally light. The setup screen imports it before the user has chosen
+// anything, and the promise there is that nothing AI-shaped loads until they do.
+
+const FILE = "opengym-coach.json";
+const COACH_MODES = [
+	"off",
+	"server",
+	"byok"
+];
+const DEFAULTS = {
+	mode: "off",
+	provider: null,
+	model: null,
+	baseUrl: null,
+	handle: null,
+	daily: null,
+	pending: null
+};
+let cache = null;
+async function loadCoachDevice() {
+	if (cache) return cache;
+	const saved = await (0,__vite_ssr_import_0__.readJsonFile)(FILE);
+	cache = {
+		...DEFAULTS,
+		...saved && typeof saved === "object" ? saved : {}
+	};
+	if (!COACH_MODES.includes(cache.mode)) cache.mode = "off";
+	return cache;
+};
+async function saveCoachDevice(patch) {
+	const next = {
+		...await loadCoachDevice(),
+		...patch
+	};
+	cache = next;
+	await (0,__vite_ssr_import_0__.writeJsonFile)(FILE, next);
+	return next;
+};
+/** The part of it a UI may show: never the pending proposal, never the handle. */
+const coachDeviceSettings = (d) => d ? {
+	mode: d.mode,
+	provider: d.provider,
+	model: d.model,
+	baseUrl: d.baseUrl
+} : null;
+// Test seam.
+function _resetCoachDevice() {
+	cache = null;
+}
+//# sourceMappingSource=vite-generated
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJtYXBwaW5ncyI6IkFBQUEsQ0FBQTs7Ozs7QUFVQTs7Ozs7Ozs7Ozs7O0FBRUEsTUFBTSxPQUFPO0FBRU4sTUFBTSxjQUFjO0NBQUM7Q0FBTztDQUFVO0FBQU07QUFFbkQsTUFBTSxXQUFXO0NBQUUsTUFBTTtDQUFPLFVBQVU7Q0FBTSxPQUFPO0NBQU0sU0FBUztDQUFNLFFBQVE7Q0FBTSxPQUFPO0NBQU0sU0FBUztBQUFLO0FBRXJILElBQUksUUFBUTtBQUNMLGVBQWUsa0JBQWtCO0NBQ3RDLElBQUksT0FBTyxPQUFPO0NBQ2xCLE1BQU0sUUFBUSxNQUFNLHVDQUFhLElBQUk7Q0FDckMsUUFBUTtFQUFFLEdBQUc7RUFBVSxHQUFJLFNBQVMsT0FBTyxVQUFVLFdBQVcsUUFBUSxDQUFDO0NBQUc7Q0FDNUUsSUFBSSxDQUFDLFlBQVksU0FBUyxNQUFNLElBQUksR0FBRyxNQUFNLE9BQU87Q0FDcEQsT0FBTztBQUNUO0FBQ08sZUFBZSxnQkFBZ0IsT0FBTztDQUMzQyxNQUFNLE9BQU87RUFBRSxHQUFJLE1BQU0sZ0JBQWdCO0VBQUksR0FBRztDQUFNO0NBQ3RELFFBQVE7Q0FDUixNQUFNLHdDQUFjLE1BQU0sSUFBSTtDQUM5QixPQUFPO0FBQ1Q7O0FBRU8sTUFBTSx1QkFBc0IsTUFBSyxJQUFJO0NBQUUsTUFBTSxFQUFFO0NBQU0sVUFBVSxFQUFFO0NBQVUsT0FBTyxFQUFFO0NBQU8sU0FBUyxFQUFFO0FBQVEsSUFBSTs7QUFHbEgsU0FBUyxvQkFBb0I7Q0FBRSxRQUFRO0FBQUsiLCJuYW1lcyI6W10sImlnbm9yZUxpc3QiOltdLCJzb3VyY2VzIjpbImNvYWNoLWRldmljZS5qcyJdLCJzb3VyY2VzQ29udGVudCI6WyIvLyBNb2JpbGUgYnVpbGQgb25seTogaG93IHRoZSBDb2FjaCBydW5zIG9uIHRoaXMgcGhvbmUsIGFuZCB0aGUgbGl0dGxlIGl0IGtlZXBzIGJldHdlZW4gcnVucy5cclxuLy9cclxuLy8gRGVsaWJlcmF0ZWx5IE5PVCBwYXJ0IG9mIFMuIFMgaXMgdGhlIHRyYWluaW5nIGxvZyDigJQgaXQgc3luY3MgdG8gYSBwYWlyZWQgc2VydmVyLCB0cmF2ZWxzIGluXHJcbi8vIHRoZSBKU09OIGV4cG9ydCwgYW5kIGlzIHdoYXQgXCJiYWNrIHVwIHlvdXIgZGF0YVwiIG1lYW5zLiBXaGljaCBwcm92aWRlciB0aGlzIHBob25lIHRhbGtzIHRvLFxyXG4vLyB0aGUgcHNldWRvbnltIGl0IHVzZXMsIHRvZGF5J3MgcnVuIGNvdW50IGFuZCBhIHByb3Bvc2FsIHdhaXRpbmcgdG8gYmUgbG9va2VkIGF0IGFyZSBkZXZpY2VcclxuLy8gZmFjdHMsIHNvIHRoZXkgbGl2ZSBpbiB0aGVpciBvd24gZmlsZSBuZXh0IHRvIHRoZSByZW1vdGUtcGFpcmluZyBvbmUuIFRoZSBBUEkga2V5IGl0c2VsZiBpc1xyXG4vLyBub3QgZXZlbiBoZXJlOiBzZWUgY29hY2gtc2VjcmV0cy5qcy5cclxuLy9cclxuLy8gVGhpcyBtb2R1bGUgaXMgaW50ZW50aW9uYWxseSBsaWdodC4gVGhlIHNldHVwIHNjcmVlbiBpbXBvcnRzIGl0IGJlZm9yZSB0aGUgdXNlciBoYXMgY2hvc2VuXHJcbi8vIGFueXRoaW5nLCBhbmQgdGhlIHByb21pc2UgdGhlcmUgaXMgdGhhdCBub3RoaW5nIEFJLXNoYXBlZCBsb2FkcyB1bnRpbCB0aGV5IGRvLlxyXG5pbXBvcnQgeyByZWFkSnNvbkZpbGUsIHdyaXRlSnNvbkZpbGUgfSBmcm9tICdAYXBwL2xpYi9tb2JpbGUuanMnXHJcblxyXG5jb25zdCBGSUxFID0gJ29wZW5neW0tY29hY2guanNvbidcclxuXHJcbmV4cG9ydCBjb25zdCBDT0FDSF9NT0RFUyA9IFsnb2ZmJywgJ3NlcnZlcicsICdieW9rJ11cclxuXHJcbmNvbnN0IERFRkFVTFRTID0geyBtb2RlOiAnb2ZmJywgcHJvdmlkZXI6IG51bGwsIG1vZGVsOiBudWxsLCBiYXNlVXJsOiBudWxsLCBoYW5kbGU6IG51bGwsIGRhaWx5OiBudWxsLCBwZW5kaW5nOiBudWxsIH1cclxuXHJcbmxldCBjYWNoZSA9IG51bGxcclxuZXhwb3J0IGFzeW5jIGZ1bmN0aW9uIGxvYWRDb2FjaERldmljZSgpIHtcclxuICBpZiAoY2FjaGUpIHJldHVybiBjYWNoZVxyXG4gIGNvbnN0IHNhdmVkID0gYXdhaXQgcmVhZEpzb25GaWxlKEZJTEUpXHJcbiAgY2FjaGUgPSB7IC4uLkRFRkFVTFRTLCAuLi4oc2F2ZWQgJiYgdHlwZW9mIHNhdmVkID09PSAnb2JqZWN0JyA/IHNhdmVkIDoge30pIH1cclxuICBpZiAoIUNPQUNIX01PREVTLmluY2x1ZGVzKGNhY2hlLm1vZGUpKSBjYWNoZS5tb2RlID0gJ29mZidcclxuICByZXR1cm4gY2FjaGVcclxufVxyXG5leHBvcnQgYXN5bmMgZnVuY3Rpb24gc2F2ZUNvYWNoRGV2aWNlKHBhdGNoKSB7XHJcbiAgY29uc3QgbmV4dCA9IHsgLi4uKGF3YWl0IGxvYWRDb2FjaERldmljZSgpKSwgLi4ucGF0Y2ggfVxyXG4gIGNhY2hlID0gbmV4dFxyXG4gIGF3YWl0IHdyaXRlSnNvbkZpbGUoRklMRSwgbmV4dClcclxuICByZXR1cm4gbmV4dFxyXG59XHJcbi8qKiBUaGUgcGFydCBvZiBpdCBhIFVJIG1heSBzaG93OiBuZXZlciB0aGUgcGVuZGluZyBwcm9wb3NhbCwgbmV2ZXIgdGhlIGhhbmRsZS4gKi9cclxuZXhwb3J0IGNvbnN0IGNvYWNoRGV2aWNlU2V0dGluZ3MgPSBkID0+IGQgPyB7IG1vZGU6IGQubW9kZSwgcHJvdmlkZXI6IGQucHJvdmlkZXIsIG1vZGVsOiBkLm1vZGVsLCBiYXNlVXJsOiBkLmJhc2VVcmwgfSA6IG51bGxcclxuXHJcbi8vIFRlc3Qgc2VhbS5cclxuZXhwb3J0IGZ1bmN0aW9uIF9yZXNldENvYWNoRGV2aWNlKCkgeyBjYWNoZSA9IG51bGwgfVxyXG4iXSwiZmlsZSI6Ii9zcmMvZG9tYWlucy9jb2FjaGluZy9saWIvY29hY2gvY29hY2gtZGV2aWNlLmpzIn0=
+
+//# vitestCache=W3siZmlsZSI6IjEiLCJpZCI6IjEiLCJ1cmwiOiIyIiwiaW1wb3J0ZWRVcmxzIjoiMyIsIm1hcHBpbmdzIjpmYWxzZX0sIkQ6L2NvZGUvbmV3LXNwb3J0IDIvZnJvbnRlbmQvc3JjL2RvbWFpbnMvY29hY2hpbmcvbGliL2NvYWNoL2NvYWNoLWRldmljZS5qcyIsIi9zcmMvZG9tYWlucy9jb2FjaGluZy9saWIvY29hY2gvY29hY2gtZGV2aWNlLmpzIixbXV0=

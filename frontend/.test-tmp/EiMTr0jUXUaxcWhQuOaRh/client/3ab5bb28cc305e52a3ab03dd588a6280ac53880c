@@ -1,0 +1,82 @@
+__vite_ssr_exportName__("FOOD_CATEGORY_THEMES", () => { try { return FOOD_CATEGORY_THEMES } catch {} });
+/**
+* 3D/Fluent style food category visual theme mapping
+*/
+const FOOD_CATEGORY_THEMES = {
+	fruits_salads: {
+		labelFa: "میوه و سبزیجات",
+		tagFa: "سبزیجات و سالاد",
+		badgeIcon: "🥗",
+		bgGradient: "from-emerald-500/20 via-teal-500/10 to-green-500/20 dark:from-emerald-950/60 dark:via-teal-950/40 dark:to-green-950/40",
+		blobColor: "bg-emerald-500/25",
+		accentBorder: "border-emerald-500/25 dark:border-emerald-500/20",
+		tagColor: "bg-emerald-500/15 text-emerald-800 dark:text-emerald-300 border-emerald-500/30"
+	},
+	stews_rice: {
+		labelFa: "خورش و برنج ایرانی",
+		tagFa: "غذای سنتی و اصیل",
+		badgeIcon: "🍲",
+		bgGradient: "from-amber-500/20 via-orange-500/10 to-yellow-500/20 dark:from-amber-950/60 dark:via-orange-950/40 dark:to-yellow-950/40",
+		blobColor: "bg-amber-500/25",
+		accentBorder: "border-amber-500/25 dark:border-amber-500/20",
+		tagColor: "bg-amber-500/15 text-amber-800 dark:text-amber-300 border-amber-500/30"
+	},
+	fitness_protein: {
+		labelFa: "پروتئین فیتنس و گوشت",
+		tagFa: "پروتئین بالا / عضله‌ساز",
+		badgeIcon: "🥩",
+		bgGradient: "from-rose-500/20 via-red-500/10 to-orange-500/20 dark:from-rose-950/60 dark:via-red-950/40 dark:to-orange-950/40",
+		blobColor: "bg-rose-500/25",
+		accentBorder: "border-rose-500/25 dark:border-rose-500/20",
+		tagColor: "bg-rose-500/15 text-rose-800 dark:text-rose-300 border-rose-500/30"
+	},
+	bread_grains: {
+		labelFa: "نان و غلات",
+		tagFa: "غلات و کربوهیدرات کمپلکس",
+		badgeIcon: "🌾",
+		bgGradient: "from-yellow-500/20 via-amber-500/10 to-orange-500/15 dark:from-yellow-950/60 dark:via-amber-950/40 dark:to-orange-950/40",
+		blobColor: "bg-yellow-500/25",
+		accentBorder: "border-yellow-500/25 dark:border-yellow-500/20",
+		tagColor: "bg-yellow-500/15 text-yellow-800 dark:text-yellow-300 border-yellow-500/30"
+	},
+	dairy_breakfast: {
+		labelFa: "لبنیات و صبحانه",
+		tagFa: "لبنیات و پروتئین شیری",
+		badgeIcon: "🥛",
+		bgGradient: "from-blue-500/20 via-sky-500/10 to-indigo-500/15 dark:from-blue-950/60 dark:via-sky-950/40 dark:to-indigo-950/40",
+		blobColor: "bg-sky-500/25",
+		accentBorder: "border-sky-500/25 dark:border-sky-500/20",
+		tagColor: "bg-sky-500/15 text-sky-800 dark:text-sky-300 border-sky-500/30"
+	},
+	traditional: {
+		labelFa: "آش و غذای محلی",
+		tagFa: "خوراک محلی و حبوبات",
+		badgeIcon: "🥣",
+		bgGradient: "from-teal-500/20 via-emerald-500/10 to-cyan-500/15 dark:from-teal-950/60 dark:via-emerald-950/40 dark:to-cyan-950/40",
+		blobColor: "bg-teal-500/25",
+		accentBorder: "border-teal-500/25 dark:border-teal-500/20",
+		tagColor: "bg-teal-500/15 text-teal-800 dark:text-teal-300 border-teal-500/30"
+	},
+	fast_food: {
+		labelFa: "فست‌فود و پرکالری",
+		tagFa: "فست‌فود و غذاهای سریع",
+		badgeIcon: "🍔",
+		bgGradient: "from-orange-500/20 via-rose-500/10 to-amber-500/20 dark:from-orange-950/60 dark:via-rose-950/40 dark:to-amber-950/40",
+		blobColor: "bg-orange-500/25",
+		accentBorder: "border-orange-500/25 dark:border-orange-500/20",
+		tagColor: "bg-orange-500/15 text-orange-800 dark:text-orange-300 border-orange-500/30"
+	},
+	default: {
+		labelFa: "مواد اولیه غذایی",
+		tagFa: "ماده اولیه و خوراکی",
+		badgeIcon: "🍽️",
+		bgGradient: "from-emerald-500/20 via-[var(--surface-2)] to-teal-500/20 dark:from-emerald-950/50 dark:via-slate-900 dark:to-teal-950/40",
+		blobColor: "bg-emerald-500/20",
+		accentBorder: "border-black/5 dark:border-white/10",
+		tagColor: "bg-amber-500/15 text-amber-800 dark:text-amber-300 border-amber-500/25"
+	}
+};
+//# sourceMappingSource=vite-generated
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJtYXBwaW5ncyI6IkFBQUEsQ0FBQTs7OztBQUdPLE1BQU0sdUJBQXVCO0NBQ2xDLGVBQWU7RUFDYixTQUFTO0VBQ1QsT0FBTztFQUNQLFdBQVc7RUFDWCxZQUFZO0VBQ1osV0FBVztFQUNYLGNBQWM7RUFDZCxVQUFVO0NBQ1o7Q0FDQSxZQUFZO0VBQ1YsU0FBUztFQUNULE9BQU87RUFDUCxXQUFXO0VBQ1gsWUFBWTtFQUNaLFdBQVc7RUFDWCxjQUFjO0VBQ2QsVUFBVTtDQUNaO0NBQ0EsaUJBQWlCO0VBQ2YsU0FBUztFQUNULE9BQU87RUFDUCxXQUFXO0VBQ1gsWUFBWTtFQUNaLFdBQVc7RUFDWCxjQUFjO0VBQ2QsVUFBVTtDQUNaO0NBQ0EsY0FBYztFQUNaLFNBQVM7RUFDVCxPQUFPO0VBQ1AsV0FBVztFQUNYLFlBQVk7RUFDWixXQUFXO0VBQ1gsY0FBYztFQUNkLFVBQVU7Q0FDWjtDQUNBLGlCQUFpQjtFQUNmLFNBQVM7RUFDVCxPQUFPO0VBQ1AsV0FBVztFQUNYLFlBQVk7RUFDWixXQUFXO0VBQ1gsY0FBYztFQUNkLFVBQVU7Q0FDWjtDQUNBLGFBQWE7RUFDWCxTQUFTO0VBQ1QsT0FBTztFQUNQLFdBQVc7RUFDWCxZQUFZO0VBQ1osV0FBVztFQUNYLGNBQWM7RUFDZCxVQUFVO0NBQ1o7Q0FDQSxXQUFXO0VBQ1QsU0FBUztFQUNULE9BQU87RUFDUCxXQUFXO0VBQ1gsWUFBWTtFQUNaLFdBQVc7RUFDWCxjQUFjO0VBQ2QsVUFBVTtDQUNaO0NBQ0EsU0FBUztFQUNQLFNBQVM7RUFDVCxPQUFPO0VBQ1AsV0FBVztFQUNYLFlBQVk7RUFDWixXQUFXO0VBQ1gsY0FBYztFQUNkLFVBQVU7Q0FDWjtBQUNGIiwibmFtZXMiOltdLCJpZ25vcmVMaXN0IjpbXSwic291cmNlcyI6WyJwb3J0aW9uLXNoZWV0LXRoZW1lcy5qcyJdLCJzb3VyY2VzQ29udGVudCI6WyIvKipcbiAqIDNEL0ZsdWVudCBzdHlsZSBmb29kIGNhdGVnb3J5IHZpc3VhbCB0aGVtZSBtYXBwaW5nXG4gKi9cbmV4cG9ydCBjb25zdCBGT09EX0NBVEVHT1JZX1RIRU1FUyA9IHtcbiAgZnJ1aXRzX3NhbGFkczoge1xuICAgIGxhYmVsRmE6ICfZhduM2YjZhyDZiCDYs9io2LLbjNis2KfYqicsXG4gICAgdGFnRmE6ICfYs9io2LLbjNis2KfYqiDZiCDYs9in2YTYp9ivJyxcbiAgICBiYWRnZUljb246ICfwn6WXJyxcbiAgICBiZ0dyYWRpZW50OiAnZnJvbS1lbWVyYWxkLTUwMC8yMCB2aWEtdGVhbC01MDAvMTAgdG8tZ3JlZW4tNTAwLzIwIGRhcms6ZnJvbS1lbWVyYWxkLTk1MC82MCBkYXJrOnZpYS10ZWFsLTk1MC80MCBkYXJrOnRvLWdyZWVuLTk1MC80MCcsXG4gICAgYmxvYkNvbG9yOiAnYmctZW1lcmFsZC01MDAvMjUnLFxuICAgIGFjY2VudEJvcmRlcjogJ2JvcmRlci1lbWVyYWxkLTUwMC8yNSBkYXJrOmJvcmRlci1lbWVyYWxkLTUwMC8yMCcsXG4gICAgdGFnQ29sb3I6ICdiZy1lbWVyYWxkLTUwMC8xNSB0ZXh0LWVtZXJhbGQtODAwIGRhcms6dGV4dC1lbWVyYWxkLTMwMCBib3JkZXItZW1lcmFsZC01MDAvMzAnLFxuICB9LFxuICBzdGV3c19yaWNlOiB7XG4gICAgbGFiZWxGYTogJ9iu2YjYsdi0INmIINio2LHZhtisINin24zYsdin2YbbjCcsXG4gICAgdGFnRmE6ICfYutiw2KfbjCDYs9mG2KrbjCDZiCDYp9i124zZhCcsXG4gICAgYmFkZ2VJY29uOiAn8J+NsicsXG4gICAgYmdHcmFkaWVudDogJ2Zyb20tYW1iZXItNTAwLzIwIHZpYS1vcmFuZ2UtNTAwLzEwIHRvLXllbGxvdy01MDAvMjAgZGFyazpmcm9tLWFtYmVyLTk1MC82MCBkYXJrOnZpYS1vcmFuZ2UtOTUwLzQwIGRhcms6dG8teWVsbG93LTk1MC80MCcsXG4gICAgYmxvYkNvbG9yOiAnYmctYW1iZXItNTAwLzI1JyxcbiAgICBhY2NlbnRCb3JkZXI6ICdib3JkZXItYW1iZXItNTAwLzI1IGRhcms6Ym9yZGVyLWFtYmVyLTUwMC8yMCcsXG4gICAgdGFnQ29sb3I6ICdiZy1hbWJlci01MDAvMTUgdGV4dC1hbWJlci04MDAgZGFyazp0ZXh0LWFtYmVyLTMwMCBib3JkZXItYW1iZXItNTAwLzMwJyxcbiAgfSxcbiAgZml0bmVzc19wcm90ZWluOiB7XG4gICAgbGFiZWxGYTogJ9m+2LHZiNiq2KbbjNmGINmB24zYqtmG2LMg2Ygg2q/ZiNi02KonLFxuICAgIHRhZ0ZhOiAn2b7YsdmI2KrYptuM2YYg2KjYp9mE2KcgLyDYudi22YTZh+KAjNiz2KfYsicsXG4gICAgYmFkZ2VJY29uOiAn8J+lqScsXG4gICAgYmdHcmFkaWVudDogJ2Zyb20tcm9zZS01MDAvMjAgdmlhLXJlZC01MDAvMTAgdG8tb3JhbmdlLTUwMC8yMCBkYXJrOmZyb20tcm9zZS05NTAvNjAgZGFyazp2aWEtcmVkLTk1MC80MCBkYXJrOnRvLW9yYW5nZS05NTAvNDAnLFxuICAgIGJsb2JDb2xvcjogJ2JnLXJvc2UtNTAwLzI1JyxcbiAgICBhY2NlbnRCb3JkZXI6ICdib3JkZXItcm9zZS01MDAvMjUgZGFyazpib3JkZXItcm9zZS01MDAvMjAnLFxuICAgIHRhZ0NvbG9yOiAnYmctcm9zZS01MDAvMTUgdGV4dC1yb3NlLTgwMCBkYXJrOnRleHQtcm9zZS0zMDAgYm9yZGVyLXJvc2UtNTAwLzMwJyxcbiAgfSxcbiAgYnJlYWRfZ3JhaW5zOiB7XG4gICAgbGFiZWxGYTogJ9mG2KfZhiDZiCDYutmE2KfYqicsXG4gICAgdGFnRmE6ICfYutmE2KfYqiDZiCDaqdix2KjZiNmH24zYr9ix2KfYqiDaqdmF2b7ZhNqp2LMnLFxuICAgIGJhZGdlSWNvbjogJ/CfjL4nLFxuICAgIGJnR3JhZGllbnQ6ICdmcm9tLXllbGxvdy01MDAvMjAgdmlhLWFtYmVyLTUwMC8xMCB0by1vcmFuZ2UtNTAwLzE1IGRhcms6ZnJvbS15ZWxsb3ctOTUwLzYwIGRhcms6dmlhLWFtYmVyLTk1MC80MCBkYXJrOnRvLW9yYW5nZS05NTAvNDAnLFxuICAgIGJsb2JDb2xvcjogJ2JnLXllbGxvdy01MDAvMjUnLFxuICAgIGFjY2VudEJvcmRlcjogJ2JvcmRlci15ZWxsb3ctNTAwLzI1IGRhcms6Ym9yZGVyLXllbGxvdy01MDAvMjAnLFxuICAgIHRhZ0NvbG9yOiAnYmcteWVsbG93LTUwMC8xNSB0ZXh0LXllbGxvdy04MDAgZGFyazp0ZXh0LXllbGxvdy0zMDAgYm9yZGVyLXllbGxvdy01MDAvMzAnLFxuICB9LFxuICBkYWlyeV9icmVha2Zhc3Q6IHtcbiAgICBsYWJlbEZhOiAn2YTYqNmG24zYp9iqINmIINi12KjYrdin2YbZhycsXG4gICAgdGFnRmE6ICfZhNio2YbbjNin2Kog2Ygg2b7YsdmI2KrYptuM2YYg2LTbjNix24wnLFxuICAgIGJhZGdlSWNvbjogJ/CfpZsnLFxuICAgIGJnR3JhZGllbnQ6ICdmcm9tLWJsdWUtNTAwLzIwIHZpYS1za3ktNTAwLzEwIHRvLWluZGlnby01MDAvMTUgZGFyazpmcm9tLWJsdWUtOTUwLzYwIGRhcms6dmlhLXNreS05NTAvNDAgZGFyazp0by1pbmRpZ28tOTUwLzQwJyxcbiAgICBibG9iQ29sb3I6ICdiZy1za3ktNTAwLzI1JyxcbiAgICBhY2NlbnRCb3JkZXI6ICdib3JkZXItc2t5LTUwMC8yNSBkYXJrOmJvcmRlci1za3ktNTAwLzIwJyxcbiAgICB0YWdDb2xvcjogJ2JnLXNreS01MDAvMTUgdGV4dC1za3ktODAwIGRhcms6dGV4dC1za3ktMzAwIGJvcmRlci1za3ktNTAwLzMwJyxcbiAgfSxcbiAgdHJhZGl0aW9uYWw6IHtcbiAgICBsYWJlbEZhOiAn2KLYtCDZiCDYutiw2KfbjCDZhdit2YTbjCcsXG4gICAgdGFnRmE6ICfYrtmI2LHYp9qpINmF2K3ZhNuMINmIINit2KjZiNio2KfYqicsXG4gICAgYmFkZ2VJY29uOiAn8J+loycsXG4gICAgYmdHcmFkaWVudDogJ2Zyb20tdGVhbC01MDAvMjAgdmlhLWVtZXJhbGQtNTAwLzEwIHRvLWN5YW4tNTAwLzE1IGRhcms6ZnJvbS10ZWFsLTk1MC82MCBkYXJrOnZpYS1lbWVyYWxkLTk1MC80MCBkYXJrOnRvLWN5YW4tOTUwLzQwJyxcbiAgICBibG9iQ29sb3I6ICdiZy10ZWFsLTUwMC8yNScsXG4gICAgYWNjZW50Qm9yZGVyOiAnYm9yZGVyLXRlYWwtNTAwLzI1IGRhcms6Ym9yZGVyLXRlYWwtNTAwLzIwJyxcbiAgICB0YWdDb2xvcjogJ2JnLXRlYWwtNTAwLzE1IHRleHQtdGVhbC04MDAgZGFyazp0ZXh0LXRlYWwtMzAwIGJvcmRlci10ZWFsLTUwMC8zMCcsXG4gIH0sXG4gIGZhc3RfZm9vZDoge1xuICAgIGxhYmVsRmE6ICfZgdiz2KrigIzZgdmI2K8g2Ygg2b7Ysdqp2KfZhNix24wnLFxuICAgIHRhZ0ZhOiAn2YHYs9iq4oCM2YHZiNivINmIINi62LDYp9mH2KfbjCDYs9ix24zYuScsXG4gICAgYmFkZ2VJY29uOiAn8J+NlCcsXG4gICAgYmdHcmFkaWVudDogJ2Zyb20tb3JhbmdlLTUwMC8yMCB2aWEtcm9zZS01MDAvMTAgdG8tYW1iZXItNTAwLzIwIGRhcms6ZnJvbS1vcmFuZ2UtOTUwLzYwIGRhcms6dmlhLXJvc2UtOTUwLzQwIGRhcms6dG8tYW1iZXItOTUwLzQwJyxcbiAgICBibG9iQ29sb3I6ICdiZy1vcmFuZ2UtNTAwLzI1JyxcbiAgICBhY2NlbnRCb3JkZXI6ICdib3JkZXItb3JhbmdlLTUwMC8yNSBkYXJrOmJvcmRlci1vcmFuZ2UtNTAwLzIwJyxcbiAgICB0YWdDb2xvcjogJ2JnLW9yYW5nZS01MDAvMTUgdGV4dC1vcmFuZ2UtODAwIGRhcms6dGV4dC1vcmFuZ2UtMzAwIGJvcmRlci1vcmFuZ2UtNTAwLzMwJyxcbiAgfSxcbiAgZGVmYXVsdDoge1xuICAgIGxhYmVsRmE6ICfZhdmI2KfYryDYp9mI2YTbjNmHINi62LDYp9uM24wnLFxuICAgIHRhZ0ZhOiAn2YXYp9iv2Ycg2KfZiNmE24zZhyDZiCDYrtmI2LHYp9qp24wnLFxuICAgIGJhZGdlSWNvbjogJ/Cfjb3vuI8nLFxuICAgIGJnR3JhZGllbnQ6ICdmcm9tLWVtZXJhbGQtNTAwLzIwIHZpYS1bdmFyKC0tc3VyZmFjZS0yKV0gdG8tdGVhbC01MDAvMjAgZGFyazpmcm9tLWVtZXJhbGQtOTUwLzUwIGRhcms6dmlhLXNsYXRlLTkwMCBkYXJrOnRvLXRlYWwtOTUwLzQwJyxcbiAgICBibG9iQ29sb3I6ICdiZy1lbWVyYWxkLTUwMC8yMCcsXG4gICAgYWNjZW50Qm9yZGVyOiAnYm9yZGVyLWJsYWNrLzUgZGFyazpib3JkZXItd2hpdGUvMTAnLFxuICAgIHRhZ0NvbG9yOiAnYmctYW1iZXItNTAwLzE1IHRleHQtYW1iZXItODAwIGRhcms6dGV4dC1hbWJlci0zMDAgYm9yZGVyLWFtYmVyLTUwMC8yNScsXG4gIH0sXG59Il0sImZpbGUiOiIvc3JjL2RvbWFpbnMvbnV0cml0aW9uL2Zsb3dzL3BvcnRpb24tc2hlZXQvcG9ydGlvbi1zaGVldC10aGVtZXMuanMifQ==
+
+//# vitestCache=W3siZmlsZSI6IjEiLCJpZCI6IjEiLCJ1cmwiOiIyIiwiaW1wb3J0ZWRVcmxzIjoiMyIsIm1hcHBpbmdzIjpmYWxzZX0sIkQ6L2NvZGUvbmV3LXNwb3J0IDIvZnJvbnRlbmQvc3JjL2RvbWFpbnMvbnV0cml0aW9uL2Zsb3dzL3BvcnRpb24tc2hlZXQvcG9ydGlvbi1zaGVldC10aGVtZXMuanMiLCIvc3JjL2RvbWFpbnMvbnV0cml0aW9uL2Zsb3dzL3BvcnRpb24tc2hlZXQvcG9ydGlvbi1zaGVldC10aGVtZXMuanMiLFtdXQ==

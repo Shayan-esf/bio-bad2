@@ -1,0 +1,51 @@
+__vite_ssr_exportName__("BODYMAP_SLUG_TO_FOCUS", () => { try { return BODYMAP_SLUG_TO_FOCUS } catch {} });
+__vite_ssr_exportName__("FOCUS_TO_BODYMAP_SLUGS", () => { try { return FOCUS_TO_BODYMAP_SLUGS } catch {} });
+// Mapping between BodyMap SVG slugs and questionnaire focus muscle IDs
+const BODYMAP_SLUG_TO_FOCUS = {
+	deltoids: "shoulders",
+	chest: "chest",
+	biceps: "biceps",
+	forearm: "biceps",
+	abs: "abs",
+	obliques: "abs",
+	serratus: "abs",
+	quadriceps: "quads",
+	adductors: "quads",
+	"hip-flexors": "quads",
+	calves: "calves",
+	tibialis: "calves",
+	trapezius: "traps",
+	"upper-back": "traps",
+	lats: "lats",
+	triceps: "triceps",
+	"lower-back": "lower_back",
+	gluteal: "glutes",
+	hamstring: "hamstrings"
+};
+const FOCUS_TO_BODYMAP_SLUGS = {
+	shoulders: ["deltoids"],
+	chest: ["chest"],
+	biceps: ["biceps", "forearm"],
+	abs: [
+		"abs",
+		"obliques",
+		"serratus"
+	],
+	quads: [
+		"quadriceps",
+		"adductors",
+		"hip-flexors"
+	],
+	calves: ["calves", "tibialis"],
+	calves_back: ["calves", "tibialis"],
+	traps: ["trapezius", "upper-back"],
+	lats: ["lats"],
+	triceps: ["triceps"],
+	lower_back: ["lower-back"],
+	glutes: ["gluteal"],
+	hamstrings: ["hamstring"]
+};
+//# sourceMappingSource=vite-generated
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJtYXBwaW5ncyI6IkFBQUEsQ0FBQTs7O0FBQ08sTUFBTSx3QkFBd0I7Q0FDbkMsVUFBVTtDQUNWLE9BQU87Q0FDUCxRQUFRO0NBQ1IsU0FBUztDQUNULEtBQUs7Q0FDTCxVQUFVO0NBQ1YsVUFBVTtDQUNWLFlBQVk7Q0FDWixXQUFXO0NBQ1gsZUFBZTtDQUNmLFFBQVE7Q0FDUixVQUFVO0NBQ1YsV0FBVztDQUNYLGNBQWM7Q0FDZCxNQUFNO0NBQ04sU0FBUztDQUNULGNBQWM7Q0FDZCxTQUFTO0NBQ1QsV0FBVztBQUNiO0FBRU8sTUFBTSx5QkFBeUI7Q0FDcEMsV0FBVyxDQUFDLFVBQVU7Q0FDdEIsT0FBTyxDQUFDLE9BQU87Q0FDZixRQUFRLENBQUMsVUFBVSxTQUFTO0NBQzVCLEtBQUs7RUFBQztFQUFPO0VBQVk7Q0FBVTtDQUNuQyxPQUFPO0VBQUM7RUFBYztFQUFhO0NBQWE7Q0FDaEQsUUFBUSxDQUFDLFVBQVUsVUFBVTtDQUM3QixhQUFhLENBQUMsVUFBVSxVQUFVO0NBQ2xDLE9BQU8sQ0FBQyxhQUFhLFlBQVk7Q0FDakMsTUFBTSxDQUFDLE1BQU07Q0FDYixTQUFTLENBQUMsU0FBUztDQUNuQixZQUFZLENBQUMsWUFBWTtDQUN6QixRQUFRLENBQUMsU0FBUztDQUNsQixZQUFZLENBQUMsV0FBVztBQUMxQiIsIm5hbWVzIjpbXSwiaWdub3JlTGlzdCI6W10sInNvdXJjZXMiOlsibWFwcy5qcyJdLCJzb3VyY2VzQ29udGVudCI6WyIvLyBNYXBwaW5nIGJldHdlZW4gQm9keU1hcCBTVkcgc2x1Z3MgYW5kIHF1ZXN0aW9ubmFpcmUgZm9jdXMgbXVzY2xlIElEc1xuZXhwb3J0IGNvbnN0IEJPRFlNQVBfU0xVR19UT19GT0NVUyA9IHtcbiAgZGVsdG9pZHM6ICdzaG91bGRlcnMnLFxuICBjaGVzdDogJ2NoZXN0JyxcbiAgYmljZXBzOiAnYmljZXBzJyxcbiAgZm9yZWFybTogJ2JpY2VwcycsXG4gIGFiczogJ2FicycsXG4gIG9ibGlxdWVzOiAnYWJzJyxcbiAgc2VycmF0dXM6ICdhYnMnLFxuICBxdWFkcmljZXBzOiAncXVhZHMnLFxuICBhZGR1Y3RvcnM6ICdxdWFkcycsXG4gICdoaXAtZmxleG9ycyc6ICdxdWFkcycsXG4gIGNhbHZlczogJ2NhbHZlcycsXG4gIHRpYmlhbGlzOiAnY2FsdmVzJyxcbiAgdHJhcGV6aXVzOiAndHJhcHMnLFxuICAndXBwZXItYmFjayc6ICd0cmFwcycsXG4gIGxhdHM6ICdsYXRzJyxcbiAgdHJpY2VwczogJ3RyaWNlcHMnLFxuICAnbG93ZXItYmFjayc6ICdsb3dlcl9iYWNrJyxcbiAgZ2x1dGVhbDogJ2dsdXRlcycsXG4gIGhhbXN0cmluZzogJ2hhbXN0cmluZ3MnLFxufVxuXG5leHBvcnQgY29uc3QgRk9DVVNfVE9fQk9EWU1BUF9TTFVHUyA9IHtcbiAgc2hvdWxkZXJzOiBbJ2RlbHRvaWRzJ10sXG4gIGNoZXN0OiBbJ2NoZXN0J10sXG4gIGJpY2VwczogWydiaWNlcHMnLCAnZm9yZWFybSddLFxuICBhYnM6IFsnYWJzJywgJ29ibGlxdWVzJywgJ3NlcnJhdHVzJ10sXG4gIHF1YWRzOiBbJ3F1YWRyaWNlcHMnLCAnYWRkdWN0b3JzJywgJ2hpcC1mbGV4b3JzJ10sXG4gIGNhbHZlczogWydjYWx2ZXMnLCAndGliaWFsaXMnXSxcbiAgY2FsdmVzX2JhY2s6IFsnY2FsdmVzJywgJ3RpYmlhbGlzJ10sXG4gIHRyYXBzOiBbJ3RyYXBleml1cycsICd1cHBlci1iYWNrJ10sXG4gIGxhdHM6IFsnbGF0cyddLFxuICB0cmljZXBzOiBbJ3RyaWNlcHMnXSxcbiAgbG93ZXJfYmFjazogWydsb3dlci1iYWNrJ10sXG4gIGdsdXRlczogWydnbHV0ZWFsJ10sXG4gIGhhbXN0cmluZ3M6IFsnaGFtc3RyaW5nJ10sXG59XG4iXSwiZmlsZSI6Ii9zcmMvZG9tYWlucy93ZWlnaHQvY29tcG9uZW50cy9jb21wcmVoZW5zaXZlL21hcHMuanMifQ==
+
+//# vitestCache=W3siZmlsZSI6IjEiLCJpZCI6IjEiLCJ1cmwiOiIyIiwiaW1wb3J0ZWRVcmxzIjoiMyIsIm1hcHBpbmdzIjpmYWxzZX0sIkQ6L2NvZGUvbmV3LXNwb3J0IDIvZnJvbnRlbmQvc3JjL2RvbWFpbnMvd2VpZ2h0L2NvbXBvbmVudHMvY29tcHJlaGVuc2l2ZS9tYXBzLmpzIiwiL3NyYy9kb21haW5zL3dlaWdodC9jb21wb25lbnRzL2NvbXByZWhlbnNpdmUvbWFwcy5qcyIsW11d

@@ -1,0 +1,40 @@
+__vite_ssr_exportName__("introTone", () => { try { return introTone } catch {} });
+// One accent per tab of the first-run tour. The class strings are written out in full on
+// purpose: Tailwind scans this file, and an interpolated `bg-${tone}-500` would never be emitted.
+const BLUE = {
+	pill: "border-sky-500/20 bg-sky-500/10 text-sky-700 dark:border-sky-400/25 dark:bg-sky-400/10 dark:text-sky-300",
+	halo: "bg-sky-400/25 dark:bg-sky-400/20",
+	icon: "bg-sky-500/10 text-sky-600 dark:bg-sky-400/15 dark:text-sky-300",
+	bar: "bg-sky-500 dark:bg-sky-400"
+};
+const EMERALD = {
+	pill: "border-emerald-500/20 bg-emerald-500/10 text-emerald-700 dark:border-emerald-400/25 dark:bg-emerald-400/10 dark:text-emerald-300",
+	halo: "bg-emerald-400/25 dark:bg-emerald-400/20",
+	icon: "bg-emerald-500/10 text-emerald-600 dark:bg-emerald-400/15 dark:text-emerald-300",
+	bar: "bg-emerald-500 dark:bg-emerald-400"
+};
+const VIOLET = {
+	pill: "border-violet-500/20 bg-violet-500/10 text-violet-700 dark:border-violet-400/25 dark:bg-violet-400/10 dark:text-violet-300",
+	halo: "bg-violet-400/25 dark:bg-violet-400/20",
+	icon: "bg-violet-500/10 text-violet-600 dark:bg-violet-400/15 dark:text-violet-300",
+	bar: "bg-violet-500 dark:bg-violet-400"
+};
+const AMBER = {
+	pill: "border-amber-500/25 bg-amber-500/10 text-amber-700 dark:border-amber-400/25 dark:bg-amber-400/10 dark:text-amber-300",
+	halo: "bg-amber-400/25 dark:bg-amber-400/20",
+	icon: "bg-amber-500/10 text-amber-600 dark:bg-amber-400/15 dark:text-amber-300",
+	bar: "bg-amber-500 dark:bg-amber-400"
+};
+const INTRO_TONES = {
+	blue: BLUE,
+	emerald: EMERALD,
+	violet: VIOLET,
+	amber: AMBER
+};
+function introTone(tone) {
+	return INTRO_TONES[tone] || BLUE;
+}
+//# sourceMappingSource=vite-generated
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJtYXBwaW5ncyI6IkFBQUEsQ0FBQTs7O0FBRUEsTUFBTSxPQUFPO0NBQ1gsTUFBTTtDQUNOLE1BQU07Q0FDTixNQUFNO0NBQ04sS0FBSztBQUNQO0FBRUEsTUFBTSxVQUFVO0NBQ2QsTUFBTTtDQUNOLE1BQU07Q0FDTixNQUFNO0NBQ04sS0FBSztBQUNQO0FBRUEsTUFBTSxTQUFTO0NBQ2IsTUFBTTtDQUNOLE1BQU07Q0FDTixNQUFNO0NBQ04sS0FBSztBQUNQO0FBRUEsTUFBTSxRQUFRO0NBQ1osTUFBTTtDQUNOLE1BQU07Q0FDTixNQUFNO0NBQ04sS0FBSztBQUNQO0FBRUEsTUFBTSxjQUFjO0NBQUUsTUFBTTtDQUFNLFNBQVM7Q0FBUyxRQUFRO0NBQVEsT0FBTztBQUFNO0FBRTFFLFNBQVMsVUFBVSxNQUFNO0NBQzlCLE9BQU8sWUFBWSxTQUFTO0FBQzlCIiwibmFtZXMiOltdLCJpZ25vcmVMaXN0IjpbXSwic291cmNlcyI6WyJpbnRyb1RvbmVzLmpzIl0sInNvdXJjZXNDb250ZW50IjpbIi8vIE9uZSBhY2NlbnQgcGVyIHRhYiBvZiB0aGUgZmlyc3QtcnVuIHRvdXIuIFRoZSBjbGFzcyBzdHJpbmdzIGFyZSB3cml0dGVuIG91dCBpbiBmdWxsIG9uXG4vLyBwdXJwb3NlOiBUYWlsd2luZCBzY2FucyB0aGlzIGZpbGUsIGFuZCBhbiBpbnRlcnBvbGF0ZWQgYGJnLSR7dG9uZX0tNTAwYCB3b3VsZCBuZXZlciBiZSBlbWl0dGVkLlxuY29uc3QgQkxVRSA9IHtcbiAgcGlsbDogJ2JvcmRlci1za3ktNTAwLzIwIGJnLXNreS01MDAvMTAgdGV4dC1za3ktNzAwIGRhcms6Ym9yZGVyLXNreS00MDAvMjUgZGFyazpiZy1za3ktNDAwLzEwIGRhcms6dGV4dC1za3ktMzAwJyxcbiAgaGFsbzogJ2JnLXNreS00MDAvMjUgZGFyazpiZy1za3ktNDAwLzIwJyxcbiAgaWNvbjogJ2JnLXNreS01MDAvMTAgdGV4dC1za3ktNjAwIGRhcms6Ymctc2t5LTQwMC8xNSBkYXJrOnRleHQtc2t5LTMwMCcsXG4gIGJhcjogJ2JnLXNreS01MDAgZGFyazpiZy1za3ktNDAwJyxcbn1cblxuY29uc3QgRU1FUkFMRCA9IHtcbiAgcGlsbDogJ2JvcmRlci1lbWVyYWxkLTUwMC8yMCBiZy1lbWVyYWxkLTUwMC8xMCB0ZXh0LWVtZXJhbGQtNzAwIGRhcms6Ym9yZGVyLWVtZXJhbGQtNDAwLzI1IGRhcms6YmctZW1lcmFsZC00MDAvMTAgZGFyazp0ZXh0LWVtZXJhbGQtMzAwJyxcbiAgaGFsbzogJ2JnLWVtZXJhbGQtNDAwLzI1IGRhcms6YmctZW1lcmFsZC00MDAvMjAnLFxuICBpY29uOiAnYmctZW1lcmFsZC01MDAvMTAgdGV4dC1lbWVyYWxkLTYwMCBkYXJrOmJnLWVtZXJhbGQtNDAwLzE1IGRhcms6dGV4dC1lbWVyYWxkLTMwMCcsXG4gIGJhcjogJ2JnLWVtZXJhbGQtNTAwIGRhcms6YmctZW1lcmFsZC00MDAnLFxufVxuXG5jb25zdCBWSU9MRVQgPSB7XG4gIHBpbGw6ICdib3JkZXItdmlvbGV0LTUwMC8yMCBiZy12aW9sZXQtNTAwLzEwIHRleHQtdmlvbGV0LTcwMCBkYXJrOmJvcmRlci12aW9sZXQtNDAwLzI1IGRhcms6YmctdmlvbGV0LTQwMC8xMCBkYXJrOnRleHQtdmlvbGV0LTMwMCcsXG4gIGhhbG86ICdiZy12aW9sZXQtNDAwLzI1IGRhcms6YmctdmlvbGV0LTQwMC8yMCcsXG4gIGljb246ICdiZy12aW9sZXQtNTAwLzEwIHRleHQtdmlvbGV0LTYwMCBkYXJrOmJnLXZpb2xldC00MDAvMTUgZGFyazp0ZXh0LXZpb2xldC0zMDAnLFxuICBiYXI6ICdiZy12aW9sZXQtNTAwIGRhcms6YmctdmlvbGV0LTQwMCcsXG59XG5cbmNvbnN0IEFNQkVSID0ge1xuICBwaWxsOiAnYm9yZGVyLWFtYmVyLTUwMC8yNSBiZy1hbWJlci01MDAvMTAgdGV4dC1hbWJlci03MDAgZGFyazpib3JkZXItYW1iZXItNDAwLzI1IGRhcms6YmctYW1iZXItNDAwLzEwIGRhcms6dGV4dC1hbWJlci0zMDAnLFxuICBoYWxvOiAnYmctYW1iZXItNDAwLzI1IGRhcms6YmctYW1iZXItNDAwLzIwJyxcbiAgaWNvbjogJ2JnLWFtYmVyLTUwMC8xMCB0ZXh0LWFtYmVyLTYwMCBkYXJrOmJnLWFtYmVyLTQwMC8xNSBkYXJrOnRleHQtYW1iZXItMzAwJyxcbiAgYmFyOiAnYmctYW1iZXItNTAwIGRhcms6YmctYW1iZXItNDAwJyxcbn1cblxuY29uc3QgSU5UUk9fVE9ORVMgPSB7IGJsdWU6IEJMVUUsIGVtZXJhbGQ6IEVNRVJBTEQsIHZpb2xldDogVklPTEVULCBhbWJlcjogQU1CRVIgfVxuXG5leHBvcnQgZnVuY3Rpb24gaW50cm9Ub25lKHRvbmUpIHtcbiAgcmV0dXJuIElOVFJPX1RPTkVTW3RvbmVdIHx8IEJMVUVcbn1cbiJdLCJmaWxlIjoiL3NyYy9kb21haW5zL2F1dGgvY29tcG9uZW50cy9vbmJvYXJkaW5nL2ludHJvVG9uZXMuanMifQ==
+
+//# vitestCache=W3siZmlsZSI6IjEiLCJpZCI6IjEiLCJ1cmwiOiIyIiwiaW1wb3J0ZWRVcmxzIjoiMyIsIm1hcHBpbmdzIjpmYWxzZX0sIkQ6L2NvZGUvbmV3LXNwb3J0IDIvZnJvbnRlbmQvc3JjL2RvbWFpbnMvYXV0aC9jb21wb25lbnRzL29uYm9hcmRpbmcvaW50cm9Ub25lcy5qcyIsIi9zcmMvZG9tYWlucy9hdXRoL2NvbXBvbmVudHMvb25ib2FyZGluZy9pbnRyb1RvbmVzLmpzIixbXV0=

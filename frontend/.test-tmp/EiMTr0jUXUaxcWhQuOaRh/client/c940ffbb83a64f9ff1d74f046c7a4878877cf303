@@ -1,0 +1,18 @@
+__vite_ssr_exportName__("weightDeltaTone", () => { try { return weightDeltaTone } catch {} });
+__vite_ssr_exportName__("DELTA_TONE_CLASS", () => { try { return DELTA_TONE_CLASS } catch {} });
+// Goal-aware delta semantics for the weight domain: moving toward the target reads
+// as success, moving away as a gentle warning (never alarm red), no target = neutral.
+function weightDeltaTone(delta, targetW, currentW) {
+	if (delta == null || delta === 0 || !targetW || currentW == null) return "neutral";
+	const wantsGain = Number(targetW) > Number(currentW);
+	return delta > 0 === wantsGain ? "good" : "warn";
+};
+const DELTA_TONE_CLASS = {
+	good: "bg-[var(--status-good-bg)] text-[var(--status-good-text)]",
+	warn: "bg-[var(--status-medium-bg)] text-[var(--status-medium-text)]",
+	neutral: "bg-[var(--surface-3)] text-[var(--label-2)]"
+};
+//# sourceMappingSource=vite-generated
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJtYXBwaW5ncyI6IkFBQUEsQ0FBQTs7OztBQUVPLFNBQVMsZ0JBQWdCLE9BQU8sU0FBUyxVQUFVO0NBQ3hELElBQUksU0FBUyxRQUFRLFVBQVUsS0FBSyxDQUFDLFdBQVcsWUFBWSxNQUFNLE9BQU87Q0FDekUsTUFBTSxZQUFZLE9BQU8sT0FBTyxJQUFJLE9BQU8sUUFBUTtDQUNuRCxPQUFRLFFBQVEsTUFBTyxZQUFZLFNBQVM7QUFDOUM7QUFFTyxNQUFNLG1CQUFtQjtDQUM5QixNQUFNO0NBQ04sTUFBTTtDQUNOLFNBQVM7QUFDWCIsIm5hbWVzIjpbXSwiaWdub3JlTGlzdCI6W10sInNvdXJjZXMiOlsiZGVsdGEtdG9uZS5qcyJdLCJzb3VyY2VzQ29udGVudCI6WyIvLyBHb2FsLWF3YXJlIGRlbHRhIHNlbWFudGljcyBmb3IgdGhlIHdlaWdodCBkb21haW46IG1vdmluZyB0b3dhcmQgdGhlIHRhcmdldCByZWFkc1xuLy8gYXMgc3VjY2VzcywgbW92aW5nIGF3YXkgYXMgYSBnZW50bGUgd2FybmluZyAobmV2ZXIgYWxhcm0gcmVkKSwgbm8gdGFyZ2V0ID0gbmV1dHJhbC5cbmV4cG9ydCBmdW5jdGlvbiB3ZWlnaHREZWx0YVRvbmUoZGVsdGEsIHRhcmdldFcsIGN1cnJlbnRXKSB7XG4gIGlmIChkZWx0YSA9PSBudWxsIHx8IGRlbHRhID09PSAwIHx8ICF0YXJnZXRXIHx8IGN1cnJlbnRXID09IG51bGwpIHJldHVybiAnbmV1dHJhbCdcbiAgY29uc3Qgd2FudHNHYWluID0gTnVtYmVyKHRhcmdldFcpID4gTnVtYmVyKGN1cnJlbnRXKVxuICByZXR1cm4gKGRlbHRhID4gMCkgPT09IHdhbnRzR2FpbiA/ICdnb29kJyA6ICd3YXJuJ1xufVxuXG5leHBvcnQgY29uc3QgREVMVEFfVE9ORV9DTEFTUyA9IHtcbiAgZ29vZDogJ2JnLVt2YXIoLS1zdGF0dXMtZ29vZC1iZyldIHRleHQtW3ZhcigtLXN0YXR1cy1nb29kLXRleHQpXScsXG4gIHdhcm46ICdiZy1bdmFyKC0tc3RhdHVzLW1lZGl1bS1iZyldIHRleHQtW3ZhcigtLXN0YXR1cy1tZWRpdW0tdGV4dCldJyxcbiAgbmV1dHJhbDogJ2JnLVt2YXIoLS1zdXJmYWNlLTMpXSB0ZXh0LVt2YXIoLS1sYWJlbC0yKV0nLFxufVxuIl0sImZpbGUiOiIvc3JjL2RvbWFpbnMvd2VpZ2h0L2xpYi9kZWx0YS10b25lLmpzIn0=
+
+//# vitestCache=W3siZmlsZSI6IjEiLCJpZCI6IjEiLCJ1cmwiOiIyIiwiaW1wb3J0ZWRVcmxzIjoiMyIsIm1hcHBpbmdzIjpmYWxzZX0sIkQ6L2NvZGUvbmV3LXNwb3J0IDIvZnJvbnRlbmQvc3JjL2RvbWFpbnMvd2VpZ2h0L2xpYi9kZWx0YS10b25lLmpzIiwiL3NyYy9kb21haW5zL3dlaWdodC9saWIvZGVsdGEtdG9uZS5qcyIsW11d

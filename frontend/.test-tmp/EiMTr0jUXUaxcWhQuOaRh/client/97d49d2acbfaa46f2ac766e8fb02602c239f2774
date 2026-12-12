@@ -1,0 +1,18 @@
+__vite_ssr_exportName__("setPublicMediaBase", () => { try { return setPublicMediaBase } catch {} });
+__vite_ssr_exportName__("publicMediaUrl", () => { try { return publicMediaUrl } catch {} });
+let serverBase = "";
+function setPublicMediaBase(base) {
+	serverBase = base || "";
+};
+// Public uploads live on the API server. Packaged assets, private MediaRefs,
+// local previews and external URLs use their own existing transports.
+function publicMediaUrl(url) {
+	if (typeof url === "string" && /^\/img\/challenge-banners\/(?:home-beginner|core|home-legs|cardio|flexibility|fatburn|home-fullbody|gym-fullbody|dumbbell|gym-legs|upper-lower|ppl|strength|shred|vtaper)\.png(?:[?#]|$)/.test(url)) {
+		return url.replace(/\.png(?=[?#]|$)/, ".webp");
+	};
+	return serverBase && typeof url === "string" && /^\/api\/exercise-media\/[a-z\d_.-]+(?:[?#]|$)/i.test(url) ? serverBase + url : url;
+}
+//# sourceMappingSource=vite-generated
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJtYXBwaW5ncyI6IkFBQUEsQ0FBQTs7QUFBQSxJQUFJLGFBQWE7QUFFVixTQUFTLG1CQUFtQixNQUFNO0NBQ3ZDLGFBQWEsUUFBUTtBQUN2Qjs7O0FBSU8sU0FBUyxlQUFlLEtBQUs7Q0FDbEMsSUFBSSxPQUFPLFFBQVEsWUFBWSwyTEFBMkwsS0FBSyxHQUFHLEdBQUc7RUFDbk8sT0FBTyxJQUFJLFFBQVEsbUJBQW1CLE9BQU87Q0FDL0M7Q0FDQSxPQUFPLGNBQWMsT0FBTyxRQUFRLFlBQVksaURBQWlELEtBQUssR0FBRyxJQUNyRyxhQUFhLE1BQ2I7QUFDTiIsIm5hbWVzIjpbXSwiaWdub3JlTGlzdCI6W10sInNvdXJjZXMiOlsicHVibGljLW1lZGlhLXVybC5qcyJdLCJzb3VyY2VzQ29udGVudCI6WyJsZXQgc2VydmVyQmFzZSA9ICcnXG5cbmV4cG9ydCBmdW5jdGlvbiBzZXRQdWJsaWNNZWRpYUJhc2UoYmFzZSkge1xuICBzZXJ2ZXJCYXNlID0gYmFzZSB8fCAnJ1xufVxuXG4vLyBQdWJsaWMgdXBsb2FkcyBsaXZlIG9uIHRoZSBBUEkgc2VydmVyLiBQYWNrYWdlZCBhc3NldHMsIHByaXZhdGUgTWVkaWFSZWZzLFxuLy8gbG9jYWwgcHJldmlld3MgYW5kIGV4dGVybmFsIFVSTHMgdXNlIHRoZWlyIG93biBleGlzdGluZyB0cmFuc3BvcnRzLlxuZXhwb3J0IGZ1bmN0aW9uIHB1YmxpY01lZGlhVXJsKHVybCkge1xuICBpZiAodHlwZW9mIHVybCA9PT0gJ3N0cmluZycgJiYgL15cXC9pbWdcXC9jaGFsbGVuZ2UtYmFubmVyc1xcLyg/OmhvbWUtYmVnaW5uZXJ8Y29yZXxob21lLWxlZ3N8Y2FyZGlvfGZsZXhpYmlsaXR5fGZhdGJ1cm58aG9tZS1mdWxsYm9keXxneW0tZnVsbGJvZHl8ZHVtYmJlbGx8Z3ltLWxlZ3N8dXBwZXItbG93ZXJ8cHBsfHN0cmVuZ3RofHNocmVkfHZ0YXBlcilcXC5wbmcoPzpbPyNdfCQpLy50ZXN0KHVybCkpIHtcbiAgICByZXR1cm4gdXJsLnJlcGxhY2UoL1xcLnBuZyg/PVs/I118JCkvLCAnLndlYnAnKVxuICB9XG4gIHJldHVybiBzZXJ2ZXJCYXNlICYmIHR5cGVvZiB1cmwgPT09ICdzdHJpbmcnICYmIC9eXFwvYXBpXFwvZXhlcmNpc2UtbWVkaWFcXC9bYS16XFxkXy4tXSsoPzpbPyNdfCQpL2kudGVzdCh1cmwpXG4gICAgPyBzZXJ2ZXJCYXNlICsgdXJsXG4gICAgOiB1cmxcbn1cbiJdLCJmaWxlIjoiL3NyYy9zaGFyZWQvYXBpL3B1YmxpYy1tZWRpYS11cmwuanMifQ==
+
+//# vitestCache=W3siZmlsZSI6IjEiLCJpZCI6IjEiLCJ1cmwiOiIyIiwiaW1wb3J0ZWRVcmxzIjoiMyIsIm1hcHBpbmdzIjpmYWxzZX0sIkQ6L2NvZGUvbmV3LXNwb3J0IDIvZnJvbnRlbmQvc3JjL3NoYXJlZC9hcGkvcHVibGljLW1lZGlhLXVybC5qcyIsIi9zcmMvc2hhcmVkL2FwaS9wdWJsaWMtbWVkaWEtdXJsLmpzIixbXV0=

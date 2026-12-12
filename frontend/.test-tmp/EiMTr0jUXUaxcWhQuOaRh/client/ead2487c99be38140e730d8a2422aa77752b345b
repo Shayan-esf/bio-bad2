@@ -1,0 +1,181 @@
+__vite_ssr_exportName__("setSlots", () => { try { return setSlots } catch {} });
+const __vite_ssr_import_0__ = await __vite_ssr_import__("/node_modules/react/index.js", {"importedNames":["Fragment"]});
+const __vite_ssr_import_1__ = await __vite_ssr_import__("/src/shared/ui/Icon.jsx", {"importedNames":["default"]});
+const __vite_ssr_import_2__ = await __vite_ssr_import__("/src/domains/workout/components/exercise-block/SetExtras.jsx", {"importedNames":["default"]});
+const __vite_ssr_import_3__ = await __vite_ssr_import__("/src/shared/lib/i18n/i18n.js", {"importedNames":["t","tn"]});
+const __vite_ssr_import_4__ = await __vite_ssr_import__("/src/shared/lib/i18n/format.js", {"importedNames":["fmtNum"]});
+const __vite_ssr_import_5__ = await __vite_ssr_import__("/src/domains/workout/lib/workout-set-ops.js", {"importedNames":["setUI"]});
+const __vite_ssr_import_6__ = await __vite_ssr_import__("/src/domains/workout/lib/workout-model.js", {"importedNames":["isWarmupRow","isSideSet","isRestPauseSet","isDropSet"]});
+const __vite_ssr_import_7__ = await __vite_ssr_import__("/src/domains/workout/lib/history/history.js", {"importedNames":["setSpanAt"]});
+const __vite_ssr_import_8__ = await __vite_ssr_import__("/src/domains/workout/lib/progression/pyramid.js", {"importedNames":["maxRecordAt"]});
+const __vite_ssr_import_9__ = await __vite_ssr_import__("/src/domains/workout/components/exercise-block/set-rows.jsx", {"importedNames":["plainRow","sideStack","swipeRow"]});
+const __vite_ssr_import_10__ = await __vite_ssr_import__("/node_modules/react/jsx-dev-runtime.js", {"importedNames":["jsxDEV","Fragment"]});
+
+
+
+
+
+
+
+
+
+
+var _jsxFileName = "D:/code/new-sport 2/frontend/src/domains/workout/components/exercise-block/set-slots.jsx";
+
+/**
+* Every set slot of one exercise: the phase headers, the row (or L/R stack), its swipe wrapper,
+* the swipe hint, the plate line and the drop/burst extras. Moved verbatim out of the
+* ExerciseBlock return; `ctx` carries the bindings the closure read from the enclosing render.
+*/
+function setSlots(ctx) {
+	const { entry, perSide, mode, col1, col2, col3, H, S, swipeHint, swipeOn, loadLine, loadStep, stepLoad, setDropField, setClusterField, removeDrop, removeCluster, wc, addDropRow, addBurstRow, nextSetIdx } = ctx;
+	const plainRow = (s, i) => (0,__vite_ssr_import_9__.plainRow)(s, i, ctx);
+	const sideStack = (s, i, phaseNum) => (0,__vite_ssr_import_9__.sideStack)(s, i, phaseNum, ctx);
+	const swipeRow = (s, i, row) => (0,__vite_ssr_import_9__.swipeRow)(s, i, row, ctx);
+	return entry.sets.map((s, i) => {
+		const warm = (0,__vite_ssr_import_6__.isWarmupRow)(s);
+		const warmBefore = i > 0 && (0,__vite_ssr_import_6__.isWarmupRow)(entry.sets[i - 1]);
+		const isFirstWarmup = warm && !warmBefore;
+		// Numbering restarts per phase: with two warm-ups the first work set reads 1, not 3.
+		const phaseNum = entry.sets.slice(0, i + 1).filter((x) => (0,__vite_ssr_import_6__.isWarmupRow)(x) === warm).length;
+		// A timed per-side hold is an L row and an R row that delete and copy as one set, so they
+		// also swipe as one: the L row's turn draws both, the R row's draws neither.
+		const [spanStart, spanCount] = (0,__vite_ssr_import_7__.setSpanAt)(entry.sets, i);
+		const pairHead = spanCount === 2 && spanStart === i;
+		const pairTail = spanCount === 2 && spanStart !== i;
+		return /* @__PURE__ */ (0,__vite_ssr_import_10__.jsxDEV)((0,__vite_ssr_import_0__.Fragment), { children: [
+			isFirstWarmup && /* @__PURE__ */ (0,__vite_ssr_import_10__.jsxDEV)("div", {
+				className: "setph setph-warmup",
+				children: (0,__vite_ssr_import_3__.t)("Warm-up")
+			}, void 0, false, {
+				fileName: _jsxFileName,
+				lineNumber: 35,
+				columnNumber: 25
+			}, this),
+			!warm && warmBefore && /* @__PURE__ */ (0,__vite_ssr_import_10__.jsxDEV)("div", { className: "setsep" }, void 0, false, {
+				fileName: _jsxFileName,
+				lineNumber: 36,
+				columnNumber: 31
+			}, this),
+			!warm && s.max && /* @__PURE__ */ (0,__vite_ssr_import_10__.jsxDEV)("div", {
+				className: "setph",
+				children: [(0,__vite_ssr_import_3__.t)("Max: as many reps as you can"), (() => {
+					const rec = (0,__vite_ssr_import_8__.maxRecordAt)(H.workouts, entry.id, s.w);
+					if (!rec) return null;
+					return " · " + (rec.w > 0 ? (0,__vite_ssr_import_3__.tn)("Record: {0} rep at {1}", "Record: {0} reps at {1}", rec.r, (0,__vite_ssr_import_4__.fmtNum)(rec.w) + " " + S.unit) : (0,__vite_ssr_import_3__.tn)("Record: {0} rep", "Record: {0} reps", rec.r));
+				})()]
+			}, void 0, true, {
+				fileName: _jsxFileName,
+				lineNumber: 39,
+				columnNumber: 26
+			}, this),
+			/* @__PURE__ */ (0,__vite_ssr_import_10__.jsxDEV)("div", {
+				className: "setslot",
+				"data-warmup": warm || undefined,
+				"data-next-set": !pairTail && (i === nextSetIdx || pairHead && i + 1 === nextSetIdx) || undefined,
+				children: [
+					!pairTail && swipeRow(s, i, perSide && (0,__vite_ssr_import_6__.isSideSet)(s) ? sideStack(s, i, phaseNum) : pairHead ? /* @__PURE__ */ (0,__vite_ssr_import_10__.jsxDEV)((0,__vite_ssr_import_10__.Fragment), { children: [plainRow(s, i), plainRow(entry.sets[i + 1], i + 1)] }, void 0, true, {
+						fileName: _jsxFileName,
+						lineNumber: 46,
+						columnNumber: 24
+					}, this) : plainRow(s, i)),
+					swipeHint && swipeHint.i === i && swipeOn && /* @__PURE__ */ (0,__vite_ssr_import_10__.jsxDEV)("div", {
+						className: "swhint",
+						children: /* @__PURE__ */ (0,__vite_ssr_import_10__.jsxDEV)("button", {
+							type: "button",
+							onClick: () => (0,__vite_ssr_import_5__.setUI)({ swipeHint: null }),
+							children: [
+								/* @__PURE__ */ (0,__vite_ssr_import_10__.jsxDEV)((0,__vite_ssr_import_1__.default), { name: "swap" }, void 0, false, {
+									fileName: _jsxFileName,
+									lineNumber: 49,
+									columnNumber: 13
+								}, this),
+								/* @__PURE__ */ (0,__vite_ssr_import_10__.jsxDEV)("span", { children: (0,__vite_ssr_import_3__.t)("Psst: swipe a set. Left deletes, right copies.") }, void 0, false, {
+									fileName: _jsxFileName,
+									lineNumber: 49,
+									columnNumber: 33
+								}, this),
+								/* @__PURE__ */ (0,__vite_ssr_import_10__.jsxDEV)((0,__vite_ssr_import_1__.default), { name: "xmark" }, void 0, false, {
+									fileName: _jsxFileName,
+									lineNumber: 49,
+									columnNumber: 99
+								}, this)
+							]
+						}, void 0, true, {
+							fileName: _jsxFileName,
+							lineNumber: 48,
+							columnNumber: 11
+						}, this)
+					}, void 0, false, {
+						fileName: _jsxFileName,
+						lineNumber: 47,
+						columnNumber: 55
+					}, this),
+					loadLine(String(i)),
+					!warm && mode === "reps" && /* @__PURE__ */ (0,__vite_ssr_import_10__.jsxDEV)((0,__vite_ssr_import_10__.Fragment), { children: [/* @__PURE__ */ (0,__vite_ssr_import_10__.jsxDEV)((0,__vite_ssr_import_2__.default), {
+						row: s,
+						i,
+						loadStep,
+						stepLoad,
+						onDropField: setDropField,
+						onClusterField: setClusterField,
+						onRemoveDrop: removeDrop,
+						onRemoveCluster: removeCluster,
+						onLoadLine: loadLine
+					}, void 0, false, {
+						fileName: _jsxFileName,
+						lineNumber: 57,
+						columnNumber: 11
+					}, this), wc.setShortcuts && /* @__PURE__ */ (0,__vite_ssr_import_10__.jsxDEV)("div", {
+						className: "setextra",
+						children: [!(0,__vite_ssr_import_6__.isRestPauseSet)(s) && /* @__PURE__ */ (0,__vite_ssr_import_10__.jsxDEV)("button", {
+							className: "chip add",
+							onClick: () => addDropRow(i),
+							children: [/* @__PURE__ */ (0,__vite_ssr_import_10__.jsxDEV)((0,__vite_ssr_import_1__.default), { name: "arrowDown" }, void 0, false, {
+								fileName: _jsxFileName,
+								lineNumber: 59,
+								columnNumber: 95
+							}, this), (0,__vite_ssr_import_3__.t)("+ Drop")]
+						}, void 0, true, {
+							fileName: _jsxFileName,
+							lineNumber: 59,
+							columnNumber: 36
+						}, this), !(0,__vite_ssr_import_6__.isDropSet)(s) && /* @__PURE__ */ (0,__vite_ssr_import_10__.jsxDEV)("button", {
+							className: "chip add",
+							onClick: () => addBurstRow(i),
+							children: [/* @__PURE__ */ (0,__vite_ssr_import_10__.jsxDEV)((0,__vite_ssr_import_1__.default), { name: "bolt" }, void 0, false, {
+								fileName: _jsxFileName,
+								lineNumber: 60,
+								columnNumber: 91
+							}, this), (0,__vite_ssr_import_3__.t)("+ Burst")]
+						}, void 0, true, {
+							fileName: _jsxFileName,
+							lineNumber: 60,
+							columnNumber: 31
+						}, this)]
+					}, void 0, true, {
+						fileName: _jsxFileName,
+						lineNumber: 58,
+						columnNumber: 31
+					}, this)] }, void 0, true, {
+						fileName: _jsxFileName,
+						lineNumber: 56,
+						columnNumber: 38
+					}, this)
+				]
+			}, void 0, true, {
+				fileName: _jsxFileName,
+				lineNumber: 44,
+				columnNumber: 7
+			}, this)
+		] }, i, true, {
+			fileName: _jsxFileName,
+			lineNumber: 34,
+			columnNumber: 12
+		}, this);
+	});
+}
+//# sourceMappingSource=vite-generated
+//# sourceMappingURL=data:application/json;base64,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QUMsZ0NBQUQ7TUFBVyxLQUFLO01BQU07TUFBYTtNQUFvQjtNQUFVLGFBQWE7TUFBYyxnQkFBZ0I7TUFBaUIsY0FBYztNQUFZLGlCQUFpQjtNQUFlLFlBQVk7S0FBVzs7OztlQUM3TSxHQUFHLGdCQUFnQixrREFBQyxPQUFEO01BQUssV0FBVTtnQkFBZixDQUNqQixDQUFDLHlDQUFlLENBQUMsS0FBSyxrREFBQyxVQUFEO09BQVEsV0FBVTtPQUFXLGVBQWUsV0FBVyxDQUFDO2lCQUF4RCxDQUEyRCxxREFBQyxnQ0FBRCxFQUFNLE1BQUssWUFBYTs7OztpQkFBRSw0QkFBRSxRQUFRLENBQVU7Ozs7O2dCQUMvSCxDQUFDLG9DQUFVLENBQUMsS0FBSyxrREFBQyxVQUFEO09BQVEsV0FBVTtPQUFXLGVBQWUsWUFBWSxDQUFDO2lCQUF6RCxDQUE0RCxxREFBQyxnQ0FBRCxFQUFNLE1BQUssT0FBUTs7OztpQkFBRSw0QkFBRSxTQUFTLENBQVU7Ozs7O2NBQ3JIOzs7OzthQUNMOzs7OztJQUNDOzs7Ozs7RUFDRyxLQTlCWTs7OztTQThCWjtDQUNaLENBQUM7QUFDSCIsIm5hbWVzIjpbXSwiaWdub3JlTGlzdCI6W10sInNvdXJjZXMiOlsic2V0LXNsb3RzLmpzeCJdLCJzb3VyY2VzQ29udGVudCI6WyJpbXBvcnQgeyBGcmFnbWVudCB9IGZyb20gJ3JlYWN0J1xuaW1wb3J0IEljb24gZnJvbSAnQHNoYXJlZC91aS9JY29uLmpzeCdcbmltcG9ydCBTZXRFeHRyYXMgZnJvbSAnLi9TZXRFeHRyYXMuanN4J1xuaW1wb3J0IHsgdCwgdG4gfSBmcm9tICdAc2hhcmVkL2xpYi9pMThuL2kxOG4uanMnXG5pbXBvcnQgeyBmbXROdW0gfSBmcm9tICdAc2hhcmVkL2xpYi9pMThuL2Zvcm1hdC5qcydcbmltcG9ydCB7IHNldFVJIH0gZnJvbSAnLi4vLi4vbGliL3dvcmtvdXQtc2V0LW9wcy5qcydcbmltcG9ydCB7IGlzV2FybXVwUm93LCBpc1NpZGVTZXQsIGlzUmVzdFBhdXNlU2V0LCBpc0Ryb3BTZXQgfSBmcm9tICcuLi8uLi9saWIvd29ya291dC1tb2RlbC5qcydcbmltcG9ydCB7IHNldFNwYW5BdCB9IGZyb20gJy4uLy4uL2xpYi9oaXN0b3J5L2hpc3RvcnkuanMnXG5pbXBvcnQgeyBtYXhSZWNvcmRBdCB9IGZyb20gJy4uLy4uL2xpYi9wcm9ncmVzc2lvbi9weXJhbWlkLmpzJ1xuaW1wb3J0IHsgcGxhaW5Sb3cgYXMgcGxhaW5Sb3dPZiwgc2lkZVN0YWNrIGFzIHNpZGVTdGFja09mLCBzd2lwZVJvdyBhcyBzd2lwZVJvd09mIH0gZnJvbSAnLi9zZXQtcm93cy5qc3gnXG5cbi8qKlxuICogRXZlcnkgc2V0IHNsb3Qgb2Ygb25lIGV4ZXJjaXNlOiB0aGUgcGhhc2UgaGVhZGVycywgdGhlIHJvdyAob3IgTC9SIHN0YWNrKSwgaXRzIHN3aXBlIHdyYXBwZXIsXG4gKiB0aGUgc3dpcGUgaGludCwgdGhlIHBsYXRlIGxpbmUgYW5kIHRoZSBkcm9wL2J1cnN0IGV4dHJhcy4gTW92ZWQgdmVyYmF0aW0gb3V0IG9mIHRoZVxuICogRXhlcmNpc2VCbG9jayByZXR1cm47IGBjdHhgIGNhcnJpZXMgdGhlIGJpbmRpbmdzIHRoZSBjbG9zdXJlIHJlYWQgZnJvbSB0aGUgZW5jbG9zaW5nIHJlbmRlci5cbiAqL1xuZXhwb3J0IGZ1bmN0aW9uIHNldFNsb3RzKGN0eCkge1xuICBjb25zdCB7IGVudHJ5LCBwZXJTaWRlLCBtb2RlLCBjb2wxLCBjb2wyLCBjb2wzLCBILCBTLCBzd2lwZUhpbnQsIHN3aXBlT24sIGxvYWRMaW5lLCBsb2FkU3RlcCwgc3RlcExvYWQsXG4gICAgc2V0RHJvcEZpZWxkLCBzZXRDbHVzdGVyRmllbGQsIHJlbW92ZURyb3AsIHJlbW92ZUNsdXN0ZXIsIHdjLCBhZGREcm9wUm93LCBhZGRCdXJzdFJvdywgbmV4dFNldElkeCB9ID0gY3R4XG4gIGNvbnN0IHBsYWluUm93ID0gKHMsIGkpID0+IHBsYWluUm93T2YocywgaSwgY3R4KVxuICBjb25zdCBzaWRlU3RhY2sgPSAocywgaSwgcGhhc2VOdW0pID0+IHNpZGVTdGFja09mKHMsIGksIHBoYXNlTnVtLCBjdHgpXG4gIGNvbnN0IHN3aXBlUm93ID0gKHMsIGksIHJvdykgPT4gc3dpcGVSb3dPZihzLCBpLCByb3csIGN0eClcbiAgcmV0dXJuIGVudHJ5LnNldHMubWFwKChzLCBpKSA9PiB7XG4gICAgY29uc3Qgd2FybSA9IGlzV2FybXVwUm93KHMpXG4gICAgY29uc3Qgd2FybUJlZm9yZSA9IGkgPiAwICYmIGlzV2FybXVwUm93KGVudHJ5LnNldHNbaSAtIDFdKVxuICAgIGNvbnN0IGlzRmlyc3RXYXJtdXAgPSB3YXJtICYmICF3YXJtQmVmb3JlXG4gICAgLy8gTnVtYmVyaW5nIHJlc3RhcnRzIHBlciBwaGFzZTogd2l0aCB0d28gd2FybS11cHMgdGhlIGZpcnN0IHdvcmsgc2V0IHJlYWRzIDEsIG5vdCAzLlxuICAgIGNvbnN0IHBoYXNlTnVtID0gZW50cnkuc2V0cy5zbGljZSgwLCBpICsgMSkuZmlsdGVyKHggPT4gaXNXYXJtdXBSb3coeCkgPT09IHdhcm0pLmxlbmd0aFxuICAgIC8vIEEgdGltZWQgcGVyLXNpZGUgaG9sZCBpcyBhbiBMIHJvdyBhbmQgYW4gUiByb3cgdGhhdCBkZWxldGUgYW5kIGNvcHkgYXMgb25lIHNldCwgc28gdGhleVxuICAgIC8vIGFsc28gc3dpcGUgYXMgb25lOiB0aGUgTCByb3cncyB0dXJuIGRyYXdzIGJvdGgsIHRoZSBSIHJvdydzIGRyYXdzIG5laXRoZXIuXG4gICAgY29uc3QgW3NwYW5TdGFydCwgc3BhbkNvdW50XSA9IHNldFNwYW5BdChlbnRyeS5zZXRzLCBpKVxuICAgIGNvbnN0IHBhaXJIZWFkID0gc3BhbkNvdW50ID09PSAyICYmIHNwYW5TdGFydCA9PT0gaVxuICAgIGNvbnN0IHBhaXJUYWlsID0gc3BhbkNvdW50ID09PSAyICYmIHNwYW5TdGFydCAhPT0gaVxuICAgIHJldHVybiA8RnJhZ21lbnQga2V5PXtpfT5cbiAgICAgIHtpc0ZpcnN0V2FybXVwICYmIDxkaXYgY2xhc3NOYW1lPVwic2V0cGggc2V0cGgtd2FybXVwXCI+e3QoJ1dhcm0tdXAnKX08L2Rpdj59XG4gICAgICB7IXdhcm0gJiYgd2FybUJlZm9yZSAmJiA8ZGl2IGNsYXNzTmFtZT1cInNldHNlcFwiIC8+fVxuICAgICAgey8qIEEgcHlyYW1pZCdzIE1heCBzZXQ6IHRoZSByZXBzIGFyZSB3aGF0IHlvdSBtYW5hZ2VkLCBub3QgYSBudW1iZXIgdG8gaGl0LiAqL31cbiAgICAgIHsvKiBXaXRoIHRoZSByZWNvcmQgdG8gYmVhdCBhdCB0aGlzIHNldCdzIHdlaWdodCBvciBoZWF2aWVyLCBmcm9tIGJlZm9yZSB0aGlzIHNlc3Npb24uICovfVxuICAgICAgeyF3YXJtICYmIHMubWF4ICYmIDxkaXYgY2xhc3NOYW1lPVwic2V0cGhcIj57dCgnTWF4OiBhcyBtYW55IHJlcHMgYXMgeW91IGNhbicpfXsoKCkgPT4ge1xuICAgICAgICBjb25zdCByZWMgPSBtYXhSZWNvcmRBdChILndvcmtvdXRzLCBlbnRyeS5pZCwgcy53KVxuICAgICAgICBpZiAoIXJlYykgcmV0dXJuIG51bGxcbiAgICAgICAgcmV0dXJuICcgwrcgJyArIChyZWMudyA+IDAgPyB0bignUmVjb3JkOiB7MH0gcmVwIGF0IHsxfScsICdSZWNvcmQ6IHswfSByZXBzIGF0IHsxfScsIHJlYy5yLCBmbXROdW0ocmVjLncpICsgJyAnICsgUy51bml0KSA6IHRuKCdSZWNvcmQ6IHswfSByZXAnLCAnUmVjb3JkOiB7MH0gcmVwcycsIHJlYy5yKSlcbiAgICAgIH0pKCl9PC9kaXY+fVxuICAgICAgPGRpdiBjbGFzc05hbWU9XCJzZXRzbG90XCIgZGF0YS13YXJtdXA9e3dhcm0gfHwgdW5kZWZpbmVkfSBkYXRhLW5leHQtc2V0PXshcGFpclRhaWwgJiYgKGkgPT09IG5leHRTZXRJZHggfHwgKHBhaXJIZWFkICYmIGkgKyAxID09PSBuZXh0U2V0SWR4KSkgfHwgdW5kZWZpbmVkfT5cbiAgICAgICAgeyFwYWlyVGFpbCAmJiBzd2lwZVJvdyhzLCBpLCBwZXJTaWRlICYmIGlzU2lkZVNldChzKSA/IHNpZGVTdGFjayhzLCBpLCBwaGFzZU51bSlcbiAgICAgICAgICA6IHBhaXJIZWFkID8gPD57cGxhaW5Sb3cocywgaSl9e3BsYWluUm93KGVudHJ5LnNldHNbaSArIDFdLCBpICsgMSl9PC8+IDogcGxhaW5Sb3cocywgaSkpfVxuICAgICAgICB7c3dpcGVIaW50ICYmIHN3aXBlSGludC5pID09PSBpICYmIHN3aXBlT24gJiYgPGRpdiBjbGFzc05hbWU9XCJzd2hpbnRcIj5cbiAgICAgICAgICA8YnV0dG9uIHR5cGU9XCJidXR0b25cIiBvbkNsaWNrPXsoKSA9PiBzZXRVSSh7IHN3aXBlSGludDogbnVsbCB9KX0+XG4gICAgICAgICAgICA8SWNvbiBuYW1lPVwic3dhcFwiIC8+PHNwYW4+e3QoJ1Bzc3Q6IHN3aXBlIGEgc2V0LiBMZWZ0IGRlbGV0ZXMsIHJpZ2h0IGNvcGllcy4nKX08L3NwYW4+PEljb24gbmFtZT1cInhtYXJrXCIgLz5cbiAgICAgICAgICA8L2J1dHRvbj5cbiAgICAgICAgPC9kaXY+fVxuICAgICAgICB7bG9hZExpbmUoU3RyaW5nKGkpKX1cbiAgICAgICAgey8qIERyb3Atc2V0cyBhbmQgcmVzdC1wYXVzZSBidXJzdHMgZXh0ZW5kIHRoaXMgc2FtZSByb3cg4oCUIG5vIGxvbmcgcmVzdCwgbm8gbmV3IHNldC5cbiAgICAgICAgICAgIEEgcGxhbm5lZCBleGVyY2lzZSBhcnJpdmVzIHdpdGggdGhlc2UgYWxyZWFkeSBmaWxsZWQgaW4gKGFwcGx5SW50ZW5zaWZpZXJQbGFuKTtcbiAgICAgICAgICAgIGV2ZXJ5IHZhbHVlIGhlcmUgaXMganVzdCBhcyBlZGl0YWJsZSBhcyB0aGUgbWFpbiByb3cncyBvd24gd2VpZ2h0L3JlcHMuICovfVxuICAgICAgICB7IXdhcm0gJiYgbW9kZSA9PT0gJ3JlcHMnICYmIDw+XG4gICAgICAgICAgPFNldEV4dHJhcyByb3c9e3N9IGk9e2l9IGxvYWRTdGVwPXtsb2FkU3RlcH0gc3RlcExvYWQ9e3N0ZXBMb2FkfSBvbkRyb3BGaWVsZD17c2V0RHJvcEZpZWxkfSBvbkNsdXN0ZXJGaWVsZD17c2V0Q2x1c3RlckZpZWxkfSBvblJlbW92ZURyb3A9e3JlbW92ZURyb3B9IG9uUmVtb3ZlQ2x1c3Rlcj17cmVtb3ZlQ2x1c3Rlcn0gb25Mb2FkTGluZT17bG9hZExpbmV9IC8+XG4gICAgICAgICAge3djLnNldFNob3J0Y3V0cyAmJiA8ZGl2IGNsYXNzTmFtZT1cInNldGV4dHJhXCI+XG4gICAgICAgICAgICB7IWlzUmVzdFBhdXNlU2V0KHMpICYmIDxidXR0b24gY2xhc3NOYW1lPVwiY2hpcCBhZGRcIiBvbkNsaWNrPXsoKSA9PiBhZGREcm9wUm93KGkpfT48SWNvbiBuYW1lPVwiYXJyb3dEb3duXCIgLz57dCgnKyBEcm9wJyl9PC9idXR0b24+fVxuICAgICAgICAgICAgeyFpc0Ryb3BTZXQocykgJiYgPGJ1dHRvbiBjbGFzc05hbWU9XCJjaGlwIGFkZFwiIG9uQ2xpY2s9eygpID0+IGFkZEJ1cnN0Um93KGkpfT48SWNvbiBuYW1lPVwiYm9sdFwiIC8+e3QoJysgQnVyc3QnKX08L2J1dHRvbj59XG4gICAgICAgICAgPC9kaXY+fVxuICAgICAgICA8Lz59XG4gICAgICA8L2Rpdj5cbiAgICA8L0ZyYWdtZW50PlxuICB9KVxufVxuIl0sImZpbGUiOiIvc3JjL2RvbWFpbnMvd29ya291dC9jb21wb25lbnRzL2V4ZXJjaXNlLWJsb2NrL3NldC1zbG90cy5qc3gifQ==
+
+//# vitestCache=W3siZmlsZSI6IjEiLCJpZCI6IjEiLCJ1cmwiOiIyIiwiaW1wb3J0ZWRVcmxzIjoiMyIsIm1hcHBpbmdzIjpmYWxzZX0sIkQ6L2NvZGUvbmV3LXNwb3J0IDIvZnJvbnRlbmQvc3JjL2RvbWFpbnMvd29ya291dC9jb21wb25lbnRzL2V4ZXJjaXNlLWJsb2NrL3NldC1zbG90cy5qc3giLCIvc3JjL2RvbWFpbnMvd29ya291dC9jb21wb25lbnRzL2V4ZXJjaXNlLWJsb2NrL3NldC1zbG90cy5qc3giLFtdXQ==

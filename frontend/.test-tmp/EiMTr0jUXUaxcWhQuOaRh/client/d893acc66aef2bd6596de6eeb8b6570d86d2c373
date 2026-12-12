@@ -1,0 +1,176 @@
+__vite_ssr_exportName__("syncHealthTelemetry", () => { try { return syncHealthTelemetry } catch {} });
+__vite_ssr_exportName__("fetchHealthSummary", () => { try { return fetchHealthSummary } catch {} });
+__vite_ssr_exportName__("fetchHealthRecords", () => { try { return fetchHealthRecords } catch {} });
+__vite_ssr_exportName__("fetchFatBurnSummary", () => { try { return fetchFatBurnSummary } catch {} });
+__vite_ssr_exportName__("fetchMetricDetail", () => { try { return fetchMetricDetail } catch {} });
+__vite_ssr_exportName__("fetchHealthStatus", () => { try { return fetchHealthStatus } catch {} });
+__vite_ssr_exportName__("fetchHealthLatest", () => { try { return fetchHealthLatest } catch {} });
+__vite_ssr_exportName__("fetchHealthSyncHistory", () => { try { return fetchHealthSyncHistory } catch {} });
+__vite_ssr_exportName__("deleteHealthTelemetry", () => { try { return deleteHealthTelemetry } catch {} });
+const __vite_ssr_import_0__ = await __vite_ssr_import__("/src/shared/api/api.js", {"importedNames":["api"]});
+/**
+* Frontend Client for Backend Health Telemetry Endpoints (/api/health-metrics/*)
+*/
+
+/**
+* Uploads a batch of health metrics (daily summaries, sleep sessions, HR samples) to the backend.
+*/
+async function syncHealthTelemetry(batch) {
+	if (!batch || typeof batch !== "object") return {
+		ok: false,
+		error: "invalid batch"
+	};
+	try {
+		return await (0,__vite_ssr_import_0__.api)("/api/health-metrics/sync", {
+			method: "POST",
+			body: JSON.stringify(batch)
+		});
+	} catch (err) {
+		console.warn("[health-api] sync failed:", err.message);
+		return {
+			ok: false,
+			error: err.message
+		};
+	}
+};
+/**
+* Retrieves aggregate health statistics and daily summaries for a given date range.
+*/
+async function fetchHealthSummary({ fromDate, toDate, limit = 30 } = {}) {
+	try {
+		const params = new URLSearchParams();
+		if (fromDate) params.set("fromDate", fromDate);
+		if (toDate) params.set("toDate", toDate);
+		if (limit) params.set("limit", String(limit));
+		const query = params.toString() ? `?${params.toString()}` : "";
+		return await (0,__vite_ssr_import_0__.api)(`/api/health-metrics/summary${query}`, { method: "GET" });
+	} catch (err) {
+		console.warn("[health-api] fetch summary failed:", err.message);
+		return {
+			ok: false,
+			error: err.message,
+			summaries: [],
+			stats: null
+		};
+	}
+};
+/**
+* Retrieves specific timeseries records (e.g. sleep sessions, heartRate).
+*/
+async function fetchHealthRecords({ type = "daily", fromTime, toTime, limit = 100, timeout = 3e3 } = {}) {
+	try {
+		const params = new URLSearchParams();
+		if (type) params.set("type", type);
+		if (fromTime) params.set("fromTime", String(fromTime));
+		if (toTime) params.set("toTime", String(toTime));
+		if (limit) params.set("limit", String(limit));
+		return await (0,__vite_ssr_import_0__.api)(`/api/health-metrics/records?${params.toString()}`, {
+			method: "GET",
+			timeout
+		});
+	} catch (err) {
+		console.warn("[health-api] fetch records failed:", err.message);
+		return {
+			ok: false,
+			error: err.message,
+			records: [],
+			stats: null
+		};
+	}
+};
+/**
+* Retrieves fat burn metabolic analysis and substrate oxidation partition.
+*/
+async function fetchFatBurnSummary({ date, fromTime, toTime } = {}) {
+	try {
+		const params = new URLSearchParams();
+		if (date) params.set("date", date);
+		if (fromTime) params.set("fromTime", String(fromTime));
+		if (toTime) params.set("toTime", String(toTime));
+		return await (0,__vite_ssr_import_0__.api)(`/api/health-metrics/fat-burn?${params.toString()}`, { method: "GET" });
+	} catch (err) {
+		console.warn("[health-api] fetch fat-burn failed:", err.message);
+		return {
+			ok: false,
+			error: err.message,
+			analysis: null
+		};
+	}
+};
+/**
+* Retrieves card detail timeseries and clinical analytics for any metric
+* (steps, heart_rate, resting_heart_rate, hrv, sleep, calories, blood_oxygen,
+* blood_pressure, body_composition, skin_temperature, menstrual_cycle, vo2_max, blood_glucose).
+*/
+async function fetchMetricDetail(metricType, { fromTime, toTime, limit = 100 } = {}) {
+	return await fetchHealthRecords({
+		type: metricType,
+		fromTime,
+		toTime,
+		limit
+	});
+};
+/**
+* Checks server health telemetry status.
+*/
+async function fetchHealthStatus() {
+	try {
+		return await (0,__vite_ssr_import_0__.api)("/api/health-metrics/status", { method: "GET" });
+	} catch (err) {
+		return {
+			ok: false,
+			error: err.message
+		};
+	}
+};
+/**
+* Retrieves the latest consolidated health telemetry snapshot for dashboard cards.
+*/
+async function fetchHealthLatest({ timeout = 3e3 } = {}) {
+	try {
+		return await (0,__vite_ssr_import_0__.api)("/api/health-metrics/latest", {
+			method: "GET",
+			timeout
+		});
+	} catch (err) {
+		console.warn("[health-api] fetch latest failed:", err.message);
+		return {
+			ok: false,
+			error: err.message,
+			hasData: false,
+			latestVitals: null
+		};
+	}
+};
+/**
+* Retrieves recent health sync events history from the backend.
+*/
+async function fetchHealthSyncHistory({ limit = 20 } = {}) {
+	try {
+		return await (0,__vite_ssr_import_0__.api)(`/api/health-metrics/history?limit=${limit}`, { method: "GET" });
+	} catch (err) {
+		console.warn("[health-api] fetch sync history failed:", err.message);
+		return {
+			ok: false,
+			error: err.message,
+			history: []
+		};
+	}
+};
+/**
+* Permanently removes user's health telemetry on server.
+*/
+async function deleteHealthTelemetry() {
+	try {
+		return await (0,__vite_ssr_import_0__.api)("/api/health-metrics", { method: "DELETE" });
+	} catch (err) {
+		return {
+			ok: false,
+			error: err.message
+		};
+	}
+}
+//# sourceMappingSource=vite-generated
+//# sourceMappingURL=data:application/json;base64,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Q0YsT0FBTyxNQUFNLDhCQUFJLDhCQUE4QixFQUFFLFFBQVEsTUFBTSxDQUFDO0NBQ2xFLFNBQVMsS0FBSztFQUNaLE9BQU87R0FBRSxJQUFJO0dBQU8sT0FBTyxJQUFJO0VBQVE7Q0FDekM7QUFDRjs7OztBQUtPLGVBQWUsa0JBQWtCLEVBQUUsVUFBVSxRQUFTLENBQUMsR0FBRztDQUMvRCxJQUFJO0VBQ0YsT0FBTyxNQUFNLDhCQUFJLDhCQUE4QjtHQUFFLFFBQVE7R0FBTztFQUFRLENBQUM7Q0FDM0UsU0FBUyxLQUFLO0VBQ1osUUFBUSxLQUFLLHFDQUFxQyxJQUFJLE9BQU87RUFDN0QsT0FBTztHQUFFLElBQUk7R0FBTyxPQUFPLElBQUk7R0FBUyxTQUFTO0dBQU8sY0FBYztFQUFLO0NBQzdFO0FBQ0Y7Ozs7QUFLTyxlQUFlLHVCQUF1QixFQUFFLFFBQVEsT0FBTyxDQUFDLEdBQUc7Q0FDaEUsSUFBSTtFQUNGLE9BQU8sTUFBTSw4QkFBSSxxQ0FBcUMsU0FBUyxFQUFFLFFBQVEsTUFBTSxDQUFDO0NBQ2xGLFNBQVMsS0FBSztFQUNaLFFBQVEsS0FBSywyQ0FBMkMsSUFBSSxPQUFPO0VBQ25FLE9BQU87R0FBRSxJQUFJO0dBQU8sT0FBTyxJQUFJO0dBQVMsU0FBUyxDQUFDO0VBQUU7Q0FDdEQ7QUFDRjs7OztBQUtPLGVBQWUsd0JBQXdCO0NBQzVDLElBQUk7RUFDRixPQUFPLE1BQU0sOEJBQUksdUJBQXVCLEVBQUUsUUFBUSxTQUFTLENBQUM7Q0FDOUQsU0FBUyxLQUFLO0VBQ1osT0FBTztHQUFFLElBQUk7R0FBTyxPQUFPLElBQUk7RUFBUTtDQUN6QztBQUNGIiwibmFtZXMiOltdLCJpZ25vcmVMaXN0IjpbXSwic291cmNlcyI6WyJoZWFsdGgtYXBpLmpzIl0sInNvdXJjZXNDb250ZW50IjpbIi8qKlxuICogRnJvbnRlbmQgQ2xpZW50IGZvciBCYWNrZW5kIEhlYWx0aCBUZWxlbWV0cnkgRW5kcG9pbnRzICgvYXBpL2hlYWx0aC1tZXRyaWNzLyopXG4gKi9cblxuaW1wb3J0IHsgYXBpIH0gZnJvbSAnQHNoYXJlZC9hcGkvYXBpLmpzJ1xuXG4vKipcbiAqIFVwbG9hZHMgYSBiYXRjaCBvZiBoZWFsdGggbWV0cmljcyAoZGFpbHkgc3VtbWFyaWVzLCBzbGVlcCBzZXNzaW9ucywgSFIgc2FtcGxlcykgdG8gdGhlIGJhY2tlbmQuXG4gKi9cbmV4cG9ydCBhc3luYyBmdW5jdGlvbiBzeW5jSGVhbHRoVGVsZW1ldHJ5KGJhdGNoKSB7XG4gIGlmICghYmF0Y2ggfHwgdHlwZW9mIGJhdGNoICE9PSAnb2JqZWN0JykgcmV0dXJuIHsgb2s6IGZhbHNlLCBlcnJvcjogJ2ludmFsaWQgYmF0Y2gnIH1cbiAgdHJ5IHtcbiAgICByZXR1cm4gYXdhaXQgYXBpKCcvYXBpL2hlYWx0aC1tZXRyaWNzL3N5bmMnLCB7XG4gICAgICBtZXRob2Q6ICdQT1NUJyxcbiAgICAgIGJvZHk6IEpTT04uc3RyaW5naWZ5KGJhdGNoKVxuICAgIH0pXG4gIH0gY2F0Y2ggKGVycikge1xuICAgIGNvbnNvbGUud2FybignW2hlYWx0aC1hcGldIHN5bmMgZmFpbGVkOicsIGVyci5tZXNzYWdlKVxuICAgIHJldHVybiB7IG9rOiBmYWxzZSwgZXJyb3I6IGVyci5tZXNzYWdlIH1cbiAgfVxufVxuXG4vKipcbiAqIFJldHJpZXZlcyBhZ2dyZWdhdGUgaGVhbHRoIHN0YXRpc3RpY3MgYW5kIGRhaWx5IHN1bW1hcmllcyBmb3IgYSBnaXZlbiBkYXRlIHJhbmdlLlxuICovXG5leHBvcnQgYXN5bmMgZnVuY3Rpb24gZmV0Y2hIZWFsdGhTdW1tYXJ5KHsgZnJvbURhdGUsIHRvRGF0ZSwgbGltaXQgPSAzMCB9ID0ge30pIHtcbiAgdHJ5IHtcbiAgICBjb25zdCBwYXJhbXMgPSBuZXcgVVJMU2VhcmNoUGFyYW1zKClcbiAgICBpZiAoZnJvbURhdGUpIHBhcmFtcy5zZXQoJ2Zyb21EYXRlJywgZnJvbURhdGUpXG4gICAgaWYgKHRvRGF0ZSkgcGFyYW1zLnNldCgndG9EYXRlJywgdG9EYXRlKVxuICAgIGlmIChsaW1pdCkgcGFyYW1zLnNldCgnbGltaXQnLCBTdHJpbmcobGltaXQpKVxuXG4gICAgY29uc3QgcXVlcnkgPSBwYXJhbXMudG9TdHJpbmcoKSA/IGA/JHtwYXJhbXMudG9TdHJpbmcoKX1gIDogJydcbiAgICByZXR1cm4gYXdhaXQgYXBpKGAvYXBpL2hlYWx0aC1tZXRyaWNzL3N1bW1hcnkke3F1ZXJ5fWAsIHsgbWV0aG9kOiAnR0VUJyB9KVxuICB9IGNhdGNoIChlcnIpIHtcbiAgICBjb25zb2xlLndhcm4oJ1toZWFsdGgtYXBpXSBmZXRjaCBzdW1tYXJ5IGZhaWxlZDonLCBlcnIubWVzc2FnZSlcbiAgICByZXR1cm4geyBvazogZmFsc2UsIGVycm9yOiBlcnIubWVzc2FnZSwgc3VtbWFyaWVzOiBbXSwgc3RhdHM6IG51bGwgfVxuICB9XG59XG5cbi8qKlxuICogUmV0cmlldmVzIHNwZWNpZmljIHRpbWVzZXJpZXMgcmVjb3JkcyAoZS5nLiBzbGVlcCBzZXNzaW9ucywgaGVhcnRSYXRlKS5cbiAqL1xuZXhwb3J0IGFzeW5jIGZ1bmN0aW9uIGZldGNoSGVhbHRoUmVjb3Jkcyh7IHR5cGUgPSAnZGFpbHknLCBmcm9tVGltZSwgdG9UaW1lLCBsaW1pdCA9IDEwMCwgdGltZW91dCA9IDMwMDAgfSA9IHt9KSB7XG4gIHRyeSB7XG4gICAgY29uc3QgcGFyYW1zID0gbmV3IFVSTFNlYXJjaFBhcmFtcygpXG4gICAgaWYgKHR5cGUpIHBhcmFtcy5zZXQoJ3R5cGUnLCB0eXBlKVxuICAgIGlmIChmcm9tVGltZSkgcGFyYW1zLnNldCgnZnJvbVRpbWUnLCBTdHJpbmcoZnJvbVRpbWUpKVxuICAgIGlmICh0b1RpbWUpIHBhcmFtcy5zZXQoJ3RvVGltZScsIFN0cmluZyh0b1RpbWUpKVxuICAgIGlmIChsaW1pdCkgcGFyYW1zLnNldCgnbGltaXQnLCBTdHJpbmcobGltaXQpKVxuXG4gICAgcmV0dXJuIGF3YWl0IGFwaShgL2FwaS9oZWFsdGgtbWV0cmljcy9yZWNvcmRzPyR7cGFyYW1zLnRvU3RyaW5nKCl9YCwgeyBtZXRob2Q6ICdHRVQnLCB0aW1lb3V0IH0pXG4gIH0gY2F0Y2ggKGVycikge1xuICAgIGNvbnNvbGUud2FybignW2hlYWx0aC1hcGldIGZldGNoIHJlY29yZHMgZmFpbGVkOicsIGVyci5tZXNzYWdlKVxuICAgIHJldHVybiB7IG9rOiBmYWxzZSwgZXJyb3I6IGVyci5tZXNzYWdlLCByZWNvcmRzOiBbXSwgc3RhdHM6IG51bGwgfVxuICB9XG59XG5cbi8qKlxuICogUmV0cmlldmVzIGZhdCBidXJuIG1ldGFib2xpYyBhbmFseXNpcyBhbmQgc3Vic3RyYXRlIG94aWRhdGlvbiBwYXJ0aXRpb24uXG4gKi9cbmV4cG9ydCBhc3luYyBmdW5jdGlvbiBmZXRjaEZhdEJ1cm5TdW1tYXJ5KHsgZGF0ZSwgZnJvbVRpbWUsIHRvVGltZSB9ID0ge30pIHtcbiAgdHJ5IHtcbiAgICBjb25zdCBwYXJhbXMgPSBuZXcgVVJMU2VhcmNoUGFyYW1zKClcbiAgICBpZiAoZGF0ZSkgcGFyYW1zLnNldCgnZGF0ZScsIGRhdGUpXG4gICAgaWYgKGZyb21UaW1lKSBwYXJhbXMuc2V0KCdmcm9tVGltZScsIFN0cmluZyhmcm9tVGltZSkpXG4gICAgaWYgKHRvVGltZSkgcGFyYW1zLnNldCgndG9UaW1lJywgU3RyaW5nKHRvVGltZSkpXG5cbiAgICByZXR1cm4gYXdhaXQgYXBpKGAvYXBpL2hlYWx0aC1tZXRyaWNzL2ZhdC1idXJuPyR7cGFyYW1zLnRvU3RyaW5nKCl9YCwgeyBtZXRob2Q6ICdHRVQnIH0pXG4gIH0gY2F0Y2ggKGVycikge1xuICAgIGNvbnNvbGUud2FybignW2hlYWx0aC1hcGldIGZldGNoIGZhdC1idXJuIGZhaWxlZDonLCBlcnIubWVzc2FnZSlcbiAgICByZXR1cm4geyBvazogZmFsc2UsIGVycm9yOiBlcnIubWVzc2FnZSwgYW5hbHlzaXM6IG51bGwgfVxuICB9XG59XG5cbi8qKlxuICogUmV0cmlldmVzIGNhcmQgZGV0YWlsIHRpbWVzZXJpZXMgYW5kIGNsaW5pY2FsIGFuYWx5dGljcyBmb3IgYW55IG1ldHJpY1xuICogKHN0ZXBzLCBoZWFydF9yYXRlLCByZXN0aW5nX2hlYXJ0X3JhdGUsIGhydiwgc2xlZXAsIGNhbG9yaWVzLCBibG9vZF9veHlnZW4sXG4gKiBibG9vZF9wcmVzc3VyZSwgYm9keV9jb21wb3NpdGlvbiwgc2tpbl90ZW1wZXJhdHVyZSwgbWVuc3RydWFsX2N5Y2xlLCB2bzJfbWF4LCBibG9vZF9nbHVjb3NlKS5cbiAqL1xuZXhwb3J0IGFzeW5jIGZ1bmN0aW9uIGZldGNoTWV0cmljRGV0YWlsKG1ldHJpY1R5cGUsIHsgZnJvbVRpbWUsIHRvVGltZSwgbGltaXQgPSAxMDAgfSA9IHt9KSB7XG4gIHJldHVybiBhd2FpdCBmZXRjaEhlYWx0aFJlY29yZHMoeyB0eXBlOiBtZXRyaWNUeXBlLCBmcm9tVGltZSwgdG9UaW1lLCBsaW1pdCB9KVxufVxuXG4vKipcbiAqIENoZWNrcyBzZXJ2ZXIgaGVhbHRoIHRlbGVtZXRyeSBzdGF0dXMuXG4gKi9cbmV4cG9ydCBhc3luYyBmdW5jdGlvbiBmZXRjaEhlYWx0aFN0YXR1cygpIHtcbiAgdHJ5IHtcbiAgICByZXR1cm4gYXdhaXQgYXBpKCcvYXBpL2hlYWx0aC1tZXRyaWNzL3N0YXR1cycsIHsgbWV0aG9kOiAnR0VUJyB9KVxuICB9IGNhdGNoIChlcnIpIHtcbiAgICByZXR1cm4geyBvazogZmFsc2UsIGVycm9yOiBlcnIubWVzc2FnZSB9XG4gIH1cbn1cblxuLyoqXG4gKiBSZXRyaWV2ZXMgdGhlIGxhdGVzdCBjb25zb2xpZGF0ZWQgaGVhbHRoIHRlbGVtZXRyeSBzbmFwc2hvdCBmb3IgZGFzaGJvYXJkIGNhcmRzLlxuICovXG5leHBvcnQgYXN5bmMgZnVuY3Rpb24gZmV0Y2hIZWFsdGhMYXRlc3QoeyB0aW1lb3V0ID0gMzAwMCB9ID0ge30pIHtcbiAgdHJ5IHtcbiAgICByZXR1cm4gYXdhaXQgYXBpKCcvYXBpL2hlYWx0aC1tZXRyaWNzL2xhdGVzdCcsIHsgbWV0aG9kOiAnR0VUJywgdGltZW91dCB9KVxuICB9IGNhdGNoIChlcnIpIHtcbiAgICBjb25zb2xlLndhcm4oJ1toZWFsdGgtYXBpXSBmZXRjaCBsYXRlc3QgZmFpbGVkOicsIGVyci5tZXNzYWdlKVxuICAgIHJldHVybiB7IG9rOiBmYWxzZSwgZXJyb3I6IGVyci5tZXNzYWdlLCBoYXNEYXRhOiBmYWxzZSwgbGF0ZXN0Vml0YWxzOiBudWxsIH1cbiAgfVxufVxuXG4vKipcbiAqIFJldHJpZXZlcyByZWNlbnQgaGVhbHRoIHN5bmMgZXZlbnRzIGhpc3RvcnkgZnJvbSB0aGUgYmFja2VuZC5cbiAqL1xuZXhwb3J0IGFzeW5jIGZ1bmN0aW9uIGZldGNoSGVhbHRoU3luY0hpc3RvcnkoeyBsaW1pdCA9IDIwIH0gPSB7fSkge1xuICB0cnkge1xuICAgIHJldHVybiBhd2FpdCBhcGkoYC9hcGkvaGVhbHRoLW1ldHJpY3MvaGlzdG9yeT9saW1pdD0ke2xpbWl0fWAsIHsgbWV0aG9kOiAnR0VUJyB9KVxuICB9IGNhdGNoIChlcnIpIHtcbiAgICBjb25zb2xlLndhcm4oJ1toZWFsdGgtYXBpXSBmZXRjaCBzeW5jIGhpc3RvcnkgZmFpbGVkOicsIGVyci5tZXNzYWdlKVxuICAgIHJldHVybiB7IG9rOiBmYWxzZSwgZXJyb3I6IGVyci5tZXNzYWdlLCBoaXN0b3J5OiBbXSB9XG4gIH1cbn1cblxuLyoqXG4gKiBQZXJtYW5lbnRseSByZW1vdmVzIHVzZXIncyBoZWFsdGggdGVsZW1ldHJ5IG9uIHNlcnZlci5cbiAqL1xuZXhwb3J0IGFzeW5jIGZ1bmN0aW9uIGRlbGV0ZUhlYWx0aFRlbGVtZXRyeSgpIHtcbiAgdHJ5IHtcbiAgICByZXR1cm4gYXdhaXQgYXBpKCcvYXBpL2hlYWx0aC1tZXRyaWNzJywgeyBtZXRob2Q6ICdERUxFVEUnIH0pXG4gIH0gY2F0Y2ggKGVycikge1xuICAgIHJldHVybiB7IG9rOiBmYWxzZSwgZXJyb3I6IGVyci5tZXNzYWdlIH1cbiAgfVxufVxuIl0sImZpbGUiOiIvc3JjL2RvbWFpbnMvaGVhbHRoL3BsYXRmb3JtL2hlYWx0aC1hcGkuanMifQ==
+
+//# vitestCache=W3siZmlsZSI6IjEiLCJpZCI6IjEiLCJ1cmwiOiIyIiwiaW1wb3J0ZWRVcmxzIjoiMyIsIm1hcHBpbmdzIjpmYWxzZX0sIkQ6L2NvZGUvbmV3LXNwb3J0IDIvZnJvbnRlbmQvc3JjL2RvbWFpbnMvaGVhbHRoL3BsYXRmb3JtL2hlYWx0aC1hcGkuanMiLCIvc3JjL2RvbWFpbnMvaGVhbHRoL3BsYXRmb3JtL2hlYWx0aC1hcGkuanMiLFtdXQ==

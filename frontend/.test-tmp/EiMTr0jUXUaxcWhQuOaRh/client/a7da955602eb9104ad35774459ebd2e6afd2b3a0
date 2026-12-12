@@ -1,0 +1,102 @@
+__vite_ssr_exportName__("default", () => { try { return SheetShell } catch {} });
+const __vite_ssr_import_0__ = await __vite_ssr_import__("/src/shared/ui/Icon.jsx", {"importedNames":["default"]});
+const __vite_ssr_import_1__ = await __vite_ssr_import__("/node_modules/react/jsx-dev-runtime.js", {"importedNames":["jsxDEV"]});
+
+var _jsxFileName = "D:/code/new-sport 2/frontend/src/domains/coaching/components/ui/SheetShell.jsx";
+
+function SheetShell({ title, subtitle, icon, onClose, closeLabel = "بستن", children, footer }) {
+	return /* @__PURE__ */ (0,__vite_ssr_import_1__.jsxDEV)("div", {
+		className: "sheet-shell",
+		children: [
+			/* @__PURE__ */ (0,__vite_ssr_import_1__.jsxDEV)("div", {
+				className: "sheet-shell__head",
+				children: [
+					icon ? /* @__PURE__ */ (0,__vite_ssr_import_1__.jsxDEV)("span", {
+						className: "sheet-shell__icon",
+						"aria-hidden": "true",
+						children: /* @__PURE__ */ (0,__vite_ssr_import_1__.jsxDEV)((0,__vite_ssr_import_0__.default), {
+							name: icon,
+							size: 18
+						}, void 0, false, {
+							fileName: _jsxFileName,
+							lineNumber: 17,
+							columnNumber: 13
+						}, this)
+					}, void 0, false, {
+						fileName: _jsxFileName,
+						lineNumber: 16,
+						columnNumber: 11
+					}, this) : null,
+					/* @__PURE__ */ (0,__vite_ssr_import_1__.jsxDEV)("div", {
+						className: "sheet-shell__titles",
+						children: [/* @__PURE__ */ (0,__vite_ssr_import_1__.jsxDEV)("h2", {
+							className: "sheet-shell__title",
+							children: title
+						}, void 0, false, {
+							fileName: _jsxFileName,
+							lineNumber: 22,
+							columnNumber: 11
+						}, this), subtitle ? /* @__PURE__ */ (0,__vite_ssr_import_1__.jsxDEV)("div", {
+							className: "sheet-shell__sub",
+							children: subtitle
+						}, void 0, false, {
+							fileName: _jsxFileName,
+							lineNumber: 23,
+							columnNumber: 23
+						}, this) : null]
+					}, void 0, true, {
+						fileName: _jsxFileName,
+						lineNumber: 21,
+						columnNumber: 9
+					}, this),
+					onClose ? /* @__PURE__ */ (0,__vite_ssr_import_1__.jsxDEV)("button", {
+						type: "button",
+						onClick: onClose,
+						className: "sheet-shell__close",
+						"aria-label": closeLabel,
+						children: /* @__PURE__ */ (0,__vite_ssr_import_1__.jsxDEV)((0,__vite_ssr_import_0__.default), {
+							name: "xmark",
+							size: 18
+						}, void 0, false, {
+							fileName: _jsxFileName,
+							lineNumber: 28,
+							columnNumber: 13
+						}, this)
+					}, void 0, false, {
+						fileName: _jsxFileName,
+						lineNumber: 27,
+						columnNumber: 11
+					}, this) : null
+				]
+			}, void 0, true, {
+				fileName: _jsxFileName,
+				lineNumber: 14,
+				columnNumber: 7
+			}, this),
+			/* @__PURE__ */ (0,__vite_ssr_import_1__.jsxDEV)("div", {
+				className: "sheet-shell__body",
+				children
+			}, void 0, false, {
+				fileName: _jsxFileName,
+				lineNumber: 33,
+				columnNumber: 7
+			}, this),
+			footer ? /* @__PURE__ */ (0,__vite_ssr_import_1__.jsxDEV)("div", {
+				className: "sheet-shell__foot",
+				children: footer
+			}, void 0, false, {
+				fileName: _jsxFileName,
+				lineNumber: 35,
+				columnNumber: 17
+			}, this) : null
+		]
+	}, void 0, true, {
+		fileName: _jsxFileName,
+		lineNumber: 13,
+		columnNumber: 5
+	}, this);
+}
+//# sourceMappingSource=vite-generated
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJtYXBwaW5ncyI6IkFBQUEsQ0FBQTtBQUFBOzs7OztBQUVlLFNBQVMsV0FBVyxFQUNqQyxPQUNBLFVBQ0EsTUFDQSxTQUNBLGFBQWEsUUFDYixVQUNBLFVBQ0M7Q0FDRCxPQUNFLGlEQUFDLE9BQUQ7RUFBSyxXQUFVO1lBQWY7R0FDRSxpREFBQyxPQUFEO0lBQUssV0FBVTtjQUFmO0tBQ0csT0FDQyxpREFBQyxRQUFEO01BQU0sV0FBVTtNQUFvQixlQUFZO2dCQUM5QyxvREFBQyxnQ0FBRDtPQUFNLE1BQU07T0FBTSxNQUFNO01BQUs7Ozs7O0tBQ3pCOzs7O2dCQUNKO0tBRUosaURBQUMsT0FBRDtNQUFLLFdBQVU7Z0JBQWYsQ0FDRSxpREFBQyxNQUFEO09BQUksV0FBVTtpQkFBc0I7TUFBVTs7OztnQkFDN0MsV0FBVyxpREFBQyxPQUFEO09BQUssV0FBVTtpQkFBb0I7TUFBYzs7OztpQkFBSSxJQUM5RDs7Ozs7O0tBRUosVUFDQyxpREFBQyxVQUFEO01BQVEsTUFBSztNQUFTLFNBQVM7TUFBUyxXQUFVO01BQXFCLGNBQVk7Z0JBQ2pGLG9EQUFDLGdDQUFEO09BQU0sTUFBSztPQUFRLE1BQU07TUFBSzs7Ozs7S0FDeEI7Ozs7Z0JBQ047SUFDRDs7Ozs7O0dBRUwsaURBQUMsT0FBRDtJQUFLLFdBQVU7SUFBcUI7R0FBYzs7Ozs7R0FFakQsU0FBUyxpREFBQyxPQUFEO0lBQUssV0FBVTtjQUFxQjtHQUFZOzs7O2NBQUk7RUFDM0Q7Ozs7OztBQUVUIiwibmFtZXMiOltdLCJpZ25vcmVMaXN0IjpbXSwic291cmNlcyI6WyJTaGVldFNoZWxsLmpzeCJdLCJzb3VyY2VzQ29udGVudCI6WyJpbXBvcnQgSWNvbiBmcm9tICdAc2hhcmVkL3VpL0ljb24uanN4J1xuXG5leHBvcnQgZGVmYXVsdCBmdW5jdGlvbiBTaGVldFNoZWxsKHtcbiAgdGl0bGUsXG4gIHN1YnRpdGxlLFxuICBpY29uLFxuICBvbkNsb3NlLFxuICBjbG9zZUxhYmVsID0gJ9io2LPYqtmGJyxcbiAgY2hpbGRyZW4sXG4gIGZvb3Rlcixcbn0pIHtcbiAgcmV0dXJuIChcbiAgICA8ZGl2IGNsYXNzTmFtZT1cInNoZWV0LXNoZWxsXCI+XG4gICAgICA8ZGl2IGNsYXNzTmFtZT1cInNoZWV0LXNoZWxsX19oZWFkXCI+XG4gICAgICAgIHtpY29uID8gKFxuICAgICAgICAgIDxzcGFuIGNsYXNzTmFtZT1cInNoZWV0LXNoZWxsX19pY29uXCIgYXJpYS1oaWRkZW49XCJ0cnVlXCI+XG4gICAgICAgICAgICA8SWNvbiBuYW1lPXtpY29ufSBzaXplPXsxOH0gLz5cbiAgICAgICAgICA8L3NwYW4+XG4gICAgICAgICkgOiBudWxsfVxuXG4gICAgICAgIDxkaXYgY2xhc3NOYW1lPVwic2hlZXQtc2hlbGxfX3RpdGxlc1wiPlxuICAgICAgICAgIDxoMiBjbGFzc05hbWU9XCJzaGVldC1zaGVsbF9fdGl0bGVcIj57dGl0bGV9PC9oMj5cbiAgICAgICAgICB7c3VidGl0bGUgPyA8ZGl2IGNsYXNzTmFtZT1cInNoZWV0LXNoZWxsX19zdWJcIj57c3VidGl0bGV9PC9kaXY+IDogbnVsbH1cbiAgICAgICAgPC9kaXY+XG5cbiAgICAgICAge29uQ2xvc2UgPyAoXG4gICAgICAgICAgPGJ1dHRvbiB0eXBlPVwiYnV0dG9uXCIgb25DbGljaz17b25DbG9zZX0gY2xhc3NOYW1lPVwic2hlZXQtc2hlbGxfX2Nsb3NlXCIgYXJpYS1sYWJlbD17Y2xvc2VMYWJlbH0+XG4gICAgICAgICAgICA8SWNvbiBuYW1lPVwieG1hcmtcIiBzaXplPXsxOH0gLz5cbiAgICAgICAgICA8L2J1dHRvbj5cbiAgICAgICAgKSA6IG51bGx9XG4gICAgICA8L2Rpdj5cblxuICAgICAgPGRpdiBjbGFzc05hbWU9XCJzaGVldC1zaGVsbF9fYm9keVwiPntjaGlsZHJlbn08L2Rpdj5cblxuICAgICAge2Zvb3RlciA/IDxkaXYgY2xhc3NOYW1lPVwic2hlZXQtc2hlbGxfX2Zvb3RcIj57Zm9vdGVyfTwvZGl2PiA6IG51bGx9XG4gICAgPC9kaXY+XG4gIClcbn1cbiJdLCJmaWxlIjoiL3NyYy9kb21haW5zL2NvYWNoaW5nL2NvbXBvbmVudHMvdWkvU2hlZXRTaGVsbC5qc3gifQ==
+
+//# vitestCache=W3siZmlsZSI6IjEiLCJpZCI6IjEiLCJ1cmwiOiIyIiwiaW1wb3J0ZWRVcmxzIjoiMyIsIm1hcHBpbmdzIjpmYWxzZX0sIkQ6L2NvZGUvbmV3LXNwb3J0IDIvZnJvbnRlbmQvc3JjL2RvbWFpbnMvY29hY2hpbmcvY29tcG9uZW50cy91aS9TaGVldFNoZWxsLmpzeCIsIi9zcmMvZG9tYWlucy9jb2FjaGluZy9jb21wb25lbnRzL3VpL1NoZWV0U2hlbGwuanN4IixbXV0=

@@ -1,0 +1,112 @@
+__vite_ssr_exportName__("default", () => { try { return WomensPhaseSections } catch {} });
+const __vite_ssr_import_0__ = await __vite_ssr_import__("/src/domains/health/features/womens-details/CyclePeriodFlowCard.jsx", {"importedNames":["default"]});
+const __vite_ssr_import_1__ = await __vite_ssr_import__("/src/domains/health/features/womens-details/CycleFertileWindowCard.jsx", {"importedNames":["default"]});
+const __vite_ssr_import_2__ = await __vite_ssr_import__("/src/domains/health/features/womens-details/OvulationConfirmationCard.jsx", {"importedNames":["default"]});
+const __vite_ssr_import_3__ = await __vite_ssr_import__("/src/domains/health/features/womens-details/LutealPrepCard.jsx", {"importedNames":["default"]});
+const __vite_ssr_import_4__ = await __vite_ssr_import__("/src/domains/health/features/womens-details/PmsIntensityCard.jsx", {"importedNames":["default"]});
+const __vite_ssr_import_5__ = await __vite_ssr_import__("/src/domains/health/features/womens-details/ConceptionPlanCard.jsx", {"importedNames":["default"]});
+const __vite_ssr_import_6__ = await __vite_ssr_import__("/src/domains/health/features/womens-details/ProtectionStatusCard.jsx", {"importedNames":["default"]});
+const __vite_ssr_import_7__ = await __vite_ssr_import__("/node_modules/react/jsx-dev-runtime.js", {"importedNames":["jsxDEV","Fragment"]});
+
+
+
+
+
+
+
+var _jsxFileName = "D:/code/new-sport 2/frontend/src/domains/health/features/womens-details/WomensPhaseSections.jsx";
+
+/**
+* WomensPhaseSections
+* Renders phase-dependent and mode-dependent health cards:
+* Period bleeding, Fertile window, Ovulation confirmation, Luteal prep, PMS intensity,
+* Conception attempt tracker, and Protection status.
+*/
+function WomensPhaseSections({ mode = "track", day = 14, cycleLength = 28, periodLength = 5, phase = "ovulation", modulesConfig = {}, currentFlow = "medium", onSelectFlow = () => {}, conceptionAttempts = [], onToggleAttempt = () => {}, protectionMethod = "condom", onSelectProtectionMethod = () => {}, lutealPrepState = {}, onToggleLutealPrep = () => {}, pmsIntensity = 2, onSelectPmsIntensity = () => {} }) {
+	if (mode === "pregnant") return null;
+	const isPeriod = phase === "period";
+	const isOvulation = phase === "ovulation";
+	const isLuteal = phase === "luteal";
+	const isPms = phase === "pms";
+	return /* @__PURE__ */ (0,__vite_ssr_import_7__.jsxDEV)((0,__vite_ssr_import_7__.Fragment), { children: [
+		mode === "conceive" && /* @__PURE__ */ (0,__vite_ssr_import_7__.jsxDEV)((0,__vite_ssr_import_5__.default), {
+			day,
+			cycleLength,
+			cyclesTrying: 3,
+			attemptDays: conceptionAttempts,
+			onToggleAttempt
+		}, void 0, false, {
+			fileName: _jsxFileName,
+			lineNumber: 44,
+			columnNumber: 9
+		}, this),
+		mode === "prevent" && /* @__PURE__ */ (0,__vite_ssr_import_7__.jsxDEV)((0,__vite_ssr_import_6__.default), {
+			day,
+			cycleLength,
+			selectedMethod: protectionMethod,
+			missedMornings: 1,
+			onSelectMethod: onSelectProtectionMethod
+		}, void 0, false, {
+			fileName: _jsxFileName,
+			lineNumber: 55,
+			columnNumber: 9
+		}, this),
+		isPeriod && modulesConfig.womens_period_flow && /* @__PURE__ */ (0,__vite_ssr_import_7__.jsxDEV)((0,__vite_ssr_import_0__.default), {
+			day,
+			periodLength,
+			currentFlow,
+			onSelectFlow
+		}, void 0, false, {
+			fileName: _jsxFileName,
+			lineNumber: 66,
+			columnNumber: 9
+		}, this),
+		(isOvulation || mode === "conceive" || mode === "prevent") && modulesConfig.womens_fertility && /* @__PURE__ */ (0,__vite_ssr_import_7__.jsxDEV)((0,__vite_ssr_import_7__.Fragment), { children: [/* @__PURE__ */ (0,__vite_ssr_import_7__.jsxDEV)((0,__vite_ssr_import_1__.default), {
+			day,
+			cycleLength,
+			mode
+		}, void 0, false, {
+			fileName: _jsxFileName,
+			lineNumber: 78,
+			columnNumber: 13
+		}, this), isOvulation && /* @__PURE__ */ (0,__vite_ssr_import_7__.jsxDEV)((0,__vite_ssr_import_2__.default), {
+			day,
+			mode
+		}, void 0, false, {
+			fileName: _jsxFileName,
+			lineNumber: 84,
+			columnNumber: 15
+		}, this)] }, void 0, true, {
+			fileName: _jsxFileName,
+			lineNumber: 77,
+			columnNumber: 11
+		}, this),
+		isLuteal && modulesConfig.womens_predictions && /* @__PURE__ */ (0,__vite_ssr_import_7__.jsxDEV)((0,__vite_ssr_import_3__.default), {
+			day,
+			cycleLength,
+			prepState: lutealPrepState,
+			onTogglePrep: onToggleLutealPrep
+		}, void 0, false, {
+			fileName: _jsxFileName,
+			lineNumber: 94,
+			columnNumber: 9
+		}, this),
+		isPms && modulesConfig.womens_predictions && /* @__PURE__ */ (0,__vite_ssr_import_7__.jsxDEV)((0,__vite_ssr_import_4__.default), {
+			day,
+			intensity: pmsIntensity,
+			onSelectIntensity: onSelectPmsIntensity
+		}, void 0, false, {
+			fileName: _jsxFileName,
+			lineNumber: 104,
+			columnNumber: 9
+		}, this)
+	] }, void 0, true, {
+		fileName: _jsxFileName,
+		lineNumber: 41,
+		columnNumber: 5
+	}, this);
+}
+//# sourceMappingSource=vite-generated
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJtYXBwaW5ncyI6IkFBQUEsQ0FBQTtBQUFBO0FBQ0E7QUFDQTtBQUNBO0FBQ0E7QUFDQTtBQUNBOzs7Ozs7Ozs7Ozs7Ozs7OztBQVFlLFNBQVMsb0JBQW9CLEVBQzFDLE9BQU8sU0FDUCxNQUFNLElBQ04sY0FBYyxJQUNkLGVBQWUsR0FDZixRQUFRLGFBQ1IsZ0JBQWdCLENBQUMsR0FDakIsY0FBYyxVQUNkLHFCQUFxQixDQUFDLEdBQ3RCLHFCQUFxQixDQUFDLEdBQ3RCLHdCQUF3QixDQUFDLEdBQ3pCLG1CQUFtQixVQUNuQixpQ0FBaUMsQ0FBQyxHQUNsQyxrQkFBa0IsQ0FBQyxHQUNuQiwyQkFBMkIsQ0FBQyxHQUM1QixlQUFlLEdBQ2YsNkJBQTZCLENBQUMsS0FDN0I7Q0FDRCxJQUFJLFNBQVMsWUFBWSxPQUFPO0NBRWhDLE1BQU0sV0FBVyxVQUFVO0NBQzNCLE1BQU0sY0FBYyxVQUFVO0NBQzlCLE1BQU0sV0FBVyxVQUFVO0NBQzNCLE1BQU0sUUFBUSxVQUFVO0NBRXhCLE9BQ0U7RUFFRyxTQUFTLGNBQ1Isb0RBQUMsZ0NBQUQ7R0FDTztHQUNRO0dBQ2IsY0FBYztHQUNkLGFBQWE7R0FDSTtFQUNsQjs7Ozs7RUFJRixTQUFTLGFBQ1Isb0RBQUMsZ0NBQUQ7R0FDTztHQUNRO0dBQ2IsZ0JBQWdCO0dBQ2hCLGdCQUFnQjtHQUNoQixnQkFBZ0I7RUFDakI7Ozs7O0VBSUYsWUFBWSxjQUFjLHNCQUN6QixvREFBQyxnQ0FBRDtHQUNPO0dBQ1M7R0FDRDtHQUNDO0VBQ2Y7Ozs7O0dBSUQsZUFBZSxTQUFTLGNBQWMsU0FBUyxjQUMvQyxjQUFjLG9CQUNaLGtHQUNFLG9EQUFDLGdDQUFEO0dBQ087R0FDUTtHQUNQO0VBQ1A7Ozs7WUFDQSxlQUNDLG9EQUFDLGdDQUFEO0dBQ087R0FDQztFQUNQOzs7O1VBRUg7Ozs7O0VBSUwsWUFBWSxjQUFjLHNCQUN6QixvREFBQyxnQ0FBRDtHQUNPO0dBQ1E7R0FDYixXQUFXO0dBQ1gsY0FBYztFQUNmOzs7OztFQUlGLFNBQVMsY0FBYyxzQkFDdEIsb0RBQUMsZ0NBQUQ7R0FDTztHQUNMLFdBQVc7R0FDWCxtQkFBbUI7RUFDcEI7Ozs7O0NBRUg7Ozs7O0FBRU4iLCJuYW1lcyI6W10sImlnbm9yZUxpc3QiOltdLCJzb3VyY2VzIjpbIldvbWVuc1BoYXNlU2VjdGlvbnMuanN4Il0sInNvdXJjZXNDb250ZW50IjpbImltcG9ydCBDeWNsZVBlcmlvZEZsb3dDYXJkIGZyb20gJy4vQ3ljbGVQZXJpb2RGbG93Q2FyZC5qc3gnXG5pbXBvcnQgQ3ljbGVGZXJ0aWxlV2luZG93Q2FyZCBmcm9tICcuL0N5Y2xlRmVydGlsZVdpbmRvd0NhcmQuanN4J1xuaW1wb3J0IE92dWxhdGlvbkNvbmZpcm1hdGlvbkNhcmQgZnJvbSAnLi9PdnVsYXRpb25Db25maXJtYXRpb25DYXJkLmpzeCdcbmltcG9ydCBMdXRlYWxQcmVwQ2FyZCBmcm9tICcuL0x1dGVhbFByZXBDYXJkLmpzeCdcbmltcG9ydCBQbXNJbnRlbnNpdHlDYXJkIGZyb20gJy4vUG1zSW50ZW5zaXR5Q2FyZC5qc3gnXG5pbXBvcnQgQ29uY2VwdGlvblBsYW5DYXJkIGZyb20gJy4vQ29uY2VwdGlvblBsYW5DYXJkLmpzeCdcbmltcG9ydCBQcm90ZWN0aW9uU3RhdHVzQ2FyZCBmcm9tICcuL1Byb3RlY3Rpb25TdGF0dXNDYXJkLmpzeCdcblxuLyoqXG4gKiBXb21lbnNQaGFzZVNlY3Rpb25zXG4gKiBSZW5kZXJzIHBoYXNlLWRlcGVuZGVudCBhbmQgbW9kZS1kZXBlbmRlbnQgaGVhbHRoIGNhcmRzOlxuICogUGVyaW9kIGJsZWVkaW5nLCBGZXJ0aWxlIHdpbmRvdywgT3Z1bGF0aW9uIGNvbmZpcm1hdGlvbiwgTHV0ZWFsIHByZXAsIFBNUyBpbnRlbnNpdHksXG4gKiBDb25jZXB0aW9uIGF0dGVtcHQgdHJhY2tlciwgYW5kIFByb3RlY3Rpb24gc3RhdHVzLlxuICovXG5leHBvcnQgZGVmYXVsdCBmdW5jdGlvbiBXb21lbnNQaGFzZVNlY3Rpb25zKHtcbiAgbW9kZSA9ICd0cmFjaycsXG4gIGRheSA9IDE0LFxuICBjeWNsZUxlbmd0aCA9IDI4LFxuICBwZXJpb2RMZW5ndGggPSA1LFxuICBwaGFzZSA9ICdvdnVsYXRpb24nLFxuICBtb2R1bGVzQ29uZmlnID0ge30sXG4gIGN1cnJlbnRGbG93ID0gJ21lZGl1bScsXG4gIG9uU2VsZWN0RmxvdyA9ICgpID0+IHt9LFxuICBjb25jZXB0aW9uQXR0ZW1wdHMgPSBbXSxcbiAgb25Ub2dnbGVBdHRlbXB0ID0gKCkgPT4ge30sXG4gIHByb3RlY3Rpb25NZXRob2QgPSAnY29uZG9tJyxcbiAgb25TZWxlY3RQcm90ZWN0aW9uTWV0aG9kID0gKCkgPT4ge30sXG4gIGx1dGVhbFByZXBTdGF0ZSA9IHt9LFxuICBvblRvZ2dsZUx1dGVhbFByZXAgPSAoKSA9PiB7fSxcbiAgcG1zSW50ZW5zaXR5ID0gMixcbiAgb25TZWxlY3RQbXNJbnRlbnNpdHkgPSAoKSA9PiB7fVxufSkge1xuICBpZiAobW9kZSA9PT0gJ3ByZWduYW50JykgcmV0dXJuIG51bGxcblxuICBjb25zdCBpc1BlcmlvZCA9IHBoYXNlID09PSAncGVyaW9kJ1xuICBjb25zdCBpc092dWxhdGlvbiA9IHBoYXNlID09PSAnb3Z1bGF0aW9uJ1xuICBjb25zdCBpc0x1dGVhbCA9IHBoYXNlID09PSAnbHV0ZWFsJ1xuICBjb25zdCBpc1BtcyA9IHBoYXNlID09PSAncG1zJ1xuXG4gIHJldHVybiAoXG4gICAgPD5cbiAgICAgIHsvKiAxLiBDb25jZXB0aW9uIFBsYW4gQ2FyZCAoQ29uY2VpdmUgTW9kZSkgKi99XG4gICAgICB7bW9kZSA9PT0gJ2NvbmNlaXZlJyAmJiAoXG4gICAgICAgIDxDb25jZXB0aW9uUGxhbkNhcmRcbiAgICAgICAgICBkYXk9e2RheX1cbiAgICAgICAgICBjeWNsZUxlbmd0aD17Y3ljbGVMZW5ndGh9XG4gICAgICAgICAgY3ljbGVzVHJ5aW5nPXszfVxuICAgICAgICAgIGF0dGVtcHREYXlzPXtjb25jZXB0aW9uQXR0ZW1wdHN9XG4gICAgICAgICAgb25Ub2dnbGVBdHRlbXB0PXtvblRvZ2dsZUF0dGVtcHR9XG4gICAgICAgIC8+XG4gICAgICApfVxuXG4gICAgICB7LyogMi4gUHJvdGVjdGlvbiBTdGF0dXMgQ2FyZCAoUHJldmVudCBNb2RlKSAqL31cbiAgICAgIHttb2RlID09PSAncHJldmVudCcgJiYgKFxuICAgICAgICA8UHJvdGVjdGlvblN0YXR1c0NhcmRcbiAgICAgICAgICBkYXk9e2RheX1cbiAgICAgICAgICBjeWNsZUxlbmd0aD17Y3ljbGVMZW5ndGh9XG4gICAgICAgICAgc2VsZWN0ZWRNZXRob2Q9e3Byb3RlY3Rpb25NZXRob2R9XG4gICAgICAgICAgbWlzc2VkTW9ybmluZ3M9ezF9XG4gICAgICAgICAgb25TZWxlY3RNZXRob2Q9e29uU2VsZWN0UHJvdGVjdGlvbk1ldGhvZH1cbiAgICAgICAgLz5cbiAgICAgICl9XG5cbiAgICAgIHsvKiAzLiBQZXJpb2QgRmxvdyAmIEJsZWVkaW5nIFRyYWNrZXIgKi99XG4gICAgICB7aXNQZXJpb2QgJiYgbW9kdWxlc0NvbmZpZy53b21lbnNfcGVyaW9kX2Zsb3cgJiYgKFxuICAgICAgICA8Q3ljbGVQZXJpb2RGbG93Q2FyZFxuICAgICAgICAgIGRheT17ZGF5fVxuICAgICAgICAgIHBlcmlvZExlbmd0aD17cGVyaW9kTGVuZ3RofVxuICAgICAgICAgIGN1cnJlbnRGbG93PXtjdXJyZW50Rmxvd31cbiAgICAgICAgICBvblNlbGVjdEZsb3c9e29uU2VsZWN0Rmxvd31cbiAgICAgICAgLz5cbiAgICAgICl9XG5cbiAgICAgIHsvKiA0LiBGZXJ0aWxlIFdpbmRvdyAmIE92dWxhdGlvbiBDb25maXJtYXRpb24gKi99XG4gICAgICB7KGlzT3Z1bGF0aW9uIHx8IG1vZGUgPT09ICdjb25jZWl2ZScgfHwgbW9kZSA9PT0gJ3ByZXZlbnQnKSAmJlxuICAgICAgICBtb2R1bGVzQ29uZmlnLndvbWVuc19mZXJ0aWxpdHkgJiYgKFxuICAgICAgICAgIDw+XG4gICAgICAgICAgICA8Q3ljbGVGZXJ0aWxlV2luZG93Q2FyZFxuICAgICAgICAgICAgICBkYXk9e2RheX1cbiAgICAgICAgICAgICAgY3ljbGVMZW5ndGg9e2N5Y2xlTGVuZ3RofVxuICAgICAgICAgICAgICBtb2RlPXttb2RlfVxuICAgICAgICAgICAgLz5cbiAgICAgICAgICAgIHtpc092dWxhdGlvbiAmJiAoXG4gICAgICAgICAgICAgIDxPdnVsYXRpb25Db25maXJtYXRpb25DYXJkXG4gICAgICAgICAgICAgICAgZGF5PXtkYXl9XG4gICAgICAgICAgICAgICAgbW9kZT17bW9kZX1cbiAgICAgICAgICAgICAgLz5cbiAgICAgICAgICAgICl9XG4gICAgICAgICAgPC8+XG4gICAgICAgICl9XG5cbiAgICAgIHsvKiA1LiBMdXRlYWwgUHJlcCBDYXJkICovfVxuICAgICAge2lzTHV0ZWFsICYmIG1vZHVsZXNDb25maWcud29tZW5zX3ByZWRpY3Rpb25zICYmIChcbiAgICAgICAgPEx1dGVhbFByZXBDYXJkXG4gICAgICAgICAgZGF5PXtkYXl9XG4gICAgICAgICAgY3ljbGVMZW5ndGg9e2N5Y2xlTGVuZ3RofVxuICAgICAgICAgIHByZXBTdGF0ZT17bHV0ZWFsUHJlcFN0YXRlfVxuICAgICAgICAgIG9uVG9nZ2xlUHJlcD17b25Ub2dnbGVMdXRlYWxQcmVwfVxuICAgICAgICAvPlxuICAgICAgKX1cblxuICAgICAgey8qIDYuIFBNUyBJbnRlbnNpdHkgQ2FyZCAqL31cbiAgICAgIHtpc1BtcyAmJiBtb2R1bGVzQ29uZmlnLndvbWVuc19wcmVkaWN0aW9ucyAmJiAoXG4gICAgICAgIDxQbXNJbnRlbnNpdHlDYXJkXG4gICAgICAgICAgZGF5PXtkYXl9XG4gICAgICAgICAgaW50ZW5zaXR5PXtwbXNJbnRlbnNpdHl9XG4gICAgICAgICAgb25TZWxlY3RJbnRlbnNpdHk9e29uU2VsZWN0UG1zSW50ZW5zaXR5fVxuICAgICAgICAvPlxuICAgICAgKX1cbiAgICA8Lz5cbiAgKVxufVxuIl0sImZpbGUiOiIvc3JjL2RvbWFpbnMvaGVhbHRoL2ZlYXR1cmVzL3dvbWVucy1kZXRhaWxzL1dvbWVuc1BoYXNlU2VjdGlvbnMuanN4In0=
+
+//# vitestCache=W3siZmlsZSI6IjEiLCJpZCI6IjEiLCJ1cmwiOiIyIiwiaW1wb3J0ZWRVcmxzIjoiMyIsIm1hcHBpbmdzIjpmYWxzZX0sIkQ6L2NvZGUvbmV3LXNwb3J0IDIvZnJvbnRlbmQvc3JjL2RvbWFpbnMvaGVhbHRoL2ZlYXR1cmVzL3dvbWVucy1kZXRhaWxzL1dvbWVuc1BoYXNlU2VjdGlvbnMuanN4IiwiL3NyYy9kb21haW5zL2hlYWx0aC9mZWF0dXJlcy93b21lbnMtZGV0YWlscy9Xb21lbnNQaGFzZVNlY3Rpb25zLmpzeCIsW11d

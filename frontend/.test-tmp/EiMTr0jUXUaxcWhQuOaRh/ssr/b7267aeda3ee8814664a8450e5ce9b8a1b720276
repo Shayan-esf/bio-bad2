@@ -1,0 +1,102 @@
+__vite_ssr_exportName__("LOWER_BACK_ROUTINE", () => { try { return LOWER_BACK_ROUTINE } catch {} });
+__vite_ssr_exportName__("buildGuidedTimeline", () => { try { return buildGuidedTimeline } catch {} });
+// Catalogue IDs refer to the existing BioPad movement library.
+// Two rounds × six stations × (45 seconds movement + 15 seconds recovery) = 12 minutes.
+const LOWER_BACK_ROUTINE = {
+	rounds: 2,
+	restSeconds: 15,
+	frequency: "برای شروع یک دور کافی است؛ در صورت راحتی، دور دوم را انجام بده.",
+	exercises: [
+		{
+			id: "pelvic-tilt",
+			exerciseId: "7294",
+			title: "چرخش ملایم لگن در حالت خوابیده",
+			seconds: 45,
+			difficulty: "light",
+			dose: "۶ تا ۸ تکرار آهسته",
+			cue: "به پشت بخواب، زانوها خم و کف پاها روی زمین. با بازدم کمر را آرام به زمین نزدیک کن، ۲ ثانیه مکث کن و به حالت راحت برگرد."
+		},
+		{
+			id: "knee-hug-right",
+			exerciseId: "0559",
+			title: "زانو به سینه · پای راست",
+			seconds: 45,
+			difficulty: "light",
+			dose: "۲۰ تا ۳۰ ثانیه نگه‌دار؛ باقی زمان رها کن",
+			cue: "به پشت بخواب و زانوی راست را با دست پشت ران آرام به سینه نزدیک کن. پای دیگر راحت باشد؛ اگر کمر راحت‌تر است زانوی آن را خم کن. شانه‌ها روی زمین بمانند."
+		},
+		{
+			id: "knee-hug-left",
+			exerciseId: "0559",
+			title: "زانو به سینه · پای چپ",
+			seconds: 45,
+			difficulty: "light",
+			dose: "۲۰ تا ۳۰ ثانیه نگه‌دار؛ باقی زمان رها کن",
+			cue: "همان حرکت را با پای چپ انجام بده. کشش باید ملایم باشد؛ زانو را با فشار نکش و نفس را حبس نکن."
+		},
+		{
+			id: "knee-rolls",
+			exerciseId: "3639",
+			title: "چرخش آرام زانوها به دو طرف",
+			seconds: 45,
+			difficulty: "light",
+			dose: "۴ تا ۶ تکرار متناوب",
+			cue: "به پشت بخواب و زانوها را خم کن. با حفظ تماس شانه‌ها با زمین، زانوها را در دامنه‌ای کوچک به یک طرف ببر، به وسط برگرد و سمت دیگر را انجام بده."
+		},
+		{
+			id: "cat-cow",
+			exerciseId: "4580",
+			title: "گربه و گاو",
+			seconds: 45,
+			difficulty: "light",
+			dose: "۴ تا ۶ چرخه با تنفس آرام",
+			cue: "روی چهار دست‌وپا، دست‌ها زیر شانه و زانوها زیر لگن. با بازدم پشت را آرام گرد کن؛ با دم به قوس ملایم برگرد. کمر و گردن را به انتهای دامنه فشار نده."
+		},
+		{
+			id: "child-pose",
+			exerciseId: "8130",
+			title: "حرکت ملایم کودک",
+			seconds: 45,
+			difficulty: "light",
+			dose: "آرام به عقب و جلو حرکت کن",
+			cue: "از چهار دست‌وپا، لگن را فقط تا جایی که راحتی به سمت پاشنه‌ها ببر و دست‌ها را جلو نگه‌دار. آرام برگرد. اگر زانو یا کمر درد گرفت، این حرکت را رد کن."
+		}
+	]
+};
+function buildGuidedTimeline(program) {
+	const totalRounds = Math.max(1, program.rounds || 1);
+	const defaultRest = program.restSeconds || 0;
+	return Array.from({ length: totalRounds }, (_, roundIndex) => {
+		const round = roundIndex + 1;
+		return (program.exercises || []).flatMap((exercise, exerciseIndex) => {
+			const totalSets = Math.max(1, exercise.sets || 1);
+			return Array.from({ length: totalSets }, (__, setIndex) => {
+				const set = setIndex + 1;
+				const restSeconds = (set < totalSets ? exercise.setRestSeconds ?? exercise.restSeconds ?? defaultRest : exercise.restSeconds ?? defaultRest) || 0;
+				return [{
+					kind: "exercise",
+					exercise,
+					exerciseIndex,
+					round,
+					totalRounds,
+					set,
+					totalSets,
+					seconds: exercise.seconds
+				}, {
+					kind: "rest",
+					exercise,
+					exerciseIndex,
+					round,
+					totalRounds,
+					set,
+					totalSets,
+					seconds: restSeconds
+				}].filter((step) => step.seconds > 0);
+			}).flat();
+		});
+	}).flat();
+}
+//# sourceMappingSource=vite-generated
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJtYXBwaW5ncyI6IkFBQUEsQ0FBQTs7OztBQUVPLE1BQU0scUJBQXFCO0NBQ2hDLFFBQVE7Q0FDUixhQUFhO0NBQ2IsV0FBVztDQUNYLFdBQVc7RUFDVDtHQUNFLElBQUk7R0FBZSxZQUFZO0dBQVEsT0FBTztHQUFrQyxTQUFTO0dBQUksWUFBWTtHQUN6RyxNQUFNO0dBQ04sS0FBSztFQUNQO0VBQ0E7R0FDRSxJQUFJO0dBQWtCLFlBQVk7R0FBUSxPQUFPO0dBQTJCLFNBQVM7R0FBSSxZQUFZO0dBQ3JHLE1BQU07R0FDTixLQUFLO0VBQ1A7RUFDQTtHQUNFLElBQUk7R0FBaUIsWUFBWTtHQUFRLE9BQU87R0FBeUIsU0FBUztHQUFJLFlBQVk7R0FDbEcsTUFBTTtHQUNOLEtBQUs7RUFDUDtFQUNBO0dBQ0UsSUFBSTtHQUFjLFlBQVk7R0FBUSxPQUFPO0dBQThCLFNBQVM7R0FBSSxZQUFZO0dBQ3BHLE1BQU07R0FDTixLQUFLO0VBQ1A7RUFDQTtHQUNFLElBQUk7R0FBVyxZQUFZO0dBQVEsT0FBTztHQUFjLFNBQVM7R0FBSSxZQUFZO0dBQ2pGLE1BQU07R0FDTixLQUFLO0VBQ1A7RUFDQTtHQUNFLElBQUk7R0FBYyxZQUFZO0dBQVEsT0FBTztHQUFtQixTQUFTO0dBQUksWUFBWTtHQUN6RixNQUFNO0dBQ04sS0FBSztFQUNQO0NBQ0Y7QUFDRjtBQUVPLFNBQVMsb0JBQW9CLFNBQVM7Q0FDM0MsTUFBTSxjQUFjLEtBQUssSUFBSSxHQUFHLFFBQVEsVUFBVSxDQUFDO0NBQ25ELE1BQU0sY0FBYyxRQUFRLGVBQWU7Q0FFM0MsT0FBTyxNQUFNLEtBQUssRUFBRSxRQUFRLFlBQVksSUFBSSxHQUFHLGVBQWU7RUFDNUQsTUFBTSxRQUFRLGFBQWE7RUFDM0IsUUFBUSxRQUFRLGFBQWEsQ0FBQyxFQUFDLENBQUUsU0FBUyxVQUFVLGtCQUFrQjtHQUNwRSxNQUFNLFlBQVksS0FBSyxJQUFJLEdBQUcsU0FBUyxRQUFRLENBQUM7R0FDaEQsT0FBTyxNQUFNLEtBQUssRUFBRSxRQUFRLFVBQVUsSUFBSSxJQUFJLGFBQWE7SUFDekQsTUFBTSxNQUFNLFdBQVc7SUFDdkIsTUFBTSxlQUFlLE1BQU0sWUFDdEIsU0FBUyxrQkFBa0IsU0FBUyxlQUFlLGNBQ25ELFNBQVMsZUFBZSxnQkFBaUI7SUFFOUMsT0FBTyxDQUNMO0tBQ0UsTUFBTTtLQUNOO0tBQ0E7S0FDQTtLQUNBO0tBQ0E7S0FDQTtLQUNBLFNBQVMsU0FBUztJQUNwQixHQUNBO0tBQ0UsTUFBTTtLQUNOO0tBQ0E7S0FDQTtLQUNBO0tBQ0E7S0FDQTtLQUNBLFNBQVM7SUFDWCxDQUNGLENBQUMsQ0FBQyxRQUFPLFNBQVEsS0FBSyxVQUFVLENBQUM7R0FDbkMsQ0FBQyxDQUFDLENBQUMsS0FBSztFQUNWLENBQUM7Q0FDSCxDQUFDLENBQUMsQ0FBQyxLQUFLO0FBQ1YiLCJuYW1lcyI6W10sImlnbm9yZUxpc3QiOltdLCJzb3VyY2VzIjpbImxvd2VyLWJhY2stcm91dGluZS5qcyJdLCJzb3VyY2VzQ29udGVudCI6WyIvLyBDYXRhbG9ndWUgSURzIHJlZmVyIHRvIHRoZSBleGlzdGluZyBCaW9QYWQgbW92ZW1lbnQgbGlicmFyeS5cclxuLy8gVHdvIHJvdW5kcyDDlyBzaXggc3RhdGlvbnMgw5cgKDQ1IHNlY29uZHMgbW92ZW1lbnQgKyAxNSBzZWNvbmRzIHJlY292ZXJ5KSA9IDEyIG1pbnV0ZXMuXHJcbmV4cG9ydCBjb25zdCBMT1dFUl9CQUNLX1JPVVRJTkUgPSB7XHJcbiAgcm91bmRzOiAyLFxyXG4gIHJlc3RTZWNvbmRzOiAxNSxcclxuICBmcmVxdWVuY3k6ICfYqNix2KfbjCDYtNix2YjYuSDbjNqpINiv2YjYsSDaqdin2YHbjCDYp9iz2KrYmyDYr9ixINi12YjYsdiqINix2KfYrdiq24zYjCDYr9mI2LEg2K/ZiNmFINix2Kcg2KfZhtis2KfZhSDYqNiv2YcuJyxcclxuICBleGVyY2lzZXM6IFtcclxuICAgIHtcclxuICAgICAgaWQ6ICdwZWx2aWMtdGlsdCcsIGV4ZXJjaXNlSWQ6ICc3Mjk0JywgdGl0bGU6ICfahtix2K7YtCDZhdmE2KfbjNmFINmE2q/ZhiDYr9ixINit2KfZhNiqINiu2YjYp9io24zYr9mHJywgc2Vjb25kczogNDUsIGRpZmZpY3VsdHk6ICdsaWdodCcsXHJcbiAgICAgIGRvc2U6ICfbtiDYqtinINu4INiq2qnYsdin2LEg2KLZh9iz2KrZhycsXHJcbiAgICAgIGN1ZTogJ9io2Ycg2b7YtNiqINio2K7ZiNin2KjYjCDYstin2YbZiNmH2Kcg2K7ZhSDZiCDaqdmBINm+2KfZh9inINix2YjbjCDYstmF24zZhi4g2KjYpyDYqNin2LLYr9mFINqp2YXYsSDYsdinINii2LHYp9mFINio2Ycg2LLZhduM2YYg2YbYstiv24zaqSDaqdmG2Iwg27Ig2KvYp9mG24zZhyDZhdqp2Ksg2qnZhiDZiCDYqNmHINit2KfZhNiqINix2KfYrdiqINio2LHar9ix2K8uJyxcclxuICAgIH0sXHJcbiAgICB7XHJcbiAgICAgIGlkOiAna25lZS1odWctcmlnaHQnLCBleGVyY2lzZUlkOiAnMDU1OScsIHRpdGxlOiAn2LLYp9mG2Ygg2KjZhyDYs9uM2YbZhyDCtyDZvtin24wg2LHYp9iz2KonLCBzZWNvbmRzOiA0NSwgZGlmZmljdWx0eTogJ2xpZ2h0JyxcclxuICAgICAgZG9zZTogJ9uy27Ag2KrYpyDbs9uwINir2KfZhtuM2Ycg2Ybar9mH4oCM2K/Yp9ix2Jsg2KjYp9mC24wg2LLZhdin2YYg2LHZh9inINqp2YYnLFxyXG4gICAgICBjdWU6ICfYqNmHINm+2LTYqiDYqNiu2YjYp9ioINmIINiy2KfZhtmI24wg2LHYp9iz2Kog2LHYpyDYqNinINiv2LPYqiDZvti02Kog2LHYp9mGINii2LHYp9mFINio2Ycg2LPbjNmG2Ycg2YbYstiv24zaqSDaqdmGLiDZvtin24wg2K/bjNqv2LEg2LHYp9it2Kog2KjYp9i02K/YmyDYp9qv2LEg2qnZhdixINix2KfYrdiq4oCM2KrYsSDYp9iz2Kog2LLYp9mG2YjbjCDYotmGINix2Kcg2K7ZhSDaqdmGLiDYtNin2YbZh+KAjNmH2Kcg2LHZiNuMINiy2YXbjNmGINio2YXYp9mG2YbYry4nLFxyXG4gICAgfSxcclxuICAgIHtcclxuICAgICAgaWQ6ICdrbmVlLWh1Zy1sZWZ0JywgZXhlcmNpc2VJZDogJzA1NTknLCB0aXRsZTogJ9iy2KfZhtmIINio2Ycg2LPbjNmG2Ycgwrcg2b7Yp9uMINqG2b4nLCBzZWNvbmRzOiA0NSwgZGlmZmljdWx0eTogJ2xpZ2h0JyxcclxuICAgICAgZG9zZTogJ9uy27Ag2KrYpyDbs9uwINir2KfZhtuM2Ycg2Ybar9mH4oCM2K/Yp9ix2Jsg2KjYp9mC24wg2LLZhdin2YYg2LHZh9inINqp2YYnLFxyXG4gICAgICBjdWU6ICfZh9mF2KfZhiDYrdix2qnYqiDYsdinINio2Kcg2b7Yp9uMINqG2b4g2KfZhtis2KfZhSDYqNiv2YcuINqp2LTYtCDYqNin24zYryDZhdmE2KfbjNmFINio2KfYtNiv2Jsg2LLYp9mG2Ygg2LHYpyDYqNinINmB2LTYp9ixINmG2qnYtCDZiCDZhtmB2LMg2LHYpyDYrdio2LMg2YbaqdmGLicsXHJcbiAgICB9LFxyXG4gICAge1xyXG4gICAgICBpZDogJ2tuZWUtcm9sbHMnLCBleGVyY2lzZUlkOiAnMzYzOScsIHRpdGxlOiAn2obYsdiu2LQg2KLYsdin2YUg2LLYp9mG2YjZh9inINio2Ycg2K/ZiCDYt9ix2YEnLCBzZWNvbmRzOiA0NSwgZGlmZmljdWx0eTogJ2xpZ2h0JyxcclxuICAgICAgZG9zZTogJ9u0INiq2Kcg27Yg2Kraqdix2KfYsSDZhdiq2YbYp9mI2KgnLFxyXG4gICAgICBjdWU6ICfYqNmHINm+2LTYqiDYqNiu2YjYp9ioINmIINiy2KfZhtmI2YfYpyDYsdinINiu2YUg2qnZhi4g2KjYpyDYrdmB2Lgg2KrZhdin2LMg2LTYp9mG2YfigIzZh9inINio2Kcg2LLZhduM2YbYjCDYstin2YbZiNmH2Kcg2LHYpyDYr9ixINiv2KfZhdmG2YfigIzYp9uMINqp2YjahtqpINio2Ycg24zaqSDYt9ix2YEg2KjYqNix2Iwg2KjZhyDZiNiz2Lcg2KjYsdqv2LHYryDZiCDYs9mF2Kog2K/bjNqv2LEg2LHYpyDYp9mG2KzYp9mFINio2K/Zhy4nLFxyXG4gICAgfSxcclxuICAgIHtcclxuICAgICAgaWQ6ICdjYXQtY293JywgZXhlcmNpc2VJZDogJzQ1ODAnLCB0aXRsZTogJ9qv2LHYqNmHINmIINqv2KfZiCcsIHNlY29uZHM6IDQ1LCBkaWZmaWN1bHR5OiAnbGlnaHQnLFxyXG4gICAgICBkb3NlOiAn27Qg2KrYpyDbtiDahtix2K7ZhyDYqNinINiq2YbZgdizINii2LHYp9mFJyxcclxuICAgICAgY3VlOiAn2LHZiNuMINqG2YfYp9ixINiv2LPYquKAjNmI2b7Yp9iMINiv2LPYquKAjNmH2Kcg2LLbjNixINi02KfZhtmHINmIINiy2KfZhtmI2YfYpyDYstuM2LEg2YTar9mGLiDYqNinINio2KfYstiv2YUg2b7YtNiqINix2Kcg2KLYsdin2YUg2q/YsdivINqp2YbYmyDYqNinINiv2YUg2KjZhyDZgtmI2LMg2YXZhNin24zZhSDYqNix2q/YsdivLiDaqdmF2LEg2Ygg2q/Ysdiv2YYg2LHYpyDYqNmHINin2YbYqtmH2KfbjCDYr9in2YXZhtmHINmB2LTYp9ixINmG2K/Zhy4nLFxyXG4gICAgfSxcclxuICAgIHtcclxuICAgICAgaWQ6ICdjaGlsZC1wb3NlJywgZXhlcmNpc2VJZDogJzgxMzAnLCB0aXRsZTogJ9it2LHaqdiqINmF2YTYp9uM2YUg2qnZiNiv2qknLCBzZWNvbmRzOiA0NSwgZGlmZmljdWx0eTogJ2xpZ2h0JyxcclxuICAgICAgZG9zZTogJ9ii2LHYp9mFINio2Ycg2LnZgtioINmIINis2YTZiCDYrdix2qnYqiDaqdmGJyxcclxuICAgICAgY3VlOiAn2KfYsiDahtmH2KfYsSDYr9iz2KrigIzZiNm+2KfYjCDZhNqv2YYg2LHYpyDZgdmC2Lcg2KrYpyDYrNin24zbjCDaqdmHINix2KfYrdiq24wg2KjZhyDYs9mF2Kog2b7Yp9i02YbZh+KAjNmH2Kcg2KjYqNixINmIINiv2LPYquKAjNmH2Kcg2LHYpyDYrNmE2Ygg2Ybar9mH4oCM2K/Yp9ixLiDYotix2KfZhSDYqNix2q/YsdivLiDYp9qv2LEg2LLYp9mG2Ygg24zYpyDaqdmF2LEg2K/YsdivINqv2LHZgdiq2Iwg2KfbjNmGINit2LHaqdiqINix2Kcg2LHYryDaqdmGLicsXHJcbiAgICB9LFxyXG4gIF0sXHJcbn1cclxuXHJcbmV4cG9ydCBmdW5jdGlvbiBidWlsZEd1aWRlZFRpbWVsaW5lKHByb2dyYW0pIHtcclxuICBjb25zdCB0b3RhbFJvdW5kcyA9IE1hdGgubWF4KDEsIHByb2dyYW0ucm91bmRzIHx8IDEpXHJcbiAgY29uc3QgZGVmYXVsdFJlc3QgPSBwcm9ncmFtLnJlc3RTZWNvbmRzIHx8IDBcclxuXHJcbiAgcmV0dXJuIEFycmF5LmZyb20oeyBsZW5ndGg6IHRvdGFsUm91bmRzIH0sIChfLCByb3VuZEluZGV4KSA9PiB7XHJcbiAgICBjb25zdCByb3VuZCA9IHJvdW5kSW5kZXggKyAxXHJcbiAgICByZXR1cm4gKHByb2dyYW0uZXhlcmNpc2VzIHx8IFtdKS5mbGF0TWFwKChleGVyY2lzZSwgZXhlcmNpc2VJbmRleCkgPT4ge1xyXG4gICAgICBjb25zdCB0b3RhbFNldHMgPSBNYXRoLm1heCgxLCBleGVyY2lzZS5zZXRzIHx8IDEpXHJcbiAgICAgIHJldHVybiBBcnJheS5mcm9tKHsgbGVuZ3RoOiB0b3RhbFNldHMgfSwgKF9fLCBzZXRJbmRleCkgPT4ge1xyXG4gICAgICAgIGNvbnN0IHNldCA9IHNldEluZGV4ICsgMVxyXG4gICAgICAgIGNvbnN0IHJlc3RTZWNvbmRzID0gKHNldCA8IHRvdGFsU2V0c1xyXG4gICAgICAgICAgPyAoZXhlcmNpc2Uuc2V0UmVzdFNlY29uZHMgPz8gZXhlcmNpc2UucmVzdFNlY29uZHMgPz8gZGVmYXVsdFJlc3QpXHJcbiAgICAgICAgICA6IChleGVyY2lzZS5yZXN0U2Vjb25kcyA/PyBkZWZhdWx0UmVzdCkpIHx8IDBcclxuXHJcbiAgICAgICAgcmV0dXJuIFtcclxuICAgICAgICAgIHtcclxuICAgICAgICAgICAga2luZDogJ2V4ZXJjaXNlJyxcclxuICAgICAgICAgICAgZXhlcmNpc2UsXHJcbiAgICAgICAgICAgIGV4ZXJjaXNlSW5kZXgsXHJcbiAgICAgICAgICAgIHJvdW5kLFxyXG4gICAgICAgICAgICB0b3RhbFJvdW5kcyxcclxuICAgICAgICAgICAgc2V0LFxyXG4gICAgICAgICAgICB0b3RhbFNldHMsXHJcbiAgICAgICAgICAgIHNlY29uZHM6IGV4ZXJjaXNlLnNlY29uZHMsXHJcbiAgICAgICAgICB9LFxyXG4gICAgICAgICAge1xyXG4gICAgICAgICAgICBraW5kOiAncmVzdCcsXHJcbiAgICAgICAgICAgIGV4ZXJjaXNlLFxyXG4gICAgICAgICAgICBleGVyY2lzZUluZGV4LFxyXG4gICAgICAgICAgICByb3VuZCxcclxuICAgICAgICAgICAgdG90YWxSb3VuZHMsXHJcbiAgICAgICAgICAgIHNldCxcclxuICAgICAgICAgICAgdG90YWxTZXRzLFxyXG4gICAgICAgICAgICBzZWNvbmRzOiByZXN0U2Vjb25kcyxcclxuICAgICAgICAgIH0sXHJcbiAgICAgICAgXS5maWx0ZXIoc3RlcCA9PiBzdGVwLnNlY29uZHMgPiAwKVxyXG4gICAgICB9KS5mbGF0KClcclxuICAgIH0pXHJcbiAgfSkuZmxhdCgpXHJcbn1cclxuIl0sImZpbGUiOiIvc3JjL2RvbWFpbnMvdG9kYXkvZmVhdHVyZXMvZ3VpZGVkLXByb2dyYW1zL2xvd2VyLWJhY2stcm91dGluZS5qcyJ9
+
+//# vitestCache=W3siZmlsZSI6IjEiLCJpZCI6IjEiLCJ1cmwiOiIyIiwiaW1wb3J0ZWRVcmxzIjoiMyIsIm1hcHBpbmdzIjpmYWxzZX0sIkQ6L2NvZGUvbmV3LXNwb3J0IDIvZnJvbnRlbmQvc3JjL2RvbWFpbnMvdG9kYXkvZmVhdHVyZXMvZ3VpZGVkLXByb2dyYW1zL2xvd2VyLWJhY2stcm91dGluZS5qcyIsIi9zcmMvZG9tYWlucy90b2RheS9mZWF0dXJlcy9ndWlkZWQtcHJvZ3JhbXMvbG93ZXItYmFjay1yb3V0aW5lLmpzIixbXV0=
