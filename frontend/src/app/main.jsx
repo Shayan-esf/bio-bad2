@@ -33,12 +33,4 @@ if (!MOBILE) {
     // It only fetches ahead while the page runs as the installed app; a tab keeps what it has shown.
     import('@domains/media/lib/media-prefetch.js').then(m => m.startMediaPrefetch(useStore)).catch(() => {})
   }
-} else {
-  // Mobile (Android): auto check and install updates on start and resume
-  import('./lib/update.js').then(m => m.checkAndAutoUpdateMobile().catch(() => {})).catch(() => {})
-  import('./lib/mobile.js').then(m => {
-    m.onAppActive(() => {
-      import('./lib/update.js').then(u => u.checkAndAutoUpdateMobile().catch(() => {})).catch(() => {})
-    })
-  }).catch(() => {})
 }

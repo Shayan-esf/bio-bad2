@@ -1,4 +1,5 @@
 import { publicMediaUrl } from '@shared/api/public-media-url.js'
+import { articleCoverUrl } from '../lib/article-cover.js'
 import React, { useState, useEffect } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import Icon from '@shared/ui/Icon.jsx'
@@ -142,7 +143,7 @@ export default function ArticleDetailView() {
         }}
       >
         <img
-          src={publicMediaUrl(article.coverImage) || 'https://images.unsplash.com/photo-1517838277536-f5f99be501cd?auto=format&fit=crop&w=800&q=80'}
+          src={publicMediaUrl(articleCoverUrl(article)) || 'https://images.unsplash.com/photo-1517838277536-f5f99be501cd?auto=format&fit=crop&w=800&q=80'}
           alt={article.title}
           style={{ width: '100%', height: '100%', maxHeight: 260, objectFit: 'cover' }}
         />

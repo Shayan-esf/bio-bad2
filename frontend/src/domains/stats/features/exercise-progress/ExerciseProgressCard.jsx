@@ -137,21 +137,6 @@ export default function ExerciseProgressCard({ S, workouts = [], onShare }) {
 
       {trend && (
         <div className="flex flex-col gap-1">
-          <div className="trend-caption">
-            <span>
-              {isFa ? 'روند بیشینه وزنه' : t('Top-set trend')}
-              {trendLift !== featured && trendLift ? ` · ${trendLift.name}` : ''}
-            </span>
-            {trend.delta !== 0 && (
-              <span
-                className={trend.delta > 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-[var(--label-2)]'}
-                dir="ltr"
-                title={isFa ? 'تغییر نسبت به اولین جلسهٔ این بازه' : 'Change since the first session in range'}
-              >
-                {trend.delta > 0 ? '↑ +' : '↓ '}{num(trend.delta)} {trend.deltaUnit}
-              </span>
-            )}
-          </div>
           <ProgressionSparkline unit={trend.deltaUnit} values={trend.values} isFa={isFa} />
         </div>
       )}

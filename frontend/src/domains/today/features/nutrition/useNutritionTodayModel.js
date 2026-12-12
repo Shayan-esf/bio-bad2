@@ -92,15 +92,7 @@ export function useNutritionTodayModel({ S, iso, hideSupplements = false }) {
     : 0
 
   const proteinPct = targetProtein > 0 ? Math.min(100, Math.round((proteinConsumed / targetProtein) * 100)) : 0
-  const creatinePct = targetCreatine > 0 ? Math.min(100, Math.round((creatineConsumed / targetCreatine) * 100)) : 0
-
-  // Grid columns based on visible widgets
-  let colsClass = 'grid-cols-2'
   const totalExtra = (showVitamins ? 1 : 0) + (showSupplementsTile ? 1 : 0)
-  if (totalExtra === 1) colsClass = 'grid-cols-2 sm:grid-cols-3'
-  if (totalExtra === 2) colsClass = 'grid-cols-2 sm:grid-cols-4'
-  // Three tiles in a two-column phone grid leave a dead cell — that lone third
-  // tile stretches across the row instead, with room for its own detail.
   const oddExtra = totalExtra === 1
 
   // Determine whether the athlete has configured their protein / supplement goals
@@ -152,8 +144,6 @@ export function useNutritionTodayModel({ S, iso, hideSupplements = false }) {
     leftSupplements,
     supplementsPct,
     proteinPct,
-    creatinePct,
-    colsClass,
     oddExtra,
   }
 }

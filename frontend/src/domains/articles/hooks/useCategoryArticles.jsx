@@ -1,4 +1,5 @@
 import { publicMediaUrl } from '@shared/api/public-media-url.js'
+import { articleCoverUrl } from '../lib/article-cover.js'
 import React, { useState, useEffect } from 'react'
 import { api } from '@shared/api/api.js'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
@@ -62,6 +63,7 @@ export function useCategoryArticles(category, defaultPosts = [], options = {}) {
               ? new Date(art.publishedAt).toLocaleDateString('fa-IR', { month: 'short', day: 'numeric' })
               : 'امروز',
             title: art.title,
+            image: publicMediaUrl(articleCoverUrl(art)),
             excerpt: art.summary,
             gradient: art.gradient || meta.gradient,
             emojis: Array.isArray(art.emojis) && art.emojis.length > 0 ? art.emojis : meta.emojis,
@@ -72,7 +74,7 @@ export function useCategoryArticles(category, defaultPosts = [], options = {}) {
                 <p style={{ fontWeight: 600, marginBottom: 12 }}>{art.summary}</p>
                 {art.coverImage && (
                   <img
-                    src={publicMediaUrl(art.coverImage)}
+                    src={publicMediaUrl(articleCoverUrl(art))}
                     alt={art.title}
                     style={{ width: '100%', maxHeight: 220, objectFit: 'cover', borderRadius: 14, margin: '12px 0' }}
                   />

@@ -99,7 +99,7 @@ export async function syncLiveWorkout(active, rest = null, lang = 'fa') {
     if (ip) await ip.LiveActivity.end().catch(() => {})
     return true
   }
-  if (ap) await ap.LiveWorkout.update(payload).catch(() => {})
+  if (ap) await ap.LiveWorkout.stop().catch(() => {})
   if (ip) await ip.LiveActivity.update(payload).catch(() => {})
   return true
 }

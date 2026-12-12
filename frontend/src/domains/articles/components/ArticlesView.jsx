@@ -1,4 +1,5 @@
 import { publicMediaUrl } from '@shared/api/public-media-url.js'
+import { articleCoverUrl } from '../lib/article-cover.js'
 import { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import Icon from '@shared/ui/Icon.jsx'
@@ -20,7 +21,7 @@ const CATEGORIES = {
 
 function ArticleCard({ article, featured = false, isFa }) {
   const category = CATEGORIES[article.category] || CATEGORIES.article
-  const cover = publicMediaUrl(article.coverImage)
+  const cover = publicMediaUrl(articleCoverUrl(article))
   const duration = (article.category === 'podcast' && article.duration) ||
     (article.readTime > 0 && (isFa ? `${toPersianDigits(article.readTime)} دقیقه` : `${article.readTime} min`))
 

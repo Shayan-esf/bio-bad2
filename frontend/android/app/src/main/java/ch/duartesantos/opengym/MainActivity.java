@@ -38,6 +38,12 @@ public class MainActivity extends BridgeActivity {
         CatalogMediaClient.install(bridge, getAssets(), getCacheDir());
         passSystemBarsToPage();
         captureOpenRoute(getIntent());
+        bridge.addWebViewListener(new WebViewListener() {
+            @Override
+            public void onPageLoaded(WebView view) {
+                dispatchPendingRoute();
+            }
+        });
     }
 
     @Override
@@ -59,10 +65,10 @@ public class MainActivity extends BridgeActivity {
 
     private void dispatchPendingRoute() {
         if (pendingOpenRoute == null || bridge == null || bridge.getWebView() == null) return;
-        String safe = pendingOpenRoute.replace("'", "");
+        String route = org.json.JSONObject.quote(pendingOpenRoute);
         pendingOpenRoute = null;
         bridge.getWebView().evaluateJavascript(
-                "window.dispatchEvent(new CustomEvent('biopad:open-route',{detail:{route:'" + safe + "'}}))",
+                "window.biopadPendingRoute=" + route + ";window.dispatchEvent(new Event('biopad:open-route'))",
                 null
         );
     }
@@ -102,7 +108,6 @@ public class MainActivity extends BridgeActivity {
             public void onPageLoaded(WebView view) {
                 applyBars(view);
                 view.evaluateJavascript(keyboardScript(keyboard), null);
-                dispatchPendingRoute();
             }
         });
         ViewCompat.requestApplyInsets(holder);

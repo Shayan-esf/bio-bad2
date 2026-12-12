@@ -2,8 +2,9 @@ import { useNavigate } from 'react-router-dom'
 import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import { CardHeader } from '@shared/ui'
 import { useNutritionTodayModel } from './useNutritionTodayModel.js'
-import NutritionProteinTile from './NutritionProteinTile.jsx'
-import NutritionCreatineTile from './NutritionCreatineTile.jsx'
+import NutritionGoalTile from './NutritionGoalTile.jsx'
+import ProteinWheyShakerSvg from './components/ProteinWheyShakerSvg.jsx'
+import CreatineTubSvg from './components/CreatineTubSvg.jsx'
 import NutritionVitaminsTile from './NutritionVitaminsTile.jsx'
 import NutritionSupplementsTile from './NutritionSupplementsTile.jsx'
 
@@ -27,8 +28,6 @@ export default function NutritionTodayCard({ S, todayISO: iso, hideSupplements =
     leftSupplements,
     supplementsPct,
     proteinPct,
-    creatinePct,
-    colsClass,
     oddExtra,
     hasNutritionGoal,
   } = useNutritionTodayModel({ S, iso, hideSupplements })
@@ -125,47 +124,52 @@ export default function NutritionTodayCard({ S, todayISO: iso, hideSupplements =
           onOpen={() => nav('/nutrition')}
         />
 
-        <div className={`grid ${colsClass} gap-2.5`}>
-          {/* 1. Protein Tile */}
-          <NutritionProteinTile
+        <div className="grid grid-cols-2 gap-2">
+          <NutritionGoalTile
             isFa={isFa}
-            proteinPct={proteinPct}
-            proteinConsumed={proteinConsumed}
-            targetProtein={targetProtein}
-          />
-
-          {/* 2. Creatine Tile */}
-          <NutritionCreatineTile
+            label={isFa ? 'پروتئین' : 'Protein'}
+            amount={proteinConsumed}
+            target={targetProtein}
+            tone="text-blue-600 dark:text-blue-400"
+          >
+            <ProteinWheyShakerSvg size={38} tone="blue" fillPct={proteinPct} />
+          </NutritionGoalTile>
+          <NutritionGoalTile
             isFa={isFa}
-            creatinePct={creatinePct}
-            creatineConsumed={creatineConsumed}
-            targetCreatine={targetCreatine}
-          />
-
-          {/* 3. Optional Vitamins Tile (Enabled via Settings) */}
-          {showVitamins && (
-            <NutritionVitaminsTile
-              isFa={isFa}
-              oddExtra={oddExtra}
-              vitaminsTakenCount={vitaminsTakenCount}
-              activeVitamins={activeVitamins}
-              vitaminRoster={vitaminRoster}
-            />
-          )}
-
-          {/* 4. Smart Supplements Tile (Auto-shown when active or coach-prescribed) */}
-          {showSupplementsTile && (
-            <NutritionSupplementsTile
-              isFa={isFa}
-              oddExtra={oddExtra}
-              effectiveTakenSupplements={effectiveTakenSupplements}
-              totalSupplements={totalSupplements}
-              leftSupplements={leftSupplements}
-              supplementsPct={supplementsPct}
-              supplementRoster={supplementRoster}
-            />
-          )}
+            label={isFa ? 'کراتین' : 'Creatine'}
+            amount={creatineConsumed}
+            target={targetCreatine}
+            tone="text-teal-600 dark:text-teal-400"
+          >
+            <CreatineTubSvg size={38} isCompleted={targetCreatine > 0 && creatineConsumed >= targetCreatine} />
+          </NutritionGoalTile>
         </div>
+
+        {(showVitamins || showSupplementsTile) && (
+          <div className={`mt-2 grid gap-2 ${oddExtra ? 'grid-cols-2 sm:grid-cols-1' : 'grid-cols-2'}`}>
+            {showVitamins && (
+              <NutritionVitaminsTile
+                isFa={isFa}
+                oddExtra={oddExtra}
+                vitaminsTakenCount={vitaminsTakenCount}
+                activeVitamins={activeVitamins}
+                vitaminRoster={vitaminRoster}
+              />
+            )}
+
+            {showSupplementsTile && (
+              <NutritionSupplementsTile
+                isFa={isFa}
+                oddExtra={oddExtra}
+                effectiveTakenSupplements={effectiveTakenSupplements}
+                totalSupplements={totalSupplements}
+                leftSupplements={leftSupplements}
+                supplementsPct={supplementsPct}
+                supplementRoster={supplementRoster}
+              />
+            )}
+          </div>
+        )}
       </div>
     </section>
   )

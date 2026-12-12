@@ -64,7 +64,9 @@ struct BioPadImageWidgetView: View {
             }
         }
         .containerBackground(for: .widget) {
-            if entry.glass {
+            if ["today", "water", "fasting", "kcal", "meals"].contains(entry.key), img != nil {
+                Color.clear
+            } else if entry.glass {
                 (scheme == .dark ? Color(red: 0.08, green: 0.09, blue: 0.13) : Color.white)
                     .opacity(max(0.35, min(1.0, entry.opacity)))
             } else {
@@ -78,9 +80,10 @@ struct TodayWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: "BioPadTodayWidget", provider: BioPadProvider(key: "today")) { entry in
             BioPadImageWidgetView(entry: entry, fallbackTitle: "تمرین امروز")
+                .widgetURL(URL(string: "biopad://today"))
         }
         .configurationDisplayName("تمرین امروز بیوپاد")
-        .description("وضعیت برنامه تمرین امروز و استریک")
+        .description("عنوان جلسه و عضلات هدف")
         .supportedFamilies([.systemSmall])
     }
 }
@@ -140,9 +143,29 @@ struct MusclesWidget: Widget {
     }
 }
 
+struct FastingWidget: Widget {
+    var body: some WidgetConfiguration {
+        StaticConfiguration(kind: "BioPadFastingWidget", provider: BioPadProvider(key: "fasting")) { entry in
+            BioPadImageWidgetView(entry: entry, fallbackTitle: "فستینگ")
+                .widgetURL(URL(string: "biopad://fasting"))
+        }.configurationDisplayName("فستینگ بیوپاد").description("وضعیت و زمان پایان فست").supportedFamilies([.systemMedium])
+    }
+}
+
+struct MealsWidget: Widget {
+    var body: some WidgetConfiguration {
+        StaticConfiguration(kind: "BioPadMealsWidget", provider: BioPadProvider(key: "meals")) { entry in
+            BioPadImageWidgetView(entry: entry, fallbackTitle: "وعده‌های امروز")
+                .widgetURL(URL(string: "biopad://meal"))
+        }.configurationDisplayName("وعده‌های بیوپاد").description("وعده‌ها و کالری ثبت‌شده امروز").supportedFamilies([.systemMedium])
+    }
+}
+
 @main
 struct BioPadWidgetBundle: WidgetBundle {
     var body: some Widget {
+        FastingWidget()
+        MealsWidget()
         TodayWidget()
         WeekWidget()
         StatsWidget()

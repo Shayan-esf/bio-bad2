@@ -81,6 +81,14 @@
             android:exported="false" />
 
         <!-- BioPad Home Screen Widgets (9 providers) -->
+        <receiver android:name=".FastingWidgetProvider" android:label="فستینگ بیوپاد" android:exported="true">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/fasting_widget_info" />
+        </receiver>
+        <receiver android:name=".MealsWidgetProvider" android:label="وعده‌های بیوپاد" android:exported="true">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/meals_widget_info" />
+        </receiver>
         <receiver android:name=".TodayWidgetProvider" android:label="@string/widget_today_label" android:exported="true">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />

@@ -142,19 +142,28 @@ describe('buildFastingNotifications', () => {
   })
   const now = new Date(2026, 4, 10, 22, 0)
 
-  it('fires once at the instant the fasting window closes', () => {
-    const [n] = buildFastingNotifications(fast(), now)
-    expect(n.id).toBe(4000)
-    expect(n.schedule.at.getTime()).toBe(new Date(2026, 4, 11, 12, 0).getTime())
-    expect(n.body).toContain('16')
+  it('schedules warnings and boundaries for the fast and eating window', () => {
+    const notes = buildFastingNotifications(fast(), now)
+    expect(notes.map(n => [n.id, n.schedule.at.getTime()])).toEqual([
+      [4001, new Date(2026, 4, 11, 11, 30).getTime()],
+      [4000, new Date(2026, 4, 11, 12, 0).getTime()],
+      [4002, new Date(2026, 4, 11, 19, 30).getTime()],
+      [4003, new Date(2026, 4, 11, 20, 0).getTime()],
+    ])
   })
 
-  it('stays quiet without the switch, without a running fast, or once the goal is reached', () => {
+  it('only schedules future eating alerts when eating has begun', () => {
+    const eating = fast({ fasting: { ...fast().fasting, isFasting: false, startTime: new Date(2026, 4, 11, 12).getTime() } })
+    expect(buildFastingNotifications(eating, new Date(2026, 4, 11, 19, 45)).map(n => n.id)).toEqual([4003])
+    expect(buildFastingNotifications(fast(), new Date(2026, 4, 11, 13)).map(n => n.id)).toEqual([4002, 4003])
+  })
+
+  it('stays quiet without the switch, a session, or an eating window', () => {
     expect(buildFastingNotifications(fast({ fasting: { ...fast().fasting, reminder: false } }), now)).toEqual([])
     expect(buildFastingNotifications(fast({ fasting: { ...fast().fasting, startTime: null } }), now)).toEqual([])
-    expect(buildFastingNotifications(fast(), new Date(2026, 4, 11, 13, 0))).toEqual([])   // goal reached
-    expect(buildFastingNotifications(fast({ fasting: { ...fast().fasting, isFasting: false } }), now)).toEqual([])
+    expect(buildFastingNotifications(fast({ fasting: { ...fast().fasting, protocol: '5_2' } }), now).map(n => n.id)).toEqual([4001, 4000])
   })
+
 })
 
 describe('Android workout notification actions', () => {

@@ -114,10 +114,6 @@ export default function WeightTrendCard({ S, nav: navProp }) {
       </div>
 
       <div className="space-y-1">
-        <div className="trend-caption">
-          <span>{isFa ? 'وزن‌های ثبت‌شده' : 'Weight readings'}</span>
-          <span>{isFa ? `${num(Math.min(list.length, 14))} ثبت اخیر` : `Last ${Math.min(list.length, 14)} readings`}</span>
-        </div>
         <WeightSparkline unit={unit} list={list} targetW={targetW} isFa={isFa} />
       </div>
     </div>

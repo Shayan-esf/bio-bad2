@@ -288,24 +288,32 @@ export function buildMorningCheckInNotifications(S, now = new Date()) {
   return notifications
 }
 
-// End of a running fast (lib/nutrition/fasting/fasting.js). A single one-off at the instant the
-// fasting window closes, replaced on every persist — starting, ending or correcting a fast all
-// resync. Only the fasting phase qualifies: once the goal is reached or the eating window is
-// running there is nothing left to announce.
+// One-off alerts for the current phase and its planned eating window. Rescheduling on
+// state changes removes old alerts when a session is corrected or ended early.
 const FASTING_ID = 4000
+const FASTING_ALERT_COUNT = 4
 export function buildFastingNotifications(S, now = new Date()) {
   const f = normalizeFasting(S?.fasting)
   if (!f.reminder || !f.startTime) return []
   const w = fastingWindow(f, now.getTime())
-  if (w.status !== 'fasting') return []
+  if (w.isStale) return []
   const protocol = protocolById(f.protocol)
-  const hours = baseLang(getLang()) === 'fa' ? toPersianDigits(protocol.fastHours) : String(protocol.fastHours)
-  return [{
-    id: FASTING_ID,
-    title: t('Fasting ends'),
-    body: t('The {0}-hour fast is over; your eating window is open.', hours),
-    schedule: { at: new Date(w.endMs), allowWhileIdle: true },
-  }]
+  const fa = baseLang(getLang()) === 'fa'
+  const alerts = []
+  const add = (id, at, title, body) => {
+    if (at > now.getTime()) alerts.push({ id, title, body, schedule: { at: new Date(at), allowWhileIdle: true } })
+  }
+  const lead = 30 * 60 * 1000
+  if (f.isFasting) {
+    const hours = fa ? toPersianDigits(protocol.fastHours) : String(protocol.fastHours)
+    add(FASTING_ID + 1, w.endMs - lead, fa ? 'پایان فست نزدیک است' : 'Your fast is nearly over', fa ? '۳۰ دقیقه تا پایان فست و شروع زمان غذا خوردن مانده است.' : 'Your fast ends and your eating window starts in 30 minutes.')
+    add(FASTING_ID, w.endMs, t('Fasting ends'), t('The {0}-hour fast is over; your eating window is open.', hours))
+  }
+  if (protocol.eatHours > 0) {
+    add(FASTING_ID + 2, w.eatEndMs - lead, fa ? 'پایان زمان غذا خوردن نزدیک است' : 'Eating window nearly over', fa ? '۳۰ دقیقه تا پایان زمان غذا خوردن مانده است.' : 'Your eating window ends in 30 minutes.')
+    add(FASTING_ID + 3, w.eatEndMs, fa ? 'زمان غذا خوردن تمام شد' : 'Eating window ended', fa ? 'پنجره غذا خوردن به پایان رسید.' : 'Your eating window has ended.')
+  }
+  return alerts
 }
 
 // Solar add-on session reminder. One native note per day of the coming week, but only on days
@@ -423,7 +431,7 @@ async function scheduleReminders(S, interactive) {
       ...Array.from({ length: NUDGE_WINDOW_DAYS }, (_, d) => ({ id: NUDGE_ID_BASE + d })),
       ...Array.from({ length: CHECKIN_WINDOW_DAYS }, (_, d) => ({ id: CHECKIN_ID_BASE + d })),
       ...Array.from({ length: SOLAR_WINDOW_DAYS }, (_, d) => ({ id: SOLAR_ID_BASE + d })),
-      { id: FASTING_ID },
+      ...Array.from({ length: FASTING_ALERT_COUNT }, (_, i) => ({ id: FASTING_ID + i })),
       { id: PROGRESS_PHOTO_ID },
       ...Array.from({ length: 16 }, (_, index) => ({ id: 6000 + index })),
     ] }).catch(() => {})
@@ -465,7 +473,7 @@ async function scheduleReminders(S, interactive) {
         channelId,
         smallIcon: 'ic_stat_dumbbell',
         iconColor: '#2563eb',
-        extra: item.extra || { route: item.id === FASTING_ID ? '/fasting' : item.id === PROGRESS_PHOTO_ID ? '/progress-photos' : item.id >= 6000 ? '/glp1' :
+        extra: item.extra || { route: item.id >= FASTING_ID && item.id < FASTING_ID + FASTING_ALERT_COUNT ? '/fasting' : item.id === PROGRESS_PHOTO_ID ? '/progress-photos' : item.id >= 6000 ? '/glp1' :
           item.id >= SOLAR_ID_BASE ? '/solar' : '/home' },
       })) })
     } else await LocalNotifications.schedule({ notifications: onDevice })

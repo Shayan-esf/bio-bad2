@@ -2,6 +2,7 @@
 import { MOBILE, isAndroid } from '@app/lib/mobile.js'
 import { todayISO } from '@shared/lib/i18n/format.js'
 import { buildWidgetSnapshot } from '../lib/widget-snapshot.js'
+import { loadWidgetAnatomy } from '../lib/blue-widgets.js'
 import { renderAllWidgetPngs } from '../lib/widget-renderer.js'
 
 let widgetsPluginP = null
@@ -26,6 +27,7 @@ export async function syncHomeWidgets(S, { immediate = false } = {}) {
     const p = await getWidgetsPlugin()
     if (!p) return false
     const snap = buildWidgetSnapshot(S)
+    await loadWidgetAnatomy()
     const images = renderAllWidgetPngs(snap)
     await p.BioPadWidgets.sync({
       snapshot: JSON.stringify(snap),

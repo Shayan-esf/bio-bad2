@@ -8,7 +8,7 @@ import { effectiveLang } from '@shared/lib/i18n/default-lang.js'
 import { DEMO } from '@app/lib/demo.js'
 import { MOBILE, isAndroid, shareExport, shareExportBlob } from '@app/lib/mobile.js'
 import { referencedFiles } from '@domains/media/lib/media-refs.js'
-import { checkForUpdate, downloadAndInstall } from '@app/lib/update.js'
+import { checkServerUpdate as checkForUpdate, downloadAndInstall } from '@app/lib/update.js'
 import { REST_MAX, fmtRest } from '@domains/workout/lib/progression/duration.js'
 import { confirmSheet } from '@app/sheets.jsx'
 import SubPageHeader from '@shared/ui/SubPageHeader.jsx'
@@ -163,6 +163,10 @@ export default function Settings({ page = null, find = null, via = null }) {
 
   const onUpdateRowClick = () => {
     if (!updateInfo?.hasUpdate) return
+    if (updateInfo.serverRelease) {
+      window.open(updateInfo.apkUrl, '_blank', 'noopener,noreferrer')
+      return
+    }
     if (updateInfo.apkUrl) {
       const version = updateInfo.latestVersion
       confirmSheet({
@@ -247,7 +251,7 @@ export default function Settings({ page = null, find = null, via = null }) {
     units: () => (S.unit || 'kg') + ' · ' + (LANGS[lang] || lang),
     equipment: () => (S.equipFilterOn && activeProfile ? activeProfile.name : t('Everything')),
     look: () => themeLabel + ' · ' + accentLabel(S),
-    widgets: () => (lang === 'fa' ? (S.widgetGlass ? '۹ ویجت · شیشه‌ای' : '۹ ویجت') : (S.widgetGlass ? '9 widgets · Glass' : '9 widgets')),
+    widgets: () => (lang === 'fa' ? 'ویجت‌های صفحه اصلی' : 'Home Screen widgets'),
     coach: () => (coachLocal?.mode === 'server' ? t('Your server') : coachLocal?.mode === 'byok' ? t('Your API key') : t('Off')),
     gyms: () => (lang === 'fa' ? 'مشاهده' : 'View'),
     data: () => '',

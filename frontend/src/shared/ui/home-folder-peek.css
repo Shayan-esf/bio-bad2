@@ -2,6 +2,47 @@
   container: folder-peek / inline-size;
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  .home-folder,
+  .home-folder-peek,
+  .home-folder-flap {
+    transition: transform var(--folder-duration, 220ms) cubic-bezier(.22, 1.38, .44, 1);
+  }
+
+  .home-folder-flap {
+    transform-origin: center bottom;
+    transition-property: transform, filter;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .home-folder:hover {
+      transform: translateY(-2px);
+    }
+
+    .home-folder:hover .home-folder-peek {
+      transform: translateY(-4px) scaleX(1.025);
+    }
+
+    .home-folder:hover .home-folder-flap {
+      transform: perspective(500px) rotateX(-9deg) scaleY(.96);
+    }
+  }
+
+  .home-folder:active {
+    --folder-duration: 100ms;
+    transform: scale(.985);
+  }
+
+  .home-folder:active .home-folder-peek {
+    transform: translateY(-8px) scaleX(1.06);
+  }
+
+  .home-folder:active .home-folder-flap {
+    transform: perspective(500px) rotateX(-18deg) scaleY(.93);
+    filter: drop-shadow(0 4px 5px rgb(0 0 0 / 10%));
+  }
+}
+
 .home-folder-peek-grid {
   display: grid;
   grid-auto-columns: minmax(0, 1fr);

@@ -25,7 +25,7 @@ import { createCalorieHandlers } from './calorie-handlers.js'
 
 export function useCalorieCounter({}) {
   const nav = useNavigate()
-  const { state } = useLocation()
+  const { state, key } = useLocation()
   const S = useStore(s => s.S)
   const user = useStore(s => s.user)
   const update = useStore(s => s.update)
@@ -39,6 +39,12 @@ export function useCalorieCounter({}) {
 
   // Sheet & Dialog states
   const [activeFlow, setActiveFlow] = useState(() => state?.openFoodEntry === true ? 'manual' : null)
+  useEffect(() => {
+    if (state?.openFoodEntry) {
+      setSelectedDate(todayISO())
+      setActiveFlow('manual')
+    }
+  }, [key, state])
   const [showShareDialog, setShowShareDialog] = useState(false)
   const [showInfoDialog, setShowInfoDialog] = useState(false)
   const [targetSlot, setTargetSlot] = useState('lunch')

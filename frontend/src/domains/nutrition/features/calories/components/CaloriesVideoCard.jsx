@@ -5,6 +5,7 @@ import { useArticlesAccess } from '@domains/articles/index.js'
 const EDUCATIONAL_POSTS = [
   {
     id: 'protein-science',
+    image: '/img/blog-covers/protein-science.webp',
     type: 'video',
     category: 'تغذیه ورزشی',
     duration: '۰۴:۲۵',
@@ -34,6 +35,7 @@ const EDUCATIONAL_POSTS = [
   },
   {
     id: 'carb-timing',
+    image: '/img/blog-covers/carb-timing.webp',
     type: 'article',
     category: 'راهنمای کاربردی',
     duration: '۳ دقیقه مطالعه',
@@ -63,6 +65,7 @@ const EDUCATIONAL_POSTS = [
   },
   {
     id: 'healthy-fats',
+    image: '/img/blog-covers/healthy-fats.webp',
     type: 'article',
     category: 'هورمون و سلامت',
     duration: '۴ دقیقه مطالعه',
@@ -92,6 +95,7 @@ const EDUCATIONAL_POSTS = [
   },
   {
     id: 'hydration-metabolism',
+    image: '/img/blog-covers/hydration-metabolism.webp',
     type: 'video',
     category: 'الکترولیت و متابولیسم',
     duration: '۰۳:۱۰',
@@ -141,6 +145,7 @@ export default function CaloriesVideoCard() {
             <BlogCard
               key={post.id}
               mode="card"
+              image={post.image}
               title={post.title}
               category={post.category}
               type={post.type}
@@ -185,6 +190,7 @@ export default function CaloriesVideoCard() {
           {/* Full Article Card */}
           <BlogCard
             mode="blog"
+            image={activePost.image}
             title={activePost.title}
             category={activePost.category}
             type={activePost.type}

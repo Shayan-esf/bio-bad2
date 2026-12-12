@@ -6,6 +6,7 @@ import { t, useLang, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 const READINESS_EDUCATIONAL_POSTS = [
   {
     id: 'hrv-vagal-tone',
+    image: '/img/blog-covers/hrv-vagal-tone.webp',
     type: 'video',
     category: 'سیستم خودمختار و HRV',
     duration: '۰۴:۱۰',
@@ -35,6 +36,7 @@ const READINESS_EDUCATIONAL_POSTS = [
   },
   {
     id: 'cns-fatigue-vs-peripheral',
+    image: '/img/blog-covers/cns-fatigue-vs-peripheral.webp',
     type: 'article',
     category: 'خستگی مرکزی و محیطی',
     duration: '۳ دقیقه مطالعه',
@@ -64,6 +66,7 @@ const READINESS_EDUCATIONAL_POSTS = [
   },
   {
     id: 'allostatic-load-training',
+    image: '/img/blog-covers/allostatic-load-training.webp',
     type: 'article',
     category: 'بار آلوستاتیک و استرس',
     duration: '۴ دقیقه مطالعه',
@@ -93,6 +96,7 @@ const READINESS_EDUCATIONAL_POSTS = [
   },
   {
     id: 'parasympathetic-activation',
+    image: '/img/blog-covers/parasympathetic-activation.webp',
     type: 'guide',
     category: 'فعال‌سازی پاراسمپاتیک',
     duration: '۲ دقیقه مطالعه',
@@ -106,6 +110,7 @@ const READINESS_EDUCATIONAL_POSTS = [
   },
   {
     id: 'rpe-rir-autoregulation',
+    image: '/img/blog-covers/rpe-rir-autoregulation.webp',
     type: 'video',
     category: 'تنظیم خودکار بار (Autoregulation)',
     duration: '۰۳:۵۰',
@@ -119,6 +124,7 @@ const READINESS_EDUCATIONAL_POSTS = [
   },
   {
     id: 'delayed-onset-muscle-soreness',
+    image: '/img/blog-covers/delayed-onset-muscle-soreness.webp',
     type: 'article',
     category: 'درد عضلانی تاخیری (DOMS)',
     duration: '۴ دقیقه مطالعه',
@@ -132,6 +138,7 @@ const READINESS_EDUCATIONAL_POSTS = [
   },
   {
     id: 'cold-water-immersion-hypertrophy',
+    image: '/img/blog-covers/cold-water-immersion-hypertrophy.webp',
     type: 'video',
     category: 'حوضچه یخ و هایپرتروفی',
     duration: '۰۳:۱۵',
@@ -183,6 +190,7 @@ export default function ReadinessBlogCard() {
             <BlogCard
               key={post.id}
               mode="card"
+              image={post.image}
               title={post.title}
               category={post.category}
               type={post.type}
@@ -225,6 +233,7 @@ export default function ReadinessBlogCard() {
 
           <BlogCard
             mode="blog"
+            image={activePost.image}
             title={activePost.title}
             category={activePost.category}
             type={activePost.type}

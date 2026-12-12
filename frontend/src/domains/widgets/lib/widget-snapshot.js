@@ -1,8 +1,11 @@
+import { loadOf, loadOfRoutine, loadOfActive, loadOfWorkouts } from '@domains/exercises/lib/muscles.js'
+import { parseRoutineTitle } from '@domains/today/features/workout-hero/lib/parse-routine-title.js'
 // Pure, deterministic snapshot builder for BioPad's 9 Home Screen Widgets.
 // No DOM, React, or Capacitor imports — safe for Node/Vitest unit tests.
 import { isoOf, weekStartOf, SATURDAY, SUNDAY } from '@shared/lib/i18n/format.js'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { effectiveRoutineIds } from '@domains/workout/lib/history/history.js'
+import { fastingWindow } from '@domains/nutrition/lib/fasting/fasting.js'
 import { excusedOn } from '@domains/workout/lib/day-notes.js'
 
 export const WIDGET_IDS = [
@@ -15,16 +18,20 @@ export const WIDGET_IDS = [
   'water',
   'protein',
   'kcal',
+  'fasting',
+  'meals',
 ]
 
 export const WIDGET_CATALOG = [
-  { id: 'today', titleFa: 'تمرین امروز', titleEn: "Today's Workout", subtitleFa: 'وضعیت برنامه امروز و استریک', subtitleEn: 'Today plan status & streak', glow: '#dcfce7', accent: '#22c55e', size: '2×2' },
+  { id: 'fasting', titleFa: 'فستینگ', titleEn: 'Fasting', subtitleFa: 'وضعیت و زمان پایان فست', subtitleEn: 'Fasting status and end time', glow: '#e0e7ff', accent: '#6366f1', size: '4×2' },
+  { id: 'meals', titleFa: 'وعده‌های امروز', titleEn: 'Today’s meals', subtitleFa: 'مرور وعده‌ها و کالری ثبت‌شده', subtitleEn: 'Meals and calories logged today', glow: '#dcfce7', accent: '#16a34a', size: '4×2' },
+  { id: 'today', titleFa: 'تمرین امروز', titleEn: "Today's Workout", subtitleFa: 'عنوان جلسه و عضلات هدف', subtitleEn: 'Session and target muscles', glow: '#dcfce7', accent: '#22c55e', size: '2×2' },
   { id: 'week', titleFa: 'نوار هفتگی', titleEn: 'Weekly Strip', subtitleFa: 'روزهای تمرین‌شدهٔ هفته و هدف', subtitleEn: '7-day workout dots & goal', glow: '#dcfce7', accent: '#155dfc', size: '4×2' },
   { id: 'stats', titleFa: 'آمار و استریک', titleEn: 'Stats & Streak', subtitleFa: 'تداوم، جلسات هفته و درصد هدف', subtitleEn: 'Streak, sessions & weekly goal %', glow: '#ffedd5', accent: '#f97316', size: '2×2' },
   { id: 'heatmap', titleFa: 'نقشه فعالیت', titleEn: 'Activity Heatmap', subtitleFa: 'تقویم ۴۰ هفته‌ای استمرار تمرین', subtitleEn: '40-week training consistency grid', glow: '#dcfce7', accent: '#22c55e', size: '4×2' },
   { id: 'body', titleFa: 'نقشه بدن', titleEn: 'Body Map', subtitleFa: 'عضلات درگیر در ۷ روز گذشته', subtitleEn: '7-day trained muscle intensity', glow: '#fce7f3', accent: '#ec4899', size: '4×2' },
   { id: 'muscles', titleFa: 'ریکاوری عضلات', titleEn: 'Muscle Recovery', subtitleFa: 'شدت و وضعیت عضلات کلیدی', subtitleEn: 'Top muscles & recovery status', glow: '#f3e8ff', accent: '#7131f5', size: '4×2' },
-  { id: 'water', titleFa: 'آب روزانه', titleEn: 'Water Vessel', subtitleFa: 'ثبت سریع +۲۵۰ میلی‌لیتر از هوم‌اسکرین', subtitleEn: 'Quick +250 ml tap from Home Screen', glow: '#e0f2fe', accent: '#0ea5e9', size: '2×2' },
+  { id: 'water', titleFa: 'آب روزانه', titleEn: 'Water Vessel', subtitleFa: 'لیوان ۲۵۰ یا بطری ۵۰۰ میلی‌لیتری', subtitleEn: '250 ml glass or 500 ml bottle', glow: '#e0f2fe', accent: '#0ea5e9', size: '3×2' },
   { id: 'protein', titleFa: 'پروتئین روزانه', titleEn: 'Protein Shake', subtitleFa: 'ثبت سریع +۲۴ گرم از هوم‌اسکرین', subtitleEn: 'Quick +24 g tap from Home Screen', glow: '#f3e8ff', accent: '#7131f5', size: '2×2' },
   { id: 'kcal', titleFa: 'کالری و ماکروها', titleEn: 'Calories & Macros', subtitleFa: 'کالری مصرفی و نوار پروتئین، کرب و چربی', subtitleEn: 'Daily kcal & P / C / F progress bars', glow: '#ffedd5', accent: '#f97316', size: '4×2' },
 ]
@@ -320,9 +327,34 @@ export function buildWidgetSnapshot(S, now = new Date()) {
       recoveryPct: Math.max(15, Math.min(100, Math.round((1 - value * 0.7) * 100))),
     }))
 
+  const completed = workouts.filter(workout => workout.d === today)
+  const session = safeS.active || completed.at(-1)
+  const workoutName = session?.name || (excused && !session
+    ? (isFa ? 'روز استراحت' : 'Rest day') : todayTitle)
+  const workoutHeading = parseRoutineTitle(workoutName, isFa)
+  const customExercises = Object.fromEntries((safeS.customEx || []).map(ex => [ex.id, ex]))
+  let muscleLoad = safeS.active ? loadOfActive(session) : session ? loadOfWorkouts([session]) : {}
+  if (!Object.keys(muscleLoad).length && session?.entries?.length) {
+    muscleLoad = loadOf(session.entries.map(entry => ({
+      id: entry.id, ex: entry.exercise || customExercises[entry.id] || entry, sets: entry.sets?.length || 1,
+    })))
+  }
+  if (!Object.keys(muscleLoad).length && plannedToday && (!session?.name || session.name === todayTitle)) {
+    for (const routine of todayRoutines) {
+      for (const [muscle, count] of Object.entries(loadOfRoutine(routine, customExercises))) {
+        muscleLoad[muscle] = (muscleLoad[muscle] || 0) + count
+      }
+    }
+  }
   const nutrition = computeNutrition(safeS, today)
-  const glass = !!safeS.widgetGlass
-  const opacity = Math.min(1, Math.max(0.35, Number(safeS.widgetOpacity ?? 0.92)))
+  const fasting = fastingWindow(safeS.fasting, now.getTime())
+  const slots = safeS.calories?.days?.[today] || {}
+  const meals = ['breakfast', 'lunch', 'dinner', 'snack'].map(id => ({
+    id, count: Array.isArray(slots[id]) ? slots[id].length : 0,
+    kcal: Math.round((Array.isArray(slots[id]) ? slots[id] : []).reduce((sum, item) => sum + (Number(item?.kcal) || 0), 0)),
+  }))
+  const glass = safeS.widgetGlass !== false
+  const opacity = Math.min(1, Math.max(0.65, Number(safeS.widgetOpacity ?? 0.75)))
 
   return {
     day: today,
@@ -335,10 +367,14 @@ export function buildWidgetSnapshot(S, now = new Date()) {
       cardDark: glass ? `rgba(20,24,33,${opacity.toFixed(2)})` : '#141821',
     },
     today: {
+      active: !!safeS.active,
       done: doneToday,
       planned: plannedToday,
       rest: !doneToday && !plannedToday,
-      title: todayTitle,
+      title: workoutHeading.title,
+      sessionLabel: workoutHeading.sessionLabel,
+      muscleLoad,
+      body: safeS.body === 'female' ? 'female' : 'male',
       streak,
     },
     week: {
@@ -366,6 +402,8 @@ export function buildWidgetSnapshot(S, now = new Date()) {
     muscles: {
       items: topMuscles,
     },
+    fasting: { ...fasting, nowMs: now.getTime() },
+    meals,
     water: nutrition.water,
     protein: nutrition.protein,
     kcal: nutrition.kcal,

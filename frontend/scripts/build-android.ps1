@@ -179,6 +179,7 @@ try {
         }
         Invoke-BuildStep node @('scripts/generate-png-icons.mjs')
         Invoke-BuildStep npm.cmd @('run', 'build')
+        Invoke-BuildStep node @('scripts/prepare-mobile-banners.mjs', 'dist')
     }
     $catalogs = if ($Catalog -eq 'Both') { @('Online', 'Full') } else { @($Catalog) }
     $catalogConfig = 'android-catalog-media-origin.txt'

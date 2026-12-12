@@ -11,9 +11,20 @@ export function systemRoutes({
     // Version info for client update verification
     'GET /api/version': async (req, res) => {
       const version = envValue('APP_VERSION', '1.4.0');
+      const releaseVersion = envValue('APP_RELEASE_VERSION', '');
+      const releasedAt = envValue('APP_RELEASED_AT', '');
+      const downloadUrl = envValue('APP_DOWNLOAD_URL', '');
+      let update = null;
+      try {
+        const url = new URL(downloadUrl);
+        if (/^\d+\.\d+\.\d+$/.test(releaseVersion) && Number.isFinite(Date.parse(releasedAt)) && url.protocol === 'https:') {
+          update = { version: releaseVersion, releasedAt, downloadUrl };
+        }
+      } catch {}
       json(res, 200, {
         version,
         build: envValue('APP_BUILD', null),
+        update,
         uptime: Math.floor(process.uptime()),
         time: Date.now()
       });

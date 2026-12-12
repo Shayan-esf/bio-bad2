@@ -1,8 +1,6 @@
 import { useState, useMemo } from 'react'
-import { motion } from 'framer-motion'
-import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
-import Icon from '@shared/ui/Icon.jsx'
+import PlanStatArt from './PlanStatArt.jsx'
 import { countItemSets } from '../features/routine-management/RoutineManagementSection.jsx'
 import PlanStatsDetailModal from './PlanStatsDetailModal.jsx'
 
@@ -28,80 +26,52 @@ export default function PlanStatsBar({ S }) {
       routinesCount: routines.length,
       exTotal,
       setsTotal,
+      estMinutes: Math.round(estMinutes),
       estHours,
     }
   }, [routines])
 
-  const cards = useMemo(() => {
-    const num = (n) => (isFa ? toPersianDigits(n) : n)
-    return [
-      {
-        key: 'routines',
-        color: 'blue',
-        icon: 'clipboard',
-        value: num(stats.routinesCount),
-        unit: isFa ? 'برنامه' : t('routines'),
-        label: isFa ? 'روتین‌ها' : t('Routines'),
-      },
-      {
-        key: 'exercises',
-        color: 'green',
-        icon: 'dumbbell',
-        value: num(stats.exTotal),
-        unit: isFa ? 'حرکت' : t('exercises'),
-        label: isFa ? 'حرکات برنامه' : t('Exercises'),
-      },
-      {
-        key: 'sets',
-        color: 'orange',
-        icon: 'repeat',
-        value: num(stats.setsTotal),
-        unit: isFa ? 'ست' : t('sets'),
-        label: isFa ? 'ست‌های هفته' : t('Sets'),
-      },
-      {
-        key: 'duration',
-        color: 'purple',
-        icon: 'clock',
-        value: `~${num(stats.estHours)}`,
-        unit: isFa ? 'ساعت' : t('hrs'),
-        label: isFa ? 'زمان تمرین' : t('Duration'),
-      },
-    ]
-  }, [stats, isFa])
-
   if (routines.length === 0) return null
+
+  const format = new Intl.NumberFormat(isFa ? 'fa-IR' : 'en')
+  const minutes = stats.estMinutes
+  const cards = [
+    { key: 'routines', tone: 'text-blue-500 dark:text-blue-400', label: isFa ? 'روتین‌ها' : t('Routines'), value: stats.routinesCount },
+    { key: 'exercises', tone: 'text-teal-600 dark:text-teal-400', label: isFa ? 'حرکات برنامه' : t('Exercises'), value: stats.exTotal },
+    { key: 'sets', tone: 'text-orange-500 dark:text-orange-400', label: isFa ? 'مجموع ست‌ها' : t('Sets'), value: stats.setsTotal },
+    {
+      key: 'duration',
+      tone: 'text-violet-500 dark:text-violet-400',
+      label: isFa ? 'زمان تقریبی' : 'Est. duration',
+      value: minutes < 60 ? minutes : stats.estHours,
+      unit: minutes < 60 ? (isFa ? 'دقیقه' : 'min') : (isFa ? 'ساعت' : t('hrs')),
+    },
+  ]
 
   return (
     <>
-      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-3">
+      <div className="@container mb-4">
+        <div className="grid grid-cols-2 gap-2.5 @min-[680px]:grid-cols-4">
         {cards.map((card) => (
-          <motion.button
+          <button
             key={card.key}
             type="button"
-            whileHover={{ y: -2 }}
-            whileTap={{ scale: 0.98 }}
-            transition={{ type: 'spring', stiffness: 400, damping: 25 }}
+            aria-haspopup="dialog"
             onClick={() => setSelectedStat(card.key)}
-            aria-label={
-              isFa
-                ? `مشاهده تحلیل ${card.label}`
-                : `View ${card.label} analysis`
-            }
-            className={`metric-stat-card plan-stat-card ${card.color} cursor-pointer select-none transition-transform`}
+            className={`group @container relative isolate flex min-w-0 cursor-pointer items-center justify-between gap-1 overflow-hidden rounded-[20px] border border-[var(--sep)] bg-[var(--surface)] p-3 text-start shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current motion-safe:transition-transform motion-safe:active:scale-[.97] ${card.tone}`}
           >
-            <span className={`metric-stat-icon-wrap ${card.color}`} aria-hidden="true">
-              <Icon name={card.icon} />
-            </span>
-            <span className="plan-stat-content">
-              <span className="plan-stat-title">{card.label}</span>
-              <span className="metric-stat-val-row">
-                <span className="metric-stat-num">{card.value}</span>
-                <span className="metric-stat-unit">{card.unit}</span>
+            <span aria-hidden="true" className="absolute inset-0 -z-10 bg-linear-to-l from-current to-transparent opacity-[.12] group-hover:opacity-20 ltr:bg-linear-to-r" />
+            <span className="flex min-w-0 flex-col gap-1 text-[var(--label)]">
+              <span className="text-xs font-bold leading-5 text-[var(--label-2)] @min-[160px]:text-[13px]">{card.label}</span>
+              <span className="flex flex-wrap items-baseline gap-x-1.5">
+                <bdi dir="ltr" className="text-[clamp(1.5rem,16cqi,2rem)] font-black leading-tight tabular-nums">{format.format(card.value)}</bdi>
+                {card.unit && <span className="text-xs font-medium text-[var(--label-2)]">{card.unit}</span>}
               </span>
             </span>
-          </motion.button>
+            <PlanStatArt stat={card.key} />
+          </button>
         ))}
+        </div>
       </div>
 
       {/* 3D Multi-State Character & Stats Insights Modal */}

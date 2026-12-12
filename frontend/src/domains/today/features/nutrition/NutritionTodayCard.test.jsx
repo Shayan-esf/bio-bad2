@@ -58,13 +58,13 @@ describe('NutritionTodayCard Empty State & Goal Configuration', () => {
     })
 
     const text = host.textContent
-    expect(text).toContain('تغذیه و پروتئین روز')
-    expect(text).toContain('هنوز هدف پروتئین و مکملت رو ست نکردی')
+    expect(text).toContain('تغذیه و پروتئین')
+    expect(host.querySelector('[role="progressbar"]')).toBeNull()
     expect(text).toContain('تنظیم هدف پروتئین و مکمل')
     expect(text).not.toContain('۰ از ۱۶۰ گرم پروتئین')
 
     // Click CTA button
-    const ctaButton = host.querySelector('button.bg-blue-600')
+    const ctaButton = Array.from(host.querySelectorAll('button')).find(button => button.textContent.includes('تنظیم هدف پروتئین و مکمل'))
     expect(ctaButton).toBeTruthy()
     act(() => {
       ctaButton.dispatchEvent(new MouseEvent('click', { bubbles: true }))
@@ -96,10 +96,12 @@ describe('NutritionTodayCard Empty State & Goal Configuration', () => {
     })
 
     const text = host.textContent
-    expect(text).toContain('تغذیه و پروتئین روز')
+    expect(text).toContain('تغذیه و پروتئین')
     expect(text).toContain('پروتئین')
     expect(text).toContain('کراتین')
-    expect(text).not.toContain('هنوز هدف پروتئین و مکملت رو ست نکردی')
+    expect(Array.from(host.querySelectorAll('[role="progressbar"]'), el => el.getAttribute('aria-valuenow'))).toEqual(['0', '0'])
+    act(() => host.querySelector('[aria-label="جزئیات بیشتر"]').click())
+    expect(mockNavigate).toHaveBeenCalledWith('/nutrition')
   })
 
   it('renders standard metric tiles when user has logged food or supplements', () => {
@@ -115,7 +117,7 @@ describe('NutritionTodayCard Empty State & Goal Configuration', () => {
         logs: {
           '2026-11-09': {
             protein: 30,
-            creatine: 0,
+            creatine: 5,
             entries: [{ name: 'Whey', proteinGrams: 30 }],
           },
         },
@@ -131,8 +133,8 @@ describe('NutritionTodayCard Empty State & Goal Configuration', () => {
     })
 
     const text = host.textContent
-    expect(text).toContain('تغذیه و پروتئین روز')
-    expect(text).not.toContain('هنوز هدف پروتئین و مکملت رو ست نکردی')
+    expect(host.querySelector('[aria-label="کراتین"]').getAttribute('aria-valuenow')).toBe('100')
+    expect(text).toContain('۵ از ۵ گرم')
     expect(text).toContain('۳۰ از ۱۶۰')
   })
 })

@@ -66,6 +66,21 @@ const renderWithRouter = async ui => {
 }
 
 describe('Articles & blogs Plus/Pro gating', () => {
+  it('shows the generated covers for seeded articles and podcasts in Today and the article list', async () => {
+    mockState = { S: { subscription: { tier: 'plus' } }, user: null }
+    mockApi.mockResolvedValue({ articles: [
+      { id: 'bio-basics-strength-training', category: 'article', title: 'Strength', readTime: 4, coverImage: 'https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=1000&q=85' },
+      { id: 'art_2', category: 'podcast', title: 'Sleep podcast', duration: '10:00', coverImage: 'https://images.unsplash.com/photo-1541534741688-6078c6bfb5c5?auto=format&fit=crop&w=800&q=80' },
+    ] })
+
+    for (const view of [<TodayArticlesCard />, <ArticlesView />]) {
+      await renderWithRouter(view)
+      const sources = [...host.querySelectorAll('img')].map(img => img.getAttribute('src'))
+      expect(sources).toContain('/img/blog-covers/bio-basics-strength-training.webp')
+      expect(sources).toContain('/img/blog-covers/podcast-sleep.webp')
+    }
+  })
+
   it('hides TodayArticlesCard and skips /api/articles for basic users', async () => {
     mockState = { S: { subscription: { tier: 'basic' } }, user: null }
     await renderWithRouter(<TodayArticlesCard />)

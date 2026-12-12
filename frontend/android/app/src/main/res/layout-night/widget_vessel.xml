@@ -39,8 +39,16 @@
     <FrameLayout
         android:id="@+id/widget_quick_add"
         android:layout_width="match_parent"
-        android:layout_height="44dp"
+        android:layout_height="64dp"
         android:layout_gravity="bottom"
         android:clickable="true"
         android:focusable="true" />
+    <LinearLayout android:id="@+id/water_actions" android:layout_width="match_parent"
+        android:layout_height="48dp" android:layout_gravity="bottom" android:visibility="gone"
+        android:orientation="horizontal" android:layoutDirection="ltr">
+        <FrameLayout android:id="@+id/water_bottle" android:layout_width="0dp" android:layout_weight="44"
+            android:layout_height="match_parent" android:contentDescription="ثبت بطری ۵۰۰ میلی‌لیتر" />
+        <FrameLayout android:id="@+id/water_glass" android:layout_width="0dp" android:layout_weight="56"
+            android:layout_height="match_parent" android:contentDescription="ثبت لیوان ۲۵۰ میلی‌لیتر" />
+    </LinearLayout>
 </FrameLayout>

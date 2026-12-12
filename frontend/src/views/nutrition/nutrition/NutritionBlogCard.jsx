@@ -6,6 +6,7 @@ import { useArticlesAccess } from '@domains/articles/index.js'
 const NUTRITION_EDUCATIONAL_POSTS = [
   {
     id: 'leucine-mps-threshold',
+    image: '/img/blog-covers/leucine-mps-threshold.webp',
     type: 'video',
     category: 'هایپرتروفی و پروتئین',
     duration: '۰۴:۱۵',
@@ -35,6 +36,7 @@ const NUTRITION_EDUCATIONAL_POSTS = [
   },
   {
     id: 'creatine-saturation',
+    image: '/img/blog-covers/creatine-saturation.webp',
     type: 'article',
     category: 'راهنمای مکمل‌ها',
     duration: '۳ دقیقه مطالعه',
@@ -64,6 +66,7 @@ const NUTRITION_EDUCATIONAL_POSTS = [
   },
   {
     id: 'protein-distribution',
+    image: '/img/blog-covers/protein-distribution.webp',
     type: 'article',
     category: 'زمان‌بندی تغذیه',
     duration: '۴ دقیقه مطالعه',
@@ -93,6 +96,7 @@ const NUTRITION_EDUCATIONAL_POSTS = [
   },
   {
     id: 'vitamin-synergy',
+    image: '/img/blog-covers/vitamin-synergy.webp',
     type: 'video',
     category: 'ریزمغذی‌ها و ایمنی',
     duration: '۰۳:۲۰',
@@ -106,6 +110,7 @@ const NUTRITION_EDUCATIONAL_POSTS = [
   },
   {
     id: 'ashwagandha-cortisol-control',
+    image: '/img/blog-covers/ashwagandha-cortisol-control.webp',
     type: 'video',
     category: 'گیاهان آداپتوژن',
     duration: '۰۳:۴۰',
@@ -119,6 +124,7 @@ const NUTRITION_EDUCATIONAL_POSTS = [
   },
   {
     id: 'post-workout-carb-timing',
+    image: '/img/blog-covers/post-workout-carb-timing.webp',
     type: 'article',
     category: 'بازسازی گلیکوژن',
     duration: '۳ دقیقه مطالعه',
@@ -132,6 +138,7 @@ const NUTRITION_EDUCATIONAL_POSTS = [
   },
   {
     id: 'omega-3-anabolic-sensitivity',
+    image: '/img/blog-covers/omega-3-anabolic-sensitivity.webp',
     type: 'article',
     category: 'اسیدهای چرب ضروری',
     duration: '۴ دقیقه مطالعه',
@@ -181,6 +188,7 @@ export default function NutritionBlogCard() {
             <BlogCard
               key={post.id}
               mode="card"
+              image={post.image}
               title={post.title}
               category={post.category}
               type={post.type}
@@ -223,6 +231,7 @@ export default function NutritionBlogCard() {
 
           <BlogCard
             mode="blog"
+            image={activePost.image}
             title={activePost.title}
             category={activePost.category}
             type={activePost.type}

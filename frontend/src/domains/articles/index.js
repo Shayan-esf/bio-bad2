@@ -3,3 +3,4 @@ export { default as ArticleDetailView } from './components/ArticleDetailView.jsx
 export { default as ArticlesPaywallCard } from './components/ArticlesPaywallCard.jsx'
 export { useCategoryArticles, default as useCategoryArticlesDefault } from './hooks/useCategoryArticles.jsx'
 export { useArticlesAccess } from './hooks/useArticlesAccess.js'
+export { articleCoverUrl } from './lib/article-cover.js'

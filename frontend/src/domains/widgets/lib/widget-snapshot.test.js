@@ -9,15 +9,31 @@ describe('widget-snapshot', () => {
     expect(fmtWidgetDecimal(1.5, false, 1)).toBe('1.5')
   })
 
-  it('builds a valid snapshot for all 9 widgets from empty state', () => {
+  it('builds a valid snapshot for all widgets from empty state', () => {
     const snap = buildWidgetSnapshot({}, new Date('2026-12-09T12:00:00'))
-    expect(WIDGET_IDS).toHaveLength(9)
+    expect(WIDGET_IDS).toHaveLength(11)
     expect(snap.day).toBe('2026-12-09')
     expect(snap.isFa).toBe(true)
     expect(snap.week.days).toHaveLength(7)
     expect(snap.heatmap.levels).toHaveLength(28 * 7)
     expect(snap.water.stepMl).toBe(250)
     expect(snap.protein.stepG).toBe(24)
+  })
+
+  it('shows the actual session instead of an unrelated planned routine after a change', () => {
+    const state = {
+      routines: [{ id: 'legs', name: 'جلسه اول: پا' }],
+      dayPlan: { '2026-12-09': 'legs' },
+      workouts: [{ d: '2026-12-09', name: 'جلسه دوم: سینه' }],
+    }
+    const now = new Date('2026-12-09T12:00:00')
+    expect(buildWidgetSnapshot(state, now).today).toMatchObject({
+      sessionLabel: 'جلسه دوم', title: 'سینه', done: true,
+    })
+    state.active = { name: 'جلسه سوم: سرشانه', entries: [] }
+    expect(buildWidgetSnapshot(state, now).today).toMatchObject({
+      sessionLabel: 'جلسه سوم', title: 'سرشانه', active: true,
+    })
   })
 
   it('computes streak, weekly sessions, nutrition totals, and glass appearance', () => {
@@ -50,6 +66,8 @@ describe('widget-snapshot', () => {
     expect(snap.protein.valueG).toBe(79)
     expect(snap.protein.goalG).toBe(160)
     expect(snap.kcal.value).toBe(820)
+    expect(snap.meals.find(m => m.id === 'lunch')).toMatchObject({ count: 1, kcal: 820 })
+    expect(snap.meals.find(m => m.id === 'dinner').count).toBe(0)
     expect(snap.appearance.glass).toBe(true)
     expect(snap.appearance.opacity).toBe(0.75)
     expect(snap.body.intensity.chest).toBeGreaterThan(0)

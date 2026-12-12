@@ -47,16 +47,24 @@ struct WaterWidget: Widget {
             ZStack(alignment: .bottom) {
                 BioPadImageWidgetView(entry: entry, fallbackTitle: "آب روزانه")
                 if #available(iOS 17.0, *) {
-                    Button(intent: QuickAddNutritionIntent(kind: "water", amount: 250)) {
-                        Color.clear.frame(height: 36)
-                    }
-                    .buttonStyle(.plain)
+                    GeometryReader { geo in
+                        HStack(spacing: 0) {
+                            Button(intent: QuickAddNutritionIntent(kind: "water", amount: 500)) {
+                                Color.clear.frame(width: geo.size.width * 0.44, height: 44).contentShape(Rectangle())
+                            }.accessibilityLabel("ثبت بطری ۵۰۰ میلی‌لیتر")
+                            Button(intent: QuickAddNutritionIntent(kind: "water", amount: 250)) {
+                                Color.clear.frame(width: geo.size.width * 0.56, height: 44).contentShape(Rectangle())
+                            }.accessibilityLabel("ثبت لیوان ۲۵۰ میلی‌لیتر")
+                        }
+                        .environment(\.layoutDirection, .leftToRight)
+                        .buttonStyle(.plain)
+                    }.frame(height: 44)
                 }
             }
         }
         .configurationDisplayName("آب روزانه بیوپاد")
-        .description("ثبت سریع ۲۵۰ میلی‌لیتر آب از هوم‌اسکرین")
-        .supportedFamilies([.systemSmall])
+        .description("ثبت لیوان ۲۵۰ یا بطری ۵۰۰ میلی‌لیتری")
+        .supportedFamilies([.systemMedium])
     }
 }
 
@@ -83,6 +91,7 @@ struct KcalWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: "BioPadKcalWidget", provider: BioPadProvider(key: "kcal")) { entry in
             BioPadImageWidgetView(entry: entry, fallbackTitle: "کالری و ماکرو")
+                .widgetURL(URL(string: "biopad://calories"))
         }
         .configurationDisplayName("کالری و ماکرو بیوپاد")
         .description("پیگیری کالری، پروتئین، کرب و چربی")

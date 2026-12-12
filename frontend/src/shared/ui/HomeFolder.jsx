@@ -138,7 +138,7 @@ export function HomeFolder({ title, detail, peek, onTap, tone = 'neutral', class
       type="button"
       onClick={onTap}
       aria-label={detail ? `${title} - ${detail}` : title}
-      className={`group relative isolate block h-[156px] w-full cursor-pointer select-none border-0 bg-transparent p-0 text-start transition-transform duration-200 ease-out hover:-translate-y-0.5 active:scale-[0.96] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 motion-reduce:transform-none motion-reduce:transition-none ${className}`}
+      className={`home-folder group relative isolate block h-[156px] w-full cursor-pointer select-none border-0 bg-transparent p-0 text-start focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 ${className}`}
     >
       {/* 1. Back folder pocket (strictly behind peek items) */}
       <div className="pointer-events-none absolute inset-x-0 bottom-0 top-[24px] z-0">
@@ -169,7 +169,7 @@ export function HomeFolder({ title, detail, peek, onTap, tone = 'neutral', class
       </div>
 
       {/* 2. Peek slot — isolated in z-10 so ALL icons/images stay tucked BEHIND the z-20 front flap */}
-      <div aria-hidden="true" className="home-folder-peek pointer-events-none absolute inset-x-0 top-[20px] z-10 isolate h-[68px] overflow-visible transition-transform duration-200 ease-out group-hover:-translate-y-1.5 motion-reduce:transform-none motion-reduce:transition-none">
+      <div aria-hidden="true" className="home-folder-peek pointer-events-none absolute inset-x-0 top-[20px] z-10 isolate h-[68px] overflow-visible">
         {peek}
       </div>
 
@@ -178,7 +178,7 @@ export function HomeFolder({ title, detail, peek, onTap, tone = 'neutral', class
         <svg
           viewBox={`0 0 ${boxWidth} 96`}
           preserveAspectRatio="none"
-          className="h-full w-full overflow-visible"
+          className="home-folder-flap h-full w-full overflow-visible"
           aria-hidden="true"
         >
           <defs>
@@ -228,7 +228,7 @@ export function HomeFolder({ title, detail, peek, onTap, tone = 'neutral', class
                 {detail}
               </span>
               <span
-                className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[var(--surface-2)]/80 text-[var(--label-2)] transition-transform duration-200 group-hover:-translate-x-0.5"
+                className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[var(--surface-2)]/80 text-[var(--label-2)] motion-safe:transition-transform duration-200 motion-safe:group-hover:-translate-x-0.5"
                 aria-hidden="true"
               >
                 <svg viewBox="0 0 16 16" className="h-3 w-3 ltr:rotate-180" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">

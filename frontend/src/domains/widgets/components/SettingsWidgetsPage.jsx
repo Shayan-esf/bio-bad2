@@ -14,8 +14,7 @@ export default function SettingsWidgetsPage({ S, update, android, toast }) {
   const [pinSupported, setPinSupported] = useState(false)
   const snap = useMemo(() => buildWidgetSnapshot(S), [S])
 
-  const glass = !!S.widgetGlass
-  const opacity = Number(S.widgetOpacity ?? 0.92)
+  const { glass, opacity } = snap.appearance
 
   useEffect(() => {
     if (!MOBILE || !android) return
@@ -28,7 +27,7 @@ export default function SettingsWidgetsPage({ S, update, android, toast }) {
   }
 
   const onOpacityChange = val => {
-    const num = Math.max(0.35, Math.min(1, Number(val)))
+    const num = Math.max(0.65, Math.min(1, Number(val)))
     update(s => { s.widgetOpacity = num })
     if (MOBILE) syncHomeWidgets({ ...S, widgetOpacity: num }).catch(() => {})
   }
@@ -56,7 +55,7 @@ export default function SettingsWidgetsPage({ S, update, android, toast }) {
 
   return (
     <div className="space-y-4">
-      <WidgetShowcase snap={snap} glass={glass} opacity={opacity} isFa={isFa} />
+      <WidgetShowcase snap={snap} onPin={onPin} isFa={isFa} />
 
       <Section
         title={isFa ? 'ظاهر ویجت‌ها' : 'Widget appearance'}
@@ -76,36 +75,36 @@ export default function SettingsWidgetsPage({ S, update, android, toast }) {
         {glass && (
           <div className="px-4 py-3">
             <div className="mb-2 flex items-center justify-between text-xs font-semibold text-[#0a090a] dark:text-slate-200">
-              <span>{isFa ? 'شفافیت پس‌زمینه' : 'Background opacity'}</span>
+              <span>{isFa ? 'کدری پس‌زمینه' : 'Background opacity'}</span>
               <span className="rounded-full bg-[#eff6ff] px-2 py-0.5 text-[11px] font-bold text-[#155dfc] dark:bg-blue-950 dark:text-blue-300">
                 {fmtWidgetNum(Math.round(opacity * 100), isFa)}٪
               </span>
             </div>
             <input
               type="range"
-              min="0.35"
+              min="0.65"
               max="1"
               step="0.05"
               value={opacity}
               onChange={e => onOpacityChange(e.target.value)}
               className="w-full accent-[#155dfc]"
-              aria-label={isFa ? 'شفافیت پس‌زمینه ویجت' : 'Widget opacity'}
+              aria-label={isFa ? 'کدری پس‌زمینه ویجت' : 'Widget opacity'}
             />
           </div>
         )}
       </Section>
 
       <Section
-        title={isFa ? 'ویجت‌های صفحه اصلی (۹ ویجت)' : 'Home Screen Widgets (9)'}
+        title={isFa ? 'ویجت‌های صفحه اصلی' : 'Home Screen Widgets'}
         footer={pinSupported
           ? (isFa ? 'برای افزودن مستقیم به صفحه اصلی روی هر ویجت ضربه بزنید.' : 'Tap any widget to pin it directly to your Home Screen.')
           : (isFa ? 'در iOS و برخی لانچرهای اندروید، از بخش Widgets صفحه اصلی گوشی ویجت بیوپاد را انتخاب کنید.' : 'On iOS and some launchers, add BioPad from the Home Screen widget gallery.')}
       >
-        {WIDGET_CATALOG.map(w => (
+        {WIDGET_CATALOG.filter(w => ['today', 'kcal', 'fasting', 'meals', 'water'].includes(w.id)).map(w => (
           <Row
             key={w.id}
             icon={w.id === 'water' ? 'drop' : w.id === 'protein' ? 'bolt' : w.id === 'kcal' ? 'flame' : 'calendar'}
-            iconTint={w.accent}
+            iconTint="#155dfc"
             title={isFa ? w.titleFa : w.titleEn}
             subtitle={isFa ? w.subtitleFa : w.subtitleEn}
             value={w.size}

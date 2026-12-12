@@ -75,7 +75,7 @@ export const gainedWorkoutMedia = (prev, next) => {
 export const DEF = {
   unit: 'kg', restSec: 90, restPauseSec: 15, sound: true, soundOnSilent: false, vibrateOnSilent: false, timerFlash: false, timedSetOvertime: false, keepAwake: true, lang: 'fa',
   alarmStyle: 'loud', alarmSoundUri: null, alarmSoundName: null, notifSoundUri: null, notifSoundName: null, restGlow: true, toastSound: false,
-  widgetGlass: false, widgetOpacity: 0.92,
+  widgetGlass: true, widgetOpacity: 0.75,
   smartReminder: false, progressReminder: { on: false, days: 14, time: '09:00' },
   theme: 'light', themePack: DEFAULT_THEME_PACK, themeOptions: { ...DEFAULT_THEME_OPTIONS }, accent: 'lime', body: 'male', targetW: null,
   weightGoalMarginKg: 0,

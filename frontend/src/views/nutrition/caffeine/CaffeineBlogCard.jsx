@@ -6,6 +6,7 @@ import { useArticlesAccess } from '@domains/articles/index.js'
 const CAFFEINE_EDUCATIONAL_POSTS = [
   {
     id: 'caffeine-adenosine-blockade',
+    image: '/img/blog-covers/caffeine-adenosine-blockade.webp',
     type: 'video',
     category: 'نوروفارماکولوژی',
     duration: '۰۳:۱۵',
@@ -35,6 +36,7 @@ const CAFFEINE_EDUCATIONAL_POSTS = [
   },
   {
     id: 'pre-workout-timing-peak',
+    image: '/img/blog-covers/pre-workout-timing-peak.webp',
     type: 'guide',
     category: 'زمان‌بندی پیش از تمرین',
     duration: '۲ دقیقه مطالعه',
@@ -64,6 +66,7 @@ const CAFFEINE_EDUCATIONAL_POSTS = [
   },
   {
     id: 'caffeine-half-life-sleep',
+    image: '/img/blog-covers/caffeine-half-life-sleep.webp',
     type: 'article',
     category: 'بهداشت خواب و کات‌آف',
     duration: '۳ دقیقه مطالعه',
@@ -93,6 +96,7 @@ const CAFFEINE_EDUCATIONAL_POSTS = [
   },
   {
     id: 'tolerance-reset-protocol',
+    image: '/img/blog-covers/tolerance-reset-protocol.webp',
     type: 'article',
     category: 'مدیریت تلرانس',
     duration: '۴ دقیقه مطالعه',
@@ -106,6 +110,7 @@ const CAFFEINE_EDUCATIONAL_POSTS = [
   },
   {
     id: 'caffeine-l-theanine-synergy',
+    image: '/img/blog-covers/caffeine-l-theanine-synergy.webp',
     type: 'video',
     category: 'هم‌افزایی نوتروپیک',
     duration: '۰۳:۳۰',
@@ -119,6 +124,7 @@ const CAFFEINE_EDUCATIONAL_POSTS = [
   },
   {
     id: 'caffeine-cyp1a2-genetics',
+    image: '/img/blog-covers/caffeine-cyp1a2-genetics.webp',
     type: 'article',
     category: 'ژنتیک و متابولیسم',
     duration: '۳ دقیقه مطالعه',
@@ -132,6 +138,7 @@ const CAFFEINE_EDUCATIONAL_POSTS = [
   },
   {
     id: 'caffeine-washout-cycling',
+    image: '/img/blog-covers/caffeine-washout-cycling.webp',
     type: 'guide',
     category: 'پروتکل چرخش کافئین',
     duration: '۲ دقیقه مطالعه',
@@ -181,6 +188,7 @@ export default function CaffeineBlogCard() {
             <BlogCard
               key={post.id}
               mode="card"
+              image={post.image}
               title={post.title}
               category={post.category}
               type={post.type}
@@ -223,6 +231,7 @@ export default function CaffeineBlogCard() {
 
           <BlogCard
             mode="blog"
+            image={activePost.image}
             title={activePost.title}
             category={activePost.category}
             type={activePost.type}

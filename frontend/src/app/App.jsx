@@ -1,4 +1,5 @@
 import { Suspense, lazy, useEffect, useLayoutEffect, useRef } from 'react'
+import UpdateGate from './components/UpdateGate.jsx'
 import { HashRouter, useNavigate, useLocation, useNavigationType, Navigate } from 'react-router-dom'
 import { useStore } from '@store/core/useStore.js'
 import { effectiveRoutineIds } from '@domains/workout/lib/history/history.js'
@@ -268,13 +269,56 @@ function Shell() {
 
   // Native deep-link from Home Screen Widgets, Quick Settings Tiles, and Launcher Shortcuts
   useEffect(() => {
+    if (!ready) return
     const onOpenRoute = e => {
-      const target = e?.detail?.route
+      const target = e?.detail?.route ?? window.biopadPendingRoute
+      delete window.biopadPendingRoute
+      if (target === '/widget/meal') {
+        return navigate('/calories', { state: { openFoodEntry: true } })
+      }
+      if (target === '/widget/today') {
+        const current = useStore.getState().S
+        if (current.active) return navigate('/workout')
+        const date = todayISO()
+        if (current.workouts?.some(w => w.d === date)) return navigate('/history')
+        const ids = effectiveRoutineIds(current, date)
+        return ids.length ? startFlow(ids) : navigate('/plan')
+      }
       if (typeof target === 'string' && target.startsWith('/')) navigate(target)
     }
     window.addEventListener('biopad:open-route', onOpenRoute)
+    if (window.biopadPendingRoute) onOpenRoute()
     return () => window.removeEventListener('biopad:open-route', onOpenRoute)
-  }, [navigate])
+  }, [navigate, ready])
+
+  const widgetLaunchHandled = useRef(false)
+  useEffect(() => {
+    if (!MOBILE || !ready) return undefined
+    let live = true
+    let listener
+    const openWidgetUrl = ({ url } = {}) => {
+      if (!live || !url) return
+      try {
+        const link = new URL(url)
+        if (link.protocol !== 'biopad:') return
+        if (['calories', 'fasting'].includes(link.hostname)) navigate('/' + link.hostname)
+        if (['today', 'meal'].includes(link.hostname)) {
+          window.dispatchEvent(new CustomEvent('biopad:open-route', { detail: { route: '/widget/' + link.hostname } }))
+        }
+      } catch { /* Ignore unrelated malformed links. */ }
+    }
+    import('@capacitor/app').then(async ({ App }) => {
+      listener = await App.addListener('appUrlOpen', openWidgetUrl)
+      if (!live) { await listener.remove(); return }
+      if (!widgetLaunchHandled.current) {
+        const launch = await App.getLaunchUrl()
+        if (!live) return
+        widgetLaunchHandled.current = true
+        openWidgetUrl(launch)
+      }
+    }).catch(() => {})
+    return () => { live = false; listener?.remove() }
+  }, [ready, navigate])
 
   // Sync BioPad Home Screen Widgets, Quick Settings Tiles, and drain offline widget logs (mobile only)
   useEffect(() => {
@@ -373,5 +417,5 @@ export default function App() {
     initBackButton().then(fn => { if (gone) fn(); else stop = fn })
     return () => { gone = true; stop?.() }
   }, [])
-  return <HashRouter><ThemeProvider><Shell /></ThemeProvider></HashRouter>
+  return <HashRouter><ThemeProvider><Shell /><UpdateGate /></ThemeProvider></HashRouter>
 }

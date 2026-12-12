@@ -5,6 +5,7 @@ import { useCategoryArticles, useArticlesAccess } from '@domains/articles/index.
 const SLEEP_EDUCATIONAL_POSTS = [
   {
     id: 'deep-sleep-gh',
+    image: '/img/blog-covers/deep-sleep-gh.webp',
     type: 'video',
     category: 'هورمون و بازسازی',
     duration: '۰۳:۴۵',
@@ -34,6 +35,7 @@ const SLEEP_EDUCATIONAL_POSTS = [
   },
   {
     id: 'rem-motor-memory',
+    image: '/img/blog-covers/rem-motor-memory.webp',
     type: 'article',
     category: 'سیستم عصبی مرکزی',
     duration: '۳ دقیقه مطالعه',
@@ -63,6 +65,7 @@ const SLEEP_EDUCATIONAL_POSTS = [
   },
   {
     id: 'power-nap-recovery',
+    image: '/img/blog-covers/power-nap-recovery.webp',
     type: 'article',
     category: 'راهنمای چرت روزانه',
     duration: '۲ دقیقه مطالعه',
@@ -92,6 +95,7 @@ const SLEEP_EDUCATIONAL_POSTS = [
   },
   {
     id: 'circadian-blue-light',
+    image: '/img/blog-covers/circadian-blue-light.webp',
     type: 'video',
     category: 'ریتم شبانه‌روزی',
     duration: '۰۲:۵۰',
@@ -105,6 +109,7 @@ const SLEEP_EDUCATIONAL_POSTS = [
   },
   {
     id: 'magnesium-glycinate-sleep',
+    image: '/img/blog-covers/magnesium-glycinate-sleep.webp',
     type: 'article',
     category: 'مکمل‌های پیش از خواب',
     duration: '۳ دقیقه مطالعه',
@@ -118,6 +123,7 @@ const SLEEP_EDUCATIONAL_POSTS = [
   },
   {
     id: 'sleep-temperature-regulation',
+    image: '/img/blog-covers/sleep-temperature-regulation.webp',
     type: 'video',
     category: 'ترمودینامیک خواب',
     duration: '۰۲:۴۵',
@@ -131,6 +137,7 @@ const SLEEP_EDUCATIONAL_POSTS = [
   },
   {
     id: 'mouth-taping-nasal-breathing',
+    image: '/img/blog-covers/mouth-taping-nasal-breathing.webp',
     type: 'article',
     category: 'تنفس بینی در خواب',
     duration: '۴ دقیقه مطالعه',
@@ -180,6 +187,7 @@ export default function SleepBlogCard() {
             <BlogCard
               key={post.id}
               mode="card"
+              image={post.image}
               title={post.title}
               category={post.category}
               type={post.type}
@@ -222,6 +230,7 @@ export default function SleepBlogCard() {
 
           <BlogCard
             mode="blog"
+            image={activePost.image}
             title={activePost.title}
             category={activePost.category}
             type={activePost.type}

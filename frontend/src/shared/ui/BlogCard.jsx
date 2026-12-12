@@ -44,8 +44,9 @@ export default function BlogCard({
       <article className={`card select-none overflow-hidden p-0 ${className}`}>
         {/* Blog Hero Header */}
         <div className={`relative h-48 w-full bg-gradient-to-br ${gradient} flex items-center justify-center p-6 text-white overflow-hidden`}>
-          <div className="absolute inset-0 opacity-20 bg-[radial-gradient(#fff_1px,transparent_1px)] [background-size:16px_16px]" />
-          <div className="flex items-center gap-6 opacity-30 pointer-events-none">
+          {image && <img src={image} alt="" className="absolute inset-0 size-full object-cover" />}
+          {!image && <div className="absolute inset-0 opacity-20 bg-[radial-gradient(#fff_1px,transparent_1px)] [background-size:16px_16px]" />}
+          <div className={`flex items-center gap-6 opacity-30 pointer-events-none ${image ? 'hidden' : ''}`}>
             {emojis.map((emoji, i) => (
               <span key={i} className="text-4xl">{emoji}</span>
             ))}
@@ -61,7 +62,7 @@ export default function BlogCard({
           </div>
 
           {isVideo && (
-            <div className="w-14 h-14 rounded-full bg-white/90 text-emerald-800 flex items-center justify-center shadow-lg">
+            <div className="relative w-14 h-14 rounded-full bg-white/90 text-emerald-800 flex items-center justify-center shadow-lg">
               <Icon name="play" size={26} className="mr-0.5" />
             </div>
           )}
@@ -151,11 +152,12 @@ export default function BlogCard({
         {/* Thumbnail Hero Box */}
         <div className="relative h-36 w-full rounded-2xl overflow-hidden group-hover:scale-[1.01] transition-transform duration-300">
           <div className={`absolute inset-0 bg-gradient-to-br ${gradient} flex items-center justify-center`}>
+            {image && <img src={image} alt="" className="absolute inset-0 size-full object-cover" />}
             {/* Ambient pattern */}
-            <div className="absolute inset-0 opacity-20 bg-[radial-gradient(#fff_1px,transparent_1px)] [background-size:16px_16px]" />
+            {!image && <div className="absolute inset-0 opacity-20 bg-[radial-gradient(#fff_1px,transparent_1px)] [background-size:16px_16px]" />}
 
             {/* Emojis / silhouette visual */}
-            <div className="flex items-center gap-6 opacity-30 text-white pointer-events-none">
+            <div className={`flex items-center gap-6 opacity-30 text-white pointer-events-none ${image ? 'hidden' : ''}`}>
               {emojis.map((emoji, i) => (
                 <span key={i} className="text-4xl">{emoji}</span>
               ))}
@@ -163,7 +165,7 @@ export default function BlogCard({
           </div>
 
           {/* Dark Glass Overlay */}
-          <div className="absolute inset-0 bg-black/40 group-hover:bg-black/30 transition-colors" />
+          <div className={`absolute inset-0 transition-colors ${image ? 'bg-black/10' : 'bg-black/40 group-hover:bg-black/30'}`} />
 
           {/* Center Icon badge */}
           <div className="absolute inset-0 flex items-center justify-center">
@@ -175,7 +177,7 @@ export default function BlogCard({
               >
                 <Icon name="play" size={22} className="mr-0.5" />
               </motion.div>
-            ) : (
+            ) : !image ? (
               <motion.div
                 whileHover={{ scale: 1.1 }}
                 whileTap={{ scale: 0.95 }}
@@ -183,7 +185,7 @@ export default function BlogCard({
               >
                 <Icon name="note" size={18} />
               </motion.div>
-            )}
+            ) : null}
           </div>
 
           {/* Category Chip */}
@@ -260,14 +262,15 @@ export default function BlogCard({
 
               {/* Modal Hero Visual */}
               <div className={`relative h-44 w-full bg-gradient-to-br ${gradient} flex items-center justify-center text-white p-6`}>
-                <div className="absolute inset-0 opacity-20 bg-[radial-gradient(#fff_1px,transparent_1px)] [background-size:16px_16px]" />
-                <div className="flex items-center gap-6 opacity-35 pointer-events-none">
+                {image && <img src={image} alt="" className="absolute inset-0 size-full object-cover" />}
+                {!image && <div className="absolute inset-0 opacity-20 bg-[radial-gradient(#fff_1px,transparent_1px)] [background-size:16px_16px]" />}
+                <div className={`flex items-center gap-6 opacity-35 pointer-events-none ${image ? 'hidden' : ''}`}>
                   {emojis.map((emoji, i) => (
                     <span key={i} className="text-4xl">{emoji}</span>
                   ))}
                 </div>
                 {isVideo && (
-                  <div className="w-14 h-14 rounded-full bg-white/95 text-emerald-800 flex items-center justify-center shadow-xl">
+                  <div className="relative w-14 h-14 rounded-full bg-white/95 text-emerald-800 flex items-center justify-center shadow-xl">
                     <Icon name="play" size={26} className="mr-0.5" />
                   </div>
                 )}

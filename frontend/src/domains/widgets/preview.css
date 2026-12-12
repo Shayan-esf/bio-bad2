@@ -1,0 +1,38 @@
+@font-face{font-family:IRANYekanXFaNum;src:url('/fonts/IRANYekanXFaNum-Bold.ttf');font-weight:700}
+@font-face{font-family:IRANYekanXFaNum;src:url('/fonts/IRANYekanXFaNum-Black.ttf');font-weight:900}
+*{box-sizing:border-box}
+main{min-height:100vh;background:radial-gradient(ellipse at 78% 6%,#edfaff,transparent 49%),radial-gradient(ellipse at 0% 57%,#53adfa,transparent 62%),linear-gradient(145deg,#9acafe,#a2e3ff 52%,#829bf4);color:#082659;padding:24px 16px 42px;font:700 14px IRANYekanXFaNum, sans-serif}
+.dark{background:radial-gradient(ellipse at top,#194d97,#04122e 80%);color:#edf6ff;color-scheme:dark}
+section{max-width:436px;margin:auto}
+header,footer{display:flex;align-items:center;justify-content:space-between}
+b{font:900 15px system-ui;letter-spacing:3px}
+h1{font-size:28px;margin:12px 0 0}
+p{font-size:13px;margin:4px 0 18px;line-height:2}
+button,input,select{font:inherit;border:0;border-radius:20px;padding:10px 17px;color:inherit;background:#ffffff65;cursor:pointer}
+.dark button{background:#ffffff19}
+.board{display:grid;grid-template-columns:2fr 3fr;gap:14px;align-items:center}
+.board button{padding:0;background:none;filter:drop-shadow(0 9px 13px #03337c22);transition:transform .18s}
+.board button:active{transform:scale(.965)}
+.wide{grid-column:span 2}
+img{display:block;width:100%}
+footer{margin-top:20px}
+output:not(:empty){position:fixed;bottom:15px;left:50%;transform:translateX(-50%);width:max-content;max-width:95vw;background:#092960;color:white;border-radius:24px;padding:12px 20px;animation:fade 3s forwards;pointer-events:none}
+@keyframes fade{80%{opacity:1}100%{opacity:0}}
+dialog{border:none;border-radius:32px;padding:24px;width:min(90vw,360px);color:inherit;background:#eff7ff}
+.dark dialog{background:#0d254c}
+dialog::backdrop{background:#021e5090;backdrop-filter:blur(6px)}
+form{display:grid;gap:12px}
+h2{margin:0 0 8px}
+input,select{display:block;width:100%;margin-top:6px;border:1px solid #6395d6;background:transparent}
+form .primary,.dark form .primary{background:#1059df;color:white}
+
+.water{position:relative;filter:drop-shadow(0 9px 13px #03337c22)}
+.water button{position:absolute;inset:auto 0 0 44%;height:max(28%,44px)}
+.water button:last-child{inset:auto 56% 0 0}
+.water button:active{background:#1479fb30}
+
+.board img{border-radius:7% / 15%;backdrop-filter:blur(16px)}
+.small img{border-radius:15%}
+.water img{border-radius:10% / 15%}
+.board button:focus-visible{outline:3px solid #326fe8;outline-offset:3px}
+@media(prefers-reduced-motion:reduce){.board button{transition:none}}

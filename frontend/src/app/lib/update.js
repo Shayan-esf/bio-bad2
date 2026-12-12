@@ -5,7 +5,7 @@
 // On Android (Capacitor), the APK asset is downloaded to the cache directory
 // and handed to the system installer via a content:// URI.
 
-import { MOBILE } from './mobile.js'
+import { MOBILE, SERVER_URL } from './mobile.js'
 
 const GITHUB_REPO = 'Shayan-esf/bio-bad2'
 const GITHUB_RELEASES_URL = `https://api.github.com/repos/${GITHUB_REPO}/releases`
@@ -23,7 +23,7 @@ const GITLAB_RELEASES_URL = `https://gitlab.com/api/v4/projects/${GITLAB_PROJECT
  * "1.3.7" are the same version here. Dropped on both operands, so it holds whichever side
  * carries it.
  */
-function compareSemver(a, b) {
+export function compareSemver(a, b) {
   const pa = a.replace(/^v/, '').split('+')[0].split('.').map(Number)
   const pb = b.replace(/^v/, '').split('+')[0].split('.').map(Number)
   for (let i = 0; i < 3; i++) {
@@ -46,6 +46,15 @@ function compareSemver(a, b) {
 // about it every time. The promise is cached, a failure is not.
 let cached = null
 export function resetUpdateCheck() { cached = null }
+export async function checkServerUpdate() {
+  const res = await fetch(`${SERVER_URL}/api/version`, { cache: 'no-store' })
+  if (!res.ok) throw new Error(`Server API ${res.status}`)
+  const { update } = await res.json()
+  if (!update || !/^\d+\.\d+\.\d+$/.test(update.version || '') || !Number.isFinite(Date.parse(update.releasedAt))) throw new Error('Release policy unavailable')
+  const url = new URL(update.downloadUrl)
+  if (url.protocol !== 'https:') throw new Error('Invalid download URL')
+  return { hasUpdate: compareSemver(update.version, __APP_VERSION__) > 0, latestVersion: update.version, apkUrl: url.href, serverRelease: true }
+}
 export async function checkForUpdate() {
   if (!cached) cached = fetchLatest().catch(e => { cached = null; throw e })
   return cached

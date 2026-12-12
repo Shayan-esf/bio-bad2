@@ -36,7 +36,6 @@ export default function EffortCard({ S, nav }) {
   const sum = blend ? effortSummary(S, win, resolve) : logged
   const weeks = blend ? effortWeeks(S, win, resolve) : effortWeeks(S, win)
   const hist = blend ? effortHistogram(S, win, resolve) : effortHistogram(S, win)
-  const estimated = blend && sum.est > 0
   const maxBin = Math.max(1, ...hist.map(b => b.n))
   const pts = weeks.map(w => ({ t: w.t, y: toScale(kind, w.rir), note: t('{0} sets', w.sets) }))
   const binLabel = b => kind === 'rpe' ? (b.tail ? '≤ 6' : String(10 - b.rir)) : (b.tail ? b.rir + '+' : String(b.rir))
@@ -86,11 +85,6 @@ export default function EffortCard({ S, nav }) {
               <strong className="text-2xl tabular-nums">{hardPct == null ? '—' : isFa ? toPersianDigits(hardPct) + '٪' : hardPct + '%'}</strong>
             </div>
           </div>
-      <div className="mt-2 text-[11px] leading-relaxed text-[var(--label-2)]">
-        {estimated
-          ? (isFa ? `${toPersianDigits(sum.rated)} ست ثبت‌شده · ${toPersianDigits(sum.est)} ست تخمین‌زده از کل ${toPersianDigits(sum.done)} ست` : t('{0} rated · {1} estimated of {2} sets', sum.rated, sum.est, sum.done))
-          : (isFa ? `${toPersianDigits(sum.rated)} از ${toPersianDigits(sum.done)} ست پایان‌یافته ارزیابی شده است` : t('{0} of {1} finished sets rated', sum.rated, sum.done))}
-      </div>
         </div>
       )}
       {!hasData ? (

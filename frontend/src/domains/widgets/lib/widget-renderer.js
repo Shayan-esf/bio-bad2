@@ -1,3 +1,4 @@
+import { dailyIds, drawDaily } from './blue-widgets.js'
 // Offscreen Canvas renderer for BioPad Home Screen Widgets.
 // Renders crisp Light & Dark PNGs using BioPad's Ever Health Design System (DESIGN.md):
 // Pearl Alabaster / Dark Sanctuary surfaces, atmospheric corner glows, and Persian digits.
@@ -66,26 +67,6 @@ function drawHeader(ctx, w, title, badge, badgeBg, badgeInk, pal, isFa) {
     ctx.textAlign = 'center'
     ctx.fillText(badge, px + pw / 2, py + ph / 2 + 1)
   }
-}
-
-function renderToday(ctx, w, h, snap, pal, dark) {
-  const { today, isFa } = snap
-  const statusBg = today.done ? (dark ? '#14532d' : '#eaf9f1') : today.planned ? (dark ? '#1e3a8a' : '#eff6ff') : (dark ? '#1e293b' : '#f3f4f6')
-  const statusInk = today.done ? (dark ? '#4ade80' : '#15803d') : today.planned ? (dark ? '#60a5fa' : '#155dfc') : pal.secondary
-  const badge = today.done ? (isFa ? 'انجام شد' : 'Done') : today.planned ? (isFa ? 'برنامه امروز' : 'Planned') : (isFa ? 'استراحت' : 'Rest')
-  drawHeader(ctx, w, isFa ? 'امروز' : 'Today', badge, statusBg, statusInk, pal, isFa)
-
-  ctx.textAlign = isFa ? 'right' : 'left'
-  ctx.font = `800 30px ${FONT}`
-  ctx.fillStyle = pal.ink
-  const line = today.title.length > 20 ? today.title.slice(0, 19) + '…' : today.title
-  ctx.fillText(line, isFa ? w - 32 : 32, h * 0.50)
-
-  // Streak footer pill
-  const streakText = isFa ? `استریک: ${fmtWidgetNum(today.streak, true)} روز` : `Streak: ${today.streak}d`
-  ctx.font = `600 22px ${FONT}`
-  ctx.fillStyle = pal.secondary
-  ctx.fillText(streakText, isFa ? w - 32 : 32, h - 42)
 }
 
 function renderStats(ctx, w, h, snap, pal, dark) {
@@ -293,53 +274,18 @@ function renderVessel(ctx, w, h, snap, kind, pal, dark) {
   ctx.fillText(pill, w / 2, h - 38)
 }
 
-function renderKcal(ctx, w, h, snap, pal, dark) {
-  const { kcal, isFa } = snap
-  const pct = Math.min(100, Math.round((kcal.value / Math.max(1, kcal.goal)) * 100))
-  drawHeader(ctx, w, isFa ? 'کالری امروز' : 'Calories', `${fmtWidgetNum(pct, isFa)}٪`, dark ? '#431407' : '#ffedd5', pal.kcal, pal, isFa)
-
-  ctx.textAlign = isFa ? 'right' : 'left'
-  ctx.font = `900 50px ${FONT}`
-  ctx.fillStyle = pal.ink
-  ctx.fillText(fmtWidgetNum(kcal.value, isFa), isFa ? w - 32 : 32, 114)
-
-  ctx.font = `600 20px ${FONT}`
-  ctx.fillStyle = pal.secondary
-  ctx.fillText(isFa ? `از ${fmtWidgetNum(kcal.goal, true)} کالری` : `/ ${kcal.goal} kcal`, isFa ? w - 32 : 32, 152)
-
-  const macros = [
-    { label: isFa ? 'پروتئین' : 'P', val: kcal.protein, goal: kcal.proteinGoal, color: pal.protein },
-    { label: isFa ? 'کرب' : 'C', val: kcal.carbs, goal: kcal.carbsGoal, color: pal.kcal },
-    { label: isFa ? 'چربی' : 'F', val: kcal.fat, goal: kcal.fatGoal, color: pal.water },
-  ]
-  const barX = isFa ? 32 : w * 0.48
-  const barW = w * 0.44
-  macros.forEach((m, i) => {
-    const y = 90 + i * 38
-    ctx.font = `700 16px ${FONT}`
-    ctx.fillStyle = pal.secondary
-    ctx.textAlign = isFa ? 'right' : 'left'
-    ctx.fillText(`${m.label} · ${fmtWidgetNum(m.val, isFa)}g`, isFa ? barX + barW : barX, y)
-
-    roundRect(ctx, barX, y + 12, barW, 10, 5)
-    ctx.fillStyle = pal.subcard
-    ctx.fill()
-    roundRect(ctx, barX, y + 12, Math.max(8, barW * Math.min(1, m.val / Math.max(1, m.goal))), 10, 5)
-    ctx.fillStyle = m.color
-    ctx.fill()
-  })
-}
-
 const DIMENSIONS = {
+  fasting: [720, 340],
+  meals: [720, 340],
   today: [340, 340],
   stats: [340, 340],
-  water: [340, 340],
+  water: [510, 340],
   protein: [340, 340],
   week: [680, 240],
   heatmap: [680, 260],
   body: [680, 300],
   muscles: [680, 260],
-  kcal: [680, 240],
+  kcal: [720, 340],
 }
 
 const GLOWS = {
@@ -363,19 +309,20 @@ export function renderWidgetPng(widgetId, snap, dark = false) {
   const ctx = canvas.getContext('2d')
   if (!ctx) return null
 
+  if (dailyIds.includes(widgetId)) {
+    drawDaily(ctx, widgetId, snap, dark)
+    return canvas.toDataURL('image/png')
+  }
   const pal = dark ? BIOPAD_WIDGET_PALETTE.dark : BIOPAD_WIDGET_PALETTE.light
   drawCardBase(ctx, w, h, pal, GLOWS[widgetId] || '#dcfce7', dark, snap.appearance.glass, snap.appearance.opacity)
 
   switch (widgetId) {
-    case 'today': renderToday(ctx, w, h, snap, pal, dark); break
     case 'stats': renderStats(ctx, w, h, snap, pal, dark); break
     case 'week': renderWeek(ctx, w, h, snap, pal, dark); break
     case 'heatmap': renderHeatmap(ctx, w, h, snap, pal, dark); break
     case 'body': renderBody(ctx, w, h, snap, pal, dark); break
     case 'muscles': renderMuscles(ctx, w, h, snap, pal, dark); break
-    case 'water': renderVessel(ctx, w, h, snap, 'water', pal, dark); break
     case 'protein': renderVessel(ctx, w, h, snap, 'protein', pal, dark); break
-    case 'kcal': renderKcal(ctx, w, h, snap, pal, dark); break
     default: break
   }
 

@@ -6,6 +6,7 @@ import { useArticlesAccess } from '@domains/articles/index.js'
 const HYDRATION_EDUCATIONAL_POSTS = [
   {
     id: 'dehydration-strength-loss',
+    image: '/img/blog-covers/dehydration-strength-loss.webp',
     type: 'video',
     category: 'فیزیولوژی عملکرد',
     duration: '۰۳:۳۰',
@@ -35,6 +36,7 @@ const HYDRATION_EDUCATIONAL_POSTS = [
   },
   {
     id: 'electrolytes-sodium-potassium',
+    image: '/img/blog-covers/electrolytes-sodium-potassium.webp',
     type: 'article',
     category: 'الکترولیت‌ها و پمپ',
     duration: '۳ دقیقه مطالعه',
@@ -64,6 +66,7 @@ const HYDRATION_EDUCATIONAL_POSTS = [
   },
   {
     id: 'intra-workout-protocol',
+    image: '/img/blog-covers/intra-workout-protocol.webp',
     type: 'guide',
     category: 'راهنمای حین تمرین',
     duration: '۲ دقیقه مطالعه',
@@ -93,6 +96,7 @@ const HYDRATION_EDUCATIONAL_POSTS = [
   },
   {
     id: 'cellular-osmosis',
+    image: '/img/blog-covers/cellular-osmosis.webp',
     type: 'article',
     category: 'اسمز و جذب سلولی',
     duration: '۴ دقیقه مطالعه',
@@ -106,6 +110,7 @@ const HYDRATION_EDUCATIONAL_POSTS = [
   },
   {
     id: 'glycerol-hyperhydration',
+    image: '/img/blog-covers/glycerol-hyperhydration.webp',
     type: 'video',
     category: 'هایپرهیدراتاسیون پیشرفته',
     duration: '۰۳:۲۰',
@@ -119,6 +124,7 @@ const HYDRATION_EDUCATIONAL_POSTS = [
   },
   {
     id: 'urine-specific-gravity-chart',
+    image: '/img/blog-covers/urine-specific-gravity-chart.webp',
     type: 'guide',
     category: 'پایش هیدراتاسیون',
     duration: '۲ دقیقه مطالعه',
@@ -132,6 +138,7 @@ const HYDRATION_EDUCATIONAL_POSTS = [
   },
   {
     id: 'sweat-rate-testing-protocol',
+    image: '/img/blog-covers/sweat-rate-testing-protocol.webp',
     type: 'article',
     category: 'محاسبه نرخ تعریق',
     duration: '۳ دقیقه مطالعه',
@@ -180,6 +187,7 @@ export default function HydrationBlogCard() {
             <BlogCard
               key={post.id}
               mode="card"
+              image={post.image}
               title={post.title}
               category={post.category}
               type={post.type}
@@ -222,6 +230,7 @@ export default function HydrationBlogCard() {
 
           <BlogCard
             mode="blog"
+            image={activePost.image}
             title={activePost.title}
             category={activePost.category}
             type={activePost.type}

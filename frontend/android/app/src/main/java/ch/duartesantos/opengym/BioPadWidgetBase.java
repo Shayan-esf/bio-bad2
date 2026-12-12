@@ -100,6 +100,8 @@ public abstract class BioPadWidgetBase extends AppWidgetProvider {
 
     public static void refreshAll(Context context) {
         Class<?>[] all = new Class<?>[] {
+            FastingWidgetProvider.class,
+            MealsWidgetProvider.class,
             TodayWidgetProvider.class,
             WeekWidgetProvider.class,
             StatsWidgetProvider.class,
@@ -143,8 +145,9 @@ public abstract class BioPadWidgetBase extends AppWidgetProvider {
         float opacity = prefs.getFloat("opacity", 0.92f);
         int alpha = glass ? Math.round(Math.max(0.35f, Math.min(1f, opacity)) * 255f) : 255;
 
-        rv.setViewVisibility(R.id.widget_bg, View.VISIBLE);
-        rv.setViewVisibility(R.id.widget_bg_night, View.VISIBLE);
+        boolean daily = java.util.Arrays.asList("today", "water", "fasting", "kcal", "meals").contains(widgetKey());
+        rv.setViewVisibility(R.id.widget_bg, daily ? View.GONE : View.VISIBLE);
+        rv.setViewVisibility(R.id.widget_bg_night, daily ? View.GONE : View.VISIBLE);
         rv.setInt(R.id.widget_bg, "setColorFilter", Color.WHITE);
         rv.setInt(R.id.widget_bg, "setImageAlpha", alpha);
         rv.setInt(R.id.widget_bg_night, "setColorFilter", 0xFF141821);
@@ -219,12 +222,13 @@ public abstract class BioPadWidgetBase extends AppWidgetProvider {
     }
 
     private static Bitmap drawVesselBitmap(boolean isWater, boolean dark, boolean isFa, int val, int goal, boolean glass, float opacity) {
-        int w = 340, h = 340;
+        int w = isWater ? 510 : 340, h = 340;
         Bitmap bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
         Canvas c = new Canvas(bmp);
+
         Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
 
-        int alpha = glass ? Math.round(Math.max(0.35f, Math.min(1f, opacity)) * 255f) : 255;
+        int alpha = glass ? Math.round(Math.max(0.65f, Math.min(1f, opacity)) * 255f) : 255;
         int cardBg = dark ? Color.argb(alpha, 20, 24, 33) : Color.argb(alpha, 255, 255, 255);
         int subBg = dark ? 0xFF1D2230 : 0xFFF9FAFB;
         int ink = dark ? 0xFFF8FAFC : 0xFF0A090A;
@@ -241,6 +245,79 @@ public abstract class BioPadWidgetBase extends AppWidgetProvider {
         p.setShader(new RadialGradient(w * 0.85f, h * 0.14f, 220, glow, Color.TRANSPARENT, Shader.TileMode.CLAMP));
         c.drawRoundRect(card, 44, 44, p);
         p.setShader(null);
+
+        if (isWater) {
+            float x = isFa ? 100 : 410;
+            android.graphics.Path bottle = new android.graphics.Path();
+            bottle.moveTo(x-58, 44);
+            bottle.lineTo(x+58, 44);
+            bottle.lineTo(x+40, 218);
+            bottle.quadTo(x+38, 234, x+22, 234);
+            bottle.lineTo(x-22, 234);
+            bottle.quadTo(x-38, 234, x-40, 218);
+            bottle.close();
+            p.setStyle(Paint.Style.STROKE);
+            p.setStrokeWidth(6);
+            p.setColor(0xFF72BCFF);
+            c.drawPath(bottle, p);
+            p.setStyle(Paint.Style.FILL);
+            p.setColor(dark ? 0xFF213D64 : 0xFFDBEAFF);
+            c.drawPath(bottle, p);
+            c.save();
+            c.clipPath(bottle);
+            float level = 234 - 190 * Math.min(1f, val / (float) goal);
+            android.graphics.Path wave = new android.graphics.Path();
+            wave.moveTo(x-60, level);
+            wave.cubicTo(x-10, level-22, x+9, level+22, x+60, level);
+            wave.lineTo(x+60, 245);
+            wave.lineTo(x-60, 245);
+            p.setShader(new android.graphics.LinearGradient(0, level, 0, 245, 0xFF22CCFF, 0xFF154EF5, Shader.TileMode.CLAMP));
+            c.drawPath(wave, p);
+            p.setShader(null);
+            p.setColor(0x90FFFFFF);
+            c.drawRoundRect(x-35, 91, x-26, 206, 5, 5, p);
+            for (int i=0; i<5; i++) c.drawRect(x+18, 100+i*26, x+38, 104+i*26, p);
+            c.restore();
+            float edge = isFa ? 478 : 32;
+            p.setTextAlign(isFa ? Paint.Align.RIGHT : Paint.Align.LEFT);
+            p.setTypeface(Typeface.DEFAULT_BOLD);
+            p.setColor(ink);
+            p.setTextSize(25);
+            c.drawText(isFa ? "آب امروز" : "Hydration", edge, 59, p);
+            p.setTextSize(46);
+            p.setColor(dark ? 0xFF70CCFF : 0xFF1059DF);
+            String litres = String.format(Locale.US, "%.2f", val / 1000f);
+            c.drawText(isFa ? toPersianDigits(litres.replace('.', '٫')) : litres, edge, 125, p);
+            p.setTextSize(21);
+            p.setColor(sec);
+            String target = String.format(Locale.US, "%.2f", goal / 1000f);
+            c.drawText(isFa ? "از " + toPersianDigits(target.replace('.', '٫')) + " لیتر" : "of " + target + " L", edge, 166, p);
+            int left = (goal - val + 249) / 250;
+            c.drawText(left <= 0 ? (isFa ? "هدف تکمیل شد" : "Goal met") :
+                (isFa ? toPersianDigits(String.valueOf(left)) + " لیوان مانده" : left + " to go"), edge, 216, p);
+            int primary = dark ? 0xFF70CCFF : 0xFF1059DF;
+            int contrast = dark ? 0xFF082457 : Color.WHITE;
+            int track = dark ? 0xFF213D64 : 0xFFDBEAFF;
+            p.setColor(track);
+            c.drawRoundRect(20, 250, 220, 323, 30, 30, p);
+            p.setColor(primary);
+            c.drawRoundRect(230, 250, 490, 323, 30, 30, p);
+            p.setTextAlign(Paint.Align.CENTER);
+            c.drawText(isFa ? "بطری" : "Bottle", 100, 280, p);
+            c.drawText(isFa ? "۵۰۰" : "500 ml", 100, 307, p);
+            c.drawRoundRect(164,264,180,272,3,3,p);
+            c.drawRect(167,271,177,280,p);
+            c.drawRoundRect(159,277,185,309,8,8,p);
+            p.setColor(track);
+            c.drawRect(159,288,185,298,p);
+            p.setColor(contrast);
+            c.drawText(isFa ? "لیوان" : "Glass", 340, 280, p);
+            c.drawText(isFa ? "۲۵۰" : "250 ml", 340, 307, p);
+            c.drawPath(androidx.core.graphics.PathParser.createPathFromPathData("M420 268 H452 L448 305 H424 Z"), p);
+            p.setColor(primary);
+            c.drawRect(428,284,444,300,p);
+            return bmp;
+        }
 
         // Header title & percentage badge
         int pct = Math.min(100, Math.round((val * 100f) / Math.max(1, goal)));

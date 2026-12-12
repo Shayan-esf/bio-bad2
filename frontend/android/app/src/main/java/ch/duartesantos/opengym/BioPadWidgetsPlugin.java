@@ -40,6 +40,7 @@ public class BioPadWidgetsPlugin extends Plugin {
         ed.putInt("water_goal_ml", call.getInt("waterGoalMl", 2500));
         ed.putInt("protein_g", call.getInt("proteinG", 0));
         ed.putInt("protein_goal_g", call.getInt("proteinGoalG", 140));
+        ed.remove("water_day");
         ed.putString("day", call.getString("day", BioPadWidgetBase.todayStamp()));
         ed.putBoolean("is_fa", !Boolean.FALSE.equals(call.getBoolean("isFa", true)));
 
@@ -145,6 +146,8 @@ public class BioPadWidgetsPlugin extends Plugin {
     private Class<?> providerClassFor(String id) {
         if (id == null) return TodayWidgetProvider.class;
         switch (id) {
+            case "fasting": return FastingWidgetProvider.class;
+            case "meals": return MealsWidgetProvider.class;
             case "today": return TodayWidgetProvider.class;
             case "week": return WeekWidgetProvider.class;
             case "stats": return StatsWidgetProvider.class;

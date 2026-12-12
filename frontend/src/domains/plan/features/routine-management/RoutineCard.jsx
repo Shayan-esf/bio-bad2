@@ -281,12 +281,12 @@ export default function RoutineCard({
         </AnimatePresence>
 
         {/* Card Action Footer */}
-        <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[var(--sep)]">
+        <div className="flex flex-nowrap items-center justify-between gap-1 pt-2 border-t border-[var(--sep)]">
           {!edit ? (
             <button
               type="button"
               aria-expanded={drawerOpen}
-              className="inline-flex min-h-9 cursor-pointer items-center gap-1 rounded-xl px-2 text-xs font-bold text-blue-600 hover:bg-blue-500/10 dark:text-blue-400 transition-colors border-0 bg-transparent"
+              className="inline-flex min-h-9 shrink-0 cursor-pointer items-center gap-1 whitespace-nowrap rounded-xl px-1 text-xs font-bold text-blue-600 hover:bg-blue-500/10 dark:text-blue-400 transition-colors border-0 bg-transparent sm:px-2"
               onClick={() => setDrawerOpen(value => !value)}
             >
               <span>{drawerOpen ? (isFa ? 'بستن' : 'Hide') : (isFa ? 'مشاهدهٔ حرکات' : 'Exercises')}</span>
@@ -294,7 +294,7 @@ export default function RoutineCard({
             </button>
           ) : <span />}
 
-          <div className="flex items-center gap-0.5">
+          <div className="flex shrink-0 items-center gap-0.5 whitespace-nowrap">
             <button
               type="button"
               className="inline-flex min-h-9 items-center gap-1 px-2 rounded-xl text-xs font-semibold text-[var(--label-2)] hover:text-[var(--label-1)] hover:bg-[var(--surface-2)] active:scale-95 transition-all border-0 bg-transparent cursor-pointer"

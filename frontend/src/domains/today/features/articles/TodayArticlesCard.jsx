@@ -5,7 +5,8 @@ import Icon from '@shared/ui/Icon.jsx'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import { api } from '@shared/api/api.js'
-import { useArticlesAccess } from '@domains/articles/index.js'
+import { publicMediaUrl } from '@shared/api/public-media-url.js'
+import { articleCoverUrl, useArticlesAccess } from '@domains/articles/index.js'
 
 const CATEGORY_MAP = {
   article: { label: 'مقاله علمی', icon: 'note' },
@@ -97,25 +98,25 @@ export default function TodayArticlesCard() {
             >
               <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-xl bg-[var(--surface-2)]">
                 <img
-                  src={a.coverImage || 'https://images.unsplash.com/photo-1517838277536-f5f99be501cd?auto=format&fit=crop&w=300&q=80'}
+                  src={publicMediaUrl(articleCoverUrl(a)) || 'https://images.unsplash.com/photo-1517838277536-f5f99be501cd?auto=format&fit=crop&w=300&q=80'}
                   alt={a.title}
                   className="h-full w-full object-cover"
                 />
                 {a.category === 'podcast' && (
-                  <div className="absolute inset-0 flex items-center justify-center bg-black/35 text-white">
-                    <Icon name="play" size={15} />
+                  <div className="absolute bottom-1 left-1 flex size-5 items-center justify-center rounded-full bg-black/60 text-white" aria-hidden="true">
+                    <Icon name="play" size={10} />
                   </div>
                 )}
               </div>
 
-              <div className="min-w-0 flex-1">
+              <div className="flex min-w-0 flex-1 flex-col justify-center gap-1.5">
                 <div className="truncate text-[13.5px] font-bold leading-snug text-[var(--label)]">
                   {a.title}
                 </div>
-                <div className="mt-1 flex items-center gap-1.5 text-[11.5px] font-medium tabular-nums text-[var(--label-3)]">
-                  <span>{a.categoryTitleFa || cat.label}</span>
+                <div className="flex min-w-0 items-center gap-1.5 text-[11.5px] font-medium leading-snug tabular-nums text-[var(--label-3)]">
+                  <span className="truncate">{a.categoryTitleFa || cat.label}</span>
                   <span aria-hidden="true">·</span>
-                  <span>{durationText}</span>
+                  <span className="shrink-0">{durationText}</span>
                 </div>
               </div>
             </button>
