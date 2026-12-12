@@ -404,3 +404,52 @@ export const TRIAL_SCHEDULES = {
     { day: PERSIAN_WEEK_DAYS.WEDNESDAY, routineKey: 'trial-fatloss-a' },
   ],
 }
+
+// Curated starter banks: each day starts with complementary movement patterns so short sessions remain useful.
+const day = (key, title, exercises) => [key, title, 'dumbbell', exercises.map(([id, sets = 3, reps = 10]) => [id, sets, reps])]
+export const FOCUSED_PLAN_BANK = [
+  { key: 'muscle_balanced', goal: 'hypertrophy', detail: 'balanced', title: 'عضله‌سازی متعادل', routines: [
+    day('mb-a', 'عضله‌سازی متعادل الف', [['0043'], ['0025'], ['1323'], ['0334', 2, 12], ['0241', 2, 12]]),
+    day('mb-b', 'عضله‌سازی متعادل ب', [['0085'], ['0047'], ['2330'], ['0605', 2, 15], ['0586', 2, 12]])] },
+  { key: 'muscle_split', goal: 'hypertrophy', detail: 'split', title: 'عضله‌سازی تفکیکی', routines: [
+    day('ms-upper', 'بالاتنه عضله‌سازی', [['0025'], ['1323'], ['0426'], ['0241', 2, 12], ['0586', 2, 12]]),
+    day('ms-lower', 'پایین‌تنه عضله‌سازی', [['0043'], ['0085'], ['0739'], ['0605', 3, 15]])] },
+  { key: 'fat_resistance', goal: 'fat_loss', detail: 'balanced', title: 'تمرین مقاومتی برای کاهش چربی', routines: [
+    day('fr-a', 'مقاومتی کل بدن الف', [['0043', 3, 10], ['0025', 3, 10], ['1323', 3, 10], ['0334', 2, 12]]),
+    day('fr-b', 'مقاومتی کل بدن ب', [['0085', 3, 10], ['0047', 3, 10], ['2330', 3, 10], ['0605', 2, 15]])] },
+  { key: 'fat_conditioning', goal: 'fat_loss', detail: 'conditioning', title: 'تمرین پرتحرک برای کاهش چربی', routines: TRIAL_FAT_LOSS_HIIT },
+  { key: 'strength_foundation', goal: 'strength', detail: 'foundation', title: 'قدرت حرکات اصلی', routines: TRIAL_STRENGTH_5X5 },
+  { key: 'strength_general', goal: 'strength', detail: 'balanced', title: 'قدرت عمومی', routines: [
+    day('sg-a', 'قدرت عمومی الف', [['0043', 3, 6], ['0025', 3, 6], ['1323', 3, 8], ['0334', 2, 12]]),
+    day('sg-b', 'قدرت عمومی ب', [['0085', 3, 6], ['0426', 3, 6], ['2330', 3, 8], ['0605', 2, 12]])] },
+  { key: 'fitness_general', goal: 'fitness', detail: 'balanced', title: 'آمادگی عمومی', routines: [
+    day('fg-a', 'آمادگی عمومی الف', [['0810'], ['0289'], ['0293'], ['0648', 2, 20]]),
+    day('fg-b', 'آمادگی عمومی ب', [['0739'], ['0426'], ['1323'], ['0274', 2, 12]])] },
+  { key: 'fitness_conditioning', goal: 'fitness', detail: 'conditioning', title: 'استقامت و تحرک', routines: [
+    day('fc-a', 'استقامت بالاتنه', [['0289', 3, 12], ['0293', 3, 12], ['0810', 3, 12], ['wm17', 2, 20]]),
+    day('fc-b', 'استقامت پایین‌تنه', [['0336', 3, 12], ['0405', 3, 12], ['0293', 3, 12], ['wm15', 2, 20]])] },
+  { key: 'muscle_upper', goal: 'hypertrophy', detail: 'upper', title: 'عضله‌سازی با تأکید بالاتنه', routines: [
+    day('mu-a', 'تأکید سینه و پشت', [['0025'], ['1323'], ['0043'], ['0047'], ['0241', 2, 12]]),
+    day('mu-b', 'تأکید سرشانه و پشت', [['0426'], ['2330'], ['0085'], ['0334', 3, 12], ['0586', 2, 12]])] },
+  { key: 'muscle_lower', goal: 'hypertrophy', detail: 'lower', title: 'عضله‌سازی با تأکید پایین‌تنه', routines: [
+    day('ml-a', 'تأکید چهارسر', [['0043'], ['0739'], ['0025'], ['1323'], ['0605', 3, 15]]),
+    day('ml-b', 'تأکید زنجیره خلفی', [['0085'], ['0336'], ['0426'], ['2330'], ['0605', 3, 15]])] },
+  { key: 'fat_low_impact', goal: 'fat_loss', detail: 'low_impact', title: 'تمرین کم‌پرش برای کاهش چربی', routines: [
+    day('fl-a', 'کم‌پرش الف', [['0810'], ['0289'], ['0293'], ['0334', 2, 12], ['0241', 2, 12]]),
+    day('fl-b', 'کم‌پرش ب', [['0739'], ['0405'], ['1323'], ['0605', 2, 15], ['0274', 2, 12]])] },
+  { key: 'fat_muscle', goal: 'fat_loss', detail: 'muscle', title: 'تمرین مقاومتی با حفظ قدرت', routines: [
+    day('fm-a', 'مقاومتی قدرتی الف', [['0043', 3, 8], ['0025', 3, 8], ['1323', 3, 10], ['0334', 2, 12], ['0241', 2, 12]]),
+    day('fm-b', 'مقاومتی قدرتی ب', [['0085', 3, 8], ['0047', 3, 8], ['2330', 3, 10], ['0605', 2, 15], ['0586', 2, 12]])] },
+  { key: 'strength_upper', goal: 'strength', detail: 'upper', title: 'قدرت با تأکید بالاتنه', routines: [
+    day('su-a', 'قدرت پرس و پا', [['0025', 3, 6], ['0043', 3, 6], ['1323', 3, 8], ['0426', 2, 8], ['0241', 2, 10]]),
+    day('su-b', 'قدرت کشش و پا', [['0027', 3, 6], ['0085', 3, 6], ['0426', 3, 8], ['2330', 2, 8], ['0586', 2, 10]])] },
+  { key: 'strength_lower', goal: 'strength', detail: 'lower', title: 'قدرت با تأکید پایین‌تنه', routines: [
+    day('sl-a', 'قدرت اسکوات', [['0043', 3, 6], ['0025', 3, 6], ['1323', 3, 8], ['0739', 2, 8], ['0605', 2, 12]]),
+    day('sl-b', 'قدرت زنجیره خلفی', [['0085', 3, 6], ['0426', 3, 6], ['2330', 3, 8], ['0336', 2, 8], ['0605', 2, 12]])] },
+  { key: 'fitness_restart', goal: 'fitness', detail: 'restart', title: 'بازگشت تدریجی به تمرین', routines: [
+    day('fs-a', 'شروع تدریجی الف', [['0810', 2, 10], ['0289', 2, 10], ['0293', 2, 10], ['0334', 2, 10], ['0241', 2, 10]]),
+    day('fs-b', 'شروع تدریجی ب', [['0739', 2, 10], ['0405', 2, 10], ['1323', 2, 10], ['0605', 2, 12], ['0274', 2, 10]])] },
+  { key: 'fitness_endurance', goal: 'fitness', detail: 'endurance', title: 'استقامت عضلانی', routines: [
+    day('fe-a', 'استقامت عضلانی الف', [['0810', 3, 12], ['0289', 3, 12], ['0293', 3, 12], ['0334', 2, 12], ['0241', 2, 12]]),
+    day('fe-b', 'استقامت عضلانی ب', [['0336', 3, 12], ['0405', 3, 12], ['1323', 3, 12], ['0605', 2, 15], ['0274', 2, 12]])] }
+]

@@ -1,5 +1,6 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { api } from '@shared/api/api.js'
+import { requiresChallengeSubscription } from '@domains/challenges/lib/challenge-access.js'
 import { THIRTY_DAY_CHALLENGES } from '../../../challenges/lib/thirty-day-challenges-data.js'
 
 // Complete the official gym catalogue when the server has only part of it.
@@ -53,5 +54,7 @@ export function useThirtyDayChallenges() {
     return () => { alive = false }
   }, [])
 
-  return challenges
+  return useMemo(() => [...challenges].sort((a, b) =>
+    Number(requiresChallengeSubscription(b)) - Number(requiresChallengeSubscription(a)),
+  ), [challenges])
 }

@@ -1,4 +1,6 @@
 import { describe, it, expect } from 'vitest'
+import { EXIDX } from '../../exercises/lib/exercises.js'
+import { FOCUSED_PLAN_BANK } from './trial-plan-templates.js'
 import {
   buildTailoredTrialPlan,
   getTrialPlanSummary,
@@ -10,13 +12,49 @@ import {
 } from './trial-plan.js'
 
 describe('Trial Workout Program Engine (trial-plan.js)', () => {
+  it('selects every detailed goal from the bank and schedules valid exercises', () => {
+    for (const entry of FOCUSED_PLAN_BANK) {
+      const plan = buildTailoredTrialPlan({ goal: entry.goal, goalDetail: entry.detail, workoutDaysPerWeek: 3, experienceYears: 3, trainingIntensity: 'moderate' })
+      expect(plan.planType).toBe(entry.key)
+      expect(plan.schedule).toHaveLength(3)
+      for (const routine of plan.routines) {
+        for (const exercise of routine.ex) expect(EXIDX[exercise.id], exercise.id).toBeDefined()
+      }
+    }
+    expect(getRoutineBankCatalog({})).toHaveLength(74)
+  })
+
+  it('provides 48 ready variants for main goals, weekly frequency and duration', () => {
+    const variants = getRoutineBankCatalog({}).filter(item => item.key.startsWith('ready_'))
+    expect(variants).toHaveLength(48)
+    expect(new Set(variants.map(item => item.key)).size).toBe(48)
+    for (const variant of variants) {
+      const [, , days, minutes] = variant.key.match(/^ready_(.+)_(\d+)_(\d+)$/)
+      expect(variant.plan.schedule).toHaveLength(Number(days))
+      expect(variant.estimatedMinutesPerSession).toBe(Number(minutes))
+      expect(variant.plan.routines.every(routine => routine.ex.length === ({ 30: 3, 45: 4, 60: 5 })[minutes])).toBe(true)
+    }
+  })
+
+  it('builds every questionnaire combination with the requested days and session length', () => {
+    for (const entry of FOCUSED_PLAN_BANK) {
+      for (const days of [2, 3, 4, 5]) for (const minutes of [30, 45, 60]) {
+        for (const intensity of ['light', 'moderate', 'high']) for (const experience of [0, 1, 3, 5]) {
+          const plan = buildTailoredTrialPlan({ goal: entry.goal, goalDetail: entry.detail, workoutDaysPerWeek: days, sessionDurationMinutes: minutes, trainingIntensity: intensity, experienceYears: experience })
+          expect(plan.schedule).toHaveLength(days)
+          expect(new Set(plan.schedule.map(item => item.day)).size).toBe(days)
+          expect(plan.routines.every(routine => routine.ex.length === ({ 30: 3, 45: 4, 60: 5 })[minutes])).toBe(true)
+        }
+      }
+    }
+  })
   it('selects a goal-specific bank while preserving the requested weekly schedule', () => {
     const strength = buildTailoredTrialPlan({ goal: 'strength', goalDetail: 'foundation', workoutDaysPerWeek: 4, experienceYears: 2 })
     const conditioning = buildTailoredTrialPlan({ goal: 'fitness', goalDetail: 'conditioning', workoutDaysPerWeek: 3, experienceYears: 3, trainingIntensity: 'high' })
     const beginner = buildTailoredTrialPlan({ goal: 'fitness', goalDetail: 'conditioning', workoutDaysPerWeek: 3, experienceYears: 0, trainingIntensity: 'light' })
-    expect(strength.planType).toBe('strength-foundation')
+    expect(strength.planType).toBe('strength_foundation')
     expect(strength.schedule).toHaveLength(4)
-    expect(conditioning.planType).toBe('conditioning')
+    expect(conditioning.planType).toBe('fitness_conditioning')
     expect(beginner.routines.some(routine => routine.key.startsWith('trial-fatloss'))).toBe(false)
   })
   it('generates 3-day Full Body trial plan as default', () => {
@@ -121,14 +159,14 @@ describe('Trial Workout Program Engine (trial-plan.js)', () => {
     expect(presets[0].plan.routines.length).toBeGreaterThan(0)
   })
 
-  it('generates rich 10-state Workout Routine Bank catalog', () => {
+  it('generates the workout routine bank catalog', () => {
     const catalog = getRoutineBankCatalog({
       workoutDaysPerWeek: 4,
       workoutLocation: 'commercial_gym',
       goal: 'hypertrophy',
     })
 
-    expect(catalog.length).toBe(10)
+    expect(catalog.length).toBe(74)
 
     const categories = new Set(catalog.map(c => c.category))
     expect(categories.has('splits')).toBe(true)

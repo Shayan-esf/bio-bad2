@@ -15,6 +15,11 @@ export default function ThirtyDayChallengesSection({ className = '' }) {
   const nav = useNavigate()
   const [selectedChallenge, setSelectedChallenge] = useState(null)
   const challenges = useThirtyDayChallenges()
+  const firstFreeHomeChallenges = challenges.filter(ch =>
+    ch.locations?.includes('home') && !requiresChallengeSubscription(ch) && !(Number(ch.price) > 0),
+  ).slice(0, 2)
+  const firstFreeHomeIds = new Set(firstFreeHomeChallenges.map(ch => ch.id))
+  const displayedChallenges = [...firstFreeHomeChallenges, ...challenges.filter(ch => !firstFreeHomeIds.has(ch.id))]
   const runs = useStore(s => s.S?.challengeRuns) || []
   const selectedRun = selectedChallenge && [...runs].reverse().find(run => run.challengeId === selectedChallenge.id)
   const resume = !!selectedRun && !selectedRun.completedAt
@@ -54,7 +59,7 @@ export default function ThirtyDayChallengesSection({ className = '' }) {
             className="flex items-stretch gap-3 overflow-x-auto overscroll-x-contain pb-3 pt-1 snap-x snap-mandatory scrollbar-none"
             style={{ WebkitOverflowScrolling: 'touch', scrollbarWidth: 'none' }}
           >
-            {challenges.map((ch, idx) => (
+            {displayedChallenges.map((ch, idx) => (
               <button
                 key={ch.id}
                 type="button"
@@ -104,8 +109,6 @@ export default function ThirtyDayChallengesSection({ className = '' }) {
                   <h4 className="m-0 line-clamp-2 text-[15.5px] font-black leading-[1.38] tracking-tight text-white [text-shadow:0_2px_12px_rgba(0,0,0,0.55)] sm:text-[16px]">
                     {challengeCardCopy(ch).title}
                   </h4>
-                  {challengeCardCopy(ch).description && <p className="m-0 line-clamp-2 text-xs font-medium leading-relaxed text-white/85">{challengeCardCopy(ch).description}</p>}
-
                   <div className="flex items-center justify-between gap-2 border-t border-white/12 pt-2">
                     <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 text-[11.5px] font-semibold text-white/90 [text-shadow:0_1px_6px_rgba(0,0,0,0.45)]">
                       {ch.coachName && (

@@ -16,10 +16,10 @@ const questions = [
 ]
 
 const goalDetails = {
-  hypertrophy: [['balanced', 'عضله‌سازی متعادل'], ['split', 'تمرکز روی گروه‌های عضلانی']],
-  fat_loss: [['balanced', 'کاهش چربی با تمرین مقاومتی'], ['conditioning', 'آمادگی و تمرین پرتحرک']],
-  strength: [['foundation', 'قدرت حرکات اصلی'], ['balanced', 'قدرت عمومی بدن']],
-  fitness: [['balanced', 'آمادگی عمومی'], ['conditioning', 'استقامت و تحرک بیشتر']],
+  hypertrophy: [['balanced', 'عضله‌سازی متعادل'], ['split', 'تمرکز روی گروه‌های عضلانی'], ['upper', 'تأکید روی بالاتنه'], ['lower', 'تأکید روی پایین‌تنه']],
+  fat_loss: [['balanced', 'کاهش چربی با تمرین مقاومتی'], ['conditioning', 'آمادگی و تمرین پرتحرک'], ['low_impact', 'تمرین کم‌پرش'], ['muscle', 'حفظ قدرت و عضله']],
+  strength: [['foundation', 'قدرت حرکات اصلی'], ['balanced', 'قدرت عمومی بدن'], ['upper', 'تأکید بر قدرت بالاتنه'], ['lower', 'تأکید بر قدرت پایین‌تنه']],
+  fitness: [['balanced', 'آمادگی عمومی'], ['conditioning', 'استقامت و تحرک بیشتر'], ['restart', 'بازگشت تدریجی به تمرین'], ['endurance', 'استقامت عضلانی']],
 }
 
 function PlanQuestions({ profile, onCreate }) {

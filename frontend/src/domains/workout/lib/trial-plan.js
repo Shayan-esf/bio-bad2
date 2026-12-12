@@ -9,7 +9,7 @@ import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { EXIDX } from '../../exercises/lib/exercises.js'
 import { eqAvailable } from '../../exercises/lib/equipment.js'
 import { substituteFor } from './progression/starter.js'
-import { TRIAL_ARNOLD_SPLIT, TRIAL_CALISTHENICS_BODYWEIGHT, TRIAL_FAT_LOSS_HIIT, TRIAL_FULL_BODY, TRIAL_HOME_DUMBBELL, TRIAL_JOINT_FRIENDLY, TRIAL_PPL, TRIAL_SCHEDULES, TRIAL_STRENGTH_5X5, TRIAL_UPPER_LOWER } from './trial-plan-templates.js'
+import { FOCUSED_PLAN_BANK, TRIAL_ARNOLD_SPLIT, TRIAL_CALISTHENICS_BODYWEIGHT, TRIAL_FAT_LOSS_HIIT, TRIAL_FULL_BODY, TRIAL_HOME_DUMBBELL, TRIAL_JOINT_FRIENDLY, TRIAL_PPL, TRIAL_SCHEDULES, TRIAL_STRENGTH_5X5, TRIAL_UPPER_LOWER } from './trial-plan-templates.js'
 
 /**
  * Adjust exercise set count and rep count based on goal and beginner status
@@ -106,20 +106,16 @@ export function buildTailoredTrialPlan(profile = {}, S = {}) {
     planSubtitleFa = 'چرخه حرفه‌ای فشاری، کششی و پا با حجم کنترل‌شده'
   }
 
-  // The goal-specific bank is opt-in so existing plans without a detailed goal keep their layout.
-  // Use the selected weekly days and cycle through the chosen ready-made routines.
-  if (profile.goalDetail) {
-    let selected = baseRoutines
-    if (profile.goalDetail === 'foundation' && goal === 'strength') selected = TRIAL_STRENGTH_5X5
-    else if (profile.goalDetail === 'conditioning' && (goal === 'fat_loss' || goal === 'fitness') && !isBeginner && profile.trainingIntensity !== 'light') selected = TRIAL_FAT_LOSS_HIIT
-    else if (profile.goalDetail === 'balanced') selected = TRIAL_FULL_BODY
-    if (selected !== baseRoutines) {
-      baseRoutines = selected
-      scheduleTemplate = scheduleTemplate.map((item, index) => ({ ...item, routineKey: selected[index % selected.length][0] }))
-      planType = profile.goalDetail === 'foundation' ? 'strength-foundation' : selected === TRIAL_FAT_LOSS_HIIT ? 'conditioning' : 'full-body-balanced'
-      planTitleFa = selected === TRIAL_STRENGTH_5X5 ? 'برنامه قدرت پایه' : selected === TRIAL_FAT_LOSS_HIIT ? 'برنامه آمادگی و تمرین پرتحرک' : 'برنامه متعادل کل بدن'
-      planSubtitleFa = `${daysCount} جلسه در هفته، متناسب با هدف انتخابی`
-    }
+  // Detailed goals select a curated bank. Rotate sessions across the requested days.
+  const focused = FOCUSED_PLAN_BANK.find(item => item.goal === goal && item.detail === profile.goalDetail)
+  if (focused) {
+    const selected = focused.key === 'fat_conditioning' && (isBeginner || profile.trainingIntensity === 'light')
+      ? FOCUSED_PLAN_BANK.find(item => item.key === 'fat_resistance') : focused
+    baseRoutines = selected.routines
+    scheduleTemplate = scheduleTemplate.map((item, index) => ({ ...item, routineKey: baseRoutines[index % baseRoutines.length][0] }))
+    planType = selected.key
+    planTitleFa = selected.title
+    planSubtitleFa = `${daysCount} جلسه در هفته، متناسب با هدف انتخابی`
   }
 
   // Adjust for home equipment if needed
@@ -127,9 +123,16 @@ export function buildTailoredTrialPlan(profile = {}, S = {}) {
   if (isHome && (!equipment || equipment.length === 0)) {
     equipment = ['dumbbell', 'bodyweight']
   }
-  const fittedRoutinesRaw = equipment?.length ? fitTrialRoutines(baseRoutines, equipment) : baseRoutines
   const duration = Number(profile.sessionDurationMinutes)
-  const exerciseLimit = duration === 30 ? 3 : duration === 45 ? 5 : Infinity
+  // Longer sessions add compatible accessory movements after the main movement patterns.
+  const accessories = [['0334', 2, 12], ['0241', 2, 12], ['0605', 2, 15], ['0586', 2, 12], ['0274', 2, 12]]
+  const expandedRoutines = focused && duration ? baseRoutines.map(([key, name, emoji, exercises]) => {
+    const ids = new Set(exercises.map(([id]) => id))
+    const additions = accessories.filter(([id]) => !ids.has(id))
+    return [key, name, emoji, [...exercises, ...additions]]
+  }) : baseRoutines
+  const fittedRoutinesRaw = equipment?.length ? fitTrialRoutines(expandedRoutines, equipment) : expandedRoutines
+  const exerciseLimit = duration === 30 ? 3 : duration === 45 ? 4 : duration === 60 ? 5 : Infinity
   const intensity = profile.trainingIntensity
 
   // Mint concrete routines with unique IDs
@@ -559,6 +562,35 @@ export function getRoutineBankCatalog(profile = {}, S = {}) {
       isRecommended: hasJointIssues,
     }),
   ]
+
+  for (const focused of FOCUSED_PLAN_BANK) {
+    const scheduleTemplate = TRIAL_SCHEDULES.fullBody3.map((item, index) => ({ ...item, routineKey: focused.routines[index % focused.routines.length][0] }))
+    items.push(instantiatePlanTemplate({
+      key: focused.key, planType: focused.key, planTitleFa: focused.title,
+      planSubtitleFa: '۳ جلسه در هفته، قابل تنظیم بر اساس سطح و هدف', category: 'goals',
+      icon: 'dumbbell', badgeFa: 'هدف اختصاصی', rawRoutines: focused.routines, scheduleTemplate,
+      profile, presetGoal: focused.goal, isRecommended: goal === focused.goal && profile.goalDetail === focused.detail,
+    }))
+  }
+
+  // Ready-to-use combinations for each main goal, weekly frequency and session length.
+  for (const goalKey of ['hypertrophy', 'fat_loss', 'strength', 'fitness']) {
+    const focused = FOCUSED_PLAN_BANK.find(item => item.goal === goalKey && item.detail === 'balanced')
+    for (const sessions of [2, 3, 4, 5]) for (const minutes of [30, 45, 60]) {
+      const variantProfile = { ...profile, goal: goalKey, goalDetail: focused.detail, workoutDaysPerWeek: sessions, sessionDurationMinutes: minutes }
+      const plan = buildTailoredTrialPlan(variantProfile, S)
+      const title = `${focused.title} - ${sessions} جلسه، ${minutes} دقیقه`
+      items.push({
+        key: `ready_${goalKey}_${sessions}_${minutes}`, planType: plan.planType,
+        planTitleFa: title, planSubtitleFa: `${sessions} جلسه در هفته، زمان هدف ${minutes} دقیقه`,
+        category: 'goals', icon: 'dumbbell', badgeFa: `${sessions} جلسه`,
+        daysPerWeek: plan.daysPerWeek, estimatedMinutesPerSession: minutes,
+        totalExercises: plan.routines.reduce((total, routine) => total + routine.ex.length, 0),
+        isRecommended: goal === goalKey && days === sessions && Number(profile.sessionDurationMinutes) === minutes,
+        plan: { ...plan, planTitleFa: title },
+      })
+    }
+  }
 
   return items
 }
