@@ -1,12 +1,12 @@
 import { HomeFolderImagePeek } from './HomeFolder.jsx'
 
 const HOME_STRETCH_ITEMS = [
-  { name: 'jump-rope', lift: 1, angle: -12 },
+  { name: 'resistance-band', lift: 1, angle: -12 },
   { name: 'exercise-mat', lift: 9, angle: -7 },
   { name: 'running-shoe', lift: 4, angle: 5 },
   { name: 'stopwatch', lift: 8, angle: -5 },
   { name: 'water-bottle', lift: 10, angle: 6, optional: true },
-  { name: 'resistance-band', lift: 1, angle: 13 },
+  { name: 'jump-rope', lift: 1, angle: 13 },
 ]
 
 const PAIN_RELIEF_ITEMS = [

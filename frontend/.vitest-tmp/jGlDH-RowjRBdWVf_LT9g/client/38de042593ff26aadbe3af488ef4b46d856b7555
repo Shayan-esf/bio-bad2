@@ -1,0 +1,48 @@
+__vite_ssr_exportName__("ShareCardStudio", () => { try { return __vite_ssr_import_0__.default } catch {} });
+__vite_ssr_exportName__("ShareCardPreview", () => { try { return __vite_ssr_import_1__.default } catch {} });
+__vite_ssr_exportName__("useShareCard", () => { try { return __vite_ssr_import_2__.useShareCard } catch {} });
+__vite_ssr_exportName__("SHARE_FORMATS", () => { try { return __vite_ssr_import_3__.SHARE_FORMATS } catch {} });
+__vite_ssr_exportName__("SHARE_THEMES", () => { try { return __vite_ssr_import_3__.SHARE_THEMES } catch {} });
+__vite_ssr_exportName__("SHARE_LAYERS", () => { try { return __vite_ssr_import_3__.SHARE_LAYERS } catch {} });
+__vite_ssr_exportName__("FORMAT_BY_ID", () => { try { return __vite_ssr_import_3__.FORMAT_BY_ID } catch {} });
+__vite_ssr_exportName__("THEME_BY_ID", () => { try { return __vite_ssr_import_3__.THEME_BY_ID } catch {} });
+__vite_ssr_exportName__("getShareTheme", () => { try { return __vite_ssr_import_3__.getShareTheme } catch {} });
+__vite_ssr_exportName__("nextThemeId", () => { try { return __vite_ssr_import_3__.nextThemeId } catch {} });
+__vite_ssr_exportName__("normalizeShareCard", () => { try { return __vite_ssr_import_3__.normalizeShareCard } catch {} });
+__vite_ssr_exportName__("shareCardText", () => { try { return __vite_ssr_import_3__.shareCardText } catch {} });
+__vite_ssr_exportName__("shareCardFileName", () => { try { return __vite_ssr_import_3__.shareCardFileName } catch {} });
+__vite_ssr_exportName__("shareDateText", () => { try { return __vite_ssr_import_3__.shareDateText } catch {} });
+__vite_ssr_exportName__("computeShareLayout", () => { try { return __vite_ssr_import_4__.computeShareLayout } catch {} });
+__vite_ssr_exportName__("paintShareCard", () => { try { return __vite_ssr_import_4__.paintShareCard } catch {} });
+__vite_ssr_exportName__("renderShareCardBlob", () => { try { return __vite_ssr_import_4__.renderShareCardBlob } catch {} });
+__vite_ssr_exportName__("renderShareCardDataUrl", () => { try { return __vite_ssr_import_4__.renderShareCardDataUrl } catch {} });
+__vite_ssr_exportName__("UGC_STORAGE_KEY", () => { try { return __vite_ssr_import_5__.UGC_STORAGE_KEY } catch {} });
+__vite_ssr_exportName__("UGC_MAX_ENTRIES", () => { try { return __vite_ssr_import_5__.UGC_MAX_ENTRIES } catch {} });
+__vite_ssr_exportName__("UGC_MAX_PHOTOS", () => { try { return __vite_ssr_import_5__.UGC_MAX_PHOTOS } catch {} });
+__vite_ssr_exportName__("UGC_NOTE_MAX", () => { try { return __vite_ssr_import_5__.UGC_NOTE_MAX } catch {} });
+__vite_ssr_exportName__("UGC_STAMPS", () => { try { return __vite_ssr_import_5__.UGC_STAMPS } catch {} });
+__vite_ssr_exportName__("loadUgcEntries", () => { try { return __vite_ssr_import_5__.loadUgcEntries } catch {} });
+__vite_ssr_exportName__("saveUgcEntries", () => { try { return __vite_ssr_import_5__.saveUgcEntries } catch {} });
+__vite_ssr_exportName__("addUgcEntry", () => { try { return __vite_ssr_import_5__.addUgcEntry } catch {} });
+__vite_ssr_exportName__("removeUgcEntry", () => { try { return __vite_ssr_import_5__.removeUgcEntry } catch {} });
+__vite_ssr_exportName__("entriesFor", () => { try { return __vite_ssr_import_5__.entriesFor } catch {} });
+__vite_ssr_exportName__("trimUgcEntries", () => { try { return __vite_ssr_import_5__.trimUgcEntries } catch {} });
+__vite_ssr_exportName__("compressUgcPhoto", () => { try { return __vite_ssr_import_5__.compressUgcPhoto } catch {} });
+__vite_ssr_exportName__("loadImage", () => { try { return __vite_ssr_import_5__.loadImage } catch {} });
+const __vite_ssr_import_0__ = await __vite_ssr_import__("/src/shared/ui/share/ShareCardStudio.jsx", {"importedNames":["default"]});
+const __vite_ssr_import_1__ = await __vite_ssr_import__("/src/shared/ui/share/ShareCardPreview.jsx", {"importedNames":["default"]});
+const __vite_ssr_import_2__ = await __vite_ssr_import__("/src/shared/ui/share/useShareCard.js", {"importedNames":["useShareCard"]});
+const __vite_ssr_import_3__ = await __vite_ssr_import__("/src/shared/ui/share/share-card-model.js", {"importedNames":["SHARE_FORMATS","SHARE_THEMES","SHARE_LAYERS","FORMAT_BY_ID","THEME_BY_ID","getShareTheme","nextThemeId","normalizeShareCard","shareCardText","shareCardFileName","shareDateText"]});
+const __vite_ssr_import_4__ = await __vite_ssr_import__("/src/shared/ui/share/share-card-canvas.js", {"importedNames":["computeShareLayout","paintShareCard","renderShareCardBlob","renderShareCardDataUrl"]});
+const __vite_ssr_import_5__ = await __vite_ssr_import__("/src/shared/ui/share/ugc-store.js", {"importedNames":["UGC_STORAGE_KEY","UGC_MAX_ENTRIES","UGC_MAX_PHOTOS","UGC_NOTE_MAX","UGC_STAMPS","loadUgcEntries","saveUgcEntries","addUgcEntry","removeUgcEntry","entriesFor","trimUgcEntries","compressUgcPhoto","loadImage"]});
+// The core share kit: one card model, one canvas engine, one studio sheet. Any surface with
+// something worth being proud of builds a card and opens the same studio, so the export an
+// athlete posts from the scale page is the same quality as the one from their training log.
+//
+// Files inside this folder import each other directly; only code outside it uses this barrel:
+//
+//   import { ShareCardStudio, useShareCard } from '@shared/ui/share/index.js'
+//# sourceMappingSource=vite-generated
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJtYXBwaW5ncyI6IkFBQUEsQ0FBQTs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7OztBQU9BO0FBQ0E7QUFDQTtBQUNBO0FBSUE7QUFDQSIsIm5hbWVzIjpbXSwiaWdub3JlTGlzdCI6W10sInNvdXJjZXMiOlsiaW5kZXguanMiXSwic291cmNlc0NvbnRlbnQiOlsiLy8gVGhlIGNvcmUgc2hhcmUga2l0OiBvbmUgY2FyZCBtb2RlbCwgb25lIGNhbnZhcyBlbmdpbmUsIG9uZSBzdHVkaW8gc2hlZXQuIEFueSBzdXJmYWNlIHdpdGhcbi8vIHNvbWV0aGluZyB3b3J0aCBiZWluZyBwcm91ZCBvZiBidWlsZHMgYSBjYXJkIGFuZCBvcGVucyB0aGUgc2FtZSBzdHVkaW8sIHNvIHRoZSBleHBvcnQgYW5cbi8vIGF0aGxldGUgcG9zdHMgZnJvbSB0aGUgc2NhbGUgcGFnZSBpcyB0aGUgc2FtZSBxdWFsaXR5IGFzIHRoZSBvbmUgZnJvbSB0aGVpciB0cmFpbmluZyBsb2cuXG4vL1xuLy8gRmlsZXMgaW5zaWRlIHRoaXMgZm9sZGVyIGltcG9ydCBlYWNoIG90aGVyIGRpcmVjdGx5OyBvbmx5IGNvZGUgb3V0c2lkZSBpdCB1c2VzIHRoaXMgYmFycmVsOlxuLy9cbi8vICAgaW1wb3J0IHsgU2hhcmVDYXJkU3R1ZGlvLCB1c2VTaGFyZUNhcmQgfSBmcm9tICdAc2hhcmVkL3VpL3NoYXJlL2luZGV4LmpzJ1xuZXhwb3J0IHsgZGVmYXVsdCBhcyBTaGFyZUNhcmRTdHVkaW8gfSBmcm9tICcuL1NoYXJlQ2FyZFN0dWRpby5qc3gnXG5leHBvcnQgeyBkZWZhdWx0IGFzIFNoYXJlQ2FyZFByZXZpZXcgfSBmcm9tICcuL1NoYXJlQ2FyZFByZXZpZXcuanN4J1xuZXhwb3J0IHsgdXNlU2hhcmVDYXJkIH0gZnJvbSAnLi91c2VTaGFyZUNhcmQuanMnXG5leHBvcnQge1xuICBTSEFSRV9GT1JNQVRTLCBTSEFSRV9USEVNRVMsIFNIQVJFX0xBWUVSUywgRk9STUFUX0JZX0lELCBUSEVNRV9CWV9JRCxcbiAgZ2V0U2hhcmVUaGVtZSwgbmV4dFRoZW1lSWQsIG5vcm1hbGl6ZVNoYXJlQ2FyZCwgc2hhcmVDYXJkVGV4dCwgc2hhcmVDYXJkRmlsZU5hbWUsIHNoYXJlRGF0ZVRleHQsXG59IGZyb20gJy4vc2hhcmUtY2FyZC1tb2RlbC5qcydcbmV4cG9ydCB7IGNvbXB1dGVTaGFyZUxheW91dCwgcGFpbnRTaGFyZUNhcmQsIHJlbmRlclNoYXJlQ2FyZEJsb2IsIHJlbmRlclNoYXJlQ2FyZERhdGFVcmwgfSBmcm9tICcuL3NoYXJlLWNhcmQtY2FudmFzLmpzJ1xuZXhwb3J0IHtcbiAgVUdDX1NUT1JBR0VfS0VZLCBVR0NfTUFYX0VOVFJJRVMsIFVHQ19NQVhfUEhPVE9TLCBVR0NfTk9URV9NQVgsIFVHQ19TVEFNUFMsXG4gIGxvYWRVZ2NFbnRyaWVzLCBzYXZlVWdjRW50cmllcywgYWRkVWdjRW50cnksIHJlbW92ZVVnY0VudHJ5LCBlbnRyaWVzRm9yLCB0cmltVWdjRW50cmllcyxcbiAgY29tcHJlc3NVZ2NQaG90bywgbG9hZEltYWdlLFxufSBmcm9tICcuL3VnYy1zdG9yZS5qcyciXSwiZmlsZSI6Ii9zcmMvc2hhcmVkL3VpL3NoYXJlL2luZGV4LmpzIn0=
+
+//# vitestCache=W3siZmlsZSI6IjEiLCJpZCI6IjEiLCJ1cmwiOiIyIiwiaW1wb3J0ZWRVcmxzIjoiMyIsIm1hcHBpbmdzIjpmYWxzZX0sIkQ6L2NvZGUvbmV3LXNwb3J0IDIvZnJvbnRlbmQvc3JjL3NoYXJlZC91aS9zaGFyZS9pbmRleC5qcyIsIi9zcmMvc2hhcmVkL3VpL3NoYXJlL2luZGV4LmpzIixbXV0=

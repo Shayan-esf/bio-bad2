@@ -13,10 +13,10 @@ export default function IntroFeatureList({ slide, tone, compact = false }) {
               compact ? 'py-2.5' : 'py-3 sm:py-3.5 lg:py-4'
             } ${i ? 'border-t border-slate-900/[0.06] dark:border-white/[0.08]' : ''}`}
           >
-            <span
-              className={`mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-[15px] lg:h-10 lg:w-10 ${tone.icon}`}
-            >
-              <Icon name={feat.icon} />
+            <span className="card-header-core !mb-0 mt-0.5" data-tone={slide.tone === 'violet' ? 'purple' : slide.tone === 'emerald' ? 'mint' : slide.tone} aria-hidden="true">
+              <span className="card-header-squircle">
+                <Icon name={feat.icon} className="card-header-glyph" />
+              </span>
             </span>
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-x-2 gap-y-1">

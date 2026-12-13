@@ -1,0 +1,25 @@
+__vite_ssr_exportName__("stripDotClass", () => { try { return stripDotClass } catch {} });
+// The six-state dot behind each day of the week strip. Kept out of the JSX so the colour table is
+// readable on its own — the order of the branches is the priority of the states.
+function stripDotClass({ done, eff, isPast, ovr, note, substituted }) {
+	// 1. Scheduled & Completed -> Emerald green
+	// 2. Unscheduled & Completed -> Cyan / Sky (Bonus / Extra)
+	// 3. Substituted Session (done on another day) -> Purple
+	// 4. Scheduled & Missed (past date without workout) -> Rose / Red
+	// 5. Scheduled & Upcoming/Today -> Blue (or Amber if rescheduled)
+	// 6. Day note on off-day -> Purple
+	// 7. Rest day -> Transparent
+	if (done && eff) return "bg-emerald-500 shadow-[0_0_6px_rgba(16,185,129,0.7)]";
+	if (done && !eff) return "bg-cyan-500 shadow-[0_0_6px_rgba(6,182,212,0.85)] ring-1 ring-cyan-400/50";
+	if (substituted) return "bg-purple-500 shadow-[0_0_6px_rgba(168,85,247,0.7)] ring-1 ring-purple-400/40";
+	if (!done && eff && isPast) return "bg-rose-500 shadow-[0_0_6px_rgba(244,63,94,0.8)]";
+	if (!done && eff && !isPast) {
+		return ovr ? "bg-amber-500 shadow-[0_0_6px_rgba(245,158,11,0.7)]" : "bg-[#155dfc] shadow-[0_0_6px_rgba(21,93,252,0.6)]";
+	};
+	if (note) return "bg-purple-500 shadow-[0_0_6px_rgba(168,85,247,0.7)]";
+	return "bg-transparent";
+}
+//# sourceMappingSource=vite-generated
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJtYXBwaW5ncyI6IkFBQUEsQ0FBQTs7O0FBRU8sU0FBUyxjQUFjLEVBQUUsTUFBTSxLQUFLLFFBQVEsS0FBSyxNQUFNLGVBQWU7Ozs7Ozs7O0NBUTNFLElBQUksUUFBUSxLQUFLLE9BQU87Q0FDeEIsSUFBSSxRQUFRLENBQUMsS0FBSyxPQUFPO0NBQ3pCLElBQUksYUFBYSxPQUFPO0NBQ3hCLElBQUksQ0FBQyxRQUFRLE9BQU8sUUFBUSxPQUFPO0NBQ25DLElBQUksQ0FBQyxRQUFRLE9BQU8sQ0FBQyxRQUFRO0VBQzNCLE9BQU8sTUFDSCx1REFDQTtDQUNOO0NBQ0EsSUFBSSxNQUFNLE9BQU87Q0FDakIsT0FBTztBQUNUIiwibmFtZXMiOltdLCJpZ25vcmVMaXN0IjpbXSwic291cmNlcyI6WyJzdHJpcC1kYXktc3RhdGUuanMiXSwic291cmNlc0NvbnRlbnQiOlsiLy8gVGhlIHNpeC1zdGF0ZSBkb3QgYmVoaW5kIGVhY2ggZGF5IG9mIHRoZSB3ZWVrIHN0cmlwLiBLZXB0IG91dCBvZiB0aGUgSlNYIHNvIHRoZSBjb2xvdXIgdGFibGUgaXNcbi8vIHJlYWRhYmxlIG9uIGl0cyBvd24g4oCUIHRoZSBvcmRlciBvZiB0aGUgYnJhbmNoZXMgaXMgdGhlIHByaW9yaXR5IG9mIHRoZSBzdGF0ZXMuXG5leHBvcnQgZnVuY3Rpb24gc3RyaXBEb3RDbGFzcyh7IGRvbmUsIGVmZiwgaXNQYXN0LCBvdnIsIG5vdGUsIHN1YnN0aXR1dGVkIH0pIHtcbiAgLy8gMS4gU2NoZWR1bGVkICYgQ29tcGxldGVkIC0+IEVtZXJhbGQgZ3JlZW5cbiAgLy8gMi4gVW5zY2hlZHVsZWQgJiBDb21wbGV0ZWQgLT4gQ3lhbiAvIFNreSAoQm9udXMgLyBFeHRyYSlcbiAgLy8gMy4gU3Vic3RpdHV0ZWQgU2Vzc2lvbiAoZG9uZSBvbiBhbm90aGVyIGRheSkgLT4gUHVycGxlXG4gIC8vIDQuIFNjaGVkdWxlZCAmIE1pc3NlZCAocGFzdCBkYXRlIHdpdGhvdXQgd29ya291dCkgLT4gUm9zZSAvIFJlZFxuICAvLyA1LiBTY2hlZHVsZWQgJiBVcGNvbWluZy9Ub2RheSAtPiBCbHVlIChvciBBbWJlciBpZiByZXNjaGVkdWxlZClcbiAgLy8gNi4gRGF5IG5vdGUgb24gb2ZmLWRheSAtPiBQdXJwbGVcbiAgLy8gNy4gUmVzdCBkYXkgLT4gVHJhbnNwYXJlbnRcbiAgaWYgKGRvbmUgJiYgZWZmKSByZXR1cm4gJ2JnLWVtZXJhbGQtNTAwIHNoYWRvdy1bMF8wXzZweF9yZ2JhKDE2LDE4NSwxMjksMC43KV0nXG4gIGlmIChkb25lICYmICFlZmYpIHJldHVybiAnYmctY3lhbi01MDAgc2hhZG93LVswXzBfNnB4X3JnYmEoNiwxODIsMjEyLDAuODUpXSByaW5nLTEgcmluZy1jeWFuLTQwMC81MCdcbiAgaWYgKHN1YnN0aXR1dGVkKSByZXR1cm4gJ2JnLXB1cnBsZS01MDAgc2hhZG93LVswXzBfNnB4X3JnYmEoMTY4LDg1LDI0NywwLjcpXSByaW5nLTEgcmluZy1wdXJwbGUtNDAwLzQwJ1xuICBpZiAoIWRvbmUgJiYgZWZmICYmIGlzUGFzdCkgcmV0dXJuICdiZy1yb3NlLTUwMCBzaGFkb3ctWzBfMF82cHhfcmdiYSgyNDQsNjMsOTQsMC44KV0nXG4gIGlmICghZG9uZSAmJiBlZmYgJiYgIWlzUGFzdCkge1xuICAgIHJldHVybiBvdnJcbiAgICAgID8gJ2JnLWFtYmVyLTUwMCBzaGFkb3ctWzBfMF82cHhfcmdiYSgyNDUsMTU4LDExLDAuNyldJ1xuICAgICAgOiAnYmctWyMxNTVkZmNdIHNoYWRvdy1bMF8wXzZweF9yZ2JhKDIxLDkzLDI1MiwwLjYpXSdcbiAgfVxuICBpZiAobm90ZSkgcmV0dXJuICdiZy1wdXJwbGUtNTAwIHNoYWRvdy1bMF8wXzZweF9yZ2JhKDE2OCw4NSwyNDcsMC43KV0nXG4gIHJldHVybiAnYmctdHJhbnNwYXJlbnQnXG59XG4iXSwiZmlsZSI6Ii9zcmMvZG9tYWlucy90b2RheS9mZWF0dXJlcy93ZWVrLXN0cmlwL2xpYi9zdHJpcC1kYXktc3RhdGUuanMifQ==
+
+//# vitestCache=W3siZmlsZSI6IjEiLCJpZCI6IjEiLCJ1cmwiOiIyIiwiaW1wb3J0ZWRVcmxzIjoiMyIsIm1hcHBpbmdzIjpmYWxzZX0sIkQ6L2NvZGUvbmV3LXNwb3J0IDIvZnJvbnRlbmQvc3JjL2RvbWFpbnMvdG9kYXkvZmVhdHVyZXMvd2Vlay1zdHJpcC9saWIvc3RyaXAtZGF5LXN0YXRlLmpzIiwiL3NyYy9kb21haW5zL3RvZGF5L2ZlYXR1cmVzL3dlZWstc3RyaXAvbGliL3N0cmlwLWRheS1zdGF0ZS5qcyIsW11d

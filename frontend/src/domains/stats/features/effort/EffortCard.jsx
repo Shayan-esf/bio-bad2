@@ -36,9 +36,8 @@ export default function EffortCard({ S, nav }) {
   const sum = blend ? effortSummary(S, win, resolve) : logged
   const weeks = blend ? effortWeeks(S, win, resolve) : effortWeeks(S, win)
   const hist = blend ? effortHistogram(S, win, resolve) : effortHistogram(S, win)
-  const maxBin = Math.max(1, ...hist.map(b => b.n))
-  const pts = weeks.map(w => ({ t: w.t, y: toScale(kind, w.rir), note: t('{0} sets', w.sets) }))
-  const binLabel = b => kind === 'rpe' ? (b.tail ? '≤ 6' : String(10 - b.rir)) : (b.tail ? b.rir + '+' : String(b.rir))
+  const totalSets = hist.reduce((total, bin) => total + bin.n, 0)
+  const pts = weeks.map(w => ({ t: w.t, y: toScale(kind, w.rir), note: t('{0} sets', w.n) }))
 
   const hardPct = sum.hardPct != null ? Math.round(sum.hardPct * 100) : null
   const hasData = sum.rated > 0 || sum.est > 0
@@ -48,6 +47,9 @@ export default function EffortCard({ S, nav }) {
   // and the hard-set share fills its own bar. Thresholds are the module's own (HARD_RIR),
   // so the verdict cannot drift from what the histogram below counts as hard.
   const num = v => (isFa ? toPersianDigits(fmtNum(v)) : fmtNum(v))
+  const binLabel = b => kind === 'rpe'
+    ? (b.tail ? '≤ ' : '') + num(10 - b.rir)
+    : num(b.rir) + (b.tail ? '+' : '')
   const avgRir = sum.avg
   const idealLow = Math.min(toScale(kind, 1), toScale(kind, HARD_RIR))
   const idealHigh = Math.max(toScale(kind, 1), toScale(kind, HARD_RIR))
@@ -222,38 +224,43 @@ export default function EffortCard({ S, nav }) {
           </div>
         </div>
       ) : (
-        <div className="min-w-0 space-y-2 px-1 pt-1">
+        <div className="min-w-0 space-y-3">
           {pts.length > 1 && (
-            <div className="mb-3">
-              <div className="text-[11px] font-bold text-[var(--label-3)] mb-1">
-                {isFa ? 'روند میانگین فشار هفتگی' : t('Week by week')}
+            <div className="rounded-2xl bg-orange-500/[0.055] px-3 pt-2.5 pb-1">
+              <div className="flex flex-wrap items-center justify-between gap-1">
+                <strong className="text-sm text-[var(--label)]">{isFa ? 'میانگین فشار هفتگی' : 'Weekly effort'}</strong>
+                <span className="flex items-center gap-1.5 text-xs text-[var(--label-2)]">
+                  {isFa ? 'آخرین هفته' : 'Latest week'}
+                  <bdi dir="ltr" className="font-bold tabular-nums text-[var(--label)]">{hd} {num(pts.at(-1).y)}</bdi>
+                </span>
               </div>
               <div className="chart">
-                <LineChart points={pts} h={132} compactInsets unit={hd} color="var(--orange)" invert={kind === 'rir'} />
+                <LineChart points={pts} h={114} compactInsets unit={hd} color="var(--orange)" invert={kind === 'rir'} />
               </div>
             </div>
           )}
 
-          <div className="text-[11px] font-bold text-[var(--label-3)] mb-1.5 pt-1">
-            {isFa ? 'توزیع ست‌ها در محدوده واماندگی' : t('Where the sets land')}
+          <div className="flex items-baseline justify-between gap-2">
+            <strong className="text-sm text-[var(--label)]">{isFa ? 'توزیع شدت ست‌ها' : 'Set intensity'}</strong>
+            <span className="text-xs font-semibold text-[var(--label-2)]">{num(totalSets)} {isFa ? 'ست' : 'sets'}</span>
           </div>
-          <div className="flex flex-col gap-1.5">
+          <div className="grid grid-cols-[auto_minmax(2rem,1fr)_auto_auto] items-center gap-x-2.5 gap-y-2 text-xs tabular-nums">
+            <span className="col-span-2 text-[var(--label-2)]">{kind === 'rir'
+              ? (isFa ? 'تکرار باقی‌مانده تا واماندگی' : 'Reps in reserve')
+              : (isFa ? 'فشار ادراک‌شده از ۱۰' : 'Perceived effort out of 10')}</span>
+            <span className="text-end text-[var(--label-2)]">{isFa ? 'تعداد' : 'Sets'}</span>
+            <span className="text-end text-[var(--label-2)]">{isFa ? 'سهم' : 'Share'}</span>
             {hist.map(b => (
-              <div key={b.rir} className="flex items-center gap-2 text-xs">
-                <span dir="ltr" className="w-14 text-start text-[var(--label-2)] font-semibold flex-none">
-                  {hd} {binLabel(b)}
-                </span>
-                <div className="flex-1 h-2 rounded-full bg-[var(--surface-3)] overflow-hidden">
-                  <div
-                    className="h-full rounded-full transition-all duration-300"
-                    style={{
-                      width: `${Math.round((b.n / maxBin) * 100)}%`,
-                      background: b.rir <= HARD_RIR ? 'var(--orange)' : 'var(--label-3)'
-                    }}
-                  />
+              <div key={b.rir} className="contents">
+                <bdi dir="ltr" className="font-semibold text-[var(--label)]">{hd} {binLabel(b)}</bdi>
+                <div role="meter" aria-label={`${hd} ${binLabel(b)}`} aria-valuemin={0} aria-valuemax={100}
+                  aria-valuenow={b.pct * 100} className="h-2 overflow-hidden rounded-full bg-[var(--surface-3)]">
+                  <div className={`h-full rounded-full motion-safe:transition-[width] motion-safe:duration-300 ${b.rir === 0 ? 'bg-violet-500' : b.rir <= HARD_RIR ? 'bg-orange-500' : 'bg-slate-400'}`}
+                    style={{ width: `${b.pct * 100}%` }} />
                 </div>
-                <span className="w-16 text-end tabular-nums font-bold text-[var(--label-1)] flex-none text-[11px]">
-                  {b.n ? (isFa ? `${toPersianDigits(b.n)} · ${toPersianDigits(Math.round(b.pct * 100))}٪` : `${b.n} · ${Math.round(b.pct * 100)}%`) : '–'}
+                <span className="text-end text-[var(--label-2)]">{num(b.n)}</span>
+                <span className="text-end font-bold text-[var(--label)]">
+                  <bdi dir="ltr">{b.n && b.pct < .005 ? '<' + num(1) : num(Math.round(b.pct * 100))}{isFa ? '٪' : '%'}</bdi>
                 </span>
               </div>
             ))}

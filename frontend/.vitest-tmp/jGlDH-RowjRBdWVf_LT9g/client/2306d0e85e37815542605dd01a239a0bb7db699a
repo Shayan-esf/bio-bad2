@@ -1,0 +1,44 @@
+__vite_ssr_exportName__("default", () => { try { return RestGlowOverlay } catch {} });
+const __vite_ssr_import_0__ = await __vite_ssr_import__("/node_modules/react/index.js", {"importedNames":["useEffect","useState"]});
+const __vite_ssr_import_1__ = await __vite_ssr_import__("/src/store/core/useStore.js", {"importedNames":["useStore"]});
+const __vite_ssr_import_2__ = await __vite_ssr_import__("/node_modules/react/jsx-dev-runtime.js", {"importedNames":["jsxDEV"]});
+// Atmospheric perimeter glow shown briefly when a rest timer completes (DESIGN.md).
+
+
+var _jsxFileName = "D:/code/new-sport 2/frontend/src/domains/workout/components/RestGlowOverlay.jsx";
+
+function RestGlowOverlay() {
+	const restGlow = (0,__vite_ssr_import_1__.useStore)((s) => s.S?.restGlow !== false);
+	const [active, setActive] = (0,__vite_ssr_import_0__.useState)(false);
+	(0,__vite_ssr_import_0__.useEffect)(() => {
+		if (!restGlow) return undefined;
+		let timer = 0;
+		const onPulse = () => {
+			setActive(true);
+			clearTimeout(timer);
+			timer = setTimeout(() => setActive(false), 1800);
+		};
+		window.addEventListener("biopad:rest-glow", onPulse);
+		return () => {
+			clearTimeout(timer);
+			window.removeEventListener("biopad:rest-glow", onPulse);
+		};
+	}, [restGlow]);
+	if (!active || !restGlow) return null;
+	return /* @__PURE__ */ (0,__vite_ssr_import_2__.jsxDEV)("div", {
+		"aria-hidden": "true",
+		className: "pointer-events-none fixed inset-0 z-[9998] transition-opacity duration-500",
+		style: {
+			boxShadow: "inset 0 0 42px 10px rgba(21, 93, 252, 0.42), inset 0 0 18px 4px rgba(34, 197, 94, 0.35)",
+			borderRadius: "inherit"
+		}
+	}, void 0, false, {
+		fileName: _jsxFileName,
+		lineNumber: 27,
+		columnNumber: 5
+	}, this);
+}
+//# sourceMappingSource=vite-generated
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJtYXBwaW5ncyI6IkFBQUEsQ0FBQTtBQUNBO0FBQ0E7Ozs7Ozs7QUFFZSxTQUFTLGtCQUFrQjtDQUN4QyxNQUFNLFdBQVcsb0NBQVMsTUFBSyxFQUFFLEdBQUcsYUFBYSxLQUFLO0NBQ3RELE1BQU0sQ0FBQyxRQUFRLGFBQWEsbUNBQVMsS0FBSztDQUUxQywwQ0FBZ0I7RUFDZCxJQUFJLENBQUMsVUFBVSxPQUFPO0VBQ3RCLElBQUksUUFBUTtFQUNaLE1BQU0sZ0JBQWdCO0dBQ3BCLFVBQVUsSUFBSTtHQUNkLGFBQWEsS0FBSztHQUNsQixRQUFRLGlCQUFpQixVQUFVLEtBQUssR0FBRyxJQUFJO0VBQ2pEO0VBQ0EsT0FBTyxpQkFBaUIsb0JBQW9CLE9BQU87RUFDbkQsYUFBYTtHQUNYLGFBQWEsS0FBSztHQUNsQixPQUFPLG9CQUFvQixvQkFBb0IsT0FBTztFQUN4RDtDQUNGLEdBQUcsQ0FBQyxRQUFRLENBQUM7Q0FFYixJQUFJLENBQUMsVUFBVSxDQUFDLFVBQVUsT0FBTztDQUVqQyxPQUNFLGlEQUFDLE9BQUQ7RUFDRSxlQUFZO0VBQ1osV0FBVTtFQUNWLE9BQU87R0FDTCxXQUFXO0dBQ1gsY0FBYztFQUNoQjtDQUNEOzs7OztBQUVMIiwibmFtZXMiOltdLCJpZ25vcmVMaXN0IjpbXSwic291cmNlcyI6WyJSZXN0R2xvd092ZXJsYXkuanN4Il0sInNvdXJjZXNDb250ZW50IjpbIi8vIEF0bW9zcGhlcmljIHBlcmltZXRlciBnbG93IHNob3duIGJyaWVmbHkgd2hlbiBhIHJlc3QgdGltZXIgY29tcGxldGVzIChERVNJR04ubWQpLlxuaW1wb3J0IHsgdXNlRWZmZWN0LCB1c2VTdGF0ZSB9IGZyb20gJ3JlYWN0J1xuaW1wb3J0IHsgdXNlU3RvcmUgfSBmcm9tICdAc3RvcmUvY29yZS91c2VTdG9yZS5qcydcblxuZXhwb3J0IGRlZmF1bHQgZnVuY3Rpb24gUmVzdEdsb3dPdmVybGF5KCkge1xuICBjb25zdCByZXN0R2xvdyA9IHVzZVN0b3JlKHMgPT4gcy5TPy5yZXN0R2xvdyAhPT0gZmFsc2UpXG4gIGNvbnN0IFthY3RpdmUsIHNldEFjdGl2ZV0gPSB1c2VTdGF0ZShmYWxzZSlcblxuICB1c2VFZmZlY3QoKCkgPT4ge1xuICAgIGlmICghcmVzdEdsb3cpIHJldHVybiB1bmRlZmluZWRcbiAgICBsZXQgdGltZXIgPSAwXG4gICAgY29uc3Qgb25QdWxzZSA9ICgpID0+IHtcbiAgICAgIHNldEFjdGl2ZSh0cnVlKVxuICAgICAgY2xlYXJUaW1lb3V0KHRpbWVyKVxuICAgICAgdGltZXIgPSBzZXRUaW1lb3V0KCgpID0+IHNldEFjdGl2ZShmYWxzZSksIDE4MDApXG4gICAgfVxuICAgIHdpbmRvdy5hZGRFdmVudExpc3RlbmVyKCdiaW9wYWQ6cmVzdC1nbG93Jywgb25QdWxzZSlcbiAgICByZXR1cm4gKCkgPT4ge1xuICAgICAgY2xlYXJUaW1lb3V0KHRpbWVyKVxuICAgICAgd2luZG93LnJlbW92ZUV2ZW50TGlzdGVuZXIoJ2Jpb3BhZDpyZXN0LWdsb3cnLCBvblB1bHNlKVxuICAgIH1cbiAgfSwgW3Jlc3RHbG93XSlcblxuICBpZiAoIWFjdGl2ZSB8fCAhcmVzdEdsb3cpIHJldHVybiBudWxsXG5cbiAgcmV0dXJuIChcbiAgICA8ZGl2XG4gICAgICBhcmlhLWhpZGRlbj1cInRydWVcIlxuICAgICAgY2xhc3NOYW1lPVwicG9pbnRlci1ldmVudHMtbm9uZSBmaXhlZCBpbnNldC0wIHotWzk5OThdIHRyYW5zaXRpb24tb3BhY2l0eSBkdXJhdGlvbi01MDBcIlxuICAgICAgc3R5bGU9e3tcbiAgICAgICAgYm94U2hhZG93OiAnaW5zZXQgMCAwIDQycHggMTBweCByZ2JhKDIxLCA5MywgMjUyLCAwLjQyKSwgaW5zZXQgMCAwIDE4cHggNHB4IHJnYmEoMzQsIDE5NywgOTQsIDAuMzUpJyxcbiAgICAgICAgYm9yZGVyUmFkaXVzOiAnaW5oZXJpdCcsXG4gICAgICB9fVxuICAgIC8+XG4gIClcbn1cbiJdLCJmaWxlIjoiL3NyYy9kb21haW5zL3dvcmtvdXQvY29tcG9uZW50cy9SZXN0R2xvd092ZXJsYXkuanN4In0=
+
+//# vitestCache=W3siZmlsZSI6IjEiLCJpZCI6IjEiLCJ1cmwiOiIyIiwiaW1wb3J0ZWRVcmxzIjoiMyIsIm1hcHBpbmdzIjpmYWxzZX0sIkQ6L2NvZGUvbmV3LXNwb3J0IDIvZnJvbnRlbmQvc3JjL2RvbWFpbnMvd29ya291dC9jb21wb25lbnRzL1Jlc3RHbG93T3ZlcmxheS5qc3giLCIvc3JjL2RvbWFpbnMvd29ya291dC9jb21wb25lbnRzL1Jlc3RHbG93T3ZlcmxheS5qc3giLFtdXQ==

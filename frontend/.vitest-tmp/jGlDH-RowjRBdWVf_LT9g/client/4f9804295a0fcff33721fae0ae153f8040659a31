@@ -1,0 +1,51 @@
+__vite_ssr_exportName__("buildCombinedEntries", () => { try { return buildCombinedEntries } catch {} });
+__vite_ssr_exportName__("deriveSessionName", () => { try { return deriveSessionName } catch {} });
+const __vite_ssr_import_0__ = await __vite_ssr_import__("/src/domains/workout/lib/session-start.js", {"importedNames":["buildSessionEntries"]});
+// Building one session's entries from more than one routine (the "combine routines" feature).
+//
+// A combined session is just the concatenation of the entries each routine would have built on
+// its own, with `entry.rid` stamped so a saved workout can be read back per routine. There is
+// no composite-routine object: nothing is stored that a single-routine session did not already
+// store, only widened. Every start path routes through here, including a single-routine start
+// (a one-element list) and freestyle (an empty list → no entries, no rid).
+//
+// Imported only by sheets.jsx and views/workout/Workout.jsx; imports session-start.js (which pulls in
+// history.js + progression.js). Nothing in that chain imports this file, so there is no cycle.
+
+/**
+* Build a session's entries from an ordered list of routine ids.
+* - resolves + filters to still-existing routines, de-duplicates by id (first wins)
+* - concatenates each routine's entries in list order
+* - stamps `entry.rid` = that routine's id on every entry
+*
+* Returns `{ entries, routineIds, routines }` — `routineIds` / `routines` are the resolved,
+* de-duplicated list, so a caller stores exactly what was built.
+*/
+function buildCombinedEntries(st, routineIds) {
+	const seen = new Set();
+	const routines = [].concat(routineIds ?? []).filter((id) => id && !seen.has(id) && seen.add(id)).map((id) => (st.routines || []).find((r) => r.id === id)).filter(Boolean);
+	const entries = routines.flatMap((r) => (0,__vite_ssr_import_0__.buildSessionEntries)(st, r).map((e) => ({
+		...e,
+		rid: r.id
+	})));
+	return {
+		entries,
+		routineIds: routines.map((r) => r.id),
+		routines
+	};
+};
+/**
+* The session name for a combined workout, from routine names in merge order (ENG-12 rule):
+*   1–3 routines → join with " + "          → "Rehab + Core"
+*   4+ routines  → first two, then "+ N more" → "Rehab + Core + 2 more"
+* An empty list returns null — not a reachable state for a saved or active session.
+*/
+function deriveSessionName(names) {
+	if (!names.length) return null;
+	if (names.length <= 3) return names.join(" + ");
+	return `${names[0]} + ${names[1]} + ${names.length - 2} more`;
+}
+//# sourceMappingSource=vite-generated
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJtYXBwaW5ncyI6IkFBQUEsQ0FBQTs7QUFVQTs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7O0FBV08sU0FBUyxxQkFBcUIsSUFBSSxZQUFZO0NBQ25ELE1BQU0sT0FBTyxJQUFJLElBQUk7Q0FDckIsTUFBTSxXQUFXLENBQUMsQ0FBQyxDQUFDLE9BQU8sY0FBYyxDQUFDLENBQUMsQ0FBQyxDQUN6QyxRQUFPLE9BQU0sTUFBTSxDQUFDLEtBQUssSUFBSSxFQUFFLEtBQUssS0FBSyxJQUFJLEVBQUUsQ0FBQyxDQUFDLENBQ2pELEtBQUksUUFBTyxHQUFHLFlBQVksQ0FBQyxFQUFDLENBQUUsTUFBSyxNQUFLLEVBQUUsT0FBTyxFQUFFLENBQUMsQ0FBQyxDQUNyRCxPQUFPLE9BQU87Q0FDakIsTUFBTSxVQUFVLFNBQVMsU0FBUSxNQUMvQiw4Q0FBb0IsSUFBSSxDQUFDLENBQUMsQ0FBQyxLQUFJLE9BQU07RUFBRSxHQUFHO0VBQUcsS0FBSyxFQUFFO0NBQUcsRUFBRSxDQUMzRDtDQUNBLE9BQU87RUFBRTtFQUFTLFlBQVksU0FBUyxLQUFJLE1BQUssRUFBRSxFQUFFO0VBQUc7Q0FBUztBQUNsRTs7Ozs7OztBQVFPLFNBQVMsa0JBQWtCLE9BQU87Q0FDdkMsSUFBSSxDQUFDLE1BQU0sUUFBUSxPQUFPO0NBQzFCLElBQUksTUFBTSxVQUFVLEdBQUcsT0FBTyxNQUFNLEtBQUssS0FBSztDQUM5QyxPQUFPLEdBQUcsTUFBTSxHQUFHLEtBQUssTUFBTSxHQUFHLEtBQUssTUFBTSxTQUFTLEVBQUU7QUFDekQiLCJuYW1lcyI6W10sImlnbm9yZUxpc3QiOltdLCJzb3VyY2VzIjpbInNlc3Npb24tbWVyZ2UuanMiXSwic291cmNlc0NvbnRlbnQiOlsiLy8gQnVpbGRpbmcgb25lIHNlc3Npb24ncyBlbnRyaWVzIGZyb20gbW9yZSB0aGFuIG9uZSByb3V0aW5lICh0aGUgXCJjb21iaW5lIHJvdXRpbmVzXCIgZmVhdHVyZSkuXHJcbi8vXHJcbi8vIEEgY29tYmluZWQgc2Vzc2lvbiBpcyBqdXN0IHRoZSBjb25jYXRlbmF0aW9uIG9mIHRoZSBlbnRyaWVzIGVhY2ggcm91dGluZSB3b3VsZCBoYXZlIGJ1aWx0IG9uXHJcbi8vIGl0cyBvd24sIHdpdGggYGVudHJ5LnJpZGAgc3RhbXBlZCBzbyBhIHNhdmVkIHdvcmtvdXQgY2FuIGJlIHJlYWQgYmFjayBwZXIgcm91dGluZS4gVGhlcmUgaXNcclxuLy8gbm8gY29tcG9zaXRlLXJvdXRpbmUgb2JqZWN0OiBub3RoaW5nIGlzIHN0b3JlZCB0aGF0IGEgc2luZ2xlLXJvdXRpbmUgc2Vzc2lvbiBkaWQgbm90IGFscmVhZHlcclxuLy8gc3RvcmUsIG9ubHkgd2lkZW5lZC4gRXZlcnkgc3RhcnQgcGF0aCByb3V0ZXMgdGhyb3VnaCBoZXJlLCBpbmNsdWRpbmcgYSBzaW5nbGUtcm91dGluZSBzdGFydFxyXG4vLyAoYSBvbmUtZWxlbWVudCBsaXN0KSBhbmQgZnJlZXN0eWxlIChhbiBlbXB0eSBsaXN0IOKGkiBubyBlbnRyaWVzLCBubyByaWQpLlxyXG4vL1xyXG4vLyBJbXBvcnRlZCBvbmx5IGJ5IHNoZWV0cy5qc3ggYW5kIHZpZXdzL3dvcmtvdXQvV29ya291dC5qc3g7IGltcG9ydHMgc2Vzc2lvbi1zdGFydC5qcyAod2hpY2ggcHVsbHMgaW5cclxuLy8gaGlzdG9yeS5qcyArIHByb2dyZXNzaW9uLmpzKS4gTm90aGluZyBpbiB0aGF0IGNoYWluIGltcG9ydHMgdGhpcyBmaWxlLCBzbyB0aGVyZSBpcyBubyBjeWNsZS5cclxuaW1wb3J0IHsgYnVpbGRTZXNzaW9uRW50cmllcyB9IGZyb20gJy4vc2Vzc2lvbi1zdGFydC5qcydcclxuXHJcbi8qKlxyXG4gKiBCdWlsZCBhIHNlc3Npb24ncyBlbnRyaWVzIGZyb20gYW4gb3JkZXJlZCBsaXN0IG9mIHJvdXRpbmUgaWRzLlxyXG4gKiAtIHJlc29sdmVzICsgZmlsdGVycyB0byBzdGlsbC1leGlzdGluZyByb3V0aW5lcywgZGUtZHVwbGljYXRlcyBieSBpZCAoZmlyc3Qgd2lucylcclxuICogLSBjb25jYXRlbmF0ZXMgZWFjaCByb3V0aW5lJ3MgZW50cmllcyBpbiBsaXN0IG9yZGVyXHJcbiAqIC0gc3RhbXBzIGBlbnRyeS5yaWRgID0gdGhhdCByb3V0aW5lJ3MgaWQgb24gZXZlcnkgZW50cnlcclxuICpcclxuICogUmV0dXJucyBgeyBlbnRyaWVzLCByb3V0aW5lSWRzLCByb3V0aW5lcyB9YCDigJQgYHJvdXRpbmVJZHNgIC8gYHJvdXRpbmVzYCBhcmUgdGhlIHJlc29sdmVkLFxyXG4gKiBkZS1kdXBsaWNhdGVkIGxpc3QsIHNvIGEgY2FsbGVyIHN0b3JlcyBleGFjdGx5IHdoYXQgd2FzIGJ1aWx0LlxyXG4gKi9cclxuZXhwb3J0IGZ1bmN0aW9uIGJ1aWxkQ29tYmluZWRFbnRyaWVzKHN0LCByb3V0aW5lSWRzKSB7XHJcbiAgY29uc3Qgc2VlbiA9IG5ldyBTZXQoKVxyXG4gIGNvbnN0IHJvdXRpbmVzID0gW10uY29uY2F0KHJvdXRpbmVJZHMgPz8gW10pXHJcbiAgICAuZmlsdGVyKGlkID0+IGlkICYmICFzZWVuLmhhcyhpZCkgJiYgc2Vlbi5hZGQoaWQpKVxyXG4gICAgLm1hcChpZCA9PiAoc3Qucm91dGluZXMgfHwgW10pLmZpbmQociA9PiByLmlkID09PSBpZCkpXHJcbiAgICAuZmlsdGVyKEJvb2xlYW4pXHJcbiAgY29uc3QgZW50cmllcyA9IHJvdXRpbmVzLmZsYXRNYXAociA9PlxyXG4gICAgYnVpbGRTZXNzaW9uRW50cmllcyhzdCwgcikubWFwKGUgPT4gKHsgLi4uZSwgcmlkOiByLmlkIH0pKVxyXG4gIClcclxuICByZXR1cm4geyBlbnRyaWVzLCByb3V0aW5lSWRzOiByb3V0aW5lcy5tYXAociA9PiByLmlkKSwgcm91dGluZXMgfVxyXG59XHJcblxyXG4vKipcclxuICogVGhlIHNlc3Npb24gbmFtZSBmb3IgYSBjb21iaW5lZCB3b3Jrb3V0LCBmcm9tIHJvdXRpbmUgbmFtZXMgaW4gbWVyZ2Ugb3JkZXIgKEVORy0xMiBydWxlKTpcclxuICogICAx4oCTMyByb3V0aW5lcyDihpIgam9pbiB3aXRoIFwiICsgXCIgICAgICAgICAg4oaSIFwiUmVoYWIgKyBDb3JlXCJcclxuICogICA0KyByb3V0aW5lcyAg4oaSIGZpcnN0IHR3bywgdGhlbiBcIisgTiBtb3JlXCIg4oaSIFwiUmVoYWIgKyBDb3JlICsgMiBtb3JlXCJcclxuICogQW4gZW1wdHkgbGlzdCByZXR1cm5zIG51bGwg4oCUIG5vdCBhIHJlYWNoYWJsZSBzdGF0ZSBmb3IgYSBzYXZlZCBvciBhY3RpdmUgc2Vzc2lvbi5cclxuICovXHJcbmV4cG9ydCBmdW5jdGlvbiBkZXJpdmVTZXNzaW9uTmFtZShuYW1lcykge1xyXG4gIGlmICghbmFtZXMubGVuZ3RoKSByZXR1cm4gbnVsbFxyXG4gIGlmIChuYW1lcy5sZW5ndGggPD0gMykgcmV0dXJuIG5hbWVzLmpvaW4oJyArICcpXHJcbiAgcmV0dXJuIGAke25hbWVzWzBdfSArICR7bmFtZXNbMV19ICsgJHtuYW1lcy5sZW5ndGggLSAyfSBtb3JlYFxyXG59XHJcbiJdLCJmaWxlIjoiL3NyYy9kb21haW5zL3dvcmtvdXQvbGliL3Nlc3Npb24tbWVyZ2UuanMifQ==
+
+//# vitestCache=W3siZmlsZSI6IjEiLCJpZCI6IjEiLCJ1cmwiOiIyIiwiaW1wb3J0ZWRVcmxzIjoiMyIsIm1hcHBpbmdzIjpmYWxzZX0sIkQ6L2NvZGUvbmV3LXNwb3J0IDIvZnJvbnRlbmQvc3JjL2RvbWFpbnMvd29ya291dC9saWIvc2Vzc2lvbi1tZXJnZS5qcyIsIi9zcmMvZG9tYWlucy93b3Jrb3V0L2xpYi9zZXNzaW9uLW1lcmdlLmpzIixbXV0=

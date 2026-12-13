@@ -1,0 +1,33 @@
+__vite_ssr_exportName__("favIds", () => { try { return favIds } catch {} });
+__vite_ssr_exportName__("isFav", () => { try { return isFav } catch {} });
+__vite_ssr_exportName__("toggleFav", () => { try { return toggleFav } catch {} });
+__vite_ssr_exportName__("sortFavouritesFirst", () => { try { return sortFavouritesFirst } catch {} });
+// Favourite exercises (issue #6): a personal shortlist that floats to the top of the picker,
+// the Library and the muscle explorer so building a routine takes fewer scrolls.
+//
+// Stored as a flat id list in synced state (S.favEx) — catalogue or custom ids alike. It is
+// personal, so it stays out of shared plan bundles (lib/workout/plan-share.js) on purpose. Profiles
+// written before the field existed simply have no list, hence every reader tolerates undefined.
+const favIds = (S) => Array.isArray(S?.favEx) ? S.favEx : [];
+const isFav = (S, id) => favIds(S).includes(id);
+/** Flip one exercise in a state draft. Returns true when it is a favourite afterwards. */
+function toggleFav(s, id) {
+	const list = favIds(s);
+	const on = !list.includes(id);
+	s.favEx = on ? [...list, id] : list.filter((x) => x !== id);
+	return on;
+};
+/**
+* Favourites first, everything else after — both halves keep the order they came in, so a
+* list that is already sorted by name (or by usage) stays that way within each half.
+*/
+function sortFavouritesFirst(list, S) {
+	const fav = favIds(S);
+	if (!fav.length) return list;
+	const set = new Set(fav);
+	return [...list.filter((e) => set.has(e.id)), ...list.filter((e) => !set.has(e.id))];
+}
+//# sourceMappingSource=vite-generated
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJtYXBwaW5ncyI6IkFBQUEsQ0FBQTs7Ozs7Ozs7OztBQU9PLE1BQU0sVUFBUyxNQUFNLE1BQU0sUUFBUSxHQUFHLEtBQUssSUFBSSxFQUFFLFFBQVEsQ0FBQztBQUUxRCxNQUFNLFNBQVMsR0FBRyxPQUFPLE9BQU8sQ0FBQyxDQUFDLENBQUMsU0FBUyxFQUFFOztBQUc5QyxTQUFTLFVBQVUsR0FBRyxJQUFJO0NBQy9CLE1BQU0sT0FBTyxPQUFPLENBQUM7Q0FDckIsTUFBTSxLQUFLLENBQUMsS0FBSyxTQUFTLEVBQUU7Q0FDNUIsRUFBRSxRQUFRLEtBQUssQ0FBQyxHQUFHLE1BQU0sRUFBRSxJQUFJLEtBQUssUUFBTyxNQUFLLE1BQU0sRUFBRTtDQUN4RCxPQUFPO0FBQ1Q7Ozs7O0FBTU8sU0FBUyxvQkFBb0IsTUFBTSxHQUFHO0NBQzNDLE1BQU0sTUFBTSxPQUFPLENBQUM7Q0FDcEIsSUFBSSxDQUFDLElBQUksUUFBUSxPQUFPO0NBQ3hCLE1BQU0sTUFBTSxJQUFJLElBQUksR0FBRztDQUN2QixPQUFPLENBQUMsR0FBRyxLQUFLLFFBQU8sTUFBSyxJQUFJLElBQUksRUFBRSxFQUFFLENBQUMsR0FBRyxHQUFHLEtBQUssUUFBTyxNQUFLLENBQUMsSUFBSSxJQUFJLEVBQUUsRUFBRSxDQUFDLENBQUM7QUFDakYiLCJuYW1lcyI6W10sImlnbm9yZUxpc3QiOltdLCJzb3VyY2VzIjpbImZhdm91cml0ZXMuanMiXSwic291cmNlc0NvbnRlbnQiOlsiLy8gRmF2b3VyaXRlIGV4ZXJjaXNlcyAoaXNzdWUgIzYpOiBhIHBlcnNvbmFsIHNob3J0bGlzdCB0aGF0IGZsb2F0cyB0byB0aGUgdG9wIG9mIHRoZSBwaWNrZXIsXHJcbi8vIHRoZSBMaWJyYXJ5IGFuZCB0aGUgbXVzY2xlIGV4cGxvcmVyIHNvIGJ1aWxkaW5nIGEgcm91dGluZSB0YWtlcyBmZXdlciBzY3JvbGxzLlxyXG4vL1xyXG4vLyBTdG9yZWQgYXMgYSBmbGF0IGlkIGxpc3QgaW4gc3luY2VkIHN0YXRlIChTLmZhdkV4KSDigJQgY2F0YWxvZ3VlIG9yIGN1c3RvbSBpZHMgYWxpa2UuIEl0IGlzXHJcbi8vIHBlcnNvbmFsLCBzbyBpdCBzdGF5cyBvdXQgb2Ygc2hhcmVkIHBsYW4gYnVuZGxlcyAobGliL3dvcmtvdXQvcGxhbi1zaGFyZS5qcykgb24gcHVycG9zZS4gUHJvZmlsZXNcclxuLy8gd3JpdHRlbiBiZWZvcmUgdGhlIGZpZWxkIGV4aXN0ZWQgc2ltcGx5IGhhdmUgbm8gbGlzdCwgaGVuY2UgZXZlcnkgcmVhZGVyIHRvbGVyYXRlcyB1bmRlZmluZWQuXHJcblxyXG5leHBvcnQgY29uc3QgZmF2SWRzID0gUyA9PiAoQXJyYXkuaXNBcnJheShTPy5mYXZFeCkgPyBTLmZhdkV4IDogW10pXHJcblxyXG5leHBvcnQgY29uc3QgaXNGYXYgPSAoUywgaWQpID0+IGZhdklkcyhTKS5pbmNsdWRlcyhpZClcclxuXHJcbi8qKiBGbGlwIG9uZSBleGVyY2lzZSBpbiBhIHN0YXRlIGRyYWZ0LiBSZXR1cm5zIHRydWUgd2hlbiBpdCBpcyBhIGZhdm91cml0ZSBhZnRlcndhcmRzLiAqL1xyXG5leHBvcnQgZnVuY3Rpb24gdG9nZ2xlRmF2KHMsIGlkKSB7XHJcbiAgY29uc3QgbGlzdCA9IGZhdklkcyhzKVxyXG4gIGNvbnN0IG9uID0gIWxpc3QuaW5jbHVkZXMoaWQpXHJcbiAgcy5mYXZFeCA9IG9uID8gWy4uLmxpc3QsIGlkXSA6IGxpc3QuZmlsdGVyKHggPT4geCAhPT0gaWQpXHJcbiAgcmV0dXJuIG9uXHJcbn1cclxuXHJcbi8qKlxyXG4gKiBGYXZvdXJpdGVzIGZpcnN0LCBldmVyeXRoaW5nIGVsc2UgYWZ0ZXIg4oCUIGJvdGggaGFsdmVzIGtlZXAgdGhlIG9yZGVyIHRoZXkgY2FtZSBpbiwgc28gYVxyXG4gKiBsaXN0IHRoYXQgaXMgYWxyZWFkeSBzb3J0ZWQgYnkgbmFtZSAob3IgYnkgdXNhZ2UpIHN0YXlzIHRoYXQgd2F5IHdpdGhpbiBlYWNoIGhhbGYuXHJcbiAqL1xyXG5leHBvcnQgZnVuY3Rpb24gc29ydEZhdm91cml0ZXNGaXJzdChsaXN0LCBTKSB7XHJcbiAgY29uc3QgZmF2ID0gZmF2SWRzKFMpXHJcbiAgaWYgKCFmYXYubGVuZ3RoKSByZXR1cm4gbGlzdFxyXG4gIGNvbnN0IHNldCA9IG5ldyBTZXQoZmF2KVxyXG4gIHJldHVybiBbLi4ubGlzdC5maWx0ZXIoZSA9PiBzZXQuaGFzKGUuaWQpKSwgLi4ubGlzdC5maWx0ZXIoZSA9PiAhc2V0LmhhcyhlLmlkKSldXHJcbn1cclxuIl0sImZpbGUiOiIvc3JjL2RvbWFpbnMvZXhlcmNpc2VzL2xpYi9mYXZvdXJpdGVzLmpzIn0=
+
+//# vitestCache=W3siZmlsZSI6IjEiLCJpZCI6IjEiLCJ1cmwiOiIyIiwiaW1wb3J0ZWRVcmxzIjoiMyIsIm1hcHBpbmdzIjpmYWxzZX0sIkQ6L2NvZGUvbmV3LXNwb3J0IDIvZnJvbnRlbmQvc3JjL2RvbWFpbnMvZXhlcmNpc2VzL2xpYi9mYXZvdXJpdGVzLmpzIiwiL3NyYy9kb21haW5zL2V4ZXJjaXNlcy9saWIvZmF2b3VyaXRlcy5qcyIsW11d

@@ -1,0 +1,153 @@
+__vite_ssr_exportName__("default", () => { try { return __vite_ssr_export_default__ } catch {} });
+const __vite_ssr_import_0__ = await __vite_ssr_import__("/node_modules/react/index.js", {"importedNames":["forwardRef","useEffect","useImperativeHandle"]});
+const __vite_ssr_import_1__ = await __vite_ssr_import__("/src/shared/lib/i18n/i18n.js", {"importedNames":["t"]});
+const __vite_ssr_import_2__ = await __vite_ssr_import__("/src/shared/hooks/use-swipe-row.js", {"importedNames":["useSwipeRow"]});
+const __vite_ssr_import_3__ = await __vite_ssr_import__("/src/shared/ui/Icon.jsx", {"importedNames":["default"]});
+const __vite_ssr_import_4__ = await __vite_ssr_import__("/node_modules/react/jsx-dev-runtime.js", {"importedNames":["jsxDEV"]});
+
+
+
+
+var _jsxFileName = "D:/code/new-sport 2/frontend/src/shared/ui/SwipeRow.jsx";
+
+// A set row you can swipe (v1.3.11): toward the start of the line deletes, toward the end copies.
+// The gesture lives in lib/hooks/use-swipe-row.js; this draws it. Two panes sit behind the row, one per
+// side, each growing with the swipe and holding a real button. While the row is shut they are
+// zero wide (nothing shows through at the rounded corners, a lesson from QA 1.3.9,
+// when Plan's older swipe-to-delete drew a red hairline there), and while a pane is not the one showing it is inert, hidden from screen readers and out
+// of the tab order: a set row already has four to six tab stops, and the set-number menu is the
+// keyboard's and the screen reader's way to the same two actions.
+//
+// The row keeps an opaque background, so a done row's tint moves with it rather than letting the
+// panes show through. `data-swipe-ignore` keeps the Cards layout's own swipe (SwipeCards) off it:
+// on a set row a sideways swipe is about the set, everywhere else on the card it still turns it.
+//
+// Plan's lists use it too (v1.3.11): a row without `onCopy` is delete-only, with no copy pane at
+// all. `deleteLabel`/`copyLabel` and the icons name the action for the list it is in ("Remove"
+// in a routine, "Duplicate" on a routine), and `className`, `style` and any data attributes land
+// on the outer element, which is what a list's reorder measures and moves.
+const SwipeRow = (0,__vite_ssr_import_0__.forwardRef)(function SwipeRow({ children, canDelete = true, onDelete, onCopy, onBlocked, onStart, canSwipe, closeKey, flash, peek, deleteLabel, copyLabel, deleteIcon = "trash", copyIcon = "copy", className, ...rest }, ref) {
+	const canCopy = typeof onCopy === "function";
+	const sw = (0,__vite_ssr_import_2__.useSwipeRow)({
+		canDelete,
+		canCopy,
+		canSwipe,
+		onCommit: (kind) => kind === "delete" ? onDelete?.() : onCopy?.(),
+		onBlocked,
+		onStart,
+		closeKey
+	});
+	(0,__vite_ssr_import_0__.useImperativeHandle)(ref, () => ({ peek: sw.peek }), [sw.peek]);
+	// A peek asked for by the owner (the first-use hint), once per new value.
+	(0,__vite_ssr_import_0__.useEffect)(() => {
+		if (peek) sw.peek();
+	}, [peek, sw.peek]);
+	// A copy or an undo lands with a short accent flash on the row it brought (`flash` changes).
+	(0,__vite_ssr_import_0__.useEffect)(() => {
+		const el = sw.outerRef.current;
+		if (!flash || !el) return;
+		el.classList.remove("flash");
+		void el.offsetWidth;
+		el.classList.add("flash");
+		const tm = setTimeout(() => el.classList.remove("flash"), 600);
+		return () => clearTimeout(tm);
+	}, [flash, sw.outerRef]);
+	const shut = (side) => sw.openSide !== side;
+	return /* @__PURE__ */ (0,__vite_ssr_import_4__.jsxDEV)("div", {
+		...rest,
+		ref: sw.outerRef,
+		className: "swrow" + (className ? " " + className : ""),
+		"data-swipe-ignore": "",
+		...sw.handlers,
+		children: [
+			canCopy && /* @__PURE__ */ (0,__vite_ssr_import_4__.jsxDEV)("div", {
+				ref: sw.cpRef,
+				className: "swpane cp",
+				"aria-hidden": shut("copy") || undefined,
+				inert: shut("copy") ? true : undefined,
+				children: /* @__PURE__ */ (0,__vite_ssr_import_4__.jsxDEV)("button", {
+					type: "button",
+					tabIndex: shut("copy") ? -1 : 0,
+					onClick: sw.pressCopy,
+					children: /* @__PURE__ */ (0,__vite_ssr_import_4__.jsxDEV)("span", {
+						className: "lab",
+						children: [/* @__PURE__ */ (0,__vite_ssr_import_4__.jsxDEV)((0,__vite_ssr_import_3__.default), { name: copyIcon }, void 0, false, {
+							fileName: _jsxFileName,
+							lineNumber: 48,
+							columnNumber: 31
+						}, this), /* @__PURE__ */ (0,__vite_ssr_import_4__.jsxDEV)("b", { children: copyLabel ?? (0,__vite_ssr_import_1__.t)("Copy set") }, void 0, false, {
+							fileName: _jsxFileName,
+							lineNumber: 48,
+							columnNumber: 55
+						}, this)]
+					}, void 0, true, {
+						fileName: _jsxFileName,
+						lineNumber: 48,
+						columnNumber: 9
+					}, this)
+				}, void 0, false, {
+					fileName: _jsxFileName,
+					lineNumber: 46,
+					columnNumber: 7
+				}, this)
+			}, void 0, false, {
+				fileName: _jsxFileName,
+				lineNumber: 45,
+				columnNumber: 17
+			}, this),
+			/* @__PURE__ */ (0,__vite_ssr_import_4__.jsxDEV)("div", {
+				ref: sw.delRef,
+				className: "swpane del" + (canDelete ? "" : " dis"),
+				"aria-hidden": shut("delete") || undefined,
+				inert: shut("delete") ? true : undefined,
+				children: /* @__PURE__ */ (0,__vite_ssr_import_4__.jsxDEV)("button", {
+					type: "button",
+					tabIndex: shut("delete") ? -1 : 0,
+					onClick: sw.pressDelete,
+					children: /* @__PURE__ */ (0,__vite_ssr_import_4__.jsxDEV)("span", {
+						className: "lab",
+						children: [/* @__PURE__ */ (0,__vite_ssr_import_4__.jsxDEV)((0,__vite_ssr_import_3__.default), { name: deleteIcon }, void 0, false, {
+							fileName: _jsxFileName,
+							lineNumber: 53,
+							columnNumber: 31
+						}, this), /* @__PURE__ */ (0,__vite_ssr_import_4__.jsxDEV)("b", { children: deleteLabel ?? (0,__vite_ssr_import_1__.t)("Delete") }, void 0, false, {
+							fileName: _jsxFileName,
+							lineNumber: 53,
+							columnNumber: 57
+						}, this)]
+					}, void 0, true, {
+						fileName: _jsxFileName,
+						lineNumber: 53,
+						columnNumber: 9
+					}, this)
+				}, void 0, false, {
+					fileName: _jsxFileName,
+					lineNumber: 52,
+					columnNumber: 7
+				}, this)
+			}, void 0, false, {
+				fileName: _jsxFileName,
+				lineNumber: 51,
+				columnNumber: 5
+			}, this),
+			/* @__PURE__ */ (0,__vite_ssr_import_4__.jsxDEV)("div", {
+				ref: sw.frontRef,
+				className: "swfront",
+				children
+			}, void 0, false, {
+				fileName: _jsxFileName,
+				lineNumber: 56,
+				columnNumber: 5
+			}, this)
+		]
+	}, void 0, true, {
+		fileName: _jsxFileName,
+		lineNumber: 44,
+		columnNumber: 10
+	}, this);
+});
+const __vite_ssr_export_default__ = SwipeRow;
+//# sourceMappingSource=vite-generated
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJtYXBwaW5ncyI6IkFBQUEsQ0FBQTtBQUFBO0FBQ0E7QUFDQTtBQUNBOzs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7QUFrQkEsTUFBTSxXQUFXLHFDQUFXLFNBQVMsU0FBUyxFQUM1QyxVQUFVLFlBQVksTUFBTSxVQUFVLFFBQVEsV0FBVyxTQUFTLFVBQVUsVUFBVSxPQUFPLE1BQzdGLGFBQWEsV0FBVyxhQUFhLFNBQVMsV0FBVyxRQUFRLFdBQVcsR0FBRyxRQUM5RSxLQUFLO0NBQ04sTUFBTSxVQUFVLE9BQU8sV0FBVztDQUNsQyxNQUFNLEtBQUssc0NBQVk7RUFDckI7RUFBVztFQUFTO0VBQ3BCLFdBQVUsU0FBUyxTQUFTLFdBQVcsV0FBVyxJQUFJLFNBQVM7RUFDL0Q7RUFBVztFQUFTO0NBQ3RCLENBQUM7Q0FDRCw4Q0FBb0IsWUFBWSxFQUFFLE1BQU0sR0FBRyxLQUFLLElBQUksQ0FBQyxHQUFHLElBQUksQ0FBQzs7Q0FFN0QsMENBQWdCO0VBQUUsSUFBSSxNQUFNLEdBQUcsS0FBSztDQUFFLEdBQUcsQ0FBQyxNQUFNLEdBQUcsSUFBSSxDQUFDOztDQUV4RCwwQ0FBZ0I7RUFDZCxNQUFNLEtBQUssR0FBRyxTQUFTO0VBQ3ZCLElBQUksQ0FBQyxTQUFTLENBQUMsSUFBSTtFQUNuQixHQUFHLFVBQVUsT0FBTyxPQUFPO0VBQUcsS0FBSyxHQUFHO0VBQWEsR0FBRyxVQUFVLElBQUksT0FBTztFQUMzRSxNQUFNLEtBQUssaUJBQWlCLEdBQUcsVUFBVSxPQUFPLE9BQU8sR0FBRyxHQUFHO0VBQzdELGFBQWEsYUFBYSxFQUFFO0NBQzlCLEdBQUcsQ0FBQyxPQUFPLEdBQUcsUUFBUSxDQUFDO0NBQ3ZCLE1BQU0sUUFBTyxTQUFRLEdBQUcsYUFBYTtDQUNyQyxPQUFPLGlEQUFDLE9BQUQ7RUFBSyxHQUFJO0VBQU0sS0FBSyxHQUFHO0VBQVUsV0FBVyxXQUFXLFlBQVksTUFBTSxZQUFZO0VBQUsscUJBQWtCO0VBQUcsR0FBSSxHQUFHO1lBQXRIO0dBQ0osV0FBVyxpREFBQyxPQUFEO0lBQUssS0FBSyxHQUFHO0lBQU8sV0FBVTtJQUFZLGVBQWEsS0FBSyxNQUFNLEtBQUs7SUFBVyxPQUFPLEtBQUssTUFBTSxJQUFJLE9BQU87Y0FDekgsaURBQUMsVUFBRDtLQUFRLE1BQUs7S0FBUyxVQUFVLEtBQUssTUFBTSxJQUFJLENBQUMsSUFBSTtLQUFHLFNBQVMsR0FBRztlQUVqRSxpREFBQyxRQUFEO01BQU0sV0FBVTtnQkFBaEIsQ0FBc0Isb0RBQUMsZ0NBQUQsRUFBTSxNQUFNLFNBQVc7Ozs7Z0JBQUMsaURBQUMsS0FBRCxZQUFJLGFBQWEsNEJBQUUsVUFBVSxFQUFLOzs7O2NBQU87Ozs7OztJQUNqRjs7Ozs7R0FDTDs7Ozs7R0FDTCxpREFBQyxPQUFEO0lBQUssS0FBSyxHQUFHO0lBQVEsV0FBVyxnQkFBZ0IsWUFBWSxLQUFLO0lBQVMsZUFBYSxLQUFLLFFBQVEsS0FBSztJQUFXLE9BQU8sS0FBSyxRQUFRLElBQUksT0FBTztjQUNqSixpREFBQyxVQUFEO0tBQVEsTUFBSztLQUFTLFVBQVUsS0FBSyxRQUFRLElBQUksQ0FBQyxJQUFJO0tBQUcsU0FBUyxHQUFHO2VBQ25FLGlEQUFDLFFBQUQ7TUFBTSxXQUFVO2dCQUFoQixDQUFzQixvREFBQyxnQ0FBRCxFQUFNLE1BQU0sV0FBYTs7OztnQkFBQyxpREFBQyxLQUFELFlBQUksZUFBZSw0QkFBRSxRQUFRLEVBQUs7Ozs7Y0FBTzs7Ozs7O0lBQ25GOzs7OztHQUNMOzs7OztHQUNMLGlEQUFDLE9BQUQ7SUFBSyxLQUFLLEdBQUc7SUFBVSxXQUFVO0lBQVc7R0FBYzs7Ozs7RUFDdkQ7Ozs7OztBQUNQLENBQUM7QUFDRCxvQ0FBZSIsIm5hbWVzIjpbXSwiaWdub3JlTGlzdCI6W10sInNvdXJjZXMiOlsiU3dpcGVSb3cuanN4Il0sInNvdXJjZXNDb250ZW50IjpbImltcG9ydCB7IGZvcndhcmRSZWYsIHVzZUVmZmVjdCwgdXNlSW1wZXJhdGl2ZUhhbmRsZSB9IGZyb20gJ3JlYWN0J1xyXG5pbXBvcnQgeyB0IH0gZnJvbSAnLi4vbGliL2kxOG4vaTE4bi5qcydcclxuaW1wb3J0IHsgdXNlU3dpcGVSb3cgfSBmcm9tICcuLi9ob29rcy91c2Utc3dpcGUtcm93LmpzJ1xyXG5pbXBvcnQgSWNvbiBmcm9tICcuL0ljb24uanN4J1xyXG5cclxuLy8gQSBzZXQgcm93IHlvdSBjYW4gc3dpcGUgKHYxLjMuMTEpOiB0b3dhcmQgdGhlIHN0YXJ0IG9mIHRoZSBsaW5lIGRlbGV0ZXMsIHRvd2FyZCB0aGUgZW5kIGNvcGllcy5cclxuLy8gVGhlIGdlc3R1cmUgbGl2ZXMgaW4gbGliL2hvb2tzL3VzZS1zd2lwZS1yb3cuanM7IHRoaXMgZHJhd3MgaXQuIFR3byBwYW5lcyBzaXQgYmVoaW5kIHRoZSByb3csIG9uZSBwZXJcclxuLy8gc2lkZSwgZWFjaCBncm93aW5nIHdpdGggdGhlIHN3aXBlIGFuZCBob2xkaW5nIGEgcmVhbCBidXR0b24uIFdoaWxlIHRoZSByb3cgaXMgc2h1dCB0aGV5IGFyZVxyXG4vLyB6ZXJvIHdpZGUgKG5vdGhpbmcgc2hvd3MgdGhyb3VnaCBhdCB0aGUgcm91bmRlZCBjb3JuZXJzLCBhIGxlc3NvbiBmcm9tIFFBIDEuMy45LFxyXG4vLyB3aGVuIFBsYW4ncyBvbGRlciBzd2lwZS10by1kZWxldGUgZHJldyBhIHJlZCBoYWlybGluZSB0aGVyZSksIGFuZCB3aGlsZSBhIHBhbmUgaXMgbm90IHRoZSBvbmUgc2hvd2luZyBpdCBpcyBpbmVydCwgaGlkZGVuIGZyb20gc2NyZWVuIHJlYWRlcnMgYW5kIG91dFxyXG4vLyBvZiB0aGUgdGFiIG9yZGVyOiBhIHNldCByb3cgYWxyZWFkeSBoYXMgZm91ciB0byBzaXggdGFiIHN0b3BzLCBhbmQgdGhlIHNldC1udW1iZXIgbWVudSBpcyB0aGVcclxuLy8ga2V5Ym9hcmQncyBhbmQgdGhlIHNjcmVlbiByZWFkZXIncyB3YXkgdG8gdGhlIHNhbWUgdHdvIGFjdGlvbnMuXHJcbi8vXHJcbi8vIFRoZSByb3cga2VlcHMgYW4gb3BhcXVlIGJhY2tncm91bmQsIHNvIGEgZG9uZSByb3cncyB0aW50IG1vdmVzIHdpdGggaXQgcmF0aGVyIHRoYW4gbGV0dGluZyB0aGVcclxuLy8gcGFuZXMgc2hvdyB0aHJvdWdoLiBgZGF0YS1zd2lwZS1pZ25vcmVgIGtlZXBzIHRoZSBDYXJkcyBsYXlvdXQncyBvd24gc3dpcGUgKFN3aXBlQ2FyZHMpIG9mZiBpdDpcclxuLy8gb24gYSBzZXQgcm93IGEgc2lkZXdheXMgc3dpcGUgaXMgYWJvdXQgdGhlIHNldCwgZXZlcnl3aGVyZSBlbHNlIG9uIHRoZSBjYXJkIGl0IHN0aWxsIHR1cm5zIGl0LlxyXG4vL1xyXG4vLyBQbGFuJ3MgbGlzdHMgdXNlIGl0IHRvbyAodjEuMy4xMSk6IGEgcm93IHdpdGhvdXQgYG9uQ29weWAgaXMgZGVsZXRlLW9ubHksIHdpdGggbm8gY29weSBwYW5lIGF0XHJcbi8vIGFsbC4gYGRlbGV0ZUxhYmVsYC9gY29weUxhYmVsYCBhbmQgdGhlIGljb25zIG5hbWUgdGhlIGFjdGlvbiBmb3IgdGhlIGxpc3QgaXQgaXMgaW4gKFwiUmVtb3ZlXCJcclxuLy8gaW4gYSByb3V0aW5lLCBcIkR1cGxpY2F0ZVwiIG9uIGEgcm91dGluZSksIGFuZCBgY2xhc3NOYW1lYCwgYHN0eWxlYCBhbmQgYW55IGRhdGEgYXR0cmlidXRlcyBsYW5kXHJcbi8vIG9uIHRoZSBvdXRlciBlbGVtZW50LCB3aGljaCBpcyB3aGF0IGEgbGlzdCdzIHJlb3JkZXIgbWVhc3VyZXMgYW5kIG1vdmVzLlxyXG5jb25zdCBTd2lwZVJvdyA9IGZvcndhcmRSZWYoZnVuY3Rpb24gU3dpcGVSb3coe1xyXG4gIGNoaWxkcmVuLCBjYW5EZWxldGUgPSB0cnVlLCBvbkRlbGV0ZSwgb25Db3B5LCBvbkJsb2NrZWQsIG9uU3RhcnQsIGNhblN3aXBlLCBjbG9zZUtleSwgZmxhc2gsIHBlZWssXHJcbiAgZGVsZXRlTGFiZWwsIGNvcHlMYWJlbCwgZGVsZXRlSWNvbiA9ICd0cmFzaCcsIGNvcHlJY29uID0gJ2NvcHknLCBjbGFzc05hbWUsIC4uLnJlc3RcclxufSwgcmVmKSB7XHJcbiAgY29uc3QgY2FuQ29weSA9IHR5cGVvZiBvbkNvcHkgPT09ICdmdW5jdGlvbidcclxuICBjb25zdCBzdyA9IHVzZVN3aXBlUm93KHtcclxuICAgIGNhbkRlbGV0ZSwgY2FuQ29weSwgY2FuU3dpcGUsXHJcbiAgICBvbkNvbW1pdDoga2luZCA9PiAoa2luZCA9PT0gJ2RlbGV0ZScgPyBvbkRlbGV0ZT8uKCkgOiBvbkNvcHk/LigpKSxcclxuICAgIG9uQmxvY2tlZCwgb25TdGFydCwgY2xvc2VLZXksXHJcbiAgfSlcclxuICB1c2VJbXBlcmF0aXZlSGFuZGxlKHJlZiwgKCkgPT4gKHsgcGVlazogc3cucGVlayB9KSwgW3N3LnBlZWtdKVxyXG4gIC8vIEEgcGVlayBhc2tlZCBmb3IgYnkgdGhlIG93bmVyICh0aGUgZmlyc3QtdXNlIGhpbnQpLCBvbmNlIHBlciBuZXcgdmFsdWUuXHJcbiAgdXNlRWZmZWN0KCgpID0+IHsgaWYgKHBlZWspIHN3LnBlZWsoKSB9LCBbcGVlaywgc3cucGVla10pXHJcbiAgLy8gQSBjb3B5IG9yIGFuIHVuZG8gbGFuZHMgd2l0aCBhIHNob3J0IGFjY2VudCBmbGFzaCBvbiB0aGUgcm93IGl0IGJyb3VnaHQgKGBmbGFzaGAgY2hhbmdlcykuXHJcbiAgdXNlRWZmZWN0KCgpID0+IHtcclxuICAgIGNvbnN0IGVsID0gc3cub3V0ZXJSZWYuY3VycmVudFxyXG4gICAgaWYgKCFmbGFzaCB8fCAhZWwpIHJldHVyblxyXG4gICAgZWwuY2xhc3NMaXN0LnJlbW92ZSgnZmxhc2gnKTsgdm9pZCBlbC5vZmZzZXRXaWR0aDsgZWwuY2xhc3NMaXN0LmFkZCgnZmxhc2gnKVxyXG4gICAgY29uc3QgdG0gPSBzZXRUaW1lb3V0KCgpID0+IGVsLmNsYXNzTGlzdC5yZW1vdmUoJ2ZsYXNoJyksIDYwMClcclxuICAgIHJldHVybiAoKSA9PiBjbGVhclRpbWVvdXQodG0pXHJcbiAgfSwgW2ZsYXNoLCBzdy5vdXRlclJlZl0pXHJcbiAgY29uc3Qgc2h1dCA9IHNpZGUgPT4gc3cub3BlblNpZGUgIT09IHNpZGVcclxuICByZXR1cm4gPGRpdiB7Li4ucmVzdH0gcmVmPXtzdy5vdXRlclJlZn0gY2xhc3NOYW1lPXsnc3dyb3cnICsgKGNsYXNzTmFtZSA/ICcgJyArIGNsYXNzTmFtZSA6ICcnKX0gZGF0YS1zd2lwZS1pZ25vcmU9XCJcIiB7Li4uc3cuaGFuZGxlcnN9PlxyXG4gICAge2NhbkNvcHkgJiYgPGRpdiByZWY9e3N3LmNwUmVmfSBjbGFzc05hbWU9XCJzd3BhbmUgY3BcIiBhcmlhLWhpZGRlbj17c2h1dCgnY29weScpIHx8IHVuZGVmaW5lZH0gaW5lcnQ9e3NodXQoJ2NvcHknKSA/IHRydWUgOiB1bmRlZmluZWR9PlxyXG4gICAgICA8YnV0dG9uIHR5cGU9XCJidXR0b25cIiB0YWJJbmRleD17c2h1dCgnY29weScpID8gLTEgOiAwfSBvbkNsaWNrPXtzdy5wcmVzc0NvcHl9PlxyXG4gICAgICAgIHsvKiAnQ29weSBzZXQnLCBub3QgJ0NvcHknOiB0aGF0IGtleSBpcyB0aGUgbm91biBhIGNvcGllZCByb3V0aW5lIGlzIG5hbWVkIHdpdGggKFwiS29waWVcIikuICovfVxyXG4gICAgICAgIDxzcGFuIGNsYXNzTmFtZT1cImxhYlwiPjxJY29uIG5hbWU9e2NvcHlJY29ufSAvPjxiPntjb3B5TGFiZWwgPz8gdCgnQ29weSBzZXQnKX08L2I+PC9zcGFuPlxyXG4gICAgICA8L2J1dHRvbj5cclxuICAgIDwvZGl2Pn1cclxuICAgIDxkaXYgcmVmPXtzdy5kZWxSZWZ9IGNsYXNzTmFtZT17J3N3cGFuZSBkZWwnICsgKGNhbkRlbGV0ZSA/ICcnIDogJyBkaXMnKX0gYXJpYS1oaWRkZW49e3NodXQoJ2RlbGV0ZScpIHx8IHVuZGVmaW5lZH0gaW5lcnQ9e3NodXQoJ2RlbGV0ZScpID8gdHJ1ZSA6IHVuZGVmaW5lZH0+XHJcbiAgICAgIDxidXR0b24gdHlwZT1cImJ1dHRvblwiIHRhYkluZGV4PXtzaHV0KCdkZWxldGUnKSA/IC0xIDogMH0gb25DbGljaz17c3cucHJlc3NEZWxldGV9PlxyXG4gICAgICAgIDxzcGFuIGNsYXNzTmFtZT1cImxhYlwiPjxJY29uIG5hbWU9e2RlbGV0ZUljb259IC8+PGI+e2RlbGV0ZUxhYmVsID8/IHQoJ0RlbGV0ZScpfTwvYj48L3NwYW4+XHJcbiAgICAgIDwvYnV0dG9uPlxyXG4gICAgPC9kaXY+XHJcbiAgICA8ZGl2IHJlZj17c3cuZnJvbnRSZWZ9IGNsYXNzTmFtZT1cInN3ZnJvbnRcIj57Y2hpbGRyZW59PC9kaXY+XHJcbiAgPC9kaXY+XHJcbn0pXHJcbmV4cG9ydCBkZWZhdWx0IFN3aXBlUm93XHJcbiJdLCJmaWxlIjoiL3NyYy9zaGFyZWQvdWkvU3dpcGVSb3cuanN4In0=
+
+//# vitestCache=W3siZmlsZSI6IjEiLCJpZCI6IjEiLCJ1cmwiOiIyIiwiaW1wb3J0ZWRVcmxzIjoiMyIsIm1hcHBpbmdzIjpmYWxzZX0sIkQ6L2NvZGUvbmV3LXNwb3J0IDIvZnJvbnRlbmQvc3JjL3NoYXJlZC91aS9Td2lwZVJvdy5qc3giLCIvc3JjL3NoYXJlZC91aS9Td2lwZVJvdy5qc3giLFtdXQ==

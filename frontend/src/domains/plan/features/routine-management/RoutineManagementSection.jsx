@@ -13,7 +13,7 @@ import { MUSCLE_NAME, muscleGroupsOf, inMuscleOrder } from '../../../exercises/l
 import { EXIDX } from '../../../exercises/lib/exercises.js'
 import { weekOrder, weekStartOf, SATURDAY, DAYS } from '@shared/lib/i18n/format.js'
 import { starterPlanSheet, menuSheet } from '@app/sheets.jsx'
-import { RoutineBankSheet } from '../../../today/index.js'
+import { RoutineBankSheet, FirstPlanButton } from '../../../today/index.js'
 import TextToRoutineSheet from '../../components/text-parser/TextToRoutineSheet.jsx'
 import Icon from '@shared/ui/Icon.jsx'
 import SwipeRow from '@shared/ui/SwipeRow.jsx'
@@ -234,8 +234,8 @@ export default function RoutineManagementSection({ S, update, nav }) {
       {/* Empty State */}
       {routines.length === 0 && (
         <div className="flex flex-col items-center justify-center p-8 rounded-3xl bg-[var(--surface)] border border-[var(--sep)] text-center gap-3">
-          <div className="w-14 h-14 rounded-2xl bg-blue-500/10 text-blue-500 flex items-center justify-center text-2xl">
-            <Icon name="clipboard" />
+          <div className="w-14 h-14 rounded-2xl bg-[var(--surface-2)] text-[var(--label-1)] flex items-center justify-center">
+            <Icon name="dumbbell" size={24} />
           </div>
           <div className="text-base font-extrabold text-[var(--label-1)]">
             {isFa ? 'هنوز روتینی ایجاد نشده است' : t('No routines yet.')}
@@ -245,31 +245,13 @@ export default function RoutineManagementSection({ S, update, nav }) {
               ? 'یک روتین جدید بسازید یا برنامه پیشنهادی استاندارد را برای شروع بارگذاری کنید.'
               : t('Make one, or grab the starter plan to get going.')}
           </div>
-          <div className="flex items-center gap-2 flex-wrap justify-center mt-2">
-            <button
-              type="button"
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-black text-white bg-purple-600 hover:bg-purple-700 active:scale-95 transition-all cursor-pointer border-0 shadow-sm"
-              onClick={() => useUI.getState().openSheet(close => <TextToRoutineSheet close={close} />)}
-            >
-              <Icon name="sparkles" />
-              <span>{isFa ? 'ساخت هوشمند با متن (AI)' : 'Build with Text (AI)'}</span>
+          <div className="mt-2 flex w-full max-w-sm flex-col gap-2">
+            <FirstPlanButton className="min-h-12 w-full rounded-xl bg-black px-4 font-bold text-white dark:bg-white dark:text-black" />
+            <button type="button" onClick={addRoutine} className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl border border-[var(--sep)] bg-[var(--surface-2)] px-4 text-sm font-bold text-[var(--label-1)]">
+              <Icon name="plus" size={18} />
+              <span>{isFa ? 'ساخت دستی' : 'Create manually'}</span>
             </button>
-            <button
-              type="button"
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold text-white bg-[var(--primary-action)] hover:opacity-90 active:scale-95 transition-all cursor-pointer border-0 shadow-sm"
-              onClick={() => useUI.getState().openSheet(close => <RoutineBankSheet close={close} />)}
-            >
-              <Icon name="dumbbell" />
-              <span>{isFa ? 'کاوش در بانک برنامه‌ها (۱۰ برنامه)' : 'Explore Routine Bank'}</span>
-            </button>
-            <button
-              type="button"
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold text-[var(--label)] bg-[var(--surface-2)] hover:bg-[var(--surface-3)] active:scale-95 transition-all cursor-pointer border border-black/8 dark:border-white/8"
-              onClick={starterPlanSheet}
-            >
-              <Icon name="clipboard" />
-              <span>{isFa ? 'برنامه ۳ روزه سریع' : t('Load starter plan')}</span>
-            </button>
+
           </div>
         </div>
       )}

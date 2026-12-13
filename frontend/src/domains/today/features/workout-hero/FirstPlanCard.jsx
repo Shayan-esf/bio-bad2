@@ -63,7 +63,7 @@ function PlanDialog({ children, isFa, onClose, questions }) {
   </dialog>, document.body)
 }
 
-export default function FirstPlanCard() {
+export function FirstPlanButton({ className = "mt-4 min-h-12 w-full rounded-xl bg-black px-4 font-bold text-white dark:bg-white dark:text-black" }) {
   const isFa = baseLang(getLang()) === 'fa'
   const S = useStore(s => s.S)
   const user = useStore(s => s.user)
@@ -79,13 +79,20 @@ export default function FirstPlanCard() {
       close()
     }
   }
-  return <section className="card blue p-5" data-tone="blue" dir={isFa ? 'rtl' : 'ltr'}>
-    <CardHeader title={isFa ? 'اولین برنامه‌ات را بساز' : 'Build your first plan'} icon="dumbbell" tone="blue" showOpen={false} />
-    <p className="mt-2 text-sm text-[var(--label-2)]">{isFa ? 'برنامه‌ای متناسب با شرایط و هدف خودت دریافت کن.' : 'Get a plan tailored to your goals.'}</p>
-    <button type="button" className="mt-4 min-h-12 w-full rounded-xl bg-black px-4 font-bold text-white dark:bg-white dark:text-black" onClick={() => setView('questions')}>{isFa ? 'شروع ساخت برنامه' : 'Create my plan'}</button>
+  return <>
+    <button type="button" className={className} onClick={() => setView('questions')}>{isFa ? 'شروع ساخت برنامه' : 'Create my plan'}</button>
     {view && <PlanDialog isFa={isFa} onClose={close} questions={view === 'questions'}>
         <div className="mx-auto mb-4 h-1 w-10 shrink-0 rounded-full bg-[var(--label-3)]" />
         <PlanQuestions profile={profile} onCreate={create} />
     </PlanDialog>}
+  </>
+}
+
+export default function FirstPlanCard() {
+  const isFa = baseLang(getLang()) === 'fa'
+  return <section className="card blue p-5" data-tone="blue" dir={isFa ? 'rtl' : 'ltr'}>
+    <CardHeader title={isFa ? 'اولین برنامه‌ات را بساز' : 'Build your first plan'} icon="dumbbell" tone="blue" showOpen={false} />
+    <p className="mt-2 text-sm text-[var(--label-2)]">{isFa ? 'برنامه‌ای متناسب با شرایط و هدف خودت دریافت کن.' : 'Get a plan tailored to your goals.'}</p>
+    <FirstPlanButton />
   </section>
 }

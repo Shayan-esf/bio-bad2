@@ -1,0 +1,32 @@
+__vite_ssr_exportName__("copyText", () => { try { return copyText } catch {} });
+// Copies text to the clipboard and says whether it did. The Clipboard API is there in every
+// secure context — https, localhost, the native shells' own origins — but a self-hosted server
+// reached over plain http on the LAN is not one, and there the old selection copy still works.
+async function copyText(text) {
+	try {
+		if (navigator.clipboard?.writeText) {
+			await navigator.clipboard.writeText(text);
+			return true;
+		}
+	} catch {};
+	try {
+		const area = document.createElement("textarea");
+		area.value = text;
+		area.setAttribute("readonly", "");
+		area.style.position = "fixed";
+		area.style.opacity = "0";
+		document.body.appendChild(area);
+		area.select();
+		// iOS selects nothing on select() alone.
+		area.setSelectionRange(0, text.length);
+		const ok = document.execCommand("copy");
+		area.remove();
+		return !!ok;
+	} catch {
+		return false;
+	}
+}
+//# sourceMappingSource=vite-generated
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJtYXBwaW5ncyI6IkFBQUEsQ0FBQTs7OztBQUdPLGVBQWUsU0FBUyxNQUFNO0NBQ25DLElBQUk7RUFDRixJQUFJLFVBQVUsV0FBVyxXQUFXO0dBQ2xDLE1BQU0sVUFBVSxVQUFVLFVBQVUsSUFBSTtHQUN4QyxPQUFPO0VBQ1Q7Q0FDRixRQUFRLENBQXFGO0NBQzdGLElBQUk7RUFDRixNQUFNLE9BQU8sU0FBUyxjQUFjLFVBQVU7RUFDOUMsS0FBSyxRQUFRO0VBQ2IsS0FBSyxhQUFhLFlBQVksRUFBRTtFQUNoQyxLQUFLLE1BQU0sV0FBVztFQUN0QixLQUFLLE1BQU0sVUFBVTtFQUNyQixTQUFTLEtBQUssWUFBWSxJQUFJO0VBQzlCLEtBQUssT0FBTzs7RUFFWixLQUFLLGtCQUFrQixHQUFHLEtBQUssTUFBTTtFQUNyQyxNQUFNLEtBQUssU0FBUyxZQUFZLE1BQU07RUFDdEMsS0FBSyxPQUFPO0VBQ1osT0FBTyxDQUFDLENBQUM7Q0FDWCxRQUFRO0VBQ04sT0FBTztDQUNUO0FBQ0YiLCJuYW1lcyI6W10sImlnbm9yZUxpc3QiOltdLCJzb3VyY2VzIjpbImNsaXBib2FyZC5qcyJdLCJzb3VyY2VzQ29udGVudCI6WyIvLyBDb3BpZXMgdGV4dCB0byB0aGUgY2xpcGJvYXJkIGFuZCBzYXlzIHdoZXRoZXIgaXQgZGlkLiBUaGUgQ2xpcGJvYXJkIEFQSSBpcyB0aGVyZSBpbiBldmVyeVxyXG4vLyBzZWN1cmUgY29udGV4dCDigJQgaHR0cHMsIGxvY2FsaG9zdCwgdGhlIG5hdGl2ZSBzaGVsbHMnIG93biBvcmlnaW5zIOKAlCBidXQgYSBzZWxmLWhvc3RlZCBzZXJ2ZXJcclxuLy8gcmVhY2hlZCBvdmVyIHBsYWluIGh0dHAgb24gdGhlIExBTiBpcyBub3Qgb25lLCBhbmQgdGhlcmUgdGhlIG9sZCBzZWxlY3Rpb24gY29weSBzdGlsbCB3b3Jrcy5cclxuZXhwb3J0IGFzeW5jIGZ1bmN0aW9uIGNvcHlUZXh0KHRleHQpIHtcclxuICB0cnkge1xyXG4gICAgaWYgKG5hdmlnYXRvci5jbGlwYm9hcmQ/LndyaXRlVGV4dCkge1xyXG4gICAgICBhd2FpdCBuYXZpZ2F0b3IuY2xpcGJvYXJkLndyaXRlVGV4dCh0ZXh0KVxyXG4gICAgICByZXR1cm4gdHJ1ZVxyXG4gICAgfVxyXG4gIH0gY2F0Y2ggeyAvKiByZWZ1c2VkIChubyBwZXJtaXNzaW9uLCBwYWdlIG5vdCBmb2N1c2VkKTogdGhlIHNlbGVjdGlvbiBjb3B5IG1heSBzdGlsbCB3b3JrICovIH1cclxuICB0cnkge1xyXG4gICAgY29uc3QgYXJlYSA9IGRvY3VtZW50LmNyZWF0ZUVsZW1lbnQoJ3RleHRhcmVhJylcclxuICAgIGFyZWEudmFsdWUgPSB0ZXh0XHJcbiAgICBhcmVhLnNldEF0dHJpYnV0ZSgncmVhZG9ubHknLCAnJylcclxuICAgIGFyZWEuc3R5bGUucG9zaXRpb24gPSAnZml4ZWQnXHJcbiAgICBhcmVhLnN0eWxlLm9wYWNpdHkgPSAnMCdcclxuICAgIGRvY3VtZW50LmJvZHkuYXBwZW5kQ2hpbGQoYXJlYSlcclxuICAgIGFyZWEuc2VsZWN0KClcclxuICAgIC8vIGlPUyBzZWxlY3RzIG5vdGhpbmcgb24gc2VsZWN0KCkgYWxvbmUuXHJcbiAgICBhcmVhLnNldFNlbGVjdGlvblJhbmdlKDAsIHRleHQubGVuZ3RoKVxyXG4gICAgY29uc3Qgb2sgPSBkb2N1bWVudC5leGVjQ29tbWFuZCgnY29weScpXHJcbiAgICBhcmVhLnJlbW92ZSgpXHJcbiAgICByZXR1cm4gISFva1xyXG4gIH0gY2F0Y2gge1xyXG4gICAgcmV0dXJuIGZhbHNlXHJcbiAgfVxyXG59XHJcbiJdLCJmaWxlIjoiL3NyYy9hcHAvbGliL2NsaXBib2FyZC5qcyJ9
+
+//# vitestCache=W3siZmlsZSI6IjEiLCJpZCI6IjEiLCJ1cmwiOiIyIiwiaW1wb3J0ZWRVcmxzIjoiMyIsIm1hcHBpbmdzIjpmYWxzZX0sIkQ6L2NvZGUvbmV3LXNwb3J0IDIvZnJvbnRlbmQvc3JjL2FwcC9saWIvY2xpcGJvYXJkLmpzIiwiL3NyYy9hcHAvbGliL2NsaXBib2FyZC5qcyIsW11d

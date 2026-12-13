@@ -3,7 +3,7 @@ import { grantProfileBonus } from '../../../subscription/lib/subscription.js'
 
 // The final press of the analysis: mark the profile complete, top up the welcome bonus once, and
 // seed a fitted trial plan for someone who has no routines yet.
-export function completeBodyAnalysis({ update, sync, draft, currentProfile, isFa, toast, close }) {
+export function completeBodyAnalysis({ update, sync, draft, currentProfile, isFa, toast, close, onComplete }) {
   sync({ fullAnalysisDone: true, deepProfileDone: true })
 
   const {
@@ -79,5 +79,6 @@ export function completeBodyAnalysis({ update, sync, draft, currentProfile, isFa
       toast(isFa ? 'آنالیز ۱۷ مرحله‌ای با موفقیت ذخیره شد و پرونده بیومتریک تکمیل گردید!' : '17-step fitness analysis completed successfully!')
     }
   }
+  if (onComplete) onComplete()
   if (close) close()
 }

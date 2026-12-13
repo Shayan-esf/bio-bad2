@@ -1,0 +1,36 @@
+__vite_ssr_exportName__("SyncBanner", () => { try { return __vite_ssr_import_0__.default } catch {} });
+__vite_ssr_exportName__("PENDING_GRACE_MS", () => { try { return __vite_ssr_import_0__.PENDING_GRACE_MS } catch {} });
+__vite_ssr_exportName__("useConnectionTrouble", () => { try { return __vite_ssr_import_0__.useConnectionTrouble } catch {} });
+__vite_ssr_exportName__("showsConnection", () => { try { return __vite_ssr_import_0__.showsConnection } catch {} });
+__vite_ssr_exportName__("showsLocalLine", () => { try { return __vite_ssr_import_0__.showsLocalLine } catch {} });
+__vite_ssr_exportName__("hostOf", () => { try { return __vite_ssr_import_1__.hostOf } catch {} });
+__vite_ssr_exportName__("isOnline", () => { try { return __vite_ssr_import_1__.isOnline } catch {} });
+__vite_ssr_exportName__("useOnline", () => { try { return __vite_ssr_import_1__.useOnline } catch {} });
+__vite_ssr_exportName__("connectionView", () => { try { return __vite_ssr_import_1__.connectionView } catch {} });
+__vite_ssr_exportName__("actionLabel", () => { try { return __vite_ssr_import_1__.actionLabel } catch {} });
+__vite_ssr_exportName__("syncNowWithToast", () => { try { return __vite_ssr_import_1__.syncNowWithToast } catch {} });
+__vite_ssr_exportName__("pairAgain", () => { try { return __vite_ssr_import_1__.pairAgain } catch {} });
+__vite_ssr_exportName__("connectServer", () => { try { return __vite_ssr_import_1__.connectServer } catch {} });
+__vite_ssr_exportName__("signInAgain", () => { try { return __vite_ssr_import_1__.signInAgain } catch {} });
+__vite_ssr_exportName__("passkeySignIn", () => { try { return __vite_ssr_import_1__.passkeySignIn } catch {} });
+__vite_ssr_exportName__("leaveServer", () => { try { return __vite_ssr_import_1__.leaveServer } catch {} });
+__vite_ssr_exportName__("OwedSheet", () => { try { return __vite_ssr_import_1__.OwedSheet } catch {} });
+__vite_ssr_exportName__("ServerSyncSection", () => { try { return __vite_ssr_import_1__.ServerSyncSection } catch {} });
+__vite_ssr_exportName__("KeptChangesRows", () => { try { return __vite_ssr_import_1__.KeptChangesRows } catch {} });
+__vite_ssr_exportName__("BackupFolderRow", () => { try { return __vite_ssr_import_2__.default } catch {} });
+__vite_ssr_exportName__("useBackupFolder", () => { try { return __vite_ssr_import_2__.useBackupFolder } catch {} });
+__vite_ssr_exportName__("autoBackupSubtitle", () => { try { return __vite_ssr_import_2__.autoBackupSubtitle } catch {} });
+const __vite_ssr_import_0__ = await __vite_ssr_import__("/src/domains/sync/components/SyncBanner.jsx", {"importedNames":["default","PENDING_GRACE_MS","useConnectionTrouble","showsConnection","showsLocalLine"]});
+const __vite_ssr_import_1__ = await __vite_ssr_import__("/src/domains/sync/components/ServerSync.jsx", {"importedNames":["hostOf","isOnline","useOnline","connectionView","actionLabel","syncNowWithToast","pairAgain","connectServer","signInAgain","passkeySignIn","leaveServer","OwedSheet","ServerSyncSection","KeptChangesRows"]});
+const __vite_ssr_import_2__ = await __vite_ssr_import__("/src/domains/sync/components/BackupFolderRow.jsx", {"importedNames":["default","useBackupFolder","autoBackupSubtitle"]});
+// The connection to a server as the screens word it: the status banner, the "Server & sync"
+// block in Settings, and the Android auto-backup folder row. The state itself is the store's
+// (`sync` in useStore.js); this only words it and offers what to do about it.
+//
+// Files inside components/ never import this barrel; only code outside components/ does:
+//
+//   import { SyncBanner, ServerSyncSection } from '../components/sync'
+//# sourceMappingSource=vite-generated
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJtYXBwaW5ncyI6IkFBQUEsQ0FBQTs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7OztBQU9BO0FBQ0E7QUFLQSIsIm5hbWVzIjpbXSwiaWdub3JlTGlzdCI6W10sInNvdXJjZXMiOlsiaW5kZXguanMiXSwic291cmNlc0NvbnRlbnQiOlsiLy8gVGhlIGNvbm5lY3Rpb24gdG8gYSBzZXJ2ZXIgYXMgdGhlIHNjcmVlbnMgd29yZCBpdDogdGhlIHN0YXR1cyBiYW5uZXIsIHRoZSBcIlNlcnZlciAmIHN5bmNcIlxuLy8gYmxvY2sgaW4gU2V0dGluZ3MsIGFuZCB0aGUgQW5kcm9pZCBhdXRvLWJhY2t1cCBmb2xkZXIgcm93LiBUaGUgc3RhdGUgaXRzZWxmIGlzIHRoZSBzdG9yZSdzXG4vLyAoYHN5bmNgIGluIHVzZVN0b3JlLmpzKTsgdGhpcyBvbmx5IHdvcmRzIGl0IGFuZCBvZmZlcnMgd2hhdCB0byBkbyBhYm91dCBpdC5cbi8vXG4vLyBGaWxlcyBpbnNpZGUgY29tcG9uZW50cy8gbmV2ZXIgaW1wb3J0IHRoaXMgYmFycmVsOyBvbmx5IGNvZGUgb3V0c2lkZSBjb21wb25lbnRzLyBkb2VzOlxuLy9cbi8vICAgaW1wb3J0IHsgU3luY0Jhbm5lciwgU2VydmVyU3luY1NlY3Rpb24gfSBmcm9tICcuLi9jb21wb25lbnRzL3N5bmMnXG5leHBvcnQgeyBkZWZhdWx0IGFzIFN5bmNCYW5uZXIsIFBFTkRJTkdfR1JBQ0VfTVMsIHVzZUNvbm5lY3Rpb25Ucm91YmxlLCBzaG93c0Nvbm5lY3Rpb24sIHNob3dzTG9jYWxMaW5lIH0gZnJvbSAnLi9TeW5jQmFubmVyLmpzeCdcbmV4cG9ydCB7XG4gIGhvc3RPZiwgaXNPbmxpbmUsIHVzZU9ubGluZSwgY29ubmVjdGlvblZpZXcsIGFjdGlvbkxhYmVsLCBzeW5jTm93V2l0aFRvYXN0LFxuICBwYWlyQWdhaW4sIGNvbm5lY3RTZXJ2ZXIsIHNpZ25JbkFnYWluLCBwYXNza2V5U2lnbkluLCBsZWF2ZVNlcnZlcixcbiAgT3dlZFNoZWV0LCBTZXJ2ZXJTeW5jU2VjdGlvbiwgS2VwdENoYW5nZXNSb3dzLFxufSBmcm9tICcuL1NlcnZlclN5bmMuanN4J1xuZXhwb3J0IHsgZGVmYXVsdCBhcyBCYWNrdXBGb2xkZXJSb3csIHVzZUJhY2t1cEZvbGRlciwgYXV0b0JhY2t1cFN1YnRpdGxlIH0gZnJvbSAnLi9CYWNrdXBGb2xkZXJSb3cuanN4J1xuIl0sImZpbGUiOiIvc3JjL2RvbWFpbnMvc3luYy9jb21wb25lbnRzL2luZGV4LmpzIn0=
+
+//# vitestCache=W3siZmlsZSI6IjEiLCJpZCI6IjEiLCJ1cmwiOiIyIiwiaW1wb3J0ZWRVcmxzIjoiMyIsIm1hcHBpbmdzIjpmYWxzZX0sIkQ6L2NvZGUvbmV3LXNwb3J0IDIvZnJvbnRlbmQvc3JjL2RvbWFpbnMvc3luYy9jb21wb25lbnRzL2luZGV4LmpzIiwiL3NyYy9kb21haW5zL3N5bmMvY29tcG9uZW50cy9pbmRleC5qcyIsW11d

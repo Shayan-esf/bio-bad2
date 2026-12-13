@@ -6,4 +6,4 @@ export { default as WeightHistoryList } from './features/weight-history/WeightHi
 export { default as WeightScale3dSvg } from './components/WeightScale3dSvg.jsx'
 
 // cross-domain surface
-export { default as ComprehensiveBodyAnalysisSheet } from './components/ComprehensiveBodyAnalysisSheet.jsx'
+export { default as ComprehensiveBodyAnalysisSheet, openMandatoryQuestionnaireSheet } from './components/ComprehensiveBodyAnalysisSheet.jsx'

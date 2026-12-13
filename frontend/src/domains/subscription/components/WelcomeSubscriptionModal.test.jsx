@@ -11,6 +11,7 @@ const mocks = vi.hoisted(() => {
     user: null,
     toast: vi.fn(),
     openSheet: vi.fn(),
+    sheets: [],
   }
   state.update = mut => {
     const draft = structuredClone(state.S)
@@ -48,6 +49,7 @@ vi.mock('@store/ui/useUI.js', async () => {
   useUI.getState = () => ({
     toast: mocks.state.toast,
     openSheet: mocks.state.openSheet,
+    sheets: mocks.state.sheets,
     closeSheet: vi.fn(),
   })
   return { useUI }
@@ -72,6 +74,8 @@ function Harness() {
       <button type="button" onClick={() => navigate('/plan')}>to-plan</button>
       <button type="button" onClick={() => navigate('/stats')}>to-stats</button>
       <button type="button" onClick={() => navigate('/workout')}>to-workout</button>
+      <button type="button" onClick={() => navigate('/onboarding')}>to-onboarding</button>
+      <input aria-label="form" />
       <WelcomeSubscriptionModal />
     </>
   )
@@ -83,6 +87,7 @@ beforeEach(() => {
   localStorage.clear()
   mocks.state.S = { subscription: {} }
   mocks.state.user = null
+  mocks.state.sheets = []
   mocks.state.toast.mockClear()
   mocks.state.openSheet.mockClear()
   container = document.createElement('div')
@@ -109,6 +114,10 @@ async function render() {
 
 async function wait(ms) {
   await act(async () => { vi.advanceTimersByTime(ms) })
+}
+
+async function interact() {
+  await act(async () => { window.dispatchEvent(new Event('pointerdown')) })
 }
 
 async function go(route) {
@@ -144,8 +153,11 @@ describe('WelcomeSubscriptionModal is an offer, not a grant', () => {
     await render()
     await wait(5 * 1000)
     await go('plan')
+    await wait(2 * 1000)
     await go('stats')
-    await wait(16 * 1000)
+    await wait(294 * 1000)
+    await interact()
+    await wait(2 * 1000)
 
     expect(document.body.textContent).toContain(OFFER_HEADLINE)
     expect(document.body.textContent).not.toContain('فعال شد')
@@ -156,7 +168,9 @@ describe('WelcomeSubscriptionModal is an offer, not a grant', () => {
   it('still offers it to someone who stays on one screen for a while', async () => {
     mocks.state.user = { id: 'u1', created: '2026-01-01T00:00:00.000Z' }
     await render()
-    await wait(62 * 1000)
+    await wait(600 * 1000)
+    await interact()
+    await wait(2 * 1000)
 
     expect(document.body.textContent).toContain(OFFER_HEADLINE)
   })
@@ -164,13 +178,44 @@ describe('WelcomeSubscriptionModal is an offer, not a grant', () => {
   it('stays away while a workout is running', async () => {
     mocks.state.user = { id: 'u1', created: '2026-01-01T00:00:00.000Z' }
     await render()
+    await wait(2000)
     await go('plan')
+    await wait(2000)
     await go('workout')
-    await wait(25 * 1000)
+    await wait(5 * 60 * 1000)
     expect(document.body.textContent).not.toContain(OFFER_HEADLINE)
 
     await go('stats')
+    await interact()
+    await wait(5 * 60 * 1000)
+    await interact()
     await wait(2 * 1000)
+    expect(document.body.textContent).toContain(OFFER_HEADLINE)
+  })
+
+  it('does not count onboarding or interrupt an open form or sheet', async () => {
+    mocks.state.user = { id: 'u1' }
+    await render()
+    await go('onboarding')
+    await wait(12 * 60 * 1000)
+    await interact()
+    await wait(2000)
+    expect(document.body.textContent).not.toContain(OFFER_HEADLINE)
+    await go('plan')
+    await wait(2000)
+    await go('stats')
+    await wait(2000)
+    mocks.state.sheets = [{}]
+    await wait(6 * 60 * 1000)
+    expect(document.body.textContent).not.toContain(OFFER_HEADLINE)
+    mocks.state.sheets = []
+    document.querySelector('input').focus()
+    await wait(6 * 60 * 1000)
+    expect(document.body.textContent).not.toContain(OFFER_HEADLINE)
+    document.activeElement.blur()
+    await wait(10 * 60 * 1000)
+    await interact()
+    await wait(2000)
     expect(document.body.textContent).toContain(OFFER_HEADLINE)
   })
 
@@ -188,7 +233,9 @@ describe('WelcomeSubscriptionModal is an offer, not a grant', () => {
   it('leaves the gift unclaimed when dismissed, and asks again next launch', async () => {
     mocks.state.user = { id: 'u1', created: '2026-01-01T00:00:00.000Z' }
     await render()
-    await wait(62 * 1000)
+    await wait(600 * 1000)
+    await interact()
+    await wait(2 * 1000)
 
     const close = document.body.querySelector('button[aria-label="بستن"]')
     await act(async () => { close.click() })
@@ -201,7 +248,9 @@ describe('WelcomeSubscriptionModal is an offer, not a grant', () => {
   it('activates the trial on the button press, and only then', async () => {
     mocks.state.user = { id: 'u1', created: '2026-01-01T00:00:00.000Z' }
     await render()
-    await wait(62 * 1000)
+    await wait(600 * 1000)
+    await interact()
+    await wait(2 * 1000)
 
     await act(async () => { buttonWith(PLAIN_START).click() })
 

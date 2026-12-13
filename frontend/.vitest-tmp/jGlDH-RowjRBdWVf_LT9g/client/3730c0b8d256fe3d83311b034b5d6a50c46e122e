@@ -1,0 +1,673 @@
+__vite_ssr_exportName__("COACHING_DATA_02", () => { try { return COACHING_DATA_02 } catch {} });
+// 21 exercises, ids 0599-0237 in the catalogue order
+// (positions 22-42 of 249).
+// Cut by list position, not by muscle group: the ids are not sorted, so a group cut would
+// scatter one muscle across the shards and a renumbered catalogue would shuffle them again.
+// Generated data: the shape is tempo/rest/cues{fa,en}/mistakes{fa,en} per exercise id.
+const COACHING_DATA_02 = {
+	"0599": {
+		"id": "0599",
+		"tempo": "3-0-1-1",
+		"rest": 60,
+		"cues": {
+			"fa": [
+				"قفل کردن اهرم ران: پد نگه‌دارنده ران را محکم روی ران‌ها پایین بیاورید تا زانوها هیچ لقی و حرکتی نداشته باشند.",
+				"موقعیت پد ساق: پد غلتکی را پشت مچ پا درست زیر عضله دوقلوی ساق تنظیم کنید.",
+				"جمع کردن سریع و با کنترل: پد را تا زیر صندلی خم کنید تا انقباض عمیق در عضلات همسترینگ لمس شود.",
+				"فاز منفی کنترل‌شده (۳ ثانیه): به آرامی و با مقاومت در برابر وزنه پاها را باز کنید تا کشش فیبرهای همسترینگ به اوج برسد."
+			],
+			"en": [
+				"Lock thigh pad firmly: clamp thigh pad down securely to prevent knees and femur from rising.",
+				"Achilles pad contact: position roller pad directly behind lower calf/Achilles tendon.",
+				"Full leg curl: sweep ankles all the way under the seat for a deep hamstring contraction.",
+				"Three-second eccentric return: control the return slowly to fully stretch hamstrings under tension."
+			]
+		},
+		"mistakes": {
+			"fa": [
+				"شل بودن اهرم روی ران که باعث بالا آمدن زانوها و از دست رفتن تنش عضلانی می‌شود",
+				"قوس دادن به کمر و خم کردن سر به جلو برای اعمال نیرو",
+				"دامنه حرکتی ناقص و خم نکردن کامل زانوها به زیر صندلی",
+				"رها کردن شتاب‌زده اهرم در مسیر بازگشت"
+			],
+			"en": [
+				"Loose thigh clamp allowing thighs to lift off the seat pad.",
+				"Arching lower back and throwing head forward to complete the curl.",
+				"Shortening range of motion without full knee flexion under the seat.",
+				"Snapping knees back into full extension rapidly without control."
+			]
+		}
+	},
+	"0652": {
+		"id": "0652",
+		"tempo": "2-1-1-1",
+		"rest": 90,
+		"cues": {
+			"fa": [
+				"شروع با آویزان شدن فعال (Active Hang): قبل از شروع بالا کشیدن، کتف‌ها را به پایین بکشید (Depression) و عضلات زیربغل را سفت کنید.",
+				"هدایت قفسه سینه به میله: تصور کنید سینه را به سمت میله پرتاب می‌کنید، نه اینکه فقط چانه را به زور به بالای میله برسانید.",
+				"فشردن آرنج‌ها به پهلوها: در طول حرکت، آرنج‌ها را به سمت پایین و داخل دنده‌ها بکشید تا بیشترین تنش روی عضلات پشتی بزرگ (Lats) باشد.",
+				"فرود با کنترل کامل: فاز منفی را با کنترل عضلانی پایین بیایید و از رها کردن ناگهانی وزن بدن روی تاندون شانه خودداری کنید."
+			],
+			"en": [
+				"Initiate with active hang: depress shoulder blades and engage lats before bending your elbows.",
+				"Chest to bar: pull your sternum toward the bar rather than straining neck to get your chin over.",
+				"Drive elbows to hips: pull elbows down and back toward your ribs to recruit latissimus dorsi fully.",
+				"Controlled eccentric descent: lower under control to dead hang without dropping onto connective tissue."
+			]
+		},
+		"mistakes": {
+			"fa": [
+				"کیپینگ و تاب دادن تند پاها برای استفاده از شتاب بدن (Kipping) در تمرین قدرتی",
+				"جلو آمدن بیش از حد شانه‌ها در بالای حرکت (Internal rotation) که موجب سایش در مفصل شانه می‌شود",
+				"دامنه حرکتی ناقص (پایین نیامدن تا انتهای کشش بازوها یا بالا نرفتن کافی)",
+				"جلو دادن چانه و اکستنشن گردن به سمت سقف برای رد کردن چانه از میله"
+			],
+			"en": [
+				"Kipping or kicking legs to generate momentum instead of pulling with back musculature.",
+				"Internal shoulder rotation and rounding shoulders forward at the top of the rep.",
+				"Cutting range of motion short without full extension at the bottom or chin over bar at top.",
+				"Craning the neck upward to reach the bar."
+			]
+		}
+	},
+	"0662": {
+		"id": "0662",
+		"tempo": "2-1-1-0",
+		"rest": 60,
+		"cues": {
+			"fa": [
+				"خط صاف سر تا پاشنه (Plank Line): عضلات شکم و باسن را سفت کنید تا تنه مثل یک تخته چوب صاف و غیرقابل خمش بماند.",
+				"مسیر آرنج‌ها در زاویه ۴۵ درجه (Arrowhead): دست‌ها را کمی بازتر از شانه بگذارید و آرنج‌ها را با زاویه ۴۵ درجه نسبت به بدن به عقب هدایت کنید.",
+				"لمس زمین با سینه: سینه را به آرامی تا چند سانتی‌متری زمین پایین بیاورید بدون اینکه شکم یا باسن زمین را لمس کند.",
+				"فشار فعال در بالا (Protraction): در بالاترین نقطه، با دور کردن زمین از خود، کتف‌ها را کمی به سمت بیرون باز کنید."
+			],
+			"en": [
+				"Rigid plank position: squeeze glutes and brace core so head, hips, and heels form one straight line.",
+				"Arrowhead elbow path: position hands slightly wider than shoulders and tuck elbows roughly 45 degrees.",
+				"Chest to floor: lower smoothly until sternum hovers 1-2 inches above the deck without sagging hips.",
+				"Active push-away: drive the ground away at lockout, allowing natural scapular protraction."
+			]
+		},
+		"mistakes": {
+			"fa": [
+				"افتادن باسن به سمت پایین (افتادگی کمری) ناشی از سستی عضلات شکم",
+				"بالا دادن بیش از حد باسن به شکل کوه (پایک زدن) برای فرار از فشار وزن بدن",
+				"باز کردن ۹۰ درجه آرنج‌ها به اطراف که باعث سایش و درد در مفصل شانه می‌شود",
+				"خم کردن فقط گردن به سمت زمین به جای پایین بردن کل قفسه سینه"
+			],
+			"en": [
+				"Sagging hips and hyperextending lumbar spine due to inactive core.",
+				"Piking hips into the air to reduce the effective load.",
+				"Flaring elbows wide at 90 degrees, stressing anterior shoulder capsules.",
+				"Head bobbing downward instead of lowering the entire chest to the floor."
+			]
+		}
+	},
+	"0861": {
+		"id": "0861",
+		"tempo": "2-1-1-1",
+		"rest": 90,
+		"cues": {
+			"fa": [
+				"حفظ زاویه نرم در زانوها: زانوها را کمی خم نگه دارید و هرگز زانوها را کاملاً قفل نکنید تا فشار به کمر نیفتد.",
+				"تنه عمود و سینه رو به بالا: بالاتنه را عمود و کشیده نگه داشته و از نوسان‌های پرتابی به جلو و عقب خودداری کنید.",
+				"کشیدن دستگیره به سمت ناف: دستگیره را مستقیماً به سمت قسمت پایینی دنده‌ها و ناف بکشید.",
+				"جمع کردن تیغه‌های کتف در اوج: در انتهای کشش، شانه و کتف‌ها را به عقب برانید و یک ثانیه انقباض را حفظ کنید."
+			],
+			"en": [
+				"Soft knees on footplates: keep a slight bend in knees throughout to safeguard lower back leverage.",
+				"Upright rigid torso: sit tall with an engaged core, avoiding back-and-forth rocking momentum.",
+				"Row to lower ribcage: guide the cable attachment directly into the lower sternum/umbilical line.",
+				"Scapular retraction hold: actively pinch shoulder blades together and hold peak contraction for a full second."
+			]
+		},
+		"mistakes": {
+			"fa": [
+				"پرتاب کردن بالاتنه به جلو و عقب مثل قایق‌رانی برای جابه‌جا کردن وزنه‌های سنگین‌تر",
+				"قوس دادن یا گرد کردن بیش از حد کمر در فاز رها کردن کابل",
+				"بالا آوردن دستگیره به سمت زیر بغل یا گلو که فشار را از عضلات پشتی برمی‌دارد",
+				"قفل کردن کامل مفاصل زانو روی پایه‌های دستگاه"
+			],
+			"en": [
+				"Excessive back-and-forth torso swinging to create momentum.",
+				"Rounding the lumbar spine when reaching forward in the eccentric phase.",
+				"Pulling the handle up toward the chin or collarbones.",
+				"Locking knees out rigidly against the footrests."
+			]
+		}
+	},
+	"1459": {
+		"id": "1459",
+		"tempo": "3-1-1-0",
+		"rest": 90,
+		"cues": {
+			"fa": [
+				"مسیر دمبل‌ها در امتداد ران: دمبل‌ها را مماس با سطح قدامی ران و ساق به سمت پایین سر دهید تا بار به کمر نیفتد.",
+				"لولا شدن عمیق لگن: تصور کنید با باسن می‌خواهید در پشت سرتان را ببندید؛ زانوها زاویه ثابت و خمش جزئی دارند.",
+				"سفت کردن عضلات زیربغل: دمبل‌ها را محکم نگه داشته و کتف‌ها را سفت کنید تا بالاتنه گرد نشود.",
+				"توقف با کشش همسترینگ: به محض حس کشش ماکسیمم در عضلات پشت ران، فاز بازگشت را با جلو راندن باسن آغاز کنید."
+			],
+			"en": [
+				"Dumbbells shave legs: trace the dumbbells close to the front of thighs and shins throughout the hinge.",
+				"Push hips to wall: imagine touching the wall behind you with your hips while maintaining soft, fixed knees.",
+				"Lat engagement: pack lats to prevent dumbbells from drifting forward away from the body.",
+				"Reverse at hamstring stretch: transition smoothly into the concentric pull the moment deep hamstring tension is reached."
+			]
+		},
+		"mistakes": {
+			"fa": [
+				"تبدیل حرکت به اسکات با خم کردن متوالی زانوها به جای لولا کردن باسن",
+				"قوس دادن یا گرد کردن ستون فقرات برای رساندن دمبل‌ها به زمین",
+				"فاصله گرفتن دمبل‌ها از پاها در انتهای فاز منفی",
+				"نگاه به بالا یا راست کردن گردن به جای حفظ ستون فقرات خنثی"
+			],
+			"en": [
+				"Bending knees continuously, turning the hinge into a squat.",
+				"Rounding lumbar spine in an attempt to touch the floor with dumbbells.",
+				"Letting dumbbells swing outward away from legs.",
+				"Hyperextending the neck instead of keeping a neutral neck line."
+			]
+		}
+	},
+	"1760": {
+		"id": "1760",
+		"tempo": "3-1-1-0",
+		"rest": 60,
+		"cues": {
+			"fa": [
+				"گرفتن دمبل مثل جام (Goblet Hold): انتهای بالایی دمبل را با کف دو دست زیر چانه و مماس به جناغ سینه بگیرید.",
+				"آرنج‌ها داخل زانوها: هنگام نشستن به عمق اسکات، آرنج‌ها را به داخل زانوها هدایت کنید تا مسیر باز شدن زانوها حفظ شود.",
+				"قامت کاملاً کشیده و عمودی: وزن جلوی سینه به عنوان وزنه تعادل عمل می‌کند؛ از این مزیت برای حفظ تنه عمودی و عمق اسکات استفاده کنید.",
+				"فشار متوازن کف پا: با تمام سطح کف پا به زمین فشار آورید و به بالا بازگردید."
+			],
+			"en": [
+				"Goblet cup hold: cup the upper head of the dumbbell with both palms close against your upper chest.",
+				"Elbows track inside knees: as you hit bottom depth, let elbows gently track between knees to open hip adductors.",
+				"Upright counterbalance: use the anterior load as a counterbalance to keep your spine tall and hit full depth comfortably.",
+				"Drive through whole foot: push into the floor through your heels and balls of feet together."
+			]
+		},
+		"mistakes": {
+			"fa": [
+				"دور شدن دمبل از قفسه سینه که باعث کشیدگی شدید عضلات بازو و افتادن تنه به جلو می‌شود",
+				"گرد شدن ستون فقرات و افتادن شانه‌ها به پایین",
+				"چرخش زانوها به داخل به جای باز کردن آنها در مسیر پنجه پا",
+				"بلند شدن پاشنه پاها از روی زمین در انتهای عمق اسکات"
+			],
+			"en": [
+				"Holding the dumbbell away from the chest, causing upper back fatigue and forward pitch.",
+				"Rounding the thoracic spine and letting shoulders drop forward.",
+				"Knee valgus collapse instead of tracking outward over toes.",
+				"Heels lifting at the bottom of the squat."
+			]
+		}
+	},
+	"4208": {
+		"id": "4208",
+		"tempo": "X-0-1-0",
+		"rest": 60,
+		"cues": {
+			"fa": [
+				"تاب هماهنگ دست‌ها: دست‌ها را هم‌زمان با خم شدن زانوها به عقب ببرید تا بیشترین توان پرتابی ایجاد شود.",
+				"فرود نرم و بی‌صدا: روی سینه و پنجه پا فرود بیایید و ضربه را با خم کردن ملایم زانوها مستهلک کنید.",
+				"تثبیت کامل در بالا: قبل از پایین آمدن، قامت خود را روی جعبه کاملاً صاف و مفاصل لگن را باز کنید.",
+				"گام تک‌پایی کنترل‌شده: به پایین نپرید؛ با گام تک‌پایی و تمرکز روی کنترل عضله فرود بیایید."
+			],
+			"en": [
+				"Synchronized arm swing: swing arms back during the dip to maximize vertical drive.",
+				"Soft and quiet landing: absorb impact through the balls of the feet and bent knees.",
+				"Full extension at top: stand completely upright with hips extended before stepping down.",
+				"Controlled step-down: step down one leg at a time rather than jumping down."
+			]
+		},
+		"mistakes": {
+			"fa": [
+				"کوبیدن پاها روی جعبه و فرود با زانوهای قفل‌شده (فشار مخرب روی مفصل زانو)",
+				"پریدن مستقیم به پایین به جای گام تک‌پایی (خطر آسیب به تاندون آشیل)",
+				"خم شدن بیش از حد بالاتنه به جلو در زمان پرش یا فرود",
+				"فرود در لبه جعبه به جای مرکز سطح مقطع"
+			],
+			"en": [
+				"Landing with locked knees and heavy impact on the box joints.",
+				"Jumping down from the box instead of stepping down smoothly.",
+				"Excessive forward trunk lean during take-off or landing.",
+				"Landing too close to the box edge instead of the center."
+			]
+		}
+	},
+	"0030": {
+		"id": "0030",
+		"tempo": "3-1-1-0",
+		"rest": 90,
+		"cues": {
+			"fa": [
+				"فاصله دست‌ها به اندازه عرض شانه (حدود ۳۰ تا ۴۰ سانتی‌متر)؛ نه خیلی نزدیک برای محافظت از مچ دست.",
+				"آرنج‌ها را در تمام دامنه حرکت نزدیک پهلوها (زاویه حدود ۳۰ درجه) نگه دارید تا فشار روی پشت بازو متمرکز شود.",
+				"میله را روی بخش میانی یا پایینی سینه با کنترل فرود بیاورید و در اوج بالا آمدن پشت بازو را منقبض کنید."
+			],
+			"en": [
+				"Grip at shoulder-width (roughly 30-40cm apart); avoid an overly narrow grip that stresses wrists.",
+				"Tuck elbows close to the ribs (around 30-degree angle) to direct load onto the triceps.",
+				"Lower the bar under control to the lower chest and press to full lockout with triceps contraction."
+			]
+		},
+		"mistakes": {
+			"fa": [
+				"چسباندن دست‌ها به یکدیگر و زاویه تند مچ دست که منجر به آسیب شدید مچ می‌شود.",
+				"باز کردن آرنج‌ها به طرفین (Flaring) که فشار را از پشت بازو برداشته و به جلوی سرشانه منتقل می‌کند.",
+				"قوس دادن افراطی به کمر و جدا کردن باسن از روی نیمکت."
+			],
+			"en": [
+				"Touching hands together causing excessive wrist flexion and potential wrist injury.",
+				"Flaring elbows out to the sides, shifting tension away from triceps onto the anterior deltoids.",
+				"Excessive lower back arching and lifting glutes off the bench."
+			]
+		}
+	},
+	"0033": {
+		"id": "0033",
+		"tempo": "3-1-1-0",
+		"rest": 90,
+		"cues": {
+			"fa": [
+				"قفل کردن ساق پاها در تکیه‌گاه: قبل از دراز کشیدن، پاها را محکم زیر بالشتک‌های نگهدارنده نیمکت زیرسینه قفل کنید تا از لغزش بدن جلوگیری شود.",
+				"تراز فرود میله روی خط زیر سینه: میله را به آرامی به سمت پایین‌ترین خط قفسه سینه (درست زیر عضلات سینه) پایین بیاورید.",
+				"فشردن تیغه‌های کتف به نیمکت: کتف‌ها را محکم به عقب و پایین مهار کنید و از باز شدن ۹۰ درجه آرنج‌ها برای محافظت از سرشانه‌ها بپرهیزید.",
+				"مسیر پرس عمودی رو به بالا: با انقباض متمرکز فیبرهای زیر سینه (بخش شکمی پکتورال)، میله را به صورت یک خط مستقیم به بالا پرس کنید."
+			],
+			"en": [
+				"Lock shins into leg rollers: secure ankles firmly beneath the decline bench rollers before lying back to prevent body slippage.",
+				"Lower to lower chest line: lower the bar down to touch the lower sternum/pectoral crease cleanly.",
+				"Scapular depression & retraction: keep shoulder blades retracted into the decline pad, tucking elbows at 45 degrees.",
+				"Vertical pressing drive: drive through the lower chest fibers, pushing the bar directly upward over the shoulder line."
+			]
+		},
+		"mistakes": {
+			"fa": [
+				"تنظیم شیب بسیار تند نیمکت که باعث تجمع خون در سر و افزایش فشار چشم و مغز می‌شود",
+				"پایین آوردن میله روی شکم یا بالای سینه به جای خط پایینی سینه",
+				"کوبیدن شتاب‌زده میله به قفسه سینه در پایین‌ترین نقطه حرکت",
+				"شکستن مچ دست‌ها به عقب زیر بار میله"
+			],
+			"en": [
+				"Excessive decline angle causing blood pooling and high cranial pressure.",
+				"Lowering the bar too high onto the collarbones or too low onto the stomach.",
+				"Bouncing the bar violently off the lower ribcage.",
+				"Bent wrists collapsing under heavy loading."
+			]
+		}
+	},
+	"0044": {
+		"id": "0044",
+		"tempo": "3-1-1-0",
+		"rest": 90,
+		"cues": {
+			"fa": [
+				"هالتر را روی بخش بالایی کول (ذوزنقه‌ای) محکم قرار دهید و عضلات بالای پشت را سفت منقبض کنید.",
+				"لولا شدن از مفصل ران (Hip Hinge): باسن را به عقب برانید در حالی که زانوها اندکی خم و ثابت می‌مانند.",
+				"ستون فقرات را کاملاً صاف و خنثی نگه دارید و کشش عمیق را در عضلات همسترینگ حس کنید."
+			],
+			"en": [
+				"Rest the bar securely on the upper traps and keep upper back tightly engaged throughout.",
+				"Hinge at the hips: push your glutes back towards the rear wall with knees slightly softened.",
+				"Maintain a strictly neutral spine and feel a deep, controlled stretch along the hamstrings."
+			]
+		},
+		"mistakes": {
+			"fa": [
+				"گرد کردن مهره‌های کمری در فاز منفی که خطر جدی آسیب دیسک کمر به همراه دارد.",
+				"اسکات زدن به جای لولای باسن و خم کردن بیش از حد زانوها.",
+				"استفاده از وزنه‌های بیش از حد سنگین و از دست دادن کنترل ستون فقرات."
+			],
+			"en": [
+				"Rounding the lumbar spine during the descent, risking severe lumbar disc strain.",
+				"Squatting down by over-bending the knees instead of executing a pure hip hinge.",
+				"Using excessive loads that compromise spinal rigidity and balance."
+			]
+		}
+	},
+	"0061": {
+		"id": "0061",
+		"tempo": "3-1-1-0",
+		"rest": 75,
+		"cues": {
+			"fa": [
+				"زاویه ملایم بازوها به عقب: بازوها را کاملاً عمود بر زمین نگه ندارید، بلکه حدود ۱۰ تا ۱۵ درجه به سمت بالای سر متمایل کنید تا کشش روی سر بلند پشت‌بازو پیوسته حفظ شود.",
+				"تثبیت آرنج‌ها به عنوان محور لولا: آرنج‌ها را در تمام طول حرکت ثابت نگه دارید؛ اجازه ندهید به طرفین باز شوند یا به سمت جلو و عقب حرکت کنند.",
+				"پایین آوردن میله به سمت تاج سر (نه پیشانی): میله را به آرامی به سمت بالای سر و خط رویش مو هدایت کنید تا ایمنی کامل مفصل و سر حفظ شود.",
+				"صاف کردن کنترل‌شده بازوها: در فاز صعود، تنها با باز کردن مفصل آرنج میله را بالا بیاورید و در بالاترین نقطه عضله پشت بازو را منقبض کنید."
+			],
+			"en": [
+				"Slight backward arm angle: tilt upper arms roughly 10 to 15 degrees backward from vertical to keep constant tension on the long head of the triceps.",
+				"Fixed elbow pivot: lock elbows in place without letting them flare outward or drift forward and backward.",
+				"Lower to crown of head: guide the bar down toward the crown of your head or just behind it rather than directly over the bridge of your nose.",
+				"Controlled elbow extension: extend purely at the elbow joint without engaging shoulders, locking into full triceps contraction."
+			]
+		},
+		"mistakes": {
+			"fa": [
+				"باز شدن بیش از حد آرنج‌ها به طرفین (Elbow Flare) که فشار مخربی روی تاندون و مفصل آرنج وارد می‌کند",
+				"حرکت دادن بازوها به جلو و عقب و تبدیل حرکت به پول‌اور و استفاده از شتاب زیربغل",
+				"رها کردن شتاب‌زده میله به سمت صورت در فاز منفی",
+				"خم کردن مچ دست‌ها به عقب زیر بار میله"
+			],
+			"en": [
+				"Flaring elbows wide apart, shifting dangerous shearing forces directly onto elbow joints.",
+				"Drifting upper arms forward and back, turning the extension into a pullover with lat momentum.",
+				"Dropping the bar quickly toward the face without eccentric deceleration.",
+				"Wrists bent backward under the load."
+			]
+		}
+	},
+	"0070": {
+		"id": "0070",
+		"tempo": "3-0-1-1",
+		"rest": 60,
+		"cues": {
+			"fa": [
+				"زیربغل را کاملاً به لبه بالایی میز لاری بچسبانید و سینه را روی تکیه‌گاه محکم تثبیت کنید.",
+				"فاز منفی را به آرامی و با کنترل کامل ۳ ثانیه پایین بیاورید تا کشش کامل در جلو بازو ایجاد شود.",
+				"در انتهای دامنه از قفل کردن مفصل آرنج خودداری کنید تا تاندون بایسپس آسیب نبیند."
+			],
+			"en": [
+				"Fit your armpits flush against the top edge of the preacher pad with chest braced firmly.",
+				"Lower the barbell under strict 3-second eccentric control to maximize muscle stretch.",
+				"Stop just shy of absolute elbow hyperextension at the bottom to protect the distal biceps tendon."
+			]
+		},
+		"mistakes": {
+			"fa": [
+				"ول کردن وزنه در انتهای فاز منفی و ایجاد شوک ناگهانی به مفصل و تاندون جلو بازو.",
+				"جدا کردن باسن یا سینه از صندلی و کمک گرفتن از وزن بدن برای بالا کشیدن میله.",
+				"خم کردن مچ دست به سمت داخل در انتهای حرکت به جای حفظ وضعیت مستقیم مچ."
+			],
+			"en": [
+				"Dropping the barbell fast at the bottom, creating sudden shock on the elbow joint and biceps tendon.",
+				"Lifting hips or torso off the pad to generate momentum on the curl phase.",
+				"Excessively curling wrists inward at peak contraction instead of keeping wrists neutral."
+			]
+		}
+	},
+	"0086": {
+		"id": "0086",
+		"tempo": "2-1-1-0",
+		"rest": 90,
+		"cues": {
+			"fa": [
+				"فقط در صورت داشتن انعطاف‌پذیری کافی مفصل شانه و بدون درد این حرکت را اجرا کنید.",
+				"میله را تا نزدیکی بخش بالایی گوش‌ها به آرامی پایین بیاورید و از پایین بردن بیش از حد خودداری کنید.",
+				"تنه و عضلات شکم را کاملاً محکم منقبض کرده و ستون فقرات را به تکیه‌گاه بچسبانید."
+			],
+			"en": [
+				"Perform only if you possess adequate shoulder and thoracic mobility without joint discomfort.",
+				"Lower the bar under control to roughly upper-ear level without forcing excessive depth.",
+				"Brace core tightly and maintain full contact between back and seat pad throughout."
+			]
+		},
+		"mistakes": {
+			"fa": [
+				"پایین آوردن بیش از حد هالتر تا روی مهره‌های گردن که مفصل روتاتور کاف را در معرض آسیب حاد قرار می‌دهد.",
+				"جلو انداختن سر و خم کردن گردن برای فرار از برخورد با میله.",
+				"قوس دادن شدید به کمر به دلیل کمبود انعطاف شانه."
+			],
+			"en": [
+				"Lowering the bar all the way to cervical vertebrae, placing extreme stress on the rotator cuff.",
+				"Craning neck forward excessively to clear the bar during the movement.",
+				"Hyperextending the lumbar spine due to shoulder mobility restrictions."
+			]
+		}
+	},
+	"0120": {
+		"id": "0120",
+		"tempo": "2-0-1-1",
+		"rest": 60,
+		"cues": {
+			"fa": [
+				"عرض گرفتن دست‌ها را حدود عرض شانه یا کمی بازتر انتخاب کنید تا گیرکردگی مفصل شانه رخ ندهد.",
+				"آرنج‌ها را بالاتر از سطح میله هدایت کنید و تا ارتفاع سطح سینه بالا بکشید (نه زیر چانه).",
+				"میله را نزدیک بدن بالا ببرید و در بالا یک ثانیه مکث با تمرکز روی دلتوئید جانبی و کول داشته باشید."
+			],
+			"en": [
+				"Use a grip width at or slightly wider than shoulder width to minimize subacromial shoulder impingement.",
+				"Lead with the elbows, pulling the bar smoothly up to mid-chest level (avoid pulling up to the neck).",
+				"Keep the bar close to the torso and pause for 1 second at peak contraction."
+			]
+		},
+		"mistakes": {
+			"fa": [
+				"گرفتن بیش از حد بسته دست‌ها که منجر به سندروم گیرافتادگی تاندون‌های شانه می‌شود.",
+				"بالا بردن دست‌ها بالاتر از آرنج‌ها که فشار را از عضلات هدف خارج می‌کند.",
+				"پرتاب کردن تنه به عقب و ضربه زدن با کمر برای بالا آوردن وزنه."
+			],
+			"en": [
+				"Using an overly narrow hand grip that triggers anterior shoulder impingement and wrist strain.",
+				"Allowing wrists to rise higher than elbows at the top of the pull.",
+				"Swinging the torso backward to cheat the weight up with momentum."
+			]
+		}
+	},
+	"0150": {
+		"id": "0150",
+		"tempo": "3-0-1-1",
+		"rest": 75,
+		"cues": {
+			"fa": [
+				"سینه را بالا بگیرید، تیغه‌های شانه را به سمت پایین و عقب جمع کنید (Depression & Retraction).",
+				"میله را با هدایت آرنج‌ها به سمت پایین و داخل دنده‌ها تا زیر چانه/بالای سینه پایین بکشید.",
+				"در فاز برگشت، اجازه دهید عضلات زیربغل کشش کاملی پیدا کنند بدون اینکه بالاتنه به جلو خم شود."
+			],
+			"en": [
+				"Drive chest up, actively retract and depress scapulae before initiating the pull.",
+				"Pull through your elbows, driving them down and in toward the ribs to touch upper chest.",
+				"Control the eccentric return for a full stretch of the lats without collapsing forward."
+			]
+		},
+		"mistakes": {
+			"fa": [
+				"خوابیدن بیش از حد به عقب (زاویه بیشتر از ۲۰ درجه) و تبدیل حرکت به قایقی به جای لت.",
+				"پایین آوردن میله پشت گردن بدون انعطاف‌پذیری شانه.",
+				"استفاده از نیروی کمکی ساعد و جلو بازو به جای انقباض لت‌ها با آرنج."
+			],
+			"en": [
+				"Leaning back excessively past 20 degrees, turning the vertical pulldown into a horizontal row.",
+				"Pulling behind the neck which creates excessive cervical and shoulder anterior stress.",
+				"Pulling with forearms and wrists instead of initiating the pull from the elbows and lats."
+			]
+		}
+	},
+	"0175": {
+		"id": "0175",
+		"tempo": "2-1-1-1",
+		"rest": 60,
+		"cues": {
+			"fa": [
+				"ثابت نگه داشتن زاویه لگن: باسن و لگن را در تمام طول تکرارها در موقعیت ثابت قفل کنید؛ حرکت باید فقط از خم شدن ستون فقرات کمری (شکم) باشد.",
+				"قرار دادن طناب کنار گوش‌ها: انتهای طناب را محکم کنار گوش‌ها یا شقیقه‌ها نگه دارید و فاصله دست‌ها از سر را تغییر ندهید.",
+				"گرد کردن ستون فقرات به سمت زانوها: به جای خم شدن از مفصل ران، تصور کنید قفسه سینه را به سمت لگن جمع و رول می‌کنید.",
+				"تخلیه کامل نفس در اوج انقباض: هنگام رسیدن به پایین‌ترین نقطه، هوای شش‌ها را کاملاً خارج کرده و عضلات شکم را به مدت ۱ ثانیه سفت بفشارید."
+			],
+			"en": [
+				"Fixed hip position: keep hips stationary throughout; rotation and curling must occur purely through spinal flexion of the rectus abdominis.",
+				"Rope locked by ears: pin rope ends securely next to your temples without changing arm distance.",
+				"Roll spine downward: visualize curling your ribs into your pelvis rather than bending at the hip crease.",
+				"Exhale into peak contraction: exhale fully at the bottom of the crunch and squeeze your abs hard for a full second."
+			]
+		},
+		"mistakes": {
+			"fa": [
+				"عقب بردن باسن و نشستن روی پاشنه‌ها برای کشیدن وزنه (تبدیل حرکت به حرکت لگن به جای انقباض شکم)",
+				"کشیدن طناب با نیروی عضلات دست و زیربغل به جای جمع کردن تنه با شکم",
+				"نگه داشتن ستون فقرات کاملاً صاف و ممانعت از خمیدگی طبیعی شکم (فشار به مهره‌های کمری)",
+				"حبس کردن نفس در حین انقباض عضلانی"
+			],
+			"en": [
+				"Sitting hips back onto heels to pull the weight with body mass rather than abdominal contraction.",
+				"Pulling the rope downward using arm and lat strength instead of crunching the torso.",
+				"Keeping the spine completely rigid and flat, which prevents the rectus abdominis from shortening.",
+				"Holding breath under heavy intra-abdominal pressure."
+			]
+		}
+	},
+	"0178": {
+		"id": "0178",
+		"tempo": "2-0-1-1",
+		"rest": 60,
+		"cues": {
+			"fa": [
+				"تنظیم ارتفاع قرقره در سطح مچ پا: قرقره سیم‌کش را در پایین‌ترین حالت قرار دهید تا کشش پیوسته و زاویه خطی روی دلتوئید جانبی اعمال شود.",
+				"حرکت در صفحه کتف (Scapular Plane): دست را حدود ۱۵ تا ۳۰ درجه جلوتر از خط مستقیم تنه بالا بیاورید تا مفصل شانه بدون سایش حرکت کند.",
+				"بالا کشیدن با تمرکز روی آرنج: آرنج را کمی خم و هم‌تراز یا کمی بالاتر از مچ دست هدایت کنید.",
+				"توقف در سطح افقی شانه: دست را تا ارتفاع شانه بالا بیاورید و یک ثانیه برای حداکثر انقباض دلتوئید مکث نمایید."
+			],
+			"en": [
+				"Low pulley setting: anchor the pulley around ankle height to maintain direct resistance across the full active range.",
+				"Scapular plane path: raise the arm 15 to 30 degrees forward of the coronal plane to avoid subacromial friction.",
+				"Lead with elbow: keep a soft elbow bend with elbow tracking level with or slightly higher than the wrist.",
+				"Hold at shoulder height: raise hand until parallel to floor and hold for one second of pure lateral delt tension."
+			]
+		},
+		"mistakes": {
+			"fa": [
+				"بالا آوردن دستگیره بالاتر از خط شانه و ایجاد گیرافتادگی در تاندون‌های چرخاننده شانه",
+				"بالا کشیدن شانه و انقباض شدید عضلات کول (ذوزنقه‌ای) به جای سرشانه جانبی",
+				"تاب دادن بالاتنه و تکیه زدن نامتعادل به کابل برای کشیدن وزنه سنگین",
+				"خم کردن مچ دست به سمت بالا در اوج حرکت"
+			],
+			"en": [
+				"Raising the cable attachment well above shoulder level into impingement angles.",
+				"Shrugging upper traps to initiate the pull rather than isolating lateral deltoid fibers.",
+				"Leaning and swinging the torso excessively to generate cable momentum.",
+				"Curling the wrist upward at the apex of the raise."
+			]
+		}
+	},
+	"0200": {
+		"id": "0200",
+		"tempo": "2-0-1-1",
+		"rest": 60,
+		"cues": {
+			"fa": [
+				"آرنج‌ها را کنار دنده‌ها قفل نگه دارید؛ فقط مفصل آرنج اجازه حرکت دارد.",
+				"در انتهای فاز مثبت، دو سر طناب را به طرفین از هم باز کنید تا سر جانبی پشت بازو به اوج انقباض برسد.",
+				"فاز منفی را به آرامی بالا ببرید تا زاویه ۹۰ درجه آرنج حفظ شود و کشش عمیق ایجاد گردد."
+			],
+			"en": [
+				"Pin elbows against the ribcage; isolate movement entirely to the elbow joint.",
+				"Spread the rope apart laterally at the bottom of the movement to maximize peak lateral head contraction.",
+				"Control the eccentric phase smoothly until forearms reach parallel or slightly above."
+			]
+		},
+		"mistakes": {
+			"fa": [
+				"حرکت دادن آرنج‌ها به جلو و عقب در حین حرکت و کمک گرفتن از شانه و سرشانه.",
+				"خم کردن بالاتنه روی طناب و استفاده از وزن کل بدن برای هل دادن وزنه.",
+				"ضربه زدن ناگهانی به مفصل آرنج و بازگشت شتاب‌زده بدون کنترل منفی."
+			],
+			"en": [
+				"Drifting elbows forward and back, recruiting anterior deltoids instead of triceps.",
+				"Hunching the upper body over the rope to press with bodyweight instead of triceps extension.",
+				"Snapping the elbow joints into hyperextension with uncontrolled momentum."
+			]
+		}
+	},
+	"0201": {
+		"id": "0201",
+		"tempo": "2-0-1-1",
+		"rest": 60,
+		"cues": {
+			"fa": [
+				"ثابت کردن آرنج‌ها به تنه: آرنج‌ها را به عنوان لولای ثابت به دو طرف پهلو بچسبانید و از حرکت به سمت جلو یا عقب خودداری کنید.",
+				"گرفتن روی میله با انگشت شست روی میله (Thumbless / False Grip اختیاری): مچ دست‌ها را صاف نگه دارید تا فشار مستقیم روی ساعد و پشت بازو وارد شود.",
+				"فشار متقارن به سمت پایین: میله را با انقباض مستقیم سه سر بازویی تا صاف شدن کامل دست‌ها به پایین برانید.",
+				"کنترل در برگشت تا زاویه ۹۰ درجه: در مسیر منفی اجازه ندهید میله بالاتر از سطح سینه برود تا تنش پیوسته عضلانی حفظ شود."
+			],
+			"en": [
+				"Elbows glued to flanks: keep elbows firmly fixed at your sides to isolate elbow extension without shoulder movement.",
+				"Neutral straight wrists: maintain a flat wrist alignment directly over the bar to direct force into the triceps.",
+				"Full terminal extension: press straight down until arms lock out smoothly with forceful triceps contraction.",
+				"Control eccentric to 90 degrees: allow forearms to rise only until horizontal (90-degree elbow angle) to maintain continuous tension."
+			]
+		},
+		"mistakes": {
+			"fa": [
+				"حرکت رفت‌وبرگشتی آرنج‌ها به جلو و عقب در حین هل دادن میله",
+				"خم شدن بیش از حد روی میله و استفاده از وزن بدن برای جابه‌جایی وزنه",
+				"شکستن مچ دست‌ها به سمت بالا که باعث آسیب به مفاصل مچ می‌شود",
+				"رها کردن شتاب‌زده میله در مسیر بازگشت"
+			],
+			"en": [
+				"Elbows wandering forward on the negative and swinging back on the pushdown.",
+				"Hunching entire torso over the bar to leverage bodyweight instead of triceps power.",
+				"Cocked wrists bending backward under the resistance.",
+				"Letting the cable stack crash at the top of the stroke."
+			]
+		}
+	},
+	"0227": {
+		"id": "0227",
+		"tempo": "3-1-1-1",
+		"rest": 75,
+		"cues": {
+			"fa": [
+				"موقعیت ایستادن با ثبات (Staggered Stance): یک پا را کمی جلوتر از دیگری بگذارید و تنه را با زاویه ملایم رو به جلو مهار کنید.",
+				"زاویه ثابت در آرنج‌ها: در تمام طول حرکت خمیدگی ملایم و ثابتی در آرنج‌ها نگه دارید و از باز و بسته کردن دست‌ها مثل پرس خودداری کنید.",
+				"مسیر کمان حرکتی (Hug a Tree): تصور کنید می‌خواهید یک تنه درخت قطور را در آغوش بگیرید؛ دست‌ها را در یک مسیر کمانی جلو بیاورید.",
+				"فشردن عضلات سینه در نقطه برخورد: در انتهای فاز مثبت دست‌ها را روبروی جناغ سینه به هم نزدیک کرده و ۱ ثانیه انقباض اوج را لمس کنید."
+			],
+			"en": [
+				"Staggered athletic stance: place one foot slightly forward to anchor your balance against the pulling tension.",
+				"Fixed soft elbow bend: lock a slight bend in your elbows and maintain that exact angle throughout the rep.",
+				"Hug a tree arc: trace wide circular arcs with your hands as if wrapping arms around a massive tree trunk.",
+				"Peak chest squeeze: bring hands together in front of mid-chest and squeeze pectorals forcefully for one full second."
+			]
+		},
+		"mistakes": {
+			"fa": [
+				"تبدیل فلای به پرس سینه با خم و راست کردن پیوسته آرنج‌ها هنگام کشیدن وزنه‌های سنگین",
+				"پرتاب کردن تنه به جلو و عقب با شتاب برای جمع کردن کابل‌ها",
+				"عقب بردن دست‌ها بیش از حد تحمل مفصل شانه در فاز کشش که باعث آسیب به لبروم شانه می‌شود",
+				"جدا شدن کتف‌ها و چرخش سرشانه‌ها به جلو در نقطه اوج انقباض"
+			],
+			"en": [
+				"Turning the fly into a pressing motion by bending and pushing through elbows.",
+				"Using full body rocking momentum to force the handles forward.",
+				"Overextending hands too far behind the torso plane on the stretch, stressing the anterior shoulder capsule.",
+				"Protracting shoulders forward at the contraction rather than keeping thoracic extension."
+			]
+		}
+	},
+	"0237": {
+		"id": "0237",
+		"tempo": "3-0-1-1",
+		"rest": 60,
+		"cues": {
+			"fa": [
+				"کمی از باسن خم شوید (زاویه حدود ۳۰ درجه) و سینه را رو به جلو باز نگه دارید.",
+				"آرنج‌ها را کمی منعطف (خمیدگی اندک و ثابت) قفل کنید و بدون تغییر زاویه آرنج حرکت را اجرا کنید.",
+				"طناب را در مسیری کمانی به سمت ران‌ها پایین بکشید و در انتها عضلات زیربغل را به سختی فشار دهید."
+			],
+			"en": [
+				"Hinge slightly at hips (around 30-degree lean) with chest proud and spine neutral.",
+				"Maintain a soft, fixed bend at the elbows without letting them flex or extend during the arc.",
+				"Sweep the rope in a wide arch down to the thighs, squeezing the lats hard at bottom."
+			]
+		},
+		"mistakes": {
+			"fa": [
+				"خم و راست کردن آرنج و تبدیل حرکت به پشت بازو سیم‌کش.",
+				"بالا و پایین انداختن بالاتنه با ضربه کمر به جای اجرای ایزوله زیربغل.",
+				"بالا آوردن دست‌ها فراتر از سر تا جایی که کشش از لت‌ها خارج شده و روی شانه بیفتد."
+			],
+			"en": [
+				"Bending and extending elbows dynamically, turning a lat isolator into a triceps pushdown.",
+				"Bobbing the torso up and down to create swinging momentum.",
+				"Letting the cable pull the arms too far overhead, compromising shoulder stability."
+			]
+		}
+	}
+};
+//# sourceMappingSource=vite-generated
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJtYXBwaW5ncyI6IkFBQUEsQ0FBQTs7Ozs7O0FBTU8sTUFBTSxtQkFBbUI7Q0FDaEMsUUFBUTtFQUNKLE1BQU07RUFDTixTQUFTO0VBQ1QsUUFBUTtFQUNSLFFBQVE7R0FDTixNQUFNO0lBQ0o7SUFDQTtJQUNBO0lBQ0E7R0FDRjtHQUNBLE1BQU07SUFDSjtJQUNBO0lBQ0E7SUFDQTtHQUNGO0VBQ0Y7RUFDQSxZQUFZO0dBQ1YsTUFBTTtJQUNKO0lBQ0E7SUFDQTtJQUNBO0dBQ0Y7R0FDQSxNQUFNO0lBQ0o7SUFDQTtJQUNBO0lBQ0E7R0FDRjtFQUNGO0NBQ0Y7Q0FDRixRQUFRO0VBQ0osTUFBTTtFQUNOLFNBQVM7RUFDVCxRQUFRO0VBQ1IsUUFBUTtHQUNOLE1BQU07SUFDSjtJQUNBO0lBQ0E7SUFDQTtHQUNGO0dBQ0EsTUFBTTtJQUNKO0lBQ0E7SUFDQTtJQUNBO0dBQ0Y7RUFDRjtFQUNBLFlBQVk7R0FDVixNQUFNO0lBQ0o7SUFDQTtJQUNBO0lBQ0E7R0FDRjtHQUNBLE1BQU07SUFDSjtJQUNBO0lBQ0E7SUFDQTtHQUNGO0VBQ0Y7Q0FDRjtDQUNGLFFBQVE7RUFDSixNQUFNO0VBQ04sU0FBUztFQUNULFFBQVE7RUFDUixRQUFRO0dBQ04sTUFBTTtJQUNKO0lBQ0E7SUFDQTtJQUNBO0dBQ0Y7R0FDQSxNQUFNO0lBQ0o7SUFDQTtJQUNBO0lBQ0E7R0FDRjtFQUNGO0VBQ0EsWUFBWTtHQUNWLE1BQU07SUFDSjtJQUNBO0lBQ0E7SUFDQTtHQUNGO0dBQ0EsTUFBTTtJQUNKO0lBQ0E7SUFDQTtJQUNBO0dBQ0Y7RUFDRjtDQUNGO0NBQ0YsUUFBUTtFQUNKLE1BQU07RUFDTixTQUFTO0VBQ1QsUUFBUTtFQUNSLFFBQVE7R0FDTixNQUFNO0lBQ0o7SUFDQTtJQUNBO0lBQ0E7R0FDRjtHQUNBLE1BQU07SUFDSjtJQUNBO0lBQ0E7SUFDQTtHQUNGO0VBQ0Y7RUFDQSxZQUFZO0dBQ1YsTUFBTTtJQUNKO0lBQ0E7SUFDQTtJQUNBO0dBQ0Y7R0FDQSxNQUFNO0lBQ0o7SUFDQTtJQUNBO0lBQ0E7R0FDRjtFQUNGO0NBQ0Y7Q0FDRixRQUFRO0VBQ0osTUFBTTtFQUNOLFNBQVM7RUFDVCxRQUFRO0VBQ1IsUUFBUTtHQUNOLE1BQU07SUFDSjtJQUNBO0lBQ0E7SUFDQTtHQUNGO0dBQ0EsTUFBTTtJQUNKO0lBQ0E7SUFDQTtJQUNBO0dBQ0Y7RUFDRjtFQUNBLFlBQVk7R0FDVixNQUFNO0lBQ0o7SUFDQTtJQUNBO0lBQ0E7R0FDRjtHQUNBLE1BQU07SUFDSjtJQUNBO0lBQ0E7SUFDQTtHQUNGO0VBQ0Y7Q0FDRjtDQUNGLFFBQVE7RUFDSixNQUFNO0VBQ04sU0FBUztFQUNULFFBQVE7RUFDUixRQUFRO0dBQ04sTUFBTTtJQUNKO0lBQ0E7SUFDQTtJQUNBO0dBQ0Y7R0FDQSxNQUFNO0lBQ0o7SUFDQTtJQUNBO0lBQ0E7R0FDRjtFQUNGO0VBQ0EsWUFBWTtHQUNWLE1BQU07SUFDSjtJQUNBO0lBQ0E7SUFDQTtHQUNGO0dBQ0EsTUFBTTtJQUNKO0lBQ0E7SUFDQTtJQUNBO0dBQ0Y7RUFDRjtDQUNGO0NBQ0YsUUFBUTtFQUNKLE1BQU07RUFDTixTQUFTO0VBQ1QsUUFBUTtFQUNSLFFBQVE7R0FDTixNQUFNO0lBQ0o7SUFDQTtJQUNBO0lBQ0E7R0FDRjtHQUNBLE1BQU07SUFDSjtJQUNBO0lBQ0E7SUFDQTtHQUNGO0VBQ0Y7RUFDQSxZQUFZO0dBQ1YsTUFBTTtJQUNKO0lBQ0E7SUFDQTtJQUNBO0dBQ0Y7R0FDQSxNQUFNO0lBQ0o7SUFDQTtJQUNBO0lBQ0E7R0FDRjtFQUNGO0NBQ0Y7Q0FDRixRQUFRO0VBQ0osTUFBTTtFQUNOLFNBQVM7RUFDVCxRQUFRO0VBQ1IsUUFBUTtHQUNOLE1BQU07SUFDSjtJQUNBO0lBQ0E7R0FDRjtHQUNBLE1BQU07SUFDSjtJQUNBO0lBQ0E7R0FDRjtFQUNGO0VBQ0EsWUFBWTtHQUNWLE1BQU07SUFDSjtJQUNBO0lBQ0E7R0FDRjtHQUNBLE1BQU07SUFDSjtJQUNBO0lBQ0E7R0FDRjtFQUNGO0NBQ0Y7Q0FDRixRQUFRO0VBQ0osTUFBTTtFQUNOLFNBQVM7RUFDVCxRQUFRO0VBQ1IsUUFBUTtHQUNOLE1BQU07SUFDSjtJQUNBO0lBQ0E7SUFDQTtHQUNGO0dBQ0EsTUFBTTtJQUNKO0lBQ0E7SUFDQTtJQUNBO0dBQ0Y7RUFDRjtFQUNBLFlBQVk7R0FDVixNQUFNO0lBQ0o7SUFDQTtJQUNBO0lBQ0E7R0FDRjtHQUNBLE1BQU07SUFDSjtJQUNBO0lBQ0E7SUFDQTtHQUNGO0VBQ0Y7Q0FDRjtDQUNGLFFBQVE7RUFDSixNQUFNO0VBQ04sU0FBUztFQUNULFFBQVE7RUFDUixRQUFRO0dBQ04sTUFBTTtJQUNKO0lBQ0E7SUFDQTtHQUNGO0dBQ0EsTUFBTTtJQUNKO0lBQ0E7SUFDQTtHQUNGO0VBQ0Y7RUFDQSxZQUFZO0dBQ1YsTUFBTTtJQUNKO0lBQ0E7SUFDQTtHQUNGO0dBQ0EsTUFBTTtJQUNKO0lBQ0E7SUFDQTtHQUNGO0VBQ0Y7Q0FDRjtDQUNGLFFBQVE7RUFDSixNQUFNO0VBQ04sU0FBUztFQUNULFFBQVE7RUFDUixRQUFRO0dBQ04sTUFBTTtJQUNKO0lBQ0E7SUFDQTtJQUNBO0dBQ0Y7R0FDQSxNQUFNO0lBQ0o7SUFDQTtJQUNBO0lBQ0E7R0FDRjtFQUNGO0VBQ0EsWUFBWTtHQUNWLE1BQU07SUFDSjtJQUNBO0lBQ0E7SUFDQTtHQUNGO0dBQ0EsTUFBTTtJQUNKO0lBQ0E7SUFDQTtJQUNBO0dBQ0Y7RUFDRjtDQUNGO0NBQ0YsUUFBUTtFQUNKLE1BQU07RUFDTixTQUFTO0VBQ1QsUUFBUTtFQUNSLFFBQVE7R0FDTixNQUFNO0lBQ0o7SUFDQTtJQUNBO0dBQ0Y7R0FDQSxNQUFNO0lBQ0o7SUFDQTtJQUNBO0dBQ0Y7RUFDRjtFQUNBLFlBQVk7R0FDVixNQUFNO0lBQ0o7SUFDQTtJQUNBO0dBQ0Y7R0FDQSxNQUFNO0lBQ0o7SUFDQTtJQUNBO0dBQ0Y7RUFDRjtDQUNGO0NBQ0YsUUFBUTtFQUNKLE1BQU07RUFDTixTQUFTO0VBQ1QsUUFBUTtFQUNSLFFBQVE7R0FDTixNQUFNO0lBQ0o7SUFDQTtJQUNBO0dBQ0Y7R0FDQSxNQUFNO0lBQ0o7SUFDQTtJQUNBO0dBQ0Y7RUFDRjtFQUNBLFlBQVk7R0FDVixNQUFNO0lBQ0o7SUFDQTtJQUNBO0dBQ0Y7R0FDQSxNQUFNO0lBQ0o7SUFDQTtJQUNBO0dBQ0Y7RUFDRjtDQUNGO0NBQ0YsUUFBUTtFQUNKLE1BQU07RUFDTixTQUFTO0VBQ1QsUUFBUTtFQUNSLFFBQVE7R0FDTixNQUFNO0lBQ0o7SUFDQTtJQUNBO0dBQ0Y7R0FDQSxNQUFNO0lBQ0o7SUFDQTtJQUNBO0dBQ0Y7RUFDRjtFQUNBLFlBQVk7R0FDVixNQUFNO0lBQ0o7SUFDQTtJQUNBO0dBQ0Y7R0FDQSxNQUFNO0lBQ0o7SUFDQTtJQUNBO0dBQ0Y7RUFDRjtDQUNGO0NBQ0YsUUFBUTtFQUNKLE1BQU07RUFDTixTQUFTO0VBQ1QsUUFBUTtFQUNSLFFBQVE7R0FDTixNQUFNO0lBQ0o7SUFDQTtJQUNBO0dBQ0Y7R0FDQSxNQUFNO0lBQ0o7SUFDQTtJQUNBO0dBQ0Y7RUFDRjtFQUNBLFlBQVk7R0FDVixNQUFNO0lBQ0o7SUFDQTtJQUNBO0dBQ0Y7R0FDQSxNQUFNO0lBQ0o7SUFDQTtJQUNBO0dBQ0Y7RUFDRjtDQUNGO0NBQ0YsUUFBUTtFQUNKLE1BQU07RUFDTixTQUFTO0VBQ1QsUUFBUTtFQUNSLFFBQVE7R0FDTixNQUFNO0lBQ0o7SUFDQTtJQUNBO0lBQ0E7R0FDRjtHQUNBLE1BQU07SUFDSjtJQUNBO0lBQ0E7SUFDQTtHQUNGO0VBQ0Y7RUFDQSxZQUFZO0dBQ1YsTUFBTTtJQUNKO0lBQ0E7SUFDQTtJQUNBO0dBQ0Y7R0FDQSxNQUFNO0lBQ0o7SUFDQTtJQUNBO0lBQ0E7R0FDRjtFQUNGO0NBQ0Y7Q0FDRixRQUFRO0VBQ0osTUFBTTtFQUNOLFNBQVM7RUFDVCxRQUFRO0VBQ1IsUUFBUTtHQUNOLE1BQU07SUFDSjtJQUNBO0lBQ0E7SUFDQTtHQUNGO0dBQ0EsTUFBTTtJQUNKO0lBQ0E7SUFDQTtJQUNBO0dBQ0Y7RUFDRjtFQUNBLFlBQVk7R0FDVixNQUFNO0lBQ0o7SUFDQTtJQUNBO0lBQ0E7R0FDRjtHQUNBLE1BQU07SUFDSjtJQUNBO0lBQ0E7SUFDQTtHQUNGO0VBQ0Y7Q0FDRjtDQUNGLFFBQVE7RUFDSixNQUFNO0VBQ04sU0FBUztFQUNULFFBQVE7RUFDUixRQUFRO0dBQ04sTUFBTTtJQUNKO0lBQ0E7SUFDQTtHQUNGO0dBQ0EsTUFBTTtJQUNKO0lBQ0E7SUFDQTtHQUNGO0VBQ0Y7RUFDQSxZQUFZO0dBQ1YsTUFBTTtJQUNKO0lBQ0E7SUFDQTtHQUNGO0dBQ0EsTUFBTTtJQUNKO0lBQ0E7SUFDQTtHQUNGO0VBQ0Y7Q0FDRjtDQUNGLFFBQVE7RUFDSixNQUFNO0VBQ04sU0FBUztFQUNULFFBQVE7RUFDUixRQUFRO0dBQ04sTUFBTTtJQUNKO0lBQ0E7SUFDQTtJQUNBO0dBQ0Y7R0FDQSxNQUFNO0lBQ0o7SUFDQTtJQUNBO0lBQ0E7R0FDRjtFQUNGO0VBQ0EsWUFBWTtHQUNWLE1BQU07SUFDSjtJQUNBO0lBQ0E7SUFDQTtHQUNGO0dBQ0EsTUFBTTtJQUNKO0lBQ0E7SUFDQTtJQUNBO0dBQ0Y7RUFDRjtDQUNGO0NBQ0YsUUFBUTtFQUNKLE1BQU07RUFDTixTQUFTO0VBQ1QsUUFBUTtFQUNSLFFBQVE7R0FDTixNQUFNO0lBQ0o7SUFDQTtJQUNBO0lBQ0E7R0FDRjtHQUNBLE1BQU07SUFDSjtJQUNBO0lBQ0E7SUFDQTtHQUNGO0VBQ0Y7RUFDQSxZQUFZO0dBQ1YsTUFBTTtJQUNKO0lBQ0E7SUFDQTtJQUNBO0dBQ0Y7R0FDQSxNQUFNO0lBQ0o7SUFDQTtJQUNBO0lBQ0E7R0FDRjtFQUNGO0NBQ0Y7Q0FDRixRQUFRO0VBQ0osTUFBTTtFQUNOLFNBQVM7RUFDVCxRQUFRO0VBQ1IsUUFBUTtHQUNOLE1BQU07SUFDSjtJQUNBO0lBQ0E7R0FDRjtHQUNBLE1BQU07SUFDSjtJQUNBO0lBQ0E7R0FDRjtFQUNGO0VBQ0EsWUFBWTtHQUNWLE1BQU07SUFDSjtJQUNBO0lBQ0E7R0FDRjtHQUNBLE1BQU07SUFDSjtJQUNBO0lBQ0E7R0FDRjtFQUNGO0NBQ0Y7QUFDRiIsIm5hbWVzIjpbXSwiaWdub3JlTGlzdCI6W10sInNvdXJjZXMiOlsiY29hY2hpbmctMDIuanMiXSwic291cmNlc0NvbnRlbnQiOlsiLy8gMjEgZXhlcmNpc2VzLCBpZHMgMDU5OS0wMjM3IGluIHRoZSBjYXRhbG9ndWUgb3JkZXJcbi8vIChwb3NpdGlvbnMgMjItNDIgb2YgMjQ5KS5cbi8vIEN1dCBieSBsaXN0IHBvc2l0aW9uLCBub3QgYnkgbXVzY2xlIGdyb3VwOiB0aGUgaWRzIGFyZSBub3Qgc29ydGVkLCBzbyBhIGdyb3VwIGN1dCB3b3VsZFxuLy8gc2NhdHRlciBvbmUgbXVzY2xlIGFjcm9zcyB0aGUgc2hhcmRzIGFuZCBhIHJlbnVtYmVyZWQgY2F0YWxvZ3VlIHdvdWxkIHNodWZmbGUgdGhlbSBhZ2Fpbi5cbi8vIEdlbmVyYXRlZCBkYXRhOiB0aGUgc2hhcGUgaXMgdGVtcG8vcmVzdC9jdWVze2ZhLGVufS9taXN0YWtlc3tmYSxlbn0gcGVyIGV4ZXJjaXNlIGlkLlxuXG5leHBvcnQgY29uc3QgQ09BQ0hJTkdfREFUQV8wMiA9IHtcblwiMDU5OVwiOiB7XG4gICAgXCJpZFwiOiBcIjA1OTlcIixcbiAgICBcInRlbXBvXCI6IFwiMy0wLTEtMVwiLFxuICAgIFwicmVzdFwiOiA2MCxcbiAgICBcImN1ZXNcIjoge1xuICAgICAgXCJmYVwiOiBbXG4gICAgICAgIFwi2YLZgdmEINqp2LHYr9mGINin2YfYsdmFINix2KfZhjog2b7YryDZhtqv2YfigIzYr9in2LHZhtiv2Ycg2LHYp9mGINix2Kcg2YXYrdqp2YUg2LHZiNuMINix2KfZhuKAjNmH2Kcg2b7Yp9uM24zZhiDYqNuM2KfZiNix24zYryDYqtinINiy2KfZhtmI2YfYpyDZh9uM2oYg2YTZgtuMINmIINit2LHaqdiq24wg2YbYr9in2LTYqtmHINio2KfYtNmG2K8uXCIsXG4gICAgICAgIFwi2YXZiNmC2LnbjNiqINm+2K8g2LPYp9mCOiDZvtivINi62YTYqtqp24wg2LHYpyDZvti02Kog2YXahiDZvtinINiv2LHYs9iqINiy24zYsSDYudi22YTZhyDYr9mI2YLZhNmI24wg2LPYp9mCINiq2YbYuNuM2YUg2qnZhtuM2K8uXCIsXG4gICAgICAgIFwi2KzZhdi5INqp2LHYr9mGINiz2LHbjNi5INmIINio2Kcg2qnZhtiq2LHZhDog2b7YryDYsdinINiq2Kcg2LLbjNixINi12YbYr9mE24wg2K7ZhSDaqdmG24zYryDYqtinINin2YbZgtio2KfYtiDYudmF24zZgiDYr9ixINi52LbZhNin2Kog2YfZhdiz2KrYsduM2YbaryDZhNmF2LMg2LTZiNivLlwiLFxuICAgICAgICBcItmB2KfYsiDZhdmG2YHbjCDaqdmG2KrYsdmE4oCM2LTYr9mHICjbsyDYq9in2YbbjNmHKTog2KjZhyDYotix2KfZhduMINmIINio2Kcg2YXZgtin2YjZhdiqINiv2LEg2KjYsdin2KjYsSDZiNiy2YbZhyDZvtin2YfYpyDYsdinINio2KfYsiDaqdmG24zYryDYqtinINqp2LTYtCDZgduM2KjYsdmH2KfbjCDZh9mF2LPYqtix24zZhtqvINio2Ycg2KfZiNisINio2LHYs9ivLlwiXG4gICAgICBdLFxuICAgICAgXCJlblwiOiBbXG4gICAgICAgIFwiTG9jayB0aGlnaCBwYWQgZmlybWx5OiBjbGFtcCB0aGlnaCBwYWQgZG93biBzZWN1cmVseSB0byBwcmV2ZW50IGtuZWVzIGFuZCBmZW11ciBmcm9tIHJpc2luZy5cIixcbiAgICAgICAgXCJBY2hpbGxlcyBwYWQgY29udGFjdDogcG9zaXRpb24gcm9sbGVyIHBhZCBkaXJlY3RseSBiZWhpbmQgbG93ZXIgY2FsZi9BY2hpbGxlcyB0ZW5kb24uXCIsXG4gICAgICAgIFwiRnVsbCBsZWcgY3VybDogc3dlZXAgYW5rbGVzIGFsbCB0aGUgd2F5IHVuZGVyIHRoZSBzZWF0IGZvciBhIGRlZXAgaGFtc3RyaW5nIGNvbnRyYWN0aW9uLlwiLFxuICAgICAgICBcIlRocmVlLXNlY29uZCBlY2NlbnRyaWMgcmV0dXJuOiBjb250cm9sIHRoZSByZXR1cm4gc2xvd2x5IHRvIGZ1bGx5IHN0cmV0Y2ggaGFtc3RyaW5ncyB1bmRlciB0ZW5zaW9uLlwiXG4gICAgICBdXG4gICAgfSxcbiAgICBcIm1pc3Rha2VzXCI6IHtcbiAgICAgIFwiZmFcIjogW1xuICAgICAgICBcIti02YQg2KjZiNiv2YYg2KfZh9ix2YUg2LHZiNuMINix2KfZhiDaqdmHINio2KfYudirINio2KfZhNinINii2YXYr9mGINiy2KfZhtmI2YfYpyDZiCDYp9iyINiv2LPYqiDYsdmB2KrZhiDYqtmG2LQg2LnYttmE2KfZhtuMINmF24zigIzYtNmI2K9cIixcbiAgICAgICAgXCLZgtmI2LMg2K/Yp9iv2YYg2KjZhyDaqdmF2LEg2Ygg2K7ZhSDaqdix2K/ZhiDYs9ixINio2Ycg2KzZhNmIINio2LHYp9uMINin2LnZhdin2YQg2YbbjNix2YhcIixcbiAgICAgICAgXCLYr9in2YXZhtmHINit2LHaqdiq24wg2YbYp9mC2LUg2Ygg2K7ZhSDZhtqp2LHYr9mGINqp2KfZhdmEINiy2KfZhtmI2YfYpyDYqNmHINiy24zYsSDYtdmG2K/ZhNuMXCIsXG4gICAgICAgIFwi2LHZh9inINqp2LHYr9mGINi02KrYp9io4oCM2LLYr9mHINin2YfYsdmFINiv2LEg2YXYs9uM2LEg2KjYp9iy2q/YtNiqXCJcbiAgICAgIF0sXG4gICAgICBcImVuXCI6IFtcbiAgICAgICAgXCJMb29zZSB0aGlnaCBjbGFtcCBhbGxvd2luZyB0aGlnaHMgdG8gbGlmdCBvZmYgdGhlIHNlYXQgcGFkLlwiLFxuICAgICAgICBcIkFyY2hpbmcgbG93ZXIgYmFjayBhbmQgdGhyb3dpbmcgaGVhZCBmb3J3YXJkIHRvIGNvbXBsZXRlIHRoZSBjdXJsLlwiLFxuICAgICAgICBcIlNob3J0ZW5pbmcgcmFuZ2Ugb2YgbW90aW9uIHdpdGhvdXQgZnVsbCBrbmVlIGZsZXhpb24gdW5kZXIgdGhlIHNlYXQuXCIsXG4gICAgICAgIFwiU25hcHBpbmcga25lZXMgYmFjayBpbnRvIGZ1bGwgZXh0ZW5zaW9uIHJhcGlkbHkgd2l0aG91dCBjb250cm9sLlwiXG4gICAgICBdXG4gICAgfVxuICB9LFxuXCIwNjUyXCI6IHtcbiAgICBcImlkXCI6IFwiMDY1MlwiLFxuICAgIFwidGVtcG9cIjogXCIyLTEtMS0xXCIsXG4gICAgXCJyZXN0XCI6IDkwLFxuICAgIFwiY3Vlc1wiOiB7XG4gICAgICBcImZhXCI6IFtcbiAgICAgICAgXCLYtNix2YjYuSDYqNinINii2YjbjNiy2KfZhiDYtNiv2YYg2YHYudin2YQgKEFjdGl2ZSBIYW5nKTog2YLYqNmEINin2LIg2LTYsdmI2Lkg2KjYp9mE2Kcg2qnYtNuM2K/ZhtiMINqp2KrZgeKAjNmH2Kcg2LHYpyDYqNmHINm+2KfbjNuM2YYg2Kjaqdi024zYryAoRGVwcmVzc2lvbikg2Ygg2LnYttmE2KfYqiDYstuM2LHYqNi62YQg2LHYpyDYs9mB2Kog2qnZhtuM2K8uXCIsXG4gICAgICAgIFwi2YfYr9in24zYqiDZgtmB2LPZhyDYs9uM2YbZhyDYqNmHINmF24zZhNmHOiDYqti12YjYsSDaqdmG24zYryDYs9uM2YbZhyDYsdinINio2Ycg2LPZhdiqINmF24zZhNmHINm+2LHYqtin2Kgg2YXbjOKAjNqp2YbbjNiv2Iwg2YbZhyDYp9uM2YbaqdmHINmB2YLYtyDahtin2YbZhyDYsdinINio2Ycg2LLZiNixINio2Ycg2KjYp9mE2KfbjCDZhduM2YTZhyDYqNix2LPYp9mG24zYry5cIixcbiAgICAgICAgXCLZgdi02LHYr9mGINii2LHZhtis4oCM2YfYpyDYqNmHINm+2YfZhNmI2YfYpzog2K/YsSDYt9mI2YQg2K3Ysdqp2KrYjCDYotix2YbYrOKAjNmH2Kcg2LHYpyDYqNmHINiz2YXYqiDZvtin24zbjNmGINmIINiv2KfYrtmEINiv2YbYr9mH4oCM2YfYpyDYqNqp2LTbjNivINiq2Kcg2KjbjNi02KrYsduM2YYg2KrZhti0INix2YjbjCDYudi22YTYp9iqINm+2LTYqtuMINio2LLYsdqvIChMYXRzKSDYqNin2LTYry5cIixcbiAgICAgICAgXCLZgdix2YjYryDYqNinINqp2YbYqtix2YQg2qnYp9mF2YQ6INmB2KfYsiDZhdmG2YHbjCDYsdinINio2Kcg2qnZhtiq2LHZhCDYudi22YTYp9mG24wg2b7Yp9uM24zZhiDYqNuM2KfbjNuM2K8g2Ygg2KfYsiDYsdmH2Kcg2qnYsdiv2YYg2YbYp9qv2YfYp9mG24wg2YjYstmGINio2K/ZhiDYsdmI24wg2KrYp9mG2K/ZiNmGINi02KfZhtmHINiu2YjYr9iv2KfYsduMINqp2YbbjNivLlwiXG4gICAgICBdLFxuICAgICAgXCJlblwiOiBbXG4gICAgICAgIFwiSW5pdGlhdGUgd2l0aCBhY3RpdmUgaGFuZzogZGVwcmVzcyBzaG91bGRlciBibGFkZXMgYW5kIGVuZ2FnZSBsYXRzIGJlZm9yZSBiZW5kaW5nIHlvdXIgZWxib3dzLlwiLFxuICAgICAgICBcIkNoZXN0IHRvIGJhcjogcHVsbCB5b3VyIHN0ZXJudW0gdG93YXJkIHRoZSBiYXIgcmF0aGVyIHRoYW4gc3RyYWluaW5nIG5lY2sgdG8gZ2V0IHlvdXIgY2hpbiBvdmVyLlwiLFxuICAgICAgICBcIkRyaXZlIGVsYm93cyB0byBoaXBzOiBwdWxsIGVsYm93cyBkb3duIGFuZCBiYWNrIHRvd2FyZCB5b3VyIHJpYnMgdG8gcmVjcnVpdCBsYXRpc3NpbXVzIGRvcnNpIGZ1bGx5LlwiLFxuICAgICAgICBcIkNvbnRyb2xsZWQgZWNjZW50cmljIGRlc2NlbnQ6IGxvd2VyIHVuZGVyIGNvbnRyb2wgdG8gZGVhZCBoYW5nIHdpdGhvdXQgZHJvcHBpbmcgb250byBjb25uZWN0aXZlIHRpc3N1ZS5cIlxuICAgICAgXVxuICAgIH0sXG4gICAgXCJtaXN0YWtlc1wiOiB7XG4gICAgICBcImZhXCI6IFtcbiAgICAgICAgXCLaqduM2b7bjNmG2q8g2Ygg2KrYp9ioINiv2KfYr9mGINiq2YbYryDZvtin2YfYpyDYqNix2KfbjCDYp9iz2KrZgdin2K/ZhyDYp9iyINi02KrYp9ioINio2K/ZhiAoS2lwcGluZykg2K/YsSDYqtmF2LHbjNmGINmC2K/Ysdiq24xcIixcbiAgICAgICAgXCLYrNmE2Ygg2KLZhdiv2YYg2KjbjNi0INin2LIg2K3YryDYtNin2YbZh+KAjNmH2Kcg2K/YsSDYqNin2YTYp9uMINit2LHaqdiqIChJbnRlcm5hbCByb3RhdGlvbikg2qnZhyDZhdmI2KzYqCDYs9in24zYtCDYr9ixINmF2YHYtdmEINi02KfZhtmHINmF24zigIzYtNmI2K9cIixcbiAgICAgICAgXCLYr9in2YXZhtmHINit2LHaqdiq24wg2YbYp9mC2LUgKNm+2KfbjNuM2YYg2YbbjNin2YXYr9mGINiq2Kcg2KfZhtiq2YfYp9uMINqp2LTYtCDYqNin2LLZiNmH2Kcg24zYpyDYqNin2YTYpyDZhtix2YHYqtmGINqp2KfZgduMKVwiLFxuICAgICAgICBcItis2YTZiCDYr9in2K/ZhiDahtin2YbZhyDZiCDYp9qp2LPYqtmG2LTZhiDar9ix2K/ZhiDYqNmHINiz2YXYqiDYs9mC2YEg2KjYsdin24wg2LHYryDaqdix2K/ZhiDahtin2YbZhyDYp9iyINmF24zZhNmHXCJcbiAgICAgIF0sXG4gICAgICBcImVuXCI6IFtcbiAgICAgICAgXCJLaXBwaW5nIG9yIGtpY2tpbmcgbGVncyB0byBnZW5lcmF0ZSBtb21lbnR1bSBpbnN0ZWFkIG9mIHB1bGxpbmcgd2l0aCBiYWNrIG11c2N1bGF0dXJlLlwiLFxuICAgICAgICBcIkludGVybmFsIHNob3VsZGVyIHJvdGF0aW9uIGFuZCByb3VuZGluZyBzaG91bGRlcnMgZm9yd2FyZCBhdCB0aGUgdG9wIG9mIHRoZSByZXAuXCIsXG4gICAgICAgIFwiQ3V0dGluZyByYW5nZSBvZiBtb3Rpb24gc2hvcnQgd2l0aG91dCBmdWxsIGV4dGVuc2lvbiBhdCB0aGUgYm90dG9tIG9yIGNoaW4gb3ZlciBiYXIgYXQgdG9wLlwiLFxuICAgICAgICBcIkNyYW5pbmcgdGhlIG5lY2sgdXB3YXJkIHRvIHJlYWNoIHRoZSBiYXIuXCJcbiAgICAgIF1cbiAgICB9XG4gIH0sXG5cIjA2NjJcIjoge1xuICAgIFwiaWRcIjogXCIwNjYyXCIsXG4gICAgXCJ0ZW1wb1wiOiBcIjItMS0xLTBcIixcbiAgICBcInJlc3RcIjogNjAsXG4gICAgXCJjdWVzXCI6IHtcbiAgICAgIFwiZmFcIjogW1xuICAgICAgICBcItiu2Lcg2LXYp9mBINiz2LEg2KrYpyDZvtin2LTZhtmHIChQbGFuayBMaW5lKTog2LnYttmE2KfYqiDYtNqp2YUg2Ygg2KjYp9iz2YYg2LHYpyDYs9mB2Kog2qnZhtuM2K8g2KrYpyDYqtmG2Ycg2YXYq9mEINuM2qkg2KrYrtiq2Ycg2obZiNioINi12KfZgSDZiCDYutuM2LHZgtin2KjZhCDYrtmF2LQg2KjZhdin2YbYry5cIixcbiAgICAgICAgXCLZhdiz24zYsSDYotix2YbYrOKAjNmH2Kcg2K/YsSDYstin2YjbjNmHINu027Ug2K/Ysdis2YcgKEFycm93aGVhZCk6INiv2LPYquKAjNmH2Kcg2LHYpyDaqdmF24wg2KjYp9iy2KrYsSDYp9iyINi02KfZhtmHINio2q/YsNin2LHbjNivINmIINii2LHZhtis4oCM2YfYpyDYsdinINio2Kcg2LLYp9mI24zZhyDbtNu1INiv2LHYrNmHINmG2LPYqNiqINio2Ycg2KjYr9mGINio2Ycg2LnZgtioINmH2K/Yp9uM2Kog2qnZhtuM2K8uXCIsXG4gICAgICAgIFwi2YTZhdizINiy2YXbjNmGINio2Kcg2LPbjNmG2Yc6INiz24zZhtmHINix2Kcg2KjZhyDYotix2KfZhduMINiq2Kcg2obZhtivINiz2KfZhtiq24zigIzZhdiq2LHbjCDYstmF24zZhiDZvtin24zbjNmGINio24zYp9mI2LHbjNivINio2K/ZiNmGINin24zZhtqp2Ycg2LTaqdmFINuM2Kcg2KjYp9iz2YYg2LLZhduM2YYg2LHYpyDZhNmF2LMg2qnZhtivLlwiLFxuICAgICAgICBcItmB2LTYp9ixINmB2LnYp9mEINiv2LEg2KjYp9mE2KcgKFByb3RyYWN0aW9uKTog2K/YsSDYqNin2YTYp9iq2LHbjNmGINmG2YLYt9mH2Iwg2KjYpyDYr9mI2LEg2qnYsdiv2YYg2LLZhduM2YYg2KfYsiDYrtmI2K/YjCDaqdiq2YHigIzZh9inINix2Kcg2qnZhduMINio2Ycg2LPZhdiqINio24zYsdmI2YYg2KjYp9iyINqp2YbbjNivLlwiXG4gICAgICBdLFxuICAgICAgXCJlblwiOiBbXG4gICAgICAgIFwiUmlnaWQgcGxhbmsgcG9zaXRpb246IHNxdWVlemUgZ2x1dGVzIGFuZCBicmFjZSBjb3JlIHNvIGhlYWQsIGhpcHMsIGFuZCBoZWVscyBmb3JtIG9uZSBzdHJhaWdodCBsaW5lLlwiLFxuICAgICAgICBcIkFycm93aGVhZCBlbGJvdyBwYXRoOiBwb3NpdGlvbiBoYW5kcyBzbGlnaHRseSB3aWRlciB0aGFuIHNob3VsZGVycyBhbmQgdHVjayBlbGJvd3Mgcm91Z2hseSA0NSBkZWdyZWVzLlwiLFxuICAgICAgICBcIkNoZXN0IHRvIGZsb29yOiBsb3dlciBzbW9vdGhseSB1bnRpbCBzdGVybnVtIGhvdmVycyAxLTIgaW5jaGVzIGFib3ZlIHRoZSBkZWNrIHdpdGhvdXQgc2FnZ2luZyBoaXBzLlwiLFxuICAgICAgICBcIkFjdGl2ZSBwdXNoLWF3YXk6IGRyaXZlIHRoZSBncm91bmQgYXdheSBhdCBsb2Nrb3V0LCBhbGxvd2luZyBuYXR1cmFsIHNjYXB1bGFyIHByb3RyYWN0aW9uLlwiXG4gICAgICBdXG4gICAgfSxcbiAgICBcIm1pc3Rha2VzXCI6IHtcbiAgICAgIFwiZmFcIjogW1xuICAgICAgICBcItin2YHYqtin2K/ZhiDYqNin2LPZhiDYqNmHINiz2YXYqiDZvtin24zbjNmGICjYp9mB2KrYp9iv2q/bjCDaqdmF2LHbjCkg2YbYp9i024wg2KfYsiDYs9iz2KrbjCDYudi22YTYp9iqINi02qnZhVwiLFxuICAgICAgICBcItio2KfZhNinINiv2KfYr9mGINio24zYtCDYp9iyINit2K8g2KjYp9iz2YYg2KjZhyDYtNqp2YQg2qnZiNmHICjZvtin24zaqSDYstiv2YYpINio2LHYp9uMINmB2LHYp9ixINin2LIg2YHYtNin2LEg2YjYstmGINio2K/ZhlwiLFxuICAgICAgICBcItio2KfYsiDaqdix2K/ZhiDbuduwINiv2LHYrNmHINii2LHZhtis4oCM2YfYpyDYqNmHINin2LfYsdin2YEg2qnZhyDYqNin2LnYqyDYs9in24zYtCDZiCDYr9ix2K8g2K/YsSDZhdmB2LXZhCDYtNin2YbZhyDZhduM4oCM2LTZiNivXCIsXG4gICAgICAgIFwi2K7ZhSDaqdix2K/ZhiDZgdmC2Lcg2q/Ysdiv2YYg2KjZhyDYs9mF2Kog2LLZhduM2YYg2KjZhyDYrNin24wg2b7Yp9uM24zZhiDYqNix2K/ZhiDaqdmEINmC2YHYs9mHINiz24zZhtmHXCJcbiAgICAgIF0sXG4gICAgICBcImVuXCI6IFtcbiAgICAgICAgXCJTYWdnaW5nIGhpcHMgYW5kIGh5cGVyZXh0ZW5kaW5nIGx1bWJhciBzcGluZSBkdWUgdG8gaW5hY3RpdmUgY29yZS5cIixcbiAgICAgICAgXCJQaWtpbmcgaGlwcyBpbnRvIHRoZSBhaXIgdG8gcmVkdWNlIHRoZSBlZmZlY3RpdmUgbG9hZC5cIixcbiAgICAgICAgXCJGbGFyaW5nIGVsYm93cyB3aWRlIGF0IDkwIGRlZ3JlZXMsIHN0cmVzc2luZyBhbnRlcmlvciBzaG91bGRlciBjYXBzdWxlcy5cIixcbiAgICAgICAgXCJIZWFkIGJvYmJpbmcgZG93bndhcmQgaW5zdGVhZCBvZiBsb3dlcmluZyB0aGUgZW50aXJlIGNoZXN0IHRvIHRoZSBmbG9vci5cIlxuICAgICAgXVxuICAgIH1cbiAgfSxcblwiMDg2MVwiOiB7XG4gICAgXCJpZFwiOiBcIjA4NjFcIixcbiAgICBcInRlbXBvXCI6IFwiMi0xLTEtMVwiLFxuICAgIFwicmVzdFwiOiA5MCxcbiAgICBcImN1ZXNcIjoge1xuICAgICAgXCJmYVwiOiBbXG4gICAgICAgIFwi2K3Zgdi4INiy2KfZiNuM2Ycg2YbYsdmFINiv2LEg2LLYp9mG2YjZh9inOiDYstin2YbZiNmH2Kcg2LHYpyDaqdmF24wg2K7ZhSDZhtqv2Ycg2K/Yp9ix24zYryDZiCDZh9ix2q/YsiDYstin2YbZiNmH2Kcg2LHYpyDaqdin2YXZhNin2Ysg2YLZgdmEINmG2qnZhtuM2K8g2KrYpyDZgdi02KfYsSDYqNmHINqp2YXYsSDZhtuM2YHYqtivLlwiLFxuICAgICAgICBcItiq2YbZhyDYudmF2YjYryDZiCDYs9uM2YbZhyDYsdmIINio2Ycg2KjYp9mE2Kc6INio2KfZhNin2KrZhtmHINix2Kcg2LnZhdmI2K8g2Ygg2qnYtNuM2K/ZhyDZhtqv2Ycg2K/Yp9i02KrZhyDZiCDYp9iyINmG2YjYs9in2YbigIzZh9in24wg2b7Ysdiq2KfYqNuMINio2Ycg2KzZhNmIINmIINi52YLYqCDYrtmI2K/Yr9in2LHbjCDaqdmG24zYry5cIixcbiAgICAgICAgXCLaqdi024zYr9mGINiv2LPYqtqv24zYsdmHINio2Ycg2LPZhdiqINmG2KfZgTog2K/Ys9iq2q/bjNix2Ycg2LHYpyDZhdiz2KrZgtuM2YXYp9mLINio2Ycg2LPZhdiqINmC2LPZhdiqINm+2KfbjNuM2YbbjCDYr9mG2K/Zh+KAjNmH2Kcg2Ygg2YbYp9mBINio2qnYtNuM2K8uXCIsXG4gICAgICAgIFwi2KzZhdi5INqp2LHYr9mGINiq24zYutmH4oCM2YfYp9uMINqp2KrZgSDYr9ixINin2YjYrDog2K/YsSDYp9mG2KrZh9in24wg2qnYtNi02Iwg2LTYp9mG2Ycg2Ygg2qnYqtmB4oCM2YfYpyDYsdinINio2Ycg2LnZgtioINio2LHYp9mG24zYryDZiCDbjNqpINir2KfZhtuM2Ycg2KfZhtmC2KjYp9i2INix2Kcg2K3Zgdi4INqp2YbbjNivLlwiXG4gICAgICBdLFxuICAgICAgXCJlblwiOiBbXG4gICAgICAgIFwiU29mdCBrbmVlcyBvbiBmb290cGxhdGVzOiBrZWVwIGEgc2xpZ2h0IGJlbmQgaW4ga25lZXMgdGhyb3VnaG91dCB0byBzYWZlZ3VhcmQgbG93ZXIgYmFjayBsZXZlcmFnZS5cIixcbiAgICAgICAgXCJVcHJpZ2h0IHJpZ2lkIHRvcnNvOiBzaXQgdGFsbCB3aXRoIGFuIGVuZ2FnZWQgY29yZSwgYXZvaWRpbmcgYmFjay1hbmQtZm9ydGggcm9ja2luZyBtb21lbnR1bS5cIixcbiAgICAgICAgXCJSb3cgdG8gbG93ZXIgcmliY2FnZTogZ3VpZGUgdGhlIGNhYmxlIGF0dGFjaG1lbnQgZGlyZWN0bHkgaW50byB0aGUgbG93ZXIgc3Rlcm51bS91bWJpbGljYWwgbGluZS5cIixcbiAgICAgICAgXCJTY2FwdWxhciByZXRyYWN0aW9uIGhvbGQ6IGFjdGl2ZWx5IHBpbmNoIHNob3VsZGVyIGJsYWRlcyB0b2dldGhlciBhbmQgaG9sZCBwZWFrIGNvbnRyYWN0aW9uIGZvciBhIGZ1bGwgc2Vjb25kLlwiXG4gICAgICBdXG4gICAgfSxcbiAgICBcIm1pc3Rha2VzXCI6IHtcbiAgICAgIFwiZmFcIjogW1xuICAgICAgICBcItm+2LHYqtin2Kgg2qnYsdiv2YYg2KjYp9mE2KfYqtmG2Ycg2KjZhyDYrNmE2Ygg2Ygg2LnZgtioINmF2KvZhCDZgtin24zZguKAjNix2KfZhtuMINio2LHYp9uMINis2KfYqNmH4oCM2KzYpyDaqdix2K/ZhiDZiNiy2YbZh+KAjNmH2KfbjCDYs9mG2q/bjNmG4oCM2KrYsVwiLFxuICAgICAgICBcItmC2YjYsyDYr9in2K/ZhiDbjNinINqv2LHYryDaqdix2K/ZhiDYqNuM2LQg2KfYsiDYrdivINqp2YXYsSDYr9ixINmB2KfYsiDYsdmH2Kcg2qnYsdiv2YYg2qnYp9io2YRcIixcbiAgICAgICAgXCLYqNin2YTYpyDYotmI2LHYr9mGINiv2LPYqtqv24zYsdmHINio2Ycg2LPZhdiqINiy24zYsSDYqNi62YQg24zYpyDar9mE2Ygg2qnZhyDZgdi02KfYsSDYsdinINin2LIg2LnYttmE2KfYqiDZvti02KrbjCDYqNix2YXbjOKAjNiv2KfYsdivXCIsXG4gICAgICAgIFwi2YLZgdmEINqp2LHYr9mGINqp2KfZhdmEINmF2YHYp9i12YQg2LLYp9mG2Ygg2LHZiNuMINm+2KfbjNmH4oCM2YfYp9uMINiv2LPYqtqv2KfZh1wiXG4gICAgICBdLFxuICAgICAgXCJlblwiOiBbXG4gICAgICAgIFwiRXhjZXNzaXZlIGJhY2stYW5kLWZvcnRoIHRvcnNvIHN3aW5naW5nIHRvIGNyZWF0ZSBtb21lbnR1bS5cIixcbiAgICAgICAgXCJSb3VuZGluZyB0aGUgbHVtYmFyIHNwaW5lIHdoZW4gcmVhY2hpbmcgZm9yd2FyZCBpbiB0aGUgZWNjZW50cmljIHBoYXNlLlwiLFxuICAgICAgICBcIlB1bGxpbmcgdGhlIGhhbmRsZSB1cCB0b3dhcmQgdGhlIGNoaW4gb3IgY29sbGFyYm9uZXMuXCIsXG4gICAgICAgIFwiTG9ja2luZyBrbmVlcyBvdXQgcmlnaWRseSBhZ2FpbnN0IHRoZSBmb290cmVzdHMuXCJcbiAgICAgIF1cbiAgICB9XG4gIH0sXG5cIjE0NTlcIjoge1xuICAgIFwiaWRcIjogXCIxNDU5XCIsXG4gICAgXCJ0ZW1wb1wiOiBcIjMtMS0xLTBcIixcbiAgICBcInJlc3RcIjogOTAsXG4gICAgXCJjdWVzXCI6IHtcbiAgICAgIFwiZmFcIjogW1xuICAgICAgICBcItmF2LPbjNixINiv2YXYqNmE4oCM2YfYpyDYr9ixINin2YXYqtiv2KfYryDYsdin2YY6INiv2YXYqNmE4oCM2YfYpyDYsdinINmF2YXYp9izINio2Kcg2LPYt9itINmC2K/Yp9mF24wg2LHYp9mGINmIINiz2KfZgiDYqNmHINiz2YXYqiDZvtin24zbjNmGINiz2LEg2K/Zh9uM2K8g2KrYpyDYqNin2LEg2KjZhyDaqdmF2LEg2YbbjNmB2KrYry5cIixcbiAgICAgICAgXCLZhNmI2YTYpyDYtNiv2YYg2LnZhduM2YIg2YTar9mGOiDYqti12YjYsSDaqdmG24zYryDYqNinINio2KfYs9mGINmF24zigIzYrtmI2KfZh9uM2K8g2K/YsSDZvti02Kog2LPYsdiq2KfZhiDYsdinINio2KjZhtiv24zYr9ibINiy2KfZhtmI2YfYpyDYstin2YjbjNmHINir2KfYqNiqINmIINiu2YXYtCDYrNiy2KbbjCDYr9in2LHZhtivLlwiLFxuICAgICAgICBcItiz2YHYqiDaqdix2K/ZhiDYudi22YTYp9iqINiy24zYsdio2LrZhDog2K/Zhdio2YTigIzZh9inINix2Kcg2YXYrdqp2YUg2Ybar9mHINiv2KfYtNiq2Ycg2Ygg2qnYqtmB4oCM2YfYpyDYsdinINiz2YHYqiDaqdmG24zYryDYqtinINio2KfZhNin2KrZhtmHINqv2LHYryDZhti02YjYry5cIixcbiAgICAgICAgXCLYqtmI2YLZgSDYqNinINqp2LTYtCDZh9mF2LPYqtix24zZhtqvOiDYqNmHINmF2K3YtiDYrdizINqp2LTYtCDZhdin2qnYs9uM2YXZhSDYr9ixINi52LbZhNin2Kog2b7YtNiqINix2KfZhtiMINmB2KfYsiDYqNin2LLar9i02Kog2LHYpyDYqNinINis2YTZiCDYsdin2YbYr9mGINio2KfYs9mGINii2LrYp9iyINqp2YbbjNivLlwiXG4gICAgICBdLFxuICAgICAgXCJlblwiOiBbXG4gICAgICAgIFwiRHVtYmJlbGxzIHNoYXZlIGxlZ3M6IHRyYWNlIHRoZSBkdW1iYmVsbHMgY2xvc2UgdG8gdGhlIGZyb250IG9mIHRoaWdocyBhbmQgc2hpbnMgdGhyb3VnaG91dCB0aGUgaGluZ2UuXCIsXG4gICAgICAgIFwiUHVzaCBoaXBzIHRvIHdhbGw6IGltYWdpbmUgdG91Y2hpbmcgdGhlIHdhbGwgYmVoaW5kIHlvdSB3aXRoIHlvdXIgaGlwcyB3aGlsZSBtYWludGFpbmluZyBzb2Z0LCBmaXhlZCBrbmVlcy5cIixcbiAgICAgICAgXCJMYXQgZW5nYWdlbWVudDogcGFjayBsYXRzIHRvIHByZXZlbnQgZHVtYmJlbGxzIGZyb20gZHJpZnRpbmcgZm9yd2FyZCBhd2F5IGZyb20gdGhlIGJvZHkuXCIsXG4gICAgICAgIFwiUmV2ZXJzZSBhdCBoYW1zdHJpbmcgc3RyZXRjaDogdHJhbnNpdGlvbiBzbW9vdGhseSBpbnRvIHRoZSBjb25jZW50cmljIHB1bGwgdGhlIG1vbWVudCBkZWVwIGhhbXN0cmluZyB0ZW5zaW9uIGlzIHJlYWNoZWQuXCJcbiAgICAgIF1cbiAgICB9LFxuICAgIFwibWlzdGFrZXNcIjoge1xuICAgICAgXCJmYVwiOiBbXG4gICAgICAgIFwi2KrYqNiv24zZhCDYrdix2qnYqiDYqNmHINin2LPaqdin2Kog2KjYpyDYrtmFINqp2LHYr9mGINmF2KrZiNin2YTbjCDYstin2YbZiNmH2Kcg2KjZhyDYrNin24wg2YTZiNmE2Kcg2qnYsdiv2YYg2KjYp9iz2YZcIixcbiAgICAgICAgXCLZgtmI2LMg2K/Yp9iv2YYg24zYpyDar9ix2K8g2qnYsdiv2YYg2LPYqtmI2YYg2YHZgtix2KfYqiDYqNix2KfbjCDYsdiz2KfZhtiv2YYg2K/Zhdio2YTigIzZh9inINio2Ycg2LLZhduM2YZcIixcbiAgICAgICAgXCLZgdin2LXZhNmHINqv2LHZgdiq2YYg2K/Zhdio2YTigIzZh9inINin2LIg2b7Yp9mH2Kcg2K/YsSDYp9mG2KrZh9in24wg2YHYp9iyINmF2YbZgduMXCIsXG4gICAgICAgIFwi2Ybar9in2Ycg2KjZhyDYqNin2YTYpyDbjNinINix2KfYs9iqINqp2LHYr9mGINqv2LHYr9mGINio2Ycg2KzYp9uMINit2YHYuCDYs9iq2YjZhiDZgdmC2LHYp9iqINiu2YbYq9uMXCJcbiAgICAgIF0sXG4gICAgICBcImVuXCI6IFtcbiAgICAgICAgXCJCZW5kaW5nIGtuZWVzIGNvbnRpbnVvdXNseSwgdHVybmluZyB0aGUgaGluZ2UgaW50byBhIHNxdWF0LlwiLFxuICAgICAgICBcIlJvdW5kaW5nIGx1bWJhciBzcGluZSBpbiBhbiBhdHRlbXB0IHRvIHRvdWNoIHRoZSBmbG9vciB3aXRoIGR1bWJiZWxscy5cIixcbiAgICAgICAgXCJMZXR0aW5nIGR1bWJiZWxscyBzd2luZyBvdXR3YXJkIGF3YXkgZnJvbSBsZWdzLlwiLFxuICAgICAgICBcIkh5cGVyZXh0ZW5kaW5nIHRoZSBuZWNrIGluc3RlYWQgb2Yga2VlcGluZyBhIG5ldXRyYWwgbmVjayBsaW5lLlwiXG4gICAgICBdXG4gICAgfVxuICB9LFxuXCIxNzYwXCI6IHtcbiAgICBcImlkXCI6IFwiMTc2MFwiLFxuICAgIFwidGVtcG9cIjogXCIzLTEtMS0wXCIsXG4gICAgXCJyZXN0XCI6IDYwLFxuICAgIFwiY3Vlc1wiOiB7XG4gICAgICBcImZhXCI6IFtcbiAgICAgICAgXCLar9ix2YHYqtmGINiv2YXYqNmEINmF2KvZhCDYrNin2YUgKEdvYmxldCBIb2xkKTog2KfZhtiq2YfYp9uMINio2KfZhNin24zbjCDYr9mF2KjZhCDYsdinINio2Kcg2qnZgSDYr9mIINiv2LPYqiDYstuM2LEg2obYp9mG2Ycg2Ygg2YXZhdin2LMg2KjZhyDYrNmG2KfYuiDYs9uM2YbZhyDYqNqv24zYsduM2K8uXCIsXG4gICAgICAgIFwi2KLYsdmG2KzigIzZh9inINiv2KfYrtmEINiy2KfZhtmI2YfYpzog2YfZhtqv2KfZhSDZhti02LPYqtmGINio2Ycg2LnZhdmCINin2LPaqdin2KrYjCDYotix2YbYrOKAjNmH2Kcg2LHYpyDYqNmHINiv2KfYrtmEINiy2KfZhtmI2YfYpyDZh9iv2KfbjNiqINqp2YbbjNivINiq2Kcg2YXYs9uM2LEg2KjYp9iyINi02K/ZhiDYstin2YbZiNmH2Kcg2K3Zgdi4INi02YjYry5cIixcbiAgICAgICAgXCLZgtin2YXYqiDaqdin2YXZhNin2Ysg2qnYtNuM2K/ZhyDZiCDYudmF2YjYr9uMOiDZiNiy2YYg2KzZhNmI24wg2LPbjNmG2Ycg2KjZhyDYudmG2YjYp9mGINmI2LLZhtmHINiq2LnYp9iv2YQg2LnZhdmEINmF24zigIzaqdmG2K/YmyDYp9iyINin24zZhiDZhdiy24zYqiDYqNix2KfbjCDYrdmB2Lgg2KrZhtmHINi52YXZiNiv24wg2Ygg2LnZhdmCINin2LPaqdin2Kog2KfYs9iq2YHYp9iv2Ycg2qnZhtuM2K8uXCIsXG4gICAgICAgIFwi2YHYtNin2LEg2YXYqtmI2KfYstmGINqp2YEg2b7Ypzog2KjYpyDYqtmF2KfZhSDYs9i32K0g2qnZgSDZvtinINio2Ycg2LLZhduM2YYg2YHYtNin2LEg2KLZiNix24zYryDZiCDYqNmHINio2KfZhNinINio2KfYstqv2LHYr9uM2K8uXCJcbiAgICAgIF0sXG4gICAgICBcImVuXCI6IFtcbiAgICAgICAgXCJHb2JsZXQgY3VwIGhvbGQ6IGN1cCB0aGUgdXBwZXIgaGVhZCBvZiB0aGUgZHVtYmJlbGwgd2l0aCBib3RoIHBhbG1zIGNsb3NlIGFnYWluc3QgeW91ciB1cHBlciBjaGVzdC5cIixcbiAgICAgICAgXCJFbGJvd3MgdHJhY2sgaW5zaWRlIGtuZWVzOiBhcyB5b3UgaGl0IGJvdHRvbSBkZXB0aCwgbGV0IGVsYm93cyBnZW50bHkgdHJhY2sgYmV0d2VlbiBrbmVlcyB0byBvcGVuIGhpcCBhZGR1Y3RvcnMuXCIsXG4gICAgICAgIFwiVXByaWdodCBjb3VudGVyYmFsYW5jZTogdXNlIHRoZSBhbnRlcmlvciBsb2FkIGFzIGEgY291bnRlcmJhbGFuY2UgdG8ga2VlcCB5b3VyIHNwaW5lIHRhbGwgYW5kIGhpdCBmdWxsIGRlcHRoIGNvbWZvcnRhYmx5LlwiLFxuICAgICAgICBcIkRyaXZlIHRocm91Z2ggd2hvbGUgZm9vdDogcHVzaCBpbnRvIHRoZSBmbG9vciB0aHJvdWdoIHlvdXIgaGVlbHMgYW5kIGJhbGxzIG9mIGZlZXQgdG9nZXRoZXIuXCJcbiAgICAgIF1cbiAgICB9LFxuICAgIFwibWlzdGFrZXNcIjoge1xuICAgICAgXCJmYVwiOiBbXG4gICAgICAgIFwi2K/ZiNixINi02K/ZhiDYr9mF2KjZhCDYp9iyINmC2YHYs9mHINiz24zZhtmHINqp2Ycg2KjYp9i52Ksg2qnYtNuM2K/ar9uMINi02K/bjNivINi52LbZhNin2Kog2KjYp9iy2Ygg2Ygg2KfZgdiq2KfYr9mGINiq2YbZhyDYqNmHINis2YTZiCDZhduM4oCM2LTZiNivXCIsXG4gICAgICAgIFwi2q/YsdivINi02K/ZhiDYs9iq2YjZhiDZgdmC2LHYp9iqINmIINin2YHYqtin2K/ZhiDYtNin2YbZh+KAjNmH2Kcg2KjZhyDZvtin24zbjNmGXCIsXG4gICAgICAgIFwi2obYsdiu2LQg2LLYp9mG2YjZh9inINio2Ycg2K/Yp9iu2YQg2KjZhyDYrNin24wg2KjYp9iyINqp2LHYr9mGINii2YbZh9inINiv2LEg2YXYs9uM2LEg2b7Zhtis2Ycg2b7Yp1wiLFxuICAgICAgICBcItio2YTZhtivINi02K/ZhiDZvtin2LTZhtmHINm+2KfZh9inINin2LIg2LHZiNuMINiy2YXbjNmGINiv2LEg2KfZhtiq2YfYp9uMINi52YXZgiDYp9iz2qnYp9iqXCJcbiAgICAgIF0sXG4gICAgICBcImVuXCI6IFtcbiAgICAgICAgXCJIb2xkaW5nIHRoZSBkdW1iYmVsbCBhd2F5IGZyb20gdGhlIGNoZXN0LCBjYXVzaW5nIHVwcGVyIGJhY2sgZmF0aWd1ZSBhbmQgZm9yd2FyZCBwaXRjaC5cIixcbiAgICAgICAgXCJSb3VuZGluZyB0aGUgdGhvcmFjaWMgc3BpbmUgYW5kIGxldHRpbmcgc2hvdWxkZXJzIGRyb3AgZm9yd2FyZC5cIixcbiAgICAgICAgXCJLbmVlIHZhbGd1cyBjb2xsYXBzZSBpbnN0ZWFkIG9mIHRyYWNraW5nIG91dHdhcmQgb3ZlciB0b2VzLlwiLFxuICAgICAgICBcIkhlZWxzIGxpZnRpbmcgYXQgdGhlIGJvdHRvbSBvZiB0aGUgc3F1YXQuXCJcbiAgICAgIF1cbiAgICB9XG4gIH0sXG5cIjQyMDhcIjoge1xuICAgIFwiaWRcIjogXCI0MjA4XCIsXG4gICAgXCJ0ZW1wb1wiOiBcIlgtMC0xLTBcIixcbiAgICBcInJlc3RcIjogNjAsXG4gICAgXCJjdWVzXCI6IHtcbiAgICAgIFwiZmFcIjogW1xuICAgICAgICBcItiq2KfYqCDZh9mF2KfZh9mG2q8g2K/Ys9iq4oCM2YfYpzog2K/Ys9iq4oCM2YfYpyDYsdinINmH2YXigIzYstmF2KfZhiDYqNinINiu2YUg2LTYr9mGINiy2KfZhtmI2YfYpyDYqNmHINi52YLYqCDYqNio2LHbjNivINiq2Kcg2KjbjNi02KrYsduM2YYg2KrZiNin2YYg2b7Ysdiq2KfYqNuMINin24zYrNin2K8g2LTZiNivLlwiLFxuICAgICAgICBcItmB2LHZiNivINmG2LHZhSDZiCDYqNuM4oCM2LXYr9inOiDYsdmI24wg2LPbjNmG2Ycg2Ygg2b7Zhtis2Ycg2b7YpyDZgdix2YjYryDYqNuM2KfbjNuM2K8g2Ygg2LbYsdio2Ycg2LHYpyDYqNinINiu2YUg2qnYsdiv2YYg2YXZhNin24zZhSDYstin2YbZiNmH2Kcg2YXYs9iq2YfZhNqpINqp2YbbjNivLlwiLFxuICAgICAgICBcItiq2KvYqNuM2Kog2qnYp9mF2YQg2K/YsSDYqNin2YTYpzog2YLYqNmEINin2LIg2b7Yp9uM24zZhiDYotmF2K/ZhtiMINmC2KfZhdiqINiu2YjYryDYsdinINix2YjbjCDYrNi52KjZhyDaqdin2YXZhNin2Ysg2LXYp9mBINmIINmF2YHYp9i12YQg2YTar9mGINix2Kcg2KjYp9iyINqp2YbbjNivLlwiLFxuICAgICAgICBcItqv2KfZhSDYqtqp4oCM2b7Yp9uM24wg2qnZhtiq2LHZhOKAjNi02K/Zhzog2KjZhyDZvtin24zbjNmGINmG2b7YsduM2K/YmyDYqNinINqv2KfZhSDYqtqp4oCM2b7Yp9uM24wg2Ygg2KrZhdix2qnYsiDYsdmI24wg2qnZhtiq2LHZhCDYudi22YTZhyDZgdix2YjYryDYqNuM2KfbjNuM2K8uXCJcbiAgICAgIF0sXG4gICAgICBcImVuXCI6IFtcbiAgICAgICAgXCJTeW5jaHJvbml6ZWQgYXJtIHN3aW5nOiBzd2luZyBhcm1zIGJhY2sgZHVyaW5nIHRoZSBkaXAgdG8gbWF4aW1pemUgdmVydGljYWwgZHJpdmUuXCIsXG4gICAgICAgIFwiU29mdCBhbmQgcXVpZXQgbGFuZGluZzogYWJzb3JiIGltcGFjdCB0aHJvdWdoIHRoZSBiYWxscyBvZiB0aGUgZmVldCBhbmQgYmVudCBrbmVlcy5cIixcbiAgICAgICAgXCJGdWxsIGV4dGVuc2lvbiBhdCB0b3A6IHN0YW5kIGNvbXBsZXRlbHkgdXByaWdodCB3aXRoIGhpcHMgZXh0ZW5kZWQgYmVmb3JlIHN0ZXBwaW5nIGRvd24uXCIsXG4gICAgICAgIFwiQ29udHJvbGxlZCBzdGVwLWRvd246IHN0ZXAgZG93biBvbmUgbGVnIGF0IGEgdGltZSByYXRoZXIgdGhhbiBqdW1waW5nIGRvd24uXCJcbiAgICAgIF1cbiAgICB9LFxuICAgIFwibWlzdGFrZXNcIjoge1xuICAgICAgXCJmYVwiOiBbXG4gICAgICAgIFwi2qnZiNio24zYr9mGINm+2KfZh9inINix2YjbjCDYrNi52KjZhyDZiCDZgdix2YjYryDYqNinINiy2KfZhtmI2YfYp9uMINmC2YHZhOKAjNi02K/ZhyAo2YHYtNin2LEg2YXYrtix2Kgg2LHZiNuMINmF2YHYtdmEINiy2KfZhtmIKVwiLFxuICAgICAgICBcItm+2LHbjNiv2YYg2YXYs9iq2YLbjNmFINio2Ycg2b7Yp9uM24zZhiDYqNmHINis2KfbjCDar9in2YUg2KraqeKAjNm+2KfbjNuMICjYrti32LEg2KLYs9uM2Kgg2KjZhyDYqtin2YbYr9mI2YYg2KLYtNuM2YQpXCIsXG4gICAgICAgIFwi2K7ZhSDYtNiv2YYg2KjbjNi0INin2LIg2K3YryDYqNin2YTYp9iq2YbZhyDYqNmHINis2YTZiCDYr9ixINiy2YXYp9mGINm+2LHYtCDbjNinINmB2LHZiNivXCIsXG4gICAgICAgIFwi2YHYsdmI2K8g2K/YsSDZhNio2Ycg2KzYudio2Ycg2KjZhyDYrNin24wg2YXYsdqp2LIg2LPYt9itINmF2YLYt9i5XCJcbiAgICAgIF0sXG4gICAgICBcImVuXCI6IFtcbiAgICAgICAgXCJMYW5kaW5nIHdpdGggbG9ja2VkIGtuZWVzIGFuZCBoZWF2eSBpbXBhY3Qgb24gdGhlIGJveCBqb2ludHMuXCIsXG4gICAgICAgIFwiSnVtcGluZyBkb3duIGZyb20gdGhlIGJveCBpbnN0ZWFkIG9mIHN0ZXBwaW5nIGRvd24gc21vb3RobHkuXCIsXG4gICAgICAgIFwiRXhjZXNzaXZlIGZvcndhcmQgdHJ1bmsgbGVhbiBkdXJpbmcgdGFrZS1vZmYgb3IgbGFuZGluZy5cIixcbiAgICAgICAgXCJMYW5kaW5nIHRvbyBjbG9zZSB0byB0aGUgYm94IGVkZ2UgaW5zdGVhZCBvZiB0aGUgY2VudGVyLlwiXG4gICAgICBdXG4gICAgfVxuICB9LFxuXCIwMDMwXCI6IHtcbiAgICBcImlkXCI6IFwiMDAzMFwiLFxuICAgIFwidGVtcG9cIjogXCIzLTEtMS0wXCIsXG4gICAgXCJyZXN0XCI6IDkwLFxuICAgIFwiY3Vlc1wiOiB7XG4gICAgICBcImZhXCI6IFtcbiAgICAgICAgXCLZgdin2LXZhNmHINiv2LPYquKAjNmH2Kcg2KjZhyDYp9mG2K/Yp9iy2Ycg2LnYsdi2INi02KfZhtmHICjYrdiv2YjYryDbs9uwINiq2Kcg27TbsCDYs9in2YbYqtuM4oCM2YXYqtixKdibINmG2Ycg2K7bjNmE24wg2YbYstiv24zaqSDYqNix2KfbjCDZhdit2KfZgdi42Kog2KfYsiDZhdqGINiv2LPYqi5cIixcbiAgICAgICAgXCLYotix2YbYrOKAjNmH2Kcg2LHYpyDYr9ixINiq2YXYp9mFINiv2KfZhdmG2Ycg2K3Ysdqp2Kog2YbYstiv24zaqSDZvtmH2YTZiNmH2KcgKNiy2KfZiNuM2Ycg2K3Yr9mI2K8g27PbsCDYr9ix2KzZhykg2Ybar9mHINiv2KfYsduM2K8g2KrYpyDZgdi02KfYsSDYsdmI24wg2b7YtNiqINio2KfYstmIINmF2KrZhdix2qnYsiDYtNmI2K8uXCIsXG4gICAgICAgIFwi2YXbjNmE2Ycg2LHYpyDYsdmI24wg2KjYrti0INmF24zYp9mG24wg24zYpyDZvtin24zbjNmG24wg2LPbjNmG2Ycg2KjYpyDaqdmG2KrYsdmEINmB2LHZiNivINio24zYp9mI2LHbjNivINmIINiv2LEg2KfZiNisINio2KfZhNinINii2YXYr9mGINm+2LTYqiDYqNin2LLZiCDYsdinINmF2YbZgtio2LYg2qnZhtuM2K8uXCJcbiAgICAgIF0sXG4gICAgICBcImVuXCI6IFtcbiAgICAgICAgXCJHcmlwIGF0IHNob3VsZGVyLXdpZHRoIChyb3VnaGx5IDMwLTQwY20gYXBhcnQpOyBhdm9pZCBhbiBvdmVybHkgbmFycm93IGdyaXAgdGhhdCBzdHJlc3NlcyB3cmlzdHMuXCIsXG4gICAgICAgIFwiVHVjayBlbGJvd3MgY2xvc2UgdG8gdGhlIHJpYnMgKGFyb3VuZCAzMC1kZWdyZWUgYW5nbGUpIHRvIGRpcmVjdCBsb2FkIG9udG8gdGhlIHRyaWNlcHMuXCIsXG4gICAgICAgIFwiTG93ZXIgdGhlIGJhciB1bmRlciBjb250cm9sIHRvIHRoZSBsb3dlciBjaGVzdCBhbmQgcHJlc3MgdG8gZnVsbCBsb2Nrb3V0IHdpdGggdHJpY2VwcyBjb250cmFjdGlvbi5cIlxuICAgICAgXVxuICAgIH0sXG4gICAgXCJtaXN0YWtlc1wiOiB7XG4gICAgICBcImZhXCI6IFtcbiAgICAgICAgXCLahtiz2KjYp9mG2K/ZhiDYr9iz2KrigIzZh9inINio2Ycg24zaqdiv24zar9ixINmIINiy2KfZiNuM2Ycg2KrZhtivINmF2oYg2K/Ys9iqINqp2Ycg2YXZhtis2LEg2KjZhyDYotiz24zYqCDYtNiv24zYryDZhdqGINmF24zigIzYtNmI2K8uXCIsXG4gICAgICAgIFwi2KjYp9iyINqp2LHYr9mGINii2LHZhtis4oCM2YfYpyDYqNmHINi32LHZgduM2YYgKEZsYXJpbmcpINqp2Ycg2YHYtNin2LEg2LHYpyDYp9iyINm+2LTYqiDYqNin2LLZiCDYqNix2K/Yp9i02KrZhyDZiCDYqNmHINis2YTZiNuMINiz2LHYtNin2YbZhyDZhdmG2KrZgtmEINmF24zigIzaqdmG2K8uXCIsXG4gICAgICAgIFwi2YLZiNizINiv2KfYr9mGINin2YHYsdin2LfbjCDYqNmHINqp2YXYsSDZiCDYrNiv2Kcg2qnYsdiv2YYg2KjYp9iz2YYg2KfYsiDYsdmI24wg2YbbjNmF2qnYqi5cIlxuICAgICAgXSxcbiAgICAgIFwiZW5cIjogW1xuICAgICAgICBcIlRvdWNoaW5nIGhhbmRzIHRvZ2V0aGVyIGNhdXNpbmcgZXhjZXNzaXZlIHdyaXN0IGZsZXhpb24gYW5kIHBvdGVudGlhbCB3cmlzdCBpbmp1cnkuXCIsXG4gICAgICAgIFwiRmxhcmluZyBlbGJvd3Mgb3V0IHRvIHRoZSBzaWRlcywgc2hpZnRpbmcgdGVuc2lvbiBhd2F5IGZyb20gdHJpY2VwcyBvbnRvIHRoZSBhbnRlcmlvciBkZWx0b2lkcy5cIixcbiAgICAgICAgXCJFeGNlc3NpdmUgbG93ZXIgYmFjayBhcmNoaW5nIGFuZCBsaWZ0aW5nIGdsdXRlcyBvZmYgdGhlIGJlbmNoLlwiXG4gICAgICBdXG4gICAgfVxuICB9LFxuXCIwMDMzXCI6IHtcbiAgICBcImlkXCI6IFwiMDAzM1wiLFxuICAgIFwidGVtcG9cIjogXCIzLTEtMS0wXCIsXG4gICAgXCJyZXN0XCI6IDkwLFxuICAgIFwiY3Vlc1wiOiB7XG4gICAgICBcImZhXCI6IFtcbiAgICAgICAgXCLZgtmB2YQg2qnYsdiv2YYg2LPYp9mCINm+2KfZh9inINiv2LEg2KraqduM2YfigIzar9in2Yc6INmC2KjZhCDYp9iyINiv2LHYp9iyINqp2LTbjNiv2YbYjCDZvtin2YfYpyDYsdinINmF2K3aqdmFINiy24zYsSDYqNin2YTYtNiq2qnigIzZh9in24wg2Ybar9mH2K/Yp9ix2YbYr9mHINmG24zZhdqp2Kog2LLbjNix2LPbjNmG2Ycg2YLZgdmEINqp2YbbjNivINiq2Kcg2KfYsiDZhNi62LLYtCDYqNiv2YYg2KzZhNmI2q/bjNix24wg2LTZiNivLlwiLFxuICAgICAgICBcItiq2LHYp9iyINmB2LHZiNivINmF24zZhNmHINix2YjbjCDYrti3INiy24zYsSDYs9uM2YbZhzog2YXbjNmE2Ycg2LHYpyDYqNmHINii2LHYp9mF24wg2KjZhyDYs9mF2Kog2b7Yp9uM24zZhuKAjNiq2LHbjNmGINiu2Lcg2YLZgdiz2Ycg2LPbjNmG2YcgKNiv2LHYs9iqINiy24zYsSDYudi22YTYp9iqINiz24zZhtmHKSDZvtin24zbjNmGINio24zYp9mI2LHbjNivLlwiLFxuICAgICAgICBcItmB2LTYsdiv2YYg2KrbjNi62YfigIzZh9in24wg2qnYqtmBINio2Ycg2YbbjNmF2qnYqjog2qnYqtmB4oCM2YfYpyDYsdinINmF2K3aqdmFINio2Ycg2LnZgtioINmIINm+2KfbjNuM2YYg2YXZh9in2LEg2qnZhtuM2K8g2Ygg2KfYsiDYqNin2LIg2LTYr9mGINu527Ag2K/Ysdis2Ycg2KLYsdmG2KzigIzZh9inINio2LHYp9uMINmF2K3Yp9mB2LjYqiDYp9iyINiz2LHYtNin2YbZh+KAjNmH2Kcg2KjZvtix2YfbjNiy24zYry5cIixcbiAgICAgICAgXCLZhdiz24zYsSDZvtix2LMg2LnZhdmI2K/bjCDYsdmIINio2Ycg2KjYp9mE2Kc6INio2Kcg2KfZhtmC2KjYp9i2INmF2KrZhdix2qnYsiDZgduM2KjYsdmH2KfbjCDYstuM2LEg2LPbjNmG2YcgKNio2K7YtCDYtNqp2YXbjCDZvtqp2KrZiNix2KfZhCnYjCDZhduM2YTZhyDYsdinINio2Ycg2LXZiNix2Kog24zaqSDYrti3INmF2LPYqtmC24zZhSDYqNmHINio2KfZhNinINm+2LHYsyDaqdmG24zYry5cIlxuICAgICAgXSxcbiAgICAgIFwiZW5cIjogW1xuICAgICAgICBcIkxvY2sgc2hpbnMgaW50byBsZWcgcm9sbGVyczogc2VjdXJlIGFua2xlcyBmaXJtbHkgYmVuZWF0aCB0aGUgZGVjbGluZSBiZW5jaCByb2xsZXJzIGJlZm9yZSBseWluZyBiYWNrIHRvIHByZXZlbnQgYm9keSBzbGlwcGFnZS5cIixcbiAgICAgICAgXCJMb3dlciB0byBsb3dlciBjaGVzdCBsaW5lOiBsb3dlciB0aGUgYmFyIGRvd24gdG8gdG91Y2ggdGhlIGxvd2VyIHN0ZXJudW0vcGVjdG9yYWwgY3JlYXNlIGNsZWFubHkuXCIsXG4gICAgICAgIFwiU2NhcHVsYXIgZGVwcmVzc2lvbiAmIHJldHJhY3Rpb246IGtlZXAgc2hvdWxkZXIgYmxhZGVzIHJldHJhY3RlZCBpbnRvIHRoZSBkZWNsaW5lIHBhZCwgdHVja2luZyBlbGJvd3MgYXQgNDUgZGVncmVlcy5cIixcbiAgICAgICAgXCJWZXJ0aWNhbCBwcmVzc2luZyBkcml2ZTogZHJpdmUgdGhyb3VnaCB0aGUgbG93ZXIgY2hlc3QgZmliZXJzLCBwdXNoaW5nIHRoZSBiYXIgZGlyZWN0bHkgdXB3YXJkIG92ZXIgdGhlIHNob3VsZGVyIGxpbmUuXCJcbiAgICAgIF1cbiAgICB9LFxuICAgIFwibWlzdGFrZXNcIjoge1xuICAgICAgXCJmYVwiOiBbXG4gICAgICAgIFwi2KrZhti424zZhSDYtNuM2Kgg2KjYs9uM2KfYsSDYqtmG2K8g2YbbjNmF2qnYqiDaqdmHINio2KfYudirINiq2KzZhdi5INiu2YjZhiDYr9ixINiz2LEg2Ygg2KfZgdiy2KfbjNi0INmB2LTYp9ixINqG2LTZhSDZiCDZhdi62LIg2YXbjOKAjNi02YjYr1wiLFxuICAgICAgICBcItm+2KfbjNuM2YYg2KLZiNix2K/ZhiDZhduM2YTZhyDYsdmI24wg2LTaqdmFINuM2Kcg2KjYp9mE2KfbjCDYs9uM2YbZhyDYqNmHINis2KfbjCDYrti3INm+2KfbjNuM2YbbjCDYs9uM2YbZh1wiLFxuICAgICAgICBcItqp2YjYqNuM2K/ZhiDYtNiq2KfYqOKAjNiy2K/ZhyDZhduM2YTZhyDYqNmHINmC2YHYs9mHINiz24zZhtmHINiv2LEg2b7Yp9uM24zZhuKAjNiq2LHbjNmGINmG2YLYt9mHINit2LHaqdiqXCIsXG4gICAgICAgIFwi2LTaqdiz2KrZhiDZhdqGINiv2LPYquKAjNmH2Kcg2KjZhyDYudmC2Kgg2LLbjNixINio2KfYsSDZhduM2YTZh1wiXG4gICAgICBdLFxuICAgICAgXCJlblwiOiBbXG4gICAgICAgIFwiRXhjZXNzaXZlIGRlY2xpbmUgYW5nbGUgY2F1c2luZyBibG9vZCBwb29saW5nIGFuZCBoaWdoIGNyYW5pYWwgcHJlc3N1cmUuXCIsXG4gICAgICAgIFwiTG93ZXJpbmcgdGhlIGJhciB0b28gaGlnaCBvbnRvIHRoZSBjb2xsYXJib25lcyBvciB0b28gbG93IG9udG8gdGhlIHN0b21hY2guXCIsXG4gICAgICAgIFwiQm91bmNpbmcgdGhlIGJhciB2aW9sZW50bHkgb2ZmIHRoZSBsb3dlciByaWJjYWdlLlwiLFxuICAgICAgICBcIkJlbnQgd3Jpc3RzIGNvbGxhcHNpbmcgdW5kZXIgaGVhdnkgbG9hZGluZy5cIlxuICAgICAgXVxuICAgIH1cbiAgfSxcblwiMDA0NFwiOiB7XG4gICAgXCJpZFwiOiBcIjAwNDRcIixcbiAgICBcInRlbXBvXCI6IFwiMy0xLTEtMFwiLFxuICAgIFwicmVzdFwiOiA5MCxcbiAgICBcImN1ZXNcIjoge1xuICAgICAgXCJmYVwiOiBbXG4gICAgICAgIFwi2YfYp9mE2KrYsSDYsdinINix2YjbjCDYqNiu2LQg2KjYp9mE2KfbjNuMINqp2YjZhCAo2LDZiNiy2YbZgtmH4oCM2KfbjCkg2YXYrdqp2YUg2YLYsdin2LEg2K/Zh9uM2K8g2Ygg2LnYttmE2KfYqiDYqNin2YTYp9uMINm+2LTYqiDYsdinINiz2YHYqiDZhdmG2YLYqNi2INqp2YbbjNivLlwiLFxuICAgICAgICBcItmE2YjZhNinINi02K/ZhiDYp9iyINmF2YHYtdmEINix2KfZhiAoSGlwIEhpbmdlKTog2KjYp9iz2YYg2LHYpyDYqNmHINi52YLYqCDYqNix2KfZhtuM2K8g2K/YsSDYrdin2YTbjCDaqdmHINiy2KfZhtmI2YfYpyDYp9mG2K/aqduMINiu2YUg2Ygg2KvYp9io2Kog2YXbjOKAjNmF2KfZhtmG2K8uXCIsXG4gICAgICAgIFwi2LPYqtmI2YYg2YHZgtix2KfYqiDYsdinINqp2KfZhdmE2KfZiyDYtdin2YEg2Ygg2K7Zhtir24wg2Ybar9mHINiv2KfYsduM2K8g2Ygg2qnYtNi0INi52YXbjNmCINix2Kcg2K/YsSDYudi22YTYp9iqINmH2YXYs9iq2LHbjNmG2q8g2K3YsyDaqdmG24zYry5cIlxuICAgICAgXSxcbiAgICAgIFwiZW5cIjogW1xuICAgICAgICBcIlJlc3QgdGhlIGJhciBzZWN1cmVseSBvbiB0aGUgdXBwZXIgdHJhcHMgYW5kIGtlZXAgdXBwZXIgYmFjayB0aWdodGx5IGVuZ2FnZWQgdGhyb3VnaG91dC5cIixcbiAgICAgICAgXCJIaW5nZSBhdCB0aGUgaGlwczogcHVzaCB5b3VyIGdsdXRlcyBiYWNrIHRvd2FyZHMgdGhlIHJlYXIgd2FsbCB3aXRoIGtuZWVzIHNsaWdodGx5IHNvZnRlbmVkLlwiLFxuICAgICAgICBcIk1haW50YWluIGEgc3RyaWN0bHkgbmV1dHJhbCBzcGluZSBhbmQgZmVlbCBhIGRlZXAsIGNvbnRyb2xsZWQgc3RyZXRjaCBhbG9uZyB0aGUgaGFtc3RyaW5ncy5cIlxuICAgICAgXVxuICAgIH0sXG4gICAgXCJtaXN0YWtlc1wiOiB7XG4gICAgICBcImZhXCI6IFtcbiAgICAgICAgXCLar9ix2K8g2qnYsdiv2YYg2YXZh9ix2YfigIzZh9in24wg2qnZhdix24wg2K/YsSDZgdin2LIg2YXZhtmB24wg2qnZhyDYrti32LEg2KzYr9uMINii2LPbjNioINiv24zYs9qpINqp2YXYsSDYqNmHINmH2YXYsdin2Ycg2K/Yp9ix2K8uXCIsXG4gICAgICAgIFwi2KfYs9qp2KfYqiDYstiv2YYg2KjZhyDYrNin24wg2YTZiNmE2KfbjCDYqNin2LPZhiDZiCDYrtmFINqp2LHYr9mGINio24zYtCDYp9iyINit2K8g2LLYp9mG2YjZh9inLlwiLFxuICAgICAgICBcItin2LPYqtmB2KfYr9mHINin2LIg2YjYstmG2YfigIzZh9in24wg2KjbjNi0INin2LIg2K3YryDYs9mG2q/bjNmGINmIINin2LIg2K/Ys9iqINiv2KfYr9mGINqp2YbYqtix2YQg2LPYqtmI2YYg2YHZgtix2KfYqi5cIlxuICAgICAgXSxcbiAgICAgIFwiZW5cIjogW1xuICAgICAgICBcIlJvdW5kaW5nIHRoZSBsdW1iYXIgc3BpbmUgZHVyaW5nIHRoZSBkZXNjZW50LCByaXNraW5nIHNldmVyZSBsdW1iYXIgZGlzYyBzdHJhaW4uXCIsXG4gICAgICAgIFwiU3F1YXR0aW5nIGRvd24gYnkgb3Zlci1iZW5kaW5nIHRoZSBrbmVlcyBpbnN0ZWFkIG9mIGV4ZWN1dGluZyBhIHB1cmUgaGlwIGhpbmdlLlwiLFxuICAgICAgICBcIlVzaW5nIGV4Y2Vzc2l2ZSBsb2FkcyB0aGF0IGNvbXByb21pc2Ugc3BpbmFsIHJpZ2lkaXR5IGFuZCBiYWxhbmNlLlwiXG4gICAgICBdXG4gICAgfVxuICB9LFxuXCIwMDYxXCI6IHtcbiAgICBcImlkXCI6IFwiMDA2MVwiLFxuICAgIFwidGVtcG9cIjogXCIzLTEtMS0wXCIsXG4gICAgXCJyZXN0XCI6IDc1LFxuICAgIFwiY3Vlc1wiOiB7XG4gICAgICBcImZhXCI6IFtcbiAgICAgICAgXCLYstin2YjbjNmHINmF2YTYp9uM2YUg2KjYp9iy2YjZh9inINio2Ycg2LnZgtioOiDYqNin2LLZiNmH2Kcg2LHYpyDaqdin2YXZhNin2Ysg2LnZhdmI2K8g2KjYsSDYstmF24zZhiDZhtqv2Ycg2YbYr9in2LHbjNiv2Iwg2KjZhNqp2Ycg2K3Yr9mI2K8g27HbsCDYqtinINux27Ug2K/Ysdis2Ycg2KjZhyDYs9mF2Kog2KjYp9mE2KfbjCDYs9ixINmF2KrZhdin24zZhCDaqdmG24zYryDYqtinINqp2LTYtCDYsdmI24wg2LPYsSDYqNmE2YbYryDZvti02KrigIzYqNin2LLZiCDZvtuM2YjYs9iq2Ycg2K3Zgdi4INi02YjYry5cIixcbiAgICAgICAgXCLYqtir2KjbjNiqINii2LHZhtis4oCM2YfYpyDYqNmHINi52YbZiNin2YYg2YXYrdmI2LEg2YTZiNmE2Kc6INii2LHZhtis4oCM2YfYpyDYsdinINiv2LEg2KrZhdin2YUg2LfZiNmEINit2LHaqdiqINir2KfYqNiqINmG2q/ZhyDYr9in2LHbjNiv2Jsg2KfYrNin2LLZhyDZhtiv2YfbjNivINio2Ycg2LfYsdmB24zZhiDYqNin2LIg2LTZiNmG2K8g24zYpyDYqNmHINiz2YXYqiDYrNmE2Ygg2Ygg2LnZgtioINit2LHaqdiqINqp2YbZhtivLlwiLFxuICAgICAgICBcItm+2KfbjNuM2YYg2KLZiNix2K/ZhiDZhduM2YTZhyDYqNmHINiz2YXYqiDYqtin2Kwg2LPYsSAo2YbZhyDZvtuM2LTYp9mG24wpOiDZhduM2YTZhyDYsdinINio2Ycg2KLYsdin2YXbjCDYqNmHINiz2YXYqiDYqNin2YTYp9uMINiz2LEg2Ygg2K7YtyDYsdmI24zYtCDZhdmIINmH2K/Yp9uM2Kog2qnZhtuM2K8g2KrYpyDYp9uM2YXZhtuMINqp2KfZhdmEINmF2YHYtdmEINmIINiz2LEg2K3Zgdi4INi02YjYry5cIixcbiAgICAgICAgXCLYtdin2YEg2qnYsdiv2YYg2qnZhtiq2LHZhOKAjNi02K/ZhyDYqNin2LLZiNmH2Kc6INiv2LEg2YHYp9iyINi12LnZiNiv2Iwg2KrZhtmH2Kcg2KjYpyDYqNin2LIg2qnYsdiv2YYg2YXZgdi12YQg2KLYsdmG2Kwg2YXbjNmE2Ycg2LHYpyDYqNin2YTYpyDYqNuM2KfZiNix24zYryDZiCDYr9ixINio2KfZhNin2KrYsduM2YYg2YbZgti32Ycg2LnYttmE2Ycg2b7YtNiqINio2KfYstmIINix2Kcg2YXZhtmC2KjYtiDaqdmG24zYry5cIlxuICAgICAgXSxcbiAgICAgIFwiZW5cIjogW1xuICAgICAgICBcIlNsaWdodCBiYWNrd2FyZCBhcm0gYW5nbGU6IHRpbHQgdXBwZXIgYXJtcyByb3VnaGx5IDEwIHRvIDE1IGRlZ3JlZXMgYmFja3dhcmQgZnJvbSB2ZXJ0aWNhbCB0byBrZWVwIGNvbnN0YW50IHRlbnNpb24gb24gdGhlIGxvbmcgaGVhZCBvZiB0aGUgdHJpY2Vwcy5cIixcbiAgICAgICAgXCJGaXhlZCBlbGJvdyBwaXZvdDogbG9jayBlbGJvd3MgaW4gcGxhY2Ugd2l0aG91dCBsZXR0aW5nIHRoZW0gZmxhcmUgb3V0d2FyZCBvciBkcmlmdCBmb3J3YXJkIGFuZCBiYWNrd2FyZC5cIixcbiAgICAgICAgXCJMb3dlciB0byBjcm93biBvZiBoZWFkOiBndWlkZSB0aGUgYmFyIGRvd24gdG93YXJkIHRoZSBjcm93biBvZiB5b3VyIGhlYWQgb3IganVzdCBiZWhpbmQgaXQgcmF0aGVyIHRoYW4gZGlyZWN0bHkgb3ZlciB0aGUgYnJpZGdlIG9mIHlvdXIgbm9zZS5cIixcbiAgICAgICAgXCJDb250cm9sbGVkIGVsYm93IGV4dGVuc2lvbjogZXh0ZW5kIHB1cmVseSBhdCB0aGUgZWxib3cgam9pbnQgd2l0aG91dCBlbmdhZ2luZyBzaG91bGRlcnMsIGxvY2tpbmcgaW50byBmdWxsIHRyaWNlcHMgY29udHJhY3Rpb24uXCJcbiAgICAgIF1cbiAgICB9LFxuICAgIFwibWlzdGFrZXNcIjoge1xuICAgICAgXCJmYVwiOiBbXG4gICAgICAgIFwi2KjYp9iyINi02K/ZhiDYqNuM2LQg2KfYsiDYrdivINii2LHZhtis4oCM2YfYpyDYqNmHINi32LHZgduM2YYgKEVsYm93IEZsYXJlKSDaqdmHINmB2LTYp9ixINmF2K7Ysdio24wg2LHZiNuMINiq2KfZhtiv2YjZhiDZiCDZhdmB2LXZhCDYotix2YbYrCDZiNin2LHYryDZhduM4oCM2qnZhtivXCIsXG4gICAgICAgIFwi2K3Ysdqp2Kog2K/Yp9iv2YYg2KjYp9iy2YjZh9inINio2Ycg2KzZhNmIINmIINi52YLYqCDZiCDYqtio2K/bjNmEINit2LHaqdiqINio2Ycg2b7ZiNmE4oCM2KfZiNixINmIINin2LPYqtmB2KfYr9mHINin2LIg2LTYqtin2Kgg2LLbjNix2KjYutmEXCIsXG4gICAgICAgIFwi2LHZh9inINqp2LHYr9mGINi02KrYp9io4oCM2LLYr9mHINmF24zZhNmHINio2Ycg2LPZhdiqINi12YjYsdiqINiv2LEg2YHYp9iyINmF2YbZgduMXCIsXG4gICAgICAgIFwi2K7ZhSDaqdix2K/ZhiDZhdqGINiv2LPYquKAjNmH2Kcg2KjZhyDYudmC2Kgg2LLbjNixINio2KfYsSDZhduM2YTZh1wiXG4gICAgICBdLFxuICAgICAgXCJlblwiOiBbXG4gICAgICAgIFwiRmxhcmluZyBlbGJvd3Mgd2lkZSBhcGFydCwgc2hpZnRpbmcgZGFuZ2Vyb3VzIHNoZWFyaW5nIGZvcmNlcyBkaXJlY3RseSBvbnRvIGVsYm93IGpvaW50cy5cIixcbiAgICAgICAgXCJEcmlmdGluZyB1cHBlciBhcm1zIGZvcndhcmQgYW5kIGJhY2ssIHR1cm5pbmcgdGhlIGV4dGVuc2lvbiBpbnRvIGEgcHVsbG92ZXIgd2l0aCBsYXQgbW9tZW50dW0uXCIsXG4gICAgICAgIFwiRHJvcHBpbmcgdGhlIGJhciBxdWlja2x5IHRvd2FyZCB0aGUgZmFjZSB3aXRob3V0IGVjY2VudHJpYyBkZWNlbGVyYXRpb24uXCIsXG4gICAgICAgIFwiV3Jpc3RzIGJlbnQgYmFja3dhcmQgdW5kZXIgdGhlIGxvYWQuXCJcbiAgICAgIF1cbiAgICB9XG4gIH0sXG5cIjAwNzBcIjoge1xuICAgIFwiaWRcIjogXCIwMDcwXCIsXG4gICAgXCJ0ZW1wb1wiOiBcIjMtMC0xLTFcIixcbiAgICBcInJlc3RcIjogNjAsXG4gICAgXCJjdWVzXCI6IHtcbiAgICAgIFwiZmFcIjogW1xuICAgICAgICBcItiy24zYsdio2LrZhCDYsdinINqp2KfZhdmE2KfZiyDYqNmHINmE2KjZhyDYqNin2YTYp9uM24wg2YXbjNiyINmE2KfYsduMINio2obYs9io2KfZhtuM2K8g2Ygg2LPbjNmG2Ycg2LHYpyDYsdmI24wg2KraqduM2YfigIzar9in2Ycg2YXYrdqp2YUg2KrYq9io24zYqiDaqdmG24zYry5cIixcbiAgICAgICAgXCLZgdin2LIg2YXZhtmB24wg2LHYpyDYqNmHINii2LHYp9mF24wg2Ygg2KjYpyDaqdmG2KrYsdmEINqp2KfZhdmEINuzINir2KfZhtuM2Ycg2b7Yp9uM24zZhiDYqNuM2KfZiNix24zYryDYqtinINqp2LTYtCDaqdin2YXZhCDYr9ixINis2YTZiCDYqNin2LLZiCDYp9uM2KzYp9ivINi02YjYry5cIixcbiAgICAgICAgXCLYr9ixINin2YbYqtmH2KfbjCDYr9in2YXZhtmHINin2LIg2YLZgdmEINqp2LHYr9mGINmF2YHYtdmEINii2LHZhtisINiu2YjYr9iv2KfYsduMINqp2YbbjNivINiq2Kcg2KrYp9mG2K/ZiNmGINio2KfbjNiz2b7YsyDYotiz24zYqCDZhtio24zZhtivLlwiXG4gICAgICBdLFxuICAgICAgXCJlblwiOiBbXG4gICAgICAgIFwiRml0IHlvdXIgYXJtcGl0cyBmbHVzaCBhZ2FpbnN0IHRoZSB0b3AgZWRnZSBvZiB0aGUgcHJlYWNoZXIgcGFkIHdpdGggY2hlc3QgYnJhY2VkIGZpcm1seS5cIixcbiAgICAgICAgXCJMb3dlciB0aGUgYmFyYmVsbCB1bmRlciBzdHJpY3QgMy1zZWNvbmQgZWNjZW50cmljIGNvbnRyb2wgdG8gbWF4aW1pemUgbXVzY2xlIHN0cmV0Y2guXCIsXG4gICAgICAgIFwiU3RvcCBqdXN0IHNoeSBvZiBhYnNvbHV0ZSBlbGJvdyBoeXBlcmV4dGVuc2lvbiBhdCB0aGUgYm90dG9tIHRvIHByb3RlY3QgdGhlIGRpc3RhbCBiaWNlcHMgdGVuZG9uLlwiXG4gICAgICBdXG4gICAgfSxcbiAgICBcIm1pc3Rha2VzXCI6IHtcbiAgICAgIFwiZmFcIjogW1xuICAgICAgICBcItmI2YQg2qnYsdiv2YYg2YjYstmG2Ycg2K/YsSDYp9mG2KrZh9in24wg2YHYp9iyINmF2YbZgduMINmIINin24zYrNin2K8g2LTZiNqpINmG2Kfar9mH2KfZhtuMINio2Ycg2YXZgdi12YQg2Ygg2KrYp9mG2K/ZiNmGINis2YTZiCDYqNin2LLZiC5cIixcbiAgICAgICAgXCLYrNiv2Kcg2qnYsdiv2YYg2KjYp9iz2YYg24zYpyDYs9uM2YbZhyDYp9iyINi12YbYr9mE24wg2Ygg2qnZhdqpINqv2LHZgdiq2YYg2KfYsiDZiNiy2YYg2KjYr9mGINio2LHYp9uMINio2KfZhNinINqp2LTbjNiv2YYg2YXbjNmE2YcuXCIsXG4gICAgICAgIFwi2K7ZhSDaqdix2K/ZhiDZhdqGINiv2LPYqiDYqNmHINiz2YXYqiDYr9in2K7ZhCDYr9ixINin2YbYqtmH2KfbjCDYrdix2qnYqiDYqNmHINis2KfbjCDYrdmB2Lgg2YjYtti524zYqiDZhdiz2KrZgtuM2YUg2YXahi5cIlxuICAgICAgXSxcbiAgICAgIFwiZW5cIjogW1xuICAgICAgICBcIkRyb3BwaW5nIHRoZSBiYXJiZWxsIGZhc3QgYXQgdGhlIGJvdHRvbSwgY3JlYXRpbmcgc3VkZGVuIHNob2NrIG9uIHRoZSBlbGJvdyBqb2ludCBhbmQgYmljZXBzIHRlbmRvbi5cIixcbiAgICAgICAgXCJMaWZ0aW5nIGhpcHMgb3IgdG9yc28gb2ZmIHRoZSBwYWQgdG8gZ2VuZXJhdGUgbW9tZW50dW0gb24gdGhlIGN1cmwgcGhhc2UuXCIsXG4gICAgICAgIFwiRXhjZXNzaXZlbHkgY3VybGluZyB3cmlzdHMgaW53YXJkIGF0IHBlYWsgY29udHJhY3Rpb24gaW5zdGVhZCBvZiBrZWVwaW5nIHdyaXN0cyBuZXV0cmFsLlwiXG4gICAgICBdXG4gICAgfVxuICB9LFxuXCIwMDg2XCI6IHtcbiAgICBcImlkXCI6IFwiMDA4NlwiLFxuICAgIFwidGVtcG9cIjogXCIyLTEtMS0wXCIsXG4gICAgXCJyZXN0XCI6IDkwLFxuICAgIFwiY3Vlc1wiOiB7XG4gICAgICBcImZhXCI6IFtcbiAgICAgICAgXCLZgdmC2Lcg2K/YsSDYtdmI2LHYqiDYr9in2LTYqtmGINin2YbYudi32KfZgeKAjNm+2LDbjNix24wg2qnYp9mB24wg2YXZgdi12YQg2LTYp9mG2Ycg2Ygg2KjYr9mI2YYg2K/YsdivINin24zZhiDYrdix2qnYqiDYsdinINin2KzYsdinINqp2YbbjNivLlwiLFxuICAgICAgICBcItmF24zZhNmHINix2Kcg2KrYpyDZhtiy2K/bjNqp24wg2KjYrti0INio2KfZhNin24zbjCDar9mI2LTigIzZh9inINio2Ycg2KLYsdin2YXbjCDZvtin24zbjNmGINio24zYp9mI2LHbjNivINmIINin2LIg2b7Yp9uM24zZhiDYqNix2K/ZhiDYqNuM2LQg2KfYsiDYrdivINiu2YjYr9iv2KfYsduMINqp2YbbjNivLlwiLFxuICAgICAgICBcItiq2YbZhyDZiCDYudi22YTYp9iqINi02qnZhSDYsdinINqp2KfZhdmE2KfZiyDZhdit2qnZhSDZhdmG2YLYqNi2INqp2LHYr9mHINmIINiz2KrZiNmGINmB2YLYsdin2Kog2LHYpyDYqNmHINiq2qnbjNmH4oCM2q/Yp9mHINio2obYs9io2KfZhtuM2K8uXCJcbiAgICAgIF0sXG4gICAgICBcImVuXCI6IFtcbiAgICAgICAgXCJQZXJmb3JtIG9ubHkgaWYgeW91IHBvc3Nlc3MgYWRlcXVhdGUgc2hvdWxkZXIgYW5kIHRob3JhY2ljIG1vYmlsaXR5IHdpdGhvdXQgam9pbnQgZGlzY29tZm9ydC5cIixcbiAgICAgICAgXCJMb3dlciB0aGUgYmFyIHVuZGVyIGNvbnRyb2wgdG8gcm91Z2hseSB1cHBlci1lYXIgbGV2ZWwgd2l0aG91dCBmb3JjaW5nIGV4Y2Vzc2l2ZSBkZXB0aC5cIixcbiAgICAgICAgXCJCcmFjZSBjb3JlIHRpZ2h0bHkgYW5kIG1haW50YWluIGZ1bGwgY29udGFjdCBiZXR3ZWVuIGJhY2sgYW5kIHNlYXQgcGFkIHRocm91Z2hvdXQuXCJcbiAgICAgIF1cbiAgICB9LFxuICAgIFwibWlzdGFrZXNcIjoge1xuICAgICAgXCJmYVwiOiBbXG4gICAgICAgIFwi2b7Yp9uM24zZhiDYotmI2LHYr9mGINio24zYtCDYp9iyINit2K8g2YfYp9mE2KrYsSDYqtinINix2YjbjCDZhdmH2LHZh+KAjNmH2KfbjCDar9ix2K/ZhiDaqdmHINmF2YHYtdmEINix2YjYqtin2KrZiNixINqp2KfZgSDYsdinINiv2LEg2YXYudix2LYg2KLYs9uM2Kgg2K3Yp9ivINmC2LHYp9ixINmF24zigIzYr9mH2K8uXCIsXG4gICAgICAgIFwi2KzZhNmIINin2YbYr9in2K7YqtmGINiz2LEg2Ygg2K7ZhSDaqdix2K/ZhiDar9ix2K/ZhiDYqNix2KfbjCDZgdix2KfYsSDYp9iyINio2LHYrtmI2LHYryDYqNinINmF24zZhNmHLlwiLFxuICAgICAgICBcItmC2YjYsyDYr9in2K/ZhiDYtNiv24zYryDYqNmHINqp2YXYsSDYqNmHINiv2YTbjNmEINqp2YXYqNmI2K8g2KfZhti52LfYp9mBINi02KfZhtmHLlwiXG4gICAgICBdLFxuICAgICAgXCJlblwiOiBbXG4gICAgICAgIFwiTG93ZXJpbmcgdGhlIGJhciBhbGwgdGhlIHdheSB0byBjZXJ2aWNhbCB2ZXJ0ZWJyYWUsIHBsYWNpbmcgZXh0cmVtZSBzdHJlc3Mgb24gdGhlIHJvdGF0b3IgY3VmZi5cIixcbiAgICAgICAgXCJDcmFuaW5nIG5lY2sgZm9yd2FyZCBleGNlc3NpdmVseSB0byBjbGVhciB0aGUgYmFyIGR1cmluZyB0aGUgbW92ZW1lbnQuXCIsXG4gICAgICAgIFwiSHlwZXJleHRlbmRpbmcgdGhlIGx1bWJhciBzcGluZSBkdWUgdG8gc2hvdWxkZXIgbW9iaWxpdHkgcmVzdHJpY3Rpb25zLlwiXG4gICAgICBdXG4gICAgfVxuICB9LFxuXCIwMTIwXCI6IHtcbiAgICBcImlkXCI6IFwiMDEyMFwiLFxuICAgIFwidGVtcG9cIjogXCIyLTAtMS0xXCIsXG4gICAgXCJyZXN0XCI6IDYwLFxuICAgIFwiY3Vlc1wiOiB7XG4gICAgICBcImZhXCI6IFtcbiAgICAgICAgXCLYudix2LYg2q/YsdmB2KrZhiDYr9iz2KrigIzZh9inINix2Kcg2K3Yr9mI2K8g2LnYsdi2INi02KfZhtmHINuM2Kcg2qnZhduMINio2KfYstiq2LEg2KfZhtiq2K7Yp9ioINqp2YbbjNivINiq2Kcg2q/bjNix2qnYsdiv2q/bjCDZhdmB2LXZhCDYtNin2YbZhyDYsdiuINmG2K/Zh9ivLlwiLFxuICAgICAgICBcItii2LHZhtis4oCM2YfYpyDYsdinINio2KfZhNin2KrYsSDYp9iyINiz2LfYrSDZhduM2YTZhyDZh9iv2KfbjNiqINqp2YbbjNivINmIINiq2Kcg2KfYsdiq2YHYp9i5INiz2LfYrSDYs9uM2YbZhyDYqNin2YTYpyDYqNqp2LTbjNivICjZhtmHINiy24zYsSDahtin2YbZhykuXCIsXG4gICAgICAgIFwi2YXbjNmE2Ycg2LHYpyDZhtiy2K/bjNqpINio2K/ZhiDYqNin2YTYpyDYqNio2LHbjNivINmIINiv2LEg2KjYp9mE2Kcg24zaqSDYq9in2YbbjNmHINmF2qnYqyDYqNinINiq2YXYsdqp2LIg2LHZiNuMINiv2YTYqtmI2KbbjNivINis2KfZhtio24wg2Ygg2qnZiNmEINiv2KfYtNiq2Ycg2KjYp9i024zYry5cIlxuICAgICAgXSxcbiAgICAgIFwiZW5cIjogW1xuICAgICAgICBcIlVzZSBhIGdyaXAgd2lkdGggYXQgb3Igc2xpZ2h0bHkgd2lkZXIgdGhhbiBzaG91bGRlciB3aWR0aCB0byBtaW5pbWl6ZSBzdWJhY3JvbWlhbCBzaG91bGRlciBpbXBpbmdlbWVudC5cIixcbiAgICAgICAgXCJMZWFkIHdpdGggdGhlIGVsYm93cywgcHVsbGluZyB0aGUgYmFyIHNtb290aGx5IHVwIHRvIG1pZC1jaGVzdCBsZXZlbCAoYXZvaWQgcHVsbGluZyB1cCB0byB0aGUgbmVjaykuXCIsXG4gICAgICAgIFwiS2VlcCB0aGUgYmFyIGNsb3NlIHRvIHRoZSB0b3JzbyBhbmQgcGF1c2UgZm9yIDEgc2Vjb25kIGF0IHBlYWsgY29udHJhY3Rpb24uXCJcbiAgICAgIF1cbiAgICB9LFxuICAgIFwibWlzdGFrZXNcIjoge1xuICAgICAgXCJmYVwiOiBbXG4gICAgICAgIFwi2q/YsdmB2KrZhiDYqNuM2LQg2KfYsiDYrdivINio2LPYqtmHINiv2LPYquKAjNmH2Kcg2qnZhyDZhdmG2KzYsSDYqNmHINiz2YbYr9ix2YjZhSDar9uM2LHYp9mB2KrYp9iv2q/bjCDYqtin2YbYr9mI2YbigIzZh9in24wg2LTYp9mG2Ycg2YXbjOKAjNi02YjYry5cIixcbiAgICAgICAgXCLYqNin2YTYpyDYqNix2K/ZhiDYr9iz2KrigIzZh9inINio2KfZhNin2KrYsSDYp9iyINii2LHZhtis4oCM2YfYpyDaqdmHINmB2LTYp9ixINix2Kcg2KfYsiDYudi22YTYp9iqINmH2K/ZgSDYrtin2LHYrCDZhduM4oCM2qnZhtivLlwiLFxuICAgICAgICBcItm+2LHYqtin2Kgg2qnYsdiv2YYg2KrZhtmHINio2Ycg2LnZgtioINmIINi22LHYqNmHINiy2K/ZhiDYqNinINqp2YXYsSDYqNix2KfbjCDYqNin2YTYpyDYotmI2LHYr9mGINmI2LLZhtmHLlwiXG4gICAgICBdLFxuICAgICAgXCJlblwiOiBbXG4gICAgICAgIFwiVXNpbmcgYW4gb3Zlcmx5IG5hcnJvdyBoYW5kIGdyaXAgdGhhdCB0cmlnZ2VycyBhbnRlcmlvciBzaG91bGRlciBpbXBpbmdlbWVudCBhbmQgd3Jpc3Qgc3RyYWluLlwiLFxuICAgICAgICBcIkFsbG93aW5nIHdyaXN0cyB0byByaXNlIGhpZ2hlciB0aGFuIGVsYm93cyBhdCB0aGUgdG9wIG9mIHRoZSBwdWxsLlwiLFxuICAgICAgICBcIlN3aW5naW5nIHRoZSB0b3JzbyBiYWNrd2FyZCB0byBjaGVhdCB0aGUgd2VpZ2h0IHVwIHdpdGggbW9tZW50dW0uXCJcbiAgICAgIF1cbiAgICB9XG4gIH0sXG5cIjAxNTBcIjoge1xuICAgIFwiaWRcIjogXCIwMTUwXCIsXG4gICAgXCJ0ZW1wb1wiOiBcIjMtMC0xLTFcIixcbiAgICBcInJlc3RcIjogNzUsXG4gICAgXCJjdWVzXCI6IHtcbiAgICAgIFwiZmFcIjogW1xuICAgICAgICBcItiz24zZhtmHINix2Kcg2KjYp9mE2Kcg2Kjar9uM2LHbjNiv2Iwg2KrbjNi62YfigIzZh9in24wg2LTYp9mG2Ycg2LHYpyDYqNmHINiz2YXYqiDZvtin24zbjNmGINmIINi52YLYqCDYrNmF2Lkg2qnZhtuM2K8gKERlcHJlc3Npb24gJiBSZXRyYWN0aW9uKS5cIixcbiAgICAgICAgXCLZhduM2YTZhyDYsdinINio2Kcg2YfYr9in24zYqiDYotix2YbYrOKAjNmH2Kcg2KjZhyDYs9mF2Kog2b7Yp9uM24zZhiDZiCDYr9in2K7ZhCDYr9mG2K/Zh+KAjNmH2Kcg2KrYpyDYstuM2LEg2obYp9mG2Ycv2KjYp9mE2KfbjCDYs9uM2YbZhyDZvtin24zbjNmGINio2qnYtNuM2K8uXCIsXG4gICAgICAgIFwi2K/YsSDZgdin2LIg2KjYsdqv2LTYqtiMINin2KzYp9iy2Ycg2K/Zh9uM2K8g2LnYttmE2KfYqiDYstuM2LHYqNi62YQg2qnYtNi0INqp2KfZhdmE24wg2b7bjNiv2Kcg2qnZhtmG2K8g2KjYr9mI2YYg2KfbjNmG2qnZhyDYqNin2YTYp9iq2YbZhyDYqNmHINis2YTZiCDYrtmFINi02YjYry5cIlxuICAgICAgXSxcbiAgICAgIFwiZW5cIjogW1xuICAgICAgICBcIkRyaXZlIGNoZXN0IHVwLCBhY3RpdmVseSByZXRyYWN0IGFuZCBkZXByZXNzIHNjYXB1bGFlIGJlZm9yZSBpbml0aWF0aW5nIHRoZSBwdWxsLlwiLFxuICAgICAgICBcIlB1bGwgdGhyb3VnaCB5b3VyIGVsYm93cywgZHJpdmluZyB0aGVtIGRvd24gYW5kIGluIHRvd2FyZCB0aGUgcmlicyB0byB0b3VjaCB1cHBlciBjaGVzdC5cIixcbiAgICAgICAgXCJDb250cm9sIHRoZSBlY2NlbnRyaWMgcmV0dXJuIGZvciBhIGZ1bGwgc3RyZXRjaCBvZiB0aGUgbGF0cyB3aXRob3V0IGNvbGxhcHNpbmcgZm9yd2FyZC5cIlxuICAgICAgXVxuICAgIH0sXG4gICAgXCJtaXN0YWtlc1wiOiB7XG4gICAgICBcImZhXCI6IFtcbiAgICAgICAgXCLYrtmI2KfYqNuM2K/ZhiDYqNuM2LQg2KfYsiDYrdivINio2Ycg2LnZgtioICjYstin2YjbjNmHINio24zYtNiq2LEg2KfYsiDbstuwINiv2LHYrNmHKSDZiCDYqtio2K/bjNmEINit2LHaqdiqINio2Ycg2YLYp9uM2YLbjCDYqNmHINis2KfbjCDZhNiqLlwiLFxuICAgICAgICBcItm+2KfbjNuM2YYg2KLZiNix2K/ZhiDZhduM2YTZhyDZvti02Kog2q/Ysdiv2YYg2KjYr9mI2YYg2KfZhti52LfYp9mB4oCM2b7YsNuM2LHbjCDYtNin2YbZhy5cIixcbiAgICAgICAgXCLYp9iz2KrZgdin2K/ZhyDYp9iyINmG24zYsdmI24wg2qnZhdqp24wg2LPYp9i52K8g2Ygg2KzZhNmIINio2KfYstmIINio2Ycg2KzYp9uMINin2YbZgtio2KfYtiDZhNiq4oCM2YfYpyDYqNinINii2LHZhtisLlwiXG4gICAgICBdLFxuICAgICAgXCJlblwiOiBbXG4gICAgICAgIFwiTGVhbmluZyBiYWNrIGV4Y2Vzc2l2ZWx5IHBhc3QgMjAgZGVncmVlcywgdHVybmluZyB0aGUgdmVydGljYWwgcHVsbGRvd24gaW50byBhIGhvcml6b250YWwgcm93LlwiLFxuICAgICAgICBcIlB1bGxpbmcgYmVoaW5kIHRoZSBuZWNrIHdoaWNoIGNyZWF0ZXMgZXhjZXNzaXZlIGNlcnZpY2FsIGFuZCBzaG91bGRlciBhbnRlcmlvciBzdHJlc3MuXCIsXG4gICAgICAgIFwiUHVsbGluZyB3aXRoIGZvcmVhcm1zIGFuZCB3cmlzdHMgaW5zdGVhZCBvZiBpbml0aWF0aW5nIHRoZSBwdWxsIGZyb20gdGhlIGVsYm93cyBhbmQgbGF0cy5cIlxuICAgICAgXVxuICAgIH1cbiAgfSxcblwiMDE3NVwiOiB7XG4gICAgXCJpZFwiOiBcIjAxNzVcIixcbiAgICBcInRlbXBvXCI6IFwiMi0xLTEtMVwiLFxuICAgIFwicmVzdFwiOiA2MCxcbiAgICBcImN1ZXNcIjoge1xuICAgICAgXCJmYVwiOiBbXG4gICAgICAgIFwi2KvYp9io2Kog2Ybar9mHINiv2KfYtNiq2YYg2LLYp9mI24zZhyDZhNqv2YY6INio2KfYs9mGINmIINmE2q/ZhiDYsdinINiv2LEg2KrZhdin2YUg2LfZiNmEINiq2qnYsdin2LHZh9inINiv2LEg2YXZiNmC2LnbjNiqINir2KfYqNiqINmC2YHZhCDaqdmG24zYr9ibINit2LHaqdiqINio2KfbjNivINmB2YLYtyDYp9iyINiu2YUg2LTYr9mGINiz2KrZiNmGINmB2YLYsdin2Kog2qnZhdix24wgKNi02qnZhSkg2KjYp9i02K8uXCIsXG4gICAgICAgIFwi2YLYsdin2LEg2K/Yp9iv2YYg2LfZhtin2Kgg2qnZhtin2LEg2q/ZiNi04oCM2YfYpzog2KfZhtiq2YfYp9uMINi32YbYp9ioINix2Kcg2YXYrdqp2YUg2qnZhtin2LEg2q/ZiNi04oCM2YfYpyDbjNinINi02YLbjNmC2YfigIzZh9inINmG2q/ZhyDYr9in2LHbjNivINmIINmB2KfYtdmE2Ycg2K/Ys9iq4oCM2YfYpyDYp9iyINiz2LEg2LHYpyDYqti624zbjNixINmG2K/Zh9uM2K8uXCIsXG4gICAgICAgIFwi2q/YsdivINqp2LHYr9mGINiz2KrZiNmGINmB2YLYsdin2Kog2KjZhyDYs9mF2Kog2LLYp9mG2YjZh9inOiDYqNmHINis2KfbjCDYrtmFINi02K/ZhiDYp9iyINmF2YHYtdmEINix2KfZhtiMINiq2LXZiNixINqp2YbbjNivINmC2YHYs9mHINiz24zZhtmHINix2Kcg2KjZhyDYs9mF2Kog2YTar9mGINis2YXYuSDZiCDYsdmI2YQg2YXbjOKAjNqp2YbbjNivLlwiLFxuICAgICAgICBcItiq2K7ZhNuM2Ycg2qnYp9mF2YQg2YbZgdizINiv2LEg2KfZiNisINin2YbZgtio2KfYtjog2YfZhtqv2KfZhSDYsdiz24zYr9mGINio2Ycg2b7Yp9uM24zZhuKAjNiq2LHbjNmGINmG2YLYt9mH2Iwg2YfZiNin24wg2LTYtOKAjNmH2Kcg2LHYpyDaqdin2YXZhNin2Ysg2K7Yp9ix2Kwg2qnYsdiv2Ycg2Ygg2LnYttmE2KfYqiDYtNqp2YUg2LHYpyDYqNmHINmF2K/YqiDbsSDYq9in2YbbjNmHINiz2YHYqiDYqNmB2LTYp9ix24zYry5cIlxuICAgICAgXSxcbiAgICAgIFwiZW5cIjogW1xuICAgICAgICBcIkZpeGVkIGhpcCBwb3NpdGlvbjoga2VlcCBoaXBzIHN0YXRpb25hcnkgdGhyb3VnaG91dDsgcm90YXRpb24gYW5kIGN1cmxpbmcgbXVzdCBvY2N1ciBwdXJlbHkgdGhyb3VnaCBzcGluYWwgZmxleGlvbiBvZiB0aGUgcmVjdHVzIGFiZG9taW5pcy5cIixcbiAgICAgICAgXCJSb3BlIGxvY2tlZCBieSBlYXJzOiBwaW4gcm9wZSBlbmRzIHNlY3VyZWx5IG5leHQgdG8geW91ciB0ZW1wbGVzIHdpdGhvdXQgY2hhbmdpbmcgYXJtIGRpc3RhbmNlLlwiLFxuICAgICAgICBcIlJvbGwgc3BpbmUgZG93bndhcmQ6IHZpc3VhbGl6ZSBjdXJsaW5nIHlvdXIgcmlicyBpbnRvIHlvdXIgcGVsdmlzIHJhdGhlciB0aGFuIGJlbmRpbmcgYXQgdGhlIGhpcCBjcmVhc2UuXCIsXG4gICAgICAgIFwiRXhoYWxlIGludG8gcGVhayBjb250cmFjdGlvbjogZXhoYWxlIGZ1bGx5IGF0IHRoZSBib3R0b20gb2YgdGhlIGNydW5jaCBhbmQgc3F1ZWV6ZSB5b3VyIGFicyBoYXJkIGZvciBhIGZ1bGwgc2Vjb25kLlwiXG4gICAgICBdXG4gICAgfSxcbiAgICBcIm1pc3Rha2VzXCI6IHtcbiAgICAgIFwiZmFcIjogW1xuICAgICAgICBcIti52YLYqCDYqNix2K/ZhiDYqNin2LPZhiDZiCDZhti02LPYqtmGINix2YjbjCDZvtin2LTZhtmH4oCM2YfYpyDYqNix2KfbjCDaqdi024zYr9mGINmI2LLZhtmHICjYqtio2K/bjNmEINit2LHaqdiqINio2Ycg2K3Ysdqp2Kog2YTar9mGINio2Ycg2KzYp9uMINin2YbZgtio2KfYtiDYtNqp2YUpXCIsXG4gICAgICAgIFwi2qnYtNuM2K/ZhiDYt9mG2KfYqCDYqNinINmG24zYsdmI24wg2LnYttmE2KfYqiDYr9iz2Kog2Ygg2LLbjNix2KjYutmEINio2Ycg2KzYp9uMINis2YXYuSDaqdix2K/ZhiDYqtmG2Ycg2KjYpyDYtNqp2YVcIixcbiAgICAgICAgXCLZhtqv2Ycg2K/Yp9i02KrZhiDYs9iq2YjZhiDZgdmC2LHYp9iqINqp2KfZhdmE2KfZiyDYtdin2YEg2Ygg2YXZhdin2YbYudiqINin2LIg2K7ZhduM2K/ar9uMINi32KjbjNi524wg2LTaqdmFICjZgdi02KfYsSDYqNmHINmF2YfYsdmH4oCM2YfYp9uMINqp2YXYsduMKVwiLFxuICAgICAgICBcItit2KjYsyDaqdix2K/ZhiDZhtmB2LMg2K/YsSDYrduM2YYg2KfZhtmC2KjYp9i2INi52LbZhNin2YbbjFwiXG4gICAgICBdLFxuICAgICAgXCJlblwiOiBbXG4gICAgICAgIFwiU2l0dGluZyBoaXBzIGJhY2sgb250byBoZWVscyB0byBwdWxsIHRoZSB3ZWlnaHQgd2l0aCBib2R5IG1hc3MgcmF0aGVyIHRoYW4gYWJkb21pbmFsIGNvbnRyYWN0aW9uLlwiLFxuICAgICAgICBcIlB1bGxpbmcgdGhlIHJvcGUgZG93bndhcmQgdXNpbmcgYXJtIGFuZCBsYXQgc3RyZW5ndGggaW5zdGVhZCBvZiBjcnVuY2hpbmcgdGhlIHRvcnNvLlwiLFxuICAgICAgICBcIktlZXBpbmcgdGhlIHNwaW5lIGNvbXBsZXRlbHkgcmlnaWQgYW5kIGZsYXQsIHdoaWNoIHByZXZlbnRzIHRoZSByZWN0dXMgYWJkb21pbmlzIGZyb20gc2hvcnRlbmluZy5cIixcbiAgICAgICAgXCJIb2xkaW5nIGJyZWF0aCB1bmRlciBoZWF2eSBpbnRyYS1hYmRvbWluYWwgcHJlc3N1cmUuXCJcbiAgICAgIF1cbiAgICB9XG4gIH0sXG5cIjAxNzhcIjoge1xuICAgIFwiaWRcIjogXCIwMTc4XCIsXG4gICAgXCJ0ZW1wb1wiOiBcIjItMC0xLTFcIixcbiAgICBcInJlc3RcIjogNjAsXG4gICAgXCJjdWVzXCI6IHtcbiAgICAgIFwiZmFcIjogW1xuICAgICAgICBcItiq2YbYuNuM2YUg2KfYsdiq2YHYp9i5INmC2LHZgtix2Ycg2K/YsSDYs9i32K0g2YXahiDZvtinOiDZgtix2YLYsdmHINiz24zZheKAjNqp2LQg2LHYpyDYr9ixINm+2KfbjNuM2YbigIzYqtix24zZhiDYrdin2YTYqiDZgtix2KfYsSDYr9mH24zYryDYqtinINqp2LTYtCDZvtuM2YjYs9iq2Ycg2Ygg2LLYp9mI24zZhyDYrti324wg2LHZiNuMINiv2YTYqtmI2KbbjNivINis2KfZhtio24wg2KfYudmF2KfZhCDYtNmI2K8uXCIsXG4gICAgICAgIFwi2K3Ysdqp2Kog2K/YsSDYtdmB2K3ZhyDaqdiq2YEgKFNjYXB1bGFyIFBsYW5lKTog2K/Ys9iqINix2Kcg2K3Yr9mI2K8g27HbtSDYqtinINuz27Ag2K/Ysdis2Ycg2KzZhNmI2KrYsSDYp9iyINiu2Lcg2YXYs9iq2YLbjNmFINiq2YbZhyDYqNin2YTYpyDYqNuM2KfZiNix24zYryDYqtinINmF2YHYtdmEINi02KfZhtmHINio2K/ZiNmGINiz2KfbjNi0INit2LHaqdiqINqp2YbYry5cIixcbiAgICAgICAgXCLYqNin2YTYpyDaqdi024zYr9mGINio2Kcg2KrZhdix2qnYsiDYsdmI24wg2KLYsdmG2Kw6INii2LHZhtisINix2Kcg2qnZhduMINiu2YUg2Ygg2YfZheKAjNiq2LHYp9iyINuM2Kcg2qnZhduMINio2KfZhNin2KrYsSDYp9iyINmF2oYg2K/Ys9iqINmH2K/Yp9uM2Kog2qnZhtuM2K8uXCIsXG4gICAgICAgIFwi2KrZiNmC2YEg2K/YsSDYs9i32K0g2KfZgdmC24wg2LTYp9mG2Yc6INiv2LPYqiDYsdinINiq2Kcg2KfYsdiq2YHYp9i5INi02KfZhtmHINio2KfZhNinINio24zYp9mI2LHbjNivINmIINuM2qkg2KvYp9mG24zZhyDYqNix2KfbjCDYrdiv2Kfaqdir2LEg2KfZhtmC2KjYp9i2INiv2YTYqtmI2KbbjNivINmF2qnYqyDZhtmF2KfbjNuM2K8uXCJcbiAgICAgIF0sXG4gICAgICBcImVuXCI6IFtcbiAgICAgICAgXCJMb3cgcHVsbGV5IHNldHRpbmc6IGFuY2hvciB0aGUgcHVsbGV5IGFyb3VuZCBhbmtsZSBoZWlnaHQgdG8gbWFpbnRhaW4gZGlyZWN0IHJlc2lzdGFuY2UgYWNyb3NzIHRoZSBmdWxsIGFjdGl2ZSByYW5nZS5cIixcbiAgICAgICAgXCJTY2FwdWxhciBwbGFuZSBwYXRoOiByYWlzZSB0aGUgYXJtIDE1IHRvIDMwIGRlZ3JlZXMgZm9yd2FyZCBvZiB0aGUgY29yb25hbCBwbGFuZSB0byBhdm9pZCBzdWJhY3JvbWlhbCBmcmljdGlvbi5cIixcbiAgICAgICAgXCJMZWFkIHdpdGggZWxib3c6IGtlZXAgYSBzb2Z0IGVsYm93IGJlbmQgd2l0aCBlbGJvdyB0cmFja2luZyBsZXZlbCB3aXRoIG9yIHNsaWdodGx5IGhpZ2hlciB0aGFuIHRoZSB3cmlzdC5cIixcbiAgICAgICAgXCJIb2xkIGF0IHNob3VsZGVyIGhlaWdodDogcmFpc2UgaGFuZCB1bnRpbCBwYXJhbGxlbCB0byBmbG9vciBhbmQgaG9sZCBmb3Igb25lIHNlY29uZCBvZiBwdXJlIGxhdGVyYWwgZGVsdCB0ZW5zaW9uLlwiXG4gICAgICBdXG4gICAgfSxcbiAgICBcIm1pc3Rha2VzXCI6IHtcbiAgICAgIFwiZmFcIjogW1xuICAgICAgICBcItio2KfZhNinINii2YjYsdiv2YYg2K/Ys9iq2q/bjNix2Ycg2KjYp9mE2KfYqtixINin2LIg2K7YtyDYtNin2YbZhyDZiCDYp9uM2KzYp9ivINqv24zYsdin2YHYqtin2K/ar9uMINiv2LEg2KrYp9mG2K/ZiNmG4oCM2YfYp9uMINqG2LHYrtin2YbZhtiv2Ycg2LTYp9mG2YdcIixcbiAgICAgICAgXCLYqNin2YTYpyDaqdi024zYr9mGINi02KfZhtmHINmIINin2YbZgtio2KfYtiDYtNiv24zYryDYudi22YTYp9iqINqp2YjZhCAo2LDZiNiy2YbZgtmH4oCM2KfbjCkg2KjZhyDYrNin24wg2LPYsdi02KfZhtmHINis2KfZhtio24xcIixcbiAgICAgICAgXCLYqtin2Kgg2K/Yp9iv2YYg2KjYp9mE2KfYqtmG2Ycg2Ygg2KraqduM2Ycg2LLYr9mGINmG2KfZhdiq2LnYp9iv2YQg2KjZhyDaqdin2KjZhCDYqNix2KfbjCDaqdi024zYr9mGINmI2LLZhtmHINiz2Ybar9uM2YZcIixcbiAgICAgICAgXCLYrtmFINqp2LHYr9mGINmF2oYg2K/Ys9iqINio2Ycg2LPZhdiqINio2KfZhNinINiv2LEg2KfZiNisINit2LHaqdiqXCJcbiAgICAgIF0sXG4gICAgICBcImVuXCI6IFtcbiAgICAgICAgXCJSYWlzaW5nIHRoZSBjYWJsZSBhdHRhY2htZW50IHdlbGwgYWJvdmUgc2hvdWxkZXIgbGV2ZWwgaW50byBpbXBpbmdlbWVudCBhbmdsZXMuXCIsXG4gICAgICAgIFwiU2hydWdnaW5nIHVwcGVyIHRyYXBzIHRvIGluaXRpYXRlIHRoZSBwdWxsIHJhdGhlciB0aGFuIGlzb2xhdGluZyBsYXRlcmFsIGRlbHRvaWQgZmliZXJzLlwiLFxuICAgICAgICBcIkxlYW5pbmcgYW5kIHN3aW5naW5nIHRoZSB0b3JzbyBleGNlc3NpdmVseSB0byBnZW5lcmF0ZSBjYWJsZSBtb21lbnR1bS5cIixcbiAgICAgICAgXCJDdXJsaW5nIHRoZSB3cmlzdCB1cHdhcmQgYXQgdGhlIGFwZXggb2YgdGhlIHJhaXNlLlwiXG4gICAgICBdXG4gICAgfVxuICB9LFxuXCIwMjAwXCI6IHtcbiAgICBcImlkXCI6IFwiMDIwMFwiLFxuICAgIFwidGVtcG9cIjogXCIyLTAtMS0xXCIsXG4gICAgXCJyZXN0XCI6IDYwLFxuICAgIFwiY3Vlc1wiOiB7XG4gICAgICBcImZhXCI6IFtcbiAgICAgICAgXCLYotix2YbYrOKAjNmH2Kcg2LHYpyDaqdmG2KfYsSDYr9mG2K/Zh+KAjNmH2Kcg2YLZgdmEINmG2q/ZhyDYr9in2LHbjNiv2Jsg2YHZgti3INmF2YHYtdmEINii2LHZhtisINin2KzYp9iy2Ycg2K3Ysdqp2Kog2K/Yp9ix2K8uXCIsXG4gICAgICAgIFwi2K/YsSDYp9mG2KrZh9in24wg2YHYp9iyINmF2KvYqNiq2Iwg2K/ZiCDYs9ixINi32YbYp9ioINix2Kcg2KjZhyDYt9ix2YHbjNmGINin2LIg2YfZhSDYqNin2LIg2qnZhtuM2K8g2KrYpyDYs9ixINis2KfZhtio24wg2b7YtNiqINio2KfYstmIINio2Ycg2KfZiNisINin2YbZgtio2KfYtiDYqNix2LPYry5cIixcbiAgICAgICAgXCLZgdin2LIg2YXZhtmB24wg2LHYpyDYqNmHINii2LHYp9mF24wg2KjYp9mE2Kcg2KjYqNix24zYryDYqtinINiy2KfZiNuM2Ycg27nbsCDYr9ix2KzZhyDYotix2YbYrCDYrdmB2Lgg2LTZiNivINmIINqp2LTYtCDYudmF24zZgiDYp9uM2KzYp9ivINqv2LHYr9ivLlwiXG4gICAgICBdLFxuICAgICAgXCJlblwiOiBbXG4gICAgICAgIFwiUGluIGVsYm93cyBhZ2FpbnN0IHRoZSByaWJjYWdlOyBpc29sYXRlIG1vdmVtZW50IGVudGlyZWx5IHRvIHRoZSBlbGJvdyBqb2ludC5cIixcbiAgICAgICAgXCJTcHJlYWQgdGhlIHJvcGUgYXBhcnQgbGF0ZXJhbGx5IGF0IHRoZSBib3R0b20gb2YgdGhlIG1vdmVtZW50IHRvIG1heGltaXplIHBlYWsgbGF0ZXJhbCBoZWFkIGNvbnRyYWN0aW9uLlwiLFxuICAgICAgICBcIkNvbnRyb2wgdGhlIGVjY2VudHJpYyBwaGFzZSBzbW9vdGhseSB1bnRpbCBmb3JlYXJtcyByZWFjaCBwYXJhbGxlbCBvciBzbGlnaHRseSBhYm92ZS5cIlxuICAgICAgXVxuICAgIH0sXG4gICAgXCJtaXN0YWtlc1wiOiB7XG4gICAgICBcImZhXCI6IFtcbiAgICAgICAgXCLYrdix2qnYqiDYr9in2K/ZhiDYotix2YbYrOKAjNmH2Kcg2KjZhyDYrNmE2Ygg2Ygg2LnZgtioINiv2LEg2K3bjNmGINit2LHaqdiqINmIINqp2YXaqSDar9ix2YHYqtmGINin2LIg2LTYp9mG2Ycg2Ygg2LPYsdi02KfZhtmHLlwiLFxuICAgICAgICBcItiu2YUg2qnYsdiv2YYg2KjYp9mE2KfYqtmG2Ycg2LHZiNuMINi32YbYp9ioINmIINin2LPYqtmB2KfYr9mHINin2LIg2YjYstmGINqp2YQg2KjYr9mGINio2LHYp9uMINmH2YQg2K/Yp9iv2YYg2YjYstmG2YcuXCIsXG4gICAgICAgIFwi2LbYsdio2Ycg2LLYr9mGINmG2Kfar9mH2KfZhtuMINio2Ycg2YXZgdi12YQg2KLYsdmG2Kwg2Ygg2KjYp9iy2q/YtNiqINi02KrYp9io4oCM2LLYr9mHINio2K/ZiNmGINqp2YbYqtix2YQg2YXZhtmB24wuXCJcbiAgICAgIF0sXG4gICAgICBcImVuXCI6IFtcbiAgICAgICAgXCJEcmlmdGluZyBlbGJvd3MgZm9yd2FyZCBhbmQgYmFjaywgcmVjcnVpdGluZyBhbnRlcmlvciBkZWx0b2lkcyBpbnN0ZWFkIG9mIHRyaWNlcHMuXCIsXG4gICAgICAgIFwiSHVuY2hpbmcgdGhlIHVwcGVyIGJvZHkgb3ZlciB0aGUgcm9wZSB0byBwcmVzcyB3aXRoIGJvZHl3ZWlnaHQgaW5zdGVhZCBvZiB0cmljZXBzIGV4dGVuc2lvbi5cIixcbiAgICAgICAgXCJTbmFwcGluZyB0aGUgZWxib3cgam9pbnRzIGludG8gaHlwZXJleHRlbnNpb24gd2l0aCB1bmNvbnRyb2xsZWQgbW9tZW50dW0uXCJcbiAgICAgIF1cbiAgICB9XG4gIH0sXG5cIjAyMDFcIjoge1xuICAgIFwiaWRcIjogXCIwMjAxXCIsXG4gICAgXCJ0ZW1wb1wiOiBcIjItMC0xLTFcIixcbiAgICBcInJlc3RcIjogNjAsXG4gICAgXCJjdWVzXCI6IHtcbiAgICAgIFwiZmFcIjogW1xuICAgICAgICBcItir2KfYqNiqINqp2LHYr9mGINii2LHZhtis4oCM2YfYpyDYqNmHINiq2YbZhzog2KLYsdmG2KzigIzZh9inINix2Kcg2KjZhyDYudmG2YjYp9mGINmE2YjZhNin24wg2KvYp9io2Kog2KjZhyDYr9mIINi32LHZgSDZvtmH2YTZiCDYqNqG2LPYqNin2YbbjNivINmIINin2LIg2K3Ysdqp2Kog2KjZhyDYs9mF2Kog2KzZhNmIINuM2Kcg2LnZgtioINiu2YjYr9iv2KfYsduMINqp2YbbjNivLlwiLFxuICAgICAgICBcItqv2LHZgdiq2YYg2LHZiNuMINmF24zZhNmHINio2Kcg2KfZhtqv2LTYqiDYtNiz2Kog2LHZiNuMINmF24zZhNmHIChUaHVtYmxlc3MgLyBGYWxzZSBHcmlwINin2K7YqtuM2KfYsduMKTog2YXahiDYr9iz2KrigIzZh9inINix2Kcg2LXYp9mBINmG2q/ZhyDYr9in2LHbjNivINiq2Kcg2YHYtNin2LEg2YXYs9iq2YLbjNmFINix2YjbjCDYs9in2LnYryDZiCDZvti02Kog2KjYp9iy2Ygg2YjYp9ix2K8g2LTZiNivLlwiLFxuICAgICAgICBcItmB2LTYp9ixINmF2KrZgtin2LHZhiDYqNmHINiz2YXYqiDZvtin24zbjNmGOiDZhduM2YTZhyDYsdinINio2Kcg2KfZhtmC2KjYp9i2INmF2LPYqtmC24zZhSDYs9mHINiz2LEg2KjYp9iy2YjbjNuMINiq2Kcg2LXYp9mBINi02K/ZhiDaqdin2YXZhCDYr9iz2KrigIzZh9inINio2Ycg2b7Yp9uM24zZhiDYqNix2KfZhtuM2K8uXCIsXG4gICAgICAgIFwi2qnZhtiq2LHZhCDYr9ixINio2LHar9i02Kog2KrYpyDYstin2YjbjNmHINu527Ag2K/Ysdis2Yc6INiv2LEg2YXYs9uM2LEg2YXZhtmB24wg2KfYrNin2LLZhyDZhtiv2YfbjNivINmF24zZhNmHINio2KfZhNin2KrYsSDYp9iyINiz2LfYrSDYs9uM2YbZhyDYqNix2YjYryDYqtinINiq2YbYtCDZvtuM2YjYs9iq2Ycg2LnYttmE2KfZhtuMINit2YHYuCDYtNmI2K8uXCJcbiAgICAgIF0sXG4gICAgICBcImVuXCI6IFtcbiAgICAgICAgXCJFbGJvd3MgZ2x1ZWQgdG8gZmxhbmtzOiBrZWVwIGVsYm93cyBmaXJtbHkgZml4ZWQgYXQgeW91ciBzaWRlcyB0byBpc29sYXRlIGVsYm93IGV4dGVuc2lvbiB3aXRob3V0IHNob3VsZGVyIG1vdmVtZW50LlwiLFxuICAgICAgICBcIk5ldXRyYWwgc3RyYWlnaHQgd3Jpc3RzOiBtYWludGFpbiBhIGZsYXQgd3Jpc3QgYWxpZ25tZW50IGRpcmVjdGx5IG92ZXIgdGhlIGJhciB0byBkaXJlY3QgZm9yY2UgaW50byB0aGUgdHJpY2Vwcy5cIixcbiAgICAgICAgXCJGdWxsIHRlcm1pbmFsIGV4dGVuc2lvbjogcHJlc3Mgc3RyYWlnaHQgZG93biB1bnRpbCBhcm1zIGxvY2sgb3V0IHNtb290aGx5IHdpdGggZm9yY2VmdWwgdHJpY2VwcyBjb250cmFjdGlvbi5cIixcbiAgICAgICAgXCJDb250cm9sIGVjY2VudHJpYyB0byA5MCBkZWdyZWVzOiBhbGxvdyBmb3JlYXJtcyB0byByaXNlIG9ubHkgdW50aWwgaG9yaXpvbnRhbCAoOTAtZGVncmVlIGVsYm93IGFuZ2xlKSB0byBtYWludGFpbiBjb250aW51b3VzIHRlbnNpb24uXCJcbiAgICAgIF1cbiAgICB9LFxuICAgIFwibWlzdGFrZXNcIjoge1xuICAgICAgXCJmYVwiOiBbXG4gICAgICAgIFwi2K3Ysdqp2Kog2LHZgdiq4oCM2YjYqNix2q/YtNiq24wg2KLYsdmG2KzigIzZh9inINio2Ycg2KzZhNmIINmIINi52YLYqCDYr9ixINit24zZhiDZh9mEINiv2KfYr9mGINmF24zZhNmHXCIsXG4gICAgICAgIFwi2K7ZhSDYtNiv2YYg2KjbjNi0INin2LIg2K3YryDYsdmI24wg2YXbjNmE2Ycg2Ygg2KfYs9iq2YHYp9iv2Ycg2KfYsiDZiNiy2YYg2KjYr9mGINio2LHYp9uMINis2KfYqNmH4oCM2KzYp9uM24wg2YjYstmG2YdcIixcbiAgICAgICAgXCLYtNqp2LPYqtmGINmF2oYg2K/Ys9iq4oCM2YfYpyDYqNmHINiz2YXYqiDYqNin2YTYpyDaqdmHINio2KfYudirINii2LPbjNioINio2Ycg2YXZgdin2LXZhCDZhdqGINmF24zigIzYtNmI2K9cIixcbiAgICAgICAgXCLYsdmH2Kcg2qnYsdiv2YYg2LTYqtin2KjigIzYstiv2Ycg2YXbjNmE2Ycg2K/YsSDZhdiz24zYsSDYqNin2LLar9i02KpcIlxuICAgICAgXSxcbiAgICAgIFwiZW5cIjogW1xuICAgICAgICBcIkVsYm93cyB3YW5kZXJpbmcgZm9yd2FyZCBvbiB0aGUgbmVnYXRpdmUgYW5kIHN3aW5naW5nIGJhY2sgb24gdGhlIHB1c2hkb3duLlwiLFxuICAgICAgICBcIkh1bmNoaW5nIGVudGlyZSB0b3JzbyBvdmVyIHRoZSBiYXIgdG8gbGV2ZXJhZ2UgYm9keXdlaWdodCBpbnN0ZWFkIG9mIHRyaWNlcHMgcG93ZXIuXCIsXG4gICAgICAgIFwiQ29ja2VkIHdyaXN0cyBiZW5kaW5nIGJhY2t3YXJkIHVuZGVyIHRoZSByZXNpc3RhbmNlLlwiLFxuICAgICAgICBcIkxldHRpbmcgdGhlIGNhYmxlIHN0YWNrIGNyYXNoIGF0IHRoZSB0b3Agb2YgdGhlIHN0cm9rZS5cIlxuICAgICAgXVxuICAgIH1cbiAgfSxcblwiMDIyN1wiOiB7XG4gICAgXCJpZFwiOiBcIjAyMjdcIixcbiAgICBcInRlbXBvXCI6IFwiMy0xLTEtMVwiLFxuICAgIFwicmVzdFwiOiA3NSxcbiAgICBcImN1ZXNcIjoge1xuICAgICAgXCJmYVwiOiBbXG4gICAgICAgIFwi2YXZiNmC2LnbjNiqINin24zYs9iq2KfYr9mGINio2Kcg2KvYqNin2KogKFN0YWdnZXJlZCBTdGFuY2UpOiDbjNqpINm+2Kcg2LHYpyDaqdmF24wg2KzZhNmI2KrYsSDYp9iyINiv24zar9ix24wg2Kjar9iw2KfYsduM2K8g2Ygg2KrZhtmHINix2Kcg2KjYpyDYstin2YjbjNmHINmF2YTYp9uM2YUg2LHZiCDYqNmHINis2YTZiCDZhdmH2KfYsSDaqdmG24zYry5cIixcbiAgICAgICAgXCLYstin2YjbjNmHINir2KfYqNiqINiv2LEg2KLYsdmG2KzigIzZh9inOiDYr9ixINiq2YXYp9mFINi32YjZhCDYrdix2qnYqiDYrtmF24zYr9qv24wg2YXZhNin24zZhSDZiCDYq9in2KjYqtuMINiv2LEg2KLYsdmG2KzigIzZh9inINmG2q/ZhyDYr9in2LHbjNivINmIINin2LIg2KjYp9iyINmIINio2LPYqtmHINqp2LHYr9mGINiv2LPYquKAjNmH2Kcg2YXYq9mEINm+2LHYsyDYrtmI2K/Yr9in2LHbjCDaqdmG24zYry5cIixcbiAgICAgICAgXCLZhdiz24zYsSDaqdmF2KfZhiDYrdix2qnYqtuMIChIdWcgYSBUcmVlKTog2KrYtdmI2LEg2qnZhtuM2K8g2YXbjOKAjNiu2YjYp9mH24zYryDbjNqpINiq2YbZhyDYr9ix2K7YqiDZgti32YjYsSDYsdinINiv2LEg2KLYutmI2LQg2Kjar9uM2LHbjNiv2Jsg2K/Ys9iq4oCM2YfYpyDYsdinINiv2LEg24zaqSDZhdiz24zYsSDaqdmF2KfZhtuMINis2YTZiCDYqNuM2KfZiNix24zYry5cIixcbiAgICAgICAgXCLZgdi02LHYr9mGINi52LbZhNin2Kog2LPbjNmG2Ycg2K/YsSDZhtmC2LfZhyDYqNix2K7ZiNix2K86INiv2LEg2KfZhtiq2YfYp9uMINmB2KfYsiDZhdir2KjYqiDYr9iz2KrigIzZh9inINix2Kcg2LHZiNio2LHZiNuMINis2YbYp9i6INiz24zZhtmHINio2Ycg2YfZhSDZhtiy2K/bjNqpINqp2LHYr9mHINmIINuxINir2KfZhtuM2Ycg2KfZhtmC2KjYp9i2INin2YjYrCDYsdinINmE2YXYsyDaqdmG24zYry5cIlxuICAgICAgXSxcbiAgICAgIFwiZW5cIjogW1xuICAgICAgICBcIlN0YWdnZXJlZCBhdGhsZXRpYyBzdGFuY2U6IHBsYWNlIG9uZSBmb290IHNsaWdodGx5IGZvcndhcmQgdG8gYW5jaG9yIHlvdXIgYmFsYW5jZSBhZ2FpbnN0IHRoZSBwdWxsaW5nIHRlbnNpb24uXCIsXG4gICAgICAgIFwiRml4ZWQgc29mdCBlbGJvdyBiZW5kOiBsb2NrIGEgc2xpZ2h0IGJlbmQgaW4geW91ciBlbGJvd3MgYW5kIG1haW50YWluIHRoYXQgZXhhY3QgYW5nbGUgdGhyb3VnaG91dCB0aGUgcmVwLlwiLFxuICAgICAgICBcIkh1ZyBhIHRyZWUgYXJjOiB0cmFjZSB3aWRlIGNpcmN1bGFyIGFyY3Mgd2l0aCB5b3VyIGhhbmRzIGFzIGlmIHdyYXBwaW5nIGFybXMgYXJvdW5kIGEgbWFzc2l2ZSB0cmVlIHRydW5rLlwiLFxuICAgICAgICBcIlBlYWsgY2hlc3Qgc3F1ZWV6ZTogYnJpbmcgaGFuZHMgdG9nZXRoZXIgaW4gZnJvbnQgb2YgbWlkLWNoZXN0IGFuZCBzcXVlZXplIHBlY3RvcmFscyBmb3JjZWZ1bGx5IGZvciBvbmUgZnVsbCBzZWNvbmQuXCJcbiAgICAgIF1cbiAgICB9LFxuICAgIFwibWlzdGFrZXNcIjoge1xuICAgICAgXCJmYVwiOiBbXG4gICAgICAgIFwi2KrYqNiv24zZhCDZgdmE2KfbjCDYqNmHINm+2LHYsyDYs9uM2YbZhyDYqNinINiu2YUg2Ygg2LHYp9iz2Kog2qnYsdiv2YYg2b7bjNmI2LPYqtmHINii2LHZhtis4oCM2YfYpyDZh9mG2q/Yp9mFINqp2LTbjNiv2YYg2YjYstmG2YfigIzZh9in24wg2LPZhtqv24zZhlwiLFxuICAgICAgICBcItm+2LHYqtin2Kgg2qnYsdiv2YYg2KrZhtmHINio2Ycg2KzZhNmIINmIINi52YLYqCDYqNinINi02KrYp9ioINio2LHYp9uMINis2YXYuSDaqdix2K/ZhiDaqdin2KjZhOKAjNmH2KdcIixcbiAgICAgICAgXCLYudmC2Kgg2KjYsdiv2YYg2K/Ys9iq4oCM2YfYpyDYqNuM2LQg2KfYsiDYrdivINiq2K3ZhdmEINmF2YHYtdmEINi02KfZhtmHINiv2LEg2YHYp9iyINqp2LTYtCDaqdmHINio2KfYudirINii2LPbjNioINio2Ycg2YTYqNix2YjZhSDYtNin2YbZhyDZhduM4oCM2LTZiNivXCIsXG4gICAgICAgIFwi2KzYr9inINi02K/ZhiDaqdiq2YHigIzZh9inINmIINqG2LHYrti0INiz2LHYtNin2YbZh+KAjNmH2Kcg2KjZhyDYrNmE2Ygg2K/YsSDZhtmC2LfZhyDYp9mI2Kwg2KfZhtmC2KjYp9i2XCJcbiAgICAgIF0sXG4gICAgICBcImVuXCI6IFtcbiAgICAgICAgXCJUdXJuaW5nIHRoZSBmbHkgaW50byBhIHByZXNzaW5nIG1vdGlvbiBieSBiZW5kaW5nIGFuZCBwdXNoaW5nIHRocm91Z2ggZWxib3dzLlwiLFxuICAgICAgICBcIlVzaW5nIGZ1bGwgYm9keSByb2NraW5nIG1vbWVudHVtIHRvIGZvcmNlIHRoZSBoYW5kbGVzIGZvcndhcmQuXCIsXG4gICAgICAgIFwiT3ZlcmV4dGVuZGluZyBoYW5kcyB0b28gZmFyIGJlaGluZCB0aGUgdG9yc28gcGxhbmUgb24gdGhlIHN0cmV0Y2gsIHN0cmVzc2luZyB0aGUgYW50ZXJpb3Igc2hvdWxkZXIgY2Fwc3VsZS5cIixcbiAgICAgICAgXCJQcm90cmFjdGluZyBzaG91bGRlcnMgZm9yd2FyZCBhdCB0aGUgY29udHJhY3Rpb24gcmF0aGVyIHRoYW4ga2VlcGluZyB0aG9yYWNpYyBleHRlbnNpb24uXCJcbiAgICAgIF1cbiAgICB9XG4gIH0sXG5cIjAyMzdcIjoge1xuICAgIFwiaWRcIjogXCIwMjM3XCIsXG4gICAgXCJ0ZW1wb1wiOiBcIjMtMC0xLTFcIixcbiAgICBcInJlc3RcIjogNjAsXG4gICAgXCJjdWVzXCI6IHtcbiAgICAgIFwiZmFcIjogW1xuICAgICAgICBcItqp2YXbjCDYp9iyINio2KfYs9mGINiu2YUg2LTZiNuM2K8gKNiy2KfZiNuM2Ycg2K3Yr9mI2K8g27PbsCDYr9ix2KzZhykg2Ygg2LPbjNmG2Ycg2LHYpyDYsdmIINio2Ycg2KzZhNmIINio2KfYsiDZhtqv2Ycg2K/Yp9ix24zYry5cIixcbiAgICAgICAgXCLYotix2YbYrOKAjNmH2Kcg2LHYpyDaqdmF24wg2YXZhti52LfZgSAo2K7ZhduM2K/ar9uMINin2YbYr9qpINmIINir2KfYqNiqKSDZgtmB2YQg2qnZhtuM2K8g2Ygg2KjYr9mI2YYg2KrYutuM24zYsSDYstin2YjbjNmHINii2LHZhtisINit2LHaqdiqINix2Kcg2KfYrNix2Kcg2qnZhtuM2K8uXCIsXG4gICAgICAgIFwi2LfZhtin2Kgg2LHYpyDYr9ixINmF2LPbjNix24wg2qnZhdin2YbbjCDYqNmHINiz2YXYqiDYsdin2YbigIzZh9inINm+2KfbjNuM2YYg2Kjaqdi024zYryDZiCDYr9ixINin2YbYqtmH2Kcg2LnYttmE2KfYqiDYstuM2LHYqNi62YQg2LHYpyDYqNmHINiz2K7YqtuMINmB2LTYp9ixINiv2YfbjNivLlwiXG4gICAgICBdLFxuICAgICAgXCJlblwiOiBbXG4gICAgICAgIFwiSGluZ2Ugc2xpZ2h0bHkgYXQgaGlwcyAoYXJvdW5kIDMwLWRlZ3JlZSBsZWFuKSB3aXRoIGNoZXN0IHByb3VkIGFuZCBzcGluZSBuZXV0cmFsLlwiLFxuICAgICAgICBcIk1haW50YWluIGEgc29mdCwgZml4ZWQgYmVuZCBhdCB0aGUgZWxib3dzIHdpdGhvdXQgbGV0dGluZyB0aGVtIGZsZXggb3IgZXh0ZW5kIGR1cmluZyB0aGUgYXJjLlwiLFxuICAgICAgICBcIlN3ZWVwIHRoZSByb3BlIGluIGEgd2lkZSBhcmNoIGRvd24gdG8gdGhlIHRoaWdocywgc3F1ZWV6aW5nIHRoZSBsYXRzIGhhcmQgYXQgYm90dG9tLlwiXG4gICAgICBdXG4gICAgfSxcbiAgICBcIm1pc3Rha2VzXCI6IHtcbiAgICAgIFwiZmFcIjogW1xuICAgICAgICBcItiu2YUg2Ygg2LHYp9iz2Kog2qnYsdiv2YYg2KLYsdmG2Kwg2Ygg2KrYqNiv24zZhCDYrdix2qnYqiDYqNmHINm+2LTYqiDYqNin2LLZiCDYs9uM2YXigIzaqdi0LlwiLFxuICAgICAgICBcItio2KfZhNinINmIINm+2KfbjNuM2YYg2KfZhtiv2KfYrtiq2YYg2KjYp9mE2KfYqtmG2Ycg2KjYpyDYttix2KjZhyDaqdmF2LEg2KjZhyDYrNin24wg2KfYrNix2KfbjCDYp9uM2LLZiNmE2Ycg2LLbjNix2KjYutmELlwiLFxuICAgICAgICBcItio2KfZhNinINii2YjYsdiv2YYg2K/Ys9iq4oCM2YfYpyDZgdix2KfYqtixINin2LIg2LPYsSDYqtinINis2KfbjNuMINqp2Ycg2qnYtNi0INin2LIg2YTYquKAjNmH2Kcg2K7Yp9ix2Kwg2LTYr9mHINmIINix2YjbjCDYtNin2YbZhyDYqNuM2YHYqtivLlwiXG4gICAgICBdLFxuICAgICAgXCJlblwiOiBbXG4gICAgICAgIFwiQmVuZGluZyBhbmQgZXh0ZW5kaW5nIGVsYm93cyBkeW5hbWljYWxseSwgdHVybmluZyBhIGxhdCBpc29sYXRvciBpbnRvIGEgdHJpY2VwcyBwdXNoZG93bi5cIixcbiAgICAgICAgXCJCb2JiaW5nIHRoZSB0b3JzbyB1cCBhbmQgZG93biB0byBjcmVhdGUgc3dpbmdpbmcgbW9tZW50dW0uXCIsXG4gICAgICAgIFwiTGV0dGluZyB0aGUgY2FibGUgcHVsbCB0aGUgYXJtcyB0b28gZmFyIG92ZXJoZWFkLCBjb21wcm9taXNpbmcgc2hvdWxkZXIgc3RhYmlsaXR5LlwiXG4gICAgICBdXG4gICAgfVxuICB9LFxufVxuIl0sImZpbGUiOiIvc3JjL2RvbWFpbnMvZXhlcmNpc2VzL2xpYi9jb2FjaGluZy9jb2FjaGluZy0wMi5qcyJ9
+
+//# vitestCache=W3siZmlsZSI6IjEiLCJpZCI6IjEiLCJ1cmwiOiIyIiwiaW1wb3J0ZWRVcmxzIjoiMyIsIm1hcHBpbmdzIjpmYWxzZX0sIkQ6L2NvZGUvbmV3LXNwb3J0IDIvZnJvbnRlbmQvc3JjL2RvbWFpbnMvZXhlcmNpc2VzL2xpYi9jb2FjaGluZy9jb2FjaGluZy0wMi5qcyIsIi9zcmMvZG9tYWlucy9leGVyY2lzZXMvbGliL2NvYWNoaW5nL2NvYWNoaW5nLTAyLmpzIixbXV0=

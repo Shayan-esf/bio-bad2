@@ -58,8 +58,8 @@ describe('TodayOnboardingChecklistCard', () => {
     )
 
     const text = host.textContent
-    expect(text).toContain('این‌ها را پر کن تا بقیه صفحه خودش کامل شود')
-    expect(text).toContain('هر عددی که اینجا می‌بینی از ثبت‌های خودت می‌آید')
+    expect(text).toContain('شروع سریع')
+    expect(text).toContain('اطلاعات اولیه‌ات را ثبت کن')
     expect(text).toContain('اولین تمرینت را ثبت کن')
     expect(text).toContain('وزن بدنت را یادداشت کن')
     expect(text).toContain('برنامه غذایی‌ات را ثبت کن')
@@ -84,7 +84,7 @@ describe('TodayOnboardingChecklistCard', () => {
     )
 
     const text = host.textContent
-    expect(text).toContain('Fill these in and the rest of the page fills itself')
+    expect(text).toContain('Quick start')
     expect(text).toContain('Log your first workout')
     expect(text).toContain('Write down your body weight')
     expect(text).not.toContain('Take your measurements')

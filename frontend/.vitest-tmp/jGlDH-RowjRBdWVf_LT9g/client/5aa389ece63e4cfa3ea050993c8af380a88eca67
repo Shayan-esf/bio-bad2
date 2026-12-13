@@ -1,0 +1,12 @@
+__vite_ssr_exportName__("fileToBase64", () => { try { return fileToBase64 } catch {} });
+// Read a picked File as a data URL.
+const fileToBase64 = (file) => new Promise((resolve, reject) => {
+	const reader = new FileReader();
+	reader.onload = () => resolve(reader.result);
+	reader.onerror = reject;
+	reader.readAsDataURL(file);
+});
+//# sourceMappingSource=vite-generated
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJtYXBwaW5ncyI6IkFBQUEsQ0FBQTs7QUFFTyxNQUFNLGdCQUFlLFNBQVEsSUFBSSxTQUFTLFNBQVMsV0FBVztDQUNuRSxNQUFNLFNBQVMsSUFBSSxXQUFXO0NBQzlCLE9BQU8sZUFBZSxRQUFRLE9BQU8sTUFBTTtDQUMzQyxPQUFPLFVBQVU7Q0FDakIsT0FBTyxjQUFjLElBQUk7QUFDM0IsQ0FBQyIsIm5hbWVzIjpbXSwiaWdub3JlTGlzdCI6W10sInNvdXJjZXMiOlsiZmlsZXMuanMiXSwic291cmNlc0NvbnRlbnQiOlsiLy8gUmVhZCBhIHBpY2tlZCBGaWxlIGFzIGEgZGF0YSBVUkwuXG5cbmV4cG9ydCBjb25zdCBmaWxlVG9CYXNlNjQgPSBmaWxlID0+IG5ldyBQcm9taXNlKChyZXNvbHZlLCByZWplY3QpID0+IHtcbiAgY29uc3QgcmVhZGVyID0gbmV3IEZpbGVSZWFkZXIoKVxuICByZWFkZXIub25sb2FkID0gKCkgPT4gcmVzb2x2ZShyZWFkZXIucmVzdWx0KVxuICByZWFkZXIub25lcnJvciA9IHJlamVjdFxuICByZWFkZXIucmVhZEFzRGF0YVVSTChmaWxlKVxufSlcbiJdLCJmaWxlIjoiL3NyYy9zaGFyZWQvbGliL2ZpbGVzLmpzIn0=
+
+//# vitestCache=W3siZmlsZSI6IjEiLCJpZCI6IjEiLCJ1cmwiOiIyIiwiaW1wb3J0ZWRVcmxzIjoiMyIsIm1hcHBpbmdzIjpmYWxzZX0sIkQ6L2NvZGUvbmV3LXNwb3J0IDIvZnJvbnRlbmQvc3JjL3NoYXJlZC9saWIvZmlsZXMuanMiLCIvc3JjL3NoYXJlZC9saWIvZmlsZXMuanMiLFtdXQ==

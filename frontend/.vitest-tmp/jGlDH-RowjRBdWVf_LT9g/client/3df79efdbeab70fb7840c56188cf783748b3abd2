@@ -1,0 +1,83 @@
+__vite_ssr_exportName__("PRESENTER_DEMO_USER", () => { try { return PRESENTER_DEMO_USER } catch {} });
+__vite_ssr_exportName__("EMPTY_FIRST_RUN_USER", () => { try { return EMPTY_FIRST_RUN_USER } catch {} });
+__vite_ssr_exportName__("PRESENTER_ESSENTIAL_ADDON_IDS", () => { try { return PRESENTER_ESSENTIAL_ADDON_IDS } catch {} });
+__vite_ssr_exportName__("PRESENTER_DISABLED_ADDON_IDS", () => { try { return PRESENTER_DISABLED_ADDON_IDS } catch {} });
+__vite_ssr_exportName__("buildPresenterAddonsMap", () => { try { return buildPresenterAddonsMap } catch {} });
+__vite_ssr_exportName__("isAdminSurfaceVisible", () => { try { return isAdminSurfaceVisible } catch {} });
+// Presenter / Demo Mode Configuration & Policy
+//
+// Lets the owner switch from their personal/admin environment into a clean,
+// uncluttered "Lite Presentation Mode" with best-case sample data and zero
+// admin/developer chrome — without touching or syncing real account data.
+const PRESENTER_DEMO_USER = {
+	id: "presenter_demo_athlete",
+	name: "آرش رحیمی",
+	admin: false,
+	isLocalAdmin: false,
+	isPresenterDemo: true,
+	gender: "male"
+};
+const EMPTY_FIRST_RUN_USER = {
+	id: "presenter_empty_user",
+	name: "کاربر اولیه",
+	admin: false,
+	isLocalAdmin: false,
+	isPresenterDemo: true,
+	isEmptyFirstRun: true,
+	gender: "male"
+};
+/**
+* Minimal, high-impact add-on set for Lite Presentation Mode.
+* Prevents visual clutter on first glance while showcasing core capabilities
+* (workout, goals, weight trend, calories, hydration, and 4 key health metrics).
+*/
+const PRESENTER_ESSENTIAL_ADDON_IDS = [
+	"calorie_counter",
+	"water_hydration",
+	"weight_trend",
+	"body_measurements",
+	"health_vitals_heart",
+	"health_hrv_recovery",
+	"health_sleep_telemetry",
+	"health_steps_activity"
+];
+const PRESENTER_DISABLED_ADDON_IDS = [
+	"diet_regimen",
+	"fasting_protocol",
+	"caffeine_window",
+	"sleep_recovery",
+	"daily_journal",
+	"smart_tip",
+	"challenges_gamification",
+	"glp1_companion",
+	"solar_lotion",
+	"health_menstrual_cycle",
+	"health_blood_oxygen",
+	"health_skin_temperature",
+	"nutrition_analytics",
+	"structural_balance",
+	"progress_photos",
+	"strava",
+	"gym_membership",
+	"ai_coach",
+	"readiness_recovery",
+	"protein_nutrition"
+];
+function buildPresenterAddonsMap() {
+	const map = {};
+	for (const id of PRESENTER_DISABLED_ADDON_IDS) map[id] = "disabled";
+	for (const id of PRESENTER_ESSENTIAL_ADDON_IDS) map[id] = "active";
+	return map;
+};
+/**
+* Whether admin/developer UI surfaces may be shown.
+* Always returns `false` when Presenter Mode is active.
+*/
+function isAdminSurfaceVisible({ user, presenterMode, localhost = false } = {}) {
+	if (presenterMode) return false;
+	return Boolean(user?.admin || user?.isLocalAdmin || localhost);
+}
+//# sourceMappingSource=vite-generated
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJtYXBwaW5ncyI6IkFBQUEsQ0FBQTs7Ozs7Ozs7Ozs7QUFNTyxNQUFNLHNCQUFzQjtDQUNqQyxJQUFJO0NBQ0osTUFBTTtDQUNOLE9BQU87Q0FDUCxjQUFjO0NBQ2QsaUJBQWlCO0NBQ2pCLFFBQVE7QUFDVjtBQUVPLE1BQU0sdUJBQXVCO0NBQ2xDLElBQUk7Q0FDSixNQUFNO0NBQ04sT0FBTztDQUNQLGNBQWM7Q0FDZCxpQkFBaUI7Q0FDakIsaUJBQWlCO0NBQ2pCLFFBQVE7QUFDVjs7Ozs7O0FBT08sTUFBTSxnQ0FBZ0M7Q0FDM0M7Q0FDQTtDQUNBO0NBQ0E7Q0FDQTtDQUNBO0NBQ0E7Q0FDQTtBQUNGO0FBRU8sTUFBTSwrQkFBK0I7Q0FDMUM7Q0FDQTtDQUNBO0NBQ0E7Q0FDQTtDQUNBO0NBQ0E7Q0FDQTtDQUNBO0NBQ0E7Q0FDQTtDQUNBO0NBQ0E7Q0FDQTtDQUNBO0NBQ0E7Q0FDQTtDQUNBO0NBQ0E7Q0FDQTtBQUNGO0FBRU8sU0FBUywwQkFBMEI7Q0FDeEMsTUFBTSxNQUFNLENBQUM7Q0FDYixLQUFLLE1BQU0sTUFBTSw4QkFBOEIsSUFBSSxNQUFNO0NBQ3pELEtBQUssTUFBTSxNQUFNLCtCQUErQixJQUFJLE1BQU07Q0FDMUQsT0FBTztBQUNUOzs7OztBQU1PLFNBQVMsc0JBQXNCLEVBQUUsTUFBTSxlQUFlLFlBQVksVUFBVSxDQUFDLEdBQUc7Q0FDckYsSUFBSSxlQUFlLE9BQU87Q0FDMUIsT0FBTyxRQUFRLE1BQU0sU0FBUyxNQUFNLGdCQUFnQixTQUFTO0FBQy9EIiwibmFtZXMiOltdLCJpZ25vcmVMaXN0IjpbXSwic291cmNlcyI6WyJwcmVzZW50ZXIuanMiXSwic291cmNlc0NvbnRlbnQiOlsiLy8gUHJlc2VudGVyIC8gRGVtbyBNb2RlIENvbmZpZ3VyYXRpb24gJiBQb2xpY3lcbi8vXG4vLyBMZXRzIHRoZSBvd25lciBzd2l0Y2ggZnJvbSB0aGVpciBwZXJzb25hbC9hZG1pbiBlbnZpcm9ubWVudCBpbnRvIGEgY2xlYW4sXG4vLyB1bmNsdXR0ZXJlZCBcIkxpdGUgUHJlc2VudGF0aW9uIE1vZGVcIiB3aXRoIGJlc3QtY2FzZSBzYW1wbGUgZGF0YSBhbmQgemVyb1xuLy8gYWRtaW4vZGV2ZWxvcGVyIGNocm9tZSDigJQgd2l0aG91dCB0b3VjaGluZyBvciBzeW5jaW5nIHJlYWwgYWNjb3VudCBkYXRhLlxuXG5leHBvcnQgY29uc3QgUFJFU0VOVEVSX0RFTU9fVVNFUiA9IHtcbiAgaWQ6ICdwcmVzZW50ZXJfZGVtb19hdGhsZXRlJyxcbiAgbmFtZTogJ9ii2LHYtCDYsdit24zZhduMJyxcbiAgYWRtaW46IGZhbHNlLFxuICBpc0xvY2FsQWRtaW46IGZhbHNlLFxuICBpc1ByZXNlbnRlckRlbW86IHRydWUsXG4gIGdlbmRlcjogJ21hbGUnLFxufVxuXG5leHBvcnQgY29uc3QgRU1QVFlfRklSU1RfUlVOX1VTRVIgPSB7XG4gIGlkOiAncHJlc2VudGVyX2VtcHR5X3VzZXInLFxuICBuYW1lOiAn2qnYp9ix2KjYsSDYp9mI2YTbjNmHJyxcbiAgYWRtaW46IGZhbHNlLFxuICBpc0xvY2FsQWRtaW46IGZhbHNlLFxuICBpc1ByZXNlbnRlckRlbW86IHRydWUsXG4gIGlzRW1wdHlGaXJzdFJ1bjogdHJ1ZSxcbiAgZ2VuZGVyOiAnbWFsZScsXG59XG5cbi8qKlxuICogTWluaW1hbCwgaGlnaC1pbXBhY3QgYWRkLW9uIHNldCBmb3IgTGl0ZSBQcmVzZW50YXRpb24gTW9kZS5cbiAqIFByZXZlbnRzIHZpc3VhbCBjbHV0dGVyIG9uIGZpcnN0IGdsYW5jZSB3aGlsZSBzaG93Y2FzaW5nIGNvcmUgY2FwYWJpbGl0aWVzXG4gKiAod29ya291dCwgZ29hbHMsIHdlaWdodCB0cmVuZCwgY2Fsb3JpZXMsIGh5ZHJhdGlvbiwgYW5kIDQga2V5IGhlYWx0aCBtZXRyaWNzKS5cbiAqL1xuZXhwb3J0IGNvbnN0IFBSRVNFTlRFUl9FU1NFTlRJQUxfQURET05fSURTID0gW1xuICAnY2Fsb3JpZV9jb3VudGVyJyxcbiAgJ3dhdGVyX2h5ZHJhdGlvbicsXG4gICd3ZWlnaHRfdHJlbmQnLFxuICAnYm9keV9tZWFzdXJlbWVudHMnLFxuICAnaGVhbHRoX3ZpdGFsc19oZWFydCcsXG4gICdoZWFsdGhfaHJ2X3JlY292ZXJ5JyxcbiAgJ2hlYWx0aF9zbGVlcF90ZWxlbWV0cnknLFxuICAnaGVhbHRoX3N0ZXBzX2FjdGl2aXR5Jyxcbl1cblxuZXhwb3J0IGNvbnN0IFBSRVNFTlRFUl9ESVNBQkxFRF9BRERPTl9JRFMgPSBbXG4gICdkaWV0X3JlZ2ltZW4nLFxuICAnZmFzdGluZ19wcm90b2NvbCcsXG4gICdjYWZmZWluZV93aW5kb3cnLFxuICAnc2xlZXBfcmVjb3ZlcnknLFxuICAnZGFpbHlfam91cm5hbCcsXG4gICdzbWFydF90aXAnLFxuICAnY2hhbGxlbmdlc19nYW1pZmljYXRpb24nLFxuICAnZ2xwMV9jb21wYW5pb24nLFxuICAnc29sYXJfbG90aW9uJyxcbiAgJ2hlYWx0aF9tZW5zdHJ1YWxfY3ljbGUnLFxuICAnaGVhbHRoX2Jsb29kX294eWdlbicsXG4gICdoZWFsdGhfc2tpbl90ZW1wZXJhdHVyZScsXG4gICdudXRyaXRpb25fYW5hbHl0aWNzJyxcbiAgJ3N0cnVjdHVyYWxfYmFsYW5jZScsXG4gICdwcm9ncmVzc19waG90b3MnLFxuICAnc3RyYXZhJyxcbiAgJ2d5bV9tZW1iZXJzaGlwJyxcbiAgJ2FpX2NvYWNoJyxcbiAgJ3JlYWRpbmVzc19yZWNvdmVyeScsXG4gICdwcm90ZWluX251dHJpdGlvbicsXG5dXG5cbmV4cG9ydCBmdW5jdGlvbiBidWlsZFByZXNlbnRlckFkZG9uc01hcCgpIHtcbiAgY29uc3QgbWFwID0ge31cbiAgZm9yIChjb25zdCBpZCBvZiBQUkVTRU5URVJfRElTQUJMRURfQURET05fSURTKSBtYXBbaWRdID0gJ2Rpc2FibGVkJ1xuICBmb3IgKGNvbnN0IGlkIG9mIFBSRVNFTlRFUl9FU1NFTlRJQUxfQURET05fSURTKSBtYXBbaWRdID0gJ2FjdGl2ZSdcbiAgcmV0dXJuIG1hcFxufVxuXG4vKipcbiAqIFdoZXRoZXIgYWRtaW4vZGV2ZWxvcGVyIFVJIHN1cmZhY2VzIG1heSBiZSBzaG93bi5cbiAqIEFsd2F5cyByZXR1cm5zIGBmYWxzZWAgd2hlbiBQcmVzZW50ZXIgTW9kZSBpcyBhY3RpdmUuXG4gKi9cbmV4cG9ydCBmdW5jdGlvbiBpc0FkbWluU3VyZmFjZVZpc2libGUoeyB1c2VyLCBwcmVzZW50ZXJNb2RlLCBsb2NhbGhvc3QgPSBmYWxzZSB9ID0ge30pIHtcbiAgaWYgKHByZXNlbnRlck1vZGUpIHJldHVybiBmYWxzZVxuICByZXR1cm4gQm9vbGVhbih1c2VyPy5hZG1pbiB8fCB1c2VyPy5pc0xvY2FsQWRtaW4gfHwgbG9jYWxob3N0KVxufVxuIl0sImZpbGUiOiIvc3JjL2FwcC9saWIvcHJlc2VudGVyLmpzIn0=
+
+//# vitestCache=W3siZmlsZSI6IjEiLCJpZCI6IjEiLCJ1cmwiOiIyIiwiaW1wb3J0ZWRVcmxzIjoiMyIsIm1hcHBpbmdzIjpmYWxzZX0sIkQ6L2NvZGUvbmV3LXNwb3J0IDIvZnJvbnRlbmQvc3JjL2FwcC9saWIvcHJlc2VudGVyLmpzIiwiL3NyYy9hcHAvbGliL3ByZXNlbnRlci5qcyIsW11d

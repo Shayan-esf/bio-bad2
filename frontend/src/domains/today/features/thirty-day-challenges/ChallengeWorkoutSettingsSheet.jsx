@@ -1,45 +1,32 @@
-import React, { useState, useEffect } from 'react'
+import React, { useState } from 'react'
 import { motion } from 'framer-motion'
 import Icon from '@shared/ui/Icon.jsx'
-import { vibrate } from '@app/lib/sound.js'
+import { vibrate, vibrateSupported } from '@app/lib/sound.js'
+import { useStore } from '@store/core/useStore.js'
 
-const SETTINGS_STORAGE_KEY = 'biopod_challenge_workout_settings'
+export default function ChallengeWorkoutSettingsSheet({ close, onAbandon }) {
+  const S = useStore(s => s.S)
+  const update = useStore(s => s.update)
+  const [confirmAbandon, setConfirmAbandon] = useState(false)
 
-export const DEFAULT_WORKOUT_SETTINGS = {
-  darkMode: false,
-  coachVoice: true,
-  soundEffects: true,
-  vibration: true,
-  countdownBeforeEx: true,
-  autoContinueAfterRest: true,
-  keepScreenAwake: true,
-  landscapeFullscreen: false,
-}
-
-export function loadWorkoutSettings() {
-  try {
-    const raw = localStorage.getItem(SETTINGS_STORAGE_KEY)
-    if (raw) return { ...DEFAULT_WORKOUT_SETTINGS, ...JSON.parse(raw) }
-  } catch {}
-  return DEFAULT_WORKOUT_SETTINGS
-}
-
-export function saveWorkoutSettings(cfg) {
-  try {
-    localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify(cfg))
-  } catch {}
-}
-
-export default function ChallengeWorkoutSettingsSheet({ close }) {
-  const [settings, setSettings] = useState(loadWorkoutSettings)
-
-  const toggle = key => {
+  const toggleDarkMode = () => {
     vibrate?.(25)
-    setSettings(prev => {
-      const next = { ...prev, [key]: !prev[key] }
-      saveWorkoutSettings(next)
-      return next
-    })
+    update(s => { s.theme = s.theme === 'dark' ? 'light' : 'dark' })
+  }
+
+  const toggleSound = () => {
+    vibrate?.(25)
+    update(s => { s.sound = !s.sound })
+  }
+
+  const toggleVibrate = () => {
+    vibrate?.(25)
+    update(s => { s.vibrate = s.vibrate === false })
+  }
+
+  const toggleKeepAwake = () => {
+    vibrate?.(25)
+    update(s => { s.keepAwake = s.keepAwake === false })
   }
 
   const items = [
@@ -47,41 +34,29 @@ export default function ChallengeWorkoutSettingsSheet({ close }) {
       key: 'darkMode',
       label: 'حالت تیره',
       icon: 'moon',
+      checked: S?.theme === 'dark',
+      onToggle: toggleDarkMode,
     },
     {
-      key: 'coachVoice',
-      label: 'صدای مربی',
+      key: 'sound',
+      label: 'صدا و افکت‌های صوتی',
       icon: 'speaker',
+      checked: Boolean(S?.sound),
+      onToggle: toggleSound,
     },
-    {
-      key: 'soundEffects',
-      label: 'افکت‌های صوتی',
-      icon: 'music',
-    },
-    {
+    ...(vibrateSupported() ? [{
       key: 'vibration',
       label: 'لرزش',
       icon: 'sparkles',
-    },
-    {
-      key: 'countdownBeforeEx',
-      label: 'شمارش قبل از هر حرکت',
-      icon: 'clock',
-    },
-    {
-      key: 'autoContinueAfterRest',
-      label: 'ادامۀ خودکار بعد از استراحت',
-      icon: 'play',
-    },
+      checked: S?.vibrate !== false,
+      onToggle: toggleVibrate,
+    }] : []),
     {
       key: 'keepScreenAwake',
       label: 'صفحه روشن بمونه',
       icon: 'sun',
-    },
-    {
-      key: 'landscapeFullscreen',
-      label: 'پخش افقی و تمام صفحه',
-      icon: 'expand',
+      checked: S?.keepAwake !== false,
+      onToggle: toggleKeepAwake,
     },
   ]
 
@@ -115,17 +90,17 @@ export default function ChallengeWorkoutSettingsSheet({ close }) {
         </div>
 
         {/* Toggle List */}
-        <div className="p-4 sm:p-5 overflow-y-auto space-y-3.5 divide-y divide-black/5 dark:divide-white/5">
+        <div className="px-4 sm:px-5 py-1.5 overflow-y-auto divide-y divide-black/5 dark:divide-white/5">
           {items.map(it => {
-            const isChecked = Boolean(settings[it.key])
+            const isChecked = it.checked
             return (
               <button
                 type="button"
                 role="switch"
                 aria-checked={isChecked}
                 key={it.key}
-                onClick={() => toggle(it.key)}
-                className="flex w-full min-h-12 items-center justify-between pt-3.5 first:pt-0 cursor-pointer group text-start"
+                onClick={it.onToggle}
+                className="flex w-full items-center justify-between py-3.5 cursor-pointer group text-start"
               >
                 {/* Switch (Pill Toggle) on Start in RTL */}
                 <div
@@ -155,6 +130,50 @@ export default function ChallengeWorkoutSettingsSheet({ close }) {
             )
           })}
         </div>
+
+        {onAbandon && (
+          <div className="shrink-0 p-4 border-t border-black/5 dark:border-white/5 bg-[var(--surface-card)]">
+            {!confirmAbandon ? (
+              <button
+                type="button"
+                onClick={() => {
+                  vibrate?.(20)
+                  setConfirmAbandon(true)
+                }}
+                className="w-full h-11 rounded-2xl border border-rose-500/25 bg-rose-500/10 hover:bg-rose-500/15 text-rose-600 dark:text-rose-400 text-sm font-black flex items-center justify-center gap-2 cursor-pointer transition-colors"
+              >
+                <Icon name="xmark" style={{ fontSize: 14 }} />
+                <span>انصراف از تمرین</span>
+              </button>
+            ) : (
+              <div className="space-y-2">
+                <p className="m-0 pb-2 text-center text-xs font-bold text-[var(--label-2)]">
+                  از انصراف و خروج از این تمرین مطمئنی؟
+                </p>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setConfirmAbandon(false)}
+                    className="flex-1 h-10 rounded-xl border border-black/10 dark:border-white/10 bg-[var(--surface-2)] text-[var(--label)] text-xs font-extrabold cursor-pointer transition-colors"
+                  >
+                    بازگشت
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      vibrate?.(25)
+                      close?.()
+                      onAbandon()
+                    }}
+                    className="flex-1 h-10 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-black cursor-pointer transition-colors"
+                  >
+                    بله، انصراف از تمرین
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+        )}
       </motion.div>
     </div>
   )

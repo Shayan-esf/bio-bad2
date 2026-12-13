@@ -4,6 +4,7 @@ import Icon from './Icon.jsx'
 import { toPersianDigits } from '../lib/i18n/persian-date.js'
 import { api } from '../api/api.js'
 import { useStore } from '@store/core/useStore.js'
+import { useUI } from '@store/ui/useUI.js'
 import { isNewAccountWithinDays } from '@domains/subscription/lib/subscription.js'
 
 export const CHANGELOG_SEEN_KEY = 'biopod_seen_changelog_ver'
@@ -105,7 +106,10 @@ export default function ChangelogModal({
           // Asked at the moment it would appear: the account may only have been signed in (and
           // its age known) after this effect ran, and a fresh profile gets no announcement yet.
           const state = useStore.getState()
-          if (isNewAccountWithinDays(state?.user, state?.S?.profile, NEW_ACCOUNT_QUIET_DAYS)) return
+          if (!state?.user || state?.S?.active || useUI.getState().sheets?.length ||
+              document.visibilityState === 'hidden' ||
+              document.activeElement?.matches?.('input, textarea, select, [contenteditable="true"]') ||
+              isNewAccountWithinDays(state.user, state.S?.profile, NEW_ACCOUNT_QUIET_DAYS)) return
           try {
             const currentSeen = localStorage.getItem(CHANGELOG_SEEN_KEY)
             if (currentSeen === targetData.version) return

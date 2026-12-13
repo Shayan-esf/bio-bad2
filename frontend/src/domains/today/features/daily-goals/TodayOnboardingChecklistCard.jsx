@@ -87,11 +87,11 @@ export default function TodayOnboardingChecklistCard({ onLogWorkout }) {
     >
       <CardHeader
         title={isFa
-          ? 'این‌ها را پر کن تا بقیه صفحه خودش کامل شود'
-          : 'Fill these in and the rest of the page fills itself'}
+          ? 'شروع سریع'
+          : 'Quick start'}
         subtitle={isFa
-          ? 'هر عددی که اینجا می‌بینی از ثبت‌های خودت می‌آید. هیچ داده‌ای به جایی فرستاده نمی‌شود.'
-          : 'Every number here comes from what you log. Nothing is sent anywhere.'}
+          ? 'اطلاعات اولیه‌ات را ثبت کن'
+          : 'Add your details to get started'}
         showSubtitle
         icon="clipboard"
         tone="blue"

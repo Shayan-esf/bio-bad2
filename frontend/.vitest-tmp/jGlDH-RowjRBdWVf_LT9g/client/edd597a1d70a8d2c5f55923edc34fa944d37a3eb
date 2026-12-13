@@ -1,0 +1,83 @@
+__vite_ssr_exportName__("COACH_BANK_KINDS", () => { try { return COACH_BANK_KINDS } catch {} });
+__vite_ssr_exportName__("COACH_BANK_BADGE", () => { try { return COACH_BANK_BADGE } catch {} });
+/* One entry per coach bank. The four sidebar tools, their pages and the shared section all read
+* their copy from here, so renaming a bank or its search hint is a one-line change.
+*
+* `accent` holds literal Tailwind classes (never built from a template string) so the Tailwind
+* v4 scanner can see them. A bank's accent is the only thing that differs visually between the
+* four pages beyond copy and icon. */
+const COACH_BANK_KINDS = {
+	workout: {
+		page: "workout_bank",
+		title: "بانک برنامه تمرینی",
+		caption: "روتین‌ها، اسپلیت‌های پایه و الگوهای سفارشی خود مربی",
+		icon: "barbell",
+		searchPlaceholder: "جستجو در روتین‌ها و اسپلیت‌ها...",
+		accent: {
+			hero: "from-amber-500 via-orange-500 to-rose-500",
+			shadow: "shadow-amber-500/25",
+			soft: "bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-500/25",
+			solid: "bg-amber-600 hover:bg-amber-500 shadow-amber-600/25",
+			chip: "bg-amber-500 text-white shadow-amber-500/30",
+			text: "text-amber-600 dark:text-amber-400",
+			tile: "bg-amber-500/12 text-amber-600 dark:text-amber-400",
+			bar: "from-amber-400 to-rose-500"
+		}
+	},
+	diet: {
+		page: "diet_bank",
+		title: "بانک رژیم",
+		caption: "الگوهای رژیم ورزشی با ماکروهای هفت‌روزه",
+		icon: "apple",
+		searchPlaceholder: "جستجو در رژیم‌ها و الگوهای تغذیه...",
+		accent: {
+			hero: "from-emerald-500 via-teal-500 to-cyan-500",
+			shadow: "shadow-emerald-500/25",
+			soft: "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/25",
+			solid: "bg-emerald-600 hover:bg-emerald-500 shadow-emerald-600/25",
+			chip: "bg-emerald-600 text-white shadow-emerald-500/30",
+			text: "text-emerald-600 dark:text-emerald-400",
+			tile: "bg-emerald-500/12 text-emerald-600 dark:text-emerald-400",
+			bar: "from-emerald-400 to-teal-500"
+		}
+	},
+	supplement: {
+		page: "supplement_bank",
+		title: "بانک مکمل",
+		caption: "استک‌های تخصصی و کاتالوگ مکمل‌های ورزشی",
+		icon: "pill",
+		searchPlaceholder: "جستجو در استک‌ها و مکمل‌ها...",
+		accent: {
+			hero: "from-violet-500 via-purple-500 to-fuchsia-500",
+			shadow: "shadow-violet-500/25",
+			soft: "bg-violet-500/10 text-violet-700 dark:text-violet-300 border-violet-500/25",
+			solid: "bg-violet-600 hover:bg-violet-500 shadow-violet-600/25",
+			chip: "bg-violet-600 text-white shadow-violet-500/30",
+			text: "text-violet-600 dark:text-violet-400",
+			tile: "bg-violet-500/12 text-violet-600 dark:text-violet-400",
+			bar: "from-violet-400 to-fuchsia-500"
+		}
+	},
+	bundle: {
+		page: "bundles_compare",
+		title: "پکیج ۳۶۰ درجه و مقایسه",
+		caption: "باندل آمادهٔ تمرین + رژیم + مکمل، و مقایسهٔ برنامهٔ شاگردان",
+		icon: "layers",
+		searchPlaceholder: "جستجو در پکیج‌های ۳۶۰ درجه...",
+		accent: {
+			hero: "from-indigo-500 via-blue-500 to-violet-500",
+			shadow: "shadow-indigo-500/25",
+			soft: "bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 border-indigo-500/25",
+			solid: "bg-indigo-600 hover:bg-indigo-500 shadow-indigo-600/25",
+			chip: "bg-indigo-600 text-white shadow-indigo-500/30",
+			text: "text-indigo-600 dark:text-indigo-400",
+			tile: "bg-indigo-500/12 text-indigo-600 dark:text-indigo-400",
+			bar: "from-indigo-400 to-violet-500"
+		}
+	}
+};
+const COACH_BANK_BADGE = "بیوپاد کوچ پرو";
+//# sourceMappingSource=vite-generated
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJtYXBwaW5ncyI6IkFBQUEsQ0FBQTs7Ozs7Ozs7QUFNTyxNQUFNLG1CQUFtQjtDQUM5QixTQUFTO0VBQ1AsTUFBTTtFQUNOLE9BQU87RUFDUCxTQUFTO0VBQ1QsTUFBTTtFQUNOLG1CQUFtQjtFQUNuQixRQUFRO0dBQ04sTUFBTTtHQUNOLFFBQVE7R0FDUixNQUFNO0dBQ04sT0FBTztHQUNQLE1BQU07R0FDTixNQUFNO0dBQ04sTUFBTTtHQUNOLEtBQUs7RUFDUDtDQUNGO0NBQ0EsTUFBTTtFQUNKLE1BQU07RUFDTixPQUFPO0VBQ1AsU0FBUztFQUNULE1BQU07RUFDTixtQkFBbUI7RUFDbkIsUUFBUTtHQUNOLE1BQU07R0FDTixRQUFRO0dBQ1IsTUFBTTtHQUNOLE9BQU87R0FDUCxNQUFNO0dBQ04sTUFBTTtHQUNOLE1BQU07R0FDTixLQUFLO0VBQ1A7Q0FDRjtDQUNBLFlBQVk7RUFDVixNQUFNO0VBQ04sT0FBTztFQUNQLFNBQVM7RUFDVCxNQUFNO0VBQ04sbUJBQW1CO0VBQ25CLFFBQVE7R0FDTixNQUFNO0dBQ04sUUFBUTtHQUNSLE1BQU07R0FDTixPQUFPO0dBQ1AsTUFBTTtHQUNOLE1BQU07R0FDTixNQUFNO0dBQ04sS0FBSztFQUNQO0NBQ0Y7Q0FDQSxRQUFRO0VBQ04sTUFBTTtFQUNOLE9BQU87RUFDUCxTQUFTO0VBQ1QsTUFBTTtFQUNOLG1CQUFtQjtFQUNuQixRQUFRO0dBQ04sTUFBTTtHQUNOLFFBQVE7R0FDUixNQUFNO0dBQ04sT0FBTztHQUNQLE1BQU07R0FDTixNQUFNO0dBQ04sTUFBTTtHQUNOLEtBQUs7RUFDUDtDQUNGO0FBQ0Y7QUFFTyxNQUFNLG1CQUFtQiIsIm5hbWVzIjpbXSwiaWdub3JlTGlzdCI6W10sInNvdXJjZXMiOlsiY29hY2gtYmFuay1raW5kcy5qcyJdLCJzb3VyY2VzQ29udGVudCI6WyIvKiBPbmUgZW50cnkgcGVyIGNvYWNoIGJhbmsuIFRoZSBmb3VyIHNpZGViYXIgdG9vbHMsIHRoZWlyIHBhZ2VzIGFuZCB0aGUgc2hhcmVkIHNlY3Rpb24gYWxsIHJlYWRcbiAqIHRoZWlyIGNvcHkgZnJvbSBoZXJlLCBzbyByZW5hbWluZyBhIGJhbmsgb3IgaXRzIHNlYXJjaCBoaW50IGlzIGEgb25lLWxpbmUgY2hhbmdlLlxuICpcbiAqIGBhY2NlbnRgIGhvbGRzIGxpdGVyYWwgVGFpbHdpbmQgY2xhc3NlcyAobmV2ZXIgYnVpbHQgZnJvbSBhIHRlbXBsYXRlIHN0cmluZykgc28gdGhlIFRhaWx3aW5kXG4gKiB2NCBzY2FubmVyIGNhbiBzZWUgdGhlbS4gQSBiYW5rJ3MgYWNjZW50IGlzIHRoZSBvbmx5IHRoaW5nIHRoYXQgZGlmZmVycyB2aXN1YWxseSBiZXR3ZWVuIHRoZVxuICogZm91ciBwYWdlcyBiZXlvbmQgY29weSBhbmQgaWNvbi4gKi9cbmV4cG9ydCBjb25zdCBDT0FDSF9CQU5LX0tJTkRTID0ge1xuICB3b3Jrb3V0OiB7XG4gICAgcGFnZTogJ3dvcmtvdXRfYmFuaycsXG4gICAgdGl0bGU6ICfYqNin2YbaqSDYqNix2YbYp9mF2Ycg2KrZhdix24zZhtuMJyxcbiAgICBjYXB0aW9uOiAn2LHZiNiq24zZhuKAjNmH2KfYjCDYp9iz2b7ZhNuM2KrigIzZh9in24wg2b7Yp9uM2Ycg2Ygg2KfZhNqv2YjZh9in24wg2LPZgdin2LHYtNuMINiu2YjYryDZhdix2KjbjCcsXG4gICAgaWNvbjogJ2JhcmJlbGwnLFxuICAgIHNlYXJjaFBsYWNlaG9sZGVyOiAn2KzYs9iq2KzZiCDYr9ixINix2YjYqtuM2YbigIzZh9inINmIINin2LPZvtmE24zYquKAjNmH2KcuLi4nLFxuICAgIGFjY2VudDoge1xuICAgICAgaGVybzogJ2Zyb20tYW1iZXItNTAwIHZpYS1vcmFuZ2UtNTAwIHRvLXJvc2UtNTAwJyxcbiAgICAgIHNoYWRvdzogJ3NoYWRvdy1hbWJlci01MDAvMjUnLFxuICAgICAgc29mdDogJ2JnLWFtYmVyLTUwMC8xMCB0ZXh0LWFtYmVyLTcwMCBkYXJrOnRleHQtYW1iZXItMzAwIGJvcmRlci1hbWJlci01MDAvMjUnLFxuICAgICAgc29saWQ6ICdiZy1hbWJlci02MDAgaG92ZXI6YmctYW1iZXItNTAwIHNoYWRvdy1hbWJlci02MDAvMjUnLFxuICAgICAgY2hpcDogJ2JnLWFtYmVyLTUwMCB0ZXh0LXdoaXRlIHNoYWRvdy1hbWJlci01MDAvMzAnLFxuICAgICAgdGV4dDogJ3RleHQtYW1iZXItNjAwIGRhcms6dGV4dC1hbWJlci00MDAnLFxuICAgICAgdGlsZTogJ2JnLWFtYmVyLTUwMC8xMiB0ZXh0LWFtYmVyLTYwMCBkYXJrOnRleHQtYW1iZXItNDAwJyxcbiAgICAgIGJhcjogJ2Zyb20tYW1iZXItNDAwIHRvLXJvc2UtNTAwJyxcbiAgICB9LFxuICB9LFxuICBkaWV0OiB7XG4gICAgcGFnZTogJ2RpZXRfYmFuaycsXG4gICAgdGl0bGU6ICfYqNin2YbaqSDYsdqY24zZhScsXG4gICAgY2FwdGlvbjogJ9in2YTar9mI2YfYp9uMINix2pjbjNmFINmI2LHYsti024wg2KjYpyDZhdin2qnYsdmI2YfYp9uMINmH2YHYquKAjNix2YjYstmHJyxcbiAgICBpY29uOiAnYXBwbGUnLFxuICAgIHNlYXJjaFBsYWNlaG9sZGVyOiAn2KzYs9iq2KzZiCDYr9ixINix2pjbjNmF4oCM2YfYpyDZiCDYp9mE2q/ZiNmH2KfbjCDYqti62LDbjNmHLi4uJyxcbiAgICBhY2NlbnQ6IHtcbiAgICAgIGhlcm86ICdmcm9tLWVtZXJhbGQtNTAwIHZpYS10ZWFsLTUwMCB0by1jeWFuLTUwMCcsXG4gICAgICBzaGFkb3c6ICdzaGFkb3ctZW1lcmFsZC01MDAvMjUnLFxuICAgICAgc29mdDogJ2JnLWVtZXJhbGQtNTAwLzEwIHRleHQtZW1lcmFsZC03MDAgZGFyazp0ZXh0LWVtZXJhbGQtMzAwIGJvcmRlci1lbWVyYWxkLTUwMC8yNScsXG4gICAgICBzb2xpZDogJ2JnLWVtZXJhbGQtNjAwIGhvdmVyOmJnLWVtZXJhbGQtNTAwIHNoYWRvdy1lbWVyYWxkLTYwMC8yNScsXG4gICAgICBjaGlwOiAnYmctZW1lcmFsZC02MDAgdGV4dC13aGl0ZSBzaGFkb3ctZW1lcmFsZC01MDAvMzAnLFxuICAgICAgdGV4dDogJ3RleHQtZW1lcmFsZC02MDAgZGFyazp0ZXh0LWVtZXJhbGQtNDAwJyxcbiAgICAgIHRpbGU6ICdiZy1lbWVyYWxkLTUwMC8xMiB0ZXh0LWVtZXJhbGQtNjAwIGRhcms6dGV4dC1lbWVyYWxkLTQwMCcsXG4gICAgICBiYXI6ICdmcm9tLWVtZXJhbGQtNDAwIHRvLXRlYWwtNTAwJyxcbiAgICB9LFxuICB9LFxuICBzdXBwbGVtZW50OiB7XG4gICAgcGFnZTogJ3N1cHBsZW1lbnRfYmFuaycsXG4gICAgdGl0bGU6ICfYqNin2YbaqSDZhdqp2YXZhCcsXG4gICAgY2FwdGlvbjogJ9in2LPYqtqp4oCM2YfYp9uMINiq2K7Ytdi124wg2Ygg2qnYp9iq2KfZhNmI2q8g2YXaqdmF2YTigIzZh9in24wg2YjYsdiy2LTbjCcsXG4gICAgaWNvbjogJ3BpbGwnLFxuICAgIHNlYXJjaFBsYWNlaG9sZGVyOiAn2KzYs9iq2KzZiCDYr9ixINin2LPYqtqp4oCM2YfYpyDZiCDZhdqp2YXZhOKAjNmH2KcuLi4nLFxuICAgIGFjY2VudDoge1xuICAgICAgaGVybzogJ2Zyb20tdmlvbGV0LTUwMCB2aWEtcHVycGxlLTUwMCB0by1mdWNoc2lhLTUwMCcsXG4gICAgICBzaGFkb3c6ICdzaGFkb3ctdmlvbGV0LTUwMC8yNScsXG4gICAgICBzb2Z0OiAnYmctdmlvbGV0LTUwMC8xMCB0ZXh0LXZpb2xldC03MDAgZGFyazp0ZXh0LXZpb2xldC0zMDAgYm9yZGVyLXZpb2xldC01MDAvMjUnLFxuICAgICAgc29saWQ6ICdiZy12aW9sZXQtNjAwIGhvdmVyOmJnLXZpb2xldC01MDAgc2hhZG93LXZpb2xldC02MDAvMjUnLFxuICAgICAgY2hpcDogJ2JnLXZpb2xldC02MDAgdGV4dC13aGl0ZSBzaGFkb3ctdmlvbGV0LTUwMC8zMCcsXG4gICAgICB0ZXh0OiAndGV4dC12aW9sZXQtNjAwIGRhcms6dGV4dC12aW9sZXQtNDAwJyxcbiAgICAgIHRpbGU6ICdiZy12aW9sZXQtNTAwLzEyIHRleHQtdmlvbGV0LTYwMCBkYXJrOnRleHQtdmlvbGV0LTQwMCcsXG4gICAgICBiYXI6ICdmcm9tLXZpb2xldC00MDAgdG8tZnVjaHNpYS01MDAnLFxuICAgIH0sXG4gIH0sXG4gIGJ1bmRsZToge1xuICAgIHBhZ2U6ICdidW5kbGVzX2NvbXBhcmUnLFxuICAgIHRpdGxlOiAn2b7aqduM2Kwg27PbttuwINiv2LHYrNmHINmIINmF2YLYp9uM2LPZhycsXG4gICAgY2FwdGlvbjogJ9io2KfZhtiv2YQg2KLZhdin2K/Zh9mUINiq2YXYsduM2YYgKyDYsdqY24zZhSArINmF2qnZhdmE2Iwg2Ygg2YXZgtin24zYs9mH2ZQg2KjYsdmG2KfZhdmH2ZQg2LTYp9qv2LHYr9in2YYnLFxuICAgIGljb246ICdsYXllcnMnLFxuICAgIHNlYXJjaFBsYWNlaG9sZGVyOiAn2KzYs9iq2KzZiCDYr9ixINm+2qnbjNis4oCM2YfYp9uMINuz27bbsCDYr9ix2KzZhy4uLicsXG4gICAgYWNjZW50OiB7XG4gICAgICBoZXJvOiAnZnJvbS1pbmRpZ28tNTAwIHZpYS1ibHVlLTUwMCB0by12aW9sZXQtNTAwJyxcbiAgICAgIHNoYWRvdzogJ3NoYWRvdy1pbmRpZ28tNTAwLzI1JyxcbiAgICAgIHNvZnQ6ICdiZy1pbmRpZ28tNTAwLzEwIHRleHQtaW5kaWdvLTcwMCBkYXJrOnRleHQtaW5kaWdvLTMwMCBib3JkZXItaW5kaWdvLTUwMC8yNScsXG4gICAgICBzb2xpZDogJ2JnLWluZGlnby02MDAgaG92ZXI6YmctaW5kaWdvLTUwMCBzaGFkb3ctaW5kaWdvLTYwMC8yNScsXG4gICAgICBjaGlwOiAnYmctaW5kaWdvLTYwMCB0ZXh0LXdoaXRlIHNoYWRvdy1pbmRpZ28tNTAwLzMwJyxcbiAgICAgIHRleHQ6ICd0ZXh0LWluZGlnby02MDAgZGFyazp0ZXh0LWluZGlnby00MDAnLFxuICAgICAgdGlsZTogJ2JnLWluZGlnby01MDAvMTIgdGV4dC1pbmRpZ28tNjAwIGRhcms6dGV4dC1pbmRpZ28tNDAwJyxcbiAgICAgIGJhcjogJ2Zyb20taW5kaWdvLTQwMCB0by12aW9sZXQtNTAwJyxcbiAgICB9LFxuICB9LFxufVxuXG5leHBvcnQgY29uc3QgQ09BQ0hfQkFOS19CQURHRSA9ICfYqNuM2YjZvtin2K8g2qnZiNqGINm+2LHZiCdcbiJdLCJmaWxlIjoiL3NyYy9kb21haW5zL2NvYWNoaW5nL2ZlYXR1cmVzL3Byb2dyYW0tYmFuay9saWIvY29hY2gtYmFuay1raW5kcy5qcyJ9
+
+//# vitestCache=W3siZmlsZSI6IjEiLCJpZCI6IjEiLCJ1cmwiOiIyIiwiaW1wb3J0ZWRVcmxzIjoiMyIsIm1hcHBpbmdzIjpmYWxzZX0sIkQ6L2NvZGUvbmV3LXNwb3J0IDIvZnJvbnRlbmQvc3JjL2RvbWFpbnMvY29hY2hpbmcvZmVhdHVyZXMvcHJvZ3JhbS1iYW5rL2xpYi9jb2FjaC1iYW5rLWtpbmRzLmpzIiwiL3NyYy9kb21haW5zL2NvYWNoaW5nL2ZlYXR1cmVzL3Byb2dyYW0tYmFuay9saWIvY29hY2gtYmFuay1raW5kcy5qcyIsW11d

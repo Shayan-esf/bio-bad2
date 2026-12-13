@@ -1,0 +1,134 @@
+__vite_ssr_exportName__("NUDGE_TONES", () => { try { return NUDGE_TONES } catch {} });
+__vite_ssr_exportName__("NUDGE_MAX_MISSES", () => { try { return NUDGE_MAX_MISSES } catch {} });
+__vite_ssr_exportName__("NUDGE_LOOKBACK_DAYS", () => { try { return NUDGE_LOOKBACK_DAYS } catch {} });
+__vite_ssr_exportName__("NUDGE_COPY", () => { try { return NUDGE_COPY } catch {} });
+__vite_ssr_exportName__("toneOf", () => { try { return toneOf } catch {} });
+__vite_ssr_exportName__("nudgeMinute", () => { try { return nudgeMinute } catch {} });
+__vite_ssr_exportName__("NUDGE_LATEST_MINUTE", () => { try { return NUDGE_LATEST_MINUTE } catch {} });
+__vite_ssr_exportName__("nudgeFor", () => { try { return nudgeFor } catch {} });
+__vite_ssr_exportName__("lineIndex", () => { try { return lineIndex } catch {} });
+const __vite_ssr_import_0__ = await __vite_ssr_import__("/src/shared/lib/i18n/format.js", {"importedNames":["isoOf"]});
+const __vite_ssr_import_1__ = await __vite_ssr_import__("/src/domains/workout/lib/history/history.js", {"importedNames":["effectiveRoutineIds"]});
+const __vite_ssr_import_2__ = await __vite_ssr_import__("/src/domains/sync/lib/queue.js", {"importedNames":["queueLiveOn"]});
+const __vite_ssr_import_3__ = await __vite_ssr_import__("/src/domains/workout/lib/day-notes.js", {"importedNames":["excusedOn"]});
+// Missed-workout nudge — one playful notification on the evening of a planned day that went by
+// without a workout. Opt-in, under the workout-day reminder (S.reminder.nudge, S.reminder.tone).
+//
+// The self-hosted app sends it as a web push from the server (api/nudge.js, a hand copy of the
+// rules below, as api/queue.js is of lib/sync/queue.js); the mobile build schedules it as a native
+// local notification (lib/app/mobile.js). Both answer the same three questions the same way:
+//
+//   WHEN  — at 20:00 on the user's clock, or 2 hours after the reminder when that is later, and
+//           never after 21:30: a nudge is owed from that time until 21:30, once per day.
+//   WHICH — a day is a MISSED day when it has a routine planned (the same plan the reminder
+//           reads, coach week/rotation included) and no workout dated on it. A floating coach
+//           week or rotation names a session every day until it is done, so on such a day the
+//           day right after a workout is a rest day, not a miss — only the second day off in a
+//           row counts. A day you left a note on (lib/workout/day-notes.js: sick, travelling, …) is
+//           excused, never missed: it is not nudged about and does not count towards the back-off.
+//   HOW OFTEN — back-off: the missed days since the last workout are counted (14 days back at
+//           most). After 3 of them the nudge goes quiet until the next workout is logged, so a
+//           break never turns into a daily nag. No counter is stored anywhere: it is read off
+//           the plan and the log, so the server and the phone agree without syncing anything.
+//
+// Copy: three tones, one title and four lines each. The line is chosen by the date, so a day
+// always gets the same one and consecutive days rotate. Keys are the English source strings;
+// api/nudge-copy.js carries the server's copy of their translations (a test keeps the two equal).
+
+
+
+
+const NUDGE_TONES = [
+	"friendly",
+	"guilt",
+	"drill"
+];
+const NUDGE_MAX_MISSES = 3;
+const NUDGE_LOOKBACK_DAYS = 14;
+const EVENING = 20 * 60, LATEST = 21 * 60 + 30, AFTER_REMINDER = 120;
+const NUDGE_COPY = {
+	friendly: {
+		title: "Everything okay?",
+		lines: [
+			"{0} is still waiting. What’s up?",
+			"No {0} today? Even a short session tomorrow counts.",
+			"Rough day? {0} will keep. Tomorrow is a fresh start.",
+			"Hey, {0} didn’t happen today. All good?"
+		]
+	},
+	guilt: {
+		title: "I miss you",
+		lines: [
+			"{0} waited by the door all evening. For you.",
+			"The barbell asked about you today. I didn’t know what to say.",
+			"Was it something I said? {0} misses you.",
+			"I saved you a spot on the bench. It’s still empty."
+		]
+	},
+	drill: {
+		title: "Attention, recruit!",
+		lines: [
+			"Your gains are packing their bags. {0} tomorrow, no excuses!",
+			"{0} doesn’t do itself, recruit. Move it!",
+			"Excuses don’t lift weights. Report for {0} tomorrow!",
+			"Your muscles filed a missing-person report. Show up for {0}!"
+		]
+	}
+};
+const toneOf = (r) => NUDGE_TONES.includes(r?.tone) ? r.tone : "friendly";
+const hhmmToMin = (v) => {
+	const m = /^(\d{2}):(\d{2})$/.exec(v || "");
+	return m ? Number(m[1]) * 60 + Number(m[2]) : NaN;
+};
+/** Minutes after midnight the nudge is owed from, or null when that would be after 21:30. */
+function nudgeMinute(reminderTime) {
+	const r = hhmmToMin(reminderTime);
+	const at = Math.max(EVENING, Number.isNaN(r) ? 0 : r + AFTER_REMINDER);
+	return at > LATEST ? null : at;
+};
+const NUDGE_LATEST_MINUTE = LATEST;
+const dayBefore = (iso) => {
+	const d = new Date(iso + "T12:00:00");
+	d.setDate(d.getDate() - 1);
+	return (0,__vite_ssr_import_0__.isoOf)(d);
+};
+const logged = (S, iso) => (S.workouts || []).some((w) => w?.d === iso);
+const norm = (S) => ({
+	...S,
+	routines: Array.isArray(S?.routines) ? S.routines.filter(Boolean) : [],
+	workouts: Array.isArray(S?.workouts) ? S.workouts.filter(Boolean) : [],
+	week: S?.week || {},
+	dayPlan: S?.dayPlan || {}
+});
+// The routine ids `iso` missed, or [] when it is not a missed day. Each date is asked as if it
+// were today, as the reminder does: a coach week's session is due every day until it is done.
+function missed(S, iso) {
+	if (logged(S, iso) || (0,__vite_ssr_import_3__.excusedOn)(S, iso)) return [];
+	const ids = (0,__vite_ssr_import_1__.effectiveRoutineIds)(S, iso, iso);
+	if (!ids.length) return [];
+	if ((0,__vite_ssr_import_2__.queueLiveOn)(S, iso, iso) && logged(S, dayBefore(iso))) return [];
+	return ids;
+}
+/**
+* The routine ids to nudge about on `iso`, or null: not a missed day, or already 3 missed days in
+* a row since the last workout (back-off). Workouts dated after `iso` are not looked at, so the
+* phone can ask about future dates and get the back-off of a break that simply goes on.
+*/
+function nudgeFor(state, iso) {
+	const S = norm(state);
+	const ids = missed(S, iso);
+	if (!ids.length) return null;
+	const last = S.workouts.reduce((m, w) => typeof w.d === "string" && w.d < iso && w.d > m ? w.d : m, "");
+	let misses = 0;
+	let d = dayBefore(iso);
+	for (let i = 0; i < NUDGE_LOOKBACK_DAYS && d > last; i++, d = dayBefore(d)) {
+		if (missed(S, d).length && ++misses >= NUDGE_MAX_MISSES) return null;
+	};
+	return ids;
+};
+/** The day's line index: by date, so a day keeps its line and consecutive days rotate. */
+const lineIndex = (iso, n) => Math.floor(Date.parse(iso + "T00:00:00Z") / 864e5) % n;
+//# sourceMappingSource=vite-generated
+//# sourceMappingURL=data:application/json;base64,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QUMsQ0FBQyxVQUFVLEVBQUUsVUFBVSxrQkFBa0IsT0FBTztDQUNsRTtDQUNBLE9BQU87QUFDVDs7QUFHTyxNQUFNLGFBQWEsS0FBSyxNQUFNLEtBQUssTUFBTSxLQUFLLE1BQU0sTUFBTSxZQUFZLElBQUksS0FBUSxJQUFJIiwibmFtZXMiOltdLCJpZ25vcmVMaXN0IjpbXSwic291cmNlcyI6WyJudWRnZS5qcyJdLCJzb3VyY2VzQ29udGVudCI6WyIvLyBNaXNzZWQtd29ya291dCBudWRnZSDigJQgb25lIHBsYXlmdWwgbm90aWZpY2F0aW9uIG9uIHRoZSBldmVuaW5nIG9mIGEgcGxhbm5lZCBkYXkgdGhhdCB3ZW50IGJ5XHJcbi8vIHdpdGhvdXQgYSB3b3Jrb3V0LiBPcHQtaW4sIHVuZGVyIHRoZSB3b3Jrb3V0LWRheSByZW1pbmRlciAoUy5yZW1pbmRlci5udWRnZSwgUy5yZW1pbmRlci50b25lKS5cclxuLy9cclxuLy8gVGhlIHNlbGYtaG9zdGVkIGFwcCBzZW5kcyBpdCBhcyBhIHdlYiBwdXNoIGZyb20gdGhlIHNlcnZlciAoYXBpL251ZGdlLmpzLCBhIGhhbmQgY29weSBvZiB0aGVcclxuLy8gcnVsZXMgYmVsb3csIGFzIGFwaS9xdWV1ZS5qcyBpcyBvZiBsaWIvc3luYy9xdWV1ZS5qcyk7IHRoZSBtb2JpbGUgYnVpbGQgc2NoZWR1bGVzIGl0IGFzIGEgbmF0aXZlXHJcbi8vIGxvY2FsIG5vdGlmaWNhdGlvbiAobGliL2FwcC9tb2JpbGUuanMpLiBCb3RoIGFuc3dlciB0aGUgc2FtZSB0aHJlZSBxdWVzdGlvbnMgdGhlIHNhbWUgd2F5OlxyXG4vL1xyXG4vLyAgIFdIRU4gIOKAlCBhdCAyMDowMCBvbiB0aGUgdXNlcidzIGNsb2NrLCBvciAyIGhvdXJzIGFmdGVyIHRoZSByZW1pbmRlciB3aGVuIHRoYXQgaXMgbGF0ZXIsIGFuZFxyXG4vLyAgICAgICAgICAgbmV2ZXIgYWZ0ZXIgMjE6MzA6IGEgbnVkZ2UgaXMgb3dlZCBmcm9tIHRoYXQgdGltZSB1bnRpbCAyMTozMCwgb25jZSBwZXIgZGF5LlxyXG4vLyAgIFdISUNIIOKAlCBhIGRheSBpcyBhIE1JU1NFRCBkYXkgd2hlbiBpdCBoYXMgYSByb3V0aW5lIHBsYW5uZWQgKHRoZSBzYW1lIHBsYW4gdGhlIHJlbWluZGVyXHJcbi8vICAgICAgICAgICByZWFkcywgY29hY2ggd2Vlay9yb3RhdGlvbiBpbmNsdWRlZCkgYW5kIG5vIHdvcmtvdXQgZGF0ZWQgb24gaXQuIEEgZmxvYXRpbmcgY29hY2hcclxuLy8gICAgICAgICAgIHdlZWsgb3Igcm90YXRpb24gbmFtZXMgYSBzZXNzaW9uIGV2ZXJ5IGRheSB1bnRpbCBpdCBpcyBkb25lLCBzbyBvbiBzdWNoIGEgZGF5IHRoZVxyXG4vLyAgICAgICAgICAgZGF5IHJpZ2h0IGFmdGVyIGEgd29ya291dCBpcyBhIHJlc3QgZGF5LCBub3QgYSBtaXNzIOKAlCBvbmx5IHRoZSBzZWNvbmQgZGF5IG9mZiBpbiBhXHJcbi8vICAgICAgICAgICByb3cgY291bnRzLiBBIGRheSB5b3UgbGVmdCBhIG5vdGUgb24gKGxpYi93b3Jrb3V0L2RheS1ub3Rlcy5qczogc2ljaywgdHJhdmVsbGluZywg4oCmKSBpc1xyXG4vLyAgICAgICAgICAgZXhjdXNlZCwgbmV2ZXIgbWlzc2VkOiBpdCBpcyBub3QgbnVkZ2VkIGFib3V0IGFuZCBkb2VzIG5vdCBjb3VudCB0b3dhcmRzIHRoZSBiYWNrLW9mZi5cclxuLy8gICBIT1cgT0ZURU4g4oCUIGJhY2stb2ZmOiB0aGUgbWlzc2VkIGRheXMgc2luY2UgdGhlIGxhc3Qgd29ya291dCBhcmUgY291bnRlZCAoMTQgZGF5cyBiYWNrIGF0XHJcbi8vICAgICAgICAgICBtb3N0KS4gQWZ0ZXIgMyBvZiB0aGVtIHRoZSBudWRnZSBnb2VzIHF1aWV0IHVudGlsIHRoZSBuZXh0IHdvcmtvdXQgaXMgbG9nZ2VkLCBzbyBhXHJcbi8vICAgICAgICAgICBicmVhayBuZXZlciB0dXJucyBpbnRvIGEgZGFpbHkgbmFnLiBObyBjb3VudGVyIGlzIHN0b3JlZCBhbnl3aGVyZTogaXQgaXMgcmVhZCBvZmZcclxuLy8gICAgICAgICAgIHRoZSBwbGFuIGFuZCB0aGUgbG9nLCBzbyB0aGUgc2VydmVyIGFuZCB0aGUgcGhvbmUgYWdyZWUgd2l0aG91dCBzeW5jaW5nIGFueXRoaW5nLlxyXG4vL1xyXG4vLyBDb3B5OiB0aHJlZSB0b25lcywgb25lIHRpdGxlIGFuZCBmb3VyIGxpbmVzIGVhY2guIFRoZSBsaW5lIGlzIGNob3NlbiBieSB0aGUgZGF0ZSwgc28gYSBkYXlcclxuLy8gYWx3YXlzIGdldHMgdGhlIHNhbWUgb25lIGFuZCBjb25zZWN1dGl2ZSBkYXlzIHJvdGF0ZS4gS2V5cyBhcmUgdGhlIEVuZ2xpc2ggc291cmNlIHN0cmluZ3M7XHJcbi8vIGFwaS9udWRnZS1jb3B5LmpzIGNhcnJpZXMgdGhlIHNlcnZlcidzIGNvcHkgb2YgdGhlaXIgdHJhbnNsYXRpb25zIChhIHRlc3Qga2VlcHMgdGhlIHR3byBlcXVhbCkuXHJcbmltcG9ydCB7IGlzb09mIH0gZnJvbSAnQHNoYXJlZC9saWIvaTE4bi9mb3JtYXQuanMnXHJcbmltcG9ydCB7IGVmZmVjdGl2ZVJvdXRpbmVJZHMgfSBmcm9tICdAZG9tYWlucy93b3Jrb3V0L2xpYi9oaXN0b3J5L2hpc3RvcnkuanMnXHJcbmltcG9ydCB7IHF1ZXVlTGl2ZU9uIH0gZnJvbSAnQGRvbWFpbnMvc3luYy9saWIvcXVldWUuanMnXHJcbmltcG9ydCB7IGV4Y3VzZWRPbiB9IGZyb20gJ0Bkb21haW5zL3dvcmtvdXQvbGliL2RheS1ub3Rlcy5qcydcclxuXHJcbmV4cG9ydCBjb25zdCBOVURHRV9UT05FUyA9IFsnZnJpZW5kbHknLCAnZ3VpbHQnLCAnZHJpbGwnXVxyXG5leHBvcnQgY29uc3QgTlVER0VfTUFYX01JU1NFUyA9IDNcclxuZXhwb3J0IGNvbnN0IE5VREdFX0xPT0tCQUNLX0RBWVMgPSAxNFxyXG5jb25zdCBFVkVOSU5HID0gMjAgKiA2MCwgTEFURVNUID0gMjEgKiA2MCArIDMwLCBBRlRFUl9SRU1JTkRFUiA9IDEyMFxyXG5cclxuZXhwb3J0IGNvbnN0IE5VREdFX0NPUFkgPSB7XHJcbiAgZnJpZW5kbHk6IHtcclxuICAgIHRpdGxlOiAnRXZlcnl0aGluZyBva2F5PycsXHJcbiAgICBsaW5lczogW1xyXG4gICAgICAnezB9IGlzIHN0aWxsIHdhaXRpbmcuIFdoYXTigJlzIHVwPycsXHJcbiAgICAgICdObyB7MH0gdG9kYXk/IEV2ZW4gYSBzaG9ydCBzZXNzaW9uIHRvbW9ycm93IGNvdW50cy4nLFxyXG4gICAgICAnUm91Z2ggZGF5PyB7MH0gd2lsbCBrZWVwLiBUb21vcnJvdyBpcyBhIGZyZXNoIHN0YXJ0LicsXHJcbiAgICAgICdIZXksIHswfSBkaWRu4oCZdCBoYXBwZW4gdG9kYXkuIEFsbCBnb29kPycsXHJcbiAgICBdLFxyXG4gIH0sXHJcbiAgZ3VpbHQ6IHtcclxuICAgIHRpdGxlOiAnSSBtaXNzIHlvdScsXHJcbiAgICBsaW5lczogW1xyXG4gICAgICAnezB9IHdhaXRlZCBieSB0aGUgZG9vciBhbGwgZXZlbmluZy4gRm9yIHlvdS4nLFxyXG4gICAgICAnVGhlIGJhcmJlbGwgYXNrZWQgYWJvdXQgeW91IHRvZGF5LiBJIGRpZG7igJl0IGtub3cgd2hhdCB0byBzYXkuJyxcclxuICAgICAgJ1dhcyBpdCBzb21ldGhpbmcgSSBzYWlkPyB7MH0gbWlzc2VzIHlvdS4nLFxyXG4gICAgICAnSSBzYXZlZCB5b3UgYSBzcG90IG9uIHRoZSBiZW5jaC4gSXTigJlzIHN0aWxsIGVtcHR5LicsXHJcbiAgICBdLFxyXG4gIH0sXHJcbiAgZHJpbGw6IHtcclxuICAgIHRpdGxlOiAnQXR0ZW50aW9uLCByZWNydWl0IScsXHJcbiAgICBsaW5lczogW1xyXG4gICAgICAnWW91ciBnYWlucyBhcmUgcGFja2luZyB0aGVpciBiYWdzLiB7MH0gdG9tb3Jyb3csIG5vIGV4Y3VzZXMhJyxcclxuICAgICAgJ3swfSBkb2VzbuKAmXQgZG8gaXRzZWxmLCByZWNydWl0LiBNb3ZlIGl0IScsXHJcbiAgICAgICdFeGN1c2VzIGRvbuKAmXQgbGlmdCB3ZWlnaHRzLiBSZXBvcnQgZm9yIHswfSB0b21vcnJvdyEnLFxyXG4gICAgICAnWW91ciBtdXNjbGVzIGZpbGVkIGEgbWlzc2luZy1wZXJzb24gcmVwb3J0LiBTaG93IHVwIGZvciB7MH0hJyxcclxuICAgIF0sXHJcbiAgfSxcclxufVxyXG5cclxuZXhwb3J0IGNvbnN0IHRvbmVPZiA9IHIgPT4gKE5VREdFX1RPTkVTLmluY2x1ZGVzKHI/LnRvbmUpID8gci50b25lIDogJ2ZyaWVuZGx5JylcclxuXHJcbmNvbnN0IGhobW1Ub01pbiA9IHYgPT4ge1xyXG4gIGNvbnN0IG0gPSAvXihcXGR7Mn0pOihcXGR7Mn0pJC8uZXhlYyh2IHx8ICcnKVxyXG4gIHJldHVybiBtID8gTnVtYmVyKG1bMV0pICogNjAgKyBOdW1iZXIobVsyXSkgOiBOYU5cclxufVxyXG5cclxuLyoqIE1pbnV0ZXMgYWZ0ZXIgbWlkbmlnaHQgdGhlIG51ZGdlIGlzIG93ZWQgZnJvbSwgb3IgbnVsbCB3aGVuIHRoYXQgd291bGQgYmUgYWZ0ZXIgMjE6MzAuICovXHJcbmV4cG9ydCBmdW5jdGlvbiBudWRnZU1pbnV0ZShyZW1pbmRlclRpbWUpIHtcclxuICBjb25zdCByID0gaGhtbVRvTWluKHJlbWluZGVyVGltZSlcclxuICBjb25zdCBhdCA9IE1hdGgubWF4KEVWRU5JTkcsIE51bWJlci5pc05hTihyKSA/IDAgOiByICsgQUZURVJfUkVNSU5ERVIpXHJcbiAgcmV0dXJuIGF0ID4gTEFURVNUID8gbnVsbCA6IGF0XHJcbn1cclxuZXhwb3J0IGNvbnN0IE5VREdFX0xBVEVTVF9NSU5VVEUgPSBMQVRFU1RcclxuXHJcbmNvbnN0IGRheUJlZm9yZSA9IGlzbyA9PiB7IGNvbnN0IGQgPSBuZXcgRGF0ZShpc28gKyAnVDEyOjAwOjAwJyk7IGQuc2V0RGF0ZShkLmdldERhdGUoKSAtIDEpOyByZXR1cm4gaXNvT2YoZCkgfVxyXG5jb25zdCBsb2dnZWQgPSAoUywgaXNvKSA9PiAoUy53b3Jrb3V0cyB8fCBbXSkuc29tZSh3ID0+IHc/LmQgPT09IGlzbylcclxuY29uc3Qgbm9ybSA9IFMgPT4gKHtcclxuICAuLi5TLFxyXG4gIHJvdXRpbmVzOiBBcnJheS5pc0FycmF5KFM/LnJvdXRpbmVzKSA/IFMucm91dGluZXMuZmlsdGVyKEJvb2xlYW4pIDogW10sXHJcbiAgd29ya291dHM6IEFycmF5LmlzQXJyYXkoUz8ud29ya291dHMpID8gUy53b3Jrb3V0cy5maWx0ZXIoQm9vbGVhbikgOiBbXSxcclxuICB3ZWVrOiBTPy53ZWVrIHx8IHt9LCBkYXlQbGFuOiBTPy5kYXlQbGFuIHx8IHt9LFxyXG59KVxyXG5cclxuLy8gVGhlIHJvdXRpbmUgaWRzIGBpc29gIG1pc3NlZCwgb3IgW10gd2hlbiBpdCBpcyBub3QgYSBtaXNzZWQgZGF5LiBFYWNoIGRhdGUgaXMgYXNrZWQgYXMgaWYgaXRcclxuLy8gd2VyZSB0b2RheSwgYXMgdGhlIHJlbWluZGVyIGRvZXM6IGEgY29hY2ggd2VlaydzIHNlc3Npb24gaXMgZHVlIGV2ZXJ5IGRheSB1bnRpbCBpdCBpcyBkb25lLlxyXG5mdW5jdGlvbiBtaXNzZWQoUywgaXNvKSB7XHJcbiAgaWYgKGxvZ2dlZChTLCBpc28pIHx8IGV4Y3VzZWRPbihTLCBpc28pKSByZXR1cm4gW11cclxuICBjb25zdCBpZHMgPSBlZmZlY3RpdmVSb3V0aW5lSWRzKFMsIGlzbywgaXNvKVxyXG4gIGlmICghaWRzLmxlbmd0aCkgcmV0dXJuIFtdXHJcbiAgaWYgKHF1ZXVlTGl2ZU9uKFMsIGlzbywgaXNvKSAmJiBsb2dnZWQoUywgZGF5QmVmb3JlKGlzbykpKSByZXR1cm4gW11cclxuICByZXR1cm4gaWRzXHJcbn1cclxuXHJcbi8qKlxyXG4gKiBUaGUgcm91dGluZSBpZHMgdG8gbnVkZ2UgYWJvdXQgb24gYGlzb2AsIG9yIG51bGw6IG5vdCBhIG1pc3NlZCBkYXksIG9yIGFscmVhZHkgMyBtaXNzZWQgZGF5cyBpblxyXG4gKiBhIHJvdyBzaW5jZSB0aGUgbGFzdCB3b3Jrb3V0IChiYWNrLW9mZikuIFdvcmtvdXRzIGRhdGVkIGFmdGVyIGBpc29gIGFyZSBub3QgbG9va2VkIGF0LCBzbyB0aGVcclxuICogcGhvbmUgY2FuIGFzayBhYm91dCBmdXR1cmUgZGF0ZXMgYW5kIGdldCB0aGUgYmFjay1vZmYgb2YgYSBicmVhayB0aGF0IHNpbXBseSBnb2VzIG9uLlxyXG4gKi9cclxuZXhwb3J0IGZ1bmN0aW9uIG51ZGdlRm9yKHN0YXRlLCBpc28pIHtcclxuICBjb25zdCBTID0gbm9ybShzdGF0ZSlcclxuICBjb25zdCBpZHMgPSBtaXNzZWQoUywgaXNvKVxyXG4gIGlmICghaWRzLmxlbmd0aCkgcmV0dXJuIG51bGxcclxuICBjb25zdCBsYXN0ID0gUy53b3Jrb3V0cy5yZWR1Y2UoKG0sIHcpID0+ICh0eXBlb2Ygdy5kID09PSAnc3RyaW5nJyAmJiB3LmQgPCBpc28gJiYgdy5kID4gbSA/IHcuZCA6IG0pLCAnJylcclxuICBsZXQgbWlzc2VzID0gMFxyXG4gIGxldCBkID0gZGF5QmVmb3JlKGlzbylcclxuICBmb3IgKGxldCBpID0gMDsgaSA8IE5VREdFX0xPT0tCQUNLX0RBWVMgJiYgZCA+IGxhc3Q7IGkrKywgZCA9IGRheUJlZm9yZShkKSkge1xyXG4gICAgaWYgKG1pc3NlZChTLCBkKS5sZW5ndGggJiYgKyttaXNzZXMgPj0gTlVER0VfTUFYX01JU1NFUykgcmV0dXJuIG51bGxcclxuICB9XHJcbiAgcmV0dXJuIGlkc1xyXG59XHJcblxyXG4vKiogVGhlIGRheSdzIGxpbmUgaW5kZXg6IGJ5IGRhdGUsIHNvIGEgZGF5IGtlZXBzIGl0cyBsaW5lIGFuZCBjb25zZWN1dGl2ZSBkYXlzIHJvdGF0ZS4gKi9cclxuZXhwb3J0IGNvbnN0IGxpbmVJbmRleCA9IChpc28sIG4pID0+IE1hdGguZmxvb3IoRGF0ZS5wYXJzZShpc28gKyAnVDAwOjAwOjAwWicpIC8gODY0MDAwMDApICUgblxyXG4iXSwiZmlsZSI6Ii9zcmMvYXBwL2xpYi9udWRnZS5qcyJ9
+
+//# vitestCache=W3siZmlsZSI6IjEiLCJpZCI6IjEiLCJ1cmwiOiIyIiwiaW1wb3J0ZWRVcmxzIjoiMyIsIm1hcHBpbmdzIjpmYWxzZX0sIkQ6L2NvZGUvbmV3LXNwb3J0IDIvZnJvbnRlbmQvc3JjL2FwcC9saWIvbnVkZ2UuanMiLCIvc3JjL2FwcC9saWIvbnVkZ2UuanMiLFtdXQ==

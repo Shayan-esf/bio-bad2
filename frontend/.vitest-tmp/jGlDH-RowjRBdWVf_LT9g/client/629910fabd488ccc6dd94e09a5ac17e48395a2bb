@@ -1,0 +1,137 @@
+__vite_ssr_exportName__("loadPending", () => { try { return loadPending } catch {} });
+__vite_ssr_exportName__("pendingRefCount", () => { try { return pendingRefCount } catch {} });
+__vite_ssr_exportName__("registerMediaRunner", () => { try { return registerMediaRunner } catch {} });
+__vite_ssr_exportName__("settleMedia", () => { try { return settleMedia } catch {} });
+__vite_ssr_exportName__("publishMediaStatus", () => { try { return publishMediaStatus } catch {} });
+__vite_ssr_exportName__("getMediaStatus", () => { try { return getMediaStatus } catch {} });
+__vite_ssr_exportName__("subscribeMediaStatus", () => { try { return subscribeMediaStatus } catch {} });
+__vite_ssr_exportName__("_resetMediaOwed", () => { try { return _resetMediaOwed } catch {} });
+const __vite_ssr_import_0__ = await __vite_ssr_import__("/src/domains/media/lib/media-refs.js", {"importedNames":["HASH_RE","stateMediaRefs"]});
+const __vite_ssr_import_1__ = await __vite_ssr_import__("/src/domains/media/lib/media-store.js", {"importedNames":["getMediaStore"]});
+/* Photos and videos this device holds that its server has not confirmed — owed, exactly like a
+* change that has not been pushed yet.
+*
+* The store (useStore.js) asks two things of this module before it lets a sign-out, a
+* disconnect or an account switch wipe the device: how many of the state's media are still
+* waiting (pendingRefCount), and to try once more to send them (settleMedia). Media that have not
+* reached the server are never deleted silently — they go into the stash with the state, whose
+* refs then keep the files alive (lib/media/media-sync.js localMediaGc).
+*
+* Kept tiny on purpose: the store imports it at start-up, so it must not pull the sync, the
+* ingest or any screen along. lib/media/media-sync.js registers itself here once it runs, and
+* publishes what it last learned (usage on the server, what is waiting) for Settings and the
+* sign-out sheet.
+*/
+
+
+let pending = new Set();
+let watching = false;
+let runner = null;
+let status = {
+	usage: null,
+	pending: 0,
+	deferred: 0,
+	rejected: 0,
+	unavailable: 0,
+	at: 0
+};
+const listeners = new Set();
+// The pending set follows the local store: every put, upload and removal moves it.
+function watch() {
+	if (watching) return;
+	watching = true;
+	const s = (0,__vite_ssr_import_1__.getMediaStore)();
+	const refresh = () => {
+		pending = s.pendingNow();
+	};
+	s.subscribe(refresh);
+	refresh();
+	s.ready().then(refresh).catch(() => {});
+}
+/** Starts following the local store — the store calls it at start-up, so the first sign-out
+*  check already knows what is waiting. */
+function loadPending() {
+	watch();
+};
+/**
+* How many photos and videos of `S` — a custom exercise's, or one attached to a logged workout —
+* have a file (or its poster) that the server has not confirmed. Counted per photo or video, not
+* per file, because that is what the sentence counts ("2 photos or videos have not reached your
+* server yet"); a main file and its poster are one photo to the person holding it.
+*/
+const hasMedia = (S) => (0,__vite_ssr_import_0__.stateMediaRefs)(S).length > 0;
+function pendingRefCount(S) {
+	const refs = (0,__vite_ssr_import_0__.stateMediaRefs)(S);
+	// A copy without media has nothing to count, and does not need the store opened to say so.
+	if (!refs.length) return 0;
+	watch();
+	if (!pending.size) return 0;
+	const seen = new Set();
+	for (const m of refs) {
+		const main = typeof m.hash === "string" && __vite_ssr_import_0__.HASH_RE.test(m.hash) ? m.hash : null;
+		const poster = m.poster && typeof m.poster.hash === "string" && __vite_ssr_import_0__.HASH_RE.test(m.poster.hash) ? m.poster.hash : null;
+		if (main && pending.has(main) || poster && pending.has(poster)) seen.add(main || poster);
+	};
+	return seen.size;
+};
+/** lib/media/media-sync.js, once started: { settle() } — one more forced run, bounded in time. */
+function registerMediaRunner(r) {
+	runner = r;
+};
+/** Waits for the upload in flight, then makes one more forced attempt (up to 60 s), and leaves
+*  the pending set read from an opened store. Resolves, never rejects: what did not go stays
+*  owed. Without a running sync (the tests, a build that never started it) only the reading. */
+async function settleMedia(S) {
+	// A copy without media owes none, and leaves the store unopened.
+	if (!hasMedia(S)) return;
+	watch();
+	if (runner) {
+		try {
+			await runner.settle();
+		} catch {}
+	};
+	// The count that follows (unsyncedChanges) cannot wait for the store to open; by now it has.
+	try {
+		const s = (0,__vite_ssr_import_1__.getMediaStore)();
+		await s.ready();
+		pending = s.pendingNow();
+	} catch {}
+};
+/* What the last run learned, for Settings ("12 of 200 MB used on your server · 1 waiting to
+upload") and the sign-out sheet. */
+function publishMediaStatus(patch) {
+	status = {
+		...status,
+		...patch,
+		at: Date.now()
+	};
+	for (const fn of listeners) {
+		try {
+			fn(status);
+		} catch {}
+	}
+};
+const getMediaStatus = () => status;
+function subscribeMediaStatus(fn) {
+	listeners.add(fn);
+	return () => listeners.delete(fn);
+};
+/** Tests only. */
+function _resetMediaOwed() {
+	pending = new Set();
+	watching = false;
+	runner = null;
+	status = {
+		usage: null,
+		pending: 0,
+		deferred: 0,
+		rejected: 0,
+		unavailable: 0,
+		at: 0
+	};
+	listeners.clear();
+}
+//# sourceMappingSource=vite-generated
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJtYXBwaW5ncyI6IkFBQUEsQ0FBQTs7Ozs7Ozs7QUFjQTtBQUNBOzs7Ozs7Ozs7Ozs7Ozs7OztBQUVBLElBQUksVUFBVSxJQUFJLElBQUk7QUFDdEIsSUFBSSxXQUFXO0FBQ2YsSUFBSSxTQUFTO0FBQ2IsSUFBSSxTQUFTO0NBQUUsT0FBTztDQUFNLFNBQVM7Q0FBRyxVQUFVO0NBQUcsVUFBVTtDQUFHLGFBQWE7Q0FBRyxJQUFJO0FBQUU7QUFDeEYsTUFBTSxZQUFZLElBQUksSUFBSTs7QUFHMUIsU0FBUyxRQUFRO0NBQ2YsSUFBSSxVQUFVO0NBQ2QsV0FBVztDQUNYLE1BQU0sSUFBSSx5Q0FBYztDQUN4QixNQUFNLGdCQUFnQjtFQUFFLFVBQVUsRUFBRSxXQUFXO0NBQUU7Q0FDakQsRUFBRSxVQUFVLE9BQU87Q0FDbkIsUUFBUTtDQUNSLEVBQUUsTUFBTSxDQUFDLENBQUMsS0FBSyxPQUFPLENBQUMsQ0FBQyxZQUFZLENBQUMsQ0FBQztBQUN4Qzs7O0FBSU8sU0FBUyxjQUFjO0NBQUUsTUFBTTtBQUFFOzs7Ozs7O0FBUXhDLE1BQU0sWUFBVyxNQUFLLHlDQUFlLENBQUMsQ0FBQyxDQUFDLFNBQVM7QUFFMUMsU0FBUyxnQkFBZ0IsR0FBRztDQUNqQyxNQUFNLE9BQU8seUNBQWUsQ0FBQzs7Q0FFN0IsSUFBSSxDQUFDLEtBQUssUUFBUSxPQUFPO0NBQ3pCLE1BQU07Q0FDTixJQUFJLENBQUMsUUFBUSxNQUFNLE9BQU87Q0FDMUIsTUFBTSxPQUFPLElBQUksSUFBSTtDQUNyQixLQUFLLE1BQU0sS0FBSyxNQUFNO0VBQ3BCLE1BQU0sT0FBTyxPQUFPLEVBQUUsU0FBUyxZQUFZLDhCQUFRLEtBQUssRUFBRSxJQUFJLElBQUksRUFBRSxPQUFPO0VBQzNFLE1BQU0sU0FBUyxFQUFFLFVBQVUsT0FBTyxFQUFFLE9BQU8sU0FBUyxZQUFZLDhCQUFRLEtBQUssRUFBRSxPQUFPLElBQUksSUFBSSxFQUFFLE9BQU8sT0FBTztFQUM5RyxJQUFLLFFBQVEsUUFBUSxJQUFJLElBQUksS0FBTyxVQUFVLFFBQVEsSUFBSSxNQUFNLEdBQUksS0FBSyxJQUFJLFFBQVEsTUFBTTtDQUM3RjtDQUNBLE9BQU8sS0FBSztBQUNkOztBQUdPLFNBQVMsb0JBQW9CLEdBQUc7Q0FBRSxTQUFTO0FBQUU7Ozs7QUFLN0MsZUFBZSxZQUFZLEdBQUc7O0NBRW5DLElBQUksQ0FBQyxTQUFTLENBQUMsR0FBRztDQUNsQixNQUFNO0NBQ04sSUFBSSxRQUFRO0VBQUUsSUFBSTtHQUFFLE1BQU0sT0FBTyxPQUFPO0VBQUUsUUFBUSxDQUFtQjtDQUFFOztDQUV2RSxJQUFJO0VBQUUsTUFBTSxJQUFJLHlDQUFjO0VBQUcsTUFBTSxFQUFFLE1BQU07RUFBRyxVQUFVLEVBQUUsV0FBVztDQUFFLFFBQVEsQ0FBMkI7QUFDaEg7OztBQUlPLFNBQVMsbUJBQW1CLE9BQU87Q0FDeEMsU0FBUztFQUFFLEdBQUc7RUFBUSxHQUFHO0VBQU8sSUFBSSxLQUFLLElBQUk7Q0FBRTtDQUMvQyxLQUFLLE1BQU0sTUFBTSxXQUFXO0VBQUUsSUFBSTtHQUFFLEdBQUcsTUFBTTtFQUFFLFFBQVEsQ0FBaUM7Q0FBRTtBQUM1RjtBQUNPLE1BQU0sdUJBQXVCO0FBQzdCLFNBQVMscUJBQXFCLElBQUk7Q0FBRSxVQUFVLElBQUksRUFBRTtDQUFHLGFBQWEsVUFBVSxPQUFPLEVBQUU7QUFBRTs7QUFHekYsU0FBUyxrQkFBa0I7Q0FDaEMsVUFBVSxJQUFJLElBQUk7Q0FBRyxXQUFXO0NBQU8sU0FBUztDQUNoRCxTQUFTO0VBQUUsT0FBTztFQUFNLFNBQVM7RUFBRyxVQUFVO0VBQUcsVUFBVTtFQUFHLGFBQWE7RUFBRyxJQUFJO0NBQUU7Q0FDcEYsVUFBVSxNQUFNO0FBQ2xCIiwibmFtZXMiOltdLCJpZ25vcmVMaXN0IjpbXSwic291cmNlcyI6WyJtZWRpYS1vd2VkLmpzIl0sInNvdXJjZXNDb250ZW50IjpbIi8qIFBob3RvcyBhbmQgdmlkZW9zIHRoaXMgZGV2aWNlIGhvbGRzIHRoYXQgaXRzIHNlcnZlciBoYXMgbm90IGNvbmZpcm1lZCDigJQgb3dlZCwgZXhhY3RseSBsaWtlIGFcclxuICogY2hhbmdlIHRoYXQgaGFzIG5vdCBiZWVuIHB1c2hlZCB5ZXQuXHJcbiAqXHJcbiAqIFRoZSBzdG9yZSAodXNlU3RvcmUuanMpIGFza3MgdHdvIHRoaW5ncyBvZiB0aGlzIG1vZHVsZSBiZWZvcmUgaXQgbGV0cyBhIHNpZ24tb3V0LCBhXHJcbiAqIGRpc2Nvbm5lY3Qgb3IgYW4gYWNjb3VudCBzd2l0Y2ggd2lwZSB0aGUgZGV2aWNlOiBob3cgbWFueSBvZiB0aGUgc3RhdGUncyBtZWRpYSBhcmUgc3RpbGxcclxuICogd2FpdGluZyAocGVuZGluZ1JlZkNvdW50KSwgYW5kIHRvIHRyeSBvbmNlIG1vcmUgdG8gc2VuZCB0aGVtIChzZXR0bGVNZWRpYSkuIE1lZGlhIHRoYXQgaGF2ZSBub3RcclxuICogcmVhY2hlZCB0aGUgc2VydmVyIGFyZSBuZXZlciBkZWxldGVkIHNpbGVudGx5IOKAlCB0aGV5IGdvIGludG8gdGhlIHN0YXNoIHdpdGggdGhlIHN0YXRlLCB3aG9zZVxyXG4gKiByZWZzIHRoZW4ga2VlcCB0aGUgZmlsZXMgYWxpdmUgKGxpYi9tZWRpYS9tZWRpYS1zeW5jLmpzIGxvY2FsTWVkaWFHYykuXHJcbiAqXHJcbiAqIEtlcHQgdGlueSBvbiBwdXJwb3NlOiB0aGUgc3RvcmUgaW1wb3J0cyBpdCBhdCBzdGFydC11cCwgc28gaXQgbXVzdCBub3QgcHVsbCB0aGUgc3luYywgdGhlXHJcbiAqIGluZ2VzdCBvciBhbnkgc2NyZWVuIGFsb25nLiBsaWIvbWVkaWEvbWVkaWEtc3luYy5qcyByZWdpc3RlcnMgaXRzZWxmIGhlcmUgb25jZSBpdCBydW5zLCBhbmRcclxuICogcHVibGlzaGVzIHdoYXQgaXQgbGFzdCBsZWFybmVkICh1c2FnZSBvbiB0aGUgc2VydmVyLCB3aGF0IGlzIHdhaXRpbmcpIGZvciBTZXR0aW5ncyBhbmQgdGhlXHJcbiAqIHNpZ24tb3V0IHNoZWV0LlxyXG4gKi9cclxuaW1wb3J0IHsgSEFTSF9SRSwgc3RhdGVNZWRpYVJlZnMgfSBmcm9tICcuL21lZGlhLXJlZnMuanMnXHJcbmltcG9ydCB7IGdldE1lZGlhU3RvcmUgfSBmcm9tICcuL21lZGlhLXN0b3JlLmpzJ1xyXG5cclxubGV0IHBlbmRpbmcgPSBuZXcgU2V0KClcclxubGV0IHdhdGNoaW5nID0gZmFsc2VcclxubGV0IHJ1bm5lciA9IG51bGxcclxubGV0IHN0YXR1cyA9IHsgdXNhZ2U6IG51bGwsIHBlbmRpbmc6IDAsIGRlZmVycmVkOiAwLCByZWplY3RlZDogMCwgdW5hdmFpbGFibGU6IDAsIGF0OiAwIH1cclxuY29uc3QgbGlzdGVuZXJzID0gbmV3IFNldCgpXHJcblxyXG4vLyBUaGUgcGVuZGluZyBzZXQgZm9sbG93cyB0aGUgbG9jYWwgc3RvcmU6IGV2ZXJ5IHB1dCwgdXBsb2FkIGFuZCByZW1vdmFsIG1vdmVzIGl0LlxyXG5mdW5jdGlvbiB3YXRjaCgpIHtcclxuICBpZiAod2F0Y2hpbmcpIHJldHVyblxyXG4gIHdhdGNoaW5nID0gdHJ1ZVxyXG4gIGNvbnN0IHMgPSBnZXRNZWRpYVN0b3JlKClcclxuICBjb25zdCByZWZyZXNoID0gKCkgPT4geyBwZW5kaW5nID0gcy5wZW5kaW5nTm93KCkgfVxyXG4gIHMuc3Vic2NyaWJlKHJlZnJlc2gpXHJcbiAgcmVmcmVzaCgpICAgLy8gYWxyZWFkeSByaWdodCB3aGVuIHRoZSBzdG9yZSB3YXMgb3BlbmVkIGJlZm9yZSAodGhlIGVkaXRvciBwdXQgYSBmaWxlIGludG8gaXQpXHJcbiAgcy5yZWFkeSgpLnRoZW4ocmVmcmVzaCkuY2F0Y2goKCkgPT4ge30pXHJcbn1cclxuXHJcbi8qKiBTdGFydHMgZm9sbG93aW5nIHRoZSBsb2NhbCBzdG9yZSDigJQgdGhlIHN0b3JlIGNhbGxzIGl0IGF0IHN0YXJ0LXVwLCBzbyB0aGUgZmlyc3Qgc2lnbi1vdXRcclxuICogIGNoZWNrIGFscmVhZHkga25vd3Mgd2hhdCBpcyB3YWl0aW5nLiAqL1xyXG5leHBvcnQgZnVuY3Rpb24gbG9hZFBlbmRpbmcoKSB7IHdhdGNoKCkgfVxyXG5cclxuLyoqXHJcbiAqIEhvdyBtYW55IHBob3RvcyBhbmQgdmlkZW9zIG9mIGBTYCDigJQgYSBjdXN0b20gZXhlcmNpc2Uncywgb3Igb25lIGF0dGFjaGVkIHRvIGEgbG9nZ2VkIHdvcmtvdXQg4oCUXHJcbiAqIGhhdmUgYSBmaWxlIChvciBpdHMgcG9zdGVyKSB0aGF0IHRoZSBzZXJ2ZXIgaGFzIG5vdCBjb25maXJtZWQuIENvdW50ZWQgcGVyIHBob3RvIG9yIHZpZGVvLCBub3RcclxuICogcGVyIGZpbGUsIGJlY2F1c2UgdGhhdCBpcyB3aGF0IHRoZSBzZW50ZW5jZSBjb3VudHMgKFwiMiBwaG90b3Mgb3IgdmlkZW9zIGhhdmUgbm90IHJlYWNoZWQgeW91clxyXG4gKiBzZXJ2ZXIgeWV0XCIpOyBhIG1haW4gZmlsZSBhbmQgaXRzIHBvc3RlciBhcmUgb25lIHBob3RvIHRvIHRoZSBwZXJzb24gaG9sZGluZyBpdC5cclxuICovXHJcbmNvbnN0IGhhc01lZGlhID0gUyA9PiBzdGF0ZU1lZGlhUmVmcyhTKS5sZW5ndGggPiAwXHJcblxyXG5leHBvcnQgZnVuY3Rpb24gcGVuZGluZ1JlZkNvdW50KFMpIHtcclxuICBjb25zdCByZWZzID0gc3RhdGVNZWRpYVJlZnMoUylcclxuICAvLyBBIGNvcHkgd2l0aG91dCBtZWRpYSBoYXMgbm90aGluZyB0byBjb3VudCwgYW5kIGRvZXMgbm90IG5lZWQgdGhlIHN0b3JlIG9wZW5lZCB0byBzYXkgc28uXHJcbiAgaWYgKCFyZWZzLmxlbmd0aCkgcmV0dXJuIDBcclxuICB3YXRjaCgpXHJcbiAgaWYgKCFwZW5kaW5nLnNpemUpIHJldHVybiAwXHJcbiAgY29uc3Qgc2VlbiA9IG5ldyBTZXQoKVxyXG4gIGZvciAoY29uc3QgbSBvZiByZWZzKSB7XHJcbiAgICBjb25zdCBtYWluID0gdHlwZW9mIG0uaGFzaCA9PT0gJ3N0cmluZycgJiYgSEFTSF9SRS50ZXN0KG0uaGFzaCkgPyBtLmhhc2ggOiBudWxsXHJcbiAgICBjb25zdCBwb3N0ZXIgPSBtLnBvc3RlciAmJiB0eXBlb2YgbS5wb3N0ZXIuaGFzaCA9PT0gJ3N0cmluZycgJiYgSEFTSF9SRS50ZXN0KG0ucG9zdGVyLmhhc2gpID8gbS5wb3N0ZXIuaGFzaCA6IG51bGxcclxuICAgIGlmICgobWFpbiAmJiBwZW5kaW5nLmhhcyhtYWluKSkgfHwgKHBvc3RlciAmJiBwZW5kaW5nLmhhcyhwb3N0ZXIpKSkgc2Vlbi5hZGQobWFpbiB8fCBwb3N0ZXIpXHJcbiAgfVxyXG4gIHJldHVybiBzZWVuLnNpemVcclxufVxyXG5cclxuLyoqIGxpYi9tZWRpYS9tZWRpYS1zeW5jLmpzLCBvbmNlIHN0YXJ0ZWQ6IHsgc2V0dGxlKCkgfSDigJQgb25lIG1vcmUgZm9yY2VkIHJ1biwgYm91bmRlZCBpbiB0aW1lLiAqL1xyXG5leHBvcnQgZnVuY3Rpb24gcmVnaXN0ZXJNZWRpYVJ1bm5lcihyKSB7IHJ1bm5lciA9IHIgfVxyXG5cclxuLyoqIFdhaXRzIGZvciB0aGUgdXBsb2FkIGluIGZsaWdodCwgdGhlbiBtYWtlcyBvbmUgbW9yZSBmb3JjZWQgYXR0ZW1wdCAodXAgdG8gNjAgcyksIGFuZCBsZWF2ZXNcclxuICogIHRoZSBwZW5kaW5nIHNldCByZWFkIGZyb20gYW4gb3BlbmVkIHN0b3JlLiBSZXNvbHZlcywgbmV2ZXIgcmVqZWN0czogd2hhdCBkaWQgbm90IGdvIHN0YXlzXHJcbiAqICBvd2VkLiBXaXRob3V0IGEgcnVubmluZyBzeW5jICh0aGUgdGVzdHMsIGEgYnVpbGQgdGhhdCBuZXZlciBzdGFydGVkIGl0KSBvbmx5IHRoZSByZWFkaW5nLiAqL1xyXG5leHBvcnQgYXN5bmMgZnVuY3Rpb24gc2V0dGxlTWVkaWEoUykge1xyXG4gIC8vIEEgY29weSB3aXRob3V0IG1lZGlhIG93ZXMgbm9uZSwgYW5kIGxlYXZlcyB0aGUgc3RvcmUgdW5vcGVuZWQuXHJcbiAgaWYgKCFoYXNNZWRpYShTKSkgcmV0dXJuXHJcbiAgd2F0Y2goKVxyXG4gIGlmIChydW5uZXIpIHsgdHJ5IHsgYXdhaXQgcnVubmVyLnNldHRsZSgpIH0gY2F0Y2ggeyAvKiBzdGlsbCBvd2VkICovIH0gfVxyXG4gIC8vIFRoZSBjb3VudCB0aGF0IGZvbGxvd3MgKHVuc3luY2VkQ2hhbmdlcykgY2Fubm90IHdhaXQgZm9yIHRoZSBzdG9yZSB0byBvcGVuOyBieSBub3cgaXQgaGFzLlxyXG4gIHRyeSB7IGNvbnN0IHMgPSBnZXRNZWRpYVN0b3JlKCk7IGF3YWl0IHMucmVhZHkoKTsgcGVuZGluZyA9IHMucGVuZGluZ05vdygpIH0gY2F0Y2ggeyAvKiB0aGUgbGFzdCBrbm93biBzZXQgKi8gfVxyXG59XHJcblxyXG4vKiBXaGF0IHRoZSBsYXN0IHJ1biBsZWFybmVkLCBmb3IgU2V0dGluZ3MgKFwiMTIgb2YgMjAwIE1CIHVzZWQgb24geW91ciBzZXJ2ZXIgwrcgMSB3YWl0aW5nIHRvXHJcbiAgIHVwbG9hZFwiKSBhbmQgdGhlIHNpZ24tb3V0IHNoZWV0LiAqL1xyXG5leHBvcnQgZnVuY3Rpb24gcHVibGlzaE1lZGlhU3RhdHVzKHBhdGNoKSB7XHJcbiAgc3RhdHVzID0geyAuLi5zdGF0dXMsIC4uLnBhdGNoLCBhdDogRGF0ZS5ub3coKSB9XHJcbiAgZm9yIChjb25zdCBmbiBvZiBsaXN0ZW5lcnMpIHsgdHJ5IHsgZm4oc3RhdHVzKSB9IGNhdGNoIHsgLyogYSBsaXN0ZW5lcidzIG93biBwcm9ibGVtICovIH0gfVxyXG59XHJcbmV4cG9ydCBjb25zdCBnZXRNZWRpYVN0YXR1cyA9ICgpID0+IHN0YXR1c1xyXG5leHBvcnQgZnVuY3Rpb24gc3Vic2NyaWJlTWVkaWFTdGF0dXMoZm4pIHsgbGlzdGVuZXJzLmFkZChmbik7IHJldHVybiAoKSA9PiBsaXN0ZW5lcnMuZGVsZXRlKGZuKSB9XHJcblxyXG4vKiogVGVzdHMgb25seS4gKi9cclxuZXhwb3J0IGZ1bmN0aW9uIF9yZXNldE1lZGlhT3dlZCgpIHtcclxuICBwZW5kaW5nID0gbmV3IFNldCgpOyB3YXRjaGluZyA9IGZhbHNlOyBydW5uZXIgPSBudWxsXHJcbiAgc3RhdHVzID0geyB1c2FnZTogbnVsbCwgcGVuZGluZzogMCwgZGVmZXJyZWQ6IDAsIHJlamVjdGVkOiAwLCB1bmF2YWlsYWJsZTogMCwgYXQ6IDAgfVxyXG4gIGxpc3RlbmVycy5jbGVhcigpXHJcbn1cclxuIl0sImZpbGUiOiIvc3JjL2RvbWFpbnMvbWVkaWEvbGliL21lZGlhLW93ZWQuanMifQ==
+
+//# vitestCache=W3siZmlsZSI6IjEiLCJpZCI6IjEiLCJ1cmwiOiIyIiwiaW1wb3J0ZWRVcmxzIjoiMyIsIm1hcHBpbmdzIjpmYWxzZX0sIkQ6L2NvZGUvbmV3LXNwb3J0IDIvZnJvbnRlbmQvc3JjL2RvbWFpbnMvbWVkaWEvbGliL21lZGlhLW93ZWQuanMiLCIvc3JjL2RvbWFpbnMvbWVkaWEvbGliL21lZGlhLW93ZWQuanMiLFtdXQ==

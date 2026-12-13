@@ -56,7 +56,7 @@ describe('ExerciseProgressCard — the compact stats card', () => {
     const text = host.textContent
 
     expect(text).toContain('پیشرفت تمرینی')
-    expect(text).toContain('حرکت پایش‌شده')
+    expect(text).toContain('حرکت')
     expect(text).toContain('پرس سینه')
     expect(text).toContain('۹۵')
     expect(text).toContain('روند بیشینه وزنه')
@@ -89,9 +89,20 @@ describe('ExerciseProgressCard — the compact stats card', () => {
     expect(text).toContain('پرس سینه')
     // …while the curve follows the lift that actually has a trend.
     expect(text).toContain('زیر بغل')
+    expect(text.match(/\+۱۰/g)).toHaveLength(1)
     expect(host.querySelectorAll('[role="img"]').length).toBe(1)
 
     root.unmount()
+    host.remove()
+  })
+
+  it('compares two sessions once and keeps the record on the heavier session', async () => {
+    const { host, root } = await renderCard({ ...S, workouts: S.workouts.slice(1) })
+    expect(host.textContent.match(/۹۵/g)).toHaveLength(1)
+    expect(host.textContent.match(/\+۵/g)).toHaveLength(1)
+    expect(host.textContent).toContain('۹۰')
+    expect(host.textContent).toContain('بهترین رکورد')
+    await act(() => root.unmount())
     host.remove()
   })
 

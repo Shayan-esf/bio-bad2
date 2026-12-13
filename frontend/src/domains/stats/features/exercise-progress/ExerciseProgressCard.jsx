@@ -2,7 +2,7 @@ import { CardHeader } from '@shared/ui'
 import { useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { exerciseRecordsOf } from '@domains/stats/lib/history-records.js'
-import { fmtNum } from '@shared/lib/i18n/format.js'
+import { fmtDate, fmtNum } from '@shared/lib/i18n/format.js'
 import { t, getLang, baseLang } from '@shared/lib/i18n/i18n.js'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { tappable } from '@shared/hooks/use-sheet-keyboard.js'
@@ -12,14 +12,12 @@ import ProgressionSparkline from './ProgressionSparkline.jsx'
 const RECENT_SESSIONS = 10
 const RECORDS_ROUTE = '/history?tab=records'
 
-/** Heaviest set of each of the last sessions — the shape of the curve, not its labels. */
-function sessionValues(rec) {
+function recentSessions(rec) {
   if (!rec) return []
   const byWeight = rec.bestWeight > 0
   return (rec.sessionHistory || [])
     .filter(s => (byWeight ? s.maxW > 0 : s.maxR > 0))
     .slice(-RECENT_SESSIONS)
-    .map(s => (byWeight ? s.maxW : s.maxR))
 }
 
 /**
@@ -47,25 +45,20 @@ export default function ExerciseProgressCard({ S, workouts = [], onShare }) {
       || (b.bestReps || 0) - (a.bestReps || 0)
       || (b.sessions || 0) - (a.sessions || 0))
     const heaviest = ranked[0] || null
-    return [heaviest, ranked.find(r => sessionValues(r).length >= 2) || heaviest]
+    return [heaviest, ranked.find(r => recentSessions(r).length >= 2) || heaviest]
   }, [records])
 
   const trend = useMemo(() => {
-    const values = sessionValues(trendLift)
-    if (values.length < 2) return null
-
-    const delta = Math.round((values[values.length - 1] - values[0]) * 10) / 10
-    return { values, delta, deltaUnit: trendLift.bestWeight > 0 ? unit : (isFa ? 'تکرار' : 'reps') }
+    const sessions = recentSessions(trendLift)
+    if (sessions.length < 2) return null
+    const byWeight = trendLift.bestWeight > 0
+    const points = sessions.map(s => ({ value: byWeight ? s.maxW : s.maxR, label: fmtDate(s.date) }))
+    return { points, deltaUnit: byWeight ? unit : (isFa ? 'تکرار' : 'reps') }
   }, [trendLift, unit, isFa])
 
+  const comparePair = trendLift === featured && trend?.points.length === 2
   const hasData = records.length > 0
   const num = v => (isFa ? toPersianDigits(fmtNum(v)) : fmtNum(v))
-
-  const recordText = featured
-    ? featured.bestWeight > 0
-      ? `${num(featured.bestWeight)} ${unit}`
-      : `${num(featured.bestReps)} ${isFa ? 'تکرار' : 'reps'}`
-    : ''
 
   const header = (
     <CardHeader
@@ -116,30 +109,78 @@ export default function ExerciseProgressCard({ S, workouts = [], onShare }) {
     >
       {header}
 
-      <div className="card-spec-metric-row">
-        <div className="card-spec-metric-val" style={{ display: 'flex', alignItems: 'baseline', gap: 6 }}>
-          <span className="card-spec-num">
-            {num(records.length)}
-          </span>
-          <span className="card-spec-unit" style={{ fontSize: 12.5, color: 'var(--label-3)' }}>
-            {isFa ? 'حرکت پایش‌شده' : t('exercises tracked')}
+      <div className="flex items-center justify-between gap-3 px-2">
+        <div className="flex min-w-0 items-center gap-2.5">
+          <div className="min-w-0">
+            <strong className="block text-base leading-6 text-[var(--label)] [overflow-wrap:anywhere]">{featured.name}</strong>
+            <p className="m-0 text-xs font-medium text-[var(--label-2)]">
+              {comparePair
+                ? (isFa ? 'مقایسهٔ دو جلسه' : 'Two-session comparison')
+                : (isFa ? 'بهترین رکورد' : 'Personal best')}
+            </p>
+          </div>
+        </div>
+        <div className="flex shrink-0 items-center gap-3">
+          {!comparePair && (
+            <bdi dir="ltr" className="flex shrink-0 items-baseline gap-1 text-[var(--label)]">
+              <strong className="text-3xl font-black tabular-nums">{num(featured.bestWeight || featured.bestReps)}</strong>
+              <span className="text-xs font-semibold text-[var(--label-2)]">{featured.bestWeight > 0 ? unit : (isFa ? 'تکرار' : 'reps')}</span>
+            </bdi>
+          )}
+          <span className="shrink-0 whitespace-nowrap rounded-full bg-emerald-500/10 px-2.5 py-1 text-xs font-bold text-emerald-700 dark:text-emerald-300">
+            {num(records.length)} {isFa ? 'حرکت' : t('exercises')}
           </span>
         </div>
-
-        {featured && (
-          <div className="card-spec-badge blue" title={featured.name}>
-            <Icon name="trophy" style={{ fontSize: 11 }} />
-            <span className="font-black" dir="ltr">{recordText}</span>
-            <span className="truncate" style={{ maxWidth: 132, minWidth: 0 }}>{featured.name}</span>
-          </div>
-        )}
       </div>
 
-      {trend && (
-        <div className="flex flex-col gap-1">
-          <ProgressionSparkline unit={trend.deltaUnit} values={trend.values} isFa={isFa} />
-        </div>
+      {comparePair ? (
+        <SessionComparison points={trend.points} unit={trend.deltaUnit} isFa={isFa} />
+      ) : trend && (
+        <ProgressionSparkline
+          key={trendLift.id || trendLift.name}
+          points={trend.points}
+          unit={trend.deltaUnit}
+          isFa={isFa}
+          title={trendLift.bestWeight > 0 ? (isFa ? 'روند بیشینه وزنه' : 'Top-set weight') : (isFa ? 'روند بیشینه تکرار' : 'Top-set reps')}
+          name={trendLift !== featured ? trendLift.name : null}
+        />
       )}
+    </div>
+  )
+}
+
+function SessionComparison({ points, unit, isFa }) {
+  const [previous, latest] = points
+  const change = Math.round((latest.value - previous.value) * 100) / 100
+  const format = new Intl.NumberFormat(isFa ? 'fa-IR' : 'en', { maximumFractionDigits: 2 })
+  const best = change < 0 ? previous : latest
+  const reading = point => (
+    <div className="flex min-w-0 flex-col items-center gap-1">
+      <span className="text-xs font-medium text-[var(--label-2)]">{point.label}</span>
+      <bdi dir="ltr" className="flex flex-wrap items-baseline justify-center gap-x-1">
+        <strong className="text-[clamp(1.25rem,6.5cqi,1.875rem)] font-black leading-tight">{format.format(point.value)}</strong>
+        <span className="text-xs text-[var(--label-2)]">{unit}</span>
+      </bdi>
+      <span className="text-[11px] font-semibold text-[var(--label-2)]">
+        {change !== 0 && point === best
+          ? (isFa ? 'بهترین رکورد' : 'Personal best')
+          : point === previous ? (isFa ? 'جلسهٔ قبل' : 'Previous') : (isFa ? 'آخرین جلسه' : 'Latest')}
+      </span>
+    </div>
+  )
+
+  return (
+    <div dir={isFa ? 'rtl' : 'ltr'} className="@container grid grid-cols-[1fr_auto_1fr] items-center gap-1 rounded-2xl bg-linear-to-l from-[var(--surface-2)] to-emerald-500/10 px-2 py-3 text-[var(--label)] tabular-nums ltr:bg-linear-to-r">
+      {reading(previous)}
+      <div className="flex flex-col items-center gap-1">
+        <bdi dir="ltr" className={`rounded-full px-2.5 py-1 text-xs font-extrabold ${change > 0 ? 'bg-emerald-500/15 text-emerald-800 dark:text-emerald-300' : 'bg-[var(--surface)] text-[var(--label)]'}`}>
+          {change === 0 ? (isFa ? 'بدون تغییر' : 'No change') : `${change > 0 ? '+' : ''}${format.format(change)} ${unit}`}
+        </bdi>
+        <svg aria-hidden="true" viewBox="0 0 56 12" className="h-3 w-14 text-[var(--label-2)] rtl:rotate-180" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M2 6h51m-5-5 5 5-5 5" />
+        </svg>
+      </div>
+      {reading(latest)}
     </div>
   )
 }

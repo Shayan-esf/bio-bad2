@@ -6,10 +6,6 @@
 // Copy rules for this file: four tabs, four feature rows each, so the card does not change
 // height while the user swipes; every claim here is something the app already does. `tone`
 // picks the accent (see introTones.js); `chips` are the short capability pills under the card.
-import Cute3dMascotSvg from '@shared/ui/Cute3dMascotSvg.jsx'
-import AddonCube3dSvg from '@shared/ui/AddonCube3dSvg.jsx'
-import CoachWhistle3dSvg from '@shared/ui/CoachWhistle3dSvg.jsx'
-import ReferralGift3dSvg from '@shared/ui/ReferralGift3dSvg.jsx'
 
 export const INTRO_SLIDES = [
   {
@@ -51,8 +47,7 @@ export const INTRO_SLIDES = [
       { icon: 'layers', label: 'برنامه آماده' },
       { icon: 'sparkles', label: 'تنظیم هوشمند' },
     ],
-    renderGraphic: size => <Cute3dMascotSvg size={size} state="athletic" gender="male" />,
-    graphicSize: 128,
+    heroIcon: 'dumbbell',
   },
   {
     // Tab 2 — nutrition and the health feed: calories, wearables, fasting, diet, and the trends
@@ -92,8 +87,7 @@ export const INTRO_SLIDES = [
       { icon: 'heart', label: 'Health Connect' },
       { icon: 'apple', label: 'Apple Health' },
     ],
-    renderGraphic: size => <AddonCube3dSvg size={size} idPrefix="intro_cube" />,
-    graphicSize: 118,
+    heroIcon: 'heart',
   },
   {
     // Tab 3 — the social and commerce side, unchanged in spirit from the previous copy.
@@ -132,8 +126,7 @@ export const INTRO_SLIDES = [
       { icon: 'play', label: 'دوره ویدیویی' },
       { icon: 'shoppingBag', label: 'فروشگاه' },
     ],
-    renderGraphic: size => <CoachWhistle3dSvg size={size} idPrefix="intro_whistle" />,
-    graphicSize: 118,
+    heroIcon: 'trophy',
   },
   {
     // Tab 4 — the referral code. The title and the field labels are asserted in
@@ -168,7 +161,6 @@ export const INTRO_SLIDES = [
         text: 'اگر از لینک دعوت آمده‌اید، کد بدون تایپ کردن ثبت می‌شود.',
       },
     ],
-    renderGraphic: size => <ReferralGift3dSvg size={size} idPrefix="intro_gift" />,
-    graphicSize: 118,
+    heroIcon: 'gift',
   },
 ]

@@ -1,0 +1,20 @@
+__vite_ssr_exportName__("useArticlesAccess", () => { try { return useArticlesAccess } catch {} });
+__vite_ssr_exportName__("default", () => { try { return __vite_ssr_export_default__ } catch {} });
+const __vite_ssr_import_0__ = await __vite_ssr_import__("/src/store/core/useStore.js", {"importedNames":["useStore"]});
+const __vite_ssr_import_1__ = await __vite_ssr_import__("/src/domains/subscription/index.js", {"importedNames":["hasPlusOrProSubscription"]});
+
+
+/**
+* Returns true if the current user can view articles and educational blogs
+* (Plus, Pro/Premium subscribers, or admin).
+*/
+function useArticlesAccess() {
+	const S = (0,__vite_ssr_import_0__.useStore)((s) => s.S);
+	const user = (0,__vite_ssr_import_0__.useStore)((s) => s.user);
+	return Boolean(user?.admin) || (0,__vite_ssr_import_1__.hasPlusOrProSubscription)(S?.subscription);
+};
+const __vite_ssr_export_default__ = useArticlesAccess;
+//# sourceMappingSource=vite-generated
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJtYXBwaW5ncyI6IkFBQUEsQ0FBQTs7QUFBQTtBQUNBOzs7Ozs7O0FBTU8sU0FBUyxvQkFBb0I7Q0FDbEMsTUFBTSxJQUFJLG9DQUFTLE1BQUssRUFBRSxDQUFDO0NBQzNCLE1BQU0sT0FBTyxvQ0FBUyxNQUFLLEVBQUUsSUFBSTtDQUNqQyxPQUFPLFFBQVEsTUFBTSxLQUFLLEtBQUssbURBQXlCLEdBQUcsWUFBWTtBQUN6RTtBQUVBLG9DQUFlIiwibmFtZXMiOltdLCJpZ25vcmVMaXN0IjpbXSwic291cmNlcyI6WyJ1c2VBcnRpY2xlc0FjY2Vzcy5qcyJdLCJzb3VyY2VzQ29udGVudCI6WyJpbXBvcnQgeyB1c2VTdG9yZSB9IGZyb20gJ0BzdG9yZS9jb3JlL3VzZVN0b3JlLmpzJ1xuaW1wb3J0IHsgaGFzUGx1c09yUHJvU3Vic2NyaXB0aW9uIH0gZnJvbSAnQGRvbWFpbnMvc3Vic2NyaXB0aW9uL2luZGV4LmpzJ1xuXG4vKipcbiAqIFJldHVybnMgdHJ1ZSBpZiB0aGUgY3VycmVudCB1c2VyIGNhbiB2aWV3IGFydGljbGVzIGFuZCBlZHVjYXRpb25hbCBibG9nc1xuICogKFBsdXMsIFByby9QcmVtaXVtIHN1YnNjcmliZXJzLCBvciBhZG1pbikuXG4gKi9cbmV4cG9ydCBmdW5jdGlvbiB1c2VBcnRpY2xlc0FjY2VzcygpIHtcbiAgY29uc3QgUyA9IHVzZVN0b3JlKHMgPT4gcy5TKVxuICBjb25zdCB1c2VyID0gdXNlU3RvcmUocyA9PiBzLnVzZXIpXG4gIHJldHVybiBCb29sZWFuKHVzZXI/LmFkbWluKSB8fCBoYXNQbHVzT3JQcm9TdWJzY3JpcHRpb24oUz8uc3Vic2NyaXB0aW9uKVxufVxuXG5leHBvcnQgZGVmYXVsdCB1c2VBcnRpY2xlc0FjY2Vzc1xuIl0sImZpbGUiOiIvc3JjL2RvbWFpbnMvYXJ0aWNsZXMvaG9va3MvdXNlQXJ0aWNsZXNBY2Nlc3MuanMifQ==
+
+//# vitestCache=W3siZmlsZSI6IjEiLCJpZCI6IjEiLCJ1cmwiOiIyIiwiaW1wb3J0ZWRVcmxzIjoiMyIsIm1hcHBpbmdzIjpmYWxzZX0sIkQ6L2NvZGUvbmV3LXNwb3J0IDIvZnJvbnRlbmQvc3JjL2RvbWFpbnMvYXJ0aWNsZXMvaG9va3MvdXNlQXJ0aWNsZXNBY2Nlc3MuanMiLCIvc3JjL2RvbWFpbnMvYXJ0aWNsZXMvaG9va3MvdXNlQXJ0aWNsZXNBY2Nlc3MuanMiLFtdXQ==

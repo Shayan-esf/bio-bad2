@@ -1,0 +1,56 @@
+__vite_ssr_exportName__("PERIODIZATION_PHASES", () => { try { return PERIODIZATION_PHASES } catch {} });
+// ── Periodization Phases Master Spec ─────────────────────────────────────────
+const PERIODIZATION_PHASES = {
+	hypertrophy: {
+		id: "hypertrophy",
+		name: "هایپرتروفی حجمی (Hypertrophy Block)",
+		shortName: "هایپرتروفی",
+		badgeColor: "bg-amber-500/15 text-amber-600 dark:text-amber-400 border-amber-500/25",
+		accent: "#f59e0b",
+		icon: "flame",
+		rpeRange: "۷.۵ - ۹.۰",
+		repRange: "۸ - ۱۲ تکرار",
+		restSec: "۶۰ - ۹۰ ثانیه",
+		desc: "حداکثر سازگاری هایپرتروفیک، تمرکز بر ست‌های موثر MAV و استرس مکانیکی"
+	},
+	strength: {
+		id: "strength",
+		name: "قدرت و توان بیشینه (Strength Peak)",
+		shortName: "قدرت و توان",
+		badgeColor: "bg-rose-500/15 text-rose-600 dark:text-rose-400 border-rose-500/25",
+		accent: "#f43f5e",
+		icon: "target",
+		rpeRange: "۸.۵ - ۱۰",
+		repRange: "۳ - ۶ تکرار",
+		restSec: "۱۲۰ - ۱۸۰ ثانیه",
+		desc: "افزایش فراخوانی واحدهای حرکتی عصبی (CNS)، بارهای ۸۰٪+ ۱RM و استراحت کامل"
+	},
+	density: {
+		id: "density",
+		name: "تفکیک و چگالی متابولیک (Metabolic Density)",
+		shortName: "چگالی متابولیک",
+		badgeColor: "bg-blue-500/15 text-blue-600 dark:text-blue-400 border-blue-500/25",
+		accent: "#3b82f6",
+		icon: "bolt",
+		rpeRange: "۸.۰ - ۹.۵",
+		repRange: "۱۲ - ۲۰ تکرار",
+		restSec: "۳۰ - ۴۵ ثانیه",
+		desc: "افزایش استرس متابولیک، پمپ عضلانی بالا، سوپرست‌های متراکم و چربی‌سوزی فعال"
+	},
+	deload: {
+		id: "deload",
+		name: "تخلیه و ریکاوری سیستماتیک (Deload / Recovery)",
+		shortName: "دیلود و ریکاوری",
+		badgeColor: "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/25",
+		accent: "#10b981",
+		icon: "shield",
+		rpeRange: "۵.۵ - ۷.۰",
+		repRange: "۸ - ۱۰ تکرار",
+		restSec: "۹۰ - ۱۲۰ ثانیه",
+		desc: "کاهش ۵۰٪ حجم کار جهت تخلیه خستگی سیستم عصبی و ترمیم مفاصل و تاندون‌ها"
+	}
+};
+//# sourceMappingSource=vite-generated
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJtYXBwaW5ncyI6IkFBQUEsQ0FBQTs7QUFDTyxNQUFNLHVCQUF1QjtDQUNsQyxhQUFhO0VBQ1gsSUFBSTtFQUNKLE1BQU07RUFDTixXQUFXO0VBQ1gsWUFBWTtFQUNaLFFBQVE7RUFDUixNQUFNO0VBQ04sVUFBVTtFQUNWLFVBQVU7RUFDVixTQUFTO0VBQ1QsTUFBTTtDQUNSO0NBQ0EsVUFBVTtFQUNSLElBQUk7RUFDSixNQUFNO0VBQ04sV0FBVztFQUNYLFlBQVk7RUFDWixRQUFRO0VBQ1IsTUFBTTtFQUNOLFVBQVU7RUFDVixVQUFVO0VBQ1YsU0FBUztFQUNULE1BQU07Q0FDUjtDQUNBLFNBQVM7RUFDUCxJQUFJO0VBQ0osTUFBTTtFQUNOLFdBQVc7RUFDWCxZQUFZO0VBQ1osUUFBUTtFQUNSLE1BQU07RUFDTixVQUFVO0VBQ1YsVUFBVTtFQUNWLFNBQVM7RUFDVCxNQUFNO0NBQ1I7Q0FDQSxRQUFRO0VBQ04sSUFBSTtFQUNKLE1BQU07RUFDTixXQUFXO0VBQ1gsWUFBWTtFQUNaLFFBQVE7RUFDUixNQUFNO0VBQ04sVUFBVTtFQUNWLFVBQVU7RUFDVixTQUFTO0VBQ1QsTUFBTTtDQUNSO0FBQ0YiLCJuYW1lcyI6W10sImlnbm9yZUxpc3QiOltdLCJzb3VyY2VzIjpbInBlcmlvZGl6YXRpb24uanMiXSwic291cmNlc0NvbnRlbnQiOlsiLy8g4pSA4pSAIFBlcmlvZGl6YXRpb24gUGhhc2VzIE1hc3RlciBTcGVjIOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgFxuZXhwb3J0IGNvbnN0IFBFUklPRElaQVRJT05fUEhBU0VTID0ge1xuICBoeXBlcnRyb3BoeToge1xuICAgIGlkOiAnaHlwZXJ0cm9waHknLFxuICAgIG5hbWU6ICfZh9in24zZvtix2KrYsdmI2YHbjCDYrdis2YXbjCAoSHlwZXJ0cm9waHkgQmxvY2spJyxcbiAgICBzaG9ydE5hbWU6ICfZh9in24zZvtix2KrYsdmI2YHbjCcsXG4gICAgYmFkZ2VDb2xvcjogJ2JnLWFtYmVyLTUwMC8xNSB0ZXh0LWFtYmVyLTYwMCBkYXJrOnRleHQtYW1iZXItNDAwIGJvcmRlci1hbWJlci01MDAvMjUnLFxuICAgIGFjY2VudDogJyNmNTllMGInLFxuICAgIGljb246ICdmbGFtZScsXG4gICAgcnBlUmFuZ2U6ICfbty7btSAtINu5LtuwJyxcbiAgICByZXBSYW5nZTogJ9u4IC0g27HbsiDYqtqp2LHYp9ixJyxcbiAgICByZXN0U2VjOiAn27bbsCAtINu527Ag2KvYp9mG24zZhycsXG4gICAgZGVzYzogJ9it2K/Yp9qp2KvYsSDYs9in2LLar9in2LHbjCDZh9in24zZvtix2KrYsdmI2YHbjNqp2Iwg2KrZhdix2qnYsiDYqNixINiz2KrigIzZh9in24wg2YXZiNir2LEgTUFWINmIINin2LPYqtix2LMg2YXaqdin2YbbjNqp24wnLFxuICB9LFxuICBzdHJlbmd0aDoge1xuICAgIGlkOiAnc3RyZW5ndGgnLFxuICAgIG5hbWU6ICfZgtiv2LHYqiDZiCDYqtmI2KfZhiDYqNuM2LTbjNmG2YcgKFN0cmVuZ3RoIFBlYWspJyxcbiAgICBzaG9ydE5hbWU6ICfZgtiv2LHYqiDZiCDYqtmI2KfZhicsXG4gICAgYmFkZ2VDb2xvcjogJ2JnLXJvc2UtNTAwLzE1IHRleHQtcm9zZS02MDAgZGFyazp0ZXh0LXJvc2UtNDAwIGJvcmRlci1yb3NlLTUwMC8yNScsXG4gICAgYWNjZW50OiAnI2Y0M2Y1ZScsXG4gICAgaWNvbjogJ3RhcmdldCcsXG4gICAgcnBlUmFuZ2U6ICfbuC7btSAtINux27AnLFxuICAgIHJlcFJhbmdlOiAn27MgLSDbtiDYqtqp2LHYp9ixJyxcbiAgICByZXN0U2VjOiAn27HbstuwIC0g27HbuNuwINir2KfZhtuM2YcnLFxuICAgIGRlc2M6ICfYp9mB2LLYp9uM2LQg2YHYsdin2K7ZiNin2YbbjCDZiNin2K3Yr9mH2KfbjCDYrdix2qnYqtuMINi52LXYqNuMIChDTlMp2Iwg2KjYp9ix2YfYp9uMINu427DZqisg27FSTSDZiCDYp9iz2KrYsdin2K3YqiDaqdin2YXZhCcsXG4gIH0sXG4gIGRlbnNpdHk6IHtcbiAgICBpZDogJ2RlbnNpdHknLFxuICAgIG5hbWU6ICfYqtmB2qnbjNqpINmIINqG2q/Yp9mE24wg2YXYqtin2KjZiNmE24zaqSAoTWV0YWJvbGljIERlbnNpdHkpJyxcbiAgICBzaG9ydE5hbWU6ICfahtqv2KfZhNuMINmF2KrYp9io2YjZhNuM2qknLFxuICAgIGJhZGdlQ29sb3I6ICdiZy1ibHVlLTUwMC8xNSB0ZXh0LWJsdWUtNjAwIGRhcms6dGV4dC1ibHVlLTQwMCBib3JkZXItYmx1ZS01MDAvMjUnLFxuICAgIGFjY2VudDogJyMzYjgyZjYnLFxuICAgIGljb246ICdib2x0JyxcbiAgICBycGVSYW5nZTogJ9u4LtuwIC0g27ku27UnLFxuICAgIHJlcFJhbmdlOiAn27HbsiAtINuy27Ag2Kraqdix2KfYsScsXG4gICAgcmVzdFNlYzogJ9uz27AgLSDbtNu1INir2KfZhtuM2YcnLFxuICAgIGRlc2M6ICfYp9mB2LLYp9uM2LQg2KfYs9iq2LHYsyDZhdiq2KfYqNmI2YTbjNqp2Iwg2b7Zhdm+INi52LbZhNin2YbbjCDYqNin2YTYp9iMINiz2YjZvtix2LPYquKAjNmH2KfbjCDZhdiq2LHYp9qp2YUg2Ygg2obYsdio24zigIzYs9mI2LLbjCDZgdi52KfZhCcsXG4gIH0sXG4gIGRlbG9hZDoge1xuICAgIGlkOiAnZGVsb2FkJyxcbiAgICBuYW1lOiAn2KrYrtmE24zZhyDZiCDYsduM2qnYp9mI2LHbjCDYs9uM2LPYqtmF2KfYqtuM2qkgKERlbG9hZCAvIFJlY292ZXJ5KScsXG4gICAgc2hvcnROYW1lOiAn2K/bjNmE2YjYryDZiCDYsduM2qnYp9mI2LHbjCcsXG4gICAgYmFkZ2VDb2xvcjogJ2JnLWVtZXJhbGQtNTAwLzE1IHRleHQtZW1lcmFsZC02MDAgZGFyazp0ZXh0LWVtZXJhbGQtNDAwIGJvcmRlci1lbWVyYWxkLTUwMC8yNScsXG4gICAgYWNjZW50OiAnIzEwYjk4MScsXG4gICAgaWNvbjogJ3NoaWVsZCcsXG4gICAgcnBlUmFuZ2U6ICfbtS7btSAtINu3LtuwJyxcbiAgICByZXBSYW5nZTogJ9u4IC0g27HbsCDYqtqp2LHYp9ixJyxcbiAgICByZXN0U2VjOiAn27nbsCAtINux27LbsCDYq9in2YbbjNmHJyxcbiAgICBkZXNjOiAn2qnYp9mH2LQg27XbsNmqINit2KzZhSDaqdin2LEg2KzZh9iqINiq2K7ZhNuM2Ycg2K7Ys9iq2q/bjCDYs9uM2LPYqtmFINi52LXYqNuMINmIINiq2LHZhduM2YUg2YXZgdin2LXZhCDZiCDYqtin2YbYr9mI2YbigIzZh9inJyxcbiAgfSxcbn1cbiJdLCJmaWxlIjoiL3NyYy9kb21haW5zL2NvYWNoaW5nL2ZlYXR1cmVzL3dvcmtvdXQtYnVpbGRlci9jb25zdGFudHMvcGVyaW9kaXphdGlvbi5qcyJ9
+
+//# vitestCache=W3siZmlsZSI6IjEiLCJpZCI6IjEiLCJ1cmwiOiIyIiwiaW1wb3J0ZWRVcmxzIjoiMyIsIm1hcHBpbmdzIjpmYWxzZX0sIkQ6L2NvZGUvbmV3LXNwb3J0IDIvZnJvbnRlbmQvc3JjL2RvbWFpbnMvY29hY2hpbmcvZmVhdHVyZXMvd29ya291dC1idWlsZGVyL2NvbnN0YW50cy9wZXJpb2RpemF0aW9uLmpzIiwiL3NyYy9kb21haW5zL2NvYWNoaW5nL2ZlYXR1cmVzL3dvcmtvdXQtYnVpbGRlci9jb25zdGFudHMvcGVyaW9kaXphdGlvbi5qcyIsW11d

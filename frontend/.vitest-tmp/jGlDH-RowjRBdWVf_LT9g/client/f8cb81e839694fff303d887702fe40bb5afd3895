@@ -1,0 +1,150 @@
+__vite_ssr_exportName__("CHIME_PEAK", () => { try { return CHIME_PEAK } catch {} });
+__vite_ssr_exportName__("REST_SOUNDS", () => { try { return REST_SOUNDS } catch {} });
+__vite_ssr_exportName__("REST_SOUND_IDS", () => { try { return REST_SOUND_IDS } catch {} });
+__vite_ssr_exportName__("restSoundOf", () => { try { return restSoundOf } catch {} });
+// The end-of-rest sounds (Settings → Sound, #306) as data: what lib/app/sound.js chime() plays
+// through Web Audio, and what android/.../RestTone.java renders, number for number, for a locked
+// phone. Kept apart from lib/app/sound.js so the store, Settings and the native alarm (lib/workout/rest-alert.js)
+// can read the choice without the audio code. See lib/app/sound.js chime() for how a sound is played.
+const CHIME_PEAK = .9;
+const CHIME = [
+	[
+		1319,
+		.16,
+		0
+	],
+	[
+		988,
+		.16,
+		.22
+	],
+	[
+		1319,
+		.5,
+		.44
+	]
+];
+const CLASSIC = [
+	[
+		880,
+		.15,
+		0
+	],
+	[
+		880,
+		.15,
+		.25
+	],
+	[
+		1320,
+		.4,
+		.5
+	]
+];
+const REST_SOUNDS = {
+	chime: {
+		notes: CHIME,
+		peak: CHIME_PEAK,
+		hold: .6,
+		timbre: "bright"
+	},
+	classic: { notes: CLASSIC },
+	// ding-dong: two strikes a major third apart, left to ring out
+	bell: {
+		notes: [[
+			1319,
+			.9,
+			0
+		], [
+			1047,
+			1.3,
+			.4
+		]],
+		peak: .55,
+		hold: 0,
+		timbre: "bell"
+	},
+	// a sports watch: two pairs of short, square-cut beeps
+	beep: {
+		notes: [
+			[
+				1760,
+				.08,
+				0
+			],
+			[
+				1760,
+				.08,
+				.13
+			],
+			[
+				1760,
+				.08,
+				.4
+			],
+			[
+				1760,
+				.08,
+				.53
+			]
+		],
+		peak: .8,
+		hold: .8,
+		timbre: "bright"
+	},
+	// a coach's "wheet-wheeet", up both times
+	whistle: {
+		notes: [[
+			1300,
+			.16,
+			0,
+			2100
+		], [
+			1500,
+			.42,
+			.22,
+			2500
+		]],
+		peak: .7,
+		hold: .55
+	},
+	// three low, rising notes that melt into each other, for a quiet room or headphones
+	soft: {
+		notes: [
+			[
+				659,
+				.4,
+				0
+			],
+			[
+				784,
+				.4,
+				.2
+			],
+			[
+				988,
+				.8,
+				.4
+			]
+		],
+		peak: .3,
+		hold: 0
+	}
+};
+const REST_SOUND_IDS = Object.keys(REST_SOUNDS);
+/**
+* The end-of-rest sound a profile plays. `S.restSound` names it; `S.classicChime` is how the
+* choice was stored before there were more than two, and an app from before #306 still writes
+* only that. So `classicChime: true` always means the classic beeps (this app clears it for any
+* other pick, so true can only be an older app's later choice), and a stored `restSound` of
+* 'classic' without it means that older app switched back to the chime.
+*/
+function restSoundOf(S) {
+	if (S?.classicChime === true) return "classic";
+	const k = S?.restSound;
+	return Object.hasOwn(REST_SOUNDS, k) && k !== "classic" ? k : "chime";
+}
+//# sourceMappingSource=vite-generated
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJtYXBwaW5ncyI6IkFBQUEsQ0FBQTs7Ozs7Ozs7QUFJTyxNQUFNLGFBQWE7QUFDMUIsTUFBTSxRQUFRO0NBQUM7RUFBQztFQUFNO0VBQU07Q0FBQztDQUFHO0VBQUM7RUFBSztFQUFNO0NBQUk7Q0FBRztFQUFDO0VBQU07RUFBSztDQUFJO0FBQUM7QUFDcEUsTUFBTSxVQUFVO0NBQUM7RUFBQztFQUFLO0VBQU07Q0FBQztDQUFHO0VBQUM7RUFBSztFQUFNO0NBQUk7Q0FBRztFQUFDO0VBQU07RUFBSztDQUFHO0FBQUM7QUFDN0QsTUFBTSxjQUFjO0NBQ3pCLE9BQU87RUFBRSxPQUFPO0VBQU8sTUFBTTtFQUFZLE1BQU07RUFBSyxRQUFRO0NBQVM7Q0FDckUsU0FBUyxFQUFFLE9BQU8sUUFBUTs7Q0FFMUIsTUFBTTtFQUFFLE9BQU8sQ0FBQztHQUFDO0dBQU07R0FBSztFQUFDLEdBQUc7R0FBQztHQUFNO0dBQUs7RUFBRyxDQUFDO0VBQUcsTUFBTTtFQUFNLE1BQU07RUFBRyxRQUFRO0NBQU87O0NBRXZGLE1BQU07RUFBRSxPQUFPO0dBQUM7SUFBQztJQUFNO0lBQU07R0FBQztHQUFHO0lBQUM7SUFBTTtJQUFNO0dBQUk7R0FBRztJQUFDO0lBQU07SUFBTTtHQUFHO0dBQUc7SUFBQztJQUFNO0lBQU07R0FBSTtFQUFDO0VBQUcsTUFBTTtFQUFLLE1BQU07RUFBSyxRQUFRO0NBQVM7O0NBRXBJLFNBQVM7RUFBRSxPQUFPLENBQUM7R0FBQztHQUFNO0dBQU07R0FBRztFQUFJLEdBQUc7R0FBQztHQUFNO0dBQU07R0FBTTtFQUFJLENBQUM7RUFBRyxNQUFNO0VBQUssTUFBTTtDQUFLOztDQUUzRixNQUFNO0VBQUUsT0FBTztHQUFDO0lBQUM7SUFBSztJQUFLO0dBQUM7R0FBRztJQUFDO0lBQUs7SUFBSztHQUFHO0dBQUc7SUFBQztJQUFLO0lBQUs7R0FBRztFQUFDO0VBQUcsTUFBTTtFQUFLLE1BQU07Q0FBRTtBQUN2RjtBQUNPLE1BQU0saUJBQWlCLE9BQU8sS0FBSyxXQUFXOzs7Ozs7OztBQVM5QyxTQUFTLFlBQVksR0FBRztDQUM3QixJQUFJLEdBQUcsaUJBQWlCLE1BQU0sT0FBTztDQUNyQyxNQUFNLElBQUksR0FBRztDQUNiLE9BQU8sT0FBTyxPQUFPLGFBQWEsQ0FBQyxLQUFLLE1BQU0sWUFBWSxJQUFJO0FBQ2hFIiwibmFtZXMiOltdLCJpZ25vcmVMaXN0IjpbXSwic291cmNlcyI6WyJyZXN0LXNvdW5kcy5qcyJdLCJzb3VyY2VzQ29udGVudCI6WyIvLyBUaGUgZW5kLW9mLXJlc3Qgc291bmRzIChTZXR0aW5ncyDihpIgU291bmQsICMzMDYpIGFzIGRhdGE6IHdoYXQgbGliL2FwcC9zb3VuZC5qcyBjaGltZSgpIHBsYXlzXHJcbi8vIHRocm91Z2ggV2ViIEF1ZGlvLCBhbmQgd2hhdCBhbmRyb2lkLy4uLi9SZXN0VG9uZS5qYXZhIHJlbmRlcnMsIG51bWJlciBmb3IgbnVtYmVyLCBmb3IgYSBsb2NrZWRcclxuLy8gcGhvbmUuIEtlcHQgYXBhcnQgZnJvbSBsaWIvYXBwL3NvdW5kLmpzIHNvIHRoZSBzdG9yZSwgU2V0dGluZ3MgYW5kIHRoZSBuYXRpdmUgYWxhcm0gKGxpYi93b3Jrb3V0L3Jlc3QtYWxlcnQuanMpXHJcbi8vIGNhbiByZWFkIHRoZSBjaG9pY2Ugd2l0aG91dCB0aGUgYXVkaW8gY29kZS4gU2VlIGxpYi9hcHAvc291bmQuanMgY2hpbWUoKSBmb3IgaG93IGEgc291bmQgaXMgcGxheWVkLlxyXG5leHBvcnQgY29uc3QgQ0hJTUVfUEVBSyA9IDAuOVxyXG5jb25zdCBDSElNRSA9IFtbMTMxOSwgMC4xNiwgMF0sIFs5ODgsIDAuMTYsIDAuMjJdLCBbMTMxOSwgMC41LCAwLjQ0XV1cclxuY29uc3QgQ0xBU1NJQyA9IFtbODgwLCAwLjE1LCAwXSwgWzg4MCwgMC4xNSwgMC4yNV0sIFsxMzIwLCAwLjQsIDAuNV1dXHJcbmV4cG9ydCBjb25zdCBSRVNUX1NPVU5EUyA9IHtcclxuICBjaGltZTogeyBub3RlczogQ0hJTUUsIHBlYWs6IENISU1FX1BFQUssIGhvbGQ6IDAuNiwgdGltYnJlOiAnYnJpZ2h0JyB9LFxyXG4gIGNsYXNzaWM6IHsgbm90ZXM6IENMQVNTSUMgfSxcclxuICAvLyBkaW5nLWRvbmc6IHR3byBzdHJpa2VzIGEgbWFqb3IgdGhpcmQgYXBhcnQsIGxlZnQgdG8gcmluZyBvdXRcclxuICBiZWxsOiB7IG5vdGVzOiBbWzEzMTksIDAuOSwgMF0sIFsxMDQ3LCAxLjMsIDAuNF1dLCBwZWFrOiAwLjU1LCBob2xkOiAwLCB0aW1icmU6ICdiZWxsJyB9LFxyXG4gIC8vIGEgc3BvcnRzIHdhdGNoOiB0d28gcGFpcnMgb2Ygc2hvcnQsIHNxdWFyZS1jdXQgYmVlcHNcclxuICBiZWVwOiB7IG5vdGVzOiBbWzE3NjAsIDAuMDgsIDBdLCBbMTc2MCwgMC4wOCwgMC4xM10sIFsxNzYwLCAwLjA4LCAwLjRdLCBbMTc2MCwgMC4wOCwgMC41M11dLCBwZWFrOiAwLjgsIGhvbGQ6IDAuOCwgdGltYnJlOiAnYnJpZ2h0JyB9LFxyXG4gIC8vIGEgY29hY2gncyBcIndoZWV0LXdoZWVldFwiLCB1cCBib3RoIHRpbWVzXHJcbiAgd2hpc3RsZTogeyBub3RlczogW1sxMzAwLCAwLjE2LCAwLCAyMTAwXSwgWzE1MDAsIDAuNDIsIDAuMjIsIDI1MDBdXSwgcGVhazogMC43LCBob2xkOiAwLjU1IH0sXHJcbiAgLy8gdGhyZWUgbG93LCByaXNpbmcgbm90ZXMgdGhhdCBtZWx0IGludG8gZWFjaCBvdGhlciwgZm9yIGEgcXVpZXQgcm9vbSBvciBoZWFkcGhvbmVzXHJcbiAgc29mdDogeyBub3RlczogW1s2NTksIDAuNCwgMF0sIFs3ODQsIDAuNCwgMC4yXSwgWzk4OCwgMC44LCAwLjRdXSwgcGVhazogMC4zLCBob2xkOiAwIH0sXHJcbn1cclxuZXhwb3J0IGNvbnN0IFJFU1RfU09VTkRfSURTID0gT2JqZWN0LmtleXMoUkVTVF9TT1VORFMpXHJcblxyXG4vKipcclxuICogVGhlIGVuZC1vZi1yZXN0IHNvdW5kIGEgcHJvZmlsZSBwbGF5cy4gYFMucmVzdFNvdW5kYCBuYW1lcyBpdDsgYFMuY2xhc3NpY0NoaW1lYCBpcyBob3cgdGhlXHJcbiAqIGNob2ljZSB3YXMgc3RvcmVkIGJlZm9yZSB0aGVyZSB3ZXJlIG1vcmUgdGhhbiB0d28sIGFuZCBhbiBhcHAgZnJvbSBiZWZvcmUgIzMwNiBzdGlsbCB3cml0ZXNcclxuICogb25seSB0aGF0LiBTbyBgY2xhc3NpY0NoaW1lOiB0cnVlYCBhbHdheXMgbWVhbnMgdGhlIGNsYXNzaWMgYmVlcHMgKHRoaXMgYXBwIGNsZWFycyBpdCBmb3IgYW55XHJcbiAqIG90aGVyIHBpY2ssIHNvIHRydWUgY2FuIG9ubHkgYmUgYW4gb2xkZXIgYXBwJ3MgbGF0ZXIgY2hvaWNlKSwgYW5kIGEgc3RvcmVkIGByZXN0U291bmRgIG9mXHJcbiAqICdjbGFzc2ljJyB3aXRob3V0IGl0IG1lYW5zIHRoYXQgb2xkZXIgYXBwIHN3aXRjaGVkIGJhY2sgdG8gdGhlIGNoaW1lLlxyXG4gKi9cclxuZXhwb3J0IGZ1bmN0aW9uIHJlc3RTb3VuZE9mKFMpIHtcclxuICBpZiAoUz8uY2xhc3NpY0NoaW1lID09PSB0cnVlKSByZXR1cm4gJ2NsYXNzaWMnXHJcbiAgY29uc3QgayA9IFM/LnJlc3RTb3VuZFxyXG4gIHJldHVybiBPYmplY3QuaGFzT3duKFJFU1RfU09VTkRTLCBrKSAmJiBrICE9PSAnY2xhc3NpYycgPyBrIDogJ2NoaW1lJ1xyXG59XHJcblxyXG4iXSwiZmlsZSI6Ii9zcmMvZG9tYWlucy93b3Jrb3V0L2xpYi9yZXN0LXNvdW5kcy5qcyJ9
+
+//# vitestCache=W3siZmlsZSI6IjEiLCJpZCI6IjEiLCJ1cmwiOiIyIiwiaW1wb3J0ZWRVcmxzIjoiMyIsIm1hcHBpbmdzIjpmYWxzZX0sIkQ6L2NvZGUvbmV3LXNwb3J0IDIvZnJvbnRlbmQvc3JjL2RvbWFpbnMvd29ya291dC9saWIvcmVzdC1zb3VuZHMuanMiLCIvc3JjL2RvbWFpbnMvd29ya291dC9saWIvcmVzdC1zb3VuZHMuanMiLFtdXQ==

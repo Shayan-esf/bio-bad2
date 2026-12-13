@@ -1,0 +1,52 @@
+__vite_ssr_exportName__("default", () => { try { return LightSessionBanner } catch {} });
+const __vite_ssr_import_0__ = await __vite_ssr_import__("/src/shared/lib/i18n/i18n.js", {"importedNames":["t"]});
+const __vite_ssr_import_1__ = await __vite_ssr_import__("/src/shared/ui/Icon.jsx", {"importedNames":["default"]});
+const __vite_ssr_import_2__ = await __vite_ssr_import__("/src/domains/workout/components/workout-overview.css");
+const __vite_ssr_import_3__ = await __vite_ssr_import__("/node_modules/react/jsx-dev-runtime.js", {"importedNames":["jsxDEV"]});
+
+
+
+var _jsxFileName = "D:/code/new-sport 2/frontend/src/domains/workout/components/LightSessionBanner.jsx";
+
+function LightSessionBanner({ onTurnOff }) {
+	return /* @__PURE__ */ (0,__vite_ssr_import_3__.jsxDEV)("div", {
+		className: "workout-light-session workout-light-session-active",
+		children: [
+			/* @__PURE__ */ (0,__vite_ssr_import_3__.jsxDEV)((0,__vite_ssr_import_1__.default), { name: "chartLineSlash" }, void 0, false, {
+				fileName: _jsxFileName,
+				lineNumber: 7,
+				columnNumber: 5
+			}, this),
+			/* @__PURE__ */ (0,__vite_ssr_import_3__.jsxDEV)("div", { children: [/* @__PURE__ */ (0,__vite_ssr_import_3__.jsxDEV)("strong", { children: (0,__vite_ssr_import_0__.t)("Light session") }, void 0, false, {
+				fileName: _jsxFileName,
+				lineNumber: 9,
+				columnNumber: 7
+			}, this), /* @__PURE__ */ (0,__vite_ssr_import_3__.jsxDEV)("small", { children: (0,__vite_ssr_import_0__.t)("Excluded from progression") }, void 0, false, {
+				fileName: _jsxFileName,
+				lineNumber: 10,
+				columnNumber: 7
+			}, this)] }, void 0, true, {
+				fileName: _jsxFileName,
+				lineNumber: 8,
+				columnNumber: 5
+			}, this),
+			onTurnOff && /* @__PURE__ */ (0,__vite_ssr_import_3__.jsxDEV)("button", {
+				type: "button",
+				onClick: onTurnOff,
+				children: (0,__vite_ssr_import_0__.t)("Turn off")
+			}, void 0, false, {
+				fileName: _jsxFileName,
+				lineNumber: 12,
+				columnNumber: 19
+			}, this)
+		]
+	}, void 0, true, {
+		fileName: _jsxFileName,
+		lineNumber: 6,
+		columnNumber: 10
+	}, this);
+}
+//# sourceMappingSource=vite-generated
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJtYXBwaW5ncyI6IkFBQUEsQ0FBQTtBQUFBO0FBQ0E7QUFDQTs7Ozs7OztBQUVlLFNBQVMsbUJBQW1CLEVBQUUsYUFBYTtDQUN4RCxPQUFPLGlEQUFDLE9BQUQ7RUFBSyxXQUFVO1lBQWY7R0FDTCxvREFBQyxnQ0FBRCxFQUFNLE1BQUssaUJBQWtCOzs7OztHQUM3QixpREFBQyxPQUFELGFBQ0UsaURBQUMsVUFBRCxZQUFTLDRCQUFFLGVBQWUsRUFBVTs7OzthQUNwQyxpREFBQyxTQUFELFlBQVEsNEJBQUUsMkJBQTJCLEVBQVM7Ozs7V0FDM0M7Ozs7O0dBQ0osYUFBYSxpREFBQyxVQUFEO0lBQVEsTUFBSztJQUFTLFNBQVM7Y0FBWSw0QkFBRSxVQUFVO0dBQVU7Ozs7O0VBQzVFOzs7Ozs7QUFDUCIsIm5hbWVzIjpbXSwiaWdub3JlTGlzdCI6W10sInNvdXJjZXMiOlsiTGlnaHRTZXNzaW9uQmFubmVyLmpzeCJdLCJzb3VyY2VzQ29udGVudCI6WyJpbXBvcnQgeyB0IH0gZnJvbSAnQHNoYXJlZC9saWIvaTE4bi9pMThuLmpzJ1xyXG5pbXBvcnQgSWNvbiBmcm9tICdAc2hhcmVkL3VpL0ljb24uanN4J1xyXG5pbXBvcnQgJy4vd29ya291dC1vdmVydmlldy5jc3MnXHJcblxyXG5leHBvcnQgZGVmYXVsdCBmdW5jdGlvbiBMaWdodFNlc3Npb25CYW5uZXIoeyBvblR1cm5PZmYgfSkge1xyXG4gIHJldHVybiA8ZGl2IGNsYXNzTmFtZT1cIndvcmtvdXQtbGlnaHQtc2Vzc2lvbiB3b3Jrb3V0LWxpZ2h0LXNlc3Npb24tYWN0aXZlXCI+XHJcbiAgICA8SWNvbiBuYW1lPVwiY2hhcnRMaW5lU2xhc2hcIiAvPlxyXG4gICAgPGRpdj5cclxuICAgICAgPHN0cm9uZz57dCgnTGlnaHQgc2Vzc2lvbicpfTwvc3Ryb25nPlxyXG4gICAgICA8c21hbGw+e3QoJ0V4Y2x1ZGVkIGZyb20gcHJvZ3Jlc3Npb24nKX08L3NtYWxsPlxyXG4gICAgPC9kaXY+XHJcbiAgICB7b25UdXJuT2ZmICYmIDxidXR0b24gdHlwZT1cImJ1dHRvblwiIG9uQ2xpY2s9e29uVHVybk9mZn0+e3QoJ1R1cm4gb2ZmJyl9PC9idXR0b24+fVxyXG4gIDwvZGl2PlxyXG59XHJcbiJdLCJmaWxlIjoiL3NyYy9kb21haW5zL3dvcmtvdXQvY29tcG9uZW50cy9MaWdodFNlc3Npb25CYW5uZXIuanN4In0=
+
+//# vitestCache=W3siZmlsZSI6IjEiLCJpZCI6IjEiLCJ1cmwiOiIyIiwiaW1wb3J0ZWRVcmxzIjoiMyIsIm1hcHBpbmdzIjpmYWxzZX0sIkQ6L2NvZGUvbmV3LXNwb3J0IDIvZnJvbnRlbmQvc3JjL2RvbWFpbnMvd29ya291dC9jb21wb25lbnRzL0xpZ2h0U2Vzc2lvbkJhbm5lci5qc3giLCIvc3JjL2RvbWFpbnMvd29ya291dC9jb21wb25lbnRzL0xpZ2h0U2Vzc2lvbkJhbm5lci5qc3giLFtdXQ==

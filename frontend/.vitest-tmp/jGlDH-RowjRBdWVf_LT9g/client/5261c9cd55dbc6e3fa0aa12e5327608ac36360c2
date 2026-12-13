@@ -1,0 +1,52 @@
+__vite_ssr_exportName__("default", () => { try { return ExerciseDifficulty } catch {} });
+const __vite_ssr_import_0__ = await __vite_ssr_import__("/src/shared/ui/ExerciseDifficulty.css");
+const __vite_ssr_import_1__ = await __vite_ssr_import__("/node_modules/react/jsx-dev-runtime.js", {"importedNames":["jsxDEV"]});
+
+var _jsxFileName = "D:/code/new-sport 2/frontend/src/shared/ui/ExerciseDifficulty.jsx";
+
+const LEVELS = {
+	light: [1, "سبک"],
+	easy: [1, "سبک"],
+	beginner: [1, "سبک"],
+	medium: [2, "متوسط"],
+	moderate: [2, "متوسط"],
+	intermediate: [2, "متوسط"],
+	hard: [3, "سخت"],
+	advanced: [3, "سخت"]
+};
+function ExerciseDifficulty({ level }) {
+	const [count, label] = LEVELS[String(level || "").toLowerCase()] || [0, "نامشخص"];
+	return /* @__PURE__ */ (0,__vite_ssr_import_1__.jsxDEV)("span", {
+		className: `exercise-difficulty exercise-difficulty--${count}`,
+		"aria-label": `سختی حرکت: ${label}`,
+		children: [/* @__PURE__ */ (0,__vite_ssr_import_1__.jsxDEV)("span", {
+			className: "exercise-difficulty-bars",
+			"aria-hidden": "true",
+			children: [
+				1,
+				2,
+				3
+			].map((bar) => /* @__PURE__ */ (0,__vite_ssr_import_1__.jsxDEV)("span", { className: bar <= count ? "is-active" : "" }, bar, false, {
+				fileName: _jsxFileName,
+				lineNumber: 14,
+				columnNumber: 31
+			}, this))
+		}, void 0, false, {
+			fileName: _jsxFileName,
+			lineNumber: 13,
+			columnNumber: 7
+		}, this), /* @__PURE__ */ (0,__vite_ssr_import_1__.jsxDEV)("span", { children: label }, void 0, false, {
+			fileName: _jsxFileName,
+			lineNumber: 16,
+			columnNumber: 7
+		}, this)]
+	}, void 0, true, {
+		fileName: _jsxFileName,
+		lineNumber: 12,
+		columnNumber: 5
+	}, this);
+}
+//# sourceMappingSource=vite-generated
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJtYXBwaW5ncyI6IkFBQUEsQ0FBQTtBQUFBOzs7OztBQUVBLE1BQU0sU0FBUztDQUNiLE9BQU8sQ0FBQyxHQUFHLEtBQUs7Q0FBRyxNQUFNLENBQUMsR0FBRyxLQUFLO0NBQUcsVUFBVSxDQUFDLEdBQUcsS0FBSztDQUN4RCxRQUFRLENBQUMsR0FBRyxPQUFPO0NBQUcsVUFBVSxDQUFDLEdBQUcsT0FBTztDQUFHLGNBQWMsQ0FBQyxHQUFHLE9BQU87Q0FDdkUsTUFBTSxDQUFDLEdBQUcsS0FBSztDQUFHLFVBQVUsQ0FBQyxHQUFHLEtBQUs7QUFDdkM7QUFFZSxTQUFTLG1CQUFtQixFQUFFLFNBQVM7Q0FDcEQsTUFBTSxDQUFDLE9BQU8sU0FBUyxPQUFPLE9BQU8sU0FBUyxFQUFFLENBQUMsQ0FBQyxZQUFZLE1BQU0sQ0FBQyxHQUFHLFFBQVE7Q0FDaEYsT0FDRSxpREFBQyxRQUFEO0VBQU0sV0FBVyw0Q0FBNEM7RUFBUyxjQUFZLGNBQWM7WUFBaEcsQ0FDRSxpREFBQyxRQUFEO0dBQU0sV0FBVTtHQUEyQixlQUFZO2FBQ3BEO0lBQUM7SUFBRztJQUFHO0dBQUMsQ0FBQyxDQUFDLEtBQUksUUFBTyxpREFBQyxRQUFELEVBQWdCLFdBQVcsT0FBTyxRQUFRLGNBQWMsR0FBSyxHQUFsRDs7OztVQUFrRCxDQUFDO0VBQ2hGOzs7O1lBQ04saURBQUMsUUFBRCxZQUFPLE1BQVk7Ozs7VUFDZjs7Ozs7O0FBRVYiLCJuYW1lcyI6W10sImlnbm9yZUxpc3QiOltdLCJzb3VyY2VzIjpbIkV4ZXJjaXNlRGlmZmljdWx0eS5qc3giXSwic291cmNlc0NvbnRlbnQiOlsiaW1wb3J0ICcuL0V4ZXJjaXNlRGlmZmljdWx0eS5jc3MnXHJcblxyXG5jb25zdCBMRVZFTFMgPSB7XHJcbiAgbGlnaHQ6IFsxLCAn2LPYqNqpJ10sIGVhc3k6IFsxLCAn2LPYqNqpJ10sIGJlZ2lubmVyOiBbMSwgJ9iz2KjaqSddLFxyXG4gIG1lZGl1bTogWzIsICfZhdiq2YjYs9i3J10sIG1vZGVyYXRlOiBbMiwgJ9mF2KrZiNiz2LcnXSwgaW50ZXJtZWRpYXRlOiBbMiwgJ9mF2KrZiNiz2LcnXSxcclxuICBoYXJkOiBbMywgJ9iz2K7YqiddLCBhZHZhbmNlZDogWzMsICfYs9iu2KonXSxcclxufVxyXG5cclxuZXhwb3J0IGRlZmF1bHQgZnVuY3Rpb24gRXhlcmNpc2VEaWZmaWN1bHR5KHsgbGV2ZWwgfSkge1xyXG4gIGNvbnN0IFtjb3VudCwgbGFiZWxdID0gTEVWRUxTW1N0cmluZyhsZXZlbCB8fCAnJykudG9Mb3dlckNhc2UoKV0gfHwgWzAsICfZhtin2YXYtNiu2LUnXVxyXG4gIHJldHVybiAoXHJcbiAgICA8c3BhbiBjbGFzc05hbWU9e2BleGVyY2lzZS1kaWZmaWN1bHR5IGV4ZXJjaXNlLWRpZmZpY3VsdHktLSR7Y291bnR9YH0gYXJpYS1sYWJlbD17YNiz2K7YqtuMINit2LHaqdiqOiAke2xhYmVsfWB9PlxyXG4gICAgICA8c3BhbiBjbGFzc05hbWU9XCJleGVyY2lzZS1kaWZmaWN1bHR5LWJhcnNcIiBhcmlhLWhpZGRlbj1cInRydWVcIj5cclxuICAgICAgICB7WzEsIDIsIDNdLm1hcChiYXIgPT4gPHNwYW4ga2V5PXtiYXJ9IGNsYXNzTmFtZT17YmFyIDw9IGNvdW50ID8gJ2lzLWFjdGl2ZScgOiAnJ30gLz4pfVxyXG4gICAgICA8L3NwYW4+XHJcbiAgICAgIDxzcGFuPntsYWJlbH08L3NwYW4+XHJcbiAgICA8L3NwYW4+XHJcbiAgKVxyXG59XHJcbiJdLCJmaWxlIjoiL3NyYy9zaGFyZWQvdWkvRXhlcmNpc2VEaWZmaWN1bHR5LmpzeCJ9
+
+//# vitestCache=W3siZmlsZSI6IjEiLCJpZCI6IjEiLCJ1cmwiOiIyIiwiaW1wb3J0ZWRVcmxzIjoiMyIsIm1hcHBpbmdzIjpmYWxzZX0sIkQ6L2NvZGUvbmV3LXNwb3J0IDIvZnJvbnRlbmQvc3JjL3NoYXJlZC91aS9FeGVyY2lzZURpZmZpY3VsdHkuanN4IiwiL3NyYy9zaGFyZWQvdWkvRXhlcmNpc2VEaWZmaWN1bHR5LmpzeCIsW11d

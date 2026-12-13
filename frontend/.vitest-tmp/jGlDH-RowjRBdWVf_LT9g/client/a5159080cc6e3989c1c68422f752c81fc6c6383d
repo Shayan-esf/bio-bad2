@@ -1,0 +1,151 @@
+__vite_ssr_exportName__("default", () => { try { return TodayWeekStripHeader } catch {} });
+const __vite_ssr_import_0__ = await __vite_ssr_import__("/src/shared/lib/i18n/i18n.js", {"importedNames":["t"]});
+const __vite_ssr_import_1__ = await __vite_ssr_import__("/src/app/sheets.jsx", {"importedNames":["calendarSheet"]});
+const __vite_ssr_import_2__ = await __vite_ssr_import__("/src/shared/ui/Icon.jsx", {"importedNames":["default"]});
+const __vite_ssr_import_3__ = await __vite_ssr_import__("/src/shared/ui/CardIcon.jsx", {"importedNames":["default"]});
+const __vite_ssr_import_4__ = await __vite_ssr_import__("/node_modules/react/jsx-dev-runtime.js", {"importedNames":["jsxDEV"]});
+
+
+
+
+var _jsxFileName = "D:/code/new-sport 2/frontend/src/domains/today/features/week-strip/TodayWeekStripHeader.jsx";
+
+const navigationButton = "grid h-11 w-8 shrink-0 cursor-pointer place-items-center rounded-xl text-[var(--label-2)] transition-colors hover:bg-blue-500/10 hover:text-[var(--label)] focus-visible:outline-2 focus-visible:outline-blue-500 sm:w-10";
+// Title, week label and the week/calendar navigation of the today week strip.
+function TodayWeekStripHeader({ isFa, wkLabel, weekOffset, setWeekOffset, today }) {
+	const currentWeekLabel = isFa ? "بازگشت به این هفته" : (0,__vite_ssr_import_0__.t)("This week");
+	return /* @__PURE__ */ (0,__vite_ssr_import_4__.jsxDEV)("div", {
+		className: "mb-3.5 flex items-center justify-between gap-2",
+		children: [/* @__PURE__ */ (0,__vite_ssr_import_4__.jsxDEV)("div", {
+			className: "flex min-w-0 items-center gap-1.5 sm:gap-2",
+			children: [/* @__PURE__ */ (0,__vite_ssr_import_4__.jsxDEV)((0,__vite_ssr_import_3__.default), {
+				name: "calendar",
+				tone: "blue",
+				size: "sm",
+				"aria-hidden": "true"
+			}, void 0, false, {
+				fileName: _jsxFileName,
+				lineNumber: 15,
+				columnNumber: 9
+			}, this), /* @__PURE__ */ (0,__vite_ssr_import_4__.jsxDEV)("div", {
+				className: "min-w-0",
+				children: [/* @__PURE__ */ (0,__vite_ssr_import_4__.jsxDEV)("h3", {
+					className: "m-0 text-xs font-black text-[var(--label)] sm:text-sm",
+					children: isFa ? "برنامه و تقویم هفتگی" : (0,__vite_ssr_import_0__.t)("Weekly Plan")
+				}, void 0, false, {
+					fileName: _jsxFileName,
+					lineNumber: 17,
+					columnNumber: 11
+				}, this), /* @__PURE__ */ (0,__vite_ssr_import_4__.jsxDEV)("p", {
+					"aria-live": "polite",
+					className: "mt-0.5 text-xs font-semibold text-[var(--label-2)]",
+					children: wkLabel
+				}, void 0, false, {
+					fileName: _jsxFileName,
+					lineNumber: 20,
+					columnNumber: 11
+				}, this)]
+			}, void 0, true, {
+				fileName: _jsxFileName,
+				lineNumber: 16,
+				columnNumber: 9
+			}, this)]
+		}, void 0, true, {
+			fileName: _jsxFileName,
+			lineNumber: 14,
+			columnNumber: 7
+		}, this), /* @__PURE__ */ (0,__vite_ssr_import_4__.jsxDEV)("div", {
+			className: "flex shrink-0 items-center rounded-2xl bg-blue-500/[0.07] px-0.5",
+			children: [
+				weekOffset !== 0 && /* @__PURE__ */ (0,__vite_ssr_import_4__.jsxDEV)("button", {
+					type: "button",
+					className: navigationButton,
+					onClick: () => setWeekOffset(0),
+					title: currentWeekLabel,
+					"aria-label": currentWeekLabel,
+					children: /* @__PURE__ */ (0,__vite_ssr_import_4__.jsxDEV)((0,__vite_ssr_import_2__.default), {
+						name: "reset",
+						style: { fontSize: 14 }
+					}, void 0, false, {
+						fileName: _jsxFileName,
+						lineNumber: 34,
+						columnNumber: 13
+					}, this)
+				}, void 0, false, {
+					fileName: _jsxFileName,
+					lineNumber: 27,
+					columnNumber: 11
+				}, this),
+				/* @__PURE__ */ (0,__vite_ssr_import_4__.jsxDEV)("button", {
+					type: "button",
+					className: navigationButton,
+					onClick: () => setWeekOffset((w) => w - 1),
+					title: (0,__vite_ssr_import_0__.t)("Previous week"),
+					"aria-label": (0,__vite_ssr_import_0__.t)("Previous week"),
+					children: /* @__PURE__ */ (0,__vite_ssr_import_4__.jsxDEV)((0,__vite_ssr_import_2__.default), {
+						name: isFa ? "chevronRight" : "chevronLeft",
+						style: { fontSize: 13 }
+					}, void 0, false, {
+						fileName: _jsxFileName,
+						lineNumber: 46,
+						columnNumber: 11
+					}, this)
+				}, void 0, false, {
+					fileName: _jsxFileName,
+					lineNumber: 39,
+					columnNumber: 9
+				}, this),
+				/* @__PURE__ */ (0,__vite_ssr_import_4__.jsxDEV)("button", {
+					type: "button",
+					className: navigationButton,
+					onClick: () => setWeekOffset((w) => w + 1),
+					title: (0,__vite_ssr_import_0__.t)("Next week"),
+					"aria-label": (0,__vite_ssr_import_0__.t)("Next week"),
+					children: /* @__PURE__ */ (0,__vite_ssr_import_4__.jsxDEV)((0,__vite_ssr_import_2__.default), {
+						name: isFa ? "chevronLeft" : "chevronRight",
+						style: { fontSize: 13 }
+					}, void 0, false, {
+						fileName: _jsxFileName,
+						lineNumber: 57,
+						columnNumber: 11
+					}, this)
+				}, void 0, false, {
+					fileName: _jsxFileName,
+					lineNumber: 50,
+					columnNumber: 9
+				}, this),
+				/* @__PURE__ */ (0,__vite_ssr_import_4__.jsxDEV)("button", {
+					type: "button",
+					className: navigationButton,
+					onClick: () => (0,__vite_ssr_import_1__.calendarSheet)(today),
+					title: (0,__vite_ssr_import_0__.t)("Calendar"),
+					"aria-label": (0,__vite_ssr_import_0__.t)("Calendar"),
+					children: /* @__PURE__ */ (0,__vite_ssr_import_4__.jsxDEV)((0,__vite_ssr_import_2__.default), {
+						name: "calendar",
+						style: { fontSize: 13 }
+					}, void 0, false, {
+						fileName: _jsxFileName,
+						lineNumber: 68,
+						columnNumber: 11
+					}, this)
+				}, void 0, false, {
+					fileName: _jsxFileName,
+					lineNumber: 61,
+					columnNumber: 9
+				}, this)
+			]
+		}, void 0, true, {
+			fileName: _jsxFileName,
+			lineNumber: 24,
+			columnNumber: 7
+		}, this)]
+	}, void 0, true, {
+		fileName: _jsxFileName,
+		lineNumber: 13,
+		columnNumber: 5
+	}, this);
+}
+//# sourceMappingSource=vite-generated
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJtYXBwaW5ncyI6IkFBQUEsQ0FBQTtBQUFBO0FBQ0E7QUFDQTtBQUNBOzs7Ozs7OztBQUVBLE1BQU0sbUJBQW1COztBQUdWLFNBQVMscUJBQXFCLEVBQUUsTUFBTSxTQUFTLFlBQVksZUFBZSxTQUFTO0NBQ2hHLE1BQU0sbUJBQW1CLE9BQU8sdUJBQXVCLDRCQUFFLFdBQVc7Q0FFcEUsT0FDRSxpREFBQyxPQUFEO0VBQUssV0FBVTtZQUFmLENBQ0UsaURBQUMsT0FBRDtHQUFLLFdBQVU7YUFBZixDQUNFLG9EQUFDLGdDQUFEO0lBQVUsTUFBSztJQUFXLE1BQUs7SUFBTyxNQUFLO0lBQUssZUFBWTtHQUFROzs7O2FBQ3BFLGlEQUFDLE9BQUQ7SUFBSyxXQUFVO2NBQWYsQ0FDRSxpREFBQyxNQUFEO0tBQUksV0FBVTtlQUNYLE9BQU8seUJBQXlCLDRCQUFFLGFBQWE7SUFDOUM7Ozs7Y0FDSixpREFBQyxLQUFEO0tBQUcsYUFBVTtLQUFTLFdBQVU7ZUFBc0Q7SUFBVzs7OztZQUM5Rjs7Ozs7V0FDRjs7Ozs7WUFFTCxpREFBQyxPQUFEO0dBQUssV0FBVTthQUFmO0lBRUcsZUFBZSxLQUNkLGlEQUFDLFVBQUQ7S0FDRSxNQUFLO0tBQ0wsV0FBVztLQUNYLGVBQWUsY0FBYyxDQUFDO0tBQzlCLE9BQU87S0FDUCxjQUFZO2VBRVosb0RBQUMsZ0NBQUQ7TUFBTSxNQUFLO01BQVEsT0FBTyxFQUFFLFVBQVUsR0FBRztLQUFJOzs7OztJQUN2Qzs7Ozs7SUFJVixpREFBQyxVQUFEO0tBQ0UsTUFBSztLQUNMLFdBQVc7S0FDWCxlQUFlLGVBQWMsTUFBSyxJQUFJLENBQUM7S0FDdkMsT0FBTyw0QkFBRSxlQUFlO0tBQ3hCLGNBQVksNEJBQUUsZUFBZTtlQUU3QixvREFBQyxnQ0FBRDtNQUFNLE1BQU0sT0FBTyxpQkFBaUI7TUFBZSxPQUFPLEVBQUUsVUFBVSxHQUFHO0tBQUk7Ozs7O0lBQ3ZFOzs7OztJQUdSLGlEQUFDLFVBQUQ7S0FDRSxNQUFLO0tBQ0wsV0FBVztLQUNYLGVBQWUsZUFBYyxNQUFLLElBQUksQ0FBQztLQUN2QyxPQUFPLDRCQUFFLFdBQVc7S0FDcEIsY0FBWSw0QkFBRSxXQUFXO2VBRXpCLG9EQUFDLGdDQUFEO01BQU0sTUFBTSxPQUFPLGdCQUFnQjtNQUFnQixPQUFPLEVBQUUsVUFBVSxHQUFHO0tBQUk7Ozs7O0lBQ3ZFOzs7OztJQUdSLGlEQUFDLFVBQUQ7S0FDRSxNQUFLO0tBQ0wsV0FBVztLQUNYLGVBQWUsd0NBQWMsS0FBSztLQUNsQyxPQUFPLDRCQUFFLFVBQVU7S0FDbkIsY0FBWSw0QkFBRSxVQUFVO2VBRXhCLG9EQUFDLGdDQUFEO01BQU0sTUFBSztNQUFXLE9BQU8sRUFBRSxVQUFVLEdBQUc7S0FBSTs7Ozs7SUFDMUM7Ozs7O0dBQ0w7Ozs7O1VBQ0Y7Ozs7OztBQUVUIiwibmFtZXMiOltdLCJpZ25vcmVMaXN0IjpbXSwic291cmNlcyI6WyJUb2RheVdlZWtTdHJpcEhlYWRlci5qc3giXSwic291cmNlc0NvbnRlbnQiOlsiaW1wb3J0IHsgdCB9IGZyb20gJ0BzaGFyZWQvbGliL2kxOG4vaTE4bi5qcydcbmltcG9ydCB7IGNhbGVuZGFyU2hlZXQgfSBmcm9tICdAYXBwL3NoZWV0cy5qc3gnXG5pbXBvcnQgSWNvbiBmcm9tICdAc2hhcmVkL3VpL0ljb24uanN4J1xuaW1wb3J0IENhcmRJY29uIGZyb20gJ0BzaGFyZWQvdWkvQ2FyZEljb24uanN4J1xuXG5jb25zdCBuYXZpZ2F0aW9uQnV0dG9uID0gJ2dyaWQgaC0xMSB3LTggc2hyaW5rLTAgY3Vyc29yLXBvaW50ZXIgcGxhY2UtaXRlbXMtY2VudGVyIHJvdW5kZWQteGwgdGV4dC1bdmFyKC0tbGFiZWwtMildIHRyYW5zaXRpb24tY29sb3JzIGhvdmVyOmJnLWJsdWUtNTAwLzEwIGhvdmVyOnRleHQtW3ZhcigtLWxhYmVsKV0gZm9jdXMtdmlzaWJsZTpvdXRsaW5lLTIgZm9jdXMtdmlzaWJsZTpvdXRsaW5lLWJsdWUtNTAwIHNtOnctMTAnXG5cbi8vIFRpdGxlLCB3ZWVrIGxhYmVsIGFuZCB0aGUgd2Vlay9jYWxlbmRhciBuYXZpZ2F0aW9uIG9mIHRoZSB0b2RheSB3ZWVrIHN0cmlwLlxuZXhwb3J0IGRlZmF1bHQgZnVuY3Rpb24gVG9kYXlXZWVrU3RyaXBIZWFkZXIoeyBpc0ZhLCB3a0xhYmVsLCB3ZWVrT2Zmc2V0LCBzZXRXZWVrT2Zmc2V0LCB0b2RheSB9KSB7XG4gIGNvbnN0IGN1cnJlbnRXZWVrTGFiZWwgPSBpc0ZhID8gJ9io2KfYstqv2LTYqiDYqNmHINin24zZhiDZh9mB2KrZhycgOiB0KCdUaGlzIHdlZWsnKVxuXG4gIHJldHVybiAoXG4gICAgPGRpdiBjbGFzc05hbWU9XCJtYi0zLjUgZmxleCBpdGVtcy1jZW50ZXIganVzdGlmeS1iZXR3ZWVuIGdhcC0yXCI+XG4gICAgICA8ZGl2IGNsYXNzTmFtZT1cImZsZXggbWluLXctMCBpdGVtcy1jZW50ZXIgZ2FwLTEuNSBzbTpnYXAtMlwiPlxuICAgICAgICA8Q2FyZEljb24gbmFtZT1cImNhbGVuZGFyXCIgdG9uZT1cImJsdWVcIiBzaXplPVwic21cIiBhcmlhLWhpZGRlbj1cInRydWVcIiAvPlxuICAgICAgICA8ZGl2IGNsYXNzTmFtZT1cIm1pbi13LTBcIj5cbiAgICAgICAgICA8aDMgY2xhc3NOYW1lPVwibS0wIHRleHQteHMgZm9udC1ibGFjayB0ZXh0LVt2YXIoLS1sYWJlbCldIHNtOnRleHQtc21cIj5cbiAgICAgICAgICAgIHtpc0ZhID8gJ9io2LHZhtin2YXZhyDZiCDYqtmC2YjbjNmFINmH2YHYqtqv24wnIDogdCgnV2Vla2x5IFBsYW4nKX1cbiAgICAgICAgICA8L2gzPlxuICAgICAgICAgIDxwIGFyaWEtbGl2ZT1cInBvbGl0ZVwiIGNsYXNzTmFtZT1cIm10LTAuNSB0ZXh0LXhzIGZvbnQtc2VtaWJvbGQgdGV4dC1bdmFyKC0tbGFiZWwtMildXCI+e3drTGFiZWx9PC9wPlxuICAgICAgICA8L2Rpdj5cbiAgICAgIDwvZGl2PlxuXG4gICAgICA8ZGl2IGNsYXNzTmFtZT1cImZsZXggc2hyaW5rLTAgaXRlbXMtY2VudGVyIHJvdW5kZWQtMnhsIGJnLWJsdWUtNTAwL1swLjA3XSBweC0wLjVcIj5cbiAgICAgICAgey8qIFF1aWNrIGp1bXAgdG8gQ3VycmVudCBXZWVrIGlmIGJyb3dzaW5nIGZ1dHVyZSBvciBwYXN0ICovfVxuICAgICAgICB7d2Vla09mZnNldCAhPT0gMCAmJiAoXG4gICAgICAgICAgPGJ1dHRvblxuICAgICAgICAgICAgdHlwZT1cImJ1dHRvblwiXG4gICAgICAgICAgICBjbGFzc05hbWU9e25hdmlnYXRpb25CdXR0b259XG4gICAgICAgICAgICBvbkNsaWNrPXsoKSA9PiBzZXRXZWVrT2Zmc2V0KDApfVxuICAgICAgICAgICAgdGl0bGU9e2N1cnJlbnRXZWVrTGFiZWx9XG4gICAgICAgICAgICBhcmlhLWxhYmVsPXtjdXJyZW50V2Vla0xhYmVsfVxuICAgICAgICAgID5cbiAgICAgICAgICAgIDxJY29uIG5hbWU9XCJyZXNldFwiIHN0eWxlPXt7IGZvbnRTaXplOiAxNCB9fSAvPlxuICAgICAgICAgIDwvYnV0dG9uPlxuICAgICAgICApfVxuXG4gICAgICAgIHsvKiBQcmV2aW91cyBXZWVrICovfVxuICAgICAgICA8YnV0dG9uXG4gICAgICAgICAgdHlwZT1cImJ1dHRvblwiXG4gICAgICAgICAgY2xhc3NOYW1lPXtuYXZpZ2F0aW9uQnV0dG9ufVxuICAgICAgICAgIG9uQ2xpY2s9eygpID0+IHNldFdlZWtPZmZzZXQodyA9PiB3IC0gMSl9XG4gICAgICAgICAgdGl0bGU9e3QoJ1ByZXZpb3VzIHdlZWsnKX1cbiAgICAgICAgICBhcmlhLWxhYmVsPXt0KCdQcmV2aW91cyB3ZWVrJyl9XG4gICAgICAgID5cbiAgICAgICAgICA8SWNvbiBuYW1lPXtpc0ZhID8gJ2NoZXZyb25SaWdodCcgOiAnY2hldnJvbkxlZnQnfSBzdHlsZT17eyBmb250U2l6ZTogMTMgfX0gLz5cbiAgICAgICAgPC9idXR0b24+XG5cbiAgICAgICAgey8qIE5leHQgV2VlayAoVW5ibG9ja2VkLCBhbGxvd3MgZm9yd2FyZCBwbGFubmluZykgKi99XG4gICAgICAgIDxidXR0b25cbiAgICAgICAgICB0eXBlPVwiYnV0dG9uXCJcbiAgICAgICAgICBjbGFzc05hbWU9e25hdmlnYXRpb25CdXR0b259XG4gICAgICAgICAgb25DbGljaz17KCkgPT4gc2V0V2Vla09mZnNldCh3ID0+IHcgKyAxKX1cbiAgICAgICAgICB0aXRsZT17dCgnTmV4dCB3ZWVrJyl9XG4gICAgICAgICAgYXJpYS1sYWJlbD17dCgnTmV4dCB3ZWVrJyl9XG4gICAgICAgID5cbiAgICAgICAgICA8SWNvbiBuYW1lPXtpc0ZhID8gJ2NoZXZyb25MZWZ0JyA6ICdjaGV2cm9uUmlnaHQnfSBzdHlsZT17eyBmb250U2l6ZTogMTMgfX0gLz5cbiAgICAgICAgPC9idXR0b24+XG5cbiAgICAgICAgey8qIE1vbnRobHkgQ2FsZW5kYXIgVmlldyAqL31cbiAgICAgICAgPGJ1dHRvblxuICAgICAgICAgIHR5cGU9XCJidXR0b25cIlxuICAgICAgICAgIGNsYXNzTmFtZT17bmF2aWdhdGlvbkJ1dHRvbn1cbiAgICAgICAgICBvbkNsaWNrPXsoKSA9PiBjYWxlbmRhclNoZWV0KHRvZGF5KX1cbiAgICAgICAgICB0aXRsZT17dCgnQ2FsZW5kYXInKX1cbiAgICAgICAgICBhcmlhLWxhYmVsPXt0KCdDYWxlbmRhcicpfVxuICAgICAgICA+XG4gICAgICAgICAgPEljb24gbmFtZT1cImNhbGVuZGFyXCIgc3R5bGU9e3sgZm9udFNpemU6IDEzIH19IC8+XG4gICAgICAgIDwvYnV0dG9uPlxuICAgICAgPC9kaXY+XG4gICAgPC9kaXY+XG4gIClcbn1cbiJdLCJmaWxlIjoiL3NyYy9kb21haW5zL3RvZGF5L2ZlYXR1cmVzL3dlZWstc3RyaXAvVG9kYXlXZWVrU3RyaXBIZWFkZXIuanN4In0=
+
+//# vitestCache=W3siZmlsZSI6IjEiLCJpZCI6IjEiLCJ1cmwiOiIyIiwiaW1wb3J0ZWRVcmxzIjoiMyIsIm1hcHBpbmdzIjpmYWxzZX0sIkQ6L2NvZGUvbmV3LXNwb3J0IDIvZnJvbnRlbmQvc3JjL2RvbWFpbnMvdG9kYXkvZmVhdHVyZXMvd2Vlay1zdHJpcC9Ub2RheVdlZWtTdHJpcEhlYWRlci5qc3giLCIvc3JjL2RvbWFpbnMvdG9kYXkvZmVhdHVyZXMvd2Vlay1zdHJpcC9Ub2RheVdlZWtTdHJpcEhlYWRlci5qc3giLFtdXQ==

@@ -1,0 +1,75 @@
+__vite_ssr_exportName__("WORKOUT_ZONES_DEF", () => { try { return WORKOUT_ZONES_DEF } catch {} });
+/**
+* 5 Standard Heart Rate Zones (Karvonen / Astrand model)
+*/
+const WORKOUT_ZONES_DEF = [
+	{
+		id: "z1",
+		key: "warmup",
+		nameFa: "زون ۱: گرم‌کردن و ریکاوری",
+		nameEn: "Zone 1: Warm-up & Recovery",
+		shortFa: "گرم‌کردن",
+		shortEn: "Warm-up",
+		rangeFa: "کمتر از ۱۰۰ BPM",
+		rangeEn: "< 100 BPM",
+		color: "#06B6D4",
+		bg: "rgba(6, 182, 212, 0.12)",
+		descFa: "آمادگی اولیه قلبی-عروقی و ریکاوری فعال"
+	},
+	{
+		id: "z2",
+		key: "fatBurn",
+		nameFa: "زون ۲: چربی‌سوزی بهینه",
+		nameEn: "Zone 2: Optimal Fat Burn",
+		shortFa: "چربی‌سوزی",
+		shortEn: "Fat Burn",
+		rangeFa: "۱۰۰ تا ۱۲۵ BPM",
+		rangeEn: "100 - 125 BPM",
+		color: "#10B981",
+		bg: "rgba(16, 185, 129, 0.12)",
+		descFa: "حداکثر اکسیداسیون اسیدهای چرب و تقویت میتوکندری"
+	},
+	{
+		id: "z3",
+		key: "cardio",
+		nameFa: "زون ۳: هوازی و استقامت",
+		nameEn: "Zone 3: Aerobic Cardio",
+		shortFa: "هوازی",
+		shortEn: "Aerobic",
+		rangeFa: "۱۲۵ تا ۱۵۰ BPM",
+		rangeEn: "125 - 150 BPM",
+		color: "#F59E0B",
+		bg: "rgba(245, 158, 11, 0.12)",
+		descFa: "بهبود راندمان تنفسی و توان پمپاژ خون"
+	},
+	{
+		id: "z4",
+		key: "anaerobic",
+		nameFa: "زون ۴: بی‌هوازی / آستانه لاکتات",
+		nameEn: "Zone 4: Anaerobic Threshold",
+		shortFa: "بی‌هوازی",
+		shortEn: "Anaerobic",
+		rangeFa: "۱۵۰ تا ۱۷۰ BPM",
+		rangeEn: "150 - 170 BPM",
+		color: "#F97316",
+		bg: "rgba(249, 115, 22, 0.12)",
+		descFa: "افزایش آستانه تحمل لاکتات و توان عضلانی"
+	},
+	{
+		id: "z5",
+		key: "peak",
+		nameFa: "زون ۵: بیشینه و اوج فشار",
+		nameEn: "Zone 5: Peak Intensity",
+		shortFa: "بیشینه",
+		shortEn: "Peak",
+		rangeFa: "بیش از ۱۷۰ BPM",
+		rangeEn: "> 170 BPM",
+		color: "#EF4444",
+		bg: "rgba(239, 68, 68, 0.12)",
+		descFa: "حداکثر فشار سیستم قلبی و تمرینات پرشدت اینتروال"
+	}
+];
+//# sourceMappingSource=vite-generated
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJtYXBwaW5ncyI6IkFBQUEsQ0FBQTs7OztBQUdPLE1BQU0sb0JBQW9CO0NBQy9CO0VBQ0UsSUFBSTtFQUNKLEtBQUs7RUFDTCxRQUFRO0VBQ1IsUUFBUTtFQUNSLFNBQVM7RUFDVCxTQUFTO0VBQ1QsU0FBUztFQUNULFNBQVM7RUFDVCxPQUFPO0VBQ1AsSUFBSTtFQUNKLFFBQVE7Q0FDVjtDQUNBO0VBQ0UsSUFBSTtFQUNKLEtBQUs7RUFDTCxRQUFRO0VBQ1IsUUFBUTtFQUNSLFNBQVM7RUFDVCxTQUFTO0VBQ1QsU0FBUztFQUNULFNBQVM7RUFDVCxPQUFPO0VBQ1AsSUFBSTtFQUNKLFFBQVE7Q0FDVjtDQUNBO0VBQ0UsSUFBSTtFQUNKLEtBQUs7RUFDTCxRQUFRO0VBQ1IsUUFBUTtFQUNSLFNBQVM7RUFDVCxTQUFTO0VBQ1QsU0FBUztFQUNULFNBQVM7RUFDVCxPQUFPO0VBQ1AsSUFBSTtFQUNKLFFBQVE7Q0FDVjtDQUNBO0VBQ0UsSUFBSTtFQUNKLEtBQUs7RUFDTCxRQUFRO0VBQ1IsUUFBUTtFQUNSLFNBQVM7RUFDVCxTQUFTO0VBQ1QsU0FBUztFQUNULFNBQVM7RUFDVCxPQUFPO0VBQ1AsSUFBSTtFQUNKLFFBQVE7Q0FDVjtDQUNBO0VBQ0UsSUFBSTtFQUNKLEtBQUs7RUFDTCxRQUFRO0VBQ1IsUUFBUTtFQUNSLFNBQVM7RUFDVCxTQUFTO0VBQ1QsU0FBUztFQUNULFNBQVM7RUFDVCxPQUFPO0VBQ1AsSUFBSTtFQUNKLFFBQVE7Q0FDVjtBQUNGIiwibmFtZXMiOltdLCJpZ25vcmVMaXN0IjpbXSwic291cmNlcyI6WyJ3b3Jrb3V0LXpvbmVzLWRlZi5qcyJdLCJzb3VyY2VzQ29udGVudCI6WyIvKipcbiAqIDUgU3RhbmRhcmQgSGVhcnQgUmF0ZSBab25lcyAoS2Fydm9uZW4gLyBBc3RyYW5kIG1vZGVsKVxuICovXG5leHBvcnQgY29uc3QgV09SS09VVF9aT05FU19ERUYgPSBbXG4gIHtcbiAgICBpZDogJ3oxJyxcbiAgICBrZXk6ICd3YXJtdXAnLFxuICAgIG5hbWVGYTogJ9iy2YjZhiDbsTog2q/YsdmF4oCM2qnYsdiv2YYg2Ygg2LHbjNqp2KfZiNix24wnLFxuICAgIG5hbWVFbjogJ1pvbmUgMTogV2FybS11cCAmIFJlY292ZXJ5JyxcbiAgICBzaG9ydEZhOiAn2q/YsdmF4oCM2qnYsdiv2YYnLFxuICAgIHNob3J0RW46ICdXYXJtLXVwJyxcbiAgICByYW5nZUZhOiAn2qnZhdiq2LEg2KfYsiDbsduw27AgQlBNJyxcbiAgICByYW5nZUVuOiAnPCAxMDAgQlBNJyxcbiAgICBjb2xvcjogJyMwNkI2RDQnLFxuICAgIGJnOiAncmdiYSg2LCAxODIsIDIxMiwgMC4xMiknLFxuICAgIGRlc2NGYTogJ9ii2YXYp9iv2q/bjCDYp9mI2YTbjNmHINmC2YTYqNuMLdi52LHZiNmC24wg2Ygg2LHbjNqp2KfZiNix24wg2YHYudin2YQnXG4gIH0sXG4gIHtcbiAgICBpZDogJ3oyJyxcbiAgICBrZXk6ICdmYXRCdXJuJyxcbiAgICBuYW1lRmE6ICfYstmI2YYg27I6INqG2LHYqNuM4oCM2LPZiNiy24wg2KjZh9uM2YbZhycsXG4gICAgbmFtZUVuOiAnWm9uZSAyOiBPcHRpbWFsIEZhdCBCdXJuJyxcbiAgICBzaG9ydEZhOiAn2obYsdio24zigIzYs9mI2LLbjCcsXG4gICAgc2hvcnRFbjogJ0ZhdCBCdXJuJyxcbiAgICByYW5nZUZhOiAn27HbsNuwINiq2Kcg27Hbstu1IEJQTScsXG4gICAgcmFuZ2VFbjogJzEwMCAtIDEyNSBCUE0nLFxuICAgIGNvbG9yOiAnIzEwQjk4MScsXG4gICAgYmc6ICdyZ2JhKDE2LCAxODUsIDEyOSwgMC4xMiknLFxuICAgIGRlc2NGYTogJ9it2K/Yp9qp2KvYsSDYp9qp2LPbjNiv2KfYs9uM2YjZhiDYp9iz24zYr9mH2KfbjCDahtix2Kgg2Ygg2KrZgtmI24zYqiDZhduM2KrZiNqp2YbYr9ix24wnXG4gIH0sXG4gIHtcbiAgICBpZDogJ3ozJyxcbiAgICBrZXk6ICdjYXJkaW8nLFxuICAgIG5hbWVGYTogJ9iy2YjZhiDbszog2YfZiNin2LLbjCDZiCDYp9iz2KrZgtin2YXYqicsXG4gICAgbmFtZUVuOiAnWm9uZSAzOiBBZXJvYmljIENhcmRpbycsXG4gICAgc2hvcnRGYTogJ9mH2YjYp9iy24wnLFxuICAgIHNob3J0RW46ICdBZXJvYmljJyxcbiAgICByYW5nZUZhOiAn27Hbstu1INiq2Kcg27HbtduwIEJQTScsXG4gICAgcmFuZ2VFbjogJzEyNSAtIDE1MCBCUE0nLFxuICAgIGNvbG9yOiAnI0Y1OUUwQicsXG4gICAgYmc6ICdyZ2JhKDI0NSwgMTU4LCAxMSwgMC4xMiknLFxuICAgIGRlc2NGYTogJ9io2YfYqNmI2K8g2LHYp9mG2K/Zhdin2YYg2KrZhtmB2LPbjCDZiCDYqtmI2KfZhiDZvtmF2b7Yp9qYINiu2YjZhidcbiAgfSxcbiAge1xuICAgIGlkOiAnejQnLFxuICAgIGtleTogJ2FuYWVyb2JpYycsXG4gICAgbmFtZUZhOiAn2LLZiNmGINu0OiDYqNuM4oCM2YfZiNin2LLbjCAvINii2LPYqtin2YbZhyDZhNin2qnYqtin2KonLFxuICAgIG5hbWVFbjogJ1pvbmUgNDogQW5hZXJvYmljIFRocmVzaG9sZCcsXG4gICAgc2hvcnRGYTogJ9io24zigIzZh9mI2KfYstuMJyxcbiAgICBzaG9ydEVuOiAnQW5hZXJvYmljJyxcbiAgICByYW5nZUZhOiAn27HbtduwINiq2Kcg27Hbt9uwIEJQTScsXG4gICAgcmFuZ2VFbjogJzE1MCAtIDE3MCBCUE0nLFxuICAgIGNvbG9yOiAnI0Y5NzMxNicsXG4gICAgYmc6ICdyZ2JhKDI0OSwgMTE1LCAyMiwgMC4xMiknLFxuICAgIGRlc2NGYTogJ9in2YHYstin24zYtCDYotiz2KrYp9mG2Ycg2KrYrdmF2YQg2YTYp9qp2KrYp9iqINmIINiq2YjYp9mGINi52LbZhNin2YbbjCdcbiAgfSxcbiAge1xuICAgIGlkOiAnejUnLFxuICAgIGtleTogJ3BlYWsnLFxuICAgIG5hbWVGYTogJ9iy2YjZhiDbtTog2KjbjNi024zZhtmHINmIINin2YjYrCDZgdi02KfYsScsXG4gICAgbmFtZUVuOiAnWm9uZSA1OiBQZWFrIEludGVuc2l0eScsXG4gICAgc2hvcnRGYTogJ9io24zYtNuM2YbZhycsXG4gICAgc2hvcnRFbjogJ1BlYWsnLFxuICAgIHJhbmdlRmE6ICfYqNuM2LQg2KfYsiDbsdu327AgQlBNJyxcbiAgICByYW5nZUVuOiAnPiAxNzAgQlBNJyxcbiAgICBjb2xvcjogJyNFRjQ0NDQnLFxuICAgIGJnOiAncmdiYSgyMzksIDY4LCA2OCwgMC4xMiknLFxuICAgIGRlc2NGYTogJ9it2K/Yp9qp2KvYsSDZgdi02KfYsSDYs9uM2LPYqtmFINmC2YTYqNuMINmIINiq2YXYsduM2YbYp9iqINm+2LHYtNiv2Kog2KfbjNmG2KrYsdmI2KfZhCdcbiAgfVxuXVxuIl0sImZpbGUiOiIvc3JjL2RvbWFpbnMvd29ya291dC9jb21wb25lbnRzL2hlYXJ0LXpvbmVzL3dvcmtvdXQtem9uZXMtZGVmLmpzIn0=
+
+//# vitestCache=W3siZmlsZSI6IjEiLCJpZCI6IjEiLCJ1cmwiOiIyIiwiaW1wb3J0ZWRVcmxzIjoiMyIsIm1hcHBpbmdzIjpmYWxzZX0sIkQ6L2NvZGUvbmV3LXNwb3J0IDIvZnJvbnRlbmQvc3JjL2RvbWFpbnMvd29ya291dC9jb21wb25lbnRzL2hlYXJ0LXpvbmVzL3dvcmtvdXQtem9uZXMtZGVmLmpzIiwiL3NyYy9kb21haW5zL3dvcmtvdXQvY29tcG9uZW50cy9oZWFydC16b25lcy93b3Jrb3V0LXpvbmVzLWRlZi5qcyIsW11d

@@ -17,6 +17,7 @@ import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { menuSheet, confirmSheet } from '@app/sheets.jsx'
 
 import { CardHeader } from '@shared/ui'
+import { FirstPlanButton } from '@domains/today/index.js'
 import Icon from '@shared/ui/Icon.jsx'
 
 
@@ -92,7 +93,7 @@ export function undoTakeOut({ id, at, label, snap, mark, marks }) {
   return true
 }
 
-export default function WeeklyScheduleSection({ S, update, nav, mode }) {
+export default function WeeklyScheduleSection({ S, update, nav, mode, onManageRoutines }) {
   const [editLoop, setEditLoop] = useState(false)
   const [expandedDays, setExpandedDays] = useState({})
   const [expandedRotation, setExpandedRotation] = useState({})
@@ -431,6 +432,16 @@ export default function WeeklyScheduleSection({ S, update, nav, mode }) {
 
           {/* Additional Fixed Days if any */}
           {plannedDays.length > 0 && renderFixedDays(rotScope)}
+        </div>
+      ) : !(S.routines || []).length ? (
+        <div className="flex flex-col items-center gap-3 rounded-3xl border border-[var(--sep)] bg-[var(--surface)] p-6 text-center">
+          <div className="w-14 h-14 rounded-2xl bg-[var(--surface-2)] text-[var(--label-1)] flex items-center justify-center" aria-hidden="true"><Icon name="dumbbell" size={24} /></div>
+          <h4 className="m-0 text-base font-extrabold text-[var(--label-1)]">{isFa ? 'هنوز برنامه‌ای برای هفته نداری' : 'Your week is ready to plan'}</h4>
+          <p className="m-0 max-w-xs text-xs leading-relaxed text-[var(--label-2)]">{isFa ? 'برنامه‌ات را بساز تا زمان‌بندی تمرین‌هایت را اینجا ببینی.' : 'Create a plan to see your training schedule here.'}</p>
+          <div className="flex w-full max-w-sm flex-col gap-2">
+            <FirstPlanButton className="min-h-12 w-full rounded-xl bg-black px-4 font-bold text-white dark:bg-white dark:text-black" />
+            {onManageRoutines && <button type="button" onClick={onManageRoutines} className="min-h-12 w-full rounded-xl border border-[var(--sep)] bg-[var(--surface-2)] px-4 text-sm font-bold text-[var(--label-1)]">{isFa ? 'ساخت دستی روتین' : 'Create a routine manually'}</button>}
+          </div>
         </div>
       ) : (
         /* FIXED WEEKDAY MODE VIEW */

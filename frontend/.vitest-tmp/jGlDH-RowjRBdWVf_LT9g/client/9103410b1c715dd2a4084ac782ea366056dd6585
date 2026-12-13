@@ -1,0 +1,87 @@
+__vite_ssr_exportName__("default", () => { try { return GoalSheetHeader } catch {} });
+const __vite_ssr_import_0__ = await __vite_ssr_import__("/node_modules/react/index.js", {"importedNames":["default"]});
+const __vite_ssr_import_1__ = await __vite_ssr_import__("/src/shared/lib/i18n/persian-date.js", {"importedNames":["toPersianDigits"]});
+const __vite_ssr_import_2__ = await __vite_ssr_import__("/src/shared/ui/Icon.jsx", {"importedNames":["default"]});
+const __vite_ssr_import_3__ = await __vite_ssr_import__("/node_modules/react/jsx-dev-runtime.js", {"importedNames":["jsxDEV"]});
+
+
+
+var _jsxFileName = "D:/code/new-sport 2/frontend/src/domains/goals/components/GoalSheetHeader.jsx";
+
+function GoalSheetHeader({ currentWeight, close }) {
+	return /* @__PURE__ */ (0,__vite_ssr_import_3__.jsxDEV)("header", {
+		className: "flex shrink-0 items-center justify-between gap-3 border-b border-black/5 bg-[var(--surface)] px-4 py-3 dark:border-white/10 sm:px-5",
+		children: [/* @__PURE__ */ (0,__vite_ssr_import_3__.jsxDEV)("div", {
+			className: "flex min-w-0 items-center gap-2.5",
+			children: [/* @__PURE__ */ (0,__vite_ssr_import_3__.jsxDEV)("span", {
+				className: "grid size-10 shrink-0 place-items-center rounded-2xl bg-blue-500/10 text-blue-700 dark:text-blue-300",
+				children: /* @__PURE__ */ (0,__vite_ssr_import_3__.jsxDEV)((0,__vite_ssr_import_2__.default), {
+					name: "target",
+					size: 19
+				}, void 0, false, {
+					fileName: _jsxFileName,
+					lineNumber: 9,
+					columnNumber: 128
+				}, this)
+			}, void 0, false, {
+				fileName: _jsxFileName,
+				lineNumber: 9,
+				columnNumber: 9
+			}, this), /* @__PURE__ */ (0,__vite_ssr_import_3__.jsxDEV)("div", {
+				className: "min-w-0",
+				children: [/* @__PURE__ */ (0,__vite_ssr_import_3__.jsxDEV)("h2", {
+					className: "m-0 text-base font-black leading-tight text-[var(--label)]",
+					children: "تنظیم اهداف"
+				}, void 0, false, {
+					fileName: _jsxFileName,
+					lineNumber: 11,
+					columnNumber: 11
+				}, this), /* @__PURE__ */ (0,__vite_ssr_import_3__.jsxDEV)("p", {
+					className: "m-0 mt-0.5 truncate text-[11px] text-[var(--label-3)]",
+					children: [
+						"وزن فعلی: ",
+						(0,__vite_ssr_import_1__.toPersianDigits)(currentWeight),
+						" کیلوگرم · برنامهٔ شخصی تو"
+					]
+				}, void 0, true, {
+					fileName: _jsxFileName,
+					lineNumber: 12,
+					columnNumber: 11
+				}, this)]
+			}, void 0, true, {
+				fileName: _jsxFileName,
+				lineNumber: 10,
+				columnNumber: 9
+			}, this)]
+		}, void 0, true, {
+			fileName: _jsxFileName,
+			lineNumber: 8,
+			columnNumber: 7
+		}, this), /* @__PURE__ */ (0,__vite_ssr_import_3__.jsxDEV)("button", {
+			type: "button",
+			onClick: close,
+			"aria-label": "بستن",
+			className: "grid size-10 shrink-0 place-items-center rounded-xl text-[var(--label-2)] hover:bg-black/5 focus-visible:outline-2 focus-visible:outline-blue-500 dark:hover:bg-white/5",
+			children: /* @__PURE__ */ (0,__vite_ssr_import_3__.jsxDEV)((0,__vite_ssr_import_2__.default), {
+				name: "xmark",
+				size: 17
+			}, void 0, false, {
+				fileName: _jsxFileName,
+				lineNumber: 15,
+				columnNumber: 243
+			}, this)
+		}, void 0, false, {
+			fileName: _jsxFileName,
+			lineNumber: 15,
+			columnNumber: 7
+		}, this)]
+	}, void 0, true, {
+		fileName: _jsxFileName,
+		lineNumber: 7,
+		columnNumber: 5
+	}, this);
+}
+//# sourceMappingSource=vite-generated
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJtYXBwaW5ncyI6IkFBQUEsQ0FBQTtBQUFBO0FBQ0E7QUFDQTs7Ozs7OztBQUVlLFNBQVMsZ0JBQWdCLEVBQUUsZUFBZSxTQUFTO0NBQ2hFLE9BQ0UsaURBQUMsVUFBRDtFQUFRLFdBQVU7WUFBbEIsQ0FDRSxpREFBQyxPQUFEO0dBQUssV0FBVTthQUFmLENBQ0UsaURBQUMsUUFBRDtJQUFNLFdBQVU7Y0FBdUcsb0RBQUMsZ0NBQUQ7S0FBTSxNQUFLO0tBQVMsTUFBTTtJQUFLOzs7OztHQUFPOzs7O2FBQzdKLGlEQUFDLE9BQUQ7SUFBSyxXQUFVO2NBQWYsQ0FDRSxpREFBQyxNQUFEO0tBQUksV0FBVTtlQUE2RDtJQUFlOzs7O2NBQzFGLGlEQUFDLEtBQUQ7S0FBRyxXQUFVO2VBQWI7TUFBcUU7TUFBVywwQ0FBZ0IsYUFBYTtNQUFFO0tBQTZCOzs7OztZQUN6STs7Ozs7V0FDRjs7Ozs7WUFDTCxpREFBQyxVQUFEO0dBQVEsTUFBSztHQUFTLFNBQVM7R0FBTyxjQUFXO0dBQU8sV0FBVTthQUEwSyxvREFBQyxnQ0FBRDtJQUFNLE1BQUs7SUFBUSxNQUFNO0dBQUs7Ozs7O0VBQVM7Ozs7VUFDN1E7Ozs7OztBQUVaIiwibmFtZXMiOltdLCJpZ25vcmVMaXN0IjpbXSwic291cmNlcyI6WyJHb2FsU2hlZXRIZWFkZXIuanN4Il0sInNvdXJjZXNDb250ZW50IjpbImltcG9ydCBSZWFjdCBmcm9tICdyZWFjdCdcbmltcG9ydCB7IHRvUGVyc2lhbkRpZ2l0cyB9IGZyb20gJ0BzaGFyZWQvbGliL2kxOG4vcGVyc2lhbi1kYXRlLmpzJ1xuaW1wb3J0IEljb24gZnJvbSAnQHNoYXJlZC91aS9JY29uLmpzeCdcblxuZXhwb3J0IGRlZmF1bHQgZnVuY3Rpb24gR29hbFNoZWV0SGVhZGVyKHsgY3VycmVudFdlaWdodCwgY2xvc2UgfSkge1xuICByZXR1cm4gKFxuICAgIDxoZWFkZXIgY2xhc3NOYW1lPVwiZmxleCBzaHJpbmstMCBpdGVtcy1jZW50ZXIganVzdGlmeS1iZXR3ZWVuIGdhcC0zIGJvcmRlci1iIGJvcmRlci1ibGFjay81IGJnLVt2YXIoLS1zdXJmYWNlKV0gcHgtNCBweS0zIGRhcms6Ym9yZGVyLXdoaXRlLzEwIHNtOnB4LTVcIj5cbiAgICAgIDxkaXYgY2xhc3NOYW1lPVwiZmxleCBtaW4tdy0wIGl0ZW1zLWNlbnRlciBnYXAtMi41XCI+XG4gICAgICAgIDxzcGFuIGNsYXNzTmFtZT1cImdyaWQgc2l6ZS0xMCBzaHJpbmstMCBwbGFjZS1pdGVtcy1jZW50ZXIgcm91bmRlZC0yeGwgYmctYmx1ZS01MDAvMTAgdGV4dC1ibHVlLTcwMCBkYXJrOnRleHQtYmx1ZS0zMDBcIj48SWNvbiBuYW1lPVwidGFyZ2V0XCIgc2l6ZT17MTl9IC8+PC9zcGFuPlxuICAgICAgICA8ZGl2IGNsYXNzTmFtZT1cIm1pbi13LTBcIj5cbiAgICAgICAgICA8aDIgY2xhc3NOYW1lPVwibS0wIHRleHQtYmFzZSBmb250LWJsYWNrIGxlYWRpbmctdGlnaHQgdGV4dC1bdmFyKC0tbGFiZWwpXVwiPtiq2YbYuNuM2YUg2KfZh9iv2KfZgTwvaDI+XG4gICAgICAgICAgPHAgY2xhc3NOYW1lPVwibS0wIG10LTAuNSB0cnVuY2F0ZSB0ZXh0LVsxMXB4XSB0ZXh0LVt2YXIoLS1sYWJlbC0zKV1cIj7ZiNiy2YYg2YHYudmE24w6IHt0b1BlcnNpYW5EaWdpdHMoY3VycmVudFdlaWdodCl9INqp24zZhNmI2q/YsdmFIMK3INio2LHZhtin2YXZh9mUINi02K7YtduMINiq2Yg8L3A+XG4gICAgICAgIDwvZGl2PlxuICAgICAgPC9kaXY+XG4gICAgICA8YnV0dG9uIHR5cGU9XCJidXR0b25cIiBvbkNsaWNrPXtjbG9zZX0gYXJpYS1sYWJlbD1cItio2LPYqtmGXCIgY2xhc3NOYW1lPVwiZ3JpZCBzaXplLTEwIHNocmluay0wIHBsYWNlLWl0ZW1zLWNlbnRlciByb3VuZGVkLXhsIHRleHQtW3ZhcigtLWxhYmVsLTIpXSBob3ZlcjpiZy1ibGFjay81IGZvY3VzLXZpc2libGU6b3V0bGluZS0yIGZvY3VzLXZpc2libGU6b3V0bGluZS1ibHVlLTUwMCBkYXJrOmhvdmVyOmJnLXdoaXRlLzVcIj48SWNvbiBuYW1lPVwieG1hcmtcIiBzaXplPXsxN30gLz48L2J1dHRvbj5cbiAgICA8L2hlYWRlcj5cbiAgKVxufVxuIl0sImZpbGUiOiIvc3JjL2RvbWFpbnMvZ29hbHMvY29tcG9uZW50cy9Hb2FsU2hlZXRIZWFkZXIuanN4In0=
+
+//# vitestCache=W3siZmlsZSI6IjEiLCJpZCI6IjEiLCJ1cmwiOiIyIiwiaW1wb3J0ZWRVcmxzIjoiMyIsIm1hcHBpbmdzIjpmYWxzZX0sIkQ6L2NvZGUvbmV3LXNwb3J0IDIvZnJvbnRlbmQvc3JjL2RvbWFpbnMvZ29hbHMvY29tcG9uZW50cy9Hb2FsU2hlZXRIZWFkZXIuanN4IiwiL3NyYy9kb21haW5zL2dvYWxzL2NvbXBvbmVudHMvR29hbFNoZWV0SGVhZGVyLmpzeCIsW11d

@@ -1,6 +1,7 @@
 import Icon from '@shared/ui/Icon.jsx'
-import { PERSIAN_MONTHS, getPersianDate, toPersianDigits } from '@shared/lib/i18n/persian-date.js'
-import { useEffect, useState } from 'react'
+import { PERSIAN_MONTHS, getPersianDate, toPersianDigits, getDaysInJalaliMonth, calculateAgeFromJalali, parseJalaliDate } from '@shared/lib/i18n/persian-date.js'
+import { useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 
 /**
  * Expandable Circadian Time Picker with Presets and Steppers
@@ -164,143 +165,101 @@ export function TimePickerField({ label, icon, iconTint, value, onChange, preset
   )
 }
 
-/**
- * Solar Hijri (شمسی) Birth Date Picker with year/month/day selectors and Persian age display
- */
-export function PersianBirthDatePicker({ value, onChange }) {
-  const parts = String(value || '1375/01/01').split('/')
-  const initialYear = parseInt(parts[0], 10) || 1375
-  const initialMonth = parseInt(parts[1], 10) || 1
-  const initialDay = parseInt(parts[2], 10) || 1
-
-  const [year, setYear] = useState(initialYear)
-  const [month, setMonth] = useState(initialMonth)
-  const [day, setDay] = useState(initialDay)
-  const [showPicker, setShowPicker] = useState(false)
+function BirthDateOptionPicker({ label, value, options, onChange }) {
+  const [open, setOpen] = useState(false)
+  const selectedRef = useRef(null)
+  const triggerRef = useRef(null)
 
   useEffect(() => {
-    const p = String(value || '').split('/')
-    if (p.length === 3) {
-      const y = parseInt(p[0], 10)
-      const m = parseInt(p[1], 10)
-      const d = parseInt(p[2], 10)
-      if (y && m && d) {
-        setYear(y)
-        setMonth(m)
-        setDay(d)
+    if (!open) return
+    selectedRef.current?.focus({ preventScroll: true })
+    selectedRef.current?.scrollIntoView?.({ block: 'center' })
+    const onKeyDown = event => {
+      if (event.key === 'Escape') {
+        setOpen(false)
+        triggerRef.current?.focus()
       }
     }
-  }, [value])
+    document.addEventListener('keydown', onKeyDown)
+    return () => document.removeEventListener('keydown', onKeyDown)
+  }, [open])
 
-  const handleAutofillBday = (raw) => {
-    if (!raw) return
-    try {
-      const pd = getPersianDate(raw)
-      if (pd?.year && pd?.month && pd?.day) {
-        updateDate(pd.year, pd.month, pd.day)
-      }
-    } catch {}
-  }
-
-  const updateDate = (y, m, d) => {
-    const formatted = `${y}/${String(m).padStart(2, '0')}/${String(d).padStart(2, '0')}`
-    onChange(formatted)
-  }
-
-  const handleYearChange = y => {
-    setYear(y)
-    updateDate(y, month, day)
-  }
-  const handleMonthChange = m => {
-    setMonth(m)
-    updateDate(year, m, day)
-  }
-  const handleDayChange = d => {
-    setDay(d)
-    updateDate(year, month, d)
-  }
-
-  const approxAge = Math.max(10, Math.min(100, 1403 - year))
-  const monthName = PERSIAN_MONTHS[month - 1] || 'فروردین'
-
+  const selected = options.find(option => option.value === value)
   return (
-    <div className="space-y-1.5 text-start">
-      <div className="flex items-center justify-between">
-        <label className="text-[11px] font-bold text-[var(--label-3)]">تاریخ تولد (تقویم شمسی)</label>
-        <span className="text-[11px] font-black text-[#0284C7] dark:text-sky-400 font-mono">
-          سن تقریبی: {toPersianDigits(approxAge)} سال
-        </span>
-      </div>
-
-      {/* Hidden input allowing browser/OS autofill for birth date */}
-      <input
-        type="date"
-        name="bday"
-        autoComplete="bday"
-        tabIndex={-1}
-        className="sr-only opacity-0 absolute pointer-events-none w-0 h-0"
-        onChange={e => handleAutofillBday(e.target.value)}
-        aria-hidden="true"
-      />
-
-      <div
-        role="button"
-        tabIndex={0}
-        onClick={() => setShowPicker(prev => !prev)}
-        className="w-full px-3.5 py-2.5 rounded-2xl bg-[var(--surface-2)] border border-black/5 dark:border-white/10 flex items-center justify-between cursor-pointer hover:bg-[var(--surface-3)] transition-colors"
-      >
-        <div className="flex items-center gap-2">
-          <Icon name="calendar" style={{ fontSize: 16 }} className="text-[#0284C7]" />
-          <span className="text-[14px] font-black font-mono text-[var(--label)]">
-            {toPersianDigits(`${day} ${monthName} ${year}`)}
-          </span>
-        </div>
-        <span className="text-[11px] font-bold bg-[#0284C7]/10 text-[#0284C7] dark:text-sky-300 px-2.5 py-1 rounded-xl">
-          {showPicker ? 'بستن تقویم' : 'انتخاب تاریخ'}
-        </span>
-      </div>
-
-      {showPicker && (
-        <div className="p-3 rounded-2xl bg-[var(--surface-card)] border border-[#0284C7]/30 shadow-sm grid grid-cols-3 gap-2 text-center animate-fadeIn">
-          <div>
-            <label className="text-[10px] font-bold text-[var(--label-3)] block mb-1">روز</label>
-            <select
-              value={day}
-              onChange={e => handleDayChange(Number(e.target.value))}
-              className="w-full p-2 rounded-xl bg-[var(--surface-2)] text-[12px] font-black text-[var(--label)] border border-black/5 text-center font-mono cursor-pointer"
-            >
-              {Array.from({ length: 31 }, (_, i) => i + 1).map(d => (
-                <option key={d} value={d}>{toPersianDigits(d)}</option>
+    <div className="min-w-0 text-start">
+      <span className="mb-1 block text-center text-[11px] font-bold text-[var(--label-3)]">{label}</span>
+      <button ref={triggerRef} type="button" aria-label={`${label} تولد: ${selected?.label || ''}`} aria-haspopup="dialog" aria-expanded={open}
+        onClick={() => setOpen(true)}
+        className="flex min-h-12 w-full items-center justify-between gap-2 rounded-xl border border-black/10 bg-[var(--surface-2)] px-3 text-[13px] font-black text-[var(--label)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-500 dark:border-white/10">
+        <span className="min-w-0 flex-1 truncate text-center tabular-nums">{selected?.label}</span>
+        <Icon name="chevronDown" size={14} className="shrink-0 text-[var(--label-3)]" />
+      </button>
+      {open && createPortal(
+        <div className="fixed inset-0 z-[100000] flex items-end justify-center bg-black/40 p-3 sm:items-center" onClick={() => setOpen(false)}>
+          <div role="dialog" aria-modal="true" aria-label={`انتخاب ${label} تولد`} onClick={event => event.stopPropagation()}
+            className="w-full max-w-sm overflow-hidden rounded-3xl border border-black/5 bg-[var(--surface)] p-3 shadow-2xl dark:border-white/10" dir="rtl">
+            <div className="flex items-center justify-between px-2 pb-2 pt-1">
+              <span className="text-sm font-black text-[var(--label)]">انتخاب {label} تولد</span>
+              <button type="button" aria-label="بستن" onClick={() => { setOpen(false); triggerRef.current?.focus() }} className="flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--surface-2)] text-[var(--label-2)]"><Icon name="xmark" size={16} /></button>
+            </div>
+            <div className="max-h-[min(50dvh,320px)] overflow-y-auto overscroll-contain rounded-2xl bg-[var(--surface-2)] p-1.5">
+              {options.map(option => (
+                <button key={option.value} ref={option.value === value ? selectedRef : null} type="button"
+                  aria-pressed={option.value === value}
+                  onClick={() => { onChange(option.value); setOpen(false); triggerRef.current?.focus() }}
+                  className={`flex min-h-11 w-full items-center justify-between rounded-xl px-4 text-sm font-bold tabular-nums transition-colors ${option.value === value ? 'bg-sky-500/15 text-sky-700 dark:text-sky-300' : 'text-[var(--label)] hover:bg-black/5 dark:hover:bg-white/10'}`}>
+                  <span>{option.label}</span>
+                  {option.value === value && <Icon name="check" size={16} />}
+                </button>
               ))}
-            </select>
+            </div>
           </div>
-          <div>
-            <label className="text-[10px] font-bold text-[var(--label-3)] block mb-1">ماه</label>
-            <select
-              value={month}
-              onChange={e => handleMonthChange(Number(e.target.value))}
-              className="w-full p-2 rounded-xl bg-[var(--surface-2)] text-[12px] font-black text-[var(--label)] border border-black/5 text-center cursor-pointer"
-            >
-              {PERSIAN_MONTHS.map((m, idx) => (
-                <option key={idx + 1} value={idx + 1}>{m}</option>
-              ))}
-            </select>
-          </div>
-          <div>
-            <label className="text-[10px] font-bold text-[var(--label-3)] block mb-1">سال</label>
-            <select
-              value={year}
-              onChange={e => handleYearChange(Number(e.target.value))}
-              className="w-full p-2 rounded-xl bg-[var(--surface-2)] text-[12px] font-black text-[var(--label)] border border-black/5 text-center font-mono cursor-pointer"
-            >
-              {Array.from({ length: 65 }, (_, i) => 1403 - 10 - i).map(y => (
-                <option key={y} value={y}>{toPersianDigits(y)}</option>
-              ))}
-            </select>
-          </div>
-        </div>
+        </div>, document.body
       )}
     </div>
   )
 }
 
+/** Solar Hijri birth date field using native, keyboard-accessible selectors. */
+export function PersianBirthDatePicker({ value, onChange }) {
+  const today = getPersianDate(new Date())
+  const selected = parseJalaliDate(value) || { year: today.year - 25, month: 1, day: 1 }
+  const { year, month, day } = selected
+  const maxMonth = year === today.year ? today.month : 12
+  const maxDay = Math.min(getDaysInJalaliMonth(year, month), year === today.year && month === today.month ? today.day : 31)
+  const firstYear = Math.min(today.year - 120, year)
+  const lastYear = Math.max(today.year, year)
+  const age = calculateAgeFromJalali(year, month, day, today)
+
+  const updateDate = (nextYear, nextMonth, nextDay) => {
+    const safeMonth = Math.min(nextMonth, nextYear === today.year ? today.month : 12)
+    const days = getDaysInJalaliMonth(nextYear, safeMonth)
+    const safeDay = Math.min(nextDay, days, nextYear === today.year && safeMonth === today.month ? today.day : days)
+    onChange(`${nextYear}/${String(safeMonth).padStart(2, '0')}/${String(safeDay).padStart(2, '0')}`)
+  }
+
+  return (
+    <div className="space-y-1.5 text-start">
+      <div className="flex items-center justify-between gap-2">
+        <span className="text-[11px] font-bold text-[var(--label-3)]">تاریخ تولد (تقویم شمسی)</span>
+        <span className="text-[11px] font-black text-[#0284C7] dark:text-sky-400 tabular-nums">
+          سن: {toPersianDigits(age)} سال
+        </span>
+      </div>
+      <input
+        type="date" name="bday" autoComplete="bday" tabIndex={-1} aria-hidden="true"
+        className="sr-only opacity-0 absolute pointer-events-none w-0 h-0"
+        onChange={e => {
+          if (!e.target.value) return
+          const date = getPersianDate(e.target.value)
+          if (date?.year && date?.month && date?.day) updateDate(date.year, date.month, date.day)
+        }}
+      />
+      <div className="grid grid-cols-3 gap-2">
+        <BirthDateOptionPicker label="روز" value={day} options={Array.from({ length: maxDay }, (_, i) => ({ value: i + 1, label: toPersianDigits(i + 1) }))} onChange={d => updateDate(year, month, d)} />
+        <BirthDateOptionPicker label="ماه" value={month} options={PERSIAN_MONTHS.slice(0, maxMonth).map((name, i) => ({ value: i + 1, label: name }))} onChange={m => updateDate(year, m, day)} />
+        <BirthDateOptionPicker label="سال" value={year} options={Array.from({ length: lastYear - firstYear + 1 }, (_, i) => ({ value: lastYear - i, label: toPersianDigits(lastYear - i) }))} onChange={y => updateDate(y, month, day)} />
+      </div>
+    </div>
+  )
+}

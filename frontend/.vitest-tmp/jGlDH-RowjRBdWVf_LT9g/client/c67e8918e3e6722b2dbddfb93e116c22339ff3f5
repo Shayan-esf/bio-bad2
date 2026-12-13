@@ -1,0 +1,25 @@
+__vite_ssr_exportName__("describeCompanionPose", () => { try { return describeCompanionPose } catch {} });
+// Pose geometry for CompanionSvgRenderer: which pose-flag is on, the viewBox that pose needs, and
+// the pixel height it renders at. Plain data so the renderer itself stays a thin composer.
+function describeCompanionPose(pose, size) {
+	const isMonster = pose === "shadow_monster";
+	const isCoachKneel = pose === "coach_kneeling";
+	const isCoachMeditate = pose === "coach_meditation";
+	const isCoachPushups = pose === "coach_pushups";
+	const isThinking = pose === "thinking_bubble";
+	const viewBox = isMonster ? "0 0 340 460" : isCoachKneel ? "0 0 340 420" : isCoachMeditate ? "0 0 340 400" : isCoachPushups ? "0 0 380 320" : isThinking ? "0 0 320 420" : "0 0 320 380";
+	const height = isMonster ? size * 1.35 : isCoachKneel ? size * 1.25 : isCoachMeditate ? size * 1.2 : isCoachPushups ? size * .95 : isThinking ? size * 1.3 : size * 1.18;
+	return {
+		isMonster,
+		isCoachKneel,
+		isCoachMeditate,
+		isCoachPushups,
+		isThinking,
+		viewBox,
+		height
+	};
+}
+//# sourceMappingSource=vite-generated
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJtYXBwaW5ncyI6IkFBQUEsQ0FBQTs7O0FBR08sU0FBUyxzQkFBc0IsTUFBTSxNQUFNO0NBQ2hELE1BQU0sWUFBWSxTQUFTO0NBQzNCLE1BQU0sZUFBZSxTQUFTO0NBQzlCLE1BQU0sa0JBQWtCLFNBQVM7Q0FDakMsTUFBTSxpQkFBaUIsU0FBUztDQUNoQyxNQUFNLGFBQWEsU0FBUztDQUU1QixNQUFNLFVBQVUsWUFDWixnQkFDQSxlQUNBLGdCQUNBLGtCQUNBLGdCQUNBLGlCQUNBLGdCQUNBLGFBQ0EsZ0JBQ0E7Q0FFSixNQUFNLFNBQVMsWUFDWCxPQUFPLE9BQ1AsZUFDQSxPQUFPLE9BQ1Asa0JBQ0EsT0FBTyxNQUNQLGlCQUNBLE9BQU8sTUFDUCxhQUNBLE9BQU8sTUFDUCxPQUFPO0NBRVgsT0FBTztFQUFFO0VBQVc7RUFBYztFQUFpQjtFQUFnQjtFQUFZO0VBQVM7Q0FBTztBQUNqRyIsIm5hbWVzIjpbXSwiaWdub3JlTGlzdCI6W10sInNvdXJjZXMiOlsiY29tcGFuaW9uLXN2Zy1sYXlvdXQuanMiXSwic291cmNlc0NvbnRlbnQiOlsiLy8gUG9zZSBnZW9tZXRyeSBmb3IgQ29tcGFuaW9uU3ZnUmVuZGVyZXI6IHdoaWNoIHBvc2UtZmxhZyBpcyBvbiwgdGhlIHZpZXdCb3ggdGhhdCBwb3NlIG5lZWRzLCBhbmRcbi8vIHRoZSBwaXhlbCBoZWlnaHQgaXQgcmVuZGVycyBhdC4gUGxhaW4gZGF0YSBzbyB0aGUgcmVuZGVyZXIgaXRzZWxmIHN0YXlzIGEgdGhpbiBjb21wb3Nlci5cblxuZXhwb3J0IGZ1bmN0aW9uIGRlc2NyaWJlQ29tcGFuaW9uUG9zZShwb3NlLCBzaXplKSB7XG4gIGNvbnN0IGlzTW9uc3RlciA9IHBvc2UgPT09ICdzaGFkb3dfbW9uc3RlcidcbiAgY29uc3QgaXNDb2FjaEtuZWVsID0gcG9zZSA9PT0gJ2NvYWNoX2tuZWVsaW5nJ1xuICBjb25zdCBpc0NvYWNoTWVkaXRhdGUgPSBwb3NlID09PSAnY29hY2hfbWVkaXRhdGlvbidcbiAgY29uc3QgaXNDb2FjaFB1c2h1cHMgPSBwb3NlID09PSAnY29hY2hfcHVzaHVwcydcbiAgY29uc3QgaXNUaGlua2luZyA9IHBvc2UgPT09ICd0aGlua2luZ19idWJibGUnXG5cbiAgY29uc3Qgdmlld0JveCA9IGlzTW9uc3RlclxuICAgID8gJzAgMCAzNDAgNDYwJ1xuICAgIDogaXNDb2FjaEtuZWVsXG4gICAgPyAnMCAwIDM0MCA0MjAnXG4gICAgOiBpc0NvYWNoTWVkaXRhdGVcbiAgICA/ICcwIDAgMzQwIDQwMCdcbiAgICA6IGlzQ29hY2hQdXNodXBzXG4gICAgPyAnMCAwIDM4MCAzMjAnXG4gICAgOiBpc1RoaW5raW5nXG4gICAgPyAnMCAwIDMyMCA0MjAnXG4gICAgOiAnMCAwIDMyMCAzODAnXG5cbiAgY29uc3QgaGVpZ2h0ID0gaXNNb25zdGVyXG4gICAgPyBzaXplICogMS4zNVxuICAgIDogaXNDb2FjaEtuZWVsXG4gICAgPyBzaXplICogMS4yNVxuICAgIDogaXNDb2FjaE1lZGl0YXRlXG4gICAgPyBzaXplICogMS4yXG4gICAgOiBpc0NvYWNoUHVzaHVwc1xuICAgID8gc2l6ZSAqIDAuOTVcbiAgICA6IGlzVGhpbmtpbmdcbiAgICA/IHNpemUgKiAxLjNcbiAgICA6IHNpemUgKiAxLjE4XG5cbiAgcmV0dXJuIHsgaXNNb25zdGVyLCBpc0NvYWNoS25lZWwsIGlzQ29hY2hNZWRpdGF0ZSwgaXNDb2FjaFB1c2h1cHMsIGlzVGhpbmtpbmcsIHZpZXdCb3gsIGhlaWdodCB9XG59XG4iXSwiZmlsZSI6Ii9zcmMvZG9tYWlucy9jb21wYW5pb24vbGliL2NvbXBhbmlvbi1zdmctbGF5b3V0LmpzIn0=
+
+//# vitestCache=W3siZmlsZSI6IjEiLCJpZCI6IjEiLCJ1cmwiOiIyIiwiaW1wb3J0ZWRVcmxzIjoiMyIsIm1hcHBpbmdzIjpmYWxzZX0sIkQ6L2NvZGUvbmV3LXNwb3J0IDIvZnJvbnRlbmQvc3JjL2RvbWFpbnMvY29tcGFuaW9uL2xpYi9jb21wYW5pb24tc3ZnLWxheW91dC5qcyIsIi9zcmMvZG9tYWlucy9jb21wYW5pb24vbGliL2NvbXBhbmlvbi1zdmctbGF5b3V0LmpzIixbXV0=

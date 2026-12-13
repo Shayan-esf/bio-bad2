@@ -1,0 +1,71 @@
+__vite_ssr_exportName__("swapActiveExercise", () => { try { return swapActiveExercise } catch {} });
+const __vite_ssr_import_0__ = await __vite_ssr_import__("/src/domains/workout/lib/history/history.js", {"importedNames":["supersetUnits","unitOf"]});
+
+function hasLoggedSet(entry) {
+	return Array.isArray(entry?.sets) && entry.sets.some((set) => set?.done === true);
+}
+/**
+* Swap one exact active-workout occurrence.
+*
+* Unlogged occurrences are replaced in place. Logged results are never relabelled: after explicit
+* confirmation, the replacement is inserted beside the original. A logged group member also
+* requires an explicit choice to keep the replacement in the group or detach it after the group.
+*/
+function swapActiveExercise(active, index, replacement, { loggedConfirmed = false, groupDisposition } = {}) {
+	if (!active || !Array.isArray(active.entries) || !replacement || index < 0 || index >= active.entries.length) return null;
+	const current = active.entries[index];
+	if (!hasLoggedSet(current)) {
+		const metadata = Object.fromEntries(Object.entries(current).filter(([key]) => ![
+			"id",
+			"target",
+			"plan",
+			"planned",
+			"carried",
+			"sets",
+			"sg"
+		].includes(key)));
+		active.entries[index] = {
+			...metadata,
+			...replacement,
+			replaced: true,
+			...current.sg ? { sg: current.sg } : {}
+		};
+		active.cur = index;
+		return {
+			inserted: false,
+			index
+		};
+	};
+	if (!loggedConfirmed) return {
+		needsConfirmation: true,
+		grouped: !!current.sg,
+		index
+	};
+	if (current.sg && !["keep", "detach"].includes(groupDisposition)) {
+		return {
+			needsConfirmation: true,
+			grouped: true,
+			index
+		};
+	};
+	const unit = (0,__vite_ssr_import_0__.unitOf)((0,__vite_ssr_import_0__.supersetUnits)(active.entries), index);
+	const keepGroup = current.sg && groupDisposition === "keep";
+	const insertAt = keepGroup ? index + 1 : unit.length > 1 ? unit.at(-1) + 1 : index + 1;
+	active.entries.splice(insertAt, 0, {
+		...replacement,
+		replaced: true,
+		// A swap does not change which routine the slot belongs to — carry its `rid` the same
+		// way `sg` is carried, so a combined session's WorkoutDetail groups stay contiguous.
+		...current.rid ? { rid: current.rid } : {},
+		...keepGroup ? { sg: current.sg } : {}
+	});
+	active.cur = insertAt;
+	return {
+		inserted: true,
+		index: insertAt
+	};
+}
+//# sourceMappingSource=vite-generated
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJtYXBwaW5ncyI6IkFBQUEsQ0FBQTtBQUFBOztBQUVBLFNBQVMsYUFBYSxPQUFPO0NBQzNCLE9BQU8sTUFBTSxRQUFRLE9BQU8sSUFBSSxLQUFLLE1BQU0sS0FBSyxNQUFLLFFBQU8sS0FBSyxTQUFTLElBQUk7QUFDaEY7Ozs7Ozs7O0FBU08sU0FBUyxtQkFBbUIsUUFBUSxPQUFPLGFBQWEsRUFDN0Qsa0JBQWtCLE9BQ2xCLHFCQUNFLENBQUMsR0FBRztDQUNOLElBQUksQ0FBQyxVQUFVLENBQUMsTUFBTSxRQUFRLE9BQU8sT0FBTyxLQUFLLENBQUMsZUFBZSxRQUFRLEtBQUssU0FBUyxPQUFPLFFBQVEsUUFBUSxPQUFPO0NBRXJILE1BQU0sVUFBVSxPQUFPLFFBQVE7Q0FDL0IsSUFBSSxDQUFDLGFBQWEsT0FBTyxHQUFHO0VBQzFCLE1BQU0sV0FBVyxPQUFPLFlBQVksT0FBTyxRQUFRLE9BQU8sQ0FBQyxDQUFDLFFBQVEsQ0FBQyxTQUNuRSxDQUFDO0dBQUM7R0FBTTtHQUFVO0dBQVE7R0FBVztHQUFXO0dBQVE7RUFBSSxDQUFDLENBQUMsU0FBUyxHQUFHLENBQzNFLENBQUM7RUFDRixPQUFPLFFBQVEsU0FBUztHQUFFLEdBQUc7R0FBVSxHQUFHO0dBQWEsVUFBVTtHQUFNLEdBQUksUUFBUSxLQUFLLEVBQUUsSUFBSSxRQUFRLEdBQUcsSUFBSSxDQUFDO0VBQUc7RUFDakgsT0FBTyxNQUFNO0VBQ2IsT0FBTztHQUFFLFVBQVU7R0FBTztFQUFNO0NBQ2xDO0NBRUEsSUFBSSxDQUFDLGlCQUFpQixPQUFPO0VBQUUsbUJBQW1CO0VBQU0sU0FBUyxDQUFDLENBQUMsUUFBUTtFQUFJO0NBQU07Q0FDckYsSUFBSSxRQUFRLE1BQU0sQ0FBQyxDQUFDLFFBQVEsUUFBUSxDQUFDLENBQUMsU0FBUyxnQkFBZ0IsR0FBRztFQUNoRSxPQUFPO0dBQUUsbUJBQW1CO0dBQU0sU0FBUztHQUFNO0VBQU07Q0FDekQ7Q0FFQSxNQUFNLE9BQU8saUNBQU8sd0NBQWMsT0FBTyxPQUFPLEdBQUcsS0FBSztDQUN4RCxNQUFNLFlBQVksUUFBUSxNQUFNLHFCQUFxQjtDQUNyRCxNQUFNLFdBQVcsWUFBWSxRQUFRLElBQUssS0FBSyxTQUFTLElBQUksS0FBSyxHQUFHLENBQUMsQ0FBQyxJQUFJLElBQUksUUFBUTtDQUN0RixPQUFPLFFBQVEsT0FBTyxVQUFVLEdBQUc7RUFDakMsR0FBRztFQUNILFVBQVU7OztFQUdWLEdBQUksUUFBUSxNQUFNLEVBQUUsS0FBSyxRQUFRLElBQUksSUFBSSxDQUFDO0VBQzFDLEdBQUksWUFBWSxFQUFFLElBQUksUUFBUSxHQUFHLElBQUksQ0FBQztDQUN4QyxDQUFDO0NBQ0QsT0FBTyxNQUFNO0NBQ2IsT0FBTztFQUFFLFVBQVU7RUFBTSxPQUFPO0NBQVM7QUFDM0MiLCJuYW1lcyI6W10sImlnbm9yZUxpc3QiOltdLCJzb3VyY2VzIjpbImFjdGl2ZS1leGVyY2lzZS1zd2FwLmpzIl0sInNvdXJjZXNDb250ZW50IjpbImltcG9ydCB7IHN1cGVyc2V0VW5pdHMsIHVuaXRPZiB9IGZyb20gJy4vaGlzdG9yeS9oaXN0b3J5LmpzJ1xyXG5cclxuZnVuY3Rpb24gaGFzTG9nZ2VkU2V0KGVudHJ5KSB7XHJcbiAgcmV0dXJuIEFycmF5LmlzQXJyYXkoZW50cnk/LnNldHMpICYmIGVudHJ5LnNldHMuc29tZShzZXQgPT4gc2V0Py5kb25lID09PSB0cnVlKVxyXG59XHJcblxyXG4vKipcclxuICogU3dhcCBvbmUgZXhhY3QgYWN0aXZlLXdvcmtvdXQgb2NjdXJyZW5jZS5cclxuICpcclxuICogVW5sb2dnZWQgb2NjdXJyZW5jZXMgYXJlIHJlcGxhY2VkIGluIHBsYWNlLiBMb2dnZWQgcmVzdWx0cyBhcmUgbmV2ZXIgcmVsYWJlbGxlZDogYWZ0ZXIgZXhwbGljaXRcclxuICogY29uZmlybWF0aW9uLCB0aGUgcmVwbGFjZW1lbnQgaXMgaW5zZXJ0ZWQgYmVzaWRlIHRoZSBvcmlnaW5hbC4gQSBsb2dnZWQgZ3JvdXAgbWVtYmVyIGFsc29cclxuICogcmVxdWlyZXMgYW4gZXhwbGljaXQgY2hvaWNlIHRvIGtlZXAgdGhlIHJlcGxhY2VtZW50IGluIHRoZSBncm91cCBvciBkZXRhY2ggaXQgYWZ0ZXIgdGhlIGdyb3VwLlxyXG4gKi9cclxuZXhwb3J0IGZ1bmN0aW9uIHN3YXBBY3RpdmVFeGVyY2lzZShhY3RpdmUsIGluZGV4LCByZXBsYWNlbWVudCwge1xyXG4gIGxvZ2dlZENvbmZpcm1lZCA9IGZhbHNlLFxyXG4gIGdyb3VwRGlzcG9zaXRpb25cclxufSA9IHt9KSB7XHJcbiAgaWYgKCFhY3RpdmUgfHwgIUFycmF5LmlzQXJyYXkoYWN0aXZlLmVudHJpZXMpIHx8ICFyZXBsYWNlbWVudCB8fCBpbmRleCA8IDAgfHwgaW5kZXggPj0gYWN0aXZlLmVudHJpZXMubGVuZ3RoKSByZXR1cm4gbnVsbFxyXG5cclxuICBjb25zdCBjdXJyZW50ID0gYWN0aXZlLmVudHJpZXNbaW5kZXhdXHJcbiAgaWYgKCFoYXNMb2dnZWRTZXQoY3VycmVudCkpIHtcclxuICAgIGNvbnN0IG1ldGFkYXRhID0gT2JqZWN0LmZyb21FbnRyaWVzKE9iamVjdC5lbnRyaWVzKGN1cnJlbnQpLmZpbHRlcigoW2tleV0pID0+IChcclxuICAgICAgIVsnaWQnLCAndGFyZ2V0JywgJ3BsYW4nLCAncGxhbm5lZCcsICdjYXJyaWVkJywgJ3NldHMnLCAnc2cnXS5pbmNsdWRlcyhrZXkpXHJcbiAgICApKSlcclxuICAgIGFjdGl2ZS5lbnRyaWVzW2luZGV4XSA9IHsgLi4ubWV0YWRhdGEsIC4uLnJlcGxhY2VtZW50LCByZXBsYWNlZDogdHJ1ZSwgLi4uKGN1cnJlbnQuc2cgPyB7IHNnOiBjdXJyZW50LnNnIH0gOiB7fSkgfVxyXG4gICAgYWN0aXZlLmN1ciA9IGluZGV4XHJcbiAgICByZXR1cm4geyBpbnNlcnRlZDogZmFsc2UsIGluZGV4IH1cclxuICB9XHJcblxyXG4gIGlmICghbG9nZ2VkQ29uZmlybWVkKSByZXR1cm4geyBuZWVkc0NvbmZpcm1hdGlvbjogdHJ1ZSwgZ3JvdXBlZDogISFjdXJyZW50LnNnLCBpbmRleCB9XHJcbiAgaWYgKGN1cnJlbnQuc2cgJiYgIVsna2VlcCcsICdkZXRhY2gnXS5pbmNsdWRlcyhncm91cERpc3Bvc2l0aW9uKSkge1xyXG4gICAgcmV0dXJuIHsgbmVlZHNDb25maXJtYXRpb246IHRydWUsIGdyb3VwZWQ6IHRydWUsIGluZGV4IH1cclxuICB9XHJcblxyXG4gIGNvbnN0IHVuaXQgPSB1bml0T2Yoc3VwZXJzZXRVbml0cyhhY3RpdmUuZW50cmllcyksIGluZGV4KVxyXG4gIGNvbnN0IGtlZXBHcm91cCA9IGN1cnJlbnQuc2cgJiYgZ3JvdXBEaXNwb3NpdGlvbiA9PT0gJ2tlZXAnXHJcbiAgY29uc3QgaW5zZXJ0QXQgPSBrZWVwR3JvdXAgPyBpbmRleCArIDEgOiAodW5pdC5sZW5ndGggPiAxID8gdW5pdC5hdCgtMSkgKyAxIDogaW5kZXggKyAxKVxyXG4gIGFjdGl2ZS5lbnRyaWVzLnNwbGljZShpbnNlcnRBdCwgMCwge1xyXG4gICAgLi4ucmVwbGFjZW1lbnQsXHJcbiAgICByZXBsYWNlZDogdHJ1ZSxcclxuICAgIC8vIEEgc3dhcCBkb2VzIG5vdCBjaGFuZ2Ugd2hpY2ggcm91dGluZSB0aGUgc2xvdCBiZWxvbmdzIHRvIOKAlCBjYXJyeSBpdHMgYHJpZGAgdGhlIHNhbWVcclxuICAgIC8vIHdheSBgc2dgIGlzIGNhcnJpZWQsIHNvIGEgY29tYmluZWQgc2Vzc2lvbidzIFdvcmtvdXREZXRhaWwgZ3JvdXBzIHN0YXkgY29udGlndW91cy5cclxuICAgIC4uLihjdXJyZW50LnJpZCA/IHsgcmlkOiBjdXJyZW50LnJpZCB9IDoge30pLFxyXG4gICAgLi4uKGtlZXBHcm91cCA/IHsgc2c6IGN1cnJlbnQuc2cgfSA6IHt9KVxyXG4gIH0pXHJcbiAgYWN0aXZlLmN1ciA9IGluc2VydEF0XHJcbiAgcmV0dXJuIHsgaW5zZXJ0ZWQ6IHRydWUsIGluZGV4OiBpbnNlcnRBdCB9XHJcbn1cclxuIl0sImZpbGUiOiIvc3JjL2RvbWFpbnMvd29ya291dC9saWIvYWN0aXZlLWV4ZXJjaXNlLXN3YXAuanMifQ==
+
+//# vitestCache=W3siZmlsZSI6IjEiLCJpZCI6IjEiLCJ1cmwiOiIyIiwiaW1wb3J0ZWRVcmxzIjoiMyIsIm1hcHBpbmdzIjpmYWxzZX0sIkQ6L2NvZGUvbmV3LXNwb3J0IDIvZnJvbnRlbmQvc3JjL2RvbWFpbnMvd29ya291dC9saWIvYWN0aXZlLWV4ZXJjaXNlLXN3YXAuanMiLCIvc3JjL2RvbWFpbnMvd29ya291dC9saWIvYWN0aXZlLWV4ZXJjaXNlLXN3YXAuanMiLFtdXQ==

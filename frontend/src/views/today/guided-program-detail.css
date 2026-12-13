@@ -602,6 +602,74 @@
   box-shadow: none;
 }
 
+.guided-abandon-wrap {
+  margin-top: 20px;
+}
+
+.guided-abandon-btn {
+  width: 100%;
+  min-height: 46px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border-radius: 16px;
+  border: 1px solid color-mix(in srgb, #ef4444 26%, transparent);
+  background: color-mix(in srgb, #ef4444 9%, var(--surface));
+  color: #dc2626;
+  font-size: 13.5px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+[data-theme="dark"] .guided-abandon-btn {
+  color: #f87171;
+}
+
+.guided-abandon-confirm {
+  display: grid;
+  gap: 10px;
+  padding: 14px;
+  border-radius: 18px;
+  border: 1px solid color-mix(in srgb, #ef4444 26%, transparent);
+  background: color-mix(in srgb, #ef4444 7%, var(--surface));
+  text-align: center;
+}
+
+.guided-abandon-confirm p {
+  margin: 0;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--label-2);
+}
+
+.guided-abandon-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.guided-abandon-cancel,
+.guided-abandon-submit {
+  min-height: 40px;
+  border-radius: 12px;
+  font-size: 12.5px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.guided-abandon-cancel {
+  border: 1px solid var(--border-hairline, var(--sep));
+  background: var(--surface);
+  color: var(--label);
+}
+
+.guided-abandon-submit {
+  border: 0;
+  background: #dc2626;
+  color: #fff;
+}
+
 .guided-detail button:focus-visible,
 .guided-session button:focus-visible {
   outline: 2px solid #155dfc;

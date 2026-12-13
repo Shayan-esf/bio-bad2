@@ -1,0 +1,44 @@
+__vite_ssr_exportName__("default", () => { try { return StepsEducationalCard } catch {} });
+const __vite_ssr_import_0__ = await __vite_ssr_import__("/src/shared/lib/i18n/i18n.js", {"importedNames":["baseLang","getLang"]});
+const __vite_ssr_import_1__ = await __vite_ssr_import__("/src/domains/health/components/HealthEducationalCard.jsx", {"importedNames":["default"]});
+const __vite_ssr_import_2__ = await __vite_ssr_import__("/node_modules/react/jsx-dev-runtime.js", {"importedNames":["jsxDEV"]});
+
+
+var _jsxFileName = "D:/code/new-sport 2/frontend/src/domains/health/features/steps-details/StepsEducationalCard.jsx";
+
+function StepsEducationalCard() {
+	const isFa = (0,__vite_ssr_import_0__.baseLang)((0,__vite_ssr_import_0__.getLang)()) === "fa";
+	const items = [
+		{
+			id: "brisk-cadence",
+			title: isFa ? "۱. آستانه کادنس ۱۰۰ گام در دقیقه" : "1. The 100 SPM Brisk Threshold",
+			desc: isFa ? "بر اساس پژوهش‌های فیزیولوژی ورزشی، ریتم بالای ۱۰۰ قدم بر دقیقه سیستم قلبی-عروقی را در زون ۲ هوازی قرار داده و اکسیداسیون اسیدهای چرب را فعال می‌سازد." : "Exceeding 100 steps per minute recruits type I oxidative fibers and stimulates mitochondrial biogenesis."
+		},
+		{
+			id: "glucose-disposal",
+			title: isFa ? "۲. مهار جهش قند خون پس از غذا" : "2. Post-prandial Glucose Disposal",
+			desc: isFa ? "۱۰ تا ۱۵ دقیقه راه رفتن سبک بلافاصله پس از وعده‌های غذایی (به ویژه ناهار و شام) با انقباض غیرانسولینی عضلات چهارسر و دوقلو، گلوکز خون را بدون ترشح انسولین اضافی مصرف می‌کند." : "Light walking post-meal utilizes GLUT4 translocation independently of insulin, flattening glycemic spikes."
+		},
+		{
+			id: "circadian-entrainment",
+			title: isFa ? "۳. همگام‌سازی ساعت زیستی با نور صبحگاهی" : "3. Circadian Entrainment",
+			desc: isFa ? "پیاده‌روی ۵۰۰ تا ۱۰۰۰ گام در ۳۰ دقیقه اول بیداری زیر نور آفتاب، ترشح کورتیزول طبیعی را تحریک و زمان‌سنج ترشح ملاتونین شبانه را کالیبره می‌کند." : "Early morning strides reset the suprachiasmatic nucleus, elevating nocturnal melatonin onset."
+		}
+	];
+	return /* @__PURE__ */ (0,__vite_ssr_import_2__.jsxDEV)((0,__vite_ssr_import_1__.default), {
+		title: isFa ? "چرا پیاده‌روی تند از پیاده‌روی طولانی مؤثرتر است؟" : "Why Brisk Walking Beats Long Slow Distance?",
+		subtitle: isFa ? "راهنمای علمی شدت گام، تنظیم گلوکز و سلامت متابولیک" : "Metabolic adaptation, glucose disposal & cadence",
+		icon: "steps",
+		tone: "mint",
+		items,
+		initialExpandedIndex: 0
+	}, void 0, false, {
+		fileName: _jsxFileName,
+		lineNumber: 32,
+		columnNumber: 5
+	}, this);
+}
+//# sourceMappingSource=vite-generated
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJtYXBwaW5ncyI6IkFBQUEsQ0FBQTtBQUFBO0FBQ0E7Ozs7OztBQUVlLFNBQVMsdUJBQXVCO0NBQzdDLE1BQU0sT0FBTyxtQ0FBUyxtQ0FBUyxNQUFNO0NBRXJDLE1BQU0sUUFBUTtFQUNaO0dBQ0UsSUFBSTtHQUNKLE9BQU8sT0FBTyxxQ0FBcUM7R0FDbkQsTUFBTSxPQUNGLDBKQUNBO0VBQ047RUFDQTtHQUNFLElBQUk7R0FDSixPQUFPLE9BQU8sa0NBQWtDO0dBQ2hELE1BQU0sT0FDRixrTEFDQTtFQUNOO0VBQ0E7R0FDRSxJQUFJO0dBQ0osT0FBTyxPQUFPLDRDQUE0QztHQUMxRCxNQUFNLE9BQ0YsbUpBQ0E7RUFDTjtDQUNGO0NBRUEsT0FDRSxvREFBQyxnQ0FBRDtFQUNFLE9BQU8sT0FBTyxzREFBc0Q7RUFDcEUsVUFBVSxPQUFPLHVEQUF1RDtFQUN4RSxNQUFLO0VBQ0wsTUFBSztFQUNFO0VBQ1Asc0JBQXNCO0NBQ3ZCOzs7OztBQUVMIiwibmFtZXMiOltdLCJpZ25vcmVMaXN0IjpbXSwic291cmNlcyI6WyJTdGVwc0VkdWNhdGlvbmFsQ2FyZC5qc3giXSwic291cmNlc0NvbnRlbnQiOlsiaW1wb3J0IHsgYmFzZUxhbmcsIGdldExhbmcgfSBmcm9tICdAc2hhcmVkL2xpYi9pMThuL2kxOG4uanMnXG5pbXBvcnQgSGVhbHRoRWR1Y2F0aW9uYWxDYXJkIGZyb20gJy4uLy4uL2NvbXBvbmVudHMvSGVhbHRoRWR1Y2F0aW9uYWxDYXJkLmpzeCdcblxuZXhwb3J0IGRlZmF1bHQgZnVuY3Rpb24gU3RlcHNFZHVjYXRpb25hbENhcmQoKSB7XG4gIGNvbnN0IGlzRmEgPSBiYXNlTGFuZyhnZXRMYW5nKCkpID09PSAnZmEnXG5cbiAgY29uc3QgaXRlbXMgPSBbXG4gICAge1xuICAgICAgaWQ6ICdicmlzay1jYWRlbmNlJyxcbiAgICAgIHRpdGxlOiBpc0ZhID8gJ9uxLiDYotiz2KrYp9mG2Ycg2qnYp9iv2YbYsyDbsduw27Ag2q/Yp9mFINiv2LEg2K/ZgtuM2YLZhycgOiAnMS4gVGhlIDEwMCBTUE0gQnJpc2sgVGhyZXNob2xkJyxcbiAgICAgIGRlc2M6IGlzRmFcbiAgICAgICAgPyAn2KjYsSDYp9iz2KfYsyDZvtqY2YjZh9i04oCM2YfYp9uMINmB24zYstuM2YjZhNmI2pjbjCDZiNix2LLYtNuM2Iwg2LHbjNiq2YUg2KjYp9mE2KfbjCDbsduw27Ag2YLYr9mFINio2LEg2K/ZgtuM2YLZhyDYs9uM2LPYqtmFINmC2YTYqNuMLdi52LHZiNmC24wg2LHYpyDYr9ixINiy2YjZhiDbsiDZh9mI2KfYstuMINmC2LHYp9ixINiv2KfYr9mHINmIINin2qnYs9uM2K/Yp9iz24zZiNmGINin2LPbjNiv2YfYp9uMINqG2LHYqCDYsdinINmB2LnYp9mEINmF24zigIzYs9in2LLYry4nXG4gICAgICAgIDogJ0V4Y2VlZGluZyAxMDAgc3RlcHMgcGVyIG1pbnV0ZSByZWNydWl0cyB0eXBlIEkgb3hpZGF0aXZlIGZpYmVycyBhbmQgc3RpbXVsYXRlcyBtaXRvY2hvbmRyaWFsIGJpb2dlbmVzaXMuJ1xuICAgIH0sXG4gICAge1xuICAgICAgaWQ6ICdnbHVjb3NlLWRpc3Bvc2FsJyxcbiAgICAgIHRpdGxlOiBpc0ZhID8gJ9uyLiDZhdmH2KfYsSDYrNmH2LQg2YLZhtivINiu2YjZhiDZvtizINin2LIg2LrYsNinJyA6ICcyLiBQb3N0LXByYW5kaWFsIEdsdWNvc2UgRGlzcG9zYWwnLFxuICAgICAgZGVzYzogaXNGYVxuICAgICAgICA/ICfbsduwINiq2Kcg27HbtSDYr9mC24zZgtmHINix2KfZhyDYsdmB2KrZhiDYs9io2qkg2KjZhNin2YHYp9i12YTZhyDZvtizINin2LIg2YjYudiv2YfigIzZh9in24wg2LrYsNin24zbjCAo2KjZhyDZiNuM2pjZhyDZhtin2YfYp9ixINmIINi02KfZhSkg2KjYpyDYp9mG2YLYqNin2LYg2LrbjNix2KfZhtiz2YjZhNuM2YbbjCDYudi22YTYp9iqINqG2YfYp9ix2LPYsSDZiCDYr9mI2YLZhNmI2Iwg2q/ZhNmI2qnYsiDYrtmI2YYg2LHYpyDYqNiv2YjZhiDYqtix2LTYrSDYp9mG2LPZiNmE24zZhiDYp9i22KfZgduMINmF2LXYsdmBINmF24zigIzaqdmG2K8uJ1xuICAgICAgICA6ICdMaWdodCB3YWxraW5nIHBvc3QtbWVhbCB1dGlsaXplcyBHTFVUNCB0cmFuc2xvY2F0aW9uIGluZGVwZW5kZW50bHkgb2YgaW5zdWxpbiwgZmxhdHRlbmluZyBnbHljZW1pYyBzcGlrZXMuJ1xuICAgIH0sXG4gICAge1xuICAgICAgaWQ6ICdjaXJjYWRpYW4tZW50cmFpbm1lbnQnLFxuICAgICAgdGl0bGU6IGlzRmEgPyAn27MuINmH2YXar9in2YXigIzYs9in2LLbjCDYs9in2LnYqiDYstuM2LPYqtuMINio2Kcg2YbZiNixINi12KjYrdqv2KfZh9uMJyA6ICczLiBDaXJjYWRpYW4gRW50cmFpbm1lbnQnLFxuICAgICAgZGVzYzogaXNGYVxuICAgICAgICA/ICfZvtuM2KfYr9mH4oCM2LHZiNuMINu127DbsCDYqtinINux27DbsNuwINqv2KfZhSDYr9ixINuz27Ag2K/ZgtuM2YLZhyDYp9mI2YQg2KjbjNiv2KfYsduMINiy24zYsSDZhtmI2LEg2KLZgdiq2KfYqNiMINiq2LHYtNitINqp2YjYsdiq24zYstmI2YQg2LfYqNuM2LnbjCDYsdinINiq2K3YsduM2qkg2Ygg2LLZhdin2YbigIzYs9mG2Kwg2KrYsdi02K0g2YXZhNin2KrZiNmG24zZhiDYtNio2KfZhtmHINix2Kcg2qnYp9mE24zYqNix2Ycg2YXbjOKAjNqp2YbYry4nXG4gICAgICAgIDogJ0Vhcmx5IG1vcm5pbmcgc3RyaWRlcyByZXNldCB0aGUgc3VwcmFjaGlhc21hdGljIG51Y2xldXMsIGVsZXZhdGluZyBub2N0dXJuYWwgbWVsYXRvbmluIG9uc2V0LidcbiAgICB9XG4gIF1cblxuICByZXR1cm4gKFxuICAgIDxIZWFsdGhFZHVjYXRpb25hbENhcmRcbiAgICAgIHRpdGxlPXtpc0ZhID8gJ9qG2LHYpyDZvtuM2KfYr9mH4oCM2LHZiNuMINiq2YbYryDYp9iyINm+24zYp9iv2YfigIzYsdmI24wg2LfZiNmE2KfZhtuMINmF2KTYq9ix2KrYsSDYp9iz2KrYnycgOiAnV2h5IEJyaXNrIFdhbGtpbmcgQmVhdHMgTG9uZyBTbG93IERpc3RhbmNlPyd9XG4gICAgICBzdWJ0aXRsZT17aXNGYSA/ICfYsdin2YfZhtmF2KfbjCDYudmE2YXbjCDYtNiv2Kog2q/Yp9mF2Iwg2KrZhti424zZhSDar9mE2YjaqdiyINmIINiz2YTYp9mF2Kog2YXYqtin2KjZiNmE24zaqScgOiAnTWV0YWJvbGljIGFkYXB0YXRpb24sIGdsdWNvc2UgZGlzcG9zYWwgJiBjYWRlbmNlJ31cbiAgICAgIGljb249XCJzdGVwc1wiXG4gICAgICB0b25lPVwibWludFwiXG4gICAgICBpdGVtcz17aXRlbXN9XG4gICAgICBpbml0aWFsRXhwYW5kZWRJbmRleD17MH1cbiAgICAvPlxuICApXG59XG4iXSwiZmlsZSI6Ii9zcmMvZG9tYWlucy9oZWFsdGgvZmVhdHVyZXMvc3RlcHMtZGV0YWlscy9TdGVwc0VkdWNhdGlvbmFsQ2FyZC5qc3gifQ==
+
+//# vitestCache=W3siZmlsZSI6IjEiLCJpZCI6IjEiLCJ1cmwiOiIyIiwiaW1wb3J0ZWRVcmxzIjoiMyIsIm1hcHBpbmdzIjpmYWxzZX0sIkQ6L2NvZGUvbmV3LXNwb3J0IDIvZnJvbnRlbmQvc3JjL2RvbWFpbnMvaGVhbHRoL2ZlYXR1cmVzL3N0ZXBzLWRldGFpbHMvU3RlcHNFZHVjYXRpb25hbENhcmQuanN4IiwiL3NyYy9kb21haW5zL2hlYWx0aC9mZWF0dXJlcy9zdGVwcy1kZXRhaWxzL1N0ZXBzRWR1Y2F0aW9uYWxDYXJkLmpzeCIsW11d

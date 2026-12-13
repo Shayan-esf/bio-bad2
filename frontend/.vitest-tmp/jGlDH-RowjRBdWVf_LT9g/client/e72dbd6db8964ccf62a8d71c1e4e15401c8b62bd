@@ -1,0 +1,47 @@
+__vite_ssr_exportName__("formatFa", () => { try { return formatFa } catch {} });
+__vite_ssr_exportName__("describeArcCCW", () => { try { return describeArcCCW } catch {} });
+/**
+* Format numbers with comma grouping in Persian digits:
+* 1346 -> ۱,۳۴۶
+* 1850 -> ۱,۸۵۰
+*/
+function formatFa(val) {
+	if (val === null || val === undefined) return "۰";
+	const num = Math.round(Number(val) || 0);
+	const formatted = num.toLocaleString("en-US");
+	const faDigits = [
+		"۰",
+		"۱",
+		"۲",
+		"۳",
+		"۴",
+		"۵",
+		"۶",
+		"۷",
+		"۸",
+		"۹"
+	];
+	return formatted.replace(/[0-9]/g, (d) => faDigits[+d]);
+};
+/**
+* Generate SVG Arc Path sweeping Counter-Clockwise (CCW)
+* Starts from startAngle (rad) and sweeps counter-clockwise to endAngle (rad)
+* in RTL right-to-left natural progression.
+*/
+function describeArcCCW(cx, cy, r, startAngle, endAngle) {
+	const diff = startAngle - endAngle;
+	if (diff <= .001) return "";
+	const clampedDiff = Math.min(diff, 2 * Math.PI - .001);
+	const actualEndAngle = startAngle - clampedDiff;
+	const startX = cx + r * Math.cos(startAngle);
+	const startY = cy + r * Math.sin(startAngle);
+	const endX = cx + r * Math.cos(actualEndAngle);
+	const endY = cy + r * Math.sin(actualEndAngle);
+	const largeArcFlag = clampedDiff > Math.PI ? 1 : 0;
+	const sweepFlag = 0;
+	return `M ${startX.toFixed(2)} ${startY.toFixed(2)} A ${r} ${r} 0 ${largeArcFlag} ${sweepFlag} ${endX.toFixed(2)} ${endY.toFixed(2)}`;
+}
+//# sourceMappingSource=vite-generated
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJtYXBwaW5ncyI6IkFBQUEsQ0FBQTs7Ozs7OztBQUtPLFNBQVMsU0FBUyxLQUFLO0NBQzVCLElBQUksUUFBUSxRQUFRLFFBQVEsV0FBVyxPQUFPO0NBQzlDLE1BQU0sTUFBTSxLQUFLLE1BQU0sT0FBTyxHQUFHLEtBQUssQ0FBQztDQUN2QyxNQUFNLFlBQVksSUFBSSxlQUFlLE9BQU87Q0FDNUMsTUFBTSxXQUFXO0VBQUM7RUFBSztFQUFLO0VBQUs7RUFBSztFQUFLO0VBQUs7RUFBSztFQUFLO0VBQUs7Q0FBRztDQUNsRSxPQUFPLFVBQVUsUUFBUSxXQUFVLE1BQUssU0FBUyxDQUFDLEVBQUU7QUFDdEQ7Ozs7OztBQU9PLFNBQVMsZUFBZSxJQUFJLElBQUksR0FBRyxZQUFZLFVBQVU7Q0FDOUQsTUFBTSxPQUFPLGFBQWE7Q0FDMUIsSUFBSSxRQUFRLE1BQU8sT0FBTztDQUMxQixNQUFNLGNBQWMsS0FBSyxJQUFJLE1BQU0sSUFBSSxLQUFLLEtBQUssSUFBSztDQUN0RCxNQUFNLGlCQUFpQixhQUFhO0NBRXBDLE1BQU0sU0FBUyxLQUFLLElBQUksS0FBSyxJQUFJLFVBQVU7Q0FDM0MsTUFBTSxTQUFTLEtBQUssSUFBSSxLQUFLLElBQUksVUFBVTtDQUMzQyxNQUFNLE9BQU8sS0FBSyxJQUFJLEtBQUssSUFBSSxjQUFjO0NBQzdDLE1BQU0sT0FBTyxLQUFLLElBQUksS0FBSyxJQUFJLGNBQWM7Q0FFN0MsTUFBTSxlQUFlLGNBQWMsS0FBSyxLQUFLLElBQUk7Q0FDakQsTUFBTSxZQUFZO0NBRWxCLE9BQU8sS0FBSyxPQUFPLFFBQVEsQ0FBQyxFQUFFLEdBQUcsT0FBTyxRQUFRLENBQUMsRUFBRSxLQUFLLEVBQUUsR0FBRyxFQUFFLEtBQUssYUFBYSxHQUFHLFVBQVUsR0FBRyxLQUFLLFFBQVEsQ0FBQyxFQUFFLEdBQUcsS0FBSyxRQUFRLENBQUM7QUFDcEkiLCJuYW1lcyI6W10sImlnbm9yZUxpc3QiOltdLCJzb3VyY2VzIjpbImNhbG9yaWVzLW92ZXJ2aWV3LW1vZGVsLmpzIl0sInNvdXJjZXNDb250ZW50IjpbIi8qKlxuICogRm9ybWF0IG51bWJlcnMgd2l0aCBjb21tYSBncm91cGluZyBpbiBQZXJzaWFuIGRpZ2l0czpcbiAqIDEzNDYgLT4g27Es27PbtNu2XG4gKiAxODUwIC0+INuxLNu427XbsFxuICovXG5leHBvcnQgZnVuY3Rpb24gZm9ybWF0RmEodmFsKSB7XG4gIGlmICh2YWwgPT09IG51bGwgfHwgdmFsID09PSB1bmRlZmluZWQpIHJldHVybiAn27AnXG4gIGNvbnN0IG51bSA9IE1hdGgucm91bmQoTnVtYmVyKHZhbCkgfHwgMClcbiAgY29uc3QgZm9ybWF0dGVkID0gbnVtLnRvTG9jYWxlU3RyaW5nKCdlbi1VUycpXG4gIGNvbnN0IGZhRGlnaXRzID0gWyfbsCcsICfbsScsICfbsicsICfbsycsICfbtCcsICfbtScsICfbticsICfbtycsICfbuCcsICfbuSddXG4gIHJldHVybiBmb3JtYXR0ZWQucmVwbGFjZSgvWzAtOV0vZywgZCA9PiBmYURpZ2l0c1srZF0pXG59XG5cbi8qKlxuICogR2VuZXJhdGUgU1ZHIEFyYyBQYXRoIHN3ZWVwaW5nIENvdW50ZXItQ2xvY2t3aXNlIChDQ1cpXG4gKiBTdGFydHMgZnJvbSBzdGFydEFuZ2xlIChyYWQpIGFuZCBzd2VlcHMgY291bnRlci1jbG9ja3dpc2UgdG8gZW5kQW5nbGUgKHJhZClcbiAqIGluIFJUTCByaWdodC10by1sZWZ0IG5hdHVyYWwgcHJvZ3Jlc3Npb24uXG4gKi9cbmV4cG9ydCBmdW5jdGlvbiBkZXNjcmliZUFyY0NDVyhjeCwgY3ksIHIsIHN0YXJ0QW5nbGUsIGVuZEFuZ2xlKSB7XG4gIGNvbnN0IGRpZmYgPSBzdGFydEFuZ2xlIC0gZW5kQW5nbGVcbiAgaWYgKGRpZmYgPD0gMC4wMDEpIHJldHVybiAnJ1xuICBjb25zdCBjbGFtcGVkRGlmZiA9IE1hdGgubWluKGRpZmYsIDIgKiBNYXRoLlBJIC0gMC4wMDEpXG4gIGNvbnN0IGFjdHVhbEVuZEFuZ2xlID0gc3RhcnRBbmdsZSAtIGNsYW1wZWREaWZmXG5cbiAgY29uc3Qgc3RhcnRYID0gY3ggKyByICogTWF0aC5jb3Moc3RhcnRBbmdsZSlcbiAgY29uc3Qgc3RhcnRZID0gY3kgKyByICogTWF0aC5zaW4oc3RhcnRBbmdsZSlcbiAgY29uc3QgZW5kWCA9IGN4ICsgciAqIE1hdGguY29zKGFjdHVhbEVuZEFuZ2xlKVxuICBjb25zdCBlbmRZID0gY3kgKyByICogTWF0aC5zaW4oYWN0dWFsRW5kQW5nbGUpXG5cbiAgY29uc3QgbGFyZ2VBcmNGbGFnID0gY2xhbXBlZERpZmYgPiBNYXRoLlBJID8gMSA6IDBcbiAgY29uc3Qgc3dlZXBGbGFnID0gMCAvLyAwID0gY291bnRlci1jbG9ja3dpc2VcblxuICByZXR1cm4gYE0gJHtzdGFydFgudG9GaXhlZCgyKX0gJHtzdGFydFkudG9GaXhlZCgyKX0gQSAke3J9ICR7cn0gMCAke2xhcmdlQXJjRmxhZ30gJHtzd2VlcEZsYWd9ICR7ZW5kWC50b0ZpeGVkKDIpfSAke2VuZFkudG9GaXhlZCgyKX1gXG59Il0sImZpbGUiOiIvc3JjL2RvbWFpbnMvbnV0cml0aW9uL2ZlYXR1cmVzL2NhbG9yaWVzL2NvbXBvbmVudHMvY2Fsb3JpZXMtb3ZlcnZpZXcvY2Fsb3JpZXMtb3ZlcnZpZXctbW9kZWwuanMifQ==
+
+//# vitestCache=W3siZmlsZSI6IjEiLCJpZCI6IjEiLCJ1cmwiOiIyIiwiaW1wb3J0ZWRVcmxzIjoiMyIsIm1hcHBpbmdzIjpmYWxzZX0sIkQ6L2NvZGUvbmV3LXNwb3J0IDIvZnJvbnRlbmQvc3JjL2RvbWFpbnMvbnV0cml0aW9uL2ZlYXR1cmVzL2NhbG9yaWVzL2NvbXBvbmVudHMvY2Fsb3JpZXMtb3ZlcnZpZXcvY2Fsb3JpZXMtb3ZlcnZpZXctbW9kZWwuanMiLCIvc3JjL2RvbWFpbnMvbnV0cml0aW9uL2ZlYXR1cmVzL2NhbG9yaWVzL2NvbXBvbmVudHMvY2Fsb3JpZXMtb3ZlcnZpZXcvY2Fsb3JpZXMtb3ZlcnZpZXctbW9kZWwuanMiLFtdXQ==

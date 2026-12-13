@@ -379,40 +379,15 @@ export function renderLoopRows({ S, addToSeq, checkCardio, checkWarmup, editing,
                   })}
                 </div>
               ) : (
-                /* Luxury Ever Health Spotlight Card for Empty Rotation */
-                <div className="relative overflow-hidden p-6 rounded-3xl bg-[var(--surface)] border border-[var(--sep)] shadow-xs flex flex-col items-center text-center gap-3">
-                  <div
-                    className="pointer-events-none absolute -top-10 -right-10 w-40 h-40 rounded-full blur-2xl opacity-40 dark:opacity-20"
-                    style={{ background: 'var(--glow-stress, #e0f2fe)' }}
-                  />
-
-                  <div className="flex items-center gap-2 relative">
-                    <span className="card-icon-squircle blue flex-none" style={{ width: 36, height: 36, borderRadius: 12 }}>
-                      <Icon name="repeat" style={{ fontSize: 17 }} />
-                    </span>
-                    <div className="text-xs font-bold text-[var(--label-2)]">
-                      {t('No rotation yet.')}
-                    </div>
-                  </div>
-
-                  <div className="text-sm font-black text-[var(--label-1)] relative">
-                    {isFa ? 'الگوی چرخشی (Rotation) چیست؟' : 'What is a workout rotation?'}
-                  </div>
-
-                  <div className="text-xs text-[var(--label-2)] max-w-sm leading-relaxed relative">
-                    {isFa
-                      ? 'روشی منعطف برای اجرای پیوسته روتین‌ها بدون وابستگی به تقویم؛ نوبت تمرین بعدی با تغییر روز از بین نمی‌رود.'
-                      : t('A flexible way to train without fixed weekdays. Routines follow a continuous order: miss a day, and your next routine simply waits for your next workout.')}
-                  </div>
-
-                  <button
-                    type="button"
-                    className="mt-1 relative inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold text-[var(--on-primary)] bg-[var(--primary-action)] hover:opacity-90 active:scale-95 transition-all shadow-xs cursor-pointer border-0"
-                    aria-label="Add routine to the rotation"
-                    onClick={addToSeq}
-                  >
-                    <Icon name="plus" style={{ fontSize: 13 }} />
-                    <span>{isFa ? 'افزودن اولین روتین به چرخه' : 'Add to the rotation'}</span>
+                <div className="flex flex-col items-center justify-center gap-3 rounded-3xl border border-[var(--sep)] bg-[var(--surface)] p-8 text-center">
+                  <div className="w-14 h-14 rounded-2xl bg-[var(--surface-2)] text-[var(--label-1)] flex items-center justify-center" aria-hidden="true"><Icon name="repeat" size={24} /></div>
+                  <div className="text-base font-extrabold text-[var(--label-1)]">{t('No rotation yet.')}</div>
+                  <p className="m-0 max-w-xs text-xs leading-relaxed text-[var(--label-2)]">
+                    {isFa ? 'روتین‌ها را به ترتیب دلخواه اضافه کنید تا بدون وابستگی به روزهای هفته اجرا شوند.' : 'Add routines in order and follow them without fixed weekdays.'}
+                  </p>
+                  <button type="button" onClick={addToSeq}
+                    className="mt-2 min-h-12 w-full max-w-sm rounded-xl bg-black px-4 text-sm font-bold text-white transition-opacity hover:opacity-90 dark:bg-white dark:text-black">
+                    {isFa ? 'افزودن روتین به چرخه' : 'Add routine to rotation'}
                   </button>
                 </div>
               )

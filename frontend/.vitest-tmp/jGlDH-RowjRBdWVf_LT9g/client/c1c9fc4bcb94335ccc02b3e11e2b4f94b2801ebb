@@ -1,0 +1,113 @@
+__vite_ssr_exportName__("COACH_FEATURES", () => { try { return COACH_FEATURES } catch {} });
+__vite_ssr_exportName__("COACH_FEATURE_IDS", () => { try { return COACH_FEATURE_IDS } catch {} });
+__vite_ssr_exportName__("ALWAYS_ALLOWED_PAGES", () => { try { return ALWAYS_ALLOWED_PAGES } catch {} });
+__vite_ssr_exportName__("coachIsApproved", () => { try { return coachIsApproved } catch {} });
+__vite_ssr_exportName__("coachHasFeature", () => { try { return coachHasFeature } catch {} });
+__vite_ssr_exportName__("isCoachPageAllowed", () => { try { return isCoachPageAllowed } catch {} });
+__vite_ssr_exportName__("GYM_PAGE_ID", () => { try { return GYM_PAGE_ID } catch {} });
+__vite_ssr_exportName__("filterNavGroupsForCoach", () => { try { return filterNavGroupsForCoach } catch {} });
+const __vite_ssr_import_0__ = await __vite_ssr_import__("/src/domains/coaching/lib/coach-packages.js", {"importedNames":["isPackageFeatureAllowed"]});
+// Coach panel feature access: which coach-panel capabilities a coach may use.
+// A coach document carries an optional `features` map ({ [featureId]: boolean }).
+// If an explicit flag exists, it takes precedence; otherwise the coach's package tier
+// (freemium pay-per-send vs PRO) determines feature access.
+// Solar keeps its historical `solarEnabled` flag.
+
+const COACH_FEATURES = [
+	{
+		id: "shop",
+		label: "فروشگاه و سفارش‌ها",
+		icon: "shoppingBag",
+		desc: "ثبت کالا و مدیریت سفارش‌های خریداران در پنل مربی"
+	},
+	{
+		id: "workout_bank",
+		label: "بانک برنامه تمرینی",
+		icon: "barbell",
+		desc: "کتابخانه روتین‌ها و برنامه‌های تمرینی اختصاصی"
+	},
+	{
+		id: "diet_bank",
+		label: "بانک رژیم",
+		icon: "apple",
+		desc: "قالب‌های برنامه غذایی و رژیم‌های آماده"
+	},
+	{
+		id: "supplement_bank",
+		label: "بانک مکمل",
+		icon: "pill",
+		desc: "استک‌ها و برنامه‌های مکمل‌درمانی"
+	},
+	{
+		id: "bundles_compare",
+		label: "پکیج ۳۶۰ و مقایسه",
+		icon: "layers",
+		desc: "باندل تمرین/رژیم/مکمل و مقایسه با رقبا"
+	},
+	{
+		id: "challenge_studio",
+		label: "پکیج و چالش ۳۰ روزه",
+		icon: "trophy",
+		desc: "طراحی و عرضه پکیج‌های چالشی ۳۰ روزه"
+	},
+	{
+		id: "video_studio",
+		label: "استودیو دوره ویدیویی",
+		icon: "video",
+		desc: "تولید و انتشار دوره‌های ویدیویی"
+	},
+	{
+		id: "solar",
+		label: "سولار و لوسیون",
+		icon: "sun",
+		desc: "فروش محصولات سولار و پیگیری سفارش‌ها"
+	},
+	{
+		id: "gym",
+		label: "مدیریت باشگاه",
+		icon: "building",
+		desc: "ورود به پورتال مدیریت مجموعه و کلاس‌های باشگاه"
+	}
+];
+const COACH_FEATURE_IDS = COACH_FEATURES.map((f) => f.id);
+// Pages the coach panel never gates: the management core, the trainee dossier,
+// and the packages & subscriptions page.
+const ALWAYS_ALLOWED_PAGES = [
+	"overview",
+	"students",
+	"classes",
+	"requests",
+	"dossier",
+	"packages"
+];
+function coachIsApproved(coach) {
+	return coach?.status === "verified";
+};
+function coachHasFeature(coach, featureId, config) {
+	if (coach?.features && typeof coach.features[featureId] === "boolean") {
+		return coach.features[featureId];
+	};
+	if (featureId === "solar") return coach?.solarEnabled === true;
+	if (featureId === "gym") return coach?.features?.gym === true;
+	// An approved marketplace coach can always run a shop: the admin vouched for them, so the
+	// storefront belongs to their panel rather than to the PRO add-on tier. An explicit
+	// `features.shop` override (handled first) still lets the admin revoke it for one coach.
+	if (featureId === "shop" && coachIsApproved(coach)) return true;
+	return (0,__vite_ssr_import_0__.isPackageFeatureAllowed)(coach, featureId, config);
+};
+function isCoachPageAllowed(coach, page, config) {
+	if (ALWAYS_ALLOWED_PAGES.includes(page)) return true;
+	return coachHasFeature(coach, page, config);
+};
+// The nav item id used for the gym portal entry (not a coach-panel page).
+const GYM_PAGE_ID = "gym";
+function filterNavGroupsForCoach(groups, coach, config) {
+	return groups.map((group) => ({
+		...group,
+		items: group.items.filter((item) => isCoachPageAllowed(coach, item.page, config))
+	})).filter((group) => group.items.length > 0);
+}
+//# sourceMappingSource=vite-generated
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJtYXBwaW5ncyI6IkFBQUEsQ0FBQTs7Ozs7Ozs7QUFNQTs7Ozs7OztBQUVPLE1BQU0saUJBQWlCO0NBQzVCO0VBQUUsSUFBSTtFQUFRLE9BQU87RUFBc0IsTUFBTTtFQUFlLE1BQU07Q0FBbUQ7Q0FDekg7RUFBRSxJQUFJO0VBQWdCLE9BQU87RUFBc0IsTUFBTTtFQUFXLE1BQU07Q0FBZ0Q7Q0FDMUg7RUFBRSxJQUFJO0VBQWEsT0FBTztFQUFhLE1BQU07RUFBUyxNQUFNO0NBQXlDO0NBQ3JHO0VBQUUsSUFBSTtFQUFtQixPQUFPO0VBQWEsTUFBTTtFQUFRLE1BQU07Q0FBbUM7Q0FDcEc7RUFBRSxJQUFJO0VBQW1CLE9BQU87RUFBcUIsTUFBTTtFQUFVLE1BQU07Q0FBeUM7Q0FDcEg7RUFBRSxJQUFJO0VBQW9CLE9BQU87RUFBdUIsTUFBTTtFQUFVLE1BQU07Q0FBc0M7Q0FDcEg7RUFBRSxJQUFJO0VBQWdCLE9BQU87RUFBd0IsTUFBTTtFQUFTLE1BQU07Q0FBa0M7Q0FDNUc7RUFBRSxJQUFJO0VBQVMsT0FBTztFQUFrQixNQUFNO0VBQU8sTUFBTTtDQUF1QztDQUNsRztFQUFFLElBQUk7RUFBTyxPQUFPO0VBQWlCLE1BQU07RUFBWSxNQUFNO0NBQWlEO0FBQ2hIO0FBRU8sTUFBTSxvQkFBb0IsZUFBZSxLQUFJLE1BQUssRUFBRSxFQUFFOzs7QUFJdEQsTUFBTSx1QkFBdUI7Q0FBQztDQUFZO0NBQVk7Q0FBVztDQUFZO0NBQVc7QUFBVTtBQUVsRyxTQUFTLGdCQUFnQixPQUFPO0NBQ3JDLE9BQU8sT0FBTyxXQUFXO0FBQzNCO0FBRU8sU0FBUyxnQkFBZ0IsT0FBTyxXQUFXLFFBQVE7Q0FDeEQsSUFBSSxPQUFPLFlBQVksT0FBTyxNQUFNLFNBQVMsZUFBZSxXQUFXO0VBQ3JFLE9BQU8sTUFBTSxTQUFTO0NBQ3hCO0NBQ0EsSUFBSSxjQUFjLFNBQVMsT0FBTyxPQUFPLGlCQUFpQjtDQUMxRCxJQUFJLGNBQWMsT0FBTyxPQUFPLE9BQU8sVUFBVSxRQUFROzs7O0NBSXpELElBQUksY0FBYyxVQUFVLGdCQUFnQixLQUFLLEdBQUcsT0FBTztDQUMzRCxPQUFPLGtEQUF3QixPQUFPLFdBQVcsTUFBTTtBQUN6RDtBQUVPLFNBQVMsbUJBQW1CLE9BQU8sTUFBTSxRQUFRO0NBQ3RELElBQUkscUJBQXFCLFNBQVMsSUFBSSxHQUFHLE9BQU87Q0FDaEQsT0FBTyxnQkFBZ0IsT0FBTyxNQUFNLE1BQU07QUFDNUM7O0FBR08sTUFBTSxjQUFjO0FBRXBCLFNBQVMsd0JBQXdCLFFBQVEsT0FBTyxRQUFRO0NBQzdELE9BQU8sT0FBTyxLQUFJLFdBQVU7RUFDMUIsR0FBRztFQUNILE9BQU8sTUFBTSxNQUFNLFFBQU8sU0FBUSxtQkFBbUIsT0FBTyxLQUFLLE1BQU0sTUFBTSxDQUFDO0NBQ2hGLEVBQUUsQ0FBQyxDQUFDLFFBQU8sVUFBUyxNQUFNLE1BQU0sU0FBUyxDQUFDO0FBQzVDIiwibmFtZXMiOltdLCJpZ25vcmVMaXN0IjpbXSwic291cmNlcyI6WyJjb2FjaC1hY2Nlc3MuanMiXSwic291cmNlc0NvbnRlbnQiOlsiLy8gQ29hY2ggcGFuZWwgZmVhdHVyZSBhY2Nlc3M6IHdoaWNoIGNvYWNoLXBhbmVsIGNhcGFiaWxpdGllcyBhIGNvYWNoIG1heSB1c2UuXG4vLyBBIGNvYWNoIGRvY3VtZW50IGNhcnJpZXMgYW4gb3B0aW9uYWwgYGZlYXR1cmVzYCBtYXAgKHsgW2ZlYXR1cmVJZF06IGJvb2xlYW4gfSkuXG4vLyBJZiBhbiBleHBsaWNpdCBmbGFnIGV4aXN0cywgaXQgdGFrZXMgcHJlY2VkZW5jZTsgb3RoZXJ3aXNlIHRoZSBjb2FjaCdzIHBhY2thZ2UgdGllclxuLy8gKGZyZWVtaXVtIHBheS1wZXItc2VuZCB2cyBQUk8pIGRldGVybWluZXMgZmVhdHVyZSBhY2Nlc3MuXG4vLyBTb2xhciBrZWVwcyBpdHMgaGlzdG9yaWNhbCBgc29sYXJFbmFibGVkYCBmbGFnLlxuXG5pbXBvcnQgeyBpc1BhY2thZ2VGZWF0dXJlQWxsb3dlZCB9IGZyb20gJy4vY29hY2gtcGFja2FnZXMuanMnXG5cbmV4cG9ydCBjb25zdCBDT0FDSF9GRUFUVVJFUyA9IFtcbiAgeyBpZDogJ3Nob3AnLCBsYWJlbDogJ9mB2LHZiNi02q/Yp9mHINmIINiz2YHYp9ix2LTigIzZh9inJywgaWNvbjogJ3Nob3BwaW5nQmFnJywgZGVzYzogJ9ir2KjYqiDaqdin2YTYpyDZiCDZhdiv24zYsduM2Kog2LPZgdin2LHYtOKAjNmH2KfbjCDYrtix24zYr9in2LHYp9mGINiv2LEg2b7ZhtmEINmF2LHYqNuMJyB9LFxuICB7IGlkOiAnd29ya291dF9iYW5rJywgbGFiZWw6ICfYqNin2YbaqSDYqNix2YbYp9mF2Ycg2KrZhdix24zZhtuMJywgaWNvbjogJ2JhcmJlbGwnLCBkZXNjOiAn2qnYqtin2KjYrtin2YbZhyDYsdmI2KrbjNmG4oCM2YfYpyDZiCDYqNix2YbYp9mF2YfigIzZh9in24wg2KrZhdix24zZhtuMINin2K7Yqti12KfYtduMJyB9LFxuICB7IGlkOiAnZGlldF9iYW5rJywgbGFiZWw6ICfYqNin2YbaqSDYsdqY24zZhScsIGljb246ICdhcHBsZScsIGRlc2M6ICfZgtin2YTYqOKAjNmH2KfbjCDYqNix2YbYp9mF2Ycg2LrYsNin24zbjCDZiCDYsdqY24zZheKAjNmH2KfbjCDYotmF2KfYr9mHJyB9LFxuICB7IGlkOiAnc3VwcGxlbWVudF9iYW5rJywgbGFiZWw6ICfYqNin2YbaqSDZhdqp2YXZhCcsIGljb246ICdwaWxsJywgZGVzYzogJ9in2LPYqtqp4oCM2YfYpyDZiCDYqNix2YbYp9mF2YfigIzZh9in24wg2YXaqdmF2YTigIzYr9ix2YXYp9mG24wnIH0sXG4gIHsgaWQ6ICdidW5kbGVzX2NvbXBhcmUnLCBsYWJlbDogJ9m+2qnbjNisINuz27bbsCDZiCDZhdmC2KfbjNiz2YcnLCBpY29uOiAnbGF5ZXJzJywgZGVzYzogJ9io2KfZhtiv2YQg2KrZhdix24zZhi/YsdqY24zZhS/Zhdqp2YXZhCDZiCDZhdmC2KfbjNiz2Ycg2KjYpyDYsdmC2KjYpycgfSxcbiAgeyBpZDogJ2NoYWxsZW5nZV9zdHVkaW8nLCBsYWJlbDogJ9m+2qnbjNisINmIINqG2KfZhNi0INuz27Ag2LHZiNiy2YcnLCBpY29uOiAndHJvcGh5JywgZGVzYzogJ9i32LHYp9it24wg2Ygg2LnYsdi22Ycg2b7aqduM2KzigIzZh9in24wg2obYp9mE2LTbjCDbs9uwINix2YjYstmHJyB9LFxuICB7IGlkOiAndmlkZW9fc3R1ZGlvJywgbGFiZWw6ICfYp9iz2KrZiNiv24zZiCDYr9mI2LHZhyDZiNuM2K/bjNmI24zbjCcsIGljb246ICd2aWRlbycsIGRlc2M6ICfYqtmI2YTbjNivINmIINin2YbYqti02KfYsSDYr9mI2LHZh+KAjNmH2KfbjCDZiNuM2K/bjNmI24zbjCcgfSxcbiAgeyBpZDogJ3NvbGFyJywgbGFiZWw6ICfYs9mI2YTYp9ixINmIINmE2YjYs9uM2YjZhicsIGljb246ICdzdW4nLCBkZXNjOiAn2YHYsdmI2LQg2YXYrdi12YjZhNin2Kog2LPZiNmE2KfYsSDZiCDZvtuM2q/bjNix24wg2LPZgdin2LHYtOKAjNmH2KcnIH0sXG4gIHsgaWQ6ICdneW0nLCBsYWJlbDogJ9mF2K/bjNix24zYqiDYqNin2LTar9in2YcnLCBpY29uOiAnYnVpbGRpbmcnLCBkZXNjOiAn2YjYsdmI2K8g2KjZhyDZvtmI2LHYqtin2YQg2YXYr9uM2LHbjNiqINmF2KzZhdmI2LnZhyDZiCDaqdmE2KfYs+KAjNmH2KfbjCDYqNin2LTar9in2YcnIH1cbl1cblxuZXhwb3J0IGNvbnN0IENPQUNIX0ZFQVRVUkVfSURTID0gQ09BQ0hfRkVBVFVSRVMubWFwKGYgPT4gZi5pZClcblxuLy8gUGFnZXMgdGhlIGNvYWNoIHBhbmVsIG5ldmVyIGdhdGVzOiB0aGUgbWFuYWdlbWVudCBjb3JlLCB0aGUgdHJhaW5lZSBkb3NzaWVyLFxuLy8gYW5kIHRoZSBwYWNrYWdlcyAmIHN1YnNjcmlwdGlvbnMgcGFnZS5cbmV4cG9ydCBjb25zdCBBTFdBWVNfQUxMT1dFRF9QQUdFUyA9IFsnb3ZlcnZpZXcnLCAnc3R1ZGVudHMnLCAnY2xhc3NlcycsICdyZXF1ZXN0cycsICdkb3NzaWVyJywgJ3BhY2thZ2VzJ11cblxuZXhwb3J0IGZ1bmN0aW9uIGNvYWNoSXNBcHByb3ZlZChjb2FjaCkge1xuICByZXR1cm4gY29hY2g/LnN0YXR1cyA9PT0gJ3ZlcmlmaWVkJ1xufVxuXG5leHBvcnQgZnVuY3Rpb24gY29hY2hIYXNGZWF0dXJlKGNvYWNoLCBmZWF0dXJlSWQsIGNvbmZpZykge1xuICBpZiAoY29hY2g/LmZlYXR1cmVzICYmIHR5cGVvZiBjb2FjaC5mZWF0dXJlc1tmZWF0dXJlSWRdID09PSAnYm9vbGVhbicpIHtcbiAgICByZXR1cm4gY29hY2guZmVhdHVyZXNbZmVhdHVyZUlkXVxuICB9XG4gIGlmIChmZWF0dXJlSWQgPT09ICdzb2xhcicpIHJldHVybiBjb2FjaD8uc29sYXJFbmFibGVkID09PSB0cnVlXG4gIGlmIChmZWF0dXJlSWQgPT09ICdneW0nKSByZXR1cm4gY29hY2g/LmZlYXR1cmVzPy5neW0gPT09IHRydWVcbiAgLy8gQW4gYXBwcm92ZWQgbWFya2V0cGxhY2UgY29hY2ggY2FuIGFsd2F5cyBydW4gYSBzaG9wOiB0aGUgYWRtaW4gdm91Y2hlZCBmb3IgdGhlbSwgc28gdGhlXG4gIC8vIHN0b3JlZnJvbnQgYmVsb25ncyB0byB0aGVpciBwYW5lbCByYXRoZXIgdGhhbiB0byB0aGUgUFJPIGFkZC1vbiB0aWVyLiBBbiBleHBsaWNpdFxuICAvLyBgZmVhdHVyZXMuc2hvcGAgb3ZlcnJpZGUgKGhhbmRsZWQgZmlyc3QpIHN0aWxsIGxldHMgdGhlIGFkbWluIHJldm9rZSBpdCBmb3Igb25lIGNvYWNoLlxuICBpZiAoZmVhdHVyZUlkID09PSAnc2hvcCcgJiYgY29hY2hJc0FwcHJvdmVkKGNvYWNoKSkgcmV0dXJuIHRydWVcbiAgcmV0dXJuIGlzUGFja2FnZUZlYXR1cmVBbGxvd2VkKGNvYWNoLCBmZWF0dXJlSWQsIGNvbmZpZylcbn1cblxuZXhwb3J0IGZ1bmN0aW9uIGlzQ29hY2hQYWdlQWxsb3dlZChjb2FjaCwgcGFnZSwgY29uZmlnKSB7XG4gIGlmIChBTFdBWVNfQUxMT1dFRF9QQUdFUy5pbmNsdWRlcyhwYWdlKSkgcmV0dXJuIHRydWVcbiAgcmV0dXJuIGNvYWNoSGFzRmVhdHVyZShjb2FjaCwgcGFnZSwgY29uZmlnKVxufVxuXG4vLyBUaGUgbmF2IGl0ZW0gaWQgdXNlZCBmb3IgdGhlIGd5bSBwb3J0YWwgZW50cnkgKG5vdCBhIGNvYWNoLXBhbmVsIHBhZ2UpLlxuZXhwb3J0IGNvbnN0IEdZTV9QQUdFX0lEID0gJ2d5bSdcblxuZXhwb3J0IGZ1bmN0aW9uIGZpbHRlck5hdkdyb3Vwc0ZvckNvYWNoKGdyb3VwcywgY29hY2gsIGNvbmZpZykge1xuICByZXR1cm4gZ3JvdXBzLm1hcChncm91cCA9PiAoe1xuICAgIC4uLmdyb3VwLFxuICAgIGl0ZW1zOiBncm91cC5pdGVtcy5maWx0ZXIoaXRlbSA9PiBpc0NvYWNoUGFnZUFsbG93ZWQoY29hY2gsIGl0ZW0ucGFnZSwgY29uZmlnKSlcbiAgfSkpLmZpbHRlcihncm91cCA9PiBncm91cC5pdGVtcy5sZW5ndGggPiAwKVxufVxuIl0sImZpbGUiOiIvc3JjL2RvbWFpbnMvY29hY2hpbmcvbGliL2NvYWNoLWFjY2Vzcy5qcyJ9
+
+//# vitestCache=W3siZmlsZSI6IjEiLCJpZCI6IjEiLCJ1cmwiOiIyIiwiaW1wb3J0ZWRVcmxzIjoiMyIsIm1hcHBpbmdzIjpmYWxzZX0sIkQ6L2NvZGUvbmV3LXNwb3J0IDIvZnJvbnRlbmQvc3JjL2RvbWFpbnMvY29hY2hpbmcvbGliL2NvYWNoLWFjY2Vzcy5qcyIsIi9zcmMvZG9tYWlucy9jb2FjaGluZy9saWIvY29hY2gtYWNjZXNzLmpzIixbXV0=

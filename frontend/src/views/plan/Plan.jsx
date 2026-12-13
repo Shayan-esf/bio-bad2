@@ -153,7 +153,7 @@ export default function PlanView() {
         >
           {view === 'routines'
             ? <RoutineManagementSection S={S} update={update} nav={nav} />
-            : <WeeklyScheduleSection S={S} update={update} nav={nav} mode={mode} />}
+            : <WeeklyScheduleSection S={S} update={update} nav={nav} mode={mode} onManageRoutines={() => setView('routines')} />}
         </motion.div>
       </AnimatePresence>
 

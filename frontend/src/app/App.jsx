@@ -36,7 +36,11 @@ import TimerFlash from './components/TimerFlash.jsx'
 import PresenterModePill from './components/PresenterModePill.jsx'
 import { isLocalhost } from './lib/dev-auth.js'
 import { openDeviceLinkRedeem } from '@domains/auth/components/Passkeys.jsx'
-import { isAppIntroPending } from '@domains/auth/lib/first-run.js'
+import {
+  isAppIntroPending,
+  isQuestionnairePending,
+  clearQuestionnairePending,
+} from '@domains/auth/lib/first-run.js'
 import AccountBannedScreen from '@domains/auth/components/AccountBannedScreen.jsx'
 import Login from '@views/auth/Login.jsx'
 import MobileOnboarding from '@views/auth/MobileOnboarding.jsx'
@@ -239,6 +243,29 @@ function Shell() {
   // owes it once, and the marker is cleared when the tour is finished or skipped.
   const isIntroView = loc.pathname === '/welcome'
   const introPending = !!user && isAppIntroPending(user.id)
+  const questionnaireDone = Boolean(S?.profile?.fullAnalysisDone || S?.profile?.deepProfileDone)
+  const questionnairePending = !!user && !isGuest && ready && !needsMobileOnboarding && !presenterMode && !introPending && !isIntroView && !isPanel && !isCompanionOnboarding && isQuestionnairePending(user.id) && !questionnaireDone
+  const hasMandatoryQuestionnaireSheet = useUI(s => s.sheets.some(sh => sh.cls === 'mandatory-questionnaire-sheet'))
+
+  useEffect(() => {
+    if (user?.id && questionnaireDone && isQuestionnairePending(user.id)) {
+      clearQuestionnairePending(user.id)
+    }
+  }, [user?.id, questionnaireDone])
+
+  useEffect(() => {
+    if (!questionnairePending || hasMandatoryQuestionnaireSheet) return undefined
+    let active = true
+    import('@domains/weight/index.js')
+      .then(({ openMandatoryQuestionnaireSheet }) => {
+        if (!active) return
+        openMandatoryQuestionnaireSheet({
+          onComplete: () => clearQuestionnairePending(user?.id),
+        })
+      })
+      .catch(() => {})
+    return () => { active = false }
+  }, [questionnairePending, hasMandatoryQuestionnaireSheet, user?.id])
   // Video course detail: immersive page with its own fixed StartBar, so the bottom tab bar is hidden.
   const isVideoCourseDetail = loc.pathname.startsWith('/video-courses/') && loc.pathname !== '/video-courses'
   const isArticleDetail = loc.pathname.startsWith('/articles/') && loc.pathname !== '/articles'
@@ -394,7 +421,7 @@ function Shell() {
           including on the sign-in screen, when the server has just ended the session. */}
       {!presenterMode && <GhostModeBanner />}
       <SyncBanner />
-      {!presenterMode && <ChangelogModal autoCheck />}
+      {!presenterMode && <ChangelogModal autoCheck={!!user && !needsMobileOnboarding && !introPending && !isIntroView && !questionnairePending && loc.pathname !== '/onboarding' && !isCompanionOnboarding && !inWorkout && !isPanel} />}
       {!presenterMode && <Suspense fallback={null}><WelcomeSubscriptionModal /></Suspense>}
       {!noTabs && <ActiveWorkoutBar />}
       {!noTabs && <TabBar onStart={startFlow} />}

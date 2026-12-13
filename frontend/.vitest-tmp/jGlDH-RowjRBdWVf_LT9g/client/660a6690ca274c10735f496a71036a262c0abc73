@@ -1,0 +1,54 @@
+__vite_ssr_exportName__("WorkoutReportHeader", () => { try { return WorkoutReportHeader } catch {} });
+const __vite_ssr_import_0__ = await __vite_ssr_import__("/src/shared/ui/PageHeader.jsx", {"importedNames":["default"]});
+const __vite_ssr_import_1__ = await __vite_ssr_import__("/src/shared/ui/Icon.jsx", {"importedNames":["default"]});
+const __vite_ssr_import_2__ = await __vite_ssr_import__("/src/shared/lib/i18n/format.js", {"importedNames":["fmtDate","fmtNum"]});
+const __vite_ssr_import_3__ = await __vite_ssr_import__("/node_modules/react/jsx-dev-runtime.js", {"importedNames":["jsxDEV"]});
+
+
+
+var _jsxFileName = "D:/code/new-sport 2/frontend/src/domains/workout/components/workout-report/WorkoutReportHeader.jsx";
+
+/* The back arrow flushes the note first: leaving the page through the header is the commonest
+way out, and a note typed but never blurred would otherwise be lost before the unmount effect
+has anything to compare against. */
+function WorkoutReportHeader({ w, st, isFa, navigate, saveNote, onShare, onCopy }) {
+	return /* @__PURE__ */ (0,__vite_ssr_import_3__.jsxDEV)((0,__vite_ssr_import_0__.default), {
+		title: w.name || (isFa ? "گزارش تمرین" : "Workout Report"),
+		subtitle: [(0,__vite_ssr_import_2__.fmtDate)(w.d, true), ...w.bw ? [(0,__vite_ssr_import_2__.fmtNum)(w.bw) + " " + st.unit] : []].join(" · "),
+		icon: "dumbbell",
+		iconColor: "mint",
+		onBack: () => {
+			saveNote();
+			navigate(-1);
+		},
+		onShare,
+		shareTitle: isFa ? "اشتراک‌گذاری تصویر تمرین" : "Share workout image",
+		actions: /* @__PURE__ */ (0,__vite_ssr_import_3__.jsxDEV)("button", {
+			type: "button",
+			className: "iconbtn",
+			onClick: onCopy,
+			"aria-label": isFa ? "کپی متن تمرین" : "Copy workout text",
+			title: isFa ? "کپی متن تمرین" : "Copy workout text",
+			children: /* @__PURE__ */ (0,__vite_ssr_import_3__.jsxDEV)((0,__vite_ssr_import_1__.default), {
+				name: "copy",
+				size: 14
+			}, void 0, false, {
+				fileName: _jsxFileName,
+				lineNumber: 29,
+				columnNumber: 11
+			}, this)
+		}, void 0, false, {
+			fileName: _jsxFileName,
+			lineNumber: 22,
+			columnNumber: 9
+		}, this)
+	}, void 0, false, {
+		fileName: _jsxFileName,
+		lineNumber: 10,
+		columnNumber: 5
+	}, this);
+}
+//# sourceMappingSource=vite-generated
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJtYXBwaW5ncyI6IkFBQUEsQ0FBQTtBQUFBO0FBQ0E7QUFDQTs7Ozs7Ozs7OztBQUtPLFNBQVMsb0JBQW9CLEVBQUUsR0FBRyxJQUFJLE1BQU0sVUFBVSxVQUFVLFNBQVMsVUFBVTtDQUN4RixPQUNFLG9EQUFDLGdDQUFEO0VBQ0UsT0FBTyxFQUFFLFNBQVMsT0FBTyxnQkFBZ0I7RUFDekMsVUFBVSxDQUFDLGtDQUFRLEVBQUUsR0FBRyxJQUFJLEdBQUcsR0FBSSxFQUFFLEtBQUssQ0FBQyxpQ0FBTyxFQUFFLEVBQUUsSUFBSSxNQUFNLEdBQUcsSUFBSSxJQUFJLENBQUMsQ0FBRSxDQUFDLENBQUMsS0FBSyxLQUFLO0VBQzFGLE1BQUs7RUFDTCxXQUFVO0VBQ1YsY0FBYztHQUNaLFNBQVM7R0FDVCxTQUFTLENBQUMsQ0FBQztFQUNiO0VBQ1M7RUFDVCxZQUFZLE9BQU8sNkJBQTZCO0VBQ2hELFNBQ0UsaURBQUMsVUFBRDtHQUNFLE1BQUs7R0FDTCxXQUFVO0dBQ1YsU0FBUztHQUNULGNBQVksT0FBTyxrQkFBa0I7R0FDckMsT0FBTyxPQUFPLGtCQUFrQjthQUVoQyxvREFBQyxnQ0FBRDtJQUFNLE1BQUs7SUFBTyxNQUFNO0dBQUs7Ozs7O0VBQ3ZCOzs7OztDQUVYOzs7OztBQUVMIiwibmFtZXMiOltdLCJpZ25vcmVMaXN0IjpbXSwic291cmNlcyI6WyJXb3Jrb3V0UmVwb3J0SGVhZGVyLmpzeCJdLCJzb3VyY2VzQ29udGVudCI6WyJpbXBvcnQgUGFnZUhlYWRlciBmcm9tICdAc2hhcmVkL3VpL1BhZ2VIZWFkZXIuanN4J1xyXG5pbXBvcnQgSWNvbiBmcm9tICdAc2hhcmVkL3VpL0ljb24uanN4J1xyXG5pbXBvcnQgeyBmbXREYXRlLCBmbXROdW0gfSBmcm9tICdAc2hhcmVkL2xpYi9pMThuL2Zvcm1hdC5qcydcclxuXHJcbi8qIFRoZSBiYWNrIGFycm93IGZsdXNoZXMgdGhlIG5vdGUgZmlyc3Q6IGxlYXZpbmcgdGhlIHBhZ2UgdGhyb3VnaCB0aGUgaGVhZGVyIGlzIHRoZSBjb21tb25lc3RcclxuICAgd2F5IG91dCwgYW5kIGEgbm90ZSB0eXBlZCBidXQgbmV2ZXIgYmx1cnJlZCB3b3VsZCBvdGhlcndpc2UgYmUgbG9zdCBiZWZvcmUgdGhlIHVubW91bnQgZWZmZWN0XHJcbiAgIGhhcyBhbnl0aGluZyB0byBjb21wYXJlIGFnYWluc3QuICovXHJcbmV4cG9ydCBmdW5jdGlvbiBXb3Jrb3V0UmVwb3J0SGVhZGVyKHsgdywgc3QsIGlzRmEsIG5hdmlnYXRlLCBzYXZlTm90ZSwgb25TaGFyZSwgb25Db3B5IH0pIHtcclxuICByZXR1cm4gKFxyXG4gICAgPFBhZ2VIZWFkZXJcclxuICAgICAgdGl0bGU9e3cubmFtZSB8fCAoaXNGYSA/ICfar9iy2KfYsdi0INiq2YXYsduM2YYnIDogJ1dvcmtvdXQgUmVwb3J0Jyl9XHJcbiAgICAgIHN1YnRpdGxlPXtbZm10RGF0ZSh3LmQsIHRydWUpLCAuLi4ody5idyA/IFtmbXROdW0ody5idykgKyAnICcgKyBzdC51bml0XSA6IFtdKV0uam9pbignIMK3ICcpfVxyXG4gICAgICBpY29uPVwiZHVtYmJlbGxcIlxyXG4gICAgICBpY29uQ29sb3I9XCJtaW50XCJcclxuICAgICAgb25CYWNrPXsoKSA9PiB7XHJcbiAgICAgICAgc2F2ZU5vdGUoKVxyXG4gICAgICAgIG5hdmlnYXRlKC0xKVxyXG4gICAgICB9fVxyXG4gICAgICBvblNoYXJlPXtvblNoYXJlfVxyXG4gICAgICBzaGFyZVRpdGxlPXtpc0ZhID8gJ9in2LTYqtix2KfaqeKAjNqv2LDYp9ix24wg2KrYtdmI24zYsSDYqtmF2LHbjNmGJyA6ICdTaGFyZSB3b3Jrb3V0IGltYWdlJ31cclxuICAgICAgYWN0aW9ucz17XHJcbiAgICAgICAgPGJ1dHRvblxyXG4gICAgICAgICAgdHlwZT1cImJ1dHRvblwiXHJcbiAgICAgICAgICBjbGFzc05hbWU9XCJpY29uYnRuXCJcclxuICAgICAgICAgIG9uQ2xpY2s9e29uQ29weX1cclxuICAgICAgICAgIGFyaWEtbGFiZWw9e2lzRmEgPyAn2qnZvtuMINmF2KrZhiDYqtmF2LHbjNmGJyA6ICdDb3B5IHdvcmtvdXQgdGV4dCd9XHJcbiAgICAgICAgICB0aXRsZT17aXNGYSA/ICfaqdm+24wg2YXYqtmGINiq2YXYsduM2YYnIDogJ0NvcHkgd29ya291dCB0ZXh0J31cclxuICAgICAgICA+XHJcbiAgICAgICAgICA8SWNvbiBuYW1lPVwiY29weVwiIHNpemU9ezE0fSAvPlxyXG4gICAgICAgIDwvYnV0dG9uPlxyXG4gICAgICB9XHJcbiAgICAvPlxyXG4gIClcclxufVxyXG4iXSwiZmlsZSI6Ii9zcmMvZG9tYWlucy93b3Jrb3V0L2NvbXBvbmVudHMvd29ya291dC1yZXBvcnQvV29ya291dFJlcG9ydEhlYWRlci5qc3gifQ==
+
+//# vitestCache=W3siZmlsZSI6IjEiLCJpZCI6IjEiLCJ1cmwiOiIyIiwiaW1wb3J0ZWRVcmxzIjoiMyIsIm1hcHBpbmdzIjpmYWxzZX0sIkQ6L2NvZGUvbmV3LXNwb3J0IDIvZnJvbnRlbmQvc3JjL2RvbWFpbnMvd29ya291dC9jb21wb25lbnRzL3dvcmtvdXQtcmVwb3J0L1dvcmtvdXRSZXBvcnRIZWFkZXIuanN4IiwiL3NyYy9kb21haW5zL3dvcmtvdXQvY29tcG9uZW50cy93b3Jrb3V0LXJlcG9ydC9Xb3Jrb3V0UmVwb3J0SGVhZGVyLmpzeCIsW11d

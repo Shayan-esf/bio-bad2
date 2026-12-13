@@ -1,0 +1,60 @@
+__vite_ssr_exportName__("GLP1_ADDON", () => { try { return GLP1_ADDON } catch {} });
+const __vite_ssr_import_0__ = await __vite_ssr_import__("/src/domains/addons/lib/addons/addons-smart-coach.js", {"importedNames":["PRO_PLANS"]});
+
+const GLP1_ADDON = {
+	id: "glp1_companion",
+	name: "همراه درمان GLP-1",
+	englishName: "GLP-1 Treatment Companion",
+	tagline: "تزریق‌ها و علائم روزانه در کنار آب، وعده‌ها، پروتئین و روند وزن ثبت‌شده در بیوپاد",
+	group: "nutrition",
+	access: "pro",
+	needs: "phone",
+	icon: "cross",
+	colors: ["#8B5CF6", "#A78BFA"],
+	enabled: false,
+	badge: "پریمیوم",
+	surface: "صفحه امروز و دفتر همراه درمان GLP-1",
+	route: "/glp1",
+	plans: __vite_ssr_import_0__.PRO_PLANS,
+	jobs: [{
+		when: "در طول دوره مصرف داروهای سماگلوتاید یا تیرزپاتاید",
+		want: "می‌خواهم دوز تزریق، چرخش موضع و زمان تزریق بعدی را بدون فراموشی ثبت کنم."
+	}, {
+		when: "در مواجهه با بی‌اشتهایی شدید یا افت دریافت غذا",
+		want: "می‌خواهم وعده‌ها، پروتئین ثبت‌شده و علائم روزانه‌ام را کنار هم مرور کنم."
+	}],
+	features: [
+		{
+			icon: "calendar",
+			title: "تاریخچه تزریق‌ها",
+			detail: "ثبت تاریخ، دارو، دوز، محل تزریق و یادداشت"
+		},
+		{
+			icon: "utensils",
+			title: "ثبت سریع وعده و پروتئین",
+			detail: "مرور وعده‌ها و مجموع پروتئین ثبت‌شده امروز"
+		},
+		{
+			icon: "drop",
+			title: "آب و الکترولیت",
+			detail: "مشاهده هدف آب‌رسانی روز و ثبت آب در دفتر مشترک بیوپاد"
+		},
+		{
+			icon: "heart",
+			title: "ثبت علائم روزانه",
+			detail: "ثبت شدت علائم گوارشی و هوس غذایی"
+		},
+		{
+			icon: "repeat",
+			title: "برآورد نوبت بعدی",
+			detail: "نمایش فاصله زمانی بر اساس آخرین تزریق ثبت‌شده"
+		}
+	],
+	installs: 4200,
+	rating: 4.96,
+	retention: 96
+};
+//# sourceMappingSource=vite-generated
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJtYXBwaW5ncyI6IkFBQUEsQ0FBQTtBQUFBOztBQUVPLE1BQU0sYUFBYTtDQUN4QixJQUFJO0NBQ0osTUFBTTtDQUNOLGFBQWE7Q0FDYixTQUFTO0NBQ1QsT0FBTztDQUNQLFFBQVE7Q0FDUixPQUFPO0NBQ1AsTUFBTTtDQUNOLFFBQVEsQ0FBQyxXQUFXLFNBQVM7Q0FDN0IsU0FBUztDQUNULE9BQU87Q0FDUCxTQUFTO0NBQ1QsT0FBTztDQUNQLE9BQU87Q0FDUCxNQUFNLENBQ0o7RUFDRSxNQUFNO0VBQ04sTUFBTTtDQUNSLEdBQ0E7RUFDRSxNQUFNO0VBQ04sTUFBTTtDQUNSLENBQ0Y7Q0FDQSxVQUFVO0VBQ1I7R0FBRSxNQUFNO0dBQVksT0FBTztHQUFvQixRQUFRO0VBQTRDO0VBQ25HO0dBQUUsTUFBTTtHQUFZLE9BQU87R0FBMkIsUUFBUTtFQUE2QztFQUMzRztHQUFFLE1BQU07R0FBUSxPQUFPO0dBQWtCLFFBQVE7RUFBd0Q7RUFDekc7R0FBRSxNQUFNO0dBQVMsT0FBTztHQUFvQixRQUFRO0VBQW1DO0VBQ3ZGO0dBQUUsTUFBTTtHQUFVLE9BQU87R0FBb0IsUUFBUTtFQUFnRDtDQUN2RztDQUNBLFVBQVU7Q0FDVixRQUFRO0NBQ1IsV0FBVztBQUNiIiwibmFtZXMiOltdLCJpZ25vcmVMaXN0IjpbXSwic291cmNlcyI6WyJhZGRvbnMtZ2xwMS5qcyJdLCJzb3VyY2VzQ29udGVudCI6WyJpbXBvcnQgeyBQUk9fUExBTlMgfSBmcm9tICcuL2FkZG9ucy1zbWFydC1jb2FjaC5qcydcblxuZXhwb3J0IGNvbnN0IEdMUDFfQURET04gPSB7XG4gIGlkOiAnZ2xwMV9jb21wYW5pb24nLFxuICBuYW1lOiAn2YfZhdix2KfZhyDYr9ix2YXYp9mGIEdMUC0xJyxcbiAgZW5nbGlzaE5hbWU6ICdHTFAtMSBUcmVhdG1lbnQgQ29tcGFuaW9uJyxcbiAgdGFnbGluZTogJ9iq2LLYsduM2YLigIzZh9inINmIINi52YTYp9im2YUg2LHZiNiy2KfZhtmHINiv2LEg2qnZhtin2LEg2KLYqNiMINmI2LnYr9mH4oCM2YfYp9iMINm+2LHZiNiq2KbbjNmGINmIINix2YjZhtivINmI2LLZhiDYq9io2KrigIzYtNiv2Ycg2K/YsSDYqNuM2YjZvtin2K8nLFxuICBncm91cDogJ251dHJpdGlvbicsXG4gIGFjY2VzczogJ3BybycsXG4gIG5lZWRzOiAncGhvbmUnLFxuICBpY29uOiAnY3Jvc3MnLFxuICBjb2xvcnM6IFsnIzhCNUNGNicsICcjQTc4QkZBJ10sXG4gIGVuYWJsZWQ6IGZhbHNlLFxuICBiYWRnZTogJ9m+2LHbjNmF24zZiNmFJyxcbiAgc3VyZmFjZTogJ9i12YHYrdmHINin2YXYsdmI2LIg2Ygg2K/Zgdiq2LEg2YfZhdix2KfZhyDYr9ix2YXYp9mGIEdMUC0xJyxcbiAgcm91dGU6ICcvZ2xwMScsXG4gIHBsYW5zOiBQUk9fUExBTlMsXG4gIGpvYnM6IFtcbiAgICB7XG4gICAgICB3aGVuOiAn2K/YsSDYt9mI2YQg2K/ZiNix2Ycg2YXYtdix2YEg2K/Yp9ix2YjZh9in24wg2LPZhdin2q/ZhNmI2KrYp9uM2K8g24zYpyDYqtuM2LHYstm+2KfYqtin24zYrycsXG4gICAgICB3YW50OiAn2YXbjOKAjNiu2YjYp9mH2YUg2K/ZiNiyINiq2LLYsduM2YLYjCDahtix2K7YtCDZhdmI2LbYuSDZiCDYstmF2KfZhiDYqtiy2LHbjNmCINio2LnYr9uMINix2Kcg2KjYr9mI2YYg2YHYsdin2YXZiNi024wg2KvYqNiqINqp2YbZhS4nLFxuICAgIH0sXG4gICAge1xuICAgICAgd2hlbjogJ9iv2LEg2YXZiNin2KzZh9mHINio2Kcg2KjbjOKAjNin2LTYqtmH2KfbjNuMINi02K/bjNivINuM2Kcg2KfZgdiqINiv2LHbjNin2YHYqiDYutiw2KcnLFxuICAgICAgd2FudDogJ9mF24zigIzYrtmI2KfZh9mFINmI2LnYr9mH4oCM2YfYp9iMINm+2LHZiNiq2KbbjNmGINir2KjYquKAjNi02K/ZhyDZiCDYudmE2KfYptmFINix2YjYstin2YbZh+KAjNin2YUg2LHYpyDaqdmG2KfYsSDZh9mFINmF2LHZiNixINqp2YbZhS4nLFxuICAgIH0sXG4gIF0sXG4gIGZlYXR1cmVzOiBbXG4gICAgeyBpY29uOiAnY2FsZW5kYXInLCB0aXRsZTogJ9iq2KfYsduM2K7ahtmHINiq2LLYsduM2YLigIzZh9inJywgZGV0YWlsOiAn2KvYqNiqINiq2KfYsduM2K7YjCDYr9in2LHZiNiMINiv2YjYstiMINmF2K3ZhCDYqtiy2LHbjNmCINmIINuM2KfYr9iv2KfYtNiqJyB9LFxuICAgIHsgaWNvbjogJ3V0ZW5zaWxzJywgdGl0bGU6ICfYq9io2Kog2LPYsduM2Lkg2YjYudiv2Ycg2Ygg2b7YsdmI2KrYptuM2YYnLCBkZXRhaWw6ICfZhdix2YjYsSDZiNi52K/Zh+KAjNmH2Kcg2Ygg2YXYrNmF2YjYuSDZvtix2YjYqtim24zZhiDYq9io2KrigIzYtNiv2Ycg2KfZhdix2YjYsicgfSxcbiAgICB7IGljb246ICdkcm9wJywgdGl0bGU6ICfYotioINmIINin2YTaqdiq2LHZiNmE24zYqicsIGRldGFpbDogJ9mF2LTYp9mH2K/ZhyDZh9iv2YEg2KLYqOKAjNix2LPYp9mG24wg2LHZiNiyINmIINir2KjYqiDYotioINiv2LEg2K/Zgdiq2LEg2YXYtNiq2LHaqSDYqNuM2YjZvtin2K8nIH0sXG4gICAgeyBpY29uOiAnaGVhcnQnLCB0aXRsZTogJ9ir2KjYqiDYudmE2KfYptmFINix2YjYstin2YbZhycsIGRldGFpbDogJ9ir2KjYqiDYtNiv2Kog2LnZhNin2KbZhSDar9mI2KfYsdi024wg2Ygg2YfZiNizINi62LDYp9uM24wnIH0sXG4gICAgeyBpY29uOiAncmVwZWF0JywgdGl0bGU6ICfYqNix2KLZiNix2K8g2YbZiNio2Kog2KjYudiv24wnLCBkZXRhaWw6ICfZhtmF2KfbjNi0INmB2KfYtdmE2Ycg2LLZhdin2YbbjCDYqNixINin2LPYp9izINii2K7YsduM2YYg2KrYstix24zZgiDYq9io2KrigIzYtNiv2YcnIH0sXG4gIF0sXG4gIGluc3RhbGxzOiA0MjAwLFxuICByYXRpbmc6IDQuOTYsXG4gIHJldGVudGlvbjogOTYsXG59XG4iXSwiZmlsZSI6Ii9zcmMvZG9tYWlucy9hZGRvbnMvbGliL2FkZG9ucy9hZGRvbnMtZ2xwMS5qcyJ9
+
+//# vitestCache=W3siZmlsZSI6IjEiLCJpZCI6IjEiLCJ1cmwiOiIyIiwiaW1wb3J0ZWRVcmxzIjoiMyIsIm1hcHBpbmdzIjpmYWxzZX0sIkQ6L2NvZGUvbmV3LXNwb3J0IDIvZnJvbnRlbmQvc3JjL2RvbWFpbnMvYWRkb25zL2xpYi9hZGRvbnMvYWRkb25zLWdscDEuanMiLCIvc3JjL2RvbWFpbnMvYWRkb25zL2xpYi9hZGRvbnMvYWRkb25zLWdscDEuanMiLFtdXQ==

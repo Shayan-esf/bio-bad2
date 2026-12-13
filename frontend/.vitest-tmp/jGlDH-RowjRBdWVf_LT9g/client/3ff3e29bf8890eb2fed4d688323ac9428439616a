@@ -1,0 +1,43 @@
+__vite_ssr_exportName__("useVideoCourses", () => { try { return useVideoCourses } catch {} });
+const __vite_ssr_import_0__ = await __vite_ssr_import__("/node_modules/react/index.js", {"importedNames":["useEffect","useState"]});
+const __vite_ssr_import_1__ = await __vite_ssr_import__("/src/shared/api/api.js", {"importedNames":["api"]});
+const __vite_ssr_import_2__ = await __vite_ssr_import__("/src/domains/video-courses/lib/errors.js", {"importedNames":["courseErrorMessage"]});
+
+
+
+/* The catalog as the server sees it for this caller. There is no shipped fallback list: a course
+is admin or coach content that only exists on the server, so an empty answer is the honest
+empty state. */
+function useVideoCourses({ coachId = "" } = {}) {
+	const [courses, setCourses] = (0,__vite_ssr_import_0__.useState)([]);
+	const [loading, setLoading] = (0,__vite_ssr_import_0__.useState)(true);
+	const [error, setError] = (0,__vite_ssr_import_0__.useState)("");
+	(0,__vite_ssr_import_0__.useEffect)(() => {
+		let alive = true;
+		setLoading(true);
+		const query = coachId ? `?coachId=${encodeURIComponent(coachId)}` : "";
+		(0,__vite_ssr_import_1__.api)(`/api/video-courses${query}`).then((data) => {
+			if (!alive) return;
+			setCourses(Array.isArray(data?.courses) ? data.courses : []);
+			setError("");
+		}).catch((err) => {
+			if (!alive) return;
+			setCourses([]);
+			setError((0,__vite_ssr_import_2__.courseErrorMessage)(err));
+		}).finally(() => {
+			if (alive) setLoading(false);
+		});
+		return () => {
+			alive = false;
+		};
+	}, [coachId]);
+	return {
+		courses,
+		loading,
+		error
+	};
+}
+//# sourceMappingSource=vite-generated
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJtYXBwaW5ncyI6IkFBQUEsQ0FBQTtBQUFBO0FBQ0E7QUFDQTs7Ozs7OztBQUtPLFNBQVMsZ0JBQWdCLEVBQUUsVUFBVSxPQUFPLENBQUMsR0FBRztDQUNyRCxNQUFNLENBQUMsU0FBUyxjQUFjLG1DQUFTLENBQUMsQ0FBQztDQUN6QyxNQUFNLENBQUMsU0FBUyxjQUFjLG1DQUFTLElBQUk7Q0FDM0MsTUFBTSxDQUFDLE9BQU8sWUFBWSxtQ0FBUyxFQUFFO0NBRXJDLDBDQUFnQjtFQUNkLElBQUksUUFBUTtFQUNaLFdBQVcsSUFBSTtFQUNmLE1BQU0sUUFBUSxVQUFVLFlBQVksbUJBQW1CLE9BQU8sTUFBTTtFQUNwRSw4QkFBSSxxQkFBcUIsT0FBTyxDQUFDLENBQzlCLE1BQUssU0FBUTtHQUNaLElBQUksQ0FBQyxPQUFPO0dBQ1osV0FBVyxNQUFNLFFBQVEsTUFBTSxPQUFPLElBQUksS0FBSyxVQUFVLENBQUMsQ0FBQztHQUMzRCxTQUFTLEVBQUU7RUFDYixDQUFDLENBQUMsQ0FDRCxPQUFNLFFBQU87R0FDWixJQUFJLENBQUMsT0FBTztHQUNaLFdBQVcsQ0FBQyxDQUFDO0dBQ2IsU0FBUyw2Q0FBbUIsR0FBRyxDQUFDO0VBQ2xDLENBQUMsQ0FBQyxDQUNELGNBQWM7R0FBRSxJQUFJLE9BQU8sV0FBVyxLQUFLO0VBQUUsQ0FBQztFQUNqRCxhQUFhO0dBQUUsUUFBUTtFQUFNO0NBQy9CLEdBQUcsQ0FBQyxPQUFPLENBQUM7Q0FFWixPQUFPO0VBQUU7RUFBUztFQUFTO0NBQU07QUFDbkMiLCJuYW1lcyI6W10sImlnbm9yZUxpc3QiOltdLCJzb3VyY2VzIjpbInVzZVZpZGVvQ291cnNlcy5qcyJdLCJzb3VyY2VzQ29udGVudCI6WyJpbXBvcnQgeyB1c2VFZmZlY3QsIHVzZVN0YXRlIH0gZnJvbSAncmVhY3QnXG5pbXBvcnQgeyBhcGkgfSBmcm9tICdAc2hhcmVkL2FwaS9hcGkuanMnXG5pbXBvcnQgeyBjb3Vyc2VFcnJvck1lc3NhZ2UgfSBmcm9tICcuLi9saWIvZXJyb3JzLmpzJ1xuXG4vKiBUaGUgY2F0YWxvZyBhcyB0aGUgc2VydmVyIHNlZXMgaXQgZm9yIHRoaXMgY2FsbGVyLiBUaGVyZSBpcyBubyBzaGlwcGVkIGZhbGxiYWNrIGxpc3Q6IGEgY291cnNlXG4gICBpcyBhZG1pbiBvciBjb2FjaCBjb250ZW50IHRoYXQgb25seSBleGlzdHMgb24gdGhlIHNlcnZlciwgc28gYW4gZW1wdHkgYW5zd2VyIGlzIHRoZSBob25lc3RcbiAgIGVtcHR5IHN0YXRlLiAqL1xuZXhwb3J0IGZ1bmN0aW9uIHVzZVZpZGVvQ291cnNlcyh7IGNvYWNoSWQgPSAnJyB9ID0ge30pIHtcbiAgY29uc3QgW2NvdXJzZXMsIHNldENvdXJzZXNdID0gdXNlU3RhdGUoW10pXG4gIGNvbnN0IFtsb2FkaW5nLCBzZXRMb2FkaW5nXSA9IHVzZVN0YXRlKHRydWUpXG4gIGNvbnN0IFtlcnJvciwgc2V0RXJyb3JdID0gdXNlU3RhdGUoJycpXG5cbiAgdXNlRWZmZWN0KCgpID0+IHtcbiAgICBsZXQgYWxpdmUgPSB0cnVlXG4gICAgc2V0TG9hZGluZyh0cnVlKVxuICAgIGNvbnN0IHF1ZXJ5ID0gY29hY2hJZCA/IGA/Y29hY2hJZD0ke2VuY29kZVVSSUNvbXBvbmVudChjb2FjaElkKX1gIDogJydcbiAgICBhcGkoYC9hcGkvdmlkZW8tY291cnNlcyR7cXVlcnl9YClcbiAgICAgIC50aGVuKGRhdGEgPT4ge1xuICAgICAgICBpZiAoIWFsaXZlKSByZXR1cm5cbiAgICAgICAgc2V0Q291cnNlcyhBcnJheS5pc0FycmF5KGRhdGE/LmNvdXJzZXMpID8gZGF0YS5jb3Vyc2VzIDogW10pXG4gICAgICAgIHNldEVycm9yKCcnKVxuICAgICAgfSlcbiAgICAgIC5jYXRjaChlcnIgPT4ge1xuICAgICAgICBpZiAoIWFsaXZlKSByZXR1cm5cbiAgICAgICAgc2V0Q291cnNlcyhbXSlcbiAgICAgICAgc2V0RXJyb3IoY291cnNlRXJyb3JNZXNzYWdlKGVycikpXG4gICAgICB9KVxuICAgICAgLmZpbmFsbHkoKCkgPT4geyBpZiAoYWxpdmUpIHNldExvYWRpbmcoZmFsc2UpIH0pXG4gICAgcmV0dXJuICgpID0+IHsgYWxpdmUgPSBmYWxzZSB9XG4gIH0sIFtjb2FjaElkXSlcblxuICByZXR1cm4geyBjb3Vyc2VzLCBsb2FkaW5nLCBlcnJvciB9XG59XG4iXSwiZmlsZSI6Ii9zcmMvZG9tYWlucy92aWRlby1jb3Vyc2VzL2hvb2tzL3VzZVZpZGVvQ291cnNlcy5qcyJ9
+
+//# vitestCache=W3siZmlsZSI6IjEiLCJpZCI6IjEiLCJ1cmwiOiIyIiwiaW1wb3J0ZWRVcmxzIjoiMyIsIm1hcHBpbmdzIjpmYWxzZX0sIkQ6L2NvZGUvbmV3LXNwb3J0IDIvZnJvbnRlbmQvc3JjL2RvbWFpbnMvdmlkZW8tY291cnNlcy9ob29rcy91c2VWaWRlb0NvdXJzZXMuanMiLCIvc3JjL2RvbWFpbnMvdmlkZW8tY291cnNlcy9ob29rcy91c2VWaWRlb0NvdXJzZXMuanMiLFtdXQ==

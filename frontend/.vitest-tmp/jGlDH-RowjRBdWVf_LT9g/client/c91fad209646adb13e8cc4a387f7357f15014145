@@ -1,0 +1,93 @@
+__vite_ssr_exportName__("normalizeServerUrl", () => { try { return normalizeServerUrl } catch {} });
+__vite_ssr_exportName__("loadRemote", () => { try { return loadRemote } catch {} });
+__vite_ssr_exportName__("chooseLocal", () => { try { return chooseLocal } catch {} });
+__vite_ssr_exportName__("forgetRemote", () => { try { return forgetRemote } catch {} });
+__vite_ssr_exportName__("renewToken", () => { try { return renewToken } catch {} });
+__vite_ssr_exportName__("saveRemoteLogin", () => { try { return saveRemoteLogin } catch {} });
+__vite_ssr_exportName__("connect", () => { try { return connect } catch {} });
+const __vite_ssr_import_0__ = await __vite_ssr_import__("/src/shared/api/api.js", {"importedNames":["pairRedeem","setRemoteAuth"]});
+const __vite_ssr_import_1__ = await __vite_ssr_import__("/src/app/lib/mobile.js", {"importedNames":["loadRemoteFile","saveRemoteFile","MOBILE","SERVER_URL"]});
+const __vite_ssr_import_2__ = await __vite_ssr_import__("/src/shared/api/cf-access.js", {"importedNames":["clearCfAccess"]});
+// Mobile auth and sync sessions. Production APKs use the server URL pinned into the build; pairing
+// remains only for unpinned/dev builds. Password auth issues the same bearer session directly.
+//
+// Passkeys can't be used from inside the app's own WebView (its origin never matches the
+// server's RP_ID), so auth here is a short one-time code redeemed from an already signed-in
+// browser tab (Settings → "Pair the mobile app") for a bearer token — see api/server.js's
+// /api/pair/create + /api/pair/redeem.
+
+
+
+// Accepts what someone actually types: bare host, no scheme, trailing slash, stray whitespace.
+// Defaults to https:// (self-hosting docs already push for HTTPS; the one exception, localhost,
+// still parses fine without a scheme). Returns null for anything that isn't a usable URL at all.
+function normalizeServerUrl(raw) {
+	const s = String(raw || "").trim();
+	if (!s) return null;
+	const withScheme = /^[a-z][a-z0-9+.-]*:\/\//i.test(s) ? s : "https://" + s;
+	try {
+		const u = new URL(withScheme);
+		if (!u.hostname) return null;
+		const origin = u.origin;
+		if (__vite_ssr_import_1__.MOBILE && __vite_ssr_import_1__.SERVER_URL && origin !== __vite_ssr_import_1__.SERVER_URL) return null;
+		return origin;
+	} catch (e) {
+		return null;
+	}
+};
+async function loadRemote() {
+	const saved = await (0,__vite_ssr_import_1__.loadRemoteFile)();
+	// Ignore an old local/other-server choice in a pinned build. The onboarding then asks for a
+	// pairing code for the configured server, while leaving the phone's mirrored data intact.
+	if (__vite_ssr_import_1__.MOBILE && __vite_ssr_import_1__.SERVER_URL && (saved?.mode !== "remote" || normalizeServerUrl(saved.base) !== __vite_ssr_import_1__.SERVER_URL)) return null;
+	return saved;
+};
+async function chooseLocal() {
+	await (0,__vite_ssr_import_1__.saveRemoteFile)({ mode: "local" });
+};
+// The server's Cloudflare Access token goes with it (shared/api/cf-access.js).
+async function forgetRemote() {
+	await (0,__vite_ssr_import_1__.saveRemoteFile)({ mode: "local" });
+	(0,__vite_ssr_import_0__.setRemoteAuth)("", null);
+	await (0,__vite_ssr_import_2__.clearCfAccess)();
+};
+// The server renewed the token (GET /api/me hands one out once the old is past half its life):
+// every request from now on carries it, and the pairing file keeps it for the next start. The
+// old one stays valid until its own expiry, so a write that fails here costs nothing but a
+// renewal on a later start.
+async function renewToken(remote, token) {
+	(0,__vite_ssr_import_0__.setRemoteAuth)(remote.base, token);
+	await (0,__vite_ssr_import_1__.saveRemoteFile)({
+		...remote,
+		token
+	});
+};
+// Store a direct mobile password login as the same signed remote session used after pairing.
+async function saveRemoteLogin(user, token) {
+	if (!__vite_ssr_import_1__.MOBILE || !__vite_ssr_import_1__.SERVER_URL || !token) throw new Error("This build cannot save a mobile server login");
+	(0,__vite_ssr_import_0__.setRemoteAuth)((0,__vite_ssr_import_1__.SERVER_URL), token);
+	await (0,__vite_ssr_import_1__.saveRemoteFile)({
+		mode: "remote",
+		base: __vite_ssr_import_1__.SERVER_URL,
+		token,
+		user
+	});
+};
+// Pairing is retained for unpinned/dev builds. Production BioPad uses saveRemoteLogin after password sign-in.
+async function connect(rawUrl, code) {
+	const base = normalizeServerUrl(rawUrl);
+	if (!base) throw new Error("Enter a valid server address");
+	const { token, user } = await (0,__vite_ssr_import_0__.pairRedeem)(base, String(code || "").trim());
+	(0,__vite_ssr_import_0__.setRemoteAuth)(base, token);
+	await (0,__vite_ssr_import_1__.saveRemoteFile)({
+		mode: "remote",
+		base,
+		token,
+		user
+	});
+	return user;
+}
+//# sourceMappingSource=vite-generated
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJtYXBwaW5ncyI6IkFBQUEsQ0FBQTs7Ozs7OztBQU9BO0FBQ0E7QUFDQTs7Ozs7Ozs7Ozs7Ozs7QUFLTyxTQUFTLG1CQUFtQixLQUFLO0NBQ3RDLE1BQU0sSUFBSSxPQUFPLE9BQU8sRUFBRSxDQUFDLENBQUMsS0FBSztDQUNqQyxJQUFJLENBQUMsR0FBRyxPQUFPO0NBQ2YsTUFBTSxhQUFhLDJCQUEyQixLQUFLLENBQUMsSUFBSSxJQUFJLGFBQWE7Q0FDekUsSUFBSTtFQUNGLE1BQU0sSUFBSSxJQUFJLElBQUksVUFBVTtFQUM1QixJQUFJLENBQUMsRUFBRSxVQUFVLE9BQU87RUFDeEIsTUFBTSxTQUFTLEVBQUU7RUFDakIsSUFBSSxnQ0FBVSxvQ0FBYyxXQUFXLGtDQUFZLE9BQU87RUFDMUQsT0FBTztDQUNULFNBQVMsR0FBRztFQUFFLE9BQU87Q0FBSztBQUM1QjtBQUVPLGVBQWUsYUFBYTtDQUNqQyxNQUFNLFFBQVEsTUFBTSwwQ0FBZTs7O0NBR25DLElBQUksZ0NBQVUscUNBQWUsT0FBTyxTQUFTLFlBQVksbUJBQW1CLE1BQU0sSUFBSSxNQUFNLG1DQUFhLE9BQU87Q0FDaEgsT0FBTztBQUNUO0FBRU8sZUFBZSxjQUFjO0NBQ2xDLE1BQU0seUNBQWUsRUFBRSxNQUFNLFFBQVEsQ0FBQztBQUN4Qzs7QUFHTyxlQUFlLGVBQWU7Q0FDbkMsTUFBTSx5Q0FBZSxFQUFFLE1BQU0sUUFBUSxDQUFDO0NBQ3RDLHdDQUFjLElBQUksSUFBSTtDQUN0QixNQUFNLHlDQUFjO0FBQ3RCOzs7OztBQU1PLGVBQWUsV0FBVyxRQUFRLE9BQU87Q0FDOUMsd0NBQWMsT0FBTyxNQUFNLEtBQUs7Q0FDaEMsTUFBTSx5Q0FBZTtFQUFFLEdBQUc7RUFBUTtDQUFNLENBQUM7QUFDM0M7O0FBR08sZUFBZSxnQkFBZ0IsTUFBTSxPQUFPO0NBQ2pELElBQUksQ0FBQyxnQ0FBVSxDQUFDLG9DQUFjLENBQUMsT0FBTyxNQUFNLElBQUksTUFBTSw4Q0FBOEM7Q0FDcEcsMkNBQWMsbUNBQVksS0FBSztDQUMvQixNQUFNLHlDQUFlO0VBQUUsTUFBTTtFQUFVLE1BQU07RUFBWTtFQUFPO0NBQUssQ0FBQztBQUN4RTs7QUFHTyxlQUFlLFFBQVEsUUFBUSxNQUFNO0NBQzFDLE1BQU0sT0FBTyxtQkFBbUIsTUFBTTtDQUN0QyxJQUFJLENBQUMsTUFBTSxNQUFNLElBQUksTUFBTSw4QkFBOEI7Q0FDekQsTUFBTSxFQUFFLE9BQU8sU0FBUyxNQUFNLHFDQUFXLE1BQU0sT0FBTyxRQUFRLEVBQUUsQ0FBQyxDQUFDLEtBQUssQ0FBQztDQUN4RSx3Q0FBYyxNQUFNLEtBQUs7Q0FDekIsTUFBTSx5Q0FBZTtFQUFFLE1BQU07RUFBVTtFQUFNO0VBQU87Q0FBSyxDQUFDO0NBQzFELE9BQU87QUFDVCIsIm5hbWVzIjpbXSwiaWdub3JlTGlzdCI6W10sInNvdXJjZXMiOlsicmVtb3RlLmpzIl0sInNvdXJjZXNDb250ZW50IjpbIi8vIE1vYmlsZSBhdXRoIGFuZCBzeW5jIHNlc3Npb25zLiBQcm9kdWN0aW9uIEFQS3MgdXNlIHRoZSBzZXJ2ZXIgVVJMIHBpbm5lZCBpbnRvIHRoZSBidWlsZDsgcGFpcmluZ1xyXG4vLyByZW1haW5zIG9ubHkgZm9yIHVucGlubmVkL2RldiBidWlsZHMuIFBhc3N3b3JkIGF1dGggaXNzdWVzIHRoZSBzYW1lIGJlYXJlciBzZXNzaW9uIGRpcmVjdGx5LlxyXG4vL1xyXG4vLyBQYXNza2V5cyBjYW4ndCBiZSB1c2VkIGZyb20gaW5zaWRlIHRoZSBhcHAncyBvd24gV2ViVmlldyAoaXRzIG9yaWdpbiBuZXZlciBtYXRjaGVzIHRoZVxyXG4vLyBzZXJ2ZXIncyBSUF9JRCksIHNvIGF1dGggaGVyZSBpcyBhIHNob3J0IG9uZS10aW1lIGNvZGUgcmVkZWVtZWQgZnJvbSBhbiBhbHJlYWR5IHNpZ25lZC1pblxyXG4vLyBicm93c2VyIHRhYiAoU2V0dGluZ3Mg4oaSIFwiUGFpciB0aGUgbW9iaWxlIGFwcFwiKSBmb3IgYSBiZWFyZXIgdG9rZW4g4oCUIHNlZSBhcGkvc2VydmVyLmpzJ3NcclxuLy8gL2FwaS9wYWlyL2NyZWF0ZSArIC9hcGkvcGFpci9yZWRlZW0uXHJcbmltcG9ydCB7IHBhaXJSZWRlZW0sIHNldFJlbW90ZUF1dGggfSBmcm9tICdAc2hhcmVkL2FwaS9hcGkuanMnXHJcbmltcG9ydCB7IGxvYWRSZW1vdGVGaWxlLCBzYXZlUmVtb3RlRmlsZSwgTU9CSUxFLCBTRVJWRVJfVVJMIH0gZnJvbSAnQGFwcC9saWIvbW9iaWxlLmpzJ1xyXG5pbXBvcnQgeyBjbGVhckNmQWNjZXNzIH0gZnJvbSAnQHNoYXJlZC9hcGkvY2YtYWNjZXNzLmpzJ1xyXG5cclxuLy8gQWNjZXB0cyB3aGF0IHNvbWVvbmUgYWN0dWFsbHkgdHlwZXM6IGJhcmUgaG9zdCwgbm8gc2NoZW1lLCB0cmFpbGluZyBzbGFzaCwgc3RyYXkgd2hpdGVzcGFjZS5cclxuLy8gRGVmYXVsdHMgdG8gaHR0cHM6Ly8gKHNlbGYtaG9zdGluZyBkb2NzIGFscmVhZHkgcHVzaCBmb3IgSFRUUFM7IHRoZSBvbmUgZXhjZXB0aW9uLCBsb2NhbGhvc3QsXHJcbi8vIHN0aWxsIHBhcnNlcyBmaW5lIHdpdGhvdXQgYSBzY2hlbWUpLiBSZXR1cm5zIG51bGwgZm9yIGFueXRoaW5nIHRoYXQgaXNuJ3QgYSB1c2FibGUgVVJMIGF0IGFsbC5cclxuZXhwb3J0IGZ1bmN0aW9uIG5vcm1hbGl6ZVNlcnZlclVybChyYXcpIHtcclxuICBjb25zdCBzID0gU3RyaW5nKHJhdyB8fCAnJykudHJpbSgpXHJcbiAgaWYgKCFzKSByZXR1cm4gbnVsbFxyXG4gIGNvbnN0IHdpdGhTY2hlbWUgPSAvXlthLXpdW2EtejAtOSsuLV0qOlxcL1xcLy9pLnRlc3QocykgPyBzIDogJ2h0dHBzOi8vJyArIHNcclxuICB0cnkge1xyXG4gICAgY29uc3QgdSA9IG5ldyBVUkwod2l0aFNjaGVtZSlcclxuICAgIGlmICghdS5ob3N0bmFtZSkgcmV0dXJuIG51bGxcclxuICAgIGNvbnN0IG9yaWdpbiA9IHUub3JpZ2luXHJcbiAgICBpZiAoTU9CSUxFICYmIFNFUlZFUl9VUkwgJiYgb3JpZ2luICE9PSBTRVJWRVJfVVJMKSByZXR1cm4gbnVsbFxyXG4gICAgcmV0dXJuIG9yaWdpblxyXG4gIH0gY2F0Y2ggKGUpIHsgcmV0dXJuIG51bGwgfVxyXG59XHJcblxyXG5leHBvcnQgYXN5bmMgZnVuY3Rpb24gbG9hZFJlbW90ZSgpIHtcclxuICBjb25zdCBzYXZlZCA9IGF3YWl0IGxvYWRSZW1vdGVGaWxlKClcclxuICAvLyBJZ25vcmUgYW4gb2xkIGxvY2FsL290aGVyLXNlcnZlciBjaG9pY2UgaW4gYSBwaW5uZWQgYnVpbGQuIFRoZSBvbmJvYXJkaW5nIHRoZW4gYXNrcyBmb3IgYVxyXG4gIC8vIHBhaXJpbmcgY29kZSBmb3IgdGhlIGNvbmZpZ3VyZWQgc2VydmVyLCB3aGlsZSBsZWF2aW5nIHRoZSBwaG9uZSdzIG1pcnJvcmVkIGRhdGEgaW50YWN0LlxyXG4gIGlmIChNT0JJTEUgJiYgU0VSVkVSX1VSTCAmJiAoc2F2ZWQ/Lm1vZGUgIT09ICdyZW1vdGUnIHx8IG5vcm1hbGl6ZVNlcnZlclVybChzYXZlZC5iYXNlKSAhPT0gU0VSVkVSX1VSTCkpIHJldHVybiBudWxsXHJcbiAgcmV0dXJuIHNhdmVkXHJcbn1cclxuXHJcbmV4cG9ydCBhc3luYyBmdW5jdGlvbiBjaG9vc2VMb2NhbCgpIHtcclxuICBhd2FpdCBzYXZlUmVtb3RlRmlsZSh7IG1vZGU6ICdsb2NhbCcgfSlcclxufVxyXG5cclxuLy8gVGhlIHNlcnZlcidzIENsb3VkZmxhcmUgQWNjZXNzIHRva2VuIGdvZXMgd2l0aCBpdCAoc2hhcmVkL2FwaS9jZi1hY2Nlc3MuanMpLlxyXG5leHBvcnQgYXN5bmMgZnVuY3Rpb24gZm9yZ2V0UmVtb3RlKCkge1xyXG4gIGF3YWl0IHNhdmVSZW1vdGVGaWxlKHsgbW9kZTogJ2xvY2FsJyB9KVxyXG4gIHNldFJlbW90ZUF1dGgoJycsIG51bGwpXHJcbiAgYXdhaXQgY2xlYXJDZkFjY2VzcygpXHJcbn1cclxuXHJcbi8vIFRoZSBzZXJ2ZXIgcmVuZXdlZCB0aGUgdG9rZW4gKEdFVCAvYXBpL21lIGhhbmRzIG9uZSBvdXQgb25jZSB0aGUgb2xkIGlzIHBhc3QgaGFsZiBpdHMgbGlmZSk6XHJcbi8vIGV2ZXJ5IHJlcXVlc3QgZnJvbSBub3cgb24gY2FycmllcyBpdCwgYW5kIHRoZSBwYWlyaW5nIGZpbGUga2VlcHMgaXQgZm9yIHRoZSBuZXh0IHN0YXJ0LiBUaGVcclxuLy8gb2xkIG9uZSBzdGF5cyB2YWxpZCB1bnRpbCBpdHMgb3duIGV4cGlyeSwgc28gYSB3cml0ZSB0aGF0IGZhaWxzIGhlcmUgY29zdHMgbm90aGluZyBidXQgYVxyXG4vLyByZW5ld2FsIG9uIGEgbGF0ZXIgc3RhcnQuXHJcbmV4cG9ydCBhc3luYyBmdW5jdGlvbiByZW5ld1Rva2VuKHJlbW90ZSwgdG9rZW4pIHtcclxuICBzZXRSZW1vdGVBdXRoKHJlbW90ZS5iYXNlLCB0b2tlbilcclxuICBhd2FpdCBzYXZlUmVtb3RlRmlsZSh7IC4uLnJlbW90ZSwgdG9rZW4gfSlcclxufVxyXG5cclxuLy8gU3RvcmUgYSBkaXJlY3QgbW9iaWxlIHBhc3N3b3JkIGxvZ2luIGFzIHRoZSBzYW1lIHNpZ25lZCByZW1vdGUgc2Vzc2lvbiB1c2VkIGFmdGVyIHBhaXJpbmcuXHJcbmV4cG9ydCBhc3luYyBmdW5jdGlvbiBzYXZlUmVtb3RlTG9naW4odXNlciwgdG9rZW4pIHtcclxuICBpZiAoIU1PQklMRSB8fCAhU0VSVkVSX1VSTCB8fCAhdG9rZW4pIHRocm93IG5ldyBFcnJvcignVGhpcyBidWlsZCBjYW5ub3Qgc2F2ZSBhIG1vYmlsZSBzZXJ2ZXIgbG9naW4nKVxyXG4gIHNldFJlbW90ZUF1dGgoU0VSVkVSX1VSTCwgdG9rZW4pXHJcbiAgYXdhaXQgc2F2ZVJlbW90ZUZpbGUoeyBtb2RlOiAncmVtb3RlJywgYmFzZTogU0VSVkVSX1VSTCwgdG9rZW4sIHVzZXIgfSlcclxufVxyXG5cclxuLy8gUGFpcmluZyBpcyByZXRhaW5lZCBmb3IgdW5waW5uZWQvZGV2IGJ1aWxkcy4gUHJvZHVjdGlvbiBCaW9QYWQgdXNlcyBzYXZlUmVtb3RlTG9naW4gYWZ0ZXIgcGFzc3dvcmQgc2lnbi1pbi5cclxuZXhwb3J0IGFzeW5jIGZ1bmN0aW9uIGNvbm5lY3QocmF3VXJsLCBjb2RlKSB7XHJcbiAgY29uc3QgYmFzZSA9IG5vcm1hbGl6ZVNlcnZlclVybChyYXdVcmwpXHJcbiAgaWYgKCFiYXNlKSB0aHJvdyBuZXcgRXJyb3IoJ0VudGVyIGEgdmFsaWQgc2VydmVyIGFkZHJlc3MnKVxyXG4gIGNvbnN0IHsgdG9rZW4sIHVzZXIgfSA9IGF3YWl0IHBhaXJSZWRlZW0oYmFzZSwgU3RyaW5nKGNvZGUgfHwgJycpLnRyaW0oKSlcclxuICBzZXRSZW1vdGVBdXRoKGJhc2UsIHRva2VuKVxyXG4gIGF3YWl0IHNhdmVSZW1vdGVGaWxlKHsgbW9kZTogJ3JlbW90ZScsIGJhc2UsIHRva2VuLCB1c2VyIH0pXHJcbiAgcmV0dXJuIHVzZXJcclxufVxyXG4iXSwiZmlsZSI6Ii9zcmMvZG9tYWlucy9zeW5jL2xpYi9yZW1vdGUuanMifQ==
+
+//# vitestCache=W3siZmlsZSI6IjEiLCJpZCI6IjEiLCJ1cmwiOiIyIiwiaW1wb3J0ZWRVcmxzIjoiMyIsIm1hcHBpbmdzIjpmYWxzZX0sIkQ6L2NvZGUvbmV3LXNwb3J0IDIvZnJvbnRlbmQvc3JjL2RvbWFpbnMvc3luYy9saWIvcmVtb3RlLmpzIiwiL3NyYy9kb21haW5zL3N5bmMvbGliL3JlbW90ZS5qcyIsW11d

@@ -17,7 +17,7 @@ import { askAddDeviceData } from '@app/sheets.jsx'
 import { Row, Button } from '@shared/ui/controls.jsx'
 import { isLocalhost, loginAsLocalAdmin } from '@app/lib/dev-auth.js'
 import { checkName, checkPassword, fieldError, isPhone, normalizePhone, PASSWORD_MIN } from '@shared/lib/validation/fields.js'
-import { getSavedReferralCode, saveReferralCode } from '@domains/referral/lib/referral-model.js'import { markAppIntroPending } from '../lib/first-run.js'
+import { getSavedReferralCode, saveReferralCode } from '@domains/referral/lib/referral-model.js'import { markAppIntroPending, markFirstLoginOnboardingIfNeeded } from '../lib/first-run.js'
 import { MOBILE, SERVER_URL } from '@app/lib/mobile.js'
 
 // The server's floor (api/password.js MIN_LENGTH), checked here first so the common mistake is
@@ -84,6 +84,7 @@ async function signedIn(u, close, token = null) {
     st.setUser(u, { adopt: true })
     await st.adoptProfile(askAddDeviceData)
   }
+  markFirstLoginOnboardingIfNeeded(u.id, useStore.getState().S)
   close()
   toast(t('Welcome back, {0}', u.name))
 }

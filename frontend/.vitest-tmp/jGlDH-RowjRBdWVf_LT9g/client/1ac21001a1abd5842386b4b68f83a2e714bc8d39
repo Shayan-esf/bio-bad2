@@ -1,0 +1,50 @@
+__vite_ssr_exportName__("default", () => { try { return OxygenEducationalCard } catch {} });
+const __vite_ssr_import_0__ = await __vite_ssr_import__("/src/shared/lib/i18n/i18n.js", {"importedNames":["baseLang","getLang"]});
+const __vite_ssr_import_1__ = await __vite_ssr_import__("/src/domains/health/components/HealthEducationalCard.jsx", {"importedNames":["default"]});
+const __vite_ssr_import_2__ = await __vite_ssr_import__("/node_modules/react/jsx-dev-runtime.js", {"importedNames":["jsxDEV"]});
+
+
+var _jsxFileName = "D:/code/new-sport 2/frontend/src/domains/health/features/oxygen-details/OxygenEducationalCard.jsx";
+
+function OxygenEducationalCard() {
+	const isFa = (0,__vite_ssr_import_0__.baseLang)((0,__vite_ssr_import_0__.getLang)()) === "fa";
+	const video = {
+		title: isFa ? "اکسیژن خون هنگام خواب چه چیزی نشان می‌دهد؟" : "What nocturnal SpO2 reveals about recovery",
+		subtitle: isFa ? "ویدیو آموزشی" : "Educational Video",
+		duration: "۰۳:۴۵"
+	};
+	const items = [
+		{
+			id: "nocturnal_dip",
+			title: isFa ? "چرا اکسیژن در طول خواب افت می‌کند؟" : "Why does oxygen dip during sleep?",
+			desc: isFa ? "در طول خواب عمیق و فاز REM، عضلات مجاری تنفسی شل شده و ریتم تنفس آرام‌تر می‌شود. افت ۱ تا ۳ درصدی کاملاً طبیعی است؛ افت‌های مکرر به زیر ۹۰٪ نیازمند پیگیری بالینی است." : "During deep and REM sleep, respiratory muscles relax, naturally lowering SpO2 by 1-3%. Drops below 90% warrant clinical attention."
+		},
+		{
+			id: "apnea_signs",
+			title: isFa ? "نشانه‌های هشدار آپنه انسدادی خواب چیست؟" : "What are warning signs of sleep apnea?",
+			desc: isFa ? "خرخر بلند و منقطع، احساس خفگی یا بیدار شدن با دهان خشک، سردرد صبحگاهی و احساس خستگی مداوم در طول روز از نشانه‌های کاهش اکسیژن شبانه هستند." : "Loud irregular snoring, waking with dry mouth, morning headaches, and daytime sleepiness are classic indicators of nocturnal hypoxia."
+		},
+		{
+			id: "sensor_accuracy",
+			title: isFa ? "چگونه دقت پایشگر ساعت را افزایش دهیم؟" : "How to optimize smartwatch SpO2 accuracy?",
+			desc: isFa ? "ساعت را یک بند انگشت بالاتر از برآمدگی مچ ببندید تا روی رگ‌ها فیکس باشد. دست‌های سرد، تعریق زیاد یا تکان دادن دست حین خواب می‌تواند درصد را موقتاً پایین‌تر نشان دهد." : "Wear the band one finger-width above the wrist bone snug against skin. Cold extremities can temporarily yield lower readings."
+		}
+	];
+	return /* @__PURE__ */ (0,__vite_ssr_import_2__.jsxDEV)((0,__vite_ssr_import_1__.default), {
+		title: isFa ? "دانشنامه اشباع اکسیژن و تنفس شبانه" : "Blood Oxygen & Respiration Science",
+		subtitle: isFa ? "راهنمای بالینی اشباع شریانی SpO2 و آپنه خواب" : "Clinical guide to arterial SpO2 & sleep apnea",
+		icon: "drop",
+		tone: "cyan",
+		video,
+		items,
+		initialExpandedIndex: 0
+	}, void 0, false, {
+		fileName: _jsxFileName,
+		lineNumber: 40,
+		columnNumber: 5
+	}, this);
+}
+//# sourceMappingSource=vite-generated
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJtYXBwaW5ncyI6IkFBQUEsQ0FBQTtBQUFBO0FBQ0E7Ozs7OztBQUVlLFNBQVMsd0JBQXdCO0NBQzlDLE1BQU0sT0FBTyxtQ0FBUyxtQ0FBUyxNQUFNO0NBRXJDLE1BQU0sUUFBUTtFQUNaLE9BQU8sT0FDSCwrQ0FDQTtFQUNKLFVBQVUsT0FBTyxpQkFBaUI7RUFDbEMsVUFBVTtDQUNaO0NBRUEsTUFBTSxRQUFRO0VBQ1o7R0FDRSxJQUFJO0dBQ0osT0FBTyxPQUFPLHVDQUF1QztHQUNyRCxNQUFNLE9BQ0YsMktBQ0E7RUFDTjtFQUNBO0dBQ0UsSUFBSTtHQUNKLE9BQU8sT0FBTyw0Q0FBNEM7R0FDMUQsTUFBTSxPQUNGLCtJQUNBO0VBQ047RUFDQTtHQUNFLElBQUk7R0FDSixPQUFPLE9BQU8sMENBQTBDO0dBQ3hELE1BQU0sT0FDRiwwS0FDQTtFQUNOO0NBQ0Y7Q0FFQSxPQUNFLG9EQUFDLGdDQUFEO0VBQ0UsT0FBTyxPQUFPLHVDQUF1QztFQUNyRCxVQUFVLE9BQU8saURBQWlEO0VBQ2xFLE1BQUs7RUFDTCxNQUFLO0VBQ0U7RUFDQTtFQUNQLHNCQUFzQjtDQUN2Qjs7Ozs7QUFFTCIsIm5hbWVzIjpbXSwiaWdub3JlTGlzdCI6W10sInNvdXJjZXMiOlsiT3h5Z2VuRWR1Y2F0aW9uYWxDYXJkLmpzeCJdLCJzb3VyY2VzQ29udGVudCI6WyJpbXBvcnQgeyBiYXNlTGFuZywgZ2V0TGFuZyB9IGZyb20gJ0BzaGFyZWQvbGliL2kxOG4vaTE4bi5qcydcbmltcG9ydCBIZWFsdGhFZHVjYXRpb25hbENhcmQgZnJvbSAnLi4vLi4vY29tcG9uZW50cy9IZWFsdGhFZHVjYXRpb25hbENhcmQuanN4J1xuXG5leHBvcnQgZGVmYXVsdCBmdW5jdGlvbiBPeHlnZW5FZHVjYXRpb25hbENhcmQoKSB7XG4gIGNvbnN0IGlzRmEgPSBiYXNlTGFuZyhnZXRMYW5nKCkpID09PSAnZmEnXG5cbiAgY29uc3QgdmlkZW8gPSB7XG4gICAgdGl0bGU6IGlzRmFcbiAgICAgID8gJ9in2qnYs9uM2pjZhiDYrtmI2YYg2YfZhtqv2KfZhSDYrtmI2KfYqCDahtmHINqG24zYstuMINmG2LTYp9mGINmF24zigIzYr9mH2K/YnydcbiAgICAgIDogJ1doYXQgbm9jdHVybmFsIFNwTzIgcmV2ZWFscyBhYm91dCByZWNvdmVyeScsXG4gICAgc3VidGl0bGU6IGlzRmEgPyAn2YjbjNiv24zZiCDYotmF2YjYsti024wnIDogJ0VkdWNhdGlvbmFsIFZpZGVvJyxcbiAgICBkdXJhdGlvbjogJ9uw27M627TbtSdcbiAgfVxuXG4gIGNvbnN0IGl0ZW1zID0gW1xuICAgIHtcbiAgICAgIGlkOiAnbm9jdHVybmFsX2RpcCcsXG4gICAgICB0aXRsZTogaXNGYSA/ICfahtix2Kcg2Kfaqdiz24zamNmGINiv2LEg2LfZiNmEINiu2YjYp9ioINin2YHYqiDZhduM4oCM2qnZhtiv2J8nIDogJ1doeSBkb2VzIG94eWdlbiBkaXAgZHVyaW5nIHNsZWVwPycsXG4gICAgICBkZXNjOiBpc0ZhXG4gICAgICAgID8gJ9iv2LEg2LfZiNmEINiu2YjYp9ioINi52YXbjNmCINmIINmB2KfYsiBSRU3YjCDYudi22YTYp9iqINmF2KzYp9ix24wg2KrZhtmB2LPbjCDYtNmEINi02K/ZhyDZiCDYsduM2KrZhSDYqtmG2YHYsyDYotix2KfZheKAjNiq2LEg2YXbjOKAjNi02YjYry4g2KfZgdiqINuxINiq2Kcg27Mg2K/Ysdi12K/bjCDaqdin2YXZhNin2Ysg2LfYqNuM2LnbjCDYp9iz2KrYmyDYp9mB2KrigIzZh9in24wg2YXaqdix2LEg2KjZhyDYstuM2LEg27nbsNmqINmG24zYp9iy2YXZhtivINm+24zar9uM2LHbjCDYqNin2YTbjNmG24wg2KfYs9iqLidcbiAgICAgICAgOiAnRHVyaW5nIGRlZXAgYW5kIFJFTSBzbGVlcCwgcmVzcGlyYXRvcnkgbXVzY2xlcyByZWxheCwgbmF0dXJhbGx5IGxvd2VyaW5nIFNwTzIgYnkgMS0zJS4gRHJvcHMgYmVsb3cgOTAlIHdhcnJhbnQgY2xpbmljYWwgYXR0ZW50aW9uLidcbiAgICB9LFxuICAgIHtcbiAgICAgIGlkOiAnYXBuZWFfc2lnbnMnLFxuICAgICAgdGl0bGU6IGlzRmEgPyAn2YbYtNin2YbZh+KAjNmH2KfbjCDZh9i02K/Yp9ixINii2b7ZhtmHINin2YbYs9iv2KfYr9uMINiu2YjYp9ioINqG24zYs9iq2J8nIDogJ1doYXQgYXJlIHdhcm5pbmcgc2lnbnMgb2Ygc2xlZXAgYXBuZWE/JyxcbiAgICAgIGRlc2M6IGlzRmFcbiAgICAgICAgPyAn2K7Ysdiu2LEg2KjZhNmG2K8g2Ygg2YXZhtmC2LfYudiMINin2K3Ys9in2LMg2K7Zgdqv24wg24zYpyDYqNuM2K/Yp9ixINi02K/ZhiDYqNinINiv2YfYp9mGINiu2LTaqdiMINiz2LHYr9ix2K8g2LXYqNit2q/Yp9mH24wg2Ygg2KfYrdiz2KfYsyDYrtiz2Krar9uMINmF2K/Yp9mI2YUg2K/YsSDYt9mI2YQg2LHZiNiyINin2LIg2YbYtNin2YbZh+KAjNmH2KfbjCDaqdin2YfYtCDYp9qp2LPbjNqY2YYg2LTYqNin2YbZhyDZh9iz2KrZhtivLidcbiAgICAgICAgOiAnTG91ZCBpcnJlZ3VsYXIgc25vcmluZywgd2FraW5nIHdpdGggZHJ5IG1vdXRoLCBtb3JuaW5nIGhlYWRhY2hlcywgYW5kIGRheXRpbWUgc2xlZXBpbmVzcyBhcmUgY2xhc3NpYyBpbmRpY2F0b3JzIG9mIG5vY3R1cm5hbCBoeXBveGlhLidcbiAgICB9LFxuICAgIHtcbiAgICAgIGlkOiAnc2Vuc29yX2FjY3VyYWN5JyxcbiAgICAgIHRpdGxlOiBpc0ZhID8gJ9qG2q/ZiNmG2Ycg2K/ZgtiqINm+2KfbjNi02q/YsSDYs9in2LnYqiDYsdinINin2YHYstin24zYtCDYr9mH24zZhdifJyA6ICdIb3cgdG8gb3B0aW1pemUgc21hcnR3YXRjaCBTcE8yIGFjY3VyYWN5PycsXG4gICAgICBkZXNjOiBpc0ZhXG4gICAgICAgID8gJ9iz2KfYudiqINix2Kcg24zaqSDYqNmG2K8g2KfZhtqv2LTYqiDYqNin2YTYp9iq2LEg2KfYsiDYqNix2KLZhdiv2q/bjCDZhdqGINio2KjZhtiv24zYryDYqtinINix2YjbjCDYsdqv4oCM2YfYpyDZgduM2qnYsyDYqNin2LTYry4g2K/Ys9iq4oCM2YfYp9uMINiz2LHYr9iMINiq2LnYsduM2YIg2LLbjNin2K8g24zYpyDYqtqp2KfZhiDYr9in2K/ZhiDYr9iz2Kog2K3bjNmGINiu2YjYp9ioINmF24zigIzYqtmI2KfZhtivINiv2LHYtdivINix2Kcg2YXZiNmC2KrYp9mLINm+2KfbjNuM2YbigIzYqtixINmG2LTYp9mGINiv2YfYry4nXG4gICAgICAgIDogJ1dlYXIgdGhlIGJhbmQgb25lIGZpbmdlci13aWR0aCBhYm92ZSB0aGUgd3Jpc3QgYm9uZSBzbnVnIGFnYWluc3Qgc2tpbi4gQ29sZCBleHRyZW1pdGllcyBjYW4gdGVtcG9yYXJpbHkgeWllbGQgbG93ZXIgcmVhZGluZ3MuJ1xuICAgIH1cbiAgXVxuXG4gIHJldHVybiAoXG4gICAgPEhlYWx0aEVkdWNhdGlvbmFsQ2FyZFxuICAgICAgdGl0bGU9e2lzRmEgPyAn2K/Yp9mG2LTZhtin2YXZhyDYp9i02KjYp9i5INin2qnYs9uM2pjZhiDZiCDYqtmG2YHYsyDYtNio2KfZhtmHJyA6ICdCbG9vZCBPeHlnZW4gJiBSZXNwaXJhdGlvbiBTY2llbmNlJ31cbiAgICAgIHN1YnRpdGxlPXtpc0ZhID8gJ9ix2KfZh9mG2YXYp9uMINio2KfZhNuM2YbbjCDYp9i02KjYp9i5INi02LHbjNin2YbbjCBTcE8yINmIINii2b7ZhtmHINiu2YjYp9ioJyA6ICdDbGluaWNhbCBndWlkZSB0byBhcnRlcmlhbCBTcE8yICYgc2xlZXAgYXBuZWEnfVxuICAgICAgaWNvbj1cImRyb3BcIlxuICAgICAgdG9uZT1cImN5YW5cIlxuICAgICAgdmlkZW89e3ZpZGVvfVxuICAgICAgaXRlbXM9e2l0ZW1zfVxuICAgICAgaW5pdGlhbEV4cGFuZGVkSW5kZXg9ezB9XG4gICAgLz5cbiAgKVxufVxuIl0sImZpbGUiOiIvc3JjL2RvbWFpbnMvaGVhbHRoL2ZlYXR1cmVzL294eWdlbi1kZXRhaWxzL094eWdlbkVkdWNhdGlvbmFsQ2FyZC5qc3gifQ==
+
+//# vitestCache=W3siZmlsZSI6IjEiLCJpZCI6IjEiLCJ1cmwiOiIyIiwiaW1wb3J0ZWRVcmxzIjoiMyIsIm1hcHBpbmdzIjpmYWxzZX0sIkQ6L2NvZGUvbmV3LXNwb3J0IDIvZnJvbnRlbmQvc3JjL2RvbWFpbnMvaGVhbHRoL2ZlYXR1cmVzL294eWdlbi1kZXRhaWxzL094eWdlbkVkdWNhdGlvbmFsQ2FyZC5qc3giLCIvc3JjL2RvbWFpbnMvaGVhbHRoL2ZlYXR1cmVzL294eWdlbi1kZXRhaWxzL094eWdlbkVkdWNhdGlvbmFsQ2FyZC5qc3giLFtdXQ==

@@ -102,17 +102,12 @@ export default function TodayView() {
   const challengeRuns = S?.challengeRuns || []
   const tracked = S?.trackedProgram
   const trackedChallenge = challengeRuns.find(run => run.runId === tracked?.runId)
-  const challengeRun = tracked?.type === 'guided' ? null : (trackedChallenge ? [...challengeRuns].reverse().find(run => run.challengeId === trackedChallenge.challengeId) : [...challengeRuns].reverse().find(run => !run.completedAt) || challengeRuns.at(-1))
-  const guidedCollection = tracked?.type === 'guided' ? getGuidedProgramCollection(tracked.collectionId) : null
-  const guidedProgram = guidedCollection?.programs.find(program => program.id === tracked?.programId)
-  const guidedProgress = guidedProgram ? S?.guidedProgress?.[`${tracked.collectionId}:${guidedProgram.id}`] : null
-  const guidedLength = guidedProgram ? buildGuidedTimeline(guidedProgram).length : 0
+  const challengeRun = tracked?.type === 'challenge' && trackedChallenge
+    ? [...challengeRuns].reverse().find(run => run.challengeId === trackedChallenge.challengeId)
+    : null
   const challengeNextDay = challengeRun && Array.from({ length: challengeRun.durationDays }, (_, i) => i + 1).find(day => !challengeRun.completedDays.includes(day))
   const challengeCompletedToday = challengeRun?.lastCompletedDate === todayISO()
   const challengeTodayWorkout = challengeCompletedToday && [...(S?.workouts || [])].reverse().find(w => w.d === todayISO() && w.challenge?.runId === challengeRun.runId && challengeRun.completedDays.includes(w.challenge.day))
-  const guidedIsPainRelief = tracked?.collectionId === 'pain-relief'
-  const guidedNextSession = guidedProgress?.finished && !guidedProgress?.endedEarly && guidedProgress?.finishedAt
-    ? new Date(new Date(guidedProgress.finishedAt).setDate(new Date(guidedProgress.finishedAt).getDate() + 2)) : null
   const challengeNextSession = (() => {
     if (!challengeRun?.lastCompletedDate || challengeRun.completedAt || !challengeNextDay) return null
     const date = new Date(`${challengeRun.lastCompletedDate}T12:00:00`)
@@ -378,21 +373,13 @@ export default function TodayView() {
         <TodayChallengesCard />
       )}
 
-      {guidedProgram && (
-        <section className={`workout-hero card ${guidedProgress?.finished && !guidedProgress?.endedEarly ? 'emerald' : 'blue'} relative isolate overflow-hidden rounded-[26px] px-5 py-6 text-start`} data-tone={guidedProgress?.finished && !guidedProgress?.endedEarly ? 'emerald' : 'blue'} dir="rtl" aria-label="پیگیری برنامه">
-          <CardHeader title={guidedProgram.title} icon={guidedIsPainRelief ? "heart" : "stretch"} tone={guidedIsPainRelief ? "rose" : "indigo"} showOpen={false} className="!mb-0" />
-          <ProgramProgress value={guidedProgress?.position || 0} total={guidedLength} unit="بخش" label="پیشرفت تمرین" complete={guidedProgress?.finished && !guidedProgress?.endedEarly} />
-          <NextSession date={guidedNextSession} />
-          <button type="button" className="mt-4 min-h-12 w-full rounded-xl bg-black px-4 text-sm font-bold text-white dark:bg-white dark:text-black" onClick={() => nav(`${guidedCollection.route}/${guidedProgram.id}${guidedProgress?.finished ? '' : '?play=1'}`)}>{guidedProgress?.finished ? 'مشاهده تمرین' : guidedIsPainRelief ? 'ادامه تمرین تسکین درد' : 'ادامه تمرین کششی'}</button>
-        </section>
-      )}
       {challengeRun && (challengeNextDay || challengeRun.completedAt) && (
         <section className={`workout-hero card ${challengeRun.completedAt ? 'emerald' : 'blue'} relative isolate overflow-hidden rounded-[26px] px-5 py-6 text-start sm:px-6`} data-tone={challengeRun.completedAt ? 'emerald' : 'blue'} dir="rtl" aria-label="پیگیری چالش">
           <div className="relative z-10">
             <CardHeader
               title={challengeRun.challenge.title}
               icon="trophy"
-              tone={challengeRun.completedAt ? 'mint' : 'blue'}
+              tone="blue"
               showOpen={false}
               className="!mb-0"
             />

@@ -19,6 +19,8 @@ import { AnalysisBody } from './comprehensive/AnalysisBody.jsx'
 import { AnalysisFooter } from './comprehensive/AnalysisFooter.jsx'
 
 import { useStore } from '@store/core/useStore.js'
+import { useUI } from '@store/ui/useUI.js'
+import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 
 import { vibrate } from '@app/lib/sound.js'
 
@@ -36,6 +38,8 @@ export default function ComprehensiveBodyAnalysisSheet({
   isFa = true,
   startAtStep = null,
   mode = 'full',
+  mandatory = false,
+  onComplete,
 }) {
   const user = useStore(s => s.user)
   const currentProfile = useMemo(() => profileOf(S, user), [S, user])
@@ -100,6 +104,7 @@ export default function ComprehensiveBodyAnalysisSheet({
   })
 
   const handleClose = () => {
+    if (mandatory) return
     vibrate(6)
     syncCurrentDataToStore()
     if (close) close()
@@ -139,7 +144,7 @@ export default function ComprehensiveBodyAnalysisSheet({
 
   // Handle Final Submit
   function handleComplete() {
-    completeBodyAnalysis({ update, sync: syncCurrentDataToStore, draft, currentProfile, isFa, toast, close })
+    completeBodyAnalysis({ update, sync: syncCurrentDataToStore, draft, currentProfile, isFa, toast, close, onComplete })
   }
 
   // Active automatic character reaction state for list questions
@@ -212,6 +217,7 @@ export default function ComprehensiveBodyAnalysisSheet({
         handleClose={handleClose}
         handleResetToStart={handleResetToStart}
         syncCurrentDataToStore={syncCurrentDataToStore}
+        mandatory={mandatory}
       />
 
       <AnalysisBody
@@ -231,6 +237,33 @@ export default function ComprehensiveBodyAnalysisSheet({
         dismissReactionNow={dismissReactionNow}
       />
     </div>
+  )
+}
+
+function MandatoryComprehensiveBodyAnalysisSheet({ close, onComplete }) {
+  const S = useStore(s => s.S)
+  const update = useStore(s => s.update)
+  const toast = useUI(s => s.toast)
+  const isFa = baseLang(getLang()) === 'fa'
+  return (
+    <ComprehensiveBodyAnalysisSheet
+      S={S}
+      update={update}
+      toast={toast}
+      close={close}
+      isFa={isFa}
+      mandatory
+      onComplete={onComplete}
+    />
+  )
+}
+
+export function openMandatoryQuestionnaireSheet({ onComplete } = {}) {
+  const ui = useUI.getState()
+  if (ui.sheets.some(sh => sh.cls === 'mandatory-questionnaire-sheet')) return
+  ui.openSheet(
+    close => <MandatoryComprehensiveBodyAnalysisSheet close={close} onComplete={onComplete} />,
+    { locked: true, cls: 'mandatory-questionnaire-sheet' }
   )
 }
 

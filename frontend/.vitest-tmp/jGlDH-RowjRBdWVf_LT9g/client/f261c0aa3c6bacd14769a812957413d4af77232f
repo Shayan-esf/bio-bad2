@@ -1,0 +1,107 @@
+__vite_ssr_exportName__("SOLAR_REQUEST_SERVICE", () => { try { return SOLAR_REQUEST_SERVICE } catch {} });
+__vite_ssr_exportName__("SOLAR_DIRECTORY_PATH", () => { try { return SOLAR_DIRECTORY_PATH } catch {} });
+__vite_ssr_exportName__("solarPackageById", () => { try { return solarPackageById } catch {} });
+__vite_ssr_exportName__("solarRequestPackage", () => { try { return solarRequestPackage } catch {} });
+__vite_ssr_exportName__("solarCoachOf", () => { try { return solarCoachOf } catch {} });
+__vite_ssr_exportName__("solarRequestStatus", () => { try { return solarRequestStatus } catch {} });
+__vite_ssr_exportName__("fetchSolarCoaches", () => { try { return fetchSolarCoaches } catch {} });
+__vite_ssr_exportName__("fetchSolarCoach", () => { try { return fetchSolarCoach } catch {} });
+__vite_ssr_exportName__("fetchMySolarRequest", () => { try { return fetchMySolarRequest } catch {} });
+__vite_ssr_exportName__("submitSolarRequest", () => { try { return submitSolarRequest } catch {} });
+const __vite_ssr_import_0__ = await __vite_ssr_import__("/src/shared/api/api.js", {"importedNames":["api"]});
+const __vite_ssr_import_1__ = await __vite_ssr_import__("/src/domains/addons/lib/addons/addons-solar.js", {"importedNames":["SOLAR_PACKAGES"]});
+
+
+const SOLAR_REQUEST_SERVICE = "solar";
+const SOLAR_DIRECTORY_PATH = "/solar/services";
+function solarPackageById(id) {
+	return __vite_ssr_import_1__.SOLAR_PACKAGES.find((pkg) => pkg.id === id) || null;
+};
+// The request carries the price the roster showed when it was sent; the catalogue's current
+// price is only a fallback for older requests. A zero/blank price is never trusted.
+function solarRequestPackage(request) {
+	if (!request) return null;
+	const pkg = solarPackageById(request.packageId);
+	if (!pkg) return null;
+	const price = Math.round(Number(request.price)) || 0;
+	return {
+		...pkg,
+		priceToman: price > 0 ? price : pkg.priceToman,
+		requestId: request.id || ""
+	};
+};
+// The coach a trainee's solar page belongs to. An approved solar request wins over an older
+// programme record, because the request is the relationship the admin/coach just accepted.
+function solarCoachOf({ request = null, program = null } = {}) {
+	if (request?.status === "approved" && (request.coachName || request.coachId)) {
+		return {
+			id: request.coachId || "",
+			name: request.coachName || "",
+			source: "request",
+			packageId: request.packageId || "",
+			packageTitle: request.packageTitle || ""
+		};
+	};
+	if (program?.coachName || program?.coachId) {
+		return {
+			id: program.coachId || "",
+			name: program.coachName || "",
+			source: "program",
+			packageId: program.packageId || "",
+			packageTitle: ""
+		};
+	};
+	return null;
+};
+function solarRequestStatus(request) {
+	if (!request || request.dismissed) return "none";
+	if (request.status === "approved" || request.status === "pending" || request.status === "rejected") return request.status;
+	return "none";
+};
+async function fetchSolarCoaches() {
+	try {
+		const res = await (0,__vite_ssr_import_0__.api)("/api/coaches?solar=1");
+		return Array.isArray(res?.coaches) ? res.coaches : [];
+	} catch {
+		return [];
+	}
+};
+async function fetchSolarCoach(id) {
+	const res = await (0,__vite_ssr_import_0__.api)(`/api/coaches/${encodeURIComponent(id)}?solar=1`);
+	return res?.coach || null;
+};
+async function fetchMySolarRequest(userId = "") {
+	const suffix = userId ? `&userId=${encodeURIComponent(userId)}` : "";
+	try {
+		const res = await (0,__vite_ssr_import_0__.api)(`/api/coaches/my-request?service=${SOLAR_REQUEST_SERVICE}${suffix}`);
+		return res?.request || null;
+	} catch {
+		return null;
+	}
+};
+async function submitSolarRequest({ coach, pkg, user = null, profile = null, note = "" }) {
+	if (!coach?.id || !pkg?.id) return {
+		ok: false,
+		error: "coach and package are required"
+	};
+	return (0,__vite_ssr_import_0__.api)("/api/coaches/request", {
+		method: "POST",
+		body: JSON.stringify({
+			serviceType: SOLAR_REQUEST_SERVICE,
+			coachId: coach.id,
+			coachName: coach.name,
+			packageId: pkg.id,
+			packageTitle: pkg.label,
+			price: pkg.priceToman,
+			goal: "پکیج سولار و مراقبت پوست",
+			note: String(note || "").trim(),
+			userId: user?.id || profile?.id || "",
+			userName: profile?.fullName || user?.name || "",
+			userPhone: profile?.phone || user?.phone || ""
+		})
+	});
+}
+//# sourceMappingSource=vite-generated
+//# sourceMappingURL=data:application/json;base64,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W10sImlnbm9yZUxpc3QiOltdLCJzb3VyY2VzIjpbInNvbGFyLWRpcmVjdG9yeS5qcyJdLCJzb3VyY2VzQ29udGVudCI6WyJpbXBvcnQgeyBhcGkgfSBmcm9tICdAc2hhcmVkL2FwaS9hcGkuanMnXG5pbXBvcnQgeyBTT0xBUl9QQUNLQUdFUyB9IGZyb20gJ0Bkb21haW5zL2FkZG9ucy9saWIvYWRkb25zL2FkZG9ucy1zb2xhci5qcydcblxuZXhwb3J0IGNvbnN0IFNPTEFSX1JFUVVFU1RfU0VSVklDRSA9ICdzb2xhcidcbmV4cG9ydCBjb25zdCBTT0xBUl9ESVJFQ1RPUllfUEFUSCA9ICcvc29sYXIvc2VydmljZXMnXG5cbmV4cG9ydCBmdW5jdGlvbiBzb2xhclBhY2thZ2VCeUlkKGlkKSB7XG4gIHJldHVybiBTT0xBUl9QQUNLQUdFUy5maW5kKHBrZyA9PiBwa2cuaWQgPT09IGlkKSB8fCBudWxsXG59XG5cbi8vIFRoZSByZXF1ZXN0IGNhcnJpZXMgdGhlIHByaWNlIHRoZSByb3N0ZXIgc2hvd2VkIHdoZW4gaXQgd2FzIHNlbnQ7IHRoZSBjYXRhbG9ndWUncyBjdXJyZW50XG4vLyBwcmljZSBpcyBvbmx5IGEgZmFsbGJhY2sgZm9yIG9sZGVyIHJlcXVlc3RzLiBBIHplcm8vYmxhbmsgcHJpY2UgaXMgbmV2ZXIgdHJ1c3RlZC5cbmV4cG9ydCBmdW5jdGlvbiBzb2xhclJlcXVlc3RQYWNrYWdlKHJlcXVlc3QpIHtcbiAgaWYgKCFyZXF1ZXN0KSByZXR1cm4gbnVsbFxuICBjb25zdCBwa2cgPSBzb2xhclBhY2thZ2VCeUlkKHJlcXVlc3QucGFja2FnZUlkKVxuICBpZiAoIXBrZykgcmV0dXJuIG51bGxcbiAgY29uc3QgcHJpY2UgPSBNYXRoLnJvdW5kKE51bWJlcihyZXF1ZXN0LnByaWNlKSkgfHwgMFxuICByZXR1cm4geyAuLi5wa2csIHByaWNlVG9tYW46IHByaWNlID4gMCA/IHByaWNlIDogcGtnLnByaWNlVG9tYW4sIHJlcXVlc3RJZDogcmVxdWVzdC5pZCB8fCAnJyB9XG59XG5cbi8vIFRoZSBjb2FjaCBhIHRyYWluZWUncyBzb2xhciBwYWdlIGJlbG9uZ3MgdG8uIEFuIGFwcHJvdmVkIHNvbGFyIHJlcXVlc3Qgd2lucyBvdmVyIGFuIG9sZGVyXG4vLyBwcm9ncmFtbWUgcmVjb3JkLCBiZWNhdXNlIHRoZSByZXF1ZXN0IGlzIHRoZSByZWxhdGlvbnNoaXAgdGhlIGFkbWluL2NvYWNoIGp1c3QgYWNjZXB0ZWQuXG5leHBvcnQgZnVuY3Rpb24gc29sYXJDb2FjaE9mKHsgcmVxdWVzdCA9IG51bGwsIHByb2dyYW0gPSBudWxsIH0gPSB7fSkge1xuICBpZiAocmVxdWVzdD8uc3RhdHVzID09PSAnYXBwcm92ZWQnICYmIChyZXF1ZXN0LmNvYWNoTmFtZSB8fCByZXF1ZXN0LmNvYWNoSWQpKSB7XG4gICAgcmV0dXJuIHtcbiAgICAgIGlkOiByZXF1ZXN0LmNvYWNoSWQgfHwgJycsXG4gICAgICBuYW1lOiByZXF1ZXN0LmNvYWNoTmFtZSB8fCAnJyxcbiAgICAgIHNvdXJjZTogJ3JlcXVlc3QnLFxuICAgICAgcGFja2FnZUlkOiByZXF1ZXN0LnBhY2thZ2VJZCB8fCAnJyxcbiAgICAgIHBhY2thZ2VUaXRsZTogcmVxdWVzdC5wYWNrYWdlVGl0bGUgfHwgJycsXG4gICAgfVxuICB9XG4gIGlmIChwcm9ncmFtPy5jb2FjaE5hbWUgfHwgcHJvZ3JhbT8uY29hY2hJZCkge1xuICAgIHJldHVybiB7XG4gICAgICBpZDogcHJvZ3JhbS5jb2FjaElkIHx8ICcnLFxuICAgICAgbmFtZTogcHJvZ3JhbS5jb2FjaE5hbWUgfHwgJycsXG4gICAgICBzb3VyY2U6ICdwcm9ncmFtJyxcbiAgICAgIHBhY2thZ2VJZDogcHJvZ3JhbS5wYWNrYWdlSWQgfHwgJycsXG4gICAgICBwYWNrYWdlVGl0bGU6ICcnLFxuICAgIH1cbiAgfVxuICByZXR1cm4gbnVsbFxufVxuXG5leHBvcnQgZnVuY3Rpb24gc29sYXJSZXF1ZXN0U3RhdHVzKHJlcXVlc3QpIHtcbiAgaWYgKCFyZXF1ZXN0IHx8IHJlcXVlc3QuZGlzbWlzc2VkKSByZXR1cm4gJ25vbmUnXG4gIGlmIChyZXF1ZXN0LnN0YXR1cyA9PT0gJ2FwcHJvdmVkJyB8fCByZXF1ZXN0LnN0YXR1cyA9PT0gJ3BlbmRpbmcnIHx8IHJlcXVlc3Quc3RhdHVzID09PSAncmVqZWN0ZWQnKSByZXR1cm4gcmVxdWVzdC5zdGF0dXNcbiAgcmV0dXJuICdub25lJ1xufVxuXG5leHBvcnQgYXN5bmMgZnVuY3Rpb24gZmV0Y2hTb2xhckNvYWNoZXMoKSB7XG4gIHRyeSB7XG4gICAgY29uc3QgcmVzID0gYXdhaXQgYXBpKCcvYXBpL2NvYWNoZXM/c29sYXI9MScpXG4gICAgcmV0dXJuIEFycmF5LmlzQXJyYXkocmVzPy5jb2FjaGVzKSA/IHJlcy5jb2FjaGVzIDogW11cbiAgfSBjYXRjaCB7XG4gICAgcmV0dXJuIFtdXG4gIH1cbn1cblxuZXhwb3J0IGFzeW5jIGZ1bmN0aW9uIGZldGNoU29sYXJDb2FjaChpZCkge1xuICBjb25zdCByZXMgPSBhd2FpdCBhcGkoYC9hcGkvY29hY2hlcy8ke2VuY29kZVVSSUNvbXBvbmVudChpZCl9P3NvbGFyPTFgKVxuICByZXR1cm4gcmVzPy5jb2FjaCB8fCBudWxsXG59XG5cbmV4cG9ydCBhc3luYyBmdW5jdGlvbiBmZXRjaE15U29sYXJSZXF1ZXN0KHVzZXJJZCA9ICcnKSB7XG4gIGNvbnN0IHN1ZmZpeCA9IHVzZXJJZCA/IGAmdXNlcklkPSR7ZW5jb2RlVVJJQ29tcG9uZW50KHVzZXJJZCl9YCA6ICcnXG4gIHRyeSB7XG4gICAgY29uc3QgcmVzID0gYXdhaXQgYXBpKGAvYXBpL2NvYWNoZXMvbXktcmVxdWVzdD9zZXJ2aWNlPSR7U09MQVJfUkVRVUVTVF9TRVJWSUNFfSR7c3VmZml4fWApXG4gICAgcmV0dXJuIHJlcz8ucmVxdWVzdCB8fCBudWxsXG4gIH0gY2F0Y2gge1xuICAgIHJldHVybiBudWxsXG4gIH1cbn1cblxuZXhwb3J0IGFzeW5jIGZ1bmN0aW9uIHN1Ym1pdFNvbGFyUmVxdWVzdCh7IGNvYWNoLCBwa2csIHVzZXIgPSBudWxsLCBwcm9maWxlID0gbnVsbCwgbm90ZSA9ICcnIH0pIHtcbiAgaWYgKCFjb2FjaD8uaWQgfHwgIXBrZz8uaWQpIHJldHVybiB7IG9rOiBmYWxzZSwgZXJyb3I6ICdjb2FjaCBhbmQgcGFja2FnZSBhcmUgcmVxdWlyZWQnIH1cbiAgcmV0dXJuIGFwaSgnL2FwaS9jb2FjaGVzL3JlcXVlc3QnLCB7XG4gICAgbWV0aG9kOiAnUE9TVCcsXG4gICAgYm9keTogSlNPTi5zdHJpbmdpZnkoe1xuICAgICAgc2VydmljZVR5cGU6IFNPTEFSX1JFUVVFU1RfU0VSVklDRSxcbiAgICAgIGNvYWNoSWQ6IGNvYWNoLmlkLFxuICAgICAgY29hY2hOYW1lOiBjb2FjaC5uYW1lLFxuICAgICAgcGFja2FnZUlkOiBwa2cuaWQsXG4gICAgICBwYWNrYWdlVGl0bGU6IHBrZy5sYWJlbCxcbiAgICAgIHByaWNlOiBwa2cucHJpY2VUb21hbixcbiAgICAgIGdvYWw6ICfZvtqp24zYrCDYs9mI2YTYp9ixINmIINmF2LHYp9mC2KjYqiDZvtmI2LPYqicsXG4gICAgICBub3RlOiBTdHJpbmcobm90ZSB8fCAnJykudHJpbSgpLFxuICAgICAgdXNlcklkOiB1c2VyPy5pZCB8fCBwcm9maWxlPy5pZCB8fCAnJyxcbiAgICAgIHVzZXJOYW1lOiBwcm9maWxlPy5mdWxsTmFtZSB8fCB1c2VyPy5uYW1lIHx8ICcnLFxuICAgICAgdXNlclBob25lOiBwcm9maWxlPy5waG9uZSB8fCB1c2VyPy5waG9uZSB8fCAnJyxcbiAgICB9KSxcbiAgfSlcbn1cbiJdLCJmaWxlIjoiL3NyYy9kb21haW5zL3NvbGFyL2xpYi9zb2xhci1kaXJlY3RvcnkuanMifQ==
+
+//# vitestCache=W3siZmlsZSI6IjEiLCJpZCI6IjEiLCJ1cmwiOiIyIiwiaW1wb3J0ZWRVcmxzIjoiMyIsIm1hcHBpbmdzIjpmYWxzZX0sIkQ6L2NvZGUvbmV3LXNwb3J0IDIvZnJvbnRlbmQvc3JjL2RvbWFpbnMvc29sYXIvbGliL3NvbGFyLWRpcmVjdG9yeS5qcyIsIi9zcmMvZG9tYWlucy9zb2xhci9saWIvc29sYXItZGlyZWN0b3J5LmpzIixbXV0=

@@ -1,0 +1,427 @@
+__vite_ssr_exportName__("default", () => { try { return SleepBlogCard } catch {} });
+const __vite_ssr_import_0__ = await __vite_ssr_import__("/node_modules/react/index.js", {"importedNames":["useState"]});
+const __vite_ssr_import_1__ = await __vite_ssr_import__("/src/shared/ui/index.js", {"importedNames":["Carousel","BlogCard","BlogSectionHeader","Icon"]});
+const __vite_ssr_import_2__ = await __vite_ssr_import__("/src/domains/articles/index.js", {"importedNames":["useCategoryArticles","useArticlesAccess"]});
+const __vite_ssr_import_3__ = await __vite_ssr_import__("/node_modules/react/jsx-dev-runtime.js", {"importedNames":["jsxDEV","Fragment"]});
+
+
+
+var _jsxFileName = "D:/code/new-sport 2/frontend/src/domains/health/components/SleepBlogCard.jsx";
+
+const SLEEP_EDUCATIONAL_POSTS = [
+	{
+		id: "deep-sleep-gh",
+		image: "/img/blog-covers/deep-sleep-gh.webp",
+		type: "video",
+		category: "هورمون و بازسازی",
+		duration: "۰۳:۴۵",
+		date: "امروز",
+		title: "چرا خواب عمیق (SWS) کارخانه اصلی ترشح هورمون رشد است؟",
+		excerpt: "بیش از ۷۰ درصد هورمون رشد روزانه (GH) در مراحل امواج آهسته خواب دلتا ترشح شده و بافت‌های آسیب‌دیده عضلانی را ترمیم می‌کند.",
+		gradient: "from-indigo-900 via-purple-950 to-slate-950",
+		emojis: [
+			"🌙",
+			"🧠",
+			"🧬"
+		],
+		author: {
+			name: "دکتر سپهر راد",
+			role: "متخصص علوم اعصاب و خواب"
+		},
+		tags: [
+			"خواب_عمیق",
+			"هورمون_رشد",
+			"ریکاوری",
+			"امواج_دلتا"
+		],
+		content: /* @__PURE__ */ (0,__vite_ssr_import_3__.jsxDEV)((0,__vite_ssr_import_3__.Fragment), { children: [/* @__PURE__ */ (0,__vite_ssr_import_3__.jsxDEV)("p", { children: "خواب عمیق (Slow-Wave Sleep) دوره‌ای است که امواج مغزی دلتا به کندترین فرکانس خود می‌رسند. در این فاز، فشار خون کاهش یافته، خون‌رسانی به عضلات افزایش می‌یابد و غده هیپوفیز موج عظیمی از هورمون رشد ترشح می‌کند که آنابولیک‌ترین پنجره ریکاوری ۲۴ ساعت شبانه‌روز است." }, void 0, false, {
+			fileName: _jsxFileName,
+			lineNumber: 21,
+			columnNumber: 9
+		}, this), /* @__PURE__ */ (0,__vite_ssr_import_3__.jsxDEV)("div", {
+			className: "p-3.5 rounded-2xl bg-indigo-500/10 border-r-4 border-indigo-500 text-[var(--label)] my-3",
+			children: [/* @__PURE__ */ (0,__vite_ssr_import_3__.jsxDEV)("div", {
+				className: "flex items-center gap-2 text-indigo-700 dark:text-indigo-400 font-black mb-1",
+				children: [/* @__PURE__ */ (0,__vite_ssr_import_3__.jsxDEV)((0,__vite_ssr_import_1__.Icon), {
+					name: "lightbulb",
+					size: 16
+				}, void 0, false, {
+					fileName: _jsxFileName,
+					lineNumber: 26,
+					columnNumber: 13
+				}, this), /* @__PURE__ */ (0,__vite_ssr_import_3__.jsxDEV)("span", { children: "نکته کلیدی خواب عمیق" }, void 0, false, {
+					fileName: _jsxFileName,
+					lineNumber: 27,
+					columnNumber: 13
+				}, this)]
+			}, void 0, true, {
+				fileName: _jsxFileName,
+				lineNumber: 25,
+				columnNumber: 11
+			}, this), /* @__PURE__ */ (0,__vite_ssr_import_3__.jsxDEV)("p", {
+				className: "text-[11.5px] leading-relaxed",
+				children: "ورود به خواب عمیق عمدتاً در ثلث اول شب (قبل از ساعت ۲ بامداد) رخ می‌دهد؛ بیدار ماندن تا دیروقت ترشح GH را تا ۶۰ درصد سرکوب می‌کند."
+			}, void 0, false, {
+				fileName: _jsxFileName,
+				lineNumber: 29,
+				columnNumber: 11
+			}, this)]
+		}, void 0, true, {
+			fileName: _jsxFileName,
+			lineNumber: 24,
+			columnNumber: 9
+		}, this)] }, void 0, true, {
+			fileName: _jsxFileName,
+			lineNumber: 20,
+			columnNumber: 7
+		}, this)
+	},
+	{
+		id: "rem-motor-memory",
+		image: "/img/blog-covers/rem-motor-memory.webp",
+		type: "article",
+		category: "سیستم عصبی مرکزی",
+		duration: "۳ دقیقه مطالعه",
+		date: "دیروز",
+		title: "نقش خواب رویا (REM) در تثبیت تکنیک‌های حرکتی سنگین",
+		excerpt: "چگونه مغز الگوهای حرکتی اسکات، لیفت و واکنش‌های ورزشی را در طول خواب REM کدگذاری و ماندگار می‌کند؟",
+		gradient: "from-purple-900 via-violet-950 to-slate-950",
+		emojis: [
+			"⚡",
+			"🏋️",
+			"🛌"
+		],
+		author: {
+			name: "مهسا بهرامی",
+			role: "نوروفیزیولوژیست ورزشی"
+		},
+		tags: [
+			"خواب_REM",
+			"حافظه_عضلانی",
+			"CNS",
+			"تکنیک"
+		],
+		content: /* @__PURE__ */ (0,__vite_ssr_import_3__.jsxDEV)((0,__vite_ssr_import_3__.Fragment), { children: [/* @__PURE__ */ (0,__vite_ssr_import_3__.jsxDEV)("p", { children: "در مرحله REM، عضلات اسکلتی در وضعیت آتونی (فلج موقت محافظتی) قرار می‌گیرند، در حالی که قشر حرکتی مغز اتصالات عصبی-عضلانی جدید را تقویت می‌کند. مهارت‌های ظریف تکنیکی و فراخوانی واحدهای حرکتی سنگین در این مرحله تثبیت می‌شوند." }, void 0, false, {
+			fileName: _jsxFileName,
+			lineNumber: 51,
+			columnNumber: 9
+		}, this), /* @__PURE__ */ (0,__vite_ssr_import_3__.jsxDEV)("div", {
+			className: "p-3.5 rounded-2xl bg-purple-500/10 border-r-4 border-purple-500 text-[var(--label)] my-3",
+			children: [/* @__PURE__ */ (0,__vite_ssr_import_3__.jsxDEV)("div", {
+				className: "flex items-center gap-2 text-purple-700 dark:text-purple-400 font-black mb-1",
+				children: [/* @__PURE__ */ (0,__vite_ssr_import_3__.jsxDEV)((0,__vite_ssr_import_1__.Icon), {
+					name: "bolt",
+					size: 16
+				}, void 0, false, {
+					fileName: _jsxFileName,
+					lineNumber: 56,
+					columnNumber: 13
+				}, this), /* @__PURE__ */ (0,__vite_ssr_import_3__.jsxDEV)("span", { children: "تثبیت الگوهای عصبی" }, void 0, false, {
+					fileName: _jsxFileName,
+					lineNumber: 57,
+					columnNumber: 13
+				}, this)]
+			}, void 0, true, {
+				fileName: _jsxFileName,
+				lineNumber: 55,
+				columnNumber: 11
+			}, this), /* @__PURE__ */ (0,__vite_ssr_import_3__.jsxDEV)("p", {
+				className: "text-[11.5px] leading-relaxed",
+				children: "کسری خواب REM دقت تکنیک‌های انفجاری و رکوردگیری‌های بیشینه (1RM) را به شدت تخریب می‌کند."
+			}, void 0, false, {
+				fileName: _jsxFileName,
+				lineNumber: 59,
+				columnNumber: 11
+			}, this)]
+		}, void 0, true, {
+			fileName: _jsxFileName,
+			lineNumber: 54,
+			columnNumber: 9
+		}, this)] }, void 0, true, {
+			fileName: _jsxFileName,
+			lineNumber: 50,
+			columnNumber: 7
+		}, this)
+	},
+	{
+		id: "power-nap-recovery",
+		image: "/img/blog-covers/power-nap-recovery.webp",
+		type: "article",
+		category: "راهنمای چرت روزانه",
+		duration: "۲ دقیقه مطالعه",
+		date: "۳ روز پیش",
+		title: "چرت بیست‌دقیقه‌ای (Power Nap): ریست هوشمند خستگی عصبی",
+		excerpt: "بهترین زمان و مدت چرت نیمروزی برای افزایش توان خروجی بدون احساس گیجی بعد از بیداری (Sleep Inertia).",
+		gradient: "from-blue-900 via-indigo-950 to-slate-950",
+		emojis: [
+			"⏱️",
+			"🔋",
+			"☕"
+		],
+		author: {
+			name: "تیم علمی openGym",
+			role: "پژوهش ریکاوری"
+		},
+		tags: [
+			"چرت_نیمروزی",
+			"ریکاوری",
+			"انرژی"
+		],
+		content: /* @__PURE__ */ (0,__vite_ssr_import_3__.jsxDEV)((0,__vite_ssr_import_3__.Fragment), { children: [/* @__PURE__ */ (0,__vite_ssr_import_3__.jsxDEV)("p", { children: "چرت ۲۰ دقیقه‌ای فقط تا انتهای مرحله ۲ خواب سبک پیش می‌رود و وارد خواب عمیق نمی‌شود؛ این یعنی شما بدون احساس لختی و منگی بیدار می‌شوید و پاک‌سازی آدنوزین مغزی بلافاصله تمرکز را بازمی‌گرداند." }, void 0, false, {
+			fileName: _jsxFileName,
+			lineNumber: 81,
+			columnNumber: 9
+		}, this), /* @__PURE__ */ (0,__vite_ssr_import_3__.jsxDEV)("div", {
+			className: "p-3.5 rounded-2xl bg-blue-500/10 border-r-4 border-blue-500 text-[var(--label)] my-3",
+			children: [/* @__PURE__ */ (0,__vite_ssr_import_3__.jsxDEV)("div", {
+				className: "flex items-center gap-2 text-blue-700 dark:text-blue-400 font-black mb-1",
+				children: [/* @__PURE__ */ (0,__vite_ssr_import_3__.jsxDEV)((0,__vite_ssr_import_1__.Icon), {
+					name: "timer",
+					size: 16
+				}, void 0, false, {
+					fileName: _jsxFileName,
+					lineNumber: 86,
+					columnNumber: 13
+				}, this), /* @__PURE__ */ (0,__vite_ssr_import_3__.jsxDEV)("span", { children: "زمان طلایی چرت" }, void 0, false, {
+					fileName: _jsxFileName,
+					lineNumber: 87,
+					columnNumber: 13
+				}, this)]
+			}, void 0, true, {
+				fileName: _jsxFileName,
+				lineNumber: 85,
+				columnNumber: 11
+			}, this), /* @__PURE__ */ (0,__vite_ssr_import_3__.jsxDEV)("p", {
+				className: "text-[11.5px] leading-relaxed",
+				children: "بین ساعت ۱۳:۰۰ تا ۱۵:۰۰ بهترین بازه چرت نیمروزی است و نباید بعد از ساعت ۱۶:۰۰ انجام شود تا ریتم خواب شبانه مختل نشود."
+			}, void 0, false, {
+				fileName: _jsxFileName,
+				lineNumber: 89,
+				columnNumber: 11
+			}, this)]
+		}, void 0, true, {
+			fileName: _jsxFileName,
+			lineNumber: 84,
+			columnNumber: 9
+		}, this)] }, void 0, true, {
+			fileName: _jsxFileName,
+			lineNumber: 80,
+			columnNumber: 7
+		}, this)
+	},
+	{
+		id: "circadian-blue-light",
+		image: "/img/blog-covers/circadian-blue-light.webp",
+		type: "video",
+		category: "ریتم شبانه‌روزی",
+		duration: "۰۲:۵۰",
+		date: "۵ روز پیش",
+		title: "کاهش نور آبی و افت دمای محیط: محرک ترشح ملاتونین طبیعی",
+		excerpt: "راهکار عملی خنک کردن اتاق تا ۱۹ درجه و حذف نمایشگرها ۱ ساعت قبل از خواب برای کوتاه کردن زمان به خواب رفتن.",
+		gradient: "from-slate-900 via-indigo-950 to-purple-950",
+		emojis: [
+			"🌡️",
+			"📵",
+			"🕯️"
+		],
+		author: {
+			name: "دکتر ارسلان شمس",
+			role: "متخصص طب پیشگیرانه"
+		},
+		tags: [
+			"ملاتونین",
+			"نور_آبی",
+			"بهداشت_خواب"
+		]
+	},
+	{
+		id: "magnesium-glycinate-sleep",
+		image: "/img/blog-covers/magnesium-glycinate-sleep.webp",
+		type: "article",
+		category: "مکمل‌های پیش از خواب",
+		duration: "۳ دقیقه مطالعه",
+		date: "۶ روز پیش",
+		title: "منیزیم گلیسینات و ل-تئینین: آرام‌سازی سیستم گابا (GABA) برای خواب عمیق",
+		excerpt: "چرا منیزیم گلیسینات با فعال‌سازی گیرنده‌های GABA مغزی، اضطراب شبانه را کاهش و فاز خواب دلتا را افزایش می‌دهد؟",
+		gradient: "from-purple-950 via-indigo-900 to-slate-950",
+		emojis: [
+			"💊",
+			"🧠",
+			"🌙"
+		],
+		author: {
+			name: "دکتر سهراب معتمدی",
+			role: "داروساز و محقق علوم اعصاب"
+		},
+		tags: [
+			"منیزیم",
+			"گابا",
+			"تئینین",
+			"خواب_عمیق"
+		]
+	},
+	{
+		id: "sleep-temperature-regulation",
+		image: "/img/blog-covers/sleep-temperature-regulation.webp",
+		type: "video",
+		category: "ترمودینامیک خواب",
+		duration: "۰۲:۴۵",
+		date: "هفته پیش",
+		title: "افت دمای مرکزی بدن (Core Temp): محرک بیولوژیک ورود به فاز خواب عمیق",
+		excerpt: "دوش آب گرم ۹۰ دقیقه قبل از خواب چگونه با هدایت خون به محیط پوست، دمای مرکزی را خنک می‌کند؟",
+		gradient: "from-indigo-950 via-slate-900 to-purple-950",
+		emojis: [
+			"🌡️",
+			"🚿",
+			"❄️"
+		],
+		author: {
+			name: "دکتر بهاره رادپور",
+			role: "متخصص فیزیولوژی محیطی"
+		},
+		tags: [
+			"دمای_بدن",
+			"وازودیلاتاسیون",
+			"بیوریتم",
+			"خواب"
+		]
+	},
+	{
+		id: "mouth-taping-nasal-breathing",
+		image: "/img/blog-covers/mouth-taping-nasal-breathing.webp",
+		type: "article",
+		category: "تنفس بینی در خواب",
+		duration: "۴ دقیقه مطالعه",
+		date: "هفته پیش",
+		title: "تنفس بینی در طول خواب: افزایش نیتریک اکسید و پیشگیری از هایپوکسی شبانه",
+		excerpt: "تفاوت تنفس دهانی با تنفس بینی در حفظ ریتم قلبی، ترشح بزاق و جلوگیری از خروپف و افت اشباع اکسیژن.",
+		gradient: "from-slate-900 via-purple-950 to-indigo-950",
+		emojis: [
+			"👃",
+			"🌬️",
+			"💤"
+		],
+		author: {
+			name: "دکتر امیرحسین پارسا",
+			role: "متخصص گوش و حلق و پزشکی خواب"
+		},
+		tags: [
+			"تنفس_بینی",
+			"نیتریک_اکسید",
+			"آپنه",
+			"اکسیژن"
+		]
+	}
+];
+function SleepBlogCard() {
+	const canViewArticles = (0,__vite_ssr_import_2__.useArticlesAccess)();
+	const [viewMode, setViewMode] = (0,__vite_ssr_import_0__.useState)("carousel");
+	const [selectedPostIndex, setSelectedPostIndex] = (0,__vite_ssr_import_0__.useState)(0);
+	const { posts } = (0,__vite_ssr_import_2__.useCategoryArticles)("sleep", SLEEP_EDUCATIONAL_POSTS, { enabled: canViewArticles });
+	if (!canViewArticles) return null;
+	const activePost = posts[selectedPostIndex] || posts[0];
+	return /* @__PURE__ */ (0,__vite_ssr_import_3__.jsxDEV)("div", {
+		className: "space-y-3 mb-4",
+		style: { direction: "rtl" },
+		children: [
+			/* @__PURE__ */ (0,__vite_ssr_import_3__.jsxDEV)((0,__vite_ssr_import_1__.BlogSectionHeader), {
+				icon: "moon",
+				tone: "purple",
+				accent: "purple",
+				title: "آموزش و وبلاگ خواب",
+				subtitle: "علوم اعصاب، امواج دلتا و ریکاوری هورمونی",
+				mode: viewMode,
+				onModeChange: setViewMode,
+				carouselLabel: "کاروسل",
+				blogLabel: "حالت وبلاگی"
+			}, void 0, false, {
+				fileName: _jsxFileName,
+				lineNumber: 167,
+				columnNumber: 7
+			}, this),
+			viewMode === "carousel" && /* @__PURE__ */ (0,__vite_ssr_import_3__.jsxDEV)((0,__vite_ssr_import_1__.Carousel), {
+				items: posts,
+				showDots: true,
+				showArrows: true,
+				itemClassName: "w-[88%] sm:w-[90%] flex-shrink-0",
+				renderItem: (post, idx) => /* @__PURE__ */ (0,__vite_ssr_import_3__.jsxDEV)((0,__vite_ssr_import_1__.BlogCard), {
+					mode: "card",
+					image: post.image,
+					title: post.title,
+					category: post.category,
+					type: post.type,
+					duration: post.duration,
+					date: post.date,
+					author: post.author,
+					gradient: post.gradient,
+					emojis: post.emojis,
+					excerpt: post.excerpt,
+					content: post.content,
+					tags: post.tags,
+					onOpen: () => {
+						setSelectedPostIndex(idx);
+						setViewMode("blog");
+					}
+				}, post.id, false, {
+					fileName: _jsxFileName,
+					lineNumber: 187,
+					columnNumber: 13
+				}, this)
+			}, void 0, false, {
+				fileName: _jsxFileName,
+				lineNumber: 181,
+				columnNumber: 9
+			}, this),
+			viewMode === "blog" && /* @__PURE__ */ (0,__vite_ssr_import_3__.jsxDEV)("div", {
+				className: "space-y-3",
+				children: [/* @__PURE__ */ (0,__vite_ssr_import_3__.jsxDEV)("div", {
+					className: "flex gap-2 overflow-x-auto no-scrollbar pb-1",
+					children: posts.map((post, idx) => /* @__PURE__ */ (0,__vite_ssr_import_3__.jsxDEV)("button", {
+						type: "button",
+						onClick: () => setSelectedPostIndex(idx),
+						className: `px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all border cursor-pointer ${selectedPostIndex === idx ? "border-purple-500 bg-purple-500/10 text-purple-700 dark:text-purple-300 shadow-2xs font-black" : "border-black/5 dark:border-white/5 bg-[var(--surface-2)] text-[var(--label-2)] hover:text-[var(--label)]"}`,
+						children: post.category
+					}, post.id, false, {
+						fileName: _jsxFileName,
+						lineNumber: 216,
+						columnNumber: 15
+					}, this))
+				}, void 0, false, {
+					fileName: _jsxFileName,
+					lineNumber: 214,
+					columnNumber: 11
+				}, this), /* @__PURE__ */ (0,__vite_ssr_import_3__.jsxDEV)((0,__vite_ssr_import_1__.BlogCard), {
+					mode: "blog",
+					image: activePost.image,
+					title: activePost.title,
+					category: activePost.category,
+					type: activePost.type,
+					duration: activePost.duration,
+					date: activePost.date,
+					author: activePost.author,
+					gradient: activePost.gradient,
+					emojis: activePost.emojis,
+					excerpt: activePost.excerpt,
+					content: activePost.content,
+					tags: activePost.tags
+				}, void 0, false, {
+					fileName: _jsxFileName,
+					lineNumber: 231,
+					columnNumber: 11
+				}, this)]
+			}, void 0, true, {
+				fileName: _jsxFileName,
+				lineNumber: 213,
+				columnNumber: 9
+			}, this)
+		]
+	}, void 0, true, {
+		fileName: _jsxFileName,
+		lineNumber: 165,
+		columnNumber: 5
+	}, this);
+}
+//# sourceMappingSource=vite-generated
+//# sourceMappingURL=data:application/json;base64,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QUQ7SUFDRSxPQUFPO0lBQ1A7SUFDQTtJQUNBLGVBQWM7SUFDZCxhQUFhLE1BQU0sUUFDakIsb0RBQUMsaUNBQUQ7S0FFRSxNQUFLO0tBQ0wsT0FBTyxLQUFLO0tBQ1osT0FBTyxLQUFLO0tBQ1osVUFBVSxLQUFLO0tBQ2YsTUFBTSxLQUFLO0tBQ1gsVUFBVSxLQUFLO0tBQ2YsTUFBTSxLQUFLO0tBQ1gsUUFBUSxLQUFLO0tBQ2IsVUFBVSxLQUFLO0tBQ2YsUUFBUSxLQUFLO0tBQ2IsU0FBUyxLQUFLO0tBQ2QsU0FBUyxLQUFLO0tBQ2QsTUFBTSxLQUFLO0tBQ1gsY0FBYztNQUNaLHFCQUFxQixHQUFHO01BQ3hCLFlBQVksTUFBTTtLQUNwQjtJQUNELEdBbEJNLEtBQUs7Ozs7V0FrQlg7R0FFSjs7Ozs7R0FJRixhQUFhLFVBQ1osaURBQUMsT0FBRDtJQUFLLFdBQVU7Y0FBZixDQUNFLGlEQUFDLE9BQUQ7S0FBSyxXQUFVO2VBQ1osTUFBTSxLQUFLLE1BQU0sUUFDaEIsaURBQUMsVUFBRDtNQUVFLE1BQUs7TUFDTCxlQUFlLHFCQUFxQixHQUFHO01BQ3ZDLFdBQVcsbUdBQ1Qsc0JBQXNCLE1BQ2xCLGtHQUNBO2dCQUdMLEtBQUs7S0FDQSxHQVZELEtBQUs7Ozs7WUFVSixDQUNUO0lBQ0U7Ozs7Y0FFTCxvREFBQyxpQ0FBRDtLQUNFLE1BQUs7S0FDTCxPQUFPLFdBQVc7S0FDbEIsT0FBTyxXQUFXO0tBQ2xCLFVBQVUsV0FBVztLQUNyQixNQUFNLFdBQVc7S0FDakIsVUFBVSxXQUFXO0tBQ3JCLE1BQU0sV0FBVztLQUNqQixRQUFRLFdBQVc7S0FDbkIsVUFBVSxXQUFXO0tBQ3JCLFFBQVEsV0FBVztLQUNuQixTQUFTLFdBQVc7S0FDcEIsU0FBUyxXQUFXO0tBQ3BCLE1BQU0sV0FBVztJQUNsQjs7OztZQUNFOzs7Ozs7RUFFSjs7Ozs7O0FBRVQiLCJuYW1lcyI6W10sImlnbm9yZUxpc3QiOltdLCJzb3VyY2VzIjpbIlNsZWVwQmxvZ0NhcmQuanN4Il0sInNvdXJjZXNDb250ZW50IjpbImltcG9ydCB7IHVzZVN0YXRlIH0gZnJvbSAncmVhY3QnXG5pbXBvcnQgeyBDYXJvdXNlbCwgQmxvZ0NhcmQsIEJsb2dTZWN0aW9uSGVhZGVyLCBJY29uIH0gZnJvbSAnQHNoYXJlZC91aS9pbmRleCdcbmltcG9ydCB7IHVzZUNhdGVnb3J5QXJ0aWNsZXMsIHVzZUFydGljbGVzQWNjZXNzIH0gZnJvbSAnQGRvbWFpbnMvYXJ0aWNsZXMvaW5kZXguanMnXG5cbmNvbnN0IFNMRUVQX0VEVUNBVElPTkFMX1BPU1RTID0gW1xuICB7XG4gICAgaWQ6ICdkZWVwLXNsZWVwLWdoJyxcbiAgICBpbWFnZTogJy9pbWcvYmxvZy1jb3ZlcnMvZGVlcC1zbGVlcC1naC53ZWJwJyxcbiAgICB0eXBlOiAndmlkZW8nLFxuICAgIGNhdGVnb3J5OiAn2YfZiNix2YXZiNmGINmIINio2KfYstiz2KfYstuMJyxcbiAgICBkdXJhdGlvbjogJ9uw27M627TbtScsXG4gICAgZGF0ZTogJ9in2YXYsdmI2LInLFxuICAgIHRpdGxlOiAn2obYsdinINiu2YjYp9ioINi52YXbjNmCIChTV1MpINqp2KfYsdiu2KfZhtmHINin2LXZhNuMINiq2LHYtNitINmH2YjYsdmF2YjZhiDYsdi02K8g2KfYs9iq2J8nLFxuICAgIGV4Y2VycHQ6ICfYqNuM2LQg2KfYsiDbt9uwINiv2LHYtdivINmH2YjYsdmF2YjZhiDYsdi02K8g2LHZiNiy2KfZhtmHIChHSCkg2K/YsSDZhdix2KfYrdmEINin2YXZiNin2Kwg2KLZh9iz2KrZhyDYrtmI2KfYqCDYr9mE2KrYpyDYqtix2LTYrSDYtNiv2Ycg2Ygg2KjYp9mB2KrigIzZh9in24wg2KLYs9uM2KjigIzYr9uM2K/ZhyDYudi22YTYp9mG24wg2LHYpyDYqtix2YXbjNmFINmF24zigIzaqdmG2K8uJyxcbiAgICBncmFkaWVudDogJ2Zyb20taW5kaWdvLTkwMCB2aWEtcHVycGxlLTk1MCB0by1zbGF0ZS05NTAnLFxuICAgIGVtb2ppczogWyfwn4yZJywgJ/Cfp6AnLCAn8J+nrCddLFxuICAgIGF1dGhvcjogeyBuYW1lOiAn2K/aqdiq2LEg2LPZvtmH2LEg2LHYp9ivJywgcm9sZTogJ9mF2KrYrti12LUg2LnZhNmI2YUg2KfYudi12KfYqCDZiCDYrtmI2KfYqCcgfSxcbiAgICB0YWdzOiBbJ9iu2YjYp9ioX9i52YXbjNmCJywgJ9mH2YjYsdmF2YjZhl/Ysdi02K8nLCAn2LHbjNqp2KfZiNix24wnLCAn2KfZhdmI2KfYrF/Yr9mE2KrYpyddLFxuICAgIGNvbnRlbnQ6IChcbiAgICAgIDw+XG4gICAgICAgIDxwPlxuICAgICAgICAgINiu2YjYp9ioINi52YXbjNmCIChTbG93LVdhdmUgU2xlZXApINiv2YjYsdmH4oCM2KfbjCDYp9iz2Kog2qnZhyDYp9mF2YjYp9isINmF2LrYstuMINiv2YTYqtinINio2Ycg2qnZhtiv2KrYsduM2YYg2YHYsdqp2KfZhtizINiu2YjYryDZhduM4oCM2LHYs9mG2K8uINiv2LEg2KfbjNmGINmB2KfYstiMINmB2LTYp9ixINiu2YjZhiDaqdin2YfYtCDbjNin2YHYqtmH2Iwg2K7ZiNmG4oCM2LHYs9in2YbbjCDYqNmHINi52LbZhNin2Kog2KfZgdiy2KfbjNi0INmF24zigIzbjNin2KjYryDZiCDYutiv2Ycg2YfbjNm+2YjZgduM2LIg2YXZiNisINi52LjbjNmF24wg2KfYsiDZh9mI2LHZhdmI2YYg2LHYtNivINiq2LHYtNitINmF24zigIzaqdmG2K8g2qnZhyDYotmG2KfYqNmI2YTbjNqp4oCM2KrYsduM2YYg2b7Zhtis2LHZhyDYsduM2qnYp9mI2LHbjCDbstu0INiz2KfYudiqINi02KjYp9mG2YfigIzYsdmI2LIg2KfYs9iqLlxuICAgICAgICA8L3A+XG4gICAgICAgIDxkaXYgY2xhc3NOYW1lPVwicC0zLjUgcm91bmRlZC0yeGwgYmctaW5kaWdvLTUwMC8xMCBib3JkZXItci00IGJvcmRlci1pbmRpZ28tNTAwIHRleHQtW3ZhcigtLWxhYmVsKV0gbXktM1wiPlxuICAgICAgICAgIDxkaXYgY2xhc3NOYW1lPVwiZmxleCBpdGVtcy1jZW50ZXIgZ2FwLTIgdGV4dC1pbmRpZ28tNzAwIGRhcms6dGV4dC1pbmRpZ28tNDAwIGZvbnQtYmxhY2sgbWItMVwiPlxuICAgICAgICAgICAgPEljb24gbmFtZT1cImxpZ2h0YnVsYlwiIHNpemU9ezE2fSAvPlxuICAgICAgICAgICAgPHNwYW4+2Ybaqdiq2Ycg2qnZhNuM2K/bjCDYrtmI2KfYqCDYudmF24zZgjwvc3Bhbj5cbiAgICAgICAgICA8L2Rpdj5cbiAgICAgICAgICA8cCBjbGFzc05hbWU9XCJ0ZXh0LVsxMS41cHhdIGxlYWRpbmctcmVsYXhlZFwiPlxuICAgICAgICAgICAg2YjYsdmI2K8g2KjZhyDYrtmI2KfYqCDYudmF24zZgiDYudmF2K/Yqtin2Ysg2K/YsSDYq9mE2Ksg2KfZiNmEINi02KggKNmC2KjZhCDYp9iyINiz2KfYudiqINuyINio2KfZhdiv2KfYrykg2LHYriDZhduM4oCM2K/Zh9iv2Jsg2KjbjNiv2KfYsSDZhdin2YbYr9mGINiq2Kcg2K/bjNix2YjZgtiqINiq2LHYtNitIEdIINix2Kcg2KrYpyDbttuwINiv2LHYtdivINiz2LHaqdmI2Kgg2YXbjOKAjNqp2YbYry5cbiAgICAgICAgICA8L3A+XG4gICAgICAgIDwvZGl2PlxuICAgICAgPC8+XG4gICAgKSxcbiAgfSxcbiAge1xuICAgIGlkOiAncmVtLW1vdG9yLW1lbW9yeScsXG4gICAgaW1hZ2U6ICcvaW1nL2Jsb2ctY292ZXJzL3JlbS1tb3Rvci1tZW1vcnkud2VicCcsXG4gICAgdHlwZTogJ2FydGljbGUnLFxuICAgIGNhdGVnb3J5OiAn2LPbjNiz2KrZhSDYudi12KjbjCDZhdix2qnYstuMJyxcbiAgICBkdXJhdGlvbjogJ9uzINiv2YLbjNmC2Ycg2YXYt9in2YTYudmHJyxcbiAgICBkYXRlOiAn2K/bjNix2YjYsicsXG4gICAgdGl0bGU6ICfZhtmC2LQg2K7ZiNin2Kgg2LHZiNuM2KcgKFJFTSkg2K/YsSDYqtir2KjbjNiqINiq2qnZhtuM2qnigIzZh9in24wg2K3Ysdqp2KrbjCDYs9mG2q/bjNmGJyxcbiAgICBleGNlcnB0OiAn2obar9mI2YbZhyDZhdi62LIg2KfZhNqv2YjZh9in24wg2K3Ysdqp2KrbjCDYp9iz2qnYp9iq2Iwg2YTbjNmB2Kog2Ygg2YjYp9qp2YbYtOKAjNmH2KfbjCDZiNix2LLYtNuMINix2Kcg2K/YsSDYt9mI2YQg2K7ZiNin2KggUkVNINqp2K/ar9iw2KfYsduMINmIINmF2KfZhtiv2q/Yp9ixINmF24zigIzaqdmG2K/YnycsXG4gICAgZ3JhZGllbnQ6ICdmcm9tLXB1cnBsZS05MDAgdmlhLXZpb2xldC05NTAgdG8tc2xhdGUtOTUwJyxcbiAgICBlbW9qaXM6IFsn4pqhJywgJ/Cfj4vvuI8nLCAn8J+bjCddLFxuICAgIGF1dGhvcjogeyBuYW1lOiAn2YXZh9iz2Kcg2KjZh9ix2KfZhduMJywgcm9sZTogJ9mG2YjYsdmI2YHbjNiy24zZiNmE2YjamNuM2LPYqiDZiNix2LLYtNuMJyB9LFxuICAgIHRhZ3M6IFsn2K7ZiNin2KhfUkVNJywgJ9it2KfZgdi42Ydf2LnYttmE2KfZhtuMJywgJ0NOUycsICfYqtqp2YbbjNqpJ10sXG4gICAgY29udGVudDogKFxuICAgICAgPD5cbiAgICAgICAgPHA+XG4gICAgICAgICAg2K/YsSDZhdix2K3ZhNmHIFJFTdiMINi52LbZhNin2Kog2KfYs9qp2YTYqtuMINiv2LEg2YjYtti524zYqiDYotiq2YjZhtuMICjZgdmE2Kwg2YXZiNmC2Kog2YXYrdin2YHYuNiq24wpINmC2LHYp9ixINmF24zigIzar9uM2LHZhtiv2Iwg2K/YsSDYrdin2YTbjCDaqdmHINmC2LTYsSDYrdix2qnYqtuMINmF2LrYsiDYp9iq2LXYp9mE2KfYqiDYudi12KjbjC3Yudi22YTYp9mG24wg2KzYr9uM2K8g2LHYpyDYqtmC2YjbjNiqINmF24zigIzaqdmG2K8uINmF2YfYp9ix2KrigIzZh9in24wg2LjYsduM2YEg2KraqdmG24zaqduMINmIINmB2LHYp9iu2YjYp9mG24wg2YjYp9it2K/Zh9in24wg2K3Ysdqp2KrbjCDYs9mG2q/bjNmGINiv2LEg2KfbjNmGINmF2LHYrdmE2Ycg2KrYq9io24zYqiDZhduM4oCM2LTZiNmG2K8uXG4gICAgICAgIDwvcD5cbiAgICAgICAgPGRpdiBjbGFzc05hbWU9XCJwLTMuNSByb3VuZGVkLTJ4bCBiZy1wdXJwbGUtNTAwLzEwIGJvcmRlci1yLTQgYm9yZGVyLXB1cnBsZS01MDAgdGV4dC1bdmFyKC0tbGFiZWwpXSBteS0zXCI+XG4gICAgICAgICAgPGRpdiBjbGFzc05hbWU9XCJmbGV4IGl0ZW1zLWNlbnRlciBnYXAtMiB0ZXh0LXB1cnBsZS03MDAgZGFyazp0ZXh0LXB1cnBsZS00MDAgZm9udC1ibGFjayBtYi0xXCI+XG4gICAgICAgICAgICA8SWNvbiBuYW1lPVwiYm9sdFwiIHNpemU9ezE2fSAvPlxuICAgICAgICAgICAgPHNwYW4+2KrYq9io24zYqiDYp9mE2q/ZiNmH2KfbjCDYudi12KjbjDwvc3Bhbj5cbiAgICAgICAgICA8L2Rpdj5cbiAgICAgICAgICA8cCBjbGFzc05hbWU9XCJ0ZXh0LVsxMS41cHhdIGxlYWRpbmctcmVsYXhlZFwiPlxuICAgICAgICAgICAg2qnYs9ix24wg2K7ZiNin2KggUkVNINiv2YLYqiDYqtqp2YbbjNqp4oCM2YfYp9uMINin2YbZgdis2KfYsduMINmIINix2qnZiNix2K/ar9uM2LHbjOKAjNmH2KfbjCDYqNuM2LTbjNmG2YcgKDFSTSkg2LHYpyDYqNmHINi02K/YqiDYqtiu2LHbjNioINmF24zigIzaqdmG2K8uXG4gICAgICAgICAgPC9wPlxuICAgICAgICA8L2Rpdj5cbiAgICAgIDwvPlxuICAgICksXG4gIH0sXG4gIHtcbiAgICBpZDogJ3Bvd2VyLW5hcC1yZWNvdmVyeScsXG4gICAgaW1hZ2U6ICcvaW1nL2Jsb2ctY292ZXJzL3Bvd2VyLW5hcC1yZWNvdmVyeS53ZWJwJyxcbiAgICB0eXBlOiAnYXJ0aWNsZScsXG4gICAgY2F0ZWdvcnk6ICfYsdin2YfZhtmF2KfbjCDahtix2Kog2LHZiNiy2KfZhtmHJyxcbiAgICBkdXJhdGlvbjogJ9uyINiv2YLbjNmC2Ycg2YXYt9in2YTYudmHJyxcbiAgICBkYXRlOiAn27Mg2LHZiNiyINm+24zYtCcsXG4gICAgdGl0bGU6ICfahtix2Kog2KjbjNiz2KrigIzYr9mC24zZgtmH4oCM2KfbjCAoUG93ZXIgTmFwKTog2LHbjNiz2Kog2YfZiNi02YXZhtivINiu2LPYqtqv24wg2LnYtdio24wnLFxuICAgIGV4Y2VycHQ6ICfYqNmH2KrYsduM2YYg2LLZhdin2YYg2Ygg2YXYr9iqINqG2LHYqiDZhtuM2YXYsdmI2LLbjCDYqNix2KfbjCDYp9mB2LLYp9uM2LQg2KrZiNin2YYg2K7YsdmI2KzbjCDYqNiv2YjZhiDYp9it2LPYp9izINqv24zYrNuMINio2LnYryDYp9iyINio24zYr9in2LHbjCAoU2xlZXAgSW5lcnRpYSkuJyxcbiAgICBncmFkaWVudDogJ2Zyb20tYmx1ZS05MDAgdmlhLWluZGlnby05NTAgdG8tc2xhdGUtOTUwJyxcbiAgICBlbW9qaXM6IFsn4o+x77iPJywgJ/CflIsnLCAn4piVJ10sXG4gICAgYXV0aG9yOiB7IG5hbWU6ICfYqtuM2YUg2LnZhNmF24wgb3Blbkd5bScsIHJvbGU6ICfZvtqY2YjZh9i0INix24zaqdin2YjYsduMJyB9LFxuICAgIHRhZ3M6IFsn2obYsdiqX9mG24zZhdix2YjYstuMJywgJ9ix24zaqdin2YjYsduMJywgJ9in2YbYsdqY24wnXSxcbiAgICBjb250ZW50OiAoXG4gICAgICA8PlxuICAgICAgICA8cD5cbiAgICAgICAgICDahtix2Kog27LbsCDYr9mC24zZgtmH4oCM2KfbjCDZgdmC2Lcg2KrYpyDYp9mG2KrZh9in24wg2YXYsdit2YTZhyDbsiDYrtmI2KfYqCDYs9io2qkg2b7bjNi0INmF24zigIzYsdmI2K8g2Ygg2YjYp9ix2K8g2K7ZiNin2Kgg2LnZhduM2YIg2YbZhduM4oCM2LTZiNiv2Jsg2KfbjNmGINuM2LnZhtuMINi02YXYpyDYqNiv2YjZhiDYp9it2LPYp9izINmE2K7YqtuMINmIINmF2Ybar9uMINio24zYr9in2LEg2YXbjOKAjNi02YjbjNivINmIINm+2KfaqeKAjNiz2KfYstuMINii2K/ZhtmI2LLbjNmGINmF2LrYstuMINio2YTYp9mB2KfYtdmE2Ycg2KrZhdix2qnYsiDYsdinINio2KfYstmF24zigIzar9ix2K/Yp9mG2K8uXG4gICAgICAgIDwvcD5cbiAgICAgICAgPGRpdiBjbGFzc05hbWU9XCJwLTMuNSByb3VuZGVkLTJ4bCBiZy1ibHVlLTUwMC8xMCBib3JkZXItci00IGJvcmRlci1ibHVlLTUwMCB0ZXh0LVt2YXIoLS1sYWJlbCldIG15LTNcIj5cbiAgICAgICAgICA8ZGl2IGNsYXNzTmFtZT1cImZsZXggaXRlbXMtY2VudGVyIGdhcC0yIHRleHQtYmx1ZS03MDAgZGFyazp0ZXh0LWJsdWUtNDAwIGZvbnQtYmxhY2sgbWItMVwiPlxuICAgICAgICAgICAgPEljb24gbmFtZT1cInRpbWVyXCIgc2l6ZT17MTZ9IC8+XG4gICAgICAgICAgICA8c3Bhbj7YstmF2KfZhiDYt9mE2KfbjNuMINqG2LHYqjwvc3Bhbj5cbiAgICAgICAgICA8L2Rpdj5cbiAgICAgICAgICA8cCBjbGFzc05hbWU9XCJ0ZXh0LVsxMS41cHhdIGxlYWRpbmctcmVsYXhlZFwiPlxuICAgICAgICAgICAg2KjbjNmGINiz2KfYudiqINux27M627DbsCDYqtinINux27U627DbsCDYqNmH2KrYsduM2YYg2KjYp9iy2Ycg2obYsdiqINmG24zZhdix2YjYstuMINin2LPYqiDZiCDZhtio2KfbjNivINio2LnYryDYp9iyINiz2KfYudiqINux27Y627DbsCDYp9mG2KzYp9mFINi02YjYryDYqtinINix24zYqtmFINiu2YjYp9ioINi02KjYp9mG2Ycg2YXYrtiq2YQg2YbYtNmI2K8uXG4gICAgICAgICAgPC9wPlxuICAgICAgICA8L2Rpdj5cbiAgICAgIDwvPlxuICAgICksXG4gIH0sXG4gIHtcbiAgICBpZDogJ2NpcmNhZGlhbi1ibHVlLWxpZ2h0JyxcbiAgICBpbWFnZTogJy9pbWcvYmxvZy1jb3ZlcnMvY2lyY2FkaWFuLWJsdWUtbGlnaHQud2VicCcsXG4gICAgdHlwZTogJ3ZpZGVvJyxcbiAgICBjYXRlZ29yeTogJ9ix24zYqtmFINi02KjYp9mG2YfigIzYsdmI2LLbjCcsXG4gICAgZHVyYXRpb246ICfbsNuyOtu127AnLFxuICAgIGRhdGU6ICfbtSDYsdmI2LIg2b7bjNi0JyxcbiAgICB0aXRsZTogJ9qp2KfZh9i0INmG2YjYsSDYotio24wg2Ygg2KfZgdiqINiv2YXYp9uMINmF2K3bjNi3OiDZhdit2LHaqSDYqtix2LTYrSDZhdmE2KfYqtmI2YbbjNmGINi32KjbjNi524wnLFxuICAgIGV4Y2VycHQ6ICfYsdin2Yfaqdin2LEg2LnZhdmE24wg2K7ZhtqpINqp2LHYr9mGINin2KrYp9mCINiq2Kcg27HbuSDYr9ix2KzZhyDZiCDYrdiw2YEg2YbZhdin24zYtNqv2LHZh9inINuxINiz2KfYudiqINmC2KjZhCDYp9iyINiu2YjYp9ioINio2LHYp9uMINqp2YjYqtin2Ycg2qnYsdiv2YYg2LLZhdin2YYg2KjZhyDYrtmI2KfYqCDYsdmB2KrZhi4nLFxuICAgIGdyYWRpZW50OiAnZnJvbS1zbGF0ZS05MDAgdmlhLWluZGlnby05NTAgdG8tcHVycGxlLTk1MCcsXG4gICAgZW1vamlzOiBbJ/CfjKHvuI8nLCAn8J+TtScsICfwn5Wv77iPJ10sXG4gICAgYXV0aG9yOiB7IG5hbWU6ICfYr9qp2KrYsSDYp9ix2LPZhNin2YYg2LTZhdizJywgcm9sZTogJ9mF2KrYrti12LUg2LfYqCDZvtuM2LTar9uM2LHYp9mG2YcnIH0sXG4gICAgdGFnczogWyfZhdmE2KfYqtmI2YbbjNmGJywgJ9mG2YjYsV/Yotio24wnLCAn2KjZh9iv2KfYtNiqX9iu2YjYp9ioJ10sXG4gIH0sXG4gIHtcbiAgICBpZDogJ21hZ25lc2l1bS1nbHljaW5hdGUtc2xlZXAnLFxuICAgIGltYWdlOiAnL2ltZy9ibG9nLWNvdmVycy9tYWduZXNpdW0tZ2x5Y2luYXRlLXNsZWVwLndlYnAnLFxuICAgIHR5cGU6ICdhcnRpY2xlJyxcbiAgICBjYXRlZ29yeTogJ9mF2qnZhdmE4oCM2YfYp9uMINm+24zYtCDYp9iyINiu2YjYp9ioJyxcbiAgICBkdXJhdGlvbjogJ9uzINiv2YLbjNmC2Ycg2YXYt9in2YTYudmHJyxcbiAgICBkYXRlOiAn27Yg2LHZiNiyINm+24zYtCcsXG4gICAgdGl0bGU6ICfZhdmG24zYstuM2YUg2q/ZhNuM2LPbjNmG2KfYqiDZiCDZhC3Yqtim24zZhtuM2YY6INii2LHYp9mF4oCM2LPYp9iy24wg2LPbjNiz2KrZhSDar9in2KjYpyAoR0FCQSkg2KjYsdin24wg2K7ZiNin2Kgg2LnZhduM2YInLFxuICAgIGV4Y2VycHQ6ICfahtix2Kcg2YXZhtuM2LLbjNmFINqv2YTbjNiz24zZhtin2Kog2KjYpyDZgdi52KfZhOKAjNiz2KfYstuMINqv24zYsdmG2K/Zh+KAjNmH2KfbjCBHQUJBINmF2LrYstuM2Iwg2KfYtti32LHYp9ioINi02KjYp9mG2Ycg2LHYpyDaqdin2YfYtCDZiCDZgdin2LIg2K7ZiNin2Kgg2K/ZhNiq2Kcg2LHYpyDYp9mB2LLYp9uM2LQg2YXbjOKAjNiv2YfYr9ifJyxcbiAgICBncmFkaWVudDogJ2Zyb20tcHVycGxlLTk1MCB2aWEtaW5kaWdvLTkwMCB0by1zbGF0ZS05NTAnLFxuICAgIGVtb2ppczogWyfwn5KKJywgJ/Cfp6AnLCAn8J+MmSddLFxuICAgIGF1dGhvcjogeyBuYW1lOiAn2K/aqdiq2LEg2LPZh9ix2KfYqCDZhdi52KrZhdiv24wnLCByb2xlOiAn2K/Yp9ix2YjYs9in2LIg2Ygg2YXYrdmC2YIg2LnZhNmI2YUg2KfYudi12KfYqCcgfSxcbiAgICB0YWdzOiBbJ9mF2YbbjNiy24zZhScsICfar9in2KjYpycsICfYqtim24zZhtuM2YYnLCAn2K7ZiNin2Khf2LnZhduM2YInXSxcbiAgfSxcbiAge1xuICAgIGlkOiAnc2xlZXAtdGVtcGVyYXR1cmUtcmVndWxhdGlvbicsXG4gICAgaW1hZ2U6ICcvaW1nL2Jsb2ctY292ZXJzL3NsZWVwLXRlbXBlcmF0dXJlLXJlZ3VsYXRpb24ud2VicCcsXG4gICAgdHlwZTogJ3ZpZGVvJyxcbiAgICBjYXRlZ29yeTogJ9iq2LHZhdmI2K/bjNmG2KfZhduM2qkg2K7ZiNin2KgnLFxuICAgIGR1cmF0aW9uOiAn27DbsjrbtNu1JyxcbiAgICBkYXRlOiAn2YfZgdiq2Ycg2b7bjNi0JyxcbiAgICB0aXRsZTogJ9in2YHYqiDYr9mF2KfbjCDZhdix2qnYstuMINio2K/ZhiAoQ29yZSBUZW1wKTog2YXYrdix2qkg2KjbjNmI2YTZiNqY24zaqSDZiNix2YjYryDYqNmHINmB2KfYsiDYrtmI2KfYqCDYudmF24zZgicsXG4gICAgZXhjZXJwdDogJ9iv2YjYtCDYotioINqv2LHZhSDbuduwINiv2YLbjNmC2Ycg2YLYqNmEINin2LIg2K7ZiNin2Kgg2obar9mI2YbZhyDYqNinINmH2K/Yp9uM2Kog2K7ZiNmGINio2Ycg2YXYrduM2Lcg2b7ZiNiz2KrYjCDYr9mF2KfbjCDZhdix2qnYstuMINix2Kcg2K7ZhtqpINmF24zigIzaqdmG2K/YnycsXG4gICAgZ3JhZGllbnQ6ICdmcm9tLWluZGlnby05NTAgdmlhLXNsYXRlLTkwMCB0by1wdXJwbGUtOTUwJyxcbiAgICBlbW9qaXM6IFsn8J+Moe+4jycsICfwn5q/JywgJ+KdhO+4jyddLFxuICAgIGF1dGhvcjogeyBuYW1lOiAn2K/aqdiq2LEg2KjZh9in2LHZhyDYsdin2K/ZvtmI2LEnLCByb2xlOiAn2YXYqtiu2LXYtSDZgduM2LLbjNmI2YTZiNqY24wg2YXYrduM2LfbjCcgfSxcbiAgICB0YWdzOiBbJ9iv2YXYp9uMX9io2K/ZhicsICfZiNin2LLZiNiv24zZhNin2KrYp9iz24zZiNmGJywgJ9io24zZiNix24zYqtmFJywgJ9iu2YjYp9ioJ10sXG4gIH0sXG4gIHtcbiAgICBpZDogJ21vdXRoLXRhcGluZy1uYXNhbC1icmVhdGhpbmcnLFxuICAgIGltYWdlOiAnL2ltZy9ibG9nLWNvdmVycy9tb3V0aC10YXBpbmctbmFzYWwtYnJlYXRoaW5nLndlYnAnLFxuICAgIHR5cGU6ICdhcnRpY2xlJyxcbiAgICBjYXRlZ29yeTogJ9iq2YbZgdizINio24zZhtuMINiv2LEg2K7ZiNin2KgnLFxuICAgIGR1cmF0aW9uOiAn27Qg2K/ZgtuM2YLZhyDZhdi32KfZhNi52YcnLFxuICAgIGRhdGU6ICfZh9mB2KrZhyDZvtuM2LQnLFxuICAgIHRpdGxlOiAn2KrZhtmB2LMg2KjbjNmG24wg2K/YsSDYt9mI2YQg2K7ZiNin2Kg6INin2YHYstin24zYtCDZhtuM2KrYsduM2qkg2Kfaqdiz24zYryDZiCDZvtuM2LTar9uM2LHbjCDYp9iyINmH2KfbjNm+2Yjaqdiz24wg2LTYqNin2YbZhycsXG4gICAgZXhjZXJwdDogJ9iq2YHYp9mI2Kog2KrZhtmB2LMg2K/Zh9in2YbbjCDYqNinINiq2YbZgdizINio24zZhtuMINiv2LEg2K3Zgdi4INix24zYqtmFINmC2YTYqNuM2Iwg2KrYsdi02K0g2KjYstin2YIg2Ygg2KzZhNmI2q/bjNix24wg2KfYsiDYrtix2YjZvtmBINmIINin2YHYqiDYp9i02KjYp9i5INin2qnYs9uM2pjZhi4nLFxuICAgIGdyYWRpZW50OiAnZnJvbS1zbGF0ZS05MDAgdmlhLXB1cnBsZS05NTAgdG8taW5kaWdvLTk1MCcsXG4gICAgZW1vamlzOiBbJ/CfkYMnLCAn8J+MrO+4jycsICfwn5KkJ10sXG4gICAgYXV0aG9yOiB7IG5hbWU6ICfYr9qp2KrYsSDYp9mF24zYsdit2LPbjNmGINm+2KfYsdiz2KcnLCByb2xlOiAn2YXYqtiu2LXYtSDar9mI2LQg2Ygg2K3ZhNmCINmIINm+2LLYtNqp24wg2K7ZiNin2KgnIH0sXG4gICAgdGFnczogWyfYqtmG2YHYs1/YqNuM2YbbjCcsICfZhtuM2KrYsduM2qlf2Kfaqdiz24zYrycsICfYotm+2YbZhycsICfYp9qp2LPbjNqY2YYnXSxcbiAgfSxcbl1cblxuZXhwb3J0IGRlZmF1bHQgZnVuY3Rpb24gU2xlZXBCbG9nQ2FyZCgpIHtcbiAgY29uc3QgY2FuVmlld0FydGljbGVzID0gdXNlQXJ0aWNsZXNBY2Nlc3MoKVxuICBjb25zdCBbdmlld01vZGUsIHNldFZpZXdNb2RlXSA9IHVzZVN0YXRlKCdjYXJvdXNlbCcpXG4gIGNvbnN0IFtzZWxlY3RlZFBvc3RJbmRleCwgc2V0U2VsZWN0ZWRQb3N0SW5kZXhdID0gdXNlU3RhdGUoMClcbiAgY29uc3QgeyBwb3N0cyB9ID0gdXNlQ2F0ZWdvcnlBcnRpY2xlcygnc2xlZXAnLCBTTEVFUF9FRFVDQVRJT05BTF9QT1NUUywgeyBlbmFibGVkOiBjYW5WaWV3QXJ0aWNsZXMgfSlcblxuICBpZiAoIWNhblZpZXdBcnRpY2xlcykgcmV0dXJuIG51bGxcblxuICBjb25zdCBhY3RpdmVQb3N0ID0gcG9zdHNbc2VsZWN0ZWRQb3N0SW5kZXhdIHx8IHBvc3RzWzBdXG5cbiAgcmV0dXJuIChcbiAgICA8ZGl2IGNsYXNzTmFtZT1cInNwYWNlLXktMyBtYi00XCIgc3R5bGU9e3sgZGlyZWN0aW9uOiAncnRsJyB9fT5cbnsvKiBIZWFkZXIgd2l0aCBNb2RlIFRvZ2dsZSAqL31cbiAgICAgIDxCbG9nU2VjdGlvbkhlYWRlclxuICAgICAgICBpY29uPVwibW9vblwiXG4gICAgICAgIHRvbmU9XCJwdXJwbGVcIlxuICAgICAgICBhY2NlbnQ9XCJwdXJwbGVcIlxuICAgICAgICB0aXRsZT1cItii2YXZiNiy2LQg2Ygg2YjYqNmE2KfaryDYrtmI2KfYqFwiXG4gICAgICAgIHN1YnRpdGxlPVwi2LnZhNmI2YUg2KfYudi12KfYqNiMINin2YXZiNin2Kwg2K/ZhNiq2Kcg2Ygg2LHbjNqp2KfZiNix24wg2YfZiNix2YXZiNmG24xcIlxuICAgICAgICBtb2RlPXt2aWV3TW9kZX1cbiAgICAgICAgb25Nb2RlQ2hhbmdlPXtzZXRWaWV3TW9kZX1cbiAgICAgICAgY2Fyb3VzZWxMYWJlbD1cItqp2KfYsdmI2LPZhFwiXG4gICAgICAgIGJsb2dMYWJlbD1cItit2KfZhNiqINmI2KjZhNin2q/bjFwiXG4gICAgICAvPlxuXG4gICAgICB7LyogQ2Fyb3VzZWwgTW9kZSAqL31cbiAgICAgIHt2aWV3TW9kZSA9PT0gJ2Nhcm91c2VsJyAmJiAoXG4gICAgICAgIDxDYXJvdXNlbFxuICAgICAgICAgIGl0ZW1zPXtwb3N0c31cbiAgICAgICAgICBzaG93RG90c1xuICAgICAgICAgIHNob3dBcnJvd3NcbiAgICAgICAgICBpdGVtQ2xhc3NOYW1lPVwidy1bODglXSBzbTp3LVs5MCVdIGZsZXgtc2hyaW5rLTBcIlxuICAgICAgICAgIHJlbmRlckl0ZW09eyhwb3N0LCBpZHgpID0+IChcbiAgICAgICAgICAgIDxCbG9nQ2FyZFxuICAgICAgICAgICAgICBrZXk9e3Bvc3QuaWR9XG4gICAgICAgICAgICAgIG1vZGU9XCJjYXJkXCJcbiAgICAgICAgICAgICAgaW1hZ2U9e3Bvc3QuaW1hZ2V9XG4gICAgICAgICAgICAgIHRpdGxlPXtwb3N0LnRpdGxlfVxuICAgICAgICAgICAgICBjYXRlZ29yeT17cG9zdC5jYXRlZ29yeX1cbiAgICAgICAgICAgICAgdHlwZT17cG9zdC50eXBlfVxuICAgICAgICAgICAgICBkdXJhdGlvbj17cG9zdC5kdXJhdGlvbn1cbiAgICAgICAgICAgICAgZGF0ZT17cG9zdC5kYXRlfVxuICAgICAgICAgICAgICBhdXRob3I9e3Bvc3QuYXV0aG9yfVxuICAgICAgICAgICAgICBncmFkaWVudD17cG9zdC5ncmFkaWVudH1cbiAgICAgICAgICAgICAgZW1vamlzPXtwb3N0LmVtb2ppc31cbiAgICAgICAgICAgICAgZXhjZXJwdD17cG9zdC5leGNlcnB0fVxuICAgICAgICAgICAgICBjb250ZW50PXtwb3N0LmNvbnRlbnR9XG4gICAgICAgICAgICAgIHRhZ3M9e3Bvc3QudGFnc31cbiAgICAgICAgICAgICAgb25PcGVuPXsoKSA9PiB7XG4gICAgICAgICAgICAgICAgc2V0U2VsZWN0ZWRQb3N0SW5kZXgoaWR4KVxuICAgICAgICAgICAgICAgIHNldFZpZXdNb2RlKCdibG9nJylcbiAgICAgICAgICAgICAgfX1cbiAgICAgICAgICAgIC8+XG4gICAgICAgICAgKX1cbiAgICAgICAgLz5cbiAgICAgICl9XG5cbiAgICAgIHsvKiBCbG9nIEFydGljbGUgUmVhZGVyIE1vZGUgKi99XG4gICAgICB7dmlld01vZGUgPT09ICdibG9nJyAmJiAoXG4gICAgICAgIDxkaXYgY2xhc3NOYW1lPVwic3BhY2UteS0zXCI+XG4gICAgICAgICAgPGRpdiBjbGFzc05hbWU9XCJmbGV4IGdhcC0yIG92ZXJmbG93LXgtYXV0byBuby1zY3JvbGxiYXIgcGItMVwiPlxuICAgICAgICAgICAge3Bvc3RzLm1hcCgocG9zdCwgaWR4KSA9PiAoXG4gICAgICAgICAgICAgIDxidXR0b25cbiAgICAgICAgICAgICAgICBrZXk9e3Bvc3QuaWR9XG4gICAgICAgICAgICAgICAgdHlwZT1cImJ1dHRvblwiXG4gICAgICAgICAgICAgICAgb25DbGljaz17KCkgPT4gc2V0U2VsZWN0ZWRQb3N0SW5kZXgoaWR4KX1cbiAgICAgICAgICAgICAgICBjbGFzc05hbWU9e2BweC0zIHB5LTEuNSByb3VuZGVkLXhsIHRleHQteHMgZm9udC1ib2xkIHdoaXRlc3BhY2Utbm93cmFwIHRyYW5zaXRpb24tYWxsIGJvcmRlciBjdXJzb3ItcG9pbnRlciAke1xuICAgICAgICAgICAgICAgICAgc2VsZWN0ZWRQb3N0SW5kZXggPT09IGlkeFxuICAgICAgICAgICAgICAgICAgICA/ICdib3JkZXItcHVycGxlLTUwMCBiZy1wdXJwbGUtNTAwLzEwIHRleHQtcHVycGxlLTcwMCBkYXJrOnRleHQtcHVycGxlLTMwMCBzaGFkb3ctMnhzIGZvbnQtYmxhY2snXG4gICAgICAgICAgICAgICAgICAgIDogJ2JvcmRlci1ibGFjay81IGRhcms6Ym9yZGVyLXdoaXRlLzUgYmctW3ZhcigtLXN1cmZhY2UtMildIHRleHQtW3ZhcigtLWxhYmVsLTIpXSBob3Zlcjp0ZXh0LVt2YXIoLS1sYWJlbCldJ1xuICAgICAgICAgICAgICAgIH1gfVxuICAgICAgICAgICAgICA+XG4gICAgICAgICAgICAgICAge3Bvc3QuY2F0ZWdvcnl9XG4gICAgICAgICAgICAgIDwvYnV0dG9uPlxuICAgICAgICAgICAgKSl9XG4gICAgICAgICAgPC9kaXY+XG5cbiAgICAgICAgICA8QmxvZ0NhcmRcbiAgICAgICAgICAgIG1vZGU9XCJibG9nXCJcbiAgICAgICAgICAgIGltYWdlPXthY3RpdmVQb3N0LmltYWdlfVxuICAgICAgICAgICAgdGl0bGU9e2FjdGl2ZVBvc3QudGl0bGV9XG4gICAgICAgICAgICBjYXRlZ29yeT17YWN0aXZlUG9zdC5jYXRlZ29yeX1cbiAgICAgICAgICAgIHR5cGU9e2FjdGl2ZVBvc3QudHlwZX1cbiAgICAgICAgICAgIGR1cmF0aW9uPXthY3RpdmVQb3N0LmR1cmF0aW9ufVxuICAgICAgICAgICAgZGF0ZT17YWN0aXZlUG9zdC5kYXRlfVxuICAgICAgICAgICAgYXV0aG9yPXthY3RpdmVQb3N0LmF1dGhvcn1cbiAgICAgICAgICAgIGdyYWRpZW50PXthY3RpdmVQb3N0LmdyYWRpZW50fVxuICAgICAgICAgICAgZW1vamlzPXthY3RpdmVQb3N0LmVtb2ppc31cbiAgICAgICAgICAgIGV4Y2VycHQ9e2FjdGl2ZVBvc3QuZXhjZXJwdH1cbiAgICAgICAgICAgIGNvbnRlbnQ9e2FjdGl2ZVBvc3QuY29udGVudH1cbiAgICAgICAgICAgIHRhZ3M9e2FjdGl2ZVBvc3QudGFnc31cbiAgICAgICAgICAvPlxuICAgICAgICA8L2Rpdj5cbiAgICAgICl9XG4gICAgPC9kaXY+XG4gIClcbn1cbiJdLCJmaWxlIjoiL3NyYy9kb21haW5zL2hlYWx0aC9jb21wb25lbnRzL1NsZWVwQmxvZ0NhcmQuanN4In0=
+
+//# vitestCache=W3siZmlsZSI6IjEiLCJpZCI6IjEiLCJ1cmwiOiIyIiwiaW1wb3J0ZWRVcmxzIjoiMyIsIm1hcHBpbmdzIjpmYWxzZX0sIkQ6L2NvZGUvbmV3LXNwb3J0IDIvZnJvbnRlbmQvc3JjL2RvbWFpbnMvaGVhbHRoL2NvbXBvbmVudHMvU2xlZXBCbG9nQ2FyZC5qc3giLCIvc3JjL2RvbWFpbnMvaGVhbHRoL2NvbXBvbmVudHMvU2xlZXBCbG9nQ2FyZC5qc3giLFtdXQ==

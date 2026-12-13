@@ -11,8 +11,8 @@ import IntroProgress from './onboarding/IntroProgress.jsx'
 import IntroReferralPanel from './onboarding/IntroReferralPanel.jsx'
 import { introTone } from './onboarding/introTones.js'
 import { useReferralCode } from './onboarding/useReferralCode.js'
-import { markAppIntroSeen } from '../lib/first-run.js'
-import OnboardingQuestionnaireView from './OnboardingQuestionnaireView.jsx'
+import { markAppIntroSeen, markQuestionnairePending, clearQuestionnairePending } from '../lib/first-run.js'
+import { openMandatoryQuestionnaireSheet } from '@domains/weight/index.js'
 
 /**
  * The same tour as a sheet. The first run after registration is the page (`/welcome`,
@@ -52,24 +52,18 @@ export default function AppIntroOnboardingModal({
     setFinishing(true)
     const accepted = await referral.applyIfNeeded()
     if (accepted) {
-      if (!isReplay) markAppIntroSeen(user?.id)
+      if (!isReplay) {
+        markAppIntroSeen(user?.id)
+        markQuestionnairePending(user?.id)
+      }
       if (onComplete) {
         onComplete()
       } else {
         close?.()
         if (!isReplay) {
-          // Automatically transition into the profile intake questionnaire.
-          useUI.getState().openSheet(qClose => (
-            <OnboardingQuestionnaireView
-              isSheet
-              close={qClose}
-              onComplete={() => {
-                qClose()
-                useUI.getState().toast('پروفایل با موفقیت تکمیل شد')
-              }}
-              onSkip={() => qClose()}
-            />
-          ))
+          openMandatoryQuestionnaireSheet({
+            onComplete: () => clearQuestionnairePending(user?.id),
+          })
         }
       }
     }

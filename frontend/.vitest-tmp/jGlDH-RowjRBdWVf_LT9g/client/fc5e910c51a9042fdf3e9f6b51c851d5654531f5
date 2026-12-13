@@ -1,0 +1,72 @@
+__vite_ssr_exportName__("MIN_SESSIONS_PER_WEEK", () => { try { return MIN_SESSIONS_PER_WEEK } catch {} });
+__vite_ssr_exportName__("MAX_SESSIONS_PER_WEEK", () => { try { return MAX_SESSIONS_PER_WEEK } catch {} });
+__vite_ssr_exportName__("clampSessionCount", () => { try { return clampSessionCount } catch {} });
+__vite_ssr_exportName__("dayOf", () => { try { return dayOf } catch {} });
+__vite_ssr_exportName__("spacedDays", () => { try { return spacedDays } catch {} });
+__vite_ssr_exportName__("trainingDays", () => { try { return trainingDays } catch {} });
+__vite_ssr_exportName__("daysLabel", () => { try { return daysLabel } catch {} });
+const __vite_ssr_import_0__ = await __vite_ssr_import__("/src/shared/lib/i18n/format.js", {"importedNames":["DAYN","SATURDAY","weekOrder"]});
+const __vite_ssr_import_1__ = await __vite_ssr_import__("/src/shared/lib/i18n/i18n.js", {"importedNames":["t"]});
+/**
+* Where the sessions of a written note land on the week.
+*
+* The plan keys its days by `getDay()` (Saturday is 6) while a Persian week is read from Saturday
+* to Friday, so everything here is written in that order and answers in `getDay()` numbers.
+*
+* A session is placed one of two ways. While the week holds exactly the sessions the note describes,
+* the heading that introduced each one answers for it — «شنبه» names the day, «روز سوم» counts it.
+* Once the person asks for a different number of sessions per week, that is a reshape rather than a
+* transcription: the sessions are spread over the whole week, first on its first day and last on its
+* last, so the days between them are rest.
+*/
+
+
+// The week as the plan draws it, starting where a Persian week starts.
+const DAYS = (0,__vite_ssr_import_0__.weekOrder)((0,__vite_ssr_import_0__.SATURDAY));
+const MIN_SESSIONS_PER_WEEK = 1;
+const MAX_SESSIONS_PER_WEEK = DAYS.length;
+/** A sessions-per-week choice the calendar can actually hold. */
+function clampSessionCount(count) {
+	const n = Math.round(Number(count));
+	if (!Number.isFinite(n)) return MIN_SESSIONS_PER_WEEK;
+	return Math.min(MAX_SESSIONS_PER_WEEK, Math.max(MIN_SESSIONS_PER_WEEK, n));
+};
+/* Which day of the week a session of the note belongs to.
+
+A heading can name the day («شنبه») or only count it («روز سوم»). The catalogue answers the
+second one with 1=شنبه…7=جمعه while the plan keys its days by getDay(), where Saturday is 6.
+A session the note never placed takes the next round of the week it was written in, so a note
+of three bare headings lands on three separate days instead of stacking on one. */
+function dayOf(routine, index) {
+	const weekday = Number(routine?.weekday);
+	if (weekday >= 1 && weekday <= 7) return (weekday + 5) % 7;
+	const sequence = Number(routine?.sequence);
+	const at = Number.isFinite(sequence) && sequence >= 1 ? sequence - 1 : index;
+	return DAYS[at % DAYS.length];
+};
+/** `count` training days, spread over the week from its first day to its last. */
+function spacedDays(count) {
+	const n = clampSessionCount(count);
+	if (n === 1) return [DAYS[0]];
+	return Array.from({ length: n }, (_, i) => DAYS[Math.round(i * (DAYS.length - 1) / (n - 1))]);
+};
+/**
+* The day of every session that gets scheduled, in the order the sessions were written.
+*
+* The week never holds more sessions than the note has: a count above the number of sessions is the
+* note's own week again, and a count below it leaves the extra sessions in the routine list, unscheduled.
+*/
+function trainingDays(sessions, count) {
+	const list = Array.isArray(sessions) ? sessions : [];
+	const n = Math.min(clampSessionCount(count), list.length);
+	if (n === list.length) return list.map((r, i) => dayOf(r, i));
+	return spacedDays(n);
+};
+/** The scheduled days as they read in the person's own language. */
+function daysLabel(days) {
+	return (days || []).map((d) => (0,__vite_ssr_import_1__.t)(__vite_ssr_import_0__.DAYN[d])).join("، ");
+}
+//# sourceMappingSource=vite-generated
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJtYXBwaW5ncyI6IkFBQUEsQ0FBQTs7Ozs7OztBQVlBO0FBQ0E7Ozs7Ozs7Ozs7Ozs7Ozs7QUFHQSxNQUFNLE9BQU8sdUNBQVUsK0JBQVE7QUFFeEIsTUFBTSx3QkFBd0I7QUFDOUIsTUFBTSx3QkFBd0IsS0FBSzs7QUFHbkMsU0FBUyxrQkFBa0IsT0FBTztDQUN2QyxNQUFNLElBQUksS0FBSyxNQUFNLE9BQU8sS0FBSyxDQUFDO0NBQ2xDLElBQUksQ0FBQyxPQUFPLFNBQVMsQ0FBQyxHQUFHLE9BQU87Q0FDaEMsT0FBTyxLQUFLLElBQUksdUJBQXVCLEtBQUssSUFBSSx1QkFBdUIsQ0FBQyxDQUFDO0FBQzNFOzs7Ozs7O0FBUU8sU0FBUyxNQUFNLFNBQVMsT0FBTztDQUNwQyxNQUFNLFVBQVUsT0FBTyxTQUFTLE9BQU87Q0FDdkMsSUFBSSxXQUFXLEtBQUssV0FBVyxHQUFHLFFBQVEsVUFBVSxLQUFLO0NBQ3pELE1BQU0sV0FBVyxPQUFPLFNBQVMsUUFBUTtDQUN6QyxNQUFNLEtBQUssT0FBTyxTQUFTLFFBQVEsS0FBSyxZQUFZLElBQUksV0FBVyxJQUFJO0NBQ3ZFLE9BQU8sS0FBSyxLQUFLLEtBQUs7QUFDeEI7O0FBR08sU0FBUyxXQUFXLE9BQU87Q0FDaEMsTUFBTSxJQUFJLGtCQUFrQixLQUFLO0NBQ2pDLElBQUksTUFBTSxHQUFHLE9BQU8sQ0FBQyxLQUFLLEVBQUU7Q0FDNUIsT0FBTyxNQUFNLEtBQUssRUFBRSxRQUFRLEVBQUUsSUFBSSxHQUFHLE1BQU0sS0FBSyxLQUFLLE1BQU0sS0FBSyxLQUFLLFNBQVMsTUFBTSxJQUFJLEVBQUUsRUFBRTtBQUM5Rjs7Ozs7OztBQVFPLFNBQVMsYUFBYSxVQUFVLE9BQU87Q0FDNUMsTUFBTSxPQUFPLE1BQU0sUUFBUSxRQUFRLElBQUksV0FBVyxDQUFDO0NBQ25ELE1BQU0sSUFBSSxLQUFLLElBQUksa0JBQWtCLEtBQUssR0FBRyxLQUFLLE1BQU07Q0FDeEQsSUFBSSxNQUFNLEtBQUssUUFBUSxPQUFPLEtBQUssS0FBSyxHQUFHLE1BQU0sTUFBTSxHQUFHLENBQUMsQ0FBQztDQUM1RCxPQUFPLFdBQVcsQ0FBQztBQUNyQjs7QUFHTyxTQUFTLFVBQVUsTUFBTTtDQUM5QixRQUFRLFFBQVEsQ0FBQyxFQUFDLENBQUUsS0FBSSxNQUFLLDRCQUFFLDJCQUFLLEVBQUUsQ0FBQyxDQUFDLENBQUMsS0FBSyxJQUFJO0FBQ3BEIiwibmFtZXMiOltdLCJpZ25vcmVMaXN0IjpbXSwic291cmNlcyI6WyJ3ZWVrLXNjaGVkdWxlLmpzIl0sInNvdXJjZXNDb250ZW50IjpbIi8qKlxuICogV2hlcmUgdGhlIHNlc3Npb25zIG9mIGEgd3JpdHRlbiBub3RlIGxhbmQgb24gdGhlIHdlZWsuXG4gKlxuICogVGhlIHBsYW4ga2V5cyBpdHMgZGF5cyBieSBgZ2V0RGF5KClgIChTYXR1cmRheSBpcyA2KSB3aGlsZSBhIFBlcnNpYW4gd2VlayBpcyByZWFkIGZyb20gU2F0dXJkYXlcbiAqIHRvIEZyaWRheSwgc28gZXZlcnl0aGluZyBoZXJlIGlzIHdyaXR0ZW4gaW4gdGhhdCBvcmRlciBhbmQgYW5zd2VycyBpbiBgZ2V0RGF5KClgIG51bWJlcnMuXG4gKlxuICogQSBzZXNzaW9uIGlzIHBsYWNlZCBvbmUgb2YgdHdvIHdheXMuIFdoaWxlIHRoZSB3ZWVrIGhvbGRzIGV4YWN0bHkgdGhlIHNlc3Npb25zIHRoZSBub3RlIGRlc2NyaWJlcyxcbiAqIHRoZSBoZWFkaW5nIHRoYXQgaW50cm9kdWNlZCBlYWNoIG9uZSBhbnN3ZXJzIGZvciBpdCDigJQgwqvYtNmG2KjZh8K7IG5hbWVzIHRoZSBkYXksIMKr2LHZiNiyINiz2YjZhcK7IGNvdW50cyBpdC5cbiAqIE9uY2UgdGhlIHBlcnNvbiBhc2tzIGZvciBhIGRpZmZlcmVudCBudW1iZXIgb2Ygc2Vzc2lvbnMgcGVyIHdlZWssIHRoYXQgaXMgYSByZXNoYXBlIHJhdGhlciB0aGFuIGFcbiAqIHRyYW5zY3JpcHRpb246IHRoZSBzZXNzaW9ucyBhcmUgc3ByZWFkIG92ZXIgdGhlIHdob2xlIHdlZWssIGZpcnN0IG9uIGl0cyBmaXJzdCBkYXkgYW5kIGxhc3Qgb24gaXRzXG4gKiBsYXN0LCBzbyB0aGUgZGF5cyBiZXR3ZWVuIHRoZW0gYXJlIHJlc3QuXG4gKi9cbmltcG9ydCB7IERBWU4sIFNBVFVSREFZLCB3ZWVrT3JkZXIgfSBmcm9tICdAc2hhcmVkL2xpYi9pMThuL2Zvcm1hdC5qcydcbmltcG9ydCB7IHQgfSBmcm9tICdAc2hhcmVkL2xpYi9pMThuL2kxOG4uanMnXG5cbi8vIFRoZSB3ZWVrIGFzIHRoZSBwbGFuIGRyYXdzIGl0LCBzdGFydGluZyB3aGVyZSBhIFBlcnNpYW4gd2VlayBzdGFydHMuXG5jb25zdCBEQVlTID0gd2Vla09yZGVyKFNBVFVSREFZKVxuXG5leHBvcnQgY29uc3QgTUlOX1NFU1NJT05TX1BFUl9XRUVLID0gMVxuZXhwb3J0IGNvbnN0IE1BWF9TRVNTSU9OU19QRVJfV0VFSyA9IERBWVMubGVuZ3RoXG5cbi8qKiBBIHNlc3Npb25zLXBlci13ZWVrIGNob2ljZSB0aGUgY2FsZW5kYXIgY2FuIGFjdHVhbGx5IGhvbGQuICovXG5leHBvcnQgZnVuY3Rpb24gY2xhbXBTZXNzaW9uQ291bnQoY291bnQpIHtcbiAgY29uc3QgbiA9IE1hdGgucm91bmQoTnVtYmVyKGNvdW50KSlcbiAgaWYgKCFOdW1iZXIuaXNGaW5pdGUobikpIHJldHVybiBNSU5fU0VTU0lPTlNfUEVSX1dFRUtcbiAgcmV0dXJuIE1hdGgubWluKE1BWF9TRVNTSU9OU19QRVJfV0VFSywgTWF0aC5tYXgoTUlOX1NFU1NJT05TX1BFUl9XRUVLLCBuKSlcbn1cblxuLyogV2hpY2ggZGF5IG9mIHRoZSB3ZWVrIGEgc2Vzc2lvbiBvZiB0aGUgbm90ZSBiZWxvbmdzIHRvLlxuXG4gICBBIGhlYWRpbmcgY2FuIG5hbWUgdGhlIGRheSAowqvYtNmG2KjZh8K7KSBvciBvbmx5IGNvdW50IGl0ICjCq9ix2YjYsiDYs9mI2YXCuykuIFRoZSBjYXRhbG9ndWUgYW5zd2VycyB0aGVcbiAgIHNlY29uZCBvbmUgd2l0aCAxPdi02YbYqNmH4oCmNz3YrNmF2LnZhyB3aGlsZSB0aGUgcGxhbiBrZXlzIGl0cyBkYXlzIGJ5IGdldERheSgpLCB3aGVyZSBTYXR1cmRheSBpcyA2LlxuICAgQSBzZXNzaW9uIHRoZSBub3RlIG5ldmVyIHBsYWNlZCB0YWtlcyB0aGUgbmV4dCByb3VuZCBvZiB0aGUgd2VlayBpdCB3YXMgd3JpdHRlbiBpbiwgc28gYSBub3RlXG4gICBvZiB0aHJlZSBiYXJlIGhlYWRpbmdzIGxhbmRzIG9uIHRocmVlIHNlcGFyYXRlIGRheXMgaW5zdGVhZCBvZiBzdGFja2luZyBvbiBvbmUuICovXG5leHBvcnQgZnVuY3Rpb24gZGF5T2Yocm91dGluZSwgaW5kZXgpIHtcbiAgY29uc3Qgd2Vla2RheSA9IE51bWJlcihyb3V0aW5lPy53ZWVrZGF5KVxuICBpZiAod2Vla2RheSA+PSAxICYmIHdlZWtkYXkgPD0gNykgcmV0dXJuICh3ZWVrZGF5ICsgNSkgJSA3XG4gIGNvbnN0IHNlcXVlbmNlID0gTnVtYmVyKHJvdXRpbmU/LnNlcXVlbmNlKVxuICBjb25zdCBhdCA9IE51bWJlci5pc0Zpbml0ZShzZXF1ZW5jZSkgJiYgc2VxdWVuY2UgPj0gMSA/IHNlcXVlbmNlIC0gMSA6IGluZGV4XG4gIHJldHVybiBEQVlTW2F0ICUgREFZUy5sZW5ndGhdXG59XG5cbi8qKiBgY291bnRgIHRyYWluaW5nIGRheXMsIHNwcmVhZCBvdmVyIHRoZSB3ZWVrIGZyb20gaXRzIGZpcnN0IGRheSB0byBpdHMgbGFzdC4gKi9cbmV4cG9ydCBmdW5jdGlvbiBzcGFjZWREYXlzKGNvdW50KSB7XG4gIGNvbnN0IG4gPSBjbGFtcFNlc3Npb25Db3VudChjb3VudClcbiAgaWYgKG4gPT09IDEpIHJldHVybiBbREFZU1swXV1cbiAgcmV0dXJuIEFycmF5LmZyb20oeyBsZW5ndGg6IG4gfSwgKF8sIGkpID0+IERBWVNbTWF0aC5yb3VuZChpICogKERBWVMubGVuZ3RoIC0gMSkgLyAobiAtIDEpKV0pXG59XG5cbi8qKlxuICogVGhlIGRheSBvZiBldmVyeSBzZXNzaW9uIHRoYXQgZ2V0cyBzY2hlZHVsZWQsIGluIHRoZSBvcmRlciB0aGUgc2Vzc2lvbnMgd2VyZSB3cml0dGVuLlxuICpcbiAqIFRoZSB3ZWVrIG5ldmVyIGhvbGRzIG1vcmUgc2Vzc2lvbnMgdGhhbiB0aGUgbm90ZSBoYXM6IGEgY291bnQgYWJvdmUgdGhlIG51bWJlciBvZiBzZXNzaW9ucyBpcyB0aGVcbiAqIG5vdGUncyBvd24gd2VlayBhZ2FpbiwgYW5kIGEgY291bnQgYmVsb3cgaXQgbGVhdmVzIHRoZSBleHRyYSBzZXNzaW9ucyBpbiB0aGUgcm91dGluZSBsaXN0LCB1bnNjaGVkdWxlZC5cbiAqL1xuZXhwb3J0IGZ1bmN0aW9uIHRyYWluaW5nRGF5cyhzZXNzaW9ucywgY291bnQpIHtcbiAgY29uc3QgbGlzdCA9IEFycmF5LmlzQXJyYXkoc2Vzc2lvbnMpID8gc2Vzc2lvbnMgOiBbXVxuICBjb25zdCBuID0gTWF0aC5taW4oY2xhbXBTZXNzaW9uQ291bnQoY291bnQpLCBsaXN0Lmxlbmd0aClcbiAgaWYgKG4gPT09IGxpc3QubGVuZ3RoKSByZXR1cm4gbGlzdC5tYXAoKHIsIGkpID0+IGRheU9mKHIsIGkpKVxuICByZXR1cm4gc3BhY2VkRGF5cyhuKVxufVxuXG4vKiogVGhlIHNjaGVkdWxlZCBkYXlzIGFzIHRoZXkgcmVhZCBpbiB0aGUgcGVyc29uJ3Mgb3duIGxhbmd1YWdlLiAqL1xuZXhwb3J0IGZ1bmN0aW9uIGRheXNMYWJlbChkYXlzKSB7XG4gIHJldHVybiAoZGF5cyB8fCBbXSkubWFwKGQgPT4gdChEQVlOW2RdKSkuam9pbign2IwgJylcbn1cbiJdLCJmaWxlIjoiL3NyYy9kb21haW5zL3BsYW4vbGliL3dlZWstc2NoZWR1bGUuanMifQ==
+
+//# vitestCache=W3siZmlsZSI6IjEiLCJpZCI6IjEiLCJ1cmwiOiIyIiwiaW1wb3J0ZWRVcmxzIjoiMyIsIm1hcHBpbmdzIjpmYWxzZX0sIkQ6L2NvZGUvbmV3LXNwb3J0IDIvZnJvbnRlbmQvc3JjL2RvbWFpbnMvcGxhbi9saWIvd2Vlay1zY2hlZHVsZS5qcyIsIi9zcmMvZG9tYWlucy9wbGFuL2xpYi93ZWVrLXNjaGVkdWxlLmpzIixbXV0=

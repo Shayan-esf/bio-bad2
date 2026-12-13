@@ -1,0 +1,54 @@
+__vite_ssr_exportName__("useShareCard", () => { try { return useShareCard } catch {} });
+const __vite_ssr_import_0__ = await __vite_ssr_import__("/node_modules/react/index.js", {"importedNames":["useCallback","useMemo","useState"]});
+
+/**
+* Opens the share studio with a snapshot of the card the caller built. The snapshot is taken on
+* open so live page data changing underneath cannot re-layout a card the user is composing.
+*
+*   const share = useShareCard()
+*   <PageHeader onShare={() => share.open(buildCard())} />
+*   <ShareCardStudio {...share.studioProps} />
+*/
+function useShareCard() {
+	const [state, setState] = (0,__vite_ssr_import_0__.useState)(null);
+	const open = (0,__vite_ssr_import_0__.useCallback)((next) => setState({
+		card: next || {},
+		tabs: null,
+		initialTabId: null
+	}), []);
+	const openTabs = (0,__vite_ssr_import_0__.useCallback)((tabs, initialTabId = null) => {
+		const list = Array.isArray(tabs) ? tabs.filter(Boolean) : [];
+		if (!list.length) return;
+		const first = list.find((t) => t.id === initialTabId) || list[0];
+		setState({
+			card: first.card || {},
+			tabs: list,
+			initialTabId: first.id
+		});
+	}, []);
+	const close = (0,__vite_ssr_import_0__.useCallback)(() => setState(null), []);
+	const isOpen = state !== null;
+	const studioProps = (0,__vite_ssr_import_0__.useMemo)(() => ({
+		isOpen,
+		onClose: close,
+		card: state?.card || {},
+		tabs: state?.tabs || null,
+		initialTabId: state?.initialTabId || null
+	}), [
+		isOpen,
+		close,
+		state
+	]);
+	return {
+		card: state?.card ?? null,
+		isOpen,
+		open,
+		openTabs,
+		close,
+		studioProps
+	};
+}
+//# sourceMappingSource=vite-generated
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJtYXBwaW5ncyI6IkFBQUEsQ0FBQTtBQUFBOzs7Ozs7Ozs7O0FBVU8sU0FBUyxlQUFlO0NBQzdCLE1BQU0sQ0FBQyxPQUFPLFlBQVksbUNBQVMsSUFBSTtDQUN2QyxNQUFNLE9BQU8sdUNBQWEsU0FBUyxTQUFTO0VBQUUsTUFBTSxRQUFRLENBQUM7RUFBRyxNQUFNO0VBQU0sY0FBYztDQUFLLENBQUMsR0FBRyxDQUFDLENBQUM7Q0FDckcsTUFBTSxXQUFXLHVDQUFhLE1BQU0sZUFBZSxTQUFTO0VBQzFELE1BQU0sT0FBTyxNQUFNLFFBQVEsSUFBSSxJQUFJLEtBQUssT0FBTyxPQUFPLElBQUksQ0FBQztFQUMzRCxJQUFJLENBQUMsS0FBSyxRQUFRO0VBQ2xCLE1BQU0sUUFBUSxLQUFLLE1BQUssTUFBSyxFQUFFLE9BQU8sWUFBWSxLQUFLLEtBQUs7RUFDNUQsU0FBUztHQUFFLE1BQU0sTUFBTSxRQUFRLENBQUM7R0FBRyxNQUFNO0dBQU0sY0FBYyxNQUFNO0VBQUcsQ0FBQztDQUN6RSxHQUFHLENBQUMsQ0FBQztDQUNMLE1BQU0sUUFBUSw0Q0FBa0IsU0FBUyxJQUFJLEdBQUcsQ0FBQyxDQUFDO0NBQ2xELE1BQU0sU0FBUyxVQUFVO0NBQ3pCLE1BQU0sY0FBYyx5Q0FBZTtFQUNqQztFQUNBLFNBQVM7RUFDVCxNQUFNLE9BQU8sUUFBUSxDQUFDO0VBQ3RCLE1BQU0sT0FBTyxRQUFRO0VBQ3JCLGNBQWMsT0FBTyxnQkFBZ0I7Q0FDdkMsSUFBSTtFQUFDO0VBQVE7RUFBTztDQUFLLENBQUM7Q0FDMUIsT0FBTztFQUFFLE1BQU0sT0FBTyxRQUFRO0VBQU07RUFBUTtFQUFNO0VBQVU7RUFBTztDQUFZO0FBQ2pGIiwibmFtZXMiOltdLCJpZ25vcmVMaXN0IjpbXSwic291cmNlcyI6WyJ1c2VTaGFyZUNhcmQuanMiXSwic291cmNlc0NvbnRlbnQiOlsiaW1wb3J0IHsgdXNlQ2FsbGJhY2ssIHVzZU1lbW8sIHVzZVN0YXRlIH0gZnJvbSAncmVhY3QnXG5cbi8qKlxuICogT3BlbnMgdGhlIHNoYXJlIHN0dWRpbyB3aXRoIGEgc25hcHNob3Qgb2YgdGhlIGNhcmQgdGhlIGNhbGxlciBidWlsdC4gVGhlIHNuYXBzaG90IGlzIHRha2VuIG9uXG4gKiBvcGVuIHNvIGxpdmUgcGFnZSBkYXRhIGNoYW5naW5nIHVuZGVybmVhdGggY2Fubm90IHJlLWxheW91dCBhIGNhcmQgdGhlIHVzZXIgaXMgY29tcG9zaW5nLlxuICpcbiAqICAgY29uc3Qgc2hhcmUgPSB1c2VTaGFyZUNhcmQoKVxuICogICA8UGFnZUhlYWRlciBvblNoYXJlPXsoKSA9PiBzaGFyZS5vcGVuKGJ1aWxkQ2FyZCgpKX0gLz5cbiAqICAgPFNoYXJlQ2FyZFN0dWRpbyB7Li4uc2hhcmUuc3R1ZGlvUHJvcHN9IC8+XG4gKi9cbmV4cG9ydCBmdW5jdGlvbiB1c2VTaGFyZUNhcmQoKSB7XG4gIGNvbnN0IFtzdGF0ZSwgc2V0U3RhdGVdID0gdXNlU3RhdGUobnVsbClcbiAgY29uc3Qgb3BlbiA9IHVzZUNhbGxiYWNrKChuZXh0KSA9PiBzZXRTdGF0ZSh7IGNhcmQ6IG5leHQgfHwge30sIHRhYnM6IG51bGwsIGluaXRpYWxUYWJJZDogbnVsbCB9KSwgW10pXG4gIGNvbnN0IG9wZW5UYWJzID0gdXNlQ2FsbGJhY2soKHRhYnMsIGluaXRpYWxUYWJJZCA9IG51bGwpID0+IHtcbiAgICBjb25zdCBsaXN0ID0gQXJyYXkuaXNBcnJheSh0YWJzKSA/IHRhYnMuZmlsdGVyKEJvb2xlYW4pIDogW11cbiAgICBpZiAoIWxpc3QubGVuZ3RoKSByZXR1cm5cbiAgICBjb25zdCBmaXJzdCA9IGxpc3QuZmluZCh0ID0+IHQuaWQgPT09IGluaXRpYWxUYWJJZCkgfHwgbGlzdFswXVxuICAgIHNldFN0YXRlKHsgY2FyZDogZmlyc3QuY2FyZCB8fCB7fSwgdGFiczogbGlzdCwgaW5pdGlhbFRhYklkOiBmaXJzdC5pZCB9KVxuICB9LCBbXSlcbiAgY29uc3QgY2xvc2UgPSB1c2VDYWxsYmFjaygoKSA9PiBzZXRTdGF0ZShudWxsKSwgW10pXG4gIGNvbnN0IGlzT3BlbiA9IHN0YXRlICE9PSBudWxsXG4gIGNvbnN0IHN0dWRpb1Byb3BzID0gdXNlTWVtbygoKSA9PiAoe1xuICAgIGlzT3BlbixcbiAgICBvbkNsb3NlOiBjbG9zZSxcbiAgICBjYXJkOiBzdGF0ZT8uY2FyZCB8fCB7fSxcbiAgICB0YWJzOiBzdGF0ZT8udGFicyB8fCBudWxsLFxuICAgIGluaXRpYWxUYWJJZDogc3RhdGU/LmluaXRpYWxUYWJJZCB8fCBudWxsLFxuICB9KSwgW2lzT3BlbiwgY2xvc2UsIHN0YXRlXSlcbiAgcmV0dXJuIHsgY2FyZDogc3RhdGU/LmNhcmQgPz8gbnVsbCwgaXNPcGVuLCBvcGVuLCBvcGVuVGFicywgY2xvc2UsIHN0dWRpb1Byb3BzIH1cbn0iXSwiZmlsZSI6Ii9zcmMvc2hhcmVkL3VpL3NoYXJlL3VzZVNoYXJlQ2FyZC5qcyJ9
+
+//# vitestCache=W3siZmlsZSI6IjEiLCJpZCI6IjEiLCJ1cmwiOiIyIiwiaW1wb3J0ZWRVcmxzIjoiMyIsIm1hcHBpbmdzIjpmYWxzZX0sIkQ6L2NvZGUvbmV3LXNwb3J0IDIvZnJvbnRlbmQvc3JjL3NoYXJlZC91aS9zaGFyZS91c2VTaGFyZUNhcmQuanMiLCIvc3JjL3NoYXJlZC91aS9zaGFyZS91c2VTaGFyZUNhcmQuanMiLFtdXQ==

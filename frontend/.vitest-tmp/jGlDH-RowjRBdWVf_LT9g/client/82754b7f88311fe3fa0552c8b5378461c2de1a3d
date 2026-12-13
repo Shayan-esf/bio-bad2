@@ -1,0 +1,35 @@
+__vite_ssr_exportName__("default", () => { try { return StatusPill } catch {} });
+const __vite_ssr_import_0__ = await __vite_ssr_import__("/src/shared/ui/Icon.jsx", {"importedNames":["default"]});
+const __vite_ssr_import_1__ = await __vite_ssr_import__("/node_modules/react/jsx-dev-runtime.js", {"importedNames":["jsxDEV"]});
+
+var _jsxFileName = "D:/code/new-sport 2/frontend/src/domains/coaching/components/ui/StatusPill.jsx";
+
+const TONES = {
+	neutral: "border-[var(--sep)] bg-[var(--surface-2)] text-[var(--label-2)]",
+	amber: "border-[var(--amber)]/30 bg-[var(--amber)]/10 text-[var(--amber)]",
+	rose: "border-[var(--red)]/30 bg-[var(--red)]/10 text-[var(--red)]",
+	ok: "border-[var(--green)]/30 bg-[var(--green)]/10 text-[var(--green)]",
+	accent: "border-[var(--acc)]/30 bg-[var(--acc)]/10 text-[var(--acc)]"
+};
+function StatusPill({ tone = "neutral", icon, className = "", children, ...rest }) {
+	return /* @__PURE__ */ (0,__vite_ssr_import_1__.jsxDEV)("span", {
+		className: `status-pill inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full border px-2 py-0.5 text-[10.5px] font-extrabold leading-5 ${TONES[tone] || TONES.neutral} ${className}`,
+		...rest,
+		children: [icon ? /* @__PURE__ */ (0,__vite_ssr_import_1__.jsxDEV)((0,__vite_ssr_import_0__.default), {
+			name: icon,
+			size: 12
+		}, void 0, false, {
+			fileName: _jsxFileName,
+			lineNumber: 17,
+			columnNumber: 15
+		}, this) : null, children]
+	}, void 0, true, {
+		fileName: _jsxFileName,
+		lineNumber: 13,
+		columnNumber: 5
+	}, this);
+}
+//# sourceMappingSource=vite-generated
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJtYXBwaW5ncyI6IkFBQUEsQ0FBQTtBQUFBOzs7OztBQUVBLE1BQU0sUUFBUTtDQUNaLFNBQVM7Q0FDVCxPQUFPO0NBQ1AsTUFBTTtDQUNOLElBQUk7Q0FDSixRQUFRO0FBQ1Y7QUFFZSxTQUFTLFdBQVcsRUFBRSxPQUFPLFdBQVcsTUFBTSxZQUFZLElBQUksVUFBVSxHQUFHLFFBQVE7Q0FDaEcsT0FDRSxpREFBQyxRQUFEO0VBQ0UsV0FBVyxnSkFBZ0osTUFBTSxTQUFTLE1BQU0sUUFBUSxHQUFHO0VBQzNMLEdBQUk7WUFGTixDQUlHLE9BQU8sb0RBQUMsZ0NBQUQ7R0FBTSxNQUFNO0dBQU0sTUFBTTtFQUFLOzs7O2FBQUksTUFDeEMsUUFDRzs7Ozs7O0FBRVYiLCJuYW1lcyI6W10sImlnbm9yZUxpc3QiOltdLCJzb3VyY2VzIjpbIlN0YXR1c1BpbGwuanN4Il0sInNvdXJjZXNDb250ZW50IjpbImltcG9ydCBJY29uIGZyb20gJ0BzaGFyZWQvdWkvSWNvbi5qc3gnXG5cbmNvbnN0IFRPTkVTID0ge1xuICBuZXV0cmFsOiAnYm9yZGVyLVt2YXIoLS1zZXApXSBiZy1bdmFyKC0tc3VyZmFjZS0yKV0gdGV4dC1bdmFyKC0tbGFiZWwtMildJyxcbiAgYW1iZXI6ICdib3JkZXItW3ZhcigtLWFtYmVyKV0vMzAgYmctW3ZhcigtLWFtYmVyKV0vMTAgdGV4dC1bdmFyKC0tYW1iZXIpXScsXG4gIHJvc2U6ICdib3JkZXItW3ZhcigtLXJlZCldLzMwIGJnLVt2YXIoLS1yZWQpXS8xMCB0ZXh0LVt2YXIoLS1yZWQpXScsXG4gIG9rOiAnYm9yZGVyLVt2YXIoLS1ncmVlbildLzMwIGJnLVt2YXIoLS1ncmVlbildLzEwIHRleHQtW3ZhcigtLWdyZWVuKV0nLFxuICBhY2NlbnQ6ICdib3JkZXItW3ZhcigtLWFjYyldLzMwIGJnLVt2YXIoLS1hY2MpXS8xMCB0ZXh0LVt2YXIoLS1hY2MpXScsXG59XG5cbmV4cG9ydCBkZWZhdWx0IGZ1bmN0aW9uIFN0YXR1c1BpbGwoeyB0b25lID0gJ25ldXRyYWwnLCBpY29uLCBjbGFzc05hbWUgPSAnJywgY2hpbGRyZW4sIC4uLnJlc3QgfSkge1xuICByZXR1cm4gKFxuICAgIDxzcGFuXG4gICAgICBjbGFzc05hbWU9e2BzdGF0dXMtcGlsbCBpbmxpbmUtZmxleCBzaHJpbmstMCBpdGVtcy1jZW50ZXIgZ2FwLTEgd2hpdGVzcGFjZS1ub3dyYXAgcm91bmRlZC1mdWxsIGJvcmRlciBweC0yIHB5LTAuNSB0ZXh0LVsxMC41cHhdIGZvbnQtZXh0cmFib2xkIGxlYWRpbmctNSAke1RPTkVTW3RvbmVdIHx8IFRPTkVTLm5ldXRyYWx9ICR7Y2xhc3NOYW1lfWB9XG4gICAgICB7Li4ucmVzdH1cbiAgICA+XG4gICAgICB7aWNvbiA/IDxJY29uIG5hbWU9e2ljb259IHNpemU9ezEyfSAvPiA6IG51bGx9XG4gICAgICB7Y2hpbGRyZW59XG4gICAgPC9zcGFuPlxuICApXG59XG4iXSwiZmlsZSI6Ii9zcmMvZG9tYWlucy9jb2FjaGluZy9jb21wb25lbnRzL3VpL1N0YXR1c1BpbGwuanN4In0=
+
+//# vitestCache=W3siZmlsZSI6IjEiLCJpZCI6IjEiLCJ1cmwiOiIyIiwiaW1wb3J0ZWRVcmxzIjoiMyIsIm1hcHBpbmdzIjpmYWxzZX0sIkQ6L2NvZGUvbmV3LXNwb3J0IDIvZnJvbnRlbmQvc3JjL2RvbWFpbnMvY29hY2hpbmcvY29tcG9uZW50cy91aS9TdGF0dXNQaWxsLmpzeCIsIi9zcmMvZG9tYWlucy9jb2FjaGluZy9jb21wb25lbnRzL3VpL1N0YXR1c1BpbGwuanN4IixbXV0=

@@ -11,7 +11,7 @@ import IntroProgress from './onboarding/IntroProgress.jsx'
 import IntroReferralPanel from './onboarding/IntroReferralPanel.jsx'
 import { introTone } from './onboarding/introTones.js'
 import { useReferralCode } from './onboarding/useReferralCode.js'
-import { markAppIntroSeen } from '../lib/first-run.js'
+import { markAppIntroSeen, markQuestionnairePending } from '../lib/first-run.js'
 
 /**
  * The first-run tour, as a page: a freshly registered profile lands here before the profile
@@ -54,12 +54,15 @@ export default function IntroOnboardingView({ onDone, replay, initialIndex = 0 }
     setIndex(target)
   }
 
-  // Finished or skipped, the tour is not owed again on this device; the next stop is the profile.
+  // Finished or skipped, the tour is not owed again on this device; the next stop is the mandatory questionnaire modal.
   const leave = () => {
-    if (!isReplay) markAppIntroSeen(user?.id)
+    if (!isReplay) {
+      markAppIntroSeen(user?.id)
+      markQuestionnairePending(user?.id)
+    }
     if (onDone) return onDone()
     if (isReplay) return navigate('/settings')
-    navigate('/onboarding', { replace: true })
+    navigate('/home', { replace: true })
   }
 
   // A code typed on the last tab but never sent would otherwise be lost on the way out. A wrong
@@ -75,14 +78,15 @@ export default function IntroOnboardingView({ onDone, replay, initialIndex = 0 }
   // Swipe is the gesture a tour is expected to take on a phone. In RTL the next tab lies to the
   // left, so a leftward drag advances; a vertical drag is left alone for scrolling.
   const onTouchStart = e => {
-    touchX.current = e.touches?.[0]?.clientX ?? null
+    touchX.current = e.touches?.[0] ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null
   }
   const onTouchEnd = e => {
     const start = touchX.current
     touchX.current = null
     if (start == null) return
-    const dx = (e.changedTouches?.[0]?.clientX ?? start) - start
-    if (Math.abs(dx) < 56) return
+    const dx = (e.changedTouches?.[0]?.clientX ?? start.x) - start.x
+    const dy = (e.changedTouches?.[0]?.clientY ?? start.y) - start.y
+    if (Math.abs(dx) < 56 || Math.abs(dx) <= Math.abs(dy)) return
     goTo(dx < 0 ? index + 1 : index - 1)
   }
 

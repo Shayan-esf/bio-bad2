@@ -1,0 +1,40 @@
+__vite_ssr_exportName__("usePublicBundles", () => { try { return usePublicBundles } catch {} });
+const __vite_ssr_import_0__ = await __vite_ssr_import__("/node_modules/react/index.js", {"importedNames":["useEffect","useState"]});
+const __vite_ssr_import_1__ = await __vite_ssr_import__("/src/shared/api/api.js", {"importedNames":["api"]});
+
+
+/* The admin's published 360° bundles, for the coach bank. The server already filters drafts;
+* the second filter is for an older server that answered before the flag existed. */
+function usePublicBundles() {
+	const [state, setState] = (0,__vite_ssr_import_0__.useState)({
+		bundles: [],
+		loading: true,
+		offline: false
+	});
+	(0,__vite_ssr_import_0__.useEffect)(() => {
+		let alive = true;
+		(0,__vite_ssr_import_1__.api)("/api/program-bundles").then((res) => {
+			if (!alive) return;
+			setState({
+				bundles: (res?.bundles || []).filter((bundle) => bundle?.published !== false),
+				loading: false,
+				offline: false
+			});
+		}).catch(() => {
+			if (!alive) return;
+			setState({
+				bundles: [],
+				loading: false,
+				offline: true
+			});
+		});
+		return () => {
+			alive = false;
+		};
+	}, []);
+	return state;
+}
+//# sourceMappingSource=vite-generated
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJtYXBwaW5ncyI6IkFBQUEsQ0FBQTtBQUFBO0FBQ0E7Ozs7O0FBSU8sU0FBUyxtQkFBbUI7Q0FDakMsTUFBTSxDQUFDLE9BQU8sWUFBWSxtQ0FBUztFQUFFLFNBQVMsQ0FBQztFQUFHLFNBQVM7RUFBTSxTQUFTO0NBQU0sQ0FBQztDQUVqRiwwQ0FBZ0I7RUFDZCxJQUFJLFFBQVE7RUFDWiw4QkFBSSxzQkFBc0IsQ0FBQyxDQUN4QixNQUFLLFFBQU87R0FDWCxJQUFJLENBQUMsT0FBTztHQUNaLFNBQVM7SUFDUCxVQUFVLEtBQUssV0FBVyxDQUFDLEVBQUMsQ0FBRSxRQUFPLFdBQVUsUUFBUSxjQUFjLEtBQUs7SUFDMUUsU0FBUztJQUNULFNBQVM7R0FDWCxDQUFDO0VBQ0gsQ0FBQyxDQUFDLENBQ0QsWUFBWTtHQUNYLElBQUksQ0FBQyxPQUFPO0dBQ1osU0FBUztJQUFFLFNBQVMsQ0FBQztJQUFHLFNBQVM7SUFBTyxTQUFTO0dBQUssQ0FBQztFQUN6RCxDQUFDO0VBQ0gsYUFBYTtHQUFFLFFBQVE7RUFBTTtDQUMvQixHQUFHLENBQUMsQ0FBQztDQUVMLE9BQU87QUFDVCIsIm5hbWVzIjpbXSwiaWdub3JlTGlzdCI6W10sInNvdXJjZXMiOlsidXNlUHVibGljQnVuZGxlcy5qcyJdLCJzb3VyY2VzQ29udGVudCI6WyJpbXBvcnQgeyB1c2VFZmZlY3QsIHVzZVN0YXRlIH0gZnJvbSAncmVhY3QnXG5pbXBvcnQgeyBhcGkgfSBmcm9tICdAc2hhcmVkL2FwaS9hcGkuanMnXG5cbi8qIFRoZSBhZG1pbidzIHB1Ymxpc2hlZCAzNjDCsCBidW5kbGVzLCBmb3IgdGhlIGNvYWNoIGJhbmsuIFRoZSBzZXJ2ZXIgYWxyZWFkeSBmaWx0ZXJzIGRyYWZ0cztcbiAqIHRoZSBzZWNvbmQgZmlsdGVyIGlzIGZvciBhbiBvbGRlciBzZXJ2ZXIgdGhhdCBhbnN3ZXJlZCBiZWZvcmUgdGhlIGZsYWcgZXhpc3RlZC4gKi9cbmV4cG9ydCBmdW5jdGlvbiB1c2VQdWJsaWNCdW5kbGVzKCkge1xuICBjb25zdCBbc3RhdGUsIHNldFN0YXRlXSA9IHVzZVN0YXRlKHsgYnVuZGxlczogW10sIGxvYWRpbmc6IHRydWUsIG9mZmxpbmU6IGZhbHNlIH0pXG5cbiAgdXNlRWZmZWN0KCgpID0+IHtcbiAgICBsZXQgYWxpdmUgPSB0cnVlXG4gICAgYXBpKCcvYXBpL3Byb2dyYW0tYnVuZGxlcycpXG4gICAgICAudGhlbihyZXMgPT4ge1xuICAgICAgICBpZiAoIWFsaXZlKSByZXR1cm5cbiAgICAgICAgc2V0U3RhdGUoe1xuICAgICAgICAgIGJ1bmRsZXM6IChyZXM/LmJ1bmRsZXMgfHwgW10pLmZpbHRlcihidW5kbGUgPT4gYnVuZGxlPy5wdWJsaXNoZWQgIT09IGZhbHNlKSxcbiAgICAgICAgICBsb2FkaW5nOiBmYWxzZSxcbiAgICAgICAgICBvZmZsaW5lOiBmYWxzZSxcbiAgICAgICAgfSlcbiAgICAgIH0pXG4gICAgICAuY2F0Y2goKCkgPT4ge1xuICAgICAgICBpZiAoIWFsaXZlKSByZXR1cm5cbiAgICAgICAgc2V0U3RhdGUoeyBidW5kbGVzOiBbXSwgbG9hZGluZzogZmFsc2UsIG9mZmxpbmU6IHRydWUgfSlcbiAgICAgIH0pXG4gICAgcmV0dXJuICgpID0+IHsgYWxpdmUgPSBmYWxzZSB9XG4gIH0sIFtdKVxuXG4gIHJldHVybiBzdGF0ZVxufVxuIl0sImZpbGUiOiIvc3JjL2RvbWFpbnMvY29hY2hpbmcvZmVhdHVyZXMvcHJvZ3JhbS1iYW5rL2hvb2tzL3VzZVB1YmxpY0J1bmRsZXMuanMifQ==
+
+//# vitestCache=W3siZmlsZSI6IjEiLCJpZCI6IjEiLCJ1cmwiOiIyIiwiaW1wb3J0ZWRVcmxzIjoiMyIsIm1hcHBpbmdzIjpmYWxzZX0sIkQ6L2NvZGUvbmV3LXNwb3J0IDIvZnJvbnRlbmQvc3JjL2RvbWFpbnMvY29hY2hpbmcvZmVhdHVyZXMvcHJvZ3JhbS1iYW5rL2hvb2tzL3VzZVB1YmxpY0J1bmRsZXMuanMiLCIvc3JjL2RvbWFpbnMvY29hY2hpbmcvZmVhdHVyZXMvcHJvZ3JhbS1iYW5rL2hvb2tzL3VzZVB1YmxpY0J1bmRsZXMuanMiLFtdXQ==

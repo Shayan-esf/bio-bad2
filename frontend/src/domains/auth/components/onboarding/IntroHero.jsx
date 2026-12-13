@@ -1,17 +1,13 @@
 import Icon from '@shared/ui/Icon.jsx'
+import '@shared/ui/card-header.css'
 
-// The top half of a tour tab: the 3D object, what this tab is about, and the promise in one
-// sentence. The glow is clipped to the illustration on purpose — the page itself keeps a single
-// flat canvas, which is what stops the old white-panel-over-grey "two backgrounds" look.
 export default function IntroHero({ slide, tone, compact = false }) {
   return (
     <div className="flex flex-col items-center text-center lg:items-start lg:text-start">
-      <div className={`relative flex items-center justify-center ${compact ? 'h-28' : 'h-32 sm:h-40 lg:h-48'}`}>
-        <span
-          aria-hidden="true"
-          className={`pointer-events-none absolute h-32 w-32 rounded-full blur-3xl ${tone.halo}`}
-        />
-        <div className="intro-float relative lg:scale-125">{slide.renderGraphic(compact ? slide.graphicSize - 16 : slide.graphicSize)}</div>
+      <div className={`card-header-core !mb-0 ${compact ? 'h-28' : 'h-32 sm:h-40 lg:h-48'}`} data-tone={slide.tone === 'violet' ? 'purple' : slide.tone === 'emerald' ? 'mint' : slide.tone}>
+        <span className="card-header-squircle" aria-hidden="true" style={{ width: compact ? 72 : 88, height: compact ? 72 : 88, borderRadius: compact ? 24 : 28 }}>
+          <Icon name={slide.heroIcon} className="card-header-glyph" style={{ width: compact ? 38 : 46, height: compact ? 38 : 46 }} />
+        </span>
       </div>
 
       <span

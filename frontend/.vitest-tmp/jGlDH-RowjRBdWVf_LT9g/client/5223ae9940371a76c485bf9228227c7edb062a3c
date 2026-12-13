@@ -1,0 +1,64 @@
+__vite_ssr_exportName__("detectContraindication", () => { try { return detectContraindication } catch {} });
+__vite_ssr_exportName__("estimateOneRmBase", () => { try { return estimateOneRmBase } catch {} });
+// ── Biomechanical Contraindication Engine ────────────────────────────────────
+function detectContraindication(exerciseName, traineeNotes) {
+	if (!exerciseName || !traineeNotes) return null;
+	const ex = exerciseName.toLowerCase();
+	const injuriesStr = (traineeNotes.injuries || "").toLowerCase();
+	const prohibitedStr = (traineeNotes.prohibitedExercises || "").toLowerCase();
+	// 1. Spine / Lower Back / Axial Load
+	if ((injuriesStr.includes("کمر") || injuriesStr.includes("دیسک") || injuriesStr.includes("مهره") || injuriesStr.includes("l5") || injuriesStr.includes("spine")) && /ددلیفت|هالتر خم|اسکوات آزاد|deadlift|bent over row|good morning/i.test(ex)) {
+		return {
+			severity: "critical",
+			type: "spine",
+			label: "منع آسیب دیسک/کمر",
+			cue: "شاگرد دارای سابقه دیسک/کمر است. بار محوری مستقیم توصیه نمی‌شود؛ جایگزین با حرکات تکیه‌گاه‌دار یا کاهش بار شود."
+		};
+	};
+	// 2. Knee / Patellar / Achilles
+	if ((injuriesStr.includes("زانو") || injuriesStr.includes("کشکک") || injuriesStr.includes("آشیل") || injuriesStr.includes("رباط") || injuriesStr.includes("knee")) && /اسکوات سنگین|جلو پا|لانج|squat|leg extension|lunge|jump/i.test(ex)) {
+		return {
+			severity: "warning",
+			type: "knee",
+			label: "احتیاط مفصل زانو/آشیل",
+			cue: "فشار برشی بالا روی تاندون پاتلار یا آشیل؛ کنترل زوایای زانو و اجتناب از قفل مفصل الزامی است."
+		};
+	};
+	// 3. Shoulder / Rotator Cuff / Impingement
+	if ((injuriesStr.includes("شانه") || injuriesStr.includes("روتاتور") || injuriesStr.includes("کتف") || injuriesStr.includes("shoulder")) && /از پشت|کول هالتر|دیپ|behind neck|upright row|dip/i.test(ex)) {
+		return {
+			severity: "warning",
+			type: "shoulder",
+			label: "احتیاط روتاتور کاف شانه",
+			cue: "خطر گیرافتادگی شانه (Impingement)؛ ترجیحاً از دامنه حرکتی ایمن با دمبل یا سیم‌کش استفاده شود."
+		};
+	};
+	// 4. Prohibited Exercise List Exact/Fuzzy Match
+	if (prohibitedStr) {
+		const forbiddenParts = prohibitedStr.split(/[,،؛\n]/).map((s) => s.trim()).filter(Boolean);
+		for (const f of forbiddenParts) {
+			if (f.length > 3 && ex.includes(f.toLowerCase())) {
+				return {
+					severity: "critical",
+					type: "custom",
+					label: "حرکت در لیست ممنوعه شاگرد",
+					cue: `این حرکت صراحتاً در لیست پرهیزهای پرونده قرار دارد: ${f}`
+				};
+			}
+		}
+	};
+	return null;
+};
+// ── 1RM Estimation Helper ────────────────────────────────────────────────────
+function estimateOneRmBase(exName) {
+	const n = (exName || "").toLowerCase();
+	if (n.includes("اسکوات") || n.includes("squat")) return 120;
+	if (n.includes("پرس سینه") || n.includes("bench")) return 90;
+	if (n.includes("ددلیفت") || n.includes("deadlift")) return 140;
+	if (n.includes("سرشانه") || n.includes("press") || n.includes("overhead")) return 60;
+	return 80;
+}
+//# sourceMappingSource=vite-generated
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJtYXBwaW5ncyI6IkFBQUEsQ0FBQTs7O0FBQ08sU0FBUyx1QkFBdUIsY0FBYyxjQUFjO0NBQ2pFLElBQUksQ0FBQyxnQkFBZ0IsQ0FBQyxjQUFjLE9BQU87Q0FDM0MsTUFBTSxLQUFLLGFBQWEsWUFBWTtDQUNwQyxNQUFNLGVBQWUsYUFBYSxZQUFZLEdBQUUsQ0FBRSxZQUFZO0NBQzlELE1BQU0saUJBQWlCLGFBQWEsdUJBQXVCLEdBQUUsQ0FBRSxZQUFZOztDQUczRSxLQUNHLFlBQVksU0FBUyxLQUFLLEtBQUssWUFBWSxTQUFTLE1BQU0sS0FBSyxZQUFZLFNBQVMsTUFBTSxLQUFLLFlBQVksU0FBUyxJQUFJLEtBQUssWUFBWSxTQUFTLE9BQU8sTUFDekosbUVBQW1FLEtBQUssRUFBRSxHQUMzRTtFQUNBLE9BQU87R0FDTCxVQUFVO0dBQ1YsTUFBTTtHQUNOLE9BQU87R0FDUCxLQUFLO0VBQ1A7Q0FDRjs7Q0FHQSxLQUNHLFlBQVksU0FBUyxNQUFNLEtBQUssWUFBWSxTQUFTLE1BQU0sS0FBSyxZQUFZLFNBQVMsTUFBTSxLQUFLLFlBQVksU0FBUyxNQUFNLEtBQUssWUFBWSxTQUFTLE1BQU0sTUFDM0osMkRBQTJELEtBQUssRUFBRSxHQUNuRTtFQUNBLE9BQU87R0FDTCxVQUFVO0dBQ1YsTUFBTTtHQUNOLE9BQU87R0FDUCxLQUFLO0VBQ1A7Q0FDRjs7Q0FHQSxLQUNHLFlBQVksU0FBUyxNQUFNLEtBQUssWUFBWSxTQUFTLFNBQVMsS0FBSyxZQUFZLFNBQVMsS0FBSyxLQUFLLFlBQVksU0FBUyxVQUFVLE1BQ2pJLG9EQUFvRCxLQUFLLEVBQUUsR0FDNUQ7RUFDQSxPQUFPO0dBQ0wsVUFBVTtHQUNWLE1BQU07R0FDTixPQUFPO0dBQ1AsS0FBSztFQUNQO0NBQ0Y7O0NBR0EsSUFBSSxlQUFlO0VBQ2pCLE1BQU0saUJBQWlCLGNBQWMsTUFBTSxTQUFTLENBQUMsQ0FBQyxLQUFJLE1BQUssRUFBRSxLQUFLLENBQUMsQ0FBQyxDQUFDLE9BQU8sT0FBTztFQUN2RixLQUFLLE1BQU0sS0FBSyxnQkFBZ0I7R0FDOUIsSUFBSSxFQUFFLFNBQVMsS0FBSyxHQUFHLFNBQVMsRUFBRSxZQUFZLENBQUMsR0FBRztJQUNoRCxPQUFPO0tBQ0wsVUFBVTtLQUNWLE1BQU07S0FDTixPQUFPO0tBQ1AsS0FBSyx1REFBdUQ7SUFDOUQ7R0FDRjtFQUNGO0NBQ0Y7Q0FFQSxPQUFPO0FBQ1Q7O0FBR08sU0FBUyxrQkFBa0IsUUFBUTtDQUN4QyxNQUFNLEtBQUssVUFBVSxHQUFFLENBQUUsWUFBWTtDQUNyQyxJQUFJLEVBQUUsU0FBUyxRQUFRLEtBQUssRUFBRSxTQUFTLE9BQU8sR0FBRyxPQUFPO0NBQ3hELElBQUksRUFBRSxTQUFTLFVBQVUsS0FBSyxFQUFFLFNBQVMsT0FBTyxHQUFHLE9BQU87Q0FDMUQsSUFBSSxFQUFFLFNBQVMsUUFBUSxLQUFLLEVBQUUsU0FBUyxVQUFVLEdBQUcsT0FBTztDQUMzRCxJQUFJLEVBQUUsU0FBUyxRQUFRLEtBQUssRUFBRSxTQUFTLE9BQU8sS0FBSyxFQUFFLFNBQVMsVUFBVSxHQUFHLE9BQU87Q0FDbEYsT0FBTztBQUNUIiwibmFtZXMiOltdLCJpZ25vcmVMaXN0IjpbXSwic291cmNlcyI6WyJ3b3Jrb3V0LWJ1aWxkZXItaGVscGVycy5qcyJdLCJzb3VyY2VzQ29udGVudCI6WyIvLyDilIDilIAgQmlvbWVjaGFuaWNhbCBDb250cmFpbmRpY2F0aW9uIEVuZ2luZSDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIBcbmV4cG9ydCBmdW5jdGlvbiBkZXRlY3RDb250cmFpbmRpY2F0aW9uKGV4ZXJjaXNlTmFtZSwgdHJhaW5lZU5vdGVzKSB7XG4gIGlmICghZXhlcmNpc2VOYW1lIHx8ICF0cmFpbmVlTm90ZXMpIHJldHVybiBudWxsXG4gIGNvbnN0IGV4ID0gZXhlcmNpc2VOYW1lLnRvTG93ZXJDYXNlKClcbiAgY29uc3QgaW5qdXJpZXNTdHIgPSAodHJhaW5lZU5vdGVzLmluanVyaWVzIHx8ICcnKS50b0xvd2VyQ2FzZSgpXG4gIGNvbnN0IHByb2hpYml0ZWRTdHIgPSAodHJhaW5lZU5vdGVzLnByb2hpYml0ZWRFeGVyY2lzZXMgfHwgJycpLnRvTG93ZXJDYXNlKClcblxuICAvLyAxLiBTcGluZSAvIExvd2VyIEJhY2sgLyBBeGlhbCBMb2FkXG4gIGlmIChcbiAgICAoaW5qdXJpZXNTdHIuaW5jbHVkZXMoJ9qp2YXYsScpIHx8IGluanVyaWVzU3RyLmluY2x1ZGVzKCfYr9uM2LPaqScpIHx8IGluanVyaWVzU3RyLmluY2x1ZGVzKCfZhdmH2LHZhycpIHx8IGluanVyaWVzU3RyLmluY2x1ZGVzKCdsNScpIHx8IGluanVyaWVzU3RyLmluY2x1ZGVzKCdzcGluZScpKSAmJlxuICAgICgv2K/Yr9mE24zZgdiqfNmH2KfZhNiq2LEg2K7ZhXzYp9iz2qnZiNin2Kog2KLYstin2K98ZGVhZGxpZnR8YmVudCBvdmVyIHJvd3xnb29kIG1vcm5pbmcvaS50ZXN0KGV4KSlcbiAgKSB7XG4gICAgcmV0dXJuIHtcbiAgICAgIHNldmVyaXR5OiAnY3JpdGljYWwnLFxuICAgICAgdHlwZTogJ3NwaW5lJyxcbiAgICAgIGxhYmVsOiAn2YXZhti5INii2LPbjNioINiv24zYs9qpL9qp2YXYsScsXG4gICAgICBjdWU6ICfYtNin2q/YsdivINiv2KfYsdin24wg2LPYp9io2YLZhyDYr9uM2LPaqS/aqdmF2LEg2KfYs9iqLiDYqNin2LEg2YXYrdmI2LHbjCDZhdiz2KrZgtuM2YUg2KrZiNi124zZhyDZhtmF24zigIzYtNmI2K/YmyDYrNin24zar9iy24zZhiDYqNinINit2LHaqdin2Kog2KraqduM2YfigIzar9in2YfigIzYr9in2LEg24zYpyDaqdin2YfYtCDYqNin2LEg2LTZiNivLicsXG4gICAgfVxuICB9XG5cbiAgLy8gMi4gS25lZSAvIFBhdGVsbGFyIC8gQWNoaWxsZXNcbiAgaWYgKFxuICAgIChpbmp1cmllc1N0ci5pbmNsdWRlcygn2LLYp9mG2YgnKSB8fCBpbmp1cmllc1N0ci5pbmNsdWRlcygn2qnYtNqp2qknKSB8fCBpbmp1cmllc1N0ci5pbmNsdWRlcygn2KLYtNuM2YQnKSB8fCBpbmp1cmllc1N0ci5pbmNsdWRlcygn2LHYqNin2LcnKSB8fCBpbmp1cmllc1N0ci5pbmNsdWRlcygna25lZScpKSAmJlxuICAgICgv2KfYs9qp2YjYp9iqINiz2Ybar9uM2YZ82KzZhNmIINm+2Kd82YTYp9mG2Kx8c3F1YXR8bGVnIGV4dGVuc2lvbnxsdW5nZXxqdW1wL2kudGVzdChleCkpXG4gICkge1xuICAgIHJldHVybiB7XG4gICAgICBzZXZlcml0eTogJ3dhcm5pbmcnLFxuICAgICAgdHlwZTogJ2tuZWUnLFxuICAgICAgbGFiZWw6ICfYp9it2KrbjNin2Lcg2YXZgdi12YQg2LLYp9mG2Ygv2KLYtNuM2YQnLFxuICAgICAgY3VlOiAn2YHYtNin2LEg2KjYsdi024wg2KjYp9mE2Kcg2LHZiNuMINiq2KfZhtiv2YjZhiDZvtin2KrZhNin2LEg24zYpyDYoti024zZhNibINqp2YbYqtix2YQg2LLZiNin24zYp9uMINiy2KfZhtmIINmIINin2KzYqtmG2KfYqCDYp9iyINmC2YHZhCDZhdmB2LXZhCDYp9mE2LLYp9mF24wg2KfYs9iqLicsXG4gICAgfVxuICB9XG5cbiAgLy8gMy4gU2hvdWxkZXIgLyBSb3RhdG9yIEN1ZmYgLyBJbXBpbmdlbWVudFxuICBpZiAoXG4gICAgKGluanVyaWVzU3RyLmluY2x1ZGVzKCfYtNin2YbZhycpIHx8IGluanVyaWVzU3RyLmluY2x1ZGVzKCfYsdmI2KrYp9iq2YjYsScpIHx8IGluanVyaWVzU3RyLmluY2x1ZGVzKCfaqdiq2YEnKSB8fCBpbmp1cmllc1N0ci5pbmNsdWRlcygnc2hvdWxkZXInKSkgJiZcbiAgICAoL9in2LIg2b7YtNiqfNqp2YjZhCDZh9in2YTYqtixfNiv24zZvnxiZWhpbmQgbmVja3x1cHJpZ2h0IHJvd3xkaXAvaS50ZXN0KGV4KSlcbiAgKSB7XG4gICAgcmV0dXJuIHtcbiAgICAgIHNldmVyaXR5OiAnd2FybmluZycsXG4gICAgICB0eXBlOiAnc2hvdWxkZXInLFxuICAgICAgbGFiZWw6ICfYp9it2KrbjNin2Lcg2LHZiNiq2KfYqtmI2LEg2qnYp9mBINi02KfZhtmHJyxcbiAgICAgIGN1ZTogJ9iu2LfYsSDar9uM2LHYp9mB2KrYp9iv2q/bjCDYtNin2YbZhyAoSW1waW5nZW1lbnQp2Jsg2KrYsdis24zYrdin2Ysg2KfYsiDYr9in2YXZhtmHINit2LHaqdiq24wg2KfbjNmF2YYg2KjYpyDYr9mF2KjZhCDbjNinINiz24zZheKAjNqp2LQg2KfYs9iq2YHYp9iv2Ycg2LTZiNivLicsXG4gICAgfVxuICB9XG5cbiAgLy8gNC4gUHJvaGliaXRlZCBFeGVyY2lzZSBMaXN0IEV4YWN0L0Z1enp5IE1hdGNoXG4gIGlmIChwcm9oaWJpdGVkU3RyKSB7XG4gICAgY29uc3QgZm9yYmlkZGVuUGFydHMgPSBwcm9oaWJpdGVkU3RyLnNwbGl0KC9bLNiM2JtcXG5dLykubWFwKHMgPT4gcy50cmltKCkpLmZpbHRlcihCb29sZWFuKVxuICAgIGZvciAoY29uc3QgZiBvZiBmb3JiaWRkZW5QYXJ0cykge1xuICAgICAgaWYgKGYubGVuZ3RoID4gMyAmJiBleC5pbmNsdWRlcyhmLnRvTG93ZXJDYXNlKCkpKSB7XG4gICAgICAgIHJldHVybiB7XG4gICAgICAgICAgc2V2ZXJpdHk6ICdjcml0aWNhbCcsXG4gICAgICAgICAgdHlwZTogJ2N1c3RvbScsXG4gICAgICAgICAgbGFiZWw6ICfYrdix2qnYqiDYr9ixINmE24zYs9iqINmF2YXZhtmI2LnZhyDYtNin2q/YsdivJyxcbiAgICAgICAgICBjdWU6IGDYp9uM2YYg2K3Ysdqp2Kog2LXYsdin2K3Yqtin2Ysg2K/YsSDZhNuM2LPYqiDZvtix2YfbjNiy2YfYp9uMINm+2LHZiNmG2K/ZhyDZgtix2KfYsSDYr9in2LHYrzogJHtmfWAsXG4gICAgICAgIH1cbiAgICAgIH1cbiAgICB9XG4gIH1cblxuICByZXR1cm4gbnVsbFxufVxuXG4vLyDilIDilIAgMVJNIEVzdGltYXRpb24gSGVscGVyIOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgFxuZXhwb3J0IGZ1bmN0aW9uIGVzdGltYXRlT25lUm1CYXNlKGV4TmFtZSkge1xuICBjb25zdCBuID0gKGV4TmFtZSB8fCAnJykudG9Mb3dlckNhc2UoKVxuICBpZiAobi5pbmNsdWRlcygn2KfYs9qp2YjYp9iqJykgfHwgbi5pbmNsdWRlcygnc3F1YXQnKSkgcmV0dXJuIDEyMFxuICBpZiAobi5pbmNsdWRlcygn2b7YsdizINiz24zZhtmHJykgfHwgbi5pbmNsdWRlcygnYmVuY2gnKSkgcmV0dXJuIDkwXG4gIGlmIChuLmluY2x1ZGVzKCfYr9iv2YTbjNmB2KonKSB8fCBuLmluY2x1ZGVzKCdkZWFkbGlmdCcpKSByZXR1cm4gMTQwXG4gIGlmIChuLmluY2x1ZGVzKCfYs9ix2LTYp9mG2YcnKSB8fCBuLmluY2x1ZGVzKCdwcmVzcycpIHx8IG4uaW5jbHVkZXMoJ292ZXJoZWFkJykpIHJldHVybiA2MFxuICByZXR1cm4gODBcbn1cbiJdLCJmaWxlIjoiL3NyYy9kb21haW5zL2NvYWNoaW5nL2ZlYXR1cmVzL3dvcmtvdXQtYnVpbGRlci9saWIvd29ya291dC1idWlsZGVyLWhlbHBlcnMuanMifQ==
+
+//# vitestCache=W3siZmlsZSI6IjEiLCJpZCI6IjEiLCJ1cmwiOiIyIiwiaW1wb3J0ZWRVcmxzIjoiMyIsIm1hcHBpbmdzIjpmYWxzZX0sIkQ6L2NvZGUvbmV3LXNwb3J0IDIvZnJvbnRlbmQvc3JjL2RvbWFpbnMvY29hY2hpbmcvZmVhdHVyZXMvd29ya291dC1idWlsZGVyL2xpYi93b3Jrb3V0LWJ1aWxkZXItaGVscGVycy5qcyIsIi9zcmMvZG9tYWlucy9jb2FjaGluZy9mZWF0dXJlcy93b3Jrb3V0LWJ1aWxkZXIvbGliL3dvcmtvdXQtYnVpbGRlci1oZWxwZXJzLmpzIixbXV0=

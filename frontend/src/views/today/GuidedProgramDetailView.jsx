@@ -58,7 +58,22 @@ export default function GuidedProgramDetailView({ collectionId }) {
   const totalExerciseSteps = timeline.filter(item => item.kind === 'exercise').length
   const doneCount = savedProgress?.completedMovements?.length || 0
   const hasResume = Boolean(ready && savedProgress && !savedProgress.finished && (savedProgress.position > 0 || doneCount > 0))
+  const isTrackedGuided = state.trackedProgram?.type === 'guided' && state.trackedProgram.collectionId === collectionId && state.trackedProgram.programId === program.id
+  const canAbandon = Boolean(savedProgress || isTrackedGuided)
+  const [confirmAbandon, setConfirmAbandon] = useState(false)
   const resumePct = totalExerciseSteps > 0 ? Math.min(100, Math.round((doneCount / totalExerciseSteps) * 100)) : 0
+
+  const abandonProgram = () => {
+    update(s => {
+      if (s.guidedProgress) delete s.guidedProgress[progressKey]
+      if (s.trackedProgram?.type === 'guided' && s.trackedProgram.collectionId === collectionId && s.trackedProgram.programId === program.id) {
+        s.trackedProgram = null
+      }
+    }, 'now')
+    setConfirmAbandon(false)
+    toast('انصراف از تمرین ثبت شد')
+    back()
+  }
 
   const back = () => nav(collection.route)
   const share = async () => {
@@ -276,6 +291,33 @@ export default function GuidedProgramDetailView({ collectionId }) {
         )}
 
         {!ready && <p className="guided-care-note">حرکات این برنامه هنوز آمادهٔ اجرا نیست.</p>}
+
+        {canAbandon && (
+          <div className="guided-abandon-wrap">
+            {!confirmAbandon ? (
+              <button
+                type="button"
+                className="guided-abandon-btn"
+                onClick={() => setConfirmAbandon(true)}
+              >
+                <Icon name="xmark" size={15} />
+                <span>انصراف از تمرین</span>
+              </button>
+            ) : (
+              <div className="guided-abandon-confirm">
+                <p>پیشرفت این تمرین پاک شود و از آن انصراف دهی؟</p>
+                <div className="guided-abandon-actions">
+                  <button type="button" className="guided-abandon-cancel" onClick={() => setConfirmAbandon(false)}>
+                    بازگشت
+                  </button>
+                  <button type="button" className="guided-abandon-submit" onClick={abandonProgram}>
+                    بله، انصراف از تمرین
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+        )}
       </div>
 
       <div className="guided-start-dock">

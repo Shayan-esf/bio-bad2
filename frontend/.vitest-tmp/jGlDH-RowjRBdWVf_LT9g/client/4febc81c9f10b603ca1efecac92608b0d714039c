@@ -1,0 +1,65 @@
+__vite_ssr_exportName__("default", () => { try { return __vite_ssr_export_default__ } catch {} });
+const __vite_ssr_import_0__ = await __vite_ssr_import__("/node_modules/react/index.js", {"importedNames":["default"]});
+const __vite_ssr_import_1__ = await __vite_ssr_import__("/src/shared/lib/i18n/persian-date.js", {"importedNames":["toPersianDigits"]});
+const __vite_ssr_import_2__ = await __vite_ssr_import__("/src/shared/ui/Icon.jsx", {"importedNames":["default"]});
+const __vite_ssr_import_3__ = await __vite_ssr_import__("/node_modules/react/jsx-dev-runtime.js", {"importedNames":["jsxDEV"]});
+
+
+
+var _jsxFileName = "D:/code/new-sport 2/frontend/src/domains/today/features/nutrition/RosterChips.jsx";
+
+// One chip per supplement/vitamin, so the wide tile says WHICH ones are left
+// rather than only how many — the count alone was the whole tile before.
+function RosterChips({ items, tone, isFa }) {
+	if (!items.length) return null;
+	const shown = items.slice(0, isFa ? 3 : 4);
+	const rest = items.length - shown.length;
+	return /* @__PURE__ */ (0,__vite_ssr_import_3__.jsxDEV)("div", {
+		className: "flex flex-wrap items-center gap-1 mt-1.5",
+		children: [shown.map((it) => /* @__PURE__ */ (0,__vite_ssr_import_3__.jsxDEV)("span", {
+			className: `inline-flex items-center gap-1 max-w-[132px] px-1.5 py-0.5 rounded-md text-[9.5px] font-bold border ${it.taken ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/25" : "bg-black/[0.04] dark:bg-white/[0.06] text-[var(--label-3)] border-black/5 dark:border-white/10"}`,
+			children: [it.taken ? /* @__PURE__ */ (0,__vite_ssr_import_3__.jsxDEV)((0,__vite_ssr_import_2__.default), {
+				name: "check",
+				style: {
+					fontSize: 8,
+					strokeWidth: 3
+				}
+			}, void 0, false, {
+				fileName: _jsxFileName,
+				lineNumber: 23,
+				columnNumber: 15
+			}, this) : /* @__PURE__ */ (0,__vite_ssr_import_3__.jsxDEV)("span", { className: `w-1 h-1 rounded-full shrink-0 ${tone}` }, void 0, false, {
+				fileName: _jsxFileName,
+				lineNumber: 24,
+				columnNumber: 15
+			}, this), /* @__PURE__ */ (0,__vite_ssr_import_3__.jsxDEV)("span", {
+				className: "truncate",
+				children: it.name
+			}, void 0, false, {
+				fileName: _jsxFileName,
+				lineNumber: 25,
+				columnNumber: 11
+			}, this)]
+		}, it.id, true, {
+			fileName: _jsxFileName,
+			lineNumber: 14,
+			columnNumber: 9
+		}, this)), rest > 0 && /* @__PURE__ */ (0,__vite_ssr_import_3__.jsxDEV)("span", {
+			className: "text-[9.5px] font-bold text-[var(--label-3)] px-0.5",
+			children: ["+", (0,__vite_ssr_import_1__.toPersianDigits)(rest)]
+		}, void 0, true, {
+			fileName: _jsxFileName,
+			lineNumber: 29,
+			columnNumber: 9
+		}, this)]
+	}, void 0, true, {
+		fileName: _jsxFileName,
+		lineNumber: 12,
+		columnNumber: 5
+	}, this);
+}
+const __vite_ssr_export_default__ = RosterChips;
+//# sourceMappingSource=vite-generated
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJtYXBwaW5ncyI6IkFBQUEsQ0FBQTtBQUFBO0FBQ0E7QUFDQTs7Ozs7Ozs7O0FBSUEsU0FBUyxZQUFZLEVBQUUsT0FBTyxNQUFNLFFBQVE7Q0FDMUMsSUFBSSxDQUFDLE1BQU0sUUFBUSxPQUFPO0NBQzFCLE1BQU0sUUFBUSxNQUFNLE1BQU0sR0FBRyxPQUFPLElBQUksQ0FBQztDQUN6QyxNQUFNLE9BQU8sTUFBTSxTQUFTLE1BQU07Q0FDbEMsT0FDRSxpREFBQyxPQUFEO0VBQUssV0FBVTtZQUFmLENBQ0csTUFBTSxLQUFJLE9BQ1QsaURBQUMsUUFBRDtHQUVFLFdBQVcsdUdBQ1QsR0FBRyxRQUNDLG1GQUNBO2FBTFIsQ0FRRyxHQUFHLFFBQ0Esb0RBQUMsZ0NBQUQ7SUFBTSxNQUFLO0lBQVEsT0FBTztLQUFFLFVBQVU7S0FBRyxhQUFhO0lBQUU7R0FBSTs7OztjQUM1RCxpREFBQyxRQUFELEVBQU0sV0FBVyxpQ0FBaUMsT0FBUzs7OzthQUMvRCxpREFBQyxRQUFEO0lBQU0sV0FBVTtjQUFZLEdBQUc7R0FBVzs7OztXQUN0QztLQVhDLEdBQUc7Ozs7U0FXSixDQUNQLEdBQ0EsT0FBTyxLQUNOLGlEQUFDLFFBQUQ7R0FBTSxXQUFVO2FBQWhCLENBQXNFLEtBQ2xFLDBDQUFnQixJQUFJLENBQ2xCOzs7OztVQUVMOzs7Ozs7QUFFVDtBQUVBLG9DQUFlIiwibmFtZXMiOltdLCJpZ25vcmVMaXN0IjpbXSwic291cmNlcyI6WyJSb3N0ZXJDaGlwcy5qc3giXSwic291cmNlc0NvbnRlbnQiOlsiaW1wb3J0IFJlYWN0IGZyb20gJ3JlYWN0J1xuaW1wb3J0IHsgdG9QZXJzaWFuRGlnaXRzIH0gZnJvbSAnQHNoYXJlZC9saWIvaTE4bi9wZXJzaWFuLWRhdGUuanMnXG5pbXBvcnQgSWNvbiBmcm9tICdAc2hhcmVkL3VpL0ljb24uanN4J1xuXG4vLyBPbmUgY2hpcCBwZXIgc3VwcGxlbWVudC92aXRhbWluLCBzbyB0aGUgd2lkZSB0aWxlIHNheXMgV0hJQ0ggb25lcyBhcmUgbGVmdFxuLy8gcmF0aGVyIHRoYW4gb25seSBob3cgbWFueSDigJQgdGhlIGNvdW50IGFsb25lIHdhcyB0aGUgd2hvbGUgdGlsZSBiZWZvcmUuXG5mdW5jdGlvbiBSb3N0ZXJDaGlwcyh7IGl0ZW1zLCB0b25lLCBpc0ZhIH0pIHtcbiAgaWYgKCFpdGVtcy5sZW5ndGgpIHJldHVybiBudWxsXG4gIGNvbnN0IHNob3duID0gaXRlbXMuc2xpY2UoMCwgaXNGYSA/IDMgOiA0KVxuICBjb25zdCByZXN0ID0gaXRlbXMubGVuZ3RoIC0gc2hvd24ubGVuZ3RoXG4gIHJldHVybiAoXG4gICAgPGRpdiBjbGFzc05hbWU9XCJmbGV4IGZsZXgtd3JhcCBpdGVtcy1jZW50ZXIgZ2FwLTEgbXQtMS41XCI+XG4gICAgICB7c2hvd24ubWFwKGl0ID0+IChcbiAgICAgICAgPHNwYW5cbiAgICAgICAgICBrZXk9e2l0LmlkfVxuICAgICAgICAgIGNsYXNzTmFtZT17YGlubGluZS1mbGV4IGl0ZW1zLWNlbnRlciBnYXAtMSBtYXgtdy1bMTMycHhdIHB4LTEuNSBweS0wLjUgcm91bmRlZC1tZCB0ZXh0LVs5LjVweF0gZm9udC1ib2xkIGJvcmRlciAke1xuICAgICAgICAgICAgaXQudGFrZW5cbiAgICAgICAgICAgICAgPyAnYmctZW1lcmFsZC01MDAvMTAgdGV4dC1lbWVyYWxkLTYwMCBkYXJrOnRleHQtZW1lcmFsZC00MDAgYm9yZGVyLWVtZXJhbGQtNTAwLzI1J1xuICAgICAgICAgICAgICA6ICdiZy1ibGFjay9bMC4wNF0gZGFyazpiZy13aGl0ZS9bMC4wNl0gdGV4dC1bdmFyKC0tbGFiZWwtMyldIGJvcmRlci1ibGFjay81IGRhcms6Ym9yZGVyLXdoaXRlLzEwJ1xuICAgICAgICAgIH1gfVxuICAgICAgICA+XG4gICAgICAgICAge2l0LnRha2VuXG4gICAgICAgICAgICA/IDxJY29uIG5hbWU9XCJjaGVja1wiIHN0eWxlPXt7IGZvbnRTaXplOiA4LCBzdHJva2VXaWR0aDogMyB9fSAvPlxuICAgICAgICAgICAgOiA8c3BhbiBjbGFzc05hbWU9e2B3LTEgaC0xIHJvdW5kZWQtZnVsbCBzaHJpbmstMCAke3RvbmV9YH0gLz59XG4gICAgICAgICAgPHNwYW4gY2xhc3NOYW1lPVwidHJ1bmNhdGVcIj57aXQubmFtZX08L3NwYW4+XG4gICAgICAgIDwvc3Bhbj5cbiAgICAgICkpfVxuICAgICAge3Jlc3QgPiAwICYmIChcbiAgICAgICAgPHNwYW4gY2xhc3NOYW1lPVwidGV4dC1bOS41cHhdIGZvbnQtYm9sZCB0ZXh0LVt2YXIoLS1sYWJlbC0zKV0gcHgtMC41XCI+XG4gICAgICAgICAgK3t0b1BlcnNpYW5EaWdpdHMocmVzdCl9XG4gICAgICAgIDwvc3Bhbj5cbiAgICAgICl9XG4gICAgPC9kaXY+XG4gIClcbn1cblxuZXhwb3J0IGRlZmF1bHQgUm9zdGVyQ2hpcHMiXSwiZmlsZSI6Ii9zcmMvZG9tYWlucy90b2RheS9mZWF0dXJlcy9udXRyaXRpb24vUm9zdGVyQ2hpcHMuanN4In0=
+
+//# vitestCache=W3siZmlsZSI6IjEiLCJpZCI6IjEiLCJ1cmwiOiIyIiwiaW1wb3J0ZWRVcmxzIjoiMyIsIm1hcHBpbmdzIjpmYWxzZX0sIkQ6L2NvZGUvbmV3LXNwb3J0IDIvZnJvbnRlbmQvc3JjL2RvbWFpbnMvdG9kYXkvZmVhdHVyZXMvbnV0cml0aW9uL1Jvc3RlckNoaXBzLmpzeCIsIi9zcmMvZG9tYWlucy90b2RheS9mZWF0dXJlcy9udXRyaXRpb24vUm9zdGVyQ2hpcHMuanN4IixbXV0=

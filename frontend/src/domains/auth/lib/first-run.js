@@ -7,6 +7,7 @@ const PENDING = 'biopod_intro_pending_'
 const SEEN = 'biopod_intro_seen_'
 // Written by the first version of the sheet modal, before this module existed. Read only.
 const LEGACY_SEEN = 'biopod_intro_seen'
+const QUESTIONNAIRE_PENDING = 'biopod_questionnaire_pending_'
 const CHECKLIST_ACTIVE = 'biopod_onboarding_checklist_active_'
 const CHECKLIST_DONE = 'biopod_onboarding_checklist_done_'
 
@@ -42,7 +43,40 @@ const write = (key, value) => {
 export function markAppIntroPending(userId) {
   if (!userId) return
   write(PENDING + userId, '1')
+  write(QUESTIONNAIRE_PENDING + userId, '1')
   write(CHECKLIST_ACTIVE + userId, '1')
+}
+
+export function markQuestionnairePending(userId) {
+  if (!userId) return
+  write(QUESTIONNAIRE_PENDING + userId, '1')
+}
+
+export function clearQuestionnairePending(userId) {
+  if (!userId) return
+  write(QUESTIONNAIRE_PENDING + userId, null)
+}
+
+export function isQuestionnairePending(userId) {
+  if (!userId) return false
+  return read(QUESTIONNAIRE_PENDING + userId) === '1'
+}
+
+/** Marks first-login tour + mandatory questionnaire if this account has never completed onboarding. */
+export function markFirstLoginOnboardingIfNeeded(userId, S) {
+  if (!userId) return false
+  if (hasSeenAppIntro(userId) || isAppIntroPending(userId)) return false
+  const p = S?.profile
+  const hasProfileProgress = Boolean(
+    p?.fullAnalysisDone ||
+    p?.deepProfileDone ||
+    p?.onboardingDone ||
+    (S?.workouts?.length || 0) > 0 ||
+    (S?.routines?.length || 0) > 0
+  )
+  if (hasProfileProgress) return false
+  markAppIntroPending(userId)
+  return true
 }
 
 export function isAppIntroPending(userId) {

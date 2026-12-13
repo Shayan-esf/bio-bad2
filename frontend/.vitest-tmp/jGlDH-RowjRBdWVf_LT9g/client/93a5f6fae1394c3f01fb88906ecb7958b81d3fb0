@@ -1,0 +1,57 @@
+__vite_ssr_exportName__("LOCAL_ADMIN_USER", () => { try { return LOCAL_ADMIN_USER } catch {} });
+__vite_ssr_exportName__("isLocalhost", () => { try { return isLocalhost } catch {} });
+__vite_ssr_exportName__("loginAsLocalAdmin", () => { try { return loginAsLocalAdmin } catch {} });
+const __vite_ssr_import_0__ = await __vite_ssr_import__("/src/store/core/useStore.js", {"importedNames":["useStore"]});
+const __vite_ssr_import_1__ = await __vite_ssr_import__("/src/store/ui/useUI.js", {"importedNames":["useUI"]});
+const __vite_ssr_import_2__ = await __vite_ssr_import__("/src/app/sheets.jsx", {"importedNames":["askAddDeviceData"]});
+__vite_ssr_import_meta__.env = {"BASE_URL": "/", "DEV": true, "MODE": "test", "PROD": false, "SSR": false};// Developer Localhost Authentication Bypass
+// Allows instant one-click login for local development on localhost
+
+
+
+const LOCAL_ADMIN_USER = {
+	id: "usr_admin",
+	name: "شایان",
+	admin: true,
+	isLocalAdmin: true,
+	email: "admin@biopod.local",
+	badge: {
+		id: "admin_badge",
+		title: "مدیر کل",
+		icon: "crown",
+		color: "#f59e0b",
+		styleType: "gold",
+		effect: "shimmer",
+		description: "مدیریت و راهبری سامانه بیو پاد"
+	}
+};
+function isLocalhost() {
+	if (typeof window === "undefined") return false;
+	if (window.IS_REACT_ACT_ENVIRONMENT) return false;
+	// Only in dev mode or strictly local address
+	const isDev = Object.assign(
+		/* istanbul ignore next */
+		globalThis.__vitest_worker__?.metaEnv ?? __vite_ssr_import_meta__.env
+	)?.DEV === true;
+	const h = window.location.hostname;
+	const isLocalHostName = h === "localhost" || h === "127.0.0.1" || h === "::1" || h.endsWith(".localhost");
+	return isDev && isLocalHostName;
+};
+async function loginAsLocalAdmin(onSuccess) {
+	try {
+		localStorage.setItem("gym_user", JSON.stringify(LOCAL_ADMIN_USER));
+		localStorage.setItem("gym_owner", LOCAL_ADMIN_USER.id);
+		localStorage.removeItem("gym_guest");
+	} catch {};
+	const st = __vite_ssr_import_0__.useStore.getState();
+	st.setUser(LOCAL_ADMIN_USER, { adopt: true });
+	if (onSuccess) onSuccess();
+	try {
+		await st.adoptProfile((0,__vite_ssr_import_2__.askAddDeviceData));
+	} catch {};
+	__vite_ssr_import_1__.useUI.getState().toast("ورود به حساب مدیر لوکال‌هاست با موفقیت انجام شد (شایان - مدیر)");
+}
+//# sourceMappingSource=vite-generated
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJtYXBwaW5ncyI6IkFBQUEsQ0FBQTs7O0FBR0E7QUFDQTtBQUNBOzs7Ozs7QUFFTyxNQUFNLG1CQUFtQjtDQUM5QixJQUFJO0NBQ0osTUFBTTtDQUNOLE9BQU87Q0FDUCxjQUFjO0NBQ2QsT0FBTztDQUNQLE9BQU87RUFDTCxJQUFJO0VBQ0osT0FBTztFQUNQLE1BQU07RUFDTixPQUFPO0VBQ1AsV0FBVztFQUNYLFFBQVE7RUFDUixhQUFhO0NBQ2Y7QUFDRjtBQUVPLFNBQVMsY0FBYztDQUM1QixJQUFJLE9BQU8sV0FBVyxhQUFhLE9BQU87Q0FDMUMsSUFBSSxPQUFPLDBCQUEwQixPQUFPOztDQUc1QyxNQUFNLFFBQVE7O0VBQUE7Q0FBQSxDQUFlLEVBQUUsUUFBUTtDQUN2QyxNQUFNLElBQUksT0FBTyxTQUFTO0NBQzFCLE1BQU0sa0JBQ0osTUFBTSxlQUNOLE1BQU0sZUFDTixNQUFNLFNBQ04sRUFBRSxTQUFTLFlBQVk7Q0FFekIsT0FBTyxTQUFTO0FBQ2xCO0FBRU8sZUFBZSxrQkFBa0IsV0FBVztDQUNqRCxJQUFJO0VBQ0YsYUFBYSxRQUFRLFlBQVksS0FBSyxVQUFVLGdCQUFnQixDQUFDO0VBQ2pFLGFBQWEsUUFBUSxhQUFhLGlCQUFpQixFQUFFO0VBQ3JELGFBQWEsV0FBVyxXQUFXO0NBQ3JDLFFBQVEsQ0FBQztDQUVULE1BQU0sS0FBSywrQkFBUyxTQUFTO0NBQzdCLEdBQUcsUUFBUSxrQkFBa0IsRUFBRSxPQUFPLEtBQUssQ0FBQztDQUM1QyxJQUFJLFdBQVcsVUFBVTtDQUN6QixJQUFJO0VBQ0YsTUFBTSxHQUFHLGdCQUFhLHVDQUFnQjtDQUN4QyxRQUFRLENBQUM7Q0FDVCw0QkFBTSxTQUFTLENBQUMsQ0FBQyxNQUFNLGdFQUFnRTtBQUN6RiIsIm5hbWVzIjpbXSwiaWdub3JlTGlzdCI6W10sInNvdXJjZXMiOlsiZGV2LWF1dGguanMiXSwic291cmNlc0NvbnRlbnQiOlsiLy8gRGV2ZWxvcGVyIExvY2FsaG9zdCBBdXRoZW50aWNhdGlvbiBCeXBhc3Ncbi8vIEFsbG93cyBpbnN0YW50IG9uZS1jbGljayBsb2dpbiBmb3IgbG9jYWwgZGV2ZWxvcG1lbnQgb24gbG9jYWxob3N0XG5cbmltcG9ydCB7IHVzZVN0b3JlIH0gZnJvbSAnQHN0b3JlL2NvcmUvdXNlU3RvcmUuanMnXG5pbXBvcnQgeyB1c2VVSSB9IGZyb20gJ0BzdG9yZS91aS91c2VVSS5qcydcbmltcG9ydCB7IGFza0FkZERldmljZURhdGEgfSBmcm9tICcuLi9zaGVldHMuanN4J1xuXG5leHBvcnQgY29uc3QgTE9DQUxfQURNSU5fVVNFUiA9IHtcbiAgaWQ6ICd1c3JfYWRtaW4nLFxuICBuYW1lOiAn2LTYp9uM2KfZhicsXG4gIGFkbWluOiB0cnVlLFxuICBpc0xvY2FsQWRtaW46IHRydWUsXG4gIGVtYWlsOiAnYWRtaW5AYmlvcG9kLmxvY2FsJyxcbiAgYmFkZ2U6IHtcbiAgICBpZDogJ2FkbWluX2JhZGdlJyxcbiAgICB0aXRsZTogJ9mF2K/bjNixINqp2YQnLFxuICAgIGljb246ICdjcm93bicsXG4gICAgY29sb3I6ICcjZjU5ZTBiJyxcbiAgICBzdHlsZVR5cGU6ICdnb2xkJyxcbiAgICBlZmZlY3Q6ICdzaGltbWVyJyxcbiAgICBkZXNjcmlwdGlvbjogJ9mF2K/bjNix24zYqiDZiCDYsdin2YfYqNix24wg2LPYp9mF2KfZhtmHINio24zZiCDZvtin2K8nLFxuICB9LFxufVxuXG5leHBvcnQgZnVuY3Rpb24gaXNMb2NhbGhvc3QoKSB7XG4gIGlmICh0eXBlb2Ygd2luZG93ID09PSAndW5kZWZpbmVkJykgcmV0dXJuIGZhbHNlXG4gIGlmICh3aW5kb3cuSVNfUkVBQ1RfQUNUX0VOVklST05NRU5UKSByZXR1cm4gZmFsc2VcblxuICAvLyBPbmx5IGluIGRldiBtb2RlIG9yIHN0cmljdGx5IGxvY2FsIGFkZHJlc3NcbiAgY29uc3QgaXNEZXYgPSBpbXBvcnQubWV0YS5lbnY/LkRFViA9PT0gdHJ1ZVxuICBjb25zdCBoID0gd2luZG93LmxvY2F0aW9uLmhvc3RuYW1lXG4gIGNvbnN0IGlzTG9jYWxIb3N0TmFtZSA9XG4gICAgaCA9PT0gJ2xvY2FsaG9zdCcgfHxcbiAgICBoID09PSAnMTI3LjAuMC4xJyB8fFxuICAgIGggPT09ICc6OjEnIHx8XG4gICAgaC5lbmRzV2l0aCgnLmxvY2FsaG9zdCcpXG5cbiAgcmV0dXJuIGlzRGV2ICYmIGlzTG9jYWxIb3N0TmFtZVxufVxuXG5leHBvcnQgYXN5bmMgZnVuY3Rpb24gbG9naW5Bc0xvY2FsQWRtaW4ob25TdWNjZXNzKSB7XG4gIHRyeSB7XG4gICAgbG9jYWxTdG9yYWdlLnNldEl0ZW0oJ2d5bV91c2VyJywgSlNPTi5zdHJpbmdpZnkoTE9DQUxfQURNSU5fVVNFUikpXG4gICAgbG9jYWxTdG9yYWdlLnNldEl0ZW0oJ2d5bV9vd25lcicsIExPQ0FMX0FETUlOX1VTRVIuaWQpXG4gICAgbG9jYWxTdG9yYWdlLnJlbW92ZUl0ZW0oJ2d5bV9ndWVzdCcpXG4gIH0gY2F0Y2gge31cblxuICBjb25zdCBzdCA9IHVzZVN0b3JlLmdldFN0YXRlKClcbiAgc3Quc2V0VXNlcihMT0NBTF9BRE1JTl9VU0VSLCB7IGFkb3B0OiB0cnVlIH0pXG4gIGlmIChvblN1Y2Nlc3MpIG9uU3VjY2VzcygpXG4gIHRyeSB7XG4gICAgYXdhaXQgc3QuYWRvcHRQcm9maWxlKGFza0FkZERldmljZURhdGEpXG4gIH0gY2F0Y2gge31cbiAgdXNlVUkuZ2V0U3RhdGUoKS50b2FzdCgn2YjYsdmI2K8g2KjZhyDYrdiz2KfYqCDZhdiv24zYsSDZhNmI2qnYp9mE4oCM2YfYp9iz2Kog2KjYpyDZhdmI2YHZgtuM2Kog2KfZhtis2KfZhSDYtNivICjYtNin24zYp9mGIC0g2YXYr9uM2LEpJylcbn1cbiJdLCJmaWxlIjoiL3NyYy9hcHAvbGliL2Rldi1hdXRoLmpzIn0=
+
+//# vitestCache=W3siZmlsZSI6IjEiLCJpZCI6IjEiLCJ1cmwiOiIyIiwiaW1wb3J0ZWRVcmxzIjoiMyIsIm1hcHBpbmdzIjpmYWxzZX0sIkQ6L2NvZGUvbmV3LXNwb3J0IDIvZnJvbnRlbmQvc3JjL2FwcC9saWIvZGV2LWF1dGguanMiLCIvc3JjL2FwcC9saWIvZGV2LWF1dGguanMiLFtdXQ==

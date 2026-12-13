@@ -9,18 +9,19 @@ import { useStore } from '@store/core/useStore.js'
 import { useUI } from '@store/ui/useUI.js'
 import { grantWelcomeTrial } from '../lib/subscription.js'
 import { CHANGELOG_SHOWN_AT_KEY } from '@shared/ui/ChangelogModal.jsx'
+import { isAppIntroPending } from '@domains/auth/lib/first-run.js'
 
 export const WELCOME_MODAL_SEEN_KEY = 'biopod_welcome_modal_seen'
 // A signed-in account is offered the gift after it has had a look around — a little time in the
 // app and a few screens, or a while on one — rather than the moment it signs in. Someone who
 // just arrived is reading the app, not shopping.
-export const OFFER_MIN_DWELL_MS = 20000
-export const OFFER_IDLE_DWELL_MS = 60000
+export const OFFER_MIN_DWELL_MS = 5 * 60 * 1000
+export const OFFER_IDLE_DWELL_MS = 10 * 60 * 1000
 export const OFFER_MIN_ROUTES = 3
 // Ten quiet minutes after the changelog popup: two full-screen overlays in a row are the spam
 // this offer is meant not to be.
 const CHANGELOG_QUIET_MS = 10 * 60 * 1000
-const BUSY_ROUTE = /^\/(workout|admin|coach)(?:\/|$)/
+const BUSY_ROUTE = /^\/(workout|admin|coach|welcome|onboarding|companion\/onboarding|character-onboarding)(?:\/|$)/
 
 export default function WelcomeSubscriptionModal({ forceOpen = false, onClose }) {
   const S = useStore(s => s.S)
@@ -32,21 +33,24 @@ export default function WelcomeSubscriptionModal({ forceOpen = false, onClose })
   const [step, setStep] = useState(1) // 1 | 2
   const [offered, setOffered] = useState(false)
   const trialClaimed = !!S?.subscription?.trialGrantedAt
-  // When the browsing clock started for this account, and which screens it has been on since.
-  const browse = useRef({ since: Date.now(), routes: new Set() })
+  // Count only time spent in the usable app, after the first-run flow has finished.
+  const browse = useRef({ elapsed: 0, last: Date.now(), routes: new Set(), lastInteraction: 0 })
 
   useEffect(() => {
-    browse.current = { since: Date.now(), routes: new Set([loc.pathname]) }
+    browse.current = { elapsed: 0, last: Date.now(), routes: new Set(), lastInteraction: 0 }
     setOffered(false)
   }, [user?.id])
 
   useEffect(() => {
-    if (user && !trialClaimed) browse.current.routes.add(loc.pathname)
-  }, [loc.pathname, user, trialClaimed])
+    const recordInteraction = () => { browse.current.lastInteraction = Date.now() }
+    window.addEventListener('pointerdown', recordInteraction)
+    window.addEventListener('keydown', recordInteraction)
+    return () => {
+      window.removeEventListener('pointerdown', recordInteraction)
+      window.removeEventListener('keydown', recordInteraction)
+    }
+  }, [])
 
-  // An offer, never a silent grant. Shown only to a signed-in account that has not claimed the
-  // welcome trial, and only once it has browsed a little; nothing is written to the subscription
-  // until the person presses one of its buttons.
   useEffect(() => {
     if (forceOpen) {
       setIsOpen(true)
@@ -58,26 +62,34 @@ export default function WelcomeSubscriptionModal({ forceOpen = false, onClose })
     } catch {}
 
     const offerWhenReady = () => {
-      const { since, routes } = browse.current
-      const waited = Date.now() - since
-      if (waited < OFFER_MIN_DWELL_MS) return
-      if (routes.size < OFFER_MIN_ROUTES && waited < OFFER_IDLE_DWELL_MS) return
-      // Not on top of a workout, onboarding, an admin screen or the coach, and not behind the app.
+      const now = Date.now()
+      const state = browse.current
+      const delta = Math.min(now - state.last, 2000)
+      state.last = now
       const live = useStore.getState()
-      if (BUSY_ROUTE.test(loc.pathname) || live.S?.active || live.needsMobileOnboarding) return
-      if (document.visibilityState === 'hidden') return
+      const ui = useUI.getState()
+      const editing = document.activeElement?.matches?.('input, textarea, select, [contenteditable="true"]')
+      const blocked = BUSY_ROUTE.test(loc.pathname) || isAppIntroPending(user.id) || live.S?.active ||
+        live.needsMobileOnboarding || ui.sheets?.length || editing || document.visibilityState === 'hidden'
+      if (blocked) return
+      state.elapsed += delta
+      state.routes.add(loc.pathname)
+      if (state.elapsed < OFFER_MIN_DWELL_MS ||
+          (state.routes.size < OFFER_MIN_ROUTES && state.elapsed < OFFER_IDLE_DWELL_MS)) return
+      // Do not interrupt someone who left the app open without interacting.
+      if (!state.lastInteraction || now - state.lastInteraction > 60000) return
       try {
         const shown = Number(localStorage.getItem(CHANGELOG_SHOWN_AT_KEY))
-        if (shown && Date.now() - shown < CHANGELOG_QUIET_MS) return
+        if (shown && now - shown < CHANGELOG_QUIET_MS) return
       } catch {}
       setOffered(true)
       setIsOpen(true)
     }
 
+    browse.current.last = Date.now()
     const timer = setInterval(offerWhenReady, 2000)
     return () => clearInterval(timer)
   }, [forceOpen, user, trialClaimed, offered, loc.pathname])
-
 
   const markSeen = () => {
     try {

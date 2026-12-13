@@ -1,0 +1,72 @@
+__vite_ssr_exportName__("canRenderFmt", () => { try { return canRenderFmt } catch {} });
+__vite_ssr_exportName__("normalizeFmt", () => { try { return normalizeFmt } catch {} });
+__vite_ssr_exportName__("renderQrToCanvas", () => { try { return renderQrToCanvas } catch {} });
+// QR rendering for the gym check-in cards (see views/today/CheckIn.jsx).
+//
+// We never store a photo of a membership card, only its decoded value (+ its symbology in
+// `fmt`). The picture a turnstile scanner reads is regenerated from that value every time the
+// card is shown, here.
+//
+// lean-qr (MIT, see NOTICE.md) is loaded with a dynamic import so its ~4kB only loads when a
+// card is actually shown, on every platform — the PWA renders the same code as the app.
+//
+// Scope: lean-qr generates QR codes only. A gym card is virtually always a QR code, and the
+// capture flow (lib/app/scan.js) refuses any symbology we cannot faithfully reproduce, so a stored
+// card is guaranteed renderable here — canRenderFmt() is the single source of that truth, shared
+// by both sides.
+let _leanqr = null;
+// Cached loader for lean-qr. Resolves once; every card after the first reuses the same module.
+async function loadLeanQr() {
+	if (!_leanqr) _leanqr = await __vite_ssr_dynamic_import__("/node_modules/lean-qr/index.mjs");
+	return _leanqr;
+}
+// The symbologies we can both read (mlkit) AND redraw (lean-qr). Stored `fmt` is a lower-cased
+// BarcodeFormat. Only QR qualifies: reproducing an EAN/Code128/etc. would need a 1D renderer we
+// deliberately did not add, and a code we can't redraw faithfully is worse than not storing it —
+// it would look scannable but carry the wrong bars.
+function canRenderFmt(fmt) {
+	return normalizeFmt(fmt) === "qrcode";
+};
+// mlkit reports BarcodeFormat as e.g. 'QR_CODE' | 'QrCode'; older callers may pass 'qr'. Fold
+// them all to a stable lower-case token we store and compare on.
+function normalizeFmt(fmt) {
+	const s = String(fmt || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+	if (s === "qr" || s === "qrcode") return "qrcode";
+	return s;
+};
+// Draw `value` as a QR code onto `canvas` at 1 module per pixel; CSS scales it up with
+// image-rendering: pixelated (see .qr-canvas in index.css) so it stays crisp at any size.
+// `on`/`off` default to solid black on white — turnstile scanners want maximum contrast, not
+// the app's theme colours, and a themed (e.g. lime-on-black) code fails to read on many
+// readers. Returns the module count (QR size) so the caller can react if it wants.
+async function renderQrToCanvas(canvas, value, { on = "#000000", off = "#ffffff" } = {}) {
+	if (!canvas || !value) return 0;
+	const { generate, correction } = await loadLeanQr();
+	// Medium error correction: a good default that survives a scratched or partly-obscured phone
+	// screen without inflating the code so much it gets dense on small screens.
+	const code = generate(value, { minCorrectionLevel: correction.M });
+	code.toCanvas(canvas, {
+		on: hexToRgba(on),
+		off: hexToRgba(off),
+		padX: 2,
+		padY: 2
+	});
+	return code.size;
+};
+// lean-qr wants colours as [r,g,b,a]. Accept a #rrggbb (or #rgb) string; anything else is
+// treated as opaque black/white by the caller's defaults, so this only has to handle hex.
+function hexToRgba(hex) {
+	let h = String(hex).replace("#", "");
+	if (h.length === 3) h = h.split("").map((c) => c + c).join("");
+	const n = parseInt(h, 16);
+	return [
+		n >> 16 & 255,
+		n >> 8 & 255,
+		n & 255,
+		255
+	];
+}
+//# sourceMappingSource=vite-generated
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJtYXBwaW5ncyI6IkFBQUEsQ0FBQTs7Ozs7Ozs7Ozs7Ozs7OztBQWNBLElBQUksVUFBVTs7QUFHZCxlQUFlLGFBQWE7Q0FDMUIsSUFBSSxDQUFDLFNBQVMsVUFBVSxNQUFNLDRCQUFPO0NBQ3JDLE9BQU87QUFDVDs7Ozs7QUFNTyxTQUFTLGFBQWEsS0FBSztDQUNoQyxPQUFPLGFBQWEsR0FBRyxNQUFNO0FBQy9COzs7QUFJTyxTQUFTLGFBQWEsS0FBSztDQUNoQyxNQUFNLElBQUksT0FBTyxPQUFPLEVBQUUsQ0FBQyxDQUFDLFlBQVksQ0FBQyxDQUFDLFFBQVEsY0FBYyxFQUFFO0NBQ2xFLElBQUksTUFBTSxRQUFRLE1BQU0sVUFBVSxPQUFPO0NBQ3pDLE9BQU87QUFDVDs7Ozs7O0FBT08sZUFBZSxpQkFBaUIsUUFBUSxPQUFPLEVBQUUsS0FBSyxXQUFXLE1BQU0sY0FBYyxDQUFDLEdBQUc7Q0FDOUYsSUFBSSxDQUFDLFVBQVUsQ0FBQyxPQUFPLE9BQU87Q0FDOUIsTUFBTSxFQUFFLFVBQVUsZUFBZSxNQUFNLFdBQVc7OztDQUdsRCxNQUFNLE9BQU8sU0FBUyxPQUFPLEVBQUUsb0JBQW9CLFdBQVcsRUFBRSxDQUFDO0NBQ2pFLEtBQUssU0FBUyxRQUFRO0VBQ3BCLElBQUksVUFBVSxFQUFFO0VBQ2hCLEtBQUssVUFBVSxHQUFHO0VBQ2xCLE1BQU07RUFDTixNQUFNO0NBQ1IsQ0FBQztDQUNELE9BQU8sS0FBSztBQUNkOzs7QUFJQSxTQUFTLFVBQVUsS0FBSztDQUN0QixJQUFJLElBQUksT0FBTyxHQUFHLENBQUMsQ0FBQyxRQUFRLEtBQUssRUFBRTtDQUNuQyxJQUFJLEVBQUUsV0FBVyxHQUFHLElBQUksRUFBRSxNQUFNLEVBQUUsQ0FBQyxDQUFDLEtBQUksTUFBSyxJQUFJLENBQUMsQ0FBQyxDQUFDLEtBQUssRUFBRTtDQUMzRCxNQUFNLElBQUksU0FBUyxHQUFHLEVBQUU7Q0FDeEIsT0FBTztFQUFFLEtBQUssS0FBTTtFQUFNLEtBQUssSUFBSztFQUFLLElBQUk7RUFBSztDQUFHO0FBQ3ZEIiwibmFtZXMiOltdLCJpZ25vcmVMaXN0IjpbXSwic291cmNlcyI6WyJxci5qcyJdLCJzb3VyY2VzQ29udGVudCI6WyIvLyBRUiByZW5kZXJpbmcgZm9yIHRoZSBneW0gY2hlY2staW4gY2FyZHMgKHNlZSB2aWV3cy90b2RheS9DaGVja0luLmpzeCkuXHJcbi8vXHJcbi8vIFdlIG5ldmVyIHN0b3JlIGEgcGhvdG8gb2YgYSBtZW1iZXJzaGlwIGNhcmQsIG9ubHkgaXRzIGRlY29kZWQgdmFsdWUgKCsgaXRzIHN5bWJvbG9neSBpblxyXG4vLyBgZm10YCkuIFRoZSBwaWN0dXJlIGEgdHVybnN0aWxlIHNjYW5uZXIgcmVhZHMgaXMgcmVnZW5lcmF0ZWQgZnJvbSB0aGF0IHZhbHVlIGV2ZXJ5IHRpbWUgdGhlXHJcbi8vIGNhcmQgaXMgc2hvd24sIGhlcmUuXHJcbi8vXHJcbi8vIGxlYW4tcXIgKE1JVCwgc2VlIE5PVElDRS5tZCkgaXMgbG9hZGVkIHdpdGggYSBkeW5hbWljIGltcG9ydCBzbyBpdHMgfjRrQiBvbmx5IGxvYWRzIHdoZW4gYVxyXG4vLyBjYXJkIGlzIGFjdHVhbGx5IHNob3duLCBvbiBldmVyeSBwbGF0Zm9ybSDigJQgdGhlIFBXQSByZW5kZXJzIHRoZSBzYW1lIGNvZGUgYXMgdGhlIGFwcC5cclxuLy9cclxuLy8gU2NvcGU6IGxlYW4tcXIgZ2VuZXJhdGVzIFFSIGNvZGVzIG9ubHkuIEEgZ3ltIGNhcmQgaXMgdmlydHVhbGx5IGFsd2F5cyBhIFFSIGNvZGUsIGFuZCB0aGVcclxuLy8gY2FwdHVyZSBmbG93IChsaWIvYXBwL3NjYW4uanMpIHJlZnVzZXMgYW55IHN5bWJvbG9neSB3ZSBjYW5ub3QgZmFpdGhmdWxseSByZXByb2R1Y2UsIHNvIGEgc3RvcmVkXHJcbi8vIGNhcmQgaXMgZ3VhcmFudGVlZCByZW5kZXJhYmxlIGhlcmUg4oCUIGNhblJlbmRlckZtdCgpIGlzIHRoZSBzaW5nbGUgc291cmNlIG9mIHRoYXQgdHJ1dGgsIHNoYXJlZFxyXG4vLyBieSBib3RoIHNpZGVzLlxyXG5cclxubGV0IF9sZWFucXIgPSBudWxsXHJcblxyXG4vLyBDYWNoZWQgbG9hZGVyIGZvciBsZWFuLXFyLiBSZXNvbHZlcyBvbmNlOyBldmVyeSBjYXJkIGFmdGVyIHRoZSBmaXJzdCByZXVzZXMgdGhlIHNhbWUgbW9kdWxlLlxyXG5hc3luYyBmdW5jdGlvbiBsb2FkTGVhblFyKCkge1xyXG4gIGlmICghX2xlYW5xcikgX2xlYW5xciA9IGF3YWl0IGltcG9ydCgnbGVhbi1xcicpXHJcbiAgcmV0dXJuIF9sZWFucXJcclxufVxyXG5cclxuLy8gVGhlIHN5bWJvbG9naWVzIHdlIGNhbiBib3RoIHJlYWQgKG1sa2l0KSBBTkQgcmVkcmF3IChsZWFuLXFyKS4gU3RvcmVkIGBmbXRgIGlzIGEgbG93ZXItY2FzZWRcclxuLy8gQmFyY29kZUZvcm1hdC4gT25seSBRUiBxdWFsaWZpZXM6IHJlcHJvZHVjaW5nIGFuIEVBTi9Db2RlMTI4L2V0Yy4gd291bGQgbmVlZCBhIDFEIHJlbmRlcmVyIHdlXHJcbi8vIGRlbGliZXJhdGVseSBkaWQgbm90IGFkZCwgYW5kIGEgY29kZSB3ZSBjYW4ndCByZWRyYXcgZmFpdGhmdWxseSBpcyB3b3JzZSB0aGFuIG5vdCBzdG9yaW5nIGl0IOKAlFxyXG4vLyBpdCB3b3VsZCBsb29rIHNjYW5uYWJsZSBidXQgY2FycnkgdGhlIHdyb25nIGJhcnMuXHJcbmV4cG9ydCBmdW5jdGlvbiBjYW5SZW5kZXJGbXQoZm10KSB7XHJcbiAgcmV0dXJuIG5vcm1hbGl6ZUZtdChmbXQpID09PSAncXJjb2RlJ1xyXG59XHJcblxyXG4vLyBtbGtpdCByZXBvcnRzIEJhcmNvZGVGb3JtYXQgYXMgZS5nLiAnUVJfQ09ERScgfCAnUXJDb2RlJzsgb2xkZXIgY2FsbGVycyBtYXkgcGFzcyAncXInLiBGb2xkXHJcbi8vIHRoZW0gYWxsIHRvIGEgc3RhYmxlIGxvd2VyLWNhc2UgdG9rZW4gd2Ugc3RvcmUgYW5kIGNvbXBhcmUgb24uXHJcbmV4cG9ydCBmdW5jdGlvbiBub3JtYWxpemVGbXQoZm10KSB7XHJcbiAgY29uc3QgcyA9IFN0cmluZyhmbXQgfHwgJycpLnRvTG93ZXJDYXNlKCkucmVwbGFjZSgvW15hLXowLTldL2csICcnKVxyXG4gIGlmIChzID09PSAncXInIHx8IHMgPT09ICdxcmNvZGUnKSByZXR1cm4gJ3FyY29kZSdcclxuICByZXR1cm4gc1xyXG59XHJcblxyXG4vLyBEcmF3IGB2YWx1ZWAgYXMgYSBRUiBjb2RlIG9udG8gYGNhbnZhc2AgYXQgMSBtb2R1bGUgcGVyIHBpeGVsOyBDU1Mgc2NhbGVzIGl0IHVwIHdpdGhcclxuLy8gaW1hZ2UtcmVuZGVyaW5nOiBwaXhlbGF0ZWQgKHNlZSAucXItY2FudmFzIGluIGluZGV4LmNzcykgc28gaXQgc3RheXMgY3Jpc3AgYXQgYW55IHNpemUuXHJcbi8vIGBvbmAvYG9mZmAgZGVmYXVsdCB0byBzb2xpZCBibGFjayBvbiB3aGl0ZSDigJQgdHVybnN0aWxlIHNjYW5uZXJzIHdhbnQgbWF4aW11bSBjb250cmFzdCwgbm90XHJcbi8vIHRoZSBhcHAncyB0aGVtZSBjb2xvdXJzLCBhbmQgYSB0aGVtZWQgKGUuZy4gbGltZS1vbi1ibGFjaykgY29kZSBmYWlscyB0byByZWFkIG9uIG1hbnlcclxuLy8gcmVhZGVycy4gUmV0dXJucyB0aGUgbW9kdWxlIGNvdW50IChRUiBzaXplKSBzbyB0aGUgY2FsbGVyIGNhbiByZWFjdCBpZiBpdCB3YW50cy5cclxuZXhwb3J0IGFzeW5jIGZ1bmN0aW9uIHJlbmRlclFyVG9DYW52YXMoY2FudmFzLCB2YWx1ZSwgeyBvbiA9ICcjMDAwMDAwJywgb2ZmID0gJyNmZmZmZmYnIH0gPSB7fSkge1xyXG4gIGlmICghY2FudmFzIHx8ICF2YWx1ZSkgcmV0dXJuIDBcclxuICBjb25zdCB7IGdlbmVyYXRlLCBjb3JyZWN0aW9uIH0gPSBhd2FpdCBsb2FkTGVhblFyKClcclxuICAvLyBNZWRpdW0gZXJyb3IgY29ycmVjdGlvbjogYSBnb29kIGRlZmF1bHQgdGhhdCBzdXJ2aXZlcyBhIHNjcmF0Y2hlZCBvciBwYXJ0bHktb2JzY3VyZWQgcGhvbmVcclxuICAvLyBzY3JlZW4gd2l0aG91dCBpbmZsYXRpbmcgdGhlIGNvZGUgc28gbXVjaCBpdCBnZXRzIGRlbnNlIG9uIHNtYWxsIHNjcmVlbnMuXHJcbiAgY29uc3QgY29kZSA9IGdlbmVyYXRlKHZhbHVlLCB7IG1pbkNvcnJlY3Rpb25MZXZlbDogY29ycmVjdGlvbi5NIH0pXHJcbiAgY29kZS50b0NhbnZhcyhjYW52YXMsIHtcclxuICAgIG9uOiBoZXhUb1JnYmEob24pLFxyXG4gICAgb2ZmOiBoZXhUb1JnYmEob2ZmKSxcclxuICAgIHBhZFg6IDIsXHJcbiAgICBwYWRZOiAyLFxyXG4gIH0pXHJcbiAgcmV0dXJuIGNvZGUuc2l6ZVxyXG59XHJcblxyXG4vLyBsZWFuLXFyIHdhbnRzIGNvbG91cnMgYXMgW3IsZyxiLGFdLiBBY2NlcHQgYSAjcnJnZ2JiIChvciAjcmdiKSBzdHJpbmc7IGFueXRoaW5nIGVsc2UgaXNcclxuLy8gdHJlYXRlZCBhcyBvcGFxdWUgYmxhY2svd2hpdGUgYnkgdGhlIGNhbGxlcidzIGRlZmF1bHRzLCBzbyB0aGlzIG9ubHkgaGFzIHRvIGhhbmRsZSBoZXguXHJcbmZ1bmN0aW9uIGhleFRvUmdiYShoZXgpIHtcclxuICBsZXQgaCA9IFN0cmluZyhoZXgpLnJlcGxhY2UoJyMnLCAnJylcclxuICBpZiAoaC5sZW5ndGggPT09IDMpIGggPSBoLnNwbGl0KCcnKS5tYXAoYyA9PiBjICsgYykuam9pbignJylcclxuICBjb25zdCBuID0gcGFyc2VJbnQoaCwgMTYpXHJcbiAgcmV0dXJuIFsobiA+PiAxNikgJiAyNTUsIChuID4+IDgpICYgMjU1LCBuICYgMjU1LCAyNTVdXHJcbn1cclxuIl0sImZpbGUiOiIvc3JjL2FwcC9saWIvcXIuanMifQ==
+
+//# vitestCache=W3siZmlsZSI6IjEiLCJpZCI6IjEiLCJ1cmwiOiIyIiwiaW1wb3J0ZWRVcmxzIjoiMyIsIm1hcHBpbmdzIjpmYWxzZX0sIkQ6L2NvZGUvbmV3LXNwb3J0IDIvZnJvbnRlbmQvc3JjL2FwcC9saWIvcXIuanMiLCIvc3JjL2FwcC9saWIvcXIuanMiLFtdXQ==

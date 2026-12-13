@@ -1,0 +1,65 @@
+__vite_ssr_exportName__("default", () => { try { return SleepSectionNav } catch {} });
+const __vite_ssr_import_0__ = await __vite_ssr_import__("/src/shared/ui/Icon.jsx", {"importedNames":["default"]});
+const __vite_ssr_import_1__ = await __vite_ssr_import__("/src/shared/lib/i18n/i18n.js", {"importedNames":["baseLang","getLang"]});
+const __vite_ssr_import_2__ = await __vite_ssr_import__("/node_modules/react/jsx-dev-runtime.js", {"importedNames":["jsxDEV"]});
+
+
+var _jsxFileName = "D:/code/new-sport 2/frontend/src/domains/health/features/sleep-details/SleepSectionNav.jsx";
+
+const TABS = [
+	{
+		id: "today",
+		labelFa: "امروز",
+		labelEn: "Today",
+		icon: "moon"
+	},
+	{
+		id: "trends",
+		labelFa: "روند",
+		labelEn: "Trends",
+		icon: "chart"
+	},
+	{
+		id: "settings",
+		labelFa: "تنظیمات",
+		labelEn: "Settings",
+		icon: "gear"
+	}
+];
+function SleepSectionNav({ active, onSelect }) {
+	const isFa = (0,__vite_ssr_import_1__.baseLang)((0,__vite_ssr_import_1__.getLang)()) === "fa";
+	return /* @__PURE__ */ (0,__vite_ssr_import_2__.jsxDEV)("nav", {
+		"aria-label": isFa ? "بخش‌های پنجره خواب" : "Sleep window sections",
+		className: "mb-4 grid grid-cols-3 gap-1.5 rounded-2xl bg-purple-500/[0.08] p-1.5",
+		children: TABS.map(({ id, labelFa, labelEn, icon }) => {
+			const isActive = id === active;
+			return /* @__PURE__ */ (0,__vite_ssr_import_2__.jsxDEV)("button", {
+				type: "button",
+				"aria-current": isActive ? "page" : undefined,
+				"aria-controls": "sleep-tab-panel",
+				onClick: () => onSelect(id),
+				className: `flex min-h-11 cursor-pointer items-center justify-center gap-1.5 rounded-xl px-2 text-xs font-black transition-colors focus-visible:outline-2 focus-visible:outline-purple-500 ${isActive ? "bg-purple-600 text-white shadow-sm" : "text-[var(--label-2)] hover:bg-purple-500/10"}`,
+				children: [/* @__PURE__ */ (0,__vite_ssr_import_2__.jsxDEV)((0,__vite_ssr_import_0__.default), {
+					name: icon,
+					size: 15
+				}, void 0, false, {
+					fileName: _jsxFileName,
+					lineNumber: 33,
+					columnNumber: 13
+				}, this), isFa ? labelFa : labelEn]
+			}, id, true, {
+				fileName: _jsxFileName,
+				lineNumber: 21,
+				columnNumber: 11
+			}, this);
+		})
+	}, void 0, false, {
+		fileName: _jsxFileName,
+		lineNumber: 14,
+		columnNumber: 5
+	}, this);
+}
+//# sourceMappingSource=vite-generated
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJtYXBwaW5ncyI6IkFBQUEsQ0FBQTtBQUFBO0FBQ0E7Ozs7OztBQUVBLE1BQU0sT0FBTztDQUNYO0VBQUUsSUFBSTtFQUFTLFNBQVM7RUFBUyxTQUFTO0VBQVMsTUFBTTtDQUFPO0NBQ2hFO0VBQUUsSUFBSTtFQUFVLFNBQVM7RUFBUSxTQUFTO0VBQVUsTUFBTTtDQUFRO0NBQ2xFO0VBQUUsSUFBSTtFQUFZLFNBQVM7RUFBVyxTQUFTO0VBQVksTUFBTTtDQUFPO0FBQzFFO0FBRWUsU0FBUyxnQkFBZ0IsRUFBRSxRQUFRLFlBQVk7Q0FDNUQsTUFBTSxPQUFPLG1DQUFTLG1DQUFTLE1BQU07Q0FFckMsT0FDRSxpREFBQyxPQUFEO0VBQ0UsY0FBWSxPQUFPLHVCQUF1QjtFQUMxQyxXQUFVO1lBRVQsS0FBSyxLQUFLLEVBQUUsSUFBSSxTQUFTLFNBQVMsV0FBVztHQUM1QyxNQUFNLFdBQVcsT0FBTztHQUN4QixPQUNFLGlEQUFDLFVBQUQ7SUFFRSxNQUFLO0lBQ0wsZ0JBQWMsV0FBVyxTQUFTO0lBQ2xDLGlCQUFjO0lBQ2QsZUFBZSxTQUFTLEVBQUU7SUFDMUIsV0FBVyxrTEFDVCxXQUNJLHVDQUNBO2NBVFIsQ0FZRSxvREFBQyxnQ0FBRDtLQUFNLE1BQU07S0FBTSxNQUFNO0lBQUs7Ozs7Y0FDNUIsT0FBTyxVQUFVLE9BQ1o7TUFiRDs7OztVQWFDO0VBRVosQ0FBQztDQUNFOzs7OztBQUVUIiwibmFtZXMiOltdLCJpZ25vcmVMaXN0IjpbXSwic291cmNlcyI6WyJTbGVlcFNlY3Rpb25OYXYuanN4Il0sInNvdXJjZXNDb250ZW50IjpbImltcG9ydCBJY29uIGZyb20gJ0BzaGFyZWQvdWkvSWNvbi5qc3gnXG5pbXBvcnQgeyBiYXNlTGFuZywgZ2V0TGFuZyB9IGZyb20gJ0BzaGFyZWQvbGliL2kxOG4vaTE4bi5qcydcblxuY29uc3QgVEFCUyA9IFtcbiAgeyBpZDogJ3RvZGF5JywgbGFiZWxGYTogJ9in2YXYsdmI2LInLCBsYWJlbEVuOiAnVG9kYXknLCBpY29uOiAnbW9vbicgfSxcbiAgeyBpZDogJ3RyZW5kcycsIGxhYmVsRmE6ICfYsdmI2YbYrycsIGxhYmVsRW46ICdUcmVuZHMnLCBpY29uOiAnY2hhcnQnIH0sXG4gIHsgaWQ6ICdzZXR0aW5ncycsIGxhYmVsRmE6ICfYqtmG2LjbjNmF2KfYqicsIGxhYmVsRW46ICdTZXR0aW5ncycsIGljb246ICdnZWFyJyB9LFxuXVxuXG5leHBvcnQgZGVmYXVsdCBmdW5jdGlvbiBTbGVlcFNlY3Rpb25OYXYoeyBhY3RpdmUsIG9uU2VsZWN0IH0pIHtcbiAgY29uc3QgaXNGYSA9IGJhc2VMYW5nKGdldExhbmcoKSkgPT09ICdmYSdcblxuICByZXR1cm4gKFxuICAgIDxuYXZcbiAgICAgIGFyaWEtbGFiZWw9e2lzRmEgPyAn2KjYrti04oCM2YfYp9uMINm+2YbYrNix2Ycg2K7ZiNin2KgnIDogJ1NsZWVwIHdpbmRvdyBzZWN0aW9ucyd9XG4gICAgICBjbGFzc05hbWU9XCJtYi00IGdyaWQgZ3JpZC1jb2xzLTMgZ2FwLTEuNSByb3VuZGVkLTJ4bCBiZy1wdXJwbGUtNTAwL1swLjA4XSBwLTEuNVwiXG4gICAgPlxuICAgICAge1RBQlMubWFwKCh7IGlkLCBsYWJlbEZhLCBsYWJlbEVuLCBpY29uIH0pID0+IHtcbiAgICAgICAgY29uc3QgaXNBY3RpdmUgPSBpZCA9PT0gYWN0aXZlXG4gICAgICAgIHJldHVybiAoXG4gICAgICAgICAgPGJ1dHRvblxuICAgICAgICAgICAga2V5PXtpZH1cbiAgICAgICAgICAgIHR5cGU9XCJidXR0b25cIlxuICAgICAgICAgICAgYXJpYS1jdXJyZW50PXtpc0FjdGl2ZSA/ICdwYWdlJyA6IHVuZGVmaW5lZH1cbiAgICAgICAgICAgIGFyaWEtY29udHJvbHM9XCJzbGVlcC10YWItcGFuZWxcIlxuICAgICAgICAgICAgb25DbGljaz17KCkgPT4gb25TZWxlY3QoaWQpfVxuICAgICAgICAgICAgY2xhc3NOYW1lPXtgZmxleCBtaW4taC0xMSBjdXJzb3ItcG9pbnRlciBpdGVtcy1jZW50ZXIganVzdGlmeS1jZW50ZXIgZ2FwLTEuNSByb3VuZGVkLXhsIHB4LTIgdGV4dC14cyBmb250LWJsYWNrIHRyYW5zaXRpb24tY29sb3JzIGZvY3VzLXZpc2libGU6b3V0bGluZS0yIGZvY3VzLXZpc2libGU6b3V0bGluZS1wdXJwbGUtNTAwICR7XG4gICAgICAgICAgICAgIGlzQWN0aXZlXG4gICAgICAgICAgICAgICAgPyAnYmctcHVycGxlLTYwMCB0ZXh0LXdoaXRlIHNoYWRvdy1zbSdcbiAgICAgICAgICAgICAgICA6ICd0ZXh0LVt2YXIoLS1sYWJlbC0yKV0gaG92ZXI6YmctcHVycGxlLTUwMC8xMCdcbiAgICAgICAgICAgIH1gfVxuICAgICAgICAgID5cbiAgICAgICAgICAgIDxJY29uIG5hbWU9e2ljb259IHNpemU9ezE1fSAvPlxuICAgICAgICAgICAge2lzRmEgPyBsYWJlbEZhIDogbGFiZWxFbn1cbiAgICAgICAgICA8L2J1dHRvbj5cbiAgICAgICAgKVxuICAgICAgfSl9XG4gICAgPC9uYXY+XG4gIClcbn1cbiJdLCJmaWxlIjoiL3NyYy9kb21haW5zL2hlYWx0aC9mZWF0dXJlcy9zbGVlcC1kZXRhaWxzL1NsZWVwU2VjdGlvbk5hdi5qc3gifQ==
+
+//# vitestCache=W3siZmlsZSI6IjEiLCJpZCI6IjEiLCJ1cmwiOiIyIiwiaW1wb3J0ZWRVcmxzIjoiMyIsIm1hcHBpbmdzIjpmYWxzZX0sIkQ6L2NvZGUvbmV3LXNwb3J0IDIvZnJvbnRlbmQvc3JjL2RvbWFpbnMvaGVhbHRoL2ZlYXR1cmVzL3NsZWVwLWRldGFpbHMvU2xlZXBTZWN0aW9uTmF2LmpzeCIsIi9zcmMvZG9tYWlucy9oZWFsdGgvZmVhdHVyZXMvc2xlZXAtZGV0YWlscy9TbGVlcFNlY3Rpb25OYXYuanN4IixbXV0=

@@ -37,3 +37,5 @@ export {
 } from './features/guided-programs/index.js'
 
 
+
+export { FirstPlanButton } from './features/workout-hero/FirstPlanCard.jsx'

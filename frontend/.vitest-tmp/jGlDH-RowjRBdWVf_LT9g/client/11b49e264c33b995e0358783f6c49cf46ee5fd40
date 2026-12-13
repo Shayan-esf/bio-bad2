@@ -1,0 +1,59 @@
+__vite_ssr_exportName__("sessionNoProg", () => { try { return sessionNoProg } catch {} });
+__vite_ssr_exportName__("setSessionNoProg", () => { try { return setSessionNoProg } catch {} });
+__vite_ssr_exportName__("setEntryNoProg", () => { try { return setEntryNoProg } catch {} });
+__vite_ssr_exportName__("joinSessionNoProg", () => { try { return joinSessionNoProg } catch {} });
+// "Don't count for progression" for a whole session, from the workout header ⋮ (Discord,
+// asierlama: "exclude the current workout" on an injury day). An exercise's ⋯ menu does it for
+// one exercise by stamping that entry's `noProg`; this stamps every entry. The entries are what
+// everything downstream reads: the saved workout keeps each entry's flag and gets the whole-workout
+// `excludeFromProgression` when every entry carries it (finish-workout.js), and the history and the
+// next prescription read past them (history.js entryExcluded). So a session kept out as a whole
+// saves exactly like one whose exercises were each kept out by hand.
+//
+// `active.noProg` records that the choice was made for the session as a whole, which the entries
+// cannot tell on their own: a one-exercise session with that exercise kept out by hand looks the
+// same. It is what the header shows as on, and what an exercise or a routine added afterwards
+// joins, so the session stays out as a whole. It lives on the running session only; the saved
+// workout is built from the entries (buildCompletedWorkout lists its fields) and never carries it.
+const list = (v) => Array.isArray(v) ? v : [];
+const sessionNoProg = (active) => active?.noProg === true;
+/**
+* Keeps the whole session out of progression, or puts it back. Off counts every entry again
+* except the ones a deload or rehab routine keeps out (`routineOwns(entry)`): that is the
+* routine's setting, which its entries show with no switch of their own, the same rule as the
+* exercise menu. Mutates `active`, for use inside a store update.
+*/
+function setSessionNoProg(active, on, routineOwns = () => false) {
+	if (!active) return;
+	if (on) {
+		active.noProg = true;
+		for (const entry of list(active.entries)) if (entry) entry.noProg = true;
+		return;
+	};
+	delete active.noProg;
+	for (const entry of list(active.entries)) if (entry && !routineOwns(entry)) delete entry.noProg;
+};
+/**
+* One exercise kept out or counted again from its own menu or its marker's Undo. Counting one
+* again means the session is no longer out as a whole, so the header stops saying it is and an
+* exercise added later counts too.
+*/
+function setEntryNoProg(active, index, on) {
+	const entry = list(active?.entries)[index];
+	if (!entry) return;
+	if (on) {
+		entry.noProg = true;
+		return;
+	};
+	delete entry.noProg;
+	delete active.noProg;
+};
+/** An entry joining the session (added, or brought in with a routine): out too while the whole session is. */
+const joinSessionNoProg = (active, entry) => sessionNoProg(active) ? {
+	...entry,
+	noProg: true
+} : entry;
+//# sourceMappingSource=vite-generated
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJtYXBwaW5ncyI6IkFBQUEsQ0FBQTs7Ozs7Ozs7Ozs7Ozs7Ozs7QUFjQSxNQUFNLFFBQU8sTUFBTSxNQUFNLFFBQVEsQ0FBQyxJQUFJLElBQUksQ0FBQztBQUVwQyxNQUFNLGlCQUFnQixXQUFVLFFBQVEsV0FBVzs7Ozs7OztBQVFuRCxTQUFTLGlCQUFpQixRQUFRLElBQUksb0JBQW9CLE9BQU87Q0FDdEUsSUFBSSxDQUFDLFFBQVE7Q0FDYixJQUFJLElBQUk7RUFDTixPQUFPLFNBQVM7RUFDaEIsS0FBSyxNQUFNLFNBQVMsS0FBSyxPQUFPLE9BQU8sR0FBRyxJQUFJLE9BQU8sTUFBTSxTQUFTO0VBQ3BFO0NBQ0Y7Q0FDQSxPQUFPLE9BQU87Q0FDZCxLQUFLLE1BQU0sU0FBUyxLQUFLLE9BQU8sT0FBTyxHQUFHLElBQUksU0FBUyxDQUFDLFlBQVksS0FBSyxHQUFHLE9BQU8sTUFBTTtBQUMzRjs7Ozs7O0FBT08sU0FBUyxlQUFlLFFBQVEsT0FBTyxJQUFJO0NBQ2hELE1BQU0sUUFBUSxLQUFLLFFBQVEsT0FBTyxDQUFDLENBQUM7Q0FDcEMsSUFBSSxDQUFDLE9BQU87Q0FDWixJQUFJLElBQUk7RUFDTixNQUFNLFNBQVM7RUFDZjtDQUNGO0NBQ0EsT0FBTyxNQUFNO0NBQ2IsT0FBTyxPQUFPO0FBQ2hCOztBQUdPLE1BQU0scUJBQXFCLFFBQVEsVUFBVyxjQUFjLE1BQU0sSUFBSTtDQUFFLEdBQUc7Q0FBTyxRQUFRO0FBQUssSUFBSSIsIm5hbWVzIjpbXSwiaWdub3JlTGlzdCI6W10sInNvdXJjZXMiOlsic2Vzc2lvbi1ub3Byb2cuanMiXSwic291cmNlc0NvbnRlbnQiOlsiLy8gXCJEb24ndCBjb3VudCBmb3IgcHJvZ3Jlc3Npb25cIiBmb3IgYSB3aG9sZSBzZXNzaW9uLCBmcm9tIHRoZSB3b3Jrb3V0IGhlYWRlciDii64gKERpc2NvcmQsXHJcbi8vIGFzaWVybGFtYTogXCJleGNsdWRlIHRoZSBjdXJyZW50IHdvcmtvdXRcIiBvbiBhbiBpbmp1cnkgZGF5KS4gQW4gZXhlcmNpc2UncyDii68gbWVudSBkb2VzIGl0IGZvclxyXG4vLyBvbmUgZXhlcmNpc2UgYnkgc3RhbXBpbmcgdGhhdCBlbnRyeSdzIGBub1Byb2dgOyB0aGlzIHN0YW1wcyBldmVyeSBlbnRyeS4gVGhlIGVudHJpZXMgYXJlIHdoYXRcclxuLy8gZXZlcnl0aGluZyBkb3duc3RyZWFtIHJlYWRzOiB0aGUgc2F2ZWQgd29ya291dCBrZWVwcyBlYWNoIGVudHJ5J3MgZmxhZyBhbmQgZ2V0cyB0aGUgd2hvbGUtd29ya291dFxyXG4vLyBgZXhjbHVkZUZyb21Qcm9ncmVzc2lvbmAgd2hlbiBldmVyeSBlbnRyeSBjYXJyaWVzIGl0IChmaW5pc2gtd29ya291dC5qcyksIGFuZCB0aGUgaGlzdG9yeSBhbmQgdGhlXHJcbi8vIG5leHQgcHJlc2NyaXB0aW9uIHJlYWQgcGFzdCB0aGVtIChoaXN0b3J5LmpzIGVudHJ5RXhjbHVkZWQpLiBTbyBhIHNlc3Npb24ga2VwdCBvdXQgYXMgYSB3aG9sZVxyXG4vLyBzYXZlcyBleGFjdGx5IGxpa2Ugb25lIHdob3NlIGV4ZXJjaXNlcyB3ZXJlIGVhY2gga2VwdCBvdXQgYnkgaGFuZC5cclxuLy9cclxuLy8gYGFjdGl2ZS5ub1Byb2dgIHJlY29yZHMgdGhhdCB0aGUgY2hvaWNlIHdhcyBtYWRlIGZvciB0aGUgc2Vzc2lvbiBhcyBhIHdob2xlLCB3aGljaCB0aGUgZW50cmllc1xyXG4vLyBjYW5ub3QgdGVsbCBvbiB0aGVpciBvd246IGEgb25lLWV4ZXJjaXNlIHNlc3Npb24gd2l0aCB0aGF0IGV4ZXJjaXNlIGtlcHQgb3V0IGJ5IGhhbmQgbG9va3MgdGhlXHJcbi8vIHNhbWUuIEl0IGlzIHdoYXQgdGhlIGhlYWRlciBzaG93cyBhcyBvbiwgYW5kIHdoYXQgYW4gZXhlcmNpc2Ugb3IgYSByb3V0aW5lIGFkZGVkIGFmdGVyd2FyZHNcclxuLy8gam9pbnMsIHNvIHRoZSBzZXNzaW9uIHN0YXlzIG91dCBhcyBhIHdob2xlLiBJdCBsaXZlcyBvbiB0aGUgcnVubmluZyBzZXNzaW9uIG9ubHk7IHRoZSBzYXZlZFxyXG4vLyB3b3Jrb3V0IGlzIGJ1aWx0IGZyb20gdGhlIGVudHJpZXMgKGJ1aWxkQ29tcGxldGVkV29ya291dCBsaXN0cyBpdHMgZmllbGRzKSBhbmQgbmV2ZXIgY2FycmllcyBpdC5cclxuXHJcbmNvbnN0IGxpc3QgPSB2ID0+IChBcnJheS5pc0FycmF5KHYpID8gdiA6IFtdKVxyXG5cclxuZXhwb3J0IGNvbnN0IHNlc3Npb25Ob1Byb2cgPSBhY3RpdmUgPT4gYWN0aXZlPy5ub1Byb2cgPT09IHRydWVcclxuXHJcbi8qKlxyXG4gKiBLZWVwcyB0aGUgd2hvbGUgc2Vzc2lvbiBvdXQgb2YgcHJvZ3Jlc3Npb24sIG9yIHB1dHMgaXQgYmFjay4gT2ZmIGNvdW50cyBldmVyeSBlbnRyeSBhZ2FpblxyXG4gKiBleGNlcHQgdGhlIG9uZXMgYSBkZWxvYWQgb3IgcmVoYWIgcm91dGluZSBrZWVwcyBvdXQgKGByb3V0aW5lT3ducyhlbnRyeSlgKTogdGhhdCBpcyB0aGVcclxuICogcm91dGluZSdzIHNldHRpbmcsIHdoaWNoIGl0cyBlbnRyaWVzIHNob3cgd2l0aCBubyBzd2l0Y2ggb2YgdGhlaXIgb3duLCB0aGUgc2FtZSBydWxlIGFzIHRoZVxyXG4gKiBleGVyY2lzZSBtZW51LiBNdXRhdGVzIGBhY3RpdmVgLCBmb3IgdXNlIGluc2lkZSBhIHN0b3JlIHVwZGF0ZS5cclxuICovXHJcbmV4cG9ydCBmdW5jdGlvbiBzZXRTZXNzaW9uTm9Qcm9nKGFjdGl2ZSwgb24sIHJvdXRpbmVPd25zID0gKCkgPT4gZmFsc2UpIHtcclxuICBpZiAoIWFjdGl2ZSkgcmV0dXJuXHJcbiAgaWYgKG9uKSB7XHJcbiAgICBhY3RpdmUubm9Qcm9nID0gdHJ1ZVxyXG4gICAgZm9yIChjb25zdCBlbnRyeSBvZiBsaXN0KGFjdGl2ZS5lbnRyaWVzKSkgaWYgKGVudHJ5KSBlbnRyeS5ub1Byb2cgPSB0cnVlXHJcbiAgICByZXR1cm5cclxuICB9XHJcbiAgZGVsZXRlIGFjdGl2ZS5ub1Byb2dcclxuICBmb3IgKGNvbnN0IGVudHJ5IG9mIGxpc3QoYWN0aXZlLmVudHJpZXMpKSBpZiAoZW50cnkgJiYgIXJvdXRpbmVPd25zKGVudHJ5KSkgZGVsZXRlIGVudHJ5Lm5vUHJvZ1xyXG59XHJcblxyXG4vKipcclxuICogT25lIGV4ZXJjaXNlIGtlcHQgb3V0IG9yIGNvdW50ZWQgYWdhaW4gZnJvbSBpdHMgb3duIG1lbnUgb3IgaXRzIG1hcmtlcidzIFVuZG8uIENvdW50aW5nIG9uZVxyXG4gKiBhZ2FpbiBtZWFucyB0aGUgc2Vzc2lvbiBpcyBubyBsb25nZXIgb3V0IGFzIGEgd2hvbGUsIHNvIHRoZSBoZWFkZXIgc3RvcHMgc2F5aW5nIGl0IGlzIGFuZCBhblxyXG4gKiBleGVyY2lzZSBhZGRlZCBsYXRlciBjb3VudHMgdG9vLlxyXG4gKi9cclxuZXhwb3J0IGZ1bmN0aW9uIHNldEVudHJ5Tm9Qcm9nKGFjdGl2ZSwgaW5kZXgsIG9uKSB7XHJcbiAgY29uc3QgZW50cnkgPSBsaXN0KGFjdGl2ZT8uZW50cmllcylbaW5kZXhdXHJcbiAgaWYgKCFlbnRyeSkgcmV0dXJuXHJcbiAgaWYgKG9uKSB7XHJcbiAgICBlbnRyeS5ub1Byb2cgPSB0cnVlXHJcbiAgICByZXR1cm5cclxuICB9XHJcbiAgZGVsZXRlIGVudHJ5Lm5vUHJvZ1xyXG4gIGRlbGV0ZSBhY3RpdmUubm9Qcm9nXHJcbn1cclxuXHJcbi8qKiBBbiBlbnRyeSBqb2luaW5nIHRoZSBzZXNzaW9uIChhZGRlZCwgb3IgYnJvdWdodCBpbiB3aXRoIGEgcm91dGluZSk6IG91dCB0b28gd2hpbGUgdGhlIHdob2xlIHNlc3Npb24gaXMuICovXHJcbmV4cG9ydCBjb25zdCBqb2luU2Vzc2lvbk5vUHJvZyA9IChhY3RpdmUsIGVudHJ5KSA9PiAoc2Vzc2lvbk5vUHJvZyhhY3RpdmUpID8geyAuLi5lbnRyeSwgbm9Qcm9nOiB0cnVlIH0gOiBlbnRyeSlcclxuIl0sImZpbGUiOiIvc3JjL2RvbWFpbnMvd29ya291dC9saWIvc2Vzc2lvbi1ub3Byb2cuanMifQ==
+
+//# vitestCache=W3siZmlsZSI6IjEiLCJpZCI6IjEiLCJ1cmwiOiIyIiwiaW1wb3J0ZWRVcmxzIjoiMyIsIm1hcHBpbmdzIjpmYWxzZX0sIkQ6L2NvZGUvbmV3LXNwb3J0IDIvZnJvbnRlbmQvc3JjL2RvbWFpbnMvd29ya291dC9saWIvc2Vzc2lvbi1ub3Byb2cuanMiLCIvc3JjL2RvbWFpbnMvd29ya291dC9saWIvc2Vzc2lvbi1ub3Byb2cuanMiLFtdXQ==

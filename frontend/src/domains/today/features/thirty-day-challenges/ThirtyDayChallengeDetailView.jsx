@@ -134,6 +134,23 @@ export default function ThirtyDayChallengeDetailView({
       : null
   ), [challenge?.coachId, challenge?.coachName, challenge?.coachPhoto, challenge?.categoryLabel, isPaidPackage])
 
+  const handleAbandonWorkout = () => {
+    if (run?.runId) {
+      update(s => {
+        s.challengeRuns = (s.challengeRuns || []).filter(item => item.runId !== run.runId)
+        if (s.trackedProgram?.type === 'challenge') {
+          s.trackedProgram = null
+        }
+        if (s.active?.challenge?.runId === run.runId) {
+          s.active = null
+        }
+      }, 'now')
+      toast('انصراف از تمرین ثبت شد')
+    }
+    setSettingsOpen(false)
+    close?.()
+  }
+
   // Start workout routine
   const handleStartWorkout = () => {
     if (!isPremium) {
@@ -260,7 +277,10 @@ export default function ThirtyDayChallengeDetailView({
       {/* Settings Bottom Sheet Modal */}
       <AnimatePresence>
         {settingsOpen && (
-          <ChallengeWorkoutSettingsSheet close={() => setSettingsOpen(false)} />
+          <ChallengeWorkoutSettingsSheet
+            close={() => setSettingsOpen(false)}
+            onAbandon={handleAbandonWorkout}
+          />
         )}
       </AnimatePresence>
     </motion.div>

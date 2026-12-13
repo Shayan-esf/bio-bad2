@@ -1,0 +1,80 @@
+__vite_ssr_exportName__("AnalyzingStage", () => { try { return AnalyzingStage } catch {} });
+const __vite_ssr_import_0__ = await __vite_ssr_import__("/node_modules/framer-motion/dist/es/index.mjs", {"importedNames":["motion"]});
+const __vite_ssr_import_1__ = await __vite_ssr_import__("/src/shared/ui/Icon.jsx", {"importedNames":["default"]});
+const __vite_ssr_import_2__ = await __vite_ssr_import__("/node_modules/react/jsx-dev-runtime.js", {"importedNames":["jsxDEV"]});
+
+
+var _jsxFileName = "D:/code/new-sport 2/frontend/src/domains/nutrition/flows/food-scan/analyzing-stage.jsx";
+
+function AnalyzingStage({ capturedImage }) {
+	return /* @__PURE__ */ (0,__vite_ssr_import_2__.jsxDEV)("div", {
+		className: "py-12 flex flex-col items-center text-center",
+		children: [/* @__PURE__ */ (0,__vite_ssr_import_2__.jsxDEV)("div", {
+			className: "relative w-24 h-24 mb-5 flex items-center justify-center",
+			children: [/* @__PURE__ */ (0,__vite_ssr_import_2__.jsxDEV)(__vite_ssr_import_0__.motion.div, {
+				className: "absolute inset-0 rounded-3xl border-2 border-emerald-500",
+				animate: {
+					scale: [
+						1,
+						1.15,
+						1
+					],
+					opacity: [
+						.7,
+						0,
+						.7
+					]
+				},
+				transition: {
+					duration: 1.4,
+					repeat: Infinity
+				}
+			}, void 0, false, {
+				fileName: _jsxFileName,
+				lineNumber: 9,
+				columnNumber: 9
+			}, this), capturedImage ? /* @__PURE__ */ (0,__vite_ssr_import_2__.jsxDEV)("img", {
+				src: capturedImage,
+				alt: "بشقاب در حال بررسی",
+				className: "w-20 h-20 rounded-2xl object-cover shadow-md border border-emerald-500/30"
+			}, void 0, false, {
+				fileName: _jsxFileName,
+				lineNumber: 15,
+				columnNumber: 11
+			}, this) : /* @__PURE__ */ (0,__vite_ssr_import_2__.jsxDEV)("div", {
+				className: "w-16 h-16 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center",
+				children: /* @__PURE__ */ (0,__vite_ssr_import_2__.jsxDEV)((0,__vite_ssr_import_1__.default), {
+					name: "utensils",
+					size: 28
+				}, void 0, false, {
+					fileName: _jsxFileName,
+					lineNumber: 22,
+					columnNumber: 13
+				}, this)
+			}, void 0, false, {
+				fileName: _jsxFileName,
+				lineNumber: 21,
+				columnNumber: 11
+			}, this)]
+		}, void 0, true, {
+			fileName: _jsxFileName,
+			lineNumber: 8,
+			columnNumber: 7
+		}, this), /* @__PURE__ */ (0,__vite_ssr_import_2__.jsxDEV)("p", {
+			className: "text-xs text-[var(--label-2)] font-bold",
+			children: "خواندن پالت رنگی بشقاب روی پردازندهٔ گوشی"
+		}, void 0, false, {
+			fileName: _jsxFileName,
+			lineNumber: 27,
+			columnNumber: 7
+		}, this)]
+	}, void 0, true, {
+		fileName: _jsxFileName,
+		lineNumber: 7,
+		columnNumber: 5
+	}, this);
+}
+//# sourceMappingSource=vite-generated
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJtYXBwaW5ncyI6IkFBQUEsQ0FBQTtBQUFBO0FBRUE7Ozs7OztBQUVPLFNBQVMsZUFBZSxFQUFFLGlCQUFpQjtDQUNoRCxPQUNFLGlEQUFDLE9BQUQ7RUFBSyxXQUFVO1lBQWYsQ0FDRSxpREFBQyxPQUFEO0dBQUssV0FBVTthQUFmLENBQ0UsaURBQUMsNkJBQU8sS0FBUjtJQUNFLFdBQVU7SUFDVixTQUFTO0tBQUUsT0FBTztNQUFDO01BQUc7TUFBTTtLQUFDO0tBQUcsU0FBUztNQUFDO01BQUs7TUFBRztLQUFHO0lBQUU7SUFDdkQsWUFBWTtLQUFFLFVBQVU7S0FBSyxRQUFRO0lBQVM7R0FDL0M7Ozs7YUFDQSxnQkFDQyxpREFBQyxPQUFEO0lBQ0UsS0FBSztJQUNMLEtBQUk7SUFDSixXQUFVO0dBQ1g7Ozs7Y0FFRCxpREFBQyxPQUFEO0lBQUssV0FBVTtjQUNiLG9EQUFDLGdDQUFEO0tBQU0sTUFBSztLQUFXLE1BQU07SUFBSzs7Ozs7R0FDOUI7Ozs7V0FFSjs7Ozs7WUFFTCxpREFBQyxLQUFEO0dBQUcsV0FBVTthQUEwQztFQUVwRDs7OztVQUNBOzs7Ozs7QUFFVCIsIm5hbWVzIjpbXSwiaWdub3JlTGlzdCI6W10sInNvdXJjZXMiOlsiYW5hbHl6aW5nLXN0YWdlLmpzeCJdLCJzb3VyY2VzQ29udGVudCI6WyJpbXBvcnQgeyBtb3Rpb24gfSBmcm9tICdmcmFtZXItbW90aW9uJ1xuXG5pbXBvcnQgSWNvbiBmcm9tICdAc2hhcmVkL3VpL0ljb24uanN4J1xuXG5leHBvcnQgZnVuY3Rpb24gQW5hbHl6aW5nU3RhZ2UoeyBjYXB0dXJlZEltYWdlIH0pIHtcbiAgcmV0dXJuIChcbiAgICA8ZGl2IGNsYXNzTmFtZT1cInB5LTEyIGZsZXggZmxleC1jb2wgaXRlbXMtY2VudGVyIHRleHQtY2VudGVyXCI+XG4gICAgICA8ZGl2IGNsYXNzTmFtZT1cInJlbGF0aXZlIHctMjQgaC0yNCBtYi01IGZsZXggaXRlbXMtY2VudGVyIGp1c3RpZnktY2VudGVyXCI+XG4gICAgICAgIDxtb3Rpb24uZGl2XG4gICAgICAgICAgY2xhc3NOYW1lPVwiYWJzb2x1dGUgaW5zZXQtMCByb3VuZGVkLTN4bCBib3JkZXItMiBib3JkZXItZW1lcmFsZC01MDBcIlxuICAgICAgICAgIGFuaW1hdGU9e3sgc2NhbGU6IFsxLCAxLjE1LCAxXSwgb3BhY2l0eTogWzAuNywgMCwgMC43XSB9fVxuICAgICAgICAgIHRyYW5zaXRpb249e3sgZHVyYXRpb246IDEuNCwgcmVwZWF0OiBJbmZpbml0eSB9fVxuICAgICAgICAvPlxuICAgICAgICB7Y2FwdHVyZWRJbWFnZSA/IChcbiAgICAgICAgICA8aW1nXG4gICAgICAgICAgICBzcmM9e2NhcHR1cmVkSW1hZ2V9XG4gICAgICAgICAgICBhbHQ9XCLYqNi02YLYp9ioINiv2LEg2K3Yp9mEINio2LHYsdiz24xcIlxuICAgICAgICAgICAgY2xhc3NOYW1lPVwidy0yMCBoLTIwIHJvdW5kZWQtMnhsIG9iamVjdC1jb3ZlciBzaGFkb3ctbWQgYm9yZGVyIGJvcmRlci1lbWVyYWxkLTUwMC8zMFwiXG4gICAgICAgICAgLz5cbiAgICAgICAgKSA6IChcbiAgICAgICAgICA8ZGl2IGNsYXNzTmFtZT1cInctMTYgaC0xNiByb3VuZGVkLWZ1bGwgYmctZW1lcmFsZC01MDAvMTUgdGV4dC1lbWVyYWxkLTYwMCBkYXJrOnRleHQtZW1lcmFsZC00MDAgZmxleCBpdGVtcy1jZW50ZXIganVzdGlmeS1jZW50ZXJcIj5cbiAgICAgICAgICAgIDxJY29uIG5hbWU9XCJ1dGVuc2lsc1wiIHNpemU9ezI4fSAvPlxuICAgICAgICAgIDwvZGl2PlxuICAgICAgICApfVxuICAgICAgPC9kaXY+XG5cbiAgICAgIDxwIGNsYXNzTmFtZT1cInRleHQteHMgdGV4dC1bdmFyKC0tbGFiZWwtMildIGZvbnQtYm9sZFwiPlxuICAgICAgICDYrtmI2KfZhtiv2YYg2b7Yp9mE2Kog2LHZhtqv24wg2KjYtNmC2KfYqCDYsdmI24wg2b7Ysdiv2KfYstmG2K/Zh9mUINqv2YjYtNuMXG4gICAgICA8L3A+XG4gICAgPC9kaXY+XG4gIClcbn1cbiJdLCJmaWxlIjoiL3NyYy9kb21haW5zL251dHJpdGlvbi9mbG93cy9mb29kLXNjYW4vYW5hbHl6aW5nLXN0YWdlLmpzeCJ9
+
+//# vitestCache=W3siZmlsZSI6IjEiLCJpZCI6IjEiLCJ1cmwiOiIyIiwiaW1wb3J0ZWRVcmxzIjoiMyIsIm1hcHBpbmdzIjpmYWxzZX0sIkQ6L2NvZGUvbmV3LXNwb3J0IDIvZnJvbnRlbmQvc3JjL2RvbWFpbnMvbnV0cml0aW9uL2Zsb3dzL2Zvb2Qtc2Nhbi9hbmFseXppbmctc3RhZ2UuanN4IiwiL3NyYy9kb21haW5zL251dHJpdGlvbi9mbG93cy9mb29kLXNjYW4vYW5hbHl6aW5nLXN0YWdlLmpzeCIsW11d

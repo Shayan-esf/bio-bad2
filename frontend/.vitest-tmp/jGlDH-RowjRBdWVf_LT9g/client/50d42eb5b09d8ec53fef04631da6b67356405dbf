@@ -1,0 +1,26 @@
+__vite_ssr_exportName__("default", () => { try { return MedicalSupplementsHeader } catch {} });
+const __vite_ssr_import_0__ = await __vite_ssr_import__("/src/domains/nutrition/index.js", {"importedNames":["DailyIntakeCardHeader"]});
+const __vite_ssr_import_1__ = await __vite_ssr_import__("/node_modules/react/jsx-dev-runtime.js", {"importedNames":["jsxDEV"]});
+
+var _jsxFileName = "D:/code/new-sport 2/frontend/src/domains/today/features/nutrition/components/MedicalSupplementsHeader.jsx";
+
+function MedicalSupplementsHeader({ isFa, total, takenCount, children }) {
+	return /* @__PURE__ */ (0,__vite_ssr_import_1__.jsxDEV)((0,__vite_ssr_import_0__.DailyIntakeCardHeader), {
+		id: "daily-supplement-title",
+		title: isFa ? "مکمل‌های روزانه" : "Daily supplements",
+		subtitle: isFa ? "ثبت و پیگیری مصرف امروز" : "Track today’s supplement intake",
+		icon: "pill",
+		isFa,
+		done: takenCount,
+		total,
+		children
+	}, void 0, false, {
+		fileName: _jsxFileName,
+		lineNumber: 10,
+		columnNumber: 5
+	}, this);
+}
+//# sourceMappingSource=vite-generated
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJtYXBwaW5ncyI6IkFBQUEsQ0FBQTtBQUFBOzs7OztBQUVlLFNBQVMseUJBQXlCLEVBQy9DLE1BQ0EsT0FDQSxZQUNBLFlBQ0M7Q0FDRCxPQUNFLG9EQUFDLDhDQUFEO0VBQXVCLElBQUc7RUFBeUIsT0FBTyxPQUFPLG9CQUFvQjtFQUNuRixVQUFVLE9BQU8sNEJBQTRCO0VBQzdDLE1BQUs7RUFBYTtFQUFNLE1BQU07RUFBbUI7RUFDaEQ7Q0FDb0I7Ozs7O0FBRTNCIiwibmFtZXMiOltdLCJpZ25vcmVMaXN0IjpbXSwic291cmNlcyI6WyJNZWRpY2FsU3VwcGxlbWVudHNIZWFkZXIuanN4Il0sInNvdXJjZXNDb250ZW50IjpbImltcG9ydCB7IERhaWx5SW50YWtlQ2FyZEhlYWRlciB9IGZyb20gJ0Bkb21haW5zL251dHJpdGlvbi9pbmRleC5qcydcblxuZXhwb3J0IGRlZmF1bHQgZnVuY3Rpb24gTWVkaWNhbFN1cHBsZW1lbnRzSGVhZGVyKHtcbiAgaXNGYSxcbiAgdG90YWwsXG4gIHRha2VuQ291bnQsXG4gIGNoaWxkcmVuLFxufSkge1xuICByZXR1cm4gKFxuICAgIDxEYWlseUludGFrZUNhcmRIZWFkZXIgaWQ9XCJkYWlseS1zdXBwbGVtZW50LXRpdGxlXCIgdGl0bGU9e2lzRmEgPyAn2YXaqdmF2YTigIzZh9in24wg2LHZiNiy2KfZhtmHJyA6ICdEYWlseSBzdXBwbGVtZW50cyd9XG4gICAgICBzdWJ0aXRsZT17aXNGYSA/ICfYq9io2Kog2Ygg2b7bjNqv24zYsduMINmF2LXYsdmBINin2YXYsdmI2LInIDogJ1RyYWNrIHRvZGF54oCZcyBzdXBwbGVtZW50IGludGFrZSd9XG4gICAgICBpY29uPVwicGlsbFwiIGlzRmE9e2lzRmF9IGRvbmU9e3Rha2VuQ291bnR9IHRvdGFsPXt0b3RhbH0+XG4gICAgICB7Y2hpbGRyZW59XG4gICAgPC9EYWlseUludGFrZUNhcmRIZWFkZXI+XG4gIClcbn1cbiJdLCJmaWxlIjoiL3NyYy9kb21haW5zL3RvZGF5L2ZlYXR1cmVzL251dHJpdGlvbi9jb21wb25lbnRzL01lZGljYWxTdXBwbGVtZW50c0hlYWRlci5qc3gifQ==
+
+//# vitestCache=W3siZmlsZSI6IjEiLCJpZCI6IjEiLCJ1cmwiOiIyIiwiaW1wb3J0ZWRVcmxzIjoiMyIsIm1hcHBpbmdzIjpmYWxzZX0sIkQ6L2NvZGUvbmV3LXNwb3J0IDIvZnJvbnRlbmQvc3JjL2RvbWFpbnMvdG9kYXkvZmVhdHVyZXMvbnV0cml0aW9uL2NvbXBvbmVudHMvTWVkaWNhbFN1cHBsZW1lbnRzSGVhZGVyLmpzeCIsIi9zcmMvZG9tYWlucy90b2RheS9mZWF0dXJlcy9udXRyaXRpb24vY29tcG9uZW50cy9NZWRpY2FsU3VwcGxlbWVudHNIZWFkZXIuanN4IixbXV0=

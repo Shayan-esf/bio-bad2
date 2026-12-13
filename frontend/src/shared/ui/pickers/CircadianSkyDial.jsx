@@ -219,20 +219,6 @@ export default function CircadianSkyDial({
             </div>
           </div>
 
-          {/* Hidden full-card native time picker trigger */}
-          <input
-            type="time"
-            value={sleepTime || '23:00'}
-            onChange={e => {
-              if (e.target.value) {
-                vibrate(8)
-                onSleepChange?.(e.target.value)
-              }
-            }}
-            onClick={e => e.stopPropagation()}
-            title="انتخاب دقیق زمان خواب"
-            className="absolute bottom-2 left-2 w-6 h-6 opacity-40 hover:opacity-100 cursor-pointer bg-transparent border-0 text-[10px] p-0"
-          />
         </div>
 
         {/* Wake Time Card (Left in RTL / Morning) */}
@@ -270,22 +256,12 @@ export default function CircadianSkyDial({
             </div>
           </div>
 
-          {/* Hidden full-card native time picker trigger */}
-          <input
-            type="time"
-            value={wakeTime || '07:00'}
-            onChange={e => {
-              if (e.target.value) {
-                vibrate(8)
-                onWakeChange?.(e.target.value)
-              }
-            }}
-            onClick={e => e.stopPropagation()}
-            title="انتخاب دقیق زمان بیداری"
-            className="absolute bottom-2 left-2 w-6 h-6 opacity-40 hover:opacity-100 cursor-pointer bg-transparent border-0 text-[10px] p-0"
-          />
         </div>
       </div>
+
+      <p className="text-center text-[12px] font-medium leading-5 text-[var(--label-2)]" aria-live="polite">
+        {activeHandle === 'sleep' ? 'برای تنظیم ساعت خواب، آیکون ماه را روی دایره حرکت دهید.' : 'برای تنظیم ساعت بیداری، آیکون خورشید را روی دایره حرکت دهید.'}
+      </p>
 
       {/* 2. Main 24-Hour Circular Dial Card */}
       <div className="p-4 rounded-3xl bg-[var(--surface-2)] border border-black/5 dark:border-white/10 space-y-3.5 shadow-sm text-center relative overflow-hidden">
@@ -296,7 +272,7 @@ export default function CircadianSkyDial({
           onPointerMove={handleDialPointerMove}
           onPointerUp={handleDialPointerUp}
           onPointerCancel={handleDialPointerUp}
-          className="w-60 h-60 sm:w-64 sm:h-64 mx-auto relative flex items-center justify-center touch-none cursor-pointer"
+          className="w-60 h-60 sm:w-64 sm:h-64 mx-auto my-5 relative flex items-center justify-center touch-none cursor-pointer"
         >
           {/* Background and Arc SVG */}
           <svg className="w-full h-full absolute inset-0 pointer-events-none" viewBox="0 0 240 240">
@@ -370,24 +346,6 @@ export default function CircadianSkyDial({
               )
             })}
 
-            {/* 4 Cardinal Hour Labels */}
-            {/* 00:00 Midnight (Top) */}
-            <text x="120" y="24" textAnchor="middle" className="text-[10px] font-black fill-[var(--label-3)] font-mono">
-              ۰۰:۰۰
-            </text>
-            {/* 06:00 Dawn (Right) */}
-            <text x="224" y="123" textAnchor="middle" className="text-[10px] font-black fill-[var(--label-3)] font-mono">
-              ۰۶:۰۰
-            </text>
-            {/* 12:00 Noon (Bottom) */}
-            <text x="120" y="228" textAnchor="middle" className="text-[10px] font-black fill-[var(--label-3)] font-mono">
-              ۱۲:۰۰
-            </text>
-            {/* 18:00 Sunset (Left) */}
-            <text x="16" y="123" textAnchor="middle" className="text-[10px] font-black fill-[var(--label-3)] font-mono">
-              ۱۸:۰۰
-            </text>
-
             {/* Glowing Active Sleep Arc */}
             <path
               d={sleepArcD}
@@ -457,6 +415,11 @@ export default function CircadianSkyDial({
               </g>
             </g>
           </svg>
+
+          <span aria-hidden="true" className="absolute -top-5 left-1/2 -translate-x-1/2 text-[10px] font-bold text-[var(--label-2)]" dir="ltr">۰۰:۰۰</span>
+          <span aria-hidden="true" className="absolute -right-7 top-1/2 -translate-y-1/2 text-[10px] font-bold text-[var(--label-2)]" dir="ltr">۰۶:۰۰</span>
+          <span aria-hidden="true" className="absolute -bottom-5 left-1/2 -translate-x-1/2 text-[10px] font-bold text-[var(--label-2)]" dir="ltr">۱۲:۰۰</span>
+          <span aria-hidden="true" className="absolute -left-7 top-1/2 -translate-y-1/2 text-[10px] font-bold text-[var(--label-2)]" dir="ltr">۱۸:۰۰</span>
 
           {/* Centered Dashboard Hub (Guaranteed Absolute Center) */}
           <div className="relative z-10 w-32 h-32 rounded-full bg-[var(--surface-card)] border border-black/5 dark:border-white/10 shadow-md flex flex-col items-center justify-center p-2 pointer-events-none select-none">

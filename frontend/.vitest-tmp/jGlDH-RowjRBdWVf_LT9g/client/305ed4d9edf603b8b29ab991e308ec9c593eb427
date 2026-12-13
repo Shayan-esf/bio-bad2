@@ -1,0 +1,61 @@
+__vite_ssr_exportName__("useWorkoutDetailNote", () => { try { return useWorkoutDetailNote } catch {} });
+const __vite_ssr_import_0__ = await __vite_ssr_import__("/node_modules/react/index.js", {"importedNames":["useEffect","useRef","useState"]});
+const __vite_ssr_import_1__ = await __vite_ssr_import__("/src/domains/workout/lib/history/history.js", {"importedNames":["NOTE_MAX"]});
+const __vite_ssr_import_2__ = await __vite_ssr_import__("/src/domains/workout/lib/workout-date.js", {"importedNames":["sameWorkout"]});
+const __vite_ssr_import_3__ = await __vite_ssr_import__("/src/domains/sync/lib/sync-merge.js", {"importedNames":["stampWorkout"]});
+const __vite_ssr_import_4__ = await __vite_ssr_import__("/src/shared/hooks/use-sheet-keyboard.js", {"importedNames":["useSheetKeyboard"]});
+
+
+
+
+
+function useWorkoutDetailNote({ w, update }) {
+	const noteRef = (0,__vite_ssr_import_0__.useRef)(null);
+	const onNoteFocus = (0,__vite_ssr_import_4__.useSheetKeyboard)(noteRef);
+	// The session note is editable here rather than only at the finish sheet: what you want to
+	// record about a session is often clearer once you have looked at what you actually did.
+	const [note, setNote] = (0,__vite_ssr_import_0__.useState)(w.note || "");
+	// A note written here is an edit of the saved workout, stamped for the sync to keep it over an
+	// older copy of the same workout (stampWorkout) — and only when it changed, since a stamp
+	// outranks what another device wrote since.
+	const saveNote = () => update((s) => {
+		const rec = s.workouts.find((x) => (0,__vite_ssr_import_2__.sameWorkout)(x, w));
+		if (!rec) return;
+		const text = note.trim().slice(0, (0,__vite_ssr_import_1__.NOTE_MAX));
+		if (text === (rec.note || "")) return;
+		if (text) rec.note = text;
+		else delete rec.note;
+		(0,__vite_ssr_import_3__.stampWorkout)(rec);
+	});
+	// onBlur alone loses the note: Escape, the Android back gesture and swipe-to-dismiss all
+	// close the sheet without ever moving focus out of the textarea. Flush on unmount too. The
+	// ref is what makes that work — a cleanup closes over the note from its own render, which
+	// is the empty string this started with.
+	const latest = (0,__vite_ssr_import_0__.useRef)(note);
+	latest.current = note;
+	const initial = (0,__vite_ssr_import_0__.useRef)(w.note || "");
+	(0,__vite_ssr_import_0__.useEffect)(() => () => {
+		const text = latest.current.trim().slice(0, (0,__vite_ssr_import_1__.NOTE_MAX));
+		if (text === initial.current) return;
+		update((s) => {
+			const rec = s.workouts.find((x) => (0,__vite_ssr_import_2__.sameWorkout)(x, w));
+			if (!rec || text === (rec.note || "")) return;
+			if (text) rec.note = text;
+			else delete rec.note;
+			(0,__vite_ssr_import_3__.stampWorkout)(rec);
+		});
+	}, []);
+	return {
+		noteRef,
+		onNoteFocus,
+		note,
+		setNote,
+		saveNote,
+		latest,
+		initial
+	};
+}
+//# sourceMappingSource=vite-generated
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJtYXBwaW5ncyI6IkFBQUEsQ0FBQTtBQUFBO0FBQ0E7QUFDQTtBQUNBO0FBQ0E7Ozs7OztBQUVPLFNBQVMscUJBQXFCLEVBQUUsR0FBRyxVQUFVO0NBQ2xELE1BQU0sVUFBVSxpQ0FBTyxJQUFJO0NBQzNCLE1BQU0sY0FBYywyQ0FBaUIsT0FBTzs7O0NBSTVDLE1BQU0sQ0FBQyxNQUFNLFdBQVcsbUNBQVMsRUFBRSxRQUFRLEVBQUU7Ozs7Q0FJN0MsTUFBTSxpQkFBaUIsUUFBTyxNQUFLO0VBQ2pDLE1BQU0sTUFBTSxFQUFFLFNBQVMsTUFBSyxNQUFLLHNDQUFZLEdBQUcsQ0FBQyxDQUFDO0VBQ2xELElBQUksQ0FBQyxLQUFLO0VBQ1YsTUFBTSxPQUFPLEtBQUssS0FBSyxDQUFDLENBQUMsTUFBTSxNQUFHLCtCQUFRO0VBQzFDLElBQUksVUFBVSxJQUFJLFFBQVEsS0FBSztFQUMvQixJQUFJLE1BQU0sSUFBSSxPQUFPO09BQVcsT0FBTyxJQUFJO0VBQzNDLHVDQUFhLEdBQUc7Q0FDbEIsQ0FBQzs7Ozs7Q0FLRCxNQUFNLFNBQVMsaUNBQU8sSUFBSTtDQUMxQixPQUFPLFVBQVU7Q0FDakIsTUFBTSxVQUFVLGlDQUFPLEVBQUUsUUFBUSxFQUFFO0NBQ25DLGdEQUFzQjtFQUNwQixNQUFNLE9BQU8sT0FBTyxRQUFRLEtBQUssQ0FBQyxDQUFDLE1BQU0sTUFBRywrQkFBUTtFQUNwRCxJQUFJLFNBQVMsUUFBUSxTQUFTO0VBQzlCLFFBQU8sTUFBSztHQUNWLE1BQU0sTUFBTSxFQUFFLFNBQVMsTUFBSyxNQUFLLHNDQUFZLEdBQUcsQ0FBQyxDQUFDO0dBQ2xELElBQUksQ0FBQyxPQUFPLFVBQVUsSUFBSSxRQUFRLEtBQUs7R0FDdkMsSUFBSSxNQUFNLElBQUksT0FBTztRQUFXLE9BQU8sSUFBSTtHQUMzQyx1Q0FBYSxHQUFHO0VBQ2xCLENBQUM7Q0FDSCxHQUFHLENBQUMsQ0FBQztDQUVMLE9BQU87RUFBRTtFQUFTO0VBQWE7RUFBTTtFQUFTO0VBQVU7RUFBUTtDQUFRO0FBQzFFIiwibmFtZXMiOltdLCJpZ25vcmVMaXN0IjpbXSwic291cmNlcyI6WyJ1c2VXb3Jrb3V0RGV0YWlsTm90ZS5qcyJdLCJzb3VyY2VzQ29udGVudCI6WyJpbXBvcnQgeyB1c2VFZmZlY3QsIHVzZVJlZiwgdXNlU3RhdGUgfSBmcm9tICdyZWFjdCdcbmltcG9ydCB7IE5PVEVfTUFYIH0gZnJvbSAnQGRvbWFpbnMvd29ya291dC9saWIvaGlzdG9yeS9oaXN0b3J5LmpzJ1xuaW1wb3J0IHsgc2FtZVdvcmtvdXQgfSBmcm9tICdAZG9tYWlucy93b3Jrb3V0L2xpYi93b3Jrb3V0LWRhdGUuanMnXG5pbXBvcnQgeyBzdGFtcFdvcmtvdXQgfSBmcm9tICdAZG9tYWlucy9zeW5jL2xpYi9zeW5jLW1lcmdlLmpzJ1xuaW1wb3J0IHsgdXNlU2hlZXRLZXlib2FyZCB9IGZyb20gJ0BzaGFyZWQvaG9va3MvdXNlLXNoZWV0LWtleWJvYXJkLmpzJ1xuXG5leHBvcnQgZnVuY3Rpb24gdXNlV29ya291dERldGFpbE5vdGUoeyB3LCB1cGRhdGUgfSkge1xuICBjb25zdCBub3RlUmVmID0gdXNlUmVmKG51bGwpXG4gIGNvbnN0IG9uTm90ZUZvY3VzID0gdXNlU2hlZXRLZXlib2FyZChub3RlUmVmKVxuXG4gIC8vIFRoZSBzZXNzaW9uIG5vdGUgaXMgZWRpdGFibGUgaGVyZSByYXRoZXIgdGhhbiBvbmx5IGF0IHRoZSBmaW5pc2ggc2hlZXQ6IHdoYXQgeW91IHdhbnQgdG9cbiAgLy8gcmVjb3JkIGFib3V0IGEgc2Vzc2lvbiBpcyBvZnRlbiBjbGVhcmVyIG9uY2UgeW91IGhhdmUgbG9va2VkIGF0IHdoYXQgeW91IGFjdHVhbGx5IGRpZC5cbiAgY29uc3QgW25vdGUsIHNldE5vdGVdID0gdXNlU3RhdGUody5ub3RlIHx8ICcnKVxuICAvLyBBIG5vdGUgd3JpdHRlbiBoZXJlIGlzIGFuIGVkaXQgb2YgdGhlIHNhdmVkIHdvcmtvdXQsIHN0YW1wZWQgZm9yIHRoZSBzeW5jIHRvIGtlZXAgaXQgb3ZlciBhblxuICAvLyBvbGRlciBjb3B5IG9mIHRoZSBzYW1lIHdvcmtvdXQgKHN0YW1wV29ya291dCkg4oCUIGFuZCBvbmx5IHdoZW4gaXQgY2hhbmdlZCwgc2luY2UgYSBzdGFtcFxuICAvLyBvdXRyYW5rcyB3aGF0IGFub3RoZXIgZGV2aWNlIHdyb3RlIHNpbmNlLlxuICBjb25zdCBzYXZlTm90ZSA9ICgpID0+IHVwZGF0ZShzID0+IHtcbiAgICBjb25zdCByZWMgPSBzLndvcmtvdXRzLmZpbmQoeCA9PiBzYW1lV29ya291dCh4LCB3KSlcbiAgICBpZiAoIXJlYykgcmV0dXJuXG4gICAgY29uc3QgdGV4dCA9IG5vdGUudHJpbSgpLnNsaWNlKDAsIE5PVEVfTUFYKVxuICAgIGlmICh0ZXh0ID09PSAocmVjLm5vdGUgfHwgJycpKSByZXR1cm5cbiAgICBpZiAodGV4dCkgcmVjLm5vdGUgPSB0ZXh0OyBlbHNlIGRlbGV0ZSByZWMubm90ZVxuICAgIHN0YW1wV29ya291dChyZWMpXG4gIH0pXG4gIC8vIG9uQmx1ciBhbG9uZSBsb3NlcyB0aGUgbm90ZTogRXNjYXBlLCB0aGUgQW5kcm9pZCBiYWNrIGdlc3R1cmUgYW5kIHN3aXBlLXRvLWRpc21pc3MgYWxsXG4gIC8vIGNsb3NlIHRoZSBzaGVldCB3aXRob3V0IGV2ZXIgbW92aW5nIGZvY3VzIG91dCBvZiB0aGUgdGV4dGFyZWEuIEZsdXNoIG9uIHVubW91bnQgdG9vLiBUaGVcbiAgLy8gcmVmIGlzIHdoYXQgbWFrZXMgdGhhdCB3b3JrIOKAlCBhIGNsZWFudXAgY2xvc2VzIG92ZXIgdGhlIG5vdGUgZnJvbSBpdHMgb3duIHJlbmRlciwgd2hpY2hcbiAgLy8gaXMgdGhlIGVtcHR5IHN0cmluZyB0aGlzIHN0YXJ0ZWQgd2l0aC5cbiAgY29uc3QgbGF0ZXN0ID0gdXNlUmVmKG5vdGUpXG4gIGxhdGVzdC5jdXJyZW50ID0gbm90ZVxuICBjb25zdCBpbml0aWFsID0gdXNlUmVmKHcubm90ZSB8fCAnJylcbiAgdXNlRWZmZWN0KCgpID0+ICgpID0+IHtcbiAgICBjb25zdCB0ZXh0ID0gbGF0ZXN0LmN1cnJlbnQudHJpbSgpLnNsaWNlKDAsIE5PVEVfTUFYKVxuICAgIGlmICh0ZXh0ID09PSBpbml0aWFsLmN1cnJlbnQpIHJldHVyblxuICAgIHVwZGF0ZShzID0+IHtcbiAgICAgIGNvbnN0IHJlYyA9IHMud29ya291dHMuZmluZCh4ID0+IHNhbWVXb3Jrb3V0KHgsIHcpKVxuICAgICAgaWYgKCFyZWMgfHwgdGV4dCA9PT0gKHJlYy5ub3RlIHx8ICcnKSkgcmV0dXJuICAgLy8gZGVsZXRlZCBmcm9tIHRoaXMgdmVyeSBzaGVldCwgb3IgYWxyZWFkeSBzYXZlZFxuICAgICAgaWYgKHRleHQpIHJlYy5ub3RlID0gdGV4dDsgZWxzZSBkZWxldGUgcmVjLm5vdGVcbiAgICAgIHN0YW1wV29ya291dChyZWMpXG4gICAgfSlcbiAgfSwgW10pXG5cbiAgcmV0dXJuIHsgbm90ZVJlZiwgb25Ob3RlRm9jdXMsIG5vdGUsIHNldE5vdGUsIHNhdmVOb3RlLCBsYXRlc3QsIGluaXRpYWwgfVxufVxuIl0sImZpbGUiOiIvc3JjL2RvbWFpbnMvd29ya291dC9zaGVldHMvZGV0YWlsL3VzZVdvcmtvdXREZXRhaWxOb3RlLmpzIn0=
+
+//# vitestCache=W3siZmlsZSI6IjEiLCJpZCI6IjEiLCJ1cmwiOiIyIiwiaW1wb3J0ZWRVcmxzIjoiMyIsIm1hcHBpbmdzIjpmYWxzZX0sIkQ6L2NvZGUvbmV3LXNwb3J0IDIvZnJvbnRlbmQvc3JjL2RvbWFpbnMvd29ya291dC9zaGVldHMvZGV0YWlsL3VzZVdvcmtvdXREZXRhaWxOb3RlLmpzIiwiL3NyYy9kb21haW5zL3dvcmtvdXQvc2hlZXRzL2RldGFpbC91c2VXb3Jrb3V0RGV0YWlsTm90ZS5qcyIsW11d

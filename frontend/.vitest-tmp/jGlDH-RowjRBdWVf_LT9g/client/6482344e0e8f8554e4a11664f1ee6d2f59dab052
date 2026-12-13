@@ -1,0 +1,92 @@
+__vite_ssr_exportName__("originOf", () => { try { return originOf } catch {} });
+__vite_ssr_exportName__("accessHeaders", () => { try { return accessHeaders } catch {} });
+__vite_ssr_exportName__("loadCfAccess", () => { try { return loadCfAccess } catch {} });
+__vite_ssr_exportName__("saveCfAccess", () => { try { return saveCfAccess } catch {} });
+__vite_ssr_exportName__("clearCfAccess", () => { try { return clearCfAccess } catch {} });
+const __vite_ssr_import_0__ = await __vite_ssr_import__("/src/domains/coaching/lib/coach/coach-secrets.js", {"importedNames":["secureGet","secureSet","secureRemove"]});
+const __vite_ssr_import_1__ = await __vite_ssr_import__("/src/shared/api/api.js", {"importedNames":["setAccessHeaders"]});
+// Mobile build only: a self-hosted server behind Cloudflare Access (Zero Trust). Access stops
+// every request at Cloudflare's edge until it proves who it is, and a phone cannot do the
+// browser's interactive sign-in from inside the app's WebView. A service token can: two headers,
+// CF-Access-Client-Id and CF-Access-Client-Secret, on every request to the server — the pairing
+// itself included, which is why they are entered before it (MobileOnboarding.jsx).
+//
+// Both live in the platform's secure storage (lib/coach/coach-secrets.js), never in S or the pairing
+// file, together with the origin of the server they were entered for, and are handed to
+// shared/api/api.js, which adds them to requests to that origin and to nothing else: a token typed for
+// one server never travels to another one, not even to a pairing typed in by mistake.
+
+
+const KEY = "cfAccess";
+const clean = (v) => String(v || "").trim();
+// Scheme, host and port only, or '' for anything that is not an http(s) URL.
+function originOf(base) {
+	try {
+		const u = new URL(clean(base));
+		return u.protocol === "https:" || u.protocol === "http:" ? u.origin : "";
+	} catch {
+		return "";
+	}
+};
+// The headers for a pair of values, or {} when either is missing: Access refuses a token with
+// only half of it, and an empty header would be sent as one.
+function accessHeaders(creds) {
+	const id = clean(creds && creds.clientId);
+	const secret = clean(creds && creds.clientSecret);
+	if (!id || !secret) return {};
+	return {
+		"CF-Access-Client-Id": id,
+		"CF-Access-Client-Secret": secret
+	};
+};
+// `pairedBase`: the server this phone is paired with. A token saved before tokens knew their
+// server has no origin; it is bound to that server on the first start that has one. Without a
+// pairing it is kept but sent nowhere until it is entered again with its address.
+async function loadCfAccess({ pairedBase = "" } = {}) {
+	let creds = null;
+	try {
+		const raw = await (0,__vite_ssr_import_0__.secureGet)(KEY);
+		const v = raw ? JSON.parse(raw) : null;
+		if (v && typeof v === "object") creds = {
+			clientId: clean(v.clientId),
+			clientSecret: clean(v.clientSecret),
+			origin: originOf(v.origin)
+		};
+	} catch {};
+	if (!creds || !creds.clientId || !creds.clientSecret) {
+		(0,__vite_ssr_import_1__.setAccessHeaders)({}, "");
+		return null;
+	};
+	if (!creds.origin && originOf(pairedBase)) {
+		creds.origin = originOf(pairedBase);
+		try {
+			await (0,__vite_ssr_import_0__.secureSet)(KEY, JSON.stringify(creds));
+		} catch {}
+	};
+	(0,__vite_ssr_import_1__.setAccessHeaders)(accessHeaders(creds), creds.origin);
+	return creds;
+};
+// Empty values clear the token; anything half-filled, or without the server it is for, is
+// refused by the caller (CfAccessSheet), and here as well.
+async function saveCfAccess({ clientId, clientSecret, server } = {}) {
+	const creds = {
+		clientId: clean(clientId),
+		clientSecret: clean(clientSecret),
+		origin: originOf(server)
+	};
+	if (!creds.clientId || !creds.clientSecret) {
+		await (0,__vite_ssr_import_0__.secureRemove)(KEY);
+		(0,__vite_ssr_import_1__.setAccessHeaders)({}, "");
+		return null;
+	};
+	if (!creds.origin) throw new Error("A Cloudflare Access token needs the server it is for");
+	await (0,__vite_ssr_import_0__.secureSet)(KEY, JSON.stringify(creds));
+	(0,__vite_ssr_import_1__.setAccessHeaders)(accessHeaders(creds), creds.origin);
+	return creds;
+};
+// Disconnecting from the server takes its token along: the next server is a fresh start.
+const clearCfAccess = () => saveCfAccess({});
+//# sourceMappingSource=vite-generated
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJtYXBwaW5ncyI6IkFBQUEsQ0FBQTs7Ozs7QUFVQTtBQUNBOzs7Ozs7Ozs7Ozs7O0FBRUEsTUFBTSxNQUFNO0FBRVosTUFBTSxTQUFRLE1BQUssT0FBTyxLQUFLLEVBQUUsQ0FBQyxDQUFDLEtBQUs7O0FBRWpDLFNBQVMsU0FBUyxNQUFNO0NBQzdCLElBQUk7RUFDRixNQUFNLElBQUksSUFBSSxJQUFJLE1BQU0sSUFBSSxDQUFDO0VBQzdCLE9BQU8sRUFBRSxhQUFhLFlBQVksRUFBRSxhQUFhLFVBQVUsRUFBRSxTQUFTO0NBQ3hFLFFBQVE7RUFBRSxPQUFPO0NBQUc7QUFDdEI7OztBQUlPLFNBQVMsY0FBYyxPQUFPO0NBQ25DLE1BQU0sS0FBSyxNQUFNLFNBQVMsTUFBTSxRQUFRO0NBQ3hDLE1BQU0sU0FBUyxNQUFNLFNBQVMsTUFBTSxZQUFZO0NBQ2hELElBQUksQ0FBQyxNQUFNLENBQUMsUUFBUSxPQUFPLENBQUM7Q0FDNUIsT0FBTztFQUFFLHVCQUF1QjtFQUFJLDJCQUEyQjtDQUFPO0FBQ3hFOzs7O0FBS08sZUFBZSxhQUFhLEVBQUUsYUFBYSxPQUFPLENBQUMsR0FBRztDQUMzRCxJQUFJLFFBQVE7Q0FDWixJQUFJO0VBQ0YsTUFBTSxNQUFNLE1BQU0sb0NBQVUsR0FBRztFQUMvQixNQUFNLElBQUksTUFBTSxLQUFLLE1BQU0sR0FBRyxJQUFJO0VBQ2xDLElBQUksS0FBSyxPQUFPLE1BQU0sVUFBVSxRQUFRO0dBQUUsVUFBVSxNQUFNLEVBQUUsUUFBUTtHQUFHLGNBQWMsTUFBTSxFQUFFLFlBQVk7R0FBRyxRQUFRLFNBQVMsRUFBRSxNQUFNO0VBQUU7Q0FDekksUUFBUSxDQUFvQztDQUM1QyxJQUFJLENBQUMsU0FBUyxDQUFDLE1BQU0sWUFBWSxDQUFDLE1BQU0sY0FBYztFQUFFLDJDQUFpQixDQUFDLEdBQUcsRUFBRTtFQUFHLE9BQU87Q0FBSztDQUM5RixJQUFJLENBQUMsTUFBTSxVQUFVLFNBQVMsVUFBVSxHQUFHO0VBQ3pDLE1BQU0sU0FBUyxTQUFTLFVBQVU7RUFDbEMsSUFBSTtHQUFFLE1BQU0sb0NBQVUsS0FBSyxLQUFLLFVBQVUsS0FBSyxDQUFDO0VBQUUsUUFBUSxDQUFzQztDQUNsRztDQUNBLDJDQUFpQixjQUFjLEtBQUssR0FBRyxNQUFNLE1BQU07Q0FDbkQsT0FBTztBQUNUOzs7QUFJTyxlQUFlLGFBQWEsRUFBRSxVQUFVLGNBQWMsV0FBVyxDQUFDLEdBQUc7Q0FDMUUsTUFBTSxRQUFRO0VBQUUsVUFBVSxNQUFNLFFBQVE7RUFBRyxjQUFjLE1BQU0sWUFBWTtFQUFHLFFBQVEsU0FBUyxNQUFNO0NBQUU7Q0FDdkcsSUFBSSxDQUFDLE1BQU0sWUFBWSxDQUFDLE1BQU0sY0FBYztFQUMxQyxNQUFNLHVDQUFhLEdBQUc7RUFDdEIsMkNBQWlCLENBQUMsR0FBRyxFQUFFO0VBQ3ZCLE9BQU87Q0FDVDtDQUNBLElBQUksQ0FBQyxNQUFNLFFBQVEsTUFBTSxJQUFJLE1BQU0sc0RBQXNEO0NBQ3pGLE1BQU0sb0NBQVUsS0FBSyxLQUFLLFVBQVUsS0FBSyxDQUFDO0NBQzFDLDJDQUFpQixjQUFjLEtBQUssR0FBRyxNQUFNLE1BQU07Q0FDbkQsT0FBTztBQUNUOztBQUdPLE1BQU0sc0JBQXNCLGFBQWEsQ0FBQyxDQUFDIiwibmFtZXMiOltdLCJpZ25vcmVMaXN0IjpbXSwic291cmNlcyI6WyJjZi1hY2Nlc3MuanMiXSwic291cmNlc0NvbnRlbnQiOlsiLy8gTW9iaWxlIGJ1aWxkIG9ubHk6IGEgc2VsZi1ob3N0ZWQgc2VydmVyIGJlaGluZCBDbG91ZGZsYXJlIEFjY2VzcyAoWmVybyBUcnVzdCkuIEFjY2VzcyBzdG9wc1xyXG4vLyBldmVyeSByZXF1ZXN0IGF0IENsb3VkZmxhcmUncyBlZGdlIHVudGlsIGl0IHByb3ZlcyB3aG8gaXQgaXMsIGFuZCBhIHBob25lIGNhbm5vdCBkbyB0aGVcclxuLy8gYnJvd3NlcidzIGludGVyYWN0aXZlIHNpZ24taW4gZnJvbSBpbnNpZGUgdGhlIGFwcCdzIFdlYlZpZXcuIEEgc2VydmljZSB0b2tlbiBjYW46IHR3byBoZWFkZXJzLFxyXG4vLyBDRi1BY2Nlc3MtQ2xpZW50LUlkIGFuZCBDRi1BY2Nlc3MtQ2xpZW50LVNlY3JldCwgb24gZXZlcnkgcmVxdWVzdCB0byB0aGUgc2VydmVyIOKAlCB0aGUgcGFpcmluZ1xyXG4vLyBpdHNlbGYgaW5jbHVkZWQsIHdoaWNoIGlzIHdoeSB0aGV5IGFyZSBlbnRlcmVkIGJlZm9yZSBpdCAoTW9iaWxlT25ib2FyZGluZy5qc3gpLlxyXG4vL1xyXG4vLyBCb3RoIGxpdmUgaW4gdGhlIHBsYXRmb3JtJ3Mgc2VjdXJlIHN0b3JhZ2UgKGxpYi9jb2FjaC9jb2FjaC1zZWNyZXRzLmpzKSwgbmV2ZXIgaW4gUyBvciB0aGUgcGFpcmluZ1xyXG4vLyBmaWxlLCB0b2dldGhlciB3aXRoIHRoZSBvcmlnaW4gb2YgdGhlIHNlcnZlciB0aGV5IHdlcmUgZW50ZXJlZCBmb3IsIGFuZCBhcmUgaGFuZGVkIHRvXHJcbi8vIHNoYXJlZC9hcGkvYXBpLmpzLCB3aGljaCBhZGRzIHRoZW0gdG8gcmVxdWVzdHMgdG8gdGhhdCBvcmlnaW4gYW5kIHRvIG5vdGhpbmcgZWxzZTogYSB0b2tlbiB0eXBlZCBmb3JcclxuLy8gb25lIHNlcnZlciBuZXZlciB0cmF2ZWxzIHRvIGFub3RoZXIgb25lLCBub3QgZXZlbiB0byBhIHBhaXJpbmcgdHlwZWQgaW4gYnkgbWlzdGFrZS5cclxuaW1wb3J0IHsgc2VjdXJlR2V0LCBzZWN1cmVTZXQsIHNlY3VyZVJlbW92ZSB9IGZyb20gJ0Bkb21haW5zL2NvYWNoaW5nL2xpYi9jb2FjaC9jb2FjaC1zZWNyZXRzLmpzJ1xyXG5pbXBvcnQgeyBzZXRBY2Nlc3NIZWFkZXJzIH0gZnJvbSAnLi9hcGkuanMnXHJcblxyXG5jb25zdCBLRVkgPSAnY2ZBY2Nlc3MnXHJcblxyXG5jb25zdCBjbGVhbiA9IHYgPT4gU3RyaW5nKHYgfHwgJycpLnRyaW0oKVxyXG4vLyBTY2hlbWUsIGhvc3QgYW5kIHBvcnQgb25seSwgb3IgJycgZm9yIGFueXRoaW5nIHRoYXQgaXMgbm90IGFuIGh0dHAocykgVVJMLlxyXG5leHBvcnQgZnVuY3Rpb24gb3JpZ2luT2YoYmFzZSkge1xyXG4gIHRyeSB7XHJcbiAgICBjb25zdCB1ID0gbmV3IFVSTChjbGVhbihiYXNlKSlcclxuICAgIHJldHVybiB1LnByb3RvY29sID09PSAnaHR0cHM6JyB8fCB1LnByb3RvY29sID09PSAnaHR0cDonID8gdS5vcmlnaW4gOiAnJ1xyXG4gIH0gY2F0Y2ggeyByZXR1cm4gJycgfVxyXG59XHJcblxyXG4vLyBUaGUgaGVhZGVycyBmb3IgYSBwYWlyIG9mIHZhbHVlcywgb3Ige30gd2hlbiBlaXRoZXIgaXMgbWlzc2luZzogQWNjZXNzIHJlZnVzZXMgYSB0b2tlbiB3aXRoXHJcbi8vIG9ubHkgaGFsZiBvZiBpdCwgYW5kIGFuIGVtcHR5IGhlYWRlciB3b3VsZCBiZSBzZW50IGFzIG9uZS5cclxuZXhwb3J0IGZ1bmN0aW9uIGFjY2Vzc0hlYWRlcnMoY3JlZHMpIHtcclxuICBjb25zdCBpZCA9IGNsZWFuKGNyZWRzICYmIGNyZWRzLmNsaWVudElkKVxyXG4gIGNvbnN0IHNlY3JldCA9IGNsZWFuKGNyZWRzICYmIGNyZWRzLmNsaWVudFNlY3JldClcclxuICBpZiAoIWlkIHx8ICFzZWNyZXQpIHJldHVybiB7fVxyXG4gIHJldHVybiB7ICdDRi1BY2Nlc3MtQ2xpZW50LUlkJzogaWQsICdDRi1BY2Nlc3MtQ2xpZW50LVNlY3JldCc6IHNlY3JldCB9XHJcbn1cclxuXHJcbi8vIGBwYWlyZWRCYXNlYDogdGhlIHNlcnZlciB0aGlzIHBob25lIGlzIHBhaXJlZCB3aXRoLiBBIHRva2VuIHNhdmVkIGJlZm9yZSB0b2tlbnMga25ldyB0aGVpclxyXG4vLyBzZXJ2ZXIgaGFzIG5vIG9yaWdpbjsgaXQgaXMgYm91bmQgdG8gdGhhdCBzZXJ2ZXIgb24gdGhlIGZpcnN0IHN0YXJ0IHRoYXQgaGFzIG9uZS4gV2l0aG91dCBhXHJcbi8vIHBhaXJpbmcgaXQgaXMga2VwdCBidXQgc2VudCBub3doZXJlIHVudGlsIGl0IGlzIGVudGVyZWQgYWdhaW4gd2l0aCBpdHMgYWRkcmVzcy5cclxuZXhwb3J0IGFzeW5jIGZ1bmN0aW9uIGxvYWRDZkFjY2Vzcyh7IHBhaXJlZEJhc2UgPSAnJyB9ID0ge30pIHtcclxuICBsZXQgY3JlZHMgPSBudWxsXHJcbiAgdHJ5IHtcclxuICAgIGNvbnN0IHJhdyA9IGF3YWl0IHNlY3VyZUdldChLRVkpXHJcbiAgICBjb25zdCB2ID0gcmF3ID8gSlNPTi5wYXJzZShyYXcpIDogbnVsbFxyXG4gICAgaWYgKHYgJiYgdHlwZW9mIHYgPT09ICdvYmplY3QnKSBjcmVkcyA9IHsgY2xpZW50SWQ6IGNsZWFuKHYuY2xpZW50SWQpLCBjbGllbnRTZWNyZXQ6IGNsZWFuKHYuY2xpZW50U2VjcmV0KSwgb3JpZ2luOiBvcmlnaW5PZih2Lm9yaWdpbikgfVxyXG4gIH0gY2F0Y2ggeyAvKiB1bnJlYWRhYmxlOiBhcyBpZiBuZXZlciBzZXQgKi8gfVxyXG4gIGlmICghY3JlZHMgfHwgIWNyZWRzLmNsaWVudElkIHx8ICFjcmVkcy5jbGllbnRTZWNyZXQpIHsgc2V0QWNjZXNzSGVhZGVycyh7fSwgJycpOyByZXR1cm4gbnVsbCB9XHJcbiAgaWYgKCFjcmVkcy5vcmlnaW4gJiYgb3JpZ2luT2YocGFpcmVkQmFzZSkpIHtcclxuICAgIGNyZWRzLm9yaWdpbiA9IG9yaWdpbk9mKHBhaXJlZEJhc2UpXHJcbiAgICB0cnkgeyBhd2FpdCBzZWN1cmVTZXQoS0VZLCBKU09OLnN0cmluZ2lmeShjcmVkcykpIH0gY2F0Y2ggeyAvKiBib3VuZCBhZ2FpbiBvbiB0aGUgbmV4dCBzdGFydCAqLyB9XHJcbiAgfVxyXG4gIHNldEFjY2Vzc0hlYWRlcnMoYWNjZXNzSGVhZGVycyhjcmVkcyksIGNyZWRzLm9yaWdpbilcclxuICByZXR1cm4gY3JlZHNcclxufVxyXG5cclxuLy8gRW1wdHkgdmFsdWVzIGNsZWFyIHRoZSB0b2tlbjsgYW55dGhpbmcgaGFsZi1maWxsZWQsIG9yIHdpdGhvdXQgdGhlIHNlcnZlciBpdCBpcyBmb3IsIGlzXHJcbi8vIHJlZnVzZWQgYnkgdGhlIGNhbGxlciAoQ2ZBY2Nlc3NTaGVldCksIGFuZCBoZXJlIGFzIHdlbGwuXHJcbmV4cG9ydCBhc3luYyBmdW5jdGlvbiBzYXZlQ2ZBY2Nlc3MoeyBjbGllbnRJZCwgY2xpZW50U2VjcmV0LCBzZXJ2ZXIgfSA9IHt9KSB7XHJcbiAgY29uc3QgY3JlZHMgPSB7IGNsaWVudElkOiBjbGVhbihjbGllbnRJZCksIGNsaWVudFNlY3JldDogY2xlYW4oY2xpZW50U2VjcmV0KSwgb3JpZ2luOiBvcmlnaW5PZihzZXJ2ZXIpIH1cclxuICBpZiAoIWNyZWRzLmNsaWVudElkIHx8ICFjcmVkcy5jbGllbnRTZWNyZXQpIHtcclxuICAgIGF3YWl0IHNlY3VyZVJlbW92ZShLRVkpXHJcbiAgICBzZXRBY2Nlc3NIZWFkZXJzKHt9LCAnJylcclxuICAgIHJldHVybiBudWxsXHJcbiAgfVxyXG4gIGlmICghY3JlZHMub3JpZ2luKSB0aHJvdyBuZXcgRXJyb3IoJ0EgQ2xvdWRmbGFyZSBBY2Nlc3MgdG9rZW4gbmVlZHMgdGhlIHNlcnZlciBpdCBpcyBmb3InKVxyXG4gIGF3YWl0IHNlY3VyZVNldChLRVksIEpTT04uc3RyaW5naWZ5KGNyZWRzKSlcclxuICBzZXRBY2Nlc3NIZWFkZXJzKGFjY2Vzc0hlYWRlcnMoY3JlZHMpLCBjcmVkcy5vcmlnaW4pXHJcbiAgcmV0dXJuIGNyZWRzXHJcbn1cclxuXHJcbi8vIERpc2Nvbm5lY3RpbmcgZnJvbSB0aGUgc2VydmVyIHRha2VzIGl0cyB0b2tlbiBhbG9uZzogdGhlIG5leHQgc2VydmVyIGlzIGEgZnJlc2ggc3RhcnQuXHJcbmV4cG9ydCBjb25zdCBjbGVhckNmQWNjZXNzID0gKCkgPT4gc2F2ZUNmQWNjZXNzKHt9KVxyXG4iXSwiZmlsZSI6Ii9zcmMvc2hhcmVkL2FwaS9jZi1hY2Nlc3MuanMifQ==
+
+//# vitestCache=W3siZmlsZSI6IjEiLCJpZCI6IjEiLCJ1cmwiOiIyIiwiaW1wb3J0ZWRVcmxzIjoiMyIsIm1hcHBpbmdzIjpmYWxzZX0sIkQ6L2NvZGUvbmV3LXNwb3J0IDIvZnJvbnRlbmQvc3JjL3NoYXJlZC9hcGkvY2YtYWNjZXNzLmpzIiwiL3NyYy9zaGFyZWQvYXBpL2NmLWFjY2Vzcy5qcyIsW11d

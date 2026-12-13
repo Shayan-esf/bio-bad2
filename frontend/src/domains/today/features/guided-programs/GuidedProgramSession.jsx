@@ -207,7 +207,7 @@ export default function GuidedProgramSession({ program, collectionId, onExit }) 
   ))
   const confirmDiscard = () => useUI.getState().openSheet(close => (
     <div className="gs-finish-confirm" dir="rtl">
-      <span className="gs-finish-confirm-icon"><Icon name="trash" size={24} /></span>
+      <span className="gs-finish-confirm-icon gs-finish-confirm-icon--danger"><Icon name="trash" size={24} /></span>
       <h3>انصراف از تمرین؟</h3>
       <p>پیشرفت این جلسه پاک می‌شود و در صورت شروع دوباره، تمرین از ابتدا خواهد بود.</p>
       <button type="button" className="gs-btn gs-btn-primary" onClick={close}>ادامه تمرین</button>

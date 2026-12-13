@@ -1,4 +1,6 @@
 import { useState } from 'react'
+import { Capacitor } from '@capacitor/core'
+import { isLocalhost } from '@app/lib/dev-auth.js'
 import { useNavigate } from 'react-router-dom'
 import { useStore } from '@store/core/useStore.js'
 import { streakWeeks, workoutDay } from '@domains/workout/lib/history/history.js'
@@ -103,11 +105,13 @@ export default function StatsView() {
       )}
 
       {/* 3. Fat Burn & Metabolic Energy Zones Card */}
-      <FatBurnStatsCard
-        S={S}
-        nav={nav}
-        onShare={info => share.open(buildFatBurnShareCard({ ...info, isFa }))}
-      />
+      {isLocalhost() && !Capacitor.isNativePlatform() && (
+        <FatBurnStatsCard
+          S={S}
+          nav={nav}
+          onShare={info => share.open(buildFatBurnShareCard({ ...info, isFa }))}
+        />
+      )}
 
       {/* 4. Body Weight Trend & Goals Spec Card */}
       <WeightTrendCard

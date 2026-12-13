@@ -1,0 +1,131 @@
+__vite_ssr_exportName__("calculatePortionMatch", () => { try { return calculatePortionMatch } catch {} });
+__vite_ssr_exportName__("getFoodSubstitutes", () => { try { return getFoodSubstitutes } catch {} });
+__vite_ssr_exportName__("fetchFoodSubstitutes", () => { try { return fetchFoodSubstitutes } catch {} });
+__vite_ssr_exportName__("formatSubstituteNote", () => { try { return formatSubstituteNote } catch {} });
+const __vite_ssr_import_0__ = await __vite_ssr_import__("/src/domains/nutrition/features/calories/high_protein_foods.json?import", {"importedNames":["default"]});
+const __vite_ssr_import_1__ = await __vite_ssr_import__("/src/domains/nutrition/lib/calorie/calorie-api.js", {"importedNames":["fetchFoods"]});
+/**
+* Smart Macro Equivalent Food Substitutor
+* Calculates exact substitute portions maintaining target protein while tracking calorie differential.
+*/
+
+
+/**
+* Calculates equivalent portion of candidate food to match source food's protein.
+* @param {Object} sourceFood - Current item { nameFa, protein, kcal, grams, ... }
+* @param {Object} candidateFood - Food from high_protein_foods dataset
+* @returns {Object} substitute details with exact target grams, calories, delta
+*/
+function calculatePortionMatch(sourceFood, candidateFood) {
+	const sourceProtein = Number(sourceFood.protein || 0);
+	const candidateProtein100g = Number(candidateFood.proteinPer100g || 0);
+	if (candidateProtein100g <= 0 || sourceProtein <= 0) return null;
+	// targetGrams to reach equal protein
+	const targetGrams = Math.round(sourceProtein / candidateProtein100g * 100);
+	if (targetGrams <= 0) return null;
+	const multiplier = targetGrams / 100;
+	const candidateKcal = Math.round((candidateFood.kcalPer100g || 0) * multiplier);
+	const candidateCarbs = Math.round((candidateFood.carbsPer100g || 0) * multiplier * 10) / 10;
+	const candidateFat = Math.round((candidateFood.fatPer100g || 0) * multiplier * 10) / 10;
+	const candidateProtein = Math.round(candidateProtein100g * multiplier * 10) / 10;
+	const kcalDelta = candidateKcal - Math.round(sourceFood.kcal || 0);
+	// Find best matching human-friendly unit
+	let matchedUnit = null;
+	let matchedAmount = targetGrams;
+	if (Array.isArray(candidateFood.units) && candidateFood.units.length > 0) {
+		// Prefer non-gram units if close enough
+		const nonGramUnits = candidateFood.units.filter((u) => u.id !== "grams" && (u.gramEquivalent || 0) > 0);
+		for (const u of nonGramUnits) {
+			const equiv = u.gramEquivalent;
+			const count = targetGrams / equiv;
+			// Check if reasonably round (e.g. 1, 1.5, 2, 2.5, 3)
+			const roundedHalf = Math.round(count * 2) / 2;
+			if (Math.abs(count - roundedHalf) <= .18 && roundedHalf > 0) {
+				matchedUnit = u;
+				matchedAmount = roundedHalf;
+				break;
+			}
+		}
+	};
+	return {
+		food: candidateFood,
+		targetGrams,
+		matchedUnit,
+		matchedAmount,
+		protein: candidateProtein,
+		kcal: candidateKcal,
+		carbs: candidateCarbs,
+		fat: candidateFat,
+		kcalDelta,
+		percentEnergy: candidateFood.percentEnergy || 0,
+		proteinSource: candidateFood.proteinSource || "other"
+	};
+};
+/**
+* Get sorted list of substitutes for a food item across protein sources
+* @param {Object} sourceFood
+* @param {Object} options { candidates?: Array, sourceFilter?: string, maxResults?: number }
+*/
+function getFoodSubstitutes(sourceFood, { candidates = null, sourceFilter = "all", maxResults = 12 } = {}) {
+	if (!sourceFood) return [];
+	const sourceProtein = Number(sourceFood.protein || 0);
+	if (sourceProtein < 4) {
+		// If food is not protein-centric, cannot reliably find protein-equivalent swap
+		return [];
+	};
+	const pool = Array.isArray(candidates) && candidates.length > 0 ? candidates : __vite_ssr_import_0__.default;
+	let filtered = pool.filter((f) => f.id !== sourceFood.id && f.nameFa !== sourceFood.nameFa);
+	if (sourceFilter && sourceFilter !== "all") {
+		filtered = filtered.filter((f) => f.proteinSource === sourceFilter);
+	};
+	const results = [];
+	for (const candidate of filtered) {
+		const match = calculatePortionMatch(sourceFood, candidate);
+		if (match) {
+			results.push(match);
+		}
+	};
+	// Sort by smallest calorie difference first (closest macro equivalent)
+	results.sort((a, b) => Math.abs(a.kcalDelta) - Math.abs(b.kcalDelta));
+	return results.slice(0, maxResults);
+};
+/**
+* Async fetch substitutes leveraging full 15,000+ foods database
+*/
+async function fetchFoodSubstitutes(sourceFood, { sourceFilter = "all", maxResults = 14 } = {}) {
+	if (!sourceFood) return [];
+	try {
+		const res = await (0,__vite_ssr_import_1__.fetchFoods)({
+			onlyHighProtein: true,
+			minProtein: 10,
+			proteinSource: sourceFilter !== "all" ? sourceFilter : "all",
+			sortBy: "protein_desc",
+			limit: 120
+		});
+		const candidates = res?.foods?.length ? res.foods : __vite_ssr_import_0__.default;
+		return getFoodSubstitutes(sourceFood, {
+			candidates,
+			sourceFilter,
+			maxResults
+		});
+	} catch {
+		return getFoodSubstitutes(sourceFood, {
+			sourceFilter,
+			maxResults
+		});
+	}
+};
+/**
+* Format substitute item into a human-readable Persian note string
+*/
+function formatSubstituteNote(substitute) {
+	if (!substitute) return "";
+	const g = substitute.targetGrams;
+	const unitDesc = substitute.matchedUnit ? ` (${substitute.matchedAmount} ${substitute.matchedUnit.labelFa})` : "";
+	const deltaStr = substitute.kcalDelta > 0 ? `+${substitute.kcalDelta} کالری` : substitute.kcalDelta < 0 ? `${substitute.kcalDelta} کالری` : "کالری برابر";
+	return `${substitute.food.nameFa}: ${g} گرم${unitDesc} [${deltaStr}]`;
+}
+//# sourceMappingSource=vite-generated
+//# sourceMappingURL=data:application/json;base64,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Q0YsTUFBTSxNQUFNLE1BQU0scUNBQVc7R0FDM0IsaUJBQWlCO0dBQ2pCLFlBQVk7R0FDWixlQUFlLGlCQUFpQixRQUFRLGVBQWU7R0FDdkQsUUFBUTtHQUNSLE9BQU87RUFDVCxDQUFDO0VBQ0QsTUFBTSxhQUFhLEtBQUssT0FBTyxTQUFTLElBQUksUUFBUTtFQUNwRCxPQUFPLG1CQUFtQixZQUFZO0dBQUU7R0FBWTtHQUFjO0VBQVcsQ0FBQztDQUNoRixRQUFRO0VBQ04sT0FBTyxtQkFBbUIsWUFBWTtHQUFFO0dBQWM7RUFBVyxDQUFDO0NBQ3BFO0FBQ0Y7Ozs7QUFLTyxTQUFTLHFCQUFxQixZQUFZO0NBQy9DLElBQUksQ0FBQyxZQUFZLE9BQU87Q0FDeEIsTUFBTSxJQUFJLFdBQVc7Q0FDckIsTUFBTSxXQUFXLFdBQVcsY0FDeEIsS0FBSyxXQUFXLGNBQWMsR0FBRyxXQUFXLFlBQVksUUFBUSxLQUNoRTtDQUNKLE1BQU0sV0FBVyxXQUFXLFlBQVksSUFDcEMsSUFBSSxXQUFXLFVBQVUsVUFDekIsV0FBVyxZQUFZLElBQ3ZCLEdBQUcsV0FBVyxVQUFVLFVBQ3hCO0NBQ0osT0FBTyxHQUFHLFdBQVcsS0FBSyxPQUFPLElBQUksRUFBRSxNQUFNLFNBQVMsSUFBSSxTQUFTO0FBQ3JFIiwibmFtZXMiOltdLCJpZ25vcmVMaXN0IjpbXSwic291cmNlcyI6WyJjYWxvcmllLXN1YnN0aXR1dG9yLmpzIl0sInNvdXJjZXNDb250ZW50IjpbIi8qKlxuICogU21hcnQgTWFjcm8gRXF1aXZhbGVudCBGb29kIFN1YnN0aXR1dG9yXG4gKiBDYWxjdWxhdGVzIGV4YWN0IHN1YnN0aXR1dGUgcG9ydGlvbnMgbWFpbnRhaW5pbmcgdGFyZ2V0IHByb3RlaW4gd2hpbGUgdHJhY2tpbmcgY2Fsb3JpZSBkaWZmZXJlbnRpYWwuXG4gKi9cblxuaW1wb3J0IEhJR0hfUFJPVEVJTl9GT09EUyBmcm9tICcuLi8uLi9mZWF0dXJlcy9jYWxvcmllcy9oaWdoX3Byb3RlaW5fZm9vZHMuanNvbidcbmltcG9ydCB7IGZldGNoRm9vZHMgfSBmcm9tICcuL2NhbG9yaWUtYXBpLmpzJ1xuXG4vKipcbiAqIENhbGN1bGF0ZXMgZXF1aXZhbGVudCBwb3J0aW9uIG9mIGNhbmRpZGF0ZSBmb29kIHRvIG1hdGNoIHNvdXJjZSBmb29kJ3MgcHJvdGVpbi5cbiAqIEBwYXJhbSB7T2JqZWN0fSBzb3VyY2VGb29kIC0gQ3VycmVudCBpdGVtIHsgbmFtZUZhLCBwcm90ZWluLCBrY2FsLCBncmFtcywgLi4uIH1cbiAqIEBwYXJhbSB7T2JqZWN0fSBjYW5kaWRhdGVGb29kIC0gRm9vZCBmcm9tIGhpZ2hfcHJvdGVpbl9mb29kcyBkYXRhc2V0XG4gKiBAcmV0dXJucyB7T2JqZWN0fSBzdWJzdGl0dXRlIGRldGFpbHMgd2l0aCBleGFjdCB0YXJnZXQgZ3JhbXMsIGNhbG9yaWVzLCBkZWx0YVxuICovXG5leHBvcnQgZnVuY3Rpb24gY2FsY3VsYXRlUG9ydGlvbk1hdGNoKHNvdXJjZUZvb2QsIGNhbmRpZGF0ZUZvb2QpIHtcbiAgY29uc3Qgc291cmNlUHJvdGVpbiA9IE51bWJlcihzb3VyY2VGb29kLnByb3RlaW4gfHwgMClcbiAgY29uc3QgY2FuZGlkYXRlUHJvdGVpbjEwMGcgPSBOdW1iZXIoY2FuZGlkYXRlRm9vZC5wcm90ZWluUGVyMTAwZyB8fCAwKVxuICBpZiAoY2FuZGlkYXRlUHJvdGVpbjEwMGcgPD0gMCB8fCBzb3VyY2VQcm90ZWluIDw9IDApIHJldHVybiBudWxsXG5cbiAgLy8gdGFyZ2V0R3JhbXMgdG8gcmVhY2ggZXF1YWwgcHJvdGVpblxuICBjb25zdCB0YXJnZXRHcmFtcyA9IE1hdGgucm91bmQoKHNvdXJjZVByb3RlaW4gLyBjYW5kaWRhdGVQcm90ZWluMTAwZykgKiAxMDApXG4gIGlmICh0YXJnZXRHcmFtcyA8PSAwKSByZXR1cm4gbnVsbFxuXG4gIGNvbnN0IG11bHRpcGxpZXIgPSB0YXJnZXRHcmFtcyAvIDEwMFxuICBjb25zdCBjYW5kaWRhdGVLY2FsID0gTWF0aC5yb3VuZCgoY2FuZGlkYXRlRm9vZC5rY2FsUGVyMTAwZyB8fCAwKSAqIG11bHRpcGxpZXIpXG4gIGNvbnN0IGNhbmRpZGF0ZUNhcmJzID0gTWF0aC5yb3VuZCgoY2FuZGlkYXRlRm9vZC5jYXJic1BlcjEwMGcgfHwgMCkgKiBtdWx0aXBsaWVyICogMTApIC8gMTBcbiAgY29uc3QgY2FuZGlkYXRlRmF0ID0gTWF0aC5yb3VuZCgoY2FuZGlkYXRlRm9vZC5mYXRQZXIxMDBnIHx8IDApICogbXVsdGlwbGllciAqIDEwKSAvIDEwXG4gIGNvbnN0IGNhbmRpZGF0ZVByb3RlaW4gPSBNYXRoLnJvdW5kKGNhbmRpZGF0ZVByb3RlaW4xMDBnICogbXVsdGlwbGllciAqIDEwKSAvIDEwXG5cbiAgY29uc3Qga2NhbERlbHRhID0gY2FuZGlkYXRlS2NhbCAtIE1hdGgucm91bmQoc291cmNlRm9vZC5rY2FsIHx8IDApXG5cbiAgLy8gRmluZCBiZXN0IG1hdGNoaW5nIGh1bWFuLWZyaWVuZGx5IHVuaXRcbiAgbGV0IG1hdGNoZWRVbml0ID0gbnVsbFxuICBsZXQgbWF0Y2hlZEFtb3VudCA9IHRhcmdldEdyYW1zXG4gIGlmIChBcnJheS5pc0FycmF5KGNhbmRpZGF0ZUZvb2QudW5pdHMpICYmIGNhbmRpZGF0ZUZvb2QudW5pdHMubGVuZ3RoID4gMCkge1xuICAgIC8vIFByZWZlciBub24tZ3JhbSB1bml0cyBpZiBjbG9zZSBlbm91Z2hcbiAgICBjb25zdCBub25HcmFtVW5pdHMgPSBjYW5kaWRhdGVGb29kLnVuaXRzLmZpbHRlcih1ID0+IHUuaWQgIT09ICdncmFtcycgJiYgKHUuZ3JhbUVxdWl2YWxlbnQgfHwgMCkgPiAwKVxuICAgIGZvciAoY29uc3QgdSBvZiBub25HcmFtVW5pdHMpIHtcbiAgICAgIGNvbnN0IGVxdWl2ID0gdS5ncmFtRXF1aXZhbGVudFxuICAgICAgY29uc3QgY291bnQgPSB0YXJnZXRHcmFtcyAvIGVxdWl2XG4gICAgICAvLyBDaGVjayBpZiByZWFzb25hYmx5IHJvdW5kIChlLmcuIDEsIDEuNSwgMiwgMi41LCAzKVxuICAgICAgY29uc3Qgcm91bmRlZEhhbGYgPSBNYXRoLnJvdW5kKGNvdW50ICogMikgLyAyXG4gICAgICBpZiAoTWF0aC5hYnMoY291bnQgLSByb3VuZGVkSGFsZikgPD0gMC4xOCAmJiByb3VuZGVkSGFsZiA+IDApIHtcbiAgICAgICAgbWF0Y2hlZFVuaXQgPSB1XG4gICAgICAgIG1hdGNoZWRBbW91bnQgPSByb3VuZGVkSGFsZlxuICAgICAgICBicmVha1xuICAgICAgfVxuICAgIH1cbiAgfVxuXG4gIHJldHVybiB7XG4gICAgZm9vZDogY2FuZGlkYXRlRm9vZCxcbiAgICB0YXJnZXRHcmFtcyxcbiAgICBtYXRjaGVkVW5pdCxcbiAgICBtYXRjaGVkQW1vdW50LFxuICAgIHByb3RlaW46IGNhbmRpZGF0ZVByb3RlaW4sXG4gICAga2NhbDogY2FuZGlkYXRlS2NhbCxcbiAgICBjYXJiczogY2FuZGlkYXRlQ2FyYnMsXG4gICAgZmF0OiBjYW5kaWRhdGVGYXQsXG4gICAga2NhbERlbHRhLFxuICAgIHBlcmNlbnRFbmVyZ3k6IGNhbmRpZGF0ZUZvb2QucGVyY2VudEVuZXJneSB8fCAwLFxuICAgIHByb3RlaW5Tb3VyY2U6IGNhbmRpZGF0ZUZvb2QucHJvdGVpblNvdXJjZSB8fCAnb3RoZXInLFxuICB9XG59XG5cbi8qKlxuICogR2V0IHNvcnRlZCBsaXN0IG9mIHN1YnN0aXR1dGVzIGZvciBhIGZvb2QgaXRlbSBhY3Jvc3MgcHJvdGVpbiBzb3VyY2VzXG4gKiBAcGFyYW0ge09iamVjdH0gc291cmNlRm9vZFxuICogQHBhcmFtIHtPYmplY3R9IG9wdGlvbnMgeyBjYW5kaWRhdGVzPzogQXJyYXksIHNvdXJjZUZpbHRlcj86IHN0cmluZywgbWF4UmVzdWx0cz86IG51bWJlciB9XG4gKi9cbmV4cG9ydCBmdW5jdGlvbiBnZXRGb29kU3Vic3RpdHV0ZXMoc291cmNlRm9vZCwgeyBjYW5kaWRhdGVzID0gbnVsbCwgc291cmNlRmlsdGVyID0gJ2FsbCcsIG1heFJlc3VsdHMgPSAxMiB9ID0ge30pIHtcbiAgaWYgKCFzb3VyY2VGb29kKSByZXR1cm4gW11cblxuICBjb25zdCBzb3VyY2VQcm90ZWluID0gTnVtYmVyKHNvdXJjZUZvb2QucHJvdGVpbiB8fCAwKVxuICBpZiAoc291cmNlUHJvdGVpbiA8IDQpIHtcbiAgICAvLyBJZiBmb29kIGlzIG5vdCBwcm90ZWluLWNlbnRyaWMsIGNhbm5vdCByZWxpYWJseSBmaW5kIHByb3RlaW4tZXF1aXZhbGVudCBzd2FwXG4gICAgcmV0dXJuIFtdXG4gIH1cblxuICBjb25zdCBwb29sID0gQXJyYXkuaXNBcnJheShjYW5kaWRhdGVzKSAmJiBjYW5kaWRhdGVzLmxlbmd0aCA+IDAgPyBjYW5kaWRhdGVzIDogSElHSF9QUk9URUlOX0ZPT0RTXG4gIGxldCBmaWx0ZXJlZCA9IHBvb2wuZmlsdGVyKGYgPT4gZi5pZCAhPT0gc291cmNlRm9vZC5pZCAmJiBmLm5hbWVGYSAhPT0gc291cmNlRm9vZC5uYW1lRmEpXG5cbiAgaWYgKHNvdXJjZUZpbHRlciAmJiBzb3VyY2VGaWx0ZXIgIT09ICdhbGwnKSB7XG4gICAgZmlsdGVyZWQgPSBmaWx0ZXJlZC5maWx0ZXIoZiA9PiBmLnByb3RlaW5Tb3VyY2UgPT09IHNvdXJjZUZpbHRlcilcbiAgfVxuXG4gIGNvbnN0IHJlc3VsdHMgPSBbXVxuICBmb3IgKGNvbnN0IGNhbmRpZGF0ZSBvZiBmaWx0ZXJlZCkge1xuICAgIGNvbnN0IG1hdGNoID0gY2FsY3VsYXRlUG9ydGlvbk1hdGNoKHNvdXJjZUZvb2QsIGNhbmRpZGF0ZSlcbiAgICBpZiAobWF0Y2gpIHtcbiAgICAgIHJlc3VsdHMucHVzaChtYXRjaClcbiAgICB9XG4gIH1cblxuICAvLyBTb3J0IGJ5IHNtYWxsZXN0IGNhbG9yaWUgZGlmZmVyZW5jZSBmaXJzdCAoY2xvc2VzdCBtYWNybyBlcXVpdmFsZW50KVxuICByZXN1bHRzLnNvcnQoKGEsIGIpID0+IE1hdGguYWJzKGEua2NhbERlbHRhKSAtIE1hdGguYWJzKGIua2NhbERlbHRhKSlcblxuICByZXR1cm4gcmVzdWx0cy5zbGljZSgwLCBtYXhSZXN1bHRzKVxufVxuXG4vKipcbiAqIEFzeW5jIGZldGNoIHN1YnN0aXR1dGVzIGxldmVyYWdpbmcgZnVsbCAxNSwwMDArIGZvb2RzIGRhdGFiYXNlXG4gKi9cbmV4cG9ydCBhc3luYyBmdW5jdGlvbiBmZXRjaEZvb2RTdWJzdGl0dXRlcyhzb3VyY2VGb29kLCB7IHNvdXJjZUZpbHRlciA9ICdhbGwnLCBtYXhSZXN1bHRzID0gMTQgfSA9IHt9KSB7XG4gIGlmICghc291cmNlRm9vZCkgcmV0dXJuIFtdXG4gIHRyeSB7XG4gICAgY29uc3QgcmVzID0gYXdhaXQgZmV0Y2hGb29kcyh7XG4gICAgICBvbmx5SGlnaFByb3RlaW46IHRydWUsXG4gICAgICBtaW5Qcm90ZWluOiAxMCxcbiAgICAgIHByb3RlaW5Tb3VyY2U6IHNvdXJjZUZpbHRlciAhPT0gJ2FsbCcgPyBzb3VyY2VGaWx0ZXIgOiAnYWxsJyxcbiAgICAgIHNvcnRCeTogJ3Byb3RlaW5fZGVzYycsXG4gICAgICBsaW1pdDogMTIwXG4gICAgfSlcbiAgICBjb25zdCBjYW5kaWRhdGVzID0gcmVzPy5mb29kcz8ubGVuZ3RoID8gcmVzLmZvb2RzIDogSElHSF9QUk9URUlOX0ZPT0RTXG4gICAgcmV0dXJuIGdldEZvb2RTdWJzdGl0dXRlcyhzb3VyY2VGb29kLCB7IGNhbmRpZGF0ZXMsIHNvdXJjZUZpbHRlciwgbWF4UmVzdWx0cyB9KVxuICB9IGNhdGNoIHtcbiAgICByZXR1cm4gZ2V0Rm9vZFN1YnN0aXR1dGVzKHNvdXJjZUZvb2QsIHsgc291cmNlRmlsdGVyLCBtYXhSZXN1bHRzIH0pXG4gIH1cbn1cblxuLyoqXG4gKiBGb3JtYXQgc3Vic3RpdHV0ZSBpdGVtIGludG8gYSBodW1hbi1yZWFkYWJsZSBQZXJzaWFuIG5vdGUgc3RyaW5nXG4gKi9cbmV4cG9ydCBmdW5jdGlvbiBmb3JtYXRTdWJzdGl0dXRlTm90ZShzdWJzdGl0dXRlKSB7XG4gIGlmICghc3Vic3RpdHV0ZSkgcmV0dXJuICcnXG4gIGNvbnN0IGcgPSBzdWJzdGl0dXRlLnRhcmdldEdyYW1zXG4gIGNvbnN0IHVuaXREZXNjID0gc3Vic3RpdHV0ZS5tYXRjaGVkVW5pdFxuICAgID8gYCAoJHtzdWJzdGl0dXRlLm1hdGNoZWRBbW91bnR9ICR7c3Vic3RpdHV0ZS5tYXRjaGVkVW5pdC5sYWJlbEZhfSlgXG4gICAgOiAnJ1xuICBjb25zdCBkZWx0YVN0ciA9IHN1YnN0aXR1dGUua2NhbERlbHRhID4gMFxuICAgID8gYCske3N1YnN0aXR1dGUua2NhbERlbHRhfSDaqdin2YTYsduMYFxuICAgIDogc3Vic3RpdHV0ZS5rY2FsRGVsdGEgPCAwXG4gICAgPyBgJHtzdWJzdGl0dXRlLmtjYWxEZWx0YX0g2qnYp9mE2LHbjGBcbiAgICA6ICfaqdin2YTYsduMINio2LHYp9io2LEnXG4gIHJldHVybiBgJHtzdWJzdGl0dXRlLmZvb2QubmFtZUZhfTogJHtnfSDar9ix2YUke3VuaXREZXNjfSBbJHtkZWx0YVN0cn1dYFxufVxuIl0sImZpbGUiOiIvc3JjL2RvbWFpbnMvbnV0cml0aW9uL2xpYi9jYWxvcmllL2NhbG9yaWUtc3Vic3RpdHV0b3IuanMifQ==
+
+//# vitestCache=W3siZmlsZSI6IjEiLCJpZCI6IjEiLCJ1cmwiOiIyIiwiaW1wb3J0ZWRVcmxzIjoiMyIsIm1hcHBpbmdzIjpmYWxzZX0sIkQ6L2NvZGUvbmV3LXNwb3J0IDIvZnJvbnRlbmQvc3JjL2RvbWFpbnMvbnV0cml0aW9uL2xpYi9jYWxvcmllL2NhbG9yaWUtc3Vic3RpdHV0b3IuanMiLCIvc3JjL2RvbWFpbnMvbnV0cml0aW9uL2xpYi9jYWxvcmllL2NhbG9yaWUtc3Vic3RpdHV0b3IuanMiLFtdXQ==

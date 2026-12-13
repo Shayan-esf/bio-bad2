@@ -1,0 +1,48 @@
+__vite_ssr_exportName__("ALL_DAYS", () => { try { return ALL_DAYS } catch {} });
+__vite_ssr_exportName__("validDays", () => { try { return validDays } catch {} });
+__vite_ssr_exportName__("reminderDays", () => { try { return reminderDays } catch {} });
+__vite_ssr_exportName__("weekdayOf", () => { try { return weekdayOf } catch {} });
+__vite_ssr_exportName__("scheduledOn", () => { try { return scheduledOn } catch {} });
+__vite_ssr_exportName__("everyDay", () => { try { return everyDay } catch {} });
+/**
+* Weekly schedule for a medication reminder.
+*
+* Days use `Date#getDay()` indices (0 = Sunday … 6 = Saturday) so they line up with the
+* rest of the app's weekday helpers (`weekOrder`, `getWeekdayLabels`) without a second
+* numbering to translate. A reminder without `days` (older rows, or one with no time at
+* all) is treated as every day, which keeps the previous "daily reminder" behaviour.
+*/
+const ALL_DAYS = [
+	0,
+	1,
+	2,
+	3,
+	4,
+	5,
+	6
+];
+function validDays(days) {
+	if (!Array.isArray(days)) return [...ALL_DAYS];
+	const unique = [...new Set(days.filter((day) => Number.isInteger(day) && day >= 0 && day <= 6))].sort((a, b) => a - b);
+	return unique.length ? unique : [...ALL_DAYS];
+};
+/** The days a reminder fires on, defaulting to all seven. */
+const reminderDays = (row) => validDays(row?.days);
+/** `Date#getDay()` for an ISO date (`YYYY-MM-DD`), read at local noon so DST cannot shift it. */
+function weekdayOf(iso) {
+	if (typeof iso !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return null;
+	const day = new Date(iso + "T12:00:00").getDay();
+	return Number.isInteger(day) ? day : null;
+};
+/** Whether a reminder belongs on the given calendar date. A time-less row is always shown. */
+function scheduledOn(row, iso) {
+	if (!row?.time) return true;
+	const day = weekdayOf(iso);
+	return day === null ? true : reminderDays(row).includes(day);
+};
+/** True when the reminder repeats every day (or carries no explicit days). */
+const everyDay = (row) => reminderDays(row).length === 7;
+//# sourceMappingSource=vite-generated
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJtYXBwaW5ncyI6IkFBQUEsQ0FBQTs7Ozs7Ozs7Ozs7Ozs7QUFRTyxNQUFNLFdBQVc7Q0FBQztDQUFHO0NBQUc7Q0FBRztDQUFHO0NBQUc7Q0FBRztBQUFDO0FBRXJDLFNBQVMsVUFBVSxNQUFNO0NBQzlCLElBQUksQ0FBQyxNQUFNLFFBQVEsSUFBSSxHQUFHLE9BQU8sQ0FBQyxHQUFHLFFBQVE7Q0FDN0MsTUFBTSxTQUFTLENBQUMsR0FBRyxJQUFJLElBQUksS0FBSyxRQUFPLFFBQU8sT0FBTyxVQUFVLEdBQUcsS0FBSyxPQUFPLEtBQUssT0FBTyxDQUFDLENBQUMsQ0FBQyxDQUFDLENBQUMsTUFBTSxHQUFHLE1BQU0sSUFBSSxDQUFDO0NBQ25ILE9BQU8sT0FBTyxTQUFTLFNBQVMsQ0FBQyxHQUFHLFFBQVE7QUFDOUM7O0FBR08sTUFBTSxnQkFBZSxRQUFPLFVBQVUsS0FBSyxJQUFJOztBQUcvQyxTQUFTLFVBQVUsS0FBSztDQUM3QixJQUFJLE9BQU8sUUFBUSxZQUFZLENBQUMsc0JBQXNCLEtBQUssR0FBRyxHQUFHLE9BQU87Q0FDeEUsTUFBTSxNQUFNLElBQUksS0FBSyxNQUFNLFdBQVcsQ0FBQyxDQUFDLE9BQU87Q0FDL0MsT0FBTyxPQUFPLFVBQVUsR0FBRyxJQUFJLE1BQU07QUFDdkM7O0FBR08sU0FBUyxZQUFZLEtBQUssS0FBSztDQUNwQyxJQUFJLENBQUMsS0FBSyxNQUFNLE9BQU87Q0FDdkIsTUFBTSxNQUFNLFVBQVUsR0FBRztDQUN6QixPQUFPLFFBQVEsT0FBTyxPQUFPLGFBQWEsR0FBRyxDQUFDLENBQUMsU0FBUyxHQUFHO0FBQzdEOztBQUdPLE1BQU0sWUFBVyxRQUFPLGFBQWEsR0FBRyxDQUFDLENBQUMsV0FBVyIsIm5hbWVzIjpbXSwiaWdub3JlTGlzdCI6W10sInNvdXJjZXMiOlsic2NoZWR1bGUuanMiXSwic291cmNlc0NvbnRlbnQiOlsiLyoqXG4gKiBXZWVrbHkgc2NoZWR1bGUgZm9yIGEgbWVkaWNhdGlvbiByZW1pbmRlci5cbiAqXG4gKiBEYXlzIHVzZSBgRGF0ZSNnZXREYXkoKWAgaW5kaWNlcyAoMCA9IFN1bmRheSDigKYgNiA9IFNhdHVyZGF5KSBzbyB0aGV5IGxpbmUgdXAgd2l0aCB0aGVcbiAqIHJlc3Qgb2YgdGhlIGFwcCdzIHdlZWtkYXkgaGVscGVycyAoYHdlZWtPcmRlcmAsIGBnZXRXZWVrZGF5TGFiZWxzYCkgd2l0aG91dCBhIHNlY29uZFxuICogbnVtYmVyaW5nIHRvIHRyYW5zbGF0ZS4gQSByZW1pbmRlciB3aXRob3V0IGBkYXlzYCAob2xkZXIgcm93cywgb3Igb25lIHdpdGggbm8gdGltZSBhdFxuICogYWxsKSBpcyB0cmVhdGVkIGFzIGV2ZXJ5IGRheSwgd2hpY2gga2VlcHMgdGhlIHByZXZpb3VzIFwiZGFpbHkgcmVtaW5kZXJcIiBiZWhhdmlvdXIuXG4gKi9cbmV4cG9ydCBjb25zdCBBTExfREFZUyA9IFswLCAxLCAyLCAzLCA0LCA1LCA2XVxuXG5leHBvcnQgZnVuY3Rpb24gdmFsaWREYXlzKGRheXMpIHtcbiAgaWYgKCFBcnJheS5pc0FycmF5KGRheXMpKSByZXR1cm4gWy4uLkFMTF9EQVlTXVxuICBjb25zdCB1bmlxdWUgPSBbLi4ubmV3IFNldChkYXlzLmZpbHRlcihkYXkgPT4gTnVtYmVyLmlzSW50ZWdlcihkYXkpICYmIGRheSA+PSAwICYmIGRheSA8PSA2KSldLnNvcnQoKGEsIGIpID0+IGEgLSBiKVxuICByZXR1cm4gdW5pcXVlLmxlbmd0aCA/IHVuaXF1ZSA6IFsuLi5BTExfREFZU11cbn1cblxuLyoqIFRoZSBkYXlzIGEgcmVtaW5kZXIgZmlyZXMgb24sIGRlZmF1bHRpbmcgdG8gYWxsIHNldmVuLiAqL1xuZXhwb3J0IGNvbnN0IHJlbWluZGVyRGF5cyA9IHJvdyA9PiB2YWxpZERheXMocm93Py5kYXlzKVxuXG4vKiogYERhdGUjZ2V0RGF5KClgIGZvciBhbiBJU08gZGF0ZSAoYFlZWVktTU0tRERgKSwgcmVhZCBhdCBsb2NhbCBub29uIHNvIERTVCBjYW5ub3Qgc2hpZnQgaXQuICovXG5leHBvcnQgZnVuY3Rpb24gd2Vla2RheU9mKGlzbykge1xuICBpZiAodHlwZW9mIGlzbyAhPT0gJ3N0cmluZycgfHwgIS9eXFxkezR9LVxcZHsyfS1cXGR7Mn0kLy50ZXN0KGlzbykpIHJldHVybiBudWxsXG4gIGNvbnN0IGRheSA9IG5ldyBEYXRlKGlzbyArICdUMTI6MDA6MDAnKS5nZXREYXkoKVxuICByZXR1cm4gTnVtYmVyLmlzSW50ZWdlcihkYXkpID8gZGF5IDogbnVsbFxufVxuXG4vKiogV2hldGhlciBhIHJlbWluZGVyIGJlbG9uZ3Mgb24gdGhlIGdpdmVuIGNhbGVuZGFyIGRhdGUuIEEgdGltZS1sZXNzIHJvdyBpcyBhbHdheXMgc2hvd24uICovXG5leHBvcnQgZnVuY3Rpb24gc2NoZWR1bGVkT24ocm93LCBpc28pIHtcbiAgaWYgKCFyb3c/LnRpbWUpIHJldHVybiB0cnVlXG4gIGNvbnN0IGRheSA9IHdlZWtkYXlPZihpc28pXG4gIHJldHVybiBkYXkgPT09IG51bGwgPyB0cnVlIDogcmVtaW5kZXJEYXlzKHJvdykuaW5jbHVkZXMoZGF5KVxufVxuXG4vKiogVHJ1ZSB3aGVuIHRoZSByZW1pbmRlciByZXBlYXRzIGV2ZXJ5IGRheSAob3IgY2FycmllcyBubyBleHBsaWNpdCBkYXlzKS4gKi9cbmV4cG9ydCBjb25zdCBldmVyeURheSA9IHJvdyA9PiByZW1pbmRlckRheXMocm93KS5sZW5ndGggPT09IDdcbiJdLCJmaWxlIjoiL3NyYy9kb21haW5zL251dHJpdGlvbi9saWIvbWVkaWNhdGlvbi9zY2hlZHVsZS5qcyJ9
+
+//# vitestCache=W3siZmlsZSI6IjEiLCJpZCI6IjEiLCJ1cmwiOiIyIiwiaW1wb3J0ZWRVcmxzIjoiMyIsIm1hcHBpbmdzIjpmYWxzZX0sIkQ6L2NvZGUvbmV3LXNwb3J0IDIvZnJvbnRlbmQvc3JjL2RvbWFpbnMvbnV0cml0aW9uL2xpYi9tZWRpY2F0aW9uL3NjaGVkdWxlLmpzIiwiL3NyYy9kb21haW5zL251dHJpdGlvbi9saWIvbWVkaWNhdGlvbi9zY2hlZHVsZS5qcyIsW11d

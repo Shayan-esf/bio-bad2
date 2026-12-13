@@ -15,7 +15,7 @@ import BrandLoadingScreen from '@shared/ui/BrandLoadingScreen.jsx'
 import { askAddDeviceData } from '@app/sheets.jsx'
 import { passwordOn, PasswordRegisterForm, openPasswordSignIn } from './PasswordAuth.jsx'
 import { ConnectSheet } from './MobileOnboarding.jsx'
-import { markAppIntroPending } from '../lib/first-run.js'
+import { markAppIntroPending, markFirstLoginOnboardingIfNeeded } from '../lib/first-run.js'
 import { isLocalhost, loginAsLocalAdmin } from '@app/lib/dev-auth.js'
 import { getSavedReferralCode, saveReferralCode } from '@domains/referral/lib/referral-model.js'
 import { MOBILE, SERVER_URL, isAndroid } from '@app/lib/mobile.js'
@@ -33,7 +33,7 @@ function RegisterSheet({ close, autoPasskey = false }) {
   // browser that cannot make a passkey. Where both work, the passkey stays the first one.
   const pwOn = passwordOn(config)
   const fixedMobile = MOBILE && !!SERVER_URL
-  const [how, setHow] = useState(pwOn ? 'password' : (webauthnOK() ? 'passkey' : 'password'))
+  const [how, setHow] = useState(webauthnOK() ? 'passkey' : 'password')
   const ref = useRef(null)
   useEffect(() => { setTimeout(() => ref.current?.focus(), 250) }, [])
   // Boot already fetched this; retry here only if that attempt failed, so the invite field still
@@ -155,6 +155,7 @@ export default function Login() {
       const u = await passkeyLogin()
       setUser(u, { adopt: true })
       await adoptProfile(askAddDeviceData)
+      markFirstLoginOnboardingIfNeeded(u.id, useStore.getState().S)
       useUI.getState().toast(t('Welcome back, {0}', u.name))
     } catch (e) {
       if (e?.status === 403 && (e?.data?.code === 'account_disabled' || e?.data?.banned)) {

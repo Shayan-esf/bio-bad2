@@ -1,0 +1,57 @@
+__vite_ssr_exportName__("INJURY_ZONES", () => { try { return INJURY_ZONES } catch {} });
+__vite_ssr_exportName__("toggleInjuryZone", () => { try { return toggleInjuryZone } catch {} });
+__vite_ssr_exportName__("isInjuryZoneSelected", () => { try { return isInjuryZoneSelected } catch {} });
+// Injury zones offered in the onboarding injury step. The ids are the contract: the profile
+// sheet maps them back to labels, and the workout filter matches them by name.
+const INJURY_ZONES = [
+	{
+		id: "none",
+		label: "هیچ‌کدوم"
+	},
+	{
+		id: "shoulder",
+		label: "شانه"
+	},
+	{
+		id: "elbow",
+		label: "آرنج"
+	},
+	{
+		id: "wrist",
+		label: "مچ دست"
+	},
+	{
+		id: "knee",
+		label: "زانو"
+	},
+	{
+		id: "ankle",
+		label: "مچ پا"
+	},
+	{
+		id: "lower_back",
+		label: "کمر"
+	},
+	{
+		id: "neck",
+		label: "گردن"
+	},
+	{
+		id: "pelvis",
+		label: "لگن"
+	}
+];
+// Selecting a zone replaces «هیچ‌کدوم»; «هیچ‌کدوم» clears the whole selection.
+function toggleInjuryZone(selected, id) {
+	if (id === "none") return [];
+	if (selected.includes(id)) return selected.filter((item) => item !== id);
+	return [...selected.filter((item) => item !== "none"), id];
+};
+function isInjuryZoneSelected(selected, id) {
+	if (id === "none") return selected.length === 0 || selected.includes("none");
+	return selected.includes(id);
+}
+//# sourceMappingSource=vite-generated
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJtYXBwaW5ncyI6IkFBQUEsQ0FBQTs7Ozs7QUFFTyxNQUFNLGVBQWU7Q0FDMUI7RUFBRSxJQUFJO0VBQVEsT0FBTztDQUFXO0NBQ2hDO0VBQUUsSUFBSTtFQUFZLE9BQU87Q0FBTztDQUNoQztFQUFFLElBQUk7RUFBUyxPQUFPO0NBQU87Q0FDN0I7RUFBRSxJQUFJO0VBQVMsT0FBTztDQUFTO0NBQy9CO0VBQUUsSUFBSTtFQUFRLE9BQU87Q0FBTztDQUM1QjtFQUFFLElBQUk7RUFBUyxPQUFPO0NBQVE7Q0FDOUI7RUFBRSxJQUFJO0VBQWMsT0FBTztDQUFNO0NBQ2pDO0VBQUUsSUFBSTtFQUFRLE9BQU87Q0FBTztDQUM1QjtFQUFFLElBQUk7RUFBVSxPQUFPO0NBQU07QUFDL0I7O0FBR08sU0FBUyxpQkFBaUIsVUFBVSxJQUFJO0NBQzdDLElBQUksT0FBTyxRQUFRLE9BQU8sQ0FBQztDQUMzQixJQUFJLFNBQVMsU0FBUyxFQUFFLEdBQUcsT0FBTyxTQUFTLFFBQU8sU0FBUSxTQUFTLEVBQUU7Q0FDckUsT0FBTyxDQUFDLEdBQUcsU0FBUyxRQUFPLFNBQVEsU0FBUyxNQUFNLEdBQUcsRUFBRTtBQUN6RDtBQUVPLFNBQVMscUJBQXFCLFVBQVUsSUFBSTtDQUNqRCxJQUFJLE9BQU8sUUFBUSxPQUFPLFNBQVMsV0FBVyxLQUFLLFNBQVMsU0FBUyxNQUFNO0NBQzNFLE9BQU8sU0FBUyxTQUFTLEVBQUU7QUFDN0IiLCJuYW1lcyI6W10sImlnbm9yZUxpc3QiOltdLCJzb3VyY2VzIjpbImluanVyeS16b25lcy5qcyJdLCJzb3VyY2VzQ29udGVudCI6WyIvLyBJbmp1cnkgem9uZXMgb2ZmZXJlZCBpbiB0aGUgb25ib2FyZGluZyBpbmp1cnkgc3RlcC4gVGhlIGlkcyBhcmUgdGhlIGNvbnRyYWN0OiB0aGUgcHJvZmlsZVxuLy8gc2hlZXQgbWFwcyB0aGVtIGJhY2sgdG8gbGFiZWxzLCBhbmQgdGhlIHdvcmtvdXQgZmlsdGVyIG1hdGNoZXMgdGhlbSBieSBuYW1lLlxuZXhwb3J0IGNvbnN0IElOSlVSWV9aT05FUyA9IFtcbiAgeyBpZDogJ25vbmUnLCBsYWJlbDogJ9mH24zahuKAjNqp2K/ZiNmFJyB9LFxuICB7IGlkOiAnc2hvdWxkZXInLCBsYWJlbDogJ9i02KfZhtmHJyB9LFxuICB7IGlkOiAnZWxib3cnLCBsYWJlbDogJ9ii2LHZhtisJyB9LFxuICB7IGlkOiAnd3Jpc3QnLCBsYWJlbDogJ9mF2oYg2K/Ys9iqJyB9LFxuICB7IGlkOiAna25lZScsIGxhYmVsOiAn2LLYp9mG2YgnIH0sXG4gIHsgaWQ6ICdhbmtsZScsIGxhYmVsOiAn2YXahiDZvtinJyB9LFxuICB7IGlkOiAnbG93ZXJfYmFjaycsIGxhYmVsOiAn2qnZhdixJyB9LFxuICB7IGlkOiAnbmVjaycsIGxhYmVsOiAn2q/Ysdiv2YYnIH0sXG4gIHsgaWQ6ICdwZWx2aXMnLCBsYWJlbDogJ9mE2q/ZhicgfSxcbl1cblxuLy8gU2VsZWN0aW5nIGEgem9uZSByZXBsYWNlcyDCq9mH24zahuKAjNqp2K/ZiNmFwrs7IMKr2YfbjNqG4oCM2qnYr9mI2YXCuyBjbGVhcnMgdGhlIHdob2xlIHNlbGVjdGlvbi5cbmV4cG9ydCBmdW5jdGlvbiB0b2dnbGVJbmp1cnlab25lKHNlbGVjdGVkLCBpZCkge1xuICBpZiAoaWQgPT09ICdub25lJykgcmV0dXJuIFtdXG4gIGlmIChzZWxlY3RlZC5pbmNsdWRlcyhpZCkpIHJldHVybiBzZWxlY3RlZC5maWx0ZXIoaXRlbSA9PiBpdGVtICE9PSBpZClcbiAgcmV0dXJuIFsuLi5zZWxlY3RlZC5maWx0ZXIoaXRlbSA9PiBpdGVtICE9PSAnbm9uZScpLCBpZF1cbn1cblxuZXhwb3J0IGZ1bmN0aW9uIGlzSW5qdXJ5Wm9uZVNlbGVjdGVkKHNlbGVjdGVkLCBpZCkge1xuICBpZiAoaWQgPT09ICdub25lJykgcmV0dXJuIHNlbGVjdGVkLmxlbmd0aCA9PT0gMCB8fCBzZWxlY3RlZC5pbmNsdWRlcygnbm9uZScpXG4gIHJldHVybiBzZWxlY3RlZC5pbmNsdWRlcyhpZClcbn1cbiJdLCJmaWxlIjoiL3NyYy9kb21haW5zL2NvbXBhbmlvbi9saWIvaW5qdXJ5LXpvbmVzLmpzIn0=
+
+//# vitestCache=W3siZmlsZSI6IjEiLCJpZCI6IjEiLCJ1cmwiOiIyIiwiaW1wb3J0ZWRVcmxzIjoiMyIsIm1hcHBpbmdzIjpmYWxzZX0sIkQ6L2NvZGUvbmV3LXNwb3J0IDIvZnJvbnRlbmQvc3JjL2RvbWFpbnMvY29tcGFuaW9uL2xpYi9pbmp1cnktem9uZXMuanMiLCIvc3JjL2RvbWFpbnMvY29tcGFuaW9uL2xpYi9pbmp1cnktem9uZXMuanMiLFtdXQ==

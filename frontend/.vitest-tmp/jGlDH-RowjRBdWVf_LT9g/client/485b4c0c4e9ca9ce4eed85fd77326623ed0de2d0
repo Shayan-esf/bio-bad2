@@ -1,0 +1,69 @@
+__vite_ssr_exportName__("default", () => { try { return WomensAthleticSections } catch {} });
+const __vite_ssr_import_0__ = await __vite_ssr_import__("/src/domains/health/features/womens-details/CycleTrainingLoadCard.jsx", {"importedNames":["default"]});
+const __vite_ssr_import_1__ = await __vite_ssr_import__("/src/domains/health/features/womens-details/CycleProtocolCard.jsx", {"importedNames":["default"]});
+const __vite_ssr_import_2__ = await __vite_ssr_import__("/src/domains/health/features/womens-details/CycleReadinessCard.jsx", {"importedNames":["default"]});
+const __vite_ssr_import_3__ = await __vite_ssr_import__("/src/domains/health/features/womens-details/CycleAdviceCard.jsx", {"importedNames":["default"]});
+const __vite_ssr_import_4__ = await __vite_ssr_import__("/src/domains/health/features/womens-details/CyclePredictionsCard.jsx", {"importedNames":["default"]});
+const __vite_ssr_import_5__ = await __vite_ssr_import__("/node_modules/react/jsx-dev-runtime.js", {"importedNames":["jsxDEV","Fragment"]});
+
+
+
+
+
+var _jsxFileName = "D:/code/new-sport 2/frontend/src/domains/health/features/womens-details/WomensAthleticSections.jsx";
+
+/**
+* WomensAthleticSections
+* Renders athletic adaptations, phase protocols, readiness score,
+* advice, and upcoming cycle predictions.
+*/
+function WomensAthleticSections({ mode = "track", day = 14, cycleLength = 28, modulesConfig = {} }) {
+	if (mode === "pregnant") return null;
+	return /* @__PURE__ */ (0,__vite_ssr_import_5__.jsxDEV)((0,__vite_ssr_import_5__.Fragment), { children: [
+		modulesConfig.womens_training_load && /* @__PURE__ */ (0,__vite_ssr_import_5__.jsxDEV)((0,__vite_ssr_import_0__.default), {
+			day,
+			cycleLength
+		}, void 0, false, {
+			fileName: _jsxFileName,
+			lineNumber: 24,
+			columnNumber: 9
+		}, this),
+		modulesConfig.cycle_protocol && /* @__PURE__ */ (0,__vite_ssr_import_5__.jsxDEV)((0,__vite_ssr_import_1__.default), {
+			day,
+			cycleLength
+		}, void 0, false, {
+			fileName: _jsxFileName,
+			lineNumber: 29,
+			columnNumber: 9
+		}, this),
+		modulesConfig.cycle_readiness && /* @__PURE__ */ (0,__vite_ssr_import_5__.jsxDEV)((0,__vite_ssr_import_2__.default), {
+			day,
+			cycleLength
+		}, void 0, false, {
+			fileName: _jsxFileName,
+			lineNumber: 34,
+			columnNumber: 9
+		}, this),
+		modulesConfig.womens_predictions && /* @__PURE__ */ (0,__vite_ssr_import_5__.jsxDEV)((0,__vite_ssr_import_4__.default), { day }, void 0, false, {
+			fileName: _jsxFileName,
+			lineNumber: 39,
+			columnNumber: 9
+		}, this),
+		modulesConfig.cycle_advice && /* @__PURE__ */ (0,__vite_ssr_import_5__.jsxDEV)((0,__vite_ssr_import_3__.default), {
+			day,
+			cycleLength
+		}, void 0, false, {
+			fileName: _jsxFileName,
+			lineNumber: 44,
+			columnNumber: 9
+		}, this)
+	] }, void 0, true, {
+		fileName: _jsxFileName,
+		lineNumber: 21,
+		columnNumber: 5
+	}, this);
+}
+//# sourceMappingSource=vite-generated
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJtYXBwaW5ncyI6IkFBQUEsQ0FBQTtBQUFBO0FBQ0E7QUFDQTtBQUNBO0FBQ0E7Ozs7Ozs7Ozs7Ozs7O0FBT2UsU0FBUyx1QkFBdUIsRUFDN0MsT0FBTyxTQUNQLE1BQU0sSUFDTixjQUFjLElBQ2QsZ0JBQWdCLENBQUMsS0FDaEI7Q0FDRCxJQUFJLFNBQVMsWUFBWSxPQUFPO0NBRWhDLE9BQ0U7RUFFRyxjQUFjLHdCQUNiLG9EQUFDLGdDQUFEO0dBQTRCO0dBQWtCO0VBQWM7Ozs7O0VBSTdELGNBQWMsa0JBQ2Isb0RBQUMsZ0NBQUQ7R0FBd0I7R0FBa0I7RUFBYzs7Ozs7RUFJekQsY0FBYyxtQkFDYixvREFBQyxnQ0FBRDtHQUF5QjtHQUFrQjtFQUFjOzs7OztFQUkxRCxjQUFjLHNCQUNiLG9EQUFDLGdDQUFELEVBQTJCLElBQU07Ozs7O0VBSWxDLGNBQWMsZ0JBQ2Isb0RBQUMsZ0NBQUQ7R0FBc0I7R0FBa0I7RUFBYzs7Ozs7Q0FFeEQ7Ozs7O0FBRU4iLCJuYW1lcyI6W10sImlnbm9yZUxpc3QiOltdLCJzb3VyY2VzIjpbIldvbWVuc0F0aGxldGljU2VjdGlvbnMuanN4Il0sInNvdXJjZXNDb250ZW50IjpbImltcG9ydCBDeWNsZVRyYWluaW5nTG9hZENhcmQgZnJvbSAnLi9DeWNsZVRyYWluaW5nTG9hZENhcmQuanN4J1xuaW1wb3J0IEN5Y2xlUHJvdG9jb2xDYXJkIGZyb20gJy4vQ3ljbGVQcm90b2NvbENhcmQuanN4J1xuaW1wb3J0IEN5Y2xlUmVhZGluZXNzQ2FyZCBmcm9tICcuL0N5Y2xlUmVhZGluZXNzQ2FyZC5qc3gnXG5pbXBvcnQgQ3ljbGVBZHZpY2VDYXJkIGZyb20gJy4vQ3ljbGVBZHZpY2VDYXJkLmpzeCdcbmltcG9ydCBDeWNsZVByZWRpY3Rpb25zQ2FyZCBmcm9tICcuL0N5Y2xlUHJlZGljdGlvbnNDYXJkLmpzeCdcblxuLyoqXG4gKiBXb21lbnNBdGhsZXRpY1NlY3Rpb25zXG4gKiBSZW5kZXJzIGF0aGxldGljIGFkYXB0YXRpb25zLCBwaGFzZSBwcm90b2NvbHMsIHJlYWRpbmVzcyBzY29yZSxcbiAqIGFkdmljZSwgYW5kIHVwY29taW5nIGN5Y2xlIHByZWRpY3Rpb25zLlxuICovXG5leHBvcnQgZGVmYXVsdCBmdW5jdGlvbiBXb21lbnNBdGhsZXRpY1NlY3Rpb25zKHtcbiAgbW9kZSA9ICd0cmFjaycsXG4gIGRheSA9IDE0LFxuICBjeWNsZUxlbmd0aCA9IDI4LFxuICBtb2R1bGVzQ29uZmlnID0ge31cbn0pIHtcbiAgaWYgKG1vZGUgPT09ICdwcmVnbmFudCcpIHJldHVybiBudWxsXG5cbiAgcmV0dXJuIChcbiAgICA8PlxuICAgICAgey8qIDEuIFRyYWluaW5nIExvYWQgQ2VpbGluZyAqL31cbiAgICAgIHttb2R1bGVzQ29uZmlnLndvbWVuc190cmFpbmluZ19sb2FkICYmIChcbiAgICAgICAgPEN5Y2xlVHJhaW5pbmdMb2FkQ2FyZCBkYXk9e2RheX0gY3ljbGVMZW5ndGg9e2N5Y2xlTGVuZ3RofSAvPlxuICAgICAgKX1cblxuICAgICAgey8qIDIuIFBoeXNpb2xvZ2ljYWwgUHJvdG9jb2wgKE51dHJpdGlvbiwgQ2FmZmVpbmUsIE1vdmVtZW50KSAqL31cbiAgICAgIHttb2R1bGVzQ29uZmlnLmN5Y2xlX3Byb3RvY29sICYmIChcbiAgICAgICAgPEN5Y2xlUHJvdG9jb2xDYXJkIGRheT17ZGF5fSBjeWNsZUxlbmd0aD17Y3ljbGVMZW5ndGh9IC8+XG4gICAgICApfVxuXG4gICAgICB7LyogMy4gQ3ljbGUgUmVhZGluZXNzIFNjb3JlICovfVxuICAgICAge21vZHVsZXNDb25maWcuY3ljbGVfcmVhZGluZXNzICYmIChcbiAgICAgICAgPEN5Y2xlUmVhZGluZXNzQ2FyZCBkYXk9e2RheX0gY3ljbGVMZW5ndGg9e2N5Y2xlTGVuZ3RofSAvPlxuICAgICAgKX1cblxuICAgICAgey8qIDQuIFVwY29taW5nIFByZWRpY3Rpb25zICYgTWlsZXN0b25lcyAqL31cbiAgICAgIHttb2R1bGVzQ29uZmlnLndvbWVuc19wcmVkaWN0aW9ucyAmJiAoXG4gICAgICAgIDxDeWNsZVByZWRpY3Rpb25zQ2FyZCBkYXk9e2RheX0gLz5cbiAgICAgICl9XG5cbiAgICAgIHsvKiA1LiBQaGFzZSBBZHZpY2UgKERvcyAmIERvbid0cykgKi99XG4gICAgICB7bW9kdWxlc0NvbmZpZy5jeWNsZV9hZHZpY2UgJiYgKFxuICAgICAgICA8Q3ljbGVBZHZpY2VDYXJkIGRheT17ZGF5fSBjeWNsZUxlbmd0aD17Y3ljbGVMZW5ndGh9IC8+XG4gICAgICApfVxuICAgIDwvPlxuICApXG59XG4iXSwiZmlsZSI6Ii9zcmMvZG9tYWlucy9oZWFsdGgvZmVhdHVyZXMvd29tZW5zLWRldGFpbHMvV29tZW5zQXRobGV0aWNTZWN0aW9ucy5qc3gifQ==
+
+//# vitestCache=W3siZmlsZSI6IjEiLCJpZCI6IjEiLCJ1cmwiOiIyIiwiaW1wb3J0ZWRVcmxzIjoiMyIsIm1hcHBpbmdzIjpmYWxzZX0sIkQ6L2NvZGUvbmV3LXNwb3J0IDIvZnJvbnRlbmQvc3JjL2RvbWFpbnMvaGVhbHRoL2ZlYXR1cmVzL3dvbWVucy1kZXRhaWxzL1dvbWVuc0F0aGxldGljU2VjdGlvbnMuanN4IiwiL3NyYy9kb21haW5zL2hlYWx0aC9mZWF0dXJlcy93b21lbnMtZGV0YWlscy9Xb21lbnNBdGhsZXRpY1NlY3Rpb25zLmpzeCIsW11d

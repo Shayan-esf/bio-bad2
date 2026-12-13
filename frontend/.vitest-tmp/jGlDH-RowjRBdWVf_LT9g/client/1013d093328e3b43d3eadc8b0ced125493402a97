@@ -1,0 +1,51 @@
+__vite_ssr_exportName__("default", () => { try { return DossierChipRail } catch {} });
+const __vite_ssr_import_0__ = await __vite_ssr_import__("/node_modules/react/index.js", {"importedNames":["useEffect","useRef","useState"]});
+const __vite_ssr_import_1__ = await __vite_ssr_import__("/node_modules/react/jsx-dev-runtime.js", {"importedNames":["jsxDEV"]});
+
+var _jsxFileName = "D:/code/new-sport 2/frontend/src/domains/coaching/components/ui/DossierChipRail.jsx";
+
+function DossierChipRail({ children, className = "", ariaLabel, ...rest }) {
+	const railRef = (0,__vite_ssr_import_0__.useRef)(null);
+	const [fade, setFade] = (0,__vite_ssr_import_0__.useState)({
+		start: false,
+		end: false
+	});
+	// Fade only the edge that actually hides chips: fading the reading edge made the first chip
+	// look clipped, which on a right-aligned RTL row reads as a broken layout.
+	(0,__vite_ssr_import_0__.useEffect)(() => {
+		const rail = railRef.current;
+		if (!rail) return;
+		const sync = () => {
+			const max = rail.scrollWidth - rail.clientWidth;
+			const pos = Math.abs(rail.scrollLeft);
+			setFade({
+				start: pos > 2,
+				end: max > 2 && pos < max - 2
+			});
+		};
+		sync();
+		rail.addEventListener("scroll", sync, { passive: true });
+		const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(sync);
+		observer?.observe(rail);
+		return () => {
+			rail.removeEventListener("scroll", sync);
+			observer?.disconnect();
+		};
+	}, []);
+	return /* @__PURE__ */ (0,__vite_ssr_import_1__.jsxDEV)("div", {
+		ref: railRef,
+		role: ariaLabel ? "group" : undefined,
+		"aria-label": ariaLabel,
+		className: `dossier-rail${fade.start ? " is-fade-start" : ""}${fade.end ? " is-fade-end" : ""} ${className}`,
+		...rest,
+		children
+	}, void 0, false, {
+		fileName: _jsxFileName,
+		lineNumber: 28,
+		columnNumber: 5
+	}, this);
+}
+//# sourceMappingSource=vite-generated
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJtYXBwaW5ncyI6IkFBQUEsQ0FBQTtBQUFBOzs7OztBQUVlLFNBQVMsZ0JBQWdCLEVBQUUsVUFBVSxZQUFZLElBQUksV0FBVyxHQUFHLFFBQVE7Q0FDeEYsTUFBTSxVQUFVLGlDQUFPLElBQUk7Q0FDM0IsTUFBTSxDQUFDLE1BQU0sV0FBVyxtQ0FBUztFQUFFLE9BQU87RUFBTyxLQUFLO0NBQU0sQ0FBQzs7O0NBSTdELDBDQUFnQjtFQUNkLE1BQU0sT0FBTyxRQUFRO0VBQ3JCLElBQUksQ0FBQyxNQUFNO0VBQ1gsTUFBTSxhQUFhO0dBQ2pCLE1BQU0sTUFBTSxLQUFLLGNBQWMsS0FBSztHQUNwQyxNQUFNLE1BQU0sS0FBSyxJQUFJLEtBQUssVUFBVTtHQUNwQyxRQUFRO0lBQUUsT0FBTyxNQUFNO0lBQUcsS0FBSyxNQUFNLEtBQUssTUFBTSxNQUFNO0dBQUUsQ0FBQztFQUMzRDtFQUNBLEtBQUs7RUFDTCxLQUFLLGlCQUFpQixVQUFVLE1BQU0sRUFBRSxTQUFTLEtBQUssQ0FBQztFQUN2RCxNQUFNLFdBQVcsT0FBTyxtQkFBbUIsY0FBYyxPQUFPLElBQUksZUFBZSxJQUFJO0VBQ3ZGLFVBQVUsUUFBUSxJQUFJO0VBQ3RCLGFBQWE7R0FDWCxLQUFLLG9CQUFvQixVQUFVLElBQUk7R0FDdkMsVUFBVSxXQUFXO0VBQ3ZCO0NBQ0YsR0FBRyxDQUFDLENBQUM7Q0FFTCxPQUNFLGlEQUFDLE9BQUQ7RUFDRSxLQUFLO0VBQ0wsTUFBTSxZQUFZLFVBQVU7RUFDNUIsY0FBWTtFQUNaLFdBQVcsZUFBZSxLQUFLLFFBQVEsbUJBQW1CLEtBQUssS0FBSyxNQUFNLGlCQUFpQixHQUFHLEdBQUc7RUFDakcsR0FBSTtFQUVIO0NBQ0U7Ozs7O0FBRVQiLCJuYW1lcyI6W10sImlnbm9yZUxpc3QiOltdLCJzb3VyY2VzIjpbIkRvc3NpZXJDaGlwUmFpbC5qc3giXSwic291cmNlc0NvbnRlbnQiOlsiaW1wb3J0IHsgdXNlRWZmZWN0LCB1c2VSZWYsIHVzZVN0YXRlIH0gZnJvbSAncmVhY3QnXG5cbmV4cG9ydCBkZWZhdWx0IGZ1bmN0aW9uIERvc3NpZXJDaGlwUmFpbCh7IGNoaWxkcmVuLCBjbGFzc05hbWUgPSAnJywgYXJpYUxhYmVsLCAuLi5yZXN0IH0pIHtcbiAgY29uc3QgcmFpbFJlZiA9IHVzZVJlZihudWxsKVxuICBjb25zdCBbZmFkZSwgc2V0RmFkZV0gPSB1c2VTdGF0ZSh7IHN0YXJ0OiBmYWxzZSwgZW5kOiBmYWxzZSB9KVxuXG4gIC8vIEZhZGUgb25seSB0aGUgZWRnZSB0aGF0IGFjdHVhbGx5IGhpZGVzIGNoaXBzOiBmYWRpbmcgdGhlIHJlYWRpbmcgZWRnZSBtYWRlIHRoZSBmaXJzdCBjaGlwXG4gIC8vIGxvb2sgY2xpcHBlZCwgd2hpY2ggb24gYSByaWdodC1hbGlnbmVkIFJUTCByb3cgcmVhZHMgYXMgYSBicm9rZW4gbGF5b3V0LlxuICB1c2VFZmZlY3QoKCkgPT4ge1xuICAgIGNvbnN0IHJhaWwgPSByYWlsUmVmLmN1cnJlbnRcbiAgICBpZiAoIXJhaWwpIHJldHVyblxuICAgIGNvbnN0IHN5bmMgPSAoKSA9PiB7XG4gICAgICBjb25zdCBtYXggPSByYWlsLnNjcm9sbFdpZHRoIC0gcmFpbC5jbGllbnRXaWR0aFxuICAgICAgY29uc3QgcG9zID0gTWF0aC5hYnMocmFpbC5zY3JvbGxMZWZ0KVxuICAgICAgc2V0RmFkZSh7IHN0YXJ0OiBwb3MgPiAyLCBlbmQ6IG1heCA+IDIgJiYgcG9zIDwgbWF4IC0gMiB9KVxuICAgIH1cbiAgICBzeW5jKClcbiAgICByYWlsLmFkZEV2ZW50TGlzdGVuZXIoJ3Njcm9sbCcsIHN5bmMsIHsgcGFzc2l2ZTogdHJ1ZSB9KVxuICAgIGNvbnN0IG9ic2VydmVyID0gdHlwZW9mIFJlc2l6ZU9ic2VydmVyID09PSAndW5kZWZpbmVkJyA/IG51bGwgOiBuZXcgUmVzaXplT2JzZXJ2ZXIoc3luYylcbiAgICBvYnNlcnZlcj8ub2JzZXJ2ZShyYWlsKVxuICAgIHJldHVybiAoKSA9PiB7XG4gICAgICByYWlsLnJlbW92ZUV2ZW50TGlzdGVuZXIoJ3Njcm9sbCcsIHN5bmMpXG4gICAgICBvYnNlcnZlcj8uZGlzY29ubmVjdCgpXG4gICAgfVxuICB9LCBbXSlcblxuICByZXR1cm4gKFxuICAgIDxkaXZcbiAgICAgIHJlZj17cmFpbFJlZn1cbiAgICAgIHJvbGU9e2FyaWFMYWJlbCA/ICdncm91cCcgOiB1bmRlZmluZWR9XG4gICAgICBhcmlhLWxhYmVsPXthcmlhTGFiZWx9XG4gICAgICBjbGFzc05hbWU9e2Bkb3NzaWVyLXJhaWwke2ZhZGUuc3RhcnQgPyAnIGlzLWZhZGUtc3RhcnQnIDogJyd9JHtmYWRlLmVuZCA/ICcgaXMtZmFkZS1lbmQnIDogJyd9ICR7Y2xhc3NOYW1lfWB9XG4gICAgICB7Li4ucmVzdH1cbiAgICA+XG4gICAgICB7Y2hpbGRyZW59XG4gICAgPC9kaXY+XG4gIClcbn0iXSwiZmlsZSI6Ii9zcmMvZG9tYWlucy9jb2FjaGluZy9jb21wb25lbnRzL3VpL0Rvc3NpZXJDaGlwUmFpbC5qc3gifQ==
+
+//# vitestCache=W3siZmlsZSI6IjEiLCJpZCI6IjEiLCJ1cmwiOiIyIiwiaW1wb3J0ZWRVcmxzIjoiMyIsIm1hcHBpbmdzIjpmYWxzZX0sIkQ6L2NvZGUvbmV3LXNwb3J0IDIvZnJvbnRlbmQvc3JjL2RvbWFpbnMvY29hY2hpbmcvY29tcG9uZW50cy91aS9Eb3NzaWVyQ2hpcFJhaWwuanN4IiwiL3NyYy9kb21haW5zL2NvYWNoaW5nL2NvbXBvbmVudHMvdWkvRG9zc2llckNoaXBSYWlsLmpzeCIsW11d

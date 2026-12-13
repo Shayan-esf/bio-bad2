@@ -1,0 +1,91 @@
+__vite_ssr_exportName__("default", () => { try { return TodaySolarSection } catch {} });
+const __vite_ssr_import_0__ = await __vite_ssr_import__("/node_modules/react/index.js", {"importedNames":["useState"]});
+const __vite_ssr_import_1__ = await __vite_ssr_import__("/node_modules/react-router-dom/dist/index.js", {"importedNames":["useNavigate"]});
+const __vite_ssr_import_2__ = await __vite_ssr_import__("/src/store/core/useStore.js", {"importedNames":["useStore"]});
+const __vite_ssr_import_3__ = await __vite_ssr_import__("/src/store/ui/useUI.js", {"importedNames":["useUI"]});
+const __vite_ssr_import_4__ = await __vite_ssr_import__("/src/shared/lib/i18n/i18n.js", {"importedNames":["baseLang","getLang"]});
+const __vite_ssr_import_5__ = await __vite_ssr_import__("/src/shared/lib/i18n/format.js", {"importedNames":["fmtDate","todayISO"]});
+const __vite_ssr_import_6__ = await __vite_ssr_import__("/src/domains/addons/lib/addon-store.js", {"importedNames":["isAddonActive"]});
+const __vite_ssr_import_7__ = await __vite_ssr_import__("/src/domains/solar/index.js", {"importedNames":["SolarLogSheet","SolarTodayCard","logSolarVisit","setSolarReminder","solarOf"]});
+const __vite_ssr_import_8__ = await __vite_ssr_import__("/src/app/lib/mobile.js", {"importedNames":["MOBILE","ensureNotifyPermission"]});
+const __vite_ssr_import_9__ = await __vite_ssr_import__("/node_modules/react/jsx-dev-runtime.js", {"importedNames":["jsxDEV"]});
+
+
+
+
+
+
+
+
+
+var _jsxFileName = "D:/code/new-sport 2/frontend/src/domains/today/features/solar/TodaySolarSection.jsx";
+
+// Dashboard door for the solar add-on: the glance card with a one-tap session log, the reminder
+// switch, and the way into /solar for history and package management.
+function TodaySolarSection() {
+	const nav = (0,__vite_ssr_import_1__.useNavigate)();
+	const S = (0,__vite_ssr_import_2__.useStore)((s) => s.S);
+	const update = (0,__vite_ssr_import_2__.useStore)((s) => s.update);
+	const toast = (0,__vite_ssr_import_3__.useUI)((s) => s.toast);
+	const isFa = (0,__vite_ssr_import_4__.baseLang)((0,__vite_ssr_import_4__.getLang)()) === "fa";
+	const today = (0,__vite_ssr_import_5__.todayISO)();
+	const [logOpen, setLogOpen] = (0,__vite_ssr_import_0__.useState)(false);
+	if (!(0,__vite_ssr_import_6__.isAddonActive)(S, "solar_lotion")) return null;
+	const reminder = (0,__vite_ssr_import_7__.solarOf)(S).reminder;
+	const toggleReminder = async () => {
+		const next = !reminder.on;
+		if (next && __vite_ssr_import_8__.MOBILE) {
+			const allowed = await (0,__vite_ssr_import_8__.ensureNotifyPermission)();
+			if (!allowed) {
+				toast?.(isFa ? "اجازه اعلان داده نشد" : "Notification permission was not granted");
+				return;
+			}
+		};
+		(0,__vite_ssr_import_7__.setSolarReminder)(update, { on: next }, {
+			toast,
+			isFa
+		});
+	};
+	const handleLog = (payload) => {
+		(0,__vite_ssr_import_7__.logSolarVisit)(update, {
+			...payload,
+			d: today
+		}, {
+			toast,
+			isFa
+		});
+		setLogOpen(false);
+	};
+	return /* @__PURE__ */ (0,__vite_ssr_import_9__.jsxDEV)("div", {
+		className: "mb-4",
+		children: [/* @__PURE__ */ (0,__vite_ssr_import_9__.jsxDEV)((0,__vite_ssr_import_7__.SolarTodayCard), {
+			S,
+			isFa,
+			today,
+			onOpen: () => nav("/solar"),
+			onLog: () => setLogOpen(true),
+			onToggleReminder: toggleReminder
+		}, void 0, false, {
+			fileName: _jsxFileName,
+			lineNumber: 51,
+			columnNumber: 7
+		}, this), logOpen && /* @__PURE__ */ (0,__vite_ssr_import_9__.jsxDEV)((0,__vite_ssr_import_7__.SolarLogSheet), {
+			isFa,
+			dateLabel: (0,__vite_ssr_import_5__.fmtDate)(today, true),
+			onClose: () => setLogOpen(false),
+			onConfirm: handleLog
+		}, void 0, false, {
+			fileName: _jsxFileName,
+			lineNumber: 60,
+			columnNumber: 9
+		}, this)]
+	}, void 0, true, {
+		fileName: _jsxFileName,
+		lineNumber: 50,
+		columnNumber: 5
+	}, this);
+}
+//# sourceMappingSource=vite-generated
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJtYXBwaW5ncyI6IkFBQUEsQ0FBQTtBQUFBO0FBQ0E7QUFDQTtBQUNBO0FBQ0E7QUFDQTtBQUNBO0FBQ0E7QUFPQTs7Ozs7Ozs7Ozs7Ozs7O0FBSWUsU0FBUyxvQkFBb0I7Q0FDMUMsTUFBTSxNQUFNLHVDQUFZO0NBQ3hCLE1BQU0sSUFBSSxvQ0FBUyxNQUFLLEVBQUUsQ0FBQztDQUMzQixNQUFNLFNBQVMsb0NBQVMsTUFBSyxFQUFFLE1BQU07Q0FDckMsTUFBTSxRQUFRLGlDQUFNLE1BQUssRUFBRSxLQUFLO0NBQ2hDLE1BQU0sT0FBTyxtQ0FBUyxtQ0FBUyxNQUFNO0NBQ3JDLE1BQU0sUUFBUSxvQ0FBUztDQUN2QixNQUFNLENBQUMsU0FBUyxjQUFjLG1DQUFTLEtBQUs7Q0FFNUMsSUFBSSxDQUFDLHdDQUFjLEdBQUcsY0FBYyxHQUFHLE9BQU87Q0FFOUMsTUFBTSxXQUFXLGtDQUFRLENBQUMsQ0FBQyxDQUFDO0NBRTVCLE1BQU0saUJBQWlCLFlBQVk7RUFDakMsTUFBTSxPQUFPLENBQUMsU0FBUztFQUN2QixJQUFJLFFBQVEsOEJBQVE7R0FDbEIsTUFBTSxVQUFVLE1BQU0sa0RBQXVCO0dBQzdDLElBQUksQ0FBQyxTQUFTO0lBQ1osUUFBUSxPQUFPLHlCQUF5Qix5Q0FBeUM7SUFDakY7R0FDRjtFQUNGO0VBQ0EsMkNBQWlCLFFBQVEsRUFBRSxJQUFJLEtBQUssR0FBRztHQUFFO0dBQU87RUFBSyxDQUFDO0NBQ3hEO0NBRUEsTUFBTSxhQUFZLFlBQVc7RUFDM0Isd0NBQWMsUUFBUTtHQUFFLEdBQUc7R0FBUyxHQUFHO0VBQU0sR0FBRztHQUFFO0dBQU87RUFBSyxDQUFDO0VBQy9ELFdBQVcsS0FBSztDQUNsQjtDQUVBLE9BQ0UsaURBQUMsT0FBRDtFQUFLLFdBQVU7WUFBZixDQUNFLG9EQUFDLHVDQUFEO0dBQ0s7R0FDRztHQUNDO0dBQ1AsY0FBYyxJQUFJLFFBQVE7R0FDMUIsYUFBYSxXQUFXLElBQUk7R0FDNUIsa0JBQWtCO0VBQ25COzs7O1lBQ0EsV0FDQyxvREFBQyxzQ0FBRDtHQUNRO0dBQ04sV0FBVyxrQ0FBUSxPQUFPLElBQUk7R0FDOUIsZUFBZSxXQUFXLEtBQUs7R0FDL0IsV0FBVztFQUNaOzs7O1VBRUE7Ozs7OztBQUVUIiwibmFtZXMiOltdLCJpZ25vcmVMaXN0IjpbXSwic291cmNlcyI6WyJUb2RheVNvbGFyU2VjdGlvbi5qc3giXSwic291cmNlc0NvbnRlbnQiOlsiaW1wb3J0IHsgdXNlU3RhdGUgfSBmcm9tICdyZWFjdCdcbmltcG9ydCB7IHVzZU5hdmlnYXRlIH0gZnJvbSAncmVhY3Qtcm91dGVyLWRvbSdcbmltcG9ydCB7IHVzZVN0b3JlIH0gZnJvbSAnQHN0b3JlL2NvcmUvdXNlU3RvcmUuanMnXG5pbXBvcnQgeyB1c2VVSSB9IGZyb20gJ0BzdG9yZS91aS91c2VVSS5qcydcbmltcG9ydCB7IGJhc2VMYW5nLCBnZXRMYW5nIH0gZnJvbSAnQHNoYXJlZC9saWIvaTE4bi9pMThuLmpzJ1xuaW1wb3J0IHsgZm10RGF0ZSwgdG9kYXlJU08gfSBmcm9tICdAc2hhcmVkL2xpYi9pMThuL2Zvcm1hdC5qcydcbmltcG9ydCB7IGlzQWRkb25BY3RpdmUgfSBmcm9tICdAZG9tYWlucy9hZGRvbnMvbGliL2FkZG9uLXN0b3JlLmpzJ1xuaW1wb3J0IHtcbiAgU29sYXJMb2dTaGVldCxcbiAgU29sYXJUb2RheUNhcmQsXG4gIGxvZ1NvbGFyVmlzaXQsXG4gIHNldFNvbGFyUmVtaW5kZXIsXG4gIHNvbGFyT2YsXG59IGZyb20gJ0Bkb21haW5zL3NvbGFyL2luZGV4LmpzJ1xuaW1wb3J0IHsgTU9CSUxFLCBlbnN1cmVOb3RpZnlQZXJtaXNzaW9uIH0gZnJvbSAnQGFwcC9saWIvbW9iaWxlLmpzJ1xuXG4vLyBEYXNoYm9hcmQgZG9vciBmb3IgdGhlIHNvbGFyIGFkZC1vbjogdGhlIGdsYW5jZSBjYXJkIHdpdGggYSBvbmUtdGFwIHNlc3Npb24gbG9nLCB0aGUgcmVtaW5kZXJcbi8vIHN3aXRjaCwgYW5kIHRoZSB3YXkgaW50byAvc29sYXIgZm9yIGhpc3RvcnkgYW5kIHBhY2thZ2UgbWFuYWdlbWVudC5cbmV4cG9ydCBkZWZhdWx0IGZ1bmN0aW9uIFRvZGF5U29sYXJTZWN0aW9uKCkge1xuICBjb25zdCBuYXYgPSB1c2VOYXZpZ2F0ZSgpXG4gIGNvbnN0IFMgPSB1c2VTdG9yZShzID0+IHMuUylcbiAgY29uc3QgdXBkYXRlID0gdXNlU3RvcmUocyA9PiBzLnVwZGF0ZSlcbiAgY29uc3QgdG9hc3QgPSB1c2VVSShzID0+IHMudG9hc3QpXG4gIGNvbnN0IGlzRmEgPSBiYXNlTGFuZyhnZXRMYW5nKCkpID09PSAnZmEnXG4gIGNvbnN0IHRvZGF5ID0gdG9kYXlJU08oKVxuICBjb25zdCBbbG9nT3Blbiwgc2V0TG9nT3Blbl0gPSB1c2VTdGF0ZShmYWxzZSlcblxuICBpZiAoIWlzQWRkb25BY3RpdmUoUywgJ3NvbGFyX2xvdGlvbicpKSByZXR1cm4gbnVsbFxuXG4gIGNvbnN0IHJlbWluZGVyID0gc29sYXJPZihTKS5yZW1pbmRlclxuXG4gIGNvbnN0IHRvZ2dsZVJlbWluZGVyID0gYXN5bmMgKCkgPT4ge1xuICAgIGNvbnN0IG5leHQgPSAhcmVtaW5kZXIub25cbiAgICBpZiAobmV4dCAmJiBNT0JJTEUpIHtcbiAgICAgIGNvbnN0IGFsbG93ZWQgPSBhd2FpdCBlbnN1cmVOb3RpZnlQZXJtaXNzaW9uKClcbiAgICAgIGlmICghYWxsb3dlZCkge1xuICAgICAgICB0b2FzdD8uKGlzRmEgPyAn2KfYrNin2LLZhyDYp9i52YTYp9mGINiv2KfYr9mHINmG2LTYrycgOiAnTm90aWZpY2F0aW9uIHBlcm1pc3Npb24gd2FzIG5vdCBncmFudGVkJylcbiAgICAgICAgcmV0dXJuXG4gICAgICB9XG4gICAgfVxuICAgIHNldFNvbGFyUmVtaW5kZXIodXBkYXRlLCB7IG9uOiBuZXh0IH0sIHsgdG9hc3QsIGlzRmEgfSlcbiAgfVxuXG4gIGNvbnN0IGhhbmRsZUxvZyA9IHBheWxvYWQgPT4ge1xuICAgIGxvZ1NvbGFyVmlzaXQodXBkYXRlLCB7IC4uLnBheWxvYWQsIGQ6IHRvZGF5IH0sIHsgdG9hc3QsIGlzRmEgfSlcbiAgICBzZXRMb2dPcGVuKGZhbHNlKVxuICB9XG5cbiAgcmV0dXJuIChcbiAgICA8ZGl2IGNsYXNzTmFtZT1cIm1iLTRcIj5cbiAgICAgIDxTb2xhclRvZGF5Q2FyZFxuICAgICAgICBTPXtTfVxuICAgICAgICBpc0ZhPXtpc0ZhfVxuICAgICAgICB0b2RheT17dG9kYXl9XG4gICAgICAgIG9uT3Blbj17KCkgPT4gbmF2KCcvc29sYXInKX1cbiAgICAgICAgb25Mb2c9eygpID0+IHNldExvZ09wZW4odHJ1ZSl9XG4gICAgICAgIG9uVG9nZ2xlUmVtaW5kZXI9e3RvZ2dsZVJlbWluZGVyfVxuICAgICAgLz5cbiAgICAgIHtsb2dPcGVuICYmIChcbiAgICAgICAgPFNvbGFyTG9nU2hlZXRcbiAgICAgICAgICBpc0ZhPXtpc0ZhfVxuICAgICAgICAgIGRhdGVMYWJlbD17Zm10RGF0ZSh0b2RheSwgdHJ1ZSl9XG4gICAgICAgICAgb25DbG9zZT17KCkgPT4gc2V0TG9nT3BlbihmYWxzZSl9XG4gICAgICAgICAgb25Db25maXJtPXtoYW5kbGVMb2d9XG4gICAgICAgIC8+XG4gICAgICApfVxuICAgIDwvZGl2PlxuICApXG59XG4iXSwiZmlsZSI6Ii9zcmMvZG9tYWlucy90b2RheS9mZWF0dXJlcy9zb2xhci9Ub2RheVNvbGFyU2VjdGlvbi5qc3gifQ==
+
+//# vitestCache=W3siZmlsZSI6IjEiLCJpZCI6IjEiLCJ1cmwiOiIyIiwiaW1wb3J0ZWRVcmxzIjoiMyIsIm1hcHBpbmdzIjpmYWxzZX0sIkQ6L2NvZGUvbmV3LXNwb3J0IDIvZnJvbnRlbmQvc3JjL2RvbWFpbnMvdG9kYXkvZmVhdHVyZXMvc29sYXIvVG9kYXlTb2xhclNlY3Rpb24uanN4IiwiL3NyYy9kb21haW5zL3RvZGF5L2ZlYXR1cmVzL3NvbGFyL1RvZGF5U29sYXJTZWN0aW9uLmpzeCIsW11d

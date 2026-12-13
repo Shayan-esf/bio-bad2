@@ -17,13 +17,13 @@ export function AnalysisHeader({
   currentStepPos,
   currentStepNum,
   TOTAL_STEPS,
-  progressPercent,
   currentMeta,
   handleNext,
   handlePrev,
   handleClose,
   handleResetToStart,
   syncCurrentDataToStore,
+  mandatory = false,
 }) {
   const activeSet = useMemo(() => new Set(activeStepsList), [activeStepsList])
 
@@ -52,8 +52,6 @@ export function AnalysisHeader({
       })
       .filter(Boolean)
   }, [activeSet, activeStepsList, currentStepPos, step])
-
-  const activeGroup = groupedTracks.find(g => g.isCurrent)
 
   return (
     <header className="mb-2 shrink-0 space-y-2.5 border-b border-[var(--border)] pb-3">
@@ -136,15 +134,17 @@ export function AnalysisHeader({
         </div>
 
         {/* Close Button on Left (End in RTL) */}
-        <button
-          type="button"
-          onClick={handleClose}
-          aria-label="بستن"
-          title="بستن"
-          className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--surface-2)] text-[var(--label-2)] transition-colors hover:text-[var(--label)] active:scale-95"
-        >
-          <Icon name="xmark" size={16} />
-        </button>
+        {!mandatory && (
+          <button
+            type="button"
+            onClick={handleClose}
+            aria-label="بستن"
+            title="بستن"
+            className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--surface-2)] text-[var(--label-2)] transition-colors hover:text-[var(--label)] active:scale-95"
+          >
+            <Icon name="xmark" size={16} />
+          </button>
+        )}
       </div>
 
       {/* Step Context Banner: Current Step Title, Category & Combined Step/Progress */}
@@ -158,9 +158,6 @@ export function AnalysisHeader({
               <span className="truncate text-sm font-semibold text-[var(--label)]">
                 {currentMeta.titleFa}
               </span>
-              <span className="shrink-0 text-xs font-normal text-[var(--label-3)]">
-                {activeGroup ? activeGroup.label : currentMeta.category}
-              </span>
             </div>
           </div>
         </div>
@@ -172,8 +169,6 @@ export function AnalysisHeader({
           className="flex shrink-0 cursor-pointer items-center gap-1.5 rounded-lg bg-[var(--surface-2)] px-2.5 py-1.5 text-xs font-medium tabular-nums text-[var(--label-2)] transition-colors hover:text-[var(--label)]"
         >
           <span>{toPersianDigits(currentStepNum)} از {toPersianDigits(TOTAL_STEPS)}</span>
-          <span aria-hidden="true" className="text-[var(--label-3)]">·</span>
-          <span className="text-[#155dfc]">{toPersianDigits(progressPercent)}٪</span>
         </button>
       </div>
 

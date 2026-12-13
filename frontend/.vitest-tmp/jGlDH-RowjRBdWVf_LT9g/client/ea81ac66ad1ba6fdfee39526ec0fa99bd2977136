@@ -1,0 +1,32 @@
+__vite_ssr_exportName__("swapMuscleOf", () => { try { return swapMuscleOf } catch {} });
+__vite_ssr_exportName__("sameMuscleFirst", () => { try { return sameMuscleFirst } catch {} });
+__vite_ssr_exportName__("MOVEMENT_PATTERNS", () => { try { return __vite_ssr_import_0__.MOVEMENT_PATTERNS } catch {} });
+__vite_ssr_exportName__("getMovementPattern", () => { try { return __vite_ssr_import_0__.getMovementPattern } catch {} });
+__vite_ssr_exportName__("getProgressionNeighbors", () => { try { return __vite_ssr_import_0__.getProgressionNeighbors } catch {} });
+__vite_ssr_exportName__("isJointFriendly", () => { try { return __vite_ssr_import_0__.isJointFriendly } catch {} });
+__vite_ssr_exportName__("getSwapReasonBadge", () => { try { return __vite_ssr_import_0__.getSwapReasonBadge } catch {} });
+__vite_ssr_exportName__("getSmartExerciseSwaps", () => { try { return __vite_ssr_import_0__.getSmartExerciseSwaps } catch {} });
+const __vite_ssr_import_0__ = await __vite_ssr_import__("/src/domains/exercises/lib/smart-swap.js", {"importedNames":["MOVEMENT_PATTERNS","getMovementPattern","getProgressionNeighbors","isJointFriendly","getSwapReasonBadge","getSmartExerciseSwaps"]});
+// What a swap picker opens on (#473): the exercises that train the same target muscle as the one
+// being replaced, the ones on the same equipment first. A machine that is taken is usually
+// swapped for another way to hit the same muscle, often on the same kind of kit.
+//
+// `tg` is the catalogue's one-word target (a custom exercise keeps the primary picked first, see
+// CustomExForm), so "same muscle" means the same primary, not merely the same body part.
+/** The target muscle a swap away from `ex` should start on, or '' when it has none. */
+const swapMuscleOf = (ex) => ex && typeof ex.tg === "string" ? ex.tg : "";
+/**
+* The exercises in `list` sharing `ex`'s target muscle, `ex` itself left out, those on its
+* equipment first. Otherwise the list's own order is kept (Array#sort is stable), so favourites
+* floated to the top earlier stay on top within each half.
+*/
+function sameMuscleFirst(list, ex) {
+	const tg = swapMuscleOf(ex);
+	if (!tg) return [];
+	const eq = ex.eq || "";
+	return list.filter((e) => e && e.tg === tg && e.id !== ex.id).sort((a, b) => Number(!!eq && b.eq === eq) - Number(!!eq && a.eq === eq));
+};
+//# sourceMappingSource=vite-generated
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJtYXBwaW5ncyI6IkFBQUEsQ0FBQTs7Ozs7Ozs7QUF3QkE7Ozs7Ozs7O0FBaEJPLE1BQU0sZ0JBQWUsT0FBTyxNQUFNLE9BQU8sR0FBRyxPQUFPLFdBQVcsR0FBRyxLQUFLOzs7Ozs7QUFPdEUsU0FBUyxnQkFBZ0IsTUFBTSxJQUFJO0NBQ3hDLE1BQU0sS0FBSyxhQUFhLEVBQUU7Q0FDMUIsSUFBSSxDQUFDLElBQUksT0FBTyxDQUFDO0NBQ2pCLE1BQU0sS0FBSyxHQUFHLE1BQU07Q0FDcEIsT0FBTyxLQUNKLFFBQU8sTUFBSyxLQUFLLEVBQUUsT0FBTyxNQUFNLEVBQUUsT0FBTyxHQUFHLEVBQUUsQ0FBQyxDQUMvQyxNQUFNLEdBQUcsTUFBTSxPQUFPLENBQUMsQ0FBQyxNQUFNLEVBQUUsT0FBTyxFQUFFLElBQUksT0FBTyxDQUFDLENBQUMsTUFBTSxFQUFFLE9BQU8sRUFBRSxDQUFDO0FBQzdFIiwibmFtZXMiOltdLCJpZ25vcmVMaXN0IjpbXSwic291cmNlcyI6WyJzaW1pbGFyLWV4ZXJjaXNlcy5qcyJdLCJzb3VyY2VzQ29udGVudCI6WyIvLyBXaGF0IGEgc3dhcCBwaWNrZXIgb3BlbnMgb24gKCM0NzMpOiB0aGUgZXhlcmNpc2VzIHRoYXQgdHJhaW4gdGhlIHNhbWUgdGFyZ2V0IG11c2NsZSBhcyB0aGUgb25lXHJcbi8vIGJlaW5nIHJlcGxhY2VkLCB0aGUgb25lcyBvbiB0aGUgc2FtZSBlcXVpcG1lbnQgZmlyc3QuIEEgbWFjaGluZSB0aGF0IGlzIHRha2VuIGlzIHVzdWFsbHlcclxuLy8gc3dhcHBlZCBmb3IgYW5vdGhlciB3YXkgdG8gaGl0IHRoZSBzYW1lIG11c2NsZSwgb2Z0ZW4gb24gdGhlIHNhbWUga2luZCBvZiBraXQuXHJcbi8vXHJcbi8vIGB0Z2AgaXMgdGhlIGNhdGFsb2d1ZSdzIG9uZS13b3JkIHRhcmdldCAoYSBjdXN0b20gZXhlcmNpc2Uga2VlcHMgdGhlIHByaW1hcnkgcGlja2VkIGZpcnN0LCBzZWVcclxuLy8gQ3VzdG9tRXhGb3JtKSwgc28gXCJzYW1lIG11c2NsZVwiIG1lYW5zIHRoZSBzYW1lIHByaW1hcnksIG5vdCBtZXJlbHkgdGhlIHNhbWUgYm9keSBwYXJ0LlxyXG5cclxuLyoqIFRoZSB0YXJnZXQgbXVzY2xlIGEgc3dhcCBhd2F5IGZyb20gYGV4YCBzaG91bGQgc3RhcnQgb24sIG9yICcnIHdoZW4gaXQgaGFzIG5vbmUuICovXHJcbmV4cG9ydCBjb25zdCBzd2FwTXVzY2xlT2YgPSBleCA9PiAoZXggJiYgdHlwZW9mIGV4LnRnID09PSAnc3RyaW5nJyA/IGV4LnRnIDogJycpXHJcblxyXG4vKipcclxuICogVGhlIGV4ZXJjaXNlcyBpbiBgbGlzdGAgc2hhcmluZyBgZXhgJ3MgdGFyZ2V0IG11c2NsZSwgYGV4YCBpdHNlbGYgbGVmdCBvdXQsIHRob3NlIG9uIGl0c1xyXG4gKiBlcXVpcG1lbnQgZmlyc3QuIE90aGVyd2lzZSB0aGUgbGlzdCdzIG93biBvcmRlciBpcyBrZXB0IChBcnJheSNzb3J0IGlzIHN0YWJsZSksIHNvIGZhdm91cml0ZXNcclxuICogZmxvYXRlZCB0byB0aGUgdG9wIGVhcmxpZXIgc3RheSBvbiB0b3Agd2l0aGluIGVhY2ggaGFsZi5cclxuICovXHJcbmV4cG9ydCBmdW5jdGlvbiBzYW1lTXVzY2xlRmlyc3QobGlzdCwgZXgpIHtcclxuICBjb25zdCB0ZyA9IHN3YXBNdXNjbGVPZihleClcclxuICBpZiAoIXRnKSByZXR1cm4gW11cclxuICBjb25zdCBlcSA9IGV4LmVxIHx8ICcnXHJcbiAgcmV0dXJuIGxpc3RcclxuICAgIC5maWx0ZXIoZSA9PiBlICYmIGUudGcgPT09IHRnICYmIGUuaWQgIT09IGV4LmlkKVxyXG4gICAgLnNvcnQoKGEsIGIpID0+IE51bWJlcighIWVxICYmIGIuZXEgPT09IGVxKSAtIE51bWJlcighIWVxICYmIGEuZXEgPT09IGVxKSlcclxufVxyXG5cclxuZXhwb3J0IHtcclxuICBNT1ZFTUVOVF9QQVRURVJOUyxcclxuICBnZXRNb3ZlbWVudFBhdHRlcm4sXHJcbiAgZ2V0UHJvZ3Jlc3Npb25OZWlnaGJvcnMsXHJcbiAgaXNKb2ludEZyaWVuZGx5LFxyXG4gIGdldFN3YXBSZWFzb25CYWRnZSxcclxuICBnZXRTbWFydEV4ZXJjaXNlU3dhcHNcclxufSBmcm9tICcuL3NtYXJ0LXN3YXAuanMnXHJcblxyXG4iXSwiZmlsZSI6Ii9zcmMvZG9tYWlucy9leGVyY2lzZXMvbGliL3NpbWlsYXItZXhlcmNpc2VzLmpzIn0=
+
+//# vitestCache=W3siZmlsZSI6IjEiLCJpZCI6IjEiLCJ1cmwiOiIyIiwiaW1wb3J0ZWRVcmxzIjoiMyIsIm1hcHBpbmdzIjpmYWxzZX0sIkQ6L2NvZGUvbmV3LXNwb3J0IDIvZnJvbnRlbmQvc3JjL2RvbWFpbnMvZXhlcmNpc2VzL2xpYi9zaW1pbGFyLWV4ZXJjaXNlcy5qcyIsIi9zcmMvZG9tYWlucy9leGVyY2lzZXMvbGliL3NpbWlsYXItZXhlcmNpc2VzLmpzIixbXV0=

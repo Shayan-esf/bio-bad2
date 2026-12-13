@@ -1,0 +1,29 @@
+__vite_ssr_exportName__("contributeBarcodeProduct", () => { try { return contributeBarcodeProduct } catch {} });
+const __vite_ssr_import_0__ = await __vite_ssr_import__("/src/domains/nutrition/lib/calorie/food-scanner.js", {"importedNames":["saveCachedProduct","addRecentScan"]});
+
+// Registering a barcode the Iranian database does not know: keep it on the device right away, and
+// offer it to the catalogue in the background — a lost upload must never lose the entry.
+function contributeBarcodeProduct(product) {
+	(0,__vite_ssr_import_0__.saveCachedProduct)(product.barcode, product);
+	(0,__vite_ssr_import_0__.addRecentScan)(product);
+	try {
+		fetch("/api/calorie/barcode", {
+			method: "POST",
+			headers: { "Content-Type": "application/json" },
+			body: JSON.stringify({
+				barcode: product.barcode,
+				nameFa: product.nameFa,
+				brand: product.brand,
+				kcalPer100g: product.kcalPer100g,
+				proteinPer100g: product.proteinPer100g,
+				carbsPer100g: product.carbsPer100g,
+				fatPer100g: product.fatPer100g,
+				servingGrams: product.servingGrams
+			})
+		}).catch(() => {});
+	} catch {}
+}
+//# sourceMappingSource=vite-generated
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJtYXBwaW5ncyI6IkFBQUEsQ0FBQTtBQUFBOzs7O0FBSU8sU0FBUyx5QkFBeUIsU0FBUztDQUNoRCw0Q0FBa0IsUUFBUSxTQUFTLE9BQU87Q0FDMUMsd0NBQWMsT0FBTztDQUVyQixJQUFJO0VBQ0YsTUFBTSx3QkFBd0I7R0FDNUIsUUFBUTtHQUNSLFNBQVMsRUFBRSxnQkFBZ0IsbUJBQW1CO0dBQzlDLE1BQU0sS0FBSyxVQUFVO0lBQ25CLFNBQVMsUUFBUTtJQUNqQixRQUFRLFFBQVE7SUFDaEIsT0FBTyxRQUFRO0lBQ2YsYUFBYSxRQUFRO0lBQ3JCLGdCQUFnQixRQUFRO0lBQ3hCLGNBQWMsUUFBUTtJQUN0QixZQUFZLFFBQVE7SUFDcEIsY0FBYyxRQUFRO0dBQ3hCLENBQUM7RUFDSCxDQUFDLENBQUMsQ0FBQyxZQUFZLENBQUMsQ0FBQztDQUNuQixRQUFRLENBRVI7QUFDRiIsIm5hbWVzIjpbXSwiaWdub3JlTGlzdCI6W10sInNvdXJjZXMiOlsiYmFyY29kZS1jcm93ZHNvdXJjZS5qcyJdLCJzb3VyY2VzQ29udGVudCI6WyJpbXBvcnQgeyBzYXZlQ2FjaGVkUHJvZHVjdCwgYWRkUmVjZW50U2NhbiB9IGZyb20gJy4vZm9vZC1zY2FubmVyLmpzJ1xuXG4vLyBSZWdpc3RlcmluZyBhIGJhcmNvZGUgdGhlIElyYW5pYW4gZGF0YWJhc2UgZG9lcyBub3Qga25vdzoga2VlcCBpdCBvbiB0aGUgZGV2aWNlIHJpZ2h0IGF3YXksIGFuZFxuLy8gb2ZmZXIgaXQgdG8gdGhlIGNhdGFsb2d1ZSBpbiB0aGUgYmFja2dyb3VuZCDigJQgYSBsb3N0IHVwbG9hZCBtdXN0IG5ldmVyIGxvc2UgdGhlIGVudHJ5LlxuZXhwb3J0IGZ1bmN0aW9uIGNvbnRyaWJ1dGVCYXJjb2RlUHJvZHVjdChwcm9kdWN0KSB7XG4gIHNhdmVDYWNoZWRQcm9kdWN0KHByb2R1Y3QuYmFyY29kZSwgcHJvZHVjdClcbiAgYWRkUmVjZW50U2Nhbihwcm9kdWN0KVxuXG4gIHRyeSB7XG4gICAgZmV0Y2goJy9hcGkvY2Fsb3JpZS9iYXJjb2RlJywge1xuICAgICAgbWV0aG9kOiAnUE9TVCcsXG4gICAgICBoZWFkZXJzOiB7ICdDb250ZW50LVR5cGUnOiAnYXBwbGljYXRpb24vanNvbicgfSxcbiAgICAgIGJvZHk6IEpTT04uc3RyaW5naWZ5KHtcbiAgICAgICAgYmFyY29kZTogcHJvZHVjdC5iYXJjb2RlLFxuICAgICAgICBuYW1lRmE6IHByb2R1Y3QubmFtZUZhLFxuICAgICAgICBicmFuZDogcHJvZHVjdC5icmFuZCxcbiAgICAgICAga2NhbFBlcjEwMGc6IHByb2R1Y3Qua2NhbFBlcjEwMGcsXG4gICAgICAgIHByb3RlaW5QZXIxMDBnOiBwcm9kdWN0LnByb3RlaW5QZXIxMDBnLFxuICAgICAgICBjYXJic1BlcjEwMGc6IHByb2R1Y3QuY2FyYnNQZXIxMDBnLFxuICAgICAgICBmYXRQZXIxMDBnOiBwcm9kdWN0LmZhdFBlcjEwMGcsXG4gICAgICAgIHNlcnZpbmdHcmFtczogcHJvZHVjdC5zZXJ2aW5nR3JhbXMsXG4gICAgICB9KSxcbiAgICB9KS5jYXRjaCgoKSA9PiB7fSlcbiAgfSBjYXRjaCB7XG4gICAgLy8gb2ZmbGluZSBvciBzZXJ2ZXIgdW5hdmFpbGFibGVcbiAgfVxufVxuIl0sImZpbGUiOiIvc3JjL2RvbWFpbnMvbnV0cml0aW9uL2xpYi9jYWxvcmllL2JhcmNvZGUtY3Jvd2Rzb3VyY2UuanMifQ==
+
+//# vitestCache=W3siZmlsZSI6IjEiLCJpZCI6IjEiLCJ1cmwiOiIyIiwiaW1wb3J0ZWRVcmxzIjoiMyIsIm1hcHBpbmdzIjpmYWxzZX0sIkQ6L2NvZGUvbmV3LXNwb3J0IDIvZnJvbnRlbmQvc3JjL2RvbWFpbnMvbnV0cml0aW9uL2xpYi9jYWxvcmllL2JhcmNvZGUtY3Jvd2Rzb3VyY2UuanMiLCIvc3JjL2RvbWFpbnMvbnV0cml0aW9uL2xpYi9jYWxvcmllL2JhcmNvZGUtY3Jvd2Rzb3VyY2UuanMiLFtdXQ==

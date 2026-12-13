@@ -1,0 +1,76 @@
+__vite_ssr_exportName__("createPlacardTexture", () => { try { return createPlacardTexture } catch {} });
+__vite_ssr_exportName__("redrawPlacardTexture", () => { try { return redrawPlacardTexture } catch {} });
+__vite_ssr_exportName__("createContactShadowTexture", () => { try { return createContactShadowTexture } catch {} });
+/**
+* Canvas-backed textures for the clay companion scene: the Persian name placard and the soft
+* contact shadow under the character. Pure DOM/canvas work — no React, no scene graph.
+*/
+const PLACARD_FONT = "900 68px \"IRANYekanXFaNum\", \"IRANYekanX\", \"IRANYekan\", sans-serif";
+/**
+* Creates dynamic high-res placard texture with Persian name
+*/
+function createPlacardTexture(THREE, name = "فندق") {
+	const canvas = document.createElement("canvas");
+	canvas.width = 512;
+	canvas.height = 256;
+	const ctx = canvas.getContext("2d");
+	// Smooth background
+	ctx.fillStyle = "#FFFFFF";
+	ctx.fillRect(0, 0, canvas.width, canvas.height);
+	// Soft border
+	ctx.strokeStyle = "#E5E7EB";
+	ctx.lineWidth = 8;
+	ctx.strokeRect(4, 4, canvas.width - 8, canvas.height - 8);
+	// Name text
+	ctx.fillStyle = "#0F172A";
+	ctx.textAlign = "center";
+	ctx.textBaseline = "middle";
+	ctx.font = PLACARD_FONT;
+	ctx.direction = "rtl";
+	ctx.fillText(name || "فندق", canvas.width / 2, canvas.height / 2 + 6);
+	const texture = new THREE.CanvasTexture(canvas);
+	texture.needsUpdate = true;
+	return {
+		texture,
+		canvas,
+		ctx
+	};
+};
+/**
+* Repaints the live placard canvas in place after the companion is renamed.
+*/
+function redrawPlacardTexture({ texture, canvas, ctx }, name = "فندق") {
+	ctx.fillStyle = "#FFFFFF";
+	ctx.fillRect(0, 0, canvas.width, canvas.height);
+	ctx.strokeStyle = "#E2E8F0";
+	ctx.lineWidth = 8;
+	ctx.strokeRect(4, 4, canvas.width - 8, canvas.height - 8);
+	ctx.fillStyle = "#0F172A";
+	ctx.textAlign = "center";
+	ctx.textBaseline = "middle";
+	ctx.font = PLACARD_FONT;
+	ctx.direction = "rtl";
+	ctx.fillText(name || "فندق", canvas.width / 2, canvas.height / 2 + 6);
+	texture.needsUpdate = true;
+};
+/**
+* Radial-gradient blob used as the fake soft contact shadow on the ground.
+*/
+function createContactShadowTexture(THREE) {
+	const shadowCanvas = document.createElement("canvas");
+	shadowCanvas.width = 256;
+	shadowCanvas.height = 256;
+	const sCtx = shadowCanvas.getContext("2d");
+	const gradient = sCtx.createRadialGradient(128, 128, 0, 128, 128, 120);
+	gradient.addColorStop(0, "rgba(15, 23, 42, 0.42)");
+	gradient.addColorStop(.35, "rgba(15, 23, 42, 0.22)");
+	gradient.addColorStop(.7, "rgba(15, 23, 42, 0.06)");
+	gradient.addColorStop(1, "rgba(15, 23, 42, 0.0)");
+	sCtx.fillStyle = gradient;
+	sCtx.fillRect(0, 0, 256, 256);
+	return new THREE.CanvasTexture(shadowCanvas);
+}
+//# sourceMappingSource=vite-generated
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJtYXBwaW5ncyI6IkFBQUEsQ0FBQTs7Ozs7OztBQUtBLE1BQU0sZUFBZTs7OztBQUtkLFNBQVMscUJBQXFCLE9BQU8sT0FBTyxRQUFRO0NBQ3pELE1BQU0sU0FBUyxTQUFTLGNBQWMsUUFBUTtDQUM5QyxPQUFPLFFBQVE7Q0FDZixPQUFPLFNBQVM7Q0FDaEIsTUFBTSxNQUFNLE9BQU8sV0FBVyxJQUFJOztDQUdsQyxJQUFJLFlBQVk7Q0FDaEIsSUFBSSxTQUFTLEdBQUcsR0FBRyxPQUFPLE9BQU8sT0FBTyxNQUFNOztDQUc5QyxJQUFJLGNBQWM7Q0FDbEIsSUFBSSxZQUFZO0NBQ2hCLElBQUksV0FBVyxHQUFHLEdBQUcsT0FBTyxRQUFRLEdBQUcsT0FBTyxTQUFTLENBQUM7O0NBR3hELElBQUksWUFBWTtDQUNoQixJQUFJLFlBQVk7Q0FDaEIsSUFBSSxlQUFlO0NBQ25CLElBQUksT0FBTztDQUNYLElBQUksWUFBWTtDQUNoQixJQUFJLFNBQVMsUUFBUSxRQUFRLE9BQU8sUUFBUSxHQUFHLE9BQU8sU0FBUyxJQUFJLENBQUM7Q0FFcEUsTUFBTSxVQUFVLElBQUksTUFBTSxjQUFjLE1BQU07Q0FDOUMsUUFBUSxjQUFjO0NBQ3RCLE9BQU87RUFBRTtFQUFTO0VBQVE7Q0FBSTtBQUNoQzs7OztBQUtPLFNBQVMscUJBQXFCLEVBQUUsU0FBUyxRQUFRLE9BQU8sT0FBTyxRQUFRO0NBQzVFLElBQUksWUFBWTtDQUNoQixJQUFJLFNBQVMsR0FBRyxHQUFHLE9BQU8sT0FBTyxPQUFPLE1BQU07Q0FDOUMsSUFBSSxjQUFjO0NBQ2xCLElBQUksWUFBWTtDQUNoQixJQUFJLFdBQVcsR0FBRyxHQUFHLE9BQU8sUUFBUSxHQUFHLE9BQU8sU0FBUyxDQUFDO0NBRXhELElBQUksWUFBWTtDQUNoQixJQUFJLFlBQVk7Q0FDaEIsSUFBSSxlQUFlO0NBQ25CLElBQUksT0FBTztDQUNYLElBQUksWUFBWTtDQUNoQixJQUFJLFNBQVMsUUFBUSxRQUFRLE9BQU8sUUFBUSxHQUFHLE9BQU8sU0FBUyxJQUFJLENBQUM7Q0FDcEUsUUFBUSxjQUFjO0FBQ3hCOzs7O0FBS08sU0FBUywyQkFBMkIsT0FBTztDQUNoRCxNQUFNLGVBQWUsU0FBUyxjQUFjLFFBQVE7Q0FDcEQsYUFBYSxRQUFRO0NBQ3JCLGFBQWEsU0FBUztDQUN0QixNQUFNLE9BQU8sYUFBYSxXQUFXLElBQUk7Q0FDekMsTUFBTSxXQUFXLEtBQUsscUJBQXFCLEtBQUssS0FBSyxHQUFHLEtBQUssS0FBSyxHQUFHO0NBQ3JFLFNBQVMsYUFBYSxHQUFHLHdCQUF3QjtDQUNqRCxTQUFTLGFBQWEsS0FBTSx3QkFBd0I7Q0FDcEQsU0FBUyxhQUFhLElBQUssd0JBQXdCO0NBQ25ELFNBQVMsYUFBYSxHQUFHLHVCQUF1QjtDQUNoRCxLQUFLLFlBQVk7Q0FDakIsS0FBSyxTQUFTLEdBQUcsR0FBRyxLQUFLLEdBQUc7Q0FFNUIsT0FBTyxJQUFJLE1BQU0sY0FBYyxZQUFZO0FBQzdDIiwibmFtZXMiOltdLCJpZ25vcmVMaXN0IjpbXSwic291cmNlcyI6WyJjb21wYW5pb24tc2NlbmUtdGV4dHVyZXMuanMiXSwic291cmNlc0NvbnRlbnQiOlsiLyoqXG4gKiBDYW52YXMtYmFja2VkIHRleHR1cmVzIGZvciB0aGUgY2xheSBjb21wYW5pb24gc2NlbmU6IHRoZSBQZXJzaWFuIG5hbWUgcGxhY2FyZCBhbmQgdGhlIHNvZnRcbiAqIGNvbnRhY3Qgc2hhZG93IHVuZGVyIHRoZSBjaGFyYWN0ZXIuIFB1cmUgRE9NL2NhbnZhcyB3b3JrIOKAlCBubyBSZWFjdCwgbm8gc2NlbmUgZ3JhcGguXG4gKi9cblxuY29uc3QgUExBQ0FSRF9GT05UID0gJzkwMCA2OHB4IFwiSVJBTllla2FuWEZhTnVtXCIsIFwiSVJBTllla2FuWFwiLCBcIklSQU5ZZWthblwiLCBzYW5zLXNlcmlmJ1xuXG4vKipcbiAqIENyZWF0ZXMgZHluYW1pYyBoaWdoLXJlcyBwbGFjYXJkIHRleHR1cmUgd2l0aCBQZXJzaWFuIG5hbWVcbiAqL1xuZXhwb3J0IGZ1bmN0aW9uIGNyZWF0ZVBsYWNhcmRUZXh0dXJlKFRIUkVFLCBuYW1lID0gJ9mB2YbYr9mCJykge1xuICBjb25zdCBjYW52YXMgPSBkb2N1bWVudC5jcmVhdGVFbGVtZW50KCdjYW52YXMnKVxuICBjYW52YXMud2lkdGggPSA1MTJcbiAgY2FudmFzLmhlaWdodCA9IDI1NlxuICBjb25zdCBjdHggPSBjYW52YXMuZ2V0Q29udGV4dCgnMmQnKVxuXG4gIC8vIFNtb290aCBiYWNrZ3JvdW5kXG4gIGN0eC5maWxsU3R5bGUgPSAnI0ZGRkZGRidcbiAgY3R4LmZpbGxSZWN0KDAsIDAsIGNhbnZhcy53aWR0aCwgY2FudmFzLmhlaWdodClcblxuICAvLyBTb2Z0IGJvcmRlclxuICBjdHguc3Ryb2tlU3R5bGUgPSAnI0U1RTdFQidcbiAgY3R4LmxpbmVXaWR0aCA9IDhcbiAgY3R4LnN0cm9rZVJlY3QoNCwgNCwgY2FudmFzLndpZHRoIC0gOCwgY2FudmFzLmhlaWdodCAtIDgpXG5cbiAgLy8gTmFtZSB0ZXh0XG4gIGN0eC5maWxsU3R5bGUgPSAnIzBGMTcyQSdcbiAgY3R4LnRleHRBbGlnbiA9ICdjZW50ZXInXG4gIGN0eC50ZXh0QmFzZWxpbmUgPSAnbWlkZGxlJ1xuICBjdHguZm9udCA9IFBMQUNBUkRfRk9OVFxuICBjdHguZGlyZWN0aW9uID0gJ3J0bCdcbiAgY3R4LmZpbGxUZXh0KG5hbWUgfHwgJ9mB2YbYr9mCJywgY2FudmFzLndpZHRoIC8gMiwgY2FudmFzLmhlaWdodCAvIDIgKyA2KVxuXG4gIGNvbnN0IHRleHR1cmUgPSBuZXcgVEhSRUUuQ2FudmFzVGV4dHVyZShjYW52YXMpXG4gIHRleHR1cmUubmVlZHNVcGRhdGUgPSB0cnVlXG4gIHJldHVybiB7IHRleHR1cmUsIGNhbnZhcywgY3R4IH1cbn1cblxuLyoqXG4gKiBSZXBhaW50cyB0aGUgbGl2ZSBwbGFjYXJkIGNhbnZhcyBpbiBwbGFjZSBhZnRlciB0aGUgY29tcGFuaW9uIGlzIHJlbmFtZWQuXG4gKi9cbmV4cG9ydCBmdW5jdGlvbiByZWRyYXdQbGFjYXJkVGV4dHVyZSh7IHRleHR1cmUsIGNhbnZhcywgY3R4IH0sIG5hbWUgPSAn2YHZhtiv2YInKSB7XG4gIGN0eC5maWxsU3R5bGUgPSAnI0ZGRkZGRidcbiAgY3R4LmZpbGxSZWN0KDAsIDAsIGNhbnZhcy53aWR0aCwgY2FudmFzLmhlaWdodClcbiAgY3R4LnN0cm9rZVN0eWxlID0gJyNFMkU4RjAnXG4gIGN0eC5saW5lV2lkdGggPSA4XG4gIGN0eC5zdHJva2VSZWN0KDQsIDQsIGNhbnZhcy53aWR0aCAtIDgsIGNhbnZhcy5oZWlnaHQgLSA4KVxuXG4gIGN0eC5maWxsU3R5bGUgPSAnIzBGMTcyQSdcbiAgY3R4LnRleHRBbGlnbiA9ICdjZW50ZXInXG4gIGN0eC50ZXh0QmFzZWxpbmUgPSAnbWlkZGxlJ1xuICBjdHguZm9udCA9IFBMQUNBUkRfRk9OVFxuICBjdHguZGlyZWN0aW9uID0gJ3J0bCdcbiAgY3R4LmZpbGxUZXh0KG5hbWUgfHwgJ9mB2YbYr9mCJywgY2FudmFzLndpZHRoIC8gMiwgY2FudmFzLmhlaWdodCAvIDIgKyA2KVxuICB0ZXh0dXJlLm5lZWRzVXBkYXRlID0gdHJ1ZVxufVxuXG4vKipcbiAqIFJhZGlhbC1ncmFkaWVudCBibG9iIHVzZWQgYXMgdGhlIGZha2Ugc29mdCBjb250YWN0IHNoYWRvdyBvbiB0aGUgZ3JvdW5kLlxuICovXG5leHBvcnQgZnVuY3Rpb24gY3JlYXRlQ29udGFjdFNoYWRvd1RleHR1cmUoVEhSRUUpIHtcbiAgY29uc3Qgc2hhZG93Q2FudmFzID0gZG9jdW1lbnQuY3JlYXRlRWxlbWVudCgnY2FudmFzJylcbiAgc2hhZG93Q2FudmFzLndpZHRoID0gMjU2XG4gIHNoYWRvd0NhbnZhcy5oZWlnaHQgPSAyNTZcbiAgY29uc3Qgc0N0eCA9IHNoYWRvd0NhbnZhcy5nZXRDb250ZXh0KCcyZCcpXG4gIGNvbnN0IGdyYWRpZW50ID0gc0N0eC5jcmVhdGVSYWRpYWxHcmFkaWVudCgxMjgsIDEyOCwgMCwgMTI4LCAxMjgsIDEyMClcbiAgZ3JhZGllbnQuYWRkQ29sb3JTdG9wKDAsICdyZ2JhKDE1LCAyMywgNDIsIDAuNDIpJylcbiAgZ3JhZGllbnQuYWRkQ29sb3JTdG9wKDAuMzUsICdyZ2JhKDE1LCAyMywgNDIsIDAuMjIpJylcbiAgZ3JhZGllbnQuYWRkQ29sb3JTdG9wKDAuNywgJ3JnYmEoMTUsIDIzLCA0MiwgMC4wNiknKVxuICBncmFkaWVudC5hZGRDb2xvclN0b3AoMSwgJ3JnYmEoMTUsIDIzLCA0MiwgMC4wKScpXG4gIHNDdHguZmlsbFN0eWxlID0gZ3JhZGllbnRcbiAgc0N0eC5maWxsUmVjdCgwLCAwLCAyNTYsIDI1NilcblxuICByZXR1cm4gbmV3IFRIUkVFLkNhbnZhc1RleHR1cmUoc2hhZG93Q2FudmFzKVxufVxuIl0sImZpbGUiOiIvc3JjL2RvbWFpbnMvY29tcGFuaW9uL2xpYi9jb21wYW5pb24tc2NlbmUtdGV4dHVyZXMuanMifQ==
+
+//# vitestCache=W3siZmlsZSI6IjEiLCJpZCI6IjEiLCJ1cmwiOiIyIiwiaW1wb3J0ZWRVcmxzIjoiMyIsIm1hcHBpbmdzIjpmYWxzZX0sIkQ6L2NvZGUvbmV3LXNwb3J0IDIvZnJvbnRlbmQvc3JjL2RvbWFpbnMvY29tcGFuaW9uL2xpYi9jb21wYW5pb24tc2NlbmUtdGV4dHVyZXMuanMiLCIvc3JjL2RvbWFpbnMvY29tcGFuaW9uL2xpYi9jb21wYW5pb24tc2NlbmUtdGV4dHVyZXMuanMiLFtdXQ==

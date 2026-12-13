@@ -1,0 +1,78 @@
+__vite_ssr_exportName__("markAppIntroPending", () => { try { return markAppIntroPending } catch {} });
+__vite_ssr_exportName__("isAppIntroPending", () => { try { return isAppIntroPending } catch {} });
+__vite_ssr_exportName__("markAppIntroSeen", () => { try { return markAppIntroSeen } catch {} });
+__vite_ssr_exportName__("hasSeenAppIntro", () => { try { return hasSeenAppIntro } catch {} });
+__vite_ssr_exportName__("isOnboardingChecklistActive", () => { try { return isOnboardingChecklistActive } catch {} });
+__vite_ssr_exportName__("isOnboardingChecklistDone", () => { try { return isOnboardingChecklistDone } catch {} });
+__vite_ssr_exportName__("markOnboardingChecklistDone", () => { try { return markOnboardingChecklistDone } catch {} });
+// First run of a new account: the app tour is owed once, before the profile questionnaire is
+// filled in. The marker lives on the device (like every other first-run choice here), so a
+// reload, a back button or a closed tab cannot skip the tour, and a tour finished once is never
+// forced again. `Settings → مدیریت و کنترل سرور` reopens it as a preview; that is a plain route
+// (`/welcome?replay=1`) and never touches these keys.
+const PENDING = "biopod_intro_pending_";
+const SEEN = "biopod_intro_seen_";
+// Written by the first version of the sheet modal, before this module existed. Read only.
+const LEGACY_SEEN = "biopod_intro_seen";
+const CHECKLIST_ACTIVE = "biopod_onboarding_checklist_active_";
+const CHECKLIST_DONE = "biopod_onboarding_checklist_done_";
+const storage = () => {
+	try {
+		return typeof localStorage !== "undefined" ? localStorage : null;
+	} catch {
+		return null;
+	}
+};
+const read = (key) => {
+	try {
+		const store = storage();
+		return store ? store.getItem(key) : null;
+	} catch {
+		return null;
+	}
+};
+const write = (key, value) => {
+	try {
+		const store = storage();
+		if (!store) return;
+		if (value == null) store.removeItem(key);
+		else store.setItem(key, value);
+	} catch {}
+};
+/** A profile was just created on this device: the tour is owed until it is finished. */
+function markAppIntroPending(userId) {
+	if (!userId) return;
+	write(PENDING + userId, "1");
+	write(CHECKLIST_ACTIVE + userId, "1");
+};
+function isAppIntroPending(userId) {
+	if (!userId) return false;
+	return read(PENDING + userId) === "1";
+};
+function markAppIntroSeen(userId) {
+	if (!userId) return;
+	write(PENDING + userId, null);
+	write(SEEN + userId, "true");
+	write(LEGACY_SEEN, "true");
+};
+function hasSeenAppIntro(userId) {
+	if (!userId) return false;
+	return read(SEEN + userId) === "true" || read(LEGACY_SEEN) === "true";
+};
+function isOnboardingChecklistActive(userId) {
+	if (!userId) return false;
+	return read(CHECKLIST_ACTIVE + userId) === "1";
+};
+function isOnboardingChecklistDone(userId) {
+	if (!userId) return false;
+	return read(CHECKLIST_DONE + userId) === "true";
+};
+function markOnboardingChecklistDone(userId) {
+	if (!userId) return;
+	write(CHECKLIST_ACTIVE + userId, null);
+	write(CHECKLIST_DONE + userId, "true");
+}
+//# sourceMappingSource=vite-generated
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJtYXBwaW5ncyI6IkFBQUEsQ0FBQTs7Ozs7Ozs7Ozs7O0FBS0EsTUFBTSxVQUFVO0FBQ2hCLE1BQU0sT0FBTzs7QUFFYixNQUFNLGNBQWM7QUFDcEIsTUFBTSxtQkFBbUI7QUFDekIsTUFBTSxpQkFBaUI7QUFFdkIsTUFBTSxnQkFBZ0I7Q0FDcEIsSUFBSTtFQUNGLE9BQU8sT0FBTyxpQkFBaUIsY0FBYyxlQUFlO0NBQzlELFFBQVE7RUFDTixPQUFPO0NBQ1Q7QUFDRjtBQUVBLE1BQU0sUUFBTyxRQUFPO0NBQ2xCLElBQUk7RUFDRixNQUFNLFFBQVEsUUFBUTtFQUN0QixPQUFPLFFBQVEsTUFBTSxRQUFRLEdBQUcsSUFBSTtDQUN0QyxRQUFRO0VBQ04sT0FBTztDQUNUO0FBQ0Y7QUFFQSxNQUFNLFNBQVMsS0FBSyxVQUFVO0NBQzVCLElBQUk7RUFDRixNQUFNLFFBQVEsUUFBUTtFQUN0QixJQUFJLENBQUMsT0FBTztFQUNaLElBQUksU0FBUyxNQUFNLE1BQU0sV0FBVyxHQUFHO09BQ2xDLE1BQU0sUUFBUSxLQUFLLEtBQUs7Q0FDL0IsUUFBUSxDQUVSO0FBQ0Y7O0FBR08sU0FBUyxvQkFBb0IsUUFBUTtDQUMxQyxJQUFJLENBQUMsUUFBUTtDQUNiLE1BQU0sVUFBVSxRQUFRLEdBQUc7Q0FDM0IsTUFBTSxtQkFBbUIsUUFBUSxHQUFHO0FBQ3RDO0FBRU8sU0FBUyxrQkFBa0IsUUFBUTtDQUN4QyxJQUFJLENBQUMsUUFBUSxPQUFPO0NBQ3BCLE9BQU8sS0FBSyxVQUFVLE1BQU0sTUFBTTtBQUNwQztBQUVPLFNBQVMsaUJBQWlCLFFBQVE7Q0FDdkMsSUFBSSxDQUFDLFFBQVE7Q0FDYixNQUFNLFVBQVUsUUFBUSxJQUFJO0NBQzVCLE1BQU0sT0FBTyxRQUFRLE1BQU07Q0FDM0IsTUFBTSxhQUFhLE1BQU07QUFDM0I7QUFFTyxTQUFTLGdCQUFnQixRQUFRO0NBQ3RDLElBQUksQ0FBQyxRQUFRLE9BQU87Q0FDcEIsT0FBTyxLQUFLLE9BQU8sTUFBTSxNQUFNLFVBQVUsS0FBSyxXQUFXLE1BQU07QUFDakU7QUFFTyxTQUFTLDRCQUE0QixRQUFRO0NBQ2xELElBQUksQ0FBQyxRQUFRLE9BQU87Q0FDcEIsT0FBTyxLQUFLLG1CQUFtQixNQUFNLE1BQU07QUFDN0M7QUFFTyxTQUFTLDBCQUEwQixRQUFRO0NBQ2hELElBQUksQ0FBQyxRQUFRLE9BQU87Q0FDcEIsT0FBTyxLQUFLLGlCQUFpQixNQUFNLE1BQU07QUFDM0M7QUFFTyxTQUFTLDRCQUE0QixRQUFRO0NBQ2xELElBQUksQ0FBQyxRQUFRO0NBQ2IsTUFBTSxtQkFBbUIsUUFBUSxJQUFJO0NBQ3JDLE1BQU0saUJBQWlCLFFBQVEsTUFBTTtBQUN2QyIsIm5hbWVzIjpbXSwiaWdub3JlTGlzdCI6W10sInNvdXJjZXMiOlsiZmlyc3QtcnVuLmpzIl0sInNvdXJjZXNDb250ZW50IjpbIi8vIEZpcnN0IHJ1biBvZiBhIG5ldyBhY2NvdW50OiB0aGUgYXBwIHRvdXIgaXMgb3dlZCBvbmNlLCBiZWZvcmUgdGhlIHByb2ZpbGUgcXVlc3Rpb25uYWlyZSBpc1xuLy8gZmlsbGVkIGluLiBUaGUgbWFya2VyIGxpdmVzIG9uIHRoZSBkZXZpY2UgKGxpa2UgZXZlcnkgb3RoZXIgZmlyc3QtcnVuIGNob2ljZSBoZXJlKSwgc28gYVxuLy8gcmVsb2FkLCBhIGJhY2sgYnV0dG9uIG9yIGEgY2xvc2VkIHRhYiBjYW5ub3Qgc2tpcCB0aGUgdG91ciwgYW5kIGEgdG91ciBmaW5pc2hlZCBvbmNlIGlzIG5ldmVyXG4vLyBmb3JjZWQgYWdhaW4uIGBTZXR0aW5ncyDihpIg2YXYr9uM2LHbjNiqINmIINqp2YbYqtix2YQg2LPYsdmI2LFgIHJlb3BlbnMgaXQgYXMgYSBwcmV2aWV3OyB0aGF0IGlzIGEgcGxhaW4gcm91dGVcbi8vIChgL3dlbGNvbWU/cmVwbGF5PTFgKSBhbmQgbmV2ZXIgdG91Y2hlcyB0aGVzZSBrZXlzLlxuY29uc3QgUEVORElORyA9ICdiaW9wb2RfaW50cm9fcGVuZGluZ18nXG5jb25zdCBTRUVOID0gJ2Jpb3BvZF9pbnRyb19zZWVuXydcbi8vIFdyaXR0ZW4gYnkgdGhlIGZpcnN0IHZlcnNpb24gb2YgdGhlIHNoZWV0IG1vZGFsLCBiZWZvcmUgdGhpcyBtb2R1bGUgZXhpc3RlZC4gUmVhZCBvbmx5LlxuY29uc3QgTEVHQUNZX1NFRU4gPSAnYmlvcG9kX2ludHJvX3NlZW4nXG5jb25zdCBDSEVDS0xJU1RfQUNUSVZFID0gJ2Jpb3BvZF9vbmJvYXJkaW5nX2NoZWNrbGlzdF9hY3RpdmVfJ1xuY29uc3QgQ0hFQ0tMSVNUX0RPTkUgPSAnYmlvcG9kX29uYm9hcmRpbmdfY2hlY2tsaXN0X2RvbmVfJ1xuXG5jb25zdCBzdG9yYWdlID0gKCkgPT4ge1xuICB0cnkge1xuICAgIHJldHVybiB0eXBlb2YgbG9jYWxTdG9yYWdlICE9PSAndW5kZWZpbmVkJyA/IGxvY2FsU3RvcmFnZSA6IG51bGxcbiAgfSBjYXRjaCB7XG4gICAgcmV0dXJuIG51bGxcbiAgfVxufVxuXG5jb25zdCByZWFkID0ga2V5ID0+IHtcbiAgdHJ5IHtcbiAgICBjb25zdCBzdG9yZSA9IHN0b3JhZ2UoKVxuICAgIHJldHVybiBzdG9yZSA/IHN0b3JlLmdldEl0ZW0oa2V5KSA6IG51bGxcbiAgfSBjYXRjaCB7XG4gICAgcmV0dXJuIG51bGxcbiAgfVxufVxuXG5jb25zdCB3cml0ZSA9IChrZXksIHZhbHVlKSA9PiB7XG4gIHRyeSB7XG4gICAgY29uc3Qgc3RvcmUgPSBzdG9yYWdlKClcbiAgICBpZiAoIXN0b3JlKSByZXR1cm5cbiAgICBpZiAodmFsdWUgPT0gbnVsbCkgc3RvcmUucmVtb3ZlSXRlbShrZXkpXG4gICAgZWxzZSBzdG9yZS5zZXRJdGVtKGtleSwgdmFsdWUpXG4gIH0gY2F0Y2gge1xuICAgIC8vIFByaXZhdGUgbW9kZSBvciBhIGZ1bGwgcXVvdGE6IHRoZSB0b3VyIHNpbXBseSBpcyBub3QgcmVtZW1iZXJlZCBoZXJlLlxuICB9XG59XG5cbi8qKiBBIHByb2ZpbGUgd2FzIGp1c3QgY3JlYXRlZCBvbiB0aGlzIGRldmljZTogdGhlIHRvdXIgaXMgb3dlZCB1bnRpbCBpdCBpcyBmaW5pc2hlZC4gKi9cbmV4cG9ydCBmdW5jdGlvbiBtYXJrQXBwSW50cm9QZW5kaW5nKHVzZXJJZCkge1xuICBpZiAoIXVzZXJJZCkgcmV0dXJuXG4gIHdyaXRlKFBFTkRJTkcgKyB1c2VySWQsICcxJylcbiAgd3JpdGUoQ0hFQ0tMSVNUX0FDVElWRSArIHVzZXJJZCwgJzEnKVxufVxuXG5leHBvcnQgZnVuY3Rpb24gaXNBcHBJbnRyb1BlbmRpbmcodXNlcklkKSB7XG4gIGlmICghdXNlcklkKSByZXR1cm4gZmFsc2VcbiAgcmV0dXJuIHJlYWQoUEVORElORyArIHVzZXJJZCkgPT09ICcxJ1xufVxuXG5leHBvcnQgZnVuY3Rpb24gbWFya0FwcEludHJvU2Vlbih1c2VySWQpIHtcbiAgaWYgKCF1c2VySWQpIHJldHVyblxuICB3cml0ZShQRU5ESU5HICsgdXNlcklkLCBudWxsKVxuICB3cml0ZShTRUVOICsgdXNlcklkLCAndHJ1ZScpXG4gIHdyaXRlKExFR0FDWV9TRUVOLCAndHJ1ZScpXG59XG5cbmV4cG9ydCBmdW5jdGlvbiBoYXNTZWVuQXBwSW50cm8odXNlcklkKSB7XG4gIGlmICghdXNlcklkKSByZXR1cm4gZmFsc2VcbiAgcmV0dXJuIHJlYWQoU0VFTiArIHVzZXJJZCkgPT09ICd0cnVlJyB8fCByZWFkKExFR0FDWV9TRUVOKSA9PT0gJ3RydWUnXG59XG5cbmV4cG9ydCBmdW5jdGlvbiBpc09uYm9hcmRpbmdDaGVja2xpc3RBY3RpdmUodXNlcklkKSB7XG4gIGlmICghdXNlcklkKSByZXR1cm4gZmFsc2VcbiAgcmV0dXJuIHJlYWQoQ0hFQ0tMSVNUX0FDVElWRSArIHVzZXJJZCkgPT09ICcxJ1xufVxuXG5leHBvcnQgZnVuY3Rpb24gaXNPbmJvYXJkaW5nQ2hlY2tsaXN0RG9uZSh1c2VySWQpIHtcbiAgaWYgKCF1c2VySWQpIHJldHVybiBmYWxzZVxuICByZXR1cm4gcmVhZChDSEVDS0xJU1RfRE9ORSArIHVzZXJJZCkgPT09ICd0cnVlJ1xufVxuXG5leHBvcnQgZnVuY3Rpb24gbWFya09uYm9hcmRpbmdDaGVja2xpc3REb25lKHVzZXJJZCkge1xuICBpZiAoIXVzZXJJZCkgcmV0dXJuXG4gIHdyaXRlKENIRUNLTElTVF9BQ1RJVkUgKyB1c2VySWQsIG51bGwpXG4gIHdyaXRlKENIRUNLTElTVF9ET05FICsgdXNlcklkLCAndHJ1ZScpXG59XG4iXSwiZmlsZSI6Ii9zcmMvZG9tYWlucy9hdXRoL2xpYi9maXJzdC1ydW4uanMifQ==
+
+//# vitestCache=W3siZmlsZSI6IjEiLCJpZCI6IjEiLCJ1cmwiOiIyIiwiaW1wb3J0ZWRVcmxzIjoiMyIsIm1hcHBpbmdzIjpmYWxzZX0sIkQ6L2NvZGUvbmV3LXNwb3J0IDIvZnJvbnRlbmQvc3JjL2RvbWFpbnMvYXV0aC9saWIvZmlyc3QtcnVuLmpzIiwiL3NyYy9kb21haW5zL2F1dGgvbGliL2ZpcnN0LXJ1bi5qcyIsW11d

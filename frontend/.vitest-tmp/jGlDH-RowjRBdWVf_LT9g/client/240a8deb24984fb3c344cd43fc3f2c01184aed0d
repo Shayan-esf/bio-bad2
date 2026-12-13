@@ -1,0 +1,112 @@
+__vite_ssr_exportName__("useBackupFolder", () => { try { return useBackupFolder } catch {} });
+__vite_ssr_exportName__("autoBackupSubtitle", () => { try { return autoBackupSubtitle } catch {} });
+__vite_ssr_exportName__("default", () => { try { return BackupFolderRow } catch {} });
+const __vite_ssr_import_0__ = await __vite_ssr_import__("/node_modules/react/index.js", {"importedNames":["useEffect","useState"]});
+const __vite_ssr_import_1__ = await __vite_ssr_import__("/src/shared/lib/i18n/i18n.js", {"importedNames":["t"]});
+const __vite_ssr_import_2__ = await __vite_ssr_import__("/src/app/lib/mobile.js", {"importedNames":["backupFolder","chooseBackupFolder","resetBackupFolder","onBackupFolderChange"]});
+const __vite_ssr_import_3__ = await __vite_ssr_import__("/src/store/ui/useUI.js", {"importedNames":["useUI"]});
+const __vite_ssr_import_4__ = await __vite_ssr_import__("/src/shared/ui/controls.jsx", {"importedNames":["Row"]});
+const __vite_ssr_import_5__ = await __vite_ssr_import__("/node_modules/react/jsx-dev-runtime.js", {"importedNames":["jsxDEV","Fragment"]});
+
+
+
+
+
+var _jsxFileName = "D:/code/new-sport 2/frontend/src/domains/sync/components/BackupFolderRow.jsx";
+
+const DEFAULT_FOLDER = "Documents/openGym";
+/* Where auto-backup puts its copies on this Android phone (#161): Documents/openGym, or a folder
+chosen with the system picker — a sync app's, an SD card's. The choice is this phone's alone
+(lib/app/mobile.js), so it is read here and not from the synced state. When the chosen folder
+stops taking copies they go to Documents/openGym again, and this says so until the folder is
+chosen again or the default is confirmed. */
+function useBackupFolder(enabled = true) {
+	const [folder, setFolder] = (0,__vite_ssr_import_0__.useState)(null);
+	(0,__vite_ssr_import_0__.useEffect)(() => {
+		if (!enabled) return undefined;
+		let live = true;
+		let off = () => {};
+		try {
+			(0,__vite_ssr_import_2__.backupFolder)().then((f) => {
+				if (live) setFolder(f);
+			}).catch(() => {
+				if (live) setFolder({});
+			});
+			off = (0,__vite_ssr_import_2__.onBackupFolderChange)((f) => {
+				if (live) setFolder(f);
+			});
+		} catch (e) {
+			setFolder({});
+		};
+		return () => {
+			live = false;
+			off();
+		};
+	}, [enabled]);
+	return [folder, setFolder];
+};
+/* The Auto-backup row's subtitle names where the copies go: the chosen folder once there is one,
+not Documents/openGym regardless (Android QA). `keep` is AUTO_BACKUP_KEEP. */
+function autoBackupSubtitle(folder, keep) {
+	if (folder?.uri && folder.label) return (0,__vite_ssr_import_1__.t)("Saves a dated copy to “{0}” after finishing a workout or editing a routine, and keeps the newest {1}.", folder.label, keep);
+	if (folder?.uri) return (0,__vite_ssr_import_1__.t)("Saves a dated copy to the folder you chose after finishing a workout or editing a routine, and keeps the newest {0}.", keep);
+	return (0,__vite_ssr_import_1__.t)("Saves a dated copy to Documents/openGym after finishing a workout or editing a routine, and keeps the newest {0}. Point a sync app at that folder, or copy it out by hand.", keep);
+};
+function BackupFolderRow() {
+	const [folder, setFolder] = useBackupFolder();
+	if (!folder) return null;
+	const choose = async () => {
+		try {
+			const next = await (0,__vite_ssr_import_2__.chooseBackupFolder)();
+			if (next) setFolder(next);
+		} catch (e) {
+			__vite_ssr_import_3__.useUI.getState().toast((0,__vite_ssr_import_1__.t)("This folder can’t be used for backups."));
+		}
+	};
+	const useDefault = async () => {
+		setFolder(await (0,__vite_ssr_import_2__.resetBackupFolder)());
+	};
+	return /* @__PURE__ */ (0,__vite_ssr_import_5__.jsxDEV)((0,__vite_ssr_import_5__.Fragment), { children: [
+		/* @__PURE__ */ (0,__vite_ssr_import_5__.jsxDEV)((0,__vite_ssr_import_4__.Row), {
+			icon: "folder",
+			iconTint: "var(--blue)",
+			title: (0,__vite_ssr_import_1__.t)("Backup folder"),
+			subtitle: folder.uri ? folder.label || (0,__vite_ssr_import_1__.t)("Chosen folder") : DEFAULT_FOLDER,
+			accessory: "chevron",
+			onClick: choose
+		}, void 0, false, {
+			fileName: _jsxFileName,
+			lineNumber: 50,
+			columnNumber: 5
+		}, this),
+		folder.lost && /* @__PURE__ */ (0,__vite_ssr_import_5__.jsxDEV)((0,__vite_ssr_import_4__.Row), {
+			icon: "warning",
+			iconTint: "var(--orange)",
+			className: "backup-lost",
+			title: folder.lostLabel ? (0,__vite_ssr_import_1__.t)("openGym can no longer write to “{0}”, so copies go to Documents/openGym again. Choose the folder again to switch back.", folder.lostLabel) : (0,__vite_ssr_import_1__.t)("openGym can no longer write to the chosen folder, so copies go to Documents/openGym again. Choose the folder again to switch back.")
+		}, void 0, false, {
+			fileName: _jsxFileName,
+			lineNumber: 52,
+			columnNumber: 21
+		}, this),
+		(folder.uri || folder.lost) && /* @__PURE__ */ (0,__vite_ssr_import_5__.jsxDEV)((0,__vite_ssr_import_4__.Row), {
+			icon: "reset",
+			iconTint: "var(--label-3)",
+			title: (0,__vite_ssr_import_1__.t)("Use default folder"),
+			subtitle: DEFAULT_FOLDER,
+			onClick: useDefault
+		}, void 0, false, {
+			fileName: _jsxFileName,
+			lineNumber: 56,
+			columnNumber: 37
+		}, this)
+	] }, void 0, true, {
+		fileName: _jsxFileName,
+		lineNumber: 49,
+		columnNumber: 10
+	}, this);
+}
+//# sourceMappingSource=vite-generated
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJtYXBwaW5ncyI6IkFBQUEsQ0FBQTs7O0FBQUE7QUFDQTtBQUNBO0FBQ0E7QUFDQTs7Ozs7Ozs7O0FBRUEsTUFBTSxpQkFBaUI7Ozs7OztBQU9oQixTQUFTLGdCQUFnQixVQUFVLE1BQU07Q0FDOUMsTUFBTSxDQUFDLFFBQVEsYUFBYSxtQ0FBUyxJQUFJO0NBQ3pDLDBDQUFnQjtFQUNkLElBQUksQ0FBQyxTQUFTLE9BQU87RUFDckIsSUFBSSxPQUFPO0VBQ1gsSUFBSSxZQUFZLENBQUM7RUFDakIsSUFBSTtHQUNGLHdDQUFjLENBQUMsTUFBSyxNQUFLO0lBQUUsSUFBSSxNQUFNLFVBQVUsQ0FBQztHQUFFLENBQUMsQ0FBQyxDQUFDLFlBQVk7SUFBRSxJQUFJLE1BQU0sVUFBVSxDQUFDLENBQUM7R0FBRSxDQUFDO0dBQzVGLE1BQU0sZ0RBQXFCLE1BQUs7SUFBRSxJQUFJLE1BQU0sVUFBVSxDQUFDO0dBQUUsQ0FBQztFQUM1RCxTQUFTLEdBQUc7R0FBRSxVQUFVLENBQUMsQ0FBQztFQUFFO0VBQzVCLGFBQWE7R0FBRSxPQUFPO0dBQU8sSUFBSTtFQUFFO0NBQ3JDLEdBQUcsQ0FBQyxPQUFPLENBQUM7Q0FDWixPQUFPLENBQUMsUUFBUSxTQUFTO0FBQzNCOzs7QUFJTyxTQUFTLG1CQUFtQixRQUFRLE1BQU07Q0FDL0MsSUFBSSxRQUFRLE9BQU8sT0FBTyxPQUFPLE9BQU8sNEJBQUUseUdBQXlHLE9BQU8sT0FBTyxJQUFJO0NBQ3JLLElBQUksUUFBUSxLQUFLLE9BQU8sNEJBQUUsd0hBQXdILElBQUk7Q0FDdEosT0FBTyw0QkFBRSw4S0FBOEssSUFBSTtBQUM3TDtBQUVlLFNBQVMsa0JBQWtCO0NBQ3hDLE1BQU0sQ0FBQyxRQUFRLGFBQWEsZ0JBQWdCO0NBQzVDLElBQUksQ0FBQyxRQUFRLE9BQU87Q0FFcEIsTUFBTSxTQUFTLFlBQVk7RUFDekIsSUFBSTtHQUNGLE1BQU0sT0FBTyxNQUFNLDhDQUFtQjtHQUN0QyxJQUFJLE1BQU0sVUFBVSxJQUFJO0VBQzFCLFNBQVMsR0FBRztHQUFFLDRCQUFNLFNBQVMsQ0FBQyxDQUFDLE1BQU0sNEJBQUUsd0NBQXdDLENBQUM7RUFBRTtDQUNwRjtDQUNBLE1BQU0sYUFBYSxZQUFZO0VBQUUsVUFBVSxNQUFNLDZDQUFtQjtDQUFFO0NBRXRFLE9BQU87RUFDTCxvREFBQyw0QkFBRDtHQUFLLE1BQUs7R0FBUyxVQUFTO0dBQWMsT0FBTyw0QkFBRSxlQUFlO0dBQ2hFLFVBQVUsT0FBTyxNQUFPLE9BQU8sU0FBUyw0QkFBRSxlQUFlLElBQUs7R0FBZ0IsV0FBVTtHQUFVLFNBQVM7RUFBUzs7Ozs7RUFDckgsT0FBTyxRQUFRLG9EQUFDLDRCQUFEO0dBQUssTUFBSztHQUFVLFVBQVM7R0FBZ0IsV0FBVTtHQUNyRSxPQUFPLE9BQU8sWUFDViw0QkFBRSwwSEFBMEgsT0FBTyxTQUFTLElBQzVJLDRCQUFFLG9JQUFvSTtFQUFJOzs7OztHQUM5SSxPQUFPLE9BQU8sT0FBTyxTQUFTLG9EQUFDLDRCQUFEO0dBQUssTUFBSztHQUFRLFVBQVM7R0FBaUIsT0FBTyw0QkFBRSxvQkFBb0I7R0FDdkcsVUFBVTtHQUFnQixTQUFTO0VBQWE7Ozs7O0NBQ2xEOzs7OztBQUNKIiwibmFtZXMiOltdLCJpZ25vcmVMaXN0IjpbXSwic291cmNlcyI6WyJCYWNrdXBGb2xkZXJSb3cuanN4Il0sInNvdXJjZXNDb250ZW50IjpbImltcG9ydCB7IHVzZUVmZmVjdCwgdXNlU3RhdGUgfSBmcm9tICdyZWFjdCdcclxuaW1wb3J0IHsgdCB9IGZyb20gJ0BzaGFyZWQvbGliL2kxOG4vaTE4bi5qcydcclxuaW1wb3J0IHsgYmFja3VwRm9sZGVyLCBjaG9vc2VCYWNrdXBGb2xkZXIsIHJlc2V0QmFja3VwRm9sZGVyLCBvbkJhY2t1cEZvbGRlckNoYW5nZSB9IGZyb20gJ0BhcHAvbGliL21vYmlsZS5qcydcclxuaW1wb3J0IHsgdXNlVUkgfSBmcm9tICdAc3RvcmUvdWkvdXNlVUkuanMnXHJcbmltcG9ydCB7IFJvdyB9IGZyb20gJ0BzaGFyZWQvdWkvY29udHJvbHMuanN4J1xyXG5cclxuY29uc3QgREVGQVVMVF9GT0xERVIgPSAnRG9jdW1lbnRzL29wZW5HeW0nXHJcblxyXG4vKiBXaGVyZSBhdXRvLWJhY2t1cCBwdXRzIGl0cyBjb3BpZXMgb24gdGhpcyBBbmRyb2lkIHBob25lICgjMTYxKTogRG9jdW1lbnRzL29wZW5HeW0sIG9yIGEgZm9sZGVyXHJcbiAgIGNob3NlbiB3aXRoIHRoZSBzeXN0ZW0gcGlja2VyIOKAlCBhIHN5bmMgYXBwJ3MsIGFuIFNEIGNhcmQncy4gVGhlIGNob2ljZSBpcyB0aGlzIHBob25lJ3MgYWxvbmVcclxuICAgKGxpYi9hcHAvbW9iaWxlLmpzKSwgc28gaXQgaXMgcmVhZCBoZXJlIGFuZCBub3QgZnJvbSB0aGUgc3luY2VkIHN0YXRlLiBXaGVuIHRoZSBjaG9zZW4gZm9sZGVyXHJcbiAgIHN0b3BzIHRha2luZyBjb3BpZXMgdGhleSBnbyB0byBEb2N1bWVudHMvb3Blbkd5bSBhZ2FpbiwgYW5kIHRoaXMgc2F5cyBzbyB1bnRpbCB0aGUgZm9sZGVyIGlzXHJcbiAgIGNob3NlbiBhZ2FpbiBvciB0aGUgZGVmYXVsdCBpcyBjb25maXJtZWQuICovXHJcbmV4cG9ydCBmdW5jdGlvbiB1c2VCYWNrdXBGb2xkZXIoZW5hYmxlZCA9IHRydWUpIHtcclxuICBjb25zdCBbZm9sZGVyLCBzZXRGb2xkZXJdID0gdXNlU3RhdGUobnVsbClcclxuICB1c2VFZmZlY3QoKCkgPT4ge1xyXG4gICAgaWYgKCFlbmFibGVkKSByZXR1cm4gdW5kZWZpbmVkXHJcbiAgICBsZXQgbGl2ZSA9IHRydWVcclxuICAgIGxldCBvZmYgPSAoKSA9PiB7fVxyXG4gICAgdHJ5IHtcclxuICAgICAgYmFja3VwRm9sZGVyKCkudGhlbihmID0+IHsgaWYgKGxpdmUpIHNldEZvbGRlcihmKSB9KS5jYXRjaCgoKSA9PiB7IGlmIChsaXZlKSBzZXRGb2xkZXIoe30pIH0pXHJcbiAgICAgIG9mZiA9IG9uQmFja3VwRm9sZGVyQ2hhbmdlKGYgPT4geyBpZiAobGl2ZSkgc2V0Rm9sZGVyKGYpIH0pXHJcbiAgICB9IGNhdGNoIChlKSB7IHNldEZvbGRlcih7fSkgfVxyXG4gICAgcmV0dXJuICgpID0+IHsgbGl2ZSA9IGZhbHNlOyBvZmYoKSB9XHJcbiAgfSwgW2VuYWJsZWRdKVxyXG4gIHJldHVybiBbZm9sZGVyLCBzZXRGb2xkZXJdXHJcbn1cclxuXHJcbi8qIFRoZSBBdXRvLWJhY2t1cCByb3cncyBzdWJ0aXRsZSBuYW1lcyB3aGVyZSB0aGUgY29waWVzIGdvOiB0aGUgY2hvc2VuIGZvbGRlciBvbmNlIHRoZXJlIGlzIG9uZSxcclxuICAgbm90IERvY3VtZW50cy9vcGVuR3ltIHJlZ2FyZGxlc3MgKEFuZHJvaWQgUUEpLiBga2VlcGAgaXMgQVVUT19CQUNLVVBfS0VFUC4gKi9cclxuZXhwb3J0IGZ1bmN0aW9uIGF1dG9CYWNrdXBTdWJ0aXRsZShmb2xkZXIsIGtlZXApIHtcclxuICBpZiAoZm9sZGVyPy51cmkgJiYgZm9sZGVyLmxhYmVsKSByZXR1cm4gdCgnU2F2ZXMgYSBkYXRlZCBjb3B5IHRvIOKAnHswfeKAnSBhZnRlciBmaW5pc2hpbmcgYSB3b3Jrb3V0IG9yIGVkaXRpbmcgYSByb3V0aW5lLCBhbmQga2VlcHMgdGhlIG5ld2VzdCB7MX0uJywgZm9sZGVyLmxhYmVsLCBrZWVwKVxyXG4gIGlmIChmb2xkZXI/LnVyaSkgcmV0dXJuIHQoJ1NhdmVzIGEgZGF0ZWQgY29weSB0byB0aGUgZm9sZGVyIHlvdSBjaG9zZSBhZnRlciBmaW5pc2hpbmcgYSB3b3Jrb3V0IG9yIGVkaXRpbmcgYSByb3V0aW5lLCBhbmQga2VlcHMgdGhlIG5ld2VzdCB7MH0uJywga2VlcClcclxuICByZXR1cm4gdCgnU2F2ZXMgYSBkYXRlZCBjb3B5IHRvIERvY3VtZW50cy9vcGVuR3ltIGFmdGVyIGZpbmlzaGluZyBhIHdvcmtvdXQgb3IgZWRpdGluZyBhIHJvdXRpbmUsIGFuZCBrZWVwcyB0aGUgbmV3ZXN0IHswfS4gUG9pbnQgYSBzeW5jIGFwcCBhdCB0aGF0IGZvbGRlciwgb3IgY29weSBpdCBvdXQgYnkgaGFuZC4nLCBrZWVwKVxyXG59XHJcblxyXG5leHBvcnQgZGVmYXVsdCBmdW5jdGlvbiBCYWNrdXBGb2xkZXJSb3coKSB7XHJcbiAgY29uc3QgW2ZvbGRlciwgc2V0Rm9sZGVyXSA9IHVzZUJhY2t1cEZvbGRlcigpXHJcbiAgaWYgKCFmb2xkZXIpIHJldHVybiBudWxsXHJcblxyXG4gIGNvbnN0IGNob29zZSA9IGFzeW5jICgpID0+IHtcclxuICAgIHRyeSB7XHJcbiAgICAgIGNvbnN0IG5leHQgPSBhd2FpdCBjaG9vc2VCYWNrdXBGb2xkZXIoKVxyXG4gICAgICBpZiAobmV4dCkgc2V0Rm9sZGVyKG5leHQpXHJcbiAgICB9IGNhdGNoIChlKSB7IHVzZVVJLmdldFN0YXRlKCkudG9hc3QodCgnVGhpcyBmb2xkZXIgY2Fu4oCZdCBiZSB1c2VkIGZvciBiYWNrdXBzLicpKSB9XHJcbiAgfVxyXG4gIGNvbnN0IHVzZURlZmF1bHQgPSBhc3luYyAoKSA9PiB7IHNldEZvbGRlcihhd2FpdCByZXNldEJhY2t1cEZvbGRlcigpKSB9XHJcblxyXG4gIHJldHVybiA8PlxyXG4gICAgPFJvdyBpY29uPVwiZm9sZGVyXCIgaWNvblRpbnQ9XCJ2YXIoLS1ibHVlKVwiIHRpdGxlPXt0KCdCYWNrdXAgZm9sZGVyJyl9XHJcbiAgICAgIHN1YnRpdGxlPXtmb2xkZXIudXJpID8gKGZvbGRlci5sYWJlbCB8fCB0KCdDaG9zZW4gZm9sZGVyJykpIDogREVGQVVMVF9GT0xERVJ9IGFjY2Vzc29yeT1cImNoZXZyb25cIiBvbkNsaWNrPXtjaG9vc2V9IC8+XHJcbiAgICB7Zm9sZGVyLmxvc3QgJiYgPFJvdyBpY29uPVwid2FybmluZ1wiIGljb25UaW50PVwidmFyKC0tb3JhbmdlKVwiIGNsYXNzTmFtZT1cImJhY2t1cC1sb3N0XCJcclxuICAgICAgdGl0bGU9e2ZvbGRlci5sb3N0TGFiZWxcclxuICAgICAgICA/IHQoJ29wZW5HeW0gY2FuIG5vIGxvbmdlciB3cml0ZSB0byDigJx7MH3igJ0sIHNvIGNvcGllcyBnbyB0byBEb2N1bWVudHMvb3Blbkd5bSBhZ2Fpbi4gQ2hvb3NlIHRoZSBmb2xkZXIgYWdhaW4gdG8gc3dpdGNoIGJhY2suJywgZm9sZGVyLmxvc3RMYWJlbClcclxuICAgICAgICA6IHQoJ29wZW5HeW0gY2FuIG5vIGxvbmdlciB3cml0ZSB0byB0aGUgY2hvc2VuIGZvbGRlciwgc28gY29waWVzIGdvIHRvIERvY3VtZW50cy9vcGVuR3ltIGFnYWluLiBDaG9vc2UgdGhlIGZvbGRlciBhZ2FpbiB0byBzd2l0Y2ggYmFjay4nKX0gLz59XHJcbiAgICB7KGZvbGRlci51cmkgfHwgZm9sZGVyLmxvc3QpICYmIDxSb3cgaWNvbj1cInJlc2V0XCIgaWNvblRpbnQ9XCJ2YXIoLS1sYWJlbC0zKVwiIHRpdGxlPXt0KCdVc2UgZGVmYXVsdCBmb2xkZXInKX1cclxuICAgICAgc3VidGl0bGU9e0RFRkFVTFRfRk9MREVSfSBvbkNsaWNrPXt1c2VEZWZhdWx0fSAvPn1cclxuICA8Lz5cclxufVxyXG4iXSwiZmlsZSI6Ii9zcmMvZG9tYWlucy9zeW5jL2NvbXBvbmVudHMvQmFja3VwRm9sZGVyUm93LmpzeCJ9
+
+//# vitestCache=W3siZmlsZSI6IjEiLCJpZCI6IjEiLCJ1cmwiOiIyIiwiaW1wb3J0ZWRVcmxzIjoiMyIsIm1hcHBpbmdzIjpmYWxzZX0sIkQ6L2NvZGUvbmV3LXNwb3J0IDIvZnJvbnRlbmQvc3JjL2RvbWFpbnMvc3luYy9jb21wb25lbnRzL0JhY2t1cEZvbGRlclJvdy5qc3giLCIvc3JjL2RvbWFpbnMvc3luYy9jb21wb25lbnRzL0JhY2t1cEZvbGRlclJvdy5qc3giLFtdXQ==

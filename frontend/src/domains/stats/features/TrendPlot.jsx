@@ -1,6 +1,6 @@
 import { useId, useState } from 'react'
 
-export default function TrendPlot({ points, unit, isFa, color, label, target }) {
+export default function TrendPlot({ points, unit, isFa, color, label, target, renderReadout }) {
   const gradient = useId().replace(/:/g, '')
   const [picked, setPicked] = useState(null)
   if (!points.length) return null
@@ -21,6 +21,7 @@ export default function TrendPlot({ points, unit, isFa, color, label, target }) 
 
   return (
     <div className="card-spec-chart !m-0 !px-3 !py-2">
+      {renderReadout ? renderReadout({ selected, index, delta, readout, format }) : (
       <div className="flex flex-wrap items-baseline justify-between gap-x-3 text-xs">
         <span className="font-semibold text-[var(--label-2)]">{selected.label}</span>
         <span className="inline-flex items-baseline gap-2">
@@ -28,6 +29,7 @@ export default function TrendPlot({ points, unit, isFa, color, label, target }) 
           <b dir="ltr">{readout}</b>
         </span>
       </div>
+      )}
       <div className="relative mt-1 rounded-lg focus-within:ring-2 focus-within:ring-[var(--label-3)]" dir="ltr">
         <svg viewBox="0 0 300 80" preserveAspectRatio="none" className="block h-20 w-full" aria-label={label} role="img">
           <defs><linearGradient id={gradient} x1="0" x2="0" y1="0" y2="1">

@@ -1,0 +1,20 @@
+__vite_ssr_exportName__("guestAllowed", () => { try { return guestAllowed } catch {} });
+/**
+* Whether "Continue without account" may be offered, given the public config from /api/config.
+*
+* Guest mode is allowed unless the server has *positively* said otherwise. That asymmetry is the
+* whole point: a config we could not fetch — offline, server restarting, request failed — is not
+* the same answer as `allow_guest: false`, and treating it as one would lock people out of an
+* instance whose admin never disabled anything. An instance that really did disable guests says
+* so on the next successful boot, and the session is ended then (see useStore.boot).
+*
+* Older servers predate the flag and send no `allow_guest` at all; they mean "allowed".
+*
+* @param {{allow_guest?: boolean}|null|undefined} config Parsed /api/config body, or null.
+* @returns {boolean} true when the guest entrance may be shown and used.
+*/
+const guestAllowed = (config) => !(config && config.allow_guest === false);
+//# sourceMappingSource=vite-generated
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJtYXBwaW5ncyI6IkFBQUEsQ0FBQTs7Ozs7Ozs7Ozs7Ozs7O0FBY08sTUFBTSxnQkFBZSxXQUFVLEVBQUUsVUFBVSxPQUFPLGdCQUFnQiIsIm5hbWVzIjpbXSwiaWdub3JlTGlzdCI6W10sInNvdXJjZXMiOlsiZ3Vlc3QuanMiXSwic291cmNlc0NvbnRlbnQiOlsiLyoqXHJcbiAqIFdoZXRoZXIgXCJDb250aW51ZSB3aXRob3V0IGFjY291bnRcIiBtYXkgYmUgb2ZmZXJlZCwgZ2l2ZW4gdGhlIHB1YmxpYyBjb25maWcgZnJvbSAvYXBpL2NvbmZpZy5cclxuICpcclxuICogR3Vlc3QgbW9kZSBpcyBhbGxvd2VkIHVubGVzcyB0aGUgc2VydmVyIGhhcyAqcG9zaXRpdmVseSogc2FpZCBvdGhlcndpc2UuIFRoYXQgYXN5bW1ldHJ5IGlzIHRoZVxyXG4gKiB3aG9sZSBwb2ludDogYSBjb25maWcgd2UgY291bGQgbm90IGZldGNoIOKAlCBvZmZsaW5lLCBzZXJ2ZXIgcmVzdGFydGluZywgcmVxdWVzdCBmYWlsZWQg4oCUIGlzIG5vdFxyXG4gKiB0aGUgc2FtZSBhbnN3ZXIgYXMgYGFsbG93X2d1ZXN0OiBmYWxzZWAsIGFuZCB0cmVhdGluZyBpdCBhcyBvbmUgd291bGQgbG9jayBwZW9wbGUgb3V0IG9mIGFuXHJcbiAqIGluc3RhbmNlIHdob3NlIGFkbWluIG5ldmVyIGRpc2FibGVkIGFueXRoaW5nLiBBbiBpbnN0YW5jZSB0aGF0IHJlYWxseSBkaWQgZGlzYWJsZSBndWVzdHMgc2F5c1xyXG4gKiBzbyBvbiB0aGUgbmV4dCBzdWNjZXNzZnVsIGJvb3QsIGFuZCB0aGUgc2Vzc2lvbiBpcyBlbmRlZCB0aGVuIChzZWUgdXNlU3RvcmUuYm9vdCkuXHJcbiAqXHJcbiAqIE9sZGVyIHNlcnZlcnMgcHJlZGF0ZSB0aGUgZmxhZyBhbmQgc2VuZCBubyBgYWxsb3dfZ3Vlc3RgIGF0IGFsbDsgdGhleSBtZWFuIFwiYWxsb3dlZFwiLlxyXG4gKlxyXG4gKiBAcGFyYW0ge3thbGxvd19ndWVzdD86IGJvb2xlYW59fG51bGx8dW5kZWZpbmVkfSBjb25maWcgUGFyc2VkIC9hcGkvY29uZmlnIGJvZHksIG9yIG51bGwuXHJcbiAqIEByZXR1cm5zIHtib29sZWFufSB0cnVlIHdoZW4gdGhlIGd1ZXN0IGVudHJhbmNlIG1heSBiZSBzaG93biBhbmQgdXNlZC5cclxuICovXHJcbmV4cG9ydCBjb25zdCBndWVzdEFsbG93ZWQgPSBjb25maWcgPT4gIShjb25maWcgJiYgY29uZmlnLmFsbG93X2d1ZXN0ID09PSBmYWxzZSlcclxuIl0sImZpbGUiOiIvc3JjL2FwcC9saWIvZ3Vlc3QuanMifQ==
+
+//# vitestCache=W3siZmlsZSI6IjEiLCJpZCI6IjEiLCJ1cmwiOiIyIiwiaW1wb3J0ZWRVcmxzIjoiMyIsIm1hcHBpbmdzIjpmYWxzZX0sIkQ6L2NvZGUvbmV3LXNwb3J0IDIvZnJvbnRlbmQvc3JjL2FwcC9saWIvZ3Vlc3QuanMiLCIvc3JjL2FwcC9saWIvZ3Vlc3QuanMiLFtdXQ==

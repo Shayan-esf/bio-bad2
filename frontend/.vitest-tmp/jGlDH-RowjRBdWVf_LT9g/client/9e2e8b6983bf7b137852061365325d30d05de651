@@ -1,0 +1,154 @@
+__vite_ssr_exportName__("fetchWomensData", () => { try { return fetchWomensData } catch {} });
+__vite_ssr_exportName__("updateWomensData", () => { try { return updateWomensData } catch {} });
+__vite_ssr_exportName__("saveWomensLog", () => { try { return saveWomensLog } catch {} });
+__vite_ssr_exportName__("deleteWomensLog", () => { try { return deleteWomensLog } catch {} });
+__vite_ssr_exportName__("startPeriodTodayApi", () => { try { return startPeriodTodayApi } catch {} });
+__vite_ssr_exportName__("updateWomensCompanions", () => { try { return updateWomensCompanions } catch {} });
+__vite_ssr_exportName__("sendWomensNudge", () => { try { return sendWomensNudge } catch {} });
+__vite_ssr_exportName__("resetWomensData", () => { try { return resetWomensData } catch {} });
+const __vite_ssr_import_0__ = await __vite_ssr_import__("/src/shared/api/api.js", {"importedNames":["api"]});
+/**
+* Frontend Client for Backend Women's Health & Cycle Telemetry (/api/health-metrics/womens/*)
+*/
+
+/**
+* Loads complete women's physiological cycle profile.
+*/
+async function fetchWomensData() {
+	try {
+		return await (0,__vite_ssr_import_0__.api)("/api/health-metrics/womens", { method: "GET" });
+	} catch (err) {
+		console.warn("[womens-api] fetch failed:", err.message);
+		return {
+			ok: false,
+			error: err.message,
+			data: null
+		};
+	}
+};
+/**
+* Updates cycle parameters, pregnancy settings, todayLog, or modulesConfig.
+*/
+async function updateWomensData(patch) {
+	if (!patch || typeof patch !== "object") return {
+		ok: false,
+		error: "invalid patch"
+	};
+	try {
+		return await (0,__vite_ssr_import_0__.api)("/api/health-metrics/womens", {
+			method: "POST",
+			body: JSON.stringify(patch)
+		});
+	} catch (err) {
+		console.warn("[womens-api] update failed:", err.message);
+		return {
+			ok: false,
+			error: err.message
+		};
+	}
+};
+/**
+* Creates or updates a self-report symptom/bleeding log entry.
+*/
+async function saveWomensLog(logEntry) {
+	if (!logEntry || typeof logEntry !== "object") return {
+		ok: false,
+		error: "invalid log entry"
+	};
+	try {
+		return await (0,__vite_ssr_import_0__.api)("/api/health-metrics/womens/log", {
+			method: "POST",
+			body: JSON.stringify(logEntry)
+		});
+	} catch (err) {
+		console.warn("[womens-api] save log failed:", err.message);
+		return {
+			ok: false,
+			error: err.message
+		};
+	}
+};
+/**
+* Deletes a self-report symptom log entry.
+*/
+async function deleteWomensLog(logId) {
+	if (!logId) return {
+		ok: false,
+		error: "logId required"
+	};
+	try {
+		return await (0,__vite_ssr_import_0__.api)(`/api/health-metrics/womens/log?id=${encodeURIComponent(logId)}`, { method: "DELETE" });
+	} catch (err) {
+		console.warn("[womens-api] delete log failed:", err.message);
+		return {
+			ok: false,
+			error: err.message
+		};
+	}
+};
+/**
+* Starts period today: resets cycle day to 1 and re-dates cycle.
+*/
+async function startPeriodTodayApi() {
+	try {
+		return await (0,__vite_ssr_import_0__.api)("/api/health-metrics/womens/start-period", { method: "POST" });
+	} catch (err) {
+		console.warn("[womens-api] start period failed:", err.message);
+		return {
+			ok: false,
+			error: err.message
+		};
+	}
+};
+/**
+* Updates companions list, scopes, or adds/removes companion.
+*/
+async function updateWomensCompanions(payload) {
+	try {
+		return await (0,__vite_ssr_import_0__.api)("/api/health-metrics/womens/companions", {
+			method: "POST",
+			body: JSON.stringify(payload || {})
+		});
+	} catch (err) {
+		console.warn("[womens-api] update companions failed:", err.message);
+		return {
+			ok: false,
+			error: err.message
+		};
+	}
+};
+/**
+* Sends a supportive nudge/note to companion or friend.
+*/
+async function sendWomensNudge(payload) {
+	try {
+		return await (0,__vite_ssr_import_0__.api)("/api/health-metrics/womens/nudge", {
+			method: "POST",
+			body: JSON.stringify(payload || {})
+		});
+	} catch (err) {
+		console.warn("[womens-api] send nudge failed:", err.message);
+		return {
+			ok: false,
+			error: err.message
+		};
+	}
+};
+/**
+* Resets user's women's health document to defaults.
+*/
+async function resetWomensData() {
+	try {
+		return await (0,__vite_ssr_import_0__.api)("/api/health-metrics/womens/reset", { method: "POST" });
+	} catch (err) {
+		console.warn("[womens-api] reset failed:", err.message);
+		return {
+			ok: false,
+			error: err.message
+		};
+	}
+}
+//# sourceMappingSource=vite-generated
+//# sourceMappingURL=data:application/json;base64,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TztHQUFFLElBQUk7R0FBTyxPQUFPLElBQUk7RUFBUTtDQUN6QztBQUNGIiwibmFtZXMiOltdLCJpZ25vcmVMaXN0IjpbXSwic291cmNlcyI6WyJ3b21lbnMtYXBpLmpzIl0sInNvdXJjZXNDb250ZW50IjpbIi8qKlxuICogRnJvbnRlbmQgQ2xpZW50IGZvciBCYWNrZW5kIFdvbWVuJ3MgSGVhbHRoICYgQ3ljbGUgVGVsZW1ldHJ5ICgvYXBpL2hlYWx0aC1tZXRyaWNzL3dvbWVucy8qKVxuICovXG5cbmltcG9ydCB7IGFwaSB9IGZyb20gJ0BzaGFyZWQvYXBpL2FwaS5qcydcblxuLyoqXG4gKiBMb2FkcyBjb21wbGV0ZSB3b21lbidzIHBoeXNpb2xvZ2ljYWwgY3ljbGUgcHJvZmlsZS5cbiAqL1xuZXhwb3J0IGFzeW5jIGZ1bmN0aW9uIGZldGNoV29tZW5zRGF0YSgpIHtcbiAgdHJ5IHtcbiAgICByZXR1cm4gYXdhaXQgYXBpKCcvYXBpL2hlYWx0aC1tZXRyaWNzL3dvbWVucycsIHsgbWV0aG9kOiAnR0VUJyB9KVxuICB9IGNhdGNoIChlcnIpIHtcbiAgICBjb25zb2xlLndhcm4oJ1t3b21lbnMtYXBpXSBmZXRjaCBmYWlsZWQ6JywgZXJyLm1lc3NhZ2UpXG4gICAgcmV0dXJuIHsgb2s6IGZhbHNlLCBlcnJvcjogZXJyLm1lc3NhZ2UsIGRhdGE6IG51bGwgfVxuICB9XG59XG5cbi8qKlxuICogVXBkYXRlcyBjeWNsZSBwYXJhbWV0ZXJzLCBwcmVnbmFuY3kgc2V0dGluZ3MsIHRvZGF5TG9nLCBvciBtb2R1bGVzQ29uZmlnLlxuICovXG5leHBvcnQgYXN5bmMgZnVuY3Rpb24gdXBkYXRlV29tZW5zRGF0YShwYXRjaCkge1xuICBpZiAoIXBhdGNoIHx8IHR5cGVvZiBwYXRjaCAhPT0gJ29iamVjdCcpIHJldHVybiB7IG9rOiBmYWxzZSwgZXJyb3I6ICdpbnZhbGlkIHBhdGNoJyB9XG4gIHRyeSB7XG4gICAgcmV0dXJuIGF3YWl0IGFwaSgnL2FwaS9oZWFsdGgtbWV0cmljcy93b21lbnMnLCB7XG4gICAgICBtZXRob2Q6ICdQT1NUJyxcbiAgICAgIGJvZHk6IEpTT04uc3RyaW5naWZ5KHBhdGNoKVxuICAgIH0pXG4gIH0gY2F0Y2ggKGVycikge1xuICAgIGNvbnNvbGUud2FybignW3dvbWVucy1hcGldIHVwZGF0ZSBmYWlsZWQ6JywgZXJyLm1lc3NhZ2UpXG4gICAgcmV0dXJuIHsgb2s6IGZhbHNlLCBlcnJvcjogZXJyLm1lc3NhZ2UgfVxuICB9XG59XG5cbi8qKlxuICogQ3JlYXRlcyBvciB1cGRhdGVzIGEgc2VsZi1yZXBvcnQgc3ltcHRvbS9ibGVlZGluZyBsb2cgZW50cnkuXG4gKi9cbmV4cG9ydCBhc3luYyBmdW5jdGlvbiBzYXZlV29tZW5zTG9nKGxvZ0VudHJ5KSB7XG4gIGlmICghbG9nRW50cnkgfHwgdHlwZW9mIGxvZ0VudHJ5ICE9PSAnb2JqZWN0JykgcmV0dXJuIHsgb2s6IGZhbHNlLCBlcnJvcjogJ2ludmFsaWQgbG9nIGVudHJ5JyB9XG4gIHRyeSB7XG4gICAgcmV0dXJuIGF3YWl0IGFwaSgnL2FwaS9oZWFsdGgtbWV0cmljcy93b21lbnMvbG9nJywge1xuICAgICAgbWV0aG9kOiAnUE9TVCcsXG4gICAgICBib2R5OiBKU09OLnN0cmluZ2lmeShsb2dFbnRyeSlcbiAgICB9KVxuICB9IGNhdGNoIChlcnIpIHtcbiAgICBjb25zb2xlLndhcm4oJ1t3b21lbnMtYXBpXSBzYXZlIGxvZyBmYWlsZWQ6JywgZXJyLm1lc3NhZ2UpXG4gICAgcmV0dXJuIHsgb2s6IGZhbHNlLCBlcnJvcjogZXJyLm1lc3NhZ2UgfVxuICB9XG59XG5cbi8qKlxuICogRGVsZXRlcyBhIHNlbGYtcmVwb3J0IHN5bXB0b20gbG9nIGVudHJ5LlxuICovXG5leHBvcnQgYXN5bmMgZnVuY3Rpb24gZGVsZXRlV29tZW5zTG9nKGxvZ0lkKSB7XG4gIGlmICghbG9nSWQpIHJldHVybiB7IG9rOiBmYWxzZSwgZXJyb3I6ICdsb2dJZCByZXF1aXJlZCcgfVxuICB0cnkge1xuICAgIHJldHVybiBhd2FpdCBhcGkoYC9hcGkvaGVhbHRoLW1ldHJpY3Mvd29tZW5zL2xvZz9pZD0ke2VuY29kZVVSSUNvbXBvbmVudChsb2dJZCl9YCwge1xuICAgICAgbWV0aG9kOiAnREVMRVRFJ1xuICAgIH0pXG4gIH0gY2F0Y2ggKGVycikge1xuICAgIGNvbnNvbGUud2FybignW3dvbWVucy1hcGldIGRlbGV0ZSBsb2cgZmFpbGVkOicsIGVyci5tZXNzYWdlKVxuICAgIHJldHVybiB7IG9rOiBmYWxzZSwgZXJyb3I6IGVyci5tZXNzYWdlIH1cbiAgfVxufVxuXG4vKipcbiAqIFN0YXJ0cyBwZXJpb2QgdG9kYXk6IHJlc2V0cyBjeWNsZSBkYXkgdG8gMSBhbmQgcmUtZGF0ZXMgY3ljbGUuXG4gKi9cbmV4cG9ydCBhc3luYyBmdW5jdGlvbiBzdGFydFBlcmlvZFRvZGF5QXBpKCkge1xuICB0cnkge1xuICAgIHJldHVybiBhd2FpdCBhcGkoJy9hcGkvaGVhbHRoLW1ldHJpY3Mvd29tZW5zL3N0YXJ0LXBlcmlvZCcsIHsgbWV0aG9kOiAnUE9TVCcgfSlcbiAgfSBjYXRjaCAoZXJyKSB7XG4gICAgY29uc29sZS53YXJuKCdbd29tZW5zLWFwaV0gc3RhcnQgcGVyaW9kIGZhaWxlZDonLCBlcnIubWVzc2FnZSlcbiAgICByZXR1cm4geyBvazogZmFsc2UsIGVycm9yOiBlcnIubWVzc2FnZSB9XG4gIH1cbn1cblxuLyoqXG4gKiBVcGRhdGVzIGNvbXBhbmlvbnMgbGlzdCwgc2NvcGVzLCBvciBhZGRzL3JlbW92ZXMgY29tcGFuaW9uLlxuICovXG5leHBvcnQgYXN5bmMgZnVuY3Rpb24gdXBkYXRlV29tZW5zQ29tcGFuaW9ucyhwYXlsb2FkKSB7XG4gIHRyeSB7XG4gICAgcmV0dXJuIGF3YWl0IGFwaSgnL2FwaS9oZWFsdGgtbWV0cmljcy93b21lbnMvY29tcGFuaW9ucycsIHtcbiAgICAgIG1ldGhvZDogJ1BPU1QnLFxuICAgICAgYm9keTogSlNPTi5zdHJpbmdpZnkocGF5bG9hZCB8fCB7fSlcbiAgICB9KVxuICB9IGNhdGNoIChlcnIpIHtcbiAgICBjb25zb2xlLndhcm4oJ1t3b21lbnMtYXBpXSB1cGRhdGUgY29tcGFuaW9ucyBmYWlsZWQ6JywgZXJyLm1lc3NhZ2UpXG4gICAgcmV0dXJuIHsgb2s6IGZhbHNlLCBlcnJvcjogZXJyLm1lc3NhZ2UgfVxuICB9XG59XG5cbi8qKlxuICogU2VuZHMgYSBzdXBwb3J0aXZlIG51ZGdlL25vdGUgdG8gY29tcGFuaW9uIG9yIGZyaWVuZC5cbiAqL1xuZXhwb3J0IGFzeW5jIGZ1bmN0aW9uIHNlbmRXb21lbnNOdWRnZShwYXlsb2FkKSB7XG4gIHRyeSB7XG4gICAgcmV0dXJuIGF3YWl0IGFwaSgnL2FwaS9oZWFsdGgtbWV0cmljcy93b21lbnMvbnVkZ2UnLCB7XG4gICAgICBtZXRob2Q6ICdQT1NUJyxcbiAgICAgIGJvZHk6IEpTT04uc3RyaW5naWZ5KHBheWxvYWQgfHwge30pXG4gICAgfSlcbiAgfSBjYXRjaCAoZXJyKSB7XG4gICAgY29uc29sZS53YXJuKCdbd29tZW5zLWFwaV0gc2VuZCBudWRnZSBmYWlsZWQ6JywgZXJyLm1lc3NhZ2UpXG4gICAgcmV0dXJuIHsgb2s6IGZhbHNlLCBlcnJvcjogZXJyLm1lc3NhZ2UgfVxuICB9XG59XG5cbi8qKlxuICogUmVzZXRzIHVzZXIncyB3b21lbidzIGhlYWx0aCBkb2N1bWVudCB0byBkZWZhdWx0cy5cbiAqL1xuZXhwb3J0IGFzeW5jIGZ1bmN0aW9uIHJlc2V0V29tZW5zRGF0YSgpIHtcbiAgdHJ5IHtcbiAgICByZXR1cm4gYXdhaXQgYXBpKCcvYXBpL2hlYWx0aC1tZXRyaWNzL3dvbWVucy9yZXNldCcsIHsgbWV0aG9kOiAnUE9TVCcgfSlcbiAgfSBjYXRjaCAoZXJyKSB7XG4gICAgY29uc29sZS53YXJuKCdbd29tZW5zLWFwaV0gcmVzZXQgZmFpbGVkOicsIGVyci5tZXNzYWdlKVxuICAgIHJldHVybiB7IG9rOiBmYWxzZSwgZXJyb3I6IGVyci5tZXNzYWdlIH1cbiAgfVxufVxuIl0sImZpbGUiOiIvc3JjL2RvbWFpbnMvaGVhbHRoL3BsYXRmb3JtL3dvbWVucy1hcGkuanMifQ==
+
+//# vitestCache=W3siZmlsZSI6IjEiLCJpZCI6IjEiLCJ1cmwiOiIyIiwiaW1wb3J0ZWRVcmxzIjoiMyIsIm1hcHBpbmdzIjpmYWxzZX0sIkQ6L2NvZGUvbmV3LXNwb3J0IDIvZnJvbnRlbmQvc3JjL2RvbWFpbnMvaGVhbHRoL3BsYXRmb3JtL3dvbWVucy1hcGkuanMiLCIvc3JjL2RvbWFpbnMvaGVhbHRoL3BsYXRmb3JtL3dvbWVucy1hcGkuanMiLFtdXQ==

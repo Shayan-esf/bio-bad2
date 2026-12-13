@@ -1,0 +1,38 @@
+__vite_ssr_exportName__("default", () => { try { return Elapsed } catch {} });
+const __vite_ssr_import_0__ = await __vite_ssr_import__("/node_modules/react/index.js", {"importedNames":["useEffect","useState"]});
+const __vite_ssr_import_1__ = await __vite_ssr_import__("/node_modules/react/jsx-dev-runtime.js", {"importedNames":["jsxDEV"]});
+
+var _jsxFileName = "D:/code/new-sport 2/frontend/src/shared/ui/Elapsed.jsx";
+
+// A session's running time, "12:34" since `start`. Its own little component so the only thing
+// that re-renders every second is this text: the workout header and the tab bar's Resume button
+// both show it.
+function Elapsed({ start, end, showHours = false, warningAfterSeconds }) {
+	const [seconds, setSeconds] = (0,__vite_ssr_import_0__.useState)(0);
+	(0,__vite_ssr_import_0__.useEffect)(() => {
+		const startedAt = start == null || start === "" ? NaN : Number(start);
+		const tick = () => {
+			setSeconds(Number.isFinite(startedAt) ? Math.max(0, Math.floor(((end ?? Date.now()) - startedAt) / 1e3)) : 0);
+		};
+		tick();
+		if (end != null) return;
+		const interval = setInterval(tick, 1e3);
+		return () => clearInterval(interval);
+	}, [start, end]);
+	const minutes = Math.floor(seconds / 60);
+	const suffix = String(seconds % 60).padStart(2, "0");
+	const time = showHours && minutes >= 60 ? `${Math.floor(minutes / 60)}:${String(minutes % 60).padStart(2, "0")}:${suffix}` : `${minutes}:${suffix}`;
+	return /* @__PURE__ */ (0,__vite_ssr_import_1__.jsxDEV)("span", {
+		dir: "ltr",
+		"data-duration-warning": seconds >= warningAfterSeconds || undefined,
+		children: time
+	}, void 0, false, {
+		fileName: _jsxFileName,
+		lineNumber: 23,
+		columnNumber: 10
+	}, this);
+}
+//# sourceMappingSource=vite-generated
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJtYXBwaW5ncyI6IkFBQUEsQ0FBQTtBQUFBOzs7Ozs7OztBQUtlLFNBQVMsUUFBUSxFQUFFLE9BQU8sS0FBSyxZQUFZLE9BQU8sdUJBQXVCO0NBQ3RGLE1BQU0sQ0FBQyxTQUFTLGNBQWMsbUNBQVMsQ0FBQztDQUN4QywwQ0FBZ0I7RUFDZCxNQUFNLFlBQVksU0FBUyxRQUFRLFVBQVUsS0FBSyxNQUFNLE9BQU8sS0FBSztFQUNwRSxNQUFNLGFBQWE7R0FDakIsV0FBVyxPQUFPLFNBQVMsU0FBUyxJQUFJLEtBQUssSUFBSSxHQUFHLEtBQUssUUFBUSxPQUFPLEtBQUssSUFBSSxLQUFLLGFBQWEsR0FBSSxDQUFDLElBQUksQ0FBQztFQUMvRztFQUNBLEtBQUs7RUFDTCxJQUFJLE9BQU8sTUFBTTtFQUNqQixNQUFNLFdBQVcsWUFBWSxNQUFNLEdBQUk7RUFDdkMsYUFBYSxjQUFjLFFBQVE7Q0FDckMsR0FBRyxDQUFDLE9BQU8sR0FBRyxDQUFDO0NBQ2YsTUFBTSxVQUFVLEtBQUssTUFBTSxVQUFVLEVBQUU7Q0FDdkMsTUFBTSxTQUFTLE9BQU8sVUFBVSxFQUFFLENBQUMsQ0FBQyxTQUFTLEdBQUcsR0FBRztDQUNuRCxNQUFNLE9BQU8sYUFBYSxXQUFXLEtBQ2pDLEdBQUcsS0FBSyxNQUFNLFVBQVUsRUFBRSxFQUFFLEdBQUcsT0FBTyxVQUFVLEVBQUUsQ0FBQyxDQUFDLFNBQVMsR0FBRyxHQUFHLEVBQUUsR0FBRyxXQUN4RSxHQUFHLFFBQVEsR0FBRztDQUNsQixPQUFPLGlEQUFDLFFBQUQ7RUFBTSxLQUFJO0VBQU0seUJBQXVCLFdBQVcsdUJBQXVCO1lBQVk7Q0FBVzs7Ozs7QUFDekciLCJuYW1lcyI6W10sImlnbm9yZUxpc3QiOltdLCJzb3VyY2VzIjpbIkVsYXBzZWQuanN4Il0sInNvdXJjZXNDb250ZW50IjpbImltcG9ydCB7IHVzZUVmZmVjdCwgdXNlU3RhdGUgfSBmcm9tICdyZWFjdCdcclxuXHJcbi8vIEEgc2Vzc2lvbidzIHJ1bm5pbmcgdGltZSwgXCIxMjozNFwiIHNpbmNlIGBzdGFydGAuIEl0cyBvd24gbGl0dGxlIGNvbXBvbmVudCBzbyB0aGUgb25seSB0aGluZ1xyXG4vLyB0aGF0IHJlLXJlbmRlcnMgZXZlcnkgc2Vjb25kIGlzIHRoaXMgdGV4dDogdGhlIHdvcmtvdXQgaGVhZGVyIGFuZCB0aGUgdGFiIGJhcidzIFJlc3VtZSBidXR0b25cclxuLy8gYm90aCBzaG93IGl0LlxyXG5leHBvcnQgZGVmYXVsdCBmdW5jdGlvbiBFbGFwc2VkKHsgc3RhcnQsIGVuZCwgc2hvd0hvdXJzID0gZmFsc2UsIHdhcm5pbmdBZnRlclNlY29uZHMgfSkge1xyXG4gIGNvbnN0IFtzZWNvbmRzLCBzZXRTZWNvbmRzXSA9IHVzZVN0YXRlKDApXHJcbiAgdXNlRWZmZWN0KCgpID0+IHtcclxuICAgIGNvbnN0IHN0YXJ0ZWRBdCA9IHN0YXJ0ID09IG51bGwgfHwgc3RhcnQgPT09ICcnID8gTmFOIDogTnVtYmVyKHN0YXJ0KVxyXG4gICAgY29uc3QgdGljayA9ICgpID0+IHtcclxuICAgICAgc2V0U2Vjb25kcyhOdW1iZXIuaXNGaW5pdGUoc3RhcnRlZEF0KSA/IE1hdGgubWF4KDAsIE1hdGguZmxvb3IoKChlbmQgPz8gRGF0ZS5ub3coKSkgLSBzdGFydGVkQXQpIC8gMTAwMCkpIDogMClcclxuICAgIH1cclxuICAgIHRpY2soKVxyXG4gICAgaWYgKGVuZCAhPSBudWxsKSByZXR1cm5cclxuICAgIGNvbnN0IGludGVydmFsID0gc2V0SW50ZXJ2YWwodGljaywgMTAwMClcclxuICAgIHJldHVybiAoKSA9PiBjbGVhckludGVydmFsKGludGVydmFsKVxyXG4gIH0sIFtzdGFydCwgZW5kXSlcclxuICBjb25zdCBtaW51dGVzID0gTWF0aC5mbG9vcihzZWNvbmRzIC8gNjApXHJcbiAgY29uc3Qgc3VmZml4ID0gU3RyaW5nKHNlY29uZHMgJSA2MCkucGFkU3RhcnQoMiwgJzAnKVxyXG4gIGNvbnN0IHRpbWUgPSBzaG93SG91cnMgJiYgbWludXRlcyA+PSA2MFxyXG4gICAgPyBgJHtNYXRoLmZsb29yKG1pbnV0ZXMgLyA2MCl9OiR7U3RyaW5nKG1pbnV0ZXMgJSA2MCkucGFkU3RhcnQoMiwgJzAnKX06JHtzdWZmaXh9YFxyXG4gICAgOiBgJHttaW51dGVzfToke3N1ZmZpeH1gXHJcbiAgcmV0dXJuIDxzcGFuIGRpcj1cImx0clwiIGRhdGEtZHVyYXRpb24td2FybmluZz17c2Vjb25kcyA+PSB3YXJuaW5nQWZ0ZXJTZWNvbmRzIHx8IHVuZGVmaW5lZH0+e3RpbWV9PC9zcGFuPlxyXG59XHJcbiJdLCJmaWxlIjoiL3NyYy9zaGFyZWQvdWkvRWxhcHNlZC5qc3gifQ==
+
+//# vitestCache=W3siZmlsZSI6IjEiLCJpZCI6IjEiLCJ1cmwiOiIyIiwiaW1wb3J0ZWRVcmxzIjoiMyIsIm1hcHBpbmdzIjpmYWxzZX0sIkQ6L2NvZGUvbmV3LXNwb3J0IDIvZnJvbnRlbmQvc3JjL3NoYXJlZC91aS9FbGFwc2VkLmpzeCIsIi9zcmMvc2hhcmVkL3VpL0VsYXBzZWQuanN4IixbXV0=

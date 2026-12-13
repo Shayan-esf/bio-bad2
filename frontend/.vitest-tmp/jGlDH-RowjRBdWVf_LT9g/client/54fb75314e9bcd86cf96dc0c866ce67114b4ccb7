@@ -1,0 +1,66 @@
+__vite_ssr_exportName__("OVERLAY", () => { try { return OVERLAY } catch {} });
+__vite_ssr_exportName__("CARD", () => { try { return CARD } catch {} });
+__vite_ssr_exportName__("TILE", () => { try { return TILE } catch {} });
+__vite_ssr_exportName__("PHASE_META", () => { try { return PHASE_META } catch {} });
+__vite_ssr_exportName__("TRUNK_PHASE_LABEL", () => { try { return TRUNK_PHASE_LABEL } catch {} });
+__vite_ssr_exportName__("DEFAULT_REST_SEC", () => { try { return DEFAULT_REST_SEC } catch {} });
+// Shared chrome, so the three screens cannot drift apart again.
+const OVERLAY = "flex min-h-full items-center justify-center overflow-y-auto bg-slate-950 px-4 py-[max(1rem,var(--sab,0px))]";
+const CARD = "relative w-full max-w-sm overflow-hidden rounded-[28px] border border-white/10 bg-slate-900 p-6 text-slate-100 shadow-2xl";
+const TILE = "flex flex-col items-center justify-center gap-0.5 rounded-2xl py-2 " + "bg-slate-900 border border-white/10";
+// FSM phase → wording + the tint of its pill. Emoji are gone: they render differently on
+// every platform and cannot take a theme colour, so the state is a dot + tint instead.
+const PHASE_META = {
+	IDLE: {
+		label: "آماده‌سازی",
+		chip: "bg-slate-500/10 text-slate-600 dark:bg-white/[0.06] dark:text-slate-300",
+		dot: "bg-slate-400"
+	},
+	READY: {
+		label: "آماده‌ای",
+		chip: "bg-emerald-500/[0.12] text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300",
+		dot: "bg-emerald-500"
+	},
+	ECCENTRIC: {
+		label: "حرکت به سمت اوج",
+		chip: "bg-sky-500/15 text-sky-300",
+		dot: "bg-sky-500"
+	},
+	INFLECTION: {
+		label: "نقطه اوج",
+		chip: "bg-amber-500/[0.12] text-amber-700 dark:bg-amber-500/15 dark:text-amber-300",
+		dot: "bg-amber-500"
+	},
+	CONCENTRIC: {
+		label: "بازگشت به شروع",
+		chip: "bg-sky-500/15 text-sky-300",
+		dot: "bg-sky-400"
+	},
+	HOLDING: {
+		label: "در حال نگه‌داری",
+		chip: "bg-emerald-500/15 text-emerald-300",
+		dot: "bg-emerald-400"
+	},
+	PAUSED: {
+		label: "فرم را اصلاح کن",
+		chip: "bg-amber-500/15 text-amber-300",
+		dot: "bg-amber-400"
+	},
+	REJECTED: {
+		label: "مغایرت با برنامه",
+		chip: "bg-rose-500/[0.15] text-rose-700 dark:bg-rose-500/20 dark:text-rose-300",
+		dot: "bg-rose-500"
+	}
+};
+// A side bend has no "lowering" and "pressing" — it folds and unfolds at the waist.
+const TRUNK_PHASE_LABEL = {
+	ECCENTRIC: "خم شدن به پهلو",
+	INFLECTION: "انتهای دامنه",
+	CONCENTRIC: "برگشت به حالت اولیه"
+};
+// Default rest seconds if none specified in target
+const DEFAULT_REST_SEC = 90;
+//# sourceMappingSource=vite-generated
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJtYXBwaW5ncyI6IkFBQUEsQ0FBQTs7Ozs7OztBQUNPLE1BQU0sVUFBVTtBQUNoQixNQUFNLE9BQU87QUFDYixNQUFNLE9BQU8sd0VBQ2xCOzs7QUFJSyxNQUFNLGFBQWE7Q0FDeEIsTUFBWTtFQUFFLE9BQU87RUFBbUIsTUFBTTtFQUEyRSxLQUFLO0NBQWU7Q0FDN0ksT0FBWTtFQUFFLE9BQU87RUFBbUIsTUFBTTtFQUF1RixLQUFLO0NBQWlCO0NBQzNKLFdBQVk7RUFBRSxPQUFPO0VBQW1CLE1BQU07RUFBOEIsS0FBSztDQUFhO0NBQzlGLFlBQVk7RUFBRSxPQUFPO0VBQW1CLE1BQU07RUFBK0UsS0FBSztDQUFlO0NBQ2pKLFlBQVk7RUFBRSxPQUFPO0VBQWtCLE1BQU07RUFBOEIsS0FBSztDQUFhO0NBQzdGLFNBQVk7RUFBRSxPQUFPO0VBQW1CLE1BQU07RUFBc0MsS0FBSztDQUFpQjtDQUMxRyxRQUFZO0VBQUUsT0FBTztFQUFtQixNQUFNO0VBQWtDLEtBQUs7Q0FBZTtDQUNwRyxVQUFZO0VBQUUsT0FBTztFQUFvQixNQUFNO0VBQTJFLEtBQUs7Q0FBYztBQUMvSTs7QUFHTyxNQUFNLG9CQUFvQjtDQUMvQixXQUFXO0NBQ1gsWUFBWTtDQUNaLFlBQVk7QUFDZDs7QUFHTyxNQUFNLG1CQUFtQiIsIm5hbWVzIjpbXSwiaWdub3JlTGlzdCI6W10sInNvdXJjZXMiOlsidmlzaW9uLWNocm9tZS5qcyJdLCJzb3VyY2VzQ29udGVudCI6WyIvLyBTaGFyZWQgY2hyb21lLCBzbyB0aGUgdGhyZWUgc2NyZWVucyBjYW5ub3QgZHJpZnQgYXBhcnQgYWdhaW4uXG5leHBvcnQgY29uc3QgT1ZFUkxBWSA9ICdmbGV4IG1pbi1oLWZ1bGwgaXRlbXMtY2VudGVyIGp1c3RpZnktY2VudGVyIG92ZXJmbG93LXktYXV0byBiZy1zbGF0ZS05NTAgcHgtNCBweS1bbWF4KDFyZW0sdmFyKC0tc2FiLDBweCkpXSc7XG5leHBvcnQgY29uc3QgQ0FSRCA9ICdyZWxhdGl2ZSB3LWZ1bGwgbWF4LXctc20gb3ZlcmZsb3ctaGlkZGVuIHJvdW5kZWQtWzI4cHhdIGJvcmRlciBib3JkZXItd2hpdGUvMTAgYmctc2xhdGUtOTAwIHAtNiB0ZXh0LXNsYXRlLTEwMCBzaGFkb3ctMnhsJztcbmV4cG9ydCBjb25zdCBUSUxFID0gJ2ZsZXggZmxleC1jb2wgaXRlbXMtY2VudGVyIGp1c3RpZnktY2VudGVyIGdhcC0wLjUgcm91bmRlZC0yeGwgcHktMiAnICtcbiAgJ2JnLXNsYXRlLTkwMCBib3JkZXIgYm9yZGVyLXdoaXRlLzEwJztcblxuLy8gRlNNIHBoYXNlIOKGkiB3b3JkaW5nICsgdGhlIHRpbnQgb2YgaXRzIHBpbGwuIEVtb2ppIGFyZSBnb25lOiB0aGV5IHJlbmRlciBkaWZmZXJlbnRseSBvblxuLy8gZXZlcnkgcGxhdGZvcm0gYW5kIGNhbm5vdCB0YWtlIGEgdGhlbWUgY29sb3VyLCBzbyB0aGUgc3RhdGUgaXMgYSBkb3QgKyB0aW50IGluc3RlYWQuXG5leHBvcnQgY29uc3QgUEhBU0VfTUVUQSA9IHtcbiAgSURMRTogICAgICAgeyBsYWJlbDogJ9ii2YXYp9iv2YfigIzYs9in2LLbjCcsICAgICAgY2hpcDogJ2JnLXNsYXRlLTUwMC8xMCB0ZXh0LXNsYXRlLTYwMCBkYXJrOmJnLXdoaXRlL1swLjA2XSBkYXJrOnRleHQtc2xhdGUtMzAwJywgZG90OiAnYmctc2xhdGUtNDAwJyB9LFxuICBSRUFEWTogICAgICB7IGxhYmVsOiAn2KLZhdin2K/Zh+KAjNin24wnLCAgICAgICAgY2hpcDogJ2JnLWVtZXJhbGQtNTAwL1swLjEyXSB0ZXh0LWVtZXJhbGQtNzAwIGRhcms6YmctZW1lcmFsZC01MDAvMTUgZGFyazp0ZXh0LWVtZXJhbGQtMzAwJywgZG90OiAnYmctZW1lcmFsZC01MDAnIH0sXG4gIEVDQ0VOVFJJQzogIHsgbGFiZWw6ICfYrdix2qnYqiDYqNmHINiz2YXYqiDYp9mI2KwnLCBjaGlwOiAnYmctc2t5LTUwMC8xNSB0ZXh0LXNreS0zMDAnLCBkb3Q6ICdiZy1za3ktNTAwJyB9LFxuICBJTkZMRUNUSU9OOiB7IGxhYmVsOiAn2YbZgti32Ycg2KfZiNisJywgICAgICAgIGNoaXA6ICdiZy1hbWJlci01MDAvWzAuMTJdIHRleHQtYW1iZXItNzAwIGRhcms6YmctYW1iZXItNTAwLzE1IGRhcms6dGV4dC1hbWJlci0zMDAnLCBkb3Q6ICdiZy1hbWJlci01MDAnIH0sXG4gIENPTkNFTlRSSUM6IHsgbGFiZWw6ICfYqNin2LLar9i02Kog2KjZhyDYtNix2YjYuScsIGNoaXA6ICdiZy1za3ktNTAwLzE1IHRleHQtc2t5LTMwMCcsIGRvdDogJ2JnLXNreS00MDAnIH0sXG4gIEhPTERJTkc6ICAgIHsgbGFiZWw6ICfYr9ixINit2KfZhCDZhtqv2YfigIzYr9in2LHbjCcsIGNoaXA6ICdiZy1lbWVyYWxkLTUwMC8xNSB0ZXh0LWVtZXJhbGQtMzAwJywgZG90OiAnYmctZW1lcmFsZC00MDAnIH0sXG4gIFBBVVNFRDogICAgIHsgbGFiZWw6ICfZgdix2YUg2LHYpyDYp9i12YTYp9itINqp2YYnLCBjaGlwOiAnYmctYW1iZXItNTAwLzE1IHRleHQtYW1iZXItMzAwJywgZG90OiAnYmctYW1iZXItNDAwJyB9LFxuICBSRUpFQ1RFRDogICB7IGxhYmVsOiAn2YXYutin24zYsdiqINio2Kcg2KjYsdmG2KfZhdmHJywgY2hpcDogJ2JnLXJvc2UtNTAwL1swLjE1XSB0ZXh0LXJvc2UtNzAwIGRhcms6Ymctcm9zZS01MDAvMjAgZGFyazp0ZXh0LXJvc2UtMzAwJywgZG90OiAnYmctcm9zZS01MDAnIH0sXG59O1xuXG4vLyBBIHNpZGUgYmVuZCBoYXMgbm8gXCJsb3dlcmluZ1wiIGFuZCBcInByZXNzaW5nXCIg4oCUIGl0IGZvbGRzIGFuZCB1bmZvbGRzIGF0IHRoZSB3YWlzdC5cbmV4cG9ydCBjb25zdCBUUlVOS19QSEFTRV9MQUJFTCA9IHtcbiAgRUNDRU5UUklDOiAn2K7ZhSDYtNiv2YYg2KjZhyDZvtmH2YTZiCcsXG4gIElORkxFQ1RJT046ICfYp9mG2KrZh9in24wg2K/Yp9mF2YbZhycsXG4gIENPTkNFTlRSSUM6ICfYqNix2q/YtNiqINio2Ycg2K3Yp9mE2Kog2KfZiNmE24zZhycsXG59O1xuXG4vLyBEZWZhdWx0IHJlc3Qgc2Vjb25kcyBpZiBub25lIHNwZWNpZmllZCBpbiB0YXJnZXRcbmV4cG9ydCBjb25zdCBERUZBVUxUX1JFU1RfU0VDID0gOTA7XG4iXSwiZmlsZSI6Ii9zcmMvZG9tYWlucy93b3Jrb3V0L2NvbXBvbmVudHMvdmlzaW9uL2xpYi92aXNpb24tY2hyb21lLmpzIn0=
+
+//# vitestCache=W3siZmlsZSI6IjEiLCJpZCI6IjEiLCJ1cmwiOiIyIiwiaW1wb3J0ZWRVcmxzIjoiMyIsIm1hcHBpbmdzIjpmYWxzZX0sIkQ6L2NvZGUvbmV3LXNwb3J0IDIvZnJvbnRlbmQvc3JjL2RvbWFpbnMvd29ya291dC9jb21wb25lbnRzL3Zpc2lvbi9saWIvdmlzaW9uLWNocm9tZS5qcyIsIi9zcmMvZG9tYWlucy93b3Jrb3V0L2NvbXBvbmVudHMvdmlzaW9uL2xpYi92aXNpb24tY2hyb21lLmpzIixbXV0=

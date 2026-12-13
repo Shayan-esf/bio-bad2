@@ -1,0 +1,94 @@
+__vite_ssr_exportName__("BAR_EQ", () => { try { return BAR_EQ } catch {} });
+__vite_ssr_exportName__("DEFAULT_BAR_KG", () => { try { return DEFAULT_BAR_KG } catch {} });
+__vite_ssr_exportName__("DEFAULT_BAR_LB", () => { try { return DEFAULT_BAR_LB } catch {} });
+__vite_ssr_exportName__("usesBar", () => { try { return usesBar } catch {} });
+__vite_ssr_exportName__("defaultBarWeight", () => { try { return defaultBarWeight } catch {} });
+__vite_ssr_exportName__("isNoBar", () => { try { return isNoBar } catch {} });
+__vite_ssr_exportName__("hasBarOverride", () => { try { return hasBarOverride } catch {} });
+__vite_ssr_exportName__("barWeightFor", () => { try { return barWeightFor } catch {} });
+__vite_ssr_exportName__("plateSplit", () => { try { return plateSplit } catch {} });
+const __vite_ssr_import_0__ = await __vite_ssr_import__("/src/domains/exercises/lib/exercises.js", {"importedNames":["EXIDX"]});
+// Per-exercise bar weight (issue: plate math for barbell work). Logged weights stay the
+// TOTAL on the bar — history, progression and 1RM keep meaning exactly what they always
+// did. The bar weight is display metadata: it feeds the "X per side" plate math and
+// nothing else.
+//
+// Unit: stored in the profile unit (S.unit), like every other weight in state — set
+// weights, exWeights, bodyweight are all written in whatever unit the profile logs and a
+// unit switch re-labels them without converting. A canonical-kg bar would be the one
+// number that shifts under the user on a unit switch while the totals around it stay
+// put, so the override follows the same rule. The equipment *defaults* therefore exist
+// per unit too: a kg profile gets the 20 kg olympic bar, a lb profile the 45 lb bar its
+// gym actually racks — not a 44.1 lb conversion no bar is stamped with.
+
+/** Equipment values (e.eq) that put a bar in your hands. */
+const BAR_EQ = new Set([
+	"barbell",
+	"olympic barbell",
+	"ez barbell",
+	"smith machine",
+	"trap bar"
+]);
+/** Typical bar weights per equipment type, for a kg profile. */
+const DEFAULT_BAR_KG = {
+	barbell: 20,
+	"olympic barbell": 20,
+	"ez barbell": 10,
+	"smith machine": 9,
+	"trap bar": 25
+};
+/** The same bars as a lb profile knows them — real markings, not converted kg. */
+const DEFAULT_BAR_LB = {
+	barbell: 45,
+	"olympic barbell": 45,
+	"ez barbell": 25,
+	"smith machine": 20,
+	"trap bar": 55
+};
+const exOf = (exOrId) => typeof exOrId === "string" ? __vite_ssr_import_0__.EXIDX[exOrId] : exOrId;
+/** Whether this exercise (object or id) is done with a bar. */
+const usesBar = (exOrId) => BAR_EQ.has(exOf(exOrId)?.eq);
+/** The default bar weight for an equipment type, in the given unit. null off the list. */
+const defaultBarWeight = (eq, unit) => (unit === "lb" ? DEFAULT_BAR_LB : DEFAULT_BAR_KG)[eq] ?? null;
+/**
+* A stored 0 is "no bar", not "unset" (issue #138). Smith machines that counterbalance their
+* carriage put nothing in your hands, so the plate math and the drop-set steps have to start
+* from the weight you logged, not from a 9 kg bar that is not there. The key being absent is
+* what means "use the default for this bar type" — which is why the editor clears the key
+* rather than writing a 0 when you ask for the default back.
+*/
+const isNoBar = (S, exId) => (S?.barWeights || {})[exId] === 0;
+/** True when the user has set their own bar weight for this exercise — including "no bar". */
+const hasBarOverride = (S, exId) => {
+	const own = (S?.barWeights || {})[exId];
+	return own === 0 || own > 0;
+};
+/**
+* Effective bar weight for one exercise, in the profile unit: the explicit
+* S.barWeights[exId] if set — an explicit 0 is "no bar" (a Smith machine whose carriage is
+* counterbalanced, issue #138) and stays 0 — else the default for the bar type. null for
+* anything that is not a bar exercise.
+*/
+function barWeightFor(S, exOrId) {
+	const ex = exOf(exOrId);
+	if (!BAR_EQ.has(ex?.eq)) return null;
+	const own = (S?.barWeights || {})[ex.id];
+	if (own === 0) return 0;
+	if (own > 0) return own;
+	return defaultBarWeight(ex.eq, S?.unit);
+};
+/**
+* Plates per side: (total − bar) / 2, rounded to 2 decimals. null when there is nothing
+* sensible to show — a missing number, or a total at or below the bar itself. A bar of 0
+* ("no bar") splits the whole total.
+*/
+function plateSplit(total, bar) {
+	// `bar` of 0 is a real answer, not a missing one: with no bar every kilo you logged is on the
+	// ends, so the split is simply half of it (issue #138).
+	if (!(total > 0) || !(bar >= 0) || bar === null || bar === undefined || total <= bar) return null;
+	return Math.round((total - bar) / 2 * 100) / 100;
+}
+//# sourceMappingSource=vite-generated
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJtYXBwaW5ncyI6IkFBQUEsQ0FBQTs7Ozs7Ozs7O0FBYUE7Ozs7Ozs7Ozs7Ozs7OztBQUdPLE1BQU0sU0FBUyxJQUFJLElBQUk7Q0FBQztDQUFXO0NBQW1CO0NBQWM7Q0FBaUI7QUFBVSxDQUFDOztBQUdoRyxNQUFNLGlCQUFpQjtDQUFFLFNBQVM7Q0FBSSxtQkFBbUI7Q0FBSSxjQUFjO0NBQUksaUJBQWlCO0NBQUcsWUFBWTtBQUFHOztBQUVsSCxNQUFNLGlCQUFpQjtDQUFFLFNBQVM7Q0FBSSxtQkFBbUI7Q0FBSSxjQUFjO0NBQUksaUJBQWlCO0NBQUksWUFBWTtBQUFHO0FBRTFILE1BQU0sUUFBTyxXQUFXLE9BQU8sV0FBVyxXQUFXLDRCQUFNLFVBQVU7O0FBRzlELE1BQU0sV0FBVSxXQUFVLE9BQU8sSUFBSSxLQUFLLE1BQU0sQ0FBQyxFQUFFLEVBQUU7O0FBR3JELE1BQU0sb0JBQW9CLElBQUksVUFDbEMsU0FBUyxPQUFPLGlCQUFpQixlQUFjLENBQUUsT0FBTzs7Ozs7Ozs7QUFTcEQsTUFBTSxXQUFXLEdBQUcsVUFBVSxHQUFHLGNBQWMsQ0FBQyxFQUFDLENBQUUsVUFBVTs7QUFHN0QsTUFBTSxrQkFBa0IsR0FBRyxTQUFTO0NBQ3pDLE1BQU0sT0FBTyxHQUFHLGNBQWMsQ0FBQyxFQUFDLENBQUU7Q0FDbEMsT0FBTyxRQUFRLEtBQUssTUFBTTtBQUM1Qjs7Ozs7OztBQVFPLFNBQVMsYUFBYSxHQUFHLFFBQVE7Q0FDdEMsTUFBTSxLQUFLLEtBQUssTUFBTTtDQUN0QixJQUFJLENBQUMsT0FBTyxJQUFJLElBQUksRUFBRSxHQUFHLE9BQU87Q0FDaEMsTUFBTSxPQUFPLEdBQUcsY0FBYyxDQUFDLEVBQUMsQ0FBRSxHQUFHO0NBQ3JDLElBQUksUUFBUSxHQUFHLE9BQU87Q0FDdEIsSUFBSSxNQUFNLEdBQUcsT0FBTztDQUNwQixPQUFPLGlCQUFpQixHQUFHLElBQUksR0FBRyxJQUFJO0FBQ3hDOzs7Ozs7QUFPTyxTQUFTLFdBQVcsT0FBTyxLQUFLOzs7Q0FHckMsSUFBSSxFQUFFLFFBQVEsTUFBTSxFQUFFLE9BQU8sTUFBTSxRQUFRLFFBQVEsUUFBUSxhQUFhLFNBQVMsS0FBSyxPQUFPO0NBQzdGLE9BQU8sS0FBSyxPQUFRLFFBQVEsT0FBTyxJQUFLLEdBQUcsSUFBSTtBQUNqRCIsIm5hbWVzIjpbXSwiaWdub3JlTGlzdCI6W10sInNvdXJjZXMiOlsiYmFyLmpzIl0sInNvdXJjZXNDb250ZW50IjpbIi8vIFBlci1leGVyY2lzZSBiYXIgd2VpZ2h0IChpc3N1ZTogcGxhdGUgbWF0aCBmb3IgYmFyYmVsbCB3b3JrKS4gTG9nZ2VkIHdlaWdodHMgc3RheSB0aGVcclxuLy8gVE9UQUwgb24gdGhlIGJhciDigJQgaGlzdG9yeSwgcHJvZ3Jlc3Npb24gYW5kIDFSTSBrZWVwIG1lYW5pbmcgZXhhY3RseSB3aGF0IHRoZXkgYWx3YXlzXHJcbi8vIGRpZC4gVGhlIGJhciB3ZWlnaHQgaXMgZGlzcGxheSBtZXRhZGF0YTogaXQgZmVlZHMgdGhlIFwiWCBwZXIgc2lkZVwiIHBsYXRlIG1hdGggYW5kXHJcbi8vIG5vdGhpbmcgZWxzZS5cclxuLy9cclxuLy8gVW5pdDogc3RvcmVkIGluIHRoZSBwcm9maWxlIHVuaXQgKFMudW5pdCksIGxpa2UgZXZlcnkgb3RoZXIgd2VpZ2h0IGluIHN0YXRlIOKAlCBzZXRcclxuLy8gd2VpZ2h0cywgZXhXZWlnaHRzLCBib2R5d2VpZ2h0IGFyZSBhbGwgd3JpdHRlbiBpbiB3aGF0ZXZlciB1bml0IHRoZSBwcm9maWxlIGxvZ3MgYW5kIGFcclxuLy8gdW5pdCBzd2l0Y2ggcmUtbGFiZWxzIHRoZW0gd2l0aG91dCBjb252ZXJ0aW5nLiBBIGNhbm9uaWNhbC1rZyBiYXIgd291bGQgYmUgdGhlIG9uZVxyXG4vLyBudW1iZXIgdGhhdCBzaGlmdHMgdW5kZXIgdGhlIHVzZXIgb24gYSB1bml0IHN3aXRjaCB3aGlsZSB0aGUgdG90YWxzIGFyb3VuZCBpdCBzdGF5XHJcbi8vIHB1dCwgc28gdGhlIG92ZXJyaWRlIGZvbGxvd3MgdGhlIHNhbWUgcnVsZS4gVGhlIGVxdWlwbWVudCAqZGVmYXVsdHMqIHRoZXJlZm9yZSBleGlzdFxyXG4vLyBwZXIgdW5pdCB0b286IGEga2cgcHJvZmlsZSBnZXRzIHRoZSAyMCBrZyBvbHltcGljIGJhciwgYSBsYiBwcm9maWxlIHRoZSA0NSBsYiBiYXIgaXRzXHJcbi8vIGd5bSBhY3R1YWxseSByYWNrcyDigJQgbm90IGEgNDQuMSBsYiBjb252ZXJzaW9uIG5vIGJhciBpcyBzdGFtcGVkIHdpdGguXHJcblxyXG5pbXBvcnQgeyBFWElEWCB9IGZyb20gJy4uLy4uL2V4ZXJjaXNlcy9saWIvZXhlcmNpc2VzLmpzJ1xyXG5cclxuLyoqIEVxdWlwbWVudCB2YWx1ZXMgKGUuZXEpIHRoYXQgcHV0IGEgYmFyIGluIHlvdXIgaGFuZHMuICovXHJcbmV4cG9ydCBjb25zdCBCQVJfRVEgPSBuZXcgU2V0KFsnYmFyYmVsbCcsICdvbHltcGljIGJhcmJlbGwnLCAnZXogYmFyYmVsbCcsICdzbWl0aCBtYWNoaW5lJywgJ3RyYXAgYmFyJ10pXHJcblxyXG4vKiogVHlwaWNhbCBiYXIgd2VpZ2h0cyBwZXIgZXF1aXBtZW50IHR5cGUsIGZvciBhIGtnIHByb2ZpbGUuICovXHJcbmV4cG9ydCBjb25zdCBERUZBVUxUX0JBUl9LRyA9IHsgYmFyYmVsbDogMjAsICdvbHltcGljIGJhcmJlbGwnOiAyMCwgJ2V6IGJhcmJlbGwnOiAxMCwgJ3NtaXRoIG1hY2hpbmUnOiA5LCAndHJhcCBiYXInOiAyNSB9XHJcbi8qKiBUaGUgc2FtZSBiYXJzIGFzIGEgbGIgcHJvZmlsZSBrbm93cyB0aGVtIOKAlCByZWFsIG1hcmtpbmdzLCBub3QgY29udmVydGVkIGtnLiAqL1xyXG5leHBvcnQgY29uc3QgREVGQVVMVF9CQVJfTEIgPSB7IGJhcmJlbGw6IDQ1LCAnb2x5bXBpYyBiYXJiZWxsJzogNDUsICdleiBiYXJiZWxsJzogMjUsICdzbWl0aCBtYWNoaW5lJzogMjAsICd0cmFwIGJhcic6IDU1IH1cclxuXHJcbmNvbnN0IGV4T2YgPSBleE9ySWQgPT4gKHR5cGVvZiBleE9ySWQgPT09ICdzdHJpbmcnID8gRVhJRFhbZXhPcklkXSA6IGV4T3JJZClcclxuXHJcbi8qKiBXaGV0aGVyIHRoaXMgZXhlcmNpc2UgKG9iamVjdCBvciBpZCkgaXMgZG9uZSB3aXRoIGEgYmFyLiAqL1xyXG5leHBvcnQgY29uc3QgdXNlc0JhciA9IGV4T3JJZCA9PiBCQVJfRVEuaGFzKGV4T2YoZXhPcklkKT8uZXEpXHJcblxyXG4vKiogVGhlIGRlZmF1bHQgYmFyIHdlaWdodCBmb3IgYW4gZXF1aXBtZW50IHR5cGUsIGluIHRoZSBnaXZlbiB1bml0LiBudWxsIG9mZiB0aGUgbGlzdC4gKi9cclxuZXhwb3J0IGNvbnN0IGRlZmF1bHRCYXJXZWlnaHQgPSAoZXEsIHVuaXQpID0+XHJcbiAgKHVuaXQgPT09ICdsYicgPyBERUZBVUxUX0JBUl9MQiA6IERFRkFVTFRfQkFSX0tHKVtlcV0gPz8gbnVsbFxyXG5cclxuLyoqXHJcbiAqIEEgc3RvcmVkIDAgaXMgXCJubyBiYXJcIiwgbm90IFwidW5zZXRcIiAoaXNzdWUgIzEzOCkuIFNtaXRoIG1hY2hpbmVzIHRoYXQgY291bnRlcmJhbGFuY2UgdGhlaXJcclxuICogY2FycmlhZ2UgcHV0IG5vdGhpbmcgaW4geW91ciBoYW5kcywgc28gdGhlIHBsYXRlIG1hdGggYW5kIHRoZSBkcm9wLXNldCBzdGVwcyBoYXZlIHRvIHN0YXJ0XHJcbiAqIGZyb20gdGhlIHdlaWdodCB5b3UgbG9nZ2VkLCBub3QgZnJvbSBhIDkga2cgYmFyIHRoYXQgaXMgbm90IHRoZXJlLiBUaGUga2V5IGJlaW5nIGFic2VudCBpc1xyXG4gKiB3aGF0IG1lYW5zIFwidXNlIHRoZSBkZWZhdWx0IGZvciB0aGlzIGJhciB0eXBlXCIg4oCUIHdoaWNoIGlzIHdoeSB0aGUgZWRpdG9yIGNsZWFycyB0aGUga2V5XHJcbiAqIHJhdGhlciB0aGFuIHdyaXRpbmcgYSAwIHdoZW4geW91IGFzayBmb3IgdGhlIGRlZmF1bHQgYmFjay5cclxuICovXHJcbmV4cG9ydCBjb25zdCBpc05vQmFyID0gKFMsIGV4SWQpID0+IChTPy5iYXJXZWlnaHRzIHx8IHt9KVtleElkXSA9PT0gMFxyXG5cclxuLyoqIFRydWUgd2hlbiB0aGUgdXNlciBoYXMgc2V0IHRoZWlyIG93biBiYXIgd2VpZ2h0IGZvciB0aGlzIGV4ZXJjaXNlIOKAlCBpbmNsdWRpbmcgXCJubyBiYXJcIi4gKi9cclxuZXhwb3J0IGNvbnN0IGhhc0Jhck92ZXJyaWRlID0gKFMsIGV4SWQpID0+IHtcclxuICBjb25zdCBvd24gPSAoUz8uYmFyV2VpZ2h0cyB8fCB7fSlbZXhJZF1cclxuICByZXR1cm4gb3duID09PSAwIHx8IG93biA+IDBcclxufVxyXG5cclxuLyoqXHJcbiAqIEVmZmVjdGl2ZSBiYXIgd2VpZ2h0IGZvciBvbmUgZXhlcmNpc2UsIGluIHRoZSBwcm9maWxlIHVuaXQ6IHRoZSBleHBsaWNpdFxyXG4gKiBTLmJhcldlaWdodHNbZXhJZF0gaWYgc2V0IOKAlCBhbiBleHBsaWNpdCAwIGlzIFwibm8gYmFyXCIgKGEgU21pdGggbWFjaGluZSB3aG9zZSBjYXJyaWFnZSBpc1xyXG4gKiBjb3VudGVyYmFsYW5jZWQsIGlzc3VlICMxMzgpIGFuZCBzdGF5cyAwIOKAlCBlbHNlIHRoZSBkZWZhdWx0IGZvciB0aGUgYmFyIHR5cGUuIG51bGwgZm9yXHJcbiAqIGFueXRoaW5nIHRoYXQgaXMgbm90IGEgYmFyIGV4ZXJjaXNlLlxyXG4gKi9cclxuZXhwb3J0IGZ1bmN0aW9uIGJhcldlaWdodEZvcihTLCBleE9ySWQpIHtcclxuICBjb25zdCBleCA9IGV4T2YoZXhPcklkKVxyXG4gIGlmICghQkFSX0VRLmhhcyhleD8uZXEpKSByZXR1cm4gbnVsbFxyXG4gIGNvbnN0IG93biA9IChTPy5iYXJXZWlnaHRzIHx8IHt9KVtleC5pZF1cclxuICBpZiAob3duID09PSAwKSByZXR1cm4gMFxyXG4gIGlmIChvd24gPiAwKSByZXR1cm4gb3duXHJcbiAgcmV0dXJuIGRlZmF1bHRCYXJXZWlnaHQoZXguZXEsIFM/LnVuaXQpXHJcbn1cclxuXHJcbi8qKlxyXG4gKiBQbGF0ZXMgcGVyIHNpZGU6ICh0b3RhbCDiiJIgYmFyKSAvIDIsIHJvdW5kZWQgdG8gMiBkZWNpbWFscy4gbnVsbCB3aGVuIHRoZXJlIGlzIG5vdGhpbmdcclxuICogc2Vuc2libGUgdG8gc2hvdyDigJQgYSBtaXNzaW5nIG51bWJlciwgb3IgYSB0b3RhbCBhdCBvciBiZWxvdyB0aGUgYmFyIGl0c2VsZi4gQSBiYXIgb2YgMFxyXG4gKiAoXCJubyBiYXJcIikgc3BsaXRzIHRoZSB3aG9sZSB0b3RhbC5cclxuICovXHJcbmV4cG9ydCBmdW5jdGlvbiBwbGF0ZVNwbGl0KHRvdGFsLCBiYXIpIHtcclxuICAvLyBgYmFyYCBvZiAwIGlzIGEgcmVhbCBhbnN3ZXIsIG5vdCBhIG1pc3Npbmcgb25lOiB3aXRoIG5vIGJhciBldmVyeSBraWxvIHlvdSBsb2dnZWQgaXMgb24gdGhlXHJcbiAgLy8gZW5kcywgc28gdGhlIHNwbGl0IGlzIHNpbXBseSBoYWxmIG9mIGl0IChpc3N1ZSAjMTM4KS5cclxuICBpZiAoISh0b3RhbCA+IDApIHx8ICEoYmFyID49IDApIHx8IGJhciA9PT0gbnVsbCB8fCBiYXIgPT09IHVuZGVmaW5lZCB8fCB0b3RhbCA8PSBiYXIpIHJldHVybiBudWxsXHJcbiAgcmV0dXJuIE1hdGgucm91bmQoKCh0b3RhbCAtIGJhcikgLyAyKSAqIDEwMCkgLyAxMDBcclxufVxyXG4iXSwiZmlsZSI6Ii9zcmMvZG9tYWlucy93b3Jrb3V0L2xpYi9iYXIuanMifQ==
+
+//# vitestCache=W3siZmlsZSI6IjEiLCJpZCI6IjEiLCJ1cmwiOiIyIiwiaW1wb3J0ZWRVcmxzIjoiMyIsIm1hcHBpbmdzIjpmYWxzZX0sIkQ6L2NvZGUvbmV3LXNwb3J0IDIvZnJvbnRlbmQvc3JjL2RvbWFpbnMvd29ya291dC9saWIvYmFyLmpzIiwiL3NyYy9kb21haW5zL3dvcmtvdXQvbGliL2Jhci5qcyIsW11d

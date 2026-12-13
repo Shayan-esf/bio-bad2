@@ -1,0 +1,63 @@
+__vite_ssr_exportName__("default", () => { try { return ProgressPhotosHeader } catch {} });
+const __vite_ssr_import_0__ = await __vite_ssr_import__("/node_modules/react/index.js", {"importedNames":["default"]});
+const __vite_ssr_import_1__ = await __vite_ssr_import__("/src/shared/ui/PageHeader.jsx", {"importedNames":["default"]});
+const __vite_ssr_import_2__ = await __vite_ssr_import__("/src/shared/ui/Icon.jsx", {"importedNames":["default"]});
+const __vite_ssr_import_3__ = await __vite_ssr_import__("/src/shared/lib/i18n/i18n.js", {"importedNames":["t","tn"]});
+const __vite_ssr_import_4__ = await __vite_ssr_import__("/src/shared/lib/i18n/persian-date.js", {"importedNames":["toPersianDigits"]});
+const __vite_ssr_import_5__ = await __vite_ssr_import__("/node_modules/react/jsx-dev-runtime.js", {"importedNames":["jsxDEV"]});
+
+
+
+
+
+var _jsxFileName = "D:/code/new-sport 2/frontend/src/domains/stats/components/progress-photos/ProgressPhotosHeader.jsx";
+
+function ProgressPhotosHeader({ photosCount = 0, comparing = false, onToggleCompare, onBack, onShare, onInfo, onFastUpload, isFa = true, busy = false }) {
+	const subtitle = isFa ? `${(0,__vite_ssr_import_4__.toPersianDigits)(photosCount)} عکس ثبت‌شده در آرشیو` : (0,__vite_ssr_import_3__.tn)("{0} photo recorded", "{0} photos recorded", photosCount);
+	const headerActions = photosCount >= 2 ? /* @__PURE__ */ (0,__vite_ssr_import_5__.jsxDEV)("div", {
+		className: "flex items-center gap-1 sm:gap-1.5 flex-none shrink-0",
+		children: /* @__PURE__ */ (0,__vite_ssr_import_5__.jsxDEV)("button", {
+			type: "button",
+			onClick: onToggleCompare,
+			className: `iconbtn cursor-pointer transition-all active:scale-95 ${comparing ? "bg-orange-600 text-white border-orange-600/30" : ""}`,
+			title: comparing ? (0,__vite_ssr_import_3__.t)("Cancel") : isFa ? "مقایسه هوشمند" : (0,__vite_ssr_import_3__.t)("Compare"),
+			"aria-label": comparing ? (0,__vite_ssr_import_3__.t)("Cancel") : isFa ? "مقایسه هوشمند" : (0,__vite_ssr_import_3__.t)("Compare"),
+			children: /* @__PURE__ */ (0,__vite_ssr_import_5__.jsxDEV)((0,__vite_ssr_import_2__.default), {
+				name: comparing ? "xmark" : "repeat",
+				style: { fontSize: 14 }
+			}, void 0, false, {
+				fileName: _jsxFileName,
+				lineNumber: 33,
+				columnNumber: 9
+			}, this)
+		}, void 0, false, {
+			fileName: _jsxFileName,
+			lineNumber: 24,
+			columnNumber: 7
+		}, this)
+	}, void 0, false, {
+		fileName: _jsxFileName,
+		lineNumber: 23,
+		columnNumber: 5
+	}, this) : null;
+	return /* @__PURE__ */ (0,__vite_ssr_import_5__.jsxDEV)((0,__vite_ssr_import_1__.default), {
+		title: isFa ? "تصاویر پیشرفت بدنی" : (0,__vite_ssr_import_3__.t)("Progress photos"),
+		subtitle,
+		icon: "person",
+		iconColor: "orange",
+		onBack,
+		onShare,
+		shareTitle: isFa ? "اشتراک‌گذاری کارنامه تصاویر پیشرفت" : "Share progress photos",
+		onInfo,
+		infoTitle: isFa ? "راهنمای ثبت تصاویر پیشرفت فیزیکی" : "Progress photography guide",
+		actions: headerActions
+	}, void 0, false, {
+		fileName: _jsxFileName,
+		lineNumber: 39,
+		columnNumber: 5
+	}, this);
+}
+//# sourceMappingSource=vite-generated
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJtYXBwaW5ncyI6IkFBQUEsQ0FBQTtBQUFBO0FBQ0E7QUFDQTtBQUNBO0FBQ0E7Ozs7Ozs7OztBQUVlLFNBQVMscUJBQXFCLEVBQzNDLGNBQWMsR0FDZCxZQUFZLE9BQ1osaUJBQ0EsUUFDQSxTQUNBLFFBQ0EsY0FDQSxPQUFPLE1BQ1AsT0FBTyxTQUNOO0NBQ0QsTUFBTSxXQUFXLE9BQ2IsR0FBRywwQ0FBZ0IsV0FBVyxFQUFFLHlCQUNoQyw2QkFBRyxzQkFBc0IsdUJBQXVCLFdBQVc7Q0FFL0QsTUFBTSxnQkFBZ0IsZUFBZSxJQUNuQyxpREFBQyxPQUFEO0VBQUssV0FBVTtZQUNiLGlEQUFDLFVBQUQ7R0FDRSxNQUFLO0dBQ0wsU0FBUztHQUNULFdBQVcseURBQ1QsWUFBWSxrREFBa0Q7R0FFaEUsT0FBTyxZQUFZLDRCQUFFLFFBQVEsSUFBSyxPQUFPLGtCQUFrQiw0QkFBRSxTQUFTO0dBQ3RFLGNBQVksWUFBWSw0QkFBRSxRQUFRLElBQUssT0FBTyxrQkFBa0IsNEJBQUUsU0FBUzthQUUzRSxvREFBQyxnQ0FBRDtJQUFNLE1BQU0sWUFBWSxVQUFVO0lBQVUsT0FBTyxFQUFFLFVBQVUsR0FBRztHQUFJOzs7OztFQUNoRTs7Ozs7Q0FDTDs7OztZQUNIO0NBRUosT0FDRSxvREFBQyxnQ0FBRDtFQUNFLE9BQU8sT0FBTyx1QkFBdUIsNEJBQUUsaUJBQWlCO0VBQzlDO0VBQ1YsTUFBSztFQUNMLFdBQVU7RUFDRjtFQUNDO0VBQ1QsWUFBWSxPQUFPLHVDQUF1QztFQUNsRDtFQUNSLFdBQVcsT0FBTyxxQ0FBcUM7RUFDdkQsU0FBUztDQUNWOzs7OztBQUVMIiwibmFtZXMiOltdLCJpZ25vcmVMaXN0IjpbXSwic291cmNlcyI6WyJQcm9ncmVzc1Bob3Rvc0hlYWRlci5qc3giXSwic291cmNlc0NvbnRlbnQiOlsiaW1wb3J0IFJlYWN0IGZyb20gJ3JlYWN0J1xuaW1wb3J0IFBhZ2VIZWFkZXIgZnJvbSAnQHNoYXJlZC91aS9QYWdlSGVhZGVyLmpzeCdcbmltcG9ydCBJY29uIGZyb20gJ0BzaGFyZWQvdWkvSWNvbi5qc3gnXG5pbXBvcnQgeyB0LCB0biB9IGZyb20gJ0BzaGFyZWQvbGliL2kxOG4vaTE4bi5qcydcbmltcG9ydCB7IHRvUGVyc2lhbkRpZ2l0cyB9IGZyb20gJ0BzaGFyZWQvbGliL2kxOG4vcGVyc2lhbi1kYXRlLmpzJ1xuXG5leHBvcnQgZGVmYXVsdCBmdW5jdGlvbiBQcm9ncmVzc1Bob3Rvc0hlYWRlcih7XG4gIHBob3Rvc0NvdW50ID0gMCxcbiAgY29tcGFyaW5nID0gZmFsc2UsXG4gIG9uVG9nZ2xlQ29tcGFyZSxcbiAgb25CYWNrLFxuICBvblNoYXJlLFxuICBvbkluZm8sXG4gIG9uRmFzdFVwbG9hZCxcbiAgaXNGYSA9IHRydWUsXG4gIGJ1c3kgPSBmYWxzZSxcbn0pIHtcbiAgY29uc3Qgc3VidGl0bGUgPSBpc0ZhXG4gICAgPyBgJHt0b1BlcnNpYW5EaWdpdHMocGhvdG9zQ291bnQpfSDYudqp2LMg2KvYqNiq4oCM2LTYr9mHINiv2LEg2KLYsdi024zZiGBcbiAgICA6IHRuKCd7MH0gcGhvdG8gcmVjb3JkZWQnLCAnezB9IHBob3RvcyByZWNvcmRlZCcsIHBob3Rvc0NvdW50KVxuXG4gIGNvbnN0IGhlYWRlckFjdGlvbnMgPSBwaG90b3NDb3VudCA+PSAyID8gKFxuICAgIDxkaXYgY2xhc3NOYW1lPVwiZmxleCBpdGVtcy1jZW50ZXIgZ2FwLTEgc206Z2FwLTEuNSBmbGV4LW5vbmUgc2hyaW5rLTBcIj5cbiAgICAgIDxidXR0b25cbiAgICAgICAgdHlwZT1cImJ1dHRvblwiXG4gICAgICAgIG9uQ2xpY2s9e29uVG9nZ2xlQ29tcGFyZX1cbiAgICAgICAgY2xhc3NOYW1lPXtgaWNvbmJ0biBjdXJzb3ItcG9pbnRlciB0cmFuc2l0aW9uLWFsbCBhY3RpdmU6c2NhbGUtOTUgJHtcbiAgICAgICAgICBjb21wYXJpbmcgPyAnYmctb3JhbmdlLTYwMCB0ZXh0LXdoaXRlIGJvcmRlci1vcmFuZ2UtNjAwLzMwJyA6ICcnXG4gICAgICAgIH1gfVxuICAgICAgICB0aXRsZT17Y29tcGFyaW5nID8gdCgnQ2FuY2VsJykgOiAoaXNGYSA/ICfZhdmC2KfbjNiz2Ycg2YfZiNi02YXZhtivJyA6IHQoJ0NvbXBhcmUnKSl9XG4gICAgICAgIGFyaWEtbGFiZWw9e2NvbXBhcmluZyA/IHQoJ0NhbmNlbCcpIDogKGlzRmEgPyAn2YXZgtin24zYs9mHINmH2YjYtNmF2YbYrycgOiB0KCdDb21wYXJlJykpfVxuICAgICAgPlxuICAgICAgICA8SWNvbiBuYW1lPXtjb21wYXJpbmcgPyAneG1hcmsnIDogJ3JlcGVhdCd9IHN0eWxlPXt7IGZvbnRTaXplOiAxNCB9fSAvPlxuICAgICAgPC9idXR0b24+XG4gICAgPC9kaXY+XG4gICkgOiBudWxsXG5cbiAgcmV0dXJuIChcbiAgICA8UGFnZUhlYWRlclxuICAgICAgdGl0bGU9e2lzRmEgPyAn2KrYtdin2YjbjNixINm+24zYtNix2YHYqiDYqNiv2YbbjCcgOiB0KCdQcm9ncmVzcyBwaG90b3MnKX1cbiAgICAgIHN1YnRpdGxlPXtzdWJ0aXRsZX1cbiAgICAgIGljb249XCJwZXJzb25cIlxuICAgICAgaWNvbkNvbG9yPVwib3JhbmdlXCJcbiAgICAgIG9uQmFjaz17b25CYWNrfVxuICAgICAgb25TaGFyZT17b25TaGFyZX1cbiAgICAgIHNoYXJlVGl0bGU9e2lzRmEgPyAn2KfYtNiq2LHYp9qp4oCM2q/YsNin2LHbjCDaqdin2LHZhtin2YXZhyDYqti12KfZiNuM2LEg2b7bjNi02LHZgdiqJyA6ICdTaGFyZSBwcm9ncmVzcyBwaG90b3MnfVxuICAgICAgb25JbmZvPXtvbkluZm99XG4gICAgICBpbmZvVGl0bGU9e2lzRmEgPyAn2LHYp9mH2YbZhdin24wg2KvYqNiqINiq2LXYp9mI24zYsSDZvtuM2LTYsdmB2Kog2YHbjNiy24zaqduMJyA6ICdQcm9ncmVzcyBwaG90b2dyYXBoeSBndWlkZSd9XG4gICAgICBhY3Rpb25zPXtoZWFkZXJBY3Rpb25zfVxuICAgIC8+XG4gIClcbn1cbiJdLCJmaWxlIjoiL3NyYy9kb21haW5zL3N0YXRzL2NvbXBvbmVudHMvcHJvZ3Jlc3MtcGhvdG9zL1Byb2dyZXNzUGhvdG9zSGVhZGVyLmpzeCJ9
+
+//# vitestCache=W3siZmlsZSI6IjEiLCJpZCI6IjEiLCJ1cmwiOiIyIiwiaW1wb3J0ZWRVcmxzIjoiMyIsIm1hcHBpbmdzIjpmYWxzZX0sIkQ6L2NvZGUvbmV3LXNwb3J0IDIvZnJvbnRlbmQvc3JjL2RvbWFpbnMvc3RhdHMvY29tcG9uZW50cy9wcm9ncmVzcy1waG90b3MvUHJvZ3Jlc3NQaG90b3NIZWFkZXIuanN4IiwiL3NyYy9kb21haW5zL3N0YXRzL2NvbXBvbmVudHMvcHJvZ3Jlc3MtcGhvdG9zL1Byb2dyZXNzUGhvdG9zSGVhZGVyLmpzeCIsW11d
