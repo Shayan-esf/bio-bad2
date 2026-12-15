@@ -3,6 +3,7 @@ import Icon from '@shared/ui/Icon.jsx';
 import { CARD, OVERLAY } from '../lib/vision-chrome.js';
 
 export default function VisionRestScreen({
+  children,
   restGradId,
   currentSet,
   nextSet,
@@ -27,7 +28,7 @@ export default function VisionRestScreen({
           <span className="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-bold
             bg-emerald-500/15 text-emerald-300">
             <Icon name="checkCircle" size={13} />
-            ست {currentSet + 1} از {totalSets} آمادهٔ ذخیره است
+            ست {currentSet + 1} از {totalSets} ثبت شد
           </span>
 
           <div className="text-center">
@@ -67,6 +68,7 @@ export default function VisionRestScreen({
 
           {/* Last set summary */}
           <VisionSetReview summary={lastSummary} onCorrectReps={onCorrectReps} />
+          {children}
 
           <div className="flex w-full gap-2.5">
             <button

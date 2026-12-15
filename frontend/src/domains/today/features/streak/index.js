@@ -1,3 +1,8 @@
 export { default as StreakCard } from './StreakCard.jsx'
 export { default as StreakDetailSheet } from './StreakDetailSheet.jsx'
+export { default as StreakMilestoneBadge3D } from './StreakMilestoneBadge3D.jsx'
+export { default as StreakHeroBadge3D } from './StreakHeroBadge3D.jsx'
+export { default as StreakMilestoneGrid } from './StreakMilestoneGrid.jsx'
+export { default as StreakFreezeRulesCard } from './StreakFreezeRulesCard.jsx'
 export * from './streak-calc.js'
+export * from './streak-milestones.js'

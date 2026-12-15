@@ -156,6 +156,12 @@ const calorieApiDev = {
 
 export default defineConfig({
   resolve: { alias: aliases },
+  // @mediapipe/tasks-vision already ships a standalone ESM bundle (vision_bundle.mjs)
+  // and is only loaded via dynamic import() when the Vision Coach opens. Excluding it
+  // prevents Vite's on-demand dep optimizer from returning 504 Outdated Optimize Dep.
+  optimizeDeps: {
+    exclude: ['@mediapipe/tasks-vision'],
+  },
   define: {
     __APP_VERSION__: JSON.stringify(appVersion),
     __BUILD_TIME__: JSON.stringify(Date.now()),

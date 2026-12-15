@@ -40,6 +40,7 @@ export const DEFAULT_RULES = {
     thresholds: { readyAngle: 18, startEccentric: 32, fullRom: 85, parallelRom: 72, partialCutoff: 48, lockoutAngle: 30 },
     minEccentricMs: 180,
     minAngleSwing: 25,
+    tempo: { idealLowerSec: 1.8, maxLowerSpeedMps: 0.68, minLoweringSec: 0.7 },
     patternSignature: {
       primaryJoints: ['shoulder'],
       forbiddenDominantJoints: ['knee', 'hip'],
@@ -60,6 +61,7 @@ export const DEFAULT_RULES = {
     thresholds: { readyAngle: 16, startEccentric: 29, fullRom: 85, parallelRom: 75, partialCutoff: 45, lockoutAngle: 24 },
     minEccentricMs: 180,
     minAngleSwing: 27,
+    tempo: { idealLowerSec: 1.8, maxLowerSpeedMps: 0.65, minLoweringSec: 0.7 },
     patternSignature: {
       primaryJoints: ['shoulder'],
       forbiddenDominantJoints: ['elbow', 'knee', 'hip'],
@@ -89,6 +91,7 @@ export const DEFAULT_RULES = {
       partialCutoff: 115,
       lockoutAngle: 165,
     },
+    tempo: { idealLowerSec: 2.5, maxLowerSpeedMps: 0.85, minLoweringSec: 0.9 },
     faults: {
       kneeValgus: {
         id: 'knee_valgus',
@@ -139,6 +142,7 @@ export const DEFAULT_RULES = {
       partialCutoff: 110,
       lockoutAngle: 160,
     },
+    tempo: { idealLowerSec: 2.0, maxLowerSpeedMps: 0.72, minLoweringSec: 0.8 },
     faults: {
       elbowFlaring: {
         id: 'elbow_flaring',
@@ -182,6 +186,7 @@ export const DEFAULT_RULES = {
       partialCutoff: 95,
       lockoutAngle: 130,
     },
+    tempo: { idealLowerSec: 2.0, maxLowerSpeedMps: 0.65, minLoweringSec: 0.75 },
     faults: {
       elbowDrift: {
         id: 'elbow_drift',
@@ -225,6 +230,7 @@ export const DEFAULT_RULES = {
       partialCutoff: 110,
       lockoutAngle: 170,
     },
+    tempo: { idealLowerSec: 2.4, maxLowerSpeedMps: 0.80, minLoweringSec: 0.85 },
     faults: {
       spinalFlexion: {
         id: 'spinal_flexion',
@@ -268,6 +274,7 @@ export const DEFAULT_RULES = {
       partialCutoff: 130,
       lockoutAngle: 75,
     },
+    tempo: { idealLowerSec: 2.0, maxLowerSpeedMps: 0.72, minLoweringSec: 0.75 },
     faults: {
       incompleteLockout: {
         id: 'incomplete_lockout',
@@ -340,6 +347,7 @@ export const DEFAULT_RULES = {
     // reps while a landmark snap (100–200 ms) cannot produce a count.
     minEccentricMs: 350,
     maxTilt: 50,
+    tempo: { idealLowerSec: 1.6, maxLowerSpeedMps: 0.60, minLoweringSec: 0.6 },
     bodyParts: ['waist'],
     targets: ['obliques'],
     faults: {

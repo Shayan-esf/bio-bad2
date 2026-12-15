@@ -50,7 +50,7 @@ describe('SettingsSubscriptionCard', () => {
     const text = await render({
       subscription: { tier: 'plus', cycle: 'monthly', isTrial: true, daysLeft: 9, invoices: [] },
     })
-    expect(text).toContain('۹ روز باقی‌مانده')
+    expect(text).toContain('۹ روز مانده')
     expect(text).toContain('هدیه')
   })
 })

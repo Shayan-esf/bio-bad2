@@ -197,6 +197,7 @@ export default function ComprehensiveBodyAnalysisSheet({
   return (
     <div
       dir="rtl"
+      data-nodrag
       className="comprehensive-analysis-sheet w-full max-w-xl mx-auto text-start select-none flex-1 flex flex-col min-h-0 h-full overflow-hidden pt-1 pb-1"
     >
       <AnalysisHeader

@@ -5,16 +5,25 @@ import { voiceCoach } from '@domains/workout/lib/vision/voiceCoach.js';
 import { isSideSet } from '@domains/workout/lib/workout-model.js';
 import { t } from '@shared/lib/i18n/i18n.js';
 import { useSetFlow } from './hooks/useSetFlow.js';
-import { DEFAULT_REST_SEC, PHASE_META, TRUNK_PHASE_LABEL } from './lib/vision-chrome.js';
+import { DEFAULT_REST_SEC } from './lib/vision-chrome.js';
 import VisionHeader from './components/VisionHeader.jsx';
 import VisionViewfinder from './components/VisionViewfinder.jsx';
 import VisionTelemetry from './components/VisionTelemetry.jsx';
 import VisionRestScreen from './components/VisionRestScreen.jsx';
 import VisionDoneScreen from './components/VisionDoneScreen.jsx';
+import { ClipEditor, ClipReview, useClipAlbum } from './components/VisionClips.jsx';
+import { curlSide, muscleTargets, resolveAthleteProfile, visibleTargets } from './lib/muscle-overlay.js';
+import { useVisionRecording } from './hooks/useVisionRecording.js';
+
+const OVERLAY_RULE = {
+  metric: 'overlay',
+  framingHint: 'بخش درگیر بدن را در کادر نگه دار تا طرح عضله روی تصویر قرار بگیرد.',
+  startHint: 'ضبط را شروع کن و بعد از حرکت «پایان ضبط» را بزن. ست را از صفحهٔ تمرین ثبت کن.',
+};
 
 export default function VisionCoachModal({
   rule, exerciseName = '', referenceClip, sets, defaultTarget, currentSetIdx, restSec = DEFAULT_REST_SEC,
-  singleSet = false, onCompleteSet, onClose,
+  singleSet = false, onCompleteSet, onClose, exercise,
 }) {
   const dialog = useRef(null);
   const titleId = useId();
@@ -25,6 +34,19 @@ export default function VisionCoachModal({
   const [countdown, setCountdown] = useState(null);
   const [lostTracking, setLostTracking] = useState(false);
   const [showGuide, setShowGuide] = useState(false);
+  const [reviewing, setReviewing] = useState(false);
+  const targets = useMemo(() => muscleTargets(exercise || {}), [exercise]);
+  const album = useClipAlbum();
+  const athleteProfile = useMemo(
+    () => album.profile || resolveAthleteProfile({ body: album.body }),
+    [album.profile, album.body],
+  );
+  const bodyType = athleteProfile.body;
+  const showSecondary = false;
+  const [sessionId, setSessionId] = useState(() => Date.now());
+  const muscles = visibleTargets(targets);
+  const overlayOnly = !rule && muscles.length > 0;
+  const corrections = useRef(new Map());
 
   useEffect(() => {
     const node = dialog.current;
@@ -37,9 +59,9 @@ export default function VisionCoachModal({
   }, [feedbackMode]);
 
   const {
-    phase, currentSet, nextSet, restRemaining, lastSummary, repFlash, latestCue,
-    handleRepComplete, handleFault, handleTypeMismatch, handleSetFinished, skipRest, commitSet, correctReps,
-  } = useSetFlow({ restSec, currentSetIdx, sets, singleSet, exerciseName, feedbackMode, onCompleteSet });
+    phase, finishing, currentSet, nextSet, restRemaining, lastSummary, repFlash, latestCue,
+    handleRepComplete, handleFault, handleTypeMismatch, handlePauseChange, handleSetFinished, skipRest, commitSet, correctReps,
+  } = useSetFlow({ restSec, currentSetIdx, sets, singleSet, exerciseName, feedbackMode, targetReps: defaultTarget || 0, onCompleteSet, reviewing });
 
   const currentRow = sets[currentSet];
   const isSideRow = isSideSet(currentRow);
@@ -56,9 +78,10 @@ export default function VisionCoachModal({
 
   const isTimed = rule?.metric === 'isometricHold';
   const effectiveRule = useMemo(() => {
+    if (overlayOnly) return OVERLAY_RULE;
     if (!rule || !activeSide) return rule;
     return { ...rule, lockedSide: activeSide === 'L' ? 'left' : 'right' };
-  }, [rule, activeSide]);
+  }, [rule, activeSide, overlayOnly]);
 
   const repsFor = index => {
     const set = sets[index];
@@ -78,33 +101,81 @@ export default function VisionCoachModal({
     return Number.isFinite(reps) && reps > 0 ? Math.max(1, Math.round(reps)) : 10;
   };
   const targetReps = repsFor(currentSet);
+  const clipId = sessionId + '-' + currentSet + '-' + activeSide;
   const onTrackerSetFinished = summary => {
+    if (summary.completedReps < 1) return;
     if (isSideRow && activeSide === 'L' && !currentRow?.sides?.R?.done) {
+      recording.stop(summary, recording.armed);
       onCompleteSet?.(summary, currentSet, { hasNext: true, side: 'L' });
       voiceCoach.announceSetFinished?.(summary.completedReps);
       voiceCoach.speak?.('حالا سمت راست', true);
       setSidePhase('R');
       return;
     }
-    if (isSideRow && activeSide === 'R') {
-      onCompleteSet?.(summary, currentSet, { hasNext: false, side: 'R' });
-    }
-    handleSetFinished(summary);
+    recording.stop(summary);
+    recording.onRep();
+    handleSetFinished(activeSide ? { ...summary, side: activeSide } : summary,
+      targets.primary.length > 0 && poseData.poseVisible);
   };
   const {
     videoRef, isModelLoading, isCameraStarting, actualFacingMode, isCameraActive, error,
     poseData, startCamera, finishSet,
   } = usePoseTracker({
-    rule: effectiveRule, targetReps, facingMode, setIndex: isSideRow ? `${currentSet}-${activeSide}` : currentSet,
-    onRepComplete: handleRepComplete,
+    rule: effectiveRule, targetReps, facingMode, athleteProfile, setIndex: isSideRow ? `${currentSet}-${activeSide}` : currentSet,
+    onRepComplete: (rep, count) => {
+      recording.onRep();
+      handleRepComplete(rep, count);
+    },
     onFault: handleFault,
     onTypeMismatch: handleTypeMismatch,
+    onPauseChange: handlePauseChange,
     onSetFinished: onTrackerSetFinished,
-    enabled: phase === 'workout',
-    countingEnabled: readySet === currentSet && !showGuide,
+    enabled: phase === 'workout' && !reviewing,
+    countingEnabled: !overlayOnly && readySet === currentSet && !showGuide && !finishing,
   });
 
   const ready = readySet === currentSet;
+  const title = exerciseName || rule?.name || '';
+  const [movingArm, setMovingArm] = useState(null);
+  const trackCurl = !activeSide && targets.primary.includes('biceps') && rule?.primaryJoint === 'elbow';
+  useEffect(() => {
+    if (!trackCurl) return;
+    const video = videoRef?.current;
+    const aspect = video?.videoHeight ? video.videoWidth / video.videoHeight : 1;
+    setMovingArm(previous => curlSide(poseData, aspect, previous));
+  }, [poseData, trackCurl, videoRef]);
+  const overlaySide = trackCurl ? movingArm : activeSide;
+  const recording = useVisionRecording({
+    overlaySide,
+    videoRef, active: isCameraActive, ready: ready && !showGuide && !finishing, pose: poseData,
+    mirrored: actualFacingMode === 'user', targets, side: activeSide, title, index: currentSet,
+    addClip: clip => album.addClip({
+      ...clip, id: clipId, referenceClip, body: bodyType, athleteProfile, showSecondary,
+      summary: corrections.current.get(clipId) || clip.summary,
+    }),
+  });
+  useEffect(() => {
+    if (!lastSummary || phase === 'workout') return;
+    corrections.current.set(clipId, lastSummary);
+    album.setClips(list => list.map(clip => clip.id === clipId ? { ...clip, summary: lastSummary } : clip));
+  }, [lastSummary, phase, clipId, album.setClips]);
+  const current = { ...targets, id: clipId, title, index: currentSet, side: activeSide,
+    summary: overlayOnly ? { overlayOnly: true } : lastSummary };
+  const closeEditor = () => {
+    setReviewing(false);
+    if (overlayOnly) setSessionId(Date.now());
+  };
+  const endClip = () => {
+    recording.stop(current.summary);
+    setReadySet(-1);
+    setReviewing(true);
+  };
+  const review = <>
+    {recording.error && <p role="alert" className="text-xs text-amber-300">{recording.error}</p>}
+    {recording.saving ? <p role="status">در حال ذخیرهٔ کلیپ…</p> :
+      <ClipReview album={album} current={current} onOpen={() => setReviewing(true)} />}
+    {reviewing && !recording.saving && <ClipEditor album={album} current={current} onClose={closeEditor} />}
+  </>;
   const visible = isCameraActive && poseData.poseVisible;
   const prevStateRef = useRef(poseData.state);
   useEffect(() => {
@@ -114,26 +185,29 @@ export default function VisionCoachModal({
       voiceCoach.announceFullRom?.();
     }
   }, [phase, ready, poseData.state]);
+  const canStart = overlayOnly ? recording.armed && isCameraActive : visible;
   useEffect(() => {
-    if (phase !== 'workout' || ready || !visible || showGuide) { setCountdown(null); return; }
+    if (phase !== 'workout' || ready || !canStart || showGuide) { setCountdown(null); return; }
     setCountdown(3);
     const timers = [1, 2, 3].map(second => setTimeout(() => {
       setCountdown(3 - second || null);
       if (second === 3) { setReadySet(currentSet); voiceCoach.announceFullRom(); voiceCoach.speak('شروع کن'); }
     }, second * 1000));
     return () => timers.forEach(clearTimeout);
-  }, [phase, ready, visible, showGuide, currentSet]);
+  }, [phase, ready, canStart, showGuide, currentSet]);
   useEffect(() => {
-    if (phase !== 'workout' || !ready || visible || showGuide) { setLostTracking(false); return; }
+    if (overlayOnly || phase !== 'workout' || !ready || visible || showGuide) { setLostTracking(false); return; }
     const timer = setTimeout(() => { setLostTracking(true); voiceCoach.announceFault('کادر دوربین را تنظیم کن'); }, 500);
     return () => clearTimeout(timer);
-  }, [phase, ready, visible, showGuide]);
-  const closeCoach = () => { commitSet(); onClose?.(); };
+  }, [phase, ready, visible, showGuide, overlayOnly]);
+  const closeCoach = () => {
+    if (overlayOnly && recording.seconds !== null) return endClip();
+    commitSet();
+    onClose?.();
+  };
 
   const focus = rule?.focus || 'joint';
-  const phaseMeta = PHASE_META[poseData.state] || PHASE_META.IDLE;
-  const phaseLabel = (focus === 'trunk' && TRUNK_PHASE_LABEL[poseData.state]) || phaseMeta.label;
-  const repPct = targetReps > 0 ? Math.min(100, Math.round(poseData.repCount / targetReps * 100)) : 0;
+  const completedReps = isTimed ? (poseData.holdSec || 0) : (poseData.repCount || 0);
 
   return createPortal(
     <dialog
@@ -151,21 +225,37 @@ export default function VisionCoachModal({
           restGradId={restGradId} currentSet={currentSet} nextSet={nextSet} totalSets={sets.length}
           targetReps={repsFor(nextSet)} restSec={restSec} restRemaining={restRemaining}
           lastSummary={lastSummary} onCorrectReps={correctReps} onSkipRest={skipRest} onExit={closeCoach}
-        />
+        >{review}</VisionRestScreen>
       ) : phase === 'done' ? (
-        <VisionDoneScreen lastSummary={lastSummary} onCorrectReps={correctReps} onClose={closeCoach} />
+        <VisionDoneScreen lastSummary={lastSummary} onCorrectReps={correctReps} onClose={closeCoach}>{review}</VisionDoneScreen>
       ) : (
         <div className="mx-auto flex h-full w-full max-w-[640px] flex-col overflow-y-auto overscroll-contain bg-slate-950 sm:border-x sm:border-white/10">
           <VisionHeader
+            overlayOnly={overlayOnly}
+            recording={recording.armed}
             titleId={titleId} exerciseName={exerciseName || rule?.name} sets={sets}
-            currentSet={currentSet} showGuide={showGuide} feedbackMode={feedbackMode}
-            canTrack={Boolean(rule)} isTracking={isCameraActive && poseData.poseVisible}
+            currentSet={currentSet}
+            showGuide={showGuide} feedbackMode={feedbackMode}
+            canTrack={Boolean(effectiveRule)} isTracking={isCameraActive && poseData.poseVisible}
             onToggleGuide={() => setShowGuide(value => !value)}
-            onToggleVoice={() => setFeedbackMode(mode => mode === 'quiet' ? 'coach' : mode === 'coach' ? 'mute' : 'quiet')}
-            onToggleCamera={() => setFacingMode(mode => mode === 'user' ? 'environment' : 'user')}
+            onToggleVoice={() => {
+              const next = feedbackMode === 'quiet' ? 'coach' : feedbackMode === 'coach' ? 'mute' : 'quiet';
+              setFeedbackMode(next);
+              if (next !== 'mute') {
+                voiceCoach.setEnabled(true);
+                voiceCoach.unlock?.();
+                voiceCoach.announceFullRom?.();
+              }
+            }}
             onClose={closeCoach}
           />
+          {finishing && <p role="status" className="py-3 text-center font-bold text-emerald-300">ست {currentSet + 1} کامل شد</p>}
+          {!overlayOnly && recording.error && <p role="alert" className="pt-1 text-center text-xs text-amber-300">{recording.error}</p>}
           <VisionViewfinder
+            primary={muscles} secondary={[]}
+            hasSecondary={false}
+            showSecondary={false}
+            side={overlaySide} pulse={recording.pulse} body={bodyType} athleteProfile={athleteProfile}
             videoRef={videoRef} facingMode={actualFacingMode} poseData={poseData} rule={effectiveRule}
             activeJoints={poseData.activeJoints || effectiveRule?.angleJoints?.left} focus={focus}
             isModelLoading={isModelLoading} isCameraStarting={isCameraStarting} error={error}
@@ -173,15 +263,30 @@ export default function VisionCoachModal({
             onCloseGuide={() => setShowGuide(false)} exerciseName={exerciseName}
             repFlash={repFlash} latestCue={latestCue} onClose={closeCoach}
             countdown={countdown} ready={ready} lostTracking={lostTracking} referenceClip={referenceClip}
+            recordControl={effectiveRule && !finishing ? {
+              supported: recording.supported,
+              armed: recording.armed,
+              seconds: recording.seconds,
+              overlayOnly,
+              disabled: overlayOnly && (!isCameraActive || reviewing || showGuide),
+              onToggle: overlayOnly && recording.seconds !== null ? endClip : recording.toggle,
+            } : null}
+            bottomDock={rule && <VisionTelemetry
+              poseData={poseData} targetReps={targetReps} repFlash={repFlash}
+              angleLabel={effectiveRule.angleLabel || t('زاویه مفصل')}
+              activeSide={activeSide}
+              isTimed={isTimed}
+              onManualComplete={finishSet}
+            />}
           />
-          {effectiveRule && <VisionTelemetry
-            phaseMeta={phaseMeta} phaseLabel={poseData.poseVisible ? phaseLabel : 'در انتظار تصویر'}
-            poseData={poseData} targetReps={targetReps} repPct={repPct} repFlash={repFlash}
-            angleLabel={effectiveRule.angleLabel || t('زاویه مفصل')}
-            activeSide={activeSide}
-            isTimed={isTimed}
-            onManualComplete={finishSet}
-          />}
+          {overlayOnly && <footer className="flex shrink-0 flex-col items-center gap-3 px-4 pb-[max(1rem,var(--sab,0px))] text-center text-xs text-slate-300">
+            <p>نمایش عضلات بدون شمارش خودکار · ست را در صفحهٔ تمرین ثبت کن.</p>
+            {isSideRow && <button type="button" disabled={recording.armed} className="min-h-11 rounded-xl bg-white/10 px-4 font-bold"
+              onClick={() => setSidePhase(activeSide === 'L' ? 'R' : 'L')}>
+              {activeSide === 'L' ? 'سمت چپ' : 'سمت راست'} · تغییر سمت
+            </button>}
+            {!recording.armed && review}
+          </footer>}
         </div>
       )}
     </dialog>,

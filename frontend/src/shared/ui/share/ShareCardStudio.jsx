@@ -27,9 +27,11 @@ import {
 } from './ugc-store.js'
 
 const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7)
+const AWARDS_LAYER = { id: 'awards', labelFa: 'مدال‌های افتخار', labelEn: 'Earned medals', icon: 'trophy' }
 
 // What the packer calls each block, in the athlete's words, when a short frame has to shed it.
 const SHED_LABELS = {
+  awards: ['مدال‌های افتخار', 'Earned medals'],
   basis: ['مبنای محاسبه', 'Data basis'],
   quote: ['جملهٔ مربی', 'Coach line'],
   metrics: ['شاخص‌ها', 'Metrics'],
@@ -139,6 +141,7 @@ export default function ShareCardStudio({
   const layerHasContent = {
     achievement: Boolean(base.achievement),
     chart: Boolean(base.chart),
+    awards: base.awards.length > 0,
     metrics: base.metrics.length > 0,
     quote: Boolean(base.quote),
     note: Boolean(note.trim()),
@@ -510,9 +513,12 @@ export default function ShareCardStudio({
                   {isFa ? 'لایه‌های کارت' : 'Card layers'}
                 </h4>
                 <div className="flex flex-wrap gap-1.5">
-                  {SHARE_LAYERS.map((layer) => {
+                  {(layerHasContent.awards ? [...SHARE_LAYERS, AWARDS_LAYER] : SHARE_LAYERS).map((layer) => {
                     const available = layerHasContent[layer.id]
                     const on = available && Boolean(show[layer.id])
+                    const label = layer.id === 'chart' && base.chart?.calendar
+                      ? (isFa ? 'تقویم پیوستگی' : 'Consistency calendar')
+                      : (isFa ? layer.labelFa : layer.labelEn)
                     return (
                       <button
                         key={layer.id}
@@ -531,7 +537,7 @@ export default function ShareCardStudio({
                         style={on ? { background: `linear-gradient(135deg, ${theme.accent}, ${theme.accent3})` } : undefined}
                       >
                         <Icon name={layer.icon} size={12} />
-                        <span>{isFa ? layer.labelFa : layer.labelEn}</span>
+                        <span>{label}</span>
                       </button>
                     )
                   })}

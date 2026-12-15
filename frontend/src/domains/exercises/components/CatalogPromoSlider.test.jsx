@@ -50,8 +50,7 @@ const render = () =>
 
 const path = () => host.querySelector('[data-probe]').textContent
 
-const ctaButton = () =>
-  [...host.querySelectorAll('button')].find(b => b.textContent.trim().length > 4 && !b.getAttribute('aria-label'))
+const bannerAction = () => host.querySelector('[data-banner-cta="true"]')
 
 const openSlide = async idx => {
   await act(async () => {
@@ -60,12 +59,12 @@ const openSlide = async idx => {
 }
 
 describe('CatalogPromoSlider', () => {
-  it('renders the catalogue pitches as plain text and a CTA', async () => {
+  it('renders the catalogue pitches as clickable full-banner cards', async () => {
     await render()
 
     expect(host.querySelector('[aria-label="پیشنهادهای بانک حرکات"]')).not.toBeNull()
     expect(host.textContent).toContain(DEFAULT_CATALOG_PROMO_BANNERS.slides[0].title)
-    expect(host.textContent).toContain(DEFAULT_CATALOG_PROMO_BANNERS.slides[0].ctaText)
+    expect(bannerAction().getAttribute('aria-label')).toContain(DEFAULT_CATALOG_PROMO_BANNERS.slides[0].ctaText)
   })
 
   it('offers one dot per slide and switches to the tapped one', async () => {
@@ -77,25 +76,25 @@ describe('CatalogPromoSlider', () => {
 
   it('sends the coaches slide to the coaches list', async () => {
     await render()
-    await act(async () => ctaButton().click())
+    await act(async () => bannerAction().click())
     expect(path()).toBe('/coaches')
   })
 
   it('sends the fat-burn slide to the 30-day challenges list', async () => {
     await render()
     await openSlide(1)
-    expect(ctaButton().textContent).toContain(DEFAULT_CATALOG_PROMO_BANNERS.slides[1].ctaText)
+    expect(bannerAction().getAttribute('aria-label')).toContain(DEFAULT_CATALOG_PROMO_BANNERS.slides[1].ctaText)
 
-    await act(async () => ctaButton().click())
+    await act(async () => bannerAction().click())
     expect(path()).toBe('/thirty-day-challenges')
   })
 
   it('sells premium to a basic subscriber through the AI add-on page', async () => {
     await render()
     await openSlide(2)
-    expect(ctaButton().textContent).toContain('فعال‌سازی هوش مصنوعی')
+    expect(bannerAction().getAttribute('aria-label')).toContain('فعال‌سازی هوش مصنوعی')
 
-    await act(async () => ctaButton().click())
+    await act(async () => bannerAction().click())
     expect(path()).toBe('/addons/ai_coach')
   })
 
@@ -104,8 +103,8 @@ describe('CatalogPromoSlider', () => {
     await render()
     await openSlide(2)
 
-    expect(ctaButton().textContent).toContain('ورود به دستیار هوشمند')
-    await act(async () => ctaButton().click())
+    expect(bannerAction().getAttribute('aria-label')).toContain('ورود به دستیار هوشمند')
+    await act(async () => bannerAction().click())
     expect(path()).toBe('/assistant')
   })
 
@@ -114,8 +113,8 @@ describe('CatalogPromoSlider', () => {
     await render()
     await openSlide(2)
 
-    expect(ctaButton().textContent).toContain('ورود به دستیار هوشمند')
-    await act(async () => ctaButton().click())
+    expect(bannerAction().getAttribute('aria-label')).toContain('ورود به دستیار هوشمند')
+    await act(async () => bannerAction().click())
     expect(path()).toBe('/assistant')
   })
 

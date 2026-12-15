@@ -7,6 +7,7 @@
  */
 
 import { useEffect, useRef, useCallback } from 'react';
+import { drawMuscles } from './lib/muscle-overlay.js';
 
 const SKELETON_CONNECTIONS = [
   [11, 12], // shoulders
@@ -39,6 +40,7 @@ const GUIDE_SILHOUETTE = [
 ];
 
 export default function PoseCanvas({
+  primary = [], secondary = [], side, pulse, pose, body = 'male', athleteProfile = null,
   landmarks,
   currentAngle,
   targetAngle = null,
@@ -53,6 +55,9 @@ export default function PoseCanvas({
   // flipped here rather than with a CSS transform, because flipping the element would also
   // mirror the angle text drawn on it.
   mirrored = false,
+  fitMode = 'cover',
+  anchorX = null,
+  anchorDrift = 0,
 }) {
   const canvasRef = useRef(null);
 
@@ -87,31 +92,34 @@ export default function PoseCanvas({
 
     // ── No pose: silhouette guide ──────────────────────────────────
     if (!landmarks || landmarks.length < 25) {
+      // A calm, undistorted full-body outline centred in the frame. Instructions live in the
+      // HTML overlay (VisionViewfinder), so no text is painted here to collide with it.
+      const s = H * 0.84;
+      const px = x => W / 2 + (x - 0.5) * s * 0.9;
+      const py = y => H * 0.08 + y * s;
       ctx.save();
-      ctx.strokeStyle = 'rgba(255,255,255,0.2)';
-      ctx.lineWidth = 3;
+      ctx.strokeStyle = 'rgba(125,211,252,0.34)';
+      ctx.lineWidth = 2.5;
       ctx.lineCap = 'round';
+      ctx.setLineDash([7, 8]);
       GUIDE_SILHOUETTE.forEach(seg => {
         ctx.beginPath();
         if (seg.circle) {
-          ctx.arc(seg.from[0] * W, seg.from[1] * H, seg.circle * Math.min(W, H), 0, 2 * Math.PI);
+          ctx.arc(px(seg.from[0]), py(seg.from[1]), seg.circle * s, 0, 2 * Math.PI);
         } else {
-          ctx.moveTo(seg.from[0] * W, seg.from[1] * H);
-          ctx.lineTo(seg.to[0] * W, seg.to[1] * H);
+          ctx.moveTo(px(seg.from[0]), py(seg.from[1]));
+          ctx.lineTo(px(seg.to[0]), py(seg.to[1]));
         }
         ctx.stroke();
       });
-      ctx.font = 'bold 13px sans-serif';
-      ctx.fillStyle = 'rgba(255,255,255,0.4)';
-      ctx.textAlign = 'center';
-      ctx.fillText('در کادر بایست تا ردیابی شروع شود', W / 2, H * 0.96);
       ctx.restore();
       return;
     }
 
     // ── Skeleton lines ─────────────────────────────────────────────
     ctx.save();
-    ctx.lineWidth = 3.5;
+    if (primary.length && !hasFault) ctx.globalAlpha = .18;
+    ctx.lineWidth = primary.length && !hasFault ? 2.5 : 3.5;
     ctx.lineCap = 'round';
     ctx.strokeStyle = hasFault ? 'rgba(239,68,68,0.75)' : 'rgba(59,130,246,0.65)';
     SKELETON_CONNECTIONS.forEach(([i, j]) => {
@@ -126,15 +134,36 @@ export default function PoseCanvas({
     });
     ctx.restore();
 
-    // ── Joint dots ─────────────────────────────────────────────────
+    // ── Reference vertical alignment line (locked at set start) ────
     const trunkMode = focus === 'trunk';
+    if (!trunkMode && Number.isFinite(anchorX)) {
+      const ax = (mirrored ? 1 - anchorX : anchorX) * W;
+      const drifting = anchorDrift > 0.065;
+      ctx.save();
+      ctx.setLineDash([5, 6]);
+      ctx.strokeStyle = drifting ? 'rgba(251,191,36,0.72)' : 'rgba(255,255,255,0.28)';
+      ctx.lineWidth = drifting ? 2 : 1.5;
+      ctx.beginPath();
+      ctx.moveTo(ax, H * 0.14);
+      ctx.lineTo(ax, H * 0.86);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.font = 'bold 10px sans-serif';
+      ctx.fillStyle = drifting ? 'rgba(251,191,36,0.9)' : 'rgba(226,232,240,0.65)';
+      ctx.textAlign = 'center';
+      ctx.fillText('خط مرجع', ax, H * 0.89);
+      ctx.restore();
+    }
+
+    // ── Anatomical muscle overlay & joint dots ─────────────────────
+    if (pose) drawMuscles(ctx, pose, primary, side, mirrored, pulse, videoRef?.current, body, secondary, athleteProfile);
     landmarks.forEach((p, idx) => {
       if (!isTracked(p)) return;
       if (idx > 0 && idx < 11) return; // skip face micro-points
       // In trunk mode the four corners of the torso are the landmarks that matter.
       const isVertex = trunkMode ? TRUNK_JOINTS.includes(idx) : idx === activeJoints[1];
       ctx.beginPath();
-      ctx.arc(X(p), Y(p), isVertex ? 8 : 4.5, 0, 2 * Math.PI);
+      ctx.arc(X(p), Y(p), isVertex ? 7.5 : (primary.length ? 3.2 : 4.5), 0, 2 * Math.PI);
       if (isVertex) {
         ctx.fillStyle = hasFault ? '#ef4444' : '#10b981';
         ctx.strokeStyle = '#ffffff';
@@ -142,7 +171,7 @@ export default function PoseCanvas({
         ctx.fill();
         ctx.stroke();
       } else {
-        ctx.fillStyle = 'rgba(255,255,255,0.9)';
+        ctx.fillStyle = primary.length ? 'rgba(255,255,255,0.45)' : 'rgba(255,255,255,0.9)';
         ctx.fill();
       }
     });
@@ -233,7 +262,37 @@ export default function PoseCanvas({
       ctx.restore();
     }
 
-  }, [landmarks, currentAngle, targetAngle, activeJoints, hasFault, syncSize, focus, mirrored]);
+    // ── Hands-free finish gesture ring anchored on raised hand ─────
+    const gesture = pose?.gesture;
+    if (gesture?.active && gesture.point) {
+      const gx = X(gesture.point);
+      const gy = Y(gesture.point);
+      const r = Math.max(22, Math.min(34, W * 0.052));
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(gx, gy, r, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(2, 6, 23, 0.72)';
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.22)';
+      ctx.lineWidth = 4;
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.arc(gx, gy, r, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.max(0.05, gesture.progress));
+      ctx.strokeStyle = gesture.progress >= 0.85 ? '#34d399' : '#38bdf8';
+      ctx.lineWidth = 4.5;
+      ctx.lineCap = 'round';
+      ctx.stroke();
+
+      ctx.fillStyle = '#f8fafc';
+      ctx.font = 'bold 12px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(`${Math.round(gesture.progress * 100)}%`, gx, gy);
+      ctx.restore();
+    }
+
+  }, [landmarks, currentAngle, targetAngle, activeJoints, hasFault, syncSize, focus, mirrored, anchorX, anchorDrift, pose, primary, secondary, side, pulse, body, athleteProfile, videoRef]);
 
   return (
     <canvas
@@ -246,7 +305,7 @@ export default function PoseCanvas({
         width: '100%',
         height: '100%',
         pointerEvents: 'none',
-        objectFit: 'contain',
+        objectFit: fitMode,
       }}
     />
   );

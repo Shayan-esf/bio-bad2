@@ -127,6 +127,7 @@ export default function FocusView({
 
     {visionModalOpen && (
       <VisionCoachModal
+        exercise={ex}
         rule={visionRule}
         exerciseName={exerciseNameFor(ex)}
         referenceClip={ex?.gif}

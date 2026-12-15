@@ -31,6 +31,9 @@ import { useStore } from '@store/core/useStore.js'
 import { useUI } from '@store/ui/useUI.js'
 import './ActiveWorkout.css'
 
+import { VisionAlbum } from '@domains/workout/components/vision/components/VisionClips.jsx'
+import { resolveAthleteProfile } from '@domains/workout/components/vision/lib/muscle-overlay.js'
+
 export function ActiveWorkout() {
   const nav = useNavigate()
   const S = useStore(s => s.S)
@@ -89,7 +92,10 @@ export function ActiveWorkout() {
       onToggleLight={noProgSwitchable ? toggleSessionNoProg : undefined} />
     : null
 
+  const athleteProfile = resolveAthleteProfile(S)
+
   return <WorkoutScrollAnchor enabled={collapseOn} collapsed={[...collapsed].join(',')}>
+    <VisionAlbum key={A.id} body={athleteProfile.body} profile={athleteProfile}>
     <div inert={A.pausedAt ? true : undefined}>
       <ActiveWorkoutHud A={A} editing={editing} cur={cur} listMode={listMode}
         chipRow={chipRow} hdrRef={hdrRef} onExit={exitScreen} onOpenMenu={openViewMenu}
@@ -132,5 +138,6 @@ export function ActiveWorkout() {
         onFinish={finishNow}
       />
     )}
+    </VisionAlbum>
   </WorkoutScrollAnchor>
 }

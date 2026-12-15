@@ -261,16 +261,22 @@
   height: 38px;
   border-radius: 12px;
   background: var(--surface-3);
-  color: var(--label);
+  color: #374151;
   border: var(--card-border);
   box-shadow: none;
-  transition: background var(--fast), transform var(--fast);
+  transition: background var(--fast), color var(--fast), transform var(--fast);
   cursor: pointer;
+}
+
+:root[data-theme="dark"] .page-header .page-header-btn,
+:root[data-theme="dark"] .page-header .page-header-actions .iconbtn {
+  color: #d1d5db;
 }
 
 .page-header .page-header-btn:hover,
 .page-header .page-header-actions .iconbtn:hover {
   background: var(--surface-2);
+  color: var(--label);
 }
 
 .page-header .page-header-btn:active,

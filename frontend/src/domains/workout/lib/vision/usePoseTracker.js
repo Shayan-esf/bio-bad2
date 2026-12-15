@@ -19,6 +19,10 @@ import {
   checkExcessiveSideBend,
   extractFrameFeatures,
   MovementPatternValidator,
+  isPlausibleHumanPose,
+  evaluateSymmetry,
+  detectRaisedSingleHand,
+  getDistanceFramingHint,
 } from './biomechanics.js';
 import { RepCounterFSM, FSM_STATES } from './rep-counter-fsm.js';
 
@@ -27,7 +31,12 @@ import { RepCounterFSM, FSM_STATES } from './rep-counter-fsm.js';
 // build time, so the chunk ships with the app and resolves offline.
 let tasksVisionPromise = null;
 function loadTasksVision() {
-  if (!tasksVisionPromise) tasksVisionPromise = import('@mediapipe/tasks-vision');
+  if (!tasksVisionPromise) {
+    tasksVisionPromise = import('@mediapipe/tasks-vision').catch(error => {
+      tasksVisionPromise = null;
+      throw error;
+    });
+  }
   return tasksVisionPromise;
 }
 
@@ -37,11 +46,24 @@ function loadTasksVision() {
 const LOCAL_WASM_PATH = 'models';
 const LOCAL_MODEL_PATH = 'models/pose_landmarker_lite.task';
 
-const MIN_LANDMARK_VISIBILITY = 0.4;
+const MIN_LANDMARK_VISIBILITY = 0.55;
 // Brief tracking blinks (< 250 ms) shouldn't discard a rep already in progress.
 const POSE_LOST_GRACE_MS = 250;
+// Require a plausible human pose to persist before locking on, rejecting single-frame object ghosts.
+const HUMAN_CONFIRM_MS = 300;
 // A posture fault must persist across multiple consecutive frames (~180 ms) before firing.
 const FAULT_CONFIRM_MS = 180;
+// Bilateral imbalance must persist before surfacing a coaching cue.
+const SYMMETRY_CONFIRM_MS = 450;
+// Hold one hand steadily overhead for 1.6s (after reps pause) to finish set hands-free.
+const GESTURE_HOLD_MS = 1600;
+const GESTURE_POST_REP_COOLDOWN_MS = 1200;
+const GESTURE_MAX_DRIFT = 0.095;
+const WAVE_SAMPLE_MS = 70;
+const WAVE_MAX_POINTS = 56;
+const FIRST_PHASE_LOWERING = new Set(['squat', 'bench_press', 'deadlift']);
+const FAST_DROP_SPEED_MPS = 0.72;
+const FAST_DROP_ROM_RATE = 135; // % ROM per second
 const isLandmarkVisible = p => !!p && p.x >= 0 && p.x <= 1 && p.y >= 0 && p.y <= 1 &&
   (p.visibility ?? 1) >= MIN_LANDMARK_VISIBILITY;
 const FEATURE_JOINTS = {
@@ -83,9 +105,9 @@ async function createLandmarker(wasmPath, modelPath) {
   const options = {
     runningMode: 'VIDEO',
     numPoses: 1,
-    minPoseDetectionConfidence: 0.5,
-    minPosePresenceConfidence: 0.5,
-    minTrackingConfidence: 0.5,
+    minPoseDetectionConfidence: 0.72,
+    minPosePresenceConfidence: 0.72,
+    minTrackingConfidence: 0.65,
   };
   const create = delegate => PoseLandmarker.createFromOptions(vision, {
     ...options,
@@ -107,10 +129,13 @@ export function usePoseTracker({
   rule,
   targetReps = 10,
   countingEnabled = true,
+  handsFreeEnabled = true,
+  athleteProfile = null,
   facingMode = 'user',
   onRepComplete,
   onFault,
   onTypeMismatch,
+  onPauseChange,
   onSetFinished,
   enabled = true,
   setIndex,
@@ -127,6 +152,11 @@ export function usePoseTracker({
   const prevFeaturesRef = useRef(null);
   const animFrameId = useRef(null);
   const holdRef = useRef({ ms: 0, totalMs: 0, lastTick: null, completed: false, lastAngle: null });
+  const anchorXRef = useRef(null);
+  const speedStateRef = useRef({
+    lastPt: null, lastAt: 0, lastRom: 0, smoothSpeed: 0, speedWindow: [],
+    lastState: FSM_STATES.IDLE, phaseStartAt: 0, lastSampleAt: 0, samples: [],
+  });
 
   const [isModelLoading, setIsModelLoading] = useState(false);
   const [isCameraStarting, setIsCameraStarting] = useState(false);
@@ -149,24 +179,48 @@ export function usePoseTracker({
     patternValidation: null,
     orientation: null,
     orientationHint: null,
+    symmetry: null,
+    gesture: null,
+    isPaused: false,
+    pauseSec: 0,
+    lastRep: null,
+    repQualities: [],
+    anchorX: null,
+    anchorDrift: 0,
+    speedMps: 0,
+    speedDir: 'hold',
+    paceStatus: 'idle',
+    phaseElapsedSec: 0,
+    idealLowerSec: 2.0,
+    waveSamples: [],
     // False when the joints this rule needs are not on screen. Without it, a plant or a
     // shadow that the model mistakes for a body quietly feeds garbage angles to the FSM
     // and the athlete sees "0 reps" with nothing explaining why.
     poseVisible: false,
   });
 
+  const lastRepAtRef = useRef(0);
   // Latest callbacks, so the FSM is never rebuilt just because the parent re-rendered.
   // VisionCoachModal re-renders on every frame (setPoseData), which would otherwise give
   // these handlers a fresh identity 30x/second and reset repCount to 0 mid-set.
-  const callbacksRef = useRef({ onRepComplete, onFault, onTypeMismatch, onSetFinished, countingEnabled });
+  const callbacksRef = useRef({ onRepComplete, onFault, onTypeMismatch, onPauseChange, onSetFinished, countingEnabled, handsFreeEnabled, athleteProfile });
   useEffect(() => {
-    callbacksRef.current = { onRepComplete, onFault, onTypeMismatch, onSetFinished, countingEnabled };
-  }, [onRepComplete, onFault, onTypeMismatch, onSetFinished, countingEnabled]);
+    callbacksRef.current = { onRepComplete, onFault, onTypeMismatch, onPauseChange, onSetFinished, countingEnabled, handsFreeEnabled, athleteProfile };
+  }, [onRepComplete, onFault, onTypeMismatch, onPauseChange, onSetFinished, countingEnabled, handsFreeEnabled, athleteProfile]);
 
   // Initialize or re-create FSM and PatternValidator when rule or targetReps change
   useEffect(() => {
-    if (!rule) { fsmRef.current = null; return; }
+    if (!rule || rule.metric === 'overlay') {
+      fsmRef.current = null;
+      validatorRef.current = null;
+      return;
+    }
     sideRef.current = null;
+    anchorXRef.current = null;
+    speedStateRef.current = {
+      lastPt: null, lastAt: 0, lastRom: 0, smoothSpeed: 0, speedWindow: [],
+      lastState: FSM_STATES.IDLE, phaseStartAt: 0, lastSampleAt: 0, samples: [],
+    };
     smootherRef.current.reset();
     worldSmootherRef.current.reset();
     validatorRef.current = new MovementPatternValidator(rule.patternSignature);
@@ -178,6 +232,7 @@ export function usePoseTracker({
       setPoseData(prev => ({
         ...prev, landmarks: null, poseVisible: false, currentAngle: null, repCount: 0,
         holdSec: 0, isHolding: false, romPct: 0, state: FSM_STATES.IDLE, patternMismatch: false, patternValidation: null,
+        isPaused: false, pauseSec: 0, lastRep: null, repQualities: [], anchorX: null, anchorDrift: 0,
       }));
       return;
     }
@@ -185,6 +240,7 @@ export function usePoseTracker({
     fsmRef.current = new RepCounterFSM(rule, {
       targetReps,
       onRepComplete: (rep, count) => {
+        lastRepAtRef.current = performance.now();
         callbacksRef.current.onRepComplete?.(rep, count);
       },
       onFault: (faultId, faultMeta) => {
@@ -192,6 +248,9 @@ export function usePoseTracker({
       },
       onTypeMismatch: validation => {
         callbacksRef.current.onTypeMismatch?.(validation);
+      },
+      onPauseChange: (paused, info) => {
+        callbacksRef.current.onPauseChange?.(paused, info);
       },
       onSetFinished: summary => {
         callbacksRef.current.onSetFinished?.(summary);
@@ -203,12 +262,22 @@ export function usePoseTracker({
           romPct: p.romPct,
           repCount: p.repCount,
           state: p.state,
+          isPaused: Boolean(p.isPaused),
+          pauseSec: p.pauseSec || 0,
+          lastRep: p.lastRep ?? prev.lastRep,
+          repQualities: p.repQualities ?? prev.repQualities,
           patternMismatch: Boolean(p.patternMismatch),
           patternValidation: p.patternValidation || prev.patternValidation,
         }));
       },
     });
-    setPoseData(prev => ({ ...prev, landmarks: null, poseVisible: false, currentAngle: null, repCount: 0, holdSec: 0, isHolding: false, romPct: 0, state: FSM_STATES.IDLE, patternMismatch: false, patternValidation: null }));
+    setPoseData(prev => ({
+      ...prev, landmarks: null, poseVisible: false, currentAngle: null, repCount: 0, holdSec: 0, isHolding: false,
+      romPct: 0, state: FSM_STATES.IDLE, patternMismatch: false, patternValidation: null,
+      isPaused: false, pauseSec: 0, lastRep: null, repQualities: [], anchorX: null, anchorDrift: 0,
+      speedMps: 0, speedDir: 'hold', paceStatus: 'idle', phaseElapsedSec: 0,
+      idealLowerSec: rule.tempo?.idealLowerSec ?? 2.0, waveSamples: [],
+    }));
   }, [rule, targetReps, setIndex]);
 
   const stopCamera = useCallback(() => {
@@ -232,6 +301,7 @@ export function usePoseTracker({
     setPoseData(prev => ({
       ...prev, landmarks: null, poseVisible: false, currentAngle: null, romPct: 0,
       fps: 0, state: FSM_STATES.IDLE, activeFaults: [], patternMismatch: false, patternValidation: null,
+      symmetry: null, gesture: null,
     }));
   }, []);
 
@@ -301,7 +371,7 @@ export function usePoseTracker({
     return stopCamera;
   }, [startCamera, stopCamera]);
 
-  const finishSet = () => {
+  const finishSet = useCallback(() => {
     if (rule?.metric === 'isometricHold') {
       const h = holdRef.current;
       const completedSec = Math.max(1, Math.round(h.ms / 1000));
@@ -324,7 +394,9 @@ export function usePoseTracker({
       return;
     }
     fsmRef.current?.finishSet();
-  };
+  }, [rule, targetReps]);
+  const finishSetRef = useRef(finishSet);
+  useEffect(() => { finishSetRef.current = finishSet; }, [finishSet]);
 
   // Inference loop
   useEffect(() => {
@@ -339,12 +411,23 @@ export function usePoseTracker({
     let angleSamples = [];
     let sampledSide = null;
     let poseLostSince = null;
+    let humanSince = null;
+    let humanConfirmed = false;
+    let asymStatus = 'balanced';
+    let asymSince = null;
+    let gestureHold = null; // { side, startAt, anchor }
+    let gestureTriggered = false;
     const faultSince = new Map();
 
     const clearTracking = (now) => {
       angleSamples = [];
       sampledSide = null;
       poseLostSince = null;
+      humanSince = null;
+      humanConfirmed = false;
+      asymStatus = 'balanced';
+      asymSince = null;
+      gestureHold = null;
       faultSince.clear();
       fsmRef.current?.update(null, [], now, null, false);
       smootherRef.current.reset();
@@ -398,16 +481,40 @@ export function usePoseTracker({
             setError('پردازش تصویر متوقف شد. دوباره تلاش کنید.');
             return;
           }
-          const rawLandmarks = result.landmarks?.[0];
-          if (!rawLandmarks) {
-            if (poseLostSince == null) poseLostSince = now;
-            if (now - poseLostSince >= POSE_LOST_GRACE_MS) {
-              clearTracking(now);
-              setPoseData(prev => ({
-                ...prev, landmarks: null, poseVisible: false, currentAngle: null, romPct: 0, fps: currentFps,
-                state: FSM_STATES.IDLE, activeFaults: [], patternMismatch: false, patternValidation: null, orientationHint: null,
-              }));
+          const candidateLandmarks = result.landmarks?.[0];
+          const isHumanFrame = Boolean(candidateLandmarks && isPlausibleHumanPose(candidateLandmarks, callbacksRef.current.athleteProfile));
+          if (isHumanFrame) {
+            if (humanSince == null) humanSince = now;
+            if (!humanConfirmed && now - humanSince >= HUMAN_CONFIRM_MS) {
+              humanConfirmed = true;
             }
+          } else if (!humanConfirmed) {
+            humanSince = null;
+          }
+          const rawLandmarks = isHumanFrame && humanConfirmed ? candidateLandmarks : null;
+          if (!rawLandmarks) {
+            if (isHumanFrame) {
+              // Still in the initial human-confirmation window; don't let pose-lost grace
+              // fire clearTracking() and wipe humanSince before HUMAN_CONFIRM_MS elapses.
+              poseLostSince = null;
+            } else if (humanConfirmed) {
+              if (poseLostSince == null) poseLostSince = now;
+              if (now - poseLostSince >= POSE_LOST_GRACE_MS) {
+                clearTracking(now);
+                setPoseData(prev => ({
+                  ...prev, landmarks: null, poseVisible: false, currentAngle: null, romPct: 0, fps: currentFps,
+                  state: FSM_STATES.IDLE, activeFaults: [], patternMismatch: false, patternValidation: null, orientationHint: null,
+                  symmetry: null, gesture: null,
+                }));
+              }
+            }
+          } else if (rule.metric === 'overlay') {
+            poseLostSince = null;
+            const landmarks = smootherRef.current.smooth(rawLandmarks, now);
+            setPoseData(prev => ({
+              ...prev, landmarks, poseVisible: true, fps: currentFps, currentAngle: null,
+              activeJoints: [], activeFaults: [], patternMismatch: false, state: 'READY', romPct: 0,
+            }));
           } else {
             const smoothed = smootherRef.current.smooth(rawLandmarks, now);
             const world = result.worldLandmarks?.[0];
@@ -446,14 +553,16 @@ export function usePoseTracker({
               : Boolean(side && visible(side));
             let measuredAngle = null;
             let activeSide = side;
+            let bilateralAngles = null;
             if (validLandmarks) {
               if (usesTrunkTilt) {
                 measuredAngle = tilt.tilt;
-              } else if (!lockedSide && (rule.bilateral || rule.alternating) && visibleSides.length === 2) {
+              } else if (!lockedSide && (rule.bilateral || rule.alternating || isLateralRaise) && visibleSides.length === 2) {
                 const wL = confidence('left');
                 const wR = confidence('right');
                 const aL = angleFor('left');
                 const aR = angleFor('right');
+                if (!rule.alternating) bilateralAngles = [aL, aR];
                 const isDecreasing = (rule.thresholds?.readyAngle ?? 165) > (rule.thresholds?.fullRom ?? 85);
                 // For alternating / single-limb exercises (or when one limb clearly leads while the
                 // other rests), track the active limb instead of averaging it with the resting limb.
@@ -476,6 +585,7 @@ export function usePoseTracker({
                 setPoseData(prev => ({
                   ...prev, landmarks: smoothed, poseVisible: false, currentAngle: null, romPct: 0, fps: currentFps,
                   state: FSM_STATES.IDLE, activeFaults: [], patternMismatch: false, patternValidation: null, orientationHint: null,
+                  symmetry: null, gesture: null,
                 }));
               }
             } else {
@@ -490,13 +600,15 @@ export function usePoseTracker({
               const angle = angleSamples.length === 3
                 ? [...angleSamples].sort((a, b) => a - b)[1] : measuredAngle;
 
-              // Check user orientation against rule preference
+              // Check user orientation and height-calibrated camera distance against rule preference
               const orientation = detectUserOrientation(smoothed);
-              let orientationHint = null;
-              if (rule.preferredOrientation === 'front' && orientation.startsWith('side')) {
-                orientationHint = 'برای دقت بیشتر، روبه‌روی دوربین بایست.';
-              } else if (rule.preferredOrientation === 'side' && orientation === 'front') {
-                orientationHint = 'برای دقت بیشتر، کمی به نیم‌رخ بچرخ.';
+              let orientationHint = getDistanceFramingHint(rawLandmarks, callbacksRef.current.athleteProfile);
+              if (!orientationHint) {
+                if (rule.preferredOrientation === 'front' && orientation.startsWith('side')) {
+                  orientationHint = 'برای دقت بیشتر، روبه‌روی دوربین بایست.';
+                } else if (rule.preferredOrientation === 'side' && orientation === 'front') {
+                  orientationHint = 'برای دقت بیشتر، کمی به نیم‌رخ بچرخ.';
+                }
               }
 
               // Check faults — only meaningful on a pose we can actually see.
@@ -541,6 +653,70 @@ export function usePoseTracker({
                 if (now - faultSince.get(faultId) >= FAULT_CONFIRM_MS) {
                   detectedFaults.push(faultId);
                 }
+              }
+
+              // Live bilateral symmetry balance (debounced so single-frame noise never nags)
+              let symmetry = null;
+              if (bilateralAngles) {
+                const rawSym = evaluateSymmetry(bilateralAngles[0], bilateralAngles[1], rule);
+                if (rawSym.status !== 'balanced') {
+                  if (asymStatus !== rawSym.status) {
+                    asymStatus = rawSym.status;
+                    asymSince = now;
+                  }
+                  const confirmed = asymSince != null && now - asymSince >= SYMMETRY_CONFIRM_MS;
+                  symmetry = confirmed
+                    ? rawSym
+                    : { ...rawSym, status: 'balanced', hint: null };
+                } else {
+                  asymStatus = 'balanced';
+                  asymSince = null;
+                  symmetry = rawSym;
+                }
+              } else {
+                asymStatus = 'balanced';
+                asymSince = null;
+              }
+
+              // Hands-free finish gesture: hold one hand high overhead & still for 1.6s after >=1 rep
+              let gesture = null;
+              const completedCount = rule.metric === 'isometricHold'
+                ? Math.floor(holdRef.current.ms / 1000)
+                : (fsmRef.current?.repCount || 0);
+              const canUseGesture = callbacksRef.current.handsFreeEnabled &&
+                callbacksRef.current.countingEnabled &&
+                !gestureTriggered &&
+                completedCount >= 1 &&
+                (now - lastRepAtRef.current >= GESTURE_POST_REP_COOLDOWN_MS);
+              if (canUseGesture) {
+                const detected = detectRaisedSingleHand(rawLandmarks);
+                if (detected) {
+                  if (!gestureHold || gestureHold.side !== detected.side) {
+                    gestureHold = { side: detected.side, startAt: now, anchor: detected.point };
+                  } else {
+                    const drift = Math.hypot(detected.point.x - gestureHold.anchor.x, detected.point.y - gestureHold.anchor.y);
+                    if (drift > GESTURE_MAX_DRIFT) {
+                      gestureHold = { side: detected.side, startAt: now, anchor: detected.point };
+                    }
+                  }
+                  const progress = Math.min(1, (now - gestureHold.startAt) / GESTURE_HOLD_MS);
+                  gesture = {
+                    active: true,
+                    side: detected.side,
+                    point: smoothed[detected.side === 'L' ? 15 : 16] || detected.point,
+                    progress,
+                    label: 'ثبت ست',
+                  };
+                  if (progress >= 1) {
+                    gestureTriggered = true;
+                    gestureHold = null;
+                    finishSetRef.current?.();
+                  }
+                } else {
+                  gestureHold = null;
+                }
+              } else {
+                gestureHold = null;
               }
 
               // Timed / isometric hold evaluation (plank, side plank, wall sit, dead hang)
@@ -591,6 +767,8 @@ export function usePoseTracker({
                   poseVisible: true,
                   orientation,
                   orientationHint,
+                  symmetry,
+                  gesture,
                   patternMismatch: false,
                   patternValidation: { isMatch: true, score: 1 },
                 }));
@@ -614,6 +792,101 @@ export function usePoseTracker({
                   fsmRef.current.update(angle, detectedFaults, now, patternValidation, callbacksRef.current.countingEnabled);
                 }
 
+                // Live speed (m/s calibrated by athlete torso height) + rolling wave buffer
+                const sp = speedStateRef.current;
+                const activeJointList = activeSide ? jointsFor(activeSide) : null;
+                const distalIdx = usesTrunkTilt ? 11 : (activeJointList?.[2] ?? 15);
+                const distalPt = smoothed[distalIdx];
+                const shPt = smoothed[activeSide === 'right' ? 12 : 11];
+                const hipPt = smoothed[activeSide === 'right' ? 24 : 23];
+                const curRom = fsmRef.current
+                  ? Math.min(100, Math.max(0, Math.round(
+                    Math.abs((rule.thresholds?.readyAngle ?? 165) - angle) /
+                    Math.max(1, Math.abs((rule.thresholds?.readyAngle ?? 165) - (rule.thresholds?.fullRom ?? 85))) * 100
+                  )))
+                  : 0;
+                const curState = fsmRef.current?.state || FSM_STATES.IDLE;
+                if (curState !== sp.lastState) {
+                  sp.lastState = curState;
+                  sp.phaseStartAt = now;
+                }
+                const phaseElapsedSec = sp.phaseStartAt > 0
+                  ? Number(Math.max(0, (now - sp.phaseStartAt) / 1000).toFixed(1))
+                  : 0;
+                const idealLowerSec = rule.tempo?.idealLowerSec ?? 2.0;
+                const maxLowerSpeed = rule.tempo?.maxLowerSpeedMps ?? FAST_DROP_SPEED_MPS;
+
+                let speedMps = sp.smoothSpeed;
+                let romRate = 0;
+                if (distalPt && sp.lastPt && sp.lastAt > 0) {
+                  const dtSec = Math.max(0.016, (now - sp.lastAt) / 1000);
+                  const torsoNorm = (shPt && hipPt) ? Math.max(0.12, Math.hypot(shPt.x - hipPt.x, shPt.y - hipPt.y)) : 0.30;
+                  const heightM = (callbacksRef.current.athleteProfile?.heightCm || 172) / 100;
+                  const metersPerNorm = (heightM * 0.30) / torsoNorm;
+                  const distNorm = Math.hypot(distalPt.x - sp.lastPt.x, distalPt.y - sp.lastPt.y);
+                  // Reject impossible single-frame landmark jumps (occlusion/low-light snaps)
+                  if (distNorm <= 0.35) {
+                    const rawMps = Math.min(3.0, (distNorm * metersPerNorm) / dtSec);
+                    sp.speedWindow = [...sp.speedWindow.slice(-2), rawMps];
+                    const medianMps = sp.speedWindow.length === 3
+                      ? [...sp.speedWindow].sort((a, b) => a - b)[1]
+                      : rawMps;
+                    speedMps = sp.smoothSpeed * 0.65 + medianMps * 0.35;
+                    sp.smoothSpeed = speedMps;
+                    romRate = (curRom - sp.lastRom) / dtSec;
+                  }
+                }
+                if (distalPt) {
+                  sp.lastPt = { x: distalPt.x, y: distalPt.y };
+                  sp.lastAt = now;
+                  sp.lastRom = curRom;
+                }
+                const roundedSpeed = Number(speedMps.toFixed(2));
+                const speedDir = curState === FSM_STATES.INFLECTION || roundedSpeed < 0.06
+                  ? 'hold'
+                  : (curState === FSM_STATES.ECCENTRIC || romRate > 12 ? 'up' : 'down');
+                const isLoweringNow = (rule.loweringPhase || (FIRST_PHASE_LOWERING.has(rule.id) ? 'first' : 'second')) === 'first'
+                  ? curState === FSM_STATES.ECCENTRIC
+                  : curState === FSM_STATES.CONCENTRIC;
+                const isFastDrop = isLoweringNow && (roundedSpeed > maxLowerSpeed || Math.abs(romRate) > FAST_DROP_ROM_RATE);
+                const paceStatus = curState === FSM_STATES.IDLE || curState === FSM_STATES.READY
+                  ? 'idle'
+                  : curState === FSM_STATES.INFLECTION
+                    ? 'squeeze'
+                    : isFastDrop
+                      ? 'fast_drop'
+                      : isLoweringNow
+                        ? 'lowering'
+                        : 'lifting';
+
+                if (callbacksRef.current.countingEnabled && now - sp.lastSampleAt >= WAVE_SAMPLE_MS) {
+                  sp.lastSampleAt = now;
+                  sp.samples = [
+                    ...sp.samples.slice(-(WAVE_MAX_POINTS - 1)),
+                    { rom: curRom, speed: roundedSpeed, dir: speedDir, fast: isFastDrop },
+                  ];
+                }
+
+                // Reference vertical alignment line: lock onto the key landmark when the set arms.
+                let anchorX = anchorXRef.current;
+                let anchorDrift = 0;
+                if (callbacksRef.current.countingEnabled && !usesTrunkTilt) {
+                  const activeIdx = activeSide ? jointsFor(activeSide)?.[1] : null;
+                  const anchorPt = activeIdx != null ? smoothed[activeIdx] : null;
+                  if (anchorPt && Number.isFinite(anchorPt.x)) {
+                    if (anchorXRef.current == null || (fsmRef.current?.repCount === 0 && fsmRef.current?.state === FSM_STATES.READY)) {
+                      anchorXRef.current = anchorXRef.current == null
+                        ? anchorPt.x
+                        : anchorXRef.current + (anchorPt.x - anchorXRef.current) * 0.15;
+                    }
+                    anchorX = anchorXRef.current;
+                    anchorDrift = Math.abs(anchorPt.x - anchorX);
+                  }
+                } else {
+                  anchorXRef.current = null;
+                  anchorX = null;
+                }
+
                 setPoseData(prev => ({
                   ...prev,
                   landmarks: smoothed,
@@ -626,6 +899,16 @@ export function usePoseTracker({
                   poseVisible: true,
                   orientation,
                   orientationHint,
+                  symmetry,
+                  gesture,
+                  anchorX,
+                  anchorDrift,
+                  speedMps: roundedSpeed,
+                  speedDir,
+                  paceStatus,
+                  phaseElapsedSec,
+                  idealLowerSec,
+                  waveSamples: sp.samples,
                   patternMismatch: !patternValidation.isMatch,
                   patternValidation,
                 }));

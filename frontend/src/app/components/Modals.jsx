@@ -44,10 +44,44 @@ const drainScrollRestore = close => {
   }
 }
 
+const isOverflowScrollableY = (node, defaultScrollable = false) => {
+  if (!node || !(node.clientHeight > 0) || !(node.scrollHeight > node.clientHeight + 1)) return false
+  const inline = node.style?.overflowY || node.style?.overflow || ''
+  if (/auto|scroll|overlay/.test(inline)) return true
+  if (/hidden|clip/.test(inline)) return false
+  const oy = typeof window !== 'undefined' && typeof window.getComputedStyle === 'function'
+    ? window.getComputedStyle(node)?.overflowY
+    : ''
+  if (oy === 'auto' || oy === 'scroll' || oy === 'overlay') return true
+  if (oy === 'hidden' || oy === 'clip') return false
+  return defaultScrollable
+}
+
+// Any sheet whose own body or an inner container scrolls vertically stays fixed instead of
+// competing with touch scrolling (accidental dismiss when scrolling back up, especially in
+// multi-step onboarding/questionnaire sheets).
+const sheetHasVerticalScroll = (el, target) => {
+  if (!el) return false
+  if (el.scrollTop > 0 || isOverflowScrollableY(el, true)) return true
+  let node = target
+  while (node && node !== el) {
+    if (node.scrollTop > 0 || isOverflowScrollableY(node, false)) return true
+    node = node.parentElement
+  }
+  const children = el.querySelectorAll ? el.querySelectorAll('*') : []
+  for (let i = 0; i < children.length; i++) {
+    const child = children[i]
+    if (child.scrollTop > 0 || isOverflowScrollableY(child, false)) return true
+  }
+  return false
+}
+
 // One bottom sheet (or centered dialog) with swipe-to-dismiss.
 function Sheet({ sheet }) {
   const { closeSheet } = useUI()
   const ref = useRef(null)
+  const sheetRef = useRef(sheet)
+  sheetRef.current = sheet
   // startY null = no gesture. axis stays null until the finger has travelled far enough to
   // tell a vertical pull from a sideways scroll; 'x' hands the gesture to whatever scrolls
   // horizontally under it (chip strips, heatmap) and the sheet stays put.
@@ -60,8 +94,9 @@ function Sheet({ sheet }) {
   const NODRAG = 'input[type=range], [data-nodrag], .chips, .hm-wrap'
   const begin = (target, x, y) => {
     const el = ref.current
-    if (target.closest && target.closest(NODRAG)) { drag.current = idle(); return }
-    if (el.scrollTop > 0) { drag.current = idle(); return }
+    if (!el || sheetRef.current.locked) { drag.current = idle(); return }
+    if (target?.closest && target.closest(NODRAG)) { drag.current = idle(); return }
+    if (sheetHasVerticalScroll(el, target)) { drag.current = idle(); return }
     drag.current = { ...idle(), startX: x, startY: y, lastY: y, lastT: performance.now() }
   }
   const move = (e, x, y) => {
@@ -100,7 +135,8 @@ function Sheet({ sheet }) {
     el.style.transition = 'transform .2s'
     // a long pull, or a short but fast flick, dismisses
     const flick = d.delta > 30 && d.vy > 0.6
-    if ((d.delta > 90 || flick) && !sheet.locked) { el.style.transform = 'translateY(110%)'; setTimeout(() => closeSheet(sheet.id), 180) }
+    const cur = sheetRef.current
+    if ((d.delta > 90 || flick) && !cur.locked) { el.style.transform = 'translateY(110%)'; setTimeout(() => closeSheet(cur.id), 180) }
     else el.style.transform = ''
     drag.current = idle()
   }

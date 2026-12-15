@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { fmtVol, isoOf, todayISO, MONTHS, weekStartOf, weekDayOffset, fmtDate, fmtDur } from '../../lib/i18n/format.js'
-import { workoutDay, workoutDuration, workoutVolume } from '@domains/workout/lib/history/history.js'
+import { summarizeWorkoutHeatmap } from '@domains/workout/lib/history/history.js'
 import { t, tn } from '../../lib/i18n/i18n.js'
 import { tappable } from '../../hooks/use-sheet-keyboard.js'
 import { Segmented } from '../controls.jsx'
@@ -13,15 +13,6 @@ import {
 import Icon from '../Icon.jsx'
 
 const normalizeMetric = value => (value === 'vol' ? 'vol' : 'time')
-
-// Legacy records without entries only have the cached volume available. Current records are
-// always recomputed from their completed sets so unit changes and warm-up/per-side rules stay
-// authoritative.
-const volumeOf = w => {
-  if (Array.isArray(w?.entries)) return Math.max(0, Number(workoutVolume(w)) || 0)
-  const volume = Number(w?.vol)
-  return Number.isFinite(volume) ? Math.max(0, volume) : 0
-}
 
 // GitHub-style activity heatmap, shaded by the selected time or volume metric per day.
 export default function Heatmap({
@@ -54,7 +45,6 @@ export default function Heatmap({
   }, [weeks])
 
   const metric = normalizeMetric(selectedMetric ?? localMetric)
-  const metricValue = metric === 'vol' ? 'vol' : 'min'
   const changeMetric = value => {
     const next = normalizeMetric(value)
     if (selectedMetric == null) setLocalMetric(next)
@@ -64,25 +54,7 @@ export default function Heatmap({
   const isFa = isFaLang()
   const frozenLabel = isFa ? 'فریز پیوستگی' : t('Streak freeze')
 
-  const agg = {}
-  ;(S.workouts || []).forEach(w => {
-    const day = workoutDay(w)
-    if (!day) return
-    const a = (agg[day] = agg[day] || { n: 0, vol: 0, min: 0 })
-    a.n++
-    a.vol += volumeOf(w)
-    a.min += Math.max(0, Math.round(workoutDuration(w) / 60000))
-  })
-  const values = Object.values(agg)
-    .map(a => a[metricValue])
-    .filter(v => v > 0)
-    .sort((a, b) => a - b)
-  const q = p => (values.length ? values[Math.min(values.length - 1, Math.floor(p * values.length))] : 0)
-  const t1 = q(0.25),
-    t2 = q(0.5),
-    t3 = q(0.75)
-  const level = a =>
-    !a ? 0 : !a[metricValue] ? 1 : a[metricValue] >= t3 ? 4 : a[metricValue] >= t2 ? 3 : a[metricValue] >= t1 ? 2 : 1
+  const { days, level } = summarizeWorkoutHeatmap(S.workouts, metric)
 
   // Selected day inspector
   const [selectedDayKey, setSelectedDayKey] = useState(() => todayISO())
@@ -175,7 +147,7 @@ export default function Heatmap({
       const day = new Date(colStart)
       day.setDate(colStart.getDate() + d)
       const key = isoOf(day)
-      const a = agg[key]
+      const a = days.get(key)
       const note = !a && dayNoteOf(S, key)
       const isFrozen = !a && day < today && frozenDays?.has(key)
       const isToday = key === todayISO()
@@ -225,7 +197,7 @@ export default function Heatmap({
   }
 
   // Selected Day Details for Inspector
-  const selAgg = agg[selectedDayKey]
+  const selAgg = days.get(selectedDayKey)
   const selNote = !selAgg && dayNoteOf(S, selectedDayKey)
   const selIsToday = selectedDayKey === todayISO()
   const selDateTitle = isFa ? formatPersianDateLong(selectedDayKey) : fmtDate(selectedDayKey, true, true)

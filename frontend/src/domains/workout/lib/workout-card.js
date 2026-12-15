@@ -312,7 +312,7 @@ export function drawWorkoutCard(ctx, layout, colors, map = null, family = CARD_F
     }
   }
 }
-function drawView(ctx, view, box, levels, shades) {
+export function drawView(ctx, view, box, levels, shades) {
   const [minX, minY, vw, vh] = String(view.vb).split(/\s+/).map(Number)
   ctx.save()
   ctx.translate(box.x, box.y)

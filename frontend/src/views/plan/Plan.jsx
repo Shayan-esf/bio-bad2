@@ -95,7 +95,7 @@ export default function PlanView() {
               aria-label={isFa ? 'خروجی رسمی و PDF' : 'Export PDF'}
               title={isFa ? 'خروجی رسمی و دانلود PDF' : 'Export official PDF'}
             >
-              <Icon name="filePdf" />
+              <Icon name="filePdf" size={20} />
             </button>
             <button
               type="button"
@@ -104,7 +104,7 @@ export default function PlanView() {
               aria-label={isFa ? 'درون‌ریزی و ساخت هوشمند برنامه تمرینی' : 'Smart Plan Import & AI Routine'}
               title={isFa ? 'درون‌ریزی و ساخت برنامه با متن (هوش مصنوعی)' : 'درون‌ریزی برنامه / Import & Build Routine'}
             >
-              <Icon name="sparkles" />
+              <Icon name="sparkles" size={20} />
             </button>
           </div>
         }

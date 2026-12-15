@@ -17,12 +17,12 @@ export default function VisionRomGauge({ romPct = 0, state = 'IDLE', hasFault = 
       <div
         data-testid="vision-rom-gauge"
         aria-hidden="true"
-        className="pointer-events-none absolute end-3 top-1/2 z-10 flex -translate-y-1/2 flex-col items-center gap-1.5 rounded-2xl border border-white/15 bg-slate-950/75 px-2 py-2.5 backdrop-blur-sm"
+        className="pointer-events-none absolute end-3 top-[42%] z-10 flex -translate-y-1/2 flex-col items-center gap-1.5 rounded-2xl border border-white/15 bg-slate-950/50 px-2 py-2.5 shadow-xl backdrop-blur-xl"
       >
         <span dir="ltr" className={`text-xs font-black tabular-nums ${holding ? 'text-emerald-300' : paused ? 'text-amber-300' : 'text-white'}`}>
-          {poseVisible ? `${clamped}%` : '—'}
+          {`${clamped}%`}
         </span>
-        <div className="relative h-40 w-4 overflow-hidden rounded-full bg-white/10">
+        <div className="relative h-36 w-3.5 overflow-hidden rounded-full bg-white/10">
           <div
             className={`absolute inset-x-0 bottom-0 rounded-full transition-[height,background-color] duration-150 ${
               holding ? 'bg-emerald-400 shadow-[0_0_14px_rgba(52,211,153,0.75)]' : paused ? 'bg-amber-400' : 'bg-sky-400'
@@ -31,7 +31,7 @@ export default function VisionRomGauge({ romPct = 0, state = 'IDLE', hasFault = 
           />
         </div>
         <span className={`max-w-14 truncate text-[10px] font-bold ${holding ? 'text-emerald-300' : paused ? 'text-amber-300' : 'text-slate-300'}`}>
-          {!poseVisible ? '—' : holding ? 'ثابت ✓' : paused ? 'اصلاح' : 'آماده'}
+          {holding ? 'ثابت ✓' : paused ? 'اصلاح' : 'آماده'}
         </span>
       </div>
     );
@@ -53,7 +53,7 @@ export default function VisionRomGauge({ romPct = 0, state = 'IDLE', hasFault = 
           : 'bg-sky-400';
 
   const statusText = !poseVisible
-    ? '—'
+    ? 'آماده'
     : isRejected
       ? 'مغایرت'
       : hitTarget
@@ -68,23 +68,31 @@ export default function VisionRomGauge({ romPct = 0, state = 'IDLE', hasFault = 
 
   const showBottomZone = poseVisible && (state === 'INFLECTION' || state === 'CONCENTRIC');
   const showTopZone = !showBottomZone;
+  // The goal flag always tells the athlete where the next target is: up first, then back down.
+  const goalLabel = showBottomZone ? (hitReturn ? 'ثبت ✓' : 'تا پایین') : 'تا اینجا';
+  const goalArrow = showBottomZone ? '▼' : '▲';
+  const goalTone = !poseVisible
+    ? 'text-slate-400'
+    : hitTarget || hitReturn
+      ? 'text-emerald-300'
+      : showBottomZone
+        ? 'text-cyan-300'
+        : 'text-emerald-300/90';
 
   return (
     <div
       data-testid="vision-rom-gauge"
       aria-hidden="true"
-      className="pointer-events-none absolute end-3 top-1/2 z-10 flex -translate-y-1/2 flex-col items-center gap-1.5 rounded-2xl border border-white/15 bg-slate-950/75 px-2 py-2.5 backdrop-blur-sm"
+      className="pointer-events-none absolute end-3 top-[42%] z-10 flex -translate-y-1/2 flex-col items-center gap-1.5 rounded-2xl border border-white/15 bg-slate-950/50 px-2 py-2.5 shadow-xl backdrop-blur-xl"
     >
-      <span
-        dir="ltr"
-        className={`text-xs font-black tabular-nums ${
-          hitTarget ? 'text-emerald-300' : isReturning ? 'text-cyan-300' : isRejected ? 'text-rose-300' : 'text-white'
-        }`}
-      >
-        {poseVisible ? `${clamped}%` : '—'}
-      </span>
+      {showTopZone && (
+        <span data-testid="vision-rom-goal" className={`flex flex-col items-center text-[10px] font-black leading-tight ${goalTone}`}>
+          <span aria-hidden="true">{goalArrow}</span>
+          <span>{goalLabel}</span>
+        </span>
+      )}
 
-      <div className="relative h-40 w-4 overflow-hidden rounded-full bg-white/10">
+      <div className="relative h-36 w-3.5 overflow-hidden rounded-full bg-white/10">
         {/* Top peak target zone (80%..100%) — shown only until peak is reached */}
         {showTopZone && (
           <div
@@ -110,6 +118,21 @@ export default function VisionRomGauge({ romPct = 0, state = 'IDLE', hasFault = 
         />
       </div>
 
+      {showBottomZone && (
+        <span data-testid="vision-rom-goal" className={`flex flex-col items-center text-[10px] font-black leading-tight ${goalTone}`}>
+          <span>{goalLabel}</span>
+          <span aria-hidden="true">{goalArrow}</span>
+        </span>
+      )}
+
+      <span
+        dir="ltr"
+        className={`text-xs font-black tabular-nums ${
+          hitTarget ? 'text-emerald-300' : isReturning ? 'text-cyan-300' : isRejected ? 'text-rose-300' : 'text-white'
+        }`}
+      >
+        {`${clamped}%`}
+      </span>
       <span
         className={`max-w-14 truncate text-[10px] font-bold ${
           hitTarget ? 'text-emerald-300' : isReturning ? 'text-cyan-300' : isRejected ? 'text-rose-300' : 'text-slate-300'

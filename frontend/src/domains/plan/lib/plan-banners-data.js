@@ -181,11 +181,14 @@ export function mergeBanners(defaults, stored) {
   }
 
   const rawSlides = Array.isArray(stored.slides) ? stored.slides : config.slides
+  const defaultSlides = Array.isArray(config.slides) ? config.slides : []
   const slides = rawSlides.map((slide, idx) => {
     const s = slide || {}
+    const slideId = clean(s.id) || `slide_${idx + 1}`
+    const defaultMatch = defaultSlides.find(d => d && d.id && d.id === slideId)
     const gradKey = s.grad && BANNER_GRADIENTS[s.grad] ? s.grad : 'indigo'
     return {
-      id: clean(s.id) || `slide_${idx + 1}`,
+      id: slideId,
       active: s.active !== false,
       tag: clean(s.tag),
       tagEn: clean(s.tagEn),
@@ -199,7 +202,7 @@ export function mergeBanners(defaults, stored) {
       ctaTarget: clean(s.ctaTarget),
       icon: clean(s.icon) || 'sparkles',
       grad: gradKey,
-      image: clean(s.image),
+      image: clean(s.image) || clean(defaultMatch?.image),
     }
   })
 

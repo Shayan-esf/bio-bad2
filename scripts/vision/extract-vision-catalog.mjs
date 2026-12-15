@@ -77,8 +77,7 @@ function findChrome() {
   throw new Error('Chrome/Edge executable not found. Set CHROME_PATH env var.');
 }
 
-const UNTRACKABLE_BODY_PARTS = new Set(['neck', 'lower arms']);
-const UNTRACKABLE_NAME_RE = /\b(?:stretch(?:ing)?|hold|plank|isometric|foam roll|massage|calf raise|wrist curl|reverse wrist|finger|grip|shrug)\b/i;
+const UNTRACKABLE_NAME_RE = /\b(?:stretch(?:ing)?|hold|plank|isometric|foam roll|massage|calf raise|wrist curl|reverse wrist|finger|grip strength|hand grip|shrug)\b/i;
 
 function loadAllExercises() {
   const files = fs.readdirSync(EXERCISES_DIR).filter(f => f.endsWith('.json')).sort();
@@ -91,7 +90,9 @@ function loadAllExercises() {
       const meta = JSON.parse(fs.readFileSync(path.join(EXERCISES_DIR, f), 'utf8'));
       const name = String(meta.name || id);
       const bodyPart = String(meta.bodyPart || '').toLowerCase();
-      const untrackable = UNTRACKABLE_BODY_PARTS.has(bodyPart) || UNTRACKABLE_NAME_RE.test(name);
+      const reverseGripCurl = /\breverse[- ]grip\b.*\bcurl\b/i.test(name);
+      const untrackable = bodyPart === 'neck' || (bodyPart === 'lower arms' && !reverseGripCurl)
+        || UNTRACKABLE_NAME_RE.test(name);
       list.push({
         id,
         name,
@@ -185,6 +186,7 @@ const BODY_PART_ALLOWED = {
   'upper legs': ['k', 'h'],
   'lower legs': ['k', 'h'],
   'upper arms': ['e', 's'],
+  'lower arms': ['e'],
   'chest': ['e', 's'],
   'shoulders': ['s', 'e'],
   'back': ['e', 's', 'h'],
@@ -477,6 +479,11 @@ async function main() {
   const allExercises = loadAllExercises();
   // Immediately mark stretches/isometrics/neck/wrist exercises as skipped without spending CPU.
   for (const ex of allExercises) {
+    // Revisit old category exclusions when the filter changes, including grip variants.
+    if (!ex.untrackable && state.skipped[ex.id] === 'untrackable_category') {
+      delete state.skipped[ex.id];
+      processedSet.delete(ex.id);
+    }
     if (ex.untrackable && !processedSet.has(ex.id)) {
       state.skipped[ex.id] = 'untrackable_category';
       processedSet.add(ex.id);
@@ -594,7 +601,7 @@ async function main() {
     const proc = spawn(chromePath, [
       '--headless=new',
       '--disable-gpu',
-      '--no-sandbox',
+      '--user-data-dir=' + path.join(tmpDir, 'profile-' + i),
       '--disable-background-timer-throttling',
       `${url}?w=${i}`,
     ], { stdio: 'ignore' });
@@ -611,7 +618,7 @@ async function main() {
       try { p.kill(); } catch { /* ignore */ }
     }
     server.close();
-    fs.rmSync(tmpDir, { recursive: true, force: true });
+    await fs.promises.rm(tmpDir, { recursive: true, force: true, maxRetries: 8, retryDelay: 250 });
   }
 }
 

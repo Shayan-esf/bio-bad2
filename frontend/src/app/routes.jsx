@@ -86,6 +86,7 @@ const SolarDirectoryView = lazyDefault(() => import('@views/solar/SolarDirectory
 const SolarCoachDetailView = lazyDefault(() => import('@views/solar/SolarCoachDetailView.jsx'))
 const NotificationsView = lazyDefault(() => import('@views/notifications/NotificationsView.jsx'))
 const SocialProfileView = lazyDefault(() => import('@views/profile/SocialProfileView.jsx'))
+const StreakMilestonesView = lazyDefault(() => import('@views/today/StreakMilestonesView.jsx'))
 
 /** Everything behind the sign-in and onboarding gates: one place for the route table. */
 export default function AppRoutes() {
@@ -99,6 +100,8 @@ export default function AppRoutes() {
         <Route path="/welcome" element={<IntroOnboardingView />} />
         <Route path="/onboarding" element={<OnboardingQuestionnaireView onComplete={goHome} onSkip={goHome} />} />
         <Route path="/home" element={<Home />} />
+        <Route path="/streak" element={<StreakMilestonesView />} />
+        <Route path="/milestones" element={<Navigate to="/streak" replace />} />
         <Route path="/profile" element={<SocialProfileView />} />
         <Route path="/notifications" element={<NotificationsView />} />
         {/* Gym check-in — switched off in Settings, the route falls through to the

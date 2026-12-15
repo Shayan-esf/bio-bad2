@@ -34,7 +34,7 @@ export function headerBlock(ctx) {
           type="button"
           className="iconbtn vision-cam-btn"
           aria-label={t('مربی هوشمند با دوربین')}
-          title={t('شمارش و بررسی هوشمند تکنیک با دوربین')}
+          title={t('نمایش عضلات و ضبط تمرین با دوربین')}
           onClick={() => setVisionModalOpen(true)}
         >
           <Icon name="camera" />
@@ -183,6 +183,7 @@ export function visionModal(ctx) {
   if (!visionModalOpen) return null
   return (
     <VisionCoachModal
+      exercise={ex}
       rule={visionRule}
       exerciseName={exerciseNameFor(ex)}
         referenceClip={ex?.gif}

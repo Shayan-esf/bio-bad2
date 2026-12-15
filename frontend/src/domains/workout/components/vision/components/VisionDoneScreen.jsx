@@ -2,7 +2,7 @@ import VisionSetReview from './VisionSetReview.jsx';
 import Icon from '@shared/ui/Icon.jsx';
 import { CARD, OVERLAY } from '../lib/vision-chrome.js';
 
-export default function VisionDoneScreen({ lastSummary, onCorrectReps, onClose }) {
+export default function VisionDoneScreen({ lastSummary, onCorrectReps, onClose, children }) {
   return (
     <div className={OVERLAY}>
       <div className={CARD}>
@@ -18,11 +18,12 @@ export default function VisionDoneScreen({ lastSummary, onCorrectReps, onClose }
           <div>
             <h2 className="text-[23px] font-black tracking-tight">تمرین تموم شد!</h2>
             <p className="mt-1 text-[12.5px] text-slate-300">
-              تعداد تکرار را مرور کن و ست را ذخیره کن.
+              همهٔ ست‌ها خودکار ثبت شدند؛ در صورت نیاز تعداد تکرار را اصلاح کن.
             </p>
           </div>
 
           <VisionSetReview summary={lastSummary} onCorrectReps={onCorrectReps} />
+          {children}
 
           <button
             onClick={onClose}

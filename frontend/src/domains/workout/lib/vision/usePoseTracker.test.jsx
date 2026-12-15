@@ -13,8 +13,8 @@ vi.mock('@mediapipe/tasks-vision', () => ({
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 let host, root, tracker, getUserMedia;
-function Camera({ facingMode = 'user' }) {
-  tracker = usePoseTracker({ rule: DEFAULT_RULES.lateral_raise, facingMode });
+function Camera({ facingMode = 'user', rule = DEFAULT_RULES.lateral_raise }) {
+  tracker = usePoseTracker({ rule, facingMode });
   return <video ref={tracker.videoRef} muted playsInline />;
 }
 
@@ -39,6 +39,36 @@ afterEach(() => {
   host.remove();
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
+});
+
+it('provides live landmarks without requiring an angle rule or counting reps', async () => {
+  let frame;
+  let now = 1000;
+  vi.spyOn(performance, 'now').mockImplementation(() => now);
+  vi.stubGlobal('requestAnimationFrame', callback => { frame = callback; return 1; });
+  const landmarks = Array.from({ length: 33 }, () => ({ x: 0.5, y: 0.5, visibility: 0.1 }));
+  landmarks[0] = { x: 0.5, y: 0.14, visibility: 0.95 };
+  landmarks[11] = { x: 0.42, y: 0.28, visibility: 0.95 };
+  landmarks[12] = { x: 0.58, y: 0.28, visibility: 0.95 };
+  landmarks[13] = { x: 0.36, y: 0.44, visibility: 0.9 };
+  landmarks[14] = { x: 0.64, y: 0.44, visibility: 0.9 };
+  landmarks[23] = { x: 0.44, y: 0.56, visibility: 0.92 };
+  landmarks[24] = { x: 0.56, y: 0.56, visibility: 0.92 };
+  createModel.mockResolvedValue({ detectForVideo: () => ({ landmarks: [landmarks] }) });
+  getUserMedia.mockResolvedValue(cameraStream('user'));
+  await act(async () => root.render(<Camera rule={{ metric: 'overlay' }} />));
+  const video = tracker.videoRef.current;
+  Object.defineProperty(video, 'readyState', { value: 4 });
+  Object.defineProperty(video, 'currentTime', { configurable: true, get: () => now / 1000 });
+  act(() => frame());
+  for (let step = 0; step < 12; step++) {
+    now += 33;
+    act(() => frame());
+  }
+  expect(tracker.poseData.poseVisible).toBe(true);
+  expect(tracker.poseData.landmarks).toHaveLength(33);
+  expect(tracker.poseData.currentAngle).toBeNull();
+  expect(tracker.poseData.repCount).toBe(0);
 });
 
 it('reports denied permission and activates the camera after a successful retry', async () => {

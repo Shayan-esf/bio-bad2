@@ -40,13 +40,17 @@ export function useVisionSetLog({ entry, entryIdx, ex, singleSet, onField, onTog
     })
   }, [entry.id, ex, catalog, mode])
 
-  const visionRule = (mode === 'reps' || mode === 'time') ? movementRule : null
+  // Keep the camera mode stable even when the lazy catalog arrives mid-recording.
+  const visionRule = activeSetIdx >= 0 ? session.rule : movementRule
 
-  const setVisionModalOpen = open => setSession(open && firstPending >= 0
-    ? { entryIdx, entryId: entry.id, setIdx: firstPending } : null)
-  const handleVisionSetComplete = (summary, setIndex, { hasNext, side } = {}) => {
+  const setVisionModalOpen = open => setSession(open ? {
+    entryIdx, entryId: entry.id,
+    setIdx: firstPending >= 0 ? firstPending : Math.max(0, entry.sets.length - 1),
+    rule: firstPending >= 0 ? movementRule : null,
+  } : null)
+  const handleVisionSetComplete = (summary, setIndex, { hasNext, side, updateOnly = false } = {}) => {
     const set = entry.sets[setIndex]
-    if (!set || set.done || !visionRule) return
+    if (!set || (!updateOnly && set.done) || !visionRule) return
     const countVal = summary.isTimed ? (summary.completedSec ?? summary.completedReps) : summary.completedReps
     if (countVal < 1) return
 
@@ -66,12 +70,17 @@ export function useVisionSetLog({ entry, entryIdx, ex, singleSet, onField, onTog
     }
 
     if (isSideSet(set) && (side === 'L' || side === 'R')) {
-      if (!set.sides?.[side]?.done) {
+      const field = isTimed ? 'sec' : 'r'
+      onField(setIndex, 'sides', {
+        ...set.sides,
+        [side]: { ...set.sides[side], [field]: correctedReps ?? countVal },
+      })
+      if (!updateOnly && !set.sides?.[side]?.done) {
         onToggleSide?.(setIndex, side)
       }
-      if (side === 'R') {
+      if (side === 'R' || set.sides.R?.done) {
         onField(setIndex, 'vision', vision)
-        if (singleSet) setSession(null)
+        if (singleSet && !updateOnly) setSession(null)
       }
       return
     }
@@ -82,8 +91,10 @@ export function useVisionSetLog({ entry, entryIdx, ex, singleSet, onField, onTog
       onField(setIndex, 'r', correctedReps ?? completedReps)
     }
     onField(setIndex, 'vision', vision)
-    if (singleSet) setSession(null)
-    onToggle(setIndex, undefined, { visionContinues: hasNext })
+    if (!updateOnly && !set.done) {
+      if (singleSet) setSession(null)
+      onToggle(setIndex, undefined, { visionContinues: true })
+    }
   }
 
   return { visionModalOpen: activeSetIdx >= 0, setVisionModalOpen, visionRule, activeSetIdx, handleVisionSetComplete }

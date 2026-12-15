@@ -23,6 +23,26 @@ const MAX_CALIBRATION_OFFSET = 25;
 // does not overshoot it), while a percentage keeps shallow reps detectable.
 const MIN_REVERSAL_DEG = 5;
 const REVERSAL_RATIO = 0.35;
+// Exercises where moving from readyAngle → fullRom is the lowering (eccentric) phase.
+const FIRST_PHASE_LOWERING_RULES = new Set(['squat', 'bench_press', 'deadlift']);
+const DEFAULT_MIN_LOWERING_SEC = 0.7;
+const SLOWING_RATIO_THRESHOLD = 1.45;
+const PAUSE_INTERVAL_MULTIPLIER = 1.8;
+const MIN_PAUSE_MS = 3500;
+
+function median(values) {
+  if (!values.length) return null;
+  const sorted = [...values].sort((a, b) => a - b);
+  const mid = Math.floor(sorted.length / 2);
+  return sorted.length % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
+}
+
+export function classifyRepQuality(rep) {
+  if (!rep) return 'perfect';
+  if ((rep.faults?.length || 0) > 0) return 'fault';
+  if (!rep.isFullRom || rep.isSlowing || rep.isFastReturn) return 'warn';
+  return 'perfect';
+}
 
 export class RepCounterFSM {
   constructor(rule, options = {}) {
@@ -34,6 +54,7 @@ export class RepCounterFSM {
     this.onSetFinished = options.onSetFinished || (() => {});
     this.onProgress = options.onProgress || (() => {});
     this.onTypeMismatch = options.onTypeMismatch || (() => {});
+    this.onPauseChange = options.onPauseChange || (() => {});
 
     this.state = FSM_STATES.IDLE;
     this.repCount = 0;
@@ -45,9 +66,20 @@ export class RepCounterFSM {
     this.eccentricStartAngle = 180;
     this.eccentricStartTime = 0;
     this.inflectionTime = 0;
+    this.inflectionEnterTime = 0;
+    this.concentricStartTime = 0;
     this.currentRepFaults = new Set();
     this.currentRepTrajectory = [];
     this.referenceProfile = options.referenceProfile || rule.referenceProfile || null;
+
+    // Live pause & fatigue tracking
+    this.lastRepCompletedAt = null;
+    this.repIntervals = [];
+    this.isMidSetPaused = false;
+    this.pauseSec = 0;
+    this.wasPausedBeforeCurrentRep = false;
+    this.loweringPhase = rule.loweringPhase || (FIRST_PHASE_LOWERING_RULES.has(rule.id) ? 'first' : 'second');
+    this.minLoweringSec = rule.tempo?.minLoweringSec ?? rule.minLoweringSec ?? DEFAULT_MIN_LOWERING_SEC;
 
     // Inactivity / auto-complete tracking
     this.isSetCompleted = false;
@@ -89,11 +121,18 @@ export class RepCounterFSM {
     this.repsHistory = [];
     this.currentMinAngle = 180;
     this.currentMaxAngle = 0;
+    this.inflectionEnterTime = 0;
+    this.concentricStartTime = 0;
     this.currentRepFaults.clear();
     this.currentRepTrajectory = [];
     this.isSetCompleted = false;
     this.calibration = null;
     this.returnedToStart = true;
+    this.lastRepCompletedAt = null;
+    this.repIntervals = [];
+    this.isMidSetPaused = false;
+    this.pauseSec = 0;
+    this.wasPausedBeforeCurrentRep = false;
   }
 
   setState(nextState) {
@@ -237,11 +276,19 @@ export class RepCounterFSM {
         if (hasStarted) {
           this.eccentricStartTime = now;
           this.inflectionTime = now;
+          this.inflectionEnterTime = 0;
+          this.concentricStartTime = 0;
           this.eccentricStartAngle = angle;
           this.currentMinAngle = angle;
           this.currentMaxAngle = angle;
           this.currentRepFaults.clear();
           this.currentRepTrajectory = [t.readyAngle];
+          if (this.isMidSetPaused) {
+            this.wasPausedBeforeCurrentRep = true;
+            this.isMidSetPaused = false;
+            this.pauseSec = 0;
+            this.onPauseChange(false, { repCount: this.repCount, pauseSec: 0 });
+          }
           this.setState(FSM_STATES.ECCENTRIC);
         }
         break;
@@ -268,7 +315,13 @@ export class RepCounterFSM {
           : (angle <= this.currentMaxAngle - reversal);
 
         if (reachedInflection || isReversing) {
-          this.setState(isReversing ? FSM_STATES.CONCENTRIC : FSM_STATES.INFLECTION);
+          if (isReversing) {
+            this.concentricStartTime = now;
+            this.setState(FSM_STATES.CONCENTRIC);
+          } else {
+            this.inflectionEnterTime = now;
+            this.setState(FSM_STATES.INFLECTION);
+          }
         }
         break;
       }
@@ -285,11 +338,29 @@ export class RepCounterFSM {
           : angle <= this.currentMaxAngle - MIN_REVERSAL_DEG;
 
         if (startedReturn) {
+          this.concentricStartTime = now;
           this.setState(FSM_STATES.CONCENTRIC);
         }
         break;
       }
 
+    }
+
+    // Mid-set pause detection: athlete rested between reps while still in frame.
+    if (this.repCount >= 1 && this.lastRepCompletedAt != null &&
+        (this.state === FSM_STATES.READY || this.state === FSM_STATES.IDLE)) {
+      const medIntervalSec = median(this.repIntervals) ?? 2.2;
+      const pauseThresholdMs = Math.max(MIN_PAUSE_MS, medIntervalSec * PAUSE_INTERVAL_MULTIPLIER * 1000);
+      const elapsedMs = now - this.lastRepCompletedAt;
+      if (elapsedMs >= pauseThresholdMs) {
+        const nextPauseSec = Math.floor(elapsedMs / 1000);
+        const enteringPause = !this.isMidSetPaused;
+        this.isMidSetPaused = true;
+        this.pauseSec = nextPauseSec;
+        if (enteringPause) {
+          this.onPauseChange(true, { repCount: this.repCount, pauseSec: nextPauseSec });
+        }
+      }
     }
 
     // Record faults AFTER state transition so that frames where the rep starts
@@ -317,6 +388,10 @@ export class RepCounterFSM {
       romPct,
       repCount: this.repCount,
       targetReps: this.targetReps,
+      isPaused: this.isMidSetPaused,
+      pauseSec: this.pauseSec,
+      lastRep: this.repsHistory[this.repsHistory.length - 1] || null,
+      repQualities: this.repsHistory.map(classifyRepQuality),
     });
   }
 
@@ -395,6 +470,29 @@ export class RepCounterFSM {
 
       const eccentricSec = Number(Math.max(0.1, (this.inflectionTime - this.eccentricStartTime) / 1000).toFixed(1));
       const concentricSec = Number(Math.max(0.1, (now - this.inflectionTime) / 1000).toFixed(1));
+      const squeezeSec = this.inflectionEnterTime > 0 && this.concentricStartTime >= this.inflectionEnterTime
+        ? Number(Math.max(0, (this.concentricStartTime - this.inflectionEnterTime) / 1000).toFixed(1))
+        : 0;
+      const loweringSec = this.loweringPhase === 'first' ? eccentricSec : concentricSec;
+      const workSec = this.loweringPhase === 'first' ? concentricSec : eccentricSec;
+      const isFastReturn = loweringSec < this.minLoweringSec;
+
+      const afterPause = this.wasPausedBeforeCurrentRep;
+      this.wasPausedBeforeCurrentRep = false;
+      if (this.lastRepCompletedAt != null && !afterPause) {
+        const intervalSec = (now - this.lastRepCompletedAt) / 1000;
+        if (intervalSec > 0.2) this.repIntervals.push(intervalSec);
+      }
+      this.lastRepCompletedAt = now;
+
+      // Fatigue / velocity-loss detection: compare working phase time against reps 2-5 baseline.
+      const baseSamples = this.repsHistory.slice(1, 5).map(r => r.workSec).filter(v => Number.isFinite(v) && v > 0);
+      const baselineWorkSec = baseSamples.length >= 2 ? median(baseSamples) : null;
+      const velocityLossPct = baselineWorkSec && workSec > baselineWorkSec
+        ? Math.min(99, Math.round((1 - baselineWorkSec / workSec) * 100))
+        : 0;
+      const isSlowing = Boolean(!afterPause && baselineWorkSec && this.repCount >= 5 &&
+        workSec >= baselineWorkSec * SLOWING_RATIO_THRESHOLD);
 
       const repData = {
         repIndex: this.repCount,
@@ -409,10 +507,18 @@ export class RepCounterFSM {
         maxAngle: this.currentMaxAngle,
         eccentricSec,
         concentricSec,
+        workSec,
+        loweringSec,
+        squeezeSec,
+        isFastReturn,
+        isSlowing,
+        velocityLossPct,
+        afterPause,
         durationSec: Number((eccentricSec + concentricSec).toFixed(1)),
         phaseDurations: {
           eccentric: Math.round(eccentricSec * 1000),
           concentric: Math.round(concentricSec * 1000),
+          squeeze: Math.round(squeezeSec * 1000),
         },
         errors: Array.from(this.currentRepFaults),
         faults: Array.from(this.currentRepFaults),
@@ -441,11 +547,15 @@ export class RepCounterFSM {
 
     const totalEccentric = this.repsHistory.reduce((a, r) => a + r.eccentricSec, 0);
     const totalConcentric = this.repsHistory.reduce((a, r) => a + r.concentricSec, 0);
+    const totalSqueeze = this.repsHistory.reduce((a, r) => a + (r.squeezeSec ?? 0), 0);
+    const totalLowering = this.repsHistory.reduce((a, r) => a + (r.loweringSec ?? r.concentricSec), 0);
     const count = Math.max(1, this.repsHistory.length);
     const totalFormScore = this.repsHistory.reduce((a, r) => a + (r.formScore ?? 90), 0);
     const perfectReps = this.repsHistory.filter(r => r.status === 'PERFECT' || r.isCleanHighRom).length;
     const validReps = this.repsHistory.filter(r => r.status === 'VALID' || r.status === 'PERFECT').length;
     const partialReps = this.repsHistory.filter(r => r.status === 'PARTIAL').length;
+    const slowingReps = this.repsHistory.filter(r => r.isSlowing).length;
+    const fastReturnReps = this.repsHistory.filter(r => r.isFastReturn).length;
 
     const refScored = this.repsHistory.filter(r => typeof r.referenceSimilarity === 'number');
     const averageReferenceSimilarity = refScored.length
@@ -457,6 +567,8 @@ export class RepCounterFSM {
       validReps,
       perfectReps,
       partialReps,
+      slowingReps,
+      fastReturnReps,
       targetReps: this.targetReps,
       reps: this.repsHistory,
       averageRomPct: Math.round(this.repsHistory.reduce((a, r) => a + r.romPct, 0) / count),
@@ -465,6 +577,8 @@ export class RepCounterFSM {
       tempo: {
         avgEccentricSec: Number((totalEccentric / count).toFixed(1)),
         avgConcentricSec: Number((totalConcentric / count).toFixed(1)),
+        avgSqueezeSec: Number((totalSqueeze / count).toFixed(1)),
+        avgLoweringSec: Number((totalLowering / count).toFixed(1)),
       },
     };
 

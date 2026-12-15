@@ -48,6 +48,8 @@ import {
   DailyNoteCard,
   SleepTodayCard,
   TodaySolarSection,
+  StreakMilestoneBadge3D,
+  getStreakMilestoneState,
   detectTodayEvents,
 } from '@domains/today/index.js'
 import TodayDedicatedCoachCard from '@domains/today/features/coach/TodayDedicatedCoachCard.jsx'
@@ -193,10 +195,14 @@ export default function TodayView() {
     today: new Date(currentDateIso + 'T12:00:00'),
     plannedPerWeek: currentWeekTarget,
   }), [S, currentDateIso, currentWeekTarget])
+  const streakMilestone = useMemo(
+    () => getStreakMilestoneState(sessionStreak),
+    [sessionStreak]
+  )
   const streakCount = isFa ? toPersianDigits(sessionStreak) : sessionStreak
   const streakLabel = isFa
-    ? `${streakCount} جلسه پیوسته، مشاهده آمار تمرین`
-    : `${streakCount} ${sessionStreak === 1 ? 'session' : 'sessions'} in a row, view workout stats`
+    ? `${streakCount} جلسه پیوسته، مشاهده نشان‌ها و جزئیات پیوستگی`
+    : `${streakCount} ${sessionStreak === 1 ? 'session' : 'sessions'} in a row, view streak milestones`
   const weekComplete = currentWeekTarget > 0 && doneThisWeek >= currentWeekTarget
   const bwPoints = (S?.bodyweight || []).slice(-30).map(b => ({ t: b.t || new Date(b.d).getTime(), y: b.w, d: b.d }))
 
@@ -276,29 +282,32 @@ export default function TodayView() {
           <h1 className="m-0 min-w-0 truncate text-[22px] font-extrabold leading-tight tracking-tight text-[var(--label)] min-[420px]:text-[26px]">
               {user ? t('Hi {0}', cleanName || user.name) : 'بیو پاد'}
           </h1>
-          <button
-            type="button"
-            className="group inline-flex min-h-11 shrink-0 cursor-pointer items-center rounded-xl focus-visible:outline-2 focus-visible:outline-blue-500"
-            onClick={() => nav('/stats')}
-            aria-label={streakLabel}
-            title={streakLabel}
-          >
-            <span dir="ltr" className={`inline-flex h-7 min-w-10 items-center justify-center gap-1 rounded-full px-2 text-xs font-bold leading-none tabular-nums transition-colors motion-reduce:transition-none ${sessionStreak
-              ? 'bg-amber-500/12 text-amber-800 group-hover:bg-amber-500/20 dark:text-amber-200'
-              : 'bg-[var(--surface-2)] text-[var(--label-2)] group-hover:bg-[var(--surface-3)]'}`}>
-              <Icon name="flame" size={14} />
-              {streakCount}
-            </span>
-          </button>
         </div>
         <div className="flex shrink-0 items-center gap-1 sm:gap-2">
+          <button
+            type="button"
+            className="iconbtn cursor-pointer gap-1 px-2 focus-visible:outline-2 focus-visible:outline-blue-500"
+            style={{ width: 'auto', minWidth: 52 }}
+            onClick={() => nav('/streak')}
+            aria-label={streakLabel}
+            title={streakLabel}
+            dir="ltr"
+          >
+            <StreakMilestoneBadge3D
+              tier={streakMilestone.currentTier}
+              unlocked={sessionStreak > 0}
+              size={28}
+              compact
+            />
+            <span className="flex h-full items-center justify-center text-base font-extrabold leading-none tabular-nums pt-1">{streakCount}</span>
+          </button>
           <button
             className="iconbtn relative flex-none"
             onClick={() => nav('/notifications')}
             aria-label={t('Notifications')}
             title={t('Notifications')}
           >
-            <Icon name="bell" />
+            <Icon name="bell" size={20} />
             {hasNotifications && <span className="tab-dot" aria-hidden="true" />}
           </button>
           <button
@@ -307,7 +316,7 @@ export default function TodayView() {
             aria-label={trouble ? t('Settings') + ', ' + t('Connection problem') : t('Settings')}
             title={t('Settings')}
           >
-            <Icon name="gear" />
+            <Icon name="gear" size={20} />
             {trouble && <span className="tab-dot" aria-hidden="true" />}
           </button>
         </div>

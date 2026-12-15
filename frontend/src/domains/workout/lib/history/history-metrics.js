@@ -21,6 +21,34 @@ const workRowsForMode = (entry = {}, mode = 'reps') => {
     .filter(set => phaseForSet(set) === 'work' && modeForSet(set, target) === expectedMode)
 }
 
+export function summarizeWorkoutHeatmap(workouts, metric = 'time') {
+  const days = new Map()
+  for (const workout of workouts || []) {
+    const key = workoutDay(workout)
+    if (!key) continue
+    const day = days.get(key) || { n: 0, vol: 0, min: 0 }
+    // Older logs can have a cached volume without set entries.
+    const volume = Number(Array.isArray(workout.entries) ? workoutVolume(workout) : workout.vol)
+    day.n++
+    day.vol += Number.isFinite(volume) ? Math.max(0, volume) : 0
+    day.min += Math.max(0, Math.round(workoutDuration(workout) / 60000))
+    days.set(key, day)
+  }
+  const metricKey = metric === 'vol' ? 'vol' : 'min'
+  const values = [...days.values()].map(day => day[metricKey]).filter(value => value > 0).sort((a, b) => a - b)
+  const quantile = fraction => values[Math.min(values.length - 1, Math.floor(fraction * values.length))] || 0
+  const [low, middle, high] = [quantile(0.25), quantile(0.5), quantile(0.75)]
+  const level = day => {
+    if (!day) return 0
+    const value = day[metricKey]
+    if (!value) return 1
+    if (value >= high) return 4
+    if (value >= middle) return 3
+    return value >= low ? 2 : 1
+  }
+  return { days, level }
+}
+
 export function workoutVolume(w) {
   let v = 0
   // Count each completed limb at its own load, including drops. A rest-pause side's r already

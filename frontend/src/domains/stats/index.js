@@ -17,6 +17,7 @@ export { default as NutritionStatsCard } from './features/nutrition/NutritionSta
 
 // Dialogs & Modals
 export {
+  ActivityDayModal,
   ActivityStatsDetailModal,
   ProgressPhotosInfoDialog,
   ProgressPhotosShareDialog,

@@ -10,6 +10,10 @@ import {
   matchMovementPattern,
   MovementPatternValidator,
   scoreRepAgainstReference,
+  isPlausibleHumanPose,
+  evaluateSymmetry,
+  detectRaisedSingleHand,
+  getDistanceFramingHint,
 } from './biomechanics.js';
 
 /**
@@ -559,5 +563,220 @@ describe('dynamic 6,500+ exercise vision catalog', () => {
     expect(TIMED_RULES.plank.metric).toBe('isometricHold');
   });
 });
+
+describe('human pose plausibility', () => {
+  function blankPose() {
+    return Array.from({ length: 33 }, () => ({ x: 0.5, y: 0.5, z: 0, visibility: 0.05 }));
+  }
+
+  it('accepts a standing front-facing human', () => {
+    const lm = blankPose();
+    lm[0] = { x: 0.5, y: 0.14, visibility: 0.92 };
+    lm[11] = { x: 0.42, y: 0.28, visibility: 0.94 };
+    lm[12] = { x: 0.58, y: 0.28, visibility: 0.93 };
+    lm[13] = { x: 0.36, y: 0.44, visibility: 0.88 };
+    lm[14] = { x: 0.64, y: 0.44, visibility: 0.87 };
+    lm[23] = { x: 0.44, y: 0.56, visibility: 0.90 };
+    lm[24] = { x: 0.56, y: 0.56, visibility: 0.89 };
+    expect(isPlausibleHumanPose(lm)).toBe(true);
+  });
+
+  it('accepts a horizontal plank human (rotation-invariant)', () => {
+    const lm = blankPose();
+    lm[0] = { x: 0.18, y: 0.52, visibility: 0.88 };
+    lm[11] = { x: 0.30, y: 0.54, visibility: 0.90 };
+    lm[13] = { x: 0.30, y: 0.70, visibility: 0.86 };
+    lm[15] = { x: 0.30, y: 0.84, visibility: 0.82 };
+    lm[23] = { x: 0.58, y: 0.56, visibility: 0.85 };
+    lm[25] = { x: 0.78, y: 0.58, visibility: 0.80 };
+    expect(isPlausibleHumanPose(lm)).toBe(true);
+  });
+
+  it('accepts a close-up upper-body human (e.g. seated bicep curl)', () => {
+    const lm = blankPose();
+    lm[0] = { x: 0.50, y: 0.16, visibility: 0.92 };
+    lm[2] = { x: 0.48, y: 0.14, visibility: 0.88 };
+    lm[11] = { x: 0.36, y: 0.36, visibility: 0.91 };
+    lm[12] = { x: 0.64, y: 0.36, visibility: 0.90 };
+    lm[13] = { x: 0.32, y: 0.64, visibility: 0.85 };
+    lm[14] = { x: 0.68, y: 0.64, visibility: 0.84 };
+    expect(isPlausibleHumanPose(lm)).toBe(true);
+  });
+
+  it('rejects low-visibility object hallucinations and tiny/scrambled skeletons', () => {
+    // Low-confidence ghost on a bottle/plant
+    const weak = blankPose();
+    weak[0] = { x: 0.5, y: 0.2, visibility: 0.45 };
+    weak[11] = { x: 0.45, y: 0.3, visibility: 0.48 };
+    weak[12] = { x: 0.55, y: 0.3, visibility: 0.47 };
+    weak[23] = { x: 0.46, y: 0.55, visibility: 0.49 };
+    weak[24] = { x: 0.54, y: 0.55, visibility: 0.46 };
+    expect(isPlausibleHumanPose(weak)).toBe(false);
+
+    // Tiny collapsed skeleton on a small object
+    const tiny = blankPose();
+    tiny[0] = { x: 0.50, y: 0.48, visibility: 0.9 };
+    tiny[11] = { x: 0.49, y: 0.50, visibility: 0.9 };
+    tiny[12] = { x: 0.51, y: 0.50, visibility: 0.9 };
+    tiny[23] = { x: 0.49, y: 0.54, visibility: 0.9 };
+    tiny[24] = { x: 0.51, y: 0.54, visibility: 0.9 };
+    expect(isPlausibleHumanPose(tiny)).toBe(false);
+
+    // Scrambled anatomy (head placed below hips)
+    const scrambled = blankPose();
+    scrambled[0] = { x: 0.50, y: 0.80, visibility: 0.9 };
+    scrambled[11] = { x: 0.42, y: 0.28, visibility: 0.9 };
+    scrambled[12] = { x: 0.58, y: 0.28, visibility: 0.9 };
+    scrambled[23] = { x: 0.44, y: 0.56, visibility: 0.9 };
+    scrambled[24] = { x: 0.56, y: 0.56, visibility: 0.9 };
+    expect(isPlausibleHumanPose(scrambled)).toBe(false);
+  });
+});
+
+describe('live bilateral symmetry and hands-free finish gesture', () => {
+  it('flags meaningful left/right imbalance during active bilateral reps and stays calm at rest', () => {
+    const balanced = evaluateSymmetry(74, 70, DEFAULT_RULES.lateral_raise);
+    expect(balanced.status).toBe('balanced');
+    expect(balanced.hint).toBeNull();
+
+    const leftLow = evaluateSymmetry(42, 78, DEFAULT_RULES.lateral_raise);
+    expect(leftLow.status).toBe('left_low');
+    expect(leftLow.hint).toContain('سمت چپ');
+
+    const rightLow = evaluateSymmetry(80, 46, DEFAULT_RULES.lateral_raise);
+    expect(rightLow.status).toBe('right_low');
+    expect(rightLow.hint).toContain('سمت راست');
+
+    // Near start/rest angle should not nag
+    const atRest = evaluateSymmetry(12, 27, DEFAULT_RULES.lateral_raise);
+    expect(atRest.status).toBe('balanced');
+  });
+
+  it('detects one hand raised high overhead while rejecting bilateral overhead lifts', () => {
+    const base = () => {
+      const lm = Array.from({ length: 33 }, () => ({ x: 0.5, y: 0.5, visibility: 0.1 }));
+      lm[0] = { x: 0.5, y: 0.24, visibility: 0.95 };
+      lm[11] = { x: 0.42, y: 0.36, visibility: 0.95 };
+      lm[12] = { x: 0.58, y: 0.36, visibility: 0.95 };
+      lm[23] = { x: 0.44, y: 0.64, visibility: 0.92 };
+      lm[24] = { x: 0.56, y: 0.64, visibility: 0.92 };
+      return lm;
+    };
+
+    // Right hand high above head, left hand down at waist → valid hands-free trigger
+    const oneUp = base();
+    oneUp[15] = { x: 0.40, y: 0.56, visibility: 0.92 };
+    oneUp[16] = { x: 0.60, y: 0.12, visibility: 0.92 };
+    expect(detectRaisedSingleHand(oneUp)?.side).toBe('R');
+
+    // Both hands high overhead (shoulder press / pullup) → rejected
+    const bothUp = base();
+    bothUp[15] = { x: 0.40, y: 0.12, visibility: 0.92 };
+    bothUp[16] = { x: 0.60, y: 0.12, visibility: 0.92 };
+    expect(detectRaisedSingleHand(bothUp)).toBeNull();
+
+    // Shoulder-level lateral raise → rejected
+    const shoulderLevel = base();
+    shoulderLevel[15] = { x: 0.22, y: 0.36, visibility: 0.92 };
+    shoulderLevel[16] = { x: 0.78, y: 0.36, visibility: 0.92 };
+    expect(detectRaisedSingleHand(shoulderLevel)).toBeNull();
+  });
+
+  it('gives height-calibrated distance framing hints when standing too close or too far', () => {
+    const makeTorso = torsoLen => {
+      const lm = Array.from({ length: 33 }, () => ({ x: 0.5, y: 0.5, visibility: 0.1 }));
+      lm[11] = { x: 0.42, y: 0.2, visibility: 0.95 };
+      lm[12] = { x: 0.58, y: 0.2, visibility: 0.95 };
+      lm[23] = { x: 0.44, y: 0.2 + torsoLen, visibility: 0.95 };
+      lm[24] = { x: 0.56, y: 0.2 + torsoLen, visibility: 0.95 };
+      return lm;
+    };
+
+    expect(getDistanceFramingHint(makeTorso(0.32), { heightScale: 1 })).toBeNull();
+    expect(getDistanceFramingHint(makeTorso(0.68), { heightScale: 1.12 })).toContain('عقب‌تر');
+    expect(getDistanceFramingHint(makeTorso(0.11), { heightScale: 1 })).toContain('نزدیک‌تر');
+  });
+});
+
+describe('live tempo, velocity loss, and mid-set pause tracking', () => {
+  const buildPressRep = ({ workSteps = 8, squeezeSteps = 4, returnSteps = 10, start = 75, peak = 168 } = {}) => {
+    const up = Array.from({ length: workSteps }, (_, i) => Math.round(start + ((peak - start) * (i + 1)) / workSteps));
+    const hold = Array.from({ length: squeezeSteps }, () => peak);
+    const down = Array.from({ length: returnSteps }, (_, i) => Math.round(peak - ((peak - start) * (i + 1)) / returnSteps));
+    return [start, ...up, ...hold, ...down, start];
+  };
+
+  it('measures squeeze duration, flags fast lowering, and detects fatigue slowing from rep 5', () => {
+    const reps = [];
+    const progressEvents = [];
+    const fsm = new RepCounterFSM(DEFAULT_RULES.shoulder_press, {
+      targetReps: 0,
+      onRepComplete: rep => reps.push(rep),
+      onProgress: p => progressEvents.push(p),
+    });
+
+    let now = 1000;
+    const feed = angles => {
+      for (const a of angles) {
+        fsm.update(a, [], now);
+        now += 100;
+      }
+    };
+
+    // Reps 1-4: clean controlled baseline (~0.8s up, ~0.4s squeeze, ~1.2s down)
+    for (let i = 0; i < 4; i++) {
+      feed(buildPressRep({ workSteps: 8, squeezeSteps: 4, returnSteps: 12 }));
+    }
+    // Rep 5: fast uncontrolled drop (returnSteps=3 -> ~0.3s lowering)
+    feed(buildPressRep({ workSteps: 8, squeezeSteps: 2, returnSteps: 3 }));
+    // Rep 6: fatigued slow press (workSteps=16 -> ~2x baseline)
+    feed(buildPressRep({ workSteps: 16, squeezeSteps: 2, returnSteps: 12 }));
+
+    expect(reps).toHaveLength(6);
+    expect(reps[0].squeezeSec).toBeGreaterThanOrEqual(0.3);
+    expect(reps[0].isFastReturn).toBe(false);
+    expect(reps[4].isFastReturn).toBe(true);
+    expect(reps[5].isSlowing).toBe(true);
+    expect(reps[5].velocityLossPct).toBeGreaterThanOrEqual(30);
+
+    const latest = progressEvents[progressEvents.length - 1];
+    expect(latest.repQualities).toHaveLength(6);
+    expect(latest.repQualities[0]).toBe('perfect');
+    expect(latest.repQualities[4]).toBe('warn');
+    expect(latest.repQualities[5]).toBe('warn');
+  });
+
+  it('detects mid-set pause and does not mark the post-pause rep as slowing', () => {
+    const reps = [];
+    const pauseEvents = [];
+    const fsm = new RepCounterFSM(DEFAULT_RULES.shoulder_press, {
+      targetReps: 0,
+      onRepComplete: rep => reps.push(rep),
+      onPauseChange: (paused, info) => pauseEvents.push({ paused, ...info }),
+    });
+
+    let now = 1000;
+    const feed = (angles, stepMs = 100) => {
+      for (const a of angles) {
+        fsm.update(a, [], now);
+        now += stepMs;
+      }
+    };
+
+    for (let i = 0; i < 4; i++) {
+      feed(buildPressRep({ workSteps: 8, squeezeSteps: 2, returnSteps: 10 }));
+    }
+    // Rest 5 seconds at ready position (75°) while staying in frame
+    feed(Array(25).fill(75), 200);
+    expect(pauseEvents.some(e => e.paused === true && e.repCount === 4)).toBe(true);
+
+    // Resume with a slower rep after pause -> should clear pause and NOT flag slowing
+    feed(buildPressRep({ workSteps: 16, squeezeSteps: 2, returnSteps: 10 }));
+    expect(pauseEvents.some(e => e.paused === false)).toBe(true);
+    expect(reps[4].afterPause).toBe(true);
+    expect(reps[4].isSlowing).toBe(false);
+  });
+});
+
 
 

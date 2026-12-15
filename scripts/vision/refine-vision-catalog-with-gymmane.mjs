@@ -116,7 +116,7 @@ function inferFamilyFromText(name, bodyPart, target) {
   if (/\b(?:shoulder press|overhead press|military press|arnold press|pike press|handstand push)\b/.test(n)) {
     return { family: 'Shoulder Press' };
   }
-  if (/\b(?:triceps? (?:extension|pushdown|kickback)|skull ?crusher|overhead extension|french press|triceps dip|close[- ]grip)\b/.test(n) || tg === 'triceps') {
+  if (/\b(?:triceps? (?:extension|pushdown|kickback)|skull ?crusher|overhead extension|french press|triceps dip)\b/.test(n) || tg === 'triceps') {
     return { family: 'Triceps Extension' };
   }
   if (/\b(?:biceps? curl|hammer curl|preacher curl|concentration curl|cable curl|barbell curl|dumbbell curl|ez[- ]bar curl)\b/.test(n) || tg === 'biceps') {

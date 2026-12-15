@@ -116,10 +116,13 @@ const clamp = (n, lo, hi) => Math.max(lo, Math.min(hi, n))
 function normalizeChart(chart) {
   if (!chart) return null
   if (chart.type === 'heatmap') {
-    const cols = clamp(Number(chart.cols) || 16, 4, 26)
+    const calendar = chart.calendar === true
+    const cols = clamp(Math.round(Number(chart.cols)) || 16, 4, calendar ? 52 : 26)
     const rows = clamp(Number(chart.rows) || 7, 1, 7)
     const cells = Array.isArray(chart.cells)
-      ? chart.cells.slice(0, cols * rows).map(v => clamp(Math.round(Number(v) || 0), 0, 4))
+      ? chart.cells.slice(0, cols * rows).map(v => (
+        calendar && v === null ? null : clamp(Math.round(Number(v) || 0), 0, calendar ? 5 : 4)
+      ))
       : []
     const summary = Array.isArray(chart.summary)
       ? chart.summary.slice(0, 3).map(item => ({
@@ -127,11 +130,16 @@ function normalizeChart(chart) {
         value: String(item?.value || ''),
       }))
       : []
+    const monthLabels = calendar && Array.isArray(chart.monthLabels)
+      ? chart.monthLabels.filter(item => Number.isInteger(item?.week) && item.week >= 0 && item.week < cols && item.label)
+      : []
     return {
       type: 'heatmap',
+      calendar,
       cols,
       rows,
       cells,
+      monthLabels,
       summary,
       caption: chart.caption || '',
     }
@@ -226,6 +234,10 @@ export function normalizeShareCard(input = {}) {
       tone: TONE_KEYS.includes(m.tone) ? m.tone : 'accent',
     }))
   const chart = normalizeChart(input.chart)
+  const awards = (Array.isArray(input.awards) ? input.awards : [])
+    .filter(award => award?.name && award?.imageUrl)
+    .slice(0, 3)
+    .map(award => ({ name: String(award.name), imageUrl: String(award.imageUrl) }))
   const achievement = normalizeAchievement(input.achievement)
   const hashtags = (Array.isArray(input.hashtags) ? input.hashtags : ['#بیوپاد', '#BioPad'])
     .map(h => String(h).trim())
@@ -234,6 +246,7 @@ export function normalizeShareCard(input = {}) {
   const show = {
     achievement: Boolean(achievement),
     chart: Boolean(chart),
+    awards: awards.length > 0,
     metrics: metrics.length > 0,
     quote: Boolean(input.quote),
     note: Boolean(input.note),
@@ -256,9 +269,11 @@ export function normalizeShareCard(input = {}) {
       unit: input.hero?.unit || '',
       caption: input.hero?.caption || '',
       trend: ['up', 'down', 'flat'].includes(input.hero?.trend) ? input.hero.trend : 'flat',
+      imageUrl: input.hero?.imageUrl || null,
     },
     metrics,
     chart,
+    awards,
     achievement,
     quote: input.quote || '',
     basis: input.basis || '',

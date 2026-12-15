@@ -313,6 +313,70 @@ describe('Modals drag axis lock and dismiss', () => {
     expect(sheetEl.style.transform).toBe('')
     expect(mocks.state.sheets).toHaveLength(1)
   })
+
+  it('keeps a vertically scrollable sheet fixed and blocks swipe-to-dismiss', async () => {
+    vi.useFakeTimers()
+    await setSheets([sheet('scrollable')])
+    const sheetEl = container.querySelector('.sheet')
+    sheetEl.scrollTop = 0
+    Object.defineProperty(sheetEl, 'clientHeight', { configurable: true, value: 400 })
+    Object.defineProperty(sheetEl, 'scrollHeight', { configurable: true, value: 900 })
+
+    await act(async () => {
+      mouse(sheetEl, 'mousedown', 10)
+      mouse(sheetEl, 'mousemove', 220)
+      window.dispatchEvent(new dom.Event('mouseup'))
+      vi.advanceTimersByTime(250)
+    })
+    expect(sheetEl.style.transform).toBe('')
+    expect(mocks.state.sheets).toHaveLength(1)
+    vi.useRealTimers()
+  })
+
+  it('keeps a sheet with an inner scrollable container fixed on drag from body or header', async () => {
+    vi.useFakeTimers()
+    await setSheets([sheet('onboarding', {
+      render: () => React.createElement(
+        'div',
+        null,
+        React.createElement('header', { className: 'hdr' }, 'Header'),
+        React.createElement('main', { className: 'body', style: { overflowY: 'auto' } }, React.createElement('div', { className: 'item' }, 'Machine')),
+      ),
+    })])
+    const sheetEl = container.querySelector('.sheet')
+    const header = container.querySelector('.hdr')
+    const body = container.querySelector('.body')
+    const item = container.querySelector('.item')
+    sheetEl.scrollTop = 0
+    Object.defineProperty(body, 'clientHeight', { configurable: true, value: 360 })
+    Object.defineProperty(body, 'scrollHeight', { configurable: true, value: 820 })
+
+    for (const startTarget of [item, header]) {
+      await act(async () => {
+        mouse(startTarget, 'mousedown', 10)
+        mouse(sheetEl, 'mousemove', 240)
+        window.dispatchEvent(new dom.Event('mouseup'))
+        vi.advanceTimersByTime(250)
+      })
+      expect(sheetEl.style.transform).toBe('')
+      expect(mocks.state.sheets).toHaveLength(1)
+    }
+    vi.useRealTimers()
+  })
+
+  it('never moves or drags a locked sheet', async () => {
+    await setSheets([sheet('mandatory', { locked: true })])
+    const sheetEl = container.querySelector('.sheet')
+    sheetEl.scrollTop = 0
+
+    await act(async () => {
+      mouse(sheetEl, 'mousedown', 10)
+      mouse(sheetEl, 'mousemove', 180)
+    })
+    expect(sheetEl.style.transform).toBe('')
+    await act(async () => { window.dispatchEvent(new dom.Event('mouseup')) })
+    expect(mocks.state.sheets).toHaveLength(1)
+  })
 })
 
 describe('Modals scroll restore on close', () => {

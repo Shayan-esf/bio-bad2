@@ -27,9 +27,12 @@ export default function AddonMarketCard({
   return (
     <article
       dir={isFa ? 'rtl' : 'ltr'}
-      className="group relative isolate rounded-3xl bg-[var(--surface-card)] p-4 text-start shadow-sm transition-shadow hover:shadow-md"
+      className="card !m-0 !border-0 !p-4 group relative isolate text-start transition-opacity active:opacity-95"
       style={{
-        backgroundImage: `radial-gradient(ellipse at top ${isFa ? 'right' : 'left'}, color-mix(in srgb, ${primaryColor} 13%, transparent), transparent 66%)`,
+        '--card-glow-1': `color-mix(in srgb, ${primaryColor} 20%, transparent)`,
+        '--card-glow-2': `color-mix(in srgb, ${primaryColor} 6%, transparent)`,
+        '--card-glow-1-dark': `color-mix(in srgb, ${primaryColor} 16%, transparent)`,
+        '--card-glow-2-dark': `color-mix(in srgb, ${primaryColor} 5%, transparent)`,
       }}
     >
       <button
@@ -39,65 +42,65 @@ export default function AddonMarketCard({
         className="absolute inset-0 z-10 cursor-pointer rounded-3xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600"
       />
 
-      <div className="flex items-start gap-3">
+      <div className="flex items-start gap-3.5">
         <div
           aria-hidden="true"
-          className="grid size-11 shrink-0 place-items-center rounded-2xl text-white shadow-sm"
+          className="grid size-11 shrink-0 place-items-center rounded-2xl text-white shadow-xs"
           style={{ background: `linear-gradient(135deg, ${primaryColor}, ${secondaryColor})` }}
         >
-          <Icon name={addon.icon || 'sparkles'} size={21} />
+          <Icon name={addon.icon || 'sparkles'} size={20} />
         </div>
 
         <div className="min-w-0 flex-1">
-          <h3 className="m-0 break-words text-sm font-extrabold leading-6 text-[var(--label)] sm:text-base">
+          <h3 className="m-0 break-words text-[14px] font-extrabold leading-snug text-[var(--label)] sm:text-[15px]">
             {name}
           </h3>
-          <p className="m-0 mt-0.5 line-clamp-2 text-xs leading-5 text-[var(--label-2)] sm:text-sm">
+          <p className="m-0 mt-1 line-clamp-2 text-xs leading-relaxed text-[var(--label-2)]">
             {addon.tagline}
           </p>
         </div>
       </div>
 
-      <div className="mt-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
-        <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-xs">
+      <div className="mt-3.5 pt-3 border-t border-black/[0.05] dark:border-white/[0.08] flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+        <div className="flex min-w-0 flex-wrap items-center gap-2 text-[11px]">
           {isActive ? (
-            <span className="rounded-full bg-emerald-500/12 px-2 py-1 font-bold text-emerald-700 dark:text-emerald-300">
+            <span className="rounded-lg bg-emerald-500/12 px-2.5 py-1 font-bold text-emerald-700 dark:text-emerald-300">
               {isFa ? 'فعال' : 'Active'}
             </span>
           ) : isDisabled ? (
-            <span className="rounded-full bg-[var(--surface-3)] px-2 py-1 font-bold text-[var(--label-2)]">
+            <span className="rounded-lg bg-[var(--surface-2)] px-2.5 py-1 font-bold text-[var(--label-2)]">
               {isFa ? 'غیرفعال' : 'Off'}
             </span>
           ) : (
-            <span className="rounded-full px-2 py-1 font-bold" style={{ background: accessMeta.bg, color: accessMeta.color }}>
+            <span className="rounded-lg px-2.5 py-1 font-bold" style={{ background: accessMeta.bg, color: accessMeta.color }}>
               {isFa ? accessMeta.label : accessMeta.labelEn}
             </span>
           )}
           {addon.needs !== 'phone' && (
-            <span className="inline-flex items-center gap-1 text-[var(--label-2)]">
-              <Icon name="sensors" size={13} />
+            <span className="inline-flex items-center gap-1 text-[var(--label-3)] font-medium">
+              <Icon name="sensors" size={12} />
               {isFa ? 'نیاز به مچ‌بند' : 'Band required'}
             </span>
           )}
         </div>
 
         {isActive || isDisabled ? (
-          <span aria-hidden="true" className="inline-flex min-h-11 items-center gap-1 text-xs font-bold text-[var(--label-2)]">
+          <span aria-hidden="true" className="inline-flex h-9 items-center gap-1 text-xs font-bold text-[var(--label-2)]">
             {detailsLabel}
-            <Icon name={isFa ? 'chevronLeft' : 'chevronRight'} size={14} />
+            <Icon name={isFa ? 'chevronLeft' : 'chevronRight'} size={13} />
           </span>
         ) : (
           <button
             type="button"
             aria-label={`${actionLabel} ${name}`}
             onClick={onQuickActivate}
-            className={`relative z-20 inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-xl px-3 text-xs font-bold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600 ${
+            className={`relative z-20 inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-xl px-3.5 text-xs font-bold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600 ${
               hasAccess
-                ? 'bg-sky-700 text-white hover:bg-sky-800'
-                : 'bg-[var(--surface-2)] text-[var(--label)] hover:bg-[var(--surface-3)]'
+                ? 'bg-sky-500/12 text-sky-700 hover:bg-sky-500/18 dark:text-sky-300'
+                : 'bg-[var(--surface-2)] text-[var(--label-2)] hover:bg-[var(--surface-3)]'
             }`}
           >
-            <Icon name={hasAccess ? 'plus' : 'lock'} size={14} />
+            <Icon name={hasAccess ? 'plus' : 'lock'} size={13} />
             {actionLabel}
           </button>
         )}

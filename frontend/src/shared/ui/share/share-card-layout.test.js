@@ -99,6 +99,27 @@ describe('the share card layout', () => {
     insideFrame(layout)
   })
 
+  it('keeps the consistency calendar when a dense square share card runs out of room for medals', () => {
+    const card = {
+      ...dense,
+      chart: { type: 'heatmap', calendar: true, cols: 52, rows: 7, cells: [...Array(362).fill(0), 5, null] },
+      awards: [{ name: 'First Workout', imageUrl: '/social-profile/badges/firstWorkout.webp' }],
+      note: dense.note.repeat(10),
+    }
+
+    const story = computeShareLayout({ ...card, note: '', photo: null }, 'story')
+    const square = computeShareLayout(card, 'square')
+
+    expect(story.card.chart.cells.slice(-2)).toEqual([5, null])
+    expect(story.blocks.map(b => b.type)).toContain('awards')
+    expect(square.dropped).toContain('awards')
+    expect(square.blocks.map(b => b.type)).toContain('chart')
+    for (const layout of [story, square]) {
+      insideFrame(layout)
+      noOverlap(layout)
+    }
+  })
+
   it('produces the same geometry for preview and export, and follows the theme', () => {
     const measure = (s, px) => String(s).length * px * 0.5
     const a = computeShareLayout({ ...dense, themeId: 'ember' }, 'story', measure)

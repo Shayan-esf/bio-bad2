@@ -220,6 +220,7 @@ export default function OnboardingQuestionnaireView({ onComplete, onSkip, isShee
   return (
     <div
       dir="rtl"
+      data-nodrag={isSheet ? '' : undefined}
       className={`onboarding-questionnaire w-full flex flex-col justify-between ${
         isSheet
           ? 'min-h-0 h-full max-h-[88vh] px-4 pt-2 pb-6'

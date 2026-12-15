@@ -1,5 +1,6 @@
 import React from 'react'
 import Icon from '@shared/ui/Icon.jsx'
+import CardHeader from '@shared/ui/CardHeader.jsx'
 import UserExclusiveBadge from '@shared/ui/UserExclusiveBadge.jsx'
 import { CharacterAvatar } from '@domains/companion/index.js'
 import CoachWhistle3dSvg from '@shared/ui/CoachWhistle3dSvg.jsx'
@@ -107,80 +108,77 @@ export function SettingsAccountCard({
   )
 }
 
+const PROMO_CARD_CLS =
+  'card !border-0 !p-4 !mb-4 w-full text-start transition-opacity active:opacity-95 cursor-pointer select-none flex flex-col justify-between group focus-visible:outline-2 focus-visible:outline-offset-2'
+
+const PROMO_FOOTER_CLS =
+  'mt-3.5 pt-3 border-t border-black/[0.05] dark:border-white/[0.08] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5'
+
+const PROMO_CHIP_CLS =
+  'inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[var(--surface-2)]/85 text-[var(--label-2)] text-[11px] font-medium shrink-0'
+
+const PROMO_BTN_BASE_CLS =
+  'flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 h-10 px-4 rounded-xl font-bold text-[12.5px] transition-all active:scale-[0.98] cursor-pointer group/btn focus-visible:outline-2 focus-visible:outline-offset-2'
+
 export function SettingsAddonsCard({ S, open, lang }) {
   return (
-    <div className="mb-4">
-      <div
-        role="button"
-        tabIndex={0}
-        onClick={e => {
+    <div
+      role="button"
+      tabIndex={0}
+      data-tone="blue"
+      onClick={e => {
+        e.preventDefault()
+        open('marketplace')
+      }}
+      onKeyDown={e => {
+        if (e.key === 'Enter' || e.key === ' ') {
           e.preventDefault()
           open('marketplace')
-        }}
-        onKeyDown={e => {
-          if (e.key === 'Enter' || e.key === ' ') {
-            e.preventDefault()
-            open('marketplace')
-          }
-        }}
-        className="w-full text-start p-4 sm:p-4.5 rounded-3xl relative overflow-hidden transition-all hover:scale-[1.01] active:scale-[0.99] border border-black/5 dark:border-white/10 shadow-sm cursor-pointer select-none min-h-[104px] sm:min-h-[114px] flex flex-col justify-between bg-gradient-to-br from-sky-500/20 via-sky-100/60 to-indigo-500/20 dark:from-sky-500/10 dark:via-blue-500/5 dark:to-indigo-500/15"
-      >
-        <div className="flex items-center justify-between gap-3">
-          <div className="flex items-center gap-3.5 min-w-0">
-            <AddonCube3dSvg size={48} />
-            <div className="min-w-0">
-              <div className="flex items-center gap-2 flex-wrap">
-                <span className="text-[16px] font-extrabold text-[var(--label)] truncate">
-                  {lang === 'fa' ? 'افزودنی‌های ویژه‌ی بیوپاد' : 'BioPad Special Add-ons'}
-                </span>
-                <span className="text-[10px] font-black px-2.5 py-0.5 rounded-full bg-[#0284C7]/15 text-[#0284C7] dark:text-sky-300 shrink-0 border border-[#0284C7]/20 dark:border-sky-400/25">
-                  {lang === 'fa' ? `${toPersianDigits(activeAddonsCount(S))} فعال` : `${activeAddonsCount(S)} active`}
-                </span>
-              </div>
-              <div className="text-[11.5px] text-[var(--label-2)] truncate mt-0.5 font-medium">
-                {lang === 'fa'
-                  ? 'شخصی‌سازی ماژول‌های هوشمند، پایشگرها و رژیم'
-                  : 'Smart modules, health sensors & nutrition'}
-              </div>
-            </div>
-          </div>
+        }
+      }}
+      className={PROMO_CARD_CLS}
+    >
+      <CardHeader
+        title={lang === 'fa' ? 'افزودنی‌های ویژه‌ی بیوپاد' : 'BioPad Special Add-ons'}
+        subtitle={lang === 'fa' ? 'ماژول‌های هوشمند، پایشگرها و رژیم' : 'Smart modules & health trackers'}
+        showSubtitle
+        tone="blue"
+        showOpen={false}
+        className="!mb-0"
+        iconNode={<AddonCube3dSvg size={32} />}
+      />
+
+      <div className={PROMO_FOOTER_CLS}>
+        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
+          <span className="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-sky-500/10 text-sky-700 dark:text-sky-300 shrink-0">
+            {lang === 'fa' ? `${toPersianDigits(activeAddonsCount(S))} فعال` : `${activeAddonsCount(S)} active`}
+          </span>
+          <span className={PROMO_CHIP_CLS}>
+            <Icon name="drop" style={{ fontSize: 11 }} className="text-sky-600 dark:text-sky-400" />
+            <span>{lang === 'fa' ? 'آب' : 'Water'}</span>
+          </span>
+          <span className={PROMO_CHIP_CLS}>
+            <Icon name="coffee" style={{ fontSize: 11 }} className="text-amber-700 dark:text-amber-400" />
+            <span>{lang === 'fa' ? 'کافئین' : 'Caffeine'}</span>
+          </span>
         </div>
 
-        <div className="mt-3.5 pt-3 border-t border-black/5 dark:border-white/10 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
-          <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5 text-[11px] font-bold">
-            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-white/80 dark:bg-black/30 backdrop-blur-sm text-[#0284C7] dark:text-sky-300 border border-[#0284C7]/20 dark:border-sky-400/25 shrink-0 shadow-2xs">
-              <Icon name="drop" style={{ fontSize: 11 }} />
-              <span>{lang === 'fa' ? 'آب' : 'Water'}</span>
-            </span>
-            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-white/80 dark:bg-black/30 backdrop-blur-sm text-[#8B5E34] dark:text-amber-300 border border-[#8B5E34]/20 dark:border-amber-400/25 shrink-0 shadow-2xs">
-              <Icon name="coffee" style={{ fontSize: 11 }} />
-              <span>{lang === 'fa' ? 'کافئین' : 'Caffeine'}</span>
-            </span>
-            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-white/80 dark:bg-black/30 backdrop-blur-sm text-[#059669] dark:text-emerald-300 border border-[#059669]/20 dark:border-emerald-400/25 shrink-0 shadow-2xs">
-              <Icon name="flame" style={{ fontSize: 11 }} />
-              <span>{lang === 'fa' ? 'پروتئین' : 'Protein'}</span>
-            </span>
-          </div>
-
-          <div className="w-full sm:w-auto flex items-center justify-end gap-2">
-        
-
-            <button
-              type="button"
-              onClick={e => {
-                e.stopPropagation()
-                open('marketplace')
-              }}
-              className="flex-1 sm:flex-none flex items-center justify-center gap-1.5 px-4 py-2 sm:py-2.5 rounded-2xl bg-gradient-to-r from-sky-500 via-sky-600 to-blue-600 hover:from-sky-600 hover:to-blue-700 text-white font-black text-xs sm:text-[13px] shadow-md shadow-sky-500/25 dark:shadow-sky-500/15 border border-sky-400/30 transition-all active:scale-95 cursor-pointer group/btn"
-            >
-              <span>{lang === 'fa' ? 'جزئیات مارکت' : 'Details & Market'}</span>
-              <Icon
-                name={lang === 'fa' ? 'chevronLeft' : 'chevronRight'}
-                style={{ fontSize: 12 }}
-                className="transition-transform group-hover/btn:-translate-x-0.5 rtl:group-hover/btn:-translate-x-0.5 ltr:group-hover/btn:translate-x-0.5"
-              />
-            </button>
-          </div>
+        <div className="w-full sm:w-auto flex items-center justify-end">
+          <button
+            type="button"
+            onClick={e => {
+              e.stopPropagation()
+              open('marketplace')
+            }}
+            className={`${PROMO_BTN_BASE_CLS} bg-sky-500/12 hover:bg-sky-500/18 text-sky-700 dark:text-sky-300`}
+          >
+            <span>{lang === 'fa' ? 'جزئیات مارکت' : 'Details & Market'}</span>
+            <Icon
+              name={lang === 'fa' ? 'chevronLeft' : 'chevronRight'}
+              style={{ fontSize: 12 }}
+              className="transition-transform rtl:group-hover/btn:-translate-x-0.5 ltr:group-hover/btn:translate-x-0.5"
+            />
+          </button>
         </div>
       </div>
     </div>
@@ -189,93 +187,73 @@ export function SettingsAddonsCard({ S, open, lang }) {
 
 export function SettingsDedicatedCoachCard({ profile, openDedicatedCoachSheet, lang }) {
   return (
-    <div className="mb-4">
-      <div
-        role="button"
-        tabIndex={0}
-        onClick={e => {
+    <div
+      role="button"
+      tabIndex={0}
+      data-tone="amber"
+      onClick={e => {
+        e.preventDefault()
+        openDedicatedCoachSheet()
+      }}
+      onKeyDown={e => {
+        if (e.key === 'Enter' || e.key === ' ') {
           e.preventDefault()
           openDedicatedCoachSheet()
-        }}
-        onKeyDown={e => {
-          if (e.key === 'Enter' || e.key === ' ') {
-            e.preventDefault()
-            openDedicatedCoachSheet()
-          }
-        }}
-        className="w-full text-start p-4 sm:p-4.5 rounded-3xl relative overflow-hidden transition-all hover:scale-[1.01] active:scale-[0.99] border border-black/5 dark:border-white/10 shadow-sm cursor-pointer select-none min-h-[104px] sm:min-h-[114px] flex flex-col justify-between group bg-gradient-to-br from-amber-500/25 via-amber-200/50 to-orange-500/20 dark:from-amber-500/10 dark:via-amber-400/5 dark:to-orange-500/10"
-      >
-        <div
-          className="pointer-events-none absolute -top-12 -end-12 w-40 h-40 rounded-full blur-2xl opacity-60 dark:opacity-30"
-          style={{
-            background: 'radial-gradient(circle, #F59E0B40 0%, #D9770620 50%, transparent 80%)',
-          }}
-        />
+        }
+      }}
+      className={PROMO_CARD_CLS}
+    >
+      <CardHeader
+        title={lang === 'fa' ? 'استفاده از مربی اختصاصی' : 'Dedicated Coach Service'}
+        subtitle={
+          profile.dedicatedCoachName
+            ? (lang === 'fa' ? 'پایش تمرین، تغذیه و آنالیز هفتگی' : 'Active coaching & weekly review')
+            : (lang === 'fa' ? 'برنامه اختصاصی و نظارت مربی رسمی' : 'Custom plan & certified coaching')
+        }
+        showSubtitle
+        tone="amber"
+        showOpen={false}
+        className="!mb-0"
+        iconNode={<CoachWhistle3dSvg size={32} idPrefix="dedicatedCoachCard" />}
+      />
 
-        <div className="flex items-center justify-between gap-3 relative z-10">
-          <div className="flex items-center gap-3.5 min-w-0">
-            <div className="shrink-0 p-1 rounded-2xl bg-white/70 dark:bg-black/20 backdrop-blur-xs border border-amber-500/20 shadow-xs">
-              <CoachWhistle3dSvg size={44} idPrefix="dedicatedCoachCard" />
-            </div>
-            <div className="min-w-0">
-              <div className="flex items-center gap-2 flex-wrap">
-                <span className="text-[16px] font-extrabold text-[var(--label)] truncate">
-                  {lang === 'fa' ? 'استفاده از مربی اختصاصی' : 'Dedicated Coach Service'}
-                </span>
-                <span className="text-[10px] font-black px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-900 dark:text-amber-200 shrink-0 border border-amber-500/30">
-                  {profile.dedicatedCoachName
-                    ? (lang === 'fa' ? `مربی: ${profile.dedicatedCoachName}` : `Coach: ${profile.dedicatedCoachName}`)
-                    : (lang === 'fa' ? 'رسمی فدراسیون' : 'Certified')}
-                </span>
-              </div>
-              <div className="text-[11.5px] text-[var(--label-2)] truncate mt-0.5 font-medium">
-                {profile.dedicatedCoachName
-                  ? (lang === 'fa' ? 'پایش فعال روند تمرین، تغذیه و آنالیز هفتگی' : 'Active training, nutrition and progress oversight')
-                  : (lang === 'fa' ? 'انتخاب مربی رسمی، دریافت برنامه اختصاصی و نظارت مستمر' : 'Pick certified coach for custom plan & continuous feedback')}
-              </div>
-            </div>
-          </div>
+      <div className={PROMO_FOOTER_CLS}>
+        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
+          <span className="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-amber-500/10 text-amber-800 dark:text-amber-300 shrink-0">
+            {profile.dedicatedCoachName
+              ? (lang === 'fa' ? `مربی: ${profile.dedicatedCoachName}` : `Coach: ${profile.dedicatedCoachName}`)
+              : (lang === 'fa' ? 'رسمی فدراسیون' : 'Certified')}
+          </span>
+          <span className={PROMO_CHIP_CLS}>
+            <Icon name="dumbbell" style={{ fontSize: 11 }} className="text-amber-700 dark:text-amber-400" />
+            <span>{lang === 'fa' ? 'برنامه تمرینی' : 'Workout'}</span>
+          </span>
+          <span className={PROMO_CHIP_CLS}>
+            <Icon name="flame" style={{ fontSize: 11 }} className="text-emerald-600 dark:text-emerald-400" />
+            <span>{lang === 'fa' ? 'رژیم غذایی' : 'Diet'}</span>
+          </span>
         </div>
 
-        <div className="mt-3.5 pt-3 border-t border-amber-900/10 dark:border-white/10 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 relative z-10">
-          <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5 text-[11px] font-bold">
-            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-white/80 dark:bg-black/30 backdrop-blur-sm text-amber-900 dark:text-amber-200 border border-amber-600/20 shrink-0 shadow-2xs">
-              <Icon name="dumbbell" style={{ fontSize: 11 }} />
-              <span>{lang === 'fa' ? 'برنامه تمرینی' : 'Workout'}</span>
+        <div className="w-full sm:w-auto flex items-center justify-end">
+          <button
+            type="button"
+            onClick={e => {
+              e.stopPropagation()
+              openDedicatedCoachSheet()
+            }}
+            className={`${PROMO_BTN_BASE_CLS} bg-amber-500/12 hover:bg-amber-500/18 text-amber-800 dark:text-amber-300`}
+          >
+            <span>
+              {profile.dedicatedCoachName
+                ? (lang === 'fa' ? 'مشاهده و تغییر مربی' : 'View / Change')
+                : (lang === 'fa' ? 'درخواست مربی اختصاصی' : 'Request Coach')}
             </span>
-            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-white/80 dark:bg-black/30 backdrop-blur-sm text-[#059669] dark:text-emerald-300 border border-[#059669]/20 dark:border-emerald-400/25 shrink-0 shadow-2xs">
-              <Icon name="flame" style={{ fontSize: 11 }} />
-              <span>{lang === 'fa' ? 'رژیم غذایی' : 'Diet'}</span>
-            </span>
-            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-white/80 dark:bg-black/30 backdrop-blur-sm text-[#0284C7] dark:text-sky-300 border border-[#0284C7]/20 dark:border-sky-400/25 shrink-0 shadow-2xs">
-              <Icon name="chat" style={{ fontSize: 11 }} />
-              <span>{lang === 'fa' ? 'پشتیبانی' : 'Chat'}</span>
-            </span>
-          </div>
-
-          <div className="w-full sm:w-auto flex items-center justify-end gap-2">
-          
-
-            <button
-              type="button"
-              onClick={e => {
-                e.stopPropagation()
-                openDedicatedCoachSheet()
-              }}
-              className="flex-1 sm:flex-none flex items-center justify-center gap-1.5 px-4 py-2 sm:py-2.5 rounded-2xl bg-gradient-to-r from-amber-500 via-amber-400 to-amber-500 hover:from-amber-400 hover:to-amber-300 text-stone-950 font-black text-xs sm:text-[13px] shadow-md shadow-amber-500/25 dark:shadow-amber-500/15 border border-amber-300/40 transition-all active:scale-95 cursor-pointer group/btn"
-            >
-              <span>
-                {profile.dedicatedCoachName
-                  ? (lang === 'fa' ? 'مشاهده و تغییر مربی' : 'View / Change')
-                  : (lang === 'fa' ? 'درخواست مربی اختصاصی' : 'Request Coach')}
-              </span>
-              <Icon
-                name={lang === 'fa' ? 'chevronLeft' : 'chevronRight'}
-                style={{ fontSize: 12 }}
-                className="transition-transform group-hover/btn:-translate-x-0.5 rtl:group-hover/btn:-translate-x-0.5 ltr:group-hover/btn:translate-x-0.5"
-              />
-            </button>
-          </div>
+            <Icon
+              name={lang === 'fa' ? 'chevronLeft' : 'chevronRight'}
+              style={{ fontSize: 12 }}
+              className="transition-transform rtl:group-hover/btn:-translate-x-0.5 ltr:group-hover/btn:translate-x-0.5"
+            />
+          </button>
         </div>
       </div>
     </div>
@@ -284,101 +262,90 @@ export function SettingsDedicatedCoachCard({ profile, openDedicatedCoachSheet, l
 
 export function SettingsTraineesCard({ canSeeCoachCard, ghostCoach, user, profile, open, lang }) {
   if (!canSeeCoachCard) return null
+  const tone = ghostCoach ? 'purple' : 'emerald'
 
   return (
-    <div className="mb-4">
-      <div
-        role="button"
-        tabIndex={0}
-        onClick={e => {
+    <div
+      role="button"
+      tabIndex={0}
+      data-tone={tone}
+      onClick={e => {
+        e.preventDefault()
+        open('trainees')
+      }}
+      onKeyDown={e => {
+        if (e.key === 'Enter' || e.key === ' ') {
           e.preventDefault()
           open('trainees')
-        }}
-        onKeyDown={e => {
-          if (e.key === 'Enter' || e.key === ' ') {
-            e.preventDefault()
-            open('trainees')
-          }
-        }}
-        className={`w-full text-start p-4 sm:p-4.5 rounded-3xl relative overflow-hidden transition-all hover:scale-[1.01] active:scale-[0.99] border border-black/5 dark:border-white/10 shadow-sm cursor-pointer select-none min-h-[104px] sm:min-h-[114px] flex flex-col justify-between ${
+        }
+      }}
+      className={PROMO_CARD_CLS}
+    >
+      <CardHeader
+        title={
           ghostCoach
-            ? 'bg-gradient-to-br from-indigo-500/25 via-violet-200/50 to-purple-500/25 dark:from-indigo-500/15 dark:via-violet-500/10 dark:to-purple-500/15'
-            : 'bg-gradient-to-br from-emerald-500/20 via-teal-100/60 to-indigo-500/20 dark:from-emerald-500/10 dark:via-teal-500/5 dark:to-indigo-500/15'
-        }`}
-      >
-        <div className="flex items-center justify-between gap-3">
-          <div className="flex items-center gap-3.5 min-w-0">
-            <CoachWhistle3dSvg size={48} />
-            <div className="min-w-0">
-              <div className="flex items-center gap-2 flex-wrap">
-                <span className="text-[16px] font-extrabold text-[var(--label)] truncate">
-                  {ghostCoach
-                    ? (lang === 'fa' ? `پنل مربیگری (${ghostCoach.name})` : `Coach Portal (${ghostCoach.name})`)
-                    : (lang === 'fa' ? 'پنل مربی و مدیریت شاگردان' : 'Coach & Trainee Portal')}
-                </span>
-              </div>
-              <div className="text-[11.5px] text-[var(--label-2)] truncate mt-0.5 font-medium">
-                {ghostCoach
-                  ? (lang === 'fa'
-                      ? `مشاهده پنل مربی به عنوان «${ghostCoach.name}» (تخصص: ${ghostCoach.specialty || 'بدنسازی'})`
-                      : `Viewing coach panel as ${ghostCoach.name}`)
-                  : (lang === 'fa'
-                      ? 'مدیریت سانس‌ها، پایش پیشرفت و طراحی برنامه تمرینی و تغذیه'
-                      : 'Classes, biometric progress & personalized workout plans')}
-              </div>
-            </div>
-          </div>
+            ? (lang === 'fa' ? `پنل مربیگری (${ghostCoach.name})` : `Coach Portal (${ghostCoach.name})`)
+            : (lang === 'fa' ? 'پنل مربی و مدیریت شاگردان' : 'Coach & Trainee Portal')
+        }
+        subtitle={
+          ghostCoach
+            ? (lang === 'fa' ? `نمای مربی: ${ghostCoach.name}` : `Viewing as ${ghostCoach.name}`)
+            : (lang === 'fa' ? 'مدیریت سانس‌ها، شاگردان و برنامه‌ها' : 'Classes, trainees & workout plans')
+        }
+        showSubtitle
+        tone={tone}
+        showOpen={false}
+        className="!mb-0"
+        iconNode={<CoachWhistle3dSvg size={32} />}
+      />
+
+      <div className={PROMO_FOOTER_CLS}>
+        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
+          {ghostCoach ? (
+            <span className="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-purple-500/10 text-purple-700 dark:text-purple-300 shrink-0">
+              {lang === 'fa' ? 'حالت گوست فعال' : 'Ghost Mode'}
+            </span>
+          ) : (
+            <span className="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 shrink-0">
+              {lang === 'fa'
+                ? (user?.admin ? 'دسترسی ادمین' : `${toPersianDigits(profile.coachActiveTrainees || 12)} شاگرد فعال`)
+                : (user?.admin ? 'Admin Access' : '12 active trainees')}
+            </span>
+          )}
+          <span className={PROMO_CHIP_CLS}>
+            <Icon name="personCircle" style={{ fontSize: 11 }} className="text-emerald-600 dark:text-emerald-400" />
+            <span>{lang === 'fa' ? 'شاگردان' : 'Trainees'}</span>
+          </span>
+          <span className={PROMO_CHIP_CLS}>
+            <Icon name="calendar" style={{ fontSize: 11 }} className="text-sky-600 dark:text-sky-400" />
+            <span>{lang === 'fa' ? 'سانس‌ها' : 'Classes'}</span>
+          </span>
         </div>
 
-        <div className="mt-3.5 pt-3 border-t border-black/5 dark:border-white/10 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
-          <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5 text-[11px] font-bold">
-            {ghostCoach ? (
-              <span className="text-[10px] font-black px-2.5 py-0.5 rounded-full bg-purple-500/20 text-purple-900 dark:text-purple-200 shrink-0 border border-purple-500/30">
-                {lang === 'fa' ? 'حالت گوست فعال' : 'Ghost Mode'}
-              </span>
-            ) : (
-              <span className="text-[10px] font-black px-2.5 py-0.5 rounded-full bg-[#059669]/15 text-[#059669] dark:text-emerald-300 shrink-0 border border-[#059669]/20 dark:border-emerald-400/25">
-                {lang === 'fa'
-                  ? (user?.admin ? 'دسترسی ادمین' : `${toPersianDigits(profile.coachActiveTrainees || 12)} شاگرد فعال`)
-                  : (user?.admin ? 'Admin Access' : '12 active trainees')}
-              </span>
-            )}
-            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-white/80 dark:bg-black/30 backdrop-blur-sm text-[#059669] dark:text-emerald-300 border border-[#059669]/20 dark:border-emerald-400/25 shrink-0 shadow-2xs">
-              <Icon name="personCircle" style={{ fontSize: 11 }} />
-              <span>{lang === 'fa' ? 'شاگردان' : 'Trainees'}</span>
+        <div className="w-full sm:w-auto flex items-center justify-end">
+          <button
+            type="button"
+            onClick={e => {
+              e.stopPropagation()
+              open('trainees')
+            }}
+            className={`${PROMO_BTN_BASE_CLS} ${
+              ghostCoach
+                ? 'bg-purple-500/12 hover:bg-purple-500/18 text-purple-700 dark:text-purple-300'
+                : 'bg-emerald-500/12 hover:bg-emerald-500/18 text-emerald-700 dark:text-emerald-300'
+            }`}
+          >
+            <span>
+              {ghostCoach
+                ? (lang === 'fa' ? 'مشاهده پنل گوست' : 'Enter Ghost Hub')
+                : (lang === 'fa' ? 'ورود به پنل مربی' : 'Coach Hub')}
             </span>
-            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-white/80 dark:bg-black/30 backdrop-blur-sm text-[#0284C7] dark:text-sky-300 border border-[#0284C7]/20 dark:border-sky-400/25 shrink-0 shadow-2xs">
-              <Icon name="calendar" style={{ fontSize: 11 }} />
-              <span>{lang === 'fa' ? 'سانس‌ها' : 'Classes'}</span>
-            </span>
-          </div>
-
-          <div className="w-full sm:w-auto flex items-center justify-end gap-2">
-           
-            <button
-              type="button"
-              onClick={e => {
-                e.stopPropagation()
-                open('trainees')
-              }}
-              className={`flex-1 sm:flex-none flex items-center justify-center gap-1.5 px-4 py-2 sm:py-2.5 rounded-2xl text-white font-black text-xs sm:text-[13px] border transition-all active:scale-95 cursor-pointer group/btn ${
-                ghostCoach
-                  ? 'bg-gradient-to-r from-purple-600 via-indigo-600 to-purple-600 hover:from-purple-700 hover:to-indigo-700 shadow-md shadow-purple-500/25 border-purple-400/30'
-                  : 'bg-gradient-to-r from-emerald-500 via-teal-600 to-emerald-600 hover:from-emerald-600 hover:to-teal-700 shadow-md shadow-emerald-500/25 border-emerald-400/30'
-              }`}
-            >
-              <span>
-                {ghostCoach
-                  ? (lang === 'fa' ? 'مشاهده پنل گوست' : 'Enter Ghost Hub')
-                  : (lang === 'fa' ? 'ورود به پنل مربی' : 'Coach Hub')}
-              </span>
-              <Icon
-                name={lang === 'fa' ? 'chevronLeft' : 'chevronRight'}
-                style={{ fontSize: 12 }}
-                className="transition-transform group-hover/btn:-translate-x-0.5 rtl:group-hover/btn:-translate-x-0.5 ltr:group-hover/btn:translate-x-0.5"
-              />
-            </button>
-          </div>
+            <Icon
+              name={lang === 'fa' ? 'chevronLeft' : 'chevronRight'}
+              style={{ fontSize: 12 }}
+              className="transition-transform rtl:group-hover/btn:-translate-x-0.5 ltr:group-hover/btn:translate-x-0.5"
+            />
+          </button>
         </div>
       </div>
     </div>
@@ -390,102 +357,92 @@ export function SettingsSubscriptionCard({ S, open, lang }) {
   const currentTiers = getActivePlanTiers(S)
   const tier = currentTiers[sub.tier] || currentTiers.plus || PLAN_TIERS.plus
   const daysLeft = sub.daysLeft ?? (sub.tier === 'basic' ? 0 : (sub.isTrial ? 10 : 0))
+  const isBasic = sub.tier === 'basic'
+  const tone = sub.tier === 'premium' ? 'amber' : sub.tier === 'plus' ? 'blue' : 'slate'
 
   return (
-    <div className="mb-4">
-      <div
-        role="button"
-        tabIndex={0}
-        onClick={() => open('subscription')}
-        onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open('subscription') } }}
-        className="w-full text-start p-4 rounded-3xl relative overflow-hidden transition-all hover:scale-[1.01] active:scale-[0.99] border border-black/5 dark:border-white/10 shadow-sm cursor-pointer"
-        style={{
-          background: `linear-gradient(135deg, ${tier.color}15 0%, var(--surface) 60%, ${tier.color}08 100%)`,
-          border: `1.5px solid ${tier.color}35`,
-        }}
-      >
-        <div className="flex items-center justify-between gap-3">
-          <div className="flex items-center gap-3.5 min-w-0">
-            <div
-              className="w-11 h-11 rounded-2xl flex items-center justify-center shrink-0 shadow-sm relative overflow-hidden"
-              style={{
-                background: `linear-gradient(135deg, ${tier.color}25 0%, ${tier.color}10 100%)`,
-                border: `1px solid ${tier.color}40`,
-              }}
-            >
-              <SubscriptionGem
-                tier={sub.tier}
-                color={tier.color}
-                size={42}
-                interactive={false}
-                autoRotate={true}
-              />
-            </div>
-            <div className="min-w-0">
-              <div className="flex items-center gap-2 flex-wrap">
-                <span className="text-[16px] font-extrabold text-[var(--label)] truncate">
-                  {lang === 'fa' ? `اشتراک بیوپاد · ${tier.titleFa}` : `BioPad ${tier.titleEn}`}
-                </span>
-                <span
-                  className="text-[10px] font-black px-2.5 py-0.5 rounded-full shrink-0 border"
-                  style={{
-                    background: `${tier.color}22`,
-                    color: tier.color,
-                    borderColor: `${tier.color}44`,
-                  }}
-                >
-                  {sub.tier === 'basic'
-                    ? (lang === 'fa' ? 'پلن پایه' : 'Basic Free')
-                    : (lang === 'fa' ? `${toPersianDigits(daysLeft)} روز باقی‌مانده` : `${daysLeft}d left`)}
-                </span>
-                {sub.isTrial && (
-                  <span className="text-[10px] font-black px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-400 shrink-0">
-                    {lang === 'fa' ? 'هدیه' : 'Gift'}
-                  </span>
-                )}
-              </div>
-              <div className="text-[11.5px] text-[var(--label-2)] truncate mt-0.5 font-medium">
-                {lang === 'fa' ? tier.taglineFa : tier.taglineEn}
-              </div>
-            </div>
-          </div>
+    <div
+      role="button"
+      tabIndex={0}
+      data-tone={tone}
+      onClick={() => open('subscription')}
+      onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open('subscription') } }}
+      className={PROMO_CARD_CLS}
+      style={{
+        '--card-glow-1': `color-mix(in srgb, ${tier.color} 26%, transparent)`,
+        '--card-glow-2': `color-mix(in srgb, ${tier.color} 8%, transparent)`,
+        '--card-glow-1-dark': `color-mix(in srgb, ${tier.color} 20%, transparent)`,
+        '--card-glow-2-dark': `color-mix(in srgb, ${tier.color} 6%, transparent)`,
+      }}
+    >
+      <CardHeader
+        title={lang === 'fa' ? `اشتراک بیوپاد · ${tier.titleFa}` : `BioPad ${tier.titleEn}`}
+        subtitle={lang === 'fa' ? tier.taglineFa : tier.taglineEn}
+        showSubtitle
+        tone={tone}
+        showOpen={false}
+        className="!mb-0"
+        iconNode={
+          <SubscriptionGem
+            tier={sub.tier}
+            color={tier.color}
+            size={32}
+            interactive={false}
+            autoRotate={true}
+          />
+        }
+      />
+
+      <div className={PROMO_FOOTER_CLS}>
+        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
+          <span
+            className="text-[11px] font-semibold px-2.5 py-1 rounded-lg shrink-0"
+            style={{
+              background: `${tier.color}16`,
+              color: tier.color,
+            }}
+          >
+            {isBasic
+              ? (lang === 'fa' ? 'پلن پایه' : 'Basic')
+              : (lang === 'fa' ? `${toPersianDigits(daysLeft)} روز مانده` : `${daysLeft}d left`)}
+          </span>
+          {sub.isTrial ? (
+            <span className="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-amber-500/10 text-amber-700 dark:text-amber-300 shrink-0">
+              {lang === 'fa' ? 'هدیه' : 'Gift'}
+            </span>
+          ) : (
+            <span className={PROMO_CHIP_CLS}>
+              <Icon name="sparkles" style={{ fontSize: 11, color: tier.color }} />
+              <span>{sub.tier === 'premium' ? (lang === 'fa' ? 'پریمیوم' : 'Premium') : sub.tier === 'plus' ? (lang === 'fa' ? 'پلاس' : 'Plus') : (lang === 'fa' ? 'ارتقا به پلاس' : 'Upgrade')}</span>
+            </span>
+          )}
+          <span className={PROMO_CHIP_CLS}>
+            <Icon name="checkCircle" style={{ fontSize: 11 }} />
+            <span>{sub.autoRenew ? (lang === 'fa' ? 'تمدید خودکار' : 'Auto-renew') : (lang === 'fa' ? 'تمدید دستی' : 'Manual')}</span>
+          </span>
         </div>
 
-        <div className="mt-3.5 pt-3 border-t border-black/5 dark:border-white/10 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
-          <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5 text-[11px] font-bold">
-            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-white/80 dark:bg-black/30 backdrop-blur-sm text-[var(--label-2)] border border-black/5 dark:border-white/10 shrink-0 shadow-2xs">
-              <Icon name="sparkles" style={{ fontSize: 11, color: tier.color }} />
-              <span>{sub.tier === 'premium' ? (lang === 'fa' ? 'پریمیوم نامحدود' : 'Premium VIP') : sub.tier === 'plus' ? (lang === 'fa' ? 'امکانات پلاس' : 'Plus Tier') : (lang === 'fa' ? 'ارتقا به پلاس' : 'Upgrade')}</span>
-            </span>
-            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-white/80 dark:bg-black/30 backdrop-blur-sm text-[var(--label-2)] border border-black/5 dark:border-white/10 shrink-0 shadow-2xs">
-              <Icon name="checkCircle" style={{ fontSize: 11 }} />
-              <span>{sub.autoRenew ? (lang === 'fa' ? 'تمدید خودکار فعال' : 'Auto-renew ON') : (lang === 'fa' ? 'تمدید دستی' : 'Manual')}</span>
-            </span>
-          </div>
-
-          <div className="w-full sm:w-auto flex items-center justify-end gap-2">
-            
-
-            <button
-              type="button"
-              onClick={e => {
-                e.stopPropagation()
-                open('subscription')
-              }}
-              className="flex-1 sm:flex-none flex items-center justify-center gap-1.5 px-4 py-2 sm:py-2.5 rounded-2xl text-white font-black text-xs sm:text-[13px] border border-white/20 transition-all active:scale-95 cursor-pointer group/btn"
-              style={{
-                background: `linear-gradient(135deg, ${tier.color} 0%, color-mix(in srgb, ${tier.color} 80%, black) 100%)`,
-                boxShadow: `0 4px 14px -2px ${tier.color}55`,
-              }}
-            >
-              <span>{lang === 'fa' ? (sub.tier === 'basic' ? 'خرید اشتراک' : 'مدیریت اشتراک') : (sub.tier === 'basic' ? 'Upgrade' : 'Manage')}</span>
-              <Icon
-                name={lang === 'fa' ? 'chevronLeft' : 'chevronRight'}
-                style={{ fontSize: 12 }}
-                className="transition-transform group-hover/btn:-translate-x-0.5 rtl:group-hover/btn:-translate-x-0.5 ltr:group-hover/btn:translate-x-0.5"
-              />
-            </button>
-          </div>
+        <div className="w-full sm:w-auto flex items-center justify-end">
+          <button
+            type="button"
+            onClick={e => {
+              e.stopPropagation()
+              open('subscription')
+            }}
+            className={`${PROMO_BTN_BASE_CLS} ${isBasic ? 'text-white hover:opacity-90' : 'hover:opacity-85'}`}
+            style={
+              isBasic
+                ? { background: tier.color }
+                : { background: `${tier.color}18`, color: tier.color }
+            }
+          >
+            <span>{lang === 'fa' ? (isBasic ? 'خرید اشتراک' : 'مدیریت اشتراک') : (isBasic ? 'Upgrade' : 'Manage')}</span>
+            <Icon
+              name={lang === 'fa' ? 'chevronLeft' : 'chevronRight'}
+              style={{ fontSize: 12 }}
+              className="transition-transform rtl:group-hover/btn:-translate-x-0.5 ltr:group-hover/btn:translate-x-0.5"
+            />
+          </button>
         </div>
       </div>
     </div>
@@ -494,70 +451,55 @@ export function SettingsSubscriptionCard({ S, open, lang }) {
 
 export function SettingsReferralCard({ open, lang }) {
   return (
-    <div className="mb-4">
-      <div
-        role="button"
-        tabIndex={0}
-        onClick={() => open('referral')}
-        onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open('referral') } }}
-        className="w-full text-start p-4 rounded-3xl relative overflow-hidden transition-all hover:scale-[1.01] active:scale-[0.99] border border-amber-500/25 dark:border-amber-400/20 shadow-sm cursor-pointer bg-gradient-to-br from-amber-500/10 via-orange-500/5 to-transparent dark:from-amber-500/15 dark:via-orange-500/10 dark:to-transparent"
-      >
-        <div className="pointer-events-none absolute -top-10 -end-10 w-36 h-36 rounded-full blur-2xl opacity-40 bg-amber-400/30" />
+    <div
+      role="button"
+      tabIndex={0}
+      data-tone="peach"
+      onClick={() => open('referral')}
+      onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open('referral') } }}
+      className={PROMO_CARD_CLS}
+    >
+      <CardHeader
+        title={lang === 'fa' ? 'دعوت از دوستان و دریافت پاداش' : 'Refer Friends & Earn Rewards'}
+        subtitle={lang === 'fa' ? '۲۰٪ تخفیف برای دوستان و توکن هدیه برای شما' : '20% off for friends + reward tokens'}
+        showSubtitle
+        tone="peach"
+        showOpen={false}
+        className="!mb-0"
+        iconNode={<ReferralGift3dSvg size={32} idPrefix="settingsReferralCard" />}
+      />
 
-        <div className="flex items-center justify-between gap-3 relative z-10">
-          <div className="flex items-center gap-3.5 min-w-0">
-            <div className="shrink-0 p-1 rounded-2xl bg-white/70 dark:bg-black/20 backdrop-blur-xs border border-amber-500/20 shadow-xs">
-              <ReferralGift3dSvg size={44} idPrefix="settingsReferralCard" />
-            </div>
-            <div className="min-w-0">
-              <div className="flex items-center gap-2 flex-wrap">
-                <span className="text-[16px] font-extrabold text-[var(--label)] truncate">
-                  {lang === 'fa' ? 'دعوت از دوستان و دریافت پاداش' : 'Refer Friends & Earn Rewards'}
-                </span>
-                <span className="text-[10px] font-black px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-900 dark:text-amber-200 shrink-0 border border-amber-500/30">
-                  {lang === 'fa' ? '۲۰٪ تخفیف + توکن هدیه' : '20% OFF + Token'}
-                </span>
-              </div>
-              <div className="text-[11.5px] text-[var(--label-2)] truncate mt-0.5 font-medium">
-                {lang === 'fa'
-                  ? '۲۰٪ تخفیف اولین اشتراک برای دوستان شما + توکن پاداش پلن برای شما'
-                  : '20% discount on first plan for friends + reward tokens for you'}
-              </div>
-            </div>
-          </div>
+      <div className={PROMO_FOOTER_CLS}>
+        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
+          <span className="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-amber-500/10 text-amber-800 dark:text-amber-300 shrink-0">
+            {lang === 'fa' ? '۲۰٪ تخفیف' : '20% OFF'}
+          </span>
+          <span className={PROMO_CHIP_CLS}>
+            <Icon name="star" size={12} className="text-amber-500" />
+            <span>{lang === 'fa' ? '۱ دعوت = ۱ توکن' : '1 Invite = 1 Token'}</span>
+          </span>
+          <span className={PROMO_CHIP_CLS}>
+            <Icon name="sparkles" size={12} className="text-orange-500" />
+            <span>{lang === 'fa' ? 'اشتراک رایگان' : 'Free Pass'}</span>
+          </span>
         </div>
 
-        <div className="mt-3.5 pt-3 border-t border-amber-500/15 dark:border-white/10 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 relative z-10">
-          <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5 text-[11px] font-bold">
-            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-white/80 dark:bg-black/30 backdrop-blur-sm text-amber-800 dark:text-amber-200 border border-amber-500/20 shrink-0 shadow-2xs">
-              <Icon name="star" size={12} className="text-amber-500" />
-              <span>{lang === 'fa' ? 'هر دعوت = ۱ توکن' : '1 Invite = 1 Token'}</span>
-            </span>
-            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-white/80 dark:bg-black/30 backdrop-blur-sm text-orange-800 dark:text-orange-200 border border-orange-500/20 shrink-0 shadow-2xs">
-              <Icon name="sparkles" size={12} className="text-orange-500" />
-              <span>{lang === 'fa' ? 'اشتراک رایگان' : 'Free Pass'}</span>
-            </span>
-          </div>
-
-          <div className="w-full sm:w-auto flex items-center justify-end gap-2">
-            
-
-            <button
-              type="button"
-              onClick={e => {
-                e.stopPropagation()
-                open('referral')
-              }}
-              className="flex-1 sm:flex-none flex items-center justify-center gap-1.5 px-4 py-2 sm:py-2.5 rounded-2xl bg-gradient-to-r from-amber-500 via-orange-400 to-amber-500 hover:from-amber-400 hover:to-orange-300 text-stone-950 font-black text-xs sm:text-[13px] shadow-md shadow-amber-500/25 dark:shadow-amber-500/15 border border-amber-300/40 transition-all active:scale-95 cursor-pointer group/btn"
-            >
-              <span>{lang === 'fa' ? 'مشاهده و کپی لینک' : 'View & Share'}</span>
-              <Icon
-                name={lang === 'fa' ? 'chevronLeft' : 'chevronRight'}
-                style={{ fontSize: 12 }}
-                className="transition-transform group-hover/btn:-translate-x-0.5 rtl:group-hover/btn:-translate-x-0.5 ltr:group-hover/btn:translate-x-0.5"
-              />
-            </button>
-          </div>
+        <div className="w-full sm:w-auto flex items-center justify-end">
+          <button
+            type="button"
+            onClick={e => {
+              e.stopPropagation()
+              open('referral')
+            }}
+            className={`${PROMO_BTN_BASE_CLS} bg-amber-500/12 hover:bg-amber-500/18 text-amber-800 dark:text-amber-300`}
+          >
+            <span>{lang === 'fa' ? 'مشاهده و کپی لینک' : 'View & Share'}</span>
+            <Icon
+              name={lang === 'fa' ? 'chevronLeft' : 'chevronRight'}
+              style={{ fontSize: 12 }}
+              className="transition-transform rtl:group-hover/btn:-translate-x-0.5 ltr:group-hover/btn:translate-x-0.5"
+            />
+          </button>
         </div>
       </div>
     </div>

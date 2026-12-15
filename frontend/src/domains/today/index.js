@@ -5,7 +5,22 @@ export { TodayWorkoutHeroCard } from './features/workout-hero/index.js'
 export { TodayWeekStrip } from './features/week-strip/index.js'
 export { SMART_TIPS, TodaySmartTipBanner, getSmartTipsForContext } from './features/smart-tip/index.js'
 export { DailyNoteCalendarModal, DailyNoteCard, DailyNoteContextSection, DailyNoteDateStrip, DailyNoteEnergySection, DailyNoteHistorySection, DailyNoteQualitySection, DailyNoteReflectionSection, DailyNoteSorenessSection } from './features/daily-note/index.js'
-export { StreakCard, StreakDetailSheet, calculateTargetStreak, getMonthKey, getPreviousMonthKey } from './features/streak/index.js'
+export {
+  StreakCard,
+  StreakDetailSheet,
+  StreakMilestoneBadge3D,
+  StreakHeroBadge3D,
+  StreakMilestoneGrid,
+  StreakFreezeRulesCard,
+  calculateTargetStreak,
+  getMonthKey,
+  getPreviousMonthKey,
+  STREAK_MILESTONES,
+  STARTER_MILESTONE,
+  streakBadgeAssetUrl,
+  getStreakMilestoneState,
+  computeStreakExtraMetrics,
+} from './features/streak/index.js'
 export { NutritionAnalyticsSection, NutritionHeroGauge, NutritionLogsTimeline, NutritionMedicalSupplementsSection, NutritionSettingsSection, NutritionTodayCard } from './features/nutrition/index.js'
 export { WaterGlass3dSvg, WaterTrackerCard } from './features/water-tracker/index.js'
 export { CaffeineCupSvg, CaffeineLogSheet, CaffeineSettingsSheet, CaffeineTimePicker24, CaffeineTodayCard, CaffeineTraceChart, CaffeineWindowCard } from './features/caffeine/index.js'

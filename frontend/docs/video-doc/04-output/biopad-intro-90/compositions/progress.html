@@ -1,0 +1,33 @@
+<template>
+<style>@font-face{font-family:Yekan;src:url(assets/regular.ttf)}@font-face{font-family:Yekan;src:url(assets/heavy.ttf);font-weight:900}
+#root{--glow:#492a81;--accent:#d4b8ff;font-family:Yekan,sans-serif;position:absolute;inset:0;overflow:hidden;color:#f7f8ff;background:#0b1128;direction:rtl}
+.surface{position:absolute;inset:0;background:radial-gradient(ellipse at 87% 14%,var(--glow),transparent 52%),linear-gradient(158deg,#111a39,#090f25 64%,#101833)}
+.mast{position:absolute;top:125px;right:82px;left:82px;display:flex;align-items:center;justify-content:space-between;font-size:30px;font-weight:900}
+.brand{display:flex;align-items:center;gap:15px}.brand img{width:53px;height:53px}.index{font-size:22px;color:var(--accent);direction:ltr}
+.text{position:absolute;top:242px;right:82px;left:82px}.tag{color:var(--accent);font-size:31px;font-weight:900;height:60px}
+h1{font-size:91px;line-height:1.28;margin:0;font-weight:900;letter-spacing:-.7px}p{font-size:35px;line-height:1.75;color:#d9e3ff;margin:25px 0 0;max-width:870px}
+.visual{position:absolute;top:825px;left:82px;right:82px;height:622px;border-radius:48px;overflow:hidden;background:#142348;outline:2px solid #ffffff27}
+.visual img{width:100%;height:100%;object-fit:cover}.visual.asset-water img{object-fit:contain;padding:50px;box-sizing:border-box}.visual.asset-water{background:radial-gradient(ellipse,#234e57,#0f2638)}
+.footer{position:absolute;top:1535px;left:82px;right:82px;display:flex;justify-content:space-between;align-items:center;gap:20px}
+.label{color:var(--accent);font-weight:900;font-size:28px}.chips{display:flex;gap:10px}.chip{padding:9px 16px;border:1px solid #ffffff42;border-radius:100px;font-size:23px;background:#ffffff0b}
+.track{position:absolute;top:1677px;left:82px;right:82px;height:5px;border-radius:9px;background:#ffffff26;overflow:hidden}.track span{height:100%;display:block;background:var(--accent);transform-origin:right}
+</style>
+<div id="root" data-composition-id="progress" data-width="1080" data-height="1920">
+ <div class="surface"></div>
+ <div class="mast"><span class="brand"><img src="assets/mark.svg" alt="">بیوپاد</span><span class="index">06 / 07</span></div>
+ <div class="text"><div class="tag">آمار و تاریخچه</div><h1>پیشرفتت را<br>در طول زمان ببین</h1><p>به جلسه‌های قبلی برگرد و روند تمرینت را مرور کن.</p></div>
+ <div class="visual "><img src="assets/home.webp" style="object-position:50% 50%" alt=""></div>
+ <div class="footer"><div class="label">بعد از تمرین</div><div class="chips"><span class="chip">تاریخچهٔ جلسات</span><span class="chip">روند تمرین</span></div></div>
+ <div class="track"><span></span></div>
+</div>
+<script>
+  const tl = gsap.timeline({paused:true});
+  tl.fromTo(".mast", {opacity:0,y:-16}, {opacity:1,y:0,duration:.72,ease:"power2.out"},0);
+  tl.fromTo(".text", {opacity:0,y:52}, {opacity:1,y:0,duration:.85,ease:"power3.out"},.22);
+  tl.fromTo(".visual", {opacity:0,y:40,scale:.98}, {opacity:1,y:0,scale:1,duration:1.06,ease:"power3.out"},.43);
+  tl.fromTo(".visual img", {scale:1}, {scale:1.08,duration:15.1,ease:"none"},.55);
+  tl.fromTo(".footer", {opacity:0,y:18}, {opacity:1,y:0,duration:.7,ease:"power2.out"},1.04);
+  tl.fromTo(".track span", {scaleX:0.711111}, {scaleX:0.888889,duration:16,ease:"none"},0);
+  window.__timelines["progress"] = tl;
+</script>
+</template>

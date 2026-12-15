@@ -86,7 +86,7 @@ export function computeShareLayout(cardInput, formatId, measure = approxMeasure)
     const chartH = card.chart.type === 'bodymap'
       ? (format.id === 'story' ? (card.chart.topMuscles?.length ? 860 : 680) : 420)
       : card.chart.type === 'heatmap'
-        ? (format.id === 'story' ? 560 : 300)
+        ? (card.chart.calendar ? 240 : format.id === 'story' ? 560 : 300)
         : 300
     add('chart', chartH, true)
   }
@@ -95,6 +95,7 @@ export function computeShareLayout(cardInput, formatId, measure = approxMeasure)
     add('progress', 48)
   }
   if (metricCount) add('metrics', metricRows * 96 + (metricRows - 1) * 14)
+  if (show.awards && card.awards.length) add('awards', 164)
   if (quoteLines.length) add('quote', quoteLines.length * 32 + 26)
   if (basisLines.length && show.quote !== false) add('basis', basisLines.length * 26 + 6)
   if (noteLines.length) add('note', noteLines.length * 36 + 46)
@@ -128,7 +129,7 @@ export function computeShareLayout(cardInput, formatId, measure = approxMeasure)
 
   // A short frame sheds whole layers before it squashes the chart or the athlete's photo into a
   // strip. The studio names what was shed, so nothing disappears silently.
-  const droppable = ['basis', 'quote', 'metrics', 'ladder', 'progress', 'photo', 'chart']
+  const droppable = ['awards', 'basis', 'quote', 'metrics', 'ladder', 'progress', 'photo', 'chart']
   const dropped = []
   let fit = pack(0.7)
   while (fit.total > available && droppable.length) {
@@ -145,7 +146,7 @@ export function computeShareLayout(cardInput, formatId, measure = approxMeasure)
   const gaps = Array.from({ length: Math.max(0, blocks.length - 1) }, () => gap)
   let extra = available - (sum() + gaps.reduce((a, b) => a + b, 0))
   if (extra > 0 && format.id === 'story') {
-    const chartBlock = blocks.find(b => b.type === 'chart' && (card.chart?.type === 'bodymap' || card.chart?.type === 'heatmap'))
+    const chartBlock = blocks.find(b => b.type === 'chart' && !card.chart.calendar && (card.chart.type === 'bodymap' || card.chart.type === 'heatmap'))
     if (chartBlock) {
       const grow = Math.min(extra * 0.65, 220 * m)
       chartBlock.h += grow
@@ -369,11 +370,16 @@ function drawAchievement(ctx, b, layout) {
   ctx.fillText(pill, px + pw / 2, b.y + b.h - 12 * m)
 }
 
-function drawHero(ctx, b, layout) {
+function drawHero(ctx, b, layout, image) {
   const { card, theme: t, m } = layout
   const rtl = card.isFa
   const edge = rtl ? b.x + b.w : b.x
   const hero = card.hero
+  if (image) {
+    const size = 160 * m
+    const x = rtl ? b.x : b.x + b.w - size
+    ctx.drawImage(image, x, b.y + (b.h - size) / 2, size, size)
+  }
   text(ctx, layout, hero.label || card.title, edge, b.y + 26 * m, { size: 24, weight: 800, color: t.accent })
 
   const valueSize = 96
@@ -593,6 +599,8 @@ function drawHeatmapChart(ctx, b, layout) {
   const rtl = card.isFa
   const isDark = t.mode === 'dark'
   const isStory = format.id === 'story'
+  const isCalendar = chart.calendar
+  const showLegend = isStory || isCalendar
   const cols = chart.cols || 16
   const rows = chart.rows || 7
   const cells = chart.cells || []
@@ -606,11 +614,11 @@ function drawHeatmapChart(ctx, b, layout) {
   ctx.stroke()
 
   const padX = 28 * m
-  const headerH = isStory ? 44 * m : 18 * m
+  const headerH = isCalendar ? 61 * m : showLegend ? 44 * m : 18 * m
   const summaryH = summary.length ? 96 * m : 0
-  const legendH = isStory ? 34 * m : 16 * m
+  const legendH = showLegend ? 34 * m : 16 * m
 
-  if (isStory) {
+  if (showLegend) {
     text(ctx, layout, chart.caption || (rtl ? 'نقشه فعالیت ۱۶ هفتهٔ اخیر' : 'Last 16 weeks activity'), rtl ? b.x + b.w - padX : b.x + padX, b.y + 30 * m, {
       size: 17, weight: 800, color: t.muted, align: rtl ? 'right' : 'left',
     })
@@ -619,37 +627,47 @@ function drawHeatmapChart(ctx, b, layout) {
   const gridTop = b.y + headerH
   const gridZoneH = Math.max(110 * m, b.h - headerH - summaryH - legendH - 16 * m)
   const gridW = b.w - padX * 2
-  const gap = Math.max(6 * m, Math.min(11 * m, gridW / (cols * 5)))
+  const gap = isCalendar ? gridW / (cols * 5) : Math.max(6 * m, Math.min(11 * m, gridW / (cols * 5)))
   const cellSize = Math.min((gridW - gap * (cols - 1)) / cols, (gridZoneH - gap * (rows - 1)) / rows)
   const totalW = cols * cellSize + (cols - 1) * gap
   const totalH = rows * cellSize + (rows - 1) * gap
   const startX = b.x + (b.w - totalW) / 2
   const startY = gridTop + (gridZoneH - totalH) / 2
-  const radius = Math.max(4 * m, cellSize * 0.24)
+  const radius = isCalendar ? cellSize * 0.23 : Math.max(4 * m, cellSize * 0.24)
+
+  for (const { week, label } of chart.monthLabels) {
+    const column = rtl ? cols - 1 - week : week
+    const center = startX + column * (cellSize + gap) + cellSize / 2
+    const x = clamp(center, b.x + padX, b.x + b.w - padX)
+    text(ctx, layout, label, x, gridTop - 5 * m, { size: 12, weight: 700, color: t.muted, align: 'center' })
+  }
 
   const emptyFill = isDark ? 'rgba(255,255,255,0.08)' : 'rgba(15,23,42,0.08)'
   const fills = [
     emptyFill,
-    isDark ? 'rgba(56,189,248,0.32)' : 'rgba(2,132,199,0.25)',
-    isDark ? 'rgba(56,189,248,0.58)' : 'rgba(2,132,199,0.52)',
+    isCalendar ? `${t.accent}44` : isDark ? 'rgba(56,189,248,0.32)' : 'rgba(2,132,199,0.25)',
+    isCalendar ? `${t.accent}88` : isDark ? 'rgba(56,189,248,0.58)' : 'rgba(2,132,199,0.52)',
     t.accent2,
     t.accent,
   ]
 
+  const frozenFill = isDark ? '#38BDF8' : '#0369A1'
   for (let c = 0; c < cols; c += 1) {
     for (let r = 0; r < rows; r += 1) {
       const idx = c * rows + r
-      const lvl = clamp(cells[idx] || 0, 0, 4)
-      const cx = startX + c * (cellSize + gap)
+      const lvl = cells[idx]
+      if (lvl === null) continue
+      const column = isCalendar && rtl ? cols - 1 - c : c
+      const cx = startX + column * (cellSize + gap)
       const cy = startY + r * (cellSize + gap)
       roundRect(ctx, cx, cy, cellSize, cellSize, radius)
-      ctx.fillStyle = fills[lvl]
+      ctx.fillStyle = lvl === 5 ? frozenFill : fills[lvl || 0]
       ctx.fill()
     }
   }
 
-  if (isStory) {
-    const legY = startY + totalH + 24 * m
+  if (showLegend) {
+    const legY = isCalendar ? b.y + b.h - 18 * m : startY + totalH + 24 * m
     const sw = 14 * m
     const sg = 5 * m
     const totSw = fills.length * sw + (fills.length - 1) * sg
@@ -661,6 +679,18 @@ function drawHeatmapChart(ctx, b, layout) {
     })
     text(ctx, layout, rtl ? 'کم' : 'Less', sx0 - 10 * m, legY + 5 * m, { size: 13, weight: 700, color: t.faint, align: 'right' })
     text(ctx, layout, rtl ? 'زیاد' : 'More', sx0 + totSw + 10 * m, legY + 5 * m, { size: 13, weight: 700, color: t.faint, align: 'left' })
+  }
+
+  if (isCalendar && cells.includes(5)) {
+    const sw = 14 * m
+    const y = b.y + b.h - 18 * m
+    const x = rtl ? b.x + b.w - padX - sw : b.x + padX
+    roundRect(ctx, x, y - sw / 2, sw, sw, 4 * m)
+    ctx.fillStyle = frozenFill
+    ctx.fill()
+    text(ctx, layout, rtl ? 'فریز پیوستگی' : 'Streak freeze', rtl ? x - 5 * m : x + sw + 5 * m, y + 5 * m, {
+      size: 13, weight: 700, color: t.muted,
+    })
   }
 
   if (summary.length) {
@@ -677,6 +707,23 @@ function drawHeatmapChart(ctx, b, layout) {
       text(ctx, layout, item.value, bx + sumW / 2, sumY + 54 * m, { size: 20, weight: 900, color: t.ink, align: 'center' })
     })
   }
+}
+
+function drawAwards(ctx, b, layout, images) {
+  const { card, theme: t, m } = layout
+  const headingX = card.isFa ? b.x + b.w : b.x
+  text(ctx, layout, card.isFa ? 'مدال‌های افتخار' : 'Earned medals', headingX, b.y + 24 * m, {
+    size: 21, weight: 800, color: t.muted,
+  })
+
+  const width = b.w / card.awards.length
+  const size = 94 * m
+  card.awards.forEach((award, index) => {
+    const column = card.isFa ? card.awards.length - 1 - index : index
+    const center = b.x + (column + 0.5) * width
+    if (images[index]) ctx.drawImage(images[index], center - size / 2, b.y + 34 * m, size, size)
+    text(ctx, layout, award.name, center, b.y + 151 * m, { size: 20, weight: 800, color: t.ink, align: 'center' })
+  })
 }
 
 function drawChart(ctx, b, layout, _photoImage, bodyPaths) {
@@ -1036,6 +1083,7 @@ const DRAWERS = {
   ladder: drawLadder,
   progress: drawProgress,
   metrics: drawMetrics,
+  awards: drawAwards,
   quote: drawQuote,
   basis: drawBasis,
   note: drawNote,
@@ -1044,7 +1092,7 @@ const DRAWERS = {
 }
 
 /** Draws the whole card into a prepared 2D context at the layout's pixel size. */
-export function drawShareCard(ctx, layout, photoImage = null, bodyPaths = null) {
+export function drawShareCard(ctx, layout, photoImage = null, bodyPaths = null, heroImage = null, awardImages = []) {
   const { width, height, theme: t, m } = layout
   ctx.save()
   // Behind the rounded clip: an exported PNG must never carry transparent corners.
@@ -1053,9 +1101,10 @@ export function drawShareCard(ctx, layout, photoImage = null, bodyPaths = null) 
   roundRect(ctx, 0, 0, width, height, 40 * m)
   ctx.clip()
   drawBackground(ctx, layout)
+  const images = { photo: photoImage, hero: heroImage, awards: awardImages }
   for (const block of layout.blocks) {
     const drawer = DRAWERS[block.type]
-    if (drawer) drawer(ctx, block, layout, photoImage, bodyPaths)
+    if (drawer) drawer(ctx, block, layout, images[block.type], bodyPaths)
   }
   roundRect(ctx, 2 * m, 2 * m, width - 4 * m, height - 4 * m, 38 * m)
   ctx.strokeStyle = t.border
@@ -1085,11 +1134,14 @@ export async function paintShareCard(canvas, cardInput, { formatId, themeId, wid
   if (!ctx) return null
   ctx.save()
   ctx.scale(scale, scale)
-  const [photoImage, bodyPaths] = await Promise.all([
+  const awards = layout.blocks.some(block => block.type === 'awards') ? layout.card.awards : []
+  const [photoImage, bodyPaths, heroImage, awardImages] = await Promise.all([
     layout.card.show.photo && layout.card.photo ? loadImage(layout.card.photo) : Promise.resolve(null),
     layout.card.chart?.type === 'bodymap' ? loadBodyPaths() : Promise.resolve(null),
+    layout.card.hero.imageUrl ? loadImage(layout.card.hero.imageUrl) : Promise.resolve(null),
+    Promise.all(awards.map(award => loadImage(award.imageUrl))),
   ])
-  drawShareCard(ctx, layout, photoImage, bodyPaths)
+  drawShareCard(ctx, layout, photoImage, bodyPaths, heroImage, awardImages)
   ctx.restore()
   return { width: outW, height: outH, layout }
 }

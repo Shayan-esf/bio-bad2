@@ -49,21 +49,12 @@ const STATUS_FILTERS = [
   { id: 'available', fa: 'آماده فعال‌سازی', en: 'Not activated' },
 ]
 
-function formatInstalls(value, isFa) {
-  const count = Number(value) || 0
-  if (count >= 1000) {
-    const short = (Math.round((count / 1000) * 10) / 10).toString().replace(/\.0$/, '')
-    return isFa ? `${toPersianDigits(short)} هزار` : `${short}k`
-  }
-  return isFa ? toPersianDigits(count) : String(count)
-}
-
 function AccessChip({ addon, isFa }) {
   const meta = ADDON_ACCESS[addon.access] || ADDON_ACCESS.free
   return (
     <span
-      className="inline-flex shrink-0 items-center whitespace-nowrap rounded-full px-1.5 py-0.5 text-[9px] font-black"
-      style={{ background: meta.bg, color: meta.color, border: `1px solid ${meta.border}` }}
+      className="inline-flex shrink-0 items-center whitespace-nowrap rounded-lg px-2 py-0.5 text-[10.5px] font-bold"
+      style={{ background: meta.bg, color: meta.color }}
     >
       {isFa ? meta.label : meta.labelEn}
     </span>
@@ -78,52 +69,67 @@ function FeaturedAddonCard({ addon, isFa, onOpen }) {
     <button
       type="button"
       onClick={onOpen}
-      className="group relative w-[250px] shrink-0 snap-start overflow-hidden rounded-[24px] border border-[var(--border)] bg-[var(--surface-card)] p-3.5 text-start shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg active:translate-y-0 active:scale-[0.99]"
-      style={{ backgroundImage: `linear-gradient(150deg, ${primary}16 0%, var(--surface-card) 62%)` }}
+      className="card !m-0 !border-0 !p-4 group relative w-[248px] shrink-0 snap-start text-start transition-opacity active:opacity-95 cursor-pointer flex flex-col justify-between"
+      style={{
+        '--card-glow-1': `color-mix(in srgb, ${primary} 22%, transparent)`,
+        '--card-glow-2': `color-mix(in srgb, ${primary} 6%, transparent)`,
+        '--card-glow-1-dark': `color-mix(in srgb, ${primary} 18%, transparent)`,
+        '--card-glow-2-dark': `color-mix(in srgb, ${primary} 5%, transparent)`,
+      }}
     >
-      <span
-        aria-hidden="true"
-        className="pointer-events-none absolute -end-8 -top-10 h-28 w-28 rounded-full opacity-20 blur-2xl transition-opacity duration-300 group-hover:opacity-30"
-        style={{ background: primary }}
-      />
-      <div className="relative">
-        <div className="flex items-start justify-between gap-2">
+      <div className="w-full">
+        <div className="flex items-center justify-between gap-2.5">
           <div
-            className="grid h-11 w-11 place-items-center rounded-[14px] text-white shadow-sm"
+            className="grid size-11 shrink-0 place-items-center rounded-2xl text-white shadow-xs"
             style={{ background: `linear-gradient(135deg, ${primary}, ${secondary})` }}
           >
             <Icon name={addon.icon || 'sparkles'} size={20} />
           </div>
-          <div className="flex flex-col items-end gap-1">
-            {addon.rating != null && <span className="inline-flex items-center gap-0.5 whitespace-nowrap text-[10px] font-black text-[#D97706] dark:text-[#F59E0B]">
-              <Icon name="starFill" size={10} />
-              {toPersianDigits(Number(addon.rating).toFixed(1))}
-            </span>}
-            <AccessChip addon={addon} isFa={isFa} />
-          </div>
+          <AccessChip addon={addon} isFa={isFa} />
         </div>
 
-        <h3 className="mt-3 line-clamp-1 text-[13.5px] font-black text-[var(--label)]">
+        <h3 className="m-0 mt-3.5 line-clamp-1 text-[14px] font-extrabold text-[var(--label)]">
           {isFa ? addon.name : addon.englishName}
         </h3>
-        <p className="mt-1 line-clamp-2 min-h-[34px] text-[11px] leading-relaxed text-[var(--label-2)]">
+        <p className="m-0 mt-1 line-clamp-2 min-h-[36px] text-[11.5px] leading-relaxed text-[var(--label-2)]">
           {addon.tagline}
         </p>
+      </div>
 
-        <div className="mt-2.5 flex items-center justify-between gap-2">
-          {addon.installs != null && <span className="inline-flex min-w-0 items-center gap-1 text-[10px] font-bold text-[var(--label-3)]">
-            <Icon name="download" size={11} />
-            <span className="truncate">
-              {formatInstalls(addon.installs, isFa)} {isFa ? 'نصب' : 'installs'}
-            </span>
-          </span>}
-          <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#0284C7] px-2.5 py-1 text-[10px] font-black text-white shadow-sm">
-            {isFa ? 'مشاهده' : 'View'}
-            <Icon name={isFa ? 'chevronLeft' : 'chevronRight'} size={10} />
-          </span>
+      <span className="mt-3.5 inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-xl bg-sky-500/12 text-xs font-bold text-sky-700 dark:text-sky-300 transition-colors group-hover:bg-sky-500/18">
+        {isFa ? 'مشاهده' : 'View'}
+        <Icon name={isFa ? 'chevronLeft' : 'chevronRight'} size={11} />
+      </span>
+    </button>
+  )
+}
+
+function SectionHeader({ icon, color = '#0284C7', title, subtitle, trailing }) {
+  return (
+    <div className="mb-3 flex items-center justify-between gap-3 px-0.5">
+      <div className="flex min-w-0 items-center gap-2.5">
+        <span
+          className="grid size-8 shrink-0 place-items-center rounded-xl"
+          style={{
+            background: `${color}16`,
+            color,
+          }}
+        >
+          <Icon name={icon} size={15} />
+        </span>
+        <div className="min-w-0">
+          <h2 className="m-0 truncate text-[15px] font-extrabold leading-tight text-[var(--label)]">
+            {title}
+          </h2>
+          {subtitle && (
+            <p className="m-0 mt-0.5 truncate text-[11px] font-medium text-[var(--label-3)]">
+              {subtitle}
+            </p>
+          )}
         </div>
       </div>
-    </button>
+      {trailing}
+    </div>
   )
 }
 
@@ -169,7 +175,6 @@ export default function AddonsMarketplaceView() {
   const [blockedAddon, setBlockedAddon] = useState(null)
 
   const [search, setSearch] = useState('')
-  const [selectedCategory, setSelectedCategory] = useState('all')
   const [sort, setSort] = useState('priority')
   const [filtersOpen, setFiltersOpen] = useState(false)
   const [accessFilter, setAccessFilter] = useState('all')
@@ -206,7 +211,6 @@ export default function AddonsMarketplaceView() {
 
   const baseList = useMemo(() => {
     return allAddons.filter(addon => {
-      if (selectedCategory !== 'all' && addon.group !== selectedCategory) return false
       if (accessFilter !== 'all' && addon.access !== accessFilter) return false
       if (deviceFilter === 'phone' && addon.needs !== 'phone') return false
       if (deviceFilter === 'band' && addon.needs === 'phone') return false
@@ -227,13 +231,12 @@ export default function AddonsMarketplaceView() {
         .toLowerCase()
       return haystack.includes(query)
     })
-  }, [allAddons, selectedCategory, accessFilter, deviceFilter, statusFilter, S, query])
+  }, [allAddons, accessFilter, deviceFilter, statusFilter, S, query])
 
   const sortedList = useMemo(() => sortAddonsForMarket(baseList, sort), [baseList, sort])
 
   const shelves = useMemo(() => {
-    const groupIds = selectedCategory === 'all' ? ADDON_GROUP_ORDER : [selectedCategory]
-    return groupIds
+    return ADDON_GROUP_ORDER
       .filter(groupId => ADDON_GROUPS[groupId])
       .map(groupId => ({
         id: groupId,
@@ -244,11 +247,10 @@ export default function AddonsMarketplaceView() {
         ),
       }))
       .filter(shelf => shelf.items.length > 0)
-  }, [baseList, selectedCategory, sort])
+  }, [baseList, sort])
 
   const isDefaultView =
     !isSearching &&
-    selectedCategory === 'all' &&
     accessFilter === 'all' &&
     deviceFilter === 'all' &&
     statusFilter === 'all'
@@ -265,7 +267,6 @@ export default function AddonsMarketplaceView() {
     setAccessFilter('all')
     setDeviceFilter('all')
     setStatusFilter('all')
-    setSelectedCategory('all')
     setSort('priority')
     setSearch('')
   }
@@ -282,85 +283,69 @@ export default function AddonsMarketplaceView() {
   }
 
   return (
-    <div className="narrow pb-20">
-      <header className="mb-4 mt-2 flex items-start justify-between gap-3">
-        <div>
-          <div className="mb-1 inline-flex items-center gap-1.5 text-[11px] font-bold text-[var(--label-3)]">
-            <Icon name="layers" size={12} />
-            {isFa ? 'کتابخانه ماژول‌ها' : 'Module library'}
-          </div>
-          <h1 className="text-[21px] font-black leading-tight tracking-tight text-[var(--label)]">
-            {isFa ? 'افزودنی‌های بیوپاد' : 'BioPad Add-ons'}
-          </h1>
-        </div>
+    <div className="narrow pb-24">
+      <header className="mb-5 mt-2 flex items-center justify-between gap-3">
+        <h1 className="m-0 text-[21px] font-black leading-tight tracking-tight text-[var(--label)]">
+          {isFa ? 'افزودنی‌های بیوپاد' : 'BioPad Add-ons'}
+        </h1>
 
         <button
           type="button"
           onClick={() => nav(-1)}
           aria-label={isFa ? 'بازگشت' : 'Back'}
-          className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl border border-[var(--border)] bg-[var(--surface)] text-[var(--label)] shadow-xs transition-all hover:bg-[var(--surface-2)] active:scale-95"
+          className="iconbtn sp-back active:scale-95"
         >
-          <Icon name={isFa ? 'chevronLeft' : 'chevronRight'} size={16} />
+          <Icon name={isFa ? 'chevronLeft' : 'chevronRight'} />
+          <span className="sr-only">{isFa ? 'بازگشت' : 'Back'}</span>
         </button>
       </header>
 
-      <section className="relative mb-4 overflow-hidden rounded-[28px] border border-[var(--border)] bg-[var(--surface-card)] p-4 shadow-sm">
-        <span
-          aria-hidden="true"
-          className="pointer-events-none absolute -end-16 -top-20 h-44 w-44 rounded-full bg-[#0284C7]/15 blur-3xl"
-        />
-        <div className="relative">
-          <div className="flex items-center justify-between gap-2">
-            <span className="inline-flex items-center gap-1.5 text-[11px] font-black text-[var(--label-2)]">
-              <span className="h-2 w-2 rounded-full bg-[#0284C7]" />
-              {isFa ? 'کتابخانه افزودنی‌های تو' : 'Your add-on library'}
-            </span>
-            <span className="whitespace-nowrap rounded-full bg-[#0284C7]/10 px-2 py-0.5 text-[10px] font-black text-[#0284C7]">
-              {toPersianDigits(progress)}٪
-            </span>
-          </div>
-
-          <div className="mt-2 flex items-baseline gap-1.5">
-            <span className="text-[26px] font-black leading-none text-[var(--label)]">
+      <section data-tone="blue" className="card !border-0 !p-4 !mb-5">
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-baseline gap-2">
+            <span className="text-[22px] font-black leading-none text-[var(--label)] tabular-nums">
               {toPersianDigits(activeCount)}
             </span>
-            <span className="text-[12px] font-bold text-[var(--label-2)]">
+            <span className="text-xs font-semibold text-[var(--label-2)]">
               {isFa
                 ? `از ${toPersianDigits(totalCount)} ماژول فعال`
                 : `of ${toPersianDigits(totalCount)} modules active`}
             </span>
           </div>
+          <span className="whitespace-nowrap rounded-lg bg-sky-500/12 px-2.5 py-1 text-[11px] font-bold text-sky-700 dark:text-sky-300 tabular-nums">
+            {toPersianDigits(progress)}٪
+          </span>
+        </div>
 
-          <div className="mt-2 h-2 overflow-hidden rounded-full bg-[var(--surface-3)]">
-            <div
-              className="h-full rounded-full transition-all duration-500"
-              style={{ width: `${progress}%`, background: 'linear-gradient(90deg, #0284C7, #38BDF8)' }}
-            />
-          </div>
+        <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-[var(--surface-2)]">
+          <div
+            className="h-full rounded-full bg-[#0284C7] transition-all duration-500"
+            style={{ width: `${progress}%` }}
+          />
+        </div>
 
-          <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-[10.5px] font-bold text-[var(--label-3)]">
-            <span className="inline-flex items-center gap-1 whitespace-nowrap">
-              <span className="h-1.5 w-1.5 rounded-full bg-[#10B981]" />
-              {isFa
-                ? `${toPersianDigits(freeCount)} رایگان`
-                : `${toPersianDigits(freeCount)} free`}
-            </span>
-            <span className="inline-flex items-center gap-1 whitespace-nowrap">
-              <span className="h-1.5 w-1.5 rounded-full bg-[#F59E0B]" />
-              {isFa
-                ? `${toPersianDigits(availableCount)} آماده فعال‌سازی`
-                : `${toPersianDigits(availableCount)} ready to activate`}
-            </span>
-          </div>
+        <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] font-medium text-[var(--label-3)]">
+          <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
+            <span className="size-1.5 rounded-full bg-emerald-500" />
+            {isFa
+              ? `${toPersianDigits(freeCount)} رایگان`
+              : `${toPersianDigits(freeCount)} free`}
+          </span>
+          <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
+            <span className="size-1.5 rounded-full bg-amber-500" />
+            {isFa
+              ? `${toPersianDigits(availableCount)} آماده فعال‌سازی`
+              : `${toPersianDigits(availableCount)} ready to activate`}
+          </span>
         </div>
       </section>
 
-      <div className="mb-3 flex items-center gap-2">
+      <div className="mb-6 flex items-center gap-2.5">
         <label className="relative block flex-1">
           <Icon
             name="magnifier"
             size={15}
-            className="pointer-events-none absolute start-3 top-1/2 -translate-y-1/2 text-[var(--label-3)]"
+            className="pointer-events-none absolute start-3.5 top-1/2 -translate-y-1/2 text-[var(--label-3)]"
           />
           <input
             type="search"
@@ -371,7 +356,7 @@ export default function AddonsMarketplaceView() {
                 ? 'جست‌وجو: خواب، کافئین، کالری، HRV…'
                 : 'Search: sleep, caffeine, calories, HRV…'
             }
-            className="h-11 w-full rounded-2xl border border-[var(--border)] bg-[var(--surface)] ps-9 pe-9 text-[11.5px] font-bold text-[var(--label)] outline-hidden transition-colors placeholder:text-[var(--label-3)] focus:border-[#0284C7]/60"
+            className="h-11 w-full rounded-2xl border-0 bg-[var(--surface)] ps-10 pe-9 text-xs font-medium text-[var(--label)] shadow-xs outline-hidden transition-shadow placeholder:text-[var(--label-3)] focus:ring-2 focus:ring-sky-500/30"
           />
           {search && (
             <button
@@ -390,10 +375,10 @@ export default function AddonsMarketplaceView() {
           onClick={() => setFiltersOpen(open => !open)}
           aria-expanded={filtersOpen}
           aria-label={isFa ? 'فیلتر و مرتب‌سازی' : 'Filter and sort'}
-          className={`relative grid h-11 w-11 shrink-0 place-items-center rounded-2xl border transition-colors ${
+          className={`relative grid size-11 shrink-0 place-items-center rounded-2xl shadow-xs transition-colors cursor-pointer ${
             filtersOpen || activeFilterCount > 0
-              ? 'border-[#0284C7] bg-[#0284C7]/10 text-[#0284C7]'
-              : 'border-[var(--border)] bg-[var(--surface)] text-[var(--label)] hover:bg-[var(--surface-2)]'
+              ? 'bg-sky-500/14 text-sky-700 dark:text-sky-300'
+              : 'bg-[var(--surface)] text-[var(--label)] hover:bg-[var(--surface-2)]'
           }`}
         >
           <Icon name="filter" size={16} />
@@ -405,51 +390,8 @@ export default function AddonsMarketplaceView() {
         </button>
       </div>
 
-      <div className="mb-4 flex items-center gap-1.5 overflow-x-auto scrollbar-none -mx-4 px-4 pb-1">
-        <button
-          type="button"
-          onClick={() => setSelectedCategory('all')}
-          aria-pressed={selectedCategory === 'all'}
-          className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-3 py-1.5 text-[11px] font-black transition-colors ${
-            selectedCategory === 'all'
-              ? 'border-transparent bg-[var(--label)] text-[var(--surface)] shadow-sm'
-              : 'border-[var(--border)] bg-[var(--surface)] text-[var(--label-2)] hover:bg-[var(--surface-2)]'
-          }`}
-        >
-          <Icon name="grid" size={12} />
-          {isFa ? 'همه' : 'All'}
-          <span className="text-[9.5px] opacity-70">{toPersianDigits(totalCount)}</span>
-        </button>
-
-        {ADDON_GROUP_ORDER.filter(groupId => ADDON_GROUPS[groupId]).map(groupId => {
-          const group = ADDON_GROUPS[groupId]
-          const isSelected = selectedCategory === groupId
-          const count = allAddons.filter(addon => addon.group === groupId).length
-          return (
-            <button
-              key={groupId}
-              type="button"
-              onClick={() => setSelectedCategory(groupId)}
-              aria-pressed={isSelected}
-              className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-3 py-1.5 text-[11px] font-black transition-colors ${
-                isSelected
-                  ? 'border-transparent bg-[var(--label)] text-[var(--surface)] shadow-sm'
-                  : 'border-[var(--border)] bg-[var(--surface)] text-[var(--label-2)] hover:bg-[var(--surface-2)]'
-              }`}
-            >
-              <span
-                className="h-1.5 w-1.5 rounded-full"
-                style={{ background: group.color || '#0284C7' }}
-              />
-              {isFa ? group.label : group.labelEn}
-              <span className="text-[9.5px] opacity-70">{toPersianDigits(count)}</span>
-            </button>
-          )
-        })}
-      </div>
-
       {filtersOpen && (
-        <div className="mb-4 space-y-3 rounded-2xl border border-[var(--border)] bg-[var(--surface-card)] p-3.5 shadow-sm">
+        <div className="mb-6 space-y-3.5 rounded-3xl bg-[var(--surface)] p-4 shadow-sm">
           <FilterRow
             label={isFa ? 'مرتب‌سازی' : 'Sort by'}
             options={SORTS}
@@ -526,7 +468,7 @@ export default function AddonsMarketplaceView() {
               </button>
             </div>
           ) : (
-            <div className="space-y-2.5">
+            <div className="flex flex-col gap-3.5">
               {sortedList.map(addon => (
                 <AddonMarketCard
                   key={addon.id}
@@ -544,22 +486,14 @@ export default function AddonsMarketplaceView() {
       ) : (
         <>
           {featured.length > 0 && (
-            <section className="mb-6">
-              <div className="mb-2.5 flex items-end justify-between gap-2 px-0.5">
-                <div>
-                  <h2 className="flex items-center gap-1.5 text-[14px] font-black text-[var(--label)]">
-                    <Icon name="sparkles" size={14} className="text-[#0284C7]" />
-                    {isFa ? 'پیشنهاد برای شروع' : 'Start here'}
-                  </h2>
-                  <p className="mt-0.5 text-[10.5px] text-[var(--label-3)]">
-                    {isFa
-                      ? 'ماژول‌هایی که سریع‌ترین ارزش را می‌سازند'
-                      : 'Modules that pay off fastest'}
-                  </p>
-                </div>
-              </div>
+            <section className="mb-7">
+              <SectionHeader
+                icon="sparkles"
+                color="#0284C7"
+                title={isFa ? 'پیشنهاد برای شروع' : 'Start here'}
+              />
 
-              <div className="flex snap-x snap-mandatory gap-3 overflow-x-auto scrollbar-none -mx-4 px-4 pb-2">
+              <div className="flex snap-x snap-mandatory gap-3 overflow-x-auto scrollbar-none pb-2 pt-0.5">
                 {featured.map(addon => (
                   <FeaturedAddonCard
                     key={addon.id}
@@ -573,50 +507,45 @@ export default function AddonsMarketplaceView() {
           )}
 
           {isDefaultView && activeAddonsList.length > 0 && (
-            <section className="mb-6">
-              <div className="mb-2.5 flex items-center justify-between gap-2 px-0.5">
-                <h2 className="flex min-w-0 items-center gap-1.5 text-[13px] font-black text-[var(--label)]">
-                  <span className="h-2 w-2 shrink-0 rounded-full bg-emerald-500" />
-                  <span className="truncate">
-                    {isFa
-                      ? `فعال روی حساب تو (${toPersianDigits(activeAddonsList.length)})`
-                      : `Active on your account (${toPersianDigits(activeAddonsList.length)})`}
-                  </span>
-                </h2>
-                <button
-                  type="button"
-                  onClick={() => setStatusFilter('active')}
-                  className="shrink-0 whitespace-nowrap text-[10.5px] font-black text-[#0284C7]"
-                >
-                  {isFa ? 'مدیریت' : 'Manage'}
-                </button>
-              </div>
+            <section className="mb-7">
+              <SectionHeader
+                icon="check"
+                color="#10B981"
+                title={
+                  isFa
+                    ? `فعال روی حساب تو (${toPersianDigits(activeAddonsList.length)})`
+                    : `Active on your account (${toPersianDigits(activeAddonsList.length)})`
+                }
+                trailing={
+                  <button
+                    type="button"
+                    onClick={() => setStatusFilter('active')}
+                    className="shrink-0 whitespace-nowrap rounded-full bg-sky-500/10 px-3 py-1 text-[11px] font-bold text-sky-700 dark:text-sky-300 transition-colors hover:bg-sky-500/16 cursor-pointer"
+                  >
+                    {isFa ? 'مدیریت' : 'Manage'}
+                  </button>
+                }
+              />
 
-              <div className="flex gap-2 overflow-x-auto scrollbar-none -mx-4 px-4 pb-1">
+              <div className="flex gap-2.5 overflow-x-auto scrollbar-none pb-1.5">
                 {activeAddonsList.map(addon => (
                   <button
                     key={addon.id}
                     type="button"
                     onClick={() => handleSelectAddon(addon)}
-                    className="group inline-flex shrink-0 items-center gap-2 rounded-2xl border border-[var(--border)] bg-[var(--surface-card)] px-2.5 py-2 text-start shadow-xs transition-all hover:-translate-y-0.5 hover:shadow-md active:scale-95"
+                    className="group inline-flex shrink-0 items-center gap-2.5 rounded-2xl bg-[var(--surface)] px-3 py-2.5 text-start shadow-xs transition-opacity active:opacity-85 cursor-pointer"
                   >
                     <span
-                      className="grid h-8 w-8 place-items-center rounded-xl"
+                      className="grid size-8 shrink-0 place-items-center rounded-xl"
                       style={{
-                        background: `${addon.colors?.[0] || '#0284C7'}1A`,
+                        background: `${addon.colors?.[0] || '#0284C7'}18`,
                         color: addon.colors?.[0] || '#0284C7',
                       }}
                     >
                       <Icon name={addon.icon || 'sparkles'} size={15} />
                     </span>
-                    <span className="min-w-0">
-                      <span className="block max-w-[132px] truncate text-[11.5px] font-black text-[var(--label)]">
-                        {isFa ? addon.name : addon.englishName}
-                      </span>
-                      <span className="mt-0.5 flex items-center gap-0.5 text-[9.5px] font-bold text-emerald-600 dark:text-emerald-400">
-                        <Icon name="check" size={9} />
-                        {isFa ? 'فعال و متصل' : 'Active'}
-                      </span>
+                    <span className="max-w-[144px] truncate text-xs font-bold text-[var(--label)]">
+                      {isFa ? addon.name : addon.englishName}
                     </span>
                   </button>
                 ))}
@@ -624,37 +553,22 @@ export default function AddonsMarketplaceView() {
             </section>
           )}
 
-          <div className="space-y-6">
+          <div className="space-y-8">
             {shelves.map(shelf => (
               <section key={shelf.id}>
-                <div className="mb-2.5 flex items-center justify-between gap-2 px-0.5">
-                  <div className="flex min-w-0 items-center gap-2.5">
-                    <div
-                      className="grid h-9 w-9 shrink-0 place-items-center rounded-xl"
-                      style={{
-                        background: `${shelf.group.color || '#0284C7'}18`,
-                        color: shelf.group.color || '#0284C7',
-                      }}
-                    >
-                      <Icon name={shelf.group.icon || 'folder'} size={17} />
-                    </div>
-                    <div className="min-w-0">
-                      <h2 className="truncate text-[14px] font-black leading-tight text-[var(--label)]">
-                        {isFa ? shelf.group.label : shelf.group.labelEn}
-                      </h2>
-                      {isFa && (
-                        <p className="truncate text-[10.5px] text-[var(--label-3)]">
-                          {shelf.group.blurb}
-                        </p>
-                      )}
-                    </div>
-                  </div>
-                  <span className="shrink-0 whitespace-nowrap rounded-full bg-[var(--surface-2)] px-2 py-0.5 text-[10px] font-black text-[var(--label-2)]">
-                    {toPersianDigits(shelf.items.length)} {isFa ? 'افزودنی' : 'add-ons'}
-                  </span>
-                </div>
+                <SectionHeader
+                  icon={shelf.group.icon || 'folder'}
+                  color={shelf.group.color || '#0284C7'}
+                  title={isFa ? shelf.group.label : shelf.group.labelEn}
+                  subtitle={isFa ? shelf.group.blurb : undefined}
+                  trailing={
+                    <span className="shrink-0 whitespace-nowrap rounded-full bg-[var(--surface-2)] px-2.5 py-0.5 text-[11px] font-semibold text-[var(--label-2)] tabular-nums">
+                      {toPersianDigits(shelf.items.length)} {isFa ? 'افزودنی' : 'add-ons'}
+                    </span>
+                  }
+                />
 
-                <div className="space-y-2.5">
+                <div className="flex flex-col gap-3.5">
                   {shelf.items.map(addon => (
                     <AddonMarketCard
                       key={addon.id}

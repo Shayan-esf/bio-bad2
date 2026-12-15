@@ -11,3 +11,10 @@ export {
   deriveSocialHandle,
   computeSocialProfileStats,
 } from './lib/social-profile-stats.js'
+
+export { ProfileBox, ProfilePortal } from './components/ProfileBox.jsx'
+export {
+  default as MedalShelfCard,
+  MedalDetailModal,
+  AwardsGalleryModal,
+} from './components/MedalShelfCard.jsx'

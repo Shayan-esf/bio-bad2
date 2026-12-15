@@ -50,6 +50,16 @@
   0%, 100% { box-shadow: 0 4px 14px -2px var(--tw-shadow-color, rgb(16 185 129 / 0.25)); }
   50%      { box-shadow: 0 4px 22px 0 var(--tw-shadow-color, rgb(16 185 129 / 0.45)); }
 }
+/* 3D Streak Hero Medallion: slow, continuous 360-degree showcase rotation on the compositor. */
+@keyframes streakHeroSpin3d {
+  0%   { transform: rotateX(7deg) rotateY(0deg); }
+  100% { transform: rotateX(7deg) rotateY(360deg); }
+}
+
+@keyframes streakReliefSpin3d {
+  0%, 15% { transform: rotateX(13deg) rotateY(-27deg); }
+  100% { transform: rotateX(13deg) rotateY(333deg); }
+}
 
 /* The app themes from `data-theme` on <html> (the settings switch), not from the OS.
    Tailwind v4's stock `dark:` follows prefers-color-scheme, so the two disagreed
@@ -1217,6 +1227,51 @@ html[dir="rtl"] .sb-back-btn [data-icon="chevronRight"] {
   pointer-events: none;
 }
 
+/* Keep header action icons legible and consistent without changing button backgrounds or card icons. */
+.page-header .iconbtn,
+.page-header .page-header-btn,
+.page-header-sticky-wrapper .iconbtn,
+.plan-header-actions .iconbtn {
+  color: #374151;
+}
+
+.page-header .iconbtn:hover,
+.page-header .page-header-btn:hover,
+.page-header-sticky-wrapper .iconbtn:hover,
+.plan-header-actions .iconbtn:hover {
+  color: var(--label);
+}
+
+:root[data-theme="dark"] .page-header .iconbtn,
+:root[data-theme="dark"] .page-header .page-header-btn,
+:root[data-theme="dark"] .page-header-sticky-wrapper .iconbtn,
+:root[data-theme="dark"] .plan-header-actions .iconbtn {
+  color: #d1d5db;
+}
+
+:root[data-theme="dark"] .page-header .iconbtn:hover,
+:root[data-theme="dark"] .page-header .page-header-btn:hover,
+:root[data-theme="dark"] .page-header-sticky-wrapper .iconbtn:hover,
+:root[data-theme="dark"] .plan-header-actions .iconbtn:hover {
+  color: var(--label);
+}
+
+.page-header .iconbtn > svg,
+.page-header .page-header-btn > svg,
+.page-header-sticky-wrapper .iconbtn > svg,
+.plan-header-actions .iconbtn > svg {
+  width: 20px !important;
+  height: 20px !important;
+  flex: none;
+  color: currentColor;
+  --icon-stroke: 1.75;
+}
+
+/* Preserve the small PDF lettering while keeping it visible at header size. */
+.page-header .iconbtn > svg[data-icon="filePdf"] path:last-child {
+  stroke-width: 1.5;
+}
+
 @media (min-width: 640px) {
   .page-header-actions .iconbtn,
   .page-header-back-btn {
@@ -1233,13 +1288,25 @@ html[dir="rtl"] .sb-back-btn [data-icon="chevronRight"] {
 }
 
 .iconbtn.on,
-.iconbtn[aria-pressed="true"] {
+.iconbtn[aria-pressed="true"],
+.page-header .iconbtn.on,
+.page-header .iconbtn[aria-pressed="true"],
+.page-header-sticky-wrapper .iconbtn.on,
+.page-header-sticky-wrapper .iconbtn[aria-pressed="true"],
+.plan-header-actions .iconbtn.on,
+.plan-header-actions .iconbtn[aria-pressed="true"] {
   background: var(--primary-action, #0a090a);
   color: var(--on-primary, #ffffff);
 }
 
 :root[data-theme="dark"] .iconbtn.on,
-:root[data-theme="dark"] .iconbtn[aria-pressed="true"] {
+:root[data-theme="dark"] .iconbtn[aria-pressed="true"],
+:root[data-theme="dark"] .page-header .iconbtn.on,
+:root[data-theme="dark"] .page-header .iconbtn[aria-pressed="true"],
+:root[data-theme="dark"] .page-header-sticky-wrapper .iconbtn.on,
+:root[data-theme="dark"] .page-header-sticky-wrapper .iconbtn[aria-pressed="true"],
+:root[data-theme="dark"] .plan-header-actions .iconbtn.on,
+:root[data-theme="dark"] .plan-header-actions .iconbtn[aria-pressed="true"] {
   background: #ffffff;
   color: #0a090a;
 }
@@ -6868,7 +6935,9 @@ body.no-tabbar.resting.resting-pacer #app {
   overflow: hidden;
 }
 
-.sheet:has(.goal-setting-sheet) .grab {
+.sheet:has(.goal-setting-sheet) .grab,
+.sheet:has(.comprehensive-analysis-sheet) .grab,
+.sheet:has(.onboarding-questionnaire) .grab {
   display: none;
 }
 

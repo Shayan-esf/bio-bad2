@@ -206,6 +206,55 @@ export function computeSocialProfileStats(S, profile, isFa = true) {
   const totalHours = Math.floor(totalDurationSec / 3600)
   const onboarded = Boolean(profile?.fullName || profile?.onboardingDone || totalSessions > 0)
 
+  // BioPad feature metrics for expanded awards catalog
+  const calorieLogs = S?.calories?.logs && typeof S.calories.logs === 'object' ? S.calories.logs : {}
+  const calorieDays = Object.values(calorieLogs).filter(day => {
+    if (Array.isArray(day)) return day.length > 0
+    if (day && typeof day === 'object') {
+      return (Array.isArray(day.items) && day.items.length > 0)
+        || (Array.isArray(day.meals) && day.meals.length > 0)
+        || Number(day.kcal || day.calories || 0) > 0
+    }
+    return false
+  }).length
+
+  const waterDaySet = new Set()
+  const nutLogs = S?.nutrition?.logs && typeof S.nutrition.logs === 'object' ? S.nutrition.logs : {}
+  for (const [k, v] of Object.entries(nutLogs)) {
+    if (v && Number(v.waterMl || v.water || 0) > 0) waterDaySet.add(k)
+  }
+  const calWater = S?.calories?.water && typeof S.calories.water === 'object' ? S.calories.water : {}
+  for (const [k, v] of Object.entries(calWater)) {
+    const ml = typeof v === 'number' ? v : Number(v?.ml || v?.amount || v?.total || 0)
+    if (ml > 0) waterDaySet.add(k)
+  }
+  const waterDays = waterDaySet.size
+
+  const weighIns = Array.isArray(S?.bodyweight)
+    ? S.bodyweight.filter(b => b && Number(b.w) > 0).length
+    : 0
+  const measurements = Array.isArray(S?.measurements) ? S.measurements.length : 0
+
+  const sleepLogs = S?.sleep && typeof S.sleep === 'object' ? S.sleep : {}
+  const sleepDays = Object.values(sleepLogs).filter(
+    v => v && (Number(v.totalMinutes || v.mainMinutes || 0) > 0 || v.recorded)
+  ).length
+
+  const challengesCompleted = Array.isArray(S?.challengeRuns)
+    ? S.challengeRuns.filter(r => r && r.completedAt).length
+    : 0
+
+  const fastHistory = Array.isArray(S?.fasting?.history) ? S.fasting.history : []
+  const fastsCompleted = fastHistory.filter(f => f && (f.completed || f.end)).length
+
+  const dayNotes = S?.dayNotes && typeof S.dayNotes === 'object' ? S.dayNotes : {}
+  const journalDays = Object.values(dayNotes).filter(n => n && (n.text || n.tag)).length
+
+  const temptationLogs = Array.isArray(S?.temptations?.logs) ? S.temptations.logs : []
+  const temptationWins = temptationLogs.filter(
+    l => l && l.resisted !== false && l.outcome !== 'ate'
+  ).length
+
   const metricValues = {
     onboarded: onboarded ? 1 : 0,
     sessions: totalSessions,
@@ -215,6 +264,15 @@ export function computeSocialProfileStats(S, profile, isFa = true) {
     volumeKg: Math.round(totalVolumeKg),
     sets: totalSets,
     hours: totalHours,
+    calorieDays,
+    waterDays,
+    weighIns,
+    measurements,
+    sleepDays,
+    challengesCompleted,
+    fastsCompleted,
+    journalDays,
+    temptationWins,
   }
 
   const seenSet = new Set(Array.isArray(profile?.seenMedals) ? profile.seenMedals : [])
