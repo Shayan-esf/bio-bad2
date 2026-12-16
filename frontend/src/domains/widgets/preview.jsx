@@ -3,7 +3,7 @@ import { createRoot } from 'react-dom/client'
 import { isoOf } from '@shared/lib/i18n/format.js'
 import { fastingWindow } from '@domains/nutrition/lib/fasting/fasting.js'
 import { buildWidgetSnapshot, WIDGET_CATALOG, fmtWidgetNum } from './lib/widget-snapshot.js'
-import { dailyIds, loadWidgetAnatomy } from './lib/blue-widgets.js'
+import { dailyIds } from './lib/blue-widgets.js'
 import { renderWidgetPng } from './lib/widget-renderer.js'
 import './preview.css'
 
@@ -40,7 +40,25 @@ function Preview() {
   const [state, set] = useState(() => sample())
   const [panel, show] = useState(null)
   const [message, say] = useState('')
-  const snap = buildWidgetSnapshot(state)
+  const [widgetStyle, setStyle] = useState(() => new URLSearchParams(location.search).get('style') === 'classic' ? 'classic' : 'pixel')
+  useEffect(() => {
+    let date = isoOf(new Date())
+    const rollover = () => {
+      const next = isoOf(new Date())
+      if (date === next) return
+      date = next
+      set(sample())
+      show(null)
+      say('')
+    }
+    const timer = setInterval(rollover, 15000)
+    document.addEventListener('visibilitychange', rollover)
+    return () => {
+      clearInterval(timer)
+      document.removeEventListener('visibilitychange', rollover)
+    }
+  }, [])
+  const snap = buildWidgetSnapshot({ ...state, widgetStyle })
   const { day, today, fasting } = snap
   const cal = state.calories
   const logs = cal.days[day] || {}
@@ -77,6 +95,10 @@ function Preview() {
       <header><b dir="ltr">BIOPAD</b><button onClick={() => setDark(!dark)}>{dark ? '☀ روشن' : '☾ تیره'}</button></header>
       <h1>ویجت‌های بیوپاد</h1>
       <p>برای امتحان کردن، روی هر ویجت بزن. داده‌ها آزمایشی‌اند.</p>
+      <div className="styles" role="group" aria-label="طرح ویجت">
+        {['pixel', 'classic'].map(style => <button key={style} aria-pressed={widgetStyle === style}
+          onClick={() => setStyle(style)}>{style === 'pixel' ? 'پیکسل سفید' : 'کلاسیک'}</button>)}
+      </div>
       <div className="board">
         {dailyIds.map(id => id === 'water' ? <div key={id} className="water">
           <img src={renderWidgetPng(id,snap,dark)} alt={'آب امروز '+fmtWidgetNum(snap.water.valueMl)+' میلی‌لیتر'} />
@@ -109,5 +131,5 @@ function Preview() {
   </main>
 }
 
-Promise.all([loadWidgetAnatomy(), ...[700,900].map(weight=>document.fonts.load(weight+' 24px IRANYekanXFaNum'))])
+Promise.all([700,900].map(weight=>document.fonts.load(weight+' 24px IRANYekanXFaNum')))
   .finally(()=>createRoot(document.getElementById('root')).render(<Preview />))

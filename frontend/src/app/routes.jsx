@@ -75,6 +75,8 @@ const ToolDetailView = lazyDefault(() => import('@views/tools/ToolDetailView.jsx
 const NutritionAnalyticsView = lazyDefault(() => import('@views/nutrition/NutritionAnalyticsView.jsx'))
 const DietPlanView = lazyDefault(() => import('@views/nutrition/DietPlanView.jsx'))
 const CalorieCounterView = lazyDefault(() => import('@views/nutrition/CalorieCounterView.jsx'))
+const RecipesView = lazyDefault(() => import('@views/nutrition/RecipesView.jsx'))
+const RecipeDetailView = lazyDefault(() => import('@views/nutrition/RecipeDetailView.jsx'))
 const HydrationView = lazyDefault(() => import('@views/nutrition/HydrationView.jsx'))
 const CaffeineView = lazyDefault(() => import('@views/nutrition/CaffeineView.jsx'))
 const FastingView = lazyDefault(() => import('@views/nutrition/FastingView.jsx'))
@@ -137,6 +139,8 @@ export default function AppRoutes() {
         <Route path="/health" element={<HealthView />} />
         <Route path="/health/records/:metric" element={<HealthRecordsDetailView />} />
         <Route path="/calories" element={<CalorieCounterView />} />
+        <Route path="/recipes" element={<RecipesView />} />
+        <Route path="/recipes/:id" element={<RecipeDetailView />} />
         <Route path="/nutrition-analytics" element={<NutritionAnalyticsView />} />
         <Route path="/hydration" element={<HydrationView />} />
         <Route path="/water" element={<Navigate to="/hydration" replace />} />

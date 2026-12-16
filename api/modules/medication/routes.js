@@ -5,6 +5,7 @@ import { ALL_DAYS, reminderDays, reminderList, validDays, validTime, validZone }
 import { medicationIntakeStore } from './intake-store.js';
 import { medicationBrands } from './brand-aliases.js';
 import { checkRoutineInteractions, createInteractionIndex } from './ddinter.js';
+import { extractNutrientTimingTips } from './nutrient-timing.js';
 
 const SEARCH_LIMIT = 12;
 const MAX_REMINDERS = 24;
@@ -191,7 +192,12 @@ export function medicationRoutes({ json, readBody, sessionOf, localAdmin, isAdmi
         const context = await interactionContext();
         if (!currentOwner(req, user, wasLocal)) return json(res, 401, { error: 'sign_in_required' });
         const alerts = interactionAlerts(user, context);
-        return json(res, 200, { items: list(user), ...(alerts.length ? { interactionAlerts: alerts } : {}) });
+        const nutrientTimingTips = extractNutrientTimingTips(reminderList(user));
+        return json(res, 200, {
+          items: list(user),
+          ...(alerts.length ? { interactionAlerts: alerts } : {}),
+          ...(nutrientTimingTips.length ? { nutrientTimingTips } : {}),
+        });
       }
       if (!validDate(date)) return json(res, 400, { error: 'invalid_medication_date' });
       return json(res, 200, { items: list(user), taken: intakeStore.load(user.id)[date] || [] });

@@ -129,8 +129,8 @@ export default function AiAssistantView() {
         handleSelectModel={handleSelectModel}
       />
 
-      {/* Live Rest Timer, Biometric Strip, Offline Banner & Active Workout HUD */}
-      {(isOffline || messages.length > 0 || activeWorkout || (timer && timer.left > 0) || liveBiometrics?.battery !== null || liveBiometrics?.sleepHours !== null || liveBiometrics?.stress !== null || liveBiometrics?.hrv !== null) && (
+      {/* Live Rest Timer, Offline Banner & Active Workout HUD */}
+      {(isOffline || messages.length > 0 || activeWorkout || pinnedAdvice || (timer && timer.left > 0)) && (
         <AssistantHud
           isFa={isFa}
           timer={timer}
@@ -145,7 +145,6 @@ export default function AiAssistantView() {
           pinnedAdvice={pinnedAdvice}
           setPinnedAdvice={setPinnedAdvice}
           toast={toast}
-          liveBiometrics={liveBiometrics}
           handleSend={handleSend}
           isOffline={isOffline}
           handleOfflineTool={handleOfflineTool}

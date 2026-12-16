@@ -6,7 +6,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import * as coachConfig from './modules/coach/config.js';
 import { coachRoutes } from './modules/coach/routes.js'; import { assistantRoutes } from './modules/assistant/routes.js'; import { assistantCircuitBreaker } from './modules/assistant/circuit-breaker.js';
-import { calorieRoutes } from './modules/calories/routes.js'; import { healthRoutes } from './modules/health/routes.js';
+import { calorieRoutes } from './modules/calories/routes.js'; import { recipeRoutes } from './modules/recipes/routes.js'; import { healthRoutes } from './modules/health/routes.js';
 import { dietRoutes } from './modules/diet/routes.js'; import { supplementRoutes } from './modules/supplements/routes.js';
 import { checkinRoutes } from './modules/checkin/routes.js';
 import { loadCheckinStore } from './modules/checkin/store.js';
@@ -208,7 +208,7 @@ const routeFactories = [
   contentRoutes, syncRoutes, challengeRoutes, pushRoutes, coachManagementRoutes, coachVideoCourseRoutes, coachingRoutes,
   gymRoutes, adminRoutes, accountRoutes, authRoutes, referralRoutes,
   ...(PASSWORD_LOGIN ? [passwordRoutes] : []),
-  coachRoutes, assistantRoutes, calorieRoutes, healthRoutes, dietRoutes, supplementRoutes, checkinRoutes,
+  coachRoutes, assistantRoutes, calorieRoutes, recipeRoutes, healthRoutes, dietRoutes, supplementRoutes, checkinRoutes,
   membershipRoutes, visionRoutes, telegramSyncRoutes, stravaRoutes, medicationRoutes, ...(MEDIA_ON ? [mediaApiRoutes] : [])
 ];
 

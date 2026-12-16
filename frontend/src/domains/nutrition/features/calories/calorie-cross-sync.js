@@ -254,7 +254,28 @@ export function extractMedicationMealHints(customReminders = null) {
         id: row.id,
         name: row.name,
         slotHint: 'breakfast',
-        textFa: `«${row.name}» جذب بهتری با معده خالی یا فاصله از لبنیات و کافئین دارد.`,
+        textFa: `«${row.name}» جذب بهتری با فاصله از چای، قهوه و لبنیات دارد (و آهن با ویتامین C بهتر جذب می‌شود).`,
+      })
+    } else if (/(?:کلسیم|calcium)/u.test(norm)) {
+      hints.push({
+        id: row.id,
+        name: row.name,
+        slotHint: 'dinner',
+        textFa: `«${row.name}» را با فاصله از مکمل آهن یا زینک و همراه غذا مصرف کنید.`,
+      })
+    } else if (/(?:منیزیم|magnesium)/u.test(norm)) {
+      hints.push({
+        id: row.id,
+        name: row.name,
+        slotHint: 'dinner',
+        textFa: `«${row.name}» در وعدهٔ عصر یا شب به ریکاوری و کیفیت خواب کمک می‌کند.`,
+      })
+    } else if (/(?:کراتین|creatine)/u.test(norm)) {
+      hints.push({
+        id: row.id,
+        name: row.name,
+        slotHint: 'lunch',
+        textFa: `«${row.name}» همراه وعدهٔ غذایی و با آب کافی جذب و تحمل بهتری دارد.`,
       })
     }
   }

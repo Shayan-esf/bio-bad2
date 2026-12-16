@@ -20,6 +20,7 @@ public class BioPadWidgetsPlugin: CAPPlugin, CAPBridgedPlugin {
             call.resolve()
             return
         }
+        defaults.set(call.getString("schedule") ?? "{}", forKey: "schedule")
         defaults.set(call.getString("snapshot") ?? "{}", forKey: "snapshot")
         defaults.set(call.getBool("glass") ?? false, forKey: "glass")
         defaults.set(call.getDouble("opacity") ?? 0.92, forKey: "opacity")
@@ -81,7 +82,7 @@ public class BioPadWidgetsPlugin: CAPPlugin, CAPBridgedPlugin {
             let b64 = dataUrl.components(separatedBy: ",").last ?? dataUrl
             if let data = Data(base64Encoded: b64) {
                 let out = dir.appendingPathComponent("\(key)_\(suffix).png")
-                try? data.write(to: out)
+                try? data.write(to: out, options: .atomic)
             }
         }
     }

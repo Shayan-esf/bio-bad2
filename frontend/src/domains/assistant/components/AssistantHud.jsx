@@ -15,19 +15,11 @@ export default function AssistantHud({
   pinnedAdvice,
   setPinnedAdvice,
   toast,
-  liveBiometrics,
   handleSend,
   isOffline = false,
   handleOfflineTool,
   PINNED_ADVICE_KEY = 'biopod_pinned_ai_advice_v1',
 }) {
-  const hasBio = liveBiometrics && (
-    liveBiometrics.battery !== null ||
-    liveBiometrics.sleepHours !== null ||
-    liveBiometrics.stress !== null ||
-    liveBiometrics.hrv !== null ||
-    liveBiometrics.daysSinceLastWorkout !== null
-  )
   return (
     <>
       {/* Offline / Weak-Signal Gym Tools Banner */}
@@ -60,36 +52,6 @@ export default function AssistantHud({
                   </button>
                 ))}
               </div>
-            )}
-          </div>
-        </div>
-      )}
-
-      {/* Live Biometric Awareness Strip */}
-      {hasBio && (
-        <div className="relative z-20 w-full max-w-2xl mx-auto px-4 pt-2">
-          <div className="px-3 py-1.5 rounded-xl bg-white/80 dark:bg-[#141522]/85 border border-black/[0.06] dark:border-white/[0.08] backdrop-blur-md flex items-center gap-2 overflow-x-auto no-scrollbar text-[11px] font-bold text-[var(--label-2)]">
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0" />
-            {liveBiometrics.battery !== null && (
-              <span className="shrink-0">{isFa ? `آمادگی ${formatDigits(liveBiometrics.battery)}٪` : `Readiness ${liveBiometrics.battery}%`}</span>
-            )}
-            {liveBiometrics.sleepHours !== null && (
-              <span className="shrink-0 opacity-80">· {isFa ? `خواب ${formatDigits(liveBiometrics.sleepHours)} ساعت` : `Sleep ${liveBiometrics.sleepHours}h`}</span>
-            )}
-            {liveBiometrics.stress !== null && (
-              <span className={`shrink-0 ${Number(liveBiometrics.stress) >= 4 ? 'text-rose-600 dark:text-rose-400' : 'opacity-80'}`}>
-                · {isFa ? `استرس ${formatDigits(liveBiometrics.stress)}/۵` : `Stress ${liveBiometrics.stress}/5`}
-              </span>
-            )}
-            {liveBiometrics.hrv !== null && (
-              <span className="shrink-0 opacity-80">· HRV {formatDigits(Math.round(liveBiometrics.hrv))}</span>
-            )}
-            {liveBiometrics.daysSinceLastWorkout !== null && (
-              <span className="shrink-0 opacity-80">
-                · {liveBiometrics.daysSinceLastWorkout === 0
-                  ? (isFa ? 'تمرین امروز ثبت شده' : 'Trained today')
-                  : (isFa ? `آخرین تمرین: ${formatDigits(liveBiometrics.daysSinceLastWorkout)} روز پیش` : `Last workout: ${liveBiometrics.daysSinceLastWorkout}d ago`)}
-              </span>
             )}
           </div>
         </div>

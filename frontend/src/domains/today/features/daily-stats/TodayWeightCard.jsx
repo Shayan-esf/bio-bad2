@@ -48,9 +48,13 @@ export default function TodayWeightCard({ S, nav }) {
       <button
         type="button"
         onClick={() => bwSheet()}
-        className="flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-[var(--surface-2)] px-3 text-xs font-extrabold text-[var(--label)] transition-colors hover:bg-[var(--surface-3)] focus-visible:outline-2 focus-visible:outline-[var(--label-2)]"
+        className={`flex min-h-[46px] w-full cursor-pointer items-center justify-center gap-2 rounded-[14px] border px-4 text-sm font-extrabold transition-[background-color,border-color,transform] active:scale-[0.985] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--label)] ${
+          isLoggedToday
+            ? 'border-black/[0.06] bg-[var(--surface-3)] text-[var(--label)] hover:bg-[var(--surface-2)] dark:border-white/10'
+            : 'border-amber-600/20 bg-amber-500/12 text-amber-800 hover:bg-amber-500/18 dark:border-amber-400/24 dark:bg-amber-400/14 dark:text-amber-300 dark:hover:bg-amber-400/22'
+        }`}
       >
-        {!isLoggedToday && <Icon name="plus" style={{ fontSize: 13 }} />}
+        {!isLoggedToday && <Icon name="plus" size={18} />}
         {action}
       </button>
     </section>

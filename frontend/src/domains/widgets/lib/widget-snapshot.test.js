@@ -36,6 +36,12 @@ describe('widget-snapshot', () => {
     })
   })
 
+  it('keeps white pixels opt-in and independent of transparency', () => {
+    expect(buildWidgetSnapshot({}).appearance.style).toBe('classic')
+    expect(buildWidgetSnapshot({ widgetStyle: 'pixel', widgetGlass: false }).appearance)
+      .toMatchObject({ style: 'pixel', glass: false })
+  })
+
   it('computes streak, weekly sessions, nutrition totals, and glass appearance', () => {
     const S = {
       lang: 'fa',

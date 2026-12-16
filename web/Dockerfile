@@ -23,6 +23,7 @@ RUN npm ci --ignore-scripts
 COPY api/modules/coach/core/ /app/api/modules/coach/core/
 COPY api/modules/assistant/harness/shield.js /app/api/modules/assistant/harness/shield.js
 COPY api/modules/assistant/today-plan.js /app/api/modules/assistant/today-plan.js
+COPY api/modules/recipes/engine.js /app/api/modules/recipes/engine.js
 # coach/core imports the exercise library (../../exercises/library.js), which is bundled into
 # the phone build through the same @server alias.
 COPY api/modules/exercises/library.js api/modules/exercises/library-data.js /app/api/modules/exercises/

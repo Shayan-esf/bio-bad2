@@ -11094,6 +11094,199 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/CalorieFailure' }
 
+  /api/recipes/categories:
+    get:
+      tags: [nutrition]
+      operationId: recipeCategories
+      summary: 'List recipe categories and diet tags'
+      responses:
+        '200':
+          description: '`{ ok: true, categories, dietTags }`.'
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [ok, categories, dietTags]
+                properties:
+                  ok: { type: boolean, const: true }
+                  categories: { type: array, items: { type: object } }
+                  dietTags: { type: array, items: { type: object } }
+
+  /api/recipes:
+    get:
+      tags: [nutrition]
+      operationId: recipesSearch
+      summary: 'Search and filter recipes with macro, allergen, fridge-ingredient, step, and favorite filters'
+      parameters:
+        - { name: q, in: query, schema: { type: string } }
+        - { name: category, in: query, schema: { type: string, default: all } }
+        - { name: subcatFa, in: query, schema: { type: string } }
+        - { name: dietTag, in: query, schema: { type: string } }
+        - { name: hasSteps, in: query, schema: { type: string, enum: ['true', 'false'] } }
+        - { name: favoritesOnly, in: query, schema: { type: string, enum: ['true', 'false'] } }
+        - { name: maxMinutes, in: query, schema: { type: number } }
+        - { name: maxKcal, in: query, schema: { type: number } }
+        - { name: minProtein, in: query, schema: { type: number } }
+        - { name: excludeAllergens, in: query, schema: { type: string }, description: 'Comma-separated allergen ids.' }
+        - { name: includeIngredients, in: query, schema: { type: string }, description: 'Comma-separated ingredient keywords.' }
+        - { name: scope, in: query, schema: { type: string, enum: [all, catalog, mine], default: all } }
+        - { name: sortBy, in: query, schema: { type: string, enum: [protein_desc, kcal_asc, time_asc, protein_density_desc] } }
+        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 100, default: 50 } }
+        - { name: offset, in: query, schema: { type: integer, minimum: 0, default: 0 } }
+      responses:
+        '200':
+          description: '`{ ok: true, total, count, recipes }`.'
+          content:
+            application/json:
+              schema: { type: object }
+    post:
+      tags: [nutrition]
+      operationId: recipeCreate
+      summary: 'Create a custom user recipe with auto-computed macros and 12 micronutrients'
+      responses:
+        '201':
+          description: '`{ ok: true, recipe }`.'
+          content:
+            application/json:
+              schema: { type: object }
+        '400':
+          description: 'Validation failed.'
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CalorieFailure' }
+        '401':
+          description: 'Authentication required.'
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CalorieFailure' }
+
+  /api/recipes/preview:
+    post:
+      tags: [nutrition]
+      operationId: recipePreview
+      summary: 'Stateless live nutrition and 12-micronutrient preview for a draft recipe'
+      responses:
+        '200':
+          description: '`{ ok: true, preview }`.'
+          content:
+            application/json:
+              schema: { type: object }
+        '400':
+          description: 'Invalid draft payload.'
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CalorieFailure' }
+
+  /api/recipes/{id}:
+    get:
+      tags: [nutrition]
+      operationId: recipeById
+      summary: 'Get full recipe details with optional dynamic scaling query parameters'
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+        - { name: servings, in: query, schema: { type: number } }
+        - { name: targetGrams, in: query, schema: { type: number } }
+        - { name: targetKcal, in: query, schema: { type: number } }
+        - { name: targetProtein, in: query, schema: { type: number } }
+      responses:
+        '200':
+          description: '`{ ok: true, recipe, scaled? }`.'
+          content:
+            application/json:
+              schema: { type: object }
+        '404':
+          description: 'Recipe not found.'
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CalorieFailure' }
+    put:
+      tags: [nutrition]
+      operationId: recipeUpdate
+      summary: 'Update a custom user recipe'
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: '`{ ok: true, recipe }`.'
+          content:
+            application/json:
+              schema: { type: object }
+        '401':
+          description: 'Authentication required.'
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CalorieFailure' }
+        '404':
+          description: 'User recipe not found.'
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CalorieFailure' }
+    delete:
+      tags: [nutrition]
+      operationId: recipeDelete
+      summary: 'Delete a custom user recipe'
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: '`{ ok: true, deletedId }`.'
+          content:
+            application/json:
+              schema: { type: object }
+        '401':
+          description: 'Authentication required.'
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CalorieFailure' }
+        '404':
+          description: 'User recipe not found.'
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CalorieFailure' }
+
+  /api/recipes/{id}/scale:
+    post:
+      tags: [nutrition]
+      operationId: recipeScale
+      summary: 'Scale a recipe by servings, targetGrams, targetKcal, or targetProtein and return a calorie logEntry'
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: '`{ ok: true, scaled }`.'
+          content:
+            application/json:
+              schema: { type: object }
+        '404':
+          description: 'Recipe not found.'
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CalorieFailure' }
+
+  /api/recipes/{id}/favorite:
+    post:
+      tags: [nutrition]
+      operationId: recipeToggleFavorite
+      summary: 'Toggle or set favorite status for a recipe in the user store'
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: '`{ ok: true, recipeId, isFavorite, favoriteIds }`.'
+          content:
+            application/json:
+              schema: { type: object }
+        '401':
+          description: 'Authentication required.'
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CalorieFailure' }
+        '404':
+          description: 'Recipe not found.'
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CalorieFailure' }
+
   /api/calorie/status:
     get:
       tags: [nutrition]

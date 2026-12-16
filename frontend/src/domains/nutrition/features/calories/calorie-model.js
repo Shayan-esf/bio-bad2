@@ -131,12 +131,21 @@ export function computeFoodNutrients(foodItem, amount, unitId) {
   const fiberPer100 = foodItem?.fiberPer100g ?? 0
   const sugarPer100 = foodItem?.sugarPer100g ?? 0
   const sodiumPer100 = foodItem?.sodiumPer100g ?? 0
-  const cholesterolPer100 = foodItem?.cholesterolPer100g ?? 0
+  const cholesterolPer100 = foodItem?.cholesterolPer100g ?? null
 
   const micros = foodItem?.micronutrients || {}
+  // foods.csv and USDA report Total Carbohydrate (including fiber), so available carbs = max(0, carbs - fiber).
+  // GL is always computed for the actual selected serving (never unlabeled per 100g).
+  const availableCarbsServing = Math.max(0, (carbsPer100 - fiberPer100) * factor)
+  const computedGl = micros.gl != null
+    ? Number((micros.gl * factor).toFixed(1))
+    : micros.gi != null
+      ? Number(((micros.gi * availableCarbsServing) / 100).toFixed(1))
+      : null
+
   const scaledMicronutrients = {
     gi: micros.gi ?? null,
-    gl: micros.gl != null ? Number((micros.gl * factor).toFixed(1)) : null,
+    gl: computedGl,
     gi_level: micros.gi_level || null,
     iron: micros.iron != null ? Number((micros.iron * factor).toFixed(2)) : null,
     zinc: micros.zinc != null ? Number((micros.zinc * factor).toFixed(2)) : null,
@@ -147,6 +156,9 @@ export function computeFoodNutrients(foodItem, amount, unitId) {
     vitamin_c: micros.vitamin_c != null ? Number((micros.vitamin_c * factor).toFixed(1)) : null,
     vitamin_k: micros.vitamin_k != null ? Number((micros.vitamin_k * factor).toFixed(1)) : null,
     vitamin_b6: micros.vitamin_b6 != null ? Number((micros.vitamin_b6 * factor).toFixed(2)) : null,
+    vitamin_d: micros.vitamin_d != null ? Number((micros.vitamin_d * factor).toFixed(1)) : null,
+    vitamin_b12: micros.vitamin_b12 != null ? Number((micros.vitamin_b12 * factor).toFixed(2)) : null,
+    folate: micros.folate != null ? Math.round(micros.folate * factor) : null,
   }
 
   return {
@@ -158,7 +170,7 @@ export function computeFoodNutrients(foodItem, amount, unitId) {
     fiber: Number((fiberPer100 * factor).toFixed(1)),
     sugar: Number((sugarPer100 * factor).toFixed(1)),
     sodium: Math.round(sodiumPer100 * factor),
-    cholesterol: Number((cholesterolPer100 * factor).toFixed(1)),
+    cholesterol: cholesterolPer100 != null ? Number((cholesterolPer100 * factor).toFixed(1)) : null,
     micronutrients: scaledMicronutrients,
   }
 }
@@ -396,5 +408,84 @@ export function calculateRealStreak(days = {}, targetKcal = 2000, referenceDate 
   return {
     streakDays: streak,
     bestStreakDays: Math.max(streak, bestStreak),
+  }
+}
+
+/**
+ * Adult daily reference targets (NIH/DRI general adult reference) for the 12 tracked micronutrients.
+ */
+export const DAILY_MICRONUTRIENT_TARGETS = [
+  { key: 'iron', labelFa: 'آهن', unitFa: 'میلی‌گرم', target: 14, decimals: 1 },
+  { key: 'zinc', labelFa: 'روی', unitFa: 'میلی‌گرم', target: 10, decimals: 1 },
+  { key: 'calcium', labelFa: 'کلسیم', unitFa: 'میلی‌گرم', target: 1000, decimals: 0 },
+  { key: 'magnesium', labelFa: 'منیزیم', unitFa: 'میلی‌گرم', target: 360, decimals: 0 },
+  { key: 'potassium', labelFa: 'پتاسیم', unitFa: 'میلی‌گرم', target: 3000, decimals: 0 },
+  { key: 'vitamin_a', labelFa: 'ویتامین A', unitFa: 'میکروگرم', target: 800, decimals: 0 },
+  { key: 'vitamin_c', labelFa: 'ویتامین C', unitFa: 'میلی‌گرم', target: 85, decimals: 1 },
+  { key: 'vitamin_d', labelFa: 'ویتامین D', unitFa: 'میکروگرم', target: 15, decimals: 1 },
+  { key: 'vitamin_k', labelFa: 'ویتامین K', unitFa: 'میکروگرم', target: 105, decimals: 1 },
+  { key: 'vitamin_b6', labelFa: 'ویتامین B6', unitFa: 'میلی‌گرم', target: 1.3, decimals: 2 },
+  { key: 'vitamin_b12', labelFa: 'ویتامین B12', unitFa: 'میکروگرم', target: 2.4, decimals: 2 },
+  { key: 'folate', labelFa: 'فولات', unitFa: 'میکروگرم', target: 400, decimals: 0 },
+]
+
+/**
+ * Aggregate daily micronutrients from a day's meal slots while transparently reporting
+ * how many logged items actually carried verified micronutrient data (never coercing missing data to 0).
+ */
+export function computeDailyMicronutrientSummary(dayLogs) {
+  const items = []
+  if (dayLogs && typeof dayLogs === 'object') {
+    for (const slotVal of Object.values(dayLogs)) {
+      if (Array.isArray(slotVal)) {
+        for (const it of slotVal) {
+          if (it && typeof it === 'object') items.push(it)
+        }
+      }
+    }
+  }
+
+  let coveredItems = 0
+  const sums = Object.fromEntries(DAILY_MICRONUTRIENT_TARGETS.map(t => [t.key, 0]))
+  const counts = Object.fromEntries(DAILY_MICRONUTRIENT_TARGETS.map(t => [t.key, 0]))
+
+  for (const it of items) {
+    const m = it.micronutrients
+    if (!m || typeof m !== 'object') continue
+    let itemHasAny = false
+    for (const t of DAILY_MICRONUTRIENT_TARGETS) {
+      const val = m[t.key]
+      if (typeof val === 'number' && Number.isFinite(val)) {
+        sums[t.key] += val
+        counts[t.key] += 1
+        itemHasAny = true
+      }
+    }
+    if (itemHasAny) coveredItems += 1
+  }
+
+  const nutrients = DAILY_MICRONUTRIENT_TARGETS.map(t => {
+    const hasData = counts[t.key] > 0
+    const total = hasData
+      ? (t.decimals === 0 ? Math.round(sums[t.key]) : Number(sums[t.key].toFixed(t.decimals)))
+      : null
+    const percentOfTarget = hasData && t.target > 0
+      ? Math.round((sums[t.key] / t.target) * 100)
+      : null
+    return {
+      key: t.key,
+      labelFa: t.labelFa,
+      unitFa: t.unitFa,
+      target: t.target,
+      total,
+      percentOfTarget,
+      coveredCount: counts[t.key],
+    }
+  })
+
+  return {
+    totalItems: items.length,
+    coveredItems,
+    nutrients,
   }
 }

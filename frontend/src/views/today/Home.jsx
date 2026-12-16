@@ -409,7 +409,7 @@ export default function TodayView() {
       />
 
       {/* 8. Calorie Counter & Macronutrients Card */}
-      <CalorieTodayCard S={S} todayISO={todayISO()} />
+      <CalorieTodayCard S={S} todayISO={todayISO()} showOpen={false} />
 
       {/* Active Today Add-on Cards: Sleep, Daily Note, Solar */}
       {isAddonActive(S, 'sleep_recovery') && <SleepTodayCard S={S} today={currentDateIso} />}

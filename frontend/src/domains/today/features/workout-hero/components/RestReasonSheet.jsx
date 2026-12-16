@@ -5,54 +5,51 @@ import { DAYS } from '@shared/lib/i18n/format.js'
 import { dayNoteOf, withDayNote } from '@domains/workout/lib/day-notes.js'
 import { dayOverrideSheet } from '@app/sheets.jsx'
 import Icon from '@shared/ui/Icon.jsx'
+import { HeaderIconBadge } from '@shared/ui/PageHeader.jsx'
 
 export const REST_REASONS = [
   {
     id: 'sick',
+    tone: 'rose',
     icon: 'thermometer',
     fa: 'بیماری',
     en: 'Illness',
     faHint: 'دوره نقاهت و استراحت',
     enHint: 'Recovery & rest',
-    idleIcon: 'bg-rose-500/12 text-rose-600 dark:bg-rose-400/15 dark:text-rose-300',
     activeRow: 'bg-rose-500/[0.08] dark:bg-rose-400/[0.12]',
-    activeIcon: 'bg-rose-500 text-white shadow-xs shadow-rose-500/25',
     checkBg: 'bg-rose-500 text-white',
   },
   {
     id: 'travel',
+    tone: 'blue',
     icon: 'plane',
     fa: 'سفر',
     en: 'Travel',
     faHint: 'دوری از باشگاه',
     enHint: 'Away from gym',
-    idleIcon: 'bg-sky-500/12 text-sky-600 dark:bg-sky-400/15 dark:text-sky-300',
     activeRow: 'bg-sky-500/[0.08] dark:bg-sky-400/[0.12]',
-    activeIcon: 'bg-sky-500 text-white shadow-xs shadow-sky-500/25',
     checkBg: 'bg-sky-500 text-white',
   },
   {
     id: 'injured',
+    tone: 'amber',
     icon: 'bandage',
     fa: 'آسیب‌دیدگی',
     en: 'Injury',
     faHint: 'مراقبت از بدن',
     enHint: 'Protecting joints',
-    idleIcon: 'bg-amber-500/12 text-amber-600 dark:bg-amber-400/15 dark:text-amber-300',
     activeRow: 'bg-amber-500/[0.08] dark:bg-amber-400/[0.12]',
-    activeIcon: 'bg-amber-500 text-white shadow-xs shadow-amber-500/25',
     checkBg: 'bg-amber-500 text-white',
   },
   {
     id: 'rest',
+    tone: 'indigo',
     icon: 'bed',
     fa: 'استراحت',
     en: 'Rest',
     faHint: 'ریکاوری عضلات',
     enHint: 'Scheduled recovery',
-    idleIcon: 'bg-indigo-500/12 text-indigo-600 dark:bg-indigo-400/15 dark:text-indigo-300',
     activeRow: 'bg-indigo-500/[0.08] dark:bg-indigo-400/[0.12]',
-    activeIcon: 'bg-indigo-500 text-white shadow-xs shadow-indigo-500/25',
     checkBg: 'bg-indigo-500 text-white',
   },
 ]
@@ -109,26 +106,10 @@ export function RestReasonSheet({ iso, close }) {
     <div className="px-0.5 pb-1">
       {/* Compact single-row header */}
       <div className="mb-3 flex items-center gap-3 text-start">
-        <span
-          className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl border transition-colors ${
-            activeReason
-              ? 'border-amber-500/25 bg-amber-500/12 text-amber-600 dark:text-amber-300'
-              : 'border-blue-500/20 bg-blue-500/10 text-blue-600 dark:text-blue-300'
-          }`}
-        >
-          <Icon name={activeReason ? activeReason.icon : 'shieldCheck'} style={{ fontSize: 19 }} />
-        </span>
-
-        <div className="min-w-0">
-          <h3 className="m-0 truncate text-base font-black tracking-tight text-[var(--label)]">
-            {formatSheetDate(iso, isFa)}
-          </h3>
-          <p className="mt-0.5 mb-0 truncate text-[11.5px] font-medium text-[var(--label-2)]">
-            {isFa
-              ? 'استریک و یادآور تمرین، این روز را نادیده می‌گیرند'
-              : 'Your streak and the reminder leave this day alone'}
-          </p>
-        </div>
+        <HeaderIconBadge name={activeReason ? activeReason.icon : 'shieldCheck'} tone={activeReason?.tone || 'blue'} size="md" />
+        <h3 className="m-0 min-w-0 truncate text-base font-black tracking-tight text-[var(--label)]">
+          {formatSheetDate(iso, isFa)}
+        </h3>
       </div>
 
       {/* Single-row list of rest reasons */}
@@ -148,13 +129,7 @@ export function RestReasonSheet({ iso, close }) {
               }`}
             >
               <span className="flex min-w-0 items-center gap-3">
-                <span
-                  className={`grid h-8 w-8 shrink-0 place-items-center rounded-xl transition-colors ${
-                    isSelected ? reason.activeIcon : reason.idleIcon
-                  }`}
-                >
-                  <Icon name={reason.icon} style={{ fontSize: 17 }} />
-                </span>
+                <HeaderIconBadge name={reason.icon} tone={reason.tone} size="sm" />
 
                 <span className="flex min-w-0 items-baseline gap-2">
                   <span className="truncate text-[13.5px] font-extrabold text-[var(--label)]">
@@ -185,9 +160,7 @@ export function RestReasonSheet({ iso, close }) {
         className="mt-2.5 flex w-full cursor-pointer items-center justify-between gap-3 rounded-2xl border border-blue-500/20 bg-blue-500/[0.06] px-3.5 py-2.5 text-start transition-all duration-150 hover:bg-blue-500/[0.11] active:scale-[0.99] dark:border-blue-400/20 dark:bg-blue-400/[0.08] dark:hover:bg-blue-400/[0.13]"
       >
         <span className="flex min-w-0 items-center gap-3">
-          <span className="grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-blue-600 text-white shadow-xs shadow-blue-600/20">
-            <Icon name="swap" style={{ fontSize: 16 }} />
-          </span>
+          <HeaderIconBadge name="swap" tone="blue" size="sm" />
           <span className="min-w-0">
             <span className="block truncate text-[13px] font-extrabold text-[var(--label)]">
               {isFa ? 'جایگزینی با برنامه تمرینی روز دیگر' : 'Swap with another workout'}

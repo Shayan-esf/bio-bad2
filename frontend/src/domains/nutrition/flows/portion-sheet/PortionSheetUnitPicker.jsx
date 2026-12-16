@@ -1,80 +1,93 @@
 import { useEffect, useRef, useState } from 'react'
-import { motion, AnimatePresence } from 'framer-motion'
 import Icon from '@shared/ui/Icon.jsx'
+import { toFaNum } from '@domains/nutrition/features/calories/calorie-data.js'
 
 export default function PortionSheetUnitPicker({ availableUnits, selectedUnit, setSelectedUnit }) {
   const [open, setOpen] = useState(false)
-  const boxRef = useRef(null)
-  const selected = availableUnits.find(u => u.id === selectedUnit)
+  const wrapRef = useRef(null)
+
+  const current = availableUnits.find(u => u.id === selectedUnit) || availableUnits[0]
 
   useEffect(() => {
     if (!open) return
-    const onPointerDown = (e) => {
-      if (boxRef.current && !boxRef.current.contains(e.target)) setOpen(false)
+    const onPointerDown = event => {
+      if (wrapRef.current && !wrapRef.current.contains(event.target)) {
+        setOpen(false)
+      }
     }
-    const onKey = (e) => {
-      if (e.key === 'Escape') setOpen(false)
+    const onKeyDown = event => {
+      if (event.key === 'Escape') {
+        event.stopPropagation()
+        setOpen(false)
+      }
     }
     document.addEventListener('pointerdown', onPointerDown)
-    document.addEventListener('keydown', onKey)
+    document.addEventListener('keydown', onKeyDown, true)
     return () => {
       document.removeEventListener('pointerdown', onPointerDown)
-      document.removeEventListener('keydown', onKey)
+      document.removeEventListener('keydown', onKeyDown, true)
     }
   }, [open])
 
   return (
-    <div ref={boxRef} className="relative">
+    <div ref={wrapRef} className="relative max-w-[60%]">
       <button
         type="button"
-        onClick={() => setOpen(o => !o)}
+        aria-label="واحد اندازه‌گیری"
         aria-haspopup="listbox"
         aria-expanded={open}
-        className={`flex items-center gap-1.5 rounded-2xl border px-3 py-2 text-xs font-bold outline-none cursor-pointer transition-all max-w-[190px] ${
-          open
-            ? 'border-emerald-500/60 bg-gradient-to-br from-emerald-500/10 to-teal-500/5 text-emerald-700 dark:text-emerald-300 shadow-lg shadow-emerald-500/10'
-            : 'border-black/10 dark:border-white/10 bg-gradient-to-br from-white/70 to-white/30 dark:from-white/10 dark:to-white/[0.03] backdrop-blur-md text-[var(--label)] shadow-sm'
-        }`}
+        onClick={() => setOpen(v => !v)}
+        className="inline-flex h-8 max-w-full cursor-pointer items-center gap-1.5 rounded-full border border-blue-500/20 bg-blue-500/10 ps-3 pe-2.5 text-xs font-bold text-blue-800 transition-colors hover:bg-blue-500/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 dark:text-blue-200"
       >
-        <span className="truncate">{selected?.labelFa || 'واحد'}</span>
-        <Icon name="chevronDown" size={12} className={`transition-transform duration-200 ${open ? 'rotate-180' : ''}`} />
+        <span className="truncate">{current?.labelFa || 'گرم'}</span>
+        <Icon
+          name="chevronDown"
+          size={14}
+          className={`shrink-0 text-blue-600/80 transition-transform duration-200 dark:text-blue-300 ${open ? 'rotate-180' : ''}`}
+        />
       </button>
 
-      <AnimatePresence>
-        {open && (
-          <motion.ul
-            role="listbox"
-            aria-label="واحد اندازه‌گیری"
-            initial={{ opacity: 0, y: 6, scale: 0.96 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 6, scale: 0.96 }}
-            transition={{ duration: 0.16, ease: 'easeOut' }}
-            className="absolute top-full mt-2 start-0 end-0 z-20 min-w-[190px] rounded-2xl border border-white/40 dark:border-white/10 bg-[var(--surface)]/85 backdrop-blur-xl shadow-2xl overflow-hidden p-1.5 list-none m-0"
-          >
-            {availableUnits.map(u => {
-              const active = u.id === selectedUnit
-              return (
-                <li key={u.id}>
-                  <button
-                    type="button"
-                    role="option"
-                    aria-selected={active}
-                    onClick={() => { setSelectedUnit(u.id); setOpen(false) }}
-                    className={`w-full flex items-center justify-between gap-2 rounded-xl px-3 py-2 text-xs font-bold cursor-pointer transition-colors ${
-                      active
-                        ? 'bg-gradient-to-l from-emerald-500/15 to-teal-500/5 text-emerald-700 dark:text-emerald-300'
-                        : 'text-[var(--label)] hover:bg-black/5 dark:hover:bg-white/10'
-                    }`}
-                  >
-                    <span>{u.labelFa}</span>
-                    {active && <Icon name="check" size={13} />}
-                  </button>
-                </li>
-              )
-            })}
-          </motion.ul>
-        )}
-      </AnimatePresence>
+      {open && (
+        <ul
+          role="listbox"
+          aria-label="انتخاب واحد اندازه‌گیری"
+          className="absolute end-0 top-[calc(100%+8px)] z-50 m-0 max-h-60 min-w-[210px] max-w-[270px] list-none space-y-1 overflow-y-auto rounded-2xl border border-black/[0.08] bg-[var(--surface)] p-1.5 shadow-xl ring-1 ring-black/[0.03] dark:border-white/15 dark:ring-white/5"
+        >
+          {availableUnits.map(unit => {
+            const active = unit.id === selectedUnit
+            return (
+              <li key={unit.id} role="option" aria-selected={active}>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSelectedUnit(unit.id)
+                    setOpen(false)
+                  }}
+                  className={`flex w-full cursor-pointer items-center justify-between gap-2.5 rounded-xl px-3 py-2.5 text-right text-xs transition-colors ${
+                    active
+                      ? 'bg-blue-500/12 font-black text-blue-800 dark:bg-blue-500/20 dark:text-blue-200'
+                      : 'font-bold text-[var(--label)] hover:bg-[var(--surface-2)]'
+                  }`}
+                >
+                  <span className="min-w-0 truncate">{unit.labelFa}</span>
+                  <span className="flex shrink-0 items-center gap-1.5">
+                    {unit.gramEquivalent > 0 && unit.id !== 'grams' && (
+                      <span className="font-mono text-[10px] font-semibold text-[var(--label-3)]">
+                        {toFaNum(unit.gramEquivalent)} گرم
+                      </span>
+                    )}
+                    {active && (
+                      <span className="flex h-4 w-4 items-center justify-center rounded-full bg-blue-600 text-white">
+                        <Icon name="check" size={10} />
+                      </span>
+                    )}
+                  </span>
+                </button>
+              </li>
+            )
+          })}
+        </ul>
+      )}
     </div>
   )
 }

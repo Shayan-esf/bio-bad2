@@ -19852,12 +19852,12 @@ button.wl-summary {
   }
 }
 
-/* Portion sheet stays centered on phones and desktops. */
+/* Portion sheet fills the viewport on phones and stays centered on larger screens. */
 .portion-sheet-wrap {
-  padding: 12px;
+  padding: 0;
 }
 
-@media (min-width: 768px) {
+@media (min-width: 640px) {
   .portion-sheet-wrap {
     padding: 16px;
   }

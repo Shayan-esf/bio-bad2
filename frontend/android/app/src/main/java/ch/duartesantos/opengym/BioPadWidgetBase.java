@@ -119,9 +119,38 @@ public abstract class BioPadWidgetBase extends AppWidgetProvider {
         }
     }
 
+    private static String imageSlot(SharedPreferences prefs, String key, String day) {
+        boolean sameDay = day.equals(prefs.getString("day", ""));
+        if (sameDay && !"fasting".equals(key)) return key;
+        // Quick-add writes today's updated water image into the main slot.
+        if ("water".equals(key) && day.equals(prefs.getString("water_day", ""))) return key;
+        try {
+            org.json.JSONObject schedule = new org.json.JSONObject(prefs.getString("schedule", "{}"));
+            if ("fasting".equals(key)) {
+                long now = System.currentTimeMillis(), latest = 0;
+                java.util.Iterator<String> keys = schedule.keys();
+                while (keys.hasNext()) {
+                    String name = keys.next();
+                    if (!name.startsWith("at_")) continue;
+                    long at = Long.parseLong(name.substring(3));
+                    if (at <= now && at > latest) latest = at;
+                }
+                if (latest > 0) return schedule.getJSONObject("at_" + latest).getString(key);
+                if (sameDay) return key;
+            }
+            org.json.JSONObject row = schedule.optJSONObject(day);
+            if (row == null) row = schedule.optJSONObject("expired");
+            if (row != null) return row.optString(key, key);
+        } catch (org.json.JSONException | NumberFormatException ignored) {
+            // Older installs only have the main slot.
+        }
+        return key;
+    }
+
     protected void bindThemedImage(Context context, RemoteViews rv, SharedPreferences prefs, String key, String route) {
-        String lightPath = prefs.getString("img_" + key + "_light", null);
-        String darkPath = prefs.getString("img_" + key + "_dark", null);
+        String slot = imageSlot(prefs, key, todayStamp());
+        String lightPath = prefs.getString("img_" + slot + "_light", null);
+        String darkPath = prefs.getString("img_" + slot + "_dark", null);
         Bitmap light = decodeBitmap(lightPath);
         Bitmap dark = decodeBitmap(darkPath);
         Bitmap shown = light != null ? light : dark;
@@ -203,12 +232,21 @@ public abstract class BioPadWidgetBase extends AppWidgetProvider {
         boolean glass = prefs.getBoolean("glass", false);
         float opacity = prefs.getFloat("opacity", 0.92f);
         boolean isFa = prefs.getBoolean("is_fa", true);
+        boolean pixel = false;
+        if (isWater) {
+            try {
+                org.json.JSONObject appearance = new org.json.JSONObject(prefs.getString("snapshot", "{}")).optJSONObject("appearance");
+                pixel = appearance != null && "pixel".equals(appearance.optString("style"));
+            } catch (org.json.JSONException ignored) {
+                // Use the classic renderer for legacy snapshots.
+            }
+        }
         String key = isWater ? "water" : "protein";
         File dir = new File(context.getFilesDir(), "biopad_widgets");
         if (!dir.exists()) dir.mkdirs();
         SharedPreferences.Editor ed = prefs.edit();
         for (boolean dark : new boolean[] { false, true }) {
-            Bitmap bmp = drawVesselBitmap(isWater, dark, isFa, val, Math.max(1, goal), glass, opacity);
+            Bitmap bmp = drawVesselBitmap(isWater, dark, isFa, val, Math.max(1, goal), glass, opacity, pixel);
             File out = new File(dir, key + "_" + (dark ? "dark" : "light") + ".png");
             try (FileOutputStream fos = new FileOutputStream(out)) {
                 bmp.compress(Bitmap.CompressFormat.PNG, 95, fos);
@@ -221,7 +259,7 @@ public abstract class BioPadWidgetBase extends AppWidgetProvider {
         ed.apply();
     }
 
-    private static Bitmap drawVesselBitmap(boolean isWater, boolean dark, boolean isFa, int val, int goal, boolean glass, float opacity) {
+    private static Bitmap drawVesselBitmap(boolean isWater, boolean dark, boolean isFa, int val, int goal, boolean glass, float opacity, boolean pixel) {
         int w = isWater ? 510 : 340, h = 340;
         Bitmap bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
         Canvas c = new Canvas(bmp);
@@ -238,46 +276,77 @@ public abstract class BioPadWidgetBase extends AppWidgetProvider {
         int badgeBg = isWater ? (dark ? 0xFF082F49 : 0xFFE0F2FE) : (dark ? 0xFF2E1065 : 0xFFF3E8FF);
 
         RectF card = new RectF(0, 0, w, h);
-        p.setColor(cardBg);
-        c.drawRoundRect(card, 44, 44, p);
+        if (pixel) {
+            ink = Color.WHITE;
+            sec = 0xFFE2ECFA;
+            int[] colors = dark ? new int[]{0xFF263549,0xFF071021,0xFF141D30}
+                                : new int[]{0xFF344E69,0xFF10233D,0xFF263956};
+            p.setShader(new android.graphics.LinearGradient(0,0,w,h,colors,null,Shader.TileMode.CLAMP));
+            p.setAlpha(alpha);
+            c.drawRoundRect(card,50,50,p);
+            p.setAlpha(255);
+            if (glass) {
+                p.setShader(new android.graphics.LinearGradient(0,0,w*.55f,h,
+                    new int[]{0x29FFFFFF,0x00FFFFFF,0x0DAECFFF},null,Shader.TileMode.CLAMP));
+                c.drawRoundRect(card,50,50,p);
+            }
+            p.setShader(null);
+        } else {
+            p.setColor(cardBg);
+            c.drawRoundRect(card, 44, 44, p);
 
-        // Atmospheric corner glow
-        p.setShader(new RadialGradient(w * 0.85f, h * 0.14f, 220, glow, Color.TRANSPARENT, Shader.TileMode.CLAMP));
-        c.drawRoundRect(card, 44, 44, p);
-        p.setShader(null);
+            // Atmospheric corner glow
+            p.setShader(new RadialGradient(w * 0.85f, h * 0.14f, 220, glow, Color.TRANSPARENT, Shader.TileMode.CLAMP));
+            c.drawRoundRect(card, 44, 44, p);
+            p.setShader(null);
+
+        }
 
         if (isWater) {
             float x = isFa ? 100 : 410;
-            android.graphics.Path bottle = new android.graphics.Path();
-            bottle.moveTo(x-58, 44);
-            bottle.lineTo(x+58, 44);
-            bottle.lineTo(x+40, 218);
-            bottle.quadTo(x+38, 234, x+22, 234);
-            bottle.lineTo(x-22, 234);
-            bottle.quadTo(x-38, 234, x-40, 218);
-            bottle.close();
-            p.setStyle(Paint.Style.STROKE);
-            p.setStrokeWidth(6);
-            p.setColor(0xFF72BCFF);
-            c.drawPath(bottle, p);
-            p.setStyle(Paint.Style.FILL);
-            p.setColor(dark ? 0xFF213D64 : 0xFFDBEAFF);
-            c.drawPath(bottle, p);
-            c.save();
-            c.clipPath(bottle);
-            float level = 234 - 190 * Math.min(1f, val / (float) goal);
-            android.graphics.Path wave = new android.graphics.Path();
-            wave.moveTo(x-60, level);
-            wave.cubicTo(x-10, level-22, x+9, level+22, x+60, level);
-            wave.lineTo(x+60, 245);
-            wave.lineTo(x-60, 245);
-            p.setShader(new android.graphics.LinearGradient(0, level, 0, 245, 0xFF22CCFF, 0xFF154EF5, Shader.TileMode.CLAMP));
-            c.drawPath(wave, p);
-            p.setShader(null);
-            p.setColor(0x90FFFFFF);
-            c.drawRoundRect(x-35, 91, x-26, 206, 5, 5, p);
-            for (int i=0; i<5; i++) c.drawRect(x+18, 100+i*26, x+38, 104+i*26, p);
-            c.restore();
+            if (pixel) {
+                int fill = Math.round(13 * Math.min(1f, val / (float)goal));
+                for (int row=0; row<16; row++) {
+                    int inset = row/6;
+                    for (int col=inset; col<13-inset; col++) {
+                        boolean rim = col==inset || col==12-inset || row==15 || row==0;
+                        p.setColor(rim || row>=15-fill ? Color.WHITE : 0x21FFFFFF);
+                        float px = x-77+col*12, py = 38+row*12;
+                        c.drawRect(px,py,px+10,py+10,p);
+                    }
+                }
+            } else {
+                android.graphics.Path bottle = new android.graphics.Path();
+                bottle.moveTo(x-58, 44);
+                bottle.lineTo(x+58, 44);
+                bottle.lineTo(x+40, 218);
+                bottle.quadTo(x+38, 234, x+22, 234);
+                bottle.lineTo(x-22, 234);
+                bottle.quadTo(x-38, 234, x-40, 218);
+                bottle.close();
+                p.setStyle(Paint.Style.STROKE);
+                p.setStrokeWidth(6);
+                p.setColor(0xFF72BCFF);
+                c.drawPath(bottle, p);
+                p.setStyle(Paint.Style.FILL);
+                p.setColor(dark ? 0xFF213D64 : 0xFFDBEAFF);
+                c.drawPath(bottle, p);
+                c.save();
+                c.clipPath(bottle);
+                float level = 234 - 190 * Math.min(1f, val / (float) goal);
+                android.graphics.Path wave = new android.graphics.Path();
+                wave.moveTo(x-60, level);
+                wave.cubicTo(x-10, level-22, x+9, level+22, x+60, level);
+                wave.lineTo(x+60, 245);
+                wave.lineTo(x-60, 245);
+                p.setShader(new android.graphics.LinearGradient(0, level, 0, 245, 0xFF22CCFF, 0xFF154EF5, Shader.TileMode.CLAMP));
+                c.drawPath(wave, p);
+                p.setShader(null);
+                p.setColor(0x90FFFFFF);
+                c.drawRoundRect(x-35, 91, x-26, 206, 5, 5, p);
+                for (int i=0; i<5; i++) c.drawRect(x+18, 100+i*26, x+38, 104+i*26, p);
+                c.restore();
+            }
             float edge = isFa ? 478 : 32;
             p.setTextAlign(isFa ? Paint.Align.RIGHT : Paint.Align.LEFT);
             p.setTypeface(Typeface.DEFAULT_BOLD);
@@ -285,7 +354,7 @@ public abstract class BioPadWidgetBase extends AppWidgetProvider {
             p.setTextSize(25);
             c.drawText(isFa ? "آب امروز" : "Hydration", edge, 59, p);
             p.setTextSize(46);
-            p.setColor(dark ? 0xFF70CCFF : 0xFF1059DF);
+            p.setColor(pixel ? Color.WHITE : dark ? 0xFF70CCFF : 0xFF1059DF);
             String litres = String.format(Locale.US, "%.2f", val / 1000f);
             c.drawText(isFa ? toPersianDigits(litres.replace('.', '٫')) : litres, edge, 125, p);
             p.setTextSize(21);
@@ -295,9 +364,9 @@ public abstract class BioPadWidgetBase extends AppWidgetProvider {
             int left = (goal - val + 249) / 250;
             c.drawText(left <= 0 ? (isFa ? "هدف تکمیل شد" : "Goal met") :
                 (isFa ? toPersianDigits(String.valueOf(left)) + " لیوان مانده" : left + " to go"), edge, 216, p);
-            int primary = dark ? 0xFF70CCFF : 0xFF1059DF;
-            int contrast = dark ? 0xFF082457 : Color.WHITE;
-            int track = dark ? 0xFF213D64 : 0xFFDBEAFF;
+            int primary = pixel ? Color.WHITE : dark ? 0xFF70CCFF : 0xFF1059DF;
+            int contrast = pixel ? 0xFF172B45 : dark ? 0xFF082457 : Color.WHITE;
+            int track = pixel ? 0x30FFFFFF : dark ? 0xFF213D64 : 0xFFDBEAFF;
             p.setColor(track);
             c.drawRoundRect(20, 250, 220, 323, 30, 30, p);
             p.setColor(primary);

@@ -2,7 +2,7 @@
 import { MOBILE, isAndroid } from '@app/lib/mobile.js'
 import { todayISO } from '@shared/lib/i18n/format.js'
 import { buildWidgetSnapshot } from '../lib/widget-snapshot.js'
-import { loadWidgetAnatomy } from '../lib/blue-widgets.js'
+import { buildWidgetTimeline } from '../lib/widget-timeline.js'
 import { renderAllWidgetPngs } from '../lib/widget-renderer.js'
 
 let widgetsPluginP = null
@@ -20,16 +20,24 @@ const getTilesPlugin = () => tilesPluginP || (tilesPluginP = (async () => {
 })().catch(() => null))
 
 let syncTimer = null
+let cancelPending
+let revision = 0
 
 export async function syncHomeWidgets(S, { immediate = false } = {}) {
   if (!MOBILE || !S) return false
+  clearTimeout(syncTimer)
+  cancelPending?.(false)
+  cancelPending = null
+  const request = ++revision
   const run = async () => {
     const p = await getWidgetsPlugin()
-    if (!p) return false
-    const snap = buildWidgetSnapshot(S)
-    await loadWidgetAnatomy()
+    if (!p || request !== revision) return false
+    const now = new Date()
+    const snap = buildWidgetSnapshot(S,now)
     const images = renderAllWidgetPngs(snap)
+    const schedule = buildWidgetTimeline(S,now,snap,images)
     await p.BioPadWidgets.sync({
+      schedule: JSON.stringify(schedule),
       snapshot: JSON.stringify(snap),
       glass: snap.appearance.glass,
       opacity: snap.appearance.opacity,
@@ -47,9 +55,10 @@ export async function syncHomeWidgets(S, { immediate = false } = {}) {
     return true
   }
   if (immediate) return run().catch(() => false)
-  clearTimeout(syncTimer)
   return new Promise(resolve => {
+    cancelPending = resolve
     syncTimer = setTimeout(() => {
+      cancelPending = null
       run().then(resolve).catch(() => resolve(false))
     }, 350)
   })

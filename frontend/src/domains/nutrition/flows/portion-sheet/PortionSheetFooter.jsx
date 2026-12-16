@@ -1,8 +1,8 @@
 import { useState } from 'react'
-import { MEAL_SLOTS, toFaNum } from '@domains/nutrition/features/calories/calorie-data.js'
+import { MEAL_SLOTS } from '@domains/nutrition/features/calories/calorie-data.js'
 import Icon from '@shared/ui/Icon.jsx'
 
-export default function PortionSheetFooter({ slotKey, handleConfirm, onDelete, kcal, disabled = false }) {
+export default function PortionSheetFooter({ slotKey, handleConfirm, onDelete, disabled = false }) {
   const [confirmingDelete, setConfirmingDelete] = useState(false)
   const isEditing = typeof onDelete === 'function'
   const slotLabel = MEAL_SLOTS[slotKey]?.labelFa || 'وعده'
@@ -10,17 +10,11 @@ export default function PortionSheetFooter({ slotKey, handleConfirm, onDelete, k
   return (
     <div className="p-3 pb-[calc(12px+var(--sab))] border-t border-black/5 dark:border-white/10 bg-[var(--surface)] shrink-0 space-y-2">
       <div className="flex items-center gap-3">
-        {kcal != null && (
-          <div className="shrink-0 text-center leading-none px-1" aria-live="polite">
-            <div className="text-xl font-black font-mono text-[var(--label)]">{toFaNum(kcal)}</div>
-            <div className="text-[10px] font-bold text-[var(--label-2)] mt-1">کالری</div>
-          </div>
-        )}
         <button
           type="button"
           onClick={handleConfirm}
           disabled={disabled}
-          className="flex min-h-12 flex-1 items-center justify-center gap-2 rounded-2xl bg-blue-600 py-3 text-sm font-black text-white shadow-sm shadow-blue-600/20 transition-colors hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
+          className="flex min-h-13 flex-1 items-center justify-center gap-2 rounded-2xl bg-linear-to-l from-blue-600 to-indigo-600 py-3 text-base font-black text-white shadow-lg shadow-blue-600/20 transition-transform active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50"
         >
           <Icon name="check" size={18} />
           <span>{isEditing ? 'ذخیرهٔ تغییرات' : `ثبت در ${slotLabel}`}</span>

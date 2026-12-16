@@ -4,7 +4,8 @@ import { parseRoutineTitle } from '@domains/today/features/workout-hero/lib/pars
 // No DOM, React, or Capacitor imports — safe for Node/Vitest unit tests.
 import { isoOf, weekStartOf, SATURDAY, SUNDAY } from '@shared/lib/i18n/format.js'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
-import { effectiveRoutineIds } from '@domains/workout/lib/history/history.js'
+import { isWeeklyPlanWorkout } from '@domains/workout/lib/independent-program.js'
+import { workoutDay, effectiveRoutineIds } from '@domains/workout/lib/history/history.js'
 import { fastingWindow } from '@domains/nutrition/lib/fasting/fasting.js'
 import { excusedOn } from '@domains/workout/lib/day-notes.js'
 
@@ -248,22 +249,6 @@ export function buildWidgetSnapshot(S, now = new Date()) {
 
   const streak = computeStreak(completedDates, now)
 
-  // Today status
-  const todayRoutineIds = effectiveRoutineIds(
-    { ...safeS, routines, week: safeS.week || {}, dayPlan: safeS.dayPlan || {} },
-    today,
-    today,
-  )
-  const todayRoutines = todayRoutineIds.map(id => routines.find(r => r?.id === id)).filter(Boolean)
-  const doneToday = completedDates.has(today)
-  const excused = excusedOn(safeS, today)
-  const plannedToday = todayRoutines.length > 0 && !excused
-  const todayTitle = todayRoutines.length
-    ? todayRoutines.map(r => r.name).join(' + ')
-    : doneToday
-      ? (isFa ? 'تمرین امروز انجام شد' : 'Workout completed')
-      : (isFa ? 'روز استراحت و ریکاوری' : 'Rest & recovery day')
-
   // Week strip (7 days)
   const startDay = weekStartOf(safeS)
   const offset = weekStartOffset(now, startDay)
@@ -327,32 +312,6 @@ export function buildWidgetSnapshot(S, now = new Date()) {
       recoveryPct: Math.max(15, Math.min(100, Math.round((1 - value * 0.7) * 100))),
     }))
 
-  const completed = workouts.filter(workout => workout.d === today)
-  const session = safeS.active || completed.at(-1)
-  const workoutName = session?.name || (excused && !session
-    ? (isFa ? 'روز استراحت' : 'Rest day') : todayTitle)
-  const workoutHeading = parseRoutineTitle(workoutName, isFa)
-  const customExercises = Object.fromEntries((safeS.customEx || []).map(ex => [ex.id, ex]))
-  let muscleLoad = safeS.active ? loadOfActive(session) : session ? loadOfWorkouts([session]) : {}
-  if (!Object.keys(muscleLoad).length && session?.entries?.length) {
-    muscleLoad = loadOf(session.entries.map(entry => ({
-      id: entry.id, ex: entry.exercise || customExercises[entry.id] || entry, sets: entry.sets?.length || 1,
-    })))
-  }
-  if (!Object.keys(muscleLoad).length && plannedToday && (!session?.name || session.name === todayTitle)) {
-    for (const routine of todayRoutines) {
-      for (const [muscle, count] of Object.entries(loadOfRoutine(routine, customExercises))) {
-        muscleLoad[muscle] = (muscleLoad[muscle] || 0) + count
-      }
-    }
-  }
-  const nutrition = computeNutrition(safeS, today)
-  const fasting = fastingWindow(safeS.fasting, now.getTime())
-  const slots = safeS.calories?.days?.[today] || {}
-  const meals = ['breakfast', 'lunch', 'dinner', 'snack'].map(id => ({
-    id, count: Array.isArray(slots[id]) ? slots[id].length : 0,
-    kcal: Math.round((Array.isArray(slots[id]) ? slots[id] : []).reduce((sum, item) => sum + (Number(item?.kcal) || 0), 0)),
-  }))
   const glass = safeS.widgetGlass !== false
   const opacity = Math.min(1, Math.max(0.65, Number(safeS.widgetOpacity ?? 0.75)))
 
@@ -361,21 +320,11 @@ export function buildWidgetSnapshot(S, now = new Date()) {
     lang,
     isFa,
     appearance: {
+      style: safeS.widgetStyle === 'pixel' ? 'pixel' : 'classic',
       glass,
       opacity,
       cardLight: glass ? `rgba(255,255,255,${opacity.toFixed(2)})` : '#ffffff',
       cardDark: glass ? `rgba(20,24,33,${opacity.toFixed(2)})` : '#141821',
-    },
-    today: {
-      active: !!safeS.active,
-      done: doneToday,
-      planned: plannedToday,
-      rest: !doneToday && !plannedToday,
-      title: workoutHeading.title,
-      sessionLabel: workoutHeading.sessionLabel,
-      muscleLoad,
-      body: safeS.body === 'female' ? 'female' : 'male',
-      streak,
     },
     week: {
       days: weekDays,
@@ -401,6 +350,72 @@ export function buildWidgetSnapshot(S, now = new Date()) {
     },
     muscles: {
       items: topMuscles,
+    },
+    ...dailyData(safeS, now, streak),
+  }
+}
+
+// Only daily data is needed for future dates. Avoid rebuilding the 40-week history.
+export function dailyData(safeS, now, streak = 0) {
+  const today = isoOf(now)
+  const isFa = safeS.lang !== 'en'
+  const routines = Array.isArray(safeS.routines) ? safeS.routines : []
+  const workouts = Array.isArray(safeS.workouts) ? safeS.workouts : []
+  // Today status
+  const todayRoutineIds = effectiveRoutineIds(
+    { ...safeS, routines, week: safeS.week || {}, dayPlan: safeS.dayPlan || {} },
+    today,
+    today,
+  )
+  const todayRoutines = todayRoutineIds.map(id => routines.find(r => r?.id === id)).filter(Boolean)
+  const active = isWeeklyPlanWorkout(safeS.active) ? safeS.active : null
+  const completed = workouts.filter(w => isWeeklyPlanWorkout(w) && workoutDay(w) === today)
+  const doneToday = completed.length > 0
+  const excused = excusedOn(safeS, today)
+  const plannedToday = todayRoutines.length > 0 && !excused
+  const todayTitle = todayRoutines.length
+    ? todayRoutines.map(r => r.name).join(' + ')
+    : doneToday
+      ? (isFa ? 'تمرین امروز انجام شد' : 'Workout completed')
+      : (isFa ? 'روز استراحت و ریکاوری' : 'Rest & recovery day')
+
+  const session = active || completed.at(-1)
+  const workoutName = session?.name || (excused && !session
+    ? (isFa ? 'روز استراحت' : 'Rest day') : todayTitle)
+  const workoutHeading = parseRoutineTitle(workoutName, isFa)
+  const customExercises = Object.fromEntries((safeS.customEx || []).map(ex => [ex.id, ex]))
+  let muscleLoad = active ? loadOfActive(session) : session ? loadOfWorkouts([session]) : {}
+  if (session?.entries?.length) {
+    const targets = loadOf(session.entries.map(entry => ({
+      id: entry.id, ex: entry.exercise || customExercises[entry.id] || entry, sets: entry.sets?.length || 1,
+    })))
+    muscleLoad = { ...targets, ...muscleLoad }
+  }
+  if (!Object.keys(muscleLoad).length && plannedToday && (!session?.name || session.name === todayTitle)) {
+    for (const routine of todayRoutines) {
+      for (const [muscle, count] of Object.entries(loadOfRoutine(routine, customExercises))) {
+        muscleLoad[muscle] = (muscleLoad[muscle] || 0) + count
+      }
+    }
+  }
+  const nutrition = computeNutrition(safeS, today)
+  const fasting = fastingWindow(safeS.fasting, now.getTime())
+  const slots = safeS.calories?.days?.[today] || {}
+  const meals = ['breakfast', 'lunch', 'dinner', 'snack'].map(id => ({
+    id, count: Array.isArray(slots[id]) ? slots[id].length : 0,
+    kcal: Math.round((Array.isArray(slots[id]) ? slots[id] : []).reduce((sum, item) => sum + (Number(item?.kcal) || 0), 0)),
+  }))
+  return {
+    today: {
+      active: !!active,
+      done: doneToday,
+      planned: plannedToday,
+      rest: !active && !doneToday && !plannedToday,
+      title: workoutHeading.title,
+      sessionLabel: workoutHeading.sessionLabel,
+      muscleLoad,
+      body: safeS.body === 'female' ? 'female' : 'male',
+      streak,
     },
     fasting: { ...fasting, nowMs: now.getTime() },
     meals,

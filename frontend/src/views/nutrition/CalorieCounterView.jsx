@@ -83,7 +83,7 @@ export default function CalorieCounterView() {
         showSettingsButton={viewTab !== 'settings'}
       />
 
-      {/* 1. Today's Calorie Hero Card — Full on Today, Compact on Stats & Settings */}
+      {/* Today's Calorie Hero Card — Full on Today, Compact on Stats & Settings */}
       <CaloriesOverviewCard
         dayTotals={dayTotals}
         goals={goals}

@@ -21,6 +21,12 @@ export default function SettingsWidgetsPage({ S, update, android, toast }) {
     canPinWidgets().then(setPinSupported).catch(() => setPinSupported(false))
   }, [android])
 
+  const onStyleChange = enabled => {
+    const widgetStyle = enabled ? 'pixel' : 'classic'
+    update(s => { s.widgetStyle = widgetStyle })
+    if (MOBILE) syncHomeWidgets({ ...S, widgetStyle }).catch(() => {})
+  }
+
   const onToggleGlass = v => {
     update(s => { s.widgetGlass = v })
     if (MOBILE) syncHomeWidgets({ ...S, widgetGlass: v }).catch(() => {})
@@ -63,6 +69,14 @@ export default function SettingsWidgetsPage({ S, update, android, toast }) {
           ? 'تغییرات بلافاصله روی تمام ویجت‌های فعال بیوپاد در صفحه اصلی اعمال می‌شود.'
           : 'Changes apply immediately to all active BioPad Home Screen widgets.'}
       >
+        <Row
+          icon="grid"
+          iconTint="#155dfc"
+          title={isFa ? 'پیکسل سفید' : 'White pixels'}
+          subtitle={isFa ? 'طرح مینیمال برای پنج ویجت روزانه' : 'Minimal style for the five daily widgets'}
+        >
+          <Switch checked={snap.appearance.style === 'pixel'} onChange={onStyleChange} aria-label={isFa ? 'پیکسل سفید' : 'White pixels'} />
+        </Row>
         <Row
           icon="sparkles"
           iconTint="#155dfc"

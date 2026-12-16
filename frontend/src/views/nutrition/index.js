@@ -9,4 +9,6 @@ export { default as CaffeineView } from './CaffeineView.jsx'
 export { default as FastingView } from './FastingView.jsx'
 export { default as TemptationsView } from './TemptationsView.jsx'
 export { default as Glp1View } from './Glp1View.jsx'
+export { default as RecipesView } from './RecipesView.jsx'
+export { default as RecipeDetailView } from './RecipeDetailView.jsx'
 

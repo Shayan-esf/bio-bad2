@@ -4,6 +4,8 @@
  * turn: this file is tried in the order the engine lists its families, so a block stays exactly
  * where it was found by the keyword scan that put it here.
  */
+import { searchRecipes } from '../../recipes/index.js';
+
 export function nutritionIntents(query, { battery, sleepHours, sleepDebt, caffeineMg, hr, hrv }, context) {
   // 5. Hydration & Water
   if (query.includes('آب') || query.includes('هیدراتاسیون') || query.includes('hydration') || query.includes('الکترولیت') || query.includes('تشنگی')) {
@@ -58,6 +60,69 @@ export function nutritionIntents(query, { battery, sleepHours, sleepDebt, caffei
       ],
       action: { label: 'بررسی وضعیت آب', route: '/hydration' }
     };
+  }
+
+  // 6b. Recipe & Meal Suggestions powered by the live Recipes catalog
+  if (
+    query.includes('دستور پخت') ||
+    query.includes('رسپی') ||
+    query.includes('چی بپزم') ||
+    query.includes('پیشنهاد غذا') ||
+    query.includes('پیشنهاد وعده') ||
+    query.includes('پیشنهاد شام') ||
+    query.includes('پیشنهاد ناهار') ||
+    query.includes('پیشنهاد صبحانه') ||
+    (query.includes('شام') && (query.includes('پروتئین') || query.includes('کم کالری') || query.includes('رژیمی')))
+  ) {
+    const params = { limit: 3, hasSteps: true };
+    if (query.includes('صبحانه')) params.category = 'breakfast';
+    else if (query.includes('سالاد')) params.category = 'salad';
+    else if (query.includes('شیک') || query.includes('اسموتی')) params.category = 'shake';
+
+    if (query.includes('وگان')) params.dietTag = 'vegan';
+    else if (query.includes('گیاهی')) params.dietTag = 'vegetarian';
+    else if (query.includes('کم کربوهیدرات') || query.includes('کتو')) params.dietTag = 'low_carb';
+
+    if (query.includes('سریع')) params.maxMinutes = 20;
+    if (query.includes('پروتئین') || query.includes('پرپروتئین') || query.includes('بعد تمرین')) {
+      params.minProtein = 20;
+      params.sortBy = 'protein_desc';
+    } else if (query.includes('کم کالری') || query.includes('رژیمی')) {
+      params.maxKcal = 450;
+      params.sortBy = 'kcal_asc';
+    }
+
+    const excludeAllergens = [];
+    if (query.includes('بدون لبنیات')) excludeAllergens.push('dairy');
+    if (query.includes('بدون گلوتن')) excludeAllergens.push('gluten');
+    if (excludeAllergens.length) params.excludeAllergens = excludeAllergens;
+
+    let res = searchRecipes(params);
+    if (res.recipes.length < 3) {
+      res = searchRecipes({ ...params, hasSteps: false });
+    }
+
+    if (res.recipes.length > 0) {
+      const lines = res.recipes.map((r, i) => {
+        const s = r.perServing;
+        const mins = r.totalMinutes > 0 ? ` · ${r.totalMinutes} دقیقه` : '';
+        return `${i + 1}. **${r.titleFa}** — ${s.kcal} کالری | ${s.protein}g پروتئین | ${s.carbs}g کربوهیدرات | ${s.fat}g چربی${mins}`;
+      });
+      return {
+        reply: `پیشنهادهای واقعی از کتابخانهٔ دستور پخت بیوپاد (هر پرس):\n${lines.join('\n')}`,
+        metrics: res.recipes.slice(0, 3).map(r => ({
+          label: r.titleFa,
+          value: `${r.perServing.kcal} kcal · ${r.perServing.protein}g P`,
+          status: r.isHighProtein ? 'optimal' : 'normal'
+        })),
+        suggestions: [
+          'پیشنهاد صبحانه پرپروتئین',
+          'شام کم کالری و پرپروتئین',
+          'دستور پخت گیاهی سریع'
+        ],
+        action: { label: 'مشاهده کتابخانه دستور پخت', route: '/recipes' }
+      };
+    }
   }
 
   if (query.includes('کالری') || query.includes('تغذیه') || query.includes('غذا') || query.includes('پروتئین') || query.includes('nutrition') || query.includes('رژیم')) {

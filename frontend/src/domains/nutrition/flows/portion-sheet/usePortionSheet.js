@@ -12,7 +12,7 @@ export function usePortionSheet({
   onSave,
   onClose,
 }) {
-  const [selectedUnit, setSelectedUnit] = useState(
+  const [selectedUnit, setUnit] = useState(
     initialUnit || foodItem?.defaultUnit || 'grams'
   )
   const [amount, setAmount] = useState(
@@ -59,17 +59,33 @@ export function usePortionSheet({
     return Object.values(FOOD_UNITS)
   }, [foodItem])
 
-  const handleAmountChange = (e) => {
-    const val = parseFloat(e.target.value)
-    if (isNaN(val) || val < 0) {
-      setAmount('')
-    } else {
-      setAmount(val)
+  const setSelectedUnit = id => {
+    const next = availableUnits.find(unit => String(unit.id) === id)
+    if (!next || next.id === selectedUnit) return
+    if (Number(amount) > 0) {
+      // Match the model's built-in unit precedence without rounding fractional weights.
+      const current = availableUnits.find(unit => String(unit.id) === String(selectedUnit))
+      const grams = FOOD_UNITS[selectedUnit]?.gramEquivalent ?? current?.gramEquivalent
+      const nextGrams = FOOD_UNITS[next.id]?.gramEquivalent ?? next.gramEquivalent
+      if (grams > 0 && nextGrams > 0) {
+        const converted = Number(amount) * grams / nextGrams
+        setAmount(Number(converted.toFixed(4)) || converted)
+      }
     }
+    setUnit(next.id)
+  }
+
+  const handleAmountChange = event => {
+    const value = event.target.value
+      .replace(/[۰-۹]/g, digit => String(digit.charCodeAt(0) - 1776))
+      .replace(/[٠-٩]/g, digit => String(digit.charCodeAt(0) - 1632))
+      .replace(/[٫,]/g, '.')
+    if (/^\d*\.?\d*$/.test(value) && (value === '.' || Number.isFinite(Number(value)))) setAmount(value === '.' ? '0.' : value)
   }
 
   const handleConfirm = () => {
-    const safeAmount = Number(amount) || (selectedUnit === 'grams' ? 100 : 1)
+    const safeAmount = Number(amount)
+    if (!Number.isFinite(safeAmount) || safeAmount <= 0) return
     const safeNutrients = computeFoodNutrients(foodItem, safeAmount, selectedUnit)
 
     const logItem = {
@@ -87,6 +103,7 @@ export function usePortionSheet({
       sugar: safeNutrients.sugar,
       sodium: safeNutrients.sodium,
       cholesterol: safeNutrients.cholesterol,
+      micronutrients: safeNutrients.micronutrients,
       icon: foodItem.icon,
       image: foodItem.image,
       ...(contextTag ? { contextTag } : {}),
@@ -109,15 +126,18 @@ export function usePortionSheet({
   const glPercent = glValue == null ? null : Math.min(95, Math.max(5, (glValue / 25) * 100))
 
   const microChips = [
-    { key: 'iron', labelFa: 'آهن', value: microSources.iron, unit: 'میلی‌گرم' },
-    { key: 'zinc', labelFa: 'روی', value: microSources.zinc, unit: 'میلی‌گرم' },
-    { key: 'calcium', labelFa: 'کلسیم', value: microSources.calcium, unit: 'میلی‌گرم' },
-    { key: 'magnesium', labelFa: 'منیزیم', value: microSources.magnesium, unit: 'میلی‌گرم' },
-    { key: 'potassium', labelFa: 'پتاسیم', value: microSources.potassium, unit: 'میلی‌گرم' },
-    { key: 'vitamin_a', labelFa: 'ویتامین A', value: microSources.vitamin_a, unit: 'میکروگرم' },
-    { key: 'vitamin_c', labelFa: 'ویتامین C', value: microSources.vitamin_c, unit: 'میلی‌گرم' },
-    { key: 'vitamin_k', labelFa: 'ویتامین K', value: microSources.vitamin_k, unit: 'میکروگرم' },
-    { key: 'vitamin_b6', labelFa: 'ویتامین B6', value: microSources.vitamin_b6, unit: 'میلی‌گرم' },
+    { key: 'iron', labelFa: 'آهن', value: microSources.iron, unit: 'میلی‌گرم', group: 'mineral', target: 14 },
+    { key: 'zinc', labelFa: 'روی', value: microSources.zinc, unit: 'میلی‌گرم', group: 'mineral', target: 10 },
+    { key: 'calcium', labelFa: 'کلسیم', value: microSources.calcium, unit: 'میلی‌گرم', group: 'mineral', target: 1000 },
+    { key: 'magnesium', labelFa: 'منیزیم', value: microSources.magnesium, unit: 'میلی‌گرم', group: 'mineral', target: 360 },
+    { key: 'potassium', labelFa: 'پتاسیم', value: microSources.potassium, unit: 'میلی‌گرم', group: 'mineral', target: 3000 },
+    { key: 'vitamin_a', labelFa: 'ویتامین A', value: microSources.vitamin_a, unit: 'میکروگرم', group: 'vitamin', target: 800 },
+    { key: 'vitamin_c', labelFa: 'ویتامین C', value: microSources.vitamin_c, unit: 'میلی‌گرم', group: 'vitamin', target: 85 },
+    { key: 'vitamin_d', labelFa: 'ویتامین D', value: microSources.vitamin_d, unit: 'میکروگرم', group: 'vitamin', target: 15 },
+    { key: 'vitamin_k', labelFa: 'ویتامین K', value: microSources.vitamin_k, unit: 'میکروگرم', group: 'vitamin', target: 105 },
+    { key: 'vitamin_b6', labelFa: 'ویتامین B6', value: microSources.vitamin_b6, unit: 'میلی‌گرم', group: 'vitamin', target: 1.3 },
+    { key: 'vitamin_b12', labelFa: 'ویتامین B12', value: microSources.vitamin_b12, unit: 'میکروگرم', group: 'vitamin', target: 2.4 },
+    { key: 'folate', labelFa: 'فولات', value: microSources.folate, unit: 'میکروگرم', group: 'vitamin', target: 400 },
   ].filter(m => m.value != null)
 
   return {

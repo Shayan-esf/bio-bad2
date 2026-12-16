@@ -40,7 +40,7 @@ const render = async (foodItem, props = {}) => {
   await act(async () => {
     root.render(<PortionSheet foodItem={foodItem} onClose={onClose} onSave={props.onSave || vi.fn()} {...props} />)
   })
-  return { container, root, onClose }
+  return { container: document.body, root, onClose }
 }
 
 describe('PortionSheet', () => {
@@ -61,7 +61,7 @@ describe('PortionSheet', () => {
     expect(text).not.toContain('ریزمغذی')
     // no fabricated 0s for fields the food doesn't carry
     expect(text).toContain('—')
-    r.root.unmount()
+    await act(async () => r.root.unmount())
   })
 
   it('shows real GI/GL and micronutrients when the food carries them', async () => {
@@ -74,14 +74,14 @@ describe('PortionSheet', () => {
     expect(text).toContain('ویتامین C')
     expect(text).not.toContain('پتاسیم')
     expect(text).not.toContain('روی')
-    r.root.unmount()
+    await act(async () => r.root.unmount())
   })
 
   it('renders the food photo instead of the emoji platform when an image exists', async () => {
     const r = await render(GHORMEH_SABZI)
     container = r.container
     expect(container.querySelector('img')).not.toBeNull()
-    r.root.unmount()
+    await act(async () => r.root.unmount())
   })
 
   // The reported bug: this catalogue entry pointed at an Unsplash photo of a barber cutting hair,
@@ -97,7 +97,7 @@ describe('PortionSheet', () => {
     expect(container.querySelector('img')).toBeNull()
     expect(container.textContent).toContain('بادام زمینی بوداده')
     expect(container.textContent).toContain('🥜')
-    r.root.unmount()
+    await act(async () => r.root.unmount())
   })
 
   it('closes on Escape and backdrop click but not on panel click', async () => {
@@ -118,7 +118,7 @@ describe('PortionSheet', () => {
       panel.dispatchEvent(new MouseEvent('click', { bubbles: true }))
     })
     expect(r.onClose).toHaveBeenCalledTimes(2)
-    r.root.unmount()
+    await act(async () => r.root.unmount())
   })
 
   it('saves a log entry with amounts scaled from the selected unit', async () => {
@@ -134,50 +134,113 @@ describe('PortionSheet', () => {
     expect(item.foodId).toBe('gheimeh')
     expect(item.grams).toBeGreaterThan(0)
     expect(item.kcal).toBeGreaterThan(0)
-    r.root.unmount()
+    await act(async () => r.root.unmount())
   })
 
-  it('opens the unit picker as a listbox and applies the chosen unit', async () => {
-    const r = await render(GHEIMEH)
-    container = r.container
-    const trigger = container.querySelector('[aria-haspopup="listbox"]')
-    expect(trigger.textContent).toContain('ملاقه')
+  it('converts a glass to grams and saves the adjusted portion', async () => {
+    const onSave = vi.fn()
+    const r = await render({
+      ...GHEIMEH, defaultUnit: '12', defaultAmount: 1, kcalPer100g: 235,
+      units: [
+        { id: '12', labelFa: 'لیوان', gramEquivalent: 220 },
+        { id: '13', labelFa: 'گرم', gramEquivalent: 1 },
+      ],
+    }, { onSave })
+    const dialog = r.container.querySelector('[role="dialog"]')
+    const select = dialog.querySelector('select')
+    expect(dialog.querySelector('details').open).toBe(false)
+    expect(dialog.textContent).toContain('۵۱۷')
     await act(async () => {
-      trigger.dispatchEvent(new MouseEvent('click', { bubbles: true }))
+      select.value = '13'
+      select.dispatchEvent(new Event('change', { bubbles: true }))
     })
-    const options = [...container.querySelectorAll('[role="option"]')]
-    expect(options.length).toBeGreaterThan(3)
-    const grams = options.find(o => o.textContent.includes('گرم'))
-    await act(async () => {
-      grams.dispatchEvent(new MouseEvent('click', { bubbles: true }))
-    })
-    expect(container.querySelector('[aria-haspopup="listbox"]').textContent).toContain('گرم')
-    await act(async () => { await new Promise(r => setTimeout(r, 350)) })
-    expect(container.querySelector('[role="listbox"]')).toBeNull()
-    r.root.unmount()
+    expect(dialog.querySelector('input').value).toBe('۲۲۰')
+    expect(dialog.querySelector('[role="group"]').textContent).toContain('۱۵۰')
+    await act(async () => dialog.querySelector('[aria-label="بیشتر"]').click())
+    await act(async () => [...dialog.querySelectorAll('button')].find(b => b.textContent.includes('ثبت در')).click())
+    expect(onSave).toHaveBeenCalledWith('lunch', expect.objectContaining({ amount: 230, grams: 230, unit: '13', kcal: 541 }))
+    await act(async () => r.root.unmount())
   })
 
-  it('centers the sheet as a dialog above the tab bar', async () => {
+  it('updates the same serving with pointer and keyboard ruler adjustments', async () => {
     const r = await render(GHEIMEH)
-    container = r.container
-    const wrap = container.querySelector('.fixed.portion-sheet-wrap')
-    expect(wrap).not.toBeNull()
-    expect(wrap.className).toContain('justify-center')
-    expect(wrap.className).toContain('z-[60]')
-    r.root.unmount()
+    const ruler = r.container.querySelector('[role="spinbutton"]')
+    const input = r.container.querySelector('input')
+    ruler.setPointerCapture = vi.fn()
+    const drag = (type, clientX) => act(async () => {
+      ruler.dispatchEvent(new PointerEvent(type, { bubbles: true, isPrimary: true, pointerId: 1, button: 0, clientX }))
+    })
+    await drag('pointerdown', 130)
+    await drag('pointermove', 106)
+    expect(input.value).toBe('۲.۵')
+    expect(r.container.textContent).toContain('۴۵۰ گرم')
+    await drag('lostpointercapture', 106)
+    await act(async () => {
+      ruler.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }))
+    })
+    expect(input.value).toBe('۲.۲۵')
+    expect(r.container.textContent).toContain('۴۰۵ گرم')
+    expect(r.container.textContent).toContain('۷۴۹')
+    expect(r.container.querySelectorAll('figure circle')).toHaveLength(3)
+    await act(async () => r.root.unmount())
   })
 
-  it('fills the header band with the photo and drops the badge pill', async () => {
+  it('omits the ratio chart when a macronutrient is unknown', async () => {
+    const r = await render({ ...GHEIMEH, fatPer100g: null })
+    expect(r.container.querySelector('figure')).toBeNull()
+    await act(async () => r.root.unmount())
+  })
+
+  it('accepts Persian decimals and prevents an empty portion', async () => {
+    const r = await render(GHEIMEH)
+    const input = r.container.querySelector('input')
+    const type = value => act(async () => {
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(input, value)
+      input.dispatchEvent(new Event('input', { bubbles: true }))
+    })
+    const save = [...r.container.querySelectorAll('button')].find(b => b.textContent.includes('ثبت در'))
+    await type('')
+    expect(save.disabled).toBe(true)
+    await type('۱٫۵')
+    expect(save.disabled).toBe(false)
+    expect(r.container.textContent).toContain('۲۷۰ گرم')
+    await act(async () => r.root.unmount())
+  })
+
+  it('centers the dialog above the tab bar and keeps the photo in the header', async () => {
     const r = await render(GHORMEH_SABZI)
-    container = r.container
-    const img = container.querySelector('img')
-    expect(img.className).toContain('object-cover')
-    expect(img.className).toContain('inset-0')
-    expect(container.textContent).not.toContain('گروه غذایی')
-    // category chip now lives beside the amount/unit controls
-    const controls = container.querySelector('[aria-haspopup="listbox"]').closest('.flex.items-center.gap-2')
-    expect(controls.querySelector('input')).not.toBeNull()
-    expect(controls.textContent).toContain('خورش و پلو')
-    r.root.unmount()
+    const wrap = r.container.querySelector('.fixed.portion-sheet-wrap')
+    expect(wrap.className).toContain('justify-center')
+    expect(wrap.className).toContain('z-[1000]')
+    expect(wrap.querySelector('header img').className).toContain('object-cover')
+    await act(async () => r.root.unmount())
+  })
+
+  it('applies standard-based status labels and gradient backgrounds to secondary nutrients', async () => {
+    const r = await render({
+      ...GHEIMEH,
+      defaultUnit: 'grams',
+      defaultAmount: 100,
+      fiberPer100g: 7.6,
+      sugarPer100g: 1.7,
+      sodiumPer100g: 818,
+      cholesterolPer100g: null,
+    })
+    const grid = r.container.querySelector('section[aria-label="ارزش غذایی این سهم"] > dl.m-0')
+    const tiles = [...grid.children]
+    expect(tiles).toHaveLength(4)
+    expect(tiles[0].textContent).toContain('مناسب')
+    expect(tiles[0].className).toContain('from-emerald-500/20')
+    expect(tiles[1].textContent).toContain('مناسب')
+    expect(tiles[1].className).toContain('from-emerald-500/20')
+    expect(tiles[2].textContent).toContain('خیلی زیاد')
+    expect(tiles[2].className).toContain('from-red-500/25')
+    expect(tiles[3].textContent).toContain('ثبت نشده')
+    expect(tiles[3].className).not.toContain('bg-gradient-to-br')
+    const details = r.container.querySelector('section[aria-label="ارزش غذایی این سهم"] > details')
+    expect(details.className).toContain('!mt-5')
+    expect(details.querySelector('summary').className).toContain('pt-3')
+    expect(r.container.textContent).not.toContain('سهم انرژی درشت‌مغذی‌ها')
+    await act(async () => r.root.unmount())
   })
 })

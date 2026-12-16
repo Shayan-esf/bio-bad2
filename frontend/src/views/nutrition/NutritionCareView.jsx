@@ -21,6 +21,7 @@ import ProteinCareCard from './care/ProteinCareCard.jsx'
 import TemptationsCareCard from './care/TemptationsCareCard.jsx'
 import NutritionAnalyticsCareCard from './care/NutritionAnalyticsCareCard.jsx'
 import InactiveAddonsAccordion from './care/InactiveAddonsAccordion.jsx'
+import RecipesShortcutCard from './care/RecipesShortcutCard.jsx'
 
 const CARE_ADDON_GROUPS = {
   nutrition: ['calorie_counter', 'protein_nutrition', 'diet_regimen', 'nutrition_analytics'],
@@ -146,6 +147,7 @@ export default function NutritionCareView() {
         {isCareAddonActive('diet_regimen') && <DietRegimenTodayCard S={S} todayISO={today} />}
         {isCareAddonActive('nutrition_analytics') && <NutritionAnalyticsCareCard S={S} isFa={isFa} />}
         <TemptationsCareCard S={S} todayISO={today} isFa={isFa} />
+        <RecipesShortcutCard isFa={isFa} />
       </section>
 
       {hasActiveCareSection && (

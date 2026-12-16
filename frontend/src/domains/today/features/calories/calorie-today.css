@@ -1,0 +1,412 @@
+.card.calorie-today {
+  --progress: #059669;
+  --ring-grad-start: #34d399;
+  --ring-grad-end: #059669;
+  --ring-track: color-mix(in srgb, #059669 12%, transparent);
+  --cta-bg: color-mix(in srgb, #059669 12%, transparent);
+  --cta-ink: #047857;
+  --cta-hover: color-mix(in srgb, #059669 18%, transparent);
+  --cta-border: color-mix(in srgb, #059669 20%, transparent);
+  isolation: isolate;
+  padding: 16px;
+  container-type: inline-size;
+  font-variant-numeric: tabular-nums;
+  color: var(--label);
+}
+
+:root[data-theme="dark"] .card.calorie-today {
+  --progress: #34d399;
+  --ring-grad-start: #6ee7b7;
+  --ring-grad-end: #10b981;
+  --ring-track: rgba(52, 211, 153, 0.14);
+  --cta-bg: rgba(52, 211, 153, 0.14);
+  --cta-ink: #6ee7b7;
+  --cta-hover: rgba(52, 211, 153, 0.22);
+  --cta-border: rgba(52, 211, 153, 0.24);
+}
+
+/* High-pull solid CTA when 0 kcal logged today to break inertia and spark the habit */
+.card.calorie-today[data-empty="true"] {
+  --cta-bg: #0a090a;
+  --cta-ink: #ffffff;
+  --cta-hover: #222022;
+  --cta-border: transparent;
+}
+
+:root[data-theme="dark"] .card.calorie-today[data-empty="true"] {
+  --cta-bg: #f5f7fb;
+  --cta-ink: #0a090a;
+  --cta-hover: #e5e9f2;
+  --cta-border: transparent;
+}
+
+.card.calorie-today[data-over="true"] {
+  --progress: #d97706;
+  --ring-grad-start: #fbbf24;
+  --ring-grad-end: #d97706;
+  --ring-track: color-mix(in srgb, #d97706 14%, transparent);
+}
+
+:root[data-theme="dark"] .card.calorie-today[data-over="true"] {
+  --progress: #fbbf24;
+  --ring-grad-start: #fde68a;
+  --ring-grad-end: #f59e0b;
+  --ring-track: rgba(251, 191, 36, 0.14);
+}
+
+.card.calorie-today::before {
+  z-index: -1;
+}
+
+/* ── Hero Balance Row (80/20 focal point) ── */
+.calorie-hero {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: clamp(12px, 4cqi, 20px);
+  margin: 12px 0 16px;
+}
+
+.calorie-hero-copy {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.calorie-hero-value {
+  display: block;
+  font-size: clamp(32px, 10cqi, 38px);
+  font-weight: 900;
+  line-height: 1.08;
+  letter-spacing: -0.025em;
+  color: var(--label);
+}
+
+.card.calorie-today[data-over="true"] .calorie-hero-value {
+  color: var(--progress);
+}
+
+.calorie-hero-reached {
+  font-size: clamp(18px, 5.5cqi, 22px);
+  line-height: 1.35;
+  letter-spacing: 0;
+}
+
+.calorie-hero-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--label-2);
+  line-height: 1.4;
+}
+
+/* ── Apple-Style Luminous Activity Ring ── */
+.calorie-ring {
+  position: relative;
+  flex: none;
+  width: clamp(86px, 25cqi, 96px);
+  height: clamp(86px, 25cqi, 96px);
+  display: grid;
+  place-items: center;
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.calorie-ring:hover {
+  transform: scale(1.03);
+}
+
+.calorie-ring-svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.calorie-ring-track {
+  stroke: var(--ring-track);
+}
+
+.calorie-ring-arc {
+  stroke-dashoffset: var(--ring-offset, 100);
+  filter: drop-shadow(0 2px 6px color-mix(in srgb, var(--progress) 34%, transparent));
+  transition: stroke-dashoffset 550ms cubic-bezier(0.22, 1, 0.36, 1);
+  animation: calorieRingDraw 760ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes calorieRingDraw {
+  from {
+    stroke-dashoffset: 100;
+  }
+  to {
+    stroke-dashoffset: var(--ring-offset, 100);
+  }
+}
+
+@media (forced-colors: active) {
+  .calorie-ring-track {
+    stroke: Canvas;
+  }
+  .calorie-ring-arc {
+    stroke: CanvasText;
+    filter: none;
+  }
+}
+
+.calorie-ring-center {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  animation: calorieFadeIn 420ms cubic-bezier(0.22, 1, 0.36, 1) 120ms both;
+}
+
+.calorie-ring-pct {
+  display: inline-flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 1px;
+  line-height: 1;
+}
+
+.calorie-ring-pct-num {
+  font-size: 20px;
+  font-weight: 900;
+  letter-spacing: -0.03em;
+  color: var(--label);
+}
+
+.calorie-ring-pct-sign {
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--progress);
+}
+
+.card.calorie-today[data-empty="true"] .calorie-ring-pct-num,
+.card.calorie-today[data-empty="true"] .calorie-ring-pct-sign {
+  color: var(--label-3);
+}
+
+@keyframes calorieFadeIn {
+  from {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* ── Empty State Target Summary ── */
+.calorie-empty-targets {
+  margin: 0 0 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--sep);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--label-2);
+  line-height: 1.6;
+}
+
+.calorie-empty-targets b {
+  font-weight: 700;
+  color: var(--label);
+}
+
+.calorie-dot {
+  opacity: 0.5;
+}
+
+/* ── Scannable Macro Meters (luminous gradient + staggered entrance) ── */
+.calorie-macros {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin: 0 0 16px;
+  padding: 14px 0 0;
+  border-top: 1px solid var(--sep);
+  list-style: none;
+}
+
+.calorie-macros li {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.calorie-macros [data-macro="protein"] {
+  --macro-a: #38bdf8;
+  --macro-b: #0284c7;
+}
+
+.calorie-macros [data-macro="carbs"] {
+  --macro-a: #fbbf24;
+  --macro-b: #d97706;
+}
+
+.calorie-macros [data-macro="fat"] {
+  --macro-a: #a78bfa;
+  --macro-b: #7c3aed;
+}
+
+:root[data-theme="dark"] .calorie-macros [data-macro="protein"] {
+  --macro-a: #7dd3fc;
+  --macro-b: #0ea5e9;
+}
+
+:root[data-theme="dark"] .calorie-macros [data-macro="carbs"] {
+  --macro-a: #fde68a;
+  --macro-b: #f59e0b;
+}
+
+:root[data-theme="dark"] .calorie-macros [data-macro="fat"] {
+  --macro-a: #c4b5fd;
+  --macro-b: #8b5cf6;
+}
+
+.calorie-macro-head {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+}
+
+.calorie-macro-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  flex: none;
+  background: var(--macro-b);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--macro-b) 16%, transparent);
+}
+
+.calorie-macro-name {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--label-2);
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.calorie-macro-meter {
+  position: relative;
+}
+
+.calorie-macro-track {
+  width: 100%;
+  height: 7px;
+  border-radius: 9999px;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--macro-b) 13%, transparent);
+  box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.05);
+}
+
+:root[data-theme="dark"] .calorie-macro-track {
+  background: color-mix(in srgb, var(--macro-b) 18%, transparent);
+  box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.25);
+}
+
+.calorie-macro-fill {
+  width: 100%;
+  height: 100%;
+  border-radius: 9999px;
+  background: linear-gradient(90deg, var(--macro-a), var(--macro-b));
+  box-shadow: 0 1px 5px -1px color-mix(in srgb, var(--macro-b) 44%, transparent);
+  transform-origin: right center;
+  transform: scaleX(var(--macro-scale, 0));
+  transition: transform 520ms cubic-bezier(0.22, 1, 0.36, 1);
+  animation: calorieBarGrow 640ms cubic-bezier(0.22, 1, 0.36, 1) var(--macro-delay, 100ms) both;
+}
+
+.card.calorie-today[dir="ltr"] .calorie-macro-fill {
+  transform-origin: left center;
+}
+
+.calorie-macros li[data-done="true"] .calorie-macro-dot {
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--macro-b) 24%, transparent);
+}
+
+@keyframes calorieBarGrow {
+  from {
+    transform: scaleX(0);
+    opacity: 0.4;
+  }
+  to {
+    transform: scaleX(var(--macro-scale, 0));
+    opacity: 1;
+  }
+}
+
+.calorie-macro-val {
+  font-size: 12.5px;
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.calorie-macro-val b {
+  font-weight: 850;
+  color: var(--label);
+}
+
+.calorie-macro-limit {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--label-2);
+}
+
+/* ── Primary Adaptive CTA (solid when empty, soft emerald tint once logging starts) ── */
+.calorie-cta {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 46px;
+  padding: 0 16px;
+  border: 1px solid var(--cta-border);
+  border-radius: var(--r-tile, 14px);
+  background: var(--cta-bg);
+  color: var(--cta-ink);
+  font-size: 14px;
+  font-weight: 800;
+  text-decoration: none;
+  transition: background var(--fast, 150ms ease), border-color var(--fast, 150ms ease), transform var(--fast, 150ms ease);
+}
+
+.calorie-cta:hover {
+  background: var(--cta-hover);
+}
+
+.calorie-cta:active {
+  transform: scale(0.985);
+}
+
+.calorie-cta:focus-visible {
+  outline: 2px solid var(--label);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .calorie-ring,
+  .calorie-ring-arc,
+  .calorie-ring-center,
+  .calorie-macro-fill {
+    animation: none;
+    transition: none;
+  }
+}
+
+@container (max-width: 290px) {
+  .calorie-macros {
+    gap: 8px;
+  }
+  .calorie-macro-val {
+    font-size: 11.5px;
+  }
+  .calorie-macro-limit {
+    font-size: 10px;
+  }
+}

@@ -23,20 +23,45 @@ struct BioPadProvider: TimelineProvider {
     }
 
     func getTimeline(in context: Context, completion: @escaping (Timeline<BioPadEntry>) -> Void) {
-        let entry = loadEntry()
-        let next = Calendar.current.date(byAdding: .minute, value: 30, to: Date()) ?? Date()
-        completion(Timeline(entries: [entry], policy: .after(next)))
+        let now = Date()
+        var entries = [loadEntry(at: now)]
+        let calendar = Calendar.current
+        if ["today", "water", "fasting", "kcal", "meals"].contains(key),
+           let midnight = calendar.date(byAdding: .day, value: 1, to: calendar.startOfDay(for: now)) {
+            entries.append(loadEntry(at: midnight))
+        }
+        let next = calendar.date(byAdding: .minute, value: 30, to: now) ?? now
+        completion(Timeline(entries: entries, policy: .after(next)))
     }
 
-    private func loadEntry() -> BioPadEntry {
+    private func loadEntry(at date: Date = Date()) -> BioPadEntry {
         let defaults = UserDefaults(suiteName: Self.suite)
         let glass = defaults?.bool(forKey: "glass") ?? false
         let opacity = defaults?.double(forKey: "opacity") ?? 0.92
         let container = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: Self.suite)
         let dir = container?.appendingPathComponent("biopad_widgets", isDirectory: true)
-        let light = dir.flatMap { UIImage(contentsOfFile: $0.appendingPathComponent("\(key)_light.png").path) }
-        let dark = dir.flatMap { UIImage(contentsOfFile: $0.appendingPathComponent("\(key)_dark.png").path) }
-        return BioPadEntry(date: Date(), key: key, imageLight: light, imageDark: dark, glass: glass, opacity: opacity)
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.calendar = Calendar(identifier: .gregorian)
+        formatter.timeZone = .current
+        formatter.dateFormat = "yyyy-MM-dd"
+        let day = formatter.string(from: date)
+        var slot = key
+        if defaults?.string(forKey: "day") != day || key == "fasting",
+           let data = defaults?.string(forKey: "schedule")?.data(using: .utf8),
+           let schedule = try? JSONDecoder().decode([String: [String: String]].self, from: data) {
+            slot = (schedule[day] ?? schedule["expired"])?[key] ?? key
+            if key == "fasting" {
+                let now = date.timeIntervalSince1970 * 1000
+                let boundaries = schedule.keys.filter { $0.hasPrefix("at_") }
+                if let latest = boundaries.filter({ (Double($0.dropFirst(3)) ?? .infinity) <= now }).max() {
+                    slot = schedule[latest]?[key] ?? slot
+                }
+            }
+        }
+        let light = dir.flatMap { UIImage(contentsOfFile: $0.appendingPathComponent("\(slot)_light.png").path) }
+        let dark = dir.flatMap { UIImage(contentsOfFile: $0.appendingPathComponent("\(slot)_dark.png").path) }
+        return BioPadEntry(date: date, key: key, imageLight: light, imageDark: dark, glass: glass, opacity: opacity)
     }
 }
 

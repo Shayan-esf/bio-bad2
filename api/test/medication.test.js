@@ -323,3 +323,31 @@ test('supplement inventory and nutrients persist and auto-deduct/restore on dail
   assert.equal(untakenRes.status, 200);
   assert.equal(untakenRes.value.items[0].inventory.remaining, 60);
 });
+
+test('GET /api/medications/reminders returns lightweight nutrientTimingTips without extra DDInter RAM', async t => {
+  const DATA = mkdtempSync(join(tmpdir(), 'nutrient-timing-'));
+  t.after(() => rmSync(DATA, { recursive: true, force: true }));
+  installTestDataset(DATA);
+  const user = {
+    id: 'timing-user',
+    medicationReminders: [
+      { id: 'r1', name: 'آهن', active: true, time: '09:00', tz: 'Asia/Tehran' },
+      { id: 'r2', name: 'کلسیم', active: true, time: '09:00', tz: 'Asia/Tehran' },
+      { id: 'r3', name: 'ویتامین D', active: true, time: '13:00', tz: 'Asia/Tehran' },
+    ],
+  };
+  const routes = medicationRoutes({
+    DATA, db: { users: [user] }, sessionOf: () => ({ user }),
+    json: (_res, status, value) => ({ status, value }),
+    readBody: async req => req.body, saveDb() {},
+  });
+
+  const listed = await routes['GET /api/medications/reminders']({ url: '/api/medications/reminders' });
+  assert.equal(listed.status, 200);
+  assert.ok(Array.isArray(listed.value.nutrientTimingTips));
+  assert.equal(listed.value.nutrientTimingTips.length, 3);
+  const ironTip = listed.value.nutrientTimingTips.find(x => x.ruleId === 'iron_absorption');
+  assert.ok(ironTip);
+  assert.equal(ironTip.pairWith, 'کلسیم');
+  assert.ok(ironTip.textFa.includes('ویتامین C'));
+});

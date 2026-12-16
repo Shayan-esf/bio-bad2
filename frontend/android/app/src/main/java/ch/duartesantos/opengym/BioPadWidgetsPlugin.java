@@ -32,6 +32,7 @@ public class BioPadWidgetsPlugin extends Plugin {
         SharedPreferences prefs = app.getSharedPreferences(BioPadWidgetBase.PREFS, Context.MODE_PRIVATE);
         SharedPreferences.Editor ed = prefs.edit();
 
+        ed.putString("schedule", call.getString("schedule", "{}"));
         ed.putString("snapshot", call.getString("snapshot", "{}"));
         ed.putBoolean("glass", Boolean.TRUE.equals(call.getBoolean("glass", false)));
         Double opacityVal = call.getDouble("opacity", 0.92);

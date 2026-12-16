@@ -10,6 +10,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { log } from '../../kernel/log.js';
+import { computeRecipeNutrition } from '../recipes/engine.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -18,6 +19,109 @@ const FOODS_CSV = path.join(__dirname, 'data', 'foods.csv');
 const UNITS_CSV = path.join(__dirname, 'data', 'food_units.csv');
 const FOODS_JSON = path.join(__dirname, 'data', 'foods.json');
 const HIGH_PROTEIN_JSON = path.join(__dirname, 'data', 'high_protein_foods.json');
+const MICRONUTRIENTS_JSON = path.join(__dirname, 'data', 'food_micronutrients.json');
+const RECIPES_CATALOG_JSON = path.join(__dirname, '..', 'recipes', 'recipes-catalog.json');
+
+function normalizeDishKey(str) {
+  if (!str) return '';
+  return String(str)
+    .toLowerCase()
+    .replace(/[\u200c\u200b\u200e\u200f\s]+/g, '')
+    .replace(/ي/g, 'ی')
+    .replace(/ك/g, 'ک')
+    .replace(/[آأإ]/g, 'ا')
+    .replace(/ة/g, 'ه')
+    .replace(/[\u064b-\u065f]/g, '')
+    .replace(/خورشت/g, 'خورش')
+    .replace(/[()[\]،,._/\\-]+/g, '');
+}
+
+function mapRecipeToCalorieCategory(raw, isHighP) {
+  if (raw.category === 'fitness' || isHighP) {
+    return { id: 'fitness_protein', labelFa: 'پروتئین فیتنس', icon: raw.icon || '🥩' };
+  }
+  if (raw.category === 'salad') {
+    return { id: 'fruits_salads', labelFa: 'میوه و سالاد', icon: raw.icon || '🥗' };
+  }
+  if (raw.category === 'breakfast') {
+    return { id: 'dairy_breakfast', labelFa: 'لبنیات و صبحانه', icon: raw.icon || '🍳' };
+  }
+  if (raw.category === 'stew' || raw.category === 'rice') {
+    return { id: 'stews_rice', labelFa: 'خورش و پلو', icon: raw.icon || '🍚' };
+  }
+  return classifyFood(raw.titleFa);
+}
+
+const MICRONUTRIENT_KEYS = [
+  'calcium',
+  'zinc',
+  'iron',
+  'magnesium',
+  'vitamin_k',
+  'vitamin_c',
+  'vitamin_a',
+  'vitamin_b6',
+  'potassium',
+  'vitamin_d',
+  'vitamin_b12',
+  'folate'
+];
+
+function loadMicronutrientsMap(filePath = MICRONUTRIENTS_JSON) {
+  const microMap = new Map();
+  if (!fs.existsSync(filePath)) return microMap;
+  try {
+    const parsed = JSON.parse(fs.readFileSync(filePath, 'utf8'));
+    const items = parsed && typeof parsed === 'object' ? parsed.items : null;
+    if (items && typeof items === 'object') {
+      for (const [rawId, record] of Object.entries(items)) {
+        if (record && typeof record === 'object') {
+          microMap.set(String(rawId), record);
+        }
+      }
+    }
+  } catch (err) {
+    log.error('[csv-loader] Error reading food_micronutrients.json:', err);
+  }
+  return microMap;
+}
+
+function buildEmptyMicronutrients() {
+  const m = { gi: null, gl: null, gi_level: null };
+  for (const key of MICRONUTRIENT_KEYS) m[key] = null;
+  return m;
+}
+
+function applySidecarToCuratedItem(item, sidecar) {
+  const base = { ...buildEmptyMicronutrients(), ...(item.micronutrients || {}) };
+  if (sidecar) {
+    const sn = sidecar.nutrients || {};
+    for (const key of MICRONUTRIENT_KEYS) {
+      if (base[key] == null) {
+        const entry = sn[key];
+        if (entry && typeof entry.value === 'number' && Number.isFinite(entry.value)) {
+          base[key] = entry.value;
+        }
+      }
+    }
+    if (base.gi == null && sidecar.gi && typeof sidecar.gi.value === 'number' && Number.isFinite(sidecar.gi.value)) {
+      base.gi = sidecar.gi.value;
+      base.gi_level = sidecar.gi.level || null;
+    }
+    if (item.cholesterolPer100g == null && sidecar.cholesterol && typeof sidecar.cholesterol.value === 'number' && Number.isFinite(sidecar.cholesterol.value)) {
+      item.cholesterolPer100g = sidecar.cholesterol.value;
+    }
+    item.micronutrientMeta = {
+      foodState: sidecar.foodState || null,
+      nutrients: sidecar.nutrients || {},
+      cholesterol: sidecar.cholesterol || null,
+      gi: sidecar.gi || null
+    };
+  } else if (!('micronutrientMeta' in item)) {
+    item.micronutrientMeta = null;
+  }
+  item.micronutrients = base;
+}
 
 const CATEGORY_RULES = [
   {
@@ -196,6 +300,8 @@ export function loadCompleteFoodDatabase() {
 
   const list = [];
   const map = new Map();
+  const seenDishKeys = new Set();
+  const microMap = loadMicronutrientsMap();
 
   // 0. Load athletic high-protein foods from high_protein_foods.json (top priority)
   if (fs.existsSync(HIGH_PROTEIN_JSON)) {
@@ -206,8 +312,10 @@ export function loadCompleteFoodDatabase() {
         if (item.percentEnergy == null) {
           item.percentEnergy = Number((((item.proteinPer100g || 0) * 4) / Math.max(1, item.kcalPer100g || 1)).toFixed(2));
         }
+        applySidecarToCuratedItem(item, microMap.get(String(item.id)) || null);
         list.push(item);
         map.set(item.id, item);
+        seenDishKeys.add(normalizeDishKey(item.nameFa));
       }
     } catch (err) {
       log.error('[csv-loader] Error reading high_protein_foods.json:', err);
@@ -224,8 +332,10 @@ export function loadCompleteFoodDatabase() {
         }
         item.percentEnergy = Number((((item.proteinPer100g || 0) * 4) / Math.max(1, item.kcalPer100g || 1)).toFixed(2));
         item.isHighProtein = item.proteinPer100g >= 12 || item.percentEnergy >= 0.25;
+        applySidecarToCuratedItem(item, microMap.get(String(item.id)) || null);
         list.push(item);
         map.set(item.id, item);
+        seenDishKeys.add(normalizeDishKey(item.nameFa));
       }
     } catch (err) {
       log.error('[csv-loader] Error reading foods.json:', err);
@@ -278,6 +388,26 @@ export function loadCompleteFoodDatabase() {
         const pSource = detectProteinSource(name, cat.id);
         const isHighP = protein >= 12 || pEnergy >= 0.25;
 
+        const sidecar = microMap.get(rawId) || null;
+        const sidecarNutrients = sidecar && sidecar.nutrients ? sidecar.nutrients : null;
+        const sidecarGi = sidecar && sidecar.gi && typeof sidecar.gi.value === 'number' && Number.isFinite(sidecar.gi.value)
+          ? sidecar.gi
+          : null;
+        const micronutrients = {
+          gi: sidecarGi ? sidecarGi.value : null,
+          gl: null, // Computed dynamically per real serving in calorie-model.js
+          gi_level: sidecarGi ? (sidecarGi.level || null) : null
+        };
+        for (const key of MICRONUTRIENT_KEYS) {
+          const entry = sidecarNutrients ? sidecarNutrients[key] : null;
+          micronutrients[key] = entry && typeof entry.value === 'number' && Number.isFinite(entry.value)
+            ? entry.value
+            : null;
+        }
+        const cholesterolPer100g = sidecar && sidecar.cholesterol && typeof sidecar.cholesterol.value === 'number' && Number.isFinite(sidecar.cholesterol.value)
+          ? sidecar.cholesterol.value
+          : null;
+
         const foodItem = {
           id,
           rawId,
@@ -299,31 +429,103 @@ export function loadCompleteFoodDatabase() {
           fiberPer100g: Number(fiber.toFixed(1)),
           sugarPer100g: Number(sugar.toFixed(1)),
           sodiumPer100g: Math.round(sodium),
-          cholesterolPer100g: 0,
+          cholesterolPer100g,
           source,
           units: foodUnits,
-          micronutrients: {
-            gi: null,
-            gl: null,
-            gi_level: null,
-            calcium: null,
-            zinc: null,
-            iron: null,
-            magnesium: null,
-            vitamin_k: null,
-            vitamin_c: null,
-            vitamin_a: null,
-            vitamin_b6: null,
-            potassium: null
-          }
+          micronutrients,
+          micronutrientMeta: sidecar
+            ? {
+                foodState: sidecar.foodState || null,
+                isEstimated: Boolean(sidecar.isEstimated),
+                nutrients: sidecar.nutrients || {},
+                cholesterol: sidecar.cholesterol || null,
+                gi: sidecar.gi || null
+              }
+            : null
         };
 
         list.push(foodItem);
         map.set(id, foodItem);
         map.set(rawId, foodItem);
+        seenDishKeys.add(normalizeDishKey(name));
       }
     } catch (err) {
       log.error('[csv-loader] Error reading foods.csv:', err);
+    }
+  }
+
+  // 4. Append deduplicated recipes from recipes-catalog.json as an in-memory search source
+  // (keeps foods.csv untouched and skips any title already present in foods.csv / foods.json / high_protein_foods.json)
+  if (fs.existsSync(RECIPES_CATALOG_JSON)) {
+    try {
+      const rawRecipes = JSON.parse(fs.readFileSync(RECIPES_CATALOG_JSON, 'utf8'));
+      for (const raw of rawRecipes) {
+        const title = (raw.titleFa || '').trim();
+        if (!title) continue;
+        const dishKey = normalizeDishKey(title);
+        if (!dishKey || seenDishKeys.has(dishKey)) continue;
+
+        const id = `recipe_${raw.id}`;
+        if (map.has(id)) continue;
+
+        const computed = computeRecipeNutrition(raw, map);
+        const per100 = computed.nutrition.per100g;
+        const perServing = computed.nutrition.perServing;
+        if (!per100 || per100.kcal <= 0) continue;
+
+        const servingGrams = Math.max(1, Math.round(perServing.grams || 100));
+        const pEnergy = computed.proteinEnergyRatio || 0;
+        const isHighP = (per100.protein || 0) >= 12 || pEnergy >= 0.25 || computed.isHighProtein;
+        const cat = mapRecipeToCalorieCategory(raw, isHighP);
+
+        const recipeFoodItem = {
+          id,
+          recipeId: raw.id,
+          nameFa: title,
+          nameEn: raw.titleEn || null,
+          category: cat.id,
+          categoryFa: cat.labelFa,
+          proteinSource: detectProteinSource(title, cat.id),
+          percentEnergy: pEnergy,
+          isHighProtein: isHighP,
+          icon: raw.icon || cat.icon,
+          image: raw.image || null,
+          defaultUnit: 'serving',
+          defaultAmount: 1,
+          kcalPer100g: Math.round(per100.kcal),
+          proteinPer100g: per100.protein || 0,
+          carbsPer100g: per100.carbs || 0,
+          fatPer100g: per100.fat || 0,
+          fiberPer100g: per100.fiber || 0,
+          sugarPer100g: per100.sugar || 0,
+          sodiumPer100g: Math.round(per100.sodium || 0),
+          cholesterolPer100g: per100.cholesterol != null ? per100.cholesterol : null,
+          source: 'کتابخانه دستور پخت',
+          units: [
+            { id: 'serving', labelFa: 'پرس', multiplier: Number((servingGrams / 100).toFixed(2)), gramEquivalent: servingGrams },
+            { id: 'grams', labelFa: 'گرم', multiplier: 0.01, gramEquivalent: 1 }
+          ],
+          micronutrients: {
+            gi: null,
+            gl: null,
+            gi_level: null,
+            ...per100.micronutrients
+          },
+          micronutrientMeta: {
+            foodState: 'cooked',
+            isEstimated: true,
+            source: 'biopod_recipe_computed',
+            recipeId: raw.id,
+            coverage: computed.micronutrientCoverage
+          }
+        };
+
+        seenDishKeys.add(dishKey);
+        list.push(recipeFoodItem);
+        map.set(id, recipeFoodItem);
+      }
+    } catch (err) {
+      log.error('[csv-loader] Error merging recipes-catalog.json into food database:', err);
     }
   }
 

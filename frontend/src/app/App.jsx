@@ -269,11 +269,11 @@ function Shell() {
   // Video course detail: immersive page with its own fixed StartBar, so the bottom tab bar is hidden.
   const isVideoCourseDetail = loc.pathname.startsWith('/video-courses/') && loc.pathname !== '/video-courses'
   const isArticleDetail = loc.pathname.startsWith('/articles/') && loc.pathname !== '/articles'
-  const isGuidedProgramDetail = /^\/(pain-relief|home-programs)\/[^/]+\/?$/.test(loc.pathname)
+  const isFullScreenDetail = /^\/(pain-relief|home-programs|recipes)\/[^/]+\/?$/.test(loc.pathname)
 
   useEffect(() => {
-    document.body.classList.toggle('no-tabbar', inWorkout || isCompanionOnboarding || isPanel || isVideoCourseDetail || isArticleDetail || isGuidedProgramDetail || isIntroView)
-    document.body.classList.toggle('hide-tabbar', inWorkout || isCompanionOnboarding || isPanel || isGuidedProgramDetail || isIntroView)
+    document.body.classList.toggle('no-tabbar', inWorkout || isCompanionOnboarding || isPanel || isVideoCourseDetail || isArticleDetail || isFullScreenDetail || isIntroView)
+    document.body.classList.toggle('hide-tabbar', inWorkout || isCompanionOnboarding || isPanel || isFullScreenDetail || isIntroView)
     // The tour is the one page that grows past the phone column on a desktop canvas
     // (app/styles/index.css). Scoped to the body so the rule cannot leak to other pages.
     document.body.classList.toggle('is-intro-route', isIntroView)
@@ -282,7 +282,7 @@ function Shell() {
       document.body.classList.remove('hide-tabbar')
       document.body.classList.remove('is-intro-route')
     }
-  }, [inWorkout, isCompanionOnboarding, isPanel, isVideoCourseDetail, isArticleDetail, isGuidedProgramDetail, isIntroView])
+  }, [inWorkout, isCompanionOnboarding, isPanel, isVideoCourseDetail, isArticleDetail, isFullScreenDetail, isIntroView])
 
   useEffect(() => {
     document.body.classList.toggle('is-admin-route', isAdmin)
@@ -347,14 +347,49 @@ function Shell() {
     return () => { live = false; listener?.remove() }
   }, [ready, navigate])
 
-  // Sync BioPad Home Screen Widgets, Quick Settings Tiles, and drain offline widget logs (mobile only)
+  // Flush on background before the WebView suspends its debounced timers.
+  useEffect(() => {
+    if (!MOBILE || !ready) return undefined
+    let active = true
+    let timer
+    let refresh
+    import('@domains/widgets/platform/widgets-bridge.js').then(m => {
+      if (!active) return
+      const publish = immediate => {
+        const current = useStore.getState().S
+        m.syncHomeWidgets(current, { immediate }).catch(() => {})
+        m.syncQuickTiles(current).catch(() => {})
+      }
+      refresh = async () => {
+        if (document.hidden) return publish(true)
+        await m.drainPendingWidgetLogs(useStore.getState().update)
+        if (active) publish(true)
+      }
+      document.addEventListener('visibilitychange', refresh)
+      let day = new Date().toDateString()
+      timer = setInterval(() => {
+        const current = useStore.getState().S
+        const next = new Date().toDateString()
+        if (!document.hidden && (day !== next || current.fasting?.startTime)) {
+          day = next
+          publish(false)
+        }
+      }, 60000)
+      refresh()
+    }).catch(() => {})
+    return () => {
+      active = false
+      clearInterval(timer)
+      if (refresh) document.removeEventListener('visibilitychange', refresh)
+    }
+  }, [ready])
+
   useEffect(() => {
     if (!MOBILE || !ready) return undefined
     let active = true
     import('@domains/widgets/platform/widgets-bridge.js').then(m => {
       if (!active) return
-      m.drainPendingWidgetLogs(useStore.getState().update).catch(() => {})
-      m.syncHomeWidgets(S).catch(() => {})
+      m.syncHomeWidgets(S, { immediate: document.hidden }).catch(() => {})
       m.syncQuickTiles(S).catch(() => {})
     }).catch(() => {})
     return () => { active = false }
@@ -392,7 +427,7 @@ function Shell() {
   }, [])
 
   const authed = user || isGuest
-  const noTabs = inWorkout || isPanel || needsMobileOnboarding || isCompanionOnboarding || isVideoCourseDetail || isArticleDetail || isGuidedProgramDetail || isIntroView || isAssistantRoute
+  const noTabs = inWorkout || isPanel || needsMobileOnboarding || isCompanionOnboarding || isVideoCourseDetail || isArticleDetail || isFullScreenDetail || isIntroView || isAssistantRoute
 
   if (banInfo?.isBanned) {
     return (

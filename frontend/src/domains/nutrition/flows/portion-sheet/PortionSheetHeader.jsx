@@ -6,9 +6,9 @@ export default function PortionSheetHeader({ categoryTheme, foodItem, onClose })
   const showImage = Boolean(foodItem?.image) && !imageFailed
 
   return (
-    <header className="relative shrink-0 overflow-hidden bg-blue-50/70 px-4 py-4 dark:bg-blue-950/20">
-      <div className="relative flex items-start gap-3">
-        <div className="grid size-14 shrink-0 place-items-center overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-blue-100/80 dark:bg-white/10 dark:ring-white/10">
+    <header className={`relative shrink-0 overflow-hidden bg-linear-to-bl px-4 pb-4 pt-[calc(var(--sat)+16px)] sm:pt-4 ${categoryTheme.bgGradient}`}>
+      <div className="relative flex items-center gap-3">
+        <div className="grid size-14 shrink-0 place-items-center overflow-hidden rounded-full bg-white shadow-md ring-4 ring-white/60 dark:bg-white/10 dark:ring-white/10">
           {showImage ? (
             <img
               src={foodItem.image}
@@ -24,12 +24,12 @@ export default function PortionSheetHeader({ categoryTheme, foodItem, onClose })
         </div>
 
         <div className="min-w-0 flex-1 pt-0.5">
-          <h2 className="m-0 text-[15px] font-black leading-6 text-[var(--label)] break-words">
+          <h2 className="m-0 text-lg font-black leading-6 text-[var(--label)] break-words">
             {foodItem?.nameFa || 'خوراکی انتخاب‌شده'}
           </h2>
-          {foodItem?.nameEn && (
-            <p className="mb-0 mt-0.5 text-[11px] font-medium text-[var(--label-2)]" dir="ltr" style={{ textAlign: 'right' }}>
-              {foodItem.nameEn}
+          {(foodItem?.nameEn || foodItem?.categoryFa) && (
+            <p className="mb-0 mt-0.5 text-xs font-medium text-[var(--label-2)]" dir="auto" style={{ textAlign: 'right' }}>
+              {foodItem.nameEn || foodItem.categoryFa}
             </p>
           )}
           {foodItem?.isHighProtein && (
@@ -44,9 +44,9 @@ export default function PortionSheetHeader({ categoryTheme, foodItem, onClose })
           type="button"
           onClick={onClose}
           aria-label="بستن"
-          className="grid size-9 shrink-0 place-items-center rounded-full bg-white/90 text-[var(--label-2)] shadow-sm ring-1 ring-black/5 transition hover:bg-white dark:bg-white/10 dark:text-white dark:ring-white/10 dark:hover:bg-white/15"
+          className="grid size-11 shrink-0 place-items-center rounded-full bg-white/90 text-[var(--label-2)] shadow-sm ring-1 ring-black/5 transition hover:bg-white dark:bg-white/10 dark:text-white dark:ring-white/10 dark:hover:bg-white/15"
         >
-          <Icon name="xmark" size={16} />
+          <Icon name="xmark" size={18} />
         </button>
       </div>
     </header>

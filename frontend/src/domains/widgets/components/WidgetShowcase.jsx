@@ -1,12 +1,10 @@
-import React, { useEffect, useState } from 'react'
-import { dailyIds, loadWidgetAnatomy } from '../lib/blue-widgets.js'
+import React, { useState } from 'react'
+import { dailyIds } from '../lib/blue-widgets.js'
 import { renderWidgetPng } from '../lib/widget-renderer.js'
 import { WIDGET_CATALOG } from '../lib/widget-snapshot.js'
 
 export default function WidgetShowcase({ snap, isFa, onPin }) {
   const [dark, setDark] = useState(false)
-  const [, refresh] = useState(0)
-  useEffect(() => { let active = true; loadWidgetAnatomy().then(() => { if (active) refresh(n => n + 1) }); return () => { active = false } }, [])
   return <div className="rounded-3xl bg-blue-100 p-4 dark:bg-blue-950">
     <button className="mb-3 rounded-full bg-blue-600 px-4 py-2 text-sm text-white" onClick={() => setDark(!dark)}>
       {isFa ? (dark ? 'نمای روشن' : 'نمای تیره') : (dark ? 'Light' : 'Dark')}

@@ -36,3 +36,7 @@ form .primary,.dark form .primary{background:#1059df;color:white}
 .water img{border-radius:10% / 15%}
 .board button:focus-visible{outline:3px solid #326fe8;outline-offset:3px}
 @media(prefers-reduced-motion:reduce){.board button{transition:none}}
+
+.styles{display:flex;padding:4px;background:#12366429;border-radius:28px;margin-bottom:18px}
+.styles button{flex:1;background:transparent;min-height:44px}
+.styles button[aria-pressed=true]{background:#fff;color:#0b2448;box-shadow:0 2px 8px #091a3422}

@@ -3,12 +3,14 @@ import {
   CaloriesLogSection,
   CaloriesStreakCard,
 } from '@domains/nutrition/index.js'
+import { todayISO } from '@shared/lib/i18n/format.js'
 import { toFaNum } from '@domains/nutrition/features/calories/calorie-data.js'
 import { CardHeader } from '@shared/ui'
 import Icon from '@shared/ui/Icon.jsx'
 import CalorieDateStrip from './CalorieDateStrip.jsx'
 import CalorieCoachRegimenBadge from './CalorieCoachRegimenBadge.jsx'
 import CalorieCrossSyncPanel from './CalorieCrossSyncPanel.jsx'
+import DailyMicronutrientsCard from './DailyMicronutrientsCard.jsx'
 
 export default function CalorieTodayTab({
   selectedDate,
@@ -55,12 +57,13 @@ export default function CalorieTodayTab({
         S={S}
       />
 
-      {/* 2. Quick Actions Card (Scan / Manual / Suggest) — Priority #2 */}
-      <CaloriesQuickActionsCard
-        onOpenScan={() => handleOpenScan('lunch')}
-        onOpenManualEntry={() => handleOpenManual('lunch')}
-        onOpenSuggest={() => handleOpenSuggest('lunch')}
-      />
+      {selectedDate === todayISO() && (
+        <CaloriesQuickActionsCard
+          selectedDate={selectedDate}
+          onOpenScan={() => handleOpenScan('lunch')}
+          onOpenManualEntry={() => handleOpenManual('lunch')}
+        />
+      )}
 
       {/* 3. Active Coach Regimen Badge */}
       <CalorieCoachRegimenBadge
@@ -153,6 +156,9 @@ export default function CalorieTodayTab({
         onToggleConsumed={handleToggleConsumed}
         onScanFood={slotKey => handleOpenScan(slotKey)}
       />
+
+      {/* 6b. Daily Micronutrient Summary (with transparent coverage indicator) */}
+      <DailyMicronutrientsCard dayLogs={currentDayLogs} />
 
       {/* 6. Streak & Shared Water Tracker */}
       <CaloriesStreakCard
