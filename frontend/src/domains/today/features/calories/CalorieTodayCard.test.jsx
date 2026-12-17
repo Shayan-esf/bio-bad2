@@ -27,24 +27,51 @@ function renderDay(kcal, lang = 'fa') {
 
 afterEach(() => act(() => root.unmount()))
 
-it('shows remaining amounts and excess without a mode switch', () => {
+it('shows consumed macros and their goals without a mode switch', () => {
   const host = renderDay(600)
   const reading = host.querySelector('.calorie-reading')
   const protein = host.querySelector('[data-macro="protein"]')
-  expect(reading.textContent).toContain('۲٬۰۴۴')
-  expect(reading.textContent).toContain('۷۷٪')
-  expect(protein.querySelector('[role="meter"]').getAttribute('aria-valuenow')).toBe('110')
-  expect(host.querySelector('[data-macro="fat"] [role="meter"]').getAttribute('aria-valuenow')).toBe('0')
-  expect(protein.querySelector('.calorie-amount').textContent).toBe('۱۱۰')
-  expect(protein.textContent).not.toContain('گرم')
-  expect(host.querySelector('[data-macro="fat"] .calorie-amount').textContent).toBe('۱۰')
-  expect(host.querySelector('[data-macro="fat"] .calorie-macro-label').textContent).toContain('مازاد')
+  expect(reading.textContent).toContain('۶۰۰')
+  expect(reading.textContent).toContain('کیلوکالری مصرف‌شده از ۲٬۶۴۴')
+  expect(host.querySelector('.calorie-summary')).toBeNull()
+  expect(protein.querySelector('[role="meter"]').getAttribute('aria-valuenow')).toBe('65')
+  expect(host.querySelector('[data-macro="fat"] [role="meter"]').getAttribute('aria-valuenow')).toBe('30')
+  expect(protein.querySelector('.calorie-amount').textContent).toBe('۶۵')
+  expect(host.querySelector('[data-macro="fat"] .calorie-amount').textContent).toBe('۴۰')
+  expect(host.querySelector('[data-macro="fat"] [role="meter"]').getAttribute('aria-valuetext')).toContain('۴۰')
   expect(host.querySelector('.calorie-modes, button[aria-pressed]')).toBeNull()
 })
 
-it.each([[0, 'Daily goal'], [2644, 'Goal reached'], [2700, 'over']])('handles %i kcal', (kcal, label) => {
+it.each([[0, '0% of goal'], [2644, 'Goal reached'], [2700, '102% of goal']])('handles %i kcal', (kcal, label) => {
   const host = renderDay(kcal, 'en')
   expect(host.querySelector('.calorie-reading').textContent).toContain(label)
-  if (kcal === 2644) expect(host.querySelector('.calorie-reading strong').textContent).toBe('0')
+  if (kcal === 2644) expect(host.querySelector('.calorie-reading strong').textContent).toBe('2,644')
   expect(host.querySelector('.calorie-cta').textContent).toContain(kcal ? 'Log food' : 'Log first meal')
+})
+
+
+it('includes enabled synced nutrition and the training-day target, respecting exclusions', () => {
+  _setLangState('en', null, null, null)
+  const host = document.createElement('div')
+  root = createRoot(host)
+  const date = '2026-12-05'
+  const S = {
+    calories: {
+      goals: { targetKcal: 2000, proteinGrams: 100, carbsGrams: 200, fatGrams: 60, trainingDayCycling: true, trainingDayBonusKcal: 200 },
+      days: { [date]: { lunch: [{ kcal: 500, protein: 30, carbs: 40, fat: 10 }] } },
+      excludedSyncedByDate: { [date]: ['caff_2026-12-05_c2'] },
+    },
+    caffeine: { logs: { [date]: { entries: [
+      { id: 'c1', drinkId: 'latte' }, { id: 'c2', drinkId: 'energy' },
+    ] } } },
+    hydration: { [date]: { supplements: ['bcaa_eaa'] } },
+    workouts: [{ d: date }],
+  }
+  act(() => root.render(<MemoryRouter><CalorieTodayCard S={S} todayISO={date} /></MemoryRouter>))
+  expect(host.querySelector('.calorie-reading strong').textContent).toBe('645')
+  expect(host.querySelector('[data-macro="protein"] .calorie-amount').textContent).toBe('42')
+  expect(host.querySelector('[data-macro="carbs"] .calorie-amount').textContent).toBe('50')
+  S.calories.syncPrefs = { caffeine: false, hydration: false }
+  act(() => root.render(<MemoryRouter><CalorieTodayCard S={S} todayISO={date} /></MemoryRouter>))
+  expect(host.querySelector('.calorie-reading strong').textContent).toBe('500')
 })

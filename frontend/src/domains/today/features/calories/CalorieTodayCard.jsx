@@ -3,22 +3,35 @@ import { useId } from 'react'
 import { Link } from 'react-router-dom'
 import { CardHeader, Icon } from '@shared/ui'
 import { calculateDayTotals } from '../../../nutrition/features/calories/calorie-model.js'
+import { DEFAULT_SYNC_PREFS, extractSupplementNutritionInputs, extractCaffeineNutritionInputs, extractHydrationSync, combineCalorieDayTotals, calorieGoalsForDay } from '../../../nutrition/features/calories/calorie-cross-sync.js'
+import { workoutDay } from '@domains/workout/lib/history/history.js'
 import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import { todayISO as localTodayISO } from '@shared/lib/i18n/format.js'
 import './calorie-today.css'
 
 const MACROS = [
-  ['protein', 'پروتئین', 'Protein'],
-  ['carbs', 'کربوهیدرات', 'Carbs'],
-  ['fat', 'چربی', 'Fat'],
+  ['protein', 'پروتئین', 'Protein', 116],
+  ['carbs', 'کربوهیدرات', 'Carbs', 208],
+  ['fat', 'چربی', 'Fat', 62],
 ]
 
 export default function CalorieTodayCard({ S, todayISO = localTodayISO(), showOpen = true }) {
   const isFa = baseLang(getLang()) === 'fa'
   const ringGradId = useId()
   const fmt = new Intl.NumberFormat(isFa ? 'fa-IR' : 'en', { maximumFractionDigits: 0 }).format
-  const goals = S?.calories?.goals || { proteinGrams: 100, carbsGrams: 250, fatGrams: 67 }
-  const totals = calculateDayTotals(S?.calories?.days?.[todayISO] || {})
+  const calories = S?.calories || {}
+  const baseGoals = calories.goals || { targetKcal: 2000, proteinGrams: 100, carbsGrams: 250, fatGrams: 67 }
+  const goals = calorieGoalsForDay(baseGoals, (S?.workouts || []).some(w => workoutDay(w) === todayISO))
+  const logs = calories.days?.[todayISO] || {}
+  const baseTotals = calculateDayTotals(logs)
+  const prefs = { ...DEFAULT_SYNC_PREFS, ...calories.syncPrefs }
+  const supplements = prefs.supplements ? extractSupplementNutritionInputs(todayISO, S, logs) : { items: [] }
+  const caffeine = prefs.caffeine ? extractCaffeineNutritionInputs(S, todayISO) : { items: [] }
+  const hydration = prefs.hydration ? extractHydrationSync(S, todayISO, baseTotals) : { items: [] }
+  const excluded = new Set(calories.excludedSyncedByDate?.[todayISO] || [])
+  const syncedInputs = [...supplements.items, ...caffeine.items, ...hydration.items]
+    .map(item => ({ ...item, excluded: item.isDuplicate || excluded.has(item.syncId) }))
+  const totals = combineCalorieDayTotals(baseTotals, syncedInputs)
   const target = goals.targetKcal > 0 ? goals.targetKcal : 2000
 
   const isEmpty = totals.kcal <= 0
@@ -26,23 +39,21 @@ export default function CalorieTodayCard({ S, todayISO = localTodayISO(), showOp
   const isOver = difference < 0
   const isReached = !isEmpty && difference === 0
 
-  const remainingPct = Math.min(100, Math.max(0, difference * 100 / target))
+  const consumedPct = Math.min(100, Math.max(0, totals.kcal * 100 / target))
   const consumed = isFa ? 'مصرف‌شده' : 'Consumed'
   const remaining = isFa ? 'باقی‌مانده' : 'Remaining'
-  const excess = isFa ? 'مازاد' : 'over'
   const of = isFa ? 'از' : 'of'
   const kcal = isFa ? 'کیلوکالری' : 'kcal'
-  const heroValue = Math.abs(difference)
-  const percent = fmt(isOver ? Math.ceil(-difference * 100 / target) : Math.round(remainingPct)) + (isFa ? '٪' : '%')
-  const heroLabel = isEmpty ? (isFa ? 'هدف امروز' : 'Daily goal')
-    : isReached ? (isFa ? 'به هدف رسیدی' : 'Goal reached')
-      : isOver ? `${percent} ${excess}` : percent
+  const heroValue = totals.kcal
+  const percent = fmt(Math.round(totals.kcal * 100 / target)) + (isFa ? '٪' : '%')
+  const heroLabel = isReached ? (isFa ? 'به هدف رسیدی' : 'Goal reached')
+    : `${percent} ${isFa ? 'از هدف' : 'of goal'}`
   const activeMacros = MACROS
-    .map(([key, fa, en]) => ({
+    .map(([key, fa, en, fallback]) => ({
       key,
       label: isFa ? fa : en,
       value: totals[key] || 0,
-      limit: goals[key + 'Grams'] || 0,
+      limit: goals[key + 'Grams'] || fallback,
     }))
     .filter(m => m.limit > 0 || m.value > 0)
 
@@ -66,7 +77,7 @@ export default function CalorieTodayCard({ S, todayISO = localTodayISO(), showOp
         openButtonProps={{ as: Link, to: '/calories' }}
       />
 
-      <div className="calorie-dial" style={{ '--angle': `${remainingPct * 2.1}deg` }}>
+      <div className="calorie-dial" style={{ '--angle': `${consumedPct * 2.1}deg` }}>
         <svg viewBox="0 0 220 140" fill="none" aria-hidden="true">
           <defs>
             <linearGradient id={ringGradId} x1="0%" y1="80%" x2="100%" y2="20%">
@@ -83,7 +94,7 @@ export default function CalorieTodayCard({ S, todayISO = localTodayISO(), showOp
               stroke={`url(#${ringGradId})`}
               pathLength="100"
               strokeDasharray="100"
-              strokeDashoffset={100 - remainingPct}
+              strokeDashoffset={100 - consumedPct}
             />
           </g>
           <path d="M17.27 129.85 A96 96 0 1 1 202.73 129.85" pathLength="100"
@@ -102,33 +113,29 @@ export default function CalorieTodayCard({ S, todayISO = localTodayISO(), showOp
             {heroLabel}
           </b>
           <strong dir="ltr">{fmt(heroValue)}</strong>
-          <span>{kcal} {isOver ? excess : remaining}</span>
+          <span>{kcal} {consumed} {of} {fmt(target)}</span>
         </div>
       </div>
 
       {activeMacros.length > 0 && (
         <ul className="calorie-macros">
           {activeMacros.map(({ key, label, value, limit }) => {
-            const balance = limit - value
             const hasGoal = limit > 0
-            const amount = hasGoal ? Math.abs(balance) : value
-            const left = Math.max(0, balance)
-            const detail = !hasGoal ? consumed : balance < 0 ? excess : ''
+            const progress = hasGoal ? Math.min(value, limit) : 0
             return (
               <li key={key} data-macro={key}>
                 <span className="calorie-macro-label">
                   {label}
-                  {detail && <span className="calorie-macro-detail"> · {detail}</span>}
                 </span>
                 <div className="calorie-macro-head">
                   <MacroIllustration kind={key} />
-                  <span className="calorie-amount">{fmt(amount)}</span>
+                  <span className="calorie-amount">{fmt(value)}</span>
                 </div>
                 {hasGoal && (
-                  <div className="calorie-track" role="meter" aria-label={`${label} ${remaining}`}
-                    aria-valuenow={left} aria-valuemax={limit}
-                    aria-valuetext={`${fmt(left)} ${of} ${fmt(limit)} ${unitG} ${remaining}`}>
-                    <div style={{ width: `${left * 100 / limit}%` }} />
+                  <div className="calorie-track" role="meter" aria-label={`${label} ${consumed}`}
+                    aria-valuenow={progress} aria-valuemax={limit}
+                    aria-valuetext={`${fmt(value)} ${of} ${fmt(limit)} ${unitG} ${consumed}`}>
+                    <div style={{ width: `${progress * 100 / limit}%` }} />
                   </div>
                 )}
               </li>

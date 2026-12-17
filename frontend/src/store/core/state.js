@@ -77,7 +77,7 @@ export const DEF = {
   alarmStyle: 'loud', alarmSoundUri: null, alarmSoundName: null, notifSoundUri: null, notifSoundName: null, restGlow: true, toastSound: false,
   widgetStyle: 'classic', widgetGlass: true, widgetOpacity: 0.75,
   smartReminder: false, progressReminder: { on: false, days: 14, time: '09:00' },
-  theme: 'light', themePack: DEFAULT_THEME_PACK, themeOptions: { ...DEFAULT_THEME_OPTIONS }, accent: 'lime', body: 'male', targetW: null,
+  theme: 'light', themePack: DEFAULT_THEME_PACK, themeOptions: { ...DEFAULT_THEME_OPTIONS }, accent: 'sky', body: 'male', targetW: null,
   weightGoalMarginKg: 0,
   bodyweight: [], routines: [], week: {}, dayPlan: {},
   // A note per day off (#261): { [iso]: { tag, text, _ts } } (lib/workout/day-notes.js). A noted day is

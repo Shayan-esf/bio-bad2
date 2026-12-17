@@ -8,6 +8,8 @@ import { buildDailyWorkoutBurnMap, estimateWorkoutBurnLocal } from '@domains/wor
 import { calculateDayTotals, calculateRealStreak } from '@domains/nutrition/features/calories/calorie-model.js'
 import {
   DEFAULT_SYNC_PREFS,
+  combineCalorieDayTotals,
+  calorieGoalsForDay,
   resolveActiveDietaryRestrictions,
   extractSupplementNutritionInputs,
   extractMedicationMealHints,
@@ -180,33 +182,10 @@ export function useCalorieCounter({}) {
     }))
   }, [supplementSync.items, caffeineSync.items, hydrationSync.items, excludedSyncedIds])
 
-  const dayTotals = useMemo(() => {
-    const activeSynced = syncedInputs.filter(i => !i.excluded)
-    if (activeSynced.length === 0) return baseDayTotals
-    const extra = activeSynced.reduce(
-      (acc, i) => ({
-        kcal: acc.kcal + (i.kcal || 0),
-        protein: acc.protein + (i.protein || 0),
-        carbs: acc.carbs + (i.carbs || 0),
-        fat: acc.fat + (i.fat || 0),
-        fiber: acc.fiber + (i.fiber || 0),
-        sugar: acc.sugar + (i.sugar || 0),
-        sodium: acc.sodium + (i.sodium || 0),
-      }),
-      { kcal: 0, protein: 0, carbs: 0, fat: 0, fiber: 0, sugar: 0, sodium: 0 }
-    )
-    return {
-      ...baseDayTotals,
-      kcal: Math.round(baseDayTotals.kcal + extra.kcal),
-      protein: Math.round(baseDayTotals.protein + extra.protein),
-      carbs: Math.round(baseDayTotals.carbs + extra.carbs),
-      fat: Math.round(baseDayTotals.fat + extra.fat),
-      fiber: Math.round((baseDayTotals.fiber + extra.fiber) * 10) / 10,
-      sugar: Math.round((baseDayTotals.sugar + extra.sugar) * 10) / 10,
-      sodium: Math.round(baseDayTotals.sodium + extra.sodium),
-      syncedExtra: extra,
-    }
-  }, [baseDayTotals, syncedInputs])
+  const dayTotals = useMemo(
+    () => combineCalorieDayTotals(baseDayTotals, syncedInputs),
+    [baseDayTotals, syncedInputs]
+  )
 
   const activeRestrictions = useMemo(
     () => (syncPrefs.restrictions ? resolveActiveDietaryRestrictions(S) : []),
@@ -307,19 +286,10 @@ export function useCalorieCounter({}) {
   }, [selectedDate, syncWithRegimen, todayRegimenData, caloriesState.days, caloriesState.goals, update])
 
   // Training Day Calorie Cycling for selectedDate
-  const effectiveGoals = useMemo(() => {
-    const bonus = hasWorkoutToday && goals?.trainingDayCycling && Number(goals?.trainingDayBonusKcal) > 0
-      ? Math.round(Number(goals.trainingDayBonusKcal))
-      : 0
-    if (!bonus) return goals
-    return {
-      ...goals,
-      baseTargetKcal: goals.targetKcal,
-      targetKcal: (goals.targetKcal || 2000) + bonus,
-      carbsGrams: (goals.carbsGrams || 250) + Math.round(bonus / 4),
-      appliedTrainingBonusKcal: bonus,
-    }
-  }, [goals, hasWorkoutToday])
+  const effectiveGoals = useMemo(
+    () => calorieGoalsForDay(goals, hasWorkoutToday),
+    [goals, hasWorkoutToday]
+  )
 
   const workoutBurnByDate = useMemo(
     () => buildDailyWorkoutBurnMap(S?.workouts, S),

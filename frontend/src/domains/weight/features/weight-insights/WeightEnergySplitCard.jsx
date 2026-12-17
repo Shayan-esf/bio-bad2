@@ -107,12 +107,7 @@ export default function WeightEnergySplitCard({ S, isFa = true, onOpenCalories }
         <div className="weight-detail-heading">
           <CardIcon name="flame" tone="peach" size="md" />
           <div className="min-w-0">
-            <h2>{isFa ? 'سهم تغذیه و تمرین (۷ روز اخیر)' : 'Diet vs Workout (Last 7 Days)'}</h2>
-            <p>
-              {isFa
-                ? `${isNetDeficit ? 'برآورد کسری کل' : 'برآورد مازاد کل'}: ${num(Math.abs(summary.totalDeficit7d))} کالری (≈ ${num(summary.estKgPerWeek)} ک‌گ/هفته)`
-                : `Est. weekly ${isNetDeficit ? 'deficit' : 'surplus'}: ${num(Math.abs(summary.totalDeficit7d))} kcal (~${summary.estKgPerWeek} kg/wk)`}
-            </p>
+            <h2>{isFa ? 'سهم تغذیه و تمرین' : 'Diet vs Workout'}</h2>
           </div>
         </div>
         {summary.avgMet > 0 && (

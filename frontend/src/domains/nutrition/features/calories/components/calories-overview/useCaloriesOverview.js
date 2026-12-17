@@ -111,8 +111,8 @@ export function useCaloriesOverview({ dayTotals, goals, tdee = 2300 }) {
       const clampedTo = Math.min(1.0, to)
 
       // Counter-Clockwise angle sweep from top (-Math.PI / 2)
-      const startAngle = -Math.PI / 2 - 2 * Math.PI * from - (i > 0 ? gap / 2 : 0)
-      const endAngle = -Math.PI / 2 - 2 * Math.PI * clampedTo + (i < activeSlots.length - 1 ? gap / 2 : 0)
+      const startAngle = -Math.PI * from - (i > 0 ? gap / 2 : 0)
+      const endAngle = -Math.PI * clampedTo + (i < activeSlots.length - 1 ? gap / 2 : 0)
 
       if (startAngle - endAngle <= 0.001) return
 
@@ -141,13 +141,13 @@ export function useCaloriesOverview({ dayTotals, goals, tdee = 2300 }) {
   const overshootPath = useMemo(() => {
     if (!isOver || overshootShare <= 0) return ''
     const innerR = radius - strokeWidth / 2 - 4
-    const startA = -Math.PI / 2
-    const endA = -Math.PI / 2 - 2 * Math.PI * Math.min(0.45, overshootShare)
+    const startA = 0
+    const endA = -Math.PI * Math.min(0.45, overshootShare)
     return describeArcCCW(cx, cy, innerR, startA, endA)
   }, [isOver, overshootShare, cx, cy, radius, strokeWidth])
 
   // Tip bead coordinates
-  const tipAngle = isOver ? -Math.PI / 2 : -Math.PI / 2 - 2 * Math.PI * progress
+  const tipAngle = isOver ? -Math.PI : -Math.PI * progress
   const tipX = cx + radius * Math.cos(tipAngle)
   const tipY = cy + radius * Math.sin(tipAngle)
   const beadColor = isOver ? '#FF5A36' : segments.at(-1)?.color || '#10B981'

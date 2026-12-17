@@ -536,3 +536,25 @@ export function calculateProteinPacing(bySlot = {}, totalProtein = 0) {
     activeMealCount: activeMeals.length,
   }
 }
+
+/** Combine meal totals with enabled, non-duplicate synced nutrition. */
+export function combineCalorieDayTotals(baseDayTotals, syncedInputs) {
+  const active = syncedInputs.filter(item => !item.excluded)
+  if (!active.length) return baseDayTotals
+  const fields = ['kcal', 'protein', 'carbs', 'fat', 'fiber', 'sugar', 'sodium']
+  const extra = Object.fromEntries(fields.map(field => [field, active.reduce((sum, item) => sum + (Number(item[field]) || 0), 0)]))
+  const result = { ...baseDayTotals, syncedExtra: extra }
+  for (const field of fields) {
+    const value = (baseDayTotals[field] || 0) + extra[field]
+    result[field] = field === 'fiber' || field === 'sugar' ? Math.round(value * 10) / 10 : Math.round(value)
+  }
+  return result
+}
+
+export function calorieGoalsForDay(goals, hasWorkout) {
+  const bonus = hasWorkout && goals?.trainingDayCycling && Number(goals?.trainingDayBonusKcal) > 0
+    ? Math.round(Number(goals.trainingDayBonusKcal)) : 0
+  if (!bonus) return goals
+  return { ...goals, baseTargetKcal: goals.targetKcal, targetKcal: (goals.targetKcal || 2000) + bonus,
+    carbsGrams: (goals.carbsGrams || 250) + Math.round(bonus / 4), appliedTrainingBonusKcal: bonus }
+}

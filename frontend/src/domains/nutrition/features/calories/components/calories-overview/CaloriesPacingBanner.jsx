@@ -18,7 +18,7 @@ export default function CaloriesPacingBanner({ paceConfig }) {
             <Icon name="gauge" size={16} />
           </span>
         ) : (
-          <Icon name={paceConfig.icon} size={16} />
+          paceConfig.icon !== 'clock' && <Icon name={paceConfig.icon} size={16} />
         )}
       </div>
     </div>

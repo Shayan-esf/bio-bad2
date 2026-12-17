@@ -87,7 +87,7 @@ export default function SleepTelemetryCard({
 
       {isAvailable ? (
         <section className="night">
-          <div className="night-head">
+          <div className="night-head" dir={isFa ? 'rtl' : 'ltr'}>
             <div>
               <strong className="hc-number" dir="ltr">
                 {durationLabel}

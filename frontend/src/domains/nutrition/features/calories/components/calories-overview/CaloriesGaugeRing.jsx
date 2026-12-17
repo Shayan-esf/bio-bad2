@@ -1,6 +1,6 @@
 import { motion } from 'framer-motion'
-import Icon from '@shared/ui/Icon.jsx'
 import CaloriesPacingBanner from './CaloriesPacingBanner.jsx'
+import { describeArcCCW } from './calories-overview-model.js'
 
 export default function CaloriesGaugeRing({ vm, onSelectSlot }) {
   const {
@@ -22,26 +22,20 @@ export default function CaloriesGaugeRing({ vm, onSelectSlot }) {
     paceConfig,
   } = vm
 
+  const trackPath = describeArcCCW(cx, cy, radius, 0, -Math.PI)
+
   return (
     <div className="flex flex-col items-center justify-center my-1 relative">
       <div className="relative flex items-center justify-center select-none">
-        <svg width={size} height={size} className="overflow-visible">
+        <svg width={size} height={cy + strokeWidth} className="overflow-visible">
           <defs>
             <filter id="bead-shadow" x="-50%" y="-50%" width="200%" height="200%">
               <feDropShadow dx="0" dy="1.5" stdDeviation="2.5" floodColor="#000000" floodOpacity="0.2" />
             </filter>
           </defs>
 
-          {/* Background Track Circle */}
-          <circle
-            cx={cx}
-            cy={cy}
-            r={radius}
-            fill="none"
-            stroke="currentColor"
-            strokeWidth={strokeWidth}
-            className="text-black/[0.04] dark:text-white/[0.08]"
-          />
+          <path d={trackPath} fill="none" stroke="currentColor" strokeWidth={strokeWidth}
+            strokeLinecap="round" className="text-black/[0.04] dark:text-white/[0.08]" />
 
           {/* When NOT Over: Meal Slices Arcs (Sweeping CCW from 12 o'clock with spring pathLength) */}
           {!isOver &&
@@ -81,34 +75,11 @@ export default function CaloriesGaugeRing({ vm, onSelectSlot }) {
           {/* When Over: Full Glowing Coral Ring with spring entrance */}
           {isOver && (
             <>
-              {/* Soft ambient glow behind ring */}
-              <motion.circle
-                cx={cx}
-                cy={cy}
-                r={radius}
-                fill="none"
-                stroke="#FF6B55"
-                strokeWidth={strokeWidth + 4}
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 0.18 }}
-                transition={{ duration: 0.7, delay: 0.2 }}
-              />
-              <motion.circle
-                cx={cx}
-                cy={cy}
-                r={radius}
-                fill="none"
-                stroke="#FF5A36"
-                strokeWidth={strokeWidth}
-                initial={{ pathLength: 0 }}
-                animate={{ pathLength: 1 }}
-                transition={{
-                  type: 'spring',
-                  damping: 20,
-                  stiffness: 50,
-                  duration: 0.9,
-                }}
-              />
+              <motion.path d={trackPath} fill="none" stroke="#FF6B55" strokeLinecap="round"
+                strokeWidth={strokeWidth + 4} initial={{ opacity: 0 }} animate={{ opacity: 0.18 }} />
+              <motion.path d={trackPath} fill="none" stroke="#FF5A36" strokeLinecap="round"
+                strokeWidth={strokeWidth} initial={{ pathLength: 0 }} animate={{ pathLength: 1 }}
+                transition={{ type: 'spring', damping: 20, stiffness: 50, duration: 0.9 }} />
             </>
           )}
 
@@ -158,34 +129,16 @@ export default function CaloriesGaugeRing({ vm, onSelectSlot }) {
         </svg>
 
         {/* Center Readout Overlay */}
-        <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center p-3 select-none">
-          {/* Top Flame Icon */}
-          {isOver ? (
-            <div className="text-[#FF5A36] mb-0.5">
-              <Icon name="flame" size={24} />
-            </div>
-          ) : (
-            <div className="w-7 h-7 rounded-full bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 flex items-center justify-center mb-0.5">
-              <Icon name="flame" size={16} />
-            </div>
-          )}
-
+        <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-end text-center pb-1 select-none">
           {/* Big Figure */}
           <span dir="ltr" className="text-[34px] font-black text-[var(--label)] tracking-tight font-mono leading-none my-0.5 tabular-nums">
             {centerDisplay.number}
           </span>
 
           {/* Subtitle */}
-          <span className="max-w-[170px] text-[11px] leading-4 text-[var(--label-2)] font-medium mt-1">
+          <span className="max-w-[180px] text-[13px] leading-5 text-[var(--label-2)] font-semibold mt-1">
             {centerDisplay.subtitle}
           </span>
-
-          {/* Status Pill */}
-          <div
-            className={`mt-1.5 px-3 py-0.5 rounded-full text-xs font-bold border border-black/[0.03] dark:border-white/[0.04] ${centerDisplay.pillClass}`}
-          >
-            {centerDisplay.pill}
-          </div>
 
           {/* Secondary Prompt: Click to toggle net/eaten or log food */}
           {focusSlot ? (
