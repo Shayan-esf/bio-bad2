@@ -277,20 +277,15 @@ export default function StepsDetailsView() {
   }, [evaluatedScopes])
 
   return (
-    <div className="narrow pb-24 select-none text-start relative min-h-screen">
-      {/* 1. Ambient Green Glowing Horizon Backdrop */}
-      <div
-        className="pointer-events-none absolute -top-16 inset-x-0 h-72 opacity-30 dark:opacity-20 bg-gradient-to-b from-emerald-500/35 via-teal-500/15 to-transparent blur-2xl -z-10"
-        aria-hidden="true"
-      />
-
-      {/* 2. Page Header with Back, Info, Share, and Settings Actions */}
+    <div className="narrow pb-24 select-none text-start relative isolate min-h-screen">
+      {/* Page Header with Full-Bleed Hero Wallpaper */}
       <PageHeader
         title={isFa ? 'گام‌شمار' : 'Steps'}
         subtitle={isFa ? 'تحرک و گام‌های روزانه' : 'Daily steps & mobility'}
         icon="steps"
         iconColor="emerald"
         iconSize="lg"
+        heroImage="hero-steps.webp"
         onBack={() => nav(-1)}
         onInfo={() => setShowInfoDialog(true)}
         infoTitle={isFa ? 'راهنمای علمی گام‌شمار و NEAT' : 'Steps & NEAT science guide'}
@@ -329,6 +324,8 @@ export default function StepsDetailsView() {
           selectedDate={currentIso}
           onDateSelect={setCurrentIso}
           tone="emerald"
+          titleClassName="text-[18px]"
+          hideSubtitle
         />
       </div>
 

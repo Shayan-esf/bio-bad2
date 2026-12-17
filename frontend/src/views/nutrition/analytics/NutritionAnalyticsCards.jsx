@@ -6,24 +6,11 @@ import { fmtNum } from '@shared/lib/i18n/format.js'
 export function MealDistributionCard({ mealDistribution, isFa }) {
   return (
     <div className="card card-spec p-4">
-      <div className="flex items-center justify-between mb-3">
-        <div className="flex items-center gap-2.5">
-          <CardIcon name="apple" tone="orange" size="md" />
-          <div>
-            <h3 className="text-base font-black text-[var(--label)] m-0">
-              {isFa ? 'توزیع انرژی در وعده‌های روزانه' : 'Meal Energy Distribution'}
-            </h3>
-            <span className="text-xs text-[var(--label-2)]">
-              {isFa ? 'سهم کالری و پروتئین در صبحانه، ناهار، شام و میان‌وعده' : 'Calorie and protein pacing throughout the day'}
-            </span>
-          </div>
-        </div>
-
-        <span className={`px-2 py-0.5 rounded-lg text-[10.5px] font-bold ${mealDistribution.mpsOptimized ? 'bg-emerald-500/15 text-emerald-600' : 'bg-amber-500/15 text-amber-600'}`}>
-          {mealDistribution.mpsOptimized
-            ? (isFa ? 'توزیع آنابولیک بهینه' : 'MPS Optimized')
-            : (isFa ? 'تمرکز در یک وعده' : 'Unbalanced')}
-        </span>
+      <div className="flex items-center gap-2.5 mb-3">
+        <CardIcon name="apple" tone="orange" size="md" />
+        <h3 className="text-base font-black text-[var(--label)] m-0">
+          {isFa ? 'توزیع انرژی در وعده‌های روزانه' : 'Meal Energy Distribution'}
+        </h3>
       </div>
 
       <div className="grid grid-cols-4 gap-2 py-2">
@@ -85,24 +72,11 @@ export function MealDistributionCard({ mealDistribution, isFa }) {
 export function MacroPrecisionCard({ stats, targetProtein, targetCarbs, targetFat, isFa }) {
   return (
     <div className="card card-spec p-4">
-      <div className="flex items-center justify-between mb-3">
-        <div className="flex items-center gap-2.5">
-          <CardIcon name="dumbbell" tone="blue" size="md" />
-          <div>
-            <h3 className="text-base font-black text-[var(--label)] m-0">
-              {isFa ? 'درشت‌مغذی‌ها و هایپرتروفی' : 'Macronutrient Precision'}
-            </h3>
-            <span className="text-xs text-[var(--label-2)]">
-              {isFa ? 'تفکیک دقیق پروتئین، کربوهیدرات و چربی بر اساس وزن بدن' : 'Targeted macros calibrated to your bodyweight'}
-            </span>
-          </div>
-        </div>
-
-        <span className="px-2.5 py-1 rounded-xl text-xs font-black bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">
-          {stats.proteinPerKg >= 1.6
-            ? (isFa ? 'آنابولیک بهینه' : 'Optimal Anabolic')
-            : (isFa ? 'زیر هدف' : 'Below Target')}
-        </span>
+      <div className="flex items-center gap-2.5 mb-3">
+        <CardIcon name="dumbbell" tone="blue" size="md" />
+        <h3 className="text-base font-black text-[var(--label)] m-0">
+          {isFa ? 'درشت‌مغذی‌ها و هایپرتروفی' : 'Macronutrient Precision'}
+        </h3>
       </div>
 
       <div className="flex items-baseline justify-between py-2 border-b border-black/[0.04] dark:border-white/[0.05]">
@@ -192,23 +166,11 @@ export function MacroPrecisionCard({ stats, targetProtein, targetCarbs, targetFa
 export function FoodDiversityCard({ foodDiversity, isFa }) {
   return (
     <div className="card card-spec p-4">
-      <div className="flex items-center justify-between mb-3">
-        <div className="flex items-center gap-2.5">
-          <CardIcon name="sparkles" tone="purple" size="md" />
-          <div>
-            <h3 className="text-base font-black text-[var(--label)] m-0">
-              {isFa ? 'تنوع غذایی و غنای میکروبیوم' : 'Food Diversity & Quality'}
-            </h3>
-            <span className="text-xs text-[var(--label-2)]">
-              {isFa ? 'پایش تنوع ۵ گروه اصلی غذایی و دریافت فیبر' : 'Diversity score across 5 primary food groups'}
-            </span>
-          </div>
-        </div>
-
-        <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-xs font-black bg-purple-500/15 text-purple-600 dark:text-purple-400">
-          <span>{toPersianDigits(foodDiversity.score)}/۱۰</span>
-          <span className="text-[10px] font-normal">{isFa ? 'امتیاز' : 'Score'}</span>
-        </div>
+      <div className="flex items-center gap-2.5 mb-3">
+        <CardIcon name="sparkles" tone="purple" size="md" />
+        <h3 className="text-base font-black text-[var(--label)] m-0">
+          {isFa ? 'تنوع غذایی و غنای میکروبیوم' : 'Food Diversity & Quality'}
+        </h3>
       </div>
 
       {/* Top Summary Grid */}
@@ -280,22 +242,11 @@ export function FoodDiversityCard({ foodDiversity, isFa }) {
 export function WeightCorrelationCard({ weightCorrelation, isFa }) {
   return (
     <div className="card card-spec p-4">
-      <div className="flex items-center justify-between mb-2">
-        <div className="flex items-center gap-2.5">
-          <CardIcon name="scale" tone="purple" size="md" />
-          <div>
-            <h3 className="text-base font-black text-[var(--label)] m-0">
-              {isFa ? 'همبستگی کالری با وزن و TDEE تطبیقی' : 'Adaptive TDEE & Weight Drift'}
-            </h3>
-            <span className="text-xs text-[var(--label-2)]">
-              {isFa ? `برآورد سرعت واقعی متابولیسم بر اساس تغییر وزن در ${toPersianDigits(weightCorrelation.daysElapsed)} روز اخیر` : `Empirical expenditure over last ${weightCorrelation.daysElapsed} days`}
-            </span>
-          </div>
-        </div>
-
-        <span className={`px-2 py-0.5 rounded-lg text-[10.5px] font-bold ${weightCorrelation.isMetabolismHealthy ? 'bg-emerald-500/15 text-emerald-600' : 'bg-blue-500/15 text-blue-600'}`}>
-          {weightCorrelation.isMetabolismHealthy ? (isFa ? 'متابولیسم پایدار' : 'Healthy') : (isFa ? 'تطبیق متابولیک' : 'Adapted')}
-        </span>
+      <div className="flex items-center gap-2.5 mb-2">
+        <CardIcon name="scale" tone="purple" size="md" />
+        <h3 className="text-base font-black text-[var(--label)] m-0">
+          {isFa ? 'همبستگی کالری با وزن و TDEE تطبیقی' : 'Adaptive TDEE & Weight Drift'}
+        </h3>
       </div>
 
       <div className="flex items-baseline justify-between py-2 border-b border-black/[0.04] dark:border-white/[0.05]">

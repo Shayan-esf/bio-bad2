@@ -1,15 +1,18 @@
-import { useState, useMemo, useEffect } from 'react'
+import { useState, useMemo, useEffect, useCallback } from 'react'
 import { useStore } from '@store/core/useStore.js'
 import { useUI } from '@store/ui/useUI.js'
 import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
+import { todayISO } from '@shared/lib/i18n/format.js'
 import {
   calculateCyclePhase,
   loadWomensLocalState,
   saveWomensLocalState,
   loadWomensModulesConfig,
   saveWomensModulesConfig,
+  DEFAULT_CYCLE_LOGS,
   MOCK_COMPANIONS,
-  MOCK_FRIENDS
+  MOCK_FRIENDS,
+  cyclePersianDate
 } from '../../lib/womens/womens-model.js'
 import {
   fetchWomensData,
@@ -20,11 +23,20 @@ import {
   updateWomensCompanions,
   sendWomensNudge
 } from '../../platform/womens-api.js'
+import { fetchHealthDetailRecords } from '../../platform/health-detail-data.js'
+
+const QUICK_SYMPTOM_GROUP = {
+  cramps: 'physical',
+  headache: 'physical',
+  fatigue: 'physical',
+  irritable: 'mood'
+}
 
 /**
  * useWomensHealthState
- * Manages full physiological cycle state, user modules configuration,
- * pregnancy settings & tags, local storage cache, API sync, modal controls, and symptom logging.
+ * Manages full physiological cycle state combining Health Connect telemetry
+ * (menstruation period start, skin temp, HRV, RHR, sleep) with self-reported logs,
+ * local cache synchronization, API sync, modal controls, and pregnancy mode.
  */
 export function useWomensHealthState() {
   const isFa = baseLang(getLang()) === 'fa'
@@ -34,30 +46,41 @@ export function useWomensHealthState() {
   const initialLocal = useMemo(() => loadWomensLocalState() || {}, [])
   const [modulesConfig, setModulesConfig] = useState(() => loadWomensModulesConfig())
 
-  const defaultCycleDay = Number(S?.womenHealth?.currentDay) || initialLocal.day || 14
-  const defaultCycleLength = Number(S?.womenHealth?.cycleLength) || initialLocal.cycleLength || 28
-  const defaultPeriodLength = Number(S?.womenHealth?.periodLength) || initialLocal.periodLength || 5
+  const defaultCycleDay = Number(initialLocal.day) || Number(S?.womenHealth?.currentDay) || 2
+  const defaultCycleLength = Number(initialLocal.cycleLength) || Number(S?.womenHealth?.cycleLength) || 28
+  const defaultPeriodLength = Number(initialLocal.periodLength) || Number(S?.womenHealth?.periodLength) || 5
 
   const [today, setToday] = useState(defaultCycleDay)
   const [selectedDay, setSelectedDay] = useState(defaultCycleDay)
   const [cycleLength, setCycleLength] = useState(defaultCycleLength)
   const [periodLength, setPeriodLength] = useState(defaultPeriodLength)
   const [mode, setMode] = useState(initialLocal.mode || 'track')
-  const [pregnancyWeek, setPregnancyWeek] = useState(initialLocal.pregnancyWeek || 14)
-  const [dueDate, setDueDate] = useState(initialLocal.dueDate || '۱۵ آبان ۱۴۰۵')
-  const [pregnancyTags, setPregnancyTags] = useState(initialLocal.pregnancyTags || ['light_exercise'])
+  const [pregnancyWeek, setPregnancyWeek] = useState(initialLocal.pregnancyWeek || 22)
+  const [pregnancyDay, setPregnancyDay] = useState(initialLocal.pregnancyDay ?? 4)
+  const [dueDate, setDueDate] = useState(initialLocal.dueDate || '۲۲ مرداد ۱۴۰۵')
+  const [pregnancyTags, setPregnancyTags] = useState(initialLocal.pregnancyTags || ['پرانرژی', 'آفتاب عصرگاهی'])
 
-  const [currentFlow, setCurrentFlow] = useState(initialLocal.flow || 'medium')
-  const [selectedSymptoms, setSelectedSymptoms] = useState(initialLocal.symptoms || ['cramps'])
+  const [currentFlow, setCurrentFlow] = useState(initialLocal.flow || 'heavy')
+  const [selectedSymptoms, setSelectedSymptoms] = useState(initialLocal.symptoms || ['cramps', 'fatigue'])
   const [takenSupplements, setTakenSupplements] = useState(initialLocal.supplements || [])
-  const [logs, setLogs] = useState(initialLocal.logs || [])
-  const [companions, setCompanions] = useState(initialLocal.companions || MOCK_COMPANIONS)
-  const [friends, setFriends] = useState(initialLocal.friends || MOCK_FRIENDS)
-  const [conceptionAttempts, setConceptionAttempts] = useState(initialLocal.attempts || [12, 14])
+  const [doneRelief, setDoneRelief] = useState(initialLocal.doneRelief || [])
+  const [logs, setLogs] = useState(() =>
+    Array.isArray(initialLocal.logs) && initialLocal.logs.length > 0 ? initialLocal.logs : DEFAULT_CYCLE_LOGS
+  )
+  const [companions, setCompanions] = useState(() =>
+    Array.isArray(initialLocal.companions) && initialLocal.companions.length > 0 ? initialLocal.companions : MOCK_COMPANIONS
+  )
+  const [friends, setFriends] = useState(() =>
+    Array.isArray(initialLocal.friends) && initialLocal.friends.length > 0 ? initialLocal.friends : MOCK_FRIENDS
+  )
+  const [conceptionAttempts, setConceptionAttempts] = useState(initialLocal.attempts || [13, 15])
   const [protectionMethod, setProtectionMethod] = useState(initialLocal.protection || 'condom')
-  const [lutealPrepState, setLutealPrepState] = useState(initialLocal.prep || {})
-  const [pmsIntensity, setPmsIntensity] = useState(initialLocal.pmsIntensity || 2)
-  const [activeLoad, setActiveLoad] = useState(initialLocal.dayLoad || 'normal')
+  const [lutealPrepState, setLutealPrepState] = useState(initialLocal.prep || { painkiller: true })
+  const [pmsIntensity, setPmsIntensity] = useState(initialLocal.pmsIntensity ?? null)
+  const [activeLoad, setActiveLoad] = useState(initialLocal.dayLoad || null)
+  const [healthConnectPeriodStart, setHealthConnectPeriodStart] = useState(initialLocal.periodStartIso || null)
+  const [healthConnectSource, setHealthConnectSource] = useState(false)
+  const [healthConnectVitals, setHealthConnectVitals] = useState(null)
 
   const [showShareModal, setShowShareModal] = useState(false)
   const [showModulesModal, setShowModulesModal] = useState(false)
@@ -67,7 +90,73 @@ export function useWomensHealthState() {
   const [showPreviewNotice, setShowPreviewNotice] = useState(false)
   const [editingLog, setEditingLog] = useState(null)
 
-  // 1. Hydrate state from backend API on mount
+  // 1. Hydrate from Health Connect menstruation + physiological sensor records when available
+  useEffect(() => {
+    let cancelled = false
+    async function loadHealthConnectCycle() {
+      const todayStr = todayISO()
+      try {
+        const [mensRes, tempRes, hrRes, hrvRes, sleepRes] = await Promise.allSettled([
+          fetchHealthDetailRecords({ date: todayStr, type: 'menstruation', historyDays: 35 }),
+          fetchHealthDetailRecords({ date: todayStr, type: 'temperature', historyDays: 28 }),
+          fetchHealthDetailRecords({ date: todayStr, type: 'heart_rate', historyDays: 28 }),
+          fetchHealthDetailRecords({ date: todayStr, type: 'hrv', historyDays: 28 }),
+          fetchHealthDetailRecords({ date: todayStr, type: 'sleep', historyDays: 28 })
+        ])
+        if (cancelled) return
+
+        const mens = mensRes.status === 'fulfilled' ? mensRes.value : null
+        const latest = mens?.records?.at(-1)
+        if (latest?.start) {
+          const startDate = new Date(`${latest.start}T12:00:00`)
+          const nowDate = new Date(`${todayStr}T12:00:00`)
+          const diffDays = Math.floor((nowDate.getTime() - startDate.getTime()) / 86400000) + 1
+          if (diffDays >= 1 && diffDays <= 40) {
+            setHealthConnectPeriodStart(latest.start)
+            setHealthConnectSource(true)
+            if (!initialLocal.day) {
+              const clamped = Math.min(cycleLength, Math.max(1, diffDays))
+              setToday(clamped)
+              setSelectedDay(clamped)
+            }
+          }
+        }
+
+        const extractLatestNum = (settled, keys) => {
+          if (settled.status !== 'fulfilled' || !settled.value?.records?.length) return null
+          const rec = settled.value.records.at(-1)
+          for (const k of keys) {
+            const val = Number(rec?.[k])
+            if (Number.isFinite(val)) return val
+          }
+          return null
+        }
+
+        const tempC = extractLatestNum(tempRes, ['celsius', 'value', 'temp'])
+        const rhr = extractLatestNum(hrRes, ['restingBpm', 'bpm', 'value'])
+        const hrvMs = extractLatestNum(hrvRes, ['rmssd', 'ms', 'value'])
+        const sleepMin = extractLatestNum(sleepRes, ['minutes', 'durationMinutes', 'hours', 'value'])
+
+        if (tempC != null || rhr != null || hrvMs != null || sleepMin != null) {
+          setHealthConnectVitals({
+            tempDelta: tempC != null ? Number((tempC - 36.45).toFixed(2)) : null,
+            restingHr: rhr != null ? Math.round(rhr) : null,
+            hrv: hrvMs != null ? Math.round(hrvMs) : null,
+            sleepHours: sleepMin != null
+              ? Number((sleepMin > 24 ? sleepMin / 60 : sleepMin).toFixed(1))
+              : null
+          })
+          setHealthConnectSource(true)
+        }
+      } catch {
+        // Health Connect not available on web or permission not granted
+      }
+    }
+    loadHealthConnectCycle()
+    return () => { cancelled = true }
+  }, [])
+
+  // 2. Hydrate state from backend API on mount
   useEffect(() => {
     let cancelled = false
     async function loadRemoteState() {
@@ -86,6 +175,7 @@ export function useWomensHealthState() {
         }
         if (doc.pregnancy) {
           if (doc.pregnancy.week != null) setPregnancyWeek(doc.pregnancy.week)
+          if (doc.pregnancy.day != null) setPregnancyDay(doc.pregnancy.day)
           if (doc.pregnancy.dueDate) setDueDate(doc.pregnancy.dueDate)
           if (Array.isArray(doc.pregnancy.tags)) setPregnancyTags(doc.pregnancy.tags)
         }
@@ -93,11 +183,29 @@ export function useWomensHealthState() {
           if (doc.todayLog.flow) setCurrentFlow(doc.todayLog.flow)
           if (Array.isArray(doc.todayLog.symptoms)) setSelectedSymptoms(doc.todayLog.symptoms)
           if (doc.todayLog.load) setActiveLoad(doc.todayLog.load)
+          if (Array.isArray(doc.todayLog.relief)) setDoneRelief(doc.todayLog.relief)
+          if (doc.todayLog.prep && typeof doc.todayLog.prep === 'object') {
+            if (Array.isArray(doc.todayLog.prep)) {
+              setLutealPrepState(Object.fromEntries(doc.todayLog.prep.map((k) => [k, true])))
+            } else {
+              setLutealPrepState(doc.todayLog.prep)
+            }
+          }
           if (doc.todayLog.pmsIntensity != null) setPmsIntensity(doc.todayLog.pmsIntensity)
         }
         if (doc.supplements?.taken) setTakenSupplements(doc.supplements.taken)
-        if (Array.isArray(doc.logs)) setLogs(doc.logs)
-        if (Array.isArray(doc.companions) && doc.companions.length > 0) setCompanions(doc.companions)
+        if (Array.isArray(doc.logs) && doc.logs.length > 0) {
+          setLogs(doc.logs.map((l) => ({ ...l, note: l.note ?? l.notes ?? '' })))
+        }
+        if (Array.isArray(doc.companions) && doc.companions.length > 0) {
+          setCompanions(doc.companions.map((c) => ({
+            ...c,
+            pending: Boolean(c.pending || c.status === 'pending'),
+            scopes: Array.isArray(c.scopes)
+              ? c.scopes.map((s) => (s === 'forecast' ? 'prediction' : s))
+              : ['phase', 'prediction']
+          })))
+        }
         if (Array.isArray(doc.friends) && doc.friends.length > 0) setFriends(doc.friends)
         if (doc.conception?.attemptDays) setConceptionAttempts(doc.conception.attemptDays)
         if (doc.protection?.method) setProtectionMethod(doc.protection.method)
@@ -110,19 +218,23 @@ export function useWomensHealthState() {
     return () => { cancelled = true }
   }, [])
 
-  // 2. Persist local cache
+  // 3. Persist local cache & broadcast sync event to Health/Today summary cards
   useEffect(() => {
     saveWomensLocalState({
-      day: today,
+      day: selectedDay,
+      today,
       cycleLength,
       periodLength,
+      periodStartIso: healthConnectPeriodStart,
       mode,
       pregnancyWeek,
+      pregnancyDay,
       dueDate,
       pregnancyTags,
       flow: currentFlow,
       symptoms: selectedSymptoms,
       supplements: takenSupplements,
+      doneRelief,
       logs,
       companions,
       friends,
@@ -132,12 +244,50 @@ export function useWomensHealthState() {
       pmsIntensity,
       dayLoad: activeLoad
     })
-  }, [today, cycleLength, periodLength, mode, pregnancyWeek, dueDate, pregnancyTags, currentFlow, selectedSymptoms, takenSupplements, logs, companions, friends, conceptionAttempts, protectionMethod, lutealPrepState, pmsIntensity, activeLoad])
+  }, [
+    selectedDay, today, cycleLength, periodLength, healthConnectPeriodStart,
+    mode, pregnancyWeek, pregnancyDay, dueDate, pregnancyTags,
+    currentFlow, selectedSymptoms, takenSupplements, doneRelief,
+    logs, companions, friends, conceptionAttempts, protectionMethod,
+    lutealPrepState, pmsIntensity, activeLoad
+  ])
 
   const selectedPhase = useMemo(
     () => calculateCyclePhase(selectedDay, cycleLength),
     [selectedDay, cycleLength]
   )
+
+  const handleSelectDay = useCallback((day) => {
+    const clamped = Math.max(1, Math.min(cycleLength, Number(day) || 1))
+    setSelectedDay(clamped)
+  }, [cycleLength])
+
+  const handleSimulateDay = useCallback((day) => {
+    const clamped = Math.max(1, Math.min(cycleLength, Number(day) || 1))
+    setSelectedDay(clamped)
+    setToday(clamped)
+    updateWomensData({ cycle: { day: clamped } }).catch(() => {})
+  }, [cycleLength])
+
+  const handleSetMode = useCallback((nextMode) => {
+    setMode(nextMode)
+    updateWomensData({ cycle: { mode: nextMode } }).catch(() => {})
+  }, [])
+
+  const handleSetFlow = useCallback((nextFlow) => {
+    setCurrentFlow(nextFlow)
+    updateWomensData({ todayLog: { flow: nextFlow } }).catch(() => {})
+  }, [])
+
+  const handleSetProtectionMethod = useCallback((nextMethod) => {
+    setProtectionMethod(nextMethod)
+    updateWomensData({ protection: { method: nextMethod } }).catch(() => {})
+  }, [])
+
+  const handleSetPmsIntensity = useCallback((nextIntensity) => {
+    setPmsIntensity(nextIntensity)
+    updateWomensData({ todayLog: { pmsIntensity: nextIntensity } }).catch(() => {})
+  }, [])
 
   const handleSaveModules = async (newConfig, newSettings) => {
     if (newConfig) {
@@ -179,6 +329,7 @@ export function useWomensHealthState() {
     setToday(1)
     setSelectedDay(1)
     setCurrentFlow('medium')
+    setHealthConnectPeriodStart(todayISO())
     toast(isFa ? 'امروز به‌عنوان روز اول چرخه ثبت شد.' : 'Today set as Day 1.')
     try {
       await startPeriodTodayApi()
@@ -187,11 +338,41 @@ export function useWomensHealthState() {
     }
   }
 
+  // Quick-toggle writes into both selectedSymptoms AND today's log entry (matching Delband CycleStore.quickToggle)
   const handleToggleSymptom = (id) => {
+    const groupId = QUICK_SYMPTOM_GROUP[id] || 'physical'
     setSelectedSymptoms((prev) => {
       const next = prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]
       updateWomensData({ todayLog: { symptoms: next } }).catch(() => {})
       return next
+    })
+
+    setLogs((prev) => {
+      const existing = prev.find((l) => l.day === selectedDay)
+      const answers = existing?.answers ? JSON.parse(JSON.stringify(existing.answers)) : {}
+      const cur = Array.isArray(answers[groupId]) ? [...answers[groupId]] : []
+      if (cur.includes(id)) {
+        const filtered = cur.filter((x) => x !== id)
+        if (filtered.length === 0) delete answers[groupId]
+        else answers[groupId] = filtered
+      } else {
+        answers[groupId] = [...cur.filter((x) => x !== 'none'), id]
+      }
+      const symptomCount = Object.values(answers).reduce((s, arr) => s + (Array.isArray(arr) ? arr.length : 0), 0)
+      if (symptomCount === 0 && !(existing?.note || existing?.notes)) {
+        if (existing?.id) deleteWomensLog(existing.id).catch(() => {})
+        return existing ? prev.filter((l) => l.id !== existing.id) : prev
+      }
+      const updated = {
+        id: existing?.id || `log_${Date.now()}`,
+        date: existing?.date || cyclePersianDate(selectedDay, healthConnectPeriodStart),
+        day: selectedDay,
+        answers,
+        note: existing?.note ?? existing?.notes ?? '',
+        symptomCount
+      }
+      saveWomensLog(updated).catch(() => {})
+      return [updated, ...prev.filter((l) => l.day !== selectedDay)]
     })
   }
 
@@ -203,6 +384,21 @@ export function useWomensHealthState() {
     })
   }
 
+  const handleToggleRelief = (id) => {
+    setDoneRelief((prev) => {
+      const next = prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]
+      updateWomensData({ todayLog: { relief: next } }).catch(() => {})
+      return next
+    })
+  }
+
+  const handleSelectLoad = (nextLoad) => {
+    const resolved = nextLoad === activeLoad ? null : nextLoad
+    setActiveLoad(resolved)
+    setDoneRelief([])
+    updateWomensData({ todayLog: { load: resolved, relief: [] } }).catch(() => {})
+  }
+
   const handleTogglePregnancyTag = (id) => {
     setPregnancyTags((prev) => {
       const next = prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]
@@ -211,11 +407,15 @@ export function useWomensHealthState() {
     })
   }
 
-  const handleUpdateDueDate = ({ week: newWeek, dueDate: newDueDate }) => {
+  const handleUpdateDueDate = ({ week: newWeek, day: newDay, dueDate: newDueDate }) => {
     const patch = {}
     if (newWeek != null) {
       setPregnancyWeek(newWeek)
       patch.week = newWeek
+    }
+    if (newDay != null) {
+      setPregnancyDay(newDay)
+      patch.day = newDay
     }
     if (newDueDate != null) {
       setDueDate(newDueDate)
@@ -228,13 +428,27 @@ export function useWomensHealthState() {
   }
 
   const handleSaveSymptomLog = async (logItem) => {
+    const normalized = {
+      ...logItem,
+      date: logItem.date && !String(logItem.date).includes('T')
+        ? logItem.date
+        : cyclePersianDate(logItem.day || selectedDay, healthConnectPeriodStart)
+    }
     setLogs((prev) => {
-      const idx = prev.findIndex((l) => l.id === logItem.id)
-      return idx >= 0 ? prev.map((l, i) => (i === idx ? logItem : l)) : [logItem, ...prev]
+      const rest = prev.filter((l) => l.id !== normalized.id && l.day !== normalized.day)
+      return [normalized, ...rest]
     })
+    // Keep quick-log pills in sync if saving today's log
+    if (normalized.day === selectedDay && normalized.answers) {
+      const quickIds = [
+        ...(normalized.answers.physical || []),
+        ...(normalized.answers.mood || [])
+      ].filter((id) => QUICK_SYMPTOM_GROUP[id])
+      setSelectedSymptoms(quickIds)
+    }
     toast(isFa ? 'گزارش با موفقیت ثبت شد.' : 'Log saved.')
     try {
-      const res = await saveWomensLog(logItem)
+      const res = await saveWomensLog(normalized)
       if (res?.ok && res?.data?.logs) {
         setLogs(res.data.logs)
       }
@@ -252,7 +466,11 @@ export function useWomensHealthState() {
   }
 
   const handleToggleLutealPrep = (id) => {
-    setLutealPrepState((p) => ({ ...p, [id]: !p[id] }))
+    setLutealPrepState((p) => {
+      const next = { ...p, [id]: !p[id] }
+      updateWomensData({ todayLog: { prep: next } }).catch(() => {})
+      return next
+    })
   }
 
   const handleDeleteLog = async (id) => {
@@ -266,7 +484,7 @@ export function useWomensHealthState() {
   }
 
   const handleOpenEditLog = (log) => {
-    setEditingLog(log)
+    setEditingLog(log || logs.find((l) => l.day === selectedDay) || null)
     setShowSymptomModal(true)
   }
 
@@ -286,7 +504,8 @@ export function useWomensHealthState() {
       id: `comp_${Date.now()}`,
       name: 'همراه تازه',
       relation: 'دعوت‌شده',
-      scopes: ['phase', 'forecast', 'symptoms']
+      scopes: ['phase', 'prediction', 'symptoms'],
+      pending: true
     }
     setCompanions((prev) => [...prev, newComp])
     toast(isFa ? 'لینک دعوت ساخته شد؛ بعد از تأیید او اشتراک فعال می‌شود.' : 'Invite created.')
@@ -297,27 +516,64 @@ export function useWomensHealthState() {
     }
   }
 
+  const handleAskHelp = async (to, msg) => {
+    toast(isFa ? `پیام برای «${to}» فرستاده شد: ${msg}` : `Support request sent to ${to}.`)
+    try {
+      await sendWomensNudge({ to, message: msg })
+    } catch {
+      // toast already shown
+    }
+  }
+
+  const handleToggleCompanionScope = async (companionId, scopeId) => {
+    const nextList = companions.map((c) => {
+      if (c.id !== companionId) return c
+      const cur = Array.isArray(c.scopes) ? c.scopes : []
+      const nextScopes = cur.includes(scopeId)
+        ? cur.filter((s) => s !== scopeId)
+        : [...cur, scopeId]
+      return { ...c, scopes: nextScopes }
+    })
+    setCompanions(nextList)
+    updateWomensCompanions({ companions: nextList }).catch(() => {})
+  }
+
+  const handleRemoveCompanion = async (companion) => {
+    if (!companion) return
+    const nextList = companions.filter((c) => c.id !== companion.id)
+    setCompanions(nextList)
+    toast(isFa ? `اشتراک با «${companion.name}» قطع شد.` : `Sharing with ${companion.name} revoked.`)
+    updateWomensCompanions({ companions: nextList }).catch(() => {})
+  }
+
   return {
     isFa,
     today,
     setToday,
     selectedDay,
-    setSelectedDay,
+    setSelectedDay: handleSelectDay,
+    handleSimulateDay,
     cycleLength,
     setCycleLength,
     periodLength,
     setPeriodLength,
+    healthConnectPeriodStart,
+    healthConnectSource,
+    healthConnectVitals,
     mode,
-    setMode,
+    setMode: handleSetMode,
     pregnancyWeek,
     setPregnancyWeek,
+    pregnancyDay,
+    setPregnancyDay,
     dueDate,
     setDueDate,
     pregnancyTags,
     currentFlow,
-    setCurrentFlow,
+    setCurrentFlow: handleSetFlow,
     selectedSymptoms,
     takenSupplements,
+    doneRelief,
     logs,
     companions,
     setCompanions,
@@ -325,12 +581,12 @@ export function useWomensHealthState() {
     setFriends,
     conceptionAttempts,
     protectionMethod,
-    setProtectionMethod,
+    setProtectionMethod: handleSetProtectionMethod,
     lutealPrepState,
     pmsIntensity,
-    setPmsIntensity,
+    setPmsIntensity: handleSetPmsIntensity,
     activeLoad,
-    setActiveLoad,
+    setActiveLoad: handleSelectLoad,
     modulesConfig,
     selectedPhase,
     showShareModal,
@@ -351,6 +607,7 @@ export function useWomensHealthState() {
     handleStartPeriodToday,
     handleToggleSymptom,
     handleToggleSupplement,
+    handleToggleRelief,
     handleTogglePregnancyTag,
     handleUpdateDueDate,
     handleSaveSymptomLog,
@@ -359,7 +616,10 @@ export function useWomensHealthState() {
     handleDeleteLog,
     handleOpenEditLog,
     handleNudgeFriend,
+    handleAskHelp,
     handleInviteCompanion,
+    handleToggleCompanionScope,
+    handleRemoveCompanion,
     toast
   }
 }

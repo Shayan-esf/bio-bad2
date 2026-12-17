@@ -35,7 +35,7 @@ describe('HealthSyncCard', () => {
     })
 
     const text = host.textContent
-    expect(text).toContain('پایشگر و اتصال Health Connect')
+    expect(text).toContain('Health Connect')
     expect(text).toContain('همگام‌سازی پیوسته')
     expect(text).toContain('جریان داده‌های زیستی ساعت هوشمند فعال و پایدار است')
     expect(text).toContain('ساعت ۱۴:۳۰')

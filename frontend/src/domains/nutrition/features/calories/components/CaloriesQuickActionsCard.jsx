@@ -1,33 +1,20 @@
 import { motion } from 'framer-motion'
-import { fmtDate, todayISO } from '@shared/lib/i18n/format.js'
 import Icon from '@shared/ui/Icon.jsx'
 
 export default function CaloriesQuickActionsCard({
-  selectedDate,
   onOpenScan,
   onOpenManualEntry,
 }) {
   return (
     <section
-      className="select-none rounded-3xl bg-linear-to-bl from-emerald-700 to-teal-900 p-3 text-white shadow-md shadow-emerald-900/15 sm:p-4"
+      className="select-none rounded-3xl bg-linear-to-bl from-emerald-700 to-teal-900 p-4 text-white shadow-md shadow-emerald-900/15 sm:p-5"
       aria-label="ثبت سریع وعده"
     >
-      <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2 px-1">
-        <h2 className="flex items-center gap-2 text-sm font-black">
-          <span className="grid size-6 place-items-center rounded-full bg-emerald-200 text-emerald-950">
-            <Icon name="plus" size={16} />
-          </span>
-          ثبت سریع وعده
-        </h2>
-        {selectedDate && (
-          <time dateTime={selectedDate} className="flex items-center gap-1.5 text-xs font-bold text-emerald-50">
-            <Icon name="calendar" size={14} />
-            {selectedDate === todayISO() ? 'امروز' : fmtDate(selectedDate, true)}
-          </time>
-        )}
-      </div>
+      <h2 className="m-0 mb-4 px-1 text-base font-black leading-snug">
+        ثبت سریع وعده
+      </h2>
 
-      <div className="flex items-stretch gap-2">
+      <div className="flex items-stretch gap-2.5">
         <motion.button
           whileTap={{ scale: 0.985 }}
           onClick={onOpenManualEntry}

@@ -1,3 +1,5 @@
+import CareFacts from '../CareFacts.jsx'
+import MacroIllustration from '../calories/MacroIllustration.jsx'
 import { CardHeader } from '@shared/ui'
 import { useNavigate } from 'react-router-dom'
 import { todayISO as localTodayISO } from '@shared/lib/i18n/format.js'
@@ -6,7 +8,7 @@ import { getTodayRegimen, calculateRegimenDayTotals } from '@domains/nutrition/l
 
 const slotKeys = ['breakfast', 'lunch', 'dinner', 'snack']
 
-export default function DietRegimenTodayCard({ S, todayISO = localTodayISO() }) {
+export default function DietRegimenTodayCard({ S, todayISO = localTodayISO(), visual }) {
   const navigate = useNavigate()
   const isFa = baseLang(getLang()) === 'fa'
   const n = new Intl.NumberFormat(isFa ? 'fa-IR' : 'en', { maximumFractionDigits: 1 }).format
@@ -19,9 +21,9 @@ export default function DietRegimenTodayCard({ S, todayISO = localTodayISO() }) 
     ? (isFa ? 'روز استراحت' : 'Rest day')
     : (isFa ? 'روز تمرین' : 'Training day')
   const macros = [
-    [isFa ? 'پروتئین' : 'Protein', regimen?.proteinGrams],
-    [isFa ? 'کربوهیدرات' : 'Carbs', regimen?.carbsGrams],
-    [isFa ? 'چربی' : 'Fat', regimen?.fatGrams],
+    [isFa ? 'پروتئین' : 'Protein', regimen?.proteinGrams, 'protein'],
+    [isFa ? 'کربوهیدرات' : 'Carbs', regimen?.carbsGrams, 'carbs'],
+    [isFa ? 'چربی' : 'Fat', regimen?.fatGrams, 'fat'],
   ].filter(([, value]) => value != null)
   const subtitle = hasPlan
     ? (planTitle ? `${planTitle} · ${dayName}` : `${dayName} · ${dayType}`)
@@ -45,7 +47,8 @@ export default function DietRegimenTodayCard({ S, todayISO = localTodayISO() }) 
           onOpen={() => navigate('/diet-plan')}
         />
         {regimen && hasPlan ? (
-          <div className="mt-3 rounded-2xl bg-emerald-500/[0.08] p-3">
+          <div className="care-meal mt-3 rounded-2xl bg-emerald-500/[0.08] p-3">
+            {visual}
             {plannedKcal > 0 ? (
               <div className="flex flex-wrap items-baseline justify-between gap-2">
                 <p className="flex items-baseline gap-1.5 text-xs text-[var(--label-2)]">
@@ -63,7 +66,12 @@ export default function DietRegimenTodayCard({ S, todayISO = localTodayISO() }) 
                 {isFa ? 'برای امروز وعده‌ای در برنامه نیست.' : 'No meals planned for today.'}
               </p>
             )}
-            {macros.length > 0 && (
+            {macros.length > 0 && (visual ? (
+              <CareFacts items={macros.map(([label, value, id]) => ({
+                id, label: isFa ? `${label} (گرم)` : `${label} (g)`,
+                icon: <MacroIllustration kind={id} />, value: n(value),
+              }))} />
+            ) : (
               <dl className="mt-2.5 flex flex-wrap gap-x-4 gap-y-1 border-t border-emerald-500/15 pt-2 text-xs tabular-nums text-[var(--label-2)]">
                 {macros.map(([label, value]) => (
                   <div key={label} className="flex gap-1">
@@ -72,10 +80,11 @@ export default function DietRegimenTodayCard({ S, todayISO = localTodayISO() }) 
                   </div>
                 ))}
               </dl>
-            )}
+            ))}
           </div>
         ) : (
-          <div className="mt-3 rounded-2xl bg-emerald-500/[0.08] px-3 py-2.5 text-xs text-[var(--label-2)]">
+          <div className="care-meal mt-3 rounded-2xl bg-emerald-500/[0.08] px-3 py-2.5 text-xs text-[var(--label-2)]">
+            {visual}
             <p className="font-semibold text-[var(--label)]">
               {hasPlan
                 ? (isFa ? 'برای امروز وعده‌ای در برنامه نیست.' : 'No meals planned for today.')

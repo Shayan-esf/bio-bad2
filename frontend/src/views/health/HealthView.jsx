@@ -1,3 +1,4 @@
+import { resolveEnergyDay } from '@domains/health/features/energy-details/energy-model.js'
 import { useState, useEffect, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useStore } from '@store/core/useStore.js'
@@ -6,7 +7,6 @@ import { todayISO } from '@shared/lib/i18n/format.js'
 import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import PageHeader from '@shared/ui/PageHeader.jsx'
-import { CardHeader } from '@shared/ui'
 import Icon from '@shared/ui/Icon.jsx'
 import { isAddonActive } from '@domains/addons/lib/addon-store.js'
 import { effectiveSubscription } from '@domains/subscription/index.js'
@@ -38,8 +38,16 @@ import { fetchHealthDetailRecords } from '@domains/health/platform/health-detail
 import { resolveHealthTelemetry } from '@domains/health/model/health-telemetry-adapter.js'
 import {
   HealthDevModeBar,
+  HealthPeriodSwitch,
+  HealthAssistantSummaryCard,
+  HealthCardShell,
+  HealthCardHeader,
+  HealthTimelineCard,
+  fetchHealthTimeline,
+  fetchHealthBrief,
   resolveDevHealthTelemetry,
 } from '@domains/health/index.js'
+import { mergeHealthTimelineEvents, buildHealthAssistantSummary } from '@domains/health/lib/health-timeline.js'
 import { HealthSyncCard } from '@domains/health/features/sync-status/index.js'
 import { StepsActivityCard } from '@domains/health/features/steps-activity/index.js'
 import { HeartRateCard } from '@domains/health/features/heart-rate/index.js'
@@ -50,6 +58,7 @@ import { BloodOxygenCard } from '@domains/health/features/blood-oxygen/index.js'
 import { BloodPressureCard } from '@domains/health/features/blood-pressure/index.js'
 import { BodyCompositionCard } from '@domains/health/features/body-composition/index.js'
 import { SkinTemperatureCard } from '@domains/health/features/skin-temperature/index.js'
+import { MenstrualCycleCard } from '@domains/health/features/menstrual-cycle/index.js'
 
 export default function HealthView() {
   const nav = useNavigate()
@@ -123,6 +132,10 @@ export default function HealthView() {
   const [phoneStatus, setPhoneStatus] = useState(null)
   const [phoneSteps, setPhoneSteps] = useState(null)
   const [liveCadenceSpm, setLiveCadenceSpm] = useState(0)
+  const [period, setPeriod] = useState('daily') // 'daily' | 'weekly'
+  const [backendTimeline, setBackendTimeline] = useState([])
+  const [timelineLoading, setTimelineLoading] = useState(false)
+  const [backendBrief, setBackendBrief] = useState(null)
   const cadenceTimerRef = useRef(null)
 
   useEffect(() => {
@@ -159,6 +172,25 @@ export default function HealthView() {
   useEffect(() => () => {
     if (cadenceTimerRef.current) clearTimeout(cadenceTimerRef.current)
   }, [])
+
+  useEffect(() => {
+    if (presenterMode) return
+    let active = true
+    setTimelineLoading(true)
+    Promise.all([
+      fetchHealthTimeline({ date: todayISO(), limit: 30 }),
+      fetchHealthBrief({ date: todayISO(), period }),
+    ])
+      .then(([tlRes, briefRes]) => {
+        if (!active) return
+        if (tlRes?.ok && Array.isArray(tlRes.events)) setBackendTimeline(tlRes.events)
+        if (briefRes?.ok) setBackendBrief(briefRes)
+      })
+      .finally(() => {
+        if (active) setTimelineLoading(false)
+      })
+    return () => { active = false }
+  }, [refreshCount, presenterMode, period])
 
   const handleRequestPhonePermission = async () => {
     const res = await requestPhoneActivityPermission()
@@ -271,6 +303,24 @@ export default function HealthView() {
       ? resolveDevHealthTelemetry(devMode, liveTelemetry)
       : liveTelemetry)
 
+  const energy = telemetry === liveTelemetry ? resolveEnergyDay({
+    date:todayISO(), S, device:{...telemetry.calories, steps:telemetry.steps.steps},
+  }) : null
+  const energyCard = energy ? {
+    activeCalories:energy.active, totalCalories:energy.total, goal:energy.goal,
+    estimated:energy.estimated, hasData:energy.active != null,
+  } : telemetry.calories
+  const isWeekly = period === 'weekly'
+
+  // Deterministic rule-based status brief (backend + local telemetry fallback, no AI)
+  const assistantSummary = buildHealthAssistantSummary({
+    backendBrief: presenterMode || (!MOBILE && isDevAdmin && devMode !== 'live') ? null : backendBrief,
+    telemetry,
+    S,
+    isWeekly,
+    isFa,
+  })
+
   const handleCardClick = (cardConfig) => {
     if (loading) return
     nav(cardConfig.route, { state: { healthDate: cardConfig.healthDate } })
@@ -342,32 +392,38 @@ export default function HealthView() {
           </div>
         )}
 
-        {/* 2. Quick Connection Guide Banner */}
-        <div
-          onClick={() => setShowGuideModal(true)}
-          className="p-3 rounded-2xl bg-gradient-to-r from-emerald-500/10 via-teal-500/10 to-sky-500/10 border border-emerald-500/20 hover:border-emerald-500/40 flex items-center justify-between gap-3 cursor-pointer transition-all active:scale-[0.99] group shadow-xs"
-        >
-          <div className="flex items-center gap-2.5 min-w-0">
-            <div className="w-8 h-8 rounded-xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
-              <Icon name="sensors" size={16} />
-            </div>
-            <div className="min-w-0">
-              <div className="text-[12.5px] font-black text-[var(--label)] truncate">
-                {isFa ? 'چگونه ساعت یا پایشگر خود را به برنامه وصل کنم؟' : 'How to connect your smartwatch & tracker?'}
+        {/* 2. Compact Delband Smart Summary + Period Switch Row (Localhost only) */}
+        {isLocalhost() && !presenterMode && (
+          <div className="flex items-center justify-between gap-3">
+            <div className="text-start min-w-0">
+              <div className="text-[13.5px] font-black text-[#0A090A] dark:text-white truncate">
+                {isFa ? 'نمای کلی سلامت من' : 'My Health Overview'}
               </div>
-              <div className="text-[11px] text-[var(--label-2)] truncate mt-0.5">
-                {isFa ? 'راهنمای گام‌به‌گام اتصال ساعت‌های سامسونگ، شیائومی، گارمین، هواوی و ترازوها' : 'Step-by-step setup for Samsung, Xiaomi, Garmin, Huawei & scales'}
+              <div className="text-[11px] font-medium text-[#777677] dark:text-slate-400 truncate">
+                {isWeekly
+                  ? (isFa ? 'روند و میانگین ۷ روز اخیر' : '7-day trends & averages')
+                  : (isFa ? 'خلاصه آخرین اندازه‌گیری‌های امروز' : 'Latest readings for today')}
               </div>
             </div>
+            <HealthPeriodSwitch period={period} onChange={setPeriod} isFa={isFa} />
           </div>
-          <button
-            type="button"
-            className="px-3 py-1.5 rounded-xl bg-emerald-600 group-hover:bg-emerald-500 text-white text-[11px] font-bold shrink-0 transition-colors flex items-center gap-1 shadow-xs cursor-pointer"
-          >
-            <Icon name="info" size={13} />
-            <span>{isFa ? 'مشاهده راهنما' : 'View Guide'}</span>
-          </button>
-        </div>
+        )}
+
+        <HealthAssistantSummaryCard
+          headline={assistantSummary.headline}
+          description={assistantSummary.description}
+          badge={assistantSummary.badge}
+          tone={assistantSummary.tone}
+          chips={assistantSummary.chips}
+          subtitle={
+            isWeekly
+              ? (isFa ? 'تحلیل ۷ روز اخیر' : '7-day status')
+              : (isFa ? 'به‌روزرسانی امروز' : 'Today’s status')
+          }
+          actionLabel={isFa ? 'راهنمای اتصال پایشگر' : 'Tracker setup guide'}
+          onAction={() => setShowGuideModal(true)}
+          isFa={isFa}
+        />
 
         {/* 3. Dev Mode Controller (Localhost only, hidden in Presenter Mode) */}
         {isLocalhost() && !presenterMode && (
@@ -380,7 +436,7 @@ export default function HealthView() {
         )}
 
       {/* 4. Modular Health Cards Grid / Stack */}
-      <div className="page-sections">
+      <div className="page-sections health-widgets" data-demo={Boolean(presenterMode || (!MOBILE && isDevAdmin && devMode !== 'live'))}>
         {/* Sync Device Hub */}
         <HealthSyncCard
           loading={(!MOBILE && isDevAdmin && devMode === 'checking') || loading}
@@ -395,6 +451,10 @@ export default function HealthView() {
         />
 
         <HealthSyncReport report={syncReport} isFa={isFa} />
+
+        {isWeekly && (
+          <h2 className="text-start text-sm font-bold">{isFa ? 'آخرین اندازه‌گیری‌ها' : 'Latest measurements'}</h2>
+        )}
 
         {/* 1. Steps & Activity Card (تحرک) */}
         {shouldShowCard('health_steps_activity') && (
@@ -468,7 +528,8 @@ export default function HealthView() {
             averageBpm={telemetry.heartRate.averageBpm}
             minBpm={telemetry.heartRate.minBpm}
             maxBpm={telemetry.heartRate.maxBpm}
-            hasData={telemetry.heartRate.currentBpm != null}
+            samples={telemetry.heartRate.samples}
+            hasData={telemetry.heartRate.hasData || telemetry.heartRate.currentBpm != null || telemetry.heartRate.averageBpm != null}
             onClick={() =>
               handleCardClick({
                 route: '/heart',
@@ -488,6 +549,7 @@ export default function HealthView() {
         {shouldShowCard('health_blood_oxygen') && (
           <BloodOxygenCard
             spo2={telemetry.bloodOxygen.spo2}
+            samples={telemetry.bloodOxygen.samples}
             emptyMessage={metricStatus('READ_OXYGEN_SATURATION')}
             measuredAt={telemetry.bloodOxygen.measuredAt}
             minNightSpo2={telemetry.bloodOxygen.minNightSpo2}
@@ -542,73 +604,44 @@ export default function HealthView() {
           />
         )}
 
-        {/* 6. Women's Health & Menstrual Cycle (بانوان) */}
-        {shouldShowWomensCard && (
-          <div
-            role="button"
-            tabIndex={0}
-            className="card pink w-full !p-4 text-start cursor-pointer"
-            data-tone="pink"
-            onClick={() => handleCardClick({ route: '/health/records/menstruation' })}
-            onKeyDown={e => {
-              if (e.key === 'Enter' || e.key === ' ') {
-                e.preventDefault()
-                handleCardClick({ route: '/health/records/menstruation' })
-              }
-            }}
-          >
-            <CardHeader
-              showSubtitle
-              title={isFa ? 'دوره‌های ثبت‌شده' : 'Recorded periods'}
-              subtitle={isConnected && latestPeriod
-                ? (isFa ? 'آخرین دوره ثبت‌شده' : 'Latest recorded period')
-                : (isFa ? 'پایش چرخه و سلامت بانوان' : 'Cycle & women’s health tracking')}
-              icon="flower"
-              tone="pink"
-              openLabel={isFa ? 'مشاهده جزئیات دوره‌های ثبت‌شده' : 'View recorded periods'}
-              onOpen={() => handleCardClick({ route: '/health/records/menstruation' })}
-              className="!mb-0"
+        {/* 6. Women's Health & Menstrual Cycle */}
+        {shouldShowWomensCard && (() => {
+          const isExplicitEmpty =
+            (presenterMode && presenterModeKind === 'empty') ||
+            (!MOBILE && isDevAdmin && devMode === 'empty')
+          const preview = presenterMode || (!MOBILE && isDevAdmin && devMode === 'sample')
+          const hcStart = isConnected && latestPeriod?.start ? latestPeriod.start : null
+          let hcDay
+          if (hcStart) {
+            const startMs = new Date(`${hcStart}T12:00:00`).getTime()
+            const nowMs = new Date(`${todayISO()}T12:00:00`).getTime()
+            const diff = Math.floor((nowMs - startMs) / 86400000) + 1
+            if (diff >= 1 && diff <= 40) hcDay = diff
+          }
+          return (
+            <MenstrualCycleCard
+              currentDay={isExplicitEmpty ? null : preview ? telemetry.menstrualCycle?.currentDay : hcDay}
+              cycleLength={preview ? telemetry.menstrualCycle?.cycleLength : undefined}
+              fallback={preview ? null : S?.womenHealth}
+              hasData={!isExplicitEmpty}
+              syncWithStore={!isExplicitEmpty && !preview}
+              onClick={() => handleCardClick({ route: '/womens' })}
             />
-            {isConnected && latestPeriod ? (
-              <div className="mt-3 flex items-center justify-between rounded-2xl border border-black/[0.04] bg-[var(--surface-2)]/85 px-3.5 py-2.5 dark:border-white/[0.06]">
-                <span className="text-xs font-semibold text-[var(--label-2)]">
-                  {isFa ? 'شروع آخرین دوره' : 'Latest start'}
-                </span>
-                <span className="text-sm font-black tabular-nums text-[var(--label)]">
-                  {new Date(latestPeriod.start).toLocaleDateString(isFa ? 'fa-IR' : 'en')}
-                </span>
-              </div>
-            ) : (
-              <div className="mt-3 flex items-center gap-2.5 rounded-2xl border border-dashed border-black/10 bg-[var(--surface-2)]/75 px-3.5 py-3 dark:border-white/10">
-                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-pink-500/10 text-pink-600 dark:text-pink-300">
-                  <Icon name="flower" size={15} />
-                </span>
-                <span className="text-xs font-medium leading-relaxed text-[var(--label-2)]">
-                  {isConnected
-                    ? (isFa ? 'هنوز دوره‌ای ثبت نشده است؛ برای ثبت یا مشاهده تاریخچه ضربه بزنید.' : 'No periods recorded yet. Tap to log or view history.')
-                    : (isFa ? 'برای همگام‌سازی خودکار Health Connect را متصل کنید یا به صورت دستی ثبت نمایید.' : 'Connect Health Connect to sync automatically, or tap to log manually.')}
-                </span>
-              </div>
-            )}
-          </div>
-        )}
+          )
+        })()}
 
         {/* Energy Burn & Active Calories (Gated by Addon) */}
-        {shouldShowCard('health_calories_burn') && (
+        {(shouldShowCard('health_calories_burn') || (!MOBILE && isLocalhost())) && (
           <CaloriesBurnCard
-            activeCalories={telemetry.calories.activeCalories}
-            basalCalories={telemetry.calories.basalCalories}
-            totalCalories={telemetry.calories.totalCalories}
-            goal={telemetry.calories.goal}
-            hasData={telemetry.calories.hasData}
+            {...energyCard}
             onClick={() =>
               handleCardClick({
                 route: '/health/records/energy',
                 label: isFa ? 'کالری‌شمار و انرژی' : 'Calories & Energy',
                 icon: 'flame',
                 tone: 'orange',
-                metricValue: telemetry.calories.hasData && telemetry.calories.activeCalories != null
-                  ? (isFa ? `${toPersianDigits(telemetry.calories.activeCalories)} کالری فعال` : `${telemetry.calories.activeCalories} kcal active`)
+                metricValue: energyCard.hasData && energyCard.activeCalories != null
+                  ? (isFa ? `${toPersianDigits(energyCard.activeCalories)} کالری فعال` : `${energyCard.activeCalories} kcal active`)
                   : null,
                 metricSub: isFa ? 'سوخت‌وساز' : 'Expenditure',
               })
@@ -667,6 +700,19 @@ export default function HealthView() {
             }
           />
         )}
+
+        {/* 7. Today's Health & Activity Timeline */}
+        <HealthTimelineCard
+          events={mergeHealthTimelineEvents({
+            backendEvents: presenterMode ? [] : backendTimeline,
+            S,
+            telemetry,
+            today: todayISO(),
+            sampleMode: (presenterMode && presenterModeKind !== 'empty') || (!MOBILE && isDevAdmin && devMode === 'sample'),
+          })}
+          loading={timelineLoading}
+          onRefresh={() => setRefreshCount((c) => c + 1)}
+        />
       </div>
 
       {/* 5. Health Connect Detailed Configuration Sheet */}

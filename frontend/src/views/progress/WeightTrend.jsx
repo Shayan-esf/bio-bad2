@@ -36,6 +36,7 @@ import BodyAnalysisCtaBanner from '@domains/weight/features/body-analysis/BodyAn
 import BodyAnalysisReportCard from '@domains/weight/features/body-analysis/BodyAnalysisReportCard.jsx'
 import WeightChartSection from '@domains/weight/features/weight-chart/WeightChartSection.jsx'
 import WeightScienceInsightBanner from '@domains/weight/features/weight-insights/WeightScienceInsightBanner.jsx'
+import WeightEnergySplitCard from '@domains/weight/features/weight-insights/WeightEnergySplitCard.jsx'
 import WeightHistoryList from '@domains/weight/features/weight-history/WeightHistoryList.jsx'
 
 export default function WeightTrendView() {
@@ -209,12 +210,13 @@ export default function WeightTrendView() {
   }, [weeks])
 
   return (
-    <div className="narrow weight-detail">
+    <div className="narrow weight-detail relative isolate min-h-screen">
 
       <PageHeader
         title={isFa ? 'وزن و روند تغییرات' : t('Body weight')}
         icon="scale"
         iconColor="peach"
+        heroImage="hero-weight-trend.webp"
         onBack={() => (window.history.length > 1 ? nav(-1) : nav('/stats'))}
         onShare={chartPoints.length ? () => share.open(buildWeightShareCard({
           isFa,
@@ -302,6 +304,8 @@ export default function WeightTrendView() {
                 unit={unit} displayUnit={displayUnit} marginKg={S?.weightGoalMarginKg} isFa={isFa}
                 onMarginChange={value => update(state => { state.weightGoalMarginKg = value })} />
             </section>
+
+            <WeightEnergySplitCard S={S} isFa={isFa} onOpenCalories={() => nav('/calories')} />
 
             <WeightHistoryList
               weeks={weeks}

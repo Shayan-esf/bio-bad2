@@ -39,6 +39,7 @@ export default function SleepTrendsTab({
       {sleepBadges.length > 0 && (
         <AchievementBadgesCard
           title={isFa ? 'نشان‌های خواب و ریکاوری' : 'Sleep & Recovery Badges'}
+          titleClassName="text-[18px]"
           scopes={sleepBadges}
           accent="#9333EA"
           unitLabel={isFa ? 'نشان' : 'Badge'}

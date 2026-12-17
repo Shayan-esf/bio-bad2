@@ -41,14 +41,13 @@ describe('HeartRateCard (Unified Cardio & HRV)', () => {
     const text = host.textContent
     expect(text).not.toContain('ضربان استراحت')
     expect(text).toContain('۷۴') // current BPM
-    expect(text).toContain('۵۰') // min BPM
-    expect(text).toContain('۱۴۵') // max BPM
+    expect(text).not.toContain('کمینه')
+    expect(text).not.toContain('بیشینه')
     expect(text).not.toContain('HRV')
     expect(text).toContain('آخرین ضربان ثبت‌شده')
-    expect(text).toContain('۸۳')
   })
 
-  it('renders unified 24h heart rate curve SVG when available', () => {
+  it('shows a single reading without inventing a curve', () => {
     act(() => {
       root.render(
         <HeartRateCard
@@ -59,10 +58,21 @@ describe('HeartRateCard (Unified Cardio & HRV)', () => {
       )
     })
 
-    const svg = host.querySelector('svg')
+    const svg = host.querySelector('svg[role="img"]')
     expect(svg).not.toBeNull()
+    expect(svg.querySelector('.pulse-trace')).toBeNull()
+    expect(svg.querySelector('circle')).not.toBeNull()
     const text = host.textContent
     expect(text).toContain('آخرین ضربان ثبت‌شده')
+  })
+
+  it('plots only supplied readings, in order', () => {
+    act(() => root.render(<HeartRateCard currentBpm={72} samples={[60, 90, 72]} />))
+    const curve = host.querySelector('.pulse-trace').getAttribute('d')
+    expect(curve.match(/ C/g)).toHaveLength(2)
+    const ends = curve.split(' C').slice(1).map(segment=>segment.split(' ').slice(-2).map(Number))
+    expect(ends[0][1]).toBeCloseTo(25.2)
+    expect(ends[1][1]).toBeCloseTo(52.56)
   })
 
   it('handles card and detail button click events', () => {
@@ -91,6 +101,7 @@ describe('HeartRateCard (Unified Cardio & HRV)', () => {
     })
     const text = host.textContent
     expect(text).toContain('--')
-    expect(text).toContain('نمونه‌ای ثبت نشده')
+    expect(text).toContain('بدون داده')
+    expect(host.querySelector('header p')).toBeNull()
   })
 })

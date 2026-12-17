@@ -39,6 +39,7 @@ export default function CalorieCounterView() {
     dayTotals,
     hasWorkoutToday,
     workoutBurnKcal,
+    workoutBurnSummary,
     realStreak,
     waterGlasses,
     totalItemCount,
@@ -74,7 +75,7 @@ export default function CalorieCounterView() {
   } = useCalorieCounter({})
 
   return (
-    <div className="narrow px-2 pb-28 select-none" style={{ direction: 'rtl' }}>
+    <div className="narrow px-2 pb-28 select-none relative isolate min-h-screen" style={{ direction: 'rtl' }}>
       <CalorieCounterHeader
         nav={nav}
         setShowShareDialog={setShowShareDialog}
@@ -88,6 +89,8 @@ export default function CalorieCounterView() {
         dayTotals={dayTotals}
         goals={goals}
         tdee={goals.tdee || 2300}
+        workoutBurnKcal={workoutBurnKcal}
+        workoutBurnSummary={workoutBurnSummary}
         onSelectSlot={slot => handleOpenManual(slot)}
         onOpenGoals={() => setActiveFlow('goals')}
         compact={viewTab !== 'today'}
@@ -108,6 +111,7 @@ export default function CalorieCounterView() {
             dayTotals={dayTotals}
             hasWorkoutToday={hasWorkoutToday}
             workoutBurnKcal={workoutBurnKcal}
+            workoutBurnSummary={workoutBurnSummary}
             nav={nav}
             handleOpenScan={handleOpenScan}
             handleOpenManual={handleOpenManual}

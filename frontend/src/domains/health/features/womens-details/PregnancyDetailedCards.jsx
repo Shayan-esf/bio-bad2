@@ -2,6 +2,7 @@ import { useState, useMemo, useRef } from 'react'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import Icon from '@shared/ui/Icon.jsx'
+import CardHeader from '@shared/ui/CardHeader.jsx'
 import {
   PREGNANCY_TEMPERATURE,
   pregnancyBriefFor
@@ -21,16 +22,15 @@ export function PregnancyBriefCard({ week = 22, trimester = 2 }) {
   return (
     <div className="rounded-[24px] bg-white dark:bg-slate-900 border border-slate-200/60 dark:border-white/10 shadow-[0_2px_12px_rgba(0,0,0,0.03)] p-4 text-start mb-4">
       {/* Header */}
-      <div className="flex items-center gap-2 mb-2.5">
-        <div className="text-[#FF4D6D] shrink-0">
-          <Icon name="menuBook" size={15} />
-        </div>
-        <h4 className="text-[13px] font-extrabold text-[#0A090A] dark:text-white m-0">
-          {isFa
-            ? `خوب است بدانی — هفته‌ی ${toPersianDigits(week)}`
-            : `Good to know — Week ${week}`}
-        </h4>
-      </div>
+      <CardHeader
+        title={isFa
+          ? `خوب است بدانی — هفته‌ی ${toPersianDigits(week)}`
+          : `Good to know — Week ${week}`}
+        icon="book"
+        tone="pink"
+        showOpen={false}
+        className="mb-2.5!"
+      />
 
       {/* Headline */}
       <p className="text-[11.5px] font-semibold leading-[1.95] text-[#0A090A] dark:text-slate-100 m-0">
@@ -193,43 +193,46 @@ export function PregnancyTemperatureCard({ week = 22, trimester = 2 }) {
   return (
     <div className="rounded-[24px] bg-white dark:bg-slate-900 border border-slate-200/60 dark:border-white/10 shadow-[0_2px_12px_rgba(0,0,0,0.03)] p-4 text-start mb-4">
       {/* 1. Header with Range Toggle */}
-      <div className="flex items-center justify-between gap-2 mb-3">
-        <h4 className="text-[13px] font-extrabold text-[#0A090A] dark:text-white m-0">
-          {isFa ? 'دمای پوست در بارداری' : 'Pregnancy Skin Temperature'}
-        </h4>
+      <CardHeader
+        title={isFa ? 'دمای پوست در بارداری' : 'Pregnancy Skin Temperature'}
+        icon="thermometer"
+        tone="amber"
+        showOpen={false}
+        className="mb-3!"
+        actions={
+          <div className="p-[3px] rounded-[11px] bg-[var(--surface-2,#F7F7F7)] dark:bg-slate-800 flex items-center">
+            <button
+              type="button"
+              onClick={() => {
+                setWholePregnancy(false)
+                setPickedIndex(null)
+              }}
+              className={`px-2.5 py-1 rounded-[9px] text-[9.5px] font-extrabold transition-all cursor-pointer focus:outline-none ${
+                !wholePregnancy
+                  ? 'bg-white dark:bg-slate-700 text-[#0A090A] dark:text-white shadow-2xs'
+                  : 'text-[#777677] dark:text-slate-400'
+              }`}
+            >
+              {isFa ? 'سه‌ماهه' : 'Trimester'}
+            </button>
 
-        <div className="p-[3px] rounded-[11px] bg-[var(--surface-2,#F7F7F7)] dark:bg-slate-800 flex items-center">
-          <button
-            type="button"
-            onClick={() => {
-              setWholePregnancy(false)
-              setPickedIndex(null)
-            }}
-            className={`px-2.5 py-1 rounded-[9px] text-[9.5px] font-extrabold transition-all cursor-pointer focus:outline-none ${
-              !wholePregnancy
-                ? 'bg-white dark:bg-slate-700 text-[#0A090A] dark:text-white shadow-2xs'
-                : 'text-[#777677] dark:text-slate-400'
-            }`}
-          >
-            {isFa ? 'سه‌ماهه' : 'Trimester'}
-          </button>
-
-          <button
-            type="button"
-            onClick={() => {
-              setWholePregnancy(true)
-              setPickedIndex(null)
-            }}
-            className={`px-2.5 py-1 rounded-[9px] text-[9.5px] font-extrabold transition-all cursor-pointer focus:outline-none ${
-              wholePregnancy
-                ? 'bg-white dark:bg-slate-700 text-[#0A090A] dark:text-white shadow-2xs'
-                : 'text-[#777677] dark:text-slate-400'
-            }`}
-          >
-            {isFa ? 'کل بارداری' : 'Full Term'}
-          </button>
-        </div>
-      </div>
+            <button
+              type="button"
+              onClick={() => {
+                setWholePregnancy(true)
+                setPickedIndex(null)
+              }}
+              className={`px-2.5 py-1 rounded-[9px] text-[9.5px] font-extrabold transition-all cursor-pointer focus:outline-none ${
+                wholePregnancy
+                  ? 'bg-white dark:bg-slate-700 text-[#0A090A] dark:text-white shadow-2xs'
+                  : 'text-[#777677] dark:text-slate-400'
+              }`}
+            >
+              {isFa ? 'کل بارداری' : 'Full Term'}
+            </button>
+          </div>
+        }
+      />
 
       {/* 2. Reading Display & Verdict Chip */}
       {reading && (
@@ -286,8 +289,8 @@ export function PregnancyTemperatureCard({ week = 22, trimester = 2 }) {
         >
           <defs>
             <linearGradient id="pregBandGrad" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#8B5CF6" stopOpacity="0.26" />
-              <stop offset="100%" stopColor="#8B5CF6" stopOpacity="0.10" />
+              <stop offset="0%" stopColor="#00B4D8" stopOpacity="0.26" />
+              <stop offset="100%" stopColor="#00B4D8" stopOpacity="0.10" />
             </linearGradient>
           </defs>
 
@@ -343,7 +346,7 @@ export function PregnancyTemperatureCard({ week = 22, trimester = 2 }) {
             <path
               d={bandPath}
               fill="url(#pregBandGrad)"
-              stroke="#8B5CF6"
+              stroke="#00B4D8"
               strokeWidth={1}
               strokeOpacity={0.35}
             />
@@ -446,7 +449,7 @@ export function PregnancyTemperatureCard({ week = 22, trimester = 2 }) {
         </div>
 
         <div className="flex items-center gap-1.5">
-          <div className="w-2 h-2 rounded-full bg-[#8B5CF6]/35" />
+          <div className="w-2 h-2 rounded-full bg-[#00B4D8]/35" />
           <span>{isFa ? 'محدوده‌ی مرجع' : 'Reference Band'}</span>
         </div>
 
@@ -463,11 +466,11 @@ export function PregnancyTemperatureCard({ week = 22, trimester = 2 }) {
  * Composite export for PregnancyDetailedCards:
  * Bundles PregnancyBriefCard and PregnancyTemperatureCard together.
  */
-export default function PregnancyDetailedCards({ week = 22, trimester = 2 }) {
+export default function PregnancyDetailedCards({ week = 22, trimester = 2, showBrief = true, showTemp = true }) {
   return (
     <>
-      <PregnancyBriefCard week={week} trimester={trimester} />
-      <PregnancyTemperatureCard week={week} trimester={trimester} />
+      {showBrief && <PregnancyBriefCard week={week} trimester={trimester} />}
+      {showTemp && <PregnancyTemperatureCard week={week} trimester={trimester} />}
     </>
   )
 }

@@ -30,8 +30,7 @@ export default function StepsEducationalCard() {
 
   return (
     <HealthEducationalCard
-      title={isFa ? 'چرا پیاده‌روی تند از پیاده‌روی طولانی مؤثرتر است؟' : 'Why Brisk Walking Beats Long Slow Distance?'}
-      subtitle={isFa ? 'راهنمای علمی شدت گام، تنظیم گلوکز و سلامت متابولیک' : 'Metabolic adaptation, glucose disposal & cadence'}
+      title={isFa ? 'علم پیاده‌روی تند' : 'Brisk Walking Science'}
       icon="steps"
       tone="mint"
       items={items}

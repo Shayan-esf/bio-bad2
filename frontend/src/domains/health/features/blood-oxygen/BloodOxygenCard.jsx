@@ -1,150 +1,79 @@
-import { CardHeader } from '@shared/ui'
-import Icon from '@shared/ui/Icon.jsx'
-import OxygenDroplet3dSvg from '../../components/OxygenDroplet3dSvg.jsx'
+import VitalTrend from '../../components/VitalTrend.jsx'
+import { OxygenSymbol } from '../../components/HealthScenes.jsx'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
-
+import {
+  HealthCardShell,
+  HealthCardHeader,
+  HealthEmpty,
+} from '../../components/HealthCardPrimitives.jsx'
 export default function BloodOxygenCard({
   spo2 = null,
+  samples = null,
   measuredAt = null,
   minNightSpo2 = null,
   status = 'optimal',
   hasData = spo2 != null,
   emptyMessage,
-  onClick
+  onClick,
 }) {
   const isFa = baseLang(getLang()) === 'fa'
-  const recordedAt = measuredAt > 0 ? new Date(measuredAt).toLocaleString(isFa ? 'fa-IR' : undefined, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : null
+  const fmt = (val) => (isFa ? toPersianDigits(String(val)) : String(val))
   const isAvailable = hasData && spo2 != null
+  const recordedAt =
+    measuredAt > 0
+      ? new Date(measuredAt).toLocaleString(isFa ? 'fa-IR' : undefined, {
+          month: 'short',
+          day: 'numeric',
+          hour: '2-digit',
+          minute: '2-digit',
+        })
+      : null
 
-  const statusConfig = {
-    optimal: {
-      insight: isFa
-        ? 'تهویه ریوی عالی و اکسیژن‌رسانی بهینه به بافت‌های عضلانی'
-        : 'Optimal pulmonary ventilation and tissue oxygenation'
-    },
-    normal: {
-      insight: isFa
-        ? 'سطح اشباع اکسیژن در محدوده طبیعی و پایدار'
-        : 'Oxygen saturation stable within normal limits'
-    },
-    low: {
-      insight: isFa
-        ? 'کاهش نسبی سطح اکسیژن؛ بررسی کیفیت تهویه محیط خواب'
-        : 'Mild desaturation noted; check room airflow'
-    },
-  }[status] || {
-    insight: isFa ? 'سطح اکسیژن خون در وضعیت طبیعی است.' : 'Blood oxygen saturation is normal.'
-  }
-
-  const insightText = !isAvailable
-    ? (isFa ? 'داده‌های اشباع اکسیژن خون (SpO2) از طریق سنسور نوری ساعت ثبت می‌شوند' : 'SpO2 saturation is recorded via wearable optical pulse oximeter')
-    : statusConfig.insight
+  const resolvedStatus = !isAvailable
+    ? { label: isFa ? 'بدون داده' : 'No data', tone: 'neutral' }
+    : spo2 < 90 || status === 'low'
+    ? { label: isFa ? 'پایین' : 'Low', tone: 'alert' }
+    : spo2 < 95 || status === 'acceptable'
+    ? { label: isFa ? 'کمی پایین' : 'Borderline', tone: 'warning' }
+    : { label: isFa ? 'نرمال' : 'Normal', tone: 'good' }
 
   return (
-    <div
-      className="card cyan"
-      data-tone="cyan"
-      onClick={onClick}
-      style={{
-        padding: '16px',
-        position: 'relative',
-        overflow: 'hidden',
-        cursor: 'pointer',
-      }}
-    >
-      {/* 1. Header Row */}
-      <CardHeader
-        showSubtitle
+    <HealthCardShell variant="oxygen" toneClass="cyan" dataTone="cyan" onClick={onClick}>
+      <HealthCardHeader
+        share={isAvailable}
         title={isFa ? 'اکسیژن خون' : 'Blood Oxygen'}
-        subtitle={
-          recordedAt
-            ? (isFa ? `آخرین محاسبه در ${recordedAt}` : `Last updated ${recordedAt}`)
-            : isAvailable
-              ? (isFa ? 'اشباع اکسیژن SpO2' : 'SpO2 saturation')
-              : (emptyMessage ?? (isFa ? 'داده‌ای ثبت نشده' : 'No data yet'))
-        }
-        icon="drop"
-        tone="cyan"
+        icon="oxygen"
+        iconColor="#0EA5E9"
+        whiteIconTile
         openLabel={isFa ? 'مشاهده جزئیات اکسیژن خون' : 'View SpO2 details'}
         onOpen={onClick}
       />
 
-      {/* 2. Primary Metric & Health Insight Row */}
-      <div
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          gap: 16,
-          margin: '4px 0 14px',
-        }}
-      >
-        <div style={{ minWidth: 0, flex: 1 }}>
-          <div style={{ display: 'flex', alignItems: 'baseline', gap: 6, flexWrap: 'wrap' }}>
-            <span
-              style={{
-                fontSize: 28,
-                fontWeight: 900,
-                color: 'var(--label)',
-                letterSpacing: '-0.03em',
-                lineHeight: 1.1,
-              }}
-            >
-              {isAvailable ? toPersianDigits(spo2) : '--'}
-            </span>
-            <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--label-2)' }}>
-              ٪ {isFa ? 'اشباع اکسیژن' : 'SpO2'}
-            </span>
+      {isAvailable ? (
+        <section className="ocean">
+          <div className="oxygen-panel">
+            <OxygenSymbol />
+            <div>
+              <div className="oxygen-value">
+                <strong className="hc-number">{fmt(spo2)}</strong>
+                <span className="hc-unit">{isFa ? '٪' : '%'}</span>
+                <strong className="oxygen-status">{resolvedStatus.label}</strong>
+              </div>
+              <div className="hc-caption">
+                {isFa ? 'آخرین اکسیژن خون ثبت‌شده' : 'Latest recorded'}
+                {recordedAt && <small>{recordedAt}</small>}
+              </div>
+            </div>
           </div>
-
-          <div
-            style={{
-              marginTop: 6,
-              fontSize: 12.5,
-              fontWeight: 500,
-              color: 'var(--label-2)',
-              whiteSpace: 'nowrap',
-              overflow: 'hidden',
-              textOverflow: 'ellipsis',
-            }}
-          >
-            {insightText}
-          </div>
-        </div>
-
-        <OxygenDroplet3dSvg spo2={isAvailable ? minNightSpo2 : null} label={isFa ? 'کمینه شب' : 'Night Min'} size={86} />
-      </div>
-
-      {/* 3. Sub-metrics Row */}
-      <div
-        style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(2, 1fr)',
-          gap: 8,
-          paddingTop: 10,
-          borderTop: '1px solid var(--border)',
-          textAlign: 'center',
-        }}
-      >
-        <div style={{ padding: '8px', borderRadius: 12, backgroundColor: 'var(--surface-2)' }}>
-          <span style={{ fontSize: 10.5, color: 'var(--label-2)', display: 'block' }}>
-            {isFa ? 'آخرین نمونه' : 'Latest recorded'}
-          </span>
-          <span style={{ fontSize: 13, fontWeight: 800, color: isAvailable ? '#06B6D4' : 'var(--label-2)' }}>
-            {isAvailable ? `${toPersianDigits(spo2)}٪` : '--'}
-          </span>
-        </div>
-        <div style={{ padding: '8px', borderRadius: 12, backgroundColor: 'var(--surface-2)' }}>
-          <span style={{ fontSize: 10.5, color: 'var(--label-2)', display: 'block' }}>
-            {isFa ? 'کمینه شبانه' : 'Night Min'}
-          </span>
-          <span style={{ fontSize: 13, fontWeight: 800, color: 'var(--label)' }}>
-            {isAvailable && minNightSpo2 != null ? `${toPersianDigits(minNightSpo2)}٪` : '--'}
-          </span>
-        </div>
-
-      </div>
-    </div>
+          <VitalTrend samples={samples} fallback={spo2} isFa={isFa} measuredAt={measuredAt} oxygen />
+        </section>
+      ) : (
+        <HealthEmpty
+          isFa={isFa}
+          caption={emptyMessage || (isFa ? 'پایش اکسیژن با حسگر ساعت' : 'Connect a compatible watch')}
+        />
+      )}
+    </HealthCardShell>
   )
 }

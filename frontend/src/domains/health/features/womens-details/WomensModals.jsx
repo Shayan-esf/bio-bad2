@@ -14,6 +14,7 @@ export default function WomensModals({ state }) {
     isFa,
     selectedDay,
     setSelectedDay,
+    handleSimulateDay,
     cycleLength,
     periodLength,
     mode,
@@ -38,6 +39,7 @@ export default function WomensModals({ state }) {
     setEditingLog,
     handleSaveModules,
     handleSaveSymptomLog,
+    handleAskHelp,
     toast
   } = state
 
@@ -66,6 +68,8 @@ export default function WomensModals({ state }) {
       <SymptomLogFlowModal
         isOpen={showSymptomModal}
         day={selectedDay}
+        cycleLength={cycleLength}
+        phase={selectedPhase}
         existingLog={editingLog}
         onSave={handleSaveSymptomLog}
         onClose={() => {
@@ -76,9 +80,14 @@ export default function WomensModals({ state }) {
 
       <CycleAskHelpModal
         isOpen={showAskHelpModal}
+        companions={state.companions}
         onClose={() => setShowAskHelpModal(false)}
         onSend={(to, msg) => {
-          toast(isFa ? `درخواست کمک برای ${to} ارسال شد: ${msg}` : `Support request sent to ${to}.`)
+          if (typeof handleAskHelp === 'function') {
+            handleAskHelp(to, msg)
+          } else {
+            toast(isFa ? `پیام برای «${to}» فرستاده شد: ${msg}` : `Support request sent to ${to}.`)
+          }
         }}
       />
 
@@ -86,9 +95,9 @@ export default function WomensModals({ state }) {
         isOpen={showTestModal}
         currentDay={selectedDay}
         cycleLength={cycleLength}
-        currentPhase={selectedPhase?.id || 'ovulation'}
+        currentPhase={typeof selectedPhase === 'string' ? selectedPhase : selectedPhase?.id || 'period'}
         currentMode={mode}
-        onSelectDay={setSelectedDay}
+        onSelectDay={handleSimulateDay || setSelectedDay}
         onSelectMode={setMode}
         onClose={() => setShowTestModal(false)}
       />

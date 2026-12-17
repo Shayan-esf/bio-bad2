@@ -22,14 +22,9 @@ describe('SkinTemperatureCard', () => {
     host.remove()
   })
 
-  it('renders temperature delta, baseline, and stable status', () => {
+  it('renders temperature delta, baseline, and night temperature', () => {
     act(() => {
-      root.render(
-        <SkinTemperatureCard
-          deltaCelsius={0.3}
-          baselineCelsius={36.5}
-        />
-      )
+      root.render(<SkinTemperatureCard deltaCelsius={0.3} baselineCelsius={36.5} />)
     })
 
     const text = host.textContent
@@ -37,18 +32,38 @@ describe('SkinTemperatureCard', () => {
     expect(text).toContain('۳۶.۵°C') // baseline
     expect(text).toContain('تغییرات دمای پوست')
     expect(text).toContain('دمای شب')
+    const headChildren = [...host.querySelectorAll('.thermal-head > div:first-child > div')]
+    expect(headChildren[0]?.querySelector('.hc-number')?.textContent).toBe('+۰.۳')
+    expect(headChildren[1]?.className).toBe('hc-caption')
+    expect(headChildren[1]?.textContent).toBe('تغییرات دمای پوست')
   })
 
-  it('displays elevated status when delta exceeds 0.5°C', () => {
+  it.each([
+    [-1, 0],
+    [-0.5, 25],
+    [0, 50],
+    [0.2, 60],
+    [1, 100],
+    [1.5, 87.5],
+  ])('places %s degrees on the temperature scale', (delta, position) => {
     act(() => {
-      root.render(
-        <SkinTemperatureCard
-          deltaCelsius={0.8}
-          baselineCelsius={36.6}
-        />
-      )
+      root.render(<SkinTemperatureCard deltaCelsius={delta} />)
     })
-    expect(host.textContent).not.toContain('وضعیت حرارتی')
+    expect(host.querySelector('.thermal-panorama svg')).not.toBeNull()
+    expect(host.querySelector('.thermal-track i').style.left).toBe(position + '%')
+    expect(host.querySelector('.thermal-ticks').lastElementChild.textContent).toBe(
+      delta > 1 ? '+۲°' : '+۱°'
+    )
+  })
+
+  it('keeps the scenery without a marker when only baseline is available', () => {
+    act(() => {
+      root.render(<SkinTemperatureCard baselineCelsius={36.6} />)
+    })
+    expect(host.querySelector('.hc-number').textContent).toBe('۳۶.۶')
+    expect(host.querySelector('.hc-caption').textContent).toBe('دمای پایه')
+    expect(host.querySelector('.thermal-panorama svg')).not.toBeNull()
+    expect(host.querySelector('.thermal-track')).toBeNull()
   })
 
   it('triggers onClick handler on details button and container click', () => {
@@ -76,7 +91,9 @@ describe('SkinTemperatureCard', () => {
       root.render(<SkinTemperatureCard deltaCelsius={null} hasData={false} />)
     })
     const text = host.textContent
+    expect(host.querySelector('.thermal-track')).toBeNull()
     expect(text).toContain('--')
-    expect(text).toContain('هنوز داده‌ای ثبت نشده است')
+    expect(text).toContain('بدون داده')
+    expect(host.querySelector('header p')).toBeNull()
   })
 })

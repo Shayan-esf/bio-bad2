@@ -52,8 +52,8 @@ export default function StepsGoalRingCard({
       <div className="flex items-center justify-between gap-3 mb-4">
         <div className="flex items-center gap-2.5 min-w-0">
           <CardIcon name="steps" tone="mint" size="sm" />
-          <h3 className="text-sm sm:text-base font-black text-[var(--label)] m-0 truncate">
-            {isFa ? 'فعالیت و گام‌های امروز' : "Today's Mobility Ring"}
+          <h3 className="text-[18px] font-black text-[var(--label)] m-0 truncate">
+            {isFa ? 'گام‌های امروز' : "Today's Steps"}
           </h3>
         </div>
 

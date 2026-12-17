@@ -1,3 +1,5 @@
+import CareFacts from '@domains/today/features/CareFacts.jsx'
+import CareArt from './CareArt.jsx'
 import { Link } from 'react-router-dom'
 import { CardHeader } from '@shared/ui'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
@@ -29,67 +31,29 @@ export default function ProteinCareCard({ S, todayISO, isFa }) {
         subtitle={protein > 0
           ? (isFa ? `${fmt(pct)}٪ از هدف روزانه` : `${pct}% of daily goal`)
           : (isFa ? 'پروتئین، کراتین و ویتامین' : 'Protein, creatine & vitamins')}
-        icon="pill"
+        icon="proteinFood"
         tone="blue"
         openLabel={isFa ? 'ورود و ثبت' : 'Open'}
         openButtonProps={{ as: Link, to: '/nutrition' }}
       />
 
-      <div className="my-3 rounded-2xl bg-blue-500/[0.08] p-3">
-        <div className="flex items-baseline justify-between gap-2">
-          <p className="m-0 flex items-baseline gap-1.5 tabular-nums">
-            <strong className="text-2xl font-black leading-none text-[var(--label)]">
-              {fmt(protein)}
-            </strong>
-            <span className="text-xs font-bold text-[var(--label-2)]">
-              {isFa ? `از ${fmt(targetProtein)} گرم پروتئین` : `/ ${Math.round(targetProtein)} g protein`}
-            </span>
-          </p>
-          <span className="text-xs font-extrabold tabular-nums text-blue-700 dark:text-blue-300">
-            {fmt(pct)}٪
-          </span>
+      <div className="care-feature">
+        <div>
+          <strong>{fmt(protein)}</strong>
+          <span>{isFa ? `از ${fmt(targetProtein)} گرم پروتئین` : `of ${fmt(targetProtein)} g protein`}</span>
+          <div className="care-meter" role="progressbar" aria-valuenow={pct}
+            aria-label={isFa ? 'پیشرفت پروتئین روزانه' : 'Daily protein progress'}>
+            <div style={{ width: `${pct}%` }} />
+          </div>
         </div>
-        <div
-          role="progressbar"
-          aria-valuenow={pct}
-          aria-valuemin={0}
-          aria-valuemax={100}
-          aria-label={isFa ? 'پیشرفت پروتئین روزانه' : 'Daily protein progress'}
-          className="mt-2.5 h-2 w-full overflow-hidden rounded-full bg-black/10 dark:bg-white/10"
-        >
-          <div
-            className="h-full rounded-full bg-blue-600 transition-[width] duration-300"
-            style={{ width: `${pct}%` }}
-          />
-        </div>
+        <CareArt kind="shaker" progress={pct} />
       </div>
-
-      <ul className="m-0 grid list-none grid-cols-3 gap-2 p-0">
-        <li className="min-w-0 rounded-xl bg-black/[0.035] p-2.5 dark:bg-white/[0.06]">
-          <p className="m-0 text-[11px] font-bold text-[var(--label-2)]">
-            {isFa ? 'کراتین' : 'Creatine'}
-          </p>
-          <p className="m-0 mt-1 truncate text-xs font-black tabular-nums text-[var(--label)]">
-            {fmt(creatine)} / {fmt(targetCreatine)}g
-          </p>
-        </li>
-        <li className="min-w-0 rounded-xl bg-black/[0.035] p-2.5 dark:bg-white/[0.06]">
-          <p className="m-0 text-[11px] font-bold text-[var(--label-2)]">
-            {isFa ? 'ویتامین‌ها' : 'Vitamins'}
-          </p>
-          <p className="m-0 mt-1 truncate text-xs font-black tabular-nums text-[var(--label)]">
-            {fmt(vitaminsCount)} {isFa ? 'مورد' : 'items'}
-          </p>
-        </li>
-        <li className="min-w-0 rounded-xl bg-black/[0.035] p-2.5 dark:bg-white/[0.06]">
-          <p className="m-0 text-[11px] font-bold text-[var(--label-2)]">
-            {isFa ? 'مکمل‌ها' : 'Supplements'}
-          </p>
-          <p className="m-0 mt-1 truncate text-xs font-black tabular-nums text-[var(--label)]">
-            {fmt(suppsCount)} {isFa ? 'مورد' : 'items'}
-          </p>
-        </li>
-      </ul>
+      <CareFacts items={[
+        { id: 'creatine', label: isFa ? 'کراتین (گرم)' : 'Creatine (g)', icon: <CareArt kind="scoop" />,
+          value: <bdi dir="ltr">{fmt(creatine)}/{fmt(targetCreatine)}</bdi> },
+        { id: 'vitamins', label: isFa ? 'ویتامین‌ها' : 'Vitamins', icon: <CareArt kind="vitamin" />, value: fmt(vitaminsCount) },
+        { id: 'supplements', label: isFa ? 'مکمل‌ها' : 'Supplements', icon: <CareArt kind="capsule" />, value: fmt(suppsCount) },
+      ]} />
     </section>
   )
 }

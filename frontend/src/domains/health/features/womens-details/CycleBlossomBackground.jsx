@@ -1,13 +1,45 @@
 import { useId } from 'react'
 
+function Blossom({ cx, cy, r }) {
+  const petals = [0, 1, 2, 3, 4].map((index) => {
+    const angle = (2 * Math.PI * index) / 5 - Math.PI / 2
+    return {
+      x: cx + Math.cos(angle) * r * 0.62,
+      y: cy + Math.sin(angle) * r * 0.62
+    }
+  })
+  return (
+    <g>
+      {petals.map((pt, i) => (
+        <circle key={i} cx={pt.x} cy={pt.y} r={r * 0.52} fill="#FFE1E8" />
+      ))}
+      <circle cx={cx} cy={cy} r={r * 0.34} fill="#FFC65C" />
+    </g>
+  )
+}
+
+function Cloud({ cx, cy, r, opacity }) {
+  return (
+    <g fill="#FFFFFF" opacity={opacity}>
+      <circle cx={cx} cy={cy} r={r * 0.58} />
+      <circle cx={cx + r * 0.52} cy={cy + r * 0.12} r={r * 0.44} />
+      <circle cx={cx - r * 0.55} cy={cy + r * 0.16} r={r * 0.38} />
+    </g>
+  )
+}
+
 /**
  * CycleBlossomBackground
- * Graded dawn sky with soft floral hills matching Flutter's CycleBlossomBackground
+ * 1:1 port of Delband's `lib/features/womens/widgets/cycle_background.dart`.
+ * Dawn sky (#B03A5B -> #FF8FA6 -> #FFD9E0), sun + aura, clouds, 3 layered pink hills,
+ * foreground stem (#7A2E44), and four 5-petal blossoms (#FFE1E8 + #FFC65C).
  */
 export default function CycleBlossomBackground({ className = '' }) {
   const uid = useId().replace(/:/g, '')
   const skyId = `blossomSky-${uid}`
-  const sunId = `sunGlow-${uid}`
+
+  const w = 416
+  const h = 338
 
   return (
     <div
@@ -15,63 +47,62 @@ export default function CycleBlossomBackground({ className = '' }) {
       aria-hidden="true"
     >
       <svg
-        viewBox="0 0 428 260"
+        viewBox={`0 0 ${w} ${h}`}
         preserveAspectRatio="xMidYMid slice"
-        className="w-full h-full"
+        className="w-full h-full block"
       >
         <defs>
           <linearGradient id={skyId} x1="0" y1="0" x2="0" y2="1">
             <stop offset="0%" stopColor="#B03A5B" />
             <stop offset="52%" stopColor="#FF8FA6" />
-            <stop offset="85%" stopColor="#FFD9E0" />
-            <stop offset="100%" stopColor="#F7F7F7" stopOpacity="0.9" />
+            <stop offset="80%" stopColor="#FFD9E0" />
+            <stop offset="100%" stopColor="#FFD9E0" />
           </linearGradient>
-
-          <radialGradient id={sunId} cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.9" />
-            <stop offset="60%" stopColor="#FFF4F6" stopOpacity="0.4" />
-            <stop offset="100%" stopColor="#FFF4F6" stopOpacity="0" />
-          </radialGradient>
         </defs>
 
-        {/* Sky gradient background */}
-        <rect width="428" height="260" fill={`url(#${skyId})`} />
+        {/* Sky */}
+        <rect width={w} height={h} fill={`url(#${skyId})`} />
 
-        {/* Low sun and aura */}
-        <circle cx="214" cy="140" r="64" fill={`url(#${sunId})`} />
-        <circle cx="214" cy="140" r="32" fill="#FFF6F8" opacity="0.85" />
+        {/* Sun & halo */}
+        <circle cx={w * 0.5} cy={h * 0.54} r={w * 0.15 * 1.3} fill="rgba(255, 255, 255, 0.20)" />
+        <circle cx={w * 0.5} cy={h * 0.54} r={w * 0.15} fill="#FFF6F8" />
 
-        {/* Soft atmospheric clouds */}
-        <ellipse cx="90" cy="85" rx="42" ry="14" fill="#FFFFFF" opacity="0.35" />
-        <ellipse cx="330" cy="70" rx="55" ry="16" fill="#FFFFFF" opacity="0.3" />
+        {/* Clouds */}
+        <Cloud cx={w * 0.2} cy={h * 0.32} r={w * 0.1} opacity={0.45} />
+        <Cloud cx={w * 0.74} cy={h * 0.27} r={w * 0.12} opacity={0.36} />
 
-        {/* Rolling distant hills */}
+        {/* Far hill */}
         <path
-          d="M0 170 Q 110 148 214 165 T 428 172 L 428 260 L 0 260 Z"
+          d={`M 0 ${h * 0.66 + h * 0.05} Q ${w * 0.3} ${h * 0.66 - h * 0.04} ${w * 0.58} ${h * 0.66 + h * 0.018} Q ${w * 0.82} ${h * 0.66 + h * 0.058} ${w} ${h * 0.66 - h * 0.008} L ${w} ${h} L 0 ${h} Z`}
           fill="#FFB9C7"
-          opacity="0.85"
         />
 
-        {/* Mid-distance hill */}
+        {/* Mid hill */}
         <path
-          d="M0 192 Q 130 170 230 190 T 428 185 L 428 260 L 0 260 Z"
+          d={`M 0 ${h * 0.74 + h * 0.06} Q ${w * 0.3} ${h * 0.74 - h * 0.048} ${w * 0.58} ${h * 0.74 + h * 0.022} Q ${w * 0.82} ${h * 0.74 + h * 0.07} ${w} ${h * 0.74 - h * 0.01} L ${w} ${h} L 0 ${h} Z`}
           fill="#F98CA5"
-          opacity="0.9"
         />
 
-        {/* Near foreground hill */}
+        {/* Near hill */}
         <path
-          d="M0 215 Q 120 200 248 212 Q 360 220 428 208 L 428 260 L 0 260 Z"
+          d={`M 0 ${h * 0.82} Q ${w * 0.3} ${h * 0.78} ${w * 0.58} ${h * 0.815} Q ${w * 0.84} ${h * 0.845} ${w} ${h * 0.805} L ${w} ${h} L 0 ${h} Z`}
           fill="#D65E7E"
-          opacity="0.95"
         />
 
-        {/* Subtle blossom flowers on foreground */}
-        <circle cx="65" cy="235" r="4" fill="#FFE4E8" />
-        <circle cx="72" cy="238" r="3" fill="#FFF0F3" />
-        <circle cx="160" cy="245" r="4.5" fill="#FFE4E8" />
-        <circle cx="280" cy="238" r="4" fill="#FFF0F3" />
-        <circle cx="360" cy="242" r="3.5" fill="#FFE4E8" />
+        {/* Foreground blossom stem */}
+        <path
+          d={`M ${w * 0.06} ${h} Q ${w * 0.2} ${h * 0.88} ${w * 0.38} ${h * 0.855}`}
+          fill="none"
+          stroke="#7A2E44"
+          strokeWidth={2.2}
+          strokeLinecap="round"
+        />
+
+        {/* Five-petal blossoms */}
+        <Blossom cx={w * 0.38} cy={h * 0.85} r={w * 0.036} />
+        <Blossom cx={w * 0.22} cy={h * 0.885} r={w * 0.028} />
+        <Blossom cx={w * 0.66} cy={h * 0.86} r={w * 0.032} />
+        <Blossom cx={w * 0.84} cy={h * 0.89} r={w * 0.024} />
       </svg>
     </div>
   )

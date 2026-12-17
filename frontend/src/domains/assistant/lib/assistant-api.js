@@ -186,6 +186,24 @@ function formatContextForPrompt(context) {
     });
   }
 
+  if (context.weeklyEnergyBalance) {
+    const eb = context.weeklyEnergyBalance;
+    lines.push('\n[تراز انرژی و کالری‌سوزی ۷ روز اخیر (METs Energy Balance)]:');
+    if (eb.sessions7d > 0) {
+      lines.push(`• تمرینات ۷ روز اخیر: ${eb.sessions7d} جلسه | کالری خالص فعال: ${eb.totalNetActiveKcal} کیلوکالری (کل: ${eb.totalGrossKcal} کیلوکالری) | میانگین شدت: ${eb.avgEffectiveMet} MET | نسبت کار فعال: ${eb.activePct}٪`);
+      if (eb.todayNetActiveKcal > 0) {
+        lines.push(`• کالری تمرین امروز: ${eb.todayNetActiveKcal} کیلوکالری خالص فعال (${eb.todayGrossKcal} کل)`);
+      }
+    }
+    if (eb.loggedFoodDays > 0) {
+      lines.push(`• تغذیه ۷ روز اخیر (${eb.loggedFoodDays} روز ثبت‌شده): میانگین دریافتی ${eb.avgIntakeKcal} کیلوکالری/روز${eb.targetKcal > 0 ? ` | هدف پایه: ${eb.targetKcal} کیلوکالری` : ''}${eb.todayIntakeKcal > 0 ? ` | دریافتی امروز: ${eb.todayIntakeKcal} کیلوکالری` : ''}`);
+      if (eb.netDailyVsTarget !== null && eb.netDailyVsTarget !== undefined) {
+        const sign = eb.netDailyVsTarget > 0 ? `+${eb.netDailyVsTarget}` : `${eb.netDailyVsTarget}`;
+        lines.push(`• تراز واقعی روزانه (دریافتی منهای هدف پایه + میانگین تمرین فعال ${eb.avgDailyBurnNet} کالری/روز): ${sign} کیلوکالری/روز`);
+      }
+    }
+  }
+
   return lines.join('\n');
 }
 

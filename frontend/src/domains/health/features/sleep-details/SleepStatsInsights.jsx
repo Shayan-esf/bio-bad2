@@ -123,14 +123,9 @@ export default function SleepStatsInsights({ S, currentIso }) {
         <div className="flex items-center gap-2.5 min-w-0">
           <CardIcon name="sparkles" tone="purple" size="sm" />
           <div className="min-w-0">
-            <h3 className="m-0 text-sm font-black text-[var(--label)]">
+            <h3 className="m-0 text-[18px] font-black text-[var(--label)]">
               {isFa ? 'اینسایت و آمار ۷ روز اخیر خواب' : '7-Day Sleep Stats & Insights'}
             </h3>
-            <p className="m-0 mt-0.5 text-[11px] text-[var(--label-2)]">
-              {isFa
-                ? `${toPersianDigits(summary.recordedCount)} شب ثبت‌شده · همگام با موتور ریکاوری CNS`
-                : `${summary.recordedCount} nights logged · Synced with CNS readiness`}
-            </p>
           </div>
         </div>
 

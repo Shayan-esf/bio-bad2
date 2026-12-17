@@ -4,8 +4,8 @@ import { envValue } from '../../kernel/config.js';
 
 export function systemRoutes({
   ALLOW_GUEST, DEFAULT_LANG, INVITE_ONLY, MEDIA_LIMITS, MEDIA_ON,
-  PASSWORD_LOGIN, coachConfig, dataWritable, db, json,
-  mediaConfig, presence, readBody, readSession, text
+  PASSWORD_LOGIN, antiCrawl, coachConfig, dataWritable, db, json,
+  mediaConfig, presence, readBody, readSession, requireAdmin, text
 }) {
   return {
     // Version info for client update verification
@@ -92,6 +92,21 @@ export function systemRoutes({
         if (p && p.hiddenAt === undefined) p.hiddenAt = Date.now();
       } else presence.delete(user.id);
       json(res, 200, { ok: true });
+    },
+
+    'GET /api/client/challenge': async (req, res) => {
+      if (!antiCrawl) return json(res, 200, { ok: true, challenge: null });
+      return antiCrawl.handleChallenge(req, res);
+    },
+
+    'POST /api/client/attest': async (req, res) => {
+      if (!antiCrawl) return json(res, 200, { ok: true, token: null });
+      return antiCrawl.handleAttest(req, res, readBody);
+    },
+
+    'GET /api/admin/security/anti-crawl': async (req, res) => {
+      if (!requireAdmin(req, res)) return;
+      return json(res, 200, { ok: true, antiCrawl: antiCrawl ? antiCrawl.stats() : null });
     },
 
   };

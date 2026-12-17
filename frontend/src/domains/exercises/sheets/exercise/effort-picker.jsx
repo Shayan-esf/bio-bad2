@@ -22,6 +22,7 @@ import { t } from '@shared/lib/i18n/i18n.js'
 
 
 import Icon from '@shared/ui/Icon.jsx'
+import RoutineIllustration from '@shared/ui/RoutineIllustration.jsx'
 
 import { Button, NumberField } from '@shared/ui/controls.jsx'
 
@@ -69,7 +70,7 @@ export const glyphPicker = (current, onPick) => {
             {g.items.map(n => (
               <button key={n} type="button" className={'glyph-cell' + (n === cur ? ' on' : '')}
                 onClick={() => { close(); onPick(n) }} aria-label={n} aria-pressed={n === cur}>
-                <Icon name={n} />
+                <RoutineIllustration name={n} />
               </button>
             ))}
           </div>

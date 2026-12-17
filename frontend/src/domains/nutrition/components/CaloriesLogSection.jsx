@@ -1,3 +1,4 @@
+import MealIllustration from '@shared/ui/MealIllustration.jsx'
 import { useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { MEAL_SLOTS, FOOD_UNITS, toFaNum } from '@domains/nutrition/features/calories/calorie-data.js'
@@ -77,7 +78,7 @@ export default function CaloriesLogSection({
             >
               {/* Right Title Wrap with CardIcon */}
               <div className="card-title-wrap flex items-center gap-2.5 min-w-0 flex-1">
-                <CardIcon name={config.icon} tone={config.tone} size="sm" />
+                <CardIcon tone={config.tone} size="sm"><MealIllustration slot={slotKey} size={30} /></CardIcon>
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-1.5 flex-wrap">
                     <h4 className="text-[13.5px] sm:text-[14.5px] font-black text-[var(--label)] m-0 leading-tight">

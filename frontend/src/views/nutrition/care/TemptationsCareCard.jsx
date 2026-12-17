@@ -1,3 +1,4 @@
+import CareArt from './CareArt.jsx'
 import { Link } from 'react-router-dom'
 import { CardHeader } from '@shared/ui'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
@@ -34,33 +35,19 @@ export default function TemptationsCareCard({ S, todayISO, isFa }) {
         openButtonProps={{ as: Link, to: '/temptations' }}
       />
 
-      <div className="mt-3 grid grid-cols-2 gap-2.5">
-        <div className="rounded-2xl bg-emerald-500/[0.08] p-3">
-          <p className="m-0 text-[11px] font-bold text-[var(--label-2)]">
-            {isFa ? 'امتیاز انضباط امروز' : 'Today’s Discipline Score'}
-          </p>
-          <p className="m-0 mt-1.5 flex items-baseline gap-1 tabular-nums">
-            <strong className="text-2xl font-black text-emerald-700 dark:text-emerald-300">
-              {fmt(score)}
-            </strong>
-            <span className="text-xs font-bold text-[var(--label-3)]">
-              / {fmt(DAILY_MAX_SCORE)} ({fmt(pct)}٪)
-            </span>
-          </p>
+      <div className="care-feature care-score">
+        <div>
+          <strong>{fmt(score)}</strong>
+          <span>{isFa ? `از ${fmt(DAILY_MAX_SCORE)} امتیاز` : `of ${DAILY_MAX_SCORE} points`}</span>
+          <div className="care-meter" role="progressbar" aria-valuenow={pct}
+            aria-label={isFa ? 'امتیاز امروز' : 'Today’s score'}>
+            <div style={{ width: `${pct}%` }} />
+          </div>
+          <small>{savedKcal > 0
+            ? (isFa ? `حدود ${fmt(savedKcal)} کیلوکالری کمتر` : `About ${fmt(savedKcal)} kcal saved`)
+            : (isFa ? 'هر بار مقاومتت رو ثبت کن' : 'Log a craving you resisted')}</small>
         </div>
-        <div className="rounded-2xl bg-emerald-500/[0.08] p-3">
-          <p className="m-0 text-[11px] font-bold text-[var(--label-2)]">
-            {isFa ? 'کالری صرفه‌جویی‌شده' : 'Calories Saved'}
-          </p>
-          <p className="m-0 mt-1.5 flex items-baseline gap-1 tabular-nums">
-            <strong className="text-2xl font-black text-[var(--label)]">
-              ~{fmt(savedKcal)}
-            </strong>
-            <span className="text-xs font-bold text-[var(--label-2)]">
-              {isFa ? 'کیلوکالری' : 'kcal'}
-            </span>
-          </p>
-        </div>
+        <CareArt kind="shield" />
       </div>
     </section>
   )

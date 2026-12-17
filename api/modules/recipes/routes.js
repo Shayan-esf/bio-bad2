@@ -84,17 +84,14 @@ export function recipeRoutes({ json, readBody, readSession }) {
             includeIngredients: parseCsvList(url.searchParams.get('includeIngredients')),
             scope,
             sortBy: (url.searchParams.get('sortBy') || '').trim(),
-            limit: Math.min(100, Math.max(1, parseInt(url.searchParams.get('limit') || '50', 10))),
-            offset: Math.max(0, parseInt(url.searchParams.get('offset') || '0', 10))
+            limit: Math.min(60, Math.max(1, parseInt(url.searchParams.get('limit') || '50', 10))),
+            offset: Math.min(240, Math.max(0, parseInt(url.searchParams.get('offset') || '0', 10)))
           },
           userRecipes,
           favoriteIds
         );
 
-        if (!uid && !favoritesOnly && result.etag && typeof res.setHeader === 'function') {
-          res.setHeader('ETag', result.etag);
-          res.setHeader('Cache-Control', 'public, max-age=300');
-        } else if (typeof res.setHeader === 'function') {
+        if (typeof res.setHeader === 'function') {
           res.setHeader('Cache-Control', 'private, no-store');
         }
 

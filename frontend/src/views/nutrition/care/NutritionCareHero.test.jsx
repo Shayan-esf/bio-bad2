@@ -42,8 +42,8 @@ describe('NutritionCareHero', () => {
     })
 
     expect(host.querySelector('.card-header-core')).not.toBeNull()
-    expect(host.textContent).toContain('اهداف و روتین‌های امروز')
-    expect(host.textContent).toContain('۰ از ۳ هدف')
+    expect(host.textContent).toContain('اهداف امروز')
+    expect(host.querySelectorAll('.care-progress')).toHaveLength(3)
 
     const openSheet = vi.spyOn(useUI.getState(), 'openSheet').mockImplementation(() => {})
     try {
@@ -60,78 +60,52 @@ describe('NutritionCareHero', () => {
     }
   })
 
-  it('caps tiles at 4 cards in at most 2 columns (never 3 or 4 columns)', () => {
-    const S = {
-      addons: {
-        protein_nutrition: 'active',
-        calorie_counter: 'active',
-        water_hydration: 'active',
-        sleep_recovery: 'active',
-        caffeine_window: 'active',
-      },
-      fasting: { enabled: true },
+  it.each([
+    ['active', 'fasting'],
+    ['disabled', 'caffeine'],
+  ])('shows exactly three illustrated goals when fasting is %s', (status, third) => {
+    const addons = {
+      protein_nutrition: 'active',
+      calorie_counter: 'active',
+      water_hydration: 'active',
+      sleep_recovery: 'active',
+      caffeine_window: 'active',
+      fasting_protocol: status,
     }
-
-    act(() => {
-      root.render(
-        <MemoryRouter>
-          <NutritionCareHero S={S} user={null} today="2026-12-10" isFa={true} />
-        </MemoryRouter>
-      )
-    })
-
+    act(() => root.render(
+      <MemoryRouter>
+        <NutritionCareHero S={{ addons }} user={null} today="2026-12-10" isFa />
+      </MemoryRouter>
+    ))
     const links = host.querySelectorAll('a')
-    expect(links).toHaveLength(4)
-    const grid = links[0].parentElement
-    expect(grid.className).toContain('grid-cols-2')
-    expect(grid.className).not.toContain('grid-cols-3')
-    expect(grid.className).not.toContain('grid-cols-4')
+    expect(Array.from(links, link => link.getAttribute('href'))).toEqual(['/hydration', '/sleep', '/' + third])
+    expect(host.querySelectorAll('svg.care-symbol')).toHaveLength(3)
+    expect(host.querySelectorAll('.care-progress')).toHaveLength(3)
+    expect(host.textContent).not.toMatch(/کالری|پروتئین/)
   })
 
-  it('renders 1 column when only 1 goal is active and spans 3rd card when 3 goals exist', () => {
-    const singleS = {
-      addons: {
-        protein_nutrition: 'active',
-        calorie_counter: 'inactive',
-        water_hydration: 'inactive',
-        sleep_recovery: 'inactive',
-        caffeine_window: 'inactive',
-      },
+  it.each([
+    [['water_hydration', 'fasting_protocol', 'caffeine_window'], ['water', 'fasting', 'caffeine']],
+    [['water_hydration', 'caffeine_window'], ['water', 'caffeine', 'cravings']],
+    [['sleep_recovery'], ['sleep', 'cravings', 'weight']],
+    [[], ['cravings', 'weight', 'training']],
+  ])('fills three slots with active add-ons and daily defaults for %j', (active, expected) => {
+    const ids = ['water_hydration', 'sleep_recovery', 'fasting_protocol', 'caffeine_window']
+    const addons = Object.fromEntries(ids.map(id => [id, active.includes(id) ? 'active' : 'disabled']))
+    const today = '2026-12-10'
+    const S = { addons, bodyweight: [{ d: today, w: 70 }], workouts: [{ d: today }] }
+    act(() => root.render(
+      <MemoryRouter>
+        <NutritionCareHero S={S} user={null} today={today} isFa />
+      </MemoryRouter>
+    ))
+    expect(Array.from(host.querySelectorAll('a'), el => el.dataset.goal)).toEqual(expected)
+    expect(host.querySelectorAll('.care-progress')).toHaveLength(3)
+    expect(host.textContent).not.toMatch(/غیرفعال|کالری|پروتئین/)
+    expect(host.querySelector('a[href^="/addons/"]')).toBeNull()
+    if (!active.length) {
+      expect(host.querySelector('a[href="/history"]').textContent).toContain('ثبت شد')
+      expect(host.querySelector('a[href="/weight-trend"]').textContent).toContain('ثبت شد')
     }
-
-    act(() => {
-      root.render(
-        <MemoryRouter>
-          <NutritionCareHero S={singleS} user={null} today="2026-12-10" isFa={true} />
-        </MemoryRouter>
-      )
-    })
-
-    const singleLinks = host.querySelectorAll('a')
-    expect(singleLinks).toHaveLength(1)
-    expect(singleLinks[0].parentElement.className).toContain('grid-cols-1')
-
-    const threeS = {
-      addons: {
-        protein_nutrition: 'active',
-        calorie_counter: 'active',
-        water_hydration: 'active',
-        sleep_recovery: 'inactive',
-        caffeine_window: 'inactive',
-      },
-    }
-
-    act(() => {
-      root.render(
-        <MemoryRouter>
-          <NutritionCareHero S={threeS} user={null} today="2026-12-10" isFa={true} />
-        </MemoryRouter>
-      )
-    })
-
-    const threeLinks = host.querySelectorAll('a')
-    expect(threeLinks).toHaveLength(3)
-    expect(threeLinks[0].parentElement.className).toContain('grid-cols-2')
-    expect(threeLinks[2].className).toContain('col-span-2')
   })
 })

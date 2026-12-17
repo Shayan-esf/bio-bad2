@@ -5,21 +5,25 @@ import LutealPrepCard from './LutealPrepCard.jsx'
 import PmsIntensityCard from './PmsIntensityCard.jsx'
 import ConceptionPlanCard from './ConceptionPlanCard.jsx'
 import ProtectionStatusCard from './ProtectionStatusCard.jsx'
+import {
+  showsPeriodCard,
+  showsFertileWindowCard,
+  showsOvulationCard
+} from '../../lib/womens/womens-model.js'
 
 /**
  * WomensPhaseSections
- * Renders phase-dependent and mode-dependent health cards:
- * Period bleeding, Fertile window, Ovulation confirmation, Luteal prep, PMS intensity,
- * Conception attempt tracker, and Protection status.
+ * Renders phase-dependent and mode-dependent cards following Delband's exact
+ * visibility rules from `womens_health_screen.dart`.
  */
 export default function WomensPhaseSections({
   mode = 'track',
-  day = 14,
+  day = 2,
   cycleLength = 28,
   periodLength = 5,
-  phase = 'ovulation',
+  phase = 'period',
   modulesConfig = {},
-  currentFlow = 'medium',
+  currentFlow = 'heavy',
   onSelectFlow = () => {},
   conceptionAttempts = [],
   onToggleAttempt = () => {},
@@ -27,13 +31,14 @@ export default function WomensPhaseSections({
   onSelectProtectionMethod = () => {},
   lutealPrepState = {},
   onToggleLutealPrep = () => {},
-  pmsIntensity = 2,
+  pmsIntensity = null,
   onSelectPmsIntensity = () => {}
 }) {
   if (mode === 'pregnant') return null
 
-  const isPeriod = phase === 'period'
-  const isOvulation = phase === 'ovulation'
+  const isPeriod = showsPeriodCard(phase)
+  const isFertileWindow = showsFertileWindowCard(phase)
+  const isOvulationConfirm = showsOvulationCard(phase)
   const isLuteal = phase === 'luteal'
   const isPms = phase === 'pms'
 
@@ -44,7 +49,7 @@ export default function WomensPhaseSections({
         <ConceptionPlanCard
           day={day}
           cycleLength={cycleLength}
-          cyclesTrying={3}
+          cyclesTrying={4}
           attemptDays={conceptionAttempts}
           onToggleAttempt={onToggleAttempt}
         />
@@ -56,13 +61,13 @@ export default function WomensPhaseSections({
           day={day}
           cycleLength={cycleLength}
           selectedMethod={protectionMethod}
-          missedMornings={1}
+          missedMornings={3}
           onSelectMethod={onSelectProtectionMethod}
         />
       )}
 
       {/* 3. Period Flow & Bleeding Tracker */}
-      {isPeriod && modulesConfig.womens_period_flow && (
+      {isPeriod && modulesConfig.womens_period_flow !== false && (
         <CyclePeriodFlowCard
           day={day}
           periodLength={periodLength}
@@ -71,26 +76,17 @@ export default function WomensPhaseSections({
         />
       )}
 
-      {/* 4. Fertile Window & Ovulation Confirmation */}
-      {(isOvulation || mode === 'conceive' || mode === 'prevent') &&
-        modulesConfig.womens_fertility && (
-          <>
-            <CycleFertileWindowCard
-              day={day}
-              cycleLength={cycleLength}
-              mode={mode}
-            />
-            {isOvulation && (
-              <OvulationConfirmationCard
-                day={day}
-                mode={mode}
-              />
-            )}
-          </>
-        )}
+      {/* 4. Fertile Window (Follicular & Ovulation) */}
+      {isFertileWindow && modulesConfig.womens_fertility !== false && (
+        <CycleFertileWindowCard
+          day={day}
+          cycleLength={cycleLength}
+          mode={mode}
+        />
+      )}
 
       {/* 5. Luteal Prep Card */}
-      {isLuteal && modulesConfig.womens_predictions && (
+      {isLuteal && modulesConfig.womens_predictions !== false && (
         <LutealPrepCard
           day={day}
           cycleLength={cycleLength}
@@ -100,11 +96,19 @@ export default function WomensPhaseSections({
       )}
 
       {/* 6. PMS Intensity Card */}
-      {isPms && modulesConfig.womens_predictions && (
+      {isPms && modulesConfig.womens_predictions !== false && (
         <PmsIntensityCard
           day={day}
           intensity={pmsIntensity}
           onSelectIntensity={onSelectPmsIntensity}
+        />
+      )}
+
+      {/* 7. Ovulation Temperature Confirmation (Ovulation, Luteal & PMS) */}
+      {isOvulationConfirm && modulesConfig.womens_fertility !== false && (
+        <OvulationConfirmationCard
+          day={day}
+          mode={mode}
         />
       )}
     </>

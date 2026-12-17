@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import Icon from '@shared/ui/Icon.jsx'
+import CardHeader from '@shared/ui/CardHeader.jsx'
 import { PREGNANCY_TAGS, dueDateFor } from '../../lib/womens/womens-model.js'
 
 /**
@@ -12,6 +13,7 @@ import { PREGNANCY_TAGS, dueDateFor } from '../../lib/womens/womens-model.js'
  */
 export default function PregnancyDetailsCard({
   week = 22,
+  day = 4,
   dueDate = '۲۲ مرداد ۱۴۰۵',
   selectedTags = [],
   onToggleTag = () => {},
@@ -20,7 +22,7 @@ export default function PregnancyDetailsCard({
   const isFa = baseLang(getLang()) === 'fa'
   const [isEditing, setIsEditing] = useState(false)
   const [editWeek, setEditWeek] = useState(week)
-  const [editDay, setEditDay] = useState(4)
+  const [editDay, setEditDay] = useState(day)
 
   const trimester = week <= 13 ? 1 : week <= 27 ? 2 : 3
   const trimesterLabel =
@@ -40,9 +42,13 @@ export default function PregnancyDetailsCard({
   return (
     <div className="rounded-[24px] bg-white dark:bg-slate-900 border border-slate-200/60 dark:border-white/10 shadow-[0_2px_12px_rgba(0,0,0,0.03)] p-4 text-start mb-4">
       {/* 1. Header */}
-      <h4 className="text-[13px] font-extrabold text-[#0A090A] dark:text-white m-0 mb-3">
-        {isFa ? 'جزئیات بارداری' : 'Pregnancy Details'}
-      </h4>
+      <CardHeader
+        title={isFa ? 'جزئیات بارداری' : 'Pregnancy Details'}
+        icon="calendar"
+        tone="pink"
+        showOpen={false}
+        className="mb-3!"
+      />
 
       {/* 2. Trimester & Due Date Detail Tiles */}
       <div className="grid grid-cols-2 gap-2.5 mb-3.5">
@@ -60,6 +66,7 @@ export default function PregnancyDetailsCard({
         <div
           onClick={() => {
             setEditWeek(week)
+            setEditDay(day)
             setIsEditing(true)
           }}
           className="p-3 rounded-[16px] bg-[var(--surface-2,#F7F7F7)] dark:bg-slate-800 cursor-pointer hover:bg-slate-100 dark:hover:bg-slate-700/60 transition-colors"
@@ -126,8 +133,14 @@ export default function PregnancyDetailsCard({
 
       {/* 5. Edit Due Date Bottom Sheet Modal */}
       {isEditing && (
-        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/50 backdrop-blur-xs">
-          <div className="w-full max-w-sm bg-white dark:bg-slate-900 rounded-t-[28px] sm:rounded-[28px] p-5 pb-6 text-start shadow-2xl space-y-4">
+        <div
+          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/50 backdrop-blur-xs"
+          onClick={() => setIsEditing(false)}
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-sm bg-white dark:bg-slate-900 rounded-t-[28px] sm:rounded-[28px] p-5 pb-6 text-start shadow-2xl space-y-4"
+          >
             {/* Grab Handle */}
             <div className="flex justify-center">
               <div className="w-11 h-1 rounded-full bg-[#E4E4E8] dark:bg-slate-700" />

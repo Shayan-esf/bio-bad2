@@ -1,13 +1,13 @@
 import { useState, useMemo } from 'react'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
-import Icon from '@shared/ui/Icon.jsx'
+import IllustratedIcon from '@shared/ui/IllustratedIcon.jsx'
+import { HeartCardHeader, HeartCardTabs } from '../heart-details/index.js'
 import { BiometricTimelineChart } from '@shared/ui/charts/index.js'
 import { TEMPERATURE_DAY_EVENTS } from '../../lib/temperature/temperature-helper.js'
 import {
   buildWindowTicks,
   formatClockHour,
-  formatClockNow,
   rebaseWindowEvents,
   windowPct
 } from '../../lib/sample-clock-window.js'
@@ -71,58 +71,35 @@ export default function TemperatureTrendChartCard({
   }, [clockWindow])
 
   return (
-    <div className="w-full bg-white dark:bg-slate-900 rounded-3xl p-5 border border-slate-200/70 dark:border-white/10 shadow-xs relative text-start">
-      {/* 1. Header with Title on Start (Right in RTL) and Tabs on End (Left in RTL) */}
-      <div className="flex items-center justify-between gap-3 mb-4">
-        {/* Title & Note (First Child = Start/Right in RTL) */}
-        <div className="text-start">
-          <h4 className="text-sm font-bold text-slate-900 dark:text-white m-0">
-            {isFa ? 'تغییرات دما' : 'Temperature Changes'}
-          </h4>
-          <span className="text-[10px] text-slate-400 dark:text-slate-500 font-medium">
-            {isFa ? `آخرین محاسبه در ${formatClockNow()}` : `Last calculated at ${formatClockNow(new Date(), { persian: false })}`}
-          </span>
-        </div>
-
-        {/* Period Tabs Pill (Second Child = End/Left in RTL) */}
-        <div className="inline-flex p-1 rounded-2xl bg-slate-100 dark:bg-slate-800/80 border border-slate-200/40 dark:border-white/5">
-          <button
-            type="button"
-            onClick={() => {
-              setActiveTab('daily')
+    <section className="w-full bg-white dark:bg-slate-900 rounded-3xl p-4 sm:p-5 border border-slate-200/80 dark:border-white/10 shadow-xs relative text-start">
+      {/* 1. Standardized Header with Squircle Icon & Accessible Tabs */}
+      <HeartCardHeader
+        icon="thermometer"
+        tone="amber"
+        title={isFa ? 'تغییرات دما' : 'Temperature Changes'}
+        controls={
+          <HeartCardTabs
+            fullWidth
+            tone="amber"
+            ariaLabel={isFa ? 'حالت پایش دمای پوست' : 'Skin temperature period'}
+            value={activeTab}
+            onChange={(nextTab) => {
+              setActiveTab(nextTab)
               setSelectedEventId(null)
               setSelectedPoint(null)
             }}
-            className={`px-3 py-1 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-              activeTab === 'daily'
-                ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-xs'
-                : 'text-slate-500 hover:text-slate-900 dark:hover:text-white'
-            }`}
-          >
-            {isFa ? 'روزانه' : 'Daily'}
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              setActiveTab('nightly')
-              setSelectedEventId('sleep')
-              setSelectedPoint(null)
-            }}
-            className={`px-3 py-1 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-              activeTab === 'nightly'
-                ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-xs'
-                : 'text-slate-500 hover:text-slate-900 dark:hover:text-white'
-            }`}
-          >
-            {isFa ? 'شبانه' : 'Nightly'}
-          </button>
-        </div>
-      </div>
+            options={[
+              { id: 'daily', label: isFa ? 'روزانه' : 'Daily', icon: 'sun' },
+              { id: 'nightly', label: isFa ? 'شبانه' : 'Nightly', icon: 'moon' },
+            ]}
+          />
+        }
+      />
 
       {/* 2. Value and Time Range on Start (Right in RTL) */}
       <div className="mb-3 text-start">
-        <div className="flex items-baseline gap-2">
-          <span className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white tracking-tight">
+        <div className="flex items-baseline gap-1.5">
+          <span className="text-[30px] sm:text-[32px] font-black text-[var(--label)] leading-none tracking-tight tabular-nums" dir="ltr">
             {displayValue}
           </span>
           <span className="text-xs font-bold text-slate-400">°C</span>
@@ -300,36 +277,35 @@ export default function TemperatureTrendChartCard({
         </>
       )}
 
-      {/* 5. Event Cards Matching Figma (2+1 Layout) */}
-      {!hasData ? (
-        <div className="mt-3.5 p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60 text-center text-[11px] text-slate-400 dark:text-slate-500">
-          {isFa ? 'رویدادی برای این روز شناسایی نشده است' : 'No temperature events detected for this day'}
-        </div>
-      ) : (
-        <div className="grid grid-cols-2 gap-2.5 mt-3.5">
+      {/* 5. Updated 3-Column Event Cards (Daily tab only) */}
+      {activeTab === 'daily' && (
+        !hasData ? (
+          <div className="mt-3.5 p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60 text-center text-[11px] text-slate-400 dark:text-slate-500">
+            {isFa ? 'رویدادی برای این روز شناسایی نشده است' : 'No temperature events detected for this day'}
+          </div>
+        ) : (
+          <div className="grid grid-cols-3 gap-2.5 mt-3.5">
           {/* Card 1: Sleep */}
           <button
             type="button"
             onClick={() => setSelectedEventId(selectedEventId === 'sleep' ? null : 'sleep')}
-            className={`p-3 rounded-2xl border text-start flex items-center justify-between gap-3 transition-all cursor-pointer ${
+            data-tone="purple"
+            className={`card-header-core mb-0! relative overflow-hidden p-3 rounded-2xl border text-start flex flex-col items-stretch gap-2.5 transition-all cursor-pointer active:scale-[0.98] ${
               selectedEventId === 'sleep'
-                ? 'border-purple-500 bg-purple-50/50 dark:bg-purple-950/20 shadow-xs'
-                : 'border-slate-200/70 dark:border-white/10 bg-white dark:bg-slate-800/60 hover:border-purple-300'
+                ? 'border-purple-400/80 bg-gradient-to-br from-purple-500/12 via-purple-50/80 to-white dark:from-purple-500/20 dark:via-purple-950/30 dark:to-slate-900 shadow-sm'
+                : 'border-slate-200/75 dark:border-white/10 bg-gradient-to-br from-purple-500/[0.06] via-slate-50/70 to-white dark:from-purple-500/10 dark:via-slate-800/50 dark:to-slate-900 hover:border-purple-300/80'
             }`}
           >
-            {/* Text on Right in RTL */}
-            <div className="min-w-0 flex-1 text-start">
-              <div className="text-xs font-bold text-slate-800 dark:text-slate-100">
+            <div className="flex items-center gap-2 min-w-0">
+              <span className="card-header-squircle card-header-squircle--sm" aria-hidden="true">
+                <IllustratedIcon name="moon" className="card-header-glyph" />
+              </span>
+              <span className="text-[12px] font-extrabold text-slate-800 dark:text-slate-100">
                 {isFa ? 'خواب' : 'Sleep'}
-              </div>
-              <div className="text-[11px] font-medium text-slate-400 dark:text-slate-500 truncate mt-0.5">
-                {isFa ? '۷.۲ ساعت' : '7.2 hours'}
-              </div>
+              </span>
             </div>
-
-            {/* Icon on Left in RTL */}
-            <div className="w-9 h-9 rounded-full bg-purple-100 dark:bg-purple-900/40 text-purple-600 dark:text-purple-300 flex items-center justify-center shrink-0">
-              <Icon name="moon" size={16} />
+            <div className="text-[12px] font-bold text-purple-700 dark:text-purple-300">
+              {isFa ? '۷.۲ ساعت' : '7.2 hours'}
             </div>
           </button>
 
@@ -337,25 +313,23 @@ export default function TemperatureTrendChartCard({
           <button
             type="button"
             onClick={() => setSelectedEventId(selectedEventId === 'exercise' ? null : 'exercise')}
-            className={`p-3 rounded-2xl border text-start flex items-center justify-between gap-3 transition-all cursor-pointer ${
+            data-tone="mint"
+            className={`card-header-core mb-0! relative overflow-hidden p-3 rounded-2xl border text-start flex flex-col items-stretch gap-2.5 transition-all cursor-pointer active:scale-[0.98] ${
               selectedEventId === 'exercise'
-                ? 'border-emerald-500 bg-emerald-50/50 dark:bg-emerald-950/20 shadow-xs'
-                : 'border-slate-200/70 dark:border-white/10 bg-white dark:bg-slate-800/60 hover:border-emerald-300'
+                ? 'border-emerald-400/80 bg-gradient-to-br from-emerald-500/12 via-emerald-50/80 to-white dark:from-emerald-500/20 dark:via-emerald-950/30 dark:to-slate-900 shadow-sm'
+                : 'border-slate-200/75 dark:border-white/10 bg-gradient-to-br from-emerald-500/[0.06] via-slate-50/70 to-white dark:from-emerald-500/10 dark:via-slate-800/50 dark:to-slate-900 hover:border-emerald-300/80'
             }`}
           >
-            {/* Text on Right in RTL */}
-            <div className="min-w-0 flex-1 text-start">
-              <div className="text-xs font-bold text-slate-800 dark:text-slate-100">
+            <div className="flex items-center gap-2 min-w-0">
+              <span className="card-header-squircle card-header-squircle--sm" aria-hidden="true">
+                <IllustratedIcon name="dumbbell" className="card-header-glyph" />
+              </span>
+              <span className="text-[12px] font-extrabold text-slate-800 dark:text-slate-100">
                 {isFa ? 'ورزش' : 'Workout'}
-              </div>
-              <div className="text-[11px] font-medium text-slate-400 dark:text-slate-500 truncate mt-0.5">
-                {isFa ? '۳ ساعت فعال' : '3h active'}
-              </div>
+              </span>
             </div>
-
-            {/* Icon on Left in RTL */}
-            <div className="w-9 h-9 rounded-full bg-emerald-100 dark:bg-emerald-900/40 text-emerald-600 dark:text-emerald-300 flex items-center justify-center shrink-0">
-              <Icon name="dumbbell" size={16} />
+            <div className="text-[12px] font-bold text-emerald-700 dark:text-emerald-300">
+              {isFa ? '۳ ساعت فعال' : '3h active'}
             </div>
           </button>
 
@@ -363,48 +337,28 @@ export default function TemperatureTrendChartCard({
           <button
             type="button"
             onClick={() => setSelectedEventId(selectedEventId === 'stress' ? null : 'stress')}
-            className={`p-3 rounded-2xl border text-start flex items-center justify-between gap-3 transition-all cursor-pointer col-span-2 sm:col-span-1 ${
+            data-tone="blue"
+            className={`card-header-core mb-0! relative overflow-hidden p-3 rounded-2xl border text-start flex flex-col items-stretch gap-2.5 transition-all cursor-pointer active:scale-[0.98] ${
               selectedEventId === 'stress'
-                ? 'border-blue-500 bg-blue-50/50 dark:bg-blue-950/20 shadow-xs'
-                : 'border-slate-200/70 dark:border-white/10 bg-white dark:bg-slate-800/60 hover:border-blue-300'
+                ? 'border-sky-400/80 bg-gradient-to-br from-sky-500/12 via-sky-50/80 to-white dark:from-sky-500/20 dark:via-sky-950/30 dark:to-slate-900 shadow-sm'
+                : 'border-slate-200/75 dark:border-white/10 bg-gradient-to-br from-sky-500/[0.06] via-slate-50/70 to-white dark:from-sky-500/10 dark:via-slate-800/50 dark:to-slate-900 hover:border-sky-300/80'
             }`}
           >
-            {/* Text on Right in RTL */}
-            <div className="min-w-0 flex-1 text-start">
-              <div className="text-xs font-bold text-slate-800 dark:text-slate-100">
+            <div className="flex items-center gap-2 min-w-0">
+              <span className="card-header-squircle card-header-squircle--sm" aria-hidden="true">
+                <IllustratedIcon name="bolt" className="card-header-glyph" />
+              </span>
+              <span className="text-[12px] font-extrabold text-slate-800 dark:text-slate-100">
                 {isFa ? 'استرس' : 'Stress'}
-              </div>
-              <div className="text-[11px] font-medium text-slate-400 dark:text-slate-500 truncate mt-0.5">
-                {isFa ? 'میانگین ۴۰' : 'Avg 40'}
-              </div>
+              </span>
             </div>
-
-            {/* Icon on Left in RTL */}
-            <div className="w-9 h-9 rounded-full bg-blue-100 dark:bg-blue-900/40 text-blue-600 dark:text-blue-300 flex items-center justify-center shrink-0">
-              <Icon name="bolt" size={16} />
+            <div className="text-[12px] font-bold text-sky-700 dark:text-sky-300">
+              {isFa ? 'میانگین ۴۰' : 'Avg 40'}
             </div>
           </button>
         </div>
+        )
       )}
-
-      {/* 6. AI Context Insight Matching Figma */}
-      <div className="mt-3.5 p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200/60 dark:border-white/5 flex items-start gap-2.5 text-start">
-        <div className="w-7 h-7 rounded-full bg-white dark:bg-slate-700 shadow-2xs flex items-center justify-center text-slate-700 dark:text-slate-200 shrink-0">
-          <Icon name="chat" size={14} />
-        </div>
-        <p className="flex-1 text-xs text-slate-600 dark:text-slate-300 leading-relaxed m-0">
-          {!hasData || chartData.length === 0
-            ? (isFa
-                ? 'برای تحلیل هوشمند روند دما، نیاز به ثبت داده‌های شبانه از ساعت هوشمند است.'
-                : 'Connect smartwatch to stream temperature insights.')
-            : (isFa
-                ? 'دمای پوستت دیشب کمی بالاتر از محدوده همیشگی‌ات بوده. این تغییر کوچک بوده و همراه با خواب کوتاه‌تر ثبت شده.'
-                : 'Overnight skin temperature was slightly above normal baseline, correlating with shorter sleep duration.')}
-        </p>
-        <div className="text-amber-500 shrink-0 mt-0.5">
-          <Icon name="sparkles" size={15} />
-        </div>
-      </div>
-    </div>
+    </section>
   )
 }

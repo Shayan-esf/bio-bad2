@@ -226,13 +226,14 @@ export default function FastingView() {
   }
 
   return (
-    <div className="narrow fasting-view pb-24" style={{ direction: isFa ? 'rtl' : 'ltr' }}>
+    <div className="narrow fasting-view pb-24 relative isolate min-h-screen" style={{ direction: isFa ? 'rtl' : 'ltr' }}>
       <PageHeader
         title={isFa ? 'فستینگ متناوب' : 'Intermittent Fasting'}
         subtitle={isFa ? 'زمان‌بندی و روند ناشتایی' : 'Schedule, protocol and fasting history'}
         icon="timer"
         iconColor="blue"
         iconSize="lg"
+        heroImage="hero-fasting.webp"
         backTo="/home"
         onInfo={() => setShowInfoDialog(true)}
         infoTitle={isFa ? 'راهنمای علمی فستینگ متناوب' : 'Intermittent fasting science guide'}

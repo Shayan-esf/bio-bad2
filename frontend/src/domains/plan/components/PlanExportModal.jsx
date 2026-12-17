@@ -14,6 +14,7 @@ import { renderSignature, renderFooter } from './plan-export/signature.jsx'
 
 import { renderWorkouts } from './plan-export/workouts.jsx'
 
+import { estimateRoutineBurn } from '@domains/workout/lib/mets-burn.js'
 import { toPersianDigits, formatPersianDateLong } from '@shared/lib/i18n/persian-date.js'
 
 
@@ -112,6 +113,52 @@ export default function PlanExportModal({
     if (selectedTrainee?.planDays && selectedTrainee.planDays.length > 0) return selectedTrainee.planDays
     return []
   }, [routines, selectedTrainee])
+
+  // Weekly METs Energy Expenditure & Diet-Load Alignment for Coach PDF Report
+  const weeklyEnergySummary = useMemo(() => {
+    if (!effectiveRoutines.length) return null
+    const profile = {
+      weightKg: targetPerson?.weightKg ?? targetPerson?.weight ?? null,
+      heightCm: targetPerson?.heightCm ?? targetPerson?.height ?? null,
+      age: targetPerson?.age ?? null,
+      sex: targetPerson?.gender ?? targetPerson?.sex ?? null,
+    }
+    let weeklyGrossKcal = 0
+    let weeklyNetActiveKcal = 0
+    let totalMinutes = 0
+    let weightedMet = 0
+    const perRoutine = {}
+
+    effectiveRoutines.forEach((routine, idx) => {
+      const ex = routine?.exercises || routine?.ex || []
+      if (!ex.length) return
+      const burn = estimateRoutineBurn({ ...routine, ex }, { calories: { profile } })
+      if (!burn) return
+      weeklyGrossKcal += burn.grossKcal
+      weeklyNetActiveKcal += burn.netActiveKcal
+      totalMinutes += burn.estimatedMinutes || burn.durationMin
+      weightedMet += burn.effectiveAvgMet * (burn.estimatedMinutes || burn.durationMin)
+      perRoutine[idx] = {
+        grossKcal: burn.grossKcal,
+        netActiveKcal: burn.netActiveKcal,
+        avgMet: burn.effectiveAvgMet,
+        minutes: burn.estimatedMinutes || Math.round(burn.durationMin),
+      }
+    })
+
+    if (weeklyGrossKcal <= 0) return null
+    const avgMet = totalMinutes > 0 ? Number((weightedMet / totalMinutes).toFixed(2)) : 0
+    const dietTargetKcal = Number(nutrition?.targetCalories || dietPlan?.targetKcal || 0) || null
+    return {
+      weeklyGrossKcal: Math.round(weeklyGrossKcal),
+      weeklyNetActiveKcal: Math.round(weeklyNetActiveKcal),
+      dailyActiveAvg: Math.round(weeklyNetActiveKcal / 7),
+      totalMinutes: Math.round(totalMinutes),
+      avgMet,
+      dietTargetKcal,
+      perRoutine,
+    }
+  }, [effectiveRoutines, targetPerson, nutrition, dietPlan])
 
   // Muscle Volume Calculation from all exercises
   const muscleVolumeSummary = useMemo(() => {
@@ -311,7 +358,7 @@ export default function PlanExportModal({
 
 
   const uiScope = { copied, customLogoUrl, customStampUrl, density, docCoachName, docGymName, fileInputRef, handleCopyText, handleLogoUpload, handleNativeShare, handlePrint, handleRemoveLogo, handleStampUpload, includeBiometrics, includeBranding, includeDiet, includeExerciseGifs, includeHydration, includeQrCode, includeRpeGuide, includeSignature, includeSupplements, includeVolumeStats, includeWorkouts, normalizedWeeklyDays, onClose, selectedDietDayKey, selectedThemeId, setCustomStampUrl, setDensity, setDocCoachName, setDocGymName, setIncludeBiometrics, setIncludeBranding, setIncludeDiet, setIncludeExerciseGifs, setIncludeHydration, setIncludeQrCode, setIncludeRpeGuide, setIncludeSignature, setIncludeSupplements, setIncludeVolumeStats, setIncludeWorkouts, setSelectedDietDayKey, setSelectedThemeId, setShowConfigPanel, showConfigPanel, stampInputRef }
-  const docScope = { coachPhone, coachTitle, customLogoUrl, customStampUrl, cycleDuration, densityStyles, docCoachName, docCode, docGymName, docSubtitle, effectiveRoutines, effectiveSupplements, includeExerciseGifs, includeHydration, includeQrCode, includeRpeGuide, includeVolumeStats, muscleVolumeSummary, normalizedWeeklyDays, nutrition, selectedDietDayKey, targetPerson, theme, todayJalali }
+  const docScope = { coachPhone, coachTitle, customLogoUrl, customStampUrl, cycleDuration, densityStyles, docCoachName, docCode, docGymName, docSubtitle, effectiveRoutines, effectiveSupplements, includeExerciseGifs, includeHydration, includeQrCode, includeRpeGuide, includeVolumeStats, muscleVolumeSummary, normalizedWeeklyDays, nutrition, selectedDietDayKey, targetPerson, theme, todayJalali, weeklyEnergySummary }
   const sections = [
     { id: 'workouts', title: 'برنامه تمرین', visible: includeWorkouts && effectiveRoutines.length > 0, render: renderWorkouts },
     { id: 'nutrition', title: 'برنامه تغذیه', visible: includeDiet && (normalizedWeeklyDays.length > 0 || nutrition), render: renderNutrition },

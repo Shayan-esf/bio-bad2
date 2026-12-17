@@ -477,7 +477,7 @@ export default function DietPlanView() {
   }
 
   return (
-    <div className="narrow pb-24" dir="rtl">
+    <div className="narrow pb-24 relative isolate min-h-screen" dir="rtl">
       {/* 1. Header (Hidden during fullscreen editing) */}
       {editingDayIdx === null && (
         <PageHeader
@@ -488,6 +488,7 @@ export default function DietPlanView() {
           icon="clipboard"
           iconColor="emerald"
           iconSize="lg"
+          heroImage="hero-diet-plan.webp"
           onInfo={() => setShowInfoModal(true)}
           infoTitle={isFa ? 'راهنمای علمی رژیم هفتگی و سقف کالری' : 'Diet regimen guide'}
           onShare={plan ? () => setShowUgcShareModal(true) : undefined}

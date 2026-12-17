@@ -1,4 +1,5 @@
 import { setsDone, workoutVolume, workoutDuration, workoutDay } from './history/history.js'
+import { estimateWorkoutBurnLocal } from './mets-burn.js'
 import { loadOfWorkouts, MUSCLE_NAME } from '../../exercises/lib/muscles.js'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { fmtDate, fmtDur, fmtNum, fmtVol } from '@shared/lib/i18n/format.js'
@@ -27,6 +28,11 @@ export function buildWorkoutReportShareCard(w, { st = {}, isFa = true, nameOf = 
   const durMs = w.end && w.start && w.end > w.start ? w.end - w.start : workoutDuration(w) || 0
   const durText = durMs > 0 ? fmtDur(durMs) : isFa ? 'تمرین تکمیل‌شده' : 'Completed'
   const prsCount = (w.prs || []).length
+  const burn = estimateWorkoutBurnLocal(w, st)
+  const burnKcal = burn?.grossKcal || 0
+  const burnCaptionPart = burnKcal > 0
+    ? (isFa ? ` · ${num(fmtNum(burnKcal))} کیلوکالری` : ` · ${fmtNum(burnKcal)} kcal`)
+    : ''
 
   // Top muscles targeted in this session
   const loadMap = loadOfWorkouts([w])
@@ -92,14 +98,18 @@ export function buildWorkoutReportShareCard(w, { st = {}, isFa = true, nameOf = 
         label: isFa ? 'حجم کل جابه‌جا شده' : 'Total Volume',
         value: num(fmtNum(volume)),
         unit,
-        caption: isFa ? `${num(totalSets)} ست کاری · ${durText}` : `${totalSets} work sets · ${durText}`,
+        caption: isFa
+          ? `${num(totalSets)} ست کاری · ${durText}${burnCaptionPart}`
+          : `${totalSets} work sets · ${durText}${burnCaptionPart}`,
         trend: prsCount > 0 ? 'up' : 'flat',
       }
     : {
         label: isFa ? 'مدت زمان جلسه' : 'Workout Duration',
         value: durText,
         unit: '',
-        caption: isFa ? `${num(totalSets)} ست تمرینی تکمیل شد` : `${totalSets} completed sets`,
+        caption: isFa
+          ? `${num(totalSets)} ست تمرینی تکمیل شد${burnCaptionPart}`
+          : `${totalSets} completed sets${burnCaptionPart}`,
         trend: 'flat',
       }
 
@@ -116,26 +126,37 @@ export function buildWorkoutReportShareCard(w, { st = {}, isFa = true, nameOf = 
     subtitle: dateFormatted,
     hero,
     metrics: [
-      { label: isFa ? 'مدت تمرین' : 'Duration', value: durText, tone: 'accent' },
+      burnKcal > 0
+        ? {
+            label: isFa ? 'کالری سوزانده‌شده' : 'Calories Burned',
+            value: isFa ? `${num(fmtNum(burnKcal))} کالری` : `${fmtNum(burnKcal)} kcal`,
+            sub: isFa
+              ? `${num(burn.effectiveAvgMet)} MET · ${durText}`
+              : `${burn.effectiveAvgMet} MET · ${durText}`,
+            tone: 'warn',
+          }
+        : { label: isFa ? 'مدت تمرین' : 'Duration', value: durText, tone: 'accent' },
       {
         label: isFa ? 'ست‌های کاری' : 'Work Sets',
         value: num(totalSets),
         sub: isFa ? 'ست انجام‌شده' : 'completed sets',
         tone: 'success',
       },
-      {
-        label: isFa ? 'رکوردهای جدید' : 'Personal Bests',
-        value: num(prsCount),
-        sub:
-          prsCount > 0
-            ? isFa
-              ? 'رکورد ثبت شد 🏆'
-              : 'PRs hit 🏆'
-            : isFa
-              ? 'تداوم تمرین'
-              : 'Consistency',
-        tone: prsCount > 0 ? 'warn' : 'accent2',
-      },
+      prsCount > 0
+        ? {
+            label: isFa ? 'رکوردهای جدید' : 'Personal Bests',
+            value: num(prsCount),
+            sub: isFa ? 'رکورد ثبت شد 🏆' : 'PRs hit 🏆',
+            tone: 'accent',
+          }
+        : {
+            label: isFa ? 'مدت تمرین' : 'Duration',
+            value: durText,
+            sub: burn?.activeWorkMin > 0
+              ? (isFa ? `${num(Math.round(burn.activeWorkMin))} دقیقه فعال` : `${Math.round(burn.activeWorkMin)}m active`)
+              : (isFa ? 'تداوم تمرین' : 'Consistency'),
+            tone: 'accent2',
+          },
       {
         label: isFa ? 'عضلات هدف' : 'Target Muscles',
         value: topMuscles[0] || (isFa ? 'تمام بدن' : 'Full Body'),

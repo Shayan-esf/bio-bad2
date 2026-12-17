@@ -99,7 +99,7 @@ export default function NutritionQuickAdd({ isFa, presets, onAdd }) {
     <section className="card blue mb-4 rounded-2xl p-4" data-tone="blue" aria-label={isFa ? 'افزودن سریع' : 'Quick add'}>
       <CardHeader
         title={isFa ? 'افزودن سریع' : 'Quick add'}
-        icon="plus"
+        icon="foodQuickAdd"
         tone="blue"
         showOpen={false}
       />

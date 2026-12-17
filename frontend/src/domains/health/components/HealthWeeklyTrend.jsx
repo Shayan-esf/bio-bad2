@@ -1,4 +1,5 @@
 import { SATURDAY, SUNDAY } from '@shared/lib/i18n/format.js'
+import CardHeader from '@shared/ui/CardHeader.jsx'
 import { healthWeekDates } from '../lib/health-week.js'
 
 const weekDay = (iso, locale) => new Intl.DateTimeFormat(locale, { weekday: 'short' }).format(new Date(`${iso}T12:00:00`))
@@ -17,20 +18,25 @@ export default function HealthWeeklyTrend({ history = [], selectedDate, isFa, ti
   const max = Math.max(...valid.map(day => Number(day[valueKey])), 1)
 
   return (
-    <section className="card space-y-3 p-4" aria-label={title}>
-      <div className="flex items-start justify-between gap-3">
-        <div>
-          <h3 className="m-0 font-semibold">{title}</h3>
-          <p className="m-0 mt-1 text-xs text-[var(--label-2)]">
-            {isFa ? 'میانگین روزهای دارای داده' : 'Average of days with data'}: {format.format(average)} {unit}
-          </p>
-        </div>
-        {selectedValue != null && (
-          <div className="text-end">
-            <div className="text-lg font-bold" dir="ltr">{format.format(selectedValue)} {unit}</div>
-            <div className="text-[11px] text-[var(--label-2)]">{isFa ? 'روز انتخاب‌شده' : 'Selected day'}</div>
-          </div>
-        )}
+    <section className="p-4 sm:p-5 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-white/10 shadow-xs space-y-3.5 text-start" aria-label={title}>
+      <CardHeader
+        title={title}
+        icon="chart"
+        tone="rose"
+        showOpen={false}
+        showSubtitle={false}
+        className="mb-0!"
+        actions={
+          selectedValue != null ? (
+            <div className="text-end shrink-0">
+              <div className="text-base font-black text-[var(--label)] leading-tight" dir="ltr">{format.format(selectedValue)} {unit}</div>
+              <div className="text-[10.5px] font-medium text-slate-400 dark:text-slate-500">{isFa ? 'روز انتخاب‌شده' : 'Selected day'}</div>
+            </div>
+          ) : null
+        }
+      />
+      <div className="text-[11.5px] font-medium text-slate-500 dark:text-slate-400">
+        {isFa ? 'میانگین روزهای دارای داده' : 'Average of days with data'}: <strong className="text-[var(--label)]" dir="ltr">{format.format(average)} {unit}</strong>
       </div>
       <div dir={isFa ? "rtl" : "ltr"} className="grid grid-cols-7 items-end gap-2" role="img" aria-label={isFa ? 'مقایسهٔ هفت‌روزه با سابقهٔ خود کاربر' : 'Seven-day comparison against personal history'}>
         {days.map(day => {

@@ -100,15 +100,18 @@ describe('Heart Details Modular Components', () => {
     expect(host.querySelector('svg')).not.toBeNull()
   })
 
-  it('renders HrvTrendCard with daily and nightly modes', () => {
+  it('renders HrvTrendCard with range tabs and RMSSD metric (without nightly/daily tabs)', () => {
     act(() => {
       root.render(<HrvTrendCard baselineMs={58} />)
     })
 
     const text = host.textContent
     expect(text).toContain('تغییرپذیری ضربان قلب (HRV)')
-    expect(text).toContain('شبانه')
-    expect(text).toContain('روزانه')
+    expect(text).toContain('هفته')
+    expect(text).toContain('ماه')
+    expect(text).toContain('۶ ماه')
+    expect(text).not.toContain('شبانه')
+    expect(text).not.toContain('روزانه')
     expect(text).toContain('RMSSD')
     expect(host.querySelector('svg')).not.toBeNull()
   })

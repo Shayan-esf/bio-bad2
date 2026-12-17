@@ -155,3 +155,60 @@
   height: 4px;
   accent-color: var(--workout-hero-accent);
 }
+
+.week-complete {
+  --complete-ink: #104b3d;
+  --complete-muted: #45685f;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  position: relative;
+  overflow: hidden;
+  margin-bottom: 16px;
+  padding: 16px;
+  border: 1px solid #bee8d5;
+  border-radius: 20px;
+  background: linear-gradient(135deg, #f4fcf8, #dff5e9);
+  text-align: start;
+}
+.week-complete-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.week-complete-art {
+  display: grid;
+  place-items: center;
+  width: 76px;
+  height: 76px;
+  flex: none;
+  border-radius: 22px;
+  background: radial-gradient(circle at 40% 25%, #fffdf0, #c3ecd8);
+  box-shadow: inset 0 1px 1px #fff, 0 6px 16px #186d4b1c;
+}
+.week-complete-art img { width: 72px; height: 72px; object-fit: contain; }
+.week-complete-copy { min-width: 0; flex: 1; position: relative; }
+.week-complete-label {
+  display: inline-block;
+  margin-bottom: 5px;
+  color: #13845f;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .02em;
+}
+.week-complete h4 { margin: 0; color: var(--complete-ink); font-size: 14px; font-weight: 900; line-height: 1.65; }
+.week-complete p,
+.week-complete-desc { margin: 0; color: var(--complete-muted); font-size: 12px; font-weight: 600; line-height: 1.85; }
+:root[data-theme="dark"] .week-complete {
+  --complete-ink: #e1fff0;
+  --complete-muted: #bee2d1;
+  border-color: #286951;
+  background: linear-gradient(135deg, #173c34, #102b26);
+}
+:root[data-theme="dark"] .week-complete-label { color: #83e3b4; }
+:root[data-theme="dark"] .week-complete-art { background: radial-gradient(circle at 40% 25%, #477c5c, #1a4d40); box-shadow: inset 0 1px 1px #ffffff33; }
+@media (max-width: 360px) {
+  .week-complete { gap: 10px; padding: 12px; }
+  .week-complete-art { width: 60px; height: 60px; border-radius: 18px; }
+  .week-complete-art img { width: 58px; height: 58px; }
+}

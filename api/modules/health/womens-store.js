@@ -25,6 +25,9 @@ export const DEFAULT_WOMENS_MODULES = {
   womens_ovulation: true,
   cycle_adaptation: true,
   womens_training_load: true,
+  cycle_protocol: true,
+  cycle_readiness: true,
+  cycle_advice: true,
   womens_protocol: true,
   womens_readiness: true,
   womens_predictions: true,
@@ -37,6 +40,8 @@ export const DEFAULT_WOMENS_MODULES = {
   womens_sharing: true,
   womens_regularity: true,
   pregnancy_tracker: true,
+  pregnancy_brief: true,
+  pregnancy_temp: true,
   pregnancy_details: true,
   pregnancy_temperature: true
 };
@@ -93,6 +98,7 @@ export const DEFAULT_WOMENS_DOC = uid => ({
       },
       bleeding: 'heavy',
       symptoms: ['درد شکم', 'خستگی'],
+      note: 'شروع دوره با گرفتگی عضلات',
       notes: 'شروع دوره با گرفتگی عضلات',
       symptomCount: 4
     }
@@ -103,7 +109,8 @@ export const DEFAULT_WOMENS_DOC = uid => ({
       name: 'سارا',
       relation: 'همراه ورزشی',
       avatar: 'flower',
-      scopes: ['phase', 'forecast', 'symptoms'],
+      scopes: ['phase', 'prediction', 'symptoms'],
+      pending: false,
       status: 'active'
     },
     {
@@ -111,7 +118,8 @@ export const DEFAULT_WOMENS_DOC = uid => ({
       name: 'امیر',
       relation: 'همسر',
       avatar: 'heart',
-      scopes: ['phase', 'forecast'],
+      scopes: ['phase', 'prediction'],
+      pending: false,
       status: 'active'
     }
   ],
@@ -183,10 +191,31 @@ export function saveWomensStore(uid, doc) {
 
 export function patchWomensState(uid, patch) {
   const current = loadWomensStore(uid);
+  const nextCycle = patch.cycle ? { ...current.cycle, ...patch.cycle } : current.cycle;
+  if (patch.cycle) {
+    if (nextCycle.cycleLength != null) {
+      nextCycle.cycleLength = Math.max(21, Math.min(45, Math.round(Number(nextCycle.cycleLength) || 28)));
+    }
+    if (nextCycle.periodLength != null) {
+      nextCycle.periodLength = Math.max(2, Math.min(10, Math.round(Number(nextCycle.periodLength) || 5)));
+    }
+    if (nextCycle.day != null) {
+      nextCycle.day = Math.max(1, Math.min(nextCycle.cycleLength || 28, Math.round(Number(nextCycle.day) || 1)));
+    }
+  }
+  const nextPregnancy = patch.pregnancy ? { ...current.pregnancy, ...patch.pregnancy } : current.pregnancy;
+  if (patch.pregnancy) {
+    if (nextPregnancy.week != null) {
+      nextPregnancy.week = Math.max(1, Math.min(42, Math.round(Number(nextPregnancy.week) || 22)));
+    }
+    if (nextPregnancy.day != null) {
+      nextPregnancy.day = Math.max(0, Math.min(6, Math.round(Number(nextPregnancy.day) || 0)));
+    }
+  }
   const next = {
     ...current,
-    cycle: patch.cycle ? { ...current.cycle, ...patch.cycle } : current.cycle,
-    pregnancy: patch.pregnancy ? { ...current.pregnancy, ...patch.pregnancy } : current.pregnancy,
+    cycle: nextCycle,
+    pregnancy: nextPregnancy,
     todayLog: patch.todayLog ? { ...current.todayLog, ...patch.todayLog } : current.todayLog,
     supplements: patch.supplements ? { ...current.supplements, ...patch.supplements } : current.supplements,
     conception: patch.conception ? { ...current.conception, ...patch.conception } : current.conception,
@@ -204,6 +233,7 @@ export function addOrUpdateLog(uid, logEntry) {
 
   const answers = logEntry.answers || {};
   const totalCount = Object.values(answers).reduce((sum, arr) => sum + (Array.isArray(arr) ? arr.length : 0), 0);
+  const noteText = logEntry.note ?? logEntry.notes ?? '';
 
   const formatted = {
     id: logEntry.id || `log_${Date.now()}`,
@@ -213,8 +243,9 @@ export function addOrUpdateLog(uid, logEntry) {
     answers,
     bleeding: logEntry.bleeding || answers.bleeding?.[0] || 'none',
     symptoms: logEntry.symptoms || Object.values(answers).flat(),
-    notes: logEntry.notes || logEntry.note || '',
-    symptomCount: logEntry.symptomCount || totalCount
+    note: noteText,
+    notes: noteText,
+    symptomCount: logEntry.symptomCount ?? totalCount
   };
 
   if (idx >= 0) {
@@ -271,11 +302,24 @@ export function startPeriodToday(uid) {
   return saveWomensStore(uid, updated);
 }
 
-export function updateCompanions(uid, { companionId, scopes, remove = false, newCompanion = null }) {
+export function updateCompanions(uid, { companionId, scopes, remove = false, newCompanion = null, companions: nextList = null }) {
   const current = loadWomensStore(uid);
   let companions = [...(current.companions || [])];
 
-  if (remove && companionId) {
+  if (Array.isArray(nextList)) {
+    companions = nextList.map(c => {
+      const isPending = Boolean(c?.pending || c?.status === 'pending');
+      return {
+        id: String(c?.id || `comp_${Date.now()}`),
+        name: String(c?.name || 'همراه'),
+        relation: String(c?.relation || 'همراه'),
+        avatar: c?.avatar || 'flower',
+        scopes: Array.isArray(c?.scopes) ? c.scopes.map(s => (s === 'forecast' ? 'prediction' : s)) : ['phase', 'prediction'],
+        pending: isPending,
+        status: isPending ? 'pending' : 'active'
+      };
+    });
+  } else if (remove && companionId) {
     companions = companions.filter(c => c.id !== companionId);
   } else if (newCompanion) {
     companions.push({
@@ -283,7 +327,8 @@ export function updateCompanions(uid, { companionId, scopes, remove = false, new
       name: newCompanion.name || 'همراه تازه',
       relation: newCompanion.relation || 'همراه',
       avatar: newCompanion.avatar || 'flower',
-      scopes: newCompanion.scopes || ['phase', 'forecast'],
+      scopes: newCompanion.scopes || ['phase', 'prediction', 'symptoms'],
+      pending: true,
       status: 'pending'
     });
   } else if (companionId && Array.isArray(scopes)) {

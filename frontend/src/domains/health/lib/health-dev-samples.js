@@ -22,6 +22,7 @@ export const HEALTH_SAMPLE_TELEMETRY = {
   },
   heartRate: {
     currentBpm: 74,
+    samples: [65, 61, 57, 51, 58, 66, 84, 79, 90, 106, 93, 85, 76, 81, 89, 83, 88, 113, 142, 118, 111, 96, 82, 75, 79, 71, 68, 74],
     restingBpm: 58,
     minBpm: 51,
     maxBpm: 142,
@@ -53,6 +54,7 @@ export const HEALTH_SAMPLE_TELEMETRY = {
   },
   bloodOxygen: {
     spo2: 98,
+    samples: [97, 96, 95, 97, 98, 99, 98, 96, 97, 96, 98, 99, 97, 98, 99, 100, 98, 97, 99, 98],
     minNightSpo2: 95,
     status: 'optimal',
     hasData: true,

@@ -27,15 +27,43 @@ export function WorkoutVolumeComparison({ w, st, isFa }) {
   const previousVolume = prior ? workoutVolume(prior) : 0
   if (!(previousVolume > 0)) return null
   const change = Math.round((volume / previousVolume - 1) * 100)
+  const deltaTone = change > 0 ? 'up' : change < 0 ? 'down' : 'flat'
+  const iconTone = change > 0 ? 'emerald' : change < 0 ? 'rose' : 'blue'
+  const deltaLabel = `${change > 0 ? '+' : change < 0 ? '−' : ''}${fmtNum(Math.abs(change))}${isFa ? '٪' : '%'}`
 
-  return <section className="workout-recap-card workout-recap-comparison">
-    <Icon name="chartLine" />
-    <div>
-      <h3>{isFa ? 'حجم نسبت به جلسه مشابه قبلی' : 'Volume vs previous matching workout'}</h3>
-      <p className="small muted">{fmtVol(previousVolume, st.unit)} ← {fmtVol(volume, st.unit)}</p>
-    </div>
-    <strong dir="ltr">{change > 0 ? '+' : change < 0 ? '−' : ''}{fmtNum(Math.abs(change))}{isFa ? '٪' : '%'}</strong>
-  </section>
+  return (
+    <section
+      className="workout-recap-card workout-recap-comparison-card"
+      data-delta={deltaTone}
+      aria-label={isFa ? 'مقایسه حجم تمرین با جلسه قبلی' : 'Volume vs previous matching workout'}
+    >
+      <header className="workout-recap-heading">
+        <div className="workout-recap-heading-lead">
+          <CardIcon name="chartLine" tone={iconTone} size="md" />
+          <div>
+            <h3>{isFa ? 'نسبت به جلسه مشابه قبل' : 'Volume vs previous matching workout'}</h3>
+          </div>
+        </div>
+        <span className="workout-recap-delta-pill" data-delta={deltaTone} dir="ltr">
+          {deltaLabel}
+        </span>
+      </header>
+
+      <div className="workout-recap-comparison-grid">
+        <div className="workout-recap-stat-tile">
+          <span className="workout-recap-stat-label">{isFa ? 'جلسهٔ قبلی' : 'Previous'}</span>
+          <strong className="workout-recap-stat-value muted">{fmtVol(previousVolume, st.unit)}</strong>
+        </div>
+        <span className="workout-recap-comparison-arrow" aria-hidden>
+          <Icon name={isFa ? 'chevronLeft' : 'chevronRight'} size={16} />
+        </span>
+        <div className="workout-recap-stat-tile is-current" data-delta={deltaTone}>
+          <span className="workout-recap-stat-label">{isFa ? 'این جلسه' : 'This session'}</span>
+          <strong className="workout-recap-stat-value">{fmtVol(volume, st.unit)}</strong>
+        </div>
+      </div>
+    </section>
+  )
 }
 
 const responses = [
@@ -66,7 +94,6 @@ export function WorkoutMuscleFeedback({ workout, loadMap, isFa }) {
         <CardIcon name="dumbbell" tone="purple" size="md" />
         <div>
           <h3>{isFa ? 'حجم تمرین هر عضله' : 'Training volume by muscle'}</h3>
-          <p className="small muted">{isFa ? 'حجم تمرین هر عضله را برای مرور جلسه بعد ارزیابی کن.' : 'Rate each muscle’s workload for your next session review.'}</p>
         </div>
       </div>
       <span className="workout-recap-optional-pill">{isFa ? 'اختیاری' : t('Optional')}</span>

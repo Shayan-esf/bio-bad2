@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import CardIcon from '@shared/ui/CardIcon.jsx'
+import CardHeader from '@shared/ui/CardHeader.jsx'
 import Icon from '@shared/ui/Icon.jsx'
 
 const TONE_CONFIGS = {
@@ -71,6 +71,7 @@ export default function HealthEducationalCard({
   title,
   subtitle,
   icon = 'bookOpen',
+  flatIcon = false,
   tone = 'amber',
   items = [],
   video = null,
@@ -101,19 +102,15 @@ export default function HealthEducationalCard({
       />
 
       {/* 1. Header Row */}
-      <div className="flex items-center gap-3 mb-4 relative z-10">
-        <CardIcon name={icon} tone={tone} size="md" />
-        <div className="min-w-0 flex-1">
-          <h4 className="text-sm font-black text-slate-900 dark:text-white m-0 tracking-tight truncate">
-            {title}
-          </h4>
-          {subtitle && (
-            <p className="text-[11px] text-slate-400 dark:text-slate-500 font-medium m-0 mt-0.5 truncate">
-              {subtitle}
-            </p>
-          )}
-        </div>
-      </div>
+      <CardHeader
+        title={title}
+        subtitle={subtitle}
+        showSubtitle={Boolean(subtitle)}
+        icon={icon}
+        tone={tone}
+        showOpen={false}
+        className="relative z-10 mb-4"
+      />
 
       {/* 2. Optional Educational Video Preview Card */}
       {video && (

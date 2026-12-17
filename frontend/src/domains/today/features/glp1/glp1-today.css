@@ -1,0 +1,30 @@
+.glp1-today {
+  container-type: inline-size;
+}
+
+.glp1-status {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 14px 0 18px;
+  padding: 10px 12px;
+  border-radius: 15px;
+  background: linear-gradient(105deg, transparent, rgb(67 137 255 / 12%));
+  color: var(--label);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.65;
+}
+
+.glp1-status[data-recorded] {
+  background: linear-gradient(105deg, transparent, rgb(16 185 129 / 14%));
+}
+
+.glp1-status svg { flex: none; }
+.glp1-today .care-details { grid-template-rows: auto auto auto; }
+.glp1-today .care-details li { grid-row: span 3; }
+.glp1-today .care-fact-caption {
+  color: var(--label-2);
+  font-size: 12px;
+  font-weight: 600;
+}

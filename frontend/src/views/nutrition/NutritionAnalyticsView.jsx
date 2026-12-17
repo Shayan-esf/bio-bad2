@@ -72,13 +72,14 @@ export default function NutritionAnalyticsView() {
   }
 
   return (
-    <div className="flex flex-col gap-4 pb-20">
+    <div className="flex flex-col gap-4 pb-20 relative isolate min-h-screen">
       {/* 1. Header with Info & Share Actions */}
       <PageHeader
         title={isFa ? 'تحلیل تغذیه' : 'Nutrition Analytics'}
         subtitle={isFa ? 'تراز انرژی و درشت‌مغذی‌ها' : 'Energy & macro balance'}
         icon="apple"
         iconColor="emerald"
+        heroImage="hero-nutrition-analytics.webp"
         showBack={true}
         onBack={() => (window.history.length > 1 ? nav(-1) : nav('/nutrition-care'))}
         onInfo={() => setShowInfoDialog(true)}
@@ -106,24 +107,11 @@ export default function NutritionAnalyticsView() {
 
       {/* 3. Hero Energy Balance Card */}
       <div className="card card-spec card-stress p-4">
-        <div className="flex items-center justify-between mb-3">
-          <div className="flex items-center gap-2.5">
-            <CardIcon name="gauge" tone="emerald" size="md" />
-            <div>
-              <h3 className="text-base font-black text-[var(--label)] m-0">
-                {isFa ? 'تراز انرژی و بودجه کالری' : 'Energy Balance & Budget'}
-              </h3>
-              <span className="text-xs text-[var(--label-2)]">
-                {isFa
-                  ? `میانگین عملکرد در بازه ${timeframe === '7d' ? '۷ روزه' : timeframe === '14d' ? '۱۴ روزه' : timeframe === '30d' ? 'یک‌ماهه' : 'سه‌ماهه'}`
-                  : `Performance over ${timeframe}`}
-              </span>
-            </div>
-          </div>
-
-          <div className={`px-2.5 py-1 rounded-xl text-xs font-black ${stats.adherencePct >= 70 ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400' : stats.adherencePct >= 40 ? 'bg-amber-500/15 text-amber-600 dark:text-amber-400' : 'bg-rose-500/15 text-rose-600 dark:text-rose-400'}`}>
-            {isFa ? `${toPersianDigits(stats.adherencePct)}٪ پایبندی` : `${stats.adherencePct}% adherence`}
-          </div>
+        <div className="flex items-center gap-2.5 mb-3">
+          <CardIcon name="gauge" tone="emerald" size="md" />
+          <h3 className="text-base font-black text-[var(--label)] m-0">
+            {isFa ? 'تراز انرژی و بودجه کالری' : 'Energy Balance & Budget'}
+          </h3>
         </div>
 
         {/* Big Metric Display */}
@@ -296,14 +284,9 @@ export default function NutritionAnalyticsView() {
       <div className="card card-spec p-4">
         <div className="flex items-center gap-2.5 mb-3">
           <CardIcon name="flame" tone="orange" size="md" />
-          <div>
-            <h3 className="text-base font-black text-[var(--label)] m-0">
-              {isFa ? 'سوخت‌رسانی تمرین در برابر استراحت' : 'Training vs Rest Fueling'}
-            </h3>
-            <span className="text-xs text-[var(--label-2)]">
-              {isFa ? 'تأمین کربوهیدرات در روزهای تمرین سنگین' : 'Comparing nutrition on workout days vs rest days'}
-            </span>
-          </div>
+          <h3 className="text-base font-black text-[var(--label)] m-0">
+            {isFa ? 'سوخت‌رسانی تمرین در برابر استراحت' : 'Training vs Rest Fueling'}
+          </h3>
         </div>
 
         <div className="grid grid-cols-2 gap-3 py-1">

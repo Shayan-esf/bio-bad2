@@ -40,7 +40,8 @@ export default function ProgressPhotosHeader({
       title={isFa ? 'تصاویر پیشرفت بدنی' : t('Progress photos')}
       subtitle={subtitle}
       icon="person"
-      iconColor="orange"
+      iconColor="purple"
+      heroImage="hero-progress-photos.webp"
       onBack={onBack}
       onShare={onShare}
       shareTitle={isFa ? 'اشتراک‌گذاری کارنامه تصاویر پیشرفت' : 'Share progress photos'}

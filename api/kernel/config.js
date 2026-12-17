@@ -110,20 +110,23 @@ export function loadConfig(env = process.env) {
   const MAX_BODY = 5 * 1024 * 1024
   // Secure cookies require HTTPS; over plain http://localhost the flag would drop the cookie
   const SECURE = /^https:/i.test(ORIGIN) ? ' Secure;' : ''
-  /* The Telegram mirror (modules/telegram-sync/). Read here rather than in the module because this
-     is the one window onto the environment; the two windows are the tests' to shorten, exactly as
-     REMINDER_TICK_MS is, because a minute and five minutes cannot be waited out in a test. */
+  /* The Telegram mirror (modules/telegram-sync/) and anti-crawl guard configuration. */
   const TELEGRAM_SYNC = Object.freeze({
     url: env.TELEGRAM_SYNC_URL || '',
     secret: env.TELEGRAM_SYNC_SECRET || '',
     debounceMs: Math.max(10, +(env.TELEGRAM_SYNC_DEBOUNCE_MS || 60000) || 60000),
     minGapMs: Math.max(10, +(env.TELEGRAM_SYNC_MIN_GAP_MS || 300000) || 300000),
   })
+  const ANTI_CRAWL = Object.freeze({
+    enabled: !/^(0|false|no|off)$/i.test(env.ANTI_CRAWL || ''),
+    strict: /^(1|true|yes|on)$/i.test(env.ANTI_CRAWL_STRICT || '') ? true : /^(0|false|no|off)$/i.test(env.ANTI_CRAWL_STRICT || '') ? false : (/^(production|prod)$/i.test(env.NODE_ENV || '') || /^https:/i.test(ORIGIN)),
+    powDifficulty: Math.min(20, Math.max(8, +(env.ANTI_CRAWL_POW_DIFFICULTY || 12) || 12)),
+  })
 
   return Object.freeze({
     PORT, DATA, RP_ID, ORIGIN, RP_NAME, ADMIN_UIDS, INVITE_ONLY, FIRST_USER_ADMIN,
     ALLOW_GUEST, PASSWORD_LOGIN, DEFAULT_LANG, TRUST_PROXY, ADMIN_LOCAL_AUTH, SESSION_DAYS, MAX_BODY, SECURE,
-    TELEGRAM_SYNC,
+    TELEGRAM_SYNC, ANTI_CRAWL,
   })
 }
 

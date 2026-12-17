@@ -59,6 +59,22 @@ describe('hydration-model', () => {
       hydrationHotWeather: true,
     }
     expect(calculateDailyWaterGoal(SHot, '2026-10-15')).toBe(2850) // 2500 + 350
+
+    // With intense detailed workout (METs): scales above flat 500ml
+    const SHeavyWorkout = {
+      ...S,
+      workouts: [
+        {
+          d: '2026-10-15',
+          id: 'w2',
+          durationMin: 60,
+          entries: [
+            { n: 'Running Treadmill', bp: 'cardio', sets: [{ minutes: 45, done: true }] },
+          ],
+        },
+      ],
+    }
+    expect(calculateDailyWaterGoal(SHeavyWorkout, '2026-10-15')).toBeGreaterThan(3000)
   })
 
   it('logs water and accumulates total volume immutably', () => {

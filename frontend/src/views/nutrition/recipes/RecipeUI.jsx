@@ -3,6 +3,7 @@ import { useStore } from '@store/core/useStore.js'
 import { api } from '@shared/api/api.js'
 import { appBase } from '@shared/api/app-base.js'
 import { Icon } from '@shared/ui'
+import { resolveRecipeVisual } from './recipe-visuals.js'
 import './recipes.css'
 
 export const categories = {
@@ -15,7 +16,7 @@ export const categories = {
   salad: 'سالاد',
   soup_stew: 'آش و خوراک',
   kuku_kotlet: 'کوکو و کتلت',
-  snack_shake: 'میان‌وعده و شیک',
+  snack_shake: 'میان‌وعده',
 }
 
 export function CategoryIcon({ id }) {
@@ -155,21 +156,24 @@ export function SaveButton({ recipe, favorites, iconSize = 17 }) {
   )
 }
 
-const placeholders = {
-  stew: 'recipe-stew.png', soup_stew: 'recipe-stew.png', salad: 'recipe-salad.png',
-  breakfast: 'pan.webp', snack_shake: 'shake.webp', kuku_kotlet: 'pan.webp',
-}
-
 export function RecipeImage({ recipe, eager = false }) {
   const [failed, setFailed] = useState(false)
   const local = recipe.owner !== 'user' && recipe.id.startsWith('rec_')
-  const source = local ? appBase() + 'images/recipes/' + encodeURIComponent(recipe.id) + '.webp' : recipe.image
+  const rawImage = recipe.image
+    ? (/^(https?:\/\/|\/|data:)/.test(recipe.image) ? recipe.image : appBase() + recipe.image)
+    : null
+  const source = local ? appBase() + 'images/recipes/' + encodeURIComponent(recipe.id) + '.webp' : rawImage
   if (source && !failed) {
     return <img className="rc-photo" alt="" src={source} loading={eager ? 'eager' : 'lazy'} onError={() => setFailed(true)} />
   }
+  const visual = resolveRecipeVisual(recipe)
   return (
-    <span className="rc-placeholder">
-      <img src={appBase() + 'img/peek-' + (placeholders[recipe.category] || 'recipe-chicken.png')} alt="" />
+    <span
+      className="rc-placeholder"
+      data-food-group={visual.key}
+      style={{ '--rc-v-bg': visual.bg, '--rc-v-dark': visual.dark }}
+    >
+      <img src={appBase() + 'img/' + visual.file} alt="" loading={eager ? 'eager' : 'lazy'} />
     </span>
   )
 }

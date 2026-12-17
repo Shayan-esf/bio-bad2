@@ -118,6 +118,38 @@ export async function fetchHealthSyncHistory({ limit = 20 } = {}) {
 }
 
 /**
+ * Retrieves chronological health and activity events for a given local date.
+ */
+export async function fetchHealthTimeline({ date, limit = 30, timeout = 3000 } = {}) {
+  try {
+    const params = new URLSearchParams()
+    if (date) params.set('date', date)
+    if (limit) params.set('limit', String(limit))
+    const query = params.toString() ? `?${params.toString()}` : ''
+    return await api(`/api/health-metrics/timeline${query}`, { method: 'GET', timeout })
+  } catch (err) {
+    console.warn('[health-api] fetch timeline failed:', err.message)
+    return { ok: false, error: err.message, events: [] }
+  }
+}
+
+/**
+ * Retrieves deterministic rule-based health status brief (no AI).
+ */
+export async function fetchHealthBrief({ date, period = 'daily', timeout = 3000 } = {}) {
+  try {
+    const params = new URLSearchParams()
+    if (date) params.set('date', date)
+    if (period) params.set('period', period)
+    const query = params.toString() ? `?${params.toString()}` : ''
+    return await api(`/api/health-metrics/brief${query}`, { method: 'GET', timeout })
+  } catch (err) {
+    console.warn('[health-api] fetch brief failed:', err.message)
+    return { ok: false, error: err.message }
+  }
+}
+
+/**
  * Permanently removes user's health telemetry on server.
  */
 export async function deleteHealthTelemetry() {

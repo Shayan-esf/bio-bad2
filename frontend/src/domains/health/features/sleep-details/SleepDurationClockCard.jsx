@@ -1,23 +1,29 @@
+import { useId } from 'react'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
-import { parseTimeToMinutes } from '../../lib/sleep/sleep-model.js'
+import { formatDuration, formatDurationFa, parseTimeToMinutes } from '../../lib/sleep/sleep-model.js'
+import CardIcon from '@shared/ui/CardIcon.jsx'
 import Icon from '@shared/ui/Icon.jsx'
 
 /**
- * 24-hour radial circadian clock dial matching Figma & Delband sleep_duration_clock.dart.
+ * 12-hour radial circadian sleep clock dial with score, target comparison,
+ * and interactive bedtime/wake-time controls.
  */
 export default function SleepDurationClockCard({
   bedTime = '23:30',
   wakeTime = '07:15',
   durationMinutes = 465,
+  needMinutes = 480,
   score = 88,
-  efficiency = 92,
   onOpenLog,
 }) {
   const isFa = baseLang(getLang()) === 'fa'
+  const gradId = useId().replace(/:/g, '') + 'sleepArc'
+  const fmt = (v) => (isFa ? toPersianDigits(String(v)) : String(v))
 
   const bedM = parseTimeToMinutes(bedTime)
-  const durM = durationMinutes ?? 0
+  const durM = Math.max(0, Math.round(durationMinutes ?? 0))
+  const targetM = Math.max(360, Math.round(needMinutes || 480))
 
   // 12-hour clock face mapping (720 minutes = 360 deg -> 1 min = 0.5 deg)
   // 12:00 / 00:00 is top (-90 deg)
@@ -30,7 +36,6 @@ export default function SleepDurationClockCard({
   const stroke = 15
   const center = 100
 
-  // Trig helpers
   const polarToCartesian = (centerX, centerY, r, angleInDegrees) => {
     const angleInRadians = (angleInDegrees * Math.PI) / 180.0
     return {
@@ -50,55 +55,68 @@ export default function SleepDurationClockCard({
 
   const hours = Math.floor(durM / 60)
   const mins = durM % 60
+  const targetLabel = isFa ? formatDurationFa(targetM) : formatDuration(targetM)
+  const diffM = targetM - durM
 
-  const diffM = 480 - durM
-  const headline = score >= 85
+  const headline = score == null
+    ? (isFa ? 'خلاصه خواب ثبت‌شده' : 'Logged Sleep Summary')
+    : score >= 85
     ? (isFa ? 'عالی و بسیار ترمیمی' : 'Optimal & Restorative')
     : score >= 70
-    ? (isFa ? 'خوب، اما کمی کوتاه' : 'Good, but slightly short')
+    ? (isFa ? 'خوب، اما کمی کوتاه' : 'Good, slightly short')
     : (isFa ? 'کوتاه، نیاز به استراحت' : 'Short, rest needed')
 
   const subline = diffM > 0
-    ? (isFa ? `${toPersianDigits(diffM)} دقیقه کمتر از هدف ۸ ساعته` : `${diffM}m below 8h target`)
-    : (isFa ? 'رسیدن کامل به هدف ۸ ساعته' : '8h sleep target achieved')
+    ? (isFa ? `${fmt(diffM)} دقیقه کمتر از هدف ${targetLabel}` : `${diffM}m below ${targetLabel} target`)
+    : diffM === 0
+    ? (isFa ? `رسیدن کامل به هدف ${targetLabel}` : `${targetLabel} target achieved`)
+    : (isFa ? `${fmt(Math.abs(diffM))} دقیقه بیشتر از هدف ${targetLabel}` : `${Math.abs(diffM)}m above ${targetLabel} target`)
+
+  const interactive = typeof onOpenLog === 'function'
 
   return (
-    <div className="card purple card-sleep !p-4 sm:!p-5 mb-4 rounded-3xl relative overflow-hidden bg-white/90 dark:bg-[#151221] border border-purple-500/15 dark:border-white/5 shadow-xs" data-tone="purple">
-      <div className="flex flex-col sm:flex-row items-center justify-between gap-5" dir="rtl">
-        {/* Right side (RTL start): Score, Headline, Goal comparison, Badge */}
+    <div
+      className="card purple card-sleep !p-4 sm:!p-5 mb-4 rounded-3xl relative overflow-hidden bg-white/95 dark:bg-[#151221] border border-purple-500/15 dark:border-white/8 shadow-xs"
+      data-tone="purple"
+      dir={isFa ? 'rtl' : 'ltr'}
+    >
+      <div className="flex flex-col sm:flex-row items-center justify-between gap-5">
+        {/* Start side: Score, Headline, Target comparison */}
         <div className="flex-1 min-w-0 text-start w-full sm:w-auto">
-          {/* 1. Score display */}
-          <div className="flex items-baseline gap-1">
-            <span className="text-[34px] sm:text-[40px] font-black text-slate-900 dark:text-white tracking-tight leading-none">
-              {score == null ? '—' : toPersianDigits(score)}
+          <div className="flex items-baseline gap-1.5">
+            <span className="text-[36px] sm:text-[42px] font-black text-slate-900 dark:text-white tracking-tight leading-none tabular-nums">
+              {score == null ? '—' : fmt(score)}
             </span>
-            <span className="text-[16px] sm:text-[18px] font-bold text-slate-400 dark:text-slate-500">
+            <span className="text-[15px] sm:text-[17px] font-bold text-slate-400 dark:text-slate-500 tabular-nums">
               {isFa ? '/ ۱۰۰' : '/ 100'}
             </span>
           </div>
 
-          {/* 2. Headline */}
-          <h3 className="m-0 text-[17px] sm:text-[19px] font-black text-slate-900 dark:text-white mt-1.5 leading-tight">
+          <h3 className="m-0 text-[17px] sm:text-[19px] font-black text-slate-900 dark:text-white mt-1.5 leading-snug">
             {headline}
           </h3>
 
-          {/* 3. Duration relative to target */}
-          <p className="text-[13px] sm:text-[14px] text-purple-600 dark:text-purple-400 mt-1 font-bold leading-normal">
+          <p className="m-0 text-[12.5px] sm:text-[13.5px] text-purple-700 dark:text-purple-300 mt-1 font-bold leading-relaxed">
             {subline}
           </p>
-
-          {/* 4. Habit pill badge */}
-          <div className="mt-3 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 text-[11px] font-black border border-emerald-500/15">
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0" />
-            <span>{isFa ? 'در محدوده همیشگی' : 'In usual range'}</span>
-          </div>
         </div>
 
-        {/* Left side (RTL end): Circular Analog Clock Dial */}
-        <div className="relative w-44 h-44 sm:w-48 sm:h-48 shrink-0 cursor-pointer select-none" onClick={onOpenLog} dir="ltr">
-          <svg className="w-full h-full" viewBox="0 0 200 200">
+        {/* End side: Accessible Interactive Radial Analog Clock Dial */}
+        <button
+          type="button"
+          onClick={interactive ? onOpenLog : undefined}
+          disabled={!interactive}
+          aria-label={
+            isFa
+              ? `مدت خواب ${fmt(hours)} ساعت و ${fmt(mins)} دقیقه — برای ویرایش بزنید`
+              : `Sleep duration ${hours}h ${mins}m — tap to edit`
+          }
+          className="group relative w-44 h-44 sm:w-48 sm:h-48 shrink-0 rounded-full bg-transparent border-0 p-0 cursor-pointer select-none transition-transform duration-200 hover:scale-[1.02] active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-purple-500 disabled:cursor-default disabled:hover:scale-100"
+          dir="ltr"
+        >
+          <svg className="w-full h-full" viewBox="0 0 200 200" aria-hidden="true">
             <defs>
-              <linearGradient id="sleepClockArcGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <linearGradient id={gradId} x1="0%" y1="0%" x2="100%" y2="100%">
                 <stop offset="0%" stopColor="#7E22CE" />
                 <stop offset="50%" stopColor="#9333EA" />
                 <stop offset="100%" stopColor="#6D28D9" />
@@ -112,7 +130,7 @@ export default function SleepDurationClockCard({
               r={radius}
               fill="none"
               stroke="currentColor"
-              className="text-purple-100 dark:text-purple-950/40"
+              className="text-purple-100 dark:text-purple-950/50"
               strokeWidth={stroke}
             />
 
@@ -131,7 +149,7 @@ export default function SleepDurationClockCard({
                   y1={p1.y}
                   x2={p2.x}
                   y2={p2.y}
-                  stroke={isHour ? 'currentColor' : 'currentColor'}
+                  stroke="currentColor"
                   strokeWidth={isHour ? 1.4 : 0.8}
                   className={isHour ? 'text-slate-300 dark:text-slate-600' : 'text-slate-200 dark:text-slate-700'}
                 />
@@ -140,10 +158,10 @@ export default function SleepDurationClockCard({
 
             {/* Clock cardinal hour numbers: 12 (top), 3 (right), 6 (bottom), 9 (left) */}
             {[
-              { label: '۱۲', deg: 0 },
-              { label: '۳', deg: 90 },
-              { label: '۶', deg: 180 },
-              { label: '۹', deg: 270 },
+              { label: '12', deg: 0 },
+              { label: '3', deg: 90 },
+              { label: '6', deg: 180 },
+              { label: '9', deg: 270 },
             ].map((item, idx) => {
               const pos = polarToCartesian(center, center, radius - (stroke / 2) - 15, item.deg - 90)
               return (
@@ -154,7 +172,7 @@ export default function SleepDurationClockCard({
                   textAnchor="middle"
                   className="text-[9.5px] font-black fill-slate-400 dark:fill-slate-500 select-none pointer-events-none"
                 >
-                  {toPersianDigits(item.label)}
+                  {fmt(item.label)}
                 </text>
               )
             })}
@@ -163,7 +181,7 @@ export default function SleepDurationClockCard({
             <path
               d={arcPath}
               fill="none"
-              stroke="url(#sleepClockArcGrad)"
+              stroke={`url(#${gradId})`}
               strokeWidth={stroke}
               strokeLinecap="round"
             />
@@ -190,48 +208,64 @@ export default function SleepDurationClockCard({
 
           {/* Center Info in Dial */}
           <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none text-center">
-            <span className="text-[20px] sm:text-[22px] font-black text-slate-900 dark:text-white tracking-tight leading-none">
-              {toPersianDigits(hours)}:{toPersianDigits(String(mins).padStart(2, '0'))}
+            <span className="text-[21px] sm:text-[23px] font-black text-slate-900 dark:text-white tracking-tight leading-none tabular-nums">
+              {fmt(hours)}:{fmt(String(mins).padStart(2, '0'))}
             </span>
-            <span className="text-[10px] font-bold text-slate-400 dark:text-slate-500 mt-1">
+            <span className="text-[10.5px] font-bold text-slate-500 dark:text-slate-400 mt-1">
               {isFa ? 'مدت خواب' : 'Duration'}
             </span>
+            {interactive && (
+              <span className="mt-1 inline-flex items-center gap-0.5 text-[9.5px] font-bold text-purple-600 dark:text-purple-400 opacity-80 group-hover:opacity-100 transition-opacity">
+                <Icon name="pencil" size={9} />
+                <span>{isFa ? 'ویرایش' : 'Edit'}</span>
+              </span>
+            )}
           </div>
-        </div>
+        </button>
       </div>
 
-      {/* Compact Bedtime & Wake Time Twin Cards */}
-      <div className="mt-3.5 pt-3 border-t border-black/[0.06] dark:border-white/[0.08]">
-        <div className="grid grid-cols-2 gap-2.5" dir="rtl">
-          {/* 1. Wake Time Card (RTL Right side) */}
-          <div className="p-2.5 sm:p-3 rounded-2xl bg-white/70 dark:bg-white/[0.03] border border-black/[0.04] dark:border-white/[0.05] relative overflow-hidden shadow-2xs backdrop-blur-md text-start">
-            <div className="flex items-center justify-between gap-1.5">
-              <span className="text-[11.5px] font-bold text-slate-500 dark:text-slate-400">
-                {isFa ? 'ساعت بیداری' : 'Wake time'}
-              </span>
-              <div className="w-7 h-7 rounded-full bg-amber-500/10 text-amber-500 flex items-center justify-center shadow-xs shrink-0">
-                <Icon name="sun" style={{ fontSize: 13 }} />
+      {/* Interactive Bedtime & Wake Time Twin Cards */}
+      <div className="mt-4 pt-3.5 border-t border-black/[0.06] dark:border-white/[0.08]">
+        <div className="grid grid-cols-2 gap-2.5">
+          {/* 1. Bedtime Card (Start) */}
+          <button
+            type="button"
+            onClick={interactive ? onOpenLog : undefined}
+            disabled={!interactive}
+            className="group p-3 rounded-2xl bg-purple-50/60 dark:bg-white/[0.035] border border-purple-500/15 dark:border-purple-400/15 hover:border-purple-400/45 hover:bg-purple-50 dark:hover:bg-purple-500/10 transition-all cursor-pointer active:scale-[0.98] text-start focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-purple-500 disabled:cursor-default"
+          >
+            <div className="flex items-center justify-between gap-2">
+              <div className="min-w-0">
+                <span className="block text-[11px] font-bold text-slate-500 dark:text-slate-400">
+                  {isFa ? 'ساعت خوابیدن' : 'Bedtime'}
+                </span>
+                <div className="text-[20px] sm:text-[22px] font-black text-slate-900 dark:text-white mt-1 tracking-tight leading-none tabular-nums" dir="ltr">
+                  {fmt(bedTime || '23:30')}
+                </div>
               </div>
+              <CardIcon name="moon" tone="purple" size="sm" aria-hidden="true" />
             </div>
-            <div className="text-[19px] sm:text-[21px] font-black text-slate-900 dark:text-white mt-1 tracking-tight leading-none">
-              {toPersianDigits(wakeTime || '۰۷:۱۵')}
-            </div>
-          </div>
+          </button>
 
-          {/* 2. Bedtime Card (RTL Left side) */}
-          <div className="p-2.5 sm:p-3 rounded-2xl bg-white/70 dark:bg-white/[0.03] border border-purple-500/15 dark:border-purple-400/15 relative overflow-hidden shadow-2xs backdrop-blur-md text-start">
-            <div className="flex items-center justify-between gap-1.5">
-              <span className="text-[11.5px] font-bold text-slate-500 dark:text-slate-400">
-                {isFa ? 'ساعت خوابیدن' : 'Bedtime'}
-              </span>
-              <div className="w-7 h-7 rounded-xl bg-purple-500/15 text-purple-600 dark:text-purple-400 flex items-center justify-center shadow-xs shrink-0">
-                <Icon name="bed" style={{ fontSize: 13 }} />
+          {/* 2. Wake Time Card (End) */}
+          <button
+            type="button"
+            onClick={interactive ? onOpenLog : undefined}
+            disabled={!interactive}
+            className="group p-3 rounded-2xl bg-amber-50/50 dark:bg-white/[0.035] border border-amber-500/15 dark:border-amber-400/15 hover:border-amber-400/45 hover:bg-amber-50/80 dark:hover:bg-amber-500/10 transition-all cursor-pointer active:scale-[0.98] text-start focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-500 disabled:cursor-default"
+          >
+            <div className="flex items-center justify-between gap-2">
+              <div className="min-w-0">
+                <span className="block text-[11px] font-bold text-slate-500 dark:text-slate-400">
+                  {isFa ? 'ساعت بیداری' : 'Wake time'}
+                </span>
+                <div className="text-[20px] sm:text-[22px] font-black text-slate-900 dark:text-white mt-1 tracking-tight leading-none tabular-nums" dir="ltr">
+                  {fmt(wakeTime || '07:15')}
+                </div>
               </div>
+              <CardIcon name="sun" tone="amber" size="sm" aria-hidden="true" />
             </div>
-            <div className="text-[19px] sm:text-[21px] font-black text-slate-900 dark:text-white mt-1 tracking-tight leading-none">
-              {toPersianDigits(bedTime || '۲۳:۳۰')}
-            </div>
-          </div>
+          </button>
         </div>
       </div>
     </div>

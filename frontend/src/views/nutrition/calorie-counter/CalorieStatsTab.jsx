@@ -49,6 +49,22 @@ export default function CalorieStatsTab({
             }
           />
 
+          {/* METs Workout Earned Weekly Budget Strip */}
+          {weeklyBanking.burnedThisWeek > 0 && (
+            <div className="flex items-center justify-between gap-2 rounded-xl border border-orange-500/20 bg-gradient-to-l from-orange-500/[0.09] via-amber-500/[0.04] to-transparent px-3 py-2 text-[11px]">
+              <span className="font-bold text-(--label)">
+                تمرینات این هفته (METs):{' '}
+                <strong className="font-black text-orange-700 dark:text-orange-300 tabular-nums">
+                  +{toFaNum(weeklyBanking.burnedThisWeek)} کالری
+                </strong>{' '}
+                به بودجه اضافه شد
+              </span>
+              <span className="shrink-0 font-mono text-[10.5px] font-extrabold text-(--label-2) tabular-nums">
+                کل بودجه {toFaNum(weeklyBanking.weeklyBudget)}
+              </span>
+            </div>
+          )}
+
           {/* Real Micros Row: Fiber, Sugar, Sodium */}
           <div className="grid grid-cols-3 gap-2 text-center">
             <div className="rounded-xl bg-(--surface-2) px-2 py-2">

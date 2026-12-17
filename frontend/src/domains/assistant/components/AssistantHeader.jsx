@@ -32,7 +32,7 @@ export default function AssistantHeader({
 
   return (
     <header
-      className="relative z-30 w-full shrink-0 border-b border-black/[0.04] dark:border-white/[0.06] backdrop-blur-md bg-white/90 dark:bg-[#09090b]/90 shadow-2xs"
+      className="relative z-30 w-full shrink-0 border-b border-white/25 dark:border-white/[0.08] backdrop-blur-xl bg-white/65 dark:bg-[#09090b]/60 shadow-2xs"
       style={{ paddingTop: 'var(--sat, 0px)' }}
     >
       <div className="w-full px-3 sm:px-5 lg:px-6 pt-2.5 pb-2 flex items-center justify-between gap-2">

@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import Icon from '@shared/ui/Icon.jsx'
+import CardHeader from '@shared/ui/CardHeader.jsx'
 import { CYCLE_RED_FLAGS } from '../../lib/womens/womens-model.js'
 
 /**
@@ -16,25 +17,20 @@ export default function CycleRedFlagsCard() {
       <button
         type="button"
         onClick={() => setIsOpen((p) => !p)}
-        className="w-full flex items-center justify-between text-start cursor-pointer"
+        className="w-full text-start cursor-pointer"
       >
-        <div className="flex items-center gap-2">
-          <div className="w-7 h-7 rounded-lg bg-rose-100 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0">
-            <Icon name="alertCircle" size={14} />
-          </div>
-          <div>
-            <h4 className="text-[12px] font-extrabold text-[#0A090A] dark:text-white m-0">
-              {isFa ? 'کِی باید به پزشک مراجعه کنی؟' : 'When to see a doctor?'}
-            </h4>
-            <span className="text-[10px] text-slate-500 dark:text-slate-400 block">
-              {isFa ? 'علائم هشدار و هنجارهای فیزیولوژیک' : 'Critical physiological warning signs'}
-            </span>
-          </div>
-        </div>
-
-        <div className="text-slate-400">
-          <Icon name={isOpen ? 'chevronUp' : 'chevronDown'} size={15} />
-        </div>
+        <CardHeader
+          title={isFa ? 'کِی باید به پزشک مراجعه کنی؟' : 'When to see a doctor?'}
+          icon="alertCircle"
+          tone="rose"
+          showOpen={false}
+          className="mb-0!"
+          actions={
+            <div className="text-slate-400">
+              <Icon name={isOpen ? 'chevronUp' : 'chevronDown'} size={15} />
+            </div>
+          }
+        />
       </button>
 
       {isOpen && (

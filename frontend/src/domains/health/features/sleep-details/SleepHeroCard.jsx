@@ -52,7 +52,7 @@ export default function SleepHeroCard({
           <CardIcon name="moon" tone="purple" size="md" />
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-1.5">
-              <h2 className="m-0 truncate text-base font-black text-[var(--label)]">
+              <h2 className="m-0 truncate text-[18px] font-black text-[var(--label)]">
                 {isFa ? 'پنجرهٔ خواب و ریکاوری' : 'Sleep & Recovery Window'}
               </h2>
               <span className={`rounded-full px-2 py-0.5 text-[10.5px] font-bold ${scoreToneClass}`}>
@@ -61,15 +61,6 @@ export default function SleepHeroCard({
                   : sourceLabel}
               </span>
             </div>
-            <p className="m-0 mt-0.5 truncate text-[11px] text-[var(--label-2)]">
-              {hasData
-                ? (isFa
-                    ? `${sourceLabel} · ${toPersianDigits(bedTime)} تا ${toPersianDigits(wakeTime)}`
-                    : `${sourceLabel} · ${bedTime} – ${wakeTime}`)
-                : (isFa
-                    ? `نیاز خواب امروز: ${formatDurationFa(target)}`
-                    : `Today's sleep need: ${formatDuration(target)}`)}
-            </p>
           </div>
         </div>
 
@@ -97,6 +88,7 @@ export default function SleepHeroCard({
           bedTime={bedTime}
           wakeTime={wakeTime}
           durationMinutes={dur}
+          needMinutes={target}
           score={sleepScore}
           efficiency={sleepEfficiency}
           onOpenLog={onOpenLog}

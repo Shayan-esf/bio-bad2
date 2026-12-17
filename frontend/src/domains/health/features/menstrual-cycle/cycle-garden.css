@@ -1,0 +1,151 @@
+.cycle-scene-period {
+  --garden-sky: #ffc4ae;
+  --garden-accent: #b12c47;
+  --garden-base: #591e37;
+  --garden-trail: #ffabb4;
+  --garden-marker: #dd354d;
+}
+.cycle-scene-follicular {
+  --garden-sky: #b7ede0;
+  --garden-accent: #08715c;
+  --garden-base: #143f43;
+  --garden-trail: #9ef7cb;
+  --garden-marker: #08856a;
+}
+.cycle-scene-ovulation {
+  --garden-sky: #ffdfcc;
+  --garden-accent: #a33267;
+  --garden-base: #512447;
+  --garden-trail: #ffb3cd;
+  --garden-marker: #de3b76;
+}
+.cycle-scene-luteal {
+  --garden-sky: #ffda92;
+  --garden-accent: #984315;
+  --garden-base: #532d30;
+  --garden-trail: #ffce83;
+  --garden-marker: #ca571c;
+}
+.cycle-scene-pms {
+  --garden-sky: #8e84d1;
+  --garden-accent: #6041a3;
+  --garden-base: #292553;
+  --garden-trail: #d6c2ff;
+  --garden-marker: #7656c6;
+}
+.cycle-scene-neutral {
+  --garden-sky: #e6cedf;
+  --garden-accent: #81476d;
+  --garden-base: #49334c;
+  --garden-trail: #ffd6e7;
+}
+.health-card-surface.card.cycle-landscape {
+  --garden-inset: var(--edge, 16px);
+  --garden-ink: var(--garden-accent);
+  --garden-horizon: var(--garden-sky);
+  background: linear-gradient(
+    160deg,
+    #fff 3%,
+    color-mix(in srgb, var(--garden-sky) 18%, white) 43%,
+    var(--garden-sky)
+  );
+  color: var(--garden-base);
+}
+:root[data-theme='dark'] .health-card-surface.card.cycle-landscape {
+  --garden-ink: var(--garden-trail);
+  --garden-horizon: color-mix(in srgb, var(--garden-sky) 58%, var(--garden-base));
+  background: linear-gradient(155deg, #191928, var(--garden-base) 70%);
+  color: #fff;
+}
+.cycle-landscape .health-card-glow {
+  display: none;
+}
+.cycle-today,
+.cycle-summary,
+.cycle-journal {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 6px 10px;
+}
+.cycle-today {
+  margin-block: 10px 2px;
+  font-size: 15px;
+  font-weight: 650;
+}
+.cycle-today strong {
+  font-size: clamp(34px, 13cqi, 46px);
+  font-weight: 900;
+  line-height: 1.3;
+  vertical-align: middle;
+  color: var(--garden-ink);
+}
+.cycle-phase {
+  text-align: end;
+  font-size: 15px;
+}
+.cycle-phase small {
+  display: block;
+  font-weight: 500;
+  font-size: 11.5px;
+  line-height: 1.65;
+}
+.cycle-phase b {
+  color: var(--garden-ink);
+  font-weight: 850;
+}
+.cycle-invite {
+  margin-block: 16px 8px;
+  font-size: 14px;
+  font-weight: 700;
+}
+.cycle-garden {
+  display: block;
+  width: calc(100% + 2 * var(--garden-inset));
+  margin-inline: calc(-1 * var(--garden-inset));
+}
+.cycle-garden-footer {
+  margin: -2px calc(-1 * var(--garden-inset)) calc(-1 * var(--garden-inset));
+  padding: 5px var(--garden-inset) 16px;
+  color: #fff1f5;
+  background: var(--garden-base);
+  font-size: 13px;
+  line-height: 1.8;
+}
+.cycle-garden-footer strong {
+  color: color-mix(in srgb, var(--garden-trail) 55%, white);
+  font-weight: 800;
+  font-size: 14px;
+}
+.cycle-summary > span {
+  background: #ffffff1c;
+  padding: 3px 10px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 650;
+}
+.cycle-journal {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid #ffffff26;
+  justify-content: flex-start;
+  font-size: 12px;
+}
+.cycle-journal b {
+  color: var(--garden-trail);
+}
+.cycle-journal span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+@container (max-width:285px) {
+  .cycle-summary > span {
+    font-size: 11px;
+    padding-inline: 7px;
+  }
+  .cycle-garden-footer strong {
+    font-size: 12.5px;
+  }
+}

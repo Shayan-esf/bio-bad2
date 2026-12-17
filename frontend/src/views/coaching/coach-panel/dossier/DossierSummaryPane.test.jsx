@@ -108,4 +108,27 @@ describe('DossierSummaryPane', () => {
     render({ selectedTrainee: null })
     expect(container.textContent).toBe('')
   })
+
+  it('shows weekly METs energy and diet alignment when trainee has a plan and nutrition target', () => {
+    render({
+      selectedTrainee: {
+        ...trainee,
+        nutrition: { targetCalories: 2400 },
+        planDays: [
+          {
+            id: 'd1',
+            name: 'روز سینه و پشت بازو',
+            exercises: [
+              { id: 'bench', name: 'Barbell Bench Press', bodyPart: 'chest', sets: 4, reps: '8-10', restSec: 90 },
+              { id: 'squat', name: 'Barbell Squat', bodyPart: 'upper legs', sets: 4, reps: '8', restSec: 120 },
+            ],
+          },
+        ],
+      },
+    })
+
+    expect(container.textContent).toContain('بار متابولیک برنامه هفتگی (METs)')
+    expect(container.textContent).toContain('MET')
+    expect(container.textContent).toContain('هم‌خوانی با رژیم')
+  })
 })

@@ -3,6 +3,8 @@ import { useLocation, useNavigate } from 'react-router-dom'
 import { useStore } from '@store/core/useStore.js'
 import { useUI } from '@store/ui/useUI.js'
 import { todayISO } from '@shared/lib/i18n/format.js'
+import { workoutDay } from '@domains/workout/lib/history/history.js'
+import { buildDailyWorkoutBurnMap, estimateWorkoutBurnLocal } from '@domains/workout/lib/mets-burn.js'
 import { calculateDayTotals, calculateRealStreak } from '@domains/nutrition/features/calories/calorie-model.js'
 import {
   DEFAULT_SYNC_PREFS,
@@ -93,7 +95,60 @@ export function useCalorieCounter({}) {
     [caloriesState.excludedSyncedByDate, selectedDate]
   )
 
-  // Cross-module synced inputs (Supplements, Caffeine, Hydration)
+  // Workout burn (Compendium 2024 METs net active kcal) for selectedDate
+  const dayWorkouts = useMemo(
+    () => (S?.workouts || []).filter(w => workoutDay(w) === selectedDate),
+    [S?.workouts, selectedDate]
+  )
+  const hasWorkoutToday = dayWorkouts.length > 0
+  const workoutBurnSummary = useMemo(() => {
+    if (!dayWorkouts.length) {
+      return {
+        netActiveKcal: 0,
+        grossKcal: 0,
+        durationMin: 0,
+        activeWorkMin: 0,
+        effectiveAvgMet: 0,
+        sessions: [],
+      }
+    }
+    let netActiveKcal = 0
+    let grossKcal = 0
+    let durationMin = 0
+    let activeWorkMin = 0
+    let weightedMet = 0
+    const sessions = []
+
+    for (const w of dayWorkouts) {
+      const burn = estimateWorkoutBurnLocal(w, S)
+      if (!burn) continue
+      netActiveKcal += burn.netActiveKcal
+      grossKcal += burn.grossKcal
+      durationMin += burn.durationMin
+      activeWorkMin += burn.activeWorkMin
+      weightedMet += burn.effectiveAvgMet * burn.durationMin
+      sessions.push({
+        id: w.id,
+        name: w.name,
+        netActiveKcal: burn.netActiveKcal,
+        grossKcal: burn.grossKcal,
+        durationMin: Math.round(burn.durationMin),
+        effectiveAvgMet: burn.effectiveAvgMet,
+      })
+    }
+
+    return {
+      netActiveKcal: Math.round(netActiveKcal),
+      grossKcal: Math.round(grossKcal),
+      durationMin: Math.round(durationMin),
+      activeWorkMin: Math.round(activeWorkMin),
+      effectiveAvgMet: durationMin > 0 ? Number((weightedMet / durationMin).toFixed(2)) : 0,
+      sessions,
+    }
+  }, [dayWorkouts, S])
+  const workoutBurnKcal = workoutBurnSummary.netActiveKcal
+
+  // Cross-module synced inputs (Supplements, Caffeine, Hydration + METs Workout Sweat Bonus)
   const supplementSync = useMemo(
     () => (syncPrefs.supplements ? extractSupplementNutritionInputs(selectedDate, S, currentDayLogs) : { items: [], totalCreatineGrams: 0 }),
     [syncPrefs.supplements, selectedDate, S, currentDayLogs]
@@ -107,9 +162,10 @@ export function useCalorieCounter({}) {
       ? extractHydrationSync(S, selectedDate, baseDayTotals, {
           totalCreatineGrams: supplementSync.totalCreatineGrams,
           totalCaffeineMg: caffeineSync.totalCaffeineMg,
+          workoutBurnSummary,
         })
-      : { items: [], extraWaterMl: 0, reasons: [] }),
-    [syncPrefs.hydration, S, selectedDate, baseDayTotals, supplementSync.totalCreatineGrams, caffeineSync.totalCaffeineMg]
+      : { items: [], extraWaterMl: 0, workoutExtraWaterMl: 0, reasons: [] }),
+    [syncPrefs.hydration, S, selectedDate, baseDayTotals, supplementSync.totalCreatineGrams, caffeineSync.totalCaffeineMg, workoutBurnSummary]
   )
 
   const syncedInputs = useMemo(() => {
@@ -250,21 +306,7 @@ export function useCalorieCounter({}) {
     })
   }, [selectedDate, syncWithRegimen, todayRegimenData, caloriesState.days, caloriesState.goals, update])
 
-  // Workout burn & Training Day Calorie Cycling for selectedDate
-  const dayWorkouts = useMemo(
-    () => (S?.workouts || []).filter(w => (w?.d || w?.date) === selectedDate),
-    [S?.workouts, selectedDate]
-  )
-  const hasWorkoutToday = dayWorkouts.length > 0
-  const workoutBurnKcal = useMemo(() => {
-    return dayWorkouts.reduce((sum, w) => {
-      if (Number(w?.kcal) > 0) return sum + Number(w.kcal)
-      if (Number(w?.calories) > 0) return sum + Number(w.calories)
-      const dur = Number(w?.durationMin || w?.duration || 45)
-      return sum + Math.round(dur * 6.5)
-    }, 0)
-  }, [dayWorkouts])
-
+  // Training Day Calorie Cycling for selectedDate
   const effectiveGoals = useMemo(() => {
     const bonus = hasWorkoutToday && goals?.trainingDayCycling && Number(goals?.trainingDayBonusKcal) > 0
       ? Math.round(Number(goals.trainingDayBonusKcal))
@@ -279,9 +321,14 @@ export function useCalorieCounter({}) {
     }
   }, [goals, hasWorkoutToday])
 
+  const workoutBurnByDate = useMemo(
+    () => buildDailyWorkoutBurnMap(S?.workouts, S),
+    [S]
+  )
+
   const weeklyBanking = useMemo(
-    () => calculateWeeklyBanking(days, effectiveGoals.targetKcal || 2000, selectedDate),
-    [days, effectiveGoals.targetKcal, selectedDate]
+    () => calculateWeeklyBanking(days, effectiveGoals.targetKcal || 2000, selectedDate, workoutBurnByDate),
+    [days, effectiveGoals.targetKcal, selectedDate, workoutBurnByDate]
   )
 
   // Yesterday's ISO date & logs for 1-tap repeat
@@ -375,6 +422,7 @@ export function useCalorieCounter({}) {
     dayTotals,
     hasWorkoutToday,
     workoutBurnKcal,
+    workoutBurnSummary,
     yesterdayLogs,
     realStreak,
     waterGlasses,

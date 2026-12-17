@@ -16,6 +16,139 @@ import {
   summarizeStressAndVitals, summarizeSubjectiveFeedback,
 } from './reader-body.js';
 import { summarizeConnectedHealth, summarizeDailyLogs } from './analysis-data.js';
+import { estimateWorkoutBurn } from '../../workouts/mets-engine.js';
+
+function summarizeWeeklyEnergyBalance(state, clientContext, today) {
+  const parts = [];
+  const todayMs = Date.parse(`${today}T12:00:00Z`);
+
+  // 1. Compute 7-day METs workout energy expenditure from server state (or clientContext fallback)
+  let sessions7d = 0;
+  let totalGrossKcal = 0;
+  let totalNetActiveKcal = 0;
+  let totalDurationMin = 0;
+  let totalActiveMin = 0;
+  let weightedMetSum = 0;
+  let todayNetActiveKcal = 0;
+  let todayGrossKcal = 0;
+
+  const workouts = Array.isArray(state?.workouts) ? state.workouts : [];
+  const profile = {
+    weightKg:
+      clientContext?.userProfile?.currentWeightKg ||
+      state?.calories?.profile?.weightKg ||
+      state?.profile?.weightKg ||
+      (Array.isArray(state?.bodyweight) && state.bodyweight.length
+        ? state.bodyweight[state.bodyweight.length - 1]?.w
+        : null),
+    heightCm: clientContext?.userProfile?.heightCm || state?.calories?.profile?.heightCm || state?.profile?.heightCm,
+    age: clientContext?.userProfile?.age || state?.calories?.profile?.age || state?.profile?.age,
+    sex: clientContext?.userProfile?.gender || state?.calories?.profile?.sex || state?.profile?.gender
+  };
+
+  if (workouts.length > 0 && Number.isFinite(todayMs)) {
+    for (const w of workouts) {
+      if (!w) continue;
+      const rawDate = w.d || w.date || (w.start ? new Date(w.start).toISOString().slice(0, 10) : null);
+      if (!rawDate) continue;
+      const iso = String(rawDate).slice(0, 10);
+      const ms = Date.parse(`${iso}T12:00:00Z`);
+      if (!Number.isFinite(ms)) continue;
+      const diffDays = Math.round((todayMs - ms) / 86400000);
+      if (diffDays < 0 || diffDays > 6) continue;
+
+      const burn = estimateWorkoutBurn(w, profile);
+      if (!burn) continue;
+      sessions7d += 1;
+      totalGrossKcal += burn.grossKcal;
+      totalNetActiveKcal += burn.netActiveKcal;
+      totalDurationMin += burn.durationMin;
+      totalActiveMin += burn.activeWorkMin;
+      weightedMetSum += burn.effectiveAvgMet * burn.durationMin;
+      if (iso === today) {
+        todayNetActiveKcal += burn.netActiveKcal;
+        todayGrossKcal += burn.grossKcal;
+      }
+    }
+  } else if (clientContext?.weeklyEnergyBalance) {
+    const web = clientContext.weeklyEnergyBalance;
+    sessions7d = Number(web.sessions7d) || 0;
+    totalGrossKcal = Number(web.totalGrossKcal) || 0;
+    totalNetActiveKcal = Number(web.totalNetActiveKcal) || 0;
+    totalDurationMin = Number(web.totalDurationMin) || 0;
+    totalActiveMin = Number(web.totalActiveMin) || 0;
+    weightedMetSum = (Number(web.avgEffectiveMet) || 0) * totalDurationMin;
+    todayNetActiveKcal = Number(web.todayNetActiveKcal) || 0;
+    todayGrossKcal = Number(web.todayGrossKcal) || 0;
+  }
+
+  const avgEffectiveMet = totalDurationMin > 0
+    ? Number((weightedMetSum / totalDurationMin).toFixed(2))
+    : (Number(clientContext?.weeklyEnergyBalance?.avgEffectiveMet) || 0);
+  const activePct = totalDurationMin > 0 ? Math.round((totalActiveMin / totalDurationMin) * 100) : 0;
+
+  if (sessions7d > 0) {
+    parts.push(
+      `تمرینات ۷ روز اخیر (METs): ${sessions7d} جلسه | مجموع کالری خالص فعال: ${Math.round(totalNetActiveKcal)} کیلوکالری (کالری کل: ${Math.round(totalGrossKcal)} کیلوکالری) | میانگین شدت: ${avgEffectiveMet} MET | نسبت کار فعال: ${activePct}٪`
+    );
+    if (todayNetActiveKcal > 0) {
+      parts.push(`کالری سوزانده‌شده امروز: ${Math.round(todayNetActiveKcal)} کیلوکالری خالص فعال (${Math.round(todayGrossKcal)} کل)`);
+    }
+  }
+
+  // 2. Compute 7-day nutrition intake & real energy balance from state.calories (or clientContext)
+  const calDays = state?.calories?.days && typeof state.calories.days === 'object' ? state.calories.days : null;
+  const targetKcal = Number(state?.calories?.goals?.targetKcal || clientContext?.weeklyEnergyBalance?.targetKcal) || 0;
+  let loggedFoodDays = 0;
+  let totalIntake7d = 0;
+  let todayIntakeKcal = 0;
+
+  if (calDays && Number.isFinite(todayMs)) {
+    for (const [iso, dayLog] of Object.entries(calDays)) {
+      const ms = Date.parse(`${String(iso).slice(0, 10)}T12:00:00Z`);
+      if (!Number.isFinite(ms)) continue;
+      const diffDays = Math.round((todayMs - ms) / 86400000);
+      if (diffDays < 0 || diffDays > 6) continue;
+
+      let dayKcal = 0;
+      for (const slot of ['breakfast', 'lunch', 'dinner', 'snack']) {
+        const items = Array.isArray(dayLog?.[slot]) ? dayLog[slot] : [];
+        for (const item of items) {
+          if (item && item.consumed !== false && Number(item.kcal) > 0) {
+            dayKcal += Number(item.kcal);
+          }
+        }
+      }
+      if (dayKcal > 0) {
+        loggedFoodDays += 1;
+        totalIntake7d += dayKcal;
+        if (iso === today) todayIntakeKcal = Math.round(dayKcal);
+      }
+    }
+  } else if (clientContext?.weeklyEnergyBalance) {
+    loggedFoodDays = Number(clientContext.weeklyEnergyBalance.loggedFoodDays) || 0;
+    totalIntake7d = (Number(clientContext.weeklyEnergyBalance.avgIntakeKcal) || 0) * loggedFoodDays;
+    todayIntakeKcal = Number(clientContext.weeklyEnergyBalance.todayIntakeKcal) || 0;
+  }
+
+  if (loggedFoodDays > 0) {
+    const avgIntake = Math.round(totalIntake7d / loggedFoodDays);
+    const avgDailyBurnNet = Math.round(totalNetActiveKcal / 7);
+    const netDailyVsTarget = targetKcal > 0 ? Math.round(avgIntake - (targetKcal + avgDailyBurnNet)) : null;
+    parts.push(
+      `تغذیه ۷ روز اخیر (${loggedFoodDays} روز ثبت‌شده): میانگین دریافتی ${avgIntake} کیلوکالری/روز${targetKcal > 0 ? ` | هدف پایه: ${targetKcal} کیلوکالری` : ''}${todayIntakeKcal > 0 ? ` | دریافتی امروز: ${todayIntakeKcal} کیلوکالری` : ''}`
+    );
+    if (netDailyVsTarget !== null) {
+      const sign = netDailyVsTarget > 0 ? `+${netDailyVsTarget}` : `${netDailyVsTarget}`;
+      parts.push(
+        `تراز واقعی روزانه (دریافتی منهای هدف پایه + میانگین تمرین فعال ${avgDailyBurnNet} کالری/روز): ${sign} کیلوکالری/روز`
+      );
+    }
+  }
+
+  if (parts.length === 0) return '';
+  return `[تراز انرژی و کالری‌سوزی ۷ روز اخیر (METs Energy Balance)]:\n• ${parts.join('\n• ')}`;
+}
 
 function summarizeTrainingTrends(state, today) {
   const workouts = Array.isArray(state?.workouts) ? state.workouts : [];
@@ -133,6 +266,7 @@ export function extractFullUserRagProfile(uid, clientContext = null, { readHealt
   const volumeLoadSummary = summarizeMuscleVolumeLoad(state, clientContext);
   const liftProgressionSummary = summarizeLiftProgression(state);
   const trends = summarizeTrainingTrends(state, today);
+  const weeklyEnergyBalance = summarizeWeeklyEnergyBalance(state, clientContext, today);
 
   // Client context workout plan if provided
   const workoutPlan = clientContext?.workoutPlan;
@@ -160,6 +294,7 @@ export function extractFullUserRagProfile(uid, clientContext = null, { readHealt
     volumeLoadSummary,
     liftProgressionSummary,
     trends.text,
+    weeklyEnergyBalance,
     `• برنامه‌ها و روتین‌های تمرینی کاربر (از صفحه برنامه):\n${routinesSummary}`,
     `• سابقه وزن: ${bwSummary}`,
     `• وضعیت کافئین:\n${caffeineSummary}`,

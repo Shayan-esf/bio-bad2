@@ -61,7 +61,7 @@ export default function TodayArticlesCard() {
       {/* Clean Section Header (matching VideoCoursesCarousel) */}
       <div className="flex items-center justify-between gap-3 px-0.5">
         <div className="flex min-w-0 items-center gap-2.5">
-          <CardIcon name="book" tone="mint" size="sm" className="shadow-2xs" />
+          <CardIcon name="book" tone="mint" size="md" className="shadow-2xs" />
           <h3 className="m-0 min-w-0 truncate text-lg font-extrabold leading-tight tracking-tight text-[var(--label)] sm:text-xl">
             {isFa ? 'مقالات و پادکست‌ها' : 'Articles & Podcasts'}
           </h3>

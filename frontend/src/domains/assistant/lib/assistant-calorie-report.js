@@ -1,6 +1,8 @@
 import { fetchHealthSummary } from '@domains/health/platform/health-api.js'
 import { getProviderStatus, loadHealthConfig, readProviderAggregates } from '@domains/health/platform/health-provider.js'
 import { calculateDayTotals } from '@domains/nutrition/features/calories/calorie-model.js'
+import { workoutDay } from '@domains/workout/lib/history/history.js'
+import { estimateWorkoutBurnLocal } from '@domains/workout/lib/mets-burn.js'
 import { fmtDate, fmtNum, todayISO } from '@shared/lib/i18n/format.js'
 import { AI_SHORTCUTS } from './assistant-prompt-bank.js'
 
@@ -46,15 +48,27 @@ export async function answerCalorieReport(message, state, signal) {
   const syncedTotal = synced?.totalCalories > (synced?.activeCalories ?? 0) ? synced.totalCalories : null
   const total = [device?.totalCalories, syncedTotal].find(knownCalories)
   const active = [device?.activeCalories, synced?.activeCalories].find(knownCalories)
+  const todayWorkouts = (state?.workouts || []).filter(w => workoutDay(w) === date)
+  const todayMetsBurn = todayWorkouts.reduce((acc, w) => {
+    const b = estimateWorkoutBurnLocal(w, state)
+    if (!b) return acc
+    return { net: acc.net + b.netActiveKcal, gross: acc.gross + b.grossKcal }
+  }, { net: 0, gross: 0 })
   const source = value => knownCalories(device?.[value]) ? 'دستگاه متصل' : 'دادهٔ همگام‌شدهٔ سلامت'
   const lines = [
     intake == null ? '• ورودی: غذای مصرف‌شده با کالری مشخص ثبت نشده است.' : `• ورودی ثبت‌شده در بیوپاد: ${kcal(intake)}`,
     total == null ? '• خروجی کل: داده‌ای برای امروز در دسترس نیست.' : `• خروجی کل (${source('totalCalories')}): ${kcal(total)}`,
   ]
   if (active != null) lines.push(`• کالری فعالیت (${source('activeCalories')}): ${kcal(active)}`)
+  if (todayMetsBurn.net > 0) {
+    lines.push(`• کالری خالص فعال تمرین امروز (METs بیوپاد): ${kcal(todayMetsBurn.net)} (کل تمرین: ${kcal(todayMetsBurn.gross)})`)
+  }
   const insight = intake == null ? 'برای مقایسه، اول وعده‌های مصرف‌شدهٔ امروز را ثبت کن.'
-    : total == null ? 'کالری غذاها ثبت شده، ولی برای مقایسه هنوز دادهٔ خروجی کل لازم است.'
-      : `اختلاف ثبت‌شده تا این لحظه (ورودی منهای خروجی) ${kcal(intake - total)} است.`
+    : total != null
+      ? `اختلاف ثبت‌شده تا این لحظه (ورودی منهای خروجی) ${kcal(intake - total)} است.`
+      : todayMetsBurn.net > 0
+        ? `تا الان ${kcal(intake)} دریافت کرده و ${kcal(todayMetsBurn.net)} کالری خالص فعال در تمرین سوزانده‌ای (خالص دریافتی: ${kcal(Math.max(0, intake - todayMetsBurn.net))}).`
+        : 'کالری غذاها ثبت شده، ولی برای مقایسه هنوز دادهٔ خروجی کل لازم است.'
   return {
     ...base,
     action: intake == null ? foodAction : total == null ? { label: 'باز کردن داده‌های سلامت', route: '/health' } : null,

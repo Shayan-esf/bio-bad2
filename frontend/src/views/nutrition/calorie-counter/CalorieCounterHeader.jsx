@@ -12,6 +12,7 @@ export default function CalorieCounterHeader({
       icon="apple"
       iconColor="emerald"
       iconSize="lg"
+      heroImage="hero-calories.webp"
       onBack={() => (window.history.length > 1 ? nav(-1) : nav('/home'))}
       onShare={() => setShowShareDialog(true)}
       shareTitle="اشتراک‌گذاری خلاصه کالری"

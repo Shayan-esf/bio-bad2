@@ -1,5 +1,7 @@
 import { todayISO } from '@shared/lib/i18n/format.js'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
+import { workoutDay } from '@domains/workout/lib/history/history.js'
+import { estimateWorkoutBurnLocal } from '@domains/workout/lib/mets-burn.js'
 
 export const DEFAULT_WATER_GOAL_ML = 3000
 
@@ -84,6 +86,76 @@ export const HYDRATION_ACTIVITY_RATIOS = [
 ]
 
 /**
+ * Computes sweat-replacement water bonus (ml) for a given day's workouts using METs net active burn
+ * and active workout duration. Falls back to +500ml for quick-logged workouts without detailed entries.
+ */
+export function calculateWorkoutHydrationBonus(S, isoDate = todayISO()) {
+  const dayWorkouts = (S?.workouts || []).filter(w => w && (workoutDay(w) === isoDate || w.d === isoDate))
+  if (!dayWorkouts.length) {
+    return {
+      bonusMl: 0,
+      netActiveKcal: 0,
+      activeWorkMin: 0,
+      effectiveAvgMet: 0,
+      sessions: 0,
+      hasDetailedWorkout: false,
+    }
+  }
+
+  let hasDetailedWorkout = false
+  let netActiveKcal = 0
+  let activeWorkMin = 0
+  let totalMin = 0
+  let weightedMet = 0
+
+  for (const w of dayWorkouts) {
+    const detailed = Boolean(
+      (Array.isArray(w.entries) && w.entries.length > 0) ||
+      (Number(w.end) > Number(w.start)) ||
+      Number(w.durationMin) > 0 ||
+      Number(w.duration) > 0
+    )
+    if (detailed) hasDetailedWorkout = true
+
+    const burn = estimateWorkoutBurnLocal(w, S)
+    if (!burn) continue
+    netActiveKcal += burn.netActiveKcal
+    activeWorkMin += burn.activeWorkMin
+    totalMin += burn.durationMin
+    weightedMet += burn.effectiveAvgMet * burn.durationMin
+  }
+
+  const effectiveAvgMet = totalMin > 0 ? Number((weightedMet / totalMin).toFixed(2)) : 0
+
+  if (!hasDetailedWorkout) {
+    return {
+      bonusMl: 500,
+      netActiveKcal: Math.round(netActiveKcal),
+      activeWorkMin: Math.round(activeWorkMin),
+      effectiveAvgMet,
+      sessions: dayWorkouts.length,
+      hasDetailedWorkout: false,
+    }
+  }
+
+  // ~160ml per 100 net active kcal (aligned with 150-250ml per 100 active kcal / 15m high-MET work),
+  // scaled slightly upward for high-sweat vigorous sessions (MET >= 5.0).
+  const intensityFactor = effectiveAvgMet >= 5.0 ? 1.15 : effectiveAvgMet >= 4.0 ? 1.05 : 1.0
+  const rawMl = netActiveKcal * 1.6 * intensityFactor
+  const roundedMl = Math.round(rawMl / 50) * 50
+  const bonusMl = Math.min(1500, Math.max(250, roundedMl))
+
+  return {
+    bonusMl,
+    netActiveKcal: Math.round(netActiveKcal),
+    activeWorkMin: Math.round(activeWorkMin),
+    effectiveAvgMet,
+    sessions: dayWorkouts.length,
+    hasDetailedWorkout: true,
+  }
+}
+
+/**
  * Calculates daily water target in ml based on athlete bodyweight and training status,
  * or manual override according to S.hydrationGoalMode ('smart' | 'manual').
  */
@@ -95,7 +167,7 @@ export function calculateDailyWaterGoal(S, isoDate = todayISO()) {
     return Number(S.hydrationGoal)
   }
 
-  // Smart calculation based on weight, activity ratio, and training days
+  // Smart calculation based on weight, activity ratio, and METs workout intensity
   const bwList = S?.bodyweight || []
   const lastBw = bwList.length > 0 ? bwList[bwList.length - 1]?.w : null
   const weightKg = Number(S?.hydrationCustomWeight || lastBw) > 30
@@ -105,11 +177,13 @@ export function calculateDailyWaterGoal(S, isoDate = todayISO()) {
   const ratio = Number(S?.hydrationRatio) || 35
   let target = Math.round((weightKg * ratio) / 100) * 100 // rounded to nearest 100ml
 
-  // Check if athlete has workouts on this day -> add 500ml unless disabled
+  // Check if athlete has workouts on this day -> dynamic METs sweat-replacement bonus unless disabled
   const addWorkoutBonus = S?.hydrationWorkoutAdd !== false
-  const hasWorkout = (S?.workouts || []).some(w => w?.d === isoDate)
-  if (addWorkoutBonus && hasWorkout) {
-    target += 500
+  if (addWorkoutBonus) {
+    const workoutBonus = calculateWorkoutHydrationBonus(S, isoDate)
+    if (workoutBonus.bonusMl > 0) {
+      target += workoutBonus.bonusMl
+    }
   }
 
   // Check creatine intake bonus -> add 400ml for intracellular hydration
@@ -147,6 +221,10 @@ export function hydrationOf(S, isoDate = todayISO()) {
   // Flagged as deficit if evening or substantial gap (>30% missing)
   const isDeficit = !isMet && total < target * 0.7
 
+  const workoutBonus = S?.hydrationWorkoutAdd !== false
+    ? calculateWorkoutHydrationBonus(S, isoDate)
+    : { bonusMl: 0, netActiveKcal: 0, activeWorkMin: 0, effectiveAvgMet: 0, sessions: 0, hasDetailedWorkout: false }
+
   return {
     date: isoDate,
     total,
@@ -157,7 +235,8 @@ export function hydrationOf(S, isoDate = todayISO()) {
     isMet,
     deficitMl,
     isDeficit,
-    hasWorkout: (S?.workouts || []).some(w => w?.d === isoDate),
+    hasWorkout: workoutBonus.sessions > 0,
+    workoutBonus,
   }
 }
 

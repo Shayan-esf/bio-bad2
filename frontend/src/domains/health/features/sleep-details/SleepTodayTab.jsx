@@ -82,6 +82,8 @@ export default function SleepTodayTab({
         tone="purple"
         icon="moon"
         title={isFa ? 'تقویم خواب' : 'Sleep Calendar'}
+        titleClassName="text-[18px]"
+        hideSubtitle
       />
 
       {/* 2. Self-Report Quick Sleep Check-in, Quality & Environmental Factors */}
@@ -90,16 +92,9 @@ export default function SleepTodayTab({
           <div className="flex items-center gap-2 min-w-0">
             <CardIcon name="pencil" tone="purple" size="sm" />
             <div className="min-w-0">
-              <h3 className="m-0 text-sm font-black text-[var(--label)]">
-                {isFa ? 'خوداظهاری سریع خواب و کیفیت شبانه' : 'Quick Sleep Self-Report'}
+              <h3 className="m-0 text-[18px] font-black text-[var(--label)]">
+                {isFa ? 'ثبت سریع خواب' : 'Quick Sleep Log'}
               </h3>
-              <p className="m-0 mt-0.5 text-[11px] text-[var(--label-2)]">
-                {manualEntry?.recorded
-                  ? (isFa
-                      ? `ثبت‌شده: ${formatDurationFa(manualEntry.mainMinutes)} (${toPersianDigits(manualEntry.bedTime)} تا ${toPersianDigits(manualEntry.wakeTime)})`
-                      : `Logged: ${formatDuration(manualEntry.mainMinutes)} (${manualEntry.bedTime}–${manualEntry.wakeTime})`)
-                  : (isFa ? 'با یک لمس مدت خواب، کیفیت و عوامل دیشب را ثبت کن' : 'One-tap log for duration, quality & factors')}
-              </p>
             </div>
           </div>
 
@@ -210,16 +205,9 @@ export default function SleepTodayTab({
           <div className="flex items-center gap-2 min-w-0">
             <CardIcon name="bolt" tone="purple" size="sm" />
             <div className="min-w-0">
-              <h3 className="m-0 text-sm font-black text-[var(--label)]">
+              <h3 className="m-0 text-[18px] font-black text-[var(--label)]">
                 {isFa ? 'چرت ریکاوری سریع (Nap)' : 'Quick Recovery Nap'}
               </h3>
-              <p className="m-0 mt-0.5 text-[11px] text-[var(--label-2)]">
-                {manualEntry?.napMinutes > 0
-                  ? (isFa
-                      ? `امروز ${toPersianDigits(manualEntry.napMinutes)} دقیقه چرت ثبت شده`
-                      : `${manualEntry.napMinutes}m nap logged today`)
-                  : (isFa ? 'جبران سریع کسری خواب و بازیابی هوشیاری' : 'Boost alertness & recover sleep debt')}
-              </p>
             </div>
           </div>
           {manualEntry?.napMinutes > 0 && (
@@ -255,12 +243,9 @@ export default function SleepTodayTab({
             <div className="flex items-center gap-2 min-w-0">
               <CardIcon name="sparkles" tone="purple" size="sm" />
               <div className="min-w-0">
-                <h3 className="m-0 text-sm font-black text-[var(--label)]">
+                <h3 className="m-0 text-[18px] font-black text-[var(--label)]">
                   {isFa ? 'نیاز خواب امروز' : 'Daily Sleep Need'}
                 </h3>
-                <p className="m-0 mt-0.5 text-[11px] text-[var(--label-2)]">
-                  {isFa ? 'بر اساس تمرین و بدهی خواب' : 'Based on load & sleep debt'}
-                </p>
               </div>
             </div>
             <strong className="shrink-0 rounded-xl bg-purple-500/10 px-2.5 py-1 text-xs font-black text-purple-700 dark:text-purple-300 tabular-nums">
@@ -346,12 +331,9 @@ export default function SleepTodayTab({
           <div className="mb-3 flex items-center gap-2">
             <CardIcon name="heart" tone="purple" size="sm" />
             <div>
-              <h3 className="m-0 text-sm font-black text-[var(--label)]">
+              <h3 className="m-0 text-[18px] font-black text-[var(--label)]">
                 {isFa ? 'سیگنال‌های حیاتی خواب' : 'Sleep Vitals'}
               </h3>
-              <p className="m-0 mt-0.5 text-[11px] text-[var(--label-2)]">
-                {isFa ? 'ثبت سنسور ساعت در شب' : 'Overnight wearable readings'}
-              </p>
             </div>
           </div>
 
@@ -399,11 +381,8 @@ export default function SleepTodayTab({
         <div className="flex items-center gap-2.5 min-w-0">
           <CardIcon name="chart" tone="purple" size="sm" />
           <div className="min-w-0">
-            <div className="text-xs font-black text-[var(--label)]">
+            <div className="text-[18px] font-black text-[var(--label)]">
               {isFa ? 'آمار و بدهی خواب' : 'Sleep Insights & Debt'}
-            </div>
-            <div className="mt-0.5 text-[11px] text-[var(--label-2)]">
-              {isFa ? 'تحلیل ۷ روزه و فازهای خواب' : '7-day stats & sleep stages'}
             </div>
           </div>
         </div>

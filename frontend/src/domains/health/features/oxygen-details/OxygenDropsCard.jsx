@@ -1,7 +1,7 @@
 import { useState, useMemo } from 'react'
 import { toPersianDigits, getPersianDate } from '@shared/lib/i18n/persian-date.js'
 import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
-import Icon from '@shared/ui/Icon.jsx'
+import HeartCardHeader, { HeartCardTabs } from '../heart-details/HeartCardHeader.jsx'
 import { BiometricBarChart } from '@shared/ui/charts/index.js'
 import { MOCK_OXYGEN_DROPS } from '../../lib/oxygen/oxygen-helper.js'
 
@@ -18,8 +18,7 @@ export default function OxygenDropsCard({
   hasData = true
 }) {
   const isFa = baseLang(getLang()) === 'fa'
-  const [selectedPeriod, setSelectedPeriod] = useState('30d') // '7d' | '30d'
-  const [selectedMode, setSelectedMode] = useState('night') // 'all' | 'night'
+  const [selectedPeriod, setSelectedPeriod] = useState('30d') // '7d' | '30d' | '180d'
   const [selectedId, setSelectedId] = useState(null)
 
   // Resolve raw source items
@@ -28,34 +27,28 @@ export default function OxygenDropsCard({
     return hasData ? MOCK_OXYGEN_DROPS : []
   }, [drops, hasData])
 
-  // Filter drops based on selected period & mode
+  // Filter drops based on selected period
   const filteredDrops = useMemo(() => {
     if (!sourceDrops || sourceDrops.length === 0) return []
     let list = [...sourceDrops]
 
-    // 1. Filter by mode (night vs all)
-    if (selectedMode === 'night') {
-      list = list.filter(d => d.isNight !== false)
-    }
-
-    // 2. Filter by period (7d vs 30d)
-    if (selectedPeriod === '7d') {
-      const now = Date.now()
-      const sevenDaysAgo = now - 7 * 24 * 60 * 60 * 1000
+    const periodDays = { '7d': 7, '30d': 30, '180d': 180 }[selectedPeriod] || 30
+    if (selectedPeriod !== '180d') {
+      const cutoff = Date.now() - periodDays * 24 * 60 * 60 * 1000
       const recentTimeBased = list.filter(d => {
         const t = d.timestamp ? new Date(d.timestamp).getTime() : (d.date ? new Date(d.date).getTime() : null)
-        return t ? t >= sevenDaysAgo : false
+        return t ? t >= cutoff : false
       })
       if (recentTimeBased.length > 0) {
         list = recentTimeBased
-      } else {
+      } else if (selectedPeriod === '7d') {
         // Fallback for mock/sample drops: slice the last 4 events
         list = list.slice(Math.max(0, list.length - 4))
       }
     }
 
     return list
-  }, [sourceDrops, selectedMode, selectedPeriod])
+  }, [sourceDrops, selectedPeriod])
 
   // Compute aggregate totals dynamically from active filtered drops
   const computedStats = useMemo(() => {
@@ -135,12 +128,17 @@ export default function OxygenDropsCard({
     if (selectedPeriod === '7d') {
       return isFa ? '۷ روز اخیر تا امروز' : 'Last 7 days to today'
     }
+    if (selectedPeriod === '180d') {
+      return isFa ? '۶ ماه اخیر تا امروز' : 'Last 6 months to today'
+    }
     return isFa ? '۳۰ روز اخیر تا امروز' : 'Last 30 days to today'
   }, [selectedPeriod, isFa])
 
   const insightText = useMemo(() => {
     const periodLabel = selectedPeriod === '7d'
       ? (isFa ? '۷ روز اخیر' : 'last 7 days')
+      : selectedPeriod === '180d'
+      ? (isFa ? '۶ ماه اخیر' : 'last 6 months')
       : (isFa ? '۳۰ روز اخیر' : 'last 30 days')
 
     if (!hasData || computedStats.totalMinutes === 0) {
@@ -155,86 +153,44 @@ export default function OxygenDropsCard({
   }, [hasData, computedStats, selectedPeriod, isFa])
 
   return (
-    <div dir="rtl" className="rounded-[24px] bg-white dark:bg-slate-900 border border-slate-200/60 dark:border-white/10 shadow-[0_2px_12px_rgba(0,0,0,0.03)] p-4 text-right">
-      {/* 1. Card Header - Right aligned title, Left aligned mode pills */}
-      <div className="flex items-start justify-between gap-2 mb-2.5">
-        <div className="text-right">
-          <h4 className="text-[14px] font-bold text-[#0A090A] dark:text-white m-0 leading-tight">
-            {isFa ? 'زمان‌های ثبت‌شده زیر ۹۰٪' : 'Logged Times Under 90%'}
-          </h4>
-          <span className="text-[10px] text-[#777677] dark:text-slate-400 mt-0.5 block">
-            {periodSubtitle}
-          </span>
-        </div>
+    <section className="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-white/10 shadow-xs p-4 sm:p-5 text-start">
+      {/* 1. Standardized Header with Squircle Icon & Accessible Tabs */}
+      <HeartCardHeader
+        icon="trendingDown"
+        tone="cyan"
+        title={isFa ? 'زمان‌های ثبت‌شده زیر ۹۰٪' : 'Logged Times Under 90%'}
+        controls={
+          <HeartCardTabs
+            fullWidth
+            tone="cyan"
+            ariaLabel={isFa ? 'بازه زمان‌های افت اکسیژن' : 'Oxygen desaturation period'}
+            value={selectedPeriod}
+            onChange={(nextPeriod) => {
+              setSelectedPeriod(nextPeriod)
+              setSelectedId(null)
+            }}
+            options={[
+              { id: '7d', label: isFa ? 'هفته' : 'Week' },
+              { id: '30d', label: isFa ? 'ماه' : 'Month' },
+              { id: '180d', label: isFa ? '۶ ماه' : '6 Months' },
+            ]}
+          />
+        }
+      />
 
-        {/* Left: Mode Pills (همه / شبانه) */}
-        <div className="p-0.5 rounded-full bg-[#F4F4F4] dark:bg-slate-800 flex items-center shrink-0">
-          {[
-            { id: 'all', label: isFa ? 'همه' : 'All' },
-            { id: 'night', label: isFa ? 'شبانه' : 'Night' }
-          ].map(p => {
-            const isSelected = selectedMode === p.id
-            return (
-              <button
-                key={p.id}
-                type="button"
-                onClick={() => {
-                  setSelectedMode(p.id)
-                  setSelectedId(null)
-                }}
-                className={`px-3 py-1 rounded-full text-[11px] font-bold transition-all cursor-pointer ${
-                  isSelected
-                    ? 'bg-white dark:bg-slate-700 text-[#0A090A] dark:text-white shadow-xs'
-                    : 'text-[#777677] dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
-                }`}
-              >
-                {p.label}
-              </button>
-            )
-          })}
-        </div>
-      </div>
-
-      {/* 2. Period Tabs: ۷ روز اخیر / ۳۰ روز اخیر */}
-      <div className="flex items-center gap-2 mb-3">
-        {[
-          { id: '7d', label: isFa ? '۷ روز اخیر' : 'Last 7 Days' },
-          { id: '30d', label: isFa ? '۳۰ روز اخیر' : 'Last 30 Days' }
-        ].map(tab => {
-          const isSelected = selectedPeriod === tab.id
-          return (
-            <button
-              key={tab.id}
-              type="button"
-              onClick={() => {
-                setSelectedPeriod(tab.id)
-                setSelectedId(null)
-              }}
-              className={`px-3 py-1 rounded-xl text-[11px] font-bold transition-all cursor-pointer ${
-                isSelected
-                  ? 'bg-cyan-500/10 text-cyan-700 dark:text-cyan-300 border border-cyan-500/20'
-                  : 'bg-slate-100/80 dark:bg-slate-800 text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 border border-transparent'
-              }`}
-            >
-              {tab.label}
-            </button>
-          )
-        })}
-      </div>
-
-      {/* 3. Headline Stat - Right aligned */}
-      <div className="mb-3 text-right">
-        <div className="flex items-baseline justify-start font-mono">
-          <span className="text-[24px] font-black text-[#0A090A] dark:text-white leading-none">
+      {/* 2. Headline Stat */}
+      <div className="mb-3 text-start">
+        <div className="flex items-baseline gap-1.5">
+          <span className="text-[30px] sm:text-[32px] font-black text-[var(--label)] leading-none tracking-tight tabular-nums">
             {hasData ? toPersianDigits(computedStats.totalMinutes) : '۰'}
           </span>
-          <span className="text-[12px] font-bold text-[#BFBFBF] ms-1">
+          <span className="text-xs font-bold text-slate-400">
             {isFa ? 'دقیقه' : 'min'}
           </span>
         </div>
-        <div className="text-[10px] text-[#BFBFBF] dark:text-slate-400 mt-0.5 text-right">
+        <div className="text-[11px] font-medium text-slate-400 dark:text-slate-500 mt-1">
           {hasData && computedStats.nightsCount > 0
-            ? (isFa ? `مجموع، در ${toPersianDigits(computedStats.nightsCount)} شب` : `Total across ${computedStats.nightsCount} nights`)
+            ? (isFa ? `مجموع، در ${toPersianDigits(computedStats.nightsCount)} شب (${periodSubtitle})` : `Total across ${computedStats.nightsCount} nights (${periodSubtitle})`)
             : (isFa ? 'بدون افت تنفسی' : 'No desaturation episodes')}
         </div>
       </div>
@@ -280,13 +236,6 @@ export default function OxygenDropsCard({
         />
       )}
 
-      {/* 5. Clinical Context AI Insight */}
-      <div className="mt-3 p-3 rounded-2xl bg-[#F7F7F7] dark:bg-slate-800/60 border border-slate-200/40 dark:border-white/5 flex items-start gap-2.5 text-right">
-        <Icon name="sparkles" size={14} className="text-cyan-500 shrink-0 mt-0.5" />
-        <p className="text-[10px] text-[#0A090A] dark:text-slate-300 leading-[1.6] m-0 text-right">
-          {insightText}
-        </p>
-      </div>
-    </div>
+    </section>
   )
 }

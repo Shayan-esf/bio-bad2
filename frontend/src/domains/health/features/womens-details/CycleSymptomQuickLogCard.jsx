@@ -1,6 +1,7 @@
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import Icon from '@shared/ui/Icon.jsx'
+import CardHeader from '@shared/ui/CardHeader.jsx'
 import { CYCLE_PHASES } from '../../lib/womens/womens-model.js'
 
 /**
@@ -8,10 +9,10 @@ import { CYCLE_PHASES } from '../../lib/womens/womens-model.js'
  * [('physical', 'cramps'), ('physical', 'headache'), ('physical', 'fatigue'), ('mood', 'irritable')]
  */
 const QUICK_SYMPTOMS = [
-  { groupId: 'physical', optionId: 'cramps', labelFa: 'گرفتگی', labelEn: 'Cramps', icon: 'bolt' },
-  { groupId: 'physical', optionId: 'headache', labelFa: 'سردرد', labelEn: 'Headache', icon: 'sparkles' },
-  { groupId: 'physical', optionId: 'fatigue', labelFa: 'خستگی', labelEn: 'Fatigue', icon: 'batteryCharging' },
-  { groupId: 'mood', optionId: 'irritable', labelFa: 'زودرنج', labelEn: 'Irritable', icon: 'frown' },
+  { groupId: 'physical', optionId: 'cramps', labelFa: 'گرفتگی', labelEn: 'Cramps', icon: 'bolt', accent: '#FF4D6D', softBg: 'rgba(255, 77, 109, 0.10)', border: 'rgba(255, 77, 109, 0.22)' },
+  { groupId: 'physical', optionId: 'headache', labelFa: 'سردرد', labelEn: 'Headache', icon: 'activity', accent: '#F59E0B', softBg: 'rgba(245, 158, 11, 0.11)', border: 'rgba(245, 158, 11, 0.24)' },
+  { groupId: 'physical', optionId: 'fatigue', labelFa: 'خستگی', labelEn: 'Fatigue', icon: 'moon', accent: '#8B5CF6', softBg: 'rgba(139, 92, 246, 0.11)', border: 'rgba(139, 92, 246, 0.24)' },
+  { groupId: 'mood', optionId: 'irritable', labelFa: 'زودرنج', labelEn: 'Irritable', icon: 'frown', accent: '#EC4899', softBg: 'rgba(236, 72, 153, 0.10)', border: 'rgba(236, 72, 153, 0.22)' },
 ]
 
 /**
@@ -43,70 +44,69 @@ export default function CycleSymptomQuickLogCard({
   return (
     <div className="rounded-[24px] bg-white dark:bg-slate-900 border border-slate-200/60 dark:border-white/10 shadow-[0_2px_12px_rgba(0,0,0,0.03)] p-4 text-start mb-4">
       {/* 1. Header Row */}
-      <div className="flex items-center justify-between gap-2.5 mb-3">
-        <div className="flex items-center gap-2.5 flex-1 min-w-0">
-          <div
-            className="w-[34px] h-[34px] rounded-xl flex items-center justify-center shrink-0 transition-colors"
-            style={{ backgroundColor: `${color}1F`, color }}
+      <CardHeader
+        title={isFa ? 'امروزت چطور بود؟' : 'How was your day?'}
+        icon="note"
+        tone="pink"
+        showOpen={false}
+        className="mb-3!"
+        actions={
+          <span
+            className="text-[10px] font-bold transition-all shrink-0"
+            style={{ color: loggedCount === 0 ? '#777677' : color }}
           >
-            <Icon name="editNote" size={18} />
-          </div>
-
-          <h4 className="text-[13px] font-extrabold text-[#0A090A] dark:text-white m-0 truncate">
-            {isFa ? 'امروزت چطور بود؟' : 'How was your day?'}
-          </h4>
-        </div>
-
-        <span
-          className="text-[9.5px] font-bold transition-all shrink-0"
-          style={{ color: loggedCount === 0 ? '#777677' : color }}
-        >
-          {loggedCount === 0
-            ? (isFa ? 'ثبت نشده' : 'Not logged')
-            : (isFa ? `${toPersianDigits(loggedCount)} مورد ثبت شد` : `${loggedCount} logged`)}
-        </span>
-      </div>
+            {loggedCount === 0
+              ? (isFa ? 'ثبت نشده' : 'Not logged')
+              : (isFa ? `${toPersianDigits(loggedCount)} مورد ثبت شد` : `${loggedCount} logged`)}
+          </span>
+        }
+      />
 
       {/* 2. Quick Symptoms 4-Column Row */}
-      <div className="grid grid-cols-4 gap-2 mb-3">
+      <div className="grid grid-cols-4 gap-2 mb-3.5">
         {QUICK_SYMPTOMS.map((item) => {
           const selected = isSelected(item.groupId, item.optionId)
+          const itemAccent = item.accent || color
           return (
             <button
               key={item.optionId}
               type="button"
               onClick={() => handleToggle(item.groupId, item.optionId)}
-              className="flex flex-col items-center group cursor-pointer transition-transform active:scale-95 focus:outline-none"
+              aria-pressed={selected}
+              className="flex flex-col items-center py-2.5 px-1.5 rounded-[18px] border transition-all duration-200 cursor-pointer active:scale-95 focus:outline-none"
+              style={{
+                backgroundColor: selected ? item.softBg : 'var(--surface-2, #F8FAFC)',
+                borderColor: selected ? item.border : 'rgba(15, 23, 42, 0.05)',
+              }}
             >
-              {/* Stack: blooming halo + 46px inner circle + tick badge */}
-              <div className="relative w-[58px] h-[58px] flex items-center justify-center">
-                {/* Outer Blooming Ring */}
+              {/* Frosted Glass Squircle Icon + Tick Badge */}
+              <div className="relative w-[50px] h-[50px] flex items-center justify-center">
                 <div
-                  className="absolute rounded-full transition-all duration-250 ease-out pointer-events-none"
-                  style={{
-                    width: selected ? 58 : 46,
-                    height: selected ? 58 : 46,
-                    backgroundColor: selected ? `${color}28` : 'transparent',
-                  }}
-                />
-
-                {/* Main Circle */}
-                <div
-                  className="relative w-[46px] h-[46px] rounded-full flex items-center justify-center transition-all duration-200 shadow-2xs"
-                  style={{
-                    backgroundColor: selected ? color : 'var(--surface-2, #F7F7F7)',
-                    color: selected ? '#FFFFFF' : color,
-                  }}
+                  className="w-[46px] h-[46px] rounded-[15px] flex items-center justify-center transition-all duration-200"
+                  style={
+                    selected
+                      ? {
+                          background: `linear-gradient(145deg, ${itemAccent} 0%, ${itemAccent}DD 100%)`,
+                          color: '#FFFFFF',
+                          boxShadow: `0 8px 18px -6px ${itemAccent}88, inset 0 1px 0 rgba(255,255,255,0.35)`,
+                        }
+                      : {
+                          background: `linear-gradient(145deg, rgba(255,255,255,0.96) 0%, ${item.softBg} 100%)`,
+                          color: itemAccent,
+                          border: `1.5px solid ${item.border}`,
+                          boxShadow: `0 6px 14px -8px ${itemAccent}66, inset 0 1px 0 rgba(255,255,255,0.95)`,
+                        }
+                  }
                 >
-                  <Icon name={item.icon} size={20} />
+                  <Icon name={item.icon} size={21} />
                 </div>
 
                 {/* Tick Badge */}
                 <div
-                  className={`absolute end-1 top-1 w-[17px] h-[17px] rounded-full bg-white dark:bg-slate-900 shadow-xs flex items-center justify-center transition-all duration-200 ${
+                  className={`absolute -end-0.5 -top-0.5 w-[18px] h-[18px] rounded-full bg-white dark:bg-slate-900 shadow-sm border border-black/[0.06] flex items-center justify-center transition-all duration-200 ${
                     selected ? 'opacity-100 scale-100' : 'opacity-0 scale-75 pointer-events-none'
                   }`}
-                  style={{ color }}
+                  style={{ color: itemAccent }}
                 >
                   <Icon name="check" size={11} />
                 </div>
@@ -114,10 +114,10 @@ export default function CycleSymptomQuickLogCard({
 
               {/* Label */}
               <span
-                className={`mt-1.5 text-[9.5px] truncate max-w-full text-center block transition-colors ${
+                className={`mt-2 text-[11px] truncate max-w-full text-center block transition-colors ${
                   selected
                     ? 'font-extrabold text-[#0A090A] dark:text-white'
-                    : 'font-medium text-[#777677] dark:text-slate-400'
+                    : 'font-semibold text-[#5E5D60] dark:text-slate-300'
                 }`}
               >
                 {isFa ? item.labelFa : item.labelEn}

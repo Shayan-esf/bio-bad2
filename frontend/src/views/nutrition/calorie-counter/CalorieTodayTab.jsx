@@ -21,6 +21,7 @@ export default function CalorieTodayTab({
   dayTotals,
   hasWorkoutToday,
   workoutBurnKcal,
+  workoutBurnSummary,
   nav,
   handleOpenScan,
   handleOpenManual,
@@ -44,9 +45,14 @@ export default function CalorieTodayTab({
   handleToggleExcludeSyncedItem,
 }) {
   const targetKcal = goals?.targetKcal || 2000
-  const remainingKcal = Math.max(0, Math.round(targetKcal - (dayTotals?.kcal || 0)))
+  const activeWorkoutBurn = Math.max(0, Math.round(workoutBurnKcal || 0))
+  const adjustedTargetKcal = targetKcal + activeWorkoutBurn
+  const eatenKcal = Math.round(dayTotals?.kcal || 0)
+  const remainingKcal = Math.max(0, Math.round(adjustedTargetKcal - eatenKcal))
   const remainingProtein = Math.max(0, Math.round((goals?.proteinGrams || 100) - (dayTotals?.protein || 0)))
-  const netEnergy = Math.round((dayTotals?.kcal || 0) - workoutBurnKcal)
+  const netEnergy = Math.round(eatenKcal - activeWorkoutBurn)
+  const balancePct = adjustedTargetKcal > 0 ? Math.min(100, Math.round((eatenKcal / adjustedTargetKcal) * 100)) : 0
+  const primaryWorkoutSession = workoutBurnSummary?.sessions?.[0] || null
 
   return (
     <div className="flex flex-col gap-3.5 [&_.card]:mb-0">
@@ -85,13 +91,17 @@ export default function CalorieTodayTab({
         nav={nav}
       />
 
-      {/* 5. Workout Burn & Remaining Macro Budget Card */}
+      {/* 5. Workout Burn (METs Net Active) & Remaining Energy Budget Card */}
       <section className="card emerald flex flex-col gap-3 p-4 sm:p-5" data-tone="emerald" aria-label="تراز خالص و بودجه باقیمانده">
         <CardHeader
           title="تراز انرژی امروز"
-          subtitle={hasWorkoutToday ? 'روز تمرین فعال' : 'بودجه باقیمانده امروز'}
+          subtitle={
+            hasWorkoutToday
+              ? `روز تمرین فعال · ${toFaNum(workoutBurnSummary?.durationMin || 0)} دقیقه (${toFaNum(workoutBurnSummary?.effectiveAvgMet || 0)} MET)`
+              : 'بودجه باقیمانده امروز'
+          }
           icon="flame"
-          tone="emerald"
+          tone={hasWorkoutToday ? 'peach' : 'emerald'}
           showOpen={false}
           className="!mb-0"
           actions={
@@ -106,14 +116,25 @@ export default function CalorieTodayTab({
         />
 
         <div className="grid grid-cols-3 gap-2 text-center">
-          <div className="rounded-xl bg-(--surface-2)/85 border border-black/[0.04] dark:border-white/[0.06] px-2 py-2.5">
-            <div className="text-[10.5px] text-(--label-2)">تمرین امروز</div>
-            <strong className="mt-1 block text-sm font-black tabular-nums text-emerald-700 dark:text-emerald-300">
-              {workoutBurnKcal > 0 ? `${toFaNum(workoutBurnKcal)}-` : '۰'}
+          <button
+            type="button"
+            disabled={!primaryWorkoutSession?.id}
+            onClick={() => primaryWorkoutSession?.id && nav?.('/workout/report/' + encodeURIComponent(primaryWorkoutSession.id))}
+            className={`rounded-xl border px-2 py-2.5 text-center transition-colors ${
+              activeWorkoutBurn > 0
+                ? 'border-orange-500/20 bg-orange-500/[0.08] cursor-pointer hover:bg-orange-500/[0.13]'
+                : 'border-black/[0.04] bg-(--surface-2)/85 dark:border-white/[0.06] cursor-default'
+            }`}
+          >
+            <div className="text-[10.5px] text-(--label-2)">خالص تمرین (METs)</div>
+            <strong className={`mt-1 block text-sm font-black tabular-nums ${
+              activeWorkoutBurn > 0 ? 'text-orange-700 dark:text-orange-300' : 'text-(--label-2)'
+            }`}>
+              {activeWorkoutBurn > 0 ? `+${toFaNum(activeWorkoutBurn)}` : '۰'}
             </strong>
-          </div>
+          </button>
           <div className="rounded-xl bg-(--surface-2)/85 border border-black/[0.04] dark:border-white/[0.06] px-2 py-2.5">
-            <div className="text-[10.5px] text-(--label-2)">خالص مصرفی</div>
+            <div className="text-[10.5px] text-(--label-2)">تراز خالص امروز</div>
             <strong className="mt-1 block text-sm font-black tabular-nums text-(--label)">
               {toFaNum(Math.max(0, netEnergy))}
             </strong>
@@ -125,6 +146,40 @@ export default function CalorieTodayTab({
             </strong>
           </div>
         </div>
+
+        {/* Dynamic Energy Balance Progress Bar when workout burn is active */}
+        {activeWorkoutBurn > 0 && (
+          <div className="rounded-2xl border border-orange-500/15 bg-(--surface-2)/75 px-3 py-2.5 flex flex-col gap-2">
+            <div className="flex items-center justify-between gap-2 text-[11px]">
+              <span className="font-bold text-(--label)">
+                دریافتی {toFaNum(eatenKcal)} از {toFaNum(adjustedTargetKcal)} کیلوکالری
+              </span>
+              <span className="font-extrabold tabular-nums text-emerald-700 dark:text-emerald-300">
+                {toFaNum(remainingKcal)} مانده
+              </span>
+            </div>
+            <div className="h-2 w-full overflow-hidden rounded-full bg-black/[0.06] dark:bg-white/[0.08]">
+              <div
+                className="h-full rounded-full bg-gradient-to-l from-orange-500 via-emerald-500 to-teal-500 transition-all duration-500"
+                style={{ width: `${balancePct}%` }}
+              />
+            </div>
+            <div className="flex items-center justify-between gap-2 text-[10.5px] text-(--label-2)">
+              <span>
+                هدف پایه {toFaNum(targetKcal)} + {toFaNum(activeWorkoutBurn)} خالص فعال
+              </span>
+              {primaryWorkoutSession?.id && (
+                <button
+                  type="button"
+                  onClick={() => nav?.('/workout/report/' + encodeURIComponent(primaryWorkoutSession.id))}
+                  className="cursor-pointer bg-transparent border-0 p-0 font-bold text-orange-700 dark:text-orange-300 hover:underline"
+                >
+                  گزارش تمرین ←
+                </button>
+              )}
+            </div>
+          </div>
+        )}
 
         {remainingKcal > 0 && remainingProtein > 15 && (
           <div className="flex items-center justify-between gap-2 rounded-xl bg-(--surface-2)/75 border border-black/[0.04] dark:border-white/[0.06] px-3 py-2 text-[11px] text-(--label-2)">

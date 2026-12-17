@@ -175,6 +175,8 @@ export default function DateStrip({
   renderDayIndicator,
   showBiofeedback = true,
   disableFutureDates = false,
+  titleClassName = '',
+  hideSubtitle = false,
 }) {
   const selectedIso = propSelectedIso || selectedDate
   const onSelectIso = propOnSelectIso || onDateSelect || (() => {})
@@ -282,12 +284,14 @@ export default function DateStrip({
           <div className="flex items-center gap-2.5 min-w-0">
             <CardIcon name={icon} tone={theme.tone} size="md" />
             <div className="min-w-0">
-              <h3 className="text-sm font-black text-[var(--label)] m-0 truncate">
+              <h3 className={`${titleClassName || 'text-sm'} font-black text-[var(--label)] m-0 truncate`}>
                 {title || (isFa ? 'تقویم و انتخاب روز' : t('Date Navigator'))}
               </h3>
-              <p className="text-xs text-[var(--label-3)] m-0 mt-0.5 truncate font-medium">
-                {weekData.rangeLabel}
-              </p>
+              {!hideSubtitle && (
+                <p className="text-xs text-[var(--label-3)] m-0 mt-0.5 truncate font-medium">
+                  {weekData.rangeLabel}
+                </p>
+              )}
             </div>
           </div>
 

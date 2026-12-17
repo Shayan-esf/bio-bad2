@@ -2,18 +2,47 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import Icon from '@shared/ui/Icon.jsx'
-import { CYCLE_PHASES, CYCLE_MODES } from '../../lib/womens/womens-model.js'
+import {
+  CYCLE_PHASES,
+  CYCLE_MODES,
+  OVULATION_SHIFT_DAY,
+  calculateCyclePhase
+} from '../../lib/womens/womens-model.js'
+
+const PHASE_ORDER = ['period', 'follicular', 'ovulation', 'luteal', 'pms']
+
+const PHASE_SHOWS = {
+  period: 'کارت «روزهای پریود» و ثبت شدت خونریزی',
+  follicular: 'کارت «پنجره‌ی باروری» پیش از باز شدن',
+  ovulation: 'پنجره‌ی باروری در اوج، به‌همراه تأیید تخمک‌گذاری',
+  luteal: 'کارت «آماده‌شدن برای پریود» و تأیید دمایی تخمک‌گذاری',
+  pms: 'کارت «شدت علائم امروز» و مقایسه با چرخه‌های قبل'
+}
+
+function firstDayOf(phaseKey, cycleLength) {
+  for (let d = 1; d <= cycleLength; d++) {
+    if (calculateCyclePhase(d, cycleLength) === phaseKey) return d
+  }
+  return 1
+}
+
+function midDayOf(phaseKey, cycleLength) {
+  const days = []
+  for (let d = 1; d <= cycleLength; d++) {
+    if (calculateCyclePhase(d, cycleLength) === phaseKey) days.push(d)
+  }
+  return days.length === 0 ? 1 : days[Math.floor(days.length / 2)]
+}
 
 /**
- * CycleTestPanelModal
- * Fast simulator panel allowing direct jumping between phases, exact days, and modes.
- * Matches Delband's cycle_test_panel.dart.
+ * CycleTestPanelModal («دسترسی سریع به چرخه»)
+ * 1:1 port of Delband's `lib/features/womens/widgets/cycle_test_panel.dart`.
  */
 export default function CycleTestPanelModal({
   isOpen = false,
-  currentDay = 14,
+  currentDay = 2,
   cycleLength = 28,
-  currentPhase = 'ovulation',
+  currentPhase = 'period',
   currentMode = 'track',
   onSelectDay = () => {},
   onSelectMode = () => {},
@@ -22,120 +51,119 @@ export default function CycleTestPanelModal({
   const isFa = baseLang(getLang()) === 'fa'
   if (!isOpen) return null
 
-  const phaseMidDays = {
-    period: 3,
-    follicular: 8,
-    ovulation: 14,
-    luteal: 20,
-    pms: 26
-  }
+  const resolvedPhaseKey =
+    typeof currentPhase === 'string' && CYCLE_PHASES[currentPhase]
+      ? currentPhase
+      : calculateCyclePhase(currentDay, cycleLength)
+  const phaseObj = CYCLE_PHASES[resolvedPhaseKey] || CYCLE_PHASES.period
 
-  const phaseHighlights = {
-    period: 'کارت «روزهای پریود» و ثبت شدت خونریزی',
-    follicular: 'کارت «پنجره‌ی باروری» پیش از باز شدن',
-    ovulation: 'پنجره‌ی باروری در اوج، به‌همراه تأیید تخمک‌گذاری',
-    luteal: 'کارت «آماده‌شدن برای پریود» و تأیید دمایی',
-    pms: 'کارت «شدت علائم امروز» و مدیریت خلق'
+  const modeColors = {
+    track: '#8B5CF6',
+    conceive: '#00B4D8',
+    prevent: '#10B981',
+    pregnant: '#FF4D6D'
   }
 
   return (
     <AnimatePresence>
-      <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+      <div
+        onClick={onClose}
+        className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/45 backdrop-blur-xs"
+      >
         <motion.div
-          initial={{ opacity: 0, scale: 0.95, y: 20 }}
-          animate={{ opacity: 1, scale: 1, y: 0 }}
-          exit={{ opacity: 0, scale: 0.95, y: 20 }}
-          className="w-full max-w-md bg-white dark:bg-slate-900 rounded-[28px] border border-slate-200 dark:border-white/10 shadow-2xl p-4 text-start max-h-[85vh] overflow-y-auto"
+          onClick={(e) => e.stopPropagation()}
+          initial={{ opacity: 0, y: 28 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: 28 }}
+          transition={{ duration: 0.22 }}
+          className="w-full max-w-[440px] bg-white dark:bg-slate-900 rounded-t-[28px] sm:rounded-[28px] shadow-2xl px-5 pt-3 pb-5 text-start max-h-[86vh] overflow-y-auto"
         >
+          {/* Sheet handle */}
+          <div className="w-10 h-1 rounded-full bg-[#ECECEE] dark:bg-slate-700 mx-auto mb-4" />
+
           {/* Header */}
-          <div className="flex items-center justify-between pb-3 mb-3 border-b border-slate-100 dark:border-white/5">
-            <div>
-              <h3 className="text-[14px] font-black text-[#0A090A] dark:text-white m-0">
-                {isFa ? 'شبیه‌ساز و پرش سریع به فازهای چرخه' : 'Cycle Test Simulator'}
-              </h3>
-              <p className="text-[10.5px] text-[#777677] dark:text-slate-400 m-0 mt-0.5">
-                {isFa ? 'مشاهده بلادرنگ تغییر رفتار کارت‌ها در هر فاز' : 'Jump directly across states & phases'}
-              </p>
-            </div>
-            <button
-              type="button"
-              onClick={onClose}
-              className="w-7 h-7 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 hover:text-slate-800 flex items-center justify-center"
+          <div className="flex items-center justify-between gap-2 mb-1">
+            <h3 className="text-[15px] font-extrabold text-[#0A090A] dark:text-white m-0">
+              {isFa ? 'دسترسی سریع به چرخه' : 'Quick Cycle Switcher'}
+            </h3>
+            <span
+              className="px-2.5 py-1 rounded-full text-[9.5px] font-extrabold shrink-0"
+              style={{ backgroundColor: `${phaseObj.color}1F`, color: phaseObj.color }}
             >
-              <Icon name="x" size={14} />
-            </button>
+              {isFa
+                ? `روز ${toPersianDigits(currentDay)} • ${phaseObj.name}`
+                : `Day ${currentDay} • ${phaseObj.titleEn}`}
+            </span>
           </div>
 
-          {/* 1. Fast Phase Jumper */}
-          <div className="mb-4">
-            <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400 block mb-2">
-              {isFa ? 'انتخاب مستقیم فاز هورمونی:' : 'Jump to phase:'}
+          <p className="text-[10px] leading-[1.9] text-[#777677] dark:text-slate-400 m-0 mb-4">
+            {isFa
+              ? 'هر انتخاب، کل اپ را روی همان روز می‌برد — این صفحه و کارت سلامت.'
+              : 'Every change updates both this page and the summary card together.'}
+          </p>
+
+          {/* 1. Phases */}
+          <div className="mb-3.5">
+            <span className="text-[12px] font-extrabold text-[#0A090A] dark:text-white block mb-2">
+              {isFa ? 'فازها' : 'Phases'}
             </span>
             <div className="space-y-1.5">
-              {Object.entries(CYCLE_PHASES).map(([key, ph]) => {
-                const isCurrent = currentPhase === key
-                const targetDay = phaseMidDays[key] || 1
+              {PHASE_ORDER.map((key) => {
+                const ph = CYCLE_PHASES[key]
+                const active = key === resolvedPhaseKey
+                const fromDay = firstDayOf(key, cycleLength)
                 return (
                   <button
                     key={key}
                     type="button"
                     onClick={() => {
-                      onSelectDay(targetDay)
+                      onSelectDay(midDayOf(key, cycleLength))
                       if (currentMode === 'pregnant') onSelectMode('track')
                     }}
-                    className={`w-full p-2.5 rounded-xl border text-start flex items-center justify-between transition-all cursor-pointer ${
-                      isCurrent
-                        ? 'bg-rose-50/80 dark:bg-rose-950/40 border-rose-300 dark:border-rose-800/60 shadow-xs'
-                        : 'bg-slate-50 dark:bg-slate-800/50 border-slate-200/50 dark:border-white/5 hover:bg-slate-100'
-                    }`}
+                    className="w-full p-2.5 rounded-[15px] text-start flex items-center gap-2.5 transition-all cursor-pointer"
+                    style={{
+                      backgroundColor: active ? `${ph.color}17` : 'var(--surface-2, #F7F7F7)',
+                      border: `1px solid ${active ? ph.color : 'transparent'}`
+                    }}
                   >
-                    <div>
-                      <div className="flex items-center gap-2">
-                        <div
-                          className="w-2.5 h-2.5 rounded-full"
-                          style={{ backgroundColor: ph.color }}
-                        />
-                        <span className="text-[12px] font-extrabold text-[#0A090A] dark:text-white">
-                          {isFa ? ph.nameFa : ph.nameEn}
-                        </span>
-                        <span className="text-[10px] text-slate-500 dark:text-slate-400">
-                          ({isFa ? `روز ${toPersianDigits(targetDay)}` : `Day ${targetDay}`})
-                        </span>
-                      </div>
-                      <span className="text-[10px] text-slate-500 dark:text-slate-400 block mt-1">
-                        {isFa ? phaseHighlights[key] : ph.nameEn}
+                    <span
+                      className="w-2.5 h-2.5 rounded-full shrink-0"
+                      style={{ backgroundColor: ph.color }}
+                    />
+                    <div className="flex-1 min-w-0">
+                      <span
+                        className="text-[11.5px] font-extrabold block"
+                        style={{ color: active ? ph.color : undefined }}
+                      >
+                        {isFa ? ph.name : ph.titleEn}
+                      </span>
+                      <span className="text-[9px] leading-[1.7] text-[#777677] dark:text-slate-400 block mt-0.5">
+                        {isFa ? PHASE_SHOWS[key] : ph.titleEn}
                       </span>
                     </div>
-
-                    {isCurrent && (
-                      <span className="text-[10px] font-bold text-rose-500 bg-rose-100 dark:bg-rose-900/60 px-2 py-0.5 rounded-md">
-                        {isFa ? 'فعال' : 'Active'}
-                      </span>
-                    )}
+                    <span className="text-[9px] font-bold text-[#777677] dark:text-slate-400 shrink-0">
+                      {isFa ? `از روز ${toPersianDigits(fromDay)}` : `Day ${fromDay}+`}
+                    </span>
                   </button>
                 )
               })}
             </div>
           </div>
 
-          {/* 2. Exact Day Stepper / Slider */}
-          <div className="mb-4 bg-slate-50 dark:bg-slate-800/50 p-3 rounded-2xl border border-slate-100 dark:border-white/5">
-            <div className="flex items-center justify-between mb-2">
-              <span className="text-[11px] font-bold text-slate-700 dark:text-slate-300">
-                {isFa ? 'روز دقیق چرخه:' : 'Exact Day:'}
-              </span>
-              <span className="text-[13px] font-black text-rose-500">
-                {isFa ? `روز ${toPersianDigits(currentDay)} از ${toPersianDigits(cycleLength)}` : `Day ${currentDay}`}
-              </span>
-            </div>
-            <div className="flex items-center gap-2">
+          {/* 2. Exact day slider */}
+          <div className="mb-3.5">
+            <span className="text-[12px] font-extrabold text-[#0A090A] dark:text-white block mb-1.5">
+              {isFa ? 'روز دقیق' : 'Exact Day'}
+            </span>
+            <div className="flex items-center gap-2.5">
               <button
                 type="button"
                 disabled={currentDay <= 1}
                 onClick={() => onSelectDay(Math.max(1, currentDay - 1))}
-                className="w-7 h-7 rounded-lg bg-white dark:bg-slate-700 border border-slate-200 dark:border-white/5 flex items-center justify-center text-slate-700 dark:text-white disabled:opacity-30 cursor-pointer"
+                className="w-[34px] h-[34px] rounded-full bg-[#F7F7F7] dark:bg-slate-800 flex items-center justify-center text-[#0A090A] dark:text-white disabled:opacity-35 cursor-pointer"
+                aria-label="روز قبل"
               >
-                -
+                <Icon name="minus" size={16} />
               </button>
               <input
                 type="range"
@@ -143,55 +171,83 @@ export default function CycleTestPanelModal({
                 max={cycleLength}
                 value={currentDay}
                 onChange={(e) => onSelectDay(Number(e.target.value))}
-                className="flex-1 accent-rose-500 cursor-pointer"
+                style={{ accentColor: phaseObj.color }}
+                className="flex-1 cursor-pointer"
               />
               <button
                 type="button"
                 disabled={currentDay >= cycleLength}
                 onClick={() => onSelectDay(Math.min(cycleLength, currentDay + 1))}
-                className="w-7 h-7 rounded-lg bg-white dark:bg-slate-700 border border-slate-200 dark:border-white/5 flex items-center justify-center text-slate-700 dark:text-white disabled:opacity-30 cursor-pointer"
+                className="w-[34px] h-[34px] rounded-full bg-[#F7F7F7] dark:bg-slate-800 flex items-center justify-center text-[#0A090A] dark:text-white disabled:opacity-35 cursor-pointer"
+                aria-label="روز بعد"
               >
-                +
+                <Icon name="plus" size={16} />
               </button>
             </div>
           </div>
 
-          {/* 3. Mode Switcher */}
-          <div className="mb-4">
-            <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400 block mb-1.5">
-              {isFa ? 'حالت کاربری (Mode):' : 'Active Mode:'}
+          {/* 3. Page Modes */}
+          <div className="mb-3.5">
+            <span className="text-[12px] font-extrabold text-[#0A090A] dark:text-white block mb-2">
+              {isFa ? 'حالت صفحه' : 'Page Mode'}
             </span>
-            <div className="grid grid-cols-2 gap-1.5">
+            <div className="flex flex-wrap gap-2">
               {CYCLE_MODES.map((m) => {
-                const isSel = currentMode === m.id
+                const active = currentMode === m.id
+                const col = modeColors[m.id] || '#FF4D6D'
                 return (
                   <button
                     key={m.id}
                     type="button"
                     onClick={() => onSelectMode(m.id)}
-                    className={`p-2 rounded-xl border text-center text-[11px] font-extrabold transition-all cursor-pointer ${
-                      isSel
-                        ? 'bg-rose-500 border-rose-500 text-white shadow-xs'
-                        : 'bg-slate-50 dark:bg-slate-800 border-slate-200/50 dark:border-white/5 text-slate-700 dark:text-slate-300'
-                    }`}
+                    className="px-3 py-2 rounded-[12px] text-[10px] inline-flex items-center gap-1.5 transition-all cursor-pointer"
+                    style={{
+                      backgroundColor: active ? `${col}1F` : 'var(--surface-2, #F7F7F7)',
+                      border: `1px solid ${active ? col : 'transparent'}`,
+                      color: active ? col : '#777677',
+                      fontWeight: active ? 800 : 500
+                    }}
                   >
-                    {isFa ? m.titleFa : m.titleEn}
+                    <Icon name={m.icon} size={13} />
+                    <span>{isFa ? (m.shortLabelFa || m.labelFa) : m.id}</span>
                   </button>
                 )
               })}
             </div>
           </div>
 
-          {/* Close */}
-          <div className="text-center pt-2">
-            <button
-              type="button"
-              onClick={onClose}
-              className="w-full py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 text-slate-700 dark:text-white text-[11.5px] font-bold"
-            >
-              {isFa ? 'بستن پنل تست' : 'Close Panel'}
-            </button>
+          {/* 4. Shortcuts */}
+          <div className="mb-4">
+            <span className="text-[12px] font-extrabold text-[#0A090A] dark:text-white block mb-2">
+              {isFa ? 'میان‌بُرها' : 'Shortcuts'}
+            </span>
+            <div className="flex flex-wrap gap-2">
+              {[
+                { label: 'روز اول پریود', day: 1 },
+                { label: 'روز پرش دما', day: OVULATION_SHIFT_DAY },
+                { label: 'روز آخر چرخه', day: cycleLength },
+                { label: 'بازگشت به امروز', day: 2 }
+              ].map((sc) => (
+                <button
+                  key={sc.label}
+                  type="button"
+                  onClick={() => onSelectDay(sc.day)}
+                  className="px-3 py-2 rounded-[12px] bg-[#F7F7F7] dark:bg-slate-800 text-[10px] font-bold text-[#0A090A] dark:text-slate-200 cursor-pointer active:scale-95 transition-transform"
+                >
+                  {sc.label}
+                </button>
+              ))}
+            </div>
           </div>
+
+          {/* Close Button */}
+          <button
+            type="button"
+            onClick={onClose}
+            className="w-full h-[48px] rounded-[16px] bg-[#0A090A] dark:bg-white text-white dark:text-[#0A090A] text-[13px] font-extrabold cursor-pointer active:scale-[0.99] transition-transform"
+          >
+            {isFa ? 'بستن' : 'Close'}
+          </button>
         </motion.div>
       </div>
     </AnimatePresence>

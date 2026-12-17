@@ -55,7 +55,7 @@ describe('CardHeader core UI', () => {
 
     const header = host.querySelector('.card-header-core')
     expect(header?.getAttribute('data-tone')).toBe('amber')
-    expect(host.querySelector('.card-header-squircle--tall svg[data-icon="thermometer"]')).not.toBeNull()
+    expect(host.querySelector('.card-header-squircle--tall img[src$="/thermometer.svg"]')).not.toBeNull()
     expect(host.querySelector('.card-header-title')?.textContent).toBe('دمای پوست')
     expect(host.querySelector('.card-header-sub')?.textContent).toBe('آخرین محاسبه در ۱۲:۴۵')
     expect(host.querySelector('.card-header-open-btn')).not.toBeNull()

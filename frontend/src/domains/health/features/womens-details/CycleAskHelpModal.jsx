@@ -1,157 +1,135 @@
-import { useState } from 'react'
+import { useState, useEffect, useMemo } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import Icon from '@shared/ui/Icon.jsx'
 import { ASK_FOR_HELP_MESSAGES, MOCK_COMPANIONS } from '../../lib/womens/womens-model.js'
 
 /**
- * CycleAskHelpModal
- * Pre-composed companion support request sheet for high-strain or high-pain days.
+ * CycleAskHelpModal («از کی کمک می‌خوای؟»)
+ * 1:1 port of Delband `_AskSheet` from `cycle_care_cards.dart`.
  */
 export default function CycleAskHelpModal({
   isOpen = false,
+  companions = MOCK_COMPANIONS,
   onClose = () => {},
   onSend = () => {}
 }) {
   const isFa = baseLang(getLang()) === 'fa'
-  const [selectedCompanion, setSelectedCompanion] = useState(MOCK_COMPANIONS[0]?.id || '')
-  const [selectedMessage, setSelectedMessage] = useState(ASK_FOR_HELP_MESSAGES[0]?.id || '')
-  const [customText, setCustomText] = useState('')
+  const reachable = useMemo(
+    () => (companions || []).filter((c) => !c.pending),
+    [companions]
+  )
+  const recipients = reachable.length > 0 ? reachable : MOCK_COMPANIONS.filter((c) => !c.pending)
+
+  const [selectedId, setSelectedId] = useState(recipients[0]?.id || '')
+  const [selectedMsg, setSelectedMsg] = useState(null)
+
+  useEffect(() => {
+    if (isOpen) {
+      setSelectedId(recipients[0]?.id || '')
+      setSelectedMsg(null)
+    }
+  }, [isOpen, recipients])
 
   if (!isOpen) return null
 
-  const handleSend = () => {
-    const companionObj = MOCK_COMPANIONS.find((c) => c.id === selectedCompanion) || MOCK_COMPANIONS[0]
-    const messageObj = ASK_FOR_HELP_MESSAGES.find((m) => m.id === selectedMessage)
-    const textToSend = customText.trim() || messageObj?.text || ''
+  const activeRecipient = recipients.find((c) => c.id === selectedId) || recipients[0]
 
-    onSend(companionObj?.name || 'همراه', textToSend)
+  const handleConfirm = () => {
+    if (!selectedMsg || !activeRecipient) return
+    onSend(activeRecipient.name, selectedMsg.text)
     onClose()
   }
 
   return (
     <AnimatePresence>
-      <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
+      <div
+        className="fixed inset-0 z-50 flex items-end justify-center bg-black/45 backdrop-blur-xs"
+        onClick={onClose}
+      >
         <motion.div
-          initial={{ opacity: 0, scale: 0.95, y: 15 }}
-          animate={{ opacity: 1, scale: 1, y: 0 }}
-          exit={{ opacity: 0, scale: 0.95, y: 15 }}
-          className="w-full max-w-sm bg-white dark:bg-slate-900 rounded-[28px] border border-slate-200 dark:border-white/10 shadow-2xl p-4 text-start max-h-[85vh] overflow-y-auto"
+          initial={{ y: '100%' }}
+          animate={{ y: 0 }}
+          exit={{ y: '100%' }}
+          transition={{ type: 'spring', damping: 28, stiffness: 320 }}
+          onClick={(e) => e.stopPropagation()}
+          dir={isFa ? 'rtl' : 'ltr'}
+          className="w-full max-w-[440px] rounded-t-[28px] bg-white dark:bg-slate-900 border-t border-slate-200/70 dark:border-white/10 shadow-2xl px-5 pt-3 pb-7 text-start max-h-[88vh] overflow-y-auto"
         >
-          {/* Header */}
-          <div className="flex items-center justify-between gap-2 mb-3 pb-2 border-b border-slate-100 dark:border-white/5">
-            <div className="flex items-center gap-2">
-              <div className="w-8 h-8 rounded-full bg-rose-100 dark:bg-rose-950/60 text-rose-600 dark:text-rose-300 flex items-center justify-center">
-                <Icon name="heart" size={15} />
-              </div>
-              <div>
-                <h4 className="text-[13px] font-extrabold text-[#0A090A] dark:text-white m-0">
-                  {isFa ? 'از همراهت کمک بخواه' : 'Ask Companion for Support'}
-                </h4>
-                <span className="text-[10px] text-[#777677] dark:text-slate-400 block">
-                  {isFa ? 'پیام‌های از پیش‌آماده برای روزهای سخت' : 'Pre-written requests for rough days'}
-                </span>
-              </div>
-            </div>
+          {/* Handle bar */}
+          <div className="w-10 h-1 rounded-full bg-[#ECECEE] dark:bg-slate-700 mx-auto mb-4" />
 
-            <button
-              type="button"
-              onClick={onClose}
-              className="w-7 h-7 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 hover:text-slate-800 flex items-center justify-center"
-            >
-              <Icon name="x" size={14} />
-            </button>
+          {/* 1. Recipient selector */}
+          <h4 className="text-[13px] font-extrabold text-[#0A090A] dark:text-white m-0 mb-2.5">
+            {isFa ? 'از کی کمک می‌خوای؟' : 'Who do you want to ask?'}
+          </h4>
+
+          <div className="flex flex-wrap gap-[7px] mb-4">
+            {recipients.map((comp) => {
+              const isSelected = comp.id === activeRecipient?.id
+              return (
+                <button
+                  key={comp.id}
+                  type="button"
+                  onClick={() => setSelectedId(comp.id)}
+                  className={`px-[11px] py-2 rounded-[13px] border text-[10px] transition-all cursor-pointer active:scale-95 ${
+                    isSelected
+                      ? 'bg-[#FF4D6D]/12 border-[#FF4D6D] text-[#FF4D6D] font-extrabold'
+                      : 'bg-[#F7F7F7] dark:bg-slate-800 border-transparent text-[#777677] dark:text-slate-300 font-medium'
+                  }`}
+                >
+                  {`${comp.name} • ${comp.relation}`}
+                </button>
+              )
+            })}
           </div>
 
-          {/* Select Companion */}
-          <div className="mb-3">
-            <span className="text-[11px] font-bold text-slate-700 dark:text-slate-300 block mb-1.5">
-              {isFa ? 'از کی کمک می‌خوای؟' : 'Send to who?'}
-            </span>
-            <div className="flex flex-wrap gap-1.5">
-              {MOCK_COMPANIONS.map((comp) => {
-                const isSel = comp.id === selectedCompanion
-                return (
-                  <button
-                    key={comp.id}
-                    type="button"
-                    onClick={() => setSelectedCompanion(comp.id)}
-                    className={`px-3 py-1.5 rounded-xl text-[11px] font-bold border transition-all cursor-pointer ${
-                      isSel
-                        ? 'bg-rose-500 border-rose-500 text-white shadow-xs'
-                        : 'bg-slate-50 dark:bg-slate-800 border-slate-200/50 dark:border-white/5 text-slate-700 dark:text-slate-300'
-                    }`}
-                  >
-                    {comp.name}
-                  </button>
-                )
-              })}
-            </div>
+          {/* 2. Message selector */}
+          <h4 className="text-[13px] font-extrabold text-[#0A090A] dark:text-white m-0 mb-1">
+            {isFa ? 'چی بگم؟' : 'What should I say?'}
+          </h4>
+          <p className="text-[9.5px] text-[#777677] dark:text-slate-400 m-0 mb-2.5">
+            {isFa
+              ? 'نوشتنش وقتی حالت خوب نیست، خودش یک کار اضافه است.'
+              : 'Writing a message from scratch when you feel awful is extra work.'}
+          </p>
+
+          <div className="space-y-[7px] mb-3.5">
+            {ASK_FOR_HELP_MESSAGES.map((msg, idx) => {
+              const isSelected = selectedMsg?.text === msg.text
+              return (
+                <button
+                  key={idx}
+                  type="button"
+                  onClick={() => setSelectedMsg(msg)}
+                  className={`w-full p-3 rounded-[15px] border flex items-center gap-2.5 text-start transition-all cursor-pointer ${
+                    isSelected
+                      ? 'bg-[#FF4D6D]/8 border-[#FF4D6D]/40'
+                      : 'bg-[#F7F7F7] dark:bg-slate-800/80 border-transparent'
+                  }`}
+                >
+                  <div className="text-[#FF4D6D] shrink-0">
+                    <Icon name={msg.icon} size={15} />
+                  </div>
+                  <span className="text-[10.5px] leading-[1.8] text-[#0A090A] dark:text-slate-100 flex-1">
+                    {msg.text}
+                  </span>
+                </button>
+              )
+            })}
           </div>
 
-          {/* Select Message */}
-          <div className="mb-3">
-            <span className="text-[11px] font-bold text-slate-700 dark:text-slate-300 block mb-1.5">
-              {isFa ? 'انتخاب متن پیام:' : 'Select message:'}
-            </span>
-            <div className="space-y-1.5">
-              {ASK_FOR_HELP_MESSAGES.map((msg) => {
-                const isSel = msg.id === selectedMessage
-                return (
-                  <button
-                    key={msg.id}
-                    type="button"
-                    onClick={() => {
-                      setSelectedMessage(msg.id)
-                      setCustomText('')
-                    }}
-                    className={`w-full p-2.5 rounded-xl border text-start flex items-start gap-2 transition-all cursor-pointer ${
-                      isSel
-                        ? 'bg-rose-50 dark:bg-rose-950/30 border-rose-400 text-rose-800 dark:text-rose-200'
-                        : 'bg-slate-50 dark:bg-slate-800/60 border-slate-200/50 dark:border-white/5 text-slate-700 dark:text-slate-300'
-                    }`}
-                  >
-                    <Icon name={msg.icon} size={14} className="mt-0.5 shrink-0 text-rose-500" />
-                    <span className="text-[11px] font-medium leading-relaxed">
-                      {msg.text}
-                    </span>
-                  </button>
-                )
-              })}
-            </div>
-          </div>
-
-          {/* Custom Note */}
-          <div className="mb-4">
-            <span className="text-[11px] font-bold text-slate-700 dark:text-slate-300 block mb-1">
-              {isFa ? 'یا متن دلخواهت را بنویس:' : 'Or custom message:'}
-            </span>
-            <input
-              type="text"
-              value={customText}
-              onChange={(e) => setCustomText(e.target.value)}
-              placeholder={isFa ? 'مثال: لطفاً برای ناهار یک سوپ گرم بگیر...' : 'Write custom request...'}
-              className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200/60 dark:border-white/10 text-[11.5px] font-medium text-[#0A090A] dark:text-white outline-none focus:border-rose-500"
-            />
-          </div>
-
-          {/* Footer Actions */}
-          <div className="flex items-center justify-end gap-2">
-            <button
-              type="button"
-              onClick={onClose}
-              className="px-3 py-2 rounded-xl text-[11px] font-bold text-slate-500 hover:text-slate-800 dark:text-slate-400"
-            >
-              {isFa ? 'انصراف' : 'Cancel'}
-            </button>
-            <button
-              type="button"
-              onClick={handleSend}
-              className="px-5 py-2 rounded-xl bg-rose-500 hover:bg-rose-600 text-white text-[11.5px] font-extrabold shadow-md active:scale-95 transition-all cursor-pointer"
-            >
-              {isFa ? 'ارسال درخواست' : 'Send Request'}
-            </button>
-          </div>
+          {/* 3. Send button */}
+          <button
+            type="button"
+            disabled={!selectedMsg || !activeRecipient}
+            onClick={handleConfirm}
+            className="w-full h-[48px] rounded-[16px] text-[12.5px] font-extrabold transition-all cursor-pointer disabled:cursor-not-allowed disabled:bg-[#ECECEE] dark:disabled:bg-slate-800 disabled:text-[#777677] bg-[#FF4D6D] hover:bg-[#f23f60] text-white active:scale-[0.99]"
+          >
+            {!selectedMsg
+              ? (isFa ? 'یک پیام انتخاب کن' : 'Select a message')
+              : (isFa ? `فرستادن به ${activeRecipient?.name}` : `Send to ${activeRecipient?.name}`)}
+          </button>
         </motion.div>
       </div>
     </AnimatePresence>

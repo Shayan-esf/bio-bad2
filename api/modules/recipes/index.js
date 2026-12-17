@@ -19,6 +19,7 @@ import { log } from '../../kernel/log.js';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const CATALOG_FILE = path.join(__dirname, 'recipes-catalog.json');
+const STEPS_FILE = path.join(__dirname, 'recipes-steps.json');
 
 let cachedCatalog = null;
 
@@ -43,11 +44,16 @@ export function loadRecipeCatalog() {
   if (fs.existsSync(CATALOG_FILE)) {
     try {
       const rawText = fs.readFileSync(CATALOG_FILE, 'utf8');
+      const stepsText = fs.existsSync(STEPS_FILE) ? fs.readFileSync(STEPS_FILE, 'utf8') : '';
+      const stepsMap = stepsText ? JSON.parse(stepsText) : {};
       const rawItems = JSON.parse(rawText);
-      const etag = `"rec-${crypto.createHash('sha1').update(rawText).digest('hex').slice(0, 12)}"`;
+      const etag = `"rec-${crypto.createHash('sha1').update(rawText).update(stepsText).digest('hex').slice(0, 12)}"`;
 
       for (const raw of rawItems) {
-        const computed = computeRecipeNutrition({ ...raw, owner: 'catalog' }, foodMap);
+        const stepsFa = Array.isArray(raw.stepsFa) && raw.stepsFa.length > 0
+          ? raw.stepsFa
+          : (Array.isArray(stepsMap[raw.id]) ? stepsMap[raw.id] : []);
+        const computed = computeRecipeNutrition({ ...raw, stepsFa, owner: 'catalog' }, foodMap);
         const meta = buildSearchMeta(computed);
         const indexed = { ...computed, _meta: meta };
         list.push(indexed);

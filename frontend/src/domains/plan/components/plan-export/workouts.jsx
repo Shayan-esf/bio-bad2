@@ -2,8 +2,9 @@ import Icon from '@shared/ui/Icon.jsx'
 import { isVideoSrc } from '@domains/exercises/lib/exercises.js'
 import { resolveExerciseMedia } from './constants.js'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
+import { fmtNum } from '@shared/lib/i18n/format.js'
 
-export function renderWorkouts({ densityStyles, effectiveRoutines, includeExerciseGifs, includeRpeGuide, includeVolumeStats, muscleVolumeSummary, theme }) {
+export function renderWorkouts({ densityStyles, effectiveRoutines, includeExerciseGifs, includeRpeGuide, includeVolumeStats, muscleVolumeSummary, theme, weeklyEnergySummary }) {
   return (
     <div className="space-y-3.5">
                   <div
@@ -35,8 +36,13 @@ export function renderWorkouts({ densityStyles, effectiveRoutines, includeExerci
                               </span>
                               <span>{routine.name || `جلسه تمرینی ${toPersianDigits(rIdx + 1)}`}</span>
                             </span>
-                            <span className="text-[11px] text-neutral-500 font-mono">
-                              {toPersianDigits(exercises.length)} حرکت
+                            <span className="text-[11px] text-neutral-500 font-mono flex items-center gap-2">
+                              <span>{toPersianDigits(exercises.length)} حرکت</span>
+                              {weeklyEnergySummary?.perRoutine?.[rIdx] && (
+                                <span className="text-orange-700 font-bold">
+                                  · ~{toPersianDigits(fmtNum(weeklyEnergySummary.perRoutine[rIdx].grossKcal))} kcal ({toPersianDigits(weeklyEnergySummary.perRoutine[rIdx].avgMet)} MET)
+                                </span>
+                              )}
                             </span>
                           </div>
 
@@ -195,6 +201,45 @@ export function renderWorkouts({ densityStyles, effectiveRoutines, includeExerci
                             </span>
                           </span>
                         ))}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Weekly METs Energy Expenditure & Diet-Load Alignment (Coach Report) */}
+                  {includeVolumeStats && weeklyEnergySummary && (
+                    <div className="p-2.5 rounded-xl border border-orange-200/80 bg-orange-50/45 print-break-inside-avoid space-y-1.5">
+                      <div className="flex flex-wrap items-center justify-between gap-2 text-[10px] font-bold text-orange-950">
+                        <span className="flex items-center gap-1.5">
+                          <Icon name="flame" size={12} className="text-orange-600" />
+                          <span>برآورد انرژی مصرفی هفتگی و فشار متابولیک (Compendium METs):</span>
+                        </span>
+                        <span className="font-mono text-orange-800" dir="ltr">
+                          Avg {toPersianDigits(weeklyEnergySummary.avgMet)} MET · ~{toPersianDigits(weeklyEnergySummary.totalMinutes)} min/wk
+                        </span>
+                      </div>
+                      <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 text-center">
+                        <div className="rounded-lg bg-white border border-orange-200/70 px-2 py-1.5">
+                          <span className="block text-[9.5px] text-neutral-500">کالری خالص فعال هفتگی</span>
+                          <strong className="font-mono text-xs font-black text-orange-700">
+                            {toPersianDigits(fmtNum(weeklyEnergySummary.weeklyNetActiveKcal))} kcal
+                          </strong>
+                        </div>
+                        <div className="rounded-lg bg-white border border-orange-200/70 px-2 py-1.5">
+                          <span className="block text-[9.5px] text-neutral-500">مجموع کالری کل جلسات</span>
+                          <strong className="font-mono text-xs font-black text-neutral-800">
+                            {toPersianDigits(fmtNum(weeklyEnergySummary.weeklyGrossKcal))} kcal
+                          </strong>
+                        </div>
+                        <div className="col-span-2 sm:col-span-1 rounded-lg bg-white border border-orange-200/70 px-2 py-1.5">
+                          <span className="block text-[9.5px] text-neutral-500">
+                            {weeklyEnergySummary.dietTargetKcal ? 'هم‌خوانی رژیم با تمرین' : 'میانگین تمرین فعال روزانه'}
+                          </span>
+                          <strong className="font-mono text-xs font-black text-emerald-700">
+                            {weeklyEnergySummary.dietTargetKcal
+                              ? `رژیم ${toPersianDigits(fmtNum(weeklyEnergySummary.dietTargetKcal))} / +${toPersianDigits(fmtNum(weeklyEnergySummary.dailyActiveAvg))} تمرین`
+                              : `+${toPersianDigits(fmtNum(weeklyEnergySummary.dailyActiveAvg))} kcal/روز`}
+                          </strong>
+                        </div>
                       </div>
                     </div>
                   )}

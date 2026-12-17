@@ -1,109 +1,121 @@
 import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import Icon from '@shared/ui/Icon.jsx'
+import CardHeader from '@shared/ui/CardHeader.jsx'
 
 /**
- * Modes config matching Flutter `CycleMode` from `cycle_data.dart` and `cycle_program_cards.dart`.
+ * Modes config matching Delband `CycleModeView` in `cycle_dataset.dart` & `CycleModeCard` in `cycle_program_cards.dart`.
  */
 const MODES_CONFIG = [
   {
     id: 'track',
-    labelFa: 'پایش چرخه',
-    labelEn: 'Track Cycle',
+    labelFa: 'ردیابی',
+    labelEn: 'Track',
     icon: 'calendar',
-    color: '#FF7F8F',
-    descriptionFa: 'پایش تغییرات فیزیولوژیک روزانه، پیش‌بینی شروع دوره‌ها و تطبیق برنامه‌ی ورزشی و تغذیه با فاز هورمونی.',
-    descriptionEn: 'Daily physiological tracking, period predictions, and athletic/nutrition alignment with hormonal phases.'
+    color: '#8B5CF6',
+    blurbFa: 'پیش‌بینی پریود و علائم، بدون توصیه‌ی باروری.',
+    blurbEn: 'Period and symptom predictions without fertility guidance.'
   },
   {
     id: 'conceive',
-    labelFa: 'اقدام به بارداری',
-    labelEn: 'Conception',
+    labelFa: 'بارداری‌خواهی',
+    labelEn: 'Conceive',
     icon: 'heart',
     color: '#00B4D8',
-    descriptionFa: 'تأیید دمایی تخمک‌گذاری، ثبت روزهای تلاش و پنجره‌ی طلایی ۶ روزه با بیشترین شانس لقاح.',
-    descriptionEn: 'Basal temperature ovulation confirmation, attempt tracking, and 6-day peak fertility window.'
+    blurbFa: 'پنجره‌ی باروری و بهترین روزها، بر پایه‌ی دما و علائم.',
+    blurbEn: 'Fertile window and peak days based on temperature and symptoms.'
   },
   {
     id: 'prevent',
     labelFa: 'پیشگیری',
-    labelEn: 'Prevention',
+    labelEn: 'Prevent',
     icon: 'shield',
-    color: '#8B5CF6',
-    descriptionFa: 'پایش هوشمند روزهای پرخطر باروری، بررسی روش انتخابی پیشگیری و ثبت یادآورهای مصرف.',
-    descriptionEn: 'High-risk fertility window alerts, contraception tracking, and intake reminder status.'
+    color: '#10B981',
+    blurbFa: 'روزهای کم‌خطر و پرخطر، با روش دمایی — همراه با روش دوم.',
+    blurbEn: 'Lower- and higher-risk days using the temperature method alongside a second method.'
   },
   {
     id: 'pregnant',
-    labelFa: 'بارداری',
-    labelEn: 'Pregnancy',
+    labelFa: 'باردارم',
+    labelEn: 'Pregnant',
     icon: 'activity',
-    color: '#10B981',
-    descriptionFa: 'تغییر کامل صفحه به پایشگر رشد هفته‌به‌هفته‌ی جنین، سن بارداری و دوزهای ضروری پریناتال.',
-    descriptionEn: 'Full screen adaptation for week-by-week prenatal growth, maternal telemetry, and trimester milestones.'
+    color: '#FF4D6D',
+    blurbFa: 'خط پایه‌ی تازه، اهداف تمرینی خاموش، تمرکز بر علائم حیاتی.',
+    blurbEn: 'Fresh baseline, training ceilings paused, focused on vital signs.'
   }
 ]
 
 /**
  * CycleModeSelectorCard («این صفحه را برای چه می‌خواهی؟»)
- * 1:1 port of Flutter `CycleModeCard` from `cycle_program_cards.dart`.
+ * 1:1 port of Delband `CycleModeCard` from `cycle_program_cards.dart`.
  */
 export default function CycleModeSelectorCard({
   mode = 'track',
+  availableModes = null,
   onModeChange = () => {}
 }) {
   const isFa = baseLang(getLang()) === 'fa'
+  const visibleModes = availableModes
+    ? MODES_CONFIG.filter((m) => availableModes.includes(m.id))
+    : MODES_CONFIG
   const activeMode = MODES_CONFIG.find((m) => m.id === mode) || MODES_CONFIG[0]
 
   return (
-    <div className="rounded-[24px] bg-white dark:bg-slate-900 border border-slate-200/60 dark:border-white/10 shadow-[0_2px_12px_rgba(0,0,0,0.03)] p-4 text-start mb-4">
+    <div className="rounded-[24px] bg-white dark:bg-slate-900 border border-black/[0.04] dark:border-white/10 shadow-[0_2px_12px_rgba(0,0,0,0.03)] p-4 text-start mb-4">
       {/* 1. Header */}
-      <div className="flex items-center justify-between gap-2 mb-1">
-        <h4 className="text-[13px] font-extrabold text-[#0A090A] dark:text-white m-0">
-          {isFa ? 'این صفحه را برای چه می‌خواهی؟' : 'What is this page for?'}
-        </h4>
-        <div style={{ color: activeMode.color }}>
-          <Icon name={activeMode.icon} size={17} />
-        </div>
-      </div>
+      <CardHeader
+        title={isFa ? 'این صفحه را برای چه می‌خواهی؟' : 'What is this page for?'}
+        icon={activeMode.icon}
+        tone={activeMode.id === 'conceive' ? 'cyan' : activeMode.id === 'prevent' ? 'mint' : activeMode.id === 'pregnant' ? 'pink' : 'purple'}
+        showOpen={false}
+        className="mb-1.5!"
+      />
 
       <p className="text-[9.5px] text-[#777677] dark:text-slate-400 m-0 mb-3 font-normal">
-        {isFa ? 'همان دما، برای هر هدف معنی دیگری دارد.' : 'The same vitals carry a different meaning for each goal.'}
+        {isFa ? 'همان دما، برای هر هدف معنی دیگری دارد.' : 'The same temperature carries a different meaning for each goal.'}
       </p>
 
-      {/* 2. Chips row matching Flutter _ModeChip */}
-      <div className="flex items-center gap-2 flex-wrap mb-3">
-        {MODES_CONFIG.map((m) => {
+      {/* 2. Chips row matching Delband _ModeChip */}
+      <div className="flex items-center gap-[7px] flex-wrap mb-3">
+        {visibleModes.map((m) => {
           const isSelected = mode === m.id
           return (
             <button
               key={m.id}
               type="button"
               onClick={() => onModeChange(m.id)}
-              className="flex items-center gap-1.5 px-3 py-2 rounded-[13px] border transition-all cursor-pointer text-[10px] active:scale-95 shadow-2xs"
-              style={{
-                backgroundColor: isSelected ? `${m.color}1F` : 'var(--surface-2, #F7F7F7)',
-                borderColor: isSelected ? m.color : 'transparent',
-                color: isSelected ? m.color : '#777677',
-                fontWeight: isSelected ? 800 : 500
-              }}
+              className={`flex items-center gap-1.5 px-[11px] py-2 rounded-[13px] border transition-all cursor-pointer text-[10px] active:scale-95 ${
+                isSelected ? '' : 'bg-[#F7F7F7] dark:bg-slate-800/80 border-transparent text-[#777677] dark:text-slate-400'
+              }`}
+              style={
+                isSelected
+                  ? {
+                      backgroundColor: `${m.color}1F`,
+                      borderColor: m.color,
+                      color: m.color,
+                      fontWeight: 800
+                    }
+                  : { fontWeight: 500 }
+              }
             >
-              <Icon name={m.icon} size={13} style={{ color: isSelected ? m.color : '#777677' }} />
+              <Icon name={m.icon} size={13} style={{ color: isSelected ? m.color : undefined }} />
               <span>{isFa ? m.labelFa : m.labelEn}</span>
             </button>
           )
         })}
       </div>
 
-      {/* 3. Description container matching Flutter bottom box */}
+      {/* 3. Blurb container matching Delband bottom box */}
       <div
-        className="rounded-[16px] p-3 border transition-colors"
+        className="rounded-[14px] p-[11px] transition-colors"
         style={{
-          backgroundColor: `${activeMode.color}14`,
-          borderColor: `${activeMode.color}26`
+          backgroundColor: `${activeMode.color}12`
         }}
       >
-        <p className="text-[11px] leading-[1.8] text-[#0A090A] dark:text-slate-200 m-0 font-normal">
-          {isFa ? activeMode.descriptionFa : activeMode.descriptionEn}
+        <p
+          className="text-[10px] leading-[1.8] m-0 font-medium"
+          style={{ color: activeMode.color }}
+        >
+          {isFa ? activeMode.blurbFa : activeMode.blurbEn}
         </p>
       </div>
     </div>

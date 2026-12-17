@@ -50,7 +50,7 @@ it('shows real supplement adherence percentage and most-missed supplement from M
   })
 
   expect(api).toHaveBeenCalledWith(expect.stringContaining('/api/medications/intake?from='), { timeout: 8000 })
-  const supplementCard = host.querySelector('section[aria-label="پایبندی مکمل‌ها و ویتامین‌ها"]')
+  const supplementCard = host.querySelector('section[aria-label="پایبندی مکمل‌ها"]')
   expect(supplementCard).not.toBeNull()
   expect(supplementCard.textContent).toContain('درصد پایبندی')
   expect(supplementCard.textContent).toContain('بیشترین فراموشی')

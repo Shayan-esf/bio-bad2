@@ -100,6 +100,21 @@ describe('calorie-cross-sync', () => {
     expect(res.items[0].protein).toBe(6)
     expect(res.extraWaterMl).toBe(1250)
     expect(res.reasons.length).toBe(4)
+
+    // With METs workout burn summary, adds smart sweat-replacement water bonus
+    const resWithWorkout = extractHydrationSync(
+      S,
+      '2026-12-05',
+      { protein: 160, sodium: 2500 },
+      {
+        totalCreatineGrams: 5,
+        totalCaffeineMg: 300,
+        workoutBurnSummary: { netActiveKcal: 400, effectiveAvgMet: 5.2 },
+      }
+    )
+    expect(resWithWorkout.workoutExtraWaterMl).toBeGreaterThanOrEqual(600)
+    expect(resWithWorkout.extraWaterMl).toBe(1250 + resWithWorkout.workoutExtraWaterMl)
+    expect(resWithWorkout.reasons.some(r => r.includes('METs'))).toBe(true)
   })
 
   it('computes GLP-1 guardrails and medication meal hints', () => {
@@ -134,6 +149,13 @@ describe('calorie-cross-sync', () => {
     const banking = calculateWeeklyBanking(days, 2000, '2026-12-05')
     expect(banking.weeklyBudget).toBe(14000)
     expect(banking.consumedThisWeek).toBe(1800)
+
+    const bankingWithBurn = calculateWeeklyBanking(days, 2000, '2026-12-05', {
+      '2026-12-05': { netActiveKcal: 450 },
+    })
+    expect(bankingWithBurn.burnedThisWeek).toBe(450)
+    expect(bankingWithBurn.weeklyBudget).toBe(14450)
+    expect(bankingWithBurn.deltaSoFar).toBe(banking.deltaSoFar - 450)
 
     const pacing = calculateProteinPacing(totals.bySlot, totals.protein)
     expect(pacing.status).toBe('optimal')

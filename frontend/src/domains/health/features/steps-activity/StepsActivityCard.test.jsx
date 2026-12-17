@@ -36,10 +36,9 @@ describe('StepsActivityCard', () => {
 
     const text = host.textContent
     // 80% should be rendered as ۸۰٪
-    expect(text).toContain('۸۰٪')
+    expect(text).toContain('۸۰٪ تحقق هدف')
+    expect(text).toContain('۲,۰۰۰ گام تا هدف')
     expect(text).toContain('گام')
-    expect(text).toContain('۵.۶') // 5.6 km
-    expect(text).toContain('۵۰') // 50 mins
   })
 
   it('fires onClick callback when card or details button is tapped', () => {
@@ -65,11 +64,13 @@ describe('StepsActivityCard', () => {
     expect(onClick).toHaveBeenCalledTimes(2)
   })
 
-  it('displays goal reached insight when step target is achieved (>= 100%)', () => {
+  it('displays goal reached status when step target is achieved (>= 100%)', () => {
     act(() => {
       root.render(<StepsActivityCard steps={10500} goal={10000} />)
     })
-    expect(host.textContent).toContain('هدف پیاده‌روی روزانه محقق شده است')
+    expect(host.textContent).toContain('هدف تکمیل شد')
+    expect(host.textContent).toContain('۱۰۰٪ تحقق هدف')
+    expect(host.querySelector('.health-tip-box')).toBeNull()
   })
 
   it('renders clean empty state with dashes when hasData is false', () => {
@@ -78,7 +79,30 @@ describe('StepsActivityCard', () => {
     })
     const text = host.textContent
     expect(text).toContain('--')
-    expect(text).toContain('هنوز داده‌ای ثبت نشده است')
+    expect(text).toContain('بدون داده')
+    expect(host.querySelector('header p')).toBeNull()
+    expect(host.querySelector('.hc-share')).toBeNull()
+    expect(host.querySelector('dl')).toBeNull()
+  })
+
+  it('keeps progress below completion until the last step', () => {
+    act(() => root.render(<StepsActivityCard steps={9999} goal={10000} />))
+    expect(host.querySelector('[role="progressbar"]').getAttribute('aria-valuenow')).toBe('99')
+    expect(host.textContent).toContain('۱ گام تا هدف')
+    expect(host.textContent).not.toContain('هدف تکمیل شد')
+  })
+
+  it('moves the marker from trailhead to summit with the actual step count', () => {
+    act(() => root.render(<StepsActivityCard steps={0} goal={5000} />))
+    const marker = () => host.querySelector('.walk-trail g').getAttribute('transform')
+    expect(marker()).toMatch(/^translate\(18 /)
+    act(() => root.render(<StepsActivityCard steps={5100} goal={5000} />))
+    expect(marker()).toMatch(/^translate\(302 /)
+  })
+
+  it('does not render a share button in the card header', () => {
+    act(() => root.render(<StepsActivityCard steps={7600} />))
+    expect(host.querySelector('.hc-share')).toBeNull()
   })
 
   it('shows phone sensor badge, live cadence, and permission button when applicable', () => {

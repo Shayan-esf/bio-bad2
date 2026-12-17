@@ -1,242 +1,133 @@
-import { CardHeader } from '@shared/ui'
-import Icon from '@shared/ui/Icon.jsx'
-import { SleepScore3dOrb } from '@domains/today/index.js'
+import { NightSky } from '../../components/HealthScenes.jsx'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
+import {
+  HealthCardShell,
+  HealthCardHeader,
+  HealthEmpty,
+} from '../../components/HealthCardPrimitives.jsx'
 
 export default function SleepTelemetryCard({
-  durationMinutes = 465, // 7h 45m
-  score = 88,
-  deepMinutes = 110,
-  remMinutes = 95,
-  lightMinutes = 240,
-  awakeMinutes = 20,
+  durationMinutes = null,
+  score = null,
+  deepMinutes = null,
+  remMinutes = null,
+  lightMinutes = null,
+  awakeMinutes = null,
   hasData = durationMinutes != null,
-  isConnected = false,
   isChecking = false,
-  provider = 'health_connect',
   onClick,
 }) {
   const isFa = baseLang(getLang()) === 'fa'
+  const fmt = (val) => (isFa ? toPersianDigits(String(val)) : String(val))
   const isAvailable = hasData && durationMinutes != null
   const hours = isAvailable ? Math.floor(durationMinutes / 60) : 0
   const mins = isAvailable ? durationMinutes % 60 : 0
-  const isApple = provider === 'healthkit'
-  const providerName = isApple ? 'Apple Health' : 'Health Connect'
-  const stageValues = [deepMinutes, remMinutes, lightMinutes].map(value => Math.max(0, Number(value) || 0))
-  const reportedSleepStageMinutes = stageValues.reduce((sum, value) => sum + value, 0)
-  const stageScale = reportedSleepStageMinutes > durationMinutes && durationMinutes > 0
-    ? durationMinutes / reportedSleepStageMinutes
-    : 1
-  const displayedStageMinutes = stageValues.map(value => value * stageScale)
-  const unclassifiedMinutes = isAvailable && durationMinutes > 0
-    ? Math.max(0, durationMinutes - Math.min(durationMinutes, reportedSleepStageMinutes))
-    : 0
-  const trackMinutes = Math.max(1, durationMinutes + (Number(awakeMinutes) || 0))
-  const trackPercent = minutes => `${Math.max(0, Math.min(100, (minutes / trackMinutes) * 100))}%`
 
-  const insightText = !isAvailable
-    ? (isConnected
-        ? (isFa ? 'سرویس متصل است؛ داده‌های خواب پس از بیدار شدن ثبت و تحلیل می‌شوند' : 'Connected to wearable; sleep stages will appear after waking up')
-        : (isFa ? `جهت دریافت خودکار فازهای خواب، به ${providerName} متصل شوید` : `Connect to ${providerName} for automatic sleep polysomnography`))
+  const stageValues = [deepMinutes, remMinutes, lightMinutes].map((v) => Math.max(0, Number(v) || 0))
+  const reportedSleepStageMinutes = stageValues.reduce((sum, v) => sum + v, 0)
+  const stageScale =
+    reportedSleepStageMinutes > durationMinutes && durationMinutes > 0
+      ? durationMinutes / reportedSleepStageMinutes
+      : 1
+  const [deepDisp, remDisp, lightDisp] = stageValues.map((v) => v * stageScale)
+  const awakeDisp = Math.max(0, Number(awakeMinutes) || 0)
+  const trackTotal = Math.max(1, deepDisp + remDisp + lightDisp + awakeDisp)
+  const pctOf = (m) => Math.max(0, Math.min(100, (m / trackTotal) * 100))
+
+  // Delband semantic status
+  const statusInfo = !isAvailable
+    ? { label: isFa ? 'بدون داده' : 'No data', tone: 'neutral' }
     : score == null
-    ? (isFa ? 'مدت خواب ثبت شده است. امتیاز خواب در دسترس نیست.' : 'Sleep duration recorded. Sleep score unavailable.')
-    : score >= 85
-    ? (isFa ? 'کیفیت خواب عالی؛ ترشح هورمون رشد و ترمیم فیبرهای عضلانی' : 'Optimal sleep quality; peak muscle tissue repair')
-    : score >= 70
-    ? (isFa ? 'خواب پایدار؛ ریکاوری عضلانی مناسب و تجدید قوا' : 'Solid restorative sleep and recovery achieved')
-    : (isFa ? 'کسری خواب ثبت شده؛ نیاز به استراحت و ریکاوری' : 'Sleep debt detected; extra rest recommended')
+    ? { label: isFa ? 'ثبت‌شده' : 'Recorded', tone: 'info' }
+    : score >= 80
+    ? { label: isFa ? 'خوب' : 'Good', tone: 'good' }
+    : score >= 65
+    ? { label: isFa ? 'متوسط' : 'Fair', tone: 'warning' }
+    : { label: isFa ? 'کم‌خوابی' : 'Low', tone: 'alert' }
+
+  const stageItems = [
+    {
+      key: 'deep',
+      label: isFa ? 'عمیق' : 'Deep',
+      color: '#9d88ff',
+      minutes: deepMinutes,
+      disp: deepDisp,
+    },
+    { key: 'rem', label: 'REM', color: '#f197cc', minutes: remMinutes, disp: remDisp },
+    {
+      key: 'light',
+      label: isFa ? 'سبک' : 'Light',
+      color: '#6ed6ff',
+      minutes: lightMinutes,
+      disp: lightDisp,
+    },
+    {
+      key: 'awake',
+      label: isFa ? 'بیداری' : 'Awake',
+      color: '#ffe099',
+      minutes: awakeMinutes,
+      disp: awakeDisp,
+    },
+  ]
+
+  const durationLabel = isAvailable ? `${fmt(hours)}:${fmt(String(mins).padStart(2, '0'))}` : '--'
 
   return (
-    <div
-      className="card blue"
-      data-tone="blue"
-      onClick={onClick}
-      style={{
-        padding: '16px',
-        position: 'relative',
-        overflow: 'hidden',
-        cursor: 'pointer',
-      }}
-    >
-      {/* 1. Header Row */}
-      <CardHeader
-        showSubtitle
+    <HealthCardShell variant="sleep" toneClass="blue" dataTone="blue" onClick={onClick}>
+      <HealthCardHeader
+        share={isAvailable}
         title={isFa ? 'خواب' : 'Sleep'}
-        subtitle={
-          isChecking
-            ? (isFa ? 'در حال همگام‌سازی...' : 'Syncing sensors...')
-            : isAvailable
-              ? (isFa ? `تفکیک فازهای خواب (${providerName})` : `Sleep stages · ${providerName}`)
-              : !isConnected
-                ? (isFa ? 'داده‌ای ثبت نشده' : 'No sleep recorded')
-                : (isFa ? 'آماده دریافت خواب شبانه' : 'Awaiting sleep data')
-        }
         icon="moon"
-        tone="blue"
+        iconColor="#8D5BEA"
+        whiteIconTile
         openLabel={isFa ? 'مشاهده جزئیات خواب' : 'View sleep details'}
         onOpen={onClick}
       />
 
-      
-
-      {/* 3. Primary Metric & Health Insight Row */}
-      <div
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          gap: 16,
-          margin: '4px 0 14px',
-        }}
-      >
-        <div style={{ minWidth: 0, flex: 1 }}>
-          <div style={{ display: 'flex', alignItems: 'baseline', gap: 6, flexWrap: 'wrap' }}>
-            <span
-              style={{
-                fontSize: 28,
-                fontWeight: 900,
-                color: 'var(--label)',
-                letterSpacing: '-0.03em',
-                lineHeight: 1.1,
-              }}
-            >
-              {isAvailable ? `${toPersianDigits(hours)}:${toPersianDigits(String(mins).padStart(2, '0'))}` : '--'}
-            </span>
-            <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--label-2)' }}>
-              {isFa ? 'ساعت خواب موثر' : 'hours asleep'}
-            </span>
+      {isAvailable ? (
+        <section className="night">
+          <div className="night-head">
+            <div>
+              <strong className="hc-number" dir="ltr">
+                {durationLabel}
+              </strong>
+              {score != null && (
+                <p>
+                  {isFa ? 'امتیاز خواب ' : 'Score '}
+                  {fmt(score)} · {statusInfo.label}
+                </p>
+              )}
+            </div>
+            <NightSky />
           </div>
-
-          <div
-            style={{
-              marginTop: 6,
-              fontSize: 12.5,
-              fontWeight: 500,
-              color: 'var(--label-2)',
-              whiteSpace: 'nowrap',
-              overflow: 'hidden',
-              textOverflow: 'ellipsis',
-            }}
-          >
-            {insightText}
+          <div className="night-stages">
+            <div className="night-stages-track" role="img" aria-label={isFa ? 'سهم مراحل خواب' : 'Sleep stage distribution'}>
+              {stageItems.filter((st) => st.disp > 0).map((st) => (
+                <i key={st.key} title={st.label} style={{ width: pctOf(st.disp) + '%', background: st.color }} />
+              ))}
+            </div>
+            <div className="night-stages-legend">
+              {stageItems.filter((st) => st.disp > 0).map((st) => (
+                <span key={st.key}><i style={{ background: st.color }} />{st.label}</span>
+              ))}
+            </div>
           </div>
-        </div>
-
-        <SleepScore3dOrb score={isAvailable ? score : null} size={86} />
-      </div>
-
-      {/* 4. Multi-color Stage Progress Bar */}
-      <div
-        style={{
-          width: '100%',
-          backgroundColor: 'var(--surface-2)',
-          height: 10,
-          borderRadius: 999,
-          overflow: 'hidden',
-          display: 'flex',
-          gap: 2,
-          padding: 1.5,
-          border: '1px solid var(--border)',
-          marginBottom: 12,
-        }}
-      >
-        {isAvailable && durationMinutes > 0 ? (
-          <>
-            <div
-              style={{
-                backgroundColor: '#4F46E5',
-                borderRadius: '999px 0 0 999px',
-                width: trackPercent(displayedStageMinutes[0]),
-              }}
-              title={isFa ? 'خواب عمیق' : 'Deep'}
-            />
-            <div
-              style={{
-                backgroundColor: '#0284C7',
-                width: trackPercent(displayedStageMinutes[1]),
-              }}
-              title="REM"
-            />
-            <div
-              style={{
-                backgroundColor: '#38BDF8',
-                width: trackPercent(displayedStageMinutes[2]),
-              }}
-              title={isFa ? 'خواب سبک' : 'Light'}
-            />
-            <div
-              style={{
-                backgroundColor: '#F59E0B',
-                borderRadius: '0 999px 999px 0',
-                width: trackPercent(awakeMinutes ?? 0),
-              }}
-              title={isFa ? 'بیداری' : 'Awake'}
-            />
-            {unclassifiedMinutes > 0 && (
-              <div
-                style={{
-                  backgroundColor: 'var(--surface-3)',
-                  width: trackPercent(unclassifiedMinutes),
-                  borderRadius: 999,
-                }}
-                title={isFa ? 'خواب بدون مرحله مشخص' : 'Sleep without a classified stage'}
-              />
-            )}
-          </>
-        ) : (
-          <div style={{ width: '100%', backgroundColor: 'var(--surface-3)', borderRadius: 999 }} />
-        )}
-      </div>
-
-      {isAvailable && unclassifiedMinutes > 0 && (
-        <div
-          className="muted small"
-          style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 6, marginTop: -5, marginBottom: 8, fontSize: 11 }}
-        >
-          <span>{isFa
-            ? `${toPersianDigits(Math.round(unclassifiedMinutes))} دقیقه خواب بدون مرحله‌بندی در Health Connect ثبت شده`
-            : `${Math.round(unclassifiedMinutes)} min of sleep has no stage classification in Health Connect`}</span>
-          <span aria-hidden="true" style={{ width: 7, height: 7, borderRadius: 99, backgroundColor: 'var(--surface-3)', flexShrink: 0 }} />
-        </div>
+        </section>
+      ) : (
+        <HealthEmpty
+          isFa={isFa}
+          caption={
+            isChecking
+              ? isFa
+                ? 'در حال دریافت خواب'
+                : 'Syncing'
+              : isFa
+              ? 'برای ثبت خواب، پایشگر را متصل کنید'
+              : 'Connect your sleep tracker'
+          }
+        />
       )}
-
-      {/* 4. Sub-metrics Breakdown Row */}
-      <div
-        style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(4, 1fr)',
-          gap: 6,
-          paddingTop: 10,
-          borderTop: '1px solid var(--border)',
-          textAlign: 'center',
-        }}
-      >
-        <div style={{ padding: '6px', borderRadius: 10, backgroundColor: 'var(--surface-2)' }}>
-          <span style={{ fontSize: 10, color: 'var(--label-2)', display: 'block' }}>{isFa ? 'عمیق' : 'Deep'}</span>
-          <span style={{ fontSize: 12, fontWeight: 800, color: '#4F46E5' }}>
-            {isAvailable && deepMinutes != null ? `${toPersianDigits(deepMinutes)} ${isFa ? 'د' : 'm'}` : '--'}
-          </span>
-        </div>
-        <div style={{ padding: '6px', borderRadius: 10, backgroundColor: 'var(--surface-2)' }}>
-          <span style={{ fontSize: 10, color: 'var(--label-2)', display: 'block' }}>REM</span>
-          <span style={{ fontSize: 12, fontWeight: 800, color: '#0284C7' }}>
-            {isAvailable && remMinutes != null ? `${toPersianDigits(remMinutes)} ${isFa ? 'د' : 'm'}` : '--'}
-          </span>
-        </div>
-        <div style={{ padding: '6px', borderRadius: 10, backgroundColor: 'var(--surface-2)' }}>
-          <span style={{ fontSize: 10, color: 'var(--label-2)', display: 'block' }}>{isFa ? 'سبک' : 'Light'}</span>
-          <span style={{ fontSize: 12, fontWeight: 800, color: '#0284C7' }}>
-            {isAvailable && lightMinutes != null ? `${toPersianDigits(lightMinutes)} ${isFa ? 'د' : 'm'}` : '--'}
-          </span>
-        </div>
-        <div style={{ padding: '6px', borderRadius: 10, backgroundColor: 'var(--surface-2)' }}>
-          <span style={{ fontSize: 10, color: 'var(--label-2)', display: 'block' }}>{isFa ? 'بیداری' : 'Awake'}</span>
-          <span style={{ fontSize: 12, fontWeight: 800, color: '#F59E0B' }}>
-            {isAvailable && awakeMinutes != null ? `${toPersianDigits(awakeMinutes)} ${isFa ? 'د' : 'm'}` : '--'}
-          </span>
-        </div>
-      </div>
-    </div>
+    </HealthCardShell>
   )
 }

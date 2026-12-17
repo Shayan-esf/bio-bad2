@@ -115,23 +115,16 @@ export default function FatBurnAnalyticsView() {
   )
 
   return (
-    <div className="narrow pb-24 select-none text-start relative min-h-screen">
-      {/* Top Ambient Glow */}
-      <div
-        className="pointer-events-none absolute -top-12 -inset-x-8 h-72 opacity-35 dark:opacity-20 blur-3xl -z-10"
-        style={{
-          background: 'radial-gradient(circle at 50% 15%, rgba(16, 185, 129, 0.4), rgba(6, 182, 212, 0.15), transparent 70%)'
-        }}
-      />
-
-      {/* Header */}
-        <PageHeader
-          title={isFa ? 'چربی‌سوزی و زون ۲' : 'Zone 2 & Fat Burn'}
-          subtitle={isFa ? 'پایش استقامت هوازی' : 'Aerobic endurance'}
-          icon="flame"
-          iconColor="emerald"
-          iconSize="lg"
-          onBack={() => nav(-1)}
+    <div className="narrow pb-24 select-none text-start relative isolate min-h-screen">
+      {/* Header with Full-Bleed Hero Wallpaper */}
+      <PageHeader
+        title={isFa ? 'چربی‌سوزی و زون ۲' : 'Zone 2 & Fat Burn'}
+        subtitle={isFa ? 'پایش استقامت هوازی' : 'Aerobic endurance'}
+        icon="flame"
+        iconColor="emerald"
+        iconSize="lg"
+        heroImage="hero-fat-burn.webp"
+        onBack={() => nav(-1)}
           onInfo={() => setShowInfoModal(true)}
           infoTitle={isFa ? 'راهنمای بالینی' : 'Clinical Guide'}
           onShare={() => setShowShareModal(true)}

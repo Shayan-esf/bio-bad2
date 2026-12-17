@@ -23,6 +23,9 @@ import NutritionAnalyticsCareCard from './care/NutritionAnalyticsCareCard.jsx'
 import InactiveAddonsAccordion from './care/InactiveAddonsAccordion.jsx'
 import RecipesShortcutCard from './care/RecipesShortcutCard.jsx'
 
+import CareArt from './care/CareArt.jsx'
+import './care/care-cards.css'
+
 const CARE_ADDON_GROUPS = {
   nutrition: ['calorie_counter', 'protein_nutrition', 'diet_regimen', 'nutrition_analytics'],
   care: ['water_hydration', 'caffeine_window', 'fasting_protocol', 'glp1_companion'],
@@ -95,13 +98,14 @@ export default function NutritionCareView() {
   }, [presenterMode, showWomensSection, S, isFastingOn])
 
   return (
-    <div className="narrow pb-28">
+    <div className="narrow pb-28 nutrition-care relative isolate min-h-screen">
       <PageHeader
         title={isFa ? 'تغذیه و خودمراقبتی' : 'Nutrition & Self-Care'}
         subtitle={isFa ? 'سوخت‌وساز و ریکاوری' : 'Metabolism & self-care'}
         icon="utensils"
         iconColor="emerald"
         iconSize="lg"
+        heroImage="hero-nutrition-care.webp"
         onBack={() => (window.history.length > 1 ? nav(-1) : nav('/home'))}
         actions={
           <div className="flex items-center gap-1">
@@ -144,8 +148,8 @@ export default function NutritionCareView() {
         />
         {isCareAddonActive('calorie_counter') && <CalorieTodayCard S={S} todayISO={today} />}
         {isCareAddonActive('protein_nutrition') && <ProteinCareCard S={S} todayISO={today} isFa={isFa} />}
-        {isCareAddonActive('diet_regimen') && <DietRegimenTodayCard S={S} todayISO={today} />}
-        {isCareAddonActive('nutrition_analytics') && <NutritionAnalyticsCareCard S={S} isFa={isFa} />}
+        {isCareAddonActive('diet_regimen') && <DietRegimenTodayCard visual={<CareArt kind="meal" />} S={S} todayISO={today} />}
+        {isCareAddonActive('nutrition_analytics') && <NutritionAnalyticsCareCard today={today} S={S} isFa={isFa} />}
         <TemptationsCareCard S={S} todayISO={today} isFa={isFa} />
         <RecipesShortcutCard isFa={isFa} />
       </section>
@@ -158,9 +162,9 @@ export default function NutritionCareView() {
             icon="drop"
             tone="cyan"
           />
-          {isCareAddonActive('water_hydration') && <WaterTrackerCard S={S} today={today} />}
-          {isCareAddonActive('caffeine_window') && <CaffeineTodayCard S={S} today={today} />}
-          {!presenterMode && isFastingOn && <FastingTodayCard />}
+          {isCareAddonActive('water_hydration') && <WaterTrackerCard care S={S} today={today} />}
+          {isCareAddonActive('caffeine_window') && <CaffeineTodayCard care S={S} today={today} />}
+          {!presenterMode && isFastingOn && <FastingTodayCard care />}
           {isCareAddonActive('glp1_companion') && <Glp1TodayCard S={S} todayISO={today} />}
           {showWomensSection && isCareAddonActive('health_menstrual_cycle') && (
             <MenstrualCycleCard

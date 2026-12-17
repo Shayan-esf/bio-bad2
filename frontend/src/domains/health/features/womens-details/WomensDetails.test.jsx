@@ -32,6 +32,11 @@ import PregnancyDetailedCards from './PregnancyDetailedCards.jsx'
 import PregnancyDetailsCard from './PregnancyDetailsCard.jsx'
 import PregnancyTrackerCard from './PregnancyTrackerCard.jsx'
 import CyclePreviewDialog from './CyclePreviewDialog.jsx'
+import CycleBodySignalsCard from './CycleBodySignalsCard.jsx'
+import CycleAskHelpModal from './CycleAskHelpModal.jsx'
+import SymptomLogFlowModal from './SymptomLogFlowModal.jsx'
+import CycleTestPanelModal from './CycleTestPanelModal.jsx'
+import WomensHealthDetailView from '../../components/WomensHealthDetailView.jsx'
 import { CYCLE_PHASES, DEFAULT_WOMENS_MODULES } from '../../lib/womens/womens-model.js'
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true
@@ -51,7 +56,7 @@ describe('WomensDetails modular cards', () => {
     host.remove()
   })
 
-  it('renders CyclePhaseDetailCard with day, phase, and training strategy', () => {
+  it('renders CyclePhaseDetailCard with day, phase, and notes without AI assistant button', () => {
     act(() => {
       root.render(
         <MemoryRouter>
@@ -63,7 +68,9 @@ describe('WomensDetails modular cards', () => {
     expect(text).toContain('روز ۱۴')
     expect(text).toContain('تخمک‌گذاری')
     expect(text).toContain('۵۰٪')
-    expect(text).toContain('ثبت رکورد جدید')
+    expect(text).toContain('ثبت رکوردهای جدید')
+    expect(text).not.toContain('پرسش از دستیار')
+    expect(host.querySelector('.card-header-sub')).toBeNull()
   })
 
   it('renders CyclePeriodFlowCard with active bleeding and flow options', () => {
@@ -106,10 +113,11 @@ describe('WomensDetails modular cards', () => {
       )
     })
     const text = host.textContent
-    expect(text).toContain('پایش چرخه')
-    expect(text).toContain('اقدام به بارداری')
+    expect(text).toContain('ردیابی')
+    expect(text).toContain('بارداری‌خواهی')
     expect(text).toContain('پیشگیری')
-    expect(text).toContain('بارداری')
+    expect(text).toContain('باردارم')
+    expect(text).toContain('پیش‌بینی پریود و علائم')
   })
 
   it('renders CycleSymptomQuickLogCard with symptom chips', () => {
@@ -142,7 +150,7 @@ describe('WomensDetails modular cards', () => {
     })
     const text = host.textContent
     expect(text).toContain('۱۴')
-    expect(text).toContain('پنجره تخمک‌گذاری')
+    expect(text).toContain('تخمک‌گذاری')
   })
 
   it('renders CycleDialHeader with step controls', () => {
@@ -218,8 +226,9 @@ describe('WomensDetails modular cards', () => {
       )
     })
     const text = host.textContent
-    expect(text).toContain('برنامه اقدام به بارداری')
-    expect(text).toContain('پنجره ۶ روزه شانس باروری')
+    expect(text).toContain('مسیر بارداری')
+    expect(text).toContain('پنجره باز است')
+    expect(text).toContain('چرخه‌ی ۴ تلاش')
   })
 
   it('renders ProtectionStatusCard with method selector', () => {
@@ -233,7 +242,7 @@ describe('WomensDetails modular cards', () => {
       )
     })
     const text = host.textContent
-    expect(text).toContain('وضعیت پیشگیری از بارداری')
+    expect(text).toContain('وضعیت پیشگیری')
     expect(text).toContain('کاندوم')
   })
 
@@ -262,7 +271,7 @@ describe('WomensDetails modular cards', () => {
       )
     })
     const text = host.textContent
-    expect(text).toContain('تأییدیه تخمک‌گذاری')
+    expect(text).toContain('تأیید تخمک‌گذاری از روی دما')
     expect(text).toContain('دستور امروز')
     expect(text).toContain('آمادگی امروز برای تمرین')
   })
@@ -283,18 +292,90 @@ describe('WomensDetails modular cards', () => {
     expect(text).toContain('همراه این روزها')
   })
 
-  it('renders CycleSharingCard and CycleLogCard', () => {
+  it('renders CycleSharingCard (with friends cycle strip) and CycleLogCard (with chips and empty CTA)', () => {
     act(() => {
       root.render(
         <>
           <CycleSharingCard />
-          <CycleLogCard logs={[{ id: '1', day: 14, dateStr: '۱۴ آبان', bleeding: 'medium', symptoms: ['cramps'], notes: 'test' }]} />
+          <CycleLogCard
+            day={14}
+            logs={[{ id: '1', day: 2, date: '۱۵ مرداد', answers: { physical: ['cramps', 'fatigue'], mood: ['low'] }, note: 'صبح بهتر شد' }]}
+          />
         </>
       )
     })
     const text = host.textContent
-    expect(text).toContain('همراهی')
-    expect(text).toContain('تاریخچه خوداظهاری‌ها')
+    expect(text).toContain('اشتراک و همراهی')
+    expect(text).toContain('خوداظهاری')
+    expect(text).toContain('امروز چیزی ثبت نکرده‌ای')
+    expect(text).toContain('ثبت‌های پیشین')
+    expect(text).toContain('درد شکم')
+    expect(text).toContain('خستگی')
+    expect(text).toContain('صبح بهتر شد')
+
+    // Switch to My Companions tab and expand first friend + cycle strip
+    const friendsTab = Array.from(host.querySelectorAll('button')).find((b) =>
+      b.textContent.includes('همراه‌های من')
+    )
+    act(() => { friendsTab.click() })
+    expect(host.textContent).toContain('نیلوفر')
+    const friendBtn = Array.from(host.querySelectorAll('button')).find((b) =>
+      b.textContent.includes('نیلوفر')
+    )
+    act(() => { friendBtn.click() })
+    expect(host.textContent).toContain('علائم امروزش:')
+    const detailBtn = Array.from(host.querySelectorAll('button')).find((b) =>
+      b.textContent.includes('جزئیات چرخه‌ی نیلوفر')
+    )
+    act(() => { detailBtn.click() })
+    expect(host.textContent).toContain('بستن جزئیات چرخه')
+  })
+
+  it('renders CycleBodySignalsCard with 3 signals (without resting HR), clickable tabs, and Health Connect live badge', () => {
+    act(() => {
+      root.render(
+        <CycleBodySignalsCard
+          day={14}
+          cycleLength={28}
+          healthConnectVitals={{ tempDelta: 0.28, restingHr: 63, hrv: 58, sleepHours: 7.4 }}
+        />
+      )
+    })
+    expect(host.textContent).toContain('سیگنال‌های بدن در این چرخه')
+    expect(host.textContent).toContain('دمای پوست')
+    expect(host.textContent).not.toContain('ضربان استراحت')
+    expect(host.textContent).toContain('HRV')
+    expect(host.textContent).toContain('خواب')
+    expect(host.textContent).toContain('Health Connect')
+
+    const sleepTab = Array.from(host.querySelectorAll('[role="tab"]')).find((b) =>
+      b.textContent.includes('خواب')
+    )
+    expect(sleepTab).toBeTruthy()
+    act(() => { sleepTab.click() })
+    expect(sleepTab.getAttribute('aria-selected')).toBe('true')
+    expect(host.textContent).toContain('ساعت')
+  })
+
+  it('renders WomensShareModal, CycleAskHelpModal, SymptomLogFlowModal, and CycleTestPanelModal without AI copy', () => {
+    act(() => {
+      root.render(
+        <>
+          <WomensShareModal isOpen={true} day={14} cycleLength={28} phase="ovulation" />
+          <CycleAskHelpModal isOpen={true} />
+          <SymptomLogFlowModal isOpen={true} day={2} cycleLength={28} phase="period" />
+          <CycleTestPanelModal isOpen={true} currentDay={2} cycleLength={28} currentPhase="period" currentMode="track" />
+        </>
+      )
+    })
+    const text = host.textContent
+    expect(text).toContain('خلاصه‌ی چرخه')
+    expect(text).toContain('تا پریود بعدی')
+    expect(text).toContain('از کی کمک می‌خوای؟')
+    expect(text).toContain('میزان خونریزی')
+    expect(text).toContain('رنگ خون')
+    expect(text).toContain('دسترسی سریع به چرخه')
+    expect(text).not.toContain('دستیار')
   })
 
   it('renders CycleModulesConfigModal when open', () => {
@@ -310,9 +391,9 @@ describe('WomensDetails modular cards', () => {
       )
     })
     const text = host.textContent
-    expect(text).toContain('شخصی‌سازی ماژول‌های صفحه بانوان')
-    expect(text).toContain('ماژول‌های کلیدی')
-    expect(text).toContain('ثبت و پیگیری')
+    expect(text).toContain('تنظیمات و شخصی‌سازی ماژول‌ها')
+    expect(text).toContain('ماژول‌های پایه و ناوبری')
+    expect(text).toContain('ثبت و تقویم')
   })
 
   it('renders PregnancyDetailedCards with development brief', () => {
@@ -331,7 +412,7 @@ describe('WomensDetails modular cards', () => {
       root.render(
         <>
           <PregnancyTrackerCard week={22} day={4} />
-          <PregnancyDetailsCard week={22} dueDate="۲۲ مرداد ۱۴۰۵" selectedTags={['بیماری یا سرماخوردگی']} />
+          <PregnancyDetailsCard week={22} dueDate="۲۲ مرداد ۱۴۰۵" selectedTags={['پرانرژی']} />
         </>
       )
     })
@@ -341,7 +422,7 @@ describe('WomensDetails modular cards', () => {
     expect(text).toContain('و ۴ روز')
     expect(text).toContain('جزئیات بارداری')
     expect(text).toContain('۲۲ مرداد ۱۴۰۵')
-    expect(text).toContain('بیماری یا سرماخوردگی')
+    expect(text).toContain('پرانرژی')
   })
 
   it('renders CyclePreviewDialog arrival notice when open', () => {
@@ -360,5 +441,24 @@ describe('WomensDetails modular cards', () => {
       btn.click()
     })
     expect(onClose).toHaveBeenCalled()
+  })
+
+  it('renders WomensHealthDetailView with lotus header icon, no subtitle, no share button, and standard CardHeader on cards', () => {
+    act(() => {
+      root.render(
+        <MemoryRouter>
+          <WomensHealthDetailView />
+        </MemoryRouter>
+      )
+    })
+    const header = host.querySelector('header')
+    expect(header).toBeTruthy()
+    expect(header.querySelector('.page-header-icon-badge img[src*="women-lotus.svg"]')).toBeTruthy()
+    expect(header.querySelector('p')).toBeNull()
+    expect(header.querySelector('button[aria-label="اشتراک‌گذاری"]')).toBeNull()
+    expect(header.querySelector('button[aria-label="Share"]')).toBeNull()
+
+    const cardHeaders = host.querySelectorAll('.card-header-core .card-header-title')
+    expect(cardHeaders.length).toBeGreaterThanOrEqual(4)
   })
 })

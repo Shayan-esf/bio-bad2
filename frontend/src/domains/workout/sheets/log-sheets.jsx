@@ -3,13 +3,17 @@ import PersianDateField from '@shared/ui/pickers/PersianDateField.jsx'
 import { useState } from 'react'
 import { useStore } from '@store/core/useStore.js'
 import { useUI } from '@store/ui/useUI.js'
-import { fmtDate, fmtDayNum, fmtVol, fmtDur, durPart, todayISO, isoOf, uid, exCount, DAYS, weekOrder, weekStartOf, weekDayOffset, MONTHS_LONG } from '@shared/lib/i18n/format.js'
+import { fmtDate, fmtDayNum, fmtNum, fmtVol, fmtDur, durPart, todayISO, isoOf, uid, exCount, DAYS, weekOrder, weekStartOf, weekDayOffset, MONTHS_LONG } from '@shared/lib/i18n/format.js'
+import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
+import { estimateWorkoutBurnLocal } from '@domains/workout/lib/mets-burn.js'
 import { effectiveRoutineIds, workoutDay, setsDone } from '@domains/workout/lib/history/history.js'
 import { t, tn, getLang, baseLang } from '@shared/lib/i18n/i18n.js'
 import { closeThenNav, navToWorkout } from '@app/lib/nav.js'
 import { workoutMediaCount } from '@domains/media/index.js'
 import { workoutMediaOf } from '@domains/media/lib/media-refs.js'
 import Icon from '@shared/ui/Icon.jsx'
+import IllustratedIcon from '@shared/ui/IllustratedIcon.jsx'
+import RoutineIllustration, { ROUTINE_ILLUSTRATIONS } from '@shared/ui/RoutineIllustration.jsx'
 import { Button, SelectRow, Row, Stepper } from '@shared/ui/controls.jsx'
 import { glyphOf } from '@app/lib/glyphs.js'
 import { repeatSessionEntries } from '@domains/workout/lib/session-repeat.js'
@@ -88,15 +92,20 @@ export const calendarSheet = start => ui().openSheet(close => <Calendar start={s
 
 export function WorkoutRow({ w, onClick }) {
   const st = useStore(s => s.S)
+  const isFa = baseLang(getLang()) === 'fa'
   const glyph = glyphOf((st.routines?.find(r => (w.routineIds && w.routineIds.includes(r.id)) || r.id === w.routineId) || {}).emoji)
+  const iconName = glyph || 'dumbbell'
   const mediaN = workoutMediaCount(w)
   const setN = setsDone(w)
   const dur = durPart(w.end - w.start)[0]
+  const burn = estimateWorkoutBurnLocal(w, st)
   return (
     <div className="item workout-card-row" {...tappable(onClick)}>
       <div className="wrow-top">
         <span className="card-icon-squircle mini blue wrow-squircle">
-          <Icon name={glyph || 'dumbbell'} />
+          {ROUTINE_ILLUSTRATIONS.includes(iconName)
+            ? <RoutineIllustration name={iconName} size={24} />
+            : <IllustratedIcon name={iconName} />}
         </span>
         <div className="grow" style={{ minWidth: 0 }}>
           {/* Title + date stacked */}
@@ -114,6 +123,20 @@ export function WorkoutRow({ w, onClick }) {
       <div className="ss wrow-metrics">
         {dur && <span className="wrow-pill"><Icon name="stopwatch" style={{ fontSize: 11 }} />{dur}</span>}
         <span className="wrow-pill"><Icon name="check" style={{ fontSize: 11 }} />{tn('{0} set', '{0} sets', setN)}</span>
+        {burn?.grossKcal > 0 && (
+          <span
+            className="wrow-pill"
+            style={{
+              background: 'color-mix(in srgb, #f97316 12%, transparent)',
+              color: 'var(--orange, #c2410c)',
+              borderColor: 'color-mix(in srgb, #f97316 24%, transparent)',
+            }}
+            title={`${burn.effectiveAvgMet} MET`}
+          >
+            <Icon name="flame" style={{ fontSize: 11 }} />
+            <span dir="ltr">{isFa ? toPersianDigits(fmtNum(burn.grossKcal)) : fmtNum(burn.grossKcal)} kcal</span>
+          </span>
+        )}
         <span className="wrow-pill accent"><Icon name="dumbbell" style={{ fontSize: 11 }} />{fmtVol(w.vol, st.unit)}</span>
         {w.prs && w.prs.length > 0 && (
           <span className="wrow-pill pr-pill" title={`${w.prs.length} PR`}>

@@ -12,6 +12,9 @@ import {
   getHealthLatest
 } from './store.js';
 import { computeFatBurnAnalysis } from './fat-burn.js';
+import { buildHealthTimeline } from './timeline.js';
+import { buildHealthStatusBrief } from './brief.js';
+import { localDateKey } from './metrics.js';
 import {
   loadWomensStore,
   patchWomensState,
@@ -25,7 +28,7 @@ import {
 import { log } from '../../kernel/log.js';
 
 
-export function healthRoutes({ json, readBody, readSession }) {
+export function healthRoutes({ json, readBody, readSession, readState }) {
   return {
     // POST /api/health-metrics/sync: Batch upload biometric data from mobile/wearables
     'POST /api/health-metrics/sync': async (req, res) => {
@@ -150,6 +153,42 @@ export function healthRoutes({ json, readBody, readSession }) {
       }
     },
 
+    // GET /api/health-metrics/brief: Deterministic rule-based health status brief (no AI)
+    'GET /api/health-metrics/brief': async (req, res) => {
+      const user = readSession(req);
+      if (!user) return json(res, 401, { ok: false, error: 'not signed in' });
+
+      try {
+        const params = new URL(req.url, 'http://x').searchParams;
+        const date = (params.get('date') || localDateKey(Date.now())).trim();
+        const period = params.get('period') === 'weekly' ? 'weekly' : 'daily';
+        const store = loadHealthStore(user.id);
+        const state = typeof readState === 'function' ? readState(user.id) : null;
+        const result = buildHealthStatusBrief({ store, state, date, period });
+        return json(res, 200, result);
+      } catch (err) {
+        log.error('[health-routes] brief error:', err);
+        return json(res, 500, { ok: false, error: err.message || 'Error computing health brief' });
+      }
+    },
+    // GET /api/health-metrics/timeline: Chronological health & activity events for a given date
+    'GET /api/health-metrics/timeline': async (req, res) => {
+      const user = readSession(req);
+      if (!user) return json(res, 401, { ok: false, error: 'not signed in' });
+
+      try {
+        const params = new URL(req.url, 'http://x').searchParams;
+        const date = (params.get('date') || localDateKey(Date.now())).trim();
+        const limit = Number(params.get('limit')) || 30;
+        const store = loadHealthStore(user.id);
+        const state = typeof readState === 'function' ? readState(user.id) : null;
+        const result = buildHealthTimeline({ store, state, date, limit });
+        return json(res, 200, result);
+      } catch (err) {
+        log.error('[health-routes] timeline error:', err);
+        return json(res, 500, { ok: false, error: err.message || 'Error fetching health timeline' });
+      }
+    },
     // GET /api/health-metrics/latest: Consolidated latest health telemetry snapshot
     'GET /api/health-metrics/latest': async (req, res) => {
       const user = readSession(req);

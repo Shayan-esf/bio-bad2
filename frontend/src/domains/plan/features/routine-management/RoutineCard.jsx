@@ -1,3 +1,4 @@
+import RoutineIllustration, { ROUTINE_ILLUSTRATIONS } from '@shared/ui/RoutineIllustration.jsx'
 import { useState, useRef } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { trRoutineName } from '@shared/lib/i18n/format.js'
@@ -192,7 +193,7 @@ export default function RoutineCard({
           )}
 
           <div className={`card-icon-squircle ${squircleTone} w-10 h-10 rounded-xl flex items-center justify-center text-base shrink-0 shadow-xs ${iconGradientClass}`}>
-            <Icon name={displayIcon} />
+            {ROUTINE_ILLUSTRATIONS.includes(displayIcon) ? <RoutineIllustration name={displayIcon} size={30} /> : <Icon name={displayIcon} />}
           </div>
 
           <div className="min-w-0 flex-1">

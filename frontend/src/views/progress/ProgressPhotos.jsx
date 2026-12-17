@@ -238,7 +238,7 @@ export default function ProgressPhotos() {
   )
 
   return (
-    <div className="pp-page-shell narrow font-sans pb-28">
+    <div className="pp-page-shell narrow font-sans pb-28 relative isolate min-h-screen">
       {/* 1. Header */}
       <ProgressPhotosHeader
         photosCount={allPhotos.length}

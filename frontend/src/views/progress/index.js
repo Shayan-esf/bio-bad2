@@ -9,3 +9,4 @@ export {
 } from './ProgressPhotos.jsx'
 export { default as StructuralBalance } from './StructuralBalance.jsx'
 export { default as WeightTrend } from './WeightTrend.jsx'
+export { default as WorkoutBurnDetail } from './WorkoutBurnDetail.jsx'

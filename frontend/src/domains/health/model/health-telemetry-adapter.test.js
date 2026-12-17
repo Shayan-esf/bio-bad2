@@ -176,6 +176,7 @@ describe('health-telemetry-adapter', () => {
       expect(telemetry.calories.activeCalories).toBe(740)
       expect(telemetry.calories.basalCalories).toBe(1850)
       expect(telemetry.bloodOxygen.spo2).toBe(98)
+      expect(telemetry.bloodOxygen.samples.at(-1).value).toBe(98)
       expect(telemetry.bloodOxygen.minNightSpo2).toBe(94)
       expect(telemetry.bloodPressure.systolic).toBe(115)
       expect(telemetry.bloodPressure.diastolic).toBe(74)

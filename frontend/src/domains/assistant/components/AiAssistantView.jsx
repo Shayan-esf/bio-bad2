@@ -7,6 +7,7 @@ import AssistantHud from './AssistantHud.jsx'
 import AssistantWelcome from './AssistantWelcome.jsx'
 import AssistantMessageList from './AssistantMessageList.jsx'
 import AssistantComposer from './AssistantComposer.jsx'
+import { pageHeroAsset } from '@shared/ui/PageHeader.jsx'
 import AssistantHistorySheet from './AssistantHistorySheet.jsx'
 import AssistantPromptSheet from './AssistantPromptSheet.jsx'
 import QuickSwapPanel from './QuickSwapPanel.jsx'
@@ -104,11 +105,16 @@ export default function AiAssistantView() {
       className="assistant-viewport relative flex h-dvh w-full flex-col overflow-hidden bg-[#f5f7fb] text-[var(--label)] dark:bg-[#09090b]"
       style={{ paddingBottom: keyboardOffset > 0 ? keyboardOffset : 'max(var(--native-kb, 0px), var(--sab, 0px))' }}
     >
-      {/* 1. Atmospheric Ambient Glows */}
-      <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden" aria-hidden="true">
-        <div className="absolute -top-24 -right-24 w-96 h-96 rounded-full bg-gradient-to-br from-sky-400/30 via-blue-500/20 to-transparent blur-3xl dark:from-blue-600/20 dark:via-cyan-600/15 dark:to-transparent" />
-        <div className="absolute top-1/3 -left-28 w-96 h-96 rounded-full bg-gradient-to-tr from-blue-400/20 via-indigo-500/20 to-transparent blur-3xl dark:from-blue-900/20 dark:via-indigo-950/20 dark:to-transparent" />
-        <div className="absolute -bottom-20 left-1/2 -translate-x-1/2 w-[32rem] h-64 rounded-full bg-gradient-to-t from-emerald-400/15 via-sky-300/10 to-transparent blur-3xl dark:from-blue-950/30 dark:to-transparent" />
+      {/* 1. Atmospheric Aurora Hero Wallpaper */}
+      <div className="pointer-events-none absolute inset-x-0 top-0 z-0 h-[280px] overflow-hidden" aria-hidden="true">
+        <img
+          src={pageHeroAsset('hero-assistant.webp')}
+          alt=""
+          className="h-full w-full object-cover object-top opacity-75 dark:opacity-40"
+          loading="eager"
+          decoding="async"
+        />
+        <div className="absolute inset-x-0 bottom-0 h-[150px] bg-gradient-to-b from-transparent via-[#f5f7fb]/85 to-[#f5f7fb] dark:via-[#09090b]/85 dark:to-[#09090b]" />
       </div>
 
       {/* 2. Top Navigation Bar */}

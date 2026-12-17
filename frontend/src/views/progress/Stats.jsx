@@ -32,6 +32,7 @@ import BodyMeasurementsCard from '@domains/stats/features/body-measurements/Body
 import EffortCard from '@domains/stats/features/effort/EffortCard.jsx'
 import GymMembershipStatsCard from '@domains/stats/features/gym-membership/GymMembershipStatsCard.jsx'
 import { FatBurnStatsCard } from '@domains/stats/features/fat-burn/index.js'
+import WorkoutBurnStatsCard from '@domains/stats/features/calorie-burn/WorkoutBurnStatsCard.jsx'
 
 export default function StatsView() {
   const nav = useNavigate()
@@ -104,7 +105,12 @@ export default function StatsView() {
         />
       )}
 
-      {/* 3. Fat Burn & Metabolic Energy Zones Card */}
+      {/* 3. METs Workout Calorie Burn & Weekly Intensity Trend Card */}
+      {workouts.length > 0 && (
+        <WorkoutBurnStatsCard S={S} workouts={workouts} nav={nav} />
+      )}
+
+      {/* 3b. Fat Burn & Metabolic Energy Zones Card */}
       {isLocalhost() && !Capacitor.isNativePlatform() && (
         <FatBurnStatsCard
           S={S}

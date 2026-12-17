@@ -333,7 +333,12 @@ export function extractCaffeineNutritionInputs(S = {}, selectedDate) {
 /**
  * Extracts hydration smart-supplement inputs and computes reverse hydration recommendation.
  */
-export function extractHydrationSync(S = {}, selectedDate, dayTotals = {}, { totalCreatineGrams = 0, totalCaffeineMg = 0 } = {}) {
+export function extractHydrationSync(
+  S = {},
+  selectedDate,
+  dayTotals = {},
+  { totalCreatineGrams = 0, totalCaffeineMg = 0, workoutBurnSummary = null } = {}
+) {
   const hydrationDay = S?.hydration?.[selectedDate] || {}
   const loggedSupps = Array.isArray(hydrationDay?.supplements) ? hydrationDay.supplements : []
   const items = []
@@ -355,9 +360,21 @@ export function extractHydrationSync(S = {}, selectedDate, dayTotals = {}, { tot
     })
   }
 
-  // Reverse hydration feedback based on today's nutrition
+  // Reverse hydration feedback based on today's nutrition & METs workout burn
   let extraWaterMl = 0
+  let workoutExtraWaterMl = 0
   const reasons = []
+
+  const netActiveKcal = Number(workoutBurnSummary?.netActiveKcal) || 0
+  const avgMet = Number(workoutBurnSummary?.effectiveAvgMet) || 0
+  if (netActiveKcal > 0) {
+    const intensityFactor = avgMet >= 5.0 ? 1.15 : avgMet >= 4.0 ? 1.05 : 1.0
+    const rawMl = netActiveKcal * 1.6 * intensityFactor
+    workoutExtraWaterMl = Math.min(1500, Math.max(250, Math.round(rawMl / 50) * 50))
+    extraWaterMl += workoutExtraWaterMl
+    reasons.push(avgMet >= 4.5 ? 'تمرین سنگین امروز (METs)' : 'تمرین فعال امروز (METs)')
+  }
+
   if ((dayTotals?.protein || 0) >= 140) {
     extraWaterMl += 300
     reasons.push('پروتئین بالا')
@@ -378,6 +395,7 @@ export function extractHydrationSync(S = {}, selectedDate, dayTotals = {}, { tot
   return {
     items,
     extraWaterMl,
+    workoutExtraWaterMl,
     reasons,
   }
 }
@@ -429,9 +447,9 @@ export function resolveFastingStatus(S = {}, user = null, now = Date.now()) {
 /**
  * Weekly Calorie Banking: 7-day cumulative target vs consumed budget & soft daily adjustment.
  */
-export function calculateWeeklyBanking(days = {}, dailyTargetKcal = 2000, selectedDate) {
+export function calculateWeeklyBanking(days = {}, dailyTargetKcal = 2000, selectedDate, workoutBurnByDate = {}) {
   const target = Math.max(800, Number(dailyTargetKcal) || 2000)
-  const weeklyBudget = target * 7
+  const baseWeeklyBudget = target * 7
   const base = new Date((selectedDate || new Date().toISOString().slice(0, 10)) + 'T12:00:00')
   // Persian week starts Saturday (getDay() === 6 => index 0)
   const dayIndex = (base.getDay() + 1) % 7
@@ -439,6 +457,7 @@ export function calculateWeeklyBanking(days = {}, dailyTargetKcal = 2000, select
   const daysRemaining = Math.max(0, 7 - daysElapsed)
 
   let consumedThisWeek = 0
+  let burnedThisWeek = 0
   let loggedDays = 0
   for (let i = 0; i <= dayIndex; i++) {
     const d = new Date(base)
@@ -447,9 +466,12 @@ export function calculateWeeklyBanking(days = {}, dailyTargetKcal = 2000, select
     const totals = calculateDayTotals(days?.[iso] || {})
     if (totals.kcal > 0) loggedDays += 1
     consumedThisWeek += totals.kcal
+    burnedThisWeek += Math.max(0, Number(workoutBurnByDate?.[iso]?.netActiveKcal) || 0)
   }
 
-  const expectedSoFar = target * daysElapsed
+  burnedThisWeek = Math.round(burnedThisWeek)
+  const weeklyBudget = baseWeeklyBudget + burnedThisWeek
+  const expectedSoFar = target * daysElapsed + burnedThisWeek
   const deltaSoFar = Math.round(consumedThisWeek - expectedSoFar) // positive = over, negative = banked
   const remainingWeeklyBudget = Math.max(0, Math.round(weeklyBudget - consumedThisWeek))
   const adjustedDailyTarget = daysRemaining > 0
@@ -458,6 +480,8 @@ export function calculateWeeklyBanking(days = {}, dailyTargetKcal = 2000, select
 
   return {
     weeklyBudget,
+    baseWeeklyBudget,
+    burnedThisWeek,
     consumedThisWeek: Math.round(consumedThisWeek),
     remainingWeeklyBudget,
     deltaSoFar,

@@ -1,6 +1,7 @@
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import Icon from '@shared/ui/Icon.jsx'
+import CardHeader from '@shared/ui/CardHeader.jsx'
 import {
   calculateCyclePhase,
   CYCLE_PHASES,
@@ -29,21 +30,24 @@ export default function CycleTrainingLoadCard({
   return (
     <div className="rounded-[24px] bg-white dark:bg-slate-900 border border-slate-200/60 dark:border-white/10 shadow-[0_2px_12px_rgba(0,0,0,0.03)] p-4 text-start mb-4">
       {/* 1. Header */}
-      <div className="flex items-center justify-between gap-2.5 mb-3">
-        <h4 className="text-[13px] font-extrabold text-[#0A090A] dark:text-white m-0">
-          {isFa ? 'سقف فشار امروز' : 'Daily Training Load Ceiling'}
-        </h4>
-
-        <div
-          className="px-2.5 py-1 rounded-full text-[9px] font-extrabold"
-          style={{
-            backgroundColor: `${phaseConfig.color}1F`,
-            color: phaseConfig.color
-          }}
-        >
-          {isFa ? `خودکار با فاز ${phaseConfig.name}` : `Auto: ${phaseConfig.name}`}
-        </div>
-      </div>
+      <CardHeader
+        title={isFa ? 'سقف فشار امروز' : 'Daily Training Load Ceiling'}
+        icon="dumbbell"
+        tone="amber"
+        showOpen={false}
+        className="mb-3!"
+        actions={
+          <div
+            className="px-2.5 py-1 rounded-full text-[9px] font-extrabold"
+            style={{
+              backgroundColor: `${phaseConfig.color}1F`,
+              color: phaseConfig.color
+            }}
+          >
+            {isFa ? `خودکار با فاز ${phaseConfig.name}` : `Auto: ${phaseConfig.name}`}
+          </div>
+        }
+      />
 
       {/* 2. Target Range & Ceilings */}
       <div className="flex items-baseline justify-between gap-2 mb-2">
@@ -63,15 +67,18 @@ export default function CycleTrainingLoadCard({
         </span>
       </div>
 
-      {/* 3. 0-20 Visual Load Bar */}
+      {/* 3. 0-20 Visual Load Bar (RTL: 0 at start/right, 20 at end/left) */}
       <div className="relative w-full h-[26px] mb-3">
         {/* Full Track */}
         <div className="absolute top-[8px] inset-x-0 h-[10px] rounded-[5px] bg-[#ECECEE] dark:bg-slate-800" />
 
-        {/* Struck-out / past ceiling indicator (left in RTL) */}
+        {/* Struck-out / past ceiling indicator (end/left side in RTL) */}
         <div
-          className="absolute top-[8px] start-0 h-[10px] rounded-s-[5px] bg-[#FF4D6D]/12"
-          style={{ width: `${((20 - plan.ceiling) / 20) * 100}%` }}
+          className="absolute top-[8px] h-[10px] rounded-e-[5px] bg-[#FF4D6D]/14"
+          style={{
+            insetInlineEnd: 0,
+            width: `${((20 - plan.ceiling) / 20) * 100}%`
+          }}
         />
 
         {/* Active Target Range Fill */}
@@ -79,7 +86,7 @@ export default function CycleTrainingLoadCard({
           className="absolute top-[6px] h-[14px] rounded-[7px] transition-all duration-300"
           style={{
             backgroundColor: phaseConfig.color,
-            end: `${(targetLow / 20) * 100}%`,
+            insetInlineStart: `${(targetLow / 20) * 100}%`,
             width: `${((targetHigh - targetLow) / 20) * 100}%`
           }}
         />
@@ -88,7 +95,7 @@ export default function CycleTrainingLoadCard({
         <div
           className="absolute top-[2px] w-[2px] h-[22px] bg-[#FF4D6D] z-10 transition-all duration-300"
           style={{
-            end: `calc(${(plan.ceiling / 20) * 100}% - 1px)`
+            insetInlineStart: `calc(${(plan.ceiling / 20) * 100}% - 1px)`
           }}
         />
       </div>

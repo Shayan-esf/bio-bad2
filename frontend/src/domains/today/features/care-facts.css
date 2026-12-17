@@ -1,0 +1,137 @@
+.calorie-macros {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: clamp(8px, 4cqi, 18px);
+  margin: 0 0 18px;
+  padding: 0;
+  list-style: none;
+}
+
+.calorie-macros li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 3px;
+}
+
+.calorie-macro-head {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin-bottom: 4px;
+  white-space: nowrap;
+}
+
+.calorie-illustration {
+  width: 24px;
+  height: 24px;
+  flex: none;
+  filter: drop-shadow(0 2px 4px color-mix(in srgb, var(--macro-b) 24%, transparent));
+}
+
+.calorie-amount {
+  font-size: 22px;
+  font-weight: 800;
+  color: var(--label);
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+
+.calorie-macro-label {
+  font-size: 11.5px;
+  font-weight: 500;
+  line-height: 1.3;
+  color: color-mix(in srgb, var(--label) 56%, transparent);
+  white-space: nowrap;
+}
+
+.calorie-macro-detail {
+  font-weight: 600;
+}
+
+@container (max-width: 300px) {
+  .calorie-macros { gap: 6px; }
+  .calorie-macro-head { gap: 4px; }
+  .calorie-illustration { width: 20px; height: 20px; }
+  .calorie-amount { font-size: 18px; }
+  .calorie-macro-label { font-size: 10.5px; }
+}
+
+.calorie-macros [data-macro="protein"] {
+  --macro-a: #38bdf8;
+  --macro-b: #0284c7;
+}
+
+.calorie-macros [data-macro="carbs"] {
+  --macro-a: #fbbf24;
+  --macro-b: #d97706;
+}
+
+.calorie-macros [data-macro="fat"] {
+  --macro-a: #a78bfa;
+  --macro-b: #7c3aed;
+}
+
+:root[data-theme="dark"] .calorie-macros [data-macro="protein"] {
+  --macro-a: #7dd3fc;
+  --macro-b: #0ea5e9;
+}
+
+:root[data-theme="dark"] .calorie-macros [data-macro="carbs"] {
+  --macro-a: #fde68a;
+  --macro-b: #f59e0b;
+}
+
+:root[data-theme="dark"] .calorie-macros [data-macro="fat"] {
+  --macro-a: #c4b5fd;
+  --macro-b: #8b5cf6;
+}
+
+.nutrition-care .card:has(.care-details) { container-type: inline-size; }
+.care-details.calorie-macros {
+  margin: 0;
+  row-gap: 3px;
+  grid-template-rows: auto auto;
+}
+.care-feature + .care-details { margin-top: 18px; }
+.care-meal .care-details { grid-column: 1 / -1; margin-top: 14px; }
+.care-details.calorie-macros li {
+  grid-row: span 2;
+  display: grid;
+  grid-template-rows: subgrid;
+  justify-items: center;
+  align-items: center;
+  min-width: 0;
+}
+.care-details .calorie-macro-label {
+  white-space: normal;
+  align-self: end;
+  text-wrap: balance;
+}
+.care-details .calorie-macro-head {
+  min-width: 0;
+  max-width: 100%;
+  margin: 0;
+  min-height: 26px;
+}
+.care-details .calorie-macro-head > svg {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  filter: drop-shadow(0 2px 4px rgb(35 71 113 / 12%));
+}
+.care-details .calorie-amount {
+  font-size: clamp(15px, 6.2cqi, 22px);
+  font-variant-numeric: tabular-nums;
+}
+.care-details .calorie-amount[data-compact] {
+  white-space: normal;
+  font-size: clamp(12px, 4.6cqi, 16px);
+  line-height: 1.35;
+}
+@container (max-width: 300px) {
+  .care-details .calorie-macro-head > svg { width: 20px; height: 20px; }
+}

@@ -23,6 +23,7 @@ import { resolveOxygenData, MOCK_OXYGEN_DROPS } from '../lib/oxygen/oxygen-helpe
 import { recordTime } from '../model/provider-records.js'
 import { BiometricTimelineChart } from '@shared/ui/charts/index.js'
 import HealthConnectReadings from './HealthConnectReadings.jsx'
+import { HeartCardHeader } from '../features/heart-details/index.js'
 import { fetchHealthDetailRecords } from '../platform/health-detail-data.js'
 import { HEALTH_SAMPLE_OXYGEN_DETAIL } from '../lib/health-dev-samples.js'
 import { getSampleClockWindow } from '../lib/sample-clock-window.js'
@@ -202,22 +203,15 @@ export default function BloodOxygenDetailView() {
   }, [oxygenChartDomain])
 
   return (
-    <div className="narrow pb-24 select-none text-start relative min-h-screen">
-      {/* 1. Ambient Background Glow Gradient (matching Flutter's _OxygenCloudBackground) */}
-      <div
-        className="pointer-events-none absolute -top-12 -inset-x-8 h-72 opacity-35 dark:opacity-20 blur-3xl -z-10"
-        style={{
-          background: 'radial-gradient(circle at 50% 15%, rgba(65, 176, 241, 0.4), rgba(6, 182, 212, 0.15), transparent 70%)'
-        }}
-      />
-
-      {/* 2. Page Header */}
-        <PageHeader
-          title={isFa ? 'اکسیژن خون' : 'Blood Oxygen'}
-          subtitle={isFa ? 'اشباع اکسیژن SpO2' : 'SpO2 saturation'}
-          icon="wind"
-          iconColor="cyan"
-          onBack={() => nav('/health')}
+    <div className="narrow pb-24 select-none text-start relative isolate min-h-screen">
+      {/* Page Header with Full-Bleed Hero Wallpaper */}
+      <PageHeader
+        title={isFa ? 'اکسیژن خون' : 'Blood Oxygen'}
+        subtitle={isFa ? 'اشباع اکسیژن SpO2' : 'SpO2 saturation'}
+        icon="wind"
+        iconColor="cyan"
+        heroImage="hero-oxygen.webp"
+        onBack={() => nav('/health')}
           onInfo={() => setShowInfoModal(true)}
           infoTitle={isFa ? 'راهنمای بالینی SpO2' : 'SpO2 Clinical Guide'}
           onShare={() => setShowShareModal(true)}
@@ -289,9 +283,13 @@ export default function BloodOxygenDetailView() {
             clockWindow={oxygenData.clockWindow}
             hasData={oxygenData.hasData}
           /> : (
-            <section className="rounded-3xl border border-[var(--border)] bg-[var(--surface-1)] p-4">
-              <h3 className="mb-3 font-semibold">{isFa ? 'اندازه‌گیری‌های اکسیژن خون' : 'Blood oxygen readings'}</h3>
-              <p className="text-2xl font-bold">{oxygenData.spo2 == null ? '—' : `${oxygenData.spo2}%`}</p>
+            <section className="rounded-3xl border border-slate-200/80 dark:border-white/10 bg-white dark:bg-slate-900 shadow-xs p-4 sm:p-5">
+              <HeartCardHeader
+                icon="drop"
+                tone="cyan"
+                title={isFa ? 'اندازه‌گیری‌های اکسیژن خون' : 'Blood oxygen readings'}
+              />
+              <p className="text-[30px] sm:text-[32px] font-black text-[var(--label)] leading-none tracking-tight tabular-nums m-0 mb-3">{oxygenData.spo2 == null ? '—' : `${oxygenData.spo2}%`}</p>
               {oxygenData.dailySeries.length > 0 && <BiometricTimelineChart
                 data={oxygenData.dailySeries}
                 xDomain={oxygenChartDomain}

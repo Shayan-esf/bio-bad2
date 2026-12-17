@@ -294,7 +294,7 @@ export default function SolarView() {
   })
 
   return (
-    <div className="narrow pb-24" style={{ direction: isFa ? 'rtl' : 'ltr' }}>
+    <div className="narrow pb-24 relative isolate min-h-screen" style={{ direction: isFa ? 'rtl' : 'ltr' }}>
       {/* 1. Standard Page Header */}
       <PageHeader
         title={isFa ? 'سولار و لوسیون بدن' : 'Solarium & Lotion Care'}
@@ -314,6 +314,7 @@ export default function SolarView() {
         icon="sun"
         iconColor="amber"
         iconSize="lg"
+        heroImage="hero-solar.webp"
         backTo="/home"
         onInfo={() => setShowInfoDialog(true)}
         infoTitle={isFa ? 'راهنمای ایمنی سولار و لوسیون' : 'Solar & lotion safety guide'}

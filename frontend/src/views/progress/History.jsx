@@ -49,7 +49,7 @@ export default function History() {
   } = useHistory({})
 
   return (
-    <div className="narrow pb-12">
+    <div className="narrow pb-12 relative isolate min-h-screen">
       <HistoryHeader
         activeTab={activeTab}
         switchTab={switchTab}

@@ -1,6 +1,7 @@
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import Icon from '@shared/ui/Icon.jsx'
+import CardHeader from '@shared/ui/CardHeader.jsx'
 
 const PREP_ITEMS = [
   { id: 'supplies', icon: 'shoppingBag', labelFa: 'پد یا تامپون کافی', labelEn: 'Adequate pads or tampons' },
@@ -31,17 +32,20 @@ export default function LutealPrepCard({
   return (
     <div className="rounded-[24px] bg-white dark:bg-slate-900 border border-slate-200/60 dark:border-white/10 shadow-[0_2px_12px_rgba(0,0,0,0.03)] p-4 text-start mb-4">
       {/* 1. Header */}
-      <div className="flex items-center justify-between gap-2.5 mb-3">
-        <h4 className="text-[13px] font-extrabold text-[#0A090A] dark:text-white m-0">
-          {isFa ? 'آماده‌شدن برای پریود' : 'Preparing for Period'}
-        </h4>
-
-        <div className="px-2.5 py-1 rounded-full text-[9.5px] font-extrabold bg-[#8B5CF6]/12 text-[#8B5CF6]">
-          {isFa
-            ? `${toPersianDigits(ready)} از ${toPersianDigits(PREP_ITEMS.length)} آماده`
-            : `${ready} of ${PREP_ITEMS.length} ready`}
-        </div>
-      </div>
+      <CardHeader
+        title={isFa ? 'آماده‌شدن برای پریود' : 'Preparing for Period'}
+        icon="moon"
+        tone="purple"
+        showOpen={false}
+        className="mb-3!"
+        actions={
+          <div className="px-2.5 py-1 rounded-full text-[9.5px] font-extrabold bg-[#8B5CF6]/12 text-[#8B5CF6]">
+            {isFa
+              ? `${toPersianDigits(ready)} از ${toPersianDigits(PREP_ITEMS.length)} آماده`
+              : `${ready} of ${PREP_ITEMS.length} ready`}
+          </div>
+        }
+      />
 
       {/* 2. Dual Countdown Row */}
       <div className="grid grid-cols-2 gap-2.5 mb-3.5">

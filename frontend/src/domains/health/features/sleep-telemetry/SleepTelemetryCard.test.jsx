@@ -22,7 +22,7 @@ describe('SleepTelemetryCard', () => {
     host.remove()
   })
 
-  it('renders sleep duration, score, and polysomnographic stage minutes in Persian', () => {
+  it('renders sleep duration and a single proportional stage bar', () => {
     act(() => {
       root.render(
         <SleepTelemetryCard
@@ -40,11 +40,16 @@ describe('SleepTelemetryCard', () => {
     expect(text).toContain('۸:۰۰') // 8h 00m
     expect(text).toContain('۹۰') // score
     expect(text).toContain('امتیاز')
-    expect(text).toContain('۱۲۰') // deep
-    expect(text).toContain('۱۰۰') // rem
-    expect(text).toContain('۲۴۰') // light
-    expect(text).toContain('۲۰') // awake
-    expect(text).toContain('کیفیت خواب عالی')
+    const track = host.querySelector('.night-stages-track')
+    expect(track.children).toHaveLength(4)
+    expect(parseFloat(track.children[0].style.width)).toBeCloseTo(25)
+    expect(parseFloat(track.children[3].style.width)).toBeCloseTo(100 * 20 / 480)
+    expect(text).not.toContain('نامشخص')
+    expect(text).toContain('عمیق')
+    expect(text).toContain('سبک')
+    expect(text).not.toContain('۱۲۰')
+    expect(text).toContain('خوب')
+    expect(host.querySelector('.health-tip-box')).toBeNull()
   })
 
   it('fires onClick callback upon card or header button click', () => {
@@ -73,6 +78,7 @@ describe('SleepTelemetryCard', () => {
     })
     const text = host.textContent
     expect(text).toContain('--')
-    expect(text).toContain('هنوز خوابی ثبت نشده است')
+    expect(text).toContain('بدون داده')
+    expect(host.querySelector('header p')).toBeNull()
   })
 })

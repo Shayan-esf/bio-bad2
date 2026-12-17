@@ -1,3 +1,5 @@
+import CareFacts from '../CareFacts.jsx'
+import CareReading, { CareSymbol } from '../CareReading.jsx'
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useStore } from '@store/core/useStore.js'
@@ -52,7 +54,7 @@ const TONES = {
   },
 }
 
-export default function FastingTodayCard() {
+export default function FastingTodayCard({ care } = {}) {
   const nav = useNavigate()
   const isFa = baseLang(getLang()) === 'fa'
   const fasting = useStore(s => s.S?.fasting)
@@ -76,13 +78,13 @@ export default function FastingTodayCard() {
   const endAt = eating ? w.eatEndMs : w.endMs
   const endClock = formatClock(endAt ?? now + w.protocol.fastHours * 3600000, { isFa, nowMs: now })
 
-  const statusSubtitle = {
-    idle: isFa ? `آماده شروع · پروتکل ${protocolShort}` : `Ready to start · ${protocolShort}`,
-    fasting: isFa ? `در حال ناشتایی · ${protocolShort}` : `Fasting · ${protocolShort}`,
-    goal: isFa ? `هدف تکمیل شد · ${protocolShort}` : `Goal reached · ${protocolShort}`,
-    stale: isFa ? `بیش از ۲۶ ساعت · ${protocolShort}` : `Over 26h · ${protocolShort}`,
-    eating: isFa ? `پنجره تغذیه · ${protocolShort}` : `Eating window · ${protocolShort}`,
-    eatingOver: isFa ? `پایان پنجره تغذیه · ${protocolShort}` : `Eating window ended · ${protocolShort}`,
+  const phaseLabel = {
+    idle: isFa ? `آماده شروع · پروتکل ${protocolShort}` : `Ready to start`,
+    fasting: isFa ? `در حال ناشتایی` : `Fasting`,
+    goal: isFa ? `هدف تکمیل شد` : `Goal reached`,
+    stale: isFa ? `بیش از ۲۶ ساعت` : `Over 26h`,
+    eating: isFa ? `پنجره تغذیه` : `Eating window`,
+    eatingOver: isFa ? `پایان پنجره تغذیه` : `Eating window ended`,
   }[status]
 
   const countdownLabel = eating
@@ -117,93 +119,118 @@ export default function FastingTodayCard() {
       {/* 1. Standardized Header Row */}
       <CardHeader
         title={isFa ? 'فستینگ متناوب' : 'Intermittent Fasting'}
-        subtitle={statusSubtitle}
+        subtitle={`${phaseLabel} · ${protocolShort}`}
         icon={eating ? 'utensils' : 'timer'}
         tone={tone.card}
         openLabel={isFa ? 'باز کردن فستینگ' : 'Open fasting'}
         onOpen={() => nav('/fasting')}
       />
 
-      {/* 2. Tinted Hero Summary Block */}
-      <div className={`my-3 rounded-2xl ${tone.heroBg} p-3`}>
-        <div className="flex items-center justify-between gap-3">
-          <div className="min-w-0 flex-1 text-start">
-            {running ? (
-              <>
-                <p className="m-0 text-xs font-semibold text-[var(--label-2)]">{countdownLabel}</p>
-                <p className="m-0 mt-1.5 text-start">
-                  <bdi dir="ltr" className={`inline-block text-3xl font-black leading-none tabular-nums tracking-tight ${tone.text}`}>
-                    {w.goalReached ? fmtHM(w.overtimeMs, isFa) : fmtHMS(w.remainingMs, isFa)}
-                  </bdi>
-                </p>
-              </>
-            ) : (
-              <>
-                <p className="m-0 text-xs font-semibold text-[var(--label-2)]">
-                  {isFa ? 'پایان ناشتایی در صورت شروع الآن' : 'Fast ends if started now'}
-                </p>
-                <p className="m-0 mt-1.5 flex flex-wrap items-baseline gap-x-1.5 text-2xl font-black leading-none tabular-nums text-[var(--label)]">
-                  <bdi dir="ltr">{endClock.time}</bdi>
-                  {endClock.dayLabel && (
-                    <span className="text-xs font-bold text-[var(--label-2)]">{endClock.dayLabel}</span>
-                  )}
-                </p>
-              </>
-            )}
+      {care ? (
+        <>
+          <CareReading kind={eating ? 'eating' : 'fast'} isFa={isFa} progress={w.pct}
+            label={running ? countdownLabel : (isFa ? 'هدف ناشتایی' : 'Fasting goal')}
+            value={running
+              ? (w.goalReached ? fmtHM(w.overtimeMs, isFa) : fmtHMS(w.remainingMs, isFa))
+              : (isFa ? toPersianDigits(w.protocol.fastHours) : w.protocol.fastHours)}
+            unit={!running && (isFa ? 'ساعت' : 'hours')}>
+            <CareSymbol name={eating ? 'clock' : 'hourglass'} />
+          </CareReading>
+          {noteText && <p className="care-fast-note">{noteText}</p>}
+        </>
+      ) : (
+        <div className={`my-3 rounded-2xl ${tone.heroBg} p-3`}>
+          <div className="flex items-center justify-between gap-3">
+            <div className="min-w-0 flex-1 text-start">
+              {running ? (
+                <>
+                  <p className="m-0 text-xs font-semibold text-[var(--label-2)]">{countdownLabel}</p>
+                  <p className="m-0 mt-1.5 text-start">
+                    <bdi dir="ltr" className={`inline-block text-3xl font-black leading-none tabular-nums tracking-tight ${tone.text}`}>
+                      {w.goalReached ? fmtHM(w.overtimeMs, isFa) : fmtHMS(w.remainingMs, isFa)}
+                    </bdi>
+                  </p>
+                </>
+              ) : (
+                <>
+                  <p className="m-0 text-xs font-semibold text-[var(--label-2)]">
+                    {isFa ? 'پایان ناشتایی در صورت شروع الآن' : 'Fast ends if started now'}
+                  </p>
+                  <p className="m-0 mt-1.5 flex flex-wrap items-baseline gap-x-1.5 text-2xl font-black leading-none tabular-nums text-[var(--label)]">
+                    <bdi dir="ltr">{endClock.time}</bdi>
+                    {endClock.dayLabel && (
+                      <span className="text-xs font-bold text-[var(--label-2)]">{endClock.dayLabel}</span>
+                    )}
+                  </p>
+                </>
+              )}
+            </div>
+
+            <div className={`shrink-0 ${tone.text}`}>
+              <FastingProgressRing
+                value={w.pct}
+                tone={tone.ring}
+                size="sm"
+                label={eating
+                  ? (isFa ? 'زمان سپری‌شدهٔ پنجره غذا' : 'Eating window elapsed')
+                  : (isFa ? 'پیشرفت هدف ناشتایی' : 'Fasting goal progress')}
+                isFa={isFa}
+              />
+            </div>
           </div>
 
-          <div className={`shrink-0 ${tone.text}`}>
-            <FastingProgressRing
-              value={w.pct}
-              tone={tone.ring}
-              size="sm"
-              label={eating
-                ? (isFa ? 'زمان سپری‌شدهٔ پنجره غذا' : 'Eating window elapsed')
-                : (isFa ? 'پیشرفت هدف ناشتایی' : 'Fasting goal progress')}
-              isFa={isFa}
-            />
-          </div>
+          {noteText && (
+            <p className={`m-0 mt-2.5 border-t border-black/[0.06] pt-2 text-xs font-medium leading-relaxed dark:border-white/[0.08] ${tone.text}`}>
+              {noteText}
+            </p>
+          )}
         </div>
-
-        {noteText && (
-          <p className={`m-0 mt-2.5 border-t border-black/[0.06] pt-2 text-xs font-medium leading-relaxed dark:border-white/[0.08] ${tone.text}`}>
-            {noteText}
-          </p>
-        )}
-      </div>
+      )}
 
       {/* 3. Glanceable 3-Column Tiles */}
-      <ul className="m-0 grid list-none grid-cols-3 gap-2 p-0">
-        <li className="min-w-0 rounded-xl bg-black/[0.035] p-2.5 dark:bg-white/[0.06]">
-          <p className="m-0 text-[11px] font-bold text-[var(--label-2)]">
-            {isFa ? 'پروتکل' : 'Protocol'}
-          </p>
-          <p className="m-0 mt-1 truncate text-xs font-black tabular-nums text-[var(--label)]">
-            <bdi dir="ltr">{protocolShort}</bdi>
-          </p>
-        </li>
+      {care ? (
+        <CareFacts items={[
+          { id: 'protocol', label: isFa ? 'پروتکل' : 'Protocol', icon: <CareSymbol name="cycle" />,
+            value: <bdi dir="ltr">{protocolShort}</bdi> },
+          { id: 'duration', label: running ? (isFa ? 'سپری‌شده' : 'Elapsed') : (isFa ? 'بازه غذا (ساعت)' : 'Eating (h)'),
+            icon: <CareSymbol name="clock" />, value: <bdi dir="ltr">{running ? fmtHM(w.elapsedMs, isFa)
+              : isFa ? toPersianDigits(w.protocol.eatHours) : w.protocol.eatHours}</bdi> },
+          { id: 'end', label: [running ? endLabel : (isFa ? 'پایان با شروع الان' : 'End if started now'), endClock.dayLabel].filter(Boolean).join(' · '),
+            icon: <CareSymbol name="flag" />, value: <bdi dir="ltr">{endClock.time}</bdi> },
+        ]} />
+      ) : (
+        <ul className="m-0 grid list-none grid-cols-3 gap-2 p-0">
+          <li className="min-w-0 rounded-xl bg-black/[0.035] p-2.5 dark:bg-white/[0.06]">
+            <p className="m-0 text-[11px] font-bold text-[var(--label-2)]">
+              {isFa ? 'پروتکل' : 'Protocol'}
+            </p>
+            <p className="m-0 mt-1 truncate text-xs font-black tabular-nums text-[var(--label)]">
+              <bdi dir="ltr">{protocolShort}</bdi>
+            </p>
+          </li>
 
-        <li className="min-w-0 rounded-xl bg-black/[0.035] p-2.5 dark:bg-white/[0.06]">
-          <p className="m-0 text-[11px] font-bold text-[var(--label-2)]">
-            {running ? (isFa ? 'سپری‌شده' : 'Elapsed') : (isFa ? 'هدف ناشتایی' : 'Fast goal')}
-          </p>
-          <p className={`m-0 mt-1 truncate text-xs font-black tabular-nums ${running ? tone.text : 'text-[var(--label)]'}`}>
-            {running
-              ? <bdi dir="ltr">{fmtHM(w.elapsedMs, isFa)}</bdi>
-              : (isFa ? `${toPersianDigits(w.protocol.fastHours)} ساعت` : `${w.protocol.fastHours}h`)}
-          </p>
-        </li>
+          <li className="min-w-0 rounded-xl bg-black/[0.035] p-2.5 dark:bg-white/[0.06]">
+            <p className="m-0 text-[11px] font-bold text-[var(--label-2)]">
+              {running ? (isFa ? 'سپری‌شده' : 'Elapsed') : (isFa ? 'هدف ناشتایی' : 'Fast goal')}
+            </p>
+            <p className={`m-0 mt-1 truncate text-xs font-black tabular-nums ${running ? tone.text : 'text-[var(--label)]'}`}>
+              {running
+                ? <bdi dir="ltr">{fmtHM(w.elapsedMs, isFa)}</bdi>
+                : (isFa ? `${toPersianDigits(w.protocol.fastHours)} ساعت` : `${w.protocol.fastHours}h`)}
+            </p>
+          </li>
 
-        <li className="min-w-0 rounded-xl bg-black/[0.035] p-2.5 dark:bg-white/[0.06]">
-          <p className="m-0 text-[11px] font-bold text-[var(--label-2)]">
-            {endLabel}
-          </p>
-          <p className="m-0 mt-1 truncate text-xs font-black tabular-nums text-[var(--label)]" title={endClock.text}>
-            <bdi dir="ltr">{endClock.time}</bdi>
-            {endClock.dayLabel ? ` ${endClock.dayLabel}` : ''}
-          </p>
-        </li>
-      </ul>
+          <li className="min-w-0 rounded-xl bg-black/[0.035] p-2.5 dark:bg-white/[0.06]">
+            <p className="m-0 text-[11px] font-bold text-[var(--label-2)]">
+              {endLabel}
+            </p>
+            <p className="m-0 mt-1 truncate text-xs font-black tabular-nums text-[var(--label)]" title={endClock.text}>
+              <bdi dir="ltr">{endClock.time}</bdi>
+              {endClock.dayLabel ? ` ${endClock.dayLabel}` : ''}
+            </p>
+          </li>
+        </ul>
+      )}
     </section>
   )
 }

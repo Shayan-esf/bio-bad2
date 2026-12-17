@@ -26,15 +26,10 @@ export default function SleepDebtChart({ S, targetIso }) {
       {/* 1. Header with Cumulative Debt Badge */}
       <div className="flex items-start justify-between gap-2 mb-4">
         <div>
-          <div className="flex items-center gap-1.5 text-[14px] font-extrabold text-[var(--label)]">
+          <div className="flex items-center gap-1.5 text-[18px] font-extrabold text-[var(--label)]">
             <Icon name="chart" style={{ fontSize: 16, color: '#0284C7' }} />
             <span>{isFa ? 'تراز و تحلیل بدهی خواب ۷ روز گذشته' : '7-Day Sleep Debt & Balance'}</span>
           </div>
-          <p className="text-[11.5px] text-[var(--label-2)] mt-0.5 font-medium">
-            {isFa
-              ? 'مقایسه بلادرنگ خواب واقعی با نیاز فیزیولوژیک بر اساس شدت تمرین'
-              : 'Actual sleep duration vs. strain-adaptive recovery need'}
-          </p>
         </div>
 
         {/* Severity Badge */}

@@ -44,6 +44,9 @@ describe('buildWorkoutReportShareCard', () => {
     expect(card.handle).toBe('@biopad.app')
     expect(card.footer).toContain('بیوپاد')
     expect(card.metrics).toHaveLength(4)
+    expect(card.metrics[0].label).toBe('کالری سوزانده‌شده')
+    expect(card.metrics[0].value).toContain('کالری')
+    expect(card.hero.caption).toContain('کیلوکالری')
     expect(card.chart).not.toBeNull()
     expect(card.chart.points.length).toBe(2)
 

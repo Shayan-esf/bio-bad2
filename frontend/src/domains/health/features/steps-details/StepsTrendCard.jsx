@@ -63,8 +63,8 @@ export default function StepsTrendCard({
       <div className="flex items-center justify-between gap-2 mb-3">
         <div className="flex items-center gap-2.5 min-w-0">
           <CardIcon name="trendingUp" tone="mint" size="sm" />
-          <h3 className="text-sm sm:text-base font-black text-[var(--label)] m-0 truncate">
-            {isFa ? 'روند و تاریخچه قدم‌ها' : 'Steps Trend & History'}
+          <h3 className="text-[18px] font-black text-[var(--label)] m-0 truncate">
+            {isFa ? 'روند گام‌ها' : 'Steps Trend'}
           </h3>
         </div>
 

@@ -1,0 +1,62 @@
+.care-overview { container-type: inline-size; }
+.care-summary {
+  display: grid;
+  grid-template-columns: minmax(84px, 42%) minmax(0, 1fr);
+  gap: clamp(10px, 5cqi, 24px);
+  align-items: center;
+  margin-top: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.care-summary [data-goal="water"] { --deep: #0284da; --bright: #44d6ff; }
+.care-summary [data-goal="fasting"] { --deep: #e76c23; --bright: #ffbc47; }
+.care-summary [data-goal="sleep"] { --deep: #535bdc; --bright: #a6adff; }
+.care-summary [data-goal="caffeine"] { --deep: #be7339; --bright: #ebb976; }
+.care-rings {
+  width: min(100%, 178px);
+  justify-self: center;
+  overflow: visible;
+}
+.care-tip { transform-origin: 80px 80px; }
+.care-goal {
+  display: flex;
+  align-items: center;
+  gap: clamp(6px, 3cqi, 12px);
+  padding: 8px 0;
+  color: var(--label);
+  text-decoration: none;
+  line-height: 1.45;
+}
+.care-goal + .care-goal { border-top: 1px solid var(--sep); }
+.care-symbol {
+  width: 30px;
+  height: 30px;
+  flex: none;
+  filter: drop-shadow(0 3px 4px color-mix(in srgb, var(--deep) 22%, transparent));
+}
+.care-label { display: block; font-size: 13px; font-weight: 700; }
+.care-measure {
+  display: block;
+  color: color-mix(in srgb, var(--label) 70%, transparent);
+  font-size: 12px;
+}
+.care-measure strong { color: var(--label); font-size: 18px; font-weight: 800; }
+.care-goal:focus-visible { outline: 2px solid var(--deep); outline-offset: 2px; }
+.care-goal:is(:hover, :focus-visible, :active) .care-symbol {
+  transform: translateY(-2px);
+}
+@container (max-width: 300px) {
+  .care-summary { grid-template-columns: 36% 1fr; gap: 10px; }
+  .care-symbol { width: 26px; height: 26px; }
+  .care-measure { font-size: 11px; }
+  .care-measure strong { font-size: 16px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .care-progress { transition: stroke-dashoffset .5s ease-out; }
+  .care-tip { transition: transform .5s ease-out; }
+  .care-symbol { transition: transform .16s; }
+}
+.care-track { opacity: .15; }
+:root[data-theme="dark"] .care-track { stroke: var(--bright); opacity: .24; }
+.care-summary [data-goal="cravings"] { --deep: #059669; --bright: #35dda8; }
+.care-summary [data-goal="weight"] { --deep: #8253d9; --bright: #c593ff; }
+.care-summary [data-goal="training"] { --deep: #e34f68; --bright: #ffac77; }

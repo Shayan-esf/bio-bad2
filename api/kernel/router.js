@@ -16,6 +16,7 @@ export const PARAM_ROUTES = [
   { re: /^\/api\/recipes\/([A-Za-z0-9_.-]+)\/scale$/, key: '/api/recipes/{id}/scale', names: ['recipeId'], method: 'POST' },
   { re: /^\/api\/recipes\/([A-Za-z0-9_.-]+)\/favorite$/, key: '/api/recipes/{id}/favorite', names: ['recipeId'], method: 'POST' },
   { re: /^\/api\/recipes\/(?!categories$|preview$)([A-Za-z0-9_.-]+)$/, key: '/api/recipes/{id}', names: ['recipeId'] },
+  { re: /^\/api\/workouts\/mets\/(?!categories$)([A-Za-z0-9_.-]+)$/, key: '/api/workouts/mets/{id}', names: ['activityId'], method: 'GET' },
   { re: /^\/api\/vision\/models\/([a-zA-Z0-9_.-]+)$/, key: '/api/vision/models/{file}', names: ['modelFile'] },
   { re: /^\/api\/vision\/rules\/([a-zA-Z0-9_.-]+)$/, key: '/api/vision/rules/{rulesId}', names: ['rulesId'], method: 'GET', unless: 'query' },
   { re: /^\/api\/vision\/analytics\/set\/([a-zA-Z0-9_.-]+)$/, key: '/api/vision/analytics/set/{sessionId}', names: ['visionSessionId'], method: 'GET' },

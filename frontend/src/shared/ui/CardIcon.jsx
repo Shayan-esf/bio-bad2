@@ -1,3 +1,4 @@
+import IllustratedIcon from './IllustratedIcon.jsx'
 import Icon from './Icon.jsx'
 import './card-icon.css'
 
@@ -17,6 +18,7 @@ export default function CardIcon({
   size = 'md',
   className = '',
   style = {},
+  children,
   ...rest
 }) {
   // Normalize tones
@@ -50,7 +52,7 @@ export default function CardIcon({
       }}
       {...rest}
     >
-      <Icon name={name} style={{ fontSize: '1em' }} />
+      {children ?? <IllustratedIcon name={name} />}
     </span>
   )
 }

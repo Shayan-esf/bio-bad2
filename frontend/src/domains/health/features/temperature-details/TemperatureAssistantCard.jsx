@@ -2,6 +2,7 @@ import { useNavigate } from 'react-router-dom'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import Icon from '@shared/ui/Icon.jsx'
+import { HeartCardHeader } from '../heart-details/index.js'
 
 export default function TemperatureAssistantCard({
   deltaCelsius = 0.2,
@@ -46,26 +47,19 @@ export default function TemperatureAssistantCard({
       <div className="absolute -top-8 -right-8 w-36 h-32 bg-amber-100/30 dark:bg-amber-950/20 rounded-full pointer-events-none" />
       <div className="absolute -top-8 -left-2 w-32 h-32 bg-orange-100/20 dark:bg-orange-950/20 rounded-full pointer-events-none" />
 
-      {/* 2. AI Card Header */}
-      <div className="relative z-10 flex items-center justify-between gap-2 mb-3.5">
-        <div className="flex items-center gap-2.5">
-          <div className="w-10 h-10 rounded-2xl bg-white/90 dark:bg-slate-800/90 border border-slate-200/60 dark:border-white/10 flex items-center justify-center text-amber-500 shadow-xs shrink-0">
-            <span className="text-base">✨</span>
-          </div>
-          <div>
-            <h4 className="text-sm font-bold text-slate-900 dark:text-white m-0 leading-tight">
-              {isFa ? 'تحلیل هوشمند دمای پوست' : 'Skin Temperature Analysis'}
-            </h4>
-            <span className="text-[11px] font-medium text-slate-400 dark:text-slate-500">
-              {isFa ? 'پایش ریکاوری و تعادل حرارتی' : 'Circadian recovery & thermal balance'}
-            </span>
-          </div>
-        </div>
-
-        {/* Tag for Delta */}
-        <div className="px-2.5 py-1 rounded-full text-[11px] font-black bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border border-amber-200/50">
-          {!hasData || deltaCelsius == null ? '-- °C' : `${deltaCelsius > 0 ? '+' : ''}${toPersianDigits(deltaCelsius.toFixed(1))} °C`}
-        </div>
+      {/* 2. Standardized Card Header */}
+      <div className="relative z-10">
+        <HeartCardHeader
+          icon="sparkles"
+          tone="amber"
+          title={isFa ? 'تحلیل هوشمند دمای پوست' : 'Skin Temperature Analysis'}
+          className="mb-3"
+          action={
+            <div className="px-2.5 py-1 rounded-full text-[11px] font-black bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border border-amber-200/60 dark:border-amber-500/20 whitespace-nowrap" dir="ltr">
+              {!hasData || deltaCelsius == null ? '-- °C' : `${deltaCelsius > 0 ? '+' : ''}${toPersianDigits(deltaCelsius.toFixed(1))} °C`}
+            </div>
+          }
+        />
       </div>
 
       {/* 3. AI Bubble Message */}

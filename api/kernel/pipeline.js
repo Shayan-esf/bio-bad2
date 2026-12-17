@@ -30,7 +30,7 @@ export function createPipeline({ router, json, HttpError, onStart, beforeRoute, 
         'Access-Control-Allow-Methods': 'GET,POST,PUT,DELETE,OPTIONS',
         // The CF-Access-* pair: a phone's Cloudflare Access service token (frontend lib/api/cf-access.js),
         // for an Access application that passes OPTIONS through to the origin.
-        'Access-Control-Allow-Headers': 'Content-Type, Authorization, CF-Access-Client-Id, CF-Access-Client-Secret',
+        'Access-Control-Allow-Headers': 'Content-Type, Authorization, X-Client-Token, X-Client-Sig, X-Client-Ts, X-Client-Seq, X-App-Client, CF-Access-Client-Id, CF-Access-Client-Secret',
         'Access-Control-Max-Age': '86400',
         ...(pna ? { 'Access-Control-Allow-Private-Network': 'true' } : {}),
       })
@@ -44,7 +44,10 @@ export function createPipeline({ router, json, HttpError, onStart, beforeRoute, 
     // The handful of routes whose path carries a parameter are matched by template in
     // kernel/router.js; every other key is a plain lookup in the table.
     const match = router.match(req.method, url.pathname)
-    if (!match) return json(res, 404, { error: 'not found' })
+    if (!match) {
+      if (beforeRoute?.(req, res, `${req.method} ${url.pathname}`)) return
+      return json(res, 404, { error: 'not found' })
+    }
     const { key, handler, params } = match
     if (params) Object.assign(req, params)
     if (beforeRoute?.(req, res, key)) return

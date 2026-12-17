@@ -1,7 +1,7 @@
 import { useState, useMemo } from 'react'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
-import Icon from '@shared/ui/Icon.jsx'
+import HeartCardHeader, { HeartCardTabs } from '../heart-details/HeartCardHeader.jsx'
 import { HEALTH_WEEK_AXIS, HEALTH_WEEK_TICKS_FA, healthWeekDates } from '../../lib/health-week.js'
 import { BiometricTimelineChart } from '@shared/ui/charts/index.js'
 import { generatePeriodOxygenData } from '../../lib/oxygen/oxygen-helper.js'
@@ -97,79 +97,58 @@ export default function OxygenVariationCard({
   const xTicks = useMemo(() => chartData.map(d => d.label), [chartData])
 
   return (
-    <div dir="rtl" className="rounded-[24px] bg-white dark:bg-slate-900 border border-slate-200/60 dark:border-white/10 shadow-[0_2px_12px_rgba(0,0,0,0.03)] p-4 text-right">
-      {/* 1. Header Row: Title on Right, Secondary Pills on Left */}
-      <div className="flex items-start justify-between gap-2 mb-3">
-        {/* Right: Title & Note */}
-        <div className="text-right">
-          <h4 className="text-[14px] font-bold text-[#0A090A] dark:text-white m-0 leading-tight">
-            {isFa ? 'روند تغییرات' : 'Variation Trends'}
-          </h4>
-          <span className="text-[10px] text-[#777677] dark:text-slate-400 mt-1 block">
-            {isFa ? `آخرین محاسبه در ${lastCalculatedTime}` : `Last measured at ${lastCalculatedTime}`}
-          </span>
-        </div>
-
-        {/* Left: Secondary pills روزانه / شبانه */}
-        <div className="p-0.5 rounded-full bg-[#F4F4F4] dark:bg-slate-800 flex items-center shrink-0">
-          {['روزانه', 'شبانه'].map(p => {
-            const isSelected = selectedSecondaryPeriod === p
-            return (
-              <button
-                key={p}
-                type="button"
-                onClick={() => {
-                  setSelectedSecondaryPeriod(p)
-                  setSelectedPoint(null)
-                }}
-                className={`px-3 py-1 rounded-full text-[11px] font-bold transition-all cursor-pointer ${
-                  isSelected
-                    ? 'bg-white dark:bg-slate-700 text-[#0A090A] dark:text-white shadow-xs'
-                    : 'text-[#777677] dark:text-slate-400 hover:text-slate-900'
-                }`}
-              >
-                {p}
-              </button>
-            )
-          })}
-        </div>
-      </div>
-
-      {/* Interval Selector Tabs along top right */}
-      <div className="flex items-center justify-start gap-1 mb-3">
-        {['هفتگی', 'ماهانه', 'شش ماهه'].map(period => {
-          const isSelected = selectedPeriod === period
-          return (
-            <button
-              key={period}
-              type="button"
-              onClick={() => {
-                setSelectedPeriod(period)
+    <section className="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-white/10 shadow-xs p-4 sm:p-5 text-start">
+      {/* 1. Standardized Header with Squircle Icon & Accessible Tabs */}
+      <HeartCardHeader
+        icon="chart"
+        tone="cyan"
+        title={isFa ? 'روند تغییرات اکسیژن' : 'Oxygen Variation Trends'}
+        controls={
+          <div className="flex flex-wrap items-center gap-2">
+            <HeartCardTabs
+              fullWidth
+              tone="cyan"
+              className="flex-1 min-w-[168px]"
+              ariaLabel={isFa ? 'بازه روند تغییرات اکسیژن' : 'Oxygen variation period'}
+              value={selectedPeriod}
+              onChange={(nextPeriod) => {
+                setSelectedPeriod(nextPeriod)
                 setSelectedPoint(null)
               }}
-              className={`px-2.5 py-1 rounded-xl text-[10.5px] font-bold transition-all cursor-pointer ${
-                isSelected
-                  ? 'bg-cyan-500/15 text-cyan-700 dark:text-cyan-300 border border-cyan-500/30'
-                  : 'text-[#777677] dark:text-slate-400 hover:text-[#0A090A]'
-              }`}
-            >
-              {period}
-            </button>
-          )
-        })}
-      </div>
+              options={[
+                { id: 'هفتگی', label: isFa ? 'هفته' : 'Week' },
+                { id: 'ماهانه', label: isFa ? 'ماه' : 'Month' },
+                { id: 'شش ماهه', label: isFa ? '۶ ماه' : '6 Months' },
+              ]}
+            />
+            <HeartCardTabs
+              compact
+              tone="cyan"
+              className="shrink-0"
+              ariaLabel={isFa ? 'حالت پایش اکسیژن' : 'Oxygen monitoring mode'}
+              value={selectedSecondaryPeriod}
+              onChange={(nextMode) => {
+                setSelectedSecondaryPeriod(nextMode)
+                setSelectedPoint(null)
+              }}
+              options={[
+                { id: 'روزانه', label: isFa ? 'روزانه' : 'Daily', icon: 'sun' },
+                { id: 'شبانه', label: isFa ? 'شبانه' : 'Nightly', icon: 'moon' },
+              ]}
+            />
+          </div>
+        }
+      />
 
-      {/* 2. Big summary metric and subtitle on Right */}
-      <div className="mb-2 text-right">
-        <div className="flex items-baseline justify-start font-mono">
-          <span className="text-[24px] font-black text-[#0A090A] dark:text-white leading-none">
+      {/* 2. Big summary metric */}
+      <div className="mb-3 text-start">
+        <div className="flex items-baseline gap-1">
+          <span className="text-[30px] sm:text-[32px] font-black text-[var(--label)] leading-none tracking-tight tabular-nums">
             {toPersianDigits(displayValue)}
           </span>
-          <span className="text-[12px] font-bold text-[#BFBFBF] ms-1">
-            ٪
-          </span>
+          <span className="text-xs font-bold text-slate-400">٪</span>
         </div>
-        <div className="text-[10px] text-[#777677] dark:text-slate-400 mt-0.5 text-right">
+        <div className="text-[11px] font-medium text-slate-400 dark:text-slate-500 mt-1">
           {!hasData ? (isFa ? 'داده‌ای ثبت نشده است' : 'No recorded data') : (selectedPoint ? selectedPoint.label : averageSubtitle)}
         </div>
       </div>
@@ -208,17 +187,6 @@ export default function OxygenVariationCard({
         />
       )}
 
-      {/* 4. AI Insight Box */}
-      <div className="mt-3 p-3 rounded-2xl bg-[#F7F7F7] dark:bg-slate-800/60 border border-slate-200/40 dark:border-white/5 flex items-start gap-2.5 text-right">
-        <Icon name="sparkles" size={14} className="text-cyan-500 shrink-0 mt-0.5" />
-        <p className="text-[10px] text-[#0A090A] dark:text-slate-300 leading-[1.6] m-0 text-right">
-          {!hasData || chartData.length === 0
-            ? (isFa
-                ? 'برای تحلیل هوشمند تغییرات اکسیژن، نیاز به ثبت داده‌های مداوم است.'
-                : 'Continuous monitoring is required for variation insights.')
-            : periodInsight}
-        </p>
-      </div>
-    </div>
+    </section>
   )
 }

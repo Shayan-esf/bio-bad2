@@ -21,6 +21,7 @@ const DailyNotesView = lazyDefault(() => import('@views/today/DailyNotesView.jsx
 const CheckIn = lazyDefault(() => import('@views/today/CheckIn.jsx'))
 const RoutineEdit = lazyDefault(() => import('@views/plan/RoutineEdit.jsx'))
 const WeightTrend = lazyDefault(() => import('@views/progress/WeightTrend.jsx'))
+const WorkoutBurnDetail = lazyDefault(() => import('@views/progress/WorkoutBurnDetail.jsx'))
 const History = lazyDefault(() => import('@views/progress/History.jsx'))
 const Measurements = lazyDefault(() => import('@views/progress/Measurements.jsx'))
 const StructuralBalance = lazyDefault(() => import('@views/progress/StructuralBalance.jsx'))
@@ -125,6 +126,8 @@ export default function AppRoutes() {
         <Route path="/measurements" element={<Measurements />} />
         <Route path="/weight-trend" element={<WeightTrend />} />
         <Route path="/weight" element={<Navigate to="/weight-trend" replace />} />
+        <Route path="/workout-burn" element={<WorkoutBurnDetail />} />
+        <Route path="/calorie-burn" element={<Navigate to="/workout-burn" replace />} />
         <Route path="/daily-note" element={<DailyNotesView />} />
         <Route path="/nutrition" element={<NutritionView />} />
         <Route path="/nutrition-care" element={<NutritionCareView />} />

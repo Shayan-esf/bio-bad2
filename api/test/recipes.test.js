@@ -296,11 +296,11 @@ test('POST /api/recipes/{id}/favorite, favoritesOnly, hasSteps, and subcatFa fil
     assert.equal(resFavList.body.recipes[0].id, 'rec_ghormeh_sabzi');
     assert.equal(resFavList.body.recipes[0].isFavorite, true);
 
-    // Filter hasSteps=true returns all 50 curated step-by-step recipes
+    // Filter hasSteps=true returns all 50 curated + 880 enriched step-by-step recipes
     const resSteps = makeRes();
     await routes['GET /api/recipes']({ url: '/api/recipes?hasSteps=true' }, resSteps);
     assert.equal(resSteps.status, 200);
-    assert.equal(resSteps.body.total, 50);
+    assert.equal(resSteps.body.total, 930);
     for (const r of resSteps.body.recipes) {
       assert.equal(r.hasSteps, true);
     }

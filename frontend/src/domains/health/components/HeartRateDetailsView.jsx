@@ -245,20 +245,15 @@ export default function HeartRateDetailsView() {
   } = biometrics
 
   return (
-    <div className="narrow pb-24 select-none text-start relative min-h-screen">
-      {/* 1. Subtle glowing mountain/radial backdrop at top (Delband reverse engineered) */}
-      <div
-        className="pointer-events-none absolute -top-16 inset-x-0 h-72 opacity-35 dark:opacity-20 bg-gradient-to-b from-rose-500/30 via-purple-500/15 to-transparent blur-2xl -z-10"
-        aria-hidden="true"
-      />
-
-      {/* 2. Page Header with Back, Share, and Info */}
+    <div className="narrow pb-24 select-none text-start relative isolate min-h-screen">
+      {/* Page Header with Full-Bleed Hero Wallpaper */}
       <PageHeader
         title={isFa ? 'ضربان قلب و HRV' : 'Heart Rate & HRV'}
         subtitle={isFa ? 'پایش ۲۴ ساعته نبض' : '24-hour heart rate'}
         icon="heart"
         iconColor="rose"
         iconSize="lg"
+        heroImage="hero-heart.webp"
         onBack={() => nav(-1)}
         onShare={() => setShowShareModal(true)}
         shareTitle={isFa ? 'اشتراک‌گذاری خلاصه قلبی' : 'Share cardio summary'}

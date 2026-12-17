@@ -31,8 +31,7 @@ export default function HeartEducationalCard() {
   return (
     <HealthEducationalCard
       title={isFa ? 'HRV چیست و چرا برای ریکاوری ورزشکار حیاتی است؟' : 'What is HRV and why does it matter?'}
-      subtitle={isFa ? 'راهنمای علمی شاخص RMSSD و توازن سیستم عصبی خودکار' : 'Science guide on autonomic balance & RMSSD'}
-      icon="heart"
+      icon="book"
       tone="purple"
       items={items}
       initialExpandedIndex={0}

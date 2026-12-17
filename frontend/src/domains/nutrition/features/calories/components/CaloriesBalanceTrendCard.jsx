@@ -3,6 +3,7 @@ import { motion } from 'framer-motion'
 import { useStore } from '@store/core/useStore.js'
 import { toFaNum } from '../calorie-data.js'
 import { calculateRealCalorieTrends } from '../calorie-model.js'
+import { buildDailyWorkoutBurnMap } from '@domains/workout/lib/mets-burn.js'
 import { CardHeader } from '@shared/ui'
 import Icon from '@shared/ui/Icon.jsx'
 
@@ -14,9 +15,14 @@ export default function CaloriesBalanceTrendCard({ days: propDays, goals: propGo
 
   const [range, setRange] = useState('week')
 
+  const workoutBurnByDate = useMemo(
+    () => buildDailyWorkoutBurnMap(storeS?.workouts, storeS),
+    [storeS]
+  )
+
   const realTrends = useMemo(() => {
-    return calculateRealCalorieTrends(days, goals, new Date(), healthSummaries)
-  }, [days, goals, healthSummaries])
+    return calculateRealCalorieTrends(days, goals, new Date(), healthSummaries, workoutBurnByDate)
+  }, [days, goals, healthSummaries, workoutBurnByDate])
 
   const bars = realTrends[range] || realTrends.week
   const [selectedIdx, setSelectedIdx] = useState(bars.length - 1)

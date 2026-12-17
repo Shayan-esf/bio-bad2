@@ -32,7 +32,8 @@ export default function HistoryHeader({
             : (isFa ? `${toPersianDigits(count)} جلسه ثبت‌شده` : tn('{0} workout', '{0} workouts', count))
         }
         icon={activeTab === 'records' ? 'trophy' : activeTab === 'calculator' ? 'calculator' : 'calendar'}
-        iconColor="blue"
+        iconColor={activeTab === 'records' ? 'amber' : 'blue'}
+        heroImage={activeTab === 'records' ? 'hero-challenges.webp' : 'hero-history.webp'}
         onBack={() => (window.history.length > 1 ? nav(-1) : nav('/stats'))}
         onShare={() => setShowShareDialog(true)}
         shareTitle={isFa ? 'اشتراک‌گذاری کارنامه رکوردها' : 'Share workout records'}

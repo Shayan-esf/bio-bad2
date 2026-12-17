@@ -1,6 +1,7 @@
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import Icon from '@shared/ui/Icon.jsx'
+import CardHeader from '@shared/ui/CardHeader.jsx'
 
 const PREGNANCY_VITALS_DATA = [
   {
@@ -88,17 +89,20 @@ export default function PregnancyTrackerCard({
   return (
     <div className="rounded-[24px] bg-gradient-to-bl from-white to-[#FFF5F7] dark:from-slate-900 dark:to-rose-950/20 border border-slate-200/60 dark:border-white/10 shadow-[0_2px_12px_rgba(0,0,0,0.03)] p-4 text-start mb-4">
       {/* 1. Header */}
-      <div className="flex items-center justify-between gap-2 mb-3">
-        <h4 className="text-[13px] font-extrabold text-[#0A090A] dark:text-white m-0">
-          {isFa ? 'دوران بارداری' : 'Pregnancy Mode'}
-        </h4>
-
-        <div className="px-2.5 py-1 rounded-full bg-[#FF4D6D]/12 text-[#FF4D6D] text-[9.5px] font-extrabold">
-          {isFa
-            ? `سه‌ماهه‌ی ${toPersianDigits(trimester)}`
-            : `Trimester ${trimester}`}
-        </div>
-      </div>
+      <CardHeader
+        title={isFa ? 'دوران بارداری' : 'Pregnancy Mode'}
+        icon="heart"
+        tone="pink"
+        showOpen={false}
+        className="mb-3!"
+        actions={
+          <div className="px-2.5 py-1 rounded-full bg-[#FF4D6D]/12 text-[#FF4D6D] text-[9.5px] font-extrabold">
+            {isFa
+              ? `سه‌ماهه‌ی ${toPersianDigits(trimester)}`
+              : `Trimester ${trimester}`}
+          </div>
+        }
+      />
 
       {/* 2. Hero Week, Day & Weeks Left */}
       <div className="flex items-end justify-between gap-2 mb-2.5">
@@ -204,7 +208,7 @@ export default function PregnancyTrackerCard({
       {/* 5. Physiological Guidance Callout */}
       <div className="p-3 rounded-[16px] bg-[#FF4D6D]/7 flex items-start gap-2 mb-3">
         <div className="text-[#FF4D6D] shrink-0 mt-0.5">
-          <Icon name="sparkles" size={14} />
+          <Icon name="heart" size={14} />
         </div>
         <p className="text-[10px] leading-[1.9] text-[#0A090A] dark:text-slate-200 m-0">
           {isFa

@@ -62,14 +62,9 @@ export default function StepsStreakCard({
       <div className="flex items-center justify-between gap-3 mb-3">
         <div className="flex items-center gap-2.5 min-w-0">
           <CardIcon name="flame" tone="orange" size="sm" />
-          <div>
-            <h3 className="text-sm sm:text-base font-black text-[var(--label)] m-0 truncate">
-              {isFa ? 'پیوستگی هفتگی' : 'Weekly Streak'}
-            </h3>
-            <p className="text-[11px] text-[var(--label-2)] m-0 mt-0.5">
-              {isFa ? 'روزهای متوالی هدف گام' : 'Consecutive goal days'}
-            </p>
-          </div>
+          <h3 className="text-[18px] font-black text-[var(--label)] m-0 truncate">
+            {isFa ? 'پیوستگی هفتگی' : 'Weekly Streak'}
+          </h3>
         </div>
 
         {/* Streak Flame Badge */}

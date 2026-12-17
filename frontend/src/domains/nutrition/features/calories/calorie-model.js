@@ -245,7 +245,13 @@ export function getPersianWeekDays(referenceDate = new Date()) {
 /**
  * Calculate dynamic real calorie trends from store days
  */
-export function calculateRealCalorieTrends(days = {}, goals = {}, referenceDate = new Date(), healthSummaries = {}) {
+export function calculateRealCalorieTrends(
+  days = {},
+  goals = {},
+  referenceDate = new Date(),
+  healthSummaries = {},
+  workoutBurnByDate = {},
+) {
   const targetKcal = goals.targetKcal || 2000
   const tdee = goals.tdee || 2200
   const bmr = goals.bmr || Math.round(tdee * 0.72)
@@ -261,8 +267,11 @@ export function calculateRealCalorieTrends(days = {}, goals = {}, referenceDate 
 
     const health = healthSummaries[w.dateIso]
     const measuredActive = health?.activeCalories || 0
+    const workoutActive = workoutBurnByDate?.[w.dateIso]?.netActiveKcal || 0
     const steps = health?.steps || 0
-    const burned = measuredActive > 0 ? Math.round(bmr + measuredActive) : tdee
+    const burned = measuredActive > 0
+      ? Math.round(bmr + measuredActive)
+      : Math.round(tdee + workoutActive)
 
     return {
       label: w.label,
@@ -304,7 +313,10 @@ export function calculateRealCalorieTrends(days = {}, goals = {}, referenceDate 
 
       const health = healthSummaries[iso]
       const measuredActive = health?.activeCalories || 0
-      sumBurned += measuredActive > 0 ? Math.round(bmr + measuredActive) : tdee
+      const workoutActive = workoutBurnByDate?.[iso]?.netActiveKcal || 0
+      sumBurned += measuredActive > 0
+        ? Math.round(bmr + measuredActive)
+        : Math.round(tdee + workoutActive)
     }
 
     monthBars.push({
@@ -337,7 +349,8 @@ export function calculateRealCalorieTrends(days = {}, goals = {}, referenceDate 
       sumProtein += totals.protein
       sumCarbs += totals.carbs
       sumFat += totals.fat
-      sumBurned += tdee
+      const workoutActive = workoutBurnByDate?.[iso]?.netActiveKcal || 0
+      sumBurned += Math.round(tdee + workoutActive)
     }
 
     threeMonthsBars.push({

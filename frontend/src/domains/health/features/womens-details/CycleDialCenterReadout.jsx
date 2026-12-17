@@ -20,7 +20,11 @@ export default function CycleDialCenterReadout({
   onBackToToday = () => {}
 }) {
   const isFa = baseLang(getLang()) === 'fa'
-  const phaseKey = selectedPhase?.id || 'ovulation'
+  const phaseKey = typeof selectedPhase === 'string' ? selectedPhase : (selectedPhase?.id || 'ovulation')
+  const phaseColor = selectedPhase?.color || '#FF4D6D'
+  const phaseLabel = isFa
+    ? (selectedPhase?.name || selectedPhase?.titleFa || 'تخمک‌گذاری')
+    : (selectedPhase?.titleEn || selectedPhase?.name || 'Ovulation')
 
   // The 3 clinical questions matching Flutter:
   // Period -> ('تا پایان پریود', remainingPeriodDays, 'روز')
@@ -75,13 +79,13 @@ export default function CycleDialCenterReadout({
       <div
         className="px-2.5 py-0.5 rounded-full text-[9.5px] font-black flex items-center gap-1 border"
         style={{
-          backgroundColor: `${selectedPhase?.color || '#FF4D6D'}1F`,
-          borderColor: `${selectedPhase?.color || '#FF4D6D'}33`,
-          color: selectedPhase?.color || '#FF4D6D'
+          backgroundColor: `${phaseColor}1F`,
+          borderColor: `${phaseColor}33`,
+          color: phaseColor
         }}
       >
         <Icon name={selectedPhase?.icon || 'sun'} size={10} />
-        <span>{isFa ? (selectedPhase?.titleFa || 'تخمک‌گذاری') : (selectedPhase?.titleEn || 'Ovulation')}</span>
+        <span>{phaseLabel}</span>
       </div>
 
       {/* 5. Bottom Status / Return to Today Action */}

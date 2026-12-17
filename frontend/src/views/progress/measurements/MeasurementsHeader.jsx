@@ -10,7 +10,8 @@ export default function MeasurementsHeader({ nav, isFa, setShowShareDialog, setS
       title={t('Body measurements')}
       subtitle={t('Circumference & composition')}
       icon="ruler"
-      iconColor="purple"
+      iconColor="blue"
+      heroImage="hero-measurements.webp"
       onBack={() => (window.history.length > 1 ? nav(-1) : nav('/stats'))}
       onShare={() => setShowShareDialog(true)}
       shareTitle={isFa ? 'اشتراک‌گذاری کارنامه سایز' : 'Share measurements'}

@@ -69,7 +69,7 @@ async function readDetailVitals(startTime, endTime, fields) {
   return pendingVitals.get(key)
 }
 
-async function readPhoneStepsRecords(date, limit) {
+export async function readPhoneStepsRecords(date, limit) {
   if (!MOBILE) return []
   const status = await getPhoneActivityStatus().catch(() => null)
   if (!status?.available) return []
@@ -129,7 +129,7 @@ async function readDeviceRecords(type, date, limit, historyDays, historyThrough)
   if (!(endTime > startTime)) return []
   if (type === 'calories') {
     const totals = await readProviderAggregates({ startTime, endTime })
-    return totals?.activeCalories != null || totals?.totalCalories != null ? [{ ...totals, date }] : []
+    return totals?.activeCalories != null || totals?.totalCalories != null || totals?.steps != null ? [{ ...totals, date, provider: status.provider }] : []
   }
   if (type === 'steps') {
     const records = await Promise.all(Array.from({ length: Math.min(limit, 30) }, async (_, index) => {

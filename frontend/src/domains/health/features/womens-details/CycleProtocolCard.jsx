@@ -2,6 +2,8 @@ import { useState } from 'react'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import Icon from '@shared/ui/Icon.jsx'
+import CardHeader from '@shared/ui/CardHeader.jsx'
+import WomensIllustratedIcon from './WomensIllustratedIcon.jsx'
 import {
   calculateCyclePhase,
   CYCLE_PHASES,
@@ -43,17 +45,20 @@ export default function CycleProtocolCard({
   return (
     <div className="rounded-[24px] bg-white dark:bg-slate-900 border border-slate-200/60 dark:border-white/10 shadow-[0_2px_12px_rgba(0,0,0,0.03)] p-4 text-start mb-4">
       {/* 1. Header */}
-      <div className="flex items-center justify-between gap-2.5 mb-3">
-        <h4 className="text-[13px] font-extrabold text-[#0A090A] dark:text-white m-0">
-          {isFa ? 'دستور امروز' : 'Today’s Protocol'}
-        </h4>
-
-        <span className="text-[9.5px] font-bold text-[#777677] dark:text-slate-400">
-          {isFa
-            ? `${toPersianDigits(doneCount)} از ${toPersianDigits(items.length)} انجام شد`
-            : `${doneCount} of ${items.length} done`}
-        </span>
-      </div>
+      <CardHeader
+        title={isFa ? 'دستور امروز' : 'Today’s Protocol'}
+        iconNode={<WomensIllustratedIcon name="clipboard" size={23} />}
+        tone="purple"
+        showOpen={false}
+        className="mb-3!"
+        actions={
+          <span className="text-[10px] font-bold text-[#777677] dark:text-slate-400">
+            {isFa
+              ? `${toPersianDigits(doneCount)} از ${toPersianDigits(items.length)} انجام شد`
+              : `${doneCount} of ${items.length} done`}
+          </span>
+        }
+      />
 
       {/* 2. Protocol Rows List */}
       <div className="space-y-2">
@@ -62,9 +67,9 @@ export default function CycleProtocolCard({
           const isDone = !!doneItems[idx]
 
           const iconName = (() => {
-            if (item.id === 'diet' || item.title?.includes('تغذیه')) return 'utensils'
+            if (item.id === 'diet' || item.title?.includes('تغذیه')) return 'apple'
             if (item.id === 'caffeine' || item.title?.includes('کافئین')) return 'coffee'
-            return 'bolt'
+            return 'dumbbell'
           })()
 
           return (
@@ -84,15 +89,9 @@ export default function CycleProtocolCard({
             >
               {/* Top row */}
               <div className="flex items-center gap-2.5">
-                {/* Icon square */}
-                <div
-                  className="w-7 h-7 rounded-[10px] flex items-center justify-center shrink-0"
-                  style={{
-                    backgroundColor: `${phaseConfig.color}24`,
-                    color: phaseConfig.color
-                  }}
-                >
-                  <Icon name={iconName} size={15} />
+                {/* Illustrated Icon Squircle */}
+                <div className="w-9 h-9 rounded-[12px] bg-white dark:bg-slate-800 border border-black/[0.05] dark:border-white/10 shadow-[0_2px_6px_rgba(15,23,42,0.05)] flex items-center justify-center shrink-0">
+                  <WomensIllustratedIcon name={iconName} size={20} />
                 </div>
 
                 {/* Title & Value */}

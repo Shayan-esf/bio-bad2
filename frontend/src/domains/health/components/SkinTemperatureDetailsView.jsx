@@ -11,9 +11,7 @@ import Icon from '@shared/ui/Icon.jsx'
 import DateStrip from '@shared/ui/DateStrip.jsx'
 import HealthDevModeBar from './HealthDevModeBar.jsx'
 import {
-  TemperatureLiveMeasurementCard,
   TemperatureMiniMetricsRow,
-  TemperatureAssistantCard,
   TemperatureTrendChartCard,
   TemperatureWeeklyChartCard,
   TemperatureEducationalCard,
@@ -63,7 +61,6 @@ export default function SkinTemperatureDetailsView() {
   const [reloadCounter, setReloadCounter] = useState(0)
 
   const [recordsData, setRecordsData] = useState(null)
-  const [liveDelta, setLiveDelta] = useState(null)
 
   // Fetch telemetry records whenever selected date or reload changes
   useEffect(() => {
@@ -105,7 +102,7 @@ export default function SkinTemperatureDetailsView() {
         telemetry: {
           skinTemperature: {
             hasData: true,
-            deltaCelsius: liveDelta ?? HEALTH_SAMPLE_TEMPERATURE_DETAIL.deltaCelsius,
+            deltaCelsius: HEALTH_SAMPLE_TEMPERATURE_DETAIL.deltaCelsius,
             baselineCelsius: HEALTH_SAMPLE_TEMPERATURE_DETAIL.baselineCelsius
           }
         },
@@ -115,7 +112,7 @@ export default function SkinTemperatureDetailsView() {
       return {
         ...sample,
         hasData: true,
-        deltaCelsius: liveDelta ?? HEALTH_SAMPLE_TEMPERATURE_DETAIL.deltaCelsius,
+        deltaCelsius: HEALTH_SAMPLE_TEMPERATURE_DETAIL.deltaCelsius,
         nightAvg: HEALTH_SAMPLE_TEMPERATURE_DETAIL.avgDelta + 0.18,
         dayAvg: HEALTH_SAMPLE_TEMPERATURE_DETAIL.avgDelta - 0.15,
         baselineDiff: HEALTH_SAMPLE_TEMPERATURE_DETAIL.avgDelta,
@@ -125,7 +122,7 @@ export default function SkinTemperatureDetailsView() {
     if (effectiveMode === 'empty') {
       return {
         hasData: false,
-        deltaCelsius: liveDelta ?? null,
+        deltaCelsius: null,
         baselineDiff: null,
         nightAvg: null,
         dayAvg: null,
@@ -172,39 +169,23 @@ export default function SkinTemperatureDetailsView() {
       dailySeries,
       status: getTemperatureStatus(cur),
     }
-  }, [effectiveMode, recordsData, currentIso, liveDelta])
+  }, [effectiveMode, recordsData, currentIso])
 
   const wristHistory = [...new Map((recordsData?.records ?? []).flatMap(record => {
     const date = healthRecordDate(recordTime(record))
     return date && Number.isFinite(record.celsius) ? [[date, { date, celsius: record.celsius }]] : []
   })).values()]
 
-  const handleDeltaMeasured = (newDelta) => {
-    setLiveDelta(newDelta)
-    toast(
-      isFa
-        ? `انحراف دمای جدید کالیبره شد: ${newDelta > 0 ? '+' : ''}${newDelta} °C`
-        : `New calibrated deviation: ${newDelta > 0 ? '+' : ''}${newDelta} °C`
-    )
-  }
-
   return (
-    <div className="narrow pb-24 select-none text-start relative min-h-screen">
-      {/* 1. Ambient Background Glow Gradient (matching Flutter wallpaper) */}
-      <div
-        className="pointer-events-none absolute -top-12 -inset-x-8 h-72 opacity-25 dark:opacity-15 blur-xl -z-10"
-        style={{
-          background: 'radial-gradient(circle at 50% 15%, rgba(245, 158, 11, 0.3), rgba(251, 146, 60, 0.1), transparent 70%)'
-        }}
-      />
-
-      {/* 2. Page Header */}
-        <PageHeader
-          title={isFa ? 'دمای پوست' : 'Skin Temperature'}
-          subtitle={isFa ? 'پایش انحراف دمای پوست' : 'Skin temperature baseline'}
-          icon="thermometer"
-          iconColor="amber"
-          onBack={() => nav('/health')}
+    <div className="narrow pb-24 select-none text-start relative isolate min-h-screen">
+      {/* Page Header with Full-Bleed Hero Wallpaper */}
+      <PageHeader
+        title={isFa ? 'دمای پوست' : 'Skin Temperature'}
+        subtitle={isFa ? 'پایش انحراف دمای پوست' : 'Skin temperature baseline'}
+        icon="thermometer"
+        iconColor="amber"
+        heroImage="hero-temperature.webp"
+        onBack={() => nav('/health')}
           onInfo={() => setShowInfoModal(true)}
           infoTitle={isFa ? 'راهنمای بالینی دمای پوست' : 'Skin Temp Clinical Guide'}
           onShare={() => setShowShareModal(true)}
@@ -262,25 +243,14 @@ export default function SkinTemperatureDetailsView() {
 
         {/* 6. Modular Health Cards Stack */}
         <div className="space-y-4">
-          {temperatureData.baselineCelsius != null && (
-            <div className="card">
-              <span>{isFa ? 'دمای پایهٔ پوست' : 'Skin temperature baseline'}</span>
-              <strong className="ms-2" dir="ltr">{temperatureData.baselineCelsius.toFixed(1)} °C</strong>
-            </div>
-          )}
-          {/* Assistant Card */}
-          <TemperatureAssistantCard
-            deltaCelsius={temperatureData.deltaCelsius}
-            nightAvg={temperatureData.nightAvg}
+          {/* Trend Chart Card (Top Hero) */}
+          <TemperatureTrendChartCard
+            dailySeries={temperatureData.dailySeries}
+            currentDelta={temperatureData.deltaCelsius}
+            clockWindow={temperatureData.clockWindow}
+            sample={effectiveMode === 'sample'}
             hasData={temperatureData.hasData}
           />
-
-          {/* Live Calibration Card */}
-          {effectiveMode === 'sample' && (
-            <TemperatureLiveMeasurementCard
-            initialDelta={temperatureData.deltaCelsius != null ? temperatureData.deltaCelsius : 0.2}
-            onDeltaMeasured={handleDeltaMeasured}
-          />)}
 
           {/* Mini 3-Metric Row */}
           <TemperatureMiniMetricsRow
@@ -291,15 +261,6 @@ export default function SkinTemperatureDetailsView() {
 
           <HealthWeeklyTrend history={wristHistory} selectedDate={currentIso} isFa={isFa}
             title={isFa ? 'روند دمای مچ در خواب' : 'Sleeping wrist temperature'} valueKey="celsius" unit="°C" />
-
-          {/* Trend Chart Card */}
-          <TemperatureTrendChartCard
-            dailySeries={temperatureData.dailySeries}
-            currentDelta={temperatureData.deltaCelsius}
-            clockWindow={temperatureData.clockWindow}
-            sample={effectiveMode === 'sample'}
-            hasData={temperatureData.hasData}
-          />
 
           {effectiveMode === 'live' && (
             <HealthConnectReadings key={currentIso} isFa={isFa} records={recordsData?.records?.filter(record => healthRecordDate(recordTime(record)) === currentIso)}

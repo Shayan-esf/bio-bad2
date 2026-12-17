@@ -15,6 +15,34 @@ export function badgeColorOf(id) {
 
 export const AWARDS_CATALOG = [
   {
+    id: 'burn1000', goal: 1000, metric: 'burnedKcal',
+    nameFa: 'جرقهٔ انرژی', nameEn: 'First Spark',
+    lineFa: 'در مجموع 1,000 کیلوکالری در تمرین‌ها سوزاندی (برآوردی).',
+    lineEn: 'Burned an estimated 1,000 kcal across workouts.',
+    accent: '#F97316',
+  },
+  {
+    id: 'burn5000', goal: 5000, metric: 'burnedKcal',
+    nameFa: 'شعله‌ور', nameEn: 'Blazing',
+    lineFa: 'در مجموع 5,000 کیلوکالری در تمرین‌ها سوزاندی (برآوردی).',
+    lineEn: 'Burned an estimated 5,000 kcal across workouts.',
+    accent: '#EF4444',
+  },
+  {
+    id: 'burn10000', goal: 10000, metric: 'burnedKcal',
+    nameFa: 'آتش ماندگار', nameEn: 'Enduring Flame',
+    lineFa: 'در مجموع 10,000 کیلوکالری در تمرین‌ها سوزاندی (برآوردی).',
+    lineEn: 'Burned an estimated 10,000 kcal across workouts.',
+    accent: '#E11D48',
+  },
+  {
+    id: 'burn50000', goal: 50000, metric: 'burnedKcal',
+    nameFa: 'افسانهٔ انرژی', nameEn: 'Energy Legend',
+    lineFa: 'در مجموع 50,000 کیلوکالری در تمرین‌ها سوزاندی (برآوردی).',
+    lineEn: 'Burned an estimated 50,000 kcal across workouts.',
+    accent: '#D97706',
+  },
+  {
     id: 'firstStep',
     goal: 1,
     metric: 'onboarded',
@@ -378,5 +406,6 @@ export const AWARDS_CATALOG = [
 ]
 
 export function medalAssetUrl(id, locked = false) {
-  return `/social-profile/badges/${id}${locked ? '_off' : ''}.webp`
+  const extension = /^burn(1000|5000|10000|50000)$/.test(id) ? 'svg' : 'webp'
+  return `/social-profile/badges/${id}${locked ? '_off' : ''}.${extension}`
 }

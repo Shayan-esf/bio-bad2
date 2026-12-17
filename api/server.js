@@ -38,6 +38,7 @@ import { createAudit } from './kernel/audit.js';
 import { createIdentity } from './kernel/identity.js';
 import { createHealthProbe } from './kernel/health.js';
 import { createGates } from './kernel/gates.js';
+import { createAntiCrawl } from './kernel/anti-crawl.js';
 import { startCoach } from './modules/coach/lib/boot.js';
 import { loadSecret } from './kernel/boot-secrets.js';
 import { createCoachPublic } from './modules/coach/lib/public.js';
@@ -173,9 +174,10 @@ const {
 /* One bag for every feature module: each is handed the whole of it and returns its route table,
    so adding a route family means one name in the list below, not another hand-written argument
    list. What each module reads out of it is its own business. */
+const antiCrawl = createAntiCrawl({ config, secret: SECRET, limitAddress, sessionOf, isAdmin, audit, json });
 const routeDeps = {
   ACCOUNT_FAILS, acctKey, ADDR_FAILS, addressPaused, ADMIN_ROLE_TEMPLATES,
-  ADMIN_UIDS, ALLOW_GUEST, assistantCircuitBreaker, atomicWrite, audit, auditFail, auditKeep,
+  ADMIN_UIDS, ALLOW_GUEST, antiCrawl, assistantCircuitBreaker, atomicWrite, audit, auditFail, auditKeep,
   auditLines, auditLog, b64uToBuf, cancelRestTimer, claimFirstAdmin,
   clearCookie, clearGhostCookie, coachConfig, config, crypto, DATA,
   dataWritable, db, dbStore, DEFAULT_LANG, deviceIdOf, dropDeviceLinks,
@@ -233,7 +235,7 @@ const requestPipeline = createPipeline({
   // The instance's gates: origin, sign-in budgets, Ghost Mode, disabled accounts, contract errors.
   ...createGates({
     ADDR_FAILS, AUTH_BURST, ORIGIN, THROTTLED,
-    audit, csrfOk, json, limitAddress, sessionOf, tooMany, userFromToken
+    antiCrawl, audit, csrfOk, json, limitAddress, sessionOf, tooMany, userFromToken
   })
 });
 

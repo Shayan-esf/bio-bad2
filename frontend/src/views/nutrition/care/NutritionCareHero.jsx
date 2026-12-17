@@ -1,19 +1,87 @@
-import { useMemo } from 'react'
+import { useMemo, useId } from 'react'
 import { Link } from 'react-router-dom'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
-import { CardHeader, Icon } from '@shared/ui'
+import { CardHeader } from '@shared/ui'
 import { goalHubSheet } from '@app/sheets.jsx'
 import { isAddonActive } from '@domains/addons/index.js'
-import { calculateDayTotals } from '@domains/nutrition/features/calories/calorie-model.js'
-import { calcDailyProteinTarget, getNutritionDayLog } from '@domains/nutrition/lib/nutrition/nutrition.js'
+import { calcTodayScore, DAILY_MAX_SCORE, getTodayTemptationLogs } from '@domains/nutrition/lib/temptations/temptations-model.js'
 import { hydrationOf } from '@domains/nutrition/lib/hydration/hydration-model.js'
 import { calcCaffeineDaySummary } from '@domains/nutrition/lib/caffeine/caffeine.js'
 import { resolveCaffeineSettings } from '@domains/nutrition/lib/caffeine/settings.js'
 import { fastingEnabled, fastingWindow } from '@domains/nutrition/lib/fasting/fasting.js'
 import { sleepOf, calculateSleepNeed } from '@domains/health/lib/sleep/sleep-model.js'
 
+import './nutrition-care-hero.css'
+
 function clampPct(value) {
   return Math.max(0, Math.min(100, Math.round(value)))
+}
+
+function CareIllustration({ kind }) {
+  const gradient = useId()
+  return (
+    <svg className="care-symbol" viewBox="0 0 36 36" aria-hidden="true"
+      fill={`url(#${gradient})`} strokeLinecap="round" strokeLinejoin="round">
+      <defs>
+        <linearGradient id={gradient} x2=".6" y2="1">
+          <stop stopColor="var(--bright)" />
+          <stop offset="1" stopColor="var(--deep)" />
+        </linearGradient>
+      </defs>
+      {kind === 'water' && (
+        <>
+          <path d="M18 1C15 7 6 15 6 22a12 12 0 0 0 24 0C30 15 21 7 18 1" />
+          <path d="M11 23q-1-4 5-11" stroke="white" strokeWidth="2.6" opacity=".8" fill="none" />
+          <path d="M14 29q8 3 12-6" stroke="white" strokeWidth="2" opacity=".35" fill="none" />
+        </>
+      )}
+      {kind === 'sleep' && (
+        <>
+          <path d="M18 3A15.5 15.5 0 1 0 33 23A15 15 0 0 1 18 3" />
+          <path d="m26 2 1.8 5.2L33 9l-5.2 1.8L26 16l-1.8-5.2L19 9l5.2-1.8ZM32 13l1 3 3 1-3 1-1 3-1-3-3-1 3-1Z" />
+          <path d="M7 20q0-5 4-9" stroke="white" opacity=".65" strokeWidth="2" fill="none" />
+        </>
+      )}
+      {kind === 'fasting' && (
+        <>
+          <rect x="6" y="2" width="24" height="4" rx="2" />
+          <rect x="6" y="30" width="24" height="4" rx="2" />
+          <path d="M9 7h18c0 7-6 8-6 11s6 4 6 11H9c0-7 6-8 6-11S9 14 9 7" />
+          <path d="M13 11h10l-5 5ZM12 27l6-5 6 5Z" fill="white" opacity=".8" />
+        </>
+      )}
+      {kind === 'caffeine' && (
+        <>
+          <path d="M3 12h22v2h4a6 6 0 0 1 0 12h-6Q20 30 14 30 3 30 3 19Zm22 5v6h4a3 3 0 0 0 0-6Z" fillRule="evenodd" />
+          <rect x="2" y="31" width="26" height="3" rx="1.5" />
+          <path d="M10 9c-4-4 3-4 0-8M17 9c-4-4 3-4 0-8" fill="none" stroke="var(--bright)" strokeWidth="2.5" />
+          <path d="M7 16q0 7 3 8" fill="none" stroke="white" opacity=".65" strokeWidth="2" />
+        </>
+      )}
+      {kind === 'cravings' && (
+        <>
+          <path d="M18 1Q25 6 32 7V16Q32 28 18 35Q4 28 4 16V7Q11 6 18 1Z" />
+          <path d="m11 17 5 5 9-10" stroke="white" strokeWidth="3.5" fill="none" />
+        </>
+      )}
+      {kind === 'weight' && (
+        <>
+          <rect x="2" y="3" width="32" height="30" rx="8" />
+          <path d="M8 10Q18 4 28 10L24 18H12Z" fill="white" opacity=".9" />
+          <path d="m18 17 3-6" stroke="var(--deep)" strokeWidth="2" />
+          <path d="M8 27h20" stroke="white" strokeWidth="2" opacity=".5" />
+        </>
+      )}
+      {kind === 'training' && (
+        <g transform="rotate(-35 18 18)">
+          <rect x="0" y="15" width="36" height="6" rx="2" />
+          <rect x="4" y="7" width="8" height="22" rx="3" />
+          <rect x="24" y="7" width="8" height="22" rx="3" />
+          <path d="M7 11v10m20-10v10" stroke="white" strokeWidth="2" opacity=".55" />
+        </g>
+      )}
+    </svg>
+  )
 }
 
 export default function NutritionCareHero({
@@ -22,6 +90,7 @@ export default function NutritionCareHero({
   today,
   isFa,
 }) {
+  const chartId = useId()
   const num = (n, digits = 0) => {
     const rounded = digits > 0 ? Number(n.toFixed(digits)) : Math.round(n)
     return isFa
@@ -30,36 +99,12 @@ export default function NutritionCareHero({
   }
 
   const { tiles } = useMemo(() => {
-    const dayLogs = S?.calories?.days?.[today] || {}
-    const totals = calculateDayTotals(dayLogs)
-    const targetKcal = Math.max(
-      1,
-      Number(S?.goals?.habits?.dailyCalories) ||
-        Number(S?.calories?.goals?.targetKcal) ||
-        Number(S?.nutrition?.targets?.calories) ||
-        2000,
-    )
-    const kcal = Math.max(0, Number(totals.kcal) || 0)
-    const kcalPct = kcal <= 0
-      ? 0
-      : kcal <= targetKcal * 1.15
-        ? clampPct((kcal / targetKcal) * 100)
-        : clampPct(100 - ((kcal - targetKcal * 1.15) / targetKcal) * 100)
-    const kcalDone = kcal >= targetKcal * 0.8 && kcal <= targetKcal * 1.15
-
-    const targetProtein = Math.max(1, Number(calcDailyProteinTarget(S)) || 140)
-    const proteinLog = getNutritionDayLog(S, today)
-    const protein = Math.max(0, Number(proteinLog?.protein) || 0, Number(totals.protein) || 0)
-    const proteinPct = clampPct((protein / targetProtein) * 100)
-    const proteinDone = protein >= targetProtein * 0.9
-
     const hyd = hydrationOf(S, today)
     const waterMl = Math.max(0, Number(hyd.total) || 0)
     const targetWaterMl = Math.max(1, Number(hyd.target) || 2500)
     const waterLiters = waterMl / 1000
     const targetLiters = targetWaterMl / 1000
     const waterPct = clampPct((waterMl / targetWaterMl) * 100)
-    const waterDone = waterMl >= targetWaterMl * 0.9
 
     const isFastingOn = fastingEnabled(S, user)
     const fastWin = isFastingOn ? fastingWindow(S?.fasting, Date.now()) : null
@@ -69,127 +114,97 @@ export default function NutritionCareHero({
       : fastWin.phase === 'eat'
         ? 100
         : clampPct(fastWin.pct)
-    const fastDone = fastActive && (fastWin.phase === 'eat' || fastWin.goalReached)
 
     const cafSettings = resolveCaffeineSettings(S?.caffeine?.settings, S?.goals?.recovery || {})
     const caf = calcCaffeineDaySummary(S?.caffeine, today, new Date(), cafSettings)
     const cafMg = Math.max(0, Number(caf.totalMg) || 0)
     const cafGoal = Math.max(1, Number(caf.goal) || 400)
-    const cafPct = cafMg <= 0
-      ? 0
-      : caf.isOverGoal
-        ? clampPct(100 - (caf.goalPct - 100))
-        : 100
-    const cafDone = cafMg > 0 && !caf.isOverGoal
+    const cafPct = clampPct(cafMg / cafGoal * 100)
 
     const sleepEntry = sleepOf(S, today)
     const needInfo = calculateSleepNeed(S, today)
     const targetSleepMin = Math.max(360, Number(needInfo?.needMinutes) || 480)
     const sleepMin = sleepEntry?.recorded && sleepEntry.totalMinutes > 0 ? sleepEntry.totalMinutes : 0
     const sleepPct = sleepMin > 0 ? clampPct((sleepMin / targetSleepMin) * 100) : 0
-    const sleepDone = sleepMin >= targetSleepMin * 0.85
 
-    // Prioritized list of goals & daily routines (order = priority, weight = contribution to today's score)
-    const allCandidates = [
+    const water = {
+      id: 'water',
+      addon: 'water_hydration',
+      pct: waterPct,
+      to: '/hydration',
+      label: isFa ? 'آب' : 'Water',
+      value: num(waterLiters, 1),
+      sub: isFa ? `از ${num(targetLiters, 1)} لیتر` : `of ${targetLiters.toFixed(1)}L`,
+    }
+    const fasting = {
+      id: 'fasting',
+      addon: 'fasting_protocol',
+      pct: fastPct,
+      to: '/fasting',
+      label: isFa ? 'فستینگ' : 'Fasting',
+      value: fastActive
+        ? (fastWin.phase === 'eat' ? (isFa ? 'تغذیه' : 'Eating') : (isFa ? 'ناشتا' : 'Fasting'))
+        : (isFa ? 'آماده' : 'Ready'),
+      sub: fastActive ? `${num(fastPct)}٪` : (isFa ? 'شروع نشده' : 'Not started'),
+    }
+    const sleep = {
+      id: 'sleep',
+      addon: 'sleep_recovery',
+      pct: sleepPct,
+      to: '/sleep',
+      label: isFa ? 'خواب' : 'Sleep',
+      value: sleepMin > 0 ? num(sleepMin / 60, 1) : num(0),
+      sub: isFa ? `از ${num(targetSleepMin / 60, 1)} ساعت` : `of ${(targetSleepMin / 60).toFixed(1)}h`,
+    }
+    const caffeine = {
+      id: 'caffeine',
+      addon: 'caffeine_window',
+      pct: cafPct,
+      to: '/caffeine',
+      label: isFa ? 'کافئین' : 'Caffeine',
+      value: num(cafMg),
+      sub: isFa ? `سقف ${num(cafGoal)} میلی‌گرم` : `cap ${cafGoal} mg`,
+    }
+
+    const tiles = [water, sleep, fasting, caffeine]
+      .filter(tile => tile.id === 'fasting' ? isFastingOn : isAddonActive(S, tile.addon))
+      .slice(0, 3)
+    if (tiles.length === 3) return { tiles }
+
+    const logs = getTodayTemptationLogs(S?.temptations?.logs || [], today)
+    const score = calcTodayScore(logs.filter(log => log.itemId !== 'no_refusal'))
+    const weighed = (S?.bodyweight || []).some(entry => entry?.d === today || entry?.date === today)
+    const trained = (S?.workouts || []).some(workout => workout?.d === today)
+    const defaults = [
       {
-        id: 'protein',
-        active: isAddonActive(S, 'protein_nutrition'),
-        weight: 35,
-        pct: proteinPct,
-        done: proteinDone,
-        to: '/nutrition',
-        icon: 'pill',
-        tone: 'text-blue-600 dark:text-blue-400 bg-blue-500/12',
-        barTone: 'bg-blue-500',
-        label: isFa ? 'پروتئین' : 'Protein',
-        value: `${num(protein)}g`,
-        sub: isFa ? `از ${num(targetProtein)} گرم` : `of ${Math.round(targetProtein)}g`,
+        id: 'cravings',
+        to: '/temptations',
+        label: isFa ? 'مدیریت وسوسه' : 'Craving control',
+        value: num(score),
+        sub: isFa ? `از ${num(DAILY_MAX_SCORE)} امتیاز` : `of ${DAILY_MAX_SCORE} points`,
+        pct: clampPct(score * 100 / DAILY_MAX_SCORE),
       },
       {
-        id: 'calories',
-        active: isAddonActive(S, 'calorie_counter'),
-        weight: 30,
-        pct: kcalPct,
-        done: kcalDone,
-        to: '/calories',
-        icon: 'apple',
-        tone: 'text-emerald-600 dark:text-emerald-400 bg-emerald-500/12',
-        barTone: 'bg-emerald-500',
-        label: isFa ? 'کالری' : 'Calories',
-        value: num(kcal),
-        sub: isFa ? `از ${num(targetKcal)}` : `of ${Math.round(targetKcal)}`,
+        id: 'weight',
+        to: '/weight-trend',
+        label: isFa ? 'وزن امروز' : 'Today’s weight',
+        sub: weighed ? (isFa ? 'ثبت شد' : 'Logged') : (isFa ? 'ثبت وزن' : 'Log weight'),
+        pct: weighed ? 100 : 0,
       },
       {
-        id: 'water',
-        active: isAddonActive(S, 'water_hydration'),
-        weight: 20,
-        pct: waterPct,
-        done: waterDone,
-        to: '/hydration',
-        icon: 'drop',
-        tone: 'text-sky-600 dark:text-sky-400 bg-sky-500/12',
-        barTone: 'bg-sky-500',
-        label: isFa ? 'آب امروز' : 'Water',
-        value: num(waterLiters, 1),
-        sub: isFa ? `از ${num(targetLiters, 1)} لیتر` : `of ${targetLiters.toFixed(1)}L`,
-      },
-      {
-        id: 'fasting',
-        active: isFastingOn,
-        weight: 15,
-        pct: fastPct,
-        done: fastDone,
-        to: '/fasting',
-        icon: 'timer',
-        tone: 'text-violet-600 dark:text-violet-400 bg-violet-500/12',
-        barTone: 'bg-violet-500',
-        label: isFa ? 'فستینگ' : 'Fasting',
-        value: fastActive
-          ? (fastWin.phase === 'eat' ? (isFa ? 'تغذیه' : 'Eating') : (isFa ? 'ناشتا' : 'Fasting'))
-          : (isFa ? 'آماده' : 'Ready'),
-        sub: fastActive ? `${num(fastPct)}٪` : (isFa ? 'شروع نشده' : 'Not started'),
-      },
-      {
-        id: 'sleep',
-        active: isAddonActive(S, 'sleep_recovery'),
-        weight: 15,
-        pct: sleepPct,
-        done: sleepDone,
-        to: '/sleep',
-        icon: 'moon',
-        tone: 'text-indigo-600 dark:text-indigo-400 bg-indigo-500/12',
-        barTone: 'bg-indigo-500',
-        label: isFa ? 'خواب' : 'Sleep',
-        value: sleepMin > 0 ? `${num(sleepMin / 60, 1)}h` : num(0),
-        sub: isFa ? `از ${num(targetSleepMin / 60, 1)} ساعت` : `of ${(targetSleepMin / 60).toFixed(1)}h`,
-      },
-      {
-        id: 'caffeine',
-        active: isAddonActive(S, 'caffeine_window'),
-        weight: 10,
-        pct: cafPct,
-        done: cafDone,
-        to: '/caffeine',
-        icon: 'coffee',
-        tone: 'text-amber-700 dark:text-amber-400 bg-amber-500/12',
-        barTone: 'bg-amber-500',
-        label: isFa ? 'کافئین' : 'Caffeine',
-        value: `${num(cafMg)}mg`,
-        sub: isFa ? `سقف ${num(cafGoal)}` : `cap ${cafGoal}`,
+        id: 'training',
+        to: trained ? '/history' : '/plan',
+        label: isFa ? 'تمرین امروز' : 'Today’s workout',
+        sub: trained ? (isFa ? 'ثبت شد' : 'Logged') : (isFa ? 'مشاهده برنامه' : 'View plan'),
+        pct: trained ? 100 : 0,
       },
     ]
-
-    const activeRoutines = allCandidates.filter(item => item.active)
-    const visibleTiles = (activeRoutines.length > 0 ? activeRoutines : allCandidates.slice(0, 3)).slice(0, 4)
-
-    return {
-      tiles: visibleTiles,
-    }
+    return { tiles: [...tiles, ...defaults].slice(0, 3) }
   }, [S, user, today, isFa])
 
   return (
     <section
-      className="card emerald relative isolate mb-4 overflow-hidden p-4"
+      className="card emerald care-overview relative isolate mb-4 overflow-hidden p-4"
       data-tone="emerald"
       dir={isFa ? 'rtl' : 'ltr'}
       aria-label={isFa ? 'نمای کلی تغذیه و خودمراقبتی' : 'Nutrition & Self-Care Overview'}
@@ -203,38 +218,43 @@ export default function NutritionCareHero({
         onOpen={() => goalHubSheet({ initialTab: 'habits' })}
       />
 
-      {/* Prioritized Goal & Routine Tiles (max 1-2 per row, max 4 cards in 2 rows) */}
-      <div
-        className={`mt-3 grid gap-2 ${
-          tiles.length === 1 ? 'grid-cols-1' : 'grid-cols-2'
-        }`}
-      >
-        {tiles.map((tile, index) => (
-          <Link
-            key={tile.id}
-            to={tile.to}
-            className={`flex min-w-0 flex-col justify-between rounded-xl bg-[var(--surface-1)]/85 px-3 py-2.5 no-underline ring-1 ring-black/[0.05] transition-all hover:ring-emerald-500/35 active:scale-[0.98] dark:bg-white/[0.04] dark:ring-white/[0.08] ${
-              tiles.length === 3 && index === 2 ? 'col-span-2' : ''
-            }`}
-          >
-            <div className="flex items-center justify-between gap-1.5">
-              <span className="truncate text-xs font-bold text-[var(--label-2)]">{tile.label}</span>
-              <span className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-lg ${tile.tone}`}>
-                <Icon name={tile.icon} size={13} />
+      <div className="care-summary">
+        <svg className="care-rings" viewBox="0 0 160 160" fill="none" aria-hidden="true">
+          {tiles.map(({ id, pct }, index) => {
+            const radius = 70 - index * 19
+            const gradient = `${chartId}-${id}`
+            return (
+              <g key={id} data-goal={id} strokeWidth="16">
+                <defs>
+                  <linearGradient id={gradient} x1="0" y1="0" x2="1" y2="1">
+                    <stop stopColor="var(--deep)" />
+                    <stop offset="1" stopColor="var(--bright)" />
+                  </linearGradient>
+                </defs>
+                <circle cx="80" cy="80" r={radius} stroke="var(--deep)" className="care-track" />
+                <circle className="care-progress" cx="80" cy="80" r={radius}
+                  transform="rotate(-90 80 80)" pathLength="100" strokeDasharray="100"
+                  strokeDashoffset={100 - pct} strokeLinecap={pct ? 'round' : 'butt'}
+                  stroke={`url(#${gradient})`} />
+                {pct > 0 && (
+                  <circle className="care-tip" cx="80" cy={80 - radius} r="3"
+                    style={{ transform: `rotate(${pct * 3.6}deg)` }} fill="white" />
+                )}
+              </g>
+            )
+          })}
+        </svg>
+        <div className="care-goals">
+          {tiles.map(tile => (
+            <Link key={tile.id} to={tile.to} className="care-goal" data-goal={tile.id}>
+              <CareIllustration kind={tile.id} />
+              <span>
+                <span className="care-label">{tile.label}</span>
+                <span className="care-measure">{tile.value && <strong>{tile.value} </strong>}{tile.sub}</span>
               </span>
-            </div>
-            <div className="mt-1.5 flex items-baseline gap-1.5 tabular-nums">
-              <strong className="truncate text-base font-black text-[var(--label)]">{tile.value}</strong>
-              <span className="truncate text-[11px] font-medium text-[var(--label-3)]">{tile.sub}</span>
-            </div>
-            <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-black/[0.06] dark:bg-white/[0.08]">
-              <div
-                className={`h-full rounded-full transition-[width] duration-300 ${tile.barTone}`}
-                style={{ width: `${tile.pct}%` }}
-              />
-            </div>
-          </Link>
-        ))}
+            </Link>
+          ))}
+        </div>
       </div>
     </section>
   )

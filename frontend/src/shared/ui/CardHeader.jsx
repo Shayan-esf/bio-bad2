@@ -1,3 +1,4 @@
+import IllustratedIcon from './IllustratedIcon.jsx'
 import Icon from './Icon.jsx'
 import CardOpenButton from './CardOpenButton.jsx'
 import { normalizeHeaderTone } from './PageHeader.jsx'
@@ -63,7 +64,7 @@ export default function CardHeader({
       <div className="flex items-center gap-2.5 min-w-0 flex-1 text-start">
         {(iconNode || icon) && (
           <span className={squircleClass} aria-hidden="true">
-            {iconNode || <Icon name={icon} className="card-header-glyph" />}
+            {iconNode || <IllustratedIcon name={icon} className="card-header-glyph" />}
           </span>
         )}
         <div className="min-w-0 flex-1 flex flex-col justify-center">

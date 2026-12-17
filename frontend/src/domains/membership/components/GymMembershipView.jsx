@@ -51,7 +51,7 @@ export default function GymMembershipView() {
   }
 
   return (
-    <div className="narrow" style={{ paddingBottom: 60, direction: isFa ? 'rtl' : 'ltr' }}>
+    <div className="narrow relative isolate min-h-screen" style={{ paddingBottom: 60, direction: isFa ? 'rtl' : 'ltr' }}>
       {/* Top Page Header */}
       <PageHeader
         title={isFa ? 'کارت و اشتراک باشگاه' : 'Gym & Club Pass'}
@@ -63,7 +63,8 @@ export default function GymMembershipView() {
                 : `${stats.daysRemaining} days left · ${stats.remainingSessions ?? '∞'} sessions left`)
         }
         icon="trophy"
-        iconColor="peach"
+        iconColor="slate"
+        heroImage="hero-membership.webp"
         onBack={() => nav(-1)}
         actions={
           <button

@@ -52,7 +52,7 @@ describe('PageHeader core UI', () => {
     const badge = host.querySelector('.page-header-icon-badge')
     expect(badge).not.toBeNull()
     expect(badge.getAttribute('data-tone')).toBe('amber')
-    expect(badge.querySelector('svg[data-icon="thermometer"]')).not.toBeNull()
+    expect(badge.querySelector('img[src$="/thermometer.svg"]')).not.toBeNull()
 
     const h1 = host.querySelector('h1.page-header-title')
     expect(h1?.textContent).toBe('دمای پوست')
@@ -103,6 +103,30 @@ describe('PageHeader core UI', () => {
     const badge = host.querySelector('.page-header-icon-badge--md')
     expect(badge).not.toBeNull()
     expect(badge.getAttribute('data-tone')).toBe('rose')
-    expect(badge.querySelector('svg[data-icon="heart"]')).not.toBeNull()
+    expect(badge.querySelector('img[src$="/heart.svg"]')).not.toBeNull()
+  })
+
+  it('renders full-bleed hero wallpaper and scroll progress bar when heroImage is set', () => {
+    renderInRouter(
+      <PageHeader
+        title="گام‌شمار"
+        subtitle="تحرک و گام‌های روزانه"
+        icon="steps"
+        iconColor="emerald"
+        heroImage="hero-steps.webp"
+      />,
+    )
+
+    const backdrop = host.querySelector('.page-hero-backdrop')
+    expect(backdrop).not.toBeNull()
+    const img = backdrop.querySelector('img.page-hero-backdrop-img')
+    expect(img?.getAttribute('src')).toMatch(/\/assets\/page-heroes\/hero-steps\.webp$/)
+
+    const shell = host.querySelector('.page-header-shell.page-header-hero-mode')
+    expect(shell).not.toBeNull()
+    expect(shell.getAttribute('data-tone')).toBe('mint')
+    expect(shell.getAttribute('data-pinned')).toBe('false')
+    expect(shell.querySelector('.page-header-hero-progress')).not.toBeNull()
   })
 })
+

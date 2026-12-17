@@ -150,13 +150,10 @@ export default function SleepMetricGrid({
       <div className="flex items-center justify-between mb-3 px-1">
         <div className="flex items-center gap-2">
           <div className="w-2.5 h-2.5 rounded-full bg-purple-500 animate-pulse" />
-          <h3 className="m-0 text-[14px] font-black text-[var(--label)]">
+          <h3 className="m-0 text-[18px] font-black text-[var(--label)]">
             {isFa ? 'پارامترهای کلیدی خواب' : 'Key Sleep Parameters'}
           </h3>
         </div>
-        <span className="text-[11px] font-bold text-[var(--label-2)]">
-          {isFa ? '۶ مؤلفه پلی‌سومنوگرافی' : '6 Polysomnography Metrics'}
-        </span>
       </div>
 
       {/* 2. Delband Full-Width Vertical List Rows */}

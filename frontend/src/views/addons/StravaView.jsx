@@ -173,12 +173,13 @@ function StravaDashboard() {
   })
 
   return (
-    <main className="narrow space-y-4 pb-24">
+    <main className="narrow space-y-4 pb-24 relative isolate min-h-screen">
       <PageHeader
         title="Strava"
         sub={copy('فعالیت‌ها و مسیرهای ورزشی', 'Activities and routes')}
         icon="activity"
-        iconColor="blue"
+        iconColor="peach"
+        heroImage="hero-strava.webp"
         backTo="/addons/strava"
         onInfo={() => setShowInfoDialog(true)}
         infoTitle={copy('راهنمای اتصال و همگام‌سازی Strava', 'Strava sync guide')}

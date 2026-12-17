@@ -23,13 +23,10 @@ export default function SleepRangesTab({ S, targetIso }) {
       {/* 1. Header & Segmented Tab Switcher */}
       <div className="flex items-center justify-between gap-3 mb-4 flex-wrap">
         <div>
-          <div className="flex items-center gap-1.5 text-[14px] font-extrabold text-[var(--label)]">
+          <div className="flex items-center gap-1.5 text-[18px] font-extrabold text-[var(--label)]">
             <Icon name="clock" style={{ fontSize: 16, color: '#0284C7' }} />
             <span>{isFa ? 'رنج و ثبات ساعت خواب و بیداری' : 'Bedtime & Wake Regularity'}</span>
           </div>
-          <p className="text-[11.5px] text-[var(--label-2)] mt-0.5 font-medium">
-            {consistency.labelFa}
-          </p>
         </div>
 
         {/* Regularity Pill */}

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import Icon from '@shared/ui/Icon.jsx'
@@ -30,6 +30,16 @@ export default function CycleModulesConfigModal({
   const [localMode, setLocalMode] = useState(mode)
   const [localPregnancyWeek, setLocalPregnancyWeek] = useState(pregnancyWeek)
   const [localDueDate, setLocalDueDate] = useState(dueDate)
+
+  useEffect(() => {
+    if (!isOpen) return
+    setLocalConfig({ ...modulesConfig })
+    setLocalCycleLength(cycleLength)
+    setLocalPeriodLength(periodLength)
+    setLocalMode(mode)
+    setLocalPregnancyWeek(pregnancyWeek)
+    setLocalDueDate(dueDate)
+  }, [isOpen, modulesConfig, cycleLength, periodLength, mode, pregnancyWeek, dueDate])
 
   if (!isOpen) return null
 

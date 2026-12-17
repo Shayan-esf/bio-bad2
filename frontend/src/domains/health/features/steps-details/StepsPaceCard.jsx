@@ -60,14 +60,9 @@ export default function StepsPaceCard({
       <div className="flex items-center justify-between gap-2 mb-3">
         <div className="flex items-center gap-2.5 min-w-0">
           <CardIcon name="bolt" tone="mint" size="sm" />
-          <div>
-            <h3 className="text-sm sm:text-base font-black text-[var(--label)] m-0 truncate">
-              {isFa ? 'آهنگ قدم‌زدن' : 'Walking Cadence'}
-            </h3>
-            <p className="text-[11px] text-[var(--label-2)] m-0 mt-0.5">
-              {isFa ? 'گام بر دقیقه (SPM)' : 'Steps per minute'}
-            </p>
-          </div>
+          <h3 className="text-[18px] font-black text-[var(--label)] m-0 truncate">
+            {isFa ? 'آهنگ قدم‌زدن' : 'Walking Cadence'}
+          </h3>
         </div>
 
         {/* Window Selector */}

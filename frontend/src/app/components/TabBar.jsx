@@ -45,13 +45,10 @@ export default function TabBar({ onStart }) {
   if (cur === 'workout' && !!S.active) return null
   const on = k =>
     cur === k ||
-    (cur === 'history' && k === 'stats') ||
-    (cur === 'settings' && k === 'home') ||
-    (cur === 'daily-note' && k === 'home') ||
+    ((cur === 'history' || cur === 'structural-balance' || cur === 'workout-burn' || cur === 'weight-trend' || cur === 'measurements' || cur === 'progress-photos') && k === 'stats') ||
+    ((cur === 'settings' || cur === 'daily-note' || cur === 'streak' || cur === 'profile' || cur === 'notifications') && k === 'home') ||
     (cur === 'muscles' && k === 'library') ||
-    (cur === 'structural-balance' && k === 'stats') ||
-    (cur === 'sleep' && k === 'health') ||
-    (cur === 'readiness' && k === 'health')
+    ((cur === 'sleep' || cur === 'readiness' || cur === 'steps' || cur === 'heart' || cur === 'blood-oxygen' || cur === 'skin-temperature' || cur === 'fat-burn' || cur === 'womens') && k === 'health')
 
   const running = !!S.active && cur !== 'workout' && !S.active.editingWorkoutId && !S.active.backfill && S.active.start > 0
   const workoutClockEnd = running ? completedWorkoutAt(S.active) ?? S.active.pausedAt : undefined

@@ -370,22 +370,23 @@ export default function HealthConnectSleepView() {
   const sleepBadges = useMemo(() => evaluateSleepBadges(S, currentIso), [S, currentIso])
 
   return (
-    <div className="narrow pb-24 select-none text-start transition-all duration-300" style={{ direction: isFa ? 'rtl' : 'ltr' }}>
-      {/* 1. Standard Page Header */}
+    <div className="narrow pb-24 select-none text-start relative isolate min-h-screen transition-all duration-300" style={{ direction: isFa ? 'rtl' : 'ltr' }}>
+      {/* 1. Page Header with Full-Bleed Hero Wallpaper */}
       <PageHeader
         title={isFa ? 'خواب و ریکاوری' : 'Sleep & Recovery'}
         subtitle={isFa ? 'ریتم خواب شبانه‌روزی' : 'Circadian sleep window'}
         icon="moon"
         iconColor="purple"
         iconSize="lg"
+        heroImage="hero-sleep.webp"
         onBack={() => nav(-1)}
         onShare={() => setShowShareDialog(true)}
         shareTitle={isFa ? 'اشتراک‌گذاری خلاصه خواب' : 'Share sleep summary'}
         onInfo={() => setShowInfoDialog(true)}
         infoTitle={isFa ? 'راهنمای علمی خواب و سنسورها' : 'Sleep & Wearable Science Guide'}
         actions={
-          <div className="flex items-center gap-1.5">
-            {isConnected && (
+          isConnected ? (
+            <div className="flex items-center gap-1.5">
               <button
                 type="button"
                 className="iconbtn"
@@ -396,19 +397,8 @@ export default function HealthConnectSleepView() {
               >
                 <Icon name="refresh" className={syncing ? 'animate-spin' : ''} style={{ fontSize: 16 }} />
               </button>
-            )}
-            {viewTab !== 'settings' && (
-              <button
-                type="button"
-                className="iconbtn"
-                onClick={() => setViewTab('settings')}
-                aria-label={isFa ? 'تنظیمات خواب' : 'Sleep Settings'}
-                title={isFa ? 'تنظیمات خواب' : 'Sleep Settings'}
-              >
-                <Icon name="gear" style={{ fontSize: 16 }} />
-              </button>
-            )}
-          </div>
+            </div>
+          ) : null
         }
       />
 

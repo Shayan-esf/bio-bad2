@@ -1,5 +1,6 @@
 import { useNavigate } from 'react-router-dom'
 import Icon from '@shared/ui/Icon.jsx'
+import IllustratedIcon from '@shared/ui/IllustratedIcon.jsx'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import { useCoachPanelSummary } from './useCoachPanelSummary.js'
@@ -152,7 +153,7 @@ export default function CoachPanelEntryCard({ className = '' }) {
       <span className="card-header-core" data-tone={skin.tone}>
         <span className="flex min-w-0 flex-1 items-center gap-2.5 text-start">
           <span className="card-header-squircle" aria-hidden="true">
-            <Icon name={skin.icon} className="card-header-glyph" />
+            <IllustratedIcon name={skin.icon} className="card-header-glyph" />
           </span>
           <h3 className="card-header-title min-w-0 truncate">{title}</h3>
         </span>

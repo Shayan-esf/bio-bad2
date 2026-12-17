@@ -3,8 +3,6 @@ import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import { CardHeader } from '@shared/ui'
 import { useNutritionTodayModel } from './useNutritionTodayModel.js'
 import NutritionGoalTile from './NutritionGoalTile.jsx'
-import ProteinWheyShakerSvg from './components/ProteinWheyShakerSvg.jsx'
-import CreatineTubSvg from './components/CreatineTubSvg.jsx'
 import NutritionVitaminsTile from './NutritionVitaminsTile.jsx'
 import NutritionSupplementsTile from './NutritionSupplementsTile.jsx'
 
@@ -27,7 +25,6 @@ export default function NutritionTodayCard({ S, todayISO: iso, hideSupplements =
     effectiveTakenSupplements,
     leftSupplements,
     supplementsPct,
-    proteinPct,
     oddExtra,
     hasNutritionGoal,
   } = useNutritionTodayModel({ S, iso, hideSupplements })
@@ -124,7 +121,7 @@ export default function NutritionTodayCard({ S, todayISO: iso, hideSupplements =
           onOpen={() => nav('/nutrition')}
         />
 
-        <div className="grid grid-cols-2 gap-2">
+        <div className="grid grid-cols-2 gap-2.5">
           <NutritionGoalTile
             isFa={isFa}
             label={isFa ? 'پروتئین' : 'Protein'}
@@ -132,7 +129,14 @@ export default function NutritionTodayCard({ S, todayISO: iso, hideSupplements =
             target={targetProtein}
             tone="text-blue-600 dark:text-blue-400"
           >
-            <ProteinWheyShakerSvg size={38} tone="blue" fillPct={proteinPct} />
+            <img
+              src="/img/plan-3d/protein-shaker.webp"
+              alt=""
+              aria-hidden="true"
+              loading="lazy"
+              decoding="async"
+              className="size-[76%] object-contain drop-shadow-[0_3px_6px_rgba(37,99,235,0.22)]"
+            />
           </NutritionGoalTile>
           <NutritionGoalTile
             isFa={isFa}
@@ -141,7 +145,14 @@ export default function NutritionTodayCard({ S, todayISO: iso, hideSupplements =
             target={targetCreatine}
             tone="text-teal-600 dark:text-teal-400"
           >
-            <CreatineTubSvg size={38} isCompleted={targetCreatine > 0 && creatineConsumed >= targetCreatine} />
+            <img
+              src="/img/plan-3d/creatine-tub.webp"
+              alt=""
+              aria-hidden="true"
+              loading="lazy"
+              decoding="async"
+              className="size-[74%] object-contain drop-shadow-[0_3px_6px_rgba(13,148,136,0.22)]"
+            />
           </NutritionGoalTile>
         </div>
 

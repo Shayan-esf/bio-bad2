@@ -63,21 +63,12 @@ export default function SleepSettingsTab({
                     isConnected ? 'bg-emerald-500 animate-pulse' : 'bg-amber-500'
                   }`}
                 />
-                <h3 className="m-0 text-sm font-black text-[var(--label)]">
+                <h3 className="m-0 text-[18px] font-black text-[var(--label)]">
                   {isConnected
                     ? (isFa ? `متصل به ${providerName}` : `Connected to ${providerName}`)
                     : (isFa ? `اتصال ساعت هوشمند (${providerName})` : `Connect ${providerName}`)}
                 </h3>
               </div>
-              <p className="m-0 mt-1 text-xs leading-relaxed text-[var(--label-2)]">
-                {isConnected
-                  ? (isFa
-                      ? 'فازهای خواب عمیق، REM، سبک و علائم حیاتی شبانه به‌صورت خودکار دریافت می‌شوند.'
-                      : 'Deep, REM, light sleep stages and overnight vitals sync automatically.')
-                  : (isFa
-                      ? 'با اتصال ساعت هوشمند، مراحل دقیق خواب و HRV شبانه بدون نیاز به ثبت دستی وارد می‌شوند.'
-                      : 'Connect your smartwatch to automatically import sleep stages and overnight HRV.')}
-              </p>
             </div>
           </div>
         </div>
@@ -116,12 +107,9 @@ export default function SleepSettingsTab({
           <div className="flex items-center gap-2">
             <CardIcon name="moon" tone="purple" size="sm" />
             <div>
-              <h3 className="m-0 text-sm font-black text-[var(--label)]">
+              <h3 className="m-0 text-[18px] font-black text-[var(--label)]">
                 {isFa ? 'هدف مدت خواب شبانه' : 'Nightly Sleep Target'}
               </h3>
-              <p className="m-0 mt-0.5 text-[11px] text-[var(--label-2)]">
-                {isFa ? 'مبنای محاسبه امتیاز خواب و بدهی هفتگی' : 'Baseline for sleep score & weekly debt'}
-              </p>
             </div>
           </div>
           <strong className="rounded-xl bg-purple-500/15 px-2.5 py-1 text-xs font-black text-purple-700 dark:text-purple-300 tabular-nums">
@@ -164,12 +152,9 @@ export default function SleepSettingsTab({
         <div className="mb-3 flex items-center gap-2">
           <CardIcon name="clock" tone="purple" size="sm" />
           <div>
-            <h3 className="m-0 text-sm font-black text-[var(--label)]">
+            <h3 className="m-0 text-[18px] font-black text-[var(--label)]">
               {isFa ? 'پنجرهٔ هدف خواب و بیداری' : 'Target Circadian Window'}
             </h3>
-            <p className="m-0 mt-0.5 text-[11px] text-[var(--label-2)]">
-              {isFa ? 'تثبیت ساعت خواب، شاخص نظم و کیفیت ریکاوری را بالا می‌برد' : 'Consistent bed & wake times improve circadian recovery'}
-            </p>
           </div>
         </div>
 
@@ -210,14 +195,9 @@ export default function SleepSettingsTab({
       <section className="card purple p-4" data-tone="purple">
         <div className="flex items-center justify-between gap-3">
           <div className="min-w-0">
-            <h3 className="m-0 text-sm font-black text-[var(--label)]">
+            <h3 className="m-0 text-[18px] font-black text-[var(--label)]">
               {isFa ? 'یادآور آماده‌سازی خواب (Wind-down)' : 'Wind-Down Bedtime Reminder'}
             </h3>
-            <p className="mb-0 mt-1 text-xs text-[var(--label-2)]">
-              {isFa
-                ? 'پیش از ساعت هدف خواب برای قطع نور آبی و آرام‌سازی یادآوری دریافت کن.'
-                : 'Get reminded to dim screens and wind down before your target bedtime.'}
-            </p>
           </div>
           <button
             type="button"

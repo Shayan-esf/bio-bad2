@@ -266,13 +266,14 @@ export default function Glp1DetailView() {
   }
 
   return (
-    <div className="narrow glp1-view pb-24 text-(--label)" dir="rtl">
+    <div className="narrow glp1-view pb-24 text-(--label) relative isolate min-h-screen" dir="rtl">
       <PageHeader
         title="همراه درمان GLP-1"
         subtitle="زمان‌بندی تزریق، تغذیه و روند دوره"
         icon="cross"
         iconColor="blue"
         iconSize="lg"
+        heroImage="hero-glp1.webp"
         backTo={fromToday ? '/home' : ADDON_PATH}
         infoTitle="راهنمای همراه درمان GLP-1"
         onInfo={() => setShowInfoDialog(true)}

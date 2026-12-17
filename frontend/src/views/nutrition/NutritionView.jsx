@@ -192,14 +192,15 @@ export default function NutritionView() {
   }
 
   return (
-    <div className="nutrition-detail narrow pb-28">
+    <div className="nutrition-detail narrow pb-28 relative isolate min-h-screen">
       {/* 1. Universal Centralized Page Header */}
       <PageHeader
-        title={isFa ? 'تغذیه و مکمل‌های ورزشی' : 'Nutrition & Supplements'}
+        title={isFa ? 'تغذیه و مکمل' : 'Nutrition'}
         icon="pill"
         subtitle={isFa ? 'ثبت مصرف و پیگیری هدف‌ها' : 'Log intake and track targets'}
         iconColor="blue"
         iconSize="md"
+        heroImage="hero-nutrition.webp"
         onBack={() => (window.history.length > 1 ? nav(-1) : nav('/home'))}
         onShare={() => setShowShareDialog(true)}
         shareTitle={isFa ? 'اشتراک‌گذاری خلاصه تغذیه' : 'Share nutrition summary'}

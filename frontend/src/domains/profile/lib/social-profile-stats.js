@@ -7,6 +7,7 @@ import {
   toPersianDigits,
 } from '@shared/lib/i18n/persian-date.js'
 import { AWARDS_CATALOG } from './social-profile-awards.js'
+import { estimateWorkoutBurnLocal } from '@domains/workout/lib/mets-burn.js'
 
 const EN_MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 const EN_MONTH_INITIALS = ['J', 'F', 'M', 'A', 'M', 'J', 'J', 'A', 'S', 'O', 'N', 'D']
@@ -157,6 +158,7 @@ export function computeSocialProfileStats(S, profile, isFa = true) {
   const targetYear = isFa ? nowJalali.year : now.getFullYear()
   const currentMonth = isFa ? nowJalali.month : now.getMonth() + 1
 
+  let totalBurnedKcal = 0
   let totalVolumeKg = 0
   let totalSets = 0
   let totalDurationSec = 0
@@ -164,6 +166,8 @@ export function computeSocialProfileStats(S, profile, isFa = true) {
   const sessionsByMonth = Array(12).fill(0)
 
   for (const w of workouts) {
+    const burn = estimateWorkoutBurnLocal(w, S)
+    totalBurnedKcal += Math.max(0, Number(burn?.grossKcal) || 0)
     const vol = workoutVolumeKg(w)
     const sets = workoutSetCount(w)
     const dur = workoutDurationSec(w)
@@ -264,6 +268,7 @@ export function computeSocialProfileStats(S, profile, isFa = true) {
     volumeKg: Math.round(totalVolumeKg),
     sets: totalSets,
     hours: totalHours,
+    burnedKcal: Math.round(totalBurnedKcal),
     calorieDays,
     waterDays,
     weighIns,

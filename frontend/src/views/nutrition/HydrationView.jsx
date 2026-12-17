@@ -110,7 +110,7 @@ export default function HydrationView() {
   }
 
   return (
-    <div className="narrow px-2 pb-28 select-none" style={{ direction: isFa ? 'rtl' : 'ltr' }}>
+    <div className="narrow px-2 pb-28 select-none relative isolate min-h-screen" style={{ direction: isFa ? 'rtl' : 'ltr' }}>
       <PageHeader
         title={isFa ? 'مصرف آب و الکترولیت' : 'Hydration & Electrolytes'}
         subtitle={
@@ -121,6 +121,7 @@ export default function HydrationView() {
         icon="drop"
         iconColor="blue"
         iconSize="lg"
+        heroImage="hero-hydration.webp"
         onBack={() => nav(-1)}
         onShare={() => setShowShareDialog(true)}
         shareTitle={isFa ? 'اشتراک‌گذاری وضعیت آب' : 'Share hydration summary'}

@@ -1,6 +1,7 @@
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import Icon from '@shared/ui/Icon.jsx'
+import CardHeader from '@shared/ui/CardHeader.jsx'
 
 const PMS_LEVELS_DATA = [
   { level: 0, labelFa: 'خبری نیست', labelEn: 'None', color: '#10B981' },
@@ -33,15 +34,18 @@ export default function PmsIntensityCard({
   return (
     <div className="rounded-[24px] bg-white dark:bg-slate-900 border border-slate-200/60 dark:border-white/10 shadow-[0_2px_12px_rgba(0,0,0,0.03)] p-4 text-start mb-4">
       {/* 1. Header */}
-      <div className="flex items-center justify-between gap-2.5 mb-1.5">
-        <h4 className="text-[13px] font-extrabold text-[#0A090A] dark:text-white m-0">
-          {isFa ? 'شدت علائم امروز' : 'Today’s Symptoms Intensity'}
-        </h4>
-
-        <div className="px-2.5 py-1 rounded-full text-[9.5px] font-extrabold bg-[#FFB703]/12 text-[#FFB703]">
-          {isFa ? `روز ${toPersianDigits(day)} چرخه` : `Cycle Day ${day}`}
-        </div>
-      </div>
+      <CardHeader
+        title={isFa ? 'شدت علائم امروز' : 'Today’s Symptoms Intensity'}
+        icon="gauge"
+        tone="amber"
+        showOpen={false}
+        className="mb-1.5!"
+        actions={
+          <div className="px-2.5 py-1 rounded-full text-[9.5px] font-extrabold bg-[#FFB703]/12 text-[#FFB703]">
+            {isFa ? `روز ${toPersianDigits(day)} چرخه` : `Cycle Day ${day}`}
+          </div>
+        }
+      />
 
       <p className="text-[9.5px] leading-relaxed text-[#777677] dark:text-slate-400 m-0 mb-3">
         {isFa

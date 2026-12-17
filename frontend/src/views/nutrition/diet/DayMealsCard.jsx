@@ -1,13 +1,14 @@
+import MealIllustration from '@shared/ui/MealIllustration.jsx'
 import { isMealSlotLogged } from '@domains/nutrition/lib/diet/diet-tools-model.js'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import CardIcon from '@shared/ui/CardIcon.jsx'
 import Icon from '@shared/ui/Icon.jsx'
 
 const MEAL_SLOTS = [
-  { key: 'breakfast', label: 'صبحانه', icon: 'cup' },
-  { key: 'lunch', label: 'ناهار', icon: 'utensils' },
-  { key: 'dinner', label: 'شام', icon: 'moon' },
-  { key: 'snack', label: 'میان‌وعده', icon: 'apple' },
+  { key: 'breakfast', label: 'صبحانه' },
+  { key: 'lunch', label: 'ناهار' },
+  { key: 'dinner', label: 'شام' },
+  { key: 'snack', label: 'میان‌وعده' },
 ]
 
 export function DayMealsCard({
@@ -52,7 +53,7 @@ export function DayMealsCard({
               <div className={`flex items-center justify-between gap-2 ${slot.items.length ? 'border-b border-[var(--sep)] pb-2.5' : ''}`}>
                 <div className="flex min-w-0 items-center gap-2.5">
                   <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-emerald-500/12 text-emerald-600 ring-1 ring-emerald-500/20 dark:text-emerald-400">
-                    <Icon name={slot.icon} size={16} />
+                    <MealIllustration slot={slot.key} />
                   </span>
                   <div className="min-w-0">
                     <strong className="block text-[13.5px] font-black leading-tight text-[var(--label)]">

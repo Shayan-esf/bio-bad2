@@ -1,207 +1,124 @@
-import { CardHeader } from '@shared/ui'
+import { Trail } from '../../components/HealthScenes.jsx'
 import Icon from '@shared/ui/Icon.jsx'
-import ActivityRing3dSvg from '../../components/ActivityRing3dSvg.jsx'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
+import {
+  HealthCardShell,
+  HealthCardHeader,
+  HealthEmpty,
+} from '../../components/HealthCardPrimitives.jsx'
 
 export default function StepsActivityCard({
-  steps = 7420,
+  steps = null,
   goal = 10000,
-  distanceMeters = 5200,
-  activeMinutes = 48,
+  distanceMeters = null,
+  activeMinutes = null,
   hasData = steps != null,
   emptyMessage,
   source = null,
   liveCadenceSpm = 0,
   phoneStatus = null,
   onRequestPhonePermission = null,
-  onClick
+  onClick,
 }) {
   const isFa = baseLang(getLang()) === 'fa'
+  const fmt = (val) => (isFa ? toPersianDigits(String(val)) : String(val))
   const isAvailable = hasData && steps != null
-  const pct = isAvailable ? Math.min(100, Math.round((steps / goal) * 100)) : null
-  const distanceKm = isAvailable && distanceMeters != null ? (distanceMeters / 1000).toFixed(1) : null
-  const activeMin = isAvailable && activeMinutes != null ? activeMinutes : null
-  const canEnablePhoneSensor = !isAvailable && Boolean(phoneStatus?.hasStepCounter && !phoneStatus?.granted && onRequestPhonePermission)
+  const safeGoal = goal > 0 ? goal : 10000
+  const pct = isAvailable ? Math.min(100, Math.floor((steps * 100) / safeGoal)) : null
+  const canEnablePhoneSensor =
+    !isAvailable &&
+    Boolean(phoneStatus?.hasStepCounter && !phoneStatus?.granted && onRequestPhonePermission)
 
-  const insightText = !isAvailable
-    ? (canEnablePhoneSensor
-        ? (isFa ? 'با فعال‌سازی دسترسی فعالیت بدنی، گام‌های گوشی خودکار ثبت می‌شوند' : 'Allow Physical Activity to count steps directly from your phone')
-        : (isFa ? 'داده‌های تحرک و گام‌شمار پس از همگام‌سازی ساعت نمایش داده می‌شوند' : 'Step telemetry will appear once wearable syncs'))
-    : pct >= 100
-    ? (isFa ? 'هدف پیاده‌روی روزانه محقق شده است' : 'Daily step target reached')
-    : pct >= 70
-    ? (isFa ? 'تحرک روزانه در مسیر بهینه و ریکاوری فعال' : 'Optimal mobility and active recovery')
-    : (isFa ? 'نیاز به گام‌های بیشتر برای تکمیل هدف روزانه' : 'Extra walking needed to hit target')
+  const cadenceBadge =
+    isAvailable && source === 'phone_sensor' ? (
+      <span
+        className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold border ${
+          liveCadenceSpm > 0
+            ? 'bg-emerald-500/12 text-emerald-600 dark:text-emerald-300 border-emerald-500/25'
+            : 'bg-[#F3F4F6] dark:bg-white/10 text-[#52525B] dark:text-slate-300 border-black/[0.05] dark:border-white/10'
+        }`}
+      >
+        {liveCadenceSpm > 0 && (
+          <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+        )}
+        <span>
+          {liveCadenceSpm > 0
+            ? isFa
+              ? `${fmt(liveCadenceSpm)} گام/دق`
+              : `${liveCadenceSpm} spm`
+            : isFa
+            ? 'حسگر گوشی'
+            : 'Phone sensor'}
+        </span>
+      </span>
+    ) : null
 
   return (
-    <div
-      className="card amber"
-      data-tone="amber"
-      onClick={onClick}
-      style={{
-        padding: '16px',
-        position: 'relative',
-        overflow: 'hidden',
-        cursor: 'pointer',
-      }}
-    >
-      {/* 1. Standard Header Row */}
-      <CardHeader
-        showSubtitle
+    <HealthCardShell variant="steps" toneClass="amber" dataTone="amber" onClick={onClick}>
+      <HealthCardHeader
+        share={isAvailable}
         title={isFa ? 'گام‌شمار' : 'Steps'}
-        subtitle={
-          isAvailable
-            ? (isFa
-                ? `${toPersianDigits(steps.toLocaleString())} از ${toPersianDigits(goal.toLocaleString())} گام`
-                : `${steps.toLocaleString()} / ${goal.toLocaleString()} steps`)
-            : (emptyMessage ?? (isFa ? 'داده‌ای ثبت نشده' : 'No steps yet'))
-        }
         icon="steps"
-        tone="amber"
+        iconColor="#F59E0B"
         openLabel={isFa ? 'مشاهده جزئیات تحرک' : 'View mobility details'}
         onOpen={onClick}
       />
 
-      {/* 2. Primary Metric & Health Insight Row */}
-      <div
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          gap: 16,
-          margin: '4px 0 14px',
-        }}
-      >
-        <div style={{ minWidth: 0, flex: 1 }}>
-          <div style={{ display: 'flex', alignItems: 'baseline', gap: 6, flexWrap: 'wrap' }}>
-            <span
-              style={{
-                fontSize: 28,
-                fontWeight: 900,
-                color: 'var(--label)',
-                letterSpacing: '-0.03em',
-                lineHeight: 1.1,
-              }}
-            >
-              {isAvailable ? toPersianDigits(steps.toLocaleString()) : '--'}
-            </span>
-            <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--label-2)' }}>
-              {isFa ? 'گام' : 'steps'}
-            </span>
-            {isAvailable && source === 'phone_sensor' && (
-              <span
-                style={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: 4,
-                  padding: '2px 7px',
-                  borderRadius: 999,
-                  fontSize: 10,
-                  fontWeight: 700,
-                  backgroundColor: liveCadenceSpm > 0 ? 'rgba(16, 185, 129, 0.14)' : 'var(--surface-2)',
-                  color: liveCadenceSpm > 0 ? '#10B981' : 'var(--label-2)',
-                  border: '1px solid var(--border)',
-                }}
-              >
-                {liveCadenceSpm > 0 && (
-                  <span
-                    style={{
-                      width: 6,
-                      height: 6,
-                      borderRadius: '50%',
-                      backgroundColor: '#10B981',
-                    }}
-                  />
-                )}
-                {liveCadenceSpm > 0
-                  ? (isFa ? `${toPersianDigits(liveCadenceSpm)} گام/دق` : `${liveCadenceSpm} spm`)
-                  : (isFa ? 'حسگر گوشی' : 'Phone sensor')}
+      {isAvailable ? (
+        <div className="walk">
+          <div className="walk-head">
+            <div>
+              <strong className="hc-number">{fmt(steps.toLocaleString())}</strong>
+              <span className="hc-unit">
+                {isFa ? 'از ' : 'of '}
+                {fmt(safeGoal.toLocaleString())}
+                {isFa ? ' گام' : ' steps'}
               </span>
-            )}
+            </div>
           </div>
-
-          <div
-            style={{
-              marginTop: 6,
-              fontSize: 12.5,
-              fontWeight: 500,
-              color: 'var(--label-2)',
-              whiteSpace: 'nowrap',
-              overflow: 'hidden',
-              textOverflow: 'ellipsis',
-            }}
-          >
-            {insightText}
+          {cadenceBadge}
+          <Trail percent={pct} label={isFa ? 'پیشرفت گام‌ها' : 'Step goal'} />
+          <div className="walk-foot">
+            <strong>
+              {pct === 100
+                ? isFa
+                  ? 'هدف تکمیل شد'
+                  : 'Goal met'
+                : fmt((safeGoal - steps).toLocaleString()) + (isFa ? ' گام تا هدف' : ' steps left')}
+            </strong>
+            <span className="walk-pct">
+              {fmt(pct)}
+              {isFa ? '٪ تحقق هدف' : '% complete'}
+            </span>
           </div>
-
-          {canEnablePhoneSensor && (
-            <button
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation()
-                onRequestPhonePermission()
-              }}
-              style={{
-                marginTop: 8,
-                padding: '6px 10px',
-                borderRadius: 10,
-                backgroundColor: 'rgba(245, 158, 11, 0.16)',
-                color: '#D97706',
-                border: '1px solid rgba(245, 158, 11, 0.32)',
-                fontSize: 11,
-                fontWeight: 800,
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: 6,
-                cursor: 'pointer',
-              }}
-            >
-              <Icon name="steps" size={12} />
-              <span>{isFa ? 'فعال‌سازی گام‌شمار گوشی (فعالیت بدنی)' : 'Enable Phone Pedometer (Physical Activity)'}</span>
-            </button>
-          )}
         </div>
-
-        <ActivityRing3dSvg pct={pct} size={86} />
-      </div>
-
-      {/* 4. Sub-metrics Row */}
-      <div
-        style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(3, 1fr)',
-          gap: 8,
-          paddingTop: 10,
-          borderTop: '1px solid var(--border)',
-          textAlign: 'center',
-        }}
-      >
-        <div style={{ padding: '8px', borderRadius: 12, backgroundColor: 'var(--surface-2)' }}>
-          <span style={{ fontSize: 10.5, color: 'var(--label-2)', display: 'block' }}>
-            {isFa ? 'مسافت' : 'Distance'}
+      ) : (
+        <HealthEmpty
+          isFa={isFa}
+          caption={
+            emptyMessage ||
+            (isFa ? 'برای ثبت گام‌ها حسگر گوشی را فعال کنید' : 'Enable your step counter')
+          }
+        />
+      )}
+      {canEnablePhoneSensor && (
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation()
+            onRequestPhonePermission()
+          }}
+          className="mt-3 w-full py-2.5 px-3 rounded-[14px] bg-[#0A090A] dark:bg-white text-white dark:text-[#0A090A] text-[11.5px] font-bold flex items-center justify-center gap-1.5 cursor-pointer transition-transform active:scale-[0.98]"
+        >
+          <Icon name="steps" size={14} />
+          <span>
+            {isFa
+              ? 'فعال‌سازی گام‌شمار گوشی (فعالیت بدنی)'
+              : 'Enable Phone Pedometer (Physical Activity)'}
           </span>
-          <span style={{ fontSize: 13, fontWeight: 800, color: 'var(--label)' }}>
-            {isAvailable && distanceKm ? `${toPersianDigits(distanceKm)} ${isFa ? 'کیلومتر' : 'km'}` : '--'}
-          </span>
-        </div>
-        <div style={{ padding: '8px', borderRadius: 12, backgroundColor: 'var(--surface-2)' }}>
-          <span style={{ fontSize: 10.5, color: 'var(--label-2)', display: 'block' }}>
-            {isFa ? 'زمان فعال' : 'Active Time'}
-          </span>
-          <span style={{ fontSize: 13, fontWeight: 800, color: 'var(--label)' }}>
-            {isAvailable && activeMin != null ? `${toPersianDigits(activeMin)} ${isFa ? 'دقیقه' : 'min'}` : '--'}
-          </span>
-        </div>
-        <div style={{ padding: '8px', borderRadius: 12, backgroundColor: 'var(--surface-2)' }}>
-          <span style={{ fontSize: 10.5, color: 'var(--label-2)', display: 'block' }}>
-            {isFa ? 'تحقق هدف' : 'Target'}
-          </span>
-          <span style={{ fontSize: 13, fontWeight: 800, color: isAvailable ? '#F59E0B' : 'var(--label-2)' }}>
-            {isAvailable ? `${toPersianDigits(pct)}٪` : '--'}
-          </span>
-        </div>
-      </div>
-    </div>
+        </button>
+      )}
+    </HealthCardShell>
   )
 }

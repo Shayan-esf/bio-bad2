@@ -1,3 +1,4 @@
+import EnergyDetailsView from '../features/energy-details/EnergyDetailsView.jsx'
 import { useEffect, useState } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { useStore } from '@store/core/useStore.js'
@@ -17,21 +18,16 @@ const METRICS = {
   },
   'blood-pressure': {
     type: 'blood_pressure', title: ['فشار خون', 'Blood pressure'], icon: 'activity',
+    tone: 'indigo', heroImage: 'hero-blood-pressure.webp',
     fields: [
       ['systolic', 'سیستولیک', 'Systolic', 'mmHg'],
       ['diastolic', 'دیاستولیک', 'Diastolic', 'mmHg'],
       ['pulse', 'نبض', 'Pulse', 'bpm'],
     ],
   },
-  energy: {
-    type: 'calories', title: ['انرژی مصرف‌شده', 'Energy expenditure'], icon: 'flame', log: '/calories',
-    fields: [
-      ['activeCalories', 'کالری فعال', 'Active calories', 'kcal'],
-      ['totalCalories', 'کل کالری مصرف‌شده', 'Total calories burned', 'kcal'],
-    ],
-  },
   'body-composition': {
     type: 'body_composition', title: ['ترکیب بدن', 'Body composition'], icon: 'scale', log: '/measurements',
+    tone: 'mint', heroImage: 'hero-body-composition.webp',
     fields: [
       ['weightKg', 'وزن', 'Weight', 'kg'],
       ['boneMassKg', 'تودهٔ استخوان', 'Bone mass', 'kg'],
@@ -43,6 +39,10 @@ const METRICS = {
 
 export default function HealthRecordsDetailView() {
   const { metric } = useParams()
+  return metric === 'energy' ? <EnergyDetailsView /> : <OtherHealthRecords metric={metric} />
+}
+
+function OtherHealthRecords({ metric }) {
   const config = Object.hasOwn(METRICS, metric) ? METRICS[metric] : null
   const nav = useNavigate()
   const { state } = useLocation()
@@ -115,12 +115,13 @@ export default function HealthRecordsDetailView() {
   }
 
   return (
-    <div className="narrow space-y-4 pb-24">
+    <div className="narrow space-y-4 pb-24 relative isolate min-h-screen">
       <PageHeader
         title={metricTitle}
         subtitle={isFa ? 'گزارش سنسورهای سلامت' : 'Health Connect readings'}
         icon={config.icon}
-        iconColor="blue"
+        iconColor={config.tone || 'blue'}
+        heroImage={config.heroImage}
         onBack={() => nav('/health')}
         onInfo={() => setShowInfoDialog(true)}
         infoTitle={isFa ? `راهنمای ${metricTitle}` : `${metricTitle} guide`}

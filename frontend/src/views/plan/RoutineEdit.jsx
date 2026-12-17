@@ -1,3 +1,4 @@
+import RoutineIllustration, { ROUTINE_ILLUSTRATIONS } from '@shared/ui/RoutineIllustration.jsx'
 import { useNavigate, useParams } from 'react-router-dom'
 import { useEffect, useRef, useState } from 'react'
 import { useStore } from '@store/core/useStore.js'
@@ -560,7 +561,7 @@ export default function RoutineEdit() {
           title={t('Pick an icon')}
           onClick={() => glyphPicker(r.emoji, g => update(s => { s.routines.find(x => x.id === id).emoji = g }))}
         >
-          <Icon name={glyphOf(r.emoji)} />
+          {ROUTINE_ILLUSTRATIONS.includes(glyphOf(r.emoji)) ? <RoutineIllustration name={glyphOf(r.emoji)} size={25} /> : <Icon name={glyphOf(r.emoji)} />}
         </button>
       }
     />

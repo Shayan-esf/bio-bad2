@@ -1,5 +1,6 @@
 import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import Icon from '@shared/ui/Icon.jsx'
+import CardHeader from '@shared/ui/CardHeader.jsx'
 import {
   calculateCyclePhase,
   CYCLE_PHASES,
@@ -25,21 +26,24 @@ export default function CycleAdviceCard({
   return (
     <div className="rounded-[24px] bg-white dark:bg-slate-900 border border-slate-200/60 dark:border-white/10 shadow-[0_2px_12px_rgba(0,0,0,0.03)] p-4 text-start mb-4">
       {/* 1. Header */}
-      <div className="flex items-center justify-between gap-2.5 mb-3.5">
-        <h4 className="text-[13px] font-extrabold text-[#0A090A] dark:text-white m-0">
-          {isFa ? 'بایدها و نبایدها' : 'Dos & Don’ts'}
-        </h4>
-
-        <div
-          className="px-2.5 py-1 rounded-full text-[10px] font-extrabold"
-          style={{
-            backgroundColor: `${phaseConfig.color}1F`,
-            color: phaseConfig.color
-          }}
-        >
-          {isFa ? `فاز ${phaseConfig.name}` : phaseConfig.name}
-        </div>
-      </div>
+      <CardHeader
+        title={isFa ? 'بایدها و نبایدها' : 'Dos & Don’ts'}
+        icon="clipboard"
+        tone="mint"
+        showOpen={false}
+        className="mb-3.5!"
+        actions={
+          <div
+            className="px-2.5 py-1 rounded-full text-[10px] font-extrabold"
+            style={{
+              backgroundColor: `${phaseConfig.color}1F`,
+              color: phaseConfig.color
+            }}
+          >
+            {isFa ? `فاز ${phaseConfig.name}` : phaseConfig.name}
+          </div>
+        }
+      />
 
       {/* 2. Dos Block (Emerald) */}
       <div

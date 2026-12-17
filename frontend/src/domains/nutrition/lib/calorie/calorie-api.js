@@ -4,13 +4,7 @@
  */
 
 import { FOOD_DATABASE } from '@shared/lib/nutrition/calorie-dataset.js'
-import { appBase } from '@shared/api/app-base.js'
 import { api } from '@shared/api/api.js'
-
-// Where this copy of the app is served from, e.g. '' at the site root or '/gym' under a subpath
-// (shared/api/app-base.js). A bare '/api/...' reached the reverse proxy's own root instead of the
-// app's API, so every calorie call 404'd on a subpath deployment.
-const base = () => appBase().replace(/\/$/, '')
 
 let memCache = null
 
@@ -138,15 +132,9 @@ export async function fetchFoodById(foodId) {
   if (!foodId) return { ok: false, error: 'شناسه غذا الزامی است' }
 
   try {
-    const res = await fetch(`${base()}/api/calorie/foods/${encodeURIComponent(foodId)}`, {
-      method: 'GET',
-      headers: { 'Accept': 'application/json' },
-    })
-    if (res.ok) {
-      const data = await res.json()
-      if (data.ok && data.food) {
-        return { ok: true, food: data.food }
-      }
+    const data = await api(`/api/calorie/foods/${encodeURIComponent(foodId)}`, { timeout: 5000 })
+    if (data.ok && data.food) {
+      return { ok: true, food: data.food }
     }
   } catch (err) {
     console.warn('[calorie-api] fetchFoodById failed, checking local:', err.message)
@@ -165,12 +153,9 @@ export async function fetchFoodById(foodId) {
  */
 export async function fetchFoodCategories() {
   try {
-    const res = await fetch(`${base()}/api/calorie/categories`)
-    if (res.ok) {
-      const data = await res.json()
-      if (data.ok && Array.isArray(data.categories)) {
-        return { ok: true, categories: data.categories }
-      }
+    const data = await api('/api/calorie/categories', { timeout: 5000 })
+    if (data.ok && Array.isArray(data.categories)) {
+      return { ok: true, categories: data.categories }
     }
   } catch (err) {
     console.warn('[calorie-api] fetchFoodCategories failed:', err.message)

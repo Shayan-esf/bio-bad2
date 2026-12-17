@@ -1,5 +1,6 @@
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
+import CardHeader from '@shared/ui/CardHeader.jsx'
 import { calculateCyclePhase, CYCLE_PHASES } from '../../lib/womens/womens-model.js'
 
 /**
@@ -24,15 +25,18 @@ export default function CycleCalendarCard({
   return (
     <div className="rounded-[24px] bg-white dark:bg-slate-900 border border-slate-200/60 dark:border-white/10 shadow-[0_2px_12px_rgba(0,0,0,0.03)] p-4 text-start mb-4">
       {/* 1. Header */}
-      <div className="flex items-center justify-between gap-2.5 mb-1">
-        <h4 className="text-[13px] font-extrabold text-[#0A090A] dark:text-white m-0">
-          {isFa ? 'تقویم چرخه' : 'Cycle Calendar'}
-        </h4>
-
-        <span className="text-[9.5px] font-bold text-[#777677] dark:text-slate-400">
-          {isFa ? `${toPersianDigits(cycleLength)} روز` : `${cycleLength} days`}
-        </span>
-      </div>
+      <CardHeader
+        title={isFa ? 'تقویم چرخه' : 'Cycle Calendar'}
+        icon="calendar"
+        tone="pink"
+        showOpen={false}
+        className="mb-1.5!"
+        actions={
+          <span className="text-[10px] font-bold text-[#777677] dark:text-slate-400">
+            {isFa ? `${toPersianDigits(cycleLength)} روز` : `${cycleLength} days`}
+          </span>
+        }
+      />
 
       <p className="text-[9.5px] leading-relaxed text-[#777677] dark:text-slate-400 m-0 mb-3">
         {isFa
@@ -57,29 +61,34 @@ export default function CycleCalendarCard({
               const isLogged = loggedSet.has(val)
 
               return (
-                <div
+                <button
                   key={val}
+                  type="button"
                   onClick={() => onSelectDay(val)}
-                  className="h-[38px] flex flex-col items-center justify-center cursor-pointer select-none"
+                  aria-pressed={isSelected}
+                  aria-label={isFa ? `روز ${toPersianDigits(val)} — ${phase.name}` : `Day ${val} — ${phase.titleEn}`}
+                  className="h-[42px] flex flex-col items-center justify-center cursor-pointer select-none active:scale-95 transition-transform focus:outline-none"
                 >
                   <div
-                    className="w-full h-[26px] rounded-[9px] flex items-center justify-center transition-all duration-200"
+                    className="w-full h-[30px] rounded-[10px] flex items-center justify-center transition-all duration-200"
                     style={{
-                      backgroundColor: isSelected || isToday
-                        ? `${phase.color}E6`
-                        : `${phase.color}21`,
+                      backgroundColor: isSelected
+                        ? phase.color
+                        : isToday
+                        ? `${phase.color}CC`
+                        : `${phase.color}1F`,
                       border: isToday
-                        ? '1.4px solid rgba(10, 9, 10, 0.45)'
+                        ? '1.5px solid rgba(10, 9, 10, 0.5)'
                         : isSelected
-                        ? `1.4px solid ${phase.color}`
-                        : 'none'
+                        ? `1.5px solid ${phase.color}`
+                        : '1.5px solid transparent'
                     }}
                   >
                     <span
-                      className={`text-[9.5px] ${
+                      className={`text-[11px] tabular-nums ${
                         isSelected || isToday
                           ? 'font-black text-white'
-                          : 'font-semibold text-[#0A090A] dark:text-white'
+                          : 'font-bold text-[#0A090A] dark:text-white'
                       }`}
                     >
                       {toPersianDigits(val)}
@@ -88,12 +97,12 @@ export default function CycleCalendarCard({
 
                   {/* Logged day dot */}
                   <div
-                    className="w-1 h-1 rounded-full mt-[3px] transition-all"
+                    className="w-1.5 h-1.5 rounded-full mt-[3px] transition-all"
                     style={{
                       backgroundColor: isLogged ? phase.color : 'transparent'
                     }}
                   />
-                </div>
+                </button>
               )
             })}
           </div>

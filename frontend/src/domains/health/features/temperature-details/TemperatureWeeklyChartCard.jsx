@@ -1,7 +1,7 @@
 import { useState, useMemo } from 'react'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
-import Icon from '@shared/ui/Icon.jsx'
+import { HeartCardHeader, HeartCardTabs } from '../heart-details/index.js'
 import { BiometricTimelineChart } from '@shared/ui/charts/index.js'
 import { generatePeriodTemperatureData } from '../../lib/temperature/temperature-helper.js'
 
@@ -20,13 +20,12 @@ export default function TemperatureWeeklyChartCard({
 }) {
   const isFa = baseLang(getLang()) === 'fa'
   const [activeInterval, setActiveInterval] = useState('weekly') // 'weekly' | 'monthly' | 'sixMonths'
-  const [isNightOnly, setIsNightOnly] = useState(true)
   const [selectedPoint, setSelectedPoint] = useState(null)
 
   const chartData = useMemo(() => {
     if (!hasData) return []
-    return generatePeriodTemperatureData(activeInterval, isNightOnly)
-  }, [hasData, activeInterval, isNightOnly])
+    return generatePeriodTemperatureData(activeInterval, true)
+  }, [hasData, activeInterval])
 
   const average = useMemo(() => {
     if (!chartData.length) return 0
@@ -68,93 +67,40 @@ export default function TemperatureWeeklyChartCard({
     : (isFa ? 'روند تغییرات فصلی ۶ ماهه' : 'Seasonal 6-month variation')
 
   return (
-    <div className="w-full bg-white dark:bg-slate-900 rounded-3xl p-5 border border-slate-200/70 dark:border-white/10 shadow-xs relative text-start">
-      {/* 1. Header with Title & Date on Start (Right in RTL) and Tabs on End (Left in RTL) */}
-      <div className="flex items-center justify-between gap-3 mb-3">
-        {/* Title & Date Dropdown (First Child = Start/Right in RTL) */}
-        <div className="text-start">
-          <h4 className="text-sm font-bold text-slate-900 dark:text-white m-0">
-            {isFa ? 'روند تغییرات' : 'Variation Trends'}
-          </h4>
-          <button
-            type="button"
-            className="flex items-center gap-1 text-[11px] font-bold text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200 mt-0.5 cursor-pointer"
-          >
-            <span>{isFa ? '۱۵ تا ۲۱ مرداد' : 'Aug 6 - Aug 12'}</span>
-            <Icon name="chevronDown" size={12} />
-          </button>
-        </div>
-
-        {/* Day / Night Filter Pill (Second Child = End/Left in RTL) */}
-        <div className="inline-flex p-1 rounded-2xl bg-slate-100 dark:bg-slate-800/80 border border-slate-200/40 dark:border-white/5">
-          <button
-            type="button"
-            onClick={() => {
-              setIsNightOnly(false)
+    <section className="w-full bg-white dark:bg-slate-900 rounded-3xl p-4 sm:p-5 border border-slate-200/80 dark:border-white/10 shadow-xs relative text-start">
+      {/* 1. Standardized Header with Squircle Icon & Accessible Tabs */}
+      <HeartCardHeader
+        icon="chart"
+        tone="amber"
+        title={isFa ? 'روند تغییرات دما' : 'Variation Trends'}
+        controls={
+          <HeartCardTabs
+            fullWidth
+            tone="amber"
+            ariaLabel={isFa ? 'بازه روند دمای پوست' : 'Skin temperature variation period'}
+            value={activeInterval}
+            onChange={(nextInterval) => {
+              setActiveInterval(nextInterval)
               setSelectedPoint(null)
             }}
-            className={`px-3 py-1 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-              !isNightOnly
-                ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-xs'
-                : 'text-slate-500 hover:text-slate-900 dark:hover:text-white'
-            }`}
-          >
-            {isFa ? 'روزانه' : 'Daily'}
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              setIsNightOnly(true)
-              setSelectedPoint(null)
-            }}
-            className={`px-3 py-1 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-              isNightOnly
-                ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-xs'
-                : 'text-slate-500 hover:text-slate-900 dark:hover:text-white'
-            }`}
-          >
-            {isFa ? 'شبانه' : 'Nightly'}
-          </button>
-        </div>
-      </div>
+            options={[
+              { id: 'weekly', label: isFa ? 'هفته' : 'Week' },
+              { id: 'monthly', label: isFa ? 'ماه' : 'Month' },
+              { id: 'sixMonths', label: isFa ? '۶ ماه' : '6 Months' },
+            ]}
+          />
+        }
+      />
 
-      {/* 2. Period Selector Chips (Weekly / Monthly / 6-Month) */}
-      <div className="flex items-center gap-1.5 mb-3.5">
-        {[
-          { id: 'weekly', labelFa: 'هفتگی', labelEn: 'Weekly' },
-          { id: 'monthly', labelFa: 'ماهانه', labelEn: 'Monthly' },
-          { id: 'sixMonths', labelFa: 'شش ماهه', labelEn: '6 Months' }
-        ].map(tab => {
-          const isActive = activeInterval === tab.id
-          return (
-            <button
-              key={tab.id}
-              type="button"
-              onClick={() => {
-                setActiveInterval(tab.id)
-                setSelectedPoint(null)
-              }}
-              className={`px-3 py-1 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-                isActive
-                  ? 'bg-blue-600 text-white shadow-xs'
-                  : 'bg-slate-100 dark:bg-slate-800/70 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
-              }`}
-            >
-              {isFa ? tab.labelFa : tab.labelEn}
-            </button>
-          )
-        })}
-      </div>
-
-      {/* 3. Value and Subtitle on Start (Right in RTL) */}
+      {/* 2. Value and Subtitle on Start (Right in RTL) */}
       <div className="mb-3 text-start">
-        <div className="flex items-baseline gap-2">
-          <span className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white tracking-tight">
+        <div className="flex items-baseline gap-1.5">
+          <span className="text-[30px] sm:text-[32px] font-black text-[var(--label)] leading-none tracking-tight tabular-nums" dir="ltr">
             {displayValue}
           </span>
           <span className="text-xs font-bold text-slate-400">°C</span>
         </div>
-        <div className="text-xs font-medium text-slate-400 dark:text-slate-500 mt-0.5">
+        <div className="text-[11px] font-medium text-slate-400 dark:text-slate-500 mt-1">
           {subtitle}
         </div>
       </div>
@@ -214,24 +160,6 @@ export default function TemperatureWeeklyChartCard({
         </>
       )}
 
-      {/* 6. AI Context Insight Matching Figma */}
-      <div className="mt-3.5 p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200/60 dark:border-white/5 flex items-start gap-2.5 text-start">
-        <div className="w-7 h-7 rounded-full bg-white dark:bg-slate-700 shadow-2xs flex items-center justify-center text-slate-700 dark:text-slate-200 shrink-0">
-          <Icon name="chat" size={14} />
-        </div>
-        <p className="flex-1 text-xs text-slate-600 dark:text-slate-300 leading-relaxed m-0">
-          {!hasData || timelineData.length === 0
-            ? (isFa
-                ? 'برای تحلیل هوشمند انحراف دمای دوره‌ای، نیاز به ثبت داده‌های مداوم است.'
-                : 'Periodic temperature tracking is required for insights.')
-            : (isFa
-                ? 'نوسانات انحراف دما حول خط مرجع پایداری ترمودینامیک بدن را ارزیابی می‌کند؛ نقاط خارج از بازه ۱.۰± نشانه فشار فیزیکی یا تغییر ریتم شبانه‌روزی است.'
-                : 'Wrist temperature deviation around baseline reflects thermal circadian stability; points exceeding ±1.0°C indicate physiological strain.')}
-        </p>
-        <div className="text-amber-500 shrink-0 mt-0.5">
-          <Icon name="sparkles" size={15} />
-        </div>
-      </div>
-    </div>
+    </section>
   )
 }

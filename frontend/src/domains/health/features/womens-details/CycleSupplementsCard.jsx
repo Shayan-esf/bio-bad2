@@ -2,6 +2,8 @@ import { useState } from 'react'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import Icon from '@shared/ui/Icon.jsx'
+import CardHeader from '@shared/ui/CardHeader.jsx'
+import WomensIllustratedIcon from './WomensIllustratedIcon.jsx'
 import {
   calculateCyclePhase,
   CYCLE_PHASES,
@@ -41,26 +43,29 @@ export default function CycleSupplementsCard({
   return (
     <div className="rounded-[24px] bg-white dark:bg-slate-900 border border-slate-200/60 dark:border-white/10 shadow-[0_2px_12px_rgba(0,0,0,0.03)] p-4 text-start mb-4">
       {/* 1. Header */}
-      <div className="flex items-center justify-between gap-2.5 mb-1.5">
-        <h4 className="text-[13px] font-extrabold text-[#0A090A] dark:text-white m-0">
-          {isFa ? 'مکمل و دارو' : 'Supplements & Medicine'}
-        </h4>
-
-        <div
-          className="px-2.5 py-1 rounded-full text-[9.5px] font-extrabold"
-          style={{ backgroundColor: `${accent}1F`, color: accent }}
-        >
-          {isFa
-            ? `${toPersianDigits(doneCount)} از ${toPersianDigits(items.length)} دوز`
-            : `${doneCount} of ${items.length} doses`}
-        </div>
-      </div>
+      <CardHeader
+        title={isFa ? 'مکمل و دارو' : 'Supplements & Medicine'}
+        iconNode={<WomensIllustratedIcon name="pill" size={23} />}
+        tone={mode === 'pregnant' ? 'pink' : 'purple'}
+        showOpen={false}
+        className="mb-1.5!"
+        actions={
+          <div
+            className="px-2.5 py-1 rounded-full text-[9.5px] font-extrabold"
+            style={{ backgroundColor: `${accent}1F`, color: accent }}
+          >
+            {isFa
+              ? `${toPersianDigits(doneCount)} از ${toPersianDigits(items.length)} دوز`
+              : `${doneCount} of ${items.length} doses`}
+          </div>
+        }
+      />
 
       <p className="text-[9.5px] leading-relaxed text-[#777677] dark:text-slate-400 m-0 mb-3">
         {mode === 'pregnant'
           ? (isFa ? 'فهرست دوران بارداری — دوزهای روزانه‌ی پیش از زایمان.' : 'Prenatal daily regimen.')
           : (isFa
-              ? `برای فاز ${phaseConfig.titleFa}${mode === 'conceive' ? '، به‌همراه دوزهای پیش از بارداری' : ''}.`
+              ? `برای ${phaseConfig.titleFa}${mode === 'conceive' ? '، به‌همراه دوزهای پیش از بارداری' : ''}.`
               : `For ${phaseConfig.titleEn}${mode === 'conceive' ? ' with pre-pregnancy support' : ''}.`)}
       </p>
 
@@ -105,12 +110,9 @@ export default function CycleSupplementsCard({
               }}
             >
               <div className="flex items-center gap-2.5">
-                {/* 30x30 Icon Container */}
-                <div
-                  className="w-[30px] h-[30px] rounded-[10px] flex items-center justify-center shrink-0"
-                  style={{ backgroundColor: `${item.color}24`, color: item.color }}
-                >
-                  <Icon name={item.icon || 'pill'} size={15} />
+                {/* 34x34 Illustrated Icon Squircle */}
+                <div className="w-[34px] h-[34px] rounded-[11px] bg-white dark:bg-slate-800 border border-black/[0.05] dark:border-white/10 shadow-[0_2px_6px_rgba(15,23,42,0.05)] flex items-center justify-center shrink-0">
+                  <WomensIllustratedIcon name={item.icon || 'pill'} size={19} />
                 </div>
 
                 {/* Name, Dose & When */}

@@ -124,7 +124,7 @@ export default function SleepStagesTimelineChart({
 
       {/* 1. Header */}
       <div className="relative flex items-center justify-between gap-3 mb-2">
-        <h3 className="m-0 text-[14px] sm:text-[15px] font-bold text-slate-900 dark:text-white">
+        <h3 className="m-0 text-[18px] font-bold text-slate-900 dark:text-white">
           {isFa ? 'مراحل خواب' : 'Sleep Stages'}
         </h3>
       </div>

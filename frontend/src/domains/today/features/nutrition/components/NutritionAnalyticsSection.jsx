@@ -76,19 +76,19 @@ function useRoutineIntakeHistory(fromIso, toIso) {
 
 function TrendCard({ title, icon, isFa, format, trend, summary, children }) {
   return (
-    <section className="card blue min-w-0 space-y-3 rounded-2xl p-4 sm:p-5" data-tone="blue" aria-label={title}>
+    <section className="card blue !mb-0 grid min-w-0 grid-cols-[minmax(0,1fr)] gap-3 rounded-2xl p-4 sm:p-5" data-tone="blue" aria-label={title}>
       <CardHeader
         title={title}
         icon={icon}
         tone="blue"
         showOpen={false}
-        className="!mb-0"
+        className="!mb-0 flex-wrap gap-y-2"
         actions={
           <div role="group" aria-label={isFa ? 'بازه زمانی' : 'Date range'} className="inline-flex shrink-0 items-center rounded-full bg-[var(--surface-2)] p-0.5">
             {RANGES.map(range => (
               <button key={range} type="button" aria-pressed={trend.range === range}
                 onClick={() => trend.changeRange(range)}
-                className="min-h-8 min-w-8 rounded-full px-1 text-xs font-bold tabular-nums text-[var(--label-2)] aria-pressed:bg-blue-500/10 aria-pressed:text-blue-700 dark:aria-pressed:text-blue-300">
+                className="min-h-8 min-w-7 sm:min-w-8 rounded-full px-1 text-xs font-bold tabular-nums text-[var(--label-2)] aria-pressed:bg-blue-500/10 aria-pressed:text-blue-700 dark:aria-pressed:text-blue-300">
                 {format(range)}<span className="sr-only"> {isFa ? 'روز' : 'days'}</span>
               </button>
             ))}
@@ -383,7 +383,7 @@ export default function NutritionAnalyticsSection({ nutritionState, targetProtei
       <CreatineTrend {...props} target={targetCreatine > 0 ? targetCreatine : 5} />
       <RoutineAdherenceTrend
         {...props}
-        title={isFa ? 'پایبندی مکمل‌ها و ویتامین‌ها' : 'Supplement adherence'}
+        title={isFa ? 'پایبندی مکمل‌ها' : 'Supplement adherence'}
         icon="pill"
         kind="supplement"
         routineData={routineData}
@@ -393,7 +393,7 @@ export default function NutritionAnalyticsSection({ nutritionState, targetProtei
       />
       <RoutineAdherenceTrend
         {...props}
-        title={isFa ? 'پایبندی داروهای روزانه' : 'Medication adherence'}
+        title={isFa ? 'پایبندی داروها' : 'Medication adherence'}
         icon="bell"
         kind="medication"
         routineData={routineData}

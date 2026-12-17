@@ -1,6 +1,7 @@
 import { useMemo } from 'react'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
+import CardHeader from '@shared/ui/CardHeader.jsx'
 import { PAST_CYCLES, calculateRegularity } from '../../lib/womens/womens-model.js'
 
 /**
@@ -22,21 +23,24 @@ export default function CycleRegularityCard({
   return (
     <div className="rounded-[24px] bg-white dark:bg-slate-900 border border-slate-200/60 dark:border-white/10 shadow-[0_2px_12px_rgba(0,0,0,0.03)] p-4 text-start mb-4">
       {/* 1. Header */}
-      <div className="flex items-center justify-between gap-2.5 mb-3.5">
-        <h4 className="text-[13px] font-extrabold text-[#0A090A] dark:text-white m-0">
-          {isFa ? 'نظم چرخه' : 'Cycle Regularity'}
-        </h4>
-
-        <div
-          className="px-2.5 py-1 rounded-full text-[10px] font-extrabold"
-          style={{
-            backgroundColor: `${colour}1F`,
-            color: colour
-          }}
-        >
-          {label}
-        </div>
-      </div>
+      <CardHeader
+        title={isFa ? 'نظم چرخه' : 'Cycle Regularity'}
+        icon="chartBar"
+        tone={regularity >= 0.8 ? 'mint' : regularity >= 0.55 ? 'amber' : 'rose'}
+        showOpen={false}
+        className="mb-3.5!"
+        actions={
+          <div
+            className="px-2.5 py-1 rounded-full text-[10px] font-extrabold"
+            style={{
+              backgroundColor: `${colour}1F`,
+              color: colour
+            }}
+          >
+            {label}
+          </div>
+        }
+      />
 
       {/* 2. Split Bar Chart (92px height) */}
       <div className="h-[92px] flex items-end justify-between gap-1 mb-3">

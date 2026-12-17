@@ -10,6 +10,7 @@ import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { ShareCardStudio, useShareCard } from '@shared/ui/share/index.js'
 import { WorkoutProgressionView, WorkoutMusclesView } from '../sheets/detail/progression-views.jsx'
 import WorkoutReportHealth from './workout-report/WorkoutReportHealth.jsx'
+import WorkoutCalorieBurnCard from './workout-report/WorkoutCalorieBurnCard.jsx'
 import { WorkoutMuscleFeedback, WorkoutVolumeComparison } from './workout-report/WorkoutReportFeedback.jsx'
 import { FinishMetricsGrid } from '../sheets/finish/finish-summary/FinishMetricsGrid.jsx'
 import { FinishPrCard } from '../sheets/finish/finish-summary/FinishPrCard.jsx'
@@ -77,7 +78,7 @@ export default function WorkoutReportView() {
   return (
     <div className="page view-enter py-3 sm:py-4 max-w-2xl mx-auto pb-20 text-start">
       {/* 1. Header with Back button and Actions */}
-      <WorkoutReportHeader w={w} st={st} isFa={isFa} navigate={navigate} saveNote={saveNote} onShare={handleShare} onCopy={copyAsText} />
+      <WorkoutReportHeader w={w} st={st} isFa={isFa} navigate={navigate} saveNote={saveNote} onShare={handleShare} />
 
       {/* 2. Hero Card with Stats */}
       <WorkoutReportHero w={w} prCount={prs} routineGlyph={routineGlyph} isFa={isFa} scoreFormatted={scoreFormatted} />
@@ -94,6 +95,7 @@ export default function WorkoutReportView() {
       {activeTab === 'summary' && (
         <>
           <WorkoutVolumeComparison w={w} st={st} isFa={isFa} />
+          <WorkoutCalorieBurnCard workout={w} st={st} isFa={isFa} />
           <WorkoutReportHealth workout={w} isFa={isFa} energy={dayNoteOf(st, workoutDay(w))?.energy} />
           <FinishPrCard isFa={isFa} prs={w.prs || []} e1prs={[]} prCount={prs} st={st} />
           <WorkoutMuscleFeedback workout={w} loadMap={loadMap} isFa={isFa} />

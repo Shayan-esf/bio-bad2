@@ -201,6 +201,10 @@ export function resolveHealthTelemetry({
     .map(sample => ({ time: recordTime(sample), offset: sample?.zoneOffsetSeconds, value: Number(sample?.percentage ?? sample?.spo2 ?? sample) }))
     .filter(sample => sample.value > 0 && sample.value <= 100) : []
   const oxygenLatest = oxygen.at(-1)
+  const oxygenDate = healthRecordDate(oxygenLatest?.time, oxygenLatest?.offset)
+  const dayOxygenSamples = oxygenDate
+    ? oxygen.filter(sample => healthRecordDate(sample.time, sample.offset) === oxygenDate)
+    : oxygen
   const oxygenRaw = oxygenLatest?.value ?? (isConnected ? aggs.spo2 : null) ?? bLatest.oxygenSaturation
   const spo2 = oxygenRaw != null ? Math.round(Number(oxygenRaw)) : null
   const nightSamples = deviceSleep
@@ -337,7 +341,8 @@ export function resolveHealthTelemetry({
     bloodOxygen: {
       spo2,
       measuredAt: oxygenLatest?.time,
-      date: healthRecordDate(oxygenLatest?.time, oxygenLatest?.offset),
+      date: oxygenDate,
+      samples: dayOxygenSamples,
       minNightSpo2,
       status: spo2Status,
       hasData: hasOxygen,

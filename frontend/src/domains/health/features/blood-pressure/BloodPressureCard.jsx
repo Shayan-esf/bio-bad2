@@ -1,157 +1,86 @@
-import { CardHeader } from '@shared/ui'
-import Icon from '@shared/ui/Icon.jsx'
-import VascularGauge3dSvg from '../../components/VascularGauge3dSvg.jsx'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
+import {
+  HealthCardShell,
+  HealthCardHeader,
+  HealthEmpty,
+} from '../../components/HealthCardPrimitives.jsx'
 
 export default function BloodPressureCard({
-  systolic = 118,
-  diastolic = 78,
-  pulse = 68,
+  systolic = null,
+  diastolic = null,
+  pulse = null,
   status = 'optimal',
-  hasData = (systolic != null && diastolic != null),
-  onClick
+  hasData = systolic != null && diastolic != null,
+  onClick,
 }) {
   const isFa = baseLang(getLang()) === 'fa'
+  const fmt = (val) => (isFa ? toPersianDigits(String(val)) : String(val))
   const isAvailable = hasData && systolic != null && diastolic != null
 
   const statusConfig = {
     optimal: {
-      label: isFa ? 'ایده‌آل و بهینه' : 'Optimal Blood Pressure',
-      color: '#10B981',
-      insight: isFa
-        ? 'فشار خون ایده‌آل؛ الاستیسیته دیواره شریانی در وضعیت عالی'
-        : 'Optimal blood pressure; healthy arterial elasticity'
+      label: isFa ? 'فشار خون ایده‌آل' : 'Optimal',
     },
     normal: {
-      label: isFa ? 'طبیعی و نرمال' : 'Normal',
-      color: '#6366F1',
-      insight: isFa
-        ? 'فشار خون در دامنه نرمال فیزیولوژیک برای تمرین'
-        : 'Blood pressure within normal physiological range'
+      label: isFa ? 'نرمال' : 'Normal',
     },
     elevated: {
-      label: isFa ? 'ماقبل پرفشاری / پایش' : 'Elevated',
-      color: '#F59E0B',
-      insight: isFa
-        ? 'فشار سیستولیک اندکی بالا؛ کنترل سدیم و هیدراتاسیون'
-        : 'Elevated systolic reading; check sodium and hydration'
+      label: isFa ? 'ماقبل پرفشاری' : 'Elevated',
+    },
+    high: {
+      label: isFa ? 'بالا' : 'High',
+    },
+    low: {
+      label: isFa ? 'کمی پایین' : 'Low',
     },
   }[status] || {
     label: isFa ? 'نرمال' : 'Normal',
-    color: '#6366F1',
-    insight: isFa ? 'فشار خون در وضعیت طبیعی است.' : 'Blood pressure is normal.'
   }
 
-  const insightText = !isAvailable
-    ? (isFa ? 'داده‌های فشار خون با فشارسنج هوشمند یا ساعت با قابلیت سنسور اپتیکال ثبت می‌شوند' : 'Blood pressure recorded via smart cuff or optical wrist sensor')
-    : statusConfig.insight
-
   return (
-    <div
-      className="card indigo"
-      data-tone="indigo"
-      onClick={onClick}
-      style={{
-        padding: '16px',
-        position: 'relative',
-        overflow: 'hidden',
-        cursor: 'pointer',
-      }}
-    >
-      {/* 1. Header Row */}
-      <CardHeader
-        showSubtitle
+    <HealthCardShell variant="pressure" toneClass="indigo" dataTone="indigo" onClick={onClick}>
+      <HealthCardHeader
+        share={isAvailable}
         title={isFa ? 'فشار خون' : 'Blood Pressure'}
-        subtitle={isAvailable ? (isFa ? 'فشار سیستولیک و دیاستولیک' : 'Systolic & diastolic') : (isFa ? 'داده‌ای ثبت نشده' : 'No data yet')}
-        icon="activity"
-        tone="indigo"
+        icon="gauge"
+        iconColor="#6366F1"
         openLabel={isFa ? 'مشاهده جزئیات فشار خون' : 'View blood pressure details'}
         onOpen={onClick}
       />
 
-      {/* 2. Primary Metric & Health Insight Row */}
-      <div
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          gap: 16,
-          margin: '4px 0 14px',
-        }}
-      >
-        <div style={{ minWidth: 0, flex: 1 }}>
-          <div style={{ display: 'flex', alignItems: 'baseline', gap: 6, flexWrap: 'wrap' }}>
-            <span
-              style={{
-                fontSize: 28,
-                fontWeight: 900,
-                color: 'var(--label)',
-                letterSpacing: '-0.03em',
-                lineHeight: 1.1,
-              }}
-            >
-              {isAvailable ? `${toPersianDigits(systolic)} / ${toPersianDigits(diastolic)}` : '--'}
-            </span>
-            <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--label-2)' }}>
-              mmHg
-            </span>
+      {isAvailable ? (
+        <section className="cuff">
+          <div className="cuff-screen" dir="ltr">
+            <div>
+              <b>{fmt(systolic)}</b>
+              <span>{isFa ? 'سیستولیک' : 'Systolic'}</span>
+            </div>
+            <div>
+              <b>{fmt(diastolic)}</b>
+              <span>{isFa ? 'دیاستولیک' : 'Diastolic'}</span>
+            </div>
+            <aside>
+              <span className="hc-unit">mmHg</span>
+              {pulse != null && (
+                <b>
+                  <span aria-hidden="true">♥ </span>
+                  {fmt(pulse)} <small>bpm</small>
+                </b>
+              )}
+            </aside>
           </div>
-
-          <div
-            style={{
-              marginTop: 6,
-              fontSize: 12.5,
-              fontWeight: 500,
-              color: 'var(--label-2)',
-              whiteSpace: 'nowrap',
-              overflow: 'hidden',
-              textOverflow: 'ellipsis',
-            }}
-          >
-            {insightText}
-          </div>
-        </div>
-
-        <VascularGauge3dSvg systolic={isAvailable ? systolic : null} diastolic={isAvailable ? diastolic : null} pulse={isAvailable ? pulse : null} label={isFa ? 'BPM نبض' : 'Pulse'} size={86} />
-      </div>
-
-      {/* 3. Sub-metrics Row */}
-      <div
-        style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(3, 1fr)',
-          gap: 8,
-          paddingTop: 10,
-          borderTop: '1px solid var(--border)',
-          textAlign: 'center',
-        }}
-      >
-        <div style={{ padding: '8px', borderRadius: 12, backgroundColor: 'var(--surface-2)' }}>
-          <span style={{ fontSize: 10.5, color: 'var(--label-2)', display: 'block' }}>
-            {isFa ? 'سیستولیک' : 'Systolic'}
+          <div className="cuff-label">{statusConfig.label}</div>
+          <span className="hc-number sr-only">
+            {fmt(systolic)} / {fmt(diastolic)}
           </span>
-          <span style={{ fontSize: 13, fontWeight: 800, color: isAvailable ? '#6366F1' : 'var(--label-2)' }}>
-            {isAvailable ? `${toPersianDigits(systolic)} mmHg` : '--'}
-          </span>
-        </div>
-        <div style={{ padding: '8px', borderRadius: 12, backgroundColor: 'var(--surface-2)' }}>
-          <span style={{ fontSize: 10.5, color: 'var(--label-2)', display: 'block' }}>
-            {isFa ? 'دیاستولیک' : 'Diastolic'}
-          </span>
-          <span style={{ fontSize: 13, fontWeight: 800, color: 'var(--label)' }}>
-            {isAvailable ? `${toPersianDigits(diastolic)} mmHg` : '--'}
-          </span>
-        </div>
-        <div style={{ padding: '8px', borderRadius: 12, backgroundColor: 'var(--surface-2)' }}>
-          <span style={{ fontSize: 10.5, color: 'var(--label-2)', display: 'block' }}>
-            {isFa ? 'نبض همگام' : 'Pulse'}
-          </span>
-          <span style={{ fontSize: 13, fontWeight: 800, color: isAvailable && pulse != null ? '#10B981' : 'var(--label-2)' }}>
-            {isAvailable && pulse != null ? `${toPersianDigits(pulse)} BPM` : '--'}
-          </span>
-        </div>
-      </div>
-    </div>
+        </section>
+      ) : (
+        <HealthEmpty
+          isFa={isFa}
+          caption={isFa ? 'فشار خون را دستی یا با فشارسنج ثبت کنید' : 'Record manually or with a cuff'}
+        />
+      )}
+    </HealthCardShell>
   )
 }

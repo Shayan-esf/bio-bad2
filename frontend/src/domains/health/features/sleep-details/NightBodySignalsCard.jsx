@@ -292,8 +292,8 @@ export default function NightBodySignalsCard({
       />
 
       {/* 1. Header with title */}
-      <div className="relative flex items-center justify-end mb-1.5">
-        <h3 className="m-0 text-[13px] font-semibold text-slate-500 dark:text-slate-400">
+      <div className="relative flex items-center justify-start mb-1.5">
+        <h3 className="m-0 text-[18px] font-black text-[var(--label)]">
           {isFa ? 'نشانه‌های بدن حین خواب' : 'Nocturnal Body Signals'}
         </h3>
       </div>

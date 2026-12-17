@@ -69,6 +69,6 @@ it('falls back to a category-based or default SVG icon when preset icon is missi
     { id: 'plain', title: 'میان‌وعده' },
   ]
   act(() => root.render(<NutritionQuickAdd isFa presets={presets} onAdd={vi.fn()} />))
-  const icons = [...host.querySelectorAll('.card-icon-squircle.neutral svg')].map(svg => svg.dataset.icon)
+  const icons = [...host.querySelectorAll('.card-icon-squircle.neutral')].map(el => el.querySelector('svg')?.dataset.icon || ({ 'dumbbell-3d.png': 'dumbbell', 'nutrition-apple.png': 'apple' })[el.querySelector('img')?.getAttribute('src')?.split('/').pop()])
   expect(icons).toEqual(['dumbbell', 'leaf', 'apple'])
 })

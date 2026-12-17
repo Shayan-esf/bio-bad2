@@ -1,0 +1,342 @@
+/* ============================================================================
+   Delband-Inspired Health Card System
+   Glassmorphism (white 0.90 + blur 12px + crisp 1.2px rim + soft elevation),
+   per-metric atmospheric corner glows, 40x40 frosted icon tiles, 32x32 open
+   arrow pills, semantic status tags, and frosted ghost previews.
+   ============================================================================ */
+
+.health-card-surface {
+  --hc-accent: #8d5bea;
+  --hc-glow-color: #e8e0ff;
+  --hc-glow-opacity: 0.36;
+  --hc-glow-dark-opacity: 0.14;
+  position: relative;
+  border-radius: 22px;
+  padding: 16px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(15, 23, 42, 0.06);
+  box-shadow:
+    0 4px 16px rgba(15, 23, 42, 0.045),
+    0 1px 2px rgba(15, 23, 42, 0.025);
+  transition:
+    transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 200ms ease,
+    border-color 200ms ease;
+  text-align: start;
+  isolation: isolate;
+}
+
+.health-card-surface.card {
+  padding: 16px;
+  border-radius: 22px;
+  background: rgba(255, 255, 255, 0.96);
+  border: 1px solid rgba(15, 23, 42, 0.06);
+  box-shadow:
+    0 4px 16px rgba(15, 23, 42, 0.045),
+    0 1px 2px rgba(15, 23, 42, 0.025);
+}
+
+/* Disable generic .card::before glow because health-card-surface renders
+   Delband's dedicated atmospheric corner bloom layers. */
+.health-card-surface.card::before {
+  display: none;
+}
+
+.health-card-surface--interactive {
+  cursor: pointer;
+}
+
+.health-card-surface--interactive:hover {
+  box-shadow:
+    0 11px 26px rgba(15, 23, 42, 0.095),
+    0 2px 6px rgba(15, 23, 42, 0.04),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+}
+
+.health-card-surface--interactive:active {
+  transform: scale(0.99);
+}
+
+.health-card-surface--interactive:focus-visible {
+  outline: 2px solid var(--hc-accent);
+  outline-offset: 2px;
+}
+
+:root[data-theme="dark"] .health-card-surface,
+:root[data-theme="dark"] .health-card-surface.card {
+  background: rgba(23, 24, 31, 0.9);
+  border: 1.2px solid rgba(255, 255, 255, 0.09);
+  box-shadow:
+    0 10px 24px rgba(0, 0, 0, 0.42),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+:root[data-theme="dark"] .health-card-surface--interactive:hover {
+  border-color: rgba(255, 255, 255, 0.15);
+  box-shadow:
+    0 14px 30px rgba(0, 0, 0, 0.5),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+/* Atmospheric top-start corner bloom (Right in RTL, Left in LTR) */
+.health-card-glow {
+  position: absolute;
+  top: 0;
+  inset-inline-start: 0;
+  width: 220px;
+  height: 170px;
+  border-radius: 0;
+  background: radial-gradient(
+    circle 190px at 100% 0%,
+    var(--hc-glow-color) 0%,
+    transparent 72%
+  );
+  opacity: var(--hc-glow-opacity);
+  pointer-events: none;
+  z-index: 0;
+}
+
+[dir="ltr"] .health-card-glow {
+  background: radial-gradient(
+    circle 190px at 0% 0%,
+    var(--hc-glow-color) 0%,
+    transparent 72%
+  );
+}
+
+:root[data-theme="dark"] .health-card-glow {
+  opacity: var(--hc-glow-dark-opacity);
+}
+
+.health-card-warm-wash {
+  position: absolute;
+  top: 0;
+  inset-inline: 0;
+  height: 96px;
+  background: linear-gradient(180deg, rgba(255, 249, 229, 0.32) 0%, rgba(255, 255, 255, 0) 100%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+:root[data-theme="dark"] .health-card-warm-wash {
+  background: linear-gradient(180deg, rgba(255, 184, 59, 0.06) 0%, rgba(23, 24, 31, 0) 100%);
+}
+
+/* Card content sits cleanly above decorative glows */
+.health-card-body {
+  position: relative;
+  z-index: 1;
+}
+
+/* Per-metric restrained palette tokens */
+.health-card-surface[data-health-variant="sleep"] {
+  --hc-accent: #8d5bea;
+  --hc-glow-color: #dfd2ff;
+  --hc-glow-opacity: 0.42;
+}
+
+.health-card-surface[data-health-variant="heart"] {
+  --hc-accent: #ff5664;
+  --hc-glow-color: #ffd5da;
+  --hc-glow-opacity: 0.36;
+}
+
+.health-card-surface[data-health-variant="oxygen"] {
+  --hc-accent: #0ea5e9;
+  --hc-glow-color: rgba(14, 165, 233, 0.22);
+  --hc-glow-opacity: 0.9;
+  --hc-glow-dark-opacity: 0.55;
+}
+
+.health-card-surface[data-health-variant="temperature"] {
+  --hc-accent: #f59e0b;
+  --hc-glow-color: #ffefc4;
+  --hc-glow-opacity: 0.4;
+}
+
+.health-card-surface[data-health-variant="steps"] {
+  --hc-accent: #f59e0b;
+  --hc-glow-color: #fef0c7;
+  --hc-glow-opacity: 0.38;
+}
+
+.health-card-surface[data-health-variant="calories"] {
+  --hc-accent: #f97316;
+  --hc-glow-color: #ffedd5;
+  --hc-glow-opacity: 0.38;
+}
+
+.health-card-surface[data-health-variant="hrv"] {
+  --hc-accent: #61c8f7;
+  --hc-glow-color: #cce5f2;
+  --hc-glow-opacity: 0.38;
+}
+
+.health-card-surface[data-health-variant="pressure"] {
+  --hc-accent: #6366f1;
+  --hc-glow-color: #e0e7ff;
+  --hc-glow-opacity: 0.38;
+}
+
+.health-card-surface[data-health-variant="body"] {
+  --hc-accent: #10b981;
+  --hc-glow-color: #d1fae5;
+  --hc-glow-opacity: 0.38;
+}
+
+.health-card-surface[data-health-variant="cycle"] {
+  --hc-accent: #ff5c8a;
+  --hc-glow-color: #ffdce8;
+  --hc-glow-opacity: 0.38;
+}
+
+.health-card-surface[data-health-variant="sync"] {
+  --hc-accent: #10b981;
+  --hc-glow-color: rgba(16, 185, 129, 0.22);
+  --hc-glow-opacity: 0.9;
+  --hc-glow-dark-opacity: 0.55;
+}
+
+.health-card-surface[data-health-variant="sync-warn"] {
+  --hc-accent: #f59e0b;
+  --hc-glow-color: rgba(245, 158, 11, 0.22);
+  --hc-glow-opacity: 0.9;
+  --hc-glow-dark-opacity: 0.55;
+}
+
+.health-card-surface[data-health-variant="sync-alert"] {
+  --hc-accent: #f43f5e;
+  --hc-glow-color: rgba(244, 63, 94, 0.2);
+  --hc-glow-opacity: 0.9;
+  --hc-glow-dark-opacity: 0.55;
+}
+
+.health-card-surface[data-health-variant="sync-sky"] {
+  --hc-accent: #0ea5e9;
+  --hc-glow-color: rgba(14, 165, 233, 0.22);
+  --hc-glow-opacity: 0.9;
+  --hc-glow-dark-opacity: 0.55;
+}
+
+/* Header icon tile: 40x40 rounded-16 frosted glass */
+.health-icon-tile {
+  width: 40px;
+  height: 40px;
+  border-radius: 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.95) 0%, rgba(242, 251, 255, 0.85) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.96);
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.085);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  color: var(--hc-accent);
+}
+
+.health-icon-tile--white {
+  background: rgba(255, 255, 255, 0.56);
+}
+
+:root[data-theme="dark"] .health-icon-tile,
+:root[data-theme="dark"] .health-icon-tile--white {
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.11) 0%, rgba(255, 255, 255, 0.05) 100%);
+  border-color: rgba(255, 255, 255, 0.12);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+
+/* Circular back/open arrow: exact 32x32 Delband BiopodCardBackArrow */
+.health-back-circle {
+  width: 32px;
+  height: 32px;
+  border-radius: 9999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  background: rgba(255, 255, 255, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  color: #0a090a;
+  box-shadow: 0 2px 14px rgba(0, 0, 0, 0.09);
+  transition: transform 150ms ease, background-color 150ms ease, box-shadow 150ms ease;
+  cursor: pointer;
+}
+
+.health-back-circle:hover {
+  background: #ffffff;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+}
+
+.health-back-circle:active {
+  transform: scale(0.92);
+}
+
+.health-back-circle:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+:root[data-theme="dark"] .health-back-circle {
+  background: rgba(255, 255, 255, 0.09);
+  border-color: rgba(255, 255, 255, 0.12);
+  color: #f8fafc;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+}
+
+:root[data-theme="dark"] .health-back-circle:hover {
+  background: rgba(255, 255, 255, 0.15);
+}
+
+/* Tip / Insight Subcard (never truncated, wraps cleanly) */
+.health-tip-box {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 16px;
+  background: #f8f8fa;
+  border: 1px solid rgba(0, 0, 0, 0.035);
+}
+
+:root[data-theme="dark"] .health-tip-box {
+  background: rgba(255, 255, 255, 0.045);
+  border-color: rgba(255, 255, 255, 0.06);
+}
+
+/* Clean summary status card inherits .health-card-surface */
+.health-assistant-card {
+  padding: 15px 16px;
+}
+
+/* Thermal bar smooth slide-in animation */
+@keyframes healthMarkerPop {
+  from {
+    opacity: 0;
+    transform: translateX(-50%) scale(0.7);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(-50%) scale(1);
+  }
+}
+
+.health-marker-pop {
+  animation: healthMarkerPop 480ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .health-card-surface,
+  .health-back-circle,
+  .health-marker-pop {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+/* Health header illustrations use a consistent, legible canvas. */
+.hc-head .card-icon-squircle img { width: 25px; height: 25px; }

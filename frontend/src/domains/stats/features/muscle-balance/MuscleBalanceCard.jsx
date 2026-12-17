@@ -302,7 +302,7 @@ export default function MuscleBalanceCard({ S, onShare }) {
     <CardHeader
       title={isFa ? 'نقشه عضلات' : t('Muscle map')}
       subtitle={cardSubtitle}
-      icon="figureStrength"
+      icon="muscleMap"
       tone="blue"
       showOpen={false}
       className="!mb-3"

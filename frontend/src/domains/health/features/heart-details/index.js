@@ -1,3 +1,4 @@
+export { default as HeartCardHeader, HeartCardTabs, HeartInsightBanner } from './HeartCardHeader.jsx'
 export { default as HeartLiveMeasurementCard } from './HeartLiveMeasurementCard.jsx'
 export { default as HeartMiniMetricsRow } from './HeartMiniMetricsRow.jsx'
 export { default as HeartBreathingAssistantCard } from './HeartBreathingAssistantCard.jsx'

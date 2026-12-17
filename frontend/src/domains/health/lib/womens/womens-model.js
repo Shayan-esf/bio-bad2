@@ -6,6 +6,13 @@
 
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 
+export function womensAsset(file) {
+  const base = (typeof import.meta !== 'undefined' && import.meta.env?.BASE_URL) || '/'
+  return `${base.endsWith('/') ? base : `${base}/`}assets/womens/${file}`
+}
+
+export const WOMENS_CYCLE_SYNC_EVENT = 'biopod:womens-cycle-updated'
+
 export const CYCLE_PALETTE = {
   ink: '#0A090A',
   muted: '#777677',
@@ -104,10 +111,10 @@ export const CYCLE_PHASES = {
 }
 
 export const CYCLE_MODES = [
-  { id: 'track', labelFa: 'پایش چرخه', icon: 'activity', descFa: 'پایش روزانه و تنظیم بار تمرینی' },
-  { id: 'conceive', labelFa: 'اقدام به بارداری', icon: 'heart', descFa: 'پیش‌بینی دقیق تخمک‌گذاری و لقاح' },
-  { id: 'prevent', labelFa: 'پیشگیری', icon: 'shield', descFa: 'تشخیص روزهای امن و پنجره باروری' },
-  { id: 'pregnant', labelFa: 'بارداری', icon: 'sparkles', descFa: 'پایش سلامت هفته‌به‌هفته جنین و مادر' }
+  { id: 'track', labelFa: 'پایش چرخه', shortLabelFa: 'ردیابی', icon: 'calendar', descFa: 'پیش‌بینی پریود و علائم، بدون توصیه‌ی باروری.' },
+  { id: 'conceive', labelFa: 'اقدام به بارداری', shortLabelFa: 'بارداری‌خواهی', icon: 'heart', descFa: 'پنجره‌ی باروری و بهترین روزها، بر پایه‌ی دما و علائم.' },
+  { id: 'prevent', labelFa: 'پیشگیری', shortLabelFa: 'پیشگیری', icon: 'shield', descFa: 'روزهای کم‌خطر و پرخطر، با روش دمایی — همراه با روش دوم.' },
+  { id: 'pregnant', labelFa: 'بارداری', shortLabelFa: 'باردارم', icon: 'heartFill', descFa: 'خط پایه‌ی تازه، اهداف تمرینی خاموش، تمرکز بر علائم حیاتی.' }
 ]
 
 export const FLOW_LEVELS = [
@@ -251,30 +258,28 @@ export function generateBodySignalsTrend(cycleLength = 28, currentDay = 14) {
  * Some modules enabled by default, others disabled until user activates them.
  */
 export const DEFAULT_WOMENS_MODULES = {
-  womens_hero: { id: 'womens_hero', labelFa: 'کارت دستیار و خلاصه وضعیت', category: 'core', defaultOn: true },
   womens_ring: { id: 'womens_ring', labelFa: 'حلقه تعاملی چرخه و انتخاب روز', category: 'core', defaultOn: true },
   womens_quick_log: { id: 'womens_quick_log', labelFa: 'ثبت سریع علائم روزانه', category: 'tracking', defaultOn: true },
   womens_phase: { id: 'womens_phase', labelFa: 'تشریح فیزیولوژی و راهبرد تمرین', category: 'core', defaultOn: true },
-  womens_calendar: { id: 'womens_calendar', labelFa: 'تقویم شبکه‌ای کل چرخه', category: 'tracking', defaultOn: false },
+  womens_calendar: { id: 'womens_calendar', labelFa: 'تقویم شبکه‌ای کل چرخه', category: 'tracking', defaultOn: true },
   womens_mode_selector: { id: 'womens_mode_selector', labelFa: 'انتخاب موقعیت کاربری (۴ مود)', category: 'core', defaultOn: true },
   womens_period_flow: { id: 'womens_period_flow', labelFa: 'ردیاب شدت و رنگ خون‌ریزی', category: 'tracking', defaultOn: true },
   womens_fertility: { id: 'womens_fertility', labelFa: 'پنجره باروری و تأیید تخمک‌گذاری', category: 'analysis', defaultOn: true },
   womens_body_signals: { id: 'womens_body_signals', labelFa: 'نمودار ترند دمای پایه و HRV', category: 'analysis', defaultOn: true },
   womens_training_load: { id: 'womens_training_load', labelFa: 'سقف بار تمرینی ورزشی', category: 'athletics', defaultOn: true },
   cycle_protocol: { id: 'cycle_protocol', labelFa: 'دستور تغذیه، کافئین و تمرین روز', category: 'athletics', defaultOn: true },
-  cycle_readiness: { id: 'cycle_readiness', labelFa: 'شاخص آمادگی عصبی چرخه', category: 'athletics', defaultOn: false },
+  cycle_readiness: { id: 'cycle_readiness', labelFa: 'شاخص آمادگی عصبی چرخه', category: 'athletics', defaultOn: true },
   cycle_advice: { id: 'cycle_advice', labelFa: 'بایدها و نبایدهای فاز هورمونی', category: 'athletics', defaultOn: true },
   womens_predictions: { id: 'womens_predictions', labelFa: 'پیش‌بینی رویدادها، آمادگی پریود و PMS', category: 'analysis', defaultOn: true },
   womens_supplements: { id: 'womens_supplements', labelFa: 'چک‌لیست مکمل‌های هماهنگ با فاز', category: 'lifestyle', defaultOn: true },
-  womens_care: { id: 'womens_care', labelFa: 'همراه این روزها و اقدامات تسکین', category: 'care', defaultOn: false },
+  womens_care: { id: 'womens_care', labelFa: 'همراه این روزها و اقدامات تسکین', category: 'care', defaultOn: true },
   womens_red_flags: { id: 'womens_red_flags', labelFa: 'علائم هشدار و راهنمای مراجعه به پزشک', category: 'care', defaultOn: true },
-  womens_log_history: { id: 'womens_log_history', labelFa: 'تاریخچه خوداظهاری‌ها و لاگ‌ها', category: 'tracking', defaultOn: false },
-  womens_sharing: { id: 'womens_sharing', labelFa: 'اشتراک‌گذاری با پارتنر و دوستان', category: 'care', defaultOn: false },
-  womens_regularity: { id: 'womens_regularity', labelFa: 'آنالیز پایداری ۶ ماهه چرخه', category: 'analysis', defaultOn: true },
+  womens_log_history: { id: 'womens_log_history', labelFa: 'تاریخچه خوداظهاری‌ها و لاگ‌ها', category: 'tracking', defaultOn: true },
+  womens_sharing: { id: 'womens_sharing', labelFa: 'اشتراک‌گذاری با پارتنر و دوستان', category: 'care', defaultOn: true },
+  womens_regularity: { id: 'womens_regularity', labelFa: 'آنالیز پایداری چرخه', category: 'analysis', defaultOn: true },
   pregnancy_brief: { id: 'pregnancy_brief', labelFa: 'خلاصه تکامل هفتگی جنین', category: 'pregnancy', defaultOn: true },
   pregnancy_temp: { id: 'pregnancy_temp', labelFa: 'ثبات دمای پوست در بارداری', category: 'pregnancy', defaultOn: true },
-  pregnancy_details: { id: 'pregnancy_details', labelFa: 'جزئیات بارداری و برچسب‌های روز', category: 'pregnancy', defaultOn: true },
-  womens_video: { id: 'womens_video', labelFa: 'ویدیوی آموزشی چرخه و ورزش', category: 'lifestyle', defaultOn: true }
+  pregnancy_details: { id: 'pregnancy_details', labelFa: 'جزئیات بارداری و برچسب‌های روز', category: 'pregnancy', defaultOn: true }
 }
 
 export const BLOOD_COLORS = [
@@ -287,7 +292,8 @@ export const BLOOD_COLORS = [
 export const SYMPTOM_GROUPS = [
   {
     id: 'bleeding',
-    title: 'میزان خون‌ریزی',
+    title: 'میزان خونریزی',
+    style: 'icons',
     multi: false,
     periodOnly: true,
     options: [
@@ -300,6 +306,7 @@ export const SYMPTOM_GROUPS = [
   {
     id: 'color',
     title: 'رنگ خون',
+    style: 'swatches',
     multi: false,
     periodOnly: true,
     options: [
@@ -312,90 +319,97 @@ export const SYMPTOM_GROUPS = [
   {
     id: 'physical',
     title: 'وضعیت جسمی',
+    style: 'chips',
     multi: true,
     options: [
-      { id: 'cramps', label: 'درد شکم و لگن' },
+      { id: 'cramps', label: 'درد شکم' },
       { id: 'headache', label: 'سردرد' },
-      { id: 'breast', label: 'حساسیت سینه' },
+      { id: 'breast', label: 'درد سینه' },
       { id: 'back', label: 'کمردرد' },
-      { id: 'bloating', label: 'احساس نفخ' },
+      { id: 'bloating', label: 'نفخ' },
       { id: 'acne', label: 'جوش پوستی' },
-      { id: 'fatigue', label: 'خستگی و کم‌توانی' },
-      { id: 'none', label: 'بدون علامت جسمی' }
+      { id: 'fatigue', label: 'خستگی' },
+      { id: 'none', label: 'بدون علامت' }
     ]
   },
   {
     id: 'mood',
     title: 'حال و خلق',
+    style: 'chips',
     multi: true,
     options: [
-      { id: 'calm', label: 'آرام و آسوده' },
-      { id: 'happy', label: 'سرحال و پرانرژی' },
+      { id: 'calm', label: 'آرام' },
+      { id: 'happy', label: 'سرحال' },
       { id: 'irritable', label: 'زودرنج' },
-      { id: 'anxious', label: 'مضطرب یا دلواپس' },
-      { id: 'low', label: 'بی‌حوصله و غمگین' },
-      { id: 'focused', label: 'متمرکز و دقیق' }
+      { id: 'anxious', label: 'مضطرب' },
+      { id: 'low', label: 'بی‌حوصله' },
+      { id: 'focused', label: 'متمرکز' }
     ]
   },
   {
     id: 'discharge',
-    title: 'ترشحات رحمی',
-    hint: 'ترشحات شفاف و کشدار معمولاً در نزدیکی تخمک‌گذاری رخ می‌دهد.',
+    title: 'ترشحات',
+    style: 'chips',
+    hint: 'شفاف و کِشدار معمولاً نزدیک تخمک‌گذاری دیده می‌شود.',
     multi: false,
     options: [
-      { id: 'none', label: 'ندارم / خشک' },
+      { id: 'none', label: 'ندارم' },
       { id: 'sticky', label: 'چسبنده' },
-      { id: 'creamy', label: 'کرمی و سفید' },
-      { id: 'eggwhite', label: 'شفاف و کِشدار (سفیده تخم‌مرغ)' }
+      { id: 'creamy', label: 'کرمی' },
+      { id: 'eggwhite', label: 'شفاف و کِشدار' }
     ]
   },
   {
     id: 'pain',
     title: 'شدت درد',
+    style: 'scale',
     scale: true,
-    hint: 'درجه ۰ تا ۵؛ تداوم بالای سطح ۴ نیازمند بررسی پزشکی است.',
+    hint: 'اگر چند روز پشت‌سرهم بالای «زیاد» بماند، ارزش پیگیری دارد.',
     options: [
-      { id: '0', label: '۰ (بدون درد)' },
-      { id: '1', label: '۱ (خیلی کم)' },
-      { id: '2', label: '۲ (کم)' },
-      { id: '3', label: '۳ (متوسط)' },
-      { id: '4', label: '۴ (زیاد)' },
-      { id: '5', label: '۵ (خیلی شدید)' }
+      { id: '0', label: 'ندارم' },
+      { id: '1', label: 'خیلی کم' },
+      { id: '2', label: 'کم' },
+      { id: '3', label: 'متوسط' },
+      { id: '4', label: 'زیاد' },
+      { id: '5', label: 'خیلی زیاد' }
     ]
   },
   {
     id: 'energy',
-    title: 'سطح انرژی روزانه',
+    title: 'سطح انرژی',
+    style: 'scale',
     scale: true,
     options: [
       { id: '1', label: 'بسیار کم' },
       { id: '2', label: 'کم' },
       { id: '3', label: 'معمولی' },
       { id: '4', label: 'خوب' },
-      { id: '5', label: 'عالی و پرتوان' }
+      { id: '5', label: 'عالی' }
     ]
   },
   {
     id: 'sleep',
     title: 'کیفیت خواب دیشب',
+    style: 'scale',
     scale: true,
-    hint: 'ارزیابی حسی کیفیت خواب در کنار داده‌های ساعت هوشمند.',
+    hint: 'این را کنار عدد پایشگر می‌گذاریم؛ حس تو و داده گاهی فرق دارند.',
     options: [
       { id: '1', label: 'خیلی بد' },
-      { id: '2', label: 'ناآرام و بریده' },
+      { id: '2', label: 'بد' },
       { id: '3', label: 'معمولی' },
-      { id: '4', label: 'خوب و عمیق' },
-      { id: '5', label: 'عالی و ترمیم‌بخش' }
+      { id: '4', label: 'خوب' },
+      { id: '5', label: 'عالی' }
     ]
   },
   {
     id: 'meds',
     title: 'دارو و مکمل',
+    style: 'chips',
     multi: true,
     options: [
       { id: 'none', label: 'مصرف نکردم' },
-      { id: 'painkiller', label: 'مسکن (NSAID)' },
-      { id: 'iron', label: 'مکمل آهن' },
+      { id: 'painkiller', label: 'مسکن' },
+      { id: 'iron', label: 'آهن' },
       { id: 'magnesium', label: 'منیزیم' },
       { id: 'vitd', label: 'ویتامین D' },
       { id: 'ocp', label: 'قرص هورمونی' }
@@ -807,14 +821,99 @@ export const SHARE_SCOPES = [
 ]
 
 export const MOCK_COMPANIONS = [
-  { id: 'c1', name: 'امیر (همسر)', relation: 'همراه اصلی', scopes: ['phase', 'prediction', 'symptoms'], pending: false },
-  { id: 'c2', name: 'دکتر علوی', relation: 'متخصص زنان', scopes: ['phase', 'prediction', 'symptoms', 'notes'], pending: false }
+  { id: 'partner', name: 'امیر', relation: 'همسر', scopes: ['phase', 'prediction'], pending: false },
+  { id: 'maman', name: 'مامان آذر', relation: 'مادر', avatar: womensAsset('avatar-maman.png'), scopes: ['phase', 'prediction', 'symptoms'], pending: false },
+  { id: 'sara', name: 'سارا', relation: 'دوست', scopes: ['phase'], pending: true }
 ]
 
 export const MOCK_FRIENDS = [
-  { id: 'f1', name: 'سارا', day: 2, phase: 'period', phaseName: 'پریود' },
-  { id: 'f2', name: 'مریم', day: 14, phase: 'ovulation', phaseName: 'تخمک‌گذاری' },
-  { id: 'f3', name: 'الهام', day: 26, phase: 'pms', phaseName: 'PMS' }
+  {
+    id: 'niloofar',
+    name: 'نیلوفر',
+    relation: 'دوست',
+    day: 2,
+    cycleLength: 28,
+    phase: 'period',
+    phaseName: 'پریود',
+    scopes: ['phase', 'prediction', 'symptoms'],
+    symptoms: ['درد شکم', 'خستگی']
+  },
+  {
+    id: 'shima',
+    name: 'شیما',
+    relation: 'خواهر',
+    day: 25,
+    cycleLength: 29,
+    phase: 'pms',
+    phaseName: 'PMS',
+    scopes: ['phase', 'prediction'],
+    symptoms: []
+  },
+  {
+    id: 'maryam',
+    name: 'مریم',
+    relation: 'همکار',
+    day: 13,
+    cycleLength: 28,
+    phase: 'ovulation',
+    phaseName: 'تخمک‌گذاری',
+    scopes: ['phase'],
+    symptoms: []
+  }
+]
+
+export const DEFAULT_CYCLE_LOGS = [
+  {
+    id: 'log_today',
+    date: '۱۵ مرداد',
+    day: 2,
+    answers: {
+      bleeding: ['medium'],
+      color: ['light'],
+      physical: ['cramps', 'fatigue'],
+      mood: ['low'],
+      pain: ['3'],
+      energy: ['2'],
+      meds: ['painkiller', 'iron']
+    },
+    note: 'صبح دل‌درد داشتم، با مسکن بهتر شد.',
+    symptomCount: 9
+  },
+  {
+    id: 'log_3',
+    date: '۱۲ شهریور',
+    day: 24,
+    answers: {
+      physical: ['bloating', 'headache'],
+      mood: ['irritable'],
+      discharge: ['creamy']
+    },
+    note: 'عصر سردرد گرفتم، احتمالاً کم‌آبی.',
+    symptomCount: 4
+  },
+  {
+    id: 'log_2',
+    date: '۹ شهریور',
+    day: 21,
+    answers: {
+      physical: ['fatigue'],
+      mood: ['low', 'anxious']
+    },
+    note: '',
+    symptomCount: 3
+  },
+  {
+    id: 'log_1',
+    date: '۲ شهریور',
+    day: 14,
+    answers: {
+      physical: ['none'],
+      mood: ['happy', 'focused'],
+      discharge: ['eggwhite']
+    },
+    note: 'انرژی خیلی خوب بود، رکورد اسکات زدم.',
+    symptomCount: 4
+  }
 ]
 
 export const PREGNANCY_WEEKS_BRIEF = {
@@ -1081,6 +1180,9 @@ export function loadWomensLocalState() {
 export function saveWomensLocalState(data) {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(data))
+    if (typeof window !== 'undefined' && typeof window.dispatchEvent === 'function') {
+      window.dispatchEvent(new CustomEvent(WOMENS_CYCLE_SYNC_EVENT, { detail: data }))
+    }
     return true
   } catch {
     return false
@@ -1282,11 +1384,189 @@ export function upcomingMilestonesFor(day) {
 }
 
 export const SUPPORT_MESSAGES = [
-  { id: 'cheer', text: 'خداقوت', icon: 'zap' },
-  { id: 'care', text: 'مراقب خودت باش', icon: 'heart' },
-  { id: 'tea', text: 'دمنوش برات دم کنم؟', icon: 'coffee' },
-  { id: 'flower', text: 'یک شاخه گل 🌸', icon: 'flower' }
+  { id: 'care', text: 'حواسم بهت هست، هرچی لازم داشتی بگو.', icon: 'heart' },
+  { id: 'tea', text: 'یه چای برات بیارم؟', icon: 'coffee' },
+  { id: 'light', text: 'امروز رو سبک بگیر، فشار نیار.', icon: 'activity' },
+  { id: 'thanks', text: 'مرسی که هستی — روز خوبی داشته باشی!', icon: 'sun' }
 ]
+
+export const OVULATION_SHIFT_DAY = (() => {
+  for (let i = 2; i < CYCLE_SIGNALS_DATA.length; i++) {
+    if (CYCLE_SIGNALS_DATA[i].tempDelta - CYCLE_SIGNALS_DATA[i - 1].tempDelta >= 0.2) {
+      return CYCLE_SIGNALS_DATA[i].day
+    }
+  }
+  return 15
+})()
+
+/**
+ * Persian date label for a cycle day, anchoring to a real Health Connect
+ * period start ISO when available, or Delband's Mordad/Shahrivar anchor.
+ */
+export function cyclePersianDate(day, periodStartIso = null) {
+  if (periodStartIso) {
+    try {
+      const base = new Date(`${periodStartIso}T12:00:00`)
+      if (!isNaN(base.getTime())) {
+        const target = new Date(base.getTime() + Math.max(0, (day || 1) - 1) * 86400000)
+        return new Intl.DateTimeFormat('fa-IR', { day: 'numeric', month: 'long' }).format(target)
+      }
+    } catch {
+      // fall back to deterministic date
+    }
+  }
+  const startDay = 20
+  const mordadLength = 31
+  const offset = startDay + Math.max(1, day || 1) - 1
+  return offset <= mordadLength
+    ? `${toPersianDigits(offset)} مرداد`
+    : `${toPersianDigits(offset - mordadLength)} شهریور`
+}
+
+const ORDINALS_FA = ['', 'اول', 'دوم', 'سوم', 'چهارم', 'پنجم', 'ششم', 'هفتم', 'هشتم']
+
+function ordinalFa(value) {
+  return value > 0 && value < ORDINALS_FA.length ? ORDINALS_FA[value] : toPersianDigits(value)
+}
+
+function symptomLabelFor(groupId, optionId) {
+  const group = SYMPTOM_GROUPS.find((g) => g.id === groupId)
+  if (!group) return optionId
+  const opt = group.options.find((o) => o.id === optionId)
+  return opt ? opt.label : optionId
+}
+
+/**
+ * Complete Delband summary card state derived from cycle day + self-report logs.
+ * Mirrors `cycleCardFor` in `cycle_dataset.dart` + `CycleTodayView` in `cycle_today.dart`
+ * (with all AI/assistant tips intentionally omitted).
+ */
+export function cycleCardFor(day, { cycleLength = 28, periodLength = 5, phase: phaseOverride = null, logs = null } = {}) {
+  const safeLen = cycleLength > 0 ? cycleLength : 28
+  const safePeriod = periodLength > 0 ? periodLength : 5
+  const resolvedPhaseKey =
+    phaseOverride === 'menstrual'
+      ? 'period'
+      : phaseOverride && CYCLE_PHASES[phaseOverride]
+      ? phaseOverride
+      : calculateCyclePhase(day, safeLen)
+
+  const phaseObj = CYCLE_PHASES[resolvedPhaseKey] || CYCLE_PHASES.period
+  const toNextCycle = Math.max(0, Math.min(safeLen, safeLen - day + 1))
+  const periodLeft = Math.max(0, Math.min(safePeriod, safePeriod - day + 1))
+
+  // Check if user logged real self-report answers for this day
+  const loggedTags = []
+  if (Array.isArray(logs)) {
+    const todayLogs = logs.filter((l) => l.day === day && l.answers)
+    const priority = ['physical', 'mood', 'meds', 'bleeding', 'discharge']
+    const groupIcons = {
+      bleeding: 'droplet',
+      physical: 'bolt',
+      mood: 'frown',
+      discharge: 'droplet',
+      meds: 'heart'
+    }
+    for (const gId of priority) {
+      for (const log of todayLogs) {
+        const vals = log.answers?.[gId]
+        if (!Array.isArray(vals)) continue
+        for (const optId of vals) {
+          if (optId === 'none') continue
+          const label = symptomLabelFor(gId, optId)
+          if (loggedTags.some((t) => t.text === label)) continue
+          let asset = null
+          if (optId === 'cramps' || optId === 'back') asset = womensAsset('period-bone.svg')
+          else if (optId === 'low' || optId === 'irritable') asset = womensAsset('period-slightly-frowning.svg')
+          else if (optId === 'painkiller' || optId === 'iron') asset = womensAsset('period-pills.svg')
+          loggedTags.push({
+            text: label,
+            asset,
+            icon: groupIcons[gId] || 'activity',
+            logged: true
+          })
+        }
+      }
+    }
+  }
+
+  const baseByPhase = {
+    period: {
+      title: `روز ${ordinalFa(day)} پریود`,
+      ringTitle: 'پریود',
+      ringNote: periodLeft <= 1 ? 'روز آخر' : `${toPersianDigits(periodLeft)} روز مانده`,
+      tags: [
+        { text: 'دل درد . ضعف بدنی', asset: womensAsset('period-bone.svg') },
+        { text: 'بی حوصله', asset: womensAsset('period-slightly-frowning.svg') },
+        { text: 'ایبوپروفن', asset: womensAsset('period-pills.svg') }
+      ]
+    },
+    follicular: {
+      title: `روز ${toPersianDigits(day)} چرخه`,
+      ringTitle: 'فولیکولار',
+      ringNote: `${toPersianDigits(toNextCycle)} روز تا چرخه‌ی بعدی`,
+      tags: [
+        { text: 'انرژی رو به بالا', icon: 'bolt' },
+        { text: 'تمرین سنگین', icon: 'dumbbell' },
+        { text: 'تمرکز بهتر', icon: 'activity' }
+      ]
+    },
+    ovulation: {
+      title: 'پنجره‌ی باروری',
+      ringTitle: 'تخمک‌گذاری',
+      ringNote: `${toPersianDigits(toNextCycle)} روز تا چرخه‌ی بعدی`,
+      tags: [
+        { text: 'اوج توان', icon: 'flame' },
+        { text: 'مراقب رباط‌ها', icon: 'shield' },
+        { text: 'ترشح شفاف', icon: 'droplet' }
+      ]
+    },
+    luteal: {
+      title: `${toPersianDigits(toNextCycle)} روز تا چرخه‌ی بعدی`,
+      ringTitle: 'لوتئال',
+      ringNote: `${toPersianDigits(toNextCycle)} روز تا چرخه‌ی بعدی`,
+      tags: [
+        { text: 'ضربان استراحت بالاتر', icon: 'heart' },
+        { text: 'نیاز به ریکاوری', icon: 'moon' },
+        { text: 'اشتهای بیشتر', icon: 'utensils' }
+      ]
+    },
+    pms: {
+      title: toNextCycle <= 1 ? 'پریود نزدیک است' : `${toPersianDigits(toNextCycle)} روز تا پریود`,
+      ringTitle: 'PMS',
+      ringNote: toNextCycle <= 1 ? 'فردا پریود' : `${toPersianDigits(toNextCycle)} روز تا پریود`,
+      tags: [
+        { text: 'نفخ و سنگینی', icon: 'droplet' },
+        { text: 'خلق نوسانی', icon: 'frown' },
+        { text: 'منیزیم', icon: 'flower' }
+      ]
+    }
+  }
+
+  const chosen = baseByPhase[resolvedPhaseKey] || baseByPhase.period
+  return {
+    phase: resolvedPhaseKey,
+    phaseObj,
+    accent: phaseObj.color,
+    title: chosen.title,
+    ringTitle: chosen.ringTitle,
+    ringNote: chosen.ringNote,
+    tags: loggedTags.length > 0 ? loggedTags.slice(0, 3) : chosen.tags
+  }
+}
+
+export function showsPeriodCard(phase) {
+  return phase === 'period'
+}
+
+export function showsFertileWindowCard(phase) {
+  return phase === 'follicular' || phase === 'ovulation'
+}
+
+export function showsOvulationCard(phase) {
+  return phase === 'ovulation' || phase === 'luteal' || phase === 'pms'
+}
+
 
 
 

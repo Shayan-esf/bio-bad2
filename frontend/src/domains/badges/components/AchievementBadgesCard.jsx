@@ -23,6 +23,7 @@ export default function AchievementBadgesCard({
   unitLabel = 'نشان',
   onShare = null,
   className = '',
+  titleClassName = '',
 }) {
   const openSheet = useUI(s => s.openSheet)
   const [scopeIndex, setScopeIndex] = useState(0)
@@ -65,7 +66,7 @@ export default function AchievementBadgesCard({
         <div className="flex min-w-0 items-center gap-2">
           {headerIcon}
           <div className="min-w-0">
-            <h3 className="text-[14px] font-extrabold text-[var(--label,#0A090A)] m-0 truncate tracking-tight">
+            <h3 className={`${titleClassName || 'text-[14px]'} font-extrabold text-[var(--label,#0A090A)] m-0 truncate tracking-tight`}>
               {title}
             </h3>
             {subtitle && <p className="m-0 mt-0.5 text-xs text-[var(--label-2)]">{subtitle}</p>}

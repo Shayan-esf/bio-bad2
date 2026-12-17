@@ -2069,16 +2069,19 @@ h4.sec {
 }
 
 /* ----------------------------------------------------------- tab bar ----- */
-/* Modern Floating Navigation Dock (Inspired by Pill Dock & Detached FAB) */
+/* Floating Glass Capsule Rail & Detached Assistant FAB (Biopod-refined) */
 #tabbar {
+  --tabbar-h: 56px;
+  --tabbar-gap: 8px;
+  --tabbar-pill-inset-y: 4px;
   position: fixed;
   left: 50%;
   right: auto;
-  bottom: calc(12px + var(--sab));
+  bottom: calc(10px + var(--sab));
   z-index: 50;
   transform: translateX(-50%);
-  width: calc(100% - 20px);
-  max-width: 520px;
+  width: min(calc(100% - 28px), 420px);
+  height: var(--tabbar-h);
   display: flex;
   align-items: center;
   justify-content: flex-start;
@@ -2094,6 +2097,12 @@ h4.sec {
   box-sizing: border-box;
 }
 
+@media (min-width: 390px) {
+  #tabbar {
+    width: min(calc(100% - 32px), 420px);
+  }
+}
+
 #tabbar > * {
   pointer-events: auto;
 }
@@ -2102,126 +2111,169 @@ h4.sec {
   display: none !important;
 }
 
-/* Standalone White Capsule Pill Dock behind the 5 tabs */
+/* Frosted Glass Capsule Rail behind the 5 tabs */
 .tabbar-dock-bg {
   position: absolute;
   top: 0;
   bottom: 0;
   z-index: 0;
-  border-radius: 9999px;
-  background: rgba(255, 255, 255, 0.94);
-  border: 1px solid rgba(0, 0, 0, 0.08);
-  box-shadow: 0 12px 32px -4px rgba(10, 9, 10, 0.10), 0 2px 8px -1px rgba(10, 9, 10, 0.04);
-  -webkit-backdrop-filter: saturate(180%) blur(24px);
-  backdrop-filter: saturate(180%) blur(24px);
+  border-radius: 999px;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.62) 0%,
+    rgba(241, 244, 249, 0.54) 100%
+  );
+  border: 1px solid rgba(255, 255, 255, 0.72);
+  box-shadow:
+    0 10px 28px rgba(15, 23, 42, 0.14),
+    0 2px 6px rgba(15, 23, 42, 0.06),
+    inset 0 1px 0 rgba(255, 255, 255, 0.92),
+    inset 0 -1px 0 rgba(15, 23, 42, 0.05);
+  -webkit-backdrop-filter: blur(22px) saturate(185%);
+  backdrop-filter: blur(22px) saturate(185%);
   pointer-events: none;
 }
 
 :root[data-theme="dark"] .tabbar-dock-bg {
-  background: rgba(22, 23, 29, 0.94);
-  border-color: rgba(255, 255, 255, 0.08);
-  box-shadow: 0 14px 40px -6px rgba(0, 0, 0, 0.65), 0 4px 16px -2px rgba(0, 0, 0, 0.45);
+  background: linear-gradient(
+    180deg,
+    rgba(36, 38, 48, 0.66) 0%,
+    rgba(18, 20, 28, 0.74) 100%
+  );
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow:
+    0 12px 30px rgba(0, 0, 0, 0.52),
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.35);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  backdrop-filter: blur(24px) saturate(180%);
 }
 
-/* In RTL: Standalone black circle on the RIGHT, white pill dock to the LEFT of it */
+/* In RTL: Standalone black circle on the RIGHT, frosted glass rail to the LEFT of it */
 [dir="rtl"] #tabbar .tabbar-dock-bg,
 html[dir="rtl"] #tabbar .tabbar-dock-bg {
-  right: 64px;
+  right: calc(var(--tabbar-h) + var(--tabbar-gap));
   left: 0;
 }
 
 [dir="rtl"] #tabbar button.start,
 html[dir="rtl"] #tabbar button.start {
   order: -1;
-  margin-inline-end: 12px;
+  margin-inline-end: var(--tabbar-gap);
   margin-inline-start: 0;
 }
 
-/* In LTR: Standalone black circle on the RIGHT, white pill dock to the LEFT of it */
+/* In LTR: Standalone black circle on the RIGHT, frosted glass rail to the LEFT of it */
 [dir="ltr"] #tabbar .tabbar-dock-bg,
 html:not([dir="rtl"]) #tabbar .tabbar-dock-bg {
   left: 0;
-  right: 64px;
+  right: calc(var(--tabbar-h) + var(--tabbar-gap));
 }
 
 [dir="ltr"] #tabbar button.start,
 html:not([dir="rtl"]) #tabbar button.start {
   order: 10;
-  margin-inline-start: 12px;
+  margin-inline-start: var(--tabbar-gap);
   margin-inline-end: 0;
 }
 
-/* Regular tabs: outline icon and clean label */
+/* Regular tabs: compact 20px icon and 10.5-11px label for airy 5-tab spacing */
 #tabbar button:not(.start) {
   position: relative;
   z-index: 2;
   flex: 1 1 0;
   min-width: 0;
-  height: 52px;
+  height: var(--tabbar-h);
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 2px;
-  color: #9ca3af;
+  gap: 3px;
+  color: #7A7A7D;
   font-size: 10.5px;
+  line-height: 1.05;
   font-weight: 500;
   letter-spacing: 0;
   padding: 4px 2px;
-  border-radius: 9999px;
-  transition: all var(--fast) var(--ease);
+  border-radius: 24px;
+  transition: color var(--fast) var(--ease), transform var(--fast) var(--ease);
   background: transparent;
   border: none;
   cursor: pointer;
   white-space: nowrap;
+  -webkit-tap-highlight-color: transparent;
+}
+
+@media (min-width: 390px) {
+  #tabbar button:not(.start) {
+    font-size: 11px;
+  }
 }
 
 #tabbar button:not(.start):active {
-  transform: scale(.94);
+  transform: scale(.95);
 }
 
 #tabbar button:not(.start) .icn {
   font-size: 20px;
-  --icon-stroke: 1.6;
-  color: #9ca3af;
-  transition: color var(--fast), transform var(--fast);
+  width: 20px;
+  height: 20px;
+  --icon-stroke: 1.75;
+  color: #7A7A7D;
+  transition: color var(--fast) var(--ease), transform var(--fast) var(--ease);
 }
 
 #tabbar button:not(.start) span:last-child {
-  color: #9ca3af;
-  transition: color var(--fast), font-weight var(--fast);
+  color: #7A7A7D;
+  line-height: 1.05;
+  transition: color var(--fast) var(--ease), font-weight var(--fast) var(--ease);
 }
 
 :root[data-theme="dark"] #tabbar button:not(.start) {
-  color: #6b7280;
+  color: #8E8E93;
 }
 
 :root[data-theme="dark"] #tabbar button:not(.start) .icn {
-  color: #6b7280;
+  color: #8E8E93;
 }
 
 :root[data-theme="dark"] #tabbar button:not(.start) span:last-child {
-  color: #6b7280;
+  color: #8E8E93;
 }
 
-/* Active Tab: elevated pure-white inner pill with distinctly DARK icon and label */
+/* Active Tab: elevated crystal-glass inner pill visible on both light & dark views */
 #tabbar button:not(.start).on {
-  color: #0a090a;
+  color: #000000;
 }
 
 #tabbar button:not(.start).on::before {
   content: '';
   position: absolute;
-  inset: 4px 4px;
-  background: #ffffff;
-  border-radius: 9999px;
-  box-shadow: 0 3px 12px -1px rgba(10, 9, 10, .12), 0 1px 3px rgba(10, 9, 10, .05);
+  inset: var(--tabbar-pill-inset-y) 3px;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.96) 0%,
+    rgba(244, 247, 252, 0.88) 100%
+  );
+  border: 1px solid rgba(15, 23, 42, 0.09);
+  border-radius: 999px;
+  box-shadow:
+    0 3px 10px rgba(15, 23, 42, 0.11),
+    0 1px 2px rgba(15, 23, 42, 0.06),
+    inset 0 1px 0 rgba(255, 255, 255, 1);
   z-index: -1;
 }
 
 :root[data-theme="dark"] #tabbar button:not(.start).on::before {
-  background: var(--surface-2, #272834);
-  box-shadow: 0 4px 14px -1px rgba(0, 0, 0, .5);
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.22) 0%,
+    rgba(255, 255, 255, 0.12) 100%
+  );
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  box-shadow:
+    0 4px 12px rgba(0, 0, 0, 0.34),
+    inset 0 1px 0 rgba(255, 255, 255, 0.32);
 }
 
 #tabbar button:not(.start).on .tab-ic {
@@ -2230,18 +2282,19 @@ html:not([dir="rtl"]) #tabbar button.start {
   width: auto;
   height: auto;
   border-radius: 0;
-  color: #0a090a !important;
+  color: #000000 !important;
 }
 
 #tabbar button:not(.start).on .icn {
-  color: #0a090a !important;
-  --icon-stroke: 2.3;
+  color: #000000 !important;
+  --icon-stroke: 2.15;
 }
 
 #tabbar button:not(.start).on span:last-child {
-  color: #0a090a !important;
-  font-weight: 800;
-  font-size: 10.5px;
+  color: #000000 !important;
+  font-weight: 700;
+  font-size: inherit;
+  line-height: 1.05;
 }
 
 :root[data-theme="dark"] #tabbar button:not(.start).on .tab-ic {
@@ -2259,6 +2312,8 @@ html:not([dir="rtl"]) #tabbar button.start {
 #tabbar .tab-ic {
   position: relative;
   display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .tab-dot {
@@ -2279,11 +2334,11 @@ html:not([dir="rtl"]) #tabbar button.start {
   box-shadow: 0 0 0 2px var(--bg);
 }
 
-/* Standalone Detached Action Button (FAB Circle matching user mock) */
+/* Standalone Detached Assistant Circle (66px pure black, matching rail height) */
 #tabbar button.start {
-  flex: 0 0 52px;
-  width: 52px;
-  height: 52px;
+  flex: 0 0 var(--tabbar-h);
+  width: var(--tabbar-h);
+  height: var(--tabbar-h);
   padding: 0;
   margin: 0;
   border-radius: 50%;
@@ -2298,20 +2353,26 @@ html:not([dir="rtl"]) #tabbar button.start {
   box-sizing: border-box;
   pointer-events: auto !important;
   touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
 }
 
 #tabbar button.start .cir {
-  width: 52px;
-  height: 52px;
+  width: var(--tabbar-h);
+  height: var(--tabbar-h);
   border-radius: 50%;
-  background: #0a090a;
+  background: linear-gradient(180deg, rgba(24, 26, 34, 0.92) 0%, rgba(10, 11, 16, 0.96) 100%);
   color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.18);
   display: flex;
   align-items: center;
   justify-content: center;
   position: relative;
-  box-shadow: 0 8px 24px -2px rgba(10, 9, 10, .45), 0 2px 6px rgba(10, 9, 10, .25);
-  transition: transform var(--fast) var(--ease), box-shadow var(--fast);
+  box-shadow:
+    0 8px 20px rgba(0, 0, 0, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  -webkit-backdrop-filter: blur(16px) saturate(160%);
+  backdrop-filter: blur(16px) saturate(160%);
+  transition: transform var(--fast) var(--ease), box-shadow var(--fast) var(--ease);
   pointer-events: auto !important;
   cursor: pointer;
 }
@@ -2321,31 +2382,33 @@ html:not([dir="rtl"]) #tabbar button.start {
 }
 
 :root[data-theme="dark"] #tabbar button.start .cir {
-  background: #121214;
+  background: #000000;
   color: #ffffff;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  box-shadow: 0 8px 24px -2px rgba(0, 0, 0, .5);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.52);
 }
 
 #tabbar button.start.on .cir {
   background: linear-gradient(135deg, #1d4ed8 0%, #0ea5e9 100%) !important;
   color: #ffffff !important;
-  box-shadow: 0 8px 24px -2px rgba(29, 78, 216, .6), 0 0 18px rgba(14, 165, 233, .5) !important;
+  box-shadow: 0 6px 18px rgba(29, 78, 216, 0.45) !important;
 }
 
 :root[data-theme="dark"] #tabbar button.start.on .cir {
   background: linear-gradient(135deg, #2563eb 0%, #38bdf8 100%) !important;
   color: #ffffff !important;
-  box-shadow: 0 8px 28px -2px rgba(37, 99, 235, .7), 0 0 20px rgba(56, 189, 248, .6) !important;
+  box-shadow: 0 6px 20px rgba(37, 99, 235, 0.55) !important;
 }
 
 #tabbar button.start:active .cir {
-  transform: scale(.92);
+  transform: scale(.93);
 }
 
 #tabbar button.start .cir .icn {
   font-size: 22px;
-  --icon-stroke: 2.2;
+  width: 22px;
+  height: 22px;
+  --icon-stroke: 2.1;
   color: inherit;
   opacity: 1;
 }
@@ -2479,12 +2542,12 @@ html:not([dir="rtl"]) #tabbar button.start {
    never had it, and "reduce transparency" accessibility settings drop it. Those surfaces go
    fully opaque instead. Keep this in sync with the rules above. */
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))) {
-  #tabbar {
-    background: var(--bg-el)
+  .tabbar-dock-bg {
+    background: #f8f8f9;
   }
 
-  :root[data-theme="light"] #tabbar {
-    background: #f9f9fb
+  :root[data-theme="dark"] .tabbar-dock-bg {
+    background: var(--bg-el);
   }
 
   #timer {
@@ -10177,10 +10240,9 @@ button.wl-summary {
   #tabbar {
     left: 50%;
     right: auto;
-    bottom: 18px;
+    bottom: 14px;
     transform: translateX(-50%);
-    width: calc(100% - 32px);
-    max-width: 480px;
+    width: min(calc(100% - 32px), 440px);
   }
 
   .sheet {

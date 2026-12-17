@@ -1,3 +1,5 @@
+import CareFacts from '../CareFacts.jsx'
+import CareReading, { CareSymbol } from '../CareReading.jsx'
 import { useMemo } from 'react'
 import { Link } from 'react-router-dom'
 import { CardHeader } from '@shared/ui'
@@ -12,7 +14,7 @@ import {
 import { resolveCaffeineSettings } from '../../../nutrition/lib/caffeine/settings.js'
 import CaffeineCupSvg from './CaffeineCupSvg.jsx'
 
-export default function CaffeineTodayCard({ S, today = todayISO() }) {
+export default function CaffeineTodayCard({ care, S, today = todayISO() }) {
   const isFa = baseLang(getLang()) === 'fa'
 
   const recoveryGoals = S?.goals?.recovery || {}
@@ -24,6 +26,8 @@ export default function CaffeineTodayCard({ S, today = todayISO() }) {
     () => calcCaffeineDaySummary(S?.caffeine, today, new Date(), settings),
     [S?.caffeine, today, settings]
   )
+
+  const estimate = mg => <bdi dir="ltr">~{isFa ? toPersianDigits(mg) : mg} mg</bdi>
 
   const cutoffStr = formatTime24(summary.cutoffTime, isFa)
   const isWindowOpen = new Date().getTime() < summary.cutoffTime.getTime()
@@ -67,88 +71,107 @@ export default function CaffeineTodayCard({ S, today = todayISO() }) {
         openButtonProps={{ as: Link, to: '/caffeine' }}
       />
 
-      {/* 2. Row 1: Tinted Hero Summary Block */}
-      <div className="my-3 rounded-2xl bg-[#A77450]/[0.09] p-3">
-        <div className="flex items-center justify-between gap-3">
-          <div className="min-w-0 flex-1">
-            <p className="m-0 text-xs font-semibold text-[var(--label-2)]">
-              {isFa ? 'کافئین ثبت‌شده امروز' : 'Caffeine logged today'}
-            </p>
-            <div className="mt-1 flex flex-wrap items-baseline gap-x-2 tabular-nums">
-              <strong className="text-2xl leading-none font-black text-[var(--label)]">
-                {toPersianDigits(summary.totalMg)}
-              </strong>
-              <span className="text-xs text-[var(--label-2)]">
-                {isFa ? `از ${toPersianDigits(summary.goal)} میلی‌گرم` : `of ${summary.goal} mg`}
-              </span>
+      {care ? (
+        <CareReading kind={summary.isOverGoal ? 'over' : 'coffee'} isFa={isFa} progress={pct}
+          value={isFa ? toPersianDigits(summary.totalMg) : summary.totalMg}
+          unit={isFa ? 'میلی‌گرم' : 'mg'}
+          caption={summary.isOverGoal ? statusText : (isFa ? `سقف روزانه ${toPersianDigits(summary.goal)} میلی‌گرم` : `Daily cap: ${summary.goal} mg`)}>
+          <CaffeineCupSvg size={72} />
+        </CareReading>
+      ) : (
+        <div className="my-3 rounded-2xl bg-[#A77450]/[0.09] p-3">
+          <div className="flex items-center justify-between gap-3">
+            <div className="min-w-0 flex-1">
+              <p className="m-0 text-xs font-semibold text-[var(--label-2)]">
+                {isFa ? 'کافئین ثبت‌شده امروز' : 'Caffeine logged today'}
+              </p>
+              <div className="mt-1 flex flex-wrap items-baseline gap-x-2 tabular-nums">
+                <strong className="text-2xl leading-none font-black text-[var(--label)]">
+                  {toPersianDigits(summary.totalMg)}
+                </strong>
+                <span className="text-xs text-[var(--label-2)]">
+                  {isFa ? `از ${toPersianDigits(summary.goal)} میلی‌گرم` : `of ${summary.goal} mg`}
+                </span>
+              </div>
+            </div>
+
+            <div className="shrink-0">
+              <CaffeineCupSvg size={62} />
             </div>
           </div>
 
-          <div className="shrink-0">
-            <CaffeineCupSvg size={62} />
+          <div
+            role="progressbar"
+            aria-label={isFa ? 'پیشرفت سقف کافئین روزانه' : 'Daily caffeine cap progress'}
+            aria-valuenow={pct}
+            aria-valuemin={0}
+            aria-valuemax={100}
+            className="my-2.5 h-2 overflow-hidden rounded-full bg-black/10 dark:bg-white/10"
+          >
+            <div
+              className="h-full rounded-full motion-safe:transition-[width]"
+              style={{
+                width: `${pct}%`,
+                background: summary.isOverGoal ? '#d97706' : '#A77450',
+              }}
+            />
+          </div>
+
+          <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-xs font-semibold text-[var(--label-2)]">
+            <p className="m-0">{statusText}</p>
+            <span className="tabular-nums text-[#8f5f3e] dark:text-[#d7a47e]">
+              {isFa ? `${toPersianDigits(summary.goalPct)}٪ سقف` : `${summary.goalPct}% of cap`}
+            </span>
           </div>
         </div>
-
-        <div
-          role="progressbar"
-          aria-label={isFa ? 'پیشرفت سقف کافئین روزانه' : 'Daily caffeine cap progress'}
-          aria-valuenow={pct}
-          aria-valuemin={0}
-          aria-valuemax={100}
-          className="my-2.5 h-2 overflow-hidden rounded-full bg-black/10 dark:bg-white/10"
-        >
-          <div
-            className="h-full rounded-full motion-safe:transition-[width]"
-            style={{
-              width: `${pct}%`,
-              background: summary.isOverGoal ? '#d97706' : '#A77450',
-            }}
-          />
-        </div>
-
-        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-xs font-semibold text-[var(--label-2)]">
-          <p className="m-0">{statusText}</p>
-          <span className="tabular-nums text-[#8f5f3e] dark:text-[#d7a47e]">
-            {isFa ? `${toPersianDigits(summary.goalPct)}٪ سقف` : `${summary.goalPct}% of cap`}
-          </span>
-        </div>
-      </div>
+      )}
 
       {/* 3. Row 2: Glanceable 3-Column Tiles */}
-      <ul className="m-0 grid list-none grid-cols-3 gap-2 p-0">
-        <li className="min-w-0 rounded-xl bg-black/[0.035] p-2.5 dark:bg-white/[0.06]">
-          <p className="m-0 text-[11px] font-bold text-[var(--label-2)]">
-            {isFa ? 'در خون:' : 'Active:'}
-          </p>
-          <p className="m-0 mt-1 truncate text-xs font-black tabular-nums text-[#8f5f3e] dark:text-[#d7a47e]">
-            ~{toPersianDigits(summary.currentMg)} mg
-          </p>
-        </li>
+      {care ? (
+        <CareFacts items={[
+          { id: 'active', label: isFa ? 'در خون (mg)' : 'Active (mg)', icon: <CareSymbol name="bean" />,
+            value: <bdi dir="ltr">≈{isFa ? toPersianDigits(summary.currentMg) : summary.currentMg}</bdi> },
+          { id: 'cutoff', label: isFa ? 'پایان پنجره' : 'Cutoff', icon: <CareSymbol name="clock" />,
+            value: <bdi dir="ltr">{cutoffStr}</bdi> },
+          { id: 'sleep', label: isFa ? 'موقع خواب (mg)' : 'Bedtime (mg)', icon: <CareSymbol name="moon" />,
+            value: <bdi dir="ltr">≈{isFa ? toPersianDigits(summary.remainingAtBed) : summary.remainingAtBed}</bdi> },
+        ]} />
+      ) : (
+        <ul className="m-0 grid list-none grid-cols-3 gap-2 p-0">
+          <li className="min-w-0 rounded-xl bg-black/[0.035] p-2.5 dark:bg-white/[0.06]">
+            <p className="m-0 text-[11px] font-bold text-[var(--label-2)]">
+              {isFa ? 'در خون' : 'Active'}
+            </p>
+            <p className="m-0 mt-1 truncate text-xs font-black tabular-nums text-[#8f5f3e] dark:text-[#d7a47e]">
+              {estimate(summary.currentMg)}
+            </p>
+          </li>
 
-        <li className="min-w-0 rounded-xl bg-black/[0.035] p-2.5 dark:bg-white/[0.06]">
-          <p className="m-0 text-[11px] font-bold text-[var(--label-2)]">
-            {isFa ? 'پایان پنجره' : 'Cutoff'}
-          </p>
-          <p className="m-0 mt-1 truncate text-xs font-black tabular-nums text-[var(--label)]">
-            {cutoffStr}
-          </p>
-        </li>
+          <li className="min-w-0 rounded-xl bg-black/[0.035] p-2.5 dark:bg-white/[0.06]">
+            <p className="m-0 text-[11px] font-bold text-[var(--label-2)]">
+              {isFa ? 'پایان پنجره' : 'Cutoff'}
+            </p>
+            <p className="m-0 mt-1 truncate text-xs font-black tabular-nums text-[var(--label)]">
+              {cutoffStr}
+            </p>
+          </li>
 
-        <li className="min-w-0 rounded-xl bg-black/[0.035] p-2.5 dark:bg-white/[0.06]">
-          <p className="m-0 text-[11px] font-bold text-[var(--label-2)]">
-            {isFa ? 'مانده در خواب' : 'At bedtime'}
-          </p>
-          <p
-            className={`m-0 mt-1 truncate text-xs font-black tabular-nums ${
-              isBedSafe
-                ? 'text-emerald-600 dark:text-emerald-400'
-                : 'text-amber-600 dark:text-amber-400'
-            }`}
-          >
-            ~{toPersianDigits(summary.remainingAtBed)} mg
-          </p>
-        </li>
-      </ul>
+          <li className="min-w-0 rounded-xl bg-black/[0.035] p-2.5 dark:bg-white/[0.06]">
+            <p className="m-0 text-[11px] font-bold text-[var(--label-2)]">
+              {isFa ? 'مانده در خواب' : 'At bedtime'}
+            </p>
+            <p
+              className={`m-0 mt-1 truncate text-xs font-black tabular-nums ${
+                isBedSafe
+                  ? 'text-emerald-600 dark:text-emerald-400'
+                  : 'text-amber-600 dark:text-amber-400'
+              }`}
+            >
+              {estimate(summary.remainingAtBed)}
+            </p>
+          </li>
+        </ul>
+      )}
     </section>
   )
 }

@@ -165,16 +165,9 @@ export default function SleepWeeklyStagesChart({
             <Icon name="chart" style={{ fontSize: 16 }} />
           </div>
           <div>
-            <h3 className="m-0 text-[14px] font-black text-[var(--label)] leading-tight">
+            <h3 className="m-0 text-[18px] font-black text-[var(--label)] leading-tight">
               {isFa ? 'روند فازهای خواب' : 'Sleep Stage Trends'}
             </h3>
-            <span className="text-[11px] text-[var(--label-2)] font-medium">
-              {!hasData
-                ? (isFa ? 'داده‌ای ثبت نشده است' : 'No data recorded')
-                : (isFa
-                    ? `میانگین دوره: ${toPersianDigits(Math.floor(avgMins / 60))}:${toPersianDigits(String(avgMins % 60).padStart(2, '0'))} ساعت`
-                    : `Avg: ${Math.floor(avgMins / 60)}h ${avgMins % 60}m`)}
-            </span>
           </div>
         </div>
 

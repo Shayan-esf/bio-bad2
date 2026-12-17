@@ -59,7 +59,8 @@ export default function StepsBadgesCard({
 
   return (
     <AchievementBadgesCard
-      title={isFa ? 'نشان‌های فعالیت و افتخارات' : 'Mobility Badges & Milestones'}
+      title={isFa ? 'نشان‌های فعالیت' : 'Mobility Badges'}
+      titleClassName="text-[18px]"
       scopes={scopes}
       accent="#10B981"
       unitLabel={isFa ? 'نشان' : 'Badge'}

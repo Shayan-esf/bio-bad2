@@ -110,13 +110,14 @@ export default function TemptationsView() {
   }
 
   return (
-    <div className="narrow pb-24" dir="rtl">
+    <div className="narrow pb-24 relative isolate min-h-screen" dir="rtl">
       <PageHeader
         title="مدیریت وسوسه"
         subtitle="کنترل وسوسه‌های غذایی"
         icon="shieldCheck"
         iconColor="emerald"
         iconSize="lg"
+        heroImage="hero-temptations.webp"
         onBack={() => nav(-1)}
         onInfo={() => setShowInfoDialog(true)}
         infoTitle="راهنمای مدیریت وسوسه‌های غذایی"

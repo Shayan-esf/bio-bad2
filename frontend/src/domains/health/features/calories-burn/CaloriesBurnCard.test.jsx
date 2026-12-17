@@ -38,6 +38,7 @@ describe('CaloriesBurnCard', () => {
     expect(text).toContain('۱۸۰۰') // BMR
     expect(text).toContain('۲,۵۰۰') // TDEE (700 + 1800)
     expect(text).toContain('۷۰٪') // 70% of goal
+    expect(host.querySelector('.energy-state-pill')).toBeNull()
   })
 
   it('triggers onClick handler on details button and container click', () => {
@@ -66,6 +67,7 @@ describe('CaloriesBurnCard', () => {
     })
     const text = host.textContent
     expect(text).toContain('--')
-    expect(text).toContain('هنوز کالری ثبت نشده است')
+    expect(text).toContain('بدون داده')
+    expect(host.querySelector('header p')).toBeNull()
   })
 })

@@ -155,6 +155,27 @@ export function HydrationHeroCard({
         </div>
       </div>
 
+      {/* Smart METs Workout Hydration Adjustment Banner */}
+      {hyd.workoutBonus?.bonusMl > 0 && (
+        <div className="mt-2.5 flex items-center justify-between gap-2 rounded-xl border border-orange-500/20 bg-gradient-to-l from-orange-500/[0.08] via-sky-500/[0.05] to-transparent px-3 py-2 text-[11px]">
+          <span className="flex items-center gap-1.5 font-bold text-(--label) min-w-0 truncate">
+            <Icon name="flame" size={13} className="shrink-0 text-orange-500" />
+            <span className="truncate">
+              {isFa
+                ? `آب جبرانی تمرین امروز (+${toPersianDigits(hyd.workoutBonus.bonusMl)} ml)`
+                : `Workout sweat bonus (+${hyd.workoutBonus.bonusMl} ml)`}
+            </span>
+          </span>
+          {hyd.workoutBonus.hasDetailedWorkout && hyd.workoutBonus.netActiveKcal > 0 && (
+            <span className="shrink-0 font-mono text-[10.5px] font-extrabold text-orange-700 dark:text-orange-300 tabular-nums" dir="ltr">
+              {isFa
+                ? `${toPersianDigits(hyd.workoutBonus.netActiveKcal)} kcal · ${toPersianDigits(hyd.workoutBonus.effectiveAvgMet)} MET`
+                : `${hyd.workoutBonus.netActiveKcal} kcal · ${hyd.workoutBonus.effectiveAvgMet} MET`}
+            </span>
+          )}
+        </div>
+      )}
+
       {/* Pacing & Context Strip */}
       {isToday && pacing && !hyd.isMet && pacing.expectedMl > 0 && (
         <div className={`mt-3 flex items-center justify-between gap-2 rounded-xl px-3 py-2 text-[11px] font-bold ${meta.bannerCls}`}>

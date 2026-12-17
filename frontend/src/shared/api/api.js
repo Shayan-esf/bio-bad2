@@ -4,6 +4,7 @@ import { MOBILE, SERVER_URL } from '@app/lib/mobile.js'
 import { appBase } from './app-base.js'
 import { nativeFetch } from './capacitor-fetch.js'
 import { setPublicMediaBase } from './public-media-url.js'
+import { attestFromChallenge, buildSignedHeaders, clearClientToken } from './client-attest.js'
 
 export const IS_APPLE = /iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent)
 export const IS_ANDROID = /Android/.test(navigator.userAgent)
@@ -71,12 +72,31 @@ export async function api(path, opts) {
   // there and the change was marked as synced while the server never saw it. status 0, not
   // undefined: this is not "offline", and the store must not show it as such.
   if (MOBILE && !remoteBase) throw failure(t('This phone is not connected to a server.'), 'not-paired', 0)
-  const headers = Object.assign({ 'Content-Type': 'application/json' }, init.headers, remoteHeaders())
+  const method = (init.method || 'GET').toUpperCase()
+  const clientHeaders = Object.assign(
+    {},
+    MOBILE ? { 'X-App-Client': 'opengym-mobile' } : {},
+    buildSignedHeaders(method, path),
+  )
+  const headers = Object.assign({ 'Content-Type': 'application/json' }, clientHeaders, init.headers, remoteHeaders())
   // A paired phone has an absolute base of its own; everyone else is relative to where the app
   // is served, so a subpath deployment reaches its own API instead of the proxy's root.
-  const url = remoteBase ? remoteBase + path : appBase().replace(/\/$/, '') + path
-  const ms = timeout != null ? timeout : (init.method || 'GET').toUpperCase() === 'GET' ? TIMEOUT_GET_MS : TIMEOUT_MS
-  return request(url, Object.assign({}, init, { headers }), ms)
+  const baseUrl = remoteBase ? remoteBase : appBase().replace(/\/$/, '')
+  const url = baseUrl + path
+  const ms = timeout != null ? timeout : method === 'GET' ? TIMEOUT_GET_MS : TIMEOUT_MS
+  try {
+    return await request(url, Object.assign({}, init, { headers }), ms)
+  } catch (err) {
+    if (err?.status === 428 && err?.data?.code === 'crawl_challenge_required' && err?.data?.challenge && !init._attestRetried) {
+      clearClientToken()
+      const freshToken = await attestFromChallenge(err.data.challenge, baseUrl + '/api/client/attest', remoteHeaders())
+      if (freshToken) {
+        const retryHeaders = Object.assign({}, headers, buildSignedHeaders(method, path))
+        return request(url, Object.assign({}, init, { headers: retryHeaders, _attestRetried: true }), ms)
+      }
+    }
+    throw err
+  }
 }
 
 // One exchange, bounded by `ms`. No status on the timeout, like a fetch that failed outright: to

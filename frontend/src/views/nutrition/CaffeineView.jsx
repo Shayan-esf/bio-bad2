@@ -184,13 +184,14 @@ export default function CaffeineView() {
   const isWindowOpen = new Date().getTime() < daySummary.cutoffTime.getTime()
 
   return (
-    <div className="narrow px-2 pb-28 select-none" style={{ direction: isFa ? 'rtl' : 'ltr' }}>
+    <div className="narrow px-2 pb-28 select-none relative isolate min-h-screen" style={{ direction: isFa ? 'rtl' : 'ltr' }}>
       <PageHeader
         title={isFa ? 'پنجرهٔ کافئین' : 'Caffeine Window'}
         subtitle={isFa ? 'زمان‌بندی کافئین و خواب' : 'Caffeine & sleep cutoff'}
         icon="coffee"
         iconColor="coffee"
         iconSize="lg"
+        heroImage="hero-caffeine.webp"
         backTo="/home"
         onShare={() => setShowShareDialog(true)}
         shareTitle={isFa ? 'اشتراک‌گذاری خلاصه کافئین' : 'Share caffeine summary'}

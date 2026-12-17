@@ -80,6 +80,7 @@ describe('BodyCompositionCard', () => {
     })
     const text = host.textContent
     expect(text).toContain('--')
-    expect(text).toContain('هنوز داده‌ای ثبت نشده است')
+    expect(text).toContain('بدون داده')
+    expect(host.querySelector('header p')).toBeNull()
   })
 })

@@ -1,6 +1,7 @@
 
 // Features
 export { HealthSyncCard } from './features/sync-status/index.js'
+export { HealthTimelineCard } from './features/timeline/index.js'
 export { StepsActivityCard } from './features/steps-activity/index.js'
 export { HeartRateCard } from './features/heart-rate/index.js'
 export { HrvRecoveryCard } from './features/hrv-recovery/index.js'
@@ -160,7 +161,11 @@ export { BloodOxygenCard } from './features/blood-oxygen/index.js'
 export { BloodPressureCard } from './features/blood-pressure/index.js'
 export { BodyCompositionCard } from './features/body-composition/index.js'
 export { SkinTemperatureCard } from './features/skin-temperature/index.js'
-export { MenstrualCycleCard } from './features/menstrual-cycle/index.js'
+export {
+  MenstrualCycleCard,
+  PeriodCardBackground,
+  PeriodCycleWidget
+} from './features/menstrual-cycle/index.js'
 
 // Components
 export { default as HealthSyncBanner } from './components/HealthSyncBanner.jsx'
@@ -193,6 +198,18 @@ export { default as ReadinessComingSoonModal } from './components/ReadinessComin
 export { default as StepsDetailsView } from './components/StepsDetailsView.jsx'
 export { default as HealthEducationalCard } from './components/HealthEducationalCard.jsx'
 export { default as HealthDevModeBar } from './components/HealthDevModeBar.jsx'
+export {
+  HealthCardShell,
+  HealthCardHeader,
+  HealthStatusPill,
+  HealthMetricRow,
+  HealthSparkleIcon,
+  HealthInsightTip,
+  HealthInlineStats,
+  HealthGhostChart,
+  HealthPeriodSwitch,
+  HealthAssistantSummaryCard,
+} from './components/HealthCardPrimitives.jsx'
 
 // Telemetry & Detail Contracts
 export {
@@ -220,7 +237,9 @@ export {
   fetchHealthSyncHistory,
   fetchMetricDetail,
   fetchFatBurnSummary,
-  syncHealthTelemetry
+  syncHealthTelemetry,
+  fetchHealthTimeline,
+  fetchHealthBrief
 } from './platform/health-api.js'
 export {
   readHealthVitals,

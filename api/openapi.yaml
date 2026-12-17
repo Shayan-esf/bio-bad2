@@ -12139,6 +12139,66 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/HealthFailure' }
 
+  /api/health-metrics/brief:
+    get:
+      tags: [health]
+      operationId: healthMetricsBrief
+      summary: 'Deterministic rule-based health status brief and readiness chips'
+      description: >-
+        Evaluates stored telemetry and app state using deterministic physiological rules (no AI)
+        and returns a structured readiness state, badge, localized copy, and metric chips.
+      parameters:
+        - in: query
+          name: date
+          schema: { type: string }
+          description: 'Optional YYYY-MM-DD local date key (defaults to today).'
+        - in: query
+          name: period
+          schema: { type: string, enum: [daily, weekly], default: daily }
+          description: 'Evaluation window (daily or 7-day weekly).'
+      responses:
+        '200':
+          description: '`{ ok, date, period, stateKey, tone, badgeFa, badgeEn, headlineFa, headlineEn, descriptionFa, descriptionEn, updatedAt, chips }`.'
+        '401':
+          description: 'No session.'
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/HealthFailure' }
+        '500':
+          description: 'The read threw.'
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/HealthFailure' }
+  /api/health-metrics/timeline:
+    get:
+      tags: [health]
+      operationId: healthMetricsTimeline
+      summary: 'Chronological health and activity events for a given date'
+      description: >-
+        Returns newest-first health, workout, sleep, vitals, and nutrition events recorded for the
+        requested local date from the athlete health store and app state.
+      parameters:
+        - in: query
+          name: date
+          schema: { type: string }
+          description: 'Optional YYYY-MM-DD local date key (defaults to today).'
+        - in: query
+          name: limit
+          schema: { type: integer, default: 30 }
+          description: 'Maximum number of events to return (clamped 1..60).'
+      responses:
+        '200':
+          description: '`{ ok, date, count, total, events }`.'
+        '401':
+          description: 'No session.'
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/HealthFailure' }
+        '500':
+          description: 'The read threw.'
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/HealthFailure' }
   /api/health-metrics/latest:
     get:
       tags: [health]

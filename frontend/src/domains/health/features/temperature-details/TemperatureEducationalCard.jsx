@@ -14,7 +14,6 @@ export default function TemperatureEducationalCard() {
   return (
     <HealthEducationalCard
       title={isFa ? 'دانشنامه فیزیولوژی دمای پوست' : 'Skin Temperature Clinical Science'}
-      subtitle={isFa ? 'ریتم شبانه‌روزی و دفع حرارت خواب' : 'Circadian rhythm & nocturnal vasodilation'}
       icon="thermometer"
       tone="peach"
       items={items}

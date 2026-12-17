@@ -13,6 +13,15 @@ map $request_uri $api_request_uri {
     "~^\Q${BASE_PATH}\E(?<api_request_rest>/.*)$" $api_request_rest;
 }
 
+# Edge anti-crawl: flag known HTTP scripting libraries, headless browsers, and AI/SEO crawlers.
+map $http_user_agent $is_scraper_bot {
+    default 0;
+    "" 1;
+    ~*(curl/|wget/|python-requests|python-urllib|httpx|aiohttp|scrapy|go-http-client|java/|okhttp|axios/|node-fetch|undici|got/|superagent|libwww-perl|guzzle|php/|postmanruntime|insomnia/|httpie|headlesschrome|phantomjs|playwright|puppeteer|selenium|webdriver|httrack|gptbot|claudebot|ccbot|anthropic-ai|bytespider|petalbot|ahrefsbot|semrushbot|mj12bot|dotbot|dataforseobot|amazonbot|applebot-extended) 1;
+}
+
+limit_req_zone $binary_remote_addr zone=api_anticrawl:10m rate=45r/m;
+
 server {
     listen ${NGINX_PORT};
     root /usr/share/nginx/html;
@@ -32,11 +41,23 @@ server {
     add_header Referrer-Policy "same-origin" always;
     add_header Content-Security-Policy "frame-ancestors 'none'" always;
 
+    # Keep crawlers off API endpoints and dataset paths.
+    location = ${BASE_PATH}/robots.txt {
+        default_type text/plain;
+        return 200 "User-agent: *\nDisallow: /api/\n\nUser-agent: GPTBot\nDisallow: /\n\nUser-agent: ClaudeBot\nDisallow: /\n\nUser-agent: CCBot\nDisallow: /\n\nUser-agent: Bytespider\nDisallow: /\n";
+    }
+
     # API → backend container.
     # `^~` so this prefix beats the regex locations below: without it a request for a path such
     # as /api/anything.json would be matched by the \.(js|css|json|html)$ block instead and be
     # looked for on disk rather than proxied.
     location ^~ ${BASE_PATH}/api/ {
+        if ($is_scraper_bot) {
+            return 403 '{"error":"automated crawling blocked","code":"crawl_bot_blocked"}';
+        }
+        limit_req zone=api_anticrawl burst=30 nodelay;
+        limit_req_status 429;
+        add_header X-Robots-Tag "noindex, nofollow, noarchive" always;
         # Match the API's own body limit (MAX_BODY in api/server.js): the whole workout history
         # travels in one PUT /api/data, and nginx's 1 MiB default would answer 413 here before the
         # API ever saw it — a sync that silently stops once the history grows past 1 MiB.
@@ -164,8 +185,14 @@ server {
     # prefix beats the image regex below; that one's caching is repeated in the nested block,
     # and so are the headers, since an add_header replaces the inherited set (see the top).
     location ^~ ${BASE_PATH}/exercise-media/ {
+        if ($is_scraper_bot) {
+            return 403;
+        }
+        limit_req zone=api_anticrawl burst=60 nodelay;
+        limit_req_status 429;
         rewrite ^\Q${BASE_PATH}\E/(.*)$ /$1 break;
         add_header Cross-Origin-Resource-Policy "same-origin" always;
+        add_header X-Robots-Tag "noindex, nofollow, noarchive" always;
         add_header X-Frame-Options "DENY" always;
         add_header X-Content-Type-Options "nosniff" always;
         add_header Referrer-Policy "same-origin" always;

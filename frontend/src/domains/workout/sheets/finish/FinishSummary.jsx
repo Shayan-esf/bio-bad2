@@ -21,6 +21,7 @@ import Icon from '@shared/ui/Icon.jsx'
 import CardIcon from '@shared/ui/CardIcon.jsx'
 import { computeWorkoutReportStats } from '../../components/workout-report/workout-report-stats.js'
 import WorkoutReportHealth from '../../components/workout-report/WorkoutReportHealth.jsx'
+import WorkoutCalorieBurnCard from '../../components/workout-report/WorkoutCalorieBurnCard.jsx'
 import { WorkoutMuscleFeedback, WorkoutVolumeComparison } from '../../components/workout-report/WorkoutReportFeedback.jsx'
 import { dayNoteOf } from '../../lib/day-notes.js'
 
@@ -71,6 +72,7 @@ export function FinishSummary({ w, prs, e1prs = [], close }) {
           scoreFormatted={reportStats.scoreFormatted}
         />
         <FinishMetricsGrid isFa={isFa} w={w} unit={st.unit} doneSets={doneSets} />
+        <WorkoutCalorieBurnCard workout={w} st={st} isFa={isFa} />
         <FinishInsightsCard
           isFa={isFa}
           done={reportStats.done}

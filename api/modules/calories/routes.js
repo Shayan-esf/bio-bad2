@@ -84,8 +84,8 @@ export function calorieRoutes({ json, readBody, readSession }) {
         const minProteinRatio = parseFloat(url.searchParams.get('minProteinRatio')) || 0;
         const proteinSource = url.searchParams.get('proteinSource') || 'all';
         const sortBy = url.searchParams.get('sortBy') || '';
-        const limit = Math.min(250, Math.max(1, parseInt(url.searchParams.get('limit') || '100', 10)));
-        const offset = Math.max(0, parseInt(url.searchParams.get('offset') || '0', 10));
+        const limit = Math.min(100, Math.max(1, parseInt(url.searchParams.get('limit') || '60', 10)));
+        const offset = Math.min(300, Math.max(0, parseInt(url.searchParams.get('offset') || '0', 10)));
 
         const result = searchFoods({
           q,
@@ -106,7 +106,7 @@ export function calorieRoutes({ json, readBody, readSession }) {
           total: result.total,
           count: result.count,
           foods: result.foods
-        });
+        }, { 'Cache-Control': 'private, no-store' });
       } catch (err) {
         log.error('[calorie-routes] GET /api/calorie/foods error:', err);
         return json(res, 500, { ok: false, error: err.message || 'خطا در بارگذاری پایگاه داده غذا' });
@@ -120,7 +120,7 @@ export function calorieRoutes({ json, readBody, readSession }) {
         if (!found) {
           return json(res, 404, { ok: false, error: 'غذای مورد نظر یافت نشد' });
         }
-        return json(res, 200, { ok: true, food: found });
+        return json(res, 200, { ok: true, food: found }, { 'Cache-Control': 'private, no-store' });
       } catch (err) {
         return json(res, 500, { ok: false, error: err.message });
       }

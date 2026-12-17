@@ -1,156 +1,112 @@
-import { CardHeader } from '@shared/ui'
-import Icon from '@shared/ui/Icon.jsx'
-import ThermalCapsule3dSvg from '../../components/ThermalCapsule3dSvg.jsx'
+import { ThermalSky } from '../../components/HealthScenes.jsx'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
-
+import {
+  HealthCardShell,
+  HealthCardHeader,
+  HealthEmpty,
+} from '../../components/HealthCardPrimitives.jsx'
 export default function SkinTemperatureCard({
   deltaCelsius = null,
   baselineCelsius = null,
   wristCelsius = null,
-  status = 'stable',
   hasData = deltaCelsius != null || baselineCelsius != null || wristCelsius != null,
   emptyMessage,
-  onClick
+  onClick,
 }) {
   const isFa = baseLang(getLang()) === 'fa'
-  const isAvailable = hasData && (deltaCelsius != null || baselineCelsius != null || wristCelsius != null)
-  const isElevated = isAvailable && deltaCelsius > 0.5
-  const isDrop = isAvailable && deltaCelsius < -0.5
-  const sign = isAvailable && deltaCelsius > 0 ? '+' : ''
-  const nightTemp = wristCelsius ?? (isAvailable && baselineCelsius != null && deltaCelsius != null ? baselineCelsius + deltaCelsius : null)
+  const fmt = (val) => (isFa ? toPersianDigits(String(val)) : String(val))
+  const isAvailable =
+    hasData && (deltaCelsius != null || baselineCelsius != null || wristCelsius != null)
+  const sign = isAvailable && deltaCelsius != null && deltaCelsius > 0 ? '+' : ''
+  const nightTemp =
+    wristCelsius ??
+    (isAvailable && baselineCelsius != null && deltaCelsius != null
+      ? Number((baselineCelsius + deltaCelsius).toFixed(1))
+      : null)
 
-  const statusConfig = isElevated
-    ? {
-        color: '#F59E0B',
-        insight: isFa
-          ? 'افزایش دمای شبانه؛ احتمال التهاب عضلانی یا فشار تمرینی'
-          : 'Elevated skin temp; potential muscular strain'
-      }
-    : isDrop
-    ? {
-        color: '#0284C7',
-        insight: isFa
-          ? 'راندمان مناسب خنک‌سازی فیزیولوژیک در فاز عمیق خواب'
-          : 'Effective circadian cooling during deep sleep'
-      }
-    : {
-        color: '#10B981',
-        insight: isFa
-          ? 'دمای پوست در محدوده پایدار بدون تنش التهابی'
-          : 'Skin temperature stable within healthy baseline'
-      }
-
-  const insightText = !isAvailable
-    ? (isFa ? 'داده‌های دمای پوست حین خواب شبانه و ریکاوری توسط سنسور حرارتی ساعت ثبت می‌شوند' : 'Nightly wrist skin temperature telemetry recorded during sleep')
-    : deltaCelsius == null
-    ? (isFa ? 'دمای پایه ثبت شده، اما نمونه‌ای از تغییر دما موجود نیست' : 'Baseline recorded. No temperature change sample available.')
-    : statusConfig.insight
-
+  const limit = Math.max(1, Math.ceil(Math.abs(deltaCelsius ?? 0)))
   return (
-    <div
-      className="card peach"
-      data-tone="peach"
+    <HealthCardShell
+      variant="temperature"
+      toneClass="peach"
+      dataTone="peach"
+      className="thermal-landscape"
       onClick={onClick}
-      style={{
-        padding: '16px',
-        position: 'relative',
-        overflow: 'hidden',
-        cursor: 'pointer',
-      }}
     >
-      {/* 1. Header Row */}
-      <CardHeader
-        showSubtitle
+      <HealthCardHeader
+        share={isAvailable && (wristCelsius != null || deltaCelsius != null)}
         title={isFa ? 'دمای پوست' : 'Skin Temperature'}
-        subtitle={
-          wristCelsius != null
-            ? (isFa ? 'اندازه‌گیری شبانه اپل واچ' : 'Apple Watch overnight')
-            : isAvailable
-              ? (isFa ? 'انحراف نسبت به خط پایه' : 'Deviation from baseline')
-              : (emptyMessage ?? (isFa ? 'داده‌ای ثبت نشده' : 'No data yet'))
-        }
         icon="thermometer"
-        tone="amber"
+        iconColor="#F59E0B"
         openLabel={isFa ? 'مشاهده جزئیات دمای پوست' : 'View temperature details'}
         onOpen={onClick}
       />
 
-      {/* 2. Primary Metric & Health Insight Row */}
-      <div
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          gap: 16,
-          margin: '4px 0 14px',
-        }}
-      >
-        <div style={{ minWidth: 0, flex: 1 }}>
-          <div style={{ display: 'flex', alignItems: 'baseline', gap: 6, flexWrap: 'wrap' }}>
-            <span
-              style={{
-                fontSize: 28,
-                fontWeight: 900,
-                color: 'var(--label)',
-                letterSpacing: '-0.03em',
-                lineHeight: 1.1,
-              }}
-            >
-              {wristCelsius != null ? toPersianDigits(wristCelsius.toFixed(1)) : isAvailable && deltaCelsius != null ? `${sign}${toPersianDigits(deltaCelsius.toFixed(1))}` : '--'}
-            </span>
-            <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--label-2)' }}>
-              °C {wristCelsius != null ? (isFa ? 'دمای مچ در خواب' : 'Sleeping wrist temperature') : (isFa ? 'انحراف نسبت به پایه' : 'vs baseline')}
-            </span>
-          </div>
-
-          <div
-            style={{
-              marginTop: 6,
-              fontSize: 12.5,
-              fontWeight: 500,
-              color: 'var(--label-2)',
-              whiteSpace: 'nowrap',
-              overflow: 'hidden',
-              textOverflow: 'ellipsis',
-            }}
-          >
-            {wristCelsius != null ? 'Apple Health' : isAvailable ? insightText : emptyMessage ?? insightText}
+      {isAvailable ? (
+        <div className="thermal">
+          <div className="thermal-head">
+            <div>
+              <div dir="ltr">
+                <strong className="hc-number">
+                  {deltaCelsius != null
+                    ? sign + fmt(deltaCelsius.toFixed(1))
+                    : fmt((wristCelsius ?? baselineCelsius).toFixed(1))}
+                </strong>{' '}
+                <span className="hc-unit">°C</span>
+              </div>
+              <div className="hc-caption">
+                {deltaCelsius != null
+                  ? isFa
+                    ? 'تغییرات دمای پوست'
+                    : 'Change from baseline'
+                  : wristCelsius == null
+                  ? isFa
+                    ? 'دمای پایه'
+                    : 'Baseline'
+                  : isFa
+                  ? 'دمای شب'
+                  : 'Night temperature'}
+              </div>
+            </div>
+            <div className="thermal-compare">
+              {baselineCelsius != null && (deltaCelsius != null || wristCelsius != null) && (
+                <p>
+                  {isFa ? 'دمای پایه' : 'Baseline'} <b dir="ltr">{fmt(baselineCelsius)}°C</b>
+                </p>
+              )}
+              {deltaCelsius != null && nightTemp != null && (
+                <p>
+                  {isFa ? 'دمای شب' : 'Night temp'} <b dir="ltr">{fmt(nightTemp)}°C</b>
+                </p>
+              )}
+            </div>
           </div>
         </div>
-
-        <ThermalCapsule3dSvg delta={isAvailable ? deltaCelsius : null} tempCelsius={isAvailable ? nightTemp : null} label={isFa ? 'دمای شب' : 'Night temp'} size={86} />
+      ) : (
+        <HealthEmpty
+          isFa={isFa}
+          caption={
+            emptyMessage ||
+            (isFa ? 'دمای پوست با حسگر حرارتی ساعت' : 'Connect a watch with a temperature sensor')
+          }
+        />
+      )}
+      <div className="thermal-panorama" dir="ltr" aria-hidden="true">
+        <ThermalSky />
+        {isAvailable && deltaCelsius != null && (
+          <div className="thermal-scale">
+            <div className="thermal-track">
+              <i style={{ left: 50 + (deltaCelsius / limit) * 50 + '%' }} />
+            </div>
+            <div className="thermal-ticks">
+              <span>−{fmt(limit)}°</span>
+              <span>{fmt(0)}°</span>
+              <span>+{fmt(limit)}°</span>
+            </div>
+          </div>
+        )}
       </div>
-
-      {/* 3. Sub-metrics Row */}
-      <div
-        style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(2, 1fr)',
-          gap: 8,
-          paddingTop: 10,
-          borderTop: '1px solid var(--border)',
-          textAlign: 'center',
-        }}
-      >
-        <div style={{ padding: '8px', borderRadius: 12, backgroundColor: 'var(--surface-2)' }}>
-          <span style={{ fontSize: 10.5, color: 'var(--label-2)', display: 'block' }}>
-            {isFa ? 'دمای پایه خواب' : 'Baseline'}
-          </span>
-          <span style={{ fontSize: 13, fontWeight: 800, color: 'var(--label)' }}>
-            {baselineCelsius != null ? `${toPersianDigits(baselineCelsius)}°C` : '—'}
-          </span>
-        </div>
-        <div style={{ padding: '8px', borderRadius: 12, backgroundColor: 'var(--surface-2)' }}>
-          <span style={{ fontSize: 10.5, color: 'var(--label-2)', display: 'block' }}>
-            {isFa ? 'انحراف شبانه' : 'Daily Delta'}
-          </span>
-          <span style={{ fontSize: 13, fontWeight: 800, color: isAvailable ? statusConfig.color : 'var(--label-2)' }}>
-            {isAvailable && deltaCelsius != null ? `${sign}${toPersianDigits(deltaCelsius.toFixed(1))}°C` : '--'}
-          </span>
-        </div>
-
-      </div>
-    </div>
+    </HealthCardShell>
   )
 }

@@ -8,6 +8,8 @@ import { calculateComprehensiveReadiness } from '../../health/lib/readiness/read
 import { sleepOf } from '../../health/lib/sleep/sleep-model.js';
 import { todayISO } from '@shared/lib/i18n/format.js';
 import { effectiveRoutines, lastEntryFor, modeOf, nextTrainingDay, workoutDay } from '../../workout/lib/history/history.js';
+import { estimateWorkoutBurnLocal } from '../../workout/lib/mets-burn.js';
+import { calculateDayTotals } from '../../nutrition/features/calories/calorie-model.js';
 import { loadOfWeeklyPlan, rankOf } from '../../exercises/lib/muscles.js';
 import { EXIDX, CATALOGUE, allExercises, canonicalExId, normalizeStr } from '../../exercises/lib/exercises.js';
 import { exerciseNameFor } from '@shared/lib/i18n/i18n.js';
@@ -266,8 +268,89 @@ export function extractUserBiometricContext({ S: snapshot, activeWorkout: workou
     const healthDay = S?.health?.dailySummaries?.[iso] || S?.healthData?.[iso] || null;
     const stepsToday = healthDay?.steps ?? S?.steps?.[iso] ?? null;
 
+    // 7-day METs Workout Energy Burn & Nutrition Energy Balance
+    let weeklyEnergyBalance = null;
+    try {
+      const todayMs = Date.parse(`${iso}T12:00:00Z`);
+      let sessions7d = 0;
+      let totalGrossKcal = 0;
+      let totalNetActiveKcal = 0;
+      let totalDurationMin = 0;
+      let totalActiveMin = 0;
+      let weightedMetSum = 0;
+      let todayNetActiveKcal = 0;
+      let todayGrossKcal = 0;
+
+      for (const w of (S?.workouts || [])) {
+        if (!w) continue;
+        const d = workoutDay(w);
+        if (!d) continue;
+        const ms = Date.parse(`${d}T12:00:00Z`);
+        const diffDays = Number.isFinite(ms) && Number.isFinite(todayMs) ? Math.round((todayMs - ms) / 86400000) : -1;
+        if (diffDays < 0 || diffDays > 6) continue;
+        const burn = estimateWorkoutBurnLocal(w, S);
+        if (!burn) continue;
+        sessions7d += 1;
+        totalGrossKcal += burn.grossKcal;
+        totalNetActiveKcal += burn.netActiveKcal;
+        totalDurationMin += burn.durationMin;
+        totalActiveMin += burn.activeWorkMin;
+        weightedMetSum += burn.effectiveAvgMet * burn.durationMin;
+        if (d === iso) {
+          todayNetActiveKcal += burn.netActiveKcal;
+          todayGrossKcal += burn.grossKcal;
+        }
+      }
+
+      const calDays = S?.calories?.days || {};
+      let loggedFoodDays = 0;
+      let totalIntake7d = 0;
+      let todayIntakeKcal = 0;
+      for (const [dIso, dayLog] of Object.entries(calDays)) {
+        const ms = Date.parse(`${String(dIso).slice(0, 10)}T12:00:00Z`);
+        const diffDays = Number.isFinite(ms) && Number.isFinite(todayMs) ? Math.round((todayMs - ms) / 86400000) : -1;
+        if (diffDays < 0 || diffDays > 6) continue;
+        const totals = calculateDayTotals(dayLog);
+        if (totals.kcal > 0) {
+          loggedFoodDays += 1;
+          totalIntake7d += totals.kcal;
+          if (dIso === iso) todayIntakeKcal = Math.round(totals.kcal);
+        }
+      }
+
+      const targetKcal = Number(S?.calories?.goals?.targetKcal) || 0;
+      const avgEffectiveMet = totalDurationMin > 0 ? Number((weightedMetSum / totalDurationMin).toFixed(2)) : 0;
+      const activePct = totalDurationMin > 0 ? Math.round((totalActiveMin / totalDurationMin) * 100) : 0;
+      const avgIntakeKcal = loggedFoodDays > 0 ? Math.round(totalIntake7d / loggedFoodDays) : 0;
+      const avgDailyBurnNet = Math.round(totalNetActiveKcal / 7);
+      const netDailyVsTarget = loggedFoodDays > 0 && targetKcal > 0
+        ? Math.round(avgIntakeKcal - (targetKcal + avgDailyBurnNet))
+        : null;
+
+      if (sessions7d > 0 || loggedFoodDays > 0) {
+        weeklyEnergyBalance = {
+          sessions7d,
+          totalGrossKcal: Math.round(totalGrossKcal),
+          totalNetActiveKcal: Math.round(totalNetActiveKcal),
+          totalDurationMin: Math.round(totalDurationMin),
+          totalActiveMin: Math.round(totalActiveMin),
+          avgEffectiveMet,
+          activePct,
+          todayNetActiveKcal: Math.round(todayNetActiveKcal),
+          todayGrossKcal: Math.round(todayGrossKcal),
+          loggedFoodDays,
+          avgIntakeKcal,
+          todayIntakeKcal,
+          targetKcal,
+          avgDailyBurnNet,
+          netDailyVsTarget,
+        };
+      }
+    } catch {}
+
     return {
       date: iso,
+      weeklyEnergyBalance,
       workoutTimePreference: activeWorkoutLimit(S, iso),
       weightUnit: S?.unit || 'kg',
       battery: readiness?.score ?? null,

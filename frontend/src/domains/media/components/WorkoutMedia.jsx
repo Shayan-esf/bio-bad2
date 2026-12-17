@@ -154,13 +154,8 @@ export default function WorkoutMediaSection({ w, hint = false, recap = false }) 
       <div className="wmedia-title-row flex items-center gap-3 min-w-0">
         <CardIcon name="camera" tone="blue" size="md" />
         <div className="min-w-0">
-          <div className="wmedia-h text-sm font-extrabold text-[var(--label)] leading-snug truncate">
+          <div className="wmedia-h text-[18px] font-extrabold text-[var(--label)] leading-snug truncate">
             {t('Photos & videos')}
-          </div>
-          <div className="wmedia-sub text-xs text-[var(--label-2)] truncate mt-0.5">
-            {list.length > 0
-              ? (isFa ? `${toPersianDigits(list.length)} از ${toPersianDigits(WORKOUT_MEDIA_MAX)} فایل ذخیره شده` : `${list.length} of ${WORKOUT_MEDIA_MAX} files`)
-              : (isFa ? 'عکس‌های پیشرفت یا بررسی فرم حرکات' : t('A progress photo or a form-check video, kept with this workout.'))}
           </div>
         </div>
       </div>

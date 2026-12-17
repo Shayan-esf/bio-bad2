@@ -81,7 +81,7 @@ function RecipeCard({ recipe, featured, favorites, onOpen, badge }) {
   const { titleFa, totalMinutes, perServing } = recipe
   const pill = badge ?? (totalMinutes > 0 ? { icon: 'clock', text: fa(totalMinutes) + ' دقیقه' } : null)
   return (
-    <article className={featured ? 'rc-feature' : recipe.hasSteps ? 'rc-card' : 'rc-card rc-compact'}>
+    <article className={featured ? 'rc-feature' : 'rc-card'}>
       <Link to={'/recipes/' + encodeURIComponent(recipe.id)} state={{ fromRecipes: true }} onClick={onOpen}>
         <div className="rc-media">
           <RecipeImage recipe={recipe} eager={featured} />
@@ -89,8 +89,7 @@ function RecipeCard({ recipe, featured, favorites, onOpen, badge }) {
         </div>
         <div className="rc-card-copy">
           <h3>{titleFa}</h3>
-          {!featured && recipe.hasSteps && pill && <span className="rc-card-sub">{pill.text}</span>}
-          {!recipe.hasSteps && <small>مواد و ارزش غذایی{totalMinutes > 0 && ' · ' + fa(totalMinutes) + ' دقیقه'}</small>}
+          {!featured && (pill ? <span className="rc-card-sub">{pill.text}</span> : !recipe.hasSteps && <span className="rc-card-sub">مواد و ارزش غذایی</span>)}
           {featured && (
             <div className="rc-meta">
               {totalMinutes > 0 && <span><Icon name="clock" size={17} />{fa(totalMinutes)} دقیقه</span>}
@@ -144,7 +143,7 @@ export default function RecipesView() {
   const chips = activeFilters(filters)
   const saved = collection === 'saved'
   const mine = collection === 'mine'
-  const discover = !collection && !q.trim() && !sortBy && !chips.length && category === 'all'
+  const discover = !collection && !q.trim() && !sortBy && !chips.length
 
   useEffect(() => {
     if (!restore.current || !result?.recipes || result.loadingMore) return
@@ -175,7 +174,7 @@ export default function RecipesView() {
   const cards = discover
     ? [...mixCategories(list.filter(r => r !== pick && r.hasSteps)), ...list.filter(r => !r.hasSteps)]
     : list.filter(r => r !== pick)
-  const shelves = discover && pool.length > 3 ? [
+  const shelves = discover && pool.length > 1 ? [
     {
       id: 'featured_mix',
       title: 'برگزیدهٔ امروز',
@@ -207,8 +206,8 @@ export default function RecipesView() {
   const cardProps = { favorites, onOpen: open }
 
   return (
-    <div className="rc rc-browse" dir="rtl">
-      <PageHeader title="دستور پخت" icon="utensils" iconColor="mint" sticky={false}
+    <div className="rc rc-browse relative isolate min-h-screen" dir="rtl">
+      <PageHeader title="دستور پخت" icon="utensils" iconColor="mint" heroImage="hero-recipes.webp"
         onBack={() => window.history.state?.idx > 0 ? nav(-1) : nav('/nutrition-care', { replace: true })}
         actions={
           <button type="button" aria-label="علاقه‌مندی‌ها" title="علاقه‌مندی‌ها" aria-pressed={saved}

@@ -82,6 +82,40 @@ describe('Sleep Window 3-Tab Redesign & Home Widget', () => {
 
     expect(host.textContent).toContain('پنجرهٔ خواب و ریکاوری')
     expect(host.textContent).toContain('۸۶')
+
+    // Expanded SleepHeroCard with SleepDurationClockCard
+    const onEditSleep = vi.fn()
+    act(() => {
+      root.render(
+        <SleepHeroCard
+          hasData={true}
+          source="wearable"
+          durationMinutes={465}
+          needMinutes={480}
+          sleepScore={88}
+          sleepEfficiency={92}
+          bedTime="23:30"
+          wakeTime="07:15"
+          compact={false}
+          onOpenLog={onEditSleep}
+        />
+      )
+    })
+
+    expect(host.textContent).toContain('۸۸')
+    expect(host.textContent).not.toContain('تحقق هدف خواب')
+    expect(host.textContent).not.toContain('در محدوده همیشگی')
+    expect(host.textContent).not.toContain('بازدهی ۹۲٪')
+    expect(host.textContent).toContain('۲۳:۳۰')
+    expect(host.textContent).toContain('۰۷:۱۵')
+    expect(host.querySelector('[role="progressbar"]')).toBeNull()
+
+    const dialBtn = host.querySelector('button[aria-label*="مدت خواب"]')
+    expect(dialBtn).not.toBeNull()
+    act(() => {
+      dialBtn.click()
+    })
+    expect(onEditSleep).toHaveBeenCalledTimes(1)
   })
 
   it('renders SleepSettingsTab and saves nightly target & wind-down settings', () => {

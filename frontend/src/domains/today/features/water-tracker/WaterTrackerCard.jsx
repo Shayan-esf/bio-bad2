@@ -5,6 +5,7 @@ import WaterMetricsRow from './WaterMetricsRow.jsx'
 
 export default function WaterTrackerCard({
   S,
+  care,
   today = todayISO(),
   avgLiters,
   timeframeLabel,
@@ -36,6 +37,7 @@ export default function WaterTrackerCard({
 
       {/* 2. Two-row content: Tinted Hero Summary Block + 3 Glanceable Tiles */}
       <WaterMetricsRow
+        care={care}
         isFa={isFa}
         hyd={hyd}
         intraTotal={intraTotal}

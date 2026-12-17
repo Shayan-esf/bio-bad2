@@ -1,7 +1,21 @@
+import { useEffect, useState } from 'react'
+import RoutineIllustration, { ROUTINE_ILLUSTRATIONS } from './RoutineIllustration.jsx'
+import IllustratedIcon from './IllustratedIcon.jsx'
 import { useNavigate } from 'react-router-dom'
 import { t } from '../lib/i18n/i18n.js'
 import Icon from './Icon.jsx'
 import './page-header.css'
+
+/**
+ * Resolves a page hero wallpaper filename (stored under `public/assets/page-heroes/`)
+ * or passes through an absolute/data/http URL as-is.
+ */
+export function pageHeroAsset(name) {
+  if (!name) return ''
+  if (/^(https?:|data:|blob:|\/)/.test(name)) return name
+  const base = (typeof import.meta !== 'undefined' && import.meta.env?.BASE_URL) || '/'
+  return `${base.replace(/\/$/, '')}/assets/page-heroes/${name}`
+}
 
 /**
  * Canonical tone keys supported by PageHeader and HeaderIconBadge.
@@ -66,7 +80,7 @@ export function HeaderIconBadge({
       aria-hidden="true"
       {...rest}
     >
-      <Icon name={name} className="page-header-icon-glyph" />
+      {className.includes('plan-day-icon') && ROUTINE_ILLUSTRATIONS.includes(name) ? <RoutineIllustration name={name} size={25} /> : <IllustratedIcon name={name} className="page-header-icon-glyph" />}
     </span>
   )
 }
@@ -124,11 +138,36 @@ export default function PageHeader({
   badge,
   actions,
   children,
+  heroImage,
   className = '',
 }) {
   const nav = useNavigate()
   const resolvedSub = subtitle || sub
   const resolvedTone = normalizeHeaderTone(iconColor)
+  const resolvedHeroSrc = pageHeroAsset(heroImage)
+  const hasHero = Boolean(resolvedHeroSrc)
+  const [scrollY, setScrollY] = useState(0)
+  const [scrollProgress, setScrollProgress] = useState(0)
+
+  useEffect(() => {
+    if (!hasHero || typeof window === 'undefined') return undefined
+    const onScroll = (e) => {
+      const target = e?.target && e.target !== document && e.target !== window ? e.target : null
+      const elScrollTop = target && typeof target.scrollTop === 'number' ? target.scrollTop : 0
+      const winY = window.scrollY || document.documentElement?.scrollTop || 0
+      const y = Math.max(winY, elScrollTop)
+      const maxScroll = target && target.scrollHeight > target.clientHeight
+        ? Math.max(1, target.scrollHeight - target.clientHeight)
+        : Math.max(1, (document.documentElement?.scrollHeight || 1) - window.innerHeight)
+      setScrollY(y)
+      setScrollProgress(Math.max(0, Math.min(1, y / maxScroll)))
+    }
+    onScroll()
+    window.addEventListener('scroll', onScroll, { passive: true, capture: true })
+    return () => window.removeEventListener('scroll', onScroll, { capture: true })
+  }, [hasHero])
+
+  const isPinned = hasHero && scrollY > 12
 
   const handleBack = () => {
     if (typeof onBack === 'function') {
@@ -224,17 +263,52 @@ export default function PageHeader({
     </div>
   )
 
-  if (sticky) {
-    return (
-      <div className="page-header-shell page-header-sticky-wrapper mb-4" data-tone={resolvedTone}>
-        {headerContent}
-      </div>
-    )
-  }
+  const heroBackdrop = hasHero ? (
+    <div aria-hidden="true" className="page-hero-backdrop">
+      <img
+        src={resolvedHeroSrc}
+        alt=""
+        className="page-hero-backdrop-img"
+        loading="eager"
+        decoding="async"
+      />
+      <div className="page-hero-backdrop-scrim" />
+      <div className="page-hero-backdrop-fade" />
+    </div>
+  ) : null
+
+  const heroProgressBar = hasHero ? (
+    <div aria-hidden="true" className="page-header-hero-progress">
+      <div
+        className="page-header-hero-progress-fill"
+        style={{
+          width: `${Math.round(scrollProgress * 100)}%`,
+          opacity: isPinned ? 0.72 : 0,
+        }}
+      />
+    </div>
+  ) : null
+
+  const shellClass = [
+    'page-header-shell',
+    sticky ? 'page-header-sticky-wrapper' : '',
+    hasHero ? 'page-header-hero-mode' : '',
+    'mb-4',
+  ]
+    .filter(Boolean)
+    .join(' ')
 
   return (
-    <div className="page-header-shell mb-4" data-tone={resolvedTone}>
-      {headerContent}
-    </div>
+    <>
+      {heroBackdrop}
+      <div
+        className={shellClass}
+        data-tone={resolvedTone}
+        data-pinned={hasHero ? (isPinned ? 'true' : 'false') : undefined}
+      >
+        {headerContent}
+        {heroProgressBar}
+      </div>
+    </>
   )
 }

@@ -1,6 +1,7 @@
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import Icon from '@shared/ui/Icon.jsx'
+import CardHeader from '@shared/ui/CardHeader.jsx'
 
 /**
  * CycleFertileWindowCard («پنجره‌ی باروری»)
@@ -51,22 +52,25 @@ export default function CycleFertileWindowCard({
   return (
     <div className="rounded-[24px] bg-white dark:bg-slate-900 border border-slate-200/60 dark:border-white/10 shadow-[0_2px_12px_rgba(0,0,0,0.03)] p-4 text-start mb-4">
       {/* 1. Header */}
-      <div className="flex items-center justify-between gap-2.5 mb-1.5">
-        <h4 className="text-[13px] font-extrabold text-[#0A090A] dark:text-white m-0">
-          {isFa ? 'پنجره‌ی باروری' : 'Fertile Window'}
-        </h4>
-
-        <div
-          className="px-2.5 py-1 rounded-full text-[9.5px] font-extrabold"
-          style={{ backgroundColor: `${accent}1F`, color: accent }}
-        >
-          {peak
-            ? (isFa ? 'اوج' : 'Peak')
-            : open
-            ? (isFa ? 'باز' : 'Open')
-            : (isFa ? `تا ${toPersianDigits(daysToOpen)} روز دیگر` : `Opens in ${daysToOpen} days`)}
-        </div>
-      </div>
+      <CardHeader
+        title={isFa ? 'پنجره‌ی باروری' : 'Fertile Window'}
+        icon="sparkles"
+        tone={peak ? 'cyan' : 'mint'}
+        showOpen={false}
+        className="mb-1.5!"
+        actions={
+          <div
+            className="px-2.5 py-1 rounded-full text-[9.5px] font-extrabold"
+            style={{ backgroundColor: `${accent}1F`, color: accent }}
+          >
+            {peak
+              ? (isFa ? 'اوج' : 'Peak')
+              : open
+              ? (isFa ? 'باز' : 'Open')
+              : (isFa ? `تا ${toPersianDigits(daysToOpen)} روز دیگر` : `Opens in ${daysToOpen} days`)}
+          </div>
+        }
+      />
 
       <p className="text-[9.5px] leading-relaxed text-[#777677] dark:text-slate-400 m-0 mb-3">
         {isFa
@@ -118,7 +122,7 @@ export default function CycleFertileWindowCard({
         style={{ backgroundColor: `${accent}14` }}
       >
         <div style={{ color: accent }} className="shrink-0 mt-0.5">
-          <Icon name={mode === 'prevent' ? 'shield' : 'sparkles'} size={15} />
+          <Icon name={mode === 'prevent' ? 'shield' : 'flower'} size={15} />
         </div>
 
         <p className="text-[10px] leading-relaxed font-bold text-[#0A090A] dark:text-slate-100 m-0">

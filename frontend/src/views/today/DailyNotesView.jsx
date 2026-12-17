@@ -224,13 +224,14 @@ export default function DailyNotesView() {
   }
 
   return (
-    <div className="narrow pb-28">
+    <div className="narrow pb-28 relative isolate min-h-screen">
       {/* 1. Header with unified PageHeader */}
       <PageHeader
         title={isFa ? 'یادداشت روزانه' : t('Daily Mood & Notes')}
         subtitle={isFa ? 'انرژی و کیفیت روزانه' : t('Daily energy & feel')}
         icon="note"
         iconColor="blue"
+        heroImage="hero-daily-note.webp"
         onBack={() => (window.history.length > 1 ? nav(-1) : nav('/home'))}
         onInfo={() => setShowInfoDialog(true)}
         infoTitle={isFa ? 'راهنمای ثبت حس‌وحال و ریکاوری روزانه' : 'Daily notes & recovery guide'}

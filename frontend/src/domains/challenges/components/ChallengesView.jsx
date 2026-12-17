@@ -97,14 +97,15 @@ export default function ChallengesView({ onClose, isSheet = false }) {
   })
 
   return (
-    <div className={`narrow pb-24 select-none text-start ${isSheet ? 'px-1' : ''}`} dir="rtl">
-      {/* 1. Standard Page Header (Blue theme, clean actions without extra button) */}
+    <div className={`narrow pb-24 select-none text-start relative isolate min-h-screen ${isSheet ? 'px-1' : ''}`} dir="rtl">
+      {/* 1. Standard Page Header */}
       <PageHeader
         title="چالش‌های ورزشی"
         subtitle="چالش‌های روزانه و رتبه‌بندی"
         icon="trophy"
-        iconColor="blue"
+        iconColor="amber"
         iconSize="lg"
+        heroImage={isSheet ? undefined : 'hero-challenges.webp'}
         backTo={isSheet ? undefined : '/home'}
         onBack={isSheet ? onClose : undefined}
         onInfo={() => setShowInfoDialog(true)}

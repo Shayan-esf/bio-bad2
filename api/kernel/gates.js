@@ -8,7 +8,7 @@ import { log } from './log.js';
 
 export function createGates({
   ADDR_FAILS, AUTH_BURST, ORIGIN, THROTTLED,
-  audit, csrfOk, json, limitAddress, sessionOf, tooMany, userFromToken
+  antiCrawl, audit, csrfOk, json, limitAddress, sessionOf, tooMany, userFromToken
 }) {
   // Ghost read audits are rate-limited per (admin, target, route): one line per fifteen seconds,
   // so a dashboard that polls a profile does not fill the log with the same view.
@@ -85,6 +85,7 @@ export function createGates({
         return true;
       }
     }
+    if (antiCrawl?.check(req, res, key)) return true;
     return false;
   }
 

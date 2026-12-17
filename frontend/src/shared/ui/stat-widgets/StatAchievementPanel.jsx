@@ -5,8 +5,7 @@ import Icon from '@shared/ui/Icon.jsx'
 import StatAction3dWidget from '@shared/ui/StatAction3dWidget.jsx'
 import { COACH_TONES, tierUi } from './widget-tiers.js'
 
-function TierEmblem({ tier, diameter = 38 }) {
-  const iconSize = Math.round(diameter * 0.45)
+function TierEmblem({ tier, diameter = 40, iconSize = 32 }) {
   const lively = tier.effect === 'shimmer' || tier.effect === 'hologram'
   return (
     <div
@@ -101,12 +100,9 @@ export default function StatAchievementPanel({
         <div className="flex items-center gap-2 min-w-0">
           <TierEmblem tier={achievement.tier} />
           <div className="min-w-0">
-            <div className="text-[12.5px] font-black text-slate-900 dark:text-white truncate">
+            <div className="text-[18px] font-black text-slate-900 dark:text-white truncate">
               {achievement.stageLabel}
               <span className={`font-bold ${ui.text}`}> · {achievement.epithet}</span>
-            </div>
-            <div className="text-[10px] font-semibold text-slate-500 dark:text-slate-400 whitespace-nowrap">
-              {achievement.headline}
             </div>
           </div>
         </div>

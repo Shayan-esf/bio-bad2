@@ -1,136 +1,148 @@
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import Icon from '@shared/ui/Icon.jsx'
+import CardHeader from '@shared/ui/CardHeader.jsx'
 
 /**
- * ConceptionPlanCard
- * Specialized tracking card for conception mode: attempts logging,
- * cycles trying counter, and fertile window alignment.
+ * ConceptionPlanCard («مسیر بارداری»)
+ * 1:1 port of Delband `ConceptionPlanCard` & `_AttemptDay` from `cycle_mode_cards.dart`.
  */
 export default function ConceptionPlanCard({
-  day = 14,
+  day = 12,
   cycleLength = 28,
-  cyclesTrying = 3,
-  attemptDays = [12, 14],
+  cyclesTrying = 4,
+  attempts,
+  attemptDays,
   onToggleAttempt = () => {}
 }) {
   const isFa = baseLang(getLang()) === 'fa'
   const ovulationDay = cycleLength - 14
-  const windowStart = ovulationDay - 5
-  const windowEnd = ovulationDay + 1
+  const from = Math.max(1, ovulationDay - 5)
+  const to = Math.min(cycleLength, ovulationDay + 1)
 
-  const inWindow = day >= windowStart && day <= windowEnd
-  const isAttemptLogged = attemptDays.includes(day)
+  const inWindow = day >= from && day <= to
+  const attemptSet = new Set(attempts ?? attemptDays ?? [])
+  const loggedInWindow = Array.from(attemptSet).filter((v) => v >= from && v <= to).length
 
-  const thresholdAdvice =
-    cyclesTrying >= 12
-      ? isFa
-        ? 'بیش از یک سال تلاش؛ زمان مناسب برای مشاوره تکمیلی با متخصص باروری.'
-        : 'Over 12 cycles of trying; recommended time for fertility specialist consultation.'
-      : isFa
-      ? 'تا ۱۲ چرخه تلاش (زیر ۳۵ سال) کاملاً در دامنه طبیعی فیزیولوژیک قرار دارد.'
-      : 'Up to 12 cycles is medically typical for healthy conception.'
+  const windowDays = []
+  for (let d = from; d <= to; d += 1) {
+    windowDays.push(d)
+  }
+
+  const thresholdText = cyclesTrying >= 12
+    ? (isFa
+        ? 'یک سال تلاش کرده‌ای. این همان نقطه‌ای است که مراجعه به متخصص ناباروری توصیه می‌شود — نه به این معنا که مشکلی هست.'
+        : 'You have been trying for a year. That is the usual threshold to consult a fertility specialist — not a sign something is wrong.')
+    : (isFa
+        ? 'اگر زیر ۳۵ سالی، ۱۲ چرخه و اگر بالای ۳۵، ۶ چرخه نقطه‌ی مراجعه به متخصص است. تا آنجا، عدد طبیعی است.'
+        : 'Under 35, 12 cycles — and over 35, 6 cycles — is the usual point to consult a specialist. Until then, the timeline is normal.')
 
   return (
-    <div className="rounded-[24px] bg-gradient-to-br from-white to-sky-50/50 dark:from-slate-900 dark:to-sky-950/20 border border-sky-100 dark:border-sky-900/30 shadow-[0_2px_12px_rgba(0,180,216,0.06)] p-4 text-start mb-4">
-      {/* Header */}
-      <div className="flex items-center justify-between gap-2 mb-3">
-        <div className="flex items-center gap-2">
-          <div className="w-8 h-8 rounded-full bg-sky-100 dark:bg-sky-900/50 text-sky-600 dark:text-sky-300 flex items-center justify-center">
-            <Icon name="heart" size={15} />
-          </div>
-          <div>
-            <h4 className="text-[13.5px] font-extrabold text-[#0A090A] dark:text-white m-0">
-              {isFa ? 'مسیر اقدام به بارداری' : 'Conception Journey'}
-            </h4>
-            <span className="text-[10px] text-[#777677] dark:text-slate-400">
-              {isFa ? 'پایش هدفمند روزهای باروری و ثبت نزدیکی' : 'Fertile window tracking & attempt log'}
-            </span>
-          </div>
-        </div>
-
-        <span className="text-[10.5px] font-extrabold px-2.5 py-1 rounded-full bg-sky-100 dark:bg-sky-900/60 text-sky-700 dark:text-sky-300">
-          {isFa ? `چرخه ${toPersianDigits(cyclesTrying)} تلاش` : `Cycle ${cyclesTrying} Trying`}
-        </span>
-      </div>
-
-      {/* Today Window Status */}
-      <div
-        className={`p-3 rounded-2xl border mb-3 flex items-center justify-between gap-3 ${
-          inWindow
-            ? 'bg-sky-500/10 border-sky-500/30 text-sky-950 dark:text-sky-100'
-            : 'bg-slate-50 dark:bg-slate-800/40 border-slate-200/50 dark:border-white/5'
-        }`}
-      >
-        <div>
-          <span className="text-[12px] font-extrabold block">
-            {inWindow
-              ? isFa
-                ? 'امروز در پنجره طلایی باروری است!'
-                : 'Today is in the Prime Fertile Window!'
-              : isFa
-              ? 'خارج از پنجره اوج تخمک‌گذاری'
-              : 'Outside Peak Conception Window'}
+    <div className="rounded-[24px] bg-gradient-to-bl from-white to-[#F2FBFF] dark:from-slate-900 dark:to-cyan-950/25 border border-black/[0.04] dark:border-white/10 shadow-[0_2px_12px_rgba(0,0,0,0.03)] p-4 text-start mb-4">
+      {/* 1. Header */}
+      <CardHeader
+        title={isFa ? 'مسیر بارداری' : 'Conception Path'}
+        icon="heart"
+        tone="cyan"
+        showOpen={false}
+        className="mb-3!"
+        actions={
+          <span className="px-[9px] py-[5px] rounded-full bg-[#00B4D8]/12 text-[#00B4D8] text-[9.5px] font-extrabold shrink-0">
+            {isFa ? `چرخه‌ی ${toPersianDigits(cyclesTrying)} تلاش` : `Cycle ${cyclesTrying} trying`}
           </span>
-          <span className="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5 block">
-            {isFa
-              ? `پنجره مناسب این دوره: روزهای ${toPersianDigits(windowStart)} تا ${toPersianDigits(windowEnd)}`
-              : `Recommended window: Days ${windowStart} to ${windowEnd}`}
-          </span>
-        </div>
+        }
+      />
 
-        <button
-          type="button"
-          onClick={() => onToggleAttempt(day)}
-          className={`px-3.5 py-2 rounded-xl text-[11px] font-bold flex items-center gap-1.5 transition-all active:scale-95 cursor-pointer shadow-xs ${
-            isAttemptLogged
-              ? 'bg-sky-600 text-white'
-              : 'bg-white dark:bg-slate-800 text-sky-600 dark:text-sky-300 border border-sky-300 dark:border-sky-800'
-          }`}
-        >
-          <Icon name="heart" size={13} />
-          <span>
-            {isAttemptLogged
-              ? isFa ? 'ثبت شد' : 'Logged'
-              : isFa ? 'ثبت اقدام امروز' : 'Log Attempt'}
-          </span>
-        </button>
-      </div>
-
-      {/* Attempt History in Window */}
-      <div className="mb-3">
-        <span className="text-[10.5px] font-bold text-slate-700 dark:text-slate-300 block mb-1.5">
-          {isFa ? 'روزهای پنجره باروری و ثبت اقدام:' : 'Conception Window Attempts:'}
-        </span>
-        <div className="grid grid-cols-7 gap-1">
-          {Array.from({ length: windowEnd - windowStart + 1 }, (_, i) => windowStart + i).map((d) => {
-            const hasAtt = attemptDays.includes(d)
-            const isToday = d === day
-            return (
-              <button
-                key={d}
-                type="button"
-                onClick={() => onToggleAttempt(d)}
-                className={`py-2 rounded-xl flex flex-col items-center justify-center border text-[10px] transition-all cursor-pointer ${
-                  hasAtt
-                    ? 'bg-sky-500 text-white border-sky-600 font-bold'
-                    : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200/60 dark:border-white/5'
-                } ${isToday ? 'ring-2 ring-sky-400' : ''}`}
-              >
-                <span>{toPersianDigits(d)}</span>
-                <span className="text-[8px] mt-0.5 opacity-80">
-                  {hasAtt ? '✓' : '—'}
-                </span>
-              </button>
-            )
-          })}
-        </div>
-      </div>
-
-      {/* Clinical advice */}
-      <p className="text-[10px] text-slate-500 dark:text-slate-400 leading-relaxed m-0 border-t border-slate-100 dark:border-white/5 pt-2">
-        {thresholdAdvice}
+      {/* 2. Window Heading */}
+      <p className="text-[11px] font-bold text-[#0A090A] dark:text-white m-0 mb-2.5">
+        {inWindow
+          ? (isFa ? 'پنجره باز است — روزهای اقدام را ثبت کن' : 'Window is open — log attempt days')
+          : (isFa ? `پنجره از روز ${toPersianDigits(from)} باز می‌شود` : `Window opens on day ${from}`)}
       </p>
+
+      {/* 3. Interactive 7-day _AttemptDay strip */}
+      <div className="grid gap-[5px] mb-3" style={{ gridTemplateColumns: `repeat(${windowDays.length}, minmax(0, 1fr))` }}>
+        {windowDays.map((index) => {
+          const isToday = index === day
+          const isPeak = index === ovulationDay
+          const isLogged = attemptSet.has(index)
+
+          return (
+            <button
+              key={index}
+              type="button"
+              onClick={() => onToggleAttempt(index)}
+              aria-pressed={isLogged}
+              aria-label={isFa ? `روز ${toPersianDigits(index)}` : `Day ${index}`}
+              className="flex flex-col items-center gap-[5px] cursor-pointer select-none focus:outline-none active:scale-95 transition-transform"
+            >
+              <div
+                className="w-full h-[34px] rounded-[11px] flex items-center justify-center transition-all duration-200"
+                style={{
+                  backgroundColor: isLogged
+                    ? '#00B4D8'
+                    : isPeak
+                    ? 'rgba(0, 180, 216, 0.22)'
+                    : 'rgba(0, 180, 216, 0.10)',
+                  border: isToday ? '1.5px solid rgba(10, 9, 10, 0.5)' : '1.5px solid transparent'
+                }}
+              >
+                <Icon
+                  name={isLogged ? 'heart' : 'plus'}
+                  size={14}
+                  style={{ color: isLogged ? '#FFFFFF' : '#00B4D8' }}
+                />
+              </div>
+              <span
+                className={`text-[8.5px] tabular-nums ${
+                  isToday
+                    ? 'font-extrabold text-[#0A090A] dark:text-white'
+                    : 'font-medium text-[#777677] dark:text-slate-400'
+                }`}
+              >
+                {toPersianDigits(index)}
+              </span>
+            </button>
+          )
+        })}
+      </div>
+
+      {/* 4. Coverage Guidance Box */}
+      <div className="p-3 rounded-[16px] bg-[#F7F7F7] dark:bg-slate-800/70 flex items-start gap-2 mb-2.5">
+        <div
+          className="shrink-0 mt-0.5"
+          style={{ color: loggedInWindow >= 3 ? '#10B981' : '#777677' }}
+        >
+          <Icon name={loggedInWindow >= 3 ? 'checkCircle' : 'info'} size={14} />
+        </div>
+        <p className="text-[10px] leading-[1.85] text-[#0A090A] dark:text-slate-200 m-0">
+          {loggedInWindow === 0
+            ? (isFa
+                ? 'مؤثرترین الگو، یک روز در میان در طول پنجره است — نه هر روز و نه فقط روز تخمک‌گذاری.'
+                : 'The most effective pattern is every other day across the window — not every day and not only ovulation day.')
+            : (isFa
+                ? `${toPersianDigits(loggedInWindow)} روز از این پنجره ثبت شده. ${
+                    loggedInWindow >= 3
+                      ? 'پوشش این چرخه خوب بوده.'
+                      : 'یک روز در میان تا پایان پنجره ادامه بده.'
+                  }`
+                : `${loggedInWindow} days logged in this window. ${
+                    loggedInWindow >= 3
+                      ? 'Coverage for this cycle is strong.'
+                      : 'Continue every other day until the window closes.'
+                  }`)}
+        </p>
+      </div>
+
+      {/* 5. Specialist Threshold Note */}
+      <div className="flex items-start gap-[7px]">
+        <div className="text-[#777677] dark:text-slate-400 shrink-0 mt-0.5">
+          <Icon name="clock" size={13} />
+        </div>
+        <p className="text-[9.5px] leading-[1.85] text-[#777677] dark:text-slate-400 m-0">
+          {thresholdText}
+        </p>
+      </div>
     </div>
   )
 }

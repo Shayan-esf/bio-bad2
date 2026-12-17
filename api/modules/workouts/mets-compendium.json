@@ -1,0 +1,75 @@
+{
+  "_meta": {
+    "source": "2024 Adult Compendium of Physical Activities (Herrmann et al., Journal of Sport and Health Science, 2024)",
+    "license": "Public educational/research reference",
+    "version": 1
+  },
+  "categories": [
+    { "id": "strength", "labelFa": "بدنسازی و قدرتی", "icon": "dumbbell" },
+    { "id": "cardio", "labelFa": "هوازی و دویدن", "icon": "flame" },
+    { "id": "hiit_conditioning", "labelFa": "HIIT و کراس‌فیت", "icon": "bolt" },
+    { "id": "sports", "labelFa": "ورزش‌های توپی و راکتی", "icon": "trophy" },
+    { "id": "aquatic", "labelFa": "شنا و آبی", "icon": "drop" },
+    { "id": "flexibility_mind", "labelFa": "یوگا و کششی", "icon": "heart" },
+    { "id": "daily_walking", "labelFa": "پیاده‌روی و روزمره", "icon": "footprints" }
+  ],
+  "activities": [
+    { "id": "met_strength_vigorous", "code": "02050", "category": "strength", "titleFa": "بدنسازی سنگین (حرکات مرکب / وزنه‌های آزاد)", "titleEn": "Resistance training, vigorous effort (free weights, compound lifts)", "met": 6.0, "intensity": "vigorous" },
+    { "id": "met_strength_moderate", "code": "02054", "category": "strength", "titleFa": "بدنسازی متوسط (دستگاه و حرکات عمومی)", "titleEn": "Resistance training, moderate effort (general / machines)", "met": 3.5, "intensity": "moderate" },
+    { "id": "met_strength_circuit", "code": "02040", "category": "strength", "titleFa": "تمرین دایره‌ای با وزنه (سیرکیت)", "titleEn": "Circuit training, moderate to vigorous with weights", "met": 7.5, "intensity": "vigorous" },
+    { "id": "met_powerlifting", "code": "02050", "category": "strength", "titleFa": "پاورلیفتینگ و وزنه‌برداری", "titleEn": "Powerlifting / Olympic weightlifting", "met": 6.0, "intensity": "vigorous" },
+    { "id": "met_calisthenics_vigorous", "code": "02020", "category": "strength", "titleFa": "کالیستنیکس سنگین (شنا، بارفیکس، پارالل)", "titleEn": "Calisthenics, vigorous (pushups, pullups, dips)", "met": 8.0, "intensity": "vigorous" },
+    { "id": "met_calisthenics_moderate", "code": "02022", "category": "strength", "titleFa": "تمرین با وزن بدن (متوسط)", "titleEn": "Calisthenics, moderate effort (bodyweight)", "met": 3.8, "intensity": "moderate" },
+    { "id": "met_kettlebell", "code": "02058", "category": "strength", "titleFa": "تمرین با کتل‌بل", "titleEn": "Kettlebell training", "met": 8.0, "intensity": "vigorous" },
+    { "id": "met_trx", "code": "02024", "category": "strength", "titleFa": "تمرین TRX (بند معلق)", "titleEn": "Suspension training (TRX)", "met": 5.5, "intensity": "moderate" },
+    { "id": "met_core_abs", "code": "02022", "category": "strength", "titleFa": "تمرین شکم و میان‌تنه (کرانچ، پلانک)", "titleEn": "Core & abdominal exercises (plank, crunches)", "met": 3.8, "intensity": "moderate" },
+    { "id": "met_resistance_bands", "code": "02054", "category": "strength", "titleFa": "تمرین با کش ورزشی", "titleEn": "Resistance band workout", "met": 3.5, "intensity": "moderate" },
+    { "id": "met_gym_rest", "code": "07021", "category": "strength", "titleFa": "استراحت بین ست‌ها (ایستاده / قدم زدن آرام)", "titleEn": "Standing / light walking rest between sets", "met": 1.8, "intensity": "light" },
+
+    { "id": "met_jogging", "code": "12020", "category": "cardio", "titleFa": "دویدن آرام (جاگینگ)", "titleEn": "Jogging, general", "met": 7.5, "intensity": "vigorous" },
+    { "id": "met_running_8kmh", "code": "12030", "category": "cardio", "titleFa": "دویدن ۸ کیلومتر بر ساعت", "titleEn": "Running, 8 km/h (5 mph)", "met": 8.3, "intensity": "vigorous" },
+    { "id": "met_running_10kmh", "code": "12050", "category": "cardio", "titleFa": "دویدن ۱۰ کیلومتر بر ساعت", "titleEn": "Running, 10 km/h (6 mph)", "met": 9.8, "intensity": "vigorous" },
+    { "id": "met_running_12kmh", "code": "12080", "category": "cardio", "titleFa": "دویدن سریع ۱۲ کیلومتر بر ساعت", "titleEn": "Running, 12 km/h (7.5 mph)", "met": 11.5, "intensity": "vigorous" },
+    { "id": "met_treadmill_incline", "code": "17190", "category": "cardio", "titleFa": "پیاده‌روی شیب‌دار روی تردمیل", "titleEn": "Treadmill incline walking", "met": 6.5, "intensity": "vigorous" },
+    { "id": "met_cycling_stationary_mod", "code": "02013", "category": "cardio", "titleFa": "دوچرخه ثابت (متوسط)", "titleEn": "Stationary cycling, moderate effort", "met": 6.8, "intensity": "vigorous" },
+    { "id": "met_cycling_stationary_vig", "code": "02014", "category": "cardio", "titleFa": "دوچرخه ثابت سنگین / اسپینینگ", "titleEn": "Stationary cycling, vigorous / Spinning", "met": 9.0, "intensity": "vigorous" },
+    { "id": "met_cycling_outdoor", "code": "01030", "category": "cardio", "titleFa": "دوچرخه‌سواری در فضای باز (متوسط)", "titleEn": "Bicycling, outdoor, moderate", "met": 7.5, "intensity": "vigorous" },
+    { "id": "met_elliptical", "code": "02048", "category": "cardio", "titleFa": "الپتیکال (اسکی فضایی)", "titleEn": "Elliptical trainer, moderate", "met": 5.0, "intensity": "moderate" },
+    { "id": "met_rowing_mod", "code": "02072", "category": "cardio", "titleFa": "دستگاه روئینگ (قایقرانی متوسط)", "titleEn": "Rowing, stationary, moderate", "met": 7.0, "intensity": "vigorous" },
+    { "id": "met_rowing_vig", "code": "02073", "category": "cardio", "titleFa": "دستگاه روئینگ (سنگین)", "titleEn": "Rowing, stationary, vigorous", "met": 8.5, "intensity": "vigorous" },
+    { "id": "met_stair_climber", "code": "02065", "category": "cardio", "titleFa": "استپ‌میل / پله‌نوردی باشگاهی", "titleEn": "Stair-treadmill ergometer (StairMaster)", "met": 9.0, "intensity": "vigorous" },
+    { "id": "met_jump_rope_mod", "code": "15552", "category": "cardio", "titleFa": "طناب‌زنی (سرعت متوسط)", "titleEn": "Rope jumping, moderate pace", "met": 10.0, "intensity": "vigorous" },
+    { "id": "met_jump_rope_fast", "code": "15550", "category": "cardio", "titleFa": "طناب‌زنی سریع", "titleEn": "Rope jumping, fast pace", "met": 12.3, "intensity": "vigorous" },
+    { "id": "met_hiking", "code": "17080", "category": "cardio", "titleFa": "کوهنوردی و طبیعت‌گردی", "titleEn": "Hiking, cross country / hills", "met": 6.5, "intensity": "vigorous" },
+
+    { "id": "met_hiit_general", "code": "02040", "category": "hiit_conditioning", "titleFa": "تمرین اینتروال شدید (HIIT / تاباتا)", "titleEn": "High-intensity interval training (HIIT / Tabata)", "met": 9.5, "intensity": "vigorous" },
+    { "id": "met_crossfit", "code": "02040", "category": "hiit_conditioning", "titleFa": "کراس‌فیت (WOD)", "titleEn": "CrossFit / high-intensity functional training", "met": 8.5, "intensity": "vigorous" },
+    { "id": "met_burpees", "code": "02020", "category": "hiit_conditioning", "titleFa": "برپی و حرکات انفجاری", "titleEn": "Burpees / plyometric conditioning", "met": 8.5, "intensity": "vigorous" },
+    { "id": "met_battle_ropes", "code": "02040", "category": "hiit_conditioning", "titleFa": "بتل روپ (طناب سنگین)", "titleEn": "Battle ropes conditioning", "met": 9.0, "intensity": "vigorous" },
+    { "id": "met_boxing_bag", "code": "15110", "category": "hiit_conditioning", "titleFa": "بوکس و کیسه بوکس", "titleEn": "Boxing, punching bag", "met": 5.8, "intensity": "moderate" },
+    { "id": "met_kickboxing", "code": "15430", "category": "hiit_conditioning", "titleFa": "کیک‌بوکسینگ و هنرهای رزمی", "titleEn": "Kickboxing / Martial arts, moderate", "met": 7.8, "intensity": "vigorous" },
+
+    { "id": "met_football", "code": "15610", "category": "sports", "titleFa": "فوتبال / فوتسال", "titleEn": "Soccer / Futsal, casual to competitive", "met": 7.5, "intensity": "vigorous" },
+    { "id": "met_basketball", "code": "15055", "category": "sports", "titleFa": "بسکتبال", "titleEn": "Basketball, general game", "met": 6.5, "intensity": "vigorous" },
+    { "id": "met_volleyball", "code": "15710", "category": "sports", "titleFa": "والیبال", "titleEn": "Volleyball, non-competitive", "met": 4.0, "intensity": "moderate" },
+    { "id": "met_tennis", "code": "15675", "category": "sports", "titleFa": "تنیس / پدل", "titleEn": "Tennis / Padel, general", "met": 7.0, "intensity": "vigorous" },
+    { "id": "met_badminton", "code": "15030", "category": "sports", "titleFa": "بدمینتون", "titleEn": "Badminton, social", "met": 5.5, "intensity": "moderate" },
+    { "id": "met_table_tennis", "code": "15660", "category": "sports", "titleFa": "پینگ‌پنگ (تنیس روی میز)", "titleEn": "Table tennis (ping pong)", "met": 4.0, "intensity": "moderate" },
+    { "id": "met_climbing", "code": "15535", "category": "sports", "titleFa": "سنگ‌نوردی / بولدرینگ", "titleEn": "Rock climbing / Bouldering", "met": 7.5, "intensity": "vigorous" },
+
+    { "id": "met_swimming_mod", "code": "18310", "category": "aquatic", "titleFa": "شنای آزاد (سرعت متوسط)", "titleEn": "Swimming laps, freestyle, moderate", "met": 5.8, "intensity": "moderate" },
+    { "id": "met_swimming_vig", "code": "18240", "category": "aquatic", "titleFa": "شنای سریع و تمرینی", "titleEn": "Swimming laps, freestyle, vigorous", "met": 9.8, "intensity": "vigorous" },
+    { "id": "met_aqua_aerobics", "code": "18355", "category": "aquatic", "titleFa": "آب‌درمانی و ایروبیک در آب", "titleEn": "Water aerobics / Aqua fitness", "met": 5.3, "intensity": "moderate" },
+
+    { "id": "met_yoga_hatha", "code": "02150", "category": "flexibility_mind", "titleFa": "یوگا (هاتا / آرام)", "titleEn": "Yoga, Hatha", "met": 2.5, "intensity": "light" },
+    { "id": "met_yoga_vinyasa", "code": "02160", "category": "flexibility_mind", "titleFa": "یوگا قدرتی (وینیاسا / پاور یوگا)", "titleEn": "Yoga, Power / Vinyasa", "met": 4.0, "intensity": "moderate" },
+    { "id": "met_pilates", "code": "02105", "category": "flexibility_mind", "titleFa": "پیلاتس", "titleEn": "Pilates, general", "met": 3.0, "intensity": "moderate" },
+    { "id": "met_stretching", "code": "02101", "category": "flexibility_mind", "titleFa": "کششی، موبیلیتی و گرم‌کردن / سردکردن", "titleEn": "Stretching, mobility, mild warmup/cooldown", "met": 2.3, "intensity": "light" },
+
+    { "id": "met_walk_slow", "code": "17152", "category": "daily_walking", "titleFa": "پیاده‌روی آرام (۳.۵ کیلومتر بر ساعت)", "titleEn": "Walking, slow pace (3.5 km/h)", "met": 2.8, "intensity": "light" },
+    { "id": "met_walk_moderate", "code": "17190", "category": "daily_walking", "titleFa": "پیاده‌روی معمولی (۵ کیلومتر بر ساعت)", "titleEn": "Walking, moderate pace (5 km/h)", "met": 3.5, "intensity": "moderate" },
+    { "id": "met_walk_brisk", "code": "17200", "category": "daily_walking", "titleFa": "پیاده‌روی تند ورزشی (۶ کیلومتر بر ساعت)", "titleEn": "Walking, brisk pace (6 km/h)", "met": 4.8, "intensity": "moderate" },
+    { "id": "met_stairs_up", "code": "17133", "category": "daily_walking", "titleFa": "بالا رفتن از پله", "titleEn": "Stair climbing, moderate", "met": 4.0, "intensity": "moderate" },
+    { "id": "met_dance_aerobic", "code": "03015", "category": "daily_walking", "titleFa": "زومبا و رقص هوازی", "titleEn": "Aerobic dance / Zumba", "met": 6.5, "intensity": "vigorous" }
+  ]
+}

@@ -1,6 +1,7 @@
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import Icon from '@shared/ui/Icon.jsx'
+import CardHeader from '@shared/ui/CardHeader.jsx'
 
 const FLOW_LEVELS_DATA = [
   { id: 'spotting', label: 'لکه‌بینی', labelEn: 'Spotting', detail: 'بدون نیاز به تعویض', bars: 1 },
@@ -29,23 +30,20 @@ export default function CyclePeriodFlowCard({
   return (
     <div className="rounded-[24px] bg-gradient-to-bl from-white to-[#FFF4F6] dark:from-slate-900 dark:to-rose-950/20 border border-rose-200/60 dark:border-white/10 shadow-[0_2px_12px_rgba(0,0,0,0.03)] p-4 text-start mb-4">
       {/* 1. Header */}
-      <div className="flex items-center justify-between gap-2.5 mb-3">
-        <div className="flex items-center gap-2">
-          <div className="w-[26px] h-[26px] rounded-full bg-[#FF4D6D]/14 text-[#FF4D6D] flex items-center justify-center shrink-0">
-            <Icon name="drop" size={13} />
+      <CardHeader
+        title={isFa ? 'روزهای پریود' : 'Period Days'}
+        icon="drop"
+        tone="rose"
+        showOpen={false}
+        className="mb-3!"
+        actions={
+          <div className="px-2.5 py-1 rounded-full bg-[#FF4D6D]/12 text-[#FF4D6D] text-[9.5px] font-extrabold">
+            {left === 0
+              ? (isFa ? 'روز آخر' : 'Last day')
+              : (isFa ? `${toPersianDigits(left)} روز دیگر` : `${left} days left`)}
           </div>
-
-          <h4 className="text-[13px] font-extrabold text-[#0A090A] dark:text-white m-0">
-            {isFa ? 'روزهای پریود' : 'Period Days'}
-          </h4>
-        </div>
-
-        <div className="px-2.5 py-1 rounded-full bg-[#FF4D6D]/12 text-[#FF4D6D] text-[9.5px] font-extrabold">
-          {left === 0
-            ? (isFa ? 'روز آخر' : 'Last day')
-            : (isFa ? `${toPersianDigits(left)} روز دیگر` : `${left} days left`)}
-        </div>
-      </div>
+        }
+      />
 
       {/* 2. Days of the bleed segmented bars row */}
       <div className="flex items-end justify-between gap-1.5 mb-3.5">

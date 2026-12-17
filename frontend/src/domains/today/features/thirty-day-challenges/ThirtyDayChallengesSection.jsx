@@ -36,7 +36,7 @@ export default function ThirtyDayChallengesSection({ className = '' }) {
         {/* Section Header */}
         <div className="mb-3 flex items-center justify-between gap-3 px-0.5">
           <div className="flex min-w-0 items-center gap-2.5">
-            <CardIcon name="trophy" tone="blue" size="sm" className="shadow-2xs" />
+            <CardIcon name="trophy" tone="blue" size="md" className="shadow-2xs" />
             <h3 className="m-0 min-w-0 truncate text-lg font-extrabold leading-tight tracking-tight text-[var(--label)] sm:text-xl">
               چالش‌های ۳۰ روزه
             </h3>

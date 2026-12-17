@@ -1,6 +1,7 @@
 import { motion, AnimatePresence } from 'framer-motion'
 import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import Icon from '@shared/ui/Icon.jsx'
+import { womensAsset } from '../../lib/womens/womens-model.js'
 
 /**
  * CyclePreviewDialog
@@ -20,9 +21,13 @@ export default function CyclePreviewDialog({ isOpen = false, onClose = () => {} 
           exit={{ opacity: 0, scale: 0.94 }}
           className="w-full max-w-sm rounded-[28px] bg-gradient-to-b from-rose-50 to-white dark:from-slate-900 dark:to-slate-950 border border-rose-200/60 dark:border-white/10 shadow-2xl p-6 text-center select-none"
         >
-          {/* Flower Icon with Glow */}
-          <div className="mx-auto w-16 h-16 rounded-full bg-rose-500/10 text-rose-500 flex items-center justify-center mb-4 ring-8 ring-rose-500/5">
-            <Icon name="flower" size={32} />
+          {/* Delband Lotus Icon with Glow */}
+          <div className="mx-auto w-16 h-16 rounded-full bg-[#FFE4E8] dark:bg-rose-500/15 flex items-center justify-center mb-4 ring-8 ring-[#FFE4E8]/40">
+            <img
+              src={womensAsset('women-lotus.svg')}
+              alt=""
+              className="w-9 h-9 object-contain"
+            />
           </div>
 
           {/* Title & Badge */}

@@ -86,7 +86,7 @@ export default function StructuralBalance() {
     return results.some(r => r.needsAnchor)
   }, [results])
 
-  return <div className="narrow pb-12">
+  return <div className="narrow pb-12 relative isolate min-h-screen">
     <PageHeader
       title={isFa ? 'تعادل ساختاری عضلات' : t('Structural balance')}
       subtitle={isFa
@@ -94,6 +94,7 @@ export default function StructuralBalance() {
         : t('Compare your lifts against a published ratio table to find the weak link.')}
       icon="scale"
       iconColor="blue"
+      heroImage="hero-structural-balance.webp"
       onBack={() => (window.history.length > 1 ? nav(-1) : nav('/stats'))}
       onShare={() => share.open(buildBalanceShareCard({
         isFa,

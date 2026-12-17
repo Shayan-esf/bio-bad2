@@ -14,10 +14,7 @@ export function FinishPrCard({ isFa, prs, e1prs, prCount, st }) {
         <div className="finish-pr-lead">
           <CardIcon name="trophy" tone="amber" size="md" />
           <div className="finish-card-header-text">
-            <h3 className="finish-card-title">{isFa ? 'رکوردهای شخصی جدید!' : t('New personal records!')}</h3>
-            <p className="finish-card-sub">
-              {isFa ? `${toPersianDigits(prCount)} رکورد در این جلسه شکسته شد` : `${prCount} records achieved today`}
-            </p>
+            <h3 className="finish-card-title text-[18px]">{isFa ? 'رکوردهای شخصی جدید!' : t('New personal records!')}</h3>
           </div>
         </div>
         <span className="finish-pr-count-pill">

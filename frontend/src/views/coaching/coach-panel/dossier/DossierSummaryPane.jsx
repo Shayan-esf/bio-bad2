@@ -1,8 +1,11 @@
 import { motion, useReducedMotion } from 'framer-motion'
+import { useMemo } from 'react'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
+import { fmtNum } from '@shared/lib/i18n/format.js'
 import Icon from '@shared/ui/Icon.jsx'
 import CoachSessionQuotaBanner from '@domains/coaching/components/CoachSessionQuotaBanner.jsx'
 import { sessionsRemaining } from '@domains/coaching/lib/trainer/coach-overview.js'
+import { estimateRoutineBurn, estimateWorkoutBurnLocal } from '@domains/workout/lib/mets-burn.js'
 import { useUI } from '@store/ui/useUI.js'
 import DossierAllSectionsSheet from './DossierAllSectionsSheet.jsx'
 
@@ -71,6 +74,88 @@ export default function DossierSummaryPane({
   const billing = trainee.billing || {}
   const notes = trainee.notes || {}
   const medical = [notes.injuries, notes.prohibitedExercises].filter(Boolean).join(' — ')
+
+  // Coach-facing weekly METs energy expenditure & diet-load alignment
+  const energySummary = useMemo(() => {
+    const profile = {
+      weightKg: weight ?? trainee.weightKg ?? trainee.weight ?? null,
+      heightCm: trainee.heightCm ?? trainee.height ?? null,
+      age: trainee.age ?? null,
+      sex: trainee.gender ?? trainee.sex ?? null,
+    }
+    const logged = Array.isArray(trainee.workouts)
+      ? trainee.workouts
+      : Array.isArray(trainee.recentWorkouts)
+        ? trainee.recentWorkouts
+        : []
+
+    let source = null
+    let weeklyGrossKcal = 0
+    let weeklyNetActiveKcal = 0
+    let totalMin = 0
+    let weightedMet = 0
+    let sessions = 0
+
+    if (logged.length > 0) {
+      const cutoff = Date.now() - 7 * 86400000
+      const recent = logged.filter(w => {
+        const ts = Number(w?.end || w?.start) || (w?.d ? Date.parse(`${String(w.d).slice(0, 10)}T12:00:00Z`) : 0)
+        return !ts || ts >= cutoff
+      })
+      const list = recent.length > 0 ? recent : logged.slice(-4)
+      for (const w of list) {
+        const burn = estimateWorkoutBurnLocal(w, profile)
+        if (!burn) continue
+        weeklyGrossKcal += burn.grossKcal
+        weeklyNetActiveKcal += burn.netActiveKcal
+        totalMin += burn.durationMin
+        weightedMet += burn.effectiveAvgMet * burn.durationMin
+        sessions += 1
+      }
+      if (sessions > 0) source = 'logged'
+    }
+
+    if (!source) {
+      const planDays = Array.isArray(trainee.planDays)
+        ? trainee.planDays
+        : Array.isArray(trainee.routines)
+          ? trainee.routines
+          : []
+      for (const day of planDays) {
+        const ex = day?.exercises || day?.ex || []
+        if (!ex.length) continue
+        const burn = estimateRoutineBurn({ ...day, ex }, { calories: { profile } })
+        if (!burn) continue
+        weeklyGrossKcal += burn.grossKcal
+        weeklyNetActiveKcal += burn.netActiveKcal
+        totalMin += burn.durationMin
+        weightedMet += burn.effectiveAvgMet * burn.durationMin
+        sessions += 1
+      }
+      if (sessions > 0) source = 'planned'
+    }
+
+    if (!source) return null
+
+    const avgMet = totalMin > 0 ? Number((weightedMet / totalMin).toFixed(2)) : 0
+    const dailyActiveAvg = Math.round(weeklyNetActiveKcal / 7)
+    const dietTargetKcal = Number(
+      trainee.nutrition?.targetCalories ??
+      trainee.dietPlan?.targetKcal ??
+      trainee.targetCalories ??
+      0
+    ) || null
+
+    return {
+      source,
+      sessions,
+      weeklyGrossKcal: Math.round(weeklyGrossKcal),
+      weeklyNetActiveKcal: Math.round(weeklyNetActiveKcal),
+      dailyActiveAvg,
+      avgMet,
+      dietTargetKcal,
+    }
+  }, [trainee, weight])
 
   const fade = (delay = 0) => ({
     initial: reduce ? false : { opacity: 0, y: 8 },
@@ -145,6 +230,36 @@ export default function DossierSummaryPane({
           )}
         </SummaryRow>
       </SummaryGroup>
+
+      {energySummary && (
+        <SummaryGroup
+          {...fade(0.14)}
+          title={energySummary.source === 'logged' ? 'انرژی و شدت تمرین (۷ روز اخیر · METs)' : 'بار متابولیک برنامه هفتگی (METs)'}
+        >
+          <SummaryRow label="مصرف انرژی هفتگی">
+            <span>{fa(fmtNum(energySummary.weeklyNetActiveKcal))} کیلوکالری خالص</span>
+            <span className="block text-[10.5px] font-semibold text-[var(--label-3)]">
+              کل: {fa(fmtNum(energySummary.weeklyGrossKcal))} کیلوکالری در {fa(energySummary.sessions)} جلسه
+            </span>
+          </SummaryRow>
+
+          <SummaryRow label="میانگین شدت (MET)">
+            <span dir="ltr">{fa(energySummary.avgMet)} MET</span>
+            <span className="block text-[10.5px] font-semibold text-[var(--label-3)]">
+              میانگین روزانه: +{fa(fmtNum(energySummary.dailyActiveAvg))} کالری فعال
+            </span>
+          </SummaryRow>
+
+          {energySummary.dietTargetKcal && (
+            <SummaryRow label="هم‌خوانی با رژیم">
+              <span>رژیم {fa(fmtNum(energySummary.dietTargetKcal))} کیلوکالری</span>
+              <span className="block text-[10.5px] font-semibold text-[var(--label-3)]">
+                خالص دریافتی پس از تمرین: ~{fa(fmtNum(Math.max(0, energySummary.dietTargetKcal - energySummary.dailyActiveAvg)))} کیلوکالری/روز
+              </span>
+            </SummaryRow>
+          )}
+        </SummaryGroup>
+      )}
 
       <SummaryGroup {...fade(0.16)} title="دوره و مالی">
         <SummaryRow label="وضعیت دوره">

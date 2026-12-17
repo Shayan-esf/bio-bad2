@@ -56,7 +56,7 @@ describe('StatAchievementPanel', () => {
     render()
     expect(host.textContent).toContain('نقره')
     expect(host.textContent).toContain('ریتم پایدار')
-    expect(host.textContent).toContain('مرحله ۳ از ۵')
+    expect(host.textContent).not.toContain('مرحله ۳ از ۵')
     expect(host.textContent).toContain('۵۰٪')
     expect(host.textContent).toContain('۲ جلسه تا طلا')
     expect(host.textContent).toContain('۱۰ جلسه ثبت‌شده در ماه جاری')
