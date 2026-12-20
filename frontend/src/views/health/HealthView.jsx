@@ -371,7 +371,7 @@ export default function HealthView({ scoreDetails = false }) {
   )
   if (scoreDetails) {
     const scoreHeroTone = scoreTab === 'stamina' ? 'purple' : scoreTab === 'recovery' ? 'blue' : 'emerald'
-    const scoreHeroImage = scoreTab === 'stamina' ? 'hero-energy.webp' : scoreTab === 'recovery' ? 'hero-oxygen.webp' : 'hero-steps.webp'
+    const scoreHeroImage = scoreTab === 'stamina' ? 'hero-assistant.webp' : scoreTab === 'recovery' ? 'hero-oxygen.webp' : 'hero-steps.webp'
     return (
       <div className="narrow page-sections pb-24 text-start relative isolate">
         <PageHeader
