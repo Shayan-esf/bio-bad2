@@ -6,10 +6,45 @@ import { fmtNum, weekStartOf, SATURDAY, todayISO } from '@shared/lib/i18n/format
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { Button } from '@shared/ui/controls.jsx'
 import Icon from '@shared/ui/Icon.jsx'
-import { MUSCLES, MUSCLE_NAME, loadOfWorkouts, loadOfWeeklyPlan, muscleBalanceWindow } from '../../../exercises/lib/muscles.js'
+import { MUSCLES, MUSCLE_NAME, muscleWeightsOf, loadOfWorkouts, muscleBalanceWindow } from '../../../exercises/lib/muscles.js'
+import { EXIDX } from '../../../exercises/lib/exercises.js'
+import { queueOf } from '../../../sync/lib/queue.js'
 import { buildSyncedGoals } from '../../../goals/lib/goals-model.js'
 
 const CORE_OR_SMALL_MUSCLES = new Set(['abs', 'obliques', 'forearm', 'serratus', 'tibialis', 'hip-flexors', 'adductors'])
+
+/**
+ * Counts direct (primary) sets per muscle programmed in the user's live weekly plan.
+ * Unlike effective load (which adds 0.4× for every supporting muscle and can inflate
+ * shoulders to 70+ sets), this reflects the real programmed sets tailored to the user's plan.
+ */
+function planPrimarySetsByMuscle(S) {
+  const routines = new Map((S?.routines || []).map(r => [r.id, r]))
+  const customEx = Object.fromEntries((S?.customEx || []).map(e => [e.id, e]))
+  const q = queueOf(S)
+  const queued = new Set(q ? (S.queue.ids || []) : [])
+  const ids = [
+    ...Object.values(S?.week || {}).flatMap(v => [].concat(v || [])).filter(id => !queued.has(id)),
+    ...(q ? q.ids : []),
+  ]
+  const counts = {}
+  for (const id of ids) {
+    const routine = routines.get(id)
+    if (!routine) continue
+    for (const item of (routine.ex || [])) {
+      const setCount = Math.max(0, Number(item?.sets) || 1)
+      if (!setCount) continue
+      const ex = customEx[item?.id] || EXIDX[item?.id] || item
+      const weights = muscleWeightsOf(ex)
+      const top = Math.max(0, ...Object.values(weights))
+      if (!top) continue
+      for (const [slug, w] of Object.entries(weights)) {
+        if (w >= top) counts[slug] = (counts[slug] || 0) + setCount
+      }
+    }
+  }
+  return counts
+}
 
 function buildPresetTargets(majorSets, minorSets) {
   const out = {}
@@ -25,7 +60,7 @@ export default function MuscleGoalsSheet({ close }) {
   const toast = useUI(s => s.toast)
   const isFa = baseLang(getLang()) === 'fa'
 
-  const plannedLoad = useMemo(() => loadOfWeeklyPlan(S), [S])
+  const plannedSets = useMemo(() => planPrimarySetsByMuscle(S), [S])
   const currentWeekLoad = useMemo(() => {
     const ws = isFa ? SATURDAY : weekStartOf(S)
     return loadOfWorkouts(muscleBalanceWindow(S.workouts, 7, Date.now(), todayISO(), ws))
@@ -38,10 +73,10 @@ export default function MuscleGoalsSheet({ close }) {
     for (const m of MUSCLES) {
       const saved = Number(savedTargets[m])
       if (Number.isFinite(saved) && saved >= 0 && savedTargets[m] != null) {
-        initial[m] = Math.round(saved)
+        initial[m] = Math.max(0, Math.min(40, Math.round(saved)))
       } else {
-        const planned = Math.round(plannedLoad[m] || 0)
-        initial[m] = planned > 0 ? planned : (CORE_OR_SMALL_MUSCLES.has(m) ? 6 : 10)
+        const planned = Math.round(plannedSets[m] || 0)
+        initial[m] = Math.max(0, Math.min(40, planned))
       }
     }
     return initial
@@ -95,8 +130,8 @@ export default function MuscleGoalsSheet({ close }) {
   const num = v => (isFa ? toPersianDigits(fmtNum(v)) : fmtNum(v))
 
   return (
-    <div className="flex flex-col gap-3">
-      <div className="flex items-start justify-between gap-2 pb-2 border-b border-[var(--sep)]">
+    <div className="flex flex-col gap-3 w-full min-w-0 overflow-x-hidden">
+      <div className="flex items-start justify-between gap-2 pb-2 border-b border-[var(--sep)] min-w-0">
         <div className="flex items-center gap-2.5 min-w-0">
           <span className="h-9 w-9 rounded-xl bg-[var(--surface-2)] border border-[var(--sep)] flex items-center justify-center shrink-0 text-[var(--label)]">
             <Icon name="target" size={18} />
@@ -123,40 +158,43 @@ export default function MuscleGoalsSheet({ close }) {
       </div>
 
       {/* Presets & Total */}
-      <div className="flex items-center justify-between gap-2 flex-wrap">
-        <div className="flex items-center gap-1.5 flex-wrap">
+      <div className="flex flex-col gap-2 w-full min-w-0">
+        <div className="grid grid-cols-3 gap-1.5 w-full min-w-0">
           <button
             type="button"
             onClick={() => applyPreset(8, 5)}
-            className="rounded-full border border-[var(--sep)] bg-[var(--surface-2)] px-2.5 py-1 text-[11px] font-bold text-[var(--label)] hover:bg-[var(--surface-3)] transition-colors"
+            className="w-full min-w-0 truncate rounded-full border border-[var(--sep)] bg-[var(--surface-2)] px-2 py-1.5 text-[11px] font-bold text-[var(--label)] hover:bg-[var(--surface-3)] transition-colors"
           >
             {t("Maintain (8)")}
           </button>
           <button
             type="button"
             onClick={() => applyPreset(12, 8)}
-            className="rounded-full border border-[var(--sep)] bg-[var(--surface-2)] px-2.5 py-1 text-[11px] font-bold text-[var(--label)] hover:bg-[var(--surface-3)] transition-colors"
+            className="w-full min-w-0 truncate rounded-full border border-[var(--sep)] bg-[var(--surface-2)] px-2 py-1.5 text-[11px] font-bold text-[var(--label)] hover:bg-[var(--surface-3)] transition-colors"
           >
             {t("Balanced (12)")}
           </button>
           <button
             type="button"
             onClick={() => applyPreset(16, 10)}
-            className="rounded-full border border-[var(--sep)] bg-[var(--surface-2)] px-2.5 py-1 text-[11px] font-bold text-[var(--label)] hover:bg-[var(--surface-3)] transition-colors"
+            className="w-full min-w-0 truncate rounded-full border border-[var(--sep)] bg-[var(--surface-2)] px-2 py-1.5 text-[11px] font-bold text-[var(--label)] hover:bg-[var(--surface-3)] transition-colors"
           >
             {t("High (16)")}
           </button>
         </div>
-        <span className="text-xs font-extrabold tabular-nums text-[var(--label-2)]">
-          {isFa ? `مجموع: ${num(totalTargetSets)} ست` : `Total: ${num(totalTargetSets)} sets`}
-        </span>
+        <div className="flex items-center justify-end">
+          <span className="text-xs font-extrabold tabular-nums text-[var(--label-2)]">
+            {isFa ? `مجموع: ${num(totalTargetSets)} ست` : `Total: ${num(totalTargetSets)} sets`}
+          </span>
+        </div>
       </div>
 
       {/* Muscle Rows */}
-      <div className="flex flex-col gap-1.5 max-h-[52vh] overflow-y-auto pe-0.5">
+      <div className="flex flex-col gap-1.5 w-full min-w-0">
         {MUSCLES.map(m => {
           const val = targets[m] ?? 0
           const done = Math.round((currentWeekLoad[m] || 0) * 10) / 10
+          const planned = Math.round(plannedSets[m] || 0)
           return (
             <div
               key={m}
@@ -166,8 +204,10 @@ export default function MuscleGoalsSheet({ close }) {
                 <div className="text-xs font-bold text-[var(--label)] truncate">
                   {t(MUSCLE_NAME[m])}
                 </div>
-                <div className="text-[11px] text-[var(--label-2)] tabular-nums">
-                  {isFa ? `این هفته: ${num(done)} ست` : `This week: ${num(done)} sets`}
+                <div className="text-[11px] text-[var(--label-2)] tabular-nums truncate">
+                  {planned > 0
+                    ? (isFa ? `برنامه: ${num(planned)} ست · این هفته: ${num(done)} ست` : `Plan: ${num(planned)} · This week: ${num(done)}`)
+                    : (isFa ? `این هفته: ${num(done)} ست` : `This week: ${num(done)} sets`)}
                 </div>
               </div>
               <div className="flex items-center gap-1.5 shrink-0">
@@ -198,13 +238,13 @@ export default function MuscleGoalsSheet({ close }) {
         })}
       </div>
 
-      {/* Footer Actions */}
-      <div className="flex items-center gap-2 pt-2 border-t border-[var(--sep)]">
-        <Button variant="tinted" className="shrink-0" onClick={handleResetToPlan}>
-          {t("Reset")}
-        </Button>
-        <Button variant="primary" className="grow" onClick={handleSave}>
+      {/* Footer Actions — one full-width button per row */}
+      <div className="flex flex-col gap-2 pt-2 border-t border-[var(--sep)] w-full min-w-0">
+        <Button variant="primary" className="w-full" onClick={handleSave}>
           {t("Save goals")}
+        </Button>
+        <Button variant="tinted" className="w-full" onClick={handleResetToPlan}>
+          {t("Reset")}
         </Button>
       </div>
     </div>
