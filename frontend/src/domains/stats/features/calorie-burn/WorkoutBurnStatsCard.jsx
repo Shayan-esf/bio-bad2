@@ -37,15 +37,15 @@ export default function WorkoutBurnStatsCard({ S, workouts = [], nav: navProp })
     <section
       className="card card-energy card-spec trend-widget trend-widget-weight relative overflow-hidden cursor-pointer select-none text-start"
       dir={isFa ? 'rtl' : 'ltr'}
-      aria-label={isFa ? 'تحلیل کالری‌سوزی و شدت تمرینات' : 'Workout calorie burn overview'}
+      aria-label={t("Workout calorie burn overview")}
       {...tappable(openDetail)}
     >
       <CardHeader
-        title={isFa ? 'کالری‌سوزی تمرینات' : 'Workout Calorie Burn'}
-        subtitle={isFa ? 'مجموع ۴ هفته اخیر' : 'Last 4 weeks'}
+        title={t("Workout Calorie Burn")}
+        subtitle={t("Last 4 weeks")}
         icon="flame"
         tone="peach"
-        openLabel={isFa ? 'جزئیات' : t('Open')}
+        openLabel={t("Open")}
         onOpen={openDetail}
       />
 
@@ -56,7 +56,7 @@ export default function WorkoutBurnStatsCard({ S, workouts = [], nav: navProp })
             {num(analytics.totalGross)}
           </span>
           <span className="card-spec-unit text-[13px] text-[var(--label-3)]">
-            {isFa ? 'کیلوکالری' : 'kcal'}
+            {t("kcal")}
           </span>
         </div>
 
@@ -66,7 +66,7 @@ export default function WorkoutBurnStatsCard({ S, workouts = [], nav: navProp })
             <bdi dir="ltr">
               {analytics.wowDeltaPct > 0 ? `+${pct(analytics.wowDeltaPct)}` : pct(analytics.wowDeltaPct)}
             </bdi>
-            <span>{isFa ? 'هفته جاری' : 'WoW'}</span>
+            <span>{t("WoW")}</span>
           </div>
         ) : (
           <div className="card-spec-badge orange">
@@ -112,14 +112,14 @@ export default function WorkoutBurnStatsCard({ S, workouts = [], nav: navProp })
       <div className="flex items-center gap-3 mt-3.5 relative z-10">
         <div className="flex-1 min-w-0">
           <div className="text-[10px] font-semibold text-slate-400 mb-0.5">
-            {isFa ? 'میانگین هر جلسه' : 'Avg / session'}
+            {t("Avg / session")}
           </div>
           <div className="text-sm font-black text-slate-900 dark:text-white tabular-nums">
             {analytics.avgPerSession > 0 ? (
               <>
                 {num(analytics.avgPerSession)}{' '}
                 <span className="text-[9px] font-normal text-slate-400">
-                  {isFa ? 'کالری' : 'kcal'}
+                  {t("kcal")}
                 </span>
               </>
             ) : '--'}
@@ -130,7 +130,7 @@ export default function WorkoutBurnStatsCard({ S, workouts = [], nav: navProp })
 
         <div className="flex-1 min-w-0">
           <div className="text-[10px] font-semibold text-slate-400 mb-0.5">
-            {isFa ? 'میانگین شدت' : 'Avg intensity'}
+            {t("Avg intensity")}
           </div>
           <div className="text-sm font-black text-orange-600 dark:text-orange-400 tabular-nums">
             {analytics.avgMet > 0 ? (

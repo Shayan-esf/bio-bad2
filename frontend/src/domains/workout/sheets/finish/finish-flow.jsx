@@ -110,7 +110,7 @@ export function finishWorkoutSheet() {
             <Icon name="dumbbell" style={{ fontSize: 26 }} />
           </div>
           <h3 style={{ fontSize: 18, fontWeight: 800, margin: '0 0 6px', color: 'var(--label)' }}>
-            {isFa ? 'هنوز تمرینت تموم نشده!' : t('Workout Incomplete')}
+            {t("Workout Incomplete")}
           </h3>
           <p style={{ fontSize: 13, color: 'var(--label-2)', margin: 0, lineHeight: 1.5 }}>
             {isFa
@@ -170,7 +170,7 @@ export function finishWorkoutSheet() {
           <Icon name="sparkles" style={{ width: 18, height: 18, flexShrink: 0, color: 'var(--blue)', marginTop: 2 }} />
           <div style={{ textAlign: 'start', minWidth: 0 }}>
             <div style={{ fontSize: 13, fontWeight: 700, lineHeight: 1.6 }}>
-              {isFa ? 'پیشرفتت ارزشمنده' : 'Your progress matters'}
+              {t("Your progress matters")}
             </div>
             <div style={{ color: 'var(--label-2)', fontSize: 12, lineHeight: 1.7, marginTop: 2 }}>
               {isFa
@@ -188,7 +188,7 @@ export function finishWorkoutSheet() {
             style={{ width: '100%', justifyContent: 'center', fontWeight: 800, padding: '12px' }}
             onClick={close}
           >
-            {isFa ? 'ادامه تمرین و تکمیل هدف' : t('Continue workout')}
+            {t("Continue workout")}
           </Button>
 
           <Button
@@ -197,7 +197,7 @@ export function finishWorkoutSheet() {
             style={{ width: '100%', justifyContent: 'center', fontWeight: 600 }}
             onClick={() => { close(); doFinishWorkout() }}
           >
-            {isFa ? 'پایان زودهنگام و ذخیره پیشرفت' : t('Finish early & save progress')}
+            {t("Finish early & save progress")}
           </Button>
 
         </div>

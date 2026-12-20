@@ -113,12 +113,12 @@ export function MeasurementLog({ sourceDate, close }) {
             setDate(newIso)
             setShowCalendar(false)
           } else {
-            toast(isFa ? 'تاریخ نمی‌تواند در آینده باشد' : 'Date cannot be in the future')
+            toast(t("Date cannot be in the future"))
           }
         }}
         S={S}
         tone="purple"
-        title={isFa ? 'تقویم خورشیدی اندازه‌گیری' : 'Select Date'}
+        title={t("Select Date")}
         disableFuture={true}
       />
     </div>
@@ -131,8 +131,8 @@ export function MeasurementLog({ sourceDate, close }) {
         const suggested = lastValue ?? measurementSuggestedValue(rules, isImperial)
         const setValue = value => setValues(previous => ({ ...previous, [key]: value }))
         const suggestionLabel = lastValue == null
-          ? (isFa ? 'مقدار پیشنهادی' : 'Suggested')
-          : (isFa ? 'آخرین ثبت' : 'Last recorded')
+          ? (t("Suggested"))
+          : (t("Last recorded"))
         return <div className="measure-field" key={key}>
           <label className="block">
             <span className="block text-xs font-medium mb-1.5">{t(field.label)}</span>

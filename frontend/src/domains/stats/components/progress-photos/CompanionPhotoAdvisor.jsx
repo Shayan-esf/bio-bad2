@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import React, { useMemo } from 'react'
 import Icon from '@shared/ui/Icon.jsx'
 import { getPhotoMeta } from '@domains/stats/lib/progress-photos-meta.js'
@@ -31,37 +32,37 @@ export default function CompanionPhotoAdvisor({
 
     // 3. Recommended Pose & Short Crisp Advice
     let recommendedPose = 'front'
-    let poseLabel = isFa ? 'روبرو (تمام‌قد)' : 'Front'
+    let poseLabel = t("Front")
     let shortText = ''
 
     if (allPhotos.length === 0) {
       recommendedPose = 'front'
-      poseLabel = isFa ? 'روبرو (تمام‌قد)' : 'Front'
+      poseLabel = t("Front")
       shortText = isFa
         ? 'ثبت نمای تمام‌قد روبرو برای تعیین وضعیت مبنا'
         : 'Log full-length front photo for baseline'
     } else if (lastPose === 'front') {
       recommendedPose = 'back'
-      poseLabel = isFa ? 'پشت (زیربغل و کول)' : 'Back / Lats'
+      poseLabel = t("Back / Lats")
       shortText = isFa
         ? 'عکس قبلی از روبرو بود؛ زاویه پشت را برای بررسی تقارن ثبت کن'
         : 'Previous photo was front. Take back pose to check symmetry'
     } else if (lastPose === 'back') {
       recommendedPose = 'side'
-      poseLabel = isFa ? 'نیم‌رخ / پهلو' : 'Side'
+      poseLabel = t("Side")
       shortText = isFa
         ? 'زاویه نیم‌رخ برای سنجش ضخامت سینه و تفکیک شکم'
         : 'Log side profile to evaluate chest thickness and core'
     } else {
       recommendedPose = 'front'
-      poseLabel = isFa ? 'روبرو (انقباض)' : 'Front'
+      poseLabel = t("Front")
       shortText = isFa
         ? 'ثبت تصویر جدید روبرو برای مقایسه روند هایپرتروفی'
         : 'Update front pose to compare hypertrophy progress'
     }
 
     const conditionTag = hasTrainedToday
-      ? (isFa ? '🔥 پمپ پس از تمرین' : 'Post-workout')
+      ? (t("Post-workout"))
       : null
 
     return {
@@ -119,7 +120,7 @@ export default function CompanionPhotoAdvisor({
           className="px-3.5 py-2 rounded-xl text-xs font-black bg-orange-600 hover:bg-orange-500 text-white shadow-xs cursor-pointer transition-all active:scale-95 disabled:opacity-50 shrink-0 flex items-center gap-1.5 whitespace-nowrap"
         >
           <Icon name="plus" size={13} />
-          <span>{isFa ? 'ثبت عکس' : 'Add Photo'}</span>
+          <span>{t("Add Photo")}</span>
         </button>
       </div>
     </div>

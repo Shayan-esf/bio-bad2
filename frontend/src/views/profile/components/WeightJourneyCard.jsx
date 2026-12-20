@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import React from 'react'
 import Icon from '@shared/ui/Icon.jsx'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
@@ -29,9 +30,9 @@ export default function WeightJourneyCard({
 
   return (
     <ProfileBox
-      title={isFa ? 'مسیر وزن و هدف' : 'Weight & Goal Journey'}
+      title={t("Weight & Goal Journey")}
       onMore={onOpenWeightTrend}
-      moreLabel={isFa ? 'روند وزن' : 'Trend'}
+      moreLabel={t("Trend")}
       glowColor="rgba(14, 165, 233, 0.14)"
     >
       {/* Header row with Privacy Toggle */}
@@ -52,12 +53,12 @@ export default function WeightJourneyCard({
           </div>
           <div className="mt-1.5 text-[11px] font-semibold text-[var(--label-2)]">
             {hidden
-              ? (isFa ? 'مقادیر برای حفظ حریم خصوصی مخفی شده‌اند' : 'Values hidden for privacy')
+              ? (t("Values hidden for privacy"))
               : targetWeight
                 ? (isFa
                     ? `${fmt(progressPct)}٪ مسیر تا وزن هدف طی شده`
                     : `${progressPct}% of goal reached`)
-                : (isFa ? 'وزن هدف هنوز تعیین نشده است' : 'No target weight set yet')}
+                : (t("No target weight set yet"))}
           </div>
         </div>
 
@@ -71,14 +72,14 @@ export default function WeightJourneyCard({
               }`}
               dir="ltr"
             >
-              {delta30 > 0 ? `+${fmt(delta30)}` : fmt(delta30)} {isFa ? 'کگ' : 'kg'}
+              {delta30 > 0 ? `+${fmt(delta30)}` : fmt(delta30)} {t("kg")}
             </span>
           )}
           <button
             type="button"
             onClick={onToggleHidden}
-            aria-label={hidden ? (isFa ? 'نمایش وزن' : 'Show weight') : (isFa ? 'مخفی کردن وزن' : 'Hide weight')}
-            title={hidden ? (isFa ? 'نمایش وزن' : 'Show weight') : (isFa ? 'مخفی کردن وزن' : 'Hide weight')}
+            aria-label={hidden ? (t("Show weight")) : (t("Hide weight"))}
+            title={hidden ? (t("Show weight")) : (t("Hide weight"))}
             className="w-8 h-8 rounded-full bg-[var(--surface-card)] border border-black/[0.06] dark:border-white/[0.1] hover:bg-[var(--surface-3)] flex items-center justify-center text-[var(--label-2)] cursor-pointer active:scale-90 transition-all"
           >
             {hidden ? (
@@ -107,10 +108,10 @@ export default function WeightJourneyCard({
         </div>
         <div className="mt-2 flex items-center justify-between text-[11px] font-bold text-[var(--label-3)] tabular-nums">
           <span>
-            {isFa ? 'شروع:' : 'Start:'} {startWeight ? mask(fmt(startWeight)) : '—'}
+            {t("Start:")} {startWeight ? mask(fmt(startWeight)) : '—'}
           </span>
           <span>
-            {isFa ? 'هدف:' : 'Goal:'} {targetWeight ? mask(fmt(targetWeight)) : '—'}
+            {t("Goal:")} {targetWeight ? mask(fmt(targetWeight)) : '—'}
           </span>
         </div>
       </div>

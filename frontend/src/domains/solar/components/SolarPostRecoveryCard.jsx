@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import { useEffect, useState } from 'react'
 import Icon from '@shared/ui/Icon.jsx'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
@@ -48,10 +49,10 @@ export default function SolarPostRecoveryCard({
           </span>
           <div>
             <div className="text-[13px] font-black text-[var(--label)]">
-              {isFa ? 'ریکاوری و تثبیت رنگ بعد از جلسه' : 'Post-Tan Recovery & Color Lock'}
+              {t("Post-Tan Recovery & Color Lock")}
             </div>
             <div className="text-[10px] font-medium text-[var(--label-3)]">
-              {isFa ? 'دستورالعمل حیاتی تثبیت ملانین پوست' : 'Melanin stabilization protocols'}
+              {t("Melanin stabilization protocols")}
             </div>
           </div>
         </div>
@@ -64,7 +65,7 @@ export default function SolarPostRecoveryCard({
           }`}
         >
           {status.showerReady
-            ? isFa ? 'دوش مجاز است' : 'Shower allowed'
+            ? t("Shower allowed")
             : isFa ? `${n(hoursLeft)} ساعت و ${n(minsLeft)} دقیقه تا دوش` : `${hoursLeft}h ${minsLeft}m to shower`}
         </span>
       </div>
@@ -74,7 +75,7 @@ export default function SolarPostRecoveryCard({
         <div className="flex items-center justify-between gap-2">
           <div className="text-[11px] font-bold text-[var(--label)] flex items-center gap-1.5">
             <Icon name="drop" size={13} className="text-blue-500" />
-            <span>{isFa ? 'تاخیر در دوش گرفتن (حداقل ۳ ساعت):' : 'Shower delay protocol (min 3 hours):'}</span>
+            <span>{t("Shower delay protocol (min 3 hours):")}</span>
           </div>
           <span className="font-mono text-[12px] font-black text-amber-500">
             {status.showerReady ? '۱۰۰٪ تثبیت' : `${n(status.remainingMinutes)} دقیقه مانده`}
@@ -108,7 +109,7 @@ export default function SolarPostRecoveryCard({
         >
           <div className="flex items-center gap-2">
             <Icon name="cup" size={14} className={waterDrank ? 'text-emerald-500' : 'text-blue-500'} />
-            <span>{isFa ? 'نوشیدن ۵۰۰ml آب الکترولیت' : 'Drink 500ml water'}</span>
+            <span>{t("Drink 500ml water")}</span>
           </div>
           <Icon name={waterDrank ? 'checkCircle' : 'circle'} size={15} />
         </button>
@@ -124,7 +125,7 @@ export default function SolarPostRecoveryCard({
         >
           <div className="flex items-center gap-2">
             <Icon name="sparkles" size={14} className={lotionApplied ? 'text-emerald-500' : 'text-amber-500'} />
-            <span>{isFa ? 'لوسیون آبرسان فاقد عطر (After-Sun)' : 'Apply fragrance-free After-Sun'}</span>
+            <span>{t("Apply fragrance-free After-Sun")}</span>
           </div>
           <Icon name={lotionApplied ? 'checkCircle' : 'circle'} size={15} />
         </button>

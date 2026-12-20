@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import SubscriptionGem from './SubscriptionGem.jsx'
 import Icon from '@shared/ui/Icon.jsx'
 import { BILLING_CYCLES } from '../lib/subscription.js'
@@ -41,7 +42,7 @@ export default function SubscriptionHeroSection({
             letterSpacing: '-0.02em',
           }}
         >
-          {isFa ? 'هرچه بیوپاد بیشتر بداند، دقیق‌تر کمک می‌کند' : 'The more BioPad knows, the better it guides'}
+          {t("The more BioPad knows, the better it guides")}
         </h1>
 
         <p

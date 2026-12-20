@@ -1,6 +1,6 @@
 import { useState, useMemo } from 'react'
 import { motion } from 'framer-motion'
-import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
+import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import CardIcon from '@shared/ui/CardIcon.jsx'
 import Icon from '@shared/ui/Icon.jsx'
 import {
@@ -63,7 +63,7 @@ export default function StepsStreakCard({
         <div className="flex items-center gap-2.5 min-w-0">
           <CardIcon name="flame" tone="orange" size="sm" />
           <h3 className="text-[18px] font-black text-[var(--label)] m-0 truncate">
-            {isFa ? 'پیوستگی هفتگی' : 'Weekly Streak'}
+            {t("Weekly Streak")}
           </h3>
         </div>
 
@@ -80,7 +80,7 @@ export default function StepsStreakCard({
       <div className="p-3.5 rounded-2xl bg-[var(--surface-2)]/60 border border-[var(--border)]/60 mb-3.5">
         <div className="flex items-center justify-between text-xs mb-1.5">
           <span className="font-bold text-[var(--label)]">
-            {isFa ? 'مجموع هفته جاری' : 'Current Week Total'}
+            {t("Current Week Total")}
           </span>
           <span className="text-[11px] text-[var(--label-2)] font-semibold">
             {isFa
@@ -109,7 +109,7 @@ export default function StepsStreakCard({
         <div className="flex items-center gap-1.5 text-[11px] font-bold mt-2">
           {weekTotal === 0 ? (
             <span className="text-[var(--label-2)] font-medium">
-              {isFa ? 'داده‌ای برای مقایسه با هفته قبل ثبت نشده است' : 'No data recorded for week-on-week comparison'}
+              {t("No data recorded for week-on-week comparison")}
             </span>
           ) : (
             <>
@@ -187,21 +187,21 @@ export default function StepsStreakCard({
 
         <div className="grid grid-cols-3 gap-2 pt-2 border-t border-black/5 dark:border-white/5 text-center">
           <div>
-            <div className="text-[10px] opacity-75 font-semibold">{isFa ? 'گام' : 'Steps'}</div>
+            <div className="text-[10px] opacity-75 font-semibold">{t("Steps")}</div>
             <div className="text-xs sm:text-sm font-black mt-0.5">
               {stepsFormatNumber(selectedDay.steps)}
             </div>
           </div>
           <div className="border-x border-black/5 dark:border-white/5">
-            <div className="text-[10px] opacity-75 font-semibold">{isFa ? 'مسافت' : 'Distance'}</div>
+            <div className="text-[10px] opacity-75 font-semibold">{t("Distance")}</div>
             <div className="text-xs sm:text-sm font-black mt-0.5">
-              {stepsFormatDecimal(stepsDistanceFor(selectedDay.steps), 1)} {isFa ? 'کم' : 'km'}
+              {stepsFormatDecimal(stepsDistanceFor(selectedDay.steps), 1)} {t("km")}
             </div>
           </div>
           <div>
-            <div className="text-[10px] opacity-75 font-semibold">{isFa ? 'کالری' : 'Calories'}</div>
+            <div className="text-[10px] opacity-75 font-semibold">{t("Calories")}</div>
             <div className="text-xs sm:text-sm font-black mt-0.5">
-              {stepsFormatNumber(stepsCaloriesFor(selectedDay.steps))} {isFa ? 'کالری' : 'kcal'}
+              {stepsFormatNumber(stepsCaloriesFor(selectedDay.steps))} {t("kcal")}
             </div>
           </div>
         </div>

@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import Icon from '@shared/ui/Icon.jsx'
 
@@ -21,14 +22,14 @@ export default function MedicalSupplementGroups({
   isFa,
   isFuture,
 }) {
-  const t = (fa, en) => isFa ? fa : en
+  const tr = (fa, en) => (isFa ? fa : en)
   const digits = value => isFa ? toPersianDigits(value) : value
   const taken = new Set(takenList)
 
   return (
     <div className="space-y-3">
       {interactions.length > 0 && (
-        <aside aria-label={t('نکات روتین مکمل‌ها', 'Supplement routine notes')} className="space-y-2 border-s-2 border-blue-500/30 ps-2.5">
+        <aside aria-label={t("Supplement routine notes")} className="space-y-2 border-s-2 border-blue-500/30 ps-2.5">
           {interactions.map(note => (
             <div key={note.id} className={note.type === 'warning' ? 'text-amber-800 dark:text-amber-300' : 'text-blue-700 dark:text-blue-300'}>
               <p className="m-0 text-xs font-bold">{note.title}</p>
@@ -48,13 +49,13 @@ export default function MedicalSupplementGroups({
                 <Icon name={group.icon} size={15} className="text-blue-600 dark:text-blue-300" />
                 {isFa ? group.label : englishWindows[group.id] || group.label}
                 <span className="font-normal text-[var(--label-2)]">
-                  {t(digits(done) + ' از ' + digits(group.items.length), done + ' of ' + group.items.length)}
+                  {tr(digits(done) + ' از ' + digits(group.items.length), done + ' of ' + group.items.length)}
                 </span>
               </h3>
               {!isFuture && group.items.length > 1 && (
                 <button type="button" onClick={() => handleBatchToggleWindow(group.items)}
                   className="min-h-11 rounded-lg px-2 text-xs font-bold text-blue-700 hover:bg-blue-500/10 dark:text-blue-300">
-                  {complete ? t('لغو ثبت این گروه', 'Undo group logs') : t('ثبت باقی‌مانده‌ها', 'Log remaining')}
+                  {complete ? t("Undo group logs") : t("Log remaining")}
                 </button>
               )}
             </div>
@@ -67,7 +68,7 @@ export default function MedicalSupplementGroups({
                 return (
                   <li key={item.id} className={'relative ' + (completeItem ? 'bg-blue-500/5' : '')}>
                       <button type="button" disabled={isFuture} aria-pressed={completeItem}
-                        aria-label={t('مصرف ' + item.title, 'Intake for ' + item.title)}
+                        aria-label={tr('مصرف ' + item.title, 'Intake for ' + item.title)}
                         onClick={() => onToggleDayMedicalSupplement(item.id)}
                         className={'flex min-h-12 w-full min-w-0 items-center gap-2.5 px-2.5 py-2 text-start enabled:hover:bg-blue-500/5 disabled:opacity-70 ' + (hasDetails ? 'pe-11' : '')}>
                         <span className={'flex size-6 shrink-0 items-center justify-center rounded-lg border ' + (completeItem
@@ -82,14 +83,14 @@ export default function MedicalSupplementGroups({
                             {dose && timing && <span aria-hidden="true">·</span>}
                             {timing && <bdi>{timing}</bdi>}
                           </span>}
-                          {item.isCoachPrescribed && <span className="mt-0.5 block text-xs text-[var(--label-2)]">{t('برنامهٔ مربی', 'Coach plan')}</span>}
+                          {item.isCoachPrescribed && <span className="mt-0.5 block text-xs text-[var(--label-2)]">{t("Coach plan")}</span>}
                         </span>
                         {completeItem && <span className="shrink-0 text-xs font-bold text-blue-700 dark:text-blue-300">
-                          {t('ثبت شد', 'Logged')}
+                          {t("Logged")}
                         </span>}
                       </button>
                       {hasDetails && <details>
-                        <summary aria-label={t('جزئیات ' + item.title, 'Details for ' + item.title)}
+                        <summary aria-label={tr('جزئیات ' + item.title, 'Details for ' + item.title)}
                           className="absolute end-0 top-0 flex min-h-12 min-w-11 cursor-pointer list-none items-center justify-center text-[var(--label-2)] hover:text-[var(--label)] [&::-webkit-details-marker]:hidden">
                           <Icon name="info" size={16} />
                         </summary>
@@ -98,7 +99,7 @@ export default function MedicalSupplementGroups({
                           {!item.isCoachPrescribed && <button type="button"
                             onClick={() => removeFromRoutine(item)}
                             className="min-h-11 rounded-lg px-1 text-start text-xs font-bold text-rose-700 dark:text-rose-300">
-                            {t('حذف از روتین', 'Remove from routine')}
+                            {t("Remove from routine")}
                           </button>}
                         </div>
                       </details>}

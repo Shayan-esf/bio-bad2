@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import React from 'react'
 import Icon from '@shared/ui/Icon.jsx'
 import CardHeader from '@shared/ui/CardHeader.jsx'
@@ -53,7 +54,7 @@ export function SettingsAccountCard({
             </span>
           </span>
           <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-[var(--surface-2)] text-[var(--label-2)]">
-            <span className="sr-only">{isFa ? 'مشاهدهٔ حساب' : 'View profile'}</span>
+            <span className="sr-only">{t("View profile")}</span>
             <Icon name={isFa ? 'chevronLeft' : 'chevronRight'} size={14} />
           </span>
         </button>
@@ -61,13 +62,13 @@ export function SettingsAccountCard({
         {isQuestionnaireComplete ? (
           <div className="mt-3 flex items-center gap-2 rounded-xl bg-emerald-500/10 px-3 py-2.5 text-xs font-semibold text-emerald-700 dark:text-emerald-300">
             <Icon name="checkCircle" size={15} />
-            {isFa ? 'پرسش‌نامهٔ بیوپاد تکمیل شده' : 'BioPad questionnaire complete'}
+            {t("BioPad questionnaire complete")}
           </div>
         ) : (
           <div className="mt-3 rounded-xl bg-sky-500/[0.08] p-3">
             <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-1">
               <h3 className="m-0 text-sm font-bold text-[var(--label)]">
-                {isFa ? 'پرسش‌نامهٔ بیوپاد' : 'BioPad questionnaire'}
+                {t("BioPad questionnaire")}
               </h3>
               <span className="text-xs font-semibold text-sky-800 dark:text-sky-300">
                 {started
@@ -78,7 +79,7 @@ export function SettingsAccountCard({
             {started && (
               <div
                 role="progressbar"
-                aria-label={isFa ? 'پیشرفت پرسش‌نامه' : 'Questionnaire progress'}
+                aria-label={t("Questionnaire progress")}
                 aria-valuenow={percent}
                 aria-valuetext={progressText}
                 className="mt-2 h-1.5 overflow-hidden rounded-full bg-sky-500/15"
@@ -90,14 +91,14 @@ export function SettingsAccountCard({
               <p className="m-0 text-xs leading-relaxed text-[var(--label-2)]">
                 {started
                   ? progressText
-                  : (isFa ? 'برای پیشنهادهای متناسب با هدفت' : 'Get suggestions based on your goals')}
+                  : (t("Get suggestions based on your goals"))}
               </p>
               <button
                 type="button"
                 onClick={() => openComprehensiveAnalysisSheet(firstIncompleteStep)}
                 className="ms-auto inline-flex min-h-11 cursor-pointer items-center gap-1 rounded-lg bg-sky-700 px-3 text-xs font-bold text-white hover:bg-sky-800 focus-visible:outline-2 focus-visible:outline-offset-2"
               >
-                {started ? (isFa ? 'ادامهٔ پرسش‌نامه' : 'Continue questionnaire') : (isFa ? 'شروع پرسش‌نامه' : 'Start questionnaire')}
+                {started ? (t("Continue questionnaire")) : (t("Start questionnaire"))}
                 <Icon name={isFa ? 'chevronLeft' : 'chevronRight'} size={12} />
               </button>
             </div>

@@ -123,8 +123,8 @@ export default function StructuralBalanceCard({ S, nav }) {
     >
       {/* 1. Header Row */}
       <CardHeader
-        title={isFa ? 'تعادل ساختاری' : t('Structural balance')}
-        subtitle={isFa ? 'توازن قدرت لیفت‌های اصلی' : t('Lift balance overview')}
+        title={t("Structural balance")}
+        subtitle={t("Lift balance overview")}
         icon="gauge"
         tone="blue"
         openLabel={t('Open')}
@@ -138,7 +138,7 @@ export default function StructuralBalanceCard({ S, nav }) {
             {hasData ? (isFa ? toPersianDigits(score) : score) : '–'}
           </span>
           <span className="card-spec-metric-max" style={{ fontSize: 13, color: 'var(--label-3)', marginInlineStart: 4 }}>
-            / {isFa ? '۱۰۰' : '100'}
+            / {t("100")}
           </span>
         </div>
         <div
@@ -147,17 +147,17 @@ export default function StructuralBalanceCard({ S, nav }) {
         >
           <span className="card-spec-dot" style={!hasData ? { background: 'var(--label-3)' } : undefined} />
           {!hasData
-            ? (isFa ? 'بدون رکورد' : t('No data'))
+            ? (t("No data"))
             : score >= 80
-            ? (isFa ? 'وضعیت متعادل' : t('Balanced'))
+            ? (t("Balanced"))
             : score >= 50
-            ? (isFa ? 'وضعیت مرزی' : t('Borderline'))
-            : (isFa ? 'نیازمند تقویت' : t('Needs focus'))}
+            ? (t("Borderline"))
+            : (t("Needs focus"))}
         </div>
       </div>
       <div className="card-spec-metric-desc" style={{ fontSize: 12, color: 'var(--label-2)', lineHeight: 1.45 }}>
         {!hasData
-          ? (isFa ? 'رکوردی برای حرکات این سیستم ثبت نشده؛ برای ارزیابی، تمرینات خود را ثبت کنید.' : t('Compare your lifts against a published ratio table to find the weak link.'))
+          ? (t("Compare your lifts against a published ratio table to find the weak link."))
           : isFa
           ? `${toPersianDigits(balancedCount)} از ${toPersianDigits(results.length)} حرکت در وضعیت متعادل قرار دارند.`
           : `${balancedCount} of ${results.length} lifts balanced against target ratios.`}
@@ -167,27 +167,27 @@ export default function StructuralBalanceCard({ S, nav }) {
       <div className="grid grid-cols-2 gap-2 my-2.5">
         <div className="flex flex-col gap-1 p-2.5 rounded-xl bg-[var(--surface-2)] border border-black/[0.05] dark:border-white/[0.06]">
           <div className="flex items-center justify-between text-[11px] text-[var(--label-2)]">
-            <span className="font-semibold">{isFa ? 'پرس / کشش' : 'Push : Pull'}</span>
+            <span className="font-semibold">{t("Push : Pull")}</span>
             <span className={`px-1.5 py-0.2 rounded text-[10px] font-black ${ratios.pushPullStatus === 'balanced' ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400' : ratios.pushPullStatus === 'no-data' ? 'bg-[var(--surface-3)] text-[var(--label-3)]' : 'bg-amber-500/15 text-amber-600 dark:text-amber-400'}`}>
-              {ratios.pushPullStatus === 'balanced' ? (isFa ? 'متعادل' : 'Balanced') : ratios.pushPullStatus === 'push-high' ? (isFa ? 'غلبه پرس' : 'Push high') : ratios.pushPullStatus === 'pull-high' ? (isFa ? 'غلبه کشش' : 'Pull high') : '--'}
+              {ratios.pushPullStatus === 'balanced' ? (t("Balanced")) : ratios.pushPullStatus === 'push-high' ? (t("Push high")) : ratios.pushPullStatus === 'pull-high' ? (t("Pull high")) : '--'}
             </span>
           </div>
           <div className="text-xs font-black text-[var(--label-1)] flex items-baseline gap-1">
             <span>{ratios.pushPull != null ? `${toPersianDigits(ratios.pushPull)} : ۱` : '۱ : ۱'}</span>
-            <span className="text-[10px] font-normal text-[var(--label-3)]">({isFa ? 'هدف ۱:۱' : '1:1'})</span>
+            <span className="text-[10px] font-normal text-[var(--label-3)]">({t("1:1")})</span>
           </div>
         </div>
 
         <div className="flex flex-col gap-1 p-2.5 rounded-xl bg-[var(--surface-2)] border border-black/[0.05] dark:border-white/[0.06]">
           <div className="flex items-center justify-between text-[11px] text-[var(--label-2)]">
-            <span className="font-semibold">{isFa ? 'بالا / پایین‌تنه' : 'Upper : Lower'}</span>
+            <span className="font-semibold">{t("Upper : Lower")}</span>
             <span className={`px-1.5 py-0.2 rounded text-[10px] font-black ${ratios.upperLowerStatus === 'balanced' ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400' : ratios.upperLowerStatus === 'no-data' ? 'bg-[var(--surface-3)] text-[var(--label-3)]' : 'bg-amber-500/15 text-amber-600 dark:text-amber-400'}`}>
-              {ratios.upperLowerStatus === 'balanced' ? (isFa ? 'متعادل' : 'Balanced') : ratios.upperLowerStatus === 'upper-high' ? (isFa ? 'تمرکز بالاتنه' : 'Upper heavy') : '--'}
+              {ratios.upperLowerStatus === 'balanced' ? (t("Balanced")) : ratios.upperLowerStatus === 'upper-high' ? (t("Upper heavy")) : '--'}
             </span>
           </div>
           <div className="text-xs font-black text-[var(--label-1)] flex items-baseline gap-1">
             <span>{ratios.upperLower != null ? `${toPersianDigits(ratios.upperLower)} : ۱` : '۰.۹ : ۱'}</span>
-            <span className="text-[10px] font-normal text-[var(--label-3)]">({isFa ? 'هارمونی' : 'Harmony'})</span>
+            <span className="text-[10px] font-normal text-[var(--label-3)]">({t("Harmony")})</span>
           </div>
         </div>
       </div>
@@ -243,7 +243,7 @@ export default function StructuralBalanceCard({ S, nav }) {
                       backgroundColor: 'var(--label-2)',
                       opacity: 0.8,
                     }}
-                    title={`${isFa ? 'هدف نسبت:' : 'Target:'} ${lift.target}%`}
+                    title={`${t("Target:")} ${lift.target}%`}
                   />
                 </div>
               </div>

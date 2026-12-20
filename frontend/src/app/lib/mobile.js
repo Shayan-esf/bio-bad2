@@ -131,7 +131,7 @@ export function buildProgressPhotoNotifications(S, now = new Date()) {
   const fa = baseLang(getLang()) === 'fa'
   return [{
     id: PROGRESS_PHOTO_ID,
-    title: fa ? 'یادآور عکس پیشرفت بیوپاد' : 'BioPad Progress Photo',
+    title: t("BioPad Progress Photo"),
     body: fa
       ? `زمان ثبت عکس پیشرفت دوره‌ای (${toPersianDigits(String(days))} روزه) فرا رسیده است.`
       : `Time for your ${days}-day progress photo check-in.`,
@@ -306,12 +306,12 @@ export function buildFastingNotifications(S, now = new Date()) {
   const lead = 30 * 60 * 1000
   if (f.isFasting) {
     const hours = fa ? toPersianDigits(protocol.fastHours) : String(protocol.fastHours)
-    add(FASTING_ID + 1, w.endMs - lead, fa ? 'پایان فست نزدیک است' : 'Your fast is nearly over', fa ? '۳۰ دقیقه تا پایان فست و شروع زمان غذا خوردن مانده است.' : 'Your fast ends and your eating window starts in 30 minutes.')
+    add(FASTING_ID + 1, w.endMs - lead, t("Your fast is nearly over"), t("Your fast ends and your eating window starts in 30 minutes."))
     add(FASTING_ID, w.endMs, t('Fasting ends'), t('The {0}-hour fast is over; your eating window is open.', hours))
   }
   if (protocol.eatHours > 0) {
-    add(FASTING_ID + 2, w.eatEndMs - lead, fa ? 'پایان زمان غذا خوردن نزدیک است' : 'Eating window nearly over', fa ? '۳۰ دقیقه تا پایان زمان غذا خوردن مانده است.' : 'Your eating window ends in 30 minutes.')
-    add(FASTING_ID + 3, w.eatEndMs, fa ? 'زمان غذا خوردن تمام شد' : 'Eating window ended', fa ? 'پنجره غذا خوردن به پایان رسید.' : 'Your eating window has ended.')
+    add(FASTING_ID + 2, w.eatEndMs - lead, t("Eating window nearly over"), t("Your eating window ends in 30 minutes."))
+    add(FASTING_ID + 3, w.eatEndMs, t("Eating window ended"), t("Your eating window has ended."))
   }
   return alerts
 }
@@ -377,8 +377,8 @@ export function buildPersonalNotifications(S, { weightOnly = false } = {}) {
       if (quiet(minute)) continue
       native.push({
         id: WATER_ALARM_BASE + minute,
-        title: fa ? 'وقت ثبت آب' : 'Water reminder',
-        body: fa ? 'آب مصرفی امروزت را در بیوپاد ثبت کن.' : 'Log your water in BioPad.',
+        title: t("Water reminder"),
+        body: t("Log your water in BioPad."),
         schedule: { on: { hour: Math.floor(minute / 60), minute: minute % 60, second: 0 } },
         extra: { route: '/home' },
       })
@@ -395,7 +395,7 @@ export function buildPersonalNotifications(S, { weightOnly = false } = {}) {
       native.push({
         id: weight ? WEIGHT_ALARM_BASE + day : CUSTOM_ALARM_BASE + index * 7 + day,
         title: String(item.title).slice(0, 120),
-        body: String(item.note || (fa ? 'یادآوری شخصی بیوپاد' : 'Your BioPad reminder')).slice(0, 240),
+        body: String(item.note || (t("Your BioPad reminder"))).slice(0, 240),
         schedule: { on: { weekday: day + 1, hour: Math.floor(minute / 60), minute: minute % 60, second: 0 } },
         extra: { route: weight ? '/weight-trend' : '/notifications' },
       })
@@ -461,13 +461,13 @@ async function scheduleReminders(S, interactive) {
     if (!onDevice.length) return true
     if (android) {
       const fa = baseLang(getLang()) === 'fa'
-      const start = { id: 'workout-open', title: fa ? 'شروع تمرین' : 'Start workout', foreground: true }
+      const start = { id: 'workout-open', title: t("Start workout"), foreground: true }
       await LocalNotifications.registerActionTypes?.({ types: [
-        { id: 'biopad-workout', actions: [start, { id: 'workout-snooze', title: fa ? '۳۰ دقیقه دیگه' : 'In 30 minutes', foreground: true }] },
+        { id: 'biopad-workout', actions: [start, { id: 'workout-snooze', title: t("In 30 minutes"), foreground: true }] },
         { id: 'biopad-workout-snoozed', actions: [start] },
       ] })
       const channelId = 'biopad_local_reminders'
-      await LocalNotifications.createChannel({ id: channelId, name: fa ? 'یادآوری‌های بیوپاد' : 'BioPad reminders', importance: 3 })
+      await LocalNotifications.createChannel({ id: channelId, name: t("BioPad reminders"), importance: 3 })
       await LocalNotifications.schedule({ notifications: onDevice.map(item => ({
         ...item,
         channelId,

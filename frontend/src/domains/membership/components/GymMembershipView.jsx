@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import { useGymMembership } from '../hooks/useGymMembership.js'
 import { getTierConfig } from '../lib/membership-theme.js'
 import PageHeader from '@shared/ui/PageHeader.jsx'
@@ -54,10 +55,10 @@ export default function GymMembershipView() {
     <div className="narrow relative isolate min-h-screen" style={{ paddingBottom: 60, direction: isFa ? 'rtl' : 'ltr' }}>
       {/* Top Page Header */}
       <PageHeader
-        title={isFa ? 'کارت و اشتراک باشگاه' : 'Gym & Club Pass'}
+        title={t("Gym & Club Pass")}
         subtitle={
           stats.isExpired
-            ? (isFa ? 'دوره منقضی شده · نیاز به تمدید' : 'Membership expired · Renewal required')
+            ? (t("Membership expired · Renewal required"))
             : (isFa
                 ? `${toPersianDigits(stats.daysRemaining)} روز اعتبار · ${toPersianDigits(stats.remainingSessions ?? '∞')} جلسه باقیمانده`
                 : `${stats.daysRemaining} days left · ${stats.remainingSessions ?? '∞'} sessions left`)
@@ -71,7 +72,7 @@ export default function GymMembershipView() {
             type="button"
             className="iconbtn"
             onClick={() => openRenewModal('renew')}
-            title={isFa ? 'تمدید اشتراک' : 'Renew'}
+            title={t("Renew")}
             style={{
               background: 'var(--surface-2)',
               color: 'var(--purple)',

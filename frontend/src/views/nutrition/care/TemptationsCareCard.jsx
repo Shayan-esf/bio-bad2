@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import CareArt from './CareArt.jsx'
 import { Link } from 'react-router-dom'
 import { CardHeader } from '@shared/ui'
@@ -22,16 +23,16 @@ export default function TemptationsCareCard({ S, todayISO, isFa }) {
       className="card emerald relative isolate mb-4 overflow-hidden p-4"
       data-tone="emerald"
       dir={isFa ? 'rtl' : 'ltr'}
-      aria-label={isFa ? 'مدیریت وسوسه و انتخاب آگاهانه' : 'Craving & Temptation Control'}
+      aria-label={t("Craving & Temptation Control")}
     >
       <CardHeader
-        title={isFa ? 'مدیریت وسوسه' : 'Craving Control'}
+        title={t("Craving Control")}
         subtitle={todayLogs.length > 0
           ? (isFa ? `${fmt(todayLogs.length)} مقاومت موفق امروز` : `${todayLogs.length} resisted today`)
-          : (isFa ? 'کنترل وسوسه‌های غذایی' : 'Mindful refusals')}
+          : (t("Mindful refusals"))}
         icon="shieldCheck"
         tone="emerald"
-        openLabel={isFa ? 'مدیریت وسوسه' : 'Open'}
+        openLabel={t("Open")}
         openButtonProps={{ as: Link, to: '/temptations' }}
       />
 
@@ -40,12 +41,12 @@ export default function TemptationsCareCard({ S, todayISO, isFa }) {
           <strong>{fmt(score)}</strong>
           <span>{isFa ? `از ${fmt(DAILY_MAX_SCORE)} امتیاز` : `of ${DAILY_MAX_SCORE} points`}</span>
           <div className="care-meter" role="progressbar" aria-valuenow={pct}
-            aria-label={isFa ? 'امتیاز امروز' : 'Today’s score'}>
+            aria-label={t("Today’s score")}>
             <div style={{ width: `${pct}%` }} />
           </div>
           <small>{savedKcal > 0
             ? (isFa ? `حدود ${fmt(savedKcal)} کیلوکالری کمتر` : `About ${fmt(savedKcal)} kcal saved`)
-            : (isFa ? 'هر بار مقاومتت رو ثبت کن' : 'Log a craving you resisted')}</small>
+            : (t("Log a craving you resisted"))}</small>
         </div>
         <CareArt kind="shield" />
       </div>

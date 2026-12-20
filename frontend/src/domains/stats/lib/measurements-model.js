@@ -52,11 +52,11 @@ export function targetLatest(S, item) {
 export function measurementZones(available, isFa) {
   const presentGroups = new Set(available.map(f => f.group))
   const zones = []
-  if (presentGroups.has('Torso')) zones.push({ id: 'Torso', label: isFa ? 'سینه و تنه' : t('Torso'), icon: 'shield' })
-  if (presentGroups.has('Arms')) zones.push({ id: 'Arms', label: isFa ? 'دست‌ها' : t('Arms'), icon: 'dumbbell' })
-  if (presentGroups.has('Legs')) zones.push({ id: 'Legs', label: isFa ? 'پاها' : t('Legs'), icon: 'figureRun' })
-  if (presentGroups.has('Other')) zones.push({ id: 'Other', label: isFa ? 'ترکیب بدنی' : t('Composition'), icon: 'gauge' })
-  if (zones.length > 1) zones.push({ id: 'all', label: isFa ? 'همه موارد' : t('All'), icon: 'layers' })
+  if (presentGroups.has('Torso')) zones.push({ id: 'Torso', label: t("Torso"), icon: 'shield' })
+  if (presentGroups.has('Arms')) zones.push({ id: 'Arms', label: t("Arms"), icon: 'dumbbell' })
+  if (presentGroups.has('Legs')) zones.push({ id: 'Legs', label: t("Legs"), icon: 'figureRun' })
+  if (presentGroups.has('Other')) zones.push({ id: 'Other', label: t("Composition"), icon: 'gauge' })
+  if (zones.length > 1) zones.push({ id: 'all', label: t("All"), icon: 'layers' })
   return zones
 }
 
@@ -98,7 +98,7 @@ export function measurementSummaryMetrics(measurements, unit, isFa) {
     return { key: fKey, icon, color, label, val, delta: d, unit: fKey === 'bodyFat' ? '%' : (unit === 'lb' ? 'in' : 'cm') }
   }
 
-  const waist = getMetric('waist', 'ruler', 'purple', isFa ? 'دور کمر' : t('Waist'))
+  const waist = getMetric('waist', 'ruler', 'purple', t("Waist"))
 
   const armCm = latestEntry?.upperArmRight ?? latestEntry?.upperArmLeft
   const armKey = latestEntry?.upperArmRight != null ? 'upperArmRight' : (latestEntry?.upperArmLeft != null ? 'upperArmLeft' : 'upperArmRight')
@@ -106,7 +106,7 @@ export function measurementSummaryMetrics(measurements, unit, isFa) {
     key: armKey,
     icon: 'dumbbell',
     color: 'blue',
-    label: isFa ? 'دور بازو' : t('Arms'),
+    label: t("Arms"),
     val: armCm != null ? toMeasurementDisplay(armCm, unit) : null,
     delta: null,
     unit: unit === 'lb' ? 'in' : 'cm',
@@ -130,7 +130,7 @@ export function measurementSummaryMetrics(measurements, unit, isFa) {
         key: 'bodyFat',
         icon: 'gauge',
         color: 'mint',
-        label: isFa ? 'درصد چربی' : t('Body fat'),
+        label: t("Body fat"),
         val: fatVal,
         delta: null,
         unit: '%',
@@ -139,7 +139,7 @@ export function measurementSummaryMetrics(measurements, unit, isFa) {
         key: 'checkIns',
         icon: 'calendar',
         color: 'mint',
-        label: isFa ? 'کل ثبت‌ها' : t('Check-ins'),
+        label: t("Check-ins"),
         val: measurements.length || 0,
         delta: null,
         unit: isFa ? 'ثبت' : '',
@@ -156,12 +156,12 @@ export function measurementSymmetry({ latest, measurements, unit, key, isFa }) {
   if (!latestEntry) return null
 
   const pairs = [
-    { leftKey: 'upperArmLeft', rightKey: 'upperArmRight', label: isFa ? 'بازو' : t('Upper arm') },
-    { leftKey: 'forearmLeft', rightKey: 'forearmRight', label: isFa ? 'ساعد' : t('Forearm') },
-    { leftKey: 'thighLeft', rightKey: 'thighRight', label: isFa ? 'ران' : t('Thigh') },
-    { leftKey: 'calfLeft', rightKey: 'calfRight', label: isFa ? 'ساق' : t('Calf') },
-    { leftKey: 'wristLeft', rightKey: 'wristRight', label: isFa ? 'مچ دست' : t('Wrist') },
-    { leftKey: 'ankleLeft', rightKey: 'ankleRight', label: isFa ? 'مچ پا' : t('Ankle') },
+    { leftKey: 'upperArmLeft', rightKey: 'upperArmRight', label: t("Upper arm") },
+    { leftKey: 'forearmLeft', rightKey: 'forearmRight', label: t("Forearm") },
+    { leftKey: 'thighLeft', rightKey: 'thighRight', label: t("Thigh") },
+    { leftKey: 'calfLeft', rightKey: 'calfRight', label: t("Calf") },
+    { leftKey: 'wristLeft', rightKey: 'wristRight', label: t("Wrist") },
+    { leftKey: 'ankleLeft', rightKey: 'ankleRight', label: t("Ankle") },
   ]
 
   const activePair = pairs.find(p => p.leftKey === key || p.rightKey === key)

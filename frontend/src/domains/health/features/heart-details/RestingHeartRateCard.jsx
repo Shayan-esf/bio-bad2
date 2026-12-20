@@ -1,6 +1,6 @@
 import { useState, useMemo } from 'react'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
-import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
+import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import Icon from '@shared/ui/Icon.jsx'
 import HeartCardHeader, { HeartCardTabs } from './HeartCardHeader.jsx'
 import { HEALTH_WEEK_AXIS, HEALTH_WEEK_TICKS_FA, healthWeekDates } from '../../lib/health-week.js'
@@ -66,21 +66,21 @@ export default function RestingHeartRateCard({
       <HeartCardHeader
         icon="heart"
         tone="rose"
-        title={isFa ? 'ضربان قلب استراحت (RHR)' : 'Resting Heart Rate (RHR)'}
+        title={t("Resting Heart Rate (RHR)")}
         controls={
           <HeartCardTabs
             fullWidth
             tone="rose"
-            ariaLabel={isFa ? 'بازه نمودار ضربان استراحت' : 'Resting heart rate period'}
+            ariaLabel={t("Resting heart rate period")}
             value={range}
             onChange={(nextRange) => {
               setRange(nextRange)
               setSelectedPointId(null)
             }}
             options={[
-              { id: 'week', label: isFa ? 'هفته' : 'Week' },
-              { id: 'month', label: isFa ? 'ماه' : 'Month' },
-              { id: 'sixMonths', label: isFa ? '۶ ماه' : '6 Months' },
+              { id: 'week', label: t("Week") },
+              { id: 'month', label: t("Month") },
+              { id: 'sixMonths', label: t("6 Months") },
             ]}
           />
         }
@@ -105,11 +105,11 @@ export default function RestingHeartRateCard({
                   }`}
                 >
                   <span dir="ltr">{selectedPoint.diff > 0 ? '+' : ''}{toPersianDigits(selectedPoint.diff)}</span>
-                  <span className="opacity-80">{isFa ? 'از پایه' : 'vs base'}</span>
+                  <span className="opacity-80">{t("vs base")}</span>
                 </span>
               ) : (
                 <span className="px-2 py-0.5 rounded-full text-[10.5px] font-bold bg-emerald-50 dark:bg-emerald-500/12 text-emerald-700 dark:text-emerald-300 whitespace-nowrap">
-                  {isFa ? 'منطبق بر بیس‌لاین' : 'On baseline'}
+                  {t("On baseline")}
                 </span>
               )
             )}
@@ -120,7 +120,7 @@ export default function RestingHeartRateCard({
             <span className="truncate">
               {selectedPoint
                 ? (isFa ? `ثبت روز: ${toPersianDigits(selectedPoint.label)}` : `Date: ${selectedPoint.label}`)
-                : (isFa ? 'ضربان قلب استراحت' : 'Resting Heart Rate')}
+                : (t("Resting Heart Rate"))}
             </span>
           </div>
         </div>
@@ -133,7 +133,7 @@ export default function RestingHeartRateCard({
               : 'text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-800'
           }`}>
             <span className={`w-1.5 h-1.5 rounded-full ${hasData ? 'bg-emerald-500' : 'bg-slate-400'}`} />
-            <span>{hasData ? (isFa ? 'پایدار و بهینه' : 'Optimal & Steady') : (isFa ? 'بدون داده' : 'No Data')}</span>
+            <span>{hasData ? (t("Optimal & Steady")) : (t("No Data"))}</span>
           </div>
           {baselineBpm != null && (
             <span className="text-[10px] text-slate-400 dark:text-slate-500 font-medium whitespace-nowrap">
@@ -158,7 +158,7 @@ export default function RestingHeartRateCard({
         ]}
         baseline={{
           value: baselineBpm,
-          label: isFa ? 'پایه' : 'Base',
+          label: t("Base"),
           color: '#9E9E9E',
           dashed: true
         }}
@@ -174,7 +174,7 @@ export default function RestingHeartRateCard({
         selectedPoint={selectedPoint ? { value: selectedPoint.bpm, id: selectedPoint.id } : null}
         pulseLastPoint={true}
         showDots={true}
-        emptyText={isFa ? 'داده‌ای برای ضربان استراحت ثبت نشده است' : 'No resting heart rate data recorded'}
+        emptyText={t("No resting heart rate data recorded")}
       />
     </section>
   )

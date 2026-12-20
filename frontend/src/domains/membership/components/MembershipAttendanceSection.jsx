@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import Icon from '@shared/ui/Icon.jsx'
 import { toPersianDigits, formatPersianDateShort } from '@shared/lib/i18n/persian-date.js'
 
@@ -14,7 +15,7 @@ export default function MembershipAttendanceSection({
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0">
             <h3 className="text-sm font-bold text-[var(--label)] m-0 leading-snug">
-              {isFa ? 'روند حضور در باشگاه' : 'Weekly Attendance'}
+              {t("Weekly Attendance")}
             </h3>
             <div className="text-[11px] text-[var(--label-3)] mt-0.5 leading-snug">
               {isFa
@@ -36,7 +37,7 @@ export default function MembershipAttendanceSection({
               }}
             >
               <Icon name="calendar" style={{ fontSize: 12 }} />
-              <span>{isFa ? 'جزئیات' : 'Log'}</span>
+              <span>{t("Log")}</span>
             </button>
           </div>
         </div>
@@ -80,7 +81,7 @@ export default function MembershipAttendanceSection({
       {stats.attendedWorkouts.length > 0 && (
         <div className="mt-4 pt-3.5 border-t border-[var(--sep)]">
           <div className="text-[11px] text-[var(--label-3)] mb-2">
-            {isFa ? 'جلسات ثبت‌شده در این دوره:' : 'Logged sessions in this cycle:'}
+            {t("Logged sessions in this cycle:")}
           </div>
           <div className="flex flex-wrap gap-1.5">
             {stats.attendedWorkouts.map((w, idx) => (

@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import { useState } from 'react'
 import { CardHeader } from '@shared/ui'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
@@ -12,21 +13,21 @@ export default function WeightChartSection({ chartPoints, comparison, targetW, r
   const delta = count > 1 ? Math.round((chartPoints.at(-1).y - chartPoints[0].y) * 10) / 10 : null
   const num = value => isFa ? toPersianDigits(fmtNum(value)) : fmtNum(value)
   const ranges = [
-    [30, isFa ? '۳۰ روز' : '30 days'],
-    [90, isFa ? '۹۰ روز' : '90 days'],
-    [180, isFa ? '۶ ماه' : '6 months'],
+    [30, t("30 days")],
+    [90, t("90 days")],
+    [180, t("6 months")],
   ]
 
   return (
     <section className="card card-energy text-start" aria-labelledby="weight-chart-title">
       <CardHeader
-        title={isFa ? 'روند وزن' : 'Weight trend'}
-        subtitle={isFa ? 'تغییرات وزن در بازه' : 'Changes over time'}
+        title={t("Weight trend")}
+        subtitle={t("Changes over time")}
         icon="chartLine"
         tone="peach"
         showOpen={false}
         actions={
-          <div className="weight-detail-tabs weight-detail-ranges" role="group" aria-label={isFa ? 'بازهٔ نمودار' : 'Chart range'}>
+          <div className="weight-detail-tabs weight-detail-ranges" role="group" aria-label={t("Chart range")}>
             {ranges.map(([value, label]) => (
               <button type="button" key={value} aria-pressed={range === value} onClick={() => setRange(value)}>
                 {label}
@@ -41,7 +42,7 @@ export default function WeightChartSection({ chartPoints, comparison, targetW, r
           <div className="mt-3 flex flex-wrap items-baseline gap-x-3 gap-y-1 text-xs text-[var(--label-2)]">
             <span>{isFa ? `${num(count)} ثبت در این بازه` : `${num(count)} in this range`}</span>
             {delta != null && (
-              <span>{isFa ? 'تغییر بازه' : 'Period change'} <strong className="ms-1 text-[var(--label)]"><bdi>{delta > 0 ? '+' : ''}{num(delta)}</bdi> {displayUnit}</strong></span>
+              <span>{t("Period change")} <strong className="ms-1 text-[var(--label)]"><bdi>{delta > 0 ? '+' : ''}{num(delta)}</bdi> {displayUnit}</strong></span>
             )}
           </div>
           <div className="mt-2">
@@ -59,22 +60,22 @@ export default function WeightChartSection({ chartPoints, comparison, targetW, r
             />
           </div>
           <div className="weight-detail-legend">
-            <span><i className="weight-detail-dot" />{isFa ? 'وزن ثبت‌شده' : 'Recorded weight'}</span>
+            <span><i className="weight-detail-dot" />{t("Recorded weight")}</span>
             {count >= 4 && (
               <button type="button" className="weight-detail-average" aria-pressed={showAverage} onClick={() => setShowAverage(value => !value)}>
-                {isFa ? 'میانگین ۷ روزه' : '7-day average'}
+                {t("7-day average")}
               </button>
             )}
             {targetW != null && (
               <button type="button" className="weight-detail-target" aria-pressed={showGoal} onClick={() => setShowGoal(value => !value)}>
-                {isFa ? 'خط وزن هدف' : 'Target line'}
+                {t("Target line")}
               </button>
             )}
           </div>
         </>
       ) : (
         <p role="status" className="weight-detail-chart-empty">
-          {isFa ? 'در این بازه وزنی ثبت نشده است.' : 'No weigh-ins in this range.'}
+          {t("No weigh-ins in this range.")}
         </p>
       )}
       {comparison && <WeightWeeklyInsight comparison={comparison} displayUnit={displayUnit} isFa={isFa} />}

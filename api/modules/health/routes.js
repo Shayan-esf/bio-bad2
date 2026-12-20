@@ -14,6 +14,7 @@ import {
 import { computeFatBurnAnalysis } from './fat-burn.js';
 import { buildHealthTimeline } from './timeline.js';
 import { buildHealthStatusBrief } from './brief.js';
+import { buildStaminaReport } from './stamina.js';
 import { localDateKey } from './metrics.js';
 import {
   loadWomensStore,
@@ -169,6 +170,21 @@ export function healthRoutes({ json, readBody, readSession, readState }) {
       } catch (err) {
         log.error('[health-routes] brief error:', err);
         return json(res, 500, { ok: false, error: err.message || 'Error computing health brief' });
+      }
+    },
+    // GET /api/health-metrics/stamina: Stamina score, movement load (ACWR), calorie burn & bands
+    'GET /api/health-metrics/stamina': async (req, res) => {
+      const user = readSession(req);
+      if (!user) return json(res, 401, { ok: false, error: 'not signed in' });
+      try {
+        const params = new URL(req.url, 'http://x').searchParams;
+        const date = (params.get('date') || localDateKey(Date.now())).trim();
+        const store = loadHealthStore(user.id);
+        const state = typeof readState === 'function' ? readState(user.id) : null;
+        return json(res, 200, buildStaminaReport({ store, state, user, date }));
+      } catch (err) {
+        log.error('[health-routes] stamina error:', err);
+        return json(res, 500, { ok: false, error: err.message || 'Error computing stamina report' });
       }
     },
     // GET /api/health-metrics/timeline: Chronological health & activity events for a given date

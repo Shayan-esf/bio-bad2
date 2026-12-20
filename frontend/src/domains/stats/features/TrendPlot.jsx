@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import { useId, useState } from 'react'
 
 export default function TrendPlot({ points, unit, isFa, color, label, target, renderReadout }) {
@@ -25,7 +26,7 @@ export default function TrendPlot({ points, unit, isFa, color, label, target, re
       <div className="flex flex-wrap items-baseline justify-between gap-x-3 text-xs">
         <span className="font-semibold text-[var(--label-2)]">{selected.label}</span>
         <span className="inline-flex items-baseline gap-2">
-          {delta != null && <small title={isFa ? 'تغییر نسبت به ثبت قبل' : 'Change from previous'} dir="ltr">{delta > 0 ? '+' : ''}{format(delta)}</small>}
+          {delta != null && <small title={t("Change from previous")} dir="ltr">{delta > 0 ? '+' : ''}{format(delta)}</small>}
           <b dir="ltr">{readout}</b>
         </span>
       </div>

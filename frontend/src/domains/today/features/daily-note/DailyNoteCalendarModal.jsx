@@ -208,10 +208,10 @@ export default function DailyNoteCalendarModal({
             <CardIcon name="calendar" tone="blue" size="md" />
             <div className="min-w-0">
               <h3 className="text-sm font-black text-[var(--label)] m-0 truncate">
-                {isFa ? 'تقویم ماهانه و سوابق' : t('Monthly Calendar & Logs')}
+                {t("Monthly Calendar & Logs")}
               </h3>
               <p className="text-xs text-[var(--label-3)] m-0 mt-0.5 truncate font-medium">
-                {isFa ? 'پایش بصری حس‌وحال و یادداشت‌های تمرینی' : t('Track mood, recovery and notes')}
+                {t("Track mood, recovery and notes")}
               </p>
             </div>
           </div>
@@ -220,7 +220,7 @@ export default function DailyNoteCalendarModal({
             type="button"
             onClick={onClose}
             className="w-8 h-8 rounded-xl bg-[var(--surface)] hover:bg-[var(--surface-3)] text-[var(--label-2)] hover:text-[var(--label)] border border-black/5 dark:border-white/5 flex items-center justify-center cursor-pointer active:scale-95 transition-all shrink-0"
-            title={isFa ? 'بستن' : 'Close'}
+            title={t("Close")}
           >
             <Icon name="xmark" style={{ fontSize: 14 }} />
           </button>
@@ -232,7 +232,7 @@ export default function DailyNoteCalendarModal({
             type="button"
             onClick={handlePrevMonth}
             className="w-8 h-8 rounded-xl bg-[var(--surface)] hover:bg-[var(--surface-3)] border border-black/5 dark:border-white/5 flex items-center justify-center text-[var(--label-2)] hover:text-[var(--label)] cursor-pointer active:scale-95 transition-all shrink-0"
-            title={isFa ? 'ماه قبل' : 'Previous Month'}
+            title={t("Previous Month")}
           >
             <Icon name={isFa ? 'chevronRight' : 'chevronLeft'} style={{ fontSize: 14 }} />
           </button>
@@ -247,14 +247,14 @@ export default function DailyNoteCalendarModal({
               onClick={handleJumpToday}
               className="px-2.5 py-1 rounded-xl text-xs font-black bg-blue-500/10 hover:bg-blue-500/20 text-blue-700 dark:text-blue-300 border border-blue-500/20 cursor-pointer active:scale-95 transition-all"
             >
-              {isFa ? 'امروز' : 'Today'}
+              {t("Today")}
             </button>
 
             <button
               type="button"
               onClick={handleNextMonth}
               className="w-8 h-8 rounded-xl bg-[var(--surface)] hover:bg-[var(--surface-3)] border border-black/5 dark:border-white/5 flex items-center justify-center text-[var(--label-2)] hover:text-[var(--label)] cursor-pointer active:scale-95 transition-all shrink-0"
-              title={isFa ? 'ماه بعد' : 'Next Month'}
+              title={t("Next Month")}
             >
               <Icon name={isFa ? 'chevronLeft' : 'chevronRight'} style={{ fontSize: 14 }} />
             </button>
@@ -362,38 +362,38 @@ export default function DailyNoteCalendarModal({
           {/* Biofeedback Color Legend in BioPad Style */}
           <div className="pt-2 border-t border-black/5 dark:border-white/5 flex flex-col gap-2">
             <span className="text-[11px] font-black text-[var(--label-3)]">
-              {isFa ? 'راهنمای رنگ‌بندی حس‌وحال روزها:' : 'Biofeedback Color Legend:'}
+              {t("Biofeedback Color Legend:")}
             </span>
 
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
               <div className="flex items-center gap-1.5 text-[11px] text-[var(--label-2)] font-semibold p-1 rounded-lg bg-[var(--surface-2)]/40 border border-black/5 dark:border-white/5">
                 <span className="w-2.5 h-2.5 rounded-full bg-blue-700 shrink-0" style={{ boxShadow: '0 0 6px #1d4ed8' }} />
-                <span className="truncate">{isFa ? 'عالی و پرانرژی (۵)' : 'Peak (5)'}</span>
+                <span className="truncate">{t("Peak (5)")}</span>
               </div>
 
               <div className="flex items-center gap-1.5 text-[11px] text-[var(--label-2)] font-semibold p-1 rounded-lg bg-[var(--surface-2)]/40 border border-black/5 dark:border-white/5">
                 <span className="w-2.5 h-2.5 rounded-full bg-blue-600 shrink-0" style={{ boxShadow: '0 0 6px #2563eb' }} />
-                <span className="truncate">{isFa ? 'باانرژی (۴)' : 'High (4)'}</span>
+                <span className="truncate">{t("High (4)")}</span>
               </div>
 
               <div className="flex items-center gap-1.5 text-[11px] text-[var(--label-2)] font-semibold p-1 rounded-lg bg-[var(--surface-2)]/40 border border-black/5 dark:border-white/5">
                 <span className="w-2.5 h-2.5 rounded-full bg-blue-500 shrink-0" style={{ boxShadow: '0 0 6px #3b82f6' }} />
-                <span className="truncate">{isFa ? 'معمولی و متعادل (۳)' : 'Moderate (3)'}</span>
+                <span className="truncate">{t("Moderate (3)")}</span>
               </div>
 
               <div className="flex items-center gap-1.5 text-[11px] text-[var(--label-2)] font-semibold p-1 rounded-lg bg-[var(--surface-2)]/40 border border-black/5 dark:border-white/5">
                 <span className="w-2.5 h-2.5 rounded-full bg-blue-500 shrink-0" style={{ boxShadow: '0 0 6px #3b82f6' }} />
-                <span className="truncate">{isFa ? 'خسته (۲)' : 'Tired (2)'}</span>
+                <span className="truncate">{t("Tired (2)")}</span>
               </div>
 
               <div className="flex items-center gap-1.5 text-[11px] text-[var(--label-2)] font-semibold p-1 rounded-lg bg-[var(--surface-2)]/40 border border-black/5 dark:border-white/5">
                 <span className="w-2.5 h-2.5 rounded-full bg-blue-400 shrink-0" style={{ boxShadow: '0 0 6px #60a5fa' }} />
-                <span className="truncate">{isFa ? 'فرسوده / آسیب (۱)' : 'Drained / Hurt (1)'}</span>
+                <span className="truncate">{t("Drained / Hurt (1)")}</span>
               </div>
 
               <div className="flex items-center gap-1.5 text-[11px] text-[var(--label-2)] font-semibold p-1 rounded-lg bg-[var(--surface-2)]/40 border border-black/5 dark:border-white/5">
                 <span className="w-2.5 h-2.5 rounded-full bg-blue-300 shrink-0" style={{ boxShadow: '0 0 6px #93c5fd' }} />
-                <span className="truncate">{isFa ? 'استراحت / یادداشت' : 'Rest / Note'}</span>
+                <span className="truncate">{t("Rest / Note")}</span>
               </div>
             </div>
           </div>

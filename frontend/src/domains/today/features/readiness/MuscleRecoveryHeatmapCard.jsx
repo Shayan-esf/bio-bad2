@@ -1,57 +1,61 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useState, useEffect } from 'react'
 import { useStore } from '@store/core/useStore.js'
 import { t, useLang, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { fmtNum, todayISO } from '@shared/lib/i18n/format.js'
-import { fatigueOf } from '@domains/workout/lib/progression/recovery.js'
+import { scoreTime } from '@domains/health/lib/readiness/readiness-pillars.js'
+import { muscleRecoveryForecast, LOW_FATIGUE_THRESHOLD } from '@domains/workout/lib/progression/recovery.js'
+import { bodyweightKgOf } from '@domains/workout/lib/progression/structuralBalance.js'
 import { readinessOf, withReadinessLogged } from '@domains/health/lib/readiness/readiness-model.js'
-import { groupMuscleFatigue } from '@domains/today/lib/readiness/muscle-groups.js'
+import { groupMuscleFatigue, MUSCLE_GROUPS } from '@domains/today/lib/readiness/muscle-groups.js'
 import BodyMap from '@shared/ui/charts/BodyMap.jsx'
 import Icon from '@shared/ui/Icon.jsx'
 import CardIcon from '@shared/ui/CardIcon.jsx'
 
-export default function MuscleRecoveryHeatmapCard() {
+export default function MuscleRecoveryHeatmapCard({ targetIso = todayISO() } = {}) {
   useLang()
   const isFa = baseLang(getLang()) === 'fa'
   const S = useStore(s => s.S)
   const update = useStore(s => s.update)
 
   const [selectedMuscle, setSelectedMuscle] = useState(null)
-  const now = Date.now()
-  const currentIso = todayISO()
+  const [now, setNow] = useState(Date.now)
+  useEffect(() => {
+    const refresh = () => setNow(Date.now())
+    const timer = setInterval(refresh, 60_000)
+    document.addEventListener('visibilitychange', refresh)
+    return () => { clearInterval(timer); document.removeEventListener('visibilitychange', refresh) }
+  }, [])
+  const currentIso = targetIso
 
   // 1. Calculate raw physiological fatigue from past workouts
-  const rawFatigue = useMemo(() => {
-    try {
-      return fatigueOf(S?.workouts || [], now) || {}
-    } catch {
-      return {}
-    }
-  }, [S?.workouts, now])
+  const forecast = useMemo(() => muscleRecoveryForecast(S?.workouts || [], scoreTime(currentIso, now), {
+    unit: S?.unit, bodyweightKg: bodyweightKgOf(S || {}),
+  }), [S?.workouts, S?.unit, S?.bodyweight, now, currentIso])
+  const rawFatigue = Object.fromEntries(forecast.map(m => [m.slug, m.fatigue]))
 
   const readiness = readinessOf(S, currentIso)
   const grouped = useMemo(() => groupMuscleFatigue(rawFatigue), [rawFatigue])
 
   // Determine if there is active fatigue in the system
-  const hasWorkoutFatigue = Object.values(rawFatigue).some(v => v > 0.15)
-  const isWithoutData = !hasWorkoutFatigue && !readiness.recorded
+  const isWithoutData = !forecast.some(m => m.hasStimulus)
 
   // Color bands for fatigue values
   const getStatusBadge = score => {
     if (score > 0.5) {
       return {
-        text: isFa ? 'خستگی بالا' : t('Fatigued'),
+        text: t("Fatigued"),
         tone: 'text-rose-600 dark:text-rose-400 bg-rose-500/10 border-rose-500/25',
       }
     }
-    if (score >= 0.25) {
+    if (score >= LOW_FATIGUE_THRESHOLD) {
       return {
-        text: isFa ? 'در حال ترمیم' : t('Recovering'),
+        text: t("Recovering"),
         tone: 'text-amber-600 dark:text-amber-400 bg-amber-500/10 border-amber-500/25',
       }
     }
     return {
-      text: isFa ? 'کاملاً آماده' : t('Fresh'),
+      text: t("Low fatigue"),
       tone: 'text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 border-emerald-500/25',
     }
   }
@@ -75,37 +79,35 @@ export default function MuscleRecoveryHeatmapCard() {
               {t('Muscle Fatigue & Soreness Heatmap')}
             </h3>
             <span className="text-[11px] text-[var(--label-2)] block mt-0.5 font-medium">
-              {t('Anatomical stimulus decay and local DOMS')}
+              {t("Estimated fatigue from recorded training")}
             </span>
           </div>
         </div>
 
         <span className="px-2.5 py-0.5 rounded-full text-[10.5px] font-black bg-[var(--surface)] text-[var(--label-2)] border border-black/5 dark:border-white/5">
-          {isWithoutData ? t('Baseline • Fresh') : t('Active Strain Tracking')}
+          {isWithoutData ? (t("Insufficient data")) : t('Active Strain Tracking')}
         </span>
       </div>
 
       {/* Without Data vs With Data State Banner */}
       {isWithoutData ? (
-        <div className="p-3 rounded-2xl bg-emerald-500/[0.08] border border-emerald-500/20 mb-3 flex items-center gap-2.5">
-          <Icon name="check" size={16} className="text-emerald-600 dark:text-emerald-400 shrink-0" />
+        <div className="p-3 rounded-2xl bg-[var(--surface)] border border-black/5 dark:border-white/5 mb-3 flex items-center gap-2.5">
+          <Icon name="info" size={16} className="text-[var(--label-2)] shrink-0" />
           <p className="text-[11.5px] text-[var(--label-2)] m-0 leading-relaxed font-medium">
-            {isFa
-              ? 'هیچ خستگی انباشته‌ای در عضلات ثبت نشده است؛ تمام گروه‌های عضلانی در وضعیت شاداب (۱۰۰٪ توان) قرار دارند.'
-              : t('No residual muscular fatigue logged. All muscle groups are primed and at 100% capacity.')}
+            {t("No assessable training recorded; muscle status is unknown.")}
           </p>
         </div>
       ) : (
         <div className="p-3 rounded-2xl bg-[var(--surface)] border border-black/5 dark:border-white/5 mb-3 flex items-center justify-between text-xs font-bold text-[var(--label-2)]">
-          <span>{isFa ? 'شدت خستگی بر اساس آخرین تمرینات:' : t('Fatigue decay from recent workouts:')}</span>
+          <span>{t("Fatigue decay from recent workouts:")}</span>
           <span className="text-emerald-600 dark:text-emerald-400 font-black">
-            {isFa ? 'نیمه‌عمر ۲۴ تا ۴۸ ساعته' : t('24h - 48h half-life')}
+            {t("Muscle-specific model")}
           </span>
         </div>
       )}
 
       {/* 2D / 3D Anatomical Body Map Visualization */}
-      <div className="p-3 rounded-2xl bg-[var(--surface)] border border-black/5 dark:border-white/5 my-3 flex flex-col items-center justify-center">
+      {!isWithoutData && <div className="p-3 rounded-2xl bg-[var(--surface)] border border-black/5 dark:border-white/5 my-3 flex flex-col items-center justify-center">
         <BodyMap
           load={rawFatigue}
           selected={selectedMuscle}
@@ -113,15 +115,19 @@ export default function MuscleRecoveryHeatmapCard() {
           className="max-h-48 my-1"
         />
         <span className="text-[10px] text-[var(--label-3)] font-medium mt-1">
-          {isFa ? 'برای مشاهده وضعیت هر عضله، روی آن ضربه بزنید' : t('Tap any muscle group to inspect local strain')}
+          {t("Tap any muscle group to inspect local strain")}
         </span>
-      </div>
+      </div>}
 
       {/* Muscle Groups Breakdown Grid */}
       <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 my-2">
         {grouped.map(group => {
-          const badge = getStatusBadge(group.score)
-          const capacityPercent = Math.max(0, Math.min(100, Math.round((1 - group.score) * 100)))
+          const groupForecast = forecast.filter(m => m.hasStimulus && MUSCLE_GROUPS.find(g => g.id === group.id)?.slugs.includes(m.slug))
+          const groupHasData = groupForecast.length > 0
+          const hours = Math.max(0, ...groupForecast.map(m => m.hoursRemaining))
+          const range = fmtNum(Math.floor(hours / 6) * 6) + '–' + fmtNum(Math.ceil(hours / 6) * 6)
+          const badge = !groupHasData ? { text: t("Unknown"), tone: 'text-[var(--label-2)] bg-[var(--surface-2)]' } : getStatusBadge(group.score)
+          const fatiguePercent = Math.max(0, Math.min(100, Math.round(group.score * 100)))
 
           return (
             <div
@@ -138,11 +144,14 @@ export default function MuscleRecoveryHeatmapCard() {
               </div>
 
               <div className="flex items-baseline justify-between mt-1 text-[11px]">
-                <span className="text-[var(--label-3)] font-medium">{t('Capacity:')}</span>
+                <span className="text-[var(--label-3)] font-medium">{t("Estimated fatigue index:")}</span>
                 <span className="font-extrabold text-[var(--label)] tabular-nums">
-                  {isFa ? `${toPersianDigits(capacityPercent)}٪` : `${fmtNum(capacityPercent)}%`}
+                  {!groupHasData ? '—' : isFa ? toPersianDigits(fatiguePercent) + ' / ۱۰۰' : fmtNum(fatiguePercent) + ' / 100'}
                 </span>
               </div>
+              {groupHasData && hours > 0 && <div className="text-[10.5px] text-[var(--label-2)] mt-1.5">
+                {isFa ? 'حدود ' + range + ' ساعت' : 'Approx. ' + range + ' h'}
+              </div>}
             </div>
           )
         })}
@@ -152,16 +161,16 @@ export default function MuscleRecoveryHeatmapCard() {
       <div className="mt-3 pt-3 border-t border-black/5 dark:border-white/5">
         <div className="flex items-center justify-between mb-2">
           <span className="text-[11px] font-bold text-[var(--label-2)]">
-            {isFa ? 'احساس کوفتگی عضلانی (DOMS) امروز:' : t('Self-reported muscle soreness (DOMS):')}
+            {t("Self-reported muscle soreness (DOMS):")}
           </span>
           <span className="text-[10.5px] font-black text-amber-600 dark:text-amber-400">
             {readiness.soreness === 'severe'
-              ? (isFa ? 'شدید' : t('Severe'))
+              ? (t("Severe"))
               : readiness.soreness === 'moderate'
-              ? (isFa ? 'متوسط' : t('Moderate'))
+              ? (t("Moderate"))
               : readiness.soreness === 'mild'
-              ? (isFa ? 'خفیف' : t('Mild'))
-              : (isFa ? 'بدون کوفتگی' : t('None'))}
+              ? (t("Mild"))
+              : (t("None"))}
           </span>
         </div>
 

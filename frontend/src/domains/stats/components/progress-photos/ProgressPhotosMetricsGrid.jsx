@@ -62,7 +62,7 @@ export default function ProgressPhotosMetricsGrid({
   isFa = true,
 }) {
   const photosPerDay = totalDays > 0 ? totalPhotos / totalDays : 0
-  const formattedDate = latestDate ? fmtDate(latestDate, true) : (isFa ? 'ثبت نشده' : 'Not recorded')
+  const formattedDate = latestDate ? fmtDate(latestDate, true) : (t("Not recorded"))
   const average = isFa
     ? toPersianDigits(Number(photosPerDay.toFixed(1)))
     : Number(photosPerDay.toFixed(1))
@@ -70,34 +70,34 @@ export default function ProgressPhotosMetricsGrid({
   return (
     <div className="my-4 grid grid-cols-2 gap-2.5 sm:gap-3" dir={isFa ? 'rtl' : 'ltr'}>
       <MetricCard
-        title={isFa ? 'کل تصاویر' : t('Photos')}
-        subtitle={isFa ? 'تصویر ثبت‌شده' : 'Photos added'}
+        title={t("Photos")}
+        subtitle={t("Photos added")}
         value={isFa ? toPersianDigits(totalPhotos) : totalPhotos}
-        unit={isFa ? 'عکس' : 'photos'}
+        unit={t("photos")}
         icon="image"
         tone="blue"
       />
       <MetricCard
-        title={isFa ? 'روزهای پایش' : t('Days')}
-        subtitle={isFa ? 'روز دارای ثبت' : 'Days with entries'}
+        title={t("Days")}
+        subtitle={t("Days with entries")}
         value={isFa ? toPersianDigits(totalDays) : totalDays}
-        unit={isFa ? 'روز' : 'days'}
+        unit={t("days")}
         icon="calendar"
         tone="violet"
       />
       <MetricCard
-        title={isFa ? 'آخرین رکورد' : t('Latest')}
-        subtitle={isFa ? 'تاریخ ثبت عکس' : 'Latest photo date'}
+        title={t("Latest")}
+        subtitle={t("Latest photo date")}
         value={formattedDate}
         icon="clock"
         tone="teal"
         valueTitle={formattedDate}
       />
       <MetricCard
-        title={isFa ? 'میانگین روزانه' : 'Daily average'}
-        subtitle={isFa ? 'عکس در هر روز پایش' : 'Photos per tracked day'}
+        title={t("Daily average")}
+        subtitle={t("Photos per tracked day")}
         value={average}
-        unit={isFa ? 'عکس' : 'photos'}
+        unit={t("photos")}
         icon="chart"
         tone="orange"
       />

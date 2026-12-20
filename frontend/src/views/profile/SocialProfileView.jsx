@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useStore } from '@store/core/useStore.js'
@@ -55,8 +56,8 @@ export default function SocialProfileView() {
     rawProfile.fullName ||
     user?.name ||
     (profile.gender === 'female'
-      ? (isFa ? 'ورزشکار بیوپاد' : 'BioPad Athlete')
-      : (isFa ? 'قهرمان بیوپاد' : 'BioPad Athlete'))
+      ? (t("BioPad Athlete"))
+      : (t("BioPad Athlete")))
 
   const handle = useMemo(() => deriveSocialHandle(rawProfile, user), [rawProfile, user])
   const badge = rawProfile.badge ?? 'blue'
@@ -126,9 +127,9 @@ export default function SocialProfileView() {
     try {
       const dataUrl = await compressImageFile(file, 1400, 800, 0.8)
       syncProfileFields({ bannerUrl: dataUrl }, update)
-      toast(isFa ? 'تصویر کاور پروفایل به‌روزرسانی شد' : 'Profile cover updated')
+      toast(t("Profile cover updated"))
     } catch {
-      toast(isFa ? 'خطا در بارگذاری تصویر' : 'Failed to load image')
+      toast(t("Failed to load image"))
     }
   }
 
@@ -148,16 +149,16 @@ export default function SocialProfileView() {
       }
       const merged = [...nextItems, ...socialMoments].slice(0, 20)
       syncProfileFields({ socialMoments: merged }, update)
-      toast(isFa ? 'عکس جدید به لحظه‌های پروفایل اضافه شد' : 'Photo added to your moments')
+      toast(t("Photo added to your moments"))
     } catch {
-      toast(isFa ? 'خطا در ذخیره عکس' : 'Could not save photo')
+      toast(t("Could not save photo"))
     }
   }
 
   const handleDeleteMoment = id => {
     const next = socialMoments.filter(m => m.id !== id)
     syncProfileFields({ socialMoments: next }, update)
-    toast(isFa ? 'عکس حذف شد' : 'Photo removed')
+    toast(t("Photo removed"))
   }
 
   const handleShareProfile = async () => {
@@ -169,7 +170,7 @@ export default function SocialProfileView() {
         await navigator.share({ title: displayName, text })
       } else if (navigator.clipboard?.writeText) {
         await navigator.clipboard.writeText(text)
-        toast(isFa ? 'خلاصه پروفایل کپی شد' : 'Profile summary copied')
+        toast(t("Profile summary copied"))
       }
     } catch {
       // User dismissed share sheet
@@ -182,7 +183,7 @@ export default function SocialProfileView() {
 
   const handleSaveProfile = patch => {
     syncProfileFields(patch, update)
-    toast(isFa ? 'تغییرات پروفایل ذخیره شد' : 'Profile updated')
+    toast(t("Profile updated"))
   }
 
   const handleSelectMedal = award => {
@@ -212,7 +213,7 @@ export default function SocialProfileView() {
         await navigator.share({ title: displayName, text })
       } else if (navigator.clipboard?.writeText) {
         await navigator.clipboard.writeText(text)
-        toast(isFa ? 'متن خلاصه ماه کپی شد' : 'Recap summary copied')
+        toast(t("Recap summary copied"))
       }
     } catch {
       // User dismissed share sheet
@@ -225,7 +226,7 @@ export default function SocialProfileView() {
     {
       icon: 'barbell',
       value: fmt(stats.totalSessions),
-      label: isFa ? 'تمرین' : 'workouts',
+      label: t("workouts"),
     },
     {
       icon: 'timer',
@@ -307,7 +308,7 @@ export default function SocialProfileView() {
             style={{ opacity: Math.min(1, Math.max(0, (pullProgress - 0.35) / 0.5)) }}
           >
             {pullArmed
-              ? (isFa ? 'رها کنید برای مشاهده خلاصه ماه' : 'Release to open recap')
+              ? (t("Release to open recap"))
               : (isFa ? `بکشید پایین برای خلاصه ${stats.recap.monthName}` : `Pull for ${stats.recap.monthName} recap`)}
           </div>
         </div>

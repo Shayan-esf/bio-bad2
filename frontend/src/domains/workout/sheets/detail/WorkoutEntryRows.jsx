@@ -31,13 +31,13 @@ export function WorkoutEntryRows({ w, st, isFa, nameOf, units }) {
           {e.replaced && (
             <span className="finish-tag-badge replaced" style={{ marginInlineStart: 6, fontSize: 10 }}>
               <Icon name="swap" style={{ fontSize: 9 }} />
-              {isFa ? 'حرکت جایگزین' : t('Replaced')}
+              {t("Replaced")}
             </span>
           )}
           {e.added && (
             <span className="finish-tag-badge added" style={{ marginInlineStart: 6, fontSize: 10 }}>
               <Icon name="plus" style={{ fontSize: 9 }} />
-              {isFa ? 'حرکت اضافه' : t('Added')}
+              {t("Added")}
             </span>
           )}
         </div>

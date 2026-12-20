@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n-core.js'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 
 const PREFIX_RE = /^(?:(?:روز|جلسهٔ?|بخش)\s+[\u0600-\u06FF\d]+|(?:day|session|workout)\s+[a-z0-9]+)\s*(?:[:：]|[-–—]\s+|\s+[-–—]\s+)/i
@@ -52,7 +53,7 @@ export function compactHeroTitle(name, isFa = true) {
     })
     if (items.length >= 3) {
       const rest = items.length - 2
-      const sep = isFa ? '، ' : ', '
+      const sep = t(", ")
       const suffix = isFa ? `+${toPersianDigits(rest)}` : `+${rest}`
       return { title: `${items[0]}${sep}${items[1]} ${suffix}`, prefix: null }
     }
@@ -64,7 +65,7 @@ export function compactHeroTitle(name, isFa = true) {
 
   if (items.length >= 3) {
     const rest = items.length - 2
-    const sep = isFa ? '، ' : ', '
+    const sep = t(", ")
     const suffix = isFa ? `+${toPersianDigits(rest)}` : `+${rest}`
     return {
       title: `${items[0]}${sep}${items[1]} ${suffix}`,

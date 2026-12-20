@@ -128,12 +128,11 @@ describe('side bend rep counting', () => {
     expect(fsm.repCount).toBe(3);
   });
 
-  it('counts a shallow bend once, as a partial rep', () => {
+  it('separates a shallow bend from completed reps', () => {
     const { fsm, reps } = runTilts(sideBend(20));
-    expect(fsm.repCount).toBe(1);
-    expect(reps[0].isFullRom).toBe(false);
-    expect(reps[0].romPct).toBeGreaterThan(50);
-    expect(reps[0].romPct).toBeLessThan(100);
+    expect(fsm.repCount).toBe(0);
+    expect(fsm.partialReps).toBe(1);
+    expect(reps).toEqual([]);
   });
 
   it('ignores camera noise around the upright position', () => {
@@ -317,7 +316,7 @@ describe('RepCounterFSM TYPE_MISMATCH and PARTIAL rep handling', () => {
     expect(fsm.state).toBe(FSM_STATES.READY);
   });
 
-  it('marks shallow rep as PARTIAL and deducts formScore', () => {
+  it('excludes a shallow squat from the target and reports the missed range', () => {
     const reps = [];
     const fsm = new RepCounterFSM(DEFAULT_RULES.squat, {
       targetReps: 5,
@@ -336,14 +335,13 @@ describe('RepCounterFSM TYPE_MISMATCH and PARTIAL rep handling', () => {
     now += 400;
     fsm.update(165, [], now, { isMatch: true, score: 0.95 });
 
-    expect(fsm.repCount).toBe(1);
-    expect(reps).toHaveLength(1);
-    expect(reps[0].status).toBe('PARTIAL');
-    expect(reps[0].isFullRom).toBe(false);
-    expect(reps[0].formScore).toBeLessThan(90);
+    expect(fsm.repCount).toBe(0);
+    expect(fsm.partialReps).toBe(1);
+    expect(fsm.attemptCue).toContain('Partial');
+    expect(reps).toEqual([]);
   });
 
-  it('recognizes clean high-ROM reps with PERFECT status and quality flag', () => {
+  it('does not infer a perfect form score from range alone', () => {
     const reps = [];
     const fsm = new RepCounterFSM(DEFAULT_RULES.squat, {
       targetReps: 5,
@@ -363,10 +361,9 @@ describe('RepCounterFSM TYPE_MISMATCH and PARTIAL rep handling', () => {
 
     expect(fsm.repCount).toBe(1);
     expect(reps).toHaveLength(1);
-    expect(reps[0].status).toBe('PERFECT');
-    expect(reps[0].isCleanHighRom).toBe(true);
-    expect(reps[0].quality).toBe('CLEAN_HIGH_ROM');
-    expect(reps[0].formScore).toBe(100);
+    expect(reps[0].status).toBe('VALID');
+    expect(reps[0].isCleanHighRom).toBe(false);
+    expect(reps[0].formScore).toBeNull();
   });
 
   it('keeps logged reps and waits for a new rep when the user returns to frame', () => {
@@ -450,9 +447,9 @@ describe('pre-extracted reference profiles and DTW form scoring', () => {
       fsm.update(a, [], now, { isMatch: true, score: 0.95 });
       now += 120;
     }
-    expect(reps).toHaveLength(1);
-    expect(reps[0].status).toBe('PARTIAL');
-    expect(faults).toContain('incompleteLockout');
+    expect(reps).toEqual([]);
+    expect(faults).toEqual(['incompleteLockout']);
+    expect(fsm.attemptCue).toBe(DEFAULT_RULES.shoulder_press.faults.incompleteLockout.cue);
   });
 });
 
@@ -477,7 +474,7 @@ describe('dynamic 6,500+ exercise vision catalog', () => {
       now += 100;
     }
     expect(reps).toHaveLength(1);
-    expect(reps[0].status).toBe('PERFECT');
+    expect(reps[0].status).toBe('VALID');
     expect(reps[0].referenceSimilarity).toBeGreaterThanOrEqual(80);
   });
 
@@ -536,7 +533,7 @@ describe('dynamic 6,500+ exercise vision catalog', () => {
       catalog: { '4341': { j: 'e', d: 0, r: 73, f: 107, o: 'f', c: [0, 50, 100, 50, 0] } },
     });
     expect(resolved.primaryJoint).toBe('shoulder');
-    expect(resolved.angleLabel).toBe('زاویه شانه');
+    expect(resolved.angleLabel).toBe('Shoulder angle');
     expect(resolved.alternating).toBe(true);
 
     const reps = [];
@@ -641,11 +638,11 @@ describe('live bilateral symmetry and hands-free finish gesture', () => {
 
     const leftLow = evaluateSymmetry(42, 78, DEFAULT_RULES.lateral_raise);
     expect(leftLow.status).toBe('left_low');
-    expect(leftLow.hint).toContain('سمت چپ');
+    expect(leftLow.hint).toContain('Left side');
 
     const rightLow = evaluateSymmetry(80, 46, DEFAULT_RULES.lateral_raise);
     expect(rightLow.status).toBe('right_low');
-    expect(rightLow.hint).toContain('سمت راست');
+    expect(rightLow.hint).toContain('Right side');
 
     // Near start/rest angle should not nag
     const atRest = evaluateSymmetry(12, 27, DEFAULT_RULES.lateral_raise);
@@ -693,8 +690,8 @@ describe('live bilateral symmetry and hands-free finish gesture', () => {
     };
 
     expect(getDistanceFramingHint(makeTorso(0.32), { heightScale: 1 })).toBeNull();
-    expect(getDistanceFramingHint(makeTorso(0.68), { heightScale: 1.12 })).toContain('عقب‌تر');
-    expect(getDistanceFramingHint(makeTorso(0.11), { heightScale: 1 })).toContain('نزدیک‌تر');
+    expect(getDistanceFramingHint(makeTorso(0.68), { heightScale: 1.12 })).toContain('back');
+    expect(getDistanceFramingHint(makeTorso(0.11), { heightScale: 1 })).toContain('closer');
   });
 });
 
@@ -741,7 +738,7 @@ describe('live tempo, velocity loss, and mid-set pause tracking', () => {
 
     const latest = progressEvents[progressEvents.length - 1];
     expect(latest.repQualities).toHaveLength(6);
-    expect(latest.repQualities[0]).toBe('perfect');
+    expect(latest.repQualities[0]).toBe('valid');
     expect(latest.repQualities[4]).toBe('warn');
     expect(latest.repQualities[5]).toBe('warn');
   });

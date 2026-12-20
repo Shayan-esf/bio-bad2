@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
-import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
+import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import {
   calculateSleepDebtHistory,
   formatDurationFa,
@@ -28,7 +28,7 @@ export default function SleepDebtChart({ S, targetIso }) {
         <div>
           <div className="flex items-center gap-1.5 text-[18px] font-extrabold text-[var(--label)]">
             <Icon name="chart" style={{ fontSize: 16, color: '#0284C7' }} />
-            <span>{isFa ? 'تراز و تحلیل بدهی خواب ۷ روز گذشته' : '7-Day Sleep Debt & Balance'}</span>
+            <span>{t("7-Day Sleep Debt & Balance")}</span>
           </div>
         </div>
 
@@ -44,7 +44,7 @@ export default function SleepDebtChart({ S, targetIso }) {
           <div className="text-[13px] font-black leading-none">
             {debtData.cumulativeDebtMinutes > 0
               ? `-${formatDurationCompactFa(debtData.cumulativeDebtMinutes)}`
-              : isFa ? 'تراز مثبت' : 'Optimal'}
+              : t("Optimal")}
           </div>
           <div className="text-[9.5px] font-bold mt-0.5">
             {debtData.severityLabelFa}
@@ -78,7 +78,7 @@ export default function SleepDebtChart({ S, targetIso }) {
               <div className="absolute -top-7 opacity-0 group-hover:opacity-100 transition-opacity bg-black/90 text-white text-[9.5px] font-bold px-2 py-0.5 rounded pointer-events-none whitespace-nowrap z-10 shadow-sm">
                 {hasData
                   ? `${toPersianDigits(Math.floor(actualM / 60))}:${String(actualM % 60).padStart(2, '0')} س (نیاز: ${toPersianDigits(Math.floor(neededM / 60))} س)`
-                  : isFa ? 'بدون داده' : 'No data'}
+                  : t("No data")}
               </div>
 
               {/* Bar Container */}
@@ -120,20 +120,20 @@ export default function SleepDebtChart({ S, targetIso }) {
         <div className="flex items-center gap-3">
           <div className="flex items-center gap-1.5">
             <span className="w-2.5 h-2.5 rounded-sm bg-[#10B981]" />
-            <span>{isFa ? 'کافی / مازاد' : 'Optimal'}</span>
+            <span>{t("Optimal")}</span>
           </div>
           <div className="flex items-center gap-1.5">
             <span className="w-2.5 h-2.5 rounded-sm bg-[#F59E0B]" />
-            <span>{isFa ? 'کسری خفیف' : 'Mild deficit'}</span>
+            <span>{t("Mild deficit")}</span>
           </div>
           <div className="flex items-center gap-1.5">
             <span className="w-2.5 h-2.5 rounded-sm bg-[#EF4444]" />
-            <span>{isFa ? 'بدهی شدید' : 'Severe debt'}</span>
+            <span>{t("Severe debt")}</span>
           </div>
         </div>
         <div className="flex items-center gap-1 text-sky-600 dark:text-sky-400">
           <span className="w-3 border-t-2 border-dashed border-current" />
-          <span>{isFa ? 'خط نیاز تمرین' : 'Strain need line'}</span>
+          <span>{t("Strain need line")}</span>
         </div>
       </div>
 

@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import TrendPlot from '../TrendPlot.jsx'
 import { fmtDate } from '@shared/lib/i18n/format.js'
 
@@ -7,5 +8,5 @@ export default function WeightSparkline({ list = [], targetW = null, unit = 'kg'
     label: row.d ? fmtDate(row.d) : (i + 1).toLocaleString(isFa ? 'fa-IR' : 'en-US'),
   }))
   return <TrendPlot points={points} unit={unit} isFa={isFa} target={targetW} color="#eb791e"
-    label={isFa ? 'انتخاب وزن ثبت‌شده' : 'Select a weigh-in'} />
+    label={t("Select a weigh-in")} />
 }

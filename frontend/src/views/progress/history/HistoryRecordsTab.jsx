@@ -80,10 +80,10 @@ export default function HistoryRecordsTab({
           {workoutPrBadgeScopes.length > 0 && (
             <div className="mb-4">
               <AchievementBadgesCard
-                title={isFa ? 'نشان‌های رکوردشکنی و کلوب وزنه‌ها' : 'PR & Strength Badges'}
+                title={t("PR & Strength Badges")}
                 scopes={workoutPrBadgeScopes}
                 accent="#3B82F6"
-                unitLabel={isFa ? 'نشان' : 'Badge'}
+                unitLabel={t("Badge")}
               />
             </div>
           )}
@@ -146,7 +146,7 @@ export default function HistoryRecordsTab({
                   <Icon name="dumbbell" />
                 </div>
                 <div className="card-spec-empty-title">
-                  {isFa ? 'هنوز رکوردی ثبت نشده است' : t('No exercise records yet')}
+                  {t("No exercise records yet")}
                 </div>
                 <div className="card-spec-empty-sub">
                   {isFa
@@ -159,7 +159,7 @@ export default function HistoryRecordsTab({
                   onClick={() => nav('/')}
                 >
                   <Icon name="play" style={{ fontSize: 14 }} />
-                  <span>{isFa ? 'رفتن به تمرین امروز' : t('Start workout')}</span>
+                  <span>{t("Start workout")}</span>
                 </button>
               </div>
             </div>

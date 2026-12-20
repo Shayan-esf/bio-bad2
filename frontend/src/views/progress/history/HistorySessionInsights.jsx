@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import '@shared/ui/chart-range-control.css'
 import { useState } from 'react'
 import { useStore } from '@store/core/useStore.js'
@@ -66,8 +67,8 @@ export default function HistorySessionInsights({ workouts, isFa }) {
     <>
       <div className="history-sessions-overview" dir={isFa ? 'rtl' : 'ltr'}>
         <div className="chart-range-header">
-          <h2>{isFa ? 'روزهای تمرین' : 'Training days'}</h2>
-          <div className="chart-range-control" role="group" aria-label={isFa ? 'بازه گزارش' : 'Report period'}>
+          <h2>{t("Training days")}</h2>
+          <div className="chart-range-control" role="group" aria-label={t("Report period")}>
             {periods.map(period => (
               <button type="button" key={period} aria-pressed={months === period} onClick={() => setMonths(period)}>
                 {number.format(period)} {isFa ? 'ماهه' : period === 1 ? 'month' : 'months'}
@@ -78,12 +79,12 @@ export default function HistorySessionInsights({ workouts, isFa }) {
         </div>
         <p className="history-sessions-count">
           <strong>{number.format(sessions.length)}</strong>
-          {isFa ? 'جلسه در این بازه' : 'workouts in this period'}
+          {t("workouts in this period")}
         </p>
         <p className="history-insight-caption">
           {peak
-            ? `${isFa ? 'بیشترین تمرین در' : 'Most workouts on'} ${busiest.join(isFa ? '، ' : ', ')}`
-            : isFa ? 'در این بازه جلسه‌ای ثبت نشده است.' : 'No workouts logged in this period.'}
+            ? `${t("Most workouts on")} ${busiest.join(t(", "))}`
+            : t("No workouts logged in this period.")}
         </p>
         <ul className="history-sessions-chart">
           {days.map(({ day, name, count }) => (
@@ -98,9 +99,9 @@ export default function HistorySessionInsights({ workouts, isFa }) {
         </ul>
       </div>
       <div className="history-sessions-overview">
-        <h2>{isFa ? 'پایبندی به روتین‌ها' : 'Routine adherence'}</h2>
+        <h2>{t("Routine adherence")}</h2>
         <p className="history-insight-caption">
-          {isFa ? 'انجام در روز مقرر، برآوردشده با تقویم فعلی. برای روتین‌های بدون موعد، تعداد ثبت‌ها نمایش داده می‌شود.' : 'Completion on scheduled days, estimated using the current calendar. Unscheduled routines show logged counts.'}
+          {t("Completion on scheduled days, estimated using the current calendar. Unscheduled routines show logged counts.")}
         </p>
         {routineRows.length ? (
           <ul className="history-adherence">
@@ -109,12 +110,12 @@ export default function HistorySessionInsights({ workouts, isFa }) {
                 <span>{name}</span>
                 <span>{planned
                   ? isFa ? `${number.format(done)} از ${number.format(planned)} موعد` : `${number.format(done)} of ${number.format(planned)} scheduled`
-                  : `${number.format(logged)} ${isFa ? 'ثبت' : 'logged'}`}</span>
+                  : `${number.format(logged)} ${t("logged")}`}</span>
                 {planned > 0 && <progress aria-label={name} value={done} max={planned} />}
               </li>
             ))}
           </ul>
-        ) : <p className="history-insight-caption">{isFa ? 'روتینی برای این بازه پیدا نشد.' : 'No routines in this period.'}</p>}
+        ) : <p className="history-insight-caption">{t("No routines in this period.")}</p>}
       </div>
     </>
   )

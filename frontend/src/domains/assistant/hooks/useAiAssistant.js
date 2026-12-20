@@ -2,7 +2,7 @@ import { useState, useEffect, useRef } from 'react'
 import { useNavigate, useLocation } from 'react-router-dom'
 import { useUI } from '@store/ui/useUI.js'
 import { useStore } from '@store/core/useStore.js'
-import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
+import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import {
   sendAssistantStreamMessage,
@@ -75,7 +75,7 @@ export function useAiAssistant() {
     if (typeof window === 'undefined') return
     const handleOnline = () => {
       setIsOffline(false)
-      toast(isFa ? 'اتصال اینترنت برقرار شد' : 'Back online')
+      toast(t("Back online"))
     }
     const handleOffline = () => {
       setIsOffline(true)
@@ -182,12 +182,12 @@ export function useAiAssistant() {
     if (pinnedAdvice?.text === text) {
       setPinnedAdvice(null)
       try { localStorage.removeItem(PINNED_ADVICE_KEY) } catch {}
-      toast(isFa ? 'نکته از پین خارج شد' : 'Unpinned')
+      toast(t("Unpinned"))
     } else {
       const item = { text, date: todayISO() }
       setPinnedAdvice(item)
       try { localStorage.setItem(PINNED_ADVICE_KEY, JSON.stringify(item)) } catch {}
-      toast(isFa ? 'نکته به بالای صفحه پین شد' : 'Pinned to top')
+      toast(t("Pinned to top"))
     }
   }
 
@@ -202,7 +202,7 @@ export function useAiAssistant() {
       const updatedS = withDayNote(s, today, nextText)
       Object.assign(s, updatedS)
     })
-    toast(isFa ? 'نکته در یادداشت روزانه امروز ذخیره شد' : 'Saved to daily note')
+    toast(t("Saved to daily note"))
   }
 
   const isMessageSavedInNote = text => {
@@ -226,7 +226,7 @@ export function useAiAssistant() {
       s.routines.unshift(newRoutine)
     })
     setSavedRoutineIndices(prev => [...prev, messageId])
-    toast(isFa ? 'برنامه پیشنهادی با موفقیت در روتین‌ها ذخیره شد' : 'Saved to routines')
+    toast(t("Saved to routines"))
   }
 
   const handleSelectModel = modelId => {
@@ -295,7 +295,7 @@ export function useAiAssistant() {
       : `Find an alternative for “${target.name}”${program}?`, undefined, userText)
   }
 
-  function startQuickSwap(userText = isFa ? 'تعویض درجا' : 'Quick exercise swap') {
+  function startQuickSwap(userText = t("Quick exercise swap")) {
     if (activeTurnRef.current) return
     if (isBetaRestricted) {
       setShowBetaNoticeModal(true)
@@ -309,8 +309,8 @@ export function useAiAssistant() {
     }
     setQuickSwap({ target: null, options, activeKey })
     postSwapMessage(options.length
-      ? (isFa ? 'تمرین فعالی نداریم. کدوم حرکت از برنامهٔ امروز رو می‌خوای عوض کنی؟' : 'Which exercise from today’s plan do you want to swap?')
-      : (isFa ? 'حرکت فعلی مشخص نیست. اسم دقیق حرکتی که می‌خوای عوض کنی رو بفرست.' : 'Enter the exact name of the exercise you want to swap.'),
+      ? (t("Which exercise from today’s plan do you want to swap?"))
+      : (t("Enter the exact name of the exercise you want to swap.")),
     undefined, userText)
   }
 
@@ -322,7 +322,7 @@ export function useAiAssistant() {
     if (!quickSwap?.target) return
     const state = useStore.getState().S
     if (quickSwap.activeKey && quickSwap.activeKey !== quickSwapContext(state, todayISO()).activeKey) {
-      startQuickSwap(isFa ? 'بررسی دوبارهٔ حرکت فعلی' : 'Check the current exercise again')
+      startQuickSwap(t("Check the current exercise again"))
       return
     }
     const { exercise, name } = quickSwap.target
@@ -532,7 +532,7 @@ export function useAiAssistant() {
     setChatSessions(remaining)
     setSelectedSessionIds([])
     setIsSelectionMode(false)
-    toast(isFa ? 'جلسات انتخابی پاک شدند' : 'Selected chats deleted')
+    toast(t("Selected chats deleted"))
   }
 
   const copyToClipboard = async (text, messageId) => {
@@ -540,9 +540,9 @@ export function useAiAssistant() {
       await navigator.clipboard.writeText(text)
       setCopiedIndex(messageId)
       setTimeout(() => setCopiedIndex(current => current === messageId ? null : current), 2000)
-      toast(isFa ? 'پاسخ کپی شد.' : 'Answer copied.')
+      toast(t("Answer copied."))
     } catch {
-      toast(isFa ? 'کپی انجام نشد. می‌توانید متن را انتخاب و کپی کنید.' : 'Could not copy. You can select and copy the text.')
+      toast(t("Could not copy. You can select and copy the text."))
     }
   }
 
@@ -618,12 +618,12 @@ export function useAiAssistant() {
   const handleOfflineTool = kind => {
     if (kind === 'timer_60') {
       startRest(60)
-      toast(isFa ? 'تایمر استراحت ۶۰ ثانیه شروع شد' : '60s rest timer started')
+      toast(t("60s rest timer started"))
       return
     }
     if (kind === 'timer_90') {
       startRest(90)
-      toast(isFa ? 'تایمر استراحت ۹۰ ثانیه شروع شد' : '90s rest timer started')
+      toast(t("90s rest timer started"))
       return
     }
     if (kind === 'quick_swap') {
@@ -647,7 +647,7 @@ export function useAiAssistant() {
         setInputText('')
       } else {
         setInputText(isFa ? '80x8' : '80x8')
-        toast(isFa ? 'وزنه و تکرار را مثل 80x8 بنویسید و دوباره روی ۱RM بزنید' : 'Type weight×reps like 80x8 and tap 1RM again')
+        toast(t("Type weight×reps like 80x8 and tap 1RM again"))
       }
     }
   }
@@ -795,7 +795,7 @@ export function useAiAssistant() {
         id: 'proactive_low_battery',
         tone: 'amber',
         title: isFa ? `آمادگی امروز پایین است (${formatDigits(liveBiometrics.battery)}٪)` : `Low readiness today (${liveBiometrics.battery}%)`,
-        subtitle: isFa ? 'می‌خوای تمرین امروز رو سبک‌تر و ایمن‌تر بچینم؟' : 'Want me to dial back today’s training volume?',
+        subtitle: t("Want me to dial back today’s training volume?"),
         prompt: isFa ? `باتری ریکاوری من امروز ${liveBiometrics.battery} درصد است. چطور تمرین امروز را سبک‌تر و بهینه تنظیم کنم؟` : `My readiness is ${liveBiometrics.battery}% today. How should I adjust my workout?`,
       })
     } else if (liveBiometrics.sleepHours !== null && liveBiometrics.sleepHours < 6.5) {
@@ -803,7 +803,7 @@ export function useAiAssistant() {
         id: 'proactive_low_sleep',
         tone: 'indigo',
         title: isFa ? `خواب دیشب کوتاه بود (${formatDigits(liveBiometrics.sleepHours)} ساعت)` : `Short sleep last night (${liveBiometrics.sleepHours}h)`,
-        subtitle: isFa ? 'تنظیم شدت تمرین و پنجره کافئین برای امروز' : 'Adjust training intensity and caffeine timing',
+        subtitle: t("Adjust training intensity and caffeine timing"),
         prompt: isFa ? `دیشب فقط ${liveBiometrics.sleepHours} ساعت خوابیدم. امروز با چه شدتی تمرین کنم و کافئین چطور مصرف کنم؟` : `I only slept ${liveBiometrics.sleepHours}h last night. How should I adjust training and caffeine today?`,
       })
     }
@@ -812,7 +812,7 @@ export function useAiAssistant() {
         id: 'proactive_high_stress',
         tone: 'rose',
         title: isFa ? `استرس امروز بالا ثبت شده (${formatDigits(liveBiometrics.stress)} از ۵)` : `High stress logged today (${liveBiometrics.stress}/5)`,
-        subtitle: isFa ? 'پیشنهاد تمرین کم‌فشار CNS و ریکاوری عصبی' : 'CNS-friendly workout & stress recovery plan',
+        subtitle: t("CNS-friendly workout & stress recovery plan"),
         prompt: isFa ? `سطح استرس من امروز ${liveBiometrics.stress} از ۵ است. چطور تمرین و ریکاوری امروز را تنظیم کنم که به سیستم عصبی فشار نیاید؟` : `My stress today is ${liveBiometrics.stress}/5. How should I adapt today's training and recovery to protect my CNS?`,
       })
     }
@@ -821,7 +821,7 @@ export function useAiAssistant() {
         id: 'proactive_comeback',
         tone: 'emerald',
         title: isFa ? `${formatDigits(liveBiometrics.daysSinceLastWorkout)} روز از آخرین تمرین گذشته` : `${liveBiometrics.daysSinceLastWorkout} days since last workout`,
-        subtitle: isFa ? 'برنامه بازگشت بدون کوفتگی شدید (DOMS)' : 'Low-DOMS return-to-training session',
+        subtitle: t("Low-DOMS return-to-training session"),
         prompt: isFa ? `${liveBiometrics.daysSinceLastWorkout} روز است تمرین نکرده‌ام. یک جلسه بازگشت هوشمند با حجم کنترل‌شده و بدون کوفتگی شدید برایم بچین.` : `It has been ${liveBiometrics.daysSinceLastWorkout} days since my last workout. Build a smart low-DOMS comeback session.`,
       })
     }
@@ -878,7 +878,7 @@ export function useAiAssistant() {
           const existing = activeWorkoutLimit(state, todayISO())
           state.assistantWorkoutLimit = { ...workoutLimit, from: existing?.from || workoutLimit.from }
         })
-        toast(isFa ? 'سقف زمانی تمرین ذخیره شد' : 'Workout time limit saved')
+        toast(t("Workout time limit saved"))
       }
       setWorkoutLimit(null)
     },

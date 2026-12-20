@@ -1,5 +1,5 @@
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
-import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
+import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import {
   HealthCardShell,
   HealthCardHeader,
@@ -22,21 +22,21 @@ export default function BodyCompositionCard({
   const unitLabel = isFa ? (unit === 'lb' ? 'پوند' : 'کیلوگرم') : unit
 
   const category = !isAvailable
-    ? { label: isFa ? 'بدون داده' : 'No data', tone: 'neutral' }
+    ? { label: t("No data"), tone: 'neutral' }
     : bodyFatPercent != null && bodyFatPercent <= 16
-    ? { label: isFa ? 'ورزشکاری' : 'Athletic', tone: 'good' }
+    ? { label: t("Athletic"), tone: 'good' }
     : bodyFatPercent != null && bodyFatPercent <= 22
-    ? { label: isFa ? 'متناسب' : 'Balanced', tone: 'normal' }
-    : { label: isFa ? 'نیاز به پایش' : 'Monitor', tone: 'warning' }
+    ? { label: t("Balanced"), tone: 'normal' }
+    : { label: t("Monitor"), tone: 'warning' }
 
   return (
     <HealthCardShell variant="body" toneClass="mint" dataTone="mint" onClick={onClick}>
       <HealthCardHeader
         share={isAvailable}
-        title={isFa ? 'ترکیب بدنی' : 'Body Composition'}
+        title={t("Body Composition")}
         icon="scale"
         iconColor="#10B981"
-        openLabel={isFa ? 'مشاهده جزئیات ترکیب بدنی' : 'View composition details'}
+        openLabel={t("View composition details")}
         onOpen={onClick}
       />
 
@@ -56,14 +56,14 @@ export default function BodyCompositionCard({
           <div className="composition">
             {bodyFatPercent != null && (
               <div>
-                <span>{isFa ? 'چربی بدن' : 'Body fat'}</span>
+                <span>{t("Body fat")}</span>
                 <b>{fmt(bodyFatPercent)}٪</b>
                 <small>{category.label}</small>
               </div>
             )}
             {bmi != null && (
               <div>
-                <span>{isFa ? 'شاخص توده بدنی' : 'Body mass index'}</span>
+                <span>{t("Body mass index")}</span>
                 <b>{fmt(bmi)}</b>
                 <small>BMI</small>
               </div>
@@ -73,7 +73,7 @@ export default function BodyCompositionCard({
       ) : (
         <HealthEmpty
           isFa={isFa}
-          caption={isFa ? 'وزنت را ثبت کن یا ترازو را متصل کن' : 'Log weight or connect your scale'}
+          caption={t("Log weight or connect your scale")}
         />
       )}
     </HealthCardShell>

@@ -1,4 +1,4 @@
-import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
+import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import Icon from '@shared/ui/Icon.jsx'
 import { OXYGEN_STATUSES } from '../../lib/oxygen/oxygen-helper.js'
 
@@ -48,7 +48,7 @@ export default function OxygenInfoModal({ isOpen, onClose }) {
               <Icon name="info" size={16} />
             </div>
             <h3 className="text-[14px] font-black text-[var(--label)] m-0">
-              {isFa ? 'راهنمای بالینی اشباع اکسیژن خون (SpO2)' : 'SpO2 Clinical Reference Guide'}
+              {t("SpO2 Clinical Reference Guide")}
             </h3>
           </div>
           <button
@@ -84,7 +84,7 @@ export default function OxygenInfoModal({ isOpen, onClose }) {
           ))}
 
           <div className="p-3 rounded-2xl bg-amber-500/10 border border-amber-500/20 text-[11px] text-amber-900 dark:text-amber-200 leading-relaxed">
-            <strong className="font-bold">{isFa ? 'نکته پزشکی: ' : 'Medical Note: '}</strong>
+            <strong className="font-bold">{t("Medical Note: ")}</strong>
             {isFa
               ? 'سنسورهای نوری ساعت‌های هوشمند برای پایش عمومی سلامت و آگاهی زیستی طراحی شده‌اند و جایگزین تشخیص قطعی پزشکی نیستند.'
               : 'Consumer wearable optical sensors are designed for general wellness tracking and do not constitute a medical diagnosis.'}

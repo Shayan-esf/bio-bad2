@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import React from 'react'
 import Icon from '@shared/ui/Icon.jsx'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
@@ -27,7 +28,7 @@ export default function AccountStepInlineEditor({
       {/* 0. Occupation & Daily Activity */}
       {index === 0 && (
         <div className="space-y-2.5">
-          <div className="text-[11px] font-bold text-[var(--label-2)]">{isFa ? 'شغل و فعالیت روزمره:' : 'Occupation:'}</div>
+          <div className="text-[11px] font-bold text-[var(--label-2)]">{t("Occupation:")}</div>
           <div className="grid grid-cols-2 gap-1.5">
             {OCCUPATION_OPTIONS.slice(0, 8).map(opt => {
               const active = profile.occupation === opt.id || (Array.isArray(profile.occupations) && profile.occupations.includes(opt.id))
@@ -46,7 +47,7 @@ export default function AccountStepInlineEditor({
               )
             })}
           </div>
-          <div className="text-[11px] font-bold text-[var(--label-2)] pt-1">{isFa ? 'شدت فعالیت روزمره:' : 'Activity Level:'}</div>
+          <div className="text-[11px] font-bold text-[var(--label-2)] pt-1">{t("Activity Level:")}</div>
           <div className="flex flex-wrap gap-1">
             {DAILY_ACTIVITY_INTENSITY_OPTIONS.map(a => {
               const active = (profile.dailyActivityIntensity || profile.dailyActivityLevel) === a.id
@@ -71,7 +72,7 @@ export default function AccountStepInlineEditor({
       {index === 1 && (
         <div className="space-y-2">
           <div className="text-[11px] text-[var(--label-2)] font-bold">
-            {isFa ? 'اطلاعات هویتی در بخش بالای شیت قابل ویرایش زنده است.' : 'Editable in the Identity section above.'}
+            {t("Editable in the Identity section above.")}
           </div>
         </div>
       )}
@@ -79,7 +80,7 @@ export default function AccountStepInlineEditor({
       {/* 2. Biggest Challenge */}
       {index === 2 && (
         <div className="space-y-2">
-          <div className="text-[11px] font-bold text-[var(--label-2)]">{isFa ? 'مهم‌ترین چالش شما:' : 'Main Challenge:'}</div>
+          <div className="text-[11px] font-bold text-[var(--label-2)]">{t("Main Challenge:")}</div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
             {CHALLENGE_OPTIONS.map(c => {
               const active = profile.biggestChallenge === c.id || (Array.isArray(profile.biggestChallenges) && profile.biggestChallenges.includes(c.id))
@@ -104,7 +105,7 @@ export default function AccountStepInlineEditor({
       {/* 3. Training Experience */}
       {index === 3 && (
         <div className="space-y-2">
-          <div className="text-[11px] font-bold text-[var(--label-2)]">{isFa ? 'سطح و سابقه تمرینی:' : 'Experience Level:'}</div>
+          <div className="text-[11px] font-bold text-[var(--label-2)]">{t("Experience Level:")}</div>
           <div className="grid grid-cols-2 gap-1.5">
             {EXPERIENCE_YEARS_OPTIONS.map(e => {
               const active = profile.trainingExperienceRange === e.id
@@ -129,7 +130,7 @@ export default function AccountStepInlineEditor({
       {/* 4. Fitness Goal */}
       {index === 4 && (
         <div className="space-y-2">
-          <div className="text-[11px] font-bold text-[var(--label-2)]">{isFa ? 'هدف اصلی ورزشی:' : 'Primary Goal:'}</div>
+          <div className="text-[11px] font-bold text-[var(--label-2)]">{t("Primary Goal:")}</div>
           <div className="space-y-1">
             {FITNESS_GOALS.map(g => {
               const active = profile.goal === g.id || (Array.isArray(profile.goals) && profile.goals.includes(g.id))
@@ -157,24 +158,24 @@ export default function AccountStepInlineEditor({
       {/* 5. Height & 6. Weight */}
       {(index === 5 || index === 6) && (
         <div className="text-[11px] text-[var(--label-2)] font-bold">
-          {isFa ? 'قد، وزن کنونی و وزن هدف در بخش بیومتریک بالای شیت به صورت زنده تنظیم می‌شوند.' : 'Editable in the Biometrics section above.'}
+          {t("Editable in the Biometrics section above.")}
         </div>
       )}
 
       {/* 7. Body Measurements */}
       {index === 7 && (
         <div className="text-[11px] text-[var(--label-2)] font-bold">
-          {isFa ? 'ابعاد بدن در آکاردئون بخش بیومتریک و مشخصات بدنی در بالا قابل ویرایش است.' : 'Editable in the Measurements section above.'}
+          {t("Editable in the Measurements section above.")}
         </div>
       )}
 
       {/* 8. Circadian Sleep */}
       {index === 8 && (
         <div className="space-y-2">
-          <div className="text-[11px] font-bold text-[var(--label-2)]">{isFa ? 'ریتم شبانه‌روزی و ساعات خواب:' : 'Sleep Schedule:'}</div>
+          <div className="text-[11px] font-bold text-[var(--label-2)]">{t("Sleep Schedule:")}</div>
           <div className="grid grid-cols-2 gap-2">
             <div className="p-2 rounded-xl bg-[var(--surface-card)] flex items-center justify-between">
-              <span className="text-[11px] font-bold text-[var(--label)]">{isFa ? 'بیداری' : 'Wake'}</span>
+              <span className="text-[11px] font-bold text-[var(--label)]">{t("Wake")}</span>
               <input
                 type="time"
                 value={profile.wakeTime || '07:00'}
@@ -183,7 +184,7 @@ export default function AccountStepInlineEditor({
               />
             </div>
             <div className="p-2 rounded-xl bg-[var(--surface-card)] flex items-center justify-between">
-              <span className="text-[11px] font-bold text-[var(--label)]">{isFa ? 'خواب' : 'Sleep'}</span>
+              <span className="text-[11px] font-bold text-[var(--label)]">{t("Sleep")}</span>
               <input
                 type="time"
                 value={profile.sleepTime || '23:00'}
@@ -198,7 +199,7 @@ export default function AccountStepInlineEditor({
       {/* 9. Dietary Style */}
       {index === 9 && (
         <div className="space-y-2">
-          <div className="text-[11px] font-bold text-[var(--label-2)]">{isFa ? 'سبک رژیم غذایی:' : 'Diet Style:'}</div>
+          <div className="text-[11px] font-bold text-[var(--label-2)]">{t("Diet Style:")}</div>
           <div className="grid grid-cols-2 gap-1.5">
             {DIETARY_STYLE_OPTIONS.map(d => {
               const active = profile.dietaryStyle === d.id
@@ -223,7 +224,7 @@ export default function AccountStepInlineEditor({
       {/* 10. Workout Location */}
       {index === 10 && (
         <div className="space-y-2">
-          <div className="text-[11px] font-bold text-[var(--label-2)]">{isFa ? 'محیط و امکانات تمرین:' : 'Workout Location:'}</div>
+          <div className="text-[11px] font-bold text-[var(--label-2)]">{t("Workout Location:")}</div>
           <div className="space-y-1">
             {WORKOUT_LOCATION_OPTIONS.map(w => {
               const active = (profile.workoutLocation || profile.workoutEnvironment) === w.id
@@ -251,7 +252,7 @@ export default function AccountStepInlineEditor({
       {/* 11. Equipment */}
       {index === 11 && (
         <div className="space-y-2">
-          <div className="text-[11px] font-bold text-[var(--label-2)]">{isFa ? 'تجهیزات در دسترس:' : 'Equipment:'}</div>
+          <div className="text-[11px] font-bold text-[var(--label-2)]">{t("Equipment:")}</div>
           <div className="flex flex-wrap gap-1.5">
             {ACCESSIBLE_EQUIPMENT_OPTIONS.map(eq => {
               const active = Array.isArray(profile.accessibleEquipment) && profile.accessibleEquipment.includes(eq.id)
@@ -280,7 +281,7 @@ export default function AccountStepInlineEditor({
       {/* 12. Workout Days */}
       {index === 12 && (
         <div className="space-y-2">
-          <div className="text-[11px] font-bold text-[var(--label-2)]">{isFa ? 'تعداد روزهای تمرین در هفته:' : 'Days per Week:'}</div>
+          <div className="text-[11px] font-bold text-[var(--label-2)]">{t("Days per Week:")}</div>
           <div className="flex gap-1.5 justify-center">
             {[1, 2, 3, 4, 5, 6, 7].map(d => {
               const active = Number(profile.workoutDaysPerWeek) === d
@@ -304,7 +305,7 @@ export default function AccountStepInlineEditor({
       {/* 13. Duration */}
       {index === 13 && (
         <div className="space-y-2">
-          <div className="text-[11px] font-bold text-[var(--label-2)]">{isFa ? 'مدت هر جلسه تمرینی:' : 'Duration:'}</div>
+          <div className="text-[11px] font-bold text-[var(--label-2)]">{t("Duration:")}</div>
           <div className="grid grid-cols-4 gap-1.5">
             {[30, 45, 60, 90].map(mins => {
               const active = (Number(profile.sessionDurationMinutes) || 60) === mins
@@ -317,7 +318,7 @@ export default function AccountStepInlineEditor({
                     active ? 'bg-[#0284C7] text-white shadow-md' : 'bg-[var(--surface-card)] text-[var(--label)] hover:bg-[var(--surface-2)]'
                   }`}
                 >
-                  {toPersianDigits(mins)} {isFa ? 'دقیقه' : 'min'}
+                  {toPersianDigits(mins)} {t("min")}
                 </button>
               )
             })}
@@ -328,7 +329,7 @@ export default function AccountStepInlineEditor({
       {/* 14. Focus Muscles */}
       {index === 14 && (
         <div className="space-y-2">
-          <div className="text-[11px] font-bold text-[var(--label-2)]">{isFa ? 'عضلات هدف و اولویت رشد:' : 'Target Muscles:'}</div>
+          <div className="text-[11px] font-bold text-[var(--label-2)]">{t("Target Muscles:")}</div>
           <div className="flex flex-wrap gap-1.5">
             {FOCUS_MUSCLE_OPTIONS.map(m => {
               const active = Array.isArray(profile.focusMuscles) && profile.focusMuscles.includes(m.id)
@@ -358,7 +359,7 @@ export default function AccountStepInlineEditor({
       {index === 15 && (
         <div className="space-y-2">
           <div className="flex items-center justify-between">
-            <span className="text-[11px] font-bold text-[var(--label-2)]">{isFa ? 'آیا سابقه آسیب‌دیدگی دارید؟' : 'Any injuries?'}</span>
+            <span className="text-[11px] font-bold text-[var(--label-2)]">{t("Any injuries?")}</span>
             <div className="flex items-center gap-1 bg-[var(--surface-card)] p-0.5 rounded-lg">
               <button
                 type="button"
@@ -367,7 +368,7 @@ export default function AccountStepInlineEditor({
                   !profile.hasInjuries ? 'bg-[#10B981] text-white' : 'text-[var(--label-3)]'
                 }`}
               >
-                {isFa ? 'خیر (سالم)' : 'No'}
+                {t("No")}
               </button>
               <button
                 type="button"
@@ -376,7 +377,7 @@ export default function AccountStepInlineEditor({
                   profile.hasInjuries ? 'bg-[#EF4444] text-white' : 'text-[var(--label-3)]'
                 }`}
               >
-                {isFa ? 'بله' : 'Yes'}
+                {t("Yes")}
               </button>
             </div>
           </div>
@@ -410,7 +411,7 @@ export default function AccountStepInlineEditor({
       {/* 16. Supplements */}
       {index === 16 && (
         <div className="space-y-2">
-          <div className="text-[11px] font-bold text-[var(--label-2)]">{isFa ? 'مکمل‌های مصرفی:' : 'Supplements:'}</div>
+          <div className="text-[11px] font-bold text-[var(--label-2)]">{t("Supplements:")}</div>
           <div className="flex flex-wrap gap-1.5">
             {SUPPLEMENT_OPTIONS.map(sup => {
               const active = Array.isArray(profile.supplements) && profile.supplements.includes(sup.id)
@@ -449,7 +450,7 @@ export default function AccountStepInlineEditor({
           onClick={() => onOpenStepInAnalysis(index)}
           className="text-[11px] font-bold text-[#0284C7] hover:underline flex items-center gap-1 cursor-pointer"
         >
-          <span>{isFa ? 'ویرایش پیشرفته در شیت آنالیز بدنی' : 'Open in Full Analysis Sheet'}</span>
+          <span>{t("Open in Full Analysis Sheet")}</span>
           <Icon name={isFa ? 'chevronLeft' : 'chevronRight'} style={{ fontSize: 10 }} />
         </button>
       </div>

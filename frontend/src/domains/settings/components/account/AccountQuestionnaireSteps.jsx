@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import React, { useState } from 'react'
 import Icon from '@shared/ui/Icon.jsx'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
@@ -42,7 +43,7 @@ export default function AccountQuestionnaireSteps({
       <div className="flex items-center justify-between px-1">
         <div>
           <div className="text-[12px] font-extrabold text-[var(--label)]">
-            {isFa ? 'پرسش‌نامه و آنالیز جامع ۱۷ مرحله‌ای' : '17-Step Questionnaire Questions'}
+            {t("17-Step Questionnaire Questions")}
           </div>
           <div className="text-[10px] text-[var(--label-3)] mt-0.5">
             {isFa
@@ -60,7 +61,7 @@ export default function AccountQuestionnaireSteps({
               filter === 'all' ? 'bg-[#0284C7] text-white shadow-xs' : 'text-[var(--label-2)]'
             }`}
           >
-            {isFa ? 'همه' : 'All'}
+            {t("All")}
           </button>
           <button
             type="button"
@@ -69,7 +70,7 @@ export default function AccountQuestionnaireSteps({
               filter === 'incomplete' ? 'bg-[#0284C7] text-white shadow-xs' : 'text-[var(--label-2)]'
             }`}
           >
-            {isFa ? 'ناقص' : 'Pending'}
+            {t("Pending")}
           </button>
           <button
             type="button"
@@ -78,7 +79,7 @@ export default function AccountQuestionnaireSteps({
               filter === 'completed' ? 'bg-[#0284C7] text-white shadow-xs' : 'text-[var(--label-2)]'
             }`}
           >
-            {isFa ? 'تکمیل' : 'Done'}
+            {t("Done")}
           </button>
         </div>
       </div>
@@ -129,7 +130,7 @@ export default function AccountQuestionnaireSteps({
                         : 'bg-amber-400/20 text-amber-700 dark:text-amber-300'
                     }`}
                   >
-                    {st.isCompleted ? (isFa ? 'تکمیل' : 'Done') : (isFa ? 'نیاز به ثبت' : 'Pending')}
+                    {st.isCompleted ? (t("Done")) : (t("Pending"))}
                   </span>
                   <div className="text-[var(--label-3)]">
                     <Icon name={isExpanded ? 'chevronUp' : 'chevronDown'} style={{ fontSize: 11 }} />
@@ -153,7 +154,7 @@ export default function AccountQuestionnaireSteps({
 
         {filteredSteps.length === 0 && (
           <div className="p-6 text-center text-[12px] text-[var(--label-3)]">
-            {isFa ? 'هیچ سوالی با این فیلتر یافت نشد.' : 'No questions match this filter.'}
+            {t("No questions match this filter.")}
           </div>
         )}
       </div>

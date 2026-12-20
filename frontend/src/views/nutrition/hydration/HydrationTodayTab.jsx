@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import DateStrip from '@shared/ui/DateStrip.jsx'
 import Icon from '@shared/ui/Icon.jsx'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
@@ -32,7 +33,7 @@ export function HydrationTodayTab({
           S={S}
           tone="blue"
           icon="drop"
-          title={isFa ? 'تقویم هیدراتاسیون' : 'Hydration Calendar'}
+          title={t("Hydration Calendar")}
         />
       </div>
 

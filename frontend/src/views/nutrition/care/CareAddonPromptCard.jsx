@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import { Link } from 'react-router-dom'
 import { CardIcon } from '@shared/ui'
 import Icon from '@shared/ui/Icon.jsx'
@@ -76,7 +77,7 @@ export default function CareAddonPromptCard({
           to={targetRoute}
           className="inline-flex min-h-9 items-center gap-1 rounded-xl bg-[var(--surface-2)] px-3 py-1.5 text-xs font-bold text-[var(--label)] no-underline transition-colors hover:bg-black/10 dark:hover:bg-white/10"
         >
-          <span>{isFa ? 'مشاهده جزئیات' : 'Details'}</span>
+          <span>{t("Details")}</span>
           <Icon name={isFa ? 'chevronLeft' : 'chevronRight'} size={13} />
         </Link>
 
@@ -87,7 +88,7 @@ export default function CareAddonPromptCard({
             className="inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-xl bg-[#0a090a] px-3.5 py-1.5 text-xs font-extrabold text-white transition-transform active:scale-[0.98] dark:bg-white dark:text-[#0a090a]"
           >
             <Icon name="plus" size={13} />
-            <span>{isFa ? 'فعال‌سازی سریع' : 'Quick Activate'}</span>
+            <span>{t("Quick Activate")}</span>
           </button>
         ) : (
           <Link

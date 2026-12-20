@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import { useState } from 'react'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import Icon from '@shared/ui/Icon.jsx'
@@ -57,7 +58,7 @@ export default function SolarReminderCard({
           <div className="min-w-0">
             <div className="flex items-center gap-1.5 flex-wrap">
               <span className="text-[13.5px] font-black text-[var(--label)]">
-                {isFa ? 'زمان‌بندی جلسه سولار بعدی' : 'Next solar session'}
+                {t("Next solar session")}
               </span>
          
             </div>
@@ -117,7 +118,7 @@ export default function SolarReminderCard({
         >
           <span className="flex items-center gap-1.5">
             <Icon name="sparkles" size={13} className="text-amber-500" />
-            <span>{isFa ? 'چک‌لیست و توصیه‌های هوشمند قبل از جلسه' : 'Smart pre-session checklist'}</span>
+            <span>{t("Smart pre-session checklist")}</span>
           </span>
           <Icon
             name={showPrepTips ? 'chevronUp' : 'chevronDown'}
@@ -132,19 +133,19 @@ export default function SolarReminderCard({
               <span className="grid h-5 w-5 shrink-0 place-items-center rounded-md bg-amber-500/15 text-amber-600 dark:text-amber-400">
                 <Icon name="drop" size={12} />
               </span>
-              <span>{isFa ? 'نوشیدن حداقل ۵۰۰ میلی‌لیتر آب ۳۰ دقیقه قبل از دستگاه' : 'Drink at least 500ml water 30 min before exposure'}</span>
+              <span>{t("Drink at least 500ml water 30 min before exposure")}</span>
             </div>
             <div className="flex items-center gap-2">
               <span className="grid h-5 w-5 shrink-0 place-items-center rounded-md bg-amber-500/15 text-amber-600 dark:text-amber-400">
                 <Icon name="shield" size={12} />
               </span>
-              <span>{isFa ? 'استفاده از لوسیون مخصوص برنزه‌کننده و محافظ لب' : 'Apply tanning lotion and lip protection'}</span>
+              <span>{t("Apply tanning lotion and lip protection")}</span>
             </div>
             <div className="flex items-center gap-2">
               <span className="grid h-5 w-5 shrink-0 place-items-center rounded-md bg-amber-500/15 text-amber-600 dark:text-amber-400">
                 <Icon name="sun" size={12} />
               </span>
-              <span>{isFa ? 'استفاده الزامی از عینک محافظ UV استاندارد' : 'Mandatory standard UV eye protection goggles'}</span>
+              <span>{t("Mandatory standard UV eye protection goggles")}</span>
             </div>
           </div>
         )}

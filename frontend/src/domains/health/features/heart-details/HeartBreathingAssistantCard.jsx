@@ -1,6 +1,6 @@
 import { useNavigate } from 'react-router-dom'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
-import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
+import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import Icon from '@shared/ui/Icon.jsx'
 import HeartCardHeader from './HeartCardHeader.jsx'
 
@@ -33,7 +33,7 @@ export default function HeartBreathingAssistantCard({
         <HeartCardHeader
           icon="sparkles"
           tone="rose"
-          title={isFa ? 'تحلیل ضربان قلب و ریکاوری هوشمند' : 'AI Cardio & Recovery Coach'}
+          title={t("AI Cardio & Recovery Coach")}
           className="mb-3"
           action={
             <button
@@ -42,7 +42,7 @@ export default function HeartBreathingAssistantCard({
               className="min-h-[34px] px-3.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-slate-100 text-white dark:text-slate-900 text-[11.5px] font-bold transition-all active:scale-95 cursor-pointer inline-flex items-center gap-1.5 shadow-xs whitespace-nowrap"
             >
               <Icon name="chat" size={13} />
-              <span>{isFa ? 'گفت‌وگو' : 'Chat'}</span>
+              <span>{t("Chat")}</span>
             </button>
           }
         />
@@ -63,7 +63,7 @@ export default function HeartBreathingAssistantCard({
             <span className="w-1.5 h-1.5 rounded-full bg-rose-500" />
             <span>
               {!hasData || avgBpm == null
-                ? (isFa ? 'میانگین روز: --' : 'Avg: --')
+                ? (t("Avg: --"))
                 : (isFa ? `میانگین روز: ${toPersianDigits(avgBpm)} BPM` : `Avg: ${avgBpm} BPM`)}
             </span>
           </span>
@@ -71,7 +71,7 @@ export default function HeartBreathingAssistantCard({
             <span className="w-1.5 h-1.5 rounded-full bg-purple-500" />
             <span>
               {!hasData || restingBpm == null
-                ? (isFa ? 'استراحت پایه: --' : 'Resting: --')
+                ? (t("Resting: --"))
                 : (isFa ? `استراحت پایه: ${toPersianDigits(restingBpm)} BPM` : `Resting: ${restingBpm} BPM`)}
             </span>
           </span>

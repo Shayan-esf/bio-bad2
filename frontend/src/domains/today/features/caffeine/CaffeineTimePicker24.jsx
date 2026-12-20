@@ -1,6 +1,6 @@
 import { useState, useMemo } from 'react'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
-import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
+import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import Icon from '@shared/ui/Icon.jsx'
 
 export default function CaffeineTimePicker24({
@@ -56,11 +56,11 @@ export default function CaffeineTimePicker24({
 
   // Time of day label in Persian
   const timeOfDayPeriod = useMemo(() => {
-    if (hours >= 5 && hours < 12) return isFa ? 'صبح' : 'Morning'
-    if (hours >= 12 && hours < 15) return isFa ? 'ظهر' : 'Noon'
-    if (hours >= 15 && hours < 19) return isFa ? 'عصر' : 'Afternoon'
-    if (hours >= 19 && hours < 24) return isFa ? 'شب' : 'Evening'
-    return isFa ? 'بامداد' : 'Night'
+    if (hours >= 5 && hours < 12) return t("Morning")
+    if (hours >= 12 && hours < 15) return t("Noon")
+    if (hours >= 15 && hours < 19) return t("Afternoon")
+    if (hours >= 19 && hours < 24) return t("Evening")
+    return t("Night")
   }, [hours, isFa])
 
   const displayTime = `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}`
@@ -142,7 +142,7 @@ export default function CaffeineTimePicker24({
               </span>
               {!compact && (
                 <span style={{ fontSize: 10, color: 'var(--label-3)', whiteSpace: 'nowrap' }}>
-                  {isFa ? '(۲۴ ساعته)' : '(24-Hour)'}
+                  {t("(24-Hour)")}
                 </span>
               )}
             </div>
@@ -151,7 +151,7 @@ export default function CaffeineTimePicker24({
 
         <div style={{ display: 'flex', alignItems: 'center', gap: 4, color: 'var(--label-2)', flexShrink: 0 }}>
           <span style={{ fontSize: compact ? 10 : 11, fontWeight: 600 }}>
-            {isOpen ? (isFa ? 'بستن' : 'Close') : (isFa ? 'تغییر' : 'Change')}
+            {isOpen ? (t("Close")) : (t("Change"))}
           </span>
           <Icon
             name={isOpen ? 'chevronUp' : 'chevronDown'}
@@ -175,7 +175,7 @@ export default function CaffeineTimePicker24({
           {/* Quick Relative Chips */}
           <div style={{ marginBottom: 12 }}>
             <div className="muted small" style={{ fontSize: 10, marginBottom: 5 }}>
-              {isFa ? 'زمان‌های سریع:' : 'Quick Presets:'}
+              {t("Quick Presets:")}
             </div>
             <div style={{ display: 'flex', gap: 5, flexWrap: 'wrap' }}>
               <button
@@ -192,7 +192,7 @@ export default function CaffeineTimePicker24({
                   cursor: 'pointer',
                 }}
               >
-                {isFa ? 'همین الان' : 'Right Now'}
+                {t("Right Now")}
               </button>
               <button
                 type="button"
@@ -208,7 +208,7 @@ export default function CaffeineTimePicker24({
                   cursor: 'pointer',
                 }}
               >
-                {isFa ? '۱۵ دقیقه پیش' : '15m ago'}
+                {t("15m ago")}
               </button>
               <button
                 type="button"
@@ -224,7 +224,7 @@ export default function CaffeineTimePicker24({
                   cursor: 'pointer',
                 }}
               >
-                {isFa ? '۳۰ دقیقه پیش' : '30m ago'}
+                {t("30m ago")}
               </button>
               <button
                 type="button"
@@ -240,7 +240,7 @@ export default function CaffeineTimePicker24({
                   cursor: 'pointer',
                 }}
               >
-                {isFa ? '۱ ساعت پیش' : '1h ago'}
+                {t("1h ago")}
               </button>
             </div>
           </div>
@@ -262,7 +262,7 @@ export default function CaffeineTimePicker24({
             {/* Hour Stepper (00 - 23) */}
             <div style={{ textAlign: 'center', minWidth: 0 }}>
               <div className="muted small" style={{ fontSize: 9.5, marginBottom: 3, whiteSpace: 'nowrap' }}>
-                {isFa ? 'ساعت' : 'Hour'}
+                {t("Hour")}
               </div>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 4 }}>
                 <button
@@ -331,7 +331,7 @@ export default function CaffeineTimePicker24({
             {/* Minute Stepper (00 - 59) */}
             <div style={{ textAlign: 'center', minWidth: 0 }}>
               <div className="muted small" style={{ fontSize: 9.5, marginBottom: 3, whiteSpace: 'nowrap' }}>
-                {isFa ? 'دقیقه' : 'Min'}
+                {t("Min")}
               </div>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 4 }}>
                 <button

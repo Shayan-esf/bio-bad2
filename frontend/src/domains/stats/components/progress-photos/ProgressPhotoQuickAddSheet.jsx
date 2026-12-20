@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import React, { useEffect, useRef, useState } from 'react'
 import Icon from '@shared/ui/Icon.jsx'
 
@@ -68,7 +69,7 @@ export default function ProgressPhotoQuickAddSheet({
       onClick={onClose}
       role="dialog"
       aria-modal="true"
-      aria-label={isFa ? 'افزودن عکس پیشرفت' : 'Add progress photo'}
+      aria-label={t("Add progress photo")}
     >
       <div
         className="pp-sheet-panel"
@@ -112,7 +113,7 @@ export default function ProgressPhotoQuickAddSheet({
                 className="pp-sheet-group-btn"
               >
                 <Icon name="camera" size={20} className="text-[var(--label-3)] shrink-0" />
-                <span>{isFa ? 'گرفتن عکس با دوربین' : 'Take a photo'}</span>
+                <span>{t("Take a photo")}</span>
               </button>
               <div className="pp-sheet-group-divider" />
               <button
@@ -122,7 +123,7 @@ export default function ProgressPhotoQuickAddSheet({
                 className="pp-sheet-group-btn"
               >
                 <Icon name="image" size={20} className="text-[var(--label-3)] shrink-0" />
-                <span>{isFa ? 'انتخاب از گالری' : 'Choose from gallery'}</span>
+                <span>{t("Choose from gallery")}</span>
               </button>
             </div>
 
@@ -135,7 +136,7 @@ export default function ProgressPhotoQuickAddSheet({
                 }}
                 className="w-full py-2 text-center text-[11.5px] font-bold text-[var(--label-3)] hover:text-[var(--label)] cursor-pointer bg-transparent border-none"
               >
-                {isFa ? 'ثبت همراه با وزن، یادداشت و اشتراک با مربی' : 'Add with weight, notes & coach share'}
+                {t("Add with weight, notes & coach share")}
               </button>
             )}
           </div>

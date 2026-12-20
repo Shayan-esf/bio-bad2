@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import Icon from '@shared/ui/Icon.jsx'
 import { PHOTO_FADE, initialsOf, toAsciiDigits } from './coach-profile-model.js'
@@ -28,24 +29,24 @@ export function CoachProfileHero({ coach, isFa, isCurrent, pendingHere, actions,
           {isCurrent ? (
             <span className="absolute top-2.5 start-2.5 sm:top-3 sm:start-3 text-[9px] sm:text-[9.5px] font-black px-2.5 py-1 rounded-full bg-emerald-600/90 text-white shadow-md backdrop-blur-md border border-white/15 inline-flex items-center gap-1">
               <Icon name="checkCircle" size={10} />
-              {isFa ? 'مربی اختصاصی شما' : 'Your coach'}
+              {t("Your coach")}
             </span>
           ) : pendingHere ? (
             <span className="absolute top-2.5 start-2.5 sm:top-3 sm:start-3 text-[9px] sm:text-[9.5px] font-black px-2.5 py-1 rounded-full bg-amber-500/90 text-stone-950 shadow-md backdrop-blur-md inline-flex items-center gap-1">
               <Icon name="hourglass" size={10} />
-              {isFa ? 'درخواست در انتظار تایید' : 'Request pending'}
+              {t("Request pending")}
             </span>
           ) : (
             <span className="absolute top-2.5 start-2.5 sm:top-3 sm:start-3 text-[9px] sm:text-[9.5px] font-black px-2.5 py-1 rounded-full bg-amber-500/90 text-stone-950 shadow-md backdrop-blur-md inline-flex items-center gap-1">
               <Icon name="shield" size={10} />
-              {isFa ? 'مربی رسمی فدراسیون' : 'Certified coach'}
+              {t("Certified coach")}
             </span>
           )}
 
           <button
             type="button"
             onClick={handleShare}
-            aria-label={isFa ? 'اشتراک‌گذاری پروفایل مربی' : 'Share coach profile'}
+            aria-label={t("Share coach profile")}
             className="absolute top-2.5 end-2.5 sm:top-3 sm:end-3 w-8 sm:w-9 h-8 sm:h-9 rounded-full bg-black/35 text-white border border-white/15 backdrop-blur-md flex items-center justify-center cursor-pointer hover:bg-black/55 active:scale-95 transition-all"
           >
             <Icon name="share" size={15} />

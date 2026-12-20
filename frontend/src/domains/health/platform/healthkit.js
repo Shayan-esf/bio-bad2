@@ -6,7 +6,7 @@
 
 import { MOBILE, isIOS, readJsonFile, writeJsonFile } from '@app/lib/mobile.js'
 import { sessionType } from './health-connect.js'
-import { byMeasurementTime, healthDayRange, healthRecordDate, sleepDays } from '../model/provider-records.js'
+import { byMeasurementTime, healthDayRange, healthRecordDate, recordTime, sleepDays } from '../model/provider-records.js'
 import { workoutText } from '@domains/workout/lib/workout-text.js'
 import { syncHealthTelemetry } from './health-api.js'
 
@@ -233,6 +233,7 @@ export function mapHealthKitVitalsToDomain(raw = {}) {
     distanceMeters: raw.distanceMeters != null ? Math.round(Number(raw.distanceMeters)) : undefined,
     restingHeartRate: raw.restingHeartRate != null ? Math.round(Number(raw.restingHeartRate)) : undefined,
     hrvRmssd: raw.hrvRmssd != null ? Number(Number(raw.hrvRmssd).toFixed(2)) : undefined,
+    hrvSdnn: raw.hrvSdnn != null ? Number(Number(raw.hrvSdnn).toFixed(2)) : undefined,
     sleepMinutes: raw.sleepMinutes != null ? Math.round(Number(raw.sleepMinutes)) : undefined,
     sleepScore: raw.sleepScore != null ? Math.round(Number(raw.sleepScore)) : undefined,
     deepSleepMinutes: raw.deepSleepMinutes != null ? Math.round(Number(raw.deepSleepMinutes)) : undefined,
@@ -426,39 +427,49 @@ export async function syncHealthKitVitalsToBackend() {
   if (status.status !== 'available' || !status.readGranted) return { ok: false, reason: 'not_granted' }
 
   try {
-    const [aggregates, vitals] = await Promise.all([
+    const [aggregates, recent, history] = await Promise.all([
       readHealthKitAggregates({ strict: true }),
       readHealthKitVitals({ strict: true }),
+      readHealthKitVitals({ startTime: Date.now() - 29 * 86400000, fields: ['hrv', 'restingHeartRate'] }).catch(() => ({})),
     ])
-    const last = field => byMeasurementTime(vitals[field]).at(-1)
-    const sleep = sleepDays(vitals.sleep).findLast(day => day.date === healthRecordDate(Date.now()))
+    const vitals = { ...recent, ...Object.fromEntries(['hrv', 'restingHeartRate'].filter(field => history?.[field]?.length).map(field => [field, history[field]])) }
+    const today = healthRecordDate(Date.now())
+    const sleep = sleepDays(vitals.sleep).findLast(day => day.date === today)
     const records = Object.fromEntries([
       ['heart_rate', vitals.heartRate], ['oxygen_saturation', vitals.oxygenSaturation],
       ['blood_pressure', vitals.bloodPressure], ['weight', vitals.weight],
       ['vo2_max', vitals.vo2Max], ['blood_glucose', vitals.bloodGlucose],
     ].filter(([, values]) => values?.length))
 
-    const payload = mapHealthKitVitalsToDomain({
-      ...aggregates,
-      records,
-      restingHeartRate: last('restingHeartRate')?.bpm,
-      oxygenSaturation: last('oxygenSaturation')?.percentage,
-      bloodPressureSystolic: last('bloodPressure')?.systolic,
-      bloodPressureDiastolic: last('bloodPressure')?.diastolic,
-      vo2Max: last('vo2Max')?.vo2,
-      respiratoryRate: last('respiratoryRate')?.rate,
-      bloodGlucose: last('bloodGlucose')?.glucose,
-      weightKg: last('weight')?.kg,
-      bodyFatPercent: last('bodyFat')?.percentage,
-      sleepMinutes: sleep?.durationMinutes,
-      deepSleepMinutes: sleep?.deepMinutes,
-      remSleepMinutes: sleep?.remMinutes,
-      lightSleepMinutes: sleep?.lightMinutes,
-      awakeMinutes: sleep?.awakeMinutes,
-    })
+    const payload = mapHealthKitVitalsToDomain({ ...aggregates, records })
+    const byDate = new Map([[today, payload.dailySummaries[0]]])
+    // HealthKit HRV is SDNN, not RMSSD. Date each reading using its own timestamp.
+    for (const [type, fields] of [
+      ['restingHeartRate', { restingHeartRate: 'bpm' }],
+      ['hrv', { hrvSdnn: 'sdnn' }],
+      ['oxygenSaturation', { oxygenSaturation: 'percentage' }],
+      ['bloodPressure', { bloodPressureSystolic: 'systolic', bloodPressureDiastolic: 'diastolic' }],
+      ['vo2Max', { vo2Max: 'vo2' }], ['respiratoryRate', { respiratoryRate: 'rate' }],
+      ['bloodGlucose', { bloodGlucose: 'glucose' }], ['weight', { weightKg: 'kg' }],
+      ['bodyFat', { bodyFatPercent: 'percentage' }],
+      ['skinTemperature', { skinTemperature: 'delta' }],
+    ]) {
+      for (const rec of byMeasurementTime(vitals[type])) {
+        const date = healthRecordDate(recordTime(rec), rec.zoneOffsetSeconds)
+        if (!date) continue
+        const values = Object.fromEntries(Object.entries(fields).filter(([, field]) => Number.isFinite(rec[field])).map(([key, field]) => [key, rec[field]]))
+        if (Object.keys(values).length) byDate.set(date, { ...byDate.get(date), date, ...values })
+      }
+    }
+    for (const day of sleepDays(vitals.sleep)) {
+      if (!day.date) continue
+      byDate.set(day.date, { ...byDate.get(day.date), date: day.date, sleepMinutes: day.durationMinutes,
+        deepSleepMinutes: day.deepMinutes, remSleepMinutes: day.remMinutes, lightSleepMinutes: day.lightMinutes, awakeMinutes: day.awakeMinutes })
+    }
+    payload.dailySummaries = [...byDate.values()]
     if (sleep) payload.sleepSessions = [{ ...sleep, id: 'apple_sleep_' + sleep.start }]
-    const { date, zoneOffsetSeconds, ...metrics } = payload.dailySummaries[0]
-    if (!Object.keys(records).length && !sleep && !Object.values(metrics).some(Number.isFinite)) {
+    const hasSummaryData = payload.dailySummaries.some(({ date, zoneOffsetSeconds, ...metrics }) => Object.values(metrics).some(Number.isFinite))
+    if (!Object.keys(records).length && !sleep && !hasSummaryData) {
       return { ok: false, reason: 'no_data' }
     }
     return await syncHealthTelemetry(payload)

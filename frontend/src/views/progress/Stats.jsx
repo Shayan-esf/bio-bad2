@@ -51,13 +51,13 @@ export default function StatsView() {
     <div className="narrow page-sections max-w-2xl w-full mx-auto pb-20">
       {/* Header */}
       <PageHeader
-        title={isFa ? 'آمار عملکرد' : t('Stats')}
-        subtitle={isFa ? 'پیشرفت و رکوردها' : t('Progress & history')}
+        title={t("Stats")}
+        subtitle={t("Progress & history")}
         icon="chart"
         iconColor="indigo"
         showBack={false}
         onInfo={() => setShowInfoDialog(true)}
-        infoTitle={isFa ? 'راهنمای تحلیل عملکرد و شاخص‌های تمرین' : 'Performance analytics guide'}
+        infoTitle={t("Performance analytics guide")}
         actions={
           <div className="flex items-center gap-1.5">
             <button
@@ -92,12 +92,12 @@ export default function StatsView() {
             share.openTabs([
               {
                 id: 'consistency',
-                label: isFa ? 'پیوستگی و استریک' : 'Streak and consistency',
+                label: t("Streak and consistency"),
                 card: buildConsistencyShareCard({ workouts, streak, unit: S.unit, isFa }),
               },
               {
                 id: 'muscles',
-                label: isFa ? 'عضلات درگیر' : 'Muscles worked',
+                label: t("Muscles worked"),
                 card: buildMuscleBalanceShareCard({ ...data, streak, isFa }),
               },
             ], 'muscles')
@@ -155,9 +155,9 @@ export default function StatsView() {
         isFa={isFa}
         icon="chartBar"
         tone="blue"
-        category={isFa ? 'تحلیل عملکرد' : 'Performance Analytics'}
-        title={isFa ? 'راهنمای آمار تمرین' : 'Training Analytics Guide'}
-        bannerTitle={isFa ? 'چطور از صفحه آمار بهترین نتیجه را بگیریم؟' : 'Getting the most from Stats:'}
+        category={t("Performance Analytics")}
+        title={t("Training Analytics Guide")}
+        bannerTitle={t("Getting the most from Stats:")}
         bannerText={isFa
           ? 'تمام جلسات تمرینی، تعادل عضلانی، روند وزن و رکوردهای شما اینجا یکپارچه تحلیل می‌شوند تا اضافه‌بار فزاینده و ریکاوری را علمی مدیریت کنید.'
           : 'Your workouts, muscle balance, weight trend, and personal records are combined here to guide progressive overload and recovery.'}

@@ -1,7 +1,7 @@
 import { useState, useEffect, useMemo } from 'react'
 import Icon from '@shared/ui/Icon.jsx'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
-import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
+import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import {
   HealthCardShell,
   HealthCardHeader,
@@ -32,7 +32,7 @@ function formatClock(ts, isFa) {
 
 function formatRelative(ts, now, isFa) {
   const diffMin = Math.max(0, Math.floor((now - ts) / 60000))
-  if (diffMin < 2) return isFa ? 'همین حالا' : 'Just now'
+  if (diffMin < 2) return t("Just now")
   if (diffMin < 60) {
     return isFa ? `${toPersianDigits(diffMin)} دقیقه پیش` : `${diffMin}m ago`
   }
@@ -40,7 +40,7 @@ function formatRelative(ts, now, isFa) {
   if (hrs < 24) {
     return isFa ? `${toPersianDigits(hrs)} ساعت پیش` : `${hrs}h ago`
   }
-  return isFa ? 'دیروز' : 'Yesterday'
+  return t("Yesterday")
 }
 
 export default function HealthTimelineCard({
@@ -74,7 +74,7 @@ export default function HealthTimelineCard({
       className="health-timeline-card"
     >
       <HealthCardHeader
-        title={isFa ? 'رویدادهای امروز' : "Today's Events"}
+        title={t("Today's Events")}
         icon="clock"
         iconColor="#2F6BE0"
         showOpen={false}
@@ -84,8 +84,8 @@ export default function HealthTimelineCard({
               type="button"
               onClick={onRefresh}
               disabled={loading}
-              aria-label={isFa ? 'به‌روزرسانی رویدادها' : 'Refresh events'}
-              title={isFa ? 'به‌روزرسانی رویدادها' : 'Refresh events'}
+              aria-label={t("Refresh events")}
+              title={t("Refresh events")}
               className="health-back-circle"
             >
               <Icon
@@ -201,7 +201,7 @@ export default function HealthTimelineCard({
               >
                 <span>
                   {expanded
-                    ? isFa ? 'مشاهده کمتر' : 'Show less'
+                    ? t("Show less")
                     : isFa
                       ? `مشاهده ${toPersianDigits(hiddenCount)} رویداد بیشتر`
                       : `Show ${hiddenCount} more`}

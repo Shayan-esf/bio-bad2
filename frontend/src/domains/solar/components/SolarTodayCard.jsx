@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import { CardHeader } from '@shared/ui'
 import { todayISO } from '@shared/lib/i18n/format.js'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
@@ -96,13 +97,13 @@ export default function SolarTodayCard({
 
       {/* Top Header Row */}
       <CardHeader
-        title={isFa ? 'سولار و لوسیون' : 'Solarium & Lotion'}
+        title={t("Solarium & Lotion")}
         subtitle={isFa
           ? `${stats.package.label} · ${n(stats.perWeek)} جلسه در هفته`
           : `${stats.package.label} · ${stats.perWeek} sessions/wk`}
         icon="sun"
         tone="amber"
-        openLabel={onOpen ? (isFa ? 'جلسه‌ها و جزئیات پکیج' : 'Sessions and package details') : undefined}
+        openLabel={onOpen ? (t("Sessions and package details")) : undefined}
         onOpen={onOpen || undefined}
         showOpen={Boolean(onOpen)}
       />
@@ -111,7 +112,7 @@ export default function SolarTodayCard({
       <div className="mt-3 flex items-center justify-between gap-3 rounded-2xl bg-amber-500/[0.07] p-3">
         <div className="min-w-0 flex-1">
           <div className="text-[11px] font-bold text-[var(--label-3)] truncate">
-            {isFa ? 'وضعیت پکیج این ماه:' : 'Monthly package status:'}
+            {t("Monthly package status:")}
           </div>
           <div className="mt-1 text-[24px] font-black tabular-nums tracking-tight leading-none text-[var(--label)]">
             {n(stats.monthVisits)}{' '}
@@ -126,7 +127,7 @@ export default function SolarTodayCard({
         <ProgressRing
           value={stats.usedPercent}
           label={`${n(stats.usedPercent)}٪`}
-          footer={isFa ? 'مصرف شده' : 'Used'}
+          footer={t("Used")}
         />
       </div>
 

@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import { useState } from 'react'
 import { useStore } from '@store/core/useStore.js'
 import { useUI } from '@store/ui/useUI.js'
@@ -99,25 +100,25 @@ export function VolumeTonnageTool({ seed, isFa }) {
   const res = calcVolumeTonnage({ sets, reps, weight, weeklySessions: sessions })
 
   const volHint = res.weeklySets < 8
-    ? (isFa ? 'زیر آستانه رشد (MEV) — مناسب نگهداری' : 'Below MEV — maintenance range')
+    ? (t("Below MEV — maintenance range"))
     : res.weeklySets <= 20
-      ? (isFa ? 'بازه طلایی عضله‌سازی (۱۰–۲۰ ست هفتگی)' : 'Optimal hypertrophy zone (10–20 sets/wk)')
-      : (isFa ? 'حجم بالا — مراقب ریکاوری و خستگی باشید' : 'High volume — monitor recovery')
+      ? (t("Optimal hypertrophy zone (10–20 sets/wk)"))
+      : (t("High volume — monitor recovery"))
 
   return (
     <div>
       <HeroResult
-        label={isFa ? 'تناژ کل جلسه' : 'Session Tonnage'}
+        label={t("Session Tonnage")}
         value={`${fmt(res.sessionTonnage, isFa)} ${unit}`}
         sub={isFa
           ? `هفتگی: ${fmt(res.weeklyTonnage, isFa)} ${unit} (${fmt(res.weeklySets, isFa)} ست) · ${volHint}`
           : `Weekly: ${res.weeklyTonnage} ${unit} (${res.weeklySets} sets) · ${volHint}`}
       />
       <div className="grid grid-cols-2 gap-2.5">
-        <Stepper label={isFa ? 'تعداد ست' : 'Sets'} value={sets} step={1} min={1} max={20} decimal={false} onChange={setSets} />
-        <Stepper label={isFa ? 'تکرار در هر ست' : 'Reps / set'} value={reps} step={1} min={1} max={40} decimal={false} onChange={setReps} />
+        <Stepper label={t("Sets")} value={sets} step={1} min={1} max={20} decimal={false} onChange={setSets} />
+        <Stepper label={t("Reps / set")} value={reps} step={1} min={1} max={40} decimal={false} onChange={setReps} />
         <Stepper label={isFa ? `وزنه (${unit})` : `Weight (${unit})`} value={weight} step={2.5} min={0} onChange={setWeight} />
-        <Stepper label={isFa ? 'جلسه در هفته' : 'Sessions / wk'} value={sessions} step={1} min={1} max={7} decimal={false} onChange={setSessions} />
+        <Stepper label={t("Sessions / wk")} value={sessions} step={1} min={1} max={7} decimal={false} onChange={setSessions} />
       </div>
     </div>
   )
@@ -139,13 +140,13 @@ export function WhtrTool({ seed, isFa }) {
   return (
     <div>
       <HeroResult
-        label={isFa ? 'نسبت دور کمر به قد (WHtR)' : 'Waist-to-Height Ratio'}
+        label={t("Waist-to-Height Ratio")}
         value={fmt(res.ratio, isFa)}
         sub={isFa ? label.fa : label.en}
       />
       <div className="mb-3 grid grid-cols-2 gap-2.5">
-        <Stepper label={isFa ? 'دور کمر (cm)' : 'Waist (cm)'} value={waistCm} step={0.5} min={45} max={180} onChange={setWaistCm} />
-        <Stepper label={isFa ? 'قد (cm)' : 'Height (cm)'} value={heightCm} step={1} min={100} max={240} decimal={false} onChange={setHeightCm} />
+        <Stepper label={t("Waist (cm)")} value={waistCm} step={0.5} min={45} max={180} onChange={setWaistCm} />
+        <Stepper label={t("Height (cm)")} value={heightCm} step={1} min={100} max={240} decimal={false} onChange={setHeightCm} />
       </div>
       <div className="rounded-2xl border border-[var(--sep)] bg-[var(--surface)] p-3 text-xs leading-relaxed text-[var(--label-2)]">
         {isFa
@@ -176,21 +177,21 @@ export function CreatineDoseTool({ seed, isFa }) {
   return (
     <div>
       <HeroResult
-        label={isFa ? 'دوز نگهداری روزانه کراتین مونوهیدرات' : 'Daily Maintenance Dose'}
+        label={t("Daily Maintenance Dose")}
         value={`${fmt(res.maintenance, isFa)} g`}
         sub={isFa
           ? `فاز بارگیری اختیاری (۵ تا ۷ روز): ${fmt(res.loadingDaily, isFa)} گرم/روز (${fmt(res.loadingPerDose, isFa)} گرم × ۴ وعده)`
           : `Optional 5–7d loading: ${res.loadingDaily} g/day (${res.loadingPerDose} g × 4)`}
       />
       <div className="mb-4">
-        <Stepper label={isFa ? 'وزن بدن (kg)' : 'Bodyweight (kg)'} value={weightKg} step={1} min={35} max={220} onChange={setWeightKg} />
+        <Stepper label={t("Bodyweight (kg)")} value={weightKg} step={1} min={35} max={220} onChange={setWeightKg} />
       </div>
       <button
         type="button"
         onClick={applyCreatine}
         className="min-h-11 w-full rounded-xl bg-blue-600 px-4 text-sm font-bold text-white transition-colors hover:bg-blue-700"
       >
-        {isFa ? 'ذخیره در هدف کراتین روزانه' : 'Save to daily creatine target'}
+        {t("Save to daily creatine target")}
       </button>
     </div>
   )
@@ -212,13 +213,13 @@ export function CalorieBalanceTool({ isFa }) {
             ? (isFa ? `${fmt(res.delta, isFa)} کیلوکالری مازاد امروز بدون فشار در هفته پخش می‌شود` : `Spreads +${res.delta} kcal surplus gently across the week`)
             : res.delta < 0
               ? (isFa ? `${fmt(Math.abs(res.delta), isFa)} کیلوکالری ذخیره امروز به روزهای بعد اضافه می‌شود` : `Adds ${Math.abs(res.delta)} kcal bank to remaining days`)
-              : (isFa ? 'دقیقاً روی برنامه هستید!' : 'Right on target!')
+              : (t("Right on target!"))
         }
       />
       <div className="grid grid-cols-3 gap-2">
-        <Stepper label={isFa ? 'هدف روزانه' : 'Daily target'} value={dailyTarget} step={50} min={1200} max={5000} decimal={false} onChange={setDailyTarget} />
-        <Stepper label={isFa ? 'مصرف امروز' : 'Today kcal'} value={todayIntake} step={50} min={500} max={7000} decimal={false} onChange={setTodayIntake} />
-        <Stepper label={isFa ? 'روز باقی‌مانده' : 'Days left'} value={remainingDays} step={1} min={1} max={6} decimal={false} onChange={setRemainingDays} />
+        <Stepper label={t("Daily target")} value={dailyTarget} step={50} min={1200} max={5000} decimal={false} onChange={setDailyTarget} />
+        <Stepper label={t("Today kcal")} value={todayIntake} step={50} min={500} max={7000} decimal={false} onChange={setTodayIntake} />
+        <Stepper label={t("Days left")} value={remainingDays} step={1} min={1} max={6} decimal={false} onChange={setRemainingDays} />
       </div>
     </div>
   )
@@ -232,7 +233,7 @@ export function FastingWindowTool({ isFa }) {
   return (
     <div>
       <HeroResult
-        label={isFa ? 'پنجره مجاز غذا خوردن' : 'Eating Window'}
+        label={t("Eating Window")}
         value={`${fmtClock(res.breakFastHour, 0, isFa)} – ${fmtClock(res.lastMealHour, 0, isFa)}`}
         sub={isFa
           ? `${fmt(res.fastHours, isFa)} ساعت روزه‌داری · ${fmt(res.eatHours, isFa)} ساعت پنجره تغذیه`
@@ -251,7 +252,7 @@ export function FastingWindowTool({ isFa }) {
       />
       <div className="mb-3">
         <Stepper
-          label={isFa ? 'ساعت آخرین وعده (۰–۲۳)' : 'Last meal hour (0–23)'}
+          label={t("Last meal hour (0–23)")}
           value={lastMealHour}
           step={1}
           min={0}
@@ -286,13 +287,13 @@ export function HrZonesTool({ seed, isFa }) {
   return (
     <div>
       <HeroResult
-        label={isFa ? 'حداکثر ضربان قلب تخمینی (HRmax)' : 'Estimated Max Heart Rate'}
+        label={t("Estimated Max Heart Rate")}
         value={`${fmt(res.maxHr, isFa)} bpm`}
         sub={isFa ? `فرمول کارونن با ضربان استراحت ${fmt(res.restingHr, isFa)}` : `Karvonen method (RHR ${res.restingHr} bpm)`}
       />
       <div className="mb-4 grid grid-cols-2 gap-2.5">
-        <Stepper label={isFa ? 'سن (سال)' : 'Age'} value={age} step={1} min={12} max={90} decimal={false} onChange={setAge} />
-        <Stepper label={isFa ? 'ضربان استراحت' : 'Resting HR'} value={restingHr} step={1} min={38} max={105} decimal={false} onChange={setRestingHr} />
+        <Stepper label={t("Age")} value={age} step={1} min={12} max={90} decimal={false} onChange={setAge} />
+        <Stepper label={t("Resting HR")} value={restingHr} step={1} min={38} max={105} decimal={false} onChange={setRestingHr} />
       </div>
       <div className="flex flex-col gap-2">
         {res.zones.map(z => (
@@ -330,23 +331,23 @@ export function CaffeineCutoffTool({ isFa }) {
   return (
     <div>
       <HeroResult
-        label={isFa ? 'آخرین ساعت مجاز مصرف کافئین' : 'Latest Safe Caffeine Time'}
+        label={t("Latest Safe Caffeine Time")}
         value={fmtClock(res.cutoffHour, res.cutoffMin, isFa)}
         sub={isFa
           ? `حدود ${fmt(res.hoursNeeded, isFa)} ساعت قبل از خواب (با نیمه‌عمر ۵ ساعته و آستانه ۵۰mg)`
           : `~${res.hoursNeeded}h before bed (5h half-life, 50mg sleep threshold)`}
       />
       <div className="mb-3 grid grid-cols-2 gap-2.5">
-        <Stepper label={isFa ? 'دوز کافئین (mg)' : 'Caffeine (mg)'} value={doseMg} step={25} min={25} max={500} decimal={false} onChange={setDoseMg} />
-        <Stepper label={isFa ? 'ساعت خواب (۰–۲۳)' : 'Bedtime hour'} value={bedHour} step={1} min={0} max={23} decimal={false} onChange={setBedHour} />
+        <Stepper label={t("Caffeine (mg)")} value={doseMg} step={25} min={25} max={500} decimal={false} onChange={setDoseMg} />
+        <Stepper label={t("Bedtime hour")} value={bedHour} step={1} min={0} max={23} decimal={false} onChange={setBedHour} />
       </div>
       <div className="grid grid-cols-2 gap-2 text-center">
         <div className="rounded-xl border border-[var(--sep)] bg-[var(--surface)] p-2.5">
-          <div className="text-[11px] text-[var(--label-2)]">{isFa ? 'باقیمانده پس از ۶ ساعت' : 'Remaining after 6h'}</div>
+          <div className="text-[11px] text-[var(--label-2)]">{t("Remaining after 6h")}</div>
           <div className="mt-0.5 text-sm font-extrabold text-[var(--label)]" dir="ltr">{fmt(res.at6h, isFa)} mg</div>
         </div>
         <div className="rounded-xl border border-[var(--sep)] bg-[var(--surface)] p-2.5">
-          <div className="text-[11px] text-[var(--label-2)]">{isFa ? 'باقیمانده پس از ۸ ساعت' : 'Remaining after 8h'}</div>
+          <div className="text-[11px] text-[var(--label-2)]">{t("Remaining after 8h")}</div>
           <div className="mt-0.5 text-sm font-extrabold text-[var(--label)]" dir="ltr">{fmt(res.at8h, isFa)} mg</div>
         </div>
       </div>
@@ -362,8 +363,8 @@ export function SleepCyclesTool({ isFa }) {
   return (
     <div>
       <div className="mb-4 grid grid-cols-2 gap-2.5">
-        <Stepper label={isFa ? 'ساعت بیداری' : 'Wake hour'} value={wakeHour} step={1} min={0} max={23} decimal={false} onChange={setWakeHour} />
-        <Stepper label={isFa ? 'دقیقه بیداری' : 'Wake min'} value={wakeMin} step={15} min={0} max={45} decimal={false} onChange={setWakeMin} />
+        <Stepper label={t("Wake hour")} value={wakeHour} step={1} min={0} max={23} decimal={false} onChange={setWakeHour} />
+        <Stepper label={t("Wake min")} value={wakeMin} step={15} min={0} max={45} decimal={false} onChange={setWakeMin} />
       </div>
       <div className="flex flex-col gap-2">
         {cycles.map(c => (
@@ -381,8 +382,8 @@ export function SleepCyclesTool({ isFa }) {
               </div>
               <div className="text-[11px] text-[var(--label-2)]">
                 {c.cycles === 5
-                  ? (isFa ? 'پیشنهاد ایده‌آل برای ریکاوری عضلانی' : 'Recommended for athletic recovery')
-                  : (isFa ? 'با احتساب ۱۵ دقیقه زمان به خواب رفتن' : 'Includes 15m fall-asleep latency')}
+                  ? (t("Recommended for athletic recovery"))
+                  : (t("Includes 15m fall-asleep latency"))}
               </div>
             </div>
             <div className="text-lg font-black text-[var(--label)]" dir="ltr">

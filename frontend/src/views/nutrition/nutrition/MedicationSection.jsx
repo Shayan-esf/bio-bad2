@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import { useEffect, useRef, useState } from 'react'
 import { api } from '@shared/api/api.js'
 import { effectiveWeekStart, getWeekdayLabels, localTZ, weekOrder } from '@shared/lib/i18n/format.js'
@@ -68,7 +69,7 @@ function MedicationCards({ account, isFa, preferences, jump, isGhost, weekStart,
   const nameInput = useRef(null)
   const saveButton = useRef(null)
   const top = useRef(null)
-  const t = (fa, en) => isFa ? fa : en
+  const tr = (fa, en) => (isFa ? fa : en)
   const lang = isFa ? 'fa' : 'en'
   const canManage = Boolean(account) && !isGhost
   const canUseLocally = !account && !isGhost
@@ -89,17 +90,17 @@ function MedicationCards({ account, isFa, preferences, jump, isGhost, weekStart,
   const formInventoryPreview = inventoryStatus({ ...form, inventory: cleanInventory(form.inventory) })
   const timeLabel = time => isFa ? toPersianDigits(time) : time
   const openReminderTime = () => timeSheet({
-    title: t('ساعت یادآور', 'Reminder time'),
+    title: t("Reminder time"),
     value: form.time || '00:00',
     isFa,
     onDone: time => setForm(current => ({ ...current, time })),
   })
   const dayText = row => {
     const selected = reminderDays(row)
-    if (selected.length === 7) return t('هر روز', 'Every day')
+    if (selected.length === 7) return t("Every day")
     return dayOrder.filter(day => selected.includes(day))
       .map(day => getWeekdayLabels(day, lang).short)
-      .join(isFa ? '، ' : ', ')
+      .join(t(", "))
   }
 
   useEffect(() => {
@@ -122,19 +123,19 @@ function MedicationCards({ account, isFa, preferences, jump, isGhost, weekStart,
   }, [attempt, canManage])
 
   const errors = {
-    session: t('برای مدیریت روتین دوباره وارد حساب شوید.', 'Sign in again to manage your routine.'),
-    access: t('تغییر روتین فقط در حساب خودتان امکان‌پذیر است.', 'You can only change the routine in your own account.'),
-    denied: t('سرور درخواست روتین دارویی را نپذیرفت.', 'The server denied the medication routine request.'),
-    invalid: t('نام دارو و ساعت یادآوری را بررسی کنید.', 'Check the medication name and reminder time.'),
-    unavailable: t('سرویس روتین دارویی روی سرور فعلی در دسترس نیست.', 'The routine service is unavailable on this server.'),
-    connection: t('ارتباط با سرویس روتین برقرار نشد. دوباره تلاش کنید.', 'Could not reach the routine service. Try again.'),
-    duplicate: t('این دارو با همین زمان و روزها در روتین ثبت شده است.', 'This medication is already saved with the same time and days.'),
-    limit: t('ظرفیت روتین تکمیل است. ابتدا یک مورد را حذف کنید.', 'The routine is full. Remove one medication first.'),
-    missing: t('این مورد از روتین حذف شده است. فهرست را دوباره بررسی کنید.', 'This medication was removed. Check the refreshed list.'),
-    interaction: t('تداخل دارویی شناسایی شد', 'Drug interaction detected'),
-    interactionUnavailable: t('بررسی تداخل در دسترس نبود. دارو ذخیره نشد.', 'Interaction checking was unavailable. The change was not saved.'),
+    session: t("Sign in again to manage your routine."),
+    access: t("You can only change the routine in your own account."),
+    denied: t("The server denied the medication routine request."),
+    invalid: t("Check the medication name and reminder time."),
+    unavailable: t("The routine service is unavailable on this server."),
+    connection: t("Could not reach the routine service. Try again."),
+    duplicate: t("This medication is already saved with the same time and days."),
+    limit: t("The routine is full. Remove one medication first."),
+    missing: t("This medication was removed. Check the refreshed list."),
+    interaction: t("Drug interaction detected"),
+    interactionUnavailable: t("Interaction checking was unavailable. The change was not saved."),
   }
-  const severityLabels = { major: t('شدید', 'Major'), moderate: t('متوسط', 'Moderate'), minor: t('خفیف', 'Minor') }
+  const severityLabels = { major: t("Major"), moderate: t("Moderate"), minor: t("Minor") }
 
   function reload() {
     setLoadError(null)
@@ -182,8 +183,8 @@ function MedicationCards({ account, isFa, preferences, jump, isGhost, weekStart,
       if (removedId) reload()
       if (!removedId || form.id === removedId) resetForm()
       setMessage({ text: removedId
-        ? t('دارو از روتین حذف شد.', 'Medication removed from routine.')
-        : t('دارو در روتین ذخیره شد.', 'Medication routine saved.'),
+        ? t("Medication removed from routine.")
+        : t("Medication routine saved."),
         coverage: result.interactionCoverage })
     } catch (error) {
       const type = routineError(error)
@@ -219,8 +220,8 @@ function MedicationCards({ account, isFa, preferences, jump, isGhost, weekStart,
     const next = saveLocalReminder(body)
     setLocalItems(next)
     setMessage({ text: form.id
-      ? t('تغییرات روی این دستگاه ذخیره شد.', 'Changes saved on this device.')
-      : t('دارو روی این دستگاه ذخیره شد.', 'Medication saved on this device.') })
+      ? t("Changes saved on this device.")
+      : t("Medication saved on this device.") })
     resetForm()
   }
 
@@ -233,14 +234,14 @@ function MedicationCards({ account, isFa, preferences, jump, isGhost, weekStart,
       return
     }
     setLocalItems(saveLocalReminder(refilled))
-    setMessage({ text: t('موجودی دوباره شارژ شد.', 'Inventory refilled.') })
+    setMessage({ text: t("Inventory refilled.") })
   }
 
   function remove(row) {
     if (canManage) { mutate({ method: 'DELETE' }, row.id); return }
     setLocalItems(deleteLocalReminder(row.id))
     if (form.id === row.id) resetForm()
-    setMessage({ text: t('دارو از روتین حذف شد.', 'Medication removed from routine.') })
+    setMessage({ text: t("Medication removed from routine.") })
   }
 
   function selectDoseUnit(unit) {
@@ -297,10 +298,10 @@ function MedicationCards({ account, isFa, preferences, jump, isGhost, weekStart,
         <CardIcon name="pill" tone="blue" size="md" aria-hidden="true" />
         <div className="min-w-0">
           <h2 id="medication-routine-title" className="m-0 text-[15px] font-extrabold leading-tight">
-            {editable ? t('روتین دارو و مکمل', 'Medication and supplement routine') : t('جست‌وجوی دارو', 'Find a medication')}
+            {editable ? t("Medication and supplement routine") : t("Find a medication")}
           </h2>
           {editable && <p className="m-0 mt-0.5 text-xs leading-tight text-[var(--label-2)]">
-            {canManage ? t('برنامهٔ مصرف روزانه', 'Daily intake schedule') : t('ذخیره‌شده روی همین دستگاه', 'Saved on this device')}
+            {canManage ? t("Daily intake schedule") : t("Saved on this device")}
           </p>}
         </div>
       </header>
@@ -310,8 +311,8 @@ function MedicationCards({ account, isFa, preferences, jump, isGhost, weekStart,
           <form onSubmit={save} className="space-y-2.5">
             <fieldset disabled={busy} className="m-0 min-w-0 space-y-2.5 border-0 p-0">
               <fieldset className="m-0 grid grid-cols-2 gap-2 border-0 p-0">
-                <legend className="mb-1.5 text-xs font-bold">{t('نوع مورد', 'Item type')}</legend>
-                {[['medication', t('دارو', 'Medication')], ['supplement', t('ویتامین یا مکمل', 'Vitamin or supplement')]].map(([kind, label]) => (
+                <legend className="mb-1.5 text-xs font-bold">{t("Item type")}</legend>
+                {[['medication', t("Medication")], ['supplement', t("Vitamin or supplement")]].map(([kind, label]) => (
                   <label key={kind} className="flex min-h-11 cursor-pointer items-center gap-2 rounded-xl border border-[var(--sep)] px-2.5 text-xs font-bold has-checked:border-blue-500/40 has-checked:bg-blue-500/10">
                     <input type="radio" name="routine-kind" checked={form.kind === kind} className="accent-blue-600"
                       onChange={() => { setForm(current => ({ ...current, kind })); setMessage(null) }} />
@@ -325,23 +326,23 @@ function MedicationCards({ account, isFa, preferences, jump, isGhost, weekStart,
                   onClick={() => setShowDose(value => !value)}
                   className="flex min-h-11 w-full items-center gap-2 px-3 text-start text-xs font-bold">
                   <Icon name="pill" size={15} className="shrink-0 text-blue-700 dark:text-blue-300" />
-                  <span className="flex-1">{t('مقدار مصرف', 'Dosage')}</span>
+                  <span className="flex-1">{t("Dosage")}</span>
                   <span className="text-[var(--label-2)]">
-                    {[doseSummary, doseNutrientSummary].filter(Boolean).join(' · ') || t('اختیاری', 'Optional')}
+                    {[doseSummary, doseNutrientSummary].filter(Boolean).join(' · ') || t("Optional")}
                   </span>
                   <Icon name="chevronDown" size={14} className={showDose ? 'rotate-180' : ''} />
                 </button>
                 <div id="medication-dose-fields" hidden={!showDose} className="space-y-2.5 border-t border-[var(--sep)] px-3 pb-3 pt-2.5">
                   <div>
                     <div className="mb-1.5 flex items-center justify-between gap-2">
-                      <span className="text-xs font-bold">{t('نوع و واحد مصرف', 'Form and unit')}</span>
+                      <span className="text-xs font-bold">{t("Form and unit")}</span>
                       {form.dose && <button type="button"
                         className="min-h-8 px-1.5 text-[11px] font-bold text-blue-700 dark:text-blue-300"
                         onClick={() => setForm(current => ({ ...current, dose: null }))}>
-                        {t('حذف مقدار', 'Clear')}
+                        {t("Clear")}
                       </button>}
                     </div>
-                    <select aria-label={t('نوع و واحد مصرف', 'Form and unit')}
+                    <select aria-label={t("Form and unit")}
                       value={form.dose?.unit || ''}
                       onChange={event => {
                         const unit = getDoseUnit(event.target.value)
@@ -349,17 +350,17 @@ function MedicationCards({ account, isFa, preferences, jump, isGhost, weekStart,
                         else setForm(current => ({ ...current, dose: null }))
                       }}
                       className="min-h-11 w-full rounded-xl border border-[var(--sep)] bg-[var(--surface)] px-3 text-sm font-bold text-[var(--label)] focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20 [color-scheme:light] dark:[color-scheme:dark]">
-                      <option value="">{t('انتخاب نوع مصرف', 'Select dosage form')}</option>
+                      <option value="">{t("Select dosage form")}</option>
                       {DOSE_UNITS.map(unit => <option key={unit.id} value={unit.id}>{isFa ? unit.fa : unit.en}</option>)}
                     </select>
                   </div>
 
                   {doseUnit?.countable && <div className="border-t border-[var(--sep)] pt-2.5">
                     <label htmlFor="medication-dose-amount" className="mb-1 block text-xs font-bold">
-                      {t('تعداد یا مقدار در هر نوبت', 'Amount per dose')}
+                      {t("Amount per dose")}
                     </label>
                     <div className="flex items-center gap-1.5">
-                      <button type="button" aria-label={t('کاهش مقدار', 'Decrease amount')}
+                      <button type="button" aria-label={t("Decrease amount")}
                         onClick={() => stepDoseAmount(-1)}
                         className="grid size-11 shrink-0 place-items-center rounded-xl border border-[var(--sep)] bg-[var(--surface)] p-2 text-base font-bold leading-none text-[var(--label)] hover:bg-[var(--surface-2)]">
                         −
@@ -375,7 +376,7 @@ function MedicationCards({ account, isFa, preferences, jump, isGhost, weekStart,
                           }))
                         }}
                         className="min-h-11 min-w-0 flex-1 rounded-lg border border-[var(--sep)] bg-[var(--surface)] px-3 text-center text-base font-bold tabular-nums focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20" />
-                      <button type="button" aria-label={t('افزایش مقدار', 'Increase amount')}
+                      <button type="button" aria-label={t("Increase amount")}
                         onClick={() => stepDoseAmount(1)}
                         className="grid size-11 shrink-0 place-items-center rounded-xl border border-[var(--sep)] bg-[var(--surface)] p-2 text-base font-bold leading-none text-[var(--label)] hover:bg-[var(--surface-2)]">
                         +
@@ -385,7 +386,7 @@ function MedicationCards({ account, isFa, preferences, jump, isGhost, weekStart,
                       </span>
                     </div>
                     {doseUnit.presets.length > 0 && <details className="mt-2 text-xs text-[var(--label-2)]">
-                      <summary className="w-fit cursor-pointer py-1 font-bold text-blue-700 dark:text-blue-300">{t('مقدارهای آماده', 'Quick amounts')}</summary>
+                      <summary className="w-fit cursor-pointer py-1 font-bold text-blue-700 dark:text-blue-300">{t("Quick amounts")}</summary>
                       <div className="mt-1 flex flex-wrap gap-1.5">
                       {doseUnit.presets.map(preset => {
                         const activePreset = Number(form.dose?.amount) === preset
@@ -405,12 +406,12 @@ function MedicationCards({ account, isFa, preferences, jump, isGhost, weekStart,
                   </div>}
 
                   {doseUnit && !doseUnit.countable && <p className="m-0 rounded-lg bg-[var(--surface)] px-2.5 py-2 text-[11px] leading-relaxed text-[var(--label-2)]">
-                    {t('مصرف موضعی (پماد، کرم یا ژل مالشی) — نیازی به وارد کردن تعداد نیست.', 'Topical application (ointment, cream, or gel) — no numeric count needed.')}
+                    {t("Topical application (ointment, cream, or gel) — no numeric count needed.")}
                   </p>}
 
                   {showNutrientFields && <div className="space-y-2 border-t border-[var(--sep)] pt-2.5">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-xs font-bold">{t('ارزش تغذیه‌ای هر واحد', 'Nutrient value per unit')}</span>
+                      <span className="text-xs font-bold">{t("Nutrient value per unit")}</span>
                       {doseNutrientSummary && <span className="rounded-md bg-blue-500/10 px-2 py-0.5 text-[11px] font-bold text-blue-700 dark:text-blue-300">
                         <bdi>{doseNutrientSummary}</bdi>
                       </span>}
@@ -418,10 +419,10 @@ function MedicationCards({ account, isFa, preferences, jump, isGhost, weekStart,
                     <div className="grid grid-cols-2 gap-2">
                       {(detectedNutrients?.isWhey || form.nutrients?.proteinPerUnit > 0) && (
                         <label className="block text-[11px] font-bold text-[var(--label-2)]">
-                          {t(`پروتئین در هر ${formInventoryUnit} (گرم)`, `Protein per ${formInventoryUnit} (g)`)}
+                          {tr(`پروتئین در هر ${formInventoryUnit} (گرم)`, `Protein per ${formInventoryUnit} (g)`)}
                           <input
                             type="number" inputMode="decimal" dir="ltr" min="0" max="500" step="0.5"
-                            aria-label={t('پروتئین در هر واحد', 'Protein per unit')}
+                            aria-label={t("Protein per unit")}
                             value={form.nutrients?.proteinPerUnit ?? detectedNutrients?.proteinPerUnit ?? ''}
                             onChange={event => {
                               const raw = event.target.value
@@ -442,11 +443,11 @@ function MedicationCards({ account, isFa, preferences, jump, isGhost, weekStart,
                       )}
                       {(detectedNutrients?.isCreatine || detectedNutrients?.isWhey || form.nutrients?.creatinePerUnit > 0) && (
                         <label className="block text-[11px] font-bold text-[var(--label-2)]">
-                          {t(`کراتین در هر ${formInventoryUnit} (گرم)`, `Creatine per ${formInventoryUnit} (g)`)}
+                          {tr(`کراتین در هر ${formInventoryUnit} (گرم)`, `Creatine per ${formInventoryUnit} (g)`)}
                           <input
                             type="number" inputMode="decimal" dir="ltr" min="0" max="500" step="0.5"
                             placeholder="0"
-                            aria-label={t('کراتین در هر واحد', 'Creatine per unit')}
+                            aria-label={t("Creatine per unit")}
                             value={form.nutrients?.creatinePerUnit ?? (detectedNutrients?.creatinePerUnit || '')}
                             onChange={event => {
                               const raw = event.target.value
@@ -467,7 +468,7 @@ function MedicationCards({ account, isFa, preferences, jump, isGhost, weekStart,
                       )}
                     </div>
                     {resolvedFormNutrients && <p className="m-0 text-[11px] leading-relaxed text-[var(--label-2)]">
-                      {t(
+                      {tr(
                         `با هر بار تیک زدن در ثبت روزانه، ${doseNutrientSummary} خودکار به سهمیهٔ روزانه اضافه می‌شود.`,
                         `Checking this off in your daily log automatically adds ${doseNutrientSummary} to your daily intake.`,
                       )}
@@ -477,19 +478,19 @@ function MedicationCards({ account, isFa, preferences, jump, isGhost, weekStart,
                   <div className="space-y-2 border-t border-[var(--sep)] pt-2.5">
                     <div className="flex items-center justify-between gap-2">
                       <label htmlFor="medication-inventory-total" className="text-xs font-bold">
-                        {t('موجودی قوطی / بسته (اختیاری)', 'Container inventory (optional)')}
+                        {t("Container inventory (optional)")}
                       </label>
                       {form.inventory && <button type="button"
                         className="min-h-8 px-1.5 text-[11px] font-bold text-blue-700 dark:text-blue-300"
                         onClick={() => setForm(current => ({ ...current, inventory: null }))}>
-                        {t('حذف موجودی', 'Clear')}
+                        {t("Clear")}
                       </button>}
                     </div>
                     <div className="flex items-center gap-2">
                       <input
                         id="medication-inventory-total"
                         type="number" inputMode="decimal" dir="ltr" min="1" max="10000" step="any"
-                        placeholder={t('مثلاً ۶۰', 'e.g. 60')}
+                        placeholder={t("e.g. 60")}
                         aria-invalid={!validInventory}
                         value={form.inventory?.total ?? ''}
                         onChange={event => {
@@ -539,7 +540,7 @@ function MedicationCards({ account, isFa, preferences, jump, isGhost, weekStart,
                     {form.id && form.inventory && (
                       <div className="flex items-center gap-2">
                         <label htmlFor="medication-inventory-remaining" className="text-[11px] font-bold text-[var(--label-2)]">
-                          {t('موجودی فعلی', 'Remaining')}
+                          {t("Remaining")}
                         </label>
                         <input
                           id="medication-inventory-remaining"
@@ -560,12 +561,12 @@ function MedicationCards({ account, isFa, preferences, jump, isGhost, weekStart,
                             inventory: current.inventory ? { ...current.inventory, remaining: current.inventory.total } : null,
                           }))}
                           className="min-h-9 rounded-lg bg-blue-500/10 px-2.5 text-[11px] font-bold text-blue-700 hover:bg-blue-500/15 dark:text-blue-300">
-                          {t('شارژ مجدد', 'Refill')}
+                          {t("Refill")}
                         </button>
                       </div>
                     )}
                     {formInventoryPreview && <p className="m-0 text-[11px] leading-relaxed text-[var(--label-2)]">
-                      {t(
+                      {tr(
                         `با هر بار ثبت روزانه ${formatDoseAmount(doseStepSize(form.dose), isFa)} ${formInventoryUnit} کسر می‌شود · حدود ${toPersianDigits(formInventoryPreview.daysRemaining)} روز دوام دارد (هشدار در ۲۰٪).`,
                         `Deducts ${formatDoseAmount(doseStepSize(form.dose), false)} ${formInventoryUnit} per log · lasts ~${formInventoryPreview.daysRemaining} days (alerts at 20%).`,
                       )}
@@ -579,16 +580,16 @@ function MedicationCards({ account, isFa, preferences, jump, isGhost, weekStart,
                   onClick={() => setShowReminder(value => !value)}
                   className="flex min-h-11 w-full items-center gap-2 px-3 text-start text-xs font-bold">
                   <Icon name="bell" size={15} className="shrink-0 text-blue-700 dark:text-blue-300" />
-                  <span className="flex-1">{t('تنظیم یادآوری', 'Set a reminder')}</span>
+                  <span className="flex-1">{t("Set a reminder")}</span>
                   <span className="text-[var(--label-2)]">{form.time
                     ? <><bdi>{timeLabel(form.time)}</bdi> · {dayText(form)}</>
-                    : t('اختیاری', 'Optional')}</span>
+                    : t("Optional")}</span>
                   <Icon name="chevronDown" size={14} className={showReminder ? 'rotate-180' : ''} />
                 </button>
                 <div id="medication-reminder-fields" hidden={!showReminder} className="space-y-2.5 border-t border-[var(--sep)] px-3 pb-3 pt-2.5">
                   <div>
                     <span className="mb-1 block text-xs font-bold">
-                      {t('ساعت یادآوری', 'Reminder time')}
+                      {t("Reminder time")}
                     </span>
                     <div className="flex items-center gap-2">
                       <span aria-hidden="true" className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-blue-500/10 text-blue-700 dark:text-blue-300">
@@ -596,7 +597,7 @@ function MedicationCards({ account, isFa, preferences, jump, isGhost, weekStart,
                       </span>
                       <input id="medication-reminder-time" type="text" dir="ltr" readOnly aria-haspopup="dialog"
                         placeholder={timeLabel('00:00')}
-                        aria-label={t('ساعت یادآور', 'Reminder time')}
+                        aria-label={t("Reminder time")}
                         value={timeLabel(form.time)}
                         onClick={openReminderTime}
                         onKeyDown={event => {
@@ -609,7 +610,7 @@ function MedicationCards({ account, isFa, preferences, jump, isGhost, weekStart,
                       {form.time && <button type="button"
                         className="min-h-11 shrink-0 px-2 text-xs font-bold text-blue-700 dark:text-blue-300"
                         onClick={() => setForm(current => ({ ...current, time: '', push: false }))}>
-                        {t('حذف', 'Clear')}
+                        {t("Clear")}
                       </button>}
                     </div>
                     <div className="mt-1.5 flex flex-wrap gap-1.5">
@@ -628,14 +629,14 @@ function MedicationCards({ account, isFa, preferences, jump, isGhost, weekStart,
 
                   {form.time && <div className="border-t border-[var(--sep)] pt-2.5">
                     <div className="mb-1.5 flex items-center justify-between gap-2">
-                      <span className="text-xs font-bold">{t('روزهای یادآوری', 'Reminder days')}</span>
+                      <span className="text-xs font-bold">{t("Reminder days")}</span>
                       <button type="button" onClick={() => setForm(current => ({ ...current, days: [...ALL_DAYS] }))}
                         className={'min-h-9 rounded-lg px-2 text-[11px] font-bold ' +
                           (everyDay ? 'bg-blue-500/10 text-blue-700 dark:text-blue-300' : 'text-[var(--label-2)] hover:bg-[var(--surface)]')}>
-                        {t('هر روز', 'Every day')}
+                        {t("Every day")}
                       </button>
                     </div>
-                    <div role="group" aria-label={t('روزهای یادآوری', 'Reminder days')} className="grid grid-cols-7 gap-1">
+                    <div role="group" aria-label={t("Reminder days")} className="grid grid-cols-7 gap-1">
                       {dayOrder.map(day => {
                         const on = days.includes(day)
                         const label = getWeekdayLabels(day, lang)
@@ -652,7 +653,7 @@ function MedicationCards({ account, isFa, preferences, jump, isGhost, weekStart,
                       })}
                     </div>
                     {!everyDay && <p className="m-0 mt-1.5 text-[11px] leading-relaxed text-[var(--label-2)]">
-                      {t('یادآوری در ', 'Reminder on ')}<bdi>{dayText(form)}</bdi>{t(' تکرار می‌شود.', '.')}
+                      {t("Reminder on ")}<bdi>{dayText(form)}</bdi>{t(".")}
                     </p>}
                   </div>}
 
@@ -660,16 +661,16 @@ function MedicationCards({ account, isFa, preferences, jump, isGhost, weekStart,
                   {form.time && canManage && <label className="flex min-h-10 items-center gap-2 text-xs">
                     <input type="checkbox" className="size-4 accent-blue-600" checked={form.push}
                       onChange={event => setForm({ ...form, push: event.target.checked })} />
-                    {t('ارسال اعلان در ساعت یادآوری', 'Send a push notification at the scheduled time')}
+                    {t("Send a push notification at the scheduled time")}
                   </label>}
                   {form.id && form.time && <label className="flex min-h-10 items-center gap-2 text-xs">
                     <input type="checkbox" className="size-4 accent-blue-600" checked={form.active}
                       onChange={event => setForm({ ...form, active: event.target.checked })} />
-                    {t('یادآوری فعال', 'Reminder enabled')}
+                    {t("Reminder enabled")}
                   </label>}
                   {canManage && form.push && <MedicationPushSetup account={account} preferences={preferences} isFa={isFa} />}
                   {canUseLocally && <p className="m-0 rounded-lg bg-[var(--surface)] px-2 py-1.5 text-[11px] leading-relaxed text-[var(--label-2)]">
-                    {t('یادآوری داخل برنامه کار می‌کند. برای اعلان پوش، وارد حساب شوید.', 'In-app reminders work without an account. Sign in for push notifications.')}
+                    {t("In-app reminders work without an account. Sign in for push notifications.")}
                   </p>}
                 </div>
               </div>
@@ -677,10 +678,10 @@ function MedicationCards({ account, isFa, preferences, jump, isGhost, weekStart,
               <div className="flex gap-2">
                 <button ref={saveButton} type="submit" className="min-h-11 flex-1 rounded-xl bg-blue-600 px-3 text-sm font-bold text-white hover:bg-blue-700 disabled:opacity-50"
                   disabled={!hasName(form.name) || !validReminderTime(form.time) || !validDose || !validInventory}>
-                  {busy ? t('در حال ذخیره…', 'Saving…') : form.id ? t('ذخیره تغییرات', 'Save changes') : t('افزودن به روتین', 'Add to routine')}
+                  {busy ? t("Saving…") : form.id ? t("Save changes") : t("Add to routine")}
                 </button>
                 {form.id && <button type="button" className="btn min-h-11" onClick={() => { resetForm(); setMessage(null) }}>
-                  {t('انصراف', 'Cancel')}
+                  {t("Cancel")}
                 </button>}
               </div>
             </fieldset>
@@ -705,28 +706,28 @@ function MedicationCards({ account, isFa, preferences, jump, isGhost, weekStart,
                 ))}
               </ul>}
               {message.type === 'interaction' && <p className="m-0 mt-2 leading-relaxed">
-                {t('تغییر روتین ذخیره نشد. برای بررسی این ترکیب با پزشک یا داروساز مشورت کنید.', 'The routine change wasn’t saved. Ask your clinician or pharmacist to review this combination.')}
+                {t("The routine change wasn’t saved. Ask your clinician or pharmacist to review this combination.")}
               </p>}
-              {message.coverage === 'partial' && <p className="m-0 mt-1">{t('پوشش دیتاست برای این روتین کامل نیست.', 'The dataset does not fully cover this routine.')}</p>}
-              {message.coverage === 'unavailable' && <p className="m-0 mt-1">{t('دیتاست تداخل روی این سرور نصب نشده است.', 'No interaction dataset is installed on this server.')}</p>}
+              {message.coverage === 'partial' && <p className="m-0 mt-1">{t("The dataset does not fully cover this routine.")}</p>}
+              {message.coverage === 'unavailable' && <p className="m-0 mt-1">{t("No interaction dataset is installed on this server.")}</p>}
             </div>}
           </form>
 
           <div className="mt-4 border-t border-[var(--sep)] pt-3">
-            <h3 className="m-0 mb-2 text-xs font-bold">{t('داروها و مکمل‌های روتین', 'Medications and supplements in your routine')}</h3>
+            <h3 className="m-0 mb-2 text-xs font-bold">{t("Medications and supplements in your routine")}</h3>
             {loadError && <div className="flex flex-wrap items-center justify-between gap-1 rounded-xl bg-[var(--surface-2)] px-2.5 py-1">
               <p role="status" className="m-0 text-xs leading-relaxed text-[var(--label-2)]">{errors[loadError]}</p>
               <button type="button" disabled={busy} className="min-h-11 px-1 text-xs font-bold text-blue-700 dark:text-blue-300" onClick={reload}>
-                {t('تلاش دوباره', 'Retry')}
+                {t("Retry")}
               </button>
             </div>}
-            {!loadError && !shownItems && <p role="status" className="m-0 text-xs text-[var(--label-2)]">{t('در حال دریافت فهرست…', 'Loading your routine…')}</p>}
+            {!loadError && !shownItems && <p role="status" className="m-0 text-xs text-[var(--label-2)]">{t("Loading your routine…")}</p>}
             {shownItems?.length === 0 && <p className="m-0 rounded-xl border border-dashed border-[var(--sep)] px-3 py-3 text-xs text-[var(--label-2)]">
-              {t('روتین خالی است. اولین دارو یا مکمل را از فرم بالا اضافه کنید.', 'Your routine is empty. Add your first medication or supplement above.')}
+              {t("Your routine is empty. Add your first medication or supplement above.")}
             </p>}
             {canManage && interactionAlerts.length > 0 && (
               <div role="status" className="mb-2 rounded-xl border border-amber-500/30 bg-amber-500/10 px-2.5 py-2 text-xs leading-relaxed">
-                <p className="m-0 font-bold">{t('تداخل در روتین ثبت‌شده', 'Interaction in the saved routine')}</p>
+                <p className="m-0 font-bold">{t("Interaction in the saved routine")}</p>
                 <ul className="m-0 mt-1 list-disc ps-4">
                   {interactionAlerts.map(({ name, withMedication, medication, interactingDrug, severity }) => (
                     <li key={JSON.stringify([name, withMedication, medication, interactingDrug])}>
@@ -736,10 +737,10 @@ function MedicationCards({ account, isFa, preferences, jump, isGhost, weekStart,
                     </li>
                   ))}
                 </ul>
-                <p className="m-0 mt-1">{t('برای بررسی با پزشک یا داروساز مشورت کنید.', 'Ask a clinician or pharmacist to review it.')}</p>
+                <p className="m-0 mt-1">{t("Ask a clinician or pharmacist to review it.")}</p>
               </div>
             )}
-            {shownItems?.length > 0 && <ul aria-label={t('اقلام روتین', 'Routine items')} className="m-0 list-none divide-y divide-[var(--sep)] overflow-hidden rounded-xl border border-[var(--sep)] p-0">
+            {shownItems?.length > 0 && <ul aria-label={t("Routine items")} className="m-0 list-none divide-y divide-[var(--sep)] overflow-hidden rounded-xl border border-[var(--sep)] p-0">
               {[...shownItems].sort((a, b) => (a.time || '99').localeCompare(b.time || '99')).map(row => {
                 const editing = row.id === form.id
                 const isSupplement = row.kind === 'supplement'
@@ -748,9 +749,9 @@ function MedicationCards({ account, isFa, preferences, jump, isGhost, weekStart,
                 const rowInvStatus = inventoryStatus(row)
                 const rowInvWarning = formatInventoryWarning(row, isFa)
                 const rowInvSummary = formatInventorySummary(row, isFa)
-                const editLabel = t('ویرایش', 'Edit') + ' ' + row.name
-                const deleteLabel = t('حذف', 'Delete') + ' ' + row.name
-                const noReminderLabel = t('بدون زمان یادآوری', 'No reminder time')
+                const editLabel = t("Edit") + ' ' + row.name
+                const deleteLabel = t("Delete") + ' ' + row.name
+                const noReminderLabel = t("No reminder time")
                 return (
                   <li key={row.id} className={'grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-2 gap-y-1 px-2.5 py-2 ' +
                     (editing ? 'bg-blue-500/10 shadow-[inset_0_0_0_1px] shadow-blue-500/30' : 'bg-[var(--surface-2)]')}>
@@ -766,11 +767,11 @@ function MedicationCards({ account, isFa, preferences, jump, isGhost, weekStart,
                         </span>}
                       </div>
                       <span className="block text-xs leading-snug text-[var(--label-2)]">
-                        {isSupplement ? t('مکمل', 'Supplement') : t('دارو', 'Medication')}
+                        {isSupplement ? t("Supplement") : t("Medication")}
                         {rowDose && <>{' · '}<bdi>{rowDose}</bdi></>}
                         {rowNutrients && <>{' · '}<bdi>{rowNutrients}</bdi></>}
                         {rowInvSummary && !rowInvStatus?.isLow && <>{' · '}<bdi>{rowInvSummary}</bdi></>}
-                        {editing && <span className="text-blue-700 dark:text-blue-300">{' · '}{t('در حال ویرایش', 'Editing')}</span>}
+                        {editing && <span className="text-blue-700 dark:text-blue-300">{' · '}{t("Editing")}</span>}
                       </span>
                       {rowInvWarning && <div className="mt-1 flex flex-wrap items-center gap-1.5">
                         <span className={'inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[11px] font-bold ' + (rowInvStatus?.isEmpty
@@ -781,7 +782,7 @@ function MedicationCards({ account, isFa, preferences, jump, isGhost, weekStart,
                         </span>
                         <button type="button" disabled={busy} onClick={() => refillRow(row)}
                           className="rounded-md bg-blue-500/10 px-2 py-0.5 text-[11px] font-bold text-blue-700 hover:bg-blue-500/15 dark:text-blue-300">
-                          {t('شارژ مجدد', 'Refill')}
+                          {t("Refill")}
                         </button>
                       </div>}
                     </div>
@@ -801,9 +802,9 @@ function MedicationCards({ account, isFa, preferences, jump, isGhost, weekStart,
                         <bdi className="font-semibold tabular-nums">{timeLabel(row.time)}</bdi>
                         {' · '}{dayText(row)}
                         {row.tz !== localTZ() && <> · <bdi>{row.tz}</bdi></>}
-                        {' · '}{!row.active ? t('یادآوری متوقف', 'Reminder paused') : canManage
-                          ? (row.push ? t('با اعلان', 'Push on') : t('بدون اعلان', 'Push off'))
-                          : t('یادآوری داخلی', 'In-app reminder')}
+                        {' · '}{!row.active ? t("Reminder paused") : canManage
+                          ? (row.push ? t("Push on") : t("Push off"))
+                          : t("In-app reminder")}
                       </span>
                     </p>}
                   </li>
@@ -817,7 +818,7 @@ function MedicationCards({ account, isFa, preferences, jump, isGhost, weekStart,
         </> : <>
           {searchField}
           <p className="m-0 mt-3 rounded-xl bg-[var(--surface-2)] px-3 py-2 text-xs text-[var(--label-2)]">
-            {t('برای دیدن روتین و ثبت دارو، به حساب خودتان برگردید.', 'Return to your own account to view and log medications.')}
+            {t("Return to your own account to view and log medications.")}
           </p>
         </>}
       </div>

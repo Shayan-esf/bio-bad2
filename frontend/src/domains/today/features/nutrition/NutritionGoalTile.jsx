@@ -1,8 +1,9 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 export default function NutritionGoalTile({ isFa, label, amount, target, children, tone }) {
   const format = new Intl.NumberFormat(isFa ? 'fa-IR' : 'en', { maximumFractionDigits: 1 })
-  const unit = isFa ? 'گرم' : 'g'
+  const unit = t("g")
   const percent = target > 0 ? Math.max(0, Math.min(100, amount * 100 / target)) : 0
-  const goal = target > 0 ? `${isFa ? 'از' : 'of'} ${format.format(target)} ${unit}` : unit
+  const goal = target > 0 ? `${t("of")} ${format.format(target)} ${unit}` : unit
   const value = format.format(amount)
 
   return (

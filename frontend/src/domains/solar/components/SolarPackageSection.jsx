@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import { fmtTomanFa } from '@shared/lib/i18n/format.js'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import Icon from '@shared/ui/Icon.jsx'
@@ -29,7 +30,7 @@ export default function SolarPackageSection({
         </span>
         <div className="min-w-0">
           <div className="text-[13px] font-black text-[var(--label)]">
-            {isFa ? 'انتخاب پکیج جلسات' : 'Session package'}
+            {t("Session package")}
           </div>
           {coachName && Object.keys(coachPrices).length > 0 && (
             <div className="mt-0.5 text-[10.5px] font-bold text-[var(--label-3)]">
@@ -44,7 +45,7 @@ export default function SolarPackageSection({
         style={{ borderColor: AMBER, background: 'color-mix(in srgb, ' + AMBER + ' 9%, var(--surface))' }}
       >
         <span className="text-[11px] font-bold text-[var(--label-2)]">
-          {isFa ? 'پکیج سولار شما' : 'Your solar package'}
+          {t("Your solar package")}
         </span>
         <span className="whitespace-nowrap text-[12px] font-black" style={{ color: '#B45309' }}>
           {pkg.label} · {n(stats.remaining)} {isFa ? 'جلسه باقی' : 'left'}
@@ -84,7 +85,7 @@ export default function SolarPackageSection({
                       className="rounded-full px-1.5 py-0.5 text-[9px] font-black"
                       style={{ background: 'rgba(245,158,11,0.18)', color: '#B45309' }}
                     >
-                      {isFa ? 'پیشنهاد مربی' : 'Coach pick'}
+                      {t("Coach pick")}
                     </span>
                   )}
                   {option.savingPercent && !sponsored ? (
@@ -113,7 +114,7 @@ export default function SolarPackageSection({
                 </div>
                 <div className="text-[9.5px] font-bold text-[var(--label-3)]">
                   {isFa ? 'تومان · ' : ''}
-                  {option.period === 'ماهانه' ? (isFa ? 'ماهانه' : 'monthly') : option.period}
+                  {option.period === 'ماهانه' ? (t("monthly")) : option.period}
                 </div>
               </div>
             </button>

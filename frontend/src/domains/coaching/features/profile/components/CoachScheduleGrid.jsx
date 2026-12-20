@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import { publicMediaUrl } from '@shared/api/public-media-url.js'
 import React, { useMemo, useState, useEffect } from 'react'
 import Icon from '@shared/ui/Icon.jsx'
@@ -154,7 +155,7 @@ export function CoachScheduleGrid({
 
   const venues = scheduleData.branches || DEFAULT_COACH_VENUES
   const activeVenue = venues.find(b => b.id === activeVenueId) || venues[0]
-  const coachName = coach?.name || (isFa ? 'مربی' : 'Coach')
+  const coachName = coach?.name || (t("Coach"))
   const dayGroups = scheduleData.dayGroups || DAY_GROUPS
   const timeSlots = scheduleData.timeSlots || TIME_SLOTS
 

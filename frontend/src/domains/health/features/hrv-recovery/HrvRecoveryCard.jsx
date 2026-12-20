@@ -1,5 +1,5 @@
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
-import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
+import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import {
   HealthCardShell,
   HealthCardHeader,
@@ -9,10 +9,10 @@ import {
 } from '../../components/HealthCardPrimitives.jsx'
 
 export default function HrvRecoveryCard({
-  hrvMs = 64,
-  baselineMs = 58,
-  readinessScore = 84,
-  status = 'optimal',
+  hrvMs = null,
+  baselineMs = null,
+  readinessScore = null,
+  status = 'calibrating',
   hasData = hrvMs != null,
   onClick,
 }) {
@@ -23,23 +23,24 @@ export default function HrvRecoveryCard({
   const isAbove = diff != null ? diff >= 0 : true
 
   const statusConfig = {
+    calibrating: { label: t("Calibrating"), tone: 'neutral', color: '#94A3B8' },
     optimal: {
-      label: isFa ? 'ریکاوری عالی' : 'Optimal Readiness',
+      label: t("Optimal Readiness"),
       tone: 'good',
       color: '#079B76',
     },
     balanced: {
-      label: isFa ? 'متعادل و پایدار' : 'Balanced',
+      label: t("Balanced"),
       tone: 'info',
       color: '#0284C7',
     },
     strained: {
-      label: isFa ? 'تنش عصبی' : 'Strained',
+      label: t("Strained"),
       tone: 'alert',
       color: '#DC2626',
     },
   }[status] || {
-    label: isFa ? 'متعادل' : 'Balanced',
+    label: t("Balanced"),
     tone: 'info',
     color: '#0284C7',
   }
@@ -56,16 +57,16 @@ export default function HrvRecoveryCard({
       onClick={onClick}
     >
       <HealthCardHeader
-        title={isFa ? 'تغییرپذیری ضربان (HRV)' : 'HRV & Recovery'}
+        title={t("HRV & Recovery")}
         subtitle={
           isAvailable
-            ? isFa ? 'توازن سیستم عصبی · پایش شبانه' : 'Autonomic balance · Overnight'
-            : isFa ? 'هنوز داده‌ای ثبت نشده است' : 'No data yet'
+            ? t("Autonomic balance · Overnight")
+            : t("No data yet")
         }
         icon="heart"
         iconColor="#0EA5E9"
         whiteIconTile
-        openLabel={isFa ? 'مشاهده جزئیات ریکاوری عصبی' : 'View HRV details'}
+        openLabel={t("View HRV details")}
         onOpen={onClick}
       />
 
@@ -77,11 +78,11 @@ export default function HrvRecoveryCard({
             ? isFa ? `آمادگی ${fmt(readinessScore)}٪` : `Readiness ${readinessScore}%`
             : null
         }
-        statusLabel={isAvailable ? statusConfig.label : isFa ? 'بدون داده' : 'No data'}
+        statusLabel={isAvailable ? statusConfig.label : t("No data")}
         statusTone={isAvailable ? statusConfig.tone : 'neutral'}
       />
 
-      {isAvailable ? (
+      {isAvailable && baselineMs > 0 ? (
         /* Delband Zone-Banded Autonomic Balance Scale */
         <div className="mt-3.5 rounded-[16px] bg-[#F7F7F9] dark:bg-white/[0.04] px-3 pt-3 pb-2.5 border border-black/[0.03] dark:border-white/[0.05]">
           <div className="relative h-4 flex items-center" dir="ltr">
@@ -100,28 +101,28 @@ export default function HrvRecoveryCard({
           </div>
 
           <div className="mt-1.5 flex items-center justify-between text-[10px] font-semibold">
-            <span className="text-[#EF4444]">{isFa ? 'خستگی' : 'Strained'}</span>
-            <span className="text-[#0284C7]">{isFa ? 'متعادل' : 'Balanced'}</span>
-            <span className="text-[#079B76]">{isFa ? 'ریکاوری عالی' : 'Optimal'}</span>
+            <span className="text-[#EF4444]">{t("Strained")}</span>
+            <span className="text-[#0284C7]">{t("Balanced")}</span>
+            <span className="text-[#079B76]">{t("Optimal")}</span>
           </div>
         </div>
       ) : (
         <HealthGhostChart
           shape="line"
           accent="#61C8F7"
-          caption={isFa ? 'پایش HRV با اتصال پایشگر' : 'HRV requires overnight tracker'}
+          caption={t("HRV requires overnight tracker")}
         />
       )}
 
       <HealthInlineStats
         items={[
           {
-            label: isFa ? 'خط پایه فردی' : 'Baseline',
+            label: t("Baseline"),
             value: isAvailable && baselineMs != null ? `${fmt(baselineMs)} ms` : '--',
             dotColor: '#61C8F7',
           },
           {
-            label: isFa ? 'انحراف روزانه' : 'Daily Delta',
+            label: t("Daily Delta"),
             value:
               isAvailable && diff != null
                 ? `${isAbove ? '+' : ''}${fmt(diff)} ms`
@@ -130,7 +131,7 @@ export default function HrvRecoveryCard({
             dotColor: isAbove ? '#10B981' : '#EF4444',
           },
           {
-            label: isFa ? 'وضعیت CNS' : 'CNS State',
+            label: t("CNS State"),
             value: isAvailable ? statusConfig.label : '--',
             valueColor: isAvailable ? statusConfig.color : undefined,
             dotColor: statusConfig.color,

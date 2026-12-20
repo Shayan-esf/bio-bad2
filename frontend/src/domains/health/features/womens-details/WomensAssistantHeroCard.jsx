@@ -1,6 +1,6 @@
 import { useNavigate } from 'react-router-dom'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
-import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
+import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import Icon from '@shared/ui/Icon.jsx'
 import { CYCLE_PHASES } from '../../lib/womens/womens-model.js'
 
@@ -37,8 +37,8 @@ export default function WomensAssistantHeroCard({
   }
 
   const actionText = hasLoggedToday
-    ? (isFa ? 'مشاهده و ویرایش ثبت امروز' : 'View & Edit Today’s Log')
-    : (isFa ? 'ثبت علائم امروز' : 'Log Today’s Symptoms')
+    ? (t("View & Edit Today’s Log"))
+    : (t("Log Today’s Symptoms"))
 
   return (
     <div className="rounded-[24px] bg-white dark:bg-slate-900 border border-white dark:border-white/10 shadow-[0_2px_12px_rgba(0,0,0,0.03)] p-4 relative overflow-hidden text-start mb-4">
@@ -54,10 +54,10 @@ export default function WomensAssistantHeroCard({
           </div>
           <div>
             <h4 className="text-[13px] font-extrabold text-[#0A090A] dark:text-white m-0 leading-tight">
-              {isFa ? 'دستیار هوشمند دلبند' : 'Delband Smart Assistant'}
+              {t("Delband Smart Assistant")}
             </h4>
             <span className="text-[9.5px] text-[#777677] dark:text-slate-400 block mt-0.5 font-medium">
-              {isFa ? 'تحلیل اختصاصی سلامت' : 'Personalized Health Analysis'}
+              {t("Personalized Health Analysis")}
             </span>
           </div>
         </div>
@@ -66,10 +66,10 @@ export default function WomensAssistantHeroCard({
           type="button"
           onClick={handleOpenAssistant}
           className="px-2.5 py-1.5 rounded-xl bg-[#F7F7F7] dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-[#0A090A] dark:text-white text-[10px] font-bold flex items-center gap-1.5 cursor-pointer transition-all active:scale-95 shadow-2xs"
-          title={isFa ? 'گفت‌وگو با دستیار' : 'Chat with assistant'}
+          title={t("Chat with assistant")}
         >
           <Icon name="messageSquare" size={12} className="opacity-70" />
-          <span>{isFa ? 'گفت‌وگو' : 'Chat'}</span>
+          <span>{t("Chat")}</span>
         </button>
       </div>
 

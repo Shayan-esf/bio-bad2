@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import CardIcon from '@shared/ui/CardIcon.jsx'
 import Icon from '@shared/ui/Icon.jsx'
 import { toPersianDigits as fa } from '@shared/lib/i18n/persian-date.js'
@@ -118,20 +119,20 @@ export default function FastingTodayInsights({ w, activeProtocol, now, isFa }) {
   return (
     <div className="space-y-4">
       {/* 1. Eating / Satiety Window Schedule (بازه سیری) */}
-      <section className="card p-4" aria-label={isFa ? 'زمان‌بندی بازه سیری و ناشتایی' : 'Eating & fasting window'}>
+      <section className="card p-4" aria-label={t("Eating & fasting window")}>
         <header className="flex items-start justify-between gap-2">
           <div className="flex items-center gap-2.5">
             <CardIcon name="utensils" tone="blue" size="sm" />
             <div>
               <h3 className="m-0 text-sm font-black text-[var(--label)]">
-                {isFa ? 'بازهٔ سیری و تغذیه امروز' : 'Today’s eating window'}
+                {t("Today’s eating window")}
               </h3>
               <p className="m-0 mt-0.5 text-[11px] text-[var(--label-2)]">
                 {eating
-                  ? (isFa ? 'هم‌اکنون در بازهٔ سیری و غذاخوردن هستی' : 'You are currently in your eating window')
+                  ? (t("You are currently in your eating window"))
                   : running
-                    ? (isFa ? 'زمان مجاز غذاخوردن پس از پایان ناشتایی' : 'When your eating window opens today')
-                    : (isFa ? 'در صورت شروع از الان، بازهٔ سیری در این ساعت است' : 'If you start now, your eating window will be')}
+                    ? (t("When your eating window opens today"))
+                    : (t("If you start now, your eating window will be"))}
               </p>
             </div>
           </div>
@@ -141,18 +142,18 @@ export default function FastingTodayInsights({ w, activeProtocol, now, isFa }) {
               : 'bg-blue-500/10 text-blue-700 dark:text-blue-300'
           }`}>
             {eating
-              ? (isFa ? 'باز است' : 'Open now')
+              ? (t("Open now"))
               : (isFa ? `${fa(activeProtocol.eatHours)} ساعت سیری` : `${activeProtocol.eatHours}h window`)}
           </span>
         </header>
 
         <div className="mt-3 grid grid-cols-2 gap-2">
           <div className="rounded-xl bg-emerald-500/[0.08] px-3 py-2.5">
-            <span className="block text-[10.5px] text-[var(--label-2)]">{isFa ? 'شروع بازهٔ سیری' : 'Eating starts'}</span>
+            <span className="block text-[10.5px] text-[var(--label-2)]">{t("Eating starts")}</span>
             <strong className="mt-1 block text-xs font-black text-emerald-700 dark:text-emerald-300">{eatStartClock}</strong>
           </div>
           <div className="rounded-xl bg-blue-500/[0.07] px-3 py-2.5">
-            <span className="block text-[10.5px] text-[var(--label-2)]">{isFa ? 'پایان بازهٔ سیری' : 'Eating ends'}</span>
+            <span className="block text-[10.5px] text-[var(--label-2)]">{t("Eating ends")}</span>
             <strong className="mt-1 block text-xs font-black text-blue-700 dark:text-blue-300">{eatEndClock}</strong>
           </div>
         </div>
@@ -171,20 +172,20 @@ export default function FastingTodayInsights({ w, activeProtocol, now, isFa }) {
       </section>
 
       {/* 2. Metabolic Stages Timeline (فازهای بدنی ناشتایی) */}
-      <section className="card p-4" aria-label={isFa ? 'مراحل بدنی ناشتایی' : 'Fasting body stages'}>
+      <section className="card p-4" aria-label={t("Fasting body stages")}>
         <header className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2.5">
             <CardIcon name="flame" tone="blue" size="sm" />
             <div>
               <h3 className="m-0 text-sm font-black text-[var(--label)]">
-                {isFa ? 'وضعیت متابولیک بدن' : 'Metabolic stage'}
+                {t("Metabolic stage")}
               </h3>
               <p className="m-0 mt-0.5 text-[11px] text-[var(--label-2)]">
                 {activeStage
                   ? activeStage.title
                   : eating
-                    ? (isFa ? 'در بازهٔ سیری و تأمین انرژی' : 'Fueling & recovery window')
-                    : (isFa ? 'مراحل بدن در طول ناشتایی' : 'What happens as you fast')}
+                    ? (t("Fueling & recovery window"))
+                    : (t("What happens as you fast"))}
               </p>
             </div>
           </div>
@@ -216,7 +217,7 @@ export default function FastingTodayInsights({ w, activeProtocol, now, isFa }) {
                   </span>
                   {isCurrent && (
                     <span className="rounded-full bg-blue-600 px-1.5 py-0.5 text-[9px] font-black text-white">
-                      {isFa ? 'الان' : 'Now'}
+                      {t("Now")}
                     </span>
                   )}
                   {passed && <Icon name="check" size={12} className="text-emerald-600 dark:text-emerald-400" />}
@@ -230,13 +231,13 @@ export default function FastingTodayInsights({ w, activeProtocol, now, isFa }) {
       </section>
 
       {/* 3. Actionable Daily Tip (توصیه امروز) */}
-      <section className="card mb-4 p-4" aria-label={isFa ? 'توصیه امروز فستینگ' : 'Today fasting tip'}>
+      <section className="card mb-4 p-4" aria-label={t("Today fasting tip")}>
         <header className="flex items-center gap-2.5">
           <CardIcon name="sparkles" tone="blue" size="sm" />
           <div>
             <h3 className="m-0 text-sm font-black text-[var(--label)]">{tip.title}</h3>
             <p className="m-0 mt-0.5 text-[11px] text-[var(--label-2)]">
-              {isFa ? 'توصیهٔ عملی متناسب با وضعیت فعلی تو' : 'Actionable guidance for your current phase'}
+              {t("Actionable guidance for your current phase")}
             </p>
           </div>
         </header>

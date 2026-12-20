@@ -83,7 +83,7 @@ export default function ThisWeekStrip({
   return (
     <div className="rounded-[26px] border border-black/[0.06] bg-[var(--surface-1)] px-3 py-3 shadow-xs dark:border-white/[0.08] sm:px-4">
       {/* 7-day circular strip for the current week */}
-      <div className="grid grid-cols-7 gap-1" role="group" aria-label={isFa ? 'روزهای این هفته' : 'Days of this week'}>
+      <div className="grid grid-cols-7 gap-1" role="group" aria-label={t("Days of this week")}>
         {days.map(day => {
           const isRest = !day.done && !day.isFrozen && (!day.hasPlannedRoutine || Boolean(day.reasonMeta))
 
@@ -96,17 +96,17 @@ export default function ThisWeekStrip({
             circleClass =
               'bg-purple-600 text-white shadow-xs shadow-purple-500/25 dark:bg-purple-500 dark:text-white'
             circleContent = <Icon name="swap" style={{ fontSize: 15 }} />
-            statusAria = isFa ? 'انجام‌شده (جایگزین / خارج از روتین)' : 'completed (substituted / off-routine)'
+            statusAria = t("completed (substituted / off-routine)")
           } else if (day.done) {
             circleClass =
               'bg-emerald-500 text-white shadow-xs shadow-emerald-500/25 dark:bg-emerald-500 dark:text-slate-950'
             circleContent = <Icon name="check" style={{ fontSize: 16 }} />
-            statusAria = isFa ? 'انجام‌شده' : 'completed'
+            statusAria = t("completed")
           } else if (day.isFrozen) {
             circleClass =
               'bg-sky-500/10 text-sky-600 dark:bg-sky-400/12 dark:text-sky-300'
             circleContent = <Icon name="snowflake" style={{ fontSize: 15 }} />
-            statusAria = isFa ? 'پوشش فریز' : 'frozen'
+            statusAria = t("frozen")
           } else if (day.reasonMeta) {
             circleClass =
               'bg-amber-500/10 text-amber-700 dark:bg-amber-400/12 dark:text-amber-300'
@@ -116,15 +116,15 @@ export default function ThisWeekStrip({
             circleClass =
               'bg-black/[0.04] text-[var(--label-3)] dark:bg-white/[0.06] dark:text-[var(--label-3)]'
             circleContent = <Icon name="bed" style={{ fontSize: 15 }} />
-            statusAria = isFa ? 'روز استراحت' : 'rest day'
+            statusAria = t("rest day")
           } else if (day.isOverridden) {
             circleClass =
               'border border-amber-500/50 bg-amber-500/8 text-amber-700 dark:border-amber-400/50 dark:text-amber-300'
-            statusAria = isFa ? 'تغییر موقت' : 'rescheduled'
+            statusAria = t("rescheduled")
           } else if (day.isToday) {
             circleClass =
               'border-[1.5px] border-[var(--label)]/35 bg-transparent text-[var(--label)]'
-            statusAria = isFa ? 'امروز' : 'today'
+            statusAria = t("today")
           }
 
           return (

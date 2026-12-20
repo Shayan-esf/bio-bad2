@@ -314,12 +314,12 @@ export default function NotificationsView() {
   }
 
   const categoryLabels = {
-    workout: isFa ? 'یادآور تمرین' : 'Workout',
-    remarketing: isFa ? 'پیشنهاد ویژه' : 'Special Offer',
-    weight: isFa ? 'ثبت وزن' : 'Weight Tracking',
-    calorie: isFa ? 'کالری و انرژی' : 'Nutrition',
-    gym: isFa ? 'اشتراک باشگاه' : 'Gym Membership',
-    health: isFa ? 'سلامت و ریکاوری' : 'Recovery',
+    workout: t("Workout"),
+    remarketing: t("Special Offer"),
+    weight: t("Weight Tracking"),
+    calorie: t("Nutrition"),
+    gym: t("Gym Membership"),
+    health: t("Recovery"),
   }
 
   const hasUrgentSection = urgentSmartEvents.length > 0 || urgentAnnouncements.length > 0 || (showChangelog && Boolean(changelog))
@@ -330,7 +330,7 @@ export default function NotificationsView() {
     <div className="narrow pb-12">
       <PageHeader
         title={t('Notifications')}
-        sub={isFa ? 'پیام‌ها و هشدارها' : 'Alerts & updates'}
+        sub={t("Alerts & updates")}
         icon="bell"
         iconColor="amber"
         showBack={true}
@@ -340,8 +340,8 @@ export default function NotificationsView() {
             type="button"
             onClick={openNotificationSettings}
             className="iconbtn text-[var(--label-2)] hover:text-[var(--label)] relative"
-            aria-label={isFa ? 'فیلترها و تنظیمات اعلان‌ها' : 'Notification filters'}
-            title={isFa ? 'فیلترها و تنظیمات اعلان‌ها' : 'Notification filters'}
+            aria-label={t("Notification filters")}
+            title={t("Notification filters")}
           >
             <Icon name="sliders" size={17} />
           </button>
@@ -356,7 +356,7 @@ export default function NotificationsView() {
               <Icon name="bolt" size={14} />
             </span>
             <h2 className="text-[14.5px] font-extrabold text-[var(--label)]">
-              {isFa ? 'فوری، اختصاصی و بروزرسانی‌ها' : 'Urgent & System Updates'}
+              {t("Urgent & System Updates")}
             </h2>
           </div>
 
@@ -370,7 +370,7 @@ export default function NotificationsView() {
                 <div className="flex items-start justify-between gap-2 mb-2">
                   <div className="flex items-center gap-2">
                     <span className="text-[10.5px] px-2 py-0.5 rounded-full bg-red-500 text-white font-bold tracking-tight">
-                      {isFa ? 'فوری' : 'Urgent'}
+                      {t("Urgent")}
                     </span>
                     <h3 className="font-bold text-[14.5px] text-[var(--label)] leading-snug">
                       {item.title}
@@ -433,7 +433,7 @@ export default function NotificationsView() {
                               color: '#fff',
                             }}
                           >
-                            {categoryLabels[event.category] || (isFa ? 'هشدار فوری' : 'Urgent Alert')}
+                            {categoryLabels[event.category] || (t("Urgent Alert"))}
                           </span>
                           <h3 className="font-bold text-[14px] text-[var(--label)] leading-snug truncate">
                             {title}
@@ -476,7 +476,7 @@ export default function NotificationsView() {
                 <div className="flex items-start justify-between gap-2 mb-2">
                   <div className="flex items-center gap-2 flex-wrap">
                     <span className="text-[10.5px] px-2.5 py-0.5 rounded-full bg-[var(--acc)] text-white font-bold">
-                      {changelog.badgeText || (isFa ? 'بروزرسانی نسخه' : 'Update')}
+                      {changelog.badgeText || (t("Update"))}
                     </span>
                     <span className="text-[11px] font-semibold text-[var(--label-3)] dir-ltr">
                       {changelog.version}
@@ -524,7 +524,7 @@ export default function NotificationsView() {
                     onClick={() => setChangelogExpanded(x => !x)}
                     className="text-[12px] font-bold text-[var(--acc)] hover:underline flex items-center gap-1 cursor-pointer"
                   >
-                    <span>{changelogExpanded ? (isFa ? 'بستن جزئیات' : 'Close details') : (isFa ? 'مشاهده ویژگی‌های جدید' : 'View new features')}</span>
+                    <span>{changelogExpanded ? (t("Close details")) : (t("View new features"))}</span>
                     <Icon name={changelogExpanded ? 'chevronUp' : 'chevronDown'} size={12} />
                   </button>
                   {changelog.releaseDate && (
@@ -546,7 +546,7 @@ export default function NotificationsView() {
             <Icon name="bell" size={14} />
           </span>
           <h2 className="text-[14.5px] font-extrabold text-[var(--label)]">
-            {isFa ? 'لیست اعلانات و یادآورهای عمومی' : 'General Notifications & Reminders'}
+            {t("General Notifications & Reminders")}
           </h2>
         </div>
 
@@ -587,7 +587,7 @@ export default function NotificationsView() {
                               color: tone.accent,
                             }}
                           >
-                            {categoryLabels[event.category] || (isFa ? 'رویداد هوشمند' : 'Smart Event')}
+                            {categoryLabels[event.category] || (t("Smart Event"))}
                           </span>
                           <h3 className="font-bold text-[14px] text-[var(--label)] leading-snug truncate">
                             {title}
@@ -633,7 +633,7 @@ export default function NotificationsView() {
                 <div className="flex items-start justify-between gap-2 mb-1.5">
                   <div className="flex items-center gap-2">
                     <span className="text-[10.5px] px-2 py-0.5 rounded-full bg-[var(--surface-2)] text-[var(--label-2)] font-semibold">
-                      {isFa ? 'اطلاعیه' : 'Notice'}
+                      {t("Notice")}
                     </span>
                     <h3 className="font-bold text-[14px] text-[var(--label)] leading-snug">
                       {item.title}
@@ -664,7 +664,7 @@ export default function NotificationsView() {
         ) : (
           <div className="card text-center py-6 px-4 bg-[var(--surface)] border border-dashed border-[var(--sep)]">
             <p className="text-[13px] text-[var(--label-3)]">
-              {isFa ? 'هیچ اعلان عمومی جدیدی وجود ندارد.' : 'No general notifications at this time.'}
+              {t("No general notifications at this time.")}
             </p>
           </div>
         )}
@@ -677,7 +677,7 @@ export default function NotificationsView() {
             <Icon name="bell" size={28} />
           </div>
           <h3 className="font-bold text-[16px] text-[var(--label)] mb-1">
-            {isFa ? 'صندوق اعلانات خالی است' : 'No notifications'}
+            {t("No notifications")}
           </h3>
           <p className="text-[13px] text-[var(--label-2)] max-w-xs leading-normal">
             {isFa
@@ -695,7 +695,7 @@ export default function NotificationsView() {
           className="text-[13px] font-medium text-[var(--label-2)] hover:text-[var(--label)] flex items-center gap-2 py-2 px-4 rounded-xl bg-[var(--surface-2)] hover:bg-[var(--surface-3)] transition-colors cursor-pointer shadow-xs active:scale-95"
         >
           <Icon name="sliders" size={15} />
-          <span>{isFa ? 'تنظیمات و فیلتر اعلان‌ها' : 'Notification settings & filters'}</span>
+          <span>{t("Notification settings & filters")}</span>
         </button>
       </div>
     </div>

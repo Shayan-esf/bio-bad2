@@ -1,4 +1,4 @@
-import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
+import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import Icon from '@shared/ui/Icon.jsx'
 import { TEMPERATURE_STATUSES } from '../../lib/temperature/temperature-helper.js'
 
@@ -17,7 +17,7 @@ export default function TemperatureInfoModal({ isOpen, onClose }) {
               <Icon name="info" size={16} />
             </div>
             <h3 className="text-sm font-bold text-slate-900 dark:text-white m-0">
-              {isFa ? 'راهنمای بالینی و محدودیت‌های حسگر' : 'Clinical Guide & Sensor Limits'}
+              {t("Clinical Guide & Sensor Limits")}
             </h3>
           </div>
           <button
@@ -35,7 +35,7 @@ export default function TemperatureInfoModal({ isOpen, onClose }) {
           <div className="p-3 rounded-2xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200/60 dark:border-amber-500/20 text-amber-800 dark:text-amber-300">
             <div className="font-bold flex items-center gap-1.5 mb-1">
               <Icon name="alertTriangle" size={14} />
-              <span>{isFa ? 'نکته مهم: تفاوت دمای مچ دست با دمای دهانی' : 'Wrist Skin vs Oral Core Temp'}</span>
+              <span>{t("Wrist Skin vs Oral Core Temp")}</span>
             </div>
             <p className="text-[11px] leading-relaxed">
               {isFa
@@ -47,7 +47,7 @@ export default function TemperatureInfoModal({ isOpen, onClose }) {
           {/* Health Connect Limitations */}
           <div>
             <h4 className="text-xs font-bold text-slate-900 dark:text-white mb-1.5">
-              {isFa ? 'محدودیت‌های گوگل Health Connect و ساعت‌ها' : 'Health Connect & Wearable Limitations'}
+              {t("Health Connect & Wearable Limitations")}
             </h4>
             <p className="text-slate-500 dark:text-slate-400 text-[11px] leading-relaxed">
               {isFa
@@ -59,7 +59,7 @@ export default function TemperatureInfoModal({ isOpen, onClose }) {
           {/* Zones */}
           <div>
             <h4 className="text-xs font-bold text-slate-900 dark:text-white mb-2">
-              {isFa ? 'دسته‌بندی انحراف دما (Delta Ranges)' : 'Temperature Deviation Ranges'}
+              {t("Temperature Deviation Ranges")}
             </h4>
             <div className="space-y-2">
               {Object.values(TEMPERATURE_STATUSES).map(s => (

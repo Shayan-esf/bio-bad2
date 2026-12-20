@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import React, { useRef, useState } from 'react'
 import Icon from '@shared/ui/Icon.jsx'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
@@ -134,10 +135,10 @@ export default function EditSocialProfileSheet({
         <div className="px-5 pt-4 pb-3 flex items-center justify-between bg-[var(--surface-card)] border-b border-black/[0.05] dark:border-white/[0.08]">
           <div>
             <h2 className="text-[18px] font-black text-[var(--label)]">
-              {isFa ? 'پروفایل شما' : 'Your profile'}
+              {t("Your profile")}
             </h2>
             <p className="text-[11.5px] font-medium text-[var(--label-3)] mt-0.5">
-              {isFa ? 'اطلاعات ظاهری و شاخص‌های پایه در سراسر برنامه همگام می‌شوند' : 'Synced across your profile and training goals'}
+              {t("Synced across your profile and training goals")}
             </p>
           </div>
           <button
@@ -192,7 +193,7 @@ export default function EditSocialProfileSheet({
                       onClick={() => setPhotoUrl('')}
                       className="hover:text-red-500 cursor-pointer"
                     >
-                      {isFa ? 'حذف عکس' : 'Remove photo'}
+                      {t("Remove photo")}
                     </button>
                   )}
                   {photoUrl && bannerUrl && <span className="opacity-40">·</span>}
@@ -202,7 +203,7 @@ export default function EditSocialProfileSheet({
                       onClick={() => setBannerUrl('')}
                       className="hover:text-red-500 cursor-pointer"
                     >
-                      {isFa ? 'حذف کاور' : 'Remove cover'}
+                      {t("Remove cover")}
                     </button>
                   )}
                 </div>
@@ -214,21 +215,21 @@ export default function EditSocialProfileSheet({
           <div className="rounded-[22px] bg-[var(--surface-card)] border border-black/[0.05] dark:border-white/[0.08] overflow-hidden">
             <div className="px-3.5 py-2.5 flex items-center justify-between gap-3">
               <label className="text-[12.5px] font-bold text-[var(--label-2)] shrink-0">
-                {isFa ? 'نام نمایشی' : 'Name'}
+                {t("Name")}
               </label>
               <input
                 type="text"
                 value={name}
                 onChange={e => setName(e.target.value)}
                 maxLength={40}
-                placeholder={isFa ? 'ورزشکار بیوپاد' : 'BioPad Athlete'}
+                placeholder={t("BioPad Athlete")}
                 className="flex-1 bg-transparent text-end text-[14px] font-extrabold text-[var(--label)] focus:outline-none"
               />
             </div>
 
             <div className="px-3.5 py-2.5 flex items-center justify-between gap-3 border-t border-black/[0.04] dark:border-white/[0.06]">
               <label className="text-[12.5px] font-bold text-[var(--label-2)] shrink-0">
-                {isFa ? 'نام کاربری' : 'Handle'}
+                {t("Handle")}
               </label>
               <div className="flex items-center gap-0.5 flex-1 justify-end" dir="ltr">
                 <span className="text-[13.5px] font-bold text-[var(--label-3)]">@</span>
@@ -246,14 +247,14 @@ export default function EditSocialProfileSheet({
             {/* Bio */}
             <div className="px-3.5 py-2.5 flex flex-col gap-1.5 border-t border-black/[0.04] dark:border-white/[0.06]">
               <label className="text-[12.5px] font-bold text-[var(--label-2)]">
-                {isFa ? 'بیوگرافی کوتاه' : 'Bio'}
+                {t("Bio")}
               </label>
               <textarea
                 value={bio}
                 onChange={e => setBio(e.target.value)}
                 rows={2}
                 maxLength={140}
-                placeholder={isFa ? 'درباره هدف ورزشی یا شعار تمرینی خودت بنویس...' : 'Write a short training bio or motto...'}
+                placeholder={t("Write a short training bio or motto...")}
                 className="w-full resize-none bg-transparent text-[13px] font-medium text-[var(--label)] placeholder:text-[var(--label-3)] focus:outline-none leading-relaxed"
               />
             </div>
@@ -261,7 +262,7 @@ export default function EditSocialProfileSheet({
             {/* Verification Badge Selector */}
             <div className="px-3.5 py-2.5 flex items-center justify-between gap-3 border-t border-black/[0.04] dark:border-white/[0.06]">
               <span className="text-[12.5px] font-bold text-[var(--label-2)]">
-                {isFa ? 'نشان تأیید پروفایل' : 'Verified badge'}
+                {t("Verified badge")}
               </span>
               <div className="flex items-center gap-2">
                 {PROFILE_BADGE_STYLES.map(b => {
@@ -290,7 +291,7 @@ export default function EditSocialProfileSheet({
                       : 'bg-[var(--surface-3)] text-[var(--label-2)] border-transparent'
                   }`}
                 >
-                  {isFa ? 'بدون' : 'None'}
+                  {t("None")}
                 </button>
               </div>
             </div>
@@ -300,7 +301,7 @@ export default function EditSocialProfileSheet({
           <div className="rounded-[22px] bg-[var(--surface-card)] border border-black/[0.05] dark:border-white/[0.08] overflow-hidden">
             <div className="px-3.5 py-2.5 flex items-center justify-between">
               <span className="text-[13px] font-bold text-[var(--label)]">
-                {isFa ? 'جنسیت' : 'Sex'}
+                {t("Sex")}
               </span>
               <div className="inline-flex rounded-full bg-[var(--surface-3)] p-0.5">
                 {[
@@ -324,25 +325,25 @@ export default function EditSocialProfileSheet({
             </div>
 
             <StepRow
-              label={isFa ? 'سن' : 'Age'}
-              valueText={`${fmt(age)} ${isFa ? 'سال' : 'y'}`}
+              label={t("Age")}
+              valueText={`${fmt(age)} ${t("y")}`}
               onDec={() => setAge(v => Math.max(12, v - 1))}
               onInc={() => setAge(v => Math.min(95, v + 1))}
             />
             <StepRow
-              label={isFa ? 'قد' : 'Height'}
-              valueText={`${fmt(heightCm)} ${isFa ? 'سم' : 'cm'}`}
+              label={t("Height")}
+              valueText={`${fmt(heightCm)} ${t("cm")}`}
               onDec={() => setHeightCm(v => Math.max(120, v - 1))}
               onInc={() => setHeightCm(v => Math.min(230, v + 1))}
             />
             <StepRow
-              label={isFa ? 'وزن' : 'Weight'}
-              valueText={`${fmt(weightKg)} ${isFa ? 'کیلو' : 'kg'}`}
+              label={t("Weight")}
+              valueText={`${fmt(weightKg)} ${t("kg")}`}
               onDec={() => setWeightKg(v => Math.max(30, Math.round((v - 0.5) * 10) / 10))}
               onInc={() => setWeightKg(v => Math.min(220, Math.round((v + 0.5) * 10) / 10))}
             />
             <StepRow
-              label={isFa ? 'هدف هفتگی تمرین' : 'Weekly goal'}
+              label={t("Weekly goal")}
               valueText={`${fmt(weeklyGoal)}×`}
               onDec={() => setWeeklyGoal(v => Math.max(1, v - 1))}
               onInc={() => setWeeklyGoal(v => Math.min(7, v + 1))}
@@ -358,7 +359,7 @@ export default function EditSocialProfileSheet({
               }}
               className="w-full py-2.5 px-4 rounded-2xl bg-[var(--surface-card)] border border-black/[0.06] dark:border-white/[0.08] flex items-center justify-between text-[12.5px] font-bold text-[var(--label-2)] hover:text-[var(--label)] cursor-pointer transition-colors"
             >
-              <span>{isFa ? 'ویرایش کامل پرونده بیومتریک و اطلاعات حساب' : 'Edit full biometric dossier & account info'}</span>
+              <span>{t("Edit full biometric dossier & account info")}</span>
               <Icon name={isFa ? 'chevronLeft' : 'chevronRight'} style={{ fontSize: 14 }} />
             </button>
           )}
@@ -372,7 +373,7 @@ export default function EditSocialProfileSheet({
             onClick={submit}
             className="w-full h-[48px] rounded-2xl bg-[#0A090A] dark:bg-white text-white dark:text-[#0A090A] text-[14px] font-black active:scale-[0.985] transition-all cursor-pointer disabled:opacity-50"
           >
-            {busy ? (isFa ? 'در حال پردازش...' : 'Processing...') : (isFa ? 'ذخیره تغییرات' : 'Save changes')}
+            {busy ? (t("Processing...")) : (t("Save changes"))}
           </button>
         </div>
       </div>

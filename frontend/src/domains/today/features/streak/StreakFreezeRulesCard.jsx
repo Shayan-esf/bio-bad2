@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import React from 'react'
 import Icon from '@shared/ui/Icon.jsx'
 import CardHeader from '@shared/ui/CardHeader.jsx'
@@ -37,7 +38,7 @@ export default function StreakFreezeRulesCard({
       <CardHeader
         title={
           <span id="streak-freeze-rules-title">
-            {isFa ? 'فریز پیوستگی و قوانین زنجیره' : 'Streak Freeze & Rules'}
+            {t("Streak Freeze & Rules")}
           </span>
         }
         subtitle={
@@ -78,7 +79,7 @@ export default function StreakFreezeRulesCard({
           </span>
           <div className="min-w-0 text-xs leading-relaxed text-cyan-950 dark:text-cyan-100">
             <span className="font-bold block">
-              {isFa ? 'سپر فریز هم‌اکنون فعال است' : 'Freeze Shield Active'}
+              {t("Freeze Shield Active")}
             </span>
             <span className="text-[11px] opacity-85">
               {isFa

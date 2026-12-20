@@ -303,8 +303,8 @@ export async function syncHealthVitalsToBackend(opts = {}) {
         {
           date: todayISO,
           zoneOffsetSeconds,
-          steps: opts.steps != null ? Math.round(Number(opts.steps)) : 0,
-          activeCalories: opts.activeCalories != null ? Math.round(Number(opts.activeCalories)) : 0,
+          steps: opts.steps != null ? Math.round(Number(opts.steps)) : undefined,
+          activeCalories: opts.activeCalories != null ? Math.round(Number(opts.activeCalories)) : undefined,
           weightKg: opts.weightKg != null ? Number(opts.weightKg) : undefined,
           bodyFatPercent: opts.bodyFatPercent != null ? Number(opts.bodyFatPercent) : undefined
         }
@@ -354,7 +354,7 @@ export async function syncHealthVitalsToBackend(opts = {}) {
     const days = new Map([[deviceDateISO, dailySummaries[0]]])
     for (const [samples, fields] of [
       [vitals.restingHeartRate, { restingHeartRate: 'bpm' }],
-      [vitals.hrv, { hrvRmssd: 'rmssd' }],
+      [vitals.hrv, { hrvRmssd: 'rmssd', hrvSdnn: 'sdnn' }],
       [vitals.weight, { weightKg: 'kg' }],
       [vitals.bodyFat, { bodyFatPercent: 'percentage' }],
       [vitals.oxygenSaturation, { oxygenSaturation: 'percentage' }],
@@ -561,24 +561,15 @@ export async function syncBiometricsToStore(update) {
         }
       }
 
-      // 2. Process latest vitals (Resting HR & HRV) for today
-      const zoneOffsetSeconds = -new Date().getTimezoneOffset() * 60
-      const localMs = now + zoneOffsetSeconds * 1000
-      const todayIso = new Date(localMs).toISOString().slice(0, 10)
-
-      const latestRhr = rhrList.length > 0 ? (rhrList.at(-1)?.bpm || rhrList.at(-1)?.value) : null
-      const latestHrv = hrvList.length > 0 ? (hrvList.at(-1)?.rmssd || hrvList.at(-1)?.value) : null
-
-      if (latestRhr != null || latestHrv != null) {
-        const currentReadiness = nextReadiness[todayIso] || {}
-        nextReadiness[todayIso] = {
-          ...currentReadiness,
-          ...(latestRhr != null ? { restingHeartRate: Math.round(Number(latestRhr)) } : {}),
-          ...(latestHrv != null ? { hrvRmssd: Math.round(Number(latestHrv)) } : {}),
-          source: 'health_connect',
-          _ts: now,
+      // 2. Keep each biometric on its measurement date, never copy an old sample to today.
+      for (const [records, output, input] of [[rhrList, 'restingHeartRate', 'bpm'], [hrvList, 'hrvRmssd', 'rmssd']]) {
+        for (const record of records) {
+          const iso = healthRecordDate(recordTime(record), record.zoneOffsetSeconds)
+          const value = Number(record[input])
+          if (!iso || !Number.isFinite(value) || value <= 0) continue
+          nextReadiness[iso] = { ...nextReadiness[iso], [output]: Math.round(value), source: 'health_connect', _ts: now }
+          updatedCount++
         }
-        updatedCount++
       }
 
       return {

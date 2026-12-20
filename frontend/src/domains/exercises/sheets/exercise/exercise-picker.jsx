@@ -91,20 +91,20 @@ export function SmartSwapPanel({ likeEx, all, onPick, hasSearch }) {
   }, [all, likeEx, swapReason, smartEq])
 
   const EQ_ITEMS = [
-    { id: 'all', label: isFa ? 'همه' : 'All' },
-    { id: 'dumbbell', label: isFa ? 'دمبل' : 'Dumbbell' },
-    { id: 'cable', label: isFa ? 'کابل' : 'Cable' },
-    { id: 'bodyweight', label: isFa ? 'وزن بدن' : 'Bodyweight' },
-    { id: 'machine', label: isFa ? 'دستگاه' : 'Machine' },
-    { id: 'barbell', label: isFa ? 'هالتر' : 'Barbell' },
+    { id: 'all', label: t("All") },
+    { id: 'dumbbell', label: t("Dumbbell") },
+    { id: 'cable', label: t("Cable") },
+    { id: 'bodyweight', label: t("Bodyweight") },
+    { id: 'machine', label: t("Machine") },
+    { id: 'barbell', label: t("Barbell") },
   ]
 
   return (
-    <div className="smart-swap-panel" role="region" aria-label={isFa ? 'تعویض هوشمند حرکت' : 'Smart Exercise Swap'}>
+    <div className="smart-swap-panel" role="region" aria-label={t("Smart Exercise Swap")}>
       <div className="smart-swap-hero-box">
         <div className="smart-swap-current-card">
           <div className="smart-swap-current-info">
-            <span className="smart-swap-eyebrow">{isFa ? 'حرکت فعلی' : 'Current exercise'}</span>
+            <span className="smart-swap-eyebrow">{t("Current exercise")}</span>
             <span className={'tt smart-swap-current-name ' + exerciseNameClass(likeEx)}>
               {exerciseNameFor(likeEx)}
             </span>
@@ -117,8 +117,8 @@ export function SmartSwapPanel({ likeEx, all, onPick, hasSearch }) {
           </div>
         </div>
 
-        <div className="smart-swap-filter-label">{isFa ? 'دلیل تعویض (اختیاری)' : 'Reason for swapping (optional)'}</div>
-        <div className="smart-swap-triggers-row" role="group" aria-label={isFa ? 'دلیل تعویض' : 'Reason for swapping'}>
+        <div className="smart-swap-filter-label">{t("Reason for swapping (optional)")}</div>
+        <div className="smart-swap-triggers-row" role="group" aria-label={t("Reason for swapping")}>
           <button
             type="button"
             className={`smart-trigger-btn busy ${swapReason === 'busy' ? 'active' : ''}`}
@@ -126,7 +126,7 @@ export function SmartSwapPanel({ likeEx, all, onPick, hasSearch }) {
             onClick={() => setSwapReason(r => r === 'busy' ? 'all' : 'busy')}
           >
             <Icon name="bolt" />
-            <span className="smart-trigger-title">{isFa ? 'دستگاه اشغال است' : 'Machine Busy'}</span>
+            <span className="smart-trigger-title">{t("Machine Busy")}</span>
           </button>
 
           <button
@@ -136,13 +136,13 @@ export function SmartSwapPanel({ likeEx, all, onPick, hasSearch }) {
             onClick={() => setSwapReason(r => r === 'joint' ? 'all' : 'joint')}
           >
             <Icon name="heart" />
-            <span className="smart-trigger-title">{isFa ? 'درد مفاصل' : 'Joint Pain'}</span>
+            <span className="smart-trigger-title">{t("Joint Pain")}</span>
           </button>
         </div>
 
         <div className="smart-swap-eq-section">
           <span className="smart-swap-eq-label">
-            <span>{isFa ? 'تجهیزات جایگزین' : 'Alternative equipment'}</span>
+            <span>{t("Alternative equipment")}</span>
           </span>
           <div className="smart-swap-eq-strip">
             {EQ_ITEMS.map(item => (
@@ -190,16 +190,16 @@ export function SmartSwapPanel({ likeEx, all, onPick, hasSearch }) {
                     type="button"
                     className="smart-swap-instant-btn"
                     onClick={() => onPick(alt, true)}
-                    title={isFa ? 'جایگزینی آنی در تمرین' : 'Instant swap'}
+                    title={t("Instant swap")}
                   >
                     <Icon name="swap" />
-                    <span>{isFa ? 'تعویض' : 'Swap'}</span>
+                    <span>{t("Swap")}</span>
                   </button>
                   <button
                     type="button"
                     className="smart-swap-config-btn"
                     onClick={() => onPick(alt, false)}
-                    title={isFa ? 'تنظیم ست‌ها و وزنه‌ها' : 'Configure sets'}
+                    title={t("Configure sets")}
                   >
                     <Icon name="slider" />
                   </button>
@@ -213,7 +213,7 @@ export function SmartSwapPanel({ likeEx, all, onPick, hasSearch }) {
       <div className="smart-swap-catalogue-divider">
         <span className="divider-line" />
         <span className="divider-text">
-          {isFa ? 'یا جستجو و انتخاب دستی از بانک حرکات' : 'Or search full catalogue'}
+          {t("Or search full catalogue")}
         </span>
         <span className="divider-line" />
       </div>

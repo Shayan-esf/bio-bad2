@@ -1,6 +1,6 @@
 import { useNavigate } from 'react-router-dom'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
-import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
+import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import Icon from '@shared/ui/Icon.jsx'
 import { HeartCardHeader } from '../heart-details/index.js'
 
@@ -14,10 +14,10 @@ export default function TemperatureAssistantCard({
   const isFa = baseLang(getLang()) === 'fa'
 
   const messageTitle = !hasData
-    ? (isFa ? 'نیاز به ثبت داده دمای پوست' : 'Temperature Telemetry Required')
+    ? (t("Temperature Telemetry Required"))
     : deltaCelsius > 0.4
-    ? (isFa ? 'دمای پوستت کمی بالاتر از معمول است' : 'Skin temperature slightly elevated')
-    : (isFa ? 'دمای پوستت در بازه بهینه پایش شد' : 'Skin temperature optimal')
+    ? (t("Skin temperature slightly elevated"))
+    : (t("Skin temperature optimal"))
 
   const messageBody = !hasData
     ? (isFa
@@ -52,7 +52,7 @@ export default function TemperatureAssistantCard({
         <HeartCardHeader
           icon="sparkles"
           tone="amber"
-          title={isFa ? 'تحلیل هوشمند دمای پوست' : 'Skin Temperature Analysis'}
+          title={t("Skin Temperature Analysis")}
           className="mb-3"
           action={
             <div className="px-2.5 py-1 rounded-full text-[11px] font-black bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border border-amber-200/60 dark:border-amber-500/20 whitespace-nowrap" dir="ltr">
@@ -78,7 +78,7 @@ export default function TemperatureAssistantCard({
         onClick={handleOpenAssistant}
         className="w-full py-2.5 px-3 rounded-2xl bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-slate-100 text-white dark:text-slate-900 text-xs font-bold flex items-center justify-center gap-2 transition-all cursor-pointer shadow-xs active:scale-[0.99]"
       >
-        <span>{isFa ? 'گفت‌وگو با مربی هوشمند درباره ریکاوری' : 'Ask AI Coach about Thermal Recovery'}</span>
+        <span>{t("Ask AI Coach about Thermal Recovery")}</span>
         <Icon name="arrowLeft" size={13} className="rtl:rotate-0 ltr:rotate-180" />
       </button>
     </div>

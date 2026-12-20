@@ -1,5 +1,5 @@
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
-import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
+import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import Icon from '@shared/ui/Icon.jsx'
 import CardHeader from '@shared/ui/CardHeader.jsx'
 
@@ -31,7 +31,7 @@ export default function CyclePeriodFlowCard({
     <div className="rounded-[24px] bg-gradient-to-bl from-white to-[#FFF4F6] dark:from-slate-900 dark:to-rose-950/20 border border-rose-200/60 dark:border-white/10 shadow-[0_2px_12px_rgba(0,0,0,0.03)] p-4 text-start mb-4">
       {/* 1. Header */}
       <CardHeader
-        title={isFa ? 'روزهای پریود' : 'Period Days'}
+        title={t("Period Days")}
         icon="drop"
         tone="rose"
         showOpen={false}
@@ -39,7 +39,7 @@ export default function CyclePeriodFlowCard({
         actions={
           <div className="px-2.5 py-1 rounded-full bg-[#FF4D6D]/12 text-[#FF4D6D] text-[9.5px] font-extrabold">
             {left === 0
-              ? (isFa ? 'روز آخر' : 'Last day')
+              ? (t("Last day"))
               : (isFa ? `${toPersianDigits(left)} روز دیگر` : `${left} days left`)}
           </div>
         }
@@ -81,7 +81,7 @@ export default function CyclePeriodFlowCard({
 
       {/* 3. Question */}
       <span className="text-[11px] font-bold text-[#0A090A] dark:text-white block mb-2">
-        {isFa ? 'امروز چقدر بود؟' : 'How heavy was today?'}
+        {t("How heavy was today?")}
       </span>
 
       {/* 4. Flow Level Tiles */}

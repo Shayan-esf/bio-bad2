@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import Icon from '@shared/ui/Icon.jsx'
 
 const AMBER = '#F59E0B'
@@ -32,7 +33,7 @@ export default function SolarDirectoryBanner({ isFa = true, status = 'none', coa
         ? 'مربیان و مراکزی که پروفایل سولارشان توسط بیوپاد تایید شده است؛ پکیج، دستگاه و زمان‌بندی مشخص.'
         : 'Coaches and centres whose solar profile BioPad has approved — packages, devices and hours.'
 
-  const cta = isFa ? 'مشاهده خدمات سولار' : 'Browse solar services'
+  const cta = t("Browse solar services")
 
   return (
     <section
@@ -56,7 +57,7 @@ export default function SolarDirectoryBanner({ isFa = true, status = 'none', coa
           style={{ background: 'rgba(245,158,11,0.18)', color: '#B45309' }}
         >
           <Icon name="shieldCheck" size={11} />
-          {isFa ? 'سولار تاییدشده بیوپاد' : 'BioPad-approved solar'}
+          {t("BioPad-approved solar")}
         </span>
         <h2 className="m-0 mt-2 max-w-[260px] text-[14.5px] font-black leading-snug text-[var(--label)]">
           {title}

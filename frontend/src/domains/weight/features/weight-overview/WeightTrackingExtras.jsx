@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import { useState } from 'react'
 import { Capacitor } from '@capacitor/core'
 import { syncReminder } from '@app/lib/mobile.js'
@@ -19,12 +20,12 @@ export function WeightWeeklyInsight({ comparison, displayUnit, isFa }) {
   const enough = recentCount >= 2 && previousCount >= 2
   return (
     <div className="mt-3 rounded-xl bg-[var(--weight-tint)] p-3 text-xs">
-      <strong>{isFa ? 'مقایسهٔ هفتگی' : 'Weekly comparison'}</strong>
+      <strong>{t("Weekly comparison")}</strong>
       <p className="mb-1 mt-1">
         {!enough
-          ? (isFa ? 'برای مقایسه، در هر بازه حداقل دو وزن ثبت کنید.' : 'Log at least two weights in each week to compare.')
+          ? (t("Log at least two weights in each week to compare."))
           : delta === 0
-            ? (isFa ? 'میانگین ۷ روز اخیر ثابت بوده است.' : 'The 7-day average stayed steady.')
+            ? (t("The 7-day average stayed steady."))
             : (isFa
               ? `میانگین ۷ روز اخیر، ${num(Math.abs(delta))} ${displayUnit} ${delta < 0 ? 'کمتر' : 'بیشتر'} از ۷ روز قبل است.`
               : `The latest 7-day average is ${num(Math.abs(delta))} ${displayUnit} ${delta < 0 ? 'lower' : 'higher'} than the previous week.`)}
@@ -48,9 +49,9 @@ export function WeightGoalSummary({ first, current, target, unit, displayUnit, m
     <div className="mt-3 grid gap-3 text-xs">
       <dl className="grid grid-cols-3 gap-2 rounded-xl bg-[var(--weight-tint)] p-3">
         {[
-          [isFa ? 'شروع' : 'Start', first],
-          [isFa ? 'میانگین ۷ روز' : '7-day average', current],
-          [isFa ? 'فاصله تا هدف' : 'To target', gap],
+          [t("Start"), first],
+          [t("7-day average"), current],
+          [t("To target"), gap],
         ].map(([label, value]) => (
           <div key={label}>
             <dt className="text-[var(--label-2)]">{label}</dt>
@@ -75,8 +76,8 @@ export function WeightGoalSummary({ first, current, target, unit, displayUnit, m
 function ComparePhoto({ photo, isFa }) {
   const media = useMediaUrl(photo.m)
   return media.url
-    ? <img src={media.url} alt={isFa ? 'عکس پیشرفت' : 'Progress photo'} className="aspect-square w-full rounded-xl object-cover" loading="lazy" />
-    : <p className="text-xs text-[var(--label-2)]">{media.status === 'loading' ? (isFa ? 'در حال دریافت عکس…' : 'Loading photo…') : isFa ? 'تصویر در دسترس نیست' : 'Photo unavailable'}</p>
+    ? <img src={media.url} alt={t("Progress photo")} className="aspect-square w-full rounded-xl object-cover" loading="lazy" />
+    : <p className="text-xs text-[var(--label-2)]">{media.status === 'loading' ? (t("Loading photo…")) : t("Photo unavailable")}</p>
 }
 
 export function WeightProgressComparison({ state, list, displayUnit, isFa, onOpenMeasurements }) {
@@ -88,7 +89,7 @@ export function WeightProgressComparison({ state, list, displayUnit, isFa, onOpe
   const before = dates.includes(start) ? start : dates[0]
   const after = dates.includes(end) ? end : dates.at(-1)
   const waistFactor = state.unit === 'lb' ? 1 / 2.54 : 1
-  const waistUnit = state.unit === 'lb' ? (isFa ? 'اینچ' : 'in') : (isFa ? 'سانتی‌متر' : 'cm')
+  const waistUnit = state.unit === 'lb' ? (t("in")) : (t("cm"))
   const num = value => isFa ? toPersianDigits(fmtNum(value)) : fmtNum(value)
   const datesValid = before && after && before < after
   const metric = (entries, key, date, factor = 1) => {
@@ -96,25 +97,25 @@ export function WeightProgressComparison({ state, list, displayUnit, isFa, onOpe
     return value > 0 ? value * factor : null
   }
   const metrics = [
-    [isFa ? 'وزن' : 'Weight', list, 'w', displayUnit, 1],
-    [isFa ? 'دور کمر' : 'Waist', measurements, 'waist', waistUnit, waistFactor],
+    [t("Weight"), list, 'w', displayUnit, 1],
+    [t("Waist"), measurements, 'waist', waistUnit, waistFactor],
   ]
   return (
     <section className="card card-energy">
       <div className="weight-detail-heading">
         <CardIcon name="chartLine" tone="peach" size="md" />
-        <div><h2>{isFa ? 'مقایسهٔ پیشرفت' : 'Compare progress'}</h2>
-          <p>{isFa ? 'وزن، دور کمر و عکس در دو تاریخ' : 'Weight, waist, and photos on two dates'}</p></div>
+        <div><h2>{t("Compare progress")}</h2>
+          <p>{t("Weight, waist, and photos on two dates")}</p></div>
       </div>
       <button type="button" className="weight-detail-secondary mt-3 text-xs" onClick={onOpenMeasurements}>
-        {isFa ? 'اندازه‌گیری بدن' : 'Body measurements'}
+        {t("Body measurements")}
       </button>
       {dates.length < 2 ? (
-        <p className="mt-3 text-sm">{isFa ? 'برای مقایسه، در دو تاریخ وزن، اندازه یا عکس ثبت کنید.' : 'Log weight, a measurement, or a photo on two dates to compare.'}</p>
+        <p className="mt-3 text-sm">{t("Log weight, a measurement, or a photo on two dates to compare.")}</p>
       ) : (
         <>
           <div className="mt-3 grid grid-cols-2 gap-2">
-            {[[before, setStart, isFa ? 'شروع' : 'Start'], [after, setEnd, isFa ? 'پایان' : 'End']].map(([value, setter, label]) => (
+            {[[before, setStart, t("Start")], [after, setEnd, t("End")]].map(([value, setter, label]) => (
               <label key={label} className="grid min-w-0 gap-1 text-xs">{label}
                 <select value={value} onChange={event => setter(event.target.value)}>
                   {dates.map(date => <option key={date} value={date}>{fmtDate(date, true)}</option>)}
@@ -125,10 +126,10 @@ export function WeightProgressComparison({ state, list, displayUnit, isFa, onOpe
           {datesValid ? (
             <>
               <div className="mt-3 grid grid-cols-4 gap-1 px-2 text-xs font-bold">
-                <span>{isFa ? 'شاخص' : 'Metric'}</span>
-                <span>{isFa ? 'شروع' : 'Start'}</span>
-                <span>{isFa ? 'پایان' : 'End'}</span>
-                <span>{isFa ? 'تغییر' : 'Change'}</span>
+                <span>{t("Metric")}</span>
+                <span>{t("Start")}</span>
+                <span>{t("End")}</span>
+                <span>{t("Change")}</span>
               </div>
               <dl className="my-2 grid gap-2 text-xs">
                 {metrics.map(([label, entries, key, unitLabel, factor]) => {
@@ -147,12 +148,12 @@ export function WeightProgressComparison({ state, list, displayUnit, isFa, onOpe
                 {[before, after].map(date => {
                   const photo = photos.find(entry => entry.d === date)
                   return <div key={date}><p className="mb-1 text-xs">{fmtDate(date)}</p>
-                    {photo ? <ComparePhoto photo={photo} isFa={isFa} /> : <p className="text-xs">{isFa ? 'عکسی ثبت نشده' : 'No photo logged'}</p>}
+                    {photo ? <ComparePhoto photo={photo} isFa={isFa} /> : <p className="text-xs">{t("No photo logged")}</p>}
                   </div>
                 })}
               </div>
             </>
-          ) : <p role="status" className="mt-2 text-xs">{isFa ? 'تاریخ شروع باید قبل از پایان باشد.' : 'Start must be before the end date.'}</p>}
+          ) : <p role="status" className="mt-2 text-xs">{t("Start must be before the end date.")}</p>}
         </>
       )}
     </section>
@@ -173,8 +174,8 @@ export function WeightReminder({ reminder, update, isFa }) {
     if (saving || (on && (!native || !days.length || !/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(time)))) return
     setSaving(true)
     const previous = useStore.getState().S.customReminders?.find(item => item.id === REMINDER_ID)
-    const item = { id: REMINDER_ID, on, days, time, title: isFa ? 'یادآور وزن‌کشی' : 'Weigh-in reminder',
-      note: isFa ? 'وزن خود را در بیوپاد ثبت کنید.' : 'Log your weight in BioPad.' }
+    const item = { id: REMINDER_ID, on, days, time, title: t("Weigh-in reminder"),
+      note: t("Log your weight in BioPad.") }
     const replace = (state, entry) => {
       state.customReminders = (state.customReminders || []).filter(row => row.id !== REMINDER_ID)
       if (entry) state.customReminders.push(entry)
@@ -187,8 +188,8 @@ export function WeightReminder({ reminder, update, isFa }) {
     const ok = !on || scheduled
     if (on && ok) update(saved => replace(saved, item))
     if (!ok) await syncReminder(useStore.getState().S)
-    setStatus(ok ? (on ? (isFa ? 'یادآور ذخیره شد.' : 'Reminder saved.') : (isFa ? 'یادآور خاموش شد.' : 'Reminder disabled.'))
-      : (isFa ? 'تنظیم یادآور انجام نشد. مجوز اعلان را بررسی کنید.' : 'Could not schedule the reminder. Check notification permissions.'))
+    setStatus(ok ? (on ? (t("Reminder saved.")) : (t("Reminder disabled.")))
+      : (t("Could not schedule the reminder. Check notification permissions.")))
     if (!ok && previous) { setTime(previous.time); setDays(previous.days) }
     setSaving(false)
   }
@@ -196,16 +197,16 @@ export function WeightReminder({ reminder, update, isFa }) {
   return (
     <div className="mt-2 text-xs">
       <button type="button" className="weight-detail-secondary w-full" aria-expanded={open} onClick={() => setOpen(value => !value)}>
-        {isFa ? 'یادآور وزن‌کشی' : 'Weigh-in reminder'}
-        {reminder?.on && (isFa ? ' · فعال' : ' · On')}
+        {t("Weigh-in reminder")}
+        {reminder?.on && (t(" · On"))}
       </button>
       {open && (native ? (
         <div className="mt-2 grid gap-2">
           <label className="flex items-center justify-between gap-2">
-            {isFa ? 'ساعت یادآور' : 'Reminder time'}
+            {t("Reminder time")}
             <input type="time" value={time} onChange={event => setTime(event.target.value)} />
           </label>
-          <div className="flex flex-wrap gap-1" role="group" aria-label={isFa ? 'روزهای یادآور' : 'Reminder days'}>
+          <div className="flex flex-wrap gap-1" role="group" aria-label={t("Reminder days")}>
             {labels.map((label, index) => {
               const day = (index + 6) % 7
               return <button type="button" key={day} aria-pressed={days.includes(day)}
@@ -214,12 +215,12 @@ export function WeightReminder({ reminder, update, isFa }) {
             })}
           </div>
           <div className="flex flex-wrap gap-2">
-            <button type="button" className="weight-detail-secondary" disabled={saving || !days.length || !time} onClick={() => save(true)}>{isFa ? 'ذخیرهٔ یادآور' : 'Save reminder'}</button>
-            {reminder?.on && <button type="button" className="weight-detail-secondary" disabled={saving} onClick={() => save(false)}>{isFa ? 'خاموش کردن' : 'Disable'}</button>}
+            <button type="button" className="weight-detail-secondary" disabled={saving || !days.length || !time} onClick={() => save(true)}>{t("Save reminder")}</button>
+            {reminder?.on && <button type="button" className="weight-detail-secondary" disabled={saving} onClick={() => save(false)}>{t("Disable")}</button>}
           </div>
           {status && <p role="status" className="m-0">{status}</p>}
         </div>
-      ) : <p>{isFa ? 'برای دریافت اعلان وزن‌کشی، یادآور را در اپ موبایل تنظیم کنید.' : 'Set up weigh-in notifications in the mobile app.'}</p>)}
+      ) : <p>{t("Set up weigh-in notifications in the mobile app.")}</p>)}
     </div>
   )
 }

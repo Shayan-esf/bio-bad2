@@ -79,7 +79,7 @@ export default function PlanView() {
     <div className="narrow plan page-sections pb-20">
       {/* Header Row */}
       <PageHeader
-        title={isFa ? 'برنامه تمرینی' : t('Plan')}
+        title={t("Plan")}
         subtitle={isFa
           ? (mode === 'rotation' ? 'روتین‌های شما در یک چرخه پیوسته' : 'زمان‌بندی هفتگی روتین‌ها')
           : (mode === 'rotation' ? 'Your routines in a loop' : 'Your weekly routine')}
@@ -92,8 +92,8 @@ export default function PlanView() {
               type="button"
               className="iconbtn"
               onClick={() => setExportModalOpen(true)}
-              aria-label={isFa ? 'خروجی رسمی و PDF' : 'Export PDF'}
-              title={isFa ? 'خروجی رسمی و دانلود PDF' : 'Export official PDF'}
+              aria-label={t("Export PDF")}
+              title={t("Export official PDF")}
             >
               <Icon name="filePdf" size={20} />
             </button>
@@ -101,7 +101,7 @@ export default function PlanView() {
               type="button"
               className="iconbtn"
               onClick={() => setImportModalOpen(true)}
-              aria-label={isFa ? 'درون‌ریزی و ساخت هوشمند برنامه تمرینی' : 'Smart Plan Import & AI Routine'}
+              aria-label={t("Smart Plan Import & AI Routine")}
               title={isFa ? 'درون‌ریزی و ساخت برنامه با متن (هوش مصنوعی)' : 'درون‌ریزی برنامه / Import & Build Routine'}
             >
               <Icon name="sparkles" size={20} />
@@ -137,8 +137,8 @@ export default function PlanView() {
         value={view}
         onChange={setView}
         options={[
-          { value: 'schedule', label: isFa ? 'زمان‌بندی و چرخه' : t('Schedule') },
-          { value: 'routines', label: isFa ? 'مدیریت روتین‌ها' : t('Routines') }
+          { value: 'schedule', label: t("Schedule") },
+          { value: 'routines', label: t("Routines") }
         ]}
       />
 

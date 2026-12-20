@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import Icon from '@shared/ui/Icon.jsx'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 
@@ -34,7 +35,7 @@ export function CoachAboutStructuredShowcase({ aboutStructured, isFa = true }) {
               </div>
               <div className="min-w-0">
                 <div className="text-[10px] text-[var(--label-3)]">
-                  {isFa ? 'سابقه مربیگری' : 'Experience'}
+                  {t("Experience")}
                 </div>
                 <div className="text-xs font-black text-[var(--label)] font-mono">
                   {isFa ? `${toPersianDigits(experienceYears)} سال` : `${experienceYears} Years`}
@@ -50,7 +51,7 @@ export function CoachAboutStructuredShowcase({ aboutStructured, isFa = true }) {
               </div>
               <div className="min-w-0">
                 <div className="text-[10px] text-[var(--label-3)]">
-                  {isFa ? 'شاگردان تحت هدایت' : 'Athletes Coached'}
+                  {t("Athletes Coached")}
                 </div>
                 <div className="text-xs font-black text-[var(--label)] font-mono">
                   {isFa ? `+${toPersianDigits(traineesCount)} ورزشکار` : `+${traineesCount} Trainees`}
@@ -66,7 +67,7 @@ export function CoachAboutStructuredShowcase({ aboutStructured, isFa = true }) {
               </div>
               <div className="min-w-0">
                 <div className="text-[10px] text-[var(--label-3)]">
-                  {isFa ? 'تحصیلات ورزشی' : 'Education'}
+                  {t("Education")}
                 </div>
                 <div className="text-xs font-black text-[var(--label)] truncate" title={education}>
                   {education}
@@ -85,7 +86,7 @@ export function CoachAboutStructuredShowcase({ aboutStructured, isFa = true }) {
           </div>
           <div className="min-w-0">
             <div className="text-[10.5px] font-bold text-amber-600 dark:text-amber-400 mb-0.5">
-              {isFa ? 'فلسفه و متدولوژی تمرین:' : 'Training Methodology:'}
+              {t("Training Methodology:")}
             </div>
             <p className="text-xs text-[var(--label)] leading-relaxed m-0 font-medium">
               {methodology}
@@ -99,7 +100,7 @@ export function CoachAboutStructuredShowcase({ aboutStructured, isFa = true }) {
         <div className="space-y-1.5">
           <div className="text-[10.5px] font-bold text-[var(--label-2)] flex items-center gap-1.5">
             <Icon name="target" size={12} className="text-amber-500" />
-            <span>{isFa ? 'مناسب برای چه ورزشکارانی:' : 'Target Audience:'}</span>
+            <span>{t("Target Audience:")}</span>
           </div>
           <div className="flex flex-wrap items-center gap-1.5">
             {targetAudience.map(aud => (
@@ -119,7 +120,7 @@ export function CoachAboutStructuredShowcase({ aboutStructured, isFa = true }) {
         <div className="space-y-1.5 pt-1">
           <div className="text-[10.5px] font-bold text-[var(--label-2)] flex items-center gap-1.5">
             <Icon name="shieldCheck" size={13} className="text-emerald-500" />
-            <span>{isFa ? 'اصول و تعهدات کاری مربی در هر دوره:' : 'Core Coaching Commitments:'}</span>
+            <span>{t("Core Coaching Commitments:")}</span>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
             {highlights.map((h, i) => (

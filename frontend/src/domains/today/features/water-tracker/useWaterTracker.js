@@ -2,7 +2,7 @@ import { useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useStore } from '@store/core/useStore.js'
 import { useUI } from '@store/ui/useUI.js'
-import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
+import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import {
   hydrationOf,
@@ -45,7 +45,7 @@ export function useWaterTracker({ S, today }) {
       draft.hydration = next.hydration
       if (next.calories) draft.calories = next.calories
     }, false)
-    toast(isFa ? 'آخرین ثبت آب لغو شد' : 'Last water entry undone')
+    toast(t("Last water entry undone"))
   }
 
   return {

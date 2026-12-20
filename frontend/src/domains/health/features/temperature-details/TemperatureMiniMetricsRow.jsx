@@ -1,5 +1,5 @@
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
-import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
+import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import IllustratedIcon from '@shared/ui/IllustratedIcon.jsx'
 import '@shared/ui/card-header.css'
 
@@ -13,7 +13,7 @@ export default function TemperatureMiniMetricsRow({
   const metrics = [
     {
       id: 'range',
-      title: isFa ? 'پایه' : 'Baseline',
+      title: t("Baseline"),
       value: baselineDiff != null
         ? `${baselineDiff > 0 ? '+' : ''}${toPersianDigits(baselineDiff.toFixed(2))}`
         : '--',
@@ -25,7 +25,7 @@ export default function TemperatureMiniMetricsRow({
     },
     {
       id: 'night',
-      title: isFa ? 'شب' : 'Night',
+      title: t("Night"),
       value: nightAvg != null
         ? `${nightAvg > 0 ? '+' : ''}${toPersianDigits(nightAvg.toFixed(2))}`
         : '--',
@@ -37,7 +37,7 @@ export default function TemperatureMiniMetricsRow({
     },
     {
       id: 'day',
-      title: isFa ? 'روز' : 'Day',
+      title: t("Day"),
       value: dayAvg != null
         ? `${dayAvg > 0 ? '+' : ''}${toPersianDigits(dayAvg.toFixed(2))}`
         : '--',

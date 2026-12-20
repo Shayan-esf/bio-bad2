@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import { publicMediaUrl } from '@shared/api/public-media-url.js'
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
@@ -18,7 +19,7 @@ export function CoachChallengesCarousel({ coach, isFa = true }) {
   const listPath = `/coaches/${coach.id}/challenges`
 
   return (
-    <section className="space-y-3 sm:space-y-3.5" aria-label={isFa ? 'چالش‌های ۳۰ روزه مربی' : 'Coach 30-day challenges'}>
+    <section className="space-y-3 sm:space-y-3.5" aria-label={t("Coach 30-day challenges")}>
       {/* Section Header */}
       <div className="flex items-center justify-between gap-3 px-0.5">
         <div className="flex items-center gap-2.5 min-w-0">
@@ -27,7 +28,7 @@ export function CoachChallengesCarousel({ coach, isFa = true }) {
           </span>
           <div className="min-w-0">
             <h3 className="text-[13px] sm:text-sm font-black text-[var(--label)] m-0">
-              {isFa ? 'چالش‌های ۳۰ روزه این مربی' : '30-Day Challenges by This Coach'}
+              {t("30-Day Challenges by This Coach")}
             </h3>
             <p className="text-[10px] sm:text-[11px] text-[var(--label-3)] font-medium mt-0.5 m-0 truncate">
               {isFa
@@ -41,7 +42,7 @@ export function CoachChallengesCarousel({ coach, isFa = true }) {
           to={listPath}
           className="inline-flex items-center gap-1 text-xs font-bold text-amber-600 dark:text-amber-400 hover:text-amber-700 dark:hover:text-amber-300 hover:underline cursor-pointer bg-transparent border-0 p-0 shrink-0 transition-colors"
         >
-          <span>{isFa ? 'مشاهده بیشتر' : 'View more'}</span>
+          <span>{t("View more")}</span>
           <Icon name={isFa ? 'chevronLeft' : 'chevronRight'} size={12} />
         </Link>
       </div>
@@ -93,12 +94,12 @@ export function CoachChallengesCarousel({ coach, isFa = true }) {
                   <div className="flex items-center justify-between gap-2 text-[10.5px] font-bold">
                     <span className="flex items-center gap-1 text-sky-300 drop-shadow-xs">
                       <Icon name="calendar" style={{ fontSize: 11 }} />
-                      <span>{toPersianDigits(ch.durationDays || 30)} {isFa ? 'روز' : 'days'}</span>
+                      <span>{toPersianDigits(ch.durationDays || 30)} {t("days")}</span>
                     </span>
                     <span className="shrink-0 text-emerald-300">
                       {Number(ch.price) > 0
-                        ? `${toPersianDigits(Number(ch.price))} ${isFa ? 'تومان' : 'T'}`
-                        : (isFa ? 'رایگان' : 'Free')}
+                        ? `${toPersianDigits(Number(ch.price))} ${t("T")}`
+                        : (t("Free"))}
                     </span>
                   </div>
 
@@ -113,16 +114,16 @@ export function CoachChallengesCarousel({ coach, isFa = true }) {
                     <div className="flex items-center gap-2">
                       <span className="flex items-center gap-1">
                         <Icon name="repeat" style={{ fontSize: 11 }} className="text-sky-300" />
-                        <span>{toPersianDigits(ch.daysPerWeek || 0)} {isFa ? 'روز/هفته' : 'd/wk'}</span>
+                        <span>{toPersianDigits(ch.daysPerWeek || 0)} {t("d/wk")}</span>
                       </span>
                       <span>•</span>
                       <span className="flex items-center gap-1">
                         <Icon name="clock" style={{ fontSize: 11 }} className="text-sky-300" />
-                        <span>~{toPersianDigits(ch.sessionMinutes || 0)}{isFa ? 'دقیقه' : 'min'}</span>
+                        <span>~{toPersianDigits(ch.sessionMinutes || 0)}{t("min")}</span>
                       </span>
                     </div>
                     <span className="inline-flex items-center gap-1 text-sky-300 font-extrabold text-[10px]">
-                      <span>{isFa ? 'مشاهده' : 'View'}</span>
+                      <span>{t("View")}</span>
                       <Icon name={isFa ? 'chevronLeft' : 'chevronRight'} style={{ fontSize: 10 }} />
                     </span>
                   </div>
@@ -144,13 +145,13 @@ export function CoachChallengesCarousel({ coach, isFa = true }) {
               <Icon name="trophy" size={20} />
             </span>
             <span className="text-[12.5px] font-black text-[var(--label)] leading-relaxed">
-              {isFa ? 'مشاهده همه چالش‌های مربی' : 'All coach challenges'}
+              {t("All coach challenges")}
             </span>
             <span className="text-[10.5px] font-bold text-[var(--label-3)]">
-              {toPersianDigits(challenges.length)} {isFa ? 'چالش ۳۰ روزه' : '30-day challenges'}
+              {toPersianDigits(challenges.length)} {t("30-day challenges")}
             </span>
             <span className="inline-flex items-center gap-1 text-[11px] font-black text-amber-600 dark:text-amber-400">
-              <span>{isFa ? 'مشاهده بیشتر' : 'View more'}</span>
+              <span>{t("View more")}</span>
               <Icon name={isFa ? 'chevronLeft' : 'chevronRight'} size={11} className="transition-transform group-hover:-translate-x-0.5" />
             </span>
           </motion.div>

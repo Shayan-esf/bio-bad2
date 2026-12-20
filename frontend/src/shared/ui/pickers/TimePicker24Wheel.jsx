@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import { useRef, useState } from 'react'
 import { toPersianDigits } from '../../lib/i18n/persian-date.js'
 import { vibrate } from '@app/lib/sound.js'
@@ -34,7 +35,7 @@ function TimePicker24Sheet({ title, value, isFa = false, onDone, close }) {
   const [minuteText, setMinuteText] = useState(pad2(startMinute))
   const hourRow = useRef(null)
   const minuteRow = useRef(null)
-  const t = (fa, en) => isFa ? fa : en
+  const tr = (fa, en) => (isFa ? fa : en)
   const format = n => isFa ? toPersianDigits(pad2(n)) : pad2(n)
   const clock = `${pad2(hour)}:${pad2(minute)}`
 
@@ -56,15 +57,15 @@ function TimePicker24Sheet({ title, value, isFa = false, onDone, close }) {
   return (
     <div style={{ padding: 18, direction: isFa ? 'rtl' : 'ltr' }}>
       <h3 style={{ margin: 0, fontSize: 16, fontWeight: 700 }}>
-        {title || t('ساعت یادآوری', 'Reminder time')}
+        {title || t("Reminder time")}
       </h3>
       <div className="muted small" style={{ marginTop: 4, marginBottom: 14 }}>
-        {t('ساعت را با ستون‌ها انتخاب کنید یا عدد را تایپ کنید.', 'Roll the columns or type the numbers.')}
+        {t("Roll the columns or type the numbers.")}
       </div>
 
       <div className="flex items-center justify-center gap-2" data-nodrag="" dir="ltr">
         <input
-          aria-label={t('ساعت', 'Hour')}
+          aria-label={t("Hour")}
           inputMode="numeric"
           maxLength={2}
           value={isFa ? toPersianDigits(hourText) : hourText}
@@ -74,7 +75,7 @@ function TimePicker24Sheet({ title, value, isFa = false, onDone, close }) {
         />
         <span aria-hidden="true" className="text-2xl font-bold text-[var(--label-2)]">:</span>
         <input
-          aria-label={t('دقیقه', 'Minute')}
+          aria-label={t("Minute")}
           inputMode="numeric"
           maxLength={2}
           value={isFa ? toPersianDigits(minuteText) : minuteText}
@@ -92,7 +93,7 @@ function TimePicker24Sheet({ title, value, isFa = false, onDone, close }) {
           index={hour}
           step={1}
           format={format}
-          label={t('ساعت', 'Hour')}
+          label={t("Hour")}
           valueText={clock}
           rowRef={hourRow}
           onPick={next => { setHour(next); setHourText(pad2(next)); vibrate(4) }}
@@ -102,7 +103,7 @@ function TimePicker24Sheet({ title, value, isFa = false, onDone, close }) {
           index={minute}
           step={5}
           format={format}
-          label={t('دقیقه', 'Minute')}
+          label={t("Minute")}
           valueText={clock}
           rowRef={minuteRow}
           onPick={next => { setMinute(next); setMinuteText(pad2(next)); vibrate(4) }}
@@ -110,7 +111,7 @@ function TimePicker24Sheet({ title, value, isFa = false, onDone, close }) {
       </div>
 
       <Button variant="primary" onClick={done} className="w-full">
-        {t('تایید', 'Done')}
+        {t("Done")}
       </Button>
     </div>
   )

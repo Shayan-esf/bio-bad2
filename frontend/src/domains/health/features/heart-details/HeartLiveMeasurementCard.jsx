@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
-import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
+import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import Icon from '@shared/ui/Icon.jsx'
 import { HEART_MEASUREMENT_FACTS } from '../../lib/heart/heart-helper.js'
 
@@ -82,10 +82,10 @@ export default function HeartLiveMeasurementCard({
               <div>
                 <div className="flex items-center gap-2">
                   <span className="text-[14px] font-black text-[var(--label)]">
-                    {isFa ? 'ضربان قلب لحظه‌ای' : 'Live Heart Rate'}
+                    {t("Live Heart Rate")}
                   </span>
                   <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">
-                    {isFa ? 'نرمال' : 'Normal'}
+                    {t("Normal")}
                   </span>
                 </div>
                 <div className="text-[11px] text-[var(--label-2)] mt-0.5">
@@ -113,8 +113,8 @@ export default function HeartLiveMeasurementCard({
                 type="button"
                 onClick={startAnalysis}
                 className="w-9 h-9 rounded-2xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 border border-rose-500/20 flex items-center justify-center transition-transform active:scale-90 cursor-pointer shadow-xs"
-                title={isFa ? 'اندازه‌گیری لحظه‌ای نبض' : 'Measure live BPM'}
-                aria-label={isFa ? 'اندازه‌گیری لحظه‌ای نبض' : 'Measure live BPM'}
+                title={t("Measure live BPM")}
+                aria-label={t("Measure live BPM")}
               >
                 <Icon name="refresh" size={16} />
               </button>
@@ -136,10 +136,10 @@ export default function HeartLiveMeasurementCard({
                 </div>
                 <div>
                   <div className="text-[13px] font-black text-[var(--label)]">
-                    {isFa ? 'در حال اندازه‌گیری نبض...' : 'Measuring heart rate...'}
+                    {t("Measuring heart rate...")}
                   </div>
                   <div className="text-[11px] text-[var(--label-2)]">
-                    {isFa ? 'لطفاً دست خود را ثابت نگه دارید' : 'Please keep your wrist steady'}
+                    {t("Please keep your wrist steady")}
                   </div>
                 </div>
               </div>
@@ -163,7 +163,7 @@ export default function HeartLiveMeasurementCard({
               <Icon name="lightbulb" size={15} className="text-rose-600 dark:text-rose-400 shrink-0 mt-0.5" />
               <div className="leading-relaxed">
                 <span className="font-bold text-rose-600 dark:text-rose-400 ms-1">
-                  {isFa ? 'میدونستی؟' : 'Did you know?'}
+                  {t("Did you know?")}
                 </span>
                 <span>{HEART_MEASUREMENT_FACTS[factIndex]}</span>
               </div>

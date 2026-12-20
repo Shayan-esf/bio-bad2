@@ -19,6 +19,8 @@ import {
   fatiguedMuscles,
   fatigueHalfLifeOf,
   fatigueOf,
+  muscleRecoveryForecast,
+  LOW_FATIGUE_THRESHOLD,
   halfLifeDecay,
   resolveSetRir,
   rirWeightFor,
@@ -95,14 +97,14 @@ describe('recovery constants', () => {
   })
 
   it('recovers small upper-body muscles faster than legs and lower back', () => {
-    expect(fatigueHalfLifeOf('biceps')).toBe(24 * HOUR)
-    expect(fatigueHalfLifeOf('deltoids')).toBe(24 * HOUR)
-    expect(fatigueHalfLifeOf('chest')).toBe(30 * HOUR)
-    expect(fatigueHalfLifeOf('upper-back')).toBe(30 * HOUR)
-    expect(fatigueHalfLifeOf('quadriceps')).toBe(48 * HOUR)
-    expect(fatigueHalfLifeOf('hamstring')).toBe(48 * HOUR)
-    expect(fatigueHalfLifeOf('lower-back')).toBe(48 * HOUR)
-    expect(fatigueHalfLifeOf('not-a-muscle')).toBe(30 * HOUR)
+    expect(fatigueHalfLifeOf('biceps')).toBe(12 * HOUR)
+    expect(fatigueHalfLifeOf('deltoids')).toBe(12 * HOUR)
+    expect(fatigueHalfLifeOf('chest')).toBe(16 * HOUR)
+    expect(fatigueHalfLifeOf('upper-back')).toBe(16 * HOUR)
+    expect(fatigueHalfLifeOf('quadriceps')).toBe(20 * HOUR)
+    expect(fatigueHalfLifeOf('hamstring')).toBe(20 * HOUR)
+    expect(fatigueHalfLifeOf('lower-back')).toBe(20 * HOUR)
+    expect(fatigueHalfLifeOf('not-a-muscle')).toBe(16 * HOUR)
   })
 })
 
@@ -720,7 +722,7 @@ describe('loads are relative, units are irrelevant', () => {
     }
   })
 
-  it('treats a future-dated workout as its own timestamp, never amplified', () => {
+  it('excludes future-dated workouts until their recorded time', () => {
     // A CSV import with a bad timezone can date a workout 10 days in the future. The final
     // decay clamps the age to zero instead of exponentiating, so the session counts exactly
     // like the same workout dated now - no 2^(10d/36h) ~ 102x amplification.
@@ -728,8 +730,8 @@ describe('loads are relative, units are irrelevant', () => {
     const now = doneWorkoutAt(SINGLE.id, NOW, 5)
     const futureValue = fatigueOf([future], NOW)[SINGLE_SLUG]
     const nowValue = fatigueOf([now], NOW)[SINGLE_SLUG]
-    expect(futureValue).toBeCloseTo(nowValue, 10)
-    expect(futureValue).toBeLessThan(1)
+    expect(futureValue).toBe(0)
+    expect(nowValue).toBeGreaterThan(0)
   })
 
   it('counts a default custom zero-load ring push-up as two hard sets', () => {
@@ -775,5 +777,43 @@ describe('anchorsByWorkout and resolveSetRir', () => {
     expect(resolveSetRir({ done: true, w: 80, r: 8 }, null, entry, workout, anchors, {}).source).toBe('estimated')
     expect(resolveSetRir({ done: true, w: 80, r: 8 }, null, { id: 'unknown' }, workout, anchors, {}))
       .toBeNull()
+  })
+})
+
+
+describe('muscle recovery forecast', () => {
+  const forecast = (workouts, now) => muscleRecoveryForecast(workouts, now).find(m => m.slug === SINGLE_SLUG)
+
+  it('uses the same fatigue as the map and solves for the low-fatigue threshold', () => {
+    const history = [doneWorkoutAt(SINGLE.id, NOW, 8)]
+    const initial = forecast(history, NOW)
+    expect(initial.fatigue).toBeCloseTo(fatigueOf(history, NOW)[SINGLE_SLUG], 12)
+    expect(initial.hoursRemaining).toBeGreaterThan(0)
+    const endpoint = NOW + initial.hoursRemaining * HOUR
+    expect(fatigueOf(history, endpoint)[SINGLE_SLUG]).toBeCloseTo(LOW_FATIGUE_THRESHOLD, 10)
+    expect(forecast(history, endpoint + HOUR).hoursRemaining).toBe(0)
+  })
+
+  it('starts the recovery clock at recorded completion, not workout start', () => {
+    const finished = { ...doneWorkoutAt(SINGLE.id, NOW - 2 * HOUR, 8), end: NOW }
+    expect(forecast([finished], NOW).hoursRemaining).toBeCloseTo(forecast([doneWorkoutAt(SINGLE.id, NOW, 8)], NOW).hoursRemaining, 10)
+    expect(forecast([finished], NOW - HOUR).hasStimulus).toBe(false)
+  })
+
+  it('counts down exactly once with time, without an artificial 72-hour cutoff', () => {
+    const history = [doneWorkoutAt(SINGLE.id, NOW - DAY, 12), doneWorkoutAt(SINGLE.id, NOW, 12)]
+    const initial = forecast(history, NOW)
+    expect(forecast(history, NOW + HOUR).hoursRemaining).toBeCloseTo(initial.hoursRemaining - 1, 10)
+    expect(forecast(history, NOW + 73 * HOUR).hoursRemaining).toBeCloseTo(Math.max(0, initial.hoursRemaining - 73), 10)
+  })
+
+  it('distinguishes no stimulus from low fatigue and keeps effort and volume relevant', () => {
+    expect(forecast([], NOW).hasStimulus).toBe(false)
+    expect(forecast([doneWorkoutAt(SINGLE.id, NOW + HOUR, 8)], NOW).hasStimulus).toBe(false)
+    const easy = workoutAt(SINGLE.id, NOW, Array.from({ length: 8 }, () => ({ done: true, w: 80, r: 8, rir: 8 })))
+    const hard = workoutAt(SINGLE.id, NOW, Array.from({ length: 8 }, () => ({ done: true, w: 80, r: 8, rir: 0 })))
+    expect(forecast([easy], NOW).hasStimulus).toBe(true)
+    expect(forecast([hard], NOW).hoursRemaining).toBeGreaterThan(forecast([easy], NOW).hoursRemaining)
+    expect(forecast([hard], NOW).hoursRemaining).toBeGreaterThan(forecast([doneWorkoutAt(SINGLE.id, NOW, 2)], NOW).hoursRemaining)
   })
 })

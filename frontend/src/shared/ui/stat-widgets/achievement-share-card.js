@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n-core.js'
 import { normalizeShareCard, shareCardText } from '../share/share-card-model.js'
 import { renderShareCardBlob } from '../share/share-card-canvas.js'
 
@@ -20,8 +21,8 @@ export function achievementShareCard(card, { isDark = true, formatId = 'story', 
     scope: card.scope || 'activity',
     statKey: card.statKey || 'overview',
     isFa,
-    eyebrow: isFa ? 'کارت دستاورد تمرین' : 'Training achievement',
-    title: card.metricLabel || (isFa ? 'دستاورد من' : 'My achievement'),
+    eyebrow: t("Training achievement"),
+    title: card.metricLabel || (t("My achievement")),
     dateText: card.dateText,
     hero: { label: card.metricLabel, value: card.valueText, unit: card.unit },
     achievement: {

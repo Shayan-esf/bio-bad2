@@ -14,8 +14,8 @@ export default function BodyMeasurementsCard({ S, nav }) {
     return (
       <div className="card card-sleep card-spec overflow-hidden" {...tappable(() => nav('/measurements'))} style={{ cursor: 'pointer' }}>
         <CardHeader
-          title={isFa ? 'ابعاد بدن' : t('Body measurements')}
-          subtitle={isFa ? 'روند اندازه‌های بدن' : t('Body measurement trends')}
+          title={t("Body measurements")}
+          subtitle={t("Body measurement trends")}
           icon="ruler"
           tone="purple"
           openLabel={t('Open')}
@@ -27,10 +27,10 @@ export default function BodyMeasurementsCard({ S, nav }) {
             <Icon name="ruler" />
           </div>
           <div className="card-spec-empty-title">
-            {isFa ? 'هنوز اندازه‌گیری ثبت نشده است' : t('No measurements logged')}
+            {t("No measurements logged")}
           </div>
           <div className="card-spec-empty-sub">
-            {isFa ? 'برای ردیابی تغییرات ابعاد بدن و ترکیب بدنی، اولین بررسی خود را ثبت کنید.' : t('Log your circumference or body composition to track your physical progress.')}
+            {t("Log your circumference or body composition to track your physical progress.")}
           </div>
           <button
             type="button"
@@ -38,7 +38,7 @@ export default function BodyMeasurementsCard({ S, nav }) {
             onClick={e => { e.stopPropagation(); nav('/measurements') }}
           >
             <Icon name="plus" />
-            <span>{isFa ? 'ثبت اولین اندازه‌گیری' : t('Log measurements')}</span>
+            <span>{t("Log measurements")}</span>
           </button>
         </div>
       </div>
@@ -88,8 +88,8 @@ export default function BodyMeasurementsCard({ S, nav }) {
   return (
     <div className="card card-sleep card-spec overflow-hidden" {...tappable(() => nav('/measurements'))} style={{ cursor: 'pointer' }}>
       <CardHeader
-        title={isFa ? 'ابعاد بدن' : t('Body measurements')}
-        subtitle={isFa ? 'روند اندازه‌های بدن' : t('Body measurement trends')}
+        title={t("Body measurements")}
+        subtitle={t("Body measurement trends")}
         icon="ruler"
         tone="purple"
         openLabel={t('Open')}
@@ -146,21 +146,21 @@ export default function BodyMeasurementsCard({ S, nav }) {
 
       <div className="measure-mini-tiles" style={{ marginTop: hasSpark ? 0 : 8 }}>
         <div className="measure-mini-tile">
-          <span className="measure-mini-lbl">{isFa ? 'دور کمر' : t('Waist')}</span>
+          <span className="measure-mini-lbl">{t("Waist")}</span>
           <span className="measure-mini-val" style={{ display: 'inline-flex', alignItems: 'baseline', gap: 2 }}>
             <span>{waist != null ? (isFa ? toPersianDigits(waist) : waist) : '–'}</span>
             {waist != null && <span style={{ fontSize: 10, color: 'var(--label-3)' }}>{unit}</span>}
           </span>
         </div>
         <div className="measure-mini-tile">
-          <span className="measure-mini-lbl">{isFa ? 'دور بازو' : t('Arms')}</span>
+          <span className="measure-mini-lbl">{t("Arms")}</span>
           <span className="measure-mini-val" style={{ display: 'inline-flex', alignItems: 'baseline', gap: 2 }}>
             <span>{arm != null ? (isFa ? toPersianDigits(arm) : arm) : '–'}</span>
             {arm != null && <span style={{ fontSize: 10, color: 'var(--label-3)' }}>{unit}</span>}
           </span>
         </div>
         <div className="measure-mini-tile">
-          <span className="measure-mini-lbl">{isFa ? 'درصد چربی' : t('Body fat')}</span>
+          <span className="measure-mini-lbl">{t("Body fat")}</span>
           <span className="measure-mini-val" style={{ display: 'inline-flex', alignItems: 'baseline', gap: 2 }}>
             <span>{fat != null ? (isFa ? toPersianDigits(fat) : fat) : '–'}</span>
             {fat != null && <span style={{ fontSize: 10, color: 'var(--label-3)' }}>%</span>}

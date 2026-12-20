@@ -245,10 +245,10 @@ export default function BodyMeasurementMap({
           </div>
           <div>
             <h4 className="measure-body-title">
-              {isFa ? 'کاراکتر تعاملی اندازه‌گیری' : t('Interactive Body Character')}
+              {t("Interactive Body Character")}
             </h4>
             <span className="measure-body-sub">
-              {isFa ? 'برای ثبت یا ویرایش اندازه، روی هر بخش ضربه بزنید' : t('Tap any body part to record or inspect circumference')}
+              {t("Tap any body part to record or inspect circumference")}
             </span>
           </div>
         </div>
@@ -261,19 +261,19 @@ export default function BodyMeasurementMap({
               type="button"
               className={`measure-toggle-btn ${viewMode === 'front' ? 'active' : ''}`}
               onClick={() => setViewMode('front')}
-              title={isFa ? 'نمای روبرو' : 'Front view'}
+              title={t("Front view")}
             >
               <Icon name="figureRun" style={{ fontSize: 13 }} />
-              <span>{isFa ? 'روبرو' : 'Front'}</span>
+              <span>{t("Front")}</span>
             </button>
             <button
               type="button"
               className={`measure-toggle-btn ${viewMode === 'back' ? 'active' : ''}`}
               onClick={() => setViewMode('back')}
-              title={isFa ? 'نمای پشت' : 'Back view'}
+              title={t("Back view")}
             >
               <Icon name="history" style={{ fontSize: 13 }} />
-              <span>{isFa ? 'پشت' : 'Back'}</span>
+              <span>{t("Back")}</span>
             </button>
           </div>
 
@@ -283,17 +283,17 @@ export default function BodyMeasurementMap({
               type="button"
               className={`measure-toggle-btn ${gender === 'male' ? 'active' : ''}`}
               onClick={() => setGender('male')}
-              title={isFa ? 'کاراکتر مرد' : 'Male'}
+              title={t("Male")}
             >
-              <span>{isFa ? 'مرد' : 'M'}</span>
+              <span>{t("M")}</span>
             </button>
             <button
               type="button"
               className={`measure-toggle-btn ${gender === 'female' ? 'active' : ''}`}
               onClick={() => setGender('female')}
-              title={isFa ? 'کاراکتر زن' : 'Female'}
+              title={t("Female")}
             >
-              <span>{isFa ? 'زن' : 'F'}</span>
+              <span>{t("F")}</span>
             </button>
           </div>
 
@@ -302,11 +302,11 @@ export default function BodyMeasurementMap({
             type="button"
             className="measure-collapse-btn"
             onClick={() => setIsCollapsed(v => !v)}
-            title={isCollapsed ? (isFa ? 'نمایش کاراکتر' : 'Show character') : (isFa ? 'جمع‌کردن کاراکتر' : 'Collapse')}
+            title={isCollapsed ? (t("Show character")) : (t("Collapse"))}
             aria-label={isCollapsed ? 'Expand character' : 'Collapse character'}
           >
             <Icon name={isCollapsed ? 'chevronDown' : 'chevronUp'} style={{ fontSize: 13 }} />
-            <span>{isCollapsed ? (isFa ? 'نمایش کاراکتر' : 'Show') : (isFa ? 'جمع‌کردن' : 'Hide')}</span>
+            <span>{isCollapsed ? (t("Show")) : (t("Hide"))}</span>
           </button>
         </div>
       </div>
@@ -318,7 +318,7 @@ export default function BodyMeasurementMap({
             className="measure-svg-silhouette"
             viewBox={currentSvgView.vb}
             role="region"
-            aria-label={isFa ? 'نقشه اندازه‌گیری‌های بدن' : 'Body Measurement Map'}
+            aria-label={t("Body Measurement Map")}
           >
             {/* Ambient Silhouette Glow Filter */}
             <defs>
@@ -448,11 +448,11 @@ export default function BodyMeasurementMap({
               <div className="measure-quick-field-prev">
                 {currentDisplayVal != null ? (
                   <span>
-                    {isFa ? 'آخرین اندازه ثبت‌شده: ' : t('Latest: ')}
+                    {t("Latest: ")}
                     <strong>{isFa ? toPersianDigits(fmtNum(currentDisplayVal)) : fmtNum(currentDisplayVal)} {displayUnit}</strong>
                   </span>
                 ) : (
-                  <span>{isFa ? 'مقدار پیشنهادی برای شروع' : 'Suggested starting value'}</span>
+                  <span>{t("Suggested starting value")}</span>
                 )}
               </div>
             </div>
@@ -463,9 +463,9 @@ export default function BodyMeasurementMap({
             type="button"
             className="measure-quick-next-btn"
             onClick={handleNextPart}
-            title={isFa ? 'عضو بعدی' : 'Next part'}
+            title={t("Next part")}
           >
-            <span>{isFa ? 'قسمت بعدی' : t('Next')}</span>
+            <span>{t("Next")}</span>
             <Icon name="chevronLeft" style={{ transform: isFa ? 'none' : 'rotate(180deg)', fontSize: 13 }} />
           </button>
         </div>
@@ -479,7 +479,7 @@ export default function BodyMeasurementMap({
               onClick={() => adjustStep(-1)}
               aria-label="-1"
             >
-              {isFa ? '-۱' : '-1'}
+              {t("-1")}
             </button>
             <button
               type="button"
@@ -487,7 +487,7 @@ export default function BodyMeasurementMap({
               onClick={() => adjustStep(-0.5)}
               aria-label="-0.5"
             >
-              {isFa ? '-۰.۵' : '-0.5'}
+              {t("-0.5")}
             </button>
 
             {/* Direct Input Field */}
@@ -513,7 +513,7 @@ export default function BodyMeasurementMap({
               onClick={() => adjustStep(+0.5)}
               aria-label="+0.5"
             >
-              {isFa ? '+۰.۵' : '+0.5'}
+              {t("+0.5")}
             </button>
             <button
               type="button"
@@ -521,7 +521,7 @@ export default function BodyMeasurementMap({
               onClick={() => adjustStep(+1)}
               aria-label="+1"
             >
-              {isFa ? '+۱' : '+1'}
+              {t("+1")}
             </button>
           </div>
 
@@ -538,7 +538,7 @@ export default function BodyMeasurementMap({
                   className="measure-sync-checkbox"
                 />
                 <span>
-                  {isFa ? 'همگام‌سازی چپ و راست' : t('Sync L & R')}
+                  {t("Sync L & R")}
                 </span>
               </label>
             ) : <div className="measure-quick-bottom-spacer" />}
@@ -551,7 +551,7 @@ export default function BodyMeasurementMap({
                 className="measure-quick-save-btn"
               >
                 <Icon name="check" style={{ fontSize: 15 }} />
-                <span>{isFa ? 'ثبت اندازه' : t('Save')}</span>
+                <span>{t("Save")}</span>
               </button>
             </div>
           </div>

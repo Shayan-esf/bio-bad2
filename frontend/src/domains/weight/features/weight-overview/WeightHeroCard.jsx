@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import { fmtNum, fmtDate, todayISO } from '@shared/lib/i18n/format.js'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { bwSheet } from '@app/sheets.jsx'
@@ -11,14 +12,14 @@ export default function WeightHeroCard({ latest, prev, displayUnit, isFa, isLogg
   const delta = latest && prev ? Math.round((latest.w - prev.w) * 10) / 10 : null
 
   return (
-    <section className="card card-energy weight-detail-hero" aria-label={isFa ? 'آخرین وزن' : 'Latest weight'}>
+    <section className="card card-energy weight-detail-hero" aria-label={t("Latest weight")}>
       <div className="flex items-center justify-between gap-3">
         <div className="min-w-0">
           <CardHeader
-            title={isFa ? 'آخرین وزن' : 'Latest weight'}
+            title={t("Latest weight")}
             subtitle={latest
-              ? (isLoggedToday ? (isFa ? 'ثبت امروز' : 'Logged today') : fmtDate(latest.d))
-              : (isFa ? 'اولین وزن را ثبت کنید' : 'Log your first weigh-in')}
+              ? (isLoggedToday ? (t("Logged today")) : fmtDate(latest.d))
+              : (t("Log your first weigh-in"))}
             icon="scale"
             tone="peach"
             showOpen={false}
@@ -33,7 +34,7 @@ export default function WeightHeroCard({ latest, prev, displayUnit, isFa, isLogg
               {delta != null && (
                 <p className="mt-2 mb-0 text-xs text-[var(--label-2)]">
                   <bdi>{delta > 0 ? '+' : ''}{num(delta)}</bdi> {displayUnit}{' '}
-                  {isFa ? 'نسبت به ثبت قبلی' : 'since the previous entry'}
+                  {t("since the previous entry")}
                 </p>
               )}
             </>
@@ -45,7 +46,7 @@ export default function WeightHeroCard({ latest, prev, displayUnit, isFa, isLogg
       </div>
       <button type="button" className="weight-detail-action" onClick={() => bwSheet(isLoggedToday ? { entryDate: todayISO() } : { allowPastDate: true })}>
         <Icon name={isLoggedToday ? 'pencil' : 'plus'} size={16} />
-        {isLoggedToday ? (isFa ? 'ویرایش وزن امروز' : 'Edit today’s weight') : (isFa ? 'ثبت وزن امروز' : 'Log today’s weight')}
+        {isLoggedToday ? (t("Edit today’s weight")) : (t("Log today’s weight"))}
       </button>
       <WeightReminder reminder={reminder} update={update} isFa={isFa} />
     </section>

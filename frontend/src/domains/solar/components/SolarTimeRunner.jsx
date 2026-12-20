@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import { useState, useMemo } from 'react'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import Icon from '@shared/ui/Icon.jsx'
@@ -60,10 +61,10 @@ export default function SolarTimeRunner({
   }
 
   const periodLabel = useMemo(() => {
-    if (hours >= 5 && hours < 12) return isFa ? 'صبحگاهی' : 'Morning'
-    if (hours >= 12 && hours < 16) return isFa ? 'ظهر' : 'Noon'
-    if (hours >= 16 && hours < 20) return isFa ? 'عصر' : 'Evening'
-    return isFa ? 'شب' : 'Night'
+    if (hours >= 5 && hours < 12) return t("Morning")
+    if (hours >= 12 && hours < 16) return t("Noon")
+    if (hours >= 16 && hours < 20) return t("Evening")
+    return t("Night")
   }, [hours, isFa])
 
   const formattedTime = useMemo(() => {
@@ -82,7 +83,7 @@ export default function SolarTimeRunner({
           const parts = (e.target.value || '').split(':').map(Number)
           if (parts.length === 2) setTime(parts[0], parts[1])
         }}
-        aria-label={isFa ? 'ساعت یادآوری جلسه سولار' : 'Solar session reminder time'}
+        aria-label={t("Solar session reminder time")}
       />
 
       {/* Primary Priority: Clean Hero Time Display */}
@@ -101,13 +102,13 @@ export default function SolarTimeRunner({
                   {isFa ? toPersianDigits(formattedTime) : formattedTime}
                 </span>
                 <span className=" hidden md:block rounded-md px-1.5 py-0.5 text-[9.5px] font-bold text-[#B45309] bg-amber-500/15 font-sans">
-                  {periodLabel} · {isFa ? '۲۴ ساعته' : '24h'}
+                  {periodLabel} · {t("24h")}
                 </span>
               </div>
               <div className="mt-0.5 text-[10px] font-medium text-[var(--label-3)]">
                 {leadTime > 0
                   ? isFa ? `هشدار ${n(leadTime)} دقیقه قبل از جلسه` : `Alert ${leadTime}m prior`
-                  : isFa ? 'اعلام دقیق راس ساعت' : 'Alert on exact hour'}
+                  : t("Alert on exact hour")}
               </div>
             </div>
           </div>
@@ -118,7 +119,7 @@ export default function SolarTimeRunner({
             aria-expanded={isOpen}
             className="flex items-center gap-1.5 rounded-xl border border-[var(--sep)] bg-[var(--surface)] px-3 py-2 text-[11px] font-black text-[var(--label)] shadow-xs transition-colors active:scale-95"
           >
-            <span>{isOpen ? (isFa ? 'بستن' : 'Close') : (isFa ? 'تغییر ساعت' : 'Change')}</span>
+            <span>{isOpen ? (t("Close")) : (t("Change"))}</span>
             <Icon
               name="chevronDown"
               size={12}
@@ -133,7 +134,7 @@ export default function SolarTimeRunner({
             {/* 1. Quick Presets (4 Most popular slots) */}
             <div>
               <div className="mb-1.5 text-[10px] font-bold text-[var(--label-3)]">
-                {isFa ? 'ساعت‌های پرکاربرد (انتخاب سریع):' : 'Popular 24h slots:'}
+                {t("Popular 24h slots:")}
               </div>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
                 {TIME_PRESETS.map(preset => {
@@ -159,7 +160,7 @@ export default function SolarTimeRunner({
             {/* 2. Custom 24-Hour Stepper */}
             <div className="rounded-xl border border-[var(--sep)] bg-[var(--surface)] p-3">
               <div className="text-center text-[10px] font-bold text-[var(--label-3)] mb-2">
-                {isFa ? 'تنظیم دقیق ۲۴ ساعته' : 'Precise 24-hour stepper'}
+                {t("Precise 24-hour stepper")}
               </div>
 
               <div className="flex items-center justify-center gap-4">
@@ -169,7 +170,7 @@ export default function SolarTimeRunner({
                     type="button"
                     onClick={() => handleStepHour(1)}
                     className="grid h-7 w-11 place-items-center rounded-lg border border-[var(--sep)] bg-[var(--surface-2)] text-[13px] font-black text-[var(--label)] active:scale-90"
-                    aria-label={isFa ? 'افزایش ساعت' : 'Increase hour'}
+                    aria-label={t("Increase hour")}
                   >
                     +
                   </button>
@@ -180,11 +181,11 @@ export default function SolarTimeRunner({
                     type="button"
                     onClick={() => handleStepHour(-1)}
                     className="grid h-7 w-11 place-items-center rounded-lg border border-[var(--sep)] bg-[var(--surface-2)] text-[13px] font-black text-[var(--label)] active:scale-90"
-                    aria-label={isFa ? 'کاهش ساعت' : 'Decrease hour'}
+                    aria-label={t("Decrease hour")}
                   >
                     -
                   </button>
-                  <span className="text-[9px] font-bold text-[var(--label-3)]">{isFa ? 'ساعت' : 'Hour'}</span>
+                  <span className="text-[9px] font-bold text-[var(--label-3)]">{t("Hour")}</span>
                 </div>
 
                 <span className="text-[22px] font-black text-[var(--label-3)] pb-4">:</span>
@@ -195,7 +196,7 @@ export default function SolarTimeRunner({
                     type="button"
                     onClick={() => handleStepMinute(5)}
                     className="grid h-7 w-11 place-items-center rounded-lg border border-[var(--sep)] bg-[var(--surface-2)] text-[13px] font-black text-[var(--label)] active:scale-90"
-                    aria-label={isFa ? 'افزایش دقیقه' : 'Increase minute'}
+                    aria-label={t("Increase minute")}
                   >
                     +
                   </button>
@@ -206,11 +207,11 @@ export default function SolarTimeRunner({
                     type="button"
                     onClick={() => handleStepMinute(-5)}
                     className="grid h-7 w-11 place-items-center rounded-lg border border-[var(--sep)] bg-[var(--surface-2)] text-[13px] font-black text-[var(--label)] active:scale-90"
-                    aria-label={isFa ? 'کاهش دقیقه' : 'Decrease minute'}
+                    aria-label={t("Decrease minute")}
                   >
                     -
                   </button>
-                  <span className="text-[9px] font-bold text-[var(--label-3)]">{isFa ? 'دقیقه' : 'Min'}</span>
+                  <span className="text-[9px] font-bold text-[var(--label-3)]">{t("Min")}</span>
                 </div>
               </div>
             </div>
@@ -227,7 +228,7 @@ export default function SolarTimeRunner({
         >
           <span className="flex items-center gap-1.5">
             <Icon name="sliders" size={13} className="text-[#B45309]" />
-            <span>{isFa ? 'تنظیم فاصله جلسات و زمان هشدار' : 'Schedule intervals & alert timing'}</span>
+            <span>{t("Schedule intervals & alert timing")}</span>
           </span>
           <div className="flex items-center gap-1 text-[10px] text-[var(--label-3)]">
             <span>{isFa ? `${n(intervalDays)} روزه` : `${intervalDays}d`}</span>
@@ -244,7 +245,7 @@ export default function SolarTimeRunner({
             {/* Interval */}
             <div>
               <div className="mb-1 text-[9.5px] font-bold text-[var(--label-3)]">
-                {isFa ? 'فاصله استراحت بین جلسات:' : 'Recovery interval:'}
+                {t("Recovery interval:")}
               </div>
               <div className="grid grid-cols-3 gap-1">
                 {INTERVAL_OPTIONS.map(opt => (
@@ -267,7 +268,7 @@ export default function SolarTimeRunner({
             {/* Lead Time */}
             <div>
               <div className="mb-1 text-[9.5px] font-bold text-[var(--label-3)]">
-                {isFa ? 'زمان هشدار لوسیون و آب:' : 'Pre-alert notice:'}
+                {t("Pre-alert notice:")}
               </div>
               <div className="grid grid-cols-4 gap-1">
                 {LEAD_TIME_OPTIONS.map(opt => (

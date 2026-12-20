@@ -78,7 +78,7 @@ export default function TodayTrialProgramCard({ S, nav, onDismiss }) {
         close={close}
         onComplete={() => {
           close()
-          toast(isFa ? 'مشخصات بروز شد؛ برنامه آزمایشی شما تنظیم گردید.' : 'Profile updated!')
+          toast(t("Profile updated!"))
         }}
       />
     ))

@@ -2,7 +2,7 @@ import React, { useState, useEffect, useMemo, useRef } from 'react'
 import Icon from '@shared/ui/Icon.jsx'
 import CardIcon from '@shared/ui/CardIcon.jsx'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
-import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
+import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import { isAddonActive, toggleAddon, canAccessAddon } from '@domains/addons/lib/addon-store.js'
 import { addonById } from '@domains/addons/lib/addons-data.js'
 import { effectiveSubscription } from '@domains/subscription/index.js'
@@ -208,8 +208,8 @@ export default function HealthConnectModalSheet({
 
   const isAppleHealth = providerType === HEALTH_PROVIDERS.HEALTHKIT
   const providerLabel = isAppleHealth
-    ? (isFa ? 'اپل هلث' : 'Apple Health')
-    : (isFa ? 'هلث کانکت' : 'Google Health Connect')
+    ? (t("Apple Health"))
+    : (t("Google Health Connect"))
 
   useEffect(() => {
     if (isOpen === false) return
@@ -258,7 +258,7 @@ export default function HealthConnectModalSheet({
         onConfigChanged?.()
         toast(isFa ? `همگام‌سازی با ${providerLabel} متوقف شد` : `${providerLabel} sync paused`)
       } catch (err) {
-        toast(isFa ? 'خطا در توقف سرویس' : 'Failed to stop service')
+        toast(t("Failed to stop service"))
       }
     } else {
       if (!isAdmin && currentSub.tier === 'basic') {
@@ -280,7 +280,7 @@ export default function HealthConnectModalSheet({
           onConfigChanged?.()
           toast(isFa ? `اتصال به ${providerLabel} برقرار شد` : `Connected to ${providerLabel}`)
         } else {
-          toast(isFa ? 'مجوز دسترسی داده نشد یا برنامه موجود نیست' : 'Permission denied or app missing')
+          toast(t("Permission denied or app missing"))
         }
       } catch (err) {
         toast(isFa ? `خطا در فعال‌سازی ${providerLabel}` : `Error enabling ${providerLabel}`)
@@ -310,9 +310,9 @@ export default function HealthConnectModalSheet({
       setHealthConfig(updated)
       onConfigChanged?.()
 
-      toast(isFa ? 'داده‌ها از ساعت هوشمند به‌روزرسانی شد' : 'Biometrics updated from device')
+      toast(t("Biometrics updated from device"))
     } catch (err) {
-      toast(isFa ? 'خطا در همگام‌سازی' : 'Sync error: ' + err.message)
+      toast(t("Sync error: ") + err.message)
     } finally {
       setSyncing(false)
     }
@@ -329,7 +329,7 @@ export default function HealthConnectModalSheet({
       await openHealthSettings()
       toast(isFa ? `تنظیمات ${providerLabel} باز شد` : `Opened ${providerLabel} settings`)
     } catch (err) {
-      toast(isFa ? 'خطا در باز کردن تنظیمات سیستم' : 'Error opening system settings')
+      toast(t("Error opening system settings"))
     }
   }
 
@@ -418,12 +418,12 @@ export default function HealthConnectModalSheet({
                     backgroundColor: !MOBILE ? '#F59E0B' : isConnected ? '#10B981' : isUnsupported ? '#F59E0B' : 'var(--label-3)'
                   }} />
                   {!MOBILE
-                    ? (isFa ? 'فقط در نسخه اپلیکیشن' : 'App Only')
+                    ? (t("App Only"))
                     : isConnected
-                    ? (isFa ? 'متصل و همگام' : 'Connected')
+                    ? (t("Connected"))
                     : isUnsupported
-                    ? (isFa ? 'شبیه‌ساز تله‌متری وب' : 'Web Simulator')
-                    : (isFa ? 'غیرفعال / قطع اتصال' : 'Disconnected')}
+                    ? (t("Web Simulator"))
+                    : (t("Disconnected"))}
                 </span>
               </div>
             </div>
@@ -445,7 +445,7 @@ export default function HealthConnectModalSheet({
               color: 'var(--label-2)',
               transition: 'background-color 0.15s ease',
             }}
-            title={isFa ? 'بستن' : 'Close'}
+            title={t("Close")}
           >
             <Icon name="xmark" size={16} />
           </button>
@@ -483,7 +483,7 @@ export default function HealthConnectModalSheet({
             </div>
             <div style={{ minWidth: 0, flex: 1 }}>
               <div style={{ fontWeight: 900, fontSize: '13.5px', color: 'var(--label)' }}>
-                {isFa ? 'نسخه سلامت فقط در نسخه اپ فعال است' : 'Health Features are Mobile App Only'}
+                {t("Health Features are Mobile App Only")}
               </div>
               <div style={{ fontSize: '12px', color: 'var(--label-2)', marginTop: 4, lineHeight: 1.6 }}>
                 {isFa
@@ -517,14 +517,14 @@ export default function HealthConnectModalSheet({
         >
           <div>
             <div style={{ fontWeight: 800, fontSize: '14.5px', color: 'var(--label)' }}>
-              {isFa ? 'ارتباط خودکار با ساعت و سنسورها' : 'Auto-Sync Wearable Biometrics'}
+              {t("Auto-Sync Wearable Biometrics")}
             </div>
             <div className="muted small" style={{ fontSize: '11.5px', color: 'var(--label-2)', marginTop: 3 }}>
               {!MOBILE
-                ? (isFa ? 'غیرفعال در نسخه وب‌اپ (فقط در نسخه اپلیکیشن فعال است)' : 'Disabled on web app (available in mobile app only)')
+                ? (t("Disabled on web app (available in mobile app only)"))
                 : healthConfig.on
-                ? (isFa ? 'همگام‌سازی دوطرفه سشن‌های ورزشی، خواب و علائم زیستی فعال است' : 'Bi-directional sync of workouts, sleep & vitals active')
-                : (isFa ? 'برای تبادل خودکار داده‌های سلامتی، سوییچ را فعال کنید' : 'Toggle to enable bi-directional telemetry sync')}
+                ? (t("Bi-directional sync of workouts, sleep & vitals active"))
+                : (t("Toggle to enable bi-directional telemetry sync"))}
             </div>
           </div>
 
@@ -551,7 +551,7 @@ export default function HealthConnectModalSheet({
             gap: 6
           }}>
             <Icon name="layers" style={{ fontSize: 13 }} />
-            <span>{isFa ? 'کارت‌ها و دسترسی‌های تفکیکی سلامت (۱۰ شاخص زیستی)' : 'Biometrics & Card Visibility (10 Features)'}</span>
+            <span>{t("Biometrics & Card Visibility (10 Features)")}</span>
           </div>
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
@@ -597,7 +597,7 @@ export default function HealthConnectModalSheet({
                 backgroundColor: 'var(--surface-2)',
                 flexShrink: 0
               }}>
-                {statusInfo.granted ? (isFa ? 'فعال' : 'Active') : (isFa ? 'بدون مجوز' : 'No permission')}
+                {statusInfo.granted ? (t("Active")) : (t("No permission"))}
               </span>
             </div>
 
@@ -700,8 +700,8 @@ export default function HealthConnectModalSheet({
             <Icon name="history" className={syncing ? 'animate-spin' : ''} style={{ fontSize: 16 }} />
             <span>
               {syncing
-                ? (isFa ? 'در حال همگام‌سازی...' : 'Syncing...')
-                : (isFa ? 'همگام‌سازی اکنون' : 'Sync Now')}
+                ? (t("Syncing..."))
+                : (t("Sync Now"))}
             </span>
           </button>
 
@@ -725,7 +725,7 @@ export default function HealthConnectModalSheet({
             title={isFa ? `باز کردن برنامه ${providerLabel}` : 'Open System Settings'}
           >
             <Icon name="gear" style={{ fontSize: 15 }} />
-            <span>{isFa ? 'تنظیمات سیستم' : 'Manage App'}</span>
+            <span>{t("Manage App")}</span>
           </button>
         </div>
 
@@ -765,13 +765,13 @@ export default function HealthConnectModalSheet({
           </p>
           <div className="flex justify-end gap-2">
             <button type="button" className="btn" onClick={() => setPendingDeviceCard(null)}>
-              {isFa ? 'انصراف' : 'Cancel'}
+              {t("Cancel")}
             </button>
             <button type="button" className="btn primary" onClick={() => {
               toggleAddon(update, pendingDeviceCard.id, true, toast, isFa)
               setPendingDeviceCard(null)
             }}>
-              {isFa ? 'تأیید و افزودن کارت' : 'Confirm and add card'}
+              {t("Confirm and add card")}
             </button>
           </div>
         </dialog>

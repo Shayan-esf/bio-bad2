@@ -1,6 +1,6 @@
 import { useState, useMemo, useEffect } from 'react'
 import { createPortal } from 'react-dom'
-import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
+import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import Icon from '@shared/ui/Icon.jsx'
 import { FoodSubstitutesModal, AutoBalanceMealModal } from '@domains/coaching/index.js'
@@ -147,7 +147,7 @@ export default function DietDayEditorSheet({
       <div className="flex-none border-b border-[var(--sep)] bg-[var(--surface-1)] px-4 py-2.5">
         <div
           role="tablist"
-          aria-label={isFa ? 'بخش‌های ویرایش روز' : 'Day editor sections'}
+          aria-label={t("Day editor sections")}
           className="mx-auto grid max-w-3xl grid-cols-3 gap-1 rounded-2xl border border-emerald-500/15 bg-[var(--surface-2)] p-1"
         >
           {[

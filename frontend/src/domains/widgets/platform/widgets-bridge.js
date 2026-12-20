@@ -1,4 +1,5 @@
 // Capacitor native bridge for BioPad Home Screen Widgets & Quick Settings Tiles.
+import { t } from '@shared/lib/i18n/i18n-core.js'
 import { MOBILE, isAndroid } from '@app/lib/mobile.js'
 import { todayISO } from '@shared/lib/i18n/format.js'
 import { buildWidgetSnapshot } from '../lib/widget-snapshot.js'
@@ -137,12 +138,12 @@ export async function syncQuickTiles(S) {
   if (!p) return false
   const snap = buildWidgetSnapshot(S)
   const isFa = snap.isFa
-  const gymName = S?.membership?.gymName || (isFa ? 'کارت ورود باشگاه' : 'Gym Pass')
+  const gymName = S?.membership?.gymName || (t("Gym Pass"))
   try {
     await p.QuickTiles.update({
-      todayLabel: isFa ? 'تمرین امروز' : "Today's Workout",
+      todayLabel: t("Today's Workout"),
       today: snap.today.title,
-      passLabel: isFa ? 'کارت باشگاه' : 'Gym Pass',
+      passLabel: t("Gym Pass"),
       pass: gymName,
     })
     return true

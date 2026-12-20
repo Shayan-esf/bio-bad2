@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import { motion, AnimatePresence } from 'framer-motion'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { fmtNum } from '@shared/lib/i18n/format.js'
@@ -7,9 +8,9 @@ export default function AnalyticsWeekStrip({ dailyRangeData, targetKcal, selecte
   return (
     <div className="pt-3">
       <div className="flex items-center justify-between text-xs font-bold text-[var(--label-2)] mb-2">
-        <span>{isFa ? 'روزنگار هفته' : 'Week Strip'}</span>
+        <span>{t("Week Strip")}</span>
         <span className="text-[10.5px] text-[var(--label-3)]">
-          {isFa ? 'لمس برای مشاهده ماکروهای هر روز' : 'Tap day for macros'}
+          {t("Tap day for macros")}
         </span>
       </div>
 
@@ -78,7 +79,7 @@ export default function AnalyticsWeekStrip({ dailyRangeData, targetKcal, selecte
               </span>
               {activeDay.isWorkout && (
                 <span className="px-1.5 py-0.2 rounded text-[10px] font-bold bg-orange-500/15 text-orange-600 dark:text-orange-400">
-                  {isFa ? 'جلسه تمرین' : 'Workout'}
+                  {t("Workout")}
                 </span>
               )}
             </div>

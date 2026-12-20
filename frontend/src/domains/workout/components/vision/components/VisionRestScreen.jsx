@@ -1,5 +1,7 @@
 import VisionSetReview from './VisionSetReview.jsx';
 import Icon from '@shared/ui/Icon.jsx';
+import { t, useLang } from '@shared/lib/i18n/i18n.js';
+import { fmtNum } from '@shared/lib/i18n/format.js';
 import { CARD, OVERLAY } from '../lib/vision-chrome.js';
 
 export default function VisionRestScreen({
@@ -15,6 +17,7 @@ export default function VisionRestScreen({
   onSkipRest,
   onExit,
 }) {
+  useLang();
   const pct = restSec > 0 ? Math.round((restRemaining / restSec) * 100) : 0;
   const circumference = 2 * Math.PI * 54;
   return (
@@ -28,13 +31,13 @@ export default function VisionRestScreen({
           <span className="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-bold
             bg-emerald-500/15 text-emerald-300">
             <Icon name="checkCircle" size={13} />
-            ست {currentSet + 1} از {totalSets} ثبت شد
+            {t('Set {0} of {1} logged', currentSet + 1, totalSets)}
           </span>
 
           <div className="text-center">
-            <h2 className="text-[22px] font-black tracking-tight">استراحت</h2>
+            <h2 className="text-[22px] font-black tracking-tight">{t('Rest')}</h2>
             <p className="mt-0.5 text-[12.5px] text-slate-300">
-              ست بعدی {nextSet + 1} از {totalSets} · {targetReps ? `هدف ${targetReps} تکرار` : 'تکرار آزاد'}
+              {t('Next set {0} of {1}', nextSet + 1, totalSets)} · {targetReps ? t('Target {0} reps', targetReps) : t('Free reps')}
             </p>
           </div>
 
@@ -61,8 +64,8 @@ export default function VisionRestScreen({
               />
             </svg>
             <div className="absolute flex flex-col items-center">
-              <span className="text-[44px] font-black leading-none tabular-nums">{restRemaining}</span>
-              <span className="mt-1 text-[11px] font-semibold text-slate-300">ثانیه</span>
+              <span className="text-[44px] font-black leading-none tabular-nums">{fmtNum(restRemaining)}</span>
+              <span className="mt-1 text-[11px] font-semibold text-slate-300">{t('seconds')}</span>
             </div>
           </div>
 
@@ -78,15 +81,15 @@ export default function VisionRestScreen({
                 shadow-lg shadow-sky-500/25 hover:brightness-105 active:scale-[0.99] transition
                 inline-flex items-center justify-center gap-2"
             >
-              ذخیره و شروع ست بعدی
-              <Icon name="arrowLeft" size={17} />
+              {t('Save & start next set')}
+              <Icon name="arrowLeft" size={17} className="ltr:rotate-180" />
             </button>
             <button
               onClick={onExit}
               className="h-12 rounded-2xl px-4 text-[13px] font-bold transition
                 bg-white/10 text-slate-200 hover:bg-white/15"
             >
-              ذخیره و خروج
+              {t('Save & exit')}
             </button>
           </div>
         </div>

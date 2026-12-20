@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import CardIcon from '@shared/ui/CardIcon.jsx'
 import Icon from '@shared/ui/Icon.jsx'
@@ -22,10 +23,10 @@ export function HydrationWeeklyChartCard({
           <CardIcon name="chart" tone="blue" size="sm" />
           <div>
             <h3 className="m-0 text-sm font-black text-(--label)">
-              {isFa ? 'روند ۷ روز اخیر' : 'Past 7 Days'}
+              {t("Past 7 Days")}
             </h3>
             <p className="m-0 mt-0.5 text-[11px] text-(--label-2)">
-              {isFa ? 'برای جزئیات روی هر روز بزن' : 'Tap any bar for details'}
+              {t("Tap any bar for details")}
             </p>
           </div>
         </div>
@@ -38,7 +39,7 @@ export function HydrationWeeklyChartCard({
       <div className="mb-4 grid grid-cols-3 gap-2">
         <div className="rounded-xl border border-black/5 bg-(--surface-2) p-2.5 text-center dark:border-white/5">
           <div className="text-[10px] font-semibold text-(--label-2)">
-            {isFa ? 'میانگین ۷ روز' : '7d Average'}
+            {t("7d Average")}
           </div>
           <div className="mt-1 text-sm font-black tabular-nums text-(--label)">
             {formatWaterVolume(weeklyTrend.avgDailyMl, isFa)}
@@ -46,18 +47,18 @@ export function HydrationWeeklyChartCard({
         </div>
         <div className="rounded-xl border border-black/5 bg-(--surface-2) p-2.5 text-center dark:border-white/5">
           <div className="text-[10px] font-semibold text-(--label-2)">
-            {isFa ? 'استریک فعلی' : 'Current Streak'}
+            {t("Current Streak")}
           </div>
           <div className="mt-1 flex items-center justify-center gap-1 text-sm font-black tabular-nums text-emerald-600 dark:text-emerald-400">
             <Icon name="flame" size={13} />
             <span>
-              {toPersianDigits(streak)} {isFa ? 'روز' : 'd'}
+              {toPersianDigits(streak)} {t("d")}
             </span>
           </div>
         </div>
         <div className="rounded-xl border border-black/5 bg-(--surface-2) p-2.5 text-center dark:border-white/5">
           <div className="text-[10px] font-semibold text-(--label-2)">
-            {isFa ? 'روزهای کامل' : 'Goals Met'}
+            {t("Goals Met")}
           </div>
           <div className="mt-1 text-sm font-black tabular-nums text-sky-600 dark:text-sky-400">
             {isFa
@@ -113,15 +114,15 @@ export function HydrationWeeklyChartCard({
       <div className="mt-2.5 flex items-center justify-center gap-4 text-[10.5px] text-(--label-2)">
         <span className="flex items-center gap-1">
           <span className="h-2 w-2 rounded-full bg-emerald-500" />
-          {isFa ? 'هدف کامل' : 'Goal met'}
+          {t("Goal met")}
         </span>
         <span className="flex items-center gap-1">
           <span className="h-2 w-2 rounded-full bg-sky-500/60" />
-          {isFa ? 'در مسیر' : 'Partial'}
+          {t("Partial")}
         </span>
         <span className="flex items-center gap-1">
           <span className="h-2 w-2 rounded-full bg-amber-500" />
-          {isFa ? 'کم‌آب' : 'Deficit'}
+          {t("Deficit")}
         </span>
       </div>
     </section>

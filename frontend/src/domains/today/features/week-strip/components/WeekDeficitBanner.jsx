@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import { motion } from 'framer-motion'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import Icon from '@shared/ui/Icon.jsx'
@@ -31,8 +32,8 @@ export default function WeekDeficitBanner({ info, isFa, onDismiss }) {
               type="button"
               onClick={onDismiss}
               className="w-6 h-6 rounded-lg text-rose-500/70 hover:text-rose-700 dark:text-rose-400/70 dark:hover:text-rose-200 hover:bg-rose-500/15 flex items-center justify-center transition-colors cursor-pointer shrink-0"
-              title={isFa ? 'بستن هشدار' : 'Dismiss'}
-              aria-label={isFa ? 'بستن هشدار' : 'Dismiss'}
+              title={t("Dismiss")}
+              aria-label={t("Dismiss")}
             >
               <Icon name="xmark" size={13} />
             </button>
@@ -44,7 +45,7 @@ export default function WeekDeficitBanner({ info, isFa, onDismiss }) {
         {/* {info.firstMissedIso && (
           <div className="mt-2.5 pt-2 border-t border-rose-500/20 flex items-center justify-between gap-2 flex-wrap">
             <span className="text-[10.5px] font-semibold text-rose-800 dark:text-rose-200">
-              {isFa ? 'تمرین این روز را انجام داده‌اید؟' : t('Did you complete this missed session?')}
+              {t("Did you complete this missed session?")}
             </span>
             <div className="flex items-center gap-1.5">
               <button
@@ -59,7 +60,7 @@ export default function WeekDeficitBanner({ info, isFa, onDismiss }) {
                 className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[10.5px] font-black text-white bg-rose-600 hover:bg-rose-500 transition-all cursor-pointer shadow-2xs border-0 active:scale-95"
               >
                 <Icon name="plusCircle" style={{ fontSize: 11 }} />
-                <span>{isFa ? 'ثبت دستی جلسه' : t('Log missed workout')}</span>
+                <span>{t("Log missed workout")}</span>
               </button>
               <button
                 type="button"
@@ -70,7 +71,7 @@ export default function WeekDeficitBanner({ info, isFa, onDismiss }) {
                 className="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[10.5px] font-bold text-[var(--label)] bg-[var(--surface-1)] hover:bg-[var(--surface-3)] border border-rose-500/30 transition-all cursor-pointer active:scale-95"
               >
                 <Icon name="pencil" style={{ fontSize: 10 }} />
-                <span>{isFa ? 'ادیت برنامه' : t('Edit plan')}</span>
+                <span>{t("Edit plan")}</span>
               </button>
             </div>
           </div>

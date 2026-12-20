@@ -1,0 +1,778 @@
+/* ============================================================================
+   Delband/Flutter ReadinessGaugesCard & 3-Tab ReadinessDetailScreen styles
+   Keeps .card.blue.health-card-surface compatibility across light & dark modes.
+   ============================================================================ */
+
+.health-widgets .health-card-surface.card.rscore-card {
+  --rscore-ink: #0a090a;
+  --rscore-muted: #777677;
+  --rscore-track: #ececee;
+  --rscore-soft: #f7f7f9;
+  --rscore-dot-ring: #ffffff;
+  --hc-ink: #0a090a;
+  --hc-muted: #777677;
+  --hc-tint: rgba(15, 159, 122, 0.08);
+  --hc-divider: rgba(15, 23, 42, 0.07);
+  background: rgba(255, 255, 255, 0.96);
+  border: 1px solid rgba(15, 23, 42, 0.06);
+  border-radius: 24px;
+  padding: 16px;
+}
+
+:root[data-theme="dark"] .health-widgets .health-card-surface.card.rscore-card {
+  --rscore-ink: #f8fafc;
+  --rscore-muted: #94a3b8;
+  --rscore-track: rgba(255, 255, 255, 0.12);
+  --rscore-soft: rgba(255, 255, 255, 0.05);
+  --rscore-dot-ring: #17181f;
+  --hc-ink: #f8fafc;
+  --hc-muted: #94a3b8;
+  --hc-tint: rgba(16, 185, 129, 0.14);
+  --hc-divider: rgba(255, 255, 255, 0.08);
+  background: rgba(23, 24, 31, 0.92);
+  border-color: rgba(255, 255, 255, 0.09);
+}
+
+/* Use the standard .card::before corner gradient on score detail cards,
+   tinted by the active tab (readiness=green, recovery=blue, stamina=purple). */
+.health-card-surface.card.rscore-card::before {
+  display: block;
+}
+
+.health-card-surface.card.rscore-card > .health-card-glow {
+  display: none;
+}
+
+.rscore-tab-tone--readiness .health-card-surface.card.rscore-card,
+.health-card-surface.card.rscore-card.rscore-tab-tone--readiness {
+  --card-glow-1: rgba(15, 159, 122, .24);
+  --card-glow-2: rgba(15, 159, 122, .07);
+  --card-glow-1-dark: rgba(16, 185, 129, .18);
+  --card-glow-2-dark: rgba(16, 185, 129, .05);
+}
+
+.rscore-tab-tone--recovery .health-card-surface.card.rscore-card,
+.health-card-surface.card.rscore-card.rscore-tab-tone--recovery {
+  --card-glow-1: rgba(2, 132, 199, .24);
+  --card-glow-2: rgba(2, 132, 199, .07);
+  --card-glow-1-dark: rgba(14, 165, 233, .18);
+  --card-glow-2-dark: rgba(14, 165, 233, .05);
+}
+
+.rscore-tab-tone--stamina .health-card-surface.card.rscore-card,
+.health-card-surface.card.rscore-card.rscore-tab-tone--stamina {
+  --card-glow-1: rgba(139, 92, 246, .24);
+  --card-glow-2: rgba(139, 92, 246, .07);
+  --card-glow-1-dark: rgba(167, 139, 250, .18);
+  --card-glow-2-dark: rgba(167, 139, 250, .05);
+}
+
+/* Dynamic corner bloom matched to the active readiness band */
+.health-card-surface.rscore-tone--optimal[data-health-variant="scores"] {
+  --hc-accent: #0f9f7a;
+  --hc-glow-color: #ccf5e9;
+  --hc-glow-opacity: 0.52;
+}
+.health-card-surface.rscore-tone--moderate[data-health-variant="scores"] {
+  --hc-accent: #d97706;
+  --hc-glow-color: #fde8c8;
+  --hc-glow-opacity: 0.52;
+}
+.health-card-surface.rscore-tone--low[data-health-variant="scores"] {
+  --hc-accent: #e5484d;
+  --hc-glow-color: #ffd5da;
+  --hc-glow-opacity: 0.5;
+}
+.health-card-surface.rscore-tab-tone--readiness[data-health-variant="scores"] {
+  --hc-accent: #0f9f7a;
+  --hc-glow-color: #ccf5e9;
+  --hc-glow-opacity: 0.54;
+}
+.health-card-surface.rscore-tab-tone--recovery[data-health-variant="scores"] {
+  --hc-accent: #41b0f1;
+  --hc-glow-color: #cbeafe;
+  --hc-glow-opacity: 0.54;
+}
+.health-card-surface.rscore-tab-tone--stamina[data-health-variant="scores"] {
+  --hc-accent: #8b5be8;
+  --hc-glow-color: #dfd2ff;
+  --hc-glow-opacity: 0.54;
+}
+
+/* Shared 3-metric strip inside the Hero Card above the tabs */
+.rscore-hero-pills {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  margin-top: 14px;
+}
+
+.rscore-hero-pill {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 8px 6px;
+  border-radius: 14px;
+  border: 1px solid transparent;
+  background: var(--rscore-soft, #f7f7f9);
+  cursor: pointer;
+  transition: background-color 160ms ease, border-color 160ms ease, transform 140ms ease;
+}
+
+.rscore-hero-pill:active {
+  transform: scale(0.97);
+}
+
+.rscore-hero-pill--active {
+  background: color-mix(in srgb, var(--pill-color) 12%, transparent);
+  border-color: color-mix(in srgb, var(--pill-color) 38%, transparent);
+}
+
+.rscore-hero-pill-label {
+  font-size: 9.5px;
+  font-weight: 700;
+  color: var(--rscore-muted, #777677);
+  white-space: nowrap;
+}
+
+.rscore-hero-pill--active .rscore-hero-pill-label {
+  color: var(--pill-color);
+  font-weight: 800;
+}
+
+.rscore-hero-pill-val {
+  font-size: 15px;
+  font-weight: 900;
+  line-height: 1.1;
+  color: var(--rscore-ink, #0a090a);
+}
+
+.rscore-hero-pill--active .rscore-hero-pill-val {
+  color: var(--pill-color);
+}
+
+/* Main horizontal hero layout (dial + 2 supporting bars) */
+.rscore-layout {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 14px;
+}
+
+.rscore-dial {
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+}
+
+.rscore-dial--tap {
+  cursor: pointer;
+  transition: transform 160ms ease;
+}
+
+.rscore-dial--tap:active {
+  transform: scale(0.96);
+}
+
+.rscore-dial svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.rscore-dial-center {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding-inline: 12px;
+}
+
+.rscore-dial-center strong {
+  font-size: 32px;
+  line-height: 1.05;
+  font-weight: 900;
+  color: var(--rscore-ink);
+  letter-spacing: -0.02em;
+}
+
+.rscore-dial--hero .rscore-dial-center strong {
+  font-size: 35px;
+}
+
+.rscore-dial-caption {
+  margin-top: 2px;
+  font-size: 9.5px;
+  font-weight: 800;
+  line-height: 1.3;
+  max-width: 82px;
+}
+
+.rscore-dial-sub {
+  font-size: 9px;
+  font-weight: 700;
+  color: var(--rscore-muted);
+  margin-top: 1px;
+}
+
+@keyframes rscoreArcIn {
+  from { stroke-dashoffset: 100; }
+  to { stroke-dashoffset: 0; }
+}
+
+@keyframes rscoreBreathe {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.09); }
+}
+
+@keyframes rscoreGhostPulse {
+  0%, 100% { stroke-opacity: 0.14; }
+  50% { stroke-opacity: 0.25; }
+}
+
+.rscore-value-arc {
+  animation: rscoreArcIn 900ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.rscore-endcap {
+  animation: rscoreBreathe 3.6s ease-in-out infinite;
+}
+
+.rscore-ghost-arc {
+  animation: rscoreGhostPulse 3.6s ease-in-out infinite;
+}
+
+/* Supporting horizontal bar pills beside the dial (_GaugeBar) */
+.rscore-bars {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.rscore-bar {
+  width: 100%;
+  text-align: start;
+  border: 1px solid color-mix(in srgb, var(--bar-color) 16%, transparent);
+  border-radius: 16px;
+  padding: 10px 11px;
+  background: color-mix(in srgb, var(--bar-color) 9%, transparent);
+  cursor: pointer;
+  transition: transform 150ms ease, background-color 160ms ease, border-color 160ms ease;
+}
+
+.rscore-bar:hover {
+  background: color-mix(in srgb, var(--bar-color) 14%, transparent);
+  border-color: color-mix(in srgb, var(--bar-color) 28%, transparent);
+}
+
+.rscore-bar--optimal .rscore-bar-caption,
+.rscore-bar--moderate .rscore-bar-caption,
+.rscore-bar--low .rscore-bar-caption {
+  color: color-mix(in srgb, var(--bar-color) 78%, var(--rscore-ink));
+}
+
+.rscore-bar:active {
+  transform: scale(0.985);
+}
+
+.rscore-bar-top {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.rscore-bar-icon {
+  color: var(--bar-color);
+  display: inline-flex;
+  flex: none;
+}
+
+.rscore-bar-title {
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--rscore-ink);
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rscore-bar-val {
+  margin-inline-start: auto;
+  font-size: 13px;
+  font-weight: 900;
+  line-height: 1.1;
+  color: var(--bar-color);
+}
+
+.rscore-bar-track {
+  height: 5px;
+  margin-top: 7px;
+  border-radius: 999px;
+  background: var(--rscore-dot-ring);
+  overflow: hidden;
+}
+
+:root[data-theme="dark"] .rscore-bar-track {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.rscore-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--bar-color);
+  transition: width 750ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.rscore-bar-caption {
+  display: block;
+  margin-top: 5px;
+  font-size: 9px;
+  font-weight: 600;
+  color: var(--rscore-muted);
+}
+
+/* Compact telemetry footer strip (coverage + load + active kcal) */
+.rscore-meta-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-top: 12px;
+  padding: 8px 11px;
+  border-radius: 14px;
+  background: var(--rscore-soft);
+  font-size: 10.5px;
+  color: var(--rscore-muted);
+}
+
+.rscore-meta-strip strong {
+  color: var(--rscore-ink);
+  font-weight: 800;
+}
+
+.rscore-meta-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: var(--rscore-dot-ring);
+  color: var(--rscore-ink);
+  font-weight: 800;
+  font-size: 10px;
+}
+
+/* 3-tab segmented switcher (_GaugeTabs) */
+.rscore-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+  height: 44px;
+  padding: 4px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.96);
+  border: 1px solid rgba(15, 23, 42, 0.06);
+  box-shadow: 0 3px 12px rgba(15, 23, 42, 0.04);
+}
+
+:root[data-theme="dark"] .rscore-tabs {
+  background: rgba(23, 24, 31, 0.92);
+  border-color: rgba(255, 255, 255, 0.09);
+}
+
+.rscore-tab {
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--hc-muted, #777677);
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 170ms ease, color 170ms ease;
+}
+
+.rscore-tab--active {
+  background: color-mix(in srgb, var(--tab-color) 13%, transparent);
+  color: var(--tab-color);
+  font-weight: 900;
+}
+
+/* Small info chips beside the hero dial (_HeroChip) */
+.rscore-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px;
+  border-radius: 10px;
+  font-size: 10px;
+  font-weight: 800;
+  background: color-mix(in srgb, var(--chip-color) 11%, transparent);
+  color: var(--chip-color);
+}
+
+/* Ceiling 3-tile grid & 10-step effort scale */
+.rscore-ceiling-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: center;
+  text-align: center;
+  gap: 8px;
+}
+
+.rscore-ceiling-tile {
+  padding: 4px 2px;
+}
+
+.rscore-ceiling-tile + .rscore-ceiling-tile {
+  border-inline-start: 1px solid var(--rscore-track, #ececee);
+}
+
+.rscore-rpe-scale {
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+  height: 22px;
+  margin-top: 12px;
+}
+
+.rscore-rpe-bar {
+  flex: 1;
+  border-radius: 3px;
+  background: var(--rscore-track, #ececee);
+  transition: height 280ms ease, background-color 280ms ease;
+}
+
+/* Interactive score lever rows (_LeverRow) */
+.rscore-lever {
+  width: 100%;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  text-align: start;
+  padding: 11px;
+  border-radius: 16px;
+  background: var(--rscore-soft, #f7f7f9);
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: background-color 180ms ease, border-color 180ms ease;
+}
+
+.rscore-lever--picked {
+  background: color-mix(in srgb, var(--lever-color) 10%, transparent);
+  border-color: color-mix(in srgb, var(--lever-color) 36%, transparent);
+}
+
+/* Achievement badge grid */
+.rscore-badge-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px 10px;
+}
+
+.rscore-medallion {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 6px;
+}
+
+.rscore-medallion-disc {
+  position: relative;
+  width: 58px;
+  height: 58px;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  background: var(--rscore-soft, #f7f7f9);
+  color: var(--rscore-muted, #777677);
+}
+
+.rscore-medallion-disc--earned {
+  background: color-mix(in srgb, var(--badge-color) 16%, transparent);
+  color: var(--badge-color);
+  box-shadow: 0 6px 16px color-mix(in srgb, var(--badge-color) 22%, transparent);
+}
+
+/* Tab panel transition matching Flutter AnimatedSwitcher */
+@keyframes rscoreTabIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.rscore-tab-panel {
+  animation: rscoreTabIn 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Scope switcher tabs inside badges card (_ScopeTabs) */
+.rscore-scope-tabs {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 11px;
+  background: var(--rscore-soft, #f7f7f9);
+}
+
+.rscore-scope-tab {
+  border: 0;
+  border-radius: 8px;
+  padding: 4px 9px;
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--rscore-muted, #777677);
+  background: transparent;
+  cursor: pointer;
+  transition: background-color 160ms ease, color 160ms ease;
+}
+
+.rscore-scope-tab--active {
+  background: var(--scope-color, #0f9f7a);
+  color: #ffffff;
+  font-weight: 800;
+}
+
+/* Medallion progress badge + sheen on freshest earned medal */
+.rscore-medallion-pct {
+  position: absolute;
+  bottom: -4px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-size: 8.5px;
+  font-weight: 900;
+  background: var(--rscore-dot-ring, #fff);
+  color: var(--rscore-ink, #0a090a);
+  border: 1px solid var(--rscore-track, #ececee);
+}
+
+@keyframes rscoreSheen {
+  0%, 70%, 100% { box-shadow: 0 6px 16px color-mix(in srgb, var(--badge-color) 22%, transparent); }
+  85% { box-shadow: 0 0 0 5px color-mix(in srgb, var(--badge-color) 16%, transparent), 0 8px 20px color-mix(in srgb, var(--badge-color) 32%, transparent); }
+}
+
+.rscore-medallion-disc--sheen {
+  animation: rscoreSheen 3.2s ease-in-out infinite;
+}
+
+/* Badge detail modal sheet */
+.rscore-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(10, 9, 10, 0.45);
+  backdrop-filter: blur(4px);
+}
+
+.rscore-modal {
+  width: min(100%, 416px);
+  border-radius: 24px;
+  padding: 18px;
+  background: var(--rscore-dot-ring, #ffffff);
+  box-shadow: 0 20px 48px rgba(0, 0, 0, 0.28);
+  animation: rscoreTabIn 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* ACWR movement load visual zone bar */
+.rscore-acwr-track {
+  position: relative;
+  display: flex;
+  height: 8px;
+  border-radius: 999px;
+  overflow: visible;
+  background: var(--rscore-track, #ececee);
+}
+
+.rscore-acwr-seg--low { width: 35%; background: #41b0f1; border-start-start-radius: 999px; border-end-start-radius: 999px; opacity: 0.72; }
+.rscore-acwr-seg--opt { width: 35%; background: #0f9f7a; opacity: 0.85; }
+.rscore-acwr-seg--high { width: 30%; background: #e5484d; border-start-end-radius: 999px; border-end-end-radius: 999px; opacity: 0.78; }
+
+.rscore-acwr-pin {
+  position: absolute;
+  top: 50%;
+  width: 14px;
+  height: 14px;
+  border-radius: 999px;
+  background: #ffffff;
+  border: 3px solid var(--pin-color, #0f9f7a);
+  transform: translate(-50%, -50%);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.22);
+}
+
+/* 7-day calorie burn bar strip */
+.rscore-cal-bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 5px;
+  height: 54px;
+  position: relative;
+}
+
+.rscore-cal-goal-line {
+  position: absolute;
+  inset-inline: 0;
+  border-top: 1px dashed rgba(249, 115, 22, 0.55);
+  pointer-events: none;
+}
+
+/* Mobile narrowing safeguard */
+@media (max-width: 390px) {
+  .rscore-layout {
+    gap: 9px;
+  }
+  .rscore-dial-center strong {
+    font-size: 27px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rscore-value-arc,
+  .rscore-endcap,
+  .rscore-ghost-arc,
+  .rscore-tab-panel,
+  .rscore-medallion-disc--sheen,
+  .rscore-pulse-dot,
+  .rscore-modal {
+    animation: none !important;
+  }
+  .rscore-bar-fill,
+  .rscore-dial--tap,
+  .rscore-tab,
+  .rscore-lever {
+    transition: none !important;
+  }
+}
+
+/* The sky spans the header and dial. The nearest hill continues into the footer. */
+.rscore-overview { --ridge: #567799; --sky: #bdd9f3; --horizon: #edf5ff; }
+.rscore-tone--optimal { --ridge: #218b81; --sky: #8fe2ed; --horizon: #edfff0; }
+.rscore-tone--moderate { --ridge: #bd6549; --sky: #ffba88; --horizon: #fff3c9; }
+.rscore-tone--low { --ridge: #7263a6; --sky: #b6a7ef; --horizon: #ffe4ef; }
+
+.health-widgets .health-card-surface.card.rscore-overview {
+  --valley: color-mix(in srgb, var(--ridge) 55%, #092039);
+  --rscore-muted: #405167;
+  --hc-muted: #34445a;
+  overflow: hidden;
+  background: linear-gradient(165deg, var(--sky), var(--horizon) 58%, var(--sky));
+}
+:root[data-theme="dark"] .health-widgets .health-card-surface.card.rscore-overview {
+  --ridge-shade: color-mix(in srgb, var(--ridge) 52%, #0c152c);
+  --valley: color-mix(in srgb, var(--ridge) 32%, #0c152c);
+  --rscore-muted: #cbd9ec;
+  --hc-muted: #d3e2f5;
+  background: linear-gradient(160deg, var(--ridge-shade), #111b30 52%, var(--ridge-shade));
+}
+.rscore-overview .hc-head { position: relative; }
+.rscore-overview .hc-head h3 + span { color: var(--hc-muted); }
+.rscore-sky {
+  position: absolute;
+  inset-inline-end: 8%;
+  top: -14px;
+  width: 32%;
+  max-width: 128px;
+  pointer-events: none;
+}
+.rscore-overview .rscore-layout {
+  position: relative;
+  isolation: isolate;
+  margin-inline: -16px;
+  padding: 0 16px 21px;
+}
+.rscore-hills {
+  position: absolute;
+  inset: auto 0 0;
+  width: 100%;
+  height: 94px;
+  color: var(--ridge);
+  pointer-events: none;
+  z-index: -1;
+}
+.rscore-peak { position: relative; }
+.rscore-fox {
+  position: absolute;
+  width: 78px;
+  left: 50%;
+  bottom: -19px;
+  transform: translateX(-50%);
+  pointer-events: none;
+  color: var(--rscore-ink);
+}
+.rscore-overview .rscore-bar {
+  background: linear-gradient(118deg, color-mix(in srgb, var(--bar-color) 20%, var(--rscore-dot-ring)), color-mix(in srgb, var(--bar-color) 5%, var(--rscore-dot-ring)));
+  box-shadow: 0 4px 12px #16375514, inset 0 0 0 1px #ffffff57;
+  padding: 7px 11px 8px;
+}
+.rscore-overview .rscore-bar:hover { box-shadow: inset 0 0 0 1px var(--bar-color); }
+.rscore-overview .rscore-bar-title { font-size: 12px; }
+.rscore-overview .rscore-bar-val { font-size: 18px; }
+.rscore-overview .rscore-bar-track {
+  margin-top: 5px;
+  height: 6px;
+  mask-image: repeating-linear-gradient(90deg, black 0 calc(10% - 2px), transparent calc(10% - 2px) 10%);
+}
+.rscore-overview .rscore-bar-fill {
+  background: linear-gradient(90deg, var(--bar-color), color-mix(in srgb, var(--bar-color) 56%, white));
+}
+.rscore-overview .rscore-bar-caption { font-size: 10px; }
+.rscore-overview .rscore-meta-strip {
+  margin: -1px -16px -16px;
+  border-radius: 0;
+  padding: 7px 16px 13px;
+  color: #e4f4ff;
+  background: var(--valley);
+}
+.rscore-overview .rscore-meta-strip strong { color: white; }
+.rscore-overview .rscore-meta-pill { background: #fff; color: #19304a; }
+:root[data-theme="dark"] .rscore-overview .rscore-bar-val { color: color-mix(in srgb, var(--bar-color) 46%, white); }
+:root[data-theme="dark"] .rscore-hills { color: var(--ridge-shade); }
+:root[data-theme="dark"] .rscore-sky { opacity: .8; }
+@keyframes scoreBeat { 50% { transform: scale(.9); } }
+@media (prefers-reduced-motion: no-preference) {
+  .rscore-heart { transform-origin: center; animation: scoreBeat 1.8s ease-in-out infinite; }
+  .rscore-mist { animation: scoreDrift 10s ease-in-out infinite alternate; }
+  .rscore-tail { transform-origin: 51px 50px; animation: scoreWag 2.6s ease-in-out infinite; }
+  .rscore-eyes { transform-origin: 42px 26px; animation: scoreBlink 4.5s infinite; }
+  .rscore-fox-body { transform-origin: 42px 54px; animation: scoreRest 4s ease-in-out infinite; }
+  .rscore-tone--optimal .rscore-fox-body { animation: scoreHop 3s ease-in-out infinite; }
+  .rscore-tone--optimal .rscore-tail { animation-duration: 1.25s; }
+  .rscore-tone--low .rscore-tail { animation: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rscore-card .rscore-pulse-dot { display: none; }
+}
+@keyframes scoreDrift { to { transform: translateX(24px); } }
+@keyframes scoreWag { 50% { transform: rotate(-18deg); } }
+@keyframes scoreBlink { 0%, 91%, 97%, 100% { transform: scaleY(1); } 94% { transform: scaleY(.1); } }
+@keyframes scoreRest { 50% { transform: scaleY(.94); } }
+@keyframes scoreHop {
+  0%, 64%, 87%, 100% { transform: none; }
+  69%, 83% { transform: scale(1.04, .94); }
+  76% { transform: translateY(-5px); }
+}
+@container (max-width: 290px) {
+  .rscore-overview .rscore-bar { padding-inline: 7px; }
+  .rscore-card .rscore-bar-top { gap: 3px; }
+  .rscore-overview .rscore-bar-icon { width: 18px; height: 22px; }
+  .rscore-overview .rscore-bar-title { font-size: 10.5px; white-space: normal; }
+  .rscore-overview .rscore-bar-val { font-size: 15px; }
+}
+:root[data-theme="dark"] .rscore-peak .rscore-dial-caption { filter: brightness(1.55); }
+.rscore-overview .hc-head h3 + span { padding-inline-end: clamp(42px, 17cqi, 80px); }
+:root:not([data-theme="dark"]) .rscore-overview .rscore-dial-caption { filter: brightness(.68); }

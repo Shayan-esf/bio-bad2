@@ -67,24 +67,24 @@ export default function ActivityHeatmapCard({ S, nav, workouts, monthW, bwDelta3
     return [
       {
         key: 'total',
-        label: isFa ? 'کل جلسات' : t('Total'),
+        label: t("Total"),
         value: num(workouts.length),
-        unit: isFa ? 'جلسه' : t('Workouts'),
-        action: isFa ? 'مشاهده تحلیل و راهنمای کل جلسات' : 'View total workouts analysis',
+        unit: t("Workouts"),
+        action: t("View total workouts analysis"),
       },
       {
         key: 'month',
-        label: isFa ? 'ماه جاری' : t('This month'),
+        label: t("This month"),
         value: num(resolvedMonthW),
-        unit: isFa ? 'جلسه' : t('Workouts'),
-        action: isFa ? 'مشاهده تحلیل جلسات ماه جاری' : 'View this month workouts analysis',
+        unit: t("Workouts"),
+        action: t("View this month workouts analysis"),
       },
       {
         key: 'adherence',
-        label: isFa ? 'پایبندی ۲۸ روزه' : t('28d adherence'),
+        label: t("28d adherence"),
         value: num(adherence.score),
-        unit: isFa ? '٪' : '%',
-        action: isFa ? 'مشاهده تحلیل پیوستگی و وفاداری' : 'View adherence analysis',
+        unit: t("%"),
+        action: t("View adherence analysis"),
       },
     ]
   }, [isFa, workouts.length, resolvedMonthW, adherence.score])
@@ -93,8 +93,8 @@ export default function ActivityHeatmapCard({ S, nav, workouts, monthW, bwDelta3
     <>
       <section className="card blue card-spec min-w-0" aria-labelledby="annual-activity-title">
         <CardHeader
-          title={isFa ? 'پیوستگی تمرین' : 'Consistency'}
-          subtitle={isFa ? '۵۲ هفتهٔ اخیر' : 'Last 52 weeks'}
+          title={t("Consistency")}
+          subtitle={t("Last 52 weeks")}
           icon="calendar"
           tone="blue"
           showOpen={false}
@@ -104,8 +104,8 @@ export default function ActivityHeatmapCard({ S, nav, workouts, monthW, bwDelta3
               value={metric}
               onChange={next => useStore.getState().update(s => { s.heatmapMetric = next })}
               options={[
-                { value: 'time', label: isFa ? 'زمان' : t('Time') },
-                { value: 'vol', label: isFa ? 'حجم' : 'Volume', 'aria-label': isFa ? 'حجم تمرین' : 'Training volume' },
+                { value: 'time', label: t("Time") },
+                { value: 'vol', label: t("Volume"), 'aria-label': t("Training volume") },
               ]}
             />
           }
@@ -128,7 +128,7 @@ export default function ActivityHeatmapCard({ S, nav, workouts, monthW, bwDelta3
               <button
                 type="button"
                 className="inline-flex min-h-8 min-w-0 items-center gap-1 rounded-lg border border-[var(--sep)] bg-[var(--surface-2)] px-2 text-[11px] font-semibold text-[var(--label)] transition-colors hover:bg-[var(--surface-3)] focus-visible:outline-2 focus-visible:outline-blue-500"
-                aria-label={isFa ? 'تاریخچهٔ تمرین' : 'Workout history'}
+                aria-label={t("Workout history")}
                 onClick={() => nav('/history')}
               >
                 <Icon name="calendar" size={13} className="shrink-0" />
@@ -150,7 +150,7 @@ export default function ActivityHeatmapCard({ S, nav, workouts, monthW, bwDelta3
                 type="button"
                 onClick={() => nav('/history')}
                 className="inline-flex items-center gap-1 rounded-full px-2 py-1 text-xs font-semibold text-[var(--label-2)] transition-colors hover:bg-[var(--surface-2)] hover:text-[var(--label)] active:scale-95"
-                aria-label={isFa ? 'تاریخچهٔ تمرین' : 'Workout history'}
+                aria-label={t("Workout history")}
               >
                 <span>{t('History')}</span>
                 <Icon name={isFa ? 'chevronLeft' : 'chevronRight'} className="text-current" />

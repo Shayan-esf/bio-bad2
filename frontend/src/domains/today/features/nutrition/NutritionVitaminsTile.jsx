@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import React from 'react'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import RosterChips from './RosterChips.jsx'
@@ -14,7 +15,7 @@ export default function NutritionVitaminsTile({
       <div className="relative z-10 flex items-center justify-between gap-1 text-[11px]">
         <span className="font-bold text-[var(--label-2)] flex items-center gap-1.5">
           <span className="w-1.5 h-1.5 rounded-full bg-purple-500" />
-          {isFa ? 'ویتامین‌ها' : 'Vitamins'}
+          {t("Vitamins")}
         </span>
         <span className="font-black text-purple-500 px-1.5 py-0.5 rounded-md bg-purple-500/10 text-[10px]">
           {toPersianDigits(vitaminsTakenCount)}/{toPersianDigits(activeVitamins.length)}
@@ -25,7 +26,7 @@ export default function NutritionVitaminsTile({
         <div className="relative z-10 my-2 flex items-center gap-3">
           <div className="shrink-0 pe-3 border-e border-[var(--sep)]">
             {vitaminsTakenCount === activeVitamins.length && activeVitamins.length > 0 ? (
-              <span className="text-[11.5px] font-black text-emerald-500">{isFa ? 'کامل مصرف شد' : 'Complete'}</span>
+              <span className="text-[11.5px] font-black text-emerald-500">{t("Complete")}</span>
             ) : (
               <>
                 <div className="flex items-baseline gap-1">
@@ -57,7 +58,7 @@ export default function NutritionVitaminsTile({
           <div className="relative z-10 my-2.5">
             <div className="text-[12px] font-extrabold text-[var(--label)]">
               {vitaminsTakenCount === activeVitamins.length && activeVitamins.length > 0 ? (
-                <span className="text-emerald-500 text-[11px] font-black">{isFa ? 'کامل مصرف شد' : 'Complete'}</span>
+                <span className="text-emerald-500 text-[11px] font-black">{t("Complete")}</span>
               ) : (
                 <span>
                   {toPersianDigits(Math.max(0, activeVitamins.length - vitaminsTakenCount))}{' '}

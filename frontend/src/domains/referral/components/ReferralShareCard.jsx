@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import React, { useState } from 'react'
 import Icon from '@shared/ui/Icon.jsx'
 import ReferralGift3dSvg from '@shared/ui/ReferralGift3dSvg.jsx'
@@ -28,7 +29,7 @@ export default function ReferralShareCard({
       toast(isFa ? `کد معرف ${referralCode} کپی شد!` : 'Referral code copied!')
       setTimeout(() => setCopiedCode(false), 2200)
     } catch {
-      toast(isFa ? 'امکان کپی خودکار فراهم نیست' : 'Failed to copy')
+      toast(t("Failed to copy"))
     }
   }
 
@@ -36,10 +37,10 @@ export default function ReferralShareCard({
     try {
       await navigator.clipboard.writeText(shareUrl)
       setCopiedLink(true)
-      toast(isFa ? 'لینک اختصاصی دعوت کپی شد!' : 'Invite link copied!')
+      toast(t("Invite link copied!"))
       setTimeout(() => setCopiedLink(false), 2200)
     } catch {
-      toast(isFa ? 'امکان کپی خودکار فراهم نیست' : 'Failed to copy')
+      toast(t("Failed to copy"))
     }
   }
 
@@ -47,7 +48,7 @@ export default function ReferralShareCard({
     if (navigator.share) {
       try {
         await navigator.share({
-          title: isFa ? 'دعوت به بیوپاد (BioPod)' : 'Join BioPod',
+          title: t("Join BioPod"),
           text: shareMsg,
           url: shareUrl,
         })
@@ -116,11 +117,11 @@ export default function ReferralShareCard({
         <div className="space-y-1.5 min-w-0 flex-1">
           <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-800 dark:text-amber-200 border border-amber-500/30 text-[11px] font-black">
             <Icon name="sparkles" size={13} className="text-amber-500" />
-            <span>{isFa ? 'برنامه ویژه معرفان بیوپاد' : 'BioPod Ambassador Club'}</span>
+            <span>{t("BioPod Ambassador Club")}</span>
           </div>
 
           <h2 className="text-lg sm:text-xl font-black text-slate-900 dark:text-slate-50 tracking-tight">
-            {isFa ? 'کد و لینک دعوت اختصاصی شما' : 'Your Referral Code & Link'}
+            {t("Your Referral Code & Link")}
           </h2>
 
           <p className="text-xs text-[var(--label-2)] leading-relaxed font-medium">
@@ -144,10 +145,10 @@ export default function ReferralShareCard({
           </div>
           <div className="min-w-0">
             <div className="font-extrabold text-[var(--label)] text-[11.5px]">
-              {isFa ? 'برای دوستان شما:' : 'For your friends:'}
+              {t("For your friends:")}
             </div>
             <div className="text-[10.5px] font-semibold text-amber-700 dark:text-amber-300">
-              {isFa ? '۲۰٪ تخفیف اولین خرید اشتراک' : '20% OFF first subscription'}
+              {t("20% OFF first subscription")}
             </div>
           </div>
         </div>
@@ -158,10 +159,10 @@ export default function ReferralShareCard({
           </div>
           <div className="min-w-0">
             <div className="font-extrabold text-[var(--label)] text-[11.5px]">
-              {isFa ? 'برای شما:' : 'For you:'}
+              {t("For you:")}
             </div>
             <div className="text-[10.5px] font-semibold text-orange-700 dark:text-orange-300">
-              {isFa ? '۱ توکن پاداش + روزهای رایگان اشتراک' : '1 Token + Free Subscription days'}
+              {t("1 Token + Free Subscription days")}
             </div>
           </div>
         </div>
@@ -175,7 +176,7 @@ export default function ReferralShareCard({
           </div>
           <div>
             <div className="text-[10px] font-bold text-[var(--label-2)]">
-              {isFa ? 'توکن موجود شما' : 'Available Tokens'}
+              {t("Available Tokens")}
             </div>
             <div className="text-sm sm:text-base font-black text-amber-600 dark:text-amber-400">
               {isFa ? `${toPersianDigits(referralTokens)} توکن` : `${referralTokens} Tokens`}
@@ -188,7 +189,7 @@ export default function ReferralShareCard({
         <div className="flex items-center gap-2.5 text-end">
           <div>
             <div className="text-[10px] font-bold text-[var(--label-2)]">
-              {isFa ? 'دعوت‌های موفق شما' : 'Total Referred'}
+              {t("Total Referred")}
             </div>
             <div className="text-sm sm:text-base font-black text-sky-600 dark:text-sky-400">
               {isFa ? `${toPersianDigits(totalReferredCount)} نفر` : `${totalReferredCount} Friends`}
@@ -205,21 +206,21 @@ export default function ReferralShareCard({
         <div className="flex items-center justify-between mb-2">
           <div className="flex items-center gap-2">
             <span className="text-[10.5px] font-bold text-[var(--label-2)] uppercase tracking-wider">
-              {isFa ? 'کد معرف اختصاصی شما' : 'Your Vanity Code'}
+              {t("Your Vanity Code")}
             </span>
             <button
               type="button"
               onClick={openCustomizeModal}
               className="inline-flex items-center gap-1 text-[11px] font-black text-amber-600 dark:text-amber-400 hover:text-amber-700 dark:hover:text-amber-300 transition-colors"
-              title={isFa ? 'شخصی‌سازی به نام دلخواه' : 'Customize Code'}
+              title={t("Customize Code")}
             >
               <Icon name="edit" size={11} />
-              <span>{isFa ? 'شخصی‌سازی کد' : 'Customize'}</span>
+              <span>{t("Customize")}</span>
             </button>
           </div>
 
           <span className="text-[10px] font-extrabold text-amber-600/80 dark:text-amber-400/80">
-            {isFa ? '۱ کلیک برای کپی' : 'Click to copy'}
+            {t("Click to copy")}
           </span>
         </div>
 
@@ -244,7 +245,7 @@ export default function ReferralShareCard({
             }`}
           >
             <Icon name={copiedCode ? 'check' : 'copy'} size={15} />
-            <span>{copiedCode ? (isFa ? 'کپی شد!' : 'Copied!') : (isFa ? 'کپی کد' : 'Copy Code')}</span>
+            <span>{copiedCode ? (t("Copied!")) : (t("Copy Code"))}</span>
           </button>
         </div>
 
@@ -259,7 +260,7 @@ export default function ReferralShareCard({
             className="text-[11px] font-bold text-amber-600 dark:text-amber-400 hover:underline shrink-0 inline-flex items-center gap-1"
           >
             <Icon name={copiedLink ? 'check' : 'link'} size={12} />
-            <span>{copiedLink ? (isFa ? 'لینک کپی شد' : 'Copied') : (isFa ? 'کپی لینک' : 'Copy Link')}</span>
+            <span>{copiedLink ? (t("Copied")) : (t("Copy Link"))}</span>
           </button>
         </div>
       </div>
@@ -267,7 +268,7 @@ export default function ReferralShareCard({
       {/* Direct Social Messenger Chips (تلگرام، واتساپ، پیامک) */}
       <div className="mt-4 relative z-10">
         <div className="text-[11px] font-extrabold text-[var(--label-2)] mb-2 text-start">
-          {isFa ? 'ارسال سریع به پیام‌رسان‌ها:' : 'Quick Share to:'}
+          {t("Quick Share to:")}
         </div>
 
         <div className="grid grid-cols-4 gap-2">
@@ -317,7 +318,7 @@ export default function ReferralShareCard({
           className="w-full flex items-center justify-center gap-2 py-3 px-5 rounded-2xl bg-gradient-to-r from-amber-500 via-orange-500 to-amber-600 text-slate-950 font-black text-xs sm:text-sm hover:brightness-105 active:scale-[0.98] transition-all shadow-md shadow-orange-500/20 cursor-pointer"
         >
           <Icon name="share" size={17} />
-          <span>{isFa ? 'اشتراک‌گذاری هوشمند در تمام اپلیکیشن‌ها' : 'Smart Share in All Apps'}</span>
+          <span>{t("Smart Share in All Apps")}</span>
         </button>
       </div>
     </div>

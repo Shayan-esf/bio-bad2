@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import React, { useState } from 'react'
 import SubPageHeader from '@shared/ui/SubPageHeader.jsx'
 import Icon from '@shared/ui/Icon.jsx'
@@ -49,20 +50,20 @@ export default function CoachProfileView() {
   if (!coach) {
     return (
       <div className="narrow px-3 py-3 sm:px-0">
-        <SubPageHeader title={isFa ? 'پروفایل مربی' : 'Coach profile'} backLabel={isFa ? 'مربیان' : 'Coaches'} onBack={back} />
+        <SubPageHeader title={t("Coach profile")} backLabel={t("Coaches")} onBack={back} />
         <div className="p-10 text-center rounded-3xl bg-[var(--surface)] border border-[var(--sep)]">
           <div className="w-12 h-12 rounded-2xl bg-[var(--surface-2)] text-[var(--label-3)] flex items-center justify-center mx-auto mb-3">
             <Icon name="personCircle" size={22} />
           </div>
           <div className="text-xs font-black text-[var(--label)]">
-            {isFa ? 'این مربی پیدا نشد یا در دسترس نیست' : 'This coach was not found or is unavailable'}
+            {t("This coach was not found or is unavailable")}
           </div>
           <button
             type="button"
             onClick={() => nav('/coaches', { replace: true })}
             className="mt-4 px-4 py-2 rounded-xl bg-amber-500 text-stone-950 text-[11.5px] font-black cursor-pointer"
           >
-            {isFa ? 'بازگشت به لیست مربیان' : 'Back to coaches'}
+            {t("Back to coaches")}
           </button>
         </div>
       </div>
@@ -76,7 +77,7 @@ export default function CoachProfileView() {
 
   return (
     <div className="narrow px-2 sm:px-0 py-2 sm:py-3.5">
-      <SubPageHeader title={isFa ? 'پروفایل مربی' : 'Coach profile'} backLabel={isFa ? 'مربیان' : 'Coaches'} onBack={back} />
+      <SubPageHeader title={t("Coach profile")} backLabel={t("Coaches")} onBack={back} />
 
       <CoachProfileHero
         coach={coach}

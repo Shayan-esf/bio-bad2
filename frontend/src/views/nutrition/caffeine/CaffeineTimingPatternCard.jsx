@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import CardIcon from '@shared/ui/CardIcon.jsx'
 
@@ -11,10 +12,10 @@ export function CaffeineTimingPatternCard({ timingPattern, isFa = true }) {
           <CardIcon name="clock" tone="coffee" size="sm" />
           <div className="min-w-0">
             <h3 className="m-0 text-sm font-black text-(--label)">
-              {isFa ? 'الگوی ساعتی مصرف (۱۴ روز)' : 'Time-of-Day Pattern (14d)'}
+              {t("Time-of-Day Pattern (14d)")}
             </h3>
             <p className="m-0 mt-0.5 text-[11px] text-(--label-2)">
-              {isFa ? 'سهم مصرف در هر بازهٔ شبانه‌روز' : 'Share of intake by time window'}
+              {t("Share of intake by time window")}
             </p>
           </div>
         </div>

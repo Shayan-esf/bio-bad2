@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import { ALL_MASCOT_STATES, MASCOT_STATES } from './lib/titan-states.js'
 
 /**
@@ -10,11 +11,11 @@ export default function BioTitanAdminPanel({ activeKey, calculatedKey, isFa = tr
       <div className="mb-2 flex items-center justify-between gap-2 text-[10.5px] font-bold text-[var(--label-2)]">
         <span className="flex items-center gap-1.5">
           <span className="rounded border border-[var(--sep)] bg-[var(--surface-2)] px-1.5 py-0.5 text-[9px] font-black text-[var(--label-3)]">
-            {isFa ? 'پنل تست ادمین' : 'Admin test'}
+            {t("Admin test")}
           </span>
-          {isFa ? 'پیش‌نمایش ۷ استیت کاراکتر' : 'Preview 7 character states'}
+          {t("Preview 7 character states")}
         </span>
-        <span className="text-[9.5px] text-[var(--label-3)]">{isFa ? 'فقط ادمین' : 'Admin only'}</span>
+        <span className="text-[9.5px] text-[var(--label-3)]">{t("Admin only")}</span>
       </div>
 
       <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-4 lg:grid-cols-7">
@@ -38,7 +39,7 @@ export default function BioTitanAdminPanel({ activeKey, calculatedKey, isFa = tr
               <span className="block truncate text-[10px] font-bold">{isFa ? state.labelFa : state.labelEn}</span>
               {live && (
                 <span className="mt-0.5 block text-[8.5px] font-bold text-[var(--status-good-text)]">
-                  {isFa ? 'واقعی' : 'Live'}
+                  {t("Live")}
                 </span>
               )}
             </button>

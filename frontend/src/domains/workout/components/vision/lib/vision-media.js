@@ -1,5 +1,6 @@
 import { drawView, viewAspect } from '@domains/workout/lib/workout-card.js'
 import { MOBILE, shareExportBlob } from '@app/lib/mobile.js'
+import { getLang, RTL_LANGS, t } from '@shared/lib/i18n/i18n.js'
 import { drawMuscles, muscleNames, visibleTargets } from './muscle-overlay.js'
 
 export function videoType() {
@@ -32,7 +33,7 @@ export function recordStream(stream) {
 
 function label(ctx, text, y, size, color = '#fff') {
   ctx.textAlign = 'center'
-  ctx.direction = 'rtl'
+  ctx.direction = RTL_LANGS.has(getLang()) ? 'rtl' : 'ltr'
   ctx.font = 'bold ' + size + 'px ' + getComputedStyle(document.body).fontFamily
   ctx.fillStyle = color
   ctx.fillText(text, 270, y, 490)
@@ -205,11 +206,11 @@ export function drawBiopadOutro(ctx, progress) {
       ? getComputedStyle(document.body).fontFamily
       : 'sans-serif'
 
-    ctx.direction = 'rtl'
+    ctx.direction = RTL_LANGS.has(getLang()) ? 'rtl' : 'ltr'
     ctx.textAlign = 'center'
     ctx.font = '900 38px ' + fontFamily
     ctx.fillStyle = '#f8fafc'
-    ctx.fillText('بیوپاد', cx, cy + 132 + slideY)
+    ctx.fillText(t('BioPad'), cx, cy + 132 + slideY)
 
     // @biopadto pill with subtle shimmer sweep
     const pillW = 228
@@ -239,11 +240,14 @@ export function drawBiopadOutro(ctx, progress) {
 
 export function setCaption(clip) {
   if (clip.summary.overlayOnly) {
-    return clip.duration ? 'مدت کلیپ · ' + Math.max(1, Math.round(clip.duration / 1000)) + ' ثانیه' : 'نقشهٔ عضلات حرکت'
+    return clip.duration
+      ? t('Clip duration · {0} sec', Math.max(1, Math.round(clip.duration / 1000)))
+      : t('Exercise muscle map')
   }
   const count = clip.summary.correctedReps ?? clip.summary.completedSec ?? clip.summary.completedReps
-  const side = clip.side ? (clip.side === 'L' ? ' چپ' : ' راست') : ''
-  return 'ست ' + (clip.index + 1) + side + ' · ' + count + (clip.summary.isTimed ? ' ثانیه' : ' تکرار')
+  const side = clip.side ? ' ' + (clip.side === 'L' ? t('Left') : t('Right')) : ''
+  const unit = clip.summary.isTimed ? t('sec') : t('reps')
+  return t('Set {0}{1} · {2} {3}', clip.index + 1, side, count, unit)
 }
 
 export async function muscleCard(clips, body) {
@@ -261,16 +265,16 @@ export async function muscleCard(clips, body) {
   ctx.fillStyle = '#091426'
   ctx.fillRect(0, 0, 540, 960)
   drawBiopadMark(ctx, 270, 62, 48, { glow: 0.45 })
-  label(ctx, 'بیوپاد', 112, 22, '#67e8f9')
-  label(ctx, clips.length === 1 ? clips[0].title : 'خلاصهٔ تمرین', 156, 32)
-  label(ctx, clips.length === 1 ? setCaption(clips[0]) : clips.length + ' کلیپ منتخب', 198, 22)
+  label(ctx, t('BioPad'), 112, 22, '#67e8f9')
+  label(ctx, clips.length === 1 ? clips[0].title : t('Workout summary'), 156, 32)
+  label(ctx, clips.length === 1 ? setCaption(clips[0]) : t('{0} selected clips', clips.length), 198, 22)
   for (const [index, view] of [shape.front, shape.back].entries()) {
     const w = Math.min(216, 440 / viewAspect(view))
     drawView(ctx, view, { x: 150 + index * 240 - w / 2, y: 242, w, h: w * viewAspect(view) },
       levels, { sil: '#42536b', levels: ['#53657e', '#53d9e7', '#ff7059'] })
   }
-  if (primary.length) label(ctx, 'عضلات اصلی · ' + muscleNames(primary), 762, 26, '#ff9179')
-  if (secondary.length) label(ctx, 'کمکی · ' + muscleNames(secondary), 825, 23, '#67e8f9')
+  if (primary.length) label(ctx, t('Primary muscles · {0}', muscleNames(primary)), 762, 26, '#ff9179')
+  if (secondary.length) label(ctx, t('Helper · {0}', muscleNames(secondary)), 825, 23, '#67e8f9')
   ctx.save()
   ctx.direction = 'ltr'
   ctx.textAlign = 'center'
@@ -436,7 +440,7 @@ export async function sendMedia(blob, save = false) {
   if (MOBILE) return shareExportBlob(blob, name)
   const file = new File([blob], name, { type })
   if (!save && navigator.canShare?.({ files: [file] })) {
-    return navigator.share({ files: [file], title: 'بیوپاد' })
+    return navigator.share({ files: [file], title: t('BioPad') })
   }
   const link = document.createElement('a')
   link.download = name

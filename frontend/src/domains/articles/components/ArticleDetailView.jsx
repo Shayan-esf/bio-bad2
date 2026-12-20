@@ -5,7 +5,7 @@ import { useParams, useNavigate } from 'react-router-dom'
 import Icon from '@shared/ui/Icon.jsx'
 import PageHeader from '@shared/ui/PageHeader.jsx'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
-import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
+import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import { useUI } from '@store/ui/useUI.js'
 import { api } from '@shared/api/api.js'
 import { useArticlesAccess } from '../hooks/useArticlesAccess.js'
@@ -46,7 +46,7 @@ export default function ArticleDetailView() {
           setLikesCount(res.article.likes || 0)
         }
       } catch (err) {
-        toast(isFa ? 'محتوای مورد نظر یافت نشد' : 'Content not found')
+        toast(t("Content not found"))
         nav('/articles')
       } finally {
         if (!unmounted) setLoading(false)
@@ -87,14 +87,14 @@ export default function ArticleDetailView() {
       }).catch(() => {})
     } else {
       navigator.clipboard?.writeText(window.location.href)
-      toast(isFa ? 'لینک این مطلب در کلیپ‌بورد کپی شد' : 'Link copied to clipboard')
+      toast(t("Link copied to clipboard"))
     }
   }
 
   if (loading) {
     return (
       <div className="narrow" style={{ padding: '80px 20px', textAlign: 'center', color: 'var(--label-3)' }}>
-        {isFa ? 'درحال بارگذاری محتوا...' : 'Loading content...'}
+        {t("Loading content...")}
       </div>
     )
   }
@@ -125,9 +125,9 @@ export default function ArticleDetailView() {
         iconSize="sm"
         sticky={true}
         onBack={() => (window.history.length > 1 ? nav(-1) : nav('/articles'))}
-        backAriaLabel={isFa ? 'بازگشت' : 'Back'}
+        backAriaLabel={t("Back")}
         onShare={handleShare}
-        shareTitle={isFa ? 'اشتراک‌گذاری' : 'Share'}
+        shareTitle={t("Share")}
       />
 
       {/* 2. Cover Banner */}
@@ -248,7 +248,7 @@ export default function ArticleDetailView() {
             </div>
             <div>
               <div style={{ fontWeight: 800, fontSize: 14, color: 'var(--label)' }}>
-                {isFa ? 'پخش آنلاین پادکست' : 'Listen to Episode'}
+                {t("Listen to Episode")}
               </div>
               <div style={{ fontSize: 11, color: 'var(--label-3)' }}>
                 {article.duration || 'کیفیت بالا (320kbps)'}
@@ -358,7 +358,7 @@ export default function ArticleDetailView() {
           }}
         >
           <Icon name="heart" style={{ color: liked ? '#dc2626' : 'var(--label-3)' }} />
-          <span>{liked ? (isFa ? 'پسندیدید' : 'Liked') : (isFa ? 'پسندیدن' : 'Like')} ({toPersianDigits(likesCount)})</span>
+          <span>{liked ? (t("Liked")) : (t("Like"))} ({toPersianDigits(likesCount)})</span>
         </button>
 
         <button
@@ -379,7 +379,7 @@ export default function ArticleDetailView() {
           }}
         >
           <Icon name="share" size={14} />
-          <span>{isFa ? 'ارسال به دوستان' : 'Share'}</span>
+          <span>{t("Share")}</span>
         </button>
       </div>
     </div>

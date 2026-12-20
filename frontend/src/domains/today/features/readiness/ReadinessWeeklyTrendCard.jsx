@@ -12,20 +12,22 @@ export default function ReadinessWeeklyTrendCard({ S, targetIso }) {
   const weekData = calculateWeeklyReadinessHistory(S, targetIso, 7)
 
   const avgScore = useMemo(() => {
-    if (!weekData.length) return 70
-    return Math.round(weekData.reduce((acc, d) => acc + d.score, 0) / weekData.length)
+    const known = weekData.filter(d => d.score != null)
+    return known.length ? Math.round(known.reduce((acc, d) => acc + d.score, 0) / known.length) : null
   }, [weekData])
 
   const { avgTone, avgStatus } = useMemo(() => {
-    if (avgScore >= 85) return { avgTone: '#10B981', avgStatus: isFa ? 'ریکاوری عالی' : t('Excellent') }
-    if (avgScore >= 70) return { avgTone: '#0284C7', avgStatus: isFa ? 'شارژ مطلوب' : t('Optimal') }
-    if (avgScore >= 55) return { avgTone: '#F59E0B', avgStatus: isFa ? 'خستگی متوسط' : t('Moderate') }
-    return { avgTone: '#EF4444', avgStatus: isFa ? 'نیاز به استراحت' : t('Low') }
+    if (avgScore == null) return { avgTone: '#94A3B8', avgStatus: t("Insufficient data") }
+    if (avgScore >= 85) return { avgTone: '#10B981', avgStatus: t("Excellent") }
+    if (avgScore >= 70) return { avgTone: '#0284C7', avgStatus: t("Optimal") }
+    if (avgScore >= 55) return { avgTone: '#F59E0B', avgStatus: t("Moderate") }
+    return { avgTone: '#EF4444', avgStatus: t("Low") }
   }, [avgScore, isFa])
 
   const { maxDay, minDay, maxWeekday, minWeekday } = useMemo(() => {
-    if (!weekData.length) return {}
-    const sorted = [...weekData].sort((a, b) => b.score - a.score)
+    const known = weekData.filter(d => d.score != null)
+    if (!known.length) return {}
+    const sorted = [...known].sort((a, b) => b.score - a.score)
     const max = sorted[0]
     const min = sorted[sorted.length - 1]
     const maxDate = new Date(max.dateIso + 'T12:00:00')
@@ -46,10 +48,10 @@ export default function ReadinessWeeklyTrendCard({ S, targetIso }) {
           <CardIcon name="bolt" tone="cyan" size="md" />
           <div className="min-w-0">
             <h3 className="m-0 text-sm sm:text-[15px] font-black text-[var(--label)] leading-snug">
-              {t('7-Day Battery Charge Trend')}
+              {t("7-day recovery trend")}
             </h3>
             <span className="text-[11px] text-[var(--label-2)] block truncate font-medium">
-              {t('CNS recovery trajectory')}
+              {t("Days with sufficient data")}
             </span>
           </div>
         </div>
@@ -78,7 +80,7 @@ export default function ReadinessWeeklyTrendCard({ S, targetIso }) {
           return (
             <div
               key={d.dateIso}
-              title={`${d.dayName} (${d.dateIso}): ${isFa ? toPersianDigits(d.score) : d.score}%`}
+              title={`${d.dayName} (${d.dateIso}): ${d.score == null ? '—' : fmtNum(d.score)}`}
               className={`flex flex-col items-center py-2 px-0.5 sm:px-1 rounded-2xl transition-all duration-200 select-none ${
                 isToday
                   ? 'bg-sky-500/15 dark:bg-sky-400/20 border border-sky-500/40 dark:border-sky-400/40 shadow-xs ring-1 ring-sky-500/25 scale-[1.03] z-1'
@@ -90,7 +92,7 @@ export default function ReadinessWeeklyTrendCard({ S, targetIso }) {
                 className="text-[11px] sm:text-xs font-black leading-none mb-1.5 tabular-nums"
                 style={{ color: d.tone }}
               >
-                {isFa ? toPersianDigits(d.score) : d.score}
+                {d.score == null ? '—' : fmtNum(d.score)}
               </span>
 
               {/* Physical Battery Cell Primitive */}
@@ -104,7 +106,7 @@ export default function ReadinessWeeklyTrendCard({ S, targetIso }) {
                   <div
                     className="w-full rounded-[4px] transition-all duration-700 ease-out relative"
                     style={{
-                      height: `${Math.max(8, Math.min(100, d.score))}%`,
+                      height: `${d.score == null ? 0 : Math.max(0, Math.min(100, d.score))}%`,
                       backgroundColor: d.tone,
                       boxShadow: isToday ? `0 0 8px ${d.tone}66` : 'none',
                     }}
@@ -129,7 +131,7 @@ export default function ReadinessWeeklyTrendCard({ S, targetIso }) {
                     isToday ? 'font-black text-sky-600 dark:text-sky-400' : 'font-medium text-[var(--label-3)]'
                   }`}
                 >
-                  {isToday ? (isFa ? 'امروز' : 'Today') : dayNum}
+                  {isToday ? (t("Today")) : dayNum}
                 </span>
               </div>
             </div>

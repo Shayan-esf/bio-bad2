@@ -1,6 +1,6 @@
 import Icon from '@shared/ui/Icon.jsx'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
-import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
+import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 
 export default function HealthSyncBanner({
   lastSyncAt,
@@ -25,13 +25,13 @@ export default function HealthSyncBanner({
         <div>
           <span className="text-[12.5px] font-bold text-[var(--label)] block">
             {isConnected
-              ? (isFa ? 'پایشگر و ساعت هوشمند متصل است' : 'Wearable Sensor Connected')
-              : (isFa ? 'پایشگر متصل نیست' : 'No Sensor Connected')}
+              ? (t("Wearable Sensor Connected"))
+              : (t("No Sensor Connected"))}
           </span>
           <span className="text-[10.5px] text-[var(--label-2)] block">
             {timeStr
               ? (isFa ? `آخرین دریافت داده: ${toPersianDigits(timeStr)}` : `Last update: ${timeStr}`)
-              : (isFa ? 'جهت همگام‌سازی ضربه بزنید' : 'Tap to synchronize telemetry')}
+              : (t("Tap to synchronize telemetry"))}
           </span>
         </div>
       </div>
@@ -44,14 +44,14 @@ export default function HealthSyncBanner({
           className="px-2.5 py-1.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-600 dark:text-emerald-400 text-[11px] font-bold flex items-center gap-1 transition-all active:scale-95 disabled:opacity-50"
         >
           <Icon name="history" className={syncing ? 'animate-spin' : ''} style={{ fontSize: 12 }} />
-          <span>{syncing ? (isFa ? 'دریافت...' : 'Syncing...') : (isFa ? 'سینک' : 'Sync')}</span>
+          <span>{syncing ? (t("Syncing...")) : (t("Sync"))}</span>
         </button>
 
         <button
           type="button"
           onClick={onOpenSettings}
           className="w-7 h-7 rounded-lg bg-[var(--surface-3)] text-[var(--label-2)] flex items-center justify-center hover:text-[var(--label)]"
-          title={isFa ? 'تنظیمات' : 'Settings'}
+          title={t("Settings")}
         >
           <Icon name="gear" style={{ fontSize: 14 }} />
         </button>

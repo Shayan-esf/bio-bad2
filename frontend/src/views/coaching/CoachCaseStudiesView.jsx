@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import { publicMediaUrl } from '@shared/api/public-media-url.js'
 import React, { useState, useMemo } from 'react'
 import { useNavigate, useParams, Link } from 'react-router-dom'
@@ -76,8 +77,8 @@ export default function CoachCaseStudiesView() {
     return (
       <div className="narrow px-2 sm:px-0 py-2 sm:py-3.5" dir={isFa ? 'rtl' : 'ltr'}>
         <SubPageHeader
-          title={isFa ? 'کیس‌استادی‌های مربی' : 'Coach Case Studies'}
-          backLabel={isFa ? 'مربیان' : 'Coaches'}
+          title={t("Coach Case Studies")}
+          backLabel={t("Coaches")}
           onBack={() => nav('/coaches', { replace: true })}
         />
         <div className="p-10 text-center rounded-3xl bg-[var(--surface)] border border-[var(--sep)] mt-4">
@@ -85,21 +86,21 @@ export default function CoachCaseStudiesView() {
             <Icon name="personCircle" size={22} />
           </div>
           <div className="text-xs font-black text-[var(--label)]">
-            {isFa ? 'این مربی پیدا نشد یا در دسترس نیست' : 'This coach was not found or is unavailable'}
+            {t("This coach was not found or is unavailable")}
           </div>
           <button
             type="button"
             onClick={() => nav('/coaches', { replace: true })}
             className="mt-4 px-4 py-2 rounded-xl bg-amber-500 text-stone-950 text-[11.5px] font-black cursor-pointer"
           >
-            {isFa ? 'بازگشت به لیست مربیان' : 'Back to coaches'}
+            {t("Back to coaches")}
           </button>
         </div>
       </div>
     )
   }
 
-  const coachName = coach.name || (isFa ? 'مربی' : 'Coach')
+  const coachName = coach.name || (t("Coach"))
 
   return (
     <div className="narrow px-2 sm:px-0 py-2 sm:py-3.5 space-y-4 sm:space-y-5" dir={isFa ? 'rtl' : 'ltr'}>
@@ -154,7 +155,7 @@ export default function CoachCaseStudiesView() {
             <Icon name="award" size={14} />
             <span>
               {toPersianDigits(caseStudies.length)}{' '}
-              {isFa ? 'پرونده تحول ثبت‌شده' : 'Documented Cases'}
+              {t("Documented Cases")}
             </span>
           </span>
 
@@ -162,7 +163,7 @@ export default function CoachCaseStudiesView() {
             to={`/coaches/${coach.id}`}
             className="px-3 py-1.5 rounded-xl bg-[var(--surface-2)] hover:bg-[var(--surface-3)] text-[var(--label)] text-xs font-bold border border-[var(--sep)] transition-colors flex items-center gap-1"
           >
-            <span>{isFa ? 'پروفایل کامل' : 'Full Profile'}</span>
+            <span>{t("Full Profile")}</span>
             <Icon name={isFa ? 'chevronLeft' : 'chevronRight'} size={12} />
           </Link>
         </div>
@@ -219,7 +220,7 @@ export default function CoachCaseStudiesView() {
               onClick={() => setSelectedCategory('ALL')}
               className="text-xs text-amber-600 dark:text-amber-400 font-bold hover:underline cursor-pointer"
             >
-              {isFa ? 'مشاهده همه دسته‌بندی‌ها' : 'View all categories'}
+              {t("View all categories")}
             </button>
           )}
         </div>
@@ -244,7 +245,7 @@ export default function CoachCaseStudiesView() {
                       </div>
                       <div className="min-w-0">
                         <h4 className="text-xs sm:text-[13px] font-black text-[var(--label)] m-0 truncate">
-                          {cs.traineeName || (isFa ? 'شاگرد مربی' : 'Trainee')}
+                          {cs.traineeName || (t("Trainee"))}
                         </h4>
                         {cs.traineeRole && (
                           <p className="text-[10px] text-[var(--label-3)] font-medium mt-0.5 m-0 truncate">
@@ -279,7 +280,7 @@ export default function CoachCaseStudiesView() {
                         loading="lazy"
                       />
                       <span className="absolute bottom-2 start-2 px-2 py-0.5 rounded-md bg-stone-950/80 text-white text-[9.5px] font-black backdrop-blur-xs border border-white/10">
-                        {isFa ? 'قبل از دوره' : 'Before'}
+                        {t("Before")}
                       </span>
                     </div>
 
@@ -292,7 +293,7 @@ export default function CoachCaseStudiesView() {
                         loading="lazy"
                       />
                       <span className="absolute bottom-2 end-2 px-2 py-0.5 rounded-md bg-emerald-600 text-white text-[9.5px] font-black shadow-xs">
-                        {isFa ? 'بعد از دوره' : 'After'}
+                        {t("After")}
                       </span>
                     </div>
                   </div>
@@ -304,7 +305,7 @@ export default function CoachCaseStudiesView() {
                       {cs.startWeight && cs.endWeight && (
                         <div className="px-2.5 py-1 rounded-xl bg-[var(--surface-2)] border border-[var(--sep)] text-[11px] font-bold text-[var(--label)] flex items-center gap-1.5 font-mono">
                           <span className="text-[var(--label-3)] text-[10px] font-sans">
-                            {isFa ? 'وزن:' : 'Weight:'}
+                            {t("Weight:")}
                           </span>
                           <span dir="ltr">
                             {toPersianDigits(cs.startWeight)} → {toPersianDigits(cs.endWeight)} kg
@@ -325,7 +326,7 @@ export default function CoachCaseStudiesView() {
                       {cs.startFatPct && cs.endFatPct && (
                         <div className="px-2.5 py-1 rounded-xl bg-[var(--surface-2)] border border-[var(--sep)] text-[11px] font-bold text-[var(--label)] flex items-center gap-1.5 font-mono">
                           <span className="text-[var(--label-3)] text-[10px] font-sans">
-                            {isFa ? 'چربی:' : 'Fat:'}
+                            {t("Fat:")}
                           </span>
                           <span dir="ltr">
                             {toPersianDigits(cs.startFatPct)}% → {toPersianDigits(cs.endFatPct)}%
@@ -369,7 +370,7 @@ export default function CoachCaseStudiesView() {
                     onClick={() => openModal(caseId)}
                     className="w-full py-2.5 px-3 rounded-xl bg-amber-500/10 hover:bg-amber-500/20 text-amber-600 dark:text-amber-400 text-xs font-bold flex items-center justify-center gap-1.5 transition-colors cursor-pointer border border-amber-500/25 active:scale-[0.98]"
                   >
-                    <span>{isFa ? 'مشاهده اسلایدر لغزنده و جزئیات کامل' : 'View Slider & Full Case Details'}</span>
+                    <span>{t("View Slider & Full Case Details")}</span>
                     <Icon name={isFa ? 'arrowLeft' : 'arrowRight'} size={13} />
                   </button>
                 </div>
@@ -386,7 +387,7 @@ export default function CoachCaseStudiesView() {
         </div>
         <div className="max-w-md mx-auto space-y-1">
           <h3 className="text-sm sm:text-base font-black text-[var(--label)] m-0">
-            {isFa ? 'داستان تحول بعدی می‌تواند برای شما باشد' : 'Your Transformation Could Be Next'}
+            {t("Your Transformation Could Be Next")}
           </h3>
           <p className="text-[11px] sm:text-xs text-[var(--label-3)] font-medium m-0 leading-relaxed">
             {isFa
@@ -402,14 +403,14 @@ export default function CoachCaseStudiesView() {
             className="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 active:scale-95 text-stone-950 font-black text-xs transition-all shadow-md shadow-amber-500/20 cursor-pointer flex items-center gap-1.5"
           >
             <Icon name="arrowUpRight" size={14} />
-            <span>{isFa ? 'درخواست مربیگری اختصاصی' : 'Request Coaching'}</span>
+            <span>{t("Request Coaching")}</span>
           </button>
 
           <Link
             to={`/coaches/${coach.id}`}
             className="px-4 py-2.5 rounded-xl bg-[var(--surface-2)] hover:bg-[var(--surface-3)] text-[var(--label)] font-bold text-xs border border-[var(--sep)] transition-colors"
           >
-            {isFa ? 'مشاهده پکیج‌های مربی' : 'View Coaching Packages'}
+            {t("View Coaching Packages")}
           </Link>
         </div>
       </div>

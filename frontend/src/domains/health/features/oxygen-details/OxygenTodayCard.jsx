@@ -1,6 +1,6 @@
 import { useState, useMemo } from 'react'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
-import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
+import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import Icon from '@shared/ui/Icon.jsx'
 import IllustratedIcon from '@shared/ui/IllustratedIcon.jsx'
 import HeartCardHeader, { HeartCardTabs } from '../heart-details/HeartCardHeader.jsx'
@@ -68,13 +68,13 @@ export default function OxygenTodayCard({
     : currentSpo2
 
   const activeTimeLabel = useMemo(() => {
-    if (!hasData) return isFa ? 'داده‌ای ثبت نشده است' : 'No recorded telemetry'
+    if (!hasData) return t("No recorded telemetry")
     if (selectedPoint) {
       return isFa
         ? `ساعت ${selectedPoint.persianTime || toPersianDigits(selectedPoint.time)}`
         : `at ${selectedPoint.time}`
     }
-    return isFa ? 'آخرین ثبت در بازه استاندارد' : 'Latest reading in optimal band'
+    return t("Latest reading in optimal band")
   }, [hasData, selectedPoint, isFa])
 
   const xTicks = useMemo(() => {
@@ -87,12 +87,12 @@ export default function OxygenTodayCard({
       <HeartCardHeader
         icon="drop"
         tone="cyan"
-        title={isFa ? 'اکسیژن خون' : 'Blood Oxygen'}
+        title={t("Blood Oxygen")}
         controls={
           <HeartCardTabs
             fullWidth
             tone="cyan"
-            ariaLabel={isFa ? 'حالت پایش اکسیژن خون' : 'Blood oxygen period'}
+            ariaLabel={t("Blood oxygen period")}
             value={selectedPeriod}
             onChange={(nextPeriod) => {
               setSelectedPeriod(nextPeriod)
@@ -100,8 +100,8 @@ export default function OxygenTodayCard({
               setSelectedEventId(null)
             }}
             options={[
-              { id: 'روزانه', label: isFa ? 'روزانه' : 'Daily', icon: 'sun' },
-              { id: 'شبانه', label: isFa ? 'شبانه' : 'Nightly', icon: 'moon' },
+              { id: 'روزانه', label: t("Daily"), icon: 'sun' },
+              { id: 'شبانه', label: t("Nightly"), icon: 'moon' },
             ]}
           />
         }
@@ -125,10 +125,10 @@ export default function OxygenTodayCard({
         <div className="h-[155px] rounded-2xl border border-dashed border-slate-200 dark:border-white/10 flex flex-col items-center justify-center p-4 text-center bg-slate-50 dark:bg-slate-800/40">
           <Icon name="drop" size={24} className="text-cyan-500/40 mb-1.5" />
           <span className="text-xs font-bold text-slate-900 dark:text-white">
-            {isFa ? 'داده‌ای برای این روز ثبت نشده است' : 'No oxygen data recorded for this day'}
+            {t("No oxygen data recorded for this day")}
           </span>
           <span className="text-[10px] text-slate-400 dark:text-slate-500 mt-0.5">
-            {isFa ? 'ساعت هوشمند را برای همگام‌سازی اکسیژن متصل کنید' : 'Connect wearable to sync oxygen readings'}
+            {t("Connect wearable to sync oxygen readings")}
           </span>
         </div>
       ) : (
@@ -268,15 +268,15 @@ export default function OxygenTodayCard({
           {/* 4. Legend Matching Skin Temp (Right Aligned) */}
           <div className="flex items-center justify-end gap-4 text-[11px] text-slate-500 dark:text-slate-400 mt-3">
             <div className="flex items-center gap-1.5">
-              <span>{isFa ? 'خط میانگین' : 'Baseline'}</span>
+              <span>{t("Baseline")}</span>
               <span className="w-4 h-0 border-b border-dashed border-slate-400 inline-block" />
             </div>
             <div className="flex items-center gap-1.5">
-              <span>{isFa ? 'کمتر از ۹۵٪' : 'Under 95%'}</span>
+              <span>{t("Under 95%")}</span>
               <span className="w-3.5 h-0.5 rounded-full bg-rose-500 inline-block" />
             </div>
             <div className="flex items-center gap-1.5">
-              <span>{isFa ? 'میزان اکسیژن' : 'Oxygen saturation'}</span>
+              <span>{t("Oxygen saturation")}</span>
               <span className="w-3.5 h-0.5 rounded-full bg-cyan-500 inline-block" />
             </div>
           </div>
@@ -287,7 +287,7 @@ export default function OxygenTodayCard({
       {selectedPeriod === 'روزانه' && (
         !hasData ? (
           <div className="mt-3.5 p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60 text-center text-[11px] text-slate-400 dark:text-slate-500">
-            {isFa ? 'رویدادی برای این روز ثبت نشده است' : 'No oxygen events recorded'}
+            {t("No oxygen events recorded")}
           </div>
         ) : (
           <div className="grid grid-cols-3 gap-2.5 mt-3.5">
@@ -307,11 +307,11 @@ export default function OxygenTodayCard({
                 <IllustratedIcon name="moon" className="card-header-glyph" />
               </span>
               <span className="text-[12px] font-extrabold text-slate-800 dark:text-slate-100">
-                {isFa ? 'خواب' : 'Sleep'}
+                {t("Sleep")}
               </span>
             </div>
             <div className="text-[12px] font-bold text-purple-700 dark:text-purple-300">
-              {isFa ? '۷.۲ ساعت' : '7.2 hours'}
+              {t("7.2 hours")}
             </div>
           </button>
 
@@ -331,11 +331,11 @@ export default function OxygenTodayCard({
                 <IllustratedIcon name="dumbbell" className="card-header-glyph" />
               </span>
               <span className="text-[12px] font-extrabold text-slate-800 dark:text-slate-100">
-                {isFa ? 'فعالیت' : 'Activity'}
+                {t("Activity")}
               </span>
             </div>
             <div className="text-[12px] font-bold text-emerald-700 dark:text-emerald-300">
-              {isFa ? '۱.۵ ساعت' : '1.5 hours'}
+              {t("1.5 hours")}
             </div>
           </button>
 
@@ -355,11 +355,11 @@ export default function OxygenTodayCard({
                 <IllustratedIcon name="bolt" className="card-header-glyph" />
               </span>
               <span className="text-[12px] font-extrabold text-slate-800 dark:text-slate-100">
-                {isFa ? 'استرس' : 'Stress'}
+                {t("Stress")}
               </span>
             </div>
             <div className="text-[12px] font-bold text-sky-700 dark:text-sky-300">
-              {isFa ? '۴۵ دقیقه' : '45 min'}
+              {t("45 min")}
             </div>
           </button>
         </div>

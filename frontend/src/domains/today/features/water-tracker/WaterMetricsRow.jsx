@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import CareFacts from '../CareFacts.jsx'
 import CareReading, { CareSymbol } from '../CareReading.jsx'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
@@ -29,7 +30,7 @@ export default function WaterMetricsRow({
         ? `هدف امروز: ${toPersianDigits(hyd.target)} میلی‌لیتر`
         : `Today's target: ${hyd.target} ml`)
     : hyd.isMet
-      ? (isFa ? 'به هدف آب روزانه رسیدی' : 'Daily hydration goal reached')
+      ? (t("Daily hydration goal reached"))
       : (isFa
           ? `${toPersianDigits(hyd.deficitMl)} میلی‌لیتر تا تکمیل هدف`
           : `${hyd.deficitMl} ml remaining to goal`)
@@ -37,20 +38,20 @@ export default function WaterMetricsRow({
   // Third contextual tile adapts to the most relevant signal
   const thirdTile = intraTotal > 0
     ? {
-        label: isFa ? 'حین تمرین' : 'Intra',
+        label: t("Intra"),
         value: isFa ? `${toPersianDigits(intraTotal)} ml` : `${intraTotal} ml`,
         cls: 'text-teal-700 dark:text-teal-300',
       }
     : electrolytesCount > 0
       ? {
-          label: isFa ? 'الکترولیت' : 'Electrolytes',
+          label: t("Electrolytes"),
           value: isFa ? `${toPersianDigits(electrolytesCount)} مورد` : `${electrolytesCount} logged`,
           cls: 'text-purple-700 dark:text-purple-300',
         }
       : hyd.hasWorkout
         ? {
-            label: isFa ? 'بانس تمرین' : 'Workout',
-            value: isFa ? '+۵۰۰ ml' : '+500 ml',
+            label: t("Workout"),
+            value: t("+500 ml"),
             cls: 'text-sky-700 dark:text-sky-300',
           }
         : avgLiters != null
@@ -60,7 +61,7 @@ export default function WaterMetricsRow({
               cls: 'text-sky-700 dark:text-sky-300',
             }
           : {
-              label: isFa ? 'نوبت ثبت‌شده' : 'Logs',
+              label: t("Logs"),
               value: isFa ? `${toPersianDigits(hyd.logs.length)} نوبت` : `${hyd.logs.length}`,
               cls: 'text-[var(--label)]',
             }
@@ -70,7 +71,7 @@ export default function WaterMetricsRow({
       {care ? (
         <CareReading kind="water" isFa={isFa} progress={pct}
           value={new Intl.NumberFormat(isFa ? 'fa-IR' : 'en').format(hyd.total)}
-          unit={isFa ? 'میلی‌لیتر' : 'ml'}
+          unit={t("ml")}
           caption={hyd.isMet ? statusText : (isFa ? `هدف امروز ${toPersianDigits(hyd.target)} میلی‌لیتر` : `Goal: ${hyd.target} ml`)}>
           <WaterGlass3dSvg size={78} fillPct={hyd.pct} />
         </CareReading>
@@ -79,7 +80,7 @@ export default function WaterMetricsRow({
           <div className="flex items-center justify-between gap-3">
             <div className="min-w-0 flex-1">
               <p className="m-0 text-xs font-semibold text-[var(--label-2)]">
-                {isFa ? 'آب ثبت‌شده امروز' : 'Water logged today'}
+                {t("Water logged today")}
               </p>
               <div className="mt-1 flex flex-wrap items-baseline gap-x-2 tabular-nums">
                 <strong className="text-2xl leading-none font-black text-[var(--label)]">
@@ -98,7 +99,7 @@ export default function WaterMetricsRow({
 
           <div
             role="progressbar"
-            aria-label={isFa ? 'پیشرفت هدف آب روزانه' : 'Daily water goal progress'}
+            aria-label={t("Daily water goal progress")}
             aria-valuenow={pct}
             aria-valuemin={0}
             aria-valuemax={100}
@@ -124,9 +125,9 @@ export default function WaterMetricsRow({
       {/* 3 Glanceable Info Tiles */}
       {care ? (
         <CareFacts items={[
-          { id: 'left', label: isFa ? 'لیوان باقی‌مانده' : 'Glasses left', icon: <CareSymbol name="glass" />,
+          { id: 'left', label: t("Glasses left"), icon: <CareSymbol name="glass" />,
             value: isFa ? toPersianDigits(glassesLeft) : glassesLeft },
-          { id: 'pace', label: isFa ? 'ریتم الان' : 'Pace', icon: <CareSymbol name="pace" />,
+          { id: 'pace', label: t("Pace"), icon: <CareSymbol name="pace" />,
             value: isFa ? paceMeta.fa : paceMeta.en, compact: true },
           { id: 'logs', label: thirdTile.label, icon: <CareSymbol name="log" />,
             value: thirdTile.value, compact: true },
@@ -135,18 +136,18 @@ export default function WaterMetricsRow({
         <ul className="m-0 grid list-none grid-cols-3 gap-2 p-0">
           <li className="min-w-0 rounded-xl bg-black/[0.035] p-2.5 dark:bg-white/[0.06]">
             <p className="m-0 text-[11px] font-bold text-[var(--label-2)]">
-              {isFa ? 'باقیمانده' : 'Remaining'}
+              {t("Remaining")}
             </p>
             <p className="m-0 mt-1 truncate text-xs font-black tabular-nums text-[var(--label)]">
               {hyd.isMet
-                ? (isFa ? 'تکمیل شد' : 'Complete')
+                ? (t("Complete"))
                 : (isFa ? `${toPersianDigits(glassesLeft)} لیوان` : `${glassesLeft} glasses`)}
             </p>
           </li>
 
           <li className="min-w-0 rounded-xl bg-black/[0.035] p-2.5 dark:bg-white/[0.06]">
             <p className="m-0 text-[11px] font-bold text-[var(--label-2)]">
-              {isFa ? 'ریتم الان' : 'Pace'}
+              {t("Pace")}
             </p>
             <p className={`m-0 mt-1 truncate text-xs font-black ${paceMeta.cls}`}>
               {isFa ? paceMeta.fa : paceMeta.en}

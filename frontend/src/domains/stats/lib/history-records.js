@@ -166,7 +166,7 @@ export function filterExerciseRecords(exerciseRecords, { q, selectedMuscle, prog
 export function muscleChipsFor(exerciseRecords, isFa) {
   const present = new Set(exerciseRecords.map(r => r.targetMuscle).filter(Boolean))
   return [
-    { id: 'all', label: isFa ? 'همه عضلات' : t('All') },
+    { id: 'all', label: t("All") },
     ...MUSCLES.filter(m => present.has(m)).map(m => ({ id: m, label: t(MUSCLE_NAME[m] || m) })),
   ]
 }
@@ -204,7 +204,7 @@ export function chartPointsFor(historyData, chartMetric, { isFa, unit, displayUn
       .filter(p => p.y > 0)
       .sort((a, b) => (a.t || 0) - (b.t || 0))
   }
-  const metricUnit = ({ reps: isFa ? 'تکرار' : 'reps', min: isFa ? 'دقیقه' : 'min', sec: isFa ? 'ثانیه' : 'sec' })[historyData.metric] || displayUnit
+  const metricUnit = ({ reps: t("reps"), min: t("min"), sec: t("sec") })[historyData.metric] || displayUnit
   return (historyData.points || []).map(p => ({
     t: p.t,
     y: p.y,

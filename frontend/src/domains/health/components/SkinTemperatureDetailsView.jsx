@@ -2,7 +2,7 @@ import { useState, useMemo, useEffect } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { useStore } from '@store/core/useStore.js'
 import { useUI } from '@store/ui/useUI.js'
-import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
+import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import { todayISO } from '@shared/lib/i18n/format.js'
 import { isLocalhost } from '@app/lib/dev-auth.js'
 import { MOBILE } from '@app/lib/mobile.js'
@@ -180,16 +180,16 @@ export default function SkinTemperatureDetailsView() {
     <div className="narrow pb-24 select-none text-start relative isolate min-h-screen">
       {/* Page Header with Full-Bleed Hero Wallpaper */}
       <PageHeader
-        title={isFa ? 'دمای پوست' : 'Skin Temperature'}
-        subtitle={isFa ? 'پایش انحراف دمای پوست' : 'Skin temperature baseline'}
+        title={t("Skin Temperature")}
+        subtitle={t("Skin temperature baseline")}
         icon="thermometer"
         iconColor="amber"
         heroImage="hero-temperature.webp"
         onBack={() => nav('/health')}
           onInfo={() => setShowInfoModal(true)}
-          infoTitle={isFa ? 'راهنمای بالینی دمای پوست' : 'Skin Temp Clinical Guide'}
+          infoTitle={t("Skin Temp Clinical Guide")}
           onShare={() => setShowShareModal(true)}
-          shareTitle={isFa ? 'اشتراک‌گذاری گزارش' : 'Share Report'}
+          shareTitle={t("Share Report")}
         />
 
         {/* 3. Dev Mode Controller (Visible on localhost & admin) */}
@@ -207,10 +207,10 @@ export default function SkinTemperatureDetailsView() {
               <Icon name="alert" className="text-rose-600 dark:text-rose-400 shrink-0" size={18} />
               <div className="min-w-0">
                 <div className="text-[12px] font-bold text-rose-700 dark:text-rose-300 truncate">
-                  {isFa ? 'خطا در خواندن داده از Health Connect' : 'Failed to read from Health Connect'}
+                  {t("Failed to read from Health Connect")}
                 </div>
                 <div className="text-[10.5px] text-[var(--label-2)] mt-0.5 truncate">
-                  {isFa ? 'امکان بارگذاری سوابق زیستی دما میسر نشد' : 'Could not retrieve temperature telemetry records'}
+                  {t("Could not retrieve temperature telemetry records")}
                 </div>
               </div>
             </div>
@@ -219,7 +219,7 @@ export default function SkinTemperatureDetailsView() {
               onClick={retryFetch}
               className="px-3 py-1 rounded-xl bg-rose-600 text-white text-[11px] font-bold hover:bg-rose-700 transition-all cursor-pointer shadow-xs shrink-0"
             >
-              {isFa ? 'تلاش مجدد' : 'Retry'}
+              {t("Retry")}
             </button>
           </div>
         )}
@@ -232,7 +232,7 @@ export default function SkinTemperatureDetailsView() {
             S={S}
             tone="amber"
             icon="thermometer"
-            title={isFa ? 'تقویم پایش دما' : 'Temperature Calendar'}
+            title={t("Temperature Calendar")}
           />
           {loading && (
             <div className="absolute -bottom-1 inset-x-3 h-0.5 bg-amber-500/20 rounded-full overflow-hidden">
@@ -260,7 +260,7 @@ export default function SkinTemperatureDetailsView() {
           />
 
           <HealthWeeklyTrend history={wristHistory} selectedDate={currentIso} isFa={isFa}
-            title={isFa ? 'روند دمای مچ در خواب' : 'Sleeping wrist temperature'} valueKey="celsius" unit="°C" />
+            title={t("Sleeping wrist temperature")} valueKey="celsius" unit="°C" />
 
           {effectiveMode === 'live' && (
             <HealthConnectReadings key={currentIso} isFa={isFa} records={recordsData?.records?.filter(record => healthRecordDate(recordTime(record)) === currentIso)}
@@ -284,7 +284,7 @@ export default function SkinTemperatureDetailsView() {
         nightAvg={temperatureData.nightAvg}
         dayAvg={temperatureData.dayAvg}
         onCopySuccess={() =>
-          toast(isFa ? 'گزارش دمای پوست در حافظه کپی شد' : 'Skin temperature report copied')
+          toast(t("Skin temperature report copied"))
         }
       />
 

@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import React from 'react'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { ProfileBox } from './ProfileShared.jsx'
@@ -28,10 +29,10 @@ export default function YearlyHistoryCard({
 
   return (
     <ProfileBox
-      title={isFa ? 'تاریخچهٔ سال' : 'Year in review'}
+      title={t("Year in review")}
       count={totalSessions > 0 ? fmt(totalSessions) : null}
       onMore={totalSessions > 0 ? onOpenHistory : null}
-      moreLabel={isFa ? 'مشاهده همه' : 'See all'}
+      moreLabel={t("See all")}
       glowColor="rgba(249, 115, 22, 0.14)"
     >
       {/* Top 3 Hero Stats */}
@@ -43,7 +44,7 @@ export default function YearlyHistoryCard({
             </span>
           </div>
           <div className="mt-1.5 text-[10px] font-bold text-[var(--label-3)] truncate">
-            {isFa ? 'تمرین امسال' : 'WORKOUTS'}
+            {t("WORKOUTS")}
           </div>
         </div>
 
@@ -57,7 +58,7 @@ export default function YearlyHistoryCard({
             </span>
           </div>
           <div className="mt-1.5 text-[10px] font-bold text-[var(--label-3)] truncate">
-            {isFa ? 'حجم کل' : 'LIFTED'}
+            {t("LIFTED")}
           </div>
         </div>
 
@@ -71,7 +72,7 @@ export default function YearlyHistoryCard({
             </span>
           </div>
           <div className="mt-1.5 text-[10px] font-bold text-[var(--label-3)] truncate">
-            {isFa ? 'ماه‌های فعال' : 'MONTHS'}
+            {t("MONTHS")}
           </div>
         </div>
       </div>
@@ -131,7 +132,7 @@ export default function YearlyHistoryCard({
       {bestMonthName && (
         <div className="mt-4 pt-3 border-t border-black/[0.05] dark:border-white/[0.06] flex items-center gap-1.5 text-[12px]">
           <span className="font-medium text-[var(--label-3)]">
-            {isFa ? 'بهترین ماه' : 'Best month'} ·
+            {t("Best month")} ·
           </span>
           <span className="font-extrabold text-[var(--label)]">{bestMonthName}</span>
         </div>

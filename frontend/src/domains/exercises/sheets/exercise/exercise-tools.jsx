@@ -32,9 +32,9 @@ export function OneRM({ ex, embedded = false }) {
   }
 
   const zones = est !== null && est > 0 ? [
-    { pct: 90, load: roundHalf(est * 0.9), label: isFa ? 'قدرت (۳–۴)' : 'Strength (3–4)' },
-    { pct: 80, load: roundHalf(est * 0.8), label: isFa ? 'عضله‌سازی (۶–۸)' : 'Hypertrophy (6–8)' },
-    { pct: 70, load: roundHalf(est * 0.7), label: isFa ? 'حجم (۱۰–۱۲)' : 'Volume (10–12)' },
+    { pct: 90, load: roundHalf(est * 0.9), label: t("Strength (3–4)") },
+    { pct: 80, load: roundHalf(est * 0.8), label: t("Hypertrophy (6–8)") },
+    { pct: 70, load: roundHalf(est * 0.7), label: t("Volume (10–12)") },
   ] : []
 
   return (
@@ -46,7 +46,7 @@ export function OneRM({ ex, embedded = false }) {
           type="button"
           className="exdetail-onerm-log"
           onClick={applyBest}
-          title={isFa ? 'اعمال بهترین ست ثبت‌شده' : 'Fill from your best logged set'}
+          title={t("Fill from your best logged set")}
         >
           <span className="exdetail-onerm-log-icon">
             <Icon name="trophy" size={13} />
@@ -70,7 +70,7 @@ export function OneRM({ ex, embedded = false }) {
         <div className="exdetail-onerm-result-meta">
           <span className="exdetail-onerm-result-label">{t('Estimate')}</span>
           <span className="exdetail-onerm-result-formula">
-            {formula === 'weighted' ? (isFa ? 'میانگین ۷ فرمول' : '7-formula blend') : FORMULA_NAMES[formula]}
+            {formula === 'weighted' ? (t("7-formula blend")) : FORMULA_NAMES[formula]}
           </span>
         </div>
         <b className="exdetail-onerm-result-val">
@@ -79,7 +79,7 @@ export function OneRM({ ex, embedded = false }) {
       </div>
 
       {zones.length > 0 && (
-        <div className="exdetail-onerm-zones" aria-label={isFa ? 'درصدهای تمرینی' : 'Training percentages'}>
+        <div className="exdetail-onerm-zones" aria-label={t("Training percentages")}>
           {zones.map(z => (
             <div key={z.pct} className="exdetail-onerm-zone">
               <span className="exdetail-onerm-zone-pct">
@@ -150,7 +150,7 @@ export function ExerciseToolsSection({ ex, showPlateLoading, showDumbbellLoad, s
         </span>
         <span className="exdetail-tools-minimal-text">
           <span className="exdetail-card-title">
-            {isFa ? 'ابزارهای تمرین' : 'Training tools'}
+            {t("Training tools")}
           </span>
           <span className="exdetail-tools-minimal-sub">
             <bdi>{summaryParts.join(' · ')}</bdi>

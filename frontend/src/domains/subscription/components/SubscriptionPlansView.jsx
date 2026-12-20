@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { useStore } from '@store/core/useStore.js'
 import { useUI } from '@store/ui/useUI.js'
 import { api } from '@shared/api/api.js'
-import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
+import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import {
   getActivePlanTiers,
@@ -48,7 +48,7 @@ export default function SubscriptionPlansView() {
 
   const handleApplyCoupon = async () => {
     const code = couponCode.trim().toUpperCase()
-    if (!code) return toast(isFa ? 'لطفاً کد تخفیف را وارد کنید' : 'Enter coupon code')
+    if (!code) return toast(t("Enter coupon code"))
     try {
       setValidatingCoupon(true)
       const res = await api('/api/coupons/validate', {
@@ -67,7 +67,7 @@ export default function SubscriptionPlansView() {
         toast(isFa ? `کد تخفیف ${res.coupon?.code} با موفقیت اعمال شد!${bonusMsg}` : 'Coupon applied!')
       }
     } catch (err) {
-      toast(err.message || (isFa ? 'کد تخفیف نامعتبر یا منقضی شده است' : 'Invalid coupon code'))
+      toast(err.message || (t("Invalid coupon code")))
     } finally {
       setValidatingCoupon(false)
     }
@@ -80,7 +80,7 @@ export default function SubscriptionPlansView() {
 
   const handleRedeemVoucher = async () => {
     const code = voucherCode.trim().toUpperCase()
-    if (!code) return toast(isFa ? 'لطفاً کد اشتراک را وارد کنید' : 'Enter code')
+    if (!code) return toast(t("Enter code"))
     try {
       setIsRedeeming(true)
       const res = await api('/api/subscription/redeem', {
@@ -98,7 +98,7 @@ export default function SubscriptionPlansView() {
         const invoice = {
           id: `inv_${Date.now().toString().slice(-4)}`,
           title: `فعال‌سازی کد اشتراک ${res.code} (${toPersianDigits(res.durationDays)} روزه)`,
-          date: isFa ? 'هم‌اکنون' : 'Just now',
+          date: t("Just now"),
           amount: 0,
           status: 'paid',
           refId: 'CODE-' + res.code,
@@ -109,7 +109,7 @@ export default function SubscriptionPlansView() {
       setVoucherCode('')
       nav('/settings/subscription')
     } catch (err) {
-      toast(err.message || (isFa ? 'کد اشتراک نامعتبر است' : 'Invalid code'))
+      toast(err.message || (t("Invalid code")))
     } finally {
       setIsRedeeming(false)
     }
@@ -125,8 +125,8 @@ export default function SubscriptionPlansView() {
     >
       {/* 1. Header Navigation */}
       <SubPageHeader
-        title={isFa ? 'انتخاب و ارتقای اشتراک' : 'Subscription Plans'}
-        backLabel={isFa ? 'بازگشت' : 'Back'}
+        title={t("Subscription Plans")}
+        backLabel={t("Back")}
         onBack={() => nav(-1)}
       />
 
@@ -147,15 +147,15 @@ export default function SubscriptionPlansView() {
             </span>
             <div>
               <div className="text-[12.5px] font-extrabold text-amber-600 dark:text-amber-400">
-                {isFa ? '۲۰٪ تخفیف معرف شما فعال است!' : '20% Referral Discount Active!'}
+                {t("20% Referral Discount Active!")}
               </div>
               <div className="text-[11px] text-[var(--label-2)] mt-0.5">
-                {isFa ? 'این تخفیف به‌صورت خودکار بر روی مبلغ کل اولین خرید اشتراک شما کسر گردید.' : 'Automatically deducted from your first subscription purchase.'}
+                {t("Automatically deducted from your first subscription purchase.")}
               </div>
             </div>
           </div>
           <span className="px-2.5 py-1 rounded-full bg-amber-500 text-white text-[11px] font-black shrink-0">
-            {isFa ? '۲۰٪ هدیه' : '20% OFF'}
+            {t("20% OFF")}
           </span>
         </div>
       )}
@@ -213,15 +213,15 @@ export default function SubscriptionPlansView() {
             />
             <span className="min-w-0">
               {isReferralDiscount
-                ? (isFa ? 'تخفیف معرف: ۲۰٪ تخفیف ویژه شما بر روی صورت‌حساب اعمال شده است.' : 'Referral discount: 20% discount applied to your order.')
-                : (isFa ? 'پرداخت آنلاین غیرفعال است؛ با فیش واریزی کارت‌به‌کارت یا کد گیفت کارت فعال کنید.' : 'Online payment is off. Pay by bank receipt or a gift card code.')}
+                ? (t("Referral discount: 20% discount applied to your order."))
+                : (t("Online payment is off. Pay by bank receipt or a gift card code."))}
             </span>
           </div>
 
           {/* Amount: a struck-through original behind the bold payable figure */}
           <div className="flex items-baseline justify-between gap-3">
             <span className="shrink-0 text-[10.5px] font-bold text-[var(--label-2)]">
-              {isFa ? 'مبلغ قابل پرداخت' : 'Total payable'}
+              {t("Total payable")}
             </span>
 
             <span className="flex min-w-0 flex-wrap items-baseline justify-end gap-x-2 gap-y-0.5">
@@ -247,7 +247,7 @@ export default function SubscriptionPlansView() {
             className="flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-[var(--acc)] text-[13px] font-extrabold text-[var(--on-acc)] shadow-[0_10px_24px_-14px_var(--acc)] transition-transform active:scale-[0.98]"
           >
             <Icon name="camera" className="text-[16px]" />
-            <span>{isFa ? 'پرداخت با فیش واریزی کارت‌به‌کارت' : 'Pay by bank transfer receipt'}</span>
+            <span>{t("Pay by bank transfer receipt")}</span>
           </button>
         </div>
       </div>

@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import Icon from '@shared/ui/Icon.jsx'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { Section } from './Section.jsx'
@@ -5,28 +6,28 @@ import { Section } from './Section.jsx'
 const PROCESS_STEPS = isFa => [
   {
     icon: 'clipboard',
-    title: isFa ? 'آنالیز اولیه' : 'Initial assessment',
+    title: t("Initial assessment"),
     desc: isFa
       ? 'بررسی هدف، سابقه تمرین، محدودیت‌ها و آنالیز ترکیب بدنی قبل از شروع'
       : 'Goal, training history, limitations and body composition reviewed before day one',
   },
   {
     icon: 'target',
-    title: isFa ? 'طراحی برنامه اختصاصی' : 'Custom plan',
+    title: t("Custom plan"),
     desc: isFa
       ? 'برنامه تمرین و تغذیه بر اساس سطح، امکانات و سبک زندگی شما نوشته می‌شود'
       : 'Training and nutrition written around your level, equipment and lifestyle',
   },
   {
     icon: 'chartLine',
-    title: isFa ? 'پایش هفتگی' : 'Weekly check-in',
+    title: t("Weekly check-in"),
     desc: isFa
       ? 'ارسال ویدیو فرم و تصاویر پیشرفت، بررسی و بازخورد هفتگی مربی'
       : 'Form videos and progress photos reviewed with weekly coach feedback',
   },
   {
     icon: 'swap',
-    title: isFa ? 'اصلاح مسیر' : 'Course correction',
+    title: t("Course correction"),
     desc: isFa
       ? 'تنظیم حجم، شدت و رژیم بر اساس بازخورد بدن تا رسیدن به هدف'
       : 'Volume, intensity and nutrition adjusted from your body’s feedback',
@@ -38,8 +39,8 @@ export function CoachProcessTimeline({ isFa }) {
   return (
     <Section
       icon="steps"
-      title={isFa ? 'مراحل همکاری با مربی' : 'How coaching works'}
-      hint={isFa ? 'از اولین آنالیز تا اصلاح مسیر' : 'From first assessment to course correction'}
+      title={t("How coaching works")}
+      hint={t("From first assessment to course correction")}
       tone="sky"
     >
       <ol className="relative m-0 p-0 list-none">

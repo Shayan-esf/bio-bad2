@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import React from 'react'
 import CoachWhistle3dSvg from '@shared/ui/CoachWhistle3dSvg.jsx'
 import CoachBrowsePanel from './CoachBrowsePanel.jsx'
@@ -17,7 +18,7 @@ export default function DedicatedCoachSheet({ S, update, toast, close, isFa = tr
               </div>
               <div>
                 <h2 className="text-[16px] font-black text-[var(--label)] leading-tight flex items-center gap-2">
-                  <span>{isFa ? 'مربیان اختصاصی بیو پاد' : 'BioPad Dedicated Coaches'}</span>
+                  <span>{t("BioPad Dedicated Coaches")}</span>
                 </h2>
                 <div className="text-[11px] text-[var(--label-3)] mt-0.5">
                   {isFa

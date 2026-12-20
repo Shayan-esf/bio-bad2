@@ -14,17 +14,17 @@ export default function DailyNoteContextSection({ contextTags = [], onToggleCont
           <CardIcon name="sparkles" tone="blue" size="md" />
           <div className="min-w-0">
             <h3 className="text-sm font-black text-[var(--label)] m-0 truncate">
-              {isFa ? '۴. شرایط ریکاوری و سبک زندگی' : t('4. Recovery & Lifestyle')}
+              {t("4. Recovery & Lifestyle")}
             </h3>
             <p className="text-xs text-[var(--label-3)] m-0 mt-0.5 truncate font-medium">
-              {isFa ? 'خواب، تغذیه، استرس یا مکمل‌های مصرفی' : t('Sleep, nutrition, stress or caffeine factors')}
+              {t("Sleep, nutrition, stress or caffeine factors")}
             </p>
           </div>
         </div>
 
         {contextTags.length > 0 && (
           <span className="px-2 py-0.5 rounded-lg text-[11px] font-bold bg-blue-500/10 text-blue-700 dark:text-blue-300 border border-blue-500/20">
-            {contextTags.length} {isFa ? 'مورد' : 'tags'}
+            {contextTags.length} {t("tags")}
           </span>
         )}
       </div>

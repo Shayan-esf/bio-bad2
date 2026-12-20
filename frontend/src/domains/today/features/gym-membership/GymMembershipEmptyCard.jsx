@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import CardIcon from '@shared/ui/CardIcon.jsx'
 
 export default function GymMembershipEmptyCard({ isFa, nav }) {
@@ -18,10 +19,10 @@ export default function GymMembershipEmptyCard({ isFa, nav }) {
             <CardIcon name="trophy" tone="purple" size="md" />
             <div>
               <h3 style={{ margin: 0, fontSize: 15, fontWeight: 700, color: 'var(--label)' }}>
-                {isFa ? 'عضویت و کارت باشگاه' : 'Gym Membership & Pass'}
+                {t("Gym Membership & Pass")}
               </h3>
               <div className="muted small" style={{ fontSize: 12, marginTop: 2 }}>
-                {isFa ? 'بدون اشتراک فعال · ثبت خوداظهاری یا تایید مربی' : 'No active pass · Self-declare or coach activation'}
+                {t("No active pass · Self-declare or coach activation")}
               </div>
             </div>
           </div>
@@ -43,7 +44,7 @@ export default function GymMembershipEmptyCard({ isFa, nav }) {
               nav('/membership')
             }}
           >
-            {isFa ? 'ثبت کارت' : 'Add Pass'}
+            {t("Add Pass")}
           </button>
         </div>
       </div>

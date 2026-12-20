@@ -14,7 +14,7 @@ export function createFocusMenus({
   const openExerciseMenu = () => menuSheet({
     title: exerciseNameFor(exOr(entry.id)),
     items: [
-      { icon: 'camera', label: t('مربی هوشمند با دوربین (AI Vision)'), onClick: openVision },
+      { icon: 'camera', label: t('AI Camera Coach (AI Vision)'), onClick: openVision },
       { icon: 'pencil', label: entry.note ? t('Edit note') : t('Add note'), onClick: () => exerciseNoteSheet(entryIdx) },
       { icon: 'info', label: t('Details'), onClick: () => exerciseDetailSheet(exOr(entry.id)) },
       { icon: 'history', label: t('History'), onClick: () => exerciseHistorySheet(entry.id) },

@@ -11,7 +11,7 @@ import FastingProgressRing from '@domains/today/features/fasting/FastingProgress
 import { useStore } from '@store/core/useStore.js'
 import { useUI } from '@store/ui/useUI.js'
 import { MOBILE, ensureNotifyPermission } from '@app/lib/mobile.js'
-import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
+import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { todayISO } from '@shared/lib/i18n/format.js'
 import { calculateDayTotals } from '@domains/nutrition/features/calories/calorie-model.js'
@@ -99,7 +99,7 @@ export default function FastingView() {
   const toggleReminder = async () => {
     if (fastingState.reminder) { actions.setReminder(false); return }
     if (!MOBILE || !await ensureNotifyPermission()) {
-      toast?.(isFa ? 'یادآوری فستینگ به مجوز اعلان در اپ اندروید نیاز دارد.' : 'Fasting reminders require notification permission in the Android app.')
+      toast?.(t("Fasting reminders require notification permission in the Android app."))
       return
     }
     actions.setReminder(true)
@@ -120,25 +120,25 @@ export default function FastingView() {
 
   const countdownLabel = w.phase === 'eat'
     ? (w.goalReached
-        ? (isFa ? 'پنجره غذا بیش از موعد باز مانده:' : 'Eating window over by:')
-        : (isFa ? 'مانده تا پایان پنجره غذا:' : 'Eating window remaining:'))
+        ? (t("Eating window over by:"))
+        : (t("Eating window remaining:")))
     : (w.goalReached
-        ? (isFa ? 'از هدف گذشته:' : 'Past the goal:')
-        : (isFa ? 'مانده تا پایان فست:' : 'Fast remaining:'))
+        ? (t("Past the goal:"))
+        : (t("Fast remaining:")))
 
   const windowCells = w.phase === 'fast'
     ? [
-        { icon: 'moon', label: isFa ? 'شروع فست' : 'Fast started', value: formatClock(w.startMs, { isFa, nowMs: now }).text },
-        { icon: 'timer', label: isFa ? 'پایان فست' : 'Fast ends', value: formatClock(w.endMs, { isFa, nowMs: now }).text },
+        { icon: 'moon', label: t("Fast started"), value: formatClock(w.startMs, { isFa, nowMs: now }).text },
+        { icon: 'timer', label: t("Fast ends"), value: formatClock(w.endMs, { isFa, nowMs: now }).text },
       ]
     : [
-        { icon: 'utensils', label: isFa ? 'شروع غذا' : 'Eating started', value: formatClock(w.startMs, { isFa, nowMs: now }).text },
-        { icon: 'timer', label: isFa ? 'پایان پنجره غذا' : 'Eating ends', value: formatClock(w.eatEndMs, { isFa, nowMs: now }).text },
+        { icon: 'utensils', label: t("Eating started"), value: formatClock(w.startMs, { isFa, nowMs: now }).text },
+        { icon: 'timer', label: t("Eating ends"), value: formatClock(w.eatEndMs, { isFa, nowMs: now }).text },
       ]
 
   const idlePreview = [
-    { icon: 'timer', label: isFa ? 'پایان فست' : 'Fast ends', value: formatClock(now + activeProtocol.fastHours * 3600000, { isFa, nowMs: now }).text },
-    { icon: 'utensils', label: isFa ? 'مدت پنجره غذا' : 'Eating window length', value: isFa ? `${toPersianDigits(activeProtocol.eatHours)} ساعت` : `${activeProtocol.eatHours}h` },
+    { icon: 'timer', label: t("Fast ends"), value: formatClock(now + activeProtocol.fastHours * 3600000, { isFa, nowMs: now }).text },
+    { icon: 'utensils', label: t("Eating window length"), value: isFa ? `${toPersianDigits(activeProtocol.eatHours)} ساعت` : `${activeProtocol.eatHours}h` },
   ]
 
   const protocolLine = isFa
@@ -167,23 +167,23 @@ export default function FastingView() {
       statKey: 'fasting',
       isFa,
       themeId: 'performance',
-      eyebrow: isFa ? 'فستینگ متناوب' : 'Intermittent Fasting',
+      eyebrow: t("Intermittent Fasting"),
       title: isFa ? `پروتکل ${activeProtocol.labelFa}` : `${activeProtocol.fastHours}:${activeProtocol.eatHours} Protocol`,
       subtitle: protocolLine,
       hero: elapsedHours != null
         ? {
-            label: isFa ? 'مدت ناشتایی فعلی' : 'Current fast elapsed',
+            label: t("Current fast elapsed"),
             value: num(elapsedHours),
-            unit: isFa ? 'ساعت' : 'hrs',
+            unit: t("hrs"),
             caption: isFa
               ? `هدف ${num(activeProtocol.fastHours)} ساعت ناشتایی`
               : `Goal ${activeProtocol.fastHours}h fast`,
             trend: w.goalReached ? 'up' : 'flat',
           }
         : {
-            label: isFa ? 'فست‌های ثبت‌شده' : 'Completed fasts',
+            label: t("Completed fasts"),
             value: num(totalCount),
-            unit: isFa ? 'نوبت' : 'fasts',
+            unit: t("fasts"),
             caption: isFa
               ? `میانگین ${num(avgHours)} ساعت ناشتایی`
               : `Average ${avgHours}h per fast`,
@@ -191,20 +191,20 @@ export default function FastingView() {
           },
       metrics: [
         {
-          label: isFa ? 'پروتکل فعال' : 'Protocol',
+          label: t("Protocol"),
           value: isFa ? activeProtocol.labelFa : `${activeProtocol.fastHours}:${activeProtocol.eatHours}`,
           sub: isFa ? `${num(activeProtocol.fastHours)} ساعت` : `${activeProtocol.fastHours}h`,
           tone: 'info',
         },
         {
-          label: isFa ? 'میانگین مدت' : 'Avg duration',
+          label: t("Avg duration"),
           value: num(avgHours),
-          sub: isFa ? 'ساعت' : 'hrs',
+          sub: t("hrs"),
           tone: 'accent',
         },
         {
-          label: isFa ? 'تکمیل هدف' : 'Goal rate',
-          value: `${num(adherence)}${isFa ? '٪' : '%'}`,
+          label: t("Goal rate"),
+          value: `${num(adherence)}${t("%")}`,
           sub: isFa ? `${num(completed.length)} از ${num(totalCount)}` : `${completed.length}/${totalCount}`,
           tone: adherence >= 75 ? 'success' : 'warn',
         },
@@ -214,8 +214,8 @@ export default function FastingView() {
             type: 'bars',
             points: recentPoints,
             goal: activeProtocol.fastHours,
-            unit: isFa ? 'ساعت' : 'h',
-            caption: isFa ? 'روند ساعت ناشتایی‌های اخیر' : 'Recent fasting hours',
+            unit: t("h"),
+            caption: t("Recent fasting hours"),
           }
         : null,
       quote: isFa
@@ -228,24 +228,24 @@ export default function FastingView() {
   return (
     <div className="narrow fasting-view pb-24 relative isolate min-h-screen" style={{ direction: isFa ? 'rtl' : 'ltr' }}>
       <PageHeader
-        title={isFa ? 'فستینگ متناوب' : 'Intermittent Fasting'}
-        subtitle={isFa ? 'زمان‌بندی و روند ناشتایی' : 'Schedule, protocol and fasting history'}
+        title={t("Intermittent Fasting")}
+        subtitle={t("Schedule, protocol and fasting history")}
         icon="timer"
         iconColor="blue"
         iconSize="lg"
         heroImage="hero-fasting.webp"
         backTo="/home"
         onInfo={() => setShowInfoDialog(true)}
-        infoTitle={isFa ? 'راهنمای علمی فستینگ متناوب' : 'Intermittent fasting science guide'}
+        infoTitle={t("Intermittent fasting science guide")}
         onShare={() => share.open(buildFastingShareCard())}
-        shareTitle={isFa ? 'اشتراک‌گذاری گزارش فستینگ' : 'Share fasting summary'}
+        shareTitle={t("Share fasting summary")}
         actions={enabled && !running ? (
           <button
             type="button"
             className="iconbtn"
             onClick={() => setViewTab('settings')}
-            aria-label={isFa ? 'تنظیمات فستینگ' : 'Fasting settings'}
-            title={isFa ? 'تنظیمات فستینگ' : 'Fasting settings'}
+            aria-label={t("Fasting settings")}
+            title={t("Fasting settings")}
           >
             <Icon name="gear" />
           </button>
@@ -258,7 +258,7 @@ export default function FastingView() {
             <CardIcon name="timer" tone="blue" size="md" />
             <div className="min-w-0 flex-1">
               <h2 className="text-base font-black text-[var(--label)] m-0">
-                {isFa ? 'فستینگ خاموش است' : 'Fasting is off'}
+                {t("Fasting is off")}
               </h2>
               <p className="text-xs text-[var(--label-2)] m-0 mt-1">
                 {isFa
@@ -273,7 +273,7 @@ export default function FastingView() {
             className="mt-3 w-full py-2.5 rounded-xl text-xs font-black bg-blue-700 hover:bg-blue-600 text-white transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
           >
             <Icon name="play" style={{ fontSize: 12 }} />
-            <span>{isFa ? 'فعال کردن فستینگ' : 'Enable fasting'}</span>
+            <span>{t("Enable fasting")}</span>
           </button>
         </div>
       )}
@@ -290,7 +290,7 @@ export default function FastingView() {
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-1.5">
                   <h2 className="m-0 text-base font-black text-[var(--label)] truncate">
-                    {isFa ? 'فستینگ متناوب' : 'Intermittent Fasting'}
+                    {t("Intermittent Fasting")}
                   </h2>
                   <FastingStatusBadge status={badgeStatus} isFa={isFa} />
                 </div>
@@ -300,7 +300,7 @@ export default function FastingView() {
 
             {viewTab !== 'today' ? (
               <div className="mt-3 flex items-center justify-between gap-2 rounded-xl bg-blue-500/[0.07] px-3 py-2 text-xs text-[var(--label-2)]">
-                <span>{running ? countdownLabel : (isFa ? 'برای شروع آماده است' : 'Ready when you are')}</span>
+                <span>{running ? countdownLabel : (t("Ready when you are"))}</span>
                 <bdi dir="ltr" className="shrink-0 font-black tabular-nums text-blue-700 dark:text-blue-300">{running ? (w.goalReached ? fmtHM(w.overtimeMs, isFa) : fmtHM(w.remainingMs, isFa)) : activeProtocol.shortFa}</bdi>
               </div>
             ) : running ? (
@@ -312,10 +312,10 @@ export default function FastingView() {
                       {w.goalReached ? fmtHM(w.overtimeMs, isFa) : fmtHMS(w.remainingMs, isFa)}
                     </bdi>
                     <p className="mb-0 mt-2 text-xs text-[var(--label-2)]">
-                      {isFa ? 'زمان سپری‌شده' : 'Elapsed'} <bdi dir="ltr">{fmtHM(w.elapsedMs, isFa)}</bdi>
+                      {t("Elapsed")} <bdi dir="ltr">{fmtHM(w.elapsedMs, isFa)}</bdi>
                     </p>
                   </div>
-                  <FastingProgressRing value={w.pct} label={w.phase === 'fast' ? (isFa ? 'پیشرفت هدف ناشتایی' : 'Fasting goal progress') : (isFa ? 'زمان سپری‌شدهٔ پنجره غذا' : 'Eating window elapsed')} isFa={isFa} className="text-blue-700 dark:text-blue-300" />
+                  <FastingProgressRing value={w.pct} label={w.phase === 'fast' ? (t("Fasting goal progress")) : (t("Eating window elapsed"))} isFa={isFa} className="text-blue-700 dark:text-blue-300" />
                 </div>
 
                 <ClockGrid cells={windowCells} />
@@ -337,34 +337,34 @@ export default function FastingView() {
                     <Icon name={w.phase === 'fast' ? 'utensils' : 'timer'} style={{ fontSize: 12 }} className="shrink-0" />
                     <span className="truncate">
                       {w.phase === 'fast'
-                        ? (isFa ? 'پایان ناشتایی و شروع غذا' : 'End fast & eat')
-                        : (isFa ? 'شروع فست بعدی' : 'Start next fast')}
+                        ? (t("End fast & eat"))
+                        : (t("Start next fast"))}
                     </span>
                   </button>
-                  <SmallIconButton onClick={openEdit} icon="clock" label={isFa ? 'اصلاح ساعت شروع' : 'Correct start'} />
-                  <SmallIconButton onClick={() => setResetPending(w.startMs)} icon="reset" label={isFa ? 'لغو بازه فعلی' : 'Discard current window'} danger />
+                  <SmallIconButton onClick={openEdit} icon="clock" label={t("Correct start")} />
+                  <SmallIconButton onClick={() => setResetPending(w.startMs)} icon="reset" label={t("Discard current window")} danger />
                 </div>
                 {resetPending === w.startMs && (
                   <div className="mt-3 rounded-xl bg-rose-500/10 p-3 text-xs">
-                    <p className="mb-2 mt-0">{isFa ? 'بازهٔ فعال پاک می‌شود و سابقهٔ ثبت‌شده حفظ می‌شود.' : 'The active window will be cleared and saved history will be kept.'}</p>
+                    <p className="mb-2 mt-0">{t("The active window will be cleared and saved history will be kept.")}</p>
                     <button type="button" className="min-h-11 rounded-lg bg-rose-100 px-3 font-bold text-rose-800" onClick={() => { actions.resetFast(); setResetPending(null) }}>
-                      {isFa ? 'لغو بازه' : 'Discard window'}
+                      {t("Discard window")}
                     </button>
                     <button type="button" className="min-h-11 px-3 font-bold" onClick={() => setResetPending(null)}>
-                      {isFa ? 'ادامه بازه' : 'Keep window'}
+                      {t("Keep window")}
                     </button>
                   </div>
                 )}
                 {w.phase === 'fast' && (
                   <details key={w.startMs} className="mt-2 text-xs">
-                    <summary className="cursor-pointer py-2 font-bold">{isFa ? 'ناشتایی را قبلاً تمام کردم' : 'I finished earlier'}</summary>
+                    <summary className="cursor-pointer py-2 font-bold">{t("I finished earlier")}</summary>
                     <form onSubmit={submitPastEnd} className="mt-1 grid gap-2">
                       <label className="grid min-w-0 gap-1 text-[var(--label-2)]">
-                        {isFa ? 'تاریخ و ساعت پایان' : 'End date and time'}
+                        {t("End date and time")}
                         <PersianDateField withTime value={pastEnd} onChange={event => { setPastEnd(event.target.value); setEndError(false) }} required className="min-h-11 min-w-0 rounded-lg bg-black/5 px-2 dark:bg-white/10" />
                       </label>
-                      {endError && <p role="alert" className="m-0 text-rose-700 dark:text-rose-300">{isFa ? 'زمان پایان باید بین شروع ناشتایی و الان باشد.' : 'Choose a time between the start of your fast and now.'}</p>}
-                      <button type="submit" className="min-h-11 rounded-lg bg-blue-500/10 px-2 font-bold">{isFa ? 'ثبت پایان' : 'Log end time'}</button>
+                      {endError && <p role="alert" className="m-0 text-rose-700 dark:text-rose-300">{t("Choose a time between the start of your fast and now.")}</p>}
+                      <button type="submit" className="min-h-11 rounded-lg bg-blue-500/10 px-2 font-bold">{t("Log end time")}</button>
                     </form>
                   </details>
                 )}
@@ -372,7 +372,7 @@ export default function FastingView() {
             ) : (
               <>
                 <div className="mt-4 text-[11px] font-bold text-[var(--label-3)]">
-                  {isFa ? 'اگر الان شروع کنی' : 'If you start now'}
+                  {t("If you start now")}
                 </div>
                 <ClockGrid cells={idlePreview} />
                 <div className="mt-4 pt-3 border-t border-black/5 dark:border-white/10 flex items-stretch gap-2">
@@ -382,28 +382,28 @@ export default function FastingView() {
                     className="flex-1 min-w-0 min-h-11 py-2.5 px-3 rounded-xl text-xs font-black bg-blue-700 hover:bg-blue-600 text-white transition-colors flex items-center justify-center gap-1.5 cursor-pointer active:scale-[0.98]"
                   >
                     <Icon name="play" style={{ fontSize: 12 }} className="shrink-0" />
-                    <span className="truncate">{isFa ? 'شروع از الان' : 'Start now'}</span>
+                    <span className="truncate">{t("Start now")}</span>
                   </button>
                   <button
                     type="button"
                     onClick={openPast}
                     className="py-2.5 px-3 rounded-xl text-xs font-black border border-black/5 dark:border-white/5 bg-blue-500/10 text-[var(--label-2)] hover:text-blue-600 transition-colors cursor-pointer whitespace-nowrap"
                   >
-                    {isFa ? 'از ساعتی که شروع کردم' : 'I started earlier'}
+                    {t("I started earlier")}
                   </button>
                 </div>
               </>
             )}
           </div>
-          <nav aria-label={isFa ? 'بخش‌های فستینگ' : 'Fasting sections'} className="mb-4 grid grid-cols-3 gap-1.5 rounded-2xl bg-blue-500/[0.07] p-1.5">
+          <nav aria-label={t("Fasting sections")} className="mb-4 grid grid-cols-3 gap-1.5 rounded-2xl bg-blue-500/[0.07] p-1.5">
             {[
-              ['today', isFa ? 'امروز' : 'Today', 'timer'],
-              ['trends', isFa ? 'روند' : 'Trends', 'chart'],
-              ['settings', isFa ? 'تنظیمات' : 'Settings', 'gear'],
+              ['today', t("Today"), 'timer'],
+              ['trends', t("Trends"), 'chart'],
+              ['settings', t("Settings"), 'gear'],
             ].map(([id, label, icon]) => <button key={id} type="button" aria-current={viewTab === id ? 'page' : undefined} onClick={() => setViewTab(id)} className={`flex min-h-11 items-center justify-center gap-1.5 rounded-xl text-xs font-black transition-colors ${viewTab === id ? 'bg-blue-700 text-white shadow-sm' : 'text-[var(--label-2)] hover:bg-blue-500/10'}`}><Icon name={icon} size={15} />{label}</button>)}
           </nav>
           <div hidden={viewTab !== 'today'}>
-          <section className="card mb-4 p-4" aria-label={isFa ? 'پروتکل فستینگ انتخاب‌شده' : 'Selected fasting protocol'}>
+          <section className="card mb-4 p-4" aria-label={t("Selected fasting protocol")}>
             <button
               type="button"
               aria-expanded={showProtocolList}
@@ -413,7 +413,7 @@ export default function FastingView() {
               <div className="flex min-w-0 items-center gap-2.5">
                 <CardIcon name="timer" tone="blue" size="sm" />
                 <div className="min-w-0">
-                  <div className="text-[11px] font-bold text-[var(--label-2)]">{isFa ? 'تایپ فستینگ انتخاب‌شده' : 'Selected fasting type'}</div>
+                  <div className="text-[11px] font-bold text-[var(--label-2)]">{t("Selected fasting type")}</div>
                   <div className="mt-0.5 truncate text-sm font-black text-[var(--label)]">
                     {isFa ? activeProtocol.labelFa : `${activeProtocol.fastHours}:${activeProtocol.eatHours}`}
                   </div>
@@ -423,7 +423,7 @@ export default function FastingView() {
                 </div>
               </div>
               <span className="flex shrink-0 items-center gap-1 rounded-xl bg-blue-500/10 px-2.5 py-1.5 text-[11px] font-bold text-blue-700 dark:text-blue-300">
-                <span>{isFa ? 'تغییر' : 'Change'}</span>
+                <span>{t("Change")}</span>
                 <Icon name="chevronDown" size={14} className={`transition-transform ${showProtocolList ? 'rotate-180' : ''}`} />
               </span>
             </button>
@@ -432,7 +432,7 @@ export default function FastingView() {
               <div className="mt-3 border-t border-(--sep) pt-3">
                 {running && (
                   <p className="m-0 mb-2.5 text-[11px] font-bold text-[var(--label-2)]">
-                    {isFa ? 'برای تغییر پروتکل، اول بازهٔ فعلی را لغو یا تمام کن.' : 'Finish or discard the active fast to switch protocol.'}
+                    {t("Finish or discard the active fast to switch protocol.")}
                   </p>
                 )}
                 <div className="grid grid-cols-2 gap-2">
@@ -472,11 +472,11 @@ export default function FastingView() {
             <div className="flex min-w-0 items-center gap-2.5">
               <CardIcon name="calendar" tone="blue" size="sm" />
               <div className="min-w-0">
-                <h3 className="m-0 text-xs font-black text-[var(--label)]">{isFa ? 'ناشتایی بعدی' : 'Next fast'}</h3>
+                <h3 className="m-0 text-xs font-black text-[var(--label)]">{t("Next fast")}</h3>
                 <p className="m-0 mt-1 text-[11px] text-[var(--label-2)]">{new Intl.DateTimeFormat(isFa ? 'fa-IR-u-ca-persian' : 'en', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).format(nextPlan.start)} · {isFa ? protocolById(nextPlan.protocol).labelFa : nextPlan.protocol.replace('_', ':')}</p>
               </div>
             </div>
-            <button type="button" onClick={() => canStartNextPlan ? startPlannedFast(nextPlan.protocol) : setViewTab('settings')} className="min-h-10 shrink-0 rounded-xl bg-blue-500/10 px-2.5 text-[11px] font-bold text-blue-700 dark:text-blue-300">{canStartNextPlan ? (isFa ? 'شروع ناشتایی' : 'Start fast') : (isFa ? 'برنامه' : 'Plan')}</button>
+            <button type="button" onClick={() => canStartNextPlan ? startPlannedFast(nextPlan.protocol) : setViewTab('settings')} className="min-h-10 shrink-0 rounded-xl bg-blue-500/10 px-2.5 text-[11px] font-bold text-blue-700 dark:text-blue-300">{canStartNextPlan ? (t("Start fast")) : (t("Plan"))}</button>
           </div>}
           <FastingTodaySummary entries={historyEntries} now={now} isFa={isFa} onOpenTrends={() => setViewTab('trends')} />
           <FastingTodayInsights w={w} activeProtocol={activeProtocol} now={now} isFa={isFa} />
@@ -486,10 +486,10 @@ export default function FastingView() {
 
           <div className="card mb-4 flex items-center justify-between gap-3 p-4">
             <div className="min-w-0">
-              <h3 className="m-0 text-sm font-black text-[var(--label)]">{isFa ? 'یادآوری پایان ناشتایی' : 'Fasting end reminder'}</h3>
-              <p className="mb-0 mt-1 text-xs text-[var(--label-2)]">{isFa ? 'در اپ اندروید، نزدیک پایان بازهٔ ناشتایی یک اعلان دریافت کن.' : 'Get a notification near the end of your fast in the Android app.'}</p>
+              <h3 className="m-0 text-sm font-black text-[var(--label)]">{t("Fasting end reminder")}</h3>
+              <p className="mb-0 mt-1 text-xs text-[var(--label-2)]">{t("Get a notification near the end of your fast in the Android app.")}</p>
             </div>
-            <button type="button" role="switch" aria-checked={fastingState.reminder} onClick={toggleReminder} className={`relative h-7 w-12 shrink-0 rounded-full transition-colors ${fastingState.reminder ? 'bg-blue-600' : 'bg-black/15 dark:bg-white/20'}`} aria-label={isFa ? 'یادآوری پایان ناشتایی' : 'Fasting end reminder'}><span className={`absolute top-1 size-5 rounded-full bg-white shadow-sm transition-all ${fastingState.reminder ? 'right-1' : 'right-6'}`} /></button>
+            <button type="button" role="switch" aria-checked={fastingState.reminder} onClick={toggleReminder} className={`relative h-7 w-12 shrink-0 rounded-full transition-colors ${fastingState.reminder ? 'bg-blue-600' : 'bg-black/15 dark:bg-white/20'}`} aria-label={t("Fasting end reminder")}><span className={`absolute top-1 size-5 rounded-full bg-white shadow-sm transition-all ${fastingState.reminder ? 'right-1' : 'right-6'}`} /></button>
           </div>
 
           <FastingPlanner isFa={isFa} now={now} sessions={sessions} protocolId={protocolId} onSave={actions.savePlan}
@@ -504,12 +504,12 @@ export default function FastingView() {
           <div className="card mb-4 p-4 border border-black/5 dark:border-white/5 rounded-2xl bg-[var(--surface-1)]">
             <div className="flex items-center gap-2 mb-1">
               <CardIcon name="timer" tone="blue" size="sm" />
-              <h3 className="m-0 text-sm font-black text-[var(--label)]">{isFa ? 'پروتکل' : 'Protocol'}</h3>
+              <h3 className="m-0 text-sm font-black text-[var(--label)]">{t("Protocol")}</h3>
             </div>
             <p className="text-[10.5px] text-[var(--label-3)] m-0 mb-3">
               {running
-                ? (isFa ? 'برای تغییر پروتکل، اول فست جاری را ریست کن.' : 'Reset the current fast before changing the protocol.')
-                : (isFa ? 'یک برنامه ۲۴ ساعته؛ ناشتایی و پنجره غذا با هم.' : 'A 24-hour split of fasting and eating.')}
+                ? (t("Reset the current fast before changing the protocol."))
+                : (t("A 24-hour split of fasting and eating."))}
             </p>
             <div className="grid grid-cols-2 gap-2">
               {FASTING_PROTOCOLS.map(p => {
@@ -545,10 +545,10 @@ export default function FastingView() {
           </div>
           <div hidden={viewTab !== 'today'}>
           <section className="card mb-4 p-4">
-            <h3 className="m-0 text-sm font-black">{isFa ? 'ثبت آب و وعده‌ها' : 'Log water and meals'}</h3>
+            <h3 className="m-0 text-sm font-black">{t("Log water and meals")}</h3>
             <div className="mt-3 grid grid-cols-2 gap-2">
-              <Link to="/hydration" className="flex min-h-11 flex-col items-center justify-center rounded-xl bg-blue-500/10 px-2 text-center text-xs font-bold text-blue-800 dark:text-blue-200">{isFa ? 'آب امروز' : 'Water today'}<span className="mt-0.5 text-[10px] font-medium text-[var(--label-2)]">{loggedWater != null ? `${toPersianDigits(loggedWater)} ${isFa ? 'میلی‌لیتر' : 'mL'}` : (isFa ? 'ثبت نشده' : 'Not logged')}</span></Link>
-              <Link to="/nutrition" className="flex min-h-11 flex-col items-center justify-center rounded-xl bg-blue-500/10 px-2 text-center text-xs font-bold text-blue-800 dark:text-blue-200">{isFa ? 'تغذیه امروز' : 'Meals today'}<span className="mt-0.5 text-[10px] font-medium text-[var(--label-2)]">{dayCalories != null ? `${toPersianDigits(Math.round(dayCalories))} ${isFa ? 'کیلوکالری' : 'kcal'}` : (isFa ? 'ثبت نشده' : 'Not logged')}</span></Link>
+              <Link to="/hydration" className="flex min-h-11 flex-col items-center justify-center rounded-xl bg-blue-500/10 px-2 text-center text-xs font-bold text-blue-800 dark:text-blue-200">{t("Water today")}<span className="mt-0.5 text-[10px] font-medium text-[var(--label-2)]">{loggedWater != null ? `${toPersianDigits(loggedWater)} ${t("mL")}` : (t("Not logged"))}</span></Link>
+              <Link to="/nutrition" className="flex min-h-11 flex-col items-center justify-center rounded-xl bg-blue-500/10 px-2 text-center text-xs font-bold text-blue-800 dark:text-blue-200">{t("Meals today")}<span className="mt-0.5 text-[10px] font-medium text-[var(--label-2)]">{dayCalories != null ? `${toPersianDigits(Math.round(dayCalories))} ${t("kcal")}` : (t("Not logged"))}</span></Link>
             </div>
           </section>
           </div>
@@ -577,16 +577,16 @@ export default function FastingView() {
         isFa={isFa}
         icon="timer"
         tone="blue"
-        category={isFa ? 'زمان‌بندی وعده‌ها و نکات شروع' : 'Meal timing & getting started'}
-        title={isFa ? 'راهنمای فستینگ متناوب' : 'Intermittent Fasting Guide'}
+        category={t("Meal timing & getting started")}
+        title={t("Intermittent Fasting Guide")}
         bannerText={isFa
           ? 'فستینگ متناوب یک رژیم حذف غذا نیست؛ فقط بین ساعت‌های ناشتایی و تغذیه نظم می‌گذارد تا بدن آرام‌آرام به چربی‌سوزی عادت کند.'
           : 'Intermittent fasting is a schedule for when you eat—not a starvation diet—helping your body transition smoothly into fat burning.'}
         visual={
           <div className="rounded-2xl bg-[var(--surface-2)] p-3.5 space-y-2.5">
             <div className="flex items-center justify-between text-[11px] font-bold text-[var(--label-2)]">
-              <span>{isFa ? 'مراحل بدن در ۲۴ ساعت ناشتایی' : '24-hour fasting stages'}</span>
-              <span className="tabular-nums text-[var(--label-3)]">{isFa ? '۱۴:۱۰ · ۱۶:۸ · ۱۸:۶' : '14:10 · 16:8 · 18:6'}</span>
+              <span>{t("24-hour fasting stages")}</span>
+              <span className="tabular-nums text-[var(--label-3)]">{t("14:10 · 16:8 · 18:6")}</span>
             </div>
             <div className="flex h-2.5 w-full overflow-hidden rounded-full bg-black/5 dark:bg-white/10 gap-0.5">
               <div className="w-[50%] rounded-s-full bg-sky-400/80 dark:bg-sky-400/70" />
@@ -595,16 +595,16 @@ export default function FastingView() {
             </div>
             <div className="grid grid-cols-3 gap-1.5 text-[11px]">
               <div>
-                <div className="font-extrabold text-[var(--label)] tabular-nums">{isFa ? '۰ تا ۱۲ ساعت' : '0–12h'}</div>
-                <div className="text-[var(--label-3)] font-medium">{isFa ? 'مصرف قند ذخیره' : 'Glucose use'}</div>
+                <div className="font-extrabold text-[var(--label)] tabular-nums">{t("0–12h")}</div>
+                <div className="text-[var(--label-3)] font-medium">{t("Glucose use")}</div>
               </div>
               <div>
-                <div className="font-extrabold text-blue-700 dark:text-blue-300 tabular-nums">{isFa ? '۱۲ تا ۱۶ ساعت' : '12–16h'}</div>
-                <div className="text-[var(--label-3)] font-medium">{isFa ? 'شروع چربی‌سوزی' : 'Fat burning'}</div>
+                <div className="font-extrabold text-blue-700 dark:text-blue-300 tabular-nums">{t("12–16h")}</div>
+                <div className="text-[var(--label-3)] font-medium">{t("Fat burning")}</div>
               </div>
               <div>
-                <div className="font-extrabold text-indigo-700 dark:text-indigo-300 tabular-nums">{isFa ? '۱۶ تا ۲۴ ساعت' : '16–24h'}</div>
-                <div className="text-[var(--label-3)] font-medium">{isFa ? 'بازسازی سلولی' : 'Cell renewal'}</div>
+                <div className="font-extrabold text-indigo-700 dark:text-indigo-300 tabular-nums">{t("16–24h")}</div>
+                <div className="text-[var(--label-3)] font-medium">{t("Cell renewal")}</div>
               </div>
             </div>
           </div>

@@ -1,5 +1,5 @@
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
-import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
+import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import Icon from '@shared/ui/Icon.jsx'
 import CardHeader from '@shared/ui/CardHeader.jsx'
 
@@ -90,7 +90,7 @@ export default function PregnancyTrackerCard({
     <div className="rounded-[24px] bg-gradient-to-bl from-white to-[#FFF5F7] dark:from-slate-900 dark:to-rose-950/20 border border-slate-200/60 dark:border-white/10 shadow-[0_2px_12px_rgba(0,0,0,0.03)] p-4 text-start mb-4">
       {/* 1. Header */}
       <CardHeader
-        title={isFa ? 'دوران بارداری' : 'Pregnancy Mode'}
+        title={t("Pregnancy Mode")}
         icon="heart"
         tone="pink"
         showOpen={false}
@@ -114,7 +114,7 @@ export default function PregnancyTrackerCard({
             {isFa ? `و ${toPersianDigits(day)} روز` : `& ${day} days`}
           </span>
           <span className="text-[9.5px] text-[#777677] dark:text-slate-400 ms-1">
-            {isFa ? '(اندازه‌ی یک بادمجان)' : '(Size of an eggplant)'}
+            {t("(Size of an eggplant)")}
           </span>
         </div>
 
@@ -160,7 +160,7 @@ export default function PregnancyTrackerCard({
 
       {/* 4. Re-based Vitals Section */}
       <span className="text-[10px] font-bold text-[#777677] dark:text-slate-400 block mb-2">
-        {isFa ? 'علائم حیاتی، نسبت به خط پایه‌ی تازه' : 'Vitals relative to pregnancy baseline'}
+        {t("Vitals relative to pregnancy baseline")}
       </span>
 
       <div className="space-y-1.5 mb-3">
@@ -219,7 +219,7 @@ export default function PregnancyTrackerCard({
 
       {/* 6. What has been switched off */}
       <span className="text-[10px] font-bold text-[#777677] dark:text-slate-400 block mb-1.5">
-        {isFa ? 'در این حالت خاموش است' : 'Disabled in pregnancy mode'}
+        {t("Disabled in pregnancy mode")}
       </span>
 
       <div className="flex flex-wrap gap-1.5 mb-2.5">

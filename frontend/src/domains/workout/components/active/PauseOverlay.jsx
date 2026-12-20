@@ -29,11 +29,11 @@ export default function PauseOverlay({ pausedAt, onResume, onFinish }) {
     >
       <div className="my-auto w-full max-w-sm rounded-3xl bg-[var(--surface)] p-6 shadow-xl flex flex-col items-center text-center">
         <h2 id="paused-workout-title" className="text-xl font-bold mb-4">
-          {isFa ? 'تمرین متوقف شد' : t('Workout Paused')}
+          {t("Workout Paused")}
         </h2>
         <div className="w-full py-4 px-6 rounded-2xl bg-[var(--surface-2)] mb-4 flex flex-col items-center">
           <span className="text-xs font-semibold muted mb-1">
-            {isFa ? 'مدت زمان توقف' : 'Paused Duration'}
+            {t("Paused Duration")}
           </span>
           <span className="text-3xl font-bold tabular-nums" dir="ltr">
             {isFa ? toPersianDigits(timeFormatted) : timeFormatted}
@@ -46,7 +46,7 @@ export default function PauseOverlay({ pausedAt, onResume, onFinish }) {
           className="btn primary w-full min-h-11"
         >
           <Icon name="play" style={{ fontSize: 18 }} />
-          <span>{isFa ? 'ادامه تمرین' : t('Resume workout')}</span>
+          <span>{t("Resume workout")}</span>
         </button>
 
         {onFinish && (
@@ -55,7 +55,7 @@ export default function PauseOverlay({ pausedAt, onResume, onFinish }) {
             onClick={onFinish}
             className="btn ghost mt-2 min-h-11"
           >
-            {isFa ? 'پایان تمرین' : t('Finish workout')}
+            {t("Finish workout")}
           </button>
         )}
       </div>

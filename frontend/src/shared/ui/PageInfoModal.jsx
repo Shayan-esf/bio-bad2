@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import { useEffect } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import Icon from './Icon.jsx'
@@ -43,7 +44,7 @@ export default function PageInfoModal({ isOpen, onClose, title, subtitle, icon =
                 <h2 id="page-info-title" className="m-0 text-[15px] font-black leading-snug text-[var(--label)]">{title}</h2>
                 {subtitle && <p className="mb-0 mt-1 text-[11.5px] leading-relaxed text-[var(--label-2)]">{subtitle}</p>}
               </div>
-              <button type="button" onClick={onClose} className="grid size-9 shrink-0 place-items-center rounded-xl bg-[var(--surface-2)] text-[var(--label-2)] transition-colors hover:bg-[var(--surface-3)]" aria-label={isFa ? 'بستن راهنما' : 'Close guide'}>
+              <button type="button" onClick={onClose} className="grid size-9 shrink-0 place-items-center rounded-xl bg-[var(--surface-2)] text-[var(--label-2)] transition-colors hover:bg-[var(--surface-3)]" aria-label={t("Close guide")}>
                 <Icon name="xmark" size={15} />
               </button>
             </header>
@@ -69,7 +70,7 @@ export default function PageInfoModal({ isOpen, onClose, title, subtitle, icon =
             </div>
             <footer className="border-t border-[var(--border)] p-4">
               <button type="button" onClick={onClose} className="w-full rounded-2xl bg-[var(--primary-action)] px-4 py-3 text-xs font-extrabold text-[var(--on-primary)] transition-transform active:scale-[0.98]">
-                {isFa ? 'متوجه شدم' : 'Got it'}
+                {t("Got it")}
               </button>
             </footer>
           </motion.section>

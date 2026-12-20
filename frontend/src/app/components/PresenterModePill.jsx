@@ -2,7 +2,7 @@ import React, { useState } from 'react'
 import Icon from '@shared/ui/Icon.jsx'
 import { useStore } from '@store/core/useStore.js'
 import { useUI } from '@store/ui/useUI.js'
-import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
+import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import { listActiveThemePacks, resolveThemePackId } from '@app/lib/theme-registry.js'
 
 /**
@@ -28,7 +28,7 @@ export default function PresenterModePill() {
   const handleExit = () => {
     setOpen(false)
     exitPresenterMode()
-    toast(isFa ? 'بازگشت به حالت شخصی و ادمین' : 'Returned to Personal & Admin mode')
+    toast(t("Returned to Personal & Admin mode"))
   }
 
   return (
@@ -40,13 +40,13 @@ export default function PresenterModePill() {
         <div className="w-60 rounded-2xl border border-[var(--border)] bg-[var(--surface-card)]/95 p-3 shadow-lg backdrop-blur-md">
           <div className="flex items-center justify-between mb-2.5">
             <span className="text-[11.5px] font-black text-[var(--label)]">
-              {isFa ? 'کنترل سریع پرزنت' : 'Presenter Controls'}
+              {t("Presenter Controls")}
             </span>
             <button
               type="button"
               onClick={() => setOpen(false)}
               className="w-6 h-6 rounded-lg bg-[var(--surface-2)] text-[var(--label-2)] flex items-center justify-center cursor-pointer"
-              aria-label={isFa ? 'بستن' : 'Close'}
+              aria-label={t("Close")}
             >
               <Icon name="xmark" style={{ fontSize: 11 }} />
             </button>
@@ -55,7 +55,7 @@ export default function PresenterModePill() {
           {/* Quick Light/Dark Toggle */}
           <div className="flex items-center justify-between gap-2 mb-2.5 px-2 py-1.5 rounded-xl bg-[var(--surface-2)]">
             <span className="text-[11px] font-bold text-[var(--label-2)]">
-              {isFa ? 'حالت رنگ' : 'Mode'}
+              {t("Mode")}
             </span>
             <button
               type="button"
@@ -63,7 +63,7 @@ export default function PresenterModePill() {
               className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[var(--surface-card)] border border-[var(--border)] text-[11px] font-extrabold text-[var(--label)] cursor-pointer active:scale-95 transition-transform"
             >
               <Icon name={isDark ? 'sun' : 'moon'} style={{ fontSize: 12 }} />
-              <span>{isDark ? (isFa ? 'روشن' : 'Light') : (isFa ? 'تیره' : 'Dark')}</span>
+              <span>{isDark ? (t("Light")) : (t("Dark"))}</span>
             </button>
           </div>
 
@@ -71,7 +71,7 @@ export default function PresenterModePill() {
           {packs.length > 1 && (
             <div className="mb-3">
               <div className="text-[10px] font-bold text-[var(--label-3)] mb-1.5 px-0.5">
-                {isFa ? 'تم اپلیکیشن' : 'Theme pack'}
+                {t("Theme pack")}
               </div>
               <div className="grid grid-cols-2 gap-1.5">
                 {packs.map(p => {
@@ -101,7 +101,7 @@ export default function PresenterModePill() {
             className="w-full flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl bg-[var(--primary-action)] text-[var(--on-primary)] text-[11.5px] font-extrabold active:scale-[0.98] transition-transform cursor-pointer"
           >
             <Icon name="signOut" style={{ fontSize: 13 }} />
-            <span>{isFa ? 'خروج از حالت پرزنت' : 'Exit Presenter Mode'}</span>
+            <span>{t("Exit Presenter Mode")}</span>
           </button>
         </div>
       )}
@@ -109,11 +109,11 @@ export default function PresenterModePill() {
       <button
         type="button"
         onClick={() => setOpen(v => !v)}
-        aria-label={isFa ? 'تنظیمات حالت پرزنت' : 'Presenter Mode controls'}
+        aria-label={t("Presenter Mode controls")}
         className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--surface-card)]/85 px-2.5 py-1.5 text-[10.5px] font-extrabold text-[var(--label-2)] shadow-md backdrop-blur-md hover:text-[var(--label)] active:scale-95 transition-all cursor-pointer"
       >
         <span className="h-2 w-2 rounded-full bg-emerald-500" aria-hidden="true" />
-        <span>{isFa ? 'پرزنت' : 'Demo'}</span>
+        <span>{t("Demo")}</span>
       </button>
     </div>
   )

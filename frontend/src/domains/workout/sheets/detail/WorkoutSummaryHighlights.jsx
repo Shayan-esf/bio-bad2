@@ -12,15 +12,15 @@ export function WorkoutSummaryHighlights({ setActiveTab, isFa, progStats, topMus
               <Icon name="chartLine" />
             </span>
             <span style={{ fontWeight: 700, fontSize: 13.5 }}>
-              {isFa ? 'پیشرفت و اضافه بار' : t('Progression')}
+              {t("Progression")}
             </span>
           </div>
           <Icon name="chevronRight" className="chev" style={{ fontSize: 13 }} />
         </div>
         <div className="dim small" style={{ fontSize: 12 }}>
           {progStats.weightUp > 0 || progStats.repsUp > 0 || progStats.prs > 0
-            ? (isFa ? 'ثبت بهبود وزنه و تکرارها در مقایسه با گذشته' : 'Progressive overload achievements recorded')
-            : (isFa ? 'مشاهده مقایسه با جلسات گذشته' : 'Compare with previous workouts')}
+            ? (t("Progressive overload achievements recorded"))
+            : (t("Compare with previous workouts"))}
         </div>
         <div className="row" style={{ gap: 6, flexWrap: 'wrap', marginTop: 2 }}>
           {progStats.weightUp > 0 && (
@@ -51,7 +51,7 @@ export function WorkoutSummaryHighlights({ setActiveTab, isFa, progStats, topMus
               <Icon name="activity" />
             </span>
             <span style={{ fontWeight: 700, fontSize: 13.5 }}>
-              {isFa ? 'نقشه عضلات درگیر' : t('Muscle Load')}
+              {t("Muscle Load")}
             </span>
           </div>
           <Icon name="chevronRight" className="chev" style={{ fontSize: 13 }} />
@@ -59,7 +59,7 @@ export function WorkoutSummaryHighlights({ setActiveTab, isFa, progStats, topMus
         <div className="dim small" style={{ fontSize: 12 }}>
           {topMuscleTags.length > 0
             ? (isFa ? `تمرکز اصلی روی ${topMuscleTags.join('، ')}` : `Focused on ${topMuscleTags.join(', ')}`)
-            : (isFa ? 'مشاهده نقشه کامل بدن' : 'View full body map')}
+            : (t("View full body map"))}
         </div>
         <div className="row" style={{ gap: 6, flexWrap: 'wrap', marginTop: 2 }}>
           {topMuscleTags.map(m => (

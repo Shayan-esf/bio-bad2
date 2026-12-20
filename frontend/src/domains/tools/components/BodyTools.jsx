@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import { useState } from 'react'
 import { Stepper } from '@shared/ui'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
@@ -54,13 +55,13 @@ export function BmiTool({ seed, isFa }) {
   return (
     <div>
       <HeroResult
-        label={isFa ? 'شاخص توده بدنی (BMI)' : 'Body Mass Index (BMI)'}
+        label={t("Body Mass Index (BMI)")}
         value={fmt(res.val, isFa)}
         sub={isFa ? cat.fa : cat.en}
       />
       <div className="grid grid-cols-2 gap-2.5">
-        <Stepper label={isFa ? 'قد (cm)' : 'Height (cm)'} value={heightCm} step={1} min={100} max={240} decimal={false} onChange={setHeightCm} />
-        <Stepper label={isFa ? 'وزن (kg)' : 'Weight (kg)'} value={weightKg} step={0.5} min={30} max={250} onChange={setWeightKg} />
+        <Stepper label={t("Height (cm)")} value={heightCm} step={1} min={100} max={240} decimal={false} onChange={setHeightCm} />
+        <Stepper label={t("Weight (kg)")} value={weightKg} step={0.5} min={30} max={250} onChange={setWeightKg} />
       </div>
     </div>
   )
@@ -77,24 +78,24 @@ export function BodyFatTool({ seed, isFa }) {
   return (
     <div>
       <HeroResult
-        label={isFa ? 'درصد چربی بدن (روش US Navy)' : 'Body Fat % (US Navy)'}
+        label={t("Body Fat % (US Navy)")}
         value={`${fmt(bf, isFa)}%`}
-        sub={isFa ? 'برآورد بر اساس محیط گردن، کمر و قد' : 'Estimated from circumference measurements'}
+        sub={t("Estimated from circumference measurements")}
       />
       <SegPills
         value={sex}
         onChange={setSex}
         options={[
-          { value: 'male', label: isFa ? 'مرد' : 'Male' },
-          { value: 'female', label: isFa ? 'زن' : 'Female' },
+          { value: 'male', label: t("Male") },
+          { value: 'female', label: t("Female") },
         ]}
       />
       <div className="grid grid-cols-2 gap-2.5">
-        <Stepper label={isFa ? 'قد (cm)' : 'Height (cm)'} value={heightCm} step={1} min={100} max={240} decimal={false} onChange={setHeightCm} />
-        <Stepper label={isFa ? 'دور گردن (cm)' : 'Neck (cm)'} value={neckCm} step={0.5} min={20} max={60} onChange={setNeckCm} />
-        <Stepper label={isFa ? 'دور کمر (cm)' : 'Waist (cm)'} value={waistCm} step={0.5} min={40} max={180} onChange={setWaistCm} />
+        <Stepper label={t("Height (cm)")} value={heightCm} step={1} min={100} max={240} decimal={false} onChange={setHeightCm} />
+        <Stepper label={t("Neck (cm)")} value={neckCm} step={0.5} min={20} max={60} onChange={setNeckCm} />
+        <Stepper label={t("Waist (cm)")} value={waistCm} step={0.5} min={40} max={180} onChange={setWaistCm} />
         {sex === 'female' && (
-          <Stepper label={isFa ? 'دور باسن (cm)' : 'Hip (cm)'} value={hipCm} step={0.5} min={50} max={190} onChange={setHipCm} />
+          <Stepper label={t("Hip (cm)")} value={hipCm} step={0.5} min={50} max={190} onChange={setHipCm} />
         )}
       </div>
     </div>
@@ -114,7 +115,7 @@ export function FfmiTool({ seed, isFa }) {
   return (
     <div>
       <HeroResult
-        label={isFa ? 'شاخص توده بدون چربی نرمال‌شده (FFMI)' : 'Normalized FFMI'}
+        label={t("Normalized FFMI")}
         value={fmt(res.score, isFa)}
         sub={isFa
           ? `توده بدون چربی: ${fmt(res.leanMass, isFa)} کیلوگرم · ${FFMI_FA[res.level]}`
@@ -124,14 +125,14 @@ export function FfmiTool({ seed, isFa }) {
         value={sex}
         onChange={setSex}
         options={[
-          { value: 'male', label: isFa ? 'مرد' : 'Male' },
-          { value: 'female', label: isFa ? 'زن' : 'Female' },
+          { value: 'male', label: t("Male") },
+          { value: 'female', label: t("Female") },
         ]}
       />
       <div className="grid grid-cols-3 gap-2">
-        <Stepper label={isFa ? 'قد (cm)' : 'Height'} value={heightCm} step={1} min={100} max={240} decimal={false} onChange={setHeightCm} />
-        <Stepper label={isFa ? 'وزن (kg)' : 'Weight'} value={weightKg} step={0.5} min={30} max={250} onChange={setWeightKg} />
-        <Stepper label={isFa ? 'چربی (%)' : 'BF (%)'} value={bodyFatPct} step={0.5} min={3} max={55} onChange={setBodyFatPct} />
+        <Stepper label={t("Height")} value={heightCm} step={1} min={100} max={240} decimal={false} onChange={setHeightCm} />
+        <Stepper label={t("Weight")} value={weightKg} step={0.5} min={30} max={250} onChange={setWeightKg} />
+        <Stepper label={t("BF (%)")} value={bodyFatPct} step={0.5} min={3} max={55} onChange={setBodyFatPct} />
       </div>
     </div>
   )

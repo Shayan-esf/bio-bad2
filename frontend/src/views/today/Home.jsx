@@ -280,7 +280,7 @@ export default function TodayView() {
         <div className="flex min-w-0 items-center gap-1.5 sm:gap-2">
           <img src="/biopod_mark.svg" alt="" width={28} height={28} className="h-7 w-7 flex-none" />
           <h1 className="m-0 min-w-0 truncate text-[22px] font-extrabold leading-tight tracking-tight text-[var(--label)] min-[420px]:text-[26px]">
-              {user ? t('Hi {0}', cleanName || user.name) : 'بیو پاد'}
+              بیو پاد
           </h1>
         </div>
         <div className="flex shrink-0 items-center gap-1 sm:gap-2">
@@ -419,15 +419,15 @@ export default function TodayView() {
       {/* Tools & Nutrition/Self-Care Folders Row */}
       <div className="grid grid-cols-2 gap-4">
         <HomeFolder
-          title={isFa ? 'ابزارها' : 'Tools'}
-          detail={isFa ? '۳۵ محاسبه‌گر و ابزار' : '35 calculators inside'}
+          title={t("Tools")}
+          detail={t("35 calculators inside")}
           tone="blue"
           peek={<ToolsShortcutPeek />}
           onTap={() => nav('/tools')}
         />
         <HomeFolder
-          title={isFa ? 'تغذیه و خودمراقبتی' : 'Nutrition & Care'}
-          detail={isFa ? 'پروتئین، آب، کافئین و ریکاوری' : 'Protein, water, sleep & more'}
+          title={t("Nutrition & Care")}
+          detail={t("Protein, water, sleep & more")}
           tone="emerald"
           peek={<NutritionPeek />}
           onTap={() => nav('/nutrition-care')}
@@ -439,15 +439,15 @@ export default function TodayView() {
 
       <div className="grid grid-cols-2 gap-4">
         <HomeFolder
-          title={isFa ? 'تمرین در خانه' : 'Home & Stretch'}
-          detail={isFa ? 'کششی و بدون وسیله' : 'No-equipment routines'}
+          title={t("Home & Stretch")}
+          detail={t("No-equipment routines")}
           tone="indigo"
           peek={<HomeStretchPeek />}
           onTap={() => nav('/home-programs')}
         />
         <HomeFolder
-          title={isFa ? 'تسکین درد' : 'Pain Relief'}
-          detail={isFa ? 'کمر، شانه، گردن و مفاصل' : 'Back, shoulder, neck & joints'}
+          title={t("Pain Relief")}
+          detail={t("Back, shoulder, neck & joints")}
           tone="rose"
           peek={<PainReliefPeek />}
           onTap={() => nav('/pain-relief')}
@@ -456,8 +456,8 @@ export default function TodayView() {
 
       {!isSamplePresenter && isHomeSectionVisible(S, 'videoCourses', user) && (
         <HomeFolder
-          title={isFa ? 'دوره‌های ویدیویی' : 'Video Courses'}
-          detail={isFa ? 'آموزش حرکات ورزشی با مربی' : 'Coach-led exercise videos'}
+          title={t("Video Courses")}
+          detail={t("Coach-led exercise videos")}
           tone="blue"
           peek={<VideoCoursesPeek />}
           onTap={() => nav('/video-courses')}

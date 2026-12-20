@@ -34,8 +34,8 @@ export default function WeightTrendCard({ S, nav: navProp }) {
 
   const header = (
     <CardHeader
-      title={isFa ? 'روند وزن بدن' : t('Body weight')}
-      subtitle={isFa ? 'میانگین هفتگی و هدف' : t('Weekly average & goal')}
+      title={t("Body weight")}
+      subtitle={t("Weekly average & goal")}
       icon="scale"
       tone="peach"
       openLabel={hasData ? t('All weigh-ins') : t('Log body weight')}
@@ -53,7 +53,7 @@ export default function WeightTrendCard({ S, nav: navProp }) {
             <Icon name="scale" />
           </div>
           <div className="card-spec-empty-title">
-            {isFa ? 'هنوز وزنی ثبت نشده است' : t('No weigh-ins yet')}
+            {t("No weigh-ins yet")}
           </div>
           <div className="card-spec-empty-sub">
             {isFa
@@ -66,7 +66,7 @@ export default function WeightTrendCard({ S, nav: navProp }) {
             onClick={e => { e.stopPropagation(); bwSheet() }}
           >
             <Icon name="plus" />
-            <span>{isFa ? 'ثبت اولین وزن‌کشی' : t('Log body weight')}</span>
+            <span>{t("Log body weight")}</span>
           </button>
         </div>
       </div>
@@ -93,7 +93,7 @@ export default function WeightTrendCard({ S, nav: navProp }) {
 
         {deltaLast != null && (
           <div className={`card-spec-badge ${deltaLast === 0 ? 'gray' : deltaLast > 0 ? 'orange' : 'green'}`}>
-            <span>{isFa ? 'از ثبت قبل' : 'Since last'}</span>
+            <span>{t("Since last")}</span>
             <span dir="ltr">
               {deltaLast > 0 ? '+' : ''}{num(deltaLast)} {unit}
             </span>
@@ -105,7 +105,7 @@ export default function WeightTrendCard({ S, nav: navProp }) {
             type="button"
             className="card-spec-badge blue"
             onClick={e => { e.stopPropagation(); goalSheet() }}
-            title={isFa ? 'تغییر وزن هدف' : t('Goal')}
+            title={t("Goal")}
           >
             <Icon name="target" style={{ fontSize: 11 }} />
             <span>{isFa ? `هدف: ${num(targetW)}` : `${t('Goal')}: ${num(targetW)}`}</span>

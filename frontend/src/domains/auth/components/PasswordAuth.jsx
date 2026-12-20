@@ -116,7 +116,7 @@ export function PasswordSignInSheet({ close, onPasskey, autoFocus = true }) {
     ev.preventDefault()
     if (busy) return
     const n = name.trim()
-    const bad = !n ? (isFa ? 'نام کاربری، شماره موبایل یا ایمیل را وارد کنید.' : t('Enter your name or e-mail.'))
+    const bad = !n ? (t("Enter your name or e-mail."))
       : !reset && !pw ? t('Enter your password.')
       : reset && !code.trim() ? t('Enter the reset code.')
       : reset && length(next) < MIN_PASSWORD ? t('Use at least {0} characters.', MIN_PASSWORD)
@@ -156,7 +156,7 @@ export function PasswordSignInSheet({ close, onPasskey, autoFocus = true }) {
     <form onSubmit={submit} noValidate>
       {/* One field for both: the server looks an entry with an "@" up as an e-mail first. Not
           type="email", which would refuse a plain name. */}
-      <input ref={nameRef} className="input" name="username" autoComplete="username" placeholder={isFa ? 'نام کاربری یا شماره موبایل' : t('Name or e-mail')} maxLength={254}
+      <input ref={nameRef} className="input" name="username" autoComplete="username" placeholder={t("Name or e-mail")} maxLength={254}
         value={name} onChange={e => setName(e.target.value)} {...field} />
       <div style={{ height: 10 }} />
       {reset ? <>
@@ -223,11 +223,11 @@ export function PasswordRegisterForm({ close, inviteOnly, name, setName, code, s
 
     const bad = nameBad ? fieldError(nameBad)
       : (isFa && !p) ? 'وارد کردن شماره موبایل الزامی است'
-      : (cleanPhone && !isPhone(cleanPhone)) ? (isFa ? 'شماره موبایل معتبر نیست (مثال: ۰۹۱۲۳۴۵۶۷۸۹)' : t('That is not a valid phone number.'))
+      : (cleanPhone && !isPhone(cleanPhone)) ? (t("That is not a valid phone number."))
       : mail && !looksLikeEmail(mail) ? t('That is not an e-mail address.')
       : inviteOnly && !code.trim() ? t('An invite code is required')
       : pwBad ? fieldError(pwBad)
-      : pw !== again ? (isFa ? 'رمز عبور و تکرار آن یکسان نیستند' : t('The two passwords are not the same.'))
+      : pw !== again ? (t("The two passwords are not the same."))
       : null
     if (bad) { setErr(bad); return }
     setBusy(true); setErr(null)
@@ -245,18 +245,18 @@ export function PasswordRegisterForm({ close, inviteOnly, name, setName, code, s
     finally { setBusy(false) }
   }
   return <form onSubmit={submit} noValidate>
-    <input className="input" name="username" autoComplete="username" placeholder={isFa ? 'نام کاربری (حداقل ۳ حرف)' : t('Your name')} maxLength={40}
+    <input className="input" name="username" autoComplete="username" placeholder={t("Your name")} maxLength={40}
       value={name} onChange={e => setName(e.target.value)} {...field} />
     <div style={{ height: 10 }} />
     <input className="input" type="tel" name="phone" autoComplete="tel" inputMode="tel"
-      placeholder={isFa ? 'شماره موبایل (اجباری)' : t('Phone number')} maxLength={20}
+      placeholder={t("Phone number")} maxLength={20}
       value={phone} onChange={e => setPhone(e.target.value)} {...field}
       style={{ direction: 'ltr', textAlign: isFa ? 'right' : 'left' }} />
     <div style={{ height: 10 }} />
-    <input className="input" type="password" name="new-password" autoComplete="new-password" placeholder={isFa ? 'رمز عبور' : t('Password')}
+    <input className="input" type="password" name="new-password" autoComplete="new-password" placeholder={t("Password")}
       value={pw} onChange={e => setPw(e.target.value)} />
     <div style={{ height: 10 }} />
-    <input className="input" type="password" name="new-password-again" autoComplete="new-password" placeholder={isFa ? 'تکرار رمز عبور' : t('Repeat the password')}
+    <input className="input" type="password" name="new-password-again" autoComplete="new-password" placeholder={t("Repeat the password")}
       value={again} onChange={e => setAgain(e.target.value)} />
     <div className="dim small" style={{ marginTop: 6 }}>{t('At least {0} characters. A few unrelated words make a good one.', MIN_PASSWORD)}</div>
     <div style={{ height: 10 }} />
@@ -264,10 +264,10 @@ export function PasswordRegisterForm({ close, inviteOnly, name, setName, code, s
       value={email} onChange={e => setEmail(e.target.value)} {...field} />
     <div className="dim small" style={{ marginTop: 6 }}>{t('Lets you sign in with it instead of your name. Nothing is ever sent to it.')}</div>
     <div style={{ height: 10 }} />
-    <input className="input" type="text" name="referral-code" placeholder={isFa ? 'کد معرف (اختیاری)' : t('Referral code (optional)')} maxLength={30}
+    <input className="input" type="text" name="referral-code" placeholder={t("Referral code (optional)")} maxLength={30}
       value={refCode} onChange={e => { const v = e.target.value.toUpperCase(); setRefCode(v); saveReferralCode(v) }} style={codeStyle} />
     <div className="text-[11.5px] text-amber-600 dark:text-amber-400 font-medium" style={{ marginTop: 5 }}>
-      {isFa ? '🎁 با ثبت کد معرف، ۲۰٪ تخفیف روی اولین خرید اشتراک به حساب شما تعلق می‌گیرد.' : t('Enter a referral code to get 20% off your first subscription purchase.')}
+      {t("Enter a referral code to get 20% off your first subscription purchase.")}
     </div>
     {inviteOnly && <>
       <div style={{ height: 10 }} />
@@ -277,7 +277,7 @@ export function PasswordRegisterForm({ close, inviteOnly, name, setName, code, s
     </>}
     {err && <div className="small" role="alert" style={errStyle}>{err}</div>}
     <div style={{ height: 12 }} />
-    <Button type="submit" variant="primary" disabled={busy}>{isFa ? 'ثبت‌نام و ایجاد حساب' : t('Create profile')}</Button>
+    <Button type="submit" variant="primary" disabled={busy}>{t("Create profile")}</Button>
     {isLocalhost() && (
       <div style={{ marginTop: 14, paddingTop: 10, borderTop: '1px solid rgba(0,0,0,0.06)' }}>
         <div

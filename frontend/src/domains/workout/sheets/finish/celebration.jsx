@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { api } from '@shared/api/api.js'
 import Icon from '@shared/ui/Icon.jsx'
@@ -108,20 +109,20 @@ export function WorkoutVisionSummaryCard({ w, isFa }) {
   }
   const reps = values('completedReps')
   const metrics = [
-    { label: isFa ? 'امتیاز فرم' : 'Form score', value: report?.summary?.averageFormScore ?? average('formScore'), percent: true },
-    { label: isFa ? 'دامنهٔ حرکت' : 'Range of motion', value: report?.summary?.averageRomPct ?? average('averageRomPct'), percent: true },
-    { label: isFa ? 'تکرار ثبت‌شده' : 'Tracked reps', value: report?.summary?.totalReps ?? (reps.length ? reps.reduce((sum, value) => sum + value, 0) : null) },
+    { label: t("Form score"), value: report?.summary?.averageFormScore ?? average('formScore'), percent: true },
+    { label: t("Range of motion"), value: report?.summary?.averageRomPct ?? average('averageRomPct'), percent: true },
+    { label: t("Tracked reps"), value: report?.summary?.totalReps ?? (reps.length ? reps.reduce((sum, value) => sum + value, 0) : null) },
   ].filter(metric => Number.isFinite(metric.value))
 
   return <section className="workout-recap-card finish-vision-card">
     <header className="workout-recap-heading">
-      <h3>{isFa ? 'تحلیل تکنیک با دوربین' : 'Camera technique report'}</h3>
+      <h3>{t("Camera technique report")}</h3>
       <span className="small muted">{isFa ? `${fmtNum(totalSets)} ست` : `${fmtNum(totalSets)} sets`}</span>
     </header>
     {metrics.length > 0 && <dl className="workout-recap-metrics">
       {metrics.map(({ label, value, percent }) => <div key={label}>
         <dt>{label}</dt>
-        <dd>{fmtNum(Math.round(value))}{percent && (isFa ? '٪' : '%')}</dd>
+        <dd>{fmtNum(Math.round(value))}{percent && (t("%"))}</dd>
       </div>)}
     </dl>}
     {report?.coachingFeedback && <p className="small muted">{report.coachingFeedback}</p>}

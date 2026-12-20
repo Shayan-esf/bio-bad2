@@ -68,6 +68,7 @@ export function markFirstLoginOnboardingIfNeeded(userId, S) {
   if (hasSeenAppIntro(userId) || isAppIntroPending(userId)) return false
   const p = S?.profile
   const hasProfileProgress = Boolean(
+    p?.quickAnalysisDone ||
     p?.fullAnalysisDone ||
     p?.deepProfileDone ||
     p?.onboardingDone ||

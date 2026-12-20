@@ -3,7 +3,7 @@ import { healthWeekDates } from '../lib/health-week.js'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { useStore } from '@store/core/useStore.js'
 import { useUI } from '@store/ui/useUI.js'
-import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
+import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import { todayISO } from '@shared/lib/i18n/format.js'
 import { isLocalhost } from '@app/lib/dev-auth.js'
 import { MOBILE } from '@app/lib/mobile.js'
@@ -169,9 +169,9 @@ export default function HeartRateDetailsView() {
     if (validBpms.length > 0) {
       const buckets = {}
       for (const r of records) {
-        const t = Number(r.t ?? r.time ?? r.timestamp ?? 0)
-        const date = new Date(t)
-        if (!t || !(Number(r.bpm) > 0)) continue
+        const ts = Number(r.t ?? r.time ?? r.timestamp ?? 0)
+        const date = new Date(ts)
+        if (!ts || !(Number(r.bpm) > 0)) continue
         const hourVal = date.getHours() + date.getMinutes() / 60
         // Use 20-minute buckets: dense enough for a useful range chart, while
         // still reducing hundreds of raw wearable samples to a readable series.
@@ -248,17 +248,17 @@ export default function HeartRateDetailsView() {
     <div className="narrow pb-24 select-none text-start relative isolate min-h-screen">
       {/* Page Header with Full-Bleed Hero Wallpaper */}
       <PageHeader
-        title={isFa ? 'ضربان قلب و HRV' : 'Heart Rate & HRV'}
-        subtitle={isFa ? 'پایش ۲۴ ساعته نبض' : '24-hour heart rate'}
+        title={t("Heart Rate & HRV")}
+        subtitle={t("24-hour heart rate")}
         icon="heart"
         iconColor="rose"
         iconSize="lg"
         heroImage="hero-heart.webp"
         onBack={() => nav(-1)}
         onShare={() => setShowShareModal(true)}
-        shareTitle={isFa ? 'اشتراک‌گذاری خلاصه قلبی' : 'Share cardio summary'}
+        shareTitle={t("Share cardio summary")}
         onInfo={() => setShowInfoModal(true)}
-        infoTitle={isFa ? 'راهنمای علمی شاخص‌های قلبی' : 'Cardio science guide'}
+        infoTitle={t("Cardio science guide")}
       />
 
       {/* 3. Dev Mode Controller (Visible on localhost & admin) */}
@@ -276,10 +276,10 @@ export default function HeartRateDetailsView() {
             <Icon name="alert" className="text-rose-600 dark:text-rose-400 shrink-0" size={18} />
             <div className="min-w-0">
               <div className="text-[12px] font-bold text-rose-700 dark:text-rose-300 truncate">
-                {isFa ? 'خطا در خواندن داده از Health Connect' : 'Failed to read from Health Connect'}
+                {t("Failed to read from Health Connect")}
               </div>
               <div className="text-[10.5px] text-[var(--label-2)] mt-0.5 truncate">
-                {isFa ? 'خواندن داده از Health Connect ممکن نشد' : 'Could not retrieve biometric records'}
+                {t("Could not retrieve biometric records")}
               </div>
             </div>
           </div>
@@ -288,7 +288,7 @@ export default function HeartRateDetailsView() {
             onClick={retryFetch}
             className="px-3 py-1 rounded-xl bg-rose-600 text-white text-[11px] font-bold hover:bg-rose-700 transition-all cursor-pointer shadow-xs shrink-0"
           >
-            {isFa ? 'تلاش مجدد' : 'Retry'}
+            {t("Retry")}
           </button>
         </div>
       )}
@@ -341,7 +341,7 @@ export default function HeartRateDetailsView() {
           history={hrData?.history}
           selectedDate={currentIso}
           isFa={isFa}
-          title={isFa ? 'روند هفت‌روزهٔ ضربان قلب' : 'Seven-day heart-rate trend'}
+          title={t("Seven-day heart-rate trend")}
           valueKey="average"
           unit="bpm"
         />}
@@ -369,8 +369,8 @@ export default function HeartRateDetailsView() {
 
         {effectiveMode === 'live' && <>
           <HealthConnectReadings key={currentIso} isFa={isFa} records={hrData?.records} fields={ [['bpm', '', '', 'bpm']] } />
-          <HealthConnectReadings key={currentIso + '-rest'} isFa={isFa} title={isFa ? 'نمونه‌های ضربان استراحت' : 'Resting heart rate readings'} records={rhrRecords} fields={ [['bpm', '', '', 'bpm']] } />
-          <HealthConnectReadings key={currentIso + '-hrv'} isFa={isFa} title={isFa ? 'نمونه‌های HRV' : 'HRV readings'} records={hrvRecords} fields={ [['rmssd', 'RMSSD', 'RMSSD', 'ms'], ['sdnn', 'SDNN', 'SDNN', 'ms']] } />
+          <HealthConnectReadings key={currentIso + '-rest'} isFa={isFa} title={t("Resting heart rate readings")} records={rhrRecords} fields={ [['bpm', '', '', 'bpm']] } />
+          <HealthConnectReadings key={currentIso + '-hrv'} isFa={isFa} title={t("HRV readings")} records={hrvRecords} fields={ [['rmssd', 'RMSSD', 'RMSSD', 'ms'], ['sdnn', 'SDNN', 'SDNN', 'ms']] } />
         </>}
 
         {/* G. Educational & Science Guide Card */}
@@ -388,7 +388,7 @@ export default function HeartRateDetailsView() {
         hrvMs={hrvMs}
         hrvMethod={hrvRecords.some(record => record.sdnn != null) ? 'SDNN' : 'RMSSD'}
         onCopySuccess={() =>
-          toast(isFa ? 'گزارش قلبی در حافظه کپی شد' : 'Cardio report copied to clipboard')
+          toast(t("Cardio report copied to clipboard"))
         }
       />
 

@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import React from 'react'
 import Icon from '@shared/ui/Icon.jsx'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
@@ -38,24 +39,24 @@ export function RequestTraineeForm({
       <div className="p-3 rounded-2xl bg-[var(--surface-2)]/60 border border-black/5 dark:border-white/5 space-y-2.5">
         <div className="text-[11px] font-black text-[var(--label)] flex items-center gap-1.5">
           <Icon name="person" size={13} className="text-amber-500" />
-          <span>{isFa ? '۲. مشخصات و اطلاعات تماس شاگرد:' : '2. Trainee contact info:'}</span>
+          <span>{t("2. Trainee contact info:")}</span>
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
           <div>
             <label className="block text-[10px] font-bold text-[var(--label-3)] mb-1">
-              {isFa ? 'نام و نام خانوادگی *' : 'Full Name *'}
+              {t("Full Name *")}
             </label>
             <input
               type="text"
               value={userName}
               onChange={e => setUserName(e.target.value)}
-              placeholder={isFa ? 'مثال: علی رضایی' : 'John Doe'}
+              placeholder={t("John Doe")}
               className="w-full px-3 py-2 rounded-xl bg-[var(--surface-card)] text-[11.5px] text-[var(--label)] border border-black/5 dark:border-white/5 focus:outline-none focus:border-amber-500"
             />
           </div>
           <div>
             <label className="block text-[10px] font-bold text-[var(--label-3)] mb-1">
-              {isFa ? 'شماره تماس جهت هماهنگی *' : 'Phone number *'}
+              {t("Phone number *")}
             </label>
             <input
               type="tel"
@@ -73,12 +74,12 @@ export function RequestTraineeForm({
       <div className="p-3 rounded-2xl bg-[var(--surface-2)]/60 border border-black/5 dark:border-white/5 space-y-2.5">
         <div className="text-[11px] font-black text-[var(--label)] flex items-center gap-1.5">
           <Icon name="figureRun" size={13} className="text-amber-500" />
-          <span>{isFa ? '۳. ابعاد فیزیکی و بیومتریک بدن:' : '3. Physical biometrics:'}</span>
+          <span>{t("3. Physical biometrics:")}</span>
         </div>
         <div className="grid grid-cols-2 gap-2">
           <div>
             <label className="block text-[10px] font-bold text-[var(--label-3)] mb-1">
-              {isFa ? 'وزن ناشتا (کیلوگرم)' : 'Weight (kg)'}
+              {t("Weight (kg)")}
             </label>
             <input
               type="number"
@@ -96,7 +97,7 @@ export function RequestTraineeForm({
               min={100}
               max={250}
               placeholder={178}
-              label={isFa ? 'قد (سانتی‌متر)' : 'Height (cm)'}
+              label={t("Height (cm)")}
               className="w-full text-start px-3 py-2 rounded-xl bg-[var(--surface-card)] text-[11.5px] text-[var(--label)] border border-black/5 dark:border-white/5 hover:border-amber-500/50 transition-colors cursor-pointer"
             />
           </div>
@@ -106,7 +107,7 @@ export function RequestTraineeForm({
       {/* 4. Fitness Level & Days */}
       <div>
         <label className="block text-[11px] font-black text-[var(--label-2)] mb-1.5">
-          {isFa ? '۴. سابقه تمرینی و روزهای در دسترس:' : '4. Fitness level & availability:'}
+          {t("4. Fitness level & availability:")}
         </label>
         <div className="grid grid-cols-3 gap-1.5 mb-2">
           {FITNESS_LEVELS.map(lvl => (
@@ -126,7 +127,7 @@ export function RequestTraineeForm({
         </div>
         <div className="flex items-center justify-between gap-1 p-2 rounded-xl bg-[var(--surface-2)]">
           <span className="text-[10.5px] font-bold text-[var(--label-2)]">
-            {isFa ? 'تعداد روز تمرین در هفته:' : 'Days per week:'}
+            {t("Days per week:")}
           </span>
           <div className="flex items-center gap-1">
             {[2, 3, 4, 5, 6].map(d => (
@@ -150,7 +151,7 @@ export function RequestTraineeForm({
       {/* 5. Fitness Goal */}
       <div>
         <label className="block text-[11px] font-black text-[var(--label-2)] mb-1">
-          {isFa ? '۵. هدف اصلی ورزشی:' : '5. Primary fitness goal:'}
+          {t("5. Primary fitness goal:")}
         </label>
         <div className="flex items-center gap-1.5 flex-wrap mb-1.5">
           {GOAL_SUGGESTIONS.map((g, idx) => (
@@ -172,7 +173,7 @@ export function RequestTraineeForm({
           type="text"
           value={goal}
           onChange={e => setGoal(e.target.value)}
-          placeholder={isFa ? 'هدف مشخص خود را بنویسید...' : 'Specify your goal...'}
+          placeholder={t("Specify your goal...")}
           className="w-full px-3 py-2 rounded-xl bg-[var(--surface-2)] text-[11.5px] text-[var(--label)] border border-black/5 dark:border-white/5 focus:outline-none focus:border-amber-500"
         />
       </div>
@@ -180,13 +181,13 @@ export function RequestTraineeForm({
       {/* 6. Injuries & Notes */}
       <div>
         <label className="block text-[11px] font-black text-[var(--label-2)] mb-1">
-          {isFa ? '۶. سوابق آسیب‌دیدگی یا توضیحات برای مربی:' : '6. Injuries or notes for coach:'}
+          {t("6. Injuries or notes for coach:")}
         </label>
         <textarea
           rows={2}
           value={note}
           onChange={e => setNote(e.target.value)}
-          placeholder={isFa ? 'مثال: آسیب‌دیدگی منیسک زانو، گودی کمر، دیسک، ساعات محدودیت سالن...' : 'e.g. Knee injury, lower back pain, schedule restrictions...'}
+          placeholder={t("e.g. Knee injury, lower back pain, schedule restrictions...")}
           className="w-full px-3 py-2 rounded-xl bg-[var(--surface-2)] text-[11.5px] text-[var(--label)] border border-black/5 dark:border-white/5 focus:outline-none focus:border-amber-500 resize-none"
         />
       </div>

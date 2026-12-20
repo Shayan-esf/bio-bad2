@@ -1,4 +1,4 @@
-import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
+import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import Icon from '@shared/ui/Icon.jsx'
 import CardHeader from '@shared/ui/CardHeader.jsx'
 
@@ -63,7 +63,7 @@ export default function CycleModeSelectorCard({
     <div className="rounded-[24px] bg-white dark:bg-slate-900 border border-black/[0.04] dark:border-white/10 shadow-[0_2px_12px_rgba(0,0,0,0.03)] p-4 text-start mb-4">
       {/* 1. Header */}
       <CardHeader
-        title={isFa ? 'این صفحه را برای چه می‌خواهی؟' : 'What is this page for?'}
+        title={t("What is this page for?")}
         icon={activeMode.icon}
         tone={activeMode.id === 'conceive' ? 'cyan' : activeMode.id === 'prevent' ? 'mint' : activeMode.id === 'pregnant' ? 'pink' : 'purple'}
         showOpen={false}
@@ -71,7 +71,7 @@ export default function CycleModeSelectorCard({
       />
 
       <p className="text-[9.5px] text-[#777677] dark:text-slate-400 m-0 mb-3 font-normal">
-        {isFa ? 'همان دما، برای هر هدف معنی دیگری دارد.' : 'The same temperature carries a different meaning for each goal.'}
+        {t("The same temperature carries a different meaning for each goal.")}
       </p>
 
       {/* 2. Chips row matching Delband _ModeChip */}

@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import PageHeader from '@shared/ui/PageHeader.jsx'
 import { fmtDate, fmtNum } from '@shared/lib/i18n/format.js'
 
@@ -7,7 +8,7 @@ import { fmtDate, fmtNum } from '@shared/lib/i18n/format.js'
 export function WorkoutReportHeader({ w, st, isFa, navigate, saveNote }) {
   return (
     <PageHeader
-      title={w.name || (isFa ? 'گزارش تمرین' : 'Workout Report')}
+      title={w.name || (t("Workout Report"))}
       subtitle={[fmtDate(w.d, true), ...(w.bw ? [fmtNum(w.bw) + ' ' + st.unit] : [])].join(' · ')}
       icon="dumbbell"
       iconColor="mint"

@@ -184,11 +184,11 @@ export function ExerciseDetail({ ex, close, routineSpecs }) {
   const activeRest = cfg.restSec > 0 ? cfg.restSec : (st.restSec || 90)
   const settingsTiles = [
     {
-      label: isFa ? 'زمان استراحت' : 'REST TIMER',
+      label: t("REST TIMER"),
       value: fmtRest(activeRest),
     },
     {
-      label: isFa ? 'الگوی پیشرفت' : 'PROGRESSION',
+      label: t("PROGRESSION"),
       value: t(POLICY_NAME[cfg.prog] || cfg.prog),
     },
   ]
@@ -205,7 +205,7 @@ export function ExerciseDetail({ ex, close, routineSpecs }) {
         {!scrolled && isAdminAdded && (
           <div className="exdetail-admin-badge">
             <Icon name="crown" size={13} />
-            <span>{isFa ? 'اضافه شده توسط ادمین' : 'Added by Admin'}</span>
+            <span>{t("Added by Admin")}</span>
           </div>
         )}
       </div>
@@ -233,7 +233,7 @@ export function ExerciseDetail({ ex, close, routineSpecs }) {
 
     {routineSpecs?.length > 0 && (
       <section className="my-3 rounded-2xl bg-[var(--surface-2)] p-3">
-        <h4 className="mb-2 text-xs font-bold">{isFa ? 'مشخصات حرکت در این برنامه' : 'In this routine'}</h4>
+        <h4 className="mb-2 text-xs font-bold">{t("In this routine")}</h4>
         <dl className="flex flex-wrap gap-x-5 gap-y-2">
           {routineSpecs.map(({ label, value }) => (
             <div key={label}>
@@ -294,7 +294,7 @@ export function ExerciseDetail({ ex, close, routineSpecs }) {
             <Icon name="trophy" size={15} />
           </div>
           <div className="exdetail-pr-title">
-            <span>{isFa ? 'رکورد و عملکرد اخیر' : 'Records & Performance'}</span>
+            <span>{t("Records & Performance")}</span>
           </div>
           {best > 0 && (
             <div className="exdetail-pr-val">
@@ -399,7 +399,7 @@ export function ExerciseDetail({ ex, close, routineSpecs }) {
               <Icon name="speedometer" size={16} />
             </div>
             <div className="exdetail-param-body">
-              <div className="exdetail-param-label">{isFa ? 'ریتم و تمپو (Tempo)' : 'Tempo'}</div>
+              <div className="exdetail-param-label">{t("Tempo")}</div>
               <div className="exdetail-param-value" dir="ltr">{ex.tempo}</div>
             </div>
           </div>
@@ -410,7 +410,7 @@ export function ExerciseDetail({ ex, close, routineSpecs }) {
               <Icon name="hourglass" size={16} />
             </div>
             <div className="exdetail-param-body">
-              <div className="exdetail-param-label">{isFa ? 'زمان استراحت پیشنهادی' : 'Default Rest'}</div>
+              <div className="exdetail-param-label">{t("Default Rest")}</div>
               <div className="exdetail-param-value">
                 {isFa ? `${toPersianDigits(ex.rest)} ثانیه` : `${ex.rest}s`}
               </div>
@@ -427,7 +427,7 @@ export function ExerciseDetail({ ex, close, routineSpecs }) {
         <div className="exdetail-cues-section">
           <h4 className="sec" style={{ display: 'flex', alignItems: 'center', gap: 6, margin: '14px 0 8px' }}>
             <Icon name="sparkles" size={15} style={{ color: 'var(--green, #10b981)' }} />
-            <span>{isFa ? 'نکات کلیدی اجرا (Form Cues)' : 'Form Cues'}</span>
+            <span>{t("Form Cues")}</span>
           </h4>
           <div className="exdetail-cues-list">
             {cuesList.map((cue, i) => (
@@ -450,7 +450,7 @@ export function ExerciseDetail({ ex, close, routineSpecs }) {
         <div className="exdetail-cues-section">
           <h4 className="sec" style={{ display: 'flex', alignItems: 'center', gap: 6, margin: '14px 0 8px' }}>
             <Icon name="alert" size={15} style={{ color: 'var(--red, #ef4444)' }} />
-            <span>{isFa ? 'اشتباهات رایج (Common Mistakes)' : 'Common Mistakes'}</span>
+            <span>{t("Common Mistakes")}</span>
           </h4>
           <div className="exdetail-cues-list">
             {mistakesList.map((mis, i) => (
@@ -476,7 +476,7 @@ export function ExerciseDetail({ ex, close, routineSpecs }) {
           className="exdetail-ref-link"
         >
           <Icon name="link" size={14} />
-          <span>{isFa ? 'مشاهده ویدیوی مرجع و راهنما' : 'View Reference Guide'}</span>
+          <span>{t("View Reference Guide")}</span>
           <Icon name="external" size={12} />
         </a>
       </div>
@@ -499,7 +499,7 @@ export function ExerciseDetail({ ex, close, routineSpecs }) {
           <Icon name="slider" size={18} />
         </span>
         <span className="exdetail-card-title">
-          {isFa ? 'تنظیمات این حرکت' : 'Settings for this exercise'}
+          {t("Settings for this exercise")}
         </span>
         <span className="exdetail-card-chev" aria-hidden="true">
           <Icon name={isFa ? 'chevronLeft' : 'chevronRight'} size={16} />

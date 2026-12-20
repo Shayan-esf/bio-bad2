@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import { useEffect, useId } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import Icon from '@shared/ui/Icon.jsx'
@@ -80,7 +81,7 @@ export default function PageInfoDialog({
               <button
                 type="button"
                 onClick={onClose}
-                aria-label={isFa ? 'بستن' : 'Close'}
+                aria-label={t("Close")}
                 className="w-10 h-1 rounded-full bg-black/15 dark:bg-white/20 cursor-pointer"
               />
             </div>
@@ -105,7 +106,7 @@ export default function PageInfoDialog({
                 type="button"
                 onClick={onClose}
                 className="w-9 h-9 rounded-xl bg-[var(--surface-2)] hover:bg-[var(--surface-3)] text-[var(--label-2)] hover:text-[var(--label)] flex items-center justify-center transition-colors cursor-pointer shrink-0"
-                aria-label={isFa ? 'بستن' : 'Close'}
+                aria-label={t("Close")}
               >
                 <Icon name="xmark" size={16} />
               </button>
@@ -218,7 +219,7 @@ export default function PageInfoDialog({
                 onClick={onClose}
                 className="w-full min-h-11 rounded-2xl text-[13px] font-extrabold bg-[var(--primary-action)] text-[var(--on-primary)] hover:opacity-90 active:scale-[0.99] transition-all cursor-pointer"
               >
-                {isFa ? 'متوجه شدم' : 'Got it'}
+                {t("Got it")}
               </button>
             </div>
           </motion.div>

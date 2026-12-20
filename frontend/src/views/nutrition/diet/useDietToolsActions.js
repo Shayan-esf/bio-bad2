@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n-core.js'
 import { todayISO } from '@shared/lib/i18n/format.js'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import {
@@ -121,7 +122,7 @@ export function useDietToolsActions({
       draft.calories.goals = syncRegimenToGoals(draft, targetPlan.weeklyDays[currentDayIdx])
     })
     if (savedTarget) syncToBackend(savedTarget)
-    toast(isFa ? 'تراز بانک کالری روی کل هفته اعمال شد' : 'Calorie banking applied to week')
+    toast(t("Calorie banking applied to week"))
   }
 
   const handleUpdateMealTiming = nextTiming => {
@@ -161,7 +162,7 @@ export function useDietToolsActions({
       const prev = Array.isArray(draft.dietPlan.satietyLogs) ? draft.dietPlan.satietyLogs : []
       draft.dietPlan.satietyLogs = [entry, ...prev].slice(0, 60)
     })
-    toast(isFa ? 'وضعیت سیری و هضم ثبت شد' : 'Satiety & digestion logged')
+    toast(t("Satiety & digestion logged"))
   }
 
   const handleDeleteSatietyLog = logId => {
@@ -169,7 +170,7 @@ export function useDietToolsActions({
       if (!draft.dietPlan?.satietyLogs) return
       draft.dietPlan.satietyLogs = draft.dietPlan.satietyLogs.filter(item => item.id !== logId)
     })
-    toast(isFa ? 'مورد حذف شد' : 'Entry removed')
+    toast(t("Entry removed"))
   }
 
   return {

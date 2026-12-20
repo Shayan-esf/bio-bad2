@@ -89,17 +89,17 @@ export default function MorningCheckInBanner() {
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-1.5 flex-wrap">
               <h3 className="m-0 text-[13px] font-black text-[var(--label)] leading-tight">
-                {isFa ? 'صبح بخیر! آمادگی تمرین امروز را کالیبره کنید' : t('Morning Check-In • Calibrate Readiness')}
+                {t("Morning Check-In • Calibrate Readiness")}
               </h3>
               <span className="text-[10px] font-extrabold px-1.5 py-0.2 rounded-md bg-amber-500/15 text-amber-700 dark:text-amber-300">
-                {isFa ? 'ثبت سریع ۵ ثانیه‌ای' : t('5-second log')}
+                {t("5-second log")}
               </span>
             </div>
 
             <p className="text-[11.5px] text-[var(--label-2)] mt-1 font-medium leading-relaxed m-0">
               {quickSaved
-                ? (isFa ? 'وضعیت امروز ثبت و باتری ریکاوری با موفقیت کالیبره شد!' : t('Recorded! Recovery battery calibrated.'))
-                : (isFa ? 'سطح انرژی و خواب دیشب را مشخص کنید تا برنامه تمرین کالیبره شود:' : t('Log your sleep and energy to auto-regulate today’s workout:'))}
+                ? (t("Recorded! Recovery battery calibrated."))
+                : (t("Log your sleep and energy to auto-regulate today’s workout:"))}
             </p>
 
             {/* Quick 1-tap buttons */}
@@ -111,7 +111,7 @@ export default function MorningCheckInBanner() {
                   className="px-2.5 py-1.5 rounded-xl bg-white dark:bg-white/10 hover:bg-emerald-500/15 text-[var(--label)] hover:text-emerald-700 dark:hover:text-emerald-300 border border-black/5 dark:border-white/10 text-[11px] font-black cursor-pointer transition-all active:scale-98 shadow-2xs flex items-center gap-1"
                 >
                   <Icon name="bolt" size={12} className="text-emerald-500" />
-                  <span>{isFa ? 'خواب عالی و پرانرژی' : t('Well-rested & Primed')}</span>
+                  <span>{t("Well-rested & Primed")}</span>
                 </button>
 
                 <button
@@ -120,7 +120,7 @@ export default function MorningCheckInBanner() {
                   className="px-2.5 py-1.5 rounded-xl bg-white dark:bg-white/10 hover:bg-sky-500/15 text-[var(--label)] hover:text-sky-700 dark:hover:text-sky-300 border border-black/5 dark:border-white/10 text-[11px] font-black cursor-pointer transition-all active:scale-98 shadow-2xs flex items-center gap-1"
                 >
                   <Icon name="sparkles" size={12} className="text-sky-500" />
-                  <span>{isFa ? 'عادی و متوازن' : t('Normal & Balanced')}</span>
+                  <span>{t("Normal & Balanced")}</span>
                 </button>
 
                 <button
@@ -129,7 +129,7 @@ export default function MorningCheckInBanner() {
                   className="px-2.5 py-1.5 rounded-xl bg-white dark:bg-white/10 hover:bg-rose-500/15 text-[var(--label)] hover:text-rose-700 dark:hover:text-rose-300 border border-black/5 dark:border-white/10 text-[11px] font-black cursor-pointer transition-all active:scale-98 shadow-2xs flex items-center gap-1"
                 >
                   <Icon name="cloud" size={12} className="text-amber-500" />
-                  <span>{isFa ? 'کم‌خواب و خسته' : t('Fatigued / Sleep debt')}</span>
+                  <span>{t("Fatigued / Sleep debt")}</span>
                 </button>
 
                 <button
@@ -137,7 +137,7 @@ export default function MorningCheckInBanner() {
                   onClick={() => nav('/readiness')}
                   className="px-2.5 py-1.5 rounded-xl text-blue-600 dark:text-blue-400 hover:underline text-[11px] font-bold cursor-pointer transition-all bg-transparent border-0"
                 >
-                  <span>{isFa ? 'ثبت کامل جزئیات ←' : t('Full check-in →')}</span>
+                  <span>{t("Full check-in →")}</span>
                 </button>
               </div>
             )}

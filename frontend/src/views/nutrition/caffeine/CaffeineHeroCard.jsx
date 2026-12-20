@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { formatTime24, SLEEP_THRESHOLD_MG } from '@domains/nutrition/lib/caffeine/caffeine.js'
 import Icon from '@shared/ui/Icon.jsx'
@@ -39,7 +40,7 @@ export function CaffeineHeroCard({
                   }`}
                 >
                   {isBedSafe
-                    ? (isFa ? 'خواب ایمن' : 'Sleep safe')
+                    ? (t("Sleep safe"))
                     : (isFa ? `خواب ~${toPersianDigits(daySummary.remainingAtBed)}mg` : `Bed ~${daySummary.remainingAtBed}mg`)}
                 </span>
               </div>
@@ -79,8 +80,8 @@ export function CaffeineHeroCard({
           <div className="flex flex-wrap items-center gap-1.5">
             <span className="text-xs font-bold text-(--label-2)">
               {isToday
-                ? (isFa ? 'کافئین امروز' : 'Today Intake')
-                : (isFa ? 'کافئین این روز' : 'Day Intake')}
+                ? (t("Today Intake"))
+                : (t("Day Intake"))}
             </span>
             <span
               className={`rounded-full px-2 py-0.5 text-[10.5px] font-bold ${
@@ -91,7 +92,7 @@ export function CaffeineHeroCard({
             >
               {isWindowOpen
                 ? (isFa ? `پنجره باز تا ${cutoffStr}` : `Open until ${cutoffStr}`)
-                : (isFa ? 'پنجرهٔ مجاز بسته شد' : 'Cutoff passed')}
+                : (t("Cutoff passed"))}
             </span>
           </div>
 
@@ -138,7 +139,7 @@ export function CaffeineHeroCard({
               ? (isFa
                   ? `پاکسازی تا زیر ۵۰mg: ساعت ${formatTime24(clearance.clearanceDate, true)}`
                   : `Below 50mg by ${formatTime24(clearance.clearanceDate, false)}`)
-              : (isFa ? 'غلظت فعلی در محدودهٔ ایمن خواب' : 'Currently in sleep-safe range')}
+              : (t("Currently in sleep-safe range"))}
           </span>
           <button
             type="button"
@@ -154,7 +155,7 @@ export function CaffeineHeroCard({
       <div className="mt-3 grid grid-cols-3 gap-2">
         <div className="rounded-xl border border-black/5 bg-(--surface-2) p-2.5 dark:border-white/5">
           <div className="text-[10px] font-semibold text-(--label-2)">
-            {isFa ? 'فعال در خون' : 'Active Now'}
+            {t("Active Now")}
           </div>
           <div className="mt-0.5 text-sm font-black tabular-nums text-[#A77450]">
             {toPersianDigits(daySummary.remainingNow ?? daySummary.currentMg ?? 0)} mg
@@ -162,7 +163,7 @@ export function CaffeineHeroCard({
         </div>
         <div className="rounded-xl border border-black/5 bg-(--surface-2) p-2.5 dark:border-white/5">
           <div className="text-[10px] font-semibold text-(--label-2)">
-            {isFa ? 'پایان پنجره' : 'Cutoff'}
+            {t("Cutoff")}
           </div>
           <div className="mt-0.5 text-sm font-black tabular-nums text-(--label)">
             {cutoffStr}
@@ -170,7 +171,7 @@ export function CaffeineHeroCard({
         </div>
         <div className="rounded-xl border border-black/5 bg-(--surface-2) p-2.5 dark:border-white/5">
           <div className="text-[10px] font-semibold text-(--label-2)">
-            {isFa ? 'مانده در خواب' : 'At Bedtime'}
+            {t("At Bedtime")}
           </div>
           <div
             className={`mt-0.5 text-sm font-black tabular-nums ${
@@ -189,7 +190,7 @@ export function CaffeineHeroCard({
         className="mt-3.5 flex min-h-11 w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-[#A77450] px-4 text-xs font-black text-white shadow-sm transition-colors hover:bg-[#926242] active:scale-[0.99]"
       >
         <Icon name="plus" size={16} />
-        <span>{isFa ? 'ثبت مصرف کافئین (با زمان و نوع دقیق)' : 'Log Caffeine Intake'}</span>
+        <span>{t("Log Caffeine Intake")}</span>
       </button>
     </section>
   )

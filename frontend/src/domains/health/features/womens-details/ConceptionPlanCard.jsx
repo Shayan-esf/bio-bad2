@@ -1,5 +1,5 @@
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
-import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
+import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import Icon from '@shared/ui/Icon.jsx'
 import CardHeader from '@shared/ui/CardHeader.jsx'
 
@@ -41,7 +41,7 @@ export default function ConceptionPlanCard({
     <div className="rounded-[24px] bg-gradient-to-bl from-white to-[#F2FBFF] dark:from-slate-900 dark:to-cyan-950/25 border border-black/[0.04] dark:border-white/10 shadow-[0_2px_12px_rgba(0,0,0,0.03)] p-4 text-start mb-4">
       {/* 1. Header */}
       <CardHeader
-        title={isFa ? 'مسیر بارداری' : 'Conception Path'}
+        title={t("Conception Path")}
         icon="heart"
         tone="cyan"
         showOpen={false}
@@ -56,7 +56,7 @@ export default function ConceptionPlanCard({
       {/* 2. Window Heading */}
       <p className="text-[11px] font-bold text-[#0A090A] dark:text-white m-0 mb-2.5">
         {inWindow
-          ? (isFa ? 'پنجره باز است — روزهای اقدام را ثبت کن' : 'Window is open — log attempt days')
+          ? (t("Window is open — log attempt days"))
           : (isFa ? `پنجره از روز ${toPersianDigits(from)} باز می‌شود` : `Window opens on day ${from}`)}
       </p>
 

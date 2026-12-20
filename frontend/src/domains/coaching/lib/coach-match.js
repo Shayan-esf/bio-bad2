@@ -1,6 +1,7 @@
 // Picks the one coach worth putting in front of this user, using only what the profile already
 // knows: the stated goal, injuries, gender-specific programming, the sports they practise and
 // their level. It is a suggestion, not a filter — the full catalogue still sits below it.
+import { t } from '@shared/lib/i18n/i18n-core.js'
 import { FITNESS_GOALS } from '@shared/lib/profile/profile-model.js'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 
@@ -89,7 +90,7 @@ export function suggestCoach(coaches, profile, { isFa = true } = {}) {
 
     if (female && /بانوان|پیلاتس|اصلاحی/.test(text)) {
       score += 2
-      reasons.push(isFa ? 'برنامه‌های تخصصی بانوان' : 'Women-focused programming')
+      reasons.push(t("Women-focused programming"))
     }
 
     const sport = sports.find(s => text.includes(s))

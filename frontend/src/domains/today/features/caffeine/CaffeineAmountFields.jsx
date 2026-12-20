@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 
 export default function CaffeineAmountFields({
@@ -16,13 +17,13 @@ export default function CaffeineAmountFields({
       {selectedDrinkId === 'custom' && (
         <div style={{ marginBottom: 14 }}>
           <label style={{ fontSize: 11.5, fontWeight: 700, color: 'var(--label-2)', marginBottom: 6, display: 'block' }}>
-            {isFa ? 'نام نوشیدنی یا مکمل' : 'Item Name'}
+            {t("Item Name")}
           </label>
           <input
             type="text"
             value={customName}
             onChange={e => setCustomName(e.target.value)}
-            placeholder={isFa ? 'مثال: قرص کافئین ۲۰۰ یا نوشابه زیرو' : 'e.g. Caffeine pill 200mg'}
+            placeholder={t("e.g. Caffeine pill 200mg")}
             style={{
               width: '100%',
               padding: '10px 12px',
@@ -42,7 +43,7 @@ export default function CaffeineAmountFields({
         {/* Milligrams per serving */}
         <div>
           <label style={{ fontSize: 11.5, fontWeight: 700, color: 'var(--label-2)', marginBottom: 6, display: 'block' }}>
-            {isFa ? 'میزان کافئین هر وعده (mg)' : 'Caffeine per Serving (mg)'}
+            {t("Caffeine per Serving (mg)")}
           </label>
           <input
             type="number"
@@ -67,7 +68,7 @@ export default function CaffeineAmountFields({
         {/* Servings Stepper */}
         <div>
           <label style={{ fontSize: 11.5, fontWeight: 700, color: 'var(--label-2)', marginBottom: 6, display: 'block' }}>
-            {isFa ? 'تعداد وعده / شات' : 'Servings / Shots'}
+            {t("Servings / Shots")}
           </label>
           <div
             style={{

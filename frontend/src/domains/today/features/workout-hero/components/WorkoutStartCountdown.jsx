@@ -56,7 +56,7 @@ export default function WorkoutStartCountdown({ routineName, onCancel, onComplet
             <Icon name="dumbbell" />
           </div>
           <h2 id="workout-countdown-title" className="m-0 text-2xl font-black text-white">
-            {isFa ? 'آمادهٔ شروع تمرین شو' : 'Get ready to train'}
+            {t("Get ready to train")}
           </h2>
           {routineName && <p className="mt-2 mb-0 line-clamp-2 text-sm text-blue-100/85">{routineName}</p>}
         </div>
@@ -82,10 +82,10 @@ export default function WorkoutStartCountdown({ routineName, onCancel, onComplet
         <div className="grid w-full gap-2">
           <button type="button" onClick={start} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-blue-600 px-5 text-sm font-bold text-white hover:bg-blue-500 active:bg-blue-700">
             <Icon name="play" aria-hidden="true" />
-            {isFa ? 'همین حالا شروع کن' : 'Start now'}
+            {t("Start now")}
           </button>
           <button type="button" onClick={cancel} className="min-h-11 rounded-xl px-5 text-sm font-semibold text-blue-100 hover:bg-white/10">
-            {isFa ? 'لغو شروع' : t('Cancel')}
+            {t("Cancel")}
           </button>
         </div>
       </div>

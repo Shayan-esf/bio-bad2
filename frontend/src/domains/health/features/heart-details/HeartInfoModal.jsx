@@ -1,5 +1,5 @@
 import { motion, AnimatePresence } from 'framer-motion'
-import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
+import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import Icon from '@shared/ui/Icon.jsx'
 
 export default function HeartInfoModal({ isOpen, onClose }) {
@@ -20,7 +20,7 @@ export default function HeartInfoModal({ isOpen, onClose }) {
             type="button"
             onClick={onClose}
             className="absolute top-4 left-4 w-8 h-8 rounded-full bg-[var(--surface-2)] text-[var(--label-2)] flex items-center justify-center cursor-pointer hover:bg-[var(--surface-3)]"
-            aria-label={isFa ? 'بستن' : 'Close'}
+            aria-label={t("Close")}
           >
             <Icon name="x" size={15} />
           </button>
@@ -32,10 +32,10 @@ export default function HeartInfoModal({ isOpen, onClose }) {
             </div>
             <div>
               <h3 className="text-base font-black text-[var(--label)] m-0">
-                {isFa ? 'راهنمای علمی ضربان قلب و HRV' : 'Cardio & HRV Science Guide'}
+                {t("Cardio & HRV Science Guide")}
               </h3>
               <p className="text-[11px] text-[var(--label-2)] m-0">
-                {isFa ? 'استانداردهای فیزیولوژیک فدراسیون پزشکی ورزشی' : 'Sports cardiology baselines'}
+                {t("Sports cardiology baselines")}
               </p>
             </div>
           </div>
@@ -44,7 +44,7 @@ export default function HeartInfoModal({ isOpen, onClose }) {
           <div className="overflow-y-auto space-y-3 pe-1 text-[12px] text-[var(--label)] leading-relaxed">
             <div className="p-3 rounded-2xl bg-[var(--surface-2)]/60 border border-[var(--border)]/50">
               <h4 className="font-bold text-rose-600 dark:text-rose-400 m-0 mb-1 text-[12.5px]">
-                {isFa ? 'ضربان قلب استراحت (Resting HR)' : 'Resting Heart Rate'}
+                {t("Resting Heart Rate")}
               </h4>
               <p className="m-0 text-[11.5px] text-[var(--label-2)]">
                 {isFa
@@ -55,7 +55,7 @@ export default function HeartInfoModal({ isOpen, onClose }) {
 
             <div className="p-3 rounded-2xl bg-[var(--surface-2)]/60 border border-[var(--border)]/50">
               <h4 className="font-bold text-purple-600 dark:text-purple-400 m-0 mb-1 text-[12.5px]">
-                {isFa ? 'تغییرپذیری ضربان قلب (HRV)' : 'Heart Rate Variability'}
+                {t("Heart Rate Variability")}
               </h4>
               <p className="m-0 text-[11.5px] text-[var(--label-2)]">
                 {isFa
@@ -66,7 +66,7 @@ export default function HeartInfoModal({ isOpen, onClose }) {
 
             <div className="p-3 rounded-2xl bg-[var(--surface-2)]/60 border border-[var(--border)]/50">
               <h4 className="font-bold text-emerald-600 dark:text-emerald-400 m-0 mb-1 text-[12.5px]">
-                {isFa ? 'نحوه محاسبه و هماهنگی سنسورها' : 'Sensor Telemetry Integration'}
+                {t("Sensor Telemetry Integration")}
               </h4>
               <p className="m-0 text-[11.5px] text-[var(--label-2)]">
                 {isFa
@@ -83,7 +83,7 @@ export default function HeartInfoModal({ isOpen, onClose }) {
               onClick={onClose}
               className="w-full py-2.5 rounded-2xl bg-[var(--surface-2)] hover:bg-[var(--surface-3)] text-[var(--label)] font-bold text-xs transition-colors cursor-pointer"
             >
-              {isFa ? 'متوجه شدم' : 'Understood'}
+              {t("Understood")}
             </button>
           </div>
         </motion.div>

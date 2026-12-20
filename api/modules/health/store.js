@@ -141,6 +141,7 @@ export function purgeHealthStore(uid, category = null) {
     for (const d of Object.values(store.dailySummaries || {})) {
       delete d.restingHeartRate;
       delete d.hrvRmssd;
+      delete d.hrvSdnn;
     }
   } else if (cat === 'reproductive' || cat === 'cycle') {
     const reproKeys = [

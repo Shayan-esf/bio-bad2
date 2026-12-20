@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import { useState } from 'react'
 import Icon from '@shared/ui/Icon.jsx'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
@@ -64,7 +65,7 @@ export default function SolarLogSheet({ isFa = true, dateLabel = '', initial = n
       <div
         role="dialog"
         aria-modal="true"
-        aria-label={isFa ? 'ثبت جلسه سولار' : 'Log a solar session'}
+        aria-label={t("Log a solar session")}
         onClick={event => event.stopPropagation()}
         style={{
           width: '100%',
@@ -92,14 +93,14 @@ export default function SolarLogSheet({ isFa = true, dateLabel = '', initial = n
             </span>
             <div>
               <h3 className="m-0 text-[15px] font-black text-[var(--label)]">
-                {isFa ? 'ثبت جلسه سولار' : 'Log a solar session'}
+                {t("Log a solar session")}
               </h3>
               <div className="mt-0.5 text-[10.5px] font-bold text-[var(--label-3)]">
-                {dateLabel || (isFa ? 'امروز' : 'Today')}
+                {dateLabel || (t("Today"))}
               </div>
             </div>
           </div>
-          <button type="button" onClick={onClose} className="iconbtn" style={{ width: 32, height: 32 }} aria-label={isFa ? 'بستن' : 'Close'}>
+          <button type="button" onClick={onClose} className="iconbtn" style={{ width: 32, height: 32 }} aria-label={t("Close")}>
             <Icon name="xmark" />
           </button>
         </div>
@@ -107,7 +108,7 @@ export default function SolarLogSheet({ isFa = true, dateLabel = '', initial = n
         <div className="mt-3">
           <div className="mb-1.5 flex items-center justify-between gap-2">
             <span className="text-[10.5px] font-bold text-[var(--label-3)]">
-              {isFa ? 'مدت جلسه (دقیقه)' : 'Session length (minutes)'}
+              {t("Session length (minutes)")}
             </span>
             <span className="rounded-full bg-[var(--surface-2)] px-2 py-0.5 text-[10px] font-black text-[var(--label-2)]">
               {isFa ? `پیشنهاد: ${n(suggested)} دقیقه` : `Suggested: ${suggested} min`}
@@ -125,7 +126,7 @@ export default function SolarLogSheet({ isFa = true, dateLabel = '', initial = n
         <div className="mt-3 grid grid-cols-2 gap-3">
           <div>
             <div className="mb-1.5 text-[10.5px] font-bold text-[var(--label-3)]">
-              {isFa ? 'شاخص UV' : 'UV index'}
+              {t("UV index")}
             </div>
             <div className="flex flex-wrap gap-1.5">
               {SOLAR_UV_OPTIONS.map(option => (
@@ -137,12 +138,12 @@ export default function SolarLogSheet({ isFa = true, dateLabel = '', initial = n
           </div>
           <div>
             <div className="mb-1.5 text-[10.5px] font-bold text-[var(--label-3)]">
-              {isFa ? 'SPF لوسیون' : 'Lotion SPF'}
+              {t("Lotion SPF")}
             </div>
             <div className="flex flex-wrap gap-1.5">
               {SOLAR_SPF_OPTIONS.map(option => (
                 <Chip key={option} active={spf === option} onClick={() => setSpf(option)}>
-                  {option === 0 ? (isFa ? 'بدون' : 'None') : n(option)}
+                  {option === 0 ? (t("None")) : n(option)}
                 </Chip>
               ))}
             </div>
@@ -151,7 +152,7 @@ export default function SolarLogSheet({ isFa = true, dateLabel = '', initial = n
 
         <div className="mt-3">
           <div className="mb-1.5 text-[10.5px] font-bold text-[var(--label-3)]">
-            {isFa ? 'نواحی در معرض نور' : 'Exposed areas'}
+            {t("Exposed areas")}
           </div>
           <div className="flex flex-wrap gap-1.5">
             {SOLAR_AREA_OPTIONS.map(area => (
@@ -165,13 +166,13 @@ export default function SolarLogSheet({ isFa = true, dateLabel = '', initial = n
         <div className="mt-3">
           <div className="mb-1.5 flex items-center justify-between gap-2">
             <span className="text-[10.5px] font-bold text-[var(--label-3)]">
-              {isFa ? 'وضعیت رنگ پوست بعد از جلسه' : 'Skin condition after the session'}
+              {t("Skin condition after the session")}
             </span>
-            <span className="text-[9.5px] font-bold text-[var(--label-3)]">{isFa ? 'اختیاری' : 'Optional'}</span>
+            <span className="text-[9.5px] font-bold text-[var(--label-3)]">{t("Optional")}</span>
           </div>
           <div className="flex flex-wrap gap-1.5">
             <Chip active={skin === 0} onClick={() => setSkin(0)}>
-              {isFa ? 'ثبت نشود' : 'Skip'}
+              {t("Skip")}
             </Chip>
             {SOLAR_SKIN_TONES.map(tone => (
               <Chip key={tone.value} active={skin === tone.value} onClick={() => setSkin(tone.value)}>
@@ -196,7 +197,7 @@ export default function SolarLogSheet({ isFa = true, dateLabel = '', initial = n
           style={{ background: `linear-gradient(135deg, ${AMBER}, #FBBF24)` }}
         >
           <Icon name="check" size={16} />
-          <span>{isFa ? 'ثبت جلسه' : 'Log session'}</span>
+          <span>{t("Log session")}</span>
         </button>
       </div>
     </div>

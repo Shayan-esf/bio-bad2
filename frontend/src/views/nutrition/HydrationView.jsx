@@ -2,7 +2,7 @@ import { useState, useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useStore } from '@store/core/useStore.js'
 import { useUI } from '@store/ui/useUI.js'
-import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
+import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import { todayISO } from '@shared/lib/i18n/format.js'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import {
@@ -85,7 +85,7 @@ export default function HydrationView() {
       draft.hydration = next.hydration
       if (next.calories) draft.calories = next.calories
     }, false)
-    toast(isFa ? 'آخرین ثبت آب لغو شد' : 'Last water entry undone')
+    toast(t("Last water entry undone"))
   }
 
   const handleRemoveEntry = logId => {
@@ -94,7 +94,7 @@ export default function HydrationView() {
       draft.hydration = next.hydration
       if (next.calories) draft.calories = next.calories
     }, false)
-    toast(isFa ? 'ثبت آب حذف شد' : 'Water entry removed')
+    toast(t("Water entry removed"))
   }
 
   const handleToggleElectrolyte = itemKey => {
@@ -112,7 +112,7 @@ export default function HydrationView() {
   return (
     <div className="narrow px-2 pb-28 select-none relative isolate min-h-screen" style={{ direction: isFa ? 'rtl' : 'ltr' }}>
       <PageHeader
-        title={isFa ? 'مصرف آب و الکترولیت' : 'Hydration & Electrolytes'}
+        title={t("Hydration & Electrolytes")}
         subtitle={
           isFa
             ? 'پایش هیدراتاسیون، الکترولیت‌ها و روند مصرف'
@@ -124,9 +124,9 @@ export default function HydrationView() {
         heroImage="hero-hydration.webp"
         onBack={() => nav(-1)}
         onShare={() => setShowShareDialog(true)}
-        shareTitle={isFa ? 'اشتراک‌گذاری وضعیت آب' : 'Share hydration summary'}
+        shareTitle={t("Share hydration summary")}
         onInfo={() => setShowInfoDialog(true)}
-        infoTitle={isFa ? 'راهنمای علمی و مبانی آب' : 'Hydration science & metrics'}
+        infoTitle={t("Hydration science & metrics")}
       />
 
       {/* 1. Adaptive Hero Card — Expanded on Today, Compact on Trends & Settings */}

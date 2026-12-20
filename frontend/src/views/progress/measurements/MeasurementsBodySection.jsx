@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import { fmtDate, fmtNum } from '@shared/lib/i18n/format.js'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { BodyMeasurementMap } from '@domains/stats/index.js'
@@ -31,8 +32,8 @@ export default function MeasurementsBodySection({
           const isSelected = key === item.storageKey
           const latestData = targetLatest(S, item)
           const unitLabel = S.unit === 'lb'
-            ? (item.isWeight ? (isFa ? 'پوند' : 'lb') : (isFa ? 'اینچ' : 'in'))
-            : (item.isWeight ? (isFa ? 'کیلوگرم' : 'kg') : (isFa ? 'سانتی‌متر' : 'cm'))
+            ? (item.isWeight ? (t("lb")) : (t("in")))
+            : (item.isWeight ? (t("kg")) : (t("cm")))
 
           return (
             <div
@@ -65,7 +66,7 @@ export default function MeasurementsBodySection({
                   </div>
                 ) : (
                   <div className="measure-target-card-empty">
-                    {isFa ? 'اندازه ای ثبت نشده' : 'No measurement recorded'}
+                    {t("No measurement recorded")}
                   </div>
                 )}
               </div>
@@ -80,7 +81,7 @@ export default function MeasurementsBodySection({
                 className="measure-target-card-btn"
               >
                 <Icon name="plus" style={{ fontSize: 12 }} />
-                <span>{isFa ? 'اندازه‌گیری' : 'Measure'}</span>
+                <span>{t("Measure")}</span>
               </button>
             </div>
           )

@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import { useState, useMemo } from 'react'
 import Icon from '@shared/ui/Icon.jsx'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
@@ -76,10 +77,10 @@ export default function SmartFoodSwapCard({ todayRegimen, isFa = true }) {
             </span>
             <div className="flex min-w-0 flex-col items-start gap-1">
               <strong className="text-sm font-black leading-snug text-[var(--label)]">
-                {isFa ? 'جایگزین هوشمند غذا' : 'Smart food swap'}
+                {t("Smart food swap")}
               </strong>
               <span className="rounded-full bg-emerald-500/12 px-2.5 py-0.5 text-[10.5px] font-extrabold text-emerald-700 dark:text-emerald-300">
-                {isFa ? 'هم‌کالری / هم‌پروتئین' : 'Iso-macro'}
+                {t("Iso-macro")}
               </span>
             </div>
           </div>
@@ -119,7 +120,7 @@ export default function SmartFoodSwapCard({ todayRegimen, isFa = true }) {
                   : 'text-[var(--label-2)] hover:text-[var(--label)]'
               }`}
             >
-              {isFa ? 'جست‌وجو در دیتابیس' : 'Search database'}
+              {t("Search database")}
             </button>
           </div>
 
@@ -155,7 +156,7 @@ export default function SmartFoodSwapCard({ todayRegimen, isFa = true }) {
                     type="text"
                     value={searchQuery}
                     onChange={e => setSearchQuery(e.target.value)}
-                    placeholder={isFa ? 'نام غذا (مثلاً سینه مرغ، برنج، عدس)...' : 'Search food...'}
+                    placeholder={t("Search food...")}
                     className="min-h-10 w-full rounded-xl border border-[var(--sep)] bg-[var(--surface-2)] px-3 text-xs font-bold text-[var(--label)] outline-none focus:border-emerald-500"
                   />
                 </div>
@@ -167,10 +168,10 @@ export default function SmartFoodSwapCard({ todayRegimen, isFa = true }) {
                     step={10}
                     value={customGrams}
                     onChange={e => setCustomGrams(Math.max(10, Number(e.target.value) || 100))}
-                    aria-label={isFa ? 'مقدار به گرم' : 'Grams'}
+                    aria-label={t("Grams")}
                     className="w-14 bg-transparent text-center text-xs font-black tabular-nums text-[var(--label)] outline-none"
                   />
-                  <span className="text-[10.5px] font-bold text-[var(--label-2)]">{isFa ? 'گرم' : 'g'}</span>
+                  <span className="text-[10.5px] font-bold text-[var(--label-2)]">{t("g")}</span>
                 </div>
               </div>
 
@@ -203,7 +204,7 @@ export default function SmartFoodSwapCard({ todayRegimen, isFa = true }) {
                 <div className="min-w-0">
                   <div className="text-xs font-black text-[var(--label)]">
                     {activeSource.name}
-                    {activeSource.grams ? ` (${fmt(activeSource.grams)} ${isFa ? 'گرم' : 'g'})` : activeSource.amount ? ` (${activeSource.amount})` : ''}
+                    {activeSource.grams ? ` (${fmt(activeSource.grams)} ${t("g")})` : activeSource.amount ? ` (${activeSource.amount})` : ''}
                   </div>
                   <div className="mt-0.5 flex flex-wrap items-center gap-2 text-[11px] font-bold tabular-nums text-[var(--label-2)]">
                     <span>{fmt(activeSource.kcal)} kcal</span>
@@ -226,7 +227,7 @@ export default function SmartFoodSwapCard({ todayRegimen, isFa = true }) {
                         : 'text-[var(--label-2)] hover:text-[var(--label)]'
                     }`}
                   >
-                    {isFa ? 'هم‌پروتئین' : 'Protein'}
+                    {t("Protein")}
                   </button>
                   <button
                     type="button"
@@ -237,7 +238,7 @@ export default function SmartFoodSwapCard({ todayRegimen, isFa = true }) {
                         : 'text-[var(--label-2)] hover:text-[var(--label)]'
                     }`}
                   >
-                    {isFa ? 'هم‌کالری' : 'Calories'}
+                    {t("Calories")}
                   </button>
                 </div>
               </div>
@@ -248,7 +249,7 @@ export default function SmartFoodSwapCard({ todayRegimen, isFa = true }) {
           {swaps.length > 0 ? (
             <div className="space-y-2">
               <div className="text-[11px] font-extrabold text-[var(--label-2)]">
-                {isFa ? 'پیشنهادهای جایگزین معادل:' : 'Equivalent swaps:'}
+                {t("Equivalent swaps:")}
               </div>
               <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                 {swaps.map(swap => (
@@ -261,7 +262,7 @@ export default function SmartFoodSwapCard({ todayRegimen, isFa = true }) {
                         {isFa ? swap.nameFa : (swap.nameEn || swap.nameFa)}
                       </span>
                       <span className="shrink-0 rounded-lg bg-emerald-500/15 px-2 py-0.5 text-[11px] font-black tabular-nums text-emerald-700 dark:text-emerald-300">
-                        {fmt(swap.equivGrams)} {isFa ? 'گرم' : 'g'}
+                        {fmt(swap.equivGrams)} {t("g")}
                       </span>
                     </div>
                     <div className="mt-1.5 flex flex-wrap items-center gap-2 text-[10.5px] font-bold tabular-nums text-[var(--label-2)]">

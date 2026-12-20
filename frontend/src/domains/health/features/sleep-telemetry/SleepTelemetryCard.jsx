@@ -1,6 +1,6 @@
 import { NightSky } from '../../components/HealthScenes.jsx'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
-import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
+import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import {
   HealthCardShell,
   HealthCardHeader,
@@ -37,19 +37,19 @@ export default function SleepTelemetryCard({
 
   // Delband semantic status
   const statusInfo = !isAvailable
-    ? { label: isFa ? 'بدون داده' : 'No data', tone: 'neutral' }
+    ? { label: t("No data"), tone: 'neutral' }
     : score == null
-    ? { label: isFa ? 'ثبت‌شده' : 'Recorded', tone: 'info' }
+    ? { label: t("Recorded"), tone: 'info' }
     : score >= 80
-    ? { label: isFa ? 'خوب' : 'Good', tone: 'good' }
+    ? { label: t("Good"), tone: 'good' }
     : score >= 65
-    ? { label: isFa ? 'متوسط' : 'Fair', tone: 'warning' }
-    : { label: isFa ? 'کم‌خوابی' : 'Low', tone: 'alert' }
+    ? { label: t("Fair"), tone: 'warning' }
+    : { label: t("Low"), tone: 'alert' }
 
   const stageItems = [
     {
       key: 'deep',
-      label: isFa ? 'عمیق' : 'Deep',
+      label: t("Deep"),
       color: '#9d88ff',
       minutes: deepMinutes,
       disp: deepDisp,
@@ -57,14 +57,14 @@ export default function SleepTelemetryCard({
     { key: 'rem', label: 'REM', color: '#f197cc', minutes: remMinutes, disp: remDisp },
     {
       key: 'light',
-      label: isFa ? 'سبک' : 'Light',
+      label: t("Light"),
       color: '#6ed6ff',
       minutes: lightMinutes,
       disp: lightDisp,
     },
     {
       key: 'awake',
-      label: isFa ? 'بیداری' : 'Awake',
+      label: t("Awake"),
       color: '#ffe099',
       minutes: awakeMinutes,
       disp: awakeDisp,
@@ -77,11 +77,11 @@ export default function SleepTelemetryCard({
     <HealthCardShell variant="sleep" toneClass="blue" dataTone="blue" onClick={onClick}>
       <HealthCardHeader
         share={isAvailable}
-        title={isFa ? 'خواب' : 'Sleep'}
+        title={t("Sleep")}
         icon="moon"
         iconColor="#8D5BEA"
         whiteIconTile
-        openLabel={isFa ? 'مشاهده جزئیات خواب' : 'View sleep details'}
+        openLabel={t("View sleep details")}
         onOpen={onClick}
       />
 
@@ -94,7 +94,7 @@ export default function SleepTelemetryCard({
               </strong>
               {score != null && (
                 <p>
-                  {isFa ? 'امتیاز خواب ' : 'Score '}
+                  {t("Score ")}
                   {fmt(score)} · {statusInfo.label}
                 </p>
               )}
@@ -102,7 +102,7 @@ export default function SleepTelemetryCard({
             <NightSky />
           </div>
           <div className="night-stages">
-            <div className="night-stages-track" role="img" aria-label={isFa ? 'سهم مراحل خواب' : 'Sleep stage distribution'}>
+            <div className="night-stages-track" role="img" aria-label={t("Sleep stage distribution")}>
               {stageItems.filter((st) => st.disp > 0).map((st) => (
                 <i key={st.key} title={st.label} style={{ width: pctOf(st.disp) + '%', background: st.color }} />
               ))}

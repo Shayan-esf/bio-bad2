@@ -1,5 +1,5 @@
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
-import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
+import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import Icon from '@shared/ui/Icon.jsx'
 
 export default function SleepScheduleCards({
@@ -22,12 +22,12 @@ export default function SleepScheduleCards({
             <Icon name="moon" style={{ fontSize: 16 }} />
           </div>
           <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-indigo-500/10 text-indigo-600 dark:text-indigo-400">
-            {isFa ? 'زمان خواب' : 'Bedtime'}
+            {t("Bedtime")}
           </span>
         </div>
 
         <div className="text-[11.5px] font-bold text-[var(--label-2)]">
-          {isFa ? 'ساعت خوابیدن' : 'Bedtime'}
+          {t("Bedtime")}
         </div>
         <div className="text-[22px] font-black text-[var(--label)] mt-0.5 tracking-tight">
           {toPersianDigits(bedTime)}
@@ -35,7 +35,7 @@ export default function SleepScheduleCards({
 
         <div className="mt-2 pt-2 border-t border-black/[0.04] dark:border-white/[0.05] text-[10.5px] font-bold text-[var(--label-2)] flex items-center gap-1">
           <span className="w-1.5 h-1.5 rounded-full bg-indigo-500" />
-          <span>{isFa ? 'هدف: ۲۳:۰۰' : 'Target: 23:00'}</span>
+          <span>{t("Target: 23:00")}</span>
         </div>
       </div>
 
@@ -49,12 +49,12 @@ export default function SleepScheduleCards({
             <Icon name="sun" style={{ fontSize: 16 }} />
           </div>
           <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-600 dark:text-amber-400">
-            {isFa ? 'زمان بیداری' : 'Wake-up'}
+            {t("Wake-up")}
           </span>
         </div>
 
         <div className="text-[11.5px] font-bold text-[var(--label-2)]">
-          {isFa ? 'ساعت بیداری' : 'Wake time'}
+          {t("Wake time")}
         </div>
         <div className="text-[22px] font-black text-[var(--label)] mt-0.5 tracking-tight">
           {toPersianDigits(wakeTime)}

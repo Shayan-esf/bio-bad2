@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n-core.js'
 import { dailyIds, drawDaily } from './blue-widgets.js'
 // Offscreen Canvas renderer for BioPad Home Screen Widgets.
 // Renders crisp Light & Dark PNGs using BioPad's Ever Health Design System (DESIGN.md):
@@ -71,7 +72,7 @@ function drawHeader(ctx, w, title, badge, badgeBg, badgeInk, pal, isFa) {
 
 function renderStats(ctx, w, h, snap, pal, dark) {
   const { stats, isFa } = snap
-  drawHeader(ctx, w, isFa ? 'آمار' : 'Stats', `${fmtWidgetNum(stats.goalPct, isFa)}٪`, dark ? '#431407' : '#ffedd5', pal.kcal, pal, isFa)
+  drawHeader(ctx, w, t("Stats"), `${fmtWidgetNum(stats.goalPct, isFa)}٪`, dark ? '#431407' : '#ffedd5', pal.kcal, pal, isFa)
 
   ctx.textAlign = isFa ? 'right' : 'left'
   ctx.font = `900 72px ${FONT}`
@@ -89,7 +90,7 @@ function renderStats(ctx, w, h, snap, pal, dark) {
 function renderWeek(ctx, w, h, snap, pal, dark) {
   const { week, isFa } = snap
   const badge = `${fmtWidgetNum(week.sessions, isFa)} / ${fmtWidgetNum(week.goal, isFa)}`
-  drawHeader(ctx, w, isFa ? 'برنامه هفته' : 'This Week', badge, dark ? '#1e3a8a' : '#eff6ff', pal.brand, pal, isFa)
+  drawHeader(ctx, w, t("This Week"), badge, dark ? '#1e3a8a' : '#eff6ff', pal.brand, pal, isFa)
 
   const pad = 32
   const gap = 14
@@ -126,7 +127,7 @@ function renderWeek(ctx, w, h, snap, pal, dark) {
 function renderHeatmap(ctx, w, h, snap, pal, dark) {
   const { heatmap, isFa } = snap
   const badge = isFa ? `${fmtWidgetNum(heatmap.streak, true)} روز` : `${heatmap.streak}d`
-  drawHeader(ctx, w, isFa ? 'نقشه فعالیت' : 'Activity', badge, dark ? '#14532d' : '#eaf9f1', pal.activity, pal, isFa)
+  drawHeader(ctx, w, t("Activity"), badge, dark ? '#14532d' : '#eaf9f1', pal.activity, pal, isFa)
 
   const cols = heatmap.weeks
   const rows = 7
@@ -154,7 +155,7 @@ function renderHeatmap(ctx, w, h, snap, pal, dark) {
 function renderBody(ctx, w, h, snap, pal, dark) {
   const { body, isFa } = snap
   const count = Object.keys(body.intensity || {}).length
-  drawHeader(ctx, w, isFa ? 'نقشه بدن (۷ روز)' : 'Body Map (7d)', fmtWidgetNum(count, isFa), dark ? '#500724' : '#fce7f3', pal.cycle, pal, isFa)
+  drawHeader(ctx, w, t("Body Map (7d)"), fmtWidgetNum(count, isFa), dark ? '#500724' : '#fce7f3', pal.cycle, pal, isFa)
 
   // Stylized BioPad geometric silhouette with intensity dots
   const zones = [
@@ -182,17 +183,17 @@ function renderBody(ctx, w, h, snap, pal, dark) {
   ctx.textAlign = 'center'
   ctx.font = `600 18px ${FONT}`
   ctx.fillStyle = pal.secondary
-  ctx.fillText(isFa ? 'نمای جلو' : 'Front', w * 0.28, h - 20)
-  ctx.fillText(isFa ? 'نمای پشت' : 'Back', w * 0.72, h - 20)
+  ctx.fillText(t("Front"), w * 0.28, h - 20)
+  ctx.fillText(t("Back"), w * 0.72, h - 20)
 }
 
 function renderMuscles(ctx, w, h, snap, pal, dark) {
   const { muscles, isFa } = snap
-  drawHeader(ctx, w, isFa ? 'ریکاوری عضلات' : 'Muscle Recovery', isFa ? '۷ روز' : '7d', dark ? '#2e1065' : '#f3e8ff', pal.protein, pal, isFa)
+  drawHeader(ctx, w, t("Muscle Recovery"), t("7d"), dark ? '#2e1065' : '#f3e8ff', pal.protein, pal, isFa)
 
   const items = muscles.items.length
     ? muscles.items.slice(0, 4)
-    : [{ label: isFa ? 'آماده تمرین' : 'Ready to train', recoveryPct: 100 }]
+    : [{ label: t("Ready to train"), recoveryPct: 100 }]
 
   items.forEach((m, i) => {
     const y = 86 + i * 36
@@ -225,7 +226,7 @@ function renderVessel(ctx, w, h, snap, kind, pal, dark) {
   drawHeader(
     ctx,
     w,
-    isWater ? (isFa ? 'آب روزانه' : 'Water') : (isFa ? 'پروتئین' : 'Protein'),
+    isWater ? (t("Water")) : (t("Protein")),
     `${fmtWidgetNum(Math.round(pct * 100), isFa)}٪`,
     dark ? (isWater ? '#082f49' : '#2e1065') : (isWater ? '#e0f2fe' : '#f3e8ff'),
     accent,
@@ -265,7 +266,7 @@ function renderVessel(ctx, w, h, snap, kind, pal, dark) {
   ctx.fillText(unit, w / 2, vy + 70)
 
   // Bottom quick-add pill
-  const pill = isWater ? (isFa ? '+ ۲۵۰ میلی‌لیتر' : '+ 250 ml') : (isFa ? '+ ۲۴ گرم' : '+ 24 g')
+  const pill = isWater ? (t("+ 250 ml")) : (t("+ 24 g"))
   roundRect(ctx, 32, h - 58, w - 64, 38, 19)
   ctx.fillStyle = accent
   ctx.fill()

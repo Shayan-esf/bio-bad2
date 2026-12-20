@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import { fmtNum } from '@shared/lib/i18n/format.js'
 import Icon from '@shared/ui/Icon.jsx'
 import CardIcon from '@shared/ui/CardIcon.jsx'
@@ -19,7 +20,7 @@ export function FinishInsightsCard({ isFa, done, planned, hasRoutine, weightUp, 
       <header className="workout-recap-heading">
         <div className="workout-recap-heading-lead">
           <CardIcon name="sparkles" tone="purple" size="sm" />
-          <h3>{isFa ? 'نکات کلیدی جلسه' : 'Session insights'}</h3>
+          <h3>{t("Session insights")}</h3>
         </div>
       </header>
 
@@ -28,7 +29,7 @@ export function FinishInsightsCard({ isFa, done, planned, hasRoutine, weightUp, 
           <div className="finish-insight-row">
             <span className="finish-insight-label">
               <Icon name="target" aria-hidden="true" />
-              <span>{isFa ? 'تکمیل برنامه' : 'Plan completion'}</span>
+              <span>{t("Plan completion")}</span>
             </span>
             <span className="finish-insight-val">
               {isFa
@@ -42,7 +43,7 @@ export function FinishInsightsCard({ isFa, done, planned, hasRoutine, weightUp, 
           <div className="finish-insight-row is-positive">
             <span className="finish-insight-label">
               <Icon name="arrowUp" aria-hidden="true" />
-              <span>{isFa ? 'پیشرفت نسبت به قبل' : 'Progress vs last'}</span>
+              <span>{t("Progress vs last")}</span>
             </span>
             <span className="finish-insight-val">{progressParts.join(' · ')}</span>
           </div>
@@ -52,7 +53,7 @@ export function FinishInsightsCard({ isFa, done, planned, hasRoutine, weightUp, 
           <div className="finish-insight-row is-muscles">
             <span className="finish-insight-label">
               <Icon name="dumbbell" aria-hidden="true" />
-              <span>{isFa ? 'عضلات اصلی' : 'Focus muscles'}</span>
+              <span>{t("Focus muscles")}</span>
             </span>
             <div className="finish-insight-chips">
               {topMuscles.map(name => (

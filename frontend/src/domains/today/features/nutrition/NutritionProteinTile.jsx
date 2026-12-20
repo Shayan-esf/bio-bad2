@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import ProteinWheyShakerSvg from './components/ProteinWheyShakerSvg.jsx'
 import NutritionMetricTile from './NutritionMetricTile.jsx'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
@@ -5,8 +6,8 @@ import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 export default function NutritionProteinTile({ isFa, proteinPct, proteinConsumed, targetProtein, tone, showRemaining = false }) {
   const format = value => isFa ? toPersianDigits(value) : String(value)
   const hasTarget = targetProtein > 0
-  const label = isFa ? 'پروتئین' : 'Protein'
-  const unit = isFa ? 'گرم' : 'g'
+  const label = t("Protein")
+  const unit = t("g")
   const amount = format(proteinConsumed)
   const goal = format(targetProtein)
   const progress = Math.max(0, Math.min(100, proteinPct))
@@ -15,9 +16,9 @@ export default function NutritionProteinTile({ isFa, proteinPct, proteinConsumed
   const status = showRemaining && hasTarget && !complete
     ? (isFa ? remaining + ' گرم مانده تا هدف' : remaining + ' g to goal')
     : proteinConsumed === 0
-    ? (isFa ? 'هنوز ثبت نشده' : 'Nothing logged yet')
+    ? (t("Nothing logged yet"))
     : complete
-      ? (isFa ? 'هدف تکمیل شد' : 'Goal reached')
+      ? (t("Goal reached"))
       : null
 
   return <NutritionMetricTile label={label}

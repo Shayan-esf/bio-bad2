@@ -21,8 +21,8 @@ export default function ProgressPhotosCard({ S, nav }) {
   return (
     <div className="card card-energy card-spec overflow-hidden" {...tappable(() => nav('/progress-photos'))} style={{ cursor: 'pointer' }}>
       <CardHeader
-        title={isFa ? 'تصاویر پیشرفت' : t('Progress photos')}
-        subtitle={isFa ? 'مقایسه قبل و بعد' : t('Before & after timeline')}
+        title={t("Progress photos")}
+        subtitle={t("Before & after timeline")}
         icon="camera"
         tone="peach"
         openLabel={t('Open')}
@@ -31,35 +31,35 @@ export default function ProgressPhotosCard({ S, nav }) {
 
       <div className="card-spec-metric-row">
         <div className="card-spec-metric-val">
-          {count > 0 ? (isFa ? `${toPersianDigits(count)} عکس` : `${count} photos`) : (isFa ? 'ثبت تصاویر' : t('No photos'))}
+          {count > 0 ? (isFa ? `${toPersianDigits(count)} عکس` : `${count} photos`) : (t("No photos"))}
         </div>
         <div className="card-spec-badge orange">
           <span className="card-spec-dot" />
-          {count >= 2 ? (isFa ? 'آماده مقایسه' : t('Ready')) : (isFa ? 'روند تغییرات' : t('Timeline'))}
+          {count >= 2 ? (t("Ready")) : (t("Timeline"))}
         </div>
       </div>
       <div className="card-spec-metric-desc">
-        {isFa ? 'مقایسه مستقیم عکس‌های قبل و بعد با اسلایدر کشویی' : t('Every photo you kept with a workout, lined up by date. Plus a before/after slider.')}
+        {t("Every photo you kept with a workout, lined up by date. Plus a before/after slider.")}
       </div>
 
       <div className="card-spec-chart card-photos-chart">
         <div className="photos-comparison-preview" onClick={() => nav('/progress-photos')} role="button" tabIndex={0}>
           <div className="photo-preview-half before">
-            <div className="photo-preview-tag">{isFa ? 'شروع (قبل)' : 'Before'}</div>
+            <div className="photo-preview-tag">{t("Before")}</div>
             <div className="photo-silhouette-icon">
               <Icon name="person" />
             </div>
-            <span className="photo-preview-sub">{isFa ? 'فرم اولیه' : 'Start'}</span>
+            <span className="photo-preview-sub">{t("Start")}</span>
           </div>
           <div className="photo-preview-divider">
             <span className="photo-preview-divider-badge">VS</span>
           </div>
           <div className="photo-preview-half after">
-            <div className="photo-preview-tag active">{isFa ? 'اکنون (بعد)' : 'After'}</div>
+            <div className="photo-preview-tag active">{t("After")}</div>
             <div className="photo-silhouette-icon active">
               <Icon name="person" />
             </div>
-            <span className="photo-preview-sub active">{isFa ? 'تغییر فرم و تفکیک' : 'Current'}</span>
+            <span className="photo-preview-sub active">{t("Current")}</span>
           </div>
         </div>
       </div>

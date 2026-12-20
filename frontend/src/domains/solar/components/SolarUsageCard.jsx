@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import { fmtDate } from '@shared/lib/i18n/format.js'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import Icon from '@shared/ui/Icon.jsx'
@@ -62,7 +63,7 @@ export default function SolarUsageCard({
         <div className="hidden md:block mt-2 inline-flex max-w-full items-center gap-1 rounded-full bg-[var(--surface)] px-2 py-0.5 text-[10px] font-black text-[var(--label-2)] ring-1 ring-[var(--sep)]">
           <Icon name="sun" size={11} className="text-[#B45309]" />
           <span className="truncate">
-            {isFa ? 'پکیج خوداظهاری' : 'Self-declared package'}
+            {t("Self-declared package")}
           </span>
         </div>
       ) : null}
@@ -97,7 +98,7 @@ export default function SolarUsageCard({
                 className="shrink-0 rounded-full px-2 py-0.5 text-[9.5px] font-black"
                 style={{ background: 'rgba(16,185,129,0.15)', color: '#059669' }}
               >
-                {isFa ? 'رزرو تاییدشده' : 'Confirmed'}
+                {t("Confirmed")}
               </span>
             )}
           </div>
@@ -111,7 +112,7 @@ export default function SolarUsageCard({
                   className="flex-1 flex items-center justify-center gap-1 rounded-lg border border-[var(--sep)] bg-[var(--surface-2)] py-1.5 text-[10.5px] font-bold text-[var(--label-2)] hover:text-[var(--label)] active:scale-98 transition-colors"
                 >
                   <Icon name="calendar" size={12} className="text-[#B45309]" />
-                  <span>{isFa ? 'درخواست جابجایی نوبت' : 'Reschedule'}</span>
+                  <span>{t("Reschedule")}</span>
                 </button>
               )}
               {onCancelAppointment && (
@@ -121,7 +122,7 @@ export default function SolarUsageCard({
                   className="flex items-center justify-center gap-1 rounded-lg border border-red-500/20 bg-red-500/5 px-2.5 py-1.5 text-[10.5px] font-bold text-red-600 dark:text-red-400 hover:bg-red-500/10 active:scale-98 transition-colors"
                 >
                   <Icon name="xmark" size={12} />
-                  <span>{isFa ? 'لغو نوبت' : 'Cancel'}</span>
+                  <span>{t("Cancel")}</span>
                 </button>
               )}
             </div>
@@ -154,7 +155,7 @@ export default function SolarUsageCard({
               {dot.done ? <Icon name="check" size={13} /> : n(dot.day)}
             </span>
             <span className="text-[9px] font-bold text-[var(--label-3)]">
-              {dot.today ? (isFa ? 'امروز' : 'Today') : ''}
+              {dot.today ? (t("Today")) : ''}
             </span>
           </div>
         ))}
@@ -162,11 +163,11 @@ export default function SolarUsageCard({
 
       <div className="mt-3 flex items-center justify-between rounded-xl border border-[var(--sep)] bg-[var(--surface)] px-3 py-2">
         <span className="text-[11px] font-bold text-[var(--label-2)]">
-          {isFa ? 'آخرین جلسه' : 'Last session'}
+          {t("Last session")}
         </span>
         <span className="text-[11.5px] font-black text-[var(--label)]">
           {stats.lastVisit
-            ? `${fmtDate(stats.lastVisit.d, true)} · ${n(stats.lastVisit.minutes)} ${isFa ? 'دقیقه' : 'min'}`
+            ? `${fmtDate(stats.lastVisit.d, true)} · ${n(stats.lastVisit.minutes)} ${t("min")}`
             : isFa
               ? 'هنوز ثبت نشده'
               : 'Not logged yet'}

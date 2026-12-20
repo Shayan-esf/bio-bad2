@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import React, { useState } from 'react'
 import Icon from '@shared/ui/Icon.jsx'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
@@ -14,7 +15,7 @@ export default function ReferralCalculatorCard({ isFa = true }) {
   // Approximate reward calculation: 1 token per invite
   const calculatedTokens = targetInvites
   const freeDays = targetInvites >= 10 ? 180 : (targetInvites >= 5 ? 90 : (targetInvites >= 3 ? 30 : 7))
-  const freePlanName = targetInvites >= 5 ? (isFa ? 'پلن VIP' : 'VIP Plan') : (targetInvites >= 3 ? (isFa ? 'پلن حرفه‌ای Pro' : 'Pro Plan') : (isFa ? 'پلن پلاس' : 'Plus Plan'))
+  const freePlanName = targetInvites >= 5 ? (t("VIP Plan")) : (targetInvites >= 3 ? (t("Pro Plan")) : (t("Plus Plan")))
 
   return (
     <div className="rounded-3xl p-5 bg-gradient-to-br from-white via-white/95 to-amber-50/40 dark:from-[var(--surface-card)] dark:via-[var(--surface-card)] dark:to-amber-950/20 border border-amber-500/20 dark:border-amber-400/15 shadow-sm space-y-4">
@@ -26,10 +27,10 @@ export default function ReferralCalculatorCard({ isFa = true }) {
           </div>
           <div>
             <h3 className="font-extrabold text-sm text-[var(--label)]">
-              {isFa ? 'محاسبه‌گر هوشمند پاداش و جوایز' : 'Reward Value Simulator'}
+              {t("Reward Value Simulator")}
             </h3>
             <p className="text-[11px] text-[var(--label-2)]">
-              {isFa ? 'تعداد دوستان فرضی را انتخاب کنید و پاداش دریافتی را ببینید' : 'Choose invite count to simulate unlocked perks'}
+              {t("Choose invite count to simulate unlocked perks")}
             </p>
           </div>
         </div>
@@ -44,7 +45,7 @@ export default function ReferralCalculatorCard({ isFa = true }) {
       {/* Preset Count Selector Pills */}
       <div>
         <div className="flex items-center justify-between text-xs font-bold text-[var(--label-2)] mb-2">
-          <span>{isFa ? 'هدف دعوت دوستان:' : 'Target Invites:'}</span>
+          <span>{t("Target Invites:")}</span>
           <span className="text-amber-600 dark:text-amber-400 font-black text-sm">
             {isFa ? `${toPersianDigits(targetInvites)} نفر` : `${targetInvites} friends`}
           </span>
@@ -71,7 +72,7 @@ export default function ReferralCalculatorCard({ isFa = true }) {
       <div className="grid grid-cols-3 gap-2.5 pt-1">
         <div className="p-3 rounded-2xl bg-amber-500/10 border border-amber-500/20 text-center">
           <div className="text-[10px] font-bold text-[var(--label-2)]">
-            {isFa ? 'توکن قابل دریافت' : 'Tokens Earned'}
+            {t("Tokens Earned")}
           </div>
           <div className="text-lg font-black text-amber-600 dark:text-amber-400 mt-0.5">
             {isFa ? `${toPersianDigits(calculatedTokens)} توکن` : `${calculatedTokens} Tokens`}
@@ -80,7 +81,7 @@ export default function ReferralCalculatorCard({ isFa = true }) {
 
         <div className="p-3 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 text-center">
           <div className="text-[10px] font-bold text-[var(--label-2)]">
-            {isFa ? 'اشتراک رایگان هدیه' : 'Free Subscription'}
+            {t("Free Subscription")}
           </div>
           <div className="text-lg font-black text-emerald-600 dark:text-emerald-400 mt-0.5">
             {isFa ? `${toPersianDigits(freeDays)} روز` : `${freeDays} Days`}
@@ -89,7 +90,7 @@ export default function ReferralCalculatorCard({ isFa = true }) {
 
         <div className="p-3 rounded-2xl bg-sky-500/10 border border-sky-500/20 text-center">
           <div className="text-[10px] font-bold text-[var(--label-2)]">
-            {isFa ? 'تخفیف دوستان شما' : 'Friends Discount'}
+            {t("Friends Discount")}
           </div>
           <div className="text-lg font-black text-sky-600 dark:text-sky-400 mt-0.5">
             {isFa ? `${toPersianDigits(20)}٪` : '20% OFF'}

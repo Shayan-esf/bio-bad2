@@ -281,7 +281,7 @@ export function LogPastWorkout({ initial, close }) {
           style={{ width: '100%', justifyContent: 'center', fontWeight: 700 }}
           onClick={() => submit('direct')}
         >
-          {isFa ? 'ثبت مستقیم (کامل رفتم)' : t('Log as completed (all sets done)')}
+          {t("Log as completed (all sets done)")}
         </Button>
         <Button
           variant="secondary"
@@ -289,7 +289,7 @@ export function LogPastWorkout({ initial, close }) {
           style={{ width: '100%', justifyContent: 'center' }}
           onClick={() => submit('edit')}
         >
-          {isFa ? 'ویرایش جزئیات در صفحه تمرین' : t('Continue')}
+          {t("Continue")}
         </Button>
       </div>
     ) : (

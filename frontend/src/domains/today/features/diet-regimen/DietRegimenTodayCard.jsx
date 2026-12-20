@@ -3,7 +3,7 @@ import MacroIllustration from '../calories/MacroIllustration.jsx'
 import { CardHeader } from '@shared/ui'
 import { useNavigate } from 'react-router-dom'
 import { todayISO as localTodayISO } from '@shared/lib/i18n/format.js'
-import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
+import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import { getTodayRegimen, calculateRegimenDayTotals } from '@domains/nutrition/lib/diet/diet-service.js'
 
 const slotKeys = ['breakfast', 'lunch', 'dinner', 'snack']
@@ -14,20 +14,20 @@ export default function DietRegimenTodayCard({ S, todayISO = localTodayISO(), vi
   const n = new Intl.NumberFormat(isFa ? 'fa-IR' : 'en', { maximumFractionDigits: 1 }).format
   const { regimen, dayName, planTitle, hasPlan } = getTodayRegimen(S, todayISO, false)
   const mealCount = slotKeys.filter(key => (regimen?.meals?.[key] || []).length > 0).length
-  const kcal = isFa ? 'کیلوکالری' : 'kcal'
+  const kcal = t("kcal")
   const totals = calculateRegimenDayTotals(regimen)
   const plannedKcal = regimen?.targetKcal || totals.kcal
   const dayType = regimen?.isRestDay
-    ? (isFa ? 'روز استراحت' : 'Rest day')
-    : (isFa ? 'روز تمرین' : 'Training day')
+    ? (t("Rest day"))
+    : (t("Training day"))
   const macros = [
-    [isFa ? 'پروتئین' : 'Protein', regimen?.proteinGrams, 'protein'],
-    [isFa ? 'کربوهیدرات' : 'Carbs', regimen?.carbsGrams, 'carbs'],
-    [isFa ? 'چربی' : 'Fat', regimen?.fatGrams, 'fat'],
+    [t("Protein"), regimen?.proteinGrams, 'protein'],
+    [t("Carbs"), regimen?.carbsGrams, 'carbs'],
+    [t("Fat"), regimen?.fatGrams, 'fat'],
   ].filter(([, value]) => value != null)
   const subtitle = hasPlan
     ? (planTitle ? `${planTitle} · ${dayName}` : `${dayName} · ${dayType}`)
-    : (isFa ? 'تنظیم وعده‌ها و هدف کالری هفته' : 'Set weekly meals and calorie target')
+    : (t("Set weekly meals and calorie target"))
   const summaryMeta = [
     mealCount > 0 ? (isFa ? `${n(mealCount)} وعده` : `${mealCount} ${mealCount === 1 ? 'meal' : 'meals'}`) : null,
     planTitle ? dayType : null,
@@ -37,13 +37,13 @@ export default function DietRegimenTodayCard({ S, todayISO = localTodayISO(), vi
     <section className="mb-4" dir={isFa ? 'rtl' : 'ltr'}>
       <div className="card emerald relative isolate overflow-hidden p-4" data-tone="emerald">
         <CardHeader
-          title={isFa ? 'برنامه غذایی' : 'Meal Plan'}
+          title={t("Meal Plan")}
           subtitle={subtitle}
           icon="clipboard"
           tone="emerald"
           openLabel={hasPlan
-            ? (isFa ? 'مشاهده برنامه غذایی' : 'View meal plan')
-            : (isFa ? 'تنظیم و دریافت برنامه رژیم' : 'Set up meal plan')}
+            ? (t("View meal plan"))
+            : (t("Set up meal plan"))}
           onOpen={() => navigate('/diet-plan')}
         />
         {regimen && hasPlan ? (
@@ -63,7 +63,7 @@ export default function DietRegimenTodayCard({ S, todayISO = localTodayISO(), vi
               </div>
             ) : (
               <p className="text-xs text-[var(--label-2)]">
-                {isFa ? 'برای امروز وعده‌ای در برنامه نیست.' : 'No meals planned for today.'}
+                {t("No meals planned for today.")}
               </p>
             )}
             {macros.length > 0 && (visual ? (
@@ -76,7 +76,7 @@ export default function DietRegimenTodayCard({ S, todayISO = localTodayISO(), vi
                 {macros.map(([label, value]) => (
                   <div key={label} className="flex gap-1">
                     <dt>{label}</dt>
-                    <dd className="font-bold text-[var(--label)]">{n(value)} {isFa ? 'گرم' : 'g'}</dd>
+                    <dd className="font-bold text-[var(--label)]">{n(value)} {t("g")}</dd>
                   </div>
                 ))}
               </dl>
@@ -87,8 +87,8 @@ export default function DietRegimenTodayCard({ S, todayISO = localTodayISO(), vi
             {visual}
             <p className="font-semibold text-[var(--label)]">
               {hasPlan
-                ? (isFa ? 'برای امروز وعده‌ای در برنامه نیست.' : 'No meals planned for today.')
-                : (isFa ? 'هنوز برنامه‌ای تنظیم نشده' : 'No meal plan yet')}
+                ? (t("No meals planned for today."))
+                : (t("No meal plan yet"))}
             </p>
           </div>
         )}

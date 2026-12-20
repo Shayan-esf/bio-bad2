@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import { Link } from 'react-router-dom'
 import Icon from '@shared/ui/Icon.jsx'
 import { Flame } from '../../components/HealthScenes.jsx'
@@ -21,8 +22,8 @@ export default function EnergyDailySections({
   showFoodDiaryLink = true,
   showHero = true,
 }) {
-  const t = (fa, en) => (isFa ? fa : en)
-  const locale = t('fa-IR', 'en')
+  const tr = (fa, en) => (isFa ? fa : en)
+  const locale = t("en")
   const fmt = (n) => (n == null ? '—' : Math.round(n).toLocaleString(locale))
   const dateLabel = (iso, options) => new Date(iso + 'T12:00:00').toLocaleDateString(locale, options)
 
@@ -31,8 +32,8 @@ export default function EnergyDailySections({
   const known = days.filter((d) => d.active != null)
   const mean = known.length ? known.reduce((sum, d) => sum + d.active, 0) / known.length : null
   const max = Math.max(goal, ...known.map((d) => d.active))
-  const unit = t('کالری', 'kcal')
-  const demo = t('دادهٔ نمونه', 'Sample data')
+  const unit = t("kcal")
+  const demo = t("Sample data")
 
   const sourceName = {
     device:
@@ -40,26 +41,23 @@ export default function EnergyDailySections({
         ? 'Apple Health'
         : day.provider === 'health-connect'
         ? 'Health Connect'
-        : t('پایشگر سلامت', 'Health tracker'),
-    synced: t('آخرین همگام‌سازی', 'Synced tracker'),
-    app: t('فعالیت‌های بیوپاد', 'BioPad activities'),
-    steps: t('برآورد از گام‌ها', 'Step estimate'),
+        : t("Health tracker"),
+    synced: t("Synced tracker"),
+    app: t("BioPad activities"),
+    steps: t("Step estimate"),
   }[source]
 
   const activeLabel = day.estimated
-    ? t('کالری فعال تخمینی', 'Estimated active kcal')
-    : t('کالری فعال', 'Active kcal')
+    ? t("Estimated active kcal")
+    : t("Active kcal")
 
-  const sourceNote = t(
-    'اگر پایشگر کالری فعال روز را گزارش کند، تمرین‌ها را دوباره به آن اضافه نمی‌کنیم. بدون این گزارش، مقدار بزرگ‌تر بین فعالیت‌های ثبت‌شده و برآورد گام‌ها نمایش داده می‌شود تا پیاده‌روی دو بار حساب نشود.',
-    'Daily active energy from your tracker takes priority. Otherwise we use the larger of logged activity and the step estimate to avoid counting the same walk twice.'
-  )
+  const sourceNote = t("Daily active energy from your tracker takes priority. Otherwise we use the larger of logged activity and the step estimate to avoid counting the same walk twice.")
 
   return (
     <>
       {failed && (
         <button type="button" className="ed-retry" onClick={refresh}>
-          {t('بخشی از داده‌ها دریافت نشد. تلاش دوباره', 'Some data could not be loaded. Retry')}
+          {t("Some data could not be loaded. Retry")}
         </button>
       )}
 
@@ -74,10 +72,10 @@ export default function EnergyDailySections({
               <strong>{loading ? '…' : fmt(active)}</strong>
               <span>
                 {loading
-                  ? t('در حال دریافت…', 'Loading…')
+                  ? t("Loading…")
                   : active == null
-                  ? t('هنوز فعالیتی ثبت نشده', 'No activity recorded')
-                  : fmt(pct) + t('٪ از هدف ', '% of ') + fmt(goal) + ' ' + unit}
+                  ? t("No activity recorded")
+                  : fmt(pct) + t("% of ") + fmt(goal) + ' ' + unit}
               </span>
             </div>
             <Flame percent={Math.min(100, pct)} />
@@ -95,20 +93,20 @@ export default function EnergyDailySections({
           {!loading && active != null && (
             <p>
               {active >= goal
-                ? t('هدف روز تکمیل شد', 'Daily goal met')
-                : fmt(goal - active) + t(' کالری تا هدف روز', ' kcal to go')}
+                ? t("Daily goal met")
+                : fmt(goal - active) + t(" kcal to go")}
             </p>
           )}
           {!loading && total != null && (
             <div className="ed-totals">
               {rest != null && (
                 <span>
-                  {t('انرژی استراحت', 'Resting energy')}
+                  {t("Resting energy")}
                   <b>{fmt(rest)}</b>
                 </span>
               )}
               <span>
-                {t('کل کالری سوزانده‌شده', 'Total energy burned')}
+                {t("Total energy burned")}
                 <b>{fmt(total)}</b>
               </span>
             </div>
@@ -118,9 +116,9 @@ export default function EnergyDailySections({
 
       <section className="ed-panel">
         <header>
-          <h2>{t('روند هفت‌روزه', 'Seven-day trend')}</h2>
+          <h2>{t("Seven-day trend")}</h2>
           <span>
-            {t('میانگین', 'Average')} {loading ? '…' : fmt(mean)}
+            {t("Average")} {loading ? '…' : fmt(mean)}
           </span>
         </header>
         <div className="ed-week">
@@ -148,26 +146,26 @@ export default function EnergyDailySections({
         </div>
         {known.length > 0 && !loading ? (
           <footer>
-            {t('روزهای رسیدن به هدف', 'Goal days')}{' '}
+            {t("Goal days")}{' '}
             <b>
-              {fmt(known.filter((d) => d.active >= d.goal).length)} {t('از', 'of')} {fmt(known.length)}
+              {fmt(known.filter((d) => d.active >= d.goal).length)} {t("of")} {fmt(known.length)}
             </b>{' '}
-            {t('روز دارای داده', 'recorded days')}
+            {t("recorded days")}
           </footer>
         ) : (
           <footer>
             {loading
-              ? t('در حال دریافت…', 'Loading…')
-              : t('هنوز داده‌ای برای این هفته نداریم', 'No readings this week')}
+              ? t("Loading…")
+              : t("No readings this week")}
           </footer>
         )}
       </section>
 
       <section className="ed-panel">
         <header>
-          <h2>{t('فعالیت‌ها و تمرین‌ها', 'Activity & workouts')}</h2>
+          <h2>{t("Activity & workouts")}</h2>
           <span>
-            {fmt(rows.length)} {t('ثبت', 'logs')}
+            {fmt(rows.length)} {t("logs")}
           </span>
         </header>
         {rows.map((row, i) => {
@@ -177,7 +175,7 @@ export default function EnergyDailySections({
                 <Icon name="dumbbell" size={20} />
               </i>
               <div>
-                <b>{row.name || t('تمرین', 'Workout')}</b>
+                <b>{row.name || t("Workout")}</b>
                 <small>
                   {[
                     row.time
@@ -187,9 +185,9 @@ export default function EnergyDailySections({
                           hour12: false,
                         })
                       : null,
-                    row.minutes ? fmt(row.minutes) + t(' دقیقه', ' min') : null,
+                    row.minutes ? fmt(row.minutes) + t(" min") : null,
                     row.imported,
-                    row.estimated ? t('تخمینی', 'Estimate') : null,
+                    row.estimated ? t("Estimate") : null,
                   ]
                     .filter(Boolean)
                     .join(' · ')}
@@ -212,34 +210,34 @@ export default function EnergyDailySections({
           )
         })}
         {!rows.length && (
-          <p>{t('برای این روز تمرینی در بیوپاد ثبت نشده است.', 'No BioPad workouts for this day.')}</p>
+          <p>{t("No BioPad workouts for this day.")}</p>
         )}
         {showHistoryLink && mode === 'live' && (
           <Link className="ed-link" to="/history">
-            {t('تاریخچه تمرین‌ها', 'Workout history')}
+            {t("Workout history")}
           </Link>
         )}
       </section>
 
       <section className="ed-panel">
         <header>
-          <h2>{t('منبع کالری فعال', 'Active energy source')}</h2>
+          <h2>{t("Active energy source")}</h2>
           {mode === 'live' && (
             <button type="button" onClick={refresh} disabled={loading}>
-              {t('به‌روزرسانی', 'Refresh')}
+              {t("Refresh")}
             </button>
           )}
         </header>
         {[
           [
             'sensor',
-            ['device', 'synced'].includes(source) ? sourceName : t('پایشگر سلامت', 'Tracker'),
+            ['device', 'synced'].includes(source) ? sourceName : t("Tracker"),
             day.sensor,
           ],
-          ['app', t('مجموع ثبت‌های بیوپاد', 'BioPad logs'), day.workouts],
+          ['app', t("BioPad logs"), day.workouts],
           [
             'steps',
-            t('برآورد از گام‌ها', 'Step estimate') + (day.steps != null ? ' · ' + fmt(day.steps) : ''),
+            t("Step estimate") + (day.steps != null ? ' · ' + fmt(day.steps) : ''),
             day.stepBurn,
           ],
         ].map(([key, name, value]) => {
@@ -248,7 +246,7 @@ export default function EnergyDailySections({
           return (
             <div key={key} className="ed-source" data-used={used}>
               <span>{name}</span>
-              {used && <small>{t('مبنای گزارش', 'Used')}</small>}
+              {used && <small>{t("Used")}</small>}
               <b>{loading ? '…' : fmt(value)}</b>
             </div>
           )
@@ -256,15 +254,12 @@ export default function EnergyDailySections({
         <p>{sourceNote}</p>
         {rows.some((r) => r.estimated) && (
           <p>
-            {t(
-              'اگر کالری تمرین ثبت نشده باشد، دقیقه‌های تمرین را مانند کالری‌شمار بیوپاد در ۶٫۵ ضرب می‌کنیم.',
-              'When kcal are missing, the BioPad counter estimates 6.5 kcal per logged minute.'
-            )}
+            {t("When kcal are missing, the BioPad counter estimates 6.5 kcal per logged minute.")}
           </p>
         )}
         {showFoodDiaryLink && (
           <Link className="ed-link" to="/calories">
-            {t('رفتن به کالری‌شمار غذا', 'Open food diary')}
+            {t("Open food diary")}
           </Link>
         )}
       </section>

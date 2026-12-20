@@ -129,7 +129,7 @@ export default function NotificationSettingsSheet({
           </div>
           <div>
             <h3 className="font-extrabold text-[15.5px] text-[var(--label)] leading-snug">
-              {isFa ? 'فیلترها و تنظیمات اعلان‌ها' : 'Notification Filters & Settings'}
+              {t("Notification Filters & Settings")}
             </h3>
             <p className="text-[11.5px] text-[var(--label-2)] mt-0.5">
               {isFa
@@ -152,7 +152,7 @@ export default function NotificationSettingsSheet({
       {S && update && (
         <div className="mb-4">
           <h4 className="font-bold text-[13px] text-[var(--label-2)] mb-2 px-1">
-            {isFa ? 'اعلان‌های سیستمی و Push مرورگر' : 'System & Push Notifications'}
+            {t("System & Push Notifications")}
           </h4>
           <NotificationsCard S={S} update={update} toast={toast} />
         </div>
@@ -161,7 +161,7 @@ export default function NotificationSettingsSheet({
       {/* Quick toggle actions */}
       <div className="flex items-center justify-between gap-2 mb-3.5 px-2 py-1.5 rounded-xl bg-[var(--surface-2)]">
         <span className="text-[12px] font-semibold text-[var(--label-2)] ps-1">
-          {isFa ? 'کلیدهای سریع فیلتر:' : 'Quick toggle:'}
+          {t("Quick toggle:")}
         </span>
         <div className="flex items-center gap-2">
           <button
@@ -169,7 +169,7 @@ export default function NotificationSettingsSheet({
             onClick={() => handleToggleAll(true)}
             className="text-[11.5px] font-bold text-[var(--acc)] px-2.5 py-1 rounded-lg hover:bg-[var(--surface-3)] transition-colors active:scale-95"
           >
-            {isFa ? 'روشن کردن همه' : 'Enable all'}
+            {t("Enable all")}
           </button>
           <span className="text-[var(--sep)]">|</span>
           <button
@@ -177,7 +177,7 @@ export default function NotificationSettingsSheet({
             onClick={() => handleToggleAll(false)}
             className="text-[11.5px] font-bold text-[var(--label-2)] px-2.5 py-1 rounded-lg hover:bg-[var(--surface-3)] transition-colors active:scale-95"
           >
-            {isFa ? 'خاموش کردن همه' : 'Disable all'}
+            {t("Disable all")}
           </button>
         </div>
       </div>
@@ -234,7 +234,7 @@ export default function NotificationSettingsSheet({
             className="text-[12.5px] font-bold text-[var(--label-2)] hover:text-[var(--label)] flex items-center gap-1.5 transition-colors"
           >
             <Icon name="gear" size={14} />
-            <span>{isFa ? 'تنظیمات کلی سیستم' : 'General settings'}</span>
+            <span>{t("General settings")}</span>
           </button>
         )}
         <button
@@ -242,7 +242,7 @@ export default function NotificationSettingsSheet({
           onClick={onClose}
           className="btn btn-primary px-5 py-2 rounded-xl text-[13px] font-bold shadow-xs active:scale-95 transition-transform ms-auto"
         >
-          {isFa ? 'تأیید و ذخیره' : 'Save & Done'}
+          {t("Save & Done")}
         </button>
       </div>
     </div>

@@ -124,10 +124,10 @@ export function SettingsRoot({
   const groupTitle = firstId => {
     const isFa = lang === 'fa'
     switch (firstId) {
-      case 'workout': return isFa ? 'تمرین و هشدارها' : 'Training & alerts'
-      case 'plan': return isFa ? 'برنامه و تجهیزات' : 'Plan & equipment'
-      case 'look': return isFa ? 'ظاهر و مربی' : 'Appearance & coach'
-      case 'data': return isFa ? 'داده‌ها و درباره برنامه' : 'Data & about'
+      case 'workout': return t("Training & alerts")
+      case 'plan': return t("Plan & equipment")
+      case 'look': return t("Appearance & coach")
+      case 'data': return t("Data & about")
       default: return undefined
     }
   }

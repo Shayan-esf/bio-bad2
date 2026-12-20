@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import React, { useState, useRef } from 'react'
 import Icon from '@shared/ui/Icon.jsx'
 
@@ -58,7 +59,7 @@ export default function AssistantComposer({
             type="button"
             onClick={() => setShowLibrarySheet(true)}
             className="w-9 h-9 rounded-xl text-[var(--label-3)] hover:text-blue-600 hover:bg-blue-500/10 transition-all flex items-center justify-center shrink-0 cursor-pointer active:scale-95"
-            title={isFa ? 'بانک پرامپت‌های تخصصی' : 'Prompt library'}
+            title={t("Prompt library")}
           >
             <Icon name="sparkles" style={{ fontSize: 16 }} />
           </button>
@@ -74,8 +75,8 @@ export default function AssistantComposer({
                 handleSend()
               }
             }}
-            aria-label={isFa ? 'پیام شما' : 'Your message'}
-            placeholder={isFa ? 'پیام خود را بنویسید...' : 'Type your question...'}
+            aria-label={t("Your message")}
+            placeholder={t("Type your question...")}
             className="min-w-0 flex-1 max-h-32 py-2 px-1 text-[13.5px] bg-transparent text-[var(--label)] placeholder:text-[var(--label-3)] border-0 focus:outline-none resize-none leading-relaxed font-medium"
             dir={isFa ? 'rtl' : 'ltr'}
           />
@@ -84,7 +85,7 @@ export default function AssistantComposer({
             <button
               type="button"
               onClick={toggleVoiceInput}
-              aria-label={isFa ? 'ورودی صوتی' : 'Voice input'}
+              aria-label={t("Voice input")}
               className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 transition-all cursor-pointer active:scale-95 ${
                 isListening
                   ? 'bg-rose-500 text-white animate-pulse shadow-md shadow-rose-500/30'
@@ -101,7 +102,7 @@ export default function AssistantComposer({
               type="button"
               onClick={handleStop}
               className="w-9 h-9 rounded-xl bg-rose-500 hover:bg-rose-600 text-white flex items-center justify-center shrink-0 shadow-md shadow-rose-500/30 transition-all cursor-pointer active:scale-90"
-              title={isFa ? 'توقف تولید پاسخ' : 'Stop generating'}
+              title={t("Stop generating")}
             >
               <Icon name="stop" style={{ fontSize: 13 }} />
             </button>
@@ -109,7 +110,7 @@ export default function AssistantComposer({
             <button
               type="button"
               onClick={() => handleSend()}
-              aria-label={isFa ? 'ارسال پیام' : 'Send message'}
+              aria-label={t("Send message")}
               disabled={!inputText.trim()}
               className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 transition-all cursor-pointer active:scale-90 ${
                 inputText.trim()

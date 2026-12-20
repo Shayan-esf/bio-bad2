@@ -1,6 +1,6 @@
 import { useState, useMemo } from 'react'
 import { toPersianDigits, getPersianDate } from '@shared/lib/i18n/persian-date.js'
-import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
+import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import HeartCardHeader, { HeartCardTabs } from '../heart-details/HeartCardHeader.jsx'
 import { BiometricBarChart } from '@shared/ui/charts/index.js'
 import { MOCK_OXYGEN_DROPS } from '../../lib/oxygen/oxygen-helper.js'
@@ -36,8 +36,8 @@ export default function OxygenDropsCard({
     if (selectedPeriod !== '180d') {
       const cutoff = Date.now() - periodDays * 24 * 60 * 60 * 1000
       const recentTimeBased = list.filter(d => {
-        const t = d.timestamp ? new Date(d.timestamp).getTime() : (d.date ? new Date(d.date).getTime() : null)
-        return t ? t >= cutoff : false
+        const ts = d.timestamp ? new Date(d.timestamp).getTime() : (d.date ? new Date(d.date).getTime() : null)
+        return ts ? ts >= cutoff : false
       })
       if (recentTimeBased.length > 0) {
         list = recentTimeBased
@@ -112,10 +112,10 @@ export default function OxygenDropsCard({
     }
     if (groups.size === 0) {
       return [
-        { label: isFa ? '۲۳ خرداد' : 'Jun 13', position: 0.17 },
-        { label: isFa ? '۳۰ خرداد' : 'Jun 20', position: 0.41 },
-        { label: isFa ? '۱۰ اردیبهشت' : 'Apr 30', position: 0.685 },
-        { label: isFa ? '۱۲ اردیبهشت' : 'May 2', position: 0.895 }
+        { label: t("Jun 13"), position: 0.17 },
+        { label: t("Jun 20"), position: 0.41 },
+        { label: t("Apr 30"), position: 0.685 },
+        { label: t("May 2"), position: 0.895 }
       ]
     }
     return Array.from(groups.entries()).map(([label, positions]) => {
@@ -126,20 +126,20 @@ export default function OxygenDropsCard({
 
   const periodSubtitle = useMemo(() => {
     if (selectedPeriod === '7d') {
-      return isFa ? '۷ روز اخیر تا امروز' : 'Last 7 days to today'
+      return t("Last 7 days to today")
     }
     if (selectedPeriod === '180d') {
-      return isFa ? '۶ ماه اخیر تا امروز' : 'Last 6 months to today'
+      return t("Last 6 months to today")
     }
-    return isFa ? '۳۰ روز اخیر تا امروز' : 'Last 30 days to today'
+    return t("Last 30 days to today")
   }, [selectedPeriod, isFa])
 
   const insightText = useMemo(() => {
     const periodLabel = selectedPeriod === '7d'
-      ? (isFa ? '۷ روز اخیر' : 'last 7 days')
+      ? (t("last 7 days"))
       : selectedPeriod === '180d'
-      ? (isFa ? '۶ ماه اخیر' : 'last 6 months')
-      : (isFa ? '۳۰ روز اخیر' : 'last 30 days')
+      ? (t("last 6 months"))
+      : (t("last 30 days"))
 
     if (!hasData || computedStats.totalMinutes === 0) {
       return isFa
@@ -158,21 +158,21 @@ export default function OxygenDropsCard({
       <HeartCardHeader
         icon="trendingDown"
         tone="cyan"
-        title={isFa ? 'زمان‌های ثبت‌شده زیر ۹۰٪' : 'Logged Times Under 90%'}
+        title={t("Logged Times Under 90%")}
         controls={
           <HeartCardTabs
             fullWidth
             tone="cyan"
-            ariaLabel={isFa ? 'بازه زمان‌های افت اکسیژن' : 'Oxygen desaturation period'}
+            ariaLabel={t("Oxygen desaturation period")}
             value={selectedPeriod}
             onChange={(nextPeriod) => {
               setSelectedPeriod(nextPeriod)
               setSelectedId(null)
             }}
             options={[
-              { id: '7d', label: isFa ? 'هفته' : 'Week' },
-              { id: '30d', label: isFa ? 'ماه' : 'Month' },
-              { id: '180d', label: isFa ? '۶ ماه' : '6 Months' },
+              { id: '7d', label: t("Week") },
+              { id: '30d', label: t("Month") },
+              { id: '180d', label: t("6 Months") },
             ]}
           />
         }
@@ -185,13 +185,13 @@ export default function OxygenDropsCard({
             {hasData ? toPersianDigits(computedStats.totalMinutes) : '۰'}
           </span>
           <span className="text-xs font-bold text-slate-400">
-            {isFa ? 'دقیقه' : 'min'}
+            {t("min")}
           </span>
         </div>
         <div className="text-[11px] font-medium text-slate-400 dark:text-slate-500 mt-1">
           {hasData && computedStats.nightsCount > 0
             ? (isFa ? `مجموع، در ${toPersianDigits(computedStats.nightsCount)} شب (${periodSubtitle})` : `Total across ${computedStats.nightsCount} nights (${periodSubtitle})`)
-            : (isFa ? 'بدون افت تنفسی' : 'No desaturation episodes')}
+            : (t("No desaturation episodes"))}
         </div>
       </div>
 
@@ -199,10 +199,10 @@ export default function OxygenDropsCard({
       {!hasData || chartItems.length === 0 ? (
         <div className="h-[145px] rounded-2xl border border-dashed border-slate-200 dark:border-white/10 flex flex-col items-center justify-center p-4 text-center bg-[#FAFAFA] dark:bg-slate-800/40">
           <span className="text-[11px] font-bold text-[#0A090A] dark:text-white">
-            {isFa ? 'افت اکسیژنی ثبت نشده است' : 'No desaturations recorded'}
+            {t("No desaturations recorded")}
           </span>
           <span className="text-[10px] text-[#777677] dark:text-slate-400 mt-0.5">
-            {isFa ? 'تنفس شبانه در سطح نرمال بوده است' : 'Nocturnal respiration remained optimal'}
+            {t("Nocturnal respiration remained optimal")}
           </span>
         </div>
       ) : (
@@ -219,14 +219,14 @@ export default function OxygenDropsCard({
           onSelect={(it) => setSelectedId(it.id)}
           barColor="#E02523"
           barWidth={8}
-          unit={isFa ? 'دقیقه' : 'min'}
+          unit={t("min")}
           height={145}
           dateClusters={dateClusters}
           tooltipColor="#1F1F1F"
           tooltipRenderer={(activeItem) => (
             <div className="flex flex-col items-center text-center leading-tight px-1 py-0.5 font-sans">
               <span className="text-[10px] text-white font-bold">
-                {toPersianDigits(activeItem.value)} {isFa ? 'دقیقه' : 'min'}
+                {toPersianDigits(activeItem.value)} {t("min")}
               </span>
               <span className="text-[9px] text-white/80 mt-0.5 font-medium">
                 {toPersianDigits(activeItem.dateLabel || activeItem.label)}

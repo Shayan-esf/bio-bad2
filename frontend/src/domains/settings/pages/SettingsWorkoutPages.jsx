@@ -215,7 +215,7 @@ export function SettingsAlertsPage({ S, update, android, toast }) {
     {MOBILE && android && !exactAllowed && (
       <div className="my-3 rounded-2xl border border-amber-500/30 bg-[#fef3c7] p-3.5 text-xs text-[#92400e] dark:bg-amber-950/50 dark:text-amber-200">
         <div className="font-bold">
-          {isFa ? 'دسترسی آلارم دقیق غیرفعال است' : 'Exact alarm permission is off'}
+          {t("Exact alarm permission is off")}
         </div>
         <p className="mt-1 leading-relaxed">
           {isFa
@@ -227,7 +227,7 @@ export function SettingsAlertsPage({ S, update, android, toast }) {
           className="mt-2 rounded-full bg-[#0a090a] px-3.5 py-1.5 text-[11px] font-bold text-white dark:bg-white dark:text-[#0a090a]"
           onClick={() => openExactAlarmSettings().catch(() => {})}
         >
-          {isFa ? 'باز کردن تنظیمات سیستم' : 'Open system settings'}
+          {t("Open system settings")}
         </button>
       </div>
     )}
@@ -236,13 +236,13 @@ export function SettingsAlertsPage({ S, update, android, toast }) {
       <Row icon="speaker" iconTint="var(--pink)" title={t('Play a sound')}>
         <Switch checked={!!S.sound} onChange={v => { if (v) unlock(true); update(s => { s.sound = v }) }} />
       </Row>
-      <Row icon="bell" iconTint="#155dfc" title={isFa ? 'سبک آلارم' : 'Alarm style'}>
+      <Row icon="bell" iconTint="#155dfc" title={t("Alarm style")}>
         <Segmented
           className="seg-inline"
           options={[
-            { value: 'loud', label: isFa ? 'بلند' : 'Loud' },
-            { value: 'quiet', label: isFa ? 'آرام' : 'Quiet' },
-            { value: 'vibrate', label: isFa ? 'لرزش' : 'Vibrate' },
+            { value: 'loud', label: t("Loud") },
+            { value: 'quiet', label: t("Quiet") },
+            { value: 'vibrate', label: t("Vibrate") },
           ]}
           value={S.alarmStyle || 'loud'}
           onChange={v => update(s => { s.alarmStyle = v })}
@@ -254,8 +254,8 @@ export function SettingsAlertsPage({ S, update, android, toast }) {
         <Row
           icon="folder"
           iconTint="#7131f5"
-          title={isFa ? 'صدای سفارشی آلارم' : 'Custom alarm file'}
-          value={S.alarmSoundName || (isFa ? 'پیش‌فرض' : 'Default')}
+          title={t("Custom alarm file")}
+          value={S.alarmSoundName || (t("Default"))}
           accessory="chevron"
           onClick={openCustomAlarm}
         />
@@ -264,8 +264,8 @@ export function SettingsAlertsPage({ S, update, android, toast }) {
         <Row
           icon="bell"
           iconTint="#0ea5e9"
-          title={isFa ? 'زنگ نوتیفیکیشن سیستم' : 'Notification ringtone'}
-          value={S.notifSoundName || (isFa ? 'پیش‌فرض گوشی' : 'Default')}
+          title={t("Notification ringtone")}
+          value={S.notifSoundName || (t("Default"))}
           accessory="chevron"
           onClick={openSystemSound}
         />
@@ -294,8 +294,8 @@ export function SettingsAlertsPage({ S, update, android, toast }) {
       <Row
         icon="sparkles"
         iconTint="#155dfc"
-        title={isFa ? 'هالهٔ نوری پایان استراحت' : 'Rest-end edge glow'}
-        subtitle={isFa ? 'نور ملایم پیرامون صفحه هنگام اتمام استراحت' : 'Subtle BioPad perimeter glow when rest finishes'}
+        title={t("Rest-end edge glow")}
+        subtitle={t("Subtle BioPad perimeter glow when rest finishes")}
       >
         <Switch
           checked={S.restGlow !== false}
@@ -308,8 +308,8 @@ export function SettingsAlertsPage({ S, update, android, toast }) {
       <Row
         icon="speaker"
         iconTint="#22c55e"
-        title={isFa ? 'صدای اعلان کوتاه (Toast)' : 'Toast feedback sound'}
-        subtitle={isFa ? 'افکت صوتی ظریف هنگام ثبت ست یا ذخیره تغییرات' : 'Subtle chime on quick in-app confirmations'}
+        title={t("Toast feedback sound")}
+        subtitle={t("Subtle chime on quick in-app confirmations")}
       >
         <Switch checked={!!S.toastSound} onChange={v => update(s => { s.toastSound = v })} />
       </Row>

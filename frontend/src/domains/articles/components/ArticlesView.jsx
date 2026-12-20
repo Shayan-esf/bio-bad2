@@ -6,7 +6,7 @@ import Icon from '@shared/ui/Icon.jsx'
 import PageHeader from '@shared/ui/PageHeader.jsx'
 import PageInfoDialog from '@shared/ui/PageInfoDialog.jsx'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
-import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
+import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import { api } from '@shared/api/api.js'
 import { useArticlesAccess } from '../hooks/useArticlesAccess.js'
 import ArticlesPaywallCard from './ArticlesPaywallCard.jsx'
@@ -40,7 +40,7 @@ function ArticleCard({ article, featured = false, isFa }) {
       <div className="min-w-0 flex-1">
         {featured && (
           <div className="mb-1 text-[11px] font-semibold text-blue-700 dark:text-blue-300">
-            {isFa ? 'پیشنهاد ویژه' : 'Featured'}
+            {t("Featured")}
           </div>
         )}
         <h2 className={`m-0 line-clamp-2 font-semibold leading-snug text-[var(--label)] ${featured ? 'text-base' : 'text-sm'}`}>
@@ -94,13 +94,13 @@ export default function ArticlesView() {
   return (
     <div className="narrow pb-24" dir={isFa ? 'rtl' : 'ltr'}>
       <PageHeader
-        title={isFa ? 'مرکز دانش' : 'Knowledge Hub'}
+        title={t("Knowledge Hub")}
         icon="note"
         iconSize="sm"
         iconColor="blue"
-        backAriaLabel={isFa ? 'بازگشت' : 'Back'}
+        backAriaLabel={t("Back")}
         onInfo={() => setShowInfoDialog(true)}
-        infoTitle={isFa ? 'راهنمای مرکز دانش' : 'Knowledge Hub guide'}
+        infoTitle={t("Knowledge Hub guide")}
       />
 
       <div className="mb-5">
@@ -113,7 +113,7 @@ export default function ArticlesView() {
           }}
           className="flex min-h-11 items-center gap-1 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-1 focus-within:border-blue-500"
         >
-          <button type="submit" className="grid size-10 shrink-0 place-items-center rounded-lg border-0 bg-transparent text-[var(--label-2)]" aria-label={isFa ? 'جست‌وجو' : 'Search'}>
+          <button type="submit" className="grid size-10 shrink-0 place-items-center rounded-lg border-0 bg-transparent text-[var(--label-2)]" aria-label={t("Search")}>
             <Icon name="magnifier" size={17} />
           </button>
           <input
@@ -121,8 +121,8 @@ export default function ArticlesView() {
             inputMode="search"
             value={search}
             onChange={event => setSearch(event.target.value)}
-            aria-label={isFa ? 'جست‌وجوی مرکز دانش' : 'Search the Knowledge Hub'}
-            placeholder={isFa ? 'جست‌وجو در مرکز دانش' : 'Search the Knowledge Hub'}
+            aria-label={t("Search the Knowledge Hub")}
+            placeholder={t("Search the Knowledge Hub")}
             className="min-w-0 flex-1 border-0 bg-transparent p-0 text-sm text-[var(--label)] outline-none"
           />
           {(search || query) && (
@@ -133,14 +133,14 @@ export default function ArticlesView() {
                 setQuery('')
               }}
               className="grid size-10 shrink-0 place-items-center rounded-lg border-0 bg-transparent text-[var(--label-2)]"
-              aria-label={isFa ? 'پاک کردن جست‌وجو' : 'Clear search'}
+              aria-label={t("Clear search")}
             >
               <Icon name="xmark" size={16} />
             </button>
           )}
         </form>
 
-        <div role="group" aria-label={isFa ? 'نوع محتوا' : 'Content type'} className="mt-2 flex flex-wrap gap-x-1 gap-y-0.5">
+        <div role="group" aria-label={t("Content type")} className="mt-2 flex flex-wrap gap-x-1 gap-y-0.5">
           {Object.entries(CATEGORIES).map(([key, label]) => (
             <button
               key={key}
@@ -161,10 +161,10 @@ export default function ArticlesView() {
       {loading || articles.length === 0 ? (
         <div role="status" className="py-12 text-center text-sm text-[var(--label-2)]">
           {loading
-            ? (isFa ? 'در حال بارگذاری…' : 'Loading…')
+            ? (t("Loading…"))
             : results.error
-              ? (isFa ? 'بارگذاری محتوا انجام نشد.' : 'Could not load content.')
-              : (isFa ? 'محتوایی پیدا نشد.' : 'No content found.')}
+              ? (t("Could not load content."))
+              : (t("No content found."))}
         </div>
       ) : (
         <div className="grid gap-2">
@@ -181,8 +181,8 @@ export default function ArticlesView() {
         isFa={isFa}
         icon="note"
         tone="blue"
-        category={isFa ? 'مقالات، پادکست‌ها و راهنماها' : 'Articles, podcasts, and guides'}
-        title={isFa ? 'راهنمای مرکز دانش' : 'About the Knowledge Hub'}
+        category={t("Articles, podcasts, and guides")}
+        title={t("About the Knowledge Hub")}
         bannerText={isFa
           ? 'اینجا محتوای آموزشی و کاربردی مرتبط با تمرین و سلامت را پیدا می‌کنی. دسته‌بندی یا جست‌وجو را انتخاب کن و برای خواندن یا شنیدن، یک مورد را باز کن.'
           : 'Find practical learning content about training and health. Choose a category or search, then open an item to read or listen.'}
@@ -190,23 +190,23 @@ export default function ArticlesView() {
           {
             tone: 'blue',
             icon: 'magnifier',
-            tag: isFa ? 'پیدا کردن محتوا' : 'Find content',
-            title: isFa ? 'جست‌وجو و دسته‌بندی' : 'Search and browse',
-            desc: isFa ? 'برای محدود کردن فهرست، از جست‌وجو و فیلترهای بالای صفحه استفاده کن.' : 'Use search and the filters at the top to narrow the list.',
+            tag: t("Find content"),
+            title: t("Search and browse"),
+            desc: t("Use search and the filters at the top to narrow the list."),
           },
           {
             tone: 'purple',
             icon: 'note',
-            tag: isFa ? 'یادگیری' : 'Learn',
-            title: isFa ? 'مقاله و راهنمای تمرین' : 'Articles and training guides',
-            desc: isFa ? 'مطالب را باز کن تا جزئیات و نکته‌های کامل هر موضوع را ببینی.' : 'Open an item to read its full details and practical guidance.',
+            tag: t("Learn"),
+            title: t("Articles and training guides"),
+            desc: t("Open an item to read its full details and practical guidance."),
           },
           {
             tone: 'cyan',
             icon: 'play',
-            tag: isFa ? 'شنیدن' : 'Listen',
-            title: isFa ? 'پادکست‌ها' : 'Podcasts',
-            desc: isFa ? 'پادکست‌ها را از همین فهرست انتخاب کن و مدت‌زمان آن‌ها را پیش از باز کردن ببین.' : 'Choose podcasts from this list and check their duration before opening.',
+            tag: t("Listen"),
+            title: t("Podcasts"),
+            desc: t("Choose podcasts from this list and check their duration before opening."),
           },
         ]}
       />

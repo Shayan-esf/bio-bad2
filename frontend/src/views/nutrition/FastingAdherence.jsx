@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import CardIcon from '@shared/ui/CardIcon.jsx'
 
 export default function FastingAdherence({ sessions = [], goalCount = 0, knownGoals = 0, isFa, days }) {
@@ -10,13 +11,13 @@ export default function FastingAdherence({ sessions = [], goalCount = 0, knownGo
   const percent = new Intl.NumberFormat(isFa ? 'fa-IR' : 'en', { style: 'percent' })
   const planRatio = finished.length ? completed / finished.length : null
   const goalRatio = knownGoals ? goalCount / knownGoals : null
-  const title = isFa ? 'پایبندی به برنامه' : 'Plan adherence'
+  const title = t("Plan adherence")
 
   return (
     <section className="card mb-4 p-4" aria-label={title}>
       <div className="flex items-center gap-2">
         <CardIcon name="target" tone="blue" size="sm" />
-        <h2 className="m-0 text-sm font-black">{title} · {number.format(days)} {isFa ? 'روز' : 'days'}</h2>
+        <h2 className="m-0 text-sm font-black">{title} · {number.format(days)} {t("days")}</h2>
       </div>
       {planRatio !== null ? <>
         <div className="mt-3 flex items-center justify-between gap-3 text-xs">
@@ -29,14 +30,14 @@ export default function FastingAdherence({ sessions = [], goalCount = 0, knownGo
         {(short > 0 || unlogged > 0) && <p className="mb-0 mt-2 text-xs text-[var(--label-2)]">{isFa ? `${number.format(short)} نوبت کوتاه‌تر از هدف · ${number.format(unlogged)} نوبت بدون ثبت` : `${short} ended early · ${unlogged} without a log`}</p>}
       </> : <p className="mb-0 mt-3 rounded-xl bg-blue-500/[0.07] p-3 text-xs text-[var(--label-2)]">
         {pending > 0
-          ? (isFa ? 'برنامهٔ بعدی ثبت شده است؛ نتیجهٔ پایبندی بعد از زمان آن نمایش داده می‌شود.' : 'Your next fast is planned. Adherence will appear after it is due.')
+          ? (t("Your next fast is planned. Adherence will appear after it is due."))
           : goalRatio !== null
-            ? (isFa ? 'برنامهٔ زمان‌دار ثبت نشده است؛ نتیجهٔ ناشتایی‌های آزاد در ادامه آمده است.' : 'No scheduled fasts yet. Your logged fasts are shown below.')
-            : (isFa ? 'هنوز ناشتایی یا برنامه‌ای برای سنجش پایبندی ثبت نشده است.' : 'No fast or plan has been logged yet.')}
+            ? (t("No scheduled fasts yet. Your logged fasts are shown below."))
+            : (t("No fast or plan has been logged yet."))}
       </p>}
       {pending > 0 && <p className="mb-0 mt-2 text-xs text-[var(--label-2)]">{isFa ? `${number.format(pending)} نوبت در انتظار نتیجه` : `${pending} plans awaiting a result`}</p>}
       {goalRatio !== null && <div className="mt-3 flex items-center justify-between gap-3 rounded-xl bg-blue-500/10 p-3 text-xs">
-        <span className="text-[var(--label-2)]">{isFa ? 'رسیدن به هدف در ناشتایی‌های ثبت‌شده' : 'Goal reached across logged fasts'}</span>
+        <span className="text-[var(--label-2)]">{t("Goal reached across logged fasts")}</span>
         <strong className="shrink-0 text-blue-700 dark:text-blue-300">{number.format(goalCount)} / {number.format(knownGoals)} · {percent.format(goalRatio)}</strong>
       </div>}
     </section>

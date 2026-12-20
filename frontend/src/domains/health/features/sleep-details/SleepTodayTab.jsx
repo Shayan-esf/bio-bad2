@@ -1,7 +1,7 @@
 import CardIcon from '@shared/ui/CardIcon.jsx'
 import Icon from '@shared/ui/Icon.jsx'
 import DateStrip from '@shared/ui/DateStrip.jsx'
-import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
+import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import {
   NAP_PRESETS,
@@ -81,7 +81,7 @@ export default function SleepTodayTab({
         S={S}
         tone="purple"
         icon="moon"
-        title={isFa ? 'تقویم خواب' : 'Sleep Calendar'}
+        title={t("Sleep Calendar")}
         titleClassName="text-[18px]"
         hideSubtitle
       />
@@ -93,7 +93,7 @@ export default function SleepTodayTab({
             <CardIcon name="pencil" tone="purple" size="sm" />
             <div className="min-w-0">
               <h3 className="m-0 text-[18px] font-black text-[var(--label)]">
-                {isFa ? 'ثبت سریع خواب' : 'Quick Sleep Log'}
+                {t("Quick Sleep Log")}
               </h3>
             </div>
           </div>
@@ -103,14 +103,14 @@ export default function SleepTodayTab({
             onClick={onOpenLog}
             className="min-h-9 shrink-0 cursor-pointer rounded-xl bg-purple-600 px-3 text-[11px] font-black text-white shadow-xs transition-colors hover:bg-purple-700"
           >
-            {manualEntry?.recorded ? (isFa ? 'ویرایش ساعت' : 'Edit Time') : (isFa ? 'ثبت دقیق' : 'Full Log')}
+            {manualEntry?.recorded ? (t("Edit Time")) : (t("Full Log"))}
           </button>
         </div>
 
         {/* One-tap Duration Presets */}
         <div className="mb-3">
           <div className="mb-1.5 text-[11px] font-bold text-[var(--label-2)]">
-            {isFa ? 'ثبت سریع مدت خواب دیشب:' : 'Quick log duration:'}
+            {t("Quick log duration:")}
           </div>
           <div className="grid grid-cols-5 gap-1.5">
             {QUICK_SLEEP_PRESETS.map(p => {
@@ -136,7 +136,7 @@ export default function SleepTodayTab({
         {/* Perceived Sleep Quality */}
         <div className="mb-3">
           <div className="mb-1.5 text-[11px] font-bold text-[var(--label-2)]">
-            {isFa ? 'احساس کیفیت و عمق خواب:' : 'Perceived quality:'}
+            {t("Perceived quality:")}
           </div>
           <div className="grid grid-cols-5 gap-1">
             {SLEEP_QUALITY_OPTIONS.map(opt => {
@@ -165,7 +165,7 @@ export default function SleepTodayTab({
         {/* Sleep Hygiene & Environmental Factors (direct toggle) */}
         <div>
           <div className="mb-1.5 text-[11px] font-bold text-[var(--label-2)]">
-            {isFa ? 'عوامل مؤثر و بهداشت خواب دیشب:' : 'Sleep hygiene & factors:'}
+            {t("Sleep hygiene & factors:")}
           </div>
           <div className="flex flex-wrap gap-1.5">
             {SLEEP_FACTORS.map(fac => {
@@ -206,13 +206,13 @@ export default function SleepTodayTab({
             <CardIcon name="bolt" tone="purple" size="sm" />
             <div className="min-w-0">
               <h3 className="m-0 text-[18px] font-black text-[var(--label)]">
-                {isFa ? 'چرت ریکاوری سریع (Nap)' : 'Quick Recovery Nap'}
+                {t("Quick Recovery Nap")}
               </h3>
             </div>
           </div>
           {manualEntry?.napMinutes > 0 && (
             <span className="shrink-0 rounded-full bg-purple-500/15 px-2.5 py-0.5 text-[11px] font-black text-purple-700 dark:text-purple-300 tabular-nums">
-              +{toPersianDigits(manualEntry.napMinutes)} {isFa ? 'دقیقه' : 'm'}
+              +{toPersianDigits(manualEntry.napMinutes)} {t("m")}
             </span>
           )}
         </div>
@@ -226,7 +226,7 @@ export default function SleepTodayTab({
               className="flex min-h-11 cursor-pointer flex-col items-center justify-center gap-0.5 rounded-xl border border-black/5 bg-purple-500/[0.06] px-2 py-2 text-center transition-colors hover:bg-purple-500/15 active:scale-[0.98] dark:border-white/5"
             >
               <span className="text-xs font-black text-purple-700 dark:text-purple-300 tabular-nums">
-                +{isFa ? toPersianDigits(preset.minutes) : preset.minutes} {isFa ? 'د' : 'm'}
+                +{isFa ? toPersianDigits(preset.minutes) : preset.minutes} {t("m")}
               </span>
               <span className="max-w-full truncate text-[10px] font-bold text-[var(--label-2)]">
                 {isFa ? preset.labelFa.split(' ')[1] || preset.labelFa.split(' ')[0] : preset.labelEn.split(' ')[0]}
@@ -244,7 +244,7 @@ export default function SleepTodayTab({
               <CardIcon name="sparkles" tone="purple" size="sm" />
               <div className="min-w-0">
                 <h3 className="m-0 text-[18px] font-black text-[var(--label)]">
-                  {isFa ? 'نیاز خواب امروز' : 'Daily Sleep Need'}
+                  {t("Daily Sleep Need")}
                 </h3>
               </div>
             </div>
@@ -271,14 +271,14 @@ export default function SleepTodayTab({
 
           <div className="mt-3 flex items-center justify-between border-t border-black/5 pt-2.5 text-[11px] dark:border-white/5">
             <span className="text-[var(--label-2)]">
-              {isFa ? 'می‌خواهید هدف پایه یا ساعت خواب را تغییر دهید؟' : 'Want to adjust your sleep target?'}
+              {t("Want to adjust your sleep target?")}
             </span>
             <button
               type="button"
               onClick={onOpenSettings}
               className="cursor-pointer font-black text-purple-600 hover:underline dark:text-purple-400"
             >
-              {isFa ? 'تنظیمات خواب' : 'Sleep Settings'}
+              {t("Sleep Settings")}
             </button>
           </div>
         </section>
@@ -332,17 +332,17 @@ export default function SleepTodayTab({
             <CardIcon name="heart" tone="purple" size="sm" />
             <div>
               <h3 className="m-0 text-[18px] font-black text-[var(--label)]">
-                {isFa ? 'سیگنال‌های حیاتی خواب' : 'Sleep Vitals'}
+                {t("Sleep Vitals")}
               </h3>
             </div>
           </div>
 
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
             {restingBpm != null && (
-              <VitalTile label={isFa ? 'ضربان استراحت' : 'Resting HR'} value={`${toPersianDigits(restingBpm)} bpm`} />
+              <VitalTile label={t("Resting HR")} value={`${toPersianDigits(restingBpm)} bpm`} />
             )}
             {sleepBpm != null && (
-              <VitalTile label={isFa ? 'نبض حین خواب' : 'Sleep Pulse'} value={`${toPersianDigits(sleepBpm)} bpm`} />
+              <VitalTile label={t("Sleep Pulse")} value={`${toPersianDigits(sleepBpm)} bpm`} />
             )}
             {hrvMs != null && (
               <VitalTile label="HRV" value={`${toPersianDigits(hrvMs)} ms`} />
@@ -352,8 +352,8 @@ export default function SleepTodayTab({
             )}
             {respiratoryRate != null && (
               <VitalTile
-                label={isFa ? 'نرخ تنفس' : 'Resp. Rate'}
-                value={`${toPersianDigits(respiratoryRate)} ${isFa ? '/دقیقه' : '/min'}`}
+                label={t("Resp. Rate")}
+                value={`${toPersianDigits(respiratoryRate)} ${t("/min")}`}
               />
             )}
           </div>
@@ -365,9 +365,9 @@ export default function SleepTodayTab({
         <HealthConnectReadings
           key={currentIso}
           isFa={isFa}
-          title={isFa ? 'بازه‌های ثبت‌شدهٔ خواب' : 'Recorded sleep sessions'}
+          title={t("Recorded sleep sessions")}
           records={recordsData.records[0].sessions}
-          fields={[['durationMinutes', 'مدت خواب', 'Asleep', isFa ? 'دقیقه' : 'min']]}
+          fields={[['durationMinutes', 'مدت خواب', 'Asleep', t("min")]]}
         />
       )}
 
@@ -382,7 +382,7 @@ export default function SleepTodayTab({
           <CardIcon name="chart" tone="purple" size="sm" />
           <div className="min-w-0">
             <div className="text-[18px] font-black text-[var(--label)]">
-              {isFa ? 'آمار و بدهی خواب' : 'Sleep Insights & Debt'}
+              {t("Sleep Insights & Debt")}
             </div>
           </div>
         </div>

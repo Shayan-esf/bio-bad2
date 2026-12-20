@@ -32,10 +32,10 @@ export function LastAndNext({ st, rows, onAnalyze }) {
   return (
     <section className="workout-recap-card finish-progression-card">
       <header className="workout-recap-heading">
-        <h3>{isFa ? 'مقایسه و هدف بعدی' : 'Comparison and next targets'}</h3>
+        <h3>{t("Comparison and next targets")}</h3>
       </header>
       {!rows.length && <p className="small muted">
-        {isFa ? 'برای این جلسه دادهٔ مقایسهٔ ست‌ها در دسترس نیست.' : 'No set comparison is available for this session.'}
+        {t("No set comparison is available for this session.")}
       </p>}
       <div className="finish-compare-list finish-metric-list">
         {shown.map(row => {
@@ -97,14 +97,14 @@ export function LastAndNext({ st, rows, onAnalyze }) {
           <Icon name={open ? 'chevronUp' : 'chevronDown'} style={{ fontSize: 12 }} />
           <span>
             {open
-              ? (isFa ? 'نمایش کمتر' : 'Show less')
+              ? (t("Show less"))
               : (isFa ? `${toPersianDigits(rows.length - COMPARE_ROWS)} حرکت دیگر` : `${rows.length - COMPARE_ROWS} more exercises`)}
           </span>
         </button>
       )}
       <button type="button" className="finish-analyze-btn" onClick={onAnalyze}>
         <Icon name="sparkles" />
-        {isFa ? 'تحلیل تمرین با دستیار' : 'Analyze with assistant'}
+        {t("Analyze with assistant")}
       </button>
     </section>
   )

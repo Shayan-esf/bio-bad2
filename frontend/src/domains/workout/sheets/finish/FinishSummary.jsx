@@ -101,8 +101,8 @@ export function FinishSummary({ w, prs, e1prs = [], close }) {
           >
             <CardIcon name="chartLine" tone="blue" size="sm" />
             <span className="finish-full-report-copy">
-              <strong>{isFa ? 'گزارش کامل تمرین' : 'Full workout report'}</strong>
-              <small>{isFa ? 'نمودار پیشرفت، نقشه عضلات و جزئیات بیشتر' : 'Progression charts, muscle map & more details'}</small>
+              <strong>{t("Full workout report")}</strong>
+              <small>{t("Progression charts, muscle map & more details")}</small>
             </span>
             <Icon name={isFa ? 'chevronLeft' : 'chevronRight'} className="finish-full-report-arrow" aria-hidden="true" />
           </button>

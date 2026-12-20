@@ -1,166 +1,34 @@
-// The tabs of the first-run tour. Three present what the app does, and the fourth is the one
-// that takes the referral code — one list, because the full page after registration
-// (IntroOnboardingView) and the replay sheet (AppIntroOnboardingModal) show the same tour.
-// Icon names must exist in shared/ui/Icon.jsx: an unknown one draws nothing.
-//
-// Copy rules for this file: four tabs, four feature rows each, so the card does not change
-// height while the user swipes; every claim here is something the app already does. `tone`
-// picks the accent (see introTones.js); `chips` are the short capability pills under the card.
-
 export const INTRO_SLIDES = [
   {
-    // Tab 1 — the program bank: ready-made plans, what is inside an exercise, and the assistant
-    // that adjusts the plan. The same three beats the product is built around.
-    id: 'program-bank',
-    tone: 'blue',
-    eyebrow: 'از همین‌جا شروع کن',
-    prompt: 'برای شروع لازم نیست همه‌چیز را بلد باشی؛ یک برنامه انتخاب کن و قدم‌به‌قدم پیش برو.',
-    tag: 'بانک برنامه بیوپاد',
-    title: 'اکوسیستم هوشمند تمرین و برنامه‌ریزی',
-    description:
-      'از برنامه‌های آماده تا جزئیات کامل هر حرکت و دستیاری که برنامه را با ریکاوری و هدف شما هماهنگ می‌کند.',
+    id: 'training', tone: 'blue', accent: '#3978ff',
+    title: 'Train your way',
     features: [
-      {
-        icon: 'layers',
-        title: 'بانک برنامه‌های آماده',
-        text: 'تقسیم‌بندی‌های حرفه‌ای برای هر سطح، هدف و تعداد روز تمرین.',
-        badge: { icon: 'dumbbell', label: '۵۶۵۰ حرکت تخصصی' },
-      },
-      {
-        icon: 'dumbbell',
-        title: 'جزئیات کامل هر حرکت',
-        text: 'ویدیو، عضلات درگیر، ست و تکرار، استراحت و نکته اجرای هر حرکت.',
-      },
-      {
-        icon: 'sparkles',
-        title: 'دستیار هوشمند تمرین',
-        text: 'بر اساس جلسات اخیر و آمادگی بدن، برنامه را پیشنهاد و اصلاح می‌کند.',
-      },
-      {
-        icon: 'chartLine',
-        title: 'رکورد و روند پیشرفت',
-        text: 'تاریخچه، ۱RM و حجم تمرین هر عضله در یک نگاه.',
-      },
+      ['Plan', 'dumbbell-3d', 'Pick a ready-made plan matched to your goal.'],
+      ['Exercises', 'figure-strength', 'Watch exercise demos and see the target muscles.'],
+      ['Assistant', 'assistant', 'Get smart help with training and planning.'],
     ],
-    chips: [
-      { icon: 'video', label: 'ویدیو هر حرکت' },
-      { icon: 'layers', label: 'برنامه آماده' },
-      { icon: 'sparkles', label: 'تنظیم هوشمند' },
-    ],
-    heroIcon: 'dumbbell',
   },
   {
-    // Tab 2 — nutrition and the health feed: calories, wearables, fasting, diet, and the trends
-    // that come out of them. Five subjects, grouped into four rows so nothing is dropped.
-    id: 'nutrition-health',
-    tone: 'emerald',
-    eyebrow: 'پیشرفت با نگاه کامل‌تر',
-    prompt: 'تمرین، تغذیه و داده‌های سلامتی را کنار هم ببین تا روندت را بهتر دنبال کنی.',
-    tag: 'تغذیه، سلامت و پایش',
-    title: 'کالری‌شمار، دستبند هوشمند و روند سلامت',
-    description:
-      'غذا و کالری را ثبت کنید، داده‌های دستبند و ساعت را ببینید و روند وزن، خواب و آمادگی را کنار هم بخوانید.',
+    id: 'health', tone: 'emerald', accent: '#00ae88',
+    title: 'How is your body today?',
     features: [
-      {
-        icon: 'flame',
-        title: 'کالری‌شمار و ماکرو',
-        text: 'ثبت غذا با جستجو یا اسکن، با تفکیک پروتئین، کربوهیدرات و چربی.',
-      },
-      {
-        icon: 'device',
-        title: 'دستبند و ساعت هوشمند',
-        text: 'ضربان، قدم، خواب و کالری سوخته از دستبند، ساعت و Health Connect.',
-      },
-      {
-        icon: 'timer',
-        title: 'فستینگ و رژیم',
-        text: 'پنجره‌های روزه‌داری، پلن غذایی و جایگزینی هوشمند وعده‌ها.',
-      },
-      {
-        icon: 'trendingUp',
-        title: 'روند تغییرات',
-        text: 'نمودار وزن، دور کمر، خواب و آمادگی همراه با عکس‌های پیشرفت.',
-      },
+      ['Nutrition', 'nutrition-meal', 'Log meals and track daily calories and protein.'],
+      ['Recovery', 'muscle-map', 'View your body map and track muscle recovery.'],
+      ['Health', 'activity-pulse', 'Connect your smartwatch to track sleep and heart rate.'],
     ],
-    chips: [
-      { icon: 'device', label: 'دستبند و ساعت' },
-      { icon: 'heart', label: 'Health Connect' },
-      { icon: 'apple', label: 'Apple Health' },
-    ],
-    heroIcon: 'heart',
   },
   {
-    // Tab 3 — the social and commerce side, unchanged in spirit from the previous copy.
-    id: 'community-shop',
-    tone: 'violet',
-    eyebrow: 'انگیزه را زنده نگه دار',
-    prompt: 'پیشرفتت را ثبت کن، از تجربه‌های دیگران ایده بگیر و مسیر مناسب خودت را پیدا کن.',
-    tag: 'جامعه و پیشرفت مستمر',
-    title: 'چالش‌های ۳۰ روزه، دوره‌ها و فروشگاه',
-    description:
-      'در چالش‌های دسته‌بندی‌شده شرکت کنید، تکنیک‌ها را از مربیان رسمی یاد بگیرید و تجهیزات را تهیه کنید.',
+    id: 'progress', tone: 'violet', accent: '#9055f6',
+    title: 'One step forward every day',
     features: [
-      {
-        icon: 'trophy',
-        title: 'چالش‌های ۳۰ روزه',
-        text: 'روزبه‌روز، با نشان افتخار و مقایسه روند خودتان.',
-      },
-      {
-        icon: 'play',
-        title: 'دوره‌های ویدیویی',
-        text: 'برنامه‌های تخصصی مربیان رسمی، رایگان یا تک‌دوره.',
-      },
-      {
-        icon: 'shoppingBag',
-        title: 'فروشگاه ورزشی',
-        text: 'مکمل، پوشاک و تجهیزات تاییدشده، مستقیم از مربی یا بیوپاد.',
-      },
-      {
-        icon: 'person',
-        title: 'مربی و باشگاه',
-        text: 'پروفایل مربی، برنامه اختصاصی و ارتباط مستقیم با او.',
-      },
+      ['Challenges', 'trophy-award', 'Join 30-day challenges and keep moving forward.'],
+      ['Badges', 'workout-flame', 'Stay consistent and earn achievement badges.'],
+      ['Records', 'chart-line', 'Log your personal bests and track progress trends.'],
     ],
-    chips: [
-      { icon: 'trophy', label: 'چالش ۳۰ روزه' },
-      { icon: 'play', label: 'دوره ویدیویی' },
-      { icon: 'shoppingBag', label: 'فروشگاه' },
-    ],
-    heroIcon: 'trophy',
   },
   {
-    // Tab 4 — the referral code. The title and the field labels are asserted in
-    // tests/auth/IntroOnboarding.test.jsx.
-    id: 'referral',
-    tone: 'amber',
-    eyebrow: 'یک هدیه اختیاری',
-    prompt: 'اگر کد دعوت داری، اینجا واردش کن؛ اگر نه، می‌توانی مستقیم ادامه بدهی.',
-    tag: 'هدیه و تخفیف شروع',
-    title: 'کد معرف و پاداش ویژه عضویت',
-    description:
-      'اگر با لینک یا کد دوستی آمده‌اید، همان‌جا ثبت می‌شود: ۲۰٪ تخفیف اولین اشتراک برای شما و ۱ توکن هدیه برای معرف.',
-    features: [
-      {
-        icon: 'gift',
-        title: '۲۰٪ تخفیف قطعی',
-        text: 'روی اولین پکیج اشتراک، بدون کد تخفیف جداگانه.',
-      },
-      {
-        icon: 'medal',
-        title: '۱ توکن پاداش معرف',
-        text: 'دوستی که شما را دعوت کرده، بلافاصله پاداش می‌گیرد.',
-      },
-      {
-        icon: 'share',
-        title: 'کد دعوت اختصاصی',
-        text: 'بعد از شروع، کد خودتان را بسازید و دوستانتان را دعوت کنید.',
-      },
-      {
-        icon: 'link',
-        title: 'اعمال خودکار با لینک',
-        text: 'اگر از لینک دعوت آمده‌اید، کد بدون تایپ کردن ثبت می‌شود.',
-      },
-    ],
-    heroIcon: 'gift',
+    id: 'referral', tone: 'amber', accent: '#ef9516',
+    title: 'Your friend’s gift',
+    image: 'bookmark-ribbon',
   },
 ]

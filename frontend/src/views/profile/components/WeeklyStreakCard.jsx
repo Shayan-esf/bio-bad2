@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import React from 'react'
 import Icon from '@shared/ui/Icon.jsx'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
@@ -23,9 +24,9 @@ export default function WeeklyStreakCard({
 
   return (
     <ProfileBox
-      title={isFa ? 'استمرار و هدف هفتگی' : 'Streak & Weekly Goal'}
+      title={t("Streak & Weekly Goal")}
       onMore={onOpenWorkout}
-      moreLabel={isFa ? 'شروع تمرین' : 'Train'}
+      moreLabel={t("Train")}
       glowColor="rgba(34, 197, 94, 0.14)"
     >
       {/* Top Hero Row */}
@@ -36,12 +37,12 @@ export default function WeeklyStreakCard({
               {fmt(doneCount)}
             </span>
             <span className="text-[14px] font-semibold text-[var(--label-3)] tabular-nums">
-              / {fmt(goalCount)} {isFa ? 'جلسه این هفته' : 'this week'}
+              / {fmt(goalCount)} {t("this week")}
             </span>
           </div>
           <div className="mt-1.5 text-[11px] font-semibold text-[var(--label-2)]">
             {goalMet
-              ? (isFa ? 'هدف هفتگی با موفقیت تکمیل شد!' : 'Weekly target reached!')
+              ? (t("Weekly target reached!"))
               : (isFa
                   ? `${fmt(goalCount - doneCount)} جلسه تا تکمیل هدف هفته`
                   : `${goalCount - doneCount} more to hit weekly goal`)}

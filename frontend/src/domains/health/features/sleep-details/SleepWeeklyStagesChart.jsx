@@ -1,6 +1,6 @@
 import React, { useState, useMemo } from 'react'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
-import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
+import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import { todayISO, isoOf } from '@shared/lib/i18n/format.js'
 import Icon from '@shared/ui/Icon.jsx'
 import { healthWeekDates } from '../../lib/health-week.js'
@@ -166,7 +166,7 @@ export default function SleepWeeklyStagesChart({
           </div>
           <div>
             <h3 className="m-0 text-[18px] font-black text-[var(--label)] leading-tight">
-              {isFa ? 'روند فازهای خواب' : 'Sleep Stage Trends'}
+              {t("Sleep Stage Trends")}
             </h3>
           </div>
         </div>
@@ -182,7 +182,7 @@ export default function SleepWeeklyStagesChart({
                 : 'text-[var(--label-2)] hover:text-[var(--label)]'
             }`}
           >
-            {isFa ? 'هفته' : 'Week'}
+            {t("Week")}
           </button>
           <button
             type="button"
@@ -194,7 +194,7 @@ export default function SleepWeeklyStagesChart({
                 : 'text-[var(--label-2)] hover:text-[var(--label)]'
             }`}
           >
-            {isFa ? 'ماه' : 'Month'}
+            {t("Month")}
           </button>
           <button
             type="button"
@@ -206,7 +206,7 @@ export default function SleepWeeklyStagesChart({
                 : 'text-[var(--label-2)] hover:text-[var(--label)]'
             }`}
           >
-            {isFa ? '۶ ماه' : '6 Months'}
+            {t("6 Months")}
           </button>
         </div>
       </div>
@@ -215,10 +215,10 @@ export default function SleepWeeklyStagesChart({
         <div className="h-44 w-full rounded-2xl border border-dashed border-slate-200 dark:border-white/10 flex flex-col items-center justify-center p-4 text-center bg-slate-50/50 dark:bg-slate-800/40">
           <Icon name="moon" style={{ fontSize: 24 }} className="text-purple-500 opacity-40 mb-1.5" />
           <span className="text-[12px] font-bold text-slate-800 dark:text-slate-200">
-            {isFa ? 'داده‌ای برای روند فازهای خواب ثبت نشده است' : 'No sleep stage trends recorded'}
+            {t("No sleep stage trends recorded")}
           </span>
           <span className="text-[10.5px] text-[var(--label-2)] mt-0.5">
-            {isFa ? 'با اتصال ساعت هوشمند، روند فازهای خواب در طول هفته اینجا نمایش داده می‌شود' : 'Connect smartwatch to track sleep stage trends over time'}
+            {t("Connect smartwatch to track sleep stage trends over time")}
           </span>
         </div>
       ) : (
@@ -254,12 +254,12 @@ export default function SleepWeeklyStagesChart({
                 {/* 1. Awake (top): #DEA0FF */}
                 <div
                   style={{ height: `${col.awakePct}%`, backgroundColor: STAGE_COLORS.awake }}
-                  title={`${isFa ? 'بیداری' : 'Awake'}: ${col.awakePct}%`}
+                  title={`${t("Awake")}: ${col.awakePct}%`}
                 />
                 {/* 2. Light: #9060F5 */}
                 <div
                   style={{ height: `${col.lightPct}%`, backgroundColor: STAGE_COLORS.light }}
-                  title={`${isFa ? 'سبک' : 'Light'}: ${col.lightPct}%`}
+                  title={`${t("Light")}: ${col.lightPct}%`}
                 />
                 {/* 3. REM: #C634C5 */}
                 <div
@@ -269,7 +269,7 @@ export default function SleepWeeklyStagesChart({
                 {/* 4. Deep (bottom): #43267F */}
                 <div
                   style={{ height: `${col.deepPct}%`, backgroundColor: STAGE_COLORS.deep }}
-                  title={`${isFa ? 'عمیق' : 'Deep'}: ${col.deepPct}%`}
+                  title={`${t("Deep")}: ${col.deepPct}%`}
                 />
               </div>
 
@@ -296,14 +296,14 @@ export default function SleepWeeklyStagesChart({
               {isFa ? `جزئیات ${activeColumn.label}` : `Breakdown: ${activeColumn.label}`}
             </span>
             <span className="text-[12px] font-black text-purple-600 dark:text-purple-400">
-              {toPersianDigits(Math.floor(activeColumn.durMins / 60))}:{toPersianDigits(String(activeColumn.durMins % 60).padStart(2, '0'))} {isFa ? 'ساعت' : 'hrs'}
+              {toPersianDigits(Math.floor(activeColumn.durMins / 60))}:{toPersianDigits(String(activeColumn.durMins % 60).padStart(2, '0'))} {t("hrs")}
             </span>
           </div>
 
           <div className="grid grid-cols-4 gap-1.5 text-center">
             {/* Deep */}
             <div className="p-1.5 rounded-xl bg-white dark:bg-slate-800/60 border border-black/[0.04] dark:border-white/[0.05]">
-              <span className="text-[9.5px] font-bold text-[var(--label-2)] block">{isFa ? 'عمیق' : 'Deep'}</span>
+              <span className="text-[9.5px] font-bold text-[var(--label-2)] block">{t("Deep")}</span>
               <span className="text-[11.5px] font-black" style={{ color: STAGE_COLORS.deep }}>
                 {toPersianDigits(Math.floor(activeColumn.deepM / 60))}:{toPersianDigits(String(activeColumn.deepM % 60).padStart(2, '0'))}
               </span>
@@ -319,7 +319,7 @@ export default function SleepWeeklyStagesChart({
 
             {/* Light */}
             <div className="p-1.5 rounded-xl bg-white dark:bg-slate-800/60 border border-black/[0.04] dark:border-white/[0.05]">
-              <span className="text-[9.5px] font-bold text-[var(--label-2)] block">{isFa ? 'سبک' : 'Light'}</span>
+              <span className="text-[9.5px] font-bold text-[var(--label-2)] block">{t("Light")}</span>
               <span className="text-[11.5px] font-black" style={{ color: STAGE_COLORS.light }}>
                 {toPersianDigits(Math.floor(activeColumn.lightM / 60))}:{toPersianDigits(String(activeColumn.lightM % 60).padStart(2, '0'))}
               </span>
@@ -327,7 +327,7 @@ export default function SleepWeeklyStagesChart({
 
             {/* Awake */}
             <div className="p-1.5 rounded-xl bg-white dark:bg-slate-800/60 border border-black/[0.04] dark:border-white/[0.05]">
-              <span className="text-[9.5px] font-bold text-[var(--label-2)] block">{isFa ? 'بیداری' : 'Awake'}</span>
+              <span className="text-[9.5px] font-bold text-[var(--label-2)] block">{t("Awake")}</span>
               <span className="text-[11.5px] font-black" style={{ color: STAGE_COLORS.awake }}>
                 {toPersianDigits(activeColumn.awakeM)}د
               </span>
@@ -340,7 +340,7 @@ export default function SleepWeeklyStagesChart({
       <div className="mt-3 pt-2.5 border-t border-black/[0.04] dark:border-white/[0.05] flex items-center justify-between text-[10.5px] font-bold text-[var(--label-2)]">
         <div className="flex items-center gap-1.5">
           <span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: STAGE_COLORS.deep }} />
-          <span>{isFa ? 'عمیق' : 'Deep'}</span>
+          <span>{t("Deep")}</span>
         </div>
         <div className="flex items-center gap-1.5">
           <span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: STAGE_COLORS.rem }} />
@@ -348,11 +348,11 @@ export default function SleepWeeklyStagesChart({
         </div>
         <div className="flex items-center gap-1.5">
           <span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: STAGE_COLORS.light }} />
-          <span>{isFa ? 'سبک' : 'Light'}</span>
+          <span>{t("Light")}</span>
         </div>
         <div className="flex items-center gap-1.5">
           <span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: STAGE_COLORS.awake }} />
-          <span>{isFa ? 'بیداری' : 'Awake'}</span>
+          <span>{t("Awake")}</span>
         </div>
       </div>
         </>

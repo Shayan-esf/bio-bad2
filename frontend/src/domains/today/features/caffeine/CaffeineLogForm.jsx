@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import Icon from '@shared/ui/Icon.jsx'
 import CaffeineTimePicker24 from './CaffeineTimePicker24.jsx'
@@ -44,19 +45,19 @@ export default function CaffeineLogForm({
       <CaffeineTimePicker24
         value={timeStr}
         onChange={setTimeStr}
-        label={isFa ? 'زمان مصرف' : 'Consumption Time'}
+        label={t("Consumption Time")}
       />
 
       {/* Notes */}
       <div style={{ marginBottom: 16 }}>
         <label style={{ fontSize: 11.5, fontWeight: 700, color: 'var(--label-2)', marginBottom: 6, display: 'block' }}>
-          {isFa ? 'یادداشت (اختیاری)' : 'Notes (Optional)'}
+          {t("Notes (Optional)")}
         </label>
         <input
           type="text"
           value={note}
           onChange={e => setNote(e.target.value)}
-          placeholder={isFa ? 'مثال: قبل از جلسه تمرین پا' : 'e.g. 45 min before squat workout'}
+          placeholder={t("e.g. 45 min before squat workout")}
           style={{
             width: '100%',
             padding: '10px 12px',
@@ -96,7 +97,7 @@ export default function CaffeineLogForm({
         <Icon name="check" style={{ fontSize: 18 }} />
         <span>
           {initialEntry
-            ? (isFa ? 'به‌روزرسانی ثبت' : 'Update Log')
+            ? (t("Update Log"))
             : (isFa ? `ثبت ${toPersianDigits(totalDose)} میلی‌گرم کافئین` : `Log ${totalDose}mg Caffeine`)}
         </span>
       </button>

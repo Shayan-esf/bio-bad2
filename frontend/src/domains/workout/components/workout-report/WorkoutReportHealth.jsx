@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import { useEffect, useState } from 'react'
 import { fmtDur, fmtNum } from '@shared/lib/i18n/format.js'
 import Icon from '@shared/ui/Icon.jsx'
@@ -52,15 +53,15 @@ export default function WorkoutReportHealth({ workout, isFa, energy }) {
 
   const data = snapshot?.key === key ? snapshot : null
   const metrics = [
-    data?.sleepMinutes > 0 && ['moon', isFa ? 'خواب پیش از تمرین' : 'Sleep before training', fmtDur(data.sleepMinutes * 60000)],
-    Number.isFinite(data?.steps) && data.steps >= 0 && ['figureRun', isFa ? 'قدم‌های همان روز' : 'Steps that day', fmtNum(data.steps)],
-    data?.bpm > 0 && ['heart', isFa ? 'میانگین ضربان حین تمرین' : 'Average workout heart rate', `${fmtNum(data.bpm)} bpm`],
+    data?.sleepMinutes > 0 && ['moon', t("Sleep before training"), fmtDur(data.sleepMinutes * 60000)],
+    Number.isFinite(data?.steps) && data.steps >= 0 && ['figureRun', t("Steps that day"), fmtNum(data.steps)],
+    data?.bpm > 0 && ['heart', t("Average workout heart rate"), `${fmtNum(data.bpm)} bpm`],
   ].filter(Boolean)
   if (!metrics.length) return null
 
   return <section className="workout-recap-card">
     <header className="workout-recap-heading">
-      <h3>{isFa ? 'وضعیت سلامتی' : 'Health snapshot'}</h3>
+      <h3>{t("Health snapshot")}</h3>
       <span className="small muted" dir="ltr">Health Connect</span>
     </header>
     <dl className="workout-recap-health">
@@ -69,7 +70,7 @@ export default function WorkoutReportHealth({ workout, isFa, energy }) {
         <dd>{value}</dd>
       </div>)}
       {energy >= 1 && energy <= 5 && <div>
-        <dt><Icon name="bolt" />{isFa ? 'انرژی ثبت‌شده در یادداشت روز' : 'Energy from your daily note'}</dt>
+        <dt><Icon name="bolt" />{t("Energy from your daily note")}</dt>
         <dd>{fmtNum(energy)} / {fmtNum(5)}</dd>
       </div>}
     </dl>

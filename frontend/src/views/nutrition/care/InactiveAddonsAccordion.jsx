@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { CardIcon } from '@shared/ui'
@@ -38,7 +39,7 @@ export default function InactiveAddonsAccordion({ addonIds, isFa }) {
     <section
       className="mt-4 overflow-hidden rounded-[var(--r-card)] border border-[var(--border)] bg-[var(--surface)] shadow-[var(--card-shadow)]"
       dir={isFa ? 'rtl' : 'ltr'}
-      aria-label={isFa ? 'دیگر افزودنی‌ها' : 'Other add-ons'}
+      aria-label={t("Other add-ons")}
     >
       <button
         type="button"
@@ -52,7 +53,7 @@ export default function InactiveAddonsAccordion({ addonIds, isFa }) {
           </span>
           <div className="flex min-w-0 items-center gap-2">
             <span className="truncate text-[14px] font-extrabold text-[var(--label)]">
-              {isFa ? 'دیگر افزودنی‌ها' : 'Other add-ons'}
+              {t("Other add-ons")}
             </span>
             <span className="inline-flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-[var(--surface-2)] px-1.5 text-[11px] font-bold tabular-nums text-[var(--label-2)]">
               {countLabel}
@@ -88,7 +89,7 @@ export default function InactiveAddonsAccordion({ addonIds, isFa }) {
                   </div>
                   <div className="mt-0.5 inline-flex items-center gap-1 text-[11px] font-semibold text-[var(--label-3)]">
                     <span className="h-1.5 w-1.5 rounded-full bg-current opacity-70" aria-hidden="true" />
-                    <span>{isFa ? 'غیرفعال' : 'Inactive'}</span>
+                    <span>{t("Inactive")}</span>
                   </div>
                 </div>
               </div>
@@ -98,7 +99,7 @@ export default function InactiveAddonsAccordion({ addonIds, isFa }) {
                 state={{ returnTo: '/nutrition-care', directFromReturnTo: true }}
                 className="inline-flex min-h-8 shrink-0 items-center gap-1 rounded-xl bg-[var(--surface-2)] px-3 py-1.5 text-xs font-bold text-[var(--label)] no-underline transition-colors hover:bg-emerald-500/12"
               >
-                <span>{isFa ? 'مشاهده' : 'View'}</span>
+                <span>{t("View")}</span>
                 <Icon name={isFa ? 'chevronLeft' : 'chevronRight'} size={13} />
               </Link>
             </li>

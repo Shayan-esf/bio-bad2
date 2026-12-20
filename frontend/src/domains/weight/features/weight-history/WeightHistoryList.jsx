@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import { useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
@@ -24,8 +25,8 @@ export default function WeightHistoryList({
       className="card card-energy"
     >
       <CardHeader
-        title={isFa ? 'تاریخچه وزن' : 'Weigh-ins History'}
-        subtitle={isFa ? 'تفکیک هفتگی ثبت‌ها' : 'Grouped by week'}
+        title={t("Weigh-ins History")}
+        subtitle={t("Grouped by week")}
         icon="history"
         tone="peach"
         showOpen={false}
@@ -38,7 +39,7 @@ export default function WeightHistoryList({
 
       {weeks.length > 0 && (
         <button type="button" className="weight-detail-secondary mb-3 text-xs" onClick={() => bwSheet({ allowPastDate: true })}>
-          {isFa ? 'ثبت وزن در تاریخ دلخواه' : 'Log weight for a date'}
+          {t("Log weight for a date")}
         </button>
       )}
 
@@ -69,7 +70,7 @@ export default function WeightHistoryList({
                   <div className="flex items-center gap-2 shrink-0">
                     <div className="flex items-baseline gap-1 whitespace-nowrap">
                       <span className="text-[10px] text-[var(--label-3)]">
-                        {isFa ? 'میانگین:' : 'Avg:'}
+                        {t("Avg:")}
                       </span>
                       <span className="font-black tabular-nums text-[var(--label)] text-[11.5px]">
                         {faNum(week.avg)} <span className="text-[9.5px] text-[var(--label-3)] font-normal">{displayUnit}</span>
@@ -106,13 +107,13 @@ export default function WeightHistoryList({
                             <span className="block font-semibold">{fmtDate(entry.d)}</span>
                             <span className="block text-[var(--label-2)]">
                               {({
-                                manual: isFa ? 'دستی' : 'Manual',
-                                scale: isFa ? 'ترازو' : 'Scale',
+                                manual: t("Manual"),
+                                scale: t("Scale"),
                                 health_connect: 'Health Connect',
                                 apple_health: 'Apple Health',
                                 hevy: 'Hevy',
-                                import: isFa ? 'واردشده' : 'Imported',
-                              })[entry.source] || (isFa ? 'منبع ثبت نشده' : 'Source not recorded')}
+                                import: t("Imported"),
+                              })[entry.source] || (t("Source not recorded"))}
                             </span>
                             {entry.note && <p className="m-0 break-words text-[var(--label-2)]">{entry.note}</p>}
                           </div>
@@ -126,7 +127,7 @@ export default function WeightHistoryList({
 
                           <button type="button" onClick={() => bwSheet({ entryDate: entry.d })}
                             className="w-10 h-10 rounded-xl inline-flex items-center justify-center"
-                            aria-label={isFa ? 'ویرایش ثبت' : 'Edit weigh-in'}>
+                            aria-label={t("Edit weigh-in")}>
                             <Icon name="pencil" size={15} />
                           </button>
 
@@ -134,8 +135,8 @@ export default function WeightHistoryList({
                             type="button"
                             onClick={() => onConfirmDelete(entry.d)}
                             className="w-10 h-10 rounded-xl text-[var(--label-3)] hover:text-rose-500 hover:bg-rose-500/10 inline-flex items-center justify-center cursor-pointer transition-colors active:scale-95"
-                            title={isFa ? 'حذف این ثبت' : 'Delete log'}
-                            aria-label={isFa ? 'حذف این ثبت' : 'Delete log'}
+                            title={t("Delete log")}
+                            aria-label={t("Delete log")}
                           >
                             <Icon name="trash" size={15} />
                           </button>
@@ -152,7 +153,7 @@ export default function WeightHistoryList({
         <div className="py-8 flex flex-col items-center text-center gap-3">
           <CardIcon name="scale" tone="peach" size="lg" />
           <p className="text-[var(--label-3)] text-xs m-0">
-            {isFa ? 'هنوز وزنی ثبت نشده است.' : 'No weigh-ins recorded yet.'}
+            {t("No weigh-ins recorded yet.")}
           </p>
           <button
             type="button"
@@ -160,7 +161,7 @@ export default function WeightHistoryList({
             className="h-11 px-5 rounded-xl bg-[var(--primary-action)] text-[var(--on-primary)] font-black text-[12px] inline-flex items-center gap-1.5 cursor-pointer transition-transform active:scale-[0.98]"
           >
             <Icon name="plus" size={14} />
-            {isFa ? 'ثبت اولین وزن' : 'Log First Weight'}
+            {t("Log First Weight")}
           </button>
         </div>
       )}
@@ -171,7 +172,7 @@ export default function WeightHistoryList({
           aria-expanded={showAll}
           onClick={() => setShowAll(value => !value)}
         >
-          {showAll ? (isFa ? 'نمایش آخرین هفته' : 'Show latest week') : (isFa ? 'نمایش همهٔ هفته‌ها' : 'Show all weeks')}
+          {showAll ? (t("Show latest week")) : (t("Show all weeks"))}
         </button>
       )}
     </motion.section>

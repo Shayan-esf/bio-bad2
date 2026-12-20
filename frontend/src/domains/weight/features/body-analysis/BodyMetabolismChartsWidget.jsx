@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import React, { useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import Icon from '@shared/ui/Icon.jsx'
@@ -161,9 +162,9 @@ function MetabolismBarChart({ bmr = 1520, tdee = 2150, tci = 1850, isFa = true }
   const ticks = [step * 4, step * 3, step * 2, step, 0]
 
   const bars = [
-    { id: 'bmr', label: 'BMR', val: bmr, color: '#10B981', desc: isFa ? 'کالری پایه سوخت‌وساز' : 'Basal Metabolic Rate' },
-    { id: 'tdee', label: 'TDEE', val: tdee, color: '#0284C7', desc: isFa ? 'کالری کل با احتساب تحرک' : 'Total Daily Energy Expenditure' },
-    { id: 'tci', label: 'TCI', val: tci, color: '#F59E0B', desc: isFa ? 'هدف کالری دریافتی' : 'Target Calorie Intake' },
+    { id: 'bmr', label: 'BMR', val: bmr, color: '#10B981', desc: t("Basal Metabolic Rate") },
+    { id: 'tdee', label: 'TDEE', val: tdee, color: '#0284C7', desc: t("Total Daily Energy Expenditure") },
+    { id: 'tci', label: 'TCI', val: tci, color: '#F59E0B', desc: t("Target Calorie Intake") },
   ]
 
   const deficit = tci && tdee ? Math.round(tci - tdee) : 0
@@ -173,7 +174,7 @@ function MetabolismBarChart({ bmr = 1520, tdee = 2150, tci = 1850, isFa = true }
       {/* Top Deficit / Surplus Tag */}
       {deficit !== 0 && (
         <div className="flex items-center justify-between mb-2 text-[10.5px] font-mono px-1">
-          <span className="text-[var(--label-3)] font-medium">{isFa ? 'تراز انرژی هدف:' : 'Energy Balance:'}</span>
+          <span className="text-[var(--label-3)] font-medium">{t("Energy Balance:")}</span>
           <span
             className={`font-black px-2 py-0.5 rounded-lg border ${
               deficit < 0
@@ -182,7 +183,7 @@ function MetabolismBarChart({ bmr = 1520, tdee = 2150, tci = 1850, isFa = true }
             }`}
           >
             {deficit > 0 ? '+' : ''}
-            {isFa ? toPersianDigits(deficit) : deficit} {isFa ? 'کالری' : 'kcal'} {deficit < 0 ? (isFa ? '(کسری)' : '(Deficit)') : (isFa ? '(مازاد)' : '(Surplus)')}
+            {isFa ? toPersianDigits(deficit) : deficit} {t("kcal")} {deficit < 0 ? (t("(Deficit)")) : (t("(Surplus)"))}
           </span>
         </div>
       )}
@@ -190,9 +191,9 @@ function MetabolismBarChart({ bmr = 1520, tdee = 2150, tci = 1850, isFa = true }
       <div className="w-full flex items-end gap-2.5 h-[135px] relative">
         {/* Y-Axis Labels & Dashed Grid Lines */}
         <div className="absolute inset-x-0 inset-y-0 flex flex-col justify-between pointer-events-none text-[8.5px] font-mono text-[var(--label-3)]">
-          {ticks.map(t => (
-            <div key={t} className="w-full flex items-center gap-1.5">
-              <span className="w-7 text-end shrink-0">{isFa ? toPersianDigits(t) : t}</span>
+          {ticks.map(tick => (
+            <div key={tick} className="w-full flex items-center gap-1.5">
+              <span className="w-7 text-end shrink-0">{isFa ? toPersianDigits(tick) : tick}</span>
               <div className="flex-1 border-b border-dashed border-[var(--sep)]/50" />
             </div>
           ))}
@@ -279,16 +280,16 @@ export default function BodyMetabolismChartsWidget({
   const fatPctVal = comp?.fatPct != null ? Math.round(comp.fatPct * 10) / 10 : 18.2
 
   const lbmSlices = [
-    { pct: lbmPctVal, color: '#FB7185', label: isFa ? 'جرم بدون چربی (LBM)' : 'Lean Mass' }, // Coral / Pink
-    { pct: fatPctVal, color: '#FBBF24', label: isFa ? 'چربی بدن' : 'Body Fat' }, // Yellow / Gold
+    { pct: lbmPctVal, color: '#FB7185', label: t("Lean Mass") }, // Coral / Pink
+    { pct: fatPctVal, color: '#FBBF24', label: t("Body Fat") }, // Yellow / Gold
   ]
 
   // Card 2 Donut: Macros
   const macroSlices = [
-    { pct: macros?.protein?.pct || 30, color: '#0284C7', label: isFa ? 'پروتئین' : 'Protein' }, // Blue
-    { pct: macros?.fat?.pct || 25, color: '#F59E0B', label: isFa ? 'چربی' : 'Fat' }, // Yellow
-    { pct: macros?.carbs?.pct || 40, color: '#F43F5E', label: isFa ? 'کربوهیدرات' : 'Carbs' }, // Coral
-    { pct: macros?.fiber?.pct || 5, color: '#10B981', label: isFa ? 'فیبر' : 'Fiber' }, // Green
+    { pct: macros?.protein?.pct || 30, color: '#0284C7', label: t("Protein") }, // Blue
+    { pct: macros?.fat?.pct || 25, color: '#F59E0B', label: t("Fat") }, // Yellow
+    { pct: macros?.carbs?.pct || 40, color: '#F43F5E', label: t("Carbs") }, // Coral
+    { pct: macros?.fiber?.pct || 5, color: '#10B981', label: t("Fiber") }, // Green
   ]
 
   return (
@@ -301,7 +302,7 @@ export default function BodyMetabolismChartsWidget({
           <div className="flex items-center justify-between mb-2">
             <h4 className="text-[13.5px] font-black text-[var(--label)] m-0 flex items-center gap-2">
               <span className="w-2 h-2 rounded-full bg-[#FB7185]" />
-              <span>{isFa ? 'ترکیب بدن (LBM)' : 'Body Composition'}</span>
+              <span>{t("Body Composition")}</span>
             </h4>
             <button
               type="button"
@@ -327,7 +328,7 @@ export default function BodyMetabolismChartsWidget({
               size={135}
               strokeWidth={16}
               centerValue={`${toPersianDigits(lbmPctVal)}٪`}
-              centerLabel={isFa ? 'جرم خالص' : 'LBM'}
+              centerLabel={t("LBM")}
               isFa={isFa}
             />
           </div>
@@ -338,14 +339,14 @@ export default function BodyMetabolismChartsWidget({
               <div className="flex items-center gap-2">
                 <span className="w-2.5 h-2.5 rounded-full bg-[#FB7185]" />
                 <span className="text-[var(--label-2)] font-medium">
-                  {isFa ? 'جرم بدون چربی (LBM)' : 'Lean Mass'}
+                  {t("Lean Mass")}
                 </span>
                 <span className="text-[10px] font-bold text-[var(--label-3)] font-mono">
                   ({toPersianDigits(lbmPctVal)}٪)
                 </span>
               </div>
               <span className="font-mono font-black text-[var(--label)]">
-                {toPersianDigits(comp.lbmKg)} {isFa ? 'کیلو' : 'kg'}
+                {toPersianDigits(comp.lbmKg)} {t("kg")}
               </span>
             </div>
 
@@ -353,14 +354,14 @@ export default function BodyMetabolismChartsWidget({
               <div className="flex items-center gap-2">
                 <span className="w-2.5 h-2.5 rounded-full bg-[#FBBF24]" />
                 <span className="text-[var(--label-2)] font-medium">
-                  {isFa ? 'چربی بدن' : 'Body Fat'}
+                  {t("Body Fat")}
                 </span>
                 <span className="text-[10px] font-bold text-[var(--label-3)] font-mono">
                   ({toPersianDigits(fatPctVal)}٪)
                 </span>
               </div>
               <span className="font-mono font-black text-[var(--label)]">
-                {toPersianDigits(comp.fatKg)} {isFa ? 'کیلو' : 'kg'}
+                {toPersianDigits(comp.fatKg)} {t("kg")}
               </span>
             </div>
           </div>
@@ -372,7 +373,7 @@ export default function BodyMetabolismChartsWidget({
           <div className="flex items-center justify-between mb-2">
             <h4 className="text-[13.5px] font-black text-[var(--label)] m-0 flex items-center gap-2">
               <span className="w-2 h-2 rounded-full bg-[#0284C7]" />
-              <span>{isFa ? 'توزیع ماکروها (بر اساس هدف)' : 'Macro Distribution'}</span>
+              <span>{t("Macro Distribution")}</span>
             </h4>
             <button
               type="button"
@@ -398,7 +399,7 @@ export default function BodyMetabolismChartsWidget({
               size={135}
               strokeWidth={16}
               centerValue={toPersianDigits(energy.tci || 2000)}
-              centerLabel={isFa ? 'کالری هدف' : 'Target kcal'}
+              centerLabel={t("Target kcal")}
               isFa={isFa}
             />
           </div>
@@ -408,7 +409,7 @@ export default function BodyMetabolismChartsWidget({
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-1.5">
                 <span className="w-2.5 h-2.5 rounded-full bg-[#0284C7]" />
-                <span className="text-[var(--label-2)]">{isFa ? 'پروتئین' : 'Protein'}</span>
+                <span className="text-[var(--label-2)]">{t("Protein")}</span>
               </div>
               <span className="font-mono font-black text-[var(--label)]">
                 {toPersianDigits(macros?.protein?.pct || 30)}٪
@@ -418,7 +419,7 @@ export default function BodyMetabolismChartsWidget({
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-1.5">
                 <span className="w-2.5 h-2.5 rounded-full bg-[#F59E0B]" />
-                <span className="text-[var(--label-2)]">{isFa ? 'چربی' : 'Fat'}</span>
+                <span className="text-[var(--label-2)]">{t("Fat")}</span>
               </div>
               <span className="font-mono font-black text-[var(--label)]">
                 {toPersianDigits(macros?.fat?.pct || 25)}٪
@@ -428,7 +429,7 @@ export default function BodyMetabolismChartsWidget({
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-1.5">
                 <span className="w-2.5 h-2.5 rounded-full bg-[#F43F5E]" />
-                <span className="text-[var(--label-2)]">{isFa ? 'کربوهیدرات' : 'Carbs'}</span>
+                <span className="text-[var(--label-2)]">{t("Carbs")}</span>
               </div>
               <span className="font-mono font-black text-[var(--label)]">
                 {toPersianDigits(macros?.carbs?.pct || 40)}٪
@@ -438,7 +439,7 @@ export default function BodyMetabolismChartsWidget({
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-1.5">
                 <span className="w-2.5 h-2.5 rounded-full bg-[#10B981]" />
-                <span className="text-[var(--label-2)]">{isFa ? 'فیبر' : 'Fiber'}</span>
+                <span className="text-[var(--label-2)]">{t("Fiber")}</span>
               </div>
               <span className="font-mono font-black text-[var(--label)]">
                 {toPersianDigits(macros?.fiber?.pct || 5)}٪
@@ -455,7 +456,7 @@ export default function BodyMetabolismChartsWidget({
           <div className="flex items-center gap-2">
             <span className="w-2.5 h-2.5 rounded-full bg-emerald-500" />
             <h4 className="text-[14px] font-black text-[var(--label)] m-0">
-              {isFa ? 'متابولیسم و تراز مصرف انرژی (کالری / روز)' : 'Metabolism & Energy Expenditure (kcal/day)'}
+              {t("Metabolism & Energy Expenditure (kcal/day)")}
             </h4>
           </div>
           <button
@@ -495,10 +496,10 @@ export default function BodyMetabolismChartsWidget({
                 <span className="w-2.5 h-2.5 rounded-full bg-[#F59E0B]" />
                 <div>
                   <div className="text-[11px] font-bold text-[var(--label-2)]">
-                    {isFa ? 'هدف کالری دریافتی (TCI)' : 'Calorie Target (TCI)'}
+                    {t("Calorie Target (TCI)")}
                   </div>
                   <div className="text-[9.5px] text-[var(--label-3)]">
-                    {isFa ? 'سوخت روزانه رژیم' : 'Daily diet intake'}
+                    {t("Daily diet intake")}
                   </div>
                 </div>
               </div>
@@ -513,10 +514,10 @@ export default function BodyMetabolismChartsWidget({
                 <span className="w-2.5 h-2.5 rounded-full bg-[#0284C7]" />
                 <div>
                   <div className="text-[11px] font-bold text-[var(--label-2)]">
-                    {isFa ? 'کالری کل سوخته‌شده (TDEE)' : 'Total Burn (TDEE)'}
+                    {t("Total Burn (TDEE)")}
                   </div>
                   <div className="text-[9.5px] text-[var(--label-3)]">
-                    {isFa ? 'با احتساب فعالیت و ورزش' : 'With activity & workout'}
+                    {t("With activity & workout")}
                   </div>
                 </div>
               </div>
@@ -531,10 +532,10 @@ export default function BodyMetabolismChartsWidget({
                 <span className="w-2.5 h-2.5 rounded-full bg-[#10B981]" />
                 <div>
                   <div className="text-[11px] font-bold text-[var(--label-2)]">
-                    {isFa ? 'سوخت‌وساز پایه (BMR)' : 'Basal Burn (BMR)'}
+                    {t("Basal Burn (BMR)")}
                   </div>
                   <div className="text-[9.5px] text-[var(--label-3)]">
-                    {isFa ? 'کالری در حالت استراحت' : 'Resting burn'}
+                    {t("Resting burn")}
                   </div>
                 </div>
               </div>

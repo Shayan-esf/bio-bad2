@@ -27,7 +27,7 @@ export default function HeroHeader({
   const { sessionLabel, title: cleanTitle } = parseRoutineTitle(todayName, isFa)
 
   const heading = isWeekComplete
-    ? (isFa ? 'همه جلسات این هفته انجام شد' : t('All sessions this week completed'))
+    ? (t("All sessions this week completed"))
     : reason && !isDone && !isActive && !isSubstituted
       ? (isFa ? `استراحت · ${reason.fa}` : `Rest · ${reason.en}`)
       : cleanTitle || (
@@ -36,31 +36,31 @@ export default function HeroHeader({
                 ? (isSelectedToday ? 'تمرین امروز انجام شد' : 'تمرین تکمیل‌شده')
                 : (isSelectedToday ? t("Today's Workout") : t('Completed workout')))
             : isSubstituted
-              ? (isFa ? 'جلسه جایگزین‌شده' : t('Substituted Session'))
-              : (isFa ? 'روز استراحت و ریکاوری' : t('Rest day'))
+              ? (t("Substituted Session"))
+              : (t("Rest day"))
         )
 
   const eyebrow = isWeekComplete
-    ? (isFa ? 'هفته تکمیل شد' : 'Week complete')
+    ? (t("Week complete"))
     : isActive
-      ? (isFa ? 'در حال اجرا' : 'In progress')
+      ? (t("In progress"))
       : isDone
         ? (isOffRoutineDone
             ? (isFa
                 ? (substitutedForDayLabel ? `جایگزین ${substitutedForDayLabel}` : 'جایگزین')
                 : (substitutedForDayLabel ? `For ${substitutedForDayLabel}` : 'Off-routine'))
-            : (isFa ? 'تکمیل‌شده' : 'Completed'))
+            : (t("Completed")))
         : isSubstituted
-          ? (isFa ? 'جایگزین‌شده' : 'Substituted')
+          ? (t("Substituted"))
           : reason
-            ? (isFa ? 'استراحت ثبت‌شده' : 'Excused rest')
+            ? (t("Excused rest"))
             : isSelectedFrozen && hasPlanned
-              ? (isFa ? 'پوشش فریز' : 'Frozen')
+              ? (t("Frozen"))
               : isSelectedPast && hasPlanned
-                ? (isFa ? 'انجام‌نشده' : 'Missed')
+                ? (t("Missed"))
                 : hasPlanned
                   ? (isOverridden
-                      ? (isFa ? 'تغییر موقت' : 'Rescheduled')
+                      ? (t("Rescheduled"))
                       : (sessionLabel || (isFa ? (isSelectedToday ? 'برنامهٔ امروز' : 'برنامهٔ تمرین') : (isSelectedToday ? "TODAY'S ROUTINE" : 'PLANNED ROUTINE'))))
                   : null
 

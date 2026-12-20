@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import { useMemo } from 'react'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { calcCaffeineWeeklyTrend } from '@domains/nutrition/lib/caffeine/caffeine.js'
@@ -63,7 +64,7 @@ export function CaffeineToleranceCard({
           <CardIcon name="bolt" tone="coffee" size="sm" />
           <div className="min-w-0">
             <h3 className="m-0 text-sm font-black text-(--label)">
-              {isFa ? 'پایش تلرانس و پروتکل ریست (۱۴ روز)' : '14-Day Tolerance & Reset'}
+              {t("14-Day Tolerance & Reset")}
             </h3>
             <p className="m-0 mt-0.5 text-[11px] text-(--label-2)">
               {isFa
@@ -112,7 +113,7 @@ export function CaffeineToleranceCard({
               onClick={onStopTaper}
               className="min-h-8 shrink-0 cursor-pointer rounded-xl border border-rose-500/25 bg-rose-500/10 px-2.5 text-[11px] font-bold text-rose-700 hover:bg-rose-500/20 dark:text-rose-300"
             >
-              {isFa ? 'توقف' : 'Stop'}
+              {t("Stop")}
             </button>
           )}
         </div>
@@ -123,7 +124,7 @@ export function CaffeineToleranceCard({
           className="flex min-h-10 w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-[#A77450]/30 bg-[#A77450]/10 px-3 text-xs font-extrabold text-[#8A5A38] transition-colors hover:bg-[#A77450]/15 dark:text-[#DFB494]"
         >
           <Icon name="arrowPath" size={13} />
-          <span>{isFa ? 'شروع پروتکل ریست ۷ روزه (کاهش پلکانی)' : 'Start 7-Day Tolerance Reset'}</span>
+          <span>{t("Start 7-Day Tolerance Reset")}</span>
         </button>
       ) : null}
     </section>

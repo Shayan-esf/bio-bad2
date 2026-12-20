@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n-core.js'
 import { fmtNum, isoOf } from '@shared/lib/i18n/format.js'
 import { toPersianDigits, getPersianDate } from '@shared/lib/i18n/persian-date.js'
 import { workoutDay } from '@domains/workout/lib/history/history.js'
@@ -59,7 +60,7 @@ export function startOfWeek(date, weekStartsOn) {
 const PERSIAN_WEEK_ORDINALS = ['اول', 'دوم', 'سوم', 'چهارم', 'پنجم']
 
 export function formatWeekLabel(startDate, isFa, isCurrent) {
-  if (isCurrent) return isFa ? 'این هفته' : 'This wk'
+  if (isCurrent) return t("This wk")
   if (isFa) {
     // Use mid-week so a week starting on the 29th/30th maps to the month where most of its days fall.
     const mid = new Date(startDate)

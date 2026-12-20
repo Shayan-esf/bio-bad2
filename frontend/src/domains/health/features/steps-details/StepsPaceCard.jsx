@@ -8,7 +8,7 @@ import {
   ReferenceLine,
   Tooltip,
 } from 'recharts'
-import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
+import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import CardIcon from '@shared/ui/CardIcon.jsx'
 import Icon from '@shared/ui/Icon.jsx'
@@ -61,16 +61,16 @@ export default function StepsPaceCard({
         <div className="flex items-center gap-2.5 min-w-0">
           <CardIcon name="bolt" tone="mint" size="sm" />
           <h3 className="text-[18px] font-black text-[var(--label)] m-0 truncate">
-            {isFa ? 'آهنگ قدم‌زدن' : 'Walking Cadence'}
+            {t("Walking Cadence")}
           </h3>
         </div>
 
         {/* Window Selector */}
         <div className="flex items-center p-1 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] shrink-0">
           {[
-            { hours: 6, label: isFa ? '۶س' : '6h' },
-            { hours: 12, label: isFa ? '۱۲س' : '12h' },
-            { hours: 24, label: isFa ? '۲۴س' : '24h' },
+            { hours: 6, label: t("6h") },
+            { hours: 12, label: t("12h") },
+            { hours: 24, label: t("24h") },
           ].map((w) => (
             <button
               key={w.hours}
@@ -146,10 +146,10 @@ export default function StepsPaceCard({
         {!cadenceData.length || cadenceData.every((c) => !c) ? (
           <div className="h-full w-full flex flex-col items-center justify-center p-4 text-center rounded-2xl border border-dashed border-slate-200 dark:border-white/10 bg-slate-50/50 dark:bg-slate-800/40">
             <span className="text-xs font-bold text-slate-800 dark:text-slate-200">
-              {isFa ? 'داده آهنگ قدم (کادنس) برای این روز ثبت نشده است' : 'No cadence telemetry recorded for this day'}
+              {t("No cadence telemetry recorded for this day")}
             </span>
             <span className="text-[10px] text-slate-400 dark:text-slate-500 mt-1">
-              {isFa ? 'با ثبت پیاده‌روی فعال، نوسان گام بر دقیقه در طول روز ترسیم می‌شود' : 'Log active walking to stream steps per minute'}
+              {t("Log active walking to stream steps per minute")}
             </span>
           </div>
         ) : (
@@ -183,7 +183,7 @@ export default function StepsPaceCard({
                 strokeDasharray="3 3"
                 strokeWidth={1.5}
                 label={{
-                  value: isFa ? 'مرز تندرو (۱۰۰)' : 'Brisk (100)',
+                  value: t("Brisk (100)"),
                   position: 'insideTopRight',
                   fill: STEPS_PALETTE.greenDeep,
                   fontSize: 10,
@@ -197,7 +197,7 @@ export default function StepsPaceCard({
                       <div className="p-2 rounded-xl bg-slate-900/90 text-white text-[11px] shadow-lg backdrop-blur-xs border border-white/10">
                         <div className="font-bold">{d.label}</div>
                         <div className="text-emerald-400 font-extrabold mt-0.5">
-                          {toPersianDigits(d.spm)} {isFa ? 'گام/دقیقه' : 'SPM'}
+                          {toPersianDigits(d.spm)} {t("SPM")}
                         </div>
                       </div>
                     )

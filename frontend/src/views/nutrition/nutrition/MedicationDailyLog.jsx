@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { api } from '@shared/api/api.js'
@@ -74,7 +75,7 @@ function DailyCard({ isFa, date, today, jump, access, renderSupplements, updateS
   const [saveError, setSaveError] = useState(null)
   const [pendingId, setPendingId] = useState(null)
   const card = useRef(null)
-  const t = (fa, en) => isFa ? fa : en
+  const tr = (fa, en) => (isFa ? fa : en)
   const local = access === 'guest'
   const isFuture = date > today
   const due = useDueReminders(data?.items, date === today)
@@ -189,12 +190,12 @@ function DailyCard({ isFa, date, today, jump, access, renderSupplements, updateS
   const loggedMedications = medications.filter(row => logged.has(row.id)).length
 
   const issueText = {
-    session: t('برای دسترسی به ثبت دارو دوباره وارد حساب شوید.', 'Sign in again to access your medication log.'),
-    access: t('ثبت دارو فقط در حساب خودتان در دسترس است.', 'Medication logging is available in your own account.'),
-    unavailable: t('سرویس ثبت دارو روی سرور فعلی در دسترس نیست.', 'The medication log service is unavailable on this server.'),
-    offline: t('اینترنت قطع است. بعد از اتصال دوباره تلاش کنید.', 'You are offline. Try again after reconnecting.'),
-    removed: t('این دارو از روتین حذف شده. فهرست را به‌روز کنید.', 'This medication was removed. Refresh the list.'),
-    request: t('ارتباط با سرویس ثبت دارو برقرار نشد.', 'Could not reach the medication log service.'),
+    session: t("Sign in again to access your medication log."),
+    access: t("Medication logging is available in your own account."),
+    unavailable: t("The medication log service is unavailable on this server."),
+    offline: t("You are offline. Try again after reconnecting."),
+    removed: t("This medication was removed. Refresh the list."),
+    request: t("Could not reach the medication log service."),
   }
   const retryClass = 'inline-flex min-h-11 items-center rounded-lg px-2 text-xs font-bold text-blue-700 hover:bg-blue-500/10 dark:text-blue-300'
 
@@ -212,7 +213,7 @@ function DailyCard({ isFa, date, today, jump, access, renderSupplements, updateS
         return (
           <li key={row.id} className={'rounded-xl border ' + (checked || dueNow ? 'border-blue-500/25 bg-blue-500/5' : 'border-[var(--sep)]')}>
             <label className="relative flex min-h-12 cursor-pointer items-center gap-2.5 px-2.5 py-2 has-disabled:cursor-default has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-blue-500">
-              <input type="checkbox" className="sr-only" checked={checked} aria-label={t('مصرف ' + row.name, 'Intake for ' + row.name)}
+              <input type="checkbox" className="sr-only" checked={checked} aria-label={tr('مصرف ' + row.name, 'Intake for ' + row.name)}
                 disabled={pendingId !== null || isFuture} onChange={event => setTaken(row.id, event.target.checked)} />
               <span aria-hidden="true" className={'flex size-6 shrink-0 items-center justify-center rounded-lg border ' + (checked
                 ? 'border-blue-600 bg-blue-600 text-white'
@@ -234,17 +235,17 @@ function DailyCard({ isFa, date, today, jump, access, renderSupplements, updateS
                 </span>}
               </span>
               {(saving || checked || dueNow) && <span role={saving ? 'status' : undefined} className="shrink-0 text-xs font-bold text-blue-700 dark:text-blue-300">
-                {saving ? t('در حال ثبت…', 'Saving…') : checked ? t('ثبت شد', 'Logged') : t('زمان یادآوری', 'Reminder due')}
+                {saving ? t("Saving…") : checked ? t("Logged") : t("Reminder due")}
               </span>}
             </label>
             {failed && <div role="alert" className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 border-t border-[var(--sep)] px-2.5 py-1">
               <div className="text-xs leading-relaxed text-[var(--label-2)]">
-                <strong className="block text-[var(--label)]">{t('تغییر ذخیره نشد', 'Change not saved')}</strong>
+                <strong className="block text-[var(--label)]">{t("Change not saved")}</strong>
                 {issueText[saveError.type]}
               </div>
               <button type="button" className={retryClass}
                 onClick={() => saveError.type === 'removed' ? reload() : setTaken(row.id, saveError.taken)}>
-                {saveError.type === 'removed' ? t('به‌روزرسانی فهرست', 'Refresh list') : t('تلاش دوباره', 'Retry')}
+                {saveError.type === 'removed' ? t("Refresh list") : t("Retry")}
               </button>
             </div>}
           </li>
@@ -273,7 +274,7 @@ function DailyCard({ isFa, date, today, jump, access, renderSupplements, updateS
                 ? 'border-blue-500/35 bg-blue-500/5'
                 : 'border-[var(--sep)] bg-[var(--surface-2)]/80 hover:border-blue-500/30 hover:bg-[var(--surface-2)]')}>
             <label className="relative flex min-h-[58px] cursor-pointer items-center gap-2.5 px-3 py-2.5 text-start has-disabled:cursor-default has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-blue-500">
-              <input type="checkbox" className="sr-only" checked={checked} aria-label={t('مصرف ' + row.name, 'Intake for ' + row.name)}
+              <input type="checkbox" className="sr-only" checked={checked} aria-label={tr('مصرف ' + row.name, 'Intake for ' + row.name)}
                 disabled={pendingId !== null || isFuture} onChange={event => setTaken(row.id, event.target.checked)} />
               <span aria-hidden="true" className={'grid size-6 shrink-0 place-items-center rounded-full border-2 transition-colors ' + (checked
                 ? 'border-blue-600 bg-blue-600 text-white shadow-xs'
@@ -286,7 +287,7 @@ function DailyCard({ isFa, date, today, jump, access, renderSupplements, updateS
                   {row.name}
                 </strong>
                 {(saving || doseText || nutrientText || timeText || dueNow) && <span className="mt-1 flex flex-wrap items-center gap-1.5 text-[11px] leading-none">
-                  {saving ? <span role="status" className="font-bold text-blue-700 dark:text-blue-300">{t('در حال ثبت…', 'Saving…')}</span> : <>
+                  {saving ? <span role="status" className="font-bold text-blue-700 dark:text-blue-300">{t("Saving…")}</span> : <>
                     {doseText && <span className={'inline-flex items-center rounded-md px-1.5 py-0.5 font-semibold ' +
                       (checked
                         ? 'bg-blue-500/15 text-blue-800 dark:text-blue-200'
@@ -300,7 +301,7 @@ function DailyCard({ isFa, date, today, jump, access, renderSupplements, updateS
                       <Icon name="clock" size={11} className="shrink-0 opacity-75" />
                       <bdi>{timeText}</bdi>
                     </span>}
-                    {!doseText && !nutrientText && !timeText && dueNow && <span className="font-bold text-blue-700 dark:text-blue-300">{t('زمان یادآوری', 'Reminder due')}</span>}
+                    {!doseText && !nutrientText && !timeText && dueNow && <span className="font-bold text-blue-700 dark:text-blue-300">{t("Reminder due")}</span>}
                   </>}
                 </span>}
                 {invWarning && <span className={'mt-1.5 inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[10px] font-bold leading-tight ' + (invStatus?.isEmpty
@@ -313,12 +314,12 @@ function DailyCard({ isFa, date, today, jump, access, renderSupplements, updateS
             </label>
             {failed && <div role="alert" className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 border-t border-[var(--sep)] px-3 py-1.5">
               <div className="text-xs leading-relaxed text-[var(--label-2)]">
-                <strong className="block text-[var(--label)]">{t('تغییر ذخیره نشد', 'Change not saved')}</strong>
+                <strong className="block text-[var(--label)]">{t("Change not saved")}</strong>
                 {issueText[saveError.type]}
               </div>
               <button type="button" className={retryClass}
                 onClick={() => saveError.type === 'removed' ? reload() : setTaken(row.id, saveError.taken)}>
-                {saveError.type === 'removed' ? t('به‌روزرسانی فهرست', 'Refresh list') : t('تلاش دوباره', 'Retry')}
+                {saveError.type === 'removed' ? t("Refresh list") : t("Retry")}
               </button>
             </div>}
           </li>
@@ -331,26 +332,26 @@ function DailyCard({ isFa, date, today, jump, access, renderSupplements, updateS
     <>  
       {renderSupplements?.(supplements.length > 0 ? renderSupplementCards(supplements) : null)}
       <section ref={card} className="card mb-4 overflow-hidden rounded-2xl !p-0 text-start before:hidden" aria-labelledby="daily-medication-title">
-        <DailyIntakeCardHeader id="daily-medication-title" title={t('داروهای روزانه', 'Daily medications')}
+        <DailyIntakeCardHeader id="daily-medication-title" title={t("Daily medications")}
           icon="bell" isFa={isFa} done={loggedMedications} total={medications.length}>
-          {(access === 'owner' || local) && (!!medications.length || loadError) && <RoutineLink>{t('مدیریت روتین', 'Manage routine')}</RoutineLink>}
+          {(access === 'owner' || local) && (!!medications.length || loadError) && <RoutineLink>{t("Manage routine")}</RoutineLink>}
         </DailyIntakeCardHeader>
   
         <div className="space-y-2 px-3.5 pb-3.5 sm:px-4">
           {access === 'ghost' && <p className="m-0 rounded-xl bg-[var(--surface-2)] px-3 py-3 text-xs leading-relaxed text-[var(--label-2)]">
-            {t('برای دیدن و ثبت مصرف دارو به حساب خودتان برگردید.', 'Return to your own account to view and log medication intake.')}
+            {t("Return to your own account to view and log medication intake.")}
           </p>}
   
           {loadError && <div role="alert" className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 rounded-xl border border-[var(--sep)] bg-[var(--surface-2)] px-3 py-2">
             <div className="min-w-0">
-              <p className="m-0 text-sm font-bold">{t('فهرست داروها دریافت نشد', 'Could not load medications')}</p>
+              <p className="m-0 text-sm font-bold">{t("Could not load medications")}</p>
               <p className="m-0 mt-1 text-xs leading-relaxed text-[var(--label-2)]">{issueText[loadError]}</p>
             </div>
-            <button type="button" className={retryClass} onClick={reload}>{t('تلاش دوباره', 'Retry')}</button>
+            <button type="button" className={retryClass} onClick={reload}>{t("Retry")}</button>
           </div>}
   
           {access === 'owner' && !data && !loadError && <div role="status" className="space-y-2">
-            <span className="sr-only">{t('در حال دریافت داروها…', 'Loading medications…')}</span>
+            <span className="sr-only">{t("Loading medications…")}</span>
             {[0, 1].map(row => <div key={row} aria-hidden="true" className="flex min-h-12 items-center gap-2.5 rounded-xl bg-[var(--surface-2)] px-3 motion-safe:animate-pulse">
               <span className="size-6 rounded-lg bg-blue-500/15" />
               <span className="h-2 w-24 rounded bg-blue-500/15" />
@@ -359,14 +360,14 @@ function DailyCard({ isFa, date, today, jump, access, renderSupplements, updateS
   
           {data && !medications.length && <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 rounded-xl bg-[var(--surface-2)] px-3 py-2.5">
             <div>
-              <p className="m-0 text-sm font-bold">{t('روتین دارویی خالی است', 'Your medication routine is empty')}</p>
-              <p className="m-0 mt-1 text-xs leading-relaxed text-[var(--label-2)]">{t('دارو را اضافه کنید تا نوبت‌هایش اینجا نمایش داده شود.', 'Add a medication to see its doses here.')}</p>
+              <p className="m-0 text-sm font-bold">{t("Your medication routine is empty")}</p>
+              <p className="m-0 mt-1 text-xs leading-relaxed text-[var(--label-2)]">{t("Add a medication to see its doses here.")}</p>
             </div>
-            <RoutineLink primary>{t('افزودن دارو', 'Add medication')}</RoutineLink>
+            <RoutineLink primary>{t("Add medication")}</RoutineLink>
           </div>}
   
           {isFuture && medications.length > 0 && <p className="m-0 rounded-xl bg-[var(--surface-2)] px-3 py-2 text-xs text-[var(--label-2)]">
-            {t('برای ثبت مصرف، امروز یا یک روز گذشته را انتخاب کنید.', 'Select today or an earlier date to log intake.')}
+            {t("Select today or an earlier date to log intake.")}
           </p>}
   
           {medications.length > 0 && renderRows(medications)}

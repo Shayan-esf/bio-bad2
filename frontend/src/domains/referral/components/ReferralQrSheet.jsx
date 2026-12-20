@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import React, { useEffect, useRef, useState } from 'react'
 import Icon from '@shared/ui/Icon.jsx'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
@@ -33,9 +34,9 @@ export default function ReferralQrSheet({
   const copyUrl = async () => {
     try {
       await navigator.clipboard.writeText(shareUrl)
-      toast(isFa ? 'لینک دعوت اختصاصی کپی شد!' : 'Invite link copied!')
+      toast(t("Invite link copied!"))
     } catch {
-      toast(isFa ? 'امکان کپی خودکار فراهم نیست' : 'Failed to copy')
+      toast(t("Failed to copy"))
     }
   }
 
@@ -49,9 +50,9 @@ export default function ReferralQrSheet({
       document.body.appendChild(a)
       a.click()
       document.body.removeChild(a)
-      toast(isFa ? 'تصویر بارکد ذخیره شد' : 'QR Code downloaded')
+      toast(t("QR Code downloaded"))
     } catch {
-      toast(isFa ? 'خطا در دانلود بارکد' : 'Failed to download QR')
+      toast(t("Failed to download QR"))
     }
   }
 
@@ -80,10 +81,10 @@ export default function ReferralQrSheet({
           </div>
           <div>
             <h3 className="font-black text-sm text-[var(--label)]">
-              {isFa ? 'بارکد و اشتراک هوشمند' : 'Smart QR & Quick Share'}
+              {t("Smart QR & Quick Share")}
             </h3>
             <p className="text-[10.5px] text-[var(--label-2)] font-medium">
-              {isFa ? 'اسکن مستقیم با دوربین گوشی' : 'Direct scan with phone camera'}
+              {t("Direct scan with phone camera")}
             </p>
           </div>
         </div>
@@ -115,14 +116,14 @@ export default function ReferralQrSheet({
           className="mt-3 inline-flex items-center gap-1.5 text-xs font-bold text-amber-600 dark:text-amber-400 hover:underline active:opacity-80"
         >
           <Icon name="download" size={13} />
-          <span>{isFa ? 'دانلود تصویر باکیفیت QR' : 'Download QR Image'}</span>
+          <span>{t("Download QR Image")}</span>
         </button>
       </div>
 
       {/* Quick Launch Social Buttons */}
       <div className="space-y-2">
         <div className="text-[11px] font-bold text-[var(--label-2)] text-start">
-          {isFa ? 'اشتراک‌گذاری مستقیم در پیام‌رسان‌ها:' : 'Share directly via:'}
+          {t("Share directly via:")}
         </div>
         <div className="grid grid-cols-3 gap-2">
           <button
@@ -157,14 +158,14 @@ export default function ReferralQrSheet({
           className="flex-1 py-2.5 px-4 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-500 text-slate-950 font-black text-xs hover:opacity-95 active:scale-[0.98] transition-all flex items-center justify-center gap-1.5 shadow-sm"
         >
           <Icon name="link" size={14} />
-          <span>{isFa ? 'کپی آدرس عضویت' : 'Copy Link'}</span>
+          <span>{t("Copy Link")}</span>
         </button>
         <button
           type="button"
           onClick={close}
           className="py-2.5 px-4 rounded-2xl bg-[var(--surface-sunken)] text-[var(--label)] font-bold text-xs hover:bg-[var(--surface-highlight)] transition-colors"
         >
-          {isFa ? 'بستن' : 'Close'}
+          {t("Close")}
         </button>
       </div>
     </div>

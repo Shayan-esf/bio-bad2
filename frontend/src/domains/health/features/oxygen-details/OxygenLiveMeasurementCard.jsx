@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
-import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
+import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import Icon from '@shared/ui/Icon.jsx'
 import { OXYGEN_FACTS } from '../../lib/oxygen/oxygen-helper.js'
 
@@ -69,18 +69,18 @@ export default function OxygenLiveMeasurementCard({
   const getStatusBadge = (spo2) => {
     if (spo2 < 95) {
       return {
-        label: isFa ? 'کمتر از محدوده همیشگی شما' : 'Below your usual baseline',
+        label: t("Below your usual baseline"),
         bg: 'bg-[#FFF7E1] dark:bg-amber-950/40 text-[#D79700] dark:text-amber-300 border-amber-200/50'
       }
     }
     if (spo2 >= 97) {
       return {
-        label: isFa ? 'اشباع بهینه و نرمال' : 'Optimal saturation',
+        label: t("Optimal saturation"),
         bg: 'bg-[#EDF8FF] dark:bg-sky-950/40 text-[#1976B5] dark:text-sky-300 border-sky-200/50'
       }
     }
     return {
-      label: isFa ? 'محدوده نرمال و پایدار' : 'Normal & stable',
+      label: t("Normal & stable"),
       bg: 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-300 border-emerald-200/50'
     }
   }
@@ -114,7 +114,7 @@ export default function OxygenLiveMeasurementCard({
                   type="button"
                   onClick={startAnalysis}
                   className="w-8 h-8 rounded-full bg-[#F7F7F7] hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-[#0A090A] dark:text-white flex items-center justify-center transition-all active:scale-90 cursor-pointer shadow-xs"
-                  title={isFa ? 'سنجش مجدد' : 'Measure Again'}
+                  title={t("Measure Again")}
                 >
                   <Icon name="refresh" size={14} />
                 </button>
@@ -137,7 +137,7 @@ export default function OxygenLiveMeasurementCard({
 
               <div>
                 <div className="text-[12px] font-semibold text-[#0A090A] dark:text-white leading-tight">
-                  {isFa ? 'اکسیژن خون لحظه‌ای' : 'Live Blood Oxygen'}
+                  {t("Live Blood Oxygen")}
                 </div>
                 <div className="text-[10px] text-[#777677] dark:text-slate-400 mt-1">
                   {isFa
@@ -176,10 +176,10 @@ export default function OxygenLiveMeasurementCard({
                   <Icon name="drop" size={16} />
                 </div>
                 <div className="text-[12px] font-semibold text-[#0A090A] dark:text-white">
-                  {isFa ? 'میانگین اکسیژن خون' : 'Average Blood Oxygen'}
+                  {t("Average Blood Oxygen")}
                 </div>
                 <div className="text-[10px] text-[#777677] dark:text-slate-400 mt-0.5">
-                  {isFa ? 'در حال اندازه‌گیری...' : 'Measuring sensor...'}
+                  {t("Measuring sensor...")}
                 </div>
               </div>
             </div>
@@ -201,7 +201,7 @@ export default function OxygenLiveMeasurementCard({
             {/* Did you know tip */}
             <div className="pt-1 border-t border-slate-100 dark:border-white/5 text-end">
               <div className="flex items-center justify-end gap-1.5 text-[12px] font-bold text-[#0A090A] dark:text-white mb-0.5">
-                <span>{isFa ? 'می‌دونستی؟' : 'Did you know?'}</span>
+                <span>{t("Did you know?")}</span>
                 <Icon name="lightbulb" size={13} className="text-amber-500" />
               </div>
               <p className="text-[10px] text-[#777677] dark:text-slate-400 leading-[1.4] m-0">

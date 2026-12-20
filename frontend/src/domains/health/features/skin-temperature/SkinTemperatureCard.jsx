@@ -1,6 +1,6 @@
 import { ThermalSky } from '../../components/HealthScenes.jsx'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
-import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
+import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import {
   HealthCardShell,
   HealthCardHeader,
@@ -31,15 +31,15 @@ export default function SkinTemperatureCard({
       variant="temperature"
       toneClass="peach"
       dataTone="peach"
-      className="thermal-landscape"
+      className={isAvailable ? 'thermal-landscape' : ''}
       onClick={onClick}
     >
       <HealthCardHeader
         share={isAvailable && (wristCelsius != null || deltaCelsius != null)}
-        title={isFa ? 'دمای پوست' : 'Skin Temperature'}
+        title={t("Skin Temperature")}
         icon="thermometer"
         iconColor="#F59E0B"
-        openLabel={isFa ? 'مشاهده جزئیات دمای پوست' : 'View temperature details'}
+        openLabel={t("View temperature details")}
         onOpen={onClick}
       />
 
@@ -72,12 +72,12 @@ export default function SkinTemperatureCard({
             <div className="thermal-compare">
               {baselineCelsius != null && (deltaCelsius != null || wristCelsius != null) && (
                 <p>
-                  {isFa ? 'دمای پایه' : 'Baseline'} <b dir="ltr">{fmt(baselineCelsius)}°C</b>
+                  {t("Baseline")} <b dir="ltr">{fmt(baselineCelsius)}°C</b>
                 </p>
               )}
               {deltaCelsius != null && nightTemp != null && (
                 <p>
-                  {isFa ? 'دمای شب' : 'Night temp'} <b dir="ltr">{fmt(nightTemp)}°C</b>
+                  {t("Night temp")} <b dir="ltr">{fmt(nightTemp)}°C</b>
                 </p>
               )}
             </div>
@@ -88,11 +88,11 @@ export default function SkinTemperatureCard({
           isFa={isFa}
           caption={
             emptyMessage ||
-            (isFa ? 'دمای پوست با حسگر حرارتی ساعت' : 'Connect a watch with a temperature sensor')
+            (t("Connect a watch with a temperature sensor"))
           }
         />
       )}
-      <div className="thermal-panorama" dir="ltr" aria-hidden="true">
+      {isAvailable && <div className="thermal-panorama" dir="ltr" aria-hidden="true">
         <ThermalSky />
         {isAvailable && deltaCelsius != null && (
           <div className="thermal-scale">
@@ -106,7 +106,7 @@ export default function SkinTemperatureCard({
             </div>
           </div>
         )}
-      </div>
+      </div>}
     </HealthCardShell>
   )
 }

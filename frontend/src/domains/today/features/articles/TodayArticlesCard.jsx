@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import CardIcon from '@shared/ui/CardIcon.jsx'
 import Icon from '@shared/ui/Icon.jsx'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
-import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
+import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import { api } from '@shared/api/api.js'
 import { publicMediaUrl } from '@shared/api/public-media-url.js'
 import { articleCoverUrl, useArticlesAccess } from '@domains/articles/index.js'
@@ -56,14 +56,14 @@ export default function TodayArticlesCard() {
     <section
       className="mb-4 space-y-3 text-start"
       dir={isFa ? 'rtl' : 'ltr'}
-      aria-label={isFa ? 'مقالات و پادکست‌ها' : 'Articles & Podcasts'}
+      aria-label={t("Articles & Podcasts")}
     >
       {/* Clean Section Header (matching VideoCoursesCarousel) */}
       <div className="flex items-center justify-between gap-3 px-0.5">
         <div className="flex min-w-0 items-center gap-2.5">
           <CardIcon name="book" tone="mint" size="md" className="shadow-2xs" />
           <h3 className="m-0 min-w-0 truncate text-lg font-extrabold leading-tight tracking-tight text-[var(--label)] sm:text-xl">
-            {isFa ? 'مقالات و پادکست‌ها' : 'Articles & Podcasts'}
+            {t("Articles & Podcasts")}
           </h3>
         </div>
 
@@ -71,9 +71,9 @@ export default function TodayArticlesCard() {
           type="button"
           onClick={() => nav('/articles')}
           className="group inline-flex min-h-10 shrink-0 cursor-pointer items-center justify-center gap-1 rounded-xl border-0 bg-transparent px-2.5 text-xs font-bold text-[var(--label-2)] transition-colors hover:bg-emerald-500/10 hover:text-emerald-700 focus-visible:outline-2 focus-visible:outline-emerald-500 dark:hover:text-emerald-300"
-          aria-label={isFa ? 'مشاهده مقالات و پادکست‌ها' : 'View all articles'}
+          aria-label={t("View all articles")}
         >
-          <span>{isFa ? 'مشاهده' : 'View all'}</span>
+          <span>{t("View all")}</span>
           <Icon
             name={isFa ? 'chevronLeft' : 'chevronRight'}
             className="text-current transition-transform group-hover:-translate-x-0.5"

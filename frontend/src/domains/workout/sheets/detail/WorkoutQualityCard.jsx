@@ -14,14 +14,14 @@ export function WorkoutQualityCard({ w, st, isFa, qualityEval }) {
           <div>
             <div className="row" style={{ gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
               <span style={{ fontWeight: 700, fontSize: 14 }}>
-                {isFa ? 'ارزیابی هوشمند کیفیت و عملکرد' : t('Session Quality & Rating')}
+                {t("Session Quality & Rating")}
               </span>
               <span className={`wd-quality-tag ${qualityEval.qualityTone}`}>
                 {qualityEval.qualityLabel}
               </span>
             </div>
             <div className="dim small" style={{ fontSize: 11.5, marginTop: 2 }}>
-              {isFa ? 'تحلیل خودکار کیفیت جلسه بر اساس ست‌ها، حجم و شدت تمرینی' : t('Automated analysis based on execution, sets and volume')}
+              {t("Automated analysis based on execution, sets and volume")}
             </div>
           </div>
         </div>

@@ -1,6 +1,6 @@
 import { motion } from 'framer-motion'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
-import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
+import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import Icon from '@shared/ui/Icon.jsx'
 
 /**
@@ -30,21 +30,21 @@ export default function CycleDialCenterReadout({
   // Period -> ('تا پایان پریود', remainingPeriodDays, 'روز')
   // PMS -> ('تا پریود', daysToPeriod, 'روز')
   // Default -> ('تا چرخه‌ی بعدی', daysToPeriod, 'روز')
-  let readingTitle = isFa ? 'تا چرخه‌ی بعدی' : 'To next cycle'
+  let readingTitle = t("To next cycle")
   let readingCount = daysToPeriod
-  let readingUnit = isFa ? 'روز' : 'days'
+  let readingUnit = t("days")
 
   if (phaseKey === 'period') {
-    readingTitle = isFa ? 'تا پایان پریود' : 'To end of period'
+    readingTitle = t("To end of period")
     readingCount = Math.max(0, periodLength - selectedDay + 1)
-    readingUnit = isFa ? 'روز' : 'days'
+    readingUnit = t("days")
   } else if (phaseKey === 'pms') {
-    readingTitle = isFa ? 'تا پریود' : 'To period'
+    readingTitle = t("To period")
     readingCount = daysToPeriod
-    readingUnit = isFa ? 'روز' : 'days'
+    readingUnit = t("days")
   }
 
-  const caption = isTodaySelected ? readingTitle : (isFa ? 'روز چرخه' : 'Cycle Day')
+  const caption = isTodaySelected ? readingTitle : (t("Cycle Day"))
   const displayCount = isTodaySelected ? readingCount : selectedDay
   const displayUnit = isTodaySelected ? readingUnit : (isFa ? `از ${toPersianDigits(cycleLength)}` : `of ${cycleLength}`)
 
@@ -94,7 +94,7 @@ export default function CycleDialCenterReadout({
           logged ? (
             <div className="flex items-center gap-1 text-[8.5px] font-bold text-[#777677] dark:text-slate-400">
               <Icon name="check" size={10} className="text-emerald-500" />
-              <span>{isFa ? 'ثبت شده' : 'Logged'}</span>
+              <span>{t("Logged")}</span>
             </div>
           ) : null
         ) : (
@@ -104,7 +104,7 @@ export default function CycleDialCenterReadout({
             className="flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#F7F7F7] dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-[#0A090A] dark:text-white text-[8.5px] font-extrabold cursor-pointer transition-all active:scale-95 shadow-2xs"
           >
             <Icon name="target" size={9} />
-            <span>{isFa ? 'بازگشت به امروز' : 'Back to Today'}</span>
+            <span>{t("Back to Today")}</span>
           </button>
         )}
       </div>

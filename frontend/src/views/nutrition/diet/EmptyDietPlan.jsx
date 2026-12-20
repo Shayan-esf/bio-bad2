@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import Icon from '@shared/ui/Icon.jsx'
 import CardIcon from '@shared/ui/CardIcon.jsx'
 
@@ -18,17 +19,17 @@ export function EmptyDietPlan({
     <section
       className="card emerald mb-4 rounded-3xl border border-emerald-500/15 bg-[var(--surface-1)] p-4 shadow-sm"
       data-tone="emerald"
-      aria-label={isFa ? 'شروع برنامه رژیم' : 'Start a diet plan'}
+      aria-label={t("Start a diet plan")}
     >
       {/* Compact Hero Header */}
       <div className="mb-3.5 flex items-center gap-3">
         <CardIcon name="clipboard" tone="emerald" size="md" />
         <div className="min-w-0 flex-1">
           <h2 className="!m-0 truncate !text-sm !font-black leading-tight text-[var(--label)]">
-            {isFa ? 'شروع برنامهٔ غذایی' : 'Start your meal plan'}
+            {t("Start your meal plan")}
           </h2>
           <p className="mb-0 mt-0.5 truncate text-[11px] leading-snug text-[var(--label-2)]">
-            {isFa ? 'مسیر شروع را انتخاب کن؛ بعداً قابل ویرایش است.' : 'Pick a starting point; editable anytime.'}
+            {t("Pick a starting point; editable anytime.")}
           </p>
         </div>
       </div>
@@ -38,10 +39,10 @@ export function EmptyDietPlan({
         <div className="mb-4 rounded-2xl border border-emerald-500/15 bg-emerald-500/[0.05] p-3">
           <div className="mb-2 flex items-center justify-between gap-2">
             <span className="text-[11px] font-extrabold text-[var(--label)]">
-              {isFa ? 'سبک غذایی تو چیست؟' : 'Your dietary style'}
+              {t("Your dietary style")}
             </span>
             <span className="text-[10px] font-semibold text-emerald-700 dark:text-emerald-300">
-              {isFa ? 'اختیاری · شخصی‌سازی' : 'Optional'}
+              {t("Optional")}
             </span>
           </div>
           <div className="flex flex-wrap gap-1.5">
@@ -79,10 +80,10 @@ export function EmptyDietPlan({
           </span>
           <span className="min-w-0">
             <strong className="block text-sm font-black leading-tight">
-              {isFa ? 'انتخاب برنامهٔ آماده' : 'Browse ready plans'}
+              {t("Browse ready plans")}
             </strong>
             <small className="mt-0.5 block text-[11px] font-medium text-white/85">
-              {isFa ? 'الگوهای ۷ روزهٔ ورزشی متناسب با هدف' : '7-day sports presets by goal'}
+              {t("7-day sports presets by goal")}
             </small>
           </span>
         </span>
@@ -99,10 +100,10 @@ export function EmptyDietPlan({
         >
           <span className="flex items-center gap-1.5 text-xs font-black text-[var(--label)]">
             <Icon name="plus" size={15} className="text-emerald-600 dark:text-emerald-400" />
-            <span>{isFa ? 'ساخت برنامهٔ شخصی' : 'Create my own'}</span>
+            <span>{t("Create my own")}</span>
           </span>
           <span className="text-[10.5px] font-medium text-[var(--label-2)]">
-            {isFa ? 'وعده‌ها را خودت بچین' : 'Build from scratch'}
+            {t("Build from scratch")}
           </span>
         </button>
 
@@ -114,10 +115,10 @@ export function EmptyDietPlan({
         >
           <span className="flex items-center gap-1.5 text-xs font-black text-[var(--label)]">
             <Icon name="sparkles" size={15} className="text-emerald-600 dark:text-emerald-400" />
-            <span>{isFa ? 'نمونهٔ مربی' : 'Coach template'}</span>
+            <span>{t("Coach template")}</span>
           </span>
           <span className="text-[10.5px] font-medium text-[var(--label-2)]">
-            {isFa ? 'الگوی استاندارد آماده' : 'Standard coach sample'}
+            {t("Standard coach sample")}
           </span>
         </button>
       </div>
@@ -131,7 +132,7 @@ export function EmptyDietPlan({
           className="inline-flex min-h-9 cursor-pointer items-center gap-2 rounded-xl px-3 text-xs font-bold text-emerald-600 transition-colors hover:bg-emerald-500/10 disabled:opacity-50 dark:text-emerald-400"
         >
           <Icon name="refresh" className={isSyncing ? 'animate-spin' : ''} size={14} />
-          <span>{isFa ? 'برنامه‌ای روی سرور دارم (بازیابی)' : 'Restore from server'}</span>
+          <span>{t("Restore from server")}</span>
         </button>
       </div>
     </section>

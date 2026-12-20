@@ -78,26 +78,26 @@ export default function HeroActions({
               : 'play'
 
   const primaryLabel = isActive
-    ? (isFa ? 'ادامه تمرین' : t('Resume workout'))
+    ? (t("Resume workout"))
     : isDone
-      ? (isFa ? 'مشاهده خلاصه تمرین' : t('View workout summary'))
+      ? (t("View workout summary"))
       : isSubstituted
-        ? (isFa ? 'مشاهده تمرین انجام‌شده' : t('View completed workout'))
+        ? (t("View completed workout"))
         : isRest
           ? (reasonTag
-              ? (isFa ? 'تغییر دلیل استراحت' : 'Change rest reason')
-              : (isFa ? 'انتخاب دلیل استراحت' : 'Choose rest reason'))
+              ? (t("Change rest reason"))
+              : (t("Choose rest reason")))
           : !isSelectedToday && isSelectedPast && hasPlanned
-            ? (isFa ? 'ثبت دستی این تمرین' : t('Log this workout'))
+            ? (t("Log this workout"))
             : !isSelectedToday && hasPlanned
-              ? (isFa ? 'مشاهده جزئیات برنامه' : t('View workout plan'))
-              : (isFa ? 'شروع تمرین' : t('Start workout'))
+              ? (t("View workout plan"))
+              : (t("Start workout"))
 
   const showSecondary = !isActive && !isWeekComplete
   const secondaryIcon = isRest ? 'dumbbell' : 'more'
   const secondaryLabel = isRest
-    ? (isFa ? 'تنظیم تمرین برای این روز' : t('Choose workout'))
-    : (isFa ? 'گزینه‌های بیشتر' : t('More options'))
+    ? (t("Choose workout"))
+    : (t("More options"))
 
   const isPrimarySolid = isDone || (!isSubstituted && !(isRest && Boolean(reasonTag)))
 

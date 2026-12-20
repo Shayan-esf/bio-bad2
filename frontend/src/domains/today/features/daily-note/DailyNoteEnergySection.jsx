@@ -39,10 +39,10 @@ export default function DailyNoteEnergySection({ energy, onSelectEnergy }) {
           <CardIcon name="bolt" tone="blue" size="md" />
           <div className="min-w-0">
             <h3 className="text-sm font-black text-[var(--label)] m-0 truncate">
-              {isFa ? '۱. سطح انرژی و نشاط بدنی' : t('1. Energy & Vitality')}
+              {t("1. Energy & Vitality")}
             </h3>
             <p className="text-xs text-[var(--label-3)] m-0 mt-0.5 truncate font-medium">
-              {isFa ? 'ارزیابی آمادگی سیستم عصبی و توان بدنی' : t('CNS readiness & daily vitality')}
+              {t("CNS readiness & daily vitality")}
             </p>
           </div>
         </div>

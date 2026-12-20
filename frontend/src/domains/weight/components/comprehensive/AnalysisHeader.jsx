@@ -1,7 +1,7 @@
 import { useMemo } from 'react'
 import Icon from '@shared/ui/Icon.jsx'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
-import { QUICK_STEP_INDICES, STEP_GROUPS, STEP_HEADERS } from './step-presets.js'
+import { QUICK_STEP_INDICES, FULL_STEP_INDICES, STEP_GROUPS, STEP_HEADERS } from './step-presets.js'
 import { vibrate } from '@app/lib/sound.js'
 
 // The strip above the questions: step navigation, quick/full mode switch, the step counter,
@@ -54,7 +54,7 @@ export function AnalysisHeader({
   }, [activeSet, activeStepsList, currentStepPos, step])
 
   return (
-    <header className="mb-2 shrink-0 space-y-2.5 border-b border-[var(--border)] pb-3">
+    <header className="analysis-header mb-2 shrink-0 space-y-2 border-b border-[var(--border)] pb-3">
       {/* Top Control Bar */}
       <div className="flex items-center justify-between gap-2">
         {/* Chevron Nav on Right (Start in RTL): Right arrow (>) = Previous, Left arrow (<) = Next */}
@@ -65,7 +65,7 @@ export function AnalysisHeader({
             onClick={handlePrev}
             aria-label="مرحله قبل"
             title="مرحله قبل"
-            className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--surface-2)] text-[var(--label-2)] transition-colors hover:text-[var(--label)] active:scale-95 disabled:pointer-events-none disabled:opacity-30"
+            className="analysis-nav-button flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--surface-2)] text-[var(--label-2)] transition-colors hover:text-[var(--label)] active:scale-95 disabled:pointer-events-none disabled:opacity-30"
           >
             <Icon name="chevronRight" size={16} />
           </button>
@@ -75,7 +75,7 @@ export function AnalysisHeader({
             onClick={handleNext}
             aria-label="مرحله بعد"
             title="مرحله بعد"
-            className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--surface-2)] text-[var(--label-2)] transition-colors hover:text-[var(--label)] active:scale-95 disabled:pointer-events-none disabled:opacity-30"
+            className="analysis-next-shortcut flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--surface-2)] text-[var(--label-2)] transition-colors hover:text-[var(--label)] active:scale-95 disabled:pointer-events-none disabled:opacity-30"
           >
             <Icon name="chevronLeft" size={16} />
           </button>
@@ -128,7 +128,7 @@ export function AnalysisHeader({
             <Icon name="clipboard" size={14} className={!isQuickMode ? 'text-[#155dfc]' : 'text-[var(--label-3)]'} />
             <span>جامع</span>
             <span className={!isQuickMode ? 'text-[#155dfc]' : 'text-[var(--label-3)]'}>
-              {toPersianDigits(17)}
+              {toPersianDigits(FULL_STEP_INDICES.length)}
             </span>
           </button>
         </div>
@@ -140,7 +140,7 @@ export function AnalysisHeader({
             onClick={handleClose}
             aria-label="بستن"
             title="بستن"
-            className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--surface-2)] text-[var(--label-2)] transition-colors hover:text-[var(--label)] active:scale-95"
+            className="analysis-nav-button flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--surface-2)] text-[var(--label-2)] transition-colors hover:text-[var(--label)] active:scale-95"
           >
             <Icon name="xmark" size={16} />
           </button>
@@ -155,7 +155,7 @@ export function AnalysisHeader({
           </div>
           <div className="min-w-0">
             <div className="flex items-center gap-2">
-              <span className="truncate text-sm font-semibold text-[var(--label)]">
+              <span className="text-sm font-bold leading-relaxed text-[var(--label)]">
                 {currentMeta.titleFa}
               </span>
             </div>

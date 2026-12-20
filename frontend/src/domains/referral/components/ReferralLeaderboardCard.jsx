@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import React from 'react'
 import Icon from '@shared/ui/Icon.jsx'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
@@ -49,10 +50,10 @@ export default function ReferralLeaderboardCard({
           </div>
           <div>
             <h3 className="font-extrabold text-sm text-[var(--label)]">
-              {isFa ? 'برترین سفیران بیوپاد (جامعه کاربران)' : 'Top Ambassadors Leaderboard'}
+              {t("Top Ambassadors Leaderboard")}
             </h3>
             <p className="text-[11px] text-[var(--label-2)]">
-              {isFa ? 'ورزشکارانی که بیشترین دعوت موفق را داشته‌اند' : 'Users with the highest successful referrals'}
+              {t("Users with the highest successful referrals")}
             </p>
           </div>
         </div>
@@ -77,11 +78,11 @@ export default function ReferralLeaderboardCard({
               <div className="min-w-0">
                 <div className="flex items-center gap-1.5">
                   <span className="text-xs font-black text-[var(--label)] truncate">
-                    {item.name || (isFa ? 'ورزشکار بیوپاد' : 'BioPod Athlete')}
+                    {item.name || (t("BioPod Athlete"))}
                   </span>
                   {item.isMe && (
                     <span className="text-[9px] font-black px-1.5 py-0.2 rounded-md bg-amber-500 text-slate-950">
-                      {isFa ? 'شما' : 'You'}
+                      {t("You")}
                     </span>
                   )}
                 </div>

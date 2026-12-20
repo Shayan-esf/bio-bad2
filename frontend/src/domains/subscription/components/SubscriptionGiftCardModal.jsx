@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import { useEffect, useState } from 'react'
 import Icon from '@shared/ui/Icon.jsx'
 
@@ -51,10 +52,10 @@ export default function SubscriptionGiftCardModal({ open, isFa, onClose, onApply
             </span>
             <div className="min-w-0">
               <h3 id="gift-card-title" className="text-[15px] font-extrabold text-[var(--label)]">
-                {isFa ? 'کد گیفت کارت' : 'Gift card code'}
+                {t("Gift card code")}
               </h3>
               <p className="mt-0.5 text-[10.5px] leading-4 text-[var(--label-2)]">
-                {isFa ? 'فعال‌سازی اشتراک بدون پرداخت' : 'Activate without paying'}
+                {t("Activate without paying")}
               </p>
             </div>
           </div>
@@ -62,7 +63,7 @@ export default function SubscriptionGiftCardModal({ open, isFa, onClose, onApply
           <button
             type="button"
             onClick={onClose}
-            aria-label={isFa ? 'بستن' : 'Close'}
+            aria-label={t("Close")}
             className="-me-1 -mt-1 grid h-8 w-8 flex-none place-items-center rounded-full text-[var(--label-3)] transition-colors hover:bg-[var(--surface-2)] hover:text-[var(--label)]"
           >
             <Icon name="xmark" className="text-[15px]" />
@@ -70,7 +71,7 @@ export default function SubscriptionGiftCardModal({ open, isFa, onClose, onApply
         </div>
 
         <label htmlFor="gift-card-code" className="mb-1.5 block text-[11px] font-bold text-[var(--label-2)]">
-          {isFa ? 'کد گیفت کارت' : 'Gift card code'}
+          {t("Gift card code")}
         </label>
 
         <input
@@ -98,8 +99,8 @@ export default function SubscriptionGiftCardModal({ open, isFa, onClose, onApply
           className="h-12 w-full rounded-2xl bg-[var(--acc)] text-[13.5px] font-extrabold text-[var(--on-acc)] shadow-[0_6px_18px_-6px_var(--acc)] transition-transform active:scale-[0.98] disabled:opacity-40 disabled:shadow-none"
         >
           {busy
-            ? (isFa ? 'در حال بررسی...' : 'Checking...')
-            : (isFa ? 'فعال‌سازی اشتراک' : 'Activate subscription')}
+            ? (t("Checking..."))
+            : (t("Activate subscription"))}
         </button>
       </form>
     </div>

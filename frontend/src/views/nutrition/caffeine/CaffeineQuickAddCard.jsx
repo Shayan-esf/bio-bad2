@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import { useMemo } from 'react'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import {
@@ -33,14 +34,14 @@ export default function CaffeineQuickAddCard({
         mg,
         shortLabel:
           id === 'espresso'
-            ? (isFa ? 'اسپرسو' : 'Espresso')
+            ? (t("Espresso"))
             : id === 'double_espresso'
-              ? (isFa ? 'دبل شات' : 'Double')
+              ? (t("Double"))
               : id === 'brew'
-                ? (isFa ? 'قهوه دمی' : 'Brew')
+                ? (t("Brew"))
                 : id === 'tea_black'
-                  ? (isFa ? 'چای سیاه' : 'Black Tea')
-                  : (isFa ? 'پمپ تمرین' : 'Pre-Workout'),
+                  ? (t("Black Tea"))
+                  : (t("Pre-Workout")),
         isSafe: impact.isSafe,
       }
     }).filter(Boolean)
@@ -49,16 +50,16 @@ export default function CaffeineQuickAddCard({
   const canRepeatYesterday = isToday && entries.length === 0 && yesterdayEntries.length > 0
 
   return (
-    <section className="card mb-4 p-4" aria-label={isFa ? 'ثبت سریع کافئین' : 'Quick caffeine log'}>
+    <section className="card mb-4 p-4" aria-label={t("Quick caffeine log")}>
       <header className="mb-3 flex items-center justify-between gap-2">
         <div className="flex min-w-0 items-center gap-2.5">
           <CardIcon name="bolt" tone="coffee" size="sm" />
           <div className="min-w-0">
             <h3 className="m-0 text-sm font-black text-(--label)">
-              {isFa ? 'ثبت سریع با یک لمس' : '1-Tap Quick Log'}
+              {t("1-Tap Quick Log")}
             </h3>
             <p className="m-0 mt-0.5 text-[11px] text-(--label-2)">
-              {isFa ? 'نقطه سبز = الان برای خواب امشب ایمن است' : 'Green dot = sleep-safe right now'}
+              {t("Green dot = sleep-safe right now")}
             </p>
           </div>
         </div>
@@ -108,8 +109,8 @@ export default function CaffeineQuickAddCard({
             <span
               title={
                 item.isSafe
-                  ? (isFa ? 'ایمن برای خواب امشب' : 'Safe for bedtime')
-                  : (isFa ? 'ممکن است خواب را به تأخیر بیندازد' : 'May affect bedtime')
+                  ? (t("Safe for bedtime"))
+                  : (t("May affect bedtime"))
               }
               className={`size-2 shrink-0 rounded-full ${item.isSafe ? 'bg-emerald-500' : 'bg-amber-500'}`}
             />

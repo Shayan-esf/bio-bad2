@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n-core.js'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 
 // Intermittent fasting: the one place that decides whether the feature is on, how a start
@@ -198,8 +199,8 @@ export function formatClock(ms, { isFa = true, nowMs = Date.now() } = {}) {
   )
   const time = isFa ? toPersianDigits(hhmmOf(at)) : hhmmOf(at)
   let dayLabel = ''
-  if (dayOffset === 1) dayLabel = isFa ? 'فردا' : 'Tomorrow'
-  else if (dayOffset === -1) dayLabel = isFa ? 'دیروز' : 'Yesterday'
+  if (dayOffset === 1) dayLabel = t("Tomorrow")
+  else if (dayOffset === -1) dayLabel = t("Yesterday")
   else if (dayOffset !== 0) {
     dayLabel = isFa
       ? `${toPersianDigits(Math.abs(dayOffset))} روز ${dayOffset > 0 ? 'بعد' : 'پیش'}`

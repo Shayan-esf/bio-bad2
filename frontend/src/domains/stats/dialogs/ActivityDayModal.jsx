@@ -156,7 +156,7 @@ export default function ActivityDayModal({
                         </span>
                         <div className="min-w-0">
                           <div className="truncate text-sm font-bold text-[var(--label)]">
-                            {w.name || (isFa ? 'تمرین آزاد' : t('Freestyle'))}
+                            {w.name || (t("Freestyle"))}
                           </div>
                           <div className="mt-0.5 text-[11.5px] text-[var(--label-2)]">
                             {[
@@ -179,7 +179,7 @@ export default function ActivityDayModal({
                 className="mt-2 flex w-full items-center justify-center gap-2 rounded-full border border-[var(--sep)] bg-[var(--surface-2)] py-3.5 px-5 text-sm font-semibold text-[var(--label)] transition-colors hover:bg-[var(--surface-3)] active:scale-[0.99]"
               >
                 <Icon name="plus" size={16} />
-                <span>{isFa ? 'ثبت تمرین دیگر' : 'Log another workout'}</span>
+                <span>{t("Log another workout")}</span>
               </button>
             </div>
           ) : (
@@ -187,7 +187,7 @@ export default function ActivityDayModal({
               {isFrozen && (
                 <div className="mb-3 flex items-center gap-2 text-xs font-semibold text-[var(--acc)]">
                   <Icon name="snowflake" size={15} />
-                  <span>{isFa ? 'پیوستگی تمرین در این روز با فریز حفظ شده است.' : 'A freeze protected your streak on this day.'}</span>
+                  <span>{t("A freeze protected your streak on this day.")}</span>
                 </div>
               )}
               {note ? (
@@ -197,7 +197,7 @@ export default function ActivityDayModal({
                 </div>
               ) : !isFrozen && (
                 <p className="mt-1.5 mb-5 text-[13.5px] text-[var(--label-2)]">
-                  {isFa ? 'روز استراحت، تمرینی ثبت نشده.' : 'Rest day, nothing logged.'}
+                  {t("Rest day, nothing logged.")}
                 </p>
               )}
 
@@ -207,7 +207,7 @@ export default function ActivityDayModal({
                 className="flex w-full items-center justify-center gap-2 rounded-full border border-[var(--sep)] bg-[var(--surface-2)] py-3.5 px-5 text-sm font-semibold text-[var(--label)] transition-colors hover:bg-[var(--surface-3)] active:scale-[0.99]"
               >
                 <Icon name="plus" size={16} />
-                <span>{isFa ? 'ثبت تمرین' : 'Log a workout'}</span>
+                <span>{t("Log a workout")}</span>
               </button>
 
               {canAddNote && (
@@ -217,7 +217,7 @@ export default function ActivityDayModal({
                   className="mt-2.5 flex w-full items-center justify-center gap-1.5 py-2 text-xs font-medium text-[var(--label-2)] transition-colors hover:text-[var(--label)]"
                 >
                   <Icon name="memo" size={13} />
-                  <span>{note ? (isFa ? 'ویرایش یادداشت روزانه' : 'Edit day note') : (isFa ? 'افزودن یادداشت روزانه' : 'Add day note')}</span>
+                  <span>{note ? (t("Edit day note")) : (t("Add day note"))}</span>
                 </button>
               )}
             </div>

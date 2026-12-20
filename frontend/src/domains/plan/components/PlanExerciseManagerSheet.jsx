@@ -135,7 +135,7 @@ export default function PlanExerciseManagerSheet({ close, nav }) {
       message: isFa
         ? 'این حرکت از روتین حذف خواهد شد.'
         : t('This exercise will be removed from the routine.'),
-      confirmText: isFa ? 'حذف حرکت' : t('Delete'),
+      confirmText: t("Delete"),
       danger: true,
       onConfirm: () => {
         update(s => {
@@ -167,7 +167,7 @@ export default function PlanExerciseManagerSheet({ close, nav }) {
           </div>
           <div>
             <h3 className="text-base font-extrabold m-0 leading-tight">
-              {isFa ? 'مدیریت و حذف تمارین' : t('Manage & delete exercises')}
+              {t("Manage & delete exercises")}
             </h3>
             <p className="text-[11px] text-[var(--label-3)] m-0 mt-0.5">
               {isFa
@@ -180,8 +180,8 @@ export default function PlanExerciseManagerSheet({ close, nav }) {
           type="button"
           className="iconbtn"
           onClick={close}
-          aria-label={isFa ? 'بستن' : t('Close')}
-          title={isFa ? 'بستن' : t('Close')}
+          aria-label={t("Close")}
+          title={t("Close")}
         >
           <Icon name="xmark" />
         </button>
@@ -193,7 +193,7 @@ export default function PlanExerciseManagerSheet({ close, nav }) {
           <input
             type="text"
             className="w-full bg-[var(--surface-2)] border border-[var(--sep)] rounded-xl py-1.5 px-8 text-xs text-[var(--label-1)] placeholder-[var(--label-3)] outline-none focus:border-blue-500"
-            placeholder={isFa ? 'جستجوی نام تمرین یا روتین...' : t('Search exercises or routines...')}
+            placeholder={t("Search exercises or routines...")}
             value={search}
             onChange={e => setSearch(e.target.value)}
           />
@@ -218,8 +218,8 @@ export default function PlanExerciseManagerSheet({ close, nav }) {
             onClick={selectAll}
           >
             {selectedKeys.size === allItems.length
-              ? (isFa ? 'لغو انتخاب' : t('Deselect all'))
-              : (isFa ? 'انتخاب همه' : t('Select all'))}
+              ? (t("Deselect all"))
+              : (t("Select all"))}
           </button>
         )}
       </div>
@@ -237,7 +237,7 @@ export default function PlanExerciseManagerSheet({ close, nav }) {
             className="text-[11px] underline bg-transparent border-0 cursor-pointer font-bold text-red-600 dark:text-red-400"
             onClick={() => setSelectedKeys(new Set())}
           >
-            {isFa ? 'پاک کردن انتخاب‌ها' : t('Clear')}
+            {t("Clear")}
           </button>
         </div>
       )}
@@ -249,8 +249,8 @@ export default function PlanExerciseManagerSheet({ close, nav }) {
             <Icon name="dumbbell" style={{ fontSize: 32, opacity: 0.4 }} className="mx-auto mb-2" />
             <p className="m-0 font-medium">
               {search
-                ? (isFa ? 'هیچ تمرینی مطابق با جستجو پیدا نشد.' : t('No exercises match your search.'))
-                : (isFa ? 'هیچ روتین یا تمرینی در برنامه وجود ندارد.' : t('Your plan is empty.'))}
+                ? (t("No exercises match your search."))
+                : (t("Your plan is empty."))}
             </p>
           </div>
         ) : (
@@ -271,7 +271,7 @@ export default function PlanExerciseManagerSheet({ close, nav }) {
                       <Icon name={glyphOf(r.emoji)} style={{ fontSize: 13 }} />
                     </span>
                     <span className="font-extrabold text-sm truncate">
-                      {r.name || (isFa ? 'روتین بدون نام' : t('Unnamed routine'))}
+                      {r.name || (t("Unnamed routine"))}
                     </span>
                     <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-[var(--surface-3)] text-[var(--label-2)] shrink-0 whitespace-nowrap">
                       {isFa ? `${toPersianDigits(exercises.length)} حرکت` : `${exercises.length} ex`}
@@ -284,8 +284,8 @@ export default function PlanExerciseManagerSheet({ close, nav }) {
                     onClick={() => toggleSelectRoutine(r.id, exercises)}
                   >
                     {allRoutineSelected
-                      ? (isFa ? 'لغو' : t('Deselect'))
-                      : (isFa ? 'انتخاب' : t('Select'))}
+                      ? (t("Deselect"))
+                      : (t("Select"))}
                   </button>
                 </div>
 
@@ -346,7 +346,7 @@ export default function PlanExerciseManagerSheet({ close, nav }) {
                             e.stopPropagation()
                             deleteSingle(r.id, ex.idx, ex.name)
                           }}
-                          title={isFa ? 'حذف این تمرین' : t('Delete exercise')}
+                          title={t("Delete exercise")}
                           aria-label={isFa ? `حذف ${ex.name}` : t('Delete {0}', ex.name)}
                         >
                           <Icon name="trash" style={{ fontSize: 14 }} />
@@ -379,7 +379,7 @@ export default function PlanExerciseManagerSheet({ close, nav }) {
               ? (isFa
                   ? `حذف تمارین انتخاب‌شده (${toPersianDigits(selectedKeys.size)})`
                   : t('Delete selected ({0})', selectedKeys.size))
-              : (isFa ? 'تمرینی انتخاب نشده' : t('No exercises selected'))}
+              : (t("No exercises selected"))}
           </span>
         </button>
 
@@ -391,10 +391,10 @@ export default function PlanExerciseManagerSheet({ close, nav }) {
               nav('/settings/plan')
             }}
             className="py-2.5 px-3 rounded-xl font-bold text-xs bg-[var(--surface-2)] hover:bg-[var(--surface-3)] text-[var(--label-2)] border border-[var(--sep)] flex items-center gap-1.5 transition-colors cursor-pointer shrink-0"
-            title={isFa ? 'صفحه کامل تنظیمات برنامه' : t('All plan settings')}
+            title={t("All plan settings")}
           >
             <Icon name="gear" style={{ fontSize: 13 }} />
-            <span className="hidden sm:inline">{isFa ? 'تنظیمات برنامه' : t('Settings')}</span>
+            <span className="hidden sm:inline">{t("Settings")}</span>
           </button>
         )}
       </div>

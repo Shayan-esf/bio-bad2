@@ -1,7 +1,7 @@
 import React, { useMemo } from 'react'
 import Icon from '@shared/ui/Icon.jsx'
 import { toPersianDigits, getPersianDate } from '@shared/lib/i18n/persian-date.js'
-import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
+import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import { todayISO, isoOf } from '@shared/lib/i18n/format.js'
 
 const WEEKDAYS_FA = ['ش', 'ی', 'د', 'س', 'چ', 'پ', 'ج']
@@ -44,11 +44,11 @@ export default function SleepWeekCalendarStrip({
         <div className="flex items-center gap-2">
           <Icon name="calendar" style={{ fontSize: 14, color: '#9333EA' }} />
           <span className="text-[12.5px] font-black text-[var(--label)]">
-            {isFa ? 'تقویم خواب هفتگی Health Connect' : 'Weekly Sleep Calendar'}
+            {t("Weekly Sleep Calendar")}
           </span>
         </div>
         <span className="text-[10.5px] font-bold text-purple-600 dark:text-purple-400 bg-purple-500/10 px-2 py-0.5 rounded-full">
-          {isFa ? '۷ روز اخیر' : 'Last 7 Days'}
+          {t("Last 7 Days")}
         </span>
       </div>
 

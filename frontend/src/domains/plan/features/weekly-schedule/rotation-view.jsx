@@ -31,7 +31,7 @@ export function renderNextUp({ isFa, nextRoutine }) {
                           {trRoutineName(nextRoutine.name)}
                         </span>
                         <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-black bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/25 flex-none">
-                          {isFa ? 'نوبت بعدی' : 'Next Up'}
+                          {t("Next Up")}
                         </span>
                       </div>
                       <div className="text-xs font-semibold text-[var(--label-2)] mt-0.5 truncate">
@@ -50,7 +50,7 @@ export function renderNextUp({ isFa, nextRoutine }) {
                     onClick={() => startFlow([nextRoutine.id])}
                   >
                     <Icon name="play" style={{ fontSize: 12 }} />
-                    <span>{isFa ? 'شروع تمرین' : t('Start')}</span>
+                    <span>{t("Start")}</span>
                   </button>
                 </div>
   )
@@ -192,14 +192,14 @@ export function renderLoopRows({ S, addToSeq, checkCardio, checkWarmup, editing,
                                 {isCardio && (
                                   <span className="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full text-[9.5px] font-black bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/25 flex-none">
                                     <Icon name="figureRun" style={{ fontSize: 9 }} />
-                                    <span>{isFa ? 'هوازی' : 'Cardio'}</span>
+                                    <span>{t("Cardio")}</span>
                                   </span>
                                 )}
 
                                 {isWarmup && (
                                   <span className="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full text-[9.5px] font-black bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/25 flex-none">
                                     <Icon name="flame" style={{ fontSize: 9 }} />
-                                    <span>{isFa ? 'گرم کردن' : 'Warm-up'}</span>
+                                    <span>{t("Warm-up")}</span>
                                   </span>
                                 )}
                               </div>
@@ -226,7 +226,7 @@ export function renderLoopRows({ S, addToSeq, checkCardio, checkWarmup, editing,
                             {isNext && !editing && (
                               <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-black bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/25 flex-none">
                                 <span className="w-1.5 h-1.5 rounded-full bg-amber-500 animate-ping flex-none" />
-                                <span>{isFa ? 'نوبت بعدی' : 'Next Up'}</span>
+                                <span>{t("Next Up")}</span>
                               </span>
                             )}
 
@@ -241,7 +241,7 @@ export function renderLoopRows({ S, addToSeq, checkCardio, checkWarmup, editing,
                                   e.stopPropagation()
                                   toggleRotation(id)
                                 }}
-                                title={isFa ? 'نمایش/بستن جزئیات حرکات' : 'Toggle preview'}
+                                title={t("Toggle preview")}
                               >
                                 <Icon name="chevronRight" style={{ fontSize: 12 }} />
                               </span>
@@ -300,11 +300,11 @@ export function renderLoopRows({ S, addToSeq, checkCardio, checkWarmup, editing,
                                     <div className="min-w-0">
                                       <div className="flex items-center gap-1.5 flex-wrap">
                                         <span className="text-xs font-black text-emerald-700 dark:text-emerald-300">
-                                          {isFa ? 'روتین با موفقیت تکمیل شد' : t('Workout completed!')}
+                                          {t("Workout completed!")}
                                         </span>
                                         <span className="inline-flex items-center gap-1 px-2 py-0.2 rounded-full text-[9.5px] font-black bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">
                                           <Icon name="check" style={{ fontSize: 9 }} />
-                                          <span>{isFa ? 'تأیید شد' : t('Done')}</span>
+                                          <span>{t("Done")}</span>
                                         </span>
                                       </div>
                                       <div className="text-[10.5px] font-medium text-[var(--label-2)] mt-0.5 truncate flex items-center gap-1.5 flex-wrap">
@@ -333,10 +333,10 @@ export function renderLoopRows({ S, addToSeq, checkCardio, checkWarmup, editing,
                                         }
                                       }}
                                       className="px-2.5 py-1.5 rounded-xl text-[11px] font-black text-emerald-700 dark:text-emerald-300 bg-emerald-500/15 hover:bg-emerald-500/25 active:scale-95 transition-all flex items-center gap-1 cursor-pointer border border-emerald-500/25 shadow-2xs"
-                                      title={isFa ? 'مشاهده و خروجی گزارش جلسه تمرین' : t('View and export session report')}
+                                      title={t("View and export session report")}
                                     >
                                       <Icon name="documentText" style={{ fontSize: 12 }} />
-                                      <span>{isFa ? 'گزارش و خروجی' : t('Export Report')}</span>
+                                      <span>{t("Export Report")}</span>
                                     </button>
 
                                     <button
@@ -350,10 +350,10 @@ export function renderLoopRows({ S, addToSeq, checkCardio, checkWarmup, editing,
                                         }
                                       }}
                                       className="px-2.5 py-1.5 rounded-xl text-[11px] font-black text-white bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 active:scale-95 transition-all flex items-center gap-1 cursor-pointer border-0 shadow-2xs"
-                                      title={isFa ? 'رفتن به صفحه تاریخچه و گزارش‌ها' : t('Go to history page')}
+                                      title={t("Go to history page")}
                                     >
                                       <Icon name="arrowUpRight" style={{ fontSize: 12 }} />
-                                      <span>{isFa ? 'صفحه تاریخچه' : t('History')}</span>
+                                      <span>{t("History")}</span>
                                     </button>
                                   </div>
                                 </div>
@@ -369,7 +369,7 @@ export function renderLoopRows({ S, addToSeq, checkCardio, checkWarmup, editing,
                       <SwipeRow
                         key={id}
                         {...reorderProps}
-                        deleteLabel={isFa ? 'حذف از چرخه' : t('Remove')}
+                        deleteLabel={t("Remove")}
                         deleteIcon="minus"
                         onDelete={() => takeOut(id)}
                       >
@@ -383,11 +383,11 @@ export function renderLoopRows({ S, addToSeq, checkCardio, checkWarmup, editing,
                   <div className="w-14 h-14 rounded-2xl bg-[var(--surface-2)] text-[var(--label-1)] flex items-center justify-center" aria-hidden="true"><Icon name="repeat" size={24} /></div>
                   <div className="text-base font-extrabold text-[var(--label-1)]">{t('No rotation yet.')}</div>
                   <p className="m-0 max-w-xs text-xs leading-relaxed text-[var(--label-2)]">
-                    {isFa ? 'روتین‌ها را به ترتیب دلخواه اضافه کنید تا بدون وابستگی به روزهای هفته اجرا شوند.' : 'Add routines in order and follow them without fixed weekdays.'}
+                    {t("Add routines in order and follow them without fixed weekdays.")}
                   </p>
                   <button type="button" onClick={addToSeq}
                     className="mt-2 min-h-12 w-full max-w-sm rounded-xl bg-black px-4 text-sm font-bold text-white transition-opacity hover:opacity-90 dark:bg-white dark:text-black">
-                    {isFa ? 'افزودن روتین به چرخه' : 'Add routine to rotation'}
+                    {t("Add routine to rotation")}
                   </button>
                 </div>
               )
@@ -414,7 +414,7 @@ export function renderRotationButtons({ adopt, external, isFa, liveQ, recovery, 
                     onClick={() => update(s => startNewPass(s))}
                   >
                     <Icon name="reset" style={{ fontSize: 12 }} />
-                    <span>{isFa ? 'شروع مجدد چرخه از ابتدا' : t('Start the loop over')}</span>
+                    <span>{t("Start the loop over")}</span>
                   </button>
                 )}
 
@@ -425,7 +425,7 @@ export function renderRotationButtons({ adopt, external, isFa, liveQ, recovery, 
                     onClick={() => update(s => startPass(s))}
                   >
                     <Icon name="play" style={{ fontSize: 12 }} />
-                    <span>{isFa ? 'فعال‌سازی و شروع چرخه' : t('Start the loop')}</span>
+                    <span>{t("Start the loop")}</span>
                   </button>
                 )}
               </div>
@@ -444,7 +444,7 @@ export function renderLoopHint({ qv }) {
 export function renderFixedDays({ dayRow, extraRoutines, isFa, plannedDays, dayRowScope }) {
   return (
     <div className="flex flex-col gap-2 pt-2 border-t border-[var(--sep)]">
-                  <h4 className="sec text-xs font-extrabold text-[var(--label-1)] m-0">{isFa ? 'همچنین در روزهای مشخص هفتگی' : 'Also on fixed days'}</h4>
+                  <h4 className="sec text-xs font-extrabold text-[var(--label-1)] m-0">{t("Also on fixed days")}</h4>
                   <div className="flex flex-col gap-2">
                     {plannedDays.map(d => dayRow(d, extraRoutines(d), dayRowScope))}
                   </div>

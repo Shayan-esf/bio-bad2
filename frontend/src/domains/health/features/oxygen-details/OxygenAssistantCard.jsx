@@ -1,6 +1,6 @@
 import { useNavigate } from 'react-router-dom'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
-import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
+import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import Icon from '@shared/ui/Icon.jsx'
 
 /**
@@ -18,8 +18,8 @@ export default function OxygenAssistantCard({
   const isFa = baseLang(getLang()) === 'fa'
 
   const messageTitle = !hasData
-    ? (isFa ? 'نیاز به ثبت داده اکسیژن' : 'Oxygen Data Required')
-    : (isFa ? 'اکسیژن خونت در محدوده خوبه' : 'Blood oxygen in healthy range')
+    ? (t("Oxygen Data Required"))
+    : (t("Blood oxygen in healthy range"))
 
   const messageBody = !hasData
     ? (isFa
@@ -54,10 +54,10 @@ export default function OxygenAssistantCard({
           </div>
           <div>
             <h4 className="text-[14px] font-bold text-[#0A090A] dark:text-white m-0 leading-tight">
-              {isFa ? 'تحلیل اکسیژن خون' : 'Blood Oxygen Analysis'}
+              {t("Blood Oxygen Analysis")}
             </h4>
             <span className="text-[10px] text-[#777677] dark:text-slate-400 block mt-0.5">
-              {isFa ? 'دستیار زیست‌سنجی' : 'Biometric Assistant'}
+              {t("Biometric Assistant")}
             </span>
           </div>
         </div>
@@ -66,7 +66,7 @@ export default function OxygenAssistantCard({
           type="button"
           onClick={handleOpenAssistant}
           className="w-10 h-10 rounded-2xl bg-white/80 dark:bg-slate-800/80 hover:bg-white dark:hover:bg-slate-700 text-[#0A090A] dark:text-white border border-slate-200/60 dark:border-white/10 flex items-center justify-center transition-all active:scale-95 cursor-pointer shadow-xs"
-          title={isFa ? 'باز کردن تحلیل اکسیژن خون' : 'Open Blood Oxygen Analysis'}
+          title={t("Open Blood Oxygen Analysis")}
         >
           <Icon name="messageSquare" size={17} className="opacity-80" />
         </button>
@@ -85,13 +85,13 @@ export default function OxygenAssistantCard({
         <div className="flex items-center gap-2 flex-wrap mt-3">
           <div className="px-2.5 py-1 rounded-xl bg-[#EDF8FF] dark:bg-sky-950/40 text-[#1976B5] dark:text-sky-300 text-[10.5px] font-bold flex items-center gap-1.5 border border-sky-200/40 dark:border-sky-800/30">
             <span className="w-1.5 h-1.5 rounded-full bg-[#41B0F1] shrink-0" />
-            <span>{isFa ? 'میانگین:' : 'Average:'}</span>
+            <span>{t("Average:")}</span>
             <span className="font-mono">{!hasData || avgSpo2 == null ? '--' : `${toPersianDigits(avgSpo2)}٪`}</span>
           </div>
 
           <div className="px-2.5 py-1 rounded-xl bg-[#EDF8FF] dark:bg-sky-950/40 text-[#1976B5] dark:text-sky-300 text-[10.5px] font-bold flex items-center gap-1.5 border border-sky-200/40 dark:border-sky-800/30">
             <span className="w-1.5 h-1.5 rounded-full bg-[#41B0F1] shrink-0" />
-            <span>{isFa ? 'کمینه:' : 'Minimum:'}</span>
+            <span>{t("Minimum:")}</span>
             <span className="font-mono">{!hasData || minSpo2 == null ? '--' : `${toPersianDigits(minSpo2)}٪`}</span>
           </div>
         </div>

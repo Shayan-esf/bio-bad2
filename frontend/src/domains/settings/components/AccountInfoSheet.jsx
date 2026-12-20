@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import React from 'react'
 import Icon from '@shared/ui/Icon.jsx'
 import { withProfileUpdated } from '@shared/lib/profile/profile-model.js'
@@ -78,7 +79,7 @@ export default function AccountInfoSheet({ S, update, toast, close, isFa = true 
       })
       try { syncProfileFields(activeProfile, update) } catch {}
     }
-    if (toast) toast(isFa ? 'اطلاعات حساب و پرسش‌نامه با موفقیت ذخیره و همگام شد.' : 'Account info & questionnaire synchronized successfully.')
+    if (toast) toast(t("Account info & questionnaire synchronized successfully."))
     close()
   }
 
@@ -88,10 +89,10 @@ export default function AccountInfoSheet({ S, update, toast, close, isFa = true 
       <div className="flex items-center justify-between pb-3 border-b border-black/5 dark:border-white/10 mb-4">
         <div>
           <h2 className="text-[16px] font-black text-[var(--label)] leading-tight">
-            {isFa ? 'اطلاعات حساب و پرونده بیومتریک' : 'Account Info & Biometrics'}
+            {t("Account Info & Biometrics")}
           </h2>
           <div className="text-[11px] text-[var(--label-3)] mt-0.5">
-            {isFa ? 'مشخصات هویتی، سلامت، اهداف ورزشی و پرسش‌نامه جامع' : 'Identity, base health metrics & full questionnaire'}
+            {t("Identity, base health metrics & full questionnaire")}
           </div>
         </div>
         <button
@@ -191,7 +192,7 @@ export default function AccountInfoSheet({ S, update, toast, close, isFa = true 
           onClick={close}
           className="px-4 py-2.5 rounded-xl bg-[var(--surface-2)] hover:bg-[var(--surface-3)] text-[12.5px] font-extrabold text-[var(--label-2)] transition-colors cursor-pointer"
         >
-          {isFa ? 'انصراف' : 'Cancel'}
+          {t("Cancel")}
         </button>
         <button
           type="button"
@@ -199,7 +200,7 @@ export default function AccountInfoSheet({ S, update, toast, close, isFa = true 
           className="flex-1 py-2.5 rounded-xl bg-[#0284C7] hover:bg-[#0369A1] text-white text-[13px] font-extrabold shadow-md transition-all cursor-pointer flex justify-center items-center gap-2"
         >
           <Icon name="check" style={{ fontSize: 13 }} />
-          <span>{isFa ? 'ذخیره مشخصات' : 'Save Profile'}</span>
+          <span>{t("Save Profile")}</span>
         </button>
       </div>
     </div>

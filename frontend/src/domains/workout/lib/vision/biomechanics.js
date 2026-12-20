@@ -72,9 +72,9 @@ export class LandmarkSmoother {
       const keyY = `${idx}_y`;
       const keyZ = `${idx}_z`;
 
-      if (!this.filters.has(keyX)) this.filters.set(keyX, new OneEuroFilter());
-      if (!this.filters.has(keyY)) this.filters.set(keyY, new OneEuroFilter());
-      if (!this.filters.has(keyZ)) this.filters.set(keyZ, new OneEuroFilter());
+      if (!this.filters.has(keyX)) this.filters.set(keyX, new OneEuroFilter({ minCutoff: 2.3 }));
+      if (!this.filters.has(keyY)) this.filters.set(keyY, new OneEuroFilter({ minCutoff: 2.3 }));
+      if (!this.filters.has(keyZ)) this.filters.set(keyZ, new OneEuroFilter({ minCutoff: 2.3 }));
 
       return {
         ...pt,
@@ -168,7 +168,7 @@ export function calculateRomPct(currentAngle, startAngle, targetAngle) {
  * @param {Array} landmarks MediaPipe 33 landmarks
  * @returns {'front' | 'side_left' | 'side_right' | 'back'}
  */
-export function detectUserOrientation(landmarks) {
+export function detectUserOrientation(landmarks, imageAspect = 1) {
   if (!landmarks || landmarks.length < 25) return 'front';
 
   const leftShoulder = landmarks[11];
@@ -179,11 +179,13 @@ export function detectUserOrientation(landmarks) {
 
   if (!leftShoulder || !rightShoulder || !leftHip || !rightHip) return 'front';
 
-  const shoulderWidth = Math.abs(leftShoulder.x - rightShoulder.x);
-  const hipWidth = Math.abs(leftHip.x - rightHip.x);
-  const torsoHeight = Math.abs((leftShoulder.y + rightShoulder.y) / 2 - (leftHip.y + rightHip.y) / 2);
-
-  const aspect = shoulderWidth / Math.max(0.01, torsoHeight);
+  // The torso is horizontal during a push-up. Use its projected length in either posture.
+  const shoulderWidth = Math.hypot((leftShoulder.x - rightShoulder.x) * imageAspect, leftShoulder.y - rightShoulder.y);
+  const torsoLength = Math.hypot(
+    (leftShoulder.x + rightShoulder.x - leftHip.x - rightHip.x) * imageAspect / 2,
+    (leftShoulder.y + rightShoulder.y - leftHip.y - rightHip.y) / 2,
+  );
+  const aspect = shoulderWidth / Math.max(0.01, torsoLength);
 
   // Narrow aspect indicates side profile
   if (aspect < 0.35) {
@@ -812,10 +814,10 @@ export function evaluateSymmetry(leftAngle, rightAngle, rule) {
     const isArmRaise = rule?.id === 'lateral_raise' || rule?.id === 'front_raise' || rule?.primaryJoint === 'shoulder';
     if (romDiff < 0) {
       status = 'left_low';
-      hint = isArmRaise ? 'سمت چپ کمی پایین‌تر است.' : 'تعادل سمت چپ را با راست هم‌سطح نگه دار.';
+      hint = isArmRaise ? 'Left side is slightly lower.' : 'Keep your left side level with the right.';
     } else {
       status = 'right_low';
-      hint = isArmRaise ? 'سمت راست کمی پایین‌تر است.' : 'تعادل سمت راست را با چپ هم‌سطح نگه دار.';
+      hint = isArmRaise ? 'Right side is slightly lower.' : 'Keep your right side level with the left.';
     }
   }
   return {
@@ -894,8 +896,8 @@ export function getDistanceFramingHint(landmarks, athleteProfile) {
   // Taller users need to step back slightly earlier to keep full limb arcs in frame
   const maxTorso = 0.66 / Math.sqrt(heightScale);
   const minTorso = 0.14 * Math.sqrt(heightScale);
-  if (torsoLen > maxTorso) return 'کمی از دوربین عقب‌تر بایست تا کل حرکت در کادر بماند.';
-  if (torsoLen < minTorso) return 'کمی به دوربین نزدیک‌تر شو تا دقت ردیابی بیشتر شود.';
+  if (torsoLen > maxTorso) return 'Step slightly back so your full movement stays in frame.';
+  if (torsoLen < minTorso) return 'Step slightly closer for better tracking accuracy.';
   return null;
 }
 

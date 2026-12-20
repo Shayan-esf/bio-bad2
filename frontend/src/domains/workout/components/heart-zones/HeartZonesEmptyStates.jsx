@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import Icon from '@shared/ui/Icon.jsx'
 import { HealthConnectModalSheet } from '@domains/health/index.js'
 
@@ -20,7 +21,7 @@ export function HeartZonesUnsyncedCard({ isFa, showConnectModal, setShowConnectM
             <Icon name="heart" size={16} />
           </span>
           <h3 className="text-sm font-bold text-slate-900 dark:text-white m-0">
-            {isFa ? 'زون‌های ضربان قلب و چربی‌سوزی' : 'Heart Rate & Fat Burn Zones'}
+            {t("Heart Rate & Fat Burn Zones")}
           </h3>
         </div>
         <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-500">
@@ -33,7 +34,7 @@ export function HeartZonesUnsyncedCard({ isFa, showConnectModal, setShowConnectM
           <Icon name="sensors" size={20} />
         </div>
         <div className="text-xs font-bold text-slate-800 dark:text-slate-200 mb-1">
-          {isFa ? 'داده‌های ضربان قلب برای این تمرین همگام نشده است' : 'Heart rate telemetry not synced for this session'}
+          {t("Heart rate telemetry not synced for this session")}
         </div>
         <p className="text-[11px] text-slate-500 dark:text-slate-400 max-w-sm mx-auto mb-3 leading-relaxed">
           {isFa
@@ -46,7 +47,7 @@ export function HeartZonesUnsyncedCard({ isFa, showConnectModal, setShowConnectM
           className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-bold hover:opacity-90 active:scale-95 transition-all cursor-pointer shadow-xs"
         >
           <Icon name="sparkles" size={13} />
-          <span>{isFa ? 'اتصال ساعت به Health Connect' : 'Connect Health Connect'}</span>
+          <span>{t("Connect Health Connect")}</span>
         </button>
       </div>
 

@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
+import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import Icon from '@shared/ui/Icon.jsx'
 import { DEFAULT_WOMENS_MODULES } from '../../lib/womens/womens-model.js'
 import CycleSettingsTab from './CycleSettingsTab.jsx'
@@ -92,10 +92,10 @@ export default function CycleModulesConfigModal({
           <div className="p-4 border-b border-slate-100 dark:border-white/5 flex items-center justify-between">
             <div>
               <h3 className="text-[14.5px] font-extrabold text-[#0A090A] dark:text-white m-0">
-                {isFa ? 'تنظیمات و شخصی‌سازی ماژول‌ها' : 'Settings & Modules'}
+                {t("Settings & Modules")}
               </h3>
               <p className="text-[11px] text-[#777677] dark:text-slate-400 m-0 mt-0.5">
-                {isFa ? 'پیکربندی پارامترهای بیولوژیک و کارت‌های فعال' : 'Configure cycle parameters & cards'}
+                {t("Configure cycle parameters & cards")}
               </p>
             </div>
             <button
@@ -118,7 +118,7 @@ export default function CycleModulesConfigModal({
                   : 'text-slate-500 dark:text-slate-400 hover:text-slate-800'
               }`}
             >
-              {isFa ? 'ماژول‌های صفحه' : 'Modules'}
+              {t("Modules")}
             </button>
             <button
               type="button"
@@ -129,7 +129,7 @@ export default function CycleModulesConfigModal({
                   : 'text-slate-500 dark:text-slate-400 hover:text-slate-800'
               }`}
             >
-              {isFa ? 'تنظیمات چرخه و بارداری' : 'Cycle Settings'}
+              {t("Cycle Settings")}
             </button>
           </div>
 
@@ -201,7 +201,7 @@ export default function CycleModulesConfigModal({
               onClick={handleResetDefaults}
               className="px-3 py-2 rounded-xl text-[11px] font-bold text-slate-500 hover:text-slate-800 dark:text-slate-400 transition-colors"
             >
-              {isFa ? 'پیش‌فرض' : 'Reset'}
+              {t("Reset")}
             </button>
 
             <button
@@ -209,7 +209,7 @@ export default function CycleModulesConfigModal({
               onClick={handleSaveAndClose}
               className="px-5 py-2 rounded-xl bg-rose-500 hover:bg-rose-600 text-white text-[12px] font-extrabold shadow-md active:scale-95 transition-all cursor-pointer"
             >
-              {isFa ? 'ذخیره تنظیمات' : 'Save Changes'}
+              {t("Save Changes")}
             </button>
           </div>
         </motion.div>

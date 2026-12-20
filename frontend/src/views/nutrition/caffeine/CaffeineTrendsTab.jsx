@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import { useState, useMemo } from 'react'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import {
@@ -114,7 +115,7 @@ export function CaffeineTrendsTab({
         <div className="mb-4 grid grid-cols-2 gap-2">
           <div className="rounded-xl bg-black/[0.035] p-2.5 dark:bg-white/[0.06]">
             <div className="text-[10px] font-semibold text-(--label-2)">
-              {isFa ? 'روزهای پاک بدون تداخل' : 'Sleep-Clean Days'}
+              {t("Sleep-Clean Days")}
             </div>
             <div className="mt-1 text-sm font-black tabular-nums text-emerald-600 dark:text-emerald-400">
               {toPersianDigits(activeTrend.cleanDaysCount)}{' '}
@@ -123,18 +124,18 @@ export function CaffeineTrendsTab({
           </div>
           <div className="rounded-xl bg-black/[0.035] p-2.5 dark:bg-white/[0.06]">
             <div className="text-[10px] font-semibold text-(--label-2)">
-              {isFa ? 'استریک خواب پاک' : 'Clean Sleep Streak'}
+              {t("Clean Sleep Streak")}
             </div>
             <div className="mt-1 flex items-center gap-1 text-sm font-black tabular-nums text-[#A77450]">
               <Icon name="flame" size={13} />
               <span>
-                {toPersianDigits(cleanStreak)} {isFa ? 'روز' : 'days'}
+                {toPersianDigits(cleanStreak)} {t("days")}
               </span>
             </div>
           </div>
           <div className="rounded-xl bg-black/[0.035] p-2.5 dark:bg-white/[0.06]">
             <div className="text-[10px] font-semibold text-(--label-2)">
-              {isFa ? 'کل کافئین دوره' : 'Period Total'}
+              {t("Period Total")}
             </div>
             <div className="mt-1 text-sm font-black tabular-nums text-(--label)">
               {toPersianDigits(activeTrend.totalPeriodMg)} mg
@@ -142,7 +143,7 @@ export function CaffeineTrendsTab({
           </div>
           <div className="rounded-xl bg-black/[0.035] p-2.5 dark:bg-white/[0.06]">
             <div className="text-[10px] font-semibold text-(--label-2)">
-              {isFa ? 'روزهای مصرف دیرهنگام' : 'Late Days'}
+              {t("Late Days")}
             </div>
             <div
               className={`mt-1 text-sm font-black tabular-nums ${
@@ -151,7 +152,7 @@ export function CaffeineTrendsTab({
                   : 'text-emerald-600 dark:text-emerald-400'
               }`}
             >
-              {toPersianDigits(activeTrend.lateDaysCount)} {isFa ? 'روز' : 'days'}
+              {toPersianDigits(activeTrend.lateDaysCount)} {t("days")}
             </div>
           </div>
         </div>
@@ -226,11 +227,11 @@ export function CaffeineTrendsTab({
         <div className="mt-2.5 flex items-center justify-center gap-4 text-[10.5px] text-(--label-2)">
           <span className="flex items-center gap-1">
             <span className="h-2 w-2 rounded-full bg-[#A77450]" />
-            {isFa ? 'در پنجره مجاز' : 'Within window'}
+            {t("Within window")}
           </span>
           <span className="flex items-center gap-1">
             <span className="h-2 w-2 rounded-full bg-amber-600" />
-            {isFa ? 'دیرهنگام / بالای سقف' : 'Late / Over cap'}
+            {t("Late / Over cap")}
           </span>
         </div>
       </section>
@@ -274,14 +275,14 @@ export function CaffeineTrendsTab({
               {isFa ? `توزیع منابع کافئین (${toPersianDigits(rangeDays)} روز)` : `Caffeine Sources (${rangeDays}d)`}
             </h3>
             <p className="m-0 mt-0.5 text-[11px] text-(--label-2)">
-              {isFa ? 'سهم هر نوع نوشیدنی از کل مصرف دوره' : 'Share of each source in this period'}
+              {t("Share of each source in this period")}
             </p>
           </div>
         </div>
 
         {activeKinds.length === 0 ? (
           <div className="rounded-xl bg-(--surface-2) px-4 py-5 text-center text-xs text-(--label-2)">
-            {isFa ? 'هنوز داده‌ای در این بازه ثبت نشده است.' : 'No caffeine sources logged in this range.'}
+            {t("No caffeine sources logged in this range.")}
           </div>
         ) : (
           <div className="flex flex-col gap-3">
@@ -327,10 +328,10 @@ export function CaffeineTrendsTab({
             <CardIcon name="moon" tone="purple" size="sm" />
             <div>
               <h3 className="m-0 text-sm font-black text-(--label)">
-                {isFa ? 'تأثیر واقعی کافئین بر خوابت (۱۴ روز)' : 'Caffeine × Sleep Impact (14d)'}
+                {t("Caffeine × Sleep Impact (14d)")}
               </h3>
               <p className="m-0 mt-0.5 text-[11px] text-(--label-2)">
-                {isFa ? 'مقایسهٔ میانگین خواب در روزهای پاک در برابر مصرف دیرهنگام' : 'Sleep duration on clean vs late-caffeine days'}
+                {t("Sleep duration on clean vs late-caffeine days")}
               </p>
             </div>
           </div>
@@ -340,7 +341,7 @@ export function CaffeineTrendsTab({
               <div className="grid grid-cols-2 gap-2">
                 <div className="rounded-xl border border-emerald-500/20 bg-emerald-500/[0.08] p-2.5">
                   <div className="text-[10.5px] font-bold text-(--label-2)">
-                    {isFa ? 'روزهای پاک کافئین' : 'Clean Days'}
+                    {t("Clean Days")}
                   </div>
                   <div className="mt-1 text-sm font-black tabular-nums text-emerald-700 dark:text-emerald-300">
                     {toPersianDigits(Math.floor(sleepCorrelation.cleanAvgMin / 60))}h{' '}
@@ -349,7 +350,7 @@ export function CaffeineTrendsTab({
                 </div>
                 <div className="rounded-xl border border-amber-500/20 bg-amber-500/[0.08] p-2.5">
                   <div className="text-[10.5px] font-bold text-(--label-2)">
-                    {isFa ? 'روزهای مصرف دیرهنگام' : 'Late Caffeine Days'}
+                    {t("Late Caffeine Days")}
                   </div>
                   <div className="mt-1 text-sm font-black tabular-nums text-amber-700 dark:text-amber-300">
                     {toPersianDigits(Math.floor(sleepCorrelation.lateAvgMin / 60))}h{' '}

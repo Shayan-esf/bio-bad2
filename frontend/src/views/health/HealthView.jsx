@@ -1,10 +1,10 @@
 import { resolveEnergyDay } from '@domains/health/features/energy-details/energy-model.js'
-import { useState, useEffect, useRef } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useState, useEffect, useRef, useMemo } from 'react'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { useStore } from '@store/core/useStore.js'
 import { useUI } from '@store/ui/useUI.js'
 import { todayISO } from '@shared/lib/i18n/format.js'
-import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
+import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import PageHeader from '@shared/ui/PageHeader.jsx'
 import Icon from '@shared/ui/Icon.jsx'
@@ -32,6 +32,8 @@ import {
 } from '@domains/health/platform/phone-activity.js'
 
 // Sub-components & Features
+import HealthOverviewScoreCard from '@domains/health/components/HealthOverviewScoreCard.jsx'
+import { useHealthScoreData } from '@domains/health/lib/readiness/useHealthScoreData.js'
 import HealthSyncBanner from '@domains/health/components/HealthSyncBanner.jsx'
 import HealthMetricTile from '@domains/health/components/HealthMetricTile.jsx'
 import { fetchHealthDetailRecords } from '@domains/health/platform/health-detail-data.js'
@@ -60,8 +62,10 @@ import { BodyCompositionCard } from '@domains/health/features/body-composition/i
 import { SkinTemperatureCard } from '@domains/health/features/skin-temperature/index.js'
 import { MenstrualCycleCard } from '@domains/health/features/menstrual-cycle/index.js'
 
-export default function HealthView() {
+export default function HealthView({ scoreDetails = false }) {
   const nav = useNavigate()
+  const { search } = useLocation()
+  const scoreTab = new URLSearchParams(search).get('tab') || 'readiness'
   const S = useStore(s => s.S)
   const user = useStore(s => s.user)
   const presenterMode = useStore(s => s.presenterMode)
@@ -199,9 +203,9 @@ export default function HealthView() {
     if (res?.granted) {
       const stepsRes = await readPhoneTodaySteps().catch(() => null)
       if (stepsRes?.available) setPhoneSteps(stepsRes)
-      toast(isFa ? 'دسترسی فعالیت بدنی فعال شد' : 'Physical activity permission granted')
+      toast(t("Physical activity permission granted"))
     } else if (res?.permissionState === 'denied') {
-      toast(isFa ? 'دسترسی فعالیت بدنی رد شد؛ از تنظیمات گوشی فعال کنید' : 'Physical activity permission denied')
+      toast(t("Physical activity permission denied"))
     }
   }
 
@@ -270,19 +274,19 @@ export default function HealthView() {
   const isConnected = !loading && canReadHealthProvider(statusInfo) && healthConfig?.on
   const metricStatus = permission => {
     if (statusInfo.provider === HEALTH_PROVIDERS.HEALTHKIT) {
-      if (loading) return isFa ? 'در حال خواندن Apple Health' : 'Reading Apple Health'
-      if (healthConfig.on) return isFa ? 'در این بازه داده‌ای از Apple Health دریافت نشده' : 'No Apple Health readings in this range'
+      if (loading) return t("Reading Apple Health")
+      if (healthConfig.on) return t("No Apple Health readings in this range")
       return null
     }
-    if (loading) return isFa ? 'در حال خواندن Health Connect…' : 'Reading Health Connect…'
+    if (loading) return t("Reading Health Connect…")
     if (statusInfo?.status !== 'available' || !healthConfig?.on) return null
     if (permission === 'READ_SKIN_TEMPERATURE' && statusInfo.skinTemperatureSupported === false) {
-      return isFa ? 'Health Connect این گوشی از دمای پوست پشتیبانی نمی‌کند' : 'Skin temperature is unavailable on this device'
+      return t("Skin temperature is unavailable on this device")
     }
     if (!Array.isArray(statusInfo.grantedPermissions)) return null
     return statusInfo.grantedPermissions.includes('android.permission.health.' + permission)
-      ? (isFa ? 'نمونه‌ای در بازهٔ خوانده‌شده ثبت نشده است' : 'No device readings in this range')
-      : (isFa ? 'مجوز خواندن این شاخص را در Health Connect فعال کنید' : 'Allow this measurement in Health Connect')
+      ? (t("No device readings in this range"))
+      : (t("Allow this measurement in Health Connect"))
   }
   const liveTelemetry = resolveHealthTelemetry({
     vitals,
@@ -297,11 +301,20 @@ export default function HealthView() {
   })
 
   // Simulated telemetry in Presenter Mode ('sample' or 'empty') or Dev Mode (Localhost / Admin)
-  const telemetry = presenterMode
-    ? resolveDevHealthTelemetry(presenterModeKind === 'empty' ? 'empty' : 'sample', liveTelemetry)
-    : (!MOBILE && isDevAdmin && devMode !== 'live'
-      ? resolveDevHealthTelemetry(devMode, liveTelemetry)
-      : liveTelemetry)
+  const telemetryMode = presenterMode
+    ? (presenterModeKind === 'empty' ? 'empty' : 'sample')
+    : (!MOBILE && isDevAdmin ? devMode : 'live')
+  const telemetry = resolveDevHealthTelemetry(telemetryMode, liveTelemetry)
+  const scoreDemo = telemetry !== liveTelemetry
+  const scoreDevice = useMemo(() => ({
+    vit: isConnected ? vitals?.vit : null,
+    aggs: {
+      ...(isConnected ? vitals?.aggs : {}),
+      // Phone sensor is a real reading; use it only if the health provider has no step total.
+      ...(phoneSteps?.available && phoneSteps.steps != null && (!isConnected || vitals?.aggs?.steps == null) ? { steps: Number(phoneSteps.steps) } : {}),
+    },
+  }), [isConnected, vitals, phoneSteps])
+  const scoreSnapshot = useHealthScoreData(S, { snapshot: scoreDevice, enabled: !scoreDemo, refresh: refreshCount })
 
   const energy = telemetry === liveTelemetry ? resolveEnergyDay({
     date:todayISO(), S, device:{...telemetry.calories, steps:telemetry.steps.steps},
@@ -334,26 +347,64 @@ export default function HealthView() {
     setShowSettingsSheet(true)
   }
 
+  const scoreCard = (
+    <HealthOverviewScoreCard
+      S={scoreSnapshot.data}
+      now={scoreSnapshot.now}
+      loading={!scoreDemo && (scoreSnapshot.loading || loading)}
+      mode={telemetryMode}
+      details={scoreDetails}
+      initialTab={scoreTab}
+      onTabChange={scoreDetails ? (tab) => nav(`/health/scores?tab=${tab}`, { replace: true }) : undefined}
+      onOpenGauge={scoreDetails ? undefined : (tab) => nav(`/health/scores?tab=${tab}`)}
+      onDetails={scoreDetails ? undefined : () => nav('/health/scores')}
+      onReadiness={scoreDemo ? undefined : () => nav('/readiness')}
+    />
+  )
+  const devControls = isLocalhost() && !presenterMode && (
+    <HealthDevModeBar
+      mode={devMode}
+      onModeChange={handleDevModeChange}
+      showAllCards={showAllDevCards}
+      onToggleShowAllCards={handleToggleShowAllCards}
+    />
+  )
+  if (scoreDetails) {
+    const scoreHeroTone = scoreTab === 'stamina' ? 'purple' : scoreTab === 'recovery' ? 'blue' : 'emerald'
+    const scoreHeroImage = scoreTab === 'stamina' ? 'hero-energy.webp' : scoreTab === 'recovery' ? 'hero-oxygen.webp' : 'hero-steps.webp'
+    return (
+      <div className="narrow page-sections pb-24 text-start relative isolate">
+        <PageHeader
+          showBack
+          title={t("Readiness, recovery & stamina")}
+          icon="gauge"
+          iconColor={scoreHeroTone}
+          heroImage={scoreHeroImage}
+        />
+        <div className="page-sections health-widgets" data-demo={scoreDemo}>{scoreCard}</div>
+      </div>
+    )
+  }
   return (
     <>
       <div className="narrow page-sections pb-24 text-start transition-all duration-300">
         {/* 1. Page Header */}
         <PageHeader
           showBack={false}
-          title={isFa ? 'داشبورد سلامت' : 'Health Hub'}
-          subtitle={isFa ? 'شاخص‌های زیستی روزانه' : 'Daily health metrics'}
+          title={t("Health Hub")}
+          subtitle={t("Daily health metrics")}
           icon="heartPulse"
           iconColor="rose"
           onInfo={() => setShowGuideModal(true)}
-          infoTitle={isFa ? 'راهنمای اتصال پایشگر و ساعت به Health Connect' : 'Tracker & Health Connect Guide'}
+          infoTitle={t("Tracker & Health Connect Guide")}
           actions={
             <div className="flex items-center gap-1.5">
               <button
                 type="button"
                 onClick={() => setShowHistorySheet(true)}
                 className="iconbtn"
-                title={isFa ? 'تاریخچه همگام‌سازی' : 'Sync History'}
-                aria-label={isFa ? 'تاریخچه همگام‌سازی' : 'Sync History'}
+                title={t("Sync History")}
+                aria-label={t("Sync History")}
               >
                 <Icon name="history" style={{ fontSize: 16 }} />
               </button>
@@ -373,7 +424,7 @@ export default function HealthView() {
               </div>
               <div className="min-w-0">
                 <div className="text-[12.5px] font-black text-[var(--label)] truncate">
-                  {isFa ? 'ویژه مشترکین پلن پلاس و پریمیوم' : 'Exclusive to Plus & Premium'}
+                  {t("Exclusive to Plus & Premium")}
                 </div>
                 <div className="text-[11px] text-[var(--label-2)] truncate mt-0.5">
                   {isFa
@@ -386,7 +437,7 @@ export default function HealthView() {
               type="button"
               className="px-3 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-[11px] font-extrabold shrink-0 transition-colors flex items-center gap-1 shadow-xs cursor-pointer"
             >
-              <span>{isFa ? 'ارتقا' : 'Upgrade'}</span>
+              <span>{t("Upgrade")}</span>
               <Icon name={isFa ? 'chevronLeft' : 'chevronRight'} size={12} />
             </button>
           </div>
@@ -397,17 +448,19 @@ export default function HealthView() {
           <div className="flex items-center justify-between gap-3">
             <div className="text-start min-w-0">
               <div className="text-[13.5px] font-black text-[#0A090A] dark:text-white truncate">
-                {isFa ? 'نمای کلی سلامت من' : 'My Health Overview'}
+                {t("My Health Overview")}
               </div>
               <div className="text-[11px] font-medium text-[#777677] dark:text-slate-400 truncate">
                 {isWeekly
-                  ? (isFa ? 'روند و میانگین ۷ روز اخیر' : '7-day trends & averages')
-                  : (isFa ? 'خلاصه آخرین اندازه‌گیری‌های امروز' : 'Latest readings for today')}
+                  ? (t("7-day trends & averages"))
+                  : (t("Latest readings for today"))}
               </div>
             </div>
             <HealthPeriodSwitch period={period} onChange={setPeriod} isFa={isFa} />
           </div>
         )}
+
+        <div className="health-widgets" data-demo={scoreDemo}>{scoreCard}</div>
 
         <HealthAssistantSummaryCard
           headline={assistantSummary.headline}
@@ -417,23 +470,16 @@ export default function HealthView() {
           chips={assistantSummary.chips}
           subtitle={
             isWeekly
-              ? (isFa ? 'تحلیل ۷ روز اخیر' : '7-day status')
-              : (isFa ? 'به‌روزرسانی امروز' : 'Today’s status')
+              ? (t("7-day status"))
+              : (t("Today’s status"))
           }
-          actionLabel={isFa ? 'راهنمای اتصال پایشگر' : 'Tracker setup guide'}
+          actionLabel={t("Tracker setup guide")}
           onAction={() => setShowGuideModal(true)}
           isFa={isFa}
         />
 
         {/* 3. Dev Mode Controller (Localhost only, hidden in Presenter Mode) */}
-        {isLocalhost() && !presenterMode && (
-          <HealthDevModeBar
-            mode={devMode}
-            onModeChange={handleDevModeChange}
-            showAllCards={showAllDevCards}
-            onToggleShowAllCards={handleToggleShowAllCards}
-          />
-        )}
+        {devControls}
 
       {/* 4. Modular Health Cards Grid / Stack */}
       <div className="page-sections health-widgets" data-demo={Boolean(presenterMode || (!MOBILE && isDevAdmin && devMode !== 'live'))}>
@@ -453,7 +499,7 @@ export default function HealthView() {
         <HealthSyncReport report={syncReport} isFa={isFa} />
 
         {isWeekly && (
-          <h2 className="text-start text-sm font-bold">{isFa ? 'آخرین اندازه‌گیری‌ها' : 'Latest measurements'}</h2>
+          <h2 className="text-start text-sm font-bold">{t("Latest measurements")}</h2>
         )}
 
         {/* 1. Steps & Activity Card (تحرک) */}
@@ -472,7 +518,7 @@ export default function HealthView() {
             onClick={() =>
               handleCardClick({
                 route: '/steps',
-                label: isFa ? 'گام‌شمار و تحرک روزانه' : 'Daily Steps & Mobility',
+                label: t("Daily Steps & Mobility"),
                 icon: 'steps',
                 tone: 'amber',
                 metricValue: telemetry.steps.hasData && telemetry.steps.steps != null
@@ -507,7 +553,7 @@ export default function HealthView() {
             handleCardClick({
               route: '/sleep',
               healthDate: telemetry.sleep.date,
-              label: isFa ? 'پایش خواب' : 'Sleep Telemetry',
+              label: t("Sleep Telemetry"),
               icon: 'moon',
               tone: 'blue',
               metricValue: telemetry.sleep.hasData && telemetry.sleep.durationMinutes != null
@@ -534,7 +580,7 @@ export default function HealthView() {
               handleCardClick({
                 route: '/heart',
                 healthDate: telemetry.heartRate.date,
-                label: isFa ? 'ضربان قلب و سلامت عروق' : 'Heart Rate & Cardio Vitals',
+                label: t("Heart Rate & Cardio Vitals"),
                 icon: 'heart',
                 tone: 'pink',
                 metricValue: telemetry.heartRate.hasData && telemetry.heartRate.currentBpm != null
@@ -559,7 +605,7 @@ export default function HealthView() {
               handleCardClick({
                 route: '/blood-oxygen',
                 healthDate: telemetry.bloodOxygen.date,
-                label: isFa ? 'سطح اکسیژن خون (SpO2)' : 'Blood Oxygen (SpO2)',
+                label: t("Blood Oxygen (SpO2)"),
                 icon: 'drop',
                 tone: 'cyan',
                 metricValue: telemetry.bloodOxygen.hasData && telemetry.bloodOxygen.spo2 != null
@@ -588,7 +634,7 @@ export default function HealthView() {
               handleCardClick({
                 route: '/skin-temperature',
                 healthDate: telemetry.skinTemperature.date,
-                label: isFa ? 'تغییرات دمای پوست' : 'Skin Temperature Changes',
+                label: t("Skin Temperature Changes"),
                 icon: 'thermometer',
                 tone: 'peach',
                 metricValue: telemetry.skinTemperature.hasData && telemetry.skinTemperature.deltaCelsius != null
@@ -637,13 +683,13 @@ export default function HealthView() {
             onClick={() =>
               handleCardClick({
                 route: '/health/records/energy',
-                label: isFa ? 'کالری‌شمار و انرژی' : 'Calories & Energy',
+                label: t("Calories & Energy"),
                 icon: 'flame',
                 tone: 'orange',
                 metricValue: energyCard.hasData && energyCard.activeCalories != null
                   ? (isFa ? `${toPersianDigits(energyCard.activeCalories)} کالری فعال` : `${energyCard.activeCalories} kcal active`)
                   : null,
-                metricSub: isFa ? 'سوخت‌وساز' : 'Expenditure',
+                metricSub: t("Expenditure"),
               })
             }
           />
@@ -661,7 +707,7 @@ export default function HealthView() {
               handleCardClick({
                 route: '/health/records/blood-pressure',
                 healthDate: telemetry.bloodPressure.date,
-                label: isFa ? 'فشار خون و سلامت عروق' : 'Blood Pressure Telemetry',
+                label: t("Blood Pressure Telemetry"),
                 icon: 'activity',
                 tone: 'indigo',
                 metricValue: telemetry.bloodPressure.hasData && telemetry.bloodPressure.systolic != null
@@ -689,13 +735,13 @@ export default function HealthView() {
               handleCardClick({
                 route: '/health/records/body-composition',
                 healthDate: telemetry.bodyComposition.date,
-                label: isFa ? 'ترکیب بدنی و آنتروپومتری' : 'Body Composition',
+                label: t("Body Composition"),
                 icon: 'scale',
                 tone: 'mint',
                 metricValue: telemetry.bodyComposition.hasData && telemetry.bodyComposition.weightKg != null
-                  ? `${toPersianDigits(telemetry.bodyComposition.weightKg)} ${telemetry.bodyComposition.unit === 'lb' ? (isFa ? 'پوند' : 'lb') : (isFa ? 'کیلوگرم' : 'kg')}`
+                  ? `${toPersianDigits(telemetry.bodyComposition.weightKg)} ${telemetry.bodyComposition.unit === 'lb' ? (t("lb")) : (t("kg"))}`
                   : null,
-                metricSub: isFa ? 'ترازوی بیوامپدانس' : 'Bioimpedance Scale',
+                metricSub: t("Bioimpedance Scale"),
               })
             }
           />

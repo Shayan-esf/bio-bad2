@@ -27,15 +27,15 @@ export function SplitPlanCard({ text, exercises = [], isFa = true }) {
   const [saved, setSaved] = useState(false)
 
   const splitDays = [
-    { title: isFa ? 'روز ۱: هل (Push)' : 'Day 1: Push', muscles: isFa ? 'سینه، سرشانه، پشت‌بازو' : 'Chest, Shoulders, Triceps', color: 'from-blue-500 to-indigo-600', badge: 'Push', id: '0025' },
-    { title: isFa ? 'روز ۲: کشش (Pull)' : 'Day 2: Pull', muscles: isFa ? 'زیربغل، فیله، جلوبازو' : 'Back, Biceps, Rear Delts', color: 'from-purple-500 to-indigo-600', badge: 'Pull', id: '0652' },
-    { title: isFa ? 'روز ۳: پا (Legs)' : 'Day 3: Legs', muscles: isFa ? 'چهارسر، همسترینگ، باسن و ساق' : 'Quads, Hamstrings, Glutes', color: 'from-emerald-500 to-teal-600', badge: 'Legs', id: '0043' },
-    { title: isFa ? 'روز ۴: استراحت / بالاتنه' : 'Day 4: Rest / Upper', muscles: isFa ? 'ریکاوری عضلانی یا بالاتنه سبک' : 'Recovery or Upper Hypertrophy', color: 'from-amber-500 to-orange-600', badge: 'Rest/Upper', id: '0314' }
+    { title: t("Day 1: Push"), muscles: t("Chest, Shoulders, Triceps"), color: 'from-blue-500 to-indigo-600', badge: 'Push', id: '0025' },
+    { title: t("Day 2: Pull"), muscles: t("Back, Biceps, Rear Delts"), color: 'from-purple-500 to-indigo-600', badge: 'Pull', id: '0652' },
+    { title: t("Day 3: Legs"), muscles: t("Quads, Hamstrings, Glutes"), color: 'from-emerald-500 to-teal-600', badge: 'Legs', id: '0043' },
+    { title: t("Day 4: Rest / Upper"), muscles: t("Recovery or Upper Hypertrophy"), color: 'from-amber-500 to-orange-600', badge: 'Rest/Upper', id: '0314' }
   ]
 
   const handleCreateRoutineInPlan = () => {
     const routineId = uid()
-    const rName = isFa ? 'اسپلیت تمرینی پیشنهادی AI' : 'AI Split Routine'
+    const rName = t("AI Split Routine")
     const routineEx = exercises.length > 0
       ? exercises.map(e => ({ id: e.id, sets: 3, reps: 10, weight: 0 }))
       : [
@@ -57,7 +57,7 @@ export function SplitPlanCard({ text, exercises = [], isFa = true }) {
 
     setSaved(true)
     toast(isFa ? `برنامه «${rName}» در تب پلن ذخیره شد` : `Saved ${rName} to Plan`, {
-      action: isFa ? 'مشاهده در پلن' : 'Open Plan',
+      action: t("Open Plan"),
       onAction: () => nav('/plan')
     })
   }
@@ -72,15 +72,15 @@ export function SplitPlanCard({ text, exercises = [], isFa = true }) {
           </div>
           <div>
             <h4 className="text-[13px] font-black text-purple-950 dark:text-purple-200 m-0">
-              {isFa ? 'معماری و تقسیم عضلات (Workout Split)' : 'Workout Split Architecture'}
+              {t("Workout Split Architecture")}
             </h4>
             <span className="text-[10px] text-purple-700/80 dark:text-purple-300/80 font-bold block">
-              {isFa ? 'بهینه‌سازی هایپرتروفی و تفکیک الگوهای حرکتی' : 'Hypertrophy & recovery optimized'}
+              {t("Hypertrophy & recovery optimized")}
             </span>
           </div>
         </div>
         <span className="text-[10px] font-black px-2 py-0.5 rounded-full bg-purple-100 dark:bg-purple-950 text-purple-700 dark:text-purple-300 border border-purple-200/60 dark:border-purple-800/40">
-          {isFa ? '۳ تا ۵ روز' : '3-5 Days'}
+          {t("3-5 Days")}
         </span>
       </div>
 
@@ -111,7 +111,7 @@ export function SplitPlanCard({ text, exercises = [], isFa = true }) {
                   onClick={() => exerciseDetailSheet(ex)}
                   className="shrink-0 px-2 py-0.5 rounded-md bg-purple-50 dark:bg-purple-950/60 text-purple-700 dark:text-purple-300 text-[10px] font-black hover:bg-purple-100 transition-colors"
                 >
-                  {isFa ? 'حرکت شاخص' : 'Key Move'}
+                  {t("Key Move")}
                 </button>
               )}
             </div>
@@ -122,10 +122,10 @@ export function SplitPlanCard({ text, exercises = [], isFa = true }) {
       {/* Target Volume Metric Row */}
       <div className="flex items-center justify-between px-2.5 py-1.5 rounded-xl bg-white/60 dark:bg-black/20 border border-purple-100/60 dark:border-white/[0.04] text-[11px] mb-2.5">
         <span className="text-[var(--label-2)] font-bold">
-          {isFa ? 'حجم موثر هفتگی هر عضله:' : 'Weekly hard sets per muscle:'}
+          {t("Weekly hard sets per muscle:")}
         </span>
         <span className="font-black text-purple-900 dark:text-purple-200">
-          {isFa ? '۱۰ تا ۲۰ ست سخت (Hard Sets)' : '10-20 Hard Sets'}
+          {t("10-20 Hard Sets")}
         </span>
       </div>
 
@@ -143,8 +143,8 @@ export function SplitPlanCard({ text, exercises = [], isFa = true }) {
         <Icon name={saved ? 'check' : 'bookmark'} style={{ fontSize: 13 }} />
         <span>
           {saved
-            ? (isFa ? 'برنامه به تب پلن اضافه شد ✓' : 'Saved to Plan ✓')
-            : (isFa ? 'ساخت و ذخیره این روتین در صفحه برنامه' : 'Create Routine in Plan')}
+            ? (t("Saved to Plan ✓"))
+            : (t("Create Routine in Plan"))}
         </span>
       </button>
     </div>
@@ -157,16 +157,16 @@ export function SplitPlanCard({ text, exercises = [], isFa = true }) {
 export function ProgressionRuleCard({ text, isFa = true }) {
   const steps = [
     {
-      title: isFa ? 'تثبیت تکرارها (Rep Ceiling)' : 'Lock Rep Ceiling',
-      desc: isFa ? 'رسیدن به سقف تکرار مشخص‌شده (مثلاً ۱۲ تکرار) در تمام ست‌های کاری' : 'Hit upper rep ceiling on all working sets'
+      title: t("Lock Rep Ceiling"),
+      desc: t("Hit upper rep ceiling on all working sets")
     },
     {
-      title: isFa ? 'افزایش ۲.۵٪ وزنه (Micro-load)' : '+2.5% Micro-load',
-      desc: isFa ? 'افزایش بار کاری با وزنه‌های کوچک (۲.۵kg بالاتنه / ۵kg پایین‌تنه)' : 'Increase weight marginally by 2.5kg upper / 5kg lower'
+      title: t("+2.5% Micro-load"),
+      desc: t("Increase weight marginally by 2.5kg upper / 5kg lower")
     },
     {
-      title: isFa ? 'مدیریت شدت و RIR' : 'RIR Management',
-      desc: isFa ? 'چندمفصلی‌ها روی RIR 1-2 (۱ تا ۲ تکرار ذخیره) و ایزولیشن‌ها ست آخر ناتوانی (RIR 0)' : 'Compounds at RIR 1-2, isolation final set to failure (RIR 0)'
+      title: t("RIR Management"),
+      desc: t("Compounds at RIR 1-2, isolation final set to failure (RIR 0)")
     }
   ]
 
@@ -179,10 +179,10 @@ export function ProgressionRuleCard({ text, isFa = true }) {
           </div>
           <div>
             <h4 className="text-[13px] font-black text-emerald-950 dark:text-emerald-200 m-0">
-              {isFa ? 'قانون پیشرفت دوگانه (Double Progression)' : 'Double Progression System'}
+              {t("Double Progression System")}
             </h4>
             <span className="text-[10px] text-emerald-700/80 dark:text-emerald-300/80 font-bold block">
-              {isFa ? 'متد علمی افزایش وزنه و جلوگیری از استپ تمرینی' : 'Systematic overload without plateaus'}
+              {t("Systematic overload without plateaus")}
             </span>
           </div>
         </div>
@@ -231,9 +231,9 @@ export function ProgressionRuleCard({ text, isFa = true }) {
  */
 export function WarmupProtocolCard({ isFa = true }) {
   const phases = [
-    { time: isFa ? '۳ دقیقه' : '3 Min', title: isFa ? 'موبیلیتی دینامیک مفاصل' : 'Dynamic Joint Mobility', desc: isFa ? 'چرخش صفحه اسکپولار شانه، Cat-Cow و لانج مچ پا' : 'Scapular rotations, Cat-Cow and ankle mobility lunges' },
-    { time: isFa ? '۳ ست' : '3 Sets', title: isFa ? 'ست‌های رمپ‌آپ صعودی' : 'Ramp-up Pyramids', desc: isFa ? 'میله خالی (۱۰ تکرار) ➔ ۵۰٪ وزنه کاری (۵ تکرار) ➔ ۸۰٪ (۲ تکرار بدون خستگی)' : 'Empty bar (10 reps) ➔ 50% working weight (5 reps) ➔ 80% (2 reps non-fatiguing)' },
-    { time: isFa ? '۲ دقیقه' : '2 Min', title: isFa ? 'بازیابی فسفاژن (ATP-CP)' : 'ATP-CP Rest', desc: isFa ? 'استراحت کامل برای شارژ دستگاه انرژی قبل از شروع ست اصلی سنگین' : 'Full rest for phosphagen replenishment before heavy working set' }
+    { time: t("3 Min"), title: t("Dynamic Joint Mobility"), desc: t("Scapular rotations, Cat-Cow and ankle mobility lunges") },
+    { time: t("3 Sets"), title: t("Ramp-up Pyramids"), desc: t("Empty bar (10 reps) ➔ 50% working weight (5 reps) ➔ 80% (2 reps non-fatiguing)") },
+    { time: t("2 Min"), title: t("ATP-CP Rest"), desc: t("Full rest for phosphagen replenishment before heavy working set") }
   ]
 
   return (
@@ -245,15 +245,15 @@ export function WarmupProtocolCard({ isFa = true }) {
           </div>
           <div>
             <h4 className="text-[13px] font-black text-amber-950 dark:text-amber-200 m-0">
-              {isFa ? 'پروتکل علمی گرم‌کردن و موبیلیتی' : 'Warm-up & Activation Protocol'}
+              {t("Warm-up & Activation Protocol")}
             </h4>
             <span className="text-[10px] text-amber-700/80 dark:text-amber-300/80 font-bold block">
-              {isFa ? 'آماده‌سازی عصب-عضله بدون تولید اسید لاکتیک' : 'CNS priming without lactic burn'}
+              {t("CNS priming without lactic burn")}
             </span>
           </div>
         </div>
         <span className="text-[10px] font-black px-2 py-0.5 rounded-full bg-amber-100 dark:bg-amber-950 text-amber-700 dark:text-amber-300 border border-amber-200/60 dark:border-amber-800/40">
-          {isFa ? '۵ تا ۷ دقیقه' : '5-7 Min'}
+          {t("5-7 Min")}
         </span>
       </div>
 
@@ -287,14 +287,14 @@ export function WarmupProtocolCard({ isFa = true }) {
 export function ExerciseSwapCompareCard({ isFa = true }) {
   const swaps = [
     {
-      original: { name: isFa ? 'پرس سینه هالتر' : 'Barbell Bench Press', note: isFa ? 'فشار محوری به شانه' : 'High shoulder strain' },
+      original: { name: t("Barbell Bench Press"), note: t("High shoulder strain") },
       alt: resolveExerciseFromCatalogue('0314'),
-      altNote: isFa ? 'دامنه طبیعی و شیب بهینه بالاسینه' : 'Natural convergent plane'
+      altNote: t("Natural convergent plane")
     },
     {
-      original: { name: isFa ? 'اسکوات با هالتر' : 'Barbell Back Squat', note: isFa ? 'بار فشاری ستون فقرات' : 'Spinal compression' },
+      original: { name: t("Barbell Back Squat"), note: t("Spinal compression") },
       alt: resolveExerciseFromCatalogue('0444'),
-      altNote: isFa ? 'تنش ماکسیمم چهارسر بدون خستگی مهره‌ها' : 'Pure quad tension'
+      altNote: t("Pure quad tension")
     }
   ]
 
@@ -307,15 +307,15 @@ export function ExerciseSwapCompareCard({ isFa = true }) {
           </div>
           <div>
             <h4 className="text-[13px] font-black text-cyan-950 dark:text-cyan-200 m-0">
-              {isFa ? 'جدول تعویض هوشمند و جایگزین‌ها' : 'Smart Biomechanical Swaps'}
+              {t("Smart Biomechanical Swaps")}
             </h4>
             <span className="text-[10px] text-cyan-700/80 dark:text-cyan-300/80 font-bold block">
-              {isFa ? 'جایگزین‌های هم‌عضله در زمان اشغال بودن دستگاه' : 'Equal hypertrophy with safer angles'}
+              {t("Equal hypertrophy with safer angles")}
             </span>
           </div>
         </div>
         <span className="text-[10px] font-black px-2 py-0.5 rounded-full bg-cyan-100 dark:bg-cyan-950 text-cyan-700 dark:text-cyan-300 border border-cyan-200/60 dark:border-cyan-800/40">
-          {isFa ? 'بیومکانیک' : 'Biomechanics'}
+          {t("Biomechanics")}
         </span>
       </div>
 
@@ -334,7 +334,7 @@ export function ExerciseSwapCompareCard({ isFa = true }) {
               </div>
               <div className="flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-cyan-100/70 dark:bg-cyan-950/70 text-cyan-800 dark:text-cyan-300 text-[10px] font-black shrink-0">
                 <Icon name={isFa ? 'chevronLeft' : 'chevronRight'} style={{ fontSize: 10 }} />
-                <span>{isFa ? 'جایگزین' : 'Swap'}</span>
+                <span>{t("Swap")}</span>
               </div>
               <div className="flex items-center gap-2 min-w-0 flex-1 justify-end">
                 <span className="text-[12px] font-black text-blue-900 dark:text-blue-200 truncate">
@@ -346,7 +346,7 @@ export function ExerciseSwapCompareCard({ isFa = true }) {
                     tabIndex={0}
                     onClick={() => exerciseDetailSheet(item.alt)}
                     className="w-7 h-7 rounded-lg overflow-hidden bg-black/5 dark:bg-black/30 shrink-0 cursor-pointer hover:scale-105 transition-transform"
-                    title={isFa ? 'مشاهده ویدیو و جزئیات' : 'View video'}
+                    title={t("View video")}
                   >
                     <Thumb ex={item.alt} />
                   </div>
@@ -364,7 +364,7 @@ export function ExerciseSwapCompareCard({ isFa = true }) {
                   onClick={() => exerciseDetailSheet(item.alt)}
                   className="text-blue-600 dark:text-blue-400 font-extrabold flex items-center gap-0.5 hover:underline"
                 >
-                  <span>{isFa ? 'ویدیو و آناتومی' : 'View details'}</span>
+                  <span>{t("View details")}</span>
                   <Icon name={isFa ? 'chevronLeft' : 'chevronRight'} style={{ fontSize: 10 }} />
                 </button>
               )}
@@ -381,8 +381,8 @@ export function ExerciseSwapCompareCard({ isFa = true }) {
  */
 export function JointGuardAlertCard({ isFa = true }) {
   const safeMoves = [
-    { name: isFa ? 'پرس بالاسینه دمبل (شیب ۳۰ درجه)' : 'Incline DB Press (30°)', ex: resolveExerciseFromCatalogue('0314'), note: isFa ? 'صفحه اسکپولار، بدون گیرافتادگی شانه' : 'Scapular plane, zero shoulder impingement' },
-    { name: isFa ? 'پرس پا زاویه‌دار / هک اسکوات' : 'Incline Leg Press / Hack Squat', ex: resolveExerciseFromCatalogue('0444'), note: isFa ? 'حذف بار محوری از ستون فقرات و دیسک' : 'Zero spinal compression' }
+    { name: t("Incline DB Press (30°)"), ex: resolveExerciseFromCatalogue('0314'), note: t("Scapular plane, zero shoulder impingement") },
+    { name: t("Incline Leg Press / Hack Squat"), ex: resolveExerciseFromCatalogue('0444'), note: t("Zero spinal compression") }
   ]
 
   return (
@@ -394,15 +394,15 @@ export function JointGuardAlertCard({ isFa = true }) {
           </div>
           <div>
             <h4 className="text-[13px] font-black text-rose-950 dark:text-rose-200 m-0">
-              {isFa ? 'سپر ایمنی مفاصل (Auto Joint-Guard)' : 'Joint-Guard Biomechanics Shield'}
+              {t("Joint-Guard Biomechanics Shield")}
             </h4>
             <span className="text-[10px] text-rose-700/80 dark:text-rose-300/80 font-bold block">
-              {isFa ? 'اصلاح فوری زاویه بار برای جلوگیری از آسیب تاندون و دیسک' : 'Load angle correction to protect tendons & spine'}
+              {t("Load angle correction to protect tendons & spine")}
             </span>
           </div>
         </div>
         <span className="text-[10px] font-black px-2 py-0.5 rounded-full bg-rose-100 dark:bg-rose-950 text-rose-700 dark:text-rose-300 border border-rose-200/60 dark:border-rose-800/40">
-          {isFa ? 'ضد آسیب' : 'Joint Safe'}
+          {t("Joint Safe")}
         </span>
       </div>
 
@@ -410,12 +410,12 @@ export function JointGuardAlertCard({ isFa = true }) {
         <div className="p-2.5 rounded-xl bg-white/85 dark:bg-white/[0.04] border border-rose-100/70 dark:border-white/[0.05] text-[11px] text-[var(--label)] leading-relaxed">
           <div className="font-extrabold text-rose-800 dark:text-rose-300 mb-1 flex items-center gap-1.5">
             <Icon name="bolt" style={{ fontSize: 11 }} />
-            <span>{isFa ? '۳ اصل طلایی اصلاح فوری در باشگاه:' : '3 Immediate Lifting Corrections:'}</span>
+            <span>{t("3 Immediate Lifting Corrections:")}</span>
           </div>
           <ul className="list-disc list-inside space-y-1 text-[var(--label-2)] font-medium">
-            <li>{isFa ? 'زاویه شانه ۳۰ درجه (صفحه اسکپولار) به جای باز بودن ۹۰ درجه آرنج' : 'Scapular plane (30° flare) instead of flared elbows'}</li>
-            <li>{isFa ? 'استفاده از گریپ نیمه‌خنثی (Neutral/Semi-neutral) در دمبل و دستگاه' : 'Neutral or semi-neutral grip for bicep tendon relief'}</li>
-            <li>{isFa ? 'عدم قفل کردن کامل مفاصل در اوج دامنه (حفظ تنش مداوم روی فیبر عضلانی)' : 'Avoid hard joint lockouts at peak contraction'}</li>
+            <li>{t("Scapular plane (30° flare) instead of flared elbows")}</li>
+            <li>{t("Neutral or semi-neutral grip for bicep tendon relief")}</li>
+            <li>{t("Avoid hard joint lockouts at peak contraction")}</li>
           </ul>
         </div>
       </div>
@@ -423,7 +423,7 @@ export function JointGuardAlertCard({ isFa = true }) {
       {/* Recommended safe moves */}
       <div className="flex flex-col gap-1.5">
         <span className="text-[10.5px] font-black text-[var(--label-2)]">
-          {isFa ? 'حرکات جایگزین بدون فشار مفصلی:' : 'Recommended joint-friendly moves:'}
+          {t("Recommended joint-friendly moves:")}
         </span>
         {safeMoves.map((sm, i) => (
           <div

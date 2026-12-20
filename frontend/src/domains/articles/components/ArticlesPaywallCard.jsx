@@ -1,7 +1,7 @@
 import React from 'react'
 import { useNavigate } from 'react-router-dom'
 import Icon from '@shared/ui/Icon.jsx'
-import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
+import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 
 /**
  * Upgrade gate shown on dedicated /articles routes for Basic (free) users.
@@ -32,7 +32,7 @@ export default function ArticlesPaywallCard({ showBack = true }) {
             onClick={() => nav(-1)}
             className="iconbtn"
             style={{ width: 36, height: 36 }}
-            aria-label={isFa ? 'بازگشت' : 'Back'}
+            aria-label={t("Back")}
           >
             <Icon name={isFa ? 'chevron-right' : 'chevron-left'} />
           </button>
@@ -45,7 +45,7 @@ export default function ArticlesPaywallCard({ showBack = true }) {
               color: 'var(--label)',
             }}
           >
-            {isFa ? 'مرکز دانش، مقالات و پادکست‌ها' : 'Knowledge & Podcast Hub'}
+            {t("Knowledge & Podcast Hub")}
           </h1>
 
           <div style={{ width: 36 }} />
@@ -80,7 +80,7 @@ export default function ArticlesPaywallCard({ showBack = true }) {
         </div>
 
         <h2 style={{ margin: '0 0 8px', fontSize: 17, fontWeight: 900, color: 'var(--label)' }}>
-          {isFa ? 'ویژه مشترکین پلاس و پرو' : 'Exclusive to Plus & Pro'}
+          {t("Exclusive to Plus & Pro")}
         </h2>
 
         <p style={{ margin: '0 0 20px', fontSize: 13, lineHeight: 1.7, color: 'var(--label-2)' }}>
@@ -109,7 +109,7 @@ export default function ArticlesPaywallCard({ showBack = true }) {
           }}
         >
           <Icon name="crown" size={16} />
-          <span>{isFa ? 'مشاهده پلن‌های پلاس و پرو' : 'View Plus & Pro Plans'}</span>
+          <span>{t("View Plus & Pro Plans")}</span>
         </button>
       </div>
     </div>

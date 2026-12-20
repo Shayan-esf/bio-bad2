@@ -75,8 +75,8 @@ export default function NutritionTodayCard({ S, todayISO: iso, hideSupplements =
           <div className="relative z-10 flex flex-col gap-3">
             {/* Top Header Row */}
             <CardHeader
-              title={isFa ? 'تغذیه و پروتئین' : t('Daily Nutrition')}
-              subtitle={isFa ? 'تنظیم هدف پروتئین و مکمل' : 'Set protein & supplement goals'}
+              title={t("Daily Nutrition")}
+              subtitle={t("Set protein & supplement goals")}
               icon="pill"
               tone="blue"
               className="!mb-0"
@@ -100,7 +100,7 @@ export default function NutritionTodayCard({ S, todayISO: iso, hideSupplements =
                 }}
                 className="inline-flex min-h-[48px] w-full items-center justify-center rounded-xl px-4 py-2.5 text-[16px] font-bold text-white bg-black hover:bg-neutral-800 active:scale-95 transition-all border-0 cursor-pointer"
               >
-                <span>{isFa ? 'تنظیم هدف پروتئین و مکمل' : 'Set Nutrition Goal'}</span>
+                <span>{t("Set Nutrition Goal")}</span>
               </button>
             </div>
           </div>
@@ -113,18 +113,18 @@ export default function NutritionTodayCard({ S, todayISO: iso, hideSupplements =
     <section className="mb-2">
       <div className="card blue overflow-hidden !p-4" data-tone="blue">
         <CardHeader
-          title={isFa ? 'تغذیه و پروتئین' : t('Daily Nutrition')}
+          title={t("Daily Nutrition")}
           subtitle={nutritionSubtitle}
           icon="pill"
           tone="blue"
-          openLabel={isFa ? 'جزئیات بیشتر' : 'More details'}
+          openLabel={t("More details")}
           onOpen={() => nav('/nutrition')}
         />
 
         <div className="grid grid-cols-2 gap-2.5">
           <NutritionGoalTile
             isFa={isFa}
-            label={isFa ? 'پروتئین' : 'Protein'}
+            label={t("Protein")}
             amount={proteinConsumed}
             target={targetProtein}
             tone="text-blue-600 dark:text-blue-400"
@@ -140,7 +140,7 @@ export default function NutritionTodayCard({ S, todayISO: iso, hideSupplements =
           </NutritionGoalTile>
           <NutritionGoalTile
             isFa={isFa}
-            label={isFa ? 'کراتین' : 'Creatine'}
+            label={t("Creatine")}
             amount={creatineConsumed}
             target={targetCreatine}
             tone="text-teal-600 dark:text-teal-400"

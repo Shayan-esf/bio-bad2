@@ -25,10 +25,10 @@ export default function DailyNoteSorenessSection({
           <CardIcon name="warning" tone="blue" size="md" />
           <div className="min-w-0">
             <h3 className="text-sm font-black text-[var(--label)] m-0 truncate">
-              {isFa ? '۳. کوفتگی عضلانی و وضعیت مفاصل' : t('3. Muscle & Joint Soreness')}
+              {t("3. Muscle & Joint Soreness")}
             </h3>
             <p className="text-xs text-[var(--label-3)] m-0 mt-0.5 truncate font-medium">
-              {isFa ? 'پایش نقاط حساس جهت تنظیم هوشمند ریکاوری' : t('Track sore areas to adapt recovery')}
+              {t("Track sore areas to adapt recovery")}
             </p>
           </div>
         </div>
@@ -37,7 +37,7 @@ export default function DailyNoteSorenessSection({
         {hasActiveSoreness && (
           <div className="flex items-center gap-1.5 bg-[var(--surface-2)]/80 p-1 rounded-xl border border-black/5 dark:border-white/5">
             <span className="text-[11px] font-bold text-[var(--label-3)] px-1">
-              {isFa ? 'شدت:' : 'Level:'}
+              {t("Level:")}
             </span>
             <div className="flex items-center gap-1">
               {SEVERITY_LEVELS.map(lvl => {

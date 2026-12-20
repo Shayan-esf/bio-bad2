@@ -42,34 +42,34 @@ export default function SelectedDaySummary({
           ) : isSelectedDone ? (
             <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-black whitespace-nowrap bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/25">
               <Icon name="checkCircle" style={{ fontSize: 10 }} />
-              <span>{isFa ? 'تمرین انجام شد' : t('Completed')}</span>
+              <span>{t("Completed")}</span>
             </span>
           ) : isSelectedFrozen ? (
             <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-black whitespace-nowrap bg-cyan-500/15 text-cyan-700 dark:text-cyan-300 border border-cyan-500/25">
               <Icon name="snowflake" style={{ fontSize: 10 }} />
-              <span>{isFa ? 'پوشش فریز' : t('Freeze day')}</span>
+              <span>{t("Freeze day")}</span>
             </span>
           ) : selectedIso < today && hasSelectedRoutine ? (
             <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-black whitespace-nowrap bg-rose-500/15 text-rose-600 dark:text-rose-400 border border-rose-500/25">
               <Icon name="alertCircle" style={{ fontSize: 10 }} />
-              <span>{isFa ? 'انجام‌نشده (کسری)' : t('Missed')}</span>
+              <span>{t("Missed")}</span>
             </span>
           ) : hasSelectedRoutine ? (
             isSelectedOverride && (
               <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9.5px] font-bold whitespace-nowrap bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/25">
                 <Icon name="sliders" style={{ fontSize: 8.5 }} />
-                <span>{isFa ? 'تغییر موقت' : t('Override')}</span>
+                <span>{t("Override")}</span>
               </span>
             )
           ) : isSelectedOverride ? (
             <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-black whitespace-nowrap bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/25">
               <Icon name="sliders" style={{ fontSize: 9.5 }} />
-              <span>{isFa ? 'برنامه تغییر یافته' : t('Override')}</span>
+              <span>{t("Override")}</span>
             </span>
           ) : (
             <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-black whitespace-nowrap bg-slate-500/15 text-slate-700 dark:text-slate-300 border border-slate-500/25">
               <Icon name="batteryCharging" style={{ fontSize: 9.5 }} />
-              <span>{isFa ? 'روز استراحت' : t('Rest day')}</span>
+              <span>{t("Rest day")}</span>
             </span>
           )}
         </div>
@@ -93,7 +93,7 @@ export default function SelectedDaySummary({
             className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[11px] font-black text-white bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 transition-all cursor-pointer shadow-xs active:scale-95 border-0"
           >
             <Icon name="documentText" style={{ fontSize: 12 }} />
-            <span>{isFa ? 'مشاهده تمرین' : t('View workout')}</span>
+            <span>{t("View workout")}</span>
           </button>
         ) : selectedSubstituted ? (
           <>
@@ -103,7 +103,7 @@ export default function SelectedDaySummary({
               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[11px] font-black text-white bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 transition-all cursor-pointer shadow-xs active:scale-95 border-0"
             >
               <Icon name="documentText" style={{ fontSize: 12 }} />
-              <span>{isFa ? 'مشاهده تمرین' : t('View workout')}</span>
+              <span>{t("View workout")}</span>
             </button>
             <button
               type="button"
@@ -112,7 +112,7 @@ export default function SelectedDaySummary({
               className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-[11px] font-bold text-[var(--label-2)] bg-[var(--surface-1)] border border-emerald-500/15 opacity-60 cursor-not-allowed"
             >
               <Icon name="pencil" style={{ fontSize: 10.5 }} />
-              <span>{isFa ? 'قبلاً انجام شده' : t('Already completed')}</span>
+              <span>{t("Already completed")}</span>
             </button>
           </>
         ) : hasSelectedRoutine ? (
@@ -129,7 +129,7 @@ export default function SelectedDaySummary({
                 className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-[11px] font-black text-white bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 transition-all cursor-pointer shadow-xs active:scale-95 border-0"
               >
                 <Icon name="plusCircle" style={{ fontSize: 12 }} />
-                <span>{isFa ? 'ثبت دستی' : t('Log')}</span>
+                <span>{t("Log")}</span>
               </button>
             )}
             <button
@@ -144,7 +144,7 @@ export default function SelectedDaySummary({
               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[11px] font-black text-[var(--on-primary)] bg-[var(--primary-action)] hover:opacity-90 transition-all cursor-pointer shadow-xs active:scale-95 border-0"
             >
               <Icon name="dumbbell" style={{ fontSize: 11 }} />
-              <span>{isFa ? 'مشاهده تمرین' : t('View workout')}</span>
+              <span>{t("View workout")}</span>
             </button>
           </>
         ) : (
@@ -154,7 +154,7 @@ export default function SelectedDaySummary({
             className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-[11px] font-bold text-[var(--label)] bg-[var(--surface-1)] hover:bg-[var(--surface-3)] border border-black/10 dark:border-white/10 transition-all cursor-pointer shadow-2xs active:scale-95"
           >
             <Icon name="dumbbell" style={{ fontSize: 11 }} />
-            <span>{isFa ? 'تنظیم برنامه' : t('Choose workout')}</span>
+            <span>{t("Choose workout")}</span>
           </button>
         )}
       </div>

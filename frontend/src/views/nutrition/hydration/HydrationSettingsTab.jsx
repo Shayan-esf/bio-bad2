@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import { useState } from 'react'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import {
@@ -62,7 +63,7 @@ export function HydrationSettingsTab({ S, update, toast, isFa }) {
         }
       }
     })
-    toast?.(isFa ? 'تنظیمات هدف مصرف آب ذخیره شد ✦' : 'Hydration target settings saved ✦')
+    toast?.(t("Hydration target settings saved ✦"))
   }
 
   return (
@@ -73,7 +74,7 @@ export function HydrationSettingsTab({ S, update, toast, isFa }) {
           <CardIcon name="slider" tone="blue" size="sm" />
           <div>
             <h3 className="m-0 text-sm font-black text-(--label)">
-              {isFa ? 'روش محاسبهٔ هدف' : 'Daily Target Method'}
+              {t("Daily Target Method")}
             </h3>
             <p className="m-0 mt-0.5 text-[11px] text-(--label-2)">
               {isFa
@@ -94,7 +95,7 @@ export function HydrationSettingsTab({ S, update, toast, isFa }) {
             }`}
           >
             <Icon name="sparkles" size={14} />
-            <span>{isFa ? 'محاسبهٔ هوشمند' : 'Smart Formula'}</span>
+            <span>{t("Smart Formula")}</span>
           </button>
           <button
             type="button"
@@ -106,7 +107,7 @@ export function HydrationSettingsTab({ S, update, toast, isFa }) {
             }`}
           >
             <Icon name="slider" size={14} />
-            <span>{isFa ? 'مقدار دستی' : 'Manual Fixed'}</span>
+            <span>{t("Manual Fixed")}</span>
           </button>
         </div>
       </section>
@@ -117,7 +118,7 @@ export function HydrationSettingsTab({ S, update, toast, isFa }) {
           <section className="card blue p-4" data-tone="blue">
             <div className="mb-3 flex items-center justify-between gap-2">
               <label className="text-xs font-black text-(--label)">
-                {isFa ? 'وزن بدن برای محاسبه (کیلوگرم)' : 'Bodyweight for Formula (kg)'}
+                {t("Bodyweight for Formula (kg)")}
               </label>
               {lastBw && (
                 <button
@@ -142,7 +143,7 @@ export function HydrationSettingsTab({ S, update, toast, isFa }) {
             </div>
 
             <div className="mb-2 text-xs font-black text-(--label)">
-              {isFa ? 'ضریب مصرف بر اساس سطح تعریق و فعالیت' : 'Activity & Sweat Ratio'}
+              {t("Activity & Sweat Ratio")}
             </div>
             <div className="flex flex-col gap-2">
               {HYDRATION_ACTIVITY_RATIOS.map(item => {
@@ -183,10 +184,10 @@ export function HydrationSettingsTab({ S, update, toast, isFa }) {
               <CardIcon name="bolt" tone="blue" size="sm" />
               <div>
                 <h3 className="m-0 text-sm font-black text-(--label)">
-                  {isFa ? 'تعدیل‌کننده‌های هوشمند' : 'Smart Modifiers'}
+                  {t("Smart Modifiers")}
                 </h3>
                 <p className="m-0 mt-0.5 text-[11px] text-(--label-2)">
-                  {isFa ? 'افزودن خودکار بانس آب' : 'Automatic hydration bonuses'}
+                  {t("Automatic hydration bonuses")}
                 </p>
               </div>
             </div>
@@ -258,19 +259,19 @@ export function HydrationSettingsTab({ S, update, toast, isFa }) {
               <div className="flex items-center justify-between gap-2">
                 <div>
                   <div className="text-[11px] font-bold text-(--label-2)">
-                    {isFa ? 'هدف محاسبه‌شده:' : 'Calculated Target:'}
+                    {t("Calculated Target:")}
                   </div>
                   <div className="mt-1 text-base font-black tabular-nums text-(--label)">
                     {toPersianDigits(computedBaseTarget)} ml
                     {workoutAdd && (
                       <span className="ms-1.5 text-xs font-bold text-sky-700 dark:text-sky-300">
-                        ({toPersianDigits(computedWorkoutTarget)} ml {isFa ? 'روز تمرین' : 'workout'})
+                        ({toPersianDigits(computedWorkoutTarget)} ml {t("workout")})
                       </span>
                     )}
                   </div>
                 </div>
                 <span className="rounded-full bg-sky-600 px-2.5 py-1 text-[10.5px] font-black text-white">
-                  {isFa ? 'هوشمند ✦' : 'Smart ✦'}
+                  {t("Smart ✦")}
                 </span>
               </div>
               <div className="mt-2 border-t border-sky-500/15 pt-2 text-[10.5px] text-(--label-2)">
@@ -284,7 +285,7 @@ export function HydrationSettingsTab({ S, update, toast, isFa }) {
       ) : (
         <section className="card blue p-4" data-tone="blue">
           <div className="mb-3 text-xs font-black text-(--label)">
-            {isFa ? 'انتخاب سریع یا ورود هدف ثابت (میلی‌لیتر)' : 'Quick Presets or Custom Target (ml)'}
+            {t("Quick Presets or Custom Target (ml)")}
           </div>
           <div className="mb-3 grid grid-cols-5 gap-1.5">
             {[2000, 2500, 3000, 3500, 4000].map(target => (
@@ -306,7 +307,7 @@ export function HydrationSettingsTab({ S, update, toast, isFa }) {
             type="number"
             value={manualVal}
             onChange={e => setManualVal(e.target.value)}
-            placeholder={isFa ? 'حجم به میلی‌لیتر (مثلاً ۳۰۰۰)' : 'Target in ml'}
+            placeholder={t("Target in ml")}
           />
         </section>
       )}
@@ -317,10 +318,10 @@ export function HydrationSettingsTab({ S, update, toast, isFa }) {
           <CardIcon name="cup" tone="blue" size="sm" />
           <div>
             <h3 className="m-0 text-sm font-black text-(--label)">
-              {isFa ? 'لیوان شخصی و یادآور' : 'Custom Cup & Smart Reminder'}
+              {t("Custom Cup & Smart Reminder")}
             </h3>
             <p className="m-0 mt-0.5 text-[11px] text-(--label-2)">
-              {isFa ? 'حجم ثبت سریع و اعلان‌ها' : 'Customize your 1-tap glass size and reminders'}
+              {t("Customize your 1-tap glass size and reminders")}
             </p>
           </div>
         </div>
@@ -328,7 +329,7 @@ export function HydrationSettingsTab({ S, update, toast, isFa }) {
         <div className="mb-4">
           <div className="mb-2 flex items-center justify-between text-xs">
             <span className="font-bold text-(--label)">
-              {isFa ? 'اندازهٔ لیوان پیش‌فرض تو' : 'Default Glass Size'}
+              {t("Default Glass Size")}
             </span>
             <span className="font-black tabular-nums text-sky-600 dark:text-sky-400">
               {toPersianDigits(defaultCupMl)} ml
@@ -356,10 +357,10 @@ export function HydrationSettingsTab({ S, update, toast, isFa }) {
           <div className="flex items-center justify-between gap-3">
             <div className="min-w-0">
               <div className="text-xs font-extrabold text-(--label)">
-                {isFa ? 'یادآور منظم نوشیدن آب' : 'Periodic Hydration Reminder'}
+                {t("Periodic Hydration Reminder")}
               </div>
               <div className="mt-0.5 text-[11px] text-(--label-2)">
-                {isFa ? 'یادآوری در بازهٔ ۸ صبح تا ۹ شب (اپ اندروید)' : 'Reminders between 08:00 and 21:00'}
+                {t("Reminders between 08:00 and 21:00")}
               </div>
             </div>
             <button
@@ -370,7 +371,7 @@ export function HydrationSettingsTab({ S, update, toast, isFa }) {
               className={`relative h-7 w-12 shrink-0 cursor-pointer rounded-full transition-colors ${
                 reminderEnabled ? 'bg-sky-600' : 'bg-black/15 dark:bg-white/20'
               }`}
-              aria-label={isFa ? 'یادآور منظم نوشیدن آب' : 'Hydration reminder'}
+              aria-label={t("Hydration reminder")}
             >
               <span
                 className={`absolute top-1 size-5 rounded-full bg-white shadow-sm transition-all ${
@@ -383,7 +384,7 @@ export function HydrationSettingsTab({ S, update, toast, isFa }) {
           {reminderEnabled && (
             <div className="mt-3 border-t border-black/5 pt-3 dark:border-white/10">
               <div className="mb-1.5 text-[11px] font-bold text-(--label-2)">
-                {isFa ? 'فاصلهٔ بین یادآورها:' : 'Reminder interval:'}
+                {t("Reminder interval:")}
               </div>
               <div className="grid grid-cols-4 gap-1.5">
                 {[1, 1.5, 2, 3].map(h => (
@@ -412,7 +413,7 @@ export function HydrationSettingsTab({ S, update, toast, isFa }) {
         className="flex min-h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-2xl bg-sky-600 px-4 text-sm font-black text-white shadow-sm transition-colors hover:bg-sky-700 active:scale-[0.99]"
       >
         <Icon name="check" size={16} />
-        <span>{isFa ? 'ذخیرهٔ تنظیمات هیدراتاسیون' : 'Save Hydration Settings'}</span>
+        <span>{t("Save Hydration Settings")}</span>
       </button>
     </div>
   )

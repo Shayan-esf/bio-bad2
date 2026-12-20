@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
-import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
+import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import Icon from '@shared/ui/Icon.jsx'
 import CardHeader from '@shared/ui/CardHeader.jsx'
 import { ovulationReadingFor, fertilityBandFor } from '../../lib/womens/womens-model.js'
@@ -73,7 +73,7 @@ export default function ProtectionStatusCard({
     <div className="rounded-[24px] bg-white dark:bg-slate-900 border border-black/[0.04] dark:border-white/10 shadow-[0_2px_12px_rgba(0,0,0,0.03)] p-4 text-start mb-4">
       {/* 1. Header */}
       <CardHeader
-        title={isFa ? 'وضعیت پیشگیری' : 'Protection Status'}
+        title={t("Protection Status")}
         icon="shieldCheck"
         tone={reliable ? 'mint' : 'amber'}
         showOpen={false}
@@ -87,8 +87,8 @@ export default function ProtectionStatusCard({
             }}
           >
             {reliable
-              ? (isFa ? 'داده‌ی کافی' : 'Sufficient data')
-              : (isFa ? 'داده‌ی ناقص' : 'Incomplete data')}
+              ? (t("Sufficient data"))
+              : (t("Incomplete data"))}
           </span>
         }
       />
@@ -113,8 +113,8 @@ export default function ProtectionStatusCard({
             style={{ color: verdictColor }}
           >
             {risky
-              ? (isFa ? 'امروز پرخطر است' : 'Today is high-risk')
-              : (isFa ? 'امروز کم‌خطر است' : 'Today is lower-risk')}
+              ? (t("Today is high-risk"))
+              : (t("Today is lower-risk"))}
           </div>
           <p className="text-[10px] leading-[1.85] text-[#0A090A] dark:text-slate-200 m-0">
             {risky
@@ -130,7 +130,7 @@ export default function ProtectionStatusCard({
 
       {/* 3. Method Selector */}
       <span className="text-[11px] font-bold text-[#0A090A] dark:text-white block mb-2.5">
-        {isFa ? 'روشی که استفاده می‌کنی' : 'Method you use'}
+        {t("Method you use")}
       </span>
 
       <div className="flex flex-wrap gap-[7px] mb-2.5">

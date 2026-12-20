@@ -1,6 +1,6 @@
 import { useState, useMemo } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
+import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import Icon from '@shared/ui/Icon.jsx'
 import CardIcon from '@shared/ui/CardIcon.jsx'
 import { getSmartTipsForContext } from './smart-tips-bank.js'
@@ -70,7 +70,7 @@ export default function TodaySmartTipBanner({ isActive, isDoneToday, hasRoutines
   return (
     <section
       className={`relative mb-4 overflow-hidden rounded-2xl border ${tone.border} ${tone.hoverBorder} bg-[var(--surface)] bg-linear-to-br ${tone.gradient} p-3.5 shadow-2xs transition-colors sm:p-4`}
-      aria-label={isFa ? 'یادداشت روز' : 'Daily note'}
+      aria-label={t("Daily note")}
     >
       {/* Subtle ambient light in corner matching other Today cards */}
       <div
@@ -83,10 +83,10 @@ export default function TodaySmartTipBanner({ isActive, isDoneToday, hasRoutines
           <CardIcon name={currentTip.icon || 'note'} tone={currentTip.tone || 'blue'} aria-hidden="true" />
           <div className="min-w-0">
             <h2 className="m-0 text-sm font-extrabold text-[var(--label)]">
-              {isFa ? 'یادداشت روز' : 'Daily note'}
+              {t("Daily note")}
             </h2>
             <p className="m-0 mt-0.5 text-xs leading-relaxed text-[var(--label-2)]">
-              {isFa ? 'پیشنهاد متناسب با برنامهٔ امروز' : 'A tip for today’s schedule'}
+              {t("A tip for today’s schedule")}
             </p>
           </div>
         </header>
@@ -116,7 +116,7 @@ export default function TodaySmartTipBanner({ isActive, isDoneToday, hasRoutines
             onClick={onNext}
             className={`mt-3 flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-xl px-3 text-xs font-extrabold shadow-2xs transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 ${tone.button}`}
           >
-            {isFa ? 'پیشنهاد بعدی' : 'Next tip'}
+            {t("Next tip")}
             <Icon name={isFa ? 'chevronLeft' : 'chevronRight'} size={13} />
           </button>
         )}

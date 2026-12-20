@@ -1,5 +1,5 @@
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
-import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
+import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import Icon from '@shared/ui/Icon.jsx'
 import CardHeader from '@shared/ui/CardHeader.jsx'
 
@@ -33,7 +33,7 @@ export default function LutealPrepCard({
     <div className="rounded-[24px] bg-white dark:bg-slate-900 border border-slate-200/60 dark:border-white/10 shadow-[0_2px_12px_rgba(0,0,0,0.03)] p-4 text-start mb-4">
       {/* 1. Header */}
       <CardHeader
-        title={isFa ? 'آماده‌شدن برای پریود' : 'Preparing for Period'}
+        title={t("Preparing for Period")}
         icon="moon"
         tone="purple"
         showOpen={false}
@@ -53,19 +53,19 @@ export default function LutealPrepCard({
         <div className="p-3 rounded-[16px] bg-[#FFB703]/10 text-start flex flex-col justify-between">
           <div className="flex items-baseline gap-1">
             <span className="text-[20px] font-black leading-tight text-[#FFB703]">
-              {toSymptoms === 0 ? (isFa ? 'امروز' : 'Today') : toPersianDigits(toSymptoms)}
+              {toSymptoms === 0 ? (t("Today")) : toPersianDigits(toSymptoms)}
             </span>
             {toSymptoms > 0 && (
               <span className="text-[9.5px] text-[#777677] dark:text-slate-400">
-                {isFa ? 'روز' : 'days'}
+                {t("days")}
               </span>
             )}
           </div>
           <span className="text-[10.5px] font-extrabold text-[#0A090A] dark:text-white mt-1 block">
-            {isFa ? 'تا شروع علائم' : 'Until symptoms begin'}
+            {t("Until symptoms begin")}
           </span>
           <span className="text-[8.5px] leading-relaxed text-[#777677] dark:text-slate-400 mt-1 block">
-            {isFa ? 'PMS معمولاً پنج روز پیش از پریود شروع می‌شود' : 'PMS usually begins ~5 days before period'}
+            {t("PMS usually begins ~5 days before period")}
           </span>
         </div>
 
@@ -73,26 +73,26 @@ export default function LutealPrepCard({
         <div className="p-3 rounded-[16px] bg-[#FF4D6D]/10 text-start flex flex-col justify-between">
           <div className="flex items-baseline gap-1">
             <span className="text-[20px] font-black leading-tight text-[#FF4D6D]">
-              {toPeriod === 0 ? (isFa ? 'امروز' : 'Today') : toPersianDigits(toPeriod)}
+              {toPeriod === 0 ? (t("Today")) : toPersianDigits(toPeriod)}
             </span>
             {toPeriod > 0 && (
               <span className="text-[9.5px] text-[#777677] dark:text-slate-400">
-                {isFa ? 'روز' : 'days'}
+                {t("days")}
               </span>
             )}
           </div>
           <span className="text-[10.5px] font-extrabold text-[#0A090A] dark:text-white mt-1 block">
-            {isFa ? 'تا پریود' : 'Until period'}
+            {t("Until period")}
           </span>
           <span className="text-[8.5px] leading-relaxed text-[#777677] dark:text-slate-400 mt-1 block">
-            {isFa ? 'بر پایه‌ی میانگین چرخه‌های خودت' : 'Based on your personal cycle averages'}
+            {t("Based on your personal cycle averages")}
           </span>
         </div>
       </div>
 
       {/* 3. Subtitle */}
       <span className="text-[11px] font-bold text-[#0A090A] dark:text-white block mb-2">
-        {isFa ? 'تا آن روز، این‌ها را داشته باش' : 'Have these on hand before then'}
+        {t("Have these on hand before then")}
       </span>
 
       {/* 4. Prep Chips Wrap */}

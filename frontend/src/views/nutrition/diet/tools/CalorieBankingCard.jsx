@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import { useState, useMemo } from 'react'
 import Icon from '@shared/ui/Icon.jsx'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
@@ -40,10 +41,10 @@ export default function CalorieBankingCard({
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-1.5">
               <strong className="text-sm font-black text-[var(--label)]">
-                {isFa ? 'بانک کالری و مدیریت مهمانی' : 'Weekly calorie banking'}
+                {t("Weekly calorie banking")}
               </strong>
               <span className="rounded-full bg-emerald-500/12 px-2 py-0.5 text-[10px] font-extrabold text-emerald-700 dark:text-emerald-300">
-                {isFa ? 'تراز هفتگی' : 'Balance'}
+                {t("Balance")}
               </span>
             </div>
             <p className="mb-0 mt-0.5 text-[11.5px] text-[var(--label-2)]">
@@ -63,7 +64,7 @@ export default function CalorieBankingCard({
           {/* Event Day Picker */}
           <div>
             <div className="mb-1.5 text-[11px] font-extrabold text-[var(--label-2)]">
-              {isFa ? 'روز مهمانی یا وعدهٔ آزاد را انتخاب کنید' : 'Choose your event day'}
+              {t("Choose your event day")}
             </div>
             <div className="flex flex-wrap gap-1.5">
               {WEEK_DAYS_FA.map(day => (
@@ -86,7 +87,7 @@ export default function CalorieBankingCard({
           {/* Extra Budget Picker */}
           <div>
             <div className="mb-1.5 text-[11px] font-extrabold text-[var(--label-2)]">
-              {isFa ? 'کالری اضافه برای روز انتخابی' : 'Extra calories for event day'}
+              {t("Extra calories for event day")}
             </div>
             <div className="grid grid-cols-4 gap-1.5">
               {EXTRA_OPTIONS.map(val => (
@@ -109,7 +110,7 @@ export default function CalorieBankingCard({
           {/* 7-Day Redistribution Preview */}
           <div className="rounded-2xl bg-emerald-500/[0.06] p-3">
             <div className="mb-2 flex items-center justify-between text-[11px] font-bold text-[var(--label-2)]">
-              <span>{isFa ? 'توزیع پیشنهادی هفته' : 'Proposed weekly split'}</span>
+              <span>{t("Proposed weekly split")}</span>
               <span className="tabular-nums text-emerald-700 dark:text-emerald-300">
                 {isFa ? `جمع هفته ثابت: ${fmt(preview.weeklyAfter)} kcal` : `Weekly total: ${preview.weeklyAfter}`}
               </span>
@@ -144,7 +145,7 @@ export default function CalorieBankingCard({
             className="flex min-h-11 w-full cursor-pointer items-center justify-center gap-1.5 rounded-2xl bg-emerald-600 px-4 text-xs font-black text-white shadow-xs transition-colors hover:bg-emerald-700"
           >
             <Icon name="check" size={15} />
-            <span>{isFa ? 'اعمال تراز جدید روی برنامهٔ هفته' : 'Apply balanced targets to week'}</span>
+            <span>{t("Apply balanced targets to week")}</span>
           </button>
         </div>
       )}

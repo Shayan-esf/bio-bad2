@@ -16,7 +16,8 @@ export const DEFAULT_GLYPH = 'figureStrength'
 // which say how a workout went, not what it is; nobody names a routine "crown".
 // Grouped, because 20 loose icons is a wall — you scan the group first.
 export const GLYPH_GROUPS = [
-  { key: 'Strength',  items: ['figureStrength', 'arm', 'abs', 'legs', 'pullup'] },
+  { key: 'Muscles',   items: ['chest', 'back', 'shoulders', 'triceps', 'forearms', 'glutes', 'quads', 'hamstrings', 'calves', 'traps'] },
+  { key: 'Strength',  items: ['figureStrength', 'arm', 'abs', 'legs', 'pullup', 'pushup', 'squat', 'deadlift', 'benchPress', 'core'] },
   { key: 'Equipment', items: ['dumbbell', 'barbell', 'kettlebell', 'plate', 'machine'] },
   { key: 'Cardio',    items: ['figureRun', 'bike', 'swim', 'boxing', 'timer'] },
   { key: 'Recovery',  items: ['stretch', 'moon', 'heart', 'flame', 'bolt'] },

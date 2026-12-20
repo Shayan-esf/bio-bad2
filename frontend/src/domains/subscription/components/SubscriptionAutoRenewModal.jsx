@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import Icon from '@shared/ui/Icon.jsx'
 
 export default function SubscriptionAutoRenewModal({ open, isFa, onCancel, onConfirm }) {
@@ -21,7 +22,7 @@ export default function SubscriptionAutoRenewModal({ open, isFa, onCancel, onCon
         </span>
 
         <h3 id="auto-renew-title" className="mb-2 text-[15px] font-extrabold text-[var(--label)]">
-          {isFa ? 'غیرفعال‌سازی تمدید خودکار؟' : 'Disable auto-renew?'}
+          {t("Disable auto-renew?")}
         </h3>
 
         <p className="mb-4 text-[11.5px] leading-6 text-[var(--label-2)]">
@@ -36,7 +37,7 @@ export default function SubscriptionAutoRenewModal({ open, isFa, onCancel, onCon
             onClick={onCancel}
             className="h-11 flex-1 rounded-xl border border-[var(--sep)] bg-[var(--surface-2)] text-[13px] font-bold text-[var(--label)] transition-transform active:scale-[0.98]"
           >
-            {isFa ? 'فعال بماند' : 'Keep active'}
+            {t("Keep active")}
           </button>
 
           <button
@@ -44,7 +45,7 @@ export default function SubscriptionAutoRenewModal({ open, isFa, onCancel, onCon
             onClick={onConfirm}
             className="h-11 flex-1 rounded-xl bg-rose-600 text-[13px] font-extrabold text-white transition-transform active:scale-[0.98]"
           >
-            {isFa ? 'خاموش کردن' : 'Turn off'}
+            {t("Turn off")}
           </button>
         </div>
       </div>

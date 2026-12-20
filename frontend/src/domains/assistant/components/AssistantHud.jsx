@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import React from 'react'
 import Icon from '@shared/ui/Icon.jsx'
 
@@ -30,17 +31,17 @@ export default function AssistantHud({
               <div className="flex items-center gap-2 min-w-0">
                 <span className="w-2 h-2 rounded-full bg-amber-500 shrink-0" />
                 <span className="text-[11.5px] font-black text-amber-800 dark:text-amber-200 truncate">
-                  {isFa ? 'آفلاین / آنتن ضعیف — ابزارهای محلی باشگاه فعال‌اند' : 'Offline — Local gym tools ready'}
+                  {t("Offline — Local gym tools ready")}
                 </span>
               </div>
             </div>
             {typeof handleOfflineTool === 'function' && (
               <div className="mt-2 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
                 {[
-                  { id: 'timer_60', label: isFa ? 'تایمر ۶۰ث' : '60s Rest' },
-                  { id: 'timer_90', label: isFa ? 'تایمر ۹۰ث' : '90s Rest' },
-                  { id: 'quick_swap', label: isFa ? 'تعویض حرکت محلی' : 'Local Swap' },
-                  { id: 'calc_1rm', label: isFa ? 'محاسبه ۱RM' : '1RM Calc' },
+                  { id: 'timer_60', label: t("60s Rest") },
+                  { id: 'timer_90', label: t("90s Rest") },
+                  { id: 'quick_swap', label: t("Local Swap") },
+                  { id: 'calc_1rm', label: t("1RM Calc") },
                 ].map(tool => (
                   <button
                     key={tool.id}
@@ -69,7 +70,7 @@ export default function AssistantHud({
                 </div>
                 <div className="min-w-0">
                   <div className="text-[10px] font-black uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
-                    {isFa ? 'زمان استراحت ست زنده' : 'Active Rest Period'}
+                    {t("Active Rest Period")}
                   </div>
                   <div className="text-[18px] font-mono font-black text-[var(--label)] leading-none mt-0.5">
                     {formatDigits(Math.floor(timer.left / 60))}:{formatDigits(String(timer.left % 60).padStart(2, '0'))}
@@ -112,10 +113,10 @@ export default function AssistantHud({
               <span className="w-2 h-2 rounded-full bg-sky-500 animate-pulse shrink-0" />
               <div className="min-w-0">
                 <span className="text-[12px] font-black text-sky-700 dark:text-sky-300 block truncate">
-                  {isFa ? 'جلسه تمرینی جاری در جریان است' : 'Workout In Progress'}
+                  {t("Workout In Progress")}
                 </span>
                 <span className="text-[10px] text-[var(--label-3)] block truncate font-medium">
-                  {isFa ? 'برای ثبت ست یا راهنمای اجرای حرکت می‌توانید سوال کنید.' : 'Ask for cues, tips, or exercise alternatives.'}
+                  {t("Ask for cues, tips, or exercise alternatives.")}
                 </span>
               </div>
             </div>
@@ -127,13 +128,13 @@ export default function AssistantHud({
                 className="px-2.5 py-1 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 text-sky-700 dark:text-sky-300 font-bold text-[11px] flex items-center gap-1 transition-colors cursor-pointer"
               >
                 <Icon name="timer" style={{ fontSize: 11 }} />
-                <span>{isFa ? 'تایمر ۶۰ث' : 'Rest 60s'}</span>
+                <span>{t("Rest 60s")}</span>
               </button>
               <button
                 type="button"
                 onClick={() => nav('/workout')}
                 className="p-1 rounded-xl text-[var(--label-3)] hover:text-[var(--label)] transition-colors cursor-pointer"
-                title={isFa ? 'رفتن به صفحه تمرین' : 'Go to workout'}
+                title={t("Go to workout")}
               >
                 <Icon name="arrowUpRight" style={{ fontSize: 13 }} />
               </button>
@@ -142,9 +143,9 @@ export default function AssistantHud({
           {typeof handleSend === 'function' && (
             <div className="mt-1.5 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
               {[
-                { label: isFa ? 'ست قبلی سخت بود' : 'Last set felt heavy', prompt: isFa ? 'ست قبلی خیلی سنگین بود و RIR نزدیک صفر شد. برای ست بعدی وزنه یا استراحت را چطور تنظیم کنم؟' : 'Last set felt very heavy (near failure). How should I adjust load or rest for the next set?' },
-                { label: isFa ? 'درد مفصل دارم' : 'Joint discomfort', prompt: isFa ? 'حین حرکت فعلی احساس درد/ناراحتی خفیف مفصل دارم. چطور فرم را اصلاح کنم یا با چه حرکت ایمنی جایگزینش کنم؟' : 'I feel mild joint discomfort on my current exercise. How should I adjust or swap it safely?' },
-                { label: isFa ? 'دستگاه پر است' : 'Machine is taken', prompt: isFa ? 'دستگاه حرکت فعلی شلوغ است. بهترین جایگزین هم‌عضله با دمبل یا سیم‌کش چیست؟' : 'The machine for my current exercise is taken. Give me the best dumbbell or cable swap.' },
+                { label: t("Last set felt heavy"), prompt: t("Last set felt very heavy (near failure). How should I adjust load or rest for the next set?") },
+                { label: t("Joint discomfort"), prompt: t("I feel mild joint discomfort on my current exercise. How should I adjust or swap it safely?") },
+                { label: t("Machine is taken"), prompt: t("The machine for my current exercise is taken. Give me the best dumbbell or cable swap.") },
               ].map(chip => (
                 <button
                   key={chip.label}
@@ -170,7 +171,7 @@ export default function AssistantHud({
               </div>
               <div className="min-w-0">
                 <div className="text-[10.5px] font-black text-amber-700 dark:text-amber-300 flex items-center gap-1">
-                  <span>{isFa ? 'نکته سنجاق‌شده به بالای صفحه' : 'Pinned Coach Advice'}</span>
+                  <span>{t("Pinned Coach Advice")}</span>
                 </div>
                 <div className="text-[12px] font-medium text-[var(--label)] mt-0.5 line-clamp-2 leading-relaxed">
                   {pinnedAdvice.text}
@@ -183,10 +184,10 @@ export default function AssistantHud({
               onClick={() => {
                 setPinnedAdvice(null)
                 try { localStorage.removeItem(PINNED_ADVICE_KEY) } catch {}
-                toast(isFa ? 'نکته از پین برداشته شد' : 'Unpinned')
+                toast(t("Unpinned"))
               }}
               className="p-1 rounded-lg text-amber-700/60 dark:text-amber-300/60 hover:text-amber-800 dark:hover:text-amber-200 transition-colors cursor-pointer shrink-0"
-              title={isFa ? 'حذف پین' : 'Unpin'}
+              title={t("Unpin")}
             >
               <Icon name="xmark" style={{ fontSize: 13 }} />
             </button>

@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import { useMemo } from 'react'
 import CardIcon from '@shared/ui/CardIcon.jsx'
 import Icon from '@shared/ui/Icon.jsx'
@@ -101,13 +102,13 @@ export default function WeightEnergySplitCard({ S, isFa = true, onOpenCalories }
     <section
       className="card card-energy text-start"
       dir={isFa ? 'rtl' : 'ltr'}
-      aria-label={isFa ? 'سهم تغذیه و تمرین در روند وزن' : 'Diet vs workout contribution to weight trend'}
+      aria-label={t("Diet vs workout contribution to weight trend")}
     >
       <div className="flex items-center justify-between gap-3">
         <div className="weight-detail-heading">
           <CardIcon name="flame" tone="peach" size="md" />
           <div className="min-w-0">
-            <h2>{isFa ? 'سهم تغذیه و تمرین' : 'Diet vs Workout'}</h2>
+            <h2>{t("Diet vs Workout")}</h2>
           </div>
         </div>
         {summary.avgMet > 0 && (
@@ -154,10 +155,10 @@ export default function WeightEnergySplitCard({ S, isFa = true, onOpenCalories }
       <div className="mt-3 grid grid-cols-2 gap-2 text-center">
         <div className="rounded-xl border border-black/[0.05] dark:border-white/[0.07] bg-(--surface-2)/80 px-2.5 py-2">
           <div className="text-[10.5px] font-bold text-(--label-2)">
-            {isFa ? 'کالری خالص تمرین (۷ روز)' : '7d Active Workout Burn'}
+            {t("7d Active Workout Burn")}
           </div>
           <strong className="mt-0.5 block font-mono text-sm font-black text-orange-700 dark:text-orange-300 tabular-nums">
-            {num(summary.workoutNet7d)} {isFa ? 'کالری' : 'kcal'}
+            {num(summary.workoutNet7d)} {t("kcal")}
           </strong>
           <span className="text-[10px] text-(--label-3)">
             {isFa ? `${num(summary.workoutSessions7d)} جلسه فعال` : `${summary.workoutSessions7d} sessions`}
@@ -178,13 +179,13 @@ export default function WeightEnergySplitCard({ S, isFa = true, onOpenCalories }
                 : 'text-rose-600 dark:text-rose-400'
           }`}>
             {summary.foodLoggedDays > 0
-              ? `${num(Math.abs(summary.dietDeficit7d))} ${isFa ? 'کالری' : 'kcal'}`
+              ? `${num(Math.abs(summary.dietDeficit7d))} ${t("kcal")}`
               : '—'}
           </strong>
           <span className="text-[10px] text-(--label-3)">
             {summary.foodLoggedDays > 0
               ? (isFa ? `${num(summary.foodLoggedDays)} روز ثبت‌شده` : `${summary.foodLoggedDays} logged days`)
-              : (isFa ? 'وعده‌ای ثبت نشده' : 'No meals logged')}
+              : (t("No meals logged"))}
           </span>
         </div>
       </div>
@@ -196,7 +197,7 @@ export default function WeightEnergySplitCard({ S, isFa = true, onOpenCalories }
           className="mt-2.5 flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-dashed border-(--sep) bg-(--surface-2)/70 px-3 py-2 text-[11px] font-bold text-(--label) hover:bg-(--surface-2)"
         >
           <Icon name="apple" size={13} className="text-emerald-600 dark:text-emerald-400" />
-          <span>{isFa ? 'ثبت غذا برای محاسبه دقیق سهم رژیم در برابر تمرین' : 'Log meals to split diet vs workout contribution'}</span>
+          <span>{t("Log meals to split diet vs workout contribution")}</span>
         </button>
       )}
     </section>

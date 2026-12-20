@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import React, { useState } from 'react'
 import Icon from '@shared/ui/Icon.jsx'
 import { CoachScheduleFullscreenModal } from '../components/CoachScheduleFullscreenModal.jsx'
@@ -16,7 +17,7 @@ export function CoachScheduleSection({
         id: classItem.id,
         title: classItem.title,
         price: classItem.price,
-        period: isFa ? 'ماهانه' : 'Monthly',
+        period: t("Monthly"),
         category: 'in_person',
         tier: classItem.typeLabel,
         desc: `${classItem.discipline} • ${classItem.time} • ${classItem.branchName}`,
@@ -37,7 +38,7 @@ export function CoachScheduleSection({
           </span>
           <div className="min-w-0">
             <h3 className="text-sm sm:text-base font-black text-[var(--label)] m-0 truncate">
-              {isFa ? 'جدول زمان‌بندی کلاس‌ها' : 'Class Timetable'}
+              {t("Class Timetable")}
             </h3>
             <p className="text-xs text-[var(--label-3)] font-medium mt-0.5 m-0 truncate">
               {isFa
@@ -56,7 +57,7 @@ export function CoachScheduleSection({
           }}
           className="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 active:scale-95 text-stone-950 text-xs font-black transition-all cursor-pointer shadow-xs shrink-0"
         >
-          <span>{isFa ? 'مشاهده جدول زمان‌بندی' : 'View Timetable'}</span>
+          <span>{t("View Timetable")}</span>
           <Icon name="expand" size={14} />
         </button>
       </div>

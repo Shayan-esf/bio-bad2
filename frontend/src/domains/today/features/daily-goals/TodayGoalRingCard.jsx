@@ -3,7 +3,7 @@ import { motion, useReducedMotion } from 'framer-motion'
 import { useStore } from '@store/core/useStore.js'
 import { todayISO } from '@shared/lib/i18n/format.js'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
-import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
+import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import { calculateDailyHabitsProgress } from '@domains/goals/lib/goals-model.js'
 import { goalHubSheet, todayGoalDetailSheet } from '@app/sheets.jsx'
 import { CardOpenButton } from '@shared/ui'
@@ -33,7 +33,7 @@ export default function TodayGoalRingCard() {
     ? (isFa
         ? `${number(doneCount)} از ${number(totalCount)} مأموریت انجام شده`
         : `${doneCount} of ${totalCount} missions complete`)
-    : (isFa ? 'برای شروع، هدف روزانه‌ات را تنظیم کن' : 'Set a daily goal to get started')
+    : (t("Set a daily goal to get started"))
 
   return (
     <motion.section
@@ -48,7 +48,7 @@ export default function TodayGoalRingCard() {
         <div className="flex min-w-0 items-center gap-3">
           <div
             role="progressbar"
-            aria-label={isFa ? 'پیشرفت مأموریت‌های امروز' : 'Daily mission progress'}
+            aria-label={t("Daily mission progress")}
             aria-valuenow={percent}
             aria-valuemin={0}
             aria-valuemax={100}
@@ -67,7 +67,7 @@ export default function TodayGoalRingCard() {
               )}
             </svg>
             <span aria-hidden="true" dir="ltr" className="text-xs font-extrabold tabular-nums text-[var(--label)]">
-              {number(percent)}{isFa ? '٪' : '%'}
+              {number(percent)}{t("%")}
             </span>
           </div>
 
@@ -75,12 +75,12 @@ export default function TodayGoalRingCard() {
             <div className="flex items-center gap-1.5">
               <h3 className="m-0 truncate text-sm font-extrabold leading-tight text-[var(--label)]">
                 {allDone
-                  ? (isFa ? 'همه مأموریت‌ها کامل شد' : 'All missions complete')
-                  : (isFa ? 'مأموریت‌های امروز' : "Today's missions")}
+                  ? (t("All missions complete"))
+                  : (t("Today's missions"))}
               </h3>
               {isRestDay && (
                 <span className="shrink-0 rounded-full bg-blue-500/12 px-2 py-0.5 text-[10.5px] font-bold text-blue-700 dark:text-blue-300">
-                  {isFa ? 'ریکاوری' : 'Recovery'}
+                  {t("Recovery")}
                 </span>
               )}
             </div>
@@ -95,14 +95,14 @@ export default function TodayGoalRingCard() {
             size="sm"
             iconName="pencil"
             iconSize={15}
-            label={isFa ? 'تنظیم هدف' : 'Set goal'}
+            label={t("Set goal")}
             onClick={() => goalHubSheet({ initialTab: 'macro' })}
             className="relative z-20"
           />
           <button
             type="button"
             onClick={() => todayGoalDetailSheet()}
-            aria-label={isFa ? 'جزئیات مأموریت‌ها' : 'Mission details'}
+            aria-label={t("Mission details")}
             className="grid size-9 cursor-pointer place-items-center rounded-xl text-[var(--label-2)] after:absolute after:inset-0 after:z-10 after:rounded-3xl hover:bg-black/[0.04] focus-visible:outline-2 focus-visible:outline-blue-500 dark:hover:bg-white/[0.06]"
           >
             <Icon name={isFa ? 'chevronLeft' : 'chevronRight'} size={16} />
@@ -121,8 +121,8 @@ export default function TodayGoalRingCard() {
               ? (pillarRest ? 'ریکاوری' : FA_SHORT_LABELS[pillar.id])
               : (pillarRest ? 'Rest' : EN_SHORT_LABELS[pillar.id])
             const meta = pillar.id === 'workout'
-              ? (pillarRest ? (isFa ? 'استراحت' : 'Rest') : done ? (isFa ? 'انجام شد' : 'Done') : (isFa ? 'مانده' : 'Pending'))
-              : `${number(Math.round(pct))}${isFa ? '٪' : '%'}`
+              ? (pillarRest ? (t("Rest")) : done ? (t("Done")) : (t("Pending")))
+              : `${number(Math.round(pct))}${t("%")}`
 
             return (
               <li

@@ -19,7 +19,7 @@ const METRICS = [
   ['respiratoryRate', 'نرخ تنفس', 'Respiratory rate', 'RESPIRATORY_RATE', 'vit', 'rate'],
   ['vo2Max', 'حداکثر اکسیژن مصرفی', 'VO₂ max', 'VO2_MAX', 'vit', 'vo2'],
 ]
-const EXTENDED_FIELDS = ['oxygenSaturation', 'skinTemperature']
+const EXTENDED_FIELDS = ['oxygenSaturation', 'skinTemperature', 'hrv', 'restingHeartRate']
 
 export function summarizeHealthSync(status, sources) {
   return METRICS.map(([key, fa, en, permission, sourceKey, valueKey]) => {

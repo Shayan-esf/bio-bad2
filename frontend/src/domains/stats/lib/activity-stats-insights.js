@@ -56,10 +56,10 @@ export function getActivityStatInsight({
     case 'total': {
       const statusText =
         totalCount < 10
-          ? (isFa ? 'شروع و پایه‌ریزی عادت ورزشی' : 'Building foundational habit')
+          ? (t("Building foundational habit"))
           : totalCount <= 50
-            ? (isFa ? 'سازگاری عصبی-عضلانی مستحکم' : 'Solid neuromuscular adaptation')
-            : (isFa ? 'سابقه عالی و انباشت عمیق تمرین' : 'Advanced training maturity')
+            ? (t("Solid neuromuscular adaptation"))
+            : (t("Advanced training maturity"))
 
       const quotes = {
         energetic: isFa
@@ -77,22 +77,22 @@ export function getActivityStatInsight({
         key: 'total',
         icon: 'dumbbell',
         color: 'blue',
-        title: isFa ? 'کل جلسات تمرین' : t('Total Workouts'),
-        badge: isFa ? 'انباشت سابقه ورزشی' : t('Training History'),
+        title: t("Total Workouts"),
+        badge: t("Training History"),
         value: toNum(totalCount),
-        unit: isFa ? 'جلسه کامل‌شده' : t('workouts'),
+        unit: t("workouts"),
         status: statusText,
         summary: isFa
           ? 'مجموع جلسات تمرینی نشان‌دهنده میزان تعهد و استمرار شما از زمان شروع برنامه است. انباشت این جلسات، محرک اصلی هایپرتروفی و افزایش تراکم استخوانی و مفصلی است.'
           : 'Total logged sessions represent your cumulative training volume and commitment. Long-term accumulation drives sustained hypertrophy and skeletal strength.',
         chips: [
           {
-            label: isFa ? 'میانگین هفتگی اخیر' : t('Recent weekly avg'),
-            value: isFa ? `~${toNum(weeklyAvg)} جلسه / هفته` : `~${weeklyAvg} / wk`,
+            label: t("Recent weekly avg"),
+            value: t('~{0} / wk', toNum(weeklyAvg)),
           },
           {
-            label: isFa ? 'رویکرد پیشنهادی' : t('Focus area'),
-            value: isFa ? 'ثبت منظم وزنه‌ها و تکرارها' : 'Consistent weight & rep logging',
+            label: t("Focus area"),
+            value: t("Consistent weight & rep logging"),
           },
         ],
         quote: quotes[mascotState] || quotes.energetic,
@@ -102,10 +102,10 @@ export function getActivityStatInsight({
     case 'month': {
       const statusText =
         monthCount < 4
-          ? (isFa ? 'شروع ماه یا فاز آماده‌سازی مجدد' : 'Month ramp-up or reset')
+          ? (t("Month ramp-up or reset"))
           : monthCount <= 12
-            ? (isFa ? 'ریتم استاندارد و پایدار' : 'Optimal monthly consistency')
-            : (isFa ? 'چگالی بالا و تعهد کم‌نظیر' : 'High monthly training density')
+            ? (t("Optimal monthly consistency"))
+            : (t("High monthly training density"))
 
       const quotes = {
         energetic: isFa
@@ -123,22 +123,22 @@ export function getActivityStatInsight({
         key: 'month',
         icon: 'calendar',
         color: 'emerald',
-        title: isFa ? 'جلسات ماه جاری' : t('This Month Workouts'),
-        badge: isFa ? 'ریتم و شتاب کنونی' : t('Current Velocity'),
+        title: t("This Month Workouts"),
+        badge: t("Current Velocity"),
         value: toNum(monthCount),
-        unit: isFa ? 'جلسه در این ماه' : t('this month'),
+        unit: t("this month"),
         status: statusText,
         summary: isFa
           ? 'جلسات ماه جاری، ضرب‌آهنگ کنونی برنامه شما را بازتاب می‌دهند. رسیدن به ۱۰ الی ۱۶ جلسه در ماه، محدوده طلایی برای حفظ اوج آمادگی بدنی و پیشگیری از پسرفت است.'
           : 'Monthly sessions reflect your current training velocity. Achieving 10-16 sessions monthly maintains peak anabolic signaling and avoids detraining.',
         chips: [
           {
-            label: isFa ? 'هدف‌گذاری ماهانه' : t('Monthly target'),
-            value: isFa ? `${toNum(targetMonthly)} جلسه هدف` : `${targetMonthly} target`,
+            label: t("Monthly target"),
+            value: t('{0} target', toNum(targetMonthly)),
           },
           {
-            label: isFa ? 'پیشرفت هدف ماه' : t('Progress'),
-            value: isFa ? `${toNum(monthCount)} از ${toNum(targetMonthly)} جلسه` : `${monthCount} of ${targetMonthly}`,
+            label: t("Progress"),
+            value: t('{0} of {1}', toNum(monthCount), toNum(targetMonthly)),
           },
         ],
         quote: quotes[mascotState] || quotes.energetic,
@@ -148,10 +148,10 @@ export function getActivityStatInsight({
     case 'adherence': {
       const statusText =
         adherenceScore < 50
-          ? (isFa ? 'نیاز به تنظیم واقع‌بینانه‌تر روزها' : 'Needs realistic frequency tuning')
+          ? (t("Needs realistic frequency tuning"))
           : adherenceScore <= 80
-            ? (isFa ? 'انضباط مناسب و در حال ارتقا' : 'Good discipline & progressing')
-            : (isFa ? 'پایبندی عالی و وفاداری به اسپلیت' : 'Exceptional split adherence')
+            ? (t("Good discipline & progressing"))
+            : (t("Exceptional split adherence"))
 
       const quotes = {
         energetic: isFa
@@ -169,21 +169,21 @@ export function getActivityStatInsight({
         key: 'adherence',
         icon: 'flame',
         color: 'amber',
-        title: isFa ? 'پیوستگی و وفاداری به اسپلیت' : t('Streak & Split Adherence'),
-        badge: isFa ? 'شاخص تعهد و انضباط' : t('Commitment Index'),
-        value: `${toNum(streak)} ${isFa ? 'هفته' : 'wks'} · ${toNum(adherenceScore)}٪`,
-        unit: isFa ? 'وفاداری' : 'adherence',
+        title: t("Streak & Split Adherence"),
+        badge: t("Commitment Index"),
+        value: `${toNum(streak)} ${t("wks")} · ${toNum(adherenceScore)}٪`,
+        unit: t("adherence"),
         status: statusText,
         summary: isFa
           ? 'این شاخص، میزان تطابق تمرینات انجام‌شده با روزهای تعیین‌شده در برنامه هفتگی شما در ۲۸ روز گذشته را می‌سنجد. حفظ زنجیره هفتگی، موثرترین عامل در ماندگاری انگیزه است.'
           : 'This score evaluates how closely your completed sessions match your planned schedule across the past 28 days. Maintaining week-over-week streaks locks in long-term habit.',
         chips: [
           {
-            label: isFa ? 'زنجیره متوالی (Streak)' : t('Weekly streak'),
-            value: isFa ? `${toNum(streak)} هفته مداوم` : `${streak} consecutive wks`,
+            label: t("Weekly streak"),
+            value: t('{0} consecutive wks', toNum(streak)),
           },
           {
-            label: isFa ? 'وفاداری به اسپلیت' : t('Split adherence'),
+            label: t("Split adherence"),
             value: `${toNum(adherenceScore)}٪`,
           },
         ],
@@ -201,12 +201,12 @@ export function getActivityStatInsight({
 
       const statusText =
         deltaVal === null
-          ? (isFa ? 'بدون توزین در ۳۰ روز اخیر' : 'No weigh-ins in 30 days')
+          ? (t("No weigh-ins in 30 days"))
           : Math.abs(deltaVal) <= 0.6
-            ? (isFa ? 'تثبیت وزن و ثبات ترکیب بدنی' : 'Weight maintenance stability')
+            ? (t("Weight maintenance stability"))
             : deltaVal > 0.6
-              ? (isFa ? 'روند افزایشی (هایپرتروفی / کالری مازاد)' : 'Surplus trend (bulking/growth)')
-              : (isFa ? 'روند کاهشی (چربی‌سوزی / کالری منفی)' : 'Deficit trend (cutting/fat loss)')
+              ? (t("Surplus trend (bulking/growth)"))
+              : (t("Deficit trend (cutting/fat loss)"))
 
       const quotes = {
         energetic: isFa
@@ -224,22 +224,22 @@ export function getActivityStatInsight({
         key: 'weight',
         icon: 'scale',
         color: 'purple',
-        title: isFa ? 'تغییرات وزن ۳۰ روز گذشته' : t('Weight 30-Day Trend'),
-        badge: isFa ? 'ترکیب بدنی' : t('Body Composition'),
+        title: t("Weight 30-Day Trend"),
+        badge: t("Body Composition"),
         value: deltaFormatted,
-        unit: `${unit} ${isFa ? 'در ۳۰ روز' : 'in 30d'}`,
+        unit: `${unit} ${t("in 30d")}`,
         status: statusText,
         summary: isFa
           ? 'تغییرات وزن ۳۰ روزه بیانگر جهت کلی تعادل انرژی (کالری دریافتی در برابر مصرفی) است. برای ارزیابی دقیق، این شاخص را در کنار درصد چربی و اندازه‌گیری دور عضلات بررسی کنید.'
           : '30-day bodyweight delta indicates net energy balance (intake vs expenditure). Evaluate alongside waist and circumference measurements for true body composition trends.',
         chips: [
           {
-            label: isFa ? 'دامنه تغییر بهینه' : t('Target monthly delta'),
-            value: isFa ? '۰.۵ تا ۱.۵ کیلوگرم در ماه' : '0.5 - 1.5 kg / month',
+            label: t("Target monthly delta"),
+            value: t("0.5 - 1.5 kg / month"),
           },
           {
-            label: isFa ? 'شرایط استاندارد' : t('Weigh-in protocol'),
-            value: isFa ? 'صبح‌ها، ناشتا و پس از تخلیه' : 'Mornings, fasted & post-void',
+            label: t("Weigh-in protocol"),
+            value: t("Mornings, fasted & post-void"),
           },
         ],
         quote: quotes[mascotState] || quotes.energetic,

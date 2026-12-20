@@ -3,7 +3,7 @@ import CareReading, { CareSymbol } from '../CareReading.jsx'
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useStore } from '@store/core/useStore.js'
-import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
+import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import {
   fastingEnabled,
@@ -89,24 +89,24 @@ export default function FastingTodayCard({ care } = {}) {
 
   const countdownLabel = eating
     ? w.goalReached
-      ? (isFa ? 'از پایان پنجره غذا گذشته' : 'Time past eating window')
-      : (isFa ? 'مانده تا پایان پنجره غذا' : 'Eating window remaining')
+      ? (t("Time past eating window"))
+      : (t("Eating window remaining"))
     : w.goalReached
-      ? (isFa ? 'از هدف گذشته' : 'Time past fasting goal')
-      : (isFa ? 'مانده تا هدف ناشتایی' : 'Time to fasting goal')
+      ? (t("Time past fasting goal"))
+      : (t("Time to fasting goal"))
 
   const endLabel = eating
-    ? (isFa ? 'پایان بازه' : 'Window ends')
+    ? (t("Window ends"))
     : w.goalReached
-      ? (isFa ? 'زمان هدف' : 'Goal at')
-      : (isFa ? 'پایان ناشتایی' : 'Fast ends')
+      ? (t("Goal at"))
+      : (t("Fast ends"))
 
   const noteText = status === 'stale'
-    ? (isFa ? 'اگر قبلاً ناشتایی را تمام کردی، زمان پایان را ثبت کن. ساعت شروع را هم می‌توانی از جزئیات اصلاح کنی.' : 'If you finished earlier, log your end time. You can also correct the start in Details.')
+    ? (t("If you finished earlier, log your end time. You can also correct the start in Details."))
     : status === 'goal'
-      ? (isFa ? 'می‌توانی پایان ناشتایی را ثبت کنی و پنجره غذا را باز کنی.' : 'You can log the end of your fast and open the eating window.')
+      ? (t("You can log the end of your fast and open the eating window."))
       : status === 'eatingOver'
-        ? (isFa ? 'وقتی آماده‌ای، ناشتایی بعدی را از جزئیات شروع کن.' : 'Start your next fast in Details when you’re ready.')
+        ? (t("Start your next fast in Details when you’re ready."))
         : null
 
   return (
@@ -114,26 +114,26 @@ export default function FastingTodayCard({ care } = {}) {
       className={`card ${tone.card} relative isolate mb-4 overflow-hidden p-4`}
       data-tone={tone.card}
       dir={isFa ? 'rtl' : 'ltr'}
-      aria-label={isFa ? 'فستینگ متناوب' : 'Intermittent Fasting'}
+      aria-label={t("Intermittent Fasting")}
     >
       {/* 1. Standardized Header Row */}
       <CardHeader
-        title={isFa ? 'فستینگ متناوب' : 'Intermittent Fasting'}
+        title={t("Intermittent Fasting")}
         subtitle={`${phaseLabel} · ${protocolShort}`}
         icon={eating ? 'utensils' : 'timer'}
         tone={tone.card}
-        openLabel={isFa ? 'باز کردن فستینگ' : 'Open fasting'}
+        openLabel={t("Open fasting")}
         onOpen={() => nav('/fasting')}
       />
 
       {care ? (
         <>
           <CareReading kind={eating ? 'eating' : 'fast'} isFa={isFa} progress={w.pct}
-            label={running ? countdownLabel : (isFa ? 'هدف ناشتایی' : 'Fasting goal')}
+            label={running ? countdownLabel : (t("Fasting goal"))}
             value={running
               ? (w.goalReached ? fmtHM(w.overtimeMs, isFa) : fmtHMS(w.remainingMs, isFa))
               : (isFa ? toPersianDigits(w.protocol.fastHours) : w.protocol.fastHours)}
-            unit={!running && (isFa ? 'ساعت' : 'hours')}>
+            unit={!running && (t("hours"))}>
             <CareSymbol name={eating ? 'clock' : 'hourglass'} />
           </CareReading>
           {noteText && <p className="care-fast-note">{noteText}</p>}
@@ -154,7 +154,7 @@ export default function FastingTodayCard({ care } = {}) {
               ) : (
                 <>
                   <p className="m-0 text-xs font-semibold text-[var(--label-2)]">
-                    {isFa ? 'پایان ناشتایی در صورت شروع الآن' : 'Fast ends if started now'}
+                    {t("Fast ends if started now")}
                   </p>
                   <p className="m-0 mt-1.5 flex flex-wrap items-baseline gap-x-1.5 text-2xl font-black leading-none tabular-nums text-[var(--label)]">
                     <bdi dir="ltr">{endClock.time}</bdi>
@@ -172,8 +172,8 @@ export default function FastingTodayCard({ care } = {}) {
                 tone={tone.ring}
                 size="sm"
                 label={eating
-                  ? (isFa ? 'زمان سپری‌شدهٔ پنجره غذا' : 'Eating window elapsed')
-                  : (isFa ? 'پیشرفت هدف ناشتایی' : 'Fasting goal progress')}
+                  ? (t("Eating window elapsed"))
+                  : (t("Fasting goal progress"))}
                 isFa={isFa}
               />
             </div>
@@ -190,19 +190,19 @@ export default function FastingTodayCard({ care } = {}) {
       {/* 3. Glanceable 3-Column Tiles */}
       {care ? (
         <CareFacts items={[
-          { id: 'protocol', label: isFa ? 'پروتکل' : 'Protocol', icon: <CareSymbol name="cycle" />,
+          { id: 'protocol', label: t("Protocol"), icon: <CareSymbol name="cycle" />,
             value: <bdi dir="ltr">{protocolShort}</bdi> },
-          { id: 'duration', label: running ? (isFa ? 'سپری‌شده' : 'Elapsed') : (isFa ? 'بازه غذا (ساعت)' : 'Eating (h)'),
+          { id: 'duration', label: running ? (t("Elapsed")) : (t("Eating (h)")),
             icon: <CareSymbol name="clock" />, value: <bdi dir="ltr">{running ? fmtHM(w.elapsedMs, isFa)
               : isFa ? toPersianDigits(w.protocol.eatHours) : w.protocol.eatHours}</bdi> },
-          { id: 'end', label: [running ? endLabel : (isFa ? 'پایان با شروع الان' : 'End if started now'), endClock.dayLabel].filter(Boolean).join(' · '),
+          { id: 'end', label: [running ? endLabel : (t("End if started now")), endClock.dayLabel].filter(Boolean).join(' · '),
             icon: <CareSymbol name="flag" />, value: <bdi dir="ltr">{endClock.time}</bdi> },
         ]} />
       ) : (
         <ul className="m-0 grid list-none grid-cols-3 gap-2 p-0">
           <li className="min-w-0 rounded-xl bg-black/[0.035] p-2.5 dark:bg-white/[0.06]">
             <p className="m-0 text-[11px] font-bold text-[var(--label-2)]">
-              {isFa ? 'پروتکل' : 'Protocol'}
+              {t("Protocol")}
             </p>
             <p className="m-0 mt-1 truncate text-xs font-black tabular-nums text-[var(--label)]">
               <bdi dir="ltr">{protocolShort}</bdi>
@@ -211,7 +211,7 @@ export default function FastingTodayCard({ care } = {}) {
 
           <li className="min-w-0 rounded-xl bg-black/[0.035] p-2.5 dark:bg-white/[0.06]">
             <p className="m-0 text-[11px] font-bold text-[var(--label-2)]">
-              {running ? (isFa ? 'سپری‌شده' : 'Elapsed') : (isFa ? 'هدف ناشتایی' : 'Fast goal')}
+              {running ? (t("Elapsed")) : (t("Fast goal"))}
             </p>
             <p className={`m-0 mt-1 truncate text-xs font-black tabular-nums ${running ? tone.text : 'text-[var(--label)]'}`}>
               {running

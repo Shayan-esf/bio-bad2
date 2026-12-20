@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import QrCanvas from '@shared/ui/qr/QrCanvas.jsx'
 
 export default function TurnstileQrModal({
@@ -46,7 +47,7 @@ export default function TurnstileQrModal({
           {gymName}
         </div>
         <div style={{ fontSize: 12, color: '#64748B', marginTop: 2 }}>
-          {isFa ? 'کد اختصاصی ورود به گیت باشگاه' : 'Turnstile Turnstile Entry Pass'}
+          {t("Turnstile Turnstile Entry Pass")}
         </div>
 
         <div
@@ -85,7 +86,7 @@ export default function TurnstileQrModal({
             cursor: 'pointer',
           }}
         >
-          {isFa ? 'بستن' : 'Close'}
+          {t("Close")}
         </button>
       </div>
     </div>

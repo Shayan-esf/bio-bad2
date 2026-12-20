@@ -64,6 +64,7 @@ export function logoutOwed(on) {
 export const MIRROR_OWNER_FILE = 'opengym-state-owner.json'
 export const CHECK_MIN_MS = 3000    // rev checks closer together than this are the same event (focus + visibility)
 export const POLL_MS = 30000        // while the app is open and signed in, ask the server for its revision this often
+export const POLL_RETRY_MS = 5000   // faster retry backoff when offline or changes are pending (Android WebView fallback)
 export const AUTO_BACKUP_SOON_MS = 2000   // several photos picked at once make one backup
 // Whether `next` has a workout photo or video that `prev` had on none of its workouts.
 const workoutMediaHashes = S => (Array.isArray(S?.workouts) ? S.workouts : [])

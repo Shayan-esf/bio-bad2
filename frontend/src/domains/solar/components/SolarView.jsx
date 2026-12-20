@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useStore } from '@store/core/useStore.js'
 import { useUI } from '@store/ui/useUI.js'
-import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
+import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import { fmtDate, todayISO } from '@shared/lib/i18n/format.js'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import PageHeader from '@shared/ui/PageHeader.jsx'
@@ -166,26 +166,26 @@ export default function SolarView() {
   const handleCancelAppointment = apt => {
     if (!apt?.id) return
     confirmSheet({
-      title: isFa ? 'لغو نوبت رزرو شده؟' : 'Cancel solar booking?',
+      title: t("Cancel solar booking?"),
       message: isFa
         ? `آیا از لغو نوبت روز ${fmtDate(apt.date, true)} ساعت ${toPersianDigits(apt.startTime)} اطمینان دارید؟`
         : `Cancel appointment on ${fmtDate(apt.date, false)} at ${apt.startTime}?`,
-      confirmText: isFa ? 'تایید لغو نوبت' : 'Confirm cancel',
+      confirmText: t("Confirm cancel"),
       danger: true,
       onConfirm: async () => {
         try {
           const res = await api('/api/coach/solar/cancel-appointment', {
             method: 'POST',
-            body: JSON.stringify({ appointmentId: apt.id, reason: isFa ? 'لغو توسط شاگرد' : 'Cancelled by trainee' }),
+            body: JSON.stringify({ appointmentId: apt.id, reason: t("Cancelled by trainee") }),
           })
           if (res?.ok) {
-            toast?.(isFa ? 'نوبت با موفقیت لغو شد' : 'Appointment cancelled')
+            toast?.(t("Appointment cancelled"))
             setSolarRequest(prev => (prev ? { ...prev, nextAppointment: null, appointment: null } : null))
           } else {
-            toast?.(res?.error || (isFa ? 'خطا در لغو نوبت' : 'Failed to cancel'))
+            toast?.(res?.error || (t("Failed to cancel")))
           }
         } catch {
-          toast?.(isFa ? 'خطا در ارتباط با سرور' : 'Server error')
+          toast?.(t("Server error"))
         }
       },
     })
@@ -194,13 +194,13 @@ export default function SolarView() {
   const handleRescheduleAppointment = apt => {
     if (!apt?.id) return
     confirmSheet({
-      title: isFa ? 'درخواست جابجایی نوبت' : 'Reschedule appointment',
+      title: t("Reschedule appointment"),
       message: isFa
         ? 'برای تغییر ساعت یا روز نوبت، پیام درخواست به مرکز ارسال می‌شود. ادامه می‌دهید؟'
         : 'A reschedule request will be sent to the center. Continue?',
-      confirmText: isFa ? 'ارسال درخواست جابجایی' : 'Request reschedule',
+      confirmText: t("Request reschedule"),
       onConfirm: () => {
-        toast?.(isFa ? 'درخواست جابجایی نوبت برای مرکز ارسال شد' : 'Reschedule request sent to center')
+        toast?.(t("Reschedule request sent to center"))
       },
     })
   }
@@ -226,7 +226,7 @@ export default function SolarView() {
     if (turningOn && MOBILE) {
       const allowed = await ensureNotifyPermission()
       if (!allowed) {
-        toast?.(isFa ? 'اجازه اعلان داده نشد' : 'Notification permission was not granted')
+        toast?.(t("Notification permission was not granted"))
         return
       }
     }
@@ -235,9 +235,9 @@ export default function SolarView() {
 
   const confirmRemove = visit => {
     confirmSheet({
-      title: isFa ? 'حذف جلسه سولار؟' : 'Delete solar session?',
-      message: `${fmtDate(visit.d, true)} · ${n(visit.minutes)} ${isFa ? 'دقیقه' : 'min'}`,
-      confirmText: isFa ? 'حذف جلسه' : 'Delete',
+      title: t("Delete solar session?"),
+      message: `${fmtDate(visit.d, true)} · ${n(visit.minutes)} ${t("min")}`,
+      confirmText: t("Delete"),
       danger: true,
       onConfirm: () => removeSolarVisit(update, visit.id, { toast, isFa }),
     })
@@ -256,12 +256,12 @@ export default function SolarView() {
         : `${next.weekVisits} of ${next.perWeek} sessions logged; ${next.remaining} left.`
 
   const statsTiles = [
-    { key: 'week', icon: 'calendar', label: isFa ? 'این هفته' : 'This week', value: `${n(stats.weekVisits)}/${n(stats.perWeek)}` },
-    { key: 'month', icon: 'sun', label: isFa ? 'جلسات ماه' : 'Month visits', value: n(stats.monthVisits) },
-    { key: 'minutes', icon: 'clock', label: isFa ? 'دقیقه ماه' : 'Month minutes', value: n(stats.monthMinutes) },
-    { key: 'uv', icon: 'flame', label: isFa ? 'میانگین UV' : 'Avg UV', value: n(stats.avgUv) },
-    { key: 'spf', icon: 'shield', label: isFa ? 'رعایت SPF' : 'SPF adherence', value: `${n(stats.protectedPct)}٪` },
-    { key: 'streak', icon: 'bolt', label: isFa ? 'هفته پیاپی' : 'Week streak', value: n(stats.streakWeeks) },
+    { key: 'week', icon: 'calendar', label: t("This week"), value: `${n(stats.weekVisits)}/${n(stats.perWeek)}` },
+    { key: 'month', icon: 'sun', label: t("Month visits"), value: n(stats.monthVisits) },
+    { key: 'minutes', icon: 'clock', label: t("Month minutes"), value: n(stats.monthMinutes) },
+    { key: 'uv', icon: 'flame', label: t("Avg UV"), value: n(stats.avgUv) },
+    { key: 'spf', icon: 'shield', label: t("SPF adherence"), value: `${n(stats.protectedPct)}٪` },
+    { key: 'streak', icon: 'bolt', label: t("Week streak"), value: n(stats.streakWeeks) },
   ]
 
   const buildShareCard = () => ({
@@ -270,22 +270,22 @@ export default function SolarView() {
     statKey: 'solar',
     isFa,
     themeId: 'performance',
-    eyebrow: isFa ? 'سولار و مراقبت پوست' : 'Solarium & Skin Care',
+    eyebrow: t("Solarium & Skin Care"),
     title: pkg.label,
     subtitle: isFa
       ? `${n(stats.usedInPackage)} از ${n(pkg.sessions)} جلسه · رعایت SPF ${n(stats.protectedPct)}٪`
       : `${stats.usedInPackage}/${pkg.sessions} sessions · ${stats.protectedPct}% SPF`,
     hero: {
-      label: isFa ? 'جلسات انجام‌شده پکیج' : 'Package Sessions',
+      label: t("Package Sessions"),
       value: n(stats.usedInPackage),
       unit: isFa ? `از ${n(pkg.sessions)}` : `of ${pkg.sessions}`,
       caption: isFa ? `${n(stats.remaining)} جلسه باقی‌مانده` : `${stats.remaining} sessions remaining`,
       trend: stats.monthVisits > 0 ? 'up' : 'flat',
     },
     metrics: [
-      { label: isFa ? 'این هفته' : 'This week', value: `${n(stats.weekVisits)}/${n(stats.perWeek)}`, sub: isFa ? 'جلسه' : 'sessions', tone: 'info' },
-      { label: isFa ? 'رعایت SPF' : 'SPF', value: `${n(stats.protectedPct)}٪`, sub: isFa ? 'محافظت' : 'safe', tone: 'success' },
-      { label: isFa ? 'دقیقه ماه' : 'Month min', value: n(stats.monthMinutes), sub: isFa ? 'دقیقه' : 'min', tone: 'accent' },
+      { label: t("This week"), value: `${n(stats.weekVisits)}/${n(stats.perWeek)}`, sub: t("sessions"), tone: 'info' },
+      { label: t("SPF"), value: `${n(stats.protectedPct)}٪`, sub: t("safe"), tone: 'success' },
+      { label: t("Month min"), value: n(stats.monthMinutes), sub: t("min"), tone: 'accent' },
     ],
     quote: isFa
       ? 'تداوم ایمن با SPF مناسب و آبرسانی منظم، بهترین رنگ و سلامت پوست را می‌سازد.'
@@ -297,7 +297,7 @@ export default function SolarView() {
     <div className="narrow pb-24 relative isolate min-h-screen" style={{ direction: isFa ? 'rtl' : 'ltr' }}>
       {/* 1. Standard Page Header */}
       <PageHeader
-        title={isFa ? 'سولار و لوسیون بدن' : 'Solarium & Lotion Care'}
+        title={t("Solarium & Lotion Care")}
         subtitle={
           hasCoachPackage
             ? isFa
@@ -317,17 +317,17 @@ export default function SolarView() {
         heroImage="hero-solar.webp"
         backTo="/home"
         onInfo={() => setShowInfoDialog(true)}
-        infoTitle={isFa ? 'راهنمای ایمنی سولار و لوسیون' : 'Solar & lotion safety guide'}
+        infoTitle={t("Solar & lotion safety guide")}
         onShare={() => share.open(buildShareCard())}
-        shareTitle={isFa ? 'اشتراک‌گذاری گزارش سولار' : 'Share solar summary'}
+        shareTitle={t("Share solar summary")}
         actions={
           viewTab !== 'settings' ? (
             <button
               type="button"
               className="iconbtn"
               onClick={() => setViewTab('settings')}
-              aria-label={isFa ? 'تنظیمات سولار' : 'Solar settings'}
-              title={isFa ? 'تنظیمات سولار' : 'Solar settings'}
+              aria-label={t("Solar settings")}
+              title={t("Solar settings")}
             >
               <Icon name="gear" size={16} />
             </button>
@@ -352,7 +352,7 @@ export default function SolarView() {
               <p className="m-0 mt-0.5 truncate text-[11px] text-[var(--label-2)]">
                 {hasCoachPackage
                   ? (isFa ? `پکیج مربی ${coachLabel}` : `Coach ${coachLabel}`)
-                  : (isFa ? 'پکیج خوداظهاری' : 'Self-declared package')}
+                  : (t("Self-declared package"))}
               </p>
             </div>
           </div>
@@ -418,7 +418,7 @@ export default function SolarView() {
                   <Icon name="clipboard" size={16} />
                 </span>
                 <div className="text-[12px] font-black text-[var(--label)]">
-                  {isFa ? 'برنامه سولار مربی' : 'Coach solar programme'}
+                  {t("Coach solar programme")}
                   {program.coachName ? (
                     <span className="font-bold text-[var(--label-3)]"> · {program.coachName}</span>
                   ) : null}
@@ -426,9 +426,9 @@ export default function SolarView() {
               </div>
               <div className="mt-2 grid grid-cols-3 gap-1.5 text-center">
                 {[
-                  { label: isFa ? 'جلسه در هفته' : 'Sessions/week', value: n(program.sessionsPerWeek || 0) },
-                  { label: isFa ? 'دقیقه هر جلسه' : 'Minutes each', value: n(program.minutesPerSession || 0) },
-                  { label: isFa ? 'SPF لوسیون' : 'Lotion SPF', value: n(program.lotionSpf || 0) },
+                  { label: t("Sessions/week"), value: n(program.sessionsPerWeek || 0) },
+                  { label: t("Minutes each"), value: n(program.minutesPerSession || 0) },
+                  { label: t("Lotion SPF"), value: n(program.lotionSpf || 0) },
                 ].map(item => (
                   <div key={item.label} className="rounded-xl border border-[var(--sep)] bg-[var(--surface)] px-1 py-1.5">
                     <div className="text-[12.5px] font-black text-[var(--label)]">{item.value}</div>
@@ -460,12 +460,12 @@ export default function SolarView() {
                 </span>
                 <div>
                   <div className="flex items-center gap-1.5 text-[12px] font-black text-[var(--label)]">
-                    <span>{isFa ? 'تست نوع پوست و منع دارویی' : 'Skin Safety & Med Guard'}</span>
+                    <span>{t("Skin Safety & Med Guard")}</span>
                   </div>
                   <div className="text-[10px] font-medium text-[var(--label-3)]">
                     {!skinSafety.safe
-                      ? isFa ? 'مصرف داروی حساس به نور ثبت شده است' : 'Photosensitive medication reported'
-                      : isFa ? 'محاسبه سقف مجاز جلسه و بررسی تداخلات دارویی' : 'Calculated safe session cap'}
+                      ? t("Photosensitive medication reported")
+                      : t("Calculated safe session cap")}
                   </div>
                 </div>
               </div>
@@ -475,7 +475,7 @@ export default function SolarView() {
                 onClick={() => setSkinQuizOpen(true)}
                 className="cursor-pointer rounded-xl border border-[var(--sep)] bg-[var(--surface-2)] px-2.5 py-1.5 text-[10.5px] font-black text-[var(--label-2)] transition-colors hover:text-[var(--label)] active:scale-95"
               >
-                {isFa ? 'تست ۳ سوالی' : 'Take quiz'}
+                {t("Take quiz")}
               </button>
             </div>
           </div>
@@ -490,7 +490,7 @@ export default function SolarView() {
               </span>
               <div className="min-w-0">
                 <div className="text-[13px] font-black text-[var(--label)]">
-                  {isFa ? 'ثبت جلسه سولار' : 'Log a solarium session'}
+                  {t("Log a solarium session")}
                 </div>
                 <div className="mt-0.5 truncate text-[10px] font-bold text-[var(--label-3)]">
                   {isFa ? `امروز · پیشنهاد ${n(suggested)} دقیقه` : `Today · suggested ${suggested} min`}
@@ -501,7 +501,7 @@ export default function SolarView() {
             <div className="mt-3 flex flex-col gap-3">
               <div>
                 <div className="mb-1.5 text-[10.5px] font-bold text-[var(--label-3)]">
-                  {isFa ? 'مدت جلسه (دقیقه)' : 'Session length (minutes)'}
+                  {t("Session length (minutes)")}
                 </div>
                 <div className="grid grid-cols-6 gap-1">
                   {SOLAR_MINUTE_OPTIONS.map(option => (
@@ -514,7 +514,7 @@ export default function SolarView() {
 
               <div>
                 <div className="mb-1.5 text-[10.5px] font-bold text-[var(--label-3)]">
-                  {isFa ? 'شاخص UV' : 'UV index'}
+                  {t("UV index")}
                 </div>
                 <div className="grid grid-cols-5 gap-1">
                   {SOLAR_UV_OPTIONS.map(option => (
@@ -528,7 +528,7 @@ export default function SolarView() {
               <div>
                 <div className="mb-1.5 flex items-center justify-between gap-2">
                   <span className="text-[10.5px] font-bold text-[var(--label-3)]">
-                    {isFa ? 'SPF لوسیون' : 'Lotion SPF'}
+                    {t("Lotion SPF")}
                   </span>
                   {spf < SOLAR_SPF_THRESHOLD && (
                     <span className="text-[9.5px] font-bold" style={{ color: '#B45309' }}>
@@ -539,7 +539,7 @@ export default function SolarView() {
                 <div className="grid grid-cols-4 gap-1">
                   {SOLAR_SPF_OPTIONS.map(option => (
                     <Seg key={option} active={spf === option} onClick={() => setSpf(option)}>
-                      {option === 0 ? (isFa ? 'بدون' : 'None') : n(option)}
+                      {option === 0 ? (t("None")) : n(option)}
                     </Seg>
                   ))}
                 </div>
@@ -547,7 +547,7 @@ export default function SolarView() {
 
               <div>
                 <div className="mb-1.5 text-[10.5px] font-bold text-[var(--label-3)]">
-                  {isFa ? 'نواحی در معرض نور' : 'Exposed areas'}
+                  {t("Exposed areas")}
                 </div>
                 <div className="grid grid-cols-3 gap-1">
                   {SOLAR_AREA_OPTIONS.map(area => (
@@ -561,7 +561,7 @@ export default function SolarView() {
               <div>
                 <div className="mb-1.5 flex items-center justify-between gap-2">
                   <span className="text-[10.5px] font-bold text-[var(--label-3)]">
-                    {isFa ? 'وضعیت پوست (اختیاری)' : 'Skin condition (optional)'}
+                    {t("Skin condition (optional)")}
                   </span>
                   <button
                     type="button"
@@ -570,7 +570,7 @@ export default function SolarView() {
                     className="cursor-pointer text-[9.5px] font-bold"
                     style={{ color: skinValue === 0 ? '#B45309' : 'var(--label-3)' }}
                   >
-                    {isFa ? 'بدون ثبت' : 'Skip'}
+                    {t("Skip")}
                   </button>
                 </div>
                 <div className="grid grid-cols-5 gap-1">
@@ -655,7 +655,7 @@ export default function SolarView() {
                 </span>
                 <div>
                   <div className="text-[13px] font-black text-[var(--label)]">
-                    {isFa ? 'بهبود رنگ پوست' : 'Skin tone improvement'}
+                    {t("Skin tone improvement")}
                   </div>
                   <div className="mt-0.5 text-[10px] font-bold text-[var(--label-3)]">
                     {skin.hasData
@@ -673,7 +673,7 @@ export default function SolarView() {
                   className="shrink-0 whitespace-nowrap rounded-full px-2 py-0.5 text-[10px] font-black"
                   style={{ background: 'rgba(245,158,11,0.16)', color: '#B45309' }}
                 >
-                  {skin.delta > 0 ? `+${n(skin.delta)}` : n(skin.delta)} {isFa ? 'درجه' : 'steps'}
+                  {skin.delta > 0 ? `+${n(skin.delta)}` : n(skin.delta)} {t("steps")}
                 </span>
               )}
             </div>
@@ -735,7 +735,7 @@ export default function SolarView() {
                 </span>
                 <div>
                   <div className="text-[12px] font-black text-[var(--label)]">
-                    {isFa ? 'دفترچه خصوصی عکس پیشرفت رنگ پوست' : 'Shade Photo Journal'}
+                    {t("Shade Photo Journal")}
                   </div>
                   <div className="text-[10px] font-medium text-[var(--label-3)]">
                     {isFa
@@ -751,7 +751,7 @@ export default function SolarView() {
                 className="flex cursor-pointer items-center gap-1.5 rounded-xl border border-amber-500/30 bg-amber-500/15 px-3 py-1.5 text-[10.5px] font-black text-[#B45309] transition-colors active:scale-95"
               >
                 <Icon name="camera" size={12} />
-                <span>{isFa ? 'دفترچه و مقایسه عکس' : 'View Photos'}</span>
+                <span>{t("View Photos")}</span>
               </button>
             </div>
           </div>
@@ -759,7 +759,7 @@ export default function SolarView() {
           <section className="rounded-2xl border border-[var(--sep)] bg-[var(--surface)] p-4">
             <div className="flex items-center justify-between gap-2">
               <div className="text-[13px] font-black text-[var(--label)]">
-                {isFa ? 'تاریخچه جلسات' : 'Session history'}
+                {t("Session history")}
               </div>
               <span className="rounded-full bg-[var(--surface-2)] px-2 py-0.5 text-[10px] font-black text-[var(--label-2)]">
                 {isFa ? `${n(stats.totalVisits)} جلسه` : `${stats.totalVisits} total`}
@@ -804,7 +804,7 @@ export default function SolarView() {
                     <div className="flex shrink-0 items-center gap-1">
                       <div className="text-end">
                         <div className="text-[11.5px] font-black text-[var(--label)]">
-                          {n(visit.minutes)} {isFa ? 'دقیقه' : 'min'}
+                          {n(visit.minutes)} {t("min")}
                         </div>
                         <div className="text-[10px] font-bold text-[var(--label-3)]">
                           UV {n(visit.uv)} · SPF {n(visit.spf)}
@@ -816,7 +816,7 @@ export default function SolarView() {
                       <button
                         type="button"
                         onClick={() => confirmRemove(visit)}
-                        aria-label={isFa ? 'حذف این جلسه' : 'Delete this session'}
+                        aria-label={t("Delete this session")}
                         className="grid h-8 w-8 cursor-pointer place-items-center rounded-lg border border-[var(--sep)] bg-[var(--surface-2)] text-[var(--label-3)]"
                       >
                         <Icon name="trash" size={13} />
@@ -862,7 +862,7 @@ export default function SolarView() {
                 <Icon name="shield" size={16} />
               </span>
               <div className="text-[13px] font-black text-[var(--label)]">
-                {isFa ? 'راهنمای لوسیون و محافظت پوست' : 'Lotion & skin protection'}
+                {t("Lotion & skin protection")}
               </div>
             </div>
             <ul className="m-0 mt-3 flex list-none flex-col gap-2 p-0">
@@ -926,8 +926,8 @@ export default function SolarView() {
         isFa={isFa}
         icon="sun"
         tone="amber"
-        category={isFa ? 'ایمنی UV، لوسیون و پکیج جلسات' : 'UV Safety, Lotion & Sessions'}
-        title={isFa ? 'راهنمای سولار و مراقبت پوست' : 'Solarium & Skin Care Guide'}
+        category={t("UV Safety, Lotion & Sessions")}
+        title={t("Solarium & Skin Care Guide")}
         bannerText={
           isFa
             ? 'ثبت منظم مدت جلسه، شاخص UV و SPF لوسیون کمک می‌کند بدون آسیب پوستی به رنگ مطلوب برسید و سهمیه پکیج خود را دقیق مدیریت کنید.'
@@ -937,23 +937,23 @@ export default function SolarView() {
           {
             tone: 'amber',
             icon: 'sun',
-            tag: isFa ? 'ثبت روزانه' : 'Daily Log',
-            title: isFa ? 'پایش پکیج و نوبت بعدی' : 'Package & Next Appointment',
-            desc: isFa ? 'در تب امروز جلسه را ثبت کنید، لوسیون را ردیابی کنید و وضعیت ریکاوری پوست را ببینید.' : 'Log sessions, track lotion, and view post-session skin recovery in Today.',
+            tag: t("Daily Log"),
+            title: t("Package & Next Appointment"),
+            desc: t("Log sessions, track lotion, and view post-session skin recovery in Today."),
           },
           {
             tone: 'purple',
             icon: 'chart',
-            tag: isFa ? 'روند و عکس' : 'Trends',
-            title: isFa ? 'بهبود رنگ پوست و تاریخچه' : 'Skin Tone & History',
-            desc: isFa ? 'در تب روند آمار ماهانه، دفترچه مقایسه عکس Before/After و تاریخچه کامل جلسات در دسترس است.' : 'Review monthly metrics, before/after photos, and full history in Trends.',
+            tag: t("Trends"),
+            title: t("Skin Tone & History"),
+            desc: t("Review monthly metrics, before/after photos, and full history in Trends."),
           },
           {
             tone: 'emerald',
             icon: 'gear',
-            tag: isFa ? 'تنظیمات' : 'Settings',
-            title: isFa ? 'پکیج، یادآور و ایمنی' : 'Package & Reminders',
-            desc: isFa ? 'در تب تنظیمات یادآور جلسه و جزئیات پکیج مربی را مدیریت کنید.' : 'Manage reminders, packages, and skin safety guidelines in Settings.',
+            tag: t("Settings"),
+            title: t("Package & Reminders"),
+            desc: t("Manage reminders, packages, and skin safety guidelines in Settings."),
           },
         ]}
       />

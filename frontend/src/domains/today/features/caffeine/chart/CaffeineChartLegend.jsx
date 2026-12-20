@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import React from 'react'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 
@@ -15,7 +16,7 @@ export default function CaffeineChartLegend({ isFa, workoutTargetMg }) {
         <div style={{ display: 'flex', alignItems: 'center', gap: 5 }}>
           <span style={{ width: 14, height: 2, borderBottom: '2px dashed #8C73CC', display: 'inline-block' }} />
           <span style={{ color: '#8C73CC', fontWeight: 700 }}>
-            {isFa ? 'مرز خواب (۵۰ mg)' : 'Sleep Line (50mg)'}
+            {t("Sleep Line (50mg)")}
           </span>
         </div>
       </div>

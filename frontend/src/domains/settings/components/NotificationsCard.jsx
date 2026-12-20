@@ -52,7 +52,7 @@ export function MobileReminderCard({ S, update, toast }) {
     <>
       {isAndroidPush() && <AndroidPushSettings S={S} update={update} toast={toast} />}
       <Section
-        title={fa ? 'یادآوری‌های تمرین' : 'Workout reminders'}
+        title={t("Workout reminders")}
         footer={S.reminder?.on ? t('Reminds you at this time on days that have a routine planned.') + nudgeNote(S) : null}
       >
         <Row icon="calendar" iconTint="var(--orange)" title={t('Workout day reminder')}>
@@ -95,8 +95,8 @@ export function MobileReminderCard({ S, update, toast }) {
         <Row
           icon="sparkles"
           iconTint="#155dfc"
-          title={fa ? 'یادآور هوشمند تمرین' : 'Smart workout reminder'}
-          subtitle={fa ? 'تنظیم خودکار زمان یادآور بر اساس ساعت معمول تمرین شما' : 'Adapts reminder time to your usual training hour'}
+          title={t("Smart workout reminder")}
+          subtitle={t("Adapts reminder time to your usual training hour")}
         >
           <Switch
             checked={!!S.smartReminder}
@@ -105,12 +105,12 @@ export function MobileReminderCard({ S, update, toast }) {
         </Row>
       </Section>
 
-      <Section title={fa ? 'یادآور عکس پیشرفت' : 'Progress photo reminder'}>
+      <Section title={t("Progress photo reminder")}>
         <Row
           icon="image"
           iconTint="#ec4899"
-          title={fa ? 'یادآور دوره‌ای عکس پیشرفت' : 'Periodic progress photo'}
-          subtitle={fa ? 'ثبت منظم تغییرات بدنی هر ۱۴ روز یک‌بار' : 'Regular body check-in reminder every 14 days'}
+          title={t("Periodic progress photo")}
+          subtitle={t("Regular body check-in reminder every 14 days")}
         >
           <Switch
             checked={!!S.progressReminder?.on}
@@ -118,7 +118,7 @@ export function MobileReminderCard({ S, update, toast }) {
           />
         </Row>
         {S.progressReminder?.on && (
-          <Row icon="clock" iconTint="#7131f5" title={fa ? 'ساعت یادآور' : 'Reminder time'}>
+          <Row icon="clock" iconTint="#7131f5" title={t("Reminder time")}>
             <input
               type="time"
               className="timef"
@@ -129,11 +129,11 @@ export function MobileReminderCard({ S, update, toast }) {
         )}
       </Section>
 
-      <Section title={fa ? 'یادآوری سرویس‌ها' : 'Service reminders'}>
+      <Section title={t("Service reminders")}>
         {[
-          ['/fasting', fa ? 'پایان ناشتایی' : 'End of fast', S.fasting?.reminder],
-          ['/glp1', fa ? 'همراه درمان GLP-1' : 'GLP-1 treatment companion', S.glp1?.protocol?.reminderEnabled],
-          ['/solar', fa ? 'جلسه سولار' : 'Solar session', solarReminderOf(S).on],
+          ['/fasting', t("End of fast"), S.fasting?.reminder],
+          ['/glp1', t("GLP-1 treatment companion"), S.glp1?.protocol?.reminderEnabled],
+          ['/solar', t("Solar session"), solarReminderOf(S).on],
         ].map(([route, title, enabled]) => (
           <Row key={route} icon="clock" iconTint="var(--blue)" title={title}
             value={enabled ? t('On') : t('Off')}
@@ -152,7 +152,7 @@ function NudgeRows({ S, setReminder }) {
   const fa = baseLang(getLang()) === 'fa'
   return (
     <>
-      <Row icon="moon" iconTint="var(--blue)" title={fa ? 'یادآوری جلسه انجام‌نشده' : 'Missed workout reminder'}>
+      <Row icon="moon" iconTint="var(--blue)" title={t("Missed workout reminder")}>
         <Switch checked={!!r.nudge} onChange={value => setReminder({ nudge: value })} />
       </Row>
       {r.nudge && (
@@ -236,7 +236,7 @@ export function PushCard({ S, update, toast }) {
           </div>
           <div className="text-[12px] text-[var(--label-2)] leading-relaxed">
             <span className="font-bold text-[var(--label)] block mb-0.5">
-              {isFa ? 'اعلان‌های Push مرورگر غیرفعال است' : 'Browser push notifications unavailable'}
+              {t("Browser push notifications unavailable")}
             </span>
             {isFa
               ? 'ارسال وب‌پوش نیازمند پروتکل امن HTTPS و مجوز مرورگر است. با این حال یادآورهای درون‌برنامه‌ای، تقویم و رویدادهای روزانه شما در اپلیکیشن فعال هستند.'
@@ -257,7 +257,7 @@ export function PushCard({ S, update, toast }) {
       )}
 
       <Section
-        title={isFa ? 'یادآورهای روزانه و تمرین' : 'Daily & Workout Reminders'}
+        title={t("Daily & Workout Reminders")}
         footer={S.reminder?.on ? t('Reminds you at this time on days that have a routine planned.') + nudgeNote(S) : null}
       >
         <Row icon="calendar" iconTint="var(--orange)" title={t('Workout day reminder')}>
@@ -300,8 +300,8 @@ export function PushCard({ S, update, toast }) {
         <Row
           icon="sparkles"
           iconTint="#155dfc"
-          title={fa ? 'یادآور هوشمند تمرین' : 'Smart workout reminder'}
-          subtitle={fa ? 'تنظیم خودکار زمان یادآور بر اساس ساعت معمول تمرین شما' : 'Adapts reminder time to your usual training hour'}
+          title={t("Smart workout reminder")}
+          subtitle={t("Adapts reminder time to your usual training hour")}
         >
           <Switch
             checked={!!S.smartReminder}
@@ -310,12 +310,12 @@ export function PushCard({ S, update, toast }) {
         </Row>
       </Section>
 
-      <Section title={fa ? 'یادآور عکس پیشرفت' : 'Progress photo reminder'}>
+      <Section title={t("Progress photo reminder")}>
         <Row
           icon="image"
           iconTint="#ec4899"
-          title={fa ? 'یادآور دوره‌ای عکس پیشرفت' : 'Periodic progress photo'}
-          subtitle={fa ? 'ثبت منظم تغییرات بدنی هر ۱۴ روز یک‌بار' : 'Regular body check-in reminder every 14 days'}
+          title={t("Periodic progress photo")}
+          subtitle={t("Regular body check-in reminder every 14 days")}
         >
           <Switch
             checked={!!S.progressReminder?.on}
@@ -323,7 +323,7 @@ export function PushCard({ S, update, toast }) {
           />
         </Row>
         {S.progressReminder?.on && (
-          <Row icon="clock" iconTint="#7131f5" title={fa ? 'ساعت یادآور' : 'Reminder time'}>
+          <Row icon="clock" iconTint="#7131f5" title={t("Reminder time")}>
             <input
               type="time"
               className="timef"
@@ -359,7 +359,7 @@ export function WaterReminderSection({ S, setReminder }) {
 
   return (
     <Section
-      title={isFa ? 'یادآور نوشیدن آب و هیدراتاسیون' : 'Hydration & Water Reminder'}
+      title={t("Hydration & Water Reminder")}
       footer={
         isWaterOn
           ? (isFa
@@ -371,8 +371,8 @@ export function WaterReminderSection({ S, setReminder }) {
       <Row
         icon="drop"
         iconTint="#0284C7"
-        title={isFa ? 'یادآور نوشیدن آب در طول روز' : 'Daily Water Reminder'}
-        subtitle={isFa ? 'اعلان منظم برای نوشیدن آب و حفظ شادابی' : 'Stay hydrated with smart periodic reminders'}
+        title={t("Daily Water Reminder")}
+        subtitle={t("Stay hydrated with smart periodic reminders")}
       >
         <Switch
           checked={isWaterOn}
@@ -388,22 +388,22 @@ export function WaterReminderSection({ S, setReminder }) {
           <SelectRow
             icon="timer"
             iconTint="var(--teal)"
-            title={isFa ? 'فاصله زمانی یادآوری' : 'Reminder interval'}
+            title={t("Reminder interval")}
             value={String(intervalHours)}
             onChange={v => setReminder({ waterIntervalHours: Number(v) })}
             options={[
-              { value: '1', label: isFa ? 'هر ۱ ساعت' : 'Every 1 hour' },
-              { value: '1.5', label: isFa ? 'هر ۱٫۵ ساعت' : 'Every 1.5 hours' },
-              { value: '2', label: isFa ? 'هر ۲ ساعت (پیشنهادی)' : 'Every 2 hours (Recommended)' },
-              { value: '2.5', label: isFa ? 'هر ۲٫۵ ساعت' : 'Every 2.5 hours' },
-              { value: '3', label: isFa ? 'هر ۳ ساعت' : 'Every 3 hours' },
+              { value: '1', label: t("Every 1 hour") },
+              { value: '1.5', label: t("Every 1.5 hours") },
+              { value: '2', label: t("Every 2 hours (Recommended)") },
+              { value: '2.5', label: t("Every 2.5 hours") },
+              { value: '3', label: t("Every 3 hours") },
             ]}
           />
 
           <Row
             icon="clock"
             iconTint="var(--purple)"
-            title={isFa ? 'بازه زمانی فعال (شروع و پایان)' : 'Active hours'}
+            title={t("Active hours")}
             subtitle={isFa ? `${toPersianDigits(startTime)} تا ${toPersianDigits(endTime)}` : `${startTime} to ${endTime}`}
           >
             <div className="flex items-center gap-1.5 flex-none">
@@ -413,7 +413,7 @@ export function WaterReminderSection({ S, setReminder }) {
                 value={startTime}
                 onChange={e => setReminder({ waterStartTime: e.target.value })}
               />
-              <span className="text-[12px] text-[var(--label-3)] font-bold px-1">{isFa ? 'تا' : 'to'}</span>
+              <span className="text-[12px] text-[var(--label-3)] font-bold px-1">{t("to")}</span>
               <input
                 type="time"
                 className="timef"
@@ -430,10 +430,10 @@ export function WaterReminderSection({ S, setReminder }) {
 
 function formatDaysSummary(days, isFa) {
   if (!Array.isArray(days) || days.length === 0) {
-    return isFa ? 'بدون تکرار' : 'No repeat'
+    return t("No repeat")
   }
   if (days.length === 7) {
-    return isFa ? 'هر روز' : 'Every day'
+    return t("Every day")
   }
   const order = [6, 0, 1, 2, 3, 4, 5]
   const faNames = { 6: 'ش', 0: 'ی', 1: 'د', 2: 'س', 3: 'چ', 4: 'پ', 5: 'ج' }
@@ -460,7 +460,7 @@ export function CustomRemindersSection({ S, update, toast }) {
     update(s => {
       s.customReminders = (s.customReminders || []).filter(r => r.id !== id)
     })
-    toast?.(isFa ? 'یادآور با موفقیت حذف شد' : 'Reminder deleted')
+    toast?.(t("Reminder deleted"))
   }
 
   const handleSave = async item => {
@@ -477,7 +477,7 @@ export function CustomRemindersSection({ S, update, toast }) {
     })
     setModalOpen(false)
     setEditingItem(null)
-    toast?.(isFa ? 'یادآور با موفقیت ذخیره شد' : 'Reminder saved')
+    toast?.(t("Reminder saved"))
   }
 
   const handleOpenAdd = () => {
@@ -495,10 +495,10 @@ export function CustomRemindersSection({ S, update, toast }) {
       <div className="flex items-center justify-between mb-3 px-1">
         <div>
           <h2 className="text-[15px] font-extrabold text-[var(--label)]">
-            {isFa ? 'رویدادها و یادآورهای سفارشی' : 'Custom Reminder Events'}
+            {t("Custom Reminder Events")}
           </h2>
           <p className="text-[12px] text-[var(--label-2)] mt-0.5">
-            {isFa ? 'تنظیم یادآور برای مکمل، آب، تمرین و ریکاوری' : 'Scheduled alerts for supplements, hydration & workouts'}
+            {t("Scheduled alerts for supplements, hydration & workouts")}
           </p>
         </div>
         {reminders.length > 0 && (
@@ -508,7 +508,7 @@ export function CustomRemindersSection({ S, update, toast }) {
             className="btn btn-primary inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[12px] font-bold shadow-xs active:scale-95 transition-transform cursor-pointer"
           >
             <Icon name="plus" size={13} />
-            <span>{isFa ? 'افزودن یادآور' : 'Add'}</span>
+            <span>{t("Add")}</span>
           </button>
         )}
       </div>
@@ -519,7 +519,7 @@ export function CustomRemindersSection({ S, update, toast }) {
             <Icon name="bell" size={26} />
           </div>
           <h4 className="font-bold text-[15px] text-[var(--label)] mb-1">
-            {isFa ? 'هیچ رویداد یادآوری ثبت نشده است' : 'No Reminder Events Added'}
+            {t("No Reminder Events Added")}
           </h4>
           <p className="text-[12.5px] text-[var(--label-2)] max-w-xs mx-auto mb-4 leading-relaxed">
             {isFa
@@ -532,7 +532,7 @@ export function CustomRemindersSection({ S, update, toast }) {
             className="btn btn-primary inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-[13px] font-bold shadow-xs active:scale-95 transition-transform cursor-pointer"
           >
             <Icon name="plus" size={15} />
-            <span>{isFa ? 'افزودن رویداد یادآور جدید' : 'Add Reminder Event'}</span>
+            <span>{t("Add Reminder Event")}</span>
           </button>
         </div>
       ) : (
@@ -577,7 +577,7 @@ export function CustomRemindersSection({ S, update, toast }) {
                     type="button"
                     onClick={() => handleOpenEdit(item)}
                     className="w-8 h-8 rounded-lg flex items-center justify-center text-[var(--label-3)] hover:text-[var(--label)] hover:bg-[var(--surface-2)] transition-colors cursor-pointer"
-                    title={isFa ? 'ویرایش' : 'Edit'}
+                    title={t("Edit")}
                   >
                     <Icon name="pencil" size={14} />
                   </button>
@@ -585,7 +585,7 @@ export function CustomRemindersSection({ S, update, toast }) {
                     type="button"
                     onClick={() => handleDelete(item.id)}
                     className="w-8 h-8 rounded-lg flex items-center justify-center text-red-500/70 hover:text-red-500 hover:bg-red-500/10 transition-colors cursor-pointer"
-                    title={isFa ? 'حذف' : 'Delete'}
+                    title={t("Delete")}
                   >
                     <Icon name="trash" size={14} />
                   </button>
@@ -685,8 +685,8 @@ export function CustomReminderModal({ isOpen, initialData, onClose, onSave, isFa
             </span>
             <h3 className="font-extrabold text-[15px] text-[var(--label)]">
               {initialData
-                ? (isFa ? 'ویرایش رویداد یادآور' : 'Edit Reminder Event')
-                : (isFa ? 'افزودن رویداد یادآور جدید' : 'New Reminder Event')}
+                ? (t("Edit Reminder Event"))
+                : (t("New Reminder Event"))}
             </h3>
           </div>
           <button
@@ -702,7 +702,7 @@ export function CustomReminderModal({ isOpen, initialData, onClose, onSave, isFa
         {!initialData && (
           <div className="mb-4">
             <label className="text-[11.5px] font-bold text-[var(--label-2)] block mb-1.5">
-              {isFa ? 'نمونه‌های آماده:' : 'Quick Presets:'}
+              {t("Quick Presets:")}
             </label>
             <div className="flex gap-1.5 overflow-x-auto pb-1.5 no-scrollbar">
               {REMINDER_PRESETS.map((p, idx) => (
@@ -722,21 +722,21 @@ export function CustomReminderModal({ isOpen, initialData, onClose, onSave, isFa
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
             <label className="text-[12px] font-bold text-[var(--label-2)] block mb-1">
-              {isFa ? 'عنوان یادآور *' : 'Reminder Title *'}
+              {t("Reminder Title *")}
             </label>
             <input
               type="text"
               required
               value={title}
               onChange={e => setTitle(e.target.value)}
-              placeholder={isFa ? 'مثلاً: مصرف کراتین، نوشیدن آب...' : 'e.g. Creatine, drink water...'}
+              placeholder={t("e.g. Creatine, drink water...")}
               className="w-full px-3.5 py-2.5 rounded-xl border border-[var(--sep)] bg-[var(--surface-2)] text-[13px] text-[var(--label)] focus:outline-hidden focus:border-[var(--acc)]"
             />
           </div>
 
           <div>
             <label className="text-[12px] font-bold text-[var(--label-2)] block mb-1.5">
-              {isFa ? 'دسته‌بندی:' : 'Category:'}
+              {t("Category:")}
             </label>
             <div className="grid grid-cols-3 gap-2">
               {CUSTOM_REMINDER_CATEGORIES.map(cat => {
@@ -762,7 +762,7 @@ export function CustomReminderModal({ isOpen, initialData, onClose, onSave, isFa
 
           <div>
             <label className="text-[12px] font-bold text-[var(--label-2)] block mb-1">
-              {isFa ? 'زمان یادآوری:' : 'Reminder Time:'}
+              {t("Reminder Time:")}
             </label>
             <input
               type="time"
@@ -776,14 +776,14 @@ export function CustomReminderModal({ isOpen, initialData, onClose, onSave, isFa
           <div>
             <div className="flex items-center justify-between mb-1.5">
               <label className="text-[12px] font-bold text-[var(--label-2)]">
-                {isFa ? 'روزهای تکرار:' : 'Repeat Days:'}
+                {t("Repeat Days:")}
               </label>
               <button
                 type="button"
                 onClick={() => setDays([0, 1, 2, 3, 4, 5, 6])}
                 className="text-[11px] font-bold text-[var(--acc)] hover:underline cursor-pointer"
               >
-                {isFa ? 'همه روزها' : 'Every day'}
+                {t("Every day")}
               </button>
             </div>
             <div className="grid grid-cols-7 gap-1">
@@ -809,13 +809,13 @@ export function CustomReminderModal({ isOpen, initialData, onClose, onSave, isFa
 
           <div>
             <label className="text-[12px] font-bold text-[var(--label-2)] block mb-1">
-              {isFa ? 'یادداشت یا توضیحات (اختیاری):' : 'Notes (optional):'}
+              {t("Notes (optional):")}
             </label>
             <input
               type="text"
               value={note}
               onChange={e => setNote(e.target.value)}
-              placeholder={isFa ? 'مثلاً: همراه با یک لیوان آب و پروتئین' : 'e.g. With a glass of water'}
+              placeholder={t("e.g. With a glass of water")}
               className="w-full px-3.5 py-2 rounded-xl border border-[var(--sep)] bg-[var(--surface-2)] text-[12.5px] text-[var(--label)] focus:outline-hidden focus:border-[var(--acc)]"
             />
           </div>
@@ -826,13 +826,13 @@ export function CustomReminderModal({ isOpen, initialData, onClose, onSave, isFa
               onClick={onClose}
               className="px-4 py-2 rounded-xl text-[12.5px] font-bold text-[var(--label-2)] hover:text-[var(--label)] cursor-pointer"
             >
-              {isFa ? 'انصراف' : 'Cancel'}
+              {t("Cancel")}
             </button>
             <button
               type="submit"
               className="btn btn-primary px-5 py-2 rounded-xl text-[13px] font-bold shadow-xs active:scale-95 transition-transform cursor-pointer"
             >
-              {isFa ? 'ذخیره یادآور' : 'Save Reminder'}
+              {t("Save Reminder")}
             </button>
           </div>
         </form>

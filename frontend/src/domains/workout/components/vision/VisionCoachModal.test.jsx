@@ -3,7 +3,10 @@ import { act, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { DEFAULT_RULES, TIMED_RULES } from '@domains/workout/lib/vision/rules.js';
+import { _setLangState } from '@shared/lib/i18n/i18n-core.js';
+import faDict from '@data/i18n/locales/fa.js';
 import VisionCoachModal from './VisionCoachModal.jsx';
+import { voiceCoach } from '@domains/workout/lib/vision/voiceCoach.js';
 
 let tracker;
 let mockTrackerState = {
@@ -21,7 +24,7 @@ vi.mock('@domains/workout/lib/vision/usePoseTracker.js', () => ({
   },
 }));
 vi.mock('@domains/workout/lib/vision/voiceCoach.js', () => ({
-  voiceCoach: { setEnabled: vi.fn(), announceSetFinished: vi.fn(), announceFullRom: vi.fn(), speak: vi.fn() },
+  voiceCoach: { setEnabled: vi.fn(), announceFault: vi.fn(), announceSetFinished: vi.fn(), announceFullRom: vi.fn(), speak: vi.fn() },
 }));
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
@@ -29,6 +32,7 @@ globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 let host, root;
 beforeEach(() => {
   vi.useFakeTimers();
+  _setLangState('fa', faDict);
   host = document.createElement('div');
   document.body.appendChild(host);
   root = createRoot(host);
@@ -36,6 +40,7 @@ beforeEach(() => {
 afterEach(() => {
   act(() => root.unmount());
   host.remove();
+  _setLangState('en', {});
   vi.unstubAllGlobals();
   vi.useRealTimers();
 });
@@ -75,6 +80,26 @@ async function withRecording(run) {
     else delete canvas.captureStream;
   }
 }
+
+it('switches between front and rear cameras and prevents switching while recording is armed', async () => {
+  await withRecording(async ({ renderCoach }) => {
+    renderCoach({ rule: DEFAULT_RULES.bicep_curl, exercise: { primaries: ['biceps'] } });
+    const switchButton = document.querySelector('[data-testid="vision-camera-switch"]');
+    const recordButton = switchButton.nextElementSibling;
+    expect(switchButton.querySelector('[data-icon="cameraSwitch"]')).not.toBeNull();
+    expect(tracker.facingMode).toBe('user');
+    act(() => switchButton.click());
+    expect(tracker.facingMode).toBe('environment');
+    act(() => switchButton.click());
+    expect(tracker.facingMode).toBe('user');
+    act(() => recordButton.click());
+    expect(switchButton.disabled).toBe(true);
+    act(() => switchButton.click());
+    expect(tracker.facingMode).toBe('user');
+    act(() => recordButton.click());
+    expect(switchButton.disabled).toBe(false);
+  });
+});
 
 it('records only after countdown, holds the final pulse and keeps corrections when previewing', async () => {
   await withRecording(async ({ renderCoach, click, start }) => {
@@ -143,7 +168,7 @@ it('keeps the fullscreen coach open, skips recorded sets, and counts toward each
   const dialog = document.querySelector('dialog[open]');
   expect(dialog).not.toBeNull();
   expect(dialog.querySelector('nav')).toBeNull();
-  expect(dialog.querySelector('button[disabled]')?.textContent).toContain('ثبت ست');
+  expect(dialog.querySelector('.vision-actions button:last-of-type[disabled]')?.textContent).toContain('ثبت ست');
   expect(dialog.querySelector('footer [role="progressbar"]')).toBeNull();
   expect(dialog.querySelector('header [role="progressbar"]')).toBeNull();
   expect(dialog.querySelector('header button[aria-label="تعویض دوربین"]')).toBeNull();
@@ -201,10 +226,11 @@ it('renders the live reactive ROM gauge and toggleable PiP reference clip while 
     />,
   ));
 
+  act(() => vi.advanceTimersByTime(3100));
   const gauge = document.querySelector('[data-testid="vision-rom-gauge"]');
   expect(gauge).not.toBeNull();
   expect(gauge.textContent).toContain('92%');
-  expect(gauge.textContent).toContain('برگرد');
+  expect(gauge.textContent).toContain('دامنه');
 
   const pip = document.querySelector('[data-testid="vision-pip-reference"]');
   expect(pip).not.toBeNull();
@@ -232,8 +258,8 @@ it('shows bilateral symmetry meter, secondary muscle toggle, and hands-free gest
       poseVisible: true,
       state: 'ECCENTRIC',
       activeFaults: [],
-      symmetry: { leftAngle: 44, rightAngle: 78, diffDeg: -34, balance: -0.7, status: 'left_low', hint: 'سمت چپ کمی پایین‌تر است.' },
-      gesture: { active: true, side: 'R', point: { x: 0.6, y: 0.14 }, progress: 0.5, label: 'ثبت ست' },
+      symmetry: { leftAngle: 44, rightAngle: 78, diffDeg: -34, balance: -0.7, status: 'left_low', hint: 'Left side is slightly lower.' },
+      gesture: { active: true, side: 'R', point: { x: 0.6, y: 0.14 }, progress: 0.5, label: 'Log set' },
     },
     finishSet: vi.fn(),
   };
@@ -326,11 +352,12 @@ it('supports unilateral side sets (L -> R) and timed isometric holds', () => {
 
   expect(document.querySelector('header [role="progressbar"]')).toBeNull();
   expect(document.querySelector('footer [role="progressbar"]')).toBeNull();
+  act(() => vi.advanceTimersByTime(3100));
   expect(document.body.textContent).toContain('زمان (ثانیه)');
   expect(document.body.textContent).toContain('ثابت ✓');
 });
 
-it('renders live phase strip, tempo chip, and mid-set pause pill without header progressbar or swap button', () => {
+it('shows actual phase times, toggles counting, explains missing form data and reviews the set', () => {
   mockTrackerState = {
     videoRef: null,
     actualFacingMode: 'user',
@@ -350,16 +377,7 @@ it('renders live phase strip, tempo chip, and mid-set pause pill without header 
       pauseSec: 0,
       anchorX: 0.5,
       anchorDrift: 0.02,
-      speedMps: 0.38,
-      speedDir: 'up',
-      paceStatus: 'fast_drop',
-      phaseElapsedSec: 1.2,
-      idealLowerSec: 2.0,
-      waveSamples: [
-        { rom: 10, speed: 0.25, dir: 'up', fast: false },
-        { rom: 85, speed: 0.42, dir: 'up', fast: false },
-        { rom: 40, speed: 0.95, dir: 'down', fast: true },
-      ],
+      tempo: { index: 1, elapsed: 0.3, actual: [1, 0.3, null], cue: 'Hold the pause', cueCode: 'hold_pause' },
     },
     finishSet: vi.fn(),
   };
@@ -378,24 +396,23 @@ it('renders live phase strip, tempo chip, and mid-set pause pill without header 
   expect(document.querySelector('header [role="progressbar"]')).toBeNull();
   expect(document.querySelector('header button[aria-label="تعویض دوربین"]')).toBeNull();
 
-  const tempoWave = document.querySelector('[data-testid="vision-tempo-wave"]');
-  expect(tempoWave).not.toBeNull();
-  expect(tempoWave.textContent).toContain('آروم‌تر پایین بیار!');
-  expect(document.querySelector('[data-testid="vision-phase-timer"]')?.textContent).toContain('1.2/2.0s');
-  expect(document.querySelector('[data-testid="vision-pace-puck"]')).not.toBeNull();
-
-  // The extra top-right control cluster (fit toggle, record) is gone for normal counted sets
-  expect(document.querySelector('[data-testid="vision-fit-toggle"]')).toBeNull();
+  act(() => vi.advanceTimersByTime(3100));
+  const panel = document.querySelector('[data-testid="vision-live-panel"]');
+  expect(panel.textContent).toContain('تکرار معتبر');
+  expect(panel.querySelector('[aria-current="step"]').textContent).toContain('مکث');
+  expect(panel.querySelector('[aria-current="step"]').textContent).toContain('۰٫۳/۰٫۴');
   expect(document.querySelector('video.object-cover')).not.toBeNull();
-  // Extra cluttered phase strip & tempo chip are removed from footer
-  expect(document.querySelector('[data-testid="vision-phase-strip"]')).toBeNull();
-  expect(document.querySelector('[data-testid="vision-tempo-chip"]')).toBeNull();
+  act(() => panel.querySelector('button[aria-label="مکث شمارش"]').click());
+  expect(tracker.countingEnabled).toBe(false);
+  act(() => panel.querySelector('button[aria-label="ادامه شمارش"]').click());
+  expect(tracker.countingEnabled).toBe(true);
+  act(() => panel.querySelector('.vision-phases').click());
+  expect(panel.textContent).toContain('فرم قابل ارزیابی نیست');
 
-  // Switch to mid-set pause state -> shown cleanly inside the tempo bar card
   mockTrackerState.poseData = {
     ...mockTrackerState.poseData,
     state: 'READY',
-    paceStatus: 'idle',
+    tempo: null,
     isPaused: true,
     pauseSec: 5,
     repQualities: ['perfect', 'perfect', 'perfect'],
@@ -411,8 +428,8 @@ it('renders live phase strip, tempo chip, and mid-set pause pill without header 
     />,
   ));
 
-  expect(document.querySelector('[data-testid="vision-tempo-wave"]')?.textContent).toContain('مکث وسط ست · 5ث');
-  expect(document.querySelector('[data-testid="vision-streak-badge"]')?.textContent).toContain('3× عالی');
+  act(() => vi.advanceTimersByTime(500));
+  expect(panel.textContent).toContain('مکث وسط ست · ۵ ثانیه');
 
   // Finish set -> verify post-set score, tempo, and single actionable tip in VisionSetReview
   act(() => {
@@ -428,4 +445,33 @@ it('renders live phase strip, tempo chip, and mid-set pause pill without header 
   expect(document.querySelector('[data-testid="vision-set-metrics"]')?.textContent).toContain('نمره فرم: 91/100');
   expect(document.querySelector('[data-testid="vision-set-metrics"]')?.textContent).toContain('↑1.1s · ↓1.4s');
   expect(document.querySelector('[data-testid="vision-set-tip"]')?.textContent).toContain('3 تکرار سریع پایین اومد');
+});
+
+it('prioritizes one confirmed correction and silences feedback during a manual pause', () => {
+  const previous = mockTrackerState;
+  const vibrate = vi.fn();
+  vi.stubGlobal('navigator', { vibrate });
+  try {
+    mockTrackerState = {
+      ...previous,
+      isCameraActive: true,
+      poseData: {
+        ...previous.poseData, poseVisible: true, activeFaults: ['kneeValgus', 'excessiveForwardLean'],
+        state: 'ECCENTRIC', tempo: { index: 0, actual: [0.2], elapsed: 0.2, cue: 'Slow down', cueCode: 'slow_down', cuePhase: 'Lower' },
+      },
+    };
+    act(() => root.render(<VisionCoachModal rule={DEFAULT_RULES.squat} sets={[{ r: 8 }]} currentSetIdx={0} />));
+    act(() => document.querySelector('button[aria-label="حالت صدا: کم‌حرف"]').click());
+    act(() => vi.advanceTimersByTime(3100));
+    const cue = document.querySelector('.vision-cue');
+    expect(cue.textContent).toBe(faDict[DEFAULT_RULES.squat.faults.kneeValgus.cue]);
+    expect(voiceCoach.announceFault).toHaveBeenCalledExactlyOnceWith(cue.textContent);
+    expect(vibrate).toHaveBeenCalledExactlyOnceWith(55);
+    act(() => document.querySelector('button[aria-label="مکث شمارش"]').click());
+    expect(cue.textContent).toContain('متوقف');
+    act(() => vi.advanceTimersByTime(5000));
+    expect(voiceCoach.announceFault).toHaveBeenCalledOnce();
+  } finally {
+    mockTrackerState = previous;
+  }
 });

@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n-core.js'
 import { SATURDAY, isoOf, weekDayOffset, weekStartOf } from '@shared/lib/i18n/format.js'
 import { getPersianDate } from '@shared/lib/i18n/persian-date.js'
 import { summarizeWorkoutHeatmap, workoutDay } from '@domains/workout/lib/history/history.js'
@@ -290,8 +291,8 @@ export function buildStreakShareCalendar(S, { today, isFa, metric, frozenDays })
     return !day && key < todayKey && frozenDays?.has(key) ? 5 : level(day)
   })
   const metricLabel = metric === 'vol'
-    ? (isFa ? 'حجم تمرین' : 'Training volume')
-    : (isFa ? 'زمان تمرین' : 'Training time')
+    ? (t("Training volume"))
+    : (t("Training time"))
 
   return {
     type: 'heatmap',

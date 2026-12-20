@@ -104,7 +104,7 @@ export default function WorkoutReportView() {
           {/* Exercise Breakdown List */}
           <div className="wd-exercises-section" style={{ marginBottom: 14 }}>
             <div className="row between" style={{ margin: '6px 0 10px', alignItems: 'center' }}>
-              <span style={{ fontWeight: 700, fontSize: 14 }}>{isFa ? 'حرکات و ست‌های اجرا شده' : t('Exercises')}</span>
+              <span style={{ fontWeight: 700, fontSize: 14 }}>{t("Exercises")}</span>
               <span className="dim small">{isFa ? `${toPersianDigits(w.entries?.length || 0)} حرکت` : `${w.entries?.length || 0} exercises`}</span>
             </div>
             <WorkoutReportGroups w={w} st={st} isFa={isFa} nameOf={nameOf} grouped={grouped} groups={groups} />

@@ -1,5 +1,6 @@
 // Pure statistical engine for the Social Profile screen & Monthly Recap story.
 // Mirrors GymMane's stats_state.dart + awards_state.dart calculations using BioPad's S state.
+import { t } from '@shared/lib/i18n/i18n-core.js'
 import {
   PERSIAN_MONTHS,
   PERSIAN_WEEKDAYS,
@@ -118,14 +119,14 @@ export function formatLiftedSpan(kg, unit = 'kg', isFa = true) {
   if (val < 1000) {
     return {
       value: fmt(Math.round(val).toLocaleString('en-US')),
-      unit: unit === 'lb' ? (isFa ? 'پوند' : 'lb') : (isFa ? 'کیلو' : 'kg'),
+      unit: unit === 'lb' ? (t("lb")) : (t("kg")),
     }
   }
   const k = val / 1000
   const formatted = k >= 10 ? Math.round(k).toLocaleString('en-US') : k.toFixed(1)
   return {
     value: fmt(formatted),
-    unit: unit === 'lb' ? (isFa ? 'هزار پوند' : 'k lb') : (isFa ? 'تُن' : 't'),
+    unit: unit === 'lb' ? (t("k lb")) : (t("t")),
   }
 }
 
@@ -133,11 +134,11 @@ export function formatTrainedSpan(totalSeconds, isFa = true) {
   const mins = Math.round(totalSeconds / 60)
   const fmt = n => (isFa ? toPersianDigits(n) : String(n))
   if (mins < 60) {
-    return { value: fmt(mins), unit: isFa ? 'دقیقه' : 'min' }
+    return { value: fmt(mins), unit: t("min") }
   }
   const hours = totalSeconds / 3600
   const text = hours >= 10 ? String(Math.round(hours)) : hours.toFixed(1)
-  return { value: fmt(text), unit: isFa ? 'ساعت' : 'h' }
+  return { value: fmt(text), unit: t("h") }
 }
 
 export function deriveSocialHandle(profile, user) {
@@ -433,7 +434,7 @@ export function computeSocialProfileStats(S, profile, isFa = true) {
       startWeight,
       delta30,
       progressPct: weightProgressPct,
-      unit: unit === 'lb' ? (isFa ? 'پوند' : 'lb') : (isFa ? 'کیلوگرم' : 'kg'),
+      unit: unit === 'lb' ? (t("lb")) : (t("kg")),
     },
     awards,
     earnedAwards,

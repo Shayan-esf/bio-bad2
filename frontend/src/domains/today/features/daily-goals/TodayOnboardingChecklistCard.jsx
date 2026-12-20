@@ -2,7 +2,7 @@ import React, { useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { motion, useReducedMotion } from 'framer-motion'
 import { useStore } from '@store/core/useStore.js'
-import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
+import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import { bwSheet } from '@app/sheets.jsx'
 import { getActiveDietPlan } from '@domains/nutrition/lib/diet/diet-service.js'
 import { CardHeader } from '@shared/ui'
@@ -49,25 +49,25 @@ export default function TodayOnboardingChecklistCard({ onLogWorkout }) {
       {
         id: 'workout',
         done: statusById.workout,
-        label: isFa ? 'اولین تمرینت را ثبت کن' : 'Log your first workout',
+        label: t("Log your first workout"),
         onClick: () => (onLogWorkout ? onLogWorkout() : nav('/workout')),
       },
       {
         id: 'weight',
         done: statusById.weight,
-        label: isFa ? 'وزن بدنت را یادداشت کن' : 'Write down your body weight',
+        label: t("Write down your body weight"),
         onClick: () => bwSheet(),
       },
       {
         id: 'diet',
         done: statusById.diet,
-        label: isFa ? 'برنامه غذایی‌ات را ثبت کن' : 'Set up your meal plan',
+        label: t("Set up your meal plan"),
         onClick: () => nav('/diet-plan'),
       },
       {
         id: 'supplements',
         done: statusById.supplements,
-        label: isFa ? 'مکمل‌ها و داروهایت را ثبت کن' : 'Set up supplements and medications',
+        label: t("Set up supplements and medications"),
         onClick: () => nav('/nutrition?tab=settings&section=medications'),
       },
     ]
@@ -83,7 +83,7 @@ export default function TodayOnboardingChecklistCard({ onLogWorkout }) {
         backgroundImage: 'linear-gradient(135deg, color-mix(in srgb, #3b82f6 8%, var(--surface)) 0%, var(--surface) 58%, color-mix(in srgb, #0ea5e9 5%, var(--surface)) 100%)',
       }}
       dir={isFa ? 'rtl' : 'ltr'}
-      aria-label={isFa ? 'شروع سریع و ثبت داده‌های اولیه' : 'Quick start checklist'}
+      aria-label={t("Quick start checklist")}
     >
       <CardHeader
         title={isFa

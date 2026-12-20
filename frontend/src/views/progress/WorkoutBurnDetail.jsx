@@ -10,7 +10,7 @@ import Icon from '@shared/ui/Icon.jsx'
 import { ShareCardStudio, useShareCard } from '@shared/ui/share/index.js'
 import { fmtDate, fmtNum, todayISO } from '@shared/lib/i18n/format.js'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
-import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
+import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import { Flame } from '@domains/health/components/HealthScenes.jsx'
 import useEnergyWeek from '@domains/health/features/energy-details/useEnergyWeek.js'
 import '@domains/health/features/energy-details/energy-details.css'
@@ -42,13 +42,13 @@ export default function WorkoutBurnDetail() {
   const [showAllSessions, setShowAllSessions] = useState(false)
   const [showInfo, setShowInfo] = useState(false)
 
-  const t = (fa, en) => (isFa ? fa : en)
-  const locale = t('fa-IR', 'en')
+  const tr = (fa, en) => (isFa ? fa : en)
+  const locale = t("en")
   const num = v => (v == null ? '—' : isFa ? toPersianDigits(fmtNum(v)) : fmtNum(v))
   const fmtInt = v => (v == null ? '—' : Math.round(v).toLocaleString(locale))
   const pctStr = v => (isFa ? `${toPersianDigits(fmtNum(v))}٪` : `${fmtNum(v)}%`)
   const dateLabel = (iso, options) => new Date(iso + 'T12:00:00').toLocaleDateString(locale, options)
-  const unit = t('کالری', 'kcal')
+  const unit = t("kcal")
 
   // Health EnergyDetailsView data source (Health Connect / Apple Health + remote summary + phone steps + BioPad workouts)
   const { days, loading, failed, refresh } = useEnergyWeek({ S, end: today, today, mode, isFa })
@@ -101,17 +101,17 @@ export default function WorkoutBurnDetail() {
         ? 'Apple Health'
         : day.provider === 'health-connect'
         ? 'Health Connect'
-        : t('پایشگر سلامت', 'Health tracker'),
-    synced: t('آخرین همگام‌سازی', 'Synced tracker'),
-    app: t('فعالیت‌های بیوپاد', 'BioPad activities'),
-    steps: t('برآورد از گام‌ها', 'Step estimate'),
+        : t("Health tracker"),
+    synced: t("Synced tracker"),
+    app: t("BioPad activities"),
+    steps: t("Step estimate"),
   }[source]
 
   const activeLabel = day.estimated
-    ? t('کالری فعال تخمینی', 'Estimated active kcal')
-    : t('کالری فعال', 'Active kcal')
+    ? t("Estimated active kcal")
+    : t("Active kcal")
 
-  const sourceNote = t(
+  const sourceNote = tr(
     'اگر پایشگر کالری فعال روز را گزارش کند، تمرین‌ها را دوباره به آن اضافه نمی‌کنیم. بدون این گزارش، مقدار بزرگ‌تر بین فعالیت‌های ثبت‌شده و برآورد گام‌ها نمایش داده می‌شود تا پیاده‌روی دو بار حساب نشود.',
     'Daily active energy from your tracker takes priority. Otherwise we use the larger of logged activity and the step estimate to avoid counting the same walk twice.',
   )
@@ -141,44 +141,44 @@ export default function WorkoutBurnDetail() {
       statKey: 'workout-burn',
       isFa,
       themeId: 'ember',
-      title: t('کالری‌سوزی تمرینات', 'Workout Calorie Burn'),
+      title: t("Workout Calorie Burn"),
       eyebrow: isDailyView
-        ? (mode === 'sample' ? t('دادهٔ نمونه', 'Sample data') : sourceName)
-        : t(`مجموع ${toPersianDigits(weeksCount)} هفته اخیر`, `Last ${weeksCount} weeks`),
+        ? (mode === 'sample' ? t("Sample data") : sourceName)
+        : tr(`مجموع ${toPersianDigits(weeksCount)} هفته اخیر`, `Last ${weeksCount} weeks`),
       subtitle: isDailyView
         ? dateLabel(date, { day: 'numeric', month: 'long', year: 'numeric' })
-        : t(`${num(analytics.totalSessions)} جلسه · ${num(analytics.totalMin)} دقیقه`, `${analytics.totalSessions} sessions · ${analytics.totalMin} min`),
+        : tr(`${num(analytics.totalSessions)} جلسه · ${num(analytics.totalMin)} دقیقه`, `${analytics.totalSessions} sessions · ${analytics.totalMin} min`),
       hero: isDailyView
         ? {
             label: activeLabel,
             value: fmtInt(active),
             unit,
-            caption: fmtInt(dailyPct) + t('٪ از هدف', '% of goal'),
+            caption: fmtInt(dailyPct) + t("% of goal"),
             trend: 'flat',
           }
         : {
-            label: t('انرژی کل تمرینات', 'Total workout burn'),
+            label: t("Total workout burn"),
             value: num(analytics.totalGross),
             unit,
-            caption: t(`خالص فعال: ${num(analytics.totalNet)} کالری`, `Net active: ${num(analytics.totalNet)} kcal`),
+            caption: tr(`خالص فعال: ${num(analytics.totalNet)} کالری`, `Net active: ${num(analytics.totalNet)} kcal`),
             trend: analytics.wowDeltaPct == null ? 'flat' : analytics.wowDeltaPct >= 0 ? 'up' : 'down',
           },
       metrics: [
         {
-          label: t('میانگین شدت', 'Avg MET'),
+          label: t("Avg MET"),
           value: analytics.avgMet > 0 ? `${num(analytics.avgMet)} MET` : '—',
           tone: 'info',
         },
         {
-          label: t('میانگین هر جلسه', 'Avg / Session'),
+          label: t("Avg / Session"),
           value: analytics.avgPerSession > 0 ? num(analytics.avgPerSession) : '—',
           sub: unit,
           tone: 'info',
         },
         {
-          label: t('نرخ سوزاندن', 'Burn Rate'),
+          label: t("Burn Rate"),
           value: analytics.avgKcalPerMin > 0 ? num(analytics.avgKcalPerMin) : '—',
-          sub: t('کالری/دقیقه', 'kcal/m'),
+          sub: t("kcal/m"),
           tone: 'info',
         },
       ],
@@ -188,20 +188,20 @@ export default function WorkoutBurnDetail() {
   return (
     <div className="narrow page-sections max-w-2xl w-full mx-auto pb-20 energy-detail relative isolate min-h-screen" dir={isFa ? 'rtl' : 'ltr'}>
       <PageHeader
-        title={t('کالری‌سوزی تمرینات', 'Workout Calorie Burn')}
-        subtitle={t('مصرف انرژی روزانه، شدت METs و روند هفتگی', 'Daily energy, METs intensity & weekly trend')}
+        title={t("Workout Calorie Burn")}
+        subtitle={t("Daily energy, METs intensity & weekly trend")}
         icon="flame"
         iconColor="peach"
         heroImage="hero-workout-burn.webp"
         backTo="/stats"
         onInfo={() => setShowInfo(true)}
-        infoTitle={t('راهنمای محاسبه کالری‌سوزی و METs', 'How METs calorie burn works')}
+        infoTitle={t("How METs calorie burn works")}
         onShare={(isDailyView ? active != null && !loading : analytics.totalGross > 0) ? openShare : undefined}
       />
 
       {failed && isDailyView && (
         <button type="button" className="ed-retry" onClick={refresh}>
-          {t('بخشی از داده‌ها دریافت نشد. تلاش دوباره', 'Some data could not be loaded. Retry')}
+          {t("Some data could not be loaded. Retry")}
         </button>
       )}
 
@@ -212,29 +212,29 @@ export default function WorkoutBurnDetail() {
             {isDailyView ? (
               <>
                 <span>
-                  {mode === 'sample' ? t('دادهٔ نمونه', 'Sample data') + ' · ' : ''}
+                  {mode === 'sample' ? t("Sample data") + ' · ' : ''}
                   {activeLabel}
                 </span>
                 <strong>{loading ? '…' : fmtInt(active)}</strong>
                 <span>
                   {loading
-                    ? t('در حال دریافت…', 'Loading…')
+                    ? t("Loading…")
                     : active == null
-                    ? t('هنوز فعالیتی ثبت نشده', 'No activity recorded')
-                    : fmtInt(dailyPct) + t('٪ از هدف ', '% of ') + fmtInt(goal) + ' ' + unit}
+                    ? t("No activity recorded")
+                    : fmtInt(dailyPct) + t("% of ") + fmtInt(goal) + ' ' + unit}
                 </span>
               </>
             ) : (
               <>
                 <span>
-                  {t(`مجموع ${toPersianDigits(weeksCount)} هفته اخیر`, `Last ${weeksCount} weeks total`)}
+                  {tr(`مجموع ${toPersianDigits(weeksCount)} هفته اخیر`, `Last ${weeksCount} weeks total`)}
                 </span>
                 <div className="flex items-baseline gap-1.5 flex-wrap">
                   <strong>{num(analytics.totalGross)}</strong>
-                  <span>{t('کیلوکالری', 'kcal')}</span>
+                  <span>{t("kcal")}</span>
                 </div>
                 <span>
-                  {t(
+                  {tr(
                     `${num(analytics.totalSessions)} جلسه · ${num(analytics.totalMin)} دقیقه`,
                     `${analytics.totalSessions} sessions · ${analytics.totalMin} min`,
                   )}
@@ -249,7 +249,7 @@ export default function WorkoutBurnDetail() {
                       <bdi dir="ltr">
                         {analytics.wowDeltaPct > 0 ? `+${pctStr(analytics.wowDeltaPct)}` : pctStr(analytics.wowDeltaPct)}
                       </bdi>
-                      <span>{t('نسبت به هفته قبل', 'vs last wk')}</span>
+                      <span>{t("vs last wk")}</span>
                     </span>
                   </div>
                 )}
@@ -262,7 +262,7 @@ export default function WorkoutBurnDetail() {
         <div
           className="ed-meter"
           role="progressbar"
-          aria-label={isDailyView ? activeLabel : t('سهم کالری خالص فعال', 'Net active share')}
+          aria-label={isDailyView ? activeLabel : t("Net active share")}
           aria-valuenow={isDailyView && active == null ? undefined : heroMeterPct}
           aria-valuemin={0}
           aria-valuemax={100}
@@ -273,14 +273,14 @@ export default function WorkoutBurnDetail() {
         {isDailyView && !loading && active != null && (
           <p className="text-[#ffdfb6]">
             {active >= goal
-              ? t('هدف روز تکمیل شد', 'Daily goal met')
-              : fmtInt(goal - active) + t(' کالری تا هدف روز', ' kcal to go')}
+              ? t("Daily goal met")
+              : fmtInt(goal - active) + t(" kcal to go")}
           </p>
         )}
 
         {!isDailyView && analytics.totalGross > 0 && (
           <p className="text-[#ffdfb6]">
-            {t(
+            {tr(
               `خالص فعال: ${num(analytics.totalNet)} (${pctStr(netRatioPct)}) · پایه استراحت: ${num(analytics.totalResting)}`,
               `Net active: ${num(analytics.totalNet)} (${pctStr(netRatioPct)}) · Resting: ${num(analytics.totalResting)}`,
             )}
@@ -293,17 +293,17 @@ export default function WorkoutBurnDetail() {
             <>
               {rest != null && (
                 <span>
-                  {t('انرژی استراحت', 'Resting')}
+                  {t("Resting")}
                   <b>{fmtInt(rest)}</b>
                 </span>
               )}
               <span>
-                {t('کل مصرف روز', 'Total burn')}
+                {t("Total burn")}
                 <b>{fmtInt(total)}</b>
               </span>
               {analytics.avgMet > 0 && (
                 <span>
-                  {t('میانگین شدت', 'Avg MET')}
+                  {t("Avg MET")}
                   <b dir="ltr">{num(analytics.avgMet)}</b>
                 </span>
               )}
@@ -311,15 +311,15 @@ export default function WorkoutBurnDetail() {
           ) : (
             <>
               <span>
-                {t('میانگین شدت', 'Avg MET')}
+                {t("Avg MET")}
                 <b dir="ltr">{analytics.avgMet > 0 ? `${num(analytics.avgMet)}` : '—'}</b>
               </span>
               <span>
-                {t('میانگین جلسه', 'Avg / Sess')}
+                {t("Avg / Sess")}
                 <b>{analytics.avgPerSession > 0 ? num(analytics.avgPerSession) : '—'}</b>
               </span>
               <span>
-                {t('نسبت فعال', 'Active')}
+                {t("Active")}
                 <b>{analytics.activePct > 0 ? pctStr(analytics.activePct) : '—'}</b>
               </span>
             </>
@@ -338,7 +338,7 @@ export default function WorkoutBurnDetail() {
       <div
         className="ed-modes"
         role="group"
-        aria-label={t('بازه نمایش کالری‌سوزی', 'Calorie burn timeframe')}
+        aria-label={t("Calorie burn timeframe")}
       >
         <button
           type="button"
@@ -348,7 +348,7 @@ export default function WorkoutBurnDetail() {
             setShowAllSessions(false)
           }}
         >
-          {t('۷ روز', '7d')}
+          {t("7d")}
         </button>
         {DETAIL_WEEK_RANGES.map(w => (
           <button
@@ -361,7 +361,7 @@ export default function WorkoutBurnDetail() {
               setShowAllSessions(false)
             }}
           >
-            {t(`${toPersianDigits(w)} هفته`, `${w}w`)}
+            {tr(`${toPersianDigits(w)} هفته`, `${w}w`)}
           </button>
         ))}
       </div>
@@ -371,9 +371,9 @@ export default function WorkoutBurnDetail() {
         {isDailyView ? (
           <>
             <header>
-              <h2>{t('روند هفت‌روزه', 'Seven-day trend')}</h2>
+              <h2>{t("Seven-day trend")}</h2>
               <span>
-                {t('میانگین', 'Average')} {loading ? '…' : fmtInt(dailyMean)}
+                {t("Average")} {loading ? '…' : fmtInt(dailyMean)}
               </span>
             </header>
             <div className="ed-week">
@@ -401,17 +401,17 @@ export default function WorkoutBurnDetail() {
             </div>
             {knownDays.length > 0 && !loading ? (
               <footer>
-                {t('روزهای رسیدن به هدف', 'Goal days')}{' '}
+                {t("Goal days")}{' '}
                 <b>
-                  {fmtInt(knownDays.filter(d => d.active >= d.goal).length)} {t('از', 'of')} {fmtInt(knownDays.length)}
+                  {fmtInt(knownDays.filter(d => d.active >= d.goal).length)} {t("of")} {fmtInt(knownDays.length)}
                 </b>{' '}
-                {t('روز دارای داده', 'recorded days')}
+                {t("recorded days")}
               </footer>
             ) : (
               <footer>
                 {loading
-                  ? t('در حال دریافت…', 'Loading…')
-                  : t('هنوز داده‌ای برای این هفته نداریم', 'No readings this week')}
+                  ? t("Loading…")
+                  : t("No readings this week")}
               </footer>
             )}
           </>
@@ -419,9 +419,9 @@ export default function WorkoutBurnDetail() {
           <>
             <header>
               <div>
-                <h2>{t('روند هفتگی کالری‌سوزی', 'Weekly Burn Trend')}</h2>
+                <h2>{t("Weekly Burn Trend")}</h2>
                 <small className="block text-[11px] text-[var(--label-3)] mt-0.5">
-                  {t('روی هر هفته بزنید تا جزئیاتش نمایش داده شود', 'Tap any week to inspect its metrics')}
+                  {t("Tap any week to inspect its metrics")}
                 </small>
               </div>
               {activeBucket && (
@@ -430,7 +430,7 @@ export default function WorkoutBurnDetail() {
                     {num(activeBucket.grossKcal)} {unit}
                   </span>
                   <small className="block text-[10.5px] font-semibold text-[var(--label-2)] tabular-nums">
-                    {activeBucket.label} · {t(`${num(activeBucket.sessions)} جلسه`, `${activeBucket.sessions} sessions`)}
+                    {activeBucket.label} · {tr(`${num(activeBucket.sessions)} جلسه`, `${activeBucket.sessions} sessions`)}
                   </small>
                 </div>
               )}
@@ -440,7 +440,7 @@ export default function WorkoutBurnDetail() {
               className="ed-week"
               style={{ gridTemplateColumns: `repeat(${analytics.buckets.length}, minmax(0, 1fr))` }}
               role="list"
-              aria-label={t('نمودار هفتگی کالری‌سوزی', 'Weekly burn bar chart')}
+              aria-label={t("Weekly burn bar chart")}
             >
               {analytics.buckets.map((b, idx) => {
                 const hPct = b.grossKcal > 0
@@ -462,7 +462,7 @@ export default function WorkoutBurnDetail() {
                       <i style={{ height: `${hPct}%` }} />
                     </span>
                     <small className="text-[9.5px] leading-tight truncate max-w-full">
-                      {weeksCount <= 4 ? b.label : (b.isCurrent ? t('جاری', 'Now') : num(idx + 1))}
+                      {weeksCount <= 4 ? b.label : (b.isCurrent ? t("Now") : num(idx + 1))}
                     </small>
                   </button>
                 )
@@ -472,16 +472,16 @@ export default function WorkoutBurnDetail() {
             {activeBucket && (
               <div className="ed-week-summary">
                 <div>
-                  <span>{t('خالص فعال', 'Net active')}</span>
+                  <span>{t("Net active")}</span>
                   <b>{num(activeBucket.netActiveKcal)} {unit}</b>
                 </div>
                 <div>
-                  <span>{t('شدت هفته', 'Week MET')}</span>
+                  <span>{t("Week MET")}</span>
                   <b dir="ltr">{activeBucket.avgMet > 0 ? `${num(activeBucket.avgMet)} MET` : '—'}</b>
                 </div>
                 <div>
-                  <span>{t('نرخ سوزاندن', 'Burn Rate')}</span>
-                  <b>{analytics.avgKcalPerMin > 0 ? `${num(analytics.avgKcalPerMin)} ${t('کالری/دق', 'kcal/m')}` : '—'}</b>
+                  <span>{t("Burn Rate")}</span>
+                  <b>{analytics.avgKcalPerMin > 0 ? `${num(analytics.avgKcalPerMin)} ${t("kcal/m")}` : '—'}</b>
                 </div>
               </div>
             )}
@@ -490,7 +490,7 @@ export default function WorkoutBurnDetail() {
             {analytics.categoryBreakdown.length > 0 && (
               <div className="mt-4 pt-3.5 border-t border-[var(--burn-line)]">
                 <div className="text-xs font-extrabold text-[var(--label)] mb-2.5">
-                  {t('تفکیک انرژی بر اساس نوع فعالیت', 'Energy Breakdown by Activity')}
+                  {t("Energy Breakdown by Activity")}
                 </div>
                 <div className="space-y-2.5">
                   {analytics.categoryBreakdown.map(cat => (
@@ -524,13 +524,13 @@ export default function WorkoutBurnDetail() {
       {/* 3. Unified Sessions in Period Card (7d, 4w, 12w) */}
       <section className="ed-panel text-start">
         <header>
-          <h2>{isDailyView ? t('جلسات ۷ روز اخیر', 'Sessions in Last 7 Days') : t('جلسات این بازه', 'Sessions in Period')}</h2>
+          <h2>{isDailyView ? t("Sessions in Last 7 Days") : t("Sessions in Period")}</h2>
           <span className="ed-count-pill">
             {periodSessions.length > 0
-              ? t(`${num(periodSessions.length)} جلسه`, `${periodSessions.length} sessions`)
+              ? tr(`${num(periodSessions.length)} جلسه`, `${periodSessions.length} sessions`)
               : isDailyView && rows.length > 0
-              ? t(`${fmtInt(rows.length)} ثبت`, `${rows.length} logs`)
-              : t('۰ جلسه', '0 sessions')}
+              ? tr(`${fmtInt(rows.length)} ثبت`, `${rows.length} logs`)
+              : t("0 sessions")}
           </span>
         </header>
 
@@ -559,18 +559,18 @@ export default function WorkoutBurnDetail() {
                   <div className="ed-session-body">
                     <div className="ed-session-head">
                       <span className="ed-session-title">
-                        {w.name || t('جلسه تمرین', 'Workout')}
+                        {w.name || t("Workout")}
                       </span>
                       {isPeak && (
                         <span className="ed-session-peak">
-                          {t('پرانرژی‌ترین', 'Peak')}
+                          {t("Peak")}
                         </span>
                       )}
                     </div>
                     <div className="ed-session-meta">
                       <span>{fmtDate(sessionDay)}</span>
                       <span>·</span>
-                      <span>{num(Math.round(burn.durationMin))} {t('دقیقه', 'min')}</span>
+                      <span>{num(Math.round(burn.durationMin))} {t("min")}</span>
                       <span className="ed-session-met" dir="ltr">
                         {num(burn.effectiveAvgMet)} MET
                       </span>
@@ -584,7 +584,7 @@ export default function WorkoutBurnDetail() {
                       {num(burn.grossKcal)}
                       <small>{unit}</small>
                     </strong>
-                    <span>{t(`${num(burn.netActiveKcal)} خالص`, `${num(burn.netActiveKcal)} net`)}</span>
+                    <span>{tr(`${num(burn.netActiveKcal)} خالص`, `${num(burn.netActiveKcal)} net`)}</span>
                   </div>
                   <Icon name={isFa ? 'chevronLeft' : 'chevronRight'} size={15} className="text-[var(--label-3)] shrink-0" />
                 </button>
@@ -606,7 +606,7 @@ export default function WorkoutBurnDetail() {
                   <div className="ed-session-body">
                     <div className="ed-session-head">
                       <span className="ed-session-title">
-                        {row.name || t('تمرین', 'Workout')}
+                        {row.name || t("Workout")}
                       </span>
                     </div>
                     <div className="ed-session-meta">
@@ -618,9 +618,9 @@ export default function WorkoutBurnDetail() {
                               hour12: false,
                             })
                           : null,
-                        row.minutes ? fmtInt(row.minutes) + t(' دقیقه', ' min') : null,
+                        row.minutes ? fmtInt(row.minutes) + t(" min") : null,
                         row.imported,
-                        row.estimated ? t('تخمینی', 'Estimate') : null,
+                        row.estimated ? t("Estimate") : null,
                       ]
                         .filter(Boolean)
                         .join(' · ')}
@@ -649,7 +649,7 @@ export default function WorkoutBurnDetail() {
             })}
           </div>
         ) : (
-          <p>{t('در این بازه زمانی جلسه‌ای ثبت نشده است.', 'No workouts logged in this timeframe.')}</p>
+          <p>{t("No workouts logged in this timeframe.")}</p>
         )}
 
         {hiddenCount > 0 && (
@@ -658,13 +658,13 @@ export default function WorkoutBurnDetail() {
             onClick={() => setShowAllSessions(true)}
             className="ed-link w-full"
           >
-            {t(`نمایش ${num(hiddenCount)} جلسه دیگر`, `Show ${hiddenCount} more sessions`)}
+            {tr(`نمایش ${num(hiddenCount)} جلسه دیگر`, `Show ${hiddenCount} more sessions`)}
           </button>
         )}
 
         {isDailyView && mode === 'live' && (
           <Link className="ed-link" to="/history">
-            {t('تاریخچه تمرین‌ها', 'Workout history')}
+            {t("Workout history")}
           </Link>
         )}
       </section>
@@ -672,19 +672,19 @@ export default function WorkoutBurnDetail() {
       {/* 4. Active Energy Source Card (directly from EnergyDetailsView) */}
       <section className="ed-panel text-start">
         <header>
-          <h2>{t('منبع کالری فعال', 'Active energy source')}</h2>
+          <h2>{t("Active energy source")}</h2>
           <div className="flex items-center gap-2">
             {local && (
               <button
                 type="button"
                 onClick={() => setPreview(p => (p === 'live' ? 'sample' : p === 'sample' ? 'empty' : 'live'))}
               >
-                {mode === 'sample' ? t('نمونه', 'Sample') : mode === 'empty' ? t('خالی', 'Empty') : t('واقعی', 'Live')}
+                {mode === 'sample' ? t("Sample") : mode === 'empty' ? t("Empty") : t("Live")}
               </button>
             )}
             {mode === 'live' && (
               <button type="button" onClick={refresh} disabled={loading}>
-                {t('به‌روزرسانی', 'Refresh')}
+                {t("Refresh")}
               </button>
             )}
           </div>
@@ -692,13 +692,13 @@ export default function WorkoutBurnDetail() {
         {[
           [
             'sensor',
-            ['device', 'synced'].includes(source) ? sourceName : t('پایشگر سلامت', 'Tracker'),
+            ['device', 'synced'].includes(source) ? sourceName : t("Tracker"),
             day.sensor,
           ],
-          ['app', t('مجموع ثبت‌های بیوپاد', 'BioPad logs'), day.workouts],
+          ['app', t("BioPad logs"), day.workouts],
           [
             'steps',
-            t('برآورد از گام‌ها', 'Step estimate') + (day.steps != null ? ' · ' + fmtInt(day.steps) : ''),
+            t("Step estimate") + (day.steps != null ? ' · ' + fmtInt(day.steps) : ''),
             day.stepBurn,
           ],
         ].map(([key, name, value]) => {
@@ -707,20 +707,20 @@ export default function WorkoutBurnDetail() {
           return (
             <div key={key} className="ed-source" data-used={used}>
               <span>{name}</span>
-              {used && <small>{t('مبنای گزارش', 'Used')}</small>}
+              {used && <small>{t("Used")}</small>}
               <b>{loading ? '…' : fmtInt(value)}</b>
             </div>
           )
         })}
         <p>{sourceNote}</p>
         <p className="text-[11px]">
-          {t(
+          {tr(
             `مبنای محاسبه METs: وزن ${num(analytics.profileMeta.weightKg)} کیلوگرم (${analytics.profileMeta.weightBasis === 'user' ? 'پروفایل شما' : 'پیش‌فرض ۷۰ کیلوگرم'}) · ${analytics.profileMeta.formula === 'corrected_met' ? 'MET اصلاح‌شده بر اساس BMR' : 'کامپندیوم ۲۰۲۴ فعالیت‌های بدنی'}.`,
             `METs basis: ${analytics.profileMeta.weightKg} kg (${analytics.profileMeta.weightBasis === 'user' ? 'your profile' : 'default 70 kg'}) · ${analytics.profileMeta.formula === 'corrected_met' ? 'RMR-corrected MET' : '2024 Adult Compendium'}.`,
           )}
         </p>
         <Link className="ed-link" to="/calories">
-          {t('رفتن به کالری‌شمار غذا', 'Open food diary')}
+          {t("Open food diary")}
         </Link>
       </section>
 
@@ -730,10 +730,10 @@ export default function WorkoutBurnDetail() {
         isFa={isFa}
         icon="flame"
         tone="peach"
-        category={t('انرژی و متابولیسم', 'Energy & Metabolism')}
-        title={t('راهنمای محاسبه کالری‌سوزی (METs)', 'How METs Burn Is Calculated')}
-        bannerTitle={t('تفاوت کالری کل و خالص فعال چیست؟', 'Gross vs. Net Active Calories')}
-        bannerText={t(
+        category={t("Energy & Metabolism")}
+        title={t("How METs Burn Is Calculated")}
+        bannerTitle={t("Gross vs. Net Active Calories")}
+        bannerText={tr(
           'کالری کل تمام انرژی مصرف‌شده در طول جلسه (شامل متابولیسم پایه) را نشان می‌دهد، اما کالری خالص فعال فقط انرژی اضافه‌ای است که به‌خاطر خود تمرین سوزانده‌اید.',
           'Gross calories include your resting metabolic rate during the session, while net active calories isolate the extra energy spent by training.',
         )}

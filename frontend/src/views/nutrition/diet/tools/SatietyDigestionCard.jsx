@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import { useState, useMemo } from 'react'
 import Icon from '@shared/ui/Icon.jsx'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
@@ -93,7 +94,7 @@ export default function SatietyDigestionCard({
             </span>
             <div className="flex min-w-0 flex-col items-start gap-1">
               <strong className="text-sm font-black leading-snug text-[var(--label)]">
-                {isFa ? 'ثبت گرسنگی، سیری و هضم' : 'Satiety & digestion log'}
+                {t("Satiety & digestion log")}
               </strong>
               <span className={`rounded-full px-2.5 py-0.5 text-[10.5px] font-extrabold ${badge.cls}`}>
                 {isFa ? badge.fa : badge.en}
@@ -118,15 +119,15 @@ export default function SatietyDigestionCard({
             {summary.count > 0 && (
               <div className="mb-2 grid grid-cols-3 gap-1.5 text-center">
                 <div className="rounded-xl bg-[var(--surface-1)] py-1.5">
-                  <div className="text-[10px] font-bold text-[var(--label-2)]">{isFa ? 'میانگین گرسنگی' : 'Avg hunger'}</div>
+                  <div className="text-[10px] font-bold text-[var(--label-2)]">{t("Avg hunger")}</div>
                   <div className="text-xs font-black tabular-nums text-[var(--label)]">{fmt(summary.avgHunger)} / {fmt(5)}</div>
                 </div>
                 <div className="rounded-xl bg-[var(--surface-1)] py-1.5">
-                  <div className="text-[10px] font-bold text-[var(--label-2)]">{isFa ? 'میانگین انرژی' : 'Avg energy'}</div>
+                  <div className="text-[10px] font-bold text-[var(--label-2)]">{t("Avg energy")}</div>
                   <div className="text-xs font-black tabular-nums text-[var(--label)]">{fmt(summary.avgEnergy)} / {fmt(5)}</div>
                 </div>
                 <div className="rounded-xl bg-[var(--surface-1)] py-1.5">
-                  <div className="text-[10px] font-bold text-[var(--label-2)]">{isFa ? 'میانگین هضم' : 'Avg digestion'}</div>
+                  <div className="text-[10px] font-bold text-[var(--label-2)]">{t("Avg digestion")}</div>
                   <div className="text-xs font-black tabular-nums text-[var(--label)]">{fmt(summary.avgDigestion)} / {fmt(5)}</div>
                 </div>
               </div>
@@ -195,7 +196,7 @@ export default function SatietyDigestionCard({
                 type="text"
                 value={note}
                 onChange={e => setNote(e.target.value)}
-                placeholder={isFa ? 'یادداشت کوتاه (اختیاری؛ مثلاً بعد از ناهار نفخ داشتم)' : 'Short note (optional)'}
+                placeholder={t("Short note (optional)")}
                 className="min-h-10 flex-1 rounded-xl border border-[var(--sep)] bg-[var(--surface-2)] px-3 text-xs font-bold text-[var(--label)] outline-none focus:border-emerald-500"
               />
               <button
@@ -203,7 +204,7 @@ export default function SatietyDigestionCard({
                 className="flex min-h-10 shrink-0 cursor-pointer items-center gap-1.5 rounded-xl bg-emerald-600 px-3.5 text-xs font-extrabold text-white transition-colors hover:bg-emerald-700"
               >
                 <Icon name="check" size={14} />
-                <span>{isFa ? 'ثبت' : 'Log'}</span>
+                <span>{t("Log")}</span>
               </button>
             </div>
           </form>
@@ -212,7 +213,7 @@ export default function SatietyDigestionCard({
           {logs.length > 0 && (
             <div className="space-y-1.5">
               <div className="text-[11px] font-extrabold text-[var(--label-2)]">
-                {isFa ? 'آخرین ثبت‌ها' : 'Recent entries'}
+                {t("Recent entries")}
               </div>
               {logs.slice(0, 4).map(item => {
                 const ctx = SATIETY_CONTEXTS.find(c => c.id === item.context)
@@ -236,7 +237,7 @@ export default function SatietyDigestionCard({
                     <button
                       type="button"
                       onClick={() => onDeleteLog(item.id)}
-                      aria-label={isFa ? 'حذف ثبت' : 'Delete entry'}
+                      aria-label={t("Delete entry")}
                       className="flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-lg text-[var(--label-2)] hover:bg-rose-500/10 hover:text-rose-500"
                     >
                       <Icon name="trash" size={13} />

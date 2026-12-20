@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
-import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
+import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import Icon from '@shared/ui/Icon.jsx'
 import ThermalCapsule3dSvg from '../../components/ThermalCapsule3dSvg.jsx'
 import { getTemperatureStatus } from '../../lib/temperature/temperature-helper.js'
@@ -97,7 +97,7 @@ export default function TemperatureLiveMeasurementCard({
           className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-2xl bg-peach-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 hover:bg-amber-100/60 dark:hover:bg-amber-900/50 text-xs font-bold border border-amber-200/50 dark:border-amber-500/20 active:scale-95 transition-all cursor-pointer disabled:opacity-60"
         >
           <Icon name="sparkles" size={13} className={isScanning ? 'animate-spin' : ''} />
-          <span>{isScanning ? (isFa ? 'در حال پایش...' : 'Calibrating...') : (isFa ? 'سنجش لحظه‌ای' : 'Calibrate')}</span>
+          <span>{isScanning ? (t("Calibrating...")) : (t("Calibrate"))}</span>
         </button>
       </div>
 
@@ -110,7 +110,7 @@ export default function TemperatureLiveMeasurementCard({
               {sign}{toPersianDigits(measuredDelta.toFixed(1))}
             </span>
             <span className="text-sm sm:text-base font-bold text-slate-400 dark:text-slate-500">
-              °C {isFa ? 'انحراف دیشب' : 'deviation'}
+              °C {t("deviation")}
             </span>
           </div>
 
@@ -130,7 +130,7 @@ export default function TemperatureLiveMeasurementCard({
           <ThermalCapsule3dSvg
             delta={measuredDelta}
             tempCelsius={nightTemp}
-            label={isFa ? 'انحراف پوستی' : 'Skin delta'}
+            label={t("Skin delta")}
             size={88}
           />
         </div>

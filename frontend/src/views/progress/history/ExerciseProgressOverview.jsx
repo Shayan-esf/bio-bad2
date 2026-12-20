@@ -31,25 +31,25 @@ export function WeeklyProgressCard({ records, isFa, num, onSelectExercise }) {
   return (
     <section className="card blue exercise-progress-panel" data-tone="blue">
       <CardHeader
-        title={isFa ? 'پیشرفت هفتگی' : 'Weekly progress'}
+        title={t("Weekly progress")}
         icon="chart"
         tone="blue"
         showOpen={false}
         actions={
           <span className="text-xs font-bold tabular-nums text-[var(--label-2)]">
-            {num(total)} {isFa ? 'ست کاری' : 'working sets'}
+            {num(total)} {t("working sets")}
           </span>
         }
       />
       <div className="exercise-week-navigation">
-        <button type="button" className="exercise-progress-icon" disabled={!hasOlderWeeks} aria-label={isFa ? 'هفتهٔ قبل' : 'Previous week'} onClick={() => setWeeksBack(weeksBack + 1)}>
+        <button type="button" className="exercise-progress-icon" disabled={!hasOlderWeeks} aria-label={t("Previous week")} onClick={() => setWeeksBack(weeksBack + 1)}>
           <Icon name={isFa ? 'chevronRight' : 'chevronLeft'} size={15} />
         </button>
         <span aria-live="polite">
-          <strong>{weeksBack === 0 ? (isFa ? 'این هفته' : 'This week') : (isFa ? 'هفتهٔ انتخاب‌شده' : 'Selected week')}</strong>
+          <strong>{weeksBack === 0 ? (t("This week")) : (t("Selected week"))}</strong>
           <small>{fmtDateRange(start, end)}</small>
         </span>
-        <button type="button" className="exercise-progress-icon" disabled={weeksBack === 0} aria-label={isFa ? 'هفتهٔ بعد' : 'Next week'} onClick={() => setWeeksBack(weeksBack - 1)}>
+        <button type="button" className="exercise-progress-icon" disabled={weeksBack === 0} aria-label={t("Next week")} onClick={() => setWeeksBack(weeksBack - 1)}>
           <Icon name={isFa ? 'chevronLeft' : 'chevronRight'} size={15} />
         </button>
       </div>
@@ -70,12 +70,12 @@ export function WeeklyProgressCard({ records, isFa, num, onSelectExercise }) {
         })}
       </ol>
       <div className="exercise-week-summary">
-        <span>{num(sessions)} {isFa ? 'جلسهٔ ثبت‌شده' : 'logged sessions'}</span>
-        <span>{isFa ? 'بازهٔ مشابه هفتهٔ قبل' : 'Same period last week'} · {num(priorSets)} {isFa ? 'ست' : 'sets'}</span>
+        <span>{num(sessions)} {t("logged sessions")}</span>
+        <span>{t("Same period last week")} · {num(priorSets)} {t("sets")}</span>
       </div>
-      {!total && <p className="exercise-progress-muted">{isFa ? 'در این بازه ست کاری ثبت نشده است.' : 'No working sets logged in this period.'}</p>}
+      {!total && <p className="exercise-progress-muted">{t("No working sets logged in this period.")}</p>}
       {weeksBack === 0 && (push > 0 || pull > 0) && (
-        <p className="exercise-progress-insight" title={isFa ? 'بر اساس عضلهٔ اصلی حرکات بالاتنه' : 'Based on the primary muscle of upper-body exercises'}>
+        <p className="exercise-progress-insight" title={t("Based on the primary muscle of upper-body exercises")}>
           <Icon name="scale" size={16} />
           <span>{splitLabel}</span>
         </p>
@@ -95,22 +95,22 @@ export function StrengthBalanceSummaryCard({ isFa, num, weight, displayUnit }) {
   const state = useStore(s => s.S)
   const [showAll, setShowAll] = useState(false)
   const { template, rows, reached, assessed } = useMemo(() => strengthBalanceSummary(state), [state])
-  const balanced = isFa ? 'روی هدف' : 'On target'
+  const balanced = t("On target")
   const visibleRows = showAll ? rows : rows.slice(0, 3)
   const shownDifferences = visibleRows.some(row => row.difference != null)
   return (
     <section className="card blue exercise-progress-panel" data-tone="blue">
       <CardHeader
-        title={isFa ? 'تعادل قدرت' : 'Strength balance'}
+        title={t("Strength balance")}
         icon="scale"
         tone="blue"
-        openLabel={isFa ? 'جزئیات تعادل قدرت' : 'Strength balance details'}
+        openLabel={t("Strength balance details")}
         openButtonProps={{ as: Link, to: '/structural-balance' }}
       />
       <p className="exercise-balance-summary">
         {assessed
           ? (isFa ? `${num(reached)} از ${num(assessed)} حرکت به نسبت هدف رسیده‌اند.` : `${reached} of ${assessed} assessed movements meet the target ratio.`)
-          : (isFa ? 'برای مقایسه، دادهٔ کافی از حرکات مرجع ثبت نشده است.' : 'More data from the reference lifts is needed for a comparison.')}
+          : (t("More data from the reference lifts is needed for a comparison."))}
       </p>
       <ul className="exercise-balance-list">
         {visibleRows.map(row => {
@@ -118,17 +118,17 @@ export function StrengthBalanceSummaryCard({ isFa, num, weight, displayUnit }) {
           const direction = Math.sign(row.difference)
           const span = Math.min(50, Math.abs(row.relative) * 100)
           const value = row.difference == null
-            ? (isFa ? 'دادهٔ ناکافی' : 'Insufficient data')
+            ? (t("Insufficient data"))
             : direction === 0
               ? balanced
-              : `${direction > 0 ? '+' : '−'}${weight(Math.abs(row.difference))} ${row.measure === 'reps' ? (isFa ? 'تکرار' : 'reps') : displayUnit}`
+              : `${direction > 0 ? '+' : '−'}${weight(Math.abs(row.difference))} ${row.measure === 'reps' ? (t("reps")) : displayUnit}`
           return (
             <li key={row.roleId}>
               <div className="exercise-progress-heading">
                 <div>
                   <strong>{EXIDX[id] ? exerciseNameFor(EXIDX[id]) : t(row.label)}</strong>
-                  {row.needsAnchor && <small className="exercise-balance-hint">{isFa ? 'برای مقایسه، حرکت مرجع را ثبت کن' : 'Log the reference lift to compare'}</small>}
-                  {row.needsBodyweight && <small className="exercise-balance-hint">{isFa ? 'برای مقایسه، وزن بدن را ثبت کن' : 'Log your body weight to compare'}</small>}
+                  {row.needsAnchor && <small className="exercise-balance-hint">{t("Log the reference lift to compare")}</small>}
+                  {row.needsBodyweight && <small className="exercise-balance-hint">{t("Log your body weight to compare")}</small>}
                 </div>
                 <bdi data-direction={direction}>{value}</bdi>
               </div>
@@ -142,12 +142,12 @@ export function StrengthBalanceSummaryCard({ isFa, num, weight, displayUnit }) {
         })}
       </ul>
       {shownDifferences && <div className="exercise-balance-scale" dir="ltr">
-        <span>{isFa ? 'پایین‌تر از هدف' : 'Below target'}</span>
-        <span>{isFa ? 'بالاتر از هدف' : 'Above target'}</span>
+        <span>{t("Below target")}</span>
+        <span>{t("Above target")}</span>
       </div>}
       {rows.length > 3 && (
         <button type="button" className="exercise-progress-text-button" aria-expanded={showAll} onClick={() => setShowAll(value => !value)}>
-          {showAll ? (isFa ? 'نمایش کمتر' : 'Show fewer') : (isFa ? 'همهٔ حرکات الگو' : 'All template movements')}
+          {showAll ? (t("Show fewer")) : (t("All template movements"))}
         </button>
       )}
     </section>
@@ -167,7 +167,7 @@ export function PersonalRecordsCard({ records, isFa, num, weight, displayUnit })
   return (
     <section className="card amber exercise-progress-panel" data-tone="amber">
       <CardHeader
-        title={isFa ? 'رکوردهای شخصی' : 'Personal records'}
+        title={t("Personal records")}
         icon="trophy"
         tone="amber"
         showOpen={false}
@@ -178,12 +178,12 @@ export function PersonalRecordsCard({ records, isFa, num, weight, displayUnit })
         }
       />
       {ranked.length > 1 && (
-        <div className="exercise-progress-metrics" role="group" aria-label={isFa ? 'مرتب‌سازی رکوردها' : 'Sort records'}>
-          <button type="button" aria-pressed={sortBy === 'weight'} onClick={() => setSortBy('weight')}>{isFa ? 'سنگین‌ترین' : 'Heaviest'}</button>
-          <button type="button" aria-pressed={sortBy === 'recent'} onClick={() => setSortBy('recent')}>{isFa ? 'تازه‌ترین' : 'Most recent'}</button>
+        <div className="exercise-progress-metrics" role="group" aria-label={t("Sort records")}>
+          <button type="button" aria-pressed={sortBy === 'weight'} onClick={() => setSortBy('weight')}>{t("Heaviest")}</button>
+          <button type="button" aria-pressed={sortBy === 'recent'} onClick={() => setSortBy('recent')}>{t("Most recent")}</button>
         </div>
       )}
-      {!ranked.length && <p className="exercise-progress-muted">{isFa ? 'هنوز رکوردی از ست‌های وزنه‌دار ثبت نشده است.' : 'No loaded working-set records yet.'}</p>}
+      {!ranked.length && <p className="exercise-progress-muted">{t("No loaded working-set records yet.")}</p>}
       <ul className="exercise-progress-lifts">
         {visible.map(record => (
           <li key={record.id}>
@@ -191,7 +191,7 @@ export function PersonalRecordsCard({ records, isFa, num, weight, displayUnit })
               <Thumb ex={exOr(record.id)} />
               <span className="exercise-lift-name">
                 <strong>{record.name}</strong>
-                {record.best1rm > 0 && <small>{isFa ? 'تخمین بیشینه' : 'Est. 1RM'} · {weight(record.best1rm)} {displayUnit}</small>}
+                {record.best1rm > 0 && <small>{t("Est. 1RM")} · {weight(record.best1rm)} {displayUnit}</small>}
                 {record.recordDate && <small><time dateTime={record.recordDate}>{fmtDate(record.recordDate, false, true)}</time></small>}
               </span>
               <bdi className="exercise-record-value">{weight(record.load)} <small>{displayUnit}</small></bdi>
@@ -201,7 +201,7 @@ export function PersonalRecordsCard({ records, isFa, num, weight, displayUnit })
       </ul>
       {ranked.length > 3 && (
         <button type="button" className="exercise-progress-text-button" aria-expanded={showAll} onClick={() => setShowAll(value => !value)}>
-          {showAll ? (isFa ? 'نمایش کمتر' : 'Show fewer') : (isFa ? 'مشاهدهٔ همهٔ رکوردها' : 'View all records')}
+          {showAll ? (t("Show fewer")) : (t("View all records"))}
         </button>
       )}
     </section>

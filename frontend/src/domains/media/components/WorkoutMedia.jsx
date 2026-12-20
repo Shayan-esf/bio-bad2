@@ -137,7 +137,7 @@ export default function WorkoutMediaSection({ w, hint = false, recap = false }) 
       }
     })
     if (removed) {
-      toast(isFa ? 'فایل حذف شد' : t('Removed'))
+      toast(t("Removed"))
     }
   }
 
@@ -199,8 +199,8 @@ export default function WorkoutMediaSection({ w, hint = false, recap = false }) 
               type="button"
               data-swipe-ignore
               className="wmedia-item-del absolute top-1.5 end-1.5 w-7 h-7 rounded-full bg-red-600 hover:bg-red-700 active:scale-90 text-white border border-white/50 flex items-center justify-center transition-all cursor-pointer shadow-lg z-30"
-              aria-label={isFa ? 'حذف این فایل' : t('Remove')}
-              title={isFa ? 'حذف' : t('Remove')}
+              aria-label={t("Remove")}
+              title={t("Remove")}
               onClick={e => handleRemoveItem(e, m.hash)}
               onPointerDown={e => e.stopPropagation()}
             >
@@ -232,7 +232,7 @@ export default function WorkoutMediaSection({ w, hint = false, recap = false }) 
                 </div>
                 <div className="wmedia-empty-info">
                   <span className="wmedia-empty-cta">
-                    {busy ? t('Loading…') : (isDragging ? (isFa ? 'فایل را رها کنید' : 'Drop file here') : t('Add photo or video'))}
+                    {busy ? t('Loading…') : (isDragging ? (t("Drop file here")) : t('Add photo or video'))}
                   </span>
                   <span className="wmedia-empty-hint">
                     {isFa
@@ -241,7 +241,7 @@ export default function WorkoutMediaSection({ w, hint = false, recap = false }) 
                   </span>
                 </div>
                 <span className="wmedia-empty-action-pill" aria-hidden="true">
-                  {isFa ? 'انتخاب فایل' : t('Add')}
+                  {t("Add")}
                 </span>
               </div>
             ) : (
@@ -250,7 +250,7 @@ export default function WorkoutMediaSection({ w, hint = false, recap = false }) 
                   <Icon name={busy ? 'spinner' : 'plus'} size={14} />
                 </span>
                 <span className="text-center leading-tight">
-                  {busy ? t('Loading…') : (isDragging ? (isFa ? 'رها کنید' : 'Drop') : t('Add photo or video'))}
+                  {busy ? t('Loading…') : (isDragging ? (t("Drop")) : t('Add photo or video'))}
                 </span>
               </>
             )}

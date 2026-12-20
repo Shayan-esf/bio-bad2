@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import React, { useMemo } from 'react'
 import { motion } from 'framer-motion'
 import { useStore } from '@store/core/useStore.js'
@@ -27,7 +28,7 @@ export default function MeasurementsGoalCard({ onSelectMetric }) {
       const res = calculateMeasurementProgress(curDisplay, targetDisplay, true)
       list.push({
         key: 'waist',
-        label: isFa ? 'دور کمر' : 'Waist',
+        label: t("Waist"),
         icon: 'ruler',
         color: 'purple',
         curDisplay,
@@ -45,7 +46,7 @@ export default function MeasurementsGoalCard({ onSelectMetric }) {
       const res = calculateMeasurementProgress(curDisplay, targetDisplay, false)
       list.push({
         key: 'upperArmRight',
-        label: isFa ? 'دور بازو' : 'Arms',
+        label: t("Arms"),
         icon: 'dumbbell',
         color: 'blue',
         curDisplay,
@@ -63,7 +64,7 @@ export default function MeasurementsGoalCard({ onSelectMetric }) {
       const res = calculateMeasurementProgress(curDisplay, targetDisplay, false)
       list.push({
         key: 'chest',
-        label: isFa ? 'دور سینه' : 'Chest',
+        label: t("Chest"),
         icon: 'shield',
         color: 'peach',
         curDisplay,
@@ -80,7 +81,7 @@ export default function MeasurementsGoalCard({ onSelectMetric }) {
       const res = calculateMeasurementProgress(curDisplay, targetBfp, true)
       list.push({
         key: 'bodyFat',
-        label: isFa ? 'درصد چربی' : 'Body fat',
+        label: t("Body fat"),
         icon: 'gauge',
         color: 'purple',
         curDisplay,

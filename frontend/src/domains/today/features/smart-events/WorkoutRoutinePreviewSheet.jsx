@@ -216,10 +216,10 @@ export default function WorkoutRoutinePreviewSheet({
         <div className="min-w-0 flex-1">
           <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-blue-500/10 text-blue-600 dark:text-blue-400 text-[11px] font-extrabold mb-1.5 border border-blue-500/20">
             <Icon name="figureStrength" size={13} />
-            <span>{isFa ? 'برنامه تمرینی امروز' : 'Today Workout Routine'}</span>
+            <span>{t("Today Workout Routine")}</span>
           </div>
           <h2 className="text-base sm:text-lg font-black text-[var(--label)] leading-snug tracking-tight truncate">
-            {todayName || todayRoutines[0]?.name || (isFa ? 'تمرین روزانه' : 'Daily Routine')}
+            {todayName || todayRoutines[0]?.name || (t("Daily Routine"))}
           </h2>
           <p className="text-xs text-[var(--label-2)] mt-0.5">
             {isFa
@@ -233,7 +233,7 @@ export default function WorkoutRoutinePreviewSheet({
           type="button"
           onClick={close}
           className="w-8 h-8 rounded-full bg-[var(--surface-2)] hover:bg-[var(--surface-3)] active:scale-95 text-[var(--label-2)] hover:text-[var(--label)] flex items-center justify-center transition-all cursor-pointer shrink-0 border border-[var(--sep)]"
-          aria-label={isFa ? 'بستن' : 'Close'}
+          aria-label={t("Close")}
         >
           <Icon name="xmark" size={14} />
         </button>
@@ -250,7 +250,7 @@ export default function WorkoutRoutinePreviewSheet({
             {isFa ? `${toPersianDigits(routineExercises.length)} حرکت` : `${routineExercises.length} Ex`}
           </div>
           <div className="text-[10px] text-[var(--label-3)] font-semibold mt-0.5">
-            {isFa ? 'تعداد حرکات' : 'Movements'}
+            {t("Movements")}
           </div>
         </div>
 
@@ -263,7 +263,7 @@ export default function WorkoutRoutinePreviewSheet({
             {isFa ? `${toPersianDigits(totalPlannedSets)} ست` : `${totalPlannedSets} Sets`}
           </div>
           <div className="text-[10px] text-[var(--label-3)] font-semibold mt-0.5">
-            {isFa ? 'مجموع ست‌ها' : 'Total Sets'}
+            {t("Total Sets")}
           </div>
         </div>
 
@@ -276,7 +276,7 @@ export default function WorkoutRoutinePreviewSheet({
             {isFa ? `~${toPersianDigits(estimatedWorkoutMinutes)} دقیقه` : `~${estimatedWorkoutMinutes} min`}
           </div>
           <div className="text-[10px] text-[var(--label-3)] font-semibold mt-0.5">
-            {isFa ? 'مدت تخمینی' : 'Est. Duration'}
+            {t("Est. Duration")}
           </div>
         </div>
       </div>
@@ -285,7 +285,7 @@ export default function WorkoutRoutinePreviewSheet({
       {focusMuscles.length > 0 && (
         <div className="flex items-center gap-1.5 flex-wrap px-1 mb-3">
           <span className="text-[11px] font-bold text-[var(--label-3)] shrink-0">
-            {isFa ? 'تمرکز عضلانی:' : 'Muscles:'}
+            {t("Muscles:")}
           </span>
           {focusMuscles.map((muscle, idx) => (
             <span
@@ -301,10 +301,10 @@ export default function WorkoutRoutinePreviewSheet({
       {/* Exercises Section Header */}
       <div className="flex items-center justify-between px-1 mb-2">
         <span className="text-xs font-black text-[var(--label)]">
-          {isFa ? 'حرکات برنامه‌ریزی‌شده' : 'Planned Exercises'}
+          {t("Planned Exercises")}
         </span>
         <span className="text-[10.5px] font-medium text-[var(--label-3)]">
-          {isFa ? 'برای مشاهده جزئیات روی حرکت بزنید' : 'Tap for details'}
+          {t("Tap for details")}
         </span>
       </div>
 
@@ -312,7 +312,7 @@ export default function WorkoutRoutinePreviewSheet({
       <div className="flex flex-col gap-2.5 max-h-[52vh] overflow-y-auto px-1 pr-0.5">
         {routineExercises.length === 0 ? (
           <div className="p-6 rounded-2xl bg-[var(--surface-2)] text-center text-xs text-[var(--label-2)] border border-[var(--sep)]">
-            {isFa ? 'حرکتی برای این جلسه یافت نشد.' : 'No exercises found for this session.'}
+            {t("No exercises found for this session.")}
           </div>
         ) : (
           routineExercises.map((item, idx) => (
@@ -327,7 +327,7 @@ export default function WorkoutRoutinePreviewSheet({
                   handleExerciseClick(item.def)
                 }
               }}
-              title={isFa ? 'مشاهده فرم صحیح و جزئیات حرکت' : 'View exercise form & technique'}
+              title={t("View exercise form & technique")}
               className="group flex items-center gap-3 p-2.5 rounded-2xl bg-[var(--surface-1)] hover:bg-[var(--surface-2)] active:scale-[0.99] border border-[var(--sep)] hover:border-blue-500/30 transition-all cursor-pointer select-none text-start shadow-2xs"
             >
               {/* Exercise Media (Looping GIF / Video Thumbnail) */}
@@ -395,7 +395,7 @@ export default function WorkoutRoutinePreviewSheet({
           className="flex-1 py-3 px-4 rounded-2xl bg-gradient-to-r from-blue-600 via-indigo-600 to-blue-700 hover:from-blue-500 hover:to-indigo-600 text-white font-black text-sm flex items-center justify-center gap-2 shadow-lg shadow-blue-500/25 active:scale-[0.98] transition-all cursor-pointer border-0"
         >
           <Icon name="bolt" size={17} />
-          <span>{isFa ? 'شروع تمرین' : 'Start Workout'}</span>
+          <span>{t("Start Workout")}</span>
           <Icon name="chevronRight" size={13} className="rtl:rotate-180" />
         </button>
 
@@ -404,7 +404,7 @@ export default function WorkoutRoutinePreviewSheet({
           onClick={close}
           className="py-3 px-4 rounded-2xl bg-[var(--surface-2)] hover:bg-[var(--surface-3)] active:scale-[0.98] text-[var(--label)] font-bold text-xs transition-all cursor-pointer border border-[var(--sep)] shrink-0"
         >
-          {isFa ? 'بستن' : 'Close'}
+          {t("Close")}
         </button>
       </div>
     </div>

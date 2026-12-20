@@ -149,9 +149,9 @@ export default function DailyNotesView() {
       if (typeof pushState === 'function') {
         await pushState()
       }
-      toast(isFa ? 'یادداشت با موفقیت در سرور همگام شد' : t('Daily note synced with server'))
+      toast(t("Daily note synced with server"))
     } catch {
-      toast(isFa ? 'ذخیره در حافظه دستگاه انجام شد' : t('Saved locally'))
+      toast(t("Saved locally"))
     } finally {
       setIsSaving(false)
     }
@@ -177,7 +177,7 @@ export default function DailyNotesView() {
         return
       }
     }
-    toast(isFa ? 'یادداشت این روز حذف شد' : t('Note removed'))
+    toast(t("Note removed"))
   }
 
   // Recent logged history across all time
@@ -201,24 +201,24 @@ export default function DailyNotesView() {
       statKey: 'daily-note',
       isFa,
       themeId: 'plasma',
-      eyebrow: isFa ? 'یادداشت و حس‌وحال روز' : 'Daily Mood & Notes',
-      title: isFa ? 'گزارش آمادگی و ریکاوری روزانه' : 'Daily Readiness & Reflection',
+      eyebrow: t("Daily Mood & Notes"),
+      title: t("Daily Readiness & Reflection"),
       subtitle: selectedIso,
       hero: {
-        label: isFa ? 'روزهای ثبت‌شده' : 'Days logged',
+        label: t("Days logged"),
         value: num(historyEntries.length),
-        unit: isFa ? 'روز' : 'days',
+        unit: t("days"),
         caption: energy != null
           ? (isFa ? `انرژی این روز: ${num(energy)} از ۵` : `Energy: ${energy}/5`)
-          : (isFa ? 'پایش پیوسته انرژی و ریکاوری' : 'Consistent readiness tracking'),
+          : (t("Consistent readiness tracking")),
         trend: historyEntries.length > 0 ? 'up' : 'flat',
       },
       metrics: [
-        { label: isFa ? 'انرژی' : 'Energy', value: energy != null ? `${num(energy)}/۵` : '—', sub: isFa ? 'امتیاز' : 'score', tone: 'accent' },
-        { label: isFa ? 'گرفتگی عضلانی' : 'Soreness', value: num(soreness.length), sub: isFa ? 'ناحیه' : 'areas', tone: soreness.length > 2 ? 'warn' : 'success' },
-        { label: isFa ? 'تگ‌های روز' : 'Context', value: num(contextTags.length), sub: isFa ? 'مورد' : 'tags', tone: 'info' },
+        { label: t("Energy"), value: energy != null ? `${num(energy)}/۵` : '—', sub: t("score"), tone: 'accent' },
+        { label: t("Soreness"), value: num(soreness.length), sub: t("areas"), tone: soreness.length > 2 ? 'warn' : 'success' },
+        { label: t("Context"), value: num(contextTags.length), sub: t("tags"), tone: 'info' },
       ],
-      quote: text.trim() || (isFa ? 'ثبت روزانه حس‌وحال و انرژی، الگوی واقعی ریکاوری بدن را آشکار می‌کند.' : 'Logging daily energy and recovery reveals what makes you perform best.'),
+      quote: text.trim() || (t("Logging daily energy and recovery reveals what makes you perform best.")),
       hashtags: isFa ? ['#یادداشت_روزانه', '#ریکاوری', '#بیوپاد'] : ['#DailyJournal', '#BioPad'],
     }
   }
@@ -227,16 +227,16 @@ export default function DailyNotesView() {
     <div className="narrow pb-28 relative isolate min-h-screen">
       {/* 1. Header with unified PageHeader */}
       <PageHeader
-        title={isFa ? 'یادداشت روزانه' : t('Daily Mood & Notes')}
-        subtitle={isFa ? 'انرژی و کیفیت روزانه' : t('Daily energy & feel')}
+        title={t("Daily Mood & Notes")}
+        subtitle={t("Daily energy & feel")}
         icon="note"
         iconColor="blue"
         heroImage="hero-daily-note.webp"
         onBack={() => (window.history.length > 1 ? nav(-1) : nav('/home'))}
         onInfo={() => setShowInfoDialog(true)}
-        infoTitle={isFa ? 'راهنمای ثبت حس‌وحال و ریکاوری روزانه' : 'Daily notes & recovery guide'}
+        infoTitle={t("Daily notes & recovery guide")}
         onShare={() => share.open(buildDailyNoteShareCard())}
-        shareTitle={isFa ? 'اشتراک‌گذاری گزارش روزانه' : 'Share daily note card'}
+        shareTitle={t("Share daily note card")}
       />
 
       {/* 2. Quick Day Navigator Pills */}
@@ -303,9 +303,9 @@ export default function DailyNotesView() {
         isFa={isFa}
         icon="note"
         tone="blue"
-        category={isFa ? 'پایش ذهنی و ریکاوری' : 'Readiness & Reflection'}
-        title={isFa ? 'راهنمای یادداشت روزانه و ریکاوری' : 'Daily Mood & Notes Guide'}
-        bannerTitle={isFa ? 'چرا ثبت ۳۰ ثانیه‌ای روزانه ارزشمند است؟' : 'Why a 30-second daily check-in works:'}
+        category={t("Readiness & Reflection")}
+        title={t("Daily Mood & Notes Guide")}
+        bannerTitle={t("Why a 30-second daily check-in works:")}
         bannerText={isFa
           ? 'امتیاز انرژی، کیفیت تمرین و نواحی گرفتگی عضلانی در کنار داده‌های خواب و تمرین، نشان می‌دهند کدام عادت‌ها عملکرد شما را بالا می‌برند.'
           : 'Logging energy, session feel, and muscle soreness alongside sleep and training uncovers what drives your best days.'}

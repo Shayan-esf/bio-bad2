@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import { Link } from 'react-router-dom'
 import CardIcon from '@shared/ui/CardIcon.jsx'
 import { fastingDay } from '@domains/nutrition/lib/fasting/fasting-plan.js'
@@ -24,32 +25,32 @@ export default function FastingWeightTrend({ weights, unit, from, to, days, isFa
     x: 8 + (epochDay(row.d) - epochDay(firstDay)) / (days - 1) * 304,
     y: max === min ? 40 : 72 - (Number(row.w) - min) / (max - min) * 64,
   }))
-  const unitLabel = unit === 'lb' ? (isFa ? 'پوند' : 'lb') : (isFa ? 'کیلوگرم' : 'kg')
+  const unitLabel = unit === 'lb' ? (t("lb")) : (t("kg"))
 
   return (
     <section className="card mb-4 p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <CardIcon name="scale" tone="blue" size="sm" />
-          <h2 className="m-0 text-sm font-black">{hasFasts ? (isFa ? 'تغییر وزن در بازه ناشتایی' : 'Weight in the fasting period') : (isFa ? 'روند وزن در بازه انتخابی' : 'Weight in the selected period')}</h2>
+          <h2 className="m-0 text-sm font-black">{hasFasts ? (t("Weight in the fasting period")) : (t("Weight in the selected period"))}</h2>
         </div>
         <Link to="/weight-trend" className="flex min-h-11 items-center text-xs font-bold text-blue-700 dark:text-blue-300">
-          {isFa ? 'گزارش وزن' : 'Weight report'}
+          {t("Weight report")}
         </Link>
       </div>
       <p className="mb-2 mt-1 text-xs text-[var(--label-2)]">{date.format(from)} – {date.format(to)}</p>
       {!first ? (
         <p className="mb-0 rounded-xl bg-blue-500/10 p-3 text-xs text-[var(--label-2)]">
-          {isFa ? 'در این بازه وزنی ثبت نشده است.' : 'No weigh-ins in this period.'}
+          {t("No weigh-ins in this period.")}
         </p>
       ) : (
         <>
-          {!hasFasts && <p className="mb-2 rounded-xl bg-blue-500/10 p-2.5 text-xs text-[var(--label-2)]">{isFa ? 'روند وزن از کارت وزن خوانده شده است. در این بازه ناشتایی ثبت نشده تا ارتباط آن‌ها بررسی شود.' : 'Weight comes from your weight log. No fast was logged in this period to compare alongside it.'}</p>}
+          {!hasFasts && <p className="mb-2 rounded-xl bg-blue-500/10 p-2.5 text-xs text-[var(--label-2)]">{t("Weight comes from your weight log. No fast was logged in this period to compare alongside it.")}</p>}
           <div className="grid grid-cols-3 gap-2 rounded-xl bg-blue-500/10 p-3 text-xs">
             {[
-              [isFa ? 'اولین ثبت' : 'First', number.format(first.w * displayFactor)],
-              [isFa ? 'آخرین ثبت' : 'Latest', number.format(last.w * displayFactor)],
-              [isFa ? 'تغییر وزن' : 'Change', delta === null ? '—' : signed.format(delta * displayFactor)],
+              [t("First"), number.format(first.w * displayFactor)],
+              [t("Latest"), number.format(last.w * displayFactor)],
+              [t("Change"), delta === null ? '—' : signed.format(delta * displayFactor)],
             ].map(([label, value]) => (
               <div key={label}>
                 <span className="block text-[var(--label-2)]">{label}</span>
@@ -59,10 +60,10 @@ export default function FastingWeightTrend({ weights, unit, from, to, days, isFa
             ))}
           </div>
           {delta === null ? (
-            <p className="mb-0 mt-2 text-xs text-[var(--label-2)]">{isFa ? 'برای محاسبه تغییر وزن، یک ثبت دیگر در این بازه لازم است.' : 'One more weigh-in in this period is needed to show the change.'}</p>
+            <p className="mb-0 mt-2 text-xs text-[var(--label-2)]">{t("One more weigh-in in this period is needed to show the change.")}</p>
           ) : (
             <>
-              <svg role="img" aria-label={isFa ? 'نمودار وزن‌های ثبت‌شده' : 'Logged weight trend'} viewBox="0 0 320 80"
+              <svg role="img" aria-label={t("Logged weight trend")} viewBox="0 0 320 80"
                 preserveAspectRatio="none" className="mt-2 h-24 w-full text-blue-600 dark:text-blue-400">
                 <polyline points={plot.map(({ x, y }) => x + ',' + y).join(' ')} fill="none" stroke="currentColor"
                   strokeWidth="2" vectorEffect="non-scaling-stroke" />

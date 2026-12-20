@@ -1,5 +1,5 @@
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
-import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
+import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import IllustratedIcon from '@shared/ui/IllustratedIcon.jsx'
 import '@shared/ui/card-header.css'
 
@@ -13,11 +13,11 @@ export default function OxygenMiniMetricsRow({
   const metrics = [
     {
       id: 'duration',
-      title: isFa ? 'زیر ۹۰٪' : '< 90%',
+      title: t("< 90%"),
       value: durationUnder90 != null
         ? (durationUnder90 > 0
           ? (isFa ? `${toPersianDigits(durationUnder90)} دقیقه` : `${durationUnder90} min`)
-          : (isFa ? '۰ دقیقه' : '0 min'))
+          : (t("0 min")))
         : '--',
       icon: 'clock',
       tone: 'amber',
@@ -27,11 +27,11 @@ export default function OxygenMiniMetricsRow({
     },
     {
       id: 'drops',
-      title: isFa ? 'دفعات افت' : 'Drops',
+      title: t("Drops"),
       value: dropsCount != null
         ? (dropsCount > 0
           ? (isFa ? `${toPersianDigits(dropsCount)} بار` : `${dropsCount} times`)
-          : (isFa ? 'بدون افت' : 'None'))
+          : (t("None")))
         : '--',
       icon: 'trendingDown',
       tone: 'rose',
@@ -41,7 +41,7 @@ export default function OxygenMiniMetricsRow({
     },
     {
       id: 'min',
-      title: isFa ? 'کمترین' : 'Min',
+      title: t("Min"),
       value: minToday != null
         ? `${toPersianDigits(minToday)}٪`
         : '--',

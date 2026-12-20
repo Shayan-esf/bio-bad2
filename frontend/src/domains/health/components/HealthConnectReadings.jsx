@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import { useMemo, useState } from 'react'
 import { recordTime } from '../model/provider-records.js'
 
@@ -7,7 +8,7 @@ function sourceLabel(record, isFa) {
   if (record?.originName) return record.originName
   const origin = record?.originPackage
   if (origin) return origin
-  return isFa ? 'تجمیع‌شده در Health Connect' : 'Aggregated by Health Connect'
+  return t("Aggregated by Health Connect")
 }
 
 export default function HealthConnectReadings({ records, fields, isFa, title, sourceNames = [] }) {
@@ -24,11 +25,11 @@ export default function HealthConnectReadings({ records, fields, isFa, title, so
   return (
     <details className="card space-y-3 p-4">
       <summary className="cursor-pointer font-semibold">
-        {title ?? (isFa ? 'نمونه‌های ثبت‌شده' : 'Recorded readings')} · {number.format(readings.length)}
+        {title ?? (t("Recorded readings"))} · {number.format(readings.length)}
       </summary>
       <p className="m-0 text-xs text-[var(--label-2)]">
-        {isFa ? 'آخرین ثبت' : 'Latest reading'}: {latestTime > 0 ? clock.format(latestTime) : '—'}
-        {' · '}{isFa ? 'منبع' : 'Source'}: <b dir="ltr">
+        {t("Latest reading")}: {latestTime > 0 ? clock.format(latestTime) : '—'}
+        {' · '}{t("Source")}: <b dir="ltr">
           {sourceNames.length ? sourceNames.join('، ') : sourceLabel(latest, isFa)}
         </b>
       </p>
@@ -50,7 +51,7 @@ export default function HealthConnectReadings({ records, fields, isFa, title, so
                 ))}
               </span>
               <span className="w-full text-[11px] text-[var(--label-2)]">
-                {isFa ? 'منبع داده' : 'Data source'}: <b dir="ltr">{sourceLabel(record, isFa)}</b>
+                {t("Data source")}: <b dir="ltr">{sourceLabel(record, isFa)}</b>
               </span>
             </li>
           )
@@ -58,7 +59,7 @@ export default function HealthConnectReadings({ records, fields, isFa, title, so
       </ul>
       {readings.length > limit && (
         <button type="button" className="btn" onClick={() => setLimit(value => value + PAGE_SIZE)}>
-          {isFa ? 'نمایش داده‌های بیشتر' : 'Show more readings'}
+          {t("Show more readings")}
         </button>
       )}
     </details>

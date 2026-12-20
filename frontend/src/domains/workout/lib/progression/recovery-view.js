@@ -1,4 +1,4 @@
-import { FATIGUE_STATES } from './recovery.js'
+import { FATIGUE_STATES, LOW_FATIGUE_THRESHOLD } from './recovery.js'
 
 /**
  * Select the consumer-facing fatigue state for one numeric recovery value.
@@ -9,7 +9,7 @@ import { FATIGUE_STATES } from './recovery.js'
  * @returns {'ready'|'recovering'|'fatigued'} The stable state label for the UI.
  */
 export function fatigueStateOf(value) {
-  return value < 0.25
+  return value < LOW_FATIGUE_THRESHOLD
     ? FATIGUE_STATES.READY
     : value <= 0.5
       ? FATIGUE_STATES.RECOVERING

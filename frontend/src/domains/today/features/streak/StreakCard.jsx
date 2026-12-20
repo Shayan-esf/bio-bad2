@@ -49,7 +49,7 @@ export default function StreakCard({ S, today = new Date(), plannedPerWeek = 0 }
             <div className="min-w-0 text-start">
               <div className="flex items-center gap-2">
                 <h3 className="text-sm font-black text-[var(--label)] m-0 truncate group-hover:text-amber-600 dark:group-hover:text-amber-400 transition-colors">
-                  {isFa ? 'پیوستگی و تعهد ورزشی (Streak)' : t('Consistency Streak')}
+                  {t("Consistency Streak")}
                 </h3>
               </div>
               <p className="text-[11px] text-[var(--label-3)] font-semibold m-0 truncate mt-0.5">
@@ -64,7 +64,7 @@ export default function StreakCard({ S, today = new Date(), plannedPerWeek = 0 }
           <div className="flex items-center gap-1.5 shrink-0">
             {sessionStreak > 0 && <span
               className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl text-[10.5px] font-black bg-cyan-500/10 text-cyan-700 dark:text-cyan-300 border border-cyan-500/20 shadow-2xs"
-              title={isFa ? 'فریز پیوستگی' : t('Streak freeze')}
+              title={t("Streak freeze")}
             >
               <Icon name="shield" style={{ fontSize: 11 }} className="text-cyan-500" />
               <span>
@@ -90,10 +90,10 @@ export default function StreakCard({ S, today = new Date(), plannedPerWeek = 0 }
               </span>
               <span className="text-xs font-bold text-[var(--label-2)]">
                 {sessionStreak > 0
-                  ? (isFa ? 'جلسه پیوسته' : 'sessions')
+                  ? (t("sessions"))
                   : streakMonths > 0
-                    ? (isFa ? 'ماه متوالی' : 'months')
-                    : (isFa ? 'هفته متوالی' : t('weeks'))}
+                    ? (t("months"))
+                    : (t("weeks"))}
               </span>
               {streakMonths > 0 ? (
                 <span className="text-[10px] font-bold text-amber-500 bg-amber-500/10 px-2 py-0.5 rounded-full me-1">
@@ -105,7 +105,7 @@ export default function StreakCard({ S, today = new Date(), plannedPerWeek = 0 }
                 </span>
               ) : sessionStreak === 0 && streakMonths === 0 ? (
                 <span className="text-[10px] font-bold text-[var(--label-3)] bg-[var(--surface-3)] px-2 py-0.5 rounded-full me-1 border border-black/5 dark:border-white/5">
-                  {isFa ? 'شما هنوز جلسات پیوسته شروع نکردین' : 'Not started'}
+                  {t("Not started")}
                 </span>
               ) : null}
             </div>
@@ -115,7 +115,7 @@ export default function StreakCard({ S, today = new Date(), plannedPerWeek = 0 }
               {isThisWeekDone ? (
                 <span className="text-emerald-600 dark:text-emerald-400 font-black flex items-center gap-1">
                   <Icon name="check" style={{ fontSize: 11 }} />
-                  <span>{isFa ? 'هدف این هفته تکمیل شد' : t('Target met this week')}</span>
+                  <span>{t("Target met this week")}</span>
                 </span>
               ) : (
                 <span>

@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import { useMemo } from 'react'
 import MuscleRadarDetails from '@domains/stats/features/muscle-balance/MuscleRadarDetails.jsx'
 
@@ -11,7 +12,7 @@ export function MuscleBarsCard({ isFa, body = 'male', loadMap = null, muscleList
   return (
     <div className="wd-muscle-bars-card">
       <div style={{ fontWeight: 700, fontSize: 14 }}>
-        {isFa ? 'سهم درگیری عضلات' : 'Muscle Workload Share'}
+        {t("Muscle Workload Share")}
       </div>
 
       {muscleList.length > 0 ? (
@@ -24,7 +25,7 @@ export function MuscleBarsCard({ isFa, body = 'male', loadMap = null, muscleList
         />
       ) : (
         <div className="dim small text-center" style={{ textAlign: 'center', padding: '12px 0' }}>
-          {isFa ? 'هیچ عضله‌ای در این جلسه به عنوان هدف مستقیم ثبت نشده است.' : 'No direct muscle stimulus logged for this workout.'}
+          {t("No direct muscle stimulus logged for this workout.")}
         </div>
       )}
     </div>

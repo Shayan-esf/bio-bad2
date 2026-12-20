@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import { Link } from 'react-router-dom'
 import { CardHeader } from '@shared/ui'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
@@ -29,11 +30,11 @@ export default function WaterTrackerHeader({
 
   return (
     <CardHeader
-      title={isFa ? 'مصرف آب' : 'Hydration'}
+      title={t("Hydration")}
       subtitle={subtitle}
       icon="drop"
       tone="blue"
-      openLabel={isFa ? 'جزئیات مصرف آب' : 'View hydration details'}
+      openLabel={t("View hydration details")}
       openButtonProps={{ as: Link, to: '/hydration' }}
     />
   )

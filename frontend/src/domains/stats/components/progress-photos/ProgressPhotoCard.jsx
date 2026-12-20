@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import React, { useState } from 'react'
 import { useMediaUrl } from '@domains/media/index.js'
 import Icon from '@shared/ui/Icon.jsx'
@@ -91,7 +92,7 @@ export default function ProgressPhotoCard({
                 ? 'bg-orange-500 hover:bg-orange-400 text-white shadow-orange-500/30'
                 : 'bg-black/60 hover:bg-black/80 text-white/70 hover:text-white border border-white/15'
             }`}
-            title={isShared ? (isFa ? 'در کارتابل مربی (کلیک برای خصوصی‌سازی)' : 'Shared with coach') : (isFa ? 'خصوصی (کلیک برای ارسال به مربی)' : 'Private')}
+            title={isShared ? (t("Shared with coach")) : (t("Private"))}
           >
             <Icon name={isShared ? 'share' : 'lock'} size={12} />
           </button>
@@ -126,11 +127,11 @@ export default function ProgressPhotoCard({
       {/* 2. Bottom Meta Footer */}
       <div className="p-2.5 flex flex-col gap-0.5 bg-[var(--surface)] border-t border-[var(--sep)]">
         <div className="text-[11.5px] font-bold text-[var(--label)] truncate">
-          {photo.w?.name || (isFa ? 'پایش پیشرفت بدنی' : 'Check-in')}
+          {photo.w?.name || (t("Check-in"))}
         </div>
         <div className="flex items-center justify-between text-[10px] text-[var(--label-3)]">
           <span className={isShared ? 'text-orange-600 dark:text-orange-400 font-bold' : ''}>
-            {isShared ? (isFa ? 'ارسال به مربی' : 'Shared') : (isFa ? 'شخصی' : 'Private')}
+            {isShared ? (t("Shared")) : (t("Private"))}
           </span>
           {meta.notes && (
             <span className="truncate max-w-[85px] opacity-80" title={meta.notes}>

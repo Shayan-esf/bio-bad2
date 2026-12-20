@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import CardIcon from '@shared/ui/CardIcon.jsx'
 import Icon from '@shared/ui/Icon.jsx'
-import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
+import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { formatDurationFa, formatDuration } from '../../lib/sleep/sleep-model.js'
 import CaffeineTimePicker24 from '@domains/today/features/caffeine/CaffeineTimePicker24.jsx'
@@ -82,8 +82,8 @@ export default function SleepSettingsTab({
             <Icon name="sensors" size={14} />
             <span>
               {isConnected
-                ? (isFa ? 'مدیریت دسترسی‌ها' : 'Manage Permissions')
-                : (isFa ? 'اتصال سریع ساعت' : 'Connect Now')}
+                ? (t("Manage Permissions"))
+                : (t("Connect Now"))}
             </span>
           </button>
 
@@ -95,7 +95,7 @@ export default function SleepSettingsTab({
               className="flex min-h-11 cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-black/5 bg-[var(--surface-2)] px-3 py-2 text-xs font-bold text-[var(--label)] transition-colors hover:bg-[var(--surface-3)] disabled:opacity-50 dark:border-white/10"
             >
               <Icon name="refresh" size={14} className={syncing ? 'animate-spin' : ''} />
-              <span>{isFa ? 'همگام‌سازی دستی الان' : 'Sync Now'}</span>
+              <span>{t("Sync Now")}</span>
             </button>
           )}
         </div>
@@ -108,7 +108,7 @@ export default function SleepSettingsTab({
             <CardIcon name="moon" tone="purple" size="sm" />
             <div>
               <h3 className="m-0 text-[18px] font-black text-[var(--label)]">
-                {isFa ? 'هدف مدت خواب شبانه' : 'Nightly Sleep Target'}
+                {t("Nightly Sleep Target")}
               </h3>
             </div>
           </div>
@@ -139,7 +139,7 @@ export default function SleepSettingsTab({
                   {isFa ? toPersianDigits(hrsLabel) : (mins / 60)}
                 </span>
                 <span className={`text-[10px] font-bold ${active ? 'text-white/90' : 'text-[var(--label-2)]'}`}>
-                  {isFa ? 'ساعت' : 'hrs'}
+                  {t("hrs")}
                 </span>
               </button>
             )
@@ -153,7 +153,7 @@ export default function SleepSettingsTab({
           <CardIcon name="clock" tone="purple" size="sm" />
           <div>
             <h3 className="m-0 text-[18px] font-black text-[var(--label)]">
-              {isFa ? 'پنجرهٔ هدف خواب و بیداری' : 'Target Circadian Window'}
+              {t("Target Circadian Window")}
             </h3>
           </div>
         </div>
@@ -162,7 +162,7 @@ export default function SleepSettingsTab({
           <div className="rounded-2xl border border-black/5 bg-black/[0.02] p-3 dark:border-white/5 dark:bg-white/[0.03]">
             <div className="mb-2 flex items-center gap-1.5 text-xs font-bold text-[var(--label-2)]">
               <Icon name="moon" size={13} className="text-purple-600 dark:text-purple-400" />
-              <span>{isFa ? 'ساعت هدف خواب' : 'Target Bedtime'}</span>
+              <span>{t("Target Bedtime")}</span>
             </div>
             <CaffeineTimePicker24
               value={targetBedTime}
@@ -177,7 +177,7 @@ export default function SleepSettingsTab({
           <div className="rounded-2xl border border-black/5 bg-black/[0.02] p-3 dark:border-white/5 dark:bg-white/[0.03]">
             <div className="mb-2 flex items-center gap-1.5 text-xs font-bold text-[var(--label-2)]">
               <Icon name="sun" size={13} className="text-amber-500" />
-              <span>{isFa ? 'ساعت هدف بیداری' : 'Target Wake Time'}</span>
+              <span>{t("Target Wake Time")}</span>
             </div>
             <CaffeineTimePicker24
               value={targetWakeTime}
@@ -196,7 +196,7 @@ export default function SleepSettingsTab({
         <div className="flex items-center justify-between gap-3">
           <div className="min-w-0">
             <h3 className="m-0 text-[18px] font-black text-[var(--label)]">
-              {isFa ? 'یادآور آماده‌سازی خواب (Wind-down)' : 'Wind-Down Bedtime Reminder'}
+              {t("Wind-Down Bedtime Reminder")}
             </h3>
           </div>
           <button
@@ -204,7 +204,7 @@ export default function SleepSettingsTab({
             role="switch"
             aria-checked={bedtimeReminder}
             onClick={() => setBedtimeReminder(v => !v)}
-            aria-label={isFa ? 'یادآور آماده‌سازی خواب' : 'Wind-down reminder'}
+            aria-label={t("Wind-down reminder")}
             className={`relative h-7 w-12 shrink-0 cursor-pointer rounded-full transition-colors ${
               bedtimeReminder ? 'bg-purple-600' : 'bg-black/15 dark:bg-white/20'
             }`}
@@ -220,7 +220,7 @@ export default function SleepSettingsTab({
         {bedtimeReminder && (
           <div className="mt-3 border-t border-black/5 pt-3 dark:border-white/5">
             <div className="mb-2 text-[11px] font-bold text-[var(--label-2)]">
-              {isFa ? 'زمان یادآوری پیش از خواب:' : 'Remind me before bedtime:'}
+              {t("Remind me before bedtime:")}
             </div>
             <div className="grid grid-cols-3 gap-2">
               {WIND_DOWN_PRESETS.map(mins => {
@@ -252,7 +252,7 @@ export default function SleepSettingsTab({
         className="flex min-h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-2xl bg-purple-600 px-4 py-3 text-sm font-black text-white shadow-sm transition-colors hover:bg-purple-700 active:scale-[0.99]"
       >
         <Icon name="check" size={16} />
-        <span>{isFa ? 'ذخیره تنظیمات پنجره خواب' : 'Save Sleep Window Settings'}</span>
+        <span>{t("Save Sleep Window Settings")}</span>
       </button>
 
       {/* 6. Manual Sleep Log Shortcut */}
@@ -262,7 +262,7 @@ export default function SleepSettingsTab({
         className="flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-2xl border border-black/5 bg-[var(--surface-2)] px-4 py-2.5 text-xs font-bold text-[var(--label)] transition-colors hover:bg-[var(--surface-3)] dark:border-white/10"
       >
         <Icon name="pencil" size={14} />
-        <span>{isFa ? 'ثبت یا ویرایش دستی خواب امروز' : 'Log or Edit Sleep Manually'}</span>
+        <span>{t("Log or Edit Sleep Manually")}</span>
       </button>
     </div>
   )

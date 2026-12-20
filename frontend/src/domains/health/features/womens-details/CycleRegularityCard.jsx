@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
-import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
+import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import CardHeader from '@shared/ui/CardHeader.jsx'
 import { PAST_CYCLES, calculateRegularity } from '../../lib/womens/womens-model.js'
 
@@ -24,7 +24,7 @@ export default function CycleRegularityCard({
     <div className="rounded-[24px] bg-white dark:bg-slate-900 border border-slate-200/60 dark:border-white/10 shadow-[0_2px_12px_rgba(0,0,0,0.03)] p-4 text-start mb-4">
       {/* 1. Header */}
       <CardHeader
-        title={isFa ? 'نظم چرخه' : 'Cycle Regularity'}
+        title={t("Cycle Regularity")}
         icon="chartBar"
         tone={regularity >= 0.8 ? 'mint' : regularity >= 0.55 ? 'amber' : 'rose'}
         showOpen={false}
@@ -89,7 +89,7 @@ export default function CycleRegularityCard({
       <div className="grid grid-cols-3 gap-2 pt-2 border-t border-slate-100 dark:border-white/5">
         <div>
           <span className="text-[9.5px] text-[#777677] dark:text-slate-400 block mb-0.5">
-            {isFa ? 'میانگین' : 'Average'}
+            {t("Average")}
           </span>
           <span className="text-[13px] font-extrabold text-[#0A090A] dark:text-white">
             {isFa ? `${toPersianDigits(average)} روز` : `${average} days`}
@@ -98,7 +98,7 @@ export default function CycleRegularityCard({
 
         <div>
           <span className="text-[9.5px] text-[#777677] dark:text-slate-400 block mb-0.5">
-            {isFa ? 'کوتاه‌ترین' : 'Shortest'}
+            {t("Shortest")}
           </span>
           <span className="text-[13px] font-extrabold text-[#0A090A] dark:text-white">
             {isFa ? `${toPersianDigits(shortest)} روز` : `${shortest} days`}
@@ -107,7 +107,7 @@ export default function CycleRegularityCard({
 
         <div>
           <span className="text-[9.5px] text-[#777677] dark:text-slate-400 block mb-0.5">
-            {isFa ? 'بلندترین' : 'Longest'}
+            {t("Longest")}
           </span>
           <span className="text-[13px] font-extrabold text-[#0A090A] dark:text-white">
             {isFa ? `${toPersianDigits(longest)} روز` : `${longest} days`}

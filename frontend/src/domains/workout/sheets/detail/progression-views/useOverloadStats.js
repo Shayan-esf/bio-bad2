@@ -28,7 +28,7 @@ export function useOverloadStats({ w, st, isFa }) {
         return {
           row,
           type: 'first',
-          badge: isFa ? 'اولین اجرا' : t('First time'),
+          badge: t("First time"),
           tone: 'indigo',
           icon: 'sparkles',
           diffW: 0,
@@ -53,14 +53,14 @@ export function useOverloadStats({ w, st, isFa }) {
       const diffV = todayVol - lastVol
 
       let type = 'same'
-      let badge = isFa ? 'تثبیت عملکرد' : t('Maintained')
+      let badge = t("Maintained")
       let tone = 'neutral'
       let icon = 'minus'
 
       if (isPr) {
         prs++
         type = 'pr'
-        badge = isFa ? 'رکورد جدید' : t('New PR')
+        badge = t("New PR")
         tone = 'gold'
         icon = 'trophy'
       } else if (diffW > 0.01) {
@@ -78,13 +78,13 @@ export function useOverloadStats({ w, st, isFa }) {
       } else if (diffV > 0.01) {
         repsUp++
         type = 'vol-up'
-        badge = isFa ? 'افزایش حجم' : t('Volume increase')
+        badge = t("Volume increase")
         tone = 'blue'
         icon = 'arrowUp'
       } else if (diffW < -0.01 || diffR < 0) {
         lighter++
         type = 'down'
-        badge = isFa ? 'سبک‌تر / ریکاوری' : t('Lighter')
+        badge = t("Lighter")
         tone = 'orange'
         icon = 'arrowDown'
       } else {

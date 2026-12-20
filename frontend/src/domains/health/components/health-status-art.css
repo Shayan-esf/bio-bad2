@@ -1,0 +1,114 @@
+.health-card-surface:is(.health-assistant-card, .health-sync-card) {
+  --art-accent: #3276cd;
+  --art-screen: #7cdcff;
+  --art-light: #fff;
+  --art-base: #f8fcff;
+  --art-panel: #ffffffa6;
+  --hc-muted: #394d64;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: 26px;
+  container-type: inline-size;
+}
+.health-assistant-card[data-tone="good"] { --art-accent: #158e85; }
+.health-sync-card[data-tone="emerald"] { --art-accent: #05836e; --art-screen: #4df3bf; }
+.health-sync-card[data-tone="teal"] { --art-accent: #128995; }
+.health-assistant-card[data-tone="warning"],
+.health-sync-card[data-tone="amber"] { --art-accent: #c97719; --art-screen: #ffbc55; }
+.health-assistant-card[data-tone="alert"],
+.health-sync-card[data-tone="rose"] { --art-accent: #c34063; --art-screen: #ff7599; }
+.health-assistant-card[data-tone="neutral"] { --art-accent: #607995; }
+:root[data-theme="dark"] .health-card-surface:is(.health-assistant-card, .health-sync-card) {
+  --art-base: #111928;
+  --art-panel: #101d30ad;
+  --art-light: #ffffff24;
+  --hc-muted: #d3e2ed;
+}
+.health-card-surface:is(.health-assistant-card, .health-sync-card)::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background:
+    radial-gradient(ellipse 75% 100% at var(--art-side, 0%) 62%, color-mix(in srgb, var(--art-accent) 24%, transparent), transparent),
+    linear-gradient(160deg, var(--art-base), color-mix(in srgb, var(--art-accent) 14%, var(--art-base)));
+}
+.health-assistant-card:dir(ltr), .health-sync-card:dir(ltr) { --art-side: 100%; }
+.health-assistant-card .hc-summary-copy { margin-top: 9px; padding: 0; border: 0; }
+.health-assistant-card .health-card-body > div:first-child .truncate { color: var(--hc-ink); }
+.health-assistant-card .health-card-body > div:first-child .truncate + .truncate { color: var(--hc-muted); }
+.hc-status-story {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(84px, 33cqi, 132px);
+  align-items: center;
+  gap: 8px;
+}
+.hc-status-story .hc-pill { background: var(--art-panel); color: var(--hc-ink); }
+.hc-status-story .hc-pill + p { margin-top: 6px; line-height: 1.65; }
+.hc-status-art { width: 100%; pointer-events: none; }
+.hc-summary-facts {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-top: 12px;
+}
+.hc-summary-facts bdi {
+  flex: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  background: var(--art-panel);
+  color: var(--hc-ink);
+  padding: 7px 8px;
+  border-radius: 12px;
+  font-size: 11px;
+  font-weight: 700;
+}
+.hc-summary-facts bdi::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--dot, #7695b7);
+}
+.hc-summary-facts [data-tone="good"] { --dot: #0ca77f; }
+.hc-summary-facts [data-tone="warning"] { --dot: #e48c13; }
+.hc-summary-facts [data-tone="alert"] { --dot: #e34965; }
+.health-sync-card .hc-status-story { margin-top: 12px; }
+.health-sync-card .watch-link { margin: 0; }
+.health-sync-card .watch-link > div { justify-content: flex-start; }
+.health-sync-card .hc-sync-action {
+  padding: 8px 10px;
+  background: var(--art-panel);
+  border: none;
+  border-radius: 17px;
+  gap: 8px;
+}
+.health-sync-card .hc-sync-action > div { flex: 1 1 105px; font-size: 11px; }
+.health-sync-card .hc-sync-action button {
+  background: color-mix(in srgb, var(--art-accent) 76%, #10213b);
+  color: white;
+  min-height: 40px;
+  padding-inline: 12px;
+}
+@container (max-width: 290px) {
+  .health-sync-card .hc-sync-action button { flex-grow: 1; }
+  .hc-status-story .hc-pill + p { font-size: 14px; }
+  .hc-summary-facts bdi { font-size: 10px; padding-inline: 5px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hc-buddy { animation: hcFloat 3.6s ease-in-out infinite; }
+  .hc-buddy-eyes { transform-origin: 61px 48px; animation: hcBlink 5s infinite; }
+  .hc-scan { transform-origin: 61px 53px; animation: hcScan 1.5s linear infinite; }
+  .hc-signal { transform-origin: 61px 55px; animation: hcSignal 3s ease-out infinite; }
+  .hc-trace { stroke-dasharray: 100; animation: hcTrace 4s ease-in-out infinite; }
+}
+@keyframes hcFloat { 50% { transform: translateY(-5px); } }
+@keyframes hcBlink { 0%, 90%, 96%, 100% { transform: scaleY(1); } 93% { transform: scaleY(.1); } }
+@keyframes hcSignal { from { transform: scale(.85); } to { transform: scale(1.25); opacity: 0; } }
+@keyframes hcScan { to { transform: rotate(360deg); } }
+@keyframes hcTrace { 0%, 60% { stroke-dashoffset: 0; } 80% { stroke-dashoffset: -100; } 100% { stroke-dashoffset: -200; } }
+.hc-status-story .hc-pill + p { text-wrap: balance; }

@@ -143,7 +143,7 @@ export const dayRow = (d, rs, { S, checkCardio, checkWarmup, expandedDays, froze
     } else if (hasWorkout) {
       if (effectiveRs.length === 1) {
         const exLen = primaryRoutine?.ex?.length || 0
-        subText = exLen > 0 ? '' : (isFa ? 'هنوز حرکتی اضافه نشده' : t('No exercises yet'))
+        subText = exLen > 0 ? '' : (t("No exercises yet"))
       } else {
         subText = tn('{0} routine', '{0} routines', effectiveRs.length)
       }
@@ -220,7 +220,7 @@ export const dayRow = (d, rs, { S, checkCardio, checkWarmup, expandedDays, froze
 
                 {isToday && (
                   <span className="inline-flex items-center gap-1 text-[10px] font-black text-amber-700 dark:text-amber-300 bg-amber-500/15 px-1.5 sm:px-2 py-0.5 rounded-lg border border-amber-500/25 shrink-0">
-                    <span>{isFa ? 'امروز' : t('Today')}</span>
+                    <span>{t("Today")}</span>
                   </span>
                 )}
 
@@ -234,27 +234,27 @@ export const dayRow = (d, rs, { S, checkCardio, checkWarmup, expandedDays, froze
                 {isBonus && (
                   <span className="inline-flex items-center gap-1 text-[10.5px] font-black text-cyan-700 dark:text-cyan-300 bg-cyan-500/15 px-1.5 sm:px-2 py-0.5 rounded-lg border border-cyan-500/25 shrink-0">
                     <Icon name="checkCircle" style={{ fontSize: 10.5 }} />
-                    <span>{isFa ? 'خارج از برنامه' : t('Bonus')}</span>
+                    <span>{t("Bonus")}</span>
                   </span>
                 )}
 
                 {isCompleted && !isBonus && (
                   <span className="inline-flex items-center gap-1 text-[10.5px] font-black text-emerald-600 dark:text-emerald-400 bg-emerald-500/15 px-1.5 sm:px-2 py-0.5 rounded-lg border border-emerald-500/25 shrink-0">
                     <Icon name="checkCircle" style={{ fontSize: 10.5 }} />
-                    <span>{isFa ? 'تکمیل شد' : t('Completed')}</span>
+                    <span>{t("Completed")}</span>
                   </span>
                 )}
 
                 {isFrozen && (
                   <span className="inline-flex items-center gap-1 text-[10.5px] font-black text-sky-700 dark:text-sky-300 bg-sky-500/15 px-1.5 sm:px-2 py-0.5 rounded-lg border border-sky-500/25 shrink-0">
                     <Icon name="snowflake" style={{ fontSize: 10 }} />
-                    <span>{isFa ? 'پوشش فریز' : t('Frozen')}</span>
+                    <span>{t("Frozen")}</span>
                   </span>
                 )}
 
                 {isMissed && (
                   <span className="inline-flex items-center gap-1 text-[10.5px] font-black text-[var(--label-2)] bg-black/[0.05] dark:bg-white/[0.08] px-1.5 sm:px-2 py-0.5 rounded-lg border border-[var(--sep)] shrink-0">
-                    <span>{isFa ? 'انجام‌نشده' : t('Missed')}</span>
+                    <span>{t("Missed")}</span>
                   </span>
                 )}
               </div>
@@ -287,7 +287,7 @@ export const dayRow = (d, rs, { S, checkCardio, checkWarmup, expandedDays, froze
             <button
               type="button"
               aria-expanded={Boolean(expandedDays[d])}
-              aria-label={isFa ? 'جزئیات روز' : 'Day details'}
+              aria-label={t("Day details")}
               className={`grid size-9 cursor-pointer place-items-center rounded-xl focus-visible:outline-2 ${
                 expandedDays[d]
                   ? 'bg-blue-500/20 text-blue-700 dark:text-blue-300'
@@ -355,7 +355,7 @@ export const dayRow = (d, rs, { S, checkCardio, checkWarmup, expandedDays, froze
                     <div className="min-w-0">
                       <div className="flex items-center gap-1.5 flex-wrap">
                         <span className="text-xs font-black text-emerald-700 dark:text-emerald-300">
-                          {isFa ? 'تمرین این روز با موفقیت تکمیل شد' : t('Workout completed!')}
+                          {t("Workout completed!")}
                         </span>
                       </div>
                       <div className="text-[10.5px] font-medium text-[var(--label-2)] mt-0.5 truncate flex items-center gap-1.5 flex-wrap">
@@ -384,10 +384,10 @@ export const dayRow = (d, rs, { S, checkCardio, checkWarmup, expandedDays, froze
                         }
                       }}
                       className="px-2.5 py-1.5 rounded-xl text-[11px] font-black text-emerald-700 dark:text-emerald-300 bg-emerald-500/15 hover:bg-emerald-500/25 active:scale-95 transition-all flex items-center gap-1 cursor-pointer border border-emerald-500/25 shadow-2xs"
-                      title={isFa ? 'مشاهده و خروجی گزارش جلسه تمرین' : t('View and export session report')}
+                      title={t("View and export session report")}
                     >
                       <Icon name="documentText" style={{ fontSize: 12 }} />
-                      <span>{isFa ? 'گزارش و خروجی' : t('Export Report')}</span>
+                      <span>{t("Export Report")}</span>
                     </button>
                   </div>
                 </div>
@@ -413,13 +413,13 @@ export const dayRow = (d, rs, { S, checkCardio, checkWarmup, expandedDays, froze
                 </div>
               ) : !isCompleted && (
                 <div className="p-3 mt-1 rounded-2xl bg-[var(--surface-2)] border border-[var(--sep)] text-center text-xs text-[var(--label-2)]">
-                  {isFa ? 'این روز به عنوان استراحت و ریکاوری ثبت شده است.' : t('Rest day. No routines planned.')}
+                  {t("Rest day. No routines planned.")}
                   <button
                     type="button"
                     className="mt-2 flex min-h-[44px] w-full items-center justify-center rounded-xl text-sm font-bold text-blue-600 underline cursor-pointer bg-transparent border-0"
                     onClick={() => dayAssignSheet(d)}
                   >
-                    {isFa ? '+ برنامه‌ریزی تمرین برای این روز' : t('+ Plan a routine')}
+                    {t("+ Plan a routine")}
                   </button>
                 </div>
               )}

@@ -2,7 +2,9 @@
 import React, { act } from 'react'
 import { createRoot } from 'react-dom/client'
 import { MemoryRouter } from 'react-router-dom'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { beforeEach, afterEach, describe, expect, it, vi } from 'vitest'
+import { _setLangState } from '@shared/lib/i18n/i18n-core.js'
+import faDict from '@data/i18n/locales/fa.js'
 import { useStore } from '../../store/core/useStore.js'
 import { useUI } from '../../store/ui/useUI.js'
 import IntroOnboardingView from '../../views/auth/IntroOnboardingView.jsx'
@@ -36,6 +38,7 @@ describe('IntroOnboardingView — the first-run tour', () => {
 
   beforeEach(() => {
     globalThis.IS_REACT_ACT_ENVIRONMENT = true
+    _setLangState('fa', faDict)
     sessionStorage.clear()
     localStorage.clear()
     container = document.createElement('div')
@@ -48,6 +51,10 @@ describe('IntroOnboardingView — the first-run tour', () => {
       if (path === '/api/referrals/apply') return { ok: true, message: 'کد معرف با موفقیت ثبت شد' }
       throw new Error('unexpected ' + path + ' ' + JSON.stringify(opts || {}))
     })
+  })
+
+  afterEach(() => {
+    _setLangState('en', {})
   })
 
   it('walks four tabs, sends the referral code and marks the tour seen', async () => {
@@ -64,14 +71,18 @@ describe('IntroOnboardingView — the first-run tour', () => {
     await settle()
 
     expect(container.textContent).toContain('مرحله ۱ از ۴')
-    expect(container.textContent).toContain('اکوسیستم هوشمند تمرین و برنامه‌ریزی')
-    expect(container.textContent).toContain('۵۶۵۰ حرکت تخصصی')
+    expect(container.textContent).toContain('تمرین به سبک تو')
+    await click(buttonWith(container, 'دستیار'))
+    expect(container.textContent).toContain('دستیار هوشمند')
+    expect(buttonWith(container, 'دستیار').getAttribute('aria-pressed')).toBe('true')
+    await click(container.querySelector('[aria-label="نمایش قابلیت بعدی"]'))
+    expect(buttonWith(container, 'برنامه').getAttribute('aria-pressed')).toBe('true')
 
     // Three "next" taps: the three feature tabs, then the referral tab.
     for (let i = 0; i < 3; i++) await click(buttonWith(container, 'مرحله بعدی'))
 
     expect(container.textContent).toContain('مرحله ۴ از ۴')
-    expect(container.textContent).toContain('کد معرف و پاداش ویژه عضویت')
+    expect(container.textContent).toContain('هدیهٔ دعوت دوستت')
     const input = container.querySelector('input[aria-label="کد معرف"]')
     expect(input).toBeTruthy()
 
@@ -93,6 +104,35 @@ describe('IntroOnboardingView — the first-run tour', () => {
     expect(isAppIntroPending('usr_intro')).toBe(false)
 
     root.unmount()
+  })
+
+  it('swipes through a replay and exits without consuming the first-run tour', async () => {
+    markAppIntroPending('usr_intro')
+    const onDone = vi.fn()
+    const root = createRoot(container)
+    await act(async () => {
+      root.render(
+        <MemoryRouter initialEntries={['/welcome?replay=1']}>
+          <IntroOnboardingView onDone={onDone} />
+        </MemoryRouter>
+      )
+    })
+    const main = container.querySelector('main')
+    await act(async () => {
+      main.dispatchEvent(Object.assign(new Event('touchstart', { bubbles: true }), {
+        touches: [{ clientX: 240, clientY: 120 }],
+      }))
+      main.dispatchEvent(Object.assign(new Event('touchend', { bubbles: true }), {
+        changedTouches: [{ clientX: 80, clientY: 125 }],
+      }))
+    })
+    expect(container.textContent).toContain('مرحله ۲ از ۴')
+    await click(buttonWith(container, 'ریکاوری'))
+    expect(container.textContent).toContain('نقشهٔ بدن')
+    await click(buttonWith(container, 'بستن'))
+    expect(onDone).toHaveBeenCalledOnce()
+    expect(isAppIntroPending('usr_intro')).toBe(true)
+    await act(async () => root.unmount())
   })
 
   it('applies a code that arrived with the invitation link, without a tap', async () => {

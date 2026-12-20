@@ -28,21 +28,21 @@ export default function Muscles() {
       statKey: 'muscles',
       isFa,
       themeId: 'performance',
-      eyebrow: isFa ? 'آناتومی و گروه‌های عضلانی' : 'Muscle Explorer',
-      title: isFa ? 'پوشش عضلانی برنامه من' : 'My Muscle Coverage',
-      subtitle: isFa ? 'توزیع حجم تمرینی در گروه‌های عضلانی' : 'Weekly muscle volume distribution',
+      eyebrow: t("Muscle Explorer"),
+      title: t("My Muscle Coverage"),
+      subtitle: t("Weekly muscle volume distribution"),
       hero: {
-        label: isFa ? 'عضلات هدف در برنامه' : 'Targeted muscles',
+        label: t("Targeted muscles"),
         value: num(entries.length),
-        unit: isFa ? 'گروه عضلانی' : 'muscles',
+        unit: t("muscles"),
         caption: isFa ? `مجموع ${num(totalSets)} ست هفتگی برنامه‌ریزی‌شده` : `${totalSets} planned weekly sets`,
         trend: entries.length > 0 ? 'up' : 'flat',
       },
       metrics: [
-        { label: isFa ? 'ست هفتگی' : 'Weekly sets', value: num(totalSets), sub: isFa ? 'ست' : 'sets', tone: 'accent' },
-        { label: isFa ? 'روتین‌ها' : 'Routines', value: num((S?.routines || []).length), sub: isFa ? 'برنامه' : 'routines', tone: 'info' },
+        { label: t("Weekly sets"), value: num(totalSets), sub: t("sets"), tone: 'accent' },
+        { label: t("Routines"), value: num((S?.routines || []).length), sub: t("routines"), tone: 'info' },
       ],
-      quote: isFa ? 'شناخت دقیق آناتومی عضلات، کیفیت انتخاب تمرین و تقارن بدنی را چند برابر می‌کند.' : 'Knowing muscle anatomy sharpens exercise selection and symmetry.',
+      quote: t("Knowing muscle anatomy sharpens exercise selection and symmetry."),
       hashtags: isFa ? ['#آناتومی_عضلات', '#بدنسازی', '#بیوپاد'] : ['#MuscleAnatomy', '#BioPad'],
     }
   }
@@ -55,9 +55,9 @@ export default function Muscles() {
       iconColor="blue"
       onBack={() => nav('/library')}
       onInfo={() => setShowInfoDialog(true)}
-      infoTitle={isFa ? 'راهنمای کاوشگر عضلات و آناتومی' : 'Muscle explorer guide'}
+      infoTitle={t("Muscle explorer guide")}
       onShare={() => share.open(buildMusclesShareCard())}
-      shareTitle={isFa ? 'اشتراک‌گذاری پوشش عضلانی' : 'Share muscle coverage'}
+      shareTitle={t("Share muscle coverage")}
     />
 
     <MuscleExplorer onDetail={exerciseDetailSheet} onPlan={addToRoutineSheet} />
@@ -68,9 +68,9 @@ export default function Muscles() {
       isFa={isFa}
       icon="figureStrength"
       tone="blue"
-      category={isFa ? 'آناتومی حرکتی' : 'Exercise Anatomy'}
-      title={isFa ? 'راهنمای کاوشگر عضلات و انتخاب حرکت' : 'Muscle Explorer Guide'}
-      bannerTitle={isFa ? 'عضله اصلی در برابر عضله کمکی:' : 'Primary vs. Synergist Muscles:'}
+      category={t("Exercise Anatomy")}
+      title={t("Muscle Explorer Guide")}
+      bannerTitle={t("Primary vs. Synergist Muscles:")}
       bannerText={isFa
         ? 'با لمس هر ناحیه روی نقشه بدن، حرکات اختصاصی آن عضله را ببینید و مستقیماً به برنامه تمرینی خود اضافه کنید تا هیچ گروه عضلانی جا نماند.'
         : 'Tap any muscle region on the anatomy map to discover targeted exercises and add them straight to your routine.'}

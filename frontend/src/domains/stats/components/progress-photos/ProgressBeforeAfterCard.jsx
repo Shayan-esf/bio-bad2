@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import React, { useMemo } from 'react'
 import Icon from '@shared/ui/Icon.jsx'
 import { fmtDate } from '@shared/lib/i18n/format.js'
@@ -56,13 +57,13 @@ export default function ProgressBeforeAfterCard({
   return (
     <section
       className="rounded-[24px] bg-[var(--surface)] border border-[var(--sep)] p-3.5 sm:p-4 space-y-3"
-      aria-label={isFa ? 'مقایسه قبل و بعد' : 'Before and after'}
+      aria-label={t("Before and after")}
     >
       <div className="flex items-center justify-between gap-2">
         <div className="min-w-0">
           <div className="flex items-center gap-2 flex-wrap">
             <h2 className="text-[13.5px] font-black text-[var(--label)] m-0">
-              {isFa ? 'گالری قبل و بعد' : 'Before & After'}
+              {t("Before & After")}
             </h2>
             {span > 0 && (
               <span className="px-2 py-0.5 rounded-full text-[10.5px] font-bold bg-orange-500/15 text-orange-400">
@@ -83,7 +84,7 @@ export default function ProgressBeforeAfterCard({
           onClick={onStartPickCompare}
           className="text-[11px] font-bold text-[var(--label-3)] hover:text-[var(--label)] cursor-pointer bg-transparent border-none px-1.5 py-1 whitespace-nowrap"
         >
-          {isFa ? 'انتخاب ۲ عکس' : 'Pick 2'}
+          {t("Pick 2")}
         </button>
       </div>
 
@@ -94,10 +95,10 @@ export default function ProgressBeforeAfterCard({
         className="w-full grid grid-cols-2 gap-2 text-start cursor-pointer bg-transparent border-none p-0 group"
       >
         <div className="relative aspect-[3/4] rounded-2xl overflow-hidden bg-zinc-950 border border-[var(--sep)]">
-          <ProgressPhotoThumb m={before.m} alt={isFa ? 'قبل' : 'Before'} />
+          <ProgressPhotoThumb m={before.m} alt={t("Before")} />
           <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/35 to-transparent p-2.5 pt-7">
             <div className="text-[10px] font-black uppercase tracking-wide text-white/75">
-              {isFa ? 'قبل' : 'Before'}
+              {t("Before")}
             </div>
             <div className="text-[11px] font-bold text-white truncate">
               {fmtDate(before.d, false, true)}
@@ -106,10 +107,10 @@ export default function ProgressBeforeAfterCard({
         </div>
 
         <div className="relative aspect-[3/4] rounded-2xl overflow-hidden bg-zinc-950 border border-[var(--sep)]">
-          <ProgressPhotoThumb m={after.m} alt={isFa ? 'بعد' : 'After'} />
+          <ProgressPhotoThumb m={after.m} alt={t("After")} />
           <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/35 to-transparent p-2.5 pt-7">
             <div className="text-[10px] font-black uppercase tracking-wide text-orange-300">
-              {isFa ? 'بعد' : 'After'}
+              {t("After")}
             </div>
             <div className="text-[11px] font-bold text-white truncate">
               {fmtDate(after.d, false, true)}
@@ -124,7 +125,7 @@ export default function ProgressBeforeAfterCard({
         className="w-full h-10 rounded-full bg-[var(--surface-2)] hover:bg-[var(--sep)] text-[var(--label)] text-xs font-extrabold flex items-center justify-center gap-2 cursor-pointer border border-[var(--sep)] transition-colors"
       >
         <Icon name="repeat" size={14} />
-        <span>{isFa ? 'باز کردن اسلایدر مقایسه قبل و بعد' : 'Open before & after slider'}</span>
+        <span>{t("Open before & after slider")}</span>
       </button>
     </section>
   )

@@ -36,15 +36,15 @@ export default function PlanStatsBar({ S }) {
   const format = new Intl.NumberFormat(isFa ? 'fa-IR' : 'en')
   const minutes = stats.estMinutes
   const cards = [
-    { key: 'routines', tone: 'text-blue-500 dark:text-blue-400', label: isFa ? 'روتین‌ها' : t('Routines'), value: stats.routinesCount },
-    { key: 'exercises', tone: 'text-teal-600 dark:text-teal-400', label: isFa ? 'حرکات برنامه' : t('Exercises'), value: stats.exTotal },
-    { key: 'sets', tone: 'text-orange-500 dark:text-orange-400', label: isFa ? 'مجموع ست‌ها' : t('Sets'), value: stats.setsTotal },
+    { key: 'routines', tone: 'text-blue-500 dark:text-blue-400', label: t("Routines"), value: stats.routinesCount },
+    { key: 'exercises', tone: 'text-teal-600 dark:text-teal-400', label: t("Exercises"), value: stats.exTotal },
+    { key: 'sets', tone: 'text-orange-500 dark:text-orange-400', label: t("Sets"), value: stats.setsTotal },
     {
       key: 'duration',
       tone: 'text-violet-500 dark:text-violet-400',
-      label: isFa ? 'زمان تقریبی' : 'Est. duration',
+      label: t("Est. duration"),
       value: minutes < 60 ? minutes : stats.estHours,
-      unit: minutes < 60 ? (isFa ? 'دقیقه' : 'min') : (isFa ? 'ساعت' : t('hrs')),
+      unit: minutes < 60 ? (t("min")) : (t("hrs")),
     },
   ]
 

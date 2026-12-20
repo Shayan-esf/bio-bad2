@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n-core.js'
 import { setsDone, workoutVolume, workoutDuration, workoutDay } from './history/history.js'
 import { estimateWorkoutBurnLocal } from './mets-burn.js'
 import { loadOfWorkouts, MUSCLE_NAME } from '../../exercises/lib/muscles.js'
@@ -26,7 +27,7 @@ export function buildWorkoutReportShareCard(w, { st = {}, isFa = true, nameOf = 
   const totalSets = setsDone(w)
   const volume = workoutVolume(w, unit)
   const durMs = w.end && w.start && w.end > w.start ? w.end - w.start : workoutDuration(w) || 0
-  const durText = durMs > 0 ? fmtDur(durMs) : isFa ? 'تمرین تکمیل‌شده' : 'Completed'
+  const durText = durMs > 0 ? fmtDur(durMs) : t("Completed")
   const prsCount = (w.prs || []).length
   const burn = estimateWorkoutBurnLocal(w, st)
   const burnKcal = burn?.grossKcal || 0
@@ -62,7 +63,7 @@ export function buildWorkoutReportShareCard(w, { st = {}, isFa = true, nameOf = 
           type: 'area',
           points: exercisePoints,
           unit,
-          caption: isFa ? 'توزیع بار تمرینی در حرکات' : 'Volume load per exercise',
+          caption: t("Volume load per exercise"),
         }
       : null
 
@@ -95,7 +96,7 @@ export function buildWorkoutReportShareCard(w, { st = {}, isFa = true, nameOf = 
   const hasVolume = volume > 0
   const hero = hasVolume
     ? {
-        label: isFa ? 'حجم کل جابه‌جا شده' : 'Total Volume',
+        label: t("Total Volume"),
         value: num(fmtNum(volume)),
         unit,
         caption: isFa
@@ -104,7 +105,7 @@ export function buildWorkoutReportShareCard(w, { st = {}, isFa = true, nameOf = 
         trend: prsCount > 0 ? 'up' : 'flat',
       }
     : {
-        label: isFa ? 'مدت زمان جلسه' : 'Workout Duration',
+        label: t("Workout Duration"),
         value: durText,
         unit: '',
         caption: isFa
@@ -113,7 +114,7 @@ export function buildWorkoutReportShareCard(w, { st = {}, isFa = true, nameOf = 
         trend: 'flat',
       }
 
-  const routineName = w.name || (isFa ? 'جلسه تمرینی هوشمند' : 'Smart Workout Session')
+  const routineName = w.name || (t("Smart Workout Session"))
   const dateFormatted = fmtDate(w.d || workoutDay(w) || new Date(), true)
 
   return {
@@ -121,46 +122,46 @@ export function buildWorkoutReportShareCard(w, { st = {}, isFa = true, nameOf = 
     scope: 'workout',
     statKey: 'workout_sets',
     isFa,
-    eyebrow: isFa ? 'گزارش جلسه تمرینی بیوپاد' : 'BioPad Workout Report',
+    eyebrow: t("BioPad Workout Report"),
     title: routineName,
     subtitle: dateFormatted,
     hero,
     metrics: [
       burnKcal > 0
         ? {
-            label: isFa ? 'کالری سوزانده‌شده' : 'Calories Burned',
+            label: t("Calories Burned"),
             value: isFa ? `${num(fmtNum(burnKcal))} کالری` : `${fmtNum(burnKcal)} kcal`,
             sub: isFa
               ? `${num(burn.effectiveAvgMet)} MET · ${durText}`
               : `${burn.effectiveAvgMet} MET · ${durText}`,
             tone: 'warn',
           }
-        : { label: isFa ? 'مدت تمرین' : 'Duration', value: durText, tone: 'accent' },
+        : { label: t("Duration"), value: durText, tone: 'accent' },
       {
-        label: isFa ? 'ست‌های کاری' : 'Work Sets',
+        label: t("Work Sets"),
         value: num(totalSets),
-        sub: isFa ? 'ست انجام‌شده' : 'completed sets',
+        sub: t("completed sets"),
         tone: 'success',
       },
       prsCount > 0
         ? {
-            label: isFa ? 'رکوردهای جدید' : 'Personal Bests',
+            label: t("Personal Bests"),
             value: num(prsCount),
-            sub: isFa ? 'رکورد ثبت شد 🏆' : 'PRs hit 🏆',
+            sub: t("PRs hit 🏆"),
             tone: 'accent',
           }
         : {
-            label: isFa ? 'مدت تمرین' : 'Duration',
+            label: t("Duration"),
             value: durText,
             sub: burn?.activeWorkMin > 0
               ? (isFa ? `${num(Math.round(burn.activeWorkMin))} دقیقه فعال` : `${Math.round(burn.activeWorkMin)}m active`)
-              : (isFa ? 'تداوم تمرین' : 'Consistency'),
+              : (t("Consistency")),
             tone: 'accent2',
           },
       {
-        label: isFa ? 'عضلات هدف' : 'Target Muscles',
-        value: topMuscles[0] || (isFa ? 'تمام بدن' : 'Full Body'),
-        sub: topMuscles.slice(1, 3).join(' · ') || (isFa ? 'تمرکز اصلی' : 'Main focus'),
+        label: t("Target Muscles"),
+        value: topMuscles[0] || (t("Full Body")),
+        sub: topMuscles.slice(1, 3).join(' · ') || (t("Main focus")),
         tone: 'info',
       },
     ],
@@ -176,7 +177,7 @@ export function buildWorkoutReportShareCard(w, { st = {}, isFa = true, nameOf = 
       ? ['#بیوپاد', '#تمرین_هوشمند', '#فیتنس', '#BioPad', '#Workout']
       : ['#BioPad', '#SmartFitness', '#WorkoutLog', '#FitnessGoals'],
     handle: '@biopad.app',
-    footer: isFa ? 'ثبت‌شده در بیوپاد · پایش هوشمند عملکرد' : 'Logged in BioPad · Smart Performance Tracking',
+    footer: t("Logged in BioPad · Smart Performance Tracking"),
     themeId: 'performance',
     formatId: 'story',
   }

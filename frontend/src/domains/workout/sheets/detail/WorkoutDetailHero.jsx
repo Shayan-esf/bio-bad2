@@ -83,7 +83,7 @@ export function WorkoutDetailHero({ w = {}, st = {}, dur, totalSets, routineGlyp
         <div className="wd-stat-tile wd-stat-score-tile p-2.5 sm:p-3 rounded-xl bg-gradient-to-br from-slate-50/70 to-amber-50/40 dark:from-slate-800/40 dark:to-amber-950/20 border border-amber-300/30 dark:border-amber-700/30 flex flex-col justify-between gap-1.5 min-w-0 min-h-[70px]">
           <div className="wd-tile-lbl flex items-center gap-1.5 text-[11px] sm:text-xs font-semibold text-amber-700 dark:text-amber-400">
             <Icon name="sparkles" className="text-amber-500 shrink-0" size={13} />
-            <span className="truncate">{isFa ? 'امتیاز و کیفیت' : t('Score')}</span>
+            <span className="truncate">{t("Score")}</span>
           </div>
           <div className="wd-tile-val wd-score-tile-val flex items-baseline gap-1 min-w-0 leading-tight">
             {qualityEval.scoreFormatted ? (
@@ -92,7 +92,7 @@ export function WorkoutDetailHero({ w = {}, st = {}, dur, totalSets, routineGlyp
                   {isFa ? toPersianDigits(qualityEval.scoreFormatted) : qualityEval.scoreFormatted}
                 </span>
                 <span className="wd-tile-sub-score text-[10.5px] sm:text-xs font-semibold text-slate-400 dark:text-slate-500">
-                  {isFa ? 'از ۱۰' : '/10'}
+                  {t("/10")}
                 </span>
               </>
             ) : (

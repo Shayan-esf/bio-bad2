@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n-core.js'
 import { loadOf, loadOfRoutine, loadOfActive, loadOfWorkouts } from '@domains/exercises/lib/muscles.js'
 import { parseRoutineTitle } from '@domains/today/features/workout-hero/lib/parse-routine-title.js'
 // Pure, deterministic snapshot builder for BioPad's 9 Home Screen Widgets.
@@ -376,12 +377,12 @@ export function dailyData(safeS, now, streak = 0) {
   const todayTitle = todayRoutines.length
     ? todayRoutines.map(r => r.name).join(' + ')
     : doneToday
-      ? (isFa ? 'تمرین امروز انجام شد' : 'Workout completed')
-      : (isFa ? 'روز استراحت و ریکاوری' : 'Rest & recovery day')
+      ? (t("Workout completed"))
+      : (t("Rest & recovery day"))
 
   const session = active || completed.at(-1)
   const workoutName = session?.name || (excused && !session
-    ? (isFa ? 'روز استراحت' : 'Rest day') : todayTitle)
+    ? (t("Rest day")) : todayTitle)
   const workoutHeading = parseRoutineTitle(workoutName, isFa)
   const customExercises = Object.fromEntries((safeS.customEx || []).map(ex => [ex.id, ex]))
   let muscleLoad = active ? loadOfActive(session) : session ? loadOfWorkouts([session]) : {}

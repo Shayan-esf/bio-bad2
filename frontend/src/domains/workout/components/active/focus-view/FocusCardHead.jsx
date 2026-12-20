@@ -9,8 +9,8 @@ export function FocusCardHeader({ ex, set, openExerciseMenu, openVision }) {
     <h2>{exerciseNameFor(ex)}</h2>
     <button
       className="iconbtn vision-cam-btn"
-      aria-label={t('مربی هوشمند با دوربین')}
-      title={t('نمایش عضلات و ضبط تمرین با دوربین')}
+      aria-label={t('AI Camera Coach')}
+      title={t('Muscle overlay and camera recording')}
       onClick={openVision}
     >
       <Icon name="camera" />

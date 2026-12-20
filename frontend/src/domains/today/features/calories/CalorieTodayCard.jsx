@@ -5,7 +5,7 @@ import { CardHeader, Icon } from '@shared/ui'
 import { calculateDayTotals } from '../../../nutrition/features/calories/calorie-model.js'
 import { DEFAULT_SYNC_PREFS, extractSupplementNutritionInputs, extractCaffeineNutritionInputs, extractHydrationSync, combineCalorieDayTotals, calorieGoalsForDay } from '../../../nutrition/features/calories/calorie-cross-sync.js'
 import { workoutDay } from '@domains/workout/lib/history/history.js'
-import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
+import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import { todayISO as localTodayISO } from '@shared/lib/i18n/format.js'
 import './calorie-today.css'
 
@@ -40,14 +40,14 @@ export default function CalorieTodayCard({ S, todayISO = localTodayISO(), showOp
   const isReached = !isEmpty && difference === 0
 
   const consumedPct = Math.min(100, Math.max(0, totals.kcal * 100 / target))
-  const consumed = isFa ? 'مصرف‌شده' : 'Consumed'
-  const remaining = isFa ? 'باقی‌مانده' : 'Remaining'
-  const of = isFa ? 'از' : 'of'
-  const kcal = isFa ? 'کیلوکالری' : 'kcal'
+  const consumed = t("Consumed")
+  const remaining = t("Remaining")
+  const of = t("of")
+  const kcal = t("kcal")
   const heroValue = totals.kcal
-  const percent = fmt(Math.round(totals.kcal * 100 / target)) + (isFa ? '٪' : '%')
-  const heroLabel = isReached ? (isFa ? 'به هدف رسیدی' : 'Goal reached')
-    : `${percent} ${isFa ? 'از هدف' : 'of goal'}`
+  const percent = fmt(Math.round(totals.kcal * 100 / target)) + (t("%"))
+  const heroLabel = isReached ? (t("Goal reached"))
+    : `${percent} ${t("of goal")}`
   const activeMacros = MACROS
     .map(([key, fa, en, fallback]) => ({
       key,
@@ -57,7 +57,7 @@ export default function CalorieTodayCard({ S, todayISO = localTodayISO(), showOp
     }))
     .filter(m => m.limit > 0 || m.value > 0)
 
-  const unitG = isFa ? 'گرم' : 'g'
+  const unitG = t("g")
 
   return (
     <section
@@ -66,14 +66,14 @@ export default function CalorieTodayCard({ S, todayISO = localTodayISO(), showOp
       data-over={isOver ? 'true' : 'false'}
       data-empty={isEmpty ? 'true' : 'false'}
       dir={isFa ? 'rtl' : 'ltr'}
-      aria-label={isFa ? 'کالری‌شمار و درشت‌مغذی‌ها' : 'Calories & Macros'}
+      aria-label={t("Calories & Macros")}
     >
       <CardHeader
-        title={isFa ? 'کالری‌شمار' : 'Calories'}
+        title={t("Calories")}
         icon="calorieFood"
         tone="mint"
         showOpen={showOpen}
-        openLabel={isFa ? 'جزئیات کالری‌شمار' : 'View calorie details'}
+        openLabel={t("View calorie details")}
         openButtonProps={{ as: Link, to: '/calories' }}
       />
 
@@ -150,7 +150,7 @@ export default function CalorieTodayCard({ S, todayISO = localTodayISO(), showOp
         state={{ openFoodEntry: true }}
       >
         <Icon name="plus" size={18} />
-        <span>{isEmpty ? (isFa ? 'ثبت اولین وعده' : 'Log first meal') : (isFa ? 'ثبت کالری' : 'Log food')}</span>
+        <span>{isEmpty ? (t("Log first meal")) : (t("Log food"))}</span>
       </Link>
     </section>
   )

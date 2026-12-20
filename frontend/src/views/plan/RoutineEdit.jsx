@@ -60,21 +60,21 @@ function RoutineGroupSheet({ current, existing, isFa, onSelect, close }) {
   }
   return (
     <>
-      <h3>{isFa ? 'گروه روتین' : t('Group')}</h3>
+      <h3>{t("Group")}</h3>
       <form className="routine-group-form" onSubmit={commitCustom}>
         <TextField
           value={draft}
           onChange={e => setDraft(e.target.value)}
-          placeholder={isFa ? 'نام گروه جدید (مثلاً PPL)...' : 'New group name (e.g. PPL)...'}
-          aria-label={isFa ? 'نام گروه جدید' : 'New group name'}
+          placeholder={t("New group name (e.g. PPL)...")}
+          aria-label={t("New group name")}
         />
         <Button type="submit" size="sm" variant="primary" disabled={!draft.trim()}>
-          {isFa ? 'ذخیره' : t('Save')}
+          {t("Save")}
         </Button>
       </form>
       <div className="sect-b">
         <button type="button" className="lrow tap" onClick={() => { onSelect(''); close() }}>
-          <span className="lrow-m"><span className="lrow-t">{isFa ? 'بدون گروه' : t('None')}</span></span>
+          <span className="lrow-m"><span className="lrow-t">{t("None")}</span></span>
           {!current && <Icon name="check" className="lrow-k" />}
         </button>
         {options.map(group => (
@@ -552,7 +552,7 @@ export default function RoutineEdit() {
       }
       onBack={() => nav('/plan')}
       onShare={r.ex.length ? openUgcShare : undefined}
-      shareTitle={isFa ? 'ساخت کارت اشتراک‌گذاری' : t('Share')}
+      shareTitle={t("Share")}
       actions={
         <button
           type="button"
@@ -567,7 +567,7 @@ export default function RoutineEdit() {
     />
 
     <div className="routine-meta-card">
-      <div className="routine-color-row" role="radiogroup" aria-label={isFa ? 'رنگ روتین' : 'Routine color'}>
+      <div className="routine-color-row" role="radiogroup" aria-label={t("Routine color")}>
         {ROUTINE_COLORS.map(c => {
           const selected = activeColor === c.id
           return (
@@ -587,8 +587,8 @@ export default function RoutineEdit() {
       </div>
 
       <div className="routine-schedule-block">
-        <div className="routine-meta-label">{isFa ? 'برنامه هفتگی' : t('Schedule')}</div>
-        <div className="routine-days-row" role="group" aria-label={isFa ? 'روزهای هفته' : t('Schedule')}>
+        <div className="routine-meta-label">{t("Schedule")}</div>
+        <div className="routine-days-row" role="group" aria-label={t("Schedule")}>
           {dayOrder.map(d => {
             const active = [].concat(S.week?.[d] || []).includes(id)
             const shortLabel = isFa ? FA_DAY_INITIAL[d] : t(DAYS[d]).slice(0, 1)
@@ -612,11 +612,11 @@ export default function RoutineEdit() {
       <button type="button" className="routine-group-row" onClick={openGroupPicker}>
         <span className="routine-group-lead">
           <span className="routine-group-ico"><Icon name="folder" /></span>
-          <span className="routine-group-title">{isFa ? 'گروه' : t('Group')}</span>
+          <span className="routine-group-title">{t("Group")}</span>
         </span>
         <span className="routine-group-trail">
           <span className={'routine-group-val' + (r.group ? '' : ' is-empty')}>
-            {r.group || (isFa ? 'بدون گروه' : t('None'))}
+            {r.group || (t("None"))}
           </span>
           <Icon name="chevronLeft" className="routine-group-chev" />
         </span>

@@ -93,7 +93,7 @@ export function RestReasonSheet({ iso, close }) {
     useUI.getState().toast(
       reason
         ? (isFa ? `دلیل استراحت ثبت شد: ${reason.fa}` : `Rest reason saved: ${reason.en}`)
-        : (isFa ? 'دلیل استراحت حذف شد' : 'Rest reason cleared')
+        : (t("Rest reason cleared"))
     )
   }
 
@@ -163,7 +163,7 @@ export function RestReasonSheet({ iso, close }) {
           <HeaderIconBadge name="swap" tone="blue" size="sm" />
           <span className="min-w-0">
             <span className="block truncate text-[13px] font-extrabold text-[var(--label)]">
-              {isFa ? 'جایگزینی با برنامه تمرینی روز دیگر' : 'Swap with another workout'}
+              {t("Swap with another workout")}
             </span>
           </span>
         </span>
@@ -181,7 +181,7 @@ export function RestReasonSheet({ iso, close }) {
           onClick={() => choose(activeTag)}
           className="mt-2 w-full cursor-pointer rounded-full border-0 bg-transparent py-1.5 text-xs font-bold text-[var(--label-3)] transition-colors hover:bg-[var(--surface-2)] hover:text-[var(--label)]"
         >
-          {isFa ? 'حذف دلیل استراحت ثبت‌شده' : 'Clear rest reason'}
+          {t("Clear rest reason")}
         </button>
       )}
     </div>

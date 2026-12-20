@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import { motion } from 'framer-motion'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { fmtNum } from '@shared/lib/i18n/format.js'
@@ -21,9 +22,9 @@ export default function WeightScienceInsightBanner({
 
       <div className="text-[11.5px] text-[var(--label-2)] leading-relaxed flex-1 min-w-0 space-y-1.5">
         <div className="font-extrabold text-[var(--label)] text-[12.5px] flex items-center gap-1.5 flex-wrap">
-          <span>{isFa ? 'تحلیل فیزیولوژیک وزن و متابولیسم' : 'Physiological weight analysis'}</span>
+          <span>{t("Physiological weight analysis")}</span>
           <span className="text-[9.5px] text-[var(--weight-accent, #b83f0c)] font-extrabold bg-[var(--weight-tint)] px-2 py-0.5 rounded-full whitespace-nowrap">
-            {isFa ? 'هوش مصنوعی بیوپاد' : 'BioPad AI'}
+            {t("BioPad AI")}
           </span>
         </div>
 

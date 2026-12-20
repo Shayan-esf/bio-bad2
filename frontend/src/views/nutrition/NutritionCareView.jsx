@@ -1,7 +1,7 @@
 import { useCallback, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useStore } from '@store/core/useStore.js'
-import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
+import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import { todayISO } from '@shared/lib/i18n/format.js'
 import { CardIcon, Icon, PageHeader } from '@shared/ui'
 import PageInfoDialog from '@shared/ui/PageInfoDialog.jsx'
@@ -50,7 +50,7 @@ export default function NutritionCareView() {
   const nav = useNavigate()
   const [showInfo, setShowInfo] = useState(false)
   const closeInfo = useCallback(() => setShowInfo(false), [])
-  const infoTitle = isFa ? 'راهنمای تغذیه و خودمراقبتی' : 'Nutrition & self-care guide'
+  const infoTitle = t("Nutrition & self-care guide")
   const S = useStore(s => s.S)
   const user = useStore(s => s.user)
   const presenterMode = useStore(s => s.presenterMode)
@@ -100,8 +100,8 @@ export default function NutritionCareView() {
   return (
     <div className="narrow pb-28 nutrition-care relative isolate min-h-screen">
       <PageHeader
-        title={isFa ? 'تغذیه و خودمراقبتی' : 'Nutrition & Self-Care'}
-        subtitle={isFa ? 'سوخت‌وساز و ریکاوری' : 'Metabolism & self-care'}
+        title={t("Nutrition & Self-Care")}
+        subtitle={t("Metabolism & self-care")}
         icon="utensils"
         iconColor="emerald"
         iconSize="lg"
@@ -113,8 +113,8 @@ export default function NutritionCareView() {
               type="button"
               className="iconbtn"
               onClick={() => nav('/nutrition-analytics')}
-              aria-label={isFa ? 'تحلیل تغذیه و TDEE' : 'Nutrition analytics'}
-              title={isFa ? 'تحلیل تغذیه و TDEE' : 'Nutrition analytics'}
+              aria-label={t("Nutrition analytics")}
+              title={t("Nutrition analytics")}
             >
               <Icon name="chart" />
             </button>
@@ -139,10 +139,10 @@ export default function NutritionCareView() {
         isFa={isFa}
       />
 
-      <section aria-label={isFa ? 'تغذیه، کالری و رژیم' : 'Nutrition, Calories & Diet'}>
+      <section aria-label={t("Nutrition, Calories & Diet")}>
         <SectionHeading
-          title={isFa ? 'تغذیه، کالری و رژیم' : 'Nutrition, Calories & Diet'}
-          description={isFa ? 'ثبت خوراک، پیگیری کالری و تنظیم برنامه غذایی' : 'Log meals, track calories, and manage your diet plan'}
+          title={t("Nutrition, Calories & Diet")}
+          description={t("Log meals, track calories, and manage your diet plan")}
           icon="apple"
           tone="mint"
         />
@@ -155,10 +155,10 @@ export default function NutritionCareView() {
       </section>
 
       {hasActiveCareSection && (
-        <section aria-label={isFa ? 'آب، کافئین و ناشتایی' : 'Hydration, Caffeine & Fasting'}>
+        <section aria-label={t("Hydration, Caffeine & Fasting")}>
           <SectionHeading
-            title={isFa ? 'آب، کافئین و ناشتایی' : 'Hydration, Caffeine & Fasting'}
-            description={isFa ? 'مدیریت آب روزانه، زمان مصرف کافئین و بازه ناشتایی' : 'Track daily water, caffeine timing, and fasting windows'}
+            title={t("Hydration, Caffeine & Fasting")}
+            description={t("Track daily water, caffeine timing, and fasting windows")}
             icon="drop"
             tone="cyan"
           />
@@ -190,7 +190,7 @@ export default function NutritionCareView() {
         pillars={[
           {
             icon: 'apple',
-            title: isFa ? 'تغذیه و برنامهٔ غذایی' : 'Nutrition & meal plan',
+            title: t("Nutrition & meal plan"),
             desc: isFa
               ? 'کالری و پروتئین روزانه را ثبت و پیگیری کنید و برنامهٔ غذایی‌تان را ببینید.'
               : 'Log and track daily calories and protein, and view your meal plan.',
@@ -198,7 +198,7 @@ export default function NutritionCareView() {
           {
             icon: 'drop',
             tone: 'cyan',
-            title: isFa ? 'آب، کافئین و روزه‌داری' : 'Hydration, caffeine & fasting',
+            title: t("Hydration, caffeine & fasting"),
             desc: isFa
               ? 'مصرف آب و کافئین را ثبت کنید و برنامهٔ روزه‌داری‌تان را ببینید.'
               : 'Log water and caffeine intake, and view your fasting plan.',
@@ -206,7 +206,7 @@ export default function NutritionCareView() {
           {
             icon: 'grid',
             tone: 'slate',
-            title: isFa ? 'افزودنی‌ها' : 'Add-ons',
+            title: t("Add-ons"),
             desc: isFa
               ? 'کارت‌ها بر اساس افزودنی‌های فعال شما نمایش داده می‌شوند. ابزارهای دیگر را پایین صفحه پیدا کنید.'
               : 'Your active add-ons determine which cards appear. Find other tools at the bottom of the page.',

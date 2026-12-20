@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import { useState, useMemo } from 'react'
 import Icon from '@shared/ui/Icon.jsx'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
@@ -50,7 +51,7 @@ export default function TdeeMacroCalculatorCard({
             </span>
             <div className="flex min-w-0 flex-col items-start gap-1">
               <strong className="text-sm font-black leading-snug text-[var(--label)]">
-                {isFa ? 'ماشین‌حساب TDEE و ماکرو' : 'TDEE & Macro calculator'}
+                {t("TDEE & Macro calculator")}
               </strong>
               <span className="rounded-full bg-emerald-500/12 px-2.5 py-0.5 text-[10.5px] font-extrabold tabular-nums text-emerald-700 dark:text-emerald-300">
                 {fmt(result.targetKcal)} kcal
@@ -73,7 +74,7 @@ export default function TdeeMacroCalculatorCard({
           {/* Biometric Inputs */}
           <div className="grid grid-cols-3 gap-2">
             <label className="block rounded-2xl border border-[var(--sep)] bg-[var(--surface-2)] px-2.5 py-2">
-              <span className="block text-[10px] font-bold text-[var(--label-2)]">{isFa ? 'وزن (کیلوگرم)' : 'Weight (kg)'}</span>
+              <span className="block text-[10px] font-bold text-[var(--label-2)]">{t("Weight (kg)")}</span>
               <input
                 type="number"
                 min={35}
@@ -84,7 +85,7 @@ export default function TdeeMacroCalculatorCard({
               />
             </label>
             <label className="block rounded-2xl border border-[var(--sep)] bg-[var(--surface-2)] px-2.5 py-2">
-              <span className="block text-[10px] font-bold text-[var(--label-2)]">{isFa ? 'قد (سانتی‌متر)' : 'Height (cm)'}</span>
+              <span className="block text-[10px] font-bold text-[var(--label-2)]">{t("Height (cm)")}</span>
               <input
                 type="number"
                 min={120}
@@ -95,7 +96,7 @@ export default function TdeeMacroCalculatorCard({
               />
             </label>
             <label className="block rounded-2xl border border-[var(--sep)] bg-[var(--surface-2)] px-2.5 py-2">
-              <span className="block text-[10px] font-bold text-[var(--label-2)]">{isFa ? 'سن (سال)' : 'Age'}</span>
+              <span className="block text-[10px] font-bold text-[var(--label-2)]">{t("Age")}</span>
               <input
                 type="number"
                 min={14}
@@ -131,7 +132,7 @@ export default function TdeeMacroCalculatorCard({
           {/* Activity Level */}
           <div>
             <div className="mb-1.5 text-[11px] font-extrabold text-[var(--label-2)]">
-              {isFa ? 'سطح فعالیت هفتگی' : 'Weekly activity'}
+              {t("Weekly activity")}
             </div>
             <div className="flex flex-wrap gap-1.5">
               {ACTIVITY_LEVELS.map(lvl => (
@@ -154,7 +155,7 @@ export default function TdeeMacroCalculatorCard({
           {/* Goal Preset */}
           <div>
             <div className="mb-1.5 text-[11px] font-extrabold text-[var(--label-2)]">
-              {isFa ? 'هدف رژیم' : 'Goal'}
+              {t("Goal")}
             </div>
             <div className="grid grid-cols-2 gap-1.5">
               {DIET_GOAL_PRESETS.map(g => (
@@ -182,25 +183,25 @@ export default function TdeeMacroCalculatorCard({
             </div>
             <div className="grid grid-cols-4 gap-1.5 text-center">
               <div className="rounded-xl bg-[var(--surface-1)] px-1.5 py-2">
-                <div className="text-[10px] font-bold text-[var(--label-2)]">{isFa ? 'کالری هدف' : 'Target'}</div>
+                <div className="text-[10px] font-bold text-[var(--label-2)]">{t("Target")}</div>
                 <div className="mt-0.5 text-xs font-black tabular-nums text-emerald-700 dark:text-emerald-300">
                   {fmt(result.targetKcal)}
                 </div>
               </div>
               <div className="rounded-xl bg-[var(--surface-1)] px-1.5 py-2">
-                <div className="text-[10px] font-bold text-[var(--label-2)]">{isFa ? 'پروتئین' : 'Protein'}</div>
+                <div className="text-[10px] font-bold text-[var(--label-2)]">{t("Protein")}</div>
                 <div className="mt-0.5 text-xs font-black tabular-nums text-[var(--label)]">
                   {fmt(result.proteinGrams)}g
                 </div>
               </div>
               <div className="rounded-xl bg-[var(--surface-1)] px-1.5 py-2">
-                <div className="text-[10px] font-bold text-[var(--label-2)]">{isFa ? 'کربوهیدرات' : 'Carbs'}</div>
+                <div className="text-[10px] font-bold text-[var(--label-2)]">{t("Carbs")}</div>
                 <div className="mt-0.5 text-xs font-black tabular-nums text-[var(--label)]">
                   {fmt(result.carbsGrams)}g
                 </div>
               </div>
               <div className="rounded-xl bg-[var(--surface-1)] px-1.5 py-2">
-                <div className="text-[10px] font-bold text-[var(--label-2)]">{isFa ? 'چربی' : 'Fat'}</div>
+                <div className="text-[10px] font-bold text-[var(--label-2)]">{t("Fat")}</div>
                 <div className="mt-0.5 text-xs font-black tabular-nums text-[var(--label)]">
                   {fmt(result.fatGrams)}g
                 </div>
@@ -216,7 +217,7 @@ export default function TdeeMacroCalculatorCard({
               className="flex min-h-11 cursor-pointer items-center justify-center gap-1.5 rounded-2xl border border-emerald-500/25 bg-emerald-500/10 px-3 text-xs font-extrabold text-emerald-700 transition-colors hover:bg-emerald-500/15 dark:text-emerald-300"
             >
               <Icon name="check" size={14} />
-              <span>{isFa ? 'اعمال روی امروز' : 'Apply to today'}</span>
+              <span>{t("Apply to today")}</span>
             </button>
             <button
               type="button"
@@ -224,7 +225,7 @@ export default function TdeeMacroCalculatorCard({
               className="flex min-h-11 cursor-pointer items-center justify-center gap-1.5 rounded-2xl bg-emerald-600 px-3 text-xs font-extrabold text-white shadow-xs transition-colors hover:bg-emerald-700"
             >
               <Icon name="target" size={14} />
-              <span>{isFa ? 'اعمال روی کل هفته' : 'Apply to all week'}</span>
+              <span>{t("Apply to all week")}</span>
             </button>
           </div>
         </div>

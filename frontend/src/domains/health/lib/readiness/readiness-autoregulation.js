@@ -10,10 +10,10 @@ import { fmtNum } from '@shared/lib/i18n/format.js'
  * @returns {object} Autoregulation advisory
  */
 export function recommendWorkoutAutoregulation(readiness, activeWorkout = null) {
-  if (!readiness || readiness.isEstimated || readiness.batteryState === 'baseline' || !readiness.recorded) {
+  if (!readiness || readiness.batteryState === 'baseline' || readiness.batteryState === 'active' || readiness.score == null || !readiness.recorded || (readiness.coverage != null && readiness.coverage < 70)) {
     return {
       level: 'baseline',
-      score: readiness?.score ?? 70,
+      score: readiness?.score ?? null,
       title: t('Baseline Readiness'),
       titleFa: 'آمادگی پایه',
       desc: t('No morning recovery check-in logged yet. Log your readiness in Today to personalize training load.'),
@@ -34,7 +34,7 @@ export function recommendWorkoutAutoregulation(readiness, activeWorkout = null) 
       score,
       title: t('Suppressed Recovery • Deload Recommended'),
       titleFa: 'شارژ ضعیف • کاهش حجم پیشنهادی',
-      desc: t('High central nervous system fatigue detected ({0}%). Recommend dropping 1 set per exercise or capping RPE to prevent overtraining.', fmtNum(score)),
+      desc: t('Estimated readiness is low ({0}). Recommend dropping 1 set per exercise or capping RPE to prevent overtraining.', fmtNum(score)),
       descFa: `خستگی سیستم عصبی مرکزی بالا است (${score}٪). پیشنهاد می‌شود ۱ ست از هر حرکت کاهش یابد تا از تمرین‌زدگی جلوگیری شود.`,
       action: 'reduce_volume',
       actionLabel: t('Apply Volume Deload (-25%)'),
@@ -49,9 +49,9 @@ export function recommendWorkoutAutoregulation(readiness, activeWorkout = null) 
     return {
       level: 'optimal',
       score,
-      title: t('Peak Biological Output • Ready for PRs'),
+      title: t('Favorable estimated recovery • Ready for PRs'),
       titleFa: 'اوج توان بیولوژیک • آماده رکوردشکنی',
-      desc: t('Recovery battery is fully primed ({0}%). Great day for heavy top sets, high neural intensity, or pushing progression.', fmtNum(score)),
+      desc: t('Estimated recovery is favorable ({0}). Check muscle fatigue, symptoms and actual performance before changing load.', fmtNum(score)),
       descFa: `باتری ریکاوری در اوج است (${score}٪). روزی عالی برای ست‌های سنگین و ثبت رکوردهای جدید.`,
       action: 'peak_ready',
       actionLabel: t('Primed for Heavy Sets'),

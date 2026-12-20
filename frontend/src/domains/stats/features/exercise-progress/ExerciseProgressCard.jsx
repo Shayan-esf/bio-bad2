@@ -53,7 +53,7 @@ export default function ExerciseProgressCard({ S, workouts = [], onShare }) {
     if (sessions.length < 2) return null
     const byWeight = trendLift.bestWeight > 0
     const points = sessions.map(s => ({ value: byWeight ? s.maxW : s.maxR, label: fmtDate(s.date) }))
-    return { points, deltaUnit: byWeight ? unit : (isFa ? 'تکرار' : 'reps') }
+    return { points, deltaUnit: byWeight ? unit : (t("reps")) }
   }, [trendLift, unit, isFa])
 
   const comparePair = trendLift === featured && trend?.points.length === 2
@@ -62,8 +62,8 @@ export default function ExerciseProgressCard({ S, workouts = [], onShare }) {
 
   const header = (
     <CardHeader
-      title={isFa ? 'پیشرفت تمرینی' : t('Exercise progress')}
-      subtitle={isFa ? 'رکوردها و اضافه‌بار تدریجی' : t('Records and progressive overload curve')}
+      title={t("Exercise progress")}
+      subtitle={t("Records and progressive overload curve")}
       icon="dumbbell"
       tone="mint"
       openLabel={t('History')}
@@ -81,7 +81,7 @@ export default function ExerciseProgressCard({ S, workouts = [], onShare }) {
             <Icon name="dumbbell" />
           </div>
           <div className="card-spec-empty-title">
-            {isFa ? 'هنوز رکوردی ثبت نشده است' : t('No exercise records yet')}
+            {t("No exercise records yet")}
           </div>
           <div className="card-spec-empty-sub">
             {isFa
@@ -94,7 +94,7 @@ export default function ExerciseProgressCard({ S, workouts = [], onShare }) {
             onClick={e => { e.stopPropagation(); nav('/') }}
           >
             <Icon name="play" />
-            <span>{isFa ? 'رفتن به تمرین امروز' : t('Start workout')}</span>
+            <span>{t("Start workout")}</span>
           </button>
         </div>
       </div>
@@ -115,8 +115,8 @@ export default function ExerciseProgressCard({ S, workouts = [], onShare }) {
             <strong className="block text-base leading-6 text-[var(--label)] [overflow-wrap:anywhere]">{featured.name}</strong>
             <p className="m-0 text-xs font-medium text-[var(--label-2)]">
               {comparePair
-                ? (isFa ? 'مقایسهٔ دو جلسه' : 'Two-session comparison')
-                : (isFa ? 'بهترین رکورد' : 'Personal best')}
+                ? (t("Two-session comparison"))
+                : (t("Personal best"))}
             </p>
           </div>
         </div>
@@ -124,11 +124,11 @@ export default function ExerciseProgressCard({ S, workouts = [], onShare }) {
           {!comparePair && (
             <bdi dir="ltr" className="flex shrink-0 items-baseline gap-1 text-[var(--label)]">
               <strong className="text-3xl font-black tabular-nums">{num(featured.bestWeight || featured.bestReps)}</strong>
-              <span className="text-xs font-semibold text-[var(--label-2)]">{featured.bestWeight > 0 ? unit : (isFa ? 'تکرار' : 'reps')}</span>
+              <span className="text-xs font-semibold text-[var(--label-2)]">{featured.bestWeight > 0 ? unit : (t("reps"))}</span>
             </bdi>
           )}
           <span className="shrink-0 whitespace-nowrap rounded-full bg-emerald-500/10 px-2.5 py-1 text-xs font-bold text-emerald-700 dark:text-emerald-300">
-            {num(records.length)} {isFa ? 'حرکت' : t('exercises')}
+            {num(records.length)} {t("exercises")}
           </span>
         </div>
       </div>
@@ -141,7 +141,7 @@ export default function ExerciseProgressCard({ S, workouts = [], onShare }) {
           points={trend.points}
           unit={trend.deltaUnit}
           isFa={isFa}
-          title={trendLift.bestWeight > 0 ? (isFa ? 'روند بیشینه وزنه' : 'Top-set weight') : (isFa ? 'روند بیشینه تکرار' : 'Top-set reps')}
+          title={trendLift.bestWeight > 0 ? (t("Top-set weight")) : (t("Top-set reps"))}
           name={trendLift !== featured ? trendLift.name : null}
         />
       )}
@@ -163,8 +163,8 @@ function SessionComparison({ points, unit, isFa }) {
       </bdi>
       <span className="text-[11px] font-semibold text-[var(--label-2)]">
         {change !== 0 && point === best
-          ? (isFa ? 'بهترین رکورد' : 'Personal best')
-          : point === previous ? (isFa ? 'جلسهٔ قبل' : 'Previous') : (isFa ? 'آخرین جلسه' : 'Latest')}
+          ? (t("Personal best"))
+          : point === previous ? (t("Previous")) : (t("Latest"))}
       </span>
     </div>
   )
@@ -174,7 +174,7 @@ function SessionComparison({ points, unit, isFa }) {
       {reading(previous)}
       <div className="flex flex-col items-center gap-1">
         <bdi dir="ltr" className={`rounded-full px-2.5 py-1 text-xs font-extrabold ${change > 0 ? 'bg-emerald-500/15 text-emerald-800 dark:text-emerald-300' : 'bg-[var(--surface)] text-[var(--label)]'}`}>
-          {change === 0 ? (isFa ? 'بدون تغییر' : 'No change') : `${change > 0 ? '+' : ''}${format.format(change)} ${unit}`}
+          {change === 0 ? (t("No change")) : `${change > 0 ? '+' : ''}${format.format(change)} ${unit}`}
         </bdi>
         <svg aria-hidden="true" viewBox="0 0 56 12" className="h-3 w-14 text-[var(--label-2)] rtl:rotate-180" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round">
           <path d="M2 6h51m-5-5 5 5-5 5" />

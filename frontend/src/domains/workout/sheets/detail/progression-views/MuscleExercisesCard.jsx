@@ -27,7 +27,7 @@ export function MuscleExercisesCard({ isFa, selectedMuscle, exercisesForSelected
         </div>
       ) : (
         <div className="dim small">
-          {isFa ? 'حرکت مستقیمی برای این عضله یافت نشد (درگیری ثانویه بوده است).' : 'Targeted as secondary muscle.'}
+          {t("Targeted as secondary muscle.")}
         </div>
       )}
     </div>

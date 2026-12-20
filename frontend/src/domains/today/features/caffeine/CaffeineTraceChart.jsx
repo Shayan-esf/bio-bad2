@@ -1,6 +1,6 @@
 import { useState, useRef } from 'react'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
-import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
+import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import {
   caffeineRemaining,
   formatTime24,
@@ -52,7 +52,7 @@ export default function CaffeineTraceChart({
     <section className="card coffee relative mb-4 overflow-hidden p-4">
       {/* Compact Header + Live/Scrub Readout */}
       <CardHeader
-        title={isFa ? 'رد کافئین در بدنت' : 'Caffeine Curve'}
+        title={t("Caffeine Curve")}
         icon="chart"
         tone="coffee"
         showOpen={false}
@@ -61,7 +61,7 @@ export default function CaffeineTraceChart({
             <div className="text-[10px] font-bold text-(--label-2)">
               {scrubFraction !== null
                 ? formatTime24(activeTime, isFa)
-                : (isFa ? 'همین حالا' : 'Now')}
+                : (t("Now"))}
             </div>
             <div className="text-xs font-black text-[#A77450]">
               {toPersianDigits(activeMg)} mg
@@ -106,7 +106,7 @@ export default function CaffeineTraceChart({
         <span className="font-semibold text-(--label-2)">
           {clearedStr
             ? (isFa ? `پاکسازی کامل: ~${clearedStr}` : `Clears: ~${clearedStr}`)
-            : (isFa ? 'پاکسازی کامل انجام شده' : 'Cleared')}
+            : (t("Cleared"))}
         </span>
         <span
           className={`font-extrabold tabular-nums ${

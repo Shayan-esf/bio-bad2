@@ -1,6 +1,6 @@
 import { useState, useMemo } from 'react'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
-import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
+import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import { HeartCardHeader, HeartCardTabs } from '../heart-details/index.js'
 import { BiometricTimelineChart } from '@shared/ui/charts/index.js'
 import { generatePeriodTemperatureData } from '../../lib/temperature/temperature-helper.js'
@@ -57,14 +57,14 @@ export default function TemperatureWeeklyChartCard({
     : '--'
 
   const subtitle = !hasData
-    ? (isFa ? 'داده‌ای ثبت نشده است' : 'No recorded data')
+    ? (t("No recorded data"))
     : selectedPoint
-    ? `${selectedPoint.label} · ${isFa ? 'انحراف' : 'Deviation'}: ${selectedPoint.value > 0 ? '+' : ''}${toPersianDigits(selectedPoint.value.toFixed(2))} °C`
+    ? `${selectedPoint.label} · ${t("Deviation")}: ${selectedPoint.value > 0 ? '+' : ''}${toPersianDigits(selectedPoint.value.toFixed(2))} °C`
     : activeInterval === 'weekly'
-    ? (isFa ? 'میانگین ۱۳ تا ۱۹ مرداد' : 'Average Aug 4 - Aug 10')
+    ? (t("Average Aug 4 - Aug 10"))
     : activeInterval === 'monthly'
-    ? (isFa ? 'میانگین انحراف ۴ هفته اخیر' : 'Average 4-week deviation')
-    : (isFa ? 'روند تغییرات فصلی ۶ ماهه' : 'Seasonal 6-month variation')
+    ? (t("Average 4-week deviation"))
+    : (t("Seasonal 6-month variation"))
 
   return (
     <section className="w-full bg-white dark:bg-slate-900 rounded-3xl p-4 sm:p-5 border border-slate-200/80 dark:border-white/10 shadow-xs relative text-start">
@@ -72,21 +72,21 @@ export default function TemperatureWeeklyChartCard({
       <HeartCardHeader
         icon="chart"
         tone="amber"
-        title={isFa ? 'روند تغییرات دما' : 'Variation Trends'}
+        title={t("Variation Trends")}
         controls={
           <HeartCardTabs
             fullWidth
             tone="amber"
-            ariaLabel={isFa ? 'بازه روند دمای پوست' : 'Skin temperature variation period'}
+            ariaLabel={t("Skin temperature variation period")}
             value={activeInterval}
             onChange={(nextInterval) => {
               setActiveInterval(nextInterval)
               setSelectedPoint(null)
             }}
             options={[
-              { id: 'weekly', label: isFa ? 'هفته' : 'Week' },
-              { id: 'monthly', label: isFa ? 'ماه' : 'Month' },
-              { id: 'sixMonths', label: isFa ? '۶ ماه' : '6 Months' },
+              { id: 'weekly', label: t("Week") },
+              { id: 'monthly', label: t("Month") },
+              { id: 'sixMonths', label: t("6 Months") },
             ]}
           />
         }
@@ -109,10 +109,10 @@ export default function TemperatureWeeklyChartCard({
       {!hasData || timelineData.length === 0 ? (
         <div className="h-[155px] rounded-2xl border border-dashed border-slate-200 dark:border-white/10 flex flex-col items-center justify-center p-4 text-center bg-slate-50/50 dark:bg-slate-800/40">
           <span className="text-[11px] font-bold text-slate-900 dark:text-white">
-            {isFa ? 'داده انحراف دمای دوره‌ای برای این بازه ثبت نشده است' : 'No periodic temperature variation recorded'}
+            {t("No periodic temperature variation recorded")}
           </span>
           <span className="text-[10px] text-slate-400 dark:text-slate-500 mt-0.5">
-            {isFa ? 'حسگر دما به صورت خودکار تغییرات شبانه را اندازه‌گیری می‌کند' : 'Wearable automatically logs nightly wrist deviations'}
+            {t("Wearable automatically logs nightly wrist deviations")}
           </span>
         </div>
       ) : (
@@ -143,17 +143,17 @@ export default function TemperatureWeeklyChartCard({
             onPointSelect={setSelectedPoint}
             height={155}
             unit=" °C"
-            emptyText={isFa ? 'داده انحراف دمای هفتگی ثبت نشده است' : 'No weekly temperature data'}
+            emptyText={t("No weekly temperature data")}
           />
 
           {/* 5. Legend Matching Figma (Right Aligned) */}
           <div className="flex items-center justify-end gap-5 text-[11px] text-slate-500 dark:text-slate-400 mt-3">
             <div className="flex items-center gap-1.5">
-              <span>{isFa ? 'خط میانگین' : 'Baseline'}</span>
+              <span>{t("Baseline")}</span>
               <span className="w-4 h-0 border-b border-dashed border-slate-400 inline-block" />
             </div>
             <div className="flex items-center gap-1.5">
-              <span>{isFa ? 'میانگین تغییر دمای پوست' : 'Average Skin Temp Delta'}</span>
+              <span>{t("Average Skin Temp Delta")}</span>
               <span className="w-3.5 h-0.5 rounded-full bg-amber-500 inline-block" />
             </div>
           </div>

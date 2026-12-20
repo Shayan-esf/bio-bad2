@@ -58,12 +58,12 @@ export default function EffortCard({ S, nav }) {
   const needle = avgRir == null ? null : Math.max(0, Math.min(100, (avgRir / 5) * 100))
   const avgTone = avgRir == null ? 'gray' : avgRir < 1 ? 'purple' : avgRir <= HARD_RIR ? 'green' : 'orange'
   const avgVerdict = avgTone === 'gray'
-    ? (isFa ? 'دادهٔ کم' : t('Low data'))
+    ? (t("Low data"))
     : avgTone === 'purple'
-      ? (isFa ? 'نزدیک واماندگی' : t('Near failure'))
+      ? (t("Near failure"))
       : avgTone === 'green'
-        ? (isFa ? 'در محدودهٔ مؤثر' : t('In the effective range'))
-        : (isFa ? 'سبک‌تر از مؤثر' : t('Above the effective range'))
+        ? (t("In the effective range"))
+        : (t("Above the effective range"))
   const axisStart = `${hd} ${isFa ? toPersianDigits(toScale(kind, 0)) : toScale(kind, 0)}`
   const axisEnd = kind === 'rpe'
     ? `${hd} ≤ ${isFa ? toPersianDigits(toScale(kind, 5)) : toScale(kind, 5)}`
@@ -85,7 +85,7 @@ export default function EffortCard({ S, nav }) {
             ? 'میانگین شدت سبک‌تر از محدودهٔ مؤثر است؛ ست‌های کاری را یک تکرار نزدیک‌تر به واماندگی ببر.'
             : t('Your average sits above the effective range; move working sets one rep closer to failure.'))
         : hardPct == null
-          ? (isFa ? 'میانگین شدت در محدودهٔ مؤثر است.' : t('Your average effort is in the effective range.'))
+          ? (t("Your average effort is in the effective range."))
           : (isFa
               ? `میانگین شدت در محدودهٔ مؤثر است و ${toPersianDigits(hardPct)}٪ ست‌هایت نزدیک واماندگی اجرا شده‌اند.`
               : t('{0}% of your sets ran close to failure, and the average lands in the effective range.', hardPct))
@@ -94,8 +94,8 @@ export default function EffortCard({ S, nav }) {
     <div className="card card-stress card-spec">
       {/* Header */}
       <CardHeader
-        title={isFa ? 'شدت تمرین' : t('Effort')}
-        subtitle={isFa ? 'فاصله تا واماندگی عضلانی' : t('Proximity to failure')}
+        title={t("Effort")}
+        subtitle={t("Proximity to failure")}
         icon="gauge"
         tone="blue"
         openLabel={nav ? t('History') : undefined}
@@ -109,10 +109,10 @@ export default function EffortCard({ S, nav }) {
           value={win}
           onChange={setWin}
           options={[
-            { value: 30, label: isFa ? '۳۰ روز' : '30d' },
-            { value: 90, label: isFa ? '۹۰ روز' : '90d' },
-            { value: 365, label: isFa ? 'یک سال' : '1Y' },
-            { value: 0, label: isFa ? 'همه' : t('All') }
+            { value: 30, label: t("30d") },
+            { value: 90, label: t("90d") },
+            { value: 365, label: t("1Y") },
+            { value: 0, label: t("All") }
           ]}
         />
       </div>
@@ -122,7 +122,7 @@ export default function EffortCard({ S, nav }) {
           {/* Headline: the average, with the verdict it can't say on its own */}
           <div className="flex items-start justify-between gap-2">
             <div className="min-w-0">
-              <div className="text-xs text-[var(--label-2)]">{isFa ? 'میانگین شدت' : 'Average effort'}</div>
+              <div className="text-xs text-[var(--label-2)]">{t("Average effort")}</div>
               <div className="mt-1 flex items-baseline gap-1.5">
                 <span className="text-2xl font-black leading-none tabular-nums text-[var(--label-1)]">
                   {avgShown == null ? '—' : num(avgShown)}
@@ -132,7 +132,7 @@ export default function EffortCard({ S, nav }) {
             </div>
             <span
               className={`card-spec-badge ${avgTone} flex-none`}
-              title={`${isFa ? 'محدودهٔ مؤثر' : t('Effective range')}: ${idealLabel}`}
+              title={`${t("Effective range")}: ${idealLabel}`}
             >
               <span className="card-spec-dot" />
               {avgVerdict}
@@ -178,11 +178,11 @@ export default function EffortCard({ S, nav }) {
           <div className="mt-3 border-t border-[var(--sep)] pt-2.5">
             <div className="flex items-baseline justify-between gap-2">
               <span className="flex min-w-0 items-center gap-1.5 text-xs text-[var(--label-2)]">
-                <span className="truncate">{isFa ? 'سهم ست‌های پرفشار' : t('Hard sets')}</span>
+                <span className="truncate">{t("Hard sets")}</span>
                 <span
                   className="flex-none rounded-md bg-[var(--surface-3)] px-1.5 py-0.5 text-[10px] font-bold text-[var(--label-2)]"
                   dir="ltr"
-                  title={isFa ? 'ست پرفشار: نزدیک واماندگی' : t('Hard set: close to failure')}
+                  title={t("Hard set: close to failure")}
                 >
                   {hardRule}
                 </span>
@@ -215,7 +215,7 @@ export default function EffortCard({ S, nav }) {
             <Icon name="gauge" />
           </div>
           <div className="card-spec-empty-title">
-            {isFa ? 'ست ارزیابی‌شده‌ای در این بازه نیست' : t('No rated sets in this period.')}
+            {t("No rated sets in this period.")}
           </div>
           <div className="card-spec-empty-sub">
             {isFa
@@ -228,9 +228,9 @@ export default function EffortCard({ S, nav }) {
           {pts.length > 1 && (
             <div className="rounded-2xl bg-orange-500/[0.055] px-3 pt-2.5 pb-1">
               <div className="flex flex-wrap items-center justify-between gap-1">
-                <strong className="text-sm text-[var(--label)]">{isFa ? 'میانگین فشار هفتگی' : 'Weekly effort'}</strong>
+                <strong className="text-sm text-[var(--label)]">{t("Weekly effort")}</strong>
                 <span className="flex items-center gap-1.5 text-xs text-[var(--label-2)]">
-                  {isFa ? 'آخرین هفته' : 'Latest week'}
+                  {t("Latest week")}
                   <bdi dir="ltr" className="font-bold tabular-nums text-[var(--label)]">{hd} {num(pts.at(-1).y)}</bdi>
                 </span>
               </div>
@@ -241,15 +241,15 @@ export default function EffortCard({ S, nav }) {
           )}
 
           <div className="flex items-baseline justify-between gap-2">
-            <strong className="text-sm text-[var(--label)]">{isFa ? 'توزیع شدت ست‌ها' : 'Set intensity'}</strong>
-            <span className="text-xs font-semibold text-[var(--label-2)]">{num(totalSets)} {isFa ? 'ست' : 'sets'}</span>
+            <strong className="text-sm text-[var(--label)]">{t("Set intensity")}</strong>
+            <span className="text-xs font-semibold text-[var(--label-2)]">{num(totalSets)} {t("sets")}</span>
           </div>
           <div className="grid grid-cols-[auto_minmax(2rem,1fr)_auto_auto] items-center gap-x-2.5 gap-y-2 text-xs tabular-nums">
             <span className="col-span-2 text-[var(--label-2)]">{kind === 'rir'
-              ? (isFa ? 'تکرار باقی‌مانده تا واماندگی' : 'Reps in reserve')
-              : (isFa ? 'فشار ادراک‌شده از ۱۰' : 'Perceived effort out of 10')}</span>
-            <span className="text-end text-[var(--label-2)]">{isFa ? 'تعداد' : 'Sets'}</span>
-            <span className="text-end text-[var(--label-2)]">{isFa ? 'سهم' : 'Share'}</span>
+              ? (t("Reps in reserve"))
+              : (t("Perceived effort out of 10"))}</span>
+            <span className="text-end text-[var(--label-2)]">{t("Sets")}</span>
+            <span className="text-end text-[var(--label-2)]">{t("Share")}</span>
             {hist.map(b => (
               <div key={b.rir} className="contents">
                 <bdi dir="ltr" className="font-semibold text-[var(--label)]">{hd} {binLabel(b)}</bdi>
@@ -260,7 +260,7 @@ export default function EffortCard({ S, nav }) {
                 </div>
                 <span className="text-end text-[var(--label-2)]">{num(b.n)}</span>
                 <span className="text-end font-bold text-[var(--label)]">
-                  <bdi dir="ltr">{b.n && b.pct < .005 ? '<' + num(1) : num(Math.round(b.pct * 100))}{isFa ? '٪' : '%'}</bdi>
+                  <bdi dir="ltr">{b.n && b.pct < .005 ? '<' + num(1) : num(Math.round(b.pct * 100))}{t("%")}</bdi>
                 </span>
               </div>
             ))}

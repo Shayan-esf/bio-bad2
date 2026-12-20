@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import Icon from '@shared/ui/Icon.jsx'
 import { toPersianDigits, formatPersianDateShort } from '@shared/lib/i18n/persian-date.js'
 import { formatCurrencyToman } from '../lib/membership-model.js'
@@ -13,10 +14,10 @@ export default function MembershipTuitionSection({
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
         <div>
           <h3 style={{ margin: 0, fontSize: 15, fontWeight: 700 }}>
-            {isFa ? 'مدیریت اشتراک و سوابق شهریه' : 'Subscription & Tuition Management'}
+            {t("Subscription & Tuition Management")}
           </h3>
           <div className="muted small" style={{ marginTop: 3 }}>
-            {isFa ? 'تمدید سریع دوره، فاکتورها و سوابق پرداخت' : 'Renew period, invoices and payment logs'}
+            {t("Renew period, invoices and payment logs")}
           </div>
         </div>
       </div>
@@ -34,27 +35,27 @@ export default function MembershipTuitionSection({
         }}
       >
         <div>
-          <div className="muted small" style={{ fontSize: 11 }}>{isFa ? 'شروع دوره' : 'Start Date'}</div>
+          <div className="muted small" style={{ fontSize: 11 }}>{t("Start Date")}</div>
           <div style={{ fontSize: 13, fontWeight: 600, marginTop: 2 }}>
             {formatPersianDateShort(membership.startDate)}
           </div>
         </div>
         <div>
-          <div className="muted small" style={{ fontSize: 11 }}>{isFa ? 'پایان دوره' : 'End Date'}</div>
+          <div className="muted small" style={{ fontSize: 11 }}>{t("End Date")}</div>
           <div style={{ fontSize: 13, fontWeight: 600, marginTop: 2 }}>
             {formatPersianDateShort(membership.endDate)}
           </div>
         </div>
         <div>
-          <div className="muted small" style={{ fontSize: 11 }}>{isFa ? 'کمد اختصاصی' : 'Locker'}</div>
+          <div className="muted small" style={{ fontSize: 11 }}>{t("Locker")}</div>
           <div style={{ fontSize: 13, fontWeight: 600, marginTop: 2 }}>
-            {membership.lockerNumber ? (isFa ? `شماره ${toPersianDigits(membership.lockerNumber)}` : membership.lockerNumber) : (isFa ? 'تعریف‌نشده' : 'None')}
+            {membership.lockerNumber ? (isFa ? `شماره ${toPersianDigits(membership.lockerNumber)}` : membership.lockerNumber) : (t("None"))}
           </div>
         </div>
         <div>
-          <div className="muted small" style={{ fontSize: 11 }}>{isFa ? 'خدمات همراه' : 'Perks'}</div>
+          <div className="muted small" style={{ fontSize: 11 }}>{t("Perks")}</div>
           <div style={{ fontSize: 13, fontWeight: 600, marginTop: 2 }}>
-            {membership.notes || (isFa ? 'پکیج پایه' : 'Standard')}
+            {membership.notes || (t("Standard"))}
           </div>
         </div>
       </div>
@@ -85,7 +86,7 @@ export default function MembershipTuitionSection({
           onMouseUp={e => { e.currentTarget.style.transform = 'scale(1)' }}
         >
           <Icon name="arrowPath" style={{ fontSize: 18 }} />
-          <span>{isFa ? 'تمدید دوره اشتراک باشگاه' : 'Renew Gym Membership'}</span>
+          <span>{t("Renew Gym Membership")}</span>
         </button>
 
         <button
@@ -108,7 +109,7 @@ export default function MembershipTuitionSection({
           }}
         >
           <Icon name="pencil" style={{ fontSize: 16 }} />
-          <span>{isFa ? 'ویرایش مشخصات کارت و کمد' : 'Edit Membership Details'}</span>
+          <span>{t("Edit Membership Details")}</span>
         </button>
 
         <button
@@ -132,7 +133,7 @@ export default function MembershipTuitionSection({
           }}
         >
           <Icon name="trash" style={{ fontSize: 15 }} />
-          <span>{isFa ? 'حذف و غیرفعال‌سازی کارت باشگاه' : 'Delete / Deactivate Pass'}</span>
+          <span>{t("Delete / Deactivate Pass")}</span>
         </button>
       </div>
 
@@ -140,7 +141,7 @@ export default function MembershipTuitionSection({
       {Array.isArray(membership.history) && membership.history.length > 0 && (
         <div style={{ marginTop: 20, paddingTop: 16, borderTop: '1px solid var(--sep)' }}>
           <div className="sub" style={{ fontSize: 12, fontWeight: 700, marginBottom: 10 }}>
-            {isFa ? 'سوابق پرداخت‌ها و تمدیدهای قبلی' : 'Past Invoices & Renewals'}
+            {t("Past Invoices & Renewals")}
           </div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
             {membership.history.map(item => (
@@ -175,7 +176,7 @@ export default function MembershipTuitionSection({
                       fontWeight: 600,
                     }}
                   >
-                    {item.status === 'paid' ? (isFa ? 'تسویه‌شده' : 'Paid') : (isFa ? 'معوق' : 'Pending')}
+                    {item.status === 'paid' ? (t("Paid")) : (t("Pending"))}
                   </span>
                 </div>
               </div>

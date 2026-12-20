@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import React, { useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
@@ -115,7 +116,7 @@ export default function AddonSubscriptionModal({
                   </span>
                 </span>
                 <span className="text-[11px] font-bold text-[var(--label-3)]">
-                  {addon.surface || (isFa ? 'ماژول اختصاصی' : 'Module')}
+                  {addon.surface || (t("Module"))}
                 </span>
               </div>
 
@@ -141,7 +142,7 @@ export default function AddonSubscriptionModal({
                     <Icon name="gift" style={{ fontSize: 13 }} />
                   </span>
                   <span className="text-[12.5px] font-black text-emerald-950 dark:text-emerald-200">
-                    {isFa ? 'هدیه ویژه: اشتراک رایگان!' : 'Bonus: Free Subscription!'}
+                    {t("Bonus: Free Subscription!")}
                   </span>
                 </div>
                 <span className="text-[10px] font-black px-2 py-0.5 rounded-md bg-emerald-500/20 text-emerald-700 dark:text-emerald-300">
@@ -161,7 +162,7 @@ export default function AddonSubscriptionModal({
                 className="w-full py-2.5 px-3 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 active:scale-[0.98] text-white text-[12px] font-extrabold flex items-center justify-center gap-1.5 shadow-md shadow-emerald-600/20 transition-all cursor-pointer"
               >
                 <Icon name="sparkles" style={{ fontSize: 13 }} />
-                <span>{isFa ? 'تکمیل پروفایل و دریافت اشتراک رایگان' : 'Complete Profile & Get Bonus'}</span>
+                <span>{t("Complete Profile & Get Bonus")}</span>
                 <span className="text-xs">‹</span>
               </button>
             </div>
@@ -192,7 +193,7 @@ export default function AddonSubscriptionModal({
               onClick={onClose}
               className="w-full py-2.5 px-3 rounded-xl bg-transparent hover:bg-black/5 dark:hover:bg-white/5 text-[var(--label-3)] hover:text-[var(--label)] text-[12px] font-bold transition-colors cursor-pointer"
             >
-              {isFa ? 'شاید بعداً' : 'Maybe Later'}
+              {t("Maybe Later")}
             </button>
           </div>
         </motion.div>

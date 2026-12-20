@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
-import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
+import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import Icon from '@shared/ui/Icon.jsx'
 import CardHeader from '@shared/ui/CardHeader.jsx'
 import {
@@ -60,7 +60,7 @@ export default function CycleCareCompanionCard({
     <div className="rounded-[24px] bg-gradient-to-bl from-white to-[#FFF7F9] dark:from-slate-900 dark:to-rose-950/20 border border-black/[0.04] dark:border-white/10 shadow-[0_2px_12px_rgba(0,0,0,0.03)] p-4 text-start mb-4">
       {/* 1. Header */}
       <CardHeader
-        title={isFa ? 'همراه این روزها' : 'Care Companion'}
+        title={t("Care Companion")}
         icon="heart"
         tone="pink"
         showOpen={false}
@@ -69,7 +69,7 @@ export default function CycleCareCompanionCard({
 
       {/* 2. Prompt: How hard is today? */}
       <span className="text-[11px] font-bold text-[#0A090A] dark:text-white block mb-2.5">
-        {isFa ? 'امروز چقدر سخته؟' : 'How hard is today?'}
+        {t("How hard is today?")}
       </span>
 
       {/* 3. 4 Day Load Buttons */}
@@ -120,8 +120,8 @@ export default function CycleCareCompanionCard({
           <div className="flex items-center justify-between gap-2 mb-2">
             <span className="text-[11px] font-bold text-[#0A090A] dark:text-white">
               {isHeavy
-                ? (isFa ? 'بیایید امروز را کوچک‌تر کنیم.' : "Let's make today lighter.")
-                : (isFa ? 'چیزهایی که امروز کمک می‌کنند' : 'What helps today')}
+                ? (t("Let's make today lighter."))
+                : (t("What helps today"))}
             </span>
 
             <span className="text-[9.5px] font-bold text-[#777677] dark:text-slate-400">
@@ -213,7 +213,7 @@ export default function CycleCareCompanionCard({
               style={{ backgroundColor: accent }}
             >
               <Icon name="heart" size={16} />
-              <span>{isFa ? 'از همراهت کمک بخواه' : 'Ask Companion for Help'}</span>
+              <span>{t("Ask Companion for Help")}</span>
             </button>
           )}
         </div>
@@ -232,7 +232,7 @@ export default function CycleCareCompanionCard({
               <Icon name="alertCircle" size={14} />
             </div>
             <span className="text-[10.5px] font-extrabold text-[#0A090A] dark:text-white">
-              {isFa ? 'کِی باید به پزشک مراجعه کنی؟' : 'When should you see a doctor?'}
+              {t("When should you see a doctor?")}
             </span>
           </div>
 

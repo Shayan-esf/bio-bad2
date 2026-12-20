@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import DateStrip from '@shared/ui/DateStrip.jsx'
 import { getDayRegimen, getPersianDayIndex } from '@domains/nutrition/lib/diet/diet-service.js'
 
@@ -10,7 +11,7 @@ export function WeekDayStrip({ plan, S, selectedIso, onSelectIso, isFa = true })
         S={S}
         tone="emerald"
         icon="calendar"
-        title={isFa ? 'برنامهٔ روزانه' : 'Daily meal plan'}
+        title={t("Daily meal plan")}
         showBiofeedback={false}
         disableFutureDates={false}
         renderDayIndicator={day => {

@@ -48,7 +48,7 @@ export default function WeekDaysGrid({
           onClick={() => onSelectDay(iso)}
           aria-pressed={isDaySelected}
           aria-current={isDayToday ? 'date' : undefined}
-          aria-label={`${t(DAYS[d.getDay()])} ${fmtDayNum(d)}${isFrozenDay ? (isFa ? ' — پوشش فریز' : ' — frozen') : ''}${isSubstituted ? (isFa ? ' — جلسه جایگزین‌شده' : ' — substituted') : ''}`}
+          aria-label={`${t(DAYS[d.getDay()])} ${fmtDayNum(d)}${isFrozenDay ? (t(" — frozen")) : ''}${isSubstituted ? (t(" — substituted")) : ''}`}
           className="group relative flex min-w-0 cursor-pointer select-none flex-col items-center gap-1.5 rounded-xl border-0 bg-transparent px-0.5 py-2 transition-colors hover:bg-blue-500/[0.06] focus-visible:outline-2 focus-visible:outline-blue-500 aria-pressed:bg-blue-500/[0.12]"
         >
           {/* Weekday name */}
@@ -96,7 +96,7 @@ export default function WeekDaysGrid({
             {isFrozenDay ? (
               <span
                 className="inline-flex items-center gap-0.5 rounded-full bg-cyan-500/15 px-1 py-[1px] text-[8.5px] font-black leading-none text-cyan-700 dark:text-cyan-300"
-                title={isFa ? 'این روز با فریز پوشش داده شد' : 'This day was covered by a freeze'}
+                title={t("This day was covered by a freeze")}
               >
                 <Icon name="snowflake" style={{ fontSize: 7 }} />
               </span>

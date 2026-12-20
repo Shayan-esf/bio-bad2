@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import SubscriptionGem from './SubscriptionGem.jsx'
 import Icon from '@shared/ui/Icon.jsx'
 import { formatToman } from '../lib/subscription.js'
@@ -72,7 +73,7 @@ export default function SubscriptionConfirmModal({
           }}
         >
           <div style={{ display: 'flex', justifyContent: 'space-between', color: 'var(--label-2)' }}>
-            <span>{isFa ? 'پلن و دوره:' : 'Plan & Cycle:'}</span>
+            <span>{t("Plan & Cycle:")}</span>
             <span style={{ fontWeight: 700, color: 'var(--label)' }}>
               {isFa
                 ? `${activePlanObj.titleFa} (${selectedCycle === 'halfYear' ? 'شش‌ماهه' : 'ماهانه'})`
@@ -87,12 +88,12 @@ export default function SubscriptionConfirmModal({
           )}
           {isReferralDiscount && referralDiscountAmount > 0 && (
             <div style={{ display: 'flex', justifyContent: 'space-between', color: '#f59e0b' }}>
-              <span>{isFa ? 'تخفیف معرف (۲۰٪):' : 'Referral Discount (20%):'}</span>
+              <span>{t("Referral Discount (20%):")}</span>
               <span style={{ fontWeight: 800 }}>- {formatToman(referralDiscountAmount, isFa)}</span>
             </div>
           )}
           <div style={{ display: 'flex', justifyContent: 'space-between', borderTop: '1px solid var(--sep)', paddingTop: 6, fontWeight: 800 }}>
-            <span style={{ color: 'var(--label)' }}>{isFa ? 'مبلغ نهایی:' : 'Final Payable:'}</span>
+            <span style={{ color: 'var(--label)' }}>{t("Final Payable:")}</span>
             <span style={{ color: (appliedCoupon || isReferralDiscount) ? '#10b981' : 'var(--label)', fontSize: 14 }}>
               {formatToman(effectiveTotal, isFa)}
             </span>
@@ -116,7 +117,7 @@ export default function SubscriptionConfirmModal({
               cursor: 'pointer',
             }}
           >
-            {isFa ? 'انصراف' : 'Cancel'}
+            {t("Cancel")}
           </button>
 
           <button
@@ -140,11 +141,11 @@ export default function SubscriptionConfirmModal({
             }}
           >
             {isProcessing ? (
-              <span>{isFa ? 'در حال فعال‌سازی…' : 'Processing…'}</span>
+              <span>{t("Processing…")}</span>
             ) : (
               <>
                 <Icon name="check" style={{ fontSize: 14 }} />
-                <span>{isFa ? 'پرداخت و شروع' : 'Confirm'}</span>
+                <span>{t("Confirm")}</span>
               </>
             )}
           </button>

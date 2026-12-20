@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import Icon from '@shared/ui/Icon.jsx'
 import { getCoachSocialsList } from './coach-socials.js'
 import { Section } from './Section.jsx'
@@ -17,8 +18,8 @@ export function CoachSocialShowcase({ coach, isFa = true, toast }) {
   return (
     <Section
       icon="link"
-      title={isFa ? 'ویترین شبکه‌های اجتماعی مربی' : 'Social Channels'}
-      hint={isFa ? 'ارتباط مستقیم، محتوای آموزشی روزانه و نمونه شاگردان' : 'Direct contact & video tutorials'}
+      title={t("Social Channels")}
+      hint={t("Direct contact & video tutorials")}
       tone="sky"
     >
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -45,7 +46,7 @@ export function CoachSocialShowcase({ coach, isFa = true, toast }) {
               <button
                 type="button"
                 onClick={() => handleCopy(s.handle, s.platform)}
-                title={isFa ? 'کپی آیدی' : 'Copy'}
+                title={t("Copy")}
                 className="w-7 h-7 rounded-lg bg-[var(--surface)] border border-[var(--sep)] text-[var(--label-2)] flex items-center justify-center cursor-pointer hover:bg-[var(--surface-3)] active:scale-95 transition-all shrink-0"
               >
                 <Icon name="bookmark" size={12} />

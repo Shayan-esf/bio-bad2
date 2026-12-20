@@ -1,38 +1,44 @@
-import IntroHero from './IntroHero.jsx'
-import IntroFeatureList from './IntroFeatureList.jsx'
-import { introTone } from './introTones.js'
+import { useState } from 'react'
+import Icon from '@shared/ui/Icon.jsx'
+import { fmtNum } from '@shared/lib/i18n/format.js'
+import { t, useLang } from '@shared/lib/i18n/i18n.js'
+import './introTour.css'
 
-// One tab of the tour, worded the same in the full page and in the sheet. Presentational only:
-// the navigation, the referral step and what "done" means belong to the callers.
-//
-// `wide` is for the full page on a desktop canvas: hero and features side by side. The sheet
-// passes nothing, so its narrow column never picks up the two-column breakpoint.
-// `children` sits under the hero — the page drops the referral panel there, next to the copy
-// that promises the discount, instead of burying the field under four feature rows.
-export default function IntroSlideContent({ slide, compact = false, wide = false, children }) {
-  const tone = introTone(slide.tone)
+export default function IntroSlideContent({ slide, children }) {
+  useLang()
+  const [selected, setSelected] = useState(0)
+  const { features, title, accent } = slide
+  const [, image, description] = features?.[selected] ?? ['', slide.image]
+  const advance = () => setSelected(value => (value + 1) % features.length)
 
   return (
-    <div
-      className={
-        wide
-          ? 'lg:grid lg:grid-cols-2 lg:items-center lg:gap-14'
-          : ''
-      }
-    >
-      <div className="min-w-0">
-        <IntroHero slide={slide} tone={tone} compact={compact} />
-        {slide.prompt ? (
-          <p className="mt-3 text-[12px] leading-6 text-[var(--label-2)]" aria-live="polite">
-            {slide.prompt}
-          </p>
-        ) : null}
-        {children ? <div className="mt-4">{children}</div> : null}
+    <section className="tour-scene" style={{ '--accent': accent }}>
+      <div className="tour-stage">
+        <div className="tour-orbit" aria-hidden="true">
+          <div className="tour-ring" />
+          <Icon name="sparkles" size={26} />
+          <div className="tour-object" key={image}>
+            <img src={`/assets/health-icons/${image}.png`} alt="" draggable={false} />
+          </div>
+          {!features && <strong>{fmtNum(20)}%</strong>}
+        </div>
+        {features && <button type="button" aria-label={t('Show next feature')} onClick={advance} />}
       </div>
-
-      <div className="mt-5 min-w-0 lg:mt-0">
-        <IntroFeatureList slide={slide} tone={tone} compact={compact} />
+      <div className="tour-copy">
+        <h1>{t(title)}</h1>
+        {features ? (
+          <>
+            <p aria-live="polite"><span key={image}>{t(description)}</span></p>
+            <div className="tour-options" role="group" aria-label={t(title)}>
+              {features.map(([label, asset], i) => (
+                <button key={asset} type="button" aria-pressed={i === selected} onClick={() => setSelected(i)}>
+                  {t(label)}
+                </button>
+              ))}
+            </div>
+          </>
+        ) : children}
       </div>
-    </div>
+    </section>
   )
 }

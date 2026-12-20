@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { useStore } from '@store/core/useStore.js'
 import { useUI } from '@store/ui/useUI.js'
 import { api } from '@shared/api/api.js'
-import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
+import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import SubPageHeader from '@shared/ui/SubPageHeader.jsx'
 import Icon from '@shared/ui/Icon.jsx'
 
@@ -88,7 +88,7 @@ export default function ReferralView() {
           offers: prev.offers.length > 0 ? prev.offers : FALLBACK_OFFERS,
         }))
       } else {
-        setError(err.message || (isFa ? 'خطا در بارگذاری اطلاعات ریفرال' : 'Failed to load referral data'))
+        setError(err.message || (t("Failed to load referral data")))
       }
     } finally {
       setLoading(false)
@@ -110,7 +110,7 @@ export default function ReferralView() {
   return (
     <div className="referral-page-view narrow pb-16">
       <SubPageHeader
-        title={isFa ? 'سیستم دعوت و پاداش' : 'Referrals & Rewards'}
+        title={t("Referrals & Rewards")}
         onBack={() => nav(-1)}
       />
 
@@ -118,7 +118,7 @@ export default function ReferralView() {
         <div className="py-20 flex flex-col items-center justify-center space-y-3">
           <div className="w-8 h-8 border-2 border-amber-500 border-t-transparent rounded-full animate-spin" />
           <span className="text-xs text-[var(--label-2)]">
-            {isFa ? 'در حال دریافت اطلاعات معرف…' : 'Loading referral stats…'}
+            {t("Loading referral stats…")}
           </span>
         </div>
       ) : error ? (
@@ -130,7 +130,7 @@ export default function ReferralView() {
             onClick={loadData}
             className="px-4 py-2 rounded-xl bg-red-500 text-white font-bold text-xs active:scale-95 transition-all"
           >
-            {isFa ? 'تلاش مجدد' : 'Try Again'}
+            {t("Try Again")}
           </button>
         </div>
       ) : (
@@ -144,7 +144,7 @@ export default function ReferralView() {
                 </div>
                 <div>
                   <div className="text-sm font-black text-[var(--label)]">
-                    {isFa ? 'حالت پیش‌نمایش: برای دریافت پاداش‌ها وارد شوید' : 'Preview Mode: Sign in to activate'}
+                    {t("Preview Mode: Sign in to activate")}
                   </div>
                   <div className="text-xs text-[var(--label-2)] mt-0.5">
                     {isFa
@@ -158,7 +158,7 @@ export default function ReferralView() {
                 onClick={() => nav('/login')}
                 className="w-full sm:w-auto px-4 py-2 rounded-xl bg-amber-500 text-slate-950 font-black text-xs hover:bg-amber-400 active:scale-95 transition-all shrink-0 text-center"
               >
-                {isFa ? 'ورود / ثبت‌نام' : 'Sign In / Register'}
+                {t("Sign In / Register")}
               </button>
             </div>
           )}

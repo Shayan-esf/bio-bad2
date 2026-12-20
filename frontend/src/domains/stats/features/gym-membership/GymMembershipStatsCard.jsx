@@ -31,8 +31,8 @@ export default function GymMembershipStatsCard({ S, nav: navProp }) {
     return (
       <div className="card blue card-spec overflow-hidden">
         <CardHeader
-          title={isFa ? 'عضویت باشگاه' : 'Gym Membership'}
-          subtitle={isFa ? 'اشتراکی ثبت نشده' : 'No membership yet'}
+          title={t("Gym Membership")}
+          subtitle={t("No membership yet")}
           icon="trophy"
           tone="blue"
           showOpen={false}
@@ -44,7 +44,7 @@ export default function GymMembershipStatsCard({ S, nav: navProp }) {
           onClick={openMembership}
         >
           <Icon name="plus" size={16} />
-          {isFa ? 'ثبت کارت باشگاه' : 'Add gym pass'}
+          {t("Add gym pass")}
         </button>
       </div>
     )
@@ -53,38 +53,38 @@ export default function GymMembershipStatsCard({ S, nav: navProp }) {
   const { unlockedCount, totalCount } = badgesResult
   const statusColor = stats.isExpired ? 'var(--red)' : stats.isExpiringSoon ? 'var(--amber)' : 'var(--green)'
   const statusLabel = stats.isExpired
-    ? (isFa ? 'منقضی' : 'Expired')
+    ? (t("Expired"))
     : stats.isExpiringSoon
-      ? (isFa ? 'رو به اتمام' : 'Expiring soon')
-      : (isFa ? 'معتبر' : 'Active')
+      ? (t("Expiring soon"))
+      : (t("Active"))
 
   const progress = Math.min(100, Math.max(0, Math.round(stats.sessionProgressPct)))
   const attendance = stats.isUnlimited
-    ? (isFa ? 'اشتراک نامحدود' : 'Unlimited pass')
+    ? (t("Unlimited pass"))
     : (isFa
         ? `${format(stats.attendedCount)} جلسه از ${format(stats.totalSessions)} استفاده شده`
         : `${format(stats.attendedCount)} of ${format(stats.totalSessions)} sessions used`)
   const metrics = [
-    { label: isFa ? 'کل جلسات' : 'Total sessions', value: format(allTimeStats.allTimeWorkoutsCount) },
+    { label: t("Total sessions"), value: format(allTimeStats.allTimeWorkoutsCount) },
     {
-      label: isFa ? 'سابقه' : 'Tenure',
+      label: t("Tenure"),
       value: allTimeStats.tenureMonths >= 1
-        ? `${format(allTimeStats.tenureMonths)} ${isFa ? 'ماه' : 'mo'}`
-        : `${format(allTimeStats.tenureDays)} ${isFa ? 'روز' : 'd'}`,
+        ? `${format(allTimeStats.tenureMonths)} ${t("mo")}`
+        : `${format(allTimeStats.tenureDays)} ${t("d")}`,
     },
-    { label: isFa ? 'میانگین ماهانه' : 'Monthly average', value: format(allTimeStats.monthlyAvgWorkouts) },
-    { label: isFa ? 'نشان‌ها' : 'Badges', value: <bdi dir="ltr">{format(unlockedCount)}/{format(totalCount)}</bdi> },
+    { label: t("Monthly average"), value: format(allTimeStats.monthlyAvgWorkouts) },
+    { label: t("Badges"), value: <bdi dir="ltr">{format(unlockedCount)}/{format(totalCount)}</bdi> },
   ]
 
   return (
     <div className="card purple card-spec overflow-hidden">
       <CardHeader
-        title={membership.gymName || (isFa ? 'عضویت باشگاه' : 'Gym Membership')}
+        title={membership.gymName || (t("Gym Membership"))}
         subtitle={[
           membership.planName || null,
           membership.issuedBy === 'coach'
-            ? (isFa ? 'صادرشده توسط مربی' : 'Coach issued')
-            : (isFa ? 'خوداظهاری' : 'Self declared'),
+            ? (t("Coach issued"))
+            : (t("Self declared")),
         ].filter(Boolean).join(' · ')}
         icon="trophy"
         tone="purple"
@@ -108,10 +108,10 @@ export default function GymMembershipStatsCard({ S, nav: navProp }) {
             </strong>
             <span className="text-xs font-semibold text-[var(--label)]">
               {stats.isUnlimited
-                ? (isFa ? 'جلسه انجام‌شده' : 'sessions attended')
+                ? (t("sessions attended"))
                 : stats.isExpired
-                  ? (isFa ? 'جلسه استفاده‌نشده' : 'unused sessions')
-                  : (isFa ? 'جلسه باقی‌مانده' : 'sessions left')}
+                  ? (t("unused sessions"))
+                  : (t("sessions left"))}
             </span>
           </div>
           {!stats.isExpired && (
@@ -124,7 +124,7 @@ export default function GymMembershipStatsCard({ S, nav: navProp }) {
           <div
             className="mt-2 h-1.5 overflow-hidden rounded-full bg-[var(--surface-3)]"
             role="progressbar"
-            aria-label={isFa ? 'پیشرفت مصرف جلسات' : 'Session usage'}
+            aria-label={t("Session usage")}
             aria-valuenow={progress}
             aria-valuetext={attendance}
           >

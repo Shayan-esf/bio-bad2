@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import React, { useEffect, useState } from 'react'
 import Icon from '@shared/ui/Icon.jsx'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
@@ -31,10 +32,10 @@ export function MomentsGalleryModal({
           <div className="px-5 pt-4 pb-3 flex items-center justify-between bg-[var(--surface-card)] border-b border-black/[0.05] dark:border-white/[0.08]">
             <div>
               <div className="text-[11px] font-bold text-[var(--label-3)]">
-                {isFa ? 'پروفایل' : 'Profile'}
+                {t("Profile")}
               </div>
               <h2 className="text-[18px] font-black text-[var(--label)]">
-                {isFa ? 'لحظه‌ها و عکس‌ها' : 'Snapshots'}
+                {t("Snapshots")}
               </h2>
             </div>
             <div className="flex items-center gap-2">
@@ -44,7 +45,7 @@ export function MomentsGalleryModal({
                 className="h-8 px-3 rounded-full bg-[#0A090A] dark:bg-white text-white dark:text-[#0A090A] text-[11.5px] font-extrabold flex items-center gap-1.5 cursor-pointer active:scale-95"
               >
                 <Icon name="camera" style={{ fontSize: 13 }} />
-                <span>{isFa ? 'افزودن' : 'Add'}</span>
+                <span>{t("Add")}</span>
               </button>
               <button
                 type="button"
@@ -75,7 +76,7 @@ export function MomentsGalleryModal({
                       <button
                         type="button"
                         onClick={() => onDeleteMoment(m.id)}
-                        aria-label={isFa ? 'حذف عکس' : 'Delete photo'}
+                        aria-label={t("Delete photo")}
                         className="absolute top-2 end-2 w-7 h-7 rounded-full bg-black/55 hover:bg-red-600 text-white flex items-center justify-center cursor-pointer transition-colors"
                       >
                         <Icon name="trash" style={{ fontSize: 12 }} />
@@ -87,7 +88,7 @@ export function MomentsGalleryModal({
             ) : (
               <div className="py-10 text-center">
                 <p className="text-[13px] font-semibold text-[var(--label-2)]">
-                  {isFa ? 'هنوز عکسی در لحظه‌های پروفایل ثبت نکرده‌اید.' : 'No profile snapshots uploaded yet.'}
+                  {t("No profile snapshots uploaded yet.")}
                 </p>
               </div>
             )}
@@ -101,7 +102,7 @@ export function MomentsGalleryModal({
                 }}
                 className="w-full py-3 px-4 rounded-2xl bg-[var(--surface-card)] border border-black/[0.06] dark:border-white/[0.08] flex items-center justify-between text-[12.5px] font-bold text-[var(--label)] hover:bg-[var(--surface-3)] cursor-pointer transition-colors"
               >
-                <span>{isFa ? 'مشاهده گالری کامل عکس‌های پیشرفت تمرین' : 'Open full workout progress photos gallery'}</span>
+                <span>{t("Open full workout progress photos gallery")}</span>
                 <Icon name={isFa ? 'chevronLeft' : 'chevronRight'} style={{ fontSize: 14 }} />
               </button>
             )}
@@ -187,7 +188,7 @@ export default function MomentsFanCard({
       <div className="flex items-center justify-between gap-2 px-1 mb-3">
         <div className="flex items-center gap-2">
           <h2 className="text-[11px] font-extrabold text-[var(--label-3)] tracking-wider uppercase">
-            {isFa ? 'لحظه‌ها و عکس‌ها' : 'SNAPSHOTS'}
+            {t("SNAPSHOTS")}
           </h2>
           {totalCount > 0 && (
             <span className="text-[11px] font-extrabold text-[var(--label-2)] tabular-nums">
@@ -201,8 +202,8 @@ export default function MomentsFanCard({
               type="button"
               onClick={onAddPhoto}
               className="h-7 w-7 rounded-full bg-[var(--surface-card)] border border-black/[0.06] dark:border-white/[0.09] hover:bg-[var(--surface-3)] active:scale-95 flex items-center justify-center text-[var(--label)] transition-all cursor-pointer"
-              aria-label={isFa ? 'افزودن عکس' : 'Add photo'}
-              title={isFa ? 'افزودن عکس' : 'Add photo'}
+              aria-label={t("Add photo")}
+              title={t("Add photo")}
             >
               <Icon name="camera" style={{ fontSize: 13 }} />
             </button>
@@ -213,7 +214,7 @@ export default function MomentsFanCard({
               onClick={onOpenAll}
               className="h-7 px-3 rounded-full bg-[var(--surface-card)] border border-black/[0.05] dark:border-white/[0.08] hover:bg-[var(--surface-3)] active:scale-95 text-[11.5px] font-extrabold text-[var(--label)] transition-all cursor-pointer"
             >
-              {isFa ? 'مشاهده همه' : 'See all'}
+              {t("See all")}
             </button>
           )}
         </div>
@@ -270,7 +271,7 @@ export default function MomentsFanCard({
           <div className="absolute inset-0 z-10 flex items-center justify-center pointer-events-none">
             <span className="h-9 px-4 rounded-full bg-[#0A090A] dark:bg-white text-white dark:text-[#0A090A] text-[12.5px] font-extrabold shadow-[0_10px_24px_rgba(0,0,0,0.28)] flex items-center gap-2">
               <Icon name="camera" style={{ fontSize: 15 }} />
-              <span>{isFa ? 'افزودن عکس' : 'Add photo'}</span>
+              <span>{t("Add photo")}</span>
             </span>
           </div>
         )}

@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import { publicMediaUrl } from '@shared/api/public-media-url.js'
 import React, { useState, useEffect, useMemo } from 'react'
 import Icon from '@shared/ui/Icon.jsx'
@@ -23,9 +24,9 @@ export default function CoachRequestModal({
     const list = Array.isArray(propPackages) && propPackages.length > 0
       ? [...propPackages]
       : (Array.isArray(coach?.packages) && coach.packages.length > 0 ? [...coach.packages] : [
-        { id: 'single_session', title: isFa ? 'جلسه تمرینی خصوصی' : 'Private Training Session', price: coach?.sessionPrice || 350000, desc: isFa ? 'آنالیز فرم حرکات و اجرای مشترک' : 'Form analysis and co-execution', category: 'in_person' },
-        { id: 'monthly_plan', title: isFa ? 'پکیج ماهانه برنامه تمرینی و تغذیه' : 'Monthly Workout & Diet Plan', price: coach?.monthlyPackagePrice || 1200000, desc: isFa ? 'طراحی روتین اختصاصی با پشتیبانی پیام‌رسان' : 'Custom routine with messenger support', category: 'online' },
-        { id: 'vip_coaching', title: isFa ? 'کوچینگ VIP تمام‌عیار بیوپاد' : 'VIP All-Inclusive Coaching', price: coach?.vipPackagePrice || 2400000, desc: isFa ? 'پایش بیومتریک روزانه و چت مستقیم' : 'Daily biometric tracking & direct chat', category: 'online' },
+        { id: 'single_session', title: t("Private Training Session"), price: coach?.sessionPrice || 350000, desc: t("Form analysis and co-execution"), category: 'in_person' },
+        { id: 'monthly_plan', title: t("Monthly Workout & Diet Plan"), price: coach?.monthlyPackagePrice || 1200000, desc: t("Custom routine with messenger support"), category: 'online' },
+        { id: 'vip_coaching', title: t("VIP All-Inclusive Coaching"), price: coach?.vipPackagePrice || 2400000, desc: t("Daily biometric tracking & direct chat"), category: 'online' },
       ])
 
     if (Array.isArray(coach?.gymClasses)) {
@@ -40,17 +41,17 @@ export default function CoachRequestModal({
       if (initialPackageId === 'class_session_1') {
         list.push({
           id: 'class_session_1',
-          title: isFa ? 'سانس نیمه‌خصوصی هایپرتروفی و بدنسازی' : 'Semi-Private Hypertrophy Session',
+          title: t("Semi-Private Hypertrophy Session"),
           price: 1800000,
-          schedule: isFa ? 'شنبه، دوشنبه، چهارشنبه • ۰۸:۰۰ الی ۰۹:۳۰' : 'Sat, Mon, Wed • 08:00 - 09:30',
+          schedule: t("Sat, Mon, Wed • 08:00 - 09:30"),
           category: 'in_person',
         })
       } else if (initialPackageId === 'class_session_2') {
         list.push({
           id: 'class_session_2',
-          title: isFa ? 'سانس کراس‌فیت و توان هوازی' : 'CrossFit & Conditioning Class',
+          title: t("CrossFit & Conditioning Class"),
           price: 1500000,
-          schedule: isFa ? 'یکشنبه، سه‌شنبه، پنجشنبه • ۱۷:۰۰ الی ۱۸:۳۰' : 'Sun, Tue, Thu • 17:00 - 18:30',
+          schedule: t("Sun, Tue, Thu • 17:00 - 18:30"),
           category: 'in_person',
         })
       }
@@ -87,11 +88,11 @@ export default function CoachRequestModal({
     if (!coach || submitting) return
 
     if (!userName.trim()) {
-      toast?.(isFa ? 'لطفاً نام و نام خانوادگی خود را وارد کنید' : 'Please enter your name')
+      toast?.(t("Please enter your name"))
       return
     }
     if (!userPhone.trim()) {
-      toast?.(isFa ? 'لطفاً شماره تماس جهت هماهنگی مربی را وارد کنید' : 'Please enter your phone number')
+      toast?.(t("Please enter your phone number"))
       return
     }
 
@@ -142,7 +143,7 @@ export default function CoachRequestModal({
       onSubmitted?.(res?.request || null)
       onClose?.()
     } catch (err) {
-      toast?.(err?.message || (isFa ? 'خطا در ثبت درخواست' : 'Failed to submit request'))
+      toast?.(err?.message || (t("Failed to submit request")))
     } finally {
       setSubmitting(false)
     }
@@ -169,7 +170,7 @@ export default function CoachRequestModal({
               <h3 className="text-sm sm:text-[15px] font-black text-[var(--label)] flex items-center gap-1.5 truncate">
                 <span className="truncate">{isFa ? `درخواست مربیگری از ${coach.name}` : `Consult with ${coach.name}`}</span>
                 <span className="text-[9px] font-black px-1.5 py-0.2 rounded-md bg-amber-500/20 text-amber-700 dark:text-amber-300 shrink-0">
-                  {isFa ? 'رسمی' : 'Verified'}
+                  {t("Verified")}
                 </span>
               </h3>
               <div className="text-[10px] sm:text-[11px] text-[var(--label-3)] mt-0.5 truncate">{coach.specialty}</div>
@@ -179,7 +180,7 @@ export default function CoachRequestModal({
           <button
             type="button"
             onClick={onClose}
-            aria-label={isFa ? 'بستن' : 'Close'}
+            aria-label={t("Close")}
             className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-[var(--surface-2)] flex items-center justify-center text-[var(--label-2)] hover:bg-[var(--surface-3)] cursor-pointer shrink-0"
           >
             ✕
@@ -232,7 +233,7 @@ export default function CoachRequestModal({
             className="flex-1 py-3 px-4 rounded-xl bg-amber-500 hover:bg-amber-400 text-stone-950 font-black text-[12px] shadow-sm transition-all flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50 active:scale-[0.99]"
           >
             {submitting ? (
-              <span>{isFa ? 'در حال ارسال درخواست...' : 'Submitting...'}</span>
+              <span>{t("Submitting...")}</span>
             ) : (
               <>
                 <Icon name="chat" size={13} />
@@ -246,7 +247,7 @@ export default function CoachRequestModal({
             onClick={onClose}
             className="py-3 px-4 rounded-xl bg-[var(--surface-2)] text-[var(--label-2)] font-bold text-[12px] hover:bg-[var(--surface-3)] cursor-pointer"
           >
-            {isFa ? 'انصراف' : 'Cancel'}
+            {t("Cancel")}
           </button>
         </div>
       </div>

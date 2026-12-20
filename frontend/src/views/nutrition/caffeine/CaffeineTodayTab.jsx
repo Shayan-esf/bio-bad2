@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import { useState, useMemo } from 'react'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import {
@@ -56,7 +57,7 @@ export function CaffeineTodayTab({
       drinkId: drink.id,
       name: drink.name,
       kind: drink.kind || 'coffee',
-      serving: drink.serving || (isFa ? 'یک وعده' : '1 serving'),
+      serving: drink.serving || (t("1 serving")),
       mgPerServing: drink.mg,
       servings: 1,
       mg: drink.mg,
@@ -85,7 +86,7 @@ export function CaffeineTodayTab({
           S={S}
           tone="coffee"
           icon="coffee"
-          title={isFa ? 'تقویم مصرف کافئین' : 'Caffeine Calendar'}
+          title={t("Caffeine Calendar")}
         />
       </div>
 
@@ -122,8 +123,8 @@ export function CaffeineTodayTab({
                       ? `${toPersianDigits(cortisol.minutesUntilStart)} دقیقه صبر تا افت کورتیزول صبحگاهی (بدون کرش عصر)`
                       : `Wait ${cortisol.minutesUntilStart}m after waking to prevent afternoon crash`)
                   : cortisol.phase === 'optimal'
-                    ? (isFa ? 'الان بهترین بازهٔ نوشیدن اولین فنجان است ✦' : 'Right now is your peak first-cup window ✦')
-                    : (isFa ? 'پنجرهٔ کورتیزول صبحگاهی رد شده — الان برای جذب آماده است' : 'Morning cortisol window cleared')}
+                    ? (t("Right now is your peak first-cup window ✦"))
+                    : (t("Morning cortisol window cleared"))}
               </div>
             </div>
           </div>
@@ -137,7 +138,7 @@ export function CaffeineTodayTab({
             <CardIcon name="moon" tone="purple" size="sm" />
             <div className="min-w-0 flex-1">
               <h4 className="m-0 text-xs font-black text-purple-800 dark:text-purple-200">
-                {isFa ? 'حالت محافظت از خواب فعال است' : 'Sleep Protection Mode Active'}
+                {t("Sleep Protection Mode Active")}
               </h4>
               <p className="m-0 mt-1 text-[11px] leading-relaxed text-(--label-2)">
                 {isFa
@@ -154,7 +155,7 @@ export function CaffeineTodayTab({
                   className="inline-flex min-h-9 cursor-pointer items-center gap-1 rounded-xl border border-purple-500/25 bg-purple-600 px-3 text-[11px] font-black text-white hover:bg-purple-700"
                 >
                   <Icon name="coffee" size={12} />
-                  <span>{isFa ? 'دی‌کف (+۵mg)' : 'Decaf (+5mg)'}</span>
+                  <span>{t("Decaf (+5mg)")}</span>
                 </button>
                 {onAddWater && (
                   <button
@@ -163,7 +164,7 @@ export function CaffeineTodayTab({
                     className="inline-flex min-h-9 cursor-pointer items-center gap-1 rounded-xl border border-sky-500/25 bg-sky-500/12 px-3 text-[11px] font-black text-sky-700 hover:bg-sky-500/20 dark:text-sky-300"
                   >
                     <Icon name="drop" size={12} />
-                    <span>{isFa ? 'یک لیوان آب (+۲۵۰ml)' : 'Glass of Water (+250ml)'}</span>
+                    <span>{t("Glass of Water (+250ml)")}</span>
                   </button>
                 )}
               </div>
@@ -179,10 +180,10 @@ export function CaffeineTodayTab({
             <CardIcon name="coffee" tone="coffee" size="sm" />
             <div>
               <h3 className="m-0 text-sm font-black text-(--label)">
-                {isFa ? 'ثبت سریع نوشیدنی' : 'Quick Log Drink'}
+                {t("Quick Log Drink")}
               </h3>
               <p className="m-0 mt-0.5 text-[11px] text-(--label-2)">
-                {isFa ? 'با یک لمس برای همین لحظه ثبت می‌شود' : 'One-tap log for right now'}
+                {t("One-tap log for right now")}
               </p>
             </div>
           </div>
@@ -193,7 +194,7 @@ export function CaffeineTodayTab({
             className="inline-flex min-h-8 cursor-pointer items-center gap-1 rounded-xl border border-[#A77450]/25 bg-[#A77450]/10 px-2.5 text-[11px] font-bold text-[#8A5A38] hover:bg-[#A77450]/15 dark:text-[#DFB494]"
           >
             <Icon name={showAddPreset ? 'xmark' : 'plus'} size={12} />
-            <span>{isFa ? 'دلخواه' : 'Custom'}</span>
+            <span>{t("Custom")}</span>
           </button>
         </div>
 
@@ -202,14 +203,14 @@ export function CaffeineTodayTab({
             const isPre = drink.kind === 'pre_workout'
             const shortLabel =
               drink.id === 'espresso'
-                ? (isFa ? 'اسپرسو' : 'Esp')
+                ? (t("Esp"))
                 : drink.id === 'double_espresso'
-                  ? (isFa ? 'دبل' : 'Dbl')
+                  ? (t("Dbl"))
                   : drink.id === 'brew'
-                    ? (isFa ? 'دمی' : 'Brew')
+                    ? (t("Brew"))
                     : drink.id === 'tea_black'
-                      ? (isFa ? 'چای' : 'Tea')
-                      : (isFa ? 'پمپ' : 'Pre')
+                      ? (t("Tea"))
+                      : (t("Pre"))
             return (
               <button
                 key={drink.id}
@@ -255,7 +256,7 @@ export function CaffeineTodayTab({
                   <button
                     type="button"
                     onClick={() => onRemoveCustomPreset(p.id)}
-                    aria-label={isFa ? 'حذف نوشیدنی دلخواه' : 'Remove preset'}
+                    aria-label={t("Remove preset")}
                     className="flex h-full cursor-pointer items-center border-0 border-s border-[#A77450]/20 bg-transparent px-1.5 text-[#8A5A38]/70 hover:text-rose-600 dark:text-[#DFB494]/70"
                   >
                     <Icon name="xmark" size={11} />
@@ -273,7 +274,7 @@ export function CaffeineTodayTab({
               type="text"
               value={presetName}
               onChange={e => setPresetName(e.target.value)}
-              placeholder={isFa ? 'نام (مثلاً پمپ من)' : 'Name (e.g. My Brew)'}
+              placeholder={t("Name (e.g. My Brew)")}
               required
               className="min-w-0 flex-1 rounded-xl border border-black/10 bg-(--surface-2) px-2.5 py-2 text-xs font-bold text-(--label) dark:border-white/10"
             />
@@ -291,7 +292,7 @@ export function CaffeineTodayTab({
               type="submit"
               className="min-h-9 cursor-pointer rounded-xl bg-[#A77450] px-3 text-xs font-black text-white hover:bg-[#8A5A38]"
             >
-              {isFa ? 'ذخیره' : 'Save'}
+              {t("Save")}
             </button>
           </form>
         )}
@@ -328,14 +329,14 @@ export function CaffeineTodayTab({
             <CardIcon name="bookmark" tone="coffee" size="sm" />
             <div>
               <h3 className="m-0 text-sm font-black text-(--label)">
-                {isFa ? 'ثبت‌های این روز' : 'Today Intake Logs'}
+                {t("Today Intake Logs")}
               </h3>
               <p className="m-0 mt-0.5 text-[11px] text-(--label-2)">
                 {dayLog.entries.length > 0
                   ? (isFa
                       ? `${toPersianDigits(dayLog.entries.length)} نوبت · تگ واکنش بدنت را بزن`
                       : `${dayLog.entries.length} entries · Tap your body reaction`)
-                  : (isFa ? 'فهرست نوشیدنی‌های کافئین‌دار' : 'Your caffeine timeline')}
+                  : (t("Your caffeine timeline"))}
               </p>
             </div>
           </div>
@@ -352,8 +353,8 @@ export function CaffeineTodayTab({
             <Icon name={dayLog.confirmed ? 'check' : 'plus'} size={12} />
             <span>
               {dayLog.confirmed
-                ? (isFa ? 'روز تأیید شد' : 'Confirmed')
-                : (isFa ? 'تأیید روز' : 'Confirm Day')}
+                ? (t("Confirmed"))
+                : (t("Confirm Day"))}
             </span>
           </button>
         </div>
@@ -363,8 +364,8 @@ export function CaffeineTodayTab({
             <Icon name="coffee" size={26} className="mx-auto mb-2 text-[#A77450]/50" />
             <p className="m-0 font-bold">
               {dayLog.confirmed
-                ? (isFa ? 'روز بدون کافئین تأیید شده است ✦' : 'Confirmed zero-caffeine day ✦')
-                : (isFa ? 'هنوز فنجانی برای این روز ثبت نشده است.' : 'No drinks logged yet.')}
+                ? (t("Confirmed zero-caffeine day ✦"))
+                : (t("No drinks logged yet."))}
             </p>
           </div>
         ) : (
@@ -390,7 +391,7 @@ export function CaffeineTodayTab({
                         </div>
                         <div className="mt-0.5 truncate text-[10.5px] text-(--label-2)">
                           {formatTime24(entryTime, isFa)} · {toPersianDigits(entry.servings || 1)}{' '}
-                          {isFa ? 'وعده' : 'srv'}
+                          {t("srv")}
                           {entry.note ? ` · ${entry.note}` : ''}
                         </div>
                       </div>
@@ -404,7 +405,7 @@ export function CaffeineTodayTab({
                         type="button"
                         onClick={() => onEditEntry(entry)}
                         className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg bg-black/5 text-(--label-2) hover:text-(--label) dark:bg-white/10"
-                        aria-label={isFa ? 'ویرایش' : 'Edit'}
+                        aria-label={t("Edit")}
                       >
                         <Icon name="slider" size={12} />
                       </button>
@@ -412,7 +413,7 @@ export function CaffeineTodayTab({
                         type="button"
                         onClick={() => onDeleteEntry(entry.id)}
                         className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg bg-rose-500/10 text-rose-600 hover:bg-rose-500/20 dark:text-rose-400"
-                        aria-label={isFa ? 'حذف' : 'Delete'}
+                        aria-label={t("Delete")}
                       >
                         <Icon name="trash" size={12} />
                       </button>
@@ -455,10 +456,10 @@ export function CaffeineTodayTab({
           <CardIcon name="dumbbell" tone="coffee" size="sm" />
           <div>
             <h3 className="m-0 text-sm font-black text-(--label)">
-              {isFa ? 'بهینه‌ساز پمپ قبل تمرین' : 'Pre-Workout Ergogenic Timing'}
+              {t("Pre-Workout Ergogenic Timing")}
             </h3>
             <p className="m-0 mt-0.5 text-[11px] text-(--label-2)">
-              {isFa ? 'اوج غلظت پلاسمایی ۴۵ تا ۶۰ دقیقه پس از مصرف' : 'Peak plasma concentration 45–60 min post-intake'}
+              {t("Peak plasma concentration 45–60 min post-intake")}
             </p>
           </div>
         </div>

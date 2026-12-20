@@ -2,7 +2,7 @@ import React, { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useStore } from '@store/core/useStore.js'
 import { useUI } from '@store/ui/useUI.js'
-import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
+import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import Icon from '@shared/ui/Icon.jsx'
 import {
@@ -97,7 +97,7 @@ function FeaturedAddonCard({ addon, isFa, onOpen }) {
       </div>
 
       <span className="mt-3.5 inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-xl bg-sky-500/12 text-xs font-bold text-sky-700 dark:text-sky-300 transition-colors group-hover:bg-sky-500/18">
-        {isFa ? 'مشاهده' : 'View'}
+        {t("View")}
         <Icon name={isFa ? 'chevronLeft' : 'chevronRight'} size={11} />
       </span>
     </button>
@@ -286,17 +286,17 @@ export default function AddonsMarketplaceView() {
     <div className="narrow pb-24">
       <header className="mb-5 mt-2 flex items-center justify-between gap-3">
         <h1 className="m-0 text-[21px] font-black leading-tight tracking-tight text-[var(--label)]">
-          {isFa ? 'افزودنی‌های بیوپاد' : 'BioPad Add-ons'}
+          {t("BioPad Add-ons")}
         </h1>
 
         <button
           type="button"
           onClick={() => nav(-1)}
-          aria-label={isFa ? 'بازگشت' : 'Back'}
+          aria-label={t("Back")}
           className="iconbtn sp-back active:scale-95"
         >
           <Icon name={isFa ? 'chevronLeft' : 'chevronRight'} />
-          <span className="sr-only">{isFa ? 'بازگشت' : 'Back'}</span>
+          <span className="sr-only">{t("Back")}</span>
         </button>
       </header>
 
@@ -362,7 +362,7 @@ export default function AddonsMarketplaceView() {
             <button
               type="button"
               onClick={() => setSearch('')}
-              aria-label={isFa ? 'پاک کردن جست‌وجو' : 'Clear search'}
+              aria-label={t("Clear search")}
               className="absolute end-2 top-1/2 grid h-7 w-7 -translate-y-1/2 place-items-center rounded-full text-[var(--label-3)] transition-colors hover:bg-[var(--surface-2)] hover:text-[var(--label)]"
             >
               <Icon name="xmark" size={11} />
@@ -374,7 +374,7 @@ export default function AddonsMarketplaceView() {
           type="button"
           onClick={() => setFiltersOpen(open => !open)}
           aria-expanded={filtersOpen}
-          aria-label={isFa ? 'فیلتر و مرتب‌سازی' : 'Filter and sort'}
+          aria-label={t("Filter and sort")}
           className={`relative grid size-11 shrink-0 place-items-center rounded-2xl shadow-xs transition-colors cursor-pointer ${
             filtersOpen || activeFilterCount > 0
               ? 'bg-sky-500/14 text-sky-700 dark:text-sky-300'
@@ -393,7 +393,7 @@ export default function AddonsMarketplaceView() {
       {filtersOpen && (
         <div className="mb-6 space-y-3.5 rounded-3xl bg-[var(--surface)] p-4 shadow-sm">
           <FilterRow
-            label={isFa ? 'مرتب‌سازی' : 'Sort by'}
+            label={t("Sort by")}
             options={SORTS}
             value={sort}
             onChange={setSort}
@@ -401,7 +401,7 @@ export default function AddonsMarketplaceView() {
             columns={3}
           />
           <FilterRow
-            label={isFa ? 'وضعیت' : 'Status'}
+            label={t("Status")}
             options={STATUS_FILTERS}
             value={statusFilter}
             onChange={setStatusFilter}
@@ -409,7 +409,7 @@ export default function AddonsMarketplaceView() {
             columns={3}
           />
           <FilterRow
-            label={isFa ? 'نوع دسترسی' : 'Access'}
+            label={t("Access")}
             options={ACCESS_FILTERS}
             value={accessFilter}
             onChange={setAccessFilter}
@@ -417,7 +417,7 @@ export default function AddonsMarketplaceView() {
             columns={4}
           />
           <FilterRow
-            label={isFa ? 'سخت‌افزار' : 'Hardware'}
+            label={t("Hardware")}
             options={DEVICE_FILTERS}
             value={deviceFilter}
             onChange={setDeviceFilter}
@@ -426,7 +426,7 @@ export default function AddonsMarketplaceView() {
           />
           <div className="flex items-center justify-between border-t border-[var(--border)] pt-2.5">
             <span className="text-[10.5px] font-bold text-[var(--label-3)]">
-              {toPersianDigits(sortedList.length)} {isFa ? 'ماژول' : 'modules'}
+              {toPersianDigits(sortedList.length)} {t("modules")}
             </span>
             <button
               type="button"
@@ -434,7 +434,7 @@ export default function AddonsMarketplaceView() {
               className="inline-flex items-center gap-1 text-[10.5px] font-black text-[#0284C7]"
             >
               <Icon name="arrowPath" size={11} />
-              {isFa ? 'پاک کردن فیلترها' : 'Reset filters'}
+              {t("Reset filters")}
             </button>
           </div>
         </div>
@@ -447,7 +447,7 @@ export default function AddonsMarketplaceView() {
               {isFa ? `نتایج «${search.trim()}»` : `Results for "${search.trim()}"`}
             </h2>
             <span className="shrink-0 whitespace-nowrap text-[10.5px] font-bold text-[var(--label-3)]">
-              {toPersianDigits(sortedList.length)} {isFa ? 'ماژول' : 'modules'}
+              {toPersianDigits(sortedList.length)} {t("modules")}
             </span>
           </div>
 
@@ -464,7 +464,7 @@ export default function AddonsMarketplaceView() {
                 onClick={resetFilters}
                 className="mt-3 rounded-xl bg-[#0284C7] px-4 py-2 text-[11.5px] font-black text-white"
               >
-                {isFa ? 'نمایش همه افزودنی‌ها' : 'Show all add-ons'}
+                {t("Show all add-ons")}
               </button>
             </div>
           ) : (
@@ -490,7 +490,7 @@ export default function AddonsMarketplaceView() {
               <SectionHeader
                 icon="sparkles"
                 color="#0284C7"
-                title={isFa ? 'پیشنهاد برای شروع' : 'Start here'}
+                title={t("Start here")}
               />
 
               <div className="flex snap-x snap-mandatory gap-3 overflow-x-auto scrollbar-none pb-2 pt-0.5">
@@ -522,7 +522,7 @@ export default function AddonsMarketplaceView() {
                     onClick={() => setStatusFilter('active')}
                     className="shrink-0 whitespace-nowrap rounded-full bg-sky-500/10 px-3 py-1 text-[11px] font-bold text-sky-700 dark:text-sky-300 transition-colors hover:bg-sky-500/16 cursor-pointer"
                   >
-                    {isFa ? 'مدیریت' : 'Manage'}
+                    {t("Manage")}
                   </button>
                 }
               />
@@ -563,7 +563,7 @@ export default function AddonsMarketplaceView() {
                   subtitle={isFa ? shelf.group.blurb : undefined}
                   trailing={
                     <span className="shrink-0 whitespace-nowrap rounded-full bg-[var(--surface-2)] px-2.5 py-0.5 text-[11px] font-semibold text-[var(--label-2)] tabular-nums">
-                      {toPersianDigits(shelf.items.length)} {isFa ? 'افزودنی' : 'add-ons'}
+                      {toPersianDigits(shelf.items.length)} {t("add-ons")}
                     </span>
                   }
                 />
@@ -588,14 +588,14 @@ export default function AddonsMarketplaceView() {
               <div className="rounded-3xl border border-dashed border-[var(--border)] bg-[var(--surface-2)] px-4 py-10 text-center">
                 <Icon name="filter" size={22} className="mx-auto mb-2 text-[var(--label-3)]" />
                 <p className="m-0 text-[12px] font-bold text-[var(--label-2)]">
-                  {isFa ? 'با این فیلترها افزودنی‌ای پیدا نشد.' : 'No add-ons match these filters.'}
+                  {t("No add-ons match these filters.")}
                 </p>
                 <button
                   type="button"
                   onClick={resetFilters}
                   className="mt-3 rounded-xl bg-[#0284C7] px-4 py-2 text-[11.5px] font-black text-white"
                 >
-                  {isFa ? 'پاک کردن فیلترها' : 'Reset filters'}
+                  {t("Reset filters")}
                 </button>
               </div>
             )}

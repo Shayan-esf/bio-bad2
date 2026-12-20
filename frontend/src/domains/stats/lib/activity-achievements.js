@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n-core.js'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { buildWidgetAchievement } from '@shared/ui/stat-widgets/widget-tiers.js'
 
@@ -104,7 +105,7 @@ export function getActivityAchievement({
   let basis
   if (statKey === 'weight') {
     basis = bwDelta30 === null || bwDelta30 === undefined
-      ? (isFa ? 'هنوز توزینی در ۳۰ روز اخیر ثبت نشده است' : 'No weigh-in logged in the last 30 days')
+      ? (t("No weigh-in logged in the last 30 days"))
       : (isFa
         ? `بر پایه تغییر ${num(Math.round(bwDelta30 * 10) / 10)} در ۳۰ روز · باند بهینه ۰.۵ تا ۱.۵`
         : `From a ${Math.round(bwDelta30 * 10) / 10} change over 30 days · optimal band 0.5-1.5`)

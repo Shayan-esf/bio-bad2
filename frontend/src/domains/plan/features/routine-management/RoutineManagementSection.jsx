@@ -63,7 +63,7 @@ export default function RoutineManagementSection({ S, update, nav }) {
   }))
 
   const addRoutine = () => {
-    const r = { id: uid(), name: isFa ? 'روتین جدید' : t('New routine'), emoji: DEFAULT_GLYPH, ex: [] }
+    const r = { id: uid(), name: t("New routine"), emoji: DEFAULT_GLYPH, ex: [] }
     update(s => { s.routines.push(r) })
     nav('/plan/r/' + r.id)
   }
@@ -71,7 +71,7 @@ export default function RoutineManagementSection({ S, update, nav }) {
   const addWarmupRoutine = () => {
     const r = {
       id: uid(),
-      name: isFa ? 'گرم کردن و موبیلیتی کامل' : 'Full Warm-up & Mobility',
+      name: t("Full Warm-up & Mobility"),
       emoji: 'flame',
       type: 'warmup',
       category: 'warmup',
@@ -84,14 +84,14 @@ export default function RoutineManagementSection({ S, update, nav }) {
       ]
     }
     update(s => { s.routines.push(r) })
-    useUI.getState().toast(isFa ? 'روتین گرم کردن ایجاد شد' : 'Warm-up routine created')
+    useUI.getState().toast(t("Warm-up routine created"))
     nav('/plan/r/' + r.id)
   }
 
   const addCardioRoutine = () => {
     const r = {
       id: uid(),
-      name: isFa ? 'هوازی و چربی‌سوزی HIIT' : 'HIIT & Cardio Blast',
+      name: t("HIIT & Cardio Blast"),
       emoji: 'figureRun',
       type: 'cardio',
       category: 'cardio',
@@ -102,14 +102,14 @@ export default function RoutineManagementSection({ S, update, nav }) {
       ]
     }
     update(s => { s.routines.push(r) })
-    useUI.getState().toast(isFa ? 'روتین هوازی ایجاد شد' : 'Cardio routine created')
+    useUI.getState().toast(t("Cardio routine created"))
     nav('/plan/r/' + r.id)
   }
 
   const remove = r => deleteRoutineWithUndo(r.id)
 
   const duplicate = r => {
-    const copy = copyRoutine(r, isFa ? 'کپی' : t('Copy'))
+    const copy = copyRoutine(r, t("Copy"))
     update(s => {
       const at = s.routines.findIndex(x => x.id === r.id)
       s.routines.splice(at < 0 ? s.routines.length : at + 1, 0, copy)
@@ -151,42 +151,42 @@ export default function RoutineManagementSection({ S, update, nav }) {
 
   const handleCreateRoutine = () => {
     menuSheet({
-      title: isFa ? 'افزودن روتین تمرینی' : t('Add Routine'),
+      title: t("Add Routine"),
       items: [
         {
           icon: 'sparkles',
-          label: isFa ? 'ساخت هوشمند با متن (هوش مصنوعی)' : 'Smart Text-to-Routine (AI)',
-          sub: isFa ? 'تایپ یا کپی متن تمرین و استخراج خودکار حرکات' : 'Write workout in plain text and parse automatically',
+          label: t("Smart Text-to-Routine (AI)"),
+          sub: t("Write workout in plain text and parse automatically"),
           onClick: () => useUI.getState().openSheet(close => <TextToRoutineSheet close={close} />),
         },
         {
           icon: 'plus',
-          label: isFa ? 'روتین جدید (خالی)' : t('New blank routine'),
-          sub: isFa ? 'تعریف حرکات، ست‌ها و هدف‌ها از صفر' : 'Create an empty routine from scratch',
+          label: t("New blank routine"),
+          sub: t("Create an empty routine from scratch"),
           onClick: addRoutine,
         },
         {
           icon: 'dumbbell',
-          label: isFa ? 'بانک برنامه‌های تمرینی (۱۰ برنامه آماده)' : 'Curated Routine Bank',
-          sub: isFa ? 'فول‌بادی، بالاتنه/پایین‌تنه، آرنولد، خانگی، ۵×۵ و محافظ مفاصل' : 'Splits, home, strength 5x5 & joint-safe programs',
+          label: t("Curated Routine Bank"),
+          sub: t("Splits, home, strength 5x5 & joint-safe programs"),
           onClick: () => useUI.getState().openSheet(close => <RoutineBankSheet close={close} />),
         },
         {
           icon: 'flame',
-          label: isFa ? 'روتین گرم کردن و موبیلیتی' : 'Warm-up & Mobility',
-          sub: isFa ? 'شامل ۵ حرکت آماده‌سازی مفاصل و پویایی' : 'Standard pre-workout mobility routine',
+          label: t("Warm-up & Mobility"),
+          sub: t("Standard pre-workout mobility routine"),
           onClick: addWarmupRoutine,
         },
         {
           icon: 'figureRun',
-          label: isFa ? 'روتین هوازی و چربی‌سوزی HIIT' : 'HIIT & Cardio',
-          sub: isFa ? 'تمرینات اینتروال هوازی و استقامتی' : 'Conditioning & fat-loss interval template',
+          label: t("HIIT & Cardio"),
+          sub: t("Conditioning & fat-loss interval template"),
           onClick: addCardioRoutine,
         },
         {
           icon: 'clipboard',
-          label: isFa ? 'بارگذاری برنامه پیشنهادی استاندارد' : t('Load starter plan'),
-          sub: isFa ? 'الگوهای آماده ۳، ۴ یا ۵ روزه' : 'Proven 3, 4, or 5-day training splits',
+          label: t("Load starter plan"),
+          sub: t("Proven 3, 4, or 5-day training splits"),
           onClick: starterPlanSheet,
         },
       ],
@@ -209,7 +209,7 @@ export default function RoutineManagementSection({ S, update, nav }) {
               className="inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-xl border border-[var(--sep)] bg-[var(--surface)] px-2.5 text-xs font-bold text-[var(--label-2)] hover:bg-[var(--surface-2)] focus-visible:outline-2 focus-visible:outline-offset-2"
             >
               <Icon name={edit ? 'check' : 'chevronsUpDown'} size={13} />
-              {edit ? (isFa ? 'اتمام ویرایش' : t('Done')) : (isFa ? 'ویرایش ترتیب' : t('Edit'))}
+              {edit ? (t("Done")) : (t("Edit"))}
             </button>
           )}
           {!edit && routines.length > 0 && (
@@ -219,7 +219,7 @@ export default function RoutineManagementSection({ S, update, nav }) {
               className="inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-xl bg-[var(--primary-action)] px-3 text-xs font-bold text-[var(--on-primary)] hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2"
             >
               <Icon name="plus" size={13} />
-              {isFa ? 'روتین جدید' : t('New routine')}
+              {t("New routine")}
             </button>
           )}
         </div>
@@ -227,7 +227,7 @@ export default function RoutineManagementSection({ S, update, nav }) {
 
       {edit && (
         <p className="m-0 px-0.5 text-xs leading-relaxed text-[var(--label-2)]">
-          {isFa ? 'دستگیرهٔ کنار هر روتین را بکشید تا ترتیب عوض شود.' : 'Drag a routine by its handle to change its order.'}
+          {t("Drag a routine by its handle to change its order.")}
         </p>
       )}
 
@@ -238,7 +238,7 @@ export default function RoutineManagementSection({ S, update, nav }) {
             <Icon name="dumbbell" size={24} />
           </div>
           <div className="text-base font-extrabold text-[var(--label-1)]">
-            {isFa ? 'هنوز روتینی ایجاد نشده است' : t('No routines yet.')}
+            {t("No routines yet.")}
           </div>
           <div className="text-xs text-[var(--label-2)] max-w-xs leading-relaxed">
             {isFa
@@ -249,7 +249,7 @@ export default function RoutineManagementSection({ S, update, nav }) {
             <FirstPlanButton className="min-h-12 w-full rounded-xl bg-black px-4 font-bold text-white dark:bg-white dark:text-black" />
             <button type="button" onClick={addRoutine} className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl border border-[var(--sep)] bg-[var(--surface-2)] px-4 text-sm font-bold text-[var(--label-1)]">
               <Icon name="plus" size={18} />
-              <span>{isFa ? 'ساخت دستی' : 'Create manually'}</span>
+              <span>{t("Create manually")}</span>
             </button>
 
           </div>
@@ -284,9 +284,9 @@ export default function RoutineManagementSection({ S, update, nav }) {
           return swipe ? (
             <SwipeRow
               key={r.id}
-              deleteLabel={isFa ? 'حذف' : t('Delete')}
+              deleteLabel={t("Delete")}
               onDelete={() => remove(r)}
-              actions={[{ label: isFa ? 'کپی' : t('Copy'), onClick: () => duplicate(r), color: 'var(--blue)' }]}
+              actions={[{ label: t("Copy"), onClick: () => duplicate(r), color: 'var(--blue)' }]}
             >
               {card}
             </SwipeRow>

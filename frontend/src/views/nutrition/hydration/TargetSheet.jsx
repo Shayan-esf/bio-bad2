@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import { useState } from 'react'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import {
@@ -56,7 +57,7 @@ export function TargetSheet({ close, S, update, isFa }) {
   return (
     <div style={{ padding: 18, direction: isFa ? 'rtl' : 'ltr' }}>
       <h3 style={{ margin: 0, fontSize: 16, fontWeight: 700 }}>
-        {isFa ? 'تنظیم هدف روزانه مصرف آب' : 'Daily Hydration Target'}
+        {t("Daily Hydration Target")}
       </h3>
       <div className="muted small" style={{ marginTop: 4, marginBottom: 14 }}>
         {isFa
@@ -96,7 +97,7 @@ export function TargetSheet({ close, S, update, isFa }) {
           }}
         >
           <Icon name="sparkles" style={{ fontSize: 13 }} />
-          <span>{isFa ? 'محاسبه هوشمند (وزن و تمرین)' : 'Smart (Weight & Activity)'}</span>
+          <span>{t("Smart (Weight & Activity)")}</span>
         </button>
 
         <button
@@ -119,7 +120,7 @@ export function TargetSheet({ close, S, update, isFa }) {
           }}
         >
           <Icon name="slider" style={{ fontSize: 13 }} />
-          <span>{isFa ? 'دستی (حجم ثابت)' : 'Manual (Fixed)'}</span>
+          <span>{t("Manual (Fixed)")}</span>
         </button>
       </div>
 
@@ -129,7 +130,7 @@ export function TargetSheet({ close, S, update, isFa }) {
           <div style={{ marginBottom: 14 }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
               <label style={{ fontSize: 12, fontWeight: 700, color: 'var(--label)' }}>
-                {isFa ? 'وزن ورزشکار (کیلوگرم)' : 'Athlete Bodyweight (kg)'}
+                {t("Athlete Bodyweight (kg)")}
               </label>
               {lastBw && (
                 <button
@@ -164,7 +165,7 @@ export function TargetSheet({ close, S, update, isFa }) {
           {/* Activity / Sweat Ratio Selection */}
           <div style={{ marginBottom: 14 }}>
             <label style={{ display: 'block', fontSize: 12, fontWeight: 700, marginBottom: 6, color: 'var(--label)' }}>
-              {isFa ? 'ضریب مصرف آب بر اساس تعریق و شدت فعالیت' : 'Hydration Activity Level'}
+              {t("Hydration Activity Level")}
             </label>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
               {HYDRATION_ACTIVITY_RATIOS.map(item => {
@@ -223,7 +224,7 @@ export function TargetSheet({ close, S, update, isFa }) {
             >
               <div>
                 <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--label)' }}>
-                  {isFa ? '+۵۰۰ میلی‌لیتر در روزهای تمرین' : '+500ml on Workout Days'}
+                  {t("+500ml on Workout Days")}
                 </div>
                 <div className="muted small" style={{ fontSize: 11, marginTop: 2 }}>
                   {isFa
@@ -265,7 +266,7 @@ export function TargetSheet({ close, S, update, isFa }) {
             >
               <div>
                 <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--label)' }}>
-                  {isFa ? '+۴۰۰ میلی‌لیتر بابت مصرف کراتین' : '+400ml for Creatine Use'}
+                  {t("+400ml for Creatine Use")}
                 </div>
                 <div className="muted small" style={{ fontSize: 11, marginTop: 2 }}>
                   {isFa
@@ -307,7 +308,7 @@ export function TargetSheet({ close, S, update, isFa }) {
             >
               <div>
                 <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--label)' }}>
-                  {isFa ? '+۳۵۰ میلی‌لیتر در فصول گرم و تعریق بالا' : '+350ml Hot Weather / High Sweat'}
+                  {t("+350ml Hot Weather / High Sweat")}
                 </div>
                 <div className="muted small" style={{ fontSize: 11, marginTop: 2 }}>
                   {isFa
@@ -347,13 +348,13 @@ export function TargetSheet({ close, S, update, isFa }) {
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <div>
                 <span className="muted small" style={{ fontSize: 11 }}>
-                  {isFa ? 'هدف محاسبه‌شده روز عادی / روز تمرین:' : 'Calculated Goal (Rest / Workout):'}
+                  {t("Calculated Goal (Rest / Workout):")}
                 </span>
                 <div style={{ fontSize: 15, fontWeight: 800, color: 'var(--label)', marginTop: 2 }}>
                   {toPersianDigits(computedBaseTarget)} ml
                   {workoutAdd && (
                     <span style={{ color: 'var(--blue)', fontSize: 13, marginRight: 6 }}>
-                      ({toPersianDigits(computedWorkoutTarget)} ml {isFa ? 'در روز تمرین' : 'on workout days'})
+                      ({toPersianDigits(computedWorkoutTarget)} ml {t("on workout days")})
                     </span>
                   )}
                 </div>
@@ -369,7 +370,7 @@ export function TargetSheet({ close, S, update, isFa }) {
                   fontWeight: 700,
                 }}
               >
-                {isFa ? 'هوشمند ✦' : 'Smart ✦'}
+                {t("Smart ✦")}
               </div>
             </div>
 
@@ -411,14 +412,14 @@ export function TargetSheet({ close, S, update, isFa }) {
             type="number"
             value={manualVal}
             onChange={e => setManualVal(e.target.value)}
-            placeholder={isFa ? 'حجم به میلی‌لیتر (مثلاً ۳۰۰۰)' : 'Target in ml'}
+            placeholder={t("Target in ml")}
             style={{ marginBottom: 16 }}
           />
         </div>
       )}
 
       <Button variant="primary" onClick={handleSave} style={{ width: '100%' }}>
-        {isFa ? 'ذخیره هدف' : 'Save Target'}
+        {t("Save Target")}
       </Button>
     </div>
   )

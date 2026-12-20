@@ -1,7 +1,7 @@
 // Bottom sheet to add BioPad Quick Settings Tiles (Today's Workout & Gym Pass) on Android 13+.
 import React, { useEffect, useState } from 'react'
 import { Section, Row, Button } from '@shared/ui/controls.jsx'
-import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
+import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import { canAddQuickTile, addQuickTile } from '../platform/widgets-bridge.js'
 
 export default function QuickTilesSheet({ toast, close }) {
@@ -18,11 +18,11 @@ export default function QuickTilesSheet({ toast, close }) {
     const status = await addQuickTile(tile)
     setBusy(null)
     if (status === 'added') {
-      toast?.(isFa ? 'کاشی به پنل دسترسی سریع اضافه شد.' : 'Tile added to Quick Settings.')
+      toast?.(t("Tile added to Quick Settings."))
     } else if (status === 'already') {
-      toast?.(isFa ? 'این کاشی قبلاً اضافه شده است.' : 'This tile is already in Quick Settings.')
+      toast?.(t("This tile is already in Quick Settings."))
     } else {
-      toast?.(isFa ? 'نوار اعلان گوشی را پایین بکشید و از دکمه ویرایش کاشی بیوپاد را اضافه کنید.' : 'Pull down Quick Settings and tap Edit to add BioPad tiles.')
+      toast?.(t("Pull down Quick Settings and tap Edit to add BioPad tiles."))
     }
   }
 
@@ -30,7 +30,7 @@ export default function QuickTilesSheet({ toast, close }) {
     <div className="space-y-3">
       <div>
         <h3 className="text-base font-extrabold text-[#0a090a] dark:text-white">
-          {isFa ? 'کاشی‌های پنل اعلان (Quick Settings)' : 'Quick Settings Tiles'}
+          {t("Quick Settings Tiles")}
         </h3>
         <p className="mt-1 text-xs leading-relaxed text-[#6b7280] dark:text-slate-400">
           {isFa
@@ -43,23 +43,23 @@ export default function QuickTilesSheet({ toast, close }) {
         <Row
           icon="dumbbell"
           iconTint="#155dfc"
-          title={isFa ? 'تمرین امروز' : "Today's Workout"}
-          subtitle={isFa ? 'نمایش برنامه امروز و شروع فوری تمرین' : 'Shows today’s routine and opens workout'}
+          title={t("Today's Workout")}
+          subtitle={t("Shows today’s routine and opens workout")}
           accessory={canAdd ? 'chevron' : 'none'}
           onClick={() => !busy && onAdd('today')}
         />
         <Row
           icon="qr"
           iconTint="#7131f5"
-          title={isFa ? 'کارت باشگاه' : 'Gym Pass'}
-          subtitle={isFa ? 'باز کردن سریع QR ورود به باشگاه' : 'Instant access to your gym check-in QR'}
+          title={t("Gym Pass")}
+          subtitle={t("Instant access to your gym check-in QR")}
           accessory={canAdd ? 'chevron' : 'none'}
           onClick={() => !busy && onAdd('pass')}
         />
       </Section>
 
       <Button variant="primary" onClick={close}>
-        {isFa ? 'بستن' : 'Done'}
+        {t("Done")}
       </Button>
     </div>
   )

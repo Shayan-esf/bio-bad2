@@ -20,7 +20,7 @@ export const dailyIds = ['today', 'water', 'fasting', 'kcal', 'meals']
 
 export function drawDaily(c, id, s, dark) {
   const fa = s.isFa
-  const t = (a,b) => fa ? a : b
+  const pick = (a, b) => (fa ? a : b)
   const n = value => fmtWidgetNum(value, fa)
   const w = c.canvas.width
   const hero = id === 'today'
@@ -124,7 +124,7 @@ export function drawDaily(c, id, s, dark) {
         c.restore()
       })
     }
-    const title = d.title || t('تمرین امروز','Today’s workout')
+    const title = d.title || pick('تمرین امروز','Today’s workout')
     const lines = ['']
     const limit = w - 56
     c.font = '900 35px IRANYekanXFaNum, system-ui'
@@ -135,7 +135,7 @@ export function drawDaily(c, id, s, dark) {
       else lines[lines.length-1] = next
     }
     const firstY = 284 - (lines.length-1)*42
-    const subtitle = d.active ? t('در حال تمرین','In progress') : d.done ? t('انجام شد','Completed') : d.sessionLabel
+    const subtitle = d.active ? pick('در حال تمرین','In progress') : d.done ? pick('انجام شد','Completed') : d.sessionLabel
     if (subtitle) line(subtitle, firstY-43, 26, blue, limit)
     lines.forEach((text,i) => {
       c.font = '900 35px IRANYekanXFaNum, system-ui'
@@ -176,17 +176,17 @@ export function drawDaily(c, id, s, dark) {
       for(let i=0;i<5;i++) box(x+18,100+i*26,20,4,2,'#ffffffcd')
       c.restore()
     }
-    line(t('آب امروز','Hydration'),50,26,ink,160)
+    line(pick('آب امروز','Hydration'),50,26,ink,160)
     line(fmtWidgetDecimal(v/1000,fa,2),110,52,blue,280)
-    line(t('از '+fmtWidgetDecimal(g/1000,fa,2)+' لیتر','of '+g/1000+' L'),157,23,sub,280)
-    line(v>=g?t('هدف تکمیل شد','Goal met'):t(n(Math.ceil((g-v)/250))+' لیوان مانده',Math.ceil((g-v)/250)+' to go'),208,22,ink,280)
+    line(pick('از '+fmtWidgetDecimal(g/1000,fa,2)+' لیتر','of '+g/1000+' L'),157,23,sub,280)
+    line(v>=g?pick('هدف تکمیل شد','Goal met'):pick(n(Math.ceil((g-v)/250))+' لیوان مانده',Math.ceil((g-v)/250)+' to go'),208,22,ink,280)
     box(20,250,200,73,30,track)
     box(230,250,260,73,30,blue)
     const primary = pixel ? '#172b45' : dark ? '#082457' : '#fff'
-    label(t('لیوان','Glass'),340,273,22,primary,91)
-    label(t('۲۵۰','250 ml'),340,301,22,primary,95)
-    label(t('بطری','Bottle'),100,273,21,blue,76)
-    label(t('۵۰۰','500 ml'),100,301,21,blue,76)
+    label(pick('لیوان','Glass'),340,273,22,primary,91)
+    label(pick('۲۵۰','250 ml'),340,301,22,primary,95)
+    label(pick('بطری','Bottle'),100,273,21,blue,76)
+    label(pick('۵۰۰','500 ml'),100,301,21,blue,76)
     box(164,264,16,8,3,blue)
     box(167,271,10,9,2,blue)
     box(159,277,26,32,8,blue)
@@ -207,24 +207,24 @@ export function drawDaily(c, id, s, dark) {
       const r = i%4===0 ? 4 : 2
       box(x+88*Math.cos(angle)-r,170+88*Math.sin(angle)-r,r*2,r*2,r,blue)
     }
-    label(n(f.pct)+t('٪','%'),x,154,43,ink,145)
-    label(t(f.protocol.shortFa,f.protocol.id.replace('_',':')),x,202,25,blue)
+    label(n(f.pct)+pick('٪','%'),x,154,43,ink,145)
+    label(pick(f.protocol.shortFa,f.protocol.id.replace('_',':')),x,202,25,blue)
     const end = formatClock(f.endMs ?? f.nowMs+f.protocol.fastHours*3600000,{isFa:fa,nowMs:f.nowMs})
-    line(eat?t('پنجره تغذیه','Eating window'):t('فستینگ متناوب','Intermittent fasting'),58,31,ink,372)
+    line(eat?pick('پنجره تغذیه','Eating window'):pick('فستینگ متناوب','Intermittent fasting'),58,31,ink,372)
     const fixed = !s.livePreview && !idle
-    const caption = f.isStale ? t('زمان شروع را بررسی کن','Check start time')
-      : f.goalReached ? (eat?t('پنجره تمام شد','Window ended'):t('هدف تکمیل شد','Goal reached'))
-      : idle ? t('مدت ناشتایی','Fast length')
-      : fixed ? t('زمان پایان','Ends at') : t('زمان باقی‌مانده','Remaining')
+    const caption = f.isStale ? pick('زمان شروع را بررسی کن','Check start time')
+      : f.goalReached ? (eat?pick('پنجره تمام شد','Window ended'):pick('هدف تکمیل شد','Goal reached'))
+      : idle ? pick('مدت ناشتایی','Fast length')
+      : fixed ? pick('زمان پایان','Ends at') : pick('زمان باقی‌مانده','Remaining')
     line(caption,128,24,sub,370)
-    const clock = idle ? t(n(f.protocol.fastHours)+' ساعت',f.protocol.fastHours+' hours')
+    const clock = idle ? pick(n(f.protocol.fastHours)+' ساعت',f.protocol.fastHours+' hours')
       : fixed || f.goalReached ? end.time : fmtHMS(f.remainingMs,fa)
     const numeric = idle ? '' : fixed || f.goalReached ? formatClock(f.endMs,{isFa:false,nowMs:f.nowMs}).time : fmtHMS(f.remainingMs,false)
     if(pixel && /^\d{1,2}(:\d{2}){1,2}$/.test(numeric)) pixelClock(c,numeric,pos(32),198,fa)
     else line(clock,195,58,blue,365)
     const start = formatClock(f.startMs,{isFa:fa,nowMs:f.nowMs})
-    const detail = idle ? t('آماده شروع','Ready to start')
-      : fixed || f.goalReached ? t('شروع  ·  ','Started  ·  ')+start.text : t('پایان  ·  ','Ends  ·  ')+end.text
+    const detail = idle ? pick('آماده شروع','Ready to start')
+      : fixed || f.goalReached ? pick('شروع  ·  ','Started  ·  ')+start.text : pick('پایان  ·  ','Ends  ·  ')+end.text
     line(detail,272,24,sub,365)
   }
   if (id === 'kcal') {
@@ -232,14 +232,14 @@ export function drawDaily(c, id, s, dark) {
     const x = pos(w-166)
     dial(x, 177, 115, k.value / k.goal)
     label(n(Math.abs(k.goal-k.value)), x, 161, 52, ink, 180)
-    label(k.value > k.goal ? t('بیش از هدف','over goal') : t('کالری باقی‌مانده','kcal remaining'), x, 211, 21, sub, 195)
-    line(t('کالری امروز','Today’s calories'), 42, 27, ink, 355)
-    line(t(n(k.value)+' مصرف‌شده از '+n(k.goal), n(k.value)+' of '+n(k.goal)+' eaten'), 87, 21, sub, 355)
-    const rows = [[t('پروتئین','Protein'),k.protein,k.proteinGoal,'#2563eb'],[t('کربوهیدرات','Carbs'),k.carbs,k.carbsGoal,'#38a6ed'],[t('چربی','Fat'),k.fat,k.fatGoal,'#7c83d9']]
+    label(k.value > k.goal ? pick('بیش از هدف','over goal') : pick('کالری باقی‌مانده','kcal remaining'), x, 211, 21, sub, 195)
+    line(pick('کالری امروز','Today’s calories'), 42, 27, ink, 355)
+    line(pick(n(k.value)+' مصرف‌شده از '+n(k.goal), n(k.value)+' of '+n(k.goal)+' eaten'), 87, 21, sub, 355)
+    const rows = [[pick('پروتئین','Protein'),k.protein,k.proteinGoal,'#2563eb'],[pick('کربوهیدرات','Carbs'),k.carbs,k.carbsGoal,'#38a6ed'],[pick('چربی','Fat'),k.fat,k.fatGoal,'#7c83d9']]
     rows.forEach(([name,val,goal,color],i) => {
       const y = 133 + i * 67
       line(name, y, 22, ink, 180)
-      label(n(val)+' / '+n(goal)+t(' گرم',' g'), pos(374), y, 20, sub, 155, fa?'left':'right')
+      label(n(val)+' / '+n(goal)+pick(' گرم',' g'), pos(374), y, 20, sub, 155, fa?'left':'right')
       if (pixel) {
         const amount = Math.min(30,Math.round(30*val/Math.max(1,goal)))
         for (let j=0;j<30;j++) box(pos(38+j*11.4)-4,y+21,9,9,1,j<amount?ink:track)
@@ -251,9 +251,9 @@ export function drawDaily(c, id, s, dark) {
     })
   }
   if (id === 'meals') {
-    line(t('وعده‌های امروز','Today’s meals'),50,31)
+    line(pick('وعده‌های امروز','Today’s meals'),50,31)
     const count = s.meals.filter(meal => meal.count).length
-    label(t(n(count)+' از ۴ ثبت شده',count+' of 4 logged'),pos(w-32),50,23,sub,250,fa?'left':'right')
+    label(pick(n(count)+' از ۴ ثبت شده',count+' of 4 logged'),pos(w-32),50,23,sub,250,fa?'left':'right')
     const names = fa?['صبحانه','ناهار','شام','میان‌وعده']:['Breakfast','Lunch','Dinner','Snack']
     s.meals.forEach(({count,kcal},i)=>{
       const x = pos(103+i*171)
@@ -276,7 +276,7 @@ export function drawDaily(c, id, s, dark) {
         c.restore()
       }
       label(names[i],x,220,25,ink,142)
-      label(count?n(kcal)+t(' کالری',' kcal'):t('ثبت نشده','No entry'),x,271,21,count?blue:sub,139)
+      label(count?n(kcal)+pick(' کالری',' kcal'):pick('ثبت نشده','No entry'),x,271,21,count?blue:sub,139)
     })
   }
 }

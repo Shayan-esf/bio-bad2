@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import React, { useState } from 'react'
 import { ProgressPhotoThumb } from './ProgressPhotoCard.jsx'
 import Icon from '@shared/ui/Icon.jsx'
@@ -53,7 +54,7 @@ export default function BatchCoachShareModal({
             </div>
             <div>
               <h2 className="text-sm sm:text-base font-black text-[var(--label)] m-0 tracking-tight">
-                {isFa ? 'مدیریت گروهی اشتراک عکس‌ها با مربی' : 'Manage Coach Photo Access'}
+                {t("Manage Coach Photo Access")}
               </h2>
               <p className="text-[11px] text-[var(--label-3)] m-0 mt-0.5">
                 {isFa
@@ -74,7 +75,7 @@ export default function BatchCoachShareModal({
         {/* Quick bulk actions */}
         <div className="flex items-center justify-between text-xs py-1 px-1 shrink-0">
           <span className="text-[11.5px] font-bold text-[var(--label-2)]">
-            {isFa ? 'عکس‌های مجاز برای مشاهده مربی را علامت بزنید:' : 'Check photos allowed for coach:'}
+            {t("Check photos allowed for coach:")}
           </span>
           <div className="flex items-center gap-3">
             <button
@@ -82,7 +83,7 @@ export default function BatchCoachShareModal({
               onClick={selectAll}
               className="text-[11.5px] font-bold text-orange-600 dark:text-orange-400 hover:underline cursor-pointer active:scale-95"
             >
-              {isFa ? 'انتخاب همه' : 'Select All'}
+              {t("Select All")}
             </button>
             <span className="text-[var(--sep)]">•</span>
             <button
@@ -90,7 +91,7 @@ export default function BatchCoachShareModal({
               onClick={deselectAll}
               className="text-[11.5px] font-bold text-[var(--label-3)] hover:text-[var(--label)] cursor-pointer active:scale-95"
             >
-              {isFa ? 'لغو همه' : 'Deselect All'}
+              {t("Deselect All")}
             </button>
           </div>
         </div>
@@ -136,7 +137,7 @@ export default function BatchCoachShareModal({
                   <div className="flex items-center justify-between text-[11px] px-1">
                     <span className="font-bold text-[var(--label)] truncate">{fmtDate(p.d, true)}</span>
                     <span className={isSelected ? 'text-orange-600 dark:text-orange-400 font-extrabold' : 'text-[var(--label-3)]'}>
-                      {isSelected ? (isFa ? 'مربی' : 'Coach') : (isFa ? 'شخصی' : 'Private')}
+                      {isSelected ? (t("Coach")) : (t("Private"))}
                     </span>
                   </div>
                 </div>
@@ -148,7 +149,7 @@ export default function BatchCoachShareModal({
         {/* Footer */}
         <div className="flex items-center justify-end gap-2.5 pt-3.5 border-t border-[var(--sep)] shrink-0">
           <Button variant="ghost" onClick={onClose}>
-            {isFa ? 'انصراف' : 'Cancel'}
+            {t("Cancel")}
           </Button>
           <button
             type="button"
@@ -156,7 +157,7 @@ export default function BatchCoachShareModal({
             className="px-5 py-2.5 rounded-xl text-xs font-black bg-orange-600 hover:bg-orange-500 text-white shadow-xs cursor-pointer transition-all active:scale-95 flex items-center gap-1.5 whitespace-nowrap"
           >
             <Icon name="check" size={15} />
-            <span>{isFa ? 'ذخیره دسترسی' : 'Save'}</span>
+            <span>{t("Save")}</span>
           </button>
         </div>
       </div>

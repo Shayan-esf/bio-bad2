@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import React from 'react'
 import { formatToman } from '@domains/coaching/lib/format.js'
 
@@ -5,7 +6,7 @@ export function RequestPackagePicker({ packages = [], selectedPackageId, onSelec
   return (
     <div>
       <label className="block text-[11px] sm:text-[11.5px] font-black text-[var(--label)] mb-1.5">
-        {isFa ? '۱. پکیج یا سانس انتخابی:' : '1. Selected package or class:'}
+        {t("1. Selected package or class:")}
       </label>
       <div className="space-y-1.5 sm:space-y-2">
         {packages.map(pkg => {
@@ -35,7 +36,7 @@ export function RequestPackagePicker({ packages = [], selectedPackageId, onSelec
                     <span className={`text-[8.5px] px-1.5 py-0.2 rounded-full shrink-0 font-bold ${
                       isOnline ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400' : 'bg-amber-500/15 text-amber-600 dark:text-amber-400'
                     }`}>
-                      {isOnline ? (isFa ? 'آنلاین' : 'Online') : (isFa ? 'حضوری در باشگاه' : 'In-gym')}
+                      {isOnline ? (t("Online")) : (t("In-gym"))}
                     </span>
                   </div>
                   {pkg.schedule && (
@@ -52,7 +53,7 @@ export function RequestPackagePicker({ packages = [], selectedPackageId, onSelec
                 <div className="text-[11.5px] sm:text-[12.5px] font-black text-amber-600 dark:text-amber-400 tabular-nums">
                   {formatToman(pkg.price)}
                 </div>
-                <div className="text-[8.5px] text-[var(--label-3)]">{isFa ? 'تومان' : 'Toman'}</div>
+                <div className="text-[8.5px] text-[var(--label-3)]">{t("Toman")}</div>
               </div>
             </div>
           )

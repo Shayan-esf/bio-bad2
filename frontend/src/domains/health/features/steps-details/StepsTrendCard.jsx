@@ -9,7 +9,7 @@ import {
   ReferenceLine,
   Cell,
 } from 'recharts'
-import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
+import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import CardIcon from '@shared/ui/CardIcon.jsx'
 import Icon from '@shared/ui/Icon.jsx'
 import {
@@ -64,15 +64,15 @@ export default function StepsTrendCard({
         <div className="flex items-center gap-2.5 min-w-0">
           <CardIcon name="trendingUp" tone="mint" size="sm" />
           <h3 className="text-[18px] font-black text-[var(--label)] m-0 truncate">
-            {isFa ? 'روند گام‌ها' : 'Steps Trend'}
+            {t("Steps Trend")}
           </h3>
         </div>
 
         <div className="flex items-center p-1 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] shrink-0">
           {[
-            { id: 'week', label: isFa ? 'هفتگی' : 'Week' },
-            { id: 'month', label: isFa ? 'ماهانه' : 'Month' },
-            { id: 'sixMonths', label: isFa ? '۶ ماهه' : '6M' },
+            { id: 'week', label: t("Week") },
+            { id: 'month', label: t("Month") },
+            { id: 'sixMonths', label: t("6M") },
           ].map((tab) => (
             <button
               key={tab.id}
@@ -97,7 +97,7 @@ export default function StepsTrendCard({
       <div className="grid grid-cols-3 gap-2 p-3 rounded-2xl bg-[var(--surface-2)]/60 border border-[var(--border)]/60 mb-4">
         <div className="text-center">
           <div className="text-[10px] text-[var(--label-2)] font-semibold">
-            {isFa ? 'میانگین دوره' : 'Average'}
+            {t("Average")}
           </div>
           <div className="text-sm sm:text-base font-black text-[var(--label)] mt-0.5">
             {stepsFormatNumber(stats.avg)}
@@ -106,7 +106,7 @@ export default function StepsTrendCard({
 
         <div className="text-center border-x border-[var(--border)]">
           <div className="text-[10px] text-[var(--label-2)] font-semibold">
-            {isFa ? 'بیشترین رکورد' : 'Peak'}
+            {t("Peak")}
           </div>
           <div className="text-sm sm:text-base font-black text-[var(--label)] mt-0.5">
             {stepsFormatNumber(stats.peak)}
@@ -115,7 +115,7 @@ export default function StepsTrendCard({
 
         <div className="text-center">
           <div className="text-[10px] text-[var(--label-2)] font-semibold">
-            {isFa ? 'رسیدن به هدف' : 'Target Met'}
+            {t("Target Met")}
           </div>
           <div className="text-sm sm:text-base font-black text-emerald-600 dark:text-emerald-400 mt-0.5">
             {isFa ? `${stepsFormatNumber(stats.metCount)} از ${stepsFormatNumber(bars.length)}` : `${stats.metCount} / ${bars.length}`}
@@ -128,7 +128,7 @@ export default function StepsTrendCard({
         {!bars.length ? (
           <div className="h-full w-full flex flex-col items-center justify-center p-4 text-center rounded-2xl border border-dashed border-slate-200 dark:border-white/10 bg-slate-50/50 dark:bg-slate-800/40">
             <span className="text-xs font-bold text-slate-800 dark:text-slate-200">
-              {isFa ? 'داده‌ای برای این بازه ثبت نشده است' : 'No steps data for this period'}
+              {t("No steps data for this period")}
             </span>
           </div>
         ) : (
@@ -165,7 +165,7 @@ export default function StepsTrendCard({
                       <div className="p-2 rounded-xl bg-slate-900/90 text-white text-[11px] shadow-lg backdrop-blur-xs border border-white/10">
                         <div className="font-bold">{d.label}</div>
                         <div className="text-emerald-400 font-extrabold mt-0.5">
-                          {stepsFormatNumber(d.steps)} {isFa ? 'قدم' : 'steps'}
+                          {stepsFormatNumber(d.steps)} {t("steps")}
                         </div>
                       </div>
                     )
@@ -200,7 +200,7 @@ export default function StepsTrendCard({
         </span>
         <div className="flex items-center gap-2">
           <span className="font-black text-emerald-600 dark:text-emerald-400">
-            {stepsFormatNumber(selectedBar.steps)} {isFa ? 'قدم' : 'steps'}
+            {stepsFormatNumber(selectedBar.steps)} {t("steps")}
           </span>
           <span
             className={`px-2 py-0.5 rounded-md text-[10px] font-extrabold ${
@@ -210,8 +210,8 @@ export default function StepsTrendCard({
             }`}
           >
             {isGoalMet
-              ? isFa ? 'هدف زده شد ✓' : 'Goal met'
-              : isFa ? 'کمتر از هدف' : 'Below goal'}
+              ? t("Goal met")
+              : t("Below goal")}
           </span>
         </div>
       </div>

@@ -83,7 +83,7 @@ export function DayOverride({ iso, close, onSelectRoutine }) {
         key: 'completed',
         icon: 'trophy',
         iconTone: 'mint',
-        badge: isFa ? 'انجام‌شده' : 'Completed',
+        badge: t("Completed"),
         dotClass: 'bg-emerald-500 dark:bg-emerald-400',
         badgeClass: 'bg-[#eaf9f1] text-[#15803d] dark:bg-emerald-500/15 dark:text-emerald-300 border-emerald-500/20',
         heroBorder: 'border-emerald-500/25 dark:border-emerald-400/20',
@@ -94,7 +94,7 @@ export function DayOverride({ iso, close, onSelectRoutine }) {
           key: 'missed',
           icon: 'bolt',
           iconTone: 'rose',
-          badge: isFa ? 'ثبت‌نشده' : 'Missed',
+          badge: t("Missed"),
           dotClass: 'bg-rose-500 dark:bg-rose-400',
           badgeClass: 'bg-[#fee2e2] text-[#b91c1c] dark:bg-rose-500/15 dark:text-rose-300 border-rose-500/20',
           heroBorder: 'border-rose-500/25 dark:border-rose-400/20',
@@ -105,7 +105,7 @@ export function DayOverride({ iso, close, onSelectRoutine }) {
             key: 'today',
             icon: 'dumbbell',
             iconTone: 'blue',
-            badge: isFa ? 'برنامهٔ امروز' : 'Today',
+            badge: t("Today"),
             dotClass: 'bg-blue-500 dark:bg-blue-400',
             badgeClass: 'bg-blue-500/12 text-blue-700 dark:text-blue-300 border-blue-500/20',
             heroBorder: 'border-blue-500/25 dark:border-blue-400/20',
@@ -116,7 +116,7 @@ export function DayOverride({ iso, close, onSelectRoutine }) {
               key: 'rest',
               icon: 'batteryCharging',
               iconTone: 'amber',
-              badge: isFa ? 'روز استراحت' : 'Rest day',
+              badge: t("Rest day"),
               dotClass: 'bg-amber-500 dark:bg-amber-400',
               badgeClass: 'bg-[#fef3c7] text-[#b45309] dark:bg-amber-500/15 dark:text-amber-300 border-amber-500/20',
               heroBorder: 'border-amber-500/25 dark:border-amber-400/20',
@@ -126,7 +126,7 @@ export function DayOverride({ iso, close, onSelectRoutine }) {
               key: 'planned',
               icon: 'calendar',
               iconTone: 'indigo',
-              badge: isFa ? 'برنامه‌ریزی‌شده' : 'Planned',
+              badge: t("Planned"),
               dotClass: 'bg-indigo-500 dark:bg-indigo-400',
               badgeClass: 'bg-indigo-500/12 text-indigo-700 dark:text-indigo-300 border-indigo-500/20',
               heroBorder: 'border-indigo-500/20 dark:border-indigo-400/20',
@@ -247,12 +247,12 @@ export function DayOverride({ iso, close, onSelectRoutine }) {
             {isWeeklyDefault && !onSelectRoutine && (
               <span className="inline-flex items-center gap-1 rounded-full bg-indigo-500/10 dark:bg-indigo-400/15 px-1.5 py-0.5 text-[10px] font-bold leading-none text-indigo-700 dark:text-indigo-300">
                 <Icon name="star" style={{ fontSize: 10 }} aria-hidden="true" />
-                {isFa ? 'پیش‌فرض هفتگی' : 'Weekly default'}
+                {t("Weekly default")}
               </span>
             )}
             {isPinnedOther && !completedWorkout && (
               <span className="inline-flex items-center rounded-full bg-slate-500/10 dark:bg-white/[0.08] px-1.5 py-0.5 text-[10px] font-semibold leading-none text-[var(--label-2)]">
-                {isFa ? 'برنامهٔ روز دیگر' : 'Pinned elsewhere'}
+                {t("Pinned elsewhere")}
               </span>
             )}
           </div>
@@ -260,12 +260,12 @@ export function DayOverride({ iso, close, onSelectRoutine }) {
         {isCompletedOnThisDay ? (
           <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#eaf9f1] dark:bg-emerald-500/20 px-2.5 py-1 text-[10.5px] font-bold text-[#15803d] dark:text-emerald-300">
             <Icon name="checkCircle" style={{ fontSize: 13 }} aria-hidden="true" />
-            {isFa ? 'انجام شد' : 'Done'}
+            {t("Done")}
           </span>
         ) : isCompletedEarlier ? (
           <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-emerald-500/20 bg-emerald-500/[0.08] dark:bg-emerald-400/10 px-2 py-1 text-[10.5px] font-bold text-emerald-700 dark:text-emerald-300">
             <Icon name="check" style={{ fontSize: 11 }} aria-hidden="true" />
-            {isFa ? 'تکمیل‌شده' : 'Done'}
+            {t("Done")}
           </span>
         ) : isPlannedForDay ? (
           <div className={`w-6 h-6 rounded-full flex items-center justify-center flex-none shadow-xs ${
@@ -284,21 +284,21 @@ export function DayOverride({ iso, close, onSelectRoutine }) {
     )
   }
   if (onSelectRoutine) return <>
-    <h3>{isFa ? 'انتخاب روتین تمرین' : 'Choose a workout routine'}</h3>
+    <h3>{t("Choose a workout routine")}</h3>
     {routines.length ? (
       <div className="list">{[...coach, ...routines.filter(r => !remaining.includes(r.id))].map(row)}</div>
     ) : (
-      <p className="muted">{isFa ? 'هنوز روتینی برای تمرین ندارید.' : 'You have no workout routines yet.'}</p>
+      <p className="muted">{t("You have no workout routines yet.")}</p>
     )}
   </>
 
   const pickerHeadingText = isRestDay
-    ? (isFa ? 'اگر قصد تمرین دارید، انتخاب کنید' : 'Want to train? Pick a routine')
+    ? (t("Want to train? Pick a routine"))
     : isLogged
-      ? (isFa ? 'تغییر یا جابه‌جایی برنامهٔ این روز' : 'Adjust plan for this day')
+      ? (t("Adjust plan for this day"))
       : missed
-        ? (isFa ? 'یا برنامهٔ این روز را تغییر دهید' : 'Or switch this day’s plan')
-        : (isFa ? 'تغییر برنامهٔ این روز' : 'Switch routine for this day')
+        ? (t("Or switch this day’s plan"))
+        : (t("Switch routine for this day"))
 
   return <>
     {/* Priority 1: State-Personalized Atmospheric Hero Card */}
@@ -339,10 +339,10 @@ export function DayOverride({ iso, close, onSelectRoutine }) {
             <div className="text-[11px] font-bold text-emerald-700 dark:text-emerald-300">
               {dayWorkouts.length > 1
                 ? (isFa ? `${fmtCount(dayWorkouts.length)} جلسه ثبت‌شده در این روز` : `${dayWorkouts.length} workouts logged`)
-                : (isFa ? 'تمرین ثبت‌شده در این روز' : 'Logged workout')}
+                : (t("Logged workout"))}
             </div>
             <div className="text-[14.5px] font-extrabold text-[var(--label)] mt-0.5 leading-snug">
-              {lastLogged.name || (isFa ? 'جلسه تمرینی' : 'Workout session')}
+              {lastLogged.name || (t("Workout session"))}
             </div>
             {(lastLoggedDurMs >= 60000 || lastLoggedExCount > 0) && (
               <div className="mt-1 flex items-center gap-2 text-[11px] font-semibold text-[var(--label-2)] tabular-nums">
@@ -364,7 +364,7 @@ export function DayOverride({ iso, close, onSelectRoutine }) {
               onClick={() => { close(); workoutDetailSheet(lastLogged) }}
               className="w-full whitespace-nowrap !min-h-[40px] !py-2 !px-3 !text-xs !rounded-xl"
             >
-              {isFa ? 'مشاهده گزارش' : 'View report'}
+              {t("View report")}
             </Button>
           </div>
         </div>
@@ -382,7 +382,7 @@ export function DayOverride({ iso, close, onSelectRoutine }) {
           </div>
           <div className="flex gap-2">
             <Button variant="primary" onClick={logIt} className="flex-1 whitespace-nowrap shadow-xs !min-h-[40px] !py-2 !text-xs !rounded-xl">
-              {isFa ? 'ثبت این جلسه' : t('Log this workout')}
+              {t("Log this workout")}
             </Button>
             {effIds[0] && (
               <Button
@@ -390,7 +390,7 @@ export function DayOverride({ iso, close, onSelectRoutine }) {
                 onClick={() => closeThenNav(close, `/plan/r/${effIds[0]}`)}
                 className="flex-1 whitespace-nowrap !min-h-[40px] !py-2 !text-xs !rounded-xl"
               >
-                {isFa ? 'ویرایش روتین' : t('Edit routine exercises')}
+                {t("Edit routine exercises")}
               </Button>
             )}
           </div>
@@ -434,7 +434,7 @@ export function DayOverride({ iso, close, onSelectRoutine }) {
               ))}
               {!exercises.length && (
                 <p className="m-0 px-2 py-2 text-xs text-[var(--label-2)]">
-                  {isFa ? 'برای این برنامه حرکتی ثبت نشده است.' : t('No exercises found.')}
+                  {t("No exercises found.")}
                 </p>
               )}
               <Button
@@ -443,7 +443,7 @@ export function DayOverride({ iso, close, onSelectRoutine }) {
                 onClick={() => closeThenNav(close, `/plan/r/${effIds[0]}`)}
                 className="!w-auto !min-h-[36px] !py-1.5 !px-3 !text-xs !rounded-xl self-start"
               >
-                {isFa ? 'ویرایش حرکات' : t('Edit routine exercises')}
+                {t("Edit routine exercises")}
               </Button>
             </div>
           )}
@@ -472,7 +472,7 @@ export function DayOverride({ iso, close, onSelectRoutine }) {
               onClick={() => { close(); logPastWorkoutSheet({ iso, routineIds: [] }) }}
               className="w-full mt-2.5 !min-h-[40px] !py-2 !text-xs !rounded-xl"
             >
-              {isFa ? 'ثبت دستی تمرین در این روز (آزاد)' : t('Log a workout on this day')}
+              {t("Log a workout on this day")}
             </Button>
           )}
         </div>
@@ -559,12 +559,12 @@ export function DayOverride({ iso, close, onSelectRoutine }) {
           </div>
           <div className="mt-1 flex items-center flex-wrap gap-1.5">
             <span className="text-xs text-amber-800/80 dark:text-amber-200/80 font-medium leading-tight">
-              {isFa ? 'استراحت و ریکاوری عضلانی' : 'Recovery & muscle rest'}
+              {t("Recovery & muscle rest")}
             </span>
             {weeklyIds.length === 0 && (
               <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/15 dark:bg-amber-400/15 px-1.5 py-0.5 text-[10px] font-bold leading-none text-amber-800 dark:text-amber-300">
                 <Icon name="star" style={{ fontSize: 10 }} aria-hidden="true" />
-                {isFa ? 'پیش‌فرض هفتگی' : 'Weekly default'}
+                {t("Weekly default")}
               </span>
             )}
           </div>
@@ -613,7 +613,7 @@ export function DayOverride({ iso, close, onSelectRoutine }) {
         }}
         className="w-full text-xs font-semibold py-2.5 rounded-xl text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100/80 dark:hover:bg-white/[0.06] transition-colors"
       >
-        {isFa ? 'تنظیم و ویرایش برنامه هفتگی' : t('Edit weekly plan')}
+        {t("Edit weekly plan")}
       </Button>
     </div>
   </>

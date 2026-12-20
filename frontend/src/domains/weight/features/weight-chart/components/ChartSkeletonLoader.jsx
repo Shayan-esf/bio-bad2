@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import { motion } from 'framer-motion'
 
 /**
@@ -43,7 +44,7 @@ export function ChartSkeletonLoader({ h = 260, isFa = true }) {
       {/* Loading Label */}
       <div className="absolute inset-0 flex items-center justify-center">
         <span className="px-3 py-1 rounded-full text-[11px] font-bold bg-[var(--surface-card)]/90 backdrop-blur-md border border-[var(--sep)] text-[var(--label-2)] shadow-xs">
-          {isFa ? 'در حال بارگذاری تحلیل منحنی...' : 'Loading trend curve...'}
+          {t("Loading trend curve...")}
         </span>
       </div>
     </div>

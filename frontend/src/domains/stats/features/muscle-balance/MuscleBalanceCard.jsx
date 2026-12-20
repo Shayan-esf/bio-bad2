@@ -62,17 +62,17 @@ function latestMuscleTraining(workouts) {
 function FatigueLegend() {
   const isFa = baseLang(getLang()) === 'fa'
   return <div className="hm-legend hm-fatigue" aria-label={t('Fatigue')}>
-    <span>{isFa ? 'خسته' : t('Fatigued')}</span><div className="hm-c l4" />
-    <span>{isFa ? 'ریکاوری' : t('Recovering')}</span><div className="hm-c l2" />
-    <span>{isFa ? 'آماده' : t('Ready')}</span><div className="hm-c l0" />
+    <span>{t("Fatigued")}</span><div className="hm-c l4" />
+    <span>{t("Recovering")}</span><div className="hm-c l2" />
+    <span>{t("Ready")}</span><div className="hm-c l0" />
   </div>
 }
 
 function StrengthLegend() {
   const isFa = baseLang(getLang()) === 'fa'
   return <div className="hm-legend hm-strength" aria-label={t('Strength')}>
-    <span>1 <span className="dim">{isFa ? 'کامل' : t('full')}</span></span><div className="hm-c l4" /><div className="hm-c l3" /><div className="hm-c l2" />
-    <div className="hm-c l1" /><div className="hm-c l0" /><span>{fmtNum(STRENGTH_FLOOR)} <span className="dim">{isFa ? 'پایه' : t('floor')}</span></span>
+    <span>1 <span className="dim">{t("full")}</span></span><div className="hm-c l4" /><div className="hm-c l3" /><div className="hm-c l2" />
+    <div className="hm-c l1" /><div className="hm-c l0" /><span>{fmtNum(STRENGTH_FLOOR)} <span className="dim">{t("floor")}</span></span>
   </div>
 }
 
@@ -150,7 +150,7 @@ export default function MuscleBalanceCard({ S, onShare }) {
   }, [fatigue])
 
   const timeAgoHint = (ts) => {
-    if (!ts) return isFa ? 'هنوز تمرین نشده' : t('never trained')
+    if (!ts) return t("never trained")
     const diffMs = Math.max(0, now - ts)
     const diffHours = Math.floor(diffMs / 3600000)
     const diffDays = Math.floor(diffHours / 24)
@@ -164,7 +164,7 @@ export default function MuscleBalanceCard({ S, onShare }) {
     if (diffHours >= 1) {
       return isFa ? `${toPersianDigits(diffHours)} ساعت پیش` : `${diffHours}h ago`
     }
-    return isFa ? 'به‌تازگی' : 'Just now'
+    return t("Just now")
   }
 
   const strengthHint = slug => {
@@ -241,10 +241,10 @@ export default function MuscleBalanceCard({ S, onShare }) {
         onClick={() => setMusclesExpanded(expanded => !expanded)}
       >
         {musclesExpanded
-          ? (isFa ? 'نمایش کمتر' : t('Show less'))
+          ? (t("Show less"))
           : (rowCount > MUSCLE_PREVIEW_COUNT
-            ? `${isFa ? 'جزئیات بیشتر' : t('Show more')} (${fmtNum(rowCount - MUSCLE_PREVIEW_COUNT)})`
-            : (isFa ? 'جزئیات بیشتر' : t('More details')))}
+            ? `${t("Show more")} (${fmtNum(rowCount - MUSCLE_PREVIEW_COUNT)})`
+            : (t("More details")))}
       </Button>
     </div>
   )
@@ -293,14 +293,14 @@ export default function MuscleBalanceCard({ S, onShare }) {
   }
 
   const cardSubtitle = view === 'fatigue'
-    ? (isFa ? 'ریکاوری عضلات' : t('Muscle recovery'))
+    ? (t("Muscle recovery"))
     : view === 'strength'
-      ? (isFa ? 'حفظ قدرت عضلات' : t('Retained strength'))
-      : (isFa ? 'تعادل ست‌های هفتگی' : t('Weekly sets balance'))
+      ? (t("Retained strength"))
+      : (t("Weekly sets balance"))
 
   return <div className="card blue card-spec">
     <CardHeader
-      title={isFa ? 'نقشه عضلات' : t('Muscle map')}
+      title={t("Muscle map")}
       subtitle={cardSubtitle}
       icon="muscleMap"
       tone="blue"
@@ -316,7 +316,7 @@ export default function MuscleBalanceCard({ S, onShare }) {
             className="inline-flex h-9 items-center gap-1 rounded-full border border-[var(--sep)] bg-[var(--surface-2)] px-3 text-xs font-bold text-[var(--label-2)] transition-all hover:bg-[var(--surface-3)] hover:text-[var(--label)] active:scale-95"
           >
             <Icon name="gauge" size={14} />
-            <span>{on ? (isFa ? 'پرفشار' : t('Hard')) : (isFa ? 'همه' : t('All'))}</span>
+            <span>{on ? (t("Hard")) : (t("All"))}</span>
           </button>
         )}
         {onShare && (
@@ -331,8 +331,8 @@ export default function MuscleBalanceCard({ S, onShare }) {
               sessionsCount: inWin.length,
               fatigueSummary: view === 'fatigue' ? fatigueSummary : null,
             })}
-            title={isFa ? 'اشتراک‌گذاری نقشه عضلات' : 'Share muscle map'}
-            aria-label={isFa ? 'اشتراک‌گذاری نقشه عضلات' : 'Share muscle map'}
+            title={t("Share muscle map")}
+            aria-label={t("Share muscle map")}
             className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[var(--sep)] bg-[var(--surface-2)] text-[var(--label-2)] transition-all hover:bg-[var(--surface-3)] hover:text-[var(--label)] active:scale-95"
           >
             <Icon name="share" size={15} />
@@ -348,7 +348,7 @@ export default function MuscleBalanceCard({ S, onShare }) {
           className="inline-flex h-9 items-center gap-1.5 rounded-full px-3.5 text-xs font-extrabold shadow-sm transition-all hover:opacity-90 active:scale-95"
         >
           <Icon name="target" size={14} />
-          <span>{isFa ? 'هدف' : t('Goals')}</span>
+          <span>{t("Goals")}</span>
         </button>
         </div>
       }
@@ -360,9 +360,9 @@ export default function MuscleBalanceCard({ S, onShare }) {
       onChange={handleTabChange}
       options={[
         { value: 'week', label: t('Week') },
-        { value: '30d', label: isFa ? '۳۰ روز' : '30D' },
-        { value: 'fatigue', label: isFa ? 'ریکاوری' : t('Recovery') },
-        { value: 'strength', label: isFa ? 'قدرت' : t('Strength') },
+        { value: '30d', label: t("30D") },
+        { value: 'fatigue', label: t("Recovery") },
+        { value: 'strength', label: t("Strength") },
       ]}
     />
 
@@ -433,7 +433,7 @@ export default function MuscleBalanceCard({ S, onShare }) {
           </span>
         </span>
       </div>}
-      {!sel && <div className="muted small" style={{ marginTop: 8 }}>{isFa ? 'روی هر عضله ضربه بزنید تا جزئیات زمان و درصد آمادگی آن را ببینید.' : t('Tap a muscle to see its details.')}</div>}
+      {!sel && <div className="muted small" style={{ marginTop: 8 }}>{t("Tap a muscle to see its details.")}</div>}
     </> : <>
       <div style={{ marginTop: 10 }} />
       <BodyMap className="tappable hm-strength" load={strength} thresholds={STRENGTH_LEVELS} body={S.body} selected={sel} onMuscle={toggleSel} />

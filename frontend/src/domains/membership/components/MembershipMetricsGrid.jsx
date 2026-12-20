@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import Icon from '@shared/ui/Icon.jsx'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { formatCurrencyToman } from '../lib/membership-model.js'
@@ -15,11 +16,11 @@ export default function MembershipMetricsGrid({
         className="card green"
         style={{ padding: '16px 14px', cursor: 'pointer' }}
         onClick={openAttendanceModal}
-        title={isFa ? 'مشاهده تاریخچه و جزئیات جلسات' : 'View session history'}
+        title={t("View session history")}
       >
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
           <span className="sub" style={{ fontSize: 12, fontWeight: 600 }}>
-            {isFa ? 'جلسات مصرف‌شده' : 'Attended'}
+            {t("Attended")}
           </span>
           <div
             style={{
@@ -42,7 +43,7 @@ export default function MembershipMetricsGrid({
             {toPersianDigits(stats.attendedCount)}
           </span>
           <span className="muted" style={{ fontSize: 13 }}>
-            {stats.isUnlimited ? (isFa ? 'جلسه' : 'Sessions') : (isFa ? `/ ${toPersianDigits(stats.totalSessions)}` : `/ ${stats.totalSessions}`)}
+            {stats.isUnlimited ? (t("Sessions")) : (isFa ? `/ ${toPersianDigits(stats.totalSessions)}` : `/ ${stats.totalSessions}`)}
           </span>
         </div>
         <div style={{ marginTop: 8, display: 'flex', alignItems: 'center', gap: 6 }}>
@@ -70,7 +71,7 @@ export default function MembershipMetricsGrid({
           </span>
         </div>
         <div style={{ marginTop: 8, display: 'flex', alignItems: 'center', gap: 3, color: 'var(--green)', fontSize: 10, fontWeight: 700 }}>
-          <span>{isFa ? 'مشاهده ریز جلسات' : 'View History'}</span>
+          <span>{t("View History")}</span>
           <Icon name="chevronLeft" style={{ fontSize: 11 }} />
         </div>
       </div>
@@ -79,7 +80,7 @@ export default function MembershipMetricsGrid({
       <div className="card blue" style={{ padding: '16px 14px' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
           <span className="sub" style={{ fontSize: 12, fontWeight: 600 }}>
-            {isFa ? 'جلسات باقیمانده' : 'Remaining'}
+            {t("Remaining")}
           </span>
           <div
             style={{
@@ -102,7 +103,7 @@ export default function MembershipMetricsGrid({
             {stats.isUnlimited ? '∞' : toPersianDigits(stats.remainingSessions)}
           </span>
           <span className="muted" style={{ fontSize: 13 }}>
-            {isFa ? 'جلسه معتبر' : 'Available'}
+            {t("Available")}
           </span>
         </div>
         <div style={{ marginTop: 8, display: 'flex', alignItems: 'center', gap: 4 }}>
@@ -116,7 +117,7 @@ export default function MembershipMetricsGrid({
           />
           <span style={{ fontSize: 11, color: stats.isExpired ? 'var(--red)' : stats.isExpiringSoon ? 'var(--amber)' : 'var(--label-muted)' }}>
             {stats.isExpired
-              ? (isFa ? 'پایان اعتبار دوره' : 'Expired')
+              ? (t("Expired"))
               : (isFa ? `${toPersianDigits(stats.daysRemaining)} روز تا انقضا` : `${stats.daysRemaining} days left`)}
           </span>
         </div>
@@ -126,7 +127,7 @@ export default function MembershipMetricsGrid({
       <div className="card amber" style={{ padding: '16px 14px' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
           <span className="sub" style={{ fontSize: 12, fontWeight: 600 }}>
-            {isFa ? 'غیبت و جلسات معوق' : 'Absences'}
+            {t("Absences")}
           </span>
           <div
             style={{
@@ -149,7 +150,7 @@ export default function MembershipMetricsGrid({
             {toPersianDigits(stats.missedCount)}
           </span>
           <span className="muted" style={{ fontSize: 13 }}>
-            {isFa ? 'جلسه عقب‌افتاده' : 'Behind schedule'}
+            {t("Behind schedule")}
           </span>
         </div>
         <div style={{ marginTop: 8, fontSize: 11, color: 'var(--label-muted)' }}>
@@ -163,7 +164,7 @@ export default function MembershipMetricsGrid({
       <div className="card purple" style={{ padding: '16px 14px' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
           <span className="sub" style={{ fontSize: 12, fontWeight: 600 }}>
-            {isFa ? 'شهریه اشتراک' : 'Tuition Fee'}
+            {t("Tuition Fee")}
           </span>
           <div
             style={{
@@ -196,7 +197,7 @@ export default function MembershipMetricsGrid({
               color: membership.feePaid ? 'var(--green)' : 'var(--red)',
             }}
           >
-            {membership.feePaid ? (isFa ? 'تسویه‌شده ✦' : 'Settled') : (isFa ? 'در انتظار پرداخت' : 'Unpaid')}
+            {membership.feePaid ? (t("Settled")) : (t("Unpaid"))}
           </span>
         </div>
       </div>

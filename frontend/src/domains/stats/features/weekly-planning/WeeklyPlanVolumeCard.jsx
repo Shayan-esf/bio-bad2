@@ -23,29 +23,29 @@ export default function WeeklyPlanVolume({ S, nav: navProp }) {
   const SPLIT_DEFS = useMemo(() => ({
     push: {
       key: 'push',
-      name: isFa ? 'فشاری' : 'Push',
-      sub: isFa ? 'سینه / سرشانه' : 'Chest & Delts',
+      name: t("Push"),
+      sub: t("Chest & Delts"),
       color: '#3b82f6',
       muscles: ['chest', 'deltoids', 'triceps', 'serratus'],
     },
     pull: {
       key: 'pull',
-      name: isFa ? 'کششی' : 'Pull',
-      sub: isFa ? 'پشت / زیربغل' : 'Back & Biceps',
+      name: t("Pull"),
+      sub: t("Back & Biceps"),
       color: '#6366f1',
       muscles: ['upper-back', 'trapezius', 'biceps', 'forearm'],
     },
     legs: {
       key: 'legs',
-      name: isFa ? 'پا' : 'Legs',
-      sub: isFa ? 'ران / سرینی' : 'Quads & Glutes',
+      name: t("Legs"),
+      sub: t("Quads & Glutes"),
       color: '#10b981',
       muscles: ['gluteal', 'quadriceps', 'hamstring', 'adductors', 'hip-flexors', 'calves', 'tibialis'],
     },
     core: {
       key: 'core',
-      name: isFa ? 'شکم و تنه' : 'Core',
-      sub: isFa ? 'شکم / فیله' : 'Abs & Lower back',
+      name: t("Core"),
+      sub: t("Abs & Lower back"),
       color: '#f59e0b',
       muscles: ['abs', 'obliques', 'lower-back'],
     },
@@ -77,8 +77,8 @@ export default function WeeklyPlanVolume({ S, nav: navProp }) {
       style={{ cursor: 'pointer' }}
     >
       <CardHeader
-        title={isFa ? 'حجم عضلانی هفتگی' : t('Weekly muscle volume')}
-        subtitle={isFa ? 'توزیع ست‌های تمرینی هفته' : t('Weekly programmed sets')}
+        title={t("Weekly muscle volume")}
+        subtitle={t("Weekly programmed sets")}
         icon="layers"
         tone="mint"
         openLabel={t('Plan')}
@@ -88,18 +88,18 @@ export default function WeeklyPlanVolume({ S, nav: navProp }) {
       <div className="card-spec-metric-row">
         <div className="card-spec-metric-val">
           {hasData ? (isFa ? toPersianDigits(totalSets) : totalSets) : '۰'}
-          <span className="card-spec-unit"> {isFa ? 'ست در هفته' : t('sets / wk')}</span>
+          <span className="card-spec-unit"> {t("sets / wk")}</span>
         </div>
         <div className="card-spec-badge green">
           <span className="card-spec-dot" />
-          {hasData ? (isFa ? `${toPersianDigits(muscles.length)} عضله هدف` : `${muscles.length} targets`) : (isFa ? 'بدون برنامه' : t('No target'))}
+          {hasData ? (isFa ? `${toPersianDigits(muscles.length)} عضله هدف` : `${muscles.length} targets`) : (t("No target"))}
         </div>
       </div>
 
       <div className="card-spec-metric-desc">
         {hasData
-          ? (isFa ? 'سهم حجمی عضلات در روتین‌ها و الگوهای فعال چرخه تمرینی' : t('Programmed in weekday routines and active rotations.'))
-          : (isFa ? 'هنوز تمرینی برای روزهای هفته اختصاص داده نشده است.' : t('No routines assigned to your schedule yet.'))}
+          ? (t("Programmed in weekday routines and active rotations."))
+          : (t("No routines assigned to your schedule yet."))}
       </div>
 
       {hasData ? (
@@ -107,7 +107,7 @@ export default function WeeklyPlanVolume({ S, nav: navProp }) {
           {/* Functional Split Volume Distribution Spectrum Bar */}
           <div className="card-spec-chart" style={{ padding: '12px 14px', margin: 0 }}>
             <div className="flex items-center justify-between text-xs font-bold text-[var(--label-2)] mb-2.5">
-              <span>{isFa ? 'توزیع حجم اسپلیت‌های حرکتی' : t('Movement split distribution')}</span>
+              <span>{t("Movement split distribution")}</span>
               <span className="text-[11px] font-semibold text-[var(--accent)]">
                 {isFa ? `${toPersianDigits(totalSets)} ست کل` : `${totalSets} total sets`}
               </span>
@@ -124,7 +124,7 @@ export default function WeeklyPlanVolume({ S, nav: navProp }) {
                     key={key}
                     className="h-full first:rounded-s-full last:rounded-e-full transition-all duration-300"
                     style={{ width: `${stat.pct}%`, backgroundColor: def.color }}
-                    title={`${def.name}: ${stat.sets} ${isFa ? 'ست' : 'sets'} (${stat.pct}%)`}
+                    title={`${def.name}: ${stat.sets} ${t("sets")} (${stat.pct}%)`}
                   />
                 )
               })}
@@ -143,7 +143,7 @@ export default function WeeklyPlanVolume({ S, nav: navProp }) {
                     </div>
                     <div className="flex items-baseline justify-between mt-0.5">
                       <span className="text-xs font-black text-[var(--label-1)]">
-                        {isFa ? toPersianDigits(stat.sets) : stat.sets} <span className="text-[10px] text-[var(--label-3)] font-normal">{isFa ? 'ست' : 'sets'}</span>
+                        {isFa ? toPersianDigits(stat.sets) : stat.sets} <span className="text-[10px] text-[var(--label-3)] font-normal">{t("sets")}</span>
                       </span>
                       <span className="text-[10px] font-semibold text-[var(--label-3)]">
                         {isFa ? `${toPersianDigits(stat.pct)}٪` : `${stat.pct}%`}
@@ -158,9 +158,9 @@ export default function WeeklyPlanVolume({ S, nav: navProp }) {
           {/* Muscle Hypertrophy Volume Status Matrix */}
           <div className="card-spec-chart" style={{ padding: '12px 14px', margin: 0 }}>
             <div className="flex items-center justify-between text-xs font-bold text-[var(--label-2)] mb-2.5">
-              <span>{isFa ? 'ماتریس حجم عضلانی (ست در هفته)' : t('Muscle volume matrix')}</span>
+              <span>{t("Muscle volume matrix")}</span>
               <span className="text-[11px] font-normal text-[var(--label-3)]">
-                {isFa ? 'کف بهینه: ۱۰+ ست' : 'Optimal: 10+ sets'}
+                {t("Optimal: 10+ sets")}
               </span>
             </div>
 
@@ -180,7 +180,7 @@ export default function WeeklyPlanVolume({ S, nav: navProp }) {
                         {t(MUSCLE_NAME[m])}
                       </span>
                       <span className="text-[10px] text-[var(--label-3)] font-medium mt-0.5">
-                        {isFa ? toPersianDigits(sets) : sets} {isFa ? 'ست' : 'sets'}
+                        {isFa ? toPersianDigits(sets) : sets} {t("sets")}
                       </span>
                     </div>
 
@@ -194,10 +194,10 @@ export default function WeeklyPlanVolume({ S, nav: navProp }) {
                       }`}
                     >
                       {isOptimal
-                        ? (isFa ? 'بهینه' : 'Optimal')
+                        ? (t("Optimal"))
                         : isMaintenance
-                        ? (isFa ? 'نگه‌دارنده' : 'Maintain')
-                        : (isFa ? 'پایه' : 'Base')}
+                        ? (t("Maintain"))
+                        : (t("Base"))}
                     </span>
                   </div>
                 )
@@ -213,7 +213,7 @@ export default function WeeklyPlanVolume({ S, nav: navProp }) {
                 >
                   <span>
                     {all
-                      ? (isFa ? 'نمایش کمتر' : t('Show less'))
+                      ? (t("Show less"))
                       : (isFa ? `نمایش همه (${toPersianDigits(muscles.length)} عضله)` : t('Show all ({0})', muscles.length))}
                   </span>
                   <Icon name={all ? 'chevronUp' : 'chevronDown'} style={{ fontSize: 13 }} />
@@ -228,14 +228,14 @@ export default function WeeklyPlanVolume({ S, nav: navProp }) {
             <Icon name="layers" />
           </div>
           <div className="card-spec-empty-title">
-            {isFa ? 'حجم تمرینی ثبت نشده' : t('No planned volume')}
+            {t("No planned volume")}
           </div>
           <div className="card-spec-empty-sub">
-            {isFa ? 'با تنظیم روتین‌ها و روزهای تمرینی در صفحه برنامه، توزیع حجم عضلانی شما در اینجا محاسبه و نمایش داده می‌شود.' : t('Assign routines to days in your Plan to see weekly muscle volume distribution.')}
+            {t("Assign routines to days in your Plan to see weekly muscle volume distribution.")}
           </div>
           <button className="card-spec-empty-btn" onClick={() => nav('/plan')} type="button">
             <Icon name="calendar" />
-            <span>{isFa ? 'رفتن به صفحه برنامه' : t('Go to Plan')}</span>
+            <span>{t("Go to Plan")}</span>
           </button>
         </div>
       )}

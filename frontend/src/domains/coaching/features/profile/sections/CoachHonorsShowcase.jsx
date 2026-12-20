@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import { useState } from 'react'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import Icon from '@shared/ui/Icon.jsx'
@@ -15,7 +16,7 @@ export function CoachHonorsShowcase({ honors = [], certificates = [], isFa = tru
       issuer: c.issuer,
       year: c.year,
       type: 'certified',
-      rank: isFa ? 'مدرک رسمی' : 'Certified',
+      rank: t("Certified"),
     })),
   ]
 
@@ -26,37 +27,37 @@ export function CoachHonorsShowcase({ honors = [], certificates = [], isFa = tru
       tone: 'border-amber-500/40 bg-gradient-to-br from-amber-500/15 via-[var(--surface-2)] to-transparent',
       iconBg: 'bg-amber-500/20 text-amber-500',
       icon: 'medal',
-      label: isFa ? 'مدال طلا' : 'Gold Medal',
+      label: t("Gold Medal"),
     },
     silver_medal: {
       tone: 'border-slate-400/40 bg-gradient-to-br from-slate-400/15 via-[var(--surface-2)] to-transparent',
       iconBg: 'bg-slate-400/20 text-slate-300',
       icon: 'medal',
-      label: isFa ? 'مدال نقره' : 'Silver Medal',
+      label: t("Silver Medal"),
     },
     bronze_medal: {
       tone: 'border-orange-600/40 bg-gradient-to-br from-orange-600/15 via-[var(--surface-2)] to-transparent',
       iconBg: 'bg-orange-600/20 text-orange-400',
       icon: 'medal',
-      label: isFa ? 'مدال برنز' : 'Bronze Medal',
+      label: t("Bronze Medal"),
     },
     trophy: {
       tone: 'border-purple-500/40 bg-gradient-to-br from-purple-500/15 via-[var(--surface-2)] to-transparent',
       iconBg: 'bg-purple-500/20 text-purple-400',
       icon: 'trophy',
-      label: isFa ? 'تندیس و کاپ' : 'Trophy',
+      label: t("Trophy"),
     },
     certified: {
       tone: 'border-emerald-500/40 bg-gradient-to-br from-emerald-500/15 via-[var(--surface-2)] to-transparent',
       iconBg: 'bg-emerald-500/20 text-emerald-400',
       icon: 'shieldCheck',
-      label: isFa ? 'گواهی رسمی' : 'Accredited',
+      label: t("Accredited"),
     },
     federation: {
       tone: 'border-sky-500/40 bg-gradient-to-br from-sky-500/15 via-[var(--surface-2)] to-transparent',
       iconBg: 'bg-sky-500/20 text-sky-400',
       icon: 'shield',
-      label: isFa ? 'حکم فدراسیون' : 'Federation',
+      label: t("Federation"),
     },
   }
 
@@ -66,7 +67,7 @@ export function CoachHonorsShowcase({ honors = [], certificates = [], isFa = tru
   return (
     <Section
       icon="trophy"
-      title={isFa ? 'ویترین افتخارات و مدارک قهرمانی' : 'Honors & Achievements'}
+      title={t("Honors & Achievements")}
       hint={isFa ? `${toPersianDigits(allHonors.length)} دستاورد و افتخار ثبت‌شده و تاییدشده` : `${allHonors.length} verified achievements`}
       tone="amber"
     >
@@ -123,7 +124,7 @@ export function CoachHonorsShowcase({ honors = [], certificates = [], isFa = tru
           >
             <span>
               {expanded
-                ? (isFa ? 'نمایش کمتر' : 'Show less')
+                ? (t("Show less"))
                 : (isFa
                     ? `مشاهده بیشتر (${toPersianDigits(allHonors.length - INITIAL_LIMIT)} مورد دیگر)`
                     : `Show more (${allHonors.length - INITIAL_LIMIT} more)`)}

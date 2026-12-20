@@ -171,8 +171,8 @@ export default function MuscleRadarDetails({
                       ? (isFa ? `پوشش ${fmtNum(selectedPct)}٪ از هدف هفتگی` : `${selectedPct}% of weekly target`)
                       : showShare
                         ? (isFa ? `سهم ${fmtNum(selectedPct)}٪ از فشار کل جلسه` : `${selectedPct}% of session workload`)
-                        : (isFa ? 'حجم ثبت‌شده در این بازه' : 'Logged volume in this period'))
-                    : (isFa ? 'در این بازه هنوز تمرین نشده' : 'Not trained in this period')}
+                        : (t("Logged volume in this period")))
+                    : (t("Not trained in this period"))}
                 </div>
               </div>
               <div className="shrink-0 text-end tabular-nums">
@@ -183,7 +183,7 @@ export default function MuscleRadarDetails({
                 </div>
                 {((showTargets && selectedItem.target > 0) || (showShare && selectedItem.value > 0)) && (
                   <div className="text-[11px] font-bold text-[var(--label-3)]">
-                    {fmtNum(selectedPct)}{isFa ? '٪' : '%'}
+                    {fmtNum(selectedPct)}{t("%")}
                   </div>
                 )}
               </div>
@@ -200,7 +200,7 @@ export default function MuscleRadarDetails({
           </div>
         ) : (
           <div className="flex h-[88px] items-center justify-center rounded-2xl border border-dashed border-[var(--sep)] px-4 text-center text-xs font-semibold text-[var(--label-3)]">
-            {isFa ? 'روی هر عضله بزنید تا جزئیات ست‌های آن اینجا نمایش داده شود.' : 'Tap any muscle around the chart to inspect its sets here.'}
+            {t("Tap any muscle around the chart to inspect its sets here.")}
           </div>
         )}
       </div>
@@ -310,10 +310,10 @@ export default function MuscleRadarDetails({
       {needsMore.length > 0 && (
         <div className="mt-2.5 border-t border-[var(--sep)] pt-2.5 text-center text-xs font-bold text-[var(--label-2)]">
           <span className="text-[var(--label-3)]">
-            {isFa ? 'نیاز به تمرین بیشتر: ' : 'Needs more: '}
+            {t("Needs more: ")}
           </span>
           <span>
-            {needsMore.map(item => t(MUSCLE_NAME[item.slug])).join(isFa ? '، ' : ', ')}
+            {needsMore.map(item => t(MUSCLE_NAME[item.slug])).join(t(", "))}
           </span>
         </div>
       )}

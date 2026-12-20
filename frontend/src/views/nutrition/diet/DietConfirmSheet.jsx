@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import { useEffect } from 'react'
 import { createPortal } from 'react-dom'
 import { motion, AnimatePresence } from 'framer-motion'
@@ -80,7 +81,7 @@ export default function DietConfirmSheet({
                 onClick={onClose}
                 className="min-h-12 flex-1 cursor-pointer rounded-2xl border border-[var(--sep)] bg-[var(--surface-2)] px-4 text-xs font-extrabold text-[var(--label-2)] transition-colors hover:text-[var(--label)]"
               >
-                {cancelLabel || (isFa ? 'انصراف' : 'Cancel')}
+                {cancelLabel || (t("Cancel"))}
               </button>
               <button
                 type="button"
@@ -92,7 +93,7 @@ export default function DietConfirmSheet({
                   isDanger ? 'bg-rose-600 hover:bg-rose-700' : 'bg-emerald-600 hover:bg-emerald-700'
                 }`}
               >
-                {confirmLabel || (isFa ? 'تأیید' : 'Confirm')}
+                {confirmLabel || (t("Confirm"))}
               </button>
             </div>
           </motion.div>

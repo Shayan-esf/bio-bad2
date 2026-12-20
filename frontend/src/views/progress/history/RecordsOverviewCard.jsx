@@ -24,7 +24,7 @@ export default function RecordsOverviewCard({
                     </span>
                     <div>
                       <h2 className="card-spec-title" style={{ margin: 0 }}>
-                        {isFa ? 'خلاصه پیشرفت و رکوردهای تمرینی' : t('Records overview')}
+                        {t("Records overview")}
                       </h2>
                       <div className="card-spec-sub">
                         {isFa
@@ -42,17 +42,17 @@ export default function RecordsOverviewCard({
                       progressionType === 'weight' ? 'bg-emerald-500/10 ring-1 ring-emerald-500/30' : 'hover:bg-[var(--surface-2)]'
                     }`}
                     onClick={() => setProgressionType(p => p === 'weight' ? 'all' : 'weight')}
-                    title={isFa ? 'فیلتر حرکات با افزایش وزنه' : 'Filter by weight gains'}
+                    title={t("Filter by weight gains")}
                   >
                     <span className="rec-overview-lbl text-emerald-600 dark:text-emerald-400">
                       <Icon name="dumbbell" />
-                      {isFa ? 'افزایش وزنه' : t('Weight up')}
+                      {t("Weight up")}
                     </span>
                     <span className="rec-overview-val">
                       <span className="rec-overview-num accent text-emerald-600 dark:text-emerald-400">{num(weightGainsCount)}</span>
-                      <span className="rec-overview-unit">{isFa ? 'حرکت' : t('lifts')}</span>
+                      <span className="rec-overview-unit">{t("lifts")}</span>
                     </span>
-                    <span className="rec-overview-sub">{isFa ? 'رکورد وزنه سنگین‌تر از قبل' : t('Heavier weight')}</span>
+                    <span className="rec-overview-sub">{t("Heavier weight")}</span>
                   </div>
 
                   <span className="rec-overview-sep" aria-hidden="true" />
@@ -63,17 +63,17 @@ export default function RecordsOverviewCard({
                       progressionType === 'volume' ? 'bg-blue-500/10 ring-1 ring-blue-500/30' : 'hover:bg-[var(--surface-2)]'
                     }`}
                     onClick={() => setProgressionType(p => p === 'volume' ? 'all' : 'volume')}
-                    title={isFa ? 'فیلتر حرکات با افزایش ست و تکرار' : 'Filter by volume gains'}
+                    title={t("Filter by volume gains")}
                   >
                     <span className="rec-overview-lbl text-blue-600 dark:text-blue-400">
                       <Icon name="flame" />
-                      {isFa ? 'افزایش ست/تکرار' : t('Volume/Sets up')}
+                      {t("Volume/Sets up")}
                     </span>
                     <span className="rec-overview-val">
                       <span className="rec-overview-num">{num(volumeGainsCount)}</span>
-                      <span className="rec-overview-unit">{isFa ? 'حرکت' : t('lifts')}</span>
+                      <span className="rec-overview-unit">{t("lifts")}</span>
                     </span>
-                    <span className="rec-overview-sub">{isFa ? 'ست یا تکرار بیشتر با همان وزنه' : t('More reps/sets')}</span>
+                    <span className="rec-overview-sub">{t("More reps/sets")}</span>
                   </div>
 
                   <span className="rec-overview-sep" aria-hidden="true" />
@@ -82,14 +82,14 @@ export default function RecordsOverviewCard({
                   <div className="rec-overview-cell p-2">
                     <span className="rec-overview-lbl text-amber-600 dark:text-amber-400">
                       <Icon name="target" />
-                      {isFa ? 'برترین ۱RM' : t('Top estimated 1RM')}
+                      {t("Top estimated 1RM")}
                     </span>
                     <span className="rec-overview-val">
                       <span className="rec-overview-num">{top1RM > 0 ? weight(top1RM) : '—'}</span>
                       {top1RM > 0 && <span className="rec-overview-unit">{displayUnit}</span>}
                     </span>
                     <span className="rec-overview-sub truncate">
-                      {topLiftRecord?.name ? (isFa ? `در ${topLiftRecord.name}` : topLiftRecord.name) : (isFa ? 'ثبت‌شده' : t('Recorded'))}
+                      {topLiftRecord?.name ? (isFa ? `در ${topLiftRecord.name}` : topLiftRecord.name) : (t("Recorded"))}
                     </span>
                   </div>
                 </div>

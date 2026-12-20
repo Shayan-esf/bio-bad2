@@ -1,6 +1,6 @@
 import Icon from '@shared/ui/Icon.jsx'
 import { exerciseDetailSheet } from '@app/sheets.jsx'
-import { exerciseNameFor } from '@shared/lib/i18n/i18n.js'
+import { t, exerciseNameFor } from '@shared/lib/i18n/i18n.js'
 import { findExerciseInText } from '../lib/assistant-exercise-matcher.js'
 import { resolveExerciseFromCatalogue } from '../lib/assistant-engine.js'
 
@@ -25,7 +25,7 @@ export function renderInlineSpans(str, isFa = true) {
               exerciseDetailSheet(ex)
             }}
             className="inline-flex items-center gap-1 my-0.5 mx-1 px-2.5 py-0.5 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/30 text-sky-600 dark:text-sky-300 font-bold text-[12px] align-baseline transition-all active:scale-95 cursor-pointer shadow-2xs"
-            title={isFa ? 'مشاهده جزئیات و آناتومی حرکت' : 'View exercise anatomy & form'}
+            title={t("View exercise anatomy & form")}
           >
             <Icon name="info" style={{ fontSize: 11 }} className="shrink-0" />
             <span>{exName}</span>

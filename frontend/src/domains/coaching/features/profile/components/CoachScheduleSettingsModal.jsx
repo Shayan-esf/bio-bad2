@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import React, { useState, useEffect } from 'react'
 import Icon from '@shared/ui/Icon.jsx'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
@@ -114,10 +115,10 @@ export function CoachScheduleSettingsModal({
             </span>
             <div>
               <h3 className="text-base sm:text-lg font-black text-slate-900 dark:text-white m-0">
-                {isFa ? 'تنظیم ساعات کاری و برنامه' : 'Schedule Settings'}
+                {t("Schedule Settings")}
               </h3>
               <p className="text-xs text-slate-500 dark:text-stone-400 font-medium m-0 mt-0.5">
-                {isFa ? 'شخصی‌سازی شیفت‌ها، ساعات فعالیت و روزهای کاری' : 'Customize shifts and days'}
+                {t("Customize shifts and days")}
               </p>
             </div>
           </div>

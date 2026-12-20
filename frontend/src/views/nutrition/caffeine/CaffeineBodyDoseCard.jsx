@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import { useMemo } from 'react'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import CardIcon from '@shared/ui/CardIcon.jsx'
@@ -29,7 +30,7 @@ export default function CaffeineBodyDoseCard({
   return (
     <section
       className="card coffee mb-4 p-4"
-      aria-label={isFa ? 'دوز علمی بر اساس وزن بدن' : 'Weight-based caffeine dose'}
+      aria-label={t("Weight-based caffeine dose")}
     >
       {/* Compact Header */}
       <header className="mb-3 flex items-center justify-between gap-2">
@@ -37,7 +38,7 @@ export default function CaffeineBodyDoseCard({
           <CardIcon name="target" tone="coffee" size="sm" />
           <div className="min-w-0">
             <h3 className="m-0 text-sm font-black text-(--label)">
-              {isFa ? 'دوز علمی بر اساس وزن بدن' : 'Weight-Based Dose'}
+              {t("Weight-Based Dose")}
             </h3>
             <p className="m-0 mt-0.5 text-[11px] text-(--label-2)">
               {isFa
@@ -55,7 +56,7 @@ export default function CaffeineBodyDoseCard({
       <ul className="m-0 mb-3 grid list-none grid-cols-3 gap-2 p-0 text-center">
         <li className="rounded-xl bg-black/[0.035] px-2 py-2 dark:bg-white/[0.06]">
           <div className="text-[10px] font-semibold text-(--label-2)">
-            {isFa ? 'دوز امروز' : 'Today'}
+            {t("Today")}
           </div>
           <strong className="mt-0.5 block text-xs font-black tabular-nums text-[#A77450]">
             {num(mgPerKg)} mg/kg
@@ -64,7 +65,7 @@ export default function CaffeineBodyDoseCard({
 
         <li className="rounded-xl bg-black/[0.035] px-2 py-2 dark:bg-white/[0.06]">
           <div className="text-[10px] font-semibold text-(--label-2)">
-            {isFa ? 'آستانه ورزشی' : 'Athletic (3x)'}
+            {t("Athletic (3x)")}
           </div>
           <strong className="mt-0.5 block text-xs font-black tabular-nums text-(--label)">
             {num(ergogenicMin)} mg
@@ -73,7 +74,7 @@ export default function CaffeineBodyDoseCard({
 
         <li className="rounded-xl bg-black/[0.035] px-2 py-2 dark:bg-white/[0.06]">
           <div className="text-[10px] font-semibold text-(--label-2)">
-            {isFa ? 'سقف ایمن' : 'Safe Cap'}
+            {t("Safe Cap")}
           </div>
           <strong className="mt-0.5 block text-xs font-black tabular-nums text-(--label)">
             {num(personalSafeCap)} mg
@@ -95,10 +96,10 @@ export default function CaffeineBodyDoseCard({
           />
         </div>
         <div className="mt-1 flex justify-between text-[9.5px] font-semibold text-(--label-3)">
-          <span>{isFa ? '۰ آرام' : '0'}</span>
-          <span>{isFa ? '۱–۳ تمرکز' : '1–3 Focus'}</span>
-          <span>{isFa ? '۳–۵ ورزشی' : '3–5 Peak'}</span>
-          <span>{isFa ? '۶+ بالا' : '6+ High'}</span>
+          <span>{t("0")}</span>
+          <span>{t("1–3 Focus")}</span>
+          <span>{t("3–5 Peak")}</span>
+          <span>{t("6+ High")}</span>
         </div>
       </div>
     </section>

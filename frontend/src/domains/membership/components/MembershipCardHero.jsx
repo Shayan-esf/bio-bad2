@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import Icon from '@shared/ui/Icon.jsx'
 import QrCanvas from '@shared/ui/qr/QrCanvas.jsx'
 import { toPersianDigits, formatPersianDateShort } from '@shared/lib/i18n/persian-date.js'
@@ -95,7 +96,7 @@ export default function MembershipCardHero({
                     border: `1px solid ${membership.issuedBy === 'coach' ? 'rgba(34, 197, 94, 0.4)' : 'rgba(59, 130, 246, 0.4)'}`,
                   }}
                 >
-                  {membership.issuedBy === 'coach' ? (isFa ? 'تأیید مربی ✦' : 'Coach') : (isFa ? 'خوداظهاری' : 'Self')}
+                  {membership.issuedBy === 'coach' ? (t("Coach")) : (t("Self"))}
                 </span>
                 <div
                   style={{
@@ -173,7 +174,7 @@ export default function MembershipCardHero({
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', zIndex: 2 }}>
               <div>
                 <div style={{ fontSize: 10, color: '#94A3B8', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
-                  {isFa ? 'نام ورزشکار' : 'MEMBER'}
+                  {t("MEMBER")}
                 </div>
                 <div style={{ fontSize: 15, fontWeight: 700, color: '#FFFFFF', marginTop: 2 }}>
                   {athleteName}
@@ -185,7 +186,7 @@ export default function MembershipCardHero({
 
               <div style={{ textAlign: isFa ? 'left' : 'right' }}>
                 <div style={{ fontSize: 10, color: '#94A3B8', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
-                  {isFa ? 'اعتبار تا' : 'EXPIRES'}
+                  {t("EXPIRES")}
                 </div>
                 <div style={{ fontSize: 13, fontWeight: 600, color: '#E2E8F0', marginTop: 2 }}>
                   {formatPersianDateShort(membership.endDate)}
@@ -219,7 +220,7 @@ export default function MembershipCardHero({
               {membership.cardCode || 'BP-8842'}
             </div>
             <div style={{ fontSize: 10, color: '#94A3B8', marginTop: 2 }}>
-              {isFa ? 'جهت ورود مقابل اسکنر گیت بگیرید (لمس برای بازگشت)' : 'Scan at turnstile gate (Tap to flip back)'}
+              {t("Scan at turnstile gate (Tap to flip back)")}
             </div>
           </div>
         )}
@@ -243,7 +244,7 @@ export default function MembershipCardHero({
           }}
         >
           <Icon name="swap" style={{ fontSize: 14 }} />
-          <span>{cardFlipped ? (isFa ? 'مشاهده روی کارت' : 'Show Card Front') : (isFa ? 'چرخش و بارکد گیت' : 'Flip to QR Code')}</span>
+          <span>{cardFlipped ? (t("Show Card Front")) : (t("Flip to QR Code"))}</span>
         </button>
 
         <span className="muted" style={{ fontSize: 12 }}>·</span>
@@ -264,7 +265,7 @@ export default function MembershipCardHero({
           }}
         >
           <Icon name="qr" style={{ fontSize: 14 }} />
-          <span>{isFa ? 'اسکن بزرگ گیت ورود' : 'Full-size Turnstile QR'}</span>
+          <span>{t("Full-size Turnstile QR")}</span>
         </button>
       </div>
     </div>

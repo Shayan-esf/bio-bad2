@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
-import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
+import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import Icon from '@shared/ui/Icon.jsx'
 import CardHeader from '@shared/ui/CardHeader.jsx'
 import { PREGNANCY_TAGS, dueDateFor } from '../../lib/womens/womens-model.js'
@@ -27,10 +27,10 @@ export default function PregnancyDetailsCard({
   const trimester = week <= 13 ? 1 : week <= 27 ? 2 : 3
   const trimesterLabel =
     trimester === 1
-      ? (isFa ? 'اول' : 'First')
+      ? (t("First"))
       : trimester === 2
-      ? (isFa ? 'دوم' : 'Second')
-      : (isFa ? 'سوم' : 'Third')
+      ? (t("Second"))
+      : (t("Third"))
 
   const previewDueDate = dueDateFor(editWeek, editDay)
 
@@ -43,7 +43,7 @@ export default function PregnancyDetailsCard({
     <div className="rounded-[24px] bg-white dark:bg-slate-900 border border-slate-200/60 dark:border-white/10 shadow-[0_2px_12px_rgba(0,0,0,0.03)] p-4 text-start mb-4">
       {/* 1. Header */}
       <CardHeader
-        title={isFa ? 'جزئیات بارداری' : 'Pregnancy Details'}
+        title={t("Pregnancy Details")}
         icon="calendar"
         tone="pink"
         showOpen={false}
@@ -55,7 +55,7 @@ export default function PregnancyDetailsCard({
         {/* Trimester Tile */}
         <div className="p-3 rounded-[16px] bg-[var(--surface-2,#F7F7F7)] dark:bg-slate-800">
           <span className="text-[9px] font-bold text-[#777677] dark:text-slate-400 block mb-1">
-            {isFa ? 'سه‌ماهه' : 'Trimester'}
+            {t("Trimester")}
           </span>
           <span className="text-[12px] font-extrabold text-[#0A090A] dark:text-white block">
             {trimesterLabel}
@@ -73,7 +73,7 @@ export default function PregnancyDetailsCard({
         >
           <div className="flex items-center justify-between mb-1">
             <span className="text-[9px] font-bold text-[#777677] dark:text-slate-400 truncate">
-              {isFa ? 'تاریخ تقریبی زایمان' : 'Estimated Due Date'}
+              {t("Estimated Due Date")}
             </span>
             <div className="text-[#777677]">
               <Icon name="edit" size={12} />
@@ -88,7 +88,7 @@ export default function PregnancyDetailsCard({
       {/* 3. Context Tags Header */}
       <div className="flex items-center justify-between gap-2 mb-1">
         <span className="text-[11px] font-bold text-[#0A090A] dark:text-white">
-          {isFa ? 'برچسب‌های امروز' : "Today's Context Tags"}
+          {t("Today's Context Tags")}
         </span>
         <span className="text-[9px] text-[#777677] dark:text-slate-400">
           {isFa
@@ -149,7 +149,7 @@ export default function PregnancyDetailsCard({
             {/* Title & Desc */}
             <div>
               <h3 className="text-[15px] font-extrabold text-[#0A090A] dark:text-white m-0 mb-1">
-                {isFa ? 'اصلاح هفته‌ی بارداری' : 'Adjust Gestational Week'}
+                {t("Adjust Gestational Week")}
               </h3>
               <p className="text-[10.5px] leading-[1.9] text-[#777677] dark:text-slate-400 m-0">
                 {isFa
@@ -161,7 +161,7 @@ export default function PregnancyDetailsCard({
             {/* Stepper: Week */}
             <div className="p-3 rounded-[15px] bg-[var(--surface-2,#F7F7F7)] dark:bg-slate-800 flex items-center justify-between">
               <span className="text-[12px] font-bold text-[#0A090A] dark:text-white">
-                {isFa ? 'هفته' : 'Week'}
+                {t("Week")}
               </span>
               <div className="flex items-center gap-2">
                 <button
@@ -187,7 +187,7 @@ export default function PregnancyDetailsCard({
             {/* Stepper: Day */}
             <div className="p-3 rounded-[15px] bg-[var(--surface-2,#F7F7F7)] dark:bg-slate-800 flex items-center justify-between">
               <span className="text-[12px] font-bold text-[#0A090A] dark:text-white">
-                {isFa ? 'روز' : 'Day'}
+                {t("Day")}
               </span>
               <div className="flex items-center gap-2">
                 <button
@@ -228,7 +228,7 @@ export default function PregnancyDetailsCard({
               onClick={handleSave}
               className="w-full h-[46px] rounded-[15px] bg-[#FF4D6D] hover:bg-[#FF4D6D]/90 text-white font-extrabold text-[13px] shadow-sm transition-all cursor-pointer focus:outline-none active:scale-[0.99]"
             >
-              {isFa ? 'ذخیره' : 'Save'}
+              {t("Save")}
             </button>
           </div>
         </div>

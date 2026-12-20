@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import { todayISO } from '@shared/lib/i18n/format.js'
 import { useMemo } from 'react'
 import { Link } from 'react-router-dom'
@@ -39,16 +40,16 @@ export default function NutritionAnalyticsCareCard({ S, isFa, today = todayISO()
       className="card amber relative isolate mb-4 overflow-hidden p-4"
       data-tone="amber"
       dir={isFa ? 'rtl' : 'ltr'}
-      aria-label={isFa ? 'آنالیز متابولیسم و TDEE' : 'Metabolism & TDEE Analytics'}
+      aria-label={t("Metabolism & TDEE Analytics")}
     >
       <CardHeader
-        title={isFa ? 'تحلیل متابولیسم' : 'TDEE Analytics'}
+        title={t("TDEE Analytics")}
         subtitle={summary.daysLogged > 0
           ? (isFa ? `بر پایه ${fmt(summary.daysLogged)} روز اخیر` : `${summary.daysLogged} recent days`)
-          : (isFa ? 'تراز انرژی و روند وزن' : 'Energy & weight trend')}
+          : (t("Energy & weight trend"))}
         icon="chart"
         tone="amber"
-        openLabel={isFa ? 'مشاهده تحلیل' : 'Analytics'}
+        openLabel={t("Analytics")}
         openButtonProps={{ as: Link, to: '/nutrition-analytics' }}
       />
 
@@ -56,11 +57,11 @@ export default function NutritionAnalyticsCareCard({ S, isFa, today = todayISO()
         <div className="care-week-summary">
           {summary.daysLogged ? (
             <>
-              <span>{isFa ? 'میانگین مصرف' : 'Average intake'}</span>
+              <span>{t("Average intake")}</span>
               <strong>{fmt(summary.avgKcal)}</strong>
-              <span>{isFa ? 'کیلوکالری' : 'kcal'}</span>
+              <span>{t("kcal")}</span>
             </>
-          ) : <b>{isFa ? 'در ۷ روز گذشته غذایی ثبت نشده' : 'No meals logged in the last 7 days'}</b>}
+          ) : <b>{t("No meals logged in the last 7 days")}</b>}
         </div>
         <div className="care-bars" style={{ '--goal-height': `${100 * summary.targetKcal / summary.max}%` }}>
           {summary.days.map(({ iso, kcal }) => (

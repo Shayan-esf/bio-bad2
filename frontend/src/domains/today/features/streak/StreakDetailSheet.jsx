@@ -59,7 +59,7 @@ export default function StreakDetailSheet({ isOpen, onClose, streakData }) {
             <CardIcon name="flame" tone="peach" size="lg" className="mb-2.5" />
 
             <h2 className="text-lg sm:text-xl font-black text-[var(--label)] m-0 tracking-tight">
-              {isFa ? 'پیوستگی و تعهد ورزشی (Streak)' : t('Consistency Streak')}
+              {t("Consistency Streak")}
             </h2>
             <p className="text-xs text-[var(--label-2)] mt-1.5 max-w-xs leading-relaxed">
               {isFa
@@ -76,7 +76,7 @@ export default function StreakDetailSheet({ isOpen, onClose, streakData }) {
               </span>
               <div className="text-[11px] leading-relaxed">
                 <span className="font-black block">
-                  {isFa ? 'سپر فریز فعال است!' : 'Streak Freeze Active!'}
+                  {t("Streak Freeze Active!")}
                 </span>
                 <span>
                   {isFa
@@ -92,58 +92,58 @@ export default function StreakDetailSheet({ isOpen, onClose, streakData }) {
             {/* Session Continuity */}
             <div className="p-3 rounded-2xl bg-[var(--surface-2)]/80 border border-black/5 dark:border-white/5 flex flex-col items-center text-center">
               <span className="text-[10px] font-bold text-[var(--label-3)] mb-1">
-                {isFa ? 'پیوستگی جلسات' : 'Sessions'}
+                {t("Sessions")}
               </span>
               <span className="text-lg font-black text-amber-600 dark:text-amber-400 tabular-nums">
                 {isFa ? toPersianDigits(sessionStreak) : sessionStreak}
               </span>
               <span className="text-[9.5px] text-[var(--label-3)] mt-0.5">
                 {sessionStreak > 0
-                  ? (isFa ? 'جلسه منظم' : 'Sessions')
-                  : (isFa ? 'شروع نشده' : 'Not started')}
+                  ? (t("Sessions"))
+                  : (t("Not started"))}
               </span>
             </div>
 
             {/* Active Streak Months */}
             <div className="p-3 rounded-2xl bg-[var(--surface-2)]/80 border border-black/5 dark:border-white/5 flex flex-col items-center text-center">
               <span className="text-[10px] font-bold text-[var(--label-3)] mb-1">
-                {isFa ? 'پایداری ماهانه' : t('Streak')}
+                {t("Streak")}
               </span>
               <span className="text-lg font-black text-amber-600 dark:text-amber-400 tabular-nums">
                 {isFa ? toPersianDigits(streakMonths || streakWeeks) : (streakMonths || streakWeeks)}
               </span>
               <span className="text-[9.5px] text-[var(--label-3)] mt-0.5">
                 {streakMonths > 0
-                  ? (isFa ? 'ماه مداوم' : t('Months'))
+                  ? (t("Months"))
                   : streakWeeks > 0
-                    ? (isFa ? 'هفته مداوم' : t('Weeks'))
-                    : (isFa ? 'شروع نشده' : 'Not started')}
+                    ? (t("Weeks"))
+                    : (t("Not started"))}
               </span>
             </div>
 
             {/* Monthly Target Progress */}
             <div className="p-3 rounded-2xl bg-[var(--surface-2)]/80 border border-black/5 dark:border-white/5 flex flex-col items-center text-center">
               <span className="text-[10px] font-bold text-[var(--label-3)] mb-1">
-                {isFa ? 'هدف این ماه' : t('This Month')}
+                {t("This Month")}
               </span>
               <span className="text-lg font-black text-blue-600 dark:text-blue-400 tabular-nums">
                 {isFa ? `${toPersianDigits(doneThisMonth)}/${toPersianDigits(targetMonth)}` : `${doneThisMonth}/${targetMonth}`}
               </span>
               <span className="text-[9.5px] text-[var(--label-3)] mt-0.5">
-                {isFa ? 'جلسه انجام‌شده' : t('Sessions')}
+                {t("Sessions")}
               </span>
             </div>
 
             {/* Monthly Freeze Balance */}
             {sessionStreak > 0 && <div className="p-3 rounded-2xl bg-[var(--surface-2)]/80 border border-black/5 dark:border-white/5 flex flex-col items-center text-center">
               <span className="text-[10px] font-bold text-[var(--label-3)] mb-1">
-                {isFa ? 'سپر فریز' : t('Freeze Shield')}
+                {t("Freeze Shield")}
               </span>
               <span className="text-lg font-black text-cyan-600 dark:text-cyan-400 tabular-nums">
                 {isFa ? toPersianDigits(freezesRemainingThisMonth) : freezesRemainingThisMonth}
               </span>
               <span className="text-[9.5px] text-[var(--label-3)] mt-0.5">
-                {isFa ? 'از ۲ سهمیه پیوستگی' : t('Available')}
+                {t("Available")}
               </span>
             </div>}
           </div>
@@ -155,7 +155,7 @@ export default function StreakDetailSheet({ isOpen, onClose, streakData }) {
             </span>
             <div className="text-xs text-[var(--label-2)] leading-relaxed">
               <span className="font-bold text-[var(--label)] block mb-0.5">
-                {isFa ? 'فریز پیوستگی' : t('Streak Freeze')}
+                {t("Streak Freeze")}
               </span>
               {isFa
                 ? 'با شروع پیوستگی، دو فریز برای جلسه‌های بعدی دارید. اگر پس از مصرف فریزها ادامه ندهید، پیوستگی از جلسهٔ بعدی دوباره شروع می‌شود.'
@@ -167,7 +167,7 @@ export default function StreakDetailSheet({ isOpen, onClose, streakData }) {
           {recentSessionChain.length > 0 && (
             <div className="mb-4 p-3 rounded-2xl bg-[var(--surface-2)]/60 border border-black/5 dark:border-white/5">
               <span className="text-[11px] font-black text-[var(--label)] block mb-2">
-                {isFa ? 'زنجیره جلسات اخیر:' : 'Recent Session Continuity:'}
+                {t("Recent Session Continuity:")}
               </span>
               <div className="flex flex-col gap-1.5 max-h-36 overflow-y-auto no-scrollbar">
                 {recentSessionChain.slice(0, 6).map((item, idx) => (
@@ -191,7 +191,7 @@ export default function StreakDetailSheet({ isOpen, onClose, streakData }) {
                         </span>
                       )}
                       <span className="px-1.5 py-0.5 rounded-md text-[9.5px] font-black bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">
-                        {isFa ? 'پیوسته ✓' : 'Active'}
+                        {t("Active")}
                       </span>
                     </div>
                   </div>
@@ -204,7 +204,7 @@ export default function StreakDetailSheet({ isOpen, onClose, streakData }) {
           {history.length > 0 && (
             <div className="mb-5 p-3 rounded-2xl bg-[var(--surface-2)]/60 border border-black/5 dark:border-white/5">
               <span className="text-[11px] font-black text-[var(--label)] block mb-2">
-                {isFa ? 'وضعیت هفته‌های اخیر:' : t('Recent Weeks:')}
+                {t("Recent Weeks:")}
               </span>
               <div className="flex flex-col gap-1.5 max-h-36 overflow-y-auto no-scrollbar">
                 {history.slice(0, 5).map((item, idx) => {
@@ -231,7 +231,7 @@ export default function StreakDetailSheet({ isOpen, onClose, streakData }) {
                         />
                         <span className="font-bold text-[var(--label)]">
                           {item.isCurrentWeek
-                            ? (isFa ? 'هفته جاری (در جریان)' : t('Current week'))
+                            ? (t("Current week"))
                             : (isFa ? `${toPersianDigits(idx)} هفته پیش` : `${idx} wks ago`)}
                         </span>
                       </div>
@@ -245,12 +245,12 @@ export default function StreakDetailSheet({ isOpen, onClose, streakData }) {
 
                         {isFrozen && (
                           <span className="px-1.5 py-0.5 rounded-md text-[9.5px] font-black bg-cyan-500/15 text-cyan-600 dark:text-cyan-400">
-                            {isFa ? 'فریز شده' : t('Frozen')}
+                            {t("Frozen")}
                           </span>
                         )}
                         {isDone && (
                           <span className="px-1.5 py-0.5 rounded-md text-[9.5px] font-black bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">
-                            {isFa ? 'تکمیل' : t('Complete')}
+                            {t("Complete")}
                           </span>
                         )}
                       </div>
@@ -267,7 +267,7 @@ export default function StreakDetailSheet({ isOpen, onClose, streakData }) {
             onClick={onClose}
             className="w-full h-11 px-4 rounded-xl font-black text-xs sm:text-sm bg-[var(--primary-action)] text-[var(--on-primary)] hover:opacity-90 active:scale-[0.98] transition-all cursor-pointer flex items-center justify-center gap-2 border-0 shadow-sm"
           >
-            <span>{isFa ? 'متوجه شدم' : t('Got it')}</span>
+            <span>{t("Got it")}</span>
             <Icon name="check" style={{ fontSize: 14 }} />
           </button>
         </motion.div>

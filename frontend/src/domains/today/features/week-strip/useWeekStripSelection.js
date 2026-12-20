@@ -105,7 +105,7 @@ export function useWeekStripSelection({
         month: 'long',
       })
       if (isSelectedToday) {
-        return `${isFa ? 'امروز' : t('Today')} · ${weekdayStr} ${formattedDate}`
+        return `${t("Today")} · ${weekdayStr} ${formattedDate}`
       }
       return `${weekdayStr} ${formattedDate}`
     } catch {

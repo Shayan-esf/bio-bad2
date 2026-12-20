@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import { useId, useMemo, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { FASTING_PROTOCOLS, formatClock, protocolById } from '@domains/nutrition/lib/fasting/fasting.js'
@@ -24,11 +25,11 @@ function parseTimeParts(timeStr) {
 }
 
 function periodLabel(hours, isFa) {
-  if (hours >= 5 && hours < 12) return isFa ? 'صبح' : 'Morning'
-  if (hours >= 12 && hours < 15) return isFa ? 'ظهر' : 'Noon'
-  if (hours >= 15 && hours < 19) return isFa ? 'عصر' : 'Afternoon'
-  if (hours >= 19 && hours < 24) return isFa ? 'شب' : 'Evening'
-  return isFa ? 'بامداد' : 'Night'
+  if (hours >= 5 && hours < 12) return t("Morning")
+  if (hours >= 12 && hours < 15) return t("Noon")
+  if (hours >= 15 && hours < 19) return t("Afternoon")
+  if (hours >= 19 && hours < 24) return t("Evening")
+  return t("Night")
 }
 
 export default function FastingPlanner({ isFa, now, sessions, protocolId, onSave, onStart }) {
@@ -136,7 +137,7 @@ export default function FastingPlanner({ isFa, now, sessions, protocolId, onSave
           <CardIcon name="calendar" tone="blue" size="md" />
           <div className="min-w-0">
             <h2 className="m-0 text-sm font-black text-[var(--label)]">
-              {isFa ? 'برنامه‌ریزی ناشتایی' : 'Fasting planner'}
+              {t("Fasting planner")}
             </h2>
             <p className="m-0 mt-0.5 text-xs text-[var(--label-2)]">
               {upcoming.length
@@ -152,7 +153,7 @@ export default function FastingPlanner({ isFa, now, sessions, protocolId, onSave
         {editing && (
           <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-blue-500/12 px-2.5 py-1 text-[10.5px] font-bold text-blue-700 dark:text-blue-300">
             <Icon name="pencil" size={11} />
-            {isFa ? 'ویرایش' : 'Editing'}
+            {t("Editing")}
           </span>
         )}
       </div>
@@ -189,7 +190,7 @@ export default function FastingPlanner({ isFa, now, sessions, protocolId, onSave
                     <div className="mt-1 flex items-center gap-1 text-[11px] text-[var(--label-2)]">
                       <Icon name="timer" size={12} className="shrink-0 text-blue-500" />
                       <span>
-                        {isFa ? 'پایان فست:' : 'Ends:'}{' '}
+                        {t("Ends:")}{' '}
                         <strong className="font-bold text-[var(--label)]">
                           {formatClock(endMs, { isFa, nowMs: session.start }).text}
                         </strong>
@@ -203,7 +204,7 @@ export default function FastingPlanner({ isFa, now, sessions, protocolId, onSave
                       onClick={() => onStart(session.protocol)}
                     >
                       <Icon name="play" size={11} />
-                      <span>{isFa ? 'شروع این ناشتایی' : 'Start this fast'}</span>
+                      <span>{t("Start this fast")}</span>
                     </button>
                   )}
                 </div>
@@ -222,7 +223,7 @@ export default function FastingPlanner({ isFa, now, sessions, protocolId, onSave
                       }}
                     >
                       <Icon name="pencil" size={12} />
-                      {isFa ? 'ویرایش' : 'Edit'}
+                      {t("Edit")}
                     </button>
                     <button
                       type="button"
@@ -230,7 +231,7 @@ export default function FastingPlanner({ isFa, now, sessions, protocolId, onSave
                       onClick={() => setDeleteDay(session.day)}
                     >
                       <Icon name="trash" size={12} />
-                      {isFa ? 'لغو برنامه' : 'Cancel plan'}
+                      {t("Cancel plan")}
                     </button>
                   </div>
                 )}
@@ -238,7 +239,7 @@ export default function FastingPlanner({ isFa, now, sessions, protocolId, onSave
                 {isConfirmingDelete && (
                   <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-rose-500/20 bg-rose-500/10 p-2.5">
                     <span className="text-[11px] font-bold text-rose-700 dark:text-rose-300">
-                      {isFa ? 'این برنامه حذف شود؟' : 'Remove this planned fast?'}
+                      {t("Remove this planned fast?")}
                     </span>
                     <div className="flex items-center gap-1.5">
                       <button
@@ -250,14 +251,14 @@ export default function FastingPlanner({ isFa, now, sessions, protocolId, onSave
                           if (editing === session.day) cancelEdit()
                         }}
                       >
-                        {isFa ? 'تأیید لغو' : 'Confirm'}
+                        {t("Confirm")}
                       </button>
                       <button
                         type="button"
                         className="min-h-9 cursor-pointer rounded-lg bg-[var(--surface-1)] px-3 text-[11px] font-bold text-[var(--label-2)]"
                         onClick={() => setDeleteDay(null)}
                       >
-                        {isFa ? 'بازگشت' : 'Back'}
+                        {t("Back")}
                       </button>
                     </div>
                   </div>
@@ -274,11 +275,11 @@ export default function FastingPlanner({ isFa, now, sessions, protocolId, onSave
         {!editing && (
           <div className="flex flex-wrap items-center gap-1.5">
             <span className="text-[11px] font-bold text-[var(--label-3)]">
-              {isFa ? 'انتخاب سریع:' : 'Quick day:'}
+              {t("Quick day:")}
             </span>
             {[
-              { iso: today, label: isFa ? 'امروز' : 'Today' },
-              { iso: tomorrow, label: isFa ? 'فردا' : 'Tomorrow' },
+              { iso: today, label: t("Today") },
+              { iso: tomorrow, label: t("Tomorrow") },
             ].map(chip => {
               const active = selectedDay === chip.iso
               return (
@@ -305,12 +306,12 @@ export default function FastingPlanner({ isFa, now, sessions, protocolId, onSave
           {/* Date Picker Trigger */}
           <div className="grid gap-1">
             <span className="text-[11px] font-bold text-[var(--label-2)]">
-              {isFa ? 'تاریخ شروع' : 'Start date'}
+              {t("Start date")}
             </span>
             <button
               type="button"
               disabled={Boolean(editing)}
-              aria-label={isFa ? 'تاریخ شروع ناشتایی' : 'Fasting start date'}
+              aria-label={t("Fasting start date")}
               aria-haspopup="dialog"
               aria-expanded={calendarOpen}
               onClick={() => setCalendarOpen(true)}
@@ -327,7 +328,7 @@ export default function FastingPlanner({ isFa, now, sessions, protocolId, onSave
                   <Icon name="calendar" size={14} />
                 </span>
                 <span className={`truncate tabular-nums ${formattedSelectedDay ? 'text-[var(--label)]' : 'text-[var(--label-3)]'}`}>
-                  {formattedSelectedDay || (isFa ? 'انتخاب تاریخ' : 'Pick a date')}
+                  {formattedSelectedDay || (t("Pick a date"))}
                 </span>
               </span>
               {!editing && <Icon name="chevronDown" size={13} className="shrink-0 text-[var(--label-3)]" />}
@@ -337,11 +338,11 @@ export default function FastingPlanner({ isFa, now, sessions, protocolId, onSave
           {/* Expandable Time Picker Trigger */}
           <div className="grid gap-1">
             <span className="text-[11px] font-bold text-[var(--label-2)]">
-              {isFa ? 'ساعت شروع' : 'Start time'}
+              {t("Start time")}
             </span>
             <button
               type="button"
-              aria-label={isFa ? 'ساعت شروع ناشتایی' : 'Fasting start time'}
+              aria-label={t("Fasting start time")}
               aria-expanded={timeOpen}
               aria-controls={timePanelId}
               onClick={() => setTimeOpen(prev => !prev)}
@@ -366,7 +367,7 @@ export default function FastingPlanner({ isFa, now, sessions, protocolId, onSave
                   </span>
                 ) : (
                   <span className="truncate text-[var(--label-3)]">
-                    {isFa ? 'انتخاب ساعت' : 'Pick a time'}
+                    {t("Pick a time")}
                   </span>
                 )}
               </span>
@@ -390,7 +391,7 @@ export default function FastingPlanner({ isFa, now, sessions, protocolId, onSave
             {/* Common fasting start times */}
             <div className="mb-2.5 flex flex-wrap items-center gap-1.5">
               <span className="text-[10.5px] font-bold text-[var(--label-3)]">
-                {isFa ? 'ساعت‌های رایج:' : 'Common times:'}
+                {t("Common times:")}
               </span>
               {TIME_PRESETS.map(preset => {
                 const [ph, pm] = parseTimeParts(preset)
@@ -421,12 +422,12 @@ export default function FastingPlanner({ isFa, now, sessions, protocolId, onSave
               {/* Hours */}
               <div className="text-center">
                 <div className="mb-1 text-[10px] font-bold text-[var(--label-3)]">
-                  {isFa ? 'ساعت' : 'Hour'}
+                  {t("Hour")}
                 </div>
                 <div className="flex items-center justify-center gap-1.5">
                   <button
                     type="button"
-                    aria-label={isFa ? 'کاهش ساعت' : 'Decrease hour'}
+                    aria-label={t("Decrease hour")}
                     onClick={() => setTimeValue(hours === 0 ? 23 : hours - 1, minutes)}
                     className="flex size-8 cursor-pointer items-center justify-center rounded-lg border border-black/8 bg-[var(--surface-2)] text-sm font-black text-[var(--label)] transition-colors hover:border-blue-500/40 active:scale-95 dark:border-white/10"
                   >
@@ -437,7 +438,7 @@ export default function FastingPlanner({ isFa, now, sessions, protocolId, onSave
                   </span>
                   <button
                     type="button"
-                    aria-label={isFa ? 'افزایش ساعت' : 'Increase hour'}
+                    aria-label={t("Increase hour")}
                     onClick={() => setTimeValue(hours === 23 ? 0 : hours + 1, minutes)}
                     className="flex size-8 cursor-pointer items-center justify-center rounded-lg border border-black/8 bg-[var(--surface-2)] text-sm font-black text-[var(--label)] transition-colors hover:border-blue-500/40 active:scale-95 dark:border-white/10"
                   >
@@ -451,12 +452,12 @@ export default function FastingPlanner({ isFa, now, sessions, protocolId, onSave
               {/* Minutes */}
               <div className="text-center">
                 <div className="mb-1 text-[10px] font-bold text-[var(--label-3)]">
-                  {isFa ? 'دقیقه' : 'Min'}
+                  {t("Min")}
                 </div>
                 <div className="flex items-center justify-center gap-1.5">
                   <button
                     type="button"
-                    aria-label={isFa ? 'کاهش دقیقه' : 'Decrease minute'}
+                    aria-label={t("Decrease minute")}
                     onClick={() => {
                       const rounded = Math.floor(minutes / 5) * 5
                       setTimeValue(hours, rounded <= 0 ? 55 : rounded - 5)
@@ -470,7 +471,7 @@ export default function FastingPlanner({ isFa, now, sessions, protocolId, onSave
                   </span>
                   <button
                     type="button"
-                    aria-label={isFa ? 'افزایش دقیقه' : 'Increase minute'}
+                    aria-label={t("Increase minute")}
                     onClick={() => {
                       const rounded = Math.floor(minutes / 5) * 5
                       setTimeValue(hours, rounded >= 55 ? 0 : rounded + 5)
@@ -512,7 +513,7 @@ export default function FastingPlanner({ isFa, now, sessions, protocolId, onSave
                 }}
                 className="cursor-pointer rounded-lg bg-blue-700 px-3 py-1.5 text-[11px] font-black text-white transition-colors hover:bg-blue-600"
               >
-                {isFa ? 'تأیید ساعت' : 'Done'}
+                {t("Done")}
               </button>
             </div>
           </div>
@@ -521,7 +522,7 @@ export default function FastingPlanner({ isFa, now, sessions, protocolId, onSave
         {/* Branded Protocol Dropdown */}
         <div className="grid gap-1">
           <label htmlFor={protocolSelectId} className="text-[11px] font-bold text-[var(--label-2)]">
-            {isFa ? 'پروتکل برنامه' : 'Planned protocol'}
+            {t("Planned protocol")}
           </label>
           <select
             id={protocolSelectId}
@@ -543,7 +544,7 @@ export default function FastingPlanner({ isFa, now, sessions, protocolId, onSave
           <div className="flex items-center justify-between gap-2 rounded-xl border border-blue-500/20 bg-blue-500/[0.08] px-3 py-2 text-[11px]">
             <span className="flex items-center gap-1.5 font-bold text-[var(--label-2)]">
               <Icon name="timer" size={13} className="shrink-0 text-blue-600 dark:text-blue-400" />
-              {isFa ? 'پایان ناشتایی پیش‌بینی‌شده' : 'Estimated fast end'}
+              {t("Estimated fast end")}
             </span>
             <strong className="font-black tabular-nums text-blue-700 dark:text-blue-300">
               {previewInfo.endText}
@@ -559,7 +560,7 @@ export default function FastingPlanner({ isFa, now, sessions, protocolId, onSave
           >
             <Icon name="alertCircle" size={14} className="shrink-0" />
             <span>
-              {isFa ? 'زمانی در آینده انتخاب کن. هر روز یک برنامه دارد.' : 'Choose a future time. Each day can have one plan.'}
+              {t("Choose a future time. Each day can have one plan.")}
             </span>
           </p>
         )}
@@ -573,8 +574,8 @@ export default function FastingPlanner({ isFa, now, sessions, protocolId, onSave
             <Icon name={editing ? 'check' : 'plus'} size={14} />
             <span>
               {editing
-                ? (isFa ? 'ذخیره تغییرات' : 'Save changes')
-                : (isFa ? 'افزودن به برنامه' : 'Add to plan')}
+                ? (t("Save changes"))
+                : (t("Add to plan"))}
             </span>
           </button>
           {editing && (
@@ -583,7 +584,7 @@ export default function FastingPlanner({ isFa, now, sessions, protocolId, onSave
               onClick={cancelEdit}
               className="min-h-11 cursor-pointer rounded-xl border border-black/8 bg-[var(--surface-2)] px-3.5 text-xs font-bold text-[var(--label-2)] transition-colors hover:text-[var(--label)] dark:border-white/10"
             >
-              {isFa ? 'انصراف' : 'Cancel'}
+              {t("Cancel")}
             </button>
           )}
         </div>
@@ -596,7 +597,7 @@ export default function FastingPlanner({ isFa, now, sessions, protocolId, onSave
           forcePersian={isFa}
           dateOnly
           tone="blue"
-          title={isFa ? 'تاریخ شروع ناشتایی' : 'Fasting start date'}
+          title={t("Fasting start date")}
           minIso={editing || today}
           maxIso={editing || undefined}
           selectedIso={selectedDay}

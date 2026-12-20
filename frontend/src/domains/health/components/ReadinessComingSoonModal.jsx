@@ -46,11 +46,11 @@ export default function ReadinessComingSoonModal({ isOpen, onClose, onBack }) {
               <div>
                 <div className="flex items-center gap-1.5 flex-wrap">
                   <span className="px-2 py-0.2 rounded-md bg-amber-500/15 text-amber-700 dark:text-amber-300 text-[10.5px] font-black border border-amber-500/25">
-                    {isFa ? 'در حال آماده‌سازی • نسخه آزمایشی' : t('Under Development • Preview')}
+                    {t("Under Development • Preview")}
                   </span>
                 </div>
                 <h3 className="text-[17px] font-black text-[var(--label)] m-0 mt-1 leading-tight tracking-tight">
-                  {isFa ? 'بخش ریکاوری بیولوژیک' : t('Biological Recovery System')}
+                  {t("Biological Recovery System")}
                 </h3>
               </div>
             </div>
@@ -69,7 +69,7 @@ export default function ReadinessComingSoonModal({ isOpen, onClose, onBack }) {
           <div className="p-4 rounded-2xl bg-gradient-to-br from-emerald-500/[0.08] via-sky-500/[0.04] to-transparent border border-emerald-500/20 mb-4 relative z-10">
             <div className="flex items-center gap-2 mb-1.5 text-emerald-700 dark:text-emerald-300 font-black text-[13px]">
               <Icon name="sparkles" size={15} />
-              <span>{isFa ? 'این بخش به‌زودی آماده می‌شود' : t('Coming Soon with Full Capabilities')}</span>
+              <span>{t("Coming Soon with Full Capabilities")}</span>
             </div>
             <p className="text-[12px] text-[var(--label-2)] leading-relaxed m-0 font-medium">
               {isFa
@@ -82,15 +82,15 @@ export default function ReadinessComingSoonModal({ isOpen, onClose, onBack }) {
           <div className="space-y-2 mb-5 relative z-10 text-[12px] font-medium text-[var(--label)]">
             <div className="flex items-center gap-2 p-2 rounded-xl bg-black/[0.02] dark:bg-white/[0.03]">
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0" />
-              <span>{isFa ? 'ساعت دقیق و لحظه‌ای ریکاوری با حسگر ساعت هوشمند' : t('Real-time recovery countdown with wearable sensors')}</span>
+              <span>{t("Real-time recovery countdown with wearable sensors")}</span>
             </div>
             <div className="flex items-center gap-2 p-2 rounded-xl bg-black/[0.02] dark:bg-white/[0.03]">
               <span className="w-1.5 h-1.5 rounded-full bg-sky-500 shrink-0" />
-              <span>{isFa ? 'نقشه حرارتی کوفتگی و خستگی عضلانی ۴۸ ساعته' : t('48-hour muscle soreness & fatigue anatomical heatmap')}</span>
+              <span>{t("48-hour muscle soreness & fatigue anatomical heatmap")}</span>
             </div>
             <div className="flex items-center gap-2 p-2 rounded-xl bg-black/[0.02] dark:bg-white/[0.03]">
               <span className="w-1.5 h-1.5 rounded-full bg-indigo-500 shrink-0" />
-              <span>{isFa ? 'تنظیم هوشمند حجم و سنگینی ست‌های تمرین (Autoregulation)' : t('Smart training volume and load auto-regulation')}</span>
+              <span>{t("Smart training volume and load auto-regulation")}</span>
             </div>
           </div>
 
@@ -102,7 +102,7 @@ export default function ReadinessComingSoonModal({ isOpen, onClose, onBack }) {
               className="w-full sm:flex-1 py-2.5 px-4 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white text-xs font-black shadow-md shadow-emerald-500/20 flex items-center justify-center gap-1.5 cursor-pointer active:scale-98 transition-all"
             >
               <Icon name="check" size={15} />
-              <span>{isFa ? 'متوجه شدم (مشاهده پیش‌نمایش)' : t('Got It (View Preview)')}</span>
+              <span>{t("Got It (View Preview)")}</span>
             </button>
 
             {onBack && (
@@ -111,7 +111,7 @@ export default function ReadinessComingSoonModal({ isOpen, onClose, onBack }) {
                 onClick={onBack}
                 className="w-full sm:w-auto py-2.5 px-4 rounded-xl bg-[var(--surface-2)] hover:bg-[var(--surface-3)] text-[var(--label)] text-xs font-black border border-black/5 dark:border-white/5 flex items-center justify-center gap-1.5 cursor-pointer active:scale-98 transition-all"
               >
-                <span>{isFa ? 'بازگشت به خانه' : t('Back to Today')}</span>
+                <span>{t("Back to Today")}</span>
               </button>
             )}
           </div>

@@ -10,11 +10,11 @@ export function WorkoutReportHero({ w, isFa, prCount = 0, routineGlyph, scoreFor
   const hasPr = prCount > 0
   const statusText = hasPr
     ? (isFa ? `${fmtNum(prCount)} رکورد جدید` : `${fmtNum(prCount)} new PR${prCount === 1 ? '' : 's'}`)
-    : (isFa ? 'تمرین ثبت شد' : 'Workout logged')
+    : (t("Workout logged"))
   const date = workoutDay(w)
   const countNum = w.entries?.length || 0
   const countText = isFa ? toPersianDigits(exCount(countNum)) : exCount(countNum)
-  const scoreLabel = isFa ? 'امتیاز' : t('Score')
+  const scoreLabel = t("Score")
 
   return (
     <section className={'workout-recap-hero' + (hasPr ? ' has-pr' : '')}>
@@ -45,7 +45,7 @@ export function WorkoutReportHero({ w, isFa, prCount = 0, routineGlyph, scoreFor
       </div>
 
       <h2 className="workout-recap-hero-title">
-        {w.name || (hasPr ? (isFa ? 'رکورد شخصی جدید' : 'New personal record') : (isFa ? 'تمرین ثبت شد' : 'Workout logged'))}
+        {w.name || (hasPr ? (t("New personal record")) : (t("Workout logged")))}
       </h2>
 
       <div className="workout-recap-hero-meta">

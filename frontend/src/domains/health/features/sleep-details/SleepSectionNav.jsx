@@ -1,5 +1,5 @@
 import Icon from '@shared/ui/Icon.jsx'
-import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
+import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 
 const TABS = [
   { id: 'today', labelFa: 'امروز', labelEn: 'Today', icon: 'moon' },
@@ -12,7 +12,7 @@ export default function SleepSectionNav({ active, onSelect }) {
 
   return (
     <nav
-      aria-label={isFa ? 'بخش‌های پنجره خواب' : 'Sleep window sections'}
+      aria-label={t("Sleep window sections")}
       className="mb-4 grid grid-cols-3 gap-1.5 rounded-2xl bg-purple-500/[0.08] p-1.5"
     >
       {TABS.map(({ id, labelFa, labelEn, icon }) => {

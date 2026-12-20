@@ -1,57 +1,32 @@
 import { useState } from 'react';
 import Icon from '@shared/ui/Icon.jsx';
-import { t } from '@shared/lib/i18n/i18n.js';
+import { t, useLang } from '@shared/lib/i18n/i18n.js';
 import PoseCanvas from '../PoseCanvas.jsx';
 import VisionRomGauge from './VisionRomGauge.jsx';
+import { getVisionFraming } from '../lib/vision-framing.js';
+import { detectBodyFacing, getHiddenMuscleHint } from '../lib/muscle-overlay.js';
 
 const action = 'min-h-11 rounded-xl bg-sky-400 px-5 text-sm font-bold text-slate-950 hover:bg-sky-300 focus-visible:outline-2 focus-visible:outline-sky-200';
 
 export default function VisionViewfinder({
   primary, secondary = [], hasSecondary = false, showSecondary = false, onToggleSecondary,
   side, pulse, body = 'male', athleteProfile = null, onToggleBody,
-  videoRef, facingMode, poseData, rule, activeJoints, focus, isModelLoading, isCameraStarting,
-  error, isCameraActive, onRetryCamera, showGuide, onCloseGuide, exerciseName, repFlash, latestCue, onClose, countdown, ready, lostTracking, referenceClip, recordControl, bottomDock,
+  videoRef, facingMode, onSwitchCamera, cameraSwitchDisabled, poseData, rule, activeJoints, focus, isModelLoading, isCameraStarting,
+  error, isCameraActive, onRetryCamera, showGuide, onCloseGuide, exerciseName, repFlash, onClose, countdown, ready, lostTracking, referenceClip, recordControl,
 }) {
   const [failedClip, setFailedClip] = useState(null);
   const [expandedPip, setExpandedPip] = useState(false);
+  useLang();
   const fitMode = 'cover';
   const clip = /^[a-z0-9_-]+\.mp4$/i.test(referenceClip || '') ? referenceClip : null;
   const hasClip = Boolean(clip && failedClip !== clip);
   const mirrored = facingMode === 'user';
   const busy = isCameraStarting || isModelLoading;
   const overlayOnly = rule?.metric === 'overlay';
-  const framingHint = rule?.framingHint || (focus === 'trunk'
-    ? 'شانه‌ها و لگن را داخل کادر نگه دار.'
-    : 'مفصل درگیر و دو سمت آن را داخل کادر نگه دار.');
-  const phaseGuideHint = poseData.state === 'INFLECTION'
-    ? 'به اوج رسیدی — حالا کنترل‌شده به سمت خط پایین برگردان.'
-    : poseData.state === 'CONCENTRIC'
-      ? 'تا محدودهٔ آبی پایین برگردان تا تکرار ثبت شود.'
-      : null;
-  const gestureHint = poseData.gesture?.active
-    ? `دست را ثابت نگه دار · ثبت ست (${Math.round(poseData.gesture.progress * 100)}٪)`
-    : null;
-  const symmetryHint = poseData.symmetry?.hint || null;
-  const pauseHint = poseData.isPaused
-    ? `مکث وسط ست (${poseData.pauseSec || 0} ثانیه) · شمارش حفظ شد`
-    : null;
-  const trackingHint = gestureHint
-    || (!poseData.poseVisible ? (lostTracking ? `شمارش مکث کرد. ${framingHint}` : framingHint)
-      : poseData.patternMismatch ? `برای ادامه، ${exerciseName || 'حرکت برنامه'} را اجرا کن.`
-      : !ready ? (poseData.orientationHint || 'در کادر بمان تا شمارش شروع شود.')
-      : poseData.state === 'IDLE' ? (poseData.orientationHint || rule?.startHint || 'برای شروع شمارش، به وضعیت شروع حرکت برگرد.')
-      : latestCue?.text || pauseHint || symmetryHint || phaseGuideHint || poseData.orientationHint);
-
-  const hintTone = gestureHint
-    ? 'bg-emerald-400 animate-pulse'
-    : (!poseData.poseVisible || poseData.patternMismatch || symmetryHint)
-      ? 'bg-amber-400'
-      : poseData.state === 'INFLECTION'
-        ? 'bg-emerald-400'
-        : 'bg-sky-400';
-
+  const framing = getVisionFraming(rule, primary, side);
+  const framingHint = framing.framingHint;
   const isPeak = isCameraActive && poseData.poseVisible && poseData.state === 'INFLECTION';
-  const isFastDrop = isCameraActive && poseData.poseVisible && poseData.paceStatus === 'fast_drop';
+  const isFastDrop = isCameraActive && poseData.poseVisible && poseData.tempo?.cueCode === 'slow_down';
   const hasFault = (poseData.activeFaults?.length || 0) > 0;
   const frameTone = repFlash === 'full' || isPeak
     ? 'border-emerald-400/90 shadow-[inset_0_0_32px_rgba(52,211,153,0.34)]'
@@ -73,19 +48,12 @@ export default function VisionViewfinder({
           : 'border-white/35';
 
   const waiting = isCameraActive && !overlayOnly && Boolean(rule) && !poseData.poseVisible && !showGuide && !busy && !error;
-  const orientationChip = rule?.preferredOrientation === 'side'
-    ? 'نیم‌رخ'
-    : rule?.preferredOrientation === 'front'
-      ? 'روبه‌رو'
-      : null;
-  const waitingChips = [
-    'تمام بدن در کادر',
-    'فاصله ۲ تا ۳ متر',
-    orientationChip ? `ایستادن ${orientationChip}` : 'نور کافی',
-  ];
+  const bodyFacing = isCameraActive && poseData.poseVisible ? detectBodyFacing(poseData.landmarks) : 'unknown';
+  const muscleFacingHint = isCameraActive && !showGuide && !waiting ? getHiddenMuscleHint(primary, bodyFacing) : null;
+  const waitingChips = framing.chips;
 
   return (
-    <div className={`relative mt-1 flex min-h-56 w-full flex-1 items-center justify-center overflow-hidden rounded-t-[24px] rounded-b-none border-t bg-slate-950 transition-all duration-200 ${frameTone}`}>
+    <div className={`relative mt-1 flex min-h-0 w-full flex-1 items-center justify-center overflow-hidden rounded-t-[24px] rounded-b-none border-t bg-slate-950 transition-all duration-200 ${frameTone}`}>
       <video
         ref={videoRef}
         className={`absolute inset-0 size-full ${fitMode === 'contain' ? 'object-contain' : 'object-cover'} ${mirrored ? '-scale-x-100' : ''}`}
@@ -96,7 +64,7 @@ export default function VisionViewfinder({
       {isCameraActive && <>
         {/* Subtle top & bottom edge scrims so floating glass HUD stays legible over bright rooms */}
         <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-20 bg-linear-to-b from-slate-950/60 to-transparent" />
-        <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-56 bg-linear-to-t from-slate-950/85 via-slate-950/40 to-transparent" />
+        <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-14 bg-linear-to-t from-slate-950/85 via-slate-950/40 to-transparent" />
         {/* Smart viewfinder corner reticles */}
         {!showGuide && (
           <div aria-hidden="true" className="pointer-events-none absolute inset-2.5 z-10">
@@ -112,6 +80,7 @@ export default function VisionViewfinder({
           currentAngle={poseData.currentAngle}
           targetAngle={rule?.thresholds?.fullRom}
           activeJoints={activeJoints}
+          rule={rule}
           focus={focus}
           mirrored={mirrored}
           fitMode={fitMode}
@@ -124,11 +93,11 @@ export default function VisionViewfinder({
           <div
             data-testid="vision-waiting-card"
             role="status"
-            className="pointer-events-none absolute inset-x-4 top-16 z-10 mx-auto flex max-w-sm flex-col items-center gap-2 rounded-2xl border border-white/15 bg-slate-950/65 px-4 py-3 text-center shadow-xl backdrop-blur-xl"
+            className="pointer-events-none absolute inset-x-4 bottom-3 z-10 mx-auto flex max-w-sm flex-col items-center gap-2 rounded-2xl border border-white/15 bg-slate-950/65 px-4 py-3 text-center shadow-xl backdrop-blur-xl"
           >
             <span className="inline-flex items-center gap-2 text-[13px] font-black text-white">
               <span className={`size-2 rounded-full ${lostTracking ? 'bg-amber-400' : 'bg-sky-400 animate-pulse'}`} />
-              {lostTracking ? 'شمارش مکث کرد · دوباره در کادر بیا' : 'در کادر بایست تا شروع شود'}
+              {lostTracking ? t('Counting paused · Bring {0} into frame', framing.partLabel) : t('Place {0} in frame', framing.partLabel)}
             </span>
             <p className="text-[11.5px] leading-relaxed text-slate-200">{framingHint}</p>
             <div className="flex flex-wrap items-center justify-center gap-1.5">
@@ -140,7 +109,7 @@ export default function VisionViewfinder({
             </div>
           </div>
         )}
-        {rule && !overlayOnly && !showGuide && poseData.poseVisible && (
+        {rule && !overlayOnly && !showGuide && ready && poseData.poseVisible && (
           <VisionRomGauge
             romPct={poseData.romPct}
             state={poseData.state}
@@ -149,13 +118,13 @@ export default function VisionViewfinder({
             isTimed={rule.metric === 'isometricHold'}
           />
         )}
-        {!showGuide && recordControl?.supported && (
+        {!showGuide && (recordControl?.supported || onSwitchCamera) && (
           <div className="absolute end-3 top-3 z-10 flex items-center gap-1.5">
             {hasSecondary && onToggleSecondary && (
               <button
                 type="button"
                 data-testid="vision-secondary-toggle"
-                aria-label={showSecondary ? t('مخفی کردن عضلات کمکی') : t('نمایش عضلات کمکی')}
+                aria-label={showSecondary ? t('Hide helper muscles') : t('Show helper muscles')}
                 aria-pressed={showSecondary}
                 onClick={onToggleSecondary}
                 className={`inline-flex h-10 items-center gap-1.5 rounded-full border px-2.5 text-[11px] font-bold shadow-lg backdrop-blur-md transition ${
@@ -165,20 +134,33 @@ export default function VisionViewfinder({
                 }`}
               >
                 <span className={`size-2 rounded-full ${showSecondary ? 'bg-cyan-400 shadow-[0_0_6px_rgba(34,211,238,0.8)]' : 'bg-slate-500'}`} />
-                کمکی
+                {t('Helper')}
               </button>
             )}
             {primary?.length > 0 && onToggleBody && (
               <button
                 type="button"
                 data-testid="vision-body-toggle"
-                aria-label={body === 'female' ? t('آناتومی عضلات: خانم (تغییر به آقا)') : t('آناتومی عضلات: آقا (تغییر به خانم)')}
+                aria-label={body === 'female' ? t('Muscle anatomy: Female (switch to male)') : t('Muscle anatomy: Male (switch to female)')}
                 aria-pressed={body === 'female'}
                 onClick={onToggleBody}
                 className="inline-flex h-10 items-center gap-1.5 rounded-full border border-white/20 bg-slate-950/65 px-3 text-[11px] font-bold text-slate-100 shadow-lg backdrop-blur-md transition hover:bg-slate-900/85"
               >
                 <span className={`size-2 rounded-full ${body === 'female' ? 'bg-rose-400' : 'bg-sky-400'}`} />
-                {body === 'female' ? 'خانم' : 'آقا'}
+                {body === 'female' ? t('Female') : t('Male')}
+              </button>
+            )}
+            {onSwitchCamera && (
+              <button
+                type="button"
+                data-testid="vision-camera-switch"
+                aria-label={t('Switch camera')}
+                title={t('Switch camera')}
+                disabled={cameraSwitchDisabled || busy}
+                onClick={onSwitchCamera}
+                className="inline-flex size-10 shrink-0 items-center justify-center rounded-full border border-white/25 bg-slate-950/65 text-white shadow-lg backdrop-blur-md transition hover:bg-slate-900/85 active:scale-95 focus-visible:outline-2 focus-visible:outline-sky-300 disabled:opacity-40"
+              >
+                <Icon name="cameraSwitch" size={21} />
               </button>
             )}
             {recordControl?.supported && (
@@ -187,9 +169,9 @@ export default function VisionViewfinder({
                 aria-pressed={recordControl.armed}
                 aria-label={recordControl.armed
                   ? (recordControl.seconds === null
-                    ? 'لغو آماده‌سازی ضبط'
-                    : (recordControl.overlayOnly ? 'پایان ضبط' : 'لغو ضبط'))
-                  : (recordControl.overlayOnly ? 'شروع ضبط · بی‌صدا' : 'ضبط این ست · بی‌صدا')}
+                    ? t('Cancel recording setup')
+                    : (recordControl.overlayOnly ? t('Stop recording') : t('Cancel recording')))
+                  : (recordControl.overlayOnly ? t('Start recording · muted') : t('Record this set · muted'))}
                 disabled={recordControl.disabled}
                 onClick={recordControl.onToggle}
                 className={`inline-flex h-10 items-center justify-center rounded-full border shadow-lg backdrop-blur-md transition-all disabled:opacity-50 ${
@@ -205,12 +187,12 @@ export default function VisionViewfinder({
                 {recordControl.armed ? (
                   <span>
                     {recordControl.seconds === null
-                      ? 'آمادهٔ ضبط · لغو'
-                      : `${recordControl.overlayOnly ? 'پایان' : 'لغو'} · ${recordControl.seconds} ثانیه`}
+                      ? t('Ready to record · Cancel')
+                      : t('{0} · {1} sec', recordControl.overlayOnly ? t('Stop') : t('Cancel'), recordControl.seconds)}
                   </span>
                 ) : (
                   <span className="sr-only">
-                    {recordControl.overlayOnly ? 'شروع ضبط · بی‌صدا' : 'ضبط این ست · بی‌صدا'}
+                    {recordControl.overlayOnly ? t('Start recording · muted') : t('Record this set · muted')}
                   </span>
                 )}
               </button>
@@ -237,7 +219,7 @@ export default function VisionViewfinder({
             <button
               type="button"
               aria-expanded={expandedPip}
-              aria-label={expandedPip ? t('کوچک کردن ویدیو مرجع') : t('بزرگ کردن ویدیو مرجع')}
+              aria-label={expandedPip ? t('Shrink reference video') : t('Expand reference video')}
               onClick={() => setExpandedPip(value => !value)}
               className="absolute end-1.5 top-1.5 grid size-6 place-items-center rounded-full border border-white/20 bg-slate-950/75 text-slate-100 backdrop-blur-sm transition hover:bg-slate-900"
             >
@@ -245,15 +227,26 @@ export default function VisionViewfinder({
             </button>
           </div>
         )}
+        {muscleFacingHint && (
+          <div
+            data-testid="vision-facing-hint"
+            role="status"
+            className="pointer-events-none absolute inset-x-4 bottom-3 z-10 flex justify-center"
+          >
+            <p className="inline-flex max-w-sm items-center gap-2 rounded-full border border-amber-300/35 bg-slate-950/75 px-3.5 py-2 text-center text-[11.5px] font-bold text-amber-100 shadow-lg backdrop-blur-xl">
+              <span className="size-2 shrink-0 rounded-full bg-amber-400" />
+              <span>{muscleFacingHint}</span>
+            </p>
+          </div>
+        )}
         {overlayOnly && !poseData.poseVisible && (
           <p className="absolute inset-x-3.5 bottom-3.5 z-10 rounded-2xl border border-white/15 bg-slate-950/60 px-3.5 py-2 text-center text-xs font-semibold text-white shadow-lg backdrop-blur-md">
-            برای نمایش عضلات، بدنت را در کادر قرار بده.
+            {t('Place only {0} in frame to show muscles.', framing.partLabel)}
           </p>
         )}
       </>}
 
-      {(bottomDock || (isCameraActive && !overlayOnly && (trackingHint || poseData.symmetry))) && (
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 flex flex-col gap-1.5">
+      <div className="pointer-events-none absolute inset-x-0 bottom-2 z-10">
           {isCameraActive && !overlayOnly && !showGuide && poseData.symmetry && (
             <div className="flex justify-center px-3">
               <div
@@ -265,7 +258,7 @@ export default function VisionViewfinder({
                     : 'border-amber-300/45 bg-amber-950/60 text-amber-200'
                 }`}
               >
-                <span className={poseData.symmetry.status === 'left_low' ? 'text-amber-300' : 'text-slate-300'}>چپ</span>
+                <span className={poseData.symmetry.status === 'left_low' ? 'text-amber-300' : 'text-slate-300'}>{t('Left')}</span>
                 <div className="relative h-1.5 w-20 rounded-full bg-white/15">
                   <span className="absolute left-1/2 top-1/2 h-2.5 w-0.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-white/35" />
                   <span
@@ -277,21 +270,11 @@ export default function VisionViewfinder({
                     style={{ left: `${50 + poseData.symmetry.balance * 42}%` }}
                   />
                 </div>
-                <span className={poseData.symmetry.status === 'right_low' ? 'text-amber-300' : 'text-slate-300'}>راست</span>
+                <span className={poseData.symmetry.status === 'right_low' ? 'text-amber-300' : 'text-slate-300'}>{t('Right')}</span>
               </div>
             </div>
           )}
-          {isCameraActive && !overlayOnly && !showGuide && trackingHint && !waiting && (
-            <div className="flex justify-center px-3">
-              <p className="inline-flex max-w-full items-center gap-2 rounded-2xl border border-white/15 bg-slate-950/55 px-3 py-1.5 text-center text-[11.5px] font-semibold leading-snug text-white shadow-lg backdrop-blur-xl">
-                <span className={`size-2 shrink-0 rounded-full ${hintTone}`} />
-                <span>{trackingHint}</span>
-              </p>
-            </div>
-          )}
-          {bottomDock && <div className="pointer-events-auto">{bottomDock}</div>}
-        </div>
-      )}
+      </div>
 
       {(!rule || busy || error) && (
         <div className="absolute inset-0 z-20 grid place-items-center overflow-y-auto bg-[radial-gradient(ellipse_at_top,#18344f,#0f172a_68%)] px-5 py-5 text-center" role={error ? 'alert' : 'status'}>
@@ -300,13 +283,13 @@ export default function VisionViewfinder({
               {busy ? <span className="size-6 animate-spin rounded-full border-2 border-sky-300/25 border-t-sky-300" /> : <Icon name="camera" size={23} />}
             </span>
             <h3 className="text-base font-black text-white">
-              {!rule ? 'شمارش تصویری در دسترس نیست' : error ? 'ردیابی تصویر آماده نیست' : isCameraStarting ? 'در حال باز کردن دوربین' : 'در حال آماده‌سازی تشخیص حرکت'}
+              {!rule ? t('Vision counting unavailable') : error ? t('Pose tracking unavailable') : isCameraStarting ? t('Opening camera') : t('Preparing pose detection')}
             </h3>
             <p className="text-xs leading-relaxed text-slate-300">
-              {!rule ? 'ثبت تکرارهای این حرکت از صفحهٔ تمرین انجام می‌شود.' : error || (isCameraStarting ? 'اگر مرورگر درخواست دسترسی کرد، دوربین را مجاز کن.' : 'تصویر روی همین دستگاه پردازش می‌شود.')}
+              {!rule ? t('Log reps for this exercise from the workout screen.') : error ? t(error) : (isCameraStarting ? t('Allow camera access if your browser asks.') : t('Video is processed locally on this device.'))}
             </p>
             {(!rule || error) && <button type="button" className={action} onClick={rule ? onRetryCamera : onClose}>
-              {rule ? t('تلاش مجدد') : t('بازگشت به تمرین')}
+              {rule ? t('Retry') : t('Back to workout')}
             </button>}
           </div>
         </div>
@@ -331,12 +314,12 @@ export default function VisionViewfinder({
               <div className="mx-auto mb-2.5 h-1 w-10 rounded-full bg-white/25" aria-hidden="true" />
               <div className="flex items-center justify-between gap-2">
                 <div className="min-w-0">
-                  <h3 className="truncate text-[14px] font-black text-white">{t('راهنمای حرکت')}</h3>
+                  <h3 className="truncate text-[14px] font-black text-white">{t('Exercise guide')}</h3>
                   {exerciseName && <p className="truncate text-[11px] font-semibold text-sky-300/90">{exerciseName}</p>}
                 </div>
                 <button
                   type="button"
-                  aria-label={t('بستن راهنما')}
+                  aria-label={t('Close guide')}
                   onClick={onCloseGuide}
                   className="grid size-8 shrink-0 place-items-center rounded-full border border-white/15 bg-white/10 text-slate-100 transition hover:bg-white/15"
                 >
@@ -363,7 +346,7 @@ export default function VisionViewfinder({
               <div className="rounded-2xl border border-white/12 bg-white/[0.06] p-3 backdrop-blur-md">
                 <div className="flex items-center gap-1.5 text-[11.5px] font-black text-sky-300">
                   <Icon name="camera" size={14} />
-                  <span>زاویه و کادر دوربین</span>
+                  <span>{t('Camera angle & framing')}</span>
                 </div>
                 <p className="mt-1 text-xs leading-relaxed text-slate-200">{framingHint}</p>
               </div>
@@ -371,19 +354,14 @@ export default function VisionViewfinder({
               {/* Execution & tempo tip */}
               <div className="rounded-2xl border border-emerald-400/20 bg-emerald-500/[0.08] p-3 backdrop-blur-md">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-[11.5px] font-black text-emerald-300">اجرای درست و ریتم</span>
-                  {!overlayOnly && (
-                    <span dir="ltr" className="rounded-full border border-emerald-300/30 bg-emerald-400/15 px-2 py-0.5 text-[10px] font-bold text-emerald-200">
-                      برگشت ~{(rule.tempo?.idealLowerSec ?? 2.0).toFixed(1)}s
-                    </span>
-                  )}
+                  <span className="text-[11.5px] font-black text-emerald-300">{t('Form & tempo')}</span>
                 </div>
                 <p className="mt-1 text-xs leading-relaxed text-slate-200">
-                  {rule.startHint || 'هر تکرار را با دامنهٔ کامل اجرا کن و در برگشت، وزنه را آرام و کنترل‌شده پایین بیاور.'}
+                  {rule.startHint ? t(rule.startHint) : t('Perform each rep with full range and lower the weight smoothly with control.')}
                 </p>
-                {!overlayOnly && (
+                {!overlayOnly && rule.metric !== 'isometricHold' && (
                   <p className="mt-1.5 text-[11px] leading-relaxed text-emerald-200/90">
-                    در حین تمرین نقطهٔ نوار پایین را در ناحیهٔ سبز «ریتم عالی» نگه دار.
+                    {t('Compare each phase duration to its target. Tap the tempo bar for form details.')}
                   </p>
                 )}
               </div>
@@ -391,13 +369,13 @@ export default function VisionViewfinder({
               {/* Common form faults for this exercise */}
               {!overlayOnly && rule.faults && Object.keys(rule.faults).length > 0 && (
                 <div className="rounded-2xl border border-amber-400/20 bg-amber-500/[0.08] p-3 backdrop-blur-md">
-                  <span className="text-[11.5px] font-black text-amber-300">نکات کلیدی فرم</span>
+                  <span className="text-[11.5px] font-black text-amber-300">{t('Key form cues')}</span>
                   <ul className="mt-1.5 space-y-1 text-xs leading-relaxed text-slate-200">
                     {Object.values(rule.faults).map(fault => (
-                      <li key={fault.id || fault.nameFa} className="flex items-start gap-1.5">
+                      <li key={fault.id || fault.name} className="flex items-start gap-1.5">
                         <span className="mt-1.5 size-1.5 shrink-0 rounded-full bg-amber-400" />
                         <span>
-                          <strong className="font-bold text-amber-200">{fault.nameFa}:</strong> {fault.cueFa}
+                          <strong className="font-bold text-amber-200">{t(fault.name)}:</strong> {t(fault.cue)}
                         </span>
                       </li>
                     ))}
@@ -408,8 +386,8 @@ export default function VisionViewfinder({
               {/* Hands-free tip */}
               {!overlayOnly && (
                 <div className="rounded-2xl border border-sky-400/20 bg-sky-500/[0.08] px-3 py-2.5 text-[11px] leading-relaxed text-sky-200 backdrop-blur-md">
-                  <strong className="font-bold text-sky-100">ثبت ست بدون لمس: </strong>
-                  پس از پایان تکرارها، یک دست را ۱.۵ ثانیه بالای سر ثابت نگه دار تا ست خودکار ثبت شود.
+                  <strong className="font-bold text-sky-100">{t('Hands-free set logging')}: </strong>
+                  {t('After finishing your reps, hold one hand overhead for 1.6 seconds to log the set automatically.')}
                 </div>
               )}
             </div>
@@ -421,7 +399,7 @@ export default function VisionViewfinder({
                 onClick={onCloseGuide}
                 className="flex h-10 w-full items-center justify-center rounded-xl bg-sky-400 text-xs font-black text-slate-950 transition hover:bg-sky-300 active:scale-[0.99]"
               >
-                متوجه شدم · ادامهٔ تمرین
+                {t('Got it · Continue workout')}
               </button>
             </div>
           </div>

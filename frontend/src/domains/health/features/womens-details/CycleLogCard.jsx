@@ -1,5 +1,5 @@
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
-import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
+import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import Icon from '@shared/ui/Icon.jsx'
 import CardHeader from '@shared/ui/CardHeader.jsx'
 import WomensIllustratedIcon from './WomensIllustratedIcon.jsx'
@@ -82,7 +82,7 @@ function LogTile({ log, isToday, cycleLength, isFa, onEdit, onDelete }) {
             e.stopPropagation()
             onDelete(log.id)
           }}
-          aria-label={isFa ? 'حذف ثبت' : 'Delete log'}
+          aria-label={t("Delete log")}
           className="w-6 h-6 rounded-full flex items-center justify-center text-[#777677] dark:text-slate-400 hover:bg-rose-50 dark:hover:bg-rose-950/30 hover:text-[#FF4D6D] transition-colors cursor-pointer shrink-0"
         >
           <Icon name="x" size={14} />
@@ -132,7 +132,7 @@ export default function CycleLogCard({
     <div className="rounded-[24px] bg-white dark:bg-slate-900 border border-black/[0.04] dark:border-white/10 shadow-[0_2px_12px_rgba(0,0,0,0.03)] p-4 text-start mb-4">
       {/* Header */}
       <CardHeader
-        title={isFa ? 'خوداظهاری' : 'Self-Report'}
+        title={t("Self-Report")}
         iconNode={<WomensIllustratedIcon name="note" size={23} />}
         tone="pink"
         showOpen={false}
@@ -148,7 +148,7 @@ export default function CycleLogCard({
       {!todayLog ? (
         <div className="p-3.5 rounded-[18px] bg-[#FFE4E8]/50 dark:bg-rose-950/25">
           <div className="text-[12px] font-extrabold text-[#0A090A] dark:text-white mb-1">
-            {isFa ? 'امروز چیزی ثبت نکرده‌ای' : 'Nothing logged today'}
+            {t("Nothing logged today")}
           </div>
           <p className="text-[10.5px] leading-[1.8] text-[#777677] dark:text-slate-300 m-0 mb-3">
             {isFa
@@ -161,7 +161,7 @@ export default function CycleLogCard({
             className="w-full h-[44px] rounded-[14px] bg-[#FF4D6D] hover:bg-[#f23f60] text-white text-[12.5px] font-extrabold flex items-center justify-center gap-1.5 transition-all cursor-pointer active:scale-[0.99] shadow-xs"
           >
             <Icon name="plus" size={17} />
-            <span>{isFa ? 'ثبت علائم امروز' : "Log Today's Symptoms"}</span>
+            <span>{t("Log Today's Symptoms")}</span>
           </button>
         </div>
       ) : (
@@ -179,7 +179,7 @@ export default function CycleLogCard({
       {pastLogs.length > 0 && (
         <div className="mt-3.5">
           <div className="text-[11px] font-extrabold text-[#777677] dark:text-slate-400 mb-2">
-            {isFa ? 'ثبت‌های پیشین' : 'Previous Logs'}
+            {t("Previous Logs")}
           </div>
           <div className="space-y-2">
             {pastLogs.map((log) => (

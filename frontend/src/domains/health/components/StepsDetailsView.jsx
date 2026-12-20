@@ -3,7 +3,7 @@ import { HEALTH_WEEKDAYS_FA, healthWeekDates } from '../lib/health-week.js'
 import { useNavigate } from 'react-router-dom'
 import { useStore } from '@store/core/useStore.js'
 import { useUI } from '@store/ui/useUI.js'
-import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
+import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import { todayISO } from '@shared/lib/i18n/format.js'
 import { isLocalhost } from '@app/lib/dev-auth.js'
 import { MOBILE } from '@app/lib/mobile.js'
@@ -129,9 +129,9 @@ export default function StepsDetailsView() {
     if (nextStatus) setPhoneStatus(nextStatus)
     if (res?.granted) {
       setReloadCounter(c => c + 1)
-      if (toast) toast(isFa ? 'دسترسی فعالیت بدنی فعال شد' : 'Physical activity permission granted')
+      if (toast) toast(t("Physical activity permission granted"))
     } else if (res?.permissionState === 'denied') {
-      if (toast) toast(isFa ? 'دسترسی فعالیت بدنی رد شد؛ از تنظیمات گوشی فعال کنید' : 'Physical activity permission denied')
+      if (toast) toast(t("Physical activity permission denied"))
     }
   }
 
@@ -280,24 +280,24 @@ export default function StepsDetailsView() {
     <div className="narrow pb-24 select-none text-start relative isolate min-h-screen">
       {/* Page Header with Full-Bleed Hero Wallpaper */}
       <PageHeader
-        title={isFa ? 'گام‌شمار' : 'Steps'}
-        subtitle={isFa ? 'تحرک و گام‌های روزانه' : 'Daily steps & mobility'}
+        title={t("Steps")}
+        subtitle={t("Daily steps & mobility")}
         icon="steps"
         iconColor="emerald"
         iconSize="lg"
         heroImage="hero-steps.webp"
         onBack={() => nav(-1)}
         onInfo={() => setShowInfoDialog(true)}
-        infoTitle={isFa ? 'راهنمای علمی گام‌شمار و NEAT' : 'Steps & NEAT science guide'}
+        infoTitle={t("Steps & NEAT science guide")}
         onShare={() => setShowShareModal(true)}
-        shareTitle={isFa ? 'اشتراک‌گذاری گزارش گام‌ها' : 'Share steps report'}
+        shareTitle={t("Share steps report")}
         actions={
           <button
             type="button"
             onClick={() => setShowGoalsModal(true)}
             className="iconbtn"
-            aria-label={isFa ? 'تنظیم هدف‌ها' : 'Settings'}
-            title={isFa ? 'تنظیم هدف‌ها' : 'Settings'}
+            aria-label={t("Settings")}
+            title={t("Settings")}
           >
             <Icon name="gear" size={15} />
           </button>
@@ -335,7 +335,7 @@ export default function StepsDetailsView() {
           <div className="flex items-center gap-2 min-w-0">
             <span className="w-2 h-2 rounded-full bg-emerald-500 shrink-0 animate-pulse" />
             <span className="font-bold truncate">
-              {isFa ? 'حسگر فعالیت بدنی گوشی فعال است' : 'Phone Physical Activity sensor active'}
+              {t("Phone Physical Activity sensor active")}
             </span>
           </div>
           {liveCadenceSpm > 0 && (
@@ -366,7 +366,7 @@ export default function StepsDetailsView() {
               onClick={handleRequestPhonePermission}
               className="px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-[11px] font-extrabold shrink-0 cursor-pointer transition-colors"
             >
-              {isFa ? 'فعال‌سازی' : 'Enable'}
+              {t("Enable")}
             </button>
           )}
         </div>
@@ -403,7 +403,7 @@ export default function StepsDetailsView() {
           <StepsLogSection
             logs={userLogs}
             onAddLog={() => {
-              if (toast) toast(isFa ? 'امکان ثبت لاگ دستی فعال شد' : 'Manual log opened')
+              if (toast) toast(t("Manual log opened"))
             }}
           />
         </StepsTrendCard>
@@ -419,7 +419,7 @@ export default function StepsDetailsView() {
         {effectiveMode === 'sample' && <StepsPaceCard cadenceData={biometrics.cadence} />}
 
         {effectiveMode === 'live' && (
-          <HealthConnectReadings key={currentIso} isFa={isFa} title={isFa ? 'گام‌های ثبت‌شده به تفکیک ساعت' : 'Recorded steps by hour'}
+          <HealthConnectReadings key={currentIso} isFa={isFa} title={t("Recorded steps by hour")}
             records={stepsRecords?.records.find(record => record.date === currentIso)?.hourlySteps}
             sourceNames={stepsRecords?.records.find(record => record.date === currentIso)?.stepSources}
             fields={ [['steps', 'گام', 'Steps', '']] } />
@@ -440,7 +440,7 @@ export default function StepsDetailsView() {
         activeMinutes={biometrics.activeMinutes}
         badges={activeBadgesList}
         onCopySuccess={() => {
-          if (toast) toast(isFa ? 'گزارش در حافظه کپی شد' : 'Copied to clipboard')
+          if (toast) toast(t("Copied to clipboard"))
         }}
       />
 
@@ -451,9 +451,9 @@ export default function StepsDetailsView() {
         isFa={isFa}
         icon="steps"
         tone="emerald"
-        category={isFa ? 'تحرک و NEAT' : 'Mobility & NEAT'}
-        title={isFa ? 'راهنمای علمی گام‌شمار و تحرک روزانه' : 'Steps & Daily Mobility Guide'}
-        bannerTitle={isFa ? 'اهمیت فعالیت غیروَرزشی (NEAT):' : 'Why NEAT Matters:'}
+        category={t("Mobility & NEAT")}
+        title={t("Steps & Daily Mobility Guide")}
+        bannerTitle={t("Why NEAT Matters:")}
         bannerTag="7,000 – 10,000+"
         bannerText={isFa
           ? 'گام‌های روزانه بخش بزرگی از کالری‌سوزی غیرتمرینی (NEAT) را تشکیل می‌دهند، حساسیت به انسولین را بالا می‌برند و ریکاوری عضلانی بین جلسات تمرین را تسریع می‌کنند.'
@@ -509,7 +509,7 @@ export default function StepsDetailsView() {
             if (!state.goals) state.goals = {}
             state.goals.activity = newGoals
           })
-          if (toast) toast(isFa ? 'هدف‌های روزانه به‌روزرسانی شد' : 'Goals saved')
+          if (toast) toast(t("Goals saved"))
         }}
       />
     </div>

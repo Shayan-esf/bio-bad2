@@ -1,4 +1,4 @@
-import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
+import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import { AchievementBadgesCard } from '@domains/badges/index.js'
 import SleepDebtChart from '@domains/today/features/sleep/SleepDebtChart.jsx'
 import SleepRangesTab from '@domains/today/features/sleep/SleepRangesTab.jsx'
@@ -38,11 +38,11 @@ export default function SleepTrendsTab({
       {/* 5. Sleep & Recovery Achievement Badges */}
       {sleepBadges.length > 0 && (
         <AchievementBadgesCard
-          title={isFa ? 'نشان‌های خواب و ریکاوری' : 'Sleep & Recovery Badges'}
+          title={t("Sleep & Recovery Badges")}
           titleClassName="text-[18px]"
           scopes={sleepBadges}
           accent="#9333EA"
-          unitLabel={isFa ? 'نشان' : 'Badge'}
+          unitLabel={t("Badge")}
         />
       )}
     </div>

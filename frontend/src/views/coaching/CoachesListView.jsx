@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { api } from '@shared/api/api.js'
@@ -95,7 +96,7 @@ export default function CoachesListView() {
 
   return (
     <div className="narrow px-3 py-3 sm:px-0">
-      <SubPageHeader title={isFa ? 'مربیان اختصاصی' : 'Dedicated coaches'} backLabel={isFa ? 'تنظیمات' : 'Settings'} onBack={back} />
+      <SubPageHeader title={t("Dedicated coaches")} backLabel={t("Settings")} onBack={back} />
 
       {/* Trainer + BioPad slides (auto-rotating, swipe-able, pauses on hover) */}
       {promoConfig.enabled && promo && (

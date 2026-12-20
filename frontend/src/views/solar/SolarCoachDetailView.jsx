@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { useStore } from '@store/core/useStore.js'
 import { useUI } from '@store/ui/useUI.js'
-import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
+import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import { fmtTomanFa } from '@shared/lib/i18n/format.js'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { profileOf } from '@shared/lib/profile/profile-model.js'
@@ -82,7 +82,7 @@ export default function SolarCoachDetailView() {
   if (loading) {
     return (
       <div className="narrow px-3 pb-24 pt-3 sm:px-0">
-        <SubPageHeader title={isFa ? 'پروفایل سولار' : 'Solar profile'} backLabel={isFa ? 'سولارها' : 'Solar'} onBack={back} />
+        <SubPageHeader title={t("Solar profile")} backLabel={t("Solar")} onBack={back} />
         <div className="h-44 animate-pulse rounded-3xl border border-[var(--sep)] bg-[var(--surface-2)]" />
         <div className="mt-3 h-32 animate-pulse rounded-2xl border border-[var(--sep)] bg-[var(--surface-2)]" />
       </div>
@@ -92,11 +92,11 @@ export default function SolarCoachDetailView() {
   if (!coach) {
     return (
       <div className="narrow px-3 pb-24 pt-3 sm:px-0">
-        <SubPageHeader title={isFa ? 'پروفایل سولار' : 'Solar profile'} backLabel={isFa ? 'سولارها' : 'Solar'} onBack={back} />
+        <SubPageHeader title={t("Solar profile")} backLabel={t("Solar")} onBack={back} />
         <div className="rounded-3xl border border-[var(--sep)] bg-[var(--surface)] p-8 text-center">
           <Icon name="sun" size={28} className="mx-auto text-[var(--label-3)]" />
           <div className="mt-2 text-[12.5px] font-black text-[var(--label)]">
-            {isFa ? 'این پروفایل سولار در دسترس نیست' : 'This solar profile is unavailable'}
+            {t("This solar profile is unavailable")}
           </div>
           <p className="m-0 mt-1 text-[10.5px] font-medium leading-relaxed text-[var(--label-3)]">
             {isFa
@@ -108,7 +108,7 @@ export default function SolarCoachDetailView() {
             onClick={backToList}
             className="mt-4 min-h-10 rounded-xl bg-[var(--surface-2)] px-4 text-[11.5px] font-black text-[var(--label-2)]"
           >
-            {isFa ? 'بازگشت به فهرست سولارها' : 'Back to solar centres'}
+            {t("Back to solar centres")}
           </button>
         </div>
       </div>
@@ -116,11 +116,11 @@ export default function SolarCoachDetailView() {
   }
 
   const photo = coach.cardPhotoUrl || coach.photoUrl || ''
-  const hours = isFa ? '۹ تا ۲۲' : '09:00–22:00'
+  const hours = t("09:00–22:00")
 
   return (
     <div className="narrow px-3 pb-24 pt-3 sm:px-0">
-      <SubPageHeader title={isFa ? 'پروفایل سولار' : 'Solar profile'} backLabel={isFa ? 'سولارها' : 'Solar'} onBack={back} />
+      <SubPageHeader title={t("Solar profile")} backLabel={t("Solar")} onBack={back} />
 
       <section
         className="overflow-hidden rounded-3xl border"
@@ -143,11 +143,11 @@ export default function SolarCoachDetailView() {
               style={{ background: 'rgba(245,158,11,0.2)', color: '#B45309' }}
             >
               <Icon name="checkCircle" size={10} />
-              {isFa ? 'پروفایل سولار تاییدشده' : 'Approved solar profile'}
+              {t("Approved solar profile")}
             </span>
             <h1 className="m-0 mt-1.5 truncate text-[17px] font-black text-[var(--label)]">{coach.name}</h1>
             <div className="mt-0.5 truncate text-[10.5px] font-bold text-[var(--label-3)]">
-              {[coach.specialty, coach.location].filter(Boolean).join(' · ') || (isFa ? 'مرکز سولار' : 'Solar centre')}
+              {[coach.specialty, coach.location].filter(Boolean).join(' · ') || (t("Solar centre"))}
             </div>
             <div className="mt-2 flex flex-wrap gap-1">
               <span className="rounded-full bg-[var(--surface)] px-2 py-0.5 text-[9.5px] font-black text-[var(--label-2)] ring-1 ring-[var(--sep)]">
@@ -203,14 +203,14 @@ export default function SolarCoachDetailView() {
             className="mt-3 flex min-h-10 w-full items-center justify-center gap-1.5 rounded-xl bg-[var(--surface)] text-[11.5px] font-black text-[var(--label-2)] ring-1 ring-[var(--sep)]"
           >
             <Icon name="sun" size={14} />
-            {isFa ? 'ثبت جلسه و مشاهده پکیج در صفحه سولار' : 'Log a session on the solar page'}
+            {t("Log a session on the solar page")}
           </button>
         </section>
       )}
 
       {pendingHere && (
         <div className="mt-3 rounded-2xl border border-[var(--sep)] bg-[var(--surface)] px-3 py-2.5 text-[11px] font-bold text-[var(--label-2)]">
-          ⏳ {isFa ? 'درخواست پکیج تو برای این مرکز در صف تایید مربی است.' : 'Your package request is awaiting this coach’s approval.'}
+          ⏳ {t("Your package request is awaiting this coach’s approval.")}
         </div>
       )}
 
@@ -228,14 +228,14 @@ export default function SolarCoachDetailView() {
             ? `پکیج سولار فعال تو از «${request.coachName || 'مربی دیگر'}» است. برای ثبت جلسه به صفحه سولار برو.`
             : `Your active solar package belongs to ${request.coachName || 'another coach'}.`}
           <button type="button" onClick={() => nav('/solar')} className="ms-1 font-black" style={{ color: '#B45309' }}>
-            {isFa ? 'صفحه سولار' : 'Solar page'}
+            {t("Solar page")}
           </button>
         </div>
       )}
 
       {rejectedHere && request.reviewNote && (
         <div className="mt-3 rounded-2xl border border-rose-500/25 bg-rose-500/10 px-3 py-2.5 text-[10.5px] leading-relaxed text-rose-800 dark:text-rose-200">
-          <span className="font-black">{isFa ? 'درخواست قبلی تایید نشد: ' : 'Last request was not accepted: '}</span>
+          <span className="font-black">{t("Last request was not accepted: ")}</span>
           {request.reviewNote}
         </div>
       )}
@@ -250,10 +250,10 @@ export default function SolarCoachDetailView() {
           </span>
           <div>
             <div className="text-[13px] font-black text-[var(--label)]">
-              {isFa ? 'پکیج‌های سولار' : 'Solar packages'}
+              {t("Solar packages")}
             </div>
             <div className="mt-0.5 text-[10px] font-bold text-[var(--label-3)]">
-              {isFa ? 'جلسه، سانس هفتگی و قیمت این مرکز' : 'Sessions, weekly cadence and price'}
+              {t("Sessions, weekly cadence and price")}
             </div>
           </div>
         </div>
@@ -285,7 +285,7 @@ export default function SolarCoachDetailView() {
                 </div>
                 <div className="shrink-0 text-end">
                   <div className="text-[12px] font-black text-[var(--label)]">{fmtTomanFa(pkg.priceToman)}</div>
-                  <div className="text-[9px] font-bold text-[var(--label-3)]">{isFa ? 'تومان' : 'Toman'}</div>
+                  <div className="text-[9px] font-bold text-[var(--label-3)]">{t("Toman")}</div>
                 </div>
               </button>
             )
@@ -302,7 +302,7 @@ export default function SolarCoachDetailView() {
             <Icon name="device" size={16} />
           </span>
           <div className="text-[13px] font-black text-[var(--label)]">
-            {isFa ? 'دستگاه‌ها و سانس‌ها' : 'Devices & sessions'}
+            {t("Devices & sessions")}
           </div>
         </div>
         <div className="mt-3 grid grid-cols-2 gap-2">
@@ -318,9 +318,9 @@ export default function SolarCoachDetailView() {
           ))}
         </div>
         <div className="mt-2 grid grid-cols-3 gap-1.5">
-          <InfoTile icon="clock" label={isFa ? 'ساعات کاری' : 'Hours'} value={hours} />
-          <InfoTile icon="timer" label={isFa ? 'هر سانس' : 'Per session'} value={isFa ? '۲۰ دقیقه' : '20 min'} />
-          <InfoTile icon="sun" label={isFa ? 'هر هفته' : 'Per week'} value={isFa ? `${n(selectedPkg.perWeek)} نوبت` : `${selectedPkg.perWeek} slots`} />
+          <InfoTile icon="clock" label={t("Hours")} value={hours} />
+          <InfoTile icon="timer" label={t("Per session")} value={t("20 min")} />
+          <InfoTile icon="sun" label={t("Per week")} value={isFa ? `${n(selectedPkg.perWeek)} نوبت` : `${selectedPkg.perWeek} slots`} />
         </div>
       </section>
 
@@ -344,7 +344,7 @@ export default function SolarCoachDetailView() {
             style={{ background: `linear-gradient(135deg, ${AMBER}, #FBBF24)` }}
           >
             <Icon name="sun" size={15} />
-            {isFa ? 'مشاهده پکیج و ثبت جلسه' : 'View package and log a session'}
+            {t("View package and log a session")}
           </button>
         ) : pendingHere || pendingElsewhere ? (
           <button
@@ -353,7 +353,7 @@ export default function SolarCoachDetailView() {
             className="flex min-h-11 w-full items-center justify-center gap-1.5 rounded-xl bg-[var(--surface-2)] text-[12px] font-black text-[var(--label-3)]"
           >
             <Icon name="hourglass" size={15} />
-            {isFa ? 'در انتظار تایید مربی' : 'Awaiting coach approval'}
+            {t("Awaiting coach approval")}
           </button>
         ) : approvedElsewhere ? (
           <button
@@ -362,7 +362,7 @@ export default function SolarCoachDetailView() {
             className="flex min-h-11 w-full items-center justify-center gap-1.5 rounded-xl bg-[var(--surface-2)] text-[12px] font-black text-[var(--label-2)]"
           >
             <Icon name="checkCircle" size={15} />
-            {isFa ? 'مشاهده پکیج فعال' : 'View active package'}
+            {t("View active package")}
           </button>
         ) : (
           <button

@@ -4,7 +4,7 @@ import { DEFERRED_STEPS } from './step-presets.js'
 // The single action under the question: skip the reaction, continue (or defer), or finish.
 export function AnalysisFooter({ step, isLastStep, activeReaction, handleNext, handleComplete, dismissReactionNow }) {
   return (
-    <footer className="shrink-0 pt-2 border-t border-black/5 dark:border-white/10 mt-auto">
+    <footer className="analysis-footer shrink-0 pt-2 border-t border-[var(--border)] mt-auto">
       {activeReaction ? (
         <button
           type="button"

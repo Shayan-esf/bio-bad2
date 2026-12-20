@@ -285,7 +285,7 @@ export default function DateStrip({
             <CardIcon name={icon} tone={theme.tone} size="md" />
             <div className="min-w-0">
               <h3 className={`${titleClassName || 'text-sm'} font-black text-[var(--label)] m-0 truncate`}>
-                {title || (isFa ? 'تقویم و انتخاب روز' : t('Date Navigator'))}
+                {title || (t("Date Navigator"))}
               </h3>
               {!hideSubtitle && (
                 <p className="text-xs text-[var(--label-3)] m-0 mt-0.5 truncate font-medium">
@@ -303,7 +303,7 @@ export default function DateStrip({
                 onClick={handleJumpToToday}
                 className={`h-8 px-2.5 rounded-xl ${theme.btnGhost} border text-xs font-bold cursor-pointer transition-all active:scale-95`}
               >
-                {isFa ? 'این هفته' : t('This Week')}
+                {t("This Week")}
               </button>
             )}
 
@@ -311,11 +311,11 @@ export default function DateStrip({
               type="button"
               onClick={() => setShowCalendarModal(true)}
               className={`h-8 px-2.5 rounded-xl ${theme.btnGhost} border text-xs font-bold flex items-center gap-1.5 cursor-pointer transition-all active:scale-95`}
-              title={isFa ? 'تقویم ماهانه' : t('Monthly Calendar')}
+              title={t("Monthly Calendar")}
             >
               <Icon name="calendar" style={{ fontSize: 13 }} />
               <span className="hidden sm:inline text-xs font-bold">
-                {isFa ? 'تقویم ماهانه' : t('Calendar')}
+                {t("Calendar")}
               </span>
             </button>
           </div>
@@ -328,7 +328,7 @@ export default function DateStrip({
             type="button"
             onClick={() => handleShiftWeek(-1)}
             className="w-7 h-14 rounded-xl bg-[var(--surface-2)] hover:bg-[var(--surface-3)] text-[var(--label)] flex items-center justify-center cursor-pointer transition-all active:scale-95 border border-black/5 dark:border-white/5 shrink-0"
-            title={isFa ? 'هفته قبل' : t('Previous Week')}
+            title={t("Previous Week")}
           >
             <Icon name={isFa ? 'chevronRight' : 'chevronLeft'} style={{ fontSize: 12 }} />
           </button>
@@ -414,7 +414,7 @@ export default function DateStrip({
             type="button"
             onClick={() => handleShiftWeek(1)}
             className="w-7 h-14 rounded-xl bg-[var(--surface-2)] hover:bg-[var(--surface-3)] text-[var(--label)] flex items-center justify-center cursor-pointer transition-all active:scale-95 border border-black/5 dark:border-white/5 shrink-0"
-            title={isFa ? 'هفته بعد' : t('Next Week')}
+            title={t("Next Week")}
           >
             <Icon name={isFa ? 'chevronLeft' : 'chevronRight'} style={{ fontSize: 12 }} />
           </button>

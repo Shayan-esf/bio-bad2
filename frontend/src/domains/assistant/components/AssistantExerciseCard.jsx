@@ -45,7 +45,7 @@ export function AssistantExerciseCard({ item, isFa }) {
   const handleAddToRoutine = () => {
     if (item.swap) {
       if (!swapActiveWorkoutExercise(item.swap.index, { ...item.swap, exerciseId: ex.id, onApplied: setSwapReceipt })) {
-        toast(isFa ? 'حرکت فعال تغییر کرده است. دوباره جایگزین بگیر.' : 'The active exercise changed. Request a new swap.')
+        toast(t("The active exercise changed. Request a new swap."))
       }
       return
     }
@@ -54,7 +54,7 @@ export function AssistantExerciseCard({ item, isFa }) {
       if (!Array.isArray(s.routines) || s.routines.length === 0) {
         s.routines = [{
           id: uid(),
-          name: isFa ? 'برنامه پیشنهادی دستیار هوش مصنوعی' : 'AI Suggested Routine',
+          name: t("AI Suggested Routine"),
           created: todayISO(),
           ex: [config]
         }]
@@ -115,10 +115,10 @@ export function AssistantExerciseCard({ item, isFa }) {
                 ? 'bg-blue-600 text-white shadow-xs'
                 : 'bg-black/[0.04] dark:bg-white/[0.06] hover:bg-blue-500/15 text-[var(--label-2)] hover:text-blue-600 dark:hover:text-blue-400'
             }`}
-            title={isFa ? 'حرکات جایگزین هم‌گروه عضلانی' : 'Smart alternatives'}
+            title={t("Smart alternatives")}
           >
             <Icon name="shuffle" style={{ fontSize: 11 }} />
-            <span>{isFa ? 'جایگزین' : 'Swaps'}</span>
+            <span>{t("Swaps")}</span>
           </button>
 
           {!item.swap && <button
@@ -130,7 +130,7 @@ export function AssistantExerciseCard({ item, isFa }) {
                 ? 'bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 cursor-default'
                 : 'bg-blue-600 hover:bg-blue-700 text-white shadow-xs active:scale-90'
             }`}
-            title={item.swap ? (isFa ? 'استفاده در جلسهٔ فعلی' : 'Use in current workout') : (isFa ? 'افزودن به برنامه تمرینی' : 'Add to routine')}
+            title={item.swap ? (t("Use in current workout")) : (t("Add to routine"))}
           >
             <Icon name={added ? 'check' : 'plus'} style={{ fontSize: 13 }} />
           </button>}
@@ -146,21 +146,21 @@ export function AssistantExerciseCard({ item, isFa }) {
           {swapReceipt && (
             <p role="status" className="text-xs text-[var(--label)]">
               {swapReceipt.inserted
-                ? (isFa ? 'حرکت جایگزین اضافه شد و ست‌های قبلی حفظ شدند.' : 'Replacement added. Your logged sets were kept.')
-                : (isFa ? 'حرکت جایگزین شد.' : 'Exercise replaced.')}
+                ? (t("Replacement added. Your logged sets were kept."))
+                : (t("Exercise replaced."))}
             </p>
           )}
           <button type="button" className="rounded-xl bg-blue-600 px-3 py-2 text-xs font-bold text-white"
             onClick={swapReceipt ? () => {
               if (!swapReceipt.undo()) {
-                toast(isFa ? 'جلسه یا حرکت تغییر کرده و امکان برگرداندن تعویض وجود ندارد.' : 'The workout or exercise changed. This swap can no longer be undone.')
+                toast(t("The workout or exercise changed. This swap can no longer be undone."))
                 return
               }
               setSwapReceipt(null)
-              toast(isFa ? 'تعویض برگردانده شد.' : 'Swap undone.')
+              toast(t("Swap undone."))
             } : handleAddToRoutine}
           >
-            {swapReceipt ? (isFa ? 'برگرداندن تعویض' : 'Undo swap') : (isFa ? 'بررسی و اعمال' : 'Review and apply')}
+            {swapReceipt ? (t("Undo swap")) : (t("Review and apply"))}
           </button>
         </div>
       )}
@@ -170,7 +170,7 @@ export function AssistantExerciseCard({ item, isFa }) {
         <div className="mt-2.5 pt-2 border-t border-black/[0.04] dark:border-white/[0.06] flex items-center justify-between text-[11px]">
           <span className="text-[var(--label-3)] font-medium flex items-center gap-1">
             <Icon name="trophy" style={{ fontSize: 11 }} className="text-amber-500" />
-            <span>{isFa ? 'بهترین رکورد شما:' : 'Personal Record:'}</span>
+            <span>{t("Personal Record:")}</span>
           </span>
           <span className="font-bold text-[var(--label)] font-mono">
             {toPersianDigits(personalStats.bestWeight)} {S.unit || 'kg'}
@@ -183,7 +183,7 @@ export function AssistantExerciseCard({ item, isFa }) {
         <div className="mt-2.5 pt-2 border-t border-blue-500/20 dark:border-blue-500/30 space-y-1.5 animate-slide-up">
           <div className="text-[11px] font-bold text-blue-600 dark:text-blue-400 flex items-center gap-1">
             <Icon name="sparkles" style={{ fontSize: 11 }} />
-            <span>{isFa ? 'پیشنهادات جایگزین با الگوی حرکتی و فشار مشابه:' : 'Targeting same muscle with similar biomechanics:'}</span>
+            <span>{t("Targeting same muscle with similar biomechanics:")}</span>
           </div>
 
           <div className="grid grid-cols-1 gap-1">
@@ -204,7 +204,7 @@ export function AssistantExerciseCard({ item, isFa }) {
                     </span>
                   </div>
                   <span className="text-[10px] text-blue-600 dark:text-blue-300 font-extrabold shrink-0">
-                    {isFa ? 'مشاهده' : 'Inspect'}
+                    {t("Inspect")}
                   </span>
                 </div>
               )

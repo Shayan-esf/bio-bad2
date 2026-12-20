@@ -115,7 +115,7 @@ describe('First-login onboarding and mandatory questionnaire', () => {
     expect(useUI.getState().sheets).toHaveLength(1)
   })
 
-  it('completing the 7-question quick mode calls onComplete and closes', async () => {
+  it('offers the remaining questionnaire and saves quick completion separately', async () => {
     const root = createRoot(container)
     const update = useStore.getState().update
     const close = vi.fn()
@@ -144,11 +144,51 @@ describe('First-login onboarding and mandatory questionnaire', () => {
       submitBtn.dispatchEvent(new MouseEvent('click', { bubbles: true }))
     })
 
+    expect(container.textContent).toContain('۷ پرسش سریع را پشت سر گذاشتی')
+    expect(onComplete).not.toHaveBeenCalled()
+    const later = Array.from(container.querySelectorAll('button')).find(b => b.textContent.includes('فعلاً ورود به بیوپاد'))
+    await act(async () => later.dispatchEvent(new MouseEvent('click', { bubbles: true })))
+
     expect(onComplete).toHaveBeenCalledTimes(1)
     expect(close).toHaveBeenCalledTimes(1)
-    expect(useStore.getState().S.profile.fullAnalysisDone).toBe(true)
-    expect(useStore.getState().S.profile.deepProfileDone).toBe(true)
+    expect(useStore.getState().S.profile.quickAnalysisDone).toBe(true)
+    expect(useStore.getState().S.profile.fullAnalysisDone).toBe(false)
+    expect(useStore.getState().S.profile.deepProfileDone).toBe(false)
 
     root.unmount()
+  })
+
+  it('continues through the nine remaining steps without repeating quick steps', async () => {
+    const root = createRoot(container)
+    await act(async () => root.render(
+      <ComprehensiveBodyAnalysisSheet S={useStore.getState().S} update={useStore.getState().update} close={vi.fn()} startAtStep={10} mandatory />
+    ))
+    const click = async text => {
+      const button = Array.from(container.querySelectorAll('button')).find(b => b.textContent.includes(text))
+      expect(button).toBeTruthy()
+      await act(async () => {
+        button.dispatchEvent(new MouseEvent('click', { bubbles: true }))
+        await new Promise(resolve => setTimeout(resolve, 350))
+      })
+    }
+    expect(container.querySelector('[role="tab"][aria-selected="true"]').textContent).toContain('سریع')
+    await click('ثبت پرونده')
+    await click('تکمیل بقیهٔ پرسش‌ها')
+    expect(container.textContent).toContain('۱ از ۹')
+    expect(container.textContent).toContain('سابقه و تجربه تمرین')
+    expect(container.textContent).toContain('جامع۱۶')
+    expect(useStore.getState().S.profile.quickAnalysisDone).toBe(true)
+    await click('ادامه')
+    expect(container.textContent).toContain('۲ از ۹')
+    expect(container.textContent).toContain('پایش خواب و ریکاوری')
+    expect(container.textContent).not.toContain('اندازه‌گیری ابعاد بدن')
+    for (let i = 0; i < 7; i++) {
+      await act(async () => container.querySelector('button[aria-label="مرحله بعد"]').dispatchEvent(new MouseEvent('click', { bubbles: true })))
+    }
+    expect(container.textContent).toContain('۹ از ۹')
+    await click('ثبت پرونده')
+    expect(useStore.getState().S.profile.fullAnalysisDone).toBe(true)
+    expect(useStore.getState().S.profile.deepProfileDone).toBe(true)
+    await act(async () => root.unmount())
   })
 })

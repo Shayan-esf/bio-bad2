@@ -7,6 +7,7 @@
 /**
  * Registry of all 11+ biometric metric cards and their capabilities/units/defaults.
  */
+import { t } from '@shared/lib/i18n/i18n-core.js'
 export const HEALTH_METRIC_DEFINITIONS = {
   steps: {
     key: 'steps',
@@ -281,18 +282,18 @@ export function validateMetricDetailResponse(res) {
  * Returns formatted clinical classification for Blood Pressure.
  */
 export function formatBloodPressureStaging(systolic, diastolic, isFa = false) {
-  if (systolic == null || diastolic == null) return { stage: 'unknown', label: isFa ? 'نامشخص' : 'Unknown', tone: 'slate' }
+  if (systolic == null || diastolic == null) return { stage: 'unknown', label: t("Unknown"), tone: 'slate' }
   if (systolic >= 140 || diastolic >= 90) {
-    return { stage: 'stage2', label: isFa ? 'فشار خون مرحله ۲' : 'Stage 2 Hypertension', tone: 'rose' }
+    return { stage: 'stage2', label: t("Stage 2 Hypertension"), tone: 'rose' }
   }
   if (systolic >= 130 || diastolic >= 80) {
-    return { stage: 'stage1', label: isFa ? 'فشار خون مرحله ۱' : 'Stage 1 Hypertension', tone: 'amber' }
+    return { stage: 'stage1', label: t("Stage 1 Hypertension"), tone: 'amber' }
   }
   if (systolic >= 120 && diastolic < 80) {
-    return { stage: 'elevated', label: isFa ? 'فشار خون افزایش‌یافته' : 'Elevated Blood Pressure', tone: 'yellow' }
+    return { stage: 'elevated', label: t("Elevated Blood Pressure"), tone: 'yellow' }
   }
   if (systolic < 90 || diastolic < 60) {
-    return { stage: 'low', label: isFa ? 'فشار خون پایین (هیپوتانسیون)' : 'Low Blood Pressure', tone: 'cyan' }
+    return { stage: 'low', label: t("Low Blood Pressure"), tone: 'cyan' }
   }
-  return { stage: 'optimal', label: isFa ? 'ایده‌آل و نرمال' : 'Optimal Normal', tone: 'emerald' }
+  return { stage: 'optimal', label: t("Optimal Normal"), tone: 'emerald' }
 }

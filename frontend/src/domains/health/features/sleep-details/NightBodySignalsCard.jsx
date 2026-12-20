@@ -1,6 +1,6 @@
 import { useState, useMemo, useRef, useCallback } from 'react'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
-import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
+import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import { generateNocturnalSignals } from '../../lib/sleep/sleep-stages-helper.js'
 import Icon from '@shared/ui/Icon.jsx'
 
@@ -215,9 +215,9 @@ export default function NightBodySignalsCard({
           heroNumber: isFa ? toPersianDigits(val) : String(val),
           heroSubtitle: selectedPoint
             ? (isFa ? `ساعت ${toPersianDigits(selectedPoint.time)}` : `At ${selectedPoint.time}`)
-            : (isFa ? 'میانگین ۴۵ تا ۵۰' : 'Average 45 to 50'),
+            : (t("Average 45 to 50")),
           badgeText: selectedPoint
-            ? (isLow ? (isFa ? 'پایین‌تر از معمول' : 'Below Normal') : (isFa ? 'مطلوب و پایدار' : 'Optimal'))
+            ? (isLow ? (t("Below Normal")) : (t("Optimal")))
             : (isFa ? (isLow ? 'کمی پایین‌تر از معمول' : 'مطلوب و پایدار') : (isLow ? 'Slightly low' : 'Optimal')),
           badgeDotColor: isLow ? '#EAB308' : '#10B981',
           badgeBg: isLow
@@ -241,8 +241,8 @@ export default function NightBodySignalsCard({
             ? (isFa
                 ? `ساعت ${toPersianDigits(selectedPoint.time)} (بازه: ${toPersianDigits(selectedPoint.barMinVal || val - 6)}-${toPersianDigits(selectedPoint.barMaxVal || val + 14)})`
                 : `At ${selectedPoint.time} (${selectedPoint.barMinVal || val - 6}-${selectedPoint.barMaxVal || val + 14} bpm)`)
-            : (isFa ? 'میانگین ۵۲ تا ۶۰' : 'Average 52 to 60'),
-          badgeText: isFa ? 'طبیعی و آرام' : 'Normal & Restful',
+            : (t("Average 52 to 60")),
+          badgeText: t("Normal & Restful"),
           badgeDotColor: '#10B981',
           badgeBg: 'bg-[#f0fdf4] dark:bg-emerald-950/20 text-[#14532d] dark:text-emerald-200 border-emerald-200/50 dark:border-emerald-700/30',
           yLabels: ['۱۶۰', '۱۴۰', '۱۲۰', '۱۰۰', '۸۰', '۶۰'],
@@ -263,9 +263,9 @@ export default function NightBodySignalsCard({
           heroNumber: isFa ? toPersianDigits(val) : String(val),
           heroSubtitle: selectedPoint
             ? (isFa ? `ساعت ${toPersianDigits(selectedPoint.time)}` : `At ${selectedPoint.time}`)
-            : (isFa ? 'میانگین ۹۵ تا ۹۹٪' : 'Average 95 to 99%'),
+            : (t("Average 95 to 99%")),
           badgeText: selectedPoint
-            ? (hasDip ? (isFa ? 'افت اکسیژن' : 'Desaturation') : (isFa ? 'اکسیژن مطلوب' : 'Optimal'))
+            ? (hasDip ? (t("Desaturation")) : (t("Optimal")))
             : (isFa ? (hasDip ? 'افت مقطعی اکسیژن' : 'سطح اکسیژن عالی') : (hasDip ? 'Transient Drop' : 'Optimal Oxygen')),
           badgeDotColor: hasDip ? '#EF4444' : '#10B981',
           badgeBg: hasDip
@@ -294,7 +294,7 @@ export default function NightBodySignalsCard({
       {/* 1. Header with title */}
       <div className="relative flex items-center justify-start mb-1.5">
         <h3 className="m-0 text-[18px] font-black text-[var(--label)]">
-          {isFa ? 'نشانه‌های بدن حین خواب' : 'Nocturnal Body Signals'}
+          {t("Nocturnal Body Signals")}
         </h3>
       </div>
 
@@ -303,7 +303,7 @@ export default function NightBodySignalsCard({
         className="relative w-full h-8 p-0.5 rounded-xl bg-slate-100 dark:bg-white/[0.05] flex items-center mb-2 select-none"
         dir="rtl"
         role="tablist"
-        aria-label={isFa ? 'انتخاب سیگنال بدنی' : 'Select body signal'}
+        aria-label={t("Select body signal")}
       >
         {/* Tab 1: HRV */}
         <button
@@ -332,7 +332,7 @@ export default function NightBodySignalsCard({
               : 'text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200'
           }`}
         >
-          {isFa ? 'ضربان قلب' : 'Heart Rate'}
+          {t("Heart Rate")}
         </button>
 
         {/* Tab 3: SpO2 */}
@@ -355,10 +355,10 @@ export default function NightBodySignalsCard({
         <div className="h-44 w-full rounded-2xl border border-dashed border-slate-200 dark:border-white/10 flex flex-col items-center justify-center p-4 text-center bg-slate-50/50 dark:bg-slate-800/40">
           <Icon name="heart" style={{ fontSize: 24 }} className="text-purple-500 opacity-40 mb-1.5" />
           <span className="text-[12px] font-bold text-slate-800 dark:text-slate-200">
-            {isFa ? 'داده‌ای برای سیگنال‌های بدنی این شب ثبت نشده است' : 'No nocturnal body signals recorded'}
+            {t("No nocturnal body signals recorded")}
           </span>
           <span className="text-[10.5px] text-[var(--label-2)] mt-0.5">
-            {isFa ? 'برای پایش ضربان و HRV، ساعت هوشمند را حین خواب متصل نگه دارید' : 'Wear your tracker during sleep to monitor biometrics'}
+            {t("Wear your tracker during sleep to monitor biometrics")}
           </span>
         </div>
       ) : (
@@ -385,7 +385,7 @@ export default function NightBodySignalsCard({
                     onClick={handleResetSelection}
                     className="text-[10px] font-bold text-purple-600 dark:text-purple-400 hover:text-purple-700 dark:hover:text-purple-300 transition-colors cursor-pointer"
                   >
-                    ({isFa ? 'میانگین' : 'Reset'})
+                    ({t("Reset")})
                   </button>
                 )}
               </div>
@@ -664,13 +664,13 @@ export default function NightBodySignalsCard({
               {/* Daily Average (Red line) */}
               <div className="flex items-center gap-1.5 text-[10.5px] font-medium text-slate-500 dark:text-slate-400">
                 <span className="w-3.5 h-1 rounded-full bg-[#FF3B30]" />
-                <span>{isFa ? 'میانگین روز' : 'Day average'}</span>
+                <span>{t("Day average")}</span>
               </div>
 
               {/* Mean Line (Dashed grey line) */}
               <div className="flex items-center gap-1.5 text-[10.5px] font-medium text-slate-500 dark:text-slate-400">
                 <span className="w-4 border-b border-dashed border-slate-400 dark:border-slate-500" />
-                <span>{isFa ? 'خط میانگین' : 'Mean line'}</span>
+                <span>{t("Mean line")}</span>
               </div>
             </div>
           )}
@@ -705,7 +705,7 @@ export default function NightBodySignalsCard({
             <button
               type="button"
               className="w-8 h-8 rounded-full bg-white dark:bg-slate-800 shadow-[0px_0px_2px_rgba(0,0,0,0.08)] flex items-center justify-center text-slate-800 dark:text-slate-100 hover:scale-105 active:scale-95 transition-transform shrink-0 cursor-pointer"
-              aria-label={isFa ? 'گفتگو با مربی' : 'Chat with Coach'}
+              aria-label={t("Chat with Coach")}
             >
               <Icon name="chat" style={{ fontSize: 15 }} />
             </button>

@@ -1,5 +1,4 @@
 export const DEFERRED_STEPS = {
-  7: { name: 'اندازه‌گیری ابعاد بدن', path: '/measurements' },
   8: { name: 'پایشگر خواب و ریکاوری', path: '/sleep' },
   9: { name: 'برنامه رژیم غذایی', path: '/diet-plan' },
   14: { name: 'نقشه عضلات و تقارن', path: '/muscles' },
@@ -8,17 +7,19 @@ export const DEFERRED_STEPS = {
 }
 
 export const QUICK_STEP_INDICES = [0, 1, 2, 4, 5, 6, 10]
+export const FULL_STEP_INDICES = Array.from({ length: 17 }, (_, i) => i).filter(i => i !== 7)
+export const REMAINING_STEP_INDICES = FULL_STEP_INDICES.filter(i => !QUICK_STEP_INDICES.includes(i))
 
 export const STEP_GROUPS = [
   { id: 'profile', label: 'پروفایل و انگیزش', steps: [0, 1, 2] },
   { id: 'body', label: 'هدف و ترکیب بدن', steps: [3, 4, 5, 6] },
-  { id: 'lifestyle', label: 'ابعاد، خواب و تغذیه', steps: [7, 8, 9] },
+  { id: 'lifestyle', label: 'خواب و تغذیه', steps: [8, 9] },
   { id: 'training', label: 'برنامه و تجهیزات', steps: [10, 11, 12, 13] },
   { id: 'health', label: 'آناتومی، سلامت و مکمل', steps: [14, 15, 16] },
 ]
 
 export const STEP_HEADERS = [
-  { index: 0, titleFa: 'شغل و سبک زندگی', subtitleFa: 'کارت چیه و فعالیتت چطوره؟', category: 'لایف‌استایل', icon: 'person' },
+  { index: 0, titleFa: 'فعالیت روزانه', subtitleFa: 'میزان تحرک روزانه خارج از ورزش', category: 'لایف‌استایل', icon: 'person' },
   { index: 1, titleFa: 'مشخصات فردی و هویت', subtitleFa: 'نام، جنسیت و تاریخ تولد', category: 'پروفایل', icon: 'person' },
   { index: 2, titleFa: 'بزرگ‌ترین چالش ورزشی', subtitleFa: 'مهم‌ترین مانع و چالش تناسب اندام', category: 'انگیزش', icon: 'target' },
   { index: 3, titleFa: 'سابقه و تجربه تمرین', subtitleFa: 'سابقه ورزش و آشنایی با تمرینات', category: 'سطح بدنی', icon: 'chartLine' },

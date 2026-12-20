@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import Icon from '@shared/ui/Icon.jsx'
 import { Section, getCoachSocialsList } from '@domains/coaching/features/profile/CoachProfileSections.jsx'
@@ -8,8 +9,8 @@ export function CoachProfileContact({ isFa, coach }) {
         {(coach.email || coach.phone || getCoachSocialsList(coach, isFa).length > 0) && (
           <Section
             icon="envelope"
-            title={isFa ? 'ارتباط مستقیم با مربی' : 'Direct contact & channels'}
-            hint={isFa ? 'ایمیل، شماره تماس و پیام‌رسان‌های فعال جهت پاسخگویی' : 'Direct email, phone and active messaging'}
+            title={t("Direct contact & channels")}
+            hint={t("Direct email, phone and active messaging")}
             tone="amber"
           >
             <div className="space-y-3">
@@ -24,7 +25,7 @@ export function CoachProfileContact({ isFa, coach }) {
                       <Icon name="envelope" size={14} />
                     </span>
                     <div className="min-w-0 flex-1">
-                      <div className="text-[9.5px] text-[var(--label-3)] font-bold">{isFa ? 'ایمیل مربی' : 'Coach email'}</div>
+                      <div className="text-[9.5px] text-[var(--label-3)] font-bold">{t("Coach email")}</div>
                       <div className="text-[11.5px] font-black text-[var(--label)] truncate" style={{ unicodeBidi: 'isolate' }}>
                         {coach.email}
                       </div>
@@ -42,7 +43,7 @@ export function CoachProfileContact({ isFa, coach }) {
                       <Icon name="phone" size={14} />
                     </span>
                     <div className="min-w-0 flex-1">
-                      <div className="text-[9.5px] text-[var(--label-3)] font-bold">{isFa ? 'تماس مستقیم / تلفن' : 'Phone'}</div>
+                      <div className="text-[9.5px] text-[var(--label-3)] font-bold">{t("Phone")}</div>
                       <div className="text-[11.5px] font-black text-[var(--label)] truncate font-mono" dir="ltr">
                         {toPersianDigits(coach.phone)}
                       </div>
@@ -57,7 +58,7 @@ export function CoachProfileContact({ isFa, coach }) {
                 <div className="pt-2.5 border-t border-[var(--sep)] space-y-2">
                   <div className="text-[10.5px] font-bold text-[var(--label-2)] flex items-center gap-1.5">
                     <Icon name="link" size={12} className="text-amber-500" />
-                    <span>{isFa ? 'شبکه‌های اجتماعی و پیام‌رسان‌های مربی:' : 'Social media & messaging channels:'}</span>
+                    <span>{t("Social media & messaging channels:")}</span>
                   </div>
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                     {getCoachSocialsList(coach, isFa).map(s => (

@@ -116,7 +116,7 @@ export default function ProgressPhotos() {
     })
     toast(
       days === 0
-        ? (isFa ? 'یادآوری عکس پیشرفت غیرفعال شد' : 'Photo reminder turned off')
+        ? (t("Photo reminder turned off"))
         : (isFa
             ? `یادآوری هر ${toPersianDigits(days)} روز تنظیم شد`
             : `Reminder set to every ${days} days`)
@@ -161,8 +161,8 @@ export default function ProgressPhotos() {
     })
     toast(
       nowShared
-        ? (isFa ? 'عکس به کارتابل ارزیابی مربی اضافه شد' : 'Photo shared with coach')
-        : (isFa ? 'عکس به حالت شخصی تغییر یافت' : 'Photo marked as private')
+        ? (t("Photo shared with coach"))
+        : (t("Photo marked as private"))
     )
   }
 
@@ -170,7 +170,7 @@ export default function ProgressPhotos() {
     update(s => {
       setPhotoMeta(s, photoKey, patch)
     })
-    toast(isFa ? 'اطلاعات عکس با موفقیت به‌روزرسانی شد' : 'Photo info updated')
+    toast(t("Photo info updated"))
   }
 
   const handleDeletePhoto = photo => {
@@ -178,7 +178,7 @@ export default function ProgressPhotos() {
     update(s => {
       removeWorkoutMedia(s, photo.w, photo.m.hash)
     })
-    toast(isFa ? 'عکس پیشرفت بدنی حذف شد' : 'Photo removed')
+    toast(t("Photo removed"))
   }
 
   const saveUploadedFile = async ({ file, meta }) => {
@@ -211,12 +211,12 @@ export default function ProgressPhotos() {
     setShowQuickAddSheet(false)
 
     if (res === 'added') {
-      toast(isFa ? 'عکس پیشرفت با موفقیت ثبت شد' : t('Photo added'))
+      toast(t("Photo added"))
       syncMedia({ force: true })
     } else if (res === 'full') {
       toast(t('Up to {0} photos or videos per workout.', WORKOUT_MEDIA_MAX))
     } else {
-      toast(isFa ? 'خطا در ثبت تصویر' : 'Upload error')
+      toast(t("Upload error"))
     }
   }
 
@@ -260,7 +260,7 @@ export default function ProgressPhotos() {
         <div
           className="pp-mode-switch"
           role="tablist"
-          aria-label={isFa ? 'حالت نمایش پیشرفت بدنی' : 'Body progress mode'}
+          aria-label={t("Body progress mode")}
         >
           <button
             type="button"
@@ -270,7 +270,7 @@ export default function ProgressPhotos() {
             className={`pp-mode-btn ${viewMode === 'photos' ? 'is-active' : ''}`}
           >
             <Icon name="image" size={16} />
-            <span>{isFa ? 'گالری تصاویر' : 'Photos'}</span>
+            <span>{t("Photos")}</span>
           </button>
 
           <button
@@ -284,7 +284,7 @@ export default function ProgressPhotos() {
             className={`pp-mode-btn ${viewMode === 'muscle-map' ? 'is-active' : ''}`}
           >
             <BodyPoseOutlineIcon size={17} />
-            <span>{isFa ? 'نقشه عضلانی' : 'Muscle map'}</span>
+            <span>{t("Muscle map")}</span>
           </button>
         </div>
       </div>
@@ -305,10 +305,10 @@ export default function ProgressPhotos() {
                 <Icon name="repeat" size={16} />
                 <span>
                   {picked.length === 0
-                    ? (isFa ? 'دو عکس را برای مقایسه قبل و بعد انتخاب کنید.' : t('Pick two photos to compare.'))
+                    ? (t("Pick two photos to compare."))
                     : picked.length === 1
-                    ? (isFa ? '۱ عکس انتخاب شد، عکس دوم را انتخاب کنید.' : '1 photo selected. Pick the second photo.')
-                    : (isFa ? 'آماده! دکمه مقایسه پایین صفحه را بزنید.' : t('Ready! Open the comparison.'))}
+                    ? (t("1 photo selected. Pick the second photo."))
+                    : (t("Ready! Open the comparison."))}
                 </span>
               </div>
               <button
@@ -316,7 +316,7 @@ export default function ProgressPhotos() {
                 onClick={cancelCompare}
                 className="text-xs underline cursor-pointer bg-transparent border-none text-current"
               >
-                {isFa ? 'انصراف' : 'Cancel'}
+                {t("Cancel")}
               </button>
             </div>
           )}
@@ -337,7 +337,7 @@ export default function ProgressPhotos() {
               </div>
 
               <h2 className="text-[17px] font-black text-[var(--label)] m-0 mb-2 tracking-tight">
-                {isFa ? 'اولین عکس، شمارشگر پیشرفت را شروع می‌کند' : 'Your first photo starts the clock'}
+                {t("Your first photo starts the clock")}
               </h2>
               <p className="text-xs leading-relaxed text-[var(--label-3)] max-w-xs mx-auto m-0">
                 {isFa
@@ -385,14 +385,14 @@ export default function ProgressPhotos() {
               {filteredPhotos.length === 0 ? (
                 <div className="p-8 text-center rounded-[24px] bg-[var(--surface)] border border-[var(--sep)] space-y-2">
                   <div className="text-xs font-bold text-[var(--label)]">
-                    {isFa ? 'عکسی در این زاویه ثبت نشده است' : 'No photos in this pose'}
+                    {t("No photos in this pose")}
                   </div>
                   <button
                     type="button"
                     onClick={() => setActivePose('all')}
                     className="text-xs font-bold text-orange-500 hover:underline cursor-pointer bg-transparent border-none"
                   >
-                    {isFa ? 'نمایش همه عکس‌ها' : 'Show all photos'}
+                    {t("Show all photos")}
                   </button>
                 </div>
               ) : (
@@ -434,15 +434,15 @@ export default function ProgressPhotos() {
           {/* Reminder Frequency Selector (matches reference screenshot) */}
           <div className="space-y-2 pt-1">
             <div className="text-[11px] font-bold tracking-wider uppercase text-[var(--label-3)] px-0.5">
-              {isFa ? 'یادآوری ثبت عکس · روز' : 'REMIND ME · DAYS'}
+              {t("REMIND ME · DAYS")}
             </div>
 
-            <div className="pp-pill-bar" role="group" aria-label={isFa ? 'بازه یادآوری عکس' : 'Reminder days'}>
+            <div className="pp-pill-bar" role="group" aria-label={t("Reminder days")}>
               {PHOTO_REMINDER_OPTIONS.map(days => {
                 const active = !customReminderOpen && savedReminder === days
                 const label =
                   days === 0
-                    ? (isFa ? 'هرگز' : 'Never')
+                    ? (t("Never"))
                     : (isFa ? toPersianDigits(days) : String(days))
 
                 return (
@@ -463,14 +463,14 @@ export default function ProgressPhotos() {
                 className={`pp-pill-option ${customReminderOpen ? 'is-active' : ''}`}
                 aria-pressed={customReminderOpen}
               >
-                {isFa ? 'دلخواه' : 'Custom'}
+                {t("Custom")}
               </button>
             </div>
 
             {customReminderOpen && (
               <div className="flex items-center gap-2 pt-1 px-0.5">
                 <label className="text-xs font-bold text-[var(--label-2)] shrink-0">
-                  {isFa ? 'هر چند روز یک‌بار:' : 'Every N days:'}
+                  {t("Every N days:")}
                 </label>
                 <input
                   type="number"
@@ -481,7 +481,7 @@ export default function ProgressPhotos() {
                   className="w-24 h-9 px-3 rounded-full bg-[var(--surface)] border border-[var(--sep)] text-xs font-bold text-[var(--label)] text-center focus:outline-hidden focus:border-orange-500"
                 />
                 <span className="text-[11px] text-[var(--label-3)]">
-                  {isFa ? 'روز' : 'days'}
+                  {t("days")}
                 </span>
               </div>
             )}
@@ -499,7 +499,7 @@ export default function ProgressPhotos() {
               className="pp-bottom-cta"
             >
               <Icon name="repeat" size={17} />
-              <span>{isFa ? 'مقایسه قبل و بعد' : t('Compare')}</span>
+              <span>{t("Compare")}</span>
             </button>
           ) : (
             <button
@@ -511,8 +511,8 @@ export default function ProgressPhotos() {
               <Icon name="plus" size={17} />
               <span>
                 {busy
-                  ? (isFa ? 'در حال ثبت...' : 'Saving...')
-                  : (isFa ? 'افزودن عکس‌های امروز' : "Add today's photos")}
+                  ? (t("Saving..."))
+                  : (t("Add today's photos"))}
               </span>
             </button>
           )}

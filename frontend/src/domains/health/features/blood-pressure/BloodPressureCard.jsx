@@ -1,5 +1,5 @@
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
-import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
+import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import {
   HealthCardShell,
   HealthCardHeader,
@@ -20,32 +20,32 @@ export default function BloodPressureCard({
 
   const statusConfig = {
     optimal: {
-      label: isFa ? 'فشار خون ایده‌آل' : 'Optimal',
+      label: t("Optimal"),
     },
     normal: {
-      label: isFa ? 'نرمال' : 'Normal',
+      label: t("Normal"),
     },
     elevated: {
-      label: isFa ? 'ماقبل پرفشاری' : 'Elevated',
+      label: t("Elevated"),
     },
     high: {
-      label: isFa ? 'بالا' : 'High',
+      label: t("High"),
     },
     low: {
-      label: isFa ? 'کمی پایین' : 'Low',
+      label: t("Low"),
     },
   }[status] || {
-    label: isFa ? 'نرمال' : 'Normal',
+    label: t("Normal"),
   }
 
   return (
     <HealthCardShell variant="pressure" toneClass="indigo" dataTone="indigo" onClick={onClick}>
       <HealthCardHeader
         share={isAvailable}
-        title={isFa ? 'فشار خون' : 'Blood Pressure'}
+        title={t("Blood Pressure")}
         icon="gauge"
         iconColor="#6366F1"
-        openLabel={isFa ? 'مشاهده جزئیات فشار خون' : 'View blood pressure details'}
+        openLabel={t("View blood pressure details")}
         onOpen={onClick}
       />
 
@@ -54,11 +54,11 @@ export default function BloodPressureCard({
           <div className="cuff-screen" dir="ltr">
             <div>
               <b>{fmt(systolic)}</b>
-              <span>{isFa ? 'سیستولیک' : 'Systolic'}</span>
+              <span>{t("Systolic")}</span>
             </div>
             <div>
               <b>{fmt(diastolic)}</b>
-              <span>{isFa ? 'دیاستولیک' : 'Diastolic'}</span>
+              <span>{t("Diastolic")}</span>
             </div>
             <aside>
               <span className="hc-unit">mmHg</span>
@@ -78,7 +78,7 @@ export default function BloodPressureCard({
       ) : (
         <HealthEmpty
           isFa={isFa}
-          caption={isFa ? 'فشار خون را دستی یا با فشارسنج ثبت کنید' : 'Record manually or with a cuff'}
+          caption={t("Record manually or with a cuff")}
         />
       )}
     </HealthCardShell>

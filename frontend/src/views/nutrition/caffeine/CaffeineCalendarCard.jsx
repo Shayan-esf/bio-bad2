@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import Icon from '@shared/ui/Icon.jsx'
 import CardIcon from '@shared/ui/CardIcon.jsx'
@@ -73,7 +74,7 @@ export function CaffeineCalendarCard({
           <CardIcon name="calendar" tone="coffee" size="sm" />
           <div className="min-w-0">
             <h3 className="m-0 text-sm font-black text-(--label)">
-              {isFa ? 'تقویم ماهانه کافئین' : 'Monthly Caffeine Calendar'}
+              {t("Monthly Caffeine Calendar")}
             </h3>
             <p className="m-0 mt-0.5 text-[11px] text-(--label-2)">
               {formatMonthLabel(calendarData.yearMonth, isFa)}
@@ -87,7 +88,7 @@ export function CaffeineCalendarCard({
               type="button"
               onClick={() => onChangeYm(shiftYearMonth(currentYm, -1))}
               className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-xl border border-black/5 bg-(--surface-2) text-(--label-2) hover:bg-(--surface-3) dark:border-white/5"
-              aria-label={isFa ? 'ماه قبل' : 'Previous month'}
+              aria-label={t("Previous month")}
             >
               <Icon name={isFa ? 'chevronRight' : 'chevronLeft'} size={13} />
             </button>
@@ -96,7 +97,7 @@ export function CaffeineCalendarCard({
               disabled={!canGoNext}
               onClick={() => canGoNext && onChangeYm(shiftYearMonth(currentYm, 1))}
               className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-xl border border-black/5 bg-(--surface-2) text-(--label-2) hover:bg-(--surface-3) disabled:cursor-not-allowed disabled:opacity-40 dark:border-white/5"
-              aria-label={isFa ? 'ماه بعد' : 'Next month'}
+              aria-label={t("Next month")}
             >
               <Icon name={isFa ? 'chevronLeft' : 'chevronRight'} size={13} />
             </button>
@@ -108,7 +109,7 @@ export function CaffeineCalendarCard({
       <div className="mb-3.5 grid grid-cols-3 gap-2">
         <div className="rounded-xl bg-black/[0.035] px-2 py-2 text-center dark:bg-white/[0.06]">
           <div className="text-[10px] font-semibold text-(--label-2)">
-            {isFa ? 'روزهای پاک' : 'Clean Days'}
+            {t("Clean Days")}
           </div>
           <div className="mt-0.5 text-xs font-black tabular-nums text-emerald-600 dark:text-emerald-400">
             {toPersianDigits(calendarData.cleanDaysCount)}
@@ -116,7 +117,7 @@ export function CaffeineCalendarCard({
         </div>
         <div className="rounded-xl bg-black/[0.035] px-2 py-2 text-center dark:bg-white/[0.06]">
           <div className="text-[10px] font-semibold text-(--label-2)">
-            {isFa ? 'مصرف دیرهنگام' : 'Late Days'}
+            {t("Late Days")}
           </div>
           <div className="mt-0.5 text-xs font-black tabular-nums text-amber-600 dark:text-amber-400">
             {toPersianDigits(calendarData.lateDaysCount)}
@@ -124,7 +125,7 @@ export function CaffeineCalendarCard({
         </div>
         <div className="rounded-xl bg-black/[0.035] px-2 py-2 text-center dark:bg-white/[0.06]">
           <div className="text-[10px] font-semibold text-(--label-2)">
-            {isFa ? 'میانگین ماه' : 'Monthly Avg'}
+            {t("Monthly Avg")}
           </div>
           <div className="mt-0.5 text-xs font-black tabular-nums text-[#A77450]">
             {toPersianDigits(calendarData.avgDailyMg)} mg
@@ -159,15 +160,15 @@ export function CaffeineCalendarCard({
       <div className="mt-3 flex justify-center gap-4 text-[10.5px] text-(--label-2)">
         <span className="flex items-center gap-1">
           <span className="h-2 w-2 rounded-full bg-emerald-500" />
-          {isFa ? 'پاک' : 'Clean'}
+          {t("Clean")}
         </span>
         <span className="flex items-center gap-1">
           <span className="h-2 w-2 rounded-full bg-amber-500" />
-          {isFa ? 'دیرهنگام' : 'Late'}
+          {t("Late")}
         </span>
         <span className="flex items-center gap-1">
           <span className="h-2 w-2 rounded-full bg-sky-500" />
-          {isFa ? 'بدون کافئین' : 'Zero'}
+          {t("Zero")}
         </span>
       </div>
     </section>

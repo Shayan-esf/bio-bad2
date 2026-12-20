@@ -79,7 +79,7 @@ export default function StartChooser() {
           {todayRoutines.length > 0 && (
             <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10.5px] font-bold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-              <span>{isFa ? 'روز تمرین' : t('Training Day')}</span>
+              <span>{t("Training Day")}</span>
             </span>
           )}
         </div>
@@ -99,12 +99,12 @@ export default function StartChooser() {
                 <div className="flex items-center gap-1.5 flex-wrap">
                   <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10.5px] font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
                     <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-                    <span>{isFa ? 'برنامه امروز شما' : t("Today's plan")}</span>
+                    <span>{t("Today's plan")}</span>
                   </span>
                   {todayOvr && (
                     <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10.5px] font-semibold bg-amber-500/15 text-amber-700 dark:text-amber-400 border border-amber-500/20">
                       <Icon name="shuffle" style={{ fontSize: 10 }} />
-                      <span>{isFa ? 'جابجا شده' : t('rescheduled')}</span>
+                      <span>{t("rescheduled")}</span>
                     </span>
                   )}
                 </div>
@@ -116,11 +116,11 @@ export default function StartChooser() {
               type="button"
               onClick={() => dayOverrideSheet(todayISO())}
               className="shrink-0 flex items-center gap-1 px-2.5 py-1 rounded-xl bg-[var(--surface-2)] hover:bg-[var(--surface-3)] border border-black/8 dark:border-white/8 text-[var(--label-2)] hover:text-[var(--label)] text-xs font-semibold transition-all active:scale-95 cursor-pointer shadow-2xs"
-              title={isFa ? 'تغییر برنامه امروز' : t('Edit')}
-              aria-label={isFa ? 'تغییر برنامه امروز' : t('Edit')}
+              title={t("Edit")}
+              aria-label={t("Edit")}
             >
               <Icon name="calendar" style={{ fontSize: 12 }} />
-              <span className="text-[11px] font-bold">{isFa ? 'تغییر' : t('Edit')}</span>
+              <span className="text-[11px] font-bold">{t("Edit")}</span>
             </button>
           </div>
 
@@ -134,7 +134,7 @@ export default function StartChooser() {
             <div className="flex flex-col items-center justify-center text-center">
               <span className="text-[10px] font-semibold text-[var(--label-3)] mb-0.5 flex items-center gap-1">
                 <Icon name="dumbbell" style={{ fontSize: 11 }} className="text-indigo-500" />
-                <span>{isFa ? 'حرکات' : t('Exercises')}</span>
+                <span>{t("Exercises")}</span>
               </span>
               <span className="text-[13px] sm:text-sm font-black text-[var(--label)] tabular-nums">
                 {isFa ? `${toPersianDigits(todayExercises.length)} حرکت` : `${todayExercises.length} ex`}
@@ -144,7 +144,7 @@ export default function StartChooser() {
             <div className="flex flex-col items-center justify-center text-center border-x border-black/5 dark:border-white/5">
               <span className="text-[10px] font-semibold text-[var(--label-3)] mb-0.5 flex items-center gap-1">
                 <Icon name="flame" style={{ fontSize: 11 }} className="text-amber-500" />
-                <span>{isFa ? 'ست‌های هدف' : t('Sets')}</span>
+                <span>{t("Sets")}</span>
               </span>
               <span className="text-[13px] sm:text-sm font-black text-[var(--label)] tabular-nums">
                 {isFa ? `${toPersianDigits(todaySetsCount)} ست` : `${todaySetsCount} sets`}
@@ -154,7 +154,7 @@ export default function StartChooser() {
             <div className="flex flex-col items-center justify-center text-center">
               <span className="text-[10px] font-semibold text-[var(--label-3)] mb-0.5 flex items-center gap-1">
                 <Icon name="clock" style={{ fontSize: 11 }} className="text-blue-500" />
-                <span>{isFa ? 'مدت تخمینی' : t('Est. Time')}</span>
+                <span>{t("Est. Time")}</span>
               </span>
               <span className="text-[13px] sm:text-sm font-black text-blue-600 dark:text-blue-400 tabular-nums">
                 {isFa ? `~${toPersianDigits(todayDurationMinutes)} دقیقه` : `~${todayDurationMinutes}m`}
@@ -166,7 +166,7 @@ export default function StartChooser() {
           {todayMuscles.length > 0 && (
             <div className="flex items-center gap-1.5 flex-wrap mb-3.5">
               <span className="text-[11px] font-bold text-[var(--label-3)] me-0.5">
-                {isFa ? 'عضلات هدف:' : t('Muscles:')}
+                {t("Muscles:")}
               </span>
               {todayMuscles.map(m => (
                 <span
@@ -252,7 +252,7 @@ export default function StartChooser() {
               <span className="w-7 h-7 rounded-xl bg-white/15 dark:bg-black/10 flex items-center justify-center shrink-0">
                 <Icon name="play" style={{ fontSize: 13 }} />
               </span>
-              <span>{isFa ? 'شروع تمرین امروز' : t('Start Workout')}</span>
+              <span>{t("Start Workout")}</span>
             </div>
 
             <div className="flex items-center gap-1.5 text-xs font-bold text-white/80 dark:text-black/80 tabular-nums">
@@ -270,10 +270,10 @@ export default function StartChooser() {
             <div className="min-w-0">
               <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10.5px] font-bold bg-slate-500/15 text-slate-700 dark:text-slate-300 border border-slate-500/20 mb-1">
                 <Icon name="batteryCharging" style={{ fontSize: 10 }} />
-                <span>{isFa ? 'روز استراحت و ریکاوری' : t('Rest day')}</span>
+                <span>{t("Rest day")}</span>
               </span>
               <h2 className="text-lg font-black text-[var(--label)] m-0 leading-tight">
-                {isFa ? 'امروز روز بازیابی عضلات است' : t('Today is Rest & Recovery')}
+                {t("Today is Rest & Recovery")}
               </h2>
             </div>
           </div>
@@ -291,7 +291,7 @@ export default function StartChooser() {
               className="flex-1 min-w-[140px] flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-[var(--surface-2)] hover:bg-[var(--surface-3)] border border-black/8 dark:border-white/8 text-[var(--label)] text-xs font-bold transition-all active:scale-98 cursor-pointer shadow-2xs"
             >
               <Icon name="calendar" style={{ fontSize: 13 }} className="text-slate-500" />
-              <span>{isFa ? 'انتخاب روتین برای امروز' : t('Schedule a routine')}</span>
+              <span>{t("Schedule a routine")}</span>
             </button>
             <button
               type="button"
@@ -299,7 +299,7 @@ export default function StartChooser() {
               className="flex-1 min-w-[140px] flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-slate-800 text-white hover:bg-slate-700 dark:bg-slate-700 dark:hover:bg-slate-600 text-xs font-bold transition-all active:scale-98 cursor-pointer shadow-2xs"
             >
               <Icon name="shuffle" style={{ fontSize: 13 }} />
-              <span>{isFa ? 'تمرین آزاد و بدون برنامه' : t('Freestyle workout')}</span>
+              <span>{t("Freestyle workout")}</span>
             </button>
           </div>
         </section>
@@ -311,7 +311,7 @@ export default function StartChooser() {
           <div className="flex items-center justify-between mb-3 px-1">
             <div className="flex items-center gap-2">
               <h3 className="text-sm font-black text-[var(--label)] m-0">
-                {isFa ? 'سایر برنامه‌ها و روتین‌ها' : t('Other routines')}
+                {t("Other routines")}
               </h3>
               <span className="px-2 py-0.5 rounded-full text-[10.5px] font-bold bg-[var(--surface-2)] text-[var(--label-3)] border border-black/4 dark:border-white/4 tabular-nums">
                 {isFa ? `${toPersianDigits(others.length)} روتین` : `${others.length} routines`}
@@ -355,7 +355,7 @@ export default function StartChooser() {
                       className="start-routine-cta"
                     >
                       <Icon name="play" aria-hidden="true" />
-                      <span>{isFa ? 'شروع' : t('Start')}</span>
+                      <span>{t("Start")}</span>
                     </button>
                   </div>
 
@@ -447,10 +447,10 @@ export default function StartChooser() {
             </div>
             <div className="min-w-0">
               <h4 className="text-xs sm:text-[13.5px] font-black text-[var(--label)] m-0 leading-snug">
-                {isFa ? 'تمرین آزاد (بدون برنامه)' : t('Freestyle workout (pick as you go)')}
+                {t("Freestyle workout (pick as you go)")}
               </h4>
               <p className="text-[11px] text-[var(--label-2)] m-0 mt-0.5 truncate">
-                {isFa ? 'حرکات را حین تمرین آزادانه انتخاب و ثبت کنید' : t('Log sets on the fly without a set routine')}
+                {t("Log sets on the fly without a set routine")}
               </p>
             </div>
           </div>
@@ -461,7 +461,7 @@ export default function StartChooser() {
             className="shrink-0 flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[var(--surface-1)] hover:bg-[var(--surface-3)] border border-sky-500/30 text-sky-600 dark:text-sky-400 font-bold text-xs transition-all active:scale-95 cursor-pointer shadow-2xs"
           >
             <Icon name="play" style={{ fontSize: 10 }} />
-            <span>{isFa ? 'شروع آزاد' : t('Start')}</span>
+            <span>{t("Start")}</span>
           </button>
         </div>
       </section>
@@ -475,10 +475,10 @@ export default function StartChooser() {
             </div>
             <div className="min-w-0">
               <h4 className="text-xs sm:text-[13.5px] font-black text-[var(--label)] m-0 leading-snug">
-                {isFa ? 'ثبت دستی جلسه تمرینی روزهای گذشته' : t('Log a past workout')}
+                {t("Log a past workout")}
               </h4>
               <p className="text-[11px] text-[var(--label-2)] m-0 mt-0.5 truncate">
-                {isFa ? 'جلسات قبلی یا جامانده را با تاریخ دلخواه ثبت و ادیت نمایید' : t('Backfill or edit missed workouts from earlier days')}
+                {t("Backfill or edit missed workouts from earlier days")}
               </p>
             </div>
           </div>
@@ -489,7 +489,7 @@ export default function StartChooser() {
             className="shrink-0 flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[var(--surface-1)] hover:bg-[var(--surface-3)] border border-amber-500/30 text-amber-600 dark:text-amber-400 font-bold text-xs transition-all active:scale-95 cursor-pointer shadow-2xs"
           >
             <Icon name="plusCircle" style={{ fontSize: 12 }} />
-            <span>{isFa ? 'ثبت دستی' : t('Log past')}</span>
+            <span>{t("Log past")}</span>
           </button>
         </div>
       </section>
@@ -501,7 +501,7 @@ export default function StartChooser() {
             <Icon name="dumbbell" style={{ fontSize: 22 }} />
           </div>
           <h4 className="text-sm font-black text-[var(--label)] mb-1">
-            {isFa ? 'هنوز برنامه‌ای نساخته‌اید' : t('Build a plan first')}
+            {t("Build a plan first")}
           </h4>
           <p className="text-xs text-[var(--label-2)] mb-4 max-w-xs mx-auto leading-relaxed">
             {isFa
@@ -513,7 +513,7 @@ export default function StartChooser() {
             onClick={() => nav('/plan')}
             className="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs transition-all active:scale-95 cursor-pointer shadow-2xs"
           >
-            {isFa ? 'ساخت اولین برنامه تمرینی' : t('Build a plan first')}
+            {t("Build a plan first")}
           </button>
         </section>
       )}

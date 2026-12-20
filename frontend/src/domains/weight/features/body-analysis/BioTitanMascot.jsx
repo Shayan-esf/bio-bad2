@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import { useState } from 'react'
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion'
 import Icon from '@shared/ui/Icon.jsx'
@@ -69,9 +70,9 @@ export default function BioTitanMascot({
     if (delta == null || !Number.isFinite(Number(delta))) return null
     const d = Number(delta)
     const abs = metric(Math.abs(d))
-    const unit = isFa ? 'کیلوگرم' : 'kg'
+    const unit = t("kg")
     if (Math.abs(d) < 0.1) {
-      return { tone: 'neutral', icon: 'minus', text: isFa ? 'میانگین هفتگی باثبات' : 'Stable weekly average' }
+      return { tone: 'neutral', icon: 'minus', text: t("Stable weekly average") }
     }
     const hasGoal = targetW != null && currentW != null && Number(targetW) !== Number(currentW)
     const wantsGain = hasGoal && Number(targetW) > Number(currentW)
@@ -89,7 +90,7 @@ export default function BioTitanMascot({
   })()
 
   const reactionLine = reactionCount === 0
-    ? (isFa ? 'برای واکنش تایتان ضربه بزن' : 'Tap Titan for a reaction')
+    ? (t("Tap Titan for a reaction"))
     : (isFa ? current.reactionsFa : current.reactionsEn)[(reactionCount - 1) % 3]
 
   const handlePointerMove = e => {
@@ -108,7 +109,7 @@ export default function BioTitanMascot({
           : 'relative mb-4 overflow-hidden rounded-[24px] border border-[var(--sep)] bg-[var(--surface-2)] p-3 sm:p-4'
       }
       data-state={activeKey}
-      aria-label={isFa ? 'تایتان بیومتریک' : 'BioTitan companion'}
+      aria-label={t("BioTitan companion")}
     >
       {!embedded && (
         <div
@@ -125,14 +126,14 @@ export default function BioTitanMascot({
           <div className="min-w-0">
             <div className="flex items-center gap-2">
               <h3 className="m-0 truncate text-[13px] font-black text-[var(--label)]">
-                {isFa ? 'تایتان بیومتریک' : 'BioTitan Companion'}
+                {t("BioTitan Companion")}
               </h3>
               <span className="rounded-full border border-[var(--sep)] bg-[var(--surface-2)] px-2 py-0.5 text-[9.5px] font-extrabold whitespace-nowrap text-[var(--label-3)]">
-                {isFemale ? (isFa ? 'دخترانه' : 'Female') : (isFa ? 'پسرانه' : 'Male')}
+                {isFemale ? (t("Female")) : (t("Male"))}
               </span>
             </div>
             <p className="m-0 mt-0.5 text-[10.5px] font-medium text-[var(--label-3)]">
-              {isFa ? 'همراه سه‌بعدی متناسب با فرم بدن و روند تو' : 'A 3D companion tuned to your body and trend'}
+              {t("A 3D companion tuned to your body and trend")}
             </p>
           </div>
         </div>
@@ -151,7 +152,7 @@ export default function BioTitanMascot({
               onClick={() => { setAdminPreviewKey(null); setReactionCount(0) }}
               className="h-8 cursor-pointer rounded-lg border border-[var(--sep)] bg-[var(--surface-card)] px-2 text-[10px] font-bold text-[var(--label-2)]"
             >
-              {isFa ? 'داده واقعی' : 'Live'}
+              {t("Live")}
             </button>
           )}
         </div>
@@ -176,7 +177,7 @@ export default function BioTitanMascot({
             whileTap={reduceMotion ? undefined : { scale: 0.95 }}
             className="cursor-pointer rounded-2xl border-0 bg-transparent p-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-blue)]"
             style={{ perspective: 700 }}
-            aria-label={isFa ? 'ضربه به تایتان برای واکنش' : 'Tap Titan for a reaction'}
+            aria-label={t("Tap Titan for a reaction")}
           >
             <motion.div
               animate={reduceMotion ? undefined : { rotateX: tilt.rx, rotateY: tilt.ry }}
@@ -250,7 +251,7 @@ export default function BioTitanMascot({
             <CardIcon name={current.icon} tone={current.tone} size="sm" className="!w-7 !h-7 !text-[14px] !rounded-[9px] mt-0.5" />
             <div className="min-w-0">
               <div className="text-[10px] font-black text-[var(--label-2)]">
-                {isFa ? 'تلنگر زیستی و انگیزه برای اقدام:' : 'Biometric action nudge:'}
+                {t("Biometric action nudge:")}
               </div>
               <p className="m-0 mt-0.5 text-[11px] leading-relaxed text-[var(--label-2)]">
                 {isFa ? current.nudgeFa : current.nudgeEn}

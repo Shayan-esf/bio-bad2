@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import React from 'react'
 import Icon from '@shared/ui/Icon.jsx'
 
@@ -36,7 +37,7 @@ export default function AssistantPromptSheet({
           <div>
             <h3 id="prompt-bank-sheet-title" className="text-[15px] font-black text-[var(--label)] flex items-center gap-1.5">
               <Icon name="sparkles" style={{ fontSize: 14 }} className="text-blue-600" />
-              <span>{isFa ? 'بانک پرامپت‌های تخصصی مربی' : 'Specialist Prompt Bank'}</span>
+              <span>{t("Specialist Prompt Bank")}</span>
             </h3>
             <p className="text-[11px] text-[var(--label-3)] mt-0.5">
               {isFa ? `مجموعه ${formatDigits(totalSpecialistPromptsCount)} پرامپت آماده در حوزه‌های بدنسازی، تغذیه و بازتوانی` : 'Tailored athletic prompts for instant guidance.'}
@@ -62,7 +63,7 @@ export default function AssistantPromptSheet({
               type="text"
               value={librarySearch}
               onChange={e => setLibrarySearch(e.target.value)}
-              placeholder={isFa ? 'جستجو در پرامپت‌ها و دسته‌بندی‌ها...' : 'Search prompts...'}
+              placeholder={t("Search prompts...")}
               className="w-full ps-9 pe-8 py-2 rounded-xl bg-black/[0.03] dark:bg-white/[0.05] border border-black/[0.06] dark:border-white/[0.08] text-[12.5px] font-bold text-[var(--label)] placeholder:text-[var(--label-3)] focus:outline-none focus:border-blue-500/50"
             />
             {librarySearch && (
@@ -81,7 +82,7 @@ export default function AssistantPromptSheet({
         <div className="flex-1 overflow-y-auto py-2 space-y-4 max-h-[58vh]">
           {filteredSpecialists.length === 0 ? (
             <div className="py-12 text-center text-[var(--label-3)]">
-              <p className="text-[12.5px] font-bold">{isFa ? 'موردی یافت نشد' : 'No prompts match your search'}</p>
+              <p className="text-[12.5px] font-bold">{t("No prompts match your search")}</p>
             </div>
           ) : (
             filteredSpecialists.map(cat => (

@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import { publicMediaUrl } from '@shared/api/public-media-url.js'
 import React from 'react'
 import Icon from '@shared/ui/Icon.jsx'
@@ -33,7 +34,7 @@ export function CoachClassDetailModal({
           type="button"
           onClick={onClose}
           className="absolute top-4 start-4 w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-stone-800/80 dark:hover:bg-stone-700 text-slate-500 dark:text-stone-400 hover:text-slate-800 dark:hover:text-white flex items-center justify-center transition-colors cursor-pointer"
-          aria-label={isFa ? 'بستن' : 'Close'}
+          aria-label={t("Close")}
         >
           <Icon name="xmark" size={16} />
         </button>

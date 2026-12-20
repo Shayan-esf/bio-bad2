@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { useParams, useNavigate, useLocation } from 'react-router-dom'
 import { useStore } from '@store/core/useStore.js'
 import { useUI } from '@store/ui/useUI.js'
-import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
+import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { CardHeader } from '@shared/ui'
 import Icon, { ICON_NAMES } from '@shared/ui/Icon.jsx'
@@ -125,14 +125,14 @@ export default function AddonDetailView() {
     return (
       <div className="narrow py-12 text-center">
         <p className="text-[14px] text-[var(--label-2)]">
-          {isFa ? 'افزودنی مورد نظر یافت نشد.' : 'Add-on not found.'}
+          {t("Add-on not found.")}
         </p>
         <button
           type="button"
           onClick={handleBack}
           className="mt-4 rounded-xl bg-[var(--surface-2)] px-4 py-2 text-[13px] font-bold text-[var(--label)]"
         >
-          {isFa ? 'بازگشت' : 'Go back'}
+          {t("Go back")}
         </button>
       </div>
     )
@@ -173,7 +173,7 @@ export default function AddonDetailView() {
       message: isFa
         ? 'از حسابت برداشته می‌شود و کارت‌هایش دیگر نمایش داده نمی‌شوند. داده‌های ثبت‌شده‌ات پاک نمی‌شوند و هر زمان خواستی می‌توانی دوباره فعالش کنی.'
         : 'This add-on is removed from your account. Its cards stop showing, but your recorded data stays and you can reactivate it anytime.',
-      confirmText: isFa ? 'حذف از حساب' : 'Remove',
+      confirmText: t("Remove"),
       danger: true,
       onConfirm: () => removeAddon(update, addon.id, toast, isFa),
     })
@@ -198,10 +198,10 @@ export default function AddonDetailView() {
   const primaryLabel = !hasAccess
     ? (isFa ? `ارتقا به ${required.titleFa}` : `Upgrade to ${required.titleEn}`)
     : isActive
-      ? (isFa ? 'ورود به قابلیت' : 'Open feature')
+      ? (t("Open feature"))
       : isDisabled
-        ? (isFa ? 'فعال‌سازی مجدد' : 'Enable again')
-        : (isFa ? 'فعال‌سازی افزودنی' : 'Activate add-on')
+        ? (t("Enable again"))
+        : (t("Activate add-on"))
 
   const primaryIcon = !hasAccess
     ? 'lock'
@@ -223,13 +223,13 @@ export default function AddonDetailView() {
           type="button"
           onClick={handleBack}
           className="iconbtn"
-          title={isFa ? 'بازگشت' : 'Back'}
-          aria-label={isFa ? 'بازگشت' : 'Back'}
+          title={t("Back")}
+          aria-label={t("Back")}
         >
           <Icon name={isFa ? 'chevronRight' : 'chevronLeft'} />
         </button>
         <span className="text-[12px] font-bold text-[var(--label-2)]">
-          {isFa ? 'جزئیات افزودنی' : 'Add-on details'}
+          {t("Add-on details")}
         </span>
         <span className="h-10 w-10" aria-hidden="true" />
       </header>
@@ -275,12 +275,12 @@ export default function AddonDetailView() {
                 {isActive && (
                   <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full bg-emerald-500/12 px-2 py-0.5 text-[9.5px] font-black text-emerald-600 dark:text-emerald-400">
                     <Icon name="checkCircle" size={10} />
-                    {isFa ? 'فعال' : 'Active'}
+                    {t("Active")}
                   </span>
                 )}
                 {isDisabled && (
                   <span className="inline-flex shrink-0 whitespace-nowrap rounded-full bg-[var(--surface-3)] px-2 py-0.5 text-[9.5px] font-black text-[var(--label-3)]">
-                    {isFa ? 'خاموش' : 'Off'}
+                    {t("Off")}
                   </span>
                 )}
               </div>
@@ -304,18 +304,18 @@ export default function AddonDetailView() {
             <Stat
               icon="download"
               value={formatInstalls(addon.installs, isFa)}
-              label={isFa ? 'نصب فعال' : 'Installs'}
+              label={t("Installs")}
             />
             <Stat
               icon="starFill"
               value={toPersianDigits(Number(addon.rating).toFixed(2))}
-              label={isFa ? 'امتیاز کاربران' : 'Rating'}
+              label={t("Rating")}
               accent="#D97706"
             />
             <Stat
               icon="bolt"
               value={`${toPersianDigits(addon.retention)}٪`}
-              label={isFa ? 'ماندگاری' : 'Retention'}
+              label={t("Retention")}
               accent="#10B981"
             />
           </div>}
@@ -339,7 +339,7 @@ export default function AddonDetailView() {
           <div className="flex items-center gap-1.5">
             <Icon name="sparkles" size={14} style={{ color: primaryColor }} />
             <h2 className="text-[13.5px] font-extrabold text-[var(--label)]">
-              {isFa ? 'نمای زنده در برنامه' : 'Live in-app experience'}
+              {t("Live in-app experience")}
             </h2>
           </div>
           <span className="max-w-[55%] truncate whitespace-nowrap rounded-full bg-[var(--surface-2)] px-2 py-0.5 text-[9.5px] font-bold text-[var(--label-3)]">
@@ -383,7 +383,7 @@ export default function AddonDetailView() {
           <SectionHeader
             icon="list"
             color={primaryColor}
-            title={isFa ? 'امکانات و توانایی‌ها' : 'Features & capabilities'}
+            title={t("Features & capabilities")}
           />
           <div className="overflow-hidden rounded-3xl border border-[var(--border)] bg-[var(--surface-card)] shadow-xs">
             {addon.features.map((feature, index) => (
@@ -418,7 +418,7 @@ export default function AddonDetailView() {
           <SectionHeader
             icon="crown"
             color="#D97706"
-            title={isFa ? 'طرح‌های اشتراک' : 'Subscription plans'}
+            title={t("Subscription plans")}
           />
           <div className="grid grid-cols-2 gap-2.5">
             {addon.plans.map((plan, index) => {
@@ -447,7 +447,7 @@ export default function AddonDetailView() {
                       {toPersianDigits(plan.priceToman.toLocaleString('en-US'))}
                     </span>
                     <span className="text-[9.5px] font-bold text-[var(--label-3)]">
-                      {isFa ? 'تومان' : 'Toman'}
+                      {t("Toman")}
                     </span>
                   </div>
                   {plan.note && (
@@ -467,7 +467,7 @@ export default function AddonDetailView() {
           <SectionHeader
             icon="layers"
             color={primaryColor}
-            title={isFa ? 'افزودنی‌های مرتبط' : 'Related add-ons'}
+            title={t("Related add-ons")}
           />
           <div className="flex gap-2.5 overflow-x-auto scrollbar-none -mx-4 px-4 pb-1">
             {related.map(item => {
@@ -512,7 +512,7 @@ export default function AddonDetailView() {
         <div className="mb-4 flex items-center justify-between gap-3 rounded-2xl border border-dashed border-[var(--border)] px-3.5 py-3">
           <div className="min-w-0">
             <div className="text-[11.5px] font-bold text-[var(--label-2)]">
-              {isFa ? 'حذف از حساب کاربری' : 'Remove from account'}
+              {t("Remove from account")}
             </div>
             <div className="mt-0.5 text-[10px] leading-relaxed text-[var(--label-3)]">
               {isFa
@@ -525,7 +525,7 @@ export default function AddonDetailView() {
             onClick={handleRemove}
             className="shrink-0 whitespace-nowrap text-[11px] font-black text-[#EF4444]"
           >
-            {isFa ? 'حذف' : 'Remove'}
+            {t("Remove")}
           </button>
         </div>
       )}
@@ -536,8 +536,8 @@ export default function AddonDetailView() {
             <button
               type="button"
               onClick={handleToggle}
-              aria-label={isFa ? 'غیرفعال کردن افزودنی' : 'Disable add-on'}
-              title={isFa ? 'غیرفعال کردن' : 'Disable'}
+              aria-label={t("Disable add-on")}
+              title={t("Disable")}
               className="grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-[var(--border)] bg-[var(--surface-2)] text-[var(--label-2)] transition-colors hover:bg-[var(--surface-3)]"
             >
               <Icon name="pause" size={16} />

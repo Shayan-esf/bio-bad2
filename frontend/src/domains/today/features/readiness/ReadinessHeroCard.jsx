@@ -36,7 +36,7 @@ export default function ReadinessHeroCard({ S, doneToday, doneDays, today, routi
     <section
       className="card card-activity mb-4 cursor-pointer hover:shadow-md transition-all active:scale-[0.99] text-start relative overflow-hidden bg-gradient-to-br from-emerald-500/[0.08] via-[var(--surface)] to-[var(--surface)] border border-emerald-500/20 dark:border-emerald-400/20 shadow-xs p-4 sm:p-5"
       onClick={() => nav('/readiness')}
-      title={t('View CNS battery & recovery details')}
+      title={t('View recovery details')}
     >
       {/* 1. Top Header Row (Full Width): Status Chips on Right, Circular Button on Far Left */}
       <div className="flex items-center justify-between gap-3 mb-2.5">
@@ -52,30 +52,30 @@ export default function ReadinessHeroCard({ S, doneToday, doneDays, today, routi
           {readiness.hasSleep ? (
             <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[#0284C7] bg-[#0284C7]/10 px-2 py-0.5 rounded-md">
               <Icon name="moon" style={{ fontSize: 11 }} />
-              <span>{isFa ? 'خواب همگام شد' : t('Sleep synced')}</span>
+              <span>{t("Sleep synced")}</span>
             </span>
           ) : (
             <span className="inline-flex items-center gap-1 text-[11px] font-bold text-amber-600 bg-amber-500/10 px-2 py-0.5 rounded-md">
-              <span>{isFa ? 'ثبت خواب' : t('Log sleep')}</span>
+              <span>{t("Log sleep")}</span>
             </span>
           )}
 
           {readiness.hasMood && (
             <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-md">
               <Icon name="check" style={{ fontSize: 11 }} />
-              <span>{isFa ? 'مود ثبت شد' : t('Mood logged')}</span>
+              <span>{t("Mood logged")}</span>
             </span>
           )}
 
           {readiness.hasBiometrics ? (
             <span className="inline-flex items-center gap-1 text-[11px] font-bold text-violet-600 dark:text-violet-400 bg-violet-500/10 px-2 py-0.5 rounded-md">
               <Icon name="bolt" style={{ fontSize: 11 }} />
-              <span>{isFa ? 'HRV همگام شد' : t('HRV synced')}</span>
+              <span>{t("Vitals recorded")}</span>
             </span>
           ) : (
             <span className="inline-flex items-center gap-1 text-[10.5px] font-bold text-amber-700 dark:text-amber-300 bg-amber-500/10 px-2 py-0.5 rounded-md border border-amber-500/20">
               <Icon name="timer" style={{ fontSize: 11 }} />
-              <span>{isFa ? 'تخمینی (بدون پایشگر)' : t('Estimated')}</span>
+              <span>{t("Estimated")}</span>
             </span>
           )}
         </div>
@@ -88,8 +88,8 @@ export default function ReadinessHeroCard({ S, doneToday, doneDays, today, routi
             e.stopPropagation()
             nav('/readiness')
           }}
-          title={t('View CNS battery & recovery details')}
-          aria-label={t('View CNS battery & recovery details')}
+          title={t('View recovery details')}
+          aria-label={t('View recovery details')}
         >
           <Icon name={isFa ? 'chevronLeft' : 'chevronRight'} style={{ fontSize: 13 }} />
         </button>
@@ -108,7 +108,7 @@ export default function ReadinessHeroCard({ S, doneToday, doneDays, today, routi
 
         {/* 3D Animated Energy Battery Cell */}
         <div className="shrink-0 flex items-center justify-center ps-2">
-          <RecoveryBattery3dSvg score={readiness.score} size={64} showPercent />
+          {readiness.score == null ? <span className="text-2xl font-black text-[var(--label-3)]">—</span> : <RecoveryBattery3dSvg score={readiness.score} size={64} showPercent />}
         </div>
       </div>
     </section>

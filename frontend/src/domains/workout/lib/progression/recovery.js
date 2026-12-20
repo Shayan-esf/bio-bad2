@@ -40,26 +40,26 @@ export const FATIGUE_NOVICE_WEEKLY_SETS = 4
 // guess shifts loaded and unloaded bodyweight sets together.
 export const BODYWEIGHT_REF_LOAD = 75
 
-// Exponential half-life for fatigue stimulus, per muscle. Lower body (heavier
-// absolute loads, more damage) recovers slower than upper body: 10RM
-// reproducibility data shows squat still down -6.6% at 36h while bench is -3.0%,
-// both fully back by 48-72h. Small/core muscles share the fast 24h lane.
-const FATIGUE_HL_24H = 24 * 60 * 60 * 1000
-const FATIGUE_HL_30H = 30 * 60 * 60 * 1000
-const FATIGUE_HL_48H = 48 * 60 * 60 * 1000
+// Model priors, not measured physiological half-lives. Recovery studies report
+// time to restored performance (~24–72h), not exponential half-life. Treating
+// those endpoints as half-lives exaggerated forecasts to several days. These
+// shorter priors put a typical hard session in the multi-half-life 1–3 day range.
+const FATIGUE_HL_12H = 12 * 60 * 60 * 1000
+const FATIGUE_HL_16H = 16 * 60 * 60 * 1000
+const FATIGUE_HL_20H = 20 * 60 * 60 * 1000
 const FATIGUE_HL_BY_MUSCLE = {
-  trapezius: FATIGUE_HL_30H, deltoids: FATIGUE_HL_24H, chest: FATIGUE_HL_30H,
-  'upper-back': FATIGUE_HL_30H, serratus: FATIGUE_HL_24H,
-  biceps: FATIGUE_HL_24H, triceps: FATIGUE_HL_24H, forearm: FATIGUE_HL_24H,
-  abs: FATIGUE_HL_24H, obliques: FATIGUE_HL_24H, 'lower-back': FATIGUE_HL_48H,
-  gluteal: FATIGUE_HL_48H, quadriceps: FATIGUE_HL_48H, hamstring: FATIGUE_HL_48H,
-  adductors: FATIGUE_HL_48H, 'hip-flexors': FATIGUE_HL_24H,
-  calves: FATIGUE_HL_48H, tibialis: FATIGUE_HL_24H,
+  trapezius: FATIGUE_HL_16H, deltoids: FATIGUE_HL_12H, chest: FATIGUE_HL_16H,
+  'upper-back': FATIGUE_HL_16H, serratus: FATIGUE_HL_12H,
+  biceps: FATIGUE_HL_12H, triceps: FATIGUE_HL_12H, forearm: FATIGUE_HL_12H,
+  abs: FATIGUE_HL_12H, obliques: FATIGUE_HL_12H, 'lower-back': FATIGUE_HL_20H,
+  gluteal: FATIGUE_HL_20H, quadriceps: FATIGUE_HL_20H, hamstring: FATIGUE_HL_20H,
+  adductors: FATIGUE_HL_20H, 'hip-flexors': FATIGUE_HL_12H,
+  calves: FATIGUE_HL_20H, tibialis: FATIGUE_HL_12H,
 }
 
 /** Exponential half-life for fatigue stimulus of one muscle. */
 export function fatigueHalfLifeOf(slug) {
-  return FATIGUE_HL_BY_MUSCLE[slug] || FATIGUE_HL_30H
+  return FATIGUE_HL_BY_MUSCLE[slug] || FATIGUE_HL_16H
 }
 
 /** Period after training during which retained strength remains at full value. */
@@ -80,6 +80,8 @@ export const FATIGUE_STATES = Object.freeze({
   RECOVERING: 'recovering',
   FATIGUED: 'fatigued',
 })
+// Model threshold, not a measured physiological recovery endpoint.
+export const LOW_FATIGUE_THRESHOLD = 0.25
 
 /**
  * Return exponential decay expressed as a fraction of one half-life.
@@ -97,6 +99,15 @@ export function halfLifeDecay(ageMs, halfLifeMs) {
 // start of 0 is a real timestamp, and a date-only workout is local noon rather than UTC
 // midnight, which is the previous day west of Greenwich.
 const workoutTimestamp = workoutAt
+
+// Completed training contributes to recovery at its recorded finish. Older
+// sessions without an end keep the canonical start/date fallback.
+function fatigueTimestamp(workout) {
+  const start = workoutTimestamp(workout)
+  return Number.isFinite(workout?.end) && (!Number.isFinite(start) || workout.end >= start)
+    ? workout.end
+    : start
+}
 
 function emptyMuscleMap(value) {
   return Object.fromEntries(MUSCLES.map(slug => [slug, value]))
@@ -373,8 +384,8 @@ function fatigueStimuli(workouts, current, opts = {}) {
   // and fatigue would rise during rest.
   const poolCutoff = current - (FATIGUE_SCAN_MS + FATIGUE_RIR_WINDOW_MS)
   const pool = (workouts || [])
-    .map((workout, index) => ({ workout, index, timestamp: workoutTimestamp(workout) }))
-    .filter(item => Number.isFinite(item.timestamp) && item.timestamp > poolCutoff)
+    .map((workout, index) => ({ workout, index, timestamp: fatigueTimestamp(workout) }))
+    .filter(item => Number.isFinite(item.timestamp) && item.timestamp > poolCutoff && item.timestamp <= current)
     .sort((a, b) => a.timestamp - b.timestamp || a.index - b.index)
   const scored = pool.filter(item => item.timestamp > scanCutoff)
   const byWorkout = anchorsByWorkout(pool.map(item => item.workout), opts)
@@ -411,7 +422,7 @@ function fatigueStimuli(workouts, current, opts = {}) {
 
 const MUSCLES_BY_SLUG = Object.fromEntries(MUSCLES.map(slug => [slug, true]))
 
-function fatigueValue(events, now, slug) {
+function rawFatigueValue(events, now, slug) {
   if (!events.length) return 0
   const halfLife = fatigueHalfLifeOf(slug)
   events.sort((a, b) => a.timestamp - b.timestamp)
@@ -424,23 +435,43 @@ function fatigueValue(events, now, slug) {
     lastTimestamp = event.timestamp
   }
   value *= halfLifeDecay(Math.max(0, now - lastTimestamp), halfLife)
-  // Normalise the accumulated stimulus to a saturating fatigue level: more sets start
-  // higher but never pin, and the value fades asymptotically - no window-edge cliff.
-  return 1 - Math.exp(-value)
+  return value
+}
+
+function fatigueValue(events, now, slug) {
+  return 1 - Math.exp(-rawFatigueValue(events, now, slug))
+}
+
+/** Forecast when each muscle reaches the same low-fatigue band used by the map.
+ * Solve the exponential decay in raw stimulus space, without subtracting elapsed
+ * session time a second time. Assumes no further training; this is a model estimate.
+ */
+export function muscleRecoveryForecast(workouts, now, opts = {}) {
+  const current = Number(now)
+  const events = Number.isFinite(current) ? fatigueStimuli(workouts, current, opts) : {}
+  const target = -Math.log1p(-LOW_FATIGUE_THRESHOLD)
+  return MUSCLES.map(slug => {
+    const history = events[slug] || []
+    const raw = rawFatigueValue(history, current, slug)
+    const hoursRemaining = raw > target
+      ? Math.log2(raw / target) * fatigueHalfLifeOf(slug) / (60 * 60 * 1000)
+      : 0
+    return { slug, fatigue: 1 - Math.exp(-raw), hoursRemaining, hasStimulus: history.length > 0 }
+  })
 }
 
 /**
  * Calculate current per-muscle fatigue from completed sets in the recent window.
  *
- * Stimulus time is history.js `workoutAt`: `workout.start`, falling back to the workout date
+ * Stimulus time is the recorded end, otherwise history.js `workoutAt`: `workout.start`, falling back to the workout date
  * `workout.d` read as local noon. Each completed
  * set contributes the exercise's `musclesOf` weights in quality-weighted effective-set units
  * (logged RIR first, Epley-inverse estimate against the 90-day rolling best second, full
  * credit when intensity is unknowable); a full session of ~8 hard sets scores 1.0, scaled by
  * the acute:chronic gain (recent weekly rate vs 28-day exposure, novice prior of 4 sets/week,
  * clamped 0.5-2). The scan is bounded to FATIGUE_SCAN_MS for performance, not semantics.
- * Stimuli accumulate chronologically with a per-muscle half-life (24h arms/small,
- * 30h torso, 48h legs/lower-back), decayed to `now`, and normalised with the saturation curve
+ * Stimuli accumulate chronologically with a per-muscle half-life (12h arms/small,
+ * 16h torso, 20h legs/lower-back), decayed to `now`, and normalised with the saturation curve
  * 1 - exp(-v). Every window is causal, so rest never increases fatigue and out-of-window
  * imports stay irrelevant; deleting the latest session never increases anything, while
  * deleting mid-history may re-score later sessions through their anchors and gains.

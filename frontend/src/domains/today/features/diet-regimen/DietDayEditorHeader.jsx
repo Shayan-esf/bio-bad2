@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import Icon from '@shared/ui/Icon.jsx'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 
@@ -13,7 +14,7 @@ export default function DietDayEditorHeader({ isFa, formData, dayTotals, onClose
         <button
           type="button"
           onClick={onClose}
-          aria-label={isFa ? 'بستن بدون ذخیره' : 'Close without saving'}
+          aria-label={t("Close without saving")}
           className="flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-xl bg-[var(--surface-2)] text-[var(--label-2)] transition-colors hover:text-[var(--label)]"
         >
           <Icon name="xmark" size={17} />
@@ -36,7 +37,7 @@ export default function DietDayEditorHeader({ isFa, formData, dayTotals, onClose
         className="flex min-h-10 shrink-0 cursor-pointer items-center gap-1.5 rounded-xl bg-emerald-600 px-3.5 text-xs font-black text-white shadow-xs transition-colors hover:bg-emerald-700 active:scale-[0.98]"
       >
         <Icon name="check" size={14} />
-        <span>{isFa ? 'ذخیره' : 'Save'}</span>
+        <span>{t("Save")}</span>
       </button>
     </header>
   )

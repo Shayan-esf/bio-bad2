@@ -1,6 +1,6 @@
 import { useState, useMemo } from 'react'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
-import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
+import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import Icon from '@shared/ui/Icon.jsx'
 import CardHeader from '@shared/ui/CardHeader.jsx'
 import {
@@ -64,8 +64,8 @@ export default function OvulationConfirmationCard({
 
   const gridStep = span > 0.8 ? 0.2 : 0.1
   const gridTemps = []
-  for (let t = low; t <= high + 0.001; t += gridStep) {
-    gridTemps.push(Number(t.toFixed(1)))
+  for (let temp = low; temp <= high + 0.001; temp += gridStep) {
+    gridTemps.push(Number(temp.toFixed(1)))
   }
 
   const shiftIndex = reading.shiftDay > 0 ? days.findIndex((e) => e.day === reading.shiftDay) : -1
@@ -76,36 +76,36 @@ export default function OvulationConfirmationCard({
     if (mode === 'prevent') {
       switch (band.id) {
         case 'closed':
-          return isFa ? 'پنجره‌ی باروری این چرخه بسته شده — روزهای کم‌خطر شروع شده‌اند.' : 'Fertile window closed for this cycle — lower risk window started.'
+          return t("Fertile window closed for this cycle — lower risk window started.")
         case 'peak':
-          return isFa ? 'پرخطرترین روزهای چرخه. امروز حتماً از روش دوم استفاده کن.' : 'Highest risk days. Secondary barrier method mandatory today.'
+          return t("Highest risk days. Secondary barrier method mandatory today.")
         case 'opening':
-          return isFa ? 'پنجره در حال باز شدن است؛ از امروز محتاط باش.' : 'Window opening; exercise caution from today.'
+          return t("Window opening; exercise caution from today.")
         default:
-          return isFa ? 'احتمال بارداری امروز پایین است، اما صفر نیست.' : 'Pregnancy probability is low, but not zero.'
+          return t("Pregnancy probability is low, but not zero.")
       }
     }
     if (mode === 'conceive') {
       switch (band.id) {
         case 'closed':
-          return isFa ? 'پنجره‌ی این چرخه بسته شد. چرخه‌ی بعد از روز نهم شروع کن.' : 'Window closed for this cycle. Prepare from Day 9 next cycle.'
+          return t("Window closed for this cycle. Prepare from Day 9 next cycle.")
         case 'peak':
-          return isFa ? 'بهترین روزهای اقدام. یک روز در میان، مؤثرترین الگو است.' : 'Peak conception days. Intercourse every other day is most effective.'
+          return t("Peak conception days. Intercourse every other day is most effective.")
         case 'opening':
-          return isFa ? 'پنجره باز شده — از امروز تا پنج روز آینده بیشترین شانس است.' : 'Window is open — highest probability over the next 5 days.'
+          return t("Window is open — highest probability over the next 5 days.")
         default:
-          return isFa ? 'هنوز فاصله داری؛ از روز نهم آماده باش.' : 'Still ahead; prepare from Day 9.'
+          return t("Still ahead; prepare from Day 9.")
       }
     }
     switch (band.id) {
       case 'closed':
-        return isFa ? 'نیمه‌ی دوم چرخه. پریود بعدی حدود دو هفته پس از این پرش است.' : 'Second half of cycle. Next period expected ~2 weeks after shift.'
+        return t("Second half of cycle. Next period expected ~2 weeks after shift.")
       case 'peak':
-        return isFa ? 'روزهای تخمک‌گذاری؛ اوج انرژی چرخه.' : 'Ovulation window; peak cycle energy.'
+        return t("Ovulation window; peak cycle energy.")
       case 'opening':
-        return isFa ? 'استروژن رو به بالا — انرژی بیشتر می‌شود.' : 'Estrogen rising — stamina improving.'
+        return t("Estrogen rising — stamina improving.")
       default:
-        return isFa ? 'نیمه‌ی اول چرخه، پیش از پنجره‌ی باروری.' : 'First half of cycle, prior to fertile window.'
+        return t("First half of cycle, prior to fertile window.")
     }
   })()
 
@@ -113,7 +113,7 @@ export default function OvulationConfirmationCard({
     <div className="rounded-[24px] bg-white dark:bg-slate-900 border border-slate-200/60 dark:border-white/10 shadow-[0_2px_12px_rgba(0,0,0,0.03)] p-4 text-start mb-4">
       {/* 1. Header */}
       <CardHeader
-        title={isFa ? 'تأیید تخمک‌گذاری از روی دما' : 'Ovulation Confirmation'}
+        title={t("Ovulation Confirmation")}
         icon="thermometer"
         tone={confirmed ? 'mint' : 'cyan'}
         showOpen={false}
@@ -143,8 +143,8 @@ export default function OvulationConfirmationCard({
           {confirmed
             ? (isFa ? `روز ${toPersianDigits(reading.shiftDay)}` : `Day ${reading.shiftDay}`)
             : reading.state === 'rising'
-            ? (isFa ? 'در حال تأیید' : 'Confirming')
-            : (isFa ? 'هنوز نه' : 'Not yet')}
+            ? (t("Confirming"))
+            : (t("Not yet"))}
         </span>
 
         <span className="text-[9.5px] text-[#777677] dark:text-slate-400">
@@ -166,7 +166,7 @@ export default function OvulationConfirmationCard({
           </span>
           {selectedDay === day && (
             <span className="px-1.5 py-0.5 rounded-[6px] bg-[#FF4D6D]/12 text-[#FF4D6D] text-[8.5px] font-extrabold">
-              {isFa ? 'امروز' : 'Today'}
+              {t("Today")}
             </span>
           )}
         </div>
@@ -186,7 +186,7 @@ export default function OvulationConfirmationCard({
             <span>
               {isAbove
                 ? (isFa ? `${toPersianDigits(aboveLine.toFixed(2))} بالای خط پایه` : `+${aboveLine.toFixed(2)} above line`)
-                : (isFa ? 'زیر خط پایه' : 'Below line')}
+                : (t("Below line"))}
             </span>
             {confirmed && selectedDay >= reading.shiftDay && (
               <Icon name="verified" size={11} className="text-[#10B981]" />
@@ -300,7 +300,7 @@ export default function OvulationConfirmationCard({
                 fontWeight="bold"
                 fontFamily="sans-serif"
               >
-                {isFa ? 'پرش' : 'Shift'}
+                {t("Shift")}
               </text>
             </g>
           )}
@@ -387,22 +387,22 @@ export default function OvulationConfirmationCard({
         <div className="flex items-center gap-3">
           <div className="flex items-center gap-1">
             <span className="w-1.5 h-1.5 rounded-full bg-[#FF4D6D]" />
-            <span>{isFa ? 'دمای هر صبح' : 'Daily temp'}</span>
+            <span>{t("Daily temp")}</span>
           </div>
 
           <div className="flex items-center gap-1">
             <span className="w-2.5 h-[1.5px] bg-[#777677]/60 rounded-xs" />
-            <span>{isFa ? 'خط پایه' : 'Coverline'}</span>
+            <span>{t("Coverline")}</span>
           </div>
 
           <div className="flex items-center gap-1">
             <span className="w-1.5 h-1.5 rounded-full bg-[#10B981]" />
-            <span>{isFa ? 'پس از پرش' : 'Post-shift'}</span>
+            <span>{t("Post-shift")}</span>
           </div>
         </div>
 
         <span className="text-[8px] opacity-80">
-          {isFa ? 'برای دیدن هر روز، روی نمودار بزن' : 'Tap chart to inspect days'}
+          {t("Tap chart to inspect days")}
         </span>
       </div>
 

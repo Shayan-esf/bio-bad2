@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
+import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import PageHeader from '@shared/ui/PageHeader.jsx'
 import PageInfoModal from '@shared/ui/PageInfoModal.jsx'
 import VideoCourseCard from '@domains/video-courses/components/VideoCourseCard.jsx'
@@ -18,7 +18,7 @@ export default function VideoCoursesView() {
         iconColor="blue"
         backTo="/home"
         onInfo={() => setShowInfo(true)}
-        infoTitle={isFa ? 'راهنمای دوره‌های ویدیویی' : 'Video courses guide'}
+        infoTitle={t("Video courses guide")}
       />
 
       <section className="mt-7 space-y-3">
@@ -31,8 +31,8 @@ export default function VideoCoursesView() {
       <PageInfoModal
         isOpen={showInfo}
         onClose={() => setShowInfo(false)}
-        title={isFa ? 'راهنمای دوره‌های ویدیویی' : 'About video courses'}
-        subtitle={isFa ? 'دوره‌ها را ببین، جزئیات را بخوان و متناسب با هدفت انتخاب کن.' : 'Explore course details and choose what fits your goals.'}
+        title={t("About video courses")}
+        subtitle={t("Explore course details and choose what fits your goals.")}
         icon="video"
         tone="blue"
         isFa={isFa}

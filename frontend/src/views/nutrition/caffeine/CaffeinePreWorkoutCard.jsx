@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import { useMemo, useState } from 'react'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import {
@@ -46,9 +47,9 @@ export default function CaffeinePreWorkoutCard({
   const handleLogPreWorkout = () => {
     onSaveEntry({
       drinkId: 'pre_workout',
-      name: isFa ? 'پمپ / مکمل قبل تمرین' : 'Pre-Workout Booster',
+      name: t("Pre-Workout Booster"),
       kind: 'pre_workout',
-      serving: isFa ? 'یک اسکوپ' : '1 scoop',
+      serving: t("1 scoop"),
       mgPerServing: doseMg,
       servings: 1,
       mg: doseMg,
@@ -58,12 +59,12 @@ export default function CaffeinePreWorkoutCard({
   }
 
   return (
-    <section className="card mb-4 p-4" aria-label={isFa ? 'زمان‌بندی پمپ قبل تمرین' : 'Pre-workout optimizer'}>
+    <section className="card mb-4 p-4" aria-label={t("Pre-workout optimizer")}>
       <header className="mb-3 flex items-center gap-2.5">
         <CardIcon name="dumbbell" tone="amber" size="md" />
         <div className="min-w-0 flex-1">
           <h3 className="m-0 text-sm font-black text-(--label)">
-            {isFa ? 'برنامه‌ریز پمپ قبل تمرین' : 'Pre-Workout Timing Optimizer'}
+            {t("Pre-Workout Timing Optimizer")}
           </h3>
           <p className="m-0 mt-0.5 text-[11px] text-(--label-2)">
             {isFa
@@ -76,7 +77,7 @@ export default function CaffeinePreWorkoutCard({
       {/* Workout Time Selector */}
       <div className="mb-3">
         <div className="mb-1.5 text-[11px] font-bold text-(--label-2)">
-          {isFa ? 'ساعت تمرین امروزت کی است؟' : 'When is your workout?'}
+          {t("When is your workout?")}
         </div>
         <div className="grid grid-cols-4 gap-1.5">
           {WORKOUT_SLOTS.map((slot, idx) => {

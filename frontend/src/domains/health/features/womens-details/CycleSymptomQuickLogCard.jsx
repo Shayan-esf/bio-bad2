@@ -1,5 +1,5 @@
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
-import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
+import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import Icon from '@shared/ui/Icon.jsx'
 import CardHeader from '@shared/ui/CardHeader.jsx'
 import { CYCLE_PHASES } from '../../lib/womens/womens-model.js'
@@ -45,7 +45,7 @@ export default function CycleSymptomQuickLogCard({
     <div className="rounded-[24px] bg-white dark:bg-slate-900 border border-slate-200/60 dark:border-white/10 shadow-[0_2px_12px_rgba(0,0,0,0.03)] p-4 text-start mb-4">
       {/* 1. Header Row */}
       <CardHeader
-        title={isFa ? 'امروزت چطور بود؟' : 'How was your day?'}
+        title={t("How was your day?")}
         icon="note"
         tone="pink"
         showOpen={false}
@@ -56,7 +56,7 @@ export default function CycleSymptomQuickLogCard({
             style={{ color: loggedCount === 0 ? '#777677' : color }}
           >
             {loggedCount === 0
-              ? (isFa ? 'ثبت نشده' : 'Not logged')
+              ? (t("Not logged"))
               : (isFa ? `${toPersianDigits(loggedCount)} مورد ثبت شد` : `${loggedCount} logged`)}
           </span>
         }
@@ -134,7 +134,7 @@ export default function CycleSymptomQuickLogCard({
         className="w-full h-[42px] rounded-[14px] border border-[#E8E8E8] dark:border-white/10 hover:border-slate-300 dark:hover:border-white/20 bg-transparent hover:bg-slate-50 dark:hover:bg-slate-800/40 text-[#0A090A] dark:text-slate-100 flex items-center justify-center gap-2 text-[11.5px] font-extrabold transition-all cursor-pointer active:scale-[0.99]"
       >
         <Icon name="tune" size={15} className="text-[#777677] dark:text-slate-400" />
-        <span>{isFa ? 'ثبت کامل — درد، خلق، خواب، دارو' : 'Full log — pain, mood, sleep, meds'}</span>
+        <span>{t("Full log — pain, mood, sleep, meds")}</span>
       </button>
     </div>
   )

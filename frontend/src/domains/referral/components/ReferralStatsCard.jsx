@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import React from 'react'
 import Icon from '@shared/ui/Icon.jsx'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
@@ -25,7 +26,7 @@ export default function ReferralStatsCard({
             {isFa ? toPersianDigits(referralTokens) : referralTokens}
           </span>
           <span className="text-[10px] font-bold text-[var(--label-2)] mt-0.5">
-            {isFa ? 'توکن‌های پاداش' : 'Reward Tokens'}
+            {t("Reward Tokens")}
           </span>
         </div>
 
@@ -38,7 +39,7 @@ export default function ReferralStatsCard({
             {isFa ? toPersianDigits(totalReferredCount) : totalReferredCount}
           </span>
           <span className="text-[10px] font-bold text-[var(--label-2)] mt-0.5">
-            {isFa ? 'دعوت‌های موفق' : 'Total Invited'}
+            {t("Total Invited")}
           </span>
         </div>
 
@@ -48,10 +49,10 @@ export default function ReferralStatsCard({
             <Icon name="trophy" size={16} />
           </div>
           <span className="text-xs font-black text-purple-700 dark:text-purple-300 mt-1">
-            {current ? (isFa ? current.badgeFa : current.badgeEn) : (isFa ? 'شروع' : 'Starter')}
+            {current ? (isFa ? current.badgeFa : current.badgeEn) : (t("Starter"))}
           </span>
           <span className="text-[10px] font-bold text-[var(--label-2)] mt-0.5">
-            {isFa ? 'سطح سفیر' : 'Ambassador Level'}
+            {t("Ambassador Level")}
           </span>
         </div>
       </div>
@@ -64,7 +65,7 @@ export default function ReferralStatsCard({
               ? (isFa
                   ? `پیشرفت به سمت ${next.titleFa}`
                   : `Progress to ${next.titleEn}`)
-              : (isFa ? 'شما به بالاترین پله سفیر رسیده‌اید!' : 'Highest Ambassador tier reached!')}
+              : (t("Highest Ambassador tier reached!"))}
           </span>
           <span className="text-amber-600 dark:text-amber-400 tabular-nums font-black">
             {isFa ? `${toPersianDigits(progress.percent)}٪` : `${progress.percent}%`}
@@ -91,7 +92,7 @@ export default function ReferralStatsCard({
       {/* Milestone Badges Strip */}
       <div className="space-y-2 pt-1">
         <span className="text-xs font-bold text-slate-700 dark:text-slate-300 block">
-          {isFa ? 'پله‌های دریافت پاداش و توکن:' : 'Tiered Milestone Rewards:'}
+          {t("Tiered Milestone Rewards:")}
         </span>
         <div className="grid grid-cols-2 gap-2">
           {REFERRAL_MILESTONES.map(m => {

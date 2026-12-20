@@ -1,5 +1,6 @@
 // The body-measurement catalogue and the sanity check every entry goes through. The screen that
 // edits these lives in views/progress; the numbers and their limits are domain knowledge.
+import { t } from '@shared/lib/i18n/i18n-core.js'
 import { toPersianDigits, getPersianDate } from '@shared/lib/i18n/persian-date.js'
 
 export const BODY_METRIC_TARGETS = [
@@ -57,7 +58,7 @@ export const NUM_REGEX = /^\d+(\.\d{1,2})?$/
 export function validateHumanMetric(val, item, isImperial, isFa = true) {
   const clean = measurementNumberText(val)
   if (!NUM_REGEX.test(clean)) {
-    return { valid: false, error: isFa ? 'لطفاً یک عدد معتبر وارد کنید' : 'Enter a valid number' }
+    return { valid: false, error: t("Enter a valid number") }
   }
   const num = Number(clean)
   const { min, max } = measurementInputBounds(item, isImperial)

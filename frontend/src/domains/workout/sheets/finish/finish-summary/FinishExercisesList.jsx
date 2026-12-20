@@ -20,7 +20,7 @@ export function FinishExercisesList({ isFa, w, prs, st }) {
 
   return <section className="workout-recap-card">
     <header className="workout-recap-heading">
-      <h3>{isFa ? 'حرکات این جلسه' : 'Session exercises'}</h3>
+      <h3>{t("Session exercises")}</h3>
       <span className="small muted">{fmtNum(entries.length)}</span>
     </header>
     <div id={listId} className="finish-detail-list">
@@ -30,7 +30,7 @@ export function FinishExercisesList({ isFa, w, prs, st }) {
         const bestWeight = bestWeightForEntry(entry)
         const title = exerciseNameText(exOr(entry.id)) || entry.n || entry.id
         const tags = [
-          prs.includes(entry.id) && (isFa ? 'رکورد جدید' : t('New PR')),
+          prs.includes(entry.id) && (t("New PR")),
           entry.replaced && t('Replaced'),
           entry.added && t('Added'),
         ].filter(Boolean)
@@ -52,18 +52,18 @@ export function FinishExercisesList({ isFa, w, prs, st }) {
             {sets.map((set, setIndex) => {
               const label = setLabel(entry.id, set, entry.target, speedUnit)
               return <li key={setIndex}>
-                <span>{fmtNum(setIndex + 1)}{isWarmupRow(set) && ` · ${isFa ? 'گرم‌کردنی' : 'Warm-up'}`}</span>
+                <span>{fmtNum(setIndex + 1)}{isWarmupRow(set) && ` · ${t("Warm-up")}`}</span>
                 <bdi>{isFa ? toPersianDigits(label) : label}</bdi>
               </li>
             })}
-          </ol> : <p className="muted small">{isFa ? 'ستی ثبت نشده است' : 'No sets logged'}</p>}
+          </ol> : <p className="muted small">{t("No sets logged")}</p>}
         </details>
       })}
     </div>
     {entries.length > COLLAPSED_ROWS && <button type="button" className="finish-more-btn"
       onClick={() => setOpen(value => !value)} aria-expanded={open} aria-controls={listId}>
       <Icon name={open ? 'chevronUp' : 'chevronDown'} />
-      {open ? (isFa ? 'نمایش کمتر' : 'Show less')
+      {open ? (t("Show less"))
         : (isFa ? `نمایش ${fmtNum(entries.length - COLLAPSED_ROWS)} حرکت دیگر` : `Show ${entries.length - COLLAPSED_ROWS} more exercises`)}
     </button>}
   </section>

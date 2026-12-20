@@ -1,6 +1,6 @@
 import { useState, useMemo } from 'react'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
-import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
+import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import {
   calculateSleepConsistency,
   parseTimeToMinutes,
@@ -25,13 +25,13 @@ export default function SleepRangesTab({ S, targetIso }) {
         <div>
           <div className="flex items-center gap-1.5 text-[18px] font-extrabold text-[var(--label)]">
             <Icon name="clock" style={{ fontSize: 16, color: '#0284C7' }} />
-            <span>{isFa ? 'رنج و ثبات ساعت خواب و بیداری' : 'Bedtime & Wake Regularity'}</span>
+            <span>{t("Bedtime & Wake Regularity")}</span>
           </div>
         </div>
 
         {/* Regularity Pill */}
         <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-[#0284C7]/10 text-[#0284C7] font-black text-[12px] border border-[#0284C7]/20">
-          <span>{isFa ? 'شاخص نظم:' : 'Regularity:'}</span>
+          <span>{t("Regularity:")}</span>
           <span>{toPersianDigits(consistency.consistencyPct)}٪</span>
         </div>
       </div>
@@ -48,7 +48,7 @@ export default function SleepRangesTab({ S, targetIso }) {
           }`}
         >
           <Icon name="moon" style={{ fontSize: 13, color: '#0284C7' }} />
-          <span>{isFa ? 'ساعت به تخت رفتن (خواب)' : 'Bedtime Range'}</span>
+          <span>{t("Bedtime Range")}</span>
         </button>
 
         <button
@@ -61,7 +61,7 @@ export default function SleepRangesTab({ S, targetIso }) {
           }`}
         >
           <Icon name="sun" style={{ fontSize: 13, color: '#F59E0B' }} />
-          <span>{isFa ? 'ساعت بیدار شدن' : 'Wake Time Range'}</span>
+          <span>{t("Wake Time Range")}</span>
         </button>
       </div>
 
@@ -70,8 +70,8 @@ export default function SleepRangesTab({ S, targetIso }) {
         <div>
           <span className="text-[11px] font-bold text-[var(--label-2)] block">
             {activeTab === 'bedtime'
-              ? (isFa ? 'میانگین ساعت خوابیدن این هفته' : 'Average Weekly Bedtime')
-              : (isFa ? 'میانگین ساعت بیداری این هفته' : 'Average Weekly Wake Time')}
+              ? (t("Average Weekly Bedtime"))
+              : (t("Average Weekly Wake Time"))}
           </span>
           <div className="flex items-baseline gap-2 mt-0.5">
             <span className="text-[20px] font-black text-[var(--label)] tracking-tight block">
@@ -89,7 +89,7 @@ export default function SleepRangesTab({ S, targetIso }) {
 
         <div className="text-end">
           <span className="text-[11px] font-bold text-[var(--label-2)] block">
-            {isFa ? 'میزان نوسان ریتم' : 'Variability'}
+            {t("Variability")}
           </span>
           <span className="text-[13px] font-extrabold text-[#0284C7] mt-0.5 block">
             ±{toPersianDigits(activeTab === 'bedtime' ? consistency.bedVariabilityMins : consistency.wakeVariabilityMins)} دقیقه
@@ -101,8 +101,8 @@ export default function SleepRangesTab({ S, targetIso }) {
       <div className="space-y-2">
         <span className="text-[11px] font-extrabold text-[var(--label-2)] block px-1">
           {activeTab === 'bedtime'
-            ? (isFa ? 'روند ساعات خواب در طول هفته' : 'Daily Bedtime Timeline')
-            : (isFa ? 'روند ساعات بیداری در طول هفته' : 'Daily Wake Time Timeline')}
+            ? (t("Daily Bedtime Timeline"))
+            : (t("Daily Wake Time Timeline"))}
         </span>
 
         <div className="space-y-1.5">

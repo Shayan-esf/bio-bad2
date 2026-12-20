@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import React from 'react'
 import Icon from '@shared/ui/Icon.jsx'
 import ComingSoonView from '@shared/ui/ComingSoonView.jsx'
@@ -216,8 +217,8 @@ export default function AiAssistantView() {
       />
       {workoutLimit && (
         <div className="relative z-10 mx-auto flex w-full max-w-4xl gap-2 px-4 pb-2" dir={isFa ? 'rtl' : 'ltr'}>
-          <button type="button" className="btn primary" onClick={() => resolveWorkoutLimit(true)}>{isFa ? 'تأیید و ذخیره' : 'Confirm and save'}</button>
-          <button type="button" className="btn" onClick={() => resolveWorkoutLimit(false)}>{isFa ? 'لغو' : 'Cancel'}</button>
+          <button type="button" className="btn primary" onClick={() => resolveWorkoutLimit(true)}>{t("Confirm and save")}</button>
+          <button type="button" className="btn" onClick={() => resolveWorkoutLimit(false)}>{t("Cancel")}</button>
         </div>
       )}
       {/* 4. Bottom Composer Dock */}
@@ -295,7 +296,7 @@ export default function AiAssistantView() {
               type="button"
               onClick={() => setShowComingSoonModal(false)}
               className="absolute top-3.5 end-3.5 w-8 h-8 rounded-full bg-black/[0.04] dark:bg-white/[0.06] hover:bg-black/[0.08] dark:hover:bg-white/[0.1] text-[var(--label-2)] hover:text-[var(--label)] flex items-center justify-center transition-all cursor-pointer active:scale-90 z-20"
-              aria-label={isFa ? 'بستن' : 'Close'}
+              aria-label={t("Close")}
             >
               <Icon name="xmark" style={{ fontSize: 13 }} />
             </button>
@@ -311,12 +312,12 @@ export default function AiAssistantView() {
             {/* Release Badge */}
             <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20 text-[10.5px] font-black mb-2 z-10 relative">
               <span className="w-1.5 h-1.5 rounded-full bg-blue-500 animate-ping inline-block" />
-              <span>{isFa ? 'فاز بعدی توسعه • دستیار صوتی تعاملی' : 'Upcoming Release • Interactive Voice'}</span>
+              <span>{t("Upcoming Release • Interactive Voice")}</span>
             </div>
 
             {/* Title & Description */}
             <h3 className="text-[16px] sm:text-[17px] font-black text-[var(--label)] mb-1.5 tracking-tight z-10 relative">
-              {isFa ? 'مربی صوتی هوشمند بیوپاد' : 'BioPad AI Voice Coach'}
+              {t("BioPad AI Voice Coach")}
             </h3>
             <p className="text-[11.5px] text-[var(--label-2)] leading-relaxed mb-4 font-normal z-10 relative">
               {isFa
@@ -332,10 +333,10 @@ export default function AiAssistantView() {
                 </div>
                 <div className="min-w-0">
                   <div className="text-[12px] font-bold text-[var(--label)]">
-                    {isFa ? 'تشخیص گفتار و اصطلاحات بدنسازی' : 'Gym Slang Recognition'}
+                    {t("Gym Slang Recognition")}
                   </div>
                   <div className="text-[10px] text-[var(--label-3)] truncate">
-                    {isFa ? 'فهم دقیق نام حرکات و مکالمه روان فارسی' : 'Understands workout terms and exercise names'}
+                    {t("Understands workout terms and exercise names")}
                   </div>
                 </div>
               </div>
@@ -346,10 +347,10 @@ export default function AiAssistantView() {
                 </div>
                 <div className="min-w-0">
                   <div className="text-[12px] font-bold text-[var(--label)]">
-                    {isFa ? 'شمارش صوتی زمان استراحت' : 'Rest Timer Audio Cues'}
+                    {t("Rest Timer Audio Cues")}
                   </div>
                   <div className="text-[10px] text-[var(--label-3)] truncate">
-                    {isFa ? 'اعلام پایان تایمر و ریتم تنفس حین تمرین' : 'Audio countdown and breathing rhythm'}
+                    {t("Audio countdown and breathing rhythm")}
                   </div>
                 </div>
               </div>
@@ -360,10 +361,10 @@ export default function AiAssistantView() {
                 </div>
                 <div className="min-w-0">
                   <div className="text-[12px] font-bold text-[var(--label)]">
-                    {isFa ? 'فرمان صوتی جایگزینی حرکات' : 'Voice-Activated Exercise Swaps'}
+                    {t("Voice-Activated Exercise Swaps")}
                   </div>
                   <div className="text-[10px] text-[var(--label-3)] truncate">
-                    {isFa ? 'درخواست آنی حرکت معادل برای دستگاه اشغال' : 'Instant alternatives when gym machines are busy'}
+                    {t("Instant alternatives when gym machines are busy")}
                   </div>
                 </div>
               </div>
@@ -373,7 +374,7 @@ export default function AiAssistantView() {
             <div className="mb-4 p-2.5 rounded-xl bg-blue-500/5 dark:bg-blue-500/10 border border-blue-500/15 flex items-center justify-between text-[11px] z-10 relative">
               <div className="flex items-center gap-1.5 text-blue-700 dark:text-blue-300 font-bold">
                 <Icon name="clock" style={{ fontSize: 12 }} />
-                <span>{isFa ? 'پیشرفت توسعه موتور صوتی:' : 'Voice Engine Progress:'}</span>
+                <span>{t("Voice Engine Progress:")}</span>
               </div>
               <div className="flex items-center gap-2">
                 <div className="w-16 h-1.5 rounded-full bg-blue-500/20 overflow-hidden">
@@ -391,7 +392,7 @@ export default function AiAssistantView() {
               onClick={() => setShowComingSoonModal(false)}
               className="w-full py-2.5 sm:py-3 rounded-2xl bg-gradient-to-r from-blue-600 via-sky-600 to-blue-700 hover:from-blue-500 hover:to-sky-500 text-white font-extrabold text-[13px] cursor-pointer shadow-lg shadow-blue-600/25 active:scale-[0.98] transition-all z-10 relative"
             >
-              {isFa ? 'متوجه شدم، منتظرم' : 'Got it, can’t wait!'}
+              {t("Got it, can’t wait!")}
             </button>
           </div>
         </div>
@@ -413,13 +414,13 @@ export default function AiAssistantView() {
       {showBetaNoticeModal && (
         <ComingSoonView
           isOverlay
-          title={isFa ? 'دستیار هوشمند بیوپاد (فاز آزمایشی بتا)' : 'BioPad AI Assistant (Private Beta)'}
+          title={t("BioPad AI Assistant (Private Beta)")}
           subtitle={
             isFa
               ? 'دستیار هوشمند در حال حاضر در فاز آزمایشی خصوصی (Beta) قرار دارد. دسترسی به این قابلیت فعلاً به مدیران سیستم و کاربران آزمایشی منتخب محدود است و به زودی برای تمامی ورزشکاران فعال خواهد شد.'
               : 'The AI Assistant is currently in private beta testing. Access is restricted to system administrators and designated beta testers.'
           }
-          badgeText={isFa ? 'فاز آزمایشی خصوصی • Private Beta' : 'Private Beta Testing'}
+          badgeText={t("Private Beta Testing")}
           features={[
             {
               icon: 'shield',

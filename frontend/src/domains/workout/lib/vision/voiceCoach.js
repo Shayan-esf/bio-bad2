@@ -4,6 +4,7 @@
  */
 
 import { beep, chime, unlock as unlockAudio } from '@app/lib/sound.js';
+import { baseLang, getLang, t, tn } from '@shared/lib/i18n/i18n-core.js';
 
 const PERSIAN_NUMBERS = [
   'صفر', 'یک', 'دو', 'سه', 'چهار', 'پنج',
@@ -15,6 +16,7 @@ const PERSIAN_NUMBERS = [
 class VoiceCoach {
   constructor() {
     this.enabled = true;
+    this.spoken = true;
     this.voice = null;
     this.lastSpokenText = '';
     this.lastSpokenTime = 0;
@@ -28,24 +30,26 @@ class VoiceCoach {
 
   initVoice() {
     if (!this.speechAvailable) return;
+    const targetBase = baseLang(getLang());
     const voices = window.speechSynthesis.getVoices();
-    // Prefer a local Persian (fa-IR) voice, fall back to any Persian voice
-    this.voice = voices.find(v => v.localService && v.lang.startsWith('fa'))
-      || voices.find(v => v.lang.startsWith('fa'))
+    this.voice = voices.find(v => v.localService && v.lang.startsWith(targetBase))
+      || voices.find(v => v.lang.startsWith(targetBase))
       || null;
+    this.voiceLang = targetBase;
   }
 
   unlock() {
     unlockAudio(true);
   }
 
-  setEnabled(val) {
+  setEnabled(val, spoken = true) {
     this.enabled = Boolean(val);
+    this.spoken = spoken;
     if (!this.enabled && this.speechAvailable) window.speechSynthesis.cancel();
   }
 
   speak(text, priority = false) {
-    if (!this.enabled || !text) return;
+    if (!this.enabled || !this.spoken || !text) return;
 
     const now = Date.now();
     // Debounce identical speech within 2 seconds unless high priority
@@ -56,6 +60,11 @@ class VoiceCoach {
     this.lastSpokenText = text;
     this.lastSpokenTime = now;
 
+    const currentBase = baseLang(getLang());
+    if (this.speechAvailable && this.voiceLang !== currentBase) {
+      this.initVoice();
+    }
+
     if (this.speechAvailable && this.voice && window.speechSynthesis) {
       try {
         if (priority) {
@@ -63,7 +72,7 @@ class VoiceCoach {
         }
         const utterance = new SpeechSynthesisUtterance(text);
         utterance.voice = this.voice;
-        utterance.lang = this.voice.lang || 'fa-IR';
+        utterance.lang = this.voice.lang || (currentBase === 'fa' ? 'fa-IR' : getLang());
         utterance.rate = 1.1; // slightly faster for workout cues
         utterance.pitch = 1.0;
         window.speechSynthesis.speak(utterance);
@@ -87,8 +96,9 @@ class VoiceCoach {
   announceRep(repNumber, isPerfect = false) {
     if (!this.enabled) return;
     beep(true, isPerfect ? 1040 : 880, 0.14);
-    const word = PERSIAN_NUMBERS[repNumber] || String(repNumber);
-    const phrase = isPerfect ? `${word}، عالی` : word;
+    const isFa = baseLang(getLang()) === 'fa';
+    const word = isFa ? (PERSIAN_NUMBERS[repNumber] || String(repNumber)) : String(repNumber);
+    const phrase = isPerfect ? t('{0}, great', word) : word;
     this.speak(phrase, true);
   }
 
@@ -99,8 +109,8 @@ class VoiceCoach {
     if (!this.enabled) return;
     beep(true, 360, 0.15, 0);
     beep(true, 300, 0.18, 0.18);
-    const name = plannedName || 'حرکت برنامه‌ریزی‌شده';
-    const text = `این حرکت با برنامه شما مطابقت ندارد. لطفاً ${name} را انجام دهید.`;
+    const name = plannedName || t('the planned exercise');
+    const text = t('This movement does not match your plan. Please perform {0}.', name);
     // Debounce type mismatch cues by 3.5 seconds to prevent stuttering
     const now = Date.now();
     if (this.lastMismatchTime && now - this.lastMismatchTime < 3500) {
@@ -114,7 +124,7 @@ class VoiceCoach {
    * Announce partial rep
    */
   announcePartialRep() {
-    this.speak('دامنه ناقص', false);
+    this.speak(t('Partial range'), false);
   }
 
   /**
@@ -147,10 +157,12 @@ class VoiceCoach {
   /**
    * Announce set finished
    */
-  announceSetFinished(completedReps) {
+  announceSetFinished(completedReps, timed = false) {
     if (!this.enabled) return;
     chime(true);
-    this.speak(`پایان ست. ${completedReps} تکرار ثبت شد. استراحت کنید.`);
+    this.speak(timed
+      ? tn('Set finished. {0} second logged. Rest now.', 'Set finished. {0} seconds logged. Rest now.', completedReps)
+      : tn('Set finished. {0} rep logged. Rest now.', 'Set finished. {0} reps logged. Rest now.', completedReps));
   }
 }
 

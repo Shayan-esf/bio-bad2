@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import { useState } from 'react'
 import { Stepper } from '@shared/ui'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
@@ -59,7 +60,7 @@ export function BarDumbbellTool({ seed, isFa }) {
   return (
     <div>
       <HeroResult
-        label={isFa ? 'معادل دمبل برای هر دست' : 'Dumbbell Equivalent (per hand)'}
+        label={t("Dumbbell Equivalent (per hand)")}
         value={`${fmt(res.perHand, isFa)} ${unit}`}
         sub={isFa
           ? `مجموع دو دمبل: ${fmt(res.totalDb, isFa)} ${unit} · معادل واحد: ${fmt(res.converted, isFa)} ${res.otherUnit}`
@@ -101,7 +102,7 @@ export function RestTimerTool({ isFa }) {
   return (
     <div>
       <HeroResult
-        label={isFa ? 'استراحت بهینه بین ست‌ها' : 'Recommended Rest Interval'}
+        label={t("Recommended Rest Interval")}
         value={`${fmtMinSec(res.minSec)} – ${fmtMinSec(res.maxSec)}`}
         sub={isFa ? `${fmt(res.minSec, isFa)} تا ${fmt(res.maxSec, isFa)} ثانیه` : `${res.minSec}–${res.maxSec} seconds`}
       />
@@ -109,20 +110,20 @@ export function RestTimerTool({ isFa }) {
         value={liftType}
         onChange={setLiftType}
         options={[
-          { value: 'compound', label: isFa ? 'چندمفصلی (اسکوات/پرس)' : 'Compound' },
-          { value: 'isolation', label: isFa ? 'تک‌مفصلی (جلو بازو/نشر)' : 'Isolation' },
+          { value: 'compound', label: t("Compound") },
+          { value: 'isolation', label: t("Isolation") },
         ]}
       />
       <SegPills
         value={goal}
         onChange={setGoal}
         options={[
-          { value: 'strength', label: isFa ? 'قدرت' : 'Strength' },
-          { value: 'hypertrophy', label: isFa ? 'عضله‌سازی' : 'Hypertrophy' },
-          { value: 'endurance', label: isFa ? 'استقامت' : 'Endurance' },
+          { value: 'strength', label: t("Strength") },
+          { value: 'hypertrophy', label: t("Hypertrophy") },
+          { value: 'endurance', label: t("Endurance") },
         ]}
       />
-      <Stepper label={isFa ? 'شدت ست (RPE)' : 'Set RPE'} value={rpe} step={0.5} min={6} max={10} onChange={setRpe} />
+      <Stepper label={t("Set RPE")} value={rpe} step={0.5} min={6} max={10} onChange={setRpe} />
     </div>
   )
 }
@@ -146,13 +147,13 @@ export function WorkoutBurnTool({ seed, isFa }) {
   return (
     <div>
       <HeroResult
-        label={isFa ? 'کالری تخمینی سوزانده‌شده' : 'Estimated Calories Burned'}
+        label={t("Estimated Calories Burned")}
         value={`${fmt(res.kcal, isFa)} kcal`}
         sub={isFa ? `حدود ${fmt(res.kcalPerMin, isFa)} کیلوکالری در هر دقیقه` : `~${res.kcalPerMin} kcal / min`}
       />
       <div className="mb-3">
         <label className="mb-1 block text-xs font-bold text-[var(--label-2)]">
-          {isFa ? 'نوع فعالیت' : 'Activity'}
+          {t("Activity")}
         </label>
         <select
           value={actId}
@@ -165,8 +166,8 @@ export function WorkoutBurnTool({ seed, isFa }) {
         </select>
       </div>
       <div className="grid grid-cols-2 gap-2.5">
-        <Stepper label={isFa ? 'وزن (kg)' : 'Weight (kg)'} value={weightKg} step={1} min={35} max={220} onChange={setWeightKg} />
-        <Stepper label={isFa ? 'مدت (دقیقه)' : 'Duration (min)'} value={minutes} step={5} min={5} max={240} decimal={false} onChange={setMinutes} />
+        <Stepper label={t("Weight (kg)")} value={weightKg} step={1} min={35} max={220} onChange={setWeightKg} />
+        <Stepper label={t("Duration (min)")} value={minutes} step={5} min={5} max={240} decimal={false} onChange={setMinutes} />
       </div>
     </div>
   )
@@ -181,24 +182,24 @@ export function PacePredictorTool({ isFa }) {
   return (
     <div>
       <HeroResult
-        label={isFa ? 'پیس میانگین (دقیقه بر کیلومتر)' : 'Average Pace (min/km)'}
+        label={t("Average Pace (min/km)")}
         value={`${paceTxt} /km`}
         sub={isFa ? `سرعت معادل: ${fmt(res.speedKmh, isFa)} کیلومتر بر ساعت` : `Speed: ${res.speedKmh} km/h`}
       />
       <div className="mb-4 grid grid-cols-2 gap-2.5">
-        <Stepper label={isFa ? 'مسافت (km)' : 'Distance (km)'} value={distanceKm} step={0.5} min={1} max={42.2} onChange={setDistanceKm} />
-        <Stepper label={isFa ? 'زمان (دقیقه)' : 'Time (min)'} value={timeMinutes} step={1} min={3} max={300} decimal={false} onChange={setTimeMinutes} />
+        <Stepper label={t("Distance (km)")} value={distanceKm} step={0.5} min={1} max={42.2} onChange={setDistanceKm} />
+        <Stepper label={t("Time (min)")} value={timeMinutes} step={1} min={3} max={300} decimal={false} onChange={setTimeMinutes} />
       </div>
       <div className="grid grid-cols-3 gap-2 text-center">
         {[
           { label: '5K', mins: res.pred5k },
           { label: '10K', mins: res.pred10k },
-          { label: isFa ? 'نیمه‌ماراتن' : 'Half', mins: res.predHalf },
+          { label: t("Half"), mins: res.predHalf },
         ].map(r => (
           <div key={r.label} className="rounded-xl border border-[var(--sep)] bg-[var(--surface)] p-2.5">
             <div className="text-[11px] font-bold text-[var(--label-2)]">{r.label}</div>
             <div className="mt-0.5 text-sm font-extrabold text-[var(--label)]" dir="ltr">
-              {fmt(r.mins, isFa)} {isFa ? 'دقیقه' : 'min'}
+              {fmt(r.mins, isFa)} {t("min")}
             </div>
           </div>
         ))}
@@ -216,16 +217,16 @@ export function StepsDistanceTool({ seed, isFa }) {
   return (
     <div>
       <HeroResult
-        label={isFa ? 'مسافت طی‌شده تخمینی' : 'Estimated Distance'}
+        label={t("Estimated Distance")}
         value={`${fmt(res.km, isFa)} km`}
         sub={isFa
           ? `کالری مصرفی: حدود ${fmt(res.kcal, isFa)} کیلوکالری · زمان پیاده‌روی: ~${fmt(res.activeMin, isFa)} دقیقه`
           : `~${res.kcal} kcal burned · ~${res.activeMin} min walking`}
       />
       <div className="grid grid-cols-3 gap-2">
-        <Stepper label={isFa ? 'تعداد گام' : 'Steps'} value={steps} step={500} min={500} max={40000} decimal={false} onChange={setSteps} />
-        <Stepper label={isFa ? 'قد (cm)' : 'Height'} value={heightCm} step={1} min={120} max={230} decimal={false} onChange={setHeightCm} />
-        <Stepper label={isFa ? 'وزن (kg)' : 'Weight'} value={weightKg} step={1} min={35} max={220} onChange={setWeightKg} />
+        <Stepper label={t("Steps")} value={steps} step={500} min={500} max={40000} decimal={false} onChange={setSteps} />
+        <Stepper label={t("Height")} value={heightCm} step={1} min={120} max={230} decimal={false} onChange={setHeightCm} />
+        <Stepper label={t("Weight")} value={weightKg} step={1} min={35} max={220} onChange={setWeightKg} />
       </div>
     </div>
   )
@@ -246,23 +247,23 @@ export function ProteinCostTool({ isFa }) {
   return (
     <div>
       <HeroResult
-        label={isFa ? 'به‌صرفه‌ترین انتخاب (هزینه هر ۲۵ گرم پروتئین خالص)' : 'Best Value (Cost per 25g Protein)'}
-        value={res.winner === 'a' ? (isFa ? 'منبع اول' : 'Source A') : (isFa ? 'منبع دوم' : 'Source B')}
+        label={t("Best Value (Cost per 25g Protein)")}
+        value={res.winner === 'a' ? (t("Source A")) : (t("Source B"))}
         sub={isFa
           ? `${fmt(res.savingsPct, isFa)}٪ ارزان‌تر · اول: ${fmtNum(res.a.costPer25g, isFa)} | دوم: ${fmtNum(res.b.costPer25g, isFa)} تومان`
           : `${res.savingsPct}% cheaper · A: ${fmtNum(res.a.costPer25g, isFa)} | B: ${fmtNum(res.b.costPer25g, isFa)}`}
       />
-      <div className="mb-1.5 text-xs font-extrabold text-[var(--label-2)]">{isFa ? 'منبع اول (مثلاً پروتئین وی)' : 'Source A (e.g. Whey)'}</div>
+      <div className="mb-1.5 text-xs font-extrabold text-[var(--label-2)]">{t("Source A (e.g. Whey)")}</div>
       <div className="mb-3 grid grid-cols-3 gap-2">
-        <Stepper label={isFa ? 'قیمت' : 'Price'} value={priceA} step={100000} min={10000} decimal={false} onChange={setPriceA} />
-        <Stepper label={isFa ? 'وزن (g)' : 'Weight (g)'} value={gramsA} step={100} min={50} decimal={false} onChange={setGramsA} />
-        <Stepper label={isFa ? 'پروتئین %' : 'Protein %'} value={pctA} step={1} min={5} max={98} decimal={false} onChange={setPctA} />
+        <Stepper label={t("Price")} value={priceA} step={100000} min={10000} decimal={false} onChange={setPriceA} />
+        <Stepper label={t("Weight (g)")} value={gramsA} step={100} min={50} decimal={false} onChange={setGramsA} />
+        <Stepper label={t("Protein %")} value={pctA} step={1} min={5} max={98} decimal={false} onChange={setPctA} />
       </div>
-      <div className="mb-1.5 text-xs font-extrabold text-[var(--label-2)]">{isFa ? 'منبع دوم (مثلاً سینه مرغ)' : 'Source B (e.g. Chicken)'}</div>
+      <div className="mb-1.5 text-xs font-extrabold text-[var(--label-2)]">{t("Source B (e.g. Chicken)")}</div>
       <div className="grid grid-cols-3 gap-2">
-        <Stepper label={isFa ? 'قیمت' : 'Price'} value={priceB} step={20000} min={10000} decimal={false} onChange={setPriceB} />
-        <Stepper label={isFa ? 'وزن (g)' : 'Weight (g)'} value={gramsB} step={100} min={50} decimal={false} onChange={setGramsB} />
-        <Stepper label={isFa ? 'پروتئین %' : 'Protein %'} value={pctB} step={1} min={5} max={98} decimal={false} onChange={setPctB} />
+        <Stepper label={t("Price")} value={priceB} step={20000} min={10000} decimal={false} onChange={setPriceB} />
+        <Stepper label={t("Weight (g)")} value={gramsB} step={100} min={50} decimal={false} onChange={setGramsB} />
+        <Stepper label={t("Protein %")} value={pctB} step={1} min={5} max={98} decimal={false} onChange={setPctB} />
       </div>
     </div>
   )
@@ -273,21 +274,21 @@ export function MealProteinSplitTool({ seed, isFa }) {
   const [meals, setMeals] = useState(4)
   const res = calcMealProteinSplit({ dailyProtein, meals })
   const statusMsg = res.status === 'optimal'
-    ? (isFa ? 'عالی! هر وعده به آستانه لوسین و سنتز عضله (۲۵–۴۵g) می‌رسد' : 'Optimal leucine threshold (25–45g / meal)')
+    ? (t("Optimal leucine threshold (25–45g / meal)"))
     : res.status === 'low'
-      ? (isFa ? 'پروتئین هر وعده زیر ۲۵g است — تعداد وعده را کمتر کنید' : 'Below 25g/meal — consider fewer meals')
-      : (isFa ? 'مقدار بالا در هر وعده — می‌توانید یک میان‌وعده اضافه کنید' : 'High per meal — consider adding a snack')
+      ? (t("Below 25g/meal — consider fewer meals"))
+      : (t("High per meal — consider adding a snack"))
 
   return (
     <div>
       <HeroResult
-        label={isFa ? 'پروتئین پیشنهادی در هر وعده' : 'Protein per Meal'}
+        label={t("Protein per Meal")}
         value={`${fmt(res.perMeal, isFa)} g`}
         sub={statusMsg}
       />
       <div className="grid grid-cols-2 gap-2.5">
-        <Stepper label={isFa ? 'پروتئین روزانه (g)' : 'Daily protein (g)'} value={dailyProtein} step={5} min={40} max={350} decimal={false} onChange={setDailyProtein} />
-        <Stepper label={isFa ? 'تعداد وعده' : 'Meals / day'} value={meals} step={1} min={2} max={6} decimal={false} onChange={setMeals} />
+        <Stepper label={t("Daily protein (g)")} value={dailyProtein} step={5} min={40} max={350} decimal={false} onChange={setDailyProtein} />
+        <Stepper label={t("Meals / day")} value={meals} step={1} min={2} max={6} decimal={false} onChange={setMeals} />
       </div>
     </div>
   )
@@ -302,30 +303,30 @@ export function ElectrolytesTool({ isFa }) {
   return (
     <div>
       <HeroResult
-        label={isFa ? 'سدیم و مایعات جبرانی تمرین' : 'Sweat Sodium & Fluid Loss'}
+        label={t("Sweat Sodium & Fluid Loss")}
         value={`${fmt(res.sodiumMg, isFa)} mg Na`}
         sub={isFa
           ? `مایعات اضافی: ${fmt(res.fluidMl, isFa)} میلی‌لیتر · پتاسیم: ${fmt(res.potassiumMg, isFa)} میلی‌گرم`
           : `Extra fluid: ${res.fluidMl} ml · Potassium: ${res.potassiumMg} mg`}
       />
       <div className="mb-3">
-        <Stepper label={isFa ? 'مدت تمرین (دقیقه)' : 'Duration (min)'} value={minutes} step={10} min={15} max={240} decimal={false} onChange={setMinutes} />
+        <Stepper label={t("Duration (min)")} value={minutes} step={10} min={15} max={240} decimal={false} onChange={setMinutes} />
       </div>
       <SegPills
         value={intensity}
         onChange={setIntensity}
         options={[
-          { value: 'low', label: isFa ? 'تعریق کم' : 'Light sweat' },
-          { value: 'moderate', label: isFa ? 'متوسط' : 'Moderate' },
-          { value: 'high', label: isFa ? 'تعریق شدید' : 'Heavy sweat' },
+          { value: 'low', label: t("Light sweat") },
+          { value: 'moderate', label: t("Moderate") },
+          { value: 'high', label: t("Heavy sweat") },
         ]}
       />
       <SegPills
         value={heat}
         onChange={setHeat}
         options={[
-          { value: 'normal', label: isFa ? 'دمای معمولی' : 'Normal temp' },
-          { value: 'hot', label: isFa ? 'هوای گرم / شرجی' : 'Hot / Humid' },
+          { value: 'normal', label: t("Normal temp") },
+          { value: 'hot', label: t("Hot / Humid") },
         ]}
       />
     </div>
@@ -340,7 +341,7 @@ export function Glp1ProteinTool({ seed, isFa }) {
   return (
     <div>
       <HeroResult
-        label={isFa ? 'کف پروتئین محافظ عضله (GLP-1)' : 'GLP-1 Muscle-Preserving Protein'}
+        label={t("GLP-1 Muscle-Preserving Protein")}
         value={`${fmt(res.minProtein, isFa)}–${fmt(res.idealProtein, isFa)} g`}
         sub={isFa
           ? `فیبر روزانه: ${fmt(res.fiberGrams, isFa)} گرم · حداقل آب: ${fmt(res.waterLiters, isFa)} لیتر`
@@ -350,11 +351,11 @@ export function Glp1ProteinTool({ seed, isFa }) {
         value={sex}
         onChange={setSex}
         options={[
-          { value: 'male', label: isFa ? 'مرد' : 'Male' },
-          { value: 'female', label: isFa ? 'زن' : 'Female' },
+          { value: 'male', label: t("Male") },
+          { value: 'female', label: t("Female") },
         ]}
       />
-      <Stepper label={isFa ? 'وزن بدن (kg)' : 'Weight (kg)'} value={weightKg} step={1} min={40} max={220} onChange={setWeightKg} />
+      <Stepper label={t("Weight (kg)")} value={weightKg} step={1} min={40} max={220} onChange={setWeightKg} />
     </div>
   )
 }
@@ -367,7 +368,7 @@ export function SleepNeedTool({ isFa }) {
   return (
     <div>
       <HeroResult
-        label={isFa ? 'خواب پیشنهادی امشب' : 'Recommended Sleep Tonight'}
+        label={t("Recommended Sleep Tonight")}
         value={`${fmt(res.targetHours, isFa)} h`}
         sub={isFa
           ? `پایه ۷.۵ + فشار تمرین ${fmt(res.strainAdd, isFa)} + جبران بدهی ${fmt(res.debtRepay, isFa)} ساعت`
@@ -377,12 +378,12 @@ export function SleepNeedTool({ isFa }) {
         value={strain}
         onChange={setStrain}
         options={[
-          { value: 'low', label: isFa ? 'روز استراحت / سبک' : 'Rest / Light' },
-          { value: 'moderate', label: isFa ? 'تمرین متوسط' : 'Moderate' },
-          { value: 'high', label: isFa ? 'تمرین سنگین' : 'Heavy strain' },
+          { value: 'low', label: t("Rest / Light") },
+          { value: 'moderate', label: t("Moderate") },
+          { value: 'high', label: t("Heavy strain") },
         ]}
       />
-      <Stepper label={isFa ? 'کم‌خوابی اخیر (ساعت)' : 'Recent sleep debt (h)'} value={debt} step={0.5} min={0} max={6} onChange={setDebt} />
+      <Stepper label={t("Recent sleep debt (h)")} value={debt} step={0.5} min={0} max={6} onChange={setDebt} />
     </div>
   )
 }
@@ -423,13 +424,13 @@ export function CycleTrainingTool({ isFa }) {
   return (
     <div>
       <HeroResult
-        label={isFa ? 'فاز فعلی چرخه' : 'Current Cycle Phase'}
+        label={t("Current Cycle Phase")}
         value={isFa ? info.faTitle : info.enTitle}
         sub={isFa ? info.faTip : info.enTip}
       />
       <div className="grid grid-cols-2 gap-2.5">
-        <Stepper label={isFa ? 'روز چرخه' : 'Cycle day'} value={day} step={1} min={1} max={cycleLength} decimal={false} onChange={setDay} />
-        <Stepper label={isFa ? 'طول چرخه (روز)' : 'Cycle length'} value={cycleLength} step={1} min={21} max={35} decimal={false} onChange={setCycleLength} />
+        <Stepper label={t("Cycle day")} value={day} step={1} min={1} max={cycleLength} decimal={false} onChange={setDay} />
+        <Stepper label={t("Cycle length")} value={cycleLength} step={1} min={21} max={35} decimal={false} onChange={setCycleLength} />
       </div>
     </div>
   )

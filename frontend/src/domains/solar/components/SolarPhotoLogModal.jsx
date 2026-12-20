@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import { useRef, useState } from 'react'
 import Icon from '@shared/ui/Icon.jsx'
 import { fmtDate } from '@shared/lib/i18n/format.js'
@@ -34,7 +35,7 @@ export default function SolarPhotoLogModal({
     const file = e.target.files?.[0]
     if (!file) return
     if (!file.type.startsWith('image/')) {
-      toast?.(isFa ? 'فقط فایل تصویر مجاز است' : 'Image files only')
+      toast?.(t("Image files only"))
       return
     }
     const reader = new FileReader()
@@ -47,7 +48,7 @@ export default function SolarPhotoLogModal({
 
   const handleSavePhoto = () => {
     if (!photoData) {
-      toast?.(isFa ? 'لطفاً ابتدا عکس را انتخاب کنید' : 'Please select a photo')
+      toast?.(t("Please select a photo"))
       return
     }
     addSolarPhotoLog(
@@ -90,10 +91,10 @@ export default function SolarPhotoLogModal({
             </span>
             <div>
               <div className="text-[14px] font-black text-[var(--label)]">
-                {isFa ? 'دفترچه خصوصی عکس پیشرفت رنگ پوست' : 'Private Shade Photo Log'}
+                {t("Private Shade Photo Log")}
               </div>
               <div className="text-[10.5px] font-medium text-[var(--label-3)]">
-                {isFa ? 'مقایسه تصویری قبل و بعد در نور ثابت' : 'Before & After comparison journal'}
+                {t("Before & After comparison journal")}
               </div>
             </div>
           </div>
@@ -101,7 +102,7 @@ export default function SolarPhotoLogModal({
             type="button"
             onClick={onClose}
             className="grid h-8 w-8 place-items-center rounded-full text-[var(--label-3)] hover:bg-[var(--surface-2)]"
-            aria-label={isFa ? 'بستن' : 'Close'}
+            aria-label={t("Close")}
           >
             <Icon name="xmark" size={14} />
           </button>
@@ -123,15 +124,15 @@ export default function SolarPhotoLogModal({
           {photoLogs.length >= 2 && firstPhoto && latestPhoto && (
             <div className="rounded-2xl border border-amber-500/30 bg-amber-500/5 p-3.5">
               <div className="text-[11px] font-black text-[var(--label)] mb-2 flex items-center justify-between">
-                <span>{isFa ? 'مقایسه قبل و بعد (اولین جلسه در برابر آخرین جلسه):' : 'Before vs Latest Progress:'}</span>
+                <span>{t("Before vs Latest Progress:")}</span>
                 <span className="text-[9.5px] font-bold text-amber-600">
-                  {n(photoLogs.length)} {isFa ? 'عکس ثبت‌شده' : 'photos'}
+                  {n(photoLogs.length)} {t("photos")}
                 </span>
               </div>
               <div className="grid grid-cols-2 gap-2">
                 <div className="rounded-xl border border-[var(--sep)] bg-[var(--surface)] p-2">
                   <div className="text-[9px] font-bold text-[var(--label-3)] mb-1">
-                    {isFa ? 'قبل (اولین ثبت)' : 'Before (First)'} · {fmtDate(firstPhoto.d, true)}
+                    {t("Before (First)")} · {fmtDate(firstPhoto.d, true)}
                   </div>
                   <img
                     src={firstPhoto.photoUrl}
@@ -141,7 +142,7 @@ export default function SolarPhotoLogModal({
                 </div>
                 <div className="rounded-xl border border-amber-500/40 bg-[var(--surface)] p-2">
                   <div className="text-[9px] font-bold text-amber-600 mb-1">
-                    {isFa ? 'اکنون (آخرین ثبت)' : 'Now (Latest)'} · {fmtDate(latestPhoto.d, true)}
+                    {t("Now (Latest)")} · {fmtDate(latestPhoto.d, true)}
                   </div>
                   <img
                     src={latestPhoto.photoUrl}
@@ -170,13 +171,13 @@ export default function SolarPhotoLogModal({
                 className="flex w-full min-h-11 items-center justify-center gap-2 rounded-xl border border-dashed border-amber-500/50 bg-amber-500/10 text-amber-700 dark:text-amber-300 font-black text-[12px] active:scale-98 transition-transform"
               >
                 <Icon name="camera" size={16} />
-                <span>{isFa ? 'ثبت عکس جدید از تناژ پوست' : 'Capture / upload skin shade photo'}</span>
+                <span>{t("Capture / upload skin shade photo")}</span>
               </button>
             </div>
           ) : (
             <div className="rounded-2xl border border-amber-500/40 bg-[var(--surface-2)] p-4 flex flex-col gap-3">
               <div className="text-[12px] font-black text-[var(--label)]">
-                {isFa ? 'تکمیل مشخصات عکس جدید' : 'New Photo Details'}
+                {t("New Photo Details")}
               </div>
               {photoData && (
                 <img
@@ -188,7 +189,7 @@ export default function SolarPhotoLogModal({
 
               <div>
                 <label className="text-[10px] font-bold text-[var(--label-3)] mb-1 block">
-                  {isFa ? 'درجه تناژ رنگ پوست در این عکس:' : 'Skin tone rating:'}
+                  {t("Skin tone rating:")}
                 </label>
                 <div className="grid grid-cols-5 gap-1">
                   {SOLAR_SKIN_TONES.map(tone => (
@@ -211,13 +212,13 @@ export default function SolarPhotoLogModal({
 
               <div>
                 <label className="text-[10px] font-bold text-[var(--label-3)] mb-1 block">
-                  {isFa ? 'یادداشت یا توضیحات (اختیاری):' : 'Note (optional):'}
+                  {t("Note (optional):")}
                 </label>
                 <input
                   type="text"
                   value={note}
                   onChange={e => setNote(e.target.value)}
-                  placeholder={isFa ? 'مثال: بعد از جلسه سوم با لوسیون شکلاتی' : 'e.g. Session 3'}
+                  placeholder={t("e.g. Session 3")}
                   className="w-full rounded-xl border border-[var(--sep)] bg-[var(--surface)] px-3 py-2 text-[11px] text-[var(--label)]"
                 />
               </div>
@@ -228,7 +229,7 @@ export default function SolarPhotoLogModal({
                   onClick={handleSavePhoto}
                   className="flex-1 min-h-10 rounded-xl bg-amber-500 text-white font-black text-[12px] active:scale-98 transition-transform"
                 >
-                  {isFa ? 'ذخیره عکس در دفترچه' : 'Save to journal'}
+                  {t("Save to journal")}
                 </button>
                 <button
                   type="button"
@@ -238,7 +239,7 @@ export default function SolarPhotoLogModal({
                   }}
                   className="rounded-xl border border-[var(--sep)] bg-[var(--surface)] px-3 text-[11px] font-bold text-[var(--label-2)]"
                 >
-                  {isFa ? 'انصراف' : 'Cancel'}
+                  {t("Cancel")}
                 </button>
               </div>
             </div>
@@ -247,7 +248,7 @@ export default function SolarPhotoLogModal({
           {/* List of saved photos */}
           <div className="flex flex-col gap-2 mt-1">
             <div className="text-[11px] font-black text-[var(--label)]">
-              {isFa ? 'تاریخچه عکس‌ها' : 'Photo history'} ({n(photoLogs.length)})
+              {t("Photo history")} ({n(photoLogs.length)})
             </div>
 
             {photoLogs.length === 0 ? (
@@ -288,7 +289,7 @@ export default function SolarPhotoLogModal({
                       type="button"
                       onClick={() => handleDelete(item.id)}
                       className="grid h-7 w-7 shrink-0 place-items-center rounded-lg text-red-500 hover:bg-red-500/10"
-                      aria-label={isFa ? 'حذف عکس' : 'Delete'}
+                      aria-label={t("Delete")}
                     >
                       <Icon name="trash" size={13} />
                     </button>
@@ -306,7 +307,7 @@ export default function SolarPhotoLogModal({
             onClick={onClose}
             className="w-full min-h-10 rounded-xl border border-[var(--sep)] bg-[var(--surface)] text-[12px] font-black text-[var(--label-2)]"
           >
-            {isFa ? 'بستن دفترچه' : 'Close'}
+            {t("Close")}
           </button>
         </div>
       </div>

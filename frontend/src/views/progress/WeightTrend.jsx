@@ -67,9 +67,9 @@ export default function WeightTrendView() {
   const [range, setRange] = useState(90)
   const [activeTab, setActiveTab] = useState('weight')
   const tabs = [
-    { id: 'weight', label: isFa ? 'هدف و سابقه' : 'Goal & history' },
-    { id: 'body', label: isFa ? 'تحلیل بدن' : 'Body analysis' },
-    { id: 'progress', label: isFa ? 'پیشرفت' : 'Progress' },
+    { id: 'weight', label: t("Goal & history") },
+    { id: 'body', label: t("Body analysis") },
+    { id: 'progress', label: t("Progress") },
   ]
 
   const handleTabKey = (event, index) => {
@@ -122,12 +122,12 @@ export default function WeightTrendView() {
     setShowPhotoModal(false)
 
     if (res === 'added') {
-      toast(isFa ? 'عکس پیشرفت با موفقیت به پرونده اضافه شد' : t('Photo added'))
+      toast(t("Photo added"))
       syncMedia({ force: true })
     } else if (res === 'full') {
       toast(t('Up to {0} photos or videos per workout.', WORKOUT_MEDIA_MAX))
     } else {
-      toast(isFa ? 'خطا در بارگذاری تصویر' : 'Upload error')
+      toast(t("Upload error"))
     }
   }
 
@@ -185,9 +185,9 @@ export default function WeightTrendView() {
     const entry = (S?.bodyweight || []).find(x => x.d === entryDate)
     const weightVal = entry?.w ? (isFa ? toPersianDigits(fmtNum(entry.w)) : fmtNum(entry.w)) : ''
     confirmSheet({
-      title: isFa ? 'حذف رکورد وزن؟' : t('Delete weigh-in?'),
+      title: t("Delete weigh-in?"),
       message: `${fmtDate(entryDate, true)} · ${weightVal} ${displayUnit}`,
-      confirmText: isFa ? 'حذف رکورد' : t('Delete'),
+      confirmText: t("Delete"),
       danger: true,
       onConfirm: () => deleteEntry(entryDate),
     })
@@ -213,7 +213,7 @@ export default function WeightTrendView() {
     <div className="narrow weight-detail relative isolate min-h-screen">
 
       <PageHeader
-        title={isFa ? 'وزن و روند تغییرات' : t('Body weight')}
+        title={t("Body weight")}
         icon="scale"
         iconColor="peach"
         heroImage="hero-weight-trend.webp"
@@ -231,9 +231,9 @@ export default function WeightTrendView() {
           goalProgressPct,
           weighIns: list.length,
         })) : undefined}
-        shareTitle={isFa ? 'اشتراک‌گذاری کارنامه وزن' : 'Share weight trend'}
+        shareTitle={t("Share weight trend")}
         onInfo={() => setShowInfoDialog(true)}
-        infoTitle={isFa ? 'راهنمای علمی وزن و متابولیسم' : 'Weight science guide'}
+        infoTitle={t("Weight science guide")}
       />
 
       <WeightHeroCard
@@ -258,7 +258,7 @@ export default function WeightTrendView() {
         />
       )}
 
-      <div className="weight-detail-tabs" role="tablist" aria-label={isFa ? 'بخش‌های وزن' : 'Weight sections'}>
+      <div className="weight-detail-tabs" role="tablist" aria-label={t("Weight sections")}>
         {tabs.map(({ id, label }, index) => (
           <button
             key={id}
@@ -284,21 +284,21 @@ export default function WeightTrendView() {
                 <div className="weight-detail-heading">
                   <CardIcon name="target" tone="peach" size="md" />
                   <div className="min-w-0">
-                    <h2 id="weight-goal-title">{isFa ? 'هدف وزن' : 'Weight goal'}</h2>
+                    <h2 id="weight-goal-title">{t("Weight goal")}</h2>
                     <p>
                       {targetW != null
                         ? `${isFa ? toPersianDigits(fmtNum(targetW)) : fmtNum(targetW)} ${displayUnit}`
-                        : (isFa ? 'وزن هدف خود را مشخص کنید.' : 'Set a target weight.')}
+                        : (t("Set a target weight."))}
                     </p>
                   </div>
                 </div>
                 <button type="button" className="weight-detail-secondary shrink-0 text-xs font-bold" onClick={() => goalSheet()}>
-                  {targetW != null ? (isFa ? 'ویرایش هدف' : 'Edit goal') : (isFa ? 'تعیین هدف' : 'Set goal')}
+                  {targetW != null ? (t("Edit goal")) : (t("Set goal"))}
                 </button>
               </div>
               {goalProgressPct != null && (
                 <progress className="mt-3 block w-full accent-[var(--weight-accent)]" value={goalProgressPct} max={100}
-                  aria-label={isFa ? 'پیشرفت تا وزن هدف' : 'Progress toward target weight'} />
+                  aria-label={t("Progress toward target weight")} />
               )}
               <WeightGoalSummary first={first?.w} current={comparison.current} target={targetW}
                 unit={unit} displayUnit={displayUnit} marginKg={S?.weightGoalMarginKg} isFa={isFa}
@@ -376,13 +376,13 @@ export default function WeightTrendView() {
             {weightBadgeScopes.length > 0 && (
               <div className="mb-4">
                 <AchievementBadgesCard
-                  title={isFa ? 'نشان‌های وزن و ترکیب بدنی' : 'Weight & Body Badges'}
+                  title={t("Weight & Body Badges")}
                   scopes={weightBadgeScopes}
                   accent="#f97316"
                   className="card-energy"
                   headerIcon={<CardIcon name="trophy" tone="peach" size="md" />}
-                  subtitle={isFa ? 'دستاوردهای ثبت وزن و پایش بدن' : 'Achievements for tracking weight and body measurements'}
-                  unitLabel={isFa ? 'نشان' : 'Badge'}
+                  subtitle={t("Achievements for tracking weight and body measurements")}
+                  unitLabel={t("Badge")}
                 />
               </div>
             )}

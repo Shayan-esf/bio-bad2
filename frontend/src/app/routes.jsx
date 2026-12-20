@@ -40,6 +40,7 @@ const CoachTraineesView = lazyDefault(() => import('@views/coaching/CoachTrainee
 const ReferralView = lazyDefault(() => import('@views/referral/ReferralView.jsx'))
 const CoachesListView = lazyDefault(() => import('@views/coaching/CoachesListView.jsx'))
 const GymMembershipView = lazyDefault(() => import('@views/membership/GymMembershipView.jsx'))
+const ReadinessDetailView = lazyDefault(() => import('@views/health/ReadinessDetailView.jsx'))
 const SleepTrackerView = lazyDefault(() => import('@views/health/SleepTrackerView.jsx'))
 const HealthConnectSleepView = lazyDefault(() => import('@views/health/HealthConnectSleepView.jsx'))
 const SleepMetricDetailView = lazyDefault(() => import('@views/health/SleepMetricDetailView.jsx'))
@@ -140,6 +141,7 @@ export default function AppRoutes() {
         <Route path="/diet-plan" element={<DietPlanView />} />
         <Route path="/diet" element={<Navigate to="/diet-plan" replace />} />
         <Route path="/health" element={<HealthView />} />
+        <Route path="/health/scores" element={<HealthView scoreDetails />} />
         <Route path="/health/records/:metric" element={<HealthRecordsDetailView />} />
         <Route path="/calories" element={<CalorieCounterView />} />
         <Route path="/recipes" element={<RecipesView />} />
@@ -180,10 +182,8 @@ export default function AppRoutes() {
         <Route path="/womens" element={<WomensHealthDetailView />} />
         <Route path="/womens-health" element={<Navigate to="/womens" replace />} />
         <Route path="/cycle" element={<Navigate to="/womens" replace />} />
-        {/* Recovery & Readiness Flow (Temporarily commented out) */}
-        {/* <Route path="/readiness" element={<ReadinessDetailView />} /> */}
-        <Route path="/readiness" element={<Navigate to="/" replace />} />
-        <Route path="/recovery" element={<Navigate to="/" replace />} />
+        <Route path="/readiness" element={<ReadinessDetailView />} />
+        <Route path="/recovery" element={<Navigate to="/readiness" replace />} />
         <Route path="/challenges" element={<ChallengesView />} />
         <Route path="/thirty-day-challenges" element={<ThirtyDayChallengesView />} />
         <Route path="/video-courses" element={<VideoCoursesView />} />

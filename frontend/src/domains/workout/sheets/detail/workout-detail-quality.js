@@ -46,25 +46,25 @@ export function evaluateWorkoutQuality({ w, st, routineObj, isFa }) {
     let summaryText = ''
 
     if (scoreNum >= 9.0) {
-      qualityLabel = isFa ? 'کیفیت فوق‌العاده' : t('Excellent session')
+      qualityLabel = t("Excellent session")
       qualityTone = 'excellent'
       summaryText = prCount > 0
         ? (isFa ? `تمرین بسیار پربازده همراه با ${toPersianDigits(prCount)} رکورد شخصی جدید و تکمیل ${toPersianDigits(done)} ست مؤثر.` : `High performance session with ${prCount} new PRs and ${done} effective sets.`)
         : (isFa ? `اجرای ۱۰۰٪ ست‌های برنامه‌ریزی‌شده (${toPersianDigits(done)} ست) با تمرکز و ریتم ایده‌آل.` : `100% completion of planned routine (${done} sets) with optimal focus.`)
     } else if (scoreNum >= 7.8) {
-      qualityLabel = isFa ? 'کیفیت بسیار خوب' : t('Good session')
+      qualityLabel = t("Good session")
       qualityTone = 'good'
       summaryText = isFa
         ? `تمرین منسجم و استاندارد؛ حجم و شدت مناسب برای تحریک هایپرتروفی و قدرت تثبیت شد.`
         : `Consistent and well-executed session; stimulus target achieved.`
     } else if (scoreNum >= 6.5) {
-      qualityLabel = isFa ? 'کیفیت استاندارد' : t('Solid session')
+      qualityLabel = t("Solid session")
       qualityTone = 'solid'
       summaryText = isFa
         ? `جلسه باثبات با انجام ${toPersianDigits(done)} ست؛ پیوستگی تمرینی حفظ شد.`
         : `Solid session with ${done} sets completed; good training consistency.`
     } else {
-      qualityLabel = isFa ? 'جلسه پرچالش' : t('Tough session')
+      qualityLabel = t("Tough session")
       qualityTone = 'tough'
       summaryText = isFa
         ? `جلسه پرفشار و سنگین؛ استراحت و تغذیه کافی برای جبران ذخایر انرژی توصیه می‌شود.`

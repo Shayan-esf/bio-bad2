@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import { publicMediaUrl } from '@shared/api/public-media-url.js'
 import React, { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
@@ -126,25 +127,25 @@ export default function CoachBrowsePanel({ S, update, toast, close, isFa = true,
 
   const handleCancelRequest = async () => {
     if (!myRequest?.id) return
-    if (!confirm(isFa ? 'آیا از لغو درخواست مربیگری اطمینان دارید؟' : 'Are you sure you want to cancel this request?')) return
+    if (!confirm(t("Are you sure you want to cancel this request?"))) return
     setCancelingRequest(true)
     try {
       await api('/api/coaches/cancel-request', {
         method: 'POST',
         body: JSON.stringify({ requestId: myRequest.id }),
       })
-      toast?.(isFa ? 'درخواست مربیگری لغو شد.' : 'Coach request was canceled.')
+      toast?.(t("Coach request was canceled."))
       setMyRequest(null)
       await loadMyRequest()
     } catch (err) {
-      toast?.(err?.message || (isFa ? 'خطا در لغو درخواست' : 'Failed to cancel request'))
+      toast?.(err?.message || (t("Failed to cancel request")))
     } finally {
       setCancelingRequest(false)
     }
   }
 
   const handleLeaveCoach = () => {
-    if (!confirm(isFa ? 'آیا از اتمام دوره و لغو مربی اختصاصی خود اطمینان دارید؟' : 'Are you sure you want to release your coach?')) return
+    if (!confirm(t("Are you sure you want to release your coach?"))) return
     update(s => {
       const next = withProfileUpdated(s, {
         dedicatedCoachId: null,
@@ -153,7 +154,7 @@ export default function CoachBrowsePanel({ S, update, toast, close, isFa = true,
       })
       Object.assign(s, next)
     })
-    toast?.(isFa ? 'مربی اختصاصی لغو شد.' : 'Dedicated coach removed.')
+    toast?.(t("Dedicated coach removed."))
   }
 
   const handleDismissRejected = async () => {
@@ -164,7 +165,7 @@ export default function CoachBrowsePanel({ S, update, toast, close, isFa = true,
         body: JSON.stringify({ requestId: myRequest.id }),
       })
       setMyRequest(null)
-      toast?.(isFa ? 'می‌توانید مربی دیگری را انتخاب نمایید.' : 'You can now select another coach.')
+      toast?.(t("You can now select another coach."))
     } catch {
       setMyRequest(null)
     }
@@ -232,7 +233,7 @@ export default function CoachBrowsePanel({ S, update, toast, close, isFa = true,
               onClick={handleLeaveCoach}
               className="text-[10.5px] font-black text-red-500 hover:text-red-600 dark:text-red-400 bg-red-500/10 hover:bg-red-500/15 px-2.5 py-1.5 rounded-xl transition-all cursor-pointer shrink-0 border border-red-500/20"
             >
-              {isFa ? 'اتمام دوره' : 'Leave'}
+              {t("Leave")}
             </button>
           </div>
 
@@ -246,7 +247,7 @@ export default function CoachBrowsePanel({ S, update, toast, close, isFa = true,
               className="flex-1 py-1.5 px-2.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-800 dark:text-emerald-200 font-extrabold text-[10.5px] transition-all flex items-center justify-center gap-1.5 cursor-pointer"
             >
               <Icon name="dumbbell" size={13} />
-              <span>{isFa ? 'مشاهده برنامه تمرینی فعال' : 'View Active Workout'}</span>
+              <span>{t("View Active Workout")}</span>
             </button>
             <button
               type="button"
@@ -258,7 +259,7 @@ export default function CoachBrowsePanel({ S, update, toast, close, isFa = true,
               className="py-1.5 px-3 rounded-xl bg-[var(--surface-card)] hover:bg-[var(--surface-3)] text-[var(--label)] font-bold text-[10.5px] border border-black/5 dark:border-white/5 transition-all flex items-center justify-center gap-1.5 cursor-pointer"
             >
               <Icon name="chat" size={13} />
-              <span>{isFa ? 'پیام به مربی' : 'Message Coach'}</span>
+              <span>{t("Message Coach")}</span>
             </button>
           </div>
         </div>
@@ -279,9 +280,9 @@ export default function CoachBrowsePanel({ S, update, toast, close, isFa = true,
                     : `Request for ${myRequest.coachName} was not accepted`}
                 </div>
                 <div className="text-[10.5px] text-rose-800/80 dark:text-rose-300/80 mt-0.5">
-                  {isFa ? 'علت اعلام‌شده: ' : 'Reason: '}
+                  {t("Reason: ")}
                   <span className="font-semibold text-rose-950 dark:text-rose-100">
-                    {myRequest.reviewNote || (isFa ? 'تکمیل ظرفیت فعلی مربی' : 'Coach current capacity full')}
+                    {myRequest.reviewNote || (t("Coach current capacity full"))}
                   </span>
                 </div>
               </div>
@@ -291,7 +292,7 @@ export default function CoachBrowsePanel({ S, update, toast, close, isFa = true,
               onClick={handleDismissRejected}
               className="text-[10.5px] font-black text-white bg-rose-600 hover:bg-rose-500 px-3 py-1.5 rounded-xl cursor-pointer shrink-0 shadow-xs transition-all"
             >
-              {isFa ? 'انتخاب مربی دیگر' : 'Choose Another'}
+              {t("Choose Another")}
             </button>
           </div>
         </div>
@@ -311,7 +312,7 @@ export default function CoachBrowsePanel({ S, update, toast, close, isFa = true,
                     {isFa ? `درخواست در صف بررسی: ${myRequest.coachName}` : `Pending Request: ${myRequest.coachName}`}
                   </span>
                   <span className="text-[9.5px] font-extrabold px-1.5 py-0.2 rounded-md bg-amber-500/20 text-amber-800 dark:text-amber-300">
-                    {isFa ? 'در انتظار تایید مربی' : 'Awaiting Approval'}
+                    {t("Awaiting Approval")}
                   </span>
                 </div>
                 <div className="text-[10.5px] text-amber-800/80 dark:text-amber-300/80 mt-0.5 truncate">
@@ -327,7 +328,7 @@ export default function CoachBrowsePanel({ S, update, toast, close, isFa = true,
               onClick={handleCancelRequest}
               className="text-[10.5px] font-black text-stone-700 dark:text-stone-300 hover:text-red-500 bg-black/5 dark:bg-white/10 hover:bg-red-500/15 px-2.5 py-1.5 rounded-xl transition-all cursor-pointer shrink-0 disabled:opacity-50"
             >
-              {cancelingRequest ? (isFa ? 'در حال لغو...' : 'Canceling...') : (isFa ? 'انصراف' : 'Cancel')}
+              {cancelingRequest ? (t("Canceling...")) : (t("Cancel"))}
             </button>
           </div>
 
@@ -337,7 +338,7 @@ export default function CoachBrowsePanel({ S, update, toast, close, isFa = true,
                 ✓
               </div>
               <span className="font-bold text-emerald-800 dark:text-emerald-300">
-                {isFa ? '۱. ثبت درخواست' : '1. Submitted'}
+                {t("1. Submitted")}
               </span>
             </div>
             <div className="flex flex-col items-center gap-1">
@@ -345,7 +346,7 @@ export default function CoachBrowsePanel({ S, update, toast, close, isFa = true,
                 ⏳
               </div>
               <span className="font-black text-amber-900 dark:text-amber-200">
-                {isFa ? '۲. بررسی مربی' : '2. Under Review'}
+                {t("2. Under Review")}
               </span>
             </div>
             <div className="flex flex-col items-center gap-1">
@@ -353,7 +354,7 @@ export default function CoachBrowsePanel({ S, update, toast, close, isFa = true,
                 ۳
               </div>
               <span className="text-[var(--label-3)]">
-                {isFa ? '۳. صدور برنامه' : '3. Final Plan'}
+                {t("3. Final Plan")}
               </span>
             </div>
           </div>
@@ -381,14 +382,14 @@ export default function CoachBrowsePanel({ S, update, toast, close, isFa = true,
               type="text"
               value={search}
               onChange={e => setSearch(e.target.value)}
-              placeholder={isFa ? 'نام مربی، تخصص یا خدمات…' : 'Coach name, specialty or services…'}
+              placeholder={t("Coach name, specialty or services…")}
               className="w-full bg-transparent border-0 outline-none text-xs text-[var(--label)] placeholder:text-[var(--label-3)]"
             />
             {search && (
               <button
                 type="button"
                 onClick={() => setSearch('')}
-                aria-label={isFa ? 'پاک کردن جستجو' : 'Clear search'}
+                aria-label={t("Clear search")}
                 className="text-[var(--label-3)] hover:text-[var(--label)] cursor-pointer"
               >
                 <Icon name="xmark" size={13} />
@@ -419,14 +420,14 @@ export default function CoachBrowsePanel({ S, update, toast, close, isFa = true,
           <div className="px-3 pb-3 space-y-3 border-t border-[var(--sep)] pt-3">
             <div>
               <div className="flex items-center justify-between mb-1.5">
-                <div className="text-[10.5px] font-black text-[var(--label-3)]">{isFa ? 'تخصص' : 'Specialty'}</div>
+                <div className="text-[10.5px] font-black text-[var(--label-3)]">{t("Specialty")}</div>
                 {(selectedCategory !== 'all' || search) && (
                   <button
                     type="button"
                     onClick={resetFilters}
                     className="text-[11px] font-bold text-rose-600 dark:text-rose-400 hover:underline cursor-pointer"
                   >
-                    {isFa ? 'حذف همه فیلترها' : 'Clear filters'}
+                    {t("Clear filters")}
                   </button>
                 )}
               </div>
@@ -458,11 +459,11 @@ export default function CoachBrowsePanel({ S, update, toast, close, isFa = true,
       {!loading && filteredCoaches.length > 0 && (
         <div className="mt-3 px-1 flex items-center justify-between text-[10.5px] font-bold text-[var(--label-3)]">
           <span>
-            {isFa ? 'نمایش ' : 'Showing '}
+            {t("Showing ")}
             <span className="text-amber-600 dark:text-amber-400">{toPersianDigits(filteredCoaches.length)}</span>
-            {isFa ? ' از ' : ' of '}
+            {t(" of ")}
             {toPersianDigits(coaches.length)}
-            {isFa ? ' مربی' : ' coaches'}
+            {t(" coaches")}
           </span>
         </div>
       )}
@@ -489,10 +490,10 @@ export default function CoachBrowsePanel({ S, update, toast, close, isFa = true,
               <Icon name="magnifier" size={22} />
             </div>
             <div className="text-xs font-black text-[var(--label)]">
-              {isFa ? 'مربی‌ای با این مشخصات پیدا نشد' : 'No coaches matched your search'}
+              {t("No coaches matched your search")}
             </div>
             <div className="text-[10.5px] text-[var(--label-3)] mt-1 font-medium">
-              {isFa ? 'فیلترها را تغییر بده یا جستجو را پاک کن' : 'Change the filters or clear the search'}
+              {t("Change the filters or clear the search")}
             </div>
           </div>
         ) : (
@@ -556,17 +557,17 @@ export default function CoachBrowsePanel({ S, update, toast, close, isFa = true,
                   {isCurrent ? (
                     <span className="absolute top-3 start-3 text-[9px] font-black px-2 py-1 rounded-full bg-emerald-600/85 text-white shadow-md backdrop-blur-md border border-white/15 inline-flex items-center gap-1">
                       <Icon name="checkCircle" size={9} />
-                      {isFa ? 'مربی اختصاصی شما' : 'Your coach'}
+                      {t("Your coach")}
                     </span>
                   ) : hasPendingHere ? (
                     <span className="absolute top-3 start-3 text-[9px] font-black px-2 py-1 rounded-full bg-amber-500/90 text-stone-950 shadow-md backdrop-blur-md inline-flex items-center gap-1">
                       <span>⏳</span>
-                      {isFa ? 'در انتظار تایید' : 'Pending'}
+                      {t("Pending")}
                     </span>
                   ) : (
                     <span className="absolute top-3 start-3 text-[9px] font-black px-2 py-1 rounded-full bg-amber-500/90 text-stone-950 shadow-md backdrop-blur-md inline-flex items-center gap-1">
                       <Icon name="shield" size={9} />
-                      {isFa ? 'مربی رسمی فدراسیون' : 'Certified'}
+                      {t("Certified")}
                     </span>
                   )}
 
@@ -604,7 +605,7 @@ export default function CoachBrowsePanel({ S, update, toast, close, isFa = true,
 
                       <div className="relative flex items-center justify-between gap-2 leading-none">
                         <span className="text-[8.5px] font-bold text-[var(--label-3)]">
-                          {isFa ? 'شهریه ماهانه' : 'Monthly'}
+                          {t("Monthly")}
                         </span>
                       </div>
                       <div className="relative flex items-baseline gap-1 mt-1 min-w-0">
@@ -612,7 +613,7 @@ export default function CoachBrowsePanel({ S, update, toast, close, isFa = true,
                           {formatToman(price)}
                         </span>
                         <span className="text-[8px] font-bold text-[var(--label-3)] shrink-0">
-                          {isFa ? 'تومان / ماه' : 'Toman / mo'}
+                          {t("Toman / mo")}
                         </span>
                       </div>
                     </div>
@@ -621,7 +622,7 @@ export default function CoachBrowsePanel({ S, update, toast, close, isFa = true,
                     <div className="relative shrink-0 w-[84px] overflow-hidden rounded-2xl border border-[var(--sep)] bg-gradient-to-b from-[var(--surface-2)] to-[var(--surface)] px-2 py-2 flex flex-col justify-between">
                       <span className="pointer-events-none absolute inset-x-2 top-0 h-px bg-gradient-to-r from-transparent via-white/60 to-transparent" />
                       <div className="text-[8px] font-bold text-amber-600 dark:text-amber-400 leading-none text-center truncate">
-                        {isFa ? 'ورزشکار آنلاین' : 'Online Trainees'}
+                        {t("Online Trainees")}
                       </div>
                       <div className="flex items-center justify-center gap-1 mt-1 leading-none">
                         <Icon name="sparkles" size={11} className="text-amber-500 dark:text-amber-300 shrink-0" />
@@ -655,7 +656,7 @@ export default function CoachBrowsePanel({ S, update, toast, close, isFa = true,
       )}
 
       {loadingRequest && (
-        <span className="sr-only">{isFa ? 'در حال بررسی درخواست شما' : 'Checking your request'}</span>
+        <span className="sr-only">{t("Checking your request")}</span>
       )}
     </>
   )

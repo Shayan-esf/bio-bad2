@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { uid } from '@shared/lib/i18n/format.js'
-import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
+import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import { lastBW } from '../../../../workout/lib/history/history.js'
 import { useUI } from '@store/ui/useUI.js'
 import {
@@ -164,7 +164,7 @@ export default function NutritionSettingsSection({
           title: fields.title,
           type: creatineOnly ? 'creatine' : 'protein',
           amount: 1,
-          unit: isFa ? 'سروینگ' : 'serving',
+          unit: t("serving"),
           proteinGrams: fields.proteinGrams,
           creatineGrams: fields.creatineGrams,
           icon: creatineOnly ? 'bolt' : 'cup',
@@ -183,7 +183,7 @@ export default function NutritionSettingsSection({
           id: `p-${uid()}`,
           type: creatineOnly ? 'creatine' : 'protein',
           amount: 1,
-          unit: isFa ? 'سروینگ' : 'serving',
+          unit: t("serving"),
           icon: creatineOnly ? 'bolt' : 'cup',
           tone: 'blue',
         }
@@ -221,12 +221,12 @@ export default function NutritionSettingsSection({
 
   const handleDeletePreset = id => {
     onUpdatePresets(current => current.filter(p => p.id !== id))
-    toast?.(isFa ? 'منبع حذف شد.' : 'Preset removed')
+    toast?.(t("Preset removed"))
   }
 
   const handleResetPresets = () => {
     onUpdatePresets(() => [...DEFAULT_NUTRITION_PRESETS])
-    toast?.(isFa ? 'پریست‌ها به حالت پیش‌فرض بازگشت.' : 'Presets reset to default')
+    toast?.(t("Presets reset to default"))
   }
 
   const calculatedSmartProtein = currentWeight ? Math.round(currentWeight * ratio) : Math.round(160)

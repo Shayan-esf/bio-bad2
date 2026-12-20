@@ -74,7 +74,7 @@ function WeightStackPickerSheet({ ex, current, onPick, close }) {
   const unit = useStore(s => s.S.unit)
   return (
     <>
-      <h3>{isFa ? 'پله وزنه دستگاه (Weight stack)' : 'Weight stack'}</h3>
+      <h3>{t("Weight stack")}</h3>
       <div className={`muted small ${exerciseNameClass(ex)}`} style={{ marginBottom: 12 }}>
         {exerciseNameFor(ex)}
       </div>
@@ -82,7 +82,7 @@ function WeightStackPickerSheet({ ex, current, onPick, close }) {
         {WEIGHT_STACK_OPTIONS.map(step => {
           const active = (step == null && current == null) || step === current
           const label = step == null
-            ? (isFa ? 'خاموش: پله‌های عادی وزنه' : 'Off: normal weight steps')
+            ? (t("Off: normal weight steps"))
             : `${fmtNum(step)} ${unit}`
           return (
             <button
@@ -106,7 +106,7 @@ function ProgressionPickerSheet({ ex, current, onPick, close }) {
   const options = POLICIES_FOR.reps || ['off', 'linear', 'double', 'triple']
   return (
     <>
-      <h3>{isFa ? 'الگوی پیشرفت (Progression)' : t('Progression')}</h3>
+      <h3>{t("Progression")}</h3>
       <div className={`muted small ${exerciseNameClass(ex)}`} style={{ marginBottom: 12 }}>
         {exerciseNameFor(ex)}
       </div>
@@ -160,7 +160,7 @@ export function ExerciseSettingsSheet({ ex, close }) {
   const shareLabel = isFa ? `${toPersianDigits(cfg.bodyweightShare)} ٪` : `${cfg.bodyweightShare} %`
   const stackSubtitle = cfg.weightStack
     ? (isFa ? `هر پله ${fmtNum(cfg.weightStack)} ${st.unit}` : `${fmtNum(cfg.weightStack)} ${st.unit} steps`)
-    : (isFa ? 'خاموش: پله‌های عادی وزنه' : 'Off: normal weight steps')
+    : (t("Off: normal weight steps"))
   const progLabel = t(POLICY_NAME[cfg.prog] || cfg.prog)
 
   return (
@@ -176,7 +176,7 @@ export function ExerciseSettingsSheet({ ex, close }) {
         </button>
         <div className="exset-header-text">
           <h3 className="exset-title">
-            {isFa ? 'تنظیمات این حرکت' : 'Settings for this exercise'}
+            {t("Settings for this exercise")}
           </h3>
           <div className={`exset-sub ${exerciseNameClass(ex)}`}>
             {exerciseNameFor(ex)}
@@ -191,8 +191,8 @@ export function ExerciseSettingsSheet({ ex, close }) {
         <Row
           icon="scale"
           iconTint="var(--blue)"
-          title={isFa ? 'فقط تکرار (بدون وزنه)' : 'Reps only'}
-          subtitle={isFa ? 'ثبت این حرکت بدون وزنه.' : 'Log this exercise without weight.'}
+          title={t("Reps only")}
+          subtitle={t("Log this exercise without weight.")}
         >
           <Switch checked={cfg.repsOnly} onChange={v => patch('repsOnly', v)} />
         </Row>
@@ -200,7 +200,7 @@ export function ExerciseSettingsSheet({ ex, close }) {
         <Row
           icon="repeat"
           iconTint="var(--teal)"
-          title={isFa ? 'هر طرف جداگانه' : 'Each side'}
+          title={t("Each side")}
           subtitle={isFa
             ? 'تکرارهای چپ و راست را جداگانه ثبت کن. پیشرفت بر اساس سمت ضعیف‌تر پیش می‌رود.'
             : 'Log the left and right reps separately. Progression follows the weaker side.'}
@@ -211,10 +211,10 @@ export function ExerciseSettingsSheet({ ex, close }) {
         <Row
           icon="timer"
           iconTint="var(--orange)"
-          title={isFa ? 'استراحت برای این حرکت' : t('Rest for this exercise')}
+          title={t("Rest for this exercise")}
           subtitle={cfg.restSec > 0
-            ? (isFa ? 'زمان اختصاصی این حرکت' : 'Custom rest for this exercise')
-            : (isFa ? 'استفاده از پیش‌فرض شما' : 'Using your default')}
+            ? (t("Custom rest for this exercise"))
+            : (t("Using your default"))}
         >
           <InlineStepper
             valueText={restLabel}
@@ -223,7 +223,7 @@ export function ExerciseSettingsSheet({ ex, close }) {
             decLabel={t('Decrease')}
             incLabel={t('Increase')}
             onValueClick={() => durationSheet({
-              title: isFa ? 'استراحت برای این حرکت' : t('Rest for this exercise'),
+              title: t("Rest for this exercise"),
               value: cfg.restSec,
               max: REST_MAX,
               off: isFa ? `پیش‌فرض (${fmtRest(st.restSec)})` : t('Default ({0})', fmtRest(st.restSec)),
@@ -238,8 +238,8 @@ export function ExerciseSettingsSheet({ ex, close }) {
         <Row
           icon="dumbbell"
           iconTint="var(--indigo)"
-          title={isFa ? 'وزن هالتر یا سورتمه' : 'Bar or sled weight'}
-          subtitle={isFa ? 'در محاسبه‌گر صفحه‌ها استفاده می‌شود' : 'Used by the plate calculator'}
+          title={t("Bar or sled weight")}
+          subtitle={t("Used by the plate calculator")}
         >
           <InlineStepper
             valueText={barLabel}
@@ -254,7 +254,7 @@ export function ExerciseSettingsSheet({ ex, close }) {
         <Row
           icon="compact"
           iconTint="var(--purple)"
-          title={isFa ? 'استک وزنه (پله دستگاه)' : 'Weight stack'}
+          title={t("Weight stack")}
           subtitle={stackSubtitle}
           accessory="chevron"
           onClick={() => ui().openSheet(c => (
@@ -270,7 +270,7 @@ export function ExerciseSettingsSheet({ ex, close }) {
         <Row
           icon="sparkles"
           iconTint="var(--yellow)"
-          title={isFa ? 'پیشنهاد در تمرین‌های سریع' : 'Suggest in quick workouts'}
+          title={t("Suggest in quick workouts")}
           subtitle={isFa
             ? 'خاموش بودن باعث می‌شود در انتخاب‌های خودکار نیاید. همچنان می‌توانید دستی اضافه‌اش کنید.'
             : 'Off keeps it out of the picks made for you. You can still add it by hand.'}
@@ -281,7 +281,7 @@ export function ExerciseSettingsSheet({ ex, close }) {
         <Row
           icon="figureStrength"
           iconTint="var(--acc)"
-          title={isFa ? 'محاسبه وزن بدن' : 'Count your body weight'}
+          title={t("Count your body weight")}
           subtitle={isFa
             ? 'حجم تمرین از وزن بدن آن روز به‌علاوه وزنه اضافه‌شده (منهای کمک در دستگاه‌های کمکی) استفاده می‌کند. رکوردها همچنان از وزنه اضافه‌شده استفاده می‌کنند.'
             : 'Volume uses your body weight that day plus the added weight (minus the help on assisted ones). Records still use the added weight.'}
@@ -292,7 +292,7 @@ export function ExerciseSettingsSheet({ ex, close }) {
         <Row
           icon="target"
           iconTint="var(--green)"
-          title={isFa ? 'سهم از وزن بدن' : 'Share of body weight'}
+          title={t("Share of body weight")}
           subtitle={isFa
             ? 'چه درصدی از وزن خود را جابه‌جا می‌کنید. شنا حدود ۶۵٪ و بارفیکس و اسکوات ۱۰۰٪ است.'
             : 'How much of your weight you move. Push-ups are about 65 %, pull-ups and squats 100 %.'}
@@ -311,7 +311,7 @@ export function ExerciseSettingsSheet({ ex, close }) {
         <Row
           icon="arrowDown"
           iconTint="var(--pink)"
-          title={isFa ? 'دستگاه کمکی' : 'Assisted machine'}
+          title={t("Assisted machine")}
           subtitle={isFa
             ? 'وزنه به شما کمک می‌کند، پس کمتر بهتر است: رکوردها و پیشنهادهای شما رو به پایین می‌رود.'
             : 'The weight helps you, so less is better: your records and suggestions go down.'}
@@ -322,7 +322,7 @@ export function ExerciseSettingsSheet({ ex, close }) {
         <Row
           icon="trendingUp"
           iconTint="var(--blue)"
-          title={isFa ? 'پیشرفت' : t('Progression')}
+          title={t("Progression")}
           value={progLabel}
           accessory="chevron"
           onClick={() => ui().openSheet(c => (
@@ -338,7 +338,7 @@ export function ExerciseSettingsSheet({ ex, close }) {
         <Row
           icon="steps"
           iconTint="var(--orange)"
-          title={isFa ? 'شروع با ست‌های گرم‌کردن' : 'Start with warm-up sets'}
+          title={t("Start with warm-up sets")}
           subtitle={isFa
             ? 'ست‌های گرم‌کردن به‌صورت خودکار قبل از ست‌های اصلی اضافه می‌شوند.'
             : 'Warm-up sets are added automatically before work sets.'}

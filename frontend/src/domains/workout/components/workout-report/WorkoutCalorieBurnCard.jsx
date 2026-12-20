@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import { useEffect, useMemo, useState } from 'react'
 import { api } from '@shared/api/api.js'
 import CardIcon from '@shared/ui/CardIcon.jsx'
@@ -119,8 +120,8 @@ export default function WorkoutCalorieBurnCard({ workout, st, isFa = true }) {
   }, [requestKey, workout, profilePayload, localBurn])
 
   const [breakdownOpen, setBreakdownOpen] = useState(false)
-  const title = isFa ? 'کالری مصرفی این تمرین' : 'Session Calorie Burn'
-  const ariaLabel = isFa ? 'کالری مصرفی این تمرین' : 'Workout Calorie Burn'
+  const title = t("Session Calorie Burn")
+  const ariaLabel = t("Workout Calorie Burn")
 
   if (loading && !burn) {
     return (
@@ -165,10 +166,10 @@ export default function WorkoutCalorieBurnCard({ workout, st, isFa = true }) {
   }, null)
 
   const intensityLabel = intensity === 'light'
-    ? (isFa ? 'سبک' : 'Light')
+    ? (t("Light"))
     : intensity === 'moderate'
-      ? (isFa ? 'متوسط' : 'Moderate')
-      : (isFa ? 'شدید' : 'Vigorous')
+      ? (t("Moderate"))
+      : (t("Vigorous"))
 
   const defaultWeight = burn.weightBasis === 'default_70kg'
 
@@ -189,7 +190,7 @@ export default function WorkoutCalorieBurnCard({ workout, st, isFa = true }) {
         <span
           className="workout-recap-burn-met"
           data-intensity={intensity}
-          title={isFa ? 'میانگین شدت متابولیک این جلسه' : 'Average metabolic intensity of this session'}
+          title={t("Average metabolic intensity of this session")}
         >
           <i aria-hidden="true" />
           <strong dir="ltr">{num(met)}</strong>
@@ -200,25 +201,25 @@ export default function WorkoutCalorieBurnCard({ workout, st, isFa = true }) {
       {/* 2. Hero: the number a person came for, plus the two that explain it */}
       <div className="workout-recap-burn-hero">
         <span className="workout-recap-burn-hero-label">
-          {isFa ? 'مجموع کالری سوزانده‌شده' : 'Total energy burned'}
+          {t("Total energy burned")}
         </span>
         <div className="workout-recap-burn-hero-value">
           <strong>{num(burn.grossKcal)}</strong>
-          <span>{isFa ? 'کیلوکالری' : 'kcal'}</span>
+          <span>{t("kcal")}</span>
         </div>
 
         <div className="workout-recap-burn-metrics">
           <div className="workout-recap-burn-metric">
-            <b>{num(burn.netActiveKcal)}<small>{isFa ? 'کیلوکالری' : 'kcal'}</small></b>
-            <span>{isFa ? 'خالص فعال' : 'Net active'}</span>
+            <b>{num(burn.netActiveKcal)}<small>{t("kcal")}</small></b>
+            <span>{t("Net active")}</span>
           </div>
           <div className="workout-recap-burn-metric">
-            <b>{num(burn.kcalPerMin)}<small>{isFa ? 'در دقیقه' : '/min'}</small></b>
-            <span>{isFa ? 'سرعت سوزش' : 'Burn rate'}</span>
+            <b>{num(burn.kcalPerMin)}<small>{t("/min")}</small></b>
+            <span>{t("Burn rate")}</span>
           </div>
           <div className="workout-recap-burn-metric">
             <b>{activePct == null ? '—' : pct(activePct)}</b>
-            <span>{isFa ? 'کار فعال' : 'Active time'}</span>
+            <span>{t("Active time")}</span>
           </div>
         </div>
       </div>
@@ -227,7 +228,7 @@ export default function WorkoutCalorieBurnCard({ workout, st, isFa = true }) {
       {met > 0 && (
         <div className="workout-recap-burn-scale-wrap">
           <div className="workout-recap-burn-scale-head">
-            <span>{isFa ? 'شدت جلسه' : 'Session intensity'}</span>
+            <span>{t("Session intensity")}</span>
             <b>{intensityLabel}</b>
           </div>
           <div
@@ -251,13 +252,13 @@ export default function WorkoutCalorieBurnCard({ workout, st, isFa = true }) {
           </div>
           <div className="workout-recap-burn-bands-labels" aria-hidden="true">
             <span data-band="light" data-active={intensity === 'light' || undefined} style={{ width: `${metPct(3)}%` }}>
-              {isFa ? 'سبک' : 'Light'}
+              {t("Light")}
             </span>
             <span data-band="moderate" data-active={intensity === 'moderate' || undefined} style={{ width: `${metPct(6) - metPct(3)}%` }}>
-              {isFa ? 'متوسط' : 'Moderate'}
+              {t("Moderate")}
             </span>
             <span data-band="vigorous" data-active={intensity === 'vigorous' || undefined} style={{ width: `${100 - metPct(6)}%` }}>
-              {isFa ? 'شدید' : 'Vigorous'}
+              {t("Vigorous")}
             </span>
           </div>
         </div>
@@ -314,11 +315,11 @@ export default function WorkoutCalorieBurnCard({ workout, st, isFa = true }) {
                     <span className="workout-recap-burn-dot" style={{ background: seg.meta.color }} aria-hidden="true" />
                     <span className="workout-recap-burn-bucket-name">{isFa ? (seg.meta.fa || seg.labelFa) : seg.meta.en}</span>
                     <span className="workout-recap-burn-bucket-min">
-                      {num(Math.round(seg.minutes))} {isFa ? 'دقیقه' : 'min'}
+                      {num(Math.round(seg.minutes))} {t("min")}
                     </span>
                     <span className="workout-recap-burn-bucket-kcal">
                       {num(seg.kcal)}
-                      <small>{isFa ? 'کالری' : 'kcal'}</small>
+                      <small>{t("kcal")}</small>
                     </span>
                     <span className="workout-recap-burn-bucket-share">{pct(shareOf(seg))}</span>
                   </li>

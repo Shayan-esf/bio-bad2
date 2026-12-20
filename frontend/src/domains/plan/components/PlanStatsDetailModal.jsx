@@ -1,6 +1,6 @@
 import { useState, useMemo, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
+import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import Icon from '@shared/ui/Icon.jsx'
 import StatAchievementPanel from '@shared/ui/stat-widgets/StatAchievementPanel.jsx'
 import StatAchievementUgcPanel from '@shared/ui/stat-widgets/StatAchievementUgcPanel.jsx'
@@ -114,7 +114,7 @@ export default function PlanStatsDetailModal({
               type="button"
               onClick={onClose}
               className="w-9 h-9 rounded-full bg-black/[0.04] hover:bg-black/[0.08] dark:bg-white/[0.07] dark:hover:bg-white/[0.12] text-[#52525B] dark:text-slate-300 flex items-center justify-center transition-colors cursor-pointer shrink-0"
-              aria-label={isFa ? 'بستن' : 'Close'}
+              aria-label={t("Close")}
             >
               <Icon name="xmark" size={16} />
             </button>
@@ -164,7 +164,7 @@ export default function PlanStatsDetailModal({
             <div className="p-4 rounded-[20px] bg-black/[0.03] dark:bg-white/[0.045] space-y-3">
               <div className="flex items-baseline justify-between gap-2">
                 <span className="text-[12px] font-semibold text-[#64748B] dark:text-slate-400">
-                  {isFa ? 'مقدار فعلی برنامه' : 'Current Value'}
+                  {t("Current Value")}
                 </span>
                 <div className="flex items-baseline gap-1 tabular-nums">
                   <span className="text-[26px] font-black leading-none text-[#0A090A] dark:text-white">
@@ -209,7 +209,7 @@ export default function PlanStatsDetailModal({
               className="w-full min-h-[48px] py-3 rounded-[16px] bg-[#0A090A] hover:bg-[#222022] dark:bg-white dark:hover:bg-slate-100 text-white dark:text-[#0A090A] font-extrabold text-[14px] transition-all cursor-pointer flex items-center justify-center gap-1.5 active:scale-[0.985]"
             >
               <Icon name="check" size={16} />
-              <span>{isFa ? 'متوجه شدم' : 'Got it'}</span>
+              <span>{t("Got it")}</span>
             </button>
           </div>
         </motion.div>

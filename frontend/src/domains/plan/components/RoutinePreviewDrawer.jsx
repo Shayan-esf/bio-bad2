@@ -57,13 +57,13 @@ export default function RoutinePreviewDrawer({ routine, nav, logged = false }) {
   if (!exercises.length) {
     return (
       <div className="p-3.5 rounded-2xl bg-[var(--surface-2)] border border-[var(--sep)] text-center text-xs text-[var(--label-2)]">
-        {isFa ? 'هیچ حرکتی در این روتین ثبت نشده است.' : t('No exercises in this routine yet.')}
+        {t("No exercises in this routine yet.")}
         <button
           type="button"
           className="mt-2 text-xs font-bold text-blue-600 block mx-auto underline cursor-pointer bg-transparent border-0"
           onClick={handleOpen}
         >
-          {isFa ? '+ افزودن حرکات به روتین' : t('+ Add exercises')}
+          {t("+ Add exercises")}
         </button>
       </div>
     )
@@ -73,7 +73,7 @@ export default function RoutinePreviewDrawer({ routine, nav, logged = false }) {
     <div className="flex flex-col gap-2 pt-2 border-t border-[var(--sep)]">
       <div className="flex items-center justify-between text-[11px] font-bold text-[var(--label-2)] px-1">
         <div className="flex items-center gap-2">
-          <span>{logged ? (isFa ? 'حرکات ثبت‌شده' : 'Logged exercises') : (isFa ? 'حرکات این روتین' : t('Routine exercises'))}</span>
+          <span>{logged ? (t("Logged exercises")) : (t("Routine exercises"))}</span>
           {!logged && estimatedWorkoutMinutes > 0 && (
             <span className="inline-flex items-center gap-1 text-blue-600 dark:text-blue-400 font-extrabold">
               <Icon name="clock" style={{ fontSize: 11 }} />
@@ -87,7 +87,7 @@ export default function RoutinePreviewDrawer({ routine, nav, logged = false }) {
           onClick={handleOpen}
         >
           <Icon name="pencil" style={{ fontSize: 11 }} />
-          <span>{isFa ? 'ویرایش حرکات' : t('Edit')}</span>
+          <span>{t("Edit")}</span>
         </button>}
       </div>
 
@@ -120,13 +120,13 @@ export default function RoutinePreviewDrawer({ routine, nav, logged = false }) {
                 const ex = def || { id: item.id, n: name, bp: item.bodyPart || 'other' }
                 const format = value => isFa ? toPersianDigits(value) : String(value)
                 exerciseDetailSheet(ex, [
-                  { label: isFa ? 'ست' : 'Sets', value: format(sets) },
-                  ...(!logged ? [{ label: isFa ? 'تکرار' : 'Reps', value: format(reps) }] : []),
-                  ...(weight > 0 ? [{ label: isFa ? 'وزنه' : 'Load', value: format(weight) + ' ' + (S?.unit || 'kg') }] : []),
-                  ...(rest ? [{ label: isFa ? 'استراحت' : 'Rest', value: format(rest) }] : []),
+                  { label: t("Sets"), value: format(sets) },
+                  ...(!logged ? [{ label: t("Reps"), value: format(reps) }] : []),
+                  ...(weight > 0 ? [{ label: t("Load"), value: format(weight) + ' ' + (S?.unit || 'kg') }] : []),
+                  ...(rest ? [{ label: t("Rest"), value: format(rest) }] : []),
                 ])
               }}
-              title={isFa ? 'مشاهده جزئیات حرکت' : t('View exercise details')}
+              title={t("View exercise details")}
               className="flex items-center gap-2.5 p-2 rounded-xl bg-[var(--surface-2)]/80 hover:bg-[var(--surface-3)] active:scale-[0.99] transition-all cursor-pointer text-start select-none"
             >
               {/* Index Number */}

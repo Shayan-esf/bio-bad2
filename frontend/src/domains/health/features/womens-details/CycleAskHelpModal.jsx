@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
+import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import Icon from '@shared/ui/Icon.jsx'
 import { ASK_FOR_HELP_MESSAGES, MOCK_COMPANIONS } from '../../lib/womens/womens-model.js'
 
@@ -61,7 +61,7 @@ export default function CycleAskHelpModal({
 
           {/* 1. Recipient selector */}
           <h4 className="text-[13px] font-extrabold text-[#0A090A] dark:text-white m-0 mb-2.5">
-            {isFa ? 'از کی کمک می‌خوای؟' : 'Who do you want to ask?'}
+            {t("Who do you want to ask?")}
           </h4>
 
           <div className="flex flex-wrap gap-[7px] mb-4">
@@ -86,7 +86,7 @@ export default function CycleAskHelpModal({
 
           {/* 2. Message selector */}
           <h4 className="text-[13px] font-extrabold text-[#0A090A] dark:text-white m-0 mb-1">
-            {isFa ? 'چی بگم؟' : 'What should I say?'}
+            {t("What should I say?")}
           </h4>
           <p className="text-[9.5px] text-[#777677] dark:text-slate-400 m-0 mb-2.5">
             {isFa
@@ -127,7 +127,7 @@ export default function CycleAskHelpModal({
             className="w-full h-[48px] rounded-[16px] text-[12.5px] font-extrabold transition-all cursor-pointer disabled:cursor-not-allowed disabled:bg-[#ECECEE] dark:disabled:bg-slate-800 disabled:text-[#777677] bg-[#FF4D6D] hover:bg-[#f23f60] text-white active:scale-[0.99]"
           >
             {!selectedMsg
-              ? (isFa ? 'یک پیام انتخاب کن' : 'Select a message')
+              ? (t("Select a message"))
               : (isFa ? `فرستادن به ${activeRecipient?.name}` : `Send to ${activeRecipient?.name}`)}
           </button>
         </motion.div>

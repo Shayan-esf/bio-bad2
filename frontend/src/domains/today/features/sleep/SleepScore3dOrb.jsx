@@ -1,6 +1,6 @@
 import { useId, useMemo } from 'react'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
-import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
+import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 
 /**
  * SleepScore3dOrb
@@ -210,7 +210,7 @@ export default function SleepScore3dOrb({
           {score != null ? (isFa ? toPersianDigits(clampedScore) : clampedScore) : '--'}
         </span>
         <span className="text-[9px] font-extrabold uppercase text-sky-100 tracking-wider leading-none mt-0.5 opacity-90 drop-shadow-[0_1px_2px_rgba(0,0,0,0.5)]">
-          {isFa ? 'امتیاز' : 'Score'}
+          {t("Score")}
         </span>
       </div>
     </div>

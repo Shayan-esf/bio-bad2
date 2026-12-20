@@ -362,7 +362,7 @@ export function renderStep16({
         </div>
 
         {/* Regular Supplements Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1 max-h-[36vh] overflow-y-auto px-0.5">
+        <div className="analysis-inline-list grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1 max-h-[36vh] overflow-y-auto px-0.5">
           {SUPPLEMENT_OPTIONS.filter(s => s.id !== 'none').map(s => {
             const sel = supplements.includes(s.id)
             return (

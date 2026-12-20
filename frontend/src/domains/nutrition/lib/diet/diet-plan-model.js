@@ -2,6 +2,7 @@
 // active-plan accessor used by every mutation, calorie-ceiling clamping, and the
 // blank/preset plan builders.
 
+import { t } from '@shared/lib/i18n/i18n-core.js'
 import { DEFAULT_DIET_PLAN, getDayRegimen } from './diet-service.js'
 
 export const KCAL_CEILING_MIN = 800
@@ -52,8 +53,8 @@ export function clampCalorieCeiling(value) {
 export function buildBlankDietPlan(isFa, todayISO) {
   return {
     id: `plan_${Date.now()}`,
-    title: isFa ? 'برنامه رژیم اختصاصی من' : 'My Custom Diet Plan',
-    author: isFa ? 'ورزشکار' : 'Self',
+    title: t("My Custom Diet Plan"),
+    author: t("Self"),
     authorRole: 'user',
     createdAt: todayISO,
     updatedAt: todayISO,
@@ -74,7 +75,7 @@ export function buildUserPresetPlan(presetPlan, { authorName, isFa, todayISO }) 
   return {
     ...presetPlan,
     id: `plan_${Date.now()}`,
-    author: authorName || (isFa ? 'ورزشکار' : 'Self'),
+    author: authorName || (t("Self")),
     authorRole: 'user',
     createdAt: todayISO,
     updatedAt: todayISO,

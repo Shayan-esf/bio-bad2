@@ -24,7 +24,7 @@ export function openMore(ctx) {
     titleClass: exerciseNameClass(ex),
     sections: [
       { title: t('Today'), items: [
-        { icon: 'camera', label: t('مربی هوشمند با دوربین (AI Vision)'), onClick: () => setVisionModalOpen(true) },
+        { icon: 'camera', label: t('AI Camera Coach (AI Vision)'), onClick: () => setVisionModalOpen(true) },
         onSwap && { icon: 'swap', label: t('Swap exercise'), onClick: onSwap, disabled: busy },
         { icon: 'sunrise', label: t('Add warm-up set'), onClick: onAddWarmup },
         { icon: 'note', label: entry.note ? t('Edit note') : t('Add note'), sub: entry.note || undefined, onClick: () => exerciseNoteSheet(entryIdx) },

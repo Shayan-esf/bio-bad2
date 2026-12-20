@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import { useState } from 'react'
 import CardIcon from '@shared/ui/CardIcon.jsx'
 import { fmtHM } from '@domains/nutrition/lib/fasting/fasting.js'
@@ -29,24 +30,24 @@ export default function FastingWeekStrip({ entries, sessions, now, isFa }) {
   const statusLabel = day => {
     const status = statusOf(day)
     return {
-      met: isFa ? 'هدف تکمیل شد' : 'Goal reached',
-      logged: isFa ? 'ناشتایی ثبت شد' : 'Fast logged',
-      missed: isFa ? 'برنامه بدون ثبت' : 'Planned fast not logged',
-      planned: isFa ? 'در برنامه' : 'Planned',
-      none: isFa ? 'ثبت نشده' : 'No entry',
+      met: t("Goal reached"),
+      logged: t("Fast logged"),
+      missed: t("Planned fast not logged"),
+      planned: t("Planned"),
+      none: t("No entry"),
     }[status]
   }
 
   return (
-    <section className="card mb-4 p-4" aria-label={isFa ? 'تقویم هفتگی ناشتایی' : 'Fasting week'}>
+    <section className="card mb-4 p-4" aria-label={t("Fasting week")}>
       <div className="flex items-center gap-2">
         <CardIcon name="calendar" tone="blue" size="sm" />
         <div>
-          <h2 className="m-0 text-sm font-black text-[var(--label)]">{isFa ? 'این هفته' : 'This week'}</h2>
-          <p className="m-0 mt-0.5 text-[10px] text-[var(--label-3)]">{isFa ? 'شنبه تا جمعه · بر اساس ثبت‌ها و برنامهٔ واقعی' : 'Saturday to Friday · logged and planned fasts'}</p>
+          <h2 className="m-0 text-sm font-black text-[var(--label)]">{t("This week")}</h2>
+          <p className="m-0 mt-0.5 text-[10px] text-[var(--label-3)]">{t("Saturday to Friday · logged and planned fasts")}</p>
         </div>
       </div>
-      <div className="mt-3 grid grid-cols-7 gap-1" role="group" aria-label={isFa ? 'روزهای هفته' : 'Days of the week'}>
+      <div className="mt-3 grid grid-cols-7 gap-1" role="group" aria-label={t("Days of the week")}>
         {days.map(day => {
           const status = statusOf(day)
           const chosen = active.id === day.id
@@ -59,7 +60,7 @@ export default function FastingWeekStrip({ entries, sessions, now, isFa }) {
       </div>
       <p className="mb-0 mt-3 rounded-xl bg-blue-500/[0.07] p-2.5 text-xs text-[var(--label-2)]" aria-live="polite">
         <strong className="text-[var(--label)]">{dateLabel.format(active.date)}:</strong>{' '}{statusLabel(active)}
-        {active.logged.length > 0 && ` · ${number.format(active.logged.length)} ${isFa ? 'جلسه' : 'fasts'} · ${fmtHM(active.logged.reduce((sum, entry) => sum + entry.duration, 0), isFa)}`}
+        {active.logged.length > 0 && ` · ${number.format(active.logged.length)} ${t("fasts")} · ${fmtHM(active.logged.reduce((sum, entry) => sum + entry.duration, 0), isFa)}`}
       </p>
     </section>
   )

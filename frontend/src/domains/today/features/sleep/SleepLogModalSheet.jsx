@@ -1,7 +1,7 @@
 import { useState, useMemo } from 'react'
 import { useStore } from '@store/core/useStore.js'
 import { useUI } from '@store/ui/useUI.js'
-import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
+import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { todayISO } from '@shared/lib/i18n/format.js'
 import {
@@ -98,7 +98,7 @@ export default function SleepLogModalSheet({
           </div>
           <div>
             <h3 className="m-0 text-[16px] font-black text-[var(--label)] tracking-tight">
-              {isFa ? 'خوداظهاری خواب و ریکاوری' : 'Self-Report Sleep & Recovery'}
+              {t("Self-Report Sleep & Recovery")}
             </h3>
             <p className="m-0 text-[11.5px] text-[var(--label-2)] mt-0.5 font-medium">
               {isFa
@@ -131,7 +131,7 @@ export default function SleepLogModalSheet({
         <div className="p-3 rounded-2xl bg-[var(--surface-subcard)] border border-black/[0.04] dark:border-white/[0.05] transition-all">
           <div className="flex items-center gap-1.5 text-[11.5px] font-bold text-[var(--label-2)] mb-2">
             <Icon name="moon" style={{ fontSize: 13, color: '#0284C7' }} />
-            <span>{isFa ? 'ساعت به تخت رفتن' : 'Bedtime'}</span>
+            <span>{t("Bedtime")}</span>
           </div>
           <CaffeineTimePicker24
             value={bedTime}
@@ -146,7 +146,7 @@ export default function SleepLogModalSheet({
         <div className="p-3 rounded-2xl bg-[var(--surface-subcard)] border border-black/[0.04] dark:border-white/[0.05] transition-all">
           <div className="flex items-center gap-1.5 text-[11.5px] font-bold text-[var(--label-2)] mb-2">
             <Icon name="sun" style={{ fontSize: 13, color: '#F59E0B' }} />
-            <span>{isFa ? 'ساعت بیدار شدن' : 'Wake Time'}</span>
+            <span>{t("Wake Time")}</span>
           </div>
           <CaffeineTimePicker24
             value={wakeTime}
@@ -164,7 +164,7 @@ export default function SleepLogModalSheet({
         <div className="flex items-center gap-2">
           <Icon name="clock" style={{ fontSize: 16, color: '#0284C7' }} />
           <span className="text-[12.5px] font-bold text-[var(--label)]">
-            {isFa ? 'مدت خواب اصلی:' : 'Main Sleep:'}
+            {t("Main Sleep:")}
           </span>
         </div>
         <div className="text-[14px] font-black text-[#0284C7]">
@@ -177,10 +177,10 @@ export default function SleepLogModalSheet({
         <div className="flex items-center justify-between mb-2">
           <label className="text-[12.5px] font-extrabold text-[var(--label)] flex items-center gap-1.5">
             <Icon name="bolt" style={{ fontSize: 14, color: '#0EA5E9' }} />
-            <span>{isFa ? 'خواب کوتاه و چرت نیمروزی (Nap)' : 'Nap & Day Rest'}</span>
+            <span>{t("Nap & Day Rest")}</span>
           </label>
           <span className="text-[11.5px] font-bold text-[#0EA5E9]">
-            {napMinutes > 0 ? `+${toPersianDigits(napMinutes)} دقیقه` : isFa ? 'بدون چرت' : 'None'}
+            {napMinutes > 0 ? `+${toPersianDigits(napMinutes)} دقیقه` : t("None")}
           </span>
         </div>
 
@@ -213,7 +213,7 @@ export default function SleepLogModalSheet({
       {/* 4. Subjective Quality */}
       <div>
         <label className="text-[12.5px] font-extrabold text-[var(--label)] block mb-2">
-          {isFa ? 'کیفیت و عمق خواب' : 'Perceived Sleep Quality'}
+          {t("Perceived Sleep Quality")}
         </label>
         <div className="grid grid-cols-5 gap-1.5">
           {SLEEP_QUALITY_OPTIONS.map(opt => {
@@ -244,7 +244,7 @@ export default function SleepLogModalSheet({
       {/* 5. Lifestyle & Environmental Factors */}
       <div>
         <label className="text-[12.5px] font-extrabold text-[var(--label)] block mb-2">
-          {isFa ? 'عوامل محیطی و رفتاری موثر' : 'Sleep Context & Factors'}
+          {t("Sleep Context & Factors")}
         </label>
         <div className="flex flex-wrap gap-1.5">
           {SLEEP_FACTORS.map(fac => {
@@ -274,15 +274,15 @@ export default function SleepLogModalSheet({
       {/* 6. Total Summary & Strain Alignment */}
       <div className="p-3.5 rounded-2xl bg-[var(--surface-subcard)] border border-black/[0.05] space-y-1.5">
         <div className="flex items-center justify-between text-[12px]">
-          <span className="text-[var(--label-2)]">{isFa ? 'مجموع خواب ۲۴ ساعته:' : 'Total 24h Sleep:'}</span>
+          <span className="text-[var(--label-2)]">{t("Total 24h Sleep:")}</span>
           <span className="font-extrabold text-[var(--label)]">{formatDurationFa(totalDuration)}</span>
         </div>
         <div className="flex items-center justify-between text-[12px]">
-          <span className="text-[var(--label-2)]">{isFa ? 'خواب مورد نیاز تمرین:' : 'Adaptive Need:'}</span>
+          <span className="text-[var(--label-2)]">{t("Adaptive Need:")}</span>
           <span className="font-extrabold text-[var(--label)]">{formatDurationFa(needInfo.needMinutes)}</span>
         </div>
         <div className="flex items-center justify-between text-[12px]">
-          <span className="text-[var(--label-2)]">{isFa ? 'تراز کسری / مازاد خواب:' : 'Sleep Delta:'}</span>
+          <span className="text-[var(--label-2)]">{t("Sleep Delta:")}</span>
           <span
             className="font-black"
             style={{ color: totalDuration >= needInfo.needMinutes ? '#10B981' : '#EF4444' }}
@@ -301,7 +301,7 @@ export default function SleepLogModalSheet({
         className="w-full py-3.5 rounded-2xl bg-[#0284C7] hover:bg-[#0369A1] text-white font-extrabold text-[14px] shadow-md shadow-[#0284C7]/20 transition-all cursor-pointer flex items-center justify-center gap-2 active:scale-[0.98]"
       >
         <Icon name="check" style={{ fontSize: 16 }} />
-        <span>{isFa ? 'ثبت و هماهنگی با کارت ریکاوری' : 'Save & Sync with Readiness'}</span>
+        <span>{t("Save & Sync with Readiness")}</span>
       </button>
     </div>
   )

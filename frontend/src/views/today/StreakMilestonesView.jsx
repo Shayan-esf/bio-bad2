@@ -120,23 +120,23 @@ export default function StreakMilestonesView() {
   const { currentTier, nextTier, progressToNext, remainingToNext, isMaxed, unlockedCount, totalCount } = milestone
   const metric = S?.heatmapMetric === 'vol' ? 'vol' : 'time'
   const progressPct = Math.round(progressToNext * 100)
-  const shareTitle = isFa ? 'ساخت و اشتراک‌گذاری کارت پیوستگی' : 'Create and share a streak card'
+  const shareTitle = t("Create and share a streak card")
 
   const openShare = () => share.open({
     kind: 'streak',
     statKey: 'milestones',
     isFa,
-    title: isFa ? 'پیوستگی تمرین من' : 'My training streak',
-    eyebrow: isFa ? 'پیوستگی و نشان‌ها' : 'Streaks and milestones',
+    title: t("My training streak"),
+    eyebrow: t("Streaks and milestones"),
     hero: {
       label: isFa ? currentTier.titleFa : currentTier.titleEn,
       value: fmt(sessionStreak),
-      unit: isFa ? 'جلسهٔ پیوسته' : 'consecutive sessions',
+      unit: t("consecutive sessions"),
       imageUrl: streakBadgeAssetUrl(currentTier.id),
     },
     metrics: [
-      { label: isFa ? 'رکورد پیوستگی' : 'Longest streak', value: fmt(bestStreak) },
-      { label: isFa ? 'نشان‌های پیوستگی' : 'Streak badges', value: fmt(unlockedCount), sub: isFa ? `از ${fmt(totalCount)} نشان` : `of ${totalCount} badges` },
+      { label: t("Longest streak"), value: fmt(bestStreak) },
+      { label: t("Streak badges"), value: fmt(unlockedCount), sub: isFa ? `از ${fmt(totalCount)} نشان` : `of ${totalCount} badges` },
     ],
     chart: buildStreakShareCalendar(S, { today: todayDate, isFa, metric, frozenDays: frozenDaysSet }),
     awards: socialStats.earnedAwards
@@ -167,8 +167,8 @@ export default function StreakMilestonesView() {
   return (
     <div dir={isFa ? 'rtl' : 'ltr'} className="narrow flex flex-col gap-5 pb-24 sm:gap-6">
       <SubPageHeader
-        title={isFa ? 'پیوستگی و نشان‌ها' : 'Milestones'}
-        backLabel={isFa ? 'خانه' : t('Home')}
+        title={t("Milestones")}
+        backLabel={t("Home")}
         onBack={goBack}
         actions={(
           <button type="button" className="iconbtn shrink-0" onClick={openShare} aria-haspopup="dialog" aria-label={shareTitle} title={shareTitle}>
@@ -222,7 +222,7 @@ export default function StreakMilestonesView() {
           <div className="mt-2.5 flex items-center justify-center gap-3">
             <span className="h-px w-12 bg-[var(--sep)] dark:bg-white/15" aria-hidden="true" />
             <span className="text-[13px] font-extrabold text-[var(--label)]">
-              {isFa ? 'جلسه پیوسته' : 'Session Streak'}
+              {t("Session Streak")}
             </span>
             <span className="h-px w-12 bg-[var(--sep)] dark:bg-white/15" aria-hidden="true" />
           </div>
@@ -242,7 +242,7 @@ export default function StreakMilestonesView() {
             {fmt(doneThisMonth)}
           </div>
           <div className="mt-2 text-[12.5px] font-bold text-[var(--label)]">
-            {isFa ? 'جلسه در این ماه' : 'Sessions this month'}
+            {t("Sessions this month")}
           </div>
           <div className="mt-0.5 text-[11px] font-medium text-[var(--label-3)] tabular-nums">
             {isFa ? `هدف ماهانه: ${fmt(targetMonth)} جلسه` : `Monthly target: ${targetMonth}`}
@@ -256,7 +256,7 @@ export default function StreakMilestonesView() {
             {fmt(extra.doneThisYear)}
           </div>
           <div className="mt-2 text-[12.5px] font-bold text-[var(--label)]">
-            {isFa ? 'جلسه در امسال' : 'Sessions this year'}
+            {t("Sessions this year")}
           </div>
           <div className="mt-0.5 text-[11px] font-medium text-[var(--label-3)] tabular-nums">
             {isFa ? `بهترین رکورد: ${fmt(bestStreak)} جلسه` : `Best run: ${bestStreak}`}
@@ -337,10 +337,10 @@ export default function StreakMilestonesView() {
               id="streak-heatmap-title"
               className="m-0 text-[15px] font-extrabold text-[var(--label)] truncate"
             >
-              {isFa ? 'تقویم پیوستگی تمرین' : 'Consistency Calendar'}
+              {t("Consistency Calendar")}
             </h2>
             <p className="m-0 mt-0.5 text-[11px] font-medium text-[var(--label-3)]">
-              {isFa ? '۵۲ هفتهٔ اخیر · لمس هر روز برای جزئیات' : 'Last 52 weeks · tap any day to inspect'}
+              {t("Last 52 weeks · tap any day to inspect")}
             </p>
           </div>
 
@@ -349,8 +349,8 @@ export default function StreakMilestonesView() {
             value={metric}
             onChange={next => update(s => { s.heatmapMetric = next })}
             options={[
-              { value: 'time', label: isFa ? 'زمان' : t('Time') },
-              { value: 'vol', label: isFa ? 'حجم' : 'Volume' },
+              { value: 'time', label: t("Time") },
+              { value: 'vol', label: t("Volume") },
             ]}
           />
         </div>
@@ -375,17 +375,17 @@ export default function StreakMilestonesView() {
         <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-[11px] font-semibold text-[var(--label-2)]">
           <div className="flex items-center gap-3">
             <div className="hm-legend !mt-0 !gap-1">
-              <span>{isFa ? 'کم' : 'Less'}</span>
+              <span>{t("Less")}</span>
               <div className="hm-c l0" aria-hidden="true" />
               <div className="hm-c l1" aria-hidden="true" />
               <div className="hm-c l2" aria-hidden="true" />
               <div className="hm-c l3" aria-hidden="true" />
               <div className="hm-c l4" aria-hidden="true" />
-              <span>{isFa ? 'زیاد' : 'More'}</span>
+              <span>{t("More")}</span>
             </div>
             <span className="inline-flex items-center gap-1 text-blue-600 dark:text-blue-400">
               <Icon name="snowflake" size={11} />
-              <span>{isFa ? 'فریز' : 'Freeze'}</span>
+              <span>{t("Freeze")}</span>
             </span>
           </div>
 
@@ -394,7 +394,7 @@ export default function StreakMilestonesView() {
             onClick={() => nav('/history')}
             className="inline-flex items-center gap-1 rounded-full bg-[var(--surface-2)] hover:bg-[var(--surface-3)] border border-[var(--sep)] px-2.5 py-1 text-[11px] font-bold text-[var(--label)] transition-colors cursor-pointer active:scale-95"
           >
-            <span>{isFa ? 'تاریخچه کامل' : t('History')}</span>
+            <span>{t("History")}</span>
             <Icon name={isFa ? 'chevronLeft' : 'chevronRight'} size={11} />
           </button>
         </div>
@@ -417,7 +417,7 @@ export default function StreakMilestonesView() {
 
       {/* 7. Medals & Achievements Shelf (2-row non-scrolling grid; "مشاهده همه" opens full gallery) */}
       <MedalShelfCard
-        title={isFa ? 'مدال‌ها و افتخارات' : 'Awards & Medals'}
+        title={t("Awards & Medals")}
         shelfAwards={socialStats.shelfAwards}
         awardCount={socialStats.awardCount}
         totalCount={socialStats.awards.length}

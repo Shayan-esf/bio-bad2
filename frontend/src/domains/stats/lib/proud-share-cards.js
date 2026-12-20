@@ -75,21 +75,21 @@ export function buildActivityShareCard({ S, isFa = true } = {}) {
     scope: 'activity',
     statKey: 'total',
     isFa,
-    eyebrow: isFa ? 'کارنامهٔ تمرین' : 'Training report',
-    title: isFa ? 'مسیر تمرینی من' : 'My training path',
+    eyebrow: t("Training report"),
+    title: t("My training path"),
     hero: {
-      label: isFa ? 'کل جلسات ثبت‌شده' : 'Sessions logged',
+      label: t("Sessions logged"),
       value: num(workouts.length),
-      unit: isFa ? 'جلسه' : 'sessions',
+      unit: t("sessions"),
       caption: isFa ? `${num(monthW)} جلسه در ماه جاری` : `${monthW} sessions this month`,
       trend: monthW > 0 ? 'up' : 'flat',
     },
     metrics: [
-      { label: isFa ? 'این ماه' : 'This month', value: num(monthW), sub: isFa ? 'جلسه' : 'sessions', tone: 'accent' },
-      { label: isFa ? 'وفاداری' : 'Adherence', value: `${num(score)}${isFa ? '٪' : '%'}`, sub: isFa ? '۲۸ روز' : '28 days', tone: score >= 80 ? 'success' : 'warn' },
-      { label: isFa ? 'پیوستگی' : 'Streak', value: num(streak), sub: isFa ? 'هفته' : 'weeks', tone: 'accent2' },
+      { label: t("This month"), value: num(monthW), sub: t("sessions"), tone: 'accent' },
+      { label: t("Adherence"), value: `${num(score)}${t("%")}`, sub: t("28 days"), tone: score >= 80 ? 'success' : 'warn' },
+      { label: t("Streak"), value: num(streak), sub: t("weeks"), tone: 'accent2' },
       bwDelta30 != null && {
-        label: isFa ? 'وزن ۳۰ روز' : 'Weight 30d',
+        label: t("Weight 30d"),
         value: `${bwDelta30 > 0 ? '+' : bwDelta30 < 0 ? '−' : ''}${num(Math.abs(bwDelta30))}`,
         sub: unit,
         tone: 'accent3',
@@ -98,13 +98,13 @@ export function buildActivityShareCard({ S, isFa = true } = {}) {
     chart: {
       type: 'bars',
       points: weeklySessionPoints(workouts),
-      caption: isFa ? 'جلسات هر هفته · ۸ هفته اخیر' : 'Sessions per week · last 8',
+      caption: t("Sessions per week · last 8"),
     },
     achievement: shareAchievementOf(achievement),
     basis: achievement.basis,
     quote: streak >= 4
-      ? (isFa ? 'پیوستگی، همان چیزی است که استعداد را شکست می‌دهد.' : 'Consistency is what beats talent.')
-      : (isFa ? 'هر جلسهٔ ثبت‌شده، یک رأی به نسخهٔ قوی‌تر توست.' : 'Every logged session is a vote for a stronger you.'),
+      ? (t("Consistency is what beats talent."))
+      : (t("Every logged session is a vote for a stronger you.")),
     hashtags: isFa ? ['#بیوپاد', '#تمرین_من', '#پیشرفت'] : ['#BioPad', '#MyTraining', '#Progress'],
     themeId: 'performance',
     formatId: 'story',
@@ -127,33 +127,33 @@ export function buildHistoryShareCard({
     scope: 'history',
     statKey: 'records',
     isFa,
-    eyebrow: isFa ? 'کارنامهٔ رکوردها' : 'Personal records',
-    title: isFa ? 'رکوردهای تمرینی من' : 'My training records',
+    eyebrow: t("Personal records"),
+    title: t("My training records"),
     hero: hasRecord
       ? {
-        label: isFa ? 'بیشینهٔ یک‌تکرار (تخمینی)' : 'Estimated one-rep max',
+        label: t("Estimated one-rep max"),
         value: num(top1RM),
         unit,
         caption: topExerciseName,
         trend: 'up',
       }
       : {
-        label: isFa ? 'جلسات ثبت‌شده' : 'Sessions logged',
+        label: t("Sessions logged"),
         value: num(count),
-        unit: isFa ? 'جلسه' : 'sessions',
+        unit: t("sessions"),
         caption: '',
         trend: 'flat',
       },
     metrics: [
-      { label: isFa ? 'جلسات' : 'Sessions', value: num(count), sub: isFa ? 'کامل' : 'completed', tone: 'accent' },
-      { label: isFa ? 'ست‌ها' : 'Sets', value: num(totalSets), sub: isFa ? 'ست کاری' : 'working sets', tone: 'accent2' },
+      { label: t("Sessions"), value: num(count), sub: t("completed"), tone: 'accent' },
+      { label: t("Sets"), value: num(totalSets), sub: t("working sets"), tone: 'accent2' },
       totalVolume > 0 && {
-        label: isFa ? 'حجم کل' : 'Total volume',
+        label: t("Total volume"),
         value: num(Math.round(totalVolume)),
         sub: unit,
         tone: 'accent3',
       },
-      prCount > 0 && { label: isFa ? 'رکورد پیشرفت' : 'Progress PRs', value: num(prCount), sub: isFa ? 'حرکت' : 'lifts', tone: 'success' },
+      prCount > 0 && { label: t("Progress PRs"), value: num(prCount), sub: t("lifts"), tone: 'success' },
     ].filter(Boolean),
     chart: points.length > 1
       ? { type: 'area', points: points.map((p, i) => ({ x: p.x ?? i, y: p.y })), unit, caption: topExerciseName }
@@ -176,32 +176,32 @@ export function buildMeasurementsShareCard({
   unit = 'cm', count = 0, waistDelta = null, points = [],
 } = {}) {
   const num = (n) => (isFa ? toPersianDigits(fmtNum(Number(n))) : fmtNum(Number(n)))
-  const pct = (n) => `${num(n)}${isFa ? '٪' : '%'}`
+  const pct = (n) => `${num(n)}${t("%")}`
 
   return {
     kind: 'measurements',
     scope: 'measurements',
     statKey: 'body',
     isFa,
-    eyebrow: isFa ? 'کارنامهٔ ترکیب بدنی' : 'Body composition report',
-    title: isFa ? 'اندازه‌های بدن من' : 'My body measurements',
+    eyebrow: t("Body composition report"),
+    title: t("My body measurements"),
     hero: {
-      label: isFa ? 'دور کمر' : 'Waist',
+      label: t("Waist"),
       value: waist != null ? num(waist) : '—',
       unit,
       caption: waistDelta != null && waistDelta !== 0
-        ? `${waistDelta > 0 ? '+' : '−'}${num(Math.abs(waistDelta))} ${unit} ${isFa ? 'از اولین ثبت' : 'since the first log'}`
+        ? `${waistDelta > 0 ? '+' : '−'}${num(Math.abs(waistDelta))} ${unit} ${t("since the first log")}`
         : '',
       trend: waistDelta == null || waistDelta === 0 ? 'flat' : waistDelta < 0 ? 'down' : 'up',
     },
     metrics: [
-      arm != null && { label: isFa ? 'دور بازو' : 'Arm', value: num(arm), sub: unit, tone: 'accent2' },
-      chest != null && { label: isFa ? 'دور سینه' : 'Chest', value: num(chest), sub: unit, tone: 'accent3' },
-      bodyFat != null && { label: isFa ? 'چربی بدن' : 'Body fat', value: pct(bodyFat), sub: isFa ? 'تخمینی' : 'estimate', tone: 'info' },
-      count > 0 && { label: isFa ? 'ثبت اندازه' : 'Log entries', value: num(count), sub: isFa ? 'نوبت' : 'times', tone: 'accent' },
+      arm != null && { label: t("Arm"), value: num(arm), sub: unit, tone: 'accent2' },
+      chest != null && { label: t("Chest"), value: num(chest), sub: unit, tone: 'accent3' },
+      bodyFat != null && { label: t("Body fat"), value: pct(bodyFat), sub: t("estimate"), tone: 'info' },
+      count > 0 && { label: t("Log entries"), value: num(count), sub: t("times"), tone: 'accent' },
     ].filter(Boolean),
     chart: points.length > 1
-      ? { type: 'area', points: points.map((p, i) => ({ x: p.x ?? i, y: p.y })), unit, caption: isFa ? 'روند دور کمر' : 'Waist over time' }
+      ? { type: 'area', points: points.map((p, i) => ({ x: p.x ?? i, y: p.y })), unit, caption: t("Waist over time") }
       : null,
     achievement: ladderOf(MEASUREMENT_LADDER, count, 'ثبت', 'logs', isFa, 'body'),
     basis: isFa
@@ -228,28 +228,28 @@ export function buildBalanceShareCard({
     scope: 'balance',
     statKey: 'ratios',
     isFa,
-    eyebrow: isFa ? 'کارنامهٔ تعادل ساختاری' : 'Structural balance report',
-    title: isFa ? 'تعادل قدرت بدن من' : 'My strength balance',
+    eyebrow: t("Structural balance report"),
+    title: t("My strength balance"),
     subtitle: anchorName ? (isFa ? `لنگر: ${anchorName}` : `Anchor: ${anchorName}`) : '',
     hero: {
-      label: isFa ? 'نسبت‌های متعادل' : 'Balanced ratios',
+      label: t("Balanced ratios"),
       value: `${num(balanced)}/${num(total)}`,
-      unit: isFa ? 'نسبت' : 'ratios',
+      unit: t("ratios"),
       caption: isFa ? `${num(percent)}٪ از نسبت‌های قدرتی در باند سالم` : `${percent}% of strength ratios in the healthy band`,
       trend: percent >= 80 ? 'up' : 'flat',
     },
     metrics: [
-      { label: isFa ? 'متعادل' : 'Balanced', value: num(balanced), sub: isFa ? 'نسبت' : 'ratios', tone: 'success' },
-      { label: isFa ? 'مرزی' : 'Borderline', value: num(borderline), sub: isFa ? 'نسبت' : 'ratios', tone: 'warn' },
-      { label: isFa ? 'نیازمند کار' : 'Needs work', value: num(weak), sub: isFa ? 'نسبت' : 'ratios', tone: 'accent3' },
+      { label: t("Balanced"), value: num(balanced), sub: t("ratios"), tone: 'success' },
+      { label: t("Borderline"), value: num(borderline), sub: t("ratios"), tone: 'warn' },
+      { label: t("Needs work"), value: num(weak), sub: t("ratios"), tone: 'accent3' },
     ],
     achievement: ladderOf(BALANCE_LADDER, percent, '٪', '%', isFa, 'ratios'),
     basis: isFa
       ? 'بر پایهٔ نسبت‌های قدرتی استاندارد و رکوردهای ثبت‌شدهٔ تو'
       : 'From standard strength ratios and your own logged records',
     quote: weak > 0
-      ? (isFa ? 'بدن متقارن، بدنی است که دیرتر آسیب می‌بیند.' : 'A symmetrical body is a body that gets injured later.')
-      : (isFa ? 'تقارن کامل؛ حالا نوبت سنگین‌تر شدن است.' : 'Full symmetry — now it is time to go heavier.'),
+      ? (t("A symmetrical body is a body that gets injured later."))
+      : (t("Full symmetry — now it is time to go heavier.")),
     hashtags: isFa ? ['#بیوپاد', '#تعادل_ساختاری', '#قدرت'] : ['#BioPad', '#StructuralBalance', '#Strength'],
     themeId: 'arctic',
     formatId: 'post',
@@ -283,7 +283,7 @@ export function buildMuscleBalanceShareCard({
 
   const maxLoad = worked.length ? Number(worked[0][1]) || 1 : 1
   const topMuscleNames = worked.slice(0, 3).map(([slug]) => labelOf(slug))
-  const primaryMuscle = topMuscleNames[0] || (isFa ? 'کل بدن' : 'Full body')
+  const primaryMuscle = topMuscleNames[0] || (t("Full body"))
 
   const points = worked.slice(0, 7).map(([slug, s], i) => ({
     x: i,
@@ -331,7 +331,7 @@ export function buildMuscleBalanceShareCard({
     levels,
     topMuscles,
     points,
-    unit: isFa ? 'ست' : 'sets',
+    unit: t("sets"),
     caption: '',
   }
 
@@ -351,14 +351,14 @@ export function buildMuscleBalanceShareCard({
 
   const metrics = sessionsCount != null || streak != null
     ? [
-      { label: isFa ? 'جلسات' : 'SESSIONS', value: num(sessionsCount ?? 0), tone: 'accent' },
-      { label: isFa ? 'ست‌ها' : 'SETS', value: num(Math.round(calculatedSets)), tone: 'info' },
-      { label: isFa ? 'هفته پیوستگی' : 'WEEK STREAK', value: num(streak ?? 0), tone: 'accent2' },
+      { label: t("SESSIONS"), value: num(sessionsCount ?? 0), tone: 'accent' },
+      { label: t("SETS"), value: num(Math.round(calculatedSets)), tone: 'info' },
+      { label: t("WEEK STREAK"), value: num(streak ?? 0), tone: 'accent2' },
     ]
     : [
-      { label: isFa ? 'عضلهٔ لیدر' : 'Lead Muscle', value: primaryMuscle, tone: 'accent' },
-      { label: isFa ? 'گروه‌های فعال' : 'Active Groups', value: num(worked.length), tone: 'info' },
-      { label: isFa ? 'پوشش بدن' : 'Coverage', value: num(worked.length ? Math.min(100, Math.round((worked.length / 8) * 100)) : 0) + (isFa ? '٪' : '%'), tone: 'accent2' },
+      { label: t("Lead Muscle"), value: primaryMuscle, tone: 'accent' },
+      { label: t("Active Groups"), value: num(worked.length), tone: 'info' },
+      { label: t("Coverage"), value: num(worked.length ? Math.min(100, Math.round((worked.length / 8) * 100)) : 0) + (t("%")), tone: 'accent2' },
     ]
 
   return {
@@ -372,15 +372,15 @@ export function buildMuscleBalanceShareCard({
       : (isFatigue ? 'Muscle recovery' : isStrength ? 'Muscle strength' : 'Muscles worked'),
     subtitle: '',
     hero: isFatigue && readyPct != null ? {
-      label: isFa ? 'آمادگی کل بدن' : 'Body readiness',
+      label: t("Body readiness"),
       value: num(readyPct),
-      unit: isFa ? '٪' : '%',
+      unit: t("%"),
       caption: '',
       trend: readyPct >= 75 ? 'up' : 'flat',
     } : {
-      label: isFa ? 'ست‌های ثبت‌شده' : 'Work sets',
+      label: t("Work sets"),
       value: num(Math.round(calculatedSets)),
-      unit: isFa ? 'ست' : 'sets',
+      unit: t("sets"),
       caption: '',
       trend: calculatedSets >= 12 ? 'up' : 'flat',
     },
@@ -393,7 +393,7 @@ export function buildMuscleBalanceShareCard({
     basis: '',
     hashtags: isFa ? ['#بیوپاد', '#نقشه_عضلات', '#BioPad'] : ['#BioPad', '#MuscleMap'],
     handle: '@biopad.app',
-    footer: isFa ? 'ثبت‌شده در بیوپاد' : 'Logged in BioPad',
+    footer: t("Logged in BioPad"),
     themeId: 'performance',
     formatId: 'post',
     show: {
@@ -452,13 +452,13 @@ export function buildConsistencyShareCard({
     scope: 'activity',
     statKey: 'streak',
     isFa,
-    eyebrow: isFa ? 'پیوستگی تمرین' : 'CONSISTENCY',
-    title: isFa ? 'پیوستگی و استریک' : 'Streak & consistency',
+    eyebrow: t("CONSISTENCY"),
+    title: t("Streak & consistency"),
     subtitle: '',
     hero: {
-      label: isFa ? 'روند پیوسته' : 'Consistency',
+      label: t("Consistency"),
       value: num(streak),
-      unit: isFa ? 'هفته پیوستگی' : 'week streak',
+      unit: t("week streak"),
       caption: '',
       trend: streak >= 2 ? 'up' : 'flat',
     },
@@ -468,20 +468,20 @@ export function buildConsistencyShareCard({
       rows,
       cells,
       summary: [
-        { label: isFa ? 'روز فعال (۱۶ هفته)' : 'Active (16w)', value: num(activeDays16w) },
-        { label: isFa ? '۲۸ روز اخیر' : 'Last 28d', value: num(activeDays28) },
-        { label: isFa ? 'میانگین هفتگی' : 'Weekly avg', value: num(weeklyAvg) },
+        { label: t("Active (16w)"), value: num(activeDays16w) },
+        { label: t("Last 28d"), value: num(activeDays28) },
+        { label: t("Weekly avg"), value: num(weeklyAvg) },
       ],
       caption: '',
     },
     metrics: [
-      { label: isFa ? 'جلسات' : 'SESSIONS', value: num(list.length), tone: 'accent' },
-      { label: isFa ? 'زمان تمرین' : 'TRAINED', value: isFa ? `${num(hours)} ساعت` : `${fmtNum(hours)}h`, tone: 'info' },
-      { label: isFa ? 'حجم کل' : 'VOLUME', value: volText, tone: 'accent2' },
+      { label: t("SESSIONS"), value: num(list.length), tone: 'accent' },
+      { label: t("TRAINED"), value: isFa ? `${num(hours)} ساعت` : `${fmtNum(hours)}h`, tone: 'info' },
+      { label: t("VOLUME"), value: volText, tone: 'accent2' },
     ],
     hashtags: isFa ? ['#بیوپاد', '#پیوستگی', '#BioPad'] : ['#BioPad', '#Consistency'],
     handle: '@biopad.app',
-    footer: isFa ? 'ثبت‌شده در بیوپاد' : 'Logged in BioPad',
+    footer: t("Logged in BioPad"),
     themeId: 'performance',
     formatId: 'post',
     show: {
@@ -513,21 +513,21 @@ export function buildFatBurnShareCard({
     scope: 'fat_burn',
     statKey: 'cardio',
     isFa,
-    eyebrow: isFa ? 'کارنامهٔ چربی‌سوزی هوازی بیوپاد' : 'BioPad Aerobic Fat Burn Report',
-    title: isFa ? 'پایش زون ۲ و مصرف انرژی' : 'Zone 2 & Metabolic Tracking',
+    eyebrow: t("BioPad Aerobic Fat Burn Report"),
+    title: t("Zone 2 & Metabolic Tracking"),
     subtitle: isFa ? (isWeekly ? 'عملکرد چربی‌سوزی این هفته' : 'فعالیت هوازی امروز') : (isWeekly ? 'Weekly Fat Burn' : "Today's Cardio"),
     hero: {
       label: isFa ? (isWeekly ? 'دقایق زون ۲ هفته' : 'دقایق زون ۲ امروز') : 'Zone 2 Minutes',
       value: num(displayMins),
-      unit: isFa ? 'دقیقه' : 'min',
+      unit: t("min"),
       caption: isFa ? `${num(pct)}٪ از هدف ${num(target)} دقیقه‌ای محقق شد` : `${pct}% of ${target}m target reached`,
       trend: pct >= 80 ? 'up' : 'flat',
     },
     metrics: [
-      { label: isFa ? 'کالری مصرفی' : 'Calories', value: todayKcal > 0 ? num(todayKcal) : '—', sub: isFa ? 'کیلوکالری' : 'kcal', tone: 'accent' },
-      { label: isFa ? 'تحقق هدف' : 'Target Ratio', value: num(pct) + (isFa ? '٪' : '%'), tone: 'success' },
-      { label: isFa ? 'زون هفتگی' : 'Weekly Total', value: num(weekZ2Mins), sub: isFa ? 'دقیقه' : 'min', tone: 'warn' },
-      { label: isFa ? 'شدت متابولیک' : 'Metabolic Zone', value: isFa ? 'بهینه' : 'Optimal', tone: 'info' },
+      { label: t("Calories"), value: todayKcal > 0 ? num(todayKcal) : '—', sub: t("kcal"), tone: 'accent' },
+      { label: t("Target Ratio"), value: num(pct) + (t("%")), tone: 'success' },
+      { label: t("Weekly Total"), value: num(weekZ2Mins), sub: t("min"), tone: 'warn' },
+      { label: t("Metabolic Zone"), value: t("Optimal"), tone: 'info' },
     ],
     quote: isFa
       ? 'تمرین مداوم در زون ۲ قلب، چگالی میتوکندری و ظرفیت چربی‌سوزی بدن را چند برابر می‌کند.'
@@ -538,7 +538,7 @@ export function buildFatBurnShareCard({
     stamp: '🔥',
     hashtags: isFa ? ['#بیوپاد', '#چربی_سوزی', '#زون۲', '#BioPad'] : ['#BioPad', '#FatBurn', '#Zone2', '#Cardio'],
     handle: '@biopad.app',
-    footer: isFa ? 'ثبت‌شده در بیوپاد · پایش هوشمند عملکرد' : 'Logged in BioPad · Smart Performance Tracking',
+    footer: t("Logged in BioPad · Smart Performance Tracking"),
     themeId: 'ember',
     formatId: 'story',
   }
@@ -561,29 +561,29 @@ export function buildExerciseProgressShareCard({
     scope: 'exercise_progress',
     statKey: 'onerm',
     isFa,
-    eyebrow: isFa ? 'کارنامهٔ پیشرفت حرکت بیوپاد' : 'BioPad Exercise Progress',
-    title: exerciseName || (isFa ? 'پیشرفت رکورد قدرتی' : 'Strength Progression'),
-    subtitle: isFa ? 'روند تغییرات ۱ تکرار بیشینه (1RM)' : '1RM Strength Progression Curve',
+    eyebrow: t("BioPad Exercise Progress"),
+    title: exerciseName || (t("Strength Progression")),
+    subtitle: t("1RM Strength Progression Curve"),
     hero: {
-      label: isFa ? 'تخمین ۱ تکرار بیشینه (1RM)' : 'Estimated 1RM',
+      label: t("Estimated 1RM"),
       value: num(displayVal),
       unit,
       caption: gainDelta > 0
         ? (isFa ? `+${num(gainDelta)} ${unit} رشد از شروع ثبت` : `+${gainDelta} ${unit} since start`)
-        : (isFa ? 'ثبت در سامانه هوشمند بیوپاد' : 'Logged in BioPad'),
+        : (t("Logged in BioPad")),
       trend: gainDelta >= 0 ? 'up' : 'flat',
     },
     metrics: [
-      { label: isFa ? 'رکورد فعلی' : 'Current 1RM', value: num(displayVal), sub: unit, tone: 'accent' },
-      { label: isFa ? 'رشد وزنه' : 'Weight Gain', value: gainDelta > 0 ? `+${num(gainDelta)}` : '—', sub: unit, tone: 'success' },
-      { label: isFa ? 'تعداد ثبت‌ها' : 'Sessions', value: num(points.length), tone: 'warn' },
-      { label: isFa ? 'سطح قدرت' : 'Strength Level', value: isFa ? 'پیشرفته' : 'Advanced', tone: 'info' },
+      { label: t("Current 1RM"), value: num(displayVal), sub: unit, tone: 'accent' },
+      { label: t("Weight Gain"), value: gainDelta > 0 ? `+${num(gainDelta)}` : '—', sub: unit, tone: 'success' },
+      { label: t("Sessions"), value: num(points.length), tone: 'warn' },
+      { label: t("Strength Level"), value: t("Advanced"), tone: 'info' },
     ],
     chart: points.length >= 2 ? {
       type: 'area',
       points,
       unit,
-      caption: isFa ? 'روند افزایش بیشینه وزنه در طول زمان' : 'Strength progression over time',
+      caption: t("Strength progression over time"),
     } : null,
     quote: isFa
       ? 'پیشرفت در وزنه اتفاقی نیست؛ نتیجهٔ انضباط در تکرار و ریکاوری هوشمند است.'
@@ -594,7 +594,7 @@ export function buildExerciseProgressShareCard({
     stamp: '⚡',
     hashtags: isFa ? ['#بیوپاد', '#رکورد', '#قدرت', '#BioPad'] : ['#BioPad', '#PersonalRecord', '#StrengthProgress'],
     handle: '@biopad.app',
-    footer: isFa ? 'ثبت‌شده در بیوپاد · پایش هوشمند عملکرد' : 'Logged in BioPad · Smart Performance Tracking',
+    footer: t("Logged in BioPad · Smart Performance Tracking"),
     themeId: 'plasma',
     formatId: 'story',
   }
@@ -628,7 +628,7 @@ export function buildWeightTrendShareCard({
     type: 'area',
     points,
     unit,
-    caption: isFa ? 'نمودار تغییرات وزن در ثبت‌های اخیر' : 'Recent weigh-in trend',
+    caption: t("Recent weigh-in trend"),
   } : null
 
   return {
@@ -636,11 +636,11 @@ export function buildWeightTrendShareCard({
     scope: 'weight_trend',
     statKey: 'weight',
     isFa,
-    eyebrow: isFa ? 'کارنامهٔ پایش وزن بیوپاد' : 'BioPad Weight Tracking',
-    title: isFa ? 'روند تغییرات وزن بدن' : 'Body Weight Trend',
-    subtitle: targetW ? (isFa ? `هدف: ${num(targetW)} ${unit}` : `Goal: ${targetW} ${unit}`) : (isFa ? 'پایش مستمر ترکیب بدنی' : 'Consistent body tracking'),
+    eyebrow: t("BioPad Weight Tracking"),
+    title: t("Body Weight Trend"),
+    subtitle: targetW ? (isFa ? `هدف: ${num(targetW)} ${unit}` : `Goal: ${targetW} ${unit}`) : (t("Consistent body tracking")),
     hero: {
-      label: isFa ? 'وزن کنونی' : 'Current Weight',
+      label: t("Current Weight"),
       value: latest ? num(latestW) : '—',
       unit,
       caption: deltaTotal != null
@@ -652,27 +652,27 @@ export function buildWeightTrendShareCard({
     },
     metrics: [
       deltaLast != null && {
-        label: isFa ? 'تغییر آخرین نوبت' : 'Last change',
+        label: t("Last change"),
         value: `${deltaLast > 0 ? '+' : ''}${num(deltaLast)}`,
         sub: unit,
         tone: deltaLast === 0 ? 'neutral' : deltaLast < 0 ? 'success' : 'warn',
       },
       targetW != null && {
-        label: isFa ? 'هدف وزنی' : 'Target Weight',
+        label: t("Target Weight"),
         value: num(targetW),
         sub: unit,
         tone: 'accent',
       },
       diffToTarget != null && {
-        label: isFa ? 'فاصله تا هدف' : 'Distance to goal',
+        label: t("Distance to goal"),
         value: `${diffToTarget > 0 ? '+' : ''}${num(diffToTarget)}`,
         sub: unit,
         tone: 'accent2',
       },
       {
-        label: isFa ? 'دفعات ثبت' : 'Weigh-ins',
+        label: t("Weigh-ins"),
         value: num(list.length),
-        sub: isFa ? 'نوبت' : 'logs',
+        sub: t("logs"),
         tone: 'accent3',
       },
     ].filter(Boolean),
@@ -686,7 +686,7 @@ export function buildWeightTrendShareCard({
       : `${list.length} weigh-ins logged in BioPad`,
     hashtags: isFa ? ['#بیوپاد', '#روند_وزن', '#تناسب_اندام', '#BioPad'] : ['#BioPad', '#WeightTrend', '#Fitness'],
     handle: '@biopad.app',
-    footer: isFa ? 'ثبت‌شده در بیوپاد · پایش هوشمند عملکرد' : 'Logged in BioPad · Smart Performance Tracking',
+    footer: t("Logged in BioPad · Smart Performance Tracking"),
     themeId: 'ember',
     formatId: 'story',
   }

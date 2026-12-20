@@ -253,10 +253,10 @@ export default function CalendarMonthModal({
             <CardIcon name={icon} tone={tone} size="md" />
             <div className="min-w-0">
               <h3 className="text-sm font-black text-[var(--label)] m-0 truncate">
-                {title || (isFa ? 'تقویم ماهانه و سوابق' : t('Monthly Calendar & Logs'))}
+                {title || (t("Monthly Calendar & Logs"))}
               </h3>
               {!dateOnly && <p className="text-xs text-[var(--label-3)] m-0 mt-0.5 truncate font-medium">
-                {isFa ? 'انتخاب و مشاهده سوابق روزانه' : t('Select date & inspect logs')}
+                {t("Select date & inspect logs")}
               </p>}
             </div>
           </div>
@@ -264,7 +264,7 @@ export default function CalendarMonthModal({
           <button
             type="button"
             onClick={onClose}
-            aria-label={isFa ? 'بستن' : 'Close'}
+            aria-label={t("Close")}
             className="min-h-10 min-w-10 shrink-0 rounded-full bg-[var(--surface-3)] hover:bg-[var(--surface)] text-[var(--label-2)] hover:text-[var(--label)] flex items-center justify-center cursor-pointer transition-colors"
           >
             <Icon name="xmark" style={{ fontSize: 14 }} />
@@ -277,10 +277,10 @@ export default function CalendarMonthModal({
             type="button"
             onClick={handlePrevMonth}
             className="min-h-9 px-2 sm:px-2.5 shrink-0 rounded-xl bg-[var(--surface-2)] hover:bg-[var(--surface-3)] text-[var(--label)] border border-black/5 dark:border-white/5 flex items-center gap-1 cursor-pointer text-xs font-bold transition-all active:scale-95"
-            title={isFa ? 'ماه قبل' : 'Previous Month'}
+            title={t("Previous Month")}
           >
             <Icon name={isFa ? 'chevronRight' : 'chevronLeft'} style={{ fontSize: 12 }} />
-            <span className="text-[11px] font-bold">{isFa ? 'ماه قبل' : 'Prev'}</span>
+            <span className="text-[11px] font-bold">{t("Prev")}</span>
           </button>
 
           <div className="flex min-w-0 items-center justify-center gap-1.5 sm:gap-2">
@@ -293,7 +293,7 @@ export default function CalendarMonthModal({
               disabled={outsideBounds(today)}
               className={`shrink-0 px-2 py-1 rounded-lg text-[10px] font-black ${toneBgClass} text-white cursor-pointer active:scale-95 transition-all shadow-2xs`}
             >
-              {isFa ? 'امروز' : 'Today'}
+              {t("Today")}
             </button>
           </div>
 
@@ -301,9 +301,9 @@ export default function CalendarMonthModal({
             type="button"
             onClick={handleNextMonth}
             className="min-h-9 px-2 sm:px-2.5 shrink-0 rounded-xl bg-[var(--surface-2)] hover:bg-[var(--surface-3)] text-[var(--label)] border border-black/5 dark:border-white/5 flex items-center gap-1 cursor-pointer text-xs font-bold transition-all active:scale-95"
-            title={isFa ? 'ماه بعد' : 'Next Month'}
+            title={t("Next Month")}
           >
-            <span className="text-[11px] font-bold">{isFa ? 'ماه بعد' : 'Next'}</span>
+            <span className="text-[11px] font-bold">{t("Next")}</span>
             <Icon name={isFa ? 'chevronLeft' : 'chevronRight'} style={{ fontSize: 12 }} />
           </button>
         </div>
@@ -394,7 +394,7 @@ export default function CalendarMonthModal({
             <div className="mt-4 p-3 rounded-2xl bg-[var(--surface-2)] border border-black/5 dark:border-white/5 flex items-center justify-between gap-3">
               <div className="min-w-0">
                 <span className="text-[11px] font-bold text-[var(--label-3)] block">
-                  {isFa ? 'روز انتخاب‌شده:' : 'Selected date:'}
+                  {t("Selected date:")}
                 </span>
                 <span className="text-xs font-black text-[var(--label)] mt-0.5 block truncate">
                   {isFa ? formatPersianDateLong(activeDay.date) : activeDay.iso}
@@ -406,7 +406,7 @@ export default function CalendarMonthModal({
                 onClick={onClose}
                 className={`px-3.5 py-1.5 rounded-xl ${toneBgClass} text-white text-xs font-black cursor-pointer shadow-2xs active:scale-95 transition-all`}
               >
-                {isFa ? 'تأیید' : 'Confirm'}
+                {t("Confirm")}
               </button>
             </div>
           )}

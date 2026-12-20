@@ -2,7 +2,7 @@ import React, { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import Icon from '@shared/ui/Icon.jsx'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
-import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
+import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import SleepMetricDetailSheet from './SleepMetricDetailSheet.jsx'
 
 /**
@@ -68,13 +68,13 @@ export default function SleepMetricGrid({
   const metrics = [
     {
       id: 'duration',
-      label: isFa ? 'مدت کل خواب' : 'Sleep Duration',
+      label: t("Sleep Duration"),
       value: isAvailable ? `${toPersianDigits(durationPct)}٪` : '--',
       sub: isAvailable
         ? (isFa
             ? `${toPersianDigits(Math.floor(durationMinutes / 60))} ساعت و ${toPersianDigits(durationMinutes % 60)} دقیقه (هدف: ${toPersianDigits(Math.floor(targetMinutes / 60))} س)`
             : `${Math.floor(durationMinutes / 60)}h ${durationMinutes % 60}m (Goal: ${Math.floor(targetMinutes / 60)}h)`)
-        : (isFa ? 'داده‌ای برای این روز ثبت نشده است' : 'No sleep recorded'),
+        : (t("No sleep recorded")),
       color: '#9333EA',
       bg: 'rgba(147, 51, 234, 0.12)',
       icon: 'moon',
@@ -82,11 +82,11 @@ export default function SleepMetricGrid({
     },
     {
       id: 'continuity',
-      label: isFa ? 'پیوستگی و راندمان' : 'Sleep Continuity & Efficiency',
+      label: t("Sleep Continuity & Efficiency"),
       value: isAvailable && efficiency > 0 ? `${toPersianDigits(continuityScore)}٪` : '--',
       sub: isAvailable && efficiency > 0
         ? (isFa ? `بازدهی ${toPersianDigits(continuityScore)}٪ زمان در رختخواب` : `${continuityScore}% efficiency in bed`)
-        : (isFa ? 'داده‌ای برای این روز ثبت نشده است' : 'No efficiency recorded'),
+        : (t("No efficiency recorded")),
       color: '#06B6D4',
       bg: 'rgba(6, 182, 212, 0.12)',
       icon: 'activity',
@@ -94,11 +94,11 @@ export default function SleepMetricGrid({
     },
     {
       id: 'deep',
-      label: isFa ? 'خواب عمیق (Deep)' : 'Deep Sleep Stage',
+      label: t("Deep Sleep Stage"),
       value: isAvailable && deepMinutes > 0 ? `${toPersianDigits(deepMinutes)} د` : '--',
       sub: isAvailable && deepMinutes > 0
         ? (isFa ? `ترمیم عضلات و هورمون رشد (${toPersianDigits(deepPct)}٪ از کل)` : `Physical recovery & anabolic repair (${deepPct}%)`)
-        : (isFa ? 'داده‌ای برای این روز ثبت نشده است' : 'No deep sleep recorded'),
+        : (t("No deep sleep recorded")),
       color: '#8B5CF6',
       bg: 'rgba(139, 92, 246, 0.12)',
       icon: 'bolt',
@@ -106,11 +106,11 @@ export default function SleepMetricGrid({
     },
     {
       id: 'rem',
-      label: isFa ? 'فاز رؤیا (REM)' : 'REM Sleep Stage',
+      label: t("REM Sleep Stage"),
       value: isAvailable && remMinutes > 0 ? `${toPersianDigits(remMinutes)} د` : '--',
       sub: isAvailable && remMinutes > 0
         ? (isFa ? `تثبیت حافظه و ریکاوری شناختی (${toPersianDigits(remPct)}٪)` : `Memory consolidation & cognitive restore (${remPct}%)`)
-        : (isFa ? 'داده‌ای برای این روز ثبت نشده است' : 'No REM sleep recorded'),
+        : (t("No REM sleep recorded")),
       color: '#EC4899',
       bg: 'rgba(236, 72, 153, 0.12)',
       icon: 'sparkles',
@@ -118,11 +118,11 @@ export default function SleepMetricGrid({
     },
     {
       id: 'light',
-      label: isFa ? 'خواب سبک (Light)' : 'Light Sleep Stage',
+      label: t("Light Sleep Stage"),
       value: isAvailable && lightMinutes > 0 ? `${toPersianDigits(lightMinutes)} د` : '--',
       sub: isAvailable && lightMinutes > 0
         ? (isFa ? `مرحله پایه تثبیت فیزیولوژیک (${toPersianDigits(lightPct)}٪)` : `Baseline physiological transition (${lightPct}%)`)
-        : (isFa ? 'داده‌ای برای این روز ثبت نشده است' : 'No light sleep recorded'),
+        : (t("No light sleep recorded")),
       color: '#6366F1',
       bg: 'rgba(99, 102, 241, 0.12)',
       icon: 'clock',
@@ -130,13 +130,13 @@ export default function SleepMetricGrid({
     },
     {
       id: 'awake',
-      label: isFa ? 'بیداری شبانه (WASO)' : 'Awake Duration',
+      label: t("Awake Duration"),
       value: isAvailable && awakeMinutes != null ? `${toPersianDigits(awakeMinutes)} د` : '--',
       sub: isAvailable && awakeMinutes != null
         ? (awakeMinutes <= 30
-            ? (isFa ? 'وقفه کوتاه و خواب یکپارچه' : 'Minimal awakenings & unified sleep')
+            ? (t("Minimal awakenings & unified sleep"))
             : (isFa ? `مجموع ${toPersianDigits(awakeMinutes)} دقیقه بیداری حین خواب` : `${awakeMinutes}m awake during night`))
-        : (isFa ? 'داده‌ای برای این روز ثبت نشده است' : 'No awake duration recorded'),
+        : (t("No awake duration recorded")),
       color: '#F59E0B',
       bg: 'rgba(245, 158, 11, 0.12)',
       icon: 'sun',
@@ -151,7 +151,7 @@ export default function SleepMetricGrid({
         <div className="flex items-center gap-2">
           <div className="w-2.5 h-2.5 rounded-full bg-purple-500 animate-pulse" />
           <h3 className="m-0 text-[18px] font-black text-[var(--label)]">
-            {isFa ? 'پارامترهای کلیدی خواب' : 'Key Sleep Parameters'}
+            {t("Key Sleep Parameters")}
           </h3>
         </div>
       </div>
@@ -214,15 +214,15 @@ export default function SleepMetricGrid({
       <div className="mt-3.5 pt-3 border-t border-black/[0.04] dark:border-white/[0.05] flex items-center justify-end gap-4 text-[10.5px] font-bold text-[var(--label-2)]" dir="rtl">
         <div className="flex items-center gap-1.5">
           <span className="w-2.5 h-1.5 rounded-full bg-[#10B981]" />
-          <span>{isFa ? 'خوب' : 'Good'}</span>
+          <span>{t("Good")}</span>
         </div>
         <div className="flex items-center gap-1.5">
           <span className="w-2.5 h-1.5 rounded-full bg-[#F59E0B]" />
-          <span>{isFa ? 'متوسط' : 'Medium'}</span>
+          <span>{t("Medium")}</span>
         </div>
         <div className="flex items-center gap-1.5">
           <span className="w-2.5 h-1.5 rounded-full bg-[#EF4444]" />
-          <span>{isFa ? 'ضعیف' : 'Weak'}</span>
+          <span>{t("Weak")}</span>
         </div>
       </div>
 

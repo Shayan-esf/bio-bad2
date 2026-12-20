@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import { useState, useMemo, useEffect } from 'react'
 import { createPortal } from 'react-dom'
 import { motion, AnimatePresence } from 'framer-motion'
@@ -114,7 +115,7 @@ export default function DietPresetsBottomSheet({
           className="fixed inset-0 z-[90] flex items-end justify-center bg-black/55 backdrop-blur-xs"
           role="dialog"
           aria-modal="true"
-          aria-label={isFa ? 'انتخاب الگوی رژیم ۷ روزه' : 'Choose 7-day diet template'}
+          aria-label={t("Choose 7-day diet template")}
         >
           <motion.div
             initial={{ y: '100%' }}
@@ -138,17 +139,17 @@ export default function DietPresetsBottomSheet({
                 </span>
                 <div className="min-w-0">
                   <h3 className="m-0 truncate text-sm font-black text-[var(--label)] sm:text-base">
-                    {isFa ? 'انتخاب الگوی رژیم ۷ روزه' : '7-day diet templates'}
+                    {t("7-day diet templates")}
                   </h3>
                   <p className="m-0 mt-0.5 truncate text-[11.5px] text-[var(--label-2)]">
-                    {isFa ? 'الگوی آماده متناسب با هدف تمرینی شما' : 'Ready-made plans matched to your goal'}
+                    {t("Ready-made plans matched to your goal")}
                   </p>
                 </div>
               </div>
               <button
                 type="button"
                 onClick={onClose}
-                aria-label={isFa ? 'بستن' : 'Close'}
+                aria-label={t("Close")}
                 className="flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-xl bg-[var(--surface-2)] text-[var(--label-2)] transition-colors hover:text-[var(--label)]"
               >
                 <Icon name="xmark" size={16} />
@@ -220,25 +221,25 @@ export default function DietPresetsBottomSheet({
                     {/* Unified 4-metric macro strip */}
                     <div className="mt-3 grid grid-cols-4 gap-1.5 rounded-xl bg-[var(--surface-1)] p-2 text-center">
                       <div>
-                        <div className="text-[10px] font-bold text-[var(--label-2)]">{isFa ? 'کالری' : 'Kcal'}</div>
+                        <div className="text-[10px] font-bold text-[var(--label-2)]">{t("Kcal")}</div>
                         <div className="text-xs font-black tabular-nums text-emerald-700 dark:text-emerald-300">
                           {fmt(preset.targetKcalAvg)}
                         </div>
                       </div>
                       <div>
-                        <div className="text-[10px] font-bold text-[var(--label-2)]">{isFa ? 'پروتئین' : 'Protein'}</div>
+                        <div className="text-[10px] font-bold text-[var(--label-2)]">{t("Protein")}</div>
                         <div className="text-xs font-black tabular-nums text-[var(--label)]">
                           {fmt(preset.proteinAvg)}g
                         </div>
                       </div>
                       <div>
-                        <div className="text-[10px] font-bold text-[var(--label-2)]">{isFa ? 'کربو' : 'Carbs'}</div>
+                        <div className="text-[10px] font-bold text-[var(--label-2)]">{t("Carbs")}</div>
                         <div className="text-xs font-black tabular-nums text-[var(--label)]">
                           {fmt(preset.carbsAvg)}g
                         </div>
                       </div>
                       <div>
-                        <div className="text-[10px] font-bold text-[var(--label-2)]">{isFa ? 'چربی' : 'Fat'}</div>
+                        <div className="text-[10px] font-bold text-[var(--label-2)]">{t("Fat")}</div>
                         <div className="text-xs font-black tabular-nums text-[var(--label)]">
                           {fmt(preset.fatAvg)}g
                         </div>
@@ -252,7 +253,7 @@ export default function DietPresetsBottomSheet({
               {sampleDayMeals.length > 0 && (
                 <div className="rounded-2xl border border-[var(--sep)] bg-[var(--surface-2)] p-3">
                   <div className="mb-2 text-[11px] font-extrabold text-[var(--label-2)]">
-                    {isFa ? 'نمونهٔ وعده‌های روز اول این الگو' : 'Sample day 1 meals'}
+                    {t("Sample day 1 meals")}
                   </div>
                   <div className="space-y-1.5">
                     {sampleDayMeals.map(meal => (
@@ -275,7 +276,7 @@ export default function DietPresetsBottomSheet({
                 onClick={onClose}
                 className="min-h-12 shrink-0 cursor-pointer rounded-2xl border border-[var(--sep)] bg-[var(--surface-2)] px-4 text-xs font-extrabold text-[var(--label-2)] transition-colors hover:text-[var(--label)]"
               >
-                {isFa ? 'انصراف' : 'Cancel'}
+                {t("Cancel")}
               </button>
               <button
                 type="button"
@@ -283,7 +284,7 @@ export default function DietPresetsBottomSheet({
                 className="flex min-h-12 flex-1 cursor-pointer items-center justify-center gap-2 rounded-2xl bg-emerald-600 px-4 text-xs font-black text-white shadow-sm transition-all hover:bg-emerald-700 active:scale-[0.99] sm:text-sm"
               >
                 <Icon name="check" size={16} />
-                <span>{isFa ? 'اعمال این برنامه برای هفته' : 'Apply 7-day plan'}</span>
+                <span>{t("Apply 7-day plan")}</span>
               </button>
             </div>
           </motion.div>

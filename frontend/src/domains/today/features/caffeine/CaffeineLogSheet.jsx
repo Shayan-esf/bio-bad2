@@ -1,4 +1,4 @@
-import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
+import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import {
   DEFAULT_CAFFEINE_SETTINGS,
 } from '../../../nutrition/lib/caffeine/caffeine.js'
@@ -93,11 +93,11 @@ export default function CaffeineLogSheet({
             <div>
               <h3 style={{ margin: 0, fontSize: 16, fontWeight: 800, color: 'var(--label)' }}>
                 {initialEntry
-                  ? (isFa ? 'ویرایش مصرف کافئین' : 'Edit Caffeine Log')
-                  : (isFa ? 'چه نوشیدنی مصرف کردی؟' : 'Log Caffeine Intake')}
+                  ? (t("Edit Caffeine Log"))
+                  : (t("Log Caffeine Intake"))}
               </h3>
               <div className="muted small" style={{ fontSize: 11, marginTop: 2 }}>
-                {isFa ? 'انتخاب نوشیدنی یا مکمل ورزشی' : 'Select drink or athletic booster'}
+                {t("Select drink or athletic booster")}
               </div>
             </div>
           </div>

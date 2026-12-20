@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import React from 'react'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import Icon from '@shared/ui/Icon.jsx'
@@ -26,7 +27,7 @@ export default function CoachSharingStatusBanner({
           <div>
             <div className="flex items-center gap-2 flex-wrap">
               <h3 className="text-sm font-black text-[var(--label)] m-0 tracking-tight">
-                {isFa ? 'کارتابل ارزیابی مربی' : 'Coach Review Portal'}
+                {t("Coach Review Portal")}
               </h3>
               <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10.5px] font-extrabold bg-orange-500/15 text-orange-600 dark:text-orange-400 border border-orange-500/20">
                 <span className="w-1.5 h-1.5 rounded-full bg-orange-500 animate-pulse" />
@@ -56,7 +57,7 @@ export default function CoachSharingStatusBanner({
             }`}
           >
             <Icon name="filter" size={12} />
-            <span>{isCoachFilterActive ? (isFa ? 'همه عکس‌ها' : 'All') : (isFa ? 'عکس‌های مربی' : 'Coach')}</span>
+            <span>{isCoachFilterActive ? (t("All")) : (t("Coach"))}</span>
           </button>
 
           <button
@@ -64,7 +65,7 @@ export default function CoachSharingStatusBanner({
             onClick={onOpenBatchShare}
             className="px-3 py-1.5 rounded-xl text-xs font-black bg-[var(--surface-2)] hover:bg-[var(--surface-3)] text-orange-600 dark:text-orange-400 border border-orange-500/30 transition-all cursor-pointer shadow-2xs active:scale-95 whitespace-nowrap"
           >
-            {isFa ? 'دسترسی مربی' : 'Manage'}
+            {t("Manage")}
           </button>
         </div>
       </div>

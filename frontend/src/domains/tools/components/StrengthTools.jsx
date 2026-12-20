@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import { useState } from 'react'
 import { Stepper } from '@shared/ui'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
@@ -63,16 +64,16 @@ export function RmTool({ S, seed, isFa }) {
   return (
     <div>
       <HeroResult
-        label={isFa ? 'برآورد یک تکرار بیشینه (1RM)' : 'Estimated 1RM'}
+        label={t("Estimated 1RM")}
         value={`${fmt(round1(est), isFa)} ${unit}`}
-        sub={formula === 'weighted' ? (isFa ? 'میانگین ۷ فرمول علمی' : '7-formula blend') : FORMULA_NAMES[formula]}
+        sub={formula === 'weighted' ? (t("7-formula blend")) : FORMULA_NAMES[formula]}
       />
       <div className="mb-3 grid grid-cols-2 gap-2.5">
         <Stepper label={isFa ? `وزنه (${unit})` : `Weight (${unit})`} value={weight} step={step} min={0} onChange={setWeight} />
-        <Stepper label={isFa ? 'تعداد تکرار' : 'Reps'} value={reps} step={1} min={1} max={20} decimal={false} onChange={setReps} />
+        <Stepper label={t("Reps")} value={reps} step={1} min={1} max={20} decimal={false} onChange={setReps} />
       </div>
       <div className="mb-4 flex items-center justify-between rounded-2xl border border-[var(--sep)] bg-[var(--surface)] px-3.5 py-2.5">
-        <Stepper label={isFa ? 'درصد دلخواه' : 'Target %'} value={pct} step={5} min={30} max={100} decimal={false} onChange={setPct} />
+        <Stepper label={t("Target %")} value={pct} step={5} min={30} max={100} decimal={false} onChange={setPct} />
         <div className="text-end">
           <div className="text-[11px] text-[var(--label-2)]">{isFa ? `وزنه در ${fmt(pct, isFa)}٪` : `Load at ${pct}%`}</div>
           <div className="text-lg font-extrabold text-[var(--label)]" dir="ltr">{fmt(atPct, isFa)} {unit}</div>
@@ -103,11 +104,11 @@ export function PlateTool({ S, seed, isFa }) {
   return (
     <div>
       <HeroResult
-        label={isFa ? 'صفحات هر سمت هالتر' : 'Plates per side'}
+        label={t("Plates per side")}
         value={
           res.plates.length
             ? res.plates.map(p => (p.count > 1 ? `${fmt(p.weight, isFa)}×${fmt(p.count, isFa)}` : fmt(p.weight, isFa))).join(' + ')
-            : (isFa ? 'فقط میله' : 'Bar only')
+            : (t("Bar only"))
         }
         sub={isFa
           ? `مجموع قابل بارگذاری: ${fmt(res.loadableTotal, isFa)} ${unit} (هر سمت ${fmt(res.loadedPerSide, isFa)} ${unit})`
@@ -116,7 +117,7 @@ export function PlateTool({ S, seed, isFa }) {
       <div className="mb-3">
         <Stepper label={isFa ? `وزن هدف (${unit})` : `Target weight (${unit})`} value={target} step={unit === 'lb' ? 5 : 2.5} min={bar} onChange={setTarget} />
       </div>
-      <div className="mb-1.5 text-xs font-bold text-[var(--label-2)]">{isFa ? 'وزن میله' : 'Bar weight'}</div>
+      <div className="mb-1.5 text-xs font-bold text-[var(--label-2)]">{t("Bar weight")}</div>
       <SegPills
         value={bar}
         onChange={setBar}
@@ -164,7 +165,7 @@ export function WarmupTool({ seed, isFa }) {
                 <div className="text-sm font-extrabold text-[var(--label)]" dir="ltr">
                   {fmt(s.weight, isFa)} {unit} × {fmt(s.reps, isFa)}
                 </div>
-                <div className="text-[11px] text-[var(--label-2)]">{fmt(s.pct, isFa)}% {isFa ? 'وزنه اصلی' : 'working set'}</div>
+                <div className="text-[11px] text-[var(--label-2)]">{fmt(s.pct, isFa)}% {t("working set")}</div>
               </div>
             </div>
             <span className="rounded-lg bg-amber-500/12 px-2 py-1 text-[11px] font-bold text-amber-700 dark:text-amber-300">
@@ -190,20 +191,20 @@ export function RpeTool({ seed, isFa }) {
   return (
     <div>
       <HeroResult
-        label={isFa ? 'وزنه پیشنهادی برای ست هدف' : 'Suggested target load'}
+        label={t("Suggested target load")}
         value={`${fmt(res.targetWeight, isFa)} ${unit}`}
         sub={isFa ? `برآورد 1RM فعلی: ${fmt(res.estOneRm, isFa)} ${unit}` : `Estimated 1RM: ${res.estOneRm} ${unit}`}
       />
-      <div className="mb-1.5 text-xs font-bold text-[var(--label-2)]">{isFa ? 'ست انجام‌شده' : 'Completed set'}</div>
+      <div className="mb-1.5 text-xs font-bold text-[var(--label-2)]">{t("Completed set")}</div>
       <div className="mb-3 grid grid-cols-3 gap-2">
-        <Stepper label={isFa ? 'وزنه' : 'Weight'} value={weight} step={step} min={0} onChange={setWeight} />
-        <Stepper label={isFa ? 'تکرار' : 'Reps'} value={reps} step={1} min={1} max={12} decimal={false} onChange={setReps} />
+        <Stepper label={t("Weight")} value={weight} step={step} min={0} onChange={setWeight} />
+        <Stepper label={t("Reps")} value={reps} step={1} min={1} max={12} decimal={false} onChange={setReps} />
         <Stepper label="RPE" value={rpe} step={0.5} min={6} max={10} onChange={setRpe} />
       </div>
-      <div className="mb-1.5 text-xs font-bold text-[var(--label-2)]">{isFa ? 'ست هدف' : 'Target set'}</div>
+      <div className="mb-1.5 text-xs font-bold text-[var(--label-2)]">{t("Target set")}</div>
       <div className="grid grid-cols-2 gap-2.5">
-        <Stepper label={isFa ? 'تکرار هدف' : 'Target reps'} value={targetReps} step={1} min={1} max={12} decimal={false} onChange={setTargetReps} />
-        <Stepper label={isFa ? 'RPE هدف' : 'Target RPE'} value={targetRpe} step={0.5} min={6} max={10} onChange={setTargetRpe} />
+        <Stepper label={t("Target reps")} value={targetReps} step={1} min={1} max={12} decimal={false} onChange={setTargetReps} />
+        <Stepper label={t("Target RPE")} value={targetRpe} step={0.5} min={6} max={10} onChange={setTargetRpe} />
       </div>
     </div>
   )
@@ -226,7 +227,7 @@ export function PowerliftingScoreTool({ mode, seed, isFa }) {
   return (
     <div>
       <HeroResult
-        label={mode === 'wilks' ? (isFa ? 'امتیاز Wilks' : 'Wilks Score') : (isFa ? 'امتیاز DOTS' : 'DOTS Score')}
+        label={mode === 'wilks' ? (t("Wilks Score")) : (t("DOTS Score"))}
         value={fmt(res.score, isFa)}
         sub={isFa ? `مجموع ۳ حرکت: ${fmt(res.total, isFa)} کیلوگرم · سطح: ${levelLabel}` : `Total: ${res.total} kg · Level: ${levelLabel}`}
       />
@@ -234,15 +235,15 @@ export function PowerliftingScoreTool({ mode, seed, isFa }) {
         value={sex}
         onChange={setSex}
         options={[
-          { value: 'male', label: isFa ? 'مرد' : 'Male' },
-          { value: 'female', label: isFa ? 'زن' : 'Female' },
+          { value: 'male', label: t("Male") },
+          { value: 'female', label: t("Female") },
         ]}
       />
       <div className="grid grid-cols-2 gap-2.5">
-        <Stepper label={isFa ? 'وزن بدن (kg)' : 'Bodyweight (kg)'} value={bodyWeightKg} step={1} min={35} max={220} onChange={setBodyWeightKg} />
-        <Stepper label={isFa ? 'اسکوات (kg)' : 'Squat (kg)'} value={squatKg} step={2.5} min={0} onChange={setSquatKg} />
-        <Stepper label={isFa ? 'پرس سینه (kg)' : 'Bench (kg)'} value={benchKg} step={2.5} min={0} onChange={setBenchKg} />
-        <Stepper label={isFa ? 'ددلیفت (kg)' : 'Deadlift (kg)'} value={deadliftKg} step={2.5} min={0} onChange={setDeadliftKg} />
+        <Stepper label={t("Bodyweight (kg)")} value={bodyWeightKg} step={1} min={35} max={220} onChange={setBodyWeightKg} />
+        <Stepper label={t("Squat (kg)")} value={squatKg} step={2.5} min={0} onChange={setSquatKg} />
+        <Stepper label={t("Bench (kg)")} value={benchKg} step={2.5} min={0} onChange={setBenchKg} />
+        <Stepper label={t("Deadlift (kg)")} value={deadliftKg} step={2.5} min={0} onChange={setDeadliftKg} />
       </div>
     </div>
   )
@@ -270,7 +271,7 @@ export function StrengthRatioTool({ seed, isFa }) {
   return (
     <div>
       <HeroResult
-        label={isFa ? 'نسبت قدرت به وزن بدن (1RM / BW)' : 'Strength-to-Weight Ratio'}
+        label={t("Strength-to-Weight Ratio")}
         value={`${fmt(rating.ratio, isFa)}×`}
         sub={rating.labelFa}
       />
@@ -278,13 +279,13 @@ export function StrengthRatioTool({ seed, isFa }) {
         value={sex}
         onChange={setSex}
         options={[
-          { value: 'male', label: isFa ? 'مرد' : 'Male' },
-          { value: 'female', label: isFa ? 'زن' : 'Female' },
+          { value: 'male', label: t("Male") },
+          { value: 'female', label: t("Female") },
         ]}
       />
       <div className="mb-3">
         <label className="mb-1 block text-xs font-bold text-[var(--label-2)]">
-          {isFa ? 'حرکت' : 'Exercise'}
+          {t("Exercise")}
         </label>
         <select
           value={lift}
@@ -297,8 +298,8 @@ export function StrengthRatioTool({ seed, isFa }) {
         </select>
       </div>
       <div className="grid grid-cols-2 gap-2.5">
-        <Stepper label={isFa ? 'وزن بدن (kg)' : 'Bodyweight (kg)'} value={bw} step={1} min={35} max={220} onChange={setBw} />
-        <Stepper label={isFa ? 'رکورد 1RM (kg)' : '1RM (kg)'} value={oneRm} step={2.5} min={0} onChange={setOneRm} />
+        <Stepper label={t("Bodyweight (kg)")} value={bw} step={1} min={35} max={220} onChange={setBw} />
+        <Stepper label={t("1RM (kg)")} value={oneRm} step={2.5} min={0} onChange={setOneRm} />
       </div>
     </div>
   )

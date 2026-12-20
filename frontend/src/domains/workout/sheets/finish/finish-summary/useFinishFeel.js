@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n-core.js'
 import { stampWorkout } from '@domains/sync/lib/sync-merge.js'
 import { useStore } from '@store/core/useStore.js'
 import { sameWorkout } from '@domains/workout/lib/workout-date.js'
@@ -18,10 +19,10 @@ export function useFinishFeel({ w, isFa }) {
   }
 
   const FEEL_ITEMS = [
-    { id: 'peak', label: isFa ? 'فراتر از انتظار' : 'Peak', icon: 'bolt', tone: 'emerald' },
-    { id: 'good', label: isFa ? 'خوب و با تمرکز' : 'Focused', icon: 'check', tone: 'blue' },
-    { id: 'normal', label: isFa ? 'معمولی و روتین' : 'Standard', icon: 'sparkles', tone: 'indigo' },
-    { id: 'tough', label: isFa ? 'سنگین و پرفشار' : 'Heavy', icon: 'flame', tone: 'peach' },
+    { id: 'peak', label: t("Peak"), icon: 'bolt', tone: 'emerald' },
+    { id: 'good', label: t("Focused"), icon: 'check', tone: 'blue' },
+    { id: 'normal', label: t("Standard"), icon: 'sparkles', tone: 'indigo' },
+    { id: 'tough', label: t("Heavy"), icon: 'flame', tone: 'peach' },
   ]
 
   return { feel, selectFeel, FEEL_ITEMS }

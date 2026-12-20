@@ -1,6 +1,6 @@
 import CardIcon from '@shared/ui/CardIcon.jsx'
 import Icon from '@shared/ui/Icon.jsx'
-import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
+import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { formatDurationFa, formatDuration } from '../../lib/sleep/sleep-model.js'
 import SleepDurationClockCard from './SleepDurationClockCard.jsx'
@@ -31,10 +31,10 @@ export default function SleepHeroCard({
   const sourceLabel = source === 'wearable'
     ? (isFa ? `تله‌متری ${providerName}` : `${providerName} Telemetry`)
     : source === 'sample'
-      ? (isFa ? 'داده نمونه سنسور' : 'Sample Telemetry')
+      ? (t("Sample Telemetry"))
       : source === 'manual'
-        ? (isFa ? 'ثبت خوداظهاری' : 'Self-Report')
-        : (isFa ? 'ثبت نشده' : 'Not logged')
+        ? (t("Self-Report"))
+        : (t("Not logged"))
 
   const scoreToneClass = sleepScore == null
     ? 'bg-purple-500/10 text-purple-700 dark:text-purple-300'
@@ -53,7 +53,7 @@ export default function SleepHeroCard({
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-1.5">
               <h2 className="m-0 truncate text-[18px] font-black text-[var(--label)]">
-                {isFa ? 'پنجرهٔ خواب و ریکاوری' : 'Sleep & Recovery Window'}
+                {t("Sleep & Recovery Window")}
               </h2>
               <span className={`rounded-full px-2 py-0.5 text-[10.5px] font-bold ${scoreToneClass}`}>
                 {hasData && sleepScore != null
@@ -68,7 +68,7 @@ export default function SleepHeroCard({
           <span className="truncate font-semibold">
             {hasData
               ? (isFa ? `از هدف ${formatDurationFa(target)}` : `of ${formatDuration(target)} target`)
-              : (isFa ? 'خواب این روز هنوز ثبت نشده' : 'No sleep logged for this day')}
+              : (t("No sleep logged for this day"))}
           </span>
           <strong className="shrink-0 font-black tabular-nums text-purple-700 dark:text-purple-300">
             {hasData
@@ -117,7 +117,7 @@ export default function SleepHeroCard({
               className="inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-xl bg-purple-600 px-3 py-1.5 text-[11.5px] font-black text-white shadow-xs transition-colors hover:bg-purple-700 active:scale-[0.98]"
             >
               <Icon name="pencil" size={12} />
-              <span>{source === 'manual' ? (isFa ? 'ویرایش خواب' : 'Edit Sleep') : (isFa ? 'ثبت / تکمیل' : 'Log / Edit')}</span>
+              <span>{source === 'manual' ? (t("Edit Sleep")) : (t("Log / Edit"))}</span>
             </button>
 
             {isConnected && (
@@ -126,7 +126,7 @@ export default function SleepHeroCard({
                 onClick={onManualSync}
                 disabled={syncing}
                 className="inline-flex min-h-9 cursor-pointer items-center gap-1 rounded-xl border border-black/5 bg-[var(--surface-2)] px-2.5 py-1.5 text-[11px] font-bold text-[var(--label)] transition-colors hover:bg-[var(--surface-3)] disabled:opacity-50 dark:border-white/10"
-                aria-label={isFa ? 'همگام‌سازی ساعت' : 'Sync wearable'}
+                aria-label={t("Sync wearable")}
               >
                 <Icon name="refresh" size={13} className={syncing ? 'animate-spin' : ''} />
               </button>
@@ -145,7 +145,7 @@ export default function SleepHeroCard({
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-1.5">
             <h2 className="m-0 text-base font-black text-[var(--label)]">
-              {isFa ? 'خواب این روز هنوز ثبت نشده' : 'No sleep logged for this day'}
+              {t("No sleep logged for this day")}
             </h2>
           </div>
           <p className="m-0 mt-1 text-xs leading-relaxed text-[var(--label-2)]">
@@ -163,7 +163,7 @@ export default function SleepHeroCard({
           className="flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-xl bg-purple-600 px-3.5 py-2.5 text-xs font-black text-white shadow-xs transition-colors hover:bg-purple-700 active:scale-[0.98]"
         >
           <Icon name="plus" size={15} />
-          <span>{isFa ? 'ثبت خواب دیشب' : 'Log Last Night’s Sleep'}</span>
+          <span>{t("Log Last Night’s Sleep")}</span>
         </button>
 
         {isConnected ? (

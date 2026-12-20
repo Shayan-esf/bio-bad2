@@ -41,29 +41,29 @@ export default function PlanAssistantBanner({ S }) {
     let balanceTag = ''
 
     if (totalWeeklySets === 0) {
-      adviceTitle = isFa ? 'برنامه شما در حال حاضر خالی است' : t('Your plan is currently empty')
+      adviceTitle = t("Your plan is currently empty")
       adviceDesc = isFa
         ? 'برای ساخت روتین‌های موثر، از دکمه «روتین جدید» استفاده کنید یا برنامه پیشنهادی استاندارد را بارگذاری فرمایید.'
         : t('Add exercises to your routines or load the starter plan to get structured guidance.')
-      balanceTag = isFa ? 'نیاز به تنظیم' : t('Needs setup')
+      balanceTag = t("Needs setup")
     } else if (legSetsRound < 4 && (pushSetsRound > 10 || pullSetsRound > 10)) {
-      adviceTitle = isFa ? 'پیشنهاد: توجه بیشتر به عضلات پایین‌تنه' : t('Tip: Consider adding lower body volume')
+      adviceTitle = t("Tip: Consider adding lower body volume")
       adviceDesc = isFa
         ? 'حجم عضلات پا در مقایسه با بالاتنه کمتر برنامه‌ریزی شده است. افزودن حداقل ۱ روتین پا یا اسکوات تعادل مکانیکی بدن را حفظ می‌کند.'
         : t('Your lower body volume is low compared to upper body. Add leg exercises to balance structural load.')
-      balanceTag = isFa ? 'عدم تقارن حجم' : t('Volume imbalance')
+      balanceTag = t("Volume imbalance")
     } else if (Math.abs(pushSetsRound - pullSetsRound) > 12) {
-      adviceTitle = isFa ? 'پیشنهاد: برقراری توازن عضلات موافق و مخالف' : t('Tip: Balance push and pull volume')
+      adviceTitle = t("Tip: Balance push and pull volume")
       adviceDesc = isFa
         ? 'اختلاف حجم بین حرکات فشاری (سینه/سرشانه) و کششی (پشت/زیربغل) زیاد است. توازن این دو به سلامت مفاصل شانه کمک شایانی می‌کند.'
         : t('High difference between push and pull volume. Keep them balanced to maintain healthy posture and shoulder joints.')
-      balanceTag = isFa ? 'توازن مفاصل' : t('Joint balance')
+      balanceTag = t("Joint balance")
     } else {
-      adviceTitle = isFa ? 'توزیع حجم عضلانی در وضعیت ایده‌آل است' : t('Muscle volume balance looks optimal')
+      adviceTitle = t("Muscle volume balance looks optimal")
       adviceDesc = isFa
         ? 'تقسیم حجم بین عضلات فشاری، کششی و پا متعادل است. این رویکرد به رشد یکنواخت فیبرها و ریکاوری ارگونومیک کمک می‌کند.'
         : t('Your volume split between push, pull, and legs is well-balanced. Great setup for progressive overload.')
-      balanceTag = isFa ? 'توازن عالی' : t('Optimal split')
+      balanceTag = t("Optimal split")
     }
 
     return {
@@ -96,7 +96,7 @@ export default function PlanAssistantBanner({ S }) {
               ✦
             </span>
             <span className="text-xs font-extrabold text-[var(--label-1)]">
-              {isFa ? 'دستیار هوشمند برنامه‌ریزی' : t('Smart Plan Assistant')}
+              {t("Smart Plan Assistant")}
             </span>
             <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/10 text-amber-600 dark:text-amber-400">
               {analysis.balanceTag}
@@ -108,7 +108,7 @@ export default function PlanAssistantBanner({ S }) {
             className="w-8 h-8 rounded-full bg-[var(--surface-2)] hover:bg-[var(--surface-3)] text-[var(--label-1)] flex items-center justify-center transition-transform hover:scale-105 active:scale-95 border-0 cursor-pointer shadow-xs"
             onClick={() => nav('/assistant')}
             aria-label={t('Smart Assistant')}
-            title={isFa ? 'گفتگو با دستیار هوشمند' : t('Smart Assistant')}
+            title={t("Smart Assistant")}
           >
             <Icon name="sparkles" style={{ fontSize: 14 }} />
           </button>

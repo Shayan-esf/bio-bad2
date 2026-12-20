@@ -66,7 +66,6 @@ describe('MenstrualCycleCard', () => {
     [29, 28, 'neutral'],
     [21, 24, 'pms'],
     [24, 32, 'luteal'],
-    [null, 28, 'neutral'],
   ])('selects the garden on day %s of %i', (day, length, scene) => {
     act(() => {
       root.render(<MenstrualCycleCard currentDay={day} cycleLength={length} />)
@@ -153,7 +152,10 @@ describe('MenstrualCycleCard', () => {
     })
     const text = host.textContent
     expect(host.querySelector('[data-current-day]')).toBeNull()
-    expect(text).toContain('برای ثبت شروع دوره ضربه بزنید')
+    expect(text).toContain('تاریخ شروع آخرین پریود را ثبت کن')
+    expect(host.querySelector('.widget-empty')).not.toBeNull()
+    expect(host.querySelector('.cycle-garden')).toBeNull()
+    expect(host.querySelector('.cycle-landscape')).toBeNull()
     expect(host.querySelector('header p')).toBeNull()
   })
 })

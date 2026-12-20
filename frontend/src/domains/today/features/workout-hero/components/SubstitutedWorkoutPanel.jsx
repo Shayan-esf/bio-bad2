@@ -6,7 +6,7 @@ export default function SubstitutedWorkoutPanel({
   substitution,
   todayName,
 }) {
-  const routineTitle = todayName || substitution?.routineName || (isFa ? 'این جلسه' : t('This routine'))
+  const routineTitle = todayName || substitution?.routineName || (t("This routine"))
   const dateLabel = substitution?.substitutedDateLabel || substitution?.substitutedIso || ''
 
   return (

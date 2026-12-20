@@ -34,7 +34,7 @@ export default function ExerciseRecordsList({
                           isChartSelected ? 'ring-2 ring-blue-500/40 bg-blue-500/[0.03]' : ''
                         }`}
                         onClick={() => setSelectedExId(rec.id)}
-                        title={isFa ? 'انتخاب برای مشاهده نمودار' : 'Select to view chart'}
+                        title={t("Select to view chart")}
                       >
                         {/* Name, tags & best record */}
                         <div className="rec-row-top">
@@ -63,12 +63,12 @@ export default function ExerciseRecordsList({
                                 </span>
                               </>
                             ) : isBw ? (
-                              <span className="rec-row-bw">{isFa ? 'وزن بدن' : t('Bodyweight')}</span>
+                              <span className="rec-row-bw">{t("Bodyweight")}</span>
                             ) : rec.bestReps > 0 ? (
                               <>
                                 <span className="rec-row-pr-val">
                                   <span className="rec-row-pr-num">{num(rec.bestReps)}</span>
-                                  <span className="rec-row-pr-unit">{isFa ? 'تکرار' : t('reps')}</span>
+                                  <span className="rec-row-pr-unit">{t("reps")}</span>
                                 </span>
                               </>
                             ) : (
@@ -108,13 +108,13 @@ export default function ExerciseRecordsList({
 
                             {rec.sessionHistory.length >= 2 && rec.diffWeight === 0 && rec.diffSets === 0 && rec.diffReps === 0 && (
                               <span className="rec-delta-note text-xs text-[var(--label-3)] font-medium">
-                                {isFa ? 'تثبیت رکورد وزنه و تکرار در جلسه اخیر' : t('Maintained in last workout')}
+                                {t("Maintained in last workout")}
                               </span>
                             )}
 
                             {rec.sessionHistory.length === 1 && (
                               <span className="rec-delta-note text-xs text-[var(--label-3)] font-medium">
-                                {isFa ? 'جلسه اول · مبنای شروع ثبت شد' : t('Baseline session recorded')}
+                                {t("Baseline session recorded")}
                               </span>
                             )}
                           </div>
@@ -126,9 +126,9 @@ export default function ExerciseRecordsList({
                               exerciseHistorySheet(rec.id)
                             }}
                             className="rec-delta-link bg-transparent border-0 cursor-pointer"
-                            title={isFa ? 'مشاهده تاریخچه کامل و جزئیات ست‌ها' : 'View full history sheet'}
+                            title={t("View full history sheet")}
                           >
-                            <span>{isFa ? 'جزئیات' : t('Details')}</span>
+                            <span>{t("Details")}</span>
                             <Icon name={isFa ? 'chevronLeft' : 'chevronRight'} />
                           </button>
                         </div>
@@ -136,7 +136,7 @@ export default function ExerciseRecordsList({
                         {/* Timeline of recent sessions */}
                         {rec.sessionHistory.length > 1 && (
                           <div className="rec-timeline">
-                            <span className="rec-timeline-lbl">{isFa ? 'روند جلسات:' : 'Timeline:'}</span>
+                            <span className="rec-timeline-lbl">{t("Timeline:")}</span>
                             {rec.sessionHistory.slice(-4).map((sh, idx, arr) => (
                               <span key={idx} className="rec-tl-node">
                                 <span className={'rec-tl-val' + (sh.maxW > 0 ? '' : ' muted')}>
@@ -162,10 +162,10 @@ export default function ExerciseRecordsList({
                       <Icon name="magnifier" />
                     </div>
                     <div className="card-spec-empty-title">
-                      {isFa ? 'حرکتی با این مشخصات یافت نشد' : t('No matching exercises')}
+                      {t("No matching exercises")}
                     </div>
                     <div className="card-spec-empty-sub">
-                      {isFa ? 'فیلتر ابعاد پیشرفت، عضلات یا عبارت جستجو را تغییر دهید.' : t('Try another search or filter.')}
+                      {t("Try another search or filter.")}
                     </div>
                   </div>
                 </div>

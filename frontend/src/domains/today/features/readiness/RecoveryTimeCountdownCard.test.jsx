@@ -36,9 +36,9 @@ describe('RecoveryTimeCountdownCard', () => {
     render()
 
     const text = host.textContent
-    expect(text).toContain('ساعت و زمان دقیق ریکاوری')
-    expect(text).toContain('ساعت دقیق ریکاوری فقط با پایشگر سلامت به دست می‌آید')
-    expect(text).toContain('اتصال پایشگر سلامت برای محاسبه دقیق')
+    expect(text).toContain('زمان تخمینی ریکاوری عضلات')
+    expect(text).toContain('داده کافی از تمرین ثبت نشده')
+    expect(text).toContain('اتصال داده‌های سلامت')
   })
 
   it('renders sensor synced state when biometrics are present', () => {
@@ -52,6 +52,8 @@ describe('RecoveryTimeCountdownCard', () => {
     }))
     render()
 
-    expect(host.textContent).toContain('پایشگر شما متصل است')
+    expect(host.textContent).toContain('تخمینی')
+    expect(host.textContent).toContain('داده کافی از تمرین ثبت نشده')
+    expect(host.textContent).not.toContain('اتصال داده‌های سلامت')
   })
 })

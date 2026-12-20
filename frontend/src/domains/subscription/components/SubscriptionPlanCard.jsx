@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import Icon from '@shared/ui/Icon.jsx'
 import { formatToman, calcPlanPrice } from '../lib/subscription.js'
 
@@ -90,7 +91,7 @@ export default function SubscriptionPlanCard({
                 fontWeight: 800,
               }}
             >
-              {isFa ? 'پلن فعلی' : 'Current'}
+              {t("Current")}
             </span>
           )}
         </div>
@@ -125,7 +126,7 @@ export default function SubscriptionPlanCard({
       >
         {tier.id === 'basic' ? (
           <span style={{ fontSize: 18, fontWeight: 900, color: 'var(--label)' }}>
-            {isFa ? 'رایگان برای همیشه' : 'Free Forever'}
+            {t("Free Forever")}
           </span>
         ) : (
           <>
@@ -136,7 +137,7 @@ export default function SubscriptionPlanCard({
                 {formatToman(planPrice.monthlyEquivalent, isFa)}
               </span>
               <span className="muted small" style={{ fontSize: 11 }}>
-                {isFa ? '/ ماهانه' : '/ month'}
+                {t("/ month")}
               </span>
             </div>
 

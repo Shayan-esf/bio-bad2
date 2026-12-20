@@ -39,7 +39,7 @@ export default function MeasurementsAnalytics({
           </span>
           <div>
             <h4 className="measure-section-title">
-              {isFa ? 'تحلیل روند و نمودار' : t('Trends & Progress')}
+              {t("Trends & Progress")}
             </h4>
             <span className="measure-section-sub">
               {field ? t(field.label) : ''}
@@ -52,7 +52,7 @@ export default function MeasurementsAnalytics({
           onClick={() => measurementLogSheet()}
         >
           <Icon name="plus" style={{ fontSize: 13 }} />
-          <span>{isFa ? 'ثبت کامل' : t('Log all')}</span>
+          <span>{t("Log all")}</span>
         </button>
       </div>
 
@@ -128,9 +128,9 @@ export default function MeasurementsAnalytics({
                 {totalDelta != null && totalDelta !== 0 && (
                   <span
                     className="measure-total-badge"
-                    title={isFa ? 'تغییر کل از ابتدا' : 'Total change'}
+                    title={t("Total change")}
                   >
-                    {isFa ? 'تغییر کل: ' : t('Total: ')}
+                    {t("Total: ")}
                     {totalDelta > 0 ? '+' : ''}{isFa ? toPersianDigits(fmtNum(totalDelta)) : fmtNum(totalDelta)} {unit}
                   </span>
                 )}
@@ -148,10 +148,10 @@ export default function MeasurementsAnalytics({
                 <Icon name="sides" />
               </span>
               <span>
-                {isFa ? 'تقارن راست و چپ:' : t('L/R symmetry:')}{' '}
-                <strong>{isFa ? 'چپ' : 'L'}: {isFa ? toPersianDigits(fmtNum(symmetryData.leftVal)) : fmtNum(symmetryData.leftVal)} {unit}</strong>
+                {t("L/R symmetry:")}{' '}
+                <strong>{t("L")}: {isFa ? toPersianDigits(fmtNum(symmetryData.leftVal)) : fmtNum(symmetryData.leftVal)} {unit}</strong>
                 {' · '}
-                <strong>{isFa ? 'راست' : 'R'}: {isFa ? toPersianDigits(fmtNum(symmetryData.rightVal)) : fmtNum(symmetryData.rightVal)} {unit}</strong>
+                <strong>{t("R")}: {isFa ? toPersianDigits(fmtNum(symmetryData.rightVal)) : fmtNum(symmetryData.rightVal)} {unit}</strong>
               </span>
             </div>
             <span className={`measure-symmetry-ratio ${symmetryData.isBalanced ? '' : 'imbalanced'}`}>
@@ -170,17 +170,17 @@ export default function MeasurementsAnalytics({
         {rangeStats && points.length > 1 && (
           <div className="measure-range-stats">
             <div className="measure-stat-item">
-              <span className="measure-stat-label">{isFa ? 'کمترین' : t('Min')}</span>
+              <span className="measure-stat-label">{t("Min")}</span>
               <span className="measure-stat-val">{isFa ? toPersianDigits(fmtNum(rangeStats.min)) : fmtNum(rangeStats.min)} {unit}</span>
             </div>
             <div className="measure-stat-sep" />
             <div className="measure-stat-item">
-              <span className="measure-stat-label">{isFa ? 'میانگین' : t('Avg')}</span>
+              <span className="measure-stat-label">{t("Avg")}</span>
               <span className="measure-stat-val">{isFa ? toPersianDigits(fmtNum(rangeStats.avg)) : fmtNum(rangeStats.avg)} {unit}</span>
             </div>
             <div className="measure-stat-sep" />
             <div className="measure-stat-item">
-              <span className="measure-stat-label">{isFa ? 'بیشترین' : t('Max')}</span>
+              <span className="measure-stat-label">{t("Max")}</span>
               <span className="measure-stat-val">{isFa ? toPersianDigits(fmtNum(rangeStats.max)) : fmtNum(rangeStats.max)} {unit}</span>
             </div>
           </div>

@@ -146,7 +146,7 @@ export default function RestRulerSheet({ initialSec, onApply, onSkip, close }) {
           type="button"
           className={'rr-kb-btn' + (manualMode ? ' active' : '')}
           onClick={handleToggleManual}
-          aria-label={isFa ? 'ورود عددی زمان' : 'Type duration'}
+          aria-label={t("Type duration")}
           aria-pressed={manualMode}
         >
           <Icon name={manualMode ? 'timer' : 'edit'} />
@@ -274,16 +274,16 @@ export default function RestRulerSheet({ initialSec, onApply, onSkip, close }) {
 
       <p className="rr-hint">
         {manualMode
-          ? (isFa ? 'زمان دلخواه را وارد کنید یا یکی از مقادیر آماده را بزنید.' : 'Enter a custom duration or pick a preset.')
-          : (isFa ? 'برای تنظیم زمان، خط‌کش را به چپ و راست بکشید.' : 'Drag the ruler sideways to adjust the rest time.')}
+          ? (t("Enter a custom duration or pick a preset."))
+          : (t("Drag the ruler sideways to adjust the rest time."))}
       </p>
 
       <button type="button" className="rr-set-btn" onClick={handleSet}>
-        {isFa ? 'تنظیم' : 'Set'}
+        {t("Set")}
       </button>
 
       <button type="button" className="rr-skip-btn" onClick={handleSkip}>
-        {isFa ? 'رد کردن استراحت' : 'Skip rest'}
+        {t("Skip rest")}
       </button>
     </div>
   )

@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
+import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import Icon from '@shared/ui/Icon.jsx'
 import {
   STEPS_GOAL_KINDS,
@@ -55,7 +55,7 @@ export default function StepsGoalsModal({
           <div className="flex items-center justify-between mb-4">
             <div>
               <h3 className="text-base font-black text-[var(--label)] m-0">
-                {isFa ? 'تنظیم هدف‌های روزانه' : 'Daily Targets'}
+                {t("Daily Targets")}
               </h3>
               <p className="text-[11px] text-[var(--label-2)] m-0 mt-0.5">
                 {isFa
@@ -136,14 +136,14 @@ export default function StepsGoalsModal({
               onClick={onClose}
               className="py-2.5 rounded-xl bg-[var(--surface-2)] hover:bg-[var(--surface-3)] text-[var(--label)] text-xs font-bold border border-[var(--border)] cursor-pointer"
             >
-              {isFa ? 'انصراف' : 'Cancel'}
+              {t("Cancel")}
             </button>
             <button
               type="button"
               onClick={handleSave}
               className="py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow-xs cursor-pointer"
             >
-              {isFa ? 'ذخیره هدف‌ها' : 'Save Targets'}
+              {t("Save Targets")}
             </button>
           </div>
         </motion.div>

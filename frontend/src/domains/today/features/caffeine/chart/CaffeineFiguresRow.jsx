@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import React from 'react'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { SLEEP_THRESHOLD_MG, formatTime24 } from '../../../../nutrition/lib/caffeine/caffeine.js'
@@ -21,7 +22,7 @@ export default function CaffeineFiguresRow({ isFa, scrubFraction, activeTime, ac
         <div className="muted small" style={{ fontSize: 10.5 }}>
           {scrubFraction !== null
             ? (isFa ? `ساعت ${formatTime24(activeTime, isFa)}` : formatTime24(activeTime, isFa))
-            : (isFa ? 'همین حالا' : 'Right Now')}
+            : (t("Right Now"))}
         </div>
         <div style={{ fontSize: 18, fontWeight: 800, color: '#A77450', letterSpacing: '-0.02em', marginTop: 1 }}>
           {toPersianDigits(activeMg)} <span style={{ fontSize: 11, fontWeight: 600 }}>mg</span>

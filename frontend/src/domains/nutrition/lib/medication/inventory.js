@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n-core.js'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { cleanDose, formatDoseAmount, getDoseUnit } from './dose.js'
 import { reminderDays } from './schedule.js'
@@ -148,7 +149,7 @@ export function inventoryStatus(row) {
 export function formatInventoryWarning(row, isFa) {
   const status = inventoryStatus(row)
   if (!status || !status.isLow) return ''
-  if (status.isEmpty) return isFa ? 'موجودی تمام شده' : 'Out of stock'
+  if (status.isEmpty) return t("Out of stock")
   const rem = formatDoseAmount(status.remaining, isFa)
   const unit = inventoryUnitLabel(row.dose, isFa, status.remaining)
   const days = isFa ? toPersianDigits(status.daysRemaining) : String(status.daysRemaining)

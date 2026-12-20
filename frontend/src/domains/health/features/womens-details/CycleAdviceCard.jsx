@@ -1,4 +1,4 @@
-import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
+import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import Icon from '@shared/ui/Icon.jsx'
 import CardHeader from '@shared/ui/CardHeader.jsx'
 import {
@@ -27,7 +27,7 @@ export default function CycleAdviceCard({
     <div className="rounded-[24px] bg-white dark:bg-slate-900 border border-slate-200/60 dark:border-white/10 shadow-[0_2px_12px_rgba(0,0,0,0.03)] p-4 text-start mb-4">
       {/* 1. Header */}
       <CardHeader
-        title={isFa ? 'بایدها و نبایدها' : 'Dos & Don’ts'}
+        title={t("Dos & Don’ts")}
         icon="clipboard"
         tone="mint"
         showOpen={false}
@@ -53,7 +53,7 @@ export default function CycleAdviceCard({
         <div className="flex items-center gap-1.5 mb-2.5 text-[#10B981]">
           <Icon name="checkCircle" size={15} />
           <span className="text-[11.5px] font-extrabold">
-            {isFa ? 'این‌ها کمک می‌کنند' : 'Helpful Actions'}
+            {t("Helpful Actions")}
           </span>
         </div>
 
@@ -82,7 +82,7 @@ export default function CycleAdviceCard({
         <div className="flex items-center gap-1.5 mb-2.5 text-[#FF4D6D]">
           <Icon name="xCircle" size={15} />
           <span className="text-[11.5px] font-extrabold">
-            {isFa ? 'این‌ها را کم کن' : 'Things to Minimize'}
+            {t("Things to Minimize")}
           </span>
         </div>
 

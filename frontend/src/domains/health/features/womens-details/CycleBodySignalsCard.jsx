@@ -1,6 +1,6 @@
 import { useState, useMemo } from 'react'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
-import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
+import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import Icon from '@shared/ui/Icon.jsx'
 import CardHeader from '@shared/ui/CardHeader.jsx'
 import WomensIllustratedIcon from './WomensIllustratedIcon.jsx'
@@ -166,7 +166,7 @@ export default function CycleBodySignalsCard({
     <div className="rounded-[24px] bg-white dark:bg-slate-900 border border-black/[0.04] dark:border-white/10 shadow-[0_2px_12px_rgba(0,0,0,0.03)] p-4 text-start mb-4">
       {/* 1. Header */}
       <CardHeader
-        title={isFa ? 'سیگنال‌های بدن در این چرخه' : 'Body Signals Across Cycle'}
+        title={t("Body Signals Across Cycle")}
         iconNode={<WomensIllustratedIcon name="heartPulse" size={23} />}
         tone="pink"
         showOpen={false}
@@ -183,7 +183,7 @@ export default function CycleBodySignalsCard({
       {/* 2. 3-Signal Selector Tabs */}
       <div
         role="tablist"
-        aria-label={isFa ? 'انتخاب سیگنال بدن' : 'Select body signal'}
+        aria-label={t("Select body signal")}
         className="grid grid-cols-3 gap-1.5 p-1.5 rounded-[16px] bg-slate-100/90 dark:bg-slate-800/80 border border-slate-200/70 dark:border-white/10 mb-3.5"
       >
         {SIGNALS.map((sig) => {

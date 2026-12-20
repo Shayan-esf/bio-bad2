@@ -243,7 +243,7 @@ function Shell() {
   // owes it once, and the marker is cleared when the tour is finished or skipped.
   const isIntroView = loc.pathname === '/welcome'
   const introPending = !!user && isAppIntroPending(user.id)
-  const questionnaireDone = Boolean(S?.profile?.fullAnalysisDone || S?.profile?.deepProfileDone)
+  const questionnaireDone = Boolean(S?.profile?.quickAnalysisDone || S?.profile?.fullAnalysisDone || S?.profile?.deepProfileDone)
   const questionnairePending = !!user && !isGuest && ready && !needsMobileOnboarding && !presenterMode && !introPending && !isIntroView && !isPanel && !isCompanionOnboarding && isQuestionnairePending(user.id) && !questionnaireDone
   const hasMandatoryQuestionnaireSheet = useUI(s => s.sheets.some(sh => sh.cls === 'mandatory-questionnaire-sheet'))
 

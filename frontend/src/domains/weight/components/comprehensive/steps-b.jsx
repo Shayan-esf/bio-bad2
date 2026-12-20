@@ -126,37 +126,41 @@ export function renderStep9({ dietaryStyle, handleListSelect, setDietaryStyle })
                       الگوی تغذیه برای تطبیق هوشمند کالری، درشت‌مغذی‌ها و زمان‌بندی وعده‌ها
                     </p>
                   </div>
-                  <div className="grid grid-cols-2 gap-2.5 pt-1">
+                  <div className="flex flex-col gap-3 pt-1">
                     {DIETARY_STYLE_OPTIONS.map(opt => {
                       const sel = dietaryStyle === opt.id
                       return (
                         <button
                           key={opt.id}
                           type="button"
+                          aria-pressed={sel}
                           onClick={() => handleListSelect('diet', opt.id, () => setDietaryStyle(opt.id))}
-                          className={`p-3 rounded-2xl border text-start flex flex-col justify-between cursor-pointer transition-all ${
+                          className={`w-full min-h-[72px] px-4 py-3.5 rounded-2xl border text-start flex items-center gap-3 cursor-pointer transition-all ${
                             sel
                               ? 'bg-[#0284C7]/15 border-[#0284C7] ring-1 ring-[#0284C7] text-[#0284C7]'
                               : 'bg-[var(--surface-2)] border-transparent text-[var(--label)] hover:bg-[var(--surface-3)]'
                           }`}
                         >
-                          <div className="flex items-center justify-between w-full mb-1.5">
-                            <div className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 ${sel ? 'bg-[#0284C7] text-white shadow-xs' : 'bg-[var(--surface-3)] text-[var(--label-2)]'}`}>
-                              <Icon name={opt.icon || 'utensils'} style={{ fontSize: 15 }} />
-                            </div>
-                            {opt.badgeFa && (
-                              <span className={`text-[9.5px] font-bold px-1.5 py-0.5 rounded-md ${sel ? 'bg-[#0284C7] text-white' : 'bg-[var(--surface-3)] text-[var(--label-3)]'}`}>
-                                {opt.badgeFa}
-                              </span>
-                            )}
+                          <div className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${sel ? 'bg-[#0284C7] text-white shadow-xs' : 'bg-[var(--surface-3)] text-[var(--label-2)]'}`}>
+                            <Icon name={opt.icon || 'utensils'} style={{ fontSize: 15 }} />
                           </div>
-                          <div>
-                            <div className="text-[13px] font-black truncate">{opt.labelFa}</div>
+                          <div className="min-w-0 flex-1">
+                            <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                              <span className="text-[13px] font-black">{opt.labelFa}</span>
+                              {opt.badgeFa && (
+                                <span className={`text-[10px] font-bold px-2 py-0.5 rounded-md ${sel ? 'bg-[#0284C7] text-white' : 'bg-[var(--surface-3)] text-[var(--label-3)]'}`}>
+                                  {opt.badgeFa}
+                                </span>
+                              )}
+                            </div>
                             {opt.descFa && (
-                              <div className="text-[9.5px] text-[var(--label-3)] mt-0.5 line-clamp-2 leading-tight">
+                              <div className="text-[11px] leading-relaxed text-[var(--label-3)] mt-1">
                                 {opt.descFa}
                               </div>
                             )}
+                          </div>
+                          <div className={`w-4 h-4 rounded-full border flex items-center justify-center shrink-0 ${sel ? 'bg-[#0284C7] border-[#0284C7]' : 'border-black/20 dark:border-white/20'}`}>
+                            {sel && <span className="w-1.5 h-1.5 rounded-full bg-white" />}
                           </div>
                         </button>
                       )
@@ -232,16 +236,17 @@ export function renderStep11({ equipment, preferredMachines, setEquipment, toggl
                     </p>
                   </div>
 
-                  {/* Gym Machine Cards Grid */}
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1 max-h-[46vh] overflow-y-auto px-0.5">
+                  {/* Gym machine options */}
+                  <div className="analysis-inline-list analysis-machine-grid grid grid-cols-1 gap-3 pt-1 px-0.5">
                     {GYM_MACHINES_OPTIONS.map(opt => {
                       const sel = preferredMachines.includes(opt.id)
                       return (
                         <button
                           key={opt.id}
                           type="button"
+                          aria-pressed={sel}
                           onClick={() => toggleMachine(opt.id)}
-                          className={`p-3 rounded-2xl border text-start flex items-center justify-between cursor-pointer transition-all ${
+                          className={`min-h-16 w-full px-4 py-3 rounded-2xl border text-start flex items-center justify-between gap-3 cursor-pointer transition-all ${
                             sel
                               ? 'bg-[#0284C7]/15 border-[#0284C7] ring-1 ring-[#0284C7] text-[#0284C7]'
                               : 'bg-[var(--surface-2)] border-transparent text-[var(--label)] hover:bg-[var(--surface-3)]'
@@ -251,7 +256,7 @@ export function renderStep11({ equipment, preferredMachines, setEquipment, toggl
                             <div className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 ${sel ? 'bg-[#0284C7] text-white' : 'bg-[var(--surface-3)] text-[var(--label-2)]'}`}>
                               <Icon name={opt.icon || 'figureStrength'} style={{ fontSize: 15 }} />
                             </div>
-                            <span className="text-[12.5px] font-black truncate">{opt.labelFa}</span>
+                            <span className="text-[13px] leading-relaxed font-black break-words">{opt.labelFa}</span>
                           </div>
                           <div className={`w-4 h-4 rounded-md border flex items-center justify-center shrink-0 mr-1.5 ${sel ? 'bg-[#0284C7] border-[#0284C7] text-white' : 'border-black/20 dark:border-white/20'}`}>
                             {sel && <Icon name="check" style={{ fontSize: 10 }} />}
@@ -272,7 +277,7 @@ export function renderStep11({ equipment, preferredMachines, setEquipment, toggl
                         {toPersianDigits(equipment.length)} مورد
                       </span>
                     </div>
-                    <div className="flex flex-wrap gap-1.5 max-h-[18vh] overflow-y-auto">
+                    <div className="analysis-inline-list flex flex-wrap gap-1.5 max-h-[18vh] overflow-y-auto">
                       {ACCESSIBLE_EQUIPMENT_OPTIONS.map(eq => {
                         const active = equipment.includes(eq.id)
                         return (

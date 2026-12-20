@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import React, { useMemo, useRef, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { toPersianDigits, getPersianDate } from '@shared/lib/i18n/persian-date.js'
@@ -95,16 +96,16 @@ export default function StatAchievementUgcPanel({
     const dataUrl = await compressUgcPhoto(file)
     setBusy(false)
     if (!dataUrl) {
-      say(isFa ? 'این تصویر قابل پردازش نبود' : 'That image could not be processed', 'warn')
+      say(t("That image could not be processed"), 'warn')
       return
     }
     setPhoto(dataUrl)
-    say(isFa ? 'تصویر به کارت اضافه شد' : 'Photo added to the card')
+    say(t("Photo added to the card"))
   }
 
   const handleSave = () => {
     if (!note.trim() && !photo) {
-      say(isFa ? 'یک یادداشت بنویس یا عکس اضافه کن' : 'Write a note or attach a photo first', 'warn')
+      say(t("Write a note or attach a photo first"), 'warn')
       return
     }
     const entry = {
@@ -125,21 +126,21 @@ export default function StatAchievementUgcPanel({
     }
     const result = addUgcEntry(entry)
     if (!result.ok) {
-      say(isFa ? 'حافظه دستگاه پر است؛ ثبت نشد' : 'Device storage is full; not saved', 'warn')
+      say(t("Device storage is full; not saved"), 'warn')
       return
     }
     setEntries(result.entries)
     if (result.photoDropped) {
       setPhoto(null)
-      say(isFa ? 'ثبت شد، ولی حافظه برای عکس‌ها جا نداشت' : 'Saved, but storage had no room for photos', 'warn')
+      say(t("Saved, but storage had no room for photos"), 'warn')
       return
     }
-    say(isFa ? 'دستاورد ثبت شد' : 'Achievement saved')
+    say(t("Achievement saved"))
   }
 
   const handleCopyText = async () => {
     const ok = await copyText(achievementShareText(card))
-    say(ok ? (isFa ? 'متن دستاورد کپی شد' : 'Achievement text copied') : (isFa ? 'کپی ممکن نشد' : 'Copy failed'), ok ? 'ok' : 'warn')
+    say(ok ? (t("Achievement text copied")) : (t("Copy failed")), ok ? 'ok' : 'warn')
   }
 
   const handleShareImage = async () => {
@@ -148,14 +149,14 @@ export default function StatAchievementUgcPanel({
     try {
       const blob = await renderAchievementCardBlob(card, { isDark: cardDark })
       if (!blob) {
-        say(isFa ? 'ساخت تصویر در این مرورگر ممکن نشد' : 'This browser could not build the image', 'warn')
+        say(t("This browser could not build the image"), 'warn')
         return
       }
       const file = new File([blob], `biopad-${achievement.statKey}-${achievement.tierId}.png`, { type: 'image/png' })
       if (navigator.canShare?.({ files: [file] }) && navigator.share) {
         try {
-          await navigator.share({ files: [file], title: isFa ? 'کارت دستاورد بیوپاد' : 'BioPad achievement card', text: achievementShareText(card) })
-          say(isFa ? 'کارت به اشتراک گذاشته شد' : 'Card shared')
+          await navigator.share({ files: [file], title: t("BioPad achievement card"), text: achievementShareText(card) })
+          say(t("Card shared"))
           return
         } catch { /* dismissed: fall through to the download */ }
       }
@@ -165,9 +166,9 @@ export default function StatAchievementUgcPanel({
       anchor.download = file.name
       anchor.click()
       URL.revokeObjectURL(url)
-      say(isFa ? 'کارت تصویری ذخیره شد' : 'Card image saved')
+      say(t("Card image saved"))
     } catch {
-      say(isFa ? 'ساخت کارت تصویری ممکن نشد' : 'The card image could not be built', 'warn')
+      say(t("The card image could not be built"), 'warn')
     } finally {
       setBusy(false)
     }
@@ -177,7 +178,7 @@ export default function StatAchievementUgcPanel({
     const text = achievementShareText(card)
     if (navigator.share) {
       try {
-        await navigator.share({ title: isFa ? 'دستاورد تمرینی بیوپاد' : 'BioPad training achievement', text })
+        await navigator.share({ title: t("BioPad training achievement"), text })
         return
       } catch { /* dismissed or refused: copy instead */ }
     }
@@ -187,7 +188,7 @@ export default function StatAchievementUgcPanel({
   const handleDelete = (id) => {
     const result = removeUgcEntry(id)
     setEntries(result.entries)
-    say(isFa ? 'ثبت حذف شد' : 'Entry removed')
+    say(t("Entry removed"))
   }
 
   return (
@@ -199,7 +200,7 @@ export default function StatAchievementUgcPanel({
           </span>
           <div className="min-w-0">
             <h4 className="text-[12.5px] font-black text-slate-900 dark:text-white m-0 truncate">
-              {isFa ? 'ثبت دستاورد من' : 'Log my achievement'}
+              {t("Log my achievement")}
             </h4>
             <p className="text-[10px] text-slate-500 dark:text-slate-400 m-0 truncate">
               {isFa
@@ -209,7 +210,7 @@ export default function StatAchievementUgcPanel({
           </div>
         </div>
         <div className="flex items-center gap-1 p-0.5 rounded-xl bg-white dark:bg-slate-900/60 border border-slate-200/60 dark:border-white/5 shrink-0">
-          {[{ id: true, icon: 'moon', label: isFa ? 'تیره' : 'Dark' }, { id: false, icon: 'sun', label: isFa ? 'روشن' : 'Light' }].map((option) => (
+          {[{ id: true, icon: 'moon', label: t("Dark") }, { id: false, icon: 'sun', label: t("Light") }].map((option) => (
             <button
               key={String(option.id)}
               type="button"
@@ -231,7 +232,7 @@ export default function StatAchievementUgcPanel({
           value={note}
           onChange={(event) => setNote(event.target.value.slice(0, UGC_NOTE_MAX))}
           rows={3}
-          placeholder={isFa ? 'این مرحله را با جمله خودت ثبت کن…' : 'Capture this stage in your own words…'}
+          placeholder={t("Capture this stage in your own words…")}
           className="w-full resize-none rounded-xl bg-white dark:bg-slate-900/60 border border-slate-200/70 dark:border-white/10 px-3 py-2.5 text-[12px] leading-relaxed text-slate-800 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:border-slate-400 dark:focus:border-white/25"
         />
         <span className="absolute bottom-2 left-2.5 text-[9.5px] font-bold text-slate-400 whitespace-nowrap">
@@ -262,7 +263,7 @@ export default function StatAchievementUgcPanel({
           className="ms-auto h-9 px-2.5 rounded-xl bg-white dark:bg-slate-900/60 border border-slate-200/70 dark:border-white/10 text-[10.5px] font-bold text-slate-600 dark:text-slate-300 flex items-center gap-1 cursor-pointer whitespace-nowrap shrink-0"
         >
           <Icon name="camera" size={13} />
-          <span>{photo ? (isFa ? 'تعویض عکس' : 'Change photo') : (isFa ? 'افزودن عکس' : 'Add photo')}</span>
+          <span>{photo ? (t("Change photo")) : (t("Add photo"))}</span>
         </button>
         <input ref={fileRef} type="file" accept="image/*" onChange={handlePickPhoto} className="hidden" />
       </div>
@@ -273,11 +274,11 @@ export default function StatAchievementUgcPanel({
           animate={{ opacity: 1, scale: 1 }}
           className="relative rounded-xl overflow-hidden border border-slate-200/70 dark:border-white/10"
         >
-          <img src={photo} alt={isFa ? 'تصویر پیوست دستاورد' : 'Attached achievement photo'} className="w-full h-28 object-cover" />
+          <img src={photo} alt={t("Attached achievement photo")} className="w-full h-28 object-cover" />
           <button
             type="button"
             onClick={() => setPhoto(null)}
-            aria-label={isFa ? 'حذف عکس' : 'Remove photo'}
+            aria-label={t("Remove photo")}
             className="absolute top-1.5 left-1.5 w-7 h-7 rounded-full bg-black/60 text-white flex items-center justify-center cursor-pointer"
           >
             <Icon name="xmark" size={12} />
@@ -292,7 +293,7 @@ export default function StatAchievementUgcPanel({
           className={`py-2.5 rounded-xl text-white text-[11px] font-bold flex items-center justify-center gap-1 cursor-pointer shadow-xs active:scale-[0.98] transition-all ${ui.btn}`}
         >
           <Icon name="check" size={13} />
-          <span>{isFa ? 'ثبت' : 'Save'}</span>
+          <span>{t("Save")}</span>
         </button>
         <button
           type="button"
@@ -301,7 +302,7 @@ export default function StatAchievementUgcPanel({
           className="py-2.5 rounded-xl bg-white dark:bg-slate-900/60 border border-slate-200/70 dark:border-white/10 text-[11px] font-bold text-slate-700 dark:text-slate-200 flex items-center justify-center gap-1 cursor-pointer disabled:opacity-50 active:scale-[0.98] transition-all"
         >
           <Icon name={busy ? 'hourglass' : 'image'} size={13} />
-          <span>{isFa ? 'کارت' : 'Card'}</span>
+          <span>{t("Card")}</span>
         </button>
         <button
           type="button"
@@ -309,7 +310,7 @@ export default function StatAchievementUgcPanel({
           className="py-2.5 rounded-xl bg-white dark:bg-slate-900/60 border border-slate-200/70 dark:border-white/10 text-[11px] font-bold text-slate-700 dark:text-slate-200 flex items-center justify-center gap-1 cursor-pointer active:scale-[0.98] transition-all"
         >
           <Icon name="copy" size={13} />
-          <span>{isFa ? 'متن' : 'Text'}</span>
+          <span>{t("Text")}</span>
         </button>
         <button
           type="button"
@@ -317,7 +318,7 @@ export default function StatAchievementUgcPanel({
           className="py-2.5 rounded-xl bg-white dark:bg-slate-900/60 border border-slate-200/70 dark:border-white/10 text-[11px] font-bold text-slate-700 dark:text-slate-200 flex items-center justify-center gap-1 cursor-pointer active:scale-[0.98] transition-all"
         >
           <Icon name="share" size={13} />
-          <span>{isFa ? 'ارسال' : 'Share'}</span>
+          <span>{t("Share")}</span>
         </button>
       </div>
 
@@ -328,7 +329,7 @@ export default function StatAchievementUgcPanel({
         style={{ background: `linear-gradient(120deg, ${achievement.tier.primary}, ${achievement.tier.secondary})` }}
       >
         <Icon name="sparkles" size={14} />
-        <span>{isFa ? 'استودیوی کارت اینستاگرام' : 'Instagram card studio'}</span>
+        <span>{t("Instagram card studio")}</span>
       </button>
 
       <AnimatePresence>
@@ -353,7 +354,7 @@ export default function StatAchievementUgcPanel({
       {mine.length > 0 && (
         <div className="pt-2.5 border-t border-slate-200/60 dark:border-white/5 space-y-2">
           <div className="text-[10px] font-bold text-slate-400 dark:text-slate-500">
-            {isFa ? 'گاه‌شمار دستاوردهای این شاخص' : 'Achievement timeline for this metric'}
+            {t("Achievement timeline for this metric")}
           </div>
           {mine.slice(0, 4).map((entry) => {
             const tier = getTier(entry.tierId)
@@ -385,7 +386,7 @@ export default function StatAchievementUgcPanel({
                 <button
                   type="button"
                   onClick={() => handleDelete(entry.id)}
-                  aria-label={isFa ? 'حذف این ثبت' : 'Remove this entry'}
+                  aria-label={t("Remove this entry")}
                   className="w-7 h-7 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center cursor-pointer shrink-0"
                 >
                   <Icon name="trash" size={12} />

@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import Icon from '@shared/ui/Icon.jsx'
 import { Section, Switch } from '@shared/ui/controls.jsx'
 
@@ -22,7 +23,7 @@ export default function SubscriptionBillingSection({
   const chevron = isFa ? 'chevronLeft' : 'chevronRight'
 
   return (
-    <Section title={isFa ? 'تمدید و تنظیمات پرداخت' : 'Billing & Payment'}>
+    <Section title={t("Billing & Payment")}>
       <p className="flex items-start gap-2 border-b border-[var(--sep)] bg-[var(--surface-2)]/50 px-4 py-2.5 text-[11px] leading-5 text-[var(--label-2)]">
         <Icon name="info" className="mt-[2px] flex-none text-[13px] text-[var(--label-3)]" />
         <span>
@@ -41,7 +42,7 @@ export default function SubscriptionBillingSection({
             <Icon name={chevron} className="text-[12px] text-[var(--label-3)]" />
           </span>
           <span className="block text-[12.5px] font-extrabold leading-5 tracking-[-0.01em] text-[var(--label)]">
-            {isFa ? 'ارسال فیش واریزی' : 'Bank receipt'}
+            {t("Bank receipt")}
           </span>
           <span
             className={
@@ -52,8 +53,8 @@ export default function SubscriptionBillingSection({
             }
           >
             {pendingReceipt
-              ? (isFa ? 'در انتظار تایید ادمین' : 'Awaiting approval')
-              : (isFa ? 'کارت‌به‌کارت · تایید ادمین' : 'Card transfer · manual')}
+              ? (t("Awaiting approval"))
+              : (t("Card transfer · manual"))}
           </span>
         </button>
 
@@ -65,10 +66,10 @@ export default function SubscriptionBillingSection({
             <Icon name={chevron} className="text-[12px] text-[var(--label-3)]" />
           </span>
           <span className="block text-[12.5px] font-extrabold leading-5 tracking-[-0.01em] text-[var(--label)]">
-            {isFa ? 'کد گیفت کارت' : 'Gift card'}
+            {t("Gift card")}
           </span>
           <span className="block text-[10.5px] leading-4 text-[var(--label-2)]">
-            {isFa ? 'فعال‌سازی آنی اشتراک' : 'Instant activation'}
+            {t("Instant activation")}
           </span>
         </button>
       </div>
@@ -80,17 +81,17 @@ export default function SubscriptionBillingSection({
 
         <span className="min-w-0 flex-1">
           <span className="block text-[12.5px] font-bold leading-5 text-[var(--label)]">
-            {isFa ? 'یادآوری تمدید خودکار' : 'Auto-renew reminder'}
+            {t("Auto-renew reminder")}
           </span>
           <span className="block text-[10.5px] leading-4 text-[var(--label-2)]">
-            {isFa ? 'پیامک پیش از پایان دوره' : 'SMS before the period ends'}
+            {t("SMS before the period ends")}
           </span>
         </span>
 
         <Switch
           checked={!!reminderOn}
           onChange={onToggleReminder}
-          aria-label={isFa ? 'یادآوری تمدید خودکار' : 'Auto-renew reminder'}
+          aria-label={t("Auto-renew reminder")}
         />
       </div>
     </Section>

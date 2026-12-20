@@ -2,7 +2,7 @@ import { useState, useMemo, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useStore } from '@store/core/useStore.js'
 import { useUI } from '@store/ui/useUI.js'
-import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
+import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import { todayISO } from '@shared/lib/i18n/format.js'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import {
@@ -87,23 +87,23 @@ export default function SleepTrackerView() {
     <div className="narrow pb-20 select-none text-start">
       {/* 1. Standard Centralized Page Header */}
       <PageHeader
-        title={isFa ? 'خواب و ریکاوری' : 'Sleep & Recovery'}
-        subtitle={isFa ? 'بدهی خواب و ریکاوری' : 'Sleep debt & recovery'}
+        title={t("Sleep & Recovery")}
+        subtitle={t("Sleep debt & recovery")}
         icon="moon"
         iconColor="purple"
         iconSize="lg"
         onBack={() => nav(-1)}
         onShare={() => setShowShareDialog(true)}
-        shareTitle={isFa ? 'اشتراک‌گذاری خلاصه خواب' : 'Share sleep summary'}
+        shareTitle={t("Share sleep summary")}
         onInfo={() => setShowInfoDialog(true)}
-        infoTitle={isFa ? 'راهنمای علمی خواب و CNS' : 'Sleep & CNS science guide'}
+        infoTitle={t("Sleep & CNS science guide")}
         actions={
           <button
             type="button"
             className="iconbtn"
             onClick={handleOpenLog}
-            aria-label={hasRecorded ? (isFa ? 'ویرایش خواب' : 'Edit Sleep') : (isFa ? 'ثبت خواب' : 'Log Sleep')}
-            title={hasRecorded ? (isFa ? 'ویرایش خواب' : 'Edit Sleep') : (isFa ? 'ثبت خواب' : 'Log Sleep')}
+            aria-label={hasRecorded ? (t("Edit Sleep")) : (t("Log Sleep"))}
+            title={hasRecorded ? (t("Edit Sleep")) : (t("Log Sleep"))}
           >
             <Icon name="pencil" style={{ fontSize: 17 }} />
           </button>
@@ -118,7 +118,7 @@ export default function SleepTrackerView() {
           className="flex-1 py-2 px-3 rounded-xl text-[12px] font-bold text-[var(--label-2)] hover:text-[var(--label)] flex items-center justify-center gap-1.5 transition-all cursor-pointer"
         >
           <span className="w-2 h-2 rounded-full bg-sky-500" />
-          <span>{isFa ? 'تله‌متری سنسور ساعت (Health Connect)' : 'Health Connect Stream'}</span>
+          <span>{t("Health Connect Stream")}</span>
         </button>
 
         <button
@@ -126,33 +126,33 @@ export default function SleepTrackerView() {
           className="flex-1 py-2 px-3 rounded-xl text-[12px] font-black bg-white dark:bg-slate-800 text-sky-600 dark:text-sky-400 shadow-xs flex items-center justify-center gap-1.5 transition-all"
         >
           <Icon name="pencil" style={{ fontSize: 12 }} />
-          <span>{isFa ? 'ثبت خوداظهاری سنتی' : 'Self-Report Tracker'}</span>
+          <span>{t("Self-Report Tracker")}</span>
         </button>
       </div>
 
       {/* Feature Unlock Gate if sleep target was skipped in questionnaire */}
       {!hasSleepProfile && (
         <FeatureUnlockGate
-          featureName={isFa ? 'پایشگر خواب هوشمند' : 'Sleep Tracker'}
-          featureBadge={isFa ? 'هدف خواب شبانه' : 'Sleep Target Required'}
+          featureName={t("Sleep Tracker")}
+          featureBadge={t("Sleep Target Required")}
           icon="moon"
-          title={isFa ? 'تنظیم هدف خواب شبانه برای فعال‌سازی شاخص ریکاوری' : 'Set Sleep Target'}
+          title={t("Set Sleep Target")}
           description={isFa
             ? 'در پرسشنامه این فیلد را رد کرده بودید. اکنون با انتخاب میانگین ساعت خواب شبانه، نمودار بدهی خواب و نمره آمادگی شما فعال می‌شود.'
             : 'You skipped sleep setup in the questionnaire. Select your nightly target to unlock readiness scores.'}
           options={[
-            { value: '7', label: isFa ? '۷ ساعت (ورزشی)' : '7 hrs', icon: 'moon' },
-            { value: '8', label: isFa ? '۸ ساعت (ایده‌آل)' : '8 hrs', icon: 'sparkles' },
-            { value: '9', label: isFa ? '۹ ساعت (رشد عضلانی)' : '9 hrs', icon: 'bolt' },
+            { value: '7', label: t("7 hrs"), icon: 'moon' },
+            { value: '8', label: t("8 hrs"), icon: 'sparkles' },
+            { value: '9', label: t("9 hrs"), icon: 'bolt' },
           ]}
           defaultValue="8"
-          unlockText={isFa ? 'تأیید هدف خواب و آنلاک پایشگر' : 'Unlock Sleep Tracker'}
+          unlockText={t("Unlock Sleep Tracker")}
           onUnlock={hours => {
             update(s => {
               const next = withProfileUpdated(s, { sleepHours: Number(hours) || 8 })
               Object.assign(s, next)
             })
-            toast(isFa ? 'هدف خواب شما ثبت و پایشگر فعال شد!' : 'Sleep target set!')
+            toast(t("Sleep target set!"))
           }}
         />
       )}
@@ -165,7 +165,7 @@ export default function SleepTrackerView() {
           S={S}
           tone="blue"
           icon="moon"
-          title={isFa ? 'تقویم خواب و استراحت' : 'Sleep Calendar'}
+          title={t("Sleep Calendar")}
         />
       </div>
 
@@ -189,7 +189,7 @@ export default function SleepTrackerView() {
             </div>
 
             <div className="text-[32px] font-black text-[var(--label)] tracking-tight leading-tight">
-              {hasRecorded ? formatDurationFa(sleepEntry.totalMinutes) : isFa ? 'ثبت نشده' : 'Not Logged'}
+              {hasRecorded ? formatDurationFa(sleepEntry.totalMinutes) : t("Not Logged")}
             </div>
 
             <p className="text-[12.5px] text-[var(--label-2)] mt-1.5 font-medium leading-relaxed">
@@ -218,7 +218,7 @@ export default function SleepTrackerView() {
               className="w-full py-3 px-4 rounded-2xl bg-gradient-to-r from-sky-500 via-indigo-500 to-purple-600 hover:opacity-95 text-white font-black text-[13.5px] flex items-center justify-center gap-2 shadow-lg shadow-sky-500/25 active:scale-[0.98] transition-all cursor-pointer"
             >
               <Icon name="plus" style={{ fontSize: 16 }} />
-              <span>{isFa ? 'ثبت خواب دیشب' : "Log Last Night's Sleep"}</span>
+              <span>{t("Log Last Night's Sleep")}</span>
             </button>
           </div>
         ) : (
@@ -226,12 +226,12 @@ export default function SleepTrackerView() {
             <div className="flex items-center gap-4">
               <div className="flex items-center gap-1 text-[var(--label)]">
                 <Icon name="moon" style={{ fontSize: 13, color: '#0284C7' }} />
-                <span>{isFa ? 'خواب:' : 'Bed:'}</span>
+                <span>{t("Bed:")}</span>
                 <span>{toPersianDigits(sleepEntry.bedTime)}</span>
               </div>
               <div className="flex items-center gap-1 text-[var(--label)]">
                 <Icon name="sun" style={{ fontSize: 13, color: '#F59E0B' }} />
-                <span>{isFa ? 'بیداری:' : 'Wake:'}</span>
+                <span>{t("Wake:")}</span>
                 <span>{toPersianDigits(sleepEntry.wakeTime)}</span>
               </div>
             </div>
@@ -241,7 +241,7 @@ export default function SleepTrackerView() {
               className="text-[12px] font-bold text-[#0284C7] hover:underline flex items-center gap-1 cursor-pointer"
             >
               <Icon name="pencil" style={{ fontSize: 13 }} />
-              <span>{isFa ? 'ویرایش ثبت' : 'Edit Log'}</span>
+              <span>{t("Edit Log")}</span>
             </button>
           </div>
         )}
@@ -256,10 +256,10 @@ export default function SleepTrackerView() {
             </div>
             <div>
               <h3 className="m-0 text-[13.5px] font-black text-[var(--label)]">
-                {isFa ? 'محاسبهٔ خواب مورد نیاز بر اساس تمرین' : 'Strain-Adaptive Sleep Need'}
+                {t("Strain-Adaptive Sleep Need")}
               </h3>
               <span className="text-[11px] text-[var(--label-2)]">
-                {isFa ? 'علم ریکاوری ورزشی و بازسازی بافت عضلانی' : 'Athletic recovery physiology'}
+                {t("Athletic recovery physiology")}
               </span>
             </div>
           </div>
@@ -297,10 +297,10 @@ export default function SleepTrackerView() {
       {sleepBadgeScopes.length > 0 && (
         <div className="mb-4">
           <AchievementBadgesCard
-            title={isFa ? 'نشان‌های خواب و استراحت' : 'Sleep & Recovery Badges'}
+            title={t("Sleep & Recovery Badges")}
             scopes={sleepBadgeScopes}
             accent="#6366F1"
-            unitLabel={isFa ? 'نشان' : 'Badge'}
+            unitLabel={t("Badge")}
           />
         </div>
       )}
@@ -309,7 +309,7 @@ export default function SleepTrackerView() {
       {sleepEntry.factors?.length > 0 && (
         <section className="card p-5 mb-4 rounded-3xl bg-gradient-to-br from-emerald-500/[0.06] via-[var(--surface)] to-[var(--surface)] border border-emerald-500/20 dark:border-emerald-400/20 shadow-xs">
           <span className="text-[12px] font-extrabold text-[var(--label)] block mb-2.5">
-            {isFa ? 'عوامل ثبت‌شده برای خواب امروز' : 'Logged Factors'}
+            {t("Logged Factors")}
           </span>
           <div className="flex flex-wrap gap-2">
             {sleepEntry.factors.map(facId => {
@@ -338,7 +338,7 @@ export default function SleepTrackerView() {
         <div className="flex items-center gap-2 mb-2.5">
           <Icon name="bolt" style={{ fontSize: 15, color: '#0EA5E9' }} />
           <span className="text-[13px] font-black text-[var(--label)]">
-            {isFa ? 'ثبت سریع چرت نیمروزی (Recovery Nap)' : 'Quick Nap Presets'}
+            {t("Quick Nap Presets")}
           </span>
         </div>
         <p className="text-[11.5px] text-[var(--label-2)] mb-3">

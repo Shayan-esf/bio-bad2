@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import React from 'react'
 import Icon from '@shared/ui/Icon.jsx'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
@@ -22,7 +23,7 @@ export default function ReferralHistoryList({
           </div>
           <div>
             <h3 className="text-sm font-black text-slate-900 dark:text-slate-100">
-              {isFa ? 'کدهای ریفرال و افراد دعوت‌شده' : 'Referred Users & Codes'}
+              {t("Referred Users & Codes")}
             </h3>
             <p className="text-[11px] text-[var(--label-2)]">
               {isFa
@@ -53,7 +54,7 @@ export default function ReferralHistoryList({
 
           <div className="space-y-1">
             <div className="text-xs font-black text-slate-800 dark:text-slate-200">
-              {isFa ? 'هنوز کاربری با کد شما ثبت‌نام نکرده است' : 'No referred members registered yet'}
+              {t("No referred members registered yet")}
             </div>
             <p className="text-[11px] text-[var(--label-2)] max-w-sm mx-auto leading-relaxed">
               {isFa
@@ -66,7 +67,7 @@ export default function ReferralHistoryList({
           {referralCode && (
             <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-amber-500/30 text-xs shadow-xs">
               <span className="text-[10.5px] font-bold text-[var(--label-2)]">
-                {isFa ? 'کد فعال شما برای اشتراک:' : 'Your active code:'}
+                {t("Your active code:")}
               </span>
               <span className="font-mono font-black text-amber-600 dark:text-amber-400 text-sm tracking-wider">
                 {referralCode}
@@ -95,7 +96,7 @@ export default function ReferralHistoryList({
                   <div className="min-w-0">
                     <div className="flex items-center gap-2 flex-wrap">
                       <span className="font-black text-xs text-slate-900 dark:text-slate-100 truncate">
-                        {item.name || (isFa ? 'کاربر دعوت‌شده' : 'Invited Member')}
+                        {item.name || (t("Invited Member"))}
                       </span>
 
                       {/* Code Used Tag */}
@@ -109,7 +110,7 @@ export default function ReferralHistoryList({
                       {dateStr && <span>{dateStr}</span>}
                       <span>•</span>
                       <span className="text-emerald-600 dark:text-emerald-400 font-bold">
-                        {isFa ? 'ثبت‌نام موفق' : 'Active Member'}
+                        {t("Active Member")}
                       </span>
                     </div>
                   </div>
@@ -119,12 +120,12 @@ export default function ReferralHistoryList({
                 <div className="flex items-center gap-1.5 self-end sm:self-center shrink-0">
                   <span className="inline-flex items-center gap-1 px-2 py-1 rounded-xl bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20 text-[10px] font-black">
                     <Icon name="check" size={12} />
-                    <span>{isFa ? '۲۰٪ تخفیف فعال' : '20% OFF applied'}</span>
+                    <span>{t("20% OFF applied")}</span>
                   </span>
 
                   <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-gradient-to-r from-amber-500/20 to-orange-500/20 text-amber-700 dark:text-amber-300 border border-amber-500/30 text-[10.5px] font-black">
                     <span>🪙</span>
-                    <span>{isFa ? '+۱ توکن پاداش' : '+1 Token'}</span>
+                    <span>{t("+1 Token")}</span>
                   </span>
                 </div>
               </div>

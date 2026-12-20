@@ -3,7 +3,7 @@ import { useLocation, useNavigate } from 'react-router-dom'
 import { healthWeekDates } from '../lib/health-week.js'
 import { useStore } from '@store/core/useStore.js'
 import { useUI } from '@store/ui/useUI.js'
-import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
+import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import { todayISO } from '@shared/lib/i18n/format.js'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { isLocalhost } from '@app/lib/dev-auth.js'
@@ -193,7 +193,7 @@ export default function HealthConnectSleepView() {
       })
       draft.sleep = next.sleep
     }, false)
-    toast?.(isFa ? 'کیفیت خواب ثبت شد' : 'Sleep quality saved')
+    toast?.(t("Sleep quality saved"))
   }
 
   const handleToggleSleepFactor = factorId => {
@@ -242,7 +242,7 @@ export default function HealthConnectSleepView() {
     }, false)
 
     toast?.(
-      isFa ? 'تنظیمات پنجره خواب ذخیره شد' : 'Sleep window settings saved'
+      t("Sleep window settings saved")
     )
   }
 
@@ -373,17 +373,17 @@ export default function HealthConnectSleepView() {
     <div className="narrow pb-24 select-none text-start relative isolate min-h-screen transition-all duration-300" style={{ direction: isFa ? 'rtl' : 'ltr' }}>
       {/* 1. Page Header with Full-Bleed Hero Wallpaper */}
       <PageHeader
-        title={isFa ? 'خواب و ریکاوری' : 'Sleep & Recovery'}
-        subtitle={isFa ? 'ریتم خواب شبانه‌روزی' : 'Circadian sleep window'}
+        title={t("Sleep & Recovery")}
+        subtitle={t("Circadian sleep window")}
         icon="moon"
         iconColor="purple"
         iconSize="lg"
         heroImage="hero-sleep.webp"
         onBack={() => nav(-1)}
         onShare={() => setShowShareDialog(true)}
-        shareTitle={isFa ? 'اشتراک‌گذاری خلاصه خواب' : 'Share sleep summary'}
+        shareTitle={t("Share sleep summary")}
         onInfo={() => setShowInfoDialog(true)}
-        infoTitle={isFa ? 'راهنمای علمی خواب و سنسورها' : 'Sleep & Wearable Science Guide'}
+        infoTitle={t("Sleep & Wearable Science Guide")}
         actions={
           isConnected ? (
             <div className="flex items-center gap-1.5">
@@ -392,8 +392,8 @@ export default function HealthConnectSleepView() {
                 className="iconbtn"
                 onClick={handleManualSync}
                 disabled={syncing}
-                aria-label={isFa ? 'همگام‌سازی خواب' : 'Sync Sleep'}
-                title={isFa ? 'همگام‌سازی خواب' : 'Sync Sleep'}
+                aria-label={t("Sync Sleep")}
+                title={t("Sync Sleep")}
               >
                 <Icon name="refresh" className={syncing ? 'animate-spin' : ''} style={{ fontSize: 16 }} />
               </button>
@@ -420,7 +420,7 @@ export default function HealthConnectSleepView() {
                 {isFa ? `خطا در خواندن داده از ${providerName}` : `Failed to read from ${providerName}`}
               </div>
               <div className="mt-0.5 truncate text-[10.5px] text-[var(--label-2)]">
-                {isFa ? 'می‌توانید دوباره تلاش کنید یا خواب را دستی ثبت کنید.' : 'Retry sync or log your sleep manually.'}
+                {t("Retry sync or log your sleep manually.")}
               </div>
             </div>
           </div>
@@ -429,7 +429,7 @@ export default function HealthConnectSleepView() {
             onClick={handleManualSync}
             className="shrink-0 cursor-pointer rounded-xl bg-rose-600 px-3 py-1.5 text-[11px] font-bold text-white shadow-xs transition-all hover:bg-rose-700"
           >
-            {isFa ? 'تلاش مجدد' : 'Retry'}
+            {t("Retry")}
           </button>
         </div>
       )}
@@ -512,7 +512,7 @@ export default function HealthConnectSleepView() {
         totalMinutes={sleepData.durationMinutes || 0}
         needMinutes={needInfo.needMinutes}
         sleepScore={sleepData.sleepScore || 0}
-        qualityLabel={sleepData.hasData ? (sleepData.source === 'manual' ? manualEval.labelFa : (isFa ? 'مطلوب و ترمیمی' : 'Optimal Restorative')) : (isFa ? 'بدون داده' : 'No Data')}
+        qualityLabel={sleepData.hasData ? (sleepData.source === 'manual' ? manualEval.labelFa : (t("Optimal Restorative"))) : (t("No Data"))}
         bedTime={toPersianDigits(sleepData.bedTime)}
         wakeTime={toPersianDigits(sleepData.wakeTime)}
         debtMinutes={effectiveMode === 'sample' ? 15 : debtData.cumulativeDebtMinutes}

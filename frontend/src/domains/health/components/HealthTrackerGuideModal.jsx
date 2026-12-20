@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import { useEffect, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import Icon from '@shared/ui/Icon.jsx'
@@ -164,10 +165,10 @@ export default function HealthTrackerGuideModal({ isOpen, onClose, onOpenSetting
               <CardIcon name="sensors" tone="emerald" size="sm" />
               <div>
                 <h3 className="text-sm font-black text-[var(--label)] m-0 leading-tight">
-                  {isFa ? 'راهنمای اتصال پایشگر به Health Connect' : 'Tracker & Health Connect Guide'}
+                  {t("Tracker & Health Connect Guide")}
                 </h3>
                 <span className="text-[11px] font-medium text-[var(--label-2)] block mt-0.5">
-                  {isFa ? 'آموزش گام‌به‌گام اتصال ساعت‌های هوشمند، مچ‌بند و سنسورها' : 'Step-by-step connection for smartwatches & sensors'}
+                  {t("Step-by-step connection for smartwatches & sensors")}
                 </span>
               </div>
             </div>
@@ -175,7 +176,7 @@ export default function HealthTrackerGuideModal({ isOpen, onClose, onOpenSetting
               type="button"
               onClick={onClose}
               className="w-8 h-8 rounded-full bg-[var(--surface-3)] hover:bg-[var(--surface)] text-[var(--label-2)] flex items-center justify-center transition-colors cursor-pointer"
-              title={isFa ? 'بستن' : 'Close'}
+              title={t("Close")}
             >
               <Icon name="xmark" size={15} />
             </button>
@@ -184,10 +185,10 @@ export default function HealthTrackerGuideModal({ isOpen, onClose, onOpenSetting
           {/* Navigation Tabs */}
           <div className="px-3 pt-2.5 pb-2 flex items-center gap-1.5 border-b border-black/5 dark:border-white/5 bg-[var(--surface-2)] overflow-x-auto no-scrollbar">
             {[
-              { id: 'brands', label: isFa ? 'راهنمای برندها' : 'Brand Guides', icon: 'device' },
-              { id: 'architecture', label: isFa ? 'چگونه کار می‌کند؟' : 'How it Works', icon: 'layers' },
-              { id: 'appSetup', label: isFa ? 'تنظیمات برنامه' : 'App Setup', icon: 'gear' },
-              { id: 'troubleshoot', label: isFa ? 'عیب‌یابی و سوالات' : 'Troubleshooting', icon: 'info' },
+              { id: 'brands', label: t("Brand Guides"), icon: 'device' },
+              { id: 'architecture', label: t("How it Works"), icon: 'layers' },
+              { id: 'appSetup', label: t("App Setup"), icon: 'gear' },
+              { id: 'troubleshoot', label: t("Troubleshooting"), icon: 'info' },
             ].map(tab => (
               <button
                 key={tab.id}
@@ -212,7 +213,7 @@ export default function HealthTrackerGuideModal({ isOpen, onClose, onOpenSetting
                 <Icon name="device" size={17} className="text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
                 <div className="text-[12px] leading-relaxed text-amber-800 dark:text-amber-200">
                   <span className="font-bold block mb-0.5">
-                    {isFa ? 'توجه: فعال منحصراً در نسخه اپلیکیشن' : 'Notice: Mobile App Exclusive'}
+                    {t("Notice: Mobile App Exclusive")}
                   </span>
                   <span>
                     {isFa
@@ -265,7 +266,7 @@ export default function HealthTrackerGuideModal({ isOpen, onClose, onOpenSetting
                   <div className="space-y-2.5">
                     <div className="text-[11.5px] font-extrabold text-[var(--label)] flex items-center gap-1.5">
                       <Icon name="list" size={13} className="text-emerald-500" />
-                      <span>{isFa ? 'مراحل فعال‌سازی:' : 'Setup Steps:'}</span>
+                      <span>{t("Setup Steps:")}</span>
                     </div>
 
                     <div className="space-y-2">
@@ -294,7 +295,7 @@ export default function HealthTrackerGuideModal({ isOpen, onClose, onOpenSetting
                   {/* Supported Metrics Tags */}
                   <div>
                     <span className="text-[10.5px] font-bold text-[var(--label-2)] block mb-1.5">
-                      {isFa ? 'داده‌های قابل دریافت:' : 'Supported telemetry:'}
+                      {t("Supported telemetry:")}
                     </span>
                     <div className="flex flex-wrap gap-1.5">
                       {currentBrandData.supported.map((tag, tIdx) => (
@@ -317,7 +318,7 @@ export default function HealthTrackerGuideModal({ isOpen, onClose, onOpenSetting
                 <div className="p-3.5 rounded-2xl bg-[var(--surface-2)] border border-black/5 dark:border-white/5 space-y-2.5">
                   <h4 className="text-[13px] font-black text-[var(--label)] m-0 flex items-center gap-2">
                     <Icon name="layers" size={15} className="text-emerald-500" />
-                    <span>{isFa ? 'جریان انتقال داده‌های زیستی چگونه است؟' : 'Data Pipeline Architecture'}</span>
+                    <span>{t("Data Pipeline Architecture")}</span>
                   </h4>
                   <p className="text-[11.5px] text-[var(--label-2)] leading-relaxed m-0">
                     {isFa
@@ -331,29 +332,29 @@ export default function HealthTrackerGuideModal({ isOpen, onClose, onOpenSetting
                   {[
                     {
                       step: '۱',
-                      title: isFa ? 'ساعت یا پایشگر هوشمند' : 'Smartwatch / Tracker',
-                      desc: isFa ? 'ثبت لحظه‌ای نبض، خواب، گام، اکسیژن و دمای پوست روی دست شما.' : 'Records vitals, sleep, heart rate & steps.',
+                      title: t("Smartwatch / Tracker"),
+                      desc: t("Records vitals, sleep, heart rate & steps."),
                       icon: 'device',
                       tone: 'blue'
                     },
                     {
                       step: '۲',
-                      title: isFa ? 'برنامه کارخانه ساعت' : 'Device Companion App',
-                      desc: isFa ? 'برنامه ساعت (مانند Samsung Health یا Mi Fitness) داده را از طریق بلوتوث می‌خواند.' : 'Syncs via Bluetooth to phone.',
+                      title: t("Device Companion App"),
+                      desc: t("Syncs via Bluetooth to phone."),
                       icon: 'link',
                       tone: 'purple'
                     },
                     {
                       step: '۳',
-                      title: isFa ? 'هاب مرکزی Google Health Connect' : 'Google Health Connect',
-                      desc: isFa ? 'داده‌ها به مخزن استاندارد و امن اندروید تحویل داده می‌شوند.' : 'Android encrypted central storage.',
+                      title: t("Google Health Connect"),
+                      desc: t("Android encrypted central storage."),
                       icon: 'shield',
                       tone: 'emerald'
                     },
                     {
                       step: '۴',
-                      title: isFa ? 'اپلیکیشن بیوپد (BioPad)' : 'BioPad Sport Engine',
-                      desc: isFa ? 'خواندن خودکار شاخص‌ها، تحلیل ریکاوری فیزیولوژیک (HRV)، محاسبه آمادگی تمرین و کیفیت خواب.' : 'Analyzes recovery, strain & vitals.',
+                      title: t("BioPad Sport Engine"),
+                      desc: t("Analyzes recovery, strain & vitals."),
                       icon: 'sparkles',
                       tone: 'amber'
                     },
@@ -388,7 +389,7 @@ export default function HealthTrackerGuideModal({ isOpen, onClose, onOpenSetting
                 <div className="p-3.5 rounded-2xl bg-[var(--surface-2)] border border-black/5 dark:border-white/5 space-y-2">
                   <h4 className="text-[13px] font-black text-[var(--label)] m-0 flex items-center gap-2">
                     <Icon name="gear" size={15} className="text-emerald-500" />
-                    <span>{isFa ? 'فعال‌سازی نهایی در اپلیکیشن بیوپد' : 'Final Activation in BioPad'}</span>
+                    <span>{t("Final Activation in BioPad")}</span>
                   </h4>
                   <p className="text-[11.5px] text-[var(--label-2)] leading-relaxed m-0">
                     {isFa
@@ -404,7 +405,7 @@ export default function HealthTrackerGuideModal({ isOpen, onClose, onOpenSetting
                         ۱
                       </span>
                       <span className="text-[12.5px] font-bold text-[var(--label)]">
-                        {isFa ? 'باز کردن تنظیمات سلامت' : 'Open Health Settings'}
+                        {t("Open Health Settings")}
                       </span>
                     </div>
                     <p className="text-[11.5px] text-[var(--label-2)] m-0 mr-7 leading-relaxed">
@@ -420,7 +421,7 @@ export default function HealthTrackerGuideModal({ isOpen, onClose, onOpenSetting
                         ۲
                       </span>
                       <span className="text-[12.5px] font-bold text-[var(--label)]">
-                        {isFa ? 'روشن کردن کلید ارتباط خودکار' : 'Toggle Auto-Sync Switch'}
+                        {t("Toggle Auto-Sync Switch")}
                       </span>
                     </div>
                     <p className="text-[11.5px] text-[var(--label-2)] m-0 mr-7 leading-relaxed">
@@ -436,7 +437,7 @@ export default function HealthTrackerGuideModal({ isOpen, onClose, onOpenSetting
                         ۳
                       </span>
                       <span className="text-[12.5px] font-bold text-[var(--label)]">
-                        {isFa ? 'تایید مجوزهای سیستم اندروید' : 'Grant Android Permissions'}
+                        {t("Grant Android Permissions")}
                       </span>
                     </div>
                     <p className="text-[11.5px] text-[var(--label-2)] m-0 mr-7 leading-relaxed">
@@ -457,7 +458,7 @@ export default function HealthTrackerGuideModal({ isOpen, onClose, onOpenSetting
                     className="flex-1 py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer shadow-sm active:scale-95"
                   >
                     <Icon name="gear" size={14} />
-                    <span>{isFa ? 'ورود به تنظیمات سلامت بیوپد' : 'Open BioPad Health Settings'}</span>
+                    <span>{t("Open BioPad Health Settings")}</span>
                   </button>
                   <button
                     type="button"
@@ -465,7 +466,7 @@ export default function HealthTrackerGuideModal({ isOpen, onClose, onOpenSetting
                     className="py-2.5 px-3 rounded-xl bg-[var(--surface-2)] hover:bg-[var(--surface-3)] text-[var(--label)] border border-black/10 dark:border-white/10 text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer active:scale-95"
                   >
                     <Icon name="device" size={14} />
-                    <span>{isFa ? 'برنامه Health Connect سیستم' : 'Manage Health Connect App'}</span>
+                    <span>{t("Manage Health Connect App")}</span>
                   </button>
                 </div>
               </div>
@@ -476,31 +477,31 @@ export default function HealthTrackerGuideModal({ isOpen, onClose, onOpenSetting
               <div className="space-y-3">
                 {[
                   {
-                    q: isFa ? 'آیا پایش سلامت در نسخه وب‌اپ کار می‌کند؟' : 'Does health tracking work on the web app?',
+                    q: t("Does health tracking work on the web app?"),
                     a: isFa
                       ? 'خیر؛ پروتکل‌های اتصال به ساعت هوشمند و حسگرها (Health Connect در اندروید و Apple HealthKit در iOS) نیازمند دسترسی به سخت‌افزار سیستم‌عامل هستند. بنابراین نسخه سلامت تنها در نسخه اپلیکیشن موبایل فعال است و در نسخه وب‌اپ فعال نمی‌باشد.'
                       : 'No; wearable and sensor protocols (Google Health Connect & Apple HealthKit) require native mobile OS hardware access. Health features are exclusively available in the mobile app and inactive in the web app.'
                   },
                   {
-                    q: isFa ? 'آیا گوشی من Health Connect را پشتیبانی می‌کند؟' : 'Is Health Connect supported on my phone?',
+                    q: t("Is Health Connect supported on my phone?"),
                     a: isFa
                       ? 'اگر اندروید شما ۱۴ به بالا است، Health Connect در هسته سیستم تعبیه شده است (تنظیمات > امنیت و حریم خصوصی > Health Connect). در اندروید ۹ تا ۱۳، کافی است اپلیکیشن رایگان «Health Connect by Google» را از Google Play نصب کنید.'
                       : 'Built into Android 14+. For Android 9-13, download "Health Connect by Google" from Google Play.'
                   },
                   {
-                    q: isFa ? 'داده‌ها پس از چند دقیقه به روز می‌شوند؟' : 'How often does telemetry update?',
+                    q: t("How often does telemetry update?"),
                     a: isFa
                       ? 'ساعت‌های هوشمند هر چند دقیقه یک‌بار با برنامه خود هماهنگ می‌شوند و برنامه ساعت اطلاعات را به هلث کانکت می‌دهد. هر زمان مایل باشید می‌توانید دکمه «همگام‌سازی فوری» را در صفحه سلامت لمس کنید.'
                       : 'Data syncs periodically in the background. You can tap "Sync Now" anytime for immediate telemetry refresh.'
                   },
                   {
-                    q: isFa ? 'چرا ضربان قلب یا خواب در بیوپد صفر است؟' : 'Why are my vitals not showing up?',
+                    q: t("Why are my vitals not showing up?"),
                     a: isFa
                       ? 'مطمئن شوید در برنامه اختصاصی ساعت (Samsung Health یا Mi Fitness)، دسترسی اتصال به Health Connect داده شده باشد. همچنین چک کنید که ساعت در دست شما بوده و مجوزهای سنسور در برنامه ساعت روشن باشد.'
                       : 'Ensure your smartwatch app has granted write permissions to Health Connect.'
                   },
                   {
-                    q: isFa ? 'آیا باتری گوشی یا ساعت سریع تمام می‌شود؟' : 'Does it drain battery?',
+                    q: t("Does it drain battery?"),
                     a: isFa
                       ? 'خیر؛ Health Connect از فناوری کارآمد دیتابیس محلی با بهینه‌سازی مصرف انرژی استفاده می‌کند و هیچ سرویس سنگینی در بک‌گراند اجرا نمی‌شود.'
                       : 'No, Health Connect utilizes optimized on-device batches with negligible power impact.'
@@ -534,7 +535,7 @@ export default function HealthTrackerGuideModal({ isOpen, onClose, onOpenSetting
               className="px-3.5 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-600 dark:text-emerald-400 text-xs font-bold cursor-pointer transition-all active:scale-95 flex items-center gap-1.5"
             >
               <Icon name="gear" size={13} />
-              <span>{isFa ? 'تنظیمات سلامت' : 'Health Settings'}</span>
+              <span>{t("Health Settings")}</span>
             </button>
 
             <button
@@ -542,7 +543,7 @@ export default function HealthTrackerGuideModal({ isOpen, onClose, onOpenSetting
               onClick={onClose}
               className="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold cursor-pointer transition-all active:scale-95 shadow-sm"
             >
-              {isFa ? 'متوجه شدم' : 'Got it'}
+              {t("Got it")}
             </button>
           </div>
         </motion.div>

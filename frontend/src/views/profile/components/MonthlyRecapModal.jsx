@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import React, { useMemo, useState } from 'react'
 import Icon from '@shared/ui/Icon.jsx'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
@@ -78,19 +79,19 @@ export default function MonthlyRecapModal({
       {
         id: 'workouts',
         bg: 'from-[#18181B] via-[#7C2D12] to-[#EA580C]',
-        ticker: isFa ? 'تمرین' : 'WORKOUTS',
-        eyebrow: isFa ? 'تعداد جلسات' : 'SESSIONS LOGGED',
+        ticker: t("WORKOUTS"),
+        eyebrow: t("SESSIONS LOGGED"),
         bigValue: fmt(recap.workouts),
-        unit: isFa ? 'جلسه تمرین' : 'workouts',
+        unit: t("workouts"),
         subtitle: recap.workouts > 0
-          ? (isFa ? 'هر جلسه یک قدم نزدیک‌تر به بهترین نسخه خودت.' : 'Every session counts toward lasting progress.')
-          : (isFa ? 'هنوز در این ماه تمرینی ثبت نشده — همین امروز شروع کن!' : 'No sessions logged this month yet — start today!'),
+          ? (t("Every session counts toward lasting progress."))
+          : (t("No sessions logged this month yet — start today!")),
       },
       {
         id: 'volume',
         bg: 'from-[#0F172A] via-[#1E3A8A] to-[#2563EB]',
-        ticker: isFa ? 'قدرت' : 'VOLUME',
-        eyebrow: isFa ? 'حجم جابه‌جا شده' : 'TOTAL LIFTED',
+        ticker: t("VOLUME"),
+        eyebrow: t("TOTAL LIFTED"),
         bigValue: recap.volumeSpan.value,
         unit: recap.volumeSpan.unit,
         subtitle: isFa
@@ -101,7 +102,7 @@ export default function MonthlyRecapModal({
         id: 'summary',
         bg: 'from-[#111827] via-[#312E81] to-[#6D28D9]',
         ticker: 'BIOPAD',
-        eyebrow: isFa ? 'کارت خلاصه ماه' : 'MONTHLY SUMMARY',
+        eyebrow: t("MONTHLY SUMMARY"),
         isSummary: true,
       },
     ]
@@ -232,21 +233,21 @@ export default function MonthlyRecapModal({
 
               <div className="mt-4 grid grid-cols-2 gap-2.5">
                 <div className="rounded-2xl bg-black/25 p-3">
-                  <div className="text-[10.5px] font-bold text-white/60">{isFa ? 'تمرین‌ها' : 'Workouts'}</div>
+                  <div className="text-[10.5px] font-bold text-white/60">{t("Workouts")}</div>
                   <div className="mt-1 text-[22px] font-black tabular-nums">{fmt(recap.workouts)}</div>
                 </div>
                 <div className="rounded-2xl bg-black/25 p-3">
-                  <div className="text-[10.5px] font-bold text-white/60">{isFa ? 'حجم کل' : 'Volume'}</div>
+                  <div className="text-[10.5px] font-bold text-white/60">{t("Volume")}</div>
                   <div className="mt-1 text-[20px] font-black tabular-nums">
                     {recap.volumeSpan.value} <span className="text-[11px] font-bold text-white/70">{recap.volumeSpan.unit}</span>
                   </div>
                 </div>
                 <div className="rounded-2xl bg-black/25 p-3">
-                  <div className="text-[10.5px] font-bold text-white/60">{isFa ? 'مدال‌ها' : 'Medals'}</div>
+                  <div className="text-[10.5px] font-bold text-white/60">{t("Medals")}</div>
                   <div className="mt-1 text-[22px] font-black tabular-nums">{fmt(recap.earnedCount)}</div>
                 </div>
                 <div className="rounded-2xl bg-black/25 p-3">
-                  <div className="text-[10.5px] font-bold text-white/60">{isFa ? 'سطح ورزشکار' : 'Level'}</div>
+                  <div className="text-[10.5px] font-bold text-white/60">{t("Level")}</div>
                   <div className="mt-1 text-[22px] font-black tabular-nums">{fmt(recap.level)}</div>
                 </div>
               </div>
@@ -263,7 +264,7 @@ export default function MonthlyRecapModal({
                 className="mt-4 w-full h-11 rounded-2xl bg-white text-[#0A090A] text-[13px] font-black flex items-center justify-center gap-2 active:scale-95 transition-transform cursor-pointer"
               >
                 <Icon name="share" style={{ fontSize: 15 }} />
-                <span>{isFa ? 'اشتراک‌گذاری خلاصه ماه' : 'Share monthly recap'}</span>
+                <span>{t("Share monthly recap")}</span>
               </button>
             </div>
           )}
@@ -277,7 +278,7 @@ export default function MonthlyRecapModal({
             onClick={() => go(-1)}
             className="px-3 py-1.5 rounded-full bg-white/10 disabled:opacity-30 cursor-pointer"
           >
-            {isFa ? 'قبلی' : 'Prev'}
+            {t("Prev")}
           </button>
           <span className="tabular-nums">
             {fmt(index + 1)} / {fmt(slides.length)}
@@ -287,7 +288,7 @@ export default function MonthlyRecapModal({
             onClick={() => (index === slides.length - 1 ? onClose() : go(1))}
             className="px-3 py-1.5 rounded-full bg-white/15 text-white cursor-pointer"
           >
-            {index === slides.length - 1 ? (isFa ? 'پایان' : 'Done') : (isFa ? 'بعدی' : 'Next')}
+            {index === slides.length - 1 ? (t("Done")) : (t("Next"))}
           </button>
         </div>
       </div>

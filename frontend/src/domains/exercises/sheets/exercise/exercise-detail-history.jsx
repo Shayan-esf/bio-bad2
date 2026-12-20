@@ -44,7 +44,7 @@ export function ExerciseDetailHistory({ ex, onAddToRoutine }) {
   return (
     <section
       className="exdetail-history-section"
-      aria-label={isFa ? 'تاریخچه تمرین' : t('Exercise history')}
+      aria-label={t("Exercise history")}
     >
       <details className="exdetail-history-details" open>
         <summary className="exdetail-history-summary">
@@ -52,7 +52,7 @@ export function ExerciseDetailHistory({ ex, onAddToRoutine }) {
             <Icon name="history" size={18} />
           </span>
           <span className="exdetail-card-title">
-            {isFa ? 'تاریخچه تمرین' : t('Exercise history')}
+            {t("Exercise history")}
           </span>
           {h.total > 0 && (
             <span className="exdetail-history-count">
@@ -72,7 +72,7 @@ export function ExerciseDetailHistory({ ex, onAddToRoutine }) {
           </div>
           <div className="exdetail-history-empty-body">
             <div className="exdetail-history-empty-title">
-              {isFa ? 'هنوز جلسه‌ای برای این حرکت ثبت نشده' : t('No sessions logged yet')}
+              {t("No sessions logged yet")}
             </div>
             <div className="exdetail-history-empty-sub">
               {isFa
@@ -93,7 +93,7 @@ export function ExerciseDetailHistory({ ex, onAddToRoutine }) {
             <div className="exdetail-history-kpi">
               <span className="exdetail-history-kpi-label">
                 <Icon name="trophy" size={12} className="exdetail-kpi-trophy" />
-                <span>{isFa ? 'بهترین رکورد' : t('Best')}</span>
+                <span>{t("Best")}</span>
               </span>
               <b className="exdetail-history-kpi-val accent">
                 <bdi>{h.best > 0 ? `${fmtNum(h.best)} ${unit}` : '–'}</bdi>
@@ -114,7 +114,7 @@ export function ExerciseDetailHistory({ ex, onAddToRoutine }) {
               <div className="exdetail-history-kpi">
                 <span className="exdetail-history-kpi-label">
                   <Icon name="clock" size={12} />
-                  <span>{isFa ? 'آخرین جلسه' : t('Last')}</span>
+                  <span>{t("Last")}</span>
                 </span>
                 <b className="exdetail-history-kpi-val">
                   <bdi>{latest?.value > 0 ? `${fmtNum(latest.value)} ${unit}` : fmtDate(latest.d, true)}</bdi>
@@ -129,7 +129,7 @@ export function ExerciseDetailHistory({ ex, onAddToRoutine }) {
                     name={delta > 0 ? 'trendingUp' : delta < 0 ? 'trendingDown' : 'trendingFlat'}
                     size={12}
                   />
-                  <span>{isFa ? 'نسبت به قبل' : 'vs previous'}</span>
+                  <span>{t("vs previous")}</span>
                 </span>
                 <b className={
                   'exdetail-history-kpi-val ' +
@@ -240,7 +240,7 @@ export function ExerciseDetailHistory({ ex, onAddToRoutine }) {
               >
                 <span>
                   {expanded
-                    ? (isFa ? 'بستن لیست' : 'Show less')
+                    ? (t("Show less"))
                     : (isFa
                       ? `نمایش ${toPersianDigits(remaining)} جلسه دیگر`
                       : `Show ${remaining} more`)}

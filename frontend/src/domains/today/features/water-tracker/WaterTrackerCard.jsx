@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import { todayISO } from '@shared/lib/i18n/format.js'
 import { useWaterTracker } from './useWaterTracker.js'
 import WaterTrackerHeader from './WaterTrackerHeader.jsx'
@@ -24,7 +25,7 @@ export default function WaterTrackerCard({
       className={`${className} relative isolate mb-4 p-4`}
       data-tone="blue"
       dir={isFa ? 'rtl' : 'ltr'}
-      aria-label={isFa ? 'مصرف آب و هیدراتاسیون' : 'Water & Hydration'}
+      aria-label={t("Water & Hydration")}
       style={style}
     >
       {/* 1. Standardized Header Row with CardOpenButton */}

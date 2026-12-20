@@ -75,8 +75,8 @@ test('POST /api/health-metrics/sync: saves daily summaries, sleep sessions, and 
     sleepSessions: [
       {
         id: 'sleep_session_1',
-        start: 1773957600000,
-        end: 1773987300000,
+        start: Date.parse('2026-10-16T00:00:00Z'),
+        end: Date.parse('2026-10-16T08:15:00Z'),
         title: 'Deep Rest',
         stages: [
           { stage: 'deep', durationMinutes: 120 },
@@ -85,8 +85,8 @@ test('POST /api/health-metrics/sync: saves daily summaries, sleep sessions, and 
       }
     ],
     heartRateSamples: [
-      { t: 1773960000000, bpm: 52 },
-      { t: 1773960300000, bpm: 55 }
+      { t: Date.parse('2026-10-16T01:00:00Z'), bpm: 52 },
+      { t: Date.parse('2026-10-16T01:05:00Z'), bpm: 55 }
     ]
   };
 
@@ -109,7 +109,7 @@ test('POST /api/health-metrics/sync: saves daily summaries, sleep sessions, and 
 });
 
 test('POST /api/health-metrics/sync: accepts Apple Health sleep session with startTime/endTime and computes stage breakdown', async () => {
-  const harness = createHarness();
+  const harness = createHarness({ user: { id: 'u_apple_sleep_test', name: 'Apple sleep' } });
   const startTime = 1774044000000; // 00:00
   const endTime = 1774072800000; // 08:00 (480 mins)
   const payload = {
@@ -133,7 +133,7 @@ test('POST /api/health-metrics/sync: accepts Apple Health sleep session with sta
   assert.equal(res.status, 200);
   assert.equal(res.body.ok, true);
 
-  const store = loadHealthStore('u_test_athlete');
+  const store = loadHealthStore('u_apple_sleep_test');
   const session = store.sessions.sleep.find(s => s.id === 'apple_sleep_session_1');
   assert.ok(session);
   assert.equal(session.durationMinutes, 480);
@@ -336,7 +336,12 @@ test('GET /api/health-metrics/records: returns structured card detail telemetry 
 });
 
 test('GET /api/health-metrics/status: reports telemetry status and counts', async () => {
-  const harness = createHarness();
+  const harness = createHarness({ user: { id: 'u_status_isolated', name: 'Status' } });
+  await harness.call('POST /api/health-metrics/sync', { body: {
+    dailySummaries: [{ date: '2026-10-16', steps: 8000 }, { date: '2026-10-17', steps: 9000 }],
+    sleepSessions: [{ id: 'status_sleep', start: Date.parse('2026-10-16T00:00:00Z'), end: Date.parse('2026-10-16T08:00:00Z') }],
+    heartRateSamples: [{ t: Date.parse('2026-10-16T01:00:00Z'), bpm: 52 }, { t: Date.parse('2026-10-16T01:05:00Z'), bpm: 55 }]
+  } });
   const res = await harness.call('GET /api/health-metrics/status');
   assert.equal(res.status, 200);
   assert.equal(res.body.ok, true);
@@ -448,3 +453,20 @@ test("GET & POST /api/health-metrics/womens: manages women's health state and pe
   assert.equal(resetRes.body.data.cycle.day, 2);
 });
 
+
+
+test('health metrics preserve SDNN independently from RMSSD and erase both on vital deletion', async () => {
+  const harness = createHarness({ user: { id: 'u_sdnn_recovery', name: 'SDNN' } });
+  const result = await harness.call('POST /api/health-metrics/sync', { body: { dailySummaries: [
+    { date: '2026-10-16', hrvSdnn: 56 },
+    { date: '2026-10-17', hrvRmssd: 40, hrvSdnn: 50 }
+  ] } });
+  assert.equal(result.status, 200);
+  const rows = loadHealthStore('u_sdnn_recovery').dailySummaries;
+  assert.equal(rows['2026-10-16'].hrvSdnn, 56);
+  assert.equal(rows['2026-10-16'].hrvRmssd, undefined);
+  assert.equal(rows['2026-10-17'].hrvRmssd, 40);
+  assert.equal(rows['2026-10-17'].hrvSdnn, 50);
+  purgeHealthStore('u_sdnn_recovery', 'vitals');
+  assert.equal(loadHealthStore('u_sdnn_recovery').dailySummaries['2026-10-17'].hrvSdnn, undefined);
+});

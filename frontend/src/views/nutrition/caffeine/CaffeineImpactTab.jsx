@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { formatTime24, SLEEP_THRESHOLD_MG } from '@domains/nutrition/lib/caffeine/caffeine.js'
 import Icon from '@shared/ui/Icon.jsx'
@@ -12,10 +13,10 @@ export function CaffeineImpactTab({ daySummary, isFa, onSaveEntry }) {
           <CardIcon name="moon" tone="purple" size="md" />
           <div>
             <h4 style={{ margin: 0, fontSize: 15, fontWeight: 800, color: 'var(--label)' }}>
-              {isFa ? 'آستانهٔ بالینی خواب (۵۰ میلی‌گرم)' : 'Clinical Sleep Threshold (50mg)'}
+              {t("Clinical Sleep Threshold (50mg)")}
             </h4>
             <div className="muted small" style={{ fontSize: 11, marginTop: 2 }}>
-              {isFa ? 'استاندارد CDC و فیزیولوژی خواب عمیق' : 'CDC deep sleep clearance rule'}
+              {t("CDC deep sleep clearance rule")}
             </div>
           </div>
         </div>
@@ -31,8 +32,8 @@ export function CaffeineImpactTab({ daySummary, isFa, onSaveEntry }) {
         >
           <div style={{ fontSize: 13, fontWeight: 800, color: daySummary.remainingAtBed <= SLEEP_THRESHOLD_MG ? '#059669' : '#d97706' }}>
             {daySummary.remainingAtBed <= SLEEP_THRESHOLD_MG
-              ? (isFa ? '✓ وضعیت خواب امشب ایمن است' : 'Deep Sleep Safe Tonight')
-              : (isFa ? '⚠️ خطر تأخیر در شروع خواب عمیق' : 'Risk of Delayed Sleep Onset')}
+              ? (t("Deep Sleep Safe Tonight"))
+              : (t("Risk of Delayed Sleep Onset"))}
           </div>
           <div style={{ fontSize: 11.5, color: 'var(--label)', marginTop: 4, lineHeight: 1.6 }}>
             {isFa
@@ -43,15 +44,15 @@ export function CaffeineImpactTab({ daySummary, isFa, onSaveEntry }) {
 
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
           <div style={{ padding: '10px', background: 'var(--surface-2)', borderRadius: 12, border: '1px solid var(--sep)' }}>
-            <div className="muted small" style={{ fontSize: 10 }}>{isFa ? 'ساعت خواب هدف' : 'Bedtime'}</div>
+            <div className="muted small" style={{ fontSize: 10 }}>{t("Bedtime")}</div>
             <div style={{ fontSize: 15, fontWeight: 800, color: 'var(--label)', marginTop: 2 }}>
               {formatTime24(daySummary.bedtime, isFa)}
             </div>
           </div>
           <div style={{ padding: '10px', background: 'var(--surface-2)', borderRadius: 12, border: '1px solid var(--sep)' }}>
-            <div className="muted small" style={{ fontSize: 10 }}>{isFa ? 'ورود به محدودهٔ خطر' : 'Late Log Count'}</div>
+            <div className="muted small" style={{ fontSize: 10 }}>{t("Late Log Count")}</div>
             <div style={{ fontSize: 15, fontWeight: 800, color: daySummary.hasLateCaffeine ? '#d97706' : '#059669', marginTop: 2 }}>
-              {toPersianDigits(daySummary.lateEntriesCount)} {isFa ? 'ثبت دیرهنگام' : 'late doses'}
+              {toPersianDigits(daySummary.lateEntriesCount)} {t("late doses")}
             </div>
           </div>
         </div>
@@ -63,10 +64,10 @@ export function CaffeineImpactTab({ daySummary, isFa, onSaveEntry }) {
           <CardIcon name="dumbbell" tone="amber" size="md" />
           <div>
             <h4 style={{ margin: 0, fontSize: 15, fontWeight: 800, color: 'var(--label)' }}>
-              {isFa ? 'پمپ و مکمل‌های قبل تمرین (Ergogenic)' : 'Athletic Pre-Workout Booster'}
+              {t("Athletic Pre-Workout Booster")}
             </h4>
             <div className="muted small" style={{ fontSize: 11, marginTop: 2 }}>
-              {isFa ? 'زمان‌بندی اوج اثر کافئین برای حداکثر توان عضلانی' : 'Peak plasma concentration timing'}
+              {t("Peak plasma concentration timing")}
             </div>
           </div>
         </div>
@@ -110,7 +111,7 @@ export function CaffeineImpactTab({ daySummary, isFa, onSaveEntry }) {
             }}
           >
             <Icon name="plus" style={{ fontSize: 15 }} />
-            <span>{isFa ? 'ثبت پمپ تمرین (+۲۰۰ mg)' : 'Log Pre-Workout (+200mg)'}</span>
+            <span>{t("Log Pre-Workout (+200mg)")}</span>
           </button>
         </div>
       </div>

@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import { useId, useState } from 'react'
 import { fmtDate, fmtNum } from '@shared/lib/i18n/format.js'
 
@@ -25,17 +26,17 @@ export default function WeightSparklineChart({ points, isFa, unit, targetW }) {
     path += ` C${mid} ${y(weights[i - 1])} ${mid} ${y(weights[i])} ${x(i)} ${y(weights[i])}`
   }
 
-  const change = delta == null ? (isFa ? 'ابتدای نمودار' : 'Chart start')
-    : delta === 0 ? (isFa ? 'بدون تغییر' : 'No change')
+  const change = delta == null ? (t("Chart start"))
+    : delta === 0 ? (t("No change"))
       : `${delta > 0 ? '+' : '−'}${fmtNum(Math.abs(delta))} ${unit}`
-  const comparison = isFa ? 'نسبت به ثبت قبلی' : 'vs previous'
+  const comparison = t("vs previous")
   const reading = `${fmtDate(point.d)} · ${fmtNum(point.w)} ${unit}`
 
   return (
     <div className="min-w-0 text-xs text-[var(--label-2)]">
       <div className="flex flex-wrap items-center justify-between gap-1">
         <span className="font-semibold text-[var(--label)]">
-          {index === last ? (isFa ? 'آخرین تغییر' : 'Latest change') : <>{fmtDate(point.d)} · <bdi dir="ltr">{fmtNum(point.w)} {unit}</bdi></>}
+          {index === last ? (t("Latest change")) : <>{fmtDate(point.d)} · <bdi dir="ltr">{fmtNum(point.w)} {unit}</bdi></>}
         </span>
         <span className="flex flex-wrap items-center gap-1">
           <bdi dir="ltr" className="font-bold tabular-nums text-[var(--label)]">{change}</bdi>
@@ -72,7 +73,7 @@ export default function WeightSparklineChart({ points, isFa, unit, targetW }) {
         ))}
         <input
           type="range" min="0" max={last} value={index}
-          aria-label={isFa ? 'مرور وزن‌های ثبت‌شده' : 'Browse weigh-ins'}
+          aria-label={t("Browse weigh-ins")}
           aria-valuetext={`${reading} · ${change}${delta == null ? '' : ' ' + comparison}`}
           onChange={event => setSelected(Number(event.target.value))}
           onBlur={() => setSelected(null)}
@@ -84,7 +85,7 @@ export default function WeightSparklineChart({ points, isFa, unit, targetW }) {
         <bdi>{fmtDate(points[0].d)}</bdi>
         {showGoal && <span dir={isFa ? 'rtl' : 'ltr'} className="flex items-center gap-1">
           <span className="w-4 border-t border-dashed" />
-          {isFa ? 'هدف' : 'Goal'} {fmtNum(targetW)}
+          {t("Goal")} {fmtNum(targetW)}
         </span>}
         <bdi>{fmtDate(points[last].d)}</bdi>
       </div>

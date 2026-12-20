@@ -140,6 +140,7 @@ export function applyHealthBatch(store, batch, now) {
           : existing.inBedMinutes,
         restingHeartRate: item.restingHeartRate != null ? Number(item.restingHeartRate) || 0 : existing.restingHeartRate,
         hrvRmssd: item.hrvRmssd != null ? Number(item.hrvRmssd) || 0 : existing.hrvRmssd,
+        hrvSdnn: item.hrvSdnn != null ? Number(item.hrvSdnn) || 0 : existing.hrvSdnn,
         vo2Max: item.vo2Max != null ? Number(item.vo2Max) || 0 : existing.vo2Max,
         oxygenSaturation: item.oxygenSaturation != null ? Number(item.oxygenSaturation) || 0 : existing.oxygenSaturation,
         respiratoryRate: item.respiratoryRate != null ? Number(item.respiratoryRate) || 0 : existing.respiratoryRate,

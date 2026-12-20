@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import React from 'react'
 import Icon from '@shared/ui/Icon.jsx'
 import CardIcon from '@shared/ui/CardIcon.jsx'
@@ -93,7 +94,7 @@ export default function HealthComingSoonModalSheet({
                       backgroundColor: '#8B5CF6',
                     }}
                   />
-                  {isFa ? 'به زودی تکمیل می‌شود' : 'Coming Soon'}
+                  {t("Coming Soon")}
                 </span>
               </div>
             </div>
@@ -114,8 +115,8 @@ export default function HealthComingSoonModalSheet({
               cursor: 'pointer',
               color: 'var(--label-2)',
             }}
-            title={isFa ? 'بستن' : 'Close'}
-            aria-label={isFa ? 'بستن' : 'Close'}
+            title={t("Close")}
+            aria-label={t("Close")}
           >
             <Icon name="xmark" style={{ fontSize: 14 }} />
           </button>
@@ -137,7 +138,7 @@ export default function HealthComingSoonModalSheet({
           >
             <div>
               <div style={{ fontSize: '11px', color: 'var(--label-2)', fontWeight: 600 }}>
-                {isFa ? 'آخرین مقدار ثبت‌شده' : 'Latest Telemetry'}
+                {t("Latest Telemetry")}
               </div>
               <div style={{ fontSize: '20px', fontWeight: 900, color: 'var(--label)', marginTop: 2 }}>
                 {feature.metricValue}
@@ -146,7 +147,7 @@ export default function HealthComingSoonModalSheet({
             {feature.metricSub && (
               <div style={{ textAlign: isFa ? 'left' : 'right' }}>
                 <span style={{ fontSize: '11px', color: 'var(--label-2)', fontWeight: 600, display: 'block' }}>
-                  {isFa ? 'شاخص وضعیت' : 'Status'}
+                  {t("Status")}
                 </span>
                 <span style={{ fontSize: '13px', fontWeight: 800, color: '#8B5CF6', marginTop: 2, display: 'block' }}>
                   {feature.metricSub}
@@ -172,7 +173,7 @@ export default function HealthComingSoonModalSheet({
               style={{ fontSize: 16, color: '#8B5CF6' }}
             />
             <span style={{ fontSize: '13.5px', fontWeight: 800, color: 'var(--label)' }}>
-              {isFa ? 'این صفحه به زودی تکمیل می‌شود' : 'Coming Soon in Development'}
+              {t("Coming Soon in Development")}
             </span>
           </div>
           <p
@@ -206,7 +207,7 @@ export default function HealthComingSoonModalSheet({
             }}
           >
             <Icon name="sparkles" style={{ fontSize: 13, color: 'var(--primary)' }} />
-            <span>{isFa ? 'امکانات اختصاصی این صفحه' : 'Planned Features'}</span>
+            <span>{t("Planned Features")}</span>
           </div>
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
@@ -237,7 +238,7 @@ export default function HealthComingSoonModalSheet({
                 <Icon name="activity" style={{ fontSize: 13 }} />
               </div>
               <span style={{ fontSize: '12.5px', fontWeight: 600, color: 'var(--label)' }}>
-                {isFa ? 'نمودارهای زمانی ۲۴ ساعته و روند میانگین هفتگی' : '24h telemetry charts and weekly baseline trends'}
+                {t("24h telemetry charts and weekly baseline trends")}
               </span>
             </div>
 
@@ -268,7 +269,7 @@ export default function HealthComingSoonModalSheet({
                 <Icon name="bolt" style={{ fontSize: 13 }} />
               </div>
               <span style={{ fontSize: '12.5px', fontWeight: 600, color: 'var(--label)' }}>
-                {isFa ? 'تحلیل بالینی، سطح خستگی عصبی و ریکاوری بافت‌ها' : 'Autonomic nervous recovery and fatigue indicators'}
+                {t("Autonomic nervous recovery and fatigue indicators")}
               </span>
             </div>
 
@@ -299,7 +300,7 @@ export default function HealthComingSoonModalSheet({
                 <Icon name="sensors" style={{ fontSize: 13 }} />
               </div>
               <span style={{ fontSize: '12.5px', fontWeight: 600, color: 'var(--label)' }}>
-                {isFa ? 'هشدارهای نوسان غیرعادی و همگام‌سازی لحظه‌ای ساعت' : 'Abnormal spike alerts and live smartwatch telemetry'}
+                {t("Abnormal spike alerts and live smartwatch telemetry")}
               </span>
             </div>
           </div>
@@ -326,7 +327,7 @@ export default function HealthComingSoonModalSheet({
               gap: 8,
             }}
           >
-            <span>{isFa ? 'متوجه شدم' : 'Got It'}</span>
+            <span>{t("Got It")}</span>
           </button>
         </div>
       </div>

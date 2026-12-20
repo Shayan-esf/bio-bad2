@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import { useState, useMemo, useEffect, useCallback } from 'react'
 import { createPortal } from 'react-dom'
 import { motion, AnimatePresence } from 'framer-motion'
@@ -184,7 +185,7 @@ export default function DietFoodSwapSheet({
           className="fixed inset-0 z-[90] flex items-end justify-center bg-black/55 backdrop-blur-xs"
           role="dialog"
           aria-modal="true"
-          aria-label={isFa ? 'جایگزینی سریع غذا' : 'Quick food swap'}
+          aria-label={t("Quick food swap")}
         >
           <motion.div
             initial={{ y: '100%' }}
@@ -208,7 +209,7 @@ export default function DietFoodSwapSheet({
                 </span>
                 <div className="min-w-0">
                   <h3 className="m-0 truncate text-sm font-black text-[var(--label)]">
-                    {isFa ? 'جایگزینی سریع غذا' : 'Quick food swap'}
+                    {t("Quick food swap")}
                   </h3>
                   <p className="m-0 mt-0.5 truncate text-[11.5px] text-[var(--label-2)]">
                     {target.item.name}
@@ -219,7 +220,7 @@ export default function DietFoodSwapSheet({
               <button
                 type="button"
                 onClick={onClose}
-                aria-label={isFa ? 'بستن' : 'Close'}
+                aria-label={t("Close")}
                 className="flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-xl bg-[var(--surface-2)] text-[var(--label-2)]"
               >
                 <Icon name="xmark" size={16} />
@@ -231,7 +232,7 @@ export default function DietFoodSwapSheet({
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex flex-wrap items-center gap-2 text-[11px] font-bold tabular-nums text-[var(--label-2)]">
                   <span className="font-black text-emerald-700 dark:text-emerald-300">
-                    {fmt(target.item.kcal || 0)} {isFa ? 'کالری' : 'kcal'}
+                    {fmt(target.item.kcal || 0)} {t("kcal")}
                   </span>
                   <span>·</span>
                   <span>{isFa ? `پروتئین ${fmt(target.item.protein || 0)} گرم` : `P ${target.item.protein || 0}g`}</span>
@@ -247,7 +248,7 @@ export default function DietFoodSwapSheet({
                       swapMode === 'protein' ? 'bg-emerald-600 text-white' : 'text-[var(--label-2)]'
                     }`}
                   >
-                    {isFa ? 'هم‌پروتئین' : 'Protein'}
+                    {t("Protein")}
                   </button>
                   <button
                     type="button"
@@ -256,7 +257,7 @@ export default function DietFoodSwapSheet({
                       swapMode === 'kcal' ? 'bg-emerald-600 text-white' : 'text-[var(--label-2)]'
                     }`}
                   >
-                    {isFa ? 'هم‌کالری' : 'Calories'}
+                    {t("Calories")}
                   </button>
                 </div>
               </div>
@@ -269,7 +270,7 @@ export default function DietFoodSwapSheet({
                   type="text"
                   value={searchQuery}
                   onChange={e => setSearchQuery(e.target.value)}
-                  placeholder={isFa ? 'جست‌وجو در دیتابیس غذاها (مثلاً مرغ، تخم‌مرغ، پنیر، عدس)...' : 'Search food database...'}
+                  placeholder={t("Search food database...")}
                   className="min-h-10 w-full rounded-xl border border-[var(--sep)] bg-[var(--surface-2)] ps-9 pe-3 text-xs font-bold text-[var(--label)] outline-none focus:border-emerald-500"
                 />
               </div>
@@ -279,12 +280,12 @@ export default function DietFoodSwapSheet({
             <div className="flex-1 space-y-2.5 overflow-y-auto px-4 py-3.5 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
               {isLoading && visibleSwaps.length === 0 ? (
                 <div className="py-8 text-center text-xs font-bold text-[var(--label-2)]">
-                  {isFa ? 'در حال دریافت جایگزین‌ها از سرور...' : 'Loading swaps...'}
+                  {t("Loading swaps...")}
                 </div>
               ) : visibleSwaps.length > 0 ? (
                 <>
                   {visibleSwaps.map(swap => {
-                    const catLabel = swap.categoryFa || CATEGORY_LABELS_FA[swap.category] || (isFa ? 'جایگزین معادل' : 'Swap')
+                    const catLabel = swap.categoryFa || CATEGORY_LABELS_FA[swap.category] || (t("Swap"))
                     return (
                       <button
                         key={swap.id}
@@ -293,7 +294,7 @@ export default function DietFoodSwapSheet({
                           onSelectSwap?.(target.slotKey, target.itemIndex, {
                             ...target.item,
                             name: isFa ? swap.nameFa : (swap.nameEn || swap.nameFa),
-                            amount: `${fmt(swap.equivGrams)} ${isFa ? 'گرم' : 'g'}`,
+                            amount: `${fmt(swap.equivGrams)} ${t("g")}`,
                             kcal: swap.kcal,
                             protein: swap.protein,
                             carbs: swap.carbs,
@@ -324,7 +325,7 @@ export default function DietFoodSwapSheet({
                               {fmt(swap.equivGrams)}
                             </span>
                             <span className="mt-0.5 text-[10px] font-extrabold leading-none opacity-85">
-                              {isFa ? 'گرم' : 'g'}
+                              {t("g")}
                             </span>
                           </div>
                         </div>
@@ -333,7 +334,7 @@ export default function DietFoodSwapSheet({
                         <div className="mt-3 grid grid-cols-2 gap-2">
                           <div className="rounded-xl bg-[var(--surface-2)]/75 px-3 py-2 text-center">
                             <span className="block text-[10.5px] font-semibold text-[var(--label-2)]">
-                              {isFa ? 'کالری معادل' : 'Calories'}
+                              {t("Calories")}
                             </span>
                             <strong className="mt-0.5 block text-xs font-black tabular-nums text-emerald-700 dark:text-emerald-300">
                               {fmt(swap.kcal)}
@@ -341,26 +342,26 @@ export default function DietFoodSwapSheet({
                           </div>
                           <div className="rounded-xl bg-[var(--surface-2)]/75 px-3 py-2 text-center">
                             <span className="block text-[10.5px] font-semibold text-[var(--label-2)]">
-                              {isFa ? 'پروتئین' : 'Protein'}
+                              {t("Protein")}
                             </span>
                             <strong className="mt-0.5 block text-xs font-black tabular-nums text-[var(--label)]">
-                              {fmt(swap.protein)} {isFa ? 'گرم' : 'g'}
+                              {fmt(swap.protein)} {t("g")}
                             </strong>
                           </div>
                           <div className="rounded-xl bg-[var(--surface-2)]/75 px-3 py-2 text-center">
                             <span className="block text-[10.5px] font-semibold text-[var(--label-2)]">
-                              {isFa ? 'کربوهیدرات' : 'Carbs'}
+                              {t("Carbs")}
                             </span>
                             <strong className="mt-0.5 block text-xs font-black tabular-nums text-[var(--label)]">
-                              {fmt(swap.carbs)} {isFa ? 'گرم' : 'g'}
+                              {fmt(swap.carbs)} {t("g")}
                             </strong>
                           </div>
                           <div className="rounded-xl bg-[var(--surface-2)]/75 px-3 py-2 text-center">
                             <span className="block text-[10.5px] font-semibold text-[var(--label-2)]">
-                              {isFa ? 'چربی' : 'Fat'}
+                              {t("Fat")}
                             </span>
                             <strong className="mt-0.5 block text-xs font-black tabular-nums text-[var(--label)]">
-                              {fmt(swap.fat)} {isFa ? 'گرم' : 'g'}
+                              {fmt(swap.fat)} {t("g")}
                             </strong>
                           </div>
                         </div>
@@ -379,15 +380,15 @@ export default function DietFoodSwapSheet({
                       <Icon name="refresh" size={14} className={isLoadingMore ? 'animate-spin' : ''} />
                       <span>
                         {isLoadingMore
-                          ? (isFa ? 'در حال دریافت موارد بیشتر از سرور...' : 'Loading more from server...')
-                          : (isFa ? 'بارگذاری جایگزین‌های بیشتر' : 'Load more swaps')}
+                          ? (t("Loading more from server..."))
+                          : (t("Load more swaps"))}
                       </span>
                     </button>
                   )}
                 </>
               ) : (
                 <p className="m-0 py-8 text-center text-xs font-bold text-[var(--label-2)]">
-                  {isFa ? 'جایگزین معادلی پیدا نشد؛ عبارت جست‌وجو یا حالت هم‌کالری را تغییر دهید.' : 'No equivalent swaps found.'}
+                  {t("No equivalent swaps found.")}
                 </p>
               )}
             </div>

@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n-core.js'
 import { healthRecordDate } from '../../model/provider-records.js'
 import { estimateMobilityFromSteps } from '../../platform/phone-activity.js'
 
@@ -132,14 +133,14 @@ export function sampleEnergyDay(date, today, isFa) {
   const walk = Math.round(active * 0.17)
   const rows = [
     {
-      name: isFa ? 'تمرین قدرتی بالاتنه' : 'Upper-body strength',
+      name: t("Upper-body strength"),
       time: Date.parse(date + 'T10:15:00'),
       minutes: 45,
       kcal: workout,
       estimated: true,
     },
     {
-      name: isFa ? 'پیاده‌روی تند' : 'Brisk walk',
+      name: t("Brisk walk"),
       time: Date.parse(date + 'T07:30:00'),
       minutes: 24,
       kcal: walk,

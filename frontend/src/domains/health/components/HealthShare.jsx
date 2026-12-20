@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import { useRef, useState } from 'react'
 import Icon from '@shared/ui/Icon.jsx'
 
@@ -75,7 +76,7 @@ async function drawPoster(canvas, card, title, isFa) {
   line(unit, -32, 48, '#dce5ff', isFa)
   line('BioPad', variant === 'steps' ? 190 : 562, 44, '#ffffff')
   if (card.closest('[data-demo="true"]'))
-    line(isFa ? 'دادهٔ نمونه' : 'Sample data', -560, 42, '#ffffff', isFa)
+    line(t("Sample data"), -560, 42, '#ffffff', isFa)
 }
 
 export default function HealthShare({ title, isFa }) {
@@ -84,7 +85,7 @@ export default function HealthShare({ title, isFa }) {
   const [file, setFile] = useState(null)
   const [error, setError] = useState(false)
   const [busy, setBusy] = useState(false)
-  const label = (isFa ? 'اشتراک‌گذاری ' : 'Share ') + title
+  const label = (t("Share ")) + title
 
   async function preview(event) {
     event.stopPropagation()
@@ -140,13 +141,13 @@ export default function HealthShare({ title, isFa }) {
         onClose={() => setFile(null)}
       >
         <canvas ref={canvas} width="1080" height="1350" aria-label={label} />
-        {error && <p role="alert">{isFa ? 'اشتراک‌گذاری انجام نشد' : 'Could not share image'}</p>}
+        {error && <p role="alert">{t("Could not share image")}</p>}
         <footer>
           <button type="button" disabled={!file || busy} onClick={send}>
-            {isFa ? 'اشتراک یا ذخیرهٔ تصویر' : 'Share or save image'}
+            {t("Share or save image")}
           </button>
           <button type="button" onClick={() => dialog.current.close()}>
-            {isFa ? 'بستن' : 'Close'}
+            {t("Close")}
           </button>
         </footer>
       </dialog>

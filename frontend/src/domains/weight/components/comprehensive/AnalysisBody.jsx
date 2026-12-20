@@ -1,31 +1,39 @@
 import { motion, AnimatePresence } from 'framer-motion'
+import { useLayoutEffect, useRef } from 'react'
+import { getLang, RTL_LANGS, t, useLang } from '@shared/lib/i18n/i18n.js'
 import Icon from '@shared/ui/Icon.jsx'
 import Cute3dMascotSvg from '@shared/ui/Cute3dMascotSvg.jsx'
 import { DEFERRED_STEPS } from './step-presets.js'
 import { renderStep0, renderStep1, renderStep2, renderStep3, renderStep4, renderStep5 } from './steps-a.jsx'
-import { renderStep6, renderStep7, renderStep8, renderStep9, renderStep10, renderStep11 } from './steps-b.jsx'
+import { renderStep6, renderStep8, renderStep9, renderStep10, renderStep11 } from './steps-b.jsx'
 import { renderStep12, renderStep13, renderStep14, renderStep15, renderStep16 } from './steps-c.jsx'
 
 // The scrollable question area: the hint for a deferrable step, the mascot reaction that replaces
 // the question after a list choice, and the seventeen steps themselves.
 export function AnalysisBody({ step, stepScope, activeReaction, dismissReactionNow, handleNext }) {
+  useLang()
+  const dir = RTL_LANGS.has(getLang()) ? 'rtl' : 'ltr'
+  const scrollRef = useRef(null)
+  useLayoutEffect(() => {
+    if (scrollRef.current) scrollRef.current.scrollTop = 0
+  }, [step, activeReaction])
   return (
-    <main className="flex-1 min-h-0 overflow-y-auto px-1 pb-2">
+    <main ref={scrollRef} className="analysis-body flex-1 min-h-0 overflow-y-auto px-1 pb-2">
       {/* Deferred step helper alert */}
       {!activeReaction && DEFERRED_STEPS[step] && (
         <div className="mb-3 p-2.5 rounded-2xl bg-[#0284C7]/10 border border-[#0284C7]/25 flex items-center justify-between text-start text-[11px] font-bold text-[#0284C7] dark:text-sky-300">
           <div className="flex items-center gap-1.5 min-w-0">
             <Icon name="info" style={{ fontSize: 13 }} className="shrink-0" />
-            <span className="truncate">
-              این فیلد برای بخش «{DEFERRED_STEPS[step].name}» است؛ می‌توانید اکنون آن را رد کنید.
+            <span className="leading-relaxed">
+              {t('This field is for “{0}”; you can skip it for now.', DEFERRED_STEPS[step].name)}
             </span>
           </div>
           <button
             type="button"
             onClick={handleNext}
-            className="shrink-0 px-2.5 py-1 rounded-xl bg-[#0284C7]/15 hover:bg-[#0284C7]/25 text-[#0284C7] dark:text-sky-200 text-[10.5px] font-black cursor-pointer transition-all"
+            className="analysis-defer-shortcut shrink-0 px-2.5 py-1 rounded-xl bg-[#0284C7]/15 hover:bg-[#0284C7]/25 text-[#0284C7] dark:text-sky-200 text-[10.5px] font-black cursor-pointer transition-all"
           >
-            رد کردن این مرحله ➔
+            {t('Skip this step')}
           </button>
         </div>
       )}
@@ -40,8 +48,8 @@ export function AnalysisBody({ step, stepScope, activeReaction, dismissReactionN
             exit={{ opacity: 0, scale: 0.94, y: -12 }}
             transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
             onClick={dismissReactionNow}
-            className="w-full flex-1 min-h-[360px] flex flex-col items-center justify-center text-center p-6 cursor-pointer select-none space-y-4 my-auto"
-            dir="rtl"
+            className="analysis-reaction w-full flex-1 min-h-[360px] flex flex-col items-center justify-center text-center p-6 cursor-pointer select-none space-y-4 my-auto"
+            dir={dir}
           >
             {/* Mascot 3D badge */}
             <div className="w-20 h-20 rounded-3xl bg-gradient-to-br from-sky-400/20 via-[#0284C7]/15 to-blue-500/25 border border-[#0284C7]/30 flex items-center justify-center shadow-md relative">
@@ -81,11 +89,11 @@ export function AnalysisBody({ step, stepScope, activeReaction, dismissReactionN
             {/* Auto-advance progress indicator */}
             <div className="pt-3 flex flex-col items-center gap-1.5">
               <div className="flex items-center gap-1.5 px-3 py-1 rounded-xl bg-[#0284C7]/10 text-[11px] text-[#0284C7] dark:text-sky-400 font-black">
-                <span>در حال رفتن به مرحله بعد</span>
-                <Icon name="arrowLeft" style={{ fontSize: 11 }} />
+                <span>{t('Moving to next step')}</span>
+                <Icon name="arrowLeft" style={{ fontSize: 11 }} className="ltr:rotate-180" />
               </div>
               <span className="text-[9.5px] text-[var(--label-3)] opacity-70">
-                (برای عبور سریع روی صفحه ضربه بزنید)
+                {t('(Tap anywhere to continue quickly)')}
               </span>
             </div>
           </motion.div>
@@ -111,9 +119,6 @@ export function AnalysisBody({ step, stepScope, activeReaction, dismissReactionN
 
         {/* STEP 7 / 17: وزن، وزن هدف، گروه خونی و شاخص BMI */}
         {!activeReaction && step === 6 && renderStep6(stepScope)}
-
-        {/* STEP 8 / 17: اندازه‌گیری اعضای بدن (اختیاری) با کامپوننت جامع BodyMeasurementMap */}
-        {!activeReaction && step === 7 && renderStep7(stepScope)}
 
         {/* STEP 9 / 17: ریتم خواب و بیداری با فیلدهای بازشونده و استپر زمان */}
         {!activeReaction && step === 8 && renderStep8(stepScope)}

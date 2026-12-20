@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import { Link } from 'react-router-dom'
 import { Icon } from '@shared/ui'
 import '@shared/ui/card-header.css'
@@ -18,7 +19,7 @@ export default function RecipesShortcutCard({ isFa = true }) {
     <Link
       to="/recipes"
       dir={isFa ? 'rtl' : 'ltr'}
-      aria-label={isFa ? 'دستور پخت‌های سالم و ایرانی' : 'Healthy & Iranian Recipes'}
+      aria-label={t("Healthy & Iranian Recipes")}
       className="group relative mb-4 block no-underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 rounded-[28px]"
     >
       <div
@@ -47,7 +48,7 @@ export default function RecipesShortcutCard({ isFa = true }) {
         >
           <div className="min-w-0">
             <h3 className="m-0 text-[16px] sm:text-[17px] font-black tracking-tight text-[var(--label)]">
-              {isFa ? 'دستور پخت‌های سالم و ایرانی' : 'Healthy & Persian Recipes'}
+              {t("Healthy & Persian Recipes")}
             </h3>
             <p className="m-0 mt-0.5 text-[12px] font-semibold leading-5 text-[var(--label-2)]">
               {isFa

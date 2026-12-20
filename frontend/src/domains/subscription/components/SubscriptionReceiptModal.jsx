@@ -2,7 +2,7 @@ import React, { useEffect, useState, useMemo } from 'react'
 import { useStore } from '@store/core/useStore.js'
 import { useUI } from '@store/ui/useUI.js'
 import { api } from '@shared/api/api.js'
-import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
+import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import Icon from '@shared/ui/Icon.jsx'
 import {
@@ -126,7 +126,7 @@ export default function SubscriptionReceiptModal({
         .toUpperCase()
       navigator.clipboard.writeText(latin)
       setCopiedField(field)
-      toast(isFa ? 'کپی شد' : 'Copied to clipboard')
+      toast(t("Copied to clipboard"))
       setTimeout(() => setCopiedField(null), 2000)
     }
   }
@@ -141,7 +141,7 @@ export default function SubscriptionReceiptModal({
       setAppliedCoupon(matched)
       toast(isFa ? `کد گیفت کارت ${toPersianDigits(matched.discountPct)}٪ اعمال شد` : `${matched.discountPct}% gift code applied`)
     } else {
-      toast(isFa ? 'کد گیفت کارت نامعتبر است' : 'Invalid gift card code')
+      toast(t("Invalid gift card code"))
     }
   }
 
@@ -149,11 +149,11 @@ export default function SubscriptionReceiptModal({
     const file = e.target.files?.[0]
     if (!file) return
     if (!file.type.startsWith('image/')) {
-      toast(isFa ? 'لطفاً یک فایل تصویری انتخاب کنید' : 'Please select an image file')
+      toast(t("Please select an image file"))
       return
     }
     if (file.size > MAX_SOURCE_BYTES) {
-      toast(isFa ? 'حجم تصویر باید کمتر از ۱۲ مگابایت باشد' : 'Image must be under 12MB')
+      toast(t("Image must be under 12MB"))
       return
     }
 
@@ -162,11 +162,11 @@ export default function SubscriptionReceiptModal({
     setIsReadingImage(false)
 
     if (!dataUrl) {
-      toast(isFa ? 'خواندن تصویر انجام نشد؛ دوباره تلاش کنید' : 'Could not read the image. Try again.')
+      toast(t("Could not read the image. Try again."))
       return
     }
     if (dataUrl.length > 4.5 * 1024 * 1024) {
-      toast(isFa ? 'تصویر پس از فشرده‌سازی هنوز بزرگ است؛ عکس دیگری انتخاب کنید' : 'Image is still too large. Pick another photo.')
+      toast(t("Image is still too large. Pick another photo."))
       return
     }
     setReceiptImage(dataUrl)
@@ -198,7 +198,7 @@ export default function SubscriptionReceiptModal({
         const invoice = {
           id: `inv_${Date.now().toString().slice(-4)}`,
           title: `اشتراک ${allTiers[selectedTier]?.titleFa || selectedTier} (کد ۱۰۰٪)`,
-          date: isFa ? 'هم‌اکنون' : 'Just now',
+          date: t("Just now"),
           amount: 0,
           status: 'paid',
           refId: appliedCoupon.code,
@@ -206,11 +206,11 @@ export default function SubscriptionReceiptModal({
         draft.subscription.invoices = [invoice, ...(draft.subscription.invoices || [])]
       })
 
-      toast(isFa ? 'اشتراک شما با موفقیت فعال شد.' : 'Subscription activated successfully!')
+      toast(t("Subscription activated successfully!"))
       onSuccess?.()
       onClose()
     } catch (err) {
-      toast(err.message || (isFa ? 'خطا در فعال‌سازی کد' : 'Error activating code'))
+      toast(err.message || (t("Error activating code")))
     } finally {
       setIsSubmitting(false)
     }
@@ -221,11 +221,11 @@ export default function SubscriptionReceiptModal({
   const handleSubmitReceipt = async e => {
     e.preventDefault()
     if (!refNumber.trim()) {
-      toast(isFa ? 'شماره پیگیری واریز را وارد کنید' : 'Please enter tracking reference number')
+      toast(t("Please enter tracking reference number"))
       return
     }
     if (!receiptImage) {
-      toast(isFa ? 'لطفاً تصویر فیش واریزی را بارگذاری کنید' : 'Please upload receipt image')
+      toast(t("Please upload receipt image"))
       return
     }
 
@@ -269,7 +269,7 @@ export default function SubscriptionReceiptModal({
       const pendingInvoice = {
         id: pendingId,
         title: `فیش واریز اشتراک ${allTiers[selectedTier]?.titleFa || selectedTier} (${selectedCycle === 'halfYear' ? '۶ ماهه' : 'ماهانه'})`,
-        date: isFa ? 'امروز' : 'Today',
+        date: t("Today"),
         amount: effectiveTotal,
         status: 'pending',
         refId: refNumber.trim(),
@@ -284,7 +284,7 @@ export default function SubscriptionReceiptModal({
       }
     })
 
-    toast(isFa ? 'فیش واریزی ثبت شد و در صف بررسی ادمین قرار گرفت.' : 'Receipt submitted for review')
+    toast(t("Receipt submitted for review"))
     setIsSubmitting(false)
     onSuccess?.()
     onClose()
@@ -314,10 +314,10 @@ export default function SubscriptionReceiptModal({
 
           <div className="min-w-0 flex-1">
             <h2 id="receipt-modal-title" className="truncate text-[15px] font-extrabold text-[var(--label)]">
-              {isFa ? 'واریز کارت‌به‌کارت و ارسال فیش' : 'Bank Transfer & Receipt'}
+              {t("Bank Transfer & Receipt")}
             </h2>
             <p className="mt-0.5 truncate text-[10.5px] text-[var(--label-2)]">
-              {isFa ? 'تایید ادمین، سپس فعال‌سازی خودکار اشتراک' : 'Admin approval activates the plan'}
+              {t("Admin approval activates the plan")}
             </p>
           </div>
 
@@ -325,7 +325,7 @@ export default function SubscriptionReceiptModal({
             type="button"
             onClick={onClose}
             disabled={isSubmitting}
-            aria-label={isFa ? 'بستن' : 'Close'}
+            aria-label={t("Close")}
             className="grid h-10 w-10 flex-none place-items-center rounded-full bg-[var(--surface-2)] text-[var(--label-2)] transition-colors active:scale-95 disabled:opacity-40"
           >
             <Icon name="xmark" className="text-[15px]" />
@@ -361,7 +361,7 @@ export default function SubscriptionReceiptModal({
 
                 <span className="flex flex-none items-center gap-1 rounded-full bg-white/10 px-2 py-1 text-[9.5px] font-bold text-white/75">
                   <Icon name="creditCard" className="text-[12px]" />
-                  {isFa ? 'کارت‌به‌کارت' : 'Card transfer'}
+                  {t("Card transfer")}
                 </span>
               </div>
 
@@ -371,7 +371,7 @@ export default function SubscriptionReceiptModal({
                 </span>
 
                 <div className="min-w-0 flex-1">
-                  <p className="text-[9px] text-white/45">{isFa ? 'شماره کارت' : 'Card number'}</p>
+                  <p className="text-[9px] text-white/45">{t("Card number")}</p>
                   <p
                     dir="ltr"
                     className="truncate text-[14px] font-black tracking-[0.05em] tabular-nums text-white"
@@ -383,7 +383,7 @@ export default function SubscriptionReceiptModal({
                 <button
                   type="button"
                   onClick={() => handleCopy(cardNumber, 'card')}
-                  aria-label={isFa ? 'کپی شماره کارت' : 'Copy card number'}
+                  aria-label={t("Copy card number")}
                   className="grid h-10 w-10 flex-none place-items-center rounded-xl bg-white/10 text-white transition-colors active:scale-95"
                 >
                   <Icon name={copiedField === 'card' ? 'check' : 'copy'} className="text-[15px]" />
@@ -392,12 +392,12 @@ export default function SubscriptionReceiptModal({
 
               <div className="mt-3 flex items-end justify-between gap-3 border-t border-white/10 pt-2.5">
                 <div className="min-w-0">
-                  <p className="text-[8.5px] text-white/40">{isFa ? 'به نام' : 'Account holder'}</p>
+                  <p className="text-[8.5px] text-white/40">{t("Account holder")}</p>
                   <p className="truncate text-[11px] font-extrabold text-white/90">{bankInfo.ownerName}</p>
                 </div>
 
                 <p className="flex-none pb-0.5 text-[8.5px] font-bold text-white/35">
-                  {isFa ? 'واریز از هر بانک' : 'From any bank'}
+                  {t("From any bank")}
                 </p>
               </div>
             </div>
@@ -406,7 +406,7 @@ export default function SubscriptionReceiptModal({
           {/* Plan and duration */}
           <div className="rounded-2xl border border-[var(--sep)] bg-[var(--surface)] p-3.5">
             <p className="mb-2.5 text-[11.5px] font-extrabold text-[var(--label)]">
-              {isFa ? 'پلن و دوره اشتراک' : 'Plan & duration'}
+              {t("Plan & duration")}
             </p>
 
             <div className="grid grid-cols-2 gap-2">
@@ -462,7 +462,7 @@ export default function SubscriptionReceiptModal({
               htmlFor="receipt-gift-code"
               className="mb-2 block text-[11.5px] font-extrabold text-[var(--label)]"
             >
-              {isFa ? 'کد گیفت کارت (اختیاری)' : 'Gift card code (optional)'}
+              {t("Gift card code (optional)")}
             </label>
 
             <div className="flex gap-2">
@@ -483,7 +483,7 @@ export default function SubscriptionReceiptModal({
                 disabled={!couponCode.trim()}
                 className="h-11 flex-none rounded-xl bg-[var(--surface-2)] px-4 text-[11.5px] font-extrabold text-[var(--label)] transition-transform active:scale-[0.98] disabled:opacity-40"
               >
-                {isFa ? 'اعمال' : 'Apply'}
+                {t("Apply")}
               </button>
             </div>
 
@@ -500,7 +500,7 @@ export default function SubscriptionReceiptModal({
           {/* Amount */}
           <div className="flex items-center justify-between rounded-2xl border border-[var(--sep)] bg-[var(--surface)] px-3.5 py-3">
             <span className="text-[11.5px] font-bold text-[var(--label-2)]">
-              {isFa ? 'مبلغ قابل واریز' : 'Amount to transfer'}
+              {t("Amount to transfer")}
             </span>
             <span
               className={
@@ -508,7 +508,7 @@ export default function SubscriptionReceiptModal({
                 (is100Percent ? 'text-emerald-600 dark:text-emerald-400' : 'text-[var(--label)]')
               }
             >
-              {is100Percent ? (isFa ? 'رایگان' : 'Free') : formatToman(effectiveTotal, isFa)}
+              {is100Percent ? (t("Free")) : formatToman(effectiveTotal, isFa)}
             </span>
           </div>
 
@@ -526,7 +526,7 @@ export default function SubscriptionReceiptModal({
               {/* Receipt image */}
               <div className="rounded-2xl border border-[var(--sep)] bg-[var(--surface)] p-3.5">
                 <label className="mb-2 flex items-center gap-1 text-[11.5px] font-extrabold text-[var(--label)]">
-                  {isFa ? 'تصویر فیش واریزی' : 'Receipt image'}
+                  {t("Receipt image")}
                   <span className="text-rose-500">*</span>
                 </label>
 
@@ -534,7 +534,7 @@ export default function SubscriptionReceiptModal({
                   <div className="relative overflow-hidden rounded-xl border border-[var(--sep)]">
                     <img
                       src={receiptImage}
-                      alt={isFa ? 'تصویر فیش' : 'Receipt'}
+                      alt={t("Receipt")}
                       className="h-40 w-full bg-[var(--surface-2)] object-contain"
                     />
                     <button
@@ -542,7 +542,7 @@ export default function SubscriptionReceiptModal({
                       onClick={() => setReceiptImage('')}
                       className="absolute end-2 top-2 rounded-lg bg-rose-600/90 px-2 py-1 text-[10px] font-bold text-white"
                     >
-                      {isFa ? 'تغییر عکس' : 'Replace'}
+                      {t("Replace")}
                     </button>
                   </div>
                 ) : (
@@ -552,11 +552,11 @@ export default function SubscriptionReceiptModal({
                     </span>
                     <span className="text-[11.5px] font-bold text-[var(--label)]">
                       {isReadingImage
-                        ? (isFa ? 'در حال آماده‌سازی تصویر...' : 'Preparing image...')
-                        : (isFa ? 'انتخاب عکس فیش یا اسکرین‌شات' : 'Choose a slip photo')}
+                        ? (t("Preparing image..."))
+                        : (t("Choose a slip photo"))}
                     </span>
                     <span className="mt-0.5 text-[10px] text-[var(--label-3)]">
-                      {isFa ? 'JPG یا PNG · فشرده‌سازی خودکار' : 'JPG or PNG · auto-compressed'}
+                      {t("JPG or PNG · auto-compressed")}
                     </span>
                     <input type="file" accept="image/*" onChange={handleFileChange} className="hidden" />
                   </label>
@@ -571,7 +571,7 @@ export default function SubscriptionReceiptModal({
                       htmlFor="receipt-ref"
                       className="mb-1.5 flex items-center gap-1 text-[11.5px] font-extrabold text-[var(--label)]"
                     >
-                      {isFa ? 'شماره پیگیری واریز' : 'Transfer reference'}
+                      {t("Transfer reference")}
                       <span className="text-rose-500">*</span>
                     </label>
                     <input
@@ -580,7 +580,7 @@ export default function SubscriptionReceiptModal({
                       required
                       value={refNumber}
                       onChange={e => setRefNumber(e.target.value)}
-                      placeholder={isFa ? 'مثلاً ۱۲۳۴۵۶۷۸' : 'e.g. 12345678'}
+                      placeholder={t("e.g. 12345678")}
                       dir="ltr"
                       className={fieldClass + ' text-start'}
                     />
@@ -592,7 +592,7 @@ export default function SubscriptionReceiptModal({
                         htmlFor="receipt-last4"
                         className="mb-1.5 block text-[10.5px] font-bold text-[var(--label-2)]"
                       >
-                        {isFa ? '۴ رقم آخر کارت' : 'Last 4 digits'}
+                        {t("Last 4 digits")}
                       </label>
                       <input
                         id="receipt-last4"
@@ -612,14 +612,14 @@ export default function SubscriptionReceiptModal({
                         htmlFor="receipt-note"
                         className="mb-1.5 block text-[10.5px] font-bold text-[var(--label-2)]"
                       >
-                        {isFa ? 'یادداشت' : 'Note'}
+                        {t("Note")}
                       </label>
                       <input
                         id="receipt-note"
                         type="text"
                         value={note}
                         onChange={e => setNote(e.target.value)}
-                        placeholder={isFa ? 'اختیاری' : 'Optional'}
+                        placeholder={t("Optional")}
                         className={fieldClass}
                       />
                     </div>
@@ -641,8 +641,8 @@ export default function SubscriptionReceiptModal({
               className="h-12 w-full rounded-2xl bg-emerald-600 text-[13.5px] font-extrabold text-white shadow-[0_10px_24px_-10px_rgba(5,150,105,0.8)] transition-transform active:scale-[0.98] disabled:opacity-50"
             >
               {isSubmitting
-                ? (isFa ? 'در حال فعال‌سازی...' : 'Activating...')
-                : (isFa ? 'فعال‌سازی آنی اشتراک' : 'Activate now')}
+                ? (t("Activating..."))
+                : (t("Activate now"))}
             </button>
           ) : (
             <button
@@ -652,8 +652,8 @@ export default function SubscriptionReceiptModal({
               className="h-12 w-full rounded-2xl bg-[var(--acc)] text-[13.5px] font-extrabold text-[var(--on-acc)] shadow-[0_10px_24px_-12px_var(--acc)] transition-transform active:scale-[0.98] disabled:opacity-50 disabled:shadow-none"
             >
               {isSubmitting
-                ? (isFa ? 'در حال ارسال...' : 'Sending...')
-                : (isFa ? 'ثبت فیش برای بررسی ادمین' : 'Submit for admin review')}
+                ? (t("Sending..."))
+                : (t("Submit for admin review"))}
             </button>
           )}
 

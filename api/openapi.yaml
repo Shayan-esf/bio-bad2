@@ -12169,6 +12169,33 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/HealthFailure' }
+  /api/health-metrics/stamina:
+    get:
+      tags: [health]
+      operationId: healthMetricsStamina
+      summary: 'Stamina score, acute:chronic movement load, calorie burn and endurance tiers'
+      description: >-
+        Computes stamina score (0-100), training load ratio (ACWR), active calorie burn averages,
+        score-based endurance tiers, hard-set/step work capacity, factors, levers, badges and safe
+        daily ceiling constraints from real workouts and health telemetry (no VO2max required).
+      parameters:
+        - in: query
+          name: date
+          schema: { type: string }
+          description: 'Optional YYYY-MM-DD local date key (defaults to today).'
+      responses:
+        '200':
+          description: '`{ ok, version, date, score, captionFa, captionEn, insufficientData, coverage, bands, bandIndex, gapToNextBand, load, calories, steps, factors, levers, badges, ceiling, growthSeries, weekSeries, dailySeries28 }`.'
+        '401':
+          description: 'No session.'
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/HealthFailure' }
+        '500':
+          description: 'The read threw.'
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/HealthFailure' }
   /api/health-metrics/timeline:
     get:
       tags: [health]

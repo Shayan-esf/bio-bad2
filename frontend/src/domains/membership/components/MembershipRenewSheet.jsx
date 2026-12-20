@@ -79,7 +79,7 @@ export default function MembershipRenewSheet({ close, onSaved, mode: initialMode
     setTotalSessions(count)
     setCustomSessions('')
     if (count === 0) {
-      setPlanName(isFa ? 'اشتراک ماهانه نامحدود' : 'Unlimited Monthly')
+      setPlanName(t("Unlimited Monthly"))
     } else {
       setPlanName(
         isFa
@@ -177,8 +177,8 @@ export default function MembershipRenewSheet({ close, onSaved, mode: initialMode
 
     toast(
       mode === 'renew'
-        ? (isFa ? 'دوره جدید باشگاه با موفقیت ثبت شد ✦' : 'New membership period registered ✦')
-        : (isFa ? 'اطلاعات عضویت بروزرسانی شد' : 'Membership updated')
+        ? (t("New membership period registered ✦"))
+        : (t("Membership updated"))
     )
     if (onSaved) onSaved()
     close()
@@ -207,8 +207,8 @@ export default function MembershipRenewSheet({ close, onSaved, mode: initialMode
           <div>
             <h3 style={{ margin: 0, fontSize: 17, fontWeight: 700, letterSpacing: '-0.02em' }}>
               {mode === 'renew'
-                ? (isFa ? 'تمدید اشتراک باشگاه' : 'Renew Gym Membership')
-                : (isFa ? 'ویرایش مشخصات عضویت' : 'Edit Membership Details')}
+                ? (t("Renew Gym Membership"))
+                : (t("Edit Membership Details"))}
             </h3>
             <div className="muted small" style={{ marginTop: 2 }}>
               {isFa
@@ -236,7 +236,7 @@ export default function MembershipRenewSheet({ close, onSaved, mode: initialMode
               transition: 'all 0.15s ease',
             }}
           >
-            {isFa ? 'تمدید دوره' : 'Renew'}
+            {t("Renew")}
           </button>
           <button
             type="button"
@@ -254,7 +254,7 @@ export default function MembershipRenewSheet({ close, onSaved, mode: initialMode
               transition: 'all 0.15s ease',
             }}
           >
-            {isFa ? 'ویرایش' : 'Edit'}
+            {t("Edit")}
           </button>
         </div>
       </div>
@@ -265,24 +265,24 @@ export default function MembershipRenewSheet({ close, onSaved, mode: initialMode
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
           <div>
             <label className="sub" style={{ display: 'block', marginBottom: 6, fontSize: 12 }}>
-              {isFa ? 'نام باشگاه' : 'Gym Name'}
+              {t("Gym Name")}
             </label>
             <input
               className="field"
               value={gymName}
               onChange={e => setGymName(e.target.value)}
-              placeholder={isFa ? 'مثال: باشگاه اکسیژن' : 'e.g. Oxygen Gym'}
+              placeholder={t("e.g. Oxygen Gym")}
             />
           </div>
           <div>
             <label className="sub" style={{ display: 'block', marginBottom: 6, fontSize: 12 }}>
-              {isFa ? 'عنوان پلن' : 'Plan Name'}
+              {t("Plan Name")}
             </label>
             <input
               className="field"
               value={planName}
               onChange={e => setPlanName(e.target.value)}
-              placeholder={isFa ? 'مثال: ۱۲ جلسه ماهانه' : 'e.g. 12 Sessions'}
+              placeholder={t("e.g. 12 Sessions")}
             />
           </div>
         </div>
@@ -290,7 +290,7 @@ export default function MembershipRenewSheet({ close, onSaved, mode: initialMode
         {/* Tier Selector */}
         <div>
           <label className="sub" style={{ display: 'block', marginBottom: 6, fontSize: 12 }}>
-            {isFa ? 'سطح اشتراک' : 'Membership Tier'}
+            {t("Membership Tier")}
           </label>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 6 }}>
             {TIER_OPTIONS.map(opt => {
@@ -330,11 +330,11 @@ export default function MembershipRenewSheet({ close, onSaved, mode: initialMode
         <div>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
             <label className="sub" style={{ fontSize: 12 }}>
-              {isFa ? 'تعداد جلسات مجاز دوره' : 'Allowed Sessions'}
+              {t("Allowed Sessions")}
             </label>
             <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--purple)' }}>
               {totalSessions === 0
-                ? (isFa ? 'نامحدود' : 'Unlimited')
+                ? (t("Unlimited"))
                 : (isFa ? `${toPersianDigits(totalSessions)} جلسه` : `${totalSessions} Sessions`)}
             </span>
           </div>
@@ -363,7 +363,7 @@ export default function MembershipRenewSheet({ close, onSaved, mode: initialMode
                   }}
                 >
                   {count === 0
-                    ? (isFa ? 'نامحدود' : 'Unlimited')
+                    ? (t("Unlimited"))
                     : (isFa ? `${toPersianDigits(count)}` : `${count}`)}
                 </button>
               )
@@ -378,7 +378,7 @@ export default function MembershipRenewSheet({ close, onSaved, mode: initialMode
             max="100"
             value={customSessions}
             onChange={e => handleCustomSessionsChange(e.target.value)}
-            placeholder={isFa ? 'یا تعداد جلسات دلخواه...' : 'Or custom session count...'}
+            placeholder={t("Or custom session count...")}
             style={{ fontSize: 13 }}
           />
         </div>
@@ -387,7 +387,7 @@ export default function MembershipRenewSheet({ close, onSaved, mode: initialMode
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
           <div>
             <label className="sub" style={{ display: 'block', marginBottom: 6, fontSize: 12 }}>
-              {isFa ? 'تاریخ شروع دوره' : 'Start Date'}
+              {t("Start Date")}
             </label>
             <PersianDateField
               className="field"
@@ -398,7 +398,7 @@ export default function MembershipRenewSheet({ close, onSaved, mode: initialMode
           </div>
           <div>
             <label className="sub" style={{ display: 'block', marginBottom: 6, fontSize: 12 }}>
-              {isFa ? 'تاریخ پایان دوره' : 'End Date'}
+              {t("End Date")}
             </label>
             <PersianDateField
               className="field"
@@ -413,14 +413,14 @@ export default function MembershipRenewSheet({ close, onSaved, mode: initialMode
         <div style={{ background: 'var(--surface)', border: '1px solid var(--sep)', borderRadius: 'var(--r-card)', padding: 12 }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
             <div>
-              <div style={{ fontSize: 13, fontWeight: 600 }}>{isFa ? 'مبلغ شهریه دوره' : 'Tuition Fee'}</div>
+              <div style={{ fontSize: 13, fontWeight: 600 }}>{t("Tuition Fee")}</div>
               <div className="muted small" style={{ fontSize: 11, marginTop: 2 }}>
                 {formatCurrencyToman(feeAmount, isFa)}
               </div>
             </div>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
               <span style={{ fontSize: 11, color: feePaid ? 'var(--green)' : 'var(--amber)', fontWeight: 600 }}>
-                {feePaid ? (isFa ? 'تسویه‌شده' : 'Paid') : (isFa ? 'در انتظار پرداخت' : 'Pending')}
+                {feePaid ? (t("Paid")) : (t("Pending"))}
               </span>
               <Switch checked={feePaid} onChange={setFeePaid} aria-label={t('Fee paid')} />
             </div>
@@ -457,7 +457,7 @@ export default function MembershipRenewSheet({ close, onSaved, mode: initialMode
             step="100000"
             value={feeAmount}
             onChange={e => setFeeAmount(e.target.value)}
-            placeholder={isFa ? 'مبلغ شهریه به تومان...' : 'Amount in Tomans...'}
+            placeholder={t("Amount in Tomans...")}
             style={{ fontSize: 13 }}
           />
         </div>
@@ -466,18 +466,18 @@ export default function MembershipRenewSheet({ close, onSaved, mode: initialMode
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
           <div>
             <label className="sub" style={{ display: 'block', marginBottom: 6, fontSize: 12 }}>
-              {isFa ? 'شماره کمد اختصاصی' : 'Locker No.'}
+              {t("Locker No.")}
             </label>
             <input
               className="field"
               value={lockerNumber}
               onChange={e => setLockerNumber(e.target.value)}
-              placeholder={isFa ? 'مثال: ۴۲' : 'e.g. 42'}
+              placeholder={t("e.g. 42")}
             />
           </div>
           <div>
             <label className="sub" style={{ display: 'block', marginBottom: 6, fontSize: 12 }}>
-              {isFa ? 'کد بارکد/QR گیت' : 'Card / QR Code'}
+              {t("Card / QR Code")}
             </label>
             <input
               className="field"
@@ -491,13 +491,13 @@ export default function MembershipRenewSheet({ close, onSaved, mode: initialMode
         {/* Optional Notes */}
         <div>
           <label className="sub" style={{ display: 'block', marginBottom: 6, fontSize: 12 }}>
-            {isFa ? 'توضیحات و خدمات همراه (اختیاری)' : 'Notes & Perks (Optional)'}
+            {t("Notes & Perks (Optional)")}
           </label>
           <input
             className="field"
             value={notes}
             onChange={e => setNotes(e.target.value)}
-            placeholder={isFa ? 'مثال: استفاده از استخر و سونا' : 'e.g. Pool & Sauna included'}
+            placeholder={t("e.g. Pool & Sauna included")}
           />
         </div>
 
@@ -529,8 +529,8 @@ export default function MembershipRenewSheet({ close, onSaved, mode: initialMode
           <Icon name="check" style={{ fontSize: 18 }} />
           <span>
             {mode === 'renew'
-              ? (isFa ? 'ثبت و تمدید دوره عضویت' : 'Save & Renew Period')
-              : (isFa ? 'ذخیره تغییرات عضویت' : 'Save Changes')}
+              ? (t("Save & Renew Period"))
+              : (t("Save Changes"))}
           </span>
         </button>
       </div>

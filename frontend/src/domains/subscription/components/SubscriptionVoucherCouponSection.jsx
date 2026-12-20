@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import Icon from '@shared/ui/Icon.jsx'
 import { formatToman } from '../lib/subscription.js'
 
@@ -47,7 +48,7 @@ export default function SubscriptionVoucherCouponSection({
           </div>
           <div>
             <div style={{ fontWeight: 800, fontSize: 13.5, color: 'var(--label)' }}>
-              {isFa ? 'کد اشتراک یا کارت هدیه دارید؟' : 'Have a Subscription Voucher?'}
+              {t("Have a Subscription Voucher?")}
             </div>
             <div style={{ fontSize: 11.5, color: 'var(--label-2)' }}>
               {isFa
@@ -62,7 +63,7 @@ export default function SubscriptionVoucherCouponSection({
             type="text"
             value={voucherCode}
             onChange={e => setVoucherCode(e.target.value.toUpperCase())}
-            placeholder={isFa ? 'مثال: BIO-PLUS-30' : 'e.g. BIO-PLUS-30'}
+            placeholder={t("e.g. BIO-PLUS-30")}
             style={{
               flex: 1,
               padding: '10px 14px',
@@ -92,7 +93,7 @@ export default function SubscriptionVoucherCouponSection({
               whiteSpace: 'nowrap',
             }}
           >
-            {isRedeeming ? (isFa ? 'درحال بررسی...' : 'Checking...') : (isFa ? 'فعال‌سازی کد' : 'Redeem')}
+            {isRedeeming ? (t("Checking...")) : (t("Redeem"))}
           </button>
         </div>
       </div>
@@ -127,7 +128,7 @@ export default function SubscriptionVoucherCouponSection({
           </div>
           <div style={{ flex: 1, minWidth: 0 }}>
             <div style={{ fontWeight: 800, fontSize: 13.5, color: 'var(--label)' }}>
-              {isFa ? 'کد تخفیف جشنواره یا کمپین دارید؟' : 'Have a Promo Discount Code?'}
+              {t("Have a Promo Discount Code?")}
             </div>
             <div style={{ fontSize: 11.5, color: 'var(--label-2)' }}>
               {isFa
@@ -183,7 +184,7 @@ export default function SubscriptionVoucherCouponSection({
               }}
             >
               <Icon name="xmark" size={14} />
-              <span>{isFa ? 'حذف' : 'Remove'}</span>
+              <span>{t("Remove")}</span>
             </button>
           </div>
         ) : (
@@ -192,7 +193,7 @@ export default function SubscriptionVoucherCouponSection({
               type="text"
               value={couponCode}
               onChange={e => setCouponCode(e.target.value.toUpperCase())}
-              placeholder={isFa ? 'مثال: OFF30 یا NOWRUZ' : 'e.g. OFF30'}
+              placeholder={t("e.g. OFF30")}
               style={{
                 flex: 1,
                 padding: '10px 14px',
@@ -224,7 +225,7 @@ export default function SubscriptionVoucherCouponSection({
                 whiteSpace: 'nowrap',
               }}
             >
-              {validatingCoupon ? (isFa ? 'در حال بررسی...' : 'Checking...') : (isFa ? 'اعمال تخفیف' : 'Apply')}
+              {validatingCoupon ? (t("Checking...")) : (t("Apply"))}
             </button>
           </div>
         )}

@@ -37,10 +37,10 @@ export default function DailyNoteHistorySection({
           <CardIcon name="calendar" tone="blue" size="md" />
           <div className="min-w-0">
             <h3 className="text-sm font-black text-[var(--label)] m-0 truncate">
-              {isFa ? 'تاریخچه یادداشت‌ها و ارزیابی‌ها' : t('Past Logs & History')}
+              {t("Past Logs & History")}
             </h3>
             <p className="text-xs text-[var(--label-3)] m-0 mt-0.5 truncate font-medium">
-              {isFa ? 'سوابق ثبت‌شده و مرور تغییرات حس‌وحال' : t('Review daily trends and biofeedback')}
+              {t("Review daily trends and biofeedback")}
             </p>
           </div>
         </div>
@@ -56,7 +56,7 @@ export default function DailyNoteHistorySection({
                 : 'bg-[var(--surface)] text-[var(--label-2)] border-black/5 dark:border-white/5 hover:text-[var(--label)]'
             }`}
           >
-            {isFa ? 'همه' : 'All'}
+            {t("All")}
           </button>
           <button
             type="button"
@@ -67,7 +67,7 @@ export default function DailyNoteHistorySection({
                 : 'bg-[var(--surface)] text-[var(--label-2)] border-black/5 dark:border-white/5 hover:text-[var(--label)]'
             }`}
           >
-            {isFa ? 'کوفتگی' : 'Soreness'}
+            {t("Soreness")}
           </button>
           <button
             type="button"
@@ -78,14 +78,14 @@ export default function DailyNoteHistorySection({
                 : 'bg-[var(--surface)] text-[var(--label-2)] border-black/5 dark:border-white/5 hover:text-[var(--label)]'
             }`}
           >
-            {isFa ? 'افت انرژی' : 'Low Energy'}
+            {t("Low Energy")}
           </button>
         </div>
       </div>
 
       {filteredEntries.length === 0 ? (
         <div className="p-6 rounded-xl bg-[var(--surface-2)]/40 border border-black/5 dark:border-white/5 text-center text-xs text-[var(--label-3)] font-medium">
-          {isFa ? 'موردی در این دسته‌بندی یافت نشد.' : t('No daily notes logged yet.')}
+          {t("No daily notes logged yet.")}
         </div>
       ) : (
         <div className="flex flex-col gap-2 pt-1">
@@ -115,7 +115,7 @@ export default function DailyNoteHistorySection({
                     </span>
                     {isCurrent && (
                       <span className="text-[10px] font-bold px-1.5 py-0.2 rounded bg-blue-600 text-white">
-                        {isFa ? 'انتخاب شده' : 'Selected'}
+                        {t("Selected")}
                       </span>
                     )}
                   </div>
@@ -139,7 +139,7 @@ export default function DailyNoteHistorySection({
                 {/* Soreness tags if any */}
                 {activeSoreness.length > 0 && (
                   <div className="flex items-center gap-1 flex-wrap">
-                    <span className="text-[10px] text-blue-700 dark:text-blue-300 font-bold">{isFa ? 'کوفتگی:' : 'Soreness:'}</span>
+                    <span className="text-[10px] text-blue-700 dark:text-blue-300 font-bold">{t("Soreness:")}</span>
                     {activeSoreness.map((sLabel, idx) => (
                       <span
                         key={idx}

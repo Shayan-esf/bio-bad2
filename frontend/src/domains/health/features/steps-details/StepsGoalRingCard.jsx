@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
+import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import Icon from '@shared/ui/Icon.jsx'
 import CardIcon from '@shared/ui/CardIcon.jsx'
 import {
@@ -53,7 +53,7 @@ export default function StepsGoalRingCard({
         <div className="flex items-center gap-2.5 min-w-0">
           <CardIcon name="steps" tone="mint" size="sm" />
           <h3 className="text-[18px] font-black text-[var(--label)] m-0 truncate">
-            {isFa ? 'گام‌های امروز' : "Today's Steps"}
+            {t("Today's Steps")}
           </h3>
         </div>
 
@@ -63,7 +63,7 @@ export default function StepsGoalRingCard({
           className="px-2.5 py-1.5 rounded-xl bg-[var(--surface-2)] hover:bg-[var(--surface-3)] text-[var(--label)] text-xs font-bold flex items-center gap-1.5 border border-[var(--border)] transition-colors active:scale-95 cursor-pointer shrink-0"
         >
           <Icon name="gear" size={13} />
-          <span>{isFa ? 'هدف‌ها' : 'Goals'}</span>
+          <span>{t("Goals")}</span>
         </button>
       </div>
 

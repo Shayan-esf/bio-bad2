@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import React, { useEffect, useRef, useState } from 'react'
 import Icon from '@shared/ui/Icon.jsx'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
@@ -138,7 +139,7 @@ export function MedalDetailModal({ award, handle, isFa = true, onTogglePin, onCl
           <SpinMedal3D award={award} handle={handle} isFa={isFa} />
 
           <div className="mt-1 text-[11px] font-semibold text-[var(--label-3)]">
-            {isFa ? 'برای چرخاندن مدال، آن را بکشید' : 'Drag medal to spin in 3D'}
+            {t("Drag medal to spin in 3D")}
           </div>
 
           <h3 className="mt-4 text-[20px] font-black text-[var(--label)]">{award.name}</h3>
@@ -150,7 +151,7 @@ export function MedalDetailModal({ award, handle, isFa = true, onTogglePin, onCl
             <div className="mt-4 flex flex-col items-center gap-3">
               <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#EAF9F1] dark:bg-emerald-500/15 text-[#15803D] dark:text-emerald-300 text-[11.5px] font-extrabold">
                 <Icon name="checkCircle" style={{ fontSize: 13 }} />
-                {isFa ? 'کسب شده' : 'Earned'}
+                {t("Earned")}
               </span>
               {typeof onTogglePin === 'function' && (
                 <button
@@ -163,8 +164,8 @@ export function MedalDetailModal({ award, handle, isFa = true, onTogglePin, onCl
                   }`}
                 >
                   {award.pinned
-                    ? (isFa ? 'پین شده روی پروفایل ✓' : 'Pinned on profile ✓')
-                    : (isFa ? 'پین کردن روی پروفایل' : 'Pin to profile')}
+                    ? (t("Pinned on profile ✓"))
+                    : (t("Pin to profile"))}
                 </button>
               )}
             </div>
@@ -191,7 +192,7 @@ export function MedalDetailModal({ award, handle, isFa = true, onTogglePin, onCl
             onClick={onClose}
             className="mt-5 w-full h-11 rounded-2xl bg-[var(--surface-3)] hover:bg-black/[0.08] dark:hover:bg-white/[0.12] text-[13px] font-extrabold text-[var(--label)] cursor-pointer transition-colors"
           >
-            {isFa ? 'بستن' : 'Close'}
+            {t("Close")}
           </button>
         </div>
       </div>
@@ -293,7 +294,7 @@ export function AwardsGalleryModal({
         dir={isFa ? 'rtl' : 'ltr'}
         role="dialog"
         aria-modal="true"
-        aria-label={isFa ? 'مدال‌ها و افتخارات' : 'Awards & Medals'}
+        aria-label={t("Awards & Medals")}
         className="fixed inset-0 z-[95] flex items-end sm:items-center justify-center bg-black/55 backdrop-blur-xs p-0 sm:p-4"
         onClick={onClose}
       >
@@ -305,11 +306,11 @@ export function AwardsGalleryModal({
             <div>
               <div className="text-[11px] font-bold text-[var(--label-3)]">
                 {picking
-                  ? (isFa ? 'مدال‌های دلخواه را برای نمایش در پروفایل انتخاب کنید' : 'Tap earned medals to pin on profile')
-                  : (isFa ? 'تالار افتخارات بیوپاد' : 'BioPad Hall of Awards')}
+                  ? (t("Tap earned medals to pin on profile"))
+                  : (t("BioPad Hall of Awards"))}
               </div>
               <h2 className="text-[18px] font-black text-[var(--label)]">
-                {isFa ? 'مدال‌ها و افتخارات' : 'Awards & Medals'}
+                {t("Awards & Medals")}
               </h2>
             </div>
             <div className="flex items-center gap-2">
@@ -323,13 +324,13 @@ export function AwardsGalleryModal({
                       : 'bg-[var(--surface-3)] text-[var(--label)]'
                   }`}
                 >
-                  {picking ? (isFa ? 'تأیید' : 'Done') : (isFa ? 'پین پروفایل' : 'Pin')}
+                  {picking ? (t("Done")) : (t("Pin"))}
                 </button>
               )}
               <button
                 type="button"
                 onClick={onClose}
-                aria-label={isFa ? 'بستن' : 'Close'}
+                aria-label={t("Close")}
                 className="w-8 h-8 rounded-full bg-[var(--surface-3)] flex items-center justify-center text-[var(--label-2)] cursor-pointer"
               >
                 <Icon name="xmark" style={{ fontSize: 14 }} />
@@ -354,7 +355,7 @@ export function AwardsGalleryModal({
                     </span>
                   </div>
                   <div className="text-[10.5px] font-bold text-[var(--label-3)] mt-1">
-                    {isFa ? 'مدال کسب‌شده' : 'EARNED'}
+                    {t("EARNED")}
                   </div>
                 </div>
                 <span className="text-[15px] font-black text-[#0284C7] tabular-nums">
@@ -391,7 +392,7 @@ export function AwardsGalleryModal({
               <div>
                 <div className="flex items-center gap-2 mb-2.5 px-1">
                   <span className="text-[11px] font-extrabold text-[var(--label-3)]">
-                    {isFa ? 'کسب‌شده' : 'EARNED'}
+                    {t("EARNED")}
                   </span>
                   <span className="text-[11px] font-extrabold text-[var(--label-2)] tabular-nums">
                     {isFa ? toPersianDigits(earnedAwards.length) : earnedAwards.length}
@@ -405,7 +406,7 @@ export function AwardsGalleryModal({
               <div>
                 <div className="flex items-center gap-2 mb-2.5 px-1">
                   <span className="text-[11px] font-extrabold text-[var(--label-3)]">
-                    {isFa ? 'در مسیر کسب' : 'LOCKED'}
+                    {t("LOCKED")}
                   </span>
                   <span className="text-[11px] font-extrabold text-[var(--label-2)] tabular-nums">
                     {isFa ? toPersianDigits(lockedAwards.length) : lockedAwards.length}
@@ -445,10 +446,10 @@ export default function MedalShelfCard({
 
   return (
     <ProfileBox
-      title={title || (isFa ? 'مدال‌ها و افتخارات' : 'Awards & Medals')}
+      title={title || (t("Awards & Medals"))}
       count={displayCount}
       onMore={onOpenAll}
-      moreLabel={isFa ? 'مشاهده همه' : 'See all'}
+      moreLabel={t("See all")}
       glowColor="rgba(245, 158, 11, 0.14)"
     >
       <div

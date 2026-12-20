@@ -1,6 +1,6 @@
 import { useState, useMemo, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
+import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import Icon from '@shared/ui/Icon.jsx'
 import StatAchievementPanel from '@shared/ui/stat-widgets/StatAchievementPanel.jsx'
 import StatAchievementUgcPanel from '@shared/ui/stat-widgets/StatAchievementUgcPanel.jsx'
@@ -115,7 +115,7 @@ export default function ActivityStatsDetailModal({
               type="button"
               onClick={onClose}
               className="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-500 dark:text-slate-400 flex items-center justify-center transition-colors cursor-pointer shrink-0"
-              aria-label={isFa ? 'بستن' : 'Close'}
+              aria-label={t("Close")}
             >
               <Icon name="xmark" size={16} />
             </button>
@@ -160,7 +160,7 @@ export default function ActivityStatsDetailModal({
             <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/60 dark:border-white/5 space-y-2.5">
               <div className="flex items-baseline justify-between">
                 <span className="text-[11.5px] font-semibold text-slate-500 dark:text-slate-400">
-                  {isFa ? 'وضعیت فعلی شما' : 'Current Value'}
+                  {t("Current Value")}
                 </span>
                 <div className="flex items-baseline gap-1">
                   <span className="text-2xl font-black text-slate-900 dark:text-white">
@@ -206,7 +206,7 @@ export default function ActivityStatsDetailModal({
                 className="py-3 px-3.5 rounded-2xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-bold text-[12px] transition-all cursor-pointer flex items-center justify-center gap-1 shrink-0 active:scale-[0.98]"
               >
                 <Icon name="clock" size={14} />
-                <span>{isFa ? 'مشاهده تاریخچه' : 'View History'}</span>
+                <span>{t("View History")}</span>
               </button>
             )}
 
@@ -217,7 +217,7 @@ export default function ActivityStatsDetailModal({
                 className="py-3 px-3.5 rounded-2xl bg-purple-500/10 hover:bg-purple-500/20 text-purple-700 dark:text-purple-300 font-bold text-[12px] transition-all cursor-pointer flex items-center justify-center gap-1 shrink-0 active:scale-[0.98]"
               >
                 <Icon name="scale" size={14} />
-                <span>{isFa ? 'دفترچه توزین' : 'Weigh-ins'}</span>
+                <span>{t("Weigh-ins")}</span>
               </button>
             )}
 
@@ -227,7 +227,7 @@ export default function ActivityStatsDetailModal({
               className={`flex-1 py-3 rounded-2xl text-white font-bold text-[13px] shadow-sm transition-all cursor-pointer flex items-center justify-center gap-1.5 active:scale-[0.99] ${themeStyle.btn}`}
             >
               <Icon name="check" size={16} />
-              <span>{isFa ? 'متوجه شدم' : 'Got it'}</span>
+              <span>{t("Got it")}</span>
             </button>
           </div>
         </motion.div>

@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import { useState, useMemo } from 'react'
 import Icon from '@shared/ui/Icon.jsx'
 import { toPersianDigits, getPersianDate } from '@shared/lib/i18n/persian-date.js'
@@ -82,7 +83,7 @@ export default function GymMembershipSessionHistory({
           </div>
           <div>
             <h3 style={{ margin: 0, fontSize: 16, fontWeight: 800, color: 'var(--label)' }}>
-              {isFa ? 'تاریخچه تفکیکی جلسات دوره' : 'Cycle Session Breakdown'}
+              {t("Cycle Session Breakdown")}
             </h3>
             <div className="muted" style={{ fontSize: 12, marginTop: 2 }}>
               {isFa
@@ -277,7 +278,7 @@ export default function GymMembershipSessionHistory({
                             </div>
                             <div>
                               <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--label)' }}>
-                                {workout.name || (isFa ? 'تمرین باشگاه' : 'Gym Workout')}
+                                {workout.name || (t("Gym Workout"))}
                               </div>
                               <div
                                 style={{
@@ -318,7 +319,7 @@ export default function GymMembershipSessionHistory({
                                 color: 'var(--purple)',
                               }}
                             >
-                              {isFa ? 'کسر از سهمیه' : 'Deducted'}
+                              {t("Deducted")}
                             </span>
                             <Icon name={isFa ? 'chevronLeft' : 'chevronRight'} style={{ fontSize: 13, color: 'var(--label-3)' }} />
                           </div>
@@ -337,7 +338,7 @@ export default function GymMembershipSessionHistory({
                         border: '1px dashed var(--sep)',
                       }}
                     >
-                      {isFa ? 'هیچ جلسه‌ای در این هفته ثبت نشده است.' : 'No sessions logged in this week.'}
+                      {t("No sessions logged in this week.")}
                     </div>
                   )}
                 </div>

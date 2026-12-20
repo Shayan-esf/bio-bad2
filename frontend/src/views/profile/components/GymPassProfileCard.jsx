@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import React, { useMemo } from 'react'
 import { generate } from 'lean-qr'
 import Icon from '@shared/ui/Icon.jsx'
@@ -56,15 +57,15 @@ export default function GymPassProfileCard({
 }) {
   const hasPass = Boolean(membershipStats?.hasMembership && membershipStats?.membership)
   const m = membershipStats?.membership
-  const clubName = m?.gymName || m?.clubName || (isFa ? 'باشگاه من' : 'My Gym')
+  const clubName = m?.gymName || m?.clubName || (t("My Gym"))
   const memberName = m?.memberName || displayName
   const qrPayload = m?.passCode || m?.membershipCode || m?.id || `BIOPAD-${clubName}`
 
   return (
     <ProfileBox
-      title={isFa ? 'کارت باشگاه' : 'Gym pass'}
+      title={t("Gym pass")}
       onMore={onOpenMembership}
-      moreLabel={isFa ? 'مشاهده همه' : 'See all'}
+      moreLabel={t("See all")}
       glowColor="rgba(139, 92, 246, 0.12)"
     >
       {hasPass ? (
@@ -106,7 +107,7 @@ export default function GymPassProfileCard({
             <div className="flex flex-col justify-between min-w-0 flex-1">
               <div>
                 <div className="text-[10px] font-extrabold tracking-[0.14em] text-sky-300 uppercase">
-                  {isFa ? 'کارت عضویت دیجیتال' : 'GYM PASS'}
+                  {t("GYM PASS")}
                 </div>
                 <div className="mt-1 text-[17px] sm:text-[19px] font-black text-white leading-tight line-clamp-2">
                   {clubName}
@@ -123,7 +124,7 @@ export default function GymPassProfileCard({
 
               <div>
                 <div className="text-[9.5px] font-bold tracking-[0.12em] text-white/45 uppercase">
-                  {isFa ? 'عضو باشگاه' : 'MEMBER'}
+                  {t("MEMBER")}
                 </div>
                 <div className="mt-0.5 text-[13px] font-extrabold text-white/90 truncate">
                   {memberName}
@@ -148,7 +149,7 @@ export default function GymPassProfileCard({
           </div>
           <div className="text-center">
             <div className="text-[13px] font-extrabold text-[var(--label)]">
-              {isFa ? 'افزودن کارت باشگاه' : 'Add gym pass'}
+              {t("Add gym pass")}
             </div>
             <div className="mt-0.5 text-[11px] font-medium text-[var(--label-3)]">
               {isFa

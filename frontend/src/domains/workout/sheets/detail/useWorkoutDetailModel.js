@@ -27,10 +27,10 @@ export function useWorkoutDetailModel({ w, st }) {
 
   // Tab Options
   const tabOptions = useMemo(() => [
-    { value: 'summary', label: isFa ? 'خلاصه' : t('Overview') },
-    { value: 'progression', label: isFa ? 'پیشرفت و رکوردها' : t('Progression') },
-    { value: 'muscles', label: isFa ? 'نقشه بدنی' : t('Muscles') },
-    { value: 'exercises', label: isFa ? 'حرکات' : t('Exercises') },
+    { value: 'summary', label: t("Overview") },
+    { value: 'progression', label: t("Progression") },
+    { value: 'muscles', label: t("Muscles") },
+    { value: 'exercises', label: t("Exercises") },
   ], [isFa])
 
   // Top muscles for summary preview

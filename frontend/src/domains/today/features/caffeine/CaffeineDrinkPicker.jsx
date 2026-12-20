@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import Icon from '@shared/ui/Icon.jsx'
 import { DEFAULT_CAFFEINE_DRINKS } from '../../../nutrition/lib/caffeine/caffeine.js'
@@ -6,7 +7,7 @@ export default function CaffeineDrinkPicker({ isFa, selectedDrinkId, handleSelec
   return (
     <div style={{ marginBottom: 16 }}>
       <label style={{ fontSize: 11.5, fontWeight: 700, color: 'var(--label-2)', marginBottom: 8, display: 'block' }}>
-        {isFa ? 'نوشیدنی‌های متداول' : 'Popular Drinks & Supplements'}
+        {t("Popular Drinks & Supplements")}
       </label>
       <div
         style={{

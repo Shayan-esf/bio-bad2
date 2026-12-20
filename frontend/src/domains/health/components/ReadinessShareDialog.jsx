@@ -119,7 +119,7 @@ export default function ReadinessShareDialog({
       ctx.textAlign = isFa ? 'right' : 'left'
       ctx.fillStyle = isDark ? '#D1FAE5' : '#064E3B'
       ctx.font = `900 ${16 * scale}px "IRANYekanXFaNum", "IRANYekanX", system-ui, -apple-system, sans-serif`
-      const headerTitle = isFa ? 'بیوپاد • باتری آمادگی و زیست‌انرژی' : 'BioPad • CNS Battery & Readiness'
+      const headerTitle = t("BioPad • CNS Battery & Readiness")
       ctx.fillText(headerTitle, isFa ? width - 26 * scale : 26 * scale, 40 * scale)
 
       ctx.fillStyle = isDark ? '#6EE7B7' : '#047857'
@@ -162,7 +162,7 @@ export default function ReadinessShareDialog({
       ctx.textAlign = isFa ? 'right' : 'left'
       ctx.fillStyle = isDark ? '#A7F3D0' : '#047857'
       ctx.font = `bold ${11 * scale}px "IRANYekanXFaNum", "IRANYekanX", system-ui, -apple-system, sans-serif`
-      const recoveryTitle = isFa ? 'پتانسیل ریکاوری و توان عضلانی-عصبی' : 'Neuromuscular Recovery Potential'
+      const recoveryTitle = t("Neuromuscular Recovery Potential")
       ctx.fillText(recoveryTitle, isFa ? width - 42 * scale : heroX + 16 * scale, heroY + 28 * scale)
 
       ctx.fillStyle = isDark ? '#FFFFFF' : '#0F172A'
@@ -227,7 +227,7 @@ export default function ReadinessShareDialog({
 
       ctx.fillStyle = isDark ? '#D1FAE5' : '#064E3B'
       ctx.font = `bold ${11 * scale}px "IRANYekanXFaNum", "IRANYekanX", system-ui, -apple-system, sans-serif`
-      const pillarSectionTitle = isFa ? 'توازن سه‌گانه ارکان آمادگی (Tri-Pillar Balance)' : 'Tri-Pillar Biological Equilibrium'
+      const pillarSectionTitle = t("Tri-Pillar Biological Equilibrium")
       ctx.fillText(pillarSectionTitle, isFa ? width - 40 * scale : heroX + 16 * scale, pillarY + 22 * scale)
 
       const barY = pillarY + 36 * scale
@@ -260,9 +260,9 @@ export default function ReadinessShareDialog({
         ctx.fill()
       }
 
-      drawPillarTrack(barY, isFa ? 'کیفیت خواب دیشب (Sleep Rebound)' : 'Sleep Rebound', sleepScore, '#0284C7', `${fmtNum(sleepScore)}%`)
-      drawPillarTrack(barY + 28 * scale, isFa ? 'آرامش روانی و مود (Autonomic Tone)' : 'Autonomic Tone', moodScore, '#10B981', `${fmtNum(moodScore)}%`)
-      drawPillarTrack(barY + 56 * scale, isFa ? 'آمادگی عضلانی (Muscular Capacity)' : 'Muscular Capacity', strainScore, '#F59E0B', `${fmtNum(strainScore)}%`)
+      drawPillarTrack(barY, t("Sleep Rebound"), sleepScore, '#0284C7', `${fmtNum(sleepScore)}%`)
+      drawPillarTrack(barY + 28 * scale, t("Autonomic Tone"), moodScore, '#10B981', `${fmtNum(moodScore)}%`)
+      drawPillarTrack(barY + 56 * scale, t("Muscular Capacity"), strainScore, '#F59E0B', `${fmtNum(strainScore)}%`)
 
       // 3 Biometric Tiles
       const tilesY = pillarY + pillarH + 14 * scale
@@ -293,9 +293,9 @@ export default function ReadinessShareDialog({
         ctx.fillText(sublabel, x + tileW / 2, tilesY + 58 * scale)
       }
 
-      drawTile(heroX, isFa ? 'خواب شبانه' : 'Sleep', `${fmtNum(sleepScore)}%`, isFa ? 'بازسازی سلولی' : 'Cellular', isDark ? '#38BDF8' : '#0284C7')
-      drawTile(heroX + tileW + 8 * scale, isFa ? 'سیستم خودمختار' : 'Autonomic', `${fmtNum(moodScore)}%`, isFa ? 'توازن HRV' : 'HRV Balance', isDark ? '#34D399' : '#059669')
-      drawTile(heroX + 2 * (tileW + 8 * scale), isFa ? 'استقامت عضله' : 'Muscle', `${fmtNum(strainScore)}%`, isFa ? 'بار تجمعی' : 'Strain', isDark ? '#FBBF24' : '#D97706')
+      drawTile(heroX, t("Sleep"), `${fmtNum(sleepScore)}%`, t("Cellular"), isDark ? '#38BDF8' : '#0284C7')
+      drawTile(heroX + tileW + 8 * scale, t("Autonomic"), `${fmtNum(moodScore)}%`, t("HRV Balance"), isDark ? '#34D399' : '#059669')
+      drawTile(heroX + 2 * (tileW + 8 * scale), t("Muscle"), `${fmtNum(strainScore)}%`, t("Strain"), isDark ? '#FBBF24' : '#D97706')
 
       // Bottom Watermark
       ctx.strokeStyle = isDark ? 'rgba(255, 255, 255, 0.08)' : 'rgba(0, 0, 0, 0.06)'
@@ -308,7 +308,7 @@ export default function ReadinessShareDialog({
       ctx.textAlign = isFa ? 'right' : 'left'
       ctx.fillStyle = isDark ? '#6EE7B7' : '#059669'
       ctx.font = `bold ${8.5 * scale}px "IRANYekanXFaNum", "IRANYekanX", system-ui, -apple-system, sans-serif`
-      const footerTag = isFa ? 'سنجش ۳ بعدی توان زیستی • BIOPAD' : '3D Bio-Energy Assessment • BIOPAD'
+      const footerTag = t("3D Bio-Energy Assessment • BIOPAD")
       ctx.fillText(footerTag, isFa ? width - 26 * scale : 26 * scale, height - 18 * scale)
 
       ctx.direction = isFa ? 'ltr' : 'rtl'

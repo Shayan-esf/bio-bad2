@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import React, { useState, useRef } from 'react'
 import { useMediaUrl } from '@domains/media/index.js'
 import Icon from '@shared/ui/Icon.jsx'
@@ -64,7 +65,7 @@ export default function ProgressCompareAdvancedModal({ a, b, close, metaA, metaB
           <span className="mviewer-count">
             {days > 0
               ? (isFa ? `${toPersianDigits(days)} روز فاصله زمانی` : `${days} days apart`)
-              : (isFa ? 'همان روز' : 'Same day')}
+              : (t("Same day"))}
           </span>
 
           {weightDeltaText && (
@@ -83,7 +84,7 @@ export default function ProgressCompareAdvancedModal({ a, b, close, metaA, metaB
           type="button"
           onClick={() => setShowGrid(!showGrid)}
           className={`iconbtn transition-colors ${showGrid ? 'text-orange-400 bg-white/10' : 'text-white/70 hover:text-white'}`}
-          title={isFa ? 'خطوط تراز تقارن' : 'Symmetry Grid'}
+          title={t("Symmetry Grid")}
         >
           <Icon name="grid" />
         </button>
@@ -128,13 +129,13 @@ export default function ProgressCompareAdvancedModal({ a, b, close, metaA, metaB
         </div>
 
         <div className="pp-label pp-label-before backdrop-blur-md">
-          <span className="font-black text-orange-400 me-1.5">{isFa ? 'قبل:' : 'Before:'}</span>
+          <span className="font-black text-orange-400 me-1.5">{t("Before:")}</span>
           <span>{fmtDate(a.d, true)}</span>
           {weightA && <span className="ms-1.5 opacity-90 text-[10.5px]">({isFa ? `${toPersianDigits(weightA)}kg` : `${weightA}kg`})</span>}
         </div>
 
         <div className="pp-label pp-label-after backdrop-blur-md">
-          <span className="font-black text-blue-400 me-1.5">{isFa ? 'بعد:' : 'After:'}</span>
+          <span className="font-black text-blue-400 me-1.5">{t("After:")}</span>
           <span>{fmtDate(b.d, true)}</span>
           {weightB && <span className="ms-1.5 opacity-90 text-[10.5px]">({isFa ? `${toPersianDigits(weightB)}kg` : `${weightB}kg`})</span>}
         </div>

@@ -231,7 +231,7 @@ export function BwSheet({ required, onDone, close, entryDate, allowPastDate = fa
       s.bodyweight.sort((a, b) => a.d.localeCompare(b.d))
     })
     if (conflict) {
-      toast(isFa ? 'برای این تاریخ وزن ثبت شده است. همان ثبت را ویرایش کنید.' : 'This date already has a weigh-in. Edit the existing entry.')
+      toast(t("This date already has a weigh-in. Edit the existing entry."))
       return
     }
     close()
@@ -264,7 +264,7 @@ export function BwSheet({ required, onDone, close, entryDate, allowPastDate = fa
     <WeightInput value={v} setValue={setV} unit={unit} baseWeight={bw ? bw.w : undefined} />
     {dateEnabled && (
       <label className="mt-3 grid gap-1">
-        <span>{isFa ? 'یادداشت (اختیاری)' : 'Note (optional)'}</span>
+        <span>{t("Note (optional)")}</span>
         <input value={note} maxLength={160} onChange={event => setNote(event.target.value)} />
       </label>
     )}

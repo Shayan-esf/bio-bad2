@@ -1,6 +1,6 @@
 import { useState, useMemo } from 'react'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
-import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
+import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import {
   generateHypnogramStages,
   SLEEP_STAGES_CONFIG,
@@ -125,7 +125,7 @@ export default function SleepStagesTimelineChart({
       {/* 1. Header */}
       <div className="relative flex items-center justify-between gap-3 mb-2">
         <h3 className="m-0 text-[18px] font-bold text-slate-900 dark:text-white">
-          {isFa ? 'مراحل خواب' : 'Sleep Stages'}
+          {t("Sleep Stages")}
         </h3>
       </div>
 
@@ -133,10 +133,10 @@ export default function SleepStagesTimelineChart({
         <div className="h-44 w-full rounded-2xl border border-dashed border-slate-200 dark:border-white/10 flex flex-col items-center justify-center p-4 text-center bg-slate-50/50 dark:bg-slate-800/40">
           <Icon name="moon" style={{ fontSize: 24 }} className="text-purple-500 opacity-40 mb-1.5" />
           <span className="text-[12px] font-bold text-slate-800 dark:text-slate-200">
-            {isFa ? 'داده‌ای برای مراحل خواب این روز ثبت نشده است' : 'No hypnogram data recorded for this day'}
+            {t("No hypnogram data recorded for this day")}
           </span>
           <span className="text-[10.5px] text-[var(--label-2)] mt-0.5">
-            {isFa ? 'برای ثبت فازهای چهارگانه خواب، ساعت هوشمند را متصل کنید' : 'Wear your tracker during sleep to record sleep stages'}
+            {t("Wear your tracker during sleep to record sleep stages")}
           </span>
         </div>
       ) : (
@@ -146,10 +146,10 @@ export default function SleepStagesTimelineChart({
             <div className="flex gap-2 items-stretch h-[145px]">
               {/* Y-axis Labels */}
               <div className="w-11 shrink-0 flex flex-col justify-between py-1 text-[10.5px] font-medium text-slate-400 dark:text-slate-500 text-right select-none pointer-events-none">
-                <span className="h-5 flex items-center justify-end leading-none">{isFa ? 'بیداری' : 'Awake'}</span>
+                <span className="h-5 flex items-center justify-end leading-none">{t("Awake")}</span>
                 <span className="h-5 flex items-center justify-end leading-none">REM</span>
-                <span className="h-5 flex items-center justify-end leading-none">{isFa ? 'سبک' : 'Light'}</span>
-                <span className="h-5 flex items-center justify-end leading-none">{isFa ? 'عمیق' : 'Deep'}</span>
+                <span className="h-5 flex items-center justify-end leading-none">{t("Light")}</span>
+                <span className="h-5 flex items-center justify-end leading-none">{t("Deep")}</span>
               </div>
 
               {/* Chart Plot Area */}
@@ -310,7 +310,7 @@ export default function SleepStagesTimelineChart({
                     type="button"
                     onClick={handleClearSegment}
                     className="w-6 h-6 rounded-full flex items-center justify-center text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-black/5 dark:hover:bg-white/10 transition-colors"
-                    aria-label={isFa ? 'بستن' : 'Close'}
+                    aria-label={t("Close")}
                   >
                     <Icon name="x" style={{ fontSize: 14 }} />
                   </button>
@@ -337,7 +337,7 @@ export default function SleepStagesTimelineChart({
                       style={{ backgroundColor: SLEEP_STAGES_CONFIG.deep.color }}
                     />
                     <span className="text-[12px] font-bold text-slate-700 dark:text-slate-200">
-                      {isFa ? 'عمیق' : 'Deep'}
+                      {t("Deep")}
                     </span>
                   </div>
                   <span className="text-[12px] font-black text-slate-900 dark:text-white">
@@ -363,7 +363,7 @@ export default function SleepStagesTimelineChart({
                       style={{ backgroundColor: SLEEP_STAGES_CONFIG.light.color }}
                     />
                     <span className="text-[12px] font-bold text-slate-700 dark:text-slate-200">
-                      {isFa ? 'سبک' : 'Light'}
+                      {t("Light")}
                     </span>
                   </div>
                   <span className="text-[12px] font-black text-slate-900 dark:text-white">
@@ -415,7 +415,7 @@ export default function SleepStagesTimelineChart({
                       style={{ backgroundColor: SLEEP_STAGES_CONFIG.awake.color }}
                     />
                     <span className="text-[12px] font-bold text-slate-700 dark:text-slate-200">
-                      {isFa ? 'بیداری' : 'Awake'}
+                      {t("Awake")}
                     </span>
                   </div>
                   <span className="text-[12px] font-black text-slate-900 dark:text-white">

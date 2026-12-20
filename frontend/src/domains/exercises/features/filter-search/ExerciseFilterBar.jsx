@@ -160,7 +160,7 @@ export default function ExerciseFilterBar({
             ref={inputRef}
             type="search"
             inputMode="search"
-            placeholder={isFa ? 'جستجو در نام حرکت، عضله یا تجهیزات…' : t('Search exercises…')}
+            placeholder={t("Search exercises…")}
             value={q}
             onChange={e => setQ(e.target.value)}
             className="w-full h-10 ps-10 pe-16 py-2 rounded-xl bg-white dark:bg-[var(--surface-2)] border border-black/10 dark:border-white/10 text-xs font-medium text-[var(--label)] placeholder:text-[var(--label-3)] focus:outline-none focus:ring-2 focus:ring-black/20 dark:focus:ring-white/20 shadow-2xs transition-all"
@@ -202,7 +202,7 @@ export default function ExerciseFilterBar({
             <Icon name="figureStrength" style={{ fontSize: 15 }} />
           </span>
           <span className="font-black text-xs sm:text-[13px] whitespace-nowrap text-white">
-            {isFa ? 'آناتومی عضلات' : t('By muscle')}
+            {t("By muscle")}
           </span>
         </button>
 
@@ -223,7 +223,7 @@ export default function ExerciseFilterBar({
               : 'bg-white dark:bg-[var(--surface-2)] hover:bg-neutral-50 dark:hover:bg-[var(--surface-3)] border-black/10 dark:border-white/10 text-[var(--label)] shadow-2xs'
           }`}
           onClick={() => setOnlyFavs(v => !v)}
-          title={isFa ? 'حرکات نشان‌شده' : t('Favourites')}
+          title={t("Favourites")}
           aria-label={t('Favourites')}
         >
           <Icon name={onlyFavs ? 'bookmarkFill' : 'bookmark'} style={{ fontSize: 16 }} />
@@ -241,7 +241,7 @@ export default function ExerciseFilterBar({
             e.stopPropagation()
             openFilters?.()
           }}
-          title={isFa ? 'فیلترهای پیشرفته' : t('Filter')}
+          title={t("Filter")}
           aria-label={t('Filter')}
         >
           <Icon name="filter" style={{ fontSize: 14 }} />
@@ -258,7 +258,7 @@ export default function ExerciseFilterBar({
       {hasActiveFilters && (
         <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-1 w-full" dir={isFa ? 'rtl' : 'ltr'}>
           <span className="text-[11px] font-bold text-[var(--label-3)] shrink-0 me-1">
-            {isFa ? 'فیلترهای فعال:' : t('Active:')}
+            {t("Active:")}
           </span>
 
           {/* Search Query Chip */}
@@ -281,7 +281,7 @@ export default function ExerciseFilterBar({
           {onlyWarmup && (
             <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-amber-500/10 text-amber-700 dark:text-amber-400 border border-amber-500/20 shrink-0">
               <Icon name="flame" style={{ fontSize: 11 }} />
-              <span>{isFa ? 'گرم کردن' : t('Warm-up')}</span>
+              <span>{t("Warm-up")}</span>
               <button
                 type="button"
                 onClick={onToggleWarmup}
@@ -297,7 +297,7 @@ export default function ExerciseFilterBar({
           {onlyFavs && (
             <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-blue-500/10 text-blue-700 dark:text-blue-400 border border-blue-500/20 shrink-0">
               <Icon name="bookmarkFill" style={{ fontSize: 11 }} />
-              <span>{isFa ? 'نشان‌شده‌ها' : t('Favourites')}</span>
+              <span>{t("Favourites")}</span>
               <button
                 type="button"
                 onClick={() => setOnlyFavs(false)}
@@ -315,7 +315,7 @@ export default function ExerciseFilterBar({
               key={b}
               className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-[var(--surface-2)] text-[var(--label)] border border-black/10 dark:border-white/10 shrink-0"
             >
-              <span>{b === 'cardio' ? (isFa ? 'هوازی' : 'Cardio') : t(b)}</span>
+              <span>{b === 'cardio' ? (t("Cardio")) : t(b)}</span>
               <button
                 type="button"
                 onClick={() => toggleBp(b)}
@@ -373,7 +373,7 @@ export default function ExerciseFilterBar({
             }}
             className="text-[11px] font-extrabold text-rose-500 hover:text-rose-600 dark:hover:text-rose-400 underline underline-offset-4 ms-1 shrink-0 cursor-pointer border-0 bg-transparent px-1 py-0.5"
           >
-            {isFa ? 'حذف همه' : t('Clear all')}
+            {t("Clear all")}
           </button>
         </div>
       )}
@@ -391,15 +391,15 @@ export default function ExerciseFilterBar({
                 ? '!bg-gradient-to-r !from-amber-400 !via-orange-400 !to-amber-500 !text-white border-0 font-black shadow-md shadow-orange-500/30'
                 : 'bg-amber-500/10 text-amber-700 dark:text-amber-400 hover:bg-amber-500/15 border border-amber-500/30 font-bold'
             }`}
-            title={isFa ? 'حرکات گرم کردن و موبیلیتی' : t('Warm-up & Mobility')}
-            aria-label={isFa ? 'فیلتر گرم کردن' : 'Warm-up'}
+            title={t("Warm-up & Mobility")}
+            aria-label={t("Warm-up")}
           >
             <Icon
               name="flame"
               style={{ fontSize: 13 }}
               className={onlyWarmup ? 'text-white' : 'text-amber-500'}
             />
-            <span>{isFa ? 'گرم کردن' : t('Warm-up')}</span>
+            <span>{t("Warm-up")}</span>
           </button>
 
           <button
@@ -412,11 +412,11 @@ export default function ExerciseFilterBar({
             }`}
             onClick={() => toggleBp('')}
           >
-            {isFa ? 'همه عضلات' : t('All')}
+            {t("All")}
           </button>
           {visibleBps.map(b => {
             const active = isBpActive(b)
-            const label = b === 'cardio' ? (isFa ? 'هوازی' : 'Cardio') : t(b)
+            const label = b === 'cardio' ? (t("Cardio")) : t(b)
             return (
               <button
                 key={b}
@@ -440,7 +440,7 @@ export default function ExerciseFilterBar({
               onClick={() => setShowAllBps(true)}
               className="chip flex-none inline-flex items-center gap-1 px-3 py-2 rounded-full text-xs font-semibold text-blue-600 dark:text-blue-400 bg-blue-500/10 hover:bg-blue-500/15 border border-blue-500/20 active:scale-95 transition-all cursor-pointer"
             >
-              <span>{isFa ? 'دیدن همه عضلات' : t('Show all')}</span>
+              <span>{t("Show all")}</span>
               <Icon name="chevronDown" style={{ fontSize: 11 }} />
             </button>
           )}
@@ -451,7 +451,7 @@ export default function ExerciseFilterBar({
               onClick={() => setShowAllBps(false)}
               className="chip flex-none inline-flex items-center gap-1 px-3 py-2 rounded-full text-xs font-semibold text-[var(--label-2)] bg-[var(--surface-2)] hover:bg-[var(--surface-3)] border border-black/10 dark:border-white/10 active:scale-95 transition-all cursor-pointer"
             >
-              <span>{isFa ? 'کمتر' : t('Less')}</span>
+              <span>{t("Less")}</span>
               <Icon name="chevronUp" style={{ fontSize: 11 }} />
             </button>
           )}
@@ -469,7 +469,7 @@ export default function ExerciseFilterBar({
         }`}
       >
         <Icon name={equipmentIcon('dumbbell')} style={{ fontSize: 13 }} />
-        <span>{isFa ? 'تجهیزات' : t('Equipment')}</span>
+        <span>{t("Equipment")}</span>
         {effectiveSelectedEqs.length > 0 && (
           <span className="min-w-[17px] h-[17px] px-1 rounded-full bg-blue-600 text-white text-[10px] font-black flex items-center justify-center">
             {isFa ? toPersianDigits(effectiveSelectedEqs.length) : effectiveSelectedEqs.length}
@@ -490,11 +490,11 @@ export default function ExerciseFilterBar({
                 : 'bg-[var(--surface-2)] text-[var(--label)] hover:text-black dark:hover:text-white hover:bg-[var(--surface-3)] border border-black/10 dark:border-white/10 font-medium'
             }`}
             onClick={() => toggleEq('')}
-            title={isFilteringProfile && profile ? (isFa ? `نمایش تمام حرکات پروفایل «${profile.name}»` : t('All exercises in profile "{0}"', profile.name)) : (isFa ? 'نمایش همه تجهیزات کاتالوگ' : t('All equipment'))}
+            title={isFilteringProfile && profile ? (isFa ? `نمایش تمام حرکات پروفایل «${profile.name}»` : t('All exercises in profile "{0}"', profile.name)) : (t("All equipment"))}
           >
             {isFilteringProfile && profile
               ? (isFa ? `همه (${profile.name})` : t('All ({0})', profile.name))
-              : (isFa ? 'همه تجهیزات' : t('All equipment'))}
+              : (t("All equipment"))}
           </button>
           {visibleEqs.map(item => {
             const active = isEqActive(item)
@@ -522,7 +522,7 @@ export default function ExerciseFilterBar({
               onClick={() => setShowAllEqs(true)}
               className="chip flex-none inline-flex items-center gap-1 px-3 py-2 rounded-full text-xs font-semibold text-blue-600 dark:text-blue-400 bg-blue-500/10 hover:bg-blue-500/15 border border-blue-500/20 active:scale-95 transition-all cursor-pointer"
             >
-              <span>{isFa ? 'دیدن همه تجهیزات' : t('Show all')}</span>
+              <span>{t("Show all")}</span>
               <Icon name="chevronDown" style={{ fontSize: 11 }} />
             </button>
           )}
@@ -533,7 +533,7 @@ export default function ExerciseFilterBar({
               onClick={() => setShowAllEqs(false)}
               className="chip flex-none inline-flex items-center gap-1 px-3 py-2 rounded-full text-xs font-semibold text-[var(--label-2)] bg-[var(--surface-2)] hover:bg-[var(--surface-3)] border border-black/10 dark:border-white/10 active:scale-95 transition-all cursor-pointer"
             >
-              <span>{isFa ? 'کمتر' : t('Less')}</span>
+              <span>{t("Less")}</span>
               <Icon name="chevronUp" style={{ fontSize: 11 }} />
             </button>
           )}

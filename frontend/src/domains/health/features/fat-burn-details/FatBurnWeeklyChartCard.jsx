@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
-import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
+import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import Icon from '@shared/ui/Icon.jsx'
 import { BiometricBarChart } from '@shared/ui/charts/index.js'
 
@@ -28,16 +28,16 @@ export default function FatBurnWeeklyChartCard({ weekly = [], hasData = true }) 
       <div className="flex items-center justify-between gap-2 mb-3">
         <div>
           <h4 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white m-0">
-            {isFa ? 'روند هفتگی پایبندی به زون ۲' : 'Weekly Zone 2 Aerobic Adherence'}
+            {t("Weekly Zone 2 Aerobic Adherence")}
           </h4>
           <span className="text-[10px] sm:text-[11px] text-slate-400 dark:text-slate-500">
-            {isFa ? 'هدف بهداشت جهانی: حداقل ۱۵۰ دقیقه در هفته در زون ۲' : 'Target: 150+ min weekly in Zone 2 aerobic base'}
+            {t("Target: 150+ min weekly in Zone 2 aerobic base")}
           </span>
         </div>
         <div className="text-end">
           <span className="text-sm font-black text-emerald-600 dark:text-emerald-400">
             {hasData ? toPersianDigits(totalWeeklyMinutes) : '--'}{' '}
-            <span className="text-[10px] font-normal">{isFa ? 'دقیقه/هفته' : 'min/wk'}</span>
+            <span className="text-[10px] font-normal">{t("min/wk")}</span>
           </span>
         </div>
       </div>
@@ -46,10 +46,10 @@ export default function FatBurnWeeklyChartCard({ weekly = [], hasData = true }) 
       {!hasData || chartItems.length === 0 ? (
         <div className="h-36 rounded-2xl border border-dashed border-slate-200 dark:border-white/10 flex flex-col items-center justify-center p-4 text-center bg-slate-50/50 dark:bg-slate-800/40">
           <span className="text-xs font-bold text-slate-800 dark:text-slate-200">
-            {isFa ? 'داده فعالیت برای این هفته ثبت نشده است' : 'No activity logged for this week'}
+            {t("No activity logged for this week")}
           </span>
           <span className="text-[10px] text-slate-400 mt-1">
-            {isFa ? 'با ساعت هوشمند به ثبت دقایق هوازی بپردازید' : 'Log aerobic workouts with your smartwatch'}
+            {t("Log aerobic workouts with your smartwatch")}
           </span>
         </div>
       ) : (
@@ -66,7 +66,7 @@ export default function FatBurnWeeklyChartCard({ weekly = [], hasData = true }) 
           selectedId={selectedDayId}
           onSelect={(item) => setSelectedDayId(item.id)}
           barWidth={18}
-          unit={isFa ? 'دقیقه' : 'min'}
+          unit={t("min")}
           height={150}
         />
       )}
@@ -75,10 +75,10 @@ export default function FatBurnWeeklyChartCard({ weekly = [], hasData = true }) 
       <div className="mt-3 pt-3 border-t border-slate-100 dark:border-white/5 flex items-center justify-between text-xs text-slate-500">
         <span className="flex items-center gap-1">
           <Icon name="check" size={13} className="text-emerald-500" />
-          <span>{isFa ? 'مجموع دقایق زون ۲ این هفته:' : 'Weekly Zone 2 Total:'}</span>
+          <span>{t("Weekly Zone 2 Total:")}</span>
         </span>
         <span className="font-bold text-slate-800 dark:text-slate-200">
-          {hasData ? `${toPersianDigits(totalWeeklyMinutes)} ${isFa ? 'دقیقه (هدف ۱۵۰ دقیقه)' : 'min (150 min goal)'}` : '--'}
+          {hasData ? `${toPersianDigits(totalWeeklyMinutes)} ${t("min (150 min goal)")}` : '--'}
         </span>
       </div>
     </div>

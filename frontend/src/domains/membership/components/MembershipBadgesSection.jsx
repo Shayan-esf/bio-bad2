@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import Icon from '@shared/ui/Icon.jsx'
 import CardIcon from '@shared/ui/CardIcon.jsx'
@@ -11,7 +12,7 @@ export default function MembershipBadgesSection({ badges, unlockedCount, totalCo
           <CardIcon name="trophy" tone="gold" size="sm" />
           <div>
             <h3 style={{ margin: 0, fontSize: 15, fontWeight: 700 }}>
-              {isFa ? 'نشان‌های فعالیت و وفاداری باشگاه' : 'Activity & Loyalty Badges'}
+              {t("Activity & Loyalty Badges")}
             </h3>
             <div className="muted small" style={{ marginTop: 2 }}>
               {isFa
@@ -112,7 +113,7 @@ export default function MembershipBadgesSection({ badges, unlockedCount, totalCo
                     border: unlocked ? '1px solid rgba(34, 197, 94, 0.3)' : '1px solid var(--sep)',
                   }}
                 >
-                  {unlocked ? (isFa ? 'کسب‌شده ✦' : 'Unlocked') : (isFa ? 'در مسیر' : 'In progress')}
+                  {unlocked ? (t("Unlocked")) : (t("In progress"))}
                 </span>
               </div>
 
@@ -130,7 +131,7 @@ export default function MembershipBadgesSection({ badges, unlockedCount, totalCo
               {!unlocked && (
                 <div style={{ marginTop: 10 }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 10, color: 'var(--label-muted)', marginBottom: 3 }}>
-                    <span>{isFa ? 'پیشرفت' : 'Progress'}</span>
+                    <span>{t("Progress")}</span>
                     <span>{toPersianDigits(b.current)} / {toPersianDigits(b.target)}</span>
                   </div>
                   <div style={{ height: 4, width: '100%', background: 'var(--surface-2)', borderRadius: 999, overflow: 'hidden' }}>

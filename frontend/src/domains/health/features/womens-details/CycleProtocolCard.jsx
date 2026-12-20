@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
-import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
+import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import Icon from '@shared/ui/Icon.jsx'
 import CardHeader from '@shared/ui/CardHeader.jsx'
 import WomensIllustratedIcon from './WomensIllustratedIcon.jsx'
@@ -46,7 +46,7 @@ export default function CycleProtocolCard({
     <div className="rounded-[24px] bg-white dark:bg-slate-900 border border-slate-200/60 dark:border-white/10 shadow-[0_2px_12px_rgba(0,0,0,0.03)] p-4 text-start mb-4">
       {/* 1. Header */}
       <CardHeader
-        title={isFa ? 'دستور امروز' : 'Today’s Protocol'}
+        title={t("Today’s Protocol")}
         iconNode={<WomensIllustratedIcon name="clipboard" size={23} />}
         tone="purple"
         showOpen={false}

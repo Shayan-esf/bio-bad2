@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useStore } from '@store/core/useStore.js'
 import { useUI } from '@store/ui/useUI.js'
-import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
+import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import { fmtDate, todayISO } from '@shared/lib/i18n/format.js'
 import { isAddonActive } from '@domains/addons/lib/addon-store.js'
 import {
@@ -34,7 +34,7 @@ export default function TodaySolarSection() {
     if (next && MOBILE) {
       const allowed = await ensureNotifyPermission()
       if (!allowed) {
-        toast?.(isFa ? 'اجازه اعلان داده نشد' : 'Notification permission was not granted')
+        toast?.(t("Notification permission was not granted"))
         return
       }
     }

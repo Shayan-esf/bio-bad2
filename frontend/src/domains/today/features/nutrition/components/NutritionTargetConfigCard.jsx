@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import CardIcon from '@shared/ui/CardIcon.jsx'
 
@@ -21,10 +22,10 @@ export default function NutritionTargetConfigCard({
         <CardIcon name="gear" tone="blue" size="md" />
         <div className="min-w-0 flex-1">
           <h3 className="m-0 truncate whitespace-nowrap text-sm font-bold text-[var(--label)] sm:text-[15px]">
-            {isFa ? 'نحوه محاسبه و اهداف روزانه' : 'Target Calculation'}
+            {t("Target Calculation")}
           </h3>
           <p className="m-0 truncate whitespace-nowrap text-[11px] leading-4 text-[var(--label-2)] sm:text-xs">
-            {isFa ? 'تعیین مقدار هدف پروتئین و کراتین روزانه' : 'Set your daily goals'}
+            {t("Set your daily goals")}
           </p>
         </div>
       </div>
@@ -40,7 +41,7 @@ export default function NutritionTargetConfigCard({
               : 'text-[var(--label-2)] hover:text-[var(--label)]'
           }`}
         >
-          {isFa ? 'محاسبه هوشمند بر پایه وزن' : 'Smart (Weight-based)'}
+          {t("Smart (Weight-based)")}
         </button>
         <button
           type="button"
@@ -51,7 +52,7 @@ export default function NutritionTargetConfigCard({
               : 'text-[var(--label-2)] hover:text-[var(--label)]'
           }`}
         >
-          {isFa ? 'هدف عددی دستی' : 'Manual Target'}
+          {t("Manual Target")}
         </button>
       </div>
 
@@ -60,20 +61,20 @@ export default function NutritionTargetConfigCard({
         <div className="p-3.5 rounded-xl bg-[var(--surface-2)] border border-black/5 dark:border-white/5 mb-4 flex flex-col gap-3">
           <div className="flex min-w-0 items-center justify-between gap-2 text-xs sm:text-[13px]">
             <span className="min-w-0 truncate whitespace-nowrap text-[var(--label-2)] font-medium">
-              {isFa ? 'آخرین وزن ثبت‌شده:' : 'Current Bodyweight:'}
+              {t("Current Bodyweight:")}
             </span>
             <span className="shrink-0 whitespace-nowrap font-bold text-[var(--label)]">
-              {currentWeight ? `${toPersianDigits(currentWeight)} ${isFa ? 'کیلوگرم' : 'kg'}` : (isFa ? 'ثبت‌نشده (پیش‌فرض ۸۰)' : 'None (default 80)')}
+              {currentWeight ? `${toPersianDigits(currentWeight)} ${t("kg")}` : (t("None (default 80)"))}
             </span>
           </div>
 
           <div>
             <div className="flex justify-between items-center mb-1 text-[13px]">
               <span className="text-[var(--label-2)] font-medium">
-                {isFa ? 'ضریب پروتئین به ازای هر کیلو وزن:' : 'Protein multiplier (g/kg):'}
+                {t("Protein multiplier (g/kg):")}
               </span>
               <span className="font-bold text-blue-500 font-mono">
-                {toPersianDigits(ratio)} {isFa ? 'گرم' : 'g'}
+                {toPersianDigits(ratio)} {t("g")}
               </span>
             </div>
             <input
@@ -86,25 +87,25 @@ export default function NutritionTargetConfigCard({
               className="w-full accent-blue-500 cursor-pointer"
             />
             <div className="flex justify-between text-[10px] text-[var(--label-3)] mt-0.5">
-              <span>{isFa ? '۱.۲ (حفظ)' : '1.2 (Maintenance)'}</span>
-              <span>{isFa ? '۲.۰ (هایپرتروفی)' : '2.0 (Hypertrophy)'}</span>
-              <span>{isFa ? '۳.۰ (کات شدید)' : '3.0 (Aggressive cut)'}</span>
+              <span>{t("1.2 (Maintenance)")}</span>
+              <span>{t("2.0 (Hypertrophy)")}</span>
+              <span>{t("3.0 (Aggressive cut)")}</span>
             </div>
           </div>
 
           <div className="pt-2 border-t border-black/5 dark:border-white/5 flex items-center justify-between">
             <span className="text-[12px] font-bold text-[var(--label)]">
-              {isFa ? 'هدف محاسبه‌شده روزانه:' : 'Calculated Goal:'}
+              {t("Calculated Goal:")}
             </span>
             <span className="text-[16px] font-extrabold text-blue-500 font-mono">
-              {toPersianDigits(calculatedSmartProtein)} {isFa ? 'گرم پروتئین' : 'g protein'}
+              {toPersianDigits(calculatedSmartProtein)} {t("g protein")}
             </span>
           </div>
         </div>
       ) : (
         <div className="p-3.5 rounded-xl bg-[var(--surface-2)] border border-black/5 dark:border-white/5 mb-4 flex flex-col gap-2">
           <label className="text-[13px] text-[var(--label-2)] font-medium">
-            {isFa ? 'مقدار هدف پروتئین روزانه (گرم):' : 'Daily Protein Target (g):'}
+            {t("Daily Protein Target (g):")}
           </label>
           <input
             type="number"
@@ -120,10 +121,10 @@ export default function NutritionTargetConfigCard({
       <div className="p-3.5 rounded-xl bg-[var(--surface-2)] border border-black/5 dark:border-white/5 mb-3">
         <div className="flex justify-between items-center mb-1 text-[13px]">
           <span className="text-[var(--label-2)] font-medium">
-            {isFa ? 'هدف کراتین روزانه:' : 'Daily Creatine Target:'}
+            {t("Daily Creatine Target:")}
           </span>
           <span className="font-bold text-blue-500 font-mono">
-            {toPersianDigits(creatineTarget)} {isFa ? 'گرم' : 'g'}
+            {toPersianDigits(creatineTarget)} {t("g")}
           </span>
         </div>
         <input

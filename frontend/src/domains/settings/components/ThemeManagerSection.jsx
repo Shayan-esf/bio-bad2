@@ -40,9 +40,9 @@ export default function ThemeManagerSection({ S, update, footer }) {
   }
 
   const modeCards = [
-    { value: 'light', icon: 'sun', label: isFa ? 'روشن' : t('Light') },
-    { value: 'dark', icon: 'moon', label: isFa ? 'تیره' : t('Dark') },
-    { value: 'system', icon: 'mobile', label: isFa ? 'خودکار سیستم' : t('System') },
+    { value: 'light', icon: 'sun', label: t("Light") },
+    { value: 'dark', icon: 'moon', label: t("Dark") },
+    { value: 'system', icon: 'mobile', label: t("System") },
   ]
 
   return (
@@ -56,10 +56,10 @@ export default function ThemeManagerSection({ S, update, footer }) {
             </span>
             <div className="min-w-0">
               <h3 className="m-0 text-[13.5px] font-black text-[var(--label)]">
-                {isFa ? 'حالت نمایش رنگ' : t('Theme')}
+                {t("Theme")}
               </h3>
               <p className="m-0 mt-0.5 text-[11px] text-[var(--label-2)]">
-                {isFa ? 'تنظیم نور صفحه در کل اپلیکیشن' : 'Choose light, dark, or system appearance'}
+                {t("Choose light, dark, or system appearance")}
               </p>
             </div>
           </div>
@@ -93,7 +93,7 @@ export default function ThemeManagerSection({ S, update, footer }) {
         <div className="flex items-center justify-between gap-2 mb-3">
           <div>
             <h3 className="m-0 text-[13.5px] font-black text-[var(--label)]">
-              {isFa ? 'تم‌های اپلیکیشن' : 'App Themes'}
+              {t("App Themes")}
             </h3>
             <p className="m-0 mt-0.5 text-[11px] text-[var(--label-2)]">
               {isFa
@@ -102,7 +102,7 @@ export default function ThemeManagerSection({ S, update, footer }) {
             </p>
           </div>
           <span className="shrink-0 rounded-full bg-[var(--surface-2)] px-2.5 py-1 text-[10px] font-extrabold text-[var(--label-2)]">
-            {isFa ? 'آماده توسعه' : 'Extensible'}
+            {t("Extensible")}
           </span>
         </div>
 
@@ -122,7 +122,7 @@ export default function ThemeManagerSection({ S, update, footer }) {
                   <div className="relative w-full h-14 rounded-xl mb-2 border border-dashed border-[var(--border)] bg-[var(--surface-3)]/50 flex flex-col items-center justify-center gap-1 text-[var(--label-3)]">
                     <Icon name="sparkles" style={{ fontSize: 15 }} />
                     <span className="text-[9.5px] font-extrabold">
-                      {isFa ? 'به‌زودی' : 'Coming soon'}
+                      {t("Coming soon")}
                     </span>
                   </div>
                   <div className="flex items-center justify-between gap-1">
@@ -194,7 +194,7 @@ export default function ThemeManagerSection({ S, update, footer }) {
                   {isActive && (
                     <span className="inline-flex items-center gap-0.5 rounded-full bg-[var(--acc)] px-1.5 py-0.5 text-[9.5px] font-extrabold text-[var(--on-acc)] shrink-0">
                       <Icon name="check" style={{ fontSize: 9 }} />
-                      <span>{isFa ? 'فعال' : 'Active'}</span>
+                      <span>{t("Active")}</span>
                     </span>
                   )}
                 </div>
@@ -209,7 +209,7 @@ export default function ThemeManagerSection({ S, update, footer }) {
 
       {/* 3. Extensible Theme Infrastructure Options (Radius, Density, Surface, Motion) */}
       <Section
-        title={isFa ? 'تنظیمات تکمیلی تم و چیدمان' : 'Theme & Layout Options'}
+        title={t("Theme & Layout Options")}
         footer={footer || (isFa
           ? 'این تنظیمات روی زیرساخت تم ذخیره می‌شوند و توسط تمام تم‌های آینده پشتیبانی خواهند شد.'
           : 'Stored in the theme engine and honored across future app themes.')}
@@ -217,14 +217,14 @@ export default function ThemeManagerSection({ S, update, footer }) {
         <Row
           icon="grid"
           iconTint="var(--blue)"
-          title={isFa ? 'انحنای کارت‌ها' : 'Corner radius'}
+          title={t("Corner radius")}
         >
           <Segmented
             className="seg-inline"
             options={[
-              { value: 'sharp', label: isFa ? 'تیز' : 'Sharp' },
-              { value: 'default', label: isFa ? 'استاندارد' : 'Default' },
-              { value: 'rounded', label: isFa ? 'گرد' : 'Round' },
+              { value: 'sharp', label: t("Sharp") },
+              { value: 'default', label: t("Default") },
+              { value: 'rounded', label: t("Round") },
             ]}
             value={opts.radius}
             onChange={v => setOption('radius', v)}
@@ -234,14 +234,14 @@ export default function ThemeManagerSection({ S, update, footer }) {
         <Row
           icon="layout"
           iconTint="var(--teal)"
-          title={isFa ? 'تراکم چیدمان' : 'Layout density'}
+          title={t("Layout density")}
         >
           <Segmented
             className="seg-inline"
             options={[
-              { value: 'compact', label: isFa ? 'فشرده' : 'Compact' },
-              { value: 'comfortable', label: isFa ? 'متعادل' : 'Normal' },
-              { value: 'spacious', label: isFa ? 'باز' : 'Airy' },
+              { value: 'compact', label: t("Compact") },
+              { value: 'comfortable', label: t("Normal") },
+              { value: 'spacious', label: t("Airy") },
             ]}
             value={opts.density}
             onChange={v => setOption('density', v)}
@@ -251,14 +251,14 @@ export default function ThemeManagerSection({ S, update, footer }) {
         <Row
           icon="sparkles"
           iconTint="var(--purple)"
-          title={isFa ? 'جنس سطوح' : 'Surface style'}
+          title={t("Surface style")}
         >
           <Segmented
             className="seg-inline"
             options={[
-              { value: 'glass', label: isFa ? 'شیشه‌ای' : 'Glass' },
-              { value: 'solid', label: isFa ? 'مات' : 'Solid' },
-              { value: 'minimal', label: isFa ? 'مینیمال' : 'Flat' },
+              { value: 'glass', label: t("Glass") },
+              { value: 'solid', label: t("Solid") },
+              { value: 'minimal', label: t("Flat") },
             ]}
             value={opts.surface}
             onChange={v => setOption('surface', v)}
@@ -268,8 +268,8 @@ export default function ThemeManagerSection({ S, update, footer }) {
         <Row
           icon="bolt"
           iconTint="var(--orange)"
-          title={isFa ? 'کاهش انیمیشن‌ها' : 'Reduce motion'}
-          subtitle={isFa ? 'حرکات و انتقال‌های نرم‌تر و سبک‌تر' : 'Minimize transitions and visual motion'}
+          title={t("Reduce motion")}
+          subtitle={t("Minimize transitions and visual motion")}
         >
           <Switch
             checked={opts.reducedMotion}

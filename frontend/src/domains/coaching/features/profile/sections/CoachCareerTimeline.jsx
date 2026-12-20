@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import React, { useState } from 'react'
 import Icon from '@shared/ui/Icon.jsx'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
@@ -31,7 +32,7 @@ export function CoachCareerTimeline({
   return (
     <Section
       icon="briefcase"
-      title={isFa ? 'مسیر حرفه‌ای و فعالیت در باشگاه‌ها' : 'Career Path & Club Tenures'}
+      title={t("Career Path & Club Tenures")}
       hint={
         isFa
           ? `سوابق مربیگری و همکاری در ${toPersianDigits(items.length)} باشگاه و مجموعه ورزشی`
@@ -48,7 +49,7 @@ export function CoachCareerTimeline({
               <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
             </span>
             <span>
-              {isFa ? 'باشگاه فعال فعلی:' : 'Current Gym:'} {currentClubItem.club}
+              {t("Current Gym:")} {currentClubItem.club}
             </span>
           </div>
         )}
@@ -115,7 +116,7 @@ export function CoachCareerTimeline({
                     </h4>
                     {item.isCurrent && (
                       <span className="text-[9.5px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/12 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
-                        {isFa ? 'همکاری جاری' : 'Active'}
+                        {t("Active")}
                       </span>
                     )}
                   </div>

@@ -1,7 +1,7 @@
 // Sheets for choosing a custom rest alarm audio file or Android system notification ringtone.
 import React, { useEffect, useState } from 'react'
 import { Section, Row, Button } from '@shared/ui/controls.jsx'
-import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
+import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import {
   listNotificationSounds,
   previewSystemSound,
@@ -35,10 +35,10 @@ export function SystemNotifSoundSheet({ S, update, close }) {
     <div className="space-y-3">
       <div>
         <h3 className="text-base font-extrabold text-[#0a090a] dark:text-white">
-          {isFa ? 'زنگ نوتیفیکیشن سیستم' : 'System notification sound'}
+          {t("System notification sound")}
         </h3>
         <p className="mt-1 text-xs text-[#6b7280] dark:text-slate-400">
-          {isFa ? 'برای شنیدن پیش‌نمایش، روی هر زنگ ضربه بزنید.' : 'Tap any tone to preview it.'}
+          {t("Tap any tone to preview it.")}
         </p>
       </div>
 
@@ -46,13 +46,13 @@ export function SystemNotifSoundSheet({ S, update, close }) {
         <Row
           icon="bell"
           iconTint="#155dfc"
-          title={isFa ? 'زنگ پیش‌فرض گوشی' : 'Phone default'}
+          title={t("Phone default")}
           accessory={!currentUri ? 'check' : 'none'}
           onClick={() => pick({ uri: '', title: null })}
         />
         {loading && (
           <div className="px-4 py-3 text-xs text-[#6b7280] dark:text-slate-400">
-            {isFa ? 'در حال خواندن زنگ‌های گوشی…' : 'Loading system tones…'}
+            {t("Loading system tones…")}
           </div>
         )}
         {!loading && sounds.slice(0, 24).map(item => (
@@ -68,7 +68,7 @@ export function SystemNotifSoundSheet({ S, update, close }) {
       </Section>
 
       <Button variant="primary" onClick={close}>
-        {isFa ? 'تأیید' : 'Done'}
+        {t("Done")}
       </Button>
     </div>
   )
@@ -76,7 +76,7 @@ export function SystemNotifSoundSheet({ S, update, close }) {
 
 export function CustomAlarmSoundSheet({ S, update, toast, close }) {
   const isFa = baseLang(getLang()) === 'fa'
-  const currentName = S.alarmSoundName || (isFa ? 'صدای پیش‌فرض بیوپاد' : 'BioPad default')
+  const currentName = S.alarmSoundName || (t("BioPad default"))
 
   useEffect(() => () => { stopSystemSoundPreview().catch(() => {}) }, [])
 
@@ -99,14 +99,14 @@ export function CustomAlarmSoundSheet({ S, update, toast, close }) {
       s.alarmSoundUri = null
       s.alarmSoundName = null
     })
-    toast?.(isFa ? 'صدای آلارم به حالت پیش‌فرض برگشت.' : 'Alarm sound reset to default.')
+    toast?.(t("Alarm sound reset to default."))
   }
 
   return (
     <div className="space-y-3">
       <div>
         <h3 className="text-base font-extrabold text-[#0a090a] dark:text-white">
-          {isFa ? 'صدای سفارشی آلارم استراحت' : 'Custom rest alarm sound'}
+          {t("Custom rest alarm sound")}
         </h3>
         <p className="mt-1 text-xs text-[#6b7280] dark:text-slate-400">
           {isFa ? `انتخاب فعلی: ${currentName}` : `Current: ${currentName}`}
@@ -117,14 +117,14 @@ export function CustomAlarmSoundSheet({ S, update, toast, close }) {
         <Row
           icon="play"
           iconTint="#155dfc"
-          title={isFa ? 'پخش پیش‌نمایش' : 'Preview sound'}
+          title={t("Preview sound")}
           onClick={onPreview}
         />
         <Row
           icon="folder"
           iconTint="#7131f5"
-          title={isFa ? 'انتخاب فایل صوتی از گوشی' : 'Choose audio file from device'}
-          subtitle={isFa ? 'MP3، WAV یا OGG' : 'MP3, WAV, or OGG'}
+          title={t("Choose audio file from device")}
+          subtitle={t("MP3, WAV, or OGG")}
           accessory="chevron"
           onClick={onChoose}
         />
@@ -132,14 +132,14 @@ export function CustomAlarmSoundSheet({ S, update, toast, close }) {
           <Row
             icon="reset"
             iconTint="#ef4444"
-            title={isFa ? 'بازگشت به صدای پیش‌فرض' : 'Reset to default'}
+            title={t("Reset to default")}
             onClick={onReset}
           />
         )}
       </Section>
 
       <Button variant="primary" onClick={close}>
-        {isFa ? 'بستن' : 'Done'}
+        {t("Done")}
       </Button>
     </div>
   )

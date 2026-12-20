@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
@@ -152,7 +153,7 @@ export default function WomensHealthDetailView() {
                   isPinned ? 'text-[16.5px]' : 'text-[18px] sm:text-[20px]'
                 }`}
               >
-                {isFa ? 'سلامت بانوان' : "Women's Health"}
+                {t("Women's Health")}
               </h1>
             </div>
           </div>
@@ -163,8 +164,8 @@ export default function WomensHealthDetailView() {
               type="button"
               className={headerBtnClass}
               onClick={() => setShowModulesModal(true)}
-              title={isFa ? 'تنظیمات و ماژول‌ها' : 'Settings'}
-              aria-label={isFa ? 'تنظیمات و ماژول‌ها' : 'Settings'}
+              title={t("Settings")}
+              aria-label={t("Settings")}
             >
               <Icon name="sliders" size={15} />
             </button>
@@ -173,8 +174,8 @@ export default function WomensHealthDetailView() {
               type="button"
               className={headerBtnClass}
               onClick={() => setShowInfoDialog(true)}
-              title={isFa ? 'راهنمای علمی چرخه فیزیولوژیک و تمرین' : 'Cycle physiology & training guide'}
-              aria-label={isFa ? 'اطلاعات' : 'Info'}
+              title={t("Cycle physiology & training guide")}
+              aria-label={t("Info")}
             >
               <Icon name="info" size={16} />
             </button>
@@ -183,8 +184,8 @@ export default function WomensHealthDetailView() {
               type="button"
               className={headerBtnClass}
               onClick={() => nav(-1)}
-              title={isFa ? 'بازگشت' : 'Back'}
-              aria-label={isFa ? 'بازگشت' : 'Back'}
+              title={t("Back")}
+              aria-label={t("Back")}
             >
               <Icon name="chevronLeft" size={17} />
             </button>
@@ -345,17 +346,17 @@ export default function WomensHealthDetailView() {
               type="button"
               onClick={() => setSelectedDay(today)}
               className="flex items-center gap-1 px-3 py-2 rounded-full bg-white/95 dark:bg-slate-900/95 text-[#FF4D6D] shadow-lg backdrop-blur-md border border-[#FF4D6D]/25 active:scale-95 transition-all text-[11px] font-extrabold cursor-pointer"
-              aria-label={isFa ? 'بازگشت به امروز' : 'Back to today'}
+              aria-label={t("Back to today")}
             >
               <Icon name="refresh" size={13} className="text-[#FF4D6D]" />
-              <span>{isFa ? 'بازگشت به امروز' : 'Today'}</span>
+              <span>{t("Today")}</span>
             </button>
           )}
           <button
             type="button"
             onClick={() => setShowTestModal(true)}
             className="flex items-center gap-1.5 px-3 py-2 rounded-full bg-[#0A090A]/92 dark:bg-slate-800/95 hover:bg-[#0A090A] text-white shadow-lg backdrop-blur-md border border-white/10 active:scale-95 transition-all text-[11px] font-extrabold cursor-pointer"
-            aria-label={isFa ? 'دسترسی سریع به چرخه' : 'Cycle Simulator'}
+            aria-label={t("Cycle Simulator")}
           >
             <Icon name="tune" size={14} className="text-white" />
             <span>{`روز ${toPersianDigits(selectedDay)}`}</span>
@@ -372,9 +373,9 @@ export default function WomensHealthDetailView() {
           isFa={isFa}
           icon="flower"
           tone="pink"
-          category={isFa ? 'فیزیولوژی چرخه' : 'Cycle Physiology'}
-          title={isFa ? 'راهنمای علمی چرخه قاعدگی، تمرین و تغذیه' : 'Menstrual Cycle, Training & Nutrition Guide'}
-          bannerTitle={isFa ? 'هماهنگی تمرین و تغذیه با فازهای هورمونی:' : 'Syncing Training with Cycle Phases:'}
+          category={t("Cycle Physiology")}
+          title={t("Menstrual Cycle, Training & Nutrition Guide")}
+          bannerTitle={t("Syncing Training with Cycle Phases:")}
           bannerTag="5 Phases"
           bannerText={isFa
             ? 'نوسان استروژن و پروژسترون در طول چرخه روی انرژی، ریکاوری، دمای پایه بدن و تحمل شدت تمرین اثر می‌گذارد. ثبت منظم علائم و داده‌های پایشگر کمک می‌کند برنامه دقیق‌تری داشته باشید.'

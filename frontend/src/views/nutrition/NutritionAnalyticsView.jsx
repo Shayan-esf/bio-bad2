@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
@@ -50,23 +51,23 @@ export default function NutritionAnalyticsView() {
       statKey: 'nutrition-analytics',
       isFa,
       themeId: 'mint',
-      eyebrow: isFa ? 'تحلیل تخصصی تغذیه' : 'Nutrition Analytics',
-      title: isFa ? 'تراز انرژی و درشت‌مغذی‌ها' : 'Energy & Macro Balance',
+      eyebrow: t("Nutrition Analytics"),
+      title: t("Energy & Macro Balance"),
       subtitle: isFa ? `بازه ${timeframe === '7d' ? '۷ روزه' : timeframe === '14d' ? '۱۴ روزه' : timeframe === '30d' ? '۳۰ روزه' : '۹۰ روزه'}` : `${timeframe} overview`,
       hero: {
-        label: isFa ? 'میانگین کالری روزانه' : 'Daily avg calories',
+        label: t("Daily avg calories"),
         value: num(stats.avgKcal),
-        unit: isFa ? 'کیلوکالری' : 'kcal',
+        unit: t("kcal"),
         caption: isFa ? `هدف روزانه ${num(targetKcal)} کیلوکالری` : `Target ${fmtNum(Math.round(targetKcal))} kcal`,
         trend: stats.avgKcal > 0 ? 'up' : 'flat',
       },
       metrics: [
-        { label: isFa ? 'پروتئین روزانه' : 'Daily protein', value: num(stats.avgProtein), sub: isFa ? 'گرم' : 'g', tone: 'success' },
-        { label: isFa ? 'کربوهیدرات' : 'Carbs', value: num(stats.avgCarbs), sub: isFa ? 'گرم' : 'g', tone: 'accent' },
-        { label: isFa ? 'پروتئین/کیلوگرم' : 'Protein/kg', value: isFa ? toPersianDigits(String(stats.proteinPerKg || 0)) : String(stats.proteinPerKg || 0), sub: 'g/kg', tone: 'info' },
+        { label: t("Daily protein"), value: num(stats.avgProtein), sub: t("g"), tone: 'success' },
+        { label: t("Carbs"), value: num(stats.avgCarbs), sub: t("g"), tone: 'accent' },
+        { label: t("Protein/kg"), value: isFa ? toPersianDigits(String(stats.proteinPerKg || 0)) : String(stats.proteinPerKg || 0), sub: 'g/kg', tone: 'info' },
       ],
-      chart: points.length >= 2 ? { type: 'area', points, goal: targetKcal || null, unit: 'kcal', caption: isFa ? 'روند کالری روزانه' : 'Daily calorie trend' } : null,
-      quote: isFa ? 'تغذیه دقیق سوخت اصلی ریکاوری، قدرت و ترکیب بدنی پایدار است.' : 'Consistent nutrition fuels recovery and lasting body composition.',
+      chart: points.length >= 2 ? { type: 'area', points, goal: targetKcal || null, unit: 'kcal', caption: t("Daily calorie trend") } : null,
+      quote: t("Consistent nutrition fuels recovery and lasting body composition."),
       hashtags: isFa ? ['#تحلیل_تغذیه', '#درشت_مغذی', '#بیوپاد'] : ['#NutritionAnalytics', '#BioPad'],
     }
   }
@@ -75,17 +76,17 @@ export default function NutritionAnalyticsView() {
     <div className="flex flex-col gap-4 pb-20 relative isolate min-h-screen">
       {/* 1. Header with Info & Share Actions */}
       <PageHeader
-        title={isFa ? 'تحلیل تغذیه' : 'Nutrition Analytics'}
-        subtitle={isFa ? 'تراز انرژی و درشت‌مغذی‌ها' : 'Energy & macro balance'}
+        title={t("Nutrition Analytics")}
+        subtitle={t("Energy & macro balance")}
         icon="apple"
         iconColor="emerald"
         heroImage="hero-nutrition-analytics.webp"
         showBack={true}
         onBack={() => (window.history.length > 1 ? nav(-1) : nav('/nutrition-care'))}
         onInfo={() => setShowInfoDialog(true)}
-        infoTitle={isFa ? 'راهنمای علمی تحلیل تغذیه و درشت‌مغذی‌ها' : 'Nutrition analytics science guide'}
+        infoTitle={t("Nutrition analytics science guide")}
         onShare={() => share.open(buildAnalyticsShareCard())}
-        shareTitle={isFa ? 'اشتراک‌گذاری گزارش تصویری تغذیه' : 'Share nutrition card'}
+        shareTitle={t("Share nutrition card")}
       />
 
       {/* 2. Timeframe Tags (7D, 14D, 30D, 90D) */}
@@ -98,9 +99,9 @@ export default function NutritionAnalyticsView() {
             setSelectedDayIdx(null)
           }}
           options={[
-            { value: '7d', label: isFa ? 'هفته' : '7 Days' },
-            { value: '30d', label: isFa ? 'ماه' : '30 Days' },
-            { value: '90d', label: isFa ? 'فصل' : '90 Days' },
+            { value: '7d', label: t("7 Days") },
+            { value: '30d', label: t("30 Days") },
+            { value: '90d', label: t("90 Days") },
           ]}
         />
       </div>
@@ -110,7 +111,7 @@ export default function NutritionAnalyticsView() {
         <div className="flex items-center gap-2.5 mb-3">
           <CardIcon name="gauge" tone="emerald" size="md" />
           <h3 className="text-base font-black text-[var(--label)] m-0">
-            {isFa ? 'تراز انرژی و بودجه کالری' : 'Energy Balance & Budget'}
+            {t("Energy Balance & Budget")}
           </h3>
         </div>
 
@@ -121,7 +122,7 @@ export default function NutritionAnalyticsView() {
               {hasData ? (isFa ? toPersianDigits(fmtNum(stats.avgKcal)) : fmtNum(stats.avgKcal)) : '–'}
             </span>
             <span className="text-xs text-[var(--label-3)] font-semibold ms-1.5">
-              / {isFa ? toPersianDigits(fmtNum(targetKcal)) : fmtNum(targetKcal)} {isFa ? 'کالری میانگین' : 'kcal/day'}
+              / {isFa ? toPersianDigits(fmtNum(targetKcal)) : fmtNum(targetKcal)} {t("kcal/day")}
             </span>
           </div>
 
@@ -141,7 +142,7 @@ export default function NutritionAnalyticsView() {
                 ? (isFa ? `کسری (~${toPersianDigits(Math.abs(stats.fatChangeKg))}kg چربی)` : `Deficit (~${Math.abs(stats.fatChangeKg)}kg fat)`)
                 : stats.netBalance > 150
                 ? (isFa ? `مازاد (~${toPersianDigits(stats.fatChangeKg)}kg وزن)` : `Surplus (~${stats.fatChangeKg}kg gain)`)
-                : (isFa ? 'تثبیت دقیق وزن' : 'Maintenance')}
+                : (t("Maintenance"))}
             </div>
           </div>
         </div>
@@ -173,7 +174,7 @@ export default function NutritionAnalyticsView() {
                   : 'bg-[var(--surface-2)] text-[var(--label-2)] hover:bg-[var(--surface-3)]'
               }`}
             >
-              {isFa ? 'کالری و هدف' : 'Calories'}
+              {t("Calories")}
             </button>
             <button
               type="button"
@@ -184,7 +185,7 @@ export default function NutritionAnalyticsView() {
                   : 'bg-[var(--surface-2)] text-[var(--label-2)] hover:bg-[var(--surface-3)]'
               }`}
             >
-              {isFa ? 'روند ماکروها' : 'Macros'}
+              {t("Macros")}
             </button>
             <button
               type="button"
@@ -195,7 +196,7 @@ export default function NutritionAnalyticsView() {
                   : 'bg-[var(--surface-2)] text-[var(--label-2)] hover:bg-[var(--surface-3)]'
               }`}
             >
-              {isFa ? 'پروتئین/وزن' : 'Protein g/kg'}
+              {t("Protein g/kg")}
             </button>
             <button
               type="button"
@@ -206,7 +207,7 @@ export default function NutritionAnalyticsView() {
                   : 'bg-[var(--surface-2)] text-[var(--label-2)] hover:bg-[var(--surface-3)]'
               }`}
             >
-              {isFa ? 'کسری تجمعی' : 'Net Shift'}
+              {t("Net Shift")}
             </button>
           </div>
         </div>
@@ -217,32 +218,32 @@ export default function NutritionAnalyticsView() {
             <div className="flex items-center gap-3">
               <span className="flex items-center gap-1">
                 <span className="w-2 h-2 rounded-full bg-blue-500" />
-                <span>{isFa ? 'کربوهیدرات' : 'Carbs'}</span>
+                <span>{t("Carbs")}</span>
               </span>
               <span className="flex items-center gap-1">
                 <span className="w-2 h-2 rounded-full bg-emerald-500" />
-                <span>{isFa ? 'پروتئین' : 'Protein'}</span>
+                <span>{t("Protein")}</span>
               </span>
               <span className="flex items-center gap-1">
                 <span className="w-2 h-2 rounded-full bg-amber-500" />
-                <span>{isFa ? 'چربی' : 'Fat'}</span>
+                <span>{t("Fat")}</span>
               </span>
             </div>
           ) : chartMetric === 'protein_kg' ? (
             <div className="flex items-center gap-2">
-              <span className="text-emerald-500 font-bold">{isFa ? 'دریافتی روزانه' : 'Intake'}</span>
+              <span className="text-emerald-500 font-bold">{t("Intake")}</span>
               <span>·</span>
-              <span className="text-amber-500">{isFa ? 'خط آستانه ۱.۶g/kg' : 'Target: 1.6 g/kg'}</span>
+              <span className="text-amber-500">{t("Target: 1.6 g/kg")}</span>
             </div>
           ) : chartMetric === 'cumulative' ? (
             <div className="flex items-center gap-2">
-              <span className="text-purple-500 font-bold">{isFa ? 'تراز تجمعی کالری' : 'Cumulative Net'}</span>
+              <span className="text-purple-500 font-bold">{t("Cumulative Net")}</span>
               <span>·</span>
-              <span>{isFa ? 'خط تراز صفر' : 'Baseline 0'}</span>
+              <span>{t("Baseline 0")}</span>
             </div>
           ) : (
             <div className="flex items-center gap-2">
-              <span className="text-emerald-500 font-bold">{isFa ? 'کالری روزانه' : 'Daily kcal'}</span>
+              <span className="text-emerald-500 font-bold">{t("Daily kcal")}</span>
               <span>·</span>
               <span className="text-amber-500">{isFa ? `هدف: ${toPersianDigits(fmtNum(targetKcal))}` : `Goal: ${fmtNum(targetKcal)}`}</span>
             </div>
@@ -285,14 +286,14 @@ export default function NutritionAnalyticsView() {
         <div className="flex items-center gap-2.5 mb-3">
           <CardIcon name="flame" tone="orange" size="md" />
           <h3 className="text-base font-black text-[var(--label)] m-0">
-            {isFa ? 'سوخت‌رسانی تمرین در برابر استراحت' : 'Training vs Rest Fueling'}
+            {t("Training vs Rest Fueling")}
           </h3>
         </div>
 
         <div className="grid grid-cols-2 gap-3 py-1">
           <div className="flex flex-col">
             <span className="text-xs font-bold text-orange-600 dark:text-orange-400">
-              {isFa ? 'روزهای تمرین' : 'Workout Days'} ({isFa ? toPersianDigits(workoutFueling.workoutCount) : workoutFueling.workoutCount})
+              {t("Workout Days")} ({isFa ? toPersianDigits(workoutFueling.workoutCount) : workoutFueling.workoutCount})
             </span>
             <span className="text-lg font-black text-[var(--label)] mt-0.5">
               {workoutFueling.workoutAvgKcal != null ? `${toPersianDigits(fmtNum(workoutFueling.workoutAvgKcal))} kcal` : '–'}
@@ -304,7 +305,7 @@ export default function NutritionAnalyticsView() {
 
           <div className="flex flex-col">
             <span className="text-xs font-bold text-blue-600 dark:text-blue-400">
-              {isFa ? 'روزهای ریکاوری' : 'Rest Days'} ({isFa ? toPersianDigits(workoutFueling.restCount) : workoutFueling.restCount})
+              {t("Rest Days")} ({isFa ? toPersianDigits(workoutFueling.restCount) : workoutFueling.restCount})
             </span>
             <span className="text-lg font-black text-[var(--label)] mt-0.5">
               {workoutFueling.restAvgKcal != null ? `${toPersianDigits(fmtNum(workoutFueling.restAvgKcal))} kcal` : '–'}
@@ -323,12 +324,12 @@ export default function NutritionAnalyticsView() {
         avgLiters={hydration.avgLiters}
         timeframeLabel={
           timeframe === '7d'
-            ? (isFa ? '۷ روزه' : '7d')
+            ? (t("7d"))
             : timeframe === '14d'
-            ? (isFa ? '۱۴ روزه' : '14d')
+            ? (t("14d"))
             : timeframe === '30d'
-            ? (isFa ? '۳۰ روزه' : '30d')
-            : (isFa ? 'فصلی' : 'Season')
+            ? (t("30d"))
+            : (t("Season"))
         }
         className="card card-spec blue"
         style={{ marginBottom: 0 }}
@@ -340,14 +341,14 @@ export default function NutritionAnalyticsView() {
           <div className="flex items-center gap-2">
             <Icon name="bolt" style={{ color: 'var(--accent, #3B82F6)' }} />
             <h3 className="text-sm font-black text-[var(--label)] m-0">
-              {isFa ? 'شبیه‌ساز تغییر کسری و پیش‌بینی چربی‌سوزی' : 'Deficit & Fat Pacing Simulator'}
+              {t("Deficit & Fat Pacing Simulator")}
             </h3>
           </div>
         </div>
 
         <div className="flex items-center justify-between py-2">
           <div className="text-xs font-semibold text-[var(--label-2)]">
-            {isFa ? 'تنظیم شبیه‌سازی بودجه روزانه:' : 'Simulate daily budget shift:'}
+            {t("Simulate daily budget shift:")}
           </div>
           <div className="flex items-center gap-1">
             {[-300, 0, 300].map(delta => (
@@ -361,7 +362,7 @@ export default function NutritionAnalyticsView() {
                     : 'bg-[var(--surface-2)] text-[var(--label-2)] hover:bg-[var(--surface-3)]'
                 }`}
               >
-                {delta === 0 ? (isFa ? 'فعلی' : 'Current') : delta > 0 ? `+${delta}` : delta}
+                {delta === 0 ? (t("Current")) : delta > 0 ? `+${delta}` : delta}
               </button>
             ))}
           </div>
@@ -379,7 +380,7 @@ export default function NutritionAnalyticsView() {
         <Icon name="sparkles" style={{ fontSize: 16, color: 'var(--accent, #3B82F6)', flexShrink: 0, marginTop: 2 }} />
         <div className="flex flex-col gap-1 text-xs leading-relaxed text-[var(--label-2)]">
           <div className="font-bold text-[var(--label-1)] text-sm">
-            {isFa ? 'بینش هوشمند مربی تغذیه' : 'Smart Nutrition Coach Advice'}
+            {t("Smart Nutrition Coach Advice")}
           </div>
           <div>
             {!hasData

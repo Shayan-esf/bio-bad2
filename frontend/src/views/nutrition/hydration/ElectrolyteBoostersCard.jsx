@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import { CardHeader } from '@shared/ui'
 import Icon from '@shared/ui/Icon.jsx'
 import { SMART_SUPPLEMENTS } from '@domains/nutrition/lib/hydration/hydration-model.js'
@@ -7,7 +8,7 @@ export function ElectrolyteBoostersCard({ hyd, isFa, onToggle }) {
   return (
     <div className="card blue" data-tone="blue" style={{ padding: 18, marginBottom: 20 }}>
       <CardHeader
-        title={isFa ? 'الکترولیت‌ها و مکمل‌ها' : 'Electrolytes & Boosters'}
+        title={t("Electrolytes & Boosters")}
         icon="sparkles"
         tone="purple"
         showOpen={false}

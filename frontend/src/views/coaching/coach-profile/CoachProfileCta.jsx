@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import React from 'react'
 import Icon from '@shared/ui/Icon.jsx'
 import { formatToman } from '@domains/coaching/lib/format.js'
@@ -11,11 +12,11 @@ export function CoachProfileCta({ isFa, price, isCurrent, pendingHere, pendingEl
         <div className="relative flex items-center justify-between gap-3 flex-wrap">
           <div className="min-w-0">
             <div className="text-[10px] sm:text-[10.5px] font-bold text-[var(--label-3)]">
-              {isFa ? 'شروع مربیگری و برنامه تمرین و تغذیه آنلاین' : 'Monthly online coaching & nutrition plan'}
+              {t("Monthly online coaching & nutrition plan")}
             </div>
             <div className="text-xl sm:text-2xl font-black text-[var(--label)] mt-1">
               {formatToman(price)}
-              <span className="text-[11px] font-bold text-[var(--label-3)] ms-1">{isFa ? 'تومان' : 'Toman'}</span>
+              <span className="text-[11px] font-bold text-[var(--label-3)] ms-1">{t("Toman")}</span>
             </div>
             <p className="text-[10.5px] text-[var(--label-2)] font-medium m-0 mt-1">
               {isFa
@@ -25,7 +26,7 @@ export function CoachProfileCta({ isFa, price, isCurrent, pendingHere, pendingEl
           </div>
           <span className="flex items-center gap-1.5 text-[10px] font-black text-amber-700 dark:text-amber-300 bg-amber-500/12 px-2.5 py-1 rounded-full">
             <Icon name="shieldCheck" size={12} />
-            {isFa ? 'تایید بیوپاد' : 'BioPad verified'}
+            {t("BioPad verified")}
           </span>
         </div>
 
@@ -33,12 +34,12 @@ export function CoachProfileCta({ isFa, price, isCurrent, pendingHere, pendingEl
           {isCurrent ? (
             <div className="w-full py-2.5 sm:py-3 rounded-xl sm:rounded-2xl bg-emerald-500/12 border border-emerald-500/30 text-emerald-700 dark:text-emerald-300 font-black text-[12px] flex items-center justify-center gap-2">
               <Icon name="checkCircle" size={15} />
-              <span>{isFa ? 'این مربی، مربی اختصاصی شماست' : 'This coach is your dedicated coach'}</span>
+              <span>{t("This coach is your dedicated coach")}</span>
             </div>
           ) : pendingHere ? (
             <div className="w-full py-2.5 sm:py-3 rounded-xl sm:rounded-2xl bg-amber-500/12 border border-amber-500/30 text-amber-800 dark:text-amber-300 font-black text-[12px] flex items-center justify-center gap-2">
               <Icon name="hourglass" size={15} />
-              <span>{isFa ? 'درخواست شما در صف بررسی این مربی است' : 'Your request is under review'}</span>
+              <span>{t("Your request is under review")}</span>
             </div>
           ) : (
             <button
@@ -50,8 +51,8 @@ export function CoachProfileCta({ isFa, price, isCurrent, pendingHere, pendingEl
               <Icon name="chat" size={15} />
               <span>
                 {pendingElsewhere
-                  ? (isFa ? 'یک درخواست دیگر در جریان دارید' : 'You already have a pending request')
-                  : (isFa ? 'درخواست پکیج یا کلاس از این مربی' : 'Request coaching / class')}
+                  ? (t("You already have a pending request"))
+                  : (t("Request coaching / class"))}
               </span>
             </button>
           )}

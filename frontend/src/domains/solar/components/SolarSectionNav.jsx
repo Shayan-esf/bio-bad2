@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import Icon from '@shared/ui/Icon.jsx'
 
 const TABS = [
@@ -9,7 +10,7 @@ const TABS = [
 export default function SolarSectionNav({ active, onSelect, isFa = true }) {
   return (
     <nav
-      aria-label={isFa ? 'بخش‌های سولار و لوسیون' : 'Solar sections'}
+      aria-label={t("Solar sections")}
       className="mb-4 grid grid-cols-3 gap-1.5 rounded-2xl bg-amber-500/[0.08] p-1.5"
     >
       {TABS.map(({ id, labelFa, labelEn, icon }) => {

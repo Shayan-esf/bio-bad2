@@ -27,8 +27,8 @@ export default function ProgressPhotosHeader({
         className={`iconbtn cursor-pointer transition-all active:scale-95 ${
           comparing ? 'bg-orange-600 text-white border-orange-600/30' : ''
         }`}
-        title={comparing ? t('Cancel') : (isFa ? 'مقایسه هوشمند' : t('Compare'))}
-        aria-label={comparing ? t('Cancel') : (isFa ? 'مقایسه هوشمند' : t('Compare'))}
+        title={comparing ? t('Cancel') : (t("Compare"))}
+        aria-label={comparing ? t('Cancel') : (t("Compare"))}
       >
         <Icon name={comparing ? 'xmark' : 'repeat'} style={{ fontSize: 14 }} />
       </button>
@@ -37,16 +37,16 @@ export default function ProgressPhotosHeader({
 
   return (
     <PageHeader
-      title={isFa ? 'تصاویر پیشرفت بدنی' : t('Progress photos')}
+      title={t("Progress photos")}
       subtitle={subtitle}
       icon="person"
       iconColor="purple"
       heroImage="hero-progress-photos.webp"
       onBack={onBack}
       onShare={onShare}
-      shareTitle={isFa ? 'اشتراک‌گذاری کارنامه تصاویر پیشرفت' : 'Share progress photos'}
+      shareTitle={t("Share progress photos")}
       onInfo={onInfo}
-      infoTitle={isFa ? 'راهنمای ثبت تصاویر پیشرفت فیزیکی' : 'Progress photography guide'}
+      infoTitle={t("Progress photography guide")}
       actions={headerActions}
     />
   )

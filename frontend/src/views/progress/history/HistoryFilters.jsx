@@ -24,16 +24,16 @@ export default function HistoryFilters({
                     type="text"
                     value={q}
                     onChange={e => setQ(e.target.value)}
-                    placeholder={isFa ? 'جستجو در نام حرکت تمرینی…' : t('Search exercise…')}
+                    placeholder={t("Search exercise…")}
                     className="input"
-                    aria-label={isFa ? 'جستجوی حرکت' : t('Search exercise')}
+                    aria-label={t("Search exercise")}
                   />
                   {q && (
                     <button
                       type="button"
                       onClick={() => setQ('')}
                       className="rec-search-clear"
-                      aria-label={isFa ? 'پاک کردن جستجو' : t('Clear search')}
+                      aria-label={t("Clear search")}
                     >
                       ✕
                     </button>

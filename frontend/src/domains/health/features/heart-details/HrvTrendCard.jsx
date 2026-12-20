@@ -1,6 +1,6 @@
 import { useState, useMemo } from 'react'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
-import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
+import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import Icon from '@shared/ui/Icon.jsx'
 import HeartCardHeader, { HeartCardTabs } from './HeartCardHeader.jsx'
 import { HEALTH_WEEK_AXIS, HEALTH_WEEK_TICKS_FA, healthWeekDates } from '../../lib/health-week.js'
@@ -81,21 +81,21 @@ export default function HrvTrendCard({
       <HeartCardHeader
         icon="chartLine"
         tone="purple"
-        title={isFa ? 'تغییرپذیری ضربان قلب (HRV)' : 'Heart Rate Variability'}
+        title={t("Heart Rate Variability")}
         controls={
           <HeartCardTabs
             fullWidth
             tone="purple"
-            ariaLabel={isFa ? 'بازه نمودار HRV' : 'HRV chart period'}
+            ariaLabel={t("HRV chart period")}
             value={range}
             onChange={(nextRange) => {
               setRange(nextRange)
               setSelectedPointId(null)
             }}
             options={[
-              { id: 'week', label: isFa ? 'هفته' : 'Week' },
-              { id: 'month', label: isFa ? 'ماه' : 'Month' },
-              { id: 'sixMonths', label: isFa ? '۶ ماه' : '6 Months' },
+              { id: 'week', label: t("Week") },
+              { id: 'month', label: t("Month") },
+              { id: 'sixMonths', label: t("6 Months") },
             ]}
           />
         }
@@ -121,7 +121,7 @@ export default function HrvTrendCard({
                 }`}
               >
                 <span dir="ltr">{selectedPoint.diff > 0 ? '+' : ''}{toPersianDigits(selectedPoint.diff)}</span>
-                <span className="opacity-80">{isFa ? 'از پایه' : 'vs base'}</span>
+                <span className="opacity-80">{t("vs base")}</span>
               </span>
             )}
           </div>
@@ -131,7 +131,7 @@ export default function HrvTrendCard({
             <span className="truncate">
               {selectedPoint
                 ? (isFa ? `ثبت روز: ${toPersianDigits(selectedPoint.label)}` : `Day: ${selectedPoint.label}`)
-                : (isFa ? 'میانگین HRV' : 'Average HRV')}
+                : (t("Average HRV"))}
             </span>
           </div>
         </div>
@@ -146,7 +146,7 @@ export default function HrvTrendCard({
             }}
           >
             <span className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: hasData ? activeStatus.tone : '#94A3B8' }} />
-            <span>{hasData ? (isFa ? activeStatus.labelFa : activeStatus.labelEn) : (isFa ? 'بدون داده' : 'No Data')}</span>
+            <span>{hasData ? (isFa ? activeStatus.labelFa : activeStatus.labelEn) : (t("No Data"))}</span>
           </div>
         </div>
       </div>
@@ -165,7 +165,7 @@ export default function HrvTrendCard({
         ]}
         baseline={{
           value: baselineMs,
-          label: isFa ? 'پایه' : 'Base',
+          label: t("Base"),
           color: '#FFA7A7',
           dashed: true
         }}
@@ -181,7 +181,7 @@ export default function HrvTrendCard({
         selectedPoint={selectedPoint ? { value: selectedPoint.hrvMs, id: selectedPoint.id } : null}
         pulseLastPoint={true}
         showDots={true}
-        emptyText={isFa ? 'داده‌ای برای تنوع ضربان قلب (HRV) ثبت نشده است' : 'No HRV data recorded'}
+        emptyText={t("No HRV data recorded")}
       />
 
     </section>

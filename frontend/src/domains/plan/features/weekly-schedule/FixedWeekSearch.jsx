@@ -19,9 +19,9 @@ export default function FixedWeekSearch({ order, dayRoutines, scope }) {
   const tokens = keyword.split(/\s+/)
   const today = new Date(todayISO() + 'T12:00:00').getDay()
   const shortcuts = [
-    { id: 'all', label: isFa ? 'کل هفته' : 'Full week' },
-    { id: 'today', label: isFa ? 'امروز' : 'Today' },
-    { id: 'planned', label: isFa ? 'روزهای تمرین' : 'Training days' },
+    { id: 'all', label: t("Full week") },
+    { id: 'today', label: t("Today") },
+    { id: 'planned', label: t("Training days") },
   ]
   const days = order.map(day => ({ day, routines: dayRoutines(day) }))
   const catalogue = keyword
@@ -44,11 +44,11 @@ export default function FixedWeekSearch({ order, dayRoutines, scope }) {
     setQuery(value)
     setLimit(PAGE_SIZE)
   }
-  const searchLabel = isFa ? 'جست‌وجوی روز، روتین یا حرکت' : 'Search days, routines or exercises'
+  const searchLabel = t("Search days, routines or exercises")
 
   return (
     <>
-      <div role="group" aria-label={isFa ? 'میانبرهای هفته' : 'Week shortcuts'} className="flex flex-wrap gap-1.5">
+      <div role="group" aria-label={t("Week shortcuts")} className="flex flex-wrap gap-1.5">
         {shortcuts.map(({ id, label }) => (
           <button
             key={id}
@@ -73,7 +73,7 @@ export default function FixedWeekSearch({ order, dayRoutines, scope }) {
         />
         {query && (
           <button type="button" className="min-h-11 px-1 text-xs font-bold" onClick={() => changeQuery('')}>
-            {isFa ? 'پاک کردن' : 'Clear'}
+            {t("Clear")}
           </button>
         )}
       </div>
@@ -82,15 +82,15 @@ export default function FixedWeekSearch({ order, dayRoutines, scope }) {
         {!visibleDays.length && (
           <p role="status" className="m-0 rounded-xl bg-[var(--surface-2)] p-3 text-sm text-[var(--label-2)]">
             {keyword
-              ? (isFa ? 'در برنامهٔ هفته نتیجه‌ای پیدا نشد.' : 'No matches in the weekly schedule.')
-              : (isFa ? 'روز تمرینی در برنامهٔ هفته ثبت نشده است.' : 'No training days are scheduled this week.')}
+              ? (t("No matches in the weekly schedule."))
+              : (t("No training days are scheduled this week."))}
           </p>
         )}
       </div>
       {keyword && (
         <section className="flex flex-col gap-1.5 rounded-xl border border-[var(--sep)] bg-[var(--surface)] p-3">
           <h5 className="m-0 text-xs font-extrabold text-[var(--label-1)]">
-            {isFa ? 'بانک حرکات' : 'Exercise catalogue'}
+            {t("Exercise catalogue")}
           </h5>
           {results.slice(0, limit).map(exercise => (
             <button
@@ -104,12 +104,12 @@ export default function FixedWeekSearch({ order, dayRoutines, scope }) {
           ))}
           {!results.length && (
             <p role="status" className="m-0 text-sm text-[var(--label-2)]">
-              {isFa ? 'حرکتی با این عبارت پیدا نشد.' : 'No exercises match your search.'}
+              {t("No exercises match your search.")}
             </p>
           )}
           {limit < results.length && (
             <button type="button" className={`${pill} self-start`} onClick={() => setLimit(count => count + PAGE_SIZE)}>
-              {isFa ? 'حرکت‌های بیشتر' : 'More exercises'}
+              {t("More exercises")}
             </button>
           )}
         </section>

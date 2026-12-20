@@ -3,7 +3,7 @@ import { lazy, Suspense, useState, useMemo } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { useStore } from '@store/core/useStore.js'
 import { useUI } from '@store/ui/useUI.js'
-import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
+import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import { todayISO } from '@shared/lib/i18n/format.js'
 import { FOOD_DATABASE } from '@shared/lib/nutrition/calorie-dataset.js'
 import PageHeader from '@shared/ui/PageHeader.jsx'
@@ -87,10 +87,10 @@ export default function NutritionView() {
     ?? {
       id: greekYogurt.id,
       foodId: greekYogurt.id,
-      title: isFa ? 'ماست یونانی (۱۰۰ گرم)' : 'Greek yogurt (100 g)',
+      title: t("Greek yogurt (100 g)"),
       type: 'protein',
       amount: 100,
-      unit: isFa ? 'گرم' : 'g',
+      unit: t("g"),
       proteinGrams: greekYogurt.proteinPer100g,
       icon: 'cup',
       tone: 'mint',
@@ -144,7 +144,7 @@ export default function NutritionView() {
     update(s => {
       s.nutrition = addNutritionEntry(s.nutrition, selectedIso, entry)
     })
-    toast(isFa ? 'مصرف ثبت شد' : 'Intake logged')
+    toast(t("Intake logged"))
   }
 
   const handleToggleVitamin = vId => {
@@ -163,14 +163,14 @@ export default function NutritionView() {
     update(s => {
       s.nutrition = removeNutritionEntry(s.nutrition, selectedIso, entryId)
     })
-    toast(isFa ? 'مورد حذف شد' : 'Item deleted')
+    toast(t("Item deleted"))
   }
 
   const handleUpdateFoodEntry = (entryId, changes) => {
     update(s => {
       s.nutrition = updateNutritionEntry(s.nutrition, selectedIso, entryId, changes)
     })
-    toast(isFa ? 'مقدار مصرف به‌روز شد' : 'Intake updated')
+    toast(t("Intake updated"))
   }
 
   const handleUpdateTargets = newTargets => {
@@ -181,7 +181,7 @@ export default function NutritionView() {
         ...newTargets,
       }
     })
-    toast(isFa ? 'اهداف تغذیه به‌روزرسانی شد' : 'Targets updated')
+    toast(t("Targets updated"))
   }
 
   const handleUpdatePresets = updatePresets => {
@@ -195,17 +195,17 @@ export default function NutritionView() {
     <div className="nutrition-detail narrow pb-28 relative isolate min-h-screen">
       {/* 1. Universal Centralized Page Header */}
       <PageHeader
-        title={isFa ? 'تغذیه و مکمل' : 'Nutrition'}
+        title={t("Nutrition")}
         icon="pill"
-        subtitle={isFa ? 'ثبت مصرف و پیگیری هدف‌ها' : 'Log intake and track targets'}
+        subtitle={t("Log intake and track targets")}
         iconColor="blue"
         iconSize="md"
         heroImage="hero-nutrition.webp"
         onBack={() => (window.history.length > 1 ? nav(-1) : nav('/home'))}
         onShare={() => setShowShareDialog(true)}
-        shareTitle={isFa ? 'اشتراک‌گذاری خلاصه تغذیه' : 'Share nutrition summary'}
+        shareTitle={t("Share nutrition summary")}
         onInfo={() => setShowInfoDialog(true)}
-        infoTitle={isFa ? 'راهنمای علمی پروتئین و مکمل‌ها' : 'Nutrition & supplements guide'}
+        infoTitle={t("Nutrition & supplements guide")}
       />
 
       <div className="mb-4">
@@ -216,11 +216,11 @@ export default function NutritionView() {
           showBiofeedback={false}
           tone="blue"
           icon="pill"
-          title={isFa ? 'تقویم تغذیه و پروتئین' : 'Nutrition Calendar'}
+          title={t("Nutrition Calendar")}
         />
       </div>
 
-      <nav aria-label={isFa ? 'بخش‌های تغذیه' : 'Nutrition sections'} className="mb-4 grid grid-cols-3 gap-1 rounded-2xl border border-[var(--sep)] bg-[var(--surface-2)] p-1">
+      <nav aria-label={t("Nutrition sections")} className="mb-4 grid grid-cols-3 gap-1 rounded-2xl border border-[var(--sep)] bg-[var(--surface-2)] p-1">
         {[
           ['log', 'ثبت روزانه', 'Daily log'],
           ['analytics', 'روندها', 'Trends'],
@@ -275,8 +275,8 @@ export default function NutritionView() {
             <div className="mb-3 flex items-center gap-2">
               <CardIcon name="utensils" tone="blue" size="md" />
               <div>
-                <h2 className="m-0 text-sm font-extrabold">{isFa ? 'ابزارهای تغذیه' : 'Nutrition tools'}</h2>
-                <p className="m-0 mt-0.5 text-xs text-[var(--label-2)]">{isFa ? 'ثبت آب، کالری و مدیریت برنامه غذایی' : 'Log water and calories or manage your meal plan'}</p>
+                <h2 className="m-0 text-sm font-extrabold">{t("Nutrition tools")}</h2>
+                <p className="m-0 mt-0.5 text-xs text-[var(--label-2)]">{t("Log water and calories or manage your meal plan")}</p>
               </div>
             </div>
             <div className="grid grid-cols-2 gap-2">
@@ -314,11 +314,11 @@ export default function NutritionView() {
           {nutritionBadgeScopes.length > 0 && (
             <div className="mt-4">
               <AchievementBadgesCard
-                title={isFa ? 'نشان‌های تغذیه و مکمل‌ها' : 'Nutrition & Supplement Badges'}
-                subtitle={isFa ? 'دستاوردهای ثبت مصرف و پایبندی' : 'Intake and adherence achievements'}
+                title={t("Nutrition & Supplement Badges")}
+                subtitle={t("Intake and adherence achievements")}
                 scopes={nutritionBadgeScopes}
                 accent="#2563EB"
-                unitLabel={isFa ? 'نشان' : 'Badge'}
+                unitLabel={t("Badge")}
               />
             </div>
           )}

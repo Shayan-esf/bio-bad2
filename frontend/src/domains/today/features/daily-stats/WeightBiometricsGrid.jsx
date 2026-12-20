@@ -5,9 +5,9 @@ import { fmtNum } from '@shared/lib/i18n/format.js'
 export default function WeightBiometricsGrid({ isFa, unit, latestWeekAvg, targetW, goalDelta, totalDelta }) {
   const distance = targetW ? goalDelta : totalDelta
   const metrics = [
-    { label: isFa ? 'میانگین هفتهٔ آخر' : 'Last logged week avg.', value: latestWeekAvg },
+    { label: t("Last logged week avg."), value: latestWeekAvg },
     {
-      label: targetW ? (isFa ? 'فاصله تا هدف' : t('To goal')) : (isFa ? 'تغییر کل' : t('Total change')),
+      label: targetW ? (t("To goal")) : (t("Total change")),
       value: targetW && distance != null ? Math.abs(distance) : distance,
       signed: !targetW,
     },

@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n-core.js'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { shareAchievementOf } from '@shared/ui/stat-widgets/widget-tiers.js'
 import { getPlanAchievement } from './plan-achievements.js'
@@ -43,29 +44,29 @@ export function buildPlanShareCard({ routines = [], isFa = true, coachName = '' 
     scope: 'plan',
     statKey: 'sets',
     isFa,
-    eyebrow: isFa ? 'کارنامهٔ برنامه تمرینی' : 'Training program report',
-    title: isFa ? 'برنامهٔ تمرینی من' : 'My training program',
+    eyebrow: t("Training program report"),
+    title: t("My training program"),
     subtitle: coachName ? (isFa ? `طراحی: ${coachName}` : `Coached by ${coachName}`) : '',
     hero: {
-      label: isFa ? 'ست‌های کاری در هفته' : 'Working sets per week',
+      label: t("Working sets per week"),
       value: num(stats.setsTotal),
-      unit: isFa ? 'ست' : 'sets',
+      unit: t("sets"),
       caption: isFa
         ? `${num(stats.exTotal)} حرکت در ${num(stats.routinesCount)} روز تمرین`
         : `${stats.exTotal} movements across ${stats.routinesCount} training days`,
       trend: stats.setsTotal > 0 ? 'up' : 'flat',
     },
     metrics: [
-      { label: isFa ? 'روز تمرین' : 'Training days', value: num(stats.routinesCount), sub: isFa ? 'در هفته' : 'per week', tone: 'accent' },
-      { label: isFa ? 'حرکات' : 'Movements', value: num(stats.exTotal), sub: isFa ? 'حرکت' : 'exercises', tone: 'accent2' },
-      { label: isFa ? 'میانگین ست' : 'Sets per lift', value: num(avgSets), sub: isFa ? 'برای هر حرکت' : 'per movement', tone: 'accent3' },
-      { label: isFa ? 'زمان تخمینی' : 'Estimated time', value: num(stats.estHours), sub: isFa ? 'ساعت در هفته' : 'hours weekly', tone: 'info' },
+      { label: t("Training days"), value: num(stats.routinesCount), sub: t("per week"), tone: 'accent' },
+      { label: t("Movements"), value: num(stats.exTotal), sub: t("exercises"), tone: 'accent2' },
+      { label: t("Sets per lift"), value: num(avgSets), sub: t("per movement"), tone: 'accent3' },
+      { label: t("Estimated time"), value: num(stats.estHours), sub: t("hours weekly"), tone: 'info' },
     ],
     chart: stats.perRoutine.length > 1
       ? {
         type: 'bars',
         points: stats.perRoutine.map((r, i) => ({ x: i, y: r.sets, label: r.name })),
-        caption: isFa ? 'ست‌های هر روز تمرین' : 'Sets per training day',
+        caption: t("Sets per training day"),
       }
       : null,
     achievement: shareAchievementOf(achievement),
@@ -125,29 +126,29 @@ export function buildRoutineShareCard({
     scope: `routine:${routine?.id || 'custom'}`,
     statKey: 'sets',
     isFa,
-    eyebrow: isFa ? 'کارت روتین تمرینی' : 'Workout Routine Card',
-    title: routine?.name || (isFa ? 'روتین تمرینی' : 'Workout Routine'),
+    eyebrow: t("Workout Routine Card"),
+    title: routine?.name || (t("Workout Routine")),
     subtitle: subtitleParts.join(' · '),
     hero: {
-      label: isFa ? 'حجم کل این جلسه' : 'Total session volume',
+      label: t("Total session volume"),
       value: num(setsTotal),
-      unit: isFa ? 'ست' : 'sets',
+      unit: t("sets"),
       caption: isFa
         ? `${num(items.length)} حرکت · حدود ${num(estMinutes)} دقیقه`
         : `${items.length} exercises · ~${estMinutes} min`,
       trend: setsTotal > 0 ? 'up' : 'flat',
     },
     metrics: [
-      { label: isFa ? 'تعداد حرکات' : 'Exercises', value: num(items.length), sub: isFa ? 'حرکت' : 'movements', tone: 'accent' },
-      { label: isFa ? 'ست‌های کل' : 'Total sets', value: num(setsTotal), sub: isFa ? 'ست کاری' : 'working sets', tone: 'accent2' },
-      { label: isFa ? 'عضلات درگیر' : 'Muscles hit', value: num(workedMuscles.length), sub: isFa ? 'گروه عضلانی' : 'muscle groups', tone: 'accent3' },
-      { label: isFa ? 'مدت تخمینی' : 'Est. duration', value: num(estMinutes), sub: isFa ? 'دقیقه' : 'minutes', tone: 'info' },
+      { label: t("Exercises"), value: num(items.length), sub: t("movements"), tone: 'accent' },
+      { label: t("Total sets"), value: num(setsTotal), sub: t("working sets"), tone: 'accent2' },
+      { label: t("Muscles hit"), value: num(workedMuscles.length), sub: t("muscle groups"), tone: 'accent3' },
+      { label: t("Est. duration"), value: num(estMinutes), sub: t("minutes"), tone: 'info' },
     ],
     chart: perExercise.length > 1
       ? {
         type: 'bars',
         points: perExercise,
-        caption: isFa ? 'تعداد ست به تفکیک حرکت' : 'Sets per exercise',
+        caption: t("Sets per exercise"),
       }
       : null,
     achievement: shareAchievementOf(achievement),
@@ -155,8 +156,8 @@ export function buildRoutineShareCard({
       ? (isFa ? `عضلات هدف: ${workedMuscles.slice(0, 4).join('، ')}` : `Targets: ${workedMuscles.slice(0, 4).join(', ')}`)
       : achievement.basis,
     quote: routine?.excludeFromProgression
-      ? (isFa ? 'ریکاوری فعال و دی‌لود بخشی از پیشرفت هوشمند است.' : 'Smart deloading is part of long-term progression.')
-      : (isFa ? 'برنامهٔ خوب، حدس نیست؛ حجم قابل اندازه‌گیری است.' : 'A good program is not a guess — it is measurable volume.'),
+      ? (t("Smart deloading is part of long-term progression."))
+      : (t("A good program is not a guess — it is measurable volume.")),
     hashtags: isFa ? ['#بیوپاد', '#روتین_تمرینی', '#بدنسازی'] : ['#BioPad', '#WorkoutRoutine', '#Strength'],
     themeId: COLOR_TO_SHARE_THEME[routine?.color] || 'plasma',
     formatId: 'story',

@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import { useState, useMemo } from 'react'
 import Icon from '@shared/ui/Icon.jsx'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
@@ -40,7 +41,7 @@ export default function GroceryListCard({
     const text = formatGroceryListText(groups, { isFa, checkedIds })
     const ok = await copyText(text)
     if (ok) {
-      onCopySuccess(isFa ? 'لیست خرید در حافظه کپی شد' : 'Grocery list copied')
+      onCopySuccess(t("Grocery list copied"))
     }
   }
 
@@ -62,7 +63,7 @@ export default function GroceryListCard({
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-1.5">
               <strong className="text-sm font-black text-[var(--label)]">
-                {isFa ? 'لیست خرید خودکار' : 'Smart grocery list'}
+                {t("Smart grocery list")}
               </strong>
               {totalItems > 0 && (
                 <span className="rounded-full bg-emerald-500/12 px-2 py-0.5 text-[10px] font-extrabold tabular-nums text-emerald-700 dark:text-emerald-300">
@@ -119,7 +120,7 @@ export default function GroceryListCard({
                       onClick={onClearChecked}
                       className="cursor-pointer rounded-xl bg-[var(--surface-2)] px-2.5 py-1.5 text-[11px] font-bold text-[var(--label-2)]"
                     >
-                      {isFa ? 'پاک‌کردن تیک‌ها' : 'Reset'}
+                      {t("Reset")}
                     </button>
                   )}
                   <button
@@ -128,7 +129,7 @@ export default function GroceryListCard({
                     className="inline-flex cursor-pointer items-center gap-1 rounded-xl bg-emerald-600 px-3 py-1.5 text-[11px] font-extrabold text-white hover:bg-emerald-700"
                   >
                     <Icon name="clipboard" size={13} />
-                    <span>{isFa ? 'کپی لیست' : 'Copy'}</span>
+                    <span>{t("Copy")}</span>
                   </button>
                 </div>
               </div>

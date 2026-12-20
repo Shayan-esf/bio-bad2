@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import React from 'react'
 import Icon from '@shared/ui/Icon.jsx'
 
@@ -26,14 +27,14 @@ export default function AccountIdentitySection({
   return (
     <div>
       <div className="text-[11.5px] font-extrabold text-[var(--label-3)] mb-2 px-1">
-        {isFa ? 'اطلاعات هویتی و همراه هوشمند' : 'Identity & Companion'}
+        {t("Identity & Companion")}
       </div>
       <div className="rounded-2xl bg-[var(--surface-card)] border border-black/5 dark:border-white/5 divide-y divide-[var(--sep)] shadow-sm overflow-hidden">
         {/* Full Name */}
         <div className="p-3.5 flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
             <Icon name="person" style={{ fontSize: 16, color: '#0284C7' }} />
-            <span className="text-[12.5px] font-bold text-[var(--label)]">{isFa ? 'نام و نام خانوادگی' : 'Full Name'}</span>
+            <span className="text-[12.5px] font-bold text-[var(--label)]">{t("Full Name")}</span>
           </div>
           <input
             type="text"
@@ -42,7 +43,7 @@ export default function AccountIdentitySection({
               setFullName(e.target.value)
               onFieldChange('fullName', e.target.value)
             }}
-            placeholder={isFa ? 'نام شما' : 'Your Name'}
+            placeholder={t("Your Name")}
             className="text-end text-[12.5px] font-bold text-[var(--label)] bg-transparent border-0 focus:outline-none max-w-[170px]"
           />
         </div>
@@ -51,7 +52,7 @@ export default function AccountIdentitySection({
         <div className="p-3.5 flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
             <Icon name="phone" style={{ fontSize: 16, color: '#0284C7' }} />
-            <span className="text-[12.5px] font-bold text-[var(--label)]">{isFa ? 'شماره همراه' : 'Phone'}</span>
+            <span className="text-[12.5px] font-bold text-[var(--label)]">{t("Phone")}</span>
           </div>
           <input
             type="text"
@@ -70,7 +71,7 @@ export default function AccountIdentitySection({
         <div className="p-3.5 flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
             <Icon name="mail" style={{ fontSize: 16, color: '#0284C7' }} />
-            <span className="text-[12.5px] font-bold text-[var(--label)]">{isFa ? 'ایمیل' : 'Email'}</span>
+            <span className="text-[12.5px] font-bold text-[var(--label)]">{t("Email")}</span>
           </div>
           <input
             type="email"
@@ -89,7 +90,7 @@ export default function AccountIdentitySection({
         <div className="p-3.5 flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
             <Icon name="calendar" style={{ fontSize: 16, color: '#0284C7' }} />
-            <span className="text-[12.5px] font-bold text-[var(--label)]">{isFa ? 'تاریخ تولد (شمسی)' : 'Birth Date'}</span>
+            <span className="text-[12.5px] font-bold text-[var(--label)]">{t("Birth Date")}</span>
           </div>
           <input
             type="text"
@@ -107,7 +108,7 @@ export default function AccountIdentitySection({
         <div className="p-3.5 flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
             <Icon name="figureStrength" style={{ fontSize: 16, color: '#0284C7' }} />
-            <span className="text-[12.5px] font-bold text-[var(--label)]">{isFa ? 'جنسیت' : 'Gender'}</span>
+            <span className="text-[12.5px] font-bold text-[var(--label)]">{t("Gender")}</span>
           </div>
           <div className="flex items-center gap-1 bg-[var(--surface-2)] p-0.5 rounded-xl">
             <button
@@ -120,7 +121,7 @@ export default function AccountIdentitySection({
                 gender === 'male' ? 'bg-[#0284C7] text-white shadow-sm' : 'text-[var(--label-2)]'
               }`}
             >
-              {isFa ? 'آقا' : 'Male'}
+              {t("Male")}
             </button>
             <button
               type="button"
@@ -132,7 +133,7 @@ export default function AccountIdentitySection({
                 gender === 'female' ? 'bg-[#0284C7] text-white shadow-sm' : 'text-[var(--label-2)]'
               }`}
             >
-              {isFa ? 'خانم' : 'Female'}
+              {t("Female")}
             </button>
           </div>
         </div>
@@ -141,7 +142,7 @@ export default function AccountIdentitySection({
         <div className="p-3.5 flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
             <Icon name="globe" style={{ fontSize: 16, color: '#0284C7' }} />
-            <span className="text-[12.5px] font-bold text-[var(--label)]">{isFa ? 'کشور و شهر' : 'Country & City'}</span>
+            <span className="text-[12.5px] font-bold text-[var(--label)]">{t("Country & City")}</span>
           </div>
           <div className="flex items-center gap-1.5">
             <input
@@ -151,7 +152,7 @@ export default function AccountIdentitySection({
                 setCity(e.target.value)
                 onFieldChange('city', e.target.value)
               }}
-              placeholder={isFa ? 'شهر' : 'City'}
+              placeholder={t("City")}
               className="text-end text-[12px] font-bold text-[var(--label)] bg-[var(--surface-2)] px-2 py-1 rounded-lg border-0 focus:outline-none max-w-[90px]"
             />
             <span className="text-[11px] text-[var(--label-3)]">/</span>
@@ -162,7 +163,7 @@ export default function AccountIdentitySection({
                 setCountry(e.target.value)
                 onFieldChange('country', e.target.value)
               }}
-              placeholder={isFa ? 'کشور' : 'Country'}
+              placeholder={t("Country")}
               className="text-end text-[12px] font-bold text-[var(--label)] bg-[var(--surface-2)] px-2 py-1 rounded-lg border-0 focus:outline-none max-w-[70px]"
             />
           </div>
@@ -173,8 +174,8 @@ export default function AccountIdentitySection({
           <div className="flex items-center gap-2.5">
             <Icon name="sparkles" style={{ fontSize: 16, color: '#F59E0B' }} />
             <div>
-              <div className="text-[12.5px] font-bold text-[var(--label)]">{isFa ? 'همراه هوشمند ۳بعدی' : '3D Companion'}</div>
-              <div className="text-[10px] text-[var(--label-3)]">{isFa ? 'نام و استایل کاراکتر مربی' : 'Companion mascot name'}</div>
+              <div className="text-[12.5px] font-bold text-[var(--label)]">{t("3D Companion")}</div>
+              <div className="text-[10px] text-[var(--label-3)]">{t("Companion mascot name")}</div>
             </div>
           </div>
           <div className="flex items-center gap-1.5">

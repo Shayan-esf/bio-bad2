@@ -11,7 +11,10 @@
 
 // What the picker offers today.
 export const ROUTINE_GLYPHS = [
+  'chest', 'back', 'shoulders', 'triceps', 'forearms',
+  'glutes', 'quads', 'hamstrings', 'calves', 'traps',
   'figureStrength', 'arm', 'abs', 'legs', 'pullup',
+  'pushup', 'squat', 'deadlift', 'benchPress', 'core',
   'dumbbell', 'barbell', 'kettlebell', 'plate', 'machine',
   'figureRun', 'bike', 'swim', 'boxing', 'timer',
   'stretch', 'moon', 'heart', 'flame', 'bolt'

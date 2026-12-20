@@ -1,5 +1,5 @@
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
-import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
+import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import Icon from '@shared/ui/Icon.jsx'
 import CardHeader from '@shared/ui/CardHeader.jsx'
 
@@ -28,32 +28,32 @@ export default function CycleFertileWindowCard({
 
   const adviceText = (() => {
     if (mode === 'conceive') {
-      if (peak) return isFa ? 'بهترین روزهای اقدام. یک روز در میان، مؤثرترین الگو است.' : 'Optimal conception window. Intercourse every other day is most effective.'
-      if (open) return isFa ? 'پنجره باز است — از امروز تا پایان آن بیشترین شانس را داری.' : 'Window is open — highest probability from today through window close.'
+      if (peak) return t("Optimal conception window. Intercourse every other day is most effective.")
+      if (open) return t("Window is open — highest probability from today through window close.")
       return isFa ? `تا ${toPersianDigits(daysToOpen)} روز دیگر پنجره باز می‌شود؛ از حالا فولیک اسید را منظم بخور.` : `Window opens in ${daysToOpen} days; maintain daily folic acid.`
     }
     if (mode === 'prevent') {
-      if (peak) return isFa ? 'پرخطرترین روزهای چرخه. امروز حتماً از روش دوم استفاده کن.' : 'Highest risk days. Secondary barrier method strongly advised today.'
-      if (open) return isFa ? 'پنجره باز است؛ در این روزها فقط به دما تکیه نکن.' : 'Fertile window is open; do not rely solely on temperature.'
-      return isFa ? 'هنوز در روزهای کم‌خطر هستی، اما پنجره نزدیک است.' : 'Currently lower risk, but window approaching.'
+      if (peak) return t("Highest risk days. Secondary barrier method strongly advised today.")
+      if (open) return t("Fertile window is open; do not rely solely on temperature.")
+      return t("Currently lower risk, but window approaching.")
     }
-    if (peak) return isFa ? 'اوج استروژن: بیشترین انرژی و توان چرخه، همین روزهاست.' : 'Estrogen peak: maximum energy and neuromuscular power window.'
-    if (open) return isFa ? 'استروژن رو به بالاست — تمرین و تمرکز این روزها بهتر جواب می‌دهد.' : 'Estrogen rising — high training and focus response.'
+    if (peak) return t("Estrogen peak: maximum energy and neuromuscular power window.")
+    if (open) return t("Estrogen rising — high training and focus response.")
     return isFa ? `تا ${toPersianDigits(daysToOpen)} روز دیگر وارد پرانرژی‌ترین روزهای چرخه می‌شوی.` : `Entering highest energy phase in ${daysToOpen} days.`
   })()
 
   const signs = [
-    { icon: 'drop', text: isFa ? 'ترشح شفاف و کش‌دار' : 'Clear stretchy discharge' },
-    { icon: 'thermometer', text: isFa ? 'دمای پایه هنوز پایین' : 'Baseline BBT still low' },
-    { icon: 'bolt', text: isFa ? 'انرژی و میل بیشتر' : 'High energy & drive' },
-    { icon: 'heart', text: isFa ? 'حساسیت خفیف سینه' : 'Mild breast tenderness' },
+    { icon: 'drop', text: t("Clear stretchy discharge") },
+    { icon: 'thermometer', text: t("Baseline BBT still low") },
+    { icon: 'bolt', text: t("High energy & drive") },
+    { icon: 'heart', text: t("Mild breast tenderness") },
   ]
 
   return (
     <div className="rounded-[24px] bg-white dark:bg-slate-900 border border-slate-200/60 dark:border-white/10 shadow-[0_2px_12px_rgba(0,0,0,0.03)] p-4 text-start mb-4">
       {/* 1. Header */}
       <CardHeader
-        title={isFa ? 'پنجره‌ی باروری' : 'Fertile Window'}
+        title={t("Fertile Window")}
         icon="sparkles"
         tone={peak ? 'cyan' : 'mint'}
         showOpen={false}
@@ -64,9 +64,9 @@ export default function CycleFertileWindowCard({
             style={{ backgroundColor: `${accent}1F`, color: accent }}
           >
             {peak
-              ? (isFa ? 'اوج' : 'Peak')
+              ? (t("Peak"))
               : open
-              ? (isFa ? 'باز' : 'Open')
+              ? (t("Open"))
               : (isFa ? `تا ${toPersianDigits(daysToOpen)} روز دیگر` : `Opens in ${daysToOpen} days`)}
           </div>
         }
@@ -132,7 +132,7 @@ export default function CycleFertileWindowCard({
 
       {/* 4. Natural Bodily Signs */}
       <span className="text-[10px] font-bold text-[#777677] dark:text-slate-400 block mb-1.5">
-        {isFa ? 'نشانه‌های همین روزها' : 'Signs of these days'}
+        {t("Signs of these days")}
       </span>
 
       <div className="flex flex-wrap gap-1.5">

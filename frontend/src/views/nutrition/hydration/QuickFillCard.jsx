@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import { useState } from 'react'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import Icon from '@shared/ui/Icon.jsx'
@@ -38,11 +39,11 @@ export function QuickFillCard({ hyd, defaultCupMl = 250, isFa, onAddWater, onUnd
           <CardIcon name="drop" tone="blue" size="sm" />
           <div className="min-w-0">
             <h3 className="m-0 text-sm font-black text-(--label)">
-              {isFa ? 'ثبت سریع آب و نوشیدنی' : 'Quick Log Hydration'}
+              {t("Quick Log Hydration")}
             </h3>
             <p className="m-0 mt-0.5 text-[11px] text-(--label-2)">
               {activeBev.id === 'water'
-                ? (isFa ? 'یک لمس برای ثبت حجم نوشیده‌شده' : 'One tap to log water intake')
+                ? (t("One tap to log water intake"))
                 : (isFa
                     ? `${activeBev.labelFa} · ضریب آبرسانی ${toPersianDigits(Math.round(activeBev.factor * 100))}٪`
                     : `${activeBev.labelEn} · ${Math.round(activeBev.factor * 100)}% hydration factor`)}
@@ -57,7 +58,7 @@ export function QuickFillCard({ hyd, defaultCupMl = 250, isFa, onAddWater, onUnd
             className="inline-flex min-h-9 shrink-0 cursor-pointer items-center gap-1 rounded-xl border border-black/5 bg-(--surface-2) px-2.5 text-[11px] font-bold text-(--label) transition-colors hover:bg-(--surface-3) dark:border-white/5"
           >
             <Icon name="arrowPath" size={12} />
-            <span>{isFa ? 'لغو آخرین' : 'Undo'}</span>
+            <span>{t("Undo")}</span>
           </button>
         )}
       </div>
@@ -120,7 +121,7 @@ export function QuickFillCard({ hyd, defaultCupMl = 250, isFa, onAddWater, onUnd
           className="mb-2.5 flex min-h-10 w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-teal-500/25 bg-teal-500/10 px-3 text-xs font-extrabold text-teal-700 transition-colors hover:bg-teal-500/15 dark:text-teal-300"
         >
           <Icon name="dumbbell" size={14} />
-          <span>{isFa ? 'ثبت آب حین تمرین (+۵۰۰ میلی‌لیتر)' : 'Log Intra-Workout Water (+500ml)'}</span>
+          <span>{t("Log Intra-Workout Water (+500ml)")}</span>
         </button>
       )}
 
@@ -132,13 +133,13 @@ export function QuickFillCard({ hyd, defaultCupMl = 250, isFa, onAddWater, onUnd
           className="flex min-h-10 w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-dashed border-black/15 bg-transparent px-3 text-xs font-bold text-(--label-2) transition-colors hover:border-sky-500/40 hover:text-sky-600 dark:border-white/15"
         >
           <Icon name="plus" size={14} />
-          <span>{isFa ? 'ورود مقدار دلخواه (میلی‌لیتر)' : 'Enter custom amount (ml)'}</span>
+          <span>{t("Enter custom amount (ml)")}</span>
         </button>
       ) : (
         <div className="mt-2 flex items-center gap-2">
           <TextField
             type="number"
-            placeholder={isFa ? 'مثلاً ۳۵۰' : 'e.g. 350'}
+            placeholder={t("e.g. 350")}
             value={customAmount}
             onChange={e => setCustomAmount(e.target.value)}
             style={{ flex: 1 }}
@@ -149,10 +150,10 @@ export function QuickFillCard({ hyd, defaultCupMl = 250, isFa, onAddWater, onUnd
             onClick={() => add(customAmount, 'custom')}
             disabled={!Number(customAmount) || Number(customAmount) <= 0}
           >
-            {isFa ? 'افزودن' : 'Add'}
+            {t("Add")}
           </Button>
           <Button variant="ghost" onClick={() => setShowCustomInput(false)}>
-            {isFa ? 'انصراف' : 'Cancel'}
+            {t("Cancel")}
           </Button>
         </div>
       )}

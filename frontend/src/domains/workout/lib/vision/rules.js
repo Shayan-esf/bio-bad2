@@ -26,16 +26,16 @@ export const LANDMARK_INDEXES = {
 export const DEFAULT_RULES = {
   front_raise: {
     id: 'front_raise',
-    name: 'نشر جلو',
+    name: 'Front Raise',
     aliases: ['0387', '1230', '4341', '6075', 'front raise', 'alternate front raise', 'نشر جلو', 'نشر از جلو'],
     category: 'shoulders',
     primaryJoint: 'shoulder',
     bilateral: true,
     metric: 'jointAngle',
     preferredOrientation: 'side',
-    angleLabel: 'زاویه شانه',
-    framingHint: 'کمی به نیم‌رخ بایست تا لگن، شانه و آرنج داخل کادر باشند.',
-    startHint: 'دست را صاف از جلو تا هم‌سطح شانه بالا بیاور و برگردان.',
+    angleLabel: 'Shoulder angle',
+    framingHint: 'Turn slightly sideways so your hip, shoulder, and elbow stay in frame.',
+    startHint: 'Raise your straight arm forward to shoulder height, then lower it back down.',
     angleJoints: { left: [23, 11, 13], right: [24, 12, 14] },
     thresholds: { readyAngle: 18, startEccentric: 32, fullRom: 85, parallelRom: 72, partialCutoff: 48, lockoutAngle: 30 },
     minEccentricMs: 180,
@@ -48,15 +48,15 @@ export const DEFAULT_RULES = {
   },
   lateral_raise: {
     id: 'lateral_raise',
-    name: 'نشر جانب',
+    name: 'Lateral Raise',
     aliases: ['0334', '0178', '0584', '2234', 'lateral raise', 'side raise', 'نشر جانب', 'نشر از جانب', 'نشر طرفین', 'نشر بغل'],
     category: 'shoulders',
     primaryJoint: 'shoulder',
     metric: 'jointAngle',
     preferredOrientation: 'front',
-    angleLabel: 'زاویه بازو',
-    framingHint: 'روبه‌روی دوربین بایست تا لگن، شانه و آرنج در کادر باشند.',
-    startHint: 'بازو را از کنار بدن بالا بیاور و دوباره به حالت شروع برگردان.',
+    angleLabel: 'Arm angle',
+    framingHint: 'Face the camera so your hip, shoulder, and elbow stay in frame.',
+    startHint: 'Raise your arm out to the side, then return to the start position.',
     angleJoints: { left: [23, 11, 13], right: [24, 12, 14] },
     thresholds: { readyAngle: 16, startEccentric: 29, fullRom: 85, parallelRom: 75, partialCutoff: 45, lockoutAngle: 24 },
     minEccentricMs: 180,
@@ -69,7 +69,11 @@ export const DEFAULT_RULES = {
   },
   squat: {
     id: 'squat',
-    name: 'اسکات',
+    preferredOrientation: 'side',
+    framingHint: 'Show your shoulder, hip, knee, and ankle from the side. Knee alignment is checked from the front.',
+    startHint: 'Stand tall to start your squat.',
+    angleLabel: 'Knee angle',
+    name: 'Squat',
     aliases: ['0043', '0026', 'barbell squat', 'dumbbell squat', 'bodyweight squat', 'goblet squat', 'اسکات'],
     category: 'legs',
     primaryJoint: 'knee',
@@ -89,21 +93,19 @@ export const DEFAULT_RULES = {
       fullRom: 85,
       parallelRom: 95,
       partialCutoff: 115,
-      lockoutAngle: 165,
+      lockoutAngle: 158,
     },
-    tempo: { idealLowerSec: 2.5, maxLowerSpeedMps: 0.85, minLoweringSec: 0.9 },
+    tempo: { idealLowerSec: 3, idealHoldSec: 1, idealWorkSec: 1, maxLowerSpeedMps: 0.85, minLoweringSec: 0.9 },
     faults: {
       kneeValgus: {
         id: 'knee_valgus',
-        nameFa: 'انحراف زانو به داخل',
-        nameEn: 'Knee Valgus',
-        cueFa: 'زانوها به سمت بیرون',
+        name: 'Knee Valgus',
+        cue: 'Keep your knees aligned with your toes',
       },
       excessiveForwardLean: {
         id: 'excessive_lean',
-        nameFa: 'خم شدن بیش از حد بالاتنه',
-        nameEn: 'Excessive Forward Lean',
-        cueFa: 'سینه را بالا نگه دار',
+        name: 'Excessive Forward Lean',
+        cue: 'Keep your chest up',
       },
     },
     patternSignature: {
@@ -123,8 +125,8 @@ export const DEFAULT_RULES = {
   },
   bench_press: {
     id: 'bench_press',
-    name: 'پرس سینه و شنا',
-    aliases: ['0025', '0033', '0045', '0314', '0662', 'push up', 'barbell bench press', 'dumbbell bench press', 'شنا', 'پرس سینه'],
+    name: 'Bench Press',
+    aliases: ['0025', '0033', '0045', '0314', 'barbell bench press', 'dumbbell bench press', 'پرس سینه'],
     category: 'chest',
     primaryJoint: 'elbow',
     bilateral: true,
@@ -140,15 +142,14 @@ export const DEFAULT_RULES = {
       fullRom: 80,
       parallelRom: 90,
       partialCutoff: 110,
-      lockoutAngle: 160,
+      lockoutAngle: 154,
     },
     tempo: { idealLowerSec: 2.0, maxLowerSpeedMps: 0.72, minLoweringSec: 0.8 },
     faults: {
       elbowFlaring: {
         id: 'elbow_flaring',
-        nameFa: 'باز شدن بیش از حد آرنج‌ها',
-        nameEn: 'Elbow Flaring',
-        cueFa: 'آرنج‌ها را کمی جمع کن',
+        name: 'Elbow Flaring',
+        cue: 'Tuck your elbows slightly in',
       },
     },
     patternSignature: {
@@ -167,7 +168,7 @@ export const DEFAULT_RULES = {
   },
   bicep_curl: {
     id: 'bicep_curl',
-    name: 'جلو بازو',
+    name: 'Bicep Curl',
     aliases: ['0070', '0294', '0313', 'barbell curl', 'dumbbell curl', 'hammer curl', 'جلوبازو'],
     category: 'arms',
     primaryJoint: 'elbow',
@@ -184,15 +185,14 @@ export const DEFAULT_RULES = {
       fullRom: 55,
       parallelRom: 74,
       partialCutoff: 95,
-      lockoutAngle: 130,
+      lockoutAngle: 125,
     },
     tempo: { idealLowerSec: 2.0, maxLowerSpeedMps: 0.65, minLoweringSec: 0.75 },
     faults: {
       elbowDrift: {
         id: 'elbow_drift',
-        nameFa: 'حرکت آرنج‌ها به جلو',
-        nameEn: 'Elbow Drift',
-        cueFa: 'آرنج‌ها کنار پهلو ثابت',
+        name: 'Elbow Drift',
+        cue: 'Keep your elbows pinned to your sides',
       },
     },
     patternSignature: {
@@ -211,7 +211,7 @@ export const DEFAULT_RULES = {
   },
   deadlift: {
     id: 'deadlift',
-    name: 'ددلیفت',
+    name: 'Deadlift',
     aliases: ['0032', 'romanian deadlift', 'barbell deadlift', 'rdl', 'ددلیفت'],
     category: 'back_legs',
     primaryJoint: 'hip',
@@ -228,15 +228,14 @@ export const DEFAULT_RULES = {
       fullRom: 85,
       parallelRom: 95,
       partialCutoff: 110,
-      lockoutAngle: 170,
+      lockoutAngle: 163,
     },
     tempo: { idealLowerSec: 2.4, maxLowerSpeedMps: 0.80, minLoweringSec: 0.85 },
     faults: {
       spinalFlexion: {
         id: 'spinal_flexion',
-        nameFa: 'گرد شدن کمر',
-        nameEn: 'Spine Rounding',
-        cueFa: 'گودی کمر را حفظ کن',
+        name: 'Spine Rounding',
+        cue: 'Control your torso angle',
       },
     },
     patternSignature: {
@@ -255,7 +254,7 @@ export const DEFAULT_RULES = {
   },
   shoulder_press: {
     id: 'shoulder_press',
-    name: 'پرس سرشانه',
+    name: 'Shoulder Press',
     aliases: ['overhead press', 'military press', 'shoulder press', 'پرس سرشانه'],
     category: 'shoulders',
     primaryJoint: 'elbow',
@@ -272,15 +271,14 @@ export const DEFAULT_RULES = {
       fullRom: 165,
       parallelRom: 150,
       partialCutoff: 130,
-      lockoutAngle: 75,
+      lockoutAngle: 82,
     },
     tempo: { idealLowerSec: 2.0, maxLowerSpeedMps: 0.72, minLoweringSec: 0.75 },
     faults: {
       incompleteLockout: {
         id: 'incomplete_lockout',
-        nameFa: 'عدم قفل کامل دست‌ها',
-        nameEn: 'Incomplete Lockout',
-        cueFa: 'کامل تا بالا پرس کن',
+        name: 'Incomplete Lockout',
+        cue: 'Press all the way to the top',
       },
     },
     patternSignature: {
@@ -316,7 +314,7 @@ export const DEFAULT_RULES = {
    */
   side_bend: {
     id: 'side_bend',
-    name: 'خم شدن به پهلو',
+    name: 'Side Bend',
     aliases: [
       '0222', '0221', '5657', '2576',
       'cable side bend', 'side bend', 'dumbbell side bend', '45 degree side bend',
@@ -329,7 +327,7 @@ export const DEFAULT_RULES = {
     preferredOrientation: 'front',
     calibrated: true,
     // Shown at the "joint angle" slot of the HUD: there is no joint, the trunk is leaning.
-    angleLabel: 'شیب تنه',
+    angleLabel: 'Trunk tilt',
     focus: 'trunk',
     // Degrees of lean: ready ≈ upright, fullRom = a bend to about knee height.
     thresholds: {
@@ -340,8 +338,6 @@ export const DEFAULT_RULES = {
       partialCutoff: 15,
       lockoutAngle: 5,
     },
-    // A quarter-bend still counts, but is scored as a partial rep rather than ignored:
-    // 12° of real lean (≈ a hand to the ribs) is unambiguous; a 5° sway is not.
     minAngleSwing: 12,
     // One second down, one second up is textbook; 0.35 s still leaves room for brisk
     // reps while a landmark snap (100–200 ms) cannot produce a count.
@@ -353,9 +349,8 @@ export const DEFAULT_RULES = {
     faults: {
       excessiveSideBend: {
         id: 'excessive_side_bend',
-        nameFa: 'خم شدن بیش از حد به پهلو',
-        nameEn: 'Excessive Lateral Flexion',
-        cueFa: 'تا پایین‌تر از زانو خم نشو',
+        name: 'Excessive Lateral Flexion',
+        cue: 'Do not bend lower than your knee',
       },
     },
     patternSignature: {
@@ -381,70 +376,92 @@ for (const [id, rule] of Object.entries(DEFAULT_RULES)) {
 }
 
 
+// The elbow cycle is shared, but a bench reference and its faults cannot evaluate a push-up.
+export const PUSH_UP_RULE = {
+  id: 'push_up',
+  name: 'Push-up',
+  category: 'chest',
+  metric: 'jointAngle',
+  primaryJoint: 'elbow',
+  preferredOrientation: 'side',
+  bilateral: true,
+  angleJoints: DEFAULT_RULES.bench_press.angleJoints,
+  angleLabel: 'Elbow angle',
+  framingHint: 'Place the camera to your side so your shoulder, elbow, wrist, hip, and ankle are visible.',
+  startHint: 'Set up in a push-up position with arms extended.',
+  thresholds: { readyAngle: 155, startEccentric: 133, fullRom: 85, parallelRom: 100, partialCutoff: 115, lockoutAngle: 145 },
+  loweringPhase: 'first',
+  tempo: { idealLowerSec: 2, idealHoldSec: 0.5, idealWorkSec: 1, minLoweringSec: 0.8 },
+  faults: {
+    bodyLine: { id: 'body_line', name: 'Body line', cue: 'Keep your shoulder, hip, and ankle in a straight line' },
+  },
+  patternSignature: { primaryJoints: ['elbow', 'shoulder'], forbiddenDominantJoints: ['knee'] },
+};
+
 export const TIMED_RULES = {
   plank: {
     id: 'plank',
-    name: 'پلانک',
+    name: 'Plank',
     aliases: ['plank', 'forearm plank', 'high plank', 'elbow plank', 'پلانک'],
     category: 'core',
     primaryJoint: 'hip',
     bilateral: false,
     metric: 'isometricHold',
     preferredOrientation: 'side',
-    angleLabel: 'امتداد بدن',
-    framingHint: 'از نیم‌رخ در کادر قرار بگیر تا شانه، لگن و مچ پا دیده شوند.',
-    startHint: 'بدن را در یک خط صاف نگه دار تا تایمر شروع شود.',
+    angleLabel: 'Body line',
+    framingHint: 'Position yourself sideways so your shoulder, hip, and ankle are visible.',
+    startHint: 'Hold your body in a straight line to start the timer.',
     angleJoints: { left: [11, 23, 27], right: [12, 24, 28] },
     thresholds: { minAngle: 148, maxAngle: 185, fullRom: 175, readyAngle: 175 },
-    holdCueFa: 'کمر را صاف نگه دار و شکم را منقبض کن',
+    holdCue: 'Keep your back flat and brace your core',
   },
   side_plank: {
     id: 'side_plank',
-    name: 'پلانک پهلو',
+    name: 'Side Plank',
     aliases: ['side plank', 'side bridge', 'پلانک پهلو', 'پلانک جانبی'],
     category: 'core',
     primaryJoint: 'hip',
     bilateral: false,
     metric: 'isometricHold',
     preferredOrientation: 'front',
-    angleLabel: 'امتداد پهلو',
-    framingHint: 'روبه‌روی دوربین در حالت پلانک پهلو قرار بگیر.',
-    startHint: 'لگن را بالا نگه دار تا شانه، لگن و مچ پا در یک خط باشند.',
+    angleLabel: 'Side line',
+    framingHint: 'Face the camera in a side plank position.',
+    startHint: 'Keep your hips lifted so your shoulder, hip, and ankle align.',
     angleJoints: { left: [11, 23, 27], right: [12, 24, 28] },
     thresholds: { minAngle: 148, maxAngle: 185, fullRom: 175, readyAngle: 175 },
-    holdCueFa: 'لگن را پایین نینداز',
+    holdCue: 'Do not let your hips drop',
   },
   wall_sit: {
     id: 'wall_sit',
-    name: 'وال‌سیت',
+    name: 'Wall Sit',
     aliases: ['wall sit', 'wall squat', 'وال سیت', 'وال‌سیت', 'نشستن کنار دیوار'],
     category: 'legs',
     primaryJoint: 'knee',
     bilateral: false,
     metric: 'isometricHold',
     preferredOrientation: 'side',
-    angleLabel: 'زاویه زانو',
-    framingHint: 'از نیم‌رخ در کادر باش تا لگن، زانو و مچ پا دیده شوند.',
-    startHint: 'زانوها را حدود ۹۰ درجه خم کن و ثابت بمان.',
+    angleLabel: 'Knee angle',
+    framingHint: 'Position yourself sideways so your hip, knee, and ankle are visible.',
+    startHint: 'Bend your knees near 90 degrees and hold steady.',
     angleJoints: { left: [23, 25, 27], right: [24, 26, 28] },
     thresholds: { minAngle: 72, maxAngle: 118, fullRom: 90, readyAngle: 90 },
-    holdCueFa: 'زانوها را نزدیک ۹۰ درجه نگه دار',
+    holdCue: 'Keep your knees near 90 degrees',
   },
   dead_hang: {
     id: 'dead_hang',
-    name: 'آویزان شدن از بارفیکس',
+    name: 'Dead Hang',
     aliases: ['3297', 'dead hang', 'active hang', 'arch hang', 'آویزان', 'دد هنگ'],
     category: 'back',
     primaryJoint: 'shoulder',
     bilateral: true,
     metric: 'isometricHold',
     preferredOrientation: 'front',
-    angleLabel: 'کشش شانه',
-    framingHint: 'روبه‌روی دوربین باش تا لگن، شانه و آرنج در کادر باشند.',
-    startHint: 'با دست‌های کشیده آویزان بمان تا تایمر بشمارد.',
+    angleLabel: 'Shoulder extension',
+    framingHint: 'Face the camera so your hip, shoulder, and elbow stay in frame.',
+    startHint: 'Hang with straight arms so the timer counts.',
     angleJoints: { left: [23, 11, 13], right: [24, 12, 14] },
     thresholds: { minAngle: 140, maxAngle: 185, fullRom: 170, readyAngle: 170 },
-    holdCueFa: 'دست‌ها را صاف نگه دار',
+    holdCue: 'Keep your arms straight',
   },
 };
 
@@ -461,7 +478,7 @@ export function findTimedVisionRule(id = '', name = '', ex = null) {
   if (/wall sit|wall squat|وال\s*سیت|نشستن کنار دیوار/.test(normName)) return TIMED_RULES.wall_sit;
   if (/dead hang|active hang|arch hang|دد هنگ|آویزان/.test(normName)) return TIMED_RULES.dead_hang;
   if (ex?.cat === 'isometric' || /\bhold\b/.test(normName)) {
-    return { ...TIMED_RULES.plank, id: `timed_${normId || 'hold'}`, name: name || ex?.n || 'نگه‌داری' };
+    return { ...TIMED_RULES.plank, id: `timed_${normId || 'hold'}`, name: name || ex?.n || 'Hold' };
   }
   return null;
 }
@@ -472,6 +489,8 @@ export function findClientVisionRule(id = '', name = '', ex = null) {
   const normName = String(name || ex?.n || '').toLowerCase()
     .replace(/[يى]/g, 'ی').replace(/ك/g, 'ک').replace(/[\u200c_-]/g, ' ').replace(/\s+/g, ' ').trim();
 
+  if (['0662', '2881', 'push_up', 'push-up', 'push up', 'pushup', 'شنا'].includes(normId) ||
+      /\bpush ?ups?\b|^شنا(?:\s|$)/.test(normName)) return PUSH_UP_RULE;
   for (const rule of Object.values(DEFAULT_RULES)) {
     if (rule.id === normId || rule.aliases.includes(normId)) return rule;
   }
@@ -481,7 +500,7 @@ export function findClientVisionRule(id = '', name = '', ex = null) {
       !/\b(?:leg|hip|rear|front|lying|plank|over|landmine)\b|خمیده|خوابیده/.test(normName)) return DEFAULT_RULES.lateral_raise;
   if (/side bends?|lateral (flexion|bend)|خم شدن به پهلو|خمش جانبی/.test(normName)) return DEFAULT_RULES.side_bend;
   if (/shoulder press|overhead press|military press|پرس\s*(?:سر\s*شانه|شانه)/.test(normName)) return DEFAULT_RULES.shoulder_press;
-  if (/bench press|push ?up|پرس\s*سینه|^شنا(?:\s|$)/.test(normName)) return DEFAULT_RULES.bench_press;
+  if (/bench press|پرس\s*سینه/.test(normName)) return DEFAULT_RULES.bench_press;
   if (/deadlift|ددلیفت|دد لیفت|\brdl\b/.test(normName)) return DEFAULT_RULES.deadlift;
   if (/squat|اسکات|اسکوات/.test(normName) &&
       !/\b(?:split|hack|jump|jumping|pulse|pistol|single leg|lunge)\b|جهشی|پالسی|تپانچه|تک پا/.test(normName)) return DEFAULT_RULES.squat;

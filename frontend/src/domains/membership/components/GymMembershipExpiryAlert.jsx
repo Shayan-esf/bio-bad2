@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
+import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { notifyMembershipExpiry } from '../lib/membership-api.js'
 import { useUI } from '@store/ui/useUI.js'
@@ -22,18 +22,18 @@ export default function GymMembershipExpiryAlert({ stats, onRenew, compact = fal
     setSendingPush(true)
     try {
       const res = await notifyMembershipExpiry({
-        gymName: membership?.gymName || (isFa ? 'باشگاه' : 'Gym'),
+        gymName: membership?.gymName || (t("Gym")),
         daysRemaining: stats.daysRemaining,
         remainingSessions: stats.remainingSessions,
       })
       if (res?.ok) {
         setPushSent(true)
-        toast(isFa ? 'نوتیفیکیشن هشدار انقضا با موفقیت ارسال شد' : 'Expiry push notification sent')
+        toast(t("Expiry push notification sent"))
       } else {
-        toast(isFa ? 'ارسال هشدار با خطا مواجه شد' : 'Failed to send notification')
+        toast(t("Failed to send notification"))
       }
     } catch {
-      toast(isFa ? 'خطا در ارسال نوتیفیکیشن' : 'Notification error')
+      toast(t("Notification error"))
     } finally {
       setSendingPush(false)
     }
@@ -83,8 +83,8 @@ export default function GymMembershipExpiryAlert({ stats, onRenew, compact = fal
           <div>
             <div style={{ fontSize: compact ? 13 : 14, fontWeight: 800, color: accentColor }}>
               {isExpired
-                ? (isFa ? 'اشتراک باشگاه منقضی شده است' : 'Gym Membership Expired')
-                : (isFa ? 'هشدار اتمام مهلت یا جلسات اشتراک' : 'Gym Pass Expiring Soon')}
+                ? (t("Gym Membership Expired"))
+                : (t("Gym Pass Expiring Soon"))}
             </div>
             <div style={{ fontSize: compact ? 11 : 12, color: 'var(--label)', marginTop: 2 }}>
               {isExpired
@@ -120,7 +120,7 @@ export default function GymMembershipExpiryAlert({ stats, onRenew, compact = fal
                 whiteSpace: 'nowrap',
               }}
             >
-              {isFa ? 'تمدید سریع' : 'Renew Pass'}
+              {t("Renew Pass")}
             </button>
           )}
 
@@ -143,15 +143,15 @@ export default function GymMembershipExpiryAlert({ stats, onRenew, compact = fal
                 gap: 4,
                 whiteSpace: 'nowrap',
               }}
-              title={isFa ? 'ارسال پوش نوتیفیکیشن یادآور' : 'Send push reminder'}
+              title={t("Send push reminder")}
             >
               <Icon name={pushSent ? 'check' : 'notification'} style={{ fontSize: 13 }} />
               <span>
                 {pushSent
-                  ? (isFa ? 'ارسال شد' : 'Sent')
+                  ? (t("Sent"))
                   : sendingPush
-                    ? (isFa ? 'درحال ارسال...' : 'Sending...')
-                    : (isFa ? 'ارسال پیامک/پوش' : 'Alert')}
+                    ? (t("Sending..."))
+                    : (t("Alert"))}
               </span>
             </button>
           )}

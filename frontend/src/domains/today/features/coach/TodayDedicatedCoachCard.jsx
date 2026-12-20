@@ -8,7 +8,7 @@ import { api } from '@shared/api/api.js'
 import { fetchCheckins } from '../../lib/checkin-api.js'
 import { withProfileUpdated } from '@shared/lib/profile/profile-model.js'
 import { todayISO } from '@shared/lib/i18n/format.js'
-import { getLang } from '@shared/lib/i18n/i18n.js'
+import { t, getLang } from '@shared/lib/i18n/i18n.js'
 
 /**
  * TodayDedicatedCoachCard
@@ -140,7 +140,7 @@ export default function TodayDedicatedCoachCard({ className = '', isDoneToday = 
                   {isFa ? `درخواست در صف بررسی: ${myRequest.coachName}` : `Request Pending: ${myRequest.coachName}`}
                 </span>
                 <span className="text-[9px] font-extrabold px-1.5 py-0.2 rounded-md bg-amber-500/20 text-amber-800 dark:text-amber-300 shrink-0">
-                  {isFa ? 'بررسی مربی' : 'Reviewing'}
+                  {t("Reviewing")}
                 </span>
               </div>
               <div className="text-[10px] text-amber-800/80 dark:text-amber-300/80 mt-0.5 truncate">
@@ -150,7 +150,7 @@ export default function TodayDedicatedCoachCard({ className = '', isDoneToday = 
           </div>
 
           <div className="text-[10.5px] font-black text-amber-700 dark:text-amber-300 flex items-center gap-1 shrink-0">
-            <span>{isFa ? 'پیگیری' : 'Track'}</span>
+            <span>{t("Track")}</span>
             <Icon name={isFa ? 'chevronLeft' : 'chevronRight'} size={12} />
           </div>
         </div>
@@ -162,7 +162,7 @@ export default function TodayDedicatedCoachCard({ className = '', isDoneToday = 
               ✓
             </div>
             <span className="font-bold text-emerald-800 dark:text-emerald-300">
-              {isFa ? 'ثبت درخواست' : 'Sent'}
+              {t("Sent")}
             </span>
           </div>
           <div className="flex flex-col items-center gap-0.5">
@@ -170,7 +170,7 @@ export default function TodayDedicatedCoachCard({ className = '', isDoneToday = 
               ⏳
             </div>
             <span className="font-black text-amber-900 dark:text-amber-200">
-              {isFa ? 'بررسی مربی' : 'Review'}
+              {t("Review")}
             </span>
           </div>
           <div className="flex flex-col items-center gap-0.5">
@@ -178,7 +178,7 @@ export default function TodayDedicatedCoachCard({ className = '', isDoneToday = 
               ۳
             </div>
             <span className="text-[var(--label-3)]">
-              {isFa ? 'صدور برنامه' : 'Plan'}
+              {t("Plan")}
             </span>
           </div>
         </div>
@@ -202,12 +202,12 @@ export default function TodayDedicatedCoachCard({ className = '', isDoneToday = 
               {isFa ? `درخواست ${myRequest.coachName} تایید نشد` : `Request not accepted`}
             </div>
             <div className="text-[10px] text-rose-800/80 dark:text-rose-300/80 mt-0.5 truncate">
-              {myRequest.reviewNote || (isFa ? 'تکمیل ظرفیت فعلی مربی' : 'Capacity full')}
+              {myRequest.reviewNote || (t("Capacity full"))}
             </div>
           </div>
         </div>
         <span className="text-[10.5px] font-black text-rose-700 dark:text-rose-300 shrink-0">
-          {isFa ? 'انتخاب مربی دیگر' : 'Choose another'}
+          {t("Choose another")}
         </span>
       </div>
     )
@@ -222,7 +222,7 @@ export default function TodayDedicatedCoachCard({ className = '', isDoneToday = 
   const hasDirective = Boolean(directive?.text || directive?.note || latestCheckin?.directive)
   if (hasDirective) {
     const directiveText = directive?.text || directive?.note || latestCheckin?.directive
-    const directiveTitle = directive?.title || (isFa ? 'دستور و برنامه جدید مربی' : 'Coach Directive')
+    const directiveTitle = directive?.title || (t("Coach Directive"))
 
     return (
       <div
@@ -253,7 +253,7 @@ export default function TodayDedicatedCoachCard({ className = '', isDoneToday = 
           onClick={openCheckinSheet}
           className="px-3 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold text-xs shadow-xs cursor-pointer shrink-0 transition-transform active:scale-95"
         >
-          {isFa ? 'مشاهده دستور' : 'View'}
+          {t("View")}
         </button>
       </div>
     )
@@ -276,7 +276,7 @@ export default function TodayDedicatedCoachCard({ className = '', isDoneToday = 
                 {isFa ? `بازخورد جدید مربی (${activeCoachName})` : `Coach Feedback (${activeCoachName})`}
               </span>
               <span className="text-[9px] font-bold px-1.5 py-0.2 rounded-md bg-emerald-500/20 text-emerald-800 dark:text-emerald-300 shrink-0">
-                {isFa ? 'پاسخ داده شد' : 'Reviewed'}
+                {t("Reviewed")}
               </span>
             </div>
             <div className="text-[10.5px] text-emerald-800/80 dark:text-emerald-200/80 mt-0.5 truncate">
@@ -290,7 +290,7 @@ export default function TodayDedicatedCoachCard({ className = '', isDoneToday = 
           onClick={openCheckinSheet}
           className="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs shadow-xs cursor-pointer shrink-0 transition-transform active:scale-95"
         >
-          {isFa ? 'مشاهده' : 'View'}
+          {t("View")}
         </button>
       </div>
     )
@@ -313,11 +313,11 @@ export default function TodayDedicatedCoachCard({ className = '', isDoneToday = 
                 {isFa ? `مربی: ${activeCoachName}` : `Coach: ${activeCoachName}`}
               </span>
               <span className="text-[9px] font-bold px-1.5 py-0.2 rounded-md bg-amber-500/15 text-amber-700 dark:text-amber-300 shrink-0">
-                {isFa ? 'در صف بررسی' : 'Pending'}
+                {t("Pending")}
               </span>
             </div>
             <div className="text-[10px] text-[var(--label-3)] mt-0.5 truncate">
-              {isFa ? 'ارزیابی هفتگی و عکس‌ها در صف بررسی مربی است' : 'Weekly check-in pending coach review'}
+              {t("Weekly check-in pending coach review")}
             </div>
           </div>
         </div>
@@ -327,7 +327,7 @@ export default function TodayDedicatedCoachCard({ className = '', isDoneToday = 
           onClick={openCheckinSheet}
           className="px-3 py-1.5 rounded-xl bg-[var(--surface-3)] hover:bg-[var(--surface-4)] text-[var(--label)] font-bold text-xs cursor-pointer shrink-0 transition-colors"
         >
-          {isFa ? 'مشاهده فرم' : 'View'}
+          {t("View")}
         </button>
       </div>
     )
@@ -357,7 +357,7 @@ export default function TodayDedicatedCoachCard({ className = '', isDoneToday = 
                 {isFa ? `درخواست عکس بعد تمرین (${activeCoachName})` : `Post-Workout Photos: ${activeCoachName}`}
               </span>
               <span className="text-[9px] font-bold px-1.5 py-0.2 rounded-md bg-emerald-500/20 text-emerald-800 dark:text-emerald-300 shrink-0">
-                {isFa ? 'اقدام لازم' : 'Action'}
+                {t("Action")}
               </span>
             </div>
             <div className="text-[10px] text-[var(--label-2)] mt-0.5 truncate">
@@ -374,7 +374,7 @@ export default function TodayDedicatedCoachCard({ className = '', isDoneToday = 
           className="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs shadow-xs cursor-pointer inline-flex items-center gap-1.5 shrink-0 transition-transform active:scale-95"
         >
           <Icon name="camera" size={13} />
-          <span>{isFa ? 'ارسال عکس' : 'Send Photo'}</span>
+          <span>{t("Send Photo")}</span>
         </button>
       </div>
     )

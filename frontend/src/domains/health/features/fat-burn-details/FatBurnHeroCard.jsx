@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
-import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
+import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import Icon from '@shared/ui/Icon.jsx'
 import { BiometricDonutChart } from '@shared/ui/charts/index.js'
 
@@ -31,10 +31,10 @@ export default function FatBurnHeroCard({ data }) {
           </span>
           <div>
             <h3 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white m-0">
-              {isFa ? 'پایش زون ۲ (FatMax) و استقامت هوازی' : 'Zone 2 & Aerobic Base Status'}
+              {t("Zone 2 & Aerobic Base Status")}
             </h3>
             <span className="text-[11px] text-slate-400 dark:text-slate-500">
-              {isFa ? 'تحلیل زمان فعالیت در محدوده بهینه ضربان قلب و ظرفیت میتوکندری' : 'Cardiovascular base, mitochondrial pacing & target HR'}
+              {t("Cardiovascular base, mitochondrial pacing & target HR")}
             </span>
           </div>
         </div>
@@ -58,7 +58,7 @@ export default function FatBurnHeroCard({ data }) {
           size={124}
           strokeWidth={13}
           centerValue={hasData ? `${toPersianDigits(z2Mins)}` : '--'}
-          centerLabel={isFa ? 'دقایق زون ۲' : 'Zone 2 Min'}
+          centerLabel={t("Zone 2 Min")}
           empty={!hasData}
         />
 
@@ -66,17 +66,17 @@ export default function FatBurnHeroCard({ data }) {
         <div className="grid grid-cols-3 gap-2 flex-1 w-full text-center">
           <div className="p-2.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/50 dark:border-white/5">
             <div className="text-[10.5px] text-slate-400 dark:text-slate-500 font-semibold mb-0.5">
-              {isFa ? 'زمان زون ۲' : 'Zone 2 Time'}
+              {t("Zone 2 Time")}
             </div>
             <div className="text-base font-black text-emerald-600 dark:text-emerald-400">
               {hasData ? toPersianDigits(z2Mins) : '--'}{' '}
-              <span className="text-[10px] font-normal">{isFa ? 'دقیقه' : 'min'}</span>
+              <span className="text-[10px] font-normal">{t("min")}</span>
             </div>
           </div>
 
           <div className="p-2.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/50 dark:border-white/5">
             <div className="text-[10.5px] text-slate-400 dark:text-slate-500 font-semibold mb-0.5">
-              {isFa ? 'بازه ضربان بهینه' : 'Target HR'}
+              {t("Target HR")}
             </div>
             <div className="text-base font-black text-slate-900 dark:text-white">
               {isFa ? `${toPersianDigits(110)}-${toPersianDigits(135)}` : '110-135'}{' '}
@@ -86,7 +86,7 @@ export default function FatBurnHeroCard({ data }) {
 
           <div className="p-2.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/50 dark:border-white/5">
             <div className="text-[10.5px] text-slate-400 dark:text-slate-500 font-semibold mb-0.5">
-              {isFa ? 'کالری هوازی' : 'Aerobic Cal'}
+              {t("Aerobic Cal")}
             </div>
             <div className="text-base font-black text-slate-900 dark:text-white">
               {hasData ? toPersianDigits(aerobicCalories) : '--'}{' '}

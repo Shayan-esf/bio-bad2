@@ -64,7 +64,7 @@ export function ProgressionCard({
       {row.last && (
         <div className="wd-compare-stats-grid">
           <div className="wd-compare-stat-box">
-            <span className="wd-compare-stat-lbl">{isFa ? 'بیشترین وزنه' : 'Top Weight'}</span>
+            <span className="wd-compare-stat-lbl">{t("Top Weight")}</span>
             <span className="wd-compare-stat-val">
               {isFa ? `${toPersianDigits(fmtNum(todayTopW))} ${st.unit}` : `${fmtNum(todayTopW)} ${st.unit}`}
               {Math.abs(diffW) > 0.01 && (
@@ -76,7 +76,7 @@ export function ProgressionCard({
           </div>
 
           <div className="wd-compare-stat-box">
-            <span className="wd-compare-stat-lbl">{isFa ? 'مجموع تکرارها' : 'Total Reps'}</span>
+            <span className="wd-compare-stat-lbl">{t("Total Reps")}</span>
             <span className="wd-compare-stat-val">
               {isFa ? `${toPersianDigits(todayTotalReps)}` : todayTotalReps}
               {diffR !== 0 && (
@@ -88,7 +88,7 @@ export function ProgressionCard({
           </div>
 
           <div className="wd-compare-stat-box">
-            <span className="wd-compare-stat-lbl">{isFa ? 'هدف بعدی' : 'Next Target'}</span>
+            <span className="wd-compare-stat-lbl">{t("Next Target")}</span>
             <span className="wd-compare-stat-val" style={{ color: 'var(--brand-blue)' }}>
               {row.next ? (
                 row.next.w != null

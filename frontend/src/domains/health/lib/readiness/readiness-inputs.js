@@ -76,7 +76,7 @@ export function readinessOf(S, iso = todayISO()) {
   const restingHeartRate = Number(custom.restingHeartRate) || Number(custom.rhr) || null
   const source = custom.source || (hrvRmssd || restingHeartRate ? 'health_connect' : 'manual')
 
-  const recorded = Boolean(custom.recorded || custom._ts || note?.energy || note?.mood || custom.stress || hrvRmssd || restingHeartRate)
+  const recorded = Boolean(custom.loggedFields?.length || custom.stress != null || custom.mood != null || custom.energy != null || custom.soreness != null || note?.energy || note?.mood || note?.sorenessLevel || note?.soreness?.length || note?.contextTags?.includes('high_stress'))
 
   return {
     stress,

@@ -1,6 +1,7 @@
 import Icon from '@shared/ui/Icon.jsx'
+import { WatchSignal } from '../../components/HealthStatusArt.jsx'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
-import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
+import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import { MOBILE } from '@app/lib/mobile.js'
 import {
   HealthCardShell,
@@ -85,14 +86,14 @@ export default function HealthSyncCard({
   }
 
   const statusPill = isChecking
-    ? { label: isFa ? 'در حال بررسی' : 'Checking', tone: 'info' }
+    ? { label: t("Checking"), tone: 'info' }
     : isPermissionRequired
-    ? { label: isFa ? 'نیازمند مجوز' : 'Permissions', tone: 'alert' }
+    ? { label: t("Permissions"), tone: 'alert' }
     : !isConnected
-    ? { label: isFa ? 'متصل نیست' : 'Disconnected', tone: 'warning' }
+    ? { label: t("Disconnected"), tone: 'warning' }
     : !hasRecordedData
-    ? { label: isFa ? 'در انتظار داده' : 'Awaiting data', tone: 'info' }
-    : { label: isFa ? `${fmt(activeSensors)} سنسور فعال` : `${activeSensors} active`, tone: 'good' }
+    ? { label: t("Awaiting data"), tone: 'info' }
+    : { label: t('{0} active', fmt(activeSensors)), tone: 'good' }
 
   const headline = isChecking
     ? isFa
@@ -199,27 +200,29 @@ export default function HealthSyncCard({
         title={isApple ? 'Apple Health' : 'Health Connect'}
         icon="sensors"
         iconColor={iconColorMap[tone]}
-        openLabel={isFa ? 'مشاهده جزئیات همگام‌سازی' : 'View sync details'}
+        openLabel={t("View sync details")}
         openDisabled={isChecking}
         onOpen={handleCardClick}
       />
 
-      <div className="watch-link">
-        <div className="flex items-center justify-between gap-2 flex-wrap">
-          <div className="text-[15px] font-extrabold text-[var(--hc-ink)] leading-snug">
-            {headline}
+      <div className="hc-status-story">
+        <div className="watch-link">
+          <div className="flex items-center justify-between gap-2 flex-wrap">
+            <div className="text-[15px] font-extrabold text-[var(--hc-ink)] leading-snug">
+              {headline}
+            </div>
+            <HealthStatusPill label={statusPill.label} tone={statusPill.tone} />
           </div>
-          <HealthStatusPill label={statusPill.label} tone={statusPill.tone} />
+          <p className="m-0 text-[12.5px] font-medium text-[var(--hc-muted)] leading-[1.65]">
+            {description}
+          </p>
         </div>
-        <p className="m-0 text-[12.5px] font-medium text-[var(--hc-muted)] leading-[1.65]">
-          {description}
-        </p>
+        <WatchSignal tone={tone} syncing={syncing} />
       </div>
-      {/* Compact footer sync bar */}
       <div className="hc-sync-action">
         <div className="flex items-center gap-1.5 min-w-0 text-[12px] font-semibold">
           <Icon name="clock" size={14} className="shrink-0 opacity-75" />
-          <span className="truncate">{footerNote}</span>
+          <span>{footerNote}</span>
         </div>
 
         <button
@@ -243,7 +246,7 @@ export default function HealthSyncCard({
         >
           <Icon
             name={isChecking || syncing ? 'history' : isConnected ? 'history' : 'gear'}
-            className={syncing || isChecking ? 'animate-spin' : ''}
+            className={syncing || isChecking ? 'motion-safe:animate-spin' : ''}
             size={13}
           />
           <span>{actionLabel}</span>

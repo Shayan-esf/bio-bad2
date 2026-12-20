@@ -1,5 +1,5 @@
 import { useMemo } from 'react'
-import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
+import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import { AchievementBadgesCard, evaluateStepsBadges } from '@domains/badges/index.js'
 
 /**
@@ -32,8 +32,8 @@ export default function StepsBadgesCard({
           earned: b.earned ?? b.progress >= 1,
         }))
       return [
-        { label: isFa ? 'امروز' : 'Today', badges: normalize(dailyBadges) },
-        { label: isFa ? 'این ماه' : 'Month', badges: normalize(monthlyBadges || []) },
+        { label: t("Today"), badges: normalize(dailyBadges) },
+        { label: t("Month"), badges: normalize(monthlyBadges || []) },
       ]
     }
     return evaluateStepsBadges({
@@ -59,11 +59,11 @@ export default function StepsBadgesCard({
 
   return (
     <AchievementBadgesCard
-      title={isFa ? 'نشان‌های فعالیت' : 'Mobility Badges'}
+      title={t("Mobility Badges")}
       titleClassName="text-[18px]"
       scopes={scopes}
       accent="#10B981"
-      unitLabel={isFa ? 'نشان' : 'Badge'}
+      unitLabel={t("Badge")}
       onShare={onShare}
       className={className}
     />

@@ -1,4 +1,5 @@
 // Live Workout ongoing notification (Android) & Live Activity / Dynamic Island (iOS) bridge.
+import { t } from '@shared/lib/i18n/i18n-core.js'
 import { MOBILE, isAndroid, isIOS } from '@app/lib/mobile.js'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 
@@ -36,7 +37,7 @@ export function buildLiveWorkoutPayload(active, rest = null, lang = 'fa') {
   const nextEx = exercises[currentIdx + 1]
   const curSets = Array.isArray(curEx?.sets) ? curEx.sets : []
   const curDone = curSets.filter(s => s?.done).length
-  const title = curEx?.name || active.name || (isFa ? 'تمرین بیوپاد' : 'BioPad Workout')
+  const title = curEx?.name || active.name || (t("BioPad Workout"))
   const setInfo = isFa
     ? `ست ${toPersianDigits(String(Math.min(curDone + 1, Math.max(1, curSets.length))))} از ${toPersianDigits(String(Math.max(1, curSets.length)))}`
     : `Set ${Math.min(curDone + 1, Math.max(1, curSets.length))} of ${Math.max(1, curSets.length)}`
@@ -47,12 +48,12 @@ export function buildLiveWorkoutPayload(active, rest = null, lang = 'fa') {
 
   const actions = resting
     ? [
-        { id: 'skip_rest', label: isFa ? 'رد استراحت' : 'Skip Rest' },
-        { id: 'plus_15', label: isFa ? '+۱۵ ثانیه' : '+15s' },
+        { id: 'skip_rest', label: t("Skip Rest") },
+        { id: 'plus_15', label: t("+15s") },
       ]
     : [
-        { id: 'open', label: isFa ? 'باز کردن تمرین' : 'Open' },
-        { id: paused ? 'resume' : 'pause', label: paused ? (isFa ? 'ادامه' : 'Resume') : (isFa ? 'توقف' : 'Pause') },
+        { id: 'open', label: t("Open") },
+        { id: paused ? 'resume' : 'pause', label: paused ? (t("Resume")) : (t("Pause")) },
       ]
 
   return {
@@ -68,7 +69,7 @@ export function buildLiveWorkoutPayload(active, rest = null, lang = 'fa') {
     startedAt,
     resting,
     restEnd: resting ? rest.endsAt : 0,
-    restLabel: isFa ? 'استراحت' : 'Rest',
+    restLabel: t("Rest"),
     paused,
     chip: `${isFa ? toPersianDigits(String(doneSets)) : doneSets}/${isFa ? toPersianDigits(String(Math.max(1, totalSets))) : Math.max(1, totalSets)}`,
     isFa,

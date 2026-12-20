@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
+import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import { fmtTomanFa } from '@shared/lib/i18n/format.js'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import Icon from '@shared/ui/Icon.jsx'
@@ -36,7 +36,7 @@ function CoachCard({ coach, isFa, onOpen }) {
             <Icon name="checkCircle" size={13} style={{ color: AMBER }} />
           </div>
           <div className="mt-0.5 truncate text-[10.5px] font-bold text-[var(--label-3)]">
-            {[coach.specialty, coach.location].filter(Boolean).join(' · ') || (isFa ? 'مرکز سولار' : 'Solar centre')}
+            {[coach.specialty, coach.location].filter(Boolean).join(' · ') || (t("Solar centre"))}
           </div>
           <div className="mt-2 flex flex-wrap items-center gap-1">
             {SOLAR_PACKAGES.map(pkg => (
@@ -60,7 +60,7 @@ function CoachCard({ coach, isFa, onOpen }) {
           {isFa ? `شروع از ${fmtTomanFa(startingPrice)} تومان` : `from ${fmtTomanFa(startingPrice)} Toman`}
         </span>
         <span className="text-[11px] font-black" style={{ color: '#B45309' }}>
-          {isFa ? 'مشاهده پروفایل سولار' : 'View solar profile'}
+          {t("View solar profile")}
         </span>
       </div>
     </button>
@@ -98,8 +98,8 @@ export default function SolarDirectoryView() {
   return (
     <div className="narrow px-3 pb-24 pt-3 sm:px-0">
       <SubPageHeader
-        title={isFa ? 'سولارهای تحت پوشش' : 'BioPad solar centres'}
-        backLabel={isFa ? 'سولار' : 'Solar'}
+        title={t("BioPad solar centres")}
+        backLabel={t("Solar")}
         onBack={back}
       />
 
@@ -119,7 +119,7 @@ export default function SolarDirectoryView() {
           </span>
           <div className="min-w-0">
             <div className="text-[13px] font-black text-[var(--label)]">
-              {isFa ? 'یک مرکز تاییدشده انتخاب کن' : 'Choose an approved centre'}
+              {t("Choose an approved centre")}
             </div>
             <p className="m-0 mt-1 text-[10.5px] font-medium leading-relaxed text-[var(--label-2)]">
               {isFa
@@ -143,7 +143,7 @@ export default function SolarDirectoryView() {
         <div className="rounded-2xl border border-[var(--sep)] bg-[var(--surface)] p-8 text-center">
           <Icon name="sun" size={26} className="mx-auto text-[var(--label-3)]" />
           <div className="mt-2 text-[12.5px] font-black text-[var(--label)]">
-            {isFa ? 'هنوز مرکزی برای نمایش تایید نشده' : 'No solar centre is published yet'}
+            {t("No solar centre is published yet")}
           </div>
           <p className="m-0 mt-1 text-[10.5px] font-medium leading-relaxed text-[var(--label-3)]">
             {isFa

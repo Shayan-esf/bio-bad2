@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useStore } from '@store/core/useStore.js'
-import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
+import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import { profileOf, withProfileUpdated } from '@shared/lib/profile/profile-model.js'
 import { buildTailoredTrialPlan, applyTrialPlanToStore } from '@domains/workout/lib/trial-plan.js'
 import { CardHeader } from '@shared/ui'
@@ -53,7 +53,7 @@ function PlanDialog({ children, isFa, onClose, questions }) {
     document.body.style.overflow = 'hidden'
     return () => { document.body.style.overflow = overflow; previous?.focus?.() }
   }, [])
-  return createPortal(<dialog ref={dialog} aria-label={isFa ? 'ساخت برنامه' : 'Create plan'} dir={isFa ? 'rtl' : 'ltr'}
+  return createPortal(<dialog ref={dialog} aria-label={t("Create plan")} dir={isFa ? 'rtl' : 'ltr'}
     className="fixed inset-0 m-0 h-dvh max-h-none w-screen max-w-none border-0 bg-transparent p-0 backdrop:bg-black/60"
     onCancel={event => { event.preventDefault(); onClose() }}
     onClick={event => { if (event.target === event.currentTarget) onClose() }}>
@@ -80,7 +80,7 @@ export function FirstPlanButton({ className = "mt-4 min-h-12 w-full rounded-xl b
     }
   }
   return <>
-    <button type="button" className={className} onClick={() => setView('questions')}>{isFa ? 'شروع ساخت برنامه' : 'Create my plan'}</button>
+    <button type="button" className={className} onClick={() => setView('questions')}>{t("Create my plan")}</button>
     {view && <PlanDialog isFa={isFa} onClose={close} questions={view === 'questions'}>
         <div className="mx-auto mb-4 h-1 w-10 shrink-0 rounded-full bg-[var(--label-3)]" />
         <PlanQuestions profile={profile} onCreate={create} />
@@ -91,8 +91,8 @@ export function FirstPlanButton({ className = "mt-4 min-h-12 w-full rounded-xl b
 export default function FirstPlanCard() {
   const isFa = baseLang(getLang()) === 'fa'
   return <section className="card blue p-5" data-tone="blue" dir={isFa ? 'rtl' : 'ltr'}>
-    <CardHeader title={isFa ? 'اولین برنامه‌ات را بساز' : 'Build your first plan'} icon="dumbbell" tone="blue" showOpen={false} />
-    <p className="mt-2 text-sm text-[var(--label-2)]">{isFa ? 'برنامه‌ای متناسب با شرایط و هدف خودت دریافت کن.' : 'Get a plan tailored to your goals.'}</p>
+    <CardHeader title={t("Build your first plan")} icon="dumbbell" tone="blue" showOpen={false} />
+    <p className="mt-2 text-sm text-[var(--label-2)]">{t("Get a plan tailored to your goals.")}</p>
     <FirstPlanButton />
   </section>
 }

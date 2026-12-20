@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import { useState } from 'react'
 import { fmtDate, todayISO } from '@shared/lib/i18n/format.js'
 import { toPersianDigits, formatPersianDateLong } from '@shared/lib/i18n/persian-date.js'
@@ -14,8 +15,8 @@ export function QuickMeasureModal({ item, initialVal, isImperial, isFa, onClose,
   const [showCalendar, setShowCalendar] = useState(false)
   const isBilateral = Boolean(item.side)
   const unitLabel = isImperial
-    ? (item.isWeight ? (isFa ? 'پوند' : 'lb') : (isFa ? 'اینچ' : 'in'))
-    : (item.isWeight ? (isFa ? 'کیلوگرم' : 'kg') : (isFa ? 'سانتی‌متر' : 'cm'))
+    ? (item.isWeight ? (t("lb")) : (t("in")))
+    : (item.isWeight ? (t("kg")) : (t("cm")))
 
   const adjustStep = delta => {
     setVal(value => String(stepMeasurement(value, initialValue, delta, item, isImperial)))
@@ -23,11 +24,11 @@ export function QuickMeasureModal({ item, initialVal, isImperial, isFa, onClose,
 
   const handleSave = () => {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) {
-      toast(isFa ? 'لطفاً تاریخ معتبری انتخاب کنید' : 'Please select a valid date')
+      toast(t("Please select a valid date"))
       return
     }
     if (date > todayISO()) {
-      toast(isFa ? 'تاریخ نمی‌تواند در آینده باشد' : 'Date cannot be in the future')
+      toast(t("Date cannot be in the future"))
       return
     }
     const res = validateHumanMetric(val, item, isImperial, isFa)
@@ -84,7 +85,7 @@ export function QuickMeasureModal({ item, initialVal, isImperial, isFa, onClose,
 
         {/* Persian Solar Hijri Date Selector Button */}
         <div className="flex flex-col gap-1.5">
-          <label className="text-xs font-semibold" style={{ color: 'var(--label-2)' }}>{isFa ? 'تاریخ اندازه‌گیری' : 'Date'}</label>
+          <label className="text-xs font-semibold" style={{ color: 'var(--label-2)' }}>{t("Date")}</label>
           <button
             type="button"
             onClick={() => setShowCalendar(true)}
@@ -132,24 +133,24 @@ export function QuickMeasureModal({ item, initialVal, isImperial, isFa, onClose,
               setDate(newIso)
               setShowCalendar(false)
             } else {
-              toast(isFa ? 'تاریخ نمی‌تواند در آینده باشد' : 'Date cannot be in the future')
+              toast(t("Date cannot be in the future"))
             }
           }}
           S={S}
           tone="purple"
-          title={isFa ? 'تقویم خورشیدی اندازه‌گیری' : 'Select Date'}
+          title={t("Select Date")}
           disableFuture={true}
         />
 
         {/* Number Input & Stepper */}
         <span className="text-xs" style={{ color: 'var(--label-2)' }}>
           {initialVal == null
-            ? (isFa ? 'مقدار پیشنهادی برای شروع' : 'Suggested starting value')
+            ? (t("Suggested starting value"))
             : (isFa ? `آخرین اندازه ثبت‌شده · ${toPersianDigits(initialVal)} ${unitLabel}` : `Last recorded · ${initialVal} ${unitLabel}`)}
         </span>
         <div className="flex flex-col gap-1.5">
           <div className="flex items-center justify-between text-xs" style={{ color: 'var(--label-3)' }}>
-            <span>{isFa ? 'مقدار اندازه' : 'Value'}</span>
+            <span>{t("Value")}</span>
             <span className="text-[11px]">
               {measurementInputRange(item, isImperial, isFa, unitLabel)}
             </span>
@@ -166,7 +167,7 @@ export function QuickMeasureModal({ item, initialVal, isImperial, isFa, onClose,
                 color: 'var(--label)',
               }}
             >
-              {isFa ? '-۱' : '-1'}
+              {t("-1")}
             </button>
             <button
               type="button"
@@ -178,7 +179,7 @@ export function QuickMeasureModal({ item, initialVal, isImperial, isFa, onClose,
                 color: 'var(--label)',
               }}
             >
-              {isFa ? '-۰.۵' : '-0.5'}
+              {t("-0.5")}
             </button>
 
             <div className="relative flex-1 max-w-[130px]">
@@ -218,7 +219,7 @@ export function QuickMeasureModal({ item, initialVal, isImperial, isFa, onClose,
                 color: 'var(--label)',
               }}
             >
-              {isFa ? '+۰.۵' : '+0.5'}
+              {t("+0.5")}
             </button>
             <button
               type="button"
@@ -230,7 +231,7 @@ export function QuickMeasureModal({ item, initialVal, isImperial, isFa, onClose,
                 color: 'var(--label)',
               }}
             >
-              {isFa ? '+۱' : '+1'}
+              {t("+1")}
             </button>
           </div>
         </div>
@@ -244,7 +245,7 @@ export function QuickMeasureModal({ item, initialVal, isImperial, isFa, onClose,
               onChange={e => setSyncBoth(e.target.checked)}
               className="w-4 h-4 rounded text-purple-600 accent-purple-600 cursor-pointer"
             />
-            <span>{isFa ? 'ثبت خودکار برای هر دو طرف (چپ و راست)' : 'Apply to both left & right sides'}</span>
+            <span>{t("Apply to both left & right sides")}</span>
           </label>
         )}
 
@@ -259,7 +260,7 @@ export function QuickMeasureModal({ item, initialVal, isImperial, isFa, onClose,
               color: 'var(--label-2)',
             }}
           >
-            {isFa ? 'انصراف' : 'Cancel'}
+            {t("Cancel")}
           </button>
           <button
             type="button"
@@ -272,7 +273,7 @@ export function QuickMeasureModal({ item, initialVal, isImperial, isFa, onClose,
             }}
           >
             <Icon name="check" style={{ fontSize: 15 }} />
-            <span>{isFa ? 'ثبت و ذخیره اندازه' : 'Save measurement'}</span>
+            <span>{t("Save measurement")}</span>
           </button>
         </div>
       </div>

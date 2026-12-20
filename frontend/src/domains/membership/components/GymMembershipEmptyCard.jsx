@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import PageHeader from '@shared/ui/PageHeader.jsx'
 import Icon from '@shared/ui/Icon.jsx'
 
@@ -11,8 +12,8 @@ export default function GymMembershipEmptyCard({
   return (
     <div className="narrow" style={{ paddingBottom: 60, direction: isFa ? 'rtl' : 'ltr' }}>
       <PageHeader
-        title={isFa ? 'کارت و اشتراک باشگاه' : 'Gym & Club Pass'}
-        subtitle={isFa ? 'بدون اشتراک فعال · ثبت خوداظهاری یا تأیید مربی' : 'No active pass · Self-declare or coach activation'}
+        title={t("Gym & Club Pass")}
+        subtitle={t("No active pass · Self-declare or coach activation")}
         icon="trophy"
         iconColor="peach"
         onBack={() => nav(-1)}
@@ -47,7 +48,7 @@ export default function GymMembershipEmptyCard({
         </div>
 
         <h3 style={{ margin: '0 0 8px', fontSize: 17, fontWeight: 800 }}>
-          {isFa ? 'کارت اشتراک باشگاهی ثبت نشده است' : 'No Active Gym Pass Found'}
+          {t("No Active Gym Pass Found")}
         </h3>
 
         <p style={{ margin: '0 0 20px', fontSize: 13, lineHeight: 1.7, color: 'var(--label-2)', maxWidth: 440, marginLeft: 'auto', marginRight: 'auto' }}>
@@ -78,7 +79,7 @@ export default function GymMembershipEmptyCard({
             }}
           >
             <Icon name="plus" />
-            <span>{isFa ? 'ثبت خوداظهاری کارت باشگاه' : 'Declare Gym Membership'}</span>
+            <span>{t("Declare Gym Membership")}</span>
           </button>
 
           <button

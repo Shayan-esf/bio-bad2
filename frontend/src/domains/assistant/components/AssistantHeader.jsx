@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import React from 'react'
 import Icon from '@shared/ui/Icon.jsx'
 import { AI_MODELS_CATALOG } from '../lib/ai-models-manager.js'
@@ -46,7 +47,7 @@ export default function AssistantHeader({
               setShowHistorySheet(true)
             }}
             className="relative w-9 h-9 shrink-0 rounded-xl bg-black/[0.04] hover:bg-black/[0.08] dark:bg-white/[0.06] dark:hover:bg-white/[0.12] flex items-center justify-center text-[var(--label)] transition-all cursor-pointer active:scale-95"
-            title={isFa ? 'تاریخچه گفتگوها' : 'Chat history'}
+            title={t("Chat history")}
           >
             <Icon name="history" style={{ fontSize: 21 }} />
           </button>
@@ -69,11 +70,11 @@ export default function AssistantHeader({
           <div className="min-w-0 flex items-center gap-1.5">
             <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse shrink-0" />
             <h1 className="truncate text-[13px] sm:text-[14px] font-black text-[var(--label)] tracking-tight">
-              {isFa ? 'دستیار هوشمند' : 'BioPad Assistant'}
+              {t("BioPad Assistant")}
             </h1>
             {betaMode && (
               <span className="shrink-0 text-[9px] sm:text-[9.5px] px-1.5 py-0.5 rounded-md bg-amber-500/15 text-amber-700 dark:text-amber-300 font-bold border border-amber-500/30">
-                {isFa ? 'بتا' : 'Beta'}
+                {t("Beta")}
               </span>
             )}
           </div>
@@ -87,7 +88,7 @@ export default function AssistantHeader({
                 ? 'bg-blue-500/15 hover:bg-blue-500/25 text-blue-700 dark:text-blue-300 border border-blue-500/30 cursor-pointer shadow-2xs'
               : 'hidden'
             }`}
-            title={isAdmin ? (isFa ? 'تغییر مدل هوش مصنوعی (دسترسی ادمین)' : 'Switch AI Model (Admin)') : undefined}
+            title={isAdmin ? (t("Switch AI Model (Admin)")) : undefined}
           >
             <span>{activeModel?.displayName || activeModel?.nameFa || activeModel?.name || 'دیپ‌سیک V4'}</span>
             {isAdmin && <Icon name="chevronDown" style={{ fontSize: 9 }} />}
@@ -97,7 +98,7 @@ export default function AssistantHeader({
           {isAdmin && showModelDropdown && (
             <div className="absolute top-full mt-2 end-0 z-50 w-64 rounded-2xl bg-white dark:bg-[#181924] border border-black/[0.08] dark:border-white/[0.12] p-1.5 shadow-xl animate-slide-up text-start">
               <div className="px-2.5 py-1.5 text-[10.5px] font-extrabold text-[var(--label-3)] uppercase tracking-wider border-b border-black/[0.04] dark:border-white/[0.06]">
-                {isFa ? 'انتخاب مدل پردازشی (ادمین)' : 'Select AI Model (Admin)'}
+                {t("Select AI Model (Admin)")}
               </div>
               <div className="py-1 space-y-0.5">
                 {AI_MODELS_CATALOG.map(m => {
@@ -131,7 +132,7 @@ export default function AssistantHeader({
           type="button"
           onClick={handleBack}
           className="w-9 h-9 shrink-0 rounded-xl bg-black/[0.04] hover:bg-black/[0.08] dark:bg-white/[0.06] dark:hover:bg-white/[0.12] flex items-center justify-center text-[var(--label)] transition-all cursor-pointer active:scale-95"
-          title={isFa ? 'بازگشت' : 'Back'}
+          title={t("Back")}
         >
           <Icon name={messages.length > 0 ? (isFa ? 'arrowLeft' : 'arrowRight') : 'xmark'} style={{ fontSize: 17 }} />
         </button>

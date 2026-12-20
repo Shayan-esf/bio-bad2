@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
@@ -184,12 +185,12 @@ export default function ShareCardStudio({
     const dataUrl = await compressUgcPhoto(file)
     setBusy(false)
     if (!dataUrl) {
-      say(isFa ? 'این تصویر قابل پردازش نبود' : 'That image could not be processed', 'warn')
+      say(t("That image could not be processed"), 'warn')
       return
     }
     setPhoto(dataUrl)
     setShow((cur) => ({ ...cur, photo: true }))
-    say(isFa ? 'عکس به کارت اضافه شد' : 'Photo added to the card')
+    say(t("Photo added to the card"))
   }
 
   const exportBlob = () => renderShareCardBlob(liveCard, { formatId, themeId, width: 1080 })
@@ -209,13 +210,13 @@ export default function ShareCardStudio({
     try {
       const blob = await exportBlob()
       if (!blob) {
-        say(isFa ? 'ساخت تصویر در این مرورگر ممکن نشد' : 'This browser could not build the image', 'warn')
+        say(t("This browser could not build the image"), 'warn')
         return
       }
       downloadBlob(blob)
-      say(isFa ? 'کارت تصویری ذخیره شد' : 'Card image saved')
+      say(t("Card image saved"))
     } catch {
-      say(isFa ? 'ساخت کارت تصویری ممکن نشد' : 'The card image could not be built', 'warn')
+      say(t("The card image could not be built"), 'warn')
     } finally {
       setBusy(false)
     }
@@ -227,7 +228,7 @@ export default function ShareCardStudio({
     try {
       const blob = await exportBlob()
       if (!blob) {
-        say(isFa ? 'ساخت تصویر در این مرورگر ممکن نشد' : 'This browser could not build the image', 'warn')
+        say(t("This browser could not build the image"), 'warn')
         return
       }
       const filename = shareCardFileName(liveCard, formatId)
@@ -239,17 +240,17 @@ export default function ShareCardStudio({
       if (file && navigator.canShare?.({ files: [file] }) && navigator.share) {
         try {
           await navigator.share({ files: [file], title: liveCard.title, text: shareCardText(liveCard) })
-          say(isFa ? 'کارت به اشتراک گذاشته شد' : 'Card shared')
+          say(t("Card shared"))
           return
         } catch (error) {
           if (error?.name === 'AbortError') return
         }
       }
       downloadBlob(blob)
-      say(isFa ? 'کارت تصویری ذخیره شد' : 'Card image saved')
+      say(t("Card image saved"))
     } catch (error) {
       if (error?.name === 'AbortError' || /cancel|dismiss/i.test(error?.message ?? '')) return
-      say(isFa ? 'اشتراک‌گذاری ممکن نشد' : 'Sharing failed', 'warn')
+      say(t("Sharing failed"), 'warn')
     } finally {
       setBusy(false)
     }
@@ -261,20 +262,20 @@ export default function ShareCardStudio({
     try {
       const blob = await exportBlob()
       if (!blob) {
-        say(isFa ? 'ساخت تصویر در این مرورگر ممکن نشد' : 'This browser could not build the image', 'warn')
+        say(t("This browser could not build the image"), 'warn')
         return
       }
       if (navigator.clipboard && window.ClipboardItem) {
         try {
           await navigator.clipboard.write([new window.ClipboardItem({ 'image/png': blob })])
-          say(isFa ? 'تصویر کارت در کلیپ‌بورد کپی شد' : 'Card image copied to clipboard')
+          say(t("Card image copied to clipboard"))
           return
         } catch { /* clipboard refused: download instead */ }
       }
       downloadBlob(blob)
-      say(isFa ? 'کارت تصویری ذخیره شد' : 'Card image saved')
+      say(t("Card image saved"))
     } catch {
-      say(isFa ? 'کپی تصویر ممکن نشد' : 'Copy failed', 'warn')
+      say(t("Copy failed"), 'warn')
     } finally {
       setBusy(false)
     }
@@ -282,12 +283,12 @@ export default function ShareCardStudio({
 
   const handleCopyText = async () => {
     const ok = await copyText(shareCardText(liveCard))
-    say(ok ? (isFa ? 'متن کارت کپی شد' : 'Caption copied') : (isFa ? 'کپی ممکن نشد' : 'Copy failed'), ok ? 'ok' : 'warn')
+    say(ok ? (t("Caption copied")) : (t("Copy failed")), ok ? 'ok' : 'warn')
   }
 
   const handleSaveEntry = () => {
     if (!note.trim() && !photo) {
-      say(isFa ? 'یک یادداشت بنویس یا عکس اضافه کن' : 'Write a note or attach a photo first', 'warn')
+      say(t("Write a note or attach a photo first"), 'warn')
       return
     }
     const entry = {
@@ -310,23 +311,23 @@ export default function ShareCardStudio({
     }
     const result = addUgcEntry(entry)
     if (!result.ok) {
-      say(isFa ? 'حافظه دستگاه پر است؛ ثبت نشد' : 'Device storage is full; not saved', 'warn')
+      say(t("Device storage is full; not saved"), 'warn')
       return
     }
     setEntries(result.entries)
     onSaved?.(entry)
     if (result.photoDropped) {
       setPhoto(null)
-      say(isFa ? 'ثبت شد، ولی حافظه برای عکس‌ها جا نداشت' : 'Saved, but storage had no room for photos', 'warn')
+      say(t("Saved, but storage had no room for photos"), 'warn')
       return
     }
-    say(isFa ? 'دستاورد در گاه‌شمار ثبت شد' : 'Achievement saved to your timeline')
+    say(t("Achievement saved to your timeline"))
   }
 
   const handleDelete = (id) => {
     const result = removeUgcEntry(id)
     setEntries(result.entries)
-    say(isFa ? 'ثبت حذف شد' : 'Entry removed')
+    say(t("Entry removed"))
   }
 
   const handleReset = () => {
@@ -336,7 +337,7 @@ export default function ShareCardStudio({
     setNote(base.note)
     setStamp(base.stamp || UGC_STAMPS[0].emoji)
     setPhoto(base.photo)
-    say(isFa ? 'کارت به حالت اول برگشت' : 'Card reset')
+    say(t("Card reset"))
   }
 
   const num = (n) => (isFa ? toPersianDigits(n) : String(n))
@@ -371,11 +372,11 @@ export default function ShareCardStudio({
               <div className="min-w-0">
                 <h3 id="share-studio-title" className="m-0 truncate text-[15px] font-black text-slate-900 dark:text-white">
                   {hasTabs
-                    ? (isFa ? 'چی می‌خوای به اشتراک بذاری؟' : 'What do you want to show?')
-                    : (isFa ? 'استودیوی کارت اشتراک' : 'Share card studio')}
+                    ? (t("What do you want to show?"))
+                    : (t("Share card studio"))}
                 </h3>
                 <p className="m-0 truncate text-[11px] font-medium text-slate-500 dark:text-slate-400">
-                  {isFa ? 'همان چیزی که می‌بینی، دانلود می‌شود' : 'What you see is what downloads'}
+                  {t("What you see is what downloads")}
                 </p>
               </div>
             </div>
@@ -383,7 +384,7 @@ export default function ShareCardStudio({
               type="button"
               onClick={onClose}
               className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full bg-slate-100 text-slate-500 transition-colors hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-400 dark:hover:bg-slate-700"
-              aria-label={isFa ? 'بستن' : 'Close'}
+              aria-label={t("Close")}
             >
               <Icon name="xmark" size={15} />
             </button>
@@ -393,7 +394,7 @@ export default function ShareCardStudio({
             <div className="shrink-0 border-b border-slate-100 px-4 py-2.5 dark:border-slate-800 sm:px-6">
               <div
                 role="tablist"
-                aria-label={isFa ? 'انتخاب نوع کارت اشتراک' : 'Share card type'}
+                aria-label={t("Share card type")}
                 className="mx-auto grid max-w-md grid-cols-2 gap-1 rounded-full border border-slate-200/80 bg-slate-100/90 p-1 dark:border-white/10 dark:bg-slate-800/80"
               >
                 {tabs.map((tab) => {
@@ -442,7 +443,7 @@ export default function ShareCardStudio({
               {/* Format */}
               <section>
                 <h4 className="mb-2 text-[11px] font-black uppercase tracking-wide text-slate-400 dark:text-slate-500">
-                  {isFa ? 'قالب انتشار' : 'Format'}
+                  {t("Format")}
                 </h4>
                 <div className="grid grid-cols-3 gap-1.5">
                   {SHARE_FORMATS.map((f) => (
@@ -472,7 +473,7 @@ export default function ShareCardStudio({
               <section>
                 <div className="mb-2 flex items-center justify-between">
                   <h4 className="text-[11px] font-black uppercase tracking-wide text-slate-400 dark:text-slate-500">
-                    {isFa ? 'حال‌وهوای رنگ' : 'Mood'}
+                    {t("Mood")}
                   </h4>
                   <button
                     type="button"
@@ -480,7 +481,7 @@ export default function ShareCardStudio({
                     className="flex cursor-pointer items-center gap-1 rounded-lg px-2 py-1 text-[10px] font-bold text-slate-500 transition-colors hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800"
                   >
                     <Icon name="shuffle" size={11} />
-                    {isFa ? 'بعدی' : 'Next'}
+                    {t("Next")}
                   </button>
                 </div>
                 <div className="grid grid-cols-4 gap-1.5">
@@ -510,14 +511,14 @@ export default function ShareCardStudio({
               {/* Layers */}
               <section>
                 <h4 className="mb-2 text-[11px] font-black uppercase tracking-wide text-slate-400 dark:text-slate-500">
-                  {isFa ? 'لایه‌های کارت' : 'Card layers'}
+                  {t("Card layers")}
                 </h4>
                 <div className="flex flex-wrap gap-1.5">
                   {(layerHasContent.awards ? [...SHARE_LAYERS, AWARDS_LAYER] : SHARE_LAYERS).map((layer) => {
                     const available = layerHasContent[layer.id]
                     const on = available && Boolean(show[layer.id])
                     const label = layer.id === 'chart' && base.chart?.calendar
-                      ? (isFa ? 'تقویم پیوستگی' : 'Consistency calendar')
+                      ? (t("Consistency calendar"))
                       : (isFa ? layer.labelFa : layer.labelEn)
                     return (
                       <button
@@ -526,7 +527,7 @@ export default function ShareCardStudio({
                         onClick={() => toggleLayer(layer.id)}
                         disabled={!available}
                         aria-pressed={on}
-                        title={available ? undefined : (isFa ? 'این کارت داده‌ای برای این لایه ندارد' : 'This card has no data for that layer')}
+                        title={available ? undefined : (t("This card has no data for that layer"))}
                         className={`flex items-center gap-1.5 rounded-full border px-2.5 py-1.5 text-[10.5px] font-bold transition-all ${
                           on
                             ? 'cursor-pointer border-transparent text-white shadow-sm'
@@ -559,7 +560,7 @@ export default function ShareCardStudio({
                     value={note}
                     onChange={handleNote}
                     rows={3}
-                    placeholder={isFa ? 'این دستاورد را با جملهٔ خودت جاودانه کن…' : 'Make this achievement yours in one line…'}
+                    placeholder={t("Make this achievement yours in one line…")}
                     className="w-full resize-none rounded-xl border border-slate-200/80 bg-white px-3 py-2.5 text-[12px] leading-relaxed text-slate-800 placeholder:text-slate-400 focus:border-slate-400 focus:outline-none dark:border-white/10 dark:bg-slate-900/60 dark:text-slate-100 dark:focus:border-white/25"
                   />
                   <span className="absolute bottom-2 left-2.5 text-[9.5px] font-bold text-slate-400">
@@ -589,17 +590,17 @@ export default function ShareCardStudio({
                     className="ms-auto flex h-9 shrink-0 cursor-pointer items-center gap-1 whitespace-nowrap rounded-xl border border-slate-200/80 bg-white px-2.5 text-[10.5px] font-bold text-slate-600 dark:border-white/10 dark:bg-slate-900/60 dark:text-slate-300"
                   >
                     <Icon name="camera" size={13} />
-                    <span>{photo ? (isFa ? 'تعویض عکس' : 'Change photo') : (isFa ? 'افزودن عکس' : 'Add photo')}</span>
+                    <span>{photo ? (t("Change photo")) : (t("Add photo"))}</span>
                   </button>
                   <input ref={fileRef} type="file" accept="image/*" onChange={handlePickPhoto} className="hidden" />
                 </div>
                 {photo && (
                   <div className="relative mt-2 overflow-hidden rounded-xl border border-slate-200/70 dark:border-white/10">
-                    <img src={photo} alt={isFa ? 'عکس پیوست کارت' : 'Attached card photo'} className="h-24 w-full object-cover" />
+                    <img src={photo} alt={t("Attached card photo")} className="h-24 w-full object-cover" />
                     <button
                       type="button"
                       onClick={handleRemovePhoto}
-                      aria-label={isFa ? 'حذف عکس' : 'Remove photo'}
+                      aria-label={t("Remove photo")}
                       className="absolute left-1.5 top-1.5 flex h-7 w-7 cursor-pointer items-center justify-center rounded-full bg-black/60 text-white"
                     >
                       <Icon name="xmark" size={12} />
@@ -618,18 +619,18 @@ export default function ShareCardStudio({
                   style={{ background: `linear-gradient(135deg, ${theme.accent}, ${theme.accent2})` }}
                 >
                   <Icon name={busy ? 'hourglass' : 'download'} size={16} />
-                  <span>{isFa ? 'ذخیرهٔ تصویر کارت' : 'Save card image'}</span>
+                  <span>{t("Save card image")}</span>
                 </button>
                 <div className="grid grid-cols-3 gap-1.5">
                   <button
                     type="button"
                     onClick={handleShareImage}
-                    aria-label={isFa ? 'اشتراک‌گذاری تصویر' : 'Share image'}
+                    aria-label={t("Share image")}
                     disabled={busy}
                     className="flex cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white py-2.5 text-[11px] font-bold text-slate-700 transition-all active:scale-[0.98] disabled:opacity-60 dark:border-white/10 dark:bg-slate-900/60 dark:text-slate-200"
                   >
                     <Icon name="share" size={13} />
-                    <span>{isFa ? 'ارسال' : 'Share'}</span>
+                    <span>{t("Share")}</span>
                   </button>
                   <button
                     type="button"
@@ -638,7 +639,7 @@ export default function ShareCardStudio({
                     className="flex cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white py-2.5 text-[11px] font-bold text-slate-700 transition-all active:scale-[0.98] disabled:opacity-60 dark:border-white/10 dark:bg-slate-900/60 dark:text-slate-200"
                   >
                     <Icon name="image" size={13} />
-                    <span>{isFa ? 'کپی تصویر' : 'Copy image'}</span>
+                    <span>{t("Copy image")}</span>
                   </button>
                   <button
                     type="button"
@@ -646,7 +647,7 @@ export default function ShareCardStudio({
                     className="flex cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white py-2.5 text-[11px] font-bold text-slate-700 transition-all active:scale-[0.98] dark:border-white/10 dark:bg-slate-900/60 dark:text-slate-200"
                   >
                     <Icon name="copy" size={13} />
-                    <span>{isFa ? 'کپی متن' : 'Copy text'}</span>
+                    <span>{t("Copy text")}</span>
                   </button>
                 </div>
                 <div className="grid grid-cols-2 gap-1.5">
@@ -656,7 +657,7 @@ export default function ShareCardStudio({
                     className="flex cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-slate-900 py-2.5 text-[11px] font-bold text-white transition-all active:scale-[0.98] dark:bg-white dark:text-slate-900"
                   >
                     <Icon name="bookmark" size={13} />
-                    <span>{isFa ? 'ثبت در گاه‌شمار' : 'Save to timeline'}</span>
+                    <span>{t("Save to timeline")}</span>
                   </button>
                   <button
                     type="button"
@@ -664,7 +665,7 @@ export default function ShareCardStudio({
                     className="flex cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white py-2.5 text-[11px] font-bold text-slate-600 transition-all active:scale-[0.98] dark:border-white/10 dark:bg-slate-900/60 dark:text-slate-300"
                   >
                     <Icon name="reset" size={13} />
-                    <span>{isFa ? 'بازنشانی' : 'Reset'}</span>
+                    <span>{t("Reset")}</span>
                   </button>
                 </div>
               </section>
@@ -723,7 +724,7 @@ export default function ShareCardStudio({
                         <button
                           type="button"
                           onClick={() => handleDelete(entry.id)}
-                          aria-label={isFa ? 'حذف این ثبت' : 'Remove this entry'}
+                          aria-label={t("Remove this entry")}
                           className="flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-lg text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-slate-800 dark:hover:text-white"
                         >
                           <Icon name="trash" size={12} />

@@ -1,5 +1,5 @@
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
-import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
+import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import IllustratedIcon from '@shared/ui/IllustratedIcon.jsx'
 import '@shared/ui/card-header.css'
 
@@ -13,7 +13,7 @@ export default function HeartMiniMetricsRow({
   const items = [
     {
       id: 'max',
-      title: isFa ? 'بیشترین' : 'Max',
+      title: t("Max"),
       value: maxBpm,
       icon: 'trendingUp',
       tone: 'rose',
@@ -22,7 +22,7 @@ export default function HeartMiniMetricsRow({
     },
     {
       id: 'avg',
-      title: isFa ? 'میانگین' : 'Average',
+      title: t("Average"),
       value: avgBpm,
       icon: 'heartPulse',
       tone: 'purple',
@@ -31,7 +31,7 @@ export default function HeartMiniMetricsRow({
     },
     {
       id: 'min',
-      title: isFa ? 'کمترین' : 'Min',
+      title: t("Min"),
       value: minBpm,
       icon: 'trendingDown',
       tone: 'blue',

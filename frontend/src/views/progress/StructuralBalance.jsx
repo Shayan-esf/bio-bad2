@@ -88,7 +88,7 @@ export default function StructuralBalance() {
 
   return <div className="narrow pb-12 relative isolate min-h-screen">
     <PageHeader
-      title={isFa ? 'تعادل ساختاری عضلات' : t('Structural balance')}
+      title={t("Structural balance")}
       subtitle={isFa
         ? 'سنجش توازن قدرت حرکات با جدول نسبت‌های استاندارد'
         : t('Compare your lifts against a published ratio table to find the weak link.')}
@@ -101,11 +101,11 @@ export default function StructuralBalance() {
         balanced: summaryCounts.balanced,
         weak: summaryCounts.weak,
         borderline: summaryCounts.borderline,
-        anchorName: template?.name || (isFa ? 'پرس سینه دست‌جمع / اسکات' : 'Anchor lift'),
+        anchorName: template?.name || (t("Anchor lift")),
       }))}
-      shareTitle={isFa ? 'اشتراک‌گذاری کارنامه تعادل ساختاری' : 'Share structural balance'}
+      shareTitle={t("Share structural balance")}
       onInfo={() => setShowInfoDialog(true)}
-      infoTitle={isFa ? 'راهنمای علمی تعادل ساختاری عضلات' : 'Structural balance guide'}
+      infoTitle={t("Structural balance guide")}
     />
 
     {/* Addon Activation Banner if not active */}
@@ -117,7 +117,7 @@ export default function StructuralBalance() {
           </div>
           <div className="text-xs">
             <div className="font-extrabold text-[var(--label)]">
-              {isFa ? 'افزودنی تعادل ساختاری غیرفعال است' : 'Structural Balance Addon Inactive'}
+              {t("Structural Balance Addon Inactive")}
             </div>
             <div className="text-[var(--label-2)] mt-0.5 text-[11px]">
               {isFa
@@ -131,7 +131,7 @@ export default function StructuralBalance() {
           onClick={() => activateAddon(update, 'structural_balance', toast, isFa)}
           className="px-3 py-1.5 rounded-xl bg-blue-500 hover:bg-blue-600 text-white font-bold text-xs shrink-0 cursor-pointer shadow-sm transition-all"
         >
-          {isFa ? 'فعال‌سازی' : 'Activate'}
+          {t("Activate")}
         </button>
       </div>
     )}
@@ -149,7 +149,7 @@ export default function StructuralBalance() {
             <Icon name="check" />
           </div>
           <span className="metric-stat-badge">
-            {isFa ? 'هدف ۱۰۰٪' : 'Target'}
+            {t("Target")}
           </span>
         </div>
         <div className="metric-stat-body">
@@ -157,9 +157,9 @@ export default function StructuralBalance() {
             <span className="metric-stat-num metric-stat-val" style={{ color: 'var(--green)' }}>
               {isFa ? toPersianDigits(summaryCounts.balanced) : summaryCounts.balanced}
             </span>
-            <span className="metric-stat-unit">{isFa ? 'حرکت' : 'lifts'}</span>
+            <span className="metric-stat-unit">{t("lifts")}</span>
           </div>
-          <span className="metric-stat-lbl">{isFa ? 'حرکات متعادل' : t('Balanced')}</span>
+          <span className="metric-stat-lbl">{t("Balanced")}</span>
         </div>
       </motion.div>
 
@@ -174,7 +174,7 @@ export default function StructuralBalance() {
             <Icon name="arrowDown" />
           </div>
           <span className="metric-stat-badge" style={{ color: summaryCounts.weak > 0 ? 'var(--red, #ef4444)' : undefined }}>
-            {isFa ? 'اولویت' : 'Focus'}
+            {t("Focus")}
           </span>
         </div>
         <div className="metric-stat-body">
@@ -182,9 +182,9 @@ export default function StructuralBalance() {
             <span className="metric-stat-num metric-stat-val" style={{ color: summaryCounts.weak > 0 ? 'var(--red, #ef4444)' : 'var(--label-2)' }}>
               {isFa ? toPersianDigits(summaryCounts.weak) : summaryCounts.weak}
             </span>
-            <span className="metric-stat-unit">{isFa ? 'حرکت' : 'lifts'}</span>
+            <span className="metric-stat-unit">{t("lifts")}</span>
           </div>
-          <span className="metric-stat-lbl">{isFa ? 'نیازمند تقویت' : t('Weak')}</span>
+          <span className="metric-stat-lbl">{t("Weak")}</span>
         </div>
       </motion.div>
 
@@ -199,7 +199,7 @@ export default function StructuralBalance() {
             <Icon name="info" />
           </div>
           <span className="metric-stat-badge">
-            {isFa ? 'نزدیک هدف' : 'Near'}
+            {t("Near")}
           </span>
         </div>
         <div className="metric-stat-body">
@@ -207,9 +207,9 @@ export default function StructuralBalance() {
             <span className="metric-stat-num metric-stat-val" style={{ color: summaryCounts.borderline > 0 ? 'var(--yellow, #f59e0b)' : 'var(--label-2)' }}>
               {isFa ? toPersianDigits(summaryCounts.borderline) : summaryCounts.borderline}
             </span>
-            <span className="metric-stat-unit">{isFa ? 'حرکت' : 'lifts'}</span>
+            <span className="metric-stat-unit">{t("lifts")}</span>
           </div>
-          <span className="metric-stat-lbl">{isFa ? 'وضعیت مرزی' : t('Borderline')}</span>
+          <span className="metric-stat-lbl">{t("Borderline")}</span>
         </div>
       </motion.div>
 
@@ -224,7 +224,7 @@ export default function StructuralBalance() {
             <Icon name="scale" />
           </div>
           <span className="metric-stat-badge">
-            {isFa ? 'ثبت نشده' : 'Empty'}
+            {t("Empty")}
           </span>
         </div>
         <div className="metric-stat-body">
@@ -232,9 +232,9 @@ export default function StructuralBalance() {
             <span className="metric-stat-num metric-stat-val" style={{ color: summaryCounts.noData > 0 ? 'var(--label-2)' : 'var(--green, #10b981)' }}>
               {isFa ? toPersianDigits(summaryCounts.noData) : summaryCounts.noData}
             </span>
-            <span className="metric-stat-unit">{isFa ? 'حرکت' : 'lifts'}</span>
+            <span className="metric-stat-unit">{t("lifts")}</span>
           </div>
-          <span className="metric-stat-lbl">{isFa ? 'بدون رکورد' : t('No data')}</span>
+          <span className="metric-stat-lbl">{t("No data")}</span>
         </div>
       </motion.div>
     </div>
@@ -244,7 +244,7 @@ export default function StructuralBalance() {
       <div className="flex items-center justify-between mb-2.5 px-1">
         <span className="text-xs font-bold text-[var(--label)] flex items-center gap-1.5">
           <Icon name="sliders" style={{ fontSize: 13 }} className="text-blue-500" />
-          <span>{isFa ? 'سیستم و استاندارد مرجع' : t('Evaluation standard')}</span>
+          <span>{t("Evaluation standard")}</span>
         </span>
         <span className="text-[11px] font-semibold text-[var(--label-3)]">
           {isFa ? `${toPersianDigits(results.length)} حرکت شاخص` : `${results.length} benchmark lifts`}
@@ -269,7 +269,7 @@ export default function StructuralBalance() {
         </div>
         <div className="text-xs leading-relaxed text-[var(--label)] flex-1">
           <strong className="block mb-0.5 font-bold text-amber-600 dark:text-amber-400">
-            {isFa ? 'نیازمند ثبت حرکت پایه' : t('Anchor lift required')}
+            {t("Anchor lift required")}
           </strong>
           <span className="text-[var(--label-2)]">
             {isFa
@@ -284,7 +284,7 @@ export default function StructuralBalance() {
     <div className="card blue p-4 sm:p-5 mb-4">
       <div className="flex items-center justify-between mb-3 px-0.5">
         <h2 className="text-base font-extrabold m-0 text-[var(--label)] flex items-center gap-2">
-          <span>{isFa ? 'ارزیابی نسبت حرکات' : t('Lift ratios')}</span>
+          <span>{t("Lift ratios")}</span>
           <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-[var(--surface-3)] text-[var(--label-2)]">
             {isFa ? `${toPersianDigits(results.length)} حرکت` : `${results.length} lifts`}
           </span>
@@ -358,10 +358,10 @@ export default function StructuralBalance() {
             } else {
               const loggedW = r.current.w > 0
                 ? `${isFa ? toPersianDigits(r.current.w) : r.current.w} ${unitLabel}`
-                : (isFa ? 'وزن بدن' : 'BW')
+                : (t("BW"))
               const repsStr = isFa ? `${toPersianDigits(r.current.r)} تکرار` : `${r.current.r} reps`
               const e1rmStr = r.current.estKg > 0
-                ? ` · ${isFa ? 'برآورد ۱RM' : 'est 1RM'}: ${isFa ? toPersianDigits(Math.round(convertWeight(r.current.estKg, 'kg', S.unit))) : Math.round(convertWeight(r.current.estKg, 'kg', S.unit))} ${unitLabel}`
+                ? ` · ${t("est 1RM")}: ${isFa ? toPersianDigits(Math.round(convertWeight(r.current.estKg, 'kg', S.unit))) : Math.round(convertWeight(r.current.estKg, 'kg', S.unit))} ${unitLabel}`
                 : ''
               currentRecordText = isFa
                 ? `رکورد شما: ${loggedW} × ${repsStr}${e1rmStr}`
@@ -426,7 +426,7 @@ export default function StructuralBalance() {
                   </div>
                 ) : (
                   <div style={{ color: 'var(--label-3)' }}>
-                    {isFa ? 'رکوردی برای این حرکت ثبت نشده است.' : t('No workout data logged for this exercise yet.')}
+                    {t("No workout data logged for this exercise yet.")}
                   </div>
                 )}
               </div>

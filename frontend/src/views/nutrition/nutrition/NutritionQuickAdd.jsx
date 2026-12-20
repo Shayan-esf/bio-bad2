@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import { useEffect, useState } from 'react'
 import { fetchFoods } from '@domains/nutrition/lib/calorie/calorie-api.js'
 import { computeFoodNutrients } from '@domains/nutrition/features/calories/calorie-model.js'
@@ -83,7 +84,7 @@ export default function NutritionQuickAdd({ isFa, presets, onAdd }) {
 
   const addFood = () => {
     if (!food || !nutrients) return
-    const unit = isFa ? 'گرم' : 'g'
+    const unit = t("g")
     onAdd({
       foodId: food.id,
       title: `${foodName(food)} (${number(grams)} ${unit})`,
@@ -96,9 +97,9 @@ export default function NutritionQuickAdd({ isFa, presets, onAdd }) {
   }
 
   return (
-    <section className="card blue mb-4 rounded-2xl p-4" data-tone="blue" aria-label={isFa ? 'افزودن سریع' : 'Quick add'}>
+    <section className="card blue mb-4 rounded-2xl p-4" data-tone="blue" aria-label={t("Quick add")}>
       <CardHeader
-        title={isFa ? 'افزودن سریع' : 'Quick add'}
+        title={t("Quick add")}
         icon="foodQuickAdd"
         tone="blue"
         showOpen={false}
@@ -109,13 +110,13 @@ export default function NutritionQuickAdd({ isFa, presets, onAdd }) {
           type="search"
           value={query}
           onChange={event => changeQuery(event.target.value)}
-          aria-label={isFa ? 'جست‌وجو در بانک غذا' : 'Search food database'}
-          placeholder={isFa ? 'جست‌وجو در بانک غذا' : 'Search food database'}
+          aria-label={t("Search food database")}
+          placeholder={t("Search food database")}
           className="min-w-0 flex-1 self-stretch bg-transparent text-sm text-[var(--label)] outline-none focus-visible:outline-none! [&::-webkit-search-cancel-button]:hidden"
         />
         {query && (
           <button type="button" className="min-h-11 shrink-0 text-xs font-bold" onClick={() => changeQuery('')}>
-            {isFa ? 'پاک کردن' : 'Clear'}
+            {t("Clear")}
           </button>
         )}
       </div>
@@ -125,12 +126,12 @@ export default function NutritionQuickAdd({ isFa, presets, onAdd }) {
           <div className="flex items-center justify-between gap-2">
             <strong className="text-sm">{foodName(food)}</strong>
             <button type="button" className="min-h-11 shrink-0 text-xs font-bold" onClick={() => setFood(null)}>
-              {isFa ? 'تغییر غذا' : 'Change food'}
+              {t("Change food")}
             </button>
           </div>
           <div className="flex flex-wrap gap-2">
             <label className="flex min-w-28 flex-1 items-center gap-2 rounded-lg bg-[var(--surface)] px-3 text-xs">
-              <span>{isFa ? 'مقدار (گرم)' : 'Amount (g)'}</span>
+              <span>{t("Amount (g)")}</span>
               <input
                 type="text"
                 inputMode="decimal"
@@ -146,13 +147,13 @@ export default function NutritionQuickAdd({ isFa, presets, onAdd }) {
               onClick={addFood}
               className="min-h-11 rounded-lg bg-blue-700 px-4 text-xs font-extrabold text-white disabled:opacity-50"
             >
-              {isFa ? 'ثبت غذا' : 'Log food'}
+              {t("Log food")}
             </button>
           </div>
           <p aria-live="polite" className="m-0 text-xs text-[var(--label-2)]">
             {nutrients
               ? (isFa ? `${number(nutrients.protein)} گرم پروتئین` : `${nutrients.protein} g protein`)
-              : (isFa ? 'مقدار باید بین ۱ تا ۱۰٬۰۰۰ گرم باشد.' : 'Enter an amount between 1 and 10,000 g.')}
+              : (t("Enter an amount between 1 and 10,000 g."))}
           </p>
         </div>
       ) : keyword ? (
@@ -163,8 +164,8 @@ export default function NutritionQuickAdd({ isFa, presets, onAdd }) {
                 {matching.foods.map(item => {
                   const name = foodName(item) || item.name
                   const category = isFa ? item.categoryFa : (item.categoryEn || item.categoryFa)
-                  const unitGram = isFa ? ' گرم' : ' g'
-                  const per100Label = isFa ? '۱۰۰ گرم' : '100g'
+                  const unitGram = t(" g")
+                  const per100Label = t("100g")
                   return (
                     <li key={item.id || name} className="space-y-2 rounded-2xl border border-[var(--sep)] bg-[var(--surface-2)] p-3">
                       <div className="flex items-center gap-2">
@@ -186,10 +187,10 @@ export default function NutritionQuickAdd({ isFa, presets, onAdd }) {
                       </div>
                       <dl className="m-0 grid grid-cols-2 gap-1.5 min-[420px]:grid-cols-4">
                         {[
-                          [isFa ? 'کالری' : 'Calories', item.kcalPer100g, ''],
-                          [isFa ? 'پروتئین' : 'Protein', item.proteinPer100g, unitGram],
-                          [isFa ? 'کربوهیدرات' : 'Carbs', item.carbsPer100g, unitGram],
-                          [isFa ? 'چربی' : 'Fat', item.fatPer100g, unitGram],
+                          [t("Calories"), item.kcalPer100g, ''],
+                          [t("Protein"), item.proteinPer100g, unitGram],
+                          [t("Carbs"), item.carbsPer100g, unitGram],
+                          [t("Fat"), item.fatPer100g, unitGram],
                         ].map(([label, value, unit]) => (
                           <div key={label} className="rounded-lg bg-[var(--surface)] px-1 py-1.5 text-center text-xs">
                             <dt className="text-[var(--label-2)]">{label} / {per100Label}</dt>
@@ -205,20 +206,20 @@ export default function NutritionQuickAdd({ isFa, presets, onAdd }) {
           )}
           {(loading || !matching?.foods.length) && (
             <p role="status" className="m-0 p-2 text-xs text-[var(--label-2)]">
-              {loading ? (isFa ? 'در حال جست‌وجو…' : 'Searching…')
-                : matching?.error ? (isFa ? 'جست‌وجو انجام نشد. دوباره امتحان کنید.' : 'Search failed. Try again.')
-                  : (isFa ? 'غذایی با این نام پیدا نشد.' : 'No matching foods found.')}
+              {loading ? (t("Searching…"))
+                : matching?.error ? (t("Search failed. Try again."))
+                  : (t("No matching foods found."))}
             </p>
           )}
           {!loading && matching && limit < MAX_RESULTS && matching.foods.length < matching.total && (
             <button type="button" className="min-h-11 px-2 text-xs font-bold" onClick={() => setLimit(size => Math.min(size + PAGE_SIZE, MAX_RESULTS))}>
-              {isFa ? 'نتایج بیشتر' : 'More results'}
+              {t("More results")}
             </button>
           )}
         </div>
       ) : (
         <>
-          <h3 className="mb-2 mt-4 text-xs font-bold text-[var(--label-2)]">{isFa ? 'میانبرهای ثبت' : 'Log shortcuts'}</h3>
+          <h3 className="mb-2 mt-4 text-xs font-bold text-[var(--label-2)]">{t("Log shortcuts")}</h3>
           <div className="grid max-h-52 gap-1.5 overflow-y-auto overscroll-contain sm:max-h-none sm:grid-cols-2 sm:overflow-visible">
             {presets.map(({ id, ...preset }) => (
               <button
@@ -231,8 +232,8 @@ export default function NutritionQuickAdd({ isFa, presets, onAdd }) {
                 <span className="min-w-0 flex-1">
                   <strong className="block text-xs leading-relaxed">{preset.title}</strong>
                   <span className="flex flex-wrap gap-x-2 gap-y-0.5 text-[11px] text-[var(--label-2)]">
-                  {preset.proteinGrams > 0 && <span>{number(preset.proteinGrams)} {isFa ? 'گرم پروتئین' : 'g protein'}</span>}
-                  {preset.creatineGrams > 0 && <span>{number(preset.creatineGrams)} {isFa ? 'گرم کراتین' : 'g creatine'}</span>}
+                  {preset.proteinGrams > 0 && <span>{number(preset.proteinGrams)} {t("g protein")}</span>}
+                  {preset.creatineGrams > 0 && <span>{number(preset.creatineGrams)} {t("g creatine")}</span>}
                   </span>
                 </span>
                 <Icon name="plus" size={15} className="shrink-0 text-[var(--label-2)]" />

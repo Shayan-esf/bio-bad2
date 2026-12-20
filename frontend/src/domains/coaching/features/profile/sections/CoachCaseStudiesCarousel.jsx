@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import { publicMediaUrl } from '@shared/api/public-media-url.js'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
@@ -33,10 +34,10 @@ export function CoachCaseStudiesCarousel({ coach, isFa = true }) {
           </span>
           <div className="min-w-0">
             <h3 className="text-[13px] sm:text-sm font-black text-[var(--label)] m-0">
-              {isFa ? 'کیس‌استادی‌ها و تحول واقعی شاگردان' : 'Real Trainee Case Studies'}
+              {t("Real Trainee Case Studies")}
             </h3>
             <p className="text-[10px] sm:text-[11px] text-[var(--label-3)] font-medium mt-0.5 m-0 truncate">
-              {isFa ? 'نتایج ملموس، مقایسه قبل و بعد و سناریوهای موفق' : 'Documented before/after outcomes'}
+              {t("Documented before/after outcomes")}
             </p>
           </div>
         </div>
@@ -46,7 +47,7 @@ export function CoachCaseStudiesCarousel({ coach, isFa = true }) {
           to={`/coaches/${coach?.id || ''}/case-studies`}
           className="inline-flex items-center gap-1 text-xs font-bold text-amber-600 dark:text-amber-400 hover:text-amber-700 dark:hover:text-amber-300 hover:underline cursor-pointer bg-transparent border-0 p-0 shrink-0 transition-colors"
         >
-          <span>{isFa ? 'مشاهده بیشتر' : 'View more'}</span>
+          <span>{t("View more")}</span>
           <Icon name={isFa ? 'chevronLeft' : 'chevronRight'} size={12} />
         </Link>
       </div>
@@ -66,7 +67,7 @@ export function CoachCaseStudiesCarousel({ coach, isFa = true }) {
                   loading="lazy"
                 />
                 <span className="absolute bottom-2 start-2 px-2 py-0.5 rounded-md bg-stone-950/80 text-white text-[10px] font-black backdrop-blur-xs border border-white/10">
-                  {isFa ? 'قبل از دوره' : 'Before'}
+                  {t("Before")}
                 </span>
               </div>
 
@@ -79,7 +80,7 @@ export function CoachCaseStudiesCarousel({ coach, isFa = true }) {
                   loading="lazy"
                 />
                 <span className="absolute bottom-2 end-2 px-2 py-0.5 rounded-md bg-emerald-600 text-white text-[10px] font-black shadow-xs">
-                  {isFa ? 'بعد از دوره' : 'After'}
+                  {t("After")}
                 </span>
               </div>
 
@@ -117,7 +118,7 @@ export function CoachCaseStudiesCarousel({ coach, isFa = true }) {
               <div className="flex flex-wrap items-center gap-2 pt-1">
                 {cs.startWeight && cs.endWeight && (
                   <div className="px-2.5 py-1 rounded-xl bg-[var(--surface-2)] border border-[var(--sep)] text-[11px] font-bold text-[var(--label)] flex items-center gap-1.5 font-mono">
-                    <span className="text-[var(--label-3)] text-[10px] font-sans">{isFa ? 'وزن:' : 'Weight:'}</span>
+                    <span className="text-[var(--label-3)] text-[10px] font-sans">{t("Weight:")}</span>
                     <span dir="ltr">
                       {toPersianDigits(cs.startWeight)} → {toPersianDigits(cs.endWeight)} kg
                     </span>
@@ -131,7 +132,7 @@ export function CoachCaseStudiesCarousel({ coach, isFa = true }) {
 
                 {cs.startFatPct && cs.endFatPct && (
                   <div className="px-2.5 py-1 rounded-xl bg-[var(--surface-2)] border border-[var(--sep)] text-[11px] font-bold text-[var(--label)] flex items-center gap-1.5 font-mono">
-                    <span className="text-[var(--label-3)] text-[10px] font-sans">{isFa ? 'چربی:' : 'Fat:'}</span>
+                    <span className="text-[var(--label-3)] text-[10px] font-sans">{t("Fat:")}</span>
                     <span dir="ltr">
                       {toPersianDigits(cs.startFatPct)}% → {toPersianDigits(cs.endFatPct)}%
                     </span>
@@ -173,7 +174,7 @@ export function CoachCaseStudiesCarousel({ coach, isFa = true }) {
                 onClick={() => openModal(caseId)}
                 className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl text-xs font-black text-amber-600 dark:text-amber-400 bg-amber-500/10 hover:bg-amber-500/20 active:scale-95 transition-all cursor-pointer border border-amber-500/25"
               >
-                <span>{isFa ? 'مشاهده پرونده کامل و تحلیل تغییرات' : 'View Full Case Study'}</span>
+                <span>{t("View Full Case Study")}</span>
                 <Icon name="chevronLeft" size={13} />
               </button>
 

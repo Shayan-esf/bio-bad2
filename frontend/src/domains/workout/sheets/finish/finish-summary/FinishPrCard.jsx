@@ -14,7 +14,7 @@ export function FinishPrCard({ isFa, prs, e1prs, prCount, st }) {
         <div className="finish-pr-lead">
           <CardIcon name="trophy" tone="amber" size="md" />
           <div className="finish-card-header-text">
-            <h3 className="finish-card-title text-[18px]">{isFa ? 'رکوردهای شخصی جدید!' : t('New personal records!')}</h3>
+            <h3 className="finish-card-title text-[18px]">{t("New personal records!")}</h3>
           </div>
         </div>
         <span className="finish-pr-count-pill">
@@ -29,7 +29,7 @@ export function FinishPrCard({ isFa, prs, e1prs, prCount, st }) {
             </span>
             <span className="finish-pr-badge">
               <Icon name="trophy" aria-hidden="true" />
-              <span>{isFa ? 'رکورد جدید' : t('New PR')}</span>
+              <span>{t("New PR")}</span>
             </span>
           </div>
         ))}
@@ -44,7 +44,7 @@ export function FinishPrCard({ isFa, prs, e1prs, prCount, st }) {
               </span>
               <span className="finish-pr-badge e1rm">
                 <Icon name="chartLine" aria-hidden="true" />
-                <span>{isFa ? 'بهترین ۱RM' : t('Best 1RM')}</span>
+                <span>{t("Best 1RM")}</span>
               </span>
             </div>
           </div>

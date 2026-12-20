@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import React, { useState } from 'react'
 import Icon from '@shared/ui/Icon.jsx'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
@@ -9,28 +10,28 @@ export function CoachBioPadAdvantages({ isFa = true }) {
   const traineeAdvantages = [
     {
       icon: 'sparkles',
-      title: isFa ? 'پایش بیومتریک و ترکیب بدنی هوشمند' : 'Smart Biometric Tracking',
+      title: t("Smart Biometric Tracking"),
       desc: isFa
         ? 'ثبت خودکار وزن، درصد چربی و کالری مصرفی با همگام‌سازی لحظه‌ای جهت بازتنظیم هوشمند برنامه'
         : 'Automated weight, body fat & calorie sync with your coach for instant adjustments',
     },
     {
       icon: 'shieldCheck',
-      title: isFa ? 'گارانتی تحویل و حفاظت مالی بیوپاد' : 'BioPad Payment Protection',
+      title: t("BioPad Payment Protection"),
       desc: isFa
         ? 'شهریه پرداختی تا زمان تایید تحویل برنامه توسط شاگرد در صندوق امانی بیوپاد با امنیت ۱۰۰٪ نگهداری می‌شود'
         : 'Tuition is held in escrow until plan delivery and initial consultation are confirmed',
     },
     {
       icon: 'figureRun',
-      title: isFa ? 'دستیار هوشمند فرم و دایره‌المعارف حرکات' : 'AI Form Review & Exercise Bank',
+      title: t("AI Form Review & Exercise Bank"),
       desc: isFa
         ? 'ویدیوهای آموزشی استاندارد برای هر حرکت به همراه چک‌لیست بیومکانیک زیر نظر و راهنمایی مستقیم مربی'
         : 'HD exercise video demos with form cues verified and tailored by your coach',
     },
     {
       icon: 'chartLine',
-      title: isFa ? 'برنامه تمرینی تعاملی و ثبت بدون وقفه رکوردها' : 'Interactive Workout Logger',
+      title: t("Interactive Workout Logger"),
       desc: isFa
         ? 'تایمر استراحت هوشمند، محاسبه خودکار پیشرفت وزنه (PR) و ثبت تکرارها در حین تمرین در سالن'
         : 'Live rest timers, PR tracking and log auto-sync directly into coach portal',
@@ -40,28 +41,28 @@ export function CoachBioPadAdvantages({ isFa = true }) {
   const coachAdvantages = [
     {
       icon: 'clipboard',
-      title: isFa ? 'پنل اختصاصی مدیریت شاگردان و برنامه‌نویسی' : 'Dedicated Coach Command Center',
+      title: t("Dedicated Coach Command Center"),
       desc: isFa
         ? 'داشبورد جامع مدیریت اشتراک‌ها، آنالیز وضعیت بدنی و طراحی فوق‌سریع برنامه‌ها با الگوهای اختصاصی'
         : 'Unified workspace for subscription tracking, body stats and fast plan generation',
     },
     {
       icon: 'tag',
-      title: isFa ? 'سیستم مالی خودکار و تسویه شفاف' : 'Automated Billing & Payouts',
+      title: t("Automated Billing & Payouts"),
       desc: isFa
         ? 'تعریف نامحدود پکیج‌های اختصاصی، صدور آنی فاکتور و تسویه شفاف بدون دردسر'
         : 'Custom pricing tiers, promo discounts, invoice generation and instant payout gateway',
     },
     {
       icon: 'bell',
-      title: isFa ? 'هشدارهای هوشمند عدم تمرین و افت شاگرد' : 'Smart Attrition Alerts',
+      title: t("Smart Attrition Alerts"),
       desc: isFa
         ? 'تشخیص خودکار شاگردانی که تمرین نکرده‌اند یا از رژیم فاصله گرفته‌اند برای حفظ تعامل و نتایج عالی'
         : 'Smart alerts when trainees miss sessions or lag behind logging schedules',
     },
     {
       icon: 'globe',
-      title: isFa ? 'صفحه اختصاصی برندینگ و ویترین افتخارات' : 'Personal Coach Landing & Brand',
+      title: t("Personal Coach Landing & Brand"),
       desc: isFa
         ? 'پروفایل استاندارد با بنتو گالری تطبیقی، جدول تعرفه‌ها و نشان رسمی فدراسیون در بستر اکوسیستم'
         : 'High-converting public showcase with adaptive bento, honors shelf and verified credentials',
@@ -73,8 +74,8 @@ export function CoachBioPadAdvantages({ isFa = true }) {
   return (
     <Section
       icon="shieldCheck"
-      title={isFa ? 'مزایای اکوسیستم بیوپاد برای مربی و شاگرد' : 'BioPad Ecosystem Advantages'}
-      hint={isFa ? 'هم‌افزایی مربی حرفه‌ای و ابزارهای هوشمند بیوپاد' : 'Synergy of elite coaching & smart tooling'}
+      title={t("BioPad Ecosystem Advantages")}
+      hint={t("Synergy of elite coaching & smart tooling")}
       tone="amber"
     >
       <div className="space-y-2.5 sm:space-y-3">
@@ -90,7 +91,7 @@ export function CoachBioPadAdvantages({ isFa = true }) {
             }`}
           >
             <Icon name="personCircle" size={13} className={activeTab === 'trainee' ? 'text-amber-500' : ''} />
-            <span>{isFa ? 'مزایای بیوپاد برای شاگرد' : 'For Trainees'}</span>
+            <span>{t("For Trainees")}</span>
           </button>
 
           <button
@@ -103,7 +104,7 @@ export function CoachBioPadAdvantages({ isFa = true }) {
             }`}
           >
             <Icon name="dumbbell" size={13} className={activeTab === 'coach' ? 'text-amber-500' : ''} />
-            <span>{isFa ? 'مزایا و امکانات خود مربی' : 'For the Coach'}</span>
+            <span>{t("For the Coach")}</span>
           </button>
         </div>
 

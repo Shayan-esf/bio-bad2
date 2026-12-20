@@ -1,4 +1,4 @@
-import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
+import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 
 export default function PeriodWeek({ start }) {
   const isFa = baseLang(getLang()) === 'fa'
@@ -20,7 +20,7 @@ export default function PeriodWeek({ start }) {
   return (
     <div className="period-week">
       <p>
-        {isFa ? 'شروع آخرین دوره' : 'Latest start'}{' '}
+        {t("Latest start")}{' '}
         <strong>{date.toLocaleDateString(locale, { dateStyle: 'long' })}</strong>
       </p>
       <div aria-hidden="true">

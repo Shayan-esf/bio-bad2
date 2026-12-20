@@ -4,7 +4,7 @@ import { fmtNum } from '@shared/lib/i18n/format.js'
 import { CardHeader } from '@shared/ui'
 
 export default function WeightCardHeader({ isFa, latest, unit }) {
-  const title = isFa ? 'وزن بدن' : t('Body weight')
+  const title = t("Body weight")
 
   return (
     <CardHeader

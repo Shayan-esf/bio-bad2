@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import Icon from '@shared/ui/Icon.jsx'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import FastingControlCard from '@domains/today/features/fasting/FastingControlCard.jsx'
@@ -36,7 +37,7 @@ export default function DietToolsSection({
   const satietyLogs = S?.dietPlan?.satietyLogs || []
 
   return (
-    <section className="mb-4 space-y-3" aria-label={isFa ? 'ابزارهای همراه رژیم' : 'Diet tools'}>
+    <section className="mb-4 space-y-3" aria-label={t("Diet tools")}>
       <SmartFoodSwapCard todayRegimen={todayRegimen} isFa={isFa} />
 
       <GroceryListCard
@@ -103,14 +104,14 @@ export default function DietToolsSection({
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-1.5">
                 <strong className="text-sm font-black text-[var(--label)]">
-                  {isFa ? 'مدیریت وسوسه' : 'Craving management'}
+                  {t("Craving management")}
                 </strong>
                 <span className="rounded-full bg-emerald-500/12 px-2 py-0.5 text-[10px] font-extrabold text-emerald-700 dark:text-emerald-300">
-                  {isFa ? 'مقاومت غذایی' : 'Craving shield'}
+                  {t("Craving shield")}
                 </span>
               </div>
               <p className="mb-0 mt-0.5 text-[11.5px] text-[var(--label-2)]">
-                {isFa ? 'ثبت لحظه‌های وسوسه و امتیاز مقاومت امروز' : 'Log cravings and track your daily resistance'}
+                {t("Log cravings and track your daily resistance")}
               </p>
             </div>
           </div>
@@ -122,7 +123,7 @@ export default function DietToolsSection({
         <div className="mt-3 rounded-2xl bg-emerald-500/[0.06] px-3 py-2.5">
           <div className="mb-1.5 flex items-center justify-between gap-2 text-[11px]">
             <span className="font-bold text-[var(--label-2)]">
-              {isFa ? 'امتیاز مقاومت امروز' : 'Today’s resistance score'}
+              {t("Today’s resistance score")}
             </span>
             <span className="font-black tabular-nums text-emerald-700 dark:text-emerald-300">
               {isFa ? `${toPersianDigits(todayTemptationScore)} از ${toPersianDigits(60)}` : `${todayTemptationScore} / 60`}

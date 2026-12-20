@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import React, { useEffect, useState } from 'react'
 import Icon from '@shared/ui/Icon.jsx'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
@@ -31,14 +32,14 @@ export default function StreakMilestoneGrid({
             id="streak-milestones-grid-title"
             className="m-0 text-[15px] font-extrabold text-[var(--label)]"
           >
-            {isFa ? 'نشان‌های ردهٔ پیوستگی' : 'Streak Milestones'}
+            {t("Streak Milestones")}
           </h2>
           <span className="px-2 py-0.5 rounded-full bg-[var(--surface-2)] border border-[var(--sep)] text-[11px] font-extrabold text-[var(--label-2)] tabular-nums">
             {fmt(unlockedCount)} / {fmt(STREAK_MILESTONES.length)}
           </span>
         </div>
         <span className="text-[11px] font-semibold text-[var(--label-3)]">
-          {isFa ? 'لمس برای نمای ۳بعدی' : 'Tap for 3D view'}
+          {t("Tap for 3D view")}
         </span>
       </div>
 
@@ -81,14 +82,14 @@ export default function StreakMilestoneGrid({
                 />
                 {isCurrent && (
                   <span className="absolute start-0 top-0 rounded-full bg-[var(--surface-card)] px-1.5 py-0.5 text-[9px] font-black text-[var(--label)] ring-1 ring-[var(--streak-accent)]">
-                    {isFa ? 'فعلی' : 'Now'}
+                    {t("Now")}
                   </span>
                 )}
               </div>
               {!unlocked && (
                 <span className="pointer-events-none absolute end-1.5 top-1.5 z-10 grid size-6 place-items-center rounded-full bg-linear-to-b from-slate-700 to-slate-950 text-white shadow-sm ring-1 ring-slate-600 ring-inset dark:ring-slate-400">
                   <Icon name="lock" size={15} style={{ strokeWidth: 2.5 }} />
-                  <span className="sr-only">{isFa ? 'قفل‌شده' : 'Locked'}</span>
+                  <span className="sr-only">{t("Locked")}</span>
                 </span>
               )}
 
@@ -137,7 +138,7 @@ export default function StreakMilestoneGrid({
               />
 
               <div className="text-[11px] font-semibold text-[var(--label-3)]">
-                {isFa ? 'برای چرخاندن نشان ۳بعدی، آن را بکشید' : 'Drag badge to spin in 3D'}
+                {t("Drag badge to spin in 3D")}
               </div>
 
               <h3 className="mt-3 text-[20px] font-black text-[var(--label)]">
@@ -153,7 +154,7 @@ export default function StreakMilestoneGrid({
               {sessionStreak >= previewTier.days ? (
                 <div className="mt-3.5 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#EAF9F1] dark:bg-emerald-500/15 text-[#15803D] dark:text-emerald-300 text-[12px] font-extrabold">
                   <Icon name="checkCircle" size={14} />
-                  <span>{isFa ? 'این رده را باز کرده‌اید' : 'Milestone unlocked'}</span>
+                  <span>{t("Milestone unlocked")}</span>
                 </div>
               ) : (
                 <div className="mt-4 max-w-[230px] mx-auto">
@@ -184,7 +185,7 @@ export default function StreakMilestoneGrid({
                 onClick={() => setPreviewTier(null)}
                 className="mt-5 w-full h-11 rounded-2xl bg-[var(--surface-3)] hover:bg-black/[0.08] dark:hover:bg-white/[0.12] text-[13px] font-extrabold text-[var(--label)] cursor-pointer transition-colors"
               >
-                {isFa ? 'بستن' : 'Close'}
+                {t("Close")}
               </button>
             </div>
           </div>

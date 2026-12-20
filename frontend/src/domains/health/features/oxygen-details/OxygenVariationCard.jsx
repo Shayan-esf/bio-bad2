@@ -1,6 +1,6 @@
 import { useState, useMemo } from 'react'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
-import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
+import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import HeartCardHeader, { HeartCardTabs } from '../heart-details/HeartCardHeader.jsx'
 import { HEALTH_WEEK_AXIS, HEALTH_WEEK_TICKS_FA, healthWeekDates } from '../../lib/health-week.js'
 import { BiometricTimelineChart } from '@shared/ui/charts/index.js'
@@ -52,15 +52,15 @@ export default function OxygenVariationCard({
   const averageSubtitle = useMemo(() => {
     if (isNightMode) {
       switch (selectedPeriod) {
-        case 'ماهانه': return isFa ? 'میانگین شبانه تغییرات روزانه این ماه' : 'Monthly nocturnal average'
-        case 'شش ماهه': return isFa ? 'میانگین شبانه تغییرات روزانه در ۶ ماه اخیر' : '6-month nocturnal average'
-        default: return isFa ? 'میانگین شبانه تغییرات روزانه این هفته' : 'Weekly nocturnal average'
+        case 'ماهانه': return t("Monthly nocturnal average")
+        case 'شش ماهه': return t("6-month nocturnal average")
+        default: return t("Weekly nocturnal average")
       }
     }
     switch (selectedPeriod) {
-      case 'ماهانه': return isFa ? 'میانگین تغییرات روزانه این ماه' : 'Monthly daily average'
-      case 'شش ماهه': return isFa ? 'میانگین تغییرات روزانه در ۶ ماه اخیر' : '6-month daily average'
-      default: return isFa ? 'میانگین تغییرات روزانه این هفته' : 'Weekly daily average'
+      case 'ماهانه': return t("Monthly daily average")
+      case 'شش ماهه': return t("6-month daily average")
+      default: return t("Weekly daily average")
     }
   }, [isNightMode, selectedPeriod, isFa])
 
@@ -102,38 +102,38 @@ export default function OxygenVariationCard({
       <HeartCardHeader
         icon="chart"
         tone="cyan"
-        title={isFa ? 'روند تغییرات اکسیژن' : 'Oxygen Variation Trends'}
+        title={t("Oxygen Variation Trends")}
         controls={
           <div className="flex flex-wrap items-center gap-2">
             <HeartCardTabs
               fullWidth
               tone="cyan"
               className="flex-1 min-w-[168px]"
-              ariaLabel={isFa ? 'بازه روند تغییرات اکسیژن' : 'Oxygen variation period'}
+              ariaLabel={t("Oxygen variation period")}
               value={selectedPeriod}
               onChange={(nextPeriod) => {
                 setSelectedPeriod(nextPeriod)
                 setSelectedPoint(null)
               }}
               options={[
-                { id: 'هفتگی', label: isFa ? 'هفته' : 'Week' },
-                { id: 'ماهانه', label: isFa ? 'ماه' : 'Month' },
-                { id: 'شش ماهه', label: isFa ? '۶ ماه' : '6 Months' },
+                { id: 'هفتگی', label: t("Week") },
+                { id: 'ماهانه', label: t("Month") },
+                { id: 'شش ماهه', label: t("6 Months") },
               ]}
             />
             <HeartCardTabs
               compact
               tone="cyan"
               className="shrink-0"
-              ariaLabel={isFa ? 'حالت پایش اکسیژن' : 'Oxygen monitoring mode'}
+              ariaLabel={t("Oxygen monitoring mode")}
               value={selectedSecondaryPeriod}
               onChange={(nextMode) => {
                 setSelectedSecondaryPeriod(nextMode)
                 setSelectedPoint(null)
               }}
               options={[
-                { id: 'روزانه', label: isFa ? 'روزانه' : 'Daily', icon: 'sun' },
-                { id: 'شبانه', label: isFa ? 'شبانه' : 'Nightly', icon: 'moon' },
+                { id: 'روزانه', label: t("Daily"), icon: 'sun' },
+                { id: 'شبانه', label: t("Nightly"), icon: 'moon' },
               ]}
             />
           </div>
@@ -149,7 +149,7 @@ export default function OxygenVariationCard({
           <span className="text-xs font-bold text-slate-400">٪</span>
         </div>
         <div className="text-[11px] font-medium text-slate-400 dark:text-slate-500 mt-1">
-          {!hasData ? (isFa ? 'داده‌ای ثبت نشده است' : 'No recorded data') : (selectedPoint ? selectedPoint.label : averageSubtitle)}
+          {!hasData ? (t("No recorded data")) : (selectedPoint ? selectedPoint.label : averageSubtitle)}
         </div>
       </div>
 
@@ -157,10 +157,10 @@ export default function OxygenVariationCard({
       {!hasData ? (
         <div className="h-[145px] rounded-2xl border border-dashed border-slate-200 dark:border-white/10 flex flex-col items-center justify-center p-4 text-center bg-slate-50/50 dark:bg-slate-800/40">
           <span className="text-[11px] font-bold text-slate-900 dark:text-white">
-            {isFa ? 'داده‌ای برای این دوره ثبت نشده است' : 'No oxygen variation data for this period'}
+            {t("No oxygen variation data for this period")}
           </span>
           <span className="text-[10px] text-slate-400 dark:text-slate-500 mt-0.5">
-            {isFa ? 'دسترسی حسگر اکسیژن را در تنظیمات ساعت فعال کنید' : 'Enable oxygen sensor access in wearable settings'}
+            {t("Enable oxygen sensor access in wearable settings")}
           </span>
         </div>
       ) : (

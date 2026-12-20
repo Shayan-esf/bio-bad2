@@ -1,7 +1,7 @@
 import { useMemo, useRef, useCallback, useId, useState, useEffect } from 'react'
 import { motion } from 'framer-motion'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
-import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
+import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import Icon from '@shared/ui/Icon.jsx'
 import CardHeader from '@shared/ui/CardHeader.jsx'
 import CycleDialCenterReadout from './CycleDialCenterReadout.jsx'
@@ -138,7 +138,7 @@ export default function CycleDialRingCard({
     <div className="rounded-[24px] bg-white dark:bg-slate-900 border border-black/[0.04] dark:border-white/10 shadow-[0_2px_12px_rgba(0,0,0,0.03)] px-4 pt-3.5 pb-4 text-start mb-4 select-none">
       {/* 1. Header Row («چرخه‌ی من» + «امروز پریود شدم») */}
       <CardHeader
-        title={isFa ? 'چرخه‌ی من' : 'My Cycle'}
+        title={t("My Cycle")}
         tone="pink"
         iconNode={
           <img
@@ -164,8 +164,8 @@ export default function CycleDialRingCard({
             <Icon name={confirmStartPeriod ? 'check' : 'droplet'} size={12} className={confirmStartPeriod ? 'text-white' : 'text-[#FF4D6D]'} />
             <span>
               {confirmStartPeriod
-                ? (isFa ? 'تأیید شروع پریود؟' : 'Confirm Day 1?')
-                : (isFa ? 'امروز پریود شدم' : 'Period started today')}
+                ? (t("Confirm Day 1?"))
+                : (t("Period started today"))}
             </span>
           </button>
         }
@@ -402,7 +402,7 @@ export default function CycleDialRingCard({
         })}
         <div className="flex items-center gap-1 px-1.5 py-1 text-[9.5px] font-bold text-[#777677] dark:text-slate-400">
           <span className="w-[7px] h-[7px] rounded-full bg-[#BDBDBD] shrink-0" />
-          <span>{isFa ? 'روز ثبت‌شده' : 'Logged'}</span>
+          <span>{t("Logged")}</span>
         </div>
       </div>
     </div>

@@ -2,7 +2,7 @@ import React, { useState, useMemo, useEffect, useSyncExternalStore, createElemen
 import { useNavigate } from 'react-router-dom'
 import { useStore } from '@store/core/useStore.js'
 import { useUI } from '@store/ui/useUI.js'
-import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
+import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import { todayISO } from '@shared/lib/i18n/format.js'
 import {
   calculateMembershipStats,
@@ -73,7 +73,7 @@ export function useGymMembership() {
   )
 
   const membership = stats.membership
-  const athleteName = user?.name || membership?.memberName || (isFa ? 'ورزشکار بیوپاد' : 'BioPad Athlete')
+  const athleteName = user?.name || membership?.memberName || (t("BioPad Athlete"))
 
   const openRenewModal = (mode = 'renew') => {
     openSheet(close => createElement(MembershipRenewSheet, { close, mode }))
@@ -90,14 +90,14 @@ export function useGymMembership() {
     })
     try {
       await saveMembership(demo)
-      toast(isFa ? 'نمونه کارت اشتراک با موفقیت بارگذاری و ذخیره شد' : 'Demo gym pass loaded and saved')
+      toast(t("Demo gym pass loaded and saved"))
     } catch {
-      toast(isFa ? 'نمونه کارت بارگذاری شد' : 'Demo pass loaded')
+      toast(t("Demo pass loaded"))
     }
   }
 
   const handleDeleteMembership = async () => {
-    if (!window.confirm(isFa ? 'آیا از حذف و غیرفعال‌سازی این کارت باشگاه اطمینان دارید؟' : 'Are you sure you want to deactivate this gym pass?')) {
+    if (!window.confirm(t("Are you sure you want to deactivate this gym pass?"))) {
       return
     }
     update(s => {
@@ -105,9 +105,9 @@ export function useGymMembership() {
     })
     try {
       await deleteMembership()
-      toast(isFa ? 'کارت باشگاه با موفقیت حذف شد' : 'Gym pass removed')
+      toast(t("Gym pass removed"))
     } catch {
-      toast(isFa ? 'کارت به صورت محلی پاک شد' : 'Gym pass cleared locally')
+      toast(t("Gym pass cleared locally"))
     }
   }
 

@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import React, { useState } from 'react'
 import Icon from '@shared/ui/Icon.jsx'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
@@ -40,7 +41,7 @@ export default function AccountSportsSection({
     <div>
       <div className="flex items-center justify-between mb-2 px-1">
         <div className="text-[11.5px] font-extrabold text-[var(--label-3)]">
-          {isFa ? 'تخصص و رشته‌های ورزشی' : 'Specialty & Sports'}
+          {t("Specialty & Sports")}
         </div>
         <button
           type="button"
@@ -48,7 +49,7 @@ export default function AccountSportsSection({
           className="text-[11px] font-extrabold text-[#0284C7] hover:underline flex items-center gap-1 cursor-pointer"
         >
           <Icon name="sparkles" style={{ fontSize: 11 }} />
-          <span>{isFa ? 'پرسش‌نامه ثبت‌نام' : 'Intake Questionnaire'}</span>
+          <span>{t("Intake Questionnaire")}</span>
         </button>
       </div>
 
@@ -57,7 +58,7 @@ export default function AccountSportsSection({
         <div className="p-3.5 flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
             <Icon name="dumbbell" style={{ fontSize: 16, color: '#0284C7' }} />
-            <span className="text-[12.5px] font-bold text-[var(--label)]">{isFa ? 'تخصص اصلی' : 'Main Specialty'}</span>
+            <span className="text-[12.5px] font-bold text-[var(--label)]">{t("Main Specialty")}</span>
           </div>
           <div className="flex items-center gap-2">
             <select
@@ -68,7 +69,7 @@ export default function AccountSportsSection({
               }}
               className="text-[12px] font-bold text-[#0284C7] bg-[var(--surface-2)] px-2.5 py-1 rounded-xl border border-black/5 dark:border-white/5 focus:outline-none cursor-pointer max-w-[170px]"
             >
-              <option value="">{isFa ? 'انتخاب نشده' : 'Not set'}</option>
+              <option value="">{t("Not set")}</option>
               {SPECIALTY_OPTIONS.map(opt => (
                 <option key={opt.id} value={opt.id}>
                   {opt.labelFa}
@@ -81,7 +82,7 @@ export default function AccountSportsSection({
         {/* Other specialty text */}
         {specialty === 'other' && (
           <div className="p-3.5 flex items-center justify-between gap-3 bg-[var(--surface-2)]/30">
-            <span className="text-[11.5px] font-bold text-[var(--label-2)]">{isFa ? 'عنوان تخصص' : 'Custom Specialty'}</span>
+            <span className="text-[11.5px] font-bold text-[var(--label-2)]">{t("Custom Specialty")}</span>
             <input
               type="text"
               value={specialtyOther}
@@ -89,7 +90,7 @@ export default function AccountSportsSection({
                 setSpecialtyOther(e.target.value)
                 onFieldChange('specialtyOther', e.target.value)
               }}
-              placeholder={isFa ? 'تخصص ورزشی شما' : 'Your sport specialty'}
+              placeholder={t("Your sport specialty")}
               className="text-end text-[12px] font-bold text-[var(--label)] bg-[var(--surface-card)] px-2.5 py-1 rounded-lg border border-black/5 dark:border-white/5 focus:outline-none max-w-[160px]"
             />
           </div>
@@ -99,7 +100,7 @@ export default function AccountSportsSection({
         <div className="p-3.5 flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
             <Icon name="trophy" style={{ fontSize: 16, color: '#0284C7' }} />
-            <span className="text-[12.5px] font-bold text-[var(--label)]">{isFa ? 'سابقه فعالیت (سال)' : 'Experience (Years)'}</span>
+            <span className="text-[12.5px] font-bold text-[var(--label)]">{t("Experience (Years)")}</span>
           </div>
           <div className="flex items-center gap-1.5">
             <input
@@ -114,15 +115,15 @@ export default function AccountSportsSection({
               placeholder="3"
               className="w-16 text-center text-[13px] font-mono font-black text-[var(--label)] bg-[var(--surface-2)] py-1 rounded-lg border-0 focus:outline-none"
             />
-            <span className="text-[11px] font-bold text-[var(--label-3)]">{isFa ? 'سال' : 'years'}</span>
+            <span className="text-[11px] font-bold text-[var(--label-3)]">{t("years")}</span>
           </div>
         </div>
 
         {/* Sports Chips */}
         <div className="p-3.5 space-y-2.5">
           <div className="flex items-center justify-between text-[11.5px] font-extrabold text-[var(--label-2)]">
-            <span>{isFa ? 'رشته‌های ورزشی تخصصی' : 'Specialty Sports'}</span>
-            <span className="text-[#0284C7]">{toPersianDigits(sports.length)} {isFa ? 'ورزش' : 'sports'}</span>
+            <span>{t("Specialty Sports")}</span>
+            <span className="text-[#0284C7]">{toPersianDigits(sports.length)} {t("sports")}</span>
           </div>
 
           {/* Active Sports Chips */}
@@ -144,7 +145,7 @@ export default function AccountSportsSection({
             ))}
             {sports.length === 0 && (
               <span className="text-[11px] text-[var(--label-3)]">
-                {isFa ? 'هیچ ورزشی انتخاب نشده است.' : 'No sports selected.'}
+                {t("No sports selected.")}
               </span>
             )}
           </div>
@@ -152,7 +153,7 @@ export default function AccountSportsSection({
           {/* Quick Suggestions */}
           <div className="pt-2 border-t border-black/5 dark:border-white/5 space-y-1.5">
             <div className="text-[10px] text-[var(--label-3)] font-bold">
-              {isFa ? 'انتخاب سریع از ورزش‌های پرطرفدار:' : 'Quick add sports:'}
+              {t("Quick add sports:")}
             </div>
             <div className="flex flex-wrap gap-1">
               {POPULAR_SPORTS.map(pSport => {
@@ -188,7 +189,7 @@ export default function AccountSportsSection({
                   handleAddCustomSport()
                 }
               }}
-              placeholder={isFa ? 'نام ورزش دلخواه دیگر...' : 'Add another sport...'}
+              placeholder={t("Add another sport...")}
               className="flex-1 text-[11.5px] font-bold bg-[var(--surface-2)] px-2.5 py-1 rounded-lg border-0 focus:outline-none text-[var(--label)]"
             />
             <button
@@ -196,7 +197,7 @@ export default function AccountSportsSection({
               onClick={handleAddCustomSport}
               className="px-3 py-1 rounded-lg bg-[#0284C7] text-white text-[11px] font-bold hover:bg-[#0369A1] transition-colors cursor-pointer"
             >
-              {isFa ? 'افزودن' : 'Add'}
+              {t("Add")}
             </button>
           </div>
         </div>

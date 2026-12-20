@@ -4,6 +4,7 @@
 // 3) Meal Prep & Timing (schedule defaults + 2-3 day prep list builder)
 // 4) Satiety & Digestion Log (1-5 quick check-in + sustainability insight)
 
+import { t } from '@shared/lib/i18n/i18n-core.js'
 import { clampCalorieCeiling } from './diet-plan-model.js'
 import { WEEK_DAYS_FA, getDayRegimen } from './diet-service.js'
 
@@ -499,7 +500,7 @@ export function buildGroceryListFromPlan(plan, { startDayIdx = 0, daysCount = 7 
 
 export function formatGroceryListText(groups = [], { isFa = true, checkedIds = [] } = {}) {
   const checkedSet = new Set(checkedIds)
-  const lines = [isFa ? 'لیست خرید برنامهٔ غذایی:' : 'Diet plan grocery list:']
+  const lines = [t("Diet plan grocery list:")]
   for (const group of groups) {
     const pending = group.items.filter(i => !checkedSet.has(i.id))
     if (pending.length === 0) continue

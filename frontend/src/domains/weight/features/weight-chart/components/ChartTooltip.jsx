@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import { motion, AnimatePresence } from 'framer-motion'
 import { fmtNum } from '@shared/lib/i18n/format.js'
 import { toPersianDigits, formatPersianDateLong } from '@shared/lib/i18n/persian-date.js'
@@ -25,7 +26,7 @@ export function ChartTooltip({ tipRef, activePoint, showMa7, targetW, displayUni
           {/* Tooltip Body: Weight Value */}
           <div className="flex items-baseline justify-between gap-3 mb-1.5">
             <span className="text-[11px] font-bold text-[var(--label-2)]">
-              {isFa ? 'وزن ثبت‌شده' : 'Weight'}:
+              {t("Weight")}:
             </span>
             <span className="text-base font-black font-mono text-[var(--label)] leading-none">
               {isFa ? toPersianDigits(fmtNum(activePoint.y)) : fmtNum(activePoint.y)}{' '}
@@ -37,7 +38,7 @@ export function ChartTooltip({ tipRef, activePoint, showMa7, targetW, displayUni
           {activePoint.deltaPrev != null && (
             <div className="flex items-center justify-between text-[11px] font-mono font-bold py-0.5">
               <span className="text-[10px] text-[var(--label-3)]">
-                {isFa ? 'تغییر روزانه:' : 'Daily change:'}
+                {t("Daily change:")}
               </span>
               <span
                 className={
@@ -60,7 +61,7 @@ export function ChartTooltip({ tipRef, activePoint, showMa7, targetW, displayUni
             <div className="flex items-center justify-between text-[10.5px] font-mono font-bold py-0.5 border-t border-black/5 dark:border-white/10 mt-1 pt-1">
               <span className="text-[10px] text-purple-500 font-bold flex items-center gap-1">
                 <span className="w-1.5 h-1.5 rounded-full bg-purple-500" />
-                {isFa ? 'میانگین ۷ روزه:' : '7D Avg:'}
+                {t("7D Avg:")}
               </span>
               <span className="text-purple-600 dark:text-purple-400 font-black">
                 {isFa ? toPersianDigits(fmtNum(activePoint.ma7)) : fmtNum(activePoint.ma7)} {displayUnit}
@@ -72,7 +73,7 @@ export function ChartTooltip({ tipRef, activePoint, showMa7, targetW, displayUni
           {targetW != null && activePoint.deltaGoal != null && (
             <div className="text-[10px] font-mono font-bold text-amber-600 dark:text-amber-400 mt-1 pt-0.5">
               {activePoint.deltaGoal === 0 ? (
-                <span>🎯 {isFa ? 'تحقق دقیق وزن هدف!' : 'Goal reached!'}</span>
+                <span>🎯 {t("Goal reached!")}</span>
               ) : (
                 <span>
                   {activePoint.deltaGoal > 0 ? '▲ ' : '▼ '}

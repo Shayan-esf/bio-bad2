@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import React from 'react'
 import Icon from '@shared/ui/Icon.jsx'
 import { formatPersianDateShort, toPersianDigits } from '@shared/lib/i18n/persian-date.js'
@@ -19,14 +20,14 @@ export default function TopPRsCard({
   isFa = true,
 }) {
   const fmt = n => (isFa ? toPersianDigits(n) : String(n))
-  const unitLabel = unit === 'lb' ? (isFa ? 'پوند' : 'lb') : (isFa ? 'کیلو' : 'kg')
+  const unitLabel = unit === 'lb' ? (t("lb")) : (t("kg"))
 
   return (
     <ProfileBox
-      title={isFa ? 'رکوردهای شخصی برتر' : 'Top Personal Records'}
+      title={t("Top Personal Records")}
       count={records.length > 0 ? fmt(records.length) : null}
       onMore={onOpenStats}
-      moreLabel={isFa ? 'مشاهده همه' : 'See all'}
+      moreLabel={t("See all")}
       glowColor="rgba(234, 179, 8, 0.14)"
     >
       {records.length > 0 ? (
@@ -87,7 +88,7 @@ export default function TopPRsCard({
             <Icon name="trophy" style={{ fontSize: 19 }} />
           </div>
           <div className="text-[12.5px] font-extrabold text-[var(--label)]">
-            {isFa ? 'هنوز رکوردی ثبت نشده است' : 'No personal records yet'}
+            {t("No personal records yet")}
           </div>
           <div className="mt-0.5 text-[11px] font-medium text-[var(--label-3)]">
             {isFa

@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { useStore } from '@store/core/useStore.js'
 import { useUI } from '@store/ui/useUI.js'
 import { api } from '@shared/api/api.js'
-import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
+import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import {
   PLAN_TIERS,
@@ -52,7 +52,7 @@ export default function SubscriptionManagementView() {
         if (!draft.subscription) draft.subscription = { ...DEFAULT_SUBSCRIPTION }
         draft.subscription.autoRenew = true
       })
-      toast(isFa ? 'تمدید خودکار اشتراک فعال شد' : 'Auto-renew turned on')
+      toast(t("Auto-renew turned on"))
     }
   }
 
@@ -92,7 +92,7 @@ export default function SubscriptionManagementView() {
         const invoice = {
           id: `inv_${Date.now().toString().slice(-4)}`,
           title: `فعال‌سازی کد اشتراک ${res.code} (${toPersianDigits(res.durationDays)} روزه)`,
-          date: isFa ? 'هم‌اکنون' : 'Just now',
+          date: t("Just now"),
           amount: 0,
           status: 'paid',
           refId: 'CODE-' + res.code,
@@ -118,7 +118,7 @@ export default function SubscriptionManagementView() {
       (code === 'VIP100' ? { code: 'VIP100', discountPct: 100, description: 'کد گیفت کارت ۱۰۰٪ ویژه' } : null)
 
     if (!match) {
-      toast(isFa ? 'کد گیفت کارت نامعتبر است.' : 'Invalid gift card code.')
+      toast(t("Invalid gift card code."))
       return false
     }
 
@@ -135,14 +135,14 @@ export default function SubscriptionManagementView() {
         const invoice = {
           id: `inv_${Date.now().toString().slice(-4)}`,
           title: `فعال‌سازی با کد گیفت کارت (${match.code})`,
-          date: isFa ? 'هم‌اکنون' : 'Just now',
+          date: t("Just now"),
           amount: 0,
           status: 'paid',
           refId: match.code,
         }
         next.invoices = [invoice, ...(next.invoices || [])]
       })
-      toast(isFa ? 'کد گیفت کارت اعمال شد و اشتراک فعال شد.' : 'Gift card code applied. Subscription activated.')
+      toast(t("Gift card code applied. Subscription activated."))
       return true
     }
 

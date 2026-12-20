@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
+import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import Icon from '@shared/ui/Icon.jsx'
 import CardHeader from '@shared/ui/CardHeader.jsx'
 import { CYCLE_RED_FLAGS } from '../../lib/womens/womens-model.js'
@@ -20,7 +20,7 @@ export default function CycleRedFlagsCard() {
         className="w-full text-start cursor-pointer"
       >
         <CardHeader
-          title={isFa ? 'کِی باید به پزشک مراجعه کنی؟' : 'When to see a doctor?'}
+          title={t("When to see a doctor?")}
           icon="alertCircle"
           tone="rose"
           showOpen={false}

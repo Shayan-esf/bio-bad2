@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
-import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
+import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import Icon from '@shared/ui/Icon.jsx'
 import {
   SYMPTOM_GROUPS,
@@ -135,7 +135,7 @@ export default function SymptomLogFlowModal({
             <button
               type="button"
               onClick={onClose}
-              aria-label={isFa ? 'بازگشت' : 'Back'}
+              aria-label={t("Back")}
               className="w-10 h-10 rounded-full hover:bg-black/[0.04] dark:hover:bg-white/10 flex items-center justify-center cursor-pointer"
             >
               <img
@@ -147,7 +147,7 @@ export default function SymptomLogFlowModal({
 
             <div className="flex-1 text-center">
               <h3 className="text-[14px] font-extrabold text-[#0A090A] dark:text-white m-0 leading-tight">
-                {isFa ? 'خوداظهاری امروز' : "Today's Self-Report"}
+                {t("Today's Self-Report")}
               </h3>
               <span className="text-[10px] text-[#777677] dark:text-slate-400 block mt-0.5">
                 {isFa
@@ -172,7 +172,7 @@ export default function SymptomLogFlowModal({
                   </span>
                   {group.multi && (
                     <span className="text-[9px] font-medium text-[#777677] dark:text-slate-400">
-                      {isFa ? 'چندتایی' : 'Multi'}
+                      {t("Multi")}
                     </span>
                   )}
                 </div>
@@ -230,7 +230,7 @@ export default function SymptomLogFlowModal({
             {/* Free-text Note Block (non-AI phrasing) */}
             <div className="rounded-[22px] bg-white dark:bg-slate-900 p-4 border border-black/[0.03] dark:border-white/5">
               <span className="text-[12.5px] font-extrabold text-[#0A090A] dark:text-white block">
-                {isFa ? 'یادداشت آزاد' : 'Personal Note'}
+                {t("Personal Note")}
               </span>
               <p className="text-[10px] leading-[1.8] text-[#777677] dark:text-slate-400 mt-1 mb-3">
                 {isFa
@@ -240,7 +240,7 @@ export default function SymptomLogFlowModal({
               <textarea
                 value={note}
                 onChange={(e) => setNote(e.target.value)}
-                placeholder={isFa ? 'مثلاً: عصر سردرد گرفتم، احتمالاً کم‌آبی.' : 'e.g., Afternoon headache, probably dehydrated.'}
+                placeholder={t("e.g., Afternoon headache, probably dehydrated.")}
                 rows={3}
                 className="w-full rounded-[16px] bg-[#F7F7F7] dark:bg-slate-800/70 border border-transparent focus:border-[#FF7F8F] p-3.5 text-[12px] leading-[1.8] text-[#0A090A] dark:text-white placeholder:text-[#9C9B9C] focus:outline-none resize-none"
               />

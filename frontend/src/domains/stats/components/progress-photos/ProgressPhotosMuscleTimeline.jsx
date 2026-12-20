@@ -58,10 +58,10 @@ export default function ProgressPhotosMuscleTimeline({
       {/* Grouping Interval Selector */}
       <div className="space-y-2">
         <div className="text-[11px] font-bold tracking-wider uppercase text-[var(--label-3)] px-0.5">
-          {isFa ? 'گروه‌بندی هر · روز' : 'GROUP EVERY · DAYS'}
+          {t("GROUP EVERY · DAYS")}
         </div>
 
-        <div className="pp-pill-bar" role="group" aria-label={isFa ? 'بازه روزانه نقشه عضلانی' : 'Group interval days'}>
+        <div className="pp-pill-bar" role="group" aria-label={t("Group interval days")}>
           {MUSCLE_TIMELINE_INTERVALS.map(days => {
             const active = !isCustom && intervalDays === days
             return (
@@ -82,14 +82,14 @@ export default function ProgressPhotosMuscleTimeline({
             className={`pp-pill-option ${isCustom ? 'is-active' : ''}`}
             aria-pressed={isCustom}
           >
-            {isFa ? 'دلخواه' : 'Custom'}
+            {t("Custom")}
           </button>
         </div>
 
         {isCustom && (
           <div className="flex items-center gap-2 pt-1 px-0.5">
             <label className="text-xs font-bold text-[var(--label-2)] shrink-0">
-              {isFa ? 'تعداد روز بازه:' : 'Days per window:'}
+              {t("Days per window:")}
             </label>
             <input
               type="number"
@@ -100,7 +100,7 @@ export default function ProgressPhotosMuscleTimeline({
               className="w-24 h-9 px-3 rounded-full bg-[var(--surface)] border border-[var(--sep)] text-xs font-bold text-[var(--label)] text-center focus:outline-hidden focus:border-orange-500"
             />
             <span className="text-[11px] text-[var(--label-3)]">
-              {isFa ? 'روز (۱ تا ۳۶۵)' : 'days (1–365)'}
+              {t("days (1–365)")}
             </span>
           </div>
         )}
@@ -109,7 +109,7 @@ export default function ProgressPhotosMuscleTimeline({
       {/* Volume Scale Legend */}
       <div className="flex items-center gap-3 px-0.5 pt-1">
         <span className="text-[11px] font-semibold text-[var(--label-3)] shrink-0">
-          {isFa ? 'بدون تمرین' : 'Untouched'}
+          {t("Untouched")}
         </span>
         <div className="pp-heat-bar" aria-hidden="true">
           <span className="pp-heat-seg l0" />
@@ -119,7 +119,7 @@ export default function ProgressPhotosMuscleTimeline({
           <span className="pp-heat-seg l4" />
         </div>
         <span className="text-[11px] font-semibold text-[var(--label-3)] shrink-0">
-          {isFa ? 'حجم کامل' : 'Full volume'}
+          {t("Full volume")}
         </span>
       </div>
 
@@ -129,7 +129,7 @@ export default function ProgressPhotosMuscleTimeline({
           <BodyMap load={{}} body={body} />
           <div className="space-y-1 pt-1">
             <div className="text-sm font-black text-[var(--label)]">
-              {isFa ? 'هنوز تمرینی برای رسم نقشه عضلانی ثبت نشده' : 'No logged sets yet'}
+              {t("No logged sets yet")}
             </div>
             <p className="text-xs text-[var(--label-3)] m-0 max-w-xs mx-auto">
               {isFa

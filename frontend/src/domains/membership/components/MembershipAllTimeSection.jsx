@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import CardIcon from '@shared/ui/CardIcon.jsx'
 import { toPersianDigits, formatPersianDateShort } from '@shared/lib/i18n/persian-date.js'
 import { formatCurrencyToman } from '../lib/membership-model.js'
@@ -15,7 +16,7 @@ export default function MembershipAllTimeSection({
           <div className="flex items-start justify-between gap-2">
             <div className="min-w-0">
               <h3 className="text-sm font-bold text-[var(--label)] m-0 leading-snug">
-                {isFa ? 'آمار کل فعالیت و سابقه عضویت' : 'All-Time Activity & Club Tenure'}
+                {t("All-Time Activity & Club Tenure")}
               </h3>
               <div className="text-[11px] text-[var(--label-3)] mt-0.5 leading-snug">
                 {isFa
@@ -40,14 +41,14 @@ export default function MembershipAllTimeSection({
         {/* Cell 1: Total Gym Sessions */}
         <div className="rounded-[var(--r-card)] p-3 border border-[var(--sep)]" style={{ background: 'var(--surface-2)' }}>
           <div className="text-[11px] text-[var(--label-3)] mb-1 leading-snug">
-            {isFa ? 'کل جلسات باشگاه' : 'Lifetime Sessions'}
+            {t("Lifetime Sessions")}
           </div>
           <div className="flex items-baseline gap-1">
             <span className="text-xl font-extrabold text-[var(--label)]">
               {toPersianDigits(allTimeStats.allTimeWorkoutsCount)}
             </span>
             <span className="text-[11px] text-[var(--label-3)]">
-              {isFa ? 'جلسه' : 'workouts'}
+              {t("workouts")}
             </span>
           </div>
           <div className="text-[10px] text-[var(--label-3)] mt-1">
@@ -60,7 +61,7 @@ export default function MembershipAllTimeSection({
         {/* Cell 2: Tenure Duration */}
         <div className="rounded-[var(--r-card)] p-3 border border-[var(--sep)]" style={{ background: 'var(--surface-2)' }}>
           <div className="text-[11px] text-[var(--label-3)] mb-1 leading-snug">
-            {isFa ? 'مدت عضویت' : 'Membership Tenure'}
+            {t("Membership Tenure")}
           </div>
           <div className="flex items-baseline gap-1">
             <span className="text-xl font-extrabold text-[var(--label)]">
@@ -69,7 +70,7 @@ export default function MembershipAllTimeSection({
                 : toPersianDigits(allTimeStats.tenureDays)}
             </span>
             <span className="text-[11px] text-[var(--label-3)]">
-              {allTimeStats.tenureMonths >= 1 ? (isFa ? 'ماه' : 'months') : (isFa ? 'روز' : 'days')}
+              {allTimeStats.tenureMonths >= 1 ? (t("months")) : (t("days"))}
             </span>
           </div>
           <div className="text-[10px] text-[var(--label-3)] mt-1">
@@ -82,25 +83,25 @@ export default function MembershipAllTimeSection({
         {/* Cell 3: Monthly Workout Frequency */}
         <div className="rounded-[var(--r-card)] p-3 border border-[var(--sep)]" style={{ background: 'var(--surface-2)' }}>
           <div className="text-[11px] text-[var(--label-3)] mb-1 leading-snug">
-            {isFa ? 'میانگین ماهانه' : 'Monthly Avg'}
+            {t("Monthly Avg")}
           </div>
           <div className="flex items-baseline gap-1">
             <span className="text-xl font-extrabold text-[var(--label)]">
               {toPersianDigits(allTimeStats.monthlyAvgWorkouts)}
             </span>
             <span className="text-[11px] text-[var(--label-3)]">
-              {isFa ? 'جلسه/ماه' : 'sessions/mo'}
+              {t("sessions/mo")}
             </span>
           </div>
           <div className="text-[10px] text-[var(--label-3)] mt-1">
-            {isFa ? 'نظم تمرینی' : 'Workout pace'}
+            {t("Workout pace")}
           </div>
         </div>
 
         {/* Cell 4: Total Fees Invested */}
         <div className="rounded-[var(--r-card)] p-3 border border-[var(--sep)]" style={{ background: 'var(--surface-2)' }}>
           <div className="text-[11px] text-[var(--label-3)] mb-1 leading-snug">
-            {isFa ? 'کل سرمایه‌گذاری' : 'Total Invested'}
+            {t("Total Invested")}
           </div>
           <div className="flex items-baseline gap-1">
             <span className="text-sm font-extrabold text-[var(--label)] leading-tight">
@@ -108,7 +109,7 @@ export default function MembershipAllTimeSection({
             </span>
           </div>
           <div className="text-[10px] text-[var(--label-3)] mt-1">
-            {isFa ? 'مجموع شهریه‌های دوره‌ای' : 'Sum of all fees'}
+            {t("Sum of all fees")}
           </div>
         </div>
       </div>

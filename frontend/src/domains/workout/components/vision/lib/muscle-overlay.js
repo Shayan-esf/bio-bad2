@@ -1,6 +1,6 @@
 import { canonicalMuscle, MUSCLE_NAME, MUSCLES, musclesOf } from '@domains/exercises/lib/muscles.js'
 import { smOf } from '@domains/exercises/lib/exercises.js'
-import { t } from '@shared/lib/i18n/i18n.js'
+import { getLang, RTL_LANGS, t } from '@shared/lib/i18n/i18n.js'
 import { calculateAngle } from '@domains/workout/lib/vision/biomechanics.js'
 
 function groups(values) {
@@ -28,7 +28,7 @@ export function muscleTargets(ex = {}) {
 
 export const visibleTargets = targets => targets.primary.length ? targets.primary : targets.secondary
 
-export const muscleNames = keys => keys.map(key => t(MUSCLE_NAME[key])).join('، ')
+export const muscleNames = keys => keys.map(key => t(MUSCLE_NAME[key])).join(RTL_LANGS.has(getLang()) ? '، ' : ', ')
 
 export const normalizeBody = body => (body === 'female' ? 'female' : 'male')
 
@@ -834,11 +834,80 @@ function drawLimbGroup(ctx, key, offset, point, bodyInfo, profile, mirrored, int
   }
 }
 
+const POSTERIOR_ONLY = new Set(['upper-back', 'lower-back', 'gluteal', 'hamstring', 'calves', 'triceps'])
+const ANTERIOR_ONLY = new Set(['chest', 'abs', 'serratus', 'quadriceps', 'hip-flexors', 'tibialis', 'biceps'])
+
+/**
+ * Determine whether the athlete is facing the camera ('front'), turned away ('back'),
+ * or in side profile ('side') using raw (un-mirrored) MediaPipe landmark chirality:
+ * facing camera => anatomical left (11/23) sits at larger x than right (12/24).
+ */
+export function detectBodyFacing(landmarks) {
+  if (!landmarks) return 'unknown'
+  const lSh = landmarks[11]
+  const rSh = landmarks[12]
+  const lHip = landmarks[23]
+  const rHip = landmarks[24]
+  const nose = landmarks[0]
+
+  const isVis = (p, min = 0.5) => Boolean(p && (p.visibility ?? 1) >= min)
+
+  const torsoSamples = []
+  if (isVis(lSh) && isVis(lHip)) torsoSamples.push(Math.hypot(lSh.x - lHip.x, lSh.y - lHip.y))
+  if (isVis(rSh) && isVis(rHip)) torsoSamples.push(Math.hypot(rSh.x - rHip.x, rSh.y - rHip.y))
+  const torsoH = torsoSamples.length ? torsoSamples.reduce((a, b) => a + b, 0) / torsoSamples.length : null
+
+  const shoulderDx = isVis(lSh) && isVis(rSh) ? lSh.x - rSh.x : null
+  const hipDx = isVis(lHip) && isVis(rHip) ? lHip.x - rHip.x : null
+  const shoulderW = shoulderDx != null ? Math.abs(shoulderDx) : null
+
+  if (torsoH && shoulderW != null && shoulderW / Math.max(torsoH * .60, 1e-4) < .62) {
+    return 'side'
+  }
+
+  let frontScore = 0
+  let backScore = 0
+  if (shoulderDx != null && Math.abs(shoulderDx) > .03) {
+    if (shoulderDx > 0) frontScore += 2
+    else backScore += 2
+  }
+  if (hipDx != null && Math.abs(hipDx) > .025) {
+    if (hipDx > 0) frontScore += 1
+    else backScore += 1
+  }
+  if (nose && isVis(lSh) && isVis(rSh) && Number.isFinite(nose.z) && Number.isFinite(lSh.z) && Number.isFinite(rSh.z)) {
+    const shMidZ = (lSh.z + rSh.z) / 2
+    if (nose.z < shMidZ - .04) frontScore += 1
+    else if (nose.z > shMidZ + .04) backScore += 1
+  }
+
+  if (frontScore >= 2 && frontScore > backScore) return 'front'
+  if (backScore >= 2 && backScore > frontScore) return 'back'
+  return 'unknown'
+}
+
+export function isMuscleVisibleFromFacing(key, facing = 'unknown') {
+  if (facing === 'front' && POSTERIOR_ONLY.has(key)) return false
+  if (facing === 'back' && ANTERIOR_ONLY.has(key)) return false
+  return true
+}
+
+export function getHiddenMuscleHint(keys = [], facing = 'unknown') {
+  if (!keys?.length || (facing !== 'front' && facing !== 'back')) return null
+  const hidden = keys.filter(key => !isMuscleVisibleFromFacing(key, facing))
+  if (!hidden.length) return null
+  const hasVisible = keys.some(key => isMuscleVisibleFromFacing(key, facing))
+  if (hasVisible) return null
+  if (facing === 'front') return t('To see back muscles, face away or turn sideways.')
+  return t('To see front muscles, face the camera or turn sideways.')
+}
+
 export function drawMuscles(ctx, pose, primary, side, mirrored, pulse, video, body = 'male', secondary = [], athleteProfile = null) {
   if (!pose.poseVisible || pose.patternMismatch || !pose.landmarks) return
   const width = video?.videoWidth || ctx.canvas.width
   const height = video?.videoHeight || ctx.canvas.height
   const now = typeof performance !== 'undefined' ? performance.now() : Date.now()
+  const facing = detectBodyFacing(pose.landmarks)
   const resolvedBody = normalizeBody(body || athleteProfile?.body)
   const rawProfile = BODY_PROFILES[resolvedBody]
   const buildScale = Number.isFinite(athleteProfile?.buildScale)
@@ -872,6 +941,7 @@ export function drawMuscles(ctx, pose, primary, side, mirrored, pulse, video, bo
     for (const offset of [0, 1]) {
       if (side && side !== (offset ? 'R' : 'L')) continue
       for (const key of keys) {
+        if (!isMuscleVisibleFromFacing(key, facing)) continue
         if (profile.limbScale[key] != null) {
           drawLimbGroup(ctx, key, offset, point, bodyInfo, profile, mirrored, layerIntensity, layerPulse, now)
         } else if (profile.trunk[key]) {
@@ -891,7 +961,11 @@ export function drawMuscles(ctx, pose, primary, side, mirrored, pulse, video, bo
           const torsoH = Math.hypot(shoulder.x - hip.x, shoulder.y - hip.y)
           const shW = Math.hypot(shoulder.x - other.x, shoulder.y - other.y)
           const scale = Math.min(torsoH, shW * 1.38) * (0.72 + 0.28 * bodyInfo.torsoTurn) * buildScale
-          for (const seg of profile.trunk[key]) {
+          // Only show the upper collar ridge of trapezius when facing front (hide mid/lower back fibers).
+          const segments = key === 'trapezius' && facing === 'front'
+            ? profile.trunk[key].slice(0, 1)
+            : profile.trunk[key]
+          for (const seg of segments) {
             drawMuscleHead(
               ctx,
               anchor(seg.x, seg.y),

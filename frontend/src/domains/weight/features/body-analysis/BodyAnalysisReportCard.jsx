@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import { useState } from 'react'
 import Icon from '@shared/ui/Icon.jsx'
 import CardIcon from '@shared/ui/CardIcon.jsx'
@@ -45,8 +46,8 @@ export default function BodyAnalysisReportCard({
       type="button"
       onClick={() => openAnalysisSheet()}
       className="flex h-10 w-10 flex-none cursor-pointer items-center justify-center rounded-xl border border-[var(--sep)] bg-[var(--surface-2)] text-[var(--label-2)] transition-colors hover:bg-[var(--surface-3)] hover:text-[var(--label)] active:scale-95"
-      title={isFa ? 'ویرایش پرسشنامه' : 'Edit questionnaire'}
-      aria-label={isFa ? 'ویرایش پرسشنامه' : 'Edit questionnaire'}
+      title={t("Edit questionnaire")}
+      aria-label={t("Edit questionnaire")}
     >
       <Icon name="pencil" size={15} />
     </button>
@@ -60,7 +61,7 @@ export default function BodyAnalysisReportCard({
           <CardIcon name="scale" tone="peach" size="md" />
           <div className="min-w-0 flex-1">
             <h2 className="m-0 text-[13px] font-black leading-tight text-[var(--label)]">
-              {isFa ? 'کارنامه فیزیولوژی و متابولیسم' : 'Physiology & metabolic report'}
+              {t("Physiology & metabolic report")}
             </h2>
             <p className="m-0 mt-1 text-[11px] leading-relaxed text-[var(--label-2)]">
               {isFa
@@ -73,7 +74,7 @@ export default function BodyAnalysisReportCard({
               className="mt-3 inline-flex h-11 w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-[var(--primary-action)] text-[12px] font-black text-[var(--on-primary)] transition-transform active:scale-[0.98]"
             >
               <Icon name="pencil" size={14} />
-              <span>{isFa ? 'تکمیل مشخصات و فعال‌سازی' : 'Complete profile'}</span>
+              <span>{t("Complete profile")}</span>
             </button>
           </div>
         </div>
@@ -95,11 +96,11 @@ export default function BodyAnalysisReportCard({
           <CardIcon name="chartLine" tone="peach" size="md" />
           <div className="min-w-0">
             <h2 className="m-0 truncate text-[13.5px] font-black leading-tight text-[var(--label)]">
-              {isFa ? 'کارنامه فیزیولوژی و متابولیسم' : 'Physiology & metabolic report'}
+              {t("Physiology & metabolic report")}
             </h2>
             <p className="m-0 mt-0.5 flex items-center gap-1.5 text-[10.5px] text-[var(--label-3)]">
               <span className="h-1.5 w-1.5 flex-none animate-pulse rounded-full bg-[var(--green)]" />
-              {isFa ? 'به‌روزرسانی‌شده با آخرین وزن' : 'Updated with your latest weight'}
+              {t("Updated with your latest weight")}
             </p>
           </div>
         </div>
@@ -159,8 +160,8 @@ export default function BodyAnalysisReportCard({
       >
         <span>
           {isExpanded
-            ? (isFa ? 'بستن جزئیات کارنامه' : 'Hide report details')
-            : (isFa ? 'مشاهده جزئیات و تحلیل متابولیسم' : 'Show details & metabolic analysis')}
+            ? (t("Hide report details"))
+            : (t("Show details & metabolic analysis"))}
         </span>
         <Icon name={isExpanded ? 'chevronUp' : 'chevronDown'} size={14} />
       </button>

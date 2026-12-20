@@ -3,7 +3,7 @@ import CareReading, { CareSymbol } from '../CareReading.jsx'
 import { useMemo } from 'react'
 import { Link } from 'react-router-dom'
 import { CardHeader } from '@shared/ui'
-import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
+import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import { todayISO } from '@shared/lib/i18n/format.js'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import {
@@ -41,8 +41,8 @@ export default function CaffeineTodayCard({ care, S, today = todayISO() }) {
       : summary.totalMg === 0
         ? (isFa ? `پنجره از ${cutoffStr} بسته شد` : `Closed since ${cutoffStr}`)
         : isBedSafe
-          ? (isFa ? 'پنجره بسته · خواب ایمن' : 'Cutoff passed · Sleep safe')
-          : (isFa ? 'پنجره بسته · احتیاط خواب' : 'Cutoff passed · Watch bedtime')
+          ? (t("Cutoff passed · Sleep safe"))
+          : (t("Cutoff passed · Watch bedtime"))
 
   const statusText = summary.totalMg === 0
     ? (isFa ? `سقف مجاز امروز: ${toPersianDigits(summary.goal)} میلی‌گرم` : `Daily cap: ${summary.goal} mg`)
@@ -59,22 +59,22 @@ export default function CaffeineTodayCard({ care, S, today = todayISO() }) {
       className="card coffee relative isolate mb-4 overflow-hidden p-4"
       data-tone="coffee"
       dir={isFa ? 'rtl' : 'ltr'}
-      aria-label={isFa ? 'پنجرهٔ کافئین و خواب' : 'Caffeine & Sleep Window'}
+      aria-label={t("Caffeine & Sleep Window")}
     >
       {/* 1. Standardized Header Row */}
       <CardHeader
-        title={isFa ? 'پنجرهٔ کافئین' : 'Caffeine Window'}
+        title={t("Caffeine Window")}
         subtitle={subtitle}
         icon="coffee"
         tone="coffee"
-        openLabel={isFa ? 'جزئیات پنجره کافئین' : 'View caffeine details'}
+        openLabel={t("View caffeine details")}
         openButtonProps={{ as: Link, to: '/caffeine' }}
       />
 
       {care ? (
         <CareReading kind={summary.isOverGoal ? 'over' : 'coffee'} isFa={isFa} progress={pct}
           value={isFa ? toPersianDigits(summary.totalMg) : summary.totalMg}
-          unit={isFa ? 'میلی‌گرم' : 'mg'}
+          unit={t("mg")}
           caption={summary.isOverGoal ? statusText : (isFa ? `سقف روزانه ${toPersianDigits(summary.goal)} میلی‌گرم` : `Daily cap: ${summary.goal} mg`)}>
           <CaffeineCupSvg size={72} />
         </CareReading>
@@ -83,7 +83,7 @@ export default function CaffeineTodayCard({ care, S, today = todayISO() }) {
           <div className="flex items-center justify-between gap-3">
             <div className="min-w-0 flex-1">
               <p className="m-0 text-xs font-semibold text-[var(--label-2)]">
-                {isFa ? 'کافئین ثبت‌شده امروز' : 'Caffeine logged today'}
+                {t("Caffeine logged today")}
               </p>
               <div className="mt-1 flex flex-wrap items-baseline gap-x-2 tabular-nums">
                 <strong className="text-2xl leading-none font-black text-[var(--label)]">
@@ -102,7 +102,7 @@ export default function CaffeineTodayCard({ care, S, today = todayISO() }) {
 
           <div
             role="progressbar"
-            aria-label={isFa ? 'پیشرفت سقف کافئین روزانه' : 'Daily caffeine cap progress'}
+            aria-label={t("Daily caffeine cap progress")}
             aria-valuenow={pct}
             aria-valuemin={0}
             aria-valuemax={100}
@@ -129,18 +129,18 @@ export default function CaffeineTodayCard({ care, S, today = todayISO() }) {
       {/* 3. Row 2: Glanceable 3-Column Tiles */}
       {care ? (
         <CareFacts items={[
-          { id: 'active', label: isFa ? 'در خون (mg)' : 'Active (mg)', icon: <CareSymbol name="bean" />,
+          { id: 'active', label: t("Active (mg)"), icon: <CareSymbol name="bean" />,
             value: <bdi dir="ltr">≈{isFa ? toPersianDigits(summary.currentMg) : summary.currentMg}</bdi> },
-          { id: 'cutoff', label: isFa ? 'پایان پنجره' : 'Cutoff', icon: <CareSymbol name="clock" />,
+          { id: 'cutoff', label: t("Cutoff"), icon: <CareSymbol name="clock" />,
             value: <bdi dir="ltr">{cutoffStr}</bdi> },
-          { id: 'sleep', label: isFa ? 'موقع خواب (mg)' : 'Bedtime (mg)', icon: <CareSymbol name="moon" />,
+          { id: 'sleep', label: t("Bedtime (mg)"), icon: <CareSymbol name="moon" />,
             value: <bdi dir="ltr">≈{isFa ? toPersianDigits(summary.remainingAtBed) : summary.remainingAtBed}</bdi> },
         ]} />
       ) : (
         <ul className="m-0 grid list-none grid-cols-3 gap-2 p-0">
           <li className="min-w-0 rounded-xl bg-black/[0.035] p-2.5 dark:bg-white/[0.06]">
             <p className="m-0 text-[11px] font-bold text-[var(--label-2)]">
-              {isFa ? 'در خون' : 'Active'}
+              {t("Active")}
             </p>
             <p className="m-0 mt-1 truncate text-xs font-black tabular-nums text-[#8f5f3e] dark:text-[#d7a47e]">
               {estimate(summary.currentMg)}
@@ -149,7 +149,7 @@ export default function CaffeineTodayCard({ care, S, today = todayISO() }) {
 
           <li className="min-w-0 rounded-xl bg-black/[0.035] p-2.5 dark:bg-white/[0.06]">
             <p className="m-0 text-[11px] font-bold text-[var(--label-2)]">
-              {isFa ? 'پایان پنجره' : 'Cutoff'}
+              {t("Cutoff")}
             </p>
             <p className="m-0 mt-1 truncate text-xs font-black tabular-nums text-[var(--label)]">
               {cutoffStr}
@@ -158,7 +158,7 @@ export default function CaffeineTodayCard({ care, S, today = todayISO() }) {
 
           <li className="min-w-0 rounded-xl bg-black/[0.035] p-2.5 dark:bg-white/[0.06]">
             <p className="m-0 text-[11px] font-bold text-[var(--label-2)]">
-              {isFa ? 'مانده در خواب' : 'At bedtime'}
+              {t("At bedtime")}
             </p>
             <p
               className={`m-0 mt-1 truncate text-xs font-black tabular-nums ${

@@ -19,16 +19,16 @@ export default function HistoryHeader({
       <PageHeader
         title={
           activeTab === 'records'
-            ? (isFa ? 'پیشرفت تمرینی' : t('Exercise progress'))
+            ? (t("Exercise progress"))
             : activeTab === 'calculator'
-            ? (isFa ? 'محاسبه‌گر ۱RM' : '1RM Calculator')
-            : (isFa ? 'تاریخچهٔ جلسات' : t('Workout history'))
+            ? (t("1RM Calculator"))
+            : (t("Workout history"))
         }
         subtitle={
           activeTab === 'records'
             ? (isFa ? `${toPersianDigits(exerciseRecords.length)} حرکت پایش‌شده` : `${exerciseRecords.length} tracked exercises`)
             : activeTab === 'calculator'
-            ? (isFa ? 'تخمین وزنهٔ بیشینه برای یک تکرار' : 'Estimate your one-rep max')
+            ? (t("Estimate your one-rep max"))
             : (isFa ? `${toPersianDigits(count)} جلسه ثبت‌شده` : tn('{0} workout', '{0} workouts', count))
         }
         icon={activeTab === 'records' ? 'trophy' : activeTab === 'calculator' ? 'calculator' : 'calendar'}
@@ -36,20 +36,20 @@ export default function HistoryHeader({
         heroImage={activeTab === 'records' ? 'hero-challenges.webp' : 'hero-history.webp'}
         onBack={() => (window.history.length > 1 ? nav(-1) : nav('/stats'))}
         onShare={() => setShowShareDialog(true)}
-        shareTitle={isFa ? 'اشتراک‌گذاری کارنامه رکوردها' : 'Share workout records'}
+        shareTitle={t("Share workout records")}
         onInfo={() => setShowInfoDialog(true)}
-        infoTitle={isFa ? 'راهنمای علمی رکوردها و حجم تمرین' : 'Workout progression & 1RM guide'}
+        infoTitle={t("Workout progression & 1RM guide")}
       />
 
-      <nav aria-label={isFa ? 'بخش‌های تاریخچهٔ تمرین' : 'Workout history sections'}>
+      <nav aria-label={t("Workout history sections")}>
         <Segmented
           className="rec-tabs"
           value={activeTab}
           onChange={switchTab}
           options={[
-            { value: 'sessions', label: isFa ? 'جلسات' : t('Workouts log'), icon: 'calendar' },
-            { value: 'records', label: isFa ? 'رکوردها' : t('PRs'), icon: 'trophy' },
-            { value: 'calculator', label: isFa ? '۱RM' : '1RM', icon: 'calculator', 'aria-label': isFa ? 'محاسبه‌گر ۱RM' : '1RM Calculator' },
+            { value: 'sessions', label: t("Workouts log"), icon: 'calendar' },
+            { value: 'records', label: t("PRs"), icon: 'trophy' },
+            { value: 'calculator', label: t("1RM"), icon: 'calculator', 'aria-label': t("1RM Calculator") },
           ]}
         />
       </nav>

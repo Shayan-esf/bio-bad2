@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
-import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
+import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import Icon from '@shared/ui/Icon.jsx'
 import CardHeader from '@shared/ui/CardHeader.jsx'
 import WomensIllustratedIcon from './WomensIllustratedIcon.jsx'
@@ -44,7 +44,7 @@ export default function CycleSupplementsCard({
     <div className="rounded-[24px] bg-white dark:bg-slate-900 border border-slate-200/60 dark:border-white/10 shadow-[0_2px_12px_rgba(0,0,0,0.03)] p-4 text-start mb-4">
       {/* 1. Header */}
       <CardHeader
-        title={isFa ? 'مکمل و دارو' : 'Supplements & Medicine'}
+        title={t("Supplements & Medicine")}
         iconNode={<WomensIllustratedIcon name="pill" size={23} />}
         tone={mode === 'pregnant' ? 'pink' : 'purple'}
         showOpen={false}
@@ -63,7 +63,7 @@ export default function CycleSupplementsCard({
 
       <p className="text-[9.5px] leading-relaxed text-[#777677] dark:text-slate-400 m-0 mb-3">
         {mode === 'pregnant'
-          ? (isFa ? 'فهرست دوران بارداری — دوزهای روزانه‌ی پیش از زایمان.' : 'Prenatal daily regimen.')
+          ? (t("Prenatal daily regimen."))
           : (isFa
               ? `برای ${phaseConfig.titleFa}${mode === 'conceive' ? '، به‌همراه دوزهای پیش از بارداری' : ''}.`
               : `For ${phaseConfig.titleEn}${mode === 'conceive' ? ' with pre-pregnancy support' : ''}.`)}
@@ -86,7 +86,7 @@ export default function CycleSupplementsCard({
           style={{ color: coreDone ? '#10B981' : 'inherit' }}
         >
           {coreDone
-            ? (isFa ? 'دوزهای اصلی امروز کامل شد.' : 'Core doses for today completed.')
+            ? (t("Core doses for today completed."))
             : (isFa
                 ? `بعدی: ${nextItem.name} ${nextItem.dose} — ${nextItem.when}`
                 : `Next: ${nextItem.name} ${nextItem.dose} — ${nextItem.when}`)}
@@ -133,7 +133,7 @@ export default function CycleSupplementsCard({
                     </span>
                     {!item.core && (
                       <span className="px-1.5 py-0.5 rounded-[5px] bg-[#ECECEE] dark:bg-slate-700 text-[#777677] dark:text-slate-300 text-[7.5px] font-bold">
-                        {isFa ? 'اختیاری' : 'Optional'}
+                        {t("Optional")}
                       </span>
                     )}
                   </div>

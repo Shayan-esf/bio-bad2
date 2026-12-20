@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n-core.js'
 import { fastingWindow, STALE_HOURS } from '@domains/nutrition/lib/fasting/fasting.js'
 import { isoOf } from '@shared/lib/i18n/format.js'
 import { dailyData } from './widget-snapshot.js'
@@ -41,7 +42,7 @@ export function buildWidgetTimeline(S, now, current, images, render = renderWidg
   }
   // Never present an old session as today's after the cached week expires.
   const unknown = { ...current, today: { body: current.today.body,
-    title: current.isFa ? 'به‌روزرسانی برنامه' : 'Refresh schedule', muscleLoad: {} } }
+    title: current.t("Refresh schedule"), muscleLoad: {} } }
   const empty = dailyData({ lang: current.lang, calories: { ...S.calories, days: {}, waterGlassesByDate: {} } },now)
   schedule.expired = { today: save('today',unknown,8) }
   for (const id of ['water','meals','kcal']) {

@@ -12,7 +12,7 @@ export default function WeightEmptyState({ isFa, targetW, unit, nav }) {
       <p className="m-0 mt-2 text-xs text-[var(--label-2)]">
         {targetW
           ? (isFa ? `وزن هدف ${toPersianDigits(fmtNum(targetW))} ${unit}` : `${t('Goal')} ${fmtNum(targetW)} ${unit}`)
-          : (isFa ? 'اولین وزن را ثبت کنید تا روندتان را ببینید.' : 'Log your first weight to see your trend.')}
+          : (t("Log your first weight to see your trend."))}
       </p>
       <button
         type="button"
@@ -20,7 +20,7 @@ export default function WeightEmptyState({ isFa, targetW, unit, nav }) {
         className="mt-3 flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-[var(--surface-2)] px-3 text-xs font-extrabold text-[var(--label)] transition-colors hover:bg-[var(--surface-3)] focus-visible:outline-2 focus-visible:outline-[var(--label-2)]"
       >
         <Icon name="plus" style={{ fontSize: 13 }} />
-        {isFa ? 'افزودن وزن' : t('Log body weight')}
+        {t("Log body weight")}
       </button>
     </section>
   )

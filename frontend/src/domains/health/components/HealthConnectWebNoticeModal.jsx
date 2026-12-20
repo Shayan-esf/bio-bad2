@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import { useEffect } from 'react'
 import Icon from '@shared/ui/Icon.jsx'
 
@@ -35,13 +36,13 @@ export default function HealthConnectWebNoticeModal({ isOpen, onClose, isFa = tr
             type="button"
             onClick={onClose}
             className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl text-[var(--label-2)] transition hover:bg-[var(--surface-2)]"
-            aria-label={isFa ? 'بستن' : 'Close'}
+            aria-label={t("Close")}
           >
             <Icon name="x" size={16} />
           </button>
         </div>
         <h2 id="health-connect-web-title" className="m-0 text-base font-black">
-          {isFa ? 'اتصال داده‌های سلامتی' : 'Connect health data'}
+          {t("Connect health data")}
         </h2>
         <p className="mb-5 mt-2 text-sm leading-6 text-[var(--label-2)]">
           {isFa
@@ -53,7 +54,7 @@ export default function HealthConnectWebNoticeModal({ isOpen, onClose, isFa = tr
           onClick={onClose}
           className="w-full rounded-2xl bg-[var(--label)] px-4 py-2.5 text-sm font-bold text-[var(--surface-1)] transition active:scale-[0.99]"
         >
-          {isFa ? 'متوجه شدم' : 'Got it'}
+          {t("Got it")}
         </button>
       </section>
     </div>

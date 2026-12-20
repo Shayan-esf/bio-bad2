@@ -20,8 +20,8 @@ const JOINT_SPEC = {
   knee: {
     metric: 'jointAngle',
     bilateral: true,
-    angleLabel: 'زاویه زانو',
-    framingHint: 'لگن، زانو و مچ پا را داخل کادر نگه دار.',
+    angleLabel: 'Knee angle',
+    framingHint: 'Keep your hip, knee, and ankle inside the frame.',
     angleJoints: {
       left: [LANDMARK_INDEXES.LEFT_HIP, LANDMARK_INDEXES.LEFT_KNEE, LANDMARK_INDEXES.LEFT_ANKLE],
       right: [LANDMARK_INDEXES.RIGHT_HIP, LANDMARK_INDEXES.RIGHT_KNEE, LANDMARK_INDEXES.RIGHT_ANKLE],
@@ -30,8 +30,8 @@ const JOINT_SPEC = {
   hip: {
     metric: 'jointAngle',
     bilateral: true,
-    angleLabel: 'زاویه لگن',
-    framingHint: 'شانه، لگن و زانو را داخل کادر نگه دار.',
+    angleLabel: 'Hip angle',
+    framingHint: 'Keep your shoulder, hip, and knee inside the frame.',
     angleJoints: {
       left: [LANDMARK_INDEXES.LEFT_SHOULDER, LANDMARK_INDEXES.LEFT_HIP, LANDMARK_INDEXES.LEFT_KNEE],
       right: [LANDMARK_INDEXES.RIGHT_SHOULDER, LANDMARK_INDEXES.RIGHT_HIP, LANDMARK_INDEXES.RIGHT_KNEE],
@@ -40,8 +40,8 @@ const JOINT_SPEC = {
   elbow: {
     metric: 'jointAngle',
     bilateral: true,
-    angleLabel: 'زاویه آرنج',
-    framingHint: 'شانه، آرنج و مچ دست را داخل کادر نگه دار.',
+    angleLabel: 'Elbow angle',
+    framingHint: 'Keep your shoulder, elbow, and wrist inside the frame.',
     angleJoints: {
       left: [LANDMARK_INDEXES.LEFT_SHOULDER, LANDMARK_INDEXES.LEFT_ELBOW, LANDMARK_INDEXES.LEFT_WRIST],
       right: [LANDMARK_INDEXES.RIGHT_SHOULDER, LANDMARK_INDEXES.RIGHT_ELBOW, LANDMARK_INDEXES.RIGHT_WRIST],
@@ -50,8 +50,8 @@ const JOINT_SPEC = {
   shoulder: {
     metric: 'jointAngle',
     bilateral: true,
-    angleLabel: 'زاویه شانه',
-    framingHint: 'لگن، شانه و آرنج را داخل کادر نگه دار.',
+    angleLabel: 'Shoulder angle',
+    framingHint: 'Keep your hip, shoulder, and elbow inside the frame.',
     angleJoints: {
       left: [LANDMARK_INDEXES.LEFT_HIP, LANDMARK_INDEXES.LEFT_SHOULDER, LANDMARK_INDEXES.LEFT_ELBOW],
       right: [LANDMARK_INDEXES.RIGHT_HIP, LANDMARK_INDEXES.RIGHT_SHOULDER, LANDMARK_INDEXES.RIGHT_ELBOW],
@@ -62,8 +62,8 @@ const JOINT_SPEC = {
     bilateral: false,
     calibrated: true,
     focus: 'trunk',
-    angleLabel: 'شیب تنه',
-    framingHint: 'شانه‌ها و لگن را داخل کادر نگه دار.',
+    angleLabel: 'Trunk tilt',
+    framingHint: 'Keep your shoulders and hips inside the frame.',
     angleJoints: null,
   },
 };

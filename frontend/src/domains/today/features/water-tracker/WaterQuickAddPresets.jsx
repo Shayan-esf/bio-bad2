@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import Icon from '@shared/ui/Icon.jsx'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 
@@ -53,8 +54,8 @@ export default function WaterQuickAddPresets({
           type="button"
           onClick={handleQuickUndo}
           className="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-xl border border-black/5 bg-black/[0.04] text-[var(--label-2)] transition-colors hover:bg-black/[0.08] hover:text-[var(--label)] active:scale-[0.97] dark:border-white/10 dark:bg-white/[0.06]"
-          title={isFa ? 'لغو آخرین ثبت' : 'Undo last'}
-          aria-label={isFa ? 'لغو آخرین ثبت آب' : 'Undo last water log'}
+          title={t("Undo last")}
+          aria-label={t("Undo last water log")}
         >
           <Icon name="arrowPath" size={14} />
         </button>

@@ -12,7 +12,7 @@ import {
   CartesianGrid,
 } from 'recharts'
 import { toPersianDigits, getPersianDate } from '@shared/lib/i18n/persian-date.js'
-import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
+import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import { todayISO, isoOf } from '@shared/lib/i18n/format.js'
 import Icon from '@shared/ui/Icon.jsx'
 
@@ -340,11 +340,11 @@ export default function SleepMetricDetailSheet({
   // Metric profiles matching Delband & Health Connect Polysomnography
   const metricConfigs = {
     duration: {
-      title: isFa ? 'مدت کل خواب' : 'Sleep Duration',
+      title: t("Sleep Duration"),
       icon: 'moon',
       color: '#10B981',
       scoreText: hasData && durationMinutes > 0 ? `${toPersianDigits(Math.min(100, Math.round((durationMinutes / targetMinutes) * 100)))}٪` : '--',
-      statusLabel: hasData && durationMinutes > 0 ? (isFa ? 'مطلوب و نزدیک به هدف' : 'Optimal & On Target') : (isFa ? 'بدون داده' : 'No Data'),
+      statusLabel: hasData && durationMinutes > 0 ? (t("Optimal & On Target")) : (t("No Data")),
       heroReading: hasData && durationMinutes > 0
         ? (isFa
             ? `${toPersianDigits(Math.floor(durationMinutes / 60))} ساعت و ${toPersianDigits(durationMinutes % 60)} دقیقه`
@@ -354,197 +354,197 @@ export default function SleepMetricDetailSheet({
         ? (isFa
             ? `هدف شبانه: ${toPersianDigits(Math.floor(targetMinutes / 60))} ساعت`
             : `Target: ${Math.floor(targetMinutes / 60)}h`)
-        : (isFa ? 'داده‌ای برای مدت خواب ثبت نشده است' : 'No recorded sleep duration'),
+        : (t("No recorded sleep duration")),
       assistantHeadline: isFa
         ? 'مدت زمان خواب کافی برای ریکاوری فیزیولوژیک'
         : 'Sufficient sleep duration achieved',
       assistantDescription: isFa
         ? 'خواب کافی امکان تکمیل چرخه‌های متوالی امواج آهسته و REM را فراهم کرده و هورمون‌های آنابولیک را تنظیم می‌کند.'
         : 'Adequate sleep duration supports cellular restoration and metabolic health.',
-      assistantAction: isFa ? 'برنامه جبران خواب تنظیم کن' : 'Set bedtime reminder',
-      scienceHeadline: isFa ? 'چرا مدت خواب مهم است؟' : 'Why Sleep Duration Matters',
+      assistantAction: t("Set bedtime reminder"),
+      scienceHeadline: t("Why Sleep Duration Matters"),
       scienceDescription: isFa
         ? 'مدت خواب ثبت‌شده با نیاز بیولوژیک مقایسه می‌شود. ترشح هورمون رشد (GH)، ریکاوری بافت‌های همبند و بازسازی ذخایر کراتین فسفات عضلات در طول مدت زمان کافی خواب تکمیل می‌گردد.'
         : 'Measures total time asleep against target for physiological cellular restoration and GH secretion.',
     },
     continuity: {
-      title: isFa ? 'پیوستگی و راندمان خواب' : 'Sleep Continuity & Efficiency',
+      title: t("Sleep Continuity & Efficiency"),
       icon: 'activity',
       color: '#06B6D4',
       scoreText: hasData && efficiency > 0 ? `${toPersianDigits(Math.round(efficiency))}٪` : '--',
-      statusLabel: hasData && efficiency > 0 ? (isFa ? 'پیوستگی بالا و حداقل وقفه' : 'High Sleep Efficiency') : (isFa ? 'بدون داده' : 'No Data'),
+      statusLabel: hasData && efficiency > 0 ? (t("High Sleep Efficiency")) : (t("No Data")),
       heroReading: hasData && efficiency > 0
         ? (isFa
             ? `راندمان خواب ${toPersianDigits(Math.round(efficiency))}٪`
             : `${Math.round(efficiency)}% Efficiency`)
         : '--',
       heroSub: hasData && efficiency > 0
-        ? (isFa ? `بازدهی زمان در رختخواب نسبت به خواب واقعی` : 'Ratio of total asleep time to time in bed')
-        : (isFa ? 'داده‌ای برای راندمان خواب ثبت نشده است' : 'No sleep continuity recorded'),
+        ? t('Ratio of total asleep time to time in bed')
+        : (t("No sleep continuity recorded")),
       assistantHeadline: isFa
         ? 'ساختار چرخه‌های خواب پیوسته و بدون قطعی است'
         : 'Uninterrupted 90-minute sleep cycles',
       assistantDescription: isFa
         ? 'وقفه طولانی در طول شب ثبت نشده و ورود به فازهای عمیق و REM بدون قطعی پیش رفته است.'
         : 'Sleep fragmentation was low, ensuring smooth ultradian cycles without REM disruption.',
-      assistantAction: isFa ? 'بررسی شرایط محیط خواب' : 'View sleep hygiene score',
-      scienceHeadline: isFa ? 'مفهوم پیوستگی و ریزبیداری‌ها' : 'Understanding Sleep Architecture',
+      assistantAction: t("View sleep hygiene score"),
+      scienceHeadline: t("Understanding Sleep Architecture"),
       scienceDescription: isFa
         ? 'پیوستگی خواب نشان می‌دهد که آیا چرخه‌های ۹۰ دقیقه‌ای به‌طور کامل سپری می‌شوند یا بیداری‌های مکرر تخلیه آدنوزین را مختل می‌کنند.'
         : 'Preserved continuity enables full ultradian cycles and glymphatic waste clearance from brain tissue.',
     },
     deep: {
-      title: isFa ? 'خواب عمیق (Deep Sleep)' : 'Deep Sleep Stage',
+      title: t("Deep Sleep Stage"),
       icon: 'bolt',
       color: '#8B5CF6',
       scoreText: hasData && deepMinutes > 0 ? `${toPersianDigits(deepMinutes)} د` : '--',
-      statusLabel: hasData && deepMinutes > 0 ? (isFa ? 'ریکاوری فیزیکی و ترشح هورمون رشد' : 'Slow-Wave Sleep (SWS)') : (isFa ? 'بدون داده' : 'No Data'),
+      statusLabel: hasData && deepMinutes > 0 ? (t("Slow-Wave Sleep (SWS)")) : (t("No Data")),
       heroReading: hasData && deepMinutes > 0
-        ? (isFa ? `${toPersianDigits(deepMinutes)} دقیقه خواب عمیق` : `${deepMinutes}m Deep Sleep`)
+        ? t('{0}m Deep Sleep', isFa ? toPersianDigits(deepMinutes) : deepMinutes)
         : '--',
       heroSub: hasData && deepMinutes > 0 && durationMinutes > 0
-        ? (isFa ? `${toPersianDigits(Math.round((deepMinutes / durationMinutes) * 100))}٪ از کل خواب · محدوده بهینه ۱۵٪ تا ۲۵٪` : `${Math.round((deepMinutes / durationMinutes) * 100)}% of total sleep · Optimal 15-25%`)
-        : (isFa ? 'داده‌ای برای خواب عمیق ثبت نشده است' : 'No deep sleep logged'),
+        ? t('{0}% of total sleep · Optimal 15-25%', isFa ? toPersianDigits(Math.round((deepMinutes / durationMinutes) * 100)) : Math.round((deepMinutes / durationMinutes) * 100))
+        : (t("No deep sleep logged")),
       assistantHeadline: isFa
         ? 'حجم مناسب خواب موج آهسته برای ترمیم عضلانی'
         : 'Restorative slow-wave sleep achieved',
       assistantDescription: isFa
         ? 'خواب عمیق در نیمه اول شب رخ داده که نشانه ترشح مطلوب هورمون رشد و بازسازی ریزآسیب‌های تمرینی است.'
         : 'Slow-wave sleep occurred in early sleep cycles, driving protein synthesis and metabolic replenishment.',
-      assistantAction: isFa ? 'تنظیم محیط خواب خنک' : 'Check bedroom climate',
-      scienceHeadline: isFa ? 'فیزیولوژی خواب عمیق (N3)' : 'Deep Sleep Architecture',
+      assistantAction: t("Check bedroom climate"),
+      scienceHeadline: t("Deep Sleep Architecture"),
       scienceDescription: isFa
         ? 'مرحله N3 یا خواب عمیق مسئول ترشح هورمون رشد شبانه، ترمیم بافت‌های عضلانی و پاکسازی مواد زائد متابولیک از مغز است.'
         : 'SWS drives physical tissue repair, cellular immune activation, and clears metabolic waste.',
     },
     rem: {
-      title: isFa ? 'فاز رؤیا (REM)' : 'REM Sleep Stage',
+      title: t("REM Sleep Stage"),
       icon: 'sparkles',
       color: '#EC4899',
       scoreText: hasData && remMinutes > 0 ? `${toPersianDigits(remMinutes)} د` : '--',
-      statusLabel: hasData && remMinutes > 0 ? (isFa ? 'تثبیت حافظه و ریکاوری عصبی' : 'Cognitive Restoration') : (isFa ? 'بدون داده' : 'No Data'),
+      statusLabel: hasData && remMinutes > 0 ? (t("Cognitive Restoration")) : (t("No Data")),
       heroReading: hasData && remMinutes > 0
-        ? (isFa ? `${toPersianDigits(remMinutes)} دقیقه فاز REM` : `${remMinutes}m REM Sleep`)
+        ? t('{0}m REM Sleep', isFa ? toPersianDigits(remMinutes) : remMinutes)
         : '--',
       heroSub: hasData && remMinutes > 0 && durationMinutes > 0
-        ? (isFa ? `${toPersianDigits(Math.round((remMinutes / durationMinutes) * 100))}٪ از کل خواب · محدوده بهینه ۲۰٪ تا ۲۵٪` : `${Math.round((remMinutes / durationMinutes) * 100)}% of total sleep · Optimal 20-25%`)
-        : (isFa ? 'داده‌ای برای خواب REM ثبت نشده است' : 'No REM sleep logged'),
+        ? t('{0}% of total sleep · Optimal 20-25%', isFa ? toPersianDigits(Math.round((remMinutes / durationMinutes) * 100)) : Math.round((remMinutes / durationMinutes) * 100))
+        : (t("No REM sleep logged")),
       assistantHeadline: isFa
         ? 'تکمیل چرخه‌های رؤیا و پردازش عصبی'
         : 'Optimal REM cycle completion',
       assistantDescription: isFa
         ? 'فاز REM در نیمه دوم خواب افزایش یافته و حافظه حرکتی تمرینات و یادگیری الگوهای ورزشی را در قشر مغز تثبیت کرده است.'
         : 'Late-night REM cycles consolidated motor skills, emotional regulation, and neuroplastic adaptations.',
-      assistantAction: isFa ? 'مدیریت نور صبحگاهی' : 'Optimize morning light',
-      scienceHeadline: isFa ? 'اهمیت خواب REM در ورزشکاران' : 'REM Sleep Function',
+      assistantAction: t("Optimize morning light"),
+      scienceHeadline: t("REM Sleep Function"),
       scienceDescription: isFa
         ? 'در فاز REM، پیوندهای سیناپسی تازه تقویت می‌شوند، تصمیم‌گیری تاکتیکی و تمرکز شناختی بازسازی می‌گردد.'
         : 'REM sleep supports neuroplasticity, cognitive sharpness, motor execution memory, and mood regulation.',
     },
     light: {
-      title: isFa ? 'خواب سبک (Light Sleep)' : 'Light Sleep Stage',
+      title: t("Light Sleep Stage"),
       icon: 'clock',
       color: '#6366F1',
       scoreText: hasData && lightMinutes > 0 ? `${toPersianDigits(lightMinutes)} د` : '--',
-      statusLabel: hasData && lightMinutes > 0 ? (isFa ? 'مرحله پایه انتقال و دوک‌های خواب' : 'Core Transitional Sleep') : (isFa ? 'بدون داده' : 'No Data'),
+      statusLabel: hasData && lightMinutes > 0 ? (t("Core Transitional Sleep")) : (t("No Data")),
       heroReading: hasData && lightMinutes > 0
-        ? (isFa ? `${toPersianDigits(lightMinutes)} دقیقه خواب سبک` : `${lightMinutes}m Light Sleep`)
+        ? t('{0}m Light Sleep', isFa ? toPersianDigits(lightMinutes) : lightMinutes)
         : '--',
       heroSub: hasData && lightMinutes > 0 && durationMinutes > 0
-        ? (isFa ? `${toPersianDigits(Math.round((lightMinutes / durationMinutes) * 100))}٪ از کل خواب · فاز N1 و N2` : `${Math.round((lightMinutes / durationMinutes) * 100)}% of total sleep · Stage N1/N2`)
-        : (isFa ? 'داده‌ای برای خواب سبک ثبت نشده است' : 'No light sleep logged'),
+        ? t('{0}% of total sleep · Stage N1/N2', isFa ? toPersianDigits(Math.round((lightMinutes / durationMinutes) * 100)) : Math.round((lightMinutes / durationMinutes) * 100))
+        : (t("No light sleep logged")),
       assistantHeadline: isFa
         ? 'پایداری دوک‌های خواب (Sleep Spindles)'
         : 'Stable sleep spindle distribution',
       assistantDescription: isFa
         ? 'خواب سبک مرحله پایدار انتقال بین چرخه‌هاست و از بیداری‌های ناگهانی محافظت می‌کند.'
         : 'Light sleep provided a steady foundation between deep and REM cycles.',
-      assistantAction: isFa ? 'تنظیم سکوت اتاق خواب' : 'Optimize acoustics',
-      scienceHeadline: isFa ? 'نقش خواب سبک N1/N2' : 'Light Sleep Biology',
+      assistantAction: t("Optimize acoustics"),
+      scienceHeadline: t("Light Sleep Biology"),
       scienceDescription: isFa
         ? 'خواب سبک حدود ۵۰ درصد از خواب شبانه را تشکیل می‌دهد و برای کاهش ضربان قلب و استراحت متابولیک ضروری است.'
         : 'Light sleep accounts for ~50% of the sleep cycle, mediating heart rate deceleration and spindle activity.',
     },
     awake: {
-      title: isFa ? 'بیداری حین خواب (WASO)' : 'Awake Duration',
+      title: t("Awake Duration"),
       icon: 'sun',
       color: '#F59E0B',
       scoreText: hasData && awakeMinutes != null ? `${toPersianDigits(awakeMinutes)} د` : '--',
-      statusLabel: hasData && awakeMinutes != null ? (awakeMinutes <= 30 ? (isFa ? 'وقفه کوتاه و خواب یکپارچه' : 'Minimal Interruptions') : (isFa ? 'وقفه متوسط' : 'Moderate Interruptions')) : (isFa ? 'بدون داده' : 'No Data'),
+      statusLabel: hasData && awakeMinutes != null ? (awakeMinutes <= 30 ? (t("Minimal Interruptions")) : (t("Moderate Interruptions"))) : (t("No Data")),
       heroReading: hasData && awakeMinutes != null
-        ? (isFa ? `${toPersianDigits(awakeMinutes)} دقیقه بیداری` : `${awakeMinutes}m Awake`)
+        ? t('{0}m Awake', isFa ? toPersianDigits(awakeMinutes) : awakeMinutes)
         : '--',
       heroSub: hasData && awakeMinutes != null
-        ? (isFa ? `مجموع وقفه بیداری پس از شروع خواب (WASO)` : 'Wake After Sleep Onset')
-        : (isFa ? 'داده‌ای برای بیداری ثبت نشده است' : 'No awake duration logged'),
+        ? t('Wake After Sleep Onset')
+        : (t("No awake duration logged")),
       assistantHeadline: isFa
         ? (awakeMinutes <= 30 ? 'پیوستگی مطلوب و عدم قطعی خواب' : 'بیداری‌های پراکنده در طول شب')
         : 'Sleep continuity analysis',
       assistantDescription: isFa
         ? (awakeMinutes <= 30 ? 'ریزبیداری‌ها زیر آستانه هوشیاری بوده و به سرعت دوباره به فاز خواب بازگشته‌اید.' : 'توصیه می‌شود مصرف کافئین در بعدازظهر و نور آبی قبل خواب کنترل شود.')
         : 'Nocturnal wakefulness stays within normal clinical threshold.',
-      assistantAction: isFa ? 'بررسی شرایط محیط خواب' : 'Review sleep hygiene',
-      scienceHeadline: isFa ? 'شاخص بیداری پس از خواب (WASO)' : 'Wake After Sleep Onset',
+      assistantAction: t("Review sleep hygiene"),
+      scienceHeadline: t("Wake After Sleep Onset"),
       scienceDescription: isFa
         ? 'شاخص WASO نشان‌دهنده مدت زمانی است که فرد پس از به خواب رفتن بیدار می‌ماند. زمان زیر ۳۰ دقیقه نرمال بالینی است.'
         : 'WASO measures total wakefulness after initial sleep onset. Under 30 minutes indicates healthy sleep efficiency.',
     },
     // Backward compatibility aliases
     timing: {
-      title: isFa ? 'زمان‌بندی خواب' : 'Sleep Timing',
+      title: t("Sleep Timing"),
       icon: 'clock',
       color: '#6366F1',
       scoreText: hasData ? `${toPersianDigits(consistencyScore)}٪` : '--',
-      statusLabel: hasData ? (isFa ? 'انطباق با ریتم شبانه‌روزی' : 'Circadian Alignment') : (isFa ? 'بدون داده' : 'No Data'),
-      heroReading: hasData ? (isFa ? 'ثبات زمانی' : 'Schedule Consistency') : '--',
-      heroSub: isFa ? 'ساعت خواب و بیداری منظم' : 'Regular sleep timing',
-      assistantHeadline: isFa ? 'همگرایی با ریتم شبانه‌روزی' : 'Circadian rhythm synchronization',
-      assistantDescription: isFa ? 'ثبات ساعت خواب باعث عملکرد بهینه ساعت بیولوژیکی بدن می‌شود.' : 'Regular schedule stabilizes circadian pacemaker.',
-      assistantAction: isFa ? 'تنظیم یادآور خواب' : 'Set bedtime anchor',
-      scienceHeadline: isFa ? 'اهمیت ثبات ساعت خواب' : 'Circadian Rhythm Biology',
-      scienceDescription: isFa ? 'نوسان زیاد در ساعت خوابیدن باعث جت‌لگ اجتماعی و کاهش انرژی می‌شود.' : 'Bedtime consistency stabilizes cortisol and body temperature.',
+      statusLabel: hasData ? (t("Circadian Alignment")) : (t("No Data")),
+      heroReading: hasData ? (t("Schedule Consistency")) : '--',
+      heroSub: t("Regular sleep timing"),
+      assistantHeadline: t("Circadian rhythm synchronization"),
+      assistantDescription: t("Regular schedule stabilizes circadian pacemaker."),
+      assistantAction: t("Set bedtime anchor"),
+      scienceHeadline: t("Circadian Rhythm Biology"),
+      scienceDescription: t("Bedtime consistency stabilizes cortisol and body temperature."),
     },
     need: {
-      title: isFa ? 'نیاز به خواب' : 'Sleep Need',
+      title: t("Sleep Need"),
       icon: 'dumbbell',
       color: '#F59E0B',
       scoreText: '۸:۰۰ س',
-      statusLabel: isFa ? 'هدف شبانه' : 'Sleep Target',
+      statusLabel: t("Sleep Target"),
       heroReading: '۸ ساعت',
-      heroSub: isFa ? 'هدف بهینه برای ریکاوری ورزشکار' : 'Target baseline for athletic recovery',
-      assistantHeadline: isFa ? 'رعایت هدف خواب شبانه' : 'Maintain sleep target',
-      assistantDescription: isFa ? 'رسیدن به ۸ ساعت خواب برای بازسازی کامل عضلات لازم است.' : 'Aiming for 8h sleep optimizes recovery.',
-      assistantAction: isFa ? 'تنظیم هدف خواب' : 'Adjust sleep target',
-      scienceHeadline: isFa ? 'محاسبه نیاز به خواب' : 'Sleep Need Physiology',
-      scienceDescription: isFa ? 'ورزشکاران بر اساس حجم تمرین به ۸ تا ۹ ساعت خواب نیاز دارند.' : 'Athletic strain demands 8-9h sleep for optimal tissue adaptation.',
+      heroSub: t("Target baseline for athletic recovery"),
+      assistantHeadline: t("Maintain sleep target"),
+      assistantDescription: t("Aiming for 8h sleep optimizes recovery."),
+      assistantAction: t("Adjust sleep target"),
+      scienceHeadline: t("Sleep Need Physiology"),
+      scienceDescription: t("Athletic strain demands 8-9h sleep for optimal tissue adaptation."),
     },
     stress: {
-      title: isFa ? 'استرس شبانه' : 'Night Stress',
+      title: t("Night Stress"),
       icon: 'heart',
       color: '#8B5CF6',
       scoreText: hasData && hrvMs != null ? `${toPersianDigits(hrvMs)} ms` : '--',
-      statusLabel: hasData ? (isFa ? 'آرامش و غلبه پاراسمپاتیک' : 'Parasympathetic Rest') : (isFa ? 'بدون داده' : 'No Data'),
+      statusLabel: hasData ? (t("Parasympathetic Rest")) : (t("No Data")),
       heroReading: hasData && hrvMs != null ? `HRV: ${toPersianDigits(hrvMs)} ms` : '--',
-      heroSub: isFa ? 'شاخص تغییرپذیری ضربان قلب شبانه' : 'Nocturnal HRV RMSSD',
-      assistantHeadline: isFa ? 'تعادل سیستم عصبی خودمختار' : 'Autonomic recovery balance',
-      assistantDescription: isFa ? 'HRV بالاتر در طول شب نشانه ریکاوری مناسب و کاهش استرس است.' : 'Higher nocturnal HRV indicates autonomic recovery.',
-      assistantAction: isFa ? 'تنفس آرام قبل خواب' : 'Evening relaxation',
-      scienceHeadline: isFa ? 'نقش HRV در پایش استرس' : 'HRV & Recovery',
-      scienceDescription: isFa ? 'تغییرپذیری ضربان قلب شاخص اصلی سنجش تونوس عصب واگ است.' : 'HRV reflects vagal nerve tone during sleep.',
+      heroSub: t("Nocturnal HRV RMSSD"),
+      assistantHeadline: t("Autonomic recovery balance"),
+      assistantDescription: t("Higher nocturnal HRV indicates autonomic recovery."),
+      assistantAction: t("Evening relaxation"),
+      scienceHeadline: t("HRV & Recovery"),
+      scienceDescription: t("HRV reflects vagal nerve tone during sleep."),
     },
     recovery: {
-      title: isFa ? 'ریکاوری شبانه' : 'Night Recovery',
+      title: t("Night Recovery"),
       icon: 'bolt',
       color: '#3B82F6',
       scoreText: hasData && deepMinutes > 0 ? `${toPersianDigits(deepMinutes)} د` : '--',
-      statusLabel: hasData ? (isFa ? 'ریکاوری عضلانی و عصبی' : 'Physiological Recovery') : (isFa ? 'بدون داده' : 'No Data'),
+      statusLabel: hasData ? (t("Physiological Recovery")) : (t("No Data")),
       heroReading: hasData && deepMinutes > 0 ? `${toPersianDigits(deepMinutes)} د عمیق` : '--',
-      heroSub: isFa ? 'بازسازی بافت‌های عضلانی در خواب عمیق' : 'Tissue restoration in deep sleep',
-      assistantHeadline: isFa ? 'آمادگی جسمانی برای تمرین' : 'Physical readiness',
-      assistantDescription: isFa ? 'خواب عمیق و فاز REM ریکاوری فیزیکی و عصبی را تضمین می‌کنند.' : 'Deep and REM sleep drive physical and neural recovery.',
-      assistantAction: isFa ? 'مشاهده آمادگی' : 'View readiness',
-      scienceHeadline: isFa ? 'ریکاوری در طول خواب' : 'Recovery Physiology',
-      scienceDescription: isFa ? 'در طول خواب عمیق بافت‌های آسیب‌دیده عضلانی بازسازی می‌شوند.' : 'Slow-wave sleep drives anabolic repair.',
+      heroSub: t("Tissue restoration in deep sleep"),
+      assistantHeadline: t("Physical readiness"),
+      assistantDescription: t("Deep and REM sleep drive physical and neural recovery."),
+      assistantAction: t("View readiness"),
+      scienceHeadline: t("Recovery Physiology"),
+      scienceDescription: t("Slow-wave sleep drives anabolic repair."),
     },
   }
 
@@ -578,7 +578,7 @@ export default function SleepMetricDetailSheet({
                 type="button"
                 onClick={onClose}
                 className="w-8 h-8 rounded-full bg-black/5 dark:bg-white/10 text-[var(--label)] flex items-center justify-center cursor-pointer hover:bg-black/10 dark:hover:bg-white/20 transition-colors"
-                aria-label={isFa ? 'بستن' : 'Close'}
+                aria-label={t("Close")}
               >
                 <Icon name="arrow-left" style={{ fontSize: 16 }} className="rtl:rotate-180" />
               </button>
@@ -594,7 +594,7 @@ export default function SleepMetricDetailSheet({
                     {currentCfg.title}
                   </h3>
                   <span className="text-[10.5px] font-bold text-[var(--label-2)]">
-                    {isFa ? 'جزئیات پارامتر تله‌متری خواب' : 'Sleep Telemetry Parameter'}
+                    {t("Sleep Telemetry Parameter")}
                   </span>
                 </div>
               </div>
@@ -640,7 +640,7 @@ export default function SleepMetricDetailSheet({
                   {currentCfg.statusLabel}
                 </span>
                 <span className="text-[11.5px] font-bold text-[var(--label-2)]">
-                  {isFa ? 'سنجش دیشب' : 'Last Night'}
+                  {t("Last Night")}
                 </span>
               </div>
 
@@ -656,7 +656,7 @@ export default function SleepMetricDetailSheet({
             <div className="p-4 rounded-3xl bg-[var(--surface)] border border-black/[0.06] dark:border-white/[0.08] shadow-xs">
               <div className="flex items-center justify-between mb-3">
                 <span className="text-[13px] font-black text-[var(--label)]">
-                  {isFa ? 'روند تاریخی شاخص' : 'Historical Trend'}
+                  {t("Historical Trend")}
                 </span>
 
                 {/* Period Selector Tabs */}
@@ -670,7 +670,7 @@ export default function SleepMetricDetailSheet({
                         : 'text-[var(--label-2)] hover:text-[var(--label)]'
                     }`}
                   >
-                    {isFa ? 'هفته' : 'Week'}
+                    {t("Week")}
                   </button>
                   <button
                     type="button"
@@ -681,7 +681,7 @@ export default function SleepMetricDetailSheet({
                         : 'text-[var(--label-2)] hover:text-[var(--label)]'
                     }`}
                   >
-                    {isFa ? 'ماه' : 'Month'}
+                    {t("Month")}
                   </button>
                   <button
                     type="button"
@@ -692,7 +692,7 @@ export default function SleepMetricDetailSheet({
                         : 'text-[var(--label-2)] hover:text-[var(--label)]'
                     }`}
                   >
-                    {isFa ? '۶ ماه' : '6M'}
+                    {t("6M")}
                   </button>
                 </div>
               </div>

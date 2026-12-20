@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import Icon from '@shared/ui/Icon.jsx'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 
@@ -37,36 +38,36 @@ export default function BodyAnalysisMetricStrip({
       id: 'tci',
       icon: 'flame',
       tone: TONE.amber,
-      label: isFa ? 'کالری هدف روزانه' : 'Target calories',
+      label: t("Target calories"),
       sub: isFa ? energy.goalTextFa : 'Daily intake for your goal',
       value: num(energy.tci),
-      unit: isFa ? 'کالری/روز' : 'kcal/d',
+      unit: t("kcal/d"),
     },
     {
       id: 'lbm',
       icon: 'person',
       tone: TONE.mint,
-      label: isFa ? 'جرم بدون چربی (LBM)' : 'Lean body mass',
-      sub: isFa ? 'عضلات، استخوان و اندام‌ها' : 'Muscles, bones & organs',
+      label: t("Lean body mass"),
+      sub: t("Muscles, bones & organs"),
       value: dec(comp.lbmKg),
-      unit: isFa ? 'کیلوگرم' : 'kg',
+      unit: t("kg"),
     },
     {
       id: 'water',
       icon: 'drop',
       tone: TONE.blue,
-      label: isFa ? 'آب مورد نیاز روزانه' : 'Daily water',
+      label: t("Daily water"),
       sub: isFa ? `حدود ${num(water.glasses)} لیوان در روز` : `~${num(water.glasses)} glasses a day`,
       value: num(water.ml),
-      unit: isFa ? 'میلی‌لیتر' : 'ml',
+      unit: t("ml"),
     },
   ]
 
   const goalText = forecast.reached
-    ? (isFa ? 'به هدف رسیدید' : 'Goal met')
+    ? (t("Goal met"))
     : (isFa ? toPersianDigits(forecast.labelFa) : `${forecast.deltaKg} kg to goal`)
   const goalSub = forecast.reached
-    ? (isFa ? 'در محدوده وزن هدف خود هستید' : 'You are inside your target range')
+    ? (t("You are inside your target range"))
     : (isFa ? `${dec(forecast.deltaKg)} کیلوگرم تا هدف (${goalLabel})` : goalLabel)
 
   return (
@@ -102,7 +103,7 @@ export default function BodyAnalysisMetricStrip({
           </span>
           <div className="min-w-0">
             <div className="truncate text-[11.5px] font-bold leading-tight text-[var(--label)]">
-              {isFa ? 'پیش‌بینی زمان رسیدن به هدف' : 'Goal timeline'}
+              {t("Goal timeline")}
             </div>
             <div className="mt-0.5 truncate text-[10px] font-medium text-[var(--label-3)]">{goalSub}</div>
           </div>

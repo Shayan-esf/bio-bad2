@@ -44,9 +44,9 @@ function RegisterSheet({ close, autoPasskey = false }) {
     const bad = checkName(n)
     if (bad) { useUI.getState().toast(fieldError(bad)); return }
     const cleanPhone = normalizePhone(phone)
-    if (!cleanPhone) { useUI.getState().toast(isFa ? 'وارد کردن شماره موبایل الزامی است' : t('Phone number is required')); return }
+    if (!cleanPhone) { useUI.getState().toast(t("Phone number is required")); return }
     if (!isPhone(cleanPhone)) {
-      useUI.getState().toast(isFa ? 'شماره موبایل معتبر نیست (مثال: ۰۹۱۲۳۴۵۶۷۸۹)' : t('That is not a valid phone number.'))
+      useUI.getState().toast(t("That is not a valid phone number."))
       return
     }
     if (inviteOnly && !code.trim()) { useUI.getState().toast(t('An invite code is required')); return }
@@ -69,10 +69,10 @@ function RegisterSheet({ close, autoPasskey = false }) {
     {autoPasskey && (
       <div className="p-3 mb-3 rounded-2xl bg-amber-500/10 border border-amber-500/25 text-amber-700 dark:text-amber-400 text-xs font-semibold leading-relaxed flex items-center gap-2">
         <Icon name="info" style={{ fontSize: 16 }} className="shrink-0 text-amber-500" />
-        <span>{isFa ? 'کلید عبوری روی این دستگاه یافت نشد. لطفاً اطلاعات حساب کاربری خود را وارد کنید:' : t('No passkey found on this device. Please create an account to get started:')}</span>
+        <span>{t("No passkey found on this device. Please create an account to get started:")}</span>
       </div>
     )}
-    <div className="muted small" style={{ marginBottom: 14 }}>{isFa ? 'نام کاربری، شماره موبایل و رمز عبور خود را تعیین کنید:' : t('Pick a name and a password. You sign in with both.')}</div>
+    <div className="muted small" style={{ marginBottom: 14 }}>{t("Pick a name and a password. You sign in with both.")}</div>
     <PasswordRegisterForm close={close} inviteOnly={inviteOnly} name={name} setName={setName} code={code} setCode={setCode} />
   </>
   return <>
@@ -81,13 +81,13 @@ function RegisterSheet({ close, autoPasskey = false }) {
     {autoPasskey && (
       <div className="p-3 mb-3 rounded-2xl bg-sky-500/10 border border-sky-500/25 text-sky-600 dark:text-sky-400 text-xs font-semibold leading-relaxed flex items-center gap-2">
         <Icon name="info" style={{ fontSize: 16 }} className="shrink-0 text-sky-500" />
-        <span>{isFa ? 'کلید عبوری روی این دستگاه یافت نشد. با تعیین نام کاربری، کلید خود را بسازید تا ثبت‌نام و ورود انجام شود:' : 'No passkey found on this device. Enter a name to create your passkey and sign in:'}</span>
+        <span>{t("No passkey found on this device. Enter a name to create your passkey and sign in:")}</span>
       </div>
     )}
     <div className="muted small" style={{ marginBottom: 14 }}>{t('Pick a name, then confirm with {0}. The passkey lives on your device, so no password needed.', bio())}</div>
-    <input ref={ref} className="input" placeholder={isFa ? 'نام کاربری (حداقل ۳ حرف)' : t('Your name')} maxLength={40} value={name} onChange={e => setName(e.target.value)} />
+    <input ref={ref} className="input" placeholder={t("Your name")} maxLength={40} value={name} onChange={e => setName(e.target.value)} />
     <div style={{ height: 10 }} />
-    <input className="input" type="tel" placeholder={isFa ? 'شماره موبایل (اجباری)' : t('Phone number')}
+    <input className="input" type="tel" placeholder={t("Phone number")}
       maxLength={20} value={phone} onChange={e => setPhone(e.target.value)} dir="ltr" style={{ textAlign: isFa ? 'right' : 'left' }} />
     {inviteOnly && <>
       <div style={{ height: 10 }} />
@@ -96,14 +96,14 @@ function RegisterSheet({ close, autoPasskey = false }) {
       <div className="dim small" style={{ marginTop: 6 }}>{t('This app is invite-only. Enter the code you were given.')}</div>
     </>}
     <div style={{ height: 10 }} />
-    <input className="input" placeholder={isFa ? 'کد معرف (اختیاری)' : t('Referral code (optional)')} maxLength={30}
+    <input className="input" placeholder={t("Referral code (optional)")} maxLength={30}
       value={refCode} onChange={e => { const v = e.target.value.toUpperCase(); setRefCode(v); saveReferralCode(v) }}
       style={{ letterSpacing: '.08em', fontWeight: 600, textAlign: 'center' }} />
     <div className="text-[11.5px] text-amber-600 dark:text-amber-400 font-medium" style={{ marginTop: 4 }}>
-      {isFa ? '🎁 با ثبت کد معرف، ۲۰٪ تخفیف روی اولین خرید اشتراک برای شما محاسبه می‌شود.' : t('Get 20% discount on your first subscription purchase with a referral code.')}
+      {t("Get 20% discount on your first subscription purchase with a referral code.")}
     </div>
     <div style={{ height: 12 }} />
-    <Button variant="primary" onClick={go}>{isFa ? 'ساخت کلید عبور و ورود' : t('Create passkey')}</Button>
+    <Button variant="primary" onClick={go}>{t("Create passkey")}</Button>
     {isLocalhost() && (
       <div className="mt-3.5 pt-2.5 flex justify-center border-t border-[var(--separator)]/40">
         <div
@@ -114,7 +114,7 @@ function RegisterSheet({ close, autoPasskey = false }) {
           className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[var(--surface-2)]/80 hover:bg-[var(--surface-3)] border border-black/5 dark:border-white/5 text-[10.5px] font-semibold text-[var(--label-3)] hover:text-sky-500 cursor-pointer transition-all select-none"
         >
           <Icon name="bolt" style={{ fontSize: 11 }} className="text-sky-500" />
-          <span>{isFa ? 'ورود مستقیم مدیر (لوکال)' : 'Local Admin'}</span>
+          <span>{t("Local Admin")}</span>
         </div>
       </div>
     )}
@@ -170,7 +170,7 @@ export default function Login() {
       }
       const isNotRegistered = e?.data?.code === 'unknown-credential' || e.name === 'NotAllowedError' || e.name === 'NotFoundError'
       if (isNotRegistered) {
-        useUI.getState().toast(isFa ? 'کلید عبوری یافت نشد. لطفاً حساب کاربری ایجاد کنید.' : t('No passkey found. Create an account.'))
+        useUI.getState().toast(t("No passkey found. Create an account."))
         useUI.getState().openSheet(close => <RegisterSheet close={close} autoPasskey={true} />)
       } else if (e.name !== 'AbortError') {
         useUI.getState().toast(passkeyError(e, t('Sign-in failed')))
@@ -235,8 +235,8 @@ export default function Login() {
         <div className="flex items-center justify-center gap-1.5 text-[11px] text-[var(--label-3)] font-semibold mt-2.5 select-none">
           <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
           <span>{fixedMobile
-            ? (isFa ? 'با کلید عبور در مرورگر وارد شو، سپس کد اتصال را از تنظیمات حساب بگیر.' : t('Sign in with your BioPad account; your data syncs directly from the server.'))
-            : (isFa ? 'ورود فوق‌العاده سریع با حسگر بیومتریک یا FaceID' : t('Fast biometric entry with Touch ID / Face ID'))}</span>
+            ? (t("Sign in with your BioPad account; your data syncs directly from the server."))
+            : (t("Fast biometric entry with Touch ID / Face ID"))}</span>
         </div>
 
         {/* 2. Split Action Divider (Item #3) */}
@@ -245,7 +245,7 @@ export default function Login() {
             <div className="w-full border-t border-[var(--separator)] opacity-60" />
           </div>
           <span className="relative px-3 bg-[var(--surface-1)] text-[11px] font-bold text-[var(--label-3)] select-none">
-            {isFa ? 'یا روش‌های دیگر' : t('or other methods')}
+            {t("or other methods")}
           </span>
         </div>
 
@@ -277,7 +277,7 @@ export default function Login() {
               icon="qr"
               onClick={() => useUI.getState().openSheet(close => <ConnectSheet close={close} initialUrl={SERVER_URL} />)}
             >
-              {isFa ? 'ورود با کد اتصال' : t('Sign in with a pairing code')}
+              {t("Sign in with a pairing code")}
             </Button>
           </div>
         )}
@@ -332,15 +332,15 @@ export default function Login() {
               </div>
               <div className="min-w-0">
                 <div className="text-[13px] font-black text-[#0284C7] dark:text-sky-400 leading-tight">
-                  {isFa ? 'ورود سریع به حساب مدیر (لوکال‌هاست)' : 'Fast Localhost Admin Login'}
+                  {t("Fast Localhost Admin Login")}
                 </div>
                 <div className="text-[11px] text-[var(--label-2)] mt-0.5 truncate font-medium">
-                  {isFa ? 'اکانت شایان (مدیر) بدون نیاز به پسکی یا پسورد' : 'Shayan admin profile without passkey or password'}
+                  {t("Shayan admin profile without passkey or password")}
                 </div>
               </div>
             </div>
             <div className="px-2.5 py-1 rounded-lg bg-[#0284C7] text-white text-[11px] font-black shrink-0 flex items-center gap-1 shadow-sm">
-              <span>{isFa ? 'ورود' : 'Login'}</span>
+              <span>{t("Login")}</span>
               <Icon name="chevronLeft" style={{ fontSize: 11 }} />
             </div>
           </div>

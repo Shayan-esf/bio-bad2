@@ -2,7 +2,7 @@ import { useState, useMemo, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useStore } from '@store/core/useStore.js'
 import { useUI } from '@store/ui/useUI.js'
-import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
+import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import { todayISO } from '@shared/lib/i18n/format.js'
 import { isLocalhost } from '@app/lib/dev-auth.js'
 import PageHeader from '@shared/ui/PageHeader.jsx'
@@ -118,17 +118,17 @@ export default function FatBurnAnalyticsView() {
     <div className="narrow pb-24 select-none text-start relative isolate min-h-screen">
       {/* Header with Full-Bleed Hero Wallpaper */}
       <PageHeader
-        title={isFa ? 'چربی‌سوزی و زون ۲' : 'Zone 2 & Fat Burn'}
-        subtitle={isFa ? 'پایش استقامت هوازی' : 'Aerobic endurance'}
+        title={t("Zone 2 & Fat Burn")}
+        subtitle={t("Aerobic endurance")}
         icon="flame"
         iconColor="emerald"
         iconSize="lg"
         heroImage="hero-fat-burn.webp"
         onBack={() => nav(-1)}
           onInfo={() => setShowInfoModal(true)}
-          infoTitle={isFa ? 'راهنمای بالینی' : 'Clinical Guide'}
+          infoTitle={t("Clinical Guide")}
           onShare={() => setShowShareModal(true)}
-          shareTitle={isFa ? 'اشتراک‌گذاری گزارش' : 'Share Report'}
+          shareTitle={t("Share Report")}
         />
 
         {/* Dev Mode Bar */}
@@ -147,7 +147,7 @@ export default function FatBurnAnalyticsView() {
             S={S}
             tone="emerald"
             icon="flame"
-            title={isFa ? 'تقویم پایش چربی‌سوزی' : 'Fat Burn Calendar'}
+            title={t("Fat Burn Calendar")}
           />
           {loading && (
             <div className="absolute -bottom-1 inset-x-3 h-0.5 bg-emerald-500/20 rounded-full overflow-hidden">
@@ -163,7 +163,7 @@ export default function FatBurnAnalyticsView() {
               <Icon name="sensors" size={22} />
             </div>
             <div className="text-xs font-bold text-slate-800 dark:text-slate-200 mb-1">
-              {isFa ? 'سنسور ضربان قلب برای محاسبه زون ۲ همگام نشده است' : 'No heart rate telemetry synced for this day'}
+              {t("No heart rate telemetry synced for this day")}
             </div>
             <p className="text-[11px] text-slate-500 dark:text-slate-400 max-w-sm mx-auto mb-3 leading-relaxed">
               {isFa
@@ -176,7 +176,7 @@ export default function FatBurnAnalyticsView() {
               className="inline-flex items-center gap-1.5 px-4 py-2 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold active:scale-95 transition-all cursor-pointer shadow-xs"
             >
               <Icon name="sparkles" size={13} />
-              <span>{isFa ? 'اتصال ساعت به هلث کانکت' : 'Connect Health Connect'}</span>
+              <span>{t("Connect Health Connect")}</span>
             </button>
           </div>
         )}
@@ -197,7 +197,7 @@ export default function FatBurnAnalyticsView() {
         isOpen={showShareModal}
         onClose={() => setShowShareModal(false)}
         data={fatBurnData}
-        onCopySuccess={() => toast(isFa ? 'گزارش چربی‌سوزی کپی شد' : 'Report copied')}
+        onCopySuccess={() => toast(t("Report copied"))}
       />
 
       <FatBurnInfoModal

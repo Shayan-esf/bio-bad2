@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import React from 'react'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import RosterChips from './RosterChips.jsx'
@@ -16,7 +17,7 @@ export default function NutritionSupplementsTile({
       <div className="relative z-10 flex items-center justify-between gap-1 text-[11px]">
         <span className="font-bold text-[var(--label-2)] flex items-center gap-1.5">
           <span className="w-1.5 h-1.5 rounded-full bg-indigo-500 animate-pulse" />
-          <span>{isFa ? 'مکمل‌های روز' : 'Supplements'}</span>
+          <span>{t("Supplements")}</span>
         </span>
         <span className="font-black text-indigo-500 px-1.5 py-0.5 rounded-md bg-indigo-500/10 text-[10px]">
           {toPersianDigits(effectiveTakenSupplements)}/{toPersianDigits(totalSupplements)}
@@ -27,7 +28,7 @@ export default function NutritionSupplementsTile({
         <div className="relative z-10 my-2 flex items-center gap-3">
           <div className="shrink-0 pe-3 border-e border-[var(--sep)]">
             {effectiveTakenSupplements >= totalSupplements && totalSupplements > 0 ? (
-              <span className="text-[11.5px] font-black text-emerald-500">{isFa ? 'کامل مصرف شد ✓' : 'Complete ✓'}</span>
+              <span className="text-[11.5px] font-black text-emerald-500">{t("Complete ✓")}</span>
             ) : (
               <>
                 <div className="flex items-baseline gap-1">
@@ -63,7 +64,7 @@ export default function NutritionSupplementsTile({
           <div className="relative z-10 my-2.5">
             <div className="text-[12px] font-extrabold text-[var(--label)]">
               {effectiveTakenSupplements >= totalSupplements && totalSupplements > 0 ? (
-                <span className="text-emerald-500 text-[11px] font-black">{isFa ? 'کامل مصرف شد ✓' : 'Complete ✓'}</span>
+                <span className="text-emerald-500 text-[11px] font-black">{t("Complete ✓")}</span>
               ) : (
                 <span>
                   {toPersianDigits(leftSupplements)}{' '}

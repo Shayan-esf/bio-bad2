@@ -4,6 +4,7 @@
  * ROM validation, and automatic set completion.
  */
 
+import { measureTempo, tempoCorrection, tempoPlan } from './VisionTempoEngine.js';
 import { calculateRomPct, scoreRepAgainstReference } from './biomechanics.js';
 
 export const FSM_STATES = {
@@ -18,13 +19,8 @@ export const FSM_STATES = {
 // A calibrated metric is only allowed to shift by this much: enough for a phone propped at
 // an angle, not enough to turn "leaning on the rack" into full ROM.
 const MAX_CALIBRATION_OFFSET = 25;
-// Degrees a rep must retreat from its own peak before the turn-around is believed: a fixed
-// 12° would never fire on a metric that bottoms out at 0 (a side bend returns to upright, it
-// does not overshoot it), while a percentage keeps shallow reps detectable.
 const MIN_REVERSAL_DEG = 5;
-const REVERSAL_RATIO = 0.35;
-// Exercises where moving from readyAngle → fullRom is the lowering (eccentric) phase.
-const FIRST_PHASE_LOWERING_RULES = new Set(['squat', 'bench_press', 'deadlift']);
+const DEFAULT_ACCEPT_ROM_PCT = 80;
 const DEFAULT_MIN_LOWERING_SEC = 0.7;
 const SLOWING_RATIO_THRESHOLD = 1.45;
 const PAUSE_INTERVAL_MULTIPLIER = 1.8;
@@ -38,10 +34,10 @@ function median(values) {
 }
 
 export function classifyRepQuality(rep) {
-  if (!rep) return 'perfect';
+  if (!rep) return 'unknown';
   if ((rep.faults?.length || 0) > 0) return 'fault';
   if (!rep.isFullRom || rep.isSlowing || rep.isFastReturn) return 'warn';
-  return 'perfect';
+  return rep.isCleanHighRom ? 'perfect' : 'valid';
 }
 
 export class RepCounterFSM {
@@ -59,14 +55,16 @@ export class RepCounterFSM {
     this.state = FSM_STATES.IDLE;
     this.repCount = 0;
     this.repsHistory = [];
+    this.repQualities = [];
+    this.partialReps = 0;
+    this.attemptCue = null;
+    this.motionStart = null;
 
     // Current rep tracking
     this.currentMinAngle = 180;
     this.currentMaxAngle = 0;
-    this.eccentricStartAngle = 180;
     this.eccentricStartTime = 0;
     this.inflectionTime = 0;
-    this.inflectionEnterTime = 0;
     this.concentricStartTime = 0;
     this.currentRepFaults = new Set();
     this.currentRepTrajectory = [];
@@ -78,8 +76,9 @@ export class RepCounterFSM {
     this.isMidSetPaused = false;
     this.pauseSec = 0;
     this.wasPausedBeforeCurrentRep = false;
-    this.loweringPhase = rule.loweringPhase || (FIRST_PHASE_LOWERING_RULES.has(rule.id) ? 'first' : 'second');
+    this.plan = tempoPlan(rule);
     this.minLoweringSec = rule.tempo?.minLoweringSec ?? rule.minLoweringSec ?? DEFAULT_MIN_LOWERING_SEC;
+    this.acceptRomPct = options.acceptRomPct ?? rule.acceptRomPct ?? DEFAULT_ACCEPT_ROM_PCT;
 
     // Inactivity / auto-complete tracking
     this.isSetCompleted = false;
@@ -119,9 +118,12 @@ export class RepCounterFSM {
     this.state = FSM_STATES.IDLE;
     this.repCount = 0;
     this.repsHistory = [];
+    this.repQualities = [];
+    this.partialReps = 0;
+    this.attemptCue = null;
+    this.motionStart = null;
     this.currentMinAngle = 180;
     this.currentMaxAngle = 0;
-    this.inflectionEnterTime = 0;
     this.concentricStartTime = 0;
     this.currentRepFaults.clear();
     this.currentRepTrajectory = [];
@@ -191,11 +193,14 @@ export class RepCounterFSM {
     now = Date.now(),
     patternValidation = { isMatch: true, score: 1.0 },
     poseVisible = true,
+    form = null,
   ) {
     if (this.isSetCompleted) return;
 
     // Never connect a movement before an occlusion to one after it.
     if (!poseVisible || !Number.isFinite(rawAngle)) {
+      this.motionStart = null;
+      this.attemptCue = null;
       this.currentRepFaults.clear();
       this.currentRepTrajectory = [];
       this.returnedToStart = true;
@@ -232,9 +237,18 @@ export class RepCounterFSM {
     const isDecreasingMotion = this.isDecreasingMotion;
     // Calculate ROM progress percentage (0% at start, 100% at fullRom, overshoots clamped to 100%)
     const romPct = calculateRomPct(angle, t.readyAngle, t.fullRom);
+    this.liveRom = romPct;
     const readyTolerance = Math.min(12, Math.abs(t.startEccentric - t.readyAngle) / 2);
-    const atStart = (isDecreasingMotion
-      ? angle >= t.readyAngle - readyTolerance : angle <= t.readyAngle + readyTolerance) || romPct <= 22;
+    const atStart = isDecreasingMotion
+      ? angle >= Math.min(t.lockoutAngle ?? t.readyAngle, t.readyAngle - readyTolerance)
+      : angle <= Math.max(t.lockoutAngle ?? t.readyAngle, t.readyAngle + readyTolerance);
+
+    // Discard an abandoned attempt. A later return cannot finish it.
+    if ([FSM_STATES.ECCENTRIC, FSM_STATES.INFLECTION, FSM_STATES.CONCENTRIC].includes(this.state) &&
+        now - this.eccentricStartTime > Math.max(12000, this.plan.seconds.reduce((a, b) => a + b, 0) * 2500)) {
+      this.setState(FSM_STATES.IDLE);
+      this.motionStart = null;
+    }
 
     // Recover from REJECTED when pattern matches again and user returns to start
     if (this.state === FSM_STATES.REJECTED) {
@@ -269,16 +283,21 @@ export class RepCounterFSM {
         // Re-arm the counter only once the athlete is actually back at the start position.
         if (atStart) this.returnedToStart = true;
 
+        if (romPct <= 6) this.motionStart = now;
         const hasStarted = this.returnedToStart && (isDecreasingMotion
           ? angle <= t.startEccentric
           : angle >= t.startEccentric);
 
         if (hasStarted) {
-          this.eccentricStartTime = now;
+          this.attemptCue = null;
+          this.eccentricStartTime = Math.max(now - 600, this.motionStart ?? now);
+          this.motionStart = null;
+          this.lastPeakSample = now;
+          this.formScope = form?.scope ?? null;
+          this.formSamples = 0;
+          this.clearSamples = 0;
           this.inflectionTime = now;
-          this.inflectionEnterTime = 0;
           this.concentricStartTime = 0;
-          this.eccentricStartAngle = angle;
           this.currentMinAngle = angle;
           this.currentMaxAngle = angle;
           this.currentRepFaults.clear();
@@ -300,28 +319,17 @@ export class RepCounterFSM {
         this.currentMinAngle = Math.min(this.currentMinAngle, angle);
         this.currentMaxAngle = Math.max(this.currentMaxAngle, angle);
 
-        // Check if reached inflection point (80% ROM target or rule parallelRom)
-        const reachedInflection = romPct >= 80 || (isDecreasingMotion
-          ? (angle <= t.fullRom || angle <= t.parallelRom)
-          : (angle >= t.fullRom || angle >= t.parallelRom));
+        // Respect the exercise's minimum full range in either direction.
+        const reachedInflection = this.reachedDepth(angle);
 
-        // Or starting to reverse direction before full ROM (partial rep). Measured
-        // against the ground travelled so far, so it also fires when the metric bottoms
-        // out at the start position instead of passing it — the shape of a side bend.
-        const travelled = Math.abs(angle - this.eccentricStartAngle);
-        const reversal = Math.max(MIN_REVERSAL_DEG, travelled * REVERSAL_RATIO);
-        const isReversing = isDecreasingMotion
-          ? (angle >= this.currentMinAngle + reversal)
-          : (angle <= this.currentMaxAngle - reversal);
-
-        if (reachedInflection || isReversing) {
-          if (isReversing) {
-            this.concentricStartTime = now;
-            this.setState(FSM_STATES.CONCENTRIC);
-          } else {
-            this.inflectionEnterTime = now;
-            this.setState(FSM_STATES.INFLECTION);
-          }
+        // A small reversal mid-way is not a turn. Wait for depth, or for
+        // a return to the start zone to reject a genuinely shallow attempt.
+        const returned = this.reachedReturn(angle);
+        if (reachedInflection) {
+          this.lastPeakSample = now;
+          this.setState(FSM_STATES.INFLECTION);
+        } else if (returned) {
+          this.tryCompleteRep(angle, now, patternValidation);
         }
         break;
       }
@@ -332,6 +340,10 @@ export class RepCounterFSM {
         this.currentMinAngle = Math.min(this.currentMinAngle, angle);
         this.currentMaxAngle = Math.max(this.currentMaxAngle, angle);
 
+        if (Math.abs(angle - (isDecreasingMotion ? this.currentMinAngle : this.currentMaxAngle)) <= 3) {
+          this.lastPeakSample = now;
+        }
+
         // Moving into concentric phase
         const startedReturn = isDecreasingMotion
           ? angle >= this.currentMinAngle + MIN_REVERSAL_DEG
@@ -339,11 +351,28 @@ export class RepCounterFSM {
 
         if (startedReturn) {
           this.concentricStartTime = now;
+          this.bestReturn = romPct;
+          this.reversalSince = null;
           this.setState(FSM_STATES.CONCENTRIC);
         }
         break;
       }
 
+    }
+
+    // A second descent before lockout must not stitch two incomplete cycles together.
+    if (this.state === FSM_STATES.CONCENTRIC) {
+      this.bestReturn = Math.min(this.bestReturn, romPct);
+      // A single jump between tracked limbs should not terminate the return.
+      const reversing = this.bestReturn < 60 && romPct > this.bestReturn + 18;
+      if (!reversing) this.reversalSince = null;
+      else this.reversalSince ??= now;
+      if (reversing && now - this.reversalSince >= 160) {
+        this.partialReps++;
+        this.attemptCue = 'Finish the return phase';
+        this.attemptCueUntil = now + 2200;
+        this.setState(FSM_STATES.IDLE);
+      }
     }
 
     // Mid-set pause detection: athlete rested between reps while still in frame.
@@ -368,6 +397,11 @@ export class RepCounterFSM {
     const isActivePhase = this.state === FSM_STATES.ECCENTRIC ||
       this.state === FSM_STATES.INFLECTION ||
       this.state === FSM_STATES.CONCENTRIC;
+    if (isActivePhase) {
+      if (form?.scope !== this.formScope) this.formScope = null;
+      this.formSamples++;
+      if (!activeFaults.length) this.clearSamples++;
+    }
     if (isActivePhase && this.currentRepTrajectory.length < 240) {
       this.currentRepTrajectory.push(angle);
     }
@@ -391,8 +425,28 @@ export class RepCounterFSM {
       isPaused: this.isMidSetPaused,
       pauseSec: this.pauseSec,
       lastRep: this.repsHistory[this.repsHistory.length - 1] || null,
-      repQualities: this.repsHistory.map(classifyRepQuality),
+      repQualities: this.repQualities,
+      tempo: measureTempo(this, now),
+      attemptCue: now < this.attemptCueUntil ? this.attemptCue : null,
     });
+  }
+
+  reachedDepth(angle) {
+    const t = this.thresholds;
+    const depth = t.parallelRom ?? t.fullRom;
+    const hitAngle = this.isDecreasingMotion ? angle <= depth : angle >= depth;
+    const romPct = calculateRomPct(angle, t.readyAngle, t.fullRom);
+    return hitAngle || romPct >= this.acceptRomPct;
+  }
+
+  reachedReturn(angle) {
+    const t = this.thresholds;
+    const effectiveLockout = t.lockoutAngle ?? t.readyAngle;
+    const hitLockout = this.isDecreasingMotion
+      ? angle >= effectiveLockout
+      : angle <= effectiveLockout;
+    const romPct = calculateRomPct(angle, t.readyAngle, t.fullRom);
+    return hitLockout || romPct <= 100 - this.acceptRomPct;
   }
 
   tryCompleteRep(angle, now, patternValidation) {
@@ -401,30 +455,26 @@ export class RepCounterFSM {
     this.currentMinAngle = Math.min(this.currentMinAngle, angle);
     this.currentMaxAngle = Math.max(this.currentMaxAngle, angle);
 
-    const totalSpan = Math.abs(t.readyAngle - t.fullRom);
-    const returnMargin = Math.min(
-      Math.max(10, Math.round(totalSpan * 0.28)),
-      t.partialCutoff != null ? Math.round(Math.abs(t.readyAngle - t.partialCutoff) * 0.6) : Math.round(totalSpan * 0.28),
-    );
-    const effectiveLockout = isDecreasingMotion
-      ? Math.min(t.lockoutAngle, t.readyAngle - returnMargin)
-      : Math.max(t.lockoutAngle, t.readyAngle + returnMargin);
-    const reachedLockout = isDecreasingMotion
-      ? angle >= effectiveLockout
-      : angle <= effectiveLockout;
+    const reachedLockout = this.reachedReturn(angle);
 
     if (reachedLockout) {
       const peakAngle = isDecreasingMotion ? this.currentMinAngle : this.currentMaxAngle;
-      const cutoff = t.partialCutoff;
-      const reachedMinimumRange = cutoff == null || (isDecreasingMotion ? peakAngle <= cutoff : peakAngle >= cutoff);
+
       // Anti-ghost-rep guards: discard reps that are too fast or too small
       const totalSwing = this.currentMaxAngle - this.currentMinAngle;
       const eccentricMs = this.inflectionTime - this.eccentricStartTime;
-      const isTooFast = eccentricMs < this.minEccentricMs || now - this.inflectionTime < 100;
-      const isTooSmall = totalSwing < this.minAngleSwing || !reachedMinimumRange;
+      const isTooFast = eccentricMs < this.minEccentricMs || now - Math.max(this.inflectionTime, this.lastPeakSample) < 100;
+      const isTooSmall = totalSwing < this.minAngleSwing;
+      const isFullRom = this.state === FSM_STATES.CONCENTRIC && this.reachedDepth(peakAngle);
+      if (!isTooSmall && !isTooFast && !isFullRom) {
+        if (this.rule.faults?.incompleteLockout) this.onFault('incompleteLockout', this.rule.faults.incompleteLockout);
+        this.partialReps++;
+        this.attemptCue = this.rule.faults?.incompleteLockout?.cue || 'Partial range, complete the movement';
+        this.attemptCueUntil = now + 2200;
+      }
 
-      if (isTooFast || isTooSmall) {
-        // Ghost rep: reset back to READY without counting
+      if (isTooFast || isTooSmall || !isFullRom) {
+        // Reset without crediting the attempt.
         this.currentRepFaults.clear();
         this.currentRepTrajectory = [];
         this.returnedToStart = true;
@@ -436,45 +486,25 @@ export class RepCounterFSM {
       this.repCount++;
 
       const repRomPct = calculateRomPct(peakAngle, t.readyAngle, t.fullRom);
-      const isFullRom = repRomPct >= 80 || (isDecreasingMotion ? peakAngle <= t.parallelRom : peakAngle >= t.parallelRom);
-
-      // Check rep-level lockout fault (e.g. shoulder_press incomplete lockout)
-      if (!isFullRom && this.rule.faults?.incompleteLockout && !this.currentRepFaults.has('incompleteLockout')) {
-        this.currentRepFaults.add('incompleteLockout');
-        this.onFault('incompleteLockout', this.rule.faults.incompleteLockout);
-      }
-
       // Compare rep angle curve against pre-extracted reference clip profile (if available)
       const refMatch = this.referenceProfile
         ? scoreRepAgainstReference(this.currentRepTrajectory, this.referenceProfile)
         : null;
       this.currentRepTrajectory = [];
 
-      // Full rep at >= 80% ROM; partial below 80%
-      const isPartial = !isFullRom;
+      // A score is the share of observed samples without a confirmed fault for
+      // one continuously visible criterion. Unknown views have no score.
+      const formScore = this.formScope && this.formSamples >= 5
+        ? Math.round(100 * this.clearSamples / this.formSamples) : null;
       const refOk = !refMatch || refMatch.similarity >= 72;
-      const isCleanHighRom = isFullRom && repRomPct >= 80 && this.currentRepFaults.size === 0 && refOk;
-      const status = isPartial ? 'PARTIAL' : (isCleanHighRom ? 'PERFECT' : 'VALID');
-
-      // Compute individual rep Form Score (0-100)
-      let formScore = 100;
-      if (repRomPct < 80) {
-        formScore -= Math.round((80 - repRomPct) * 0.6);
-      }
-      if (refMatch && refMatch.similarity < 80) {
-        formScore -= Math.min(18, Math.round((80 - refMatch.similarity) * 0.4));
-      }
-      formScore -= this.currentRepFaults.size * 8;
-      if (isCleanHighRom) formScore = 100;
-      formScore = Math.max(20, Math.min(100, formScore));
-
-      const eccentricSec = Number(Math.max(0.1, (this.inflectionTime - this.eccentricStartTime) / 1000).toFixed(1));
-      const concentricSec = Number(Math.max(0.1, (now - this.inflectionTime) / 1000).toFixed(1));
-      const squeezeSec = this.inflectionEnterTime > 0 && this.concentricStartTime >= this.inflectionEnterTime
-        ? Number(Math.max(0, (this.concentricStartTime - this.inflectionEnterTime) / 1000).toFixed(1))
-        : 0;
-      const loweringSec = this.loweringPhase === 'first' ? eccentricSec : concentricSec;
-      const workSec = this.loweringPhase === 'first' ? concentricSec : eccentricSec;
+      const isCleanHighRom = formScore === 100 && this.currentRepFaults.size === 0 && refOk;
+      const status = isCleanHighRom ? 'PERFECT' : 'VALID';
+      const { actual } = measureTempo(this, now);
+      const [firstSec, squeezeSec, lastSec] = actual;
+      const loweringSec = this.plan.firstLower ? firstSec : lastSec;
+      const workSec = this.plan.firstLower ? lastSec : firstSec;
+      const eccentricSec = loweringSec;
+      const concentricSec = workSec;
       const isFastReturn = loweringSec < this.minLoweringSec;
 
       const afterPause = this.wasPausedBeforeCurrentRep;
@@ -498,10 +528,15 @@ export class RepCounterFSM {
         repIndex: this.repCount,
         repNumber: this.repCount,
         status,
-        quality: isCleanHighRom ? 'CLEAN_HIGH_ROM' : (isPartial ? 'PARTIAL_ROM' : 'STANDARD_ROM'),
+        quality: isCleanHighRom ? 'CLEAN_HIGH_ROM' : 'STANDARD_ROM',
         formScore,
+        formSamples: this.formSamples,
+        clearSamples: this.clearSamples,
         romPct: repRomPct,
-        isFullRom: !isPartial,
+        isFullRom,
+        formScope: formScore == null ? null : this.formScope,
+        phaseSeconds: actual,
+        tempoCue: tempoCorrection(this.plan, actual),
         isCleanHighRom,
         minAngle: this.currentMinAngle,
         maxAngle: this.currentMaxAngle,
@@ -514,7 +549,7 @@ export class RepCounterFSM {
         isSlowing,
         velocityLossPct,
         afterPause,
-        durationSec: Number((eccentricSec + concentricSec).toFixed(1)),
+        durationSec: Number((eccentricSec + squeezeSec + concentricSec).toFixed(1)),
         phaseDurations: {
           eccentric: Math.round(eccentricSec * 1000),
           concentric: Math.round(concentricSec * 1000),
@@ -522,12 +557,14 @@ export class RepCounterFSM {
         },
         errors: Array.from(this.currentRepFaults),
         faults: Array.from(this.currentRepFaults),
+        faultCue: this.rule.faults?.[this.currentRepFaults.values().next().value]?.cue,
         patternMatchScore: patternValidation?.score ?? 1.0,
         ...(refMatch ? { referenceSimilarity: refMatch.similarity, dtwErrorDeg: refMatch.dtwErrorDeg } : {}),
         timestamp: new Date().toISOString(),
       };
 
       this.repsHistory.push(repData);
+      this.repQualities = [...this.repQualities, classifyRepQuality(repData)];
       this.onRepComplete(repData, this.repCount);
 
       // Return to READY state — immediately re-armed once the return zone is reached
@@ -550,10 +587,13 @@ export class RepCounterFSM {
     const totalSqueeze = this.repsHistory.reduce((a, r) => a + (r.squeezeSec ?? 0), 0);
     const totalLowering = this.repsHistory.reduce((a, r) => a + (r.loweringSec ?? r.concentricSec), 0);
     const count = Math.max(1, this.repsHistory.length);
-    const totalFormScore = this.repsHistory.reduce((a, r) => a + (r.formScore ?? 90), 0);
+    const scope = this.repsHistory[0].formScope;
+    const canScore = scope && this.repsHistory.every(r => r.formScope === scope && Number.isFinite(r.formScore));
+    const formSamples = this.repsHistory.reduce((n, r) => n + r.formSamples, 0);
+    const clearSamples = this.repsHistory.reduce((n, r) => n + r.clearSamples, 0);
     const perfectReps = this.repsHistory.filter(r => r.status === 'PERFECT' || r.isCleanHighRom).length;
     const validReps = this.repsHistory.filter(r => r.status === 'VALID' || r.status === 'PERFECT').length;
-    const partialReps = this.repsHistory.filter(r => r.status === 'PARTIAL').length;
+    const partialReps = this.partialReps;
     const slowingReps = this.repsHistory.filter(r => r.isSlowing).length;
     const fastReturnReps = this.repsHistory.filter(r => r.isFastReturn).length;
 
@@ -572,7 +612,8 @@ export class RepCounterFSM {
       targetReps: this.targetReps,
       reps: this.repsHistory,
       averageRomPct: Math.round(this.repsHistory.reduce((a, r) => a + r.romPct, 0) / count),
-      formScore: Math.round(totalFormScore / count),
+      formScore: canScore ? Math.round(100 * clearSamples / formSamples) : null,
+      formScope: canScore ? scope : null,
       ...(averageReferenceSimilarity != null ? { averageReferenceSimilarity } : {}),
       tempo: {
         avgEccentricSec: Number((totalEccentric / count).toFixed(1)),

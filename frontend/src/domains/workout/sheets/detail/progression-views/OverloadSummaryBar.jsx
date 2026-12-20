@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import Icon from '@shared/ui/Icon.jsx'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 
@@ -11,7 +12,7 @@ export function OverloadSummaryBar({ isFa, rows, overloadStats }) {
             <Icon name="chartLine" />
           </span>
           <span style={{ fontWeight: 700, fontSize: 14 }}>
-            {isFa ? 'تحلیل اضافه بار پیشرونده' : 'Progressive Overload Analysis'}
+            {t("Progressive Overload Analysis")}
           </span>
         </div>
         <span className="dim small">

@@ -1,5 +1,5 @@
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
-import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
+import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 
 export default function FatBurnZonesChartCard({ zones = [], hasData = true }) {
   const isFa = baseLang(getLang()) === 'fa'
@@ -10,10 +10,10 @@ export default function FatBurnZonesChartCard({ zones = [], hasData = true }) {
       <div className="flex items-center justify-between gap-2 mb-4">
         <div>
           <h4 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white m-0">
-            {isFa ? 'تفکیک ۵ زون ضربان قلب و استقامت' : '5-Zone Heart Rate & Exertion'}
+            {t("5-Zone Heart Rate & Exertion")}
           </h4>
           <span className="text-[11px] text-slate-400 dark:text-slate-500">
-            {isFa ? 'توزیع زمانی ضربان در زون‌های تمرینی بر پایه ضربان ذخیره (HRR)' : 'Time distribution across exertion tiers based on Heart Rate Reserve'}
+            {t("Time distribution across exertion tiers based on Heart Rate Reserve")}
           </span>
         </div>
         <span className="px-2.5 py-1 rounded-full text-[10px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
@@ -24,10 +24,10 @@ export default function FatBurnZonesChartCard({ zones = [], hasData = true }) {
       {isEmpty ? (
         <div className="h-36 rounded-2xl border border-dashed border-slate-200 dark:border-white/10 flex flex-col items-center justify-center p-4 text-center bg-slate-50/50 dark:bg-slate-800/40">
           <span className="text-xs font-bold text-slate-800 dark:text-slate-200">
-            {isFa ? 'داده‌ای برای تفکیک زون‌های تمرینی ثبت نشده است' : 'No exertion zones recorded'}
+            {t("No exertion zones recorded")}
           </span>
           <span className="text-[10px] text-slate-400 mt-1">
-            {isFa ? 'با اتصال حسگر ضربان قلب، زمان سپری‌شده در هر زون مشخص می‌شود' : 'Connect heart rate sensor to track time in zones'}
+            {t("Connect heart rate sensor to track time in zones")}
           </span>
         </div>
       ) : (
@@ -51,7 +51,7 @@ export default function FatBurnZonesChartCard({ zones = [], hasData = true }) {
 
                 <div className="flex items-center gap-2.5 font-bold shrink-0">
                   <span className="text-slate-500 text-[11px]">
-                    {toPersianDigits(z.minutes || 0)} {isFa ? 'دقیقه' : 'min'}
+                    {toPersianDigits(z.minutes || 0)} {t("min")}
                   </span>
                   <span className="text-slate-900 dark:text-white font-black text-xs min-w-[28px] text-end">
                     {toPersianDigits(z.percent || 0)}٪
@@ -74,7 +74,7 @@ export default function FatBurnZonesChartCard({ zones = [], hasData = true }) {
               <div className="flex items-center justify-between text-[10px] text-slate-400">
                 <span className="truncate">{isFa ? z.descFa : z.descEn}</span>
                 <span className="font-bold shrink-0 text-slate-600 dark:text-slate-300">
-                  {z.id === 'z2' ? (isFa ? '🎯 محدوده FatMax' : '🎯 FatMax Zone') : (isFa ? z.rangeFa : z.rangeEn)}
+                  {z.id === 'z2' ? (t("🎯 FatMax Zone")) : (isFa ? z.rangeFa : z.rangeEn)}
                 </span>
               </div>
             </div>

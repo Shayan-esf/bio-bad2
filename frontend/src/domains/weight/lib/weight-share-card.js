@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n-core.js'
 import { fmtNum, fmtDate } from '@shared/lib/i18n/format.js'
 import { buildWidgetAchievement, shareAchievementOf } from '@shared/ui/stat-widgets/widget-tiers.js'
 
@@ -44,51 +45,51 @@ export function buildWeightShareCard({
 
   const metrics = [
     weekDelta != null && {
-      label: isFa ? 'تغییر هفتگی' : 'Weekly change',
+      label: t("Weekly change"),
       value: signed(weekDelta),
       sub: unit,
       tone: weekDelta <= 0 ? 'success' : 'warn',
     },
-    targetW != null && { label: isFa ? 'وزن هدف' : 'Target', value: num(targetW), sub: unit, tone: 'info' },
+    targetW != null && { label: t("Target"), value: num(targetW), sub: unit, tone: 'info' },
     goalDelta != null && {
-      label: isFa ? 'فاصله تا هدف' : 'To goal',
+      label: t("To goal"),
       value: num(Math.abs(goalDelta)),
       sub: unit,
       tone: 'accent2',
     },
     weighIns > 0 && {
-      label: isFa ? 'ثبت وزن' : 'Weigh-ins',
+      label: t("Weigh-ins"),
       value: num(weighIns),
-      sub: isFa ? 'نوبت' : 'logged',
+      sub: t("logged"),
       tone: 'accent3',
     },
   ].filter(Boolean)
 
   const quote = score >= 100
-    ? (isFa ? 'هدف را فتح کردی؛ حالا هنر، نگه‌داشتن آن است.' : 'Goal reached — now the art is keeping it.')
+    ? (t("Goal reached — now the art is keeping it."))
     : totalDelta != null && totalDelta < 0
-      ? (isFa ? 'هر عدد روی ترازو، نتیجهٔ انتخاب‌های کوچک توست.' : 'Every number on the scale is a small choice, repeated.')
-      : (isFa ? 'ثبات در ثبت، دقیق‌ترین ابزار پیشرفت است.' : 'Showing up to log is the most precise tool you own.')
+      ? (t("Every number on the scale is a small choice, repeated."))
+      : (t("Showing up to log is the most precise tool you own."))
 
   const directionTag = totalDelta == null || totalDelta === 0
-    ? (isFa ? '#تناسب_اندام' : '#BodyComposition')
+    ? (t("#BodyComposition"))
     : totalDelta < 0
-      ? (isFa ? '#کاهش_وزن' : '#WeightLoss')
-      : (isFa ? '#افزایش_وزن' : '#WeightGain')
+      ? (t("#WeightLoss"))
+      : (t("#WeightGain"))
 
   return {
     kind: 'weight',
     scope: 'weight',
     statKey: 'trend',
     isFa,
-    eyebrow: isFa ? 'کارنامهٔ وزن' : 'Weight report',
-    title: isFa ? 'سفر وزن من' : 'My weight journey',
+    eyebrow: t("Weight report"),
+    title: t("My weight journey"),
     hero: {
-      label: isFa ? 'وزن فعلی' : 'Current weight',
+      label: t("Current weight"),
       value: latest != null ? num(latest) : '—',
       unit,
       caption: totalDelta != null
-        ? `${signed(totalDelta)} ${unit} ${isFa ? 'از شروع مسیر' : 'since the start'}`
+        ? `${signed(totalDelta)} ${unit} ${t("since the start")}`
         : '',
       trend: totalDelta == null || totalDelta === 0 ? 'flat' : totalDelta < 0 ? 'down' : 'up',
     },
@@ -99,7 +100,7 @@ export function buildWeightShareCard({
         points: points.map((p) => ({ x: p.t, y: p.y })),
         goal: targetW,
         unit,
-        caption: isFa ? 'روند وزن روی نمودار' : 'Weight over time',
+        caption: t("Weight over time"),
       }
       : null,
     achievement: shareAchievementOf(ladder),

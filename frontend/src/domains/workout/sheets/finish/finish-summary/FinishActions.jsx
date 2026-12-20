@@ -20,16 +20,16 @@ export function FinishActions({ close, w, isFa }) {
           onClick={() => closeThenNav(close, challenge ? '/thirty-day-challenges' : '/home', challenge ? { state: { challengeRunId: challenge.runId } } : undefined)}
           className="finish-hero-done-btn"
         >
-          {challenge ? (isFa ? 'بازگشت به چالش' : 'Back to challenge') : (isFa ? 'بازگشت به امروز' : 'Back to Today')}
+          {challenge ? (t("Back to challenge")) : (t("Back to Today"))}
         </Button>
         <button
           type="button"
           className="btn tinted finish-share-btn"
           onClick={() => ui().openSheet(c2 => <ShareWorkoutImage w={w} nameOf={entry => exerciseNameFor(exOr(entry.id)) || entry.n || entry.id} close={c2} />)}
-          title={isFa ? 'اشتراک‌گذاری خلاصه تمرین' : t('Share as image')}
+          title={t("Share as image")}
         >
           <Icon name="share" />
-          <span>{isFa ? 'اشتراک' : t('Share')}</span>
+          <span>{t("Share")}</span>
         </button>
       </div>
     </div>

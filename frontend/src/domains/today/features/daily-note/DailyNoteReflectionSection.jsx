@@ -36,10 +36,10 @@ export default function DailyNoteReflectionSection({
           <CardIcon name="note" tone="blue" size="md" />
           <div className="min-w-0">
             <h3 className="text-sm font-black text-[var(--label)] m-0 truncate">
-              {isFa ? '۵. یادداشت و تجربیات روز' : t('5. Personal Notes')}
+              {t("5. Personal Notes")}
             </h3>
             <p className="text-xs text-[var(--label-3)] m-0 mt-0.5 truncate font-medium">
-              {isFa ? 'توضیحات تکمیلی عملکرد وزنه، خواب یا تغذیه' : t('Lifting feel, sensations and details')}
+              {t("Lifting feel, sensations and details")}
             </p>
           </div>
         </div>
@@ -71,7 +71,7 @@ export default function DailyNoteReflectionSection({
         value={text}
         maxLength={NOTE_MAX}
         onChange={e => onChangeText(e.target.value)}
-        placeholder={isFa ? 'توضیحات تکمیلی درباره احساس تمرین، توان عضلانی، خواب یا تغذیه...' : t('Additional notes, lifting feel, sleep or nutrition...')}
+        placeholder={t("Additional notes, lifting feel, sleep or nutrition...")}
         rows={3}
         className="input !min-h-[84px] !text-[13px] !p-3 !rounded-xl !bg-[var(--surface-2)]/60 border border-black/5 dark:border-white/5 focus:!bg-[var(--surface)] resize-none leading-relaxed"
       />
@@ -85,7 +85,7 @@ export default function DailyNoteReflectionSection({
           className="btn primary !h-10 !px-5 !rounded-xl !text-xs !font-black flex items-center justify-center gap-2 cursor-pointer shadow-sm shadow-blue-600/20 active:scale-95 transition-all"
         >
           <Icon name="check" style={{ fontSize: 14 }} />
-          <span>{isSaving ? (isFa ? 'در حال ذخیره...' : 'Saving...') : (isFa ? 'ذخیره و همگام‌سازی با سرور' : t('Save & Sync'))}</span>
+          <span>{isSaving ? (t("Saving...")) : (t("Save & Sync"))}</span>
         </button>
 
         {isLogged && (
@@ -93,9 +93,9 @@ export default function DailyNoteReflectionSection({
             type="button"
             onClick={onClear}
             className="px-3 py-2 rounded-xl text-xs font-bold text-blue-700 dark:text-blue-300 hover:bg-blue-500/10 border border-blue-500/20 transition-all cursor-pointer active:scale-95 shrink-0"
-            title={isFa ? 'حذف یادداشت این روز' : t('Clear note')}
+            title={t("Clear note")}
           >
-            {isFa ? 'حذف این روز' : t('Clear')}
+            {t("Clear")}
           </button>
         )}
       </div>

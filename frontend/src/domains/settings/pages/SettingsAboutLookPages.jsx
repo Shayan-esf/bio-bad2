@@ -396,11 +396,11 @@ export function SettingsAboutPage({
             boxShadow: '0 12px 26px -14px rgba(21, 93, 252, 0.55)',
           }}
         >
-          <img src="/biopod_mark.svg" alt={isFa ? 'نشان بیوپاد' : 'BioPad mark'} width={48} height={48} />
+          <img src="/biopod_mark.svg" alt={t("BioPad mark")} width={48} height={48} />
         </div>
 
         <h2 className="text-xl sm:text-2xl font-black tracking-tight text-[var(--label-1)] mb-1">
-          {isFa ? 'بیوپاد · BioPad' : 'BioPad'}
+          {t("BioPad")}
         </h2>
 
         <p className="text-[12.5px] text-[var(--label-2)] max-w-xs font-medium leading-relaxed mb-3.5">
@@ -430,7 +430,7 @@ export function SettingsAboutPage({
             }}
           >
             <span className="w-1.5 h-1.5 rounded-full" style={{ background: 'rgb(16, 185, 129)' }} />
-            <span>{isFa ? 'نسخه رسمی و فعال' : 'Active & Stable'}</span>
+            <span>{t("Active & Stable")}</span>
           </span>
         </div>
       </div>
@@ -441,26 +441,26 @@ export function SettingsAboutPage({
         {
           icon: 'sparkles',
           tint: 'var(--acc)',
-          title: isFa ? 'مربی هوشمند' : 'AI Coaching',
-          desc: isFa ? 'ارزیابی مستمر و راهنمایی تکنیکی' : 'Adaptive guidance & feedback',
+          title: t("AI Coaching"),
+          desc: t("Adaptive guidance & feedback"),
         },
         {
           icon: 'chartLine',
           tint: 'var(--blue)',
-          title: isFa ? 'پایش فیزیولوژی' : 'Biometrics',
-          desc: isFa ? 'آنالیز پیشرفته هایپرتروفی' : 'Volume & muscle progression',
+          title: t("Biometrics"),
+          desc: t("Volume & muscle progression"),
         },
         {
           icon: 'flame',
           tint: 'var(--orange)',
-          title: isFa ? 'تغذیه تطبیقی' : 'Nutrition',
-          desc: isFa ? 'محاسبه ماکروها و کالری TDEE' : 'Live macros & metabolic balance',
+          title: t("Nutrition"),
+          desc: t("Live macros & metabolic balance"),
         },
         {
           icon: 'shield',
           tint: 'var(--green)',
-          title: isFa ? 'امنیت و حریم خصوصی' : 'Privacy First',
-          desc: isFa ? 'ذخیره‌سازی رمزنگاری‌شده داده‌ها' : 'Local-first encrypted data',
+          title: t("Privacy First"),
+          desc: t("Local-first encrypted data"),
         },
       ].map((item, idx) => (
         <div
@@ -489,29 +489,29 @@ export function SettingsAboutPage({
     </div>
 
     <Section
-      title={isFa ? 'ارتباط با ما' : 'Contact & support'}
+      title={t("Contact & support")}
       footer={isFa
         ? 'معرفی کامل بیوپاد، آموزش‌ها و پشتیبانی از این راه‌ها در دسترس است.'
         : 'Product updates, guides and support are available through these channels.'}>
       <Row icon="globe" iconTint="var(--blue)"
-        title={isFa ? 'وب‌سایت معرفی' : 'Website'}
+        title={t("Website")}
         subtitle="biopad.vercel.app"
         accessory="chevron"
         onClick={() => openLink('https://biopad.vercel.app/fa')} />
       <Row icon="instagram" iconTint="var(--pink)"
-        title={isFa ? 'اینستاگرام' : 'Instagram'}
+        title={t("Instagram")}
         subtitle={<span dir="ltr">@biopadto</span>}
         accessory="chevron"
         onClick={() => openLink('https://instagram.com/biopadto')} />
       <Row icon="telegram" iconTint="var(--teal)"
-        title={isFa ? 'تلگرام و پشتیبانی' : 'Telegram support'}
+        title={t("Telegram support")}
         subtitle={<span dir="ltr">@biopadsuport_bot</span>}
         accessory="chevron"
         onClick={() => openLink('https://t.me/biopadsuport_bot')} />
     </Section>
 
     <Section
-      title={isFa ? 'به‌روزرسانی و تغییرات برنامه' : t('Updates')}
+      title={t("Updates")}
       footer={isFa
         ? 'به‌روزرسانی‌های بیوپاد به صورت خودکار یا از این بخش قابل بررسی و دریافت است.'
         : (MOBILE ? (android ? t('Releases are checked on gitlab.com. The download is verified against its checksum before the installer opens.') : null) : t('The web app updates together with your server. The Android app installs its own updates from here.'))}>
@@ -519,8 +519,8 @@ export function SettingsAboutPage({
       <Row
         icon="sparkles"
         iconTint="var(--acc)"
-        title={isFa ? 'امکانات و تغییرات نسخه (Changelog)' : t("What's New in this Version")}
-        subtitle={isFa ? 'مشاهده امکانات جدید این نسخه و به‌زودی' : t('See latest updates and upcoming roadmap')}
+        title={t("What's New in this Version")}
+        subtitle={t("See latest updates and upcoming roadmap")}
         accessory="chevron"
         onClick={() => setShowChangelogModal(true)}
       />
@@ -538,7 +538,7 @@ export function SettingsAboutPage({
     {!MOBILE && !standalone() && <Section title={t('Tip')}>
       <Row icon="share" iconTint="var(--blue)"
         title={IS_ANDROID ? t('In Chrome: ⋮ menu → Add to Home screen') : t('In Safari: Share → Add to Home Screen')}
-        subtitle={(isFa ? 'برای نصب بیوپاد به عنوان یک اپلیکیشن تمام‌صفحه و سریع.' : t('to install openGym as a full-screen app.')) + ' ' + (user ? (isFa ? 'داده‌ها با حساب کاربری شما همگام است.' : t('Your data syncs with your profile. Sign in anywhere and it’s there.')) : (isFa ? 'داده‌ها روی این دستگاه ذخیره می‌شود؛ گاهی پشتیبان بگیرید.' : t('Guest data stays on this device, so export a backup now and then!')))} />
+        subtitle={(t("to install openGym as a full-screen app.")) + ' ' + (user ? (t("Your data syncs with your profile. Sign in anywhere and it’s there.")) : (t("Guest data stays on this device, so export a backup now and then!")))} />
     </Section>}
 
     <div
@@ -554,9 +554,9 @@ export function SettingsAboutPage({
           : 'BioPad is an athletic performance & wellness monitoring tool and does not replace medical advice.'}
       </div>
       <div className="text-[11px] text-[var(--label-3)] leading-relaxed">
-        <span className="font-bold text-[var(--label-2)]">{isFa ? 'بیوپاد · BioPad' : 'BioPad'}</span> v{__APP_VERSION__}
+        <span className="font-bold text-[var(--label-2)]">{t("BioPad")}</span> v{__APP_VERSION__}
         <br />
-        {isFa ? 'سامانه هوشمند تمرین و مدیریت برنامه ورزشی' : t('free & open source (AGPL v3)')}
+        {t("free & open source (AGPL v3)")}
         <div className="mt-1 opacity-70">
           Exercise media © Aliaksandr Makatserchyk, Gym visual.
         </div>

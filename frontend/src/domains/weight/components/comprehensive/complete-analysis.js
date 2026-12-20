@@ -1,10 +1,11 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import { buildTailoredTrialPlan, applyTrialPlanToStore } from '../../../workout/lib/trial-plan.js'
 import { grantProfileBonus } from '../../../subscription/lib/subscription.js'
 
 // The final press of the analysis: mark the profile complete, top up the welcome bonus once, and
 // seed a fitted trial plan for someone who has no routines yet.
-export function completeBodyAnalysis({ update, sync, draft, currentProfile, isFa, toast, close, onComplete }) {
-  sync({ fullAnalysisDone: true, deepProfileDone: true })
+export function completeBodyAnalysis({ update, sync, draft, currentProfile, isFa, toast, close, onComplete, quickOnly = false }) {
+  sync(quickOnly ? { quickAnalysisDone: true } : { quickAnalysisDone: true, fullAnalysisDone: true, deepProfileDone: true })
 
   const {
     occupation, occupations, preferredMachines, fullName, gender, mascotName, mascotColor, avatarId,
@@ -18,10 +19,10 @@ export function completeBodyAnalysis({ update, sync, draft, currentProfile, isFa
 
   update(s => {
     // Grant +20 days bonus if not claimed yet (total 30 days)
-    if (!s.subscription) s.subscription = {}
-    bonusResult = grantProfileBonus(s.subscription)
-    if (bonusResult?.granted && bonusResult.sub) {
-      s.subscription = bonusResult.sub
+    if (!quickOnly) {
+      if (!s.subscription) s.subscription = {}
+      bonusResult = grantProfileBonus(s.subscription)
+      if (bonusResult?.granted && bonusResult.sub) s.subscription = bonusResult.sub
     }
 
     // Auto load fitting trial plan if user has no routines
@@ -73,10 +74,12 @@ export function completeBodyAnalysis({ update, sync, draft, currentProfile, isFa
   })
 
   if (toast) {
-    if (bonusResult?.granted) {
-      toast(isFa ? '🎉 تبریک! آنالیز بدن تکمیل شد و ۲۰ روز اشتراک هدیه (مجموعاً ۳۰ روز اشتراک رایگان) فعال گردید!' : 'Profile completed! 20 bonus trial days added (total 30 days).')
+    if (quickOnly) {
+      toast(t('Your quick profile was saved. You can complete it later.'))
+    } else if (bonusResult?.granted) {
+      toast(t('Profile completed! 20 bonus trial days added (total 30 days).'))
     } else {
-      toast(isFa ? 'آنالیز ۱۷ مرحله‌ای با موفقیت ذخیره شد و پرونده بیومتریک تکمیل گردید!' : '17-step fitness analysis completed successfully!')
+      toast(t('Your full profile was saved.'))
     }
   }
   if (onComplete) onComplete()

@@ -12,7 +12,7 @@ export default function WeekProgressBar({
       <div className="mb-3.5 rounded-2xl bg-blue-500/[0.07] p-3">
         <div className="mb-2 flex flex-wrap items-center justify-between gap-x-2 gap-y-1 text-xs">
           <span className="font-semibold text-[var(--label-2)]">
-            {isFa ? 'پیشرفت برنامه هفتگی' : t('Weekly Progress')}
+            {t("Weekly Progress")}
           </span>
           <span className="font-black text-[var(--label)]">
             {isFa
@@ -22,7 +22,7 @@ export default function WeekProgressBar({
         </div>
         <div
           role="progressbar"
-          aria-label={isFa ? 'پیشرفت برنامه هفتگی' : 'Weekly Progress'}
+          aria-label={t("Weekly Progress")}
           aria-valuenow={Math.max(0, Math.min(100, weekGoalPct))}
           className="h-2 w-full overflow-hidden rounded-full bg-blue-950/10 dark:bg-blue-100/15"
         >

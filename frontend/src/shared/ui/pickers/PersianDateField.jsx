@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import { useState } from 'react'
 import { createPortal } from 'react-dom'
 import { todayISO } from '@shared/lib/i18n/format.js'
@@ -29,13 +30,13 @@ export default function PersianDateField({
   const [date, time = ''] = (value || '').split('T')
   const [draftDate, setDraftDate] = useState('')
   const isFa = isFaLang()
-  const title = label || (isFa ? 'انتخاب تاریخ شمسی' : 'Choose Persian date')
+  const title = label || (t("Choose Persian date"))
   const dateValue = date || draftDate
   const emit = next => onChange({ target: { value: next } })
 
   const openTimeModal = (targetDay = dateValue) => {
     timeSheet({
-      title: isFa ? 'انتخاب ساعت' : 'Choose time',
+      title: t("Choose time"),
       value: time || nowTimeHHmm(),
       isFa,
       onDone: nextTime => {
@@ -83,7 +84,7 @@ export default function PersianDateField({
           type="button"
           className={fieldBtnClass}
           style={style}
-          aria-label={isFa ? 'ساعت' : 'Time'}
+          aria-label={t("Time")}
           aria-required={required || undefined}
           aria-haspopup="dialog"
           onClick={() => openTimeModal(dateValue)}
@@ -92,7 +93,7 @@ export default function PersianDateField({
           <span className="tabular-nums" dir="ltr">
             {time
               ? (isFa ? toPersianDigits(time) : time)
-              : (isFa ? 'انتخاب ساعت' : 'Choose time')}
+              : (t("Choose time"))}
           </span>
         </button>
       )}
@@ -106,7 +107,7 @@ export default function PersianDateField({
             emit('')
           }}
         >
-          {isFa ? 'پاک کردن' : 'Clear'}
+          {t("Clear")}
         </button>
       )}
 

@@ -1,9 +1,10 @@
 import { createContext, useContext } from 'react'
 import CardIcon from '@shared/ui/CardIcon.jsx'
 import Icon from '@shared/ui/Icon.jsx'
-import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
+import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import './health-card.css'
 import './health-widgets.css'
+import './health-status-art.css'
 
 const HealthCardToneContext = createContext(null)
 
@@ -177,11 +178,6 @@ export function HealthCardHeader({
           <h3 className="m-0 text-[18px] font-extrabold leading-[1.5] tracking-[-0.02em] text-[#0A090A] dark:text-slate-50 truncate">
             {title}
           </h3>
-          {subtitle && (
-            <span className="text-[10.5px] font-medium text-[#777677] dark:text-slate-400 block mt-0.5 leading-tight">
-              {subtitle}
-            </span>
-          )}
         </div>
       </div>
 
@@ -221,7 +217,7 @@ export function HealthStatusPill({ label, tone = 'good', showDot = true, icon = 
       ) : showDot ? (
         <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${style.dot}`} aria-hidden="true" />
       ) : null}
-      <span className="truncate max-w-[140px]">{label}</span>
+      <span className="truncate max-w-[140px] px-1 py-0.5 leading-[1.35]">{label}</span>
     </span>
   )
 }
@@ -260,7 +256,7 @@ export function HealthMetricRow({
 export function HealthEmpty({ caption, isFa }) {
   return (
     <div className="widget-empty">
-      <strong>{isFa ? 'بدون داده' : 'No data'}</strong>
+      <strong>{t("No data")}</strong>
       <span className="sr-only" aria-hidden="true">--</span>
       <div>{caption}</div>
     </div>
@@ -344,12 +340,12 @@ export function HealthPeriodSwitch({ period = 'daily', onChange, isFa = true }) 
   return (
     <div
       role="tablist"
-      aria-label={isFa ? 'بازه نمایش شاخص‌های سلامت' : 'Health metrics period'}
+      aria-label={t("Health metrics period")}
       className="inline-flex items-center p-1 rounded-[12px] bg-[#EFEFF2] dark:bg-white/[0.08] border border-black/[0.03] dark:border-white/[0.06] h-[36px] min-w-[148px]"
     >
       {[
-        { id: 'daily', label: isFa ? 'روزانه' : 'Daily' },
-        { id: 'weekly', label: isFa ? 'هفتگی' : 'Weekly' },
+        { id: 'daily', label: t("Daily") },
+        { id: 'weekly', label: t("Weekly") },
       ].map((opt) => {
         const selected = period === opt.id
         return (
@@ -379,6 +375,8 @@ export function HealthPeriodSwitch({ period = 'daily', onChange, isFa = true }) 
  */
 export function HealthAssistantSummaryCard({
   headline,
+  badge,
+  chips = [],
   description,
   subtitle,
   tone = 'neutral',
@@ -403,6 +401,7 @@ export function HealthAssistantSummaryCard({
   return (
     <section
       className="health-card-surface health-assistant-card text-start"
+      data-tone={tone}
       data-health-variant={variant}
     >
       <div className="health-card-glow card-decor" aria-hidden="true" />
@@ -417,14 +416,9 @@ export function HealthAssistantSummaryCard({
               aria-hidden="true"
             />
             <div className="min-w-0">
-              <div className="text-[14px] font-extrabold text-[#0A090A] dark:text-white truncate">
-                {isFa ? 'وضعیت سلامت' : 'Health Status'}
+              <div className="text-[18px] font-extrabold leading-[1.5] tracking-[-0.02em] text-[#0A090A] dark:text-white truncate">
+                {t("Health Status")}
               </div>
-              {subtitle && (
-                <div className="text-[10.5px] font-medium text-[#777677] dark:text-slate-400 truncate">
-                  {subtitle}
-                </div>
-              )}
             </div>
           </div>
 
@@ -432,7 +426,7 @@ export function HealthAssistantSummaryCard({
             <button
               type="button"
               onClick={onAction}
-              aria-label={actionLabel || (isFa ? 'راهنمای اتصال پایشگر' : 'Tracker guide')}
+              aria-label={actionLabel || (t("Tracker guide"))}
               className="health-back-circle shrink-0"
             >
               <Icon name="sensors" size={14} />
@@ -440,12 +434,11 @@ export function HealthAssistantSummaryCard({
           )}
         </div>
 
-        {/* Clean calm status panel */}
         <div className="hc-summary-copy">
-          <p className="m-0 text-[16px] font-extrabold leading-snug text-[#0A090A] dark:text-white">
+          <p className="m-0 text-[16px] font-extrabold leading-[1.65] text-[#0A090A] dark:text-white">
             {headline}
           </p>
-          <p className="m-0 mt-1 text-[13px] font-medium leading-[1.85] text-[var(--hc-muted)]">
+          <p className="m-0 mt-1.5 text-[13px] font-medium leading-[1.85] text-[var(--hc-muted)]">
             {description}
           </p>
         </div>

@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { toPersianDigits, getPersianDate } from '@shared/lib/i18n/persian-date.js'
-import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
+import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import Icon from '@shared/ui/Icon.jsx'
 import {
   stepsFormatNumber,
@@ -53,7 +53,7 @@ export default function StepsShareModal({
     if (navigator.share) {
       try {
         await navigator.share({
-          title: isFa ? 'گزارش پیاده‌روی BioPad' : 'BioPad Mobility Report',
+          title: t("BioPad Mobility Report"),
           text: shareText,
         })
       } catch {}
@@ -88,7 +88,7 @@ export default function StepsShareModal({
             </div>
             <div>
               <h3 className="text-base font-black text-[var(--label)] m-0">
-                {isFa ? 'اشتراک‌گذاری خلاصه گام‌ها' : 'Share Mobility Card'}
+                {t("Share Mobility Card")}
               </h3>
               <p className="text-[11px] text-[var(--label-2)] m-0">{dateFormatted}</p>
             </div>
@@ -98,7 +98,7 @@ export default function StepsShareModal({
           <div className="p-4 rounded-2xl bg-gradient-to-br from-emerald-500/10 via-teal-500/10 to-transparent border border-emerald-500/20 mb-4 space-y-3">
             <div className="flex items-baseline justify-between">
               <span className="text-xs font-bold text-[var(--label-2)]">
-                {isFa ? 'گام‌های ثبت‌شده' : 'Recorded Steps'}
+                {t("Recorded Steps")}
               </span>
               <span className="text-xl font-black text-emerald-600 dark:text-emerald-400">
                 {stepsFormatNumber(todaySteps)}
@@ -107,13 +107,13 @@ export default function StepsShareModal({
 
             <div className="grid grid-cols-2 gap-2 pt-2 border-t border-[var(--border)] text-xs">
               <div>
-                <span className="text-[10px] text-[var(--label-2)] block">{isFa ? 'مسافت' : 'Distance'}</span>
+                <span className="text-[10px] text-[var(--label-2)] block">{t("Distance")}</span>
                 <span className="font-bold text-[var(--label)]">
-                  {stepsFormatDecimal(distanceKm, 1)} {isFa ? 'کیلومتر' : 'km'}
+                  {stepsFormatDecimal(distanceKm, 1)} {t("km")}
                 </span>
               </div>
               <div>
-                <span className="text-[10px] text-[var(--label-2)] block">{isFa ? 'تحقق هدف' : 'Target'}</span>
+                <span className="text-[10px] text-[var(--label-2)] block">{t("Target")}</span>
                 <span className="font-bold text-[var(--label)]">{toPersianDigits(percent)}٪</span>
               </div>
             </div>
@@ -121,7 +121,7 @@ export default function StepsShareModal({
             {earnedBadges.length > 0 && (
               <div className="pt-2 border-t border-[var(--border)] text-[11px]">
                 <span className="text-[var(--label-2)] block mb-1">
-                  {isFa ? 'نشان‌های امروز:' : 'Badges Earned:'}
+                  {t("Badges Earned:")}
                 </span>
                 <div className="flex flex-wrap gap-1">
                   {earnedBadges.map((b) => (
@@ -145,7 +145,7 @@ export default function StepsShareModal({
               className="py-2.5 rounded-xl bg-[var(--surface-2)] hover:bg-[var(--surface-3)] text-[var(--label)] text-xs font-bold flex items-center justify-center gap-1.5 border border-[var(--border)] cursor-pointer transition-colors"
             >
               <Icon name={copied ? 'check' : 'copy'} size={14} />
-              <span>{copied ? (isFa ? 'کپی شد!' : 'Copied!') : isFa ? 'کپی متن' : 'Copy'}</span>
+              <span>{copied ? (t("Copied!")) : t("Copy")}</span>
             </button>
             <button
               type="button"
@@ -153,7 +153,7 @@ export default function StepsShareModal({
               className="py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-xs cursor-pointer transition-colors"
             >
               <Icon name="share" size={14} />
-              <span>{isFa ? 'اشتراک‌گذاری' : 'Share'}</span>
+              <span>{t("Share")}</span>
             </button>
           </div>
         </motion.div>

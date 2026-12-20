@@ -20,7 +20,7 @@ export function WorkoutReportHighlights({ setActiveTab, isFa, weightUp, repsUp, 
           <div className="wd-qc-title-group">
             <CardIcon name="chartLine" tone="blue" size="sm" />
             <span className="wd-qc-title">
-              {isFa ? 'پیشرفت و اضافه بار' : t('Progression')}
+              {t("Progression")}
             </span>
           </div>
           <span className="wd-qc-nav" aria-hidden="true">
@@ -33,25 +33,25 @@ export function WorkoutReportHighlights({ setActiveTab, isFa, weightUp, repsUp, 
             {prs > 0 && (
               <div className="wd-qc-stat is-gold">
                 <span className="wd-qc-stat-val gold">{isFa ? toPersianDigits(prs) : prs}</span>
-                <span className="wd-qc-stat-lbl">{isFa ? 'رکورد' : 'PRs'}</span>
+                <span className="wd-qc-stat-lbl">{t("PRs")}</span>
               </div>
             )}
             {weightUp > 0 && (
               <div className="wd-qc-stat is-green">
                 <span className="wd-qc-stat-val green">{isFa ? toPersianDigits(weightUp) : weightUp}</span>
-                <span className="wd-qc-stat-lbl">{isFa ? 'وزنه بیشتر' : 'heavier'}</span>
+                <span className="wd-qc-stat-lbl">{t("heavier")}</span>
               </div>
             )}
             {repsUp > 0 && (
               <div className="wd-qc-stat is-blue">
                 <span className="wd-qc-stat-val blue">{isFa ? toPersianDigits(repsUp) : repsUp}</span>
-                <span className="wd-qc-stat-lbl">{isFa ? 'تکرار بیشتر' : 'more reps'}</span>
+                <span className="wd-qc-stat-lbl">{t("more reps")}</span>
               </div>
             )}
           </div>
         ) : (
           <p className="wd-qc-empty">
-            {isFa ? 'مقایسه با جلسات گذشته' : 'Compare with past sessions'}
+            {t("Compare with past sessions")}
           </p>
         )}
       </button>
@@ -66,7 +66,7 @@ export function WorkoutReportHighlights({ setActiveTab, isFa, weightUp, repsUp, 
           <div className="wd-qc-title-group">
             <CardIcon name="activity" tone="mint" size="sm" />
             <span className="wd-qc-title">
-              {isFa ? 'نقشه عضلات' : t('Muscle Load')}
+              {t("Muscle Load")}
             </span>
           </div>
           <span className="wd-qc-nav" aria-hidden="true">
@@ -84,7 +84,7 @@ export function WorkoutReportHighlights({ setActiveTab, isFa, weightUp, repsUp, 
           </div>
         ) : (
           <p className="wd-qc-empty">
-            {isFa ? 'مشاهده نقشه کامل بدن' : 'View full body map'}
+            {t("View full body map")}
           </p>
         )}
       </button>

@@ -1,6 +1,6 @@
 import { useState, useMemo, useEffect } from 'react'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
-import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
+import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import Icon from '@shared/ui/Icon.jsx'
 import IllustratedIcon from '@shared/ui/IllustratedIcon.jsx'
 import HeartCardHeader, { HeartCardTabs } from './HeartCardHeader.jsx'
@@ -137,7 +137,7 @@ export default function HeartRateTimelineCard({
     : (sample ? (range === 'day' ? currentBpm ?? demoData.currentBpm : demoData.currentBpm) : currentBpm)
 
   const displayTimeRange = !hasData
-    ? (isFa ? 'داده‌ای ثبت نشده' : 'No recorded telemetry')
+    ? (t("No recorded telemetry"))
     : selectedSample
       ? (selectedSample.timeRange ?? (clockWindow
         ? formatClockHour(clockWindow.startHour + selectedSample.hour)
@@ -181,12 +181,12 @@ export default function HeartRateTimelineCard({
       <HeartCardHeader
         icon="heartPulse"
         tone="rose"
-        title={isFa ? 'دامنه و روند ضربان قلب' : 'Heart Rate Timeline'}
+        title={t("Heart Rate Timeline")}
         controls={
           <HeartCardTabs
             fullWidth
             tone="rose"
-            ariaLabel={isFa ? 'بازه نمودار ضربان قلب' : 'Heart rate chart period'}
+            ariaLabel={t("Heart rate chart period")}
             value={range}
             onChange={(nextRange) => {
               setRange(nextRange)
@@ -194,9 +194,9 @@ export default function HeartRateTimelineCard({
               setSelectedEventId(null)
             }}
             options={[
-              { id: 'day', label: isFa ? 'روز' : 'Day' },
-              { id: 'week', label: isFa ? 'هفته' : 'Week' },
-              { id: 'month', label: isFa ? 'ماه' : 'Month' },
+              { id: 'day', label: t("Day") },
+              { id: 'week', label: t("Week") },
+              { id: 'month', label: t("Month") },
             ]}
           />
         }
@@ -220,7 +220,7 @@ export default function HeartRateTimelineCard({
                 }`}
               >
                 <span dir="ltr">{displayBpm - restingBpm > 0 ? '+' : ''}{toPersianDigits(displayBpm - restingBpm)}</span>
-                <span className="opacity-80">{isFa ? 'از استراحت' : 'vs resting'}</span>
+                <span className="opacity-80">{t("vs resting")}</span>
               </span>
             )}
           </div>
@@ -230,7 +230,7 @@ export default function HeartRateTimelineCard({
             <span className="truncate">
               {selectedSample
                 ? (isFa ? `ساعت ${displayTimeRange}` : `Time: ${displayTimeRange}`)
-                : (activeEvent ? activeEvent.title : (range === 'day' ? (isFa ? 'آخرین سنجش ثبت‌شده' : 'Latest reading') : (isFa ? 'میانگین بازه انتخابی' : 'Period average')))}
+                : (activeEvent ? activeEvent.title : (range === 'day' ? (t("Latest reading")) : (t("Period average"))))}
             </span>
           </div>
         </div>
@@ -246,7 +246,7 @@ export default function HeartRateTimelineCard({
                 <span className="text-[10px] text-slate-400 ms-1">bpm</span>
               </div>
               <span className="text-[10px] text-slate-400 font-medium whitespace-nowrap">
-                {isFa ? 'دامنه بازه' : 'Range'}
+                {t("Range")}
               </span>
             </>
           ) : activeEvent ? (
@@ -282,7 +282,7 @@ export default function HeartRateTimelineCard({
         ]}
         baseline={restingBpm != null || sample ? {
           value: restingBpm ?? demoData.baselineBpm,
-          label: isFa ? 'استراحت' : 'Resting',
+          label: t("Resting"),
           color: '#9E9E9E',
           dashed: true
         } : undefined}
@@ -306,7 +306,7 @@ export default function HeartRateTimelineCard({
         focusRange={highlightBands[0] ?? null}
         onPointSelect={(data, idx) => setSelectedSample(chartSamples[idx])}
         selectedPoint={selectedSample ? { value: selectedSample.averageBpm } : null}
-        emptyText={isFa ? 'داده‌ای برای این روز ثبت نشده است' : 'No biometric samples recorded'}
+        emptyText={t("No biometric samples recorded")}
       >
         {({ coords, valToY, valToX, plotTop, plotBottom, plotWidth, plotLeft, plotRight }) => (
           <>
@@ -472,11 +472,11 @@ export default function HeartRateTimelineCard({
       {/* 4. Legend Matching Skin Temperature Card (Right Aligned) */}
       <div className="flex items-center justify-end gap-5 text-[11px] text-slate-500 dark:text-slate-400 mt-3">
         <div className="flex items-center gap-1.5">
-          <span>{isFa ? 'خط استراحت' : 'Resting Baseline'}</span>
+          <span>{t("Resting Baseline")}</span>
           <span className="w-4 h-0 border-b border-dashed border-slate-400 inline-block" />
         </div>
         <div className="flex items-center gap-1.5">
-          <span>{isFa ? 'دامنه ضربان' : 'Heart Rate Range'}</span>
+          <span>{t("Heart Rate Range")}</span>
           <span className="w-3.5 h-0.5 rounded-full bg-rose-500 inline-block" />
         </div>
       </div>
@@ -485,7 +485,7 @@ export default function HeartRateTimelineCard({
       {range === 'day' && (
         !hasData || events.length === 0 ? (
           <div className="mt-3.5 p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60 text-center text-[11px] text-slate-400 dark:text-slate-500">
-            {isFa ? 'رویدادی برای این روز شناسایی نشده است' : 'No heart rate events detected for this day'}
+            {t("No heart rate events detected for this day")}
           </div>
         ) : (
           <div className="grid grid-cols-3 gap-2.5 mt-3.5">
@@ -505,11 +505,11 @@ export default function HeartRateTimelineCard({
                   <IllustratedIcon name="moon" className="card-header-glyph" />
                 </span>
                 <span className="text-[12px] font-extrabold text-slate-800 dark:text-slate-100">
-                  {isFa ? 'خواب' : 'Sleep'}
+                  {t("Sleep")}
                 </span>
               </div>
               <div className="text-[12px] font-bold text-purple-700 dark:text-purple-300">
-                {isFa ? '۷.۲ ساعت' : '7.2 hours'}
+                {t("7.2 hours")}
               </div>
             </button>
 
@@ -529,11 +529,11 @@ export default function HeartRateTimelineCard({
                   <IllustratedIcon name="dumbbell" className="card-header-glyph" />
                 </span>
                 <span className="text-[12px] font-extrabold text-slate-800 dark:text-slate-100">
-                  {isFa ? 'ورزش' : 'Workout'}
+                  {t("Workout")}
                 </span>
               </div>
               <div className="text-[12px] font-bold text-emerald-700 dark:text-emerald-300">
-                {isFa ? '۳ ساعت فعال' : '3h active'}
+                {t("3h active")}
               </div>
             </button>
 
@@ -553,11 +553,11 @@ export default function HeartRateTimelineCard({
                   <IllustratedIcon name="bolt" className="card-header-glyph" />
                 </span>
                 <span className="text-[12px] font-extrabold text-slate-800 dark:text-slate-100">
-                  {isFa ? 'استرس' : 'Stress'}
+                  {t("Stress")}
                 </span>
               </div>
               <div className="text-[12px] font-bold text-sky-700 dark:text-sky-300">
-                {isFa ? 'میانگین ۴۰' : 'Avg 40'}
+                {t("Avg 40")}
               </div>
             </button>
           </div>

@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import { SATURDAY, SUNDAY } from '@shared/lib/i18n/format.js'
 import CardHeader from '@shared/ui/CardHeader.jsx'
 import { healthWeekDates } from '../lib/health-week.js'
@@ -30,15 +31,15 @@ export default function HealthWeeklyTrend({ history = [], selectedDate, isFa, ti
           selectedValue != null ? (
             <div className="text-end shrink-0">
               <div className="text-base font-black text-[var(--label)] leading-tight" dir="ltr">{format.format(selectedValue)} {unit}</div>
-              <div className="text-[10.5px] font-medium text-slate-400 dark:text-slate-500">{isFa ? 'روز انتخاب‌شده' : 'Selected day'}</div>
+              <div className="text-[10.5px] font-medium text-slate-400 dark:text-slate-500">{t("Selected day")}</div>
             </div>
           ) : null
         }
       />
       <div className="text-[11.5px] font-medium text-slate-500 dark:text-slate-400">
-        {isFa ? 'میانگین روزهای دارای داده' : 'Average of days with data'}: <strong className="text-[var(--label)]" dir="ltr">{format.format(average)} {unit}</strong>
+        {t("Average of days with data")}: <strong className="text-[var(--label)]" dir="ltr">{format.format(average)} {unit}</strong>
       </div>
-      <div dir={isFa ? "rtl" : "ltr"} className="grid grid-cols-7 items-end gap-2" role="img" aria-label={isFa ? 'مقایسهٔ هفت‌روزه با سابقهٔ خود کاربر' : 'Seven-day comparison against personal history'}>
+      <div dir={isFa ? "rtl" : "ltr"} className="grid grid-cols-7 items-end gap-2" role="img" aria-label={t("Seven-day comparison against personal history")}>
         {days.map(day => {
           const value = Number(day[valueKey])
           const hasValue = day[valueKey] != null && Number.isFinite(value)

@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n-core.js'
 import { publicMediaUrl } from '@shared/api/public-media-url.js'
 import { useEffect, useMemo, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
@@ -108,14 +109,14 @@ export function useCoachProfile({}) {
       coach.phone && {
         key: 'call',
         icon: 'phone',
-        label: isFa ? 'تماس' : 'Call',
+        label: t("Call"),
         href: `tel:${toAsciiDigits(coach.phone)}`,
         tone: 'bg-amber-500 hover:bg-amber-400 text-stone-950 shadow-md shadow-amber-500/25',
       },
       coach.instagram && {
         key: 'instagram',
         icon: 'instagram',
-        label: coach.instagram ? `@${String(coach.instagram).replace('@', '').trim()}` : (isFa ? 'اینستاگرام' : 'Instagram'),
+        label: coach.instagram ? `@${String(coach.instagram).replace('@', '').trim()}` : (t("Instagram")),
         href: `https://instagram.com/${String(coach.instagram).replace('@', '').trim()}`,
         tone: 'bg-gradient-to-r from-purple-600 via-pink-600 to-rose-500 hover:opacity-95 text-white shadow-md shadow-pink-500/25',
         isPrimary: true,
@@ -138,10 +139,10 @@ export function useCoachProfile({}) {
       }
       if (navigator.clipboard?.writeText) {
         await navigator.clipboard.writeText(url)
-        toast(isFa ? 'لینک پروفایل کپی شد' : 'Profile link copied')
+        toast(t("Profile link copied"))
         return
       }
-      toast(isFa ? 'اشتراک‌گذاری در این مرورگر ممکن نیست' : 'Sharing is unavailable in this browser')
+      toast(t("Sharing is unavailable in this browser"))
     } catch {
       /* the share sheet was dismissed */
     }

@@ -216,7 +216,7 @@ export default function ExercisesView() {
       <header className="w-full flex items-center justify-between gap-3" dir={isFa ? 'rtl' : 'ltr'}>
         <div className="flex items-center gap-2.5 min-w-0 text-start">
           <h1 className="text-2xl font-black text-[var(--label)] m-0 tracking-tight leading-none">
-            {isFa ? 'بانک حرکات' : t('Exercises')}
+            {t("Exercises")}
           </h1>
           <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-blue-500/[0.08] dark:bg-blue-400/[0.12] border border-blue-500/20 text-[11px] font-extrabold text-blue-600 dark:text-blue-400 tabular-nums shadow-2xs">
             <span className="w-1.5 h-1.5 rounded-full bg-blue-500" />

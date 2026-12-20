@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import { useState } from 'react'
 import Icon from '@shared/ui/Icon.jsx'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
@@ -65,10 +66,10 @@ export default function SolarSkinQuizModal({
             </span>
             <div>
               <div className="text-[14px] font-black text-[var(--label)]">
-                {isFa ? 'تست ایمنی و نوع پوست فیتزپاتریک' : 'Fitzpatrick Skin Safety Guard'}
+                {t("Fitzpatrick Skin Safety Guard")}
               </div>
               <div className="text-[10.5px] font-medium text-[var(--label-3)]">
-                {isFa ? 'تعیین سقف دقیق زمان و بررسی منع دارویی' : 'Skin type & medicine guard check'}
+                {t("Skin type & medicine guard check")}
               </div>
             </div>
           </div>
@@ -76,7 +77,7 @@ export default function SolarSkinQuizModal({
             type="button"
             onClick={onClose}
             className="grid h-8 w-8 place-items-center rounded-full text-[var(--label-3)] hover:bg-[var(--surface-2)]"
-            aria-label={isFa ? 'بستن' : 'Close'}
+            aria-label={t("Close")}
           >
             <Icon name="xmark" size={14} />
           </button>
@@ -87,7 +88,7 @@ export default function SolarSkinQuizModal({
           {/* Question 1 */}
           <div className="rounded-2xl border border-[var(--sep)] bg-[var(--surface-2)] p-3.5">
             <div className="font-black text-[var(--label)] mb-2">
-              {isFa ? '۱. واکنش پوست شما به تابش آفتاب بدون کرم ضدآفتاب:' : '1. Your skin reaction to sunlight without sunscreen:'}
+              {t("1. Your skin reaction to sunlight without sunscreen:")}
             </div>
             <div className="grid grid-cols-1 gap-1.5">
               {[
@@ -116,7 +117,7 @@ export default function SolarSkinQuizModal({
           {/* Question 2 */}
           <div className="rounded-2xl border border-[var(--sep)] bg-[var(--surface-2)] p-3.5">
             <div className="font-black text-[var(--label)] mb-2">
-              {isFa ? '۲. رنگ طبیعی پوست در قسمت‌های محافظت‌شده از آفتاب:' : '2. Natural skin color on unexposed body parts:'}
+              {t("2. Natural skin color on unexposed body parts:")}
             </div>
             <div className="grid grid-cols-2 gap-1.5">
               {[
@@ -147,7 +148,7 @@ export default function SolarSkinQuizModal({
             <div className="flex items-center justify-between gap-2 mb-2">
               <div className="font-black text-[var(--label)] flex items-center gap-1.5">
                 <Icon name="warning" size={15} className={hasMed ? 'text-red-500' : 'text-amber-500'} />
-                <span>{isFa ? '۳. مصرف داروهای حساس به نور (منع پزشکی):' : '3. Photosensitive medicine guard:'}</span>
+                <span>{t("3. Photosensitive medicine guard:")}</span>
               </div>
               <button
                 type="button"
@@ -156,7 +157,7 @@ export default function SolarSkinQuizModal({
                   hasMed ? 'bg-red-500 text-white border-red-500' : 'bg-[var(--surface)] text-[var(--label-2)] border-[var(--sep)]'
                 }`}
               >
-                {hasMed ? (isFa ? 'مصرف دارم' : 'Active meds') : (isFa ? 'هیچ‌کدام' : 'None')}
+                {hasMed ? (t("Active meds")) : (t("None"))}
               </button>
             </div>
 
@@ -205,10 +206,10 @@ export default function SolarSkinQuizModal({
               </div>
               <div className="text-end shrink-0">
                 <div className="text-[10px] font-bold text-[var(--label-3)]">
-                  {isFa ? 'سقف مجاز جلسه' : 'Max safe length'}
+                  {t("Max safe length")}
                 </div>
                 <div className={`text-[24px] font-black leading-none ${safety.safe ? 'text-amber-500' : 'text-red-500'}`}>
-                  {safety.safe ? `${n(safety.maxMinutes)} ${isFa ? 'دقیقه' : 'min'}` : isFa ? 'ممنوع' : 'Blocked'}
+                  {safety.safe ? `${n(safety.maxMinutes)} ${t("min")}` : t("Blocked")}
                 </div>
               </div>
             </div>
@@ -229,14 +230,14 @@ export default function SolarSkinQuizModal({
             className="flex-1 flex min-h-11 items-center justify-center gap-1.5 rounded-xl bg-amber-500 text-white font-black text-[12.5px] active:scale-98 shadow-sm transition-transform"
           >
             <Icon name="check" size={15} />
-            <span>{isFa ? 'ذخیره نوع پوست و اعمال سقف ایمن' : 'Save profile & apply limit'}</span>
+            <span>{t("Save profile & apply limit")}</span>
           </button>
           <button
             type="button"
             onClick={onClose}
             className="rounded-xl border border-[var(--sep)] bg-[var(--surface)] px-4 font-black text-[11.5px] text-[var(--label-2)]"
           >
-            {isFa ? 'انصراف' : 'Cancel'}
+            {t("Cancel")}
           </button>
         </div>
       </div>

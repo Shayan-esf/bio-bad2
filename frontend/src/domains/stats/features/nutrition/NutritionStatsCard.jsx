@@ -82,11 +82,11 @@ export default function NutritionStatsCard({ S, nav: navProp }) {
     >
       {/* 1. Header Row */}
       <CardHeader
-        title={isFa ? 'تغذیه و کالری' : t('Nutrition & macros')}
-        subtitle={isFa ? 'میانگین مصرف هفتگی' : t('Weekly energy balance')}
+        title={t("Nutrition & macros")}
+        subtitle={t("Weekly energy balance")}
         icon="apple"
         tone="mint"
-        openLabel={isFa ? 'تحلیل تغذیه' : t('Nutrition analytics')}
+        openLabel={t("Nutrition analytics")}
         onOpen={() => nav('/nutrition-analytics')}
       />
 
@@ -97,7 +97,7 @@ export default function NutritionStatsCard({ S, nav: navProp }) {
             {hasData ? (isFa ? toPersianDigits(fmtNum(avgKcal)) : fmtNum(avgKcal)) : '–'}
           </span>
           <span className="card-spec-metric-max" style={{ fontSize: 13, color: 'var(--label-3)', marginInlineStart: 4 }}>
-            / {isFa ? toPersianDigits(fmtNum(targetKcal)) : fmtNum(targetKcal)} {isFa ? 'کالری' : 'kcal'}
+            / {isFa ? toPersianDigits(fmtNum(targetKcal)) : fmtNum(targetKcal)} {t("kcal")}
           </span>
         </div>
 
@@ -107,7 +107,7 @@ export default function NutritionStatsCard({ S, nav: navProp }) {
         >
           <span className="card-spec-dot" style={!hasData ? { background: 'var(--label-3)' } : undefined} />
           {!hasData
-            ? (isFa ? 'ثبت نشده' : 'No logs')
+            ? (t("No logs"))
             : adherencePct >= 70
             ? (isFa ? `${toPersianDigits(adherencePct)}٪ پایبندی` : `${adherencePct}% adherence`)
             : (isFa ? `${toPersianDigits(adherencePct)}٪ پایبندی` : `${adherencePct}% adherence`)}
@@ -136,7 +136,7 @@ export default function NutritionStatsCard({ S, nav: navProp }) {
           <div className="flex flex-col items-center">
             <span className="text-[10.5px] font-bold text-blue-500 flex items-center gap-1">
               <span className="w-1.5 h-1.5 rounded-full bg-blue-500" />
-              {isFa ? 'کربوهیدرات' : 'Carbs'}
+              {t("Carbs")}
             </span>
             <span className="text-xs font-black text-[var(--label)] mt-0.5">
               {hasData ? (isFa ? `${toPersianDigits(avgCarbs)}g` : `${avgCarbs}g`) : '–'}
@@ -146,7 +146,7 @@ export default function NutritionStatsCard({ S, nav: navProp }) {
           <div className="flex flex-col items-center">
             <span className="text-[10.5px] font-bold text-emerald-500 flex items-center gap-1">
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-              {isFa ? 'پروتئین' : 'Protein'}
+              {t("Protein")}
             </span>
             <span className="text-xs font-black text-[var(--label)] mt-0.5">
               {hasData ? (isFa ? `${toPersianDigits(avgProtein)}g` : `${avgProtein}g`) : '–'}
@@ -161,7 +161,7 @@ export default function NutritionStatsCard({ S, nav: navProp }) {
           <div className="flex flex-col items-center">
             <span className="text-[10.5px] font-bold text-amber-500 flex items-center gap-1">
               <span className="w-1.5 h-1.5 rounded-full bg-amber-500" />
-              {isFa ? 'چربی' : 'Fat'}
+              {t("Fat")}
             </span>
             <span className="text-xs font-black text-[var(--label)] mt-0.5">
               {hasData ? (isFa ? `${toPersianDigits(avgFat)}g` : `${avgFat}g`) : '–'}
@@ -171,7 +171,7 @@ export default function NutritionStatsCard({ S, nav: navProp }) {
           <div className="flex flex-col items-center">
             <span className="text-[10.5px] font-bold text-teal-600 dark:text-teal-400 flex items-center gap-1">
               <span className="w-1.5 h-1.5 rounded-full bg-teal-500" />
-              {isFa ? 'فیبر' : 'Fiber'}
+              {t("Fiber")}
             </span>
             <span className="text-xs font-black text-[var(--label)] mt-0.5">
               {hasData ? (isFa ? `${toPersianDigits(avgFiber)}g` : `${avgFiber}g`) : '–'}
@@ -184,14 +184,14 @@ export default function NutritionStatsCard({ S, nav: navProp }) {
       <div className="flex items-center justify-between pt-2 border-t border-black/[0.04] dark:border-white/[0.05] text-[11px] text-[var(--label-2)] mt-1">
         <span>
           {!hasData
-            ? (isFa ? 'برای ثبت وعده‌ها ضربه بزنید' : 'Tap to log daily meals')
+            ? (t("Tap to log daily meals"))
             : netEnergy != null
             ? (netEnergy < -150
                 ? (isFa ? `تراز: کسری روزانه ${toPersianDigits(Math.abs(netEnergy))} کالری` : `Deficit: -${Math.abs(netEnergy)} kcal`)
                 : netEnergy > 150
                 ? (isFa ? `تراز: مازاد روزانه ${toPersianDigits(netEnergy)} کالری` : `Surplus: +${netEnergy} kcal`)
-                : (isFa ? 'تراز انرژی: تثبیت متعادل' : 'Balance: Maintenance'))
-            : (isFa ? 'مشاهده جزئیات کامل تغذیه' : 'Tap for full analytics')}
+                : (t("Balance: Maintenance")))
+            : (t("Tap for full analytics"))}
         </span>
         <Icon name="chevronLeft" style={{ fontSize: 13, color: 'var(--label-3)' }} />
       </div>

@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { toPersianDigits, getPersianDate } from '@shared/lib/i18n/persian-date.js'
-import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
+import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import Icon from '@shared/ui/Icon.jsx'
 import OxygenDroplet3dSvg from '../../components/OxygenDroplet3dSvg.jsx'
 
@@ -57,7 +57,7 @@ export default function OxygenShareModal({
               <Icon name="share" size={16} />
             </div>
             <h3 className="text-[14px] font-black text-[var(--label)] m-0">
-              {isFa ? 'اشتراک‌گذاری گزارش اکسیژن' : 'Share SpO2 Report'}
+              {t("Share SpO2 Report")}
             </h3>
           </div>
           <button
@@ -78,7 +78,7 @@ export default function OxygenShareModal({
                   {dateFormatted}
                 </span>
                 <h4 className="text-[15px] font-black text-[var(--label)] m-0">
-                  {isFa ? 'کارنامه اشباع اکسیژن' : 'Oxygen Saturation Card'}
+                  {t("Oxygen Saturation Card")}
                 </h4>
               </div>
               <OxygenDroplet3dSvg spo2={spo2} size={40} />
@@ -95,11 +95,11 @@ export default function OxygenShareModal({
 
             <div className="grid grid-cols-2 gap-2 pt-2 border-t border-cyan-500/20 text-[11px]">
               <div>
-                <span className="text-[var(--label-2)] block">{isFa ? 'کمینه شبانه:' : 'Night Min:'}</span>
+                <span className="text-[var(--label-2)] block">{t("Night Min:")}</span>
                 <span className="font-bold text-[var(--label)] font-mono">{toPersianDigits(minNightSpo2)}٪</span>
               </div>
               <div>
-                <span className="text-[var(--label-2)] block">{isFa ? 'افت زیر ۹۰٪:' : 'Under 90%:'}</span>
+                <span className="text-[var(--label-2)] block">{t("Under 90%:")}</span>
                 <span className="font-bold text-rose-600 dark:text-rose-400 font-mono">{toPersianDigits(durationUnder90)} دقیقه</span>
               </div>
             </div>
@@ -112,7 +112,7 @@ export default function OxygenShareModal({
             className="w-full mt-4 py-2.5 px-4 rounded-2xl bg-cyan-600 hover:bg-cyan-500 text-white font-bold text-[13px] flex items-center justify-center gap-2 transition-all cursor-pointer shadow-md active:scale-98"
           >
             <Icon name={copied ? 'check' : 'copy'} size={16} />
-            <span>{copied ? (isFa ? 'کپی شد!' : 'Copied!') : (isFa ? 'کپی متن گزارش' : 'Copy Text')}</span>
+            <span>{copied ? (t("Copied!")) : (t("Copy Text"))}</span>
           </button>
         </div>
       </div>

@@ -11,7 +11,7 @@ export default function HistorySessionsTab({ activeTab, isFa, rows, nav }) {
   const workouts = rows.filter(({ w }) => w)
 
   return (
-    <section className="history-sessions" aria-label={isFa ? 'جلسات ثبت‌شده' : 'Logged workouts'}>
+    <section className="history-sessions" aria-label={t("Logged workouts")}>
       <HistorySessionInsights workouts={workouts} isFa={isFa} />
 
       <button
@@ -20,16 +20,16 @@ export default function HistorySessionsTab({ activeTab, isFa, rows, nav }) {
         className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-black px-4 text-sm font-bold text-white transition-colors hover:bg-neutral-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 dark:border dark:border-white/25"
       >
         <Icon name="plus" size={18} />
-        {isFa ? 'ثبت جلسهٔ گذشته' : t('Log a past workout')}
+        {t("Log a past workout")}
       </button>
 
       <div className="history-sessions-heading">
-        <h2>{isFa ? 'گزارش جلسات' : 'Workout reports'}</h2>
+        <h2>{t("Workout reports")}</h2>
         <button type="button" className="btn inline-flex items-center gap-1" onClick={importFromHevy}>
           <Icon name="download" size={15} />
-          {isFa ? 'انتقال از Hevy' : 'Import from Hevy'}
+          {t("Import from Hevy")}
         </button>
-        <span className="sr-only">{number.format(workouts.length)} {isFa ? 'جلسه' : 'workouts'}</span>
+        <span className="sr-only">{number.format(workouts.length)} {t("workouts")}</span>
       </div>
       {rows.length ? (
         <div className="history-session-list">

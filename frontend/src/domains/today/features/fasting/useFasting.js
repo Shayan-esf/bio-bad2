@@ -1,7 +1,7 @@
 import { useCallback } from 'react'
 import { useStore } from '@store/core/useStore.js'
 import { useUI } from '@store/ui/useUI.js'
-import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
+import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import { vibrate } from '@app/lib/sound.js'
 import { activateAddon, toggleAddon } from '@domains/addons/lib/addon-store.js'
 import {
@@ -71,7 +71,7 @@ export function useFastingActions() {
     })
     const saved = useStore.getState().S?.fasting
     if (saved?.isFasting === false && saved.startTime === startTime) {
-      toast?.(isFa ? 'پنجره تغذیه شروع شد' : 'Eating window started')
+      toast?.(t("Eating window started"))
     }
   }, [commit, isFa, toast])
 
@@ -86,12 +86,12 @@ export function useFastingActions() {
       .sort((a, b) => b.endMs - a.endMs)
       .slice(0, FASTING_HISTORY_LIMIT)
     if (!history.includes(entry)) return 'outside'
-    commit({ history }, isFa ? 'ناشتایی در سابقه ثبت شد' : 'Fast saved to history')
+    commit({ history }, t("Fast saved to history"))
     return null
   }, [commit, isFa])
 
   const resetFast = useCallback(() => {
-    commit({ startTime: null, isFasting: true }, isFa ? 'فست ریست شد' : 'Fast reset')
+    commit({ startTime: null, isFasting: true }, t("Fast reset"))
   }, [commit, isFa])
 
   const savePlan = useCallback((day, session) => {
@@ -100,7 +100,7 @@ export function useFastingActions() {
       if (session) plan[day] = session
       else delete plan[day]
       return { plan }
-    }, session ? (isFa ? 'برنامه ناشتایی ذخیره شد' : 'Fasting plan saved') : undefined)
+    }, session ? (t("Fasting plan saved")) : undefined)
   }, [commit, isFa])
 
   const setProtocol = useCallback(protocolId => commit({ protocol: protocolId }), [commit])

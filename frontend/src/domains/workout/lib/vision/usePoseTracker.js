@@ -11,19 +11,13 @@ import {
   calculateLateralRaiseAngle,
   calculateTrunkTilt,
   detectUserOrientation,
-  checkKneeValgus,
-  checkElbowFlare,
-  checkElbowDrift,
-  checkExcessiveLean,
-  checkSpinalFlexion,
-  checkExcessiveSideBend,
-  extractFrameFeatures,
   MovementPatternValidator,
   isPlausibleHumanPose,
   evaluateSymmetry,
   detectRaisedSingleHand,
   getDistanceFramingHint,
 } from './biomechanics.js';
+import { analyzeForm, patternAngles, uprightDuringFloorExercise, visiblePoint as isLandmarkVisible } from './VisionFormAnalyzer.js';
 import { RepCounterFSM, FSM_STATES } from './rep-counter-fsm.js';
 
 // MediaPipe is ~1 MB of JS, and most sessions never open the vision coach, so it is a
@@ -46,7 +40,6 @@ function loadTasksVision() {
 const LOCAL_WASM_PATH = 'models';
 const LOCAL_MODEL_PATH = 'models/pose_landmarker_lite.task';
 
-const MIN_LANDMARK_VISIBILITY = 0.55;
 // Brief tracking blinks (< 250 ms) shouldn't discard a rep already in progress.
 const POSE_LOST_GRACE_MS = 250;
 // Require a plausible human pose to persist before locking on, rejecting single-frame object ghosts.
@@ -59,32 +52,20 @@ const SYMMETRY_CONFIRM_MS = 450;
 const GESTURE_HOLD_MS = 1600;
 const GESTURE_POST_REP_COOLDOWN_MS = 1200;
 const GESTURE_MAX_DRIFT = 0.095;
-const WAVE_SAMPLE_MS = 70;
-const WAVE_MAX_POINTS = 56;
-const FIRST_PHASE_LOWERING = new Set(['squat', 'bench_press', 'deadlift']);
-const FAST_DROP_SPEED_MPS = 0.72;
-const FAST_DROP_ROM_RATE = 135; // % ROM per second
-const isLandmarkVisible = p => !!p && p.x >= 0 && p.x <= 1 && p.y >= 0 && p.y <= 1 &&
-  (p.visibility ?? 1) >= MIN_LANDMARK_VISIBILITY;
-const FEATURE_JOINTS = {
-  knee: [[23, 25, 27], [24, 26, 28]],
-  hip: [[11, 23, 25], [12, 24, 26]],
-  elbow: [[11, 13, 15], [12, 14, 16]],
-  shoulder: [[23, 11, 13], [24, 12, 14]],
-};
+const UI_INTERVAL_MS = 80;
 
 function cameraError(err) {
   switch (err?.name) {
     case 'NotAllowedError':
     case 'SecurityError':
-      return 'اجازهٔ دوربین داده نشده. از تنظیمات سایت یا برنامه، دسترسی دوربین را فعال کنید.';
+      return 'Camera permission was denied. Enable camera access in your site or app settings.';
     case 'NotFoundError':
-      return 'دوربینی پیدا نشد. اگر دوربین جداگانه دارید، اتصالش را بررسی کنید.';
+      return 'No camera was found. Check your camera connection if using an external one.';
     case 'NotReadableError':
     case 'AbortError':
-      return 'دوربین باز نشد. برنامه‌های دیگری را که از دوربین استفاده می‌کنند ببندید.';
+      return 'Could not open the camera. Close any other apps using the camera.';
     default:
-      return 'راه‌اندازی دوربین ممکن نشد. دوباره تلاش کنید.';
+      return 'Could not start the camera. Please try again.';
   }
 }
 
@@ -114,6 +95,12 @@ async function createLandmarker(wasmPath, modelPath) {
     baseOptions: { modelAssetPath: modelPath, delegate },
   });
 
+  // Avoid the cost of GPU readback when the browser only offers software WebGL.
+  if (!preferCpu && typeof WebGL2RenderingContext !== 'undefined') {
+    const probe = document.createElement('canvas').getContext('webgl2', { failIfMajorPerformanceCaveat: true });
+    preferCpu = !probe;
+    probe?.getExtension('WEBGL_lose_context')?.loseContext();
+  }
   if (preferCpu) return create('CPU');
   try {
     return await create('GPU');
@@ -149,15 +136,10 @@ export function usePoseTracker({
   const smootherRef = useRef(new LandmarkSmoother());
   const worldSmootherRef = useRef(new LandmarkSmoother());
   const validatorRef = useRef(null);
-  const prevFeaturesRef = useRef(null);
-  const animFrameId = useRef(null);
+  const progressRef = useRef(null);
+  const cancelLoop = useRef(null);
   const holdRef = useRef({ ms: 0, totalMs: 0, lastTick: null, completed: false, lastAngle: null });
   const anchorXRef = useRef(null);
-  const speedStateRef = useRef({
-    lastPt: null, lastAt: 0, lastRom: 0, smoothSpeed: 0, speedWindow: [],
-    lastState: FSM_STATES.IDLE, phaseStartAt: 0, lastSampleAt: 0, samples: [],
-  });
-
   const [isModelLoading, setIsModelLoading] = useState(false);
   const [isCameraStarting, setIsCameraStarting] = useState(false);
   const [actualFacingMode, setActualFacingMode] = useState(facingMode);
@@ -187,12 +169,9 @@ export function usePoseTracker({
     repQualities: [],
     anchorX: null,
     anchorDrift: 0,
-    speedMps: 0,
-    speedDir: 'hold',
-    paceStatus: 'idle',
-    phaseElapsedSec: 0,
-    idealLowerSec: 2.0,
-    waveSamples: [],
+    tempo: null,
+    form: null,
+    attemptCue: null,
     // False when the joints this rule needs are not on screen. Without it, a plant or a
     // shadow that the model mistakes for a body quietly feeds garbage angles to the FSM
     // and the athlete sees "0 reps" with nothing explaining why.
@@ -201,8 +180,6 @@ export function usePoseTracker({
 
   const lastRepAtRef = useRef(0);
   // Latest callbacks, so the FSM is never rebuilt just because the parent re-rendered.
-  // VisionCoachModal re-renders on every frame (setPoseData), which would otherwise give
-  // these handlers a fresh identity 30x/second and reset repCount to 0 mid-set.
   const callbacksRef = useRef({ onRepComplete, onFault, onTypeMismatch, onPauseChange, onSetFinished, countingEnabled, handsFreeEnabled, athleteProfile });
   useEffect(() => {
     callbacksRef.current = { onRepComplete, onFault, onTypeMismatch, onPauseChange, onSetFinished, countingEnabled, handsFreeEnabled, athleteProfile };
@@ -217,20 +194,17 @@ export function usePoseTracker({
     }
     sideRef.current = null;
     anchorXRef.current = null;
-    speedStateRef.current = {
-      lastPt: null, lastAt: 0, lastRom: 0, smoothSpeed: 0, speedWindow: [],
-      lastState: FSM_STATES.IDLE, phaseStartAt: 0, lastSampleAt: 0, samples: [],
-    };
     smootherRef.current.reset();
     worldSmootherRef.current.reset();
     validatorRef.current = new MovementPatternValidator(rule.patternSignature);
-    prevFeaturesRef.current = null;
+    progressRef.current = null;
     holdRef.current = { ms: 0, totalMs: 0, lastTick: null, completed: false, lastAngle: null };
 
     if (rule.metric === 'isometricHold') {
       fsmRef.current = null;
       setPoseData(prev => ({
         ...prev, landmarks: null, poseVisible: false, currentAngle: null, repCount: 0,
+        tempo: null, form: null, attemptCue: null, activeFaults: [], gesture: null, symmetry: null,
         holdSec: 0, isHolding: false, romPct: 0, state: FSM_STATES.IDLE, patternMismatch: false, patternValidation: null,
         isPaused: false, pauseSec: 0, lastRep: null, repQualities: [], anchorX: null, anchorDrift: 0,
       }));
@@ -255,34 +229,19 @@ export function usePoseTracker({
       onSetFinished: summary => {
         callbacksRef.current.onSetFinished?.(summary);
       },
-      onProgress: p => {
-        setPoseData(prev => ({
-          ...prev,
-          currentAngle: p.currentAngle,
-          romPct: p.romPct,
-          repCount: p.repCount,
-          state: p.state,
-          isPaused: Boolean(p.isPaused),
-          pauseSec: p.pauseSec || 0,
-          lastRep: p.lastRep ?? prev.lastRep,
-          repQualities: p.repQualities ?? prev.repQualities,
-          patternMismatch: Boolean(p.patternMismatch),
-          patternValidation: p.patternValidation || prev.patternValidation,
-        }));
-      },
+      onProgress: p => { progressRef.current = p; },
     });
     setPoseData(prev => ({
       ...prev, landmarks: null, poseVisible: false, currentAngle: null, repCount: 0, holdSec: 0, isHolding: false,
       romPct: 0, state: FSM_STATES.IDLE, patternMismatch: false, patternValidation: null,
       isPaused: false, pauseSec: 0, lastRep: null, repQualities: [], anchorX: null, anchorDrift: 0,
-      speedMps: 0, speedDir: 'hold', paceStatus: 'idle', phaseElapsedSec: 0,
-      idealLowerSec: rule.tempo?.idealLowerSec ?? 2.0, waveSamples: [],
+      tempo: null, form: null, attemptCue: null, activeFaults: [], gesture: null, symmetry: null,
     }));
   }, [rule, targetReps, setIndex]);
 
   const stopCamera = useCallback(() => {
     requestId.current++;
-    cancelAnimationFrame(animFrameId.current);
+    cancelLoop.current?.();
     const session = streamRef.current;
     streamRef.current = null;
     if (session) {
@@ -293,14 +252,16 @@ export function usePoseTracker({
     smootherRef.current.reset();
     worldSmootherRef.current.reset();
     validatorRef.current?.reset();
-    prevFeaturesRef.current = null;
+    progressRef.current = null;
     sideRef.current = null;
+    holdRef.current.lastTick = null;
+    anchorXRef.current = null;
     setIsCameraStarting(false);
     setIsModelLoading(false);
     setIsCameraActive(false);
     setPoseData(prev => ({
       ...prev, landmarks: null, poseVisible: false, currentAngle: null, romPct: 0,
-      fps: 0, state: FSM_STATES.IDLE, activeFaults: [], patternMismatch: false, patternValidation: null,
+      fps: 0, state: FSM_STATES.IDLE, activeFaults: [], tempo: null, form: null, attemptCue: null, patternMismatch: false, patternValidation: null,
       symmetry: null, gesture: null,
     }));
   }, []);
@@ -310,11 +271,11 @@ export function usePoseTracker({
     stopCamera();
     setError(null);
     if (!window.isSecureContext) {
-      setError('مرورگر برای دسترسی به دوربین به نشانی HTTPS یا localhost نیاز دارد.');
+      setError('Camera access requires HTTPS or localhost.');
       return;
     }
     if (!navigator.mediaDevices?.getUserMedia) {
-      setError('این مرورگر دسترسی به دوربین را فراهم نمی‌کند.');
+      setError('This browser does not support camera access.');
       return;
     }
 
@@ -338,7 +299,7 @@ export function usePoseTracker({
       track?.addEventListener('ended', () => {
         if (id !== requestId.current) return;
         stopCamera();
-        setError('ارتباط با دوربین قطع شد. دوباره تلاش کنید.');
+        setError('Camera connection was lost. Please try again.');
       }, { once: true });
       video.srcObject = stream;
       await video.play();
@@ -362,7 +323,7 @@ export function usePoseTracker({
       if (id !== requestId.current) return;
       console.warn('[usePoseTracker] Model initialization failed:', err);
       stopCamera();
-      setError('بارگذاری مدل تشخیص حرکت ممکن نشد. دوباره تلاش کنید.');
+      setError('Could not load the pose detection model. Please try again.');
     }
   }, [enabled, facingMode, rule, stopCamera]);
 
@@ -378,7 +339,7 @@ export function usePoseTracker({
       if (h.completed || h.ms < 500) return;
       h.completed = true;
       const stability = h.totalMs > 0 ? Math.round((h.ms / h.totalMs) * 100) : 100;
-      const formScore = Math.max(50, Math.min(100, stability));
+      const formScore = stability;
       callbacksRef.current.onSetFinished?.({
         isTimed: true,
         completedSec,
@@ -402,7 +363,21 @@ export function usePoseTracker({
   useEffect(() => {
     if (!isCameraActive || !enabled) return;
 
+    const source = videoRef.current;
+    const useVideoClock = typeof source?.requestVideoFrameCallback === 'function' &&
+      typeof source?.cancelVideoFrameCallback === 'function';
+    let frameId;
+    let cancelled = false;
     let lastVideoTime = -1;
+    let lastUiAt = -Infinity;
+    let inferenceInterval = 50;
+    let lastState;
+    const publish = (next, now) => {
+      if (next.state === lastState && now - lastUiAt < UI_INTERVAL_MS) return;
+      lastUiAt = now;
+      lastState = next.state;
+      setPoseData(prev => ({ ...prev, ...next }));
+    };
     let frameCount = 0;
     let fpsLastSample = performance.now();
     let currentFps = 0;
@@ -420,6 +395,7 @@ export function usePoseTracker({
     const faultSince = new Map();
 
     const clearTracking = (now) => {
+      lastState = undefined;
       angleSamples = [];
       sampledSide = null;
       poseLostSince = null;
@@ -433,28 +409,35 @@ export function usePoseTracker({
       smootherRef.current.reset();
       worldSmootherRef.current.reset();
       validatorRef.current?.reset();
-      prevFeaturesRef.current = null;
+      progressRef.current = null;
+      anchorXRef.current = null;
       sideRef.current = null;
       holdRef.current.lastTick = null;
     };
 
-    const renderLoop = () => {
-      const video = videoRef.current;
-      const landmarker = landmarkerRef.current;
-
+    const checkStall = () => {
       if (performance.now() - lastInferenceAt > 600 && !stalled) {
         stalled = true;
         clearTracking(performance.now());
         setPoseData(prev => ({
-          ...prev, landmarks: null, poseVisible: false, currentAngle: null, romPct: 0, fps: 0,
-          state: FSM_STATES.IDLE, activeFaults: [], patternMismatch: false, patternValidation: null,
+          ...prev, landmarks: null, poseVisible: false, currentAngle: null, romPct: 0, fps: 0, gesture: null, symmetry: null,
+          state: FSM_STATES.IDLE, activeFaults: [], tempo: null, form: null, attemptCue: null, patternMismatch: false, patternValidation: null,
         }));
       }
-
+    };
+    const schedule = () => {
+      if (cancelled) return;
+      frameId = useVideoClock ? source.requestVideoFrameCallback(renderLoop) : requestAnimationFrame(renderLoop);
+    };
+    const renderLoop = (_, metadata) => {
+      if (cancelled) return;
+      const video = videoRef.current;
+      const landmarker = landmarkerRef.current;
       if (video && landmarker && video.readyState >= 2) {
-        if (video.currentTime !== lastVideoTime) {
-          lastVideoTime = video.currentTime;
-          const now = performance.now();
+        const mediaTime = metadata?.mediaTime ?? video.currentTime;
+        const now = performance.now();
+        if (mediaTime !== lastVideoTime && (lastVideoTime < 0 || now - lastInferenceAt >= inferenceInterval - 2)) {
+          lastVideoTime = mediaTime;
 
           // Measure FPS
           frameCount++;
@@ -471,6 +454,9 @@ export function usePoseTracker({
           let result;
           try {
             result = landmarker.detectForVideo(video, now);
+            // Bound inference to ~10–20 Hz and leave slow devices time to paint.
+            const budget = Math.min(100, Math.max(50, (performance.now() - now) * 2));
+            inferenceInterval += (budget - inferenceInterval) * 0.2;
           } catch (err) {
             console.warn('[usePoseTracker] Pose inference failed:', err);
             preferCpu = true;
@@ -478,7 +464,7 @@ export function usePoseTracker({
             landmarkerRef.current = null;
             try { landmarker.close(); } catch { /* The failed delegate may already be disposed. */ }
             stopCamera();
-            setError('پردازش تصویر متوقف شد. دوباره تلاش کنید.');
+            setError('Pose processing stopped. Please try again.');
             return;
           }
           const candidateLandmarks = result.landmarks?.[0];
@@ -493,6 +479,8 @@ export function usePoseTracker({
           }
           const rawLandmarks = isHumanFrame && humanConfirmed ? candidateLandmarks : null;
           if (!rawLandmarks) {
+            faultSince.clear();
+            gestureHold = null;
             if (isHumanFrame) {
               // Still in the initial human-confirmation window; don't let pose-lost grace
               // fire clearTracking() and wipe humanSince before HUMAN_CONFIRM_MS elapses.
@@ -503,7 +491,7 @@ export function usePoseTracker({
                 clearTracking(now);
                 setPoseData(prev => ({
                   ...prev, landmarks: null, poseVisible: false, currentAngle: null, romPct: 0, fps: currentFps,
-                  state: FSM_STATES.IDLE, activeFaults: [], patternMismatch: false, patternValidation: null, orientationHint: null,
+                  state: FSM_STATES.IDLE, activeFaults: [], tempo: null, form: null, attemptCue: null, patternMismatch: false, patternValidation: null, orientationHint: null,
                   symmetry: null, gesture: null,
                 }));
               }
@@ -511,10 +499,10 @@ export function usePoseTracker({
           } else if (rule.metric === 'overlay') {
             poseLostSince = null;
             const landmarks = smootherRef.current.smooth(rawLandmarks, now);
-            setPoseData(prev => ({
-              ...prev, landmarks, poseVisible: true, fps: currentFps, currentAngle: null,
+            publish({
+              landmarks, poseVisible: true, fps: currentFps, currentAngle: null,
               activeJoints: [], activeFaults: [], patternMismatch: false, state: 'READY', romPct: 0,
-            }));
+            }, now);
           } else {
             const smoothed = smootherRef.current.smooth(rawLandmarks, now);
             const world = result.worldLandmarks?.[0];
@@ -530,10 +518,13 @@ export function usePoseTracker({
             const visible = side => jointsFor(side)?.every(i => isLandmarkVisible(rawLandmarks[i])) &&
               (!isLateralRaise || isLandmarkVisible(rawLandmarks[oppositeShoulder(side)]));
             const confidence = side => Math.min(...jointsFor(side).map(i => rawLandmarks[i].visibility ?? 1));
+            const measured = {};
             const angleFor = side => {
+              if (side in measured) return measured[side];
               const [a, joint, b] = jointsFor(side).map(i => geometry[i]);
-              return isLateralRaise ? calculateLateralRaiseAngle(a, joint, geometry[oppositeShoulder(side)], b)
+              measured[side] = isLateralRaise ? calculateLateralRaiseAngle(a, joint, geometry[oppositeShoulder(side)], b)
                 : calculateAngle(a, joint, b, true);
+              return measured[side];
             };
             const fsm = fsmRef.current;
             const lockedSide = rule.lockedSide === 'left' || rule.lockedSide === 'right' ? rule.lockedSide : null;
@@ -547,6 +538,13 @@ export function usePoseTracker({
               const leading = [...visibleSides].sort((a, b) => angleFor(b) - angleFor(a))[0];
               if (leading && angleFor(leading) >= rule.thresholds.startEccentric) sideRef.current = leading;
             }
+            const orientation = detectUserOrientation(smoothed, aspect);
+            const profile = orientation.startsWith('side') && !rule.alternating && !isLateralRaise;
+            if (profile && visibleSides.length === 2) {
+              const near = orientation === 'side_left' ? 'left' : 'right';
+              const far = near === 'left' ? 'right' : 'left';
+              sideRef.current = confidence(near) >= confidence(far) - 0.1 ? near : far;
+            }
             const side = sideRef.current;
             const validLandmarks = usesTrunkTilt
               ? tilt.confidence >= 0.5 && [11, 12, 23, 24].every(i => isLandmarkVisible(rawLandmarks[i]))
@@ -557,7 +555,7 @@ export function usePoseTracker({
             if (validLandmarks) {
               if (usesTrunkTilt) {
                 measuredAngle = tilt.tilt;
-              } else if (!lockedSide && (rule.bilateral || rule.alternating || isLateralRaise) && visibleSides.length === 2) {
+              } else if (!profile && !lockedSide && (rule.bilateral || rule.alternating || isLateralRaise) && visibleSides.length === 2) {
                 const wL = confidence('left');
                 const wR = confidence('right');
                 const aL = angleFor('left');
@@ -566,7 +564,9 @@ export function usePoseTracker({
                 const isDecreasing = (rule.thresholds?.readyAngle ?? 165) > (rule.thresholds?.fullRom ?? 85);
                 // For alternating / single-limb exercises (or when one limb clearly leads while the
                 // other rests), track the active limb instead of averaging it with the resting limb.
-                if (rule.alternating || Math.abs(aL - aR) >= 22) {
+                if (!rule.alternating && !isLateralRaise && Math.abs(aL - aR) >= 22) {
+                  measuredAngle = angleFor(side);
+                } else if (rule.alternating || Math.abs(aL - aR) >= 22) {
                   const leftLeads = isDecreasing ? aL <= aR : aL >= aR;
                   activeSide = leftLeads ? 'left' : 'right';
                   measuredAngle = leftLeads ? aL : aR;
@@ -579,68 +579,46 @@ export function usePoseTracker({
             }
             const poseVisible = Number.isFinite(measuredAngle);
             if (!poseVisible) {
+              faultSince.clear();
+              gestureHold = null;
               if (poseLostSince == null) poseLostSince = now;
               if (now - poseLostSince >= POSE_LOST_GRACE_MS) {
                 clearTracking(now);
                 setPoseData(prev => ({
                   ...prev, landmarks: smoothed, poseVisible: false, currentAngle: null, romPct: 0, fps: currentFps,
-                  state: FSM_STATES.IDLE, activeFaults: [], patternMismatch: false, patternValidation: null, orientationHint: null,
+                  state: FSM_STATES.IDLE, activeFaults: [], tempo: null, form: null, attemptCue: null, patternMismatch: false, patternValidation: null, orientationHint: null,
                   symmetry: null, gesture: null,
                 }));
               }
             } else {
               poseLostSince = null;
-              const activeKey = (rule.bilateral || rule.alternating) && visibleSides.length === 2 ? 'both' : activeSide;
+              const activeKey = !profile && (rule.bilateral || rule.alternating) && visibleSides.length === 2 ? 'both' : activeSide;
               if (sampledSide !== activeKey) {
                 angleSamples = [];
                 sampledSide = activeKey;
               }
               angleSamples = [...angleSamples.slice(-2), measuredAngle];
               // A single bad landmark frame should not become the peak of a rep.
-              const angle = angleSamples.length === 3
+              const angle = angleSamples.length === 3 && (currentFps === 0 || currentFps >= 9)
                 ? [...angleSamples].sort((a, b) => a - b)[1] : measuredAngle;
 
               // Check user orientation and height-calibrated camera distance against rule preference
-              const orientation = detectUserOrientation(smoothed);
               let orientationHint = getDistanceFramingHint(rawLandmarks, callbacksRef.current.athleteProfile);
               if (!orientationHint) {
                 if (rule.preferredOrientation === 'front' && orientation.startsWith('side')) {
-                  orientationHint = 'برای دقت بیشتر، روبه‌روی دوربین بایست.';
+                  orientationHint = 'Face the camera for better accuracy.';
                 } else if (rule.preferredOrientation === 'side' && orientation === 'front') {
-                  orientationHint = 'برای دقت بیشتر، کمی به نیم‌رخ بچرخ.';
+                  orientationHint = 'Turn slightly sideways for better accuracy.';
                 }
               }
 
-              // Check faults — only meaningful on a pose we can actually see.
-              const rawFaults = [];
-              if (usesTrunkTilt) {
-                if (checkExcessiveSideBend(tilt?.tilt, rule.maxTilt ?? 50)) {
-                  rawFaults.push('excessiveSideBend');
-                }
-              } else if (rule.id === 'squat') {
-                if ([23, 24, 25, 26, 27, 28].every(i => isLandmarkVisible(rawLandmarks[i])) && checkKneeValgus(smoothed[23], smoothed[25], smoothed[27], smoothed[24], smoothed[26], smoothed[28])) {
-                  rawFaults.push('kneeValgus');
-                }
-                const [shoulder, hip] = side === 'right' ? [12, 24] : [11, 23];
-                if ([shoulder, hip].every(i => isLandmarkVisible(rawLandmarks[i])) && checkExcessiveLean(geometry[shoulder], geometry[hip])) {
-                  rawFaults.push('excessiveForwardLean');
-                }
-              } else if (rule.id === 'bench_press') {
-                const [hip, shoulder, elbow] = side === 'right' ? [24, 12, 14] : [23, 11, 13];
-                if ([hip, shoulder, elbow].every(i => isLandmarkVisible(rawLandmarks[i])) && checkElbowFlare(geometry[hip], geometry[shoulder], geometry[elbow])) {
-                  rawFaults.push('elbowFlaring');
-                }
-              } else if (rule.id === 'bicep_curl') {
-                const [hip, shoulder, elbow] = side === 'right' ? [24, 12, 14] : [23, 11, 13];
-                if ([hip, shoulder, elbow].every(i => isLandmarkVisible(rawLandmarks[i])) && checkElbowDrift(geometry[hip], geometry[shoulder], geometry[elbow])) {
-                  rawFaults.push('elbowDrift');
-                }
-              } else if (rule.id === 'deadlift') {
-                const [shoulder, hip, knee] = side === 'right' ? [12, 24, 26] : [11, 23, 25];
-                if ([shoulder, hip, knee].every(i => isLandmarkVisible(rawLandmarks[i])) && checkSpinalFlexion(geometry[shoulder], geometry[hip], geometry[knee])) {
-                  rawFaults.push('spinalFlexion');
-                }
-              }
+              const upright = uprightDuringFloorExercise(rule, rawLandmarks, activeSide, aspect);
+              if (upright) orientationHint = rule.framingHint;
+              const form = analyzeForm({
+                rule, raw: rawLandmarks, image: smoothed, geometry, orientation, side: activeSide,
+                angle, tilt: tilt?.tilt,
+              });
+              const rawFaults = callbacksRef.current.countingEnabled ? form.faults : [];
 
               // Debounce faults so single-frame landmark jitter never triggers false alerts.
               const rawSet = new Set(rawFaults);
@@ -657,7 +635,7 @@ export function usePoseTracker({
 
               // Live bilateral symmetry balance (debounced so single-frame noise never nags)
               let symmetry = null;
-              if (bilateralAngles) {
+              if (bilateralAngles && orientation === 'front' && confidence('left') >= 0.75 && confidence('right') >= 0.75) {
                 const rawSym = evaluateSymmetry(bilateralAngles[0], bilateralAngles[1], rule);
                 if (rawSym.status !== 'balanced') {
                   if (asymStatus !== rawSym.status) {
@@ -705,7 +683,7 @@ export function usePoseTracker({
                     side: detected.side,
                     point: smoothed[detected.side === 'L' ? 15 : 16] || detected.point,
                     progress,
-                    label: 'ثبت ست',
+                    label: 'Log set',
                   };
                   if (progress >= 1) {
                     gestureTriggered = true;
@@ -723,7 +701,7 @@ export function usePoseTracker({
               if (rule.metric === 'isometricHold') {
                 const minA = rule.thresholds?.minAngle ?? 145;
                 const maxA = rule.thresholds?.maxAngle ?? 185;
-                const isHolding = angle >= minA && angle <= maxA;
+                const isHolding = !upright && angle >= minA && angle <= maxA;
                 const h = holdRef.current;
                 const activeCounting = callbacksRef.current.countingEnabled && !h.completed;
                 if (activeCounting && h.lastTick != null) {
@@ -748,13 +726,12 @@ export function usePoseTracker({
                     validReps: 1,
                     partialReps: 0,
                     averageRomPct: stability,
-                    formScore: Math.max(50, Math.min(100, stability)),
+                    formScore: stability,
                     reps: [],
                   });
                 }
 
-                setPoseData(prev => ({
-                  ...prev,
+                publish({
                   landmarks: smoothed,
                   activeJoints: activeSide ? jointsFor(activeSide) : null,
                   currentAngle: angle,
@@ -771,106 +748,28 @@ export function usePoseTracker({
                   gesture,
                   patternMismatch: false,
                   patternValidation: { isMatch: true, score: 1 },
-                }));
+                }, now);
               } else {
-                // Extract features and validate movement pattern against planned exercise
-                let patternValidation = { isMatch: true, score: 1.0 };
-                const features = extractFrameFeatures(geometry, prevFeaturesRef.current, now);
-                for (const [joint, sides] of Object.entries(FEATURE_JOINTS)) {
-                  const measures = sides.flatMap((indices, index) => indices.every(i => isLandmarkVisible(rawLandmarks[i]))
-                    ? [features.angles[joint + (index === 0 ? 'L' : 'R')]] : []);
-                  features.angles[joint] = measures.length ? measures.reduce((sum, value) => sum + value, 0) / measures.length : null;
+                const counting = callbacksRef.current.countingEnabled;
+                const fsm = fsmRef.current;
+                let patternValidation = { isMatch: true };
+                if (upright) {
+                  patternValidation = { isMatch: false, reason: 'upright' };
+                } else if (counting && validatorRef.current) {
+                  const angles = patternAngles(rule, angle, rawLandmarks, geometry);
+                  patternValidation = validatorRef.current.recordFrame({ angles }, now);
                 }
-                features.angles[rule.primaryJoint] = angle;
-                prevFeaturesRef.current = features;
-                if (validatorRef.current) {
-                  patternValidation = validatorRef.current.recordFrame(features, now);
+                if (!counting) {
+                  validatorRef.current?.reset();
+                  progressRef.current = null;
                 }
-
-                // Update FSM with pattern validation and pose visibility
-                if (fsmRef.current) {
-                  fsmRef.current.update(angle, detectedFaults, now, patternValidation, callbacksRef.current.countingEnabled);
-                }
-
-                // Live speed (m/s calibrated by athlete torso height) + rolling wave buffer
-                const sp = speedStateRef.current;
-                const activeJointList = activeSide ? jointsFor(activeSide) : null;
-                const distalIdx = usesTrunkTilt ? 11 : (activeJointList?.[2] ?? 15);
-                const distalPt = smoothed[distalIdx];
-                const shPt = smoothed[activeSide === 'right' ? 12 : 11];
-                const hipPt = smoothed[activeSide === 'right' ? 24 : 23];
-                const curRom = fsmRef.current
-                  ? Math.min(100, Math.max(0, Math.round(
-                    Math.abs((rule.thresholds?.readyAngle ?? 165) - angle) /
-                    Math.max(1, Math.abs((rule.thresholds?.readyAngle ?? 165) - (rule.thresholds?.fullRom ?? 85))) * 100
-                  )))
-                  : 0;
-                const curState = fsmRef.current?.state || FSM_STATES.IDLE;
-                if (curState !== sp.lastState) {
-                  sp.lastState = curState;
-                  sp.phaseStartAt = now;
-                }
-                const phaseElapsedSec = sp.phaseStartAt > 0
-                  ? Number(Math.max(0, (now - sp.phaseStartAt) / 1000).toFixed(1))
-                  : 0;
-                const idealLowerSec = rule.tempo?.idealLowerSec ?? 2.0;
-                const maxLowerSpeed = rule.tempo?.maxLowerSpeedMps ?? FAST_DROP_SPEED_MPS;
-
-                let speedMps = sp.smoothSpeed;
-                let romRate = 0;
-                if (distalPt && sp.lastPt && sp.lastAt > 0) {
-                  const dtSec = Math.max(0.016, (now - sp.lastAt) / 1000);
-                  const torsoNorm = (shPt && hipPt) ? Math.max(0.12, Math.hypot(shPt.x - hipPt.x, shPt.y - hipPt.y)) : 0.30;
-                  const heightM = (callbacksRef.current.athleteProfile?.heightCm || 172) / 100;
-                  const metersPerNorm = (heightM * 0.30) / torsoNorm;
-                  const distNorm = Math.hypot(distalPt.x - sp.lastPt.x, distalPt.y - sp.lastPt.y);
-                  // Reject impossible single-frame landmark jumps (occlusion/low-light snaps)
-                  if (distNorm <= 0.35) {
-                    const rawMps = Math.min(3.0, (distNorm * metersPerNorm) / dtSec);
-                    sp.speedWindow = [...sp.speedWindow.slice(-2), rawMps];
-                    const medianMps = sp.speedWindow.length === 3
-                      ? [...sp.speedWindow].sort((a, b) => a - b)[1]
-                      : rawMps;
-                    speedMps = sp.smoothSpeed * 0.65 + medianMps * 0.35;
-                    sp.smoothSpeed = speedMps;
-                    romRate = (curRom - sp.lastRom) / dtSec;
-                  }
-                }
-                if (distalPt) {
-                  sp.lastPt = { x: distalPt.x, y: distalPt.y };
-                  sp.lastAt = now;
-                  sp.lastRom = curRom;
-                }
-                const roundedSpeed = Number(speedMps.toFixed(2));
-                const speedDir = curState === FSM_STATES.INFLECTION || roundedSpeed < 0.06
-                  ? 'hold'
-                  : (curState === FSM_STATES.ECCENTRIC || romRate > 12 ? 'up' : 'down');
-                const isLoweringNow = (rule.loweringPhase || (FIRST_PHASE_LOWERING.has(rule.id) ? 'first' : 'second')) === 'first'
-                  ? curState === FSM_STATES.ECCENTRIC
-                  : curState === FSM_STATES.CONCENTRIC;
-                const isFastDrop = isLoweringNow && (roundedSpeed > maxLowerSpeed || Math.abs(romRate) > FAST_DROP_ROM_RATE);
-                const paceStatus = curState === FSM_STATES.IDLE || curState === FSM_STATES.READY
-                  ? 'idle'
-                  : curState === FSM_STATES.INFLECTION
-                    ? 'squeeze'
-                    : isFastDrop
-                      ? 'fast_drop'
-                      : isLoweringNow
-                        ? 'lowering'
-                        : 'lifting';
-
-                if (callbacksRef.current.countingEnabled && now - sp.lastSampleAt >= WAVE_SAMPLE_MS) {
-                  sp.lastSampleAt = now;
-                  sp.samples = [
-                    ...sp.samples.slice(-(WAVE_MAX_POINTS - 1)),
-                    { rom: curRom, speed: roundedSpeed, dir: speedDir, fast: isFastDrop },
-                  ];
-                }
+                fsm?.update(angle, detectedFaults, now, patternValidation, counting, form);
+                const progress = progressRef.current;
 
                 // Reference vertical alignment line: lock onto the key landmark when the set arms.
                 let anchorX = anchorXRef.current;
                 let anchorDrift = 0;
-                if (callbacksRef.current.countingEnabled && !usesTrunkTilt) {
+                if (counting && rule.id === 'bicep_curl') {
                   const activeIdx = activeSide ? jointsFor(activeSide)?.[1] : null;
                   const anchorPt = activeIdx != null ? smoothed[activeIdx] : null;
                   if (anchorPt && Number.isFinite(anchorPt.x)) {
@@ -887,13 +786,16 @@ export function usePoseTracker({
                   anchorX = null;
                 }
 
-                setPoseData(prev => ({
-                  ...prev,
+                publish({
                   landmarks: smoothed,
                   activeJoints: activeSide ? jointsFor(activeSide) : null,
                   currentAngle: angle,
-                  romPct: prev.romPct,
-                  state: prev.state,
+                  ...progress,
+                  romPct: progress?.romPct ?? 0,
+                  state: progress?.state ?? FSM_STATES.IDLE,
+                  tempo: progress?.tempo ?? null,
+                  attemptCue: progress?.attemptCue ?? null,
+                  form,
                   fps: currentFps,
                   activeFaults: detectedFaults,
                   poseVisible: true,
@@ -903,33 +805,27 @@ export function usePoseTracker({
                   gesture,
                   anchorX,
                   anchorDrift,
-                  speedMps: roundedSpeed,
-                  speedDir,
-                  paceStatus,
-                  phaseElapsedSec,
-                  idealLowerSec,
-                  waveSamples: sp.samples,
                   patternMismatch: !patternValidation.isMatch,
                   patternValidation,
-                }));
+                }, now);
               }
             }
           }
         }
       }
-
-      animFrameId.current = requestAnimationFrame(renderLoop);
+      schedule();
     };
 
-    animFrameId.current = requestAnimationFrame(renderLoop);
-
-    return () => {
-      if (animFrameId.current) {
-        cancelAnimationFrame(animFrameId.current);
-        animFrameId.current = null;
-      }
+    const watchdog = setInterval(checkStall, 250);
+    cancelLoop.current = () => {
+      cancelled = true;
+      clearInterval(watchdog);
+      if (useVideoClock) source.cancelVideoFrameCallback(frameId);
+      else cancelAnimationFrame(frameId);
     };
-  }, [isCameraActive, enabled, rule, setIndex, stopCamera]);
+    schedule();
+    return cancelLoop.current;
+  }, [isCameraActive, enabled, rule, setIndex, stopCamera, targetReps]);
 
   return {
     videoRef,

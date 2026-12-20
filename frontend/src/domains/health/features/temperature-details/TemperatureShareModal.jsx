@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { toPersianDigits, getPersianDate } from '@shared/lib/i18n/persian-date.js'
-import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
+import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import Icon from '@shared/ui/Icon.jsx'
 import ThermalCapsule3dSvg from '../../components/ThermalCapsule3dSvg.jsx'
 
@@ -51,7 +51,7 @@ export default function TemperatureShareModal({
               <Icon name="share" size={16} />
             </div>
             <h3 className="text-sm font-bold text-slate-900 dark:text-white m-0">
-              {isFa ? 'اشتراک‌گذاری گزارش دما' : 'Share Temperature Report'}
+              {t("Share Temperature Report")}
             </h3>
           </div>
           <button
@@ -82,13 +82,13 @@ export default function TemperatureShareModal({
 
           <div className="space-y-2 text-xs font-semibold text-slate-600 dark:text-slate-300 mb-4">
             <div className="flex items-center justify-between p-2 rounded-xl bg-slate-50 dark:bg-slate-800/60">
-              <span>{isFa ? 'میانگین انحراف شبانه' : 'Nightly Mean Delta'}</span>
+              <span>{t("Nightly Mean Delta")}</span>
               <span className="font-bold text-slate-900 dark:text-white font-mono">
                 {formattedDelta(nightAvg)}
               </span>
             </div>
             <div className="flex items-center justify-between p-2 rounded-xl bg-slate-50 dark:bg-slate-800/60">
-              <span>{isFa ? 'میانگین انحراف روزانه' : 'Daytime Mean Delta'}</span>
+              <span>{t("Daytime Mean Delta")}</span>
               <span className="font-bold text-slate-900 dark:text-white font-mono">
                 {formattedDelta(dayAvg)}
               </span>
@@ -106,7 +106,7 @@ export default function TemperatureShareModal({
             }`}
           >
             <Icon name={copied ? 'check' : 'copy'} size={15} />
-            <span>{copied ? (isFa ? 'متن گزارش کپی شد!' : 'Report Copied!') : (isFa ? 'کپی متن گزارش برای مربی / پزشک' : 'Copy Report Summary')}</span>
+            <span>{copied ? (t("Report Copied!")) : (t("Copy Report Summary"))}</span>
           </button>
         </div>
       </div>

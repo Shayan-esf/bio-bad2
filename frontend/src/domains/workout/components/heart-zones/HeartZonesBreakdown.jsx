@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import Icon from '@shared/ui/Icon.jsx'
 
@@ -24,7 +25,7 @@ export function HeartZonesBreakdown({ isFa, zones }) {
             {/* Time & Percentage */}
             <div className="flex items-center gap-2 shrink-0 font-bold">
               <span className="text-slate-500 dark:text-slate-400 text-[11px]">
-                {toPersianDigits(z.minutes)} {isFa ? 'دقیقه' : 'min'}
+                {toPersianDigits(z.minutes)} {t("min")}
               </span>
               <span className="text-slate-900 dark:text-white font-black text-xs min-w-[28px] text-end">
                 {toPersianDigits(z.percent)}٪

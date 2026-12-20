@@ -1,6 +1,6 @@
 import { useId } from 'react'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
-import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
+import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import { formatDuration, formatDurationFa, parseTimeToMinutes } from '../../lib/sleep/sleep-model.js'
 import CardIcon from '@shared/ui/CardIcon.jsx'
 import Icon from '@shared/ui/Icon.jsx'
@@ -59,12 +59,12 @@ export default function SleepDurationClockCard({
   const diffM = targetM - durM
 
   const headline = score == null
-    ? (isFa ? 'خلاصه خواب ثبت‌شده' : 'Logged Sleep Summary')
+    ? (t("Logged Sleep Summary"))
     : score >= 85
-    ? (isFa ? 'عالی و بسیار ترمیمی' : 'Optimal & Restorative')
+    ? (t("Optimal & Restorative"))
     : score >= 70
-    ? (isFa ? 'خوب، اما کمی کوتاه' : 'Good, slightly short')
-    : (isFa ? 'کوتاه، نیاز به استراحت' : 'Short, rest needed')
+    ? (t("Good, slightly short"))
+    : (t("Short, rest needed"))
 
   const subline = diffM > 0
     ? (isFa ? `${fmt(diffM)} دقیقه کمتر از هدف ${targetLabel}` : `${diffM}m below ${targetLabel} target`)
@@ -88,7 +88,7 @@ export default function SleepDurationClockCard({
               {score == null ? '—' : fmt(score)}
             </span>
             <span className="text-[15px] sm:text-[17px] font-bold text-slate-400 dark:text-slate-500 tabular-nums">
-              {isFa ? '/ ۱۰۰' : '/ 100'}
+              {t("/ 100")}
             </span>
           </div>
 
@@ -212,12 +212,12 @@ export default function SleepDurationClockCard({
               {fmt(hours)}:{fmt(String(mins).padStart(2, '0'))}
             </span>
             <span className="text-[10.5px] font-bold text-slate-500 dark:text-slate-400 mt-1">
-              {isFa ? 'مدت خواب' : 'Duration'}
+              {t("Duration")}
             </span>
             {interactive && (
               <span className="mt-1 inline-flex items-center gap-0.5 text-[9.5px] font-bold text-purple-600 dark:text-purple-400 opacity-80 group-hover:opacity-100 transition-opacity">
                 <Icon name="pencil" size={9} />
-                <span>{isFa ? 'ویرایش' : 'Edit'}</span>
+                <span>{t("Edit")}</span>
               </span>
             )}
           </div>
@@ -237,7 +237,7 @@ export default function SleepDurationClockCard({
             <div className="flex items-center justify-between gap-2">
               <div className="min-w-0">
                 <span className="block text-[11px] font-bold text-slate-500 dark:text-slate-400">
-                  {isFa ? 'ساعت خوابیدن' : 'Bedtime'}
+                  {t("Bedtime")}
                 </span>
                 <div className="text-[20px] sm:text-[22px] font-black text-slate-900 dark:text-white mt-1 tracking-tight leading-none tabular-nums" dir="ltr">
                   {fmt(bedTime || '23:30')}
@@ -257,7 +257,7 @@ export default function SleepDurationClockCard({
             <div className="flex items-center justify-between gap-2">
               <div className="min-w-0">
                 <span className="block text-[11px] font-bold text-slate-500 dark:text-slate-400">
-                  {isFa ? 'ساعت بیداری' : 'Wake time'}
+                  {t("Wake time")}
                 </span>
                 <div className="text-[20px] sm:text-[22px] font-black text-slate-900 dark:text-white mt-1 tracking-tight leading-none tabular-nums" dir="ltr">
                   {fmt(wakeTime || '07:15')}

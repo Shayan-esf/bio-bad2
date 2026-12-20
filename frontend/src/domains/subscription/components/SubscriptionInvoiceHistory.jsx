@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import Icon from '@shared/ui/Icon.jsx'
 import { Section } from '@shared/ui/controls.jsx'
 import { formatToman } from '../lib/subscription.js'
@@ -40,7 +41,7 @@ const STATUS = {
 
 export default function SubscriptionInvoiceHistory({ isFa, invoices = [] }) {
   return (
-    <Section title={isFa ? 'تاریخچه پرداخت' : 'Payment History'}>
+    <Section title={t("Payment History")}>
       {invoices.length === 0 ? (
         <SubscriptionInvoicesEmptyState isFa={isFa} />
       ) : (
@@ -65,7 +66,7 @@ export default function SubscriptionInvoiceHistory({ isFa, invoices = [] }) {
                       <>
                         <span aria-hidden="true">·</span>
                         <span className="min-w-0 truncate">
-                          {isFa ? 'پیگیری' : 'Ref'} {toPersianDigits(refId)}
+                          {t("Ref")} {toPersianDigits(refId)}
                         </span>
                       </>
                     )}

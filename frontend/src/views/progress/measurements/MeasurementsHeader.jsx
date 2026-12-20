@@ -14,9 +14,9 @@ export default function MeasurementsHeader({ nav, isFa, setShowShareDialog, setS
       heroImage="hero-measurements.webp"
       onBack={() => (window.history.length > 1 ? nav(-1) : nav('/stats'))}
       onShare={() => setShowShareDialog(true)}
-      shareTitle={isFa ? 'اشتراک‌گذاری کارنامه سایز' : 'Share measurements'}
+      shareTitle={t("Share measurements")}
       onInfo={() => setShowInfoDialog(true)}
-      infoTitle={isFa ? 'راهنمای علمی سایزگیری و ابعاد بدنی' : 'Measurements & symmetry guide'}
+      infoTitle={t("Measurements & symmetry guide")}
       actions={
         <button
           type="button"

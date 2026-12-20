@@ -1,5 +1,5 @@
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
-import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
+import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import Icon from '@shared/ui/Icon.jsx'
 import CardHeader from '@shared/ui/CardHeader.jsx'
 import {
@@ -31,7 +31,7 @@ export default function CycleTrainingLoadCard({
     <div className="rounded-[24px] bg-white dark:bg-slate-900 border border-slate-200/60 dark:border-white/10 shadow-[0_2px_12px_rgba(0,0,0,0.03)] p-4 text-start mb-4">
       {/* 1. Header */}
       <CardHeader
-        title={isFa ? 'سقف فشار امروز' : 'Daily Training Load Ceiling'}
+        title={t("Daily Training Load Ceiling")}
         icon="dumbbell"
         tone="amber"
         showOpen={false}
@@ -56,7 +56,7 @@ export default function CycleTrainingLoadCard({
             {toPersianDigits(targetLow)}–{toPersianDigits(targetHigh)}
           </span>
           <span className="text-[9.5px] text-[#777677] dark:text-slate-400">
-            {isFa ? 'بازه‌ی هدف، از ۲۰' : 'Target range, of 20'}
+            {t("Target range, of 20")}
           </span>
         </div>
 
@@ -102,7 +102,7 @@ export default function CycleTrainingLoadCard({
 
       {/* 4. Ceilings across the whole cycle */}
       <span className="text-[10px] font-bold text-[#777677] dark:text-slate-400 block mb-1.5">
-        {isFa ? 'سقف در طول چرخه' : 'Ceiling across entire cycle'}
+        {t("Ceiling across entire cycle")}
       </span>
 
       <div className="grid grid-cols-5 gap-1.5 mb-3">

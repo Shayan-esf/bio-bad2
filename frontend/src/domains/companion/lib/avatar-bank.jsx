@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n-core.js'
 import React, { useRef, useState, useEffect, useLayoutEffect, useCallback } from 'react'
 import { createPortal } from 'react-dom'
 import Icon from '@shared/ui/Icon.jsx'
@@ -755,7 +756,7 @@ export function PhotoCropModal({ src, onConfirm, onCancel, isFa = true }) {
       imgRef.current = img
       setReady(true)
     }
-    img.onerror = () => setError(isFa ? 'این فایل تصویری خوانده نشد. عکس دیگری انتخاب کن.' : 'Could not read this image. Try another one.')
+    img.onerror = () => setError(t("Could not read this image. Try another one."))
     img.src = src
     return () => { img.onload = null; img.onerror = null }
   }, [src, isFa])
@@ -903,20 +904,20 @@ export function PhotoCropModal({ src, onConfirm, onCancel, isFa = true }) {
       <div
         role="dialog"
         aria-modal="true"
-        aria-label={isFa ? 'تنظیم تصویر پروفایل' : 'Crop profile photo'}
+        aria-label={t("Crop profile photo")}
         className="w-full max-w-[360px] max-h-[calc(100dvh-32px)] overflow-y-auto bg-(--surface-card) rounded-[28px] p-4 shadow-2xl flex flex-col items-center gap-3"
         onClick={stop}
       >
         <div className="w-full flex items-start justify-between gap-2">
           <div className="min-w-0">
             <h3 className="text-[15px] font-black text-(--label) leading-tight">
-              {isFa ? 'تنظیم تصویر پروفایل' : 'Crop Profile Photo'}
+              {t("Crop Profile Photo")}
             </h3>
             <p className="mt-1 text-[10.5px] leading-relaxed text-(--label-3)">
-              {isFa ? 'بکش، زوم کن و بچرخان تا کادر دلخواهت آماده شود.' : 'Drag, zoom and rotate to frame your photo.'}
+              {t("Drag, zoom and rotate to frame your photo.")}
             </p>
           </div>
-          <button type="button" onClick={onCancel} aria-label={isFa ? 'بستن' : 'Close'}
+          <button type="button" onClick={onCancel} aria-label={t("Close")}
             className="w-8 h-8 shrink-0 rounded-full bg-(--surface-2) text-(--label-2) flex items-center justify-center hover:bg-(--surface-3) active:scale-95 transition-colors cursor-pointer">
             <Icon name="xmark" style={{ fontSize: 13 }} />
           </button>
@@ -938,7 +939,7 @@ export function PhotoCropModal({ src, onConfirm, onCancel, isFa = true }) {
           {!ready && !error && (
             <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 text-(--label-3)">
               <span className="w-6 h-6 rounded-full border-2 border-[#0284C7]/25 border-t-[#0284C7] animate-spin" />
-              <span className="text-[10.5px]">{isFa ? 'در حال آماده‌سازی…' : 'Preparing…'}</span>
+              <span className="text-[10.5px]">{t("Preparing…")}</span>
             </div>
           )}
           {error && (
@@ -950,17 +951,17 @@ export function PhotoCropModal({ src, onConfirm, onCancel, isFa = true }) {
 
         <div className={`w-full flex items-center gap-1.5 ${ready && !error ? '' : 'opacity-40 pointer-events-none'}`}>
           <button type="button" className={ctlBtn} onClick={resetView}
-            title={isFa ? 'بازنشانی' : 'Reset'} aria-label={isFa ? 'بازنشانی' : 'Reset'}>
+            title={t("Reset")} aria-label={t("Reset")}>
             <Icon name="undo" style={{ fontSize: 15 }} />
           </button>
           <button type="button" className={ctlBtn} onClick={rotate}
-            title={isFa ? 'چرخش ۹۰ درجه' : 'Rotate 90°'} aria-label={isFa ? 'چرخش ۹۰ درجه' : 'Rotate 90°'}>
+            title={t("Rotate 90°")} aria-label={t("Rotate 90°")}>
             <Icon name="rotateCcw" style={{ fontSize: 15 }} />
           </button>
           <input
             type="range" min={1} max={CROP_MAX_ZOOM} step={0.01} value={zoom}
             onChange={e => applyZoom(Number(e.target.value))}
-            aria-label={isFa ? 'زوم' : 'Zoom'}
+            aria-label={t("Zoom")}
             className="flex-1 h-1.5 accent-[#0284C7] cursor-pointer"
           />
           <span className="w-9 shrink-0 text-center text-[10.5px] font-bold tabular-nums text-(--label-2)" dir="ltr">
@@ -974,7 +975,7 @@ export function PhotoCropModal({ src, onConfirm, onCancel, isFa = true }) {
             onClick={onCancel}
             className="flex-1 py-2.5 rounded-2xl border border-black/10 dark:border-white/10 text-[13px] font-bold text-(--label-2) hover:bg-(--surface-2) active:scale-[0.98] transition-all cursor-pointer"
           >
-            {isFa ? 'انصراف' : 'Cancel'}
+            {t("Cancel")}
           </button>
           <button
             type="button"
@@ -982,7 +983,7 @@ export function PhotoCropModal({ src, onConfirm, onCancel, isFa = true }) {
             disabled={!ready || !!error}
             className="flex-1 py-2.5 rounded-2xl bg-[#0284C7] text-white text-[13px] font-black hover:bg-[#0369A1] active:scale-[0.98] transition-all shadow-sm cursor-pointer disabled:opacity-40 disabled:pointer-events-none"
           >
-            {isFa ? 'تأیید' : 'Confirm'}
+            {t("Confirm")}
           </button>
         </div>
       </div>
@@ -1020,17 +1021,17 @@ export function AvatarPickerSheet({ selectedId, currentPhoto, onSelect, onSelect
     e.target.value = ''
     if (!file) return
     if (!file.type.startsWith('image/')) {
-      setError(isFa ? 'فقط فایل تصویری (JPG یا PNG) انتخاب کن.' : 'Choose an image file (JPG or PNG).')
+      setError(t("Choose an image file (JPG or PNG)."))
       return
     }
     if (file.size > AVATAR_MAX_BYTES) {
-      setError(isFa ? 'حجم عکس باید کمتر از ۲۰ مگابایت باشد.' : 'The photo must be under 20 MB.')
+      setError(t("The photo must be under 20 MB."))
       return
     }
     setError('')
     const reader = new FileReader()
     reader.onload = () => setCropSrc(reader.result)
-    reader.onerror = () => setError(isFa ? 'خواندن تصویر ممکن نشد. دوباره تلاش کن.' : 'Could not read that photo. Try again.')
+    reader.onerror = () => setError(t("Could not read that photo. Try again."))
     reader.readAsDataURL(file)
   }
 
@@ -1065,16 +1066,16 @@ export function AvatarPickerSheet({ selectedId, currentPhoto, onSelect, onSelect
       <div className="flex items-center justify-between pb-3 border-b border-black/5 dark:border-white/10 mb-3">
         <div>
           <h2 className="text-[16px] font-black text-[var(--label)] leading-tight">
-            {isFa ? 'انتخاب آواتار و تصویر پروفایل' : 'Choose Avatar & Profile Picture'}
+            {t("Choose Avatar & Profile Picture")}
           </h2>
           <p className="text-[11px] text-[var(--label-3)] mt-0.5">
-            {isFa ? 'کاراکتر ورزشی خود را انتخاب کنید یا تصویر شخصی بارگذاری نمایید' : 'Pick an athletic avatar or upload your custom photo'}
+            {t("Pick an athletic avatar or upload your custom photo")}
           </p>
         </div>
         <button
           type="button"
           onClick={close}
-          aria-label={isFa ? 'بستن' : 'Close'}
+          aria-label={t("Close")}
           className="w-8 h-8 shrink-0 rounded-full bg-[var(--surface-2)] flex items-center justify-center text-[var(--label-2)] hover:bg-[var(--surface-3)] cursor-pointer"
         >
           ✕
@@ -1085,11 +1086,11 @@ export function AvatarPickerSheet({ selectedId, currentPhoto, onSelect, onSelect
       <div className="flex items-center gap-3 p-3 rounded-2xl bg-[var(--surface-2)] border border-black/5 dark:border-white/5 mb-3">
         <CharacterAvatar id={selectedId} src={currentPhoto} size={52} ring />
         <div className="min-w-0 flex-1">
-          <div className="text-[10.5px] text-[var(--label-3)]">{isFa ? 'آواتار فعلی' : 'Current avatar'}</div>
+          <div className="text-[10.5px] text-[var(--label-3)]">{t("Current avatar")}</div>
           <div className="text-[13px] font-black text-[var(--label)] truncate">
             {currentPhoto
-              ? (isFa ? 'تصویر شخصی' : 'Custom photo')
-              : (current?.nameFa || (isFa ? 'انتخاب نشده' : 'Not chosen'))}
+              ? (t("Custom photo"))
+              : (current?.nameFa || (t("Not chosen")))}
           </div>
         </div>
         {currentPhoto && (
@@ -1098,7 +1099,7 @@ export function AvatarPickerSheet({ selectedId, currentPhoto, onSelect, onSelect
             onClick={removePhoto}
             className="shrink-0 px-2.5 py-1.5 rounded-xl text-[10.5px] font-bold text-[var(--label-2)] bg-[var(--surface-card)] border border-black/5 dark:border-white/10 hover:bg-[var(--surface-3)] active:scale-95 transition-all cursor-pointer"
           >
-            {isFa ? 'حذف عکس' : 'Remove'}
+            {t("Remove")}
           </button>
         )}
       </div>
@@ -1117,11 +1118,11 @@ export function AvatarPickerSheet({ selectedId, currentPhoto, onSelect, onSelect
         <div className="min-w-0 flex-1">
           <div className="text-[13px] font-black text-[#0284C7]">
             {currentPhoto
-              ? (isFa ? 'تغییر تصویر شخصی' : 'Change custom photo')
-              : (isFa ? 'بارگذاری تصویر شخصی' : 'Upload custom photo')}
+              ? (t("Change custom photo"))
+              : (t("Upload custom photo"))}
           </div>
           <div className="text-[10.5px] text-[var(--label-2)] font-medium mt-0.5">
-            {isFa ? 'از گالری یا دوربین · JPG یا PNG تا ۲۰ مگابایت' : 'From gallery or camera · JPG or PNG up to 20 MB'}
+            {t("From gallery or camera · JPG or PNG up to 20 MB")}
           </div>
         </div>
         <Icon name="chevronLeft" style={{ fontSize: 14 }} className="text-[#0284C7] shrink-0" />
@@ -1135,7 +1136,7 @@ export function AvatarPickerSheet({ selectedId, currentPhoto, onSelect, onSelect
 
       <div className="flex items-center justify-between gap-2 mb-1.5 px-1">
         <span className="text-[11px] font-bold text-[var(--label-3)]">
-          {isFa ? 'یا یکی از کاراکترهای ورزشی:' : 'Or an athletic character:'}
+          {t("Or an athletic character:")}
         </span>
         <span className="text-[10px] font-bold text-[var(--label-3)] bg-[var(--surface-2)] px-2 py-0.5 rounded-full tabular-nums">
           {isFa ? `${toPersianDigits(visible.length)} کاراکتر` : `${visible.length} characters`}
@@ -1156,7 +1157,7 @@ export function AvatarPickerSheet({ selectedId, currentPhoto, onSelect, onSelect
                   : 'bg-[var(--surface-card)] text-[var(--label-2)] border-black/5 dark:border-white/10 hover:bg-[var(--surface-2)]'
               }`}
             >
-              {id === 'all' ? (isFa ? 'همه' : 'All') : (AVATAR_CATEGORY_LABELS[id] || id)}
+              {id === 'all' ? (t("All")) : (AVATAR_CATEGORY_LABELS[id] || id)}
             </button>
           )
         })}

@@ -77,7 +77,10 @@ export function buildHealthStatusBrief({
     : (rows[0]?.skinTemperature ?? null);
 
   const stepsGoal = Number(state?.goals?.activity?.steps ?? state?.goals?.steps) || 10000;
-  const hrvBaseline = Number(state?.healthBaselines?.hrv) || 58;
+  const priorHrv = getRecentDateKeys(date, 29).filter(key => key < date)
+    .map(key => summaries[key]?.hrvRmssd).filter(value => Number.isFinite(value) && value > 0).sort((a, b) => a - b);
+  const mid = Math.floor(priorHrv.length / 2);
+  const hrvBaseline = priorHrv.length >= 7 ? (priorHrv.length % 2 ? priorHrv[mid] : (priorHrv[mid - 1] + priorHrv[mid]) / 2) : null;
 
   // Build transparent metric chips from real values only
   const chips = [];
@@ -109,7 +112,7 @@ export function buildHealthStatusBrief({
       id: 'hrv',
       labelFa: `HRV: ${toFaDigits(h)} ms`,
       labelEn: `HRV: ${h} ms`,
-      tone: h >= hrvBaseline ? 'good' : h >= hrvBaseline * 0.85 ? 'info' : 'warning'
+      tone: hrvBaseline == null ? 'neutral' : h >= hrvBaseline ? 'good' : h >= hrvBaseline * 0.85 ? 'info' : 'warning'
     });
   } else if (restingHr != null) {
     const r = Math.round(restingHr);
@@ -142,7 +145,7 @@ export function buildHealthStatusBrief({
     const lowSpo2 = spo2 != null && spo2 < 95;
     const highTemp = tempDelta != null && Math.abs(tempDelta) >= 0.6;
     const veryShortSleep = sleepMinutes != null && sleepMinutes < 330;
-    const lowHrv = hrv != null && hrv < hrvBaseline * 0.8;
+    const lowHrv = hrv != null && hrvBaseline != null && hrv < hrvBaseline * 0.8;
     const moderateSleep = sleepMinutes != null && sleepMinutes < 405;
     const goodSleep = sleepMinutes != null && sleepMinutes >= 420;
     const goodScore = sleepScore != null && sleepScore >= 80;
@@ -186,7 +189,7 @@ export function buildHealthStatusBrief({
       descriptionEn = lowHrv
         ? 'HRV is below your personal baseline; active recovery and an earlier bedtime will help.'
         : 'Sleep was slightly below your target; stick to moderate effort with a thorough warm-up.';
-    } else if (goodSleep || goodScore || (hrv != null && hrv >= hrvBaseline)) {
+    } else if (goodSleep || goodScore || (hrv != null && hrvBaseline != null && hrv >= hrvBaseline)) {
       stateKey = 'optimal';
       tone = 'good';
       badgeFa = 'آماده فعالیت';

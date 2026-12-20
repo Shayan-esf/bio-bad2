@@ -4,6 +4,7 @@
  * tailored for scenarios like "Machine Busy" (دستگاه اشغال است) or "Joint Discomfort" (درد مفاصل).
  */
 
+import { t } from '@shared/lib/i18n/i18n-core.js'
 import PROGRESSION_LADDERS from '@data/exercises/progression-ladders.json' with { type: 'json' }
 
 export const MOVEMENT_PATTERNS = {
@@ -126,41 +127,41 @@ export function getSwapReasonBadge(currentEx, candidateEx, reason, isFa) {
 
   if (reason === 'joint') {
     if (candEq === 'dumbbell') {
-      return isFa ? 'مسیر چرخش آزاد مچ و شانه با دمبل' : 'Free rotational joint path with dumbbells'
+      return t("Free rotational joint path with dumbbells")
     }
     if (candEq === 'cable') {
-      return isFa ? 'تنش نرم و مداوم سیم‌کش بدون ضربه مفصلی' : 'Smooth cable resistance without joint shock'
+      return t("Smooth cable resistance without joint shock")
     }
     if (candEq === 'body weight') {
-      return isFa ? 'حرکت طبیعی کتف و فشار مهارشده با وزن بدن' : 'Natural scapular motion with bodyweight'
+      return t("Natural scapular motion with bodyweight")
     }
     if (candN.includes('neutral') || candN.includes('hammer')) {
-      return isFa ? 'دستگیره موازی برای حفظ سلامت مچ و آرنج' : 'Neutral grip for wrist and elbow comfort'
+      return t("Neutral grip for wrist and elbow comfort")
     }
-    return isFa ? 'فشار کمتر روی مفاصل و تاندون‌ها' : 'Reduced joint and tendon strain'
+    return t("Reduced joint and tendon strain")
   }
 
   if (reason === 'busy') {
     if (cEq.includes('machine') && candEq === 'dumbbell') {
-      return isFa ? 'جایگزین فوری با دمبل (بدون معطلی برای دستگاه)' : 'Instant dumbbell substitute (no waiting)'
+      return t("Instant dumbbell substitute (no waiting)")
     }
     if (cEq.includes('machine') && candEq === 'cable') {
-      return isFa ? 'شبیه‌سازی تنش دستگاه با کابل آزاد' : 'Machine tension matched on free cables'
+      return t("Machine tension matched on free cables")
     }
     if (candEq === 'body weight') {
-      return isFa ? 'اجرای سریع با وزن بدن بدون نیاز به تجهیزات' : 'Zero equipment wait with bodyweight'
+      return t("Zero equipment wait with bodyweight")
     }
     if (cEq === 'barbell' && candEq === 'dumbbell') {
-      return isFa ? 'اجرای الگوی هالتر با دمبل‌های آزاد' : 'Barbell movement performed with free dumbbells'
+      return t("Barbell movement performed with free dumbbells")
     }
-    return isFa ? 'تجهیزات در دسترس و الگوی حرکتی یکسان' : 'Available equipment with same movement pattern'
+    return t("Available equipment with same movement pattern")
   }
 
   // Generic / Biomechanical match
   if (candEq === cEq) {
-    return isFa ? 'همان تجهیزات با زاویه و تنش مکمل' : 'Same equipment with complementary angle'
+    return t("Same equipment with complementary angle")
   }
-  return isFa ? 'الگوی بیومکانیک و فعال‌سازی عضلانی یکسان' : 'Matching biomechanical pattern and muscle target'
+  return t("Matching biomechanical pattern and muscle target")
 }
 
 /**

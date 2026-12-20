@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
+import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import Icon from '@shared/ui/Icon.jsx'
 import { womensAsset } from '../../lib/womens/womens-model.js'
 
@@ -44,10 +44,10 @@ export default function CycleEducationalVideoCard({
       <div className="p-4">
         <div className="flex items-center gap-1.5 mb-1.5">
           <span className="text-[10px] font-extrabold text-[#FF4D6D] bg-[#FFE4E8] dark:bg-rose-950/40 px-2 py-0.5 rounded-md">
-            {isFa ? 'ویدیو آموزشی' : 'Video Guide'}
+            {t("Video Guide")}
           </span>
           <span className="text-[10px] text-[#777677] dark:text-slate-400">
-            {isFa ? 'فیزیولوژی ورزشی بانوان' : "Women's Sports Physiology"}
+            {t("Women's Sports Physiology")}
           </span>
         </div>
 
@@ -94,10 +94,10 @@ export default function CycleEducationalVideoCard({
               <div className="relative z-10 p-4">
                 <Icon name="play" size={32} className="text-white mx-auto mb-2" />
                 <p className="text-[12px] font-bold m-0">
-                  {isFa ? 'پیش‌نمایش ویدیوی آموزشی چرخه' : 'Cycle training video preview'}
+                  {t("Cycle training video preview")}
                 </p>
                 <span className="text-[10px] text-white/80 mt-1 block">
-                  {isFa ? 'فصل اول: هورمون‌های استروژن و تنظیم فشار تمرین' : 'Chapter 1: Estrogen & training load'}
+                  {t("Chapter 1: Estrogen & training load")}
                 </span>
               </div>
             </div>
@@ -108,7 +108,7 @@ export default function CycleEducationalVideoCard({
                 onClick={() => setIsPlaying(false)}
                 className="px-4 py-1.5 rounded-xl bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-white text-[11px] font-bold cursor-pointer"
               >
-                {isFa ? 'بستن' : 'Close'}
+                {t("Close")}
               </button>
             </div>
           </div>

@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import React, { useMemo } from 'react'
 import { motion } from 'framer-motion'
 import Icon from '@shared/ui/Icon.jsx'
@@ -68,7 +69,7 @@ export function evaluatePhotoRecommendation(S, isFa = true) {
   if (allPhotos.length === 0) {
     return {
       pose: 'front',
-      label: isFa ? 'روبرو (تمام‌قد)' : 'Full Front',
+      label: t("Full Front"),
       icon: 'person',
       badgeColor: 'emerald',
       reasonFa: 'هنوز هیچ عکس پیشرفتی ثبت نشده است. ثبت نمای تمام‌قد روبرو به عنوان مبنای مقایسه ضروری است.',
@@ -82,7 +83,7 @@ export function evaluatePhotoRecommendation(S, isFa = true) {
   if (todayWorkout && isBackDay && (!poseTimestamps.back || poseTimestamps.back !== today)) {
     return {
       pose: 'back',
-      label: isFa ? 'پشت و زیربغل (Back)' : 'Back / Lats',
+      label: t("Back / Lats"),
       icon: 'figureStrength',
       badgeColor: 'purple',
       reasonFa: 'امروز تمرین عضلات پشت/زیربغل داشتی و عضلات در اوج پمپ خونی هستند؛ بهترین زمان برای ثبت عکس از پشت است.',
@@ -95,7 +96,7 @@ export function evaluatePhotoRecommendation(S, isFa = true) {
   if (todayWorkout && isChestOrArmsDay && (!poseTimestamps.front || poseTimestamps.front !== today)) {
     return {
       pose: 'front',
-      label: isFa ? 'روبرو (سینه و بازو)' : 'Front / Chest',
+      label: t("Front / Chest"),
       icon: 'person',
       badgeColor: 'emerald',
       reasonFa: 'پس از تمرین پرسی و جلو بازو، عضلات سینه و سرشانه تفکیک عالی دارند؛ زاویه روبرو را ثبت کن.',
@@ -109,7 +110,7 @@ export function evaluatePhotoRecommendation(S, isFa = true) {
   if (!poseTimestamps.back) {
     return {
       pose: 'back',
-      label: isFa ? 'پشت (Back Spread)' : 'Back View',
+      label: t("Back View"),
       icon: 'figureStrength',
       badgeColor: 'purple',
       reasonFa: 'تاکنون هیچ عکسی از زاویه پشت ثبت نکرده‌ای. برای سنجش قرینگی کول و زیربغل نیاز به ثبت این زاویه داری.',
@@ -122,7 +123,7 @@ export function evaluatePhotoRecommendation(S, isFa = true) {
   if (!poseTimestamps.side) {
     return {
       pose: 'side',
-      label: isFa ? 'نیم‌رخ / پهلو (Side Profile)' : 'Side Profile',
+      label: t("Side Profile"),
       icon: 'figureRun',
       badgeColor: 'amber',
       reasonFa: 'زاویه نیم‌رخ برای سنجش ضخامت بالاتنه، قوس کمر و تفکیک عضلات شکم ثبت نشده است.',
@@ -135,7 +136,7 @@ export function evaluatePhotoRecommendation(S, isFa = true) {
   if (!poseTimestamps.detail && (isChestOrArmsDay || isBackDay || isLegsDay)) {
     return {
       pose: 'detail',
-      label: isFa ? 'عضلات اختصاصی (Close-up Detail)' : 'Muscle Detail',
+      label: t("Muscle Detail"),
       icon: 'sparkles',
       badgeColor: 'cyan',
       reasonFa: 'عکس زوم از تفکیک فیبرهای عضلانی فیگور انتخابی ثبت نشده است.',
@@ -190,7 +191,7 @@ export default function WeightProgressPhotoCtaCard({
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2 flex-wrap">
             <h3 className="text-[13.5px] font-black text-[var(--label)] m-0 leading-tight">
-              {isFa ? 'پایش تصویری تغییرات بدنی' : 'Visual Progress Photo'}
+              {t("Visual Progress Photo")}
             </h3>
             <span className="inline-flex items-center gap-1 text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-[var(--weight-tint)] text-[var(--weight-accent)] whitespace-nowrap">
               <Icon name={recommendation.icon} size={11} />
@@ -210,7 +211,7 @@ export default function WeightProgressPhotoCtaCard({
         className="mt-3 w-full h-11 rounded-xl bg-[var(--primary-action)] text-[var(--on-primary)] inline-flex items-center justify-center gap-2 font-black text-[12px] cursor-pointer transition-transform active:scale-[0.98] whitespace-nowrap"
       >
         <Icon name="camera" size={15} />
-        <span>{isFa ? 'افزودن عکس پیشرفت' : 'Add Progress Photo'}</span>
+        <span>{t("Add Progress Photo")}</span>
       </button>
     </motion.section>
   )

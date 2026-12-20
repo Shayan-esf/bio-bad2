@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import React from 'react'
 import Icon from '@shared/ui/Icon.jsx'
 
@@ -18,7 +19,7 @@ export default function CoachJoinBannerCta({ onOpenApply, isFa = true }) {
 
           <div className="min-w-0">
             <h4 className="text-xs sm:text-sm font-bold text-[var(--label)] m-0 leading-tight">
-              {isFa ? 'مربی هستید؟ به بیوپاد بپیوندید' : 'Coach with BioPod'}
+              {t("Coach with BioPod")}
             </h4>
             <p className="text-[11px] sm:text-xs text-[var(--label-2)] m-0 mt-0.5 leading-snug line-clamp-2 sm:line-clamp-none">
               {isFa
@@ -33,7 +34,7 @@ export default function CoachJoinBannerCta({ onOpenApply, isFa = true }) {
           onClick={onOpenApply}
           className="w-full sm:w-auto min-h-[38px] sm:min-h-[40px] px-3.5 py-2 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 active:scale-[0.98] text-white font-bold text-xs border-0 cursor-pointer shadow-sm shadow-amber-500/20 transition-all flex items-center justify-center gap-1.5 shrink-0"
         >
-          <span>{isFa ? 'درخواست مربی شدن' : 'Apply as Coach'}</span>
+          <span>{t("Apply as Coach")}</span>
           <Icon name={isFa ? 'arrowLeft' : 'arrowRight'} size={13} />
         </button>
       </div>

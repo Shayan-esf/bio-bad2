@@ -1,7 +1,7 @@
 import { useMemo } from 'react'
 import { Link } from 'react-router-dom'
 import { CardHeader } from '@shared/ui'
-import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
+import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import { todayISO } from '@shared/lib/i18n/format.js'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import {
@@ -44,7 +44,7 @@ export default function SleepTodayCard({ S, today = todayISO() }) {
         ? `نیاز خواب امروز: ${formatDurationFa(target)}`
         : `Today's sleep need: ${formatDuration(target)}`)
     : delta >= 0
-      ? (isFa ? 'به هدف خواب تمرینی رسیدی' : 'Daily sleep goal reached')
+      ? (t("Daily sleep goal reached"))
       : (isFa
           ? `${formatDurationFa(Math.abs(delta))} کمتر از نیاز امروز`
           : `${formatDuration(Math.abs(delta))} below today's need`)
@@ -62,19 +62,19 @@ export default function SleepTodayCard({ S, today = todayISO() }) {
       className="card purple relative isolate mb-4 overflow-hidden p-4"
       data-tone="purple"
       dir={isFa ? 'rtl' : 'ltr'}
-      aria-label={isFa ? 'پنجرهٔ خواب و ریکاوری' : 'Sleep & Recovery Window'}
+      aria-label={t("Sleep & Recovery Window")}
     >
       {/* 1. Standardized Header Row */}
       <CardHeader
-        title={isFa ? 'خواب و ریکاوری' : 'Sleep & Recovery'}
+        title={t("Sleep & Recovery")}
         subtitle={hasRecorded
           ? (isFa
               ? `${evalScore.pillFa}${sleepEntry.napMinutes > 0 ? ` · +${toPersianDigits(sleepEntry.napMinutes)} د چرت` : ''}`
               : `${evalScore.score}% score${sleepEntry.napMinutes > 0 ? ` · +${sleepEntry.napMinutes}m nap` : ''}`)
-          : (isFa ? 'ثبت خواب دیشب' : 'Log last night’s sleep')}
+          : (t("Log last night’s sleep"))}
         icon="moon"
         tone="purple"
-        openLabel={isFa ? 'جزئیات پنجره خواب' : 'View sleep window details'}
+        openLabel={t("View sleep window details")}
         openButtonProps={{ as: Link, to: '/sleep' }}
       />
 
@@ -83,13 +83,13 @@ export default function SleepTodayCard({ S, today = todayISO() }) {
         <div className="flex items-center justify-between gap-3">
           <div className="min-w-0 flex-1">
             <p className="m-0 text-xs font-semibold text-[var(--label-2)]">
-              {isFa ? 'مدت خواب ثبت‌شده' : 'Logged sleep duration'}
+              {t("Logged sleep duration")}
             </p>
             <div className="mt-1 flex flex-wrap items-baseline gap-x-2 tabular-nums">
               <strong className="text-2xl leading-none font-black text-[var(--label)]">
                 {hasRecorded
                   ? (isFa ? formatDurationFa(sleepEntry.totalMinutes) : formatDuration(sleepEntry.totalMinutes))
-                  : (isFa ? 'ثبت نشده' : 'Not logged')}
+                  : (t("Not logged"))}
               </strong>
               <span className="text-xs text-[var(--label-2)]">
                 {isFa ? `از ${formatDurationFa(target)}` : `of ${formatDuration(target)}`}
@@ -104,7 +104,7 @@ export default function SleepTodayCard({ S, today = todayISO() }) {
 
         <div
           role="progressbar"
-          aria-label={isFa ? 'پیشرفت هدف خواب روزانه' : 'Daily sleep goal progress'}
+          aria-label={t("Daily sleep goal progress")}
           aria-valuenow={pct}
           aria-valuemin={0}
           aria-valuemax={100}
@@ -130,7 +130,7 @@ export default function SleepTodayCard({ S, today = todayISO() }) {
       <ul className="m-0 grid list-none grid-cols-3 gap-2 p-0">
         <li className="min-w-0 rounded-xl bg-black/[0.035] p-2.5 dark:bg-white/[0.06]">
           <p className="m-0 text-[11px] font-bold text-[var(--label-2)]">
-            {isFa ? 'بازه خواب' : 'Window'}
+            {t("Window")}
           </p>
           <p className="m-0 mt-1 truncate text-xs font-black tabular-nums text-[var(--label)]" dir="ltr">
             {hasRecorded
@@ -141,7 +141,7 @@ export default function SleepTodayCard({ S, today = todayISO() }) {
 
         <li className="min-w-0 rounded-xl bg-black/[0.035] p-2.5 dark:bg-white/[0.06]">
           <p className="m-0 text-[11px] font-bold text-[var(--label-2)]">
-            {isFa ? 'بدهی ۷ روزه' : '7d Debt'}
+            {t("7d Debt")}
           </p>
           <p
             className="m-0 mt-1 truncate text-xs font-black tabular-nums"
@@ -149,18 +149,18 @@ export default function SleepTodayCard({ S, today = todayISO() }) {
           >
             {debtData.cumulativeDebtMinutes > 0
               ? `-${formatDurationCompactFa(debtData.cumulativeDebtMinutes)}`
-              : (isFa ? 'بدون بدهی' : 'Optimal')}
+              : (t("Optimal"))}
           </p>
         </li>
 
         <li className="min-w-0 rounded-xl bg-black/[0.035] p-2.5 dark:bg-white/[0.06]">
           <p className="m-0 text-[11px] font-bold text-[var(--label-2)]">
-            {isFa ? 'نظم ریتم' : 'Regularity'}
+            {t("Regularity")}
           </p>
           <p className="m-0 mt-1 truncate text-xs font-black tabular-nums text-purple-700 dark:text-purple-300">
             {consistency.hasSufficientData
               ? (isFa ? `${toPersianDigits(consistency.consistencyPct)}٪` : `${consistency.consistencyPct}%`)
-              : (isFa ? 'در حال جمع‌آوری' : 'Building')}
+              : (t("Building"))}
           </p>
         </li>
       </ul>

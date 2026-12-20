@@ -17,10 +17,10 @@ export function computeWorkoutReportStats({ w, st, isFa }) {
   const routineGlyph = glyphOf(routineObj?.emoji)
 
   const tabOptions = [
-    { value: 'summary', label: isFa ? 'خلاصه' : t('Overview') },
-    { value: 'progression', label: isFa ? 'پیشرفت و رکوردها' : t('Progression') },
-    { value: 'muscles', label: isFa ? 'نقشه بدنی' : t('Muscles') },
-    { value: 'exercises', label: isFa ? 'حرکات' : t('Exercises') }
+    { value: 'summary', label: t("Overview") },
+    { value: 'progression', label: t("Progression") },
+    { value: 'muscles', label: t("Muscles") },
+    { value: 'exercises', label: t("Exercises") }
   ]
 
   // Top muscles for summary preview

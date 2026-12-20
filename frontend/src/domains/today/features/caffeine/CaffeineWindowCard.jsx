@@ -1,6 +1,6 @@
 import { useState, useMemo } from 'react'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
-import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
+import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import {
   calcDrinkBedtimeImpact,
   calcLatestSafeTime,
@@ -45,15 +45,15 @@ export default function CaffeineWindowCard({
 
   const isSafe = impact.isSafe
   const latestStr = latestSafe === null
-    ? (isFa ? 'ظرفیت تکمیل' : 'Full')
+    ? (t("Full"))
     : latestSafe.getTime() < now.getTime()
-      ? (isFa ? 'گذشته' : 'Passed')
+      ? (t("Passed"))
       : formatTime24(latestSafe, isFa)
 
   return (
     <section className="card coffee relative mb-4 overflow-hidden p-4">
       <CardHeader
-        title={isFa ? 'هنوز می‌توانی بنوشی؟' : 'Can You Still Drink?'}
+        title={t("Can You Still Drink?")}
         icon="timer"
         tone="coffee"
         showOpen={false}
@@ -106,8 +106,8 @@ export default function CaffeineWindowCard({
           </div>
           <p className="m-0 mt-0.5 text-[11px] text-(--label-2)">
             {isSafe
-              ? (isFa ? 'زیر آستانه ۵۰mg در ساعت خواب می‌ماند.' : 'Stays under 50mg at bedtime.')
-              : (isFa ? 'بالای آستانه ۵۰mg — بهتر است به فردا موکول شود.' : 'Above 50mg — consider saving for tomorrow.')}
+              ? (t("Stays under 50mg at bedtime."))
+              : (t("Above 50mg — consider saving for tomorrow."))}
           </p>
         </div>
 
@@ -118,7 +118,7 @@ export default function CaffeineWindowCard({
             className="flex min-h-9 shrink-0 cursor-pointer items-center gap-1 rounded-xl bg-[#A77450] px-3 text-[11px] font-black text-white hover:bg-[#926242]"
           >
             <Icon name="plus" size={12} />
-            <span>{isFa ? 'ثبت' : 'Log'}</span>
+            <span>{t("Log")}</span>
           </button>
         )}
       </div>

@@ -3,7 +3,6 @@ import React, { act } from 'react'
 import { createRoot } from 'react-dom/client'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { useStore } from '../../store/core/useStore.js'
-import { OCCUPATION_OPTIONS } from '../../shared/lib/profile/profile-model.js'
 import ComprehensiveBodyAnalysisSheet from '../../domains/weight/components/ComprehensiveBodyAnalysisSheet.jsx'
 
 describe('ComprehensiveBodyAnalysisSheet', () => {
@@ -47,10 +46,16 @@ describe('ComprehensiveBodyAnalysisSheet', () => {
       )
     })
 
-    expect(container.textContent).toContain('1 / 17')
-    expect(container.textContent).toContain('کارت چیه؟')
+    expect(container.textContent).toContain('۱ از ۱۷')
+    expect(container.textContent).toContain('فعالیت روزانه‌ات چطوره؟')
     expect(container.textContent).toContain('کمی دربارهٔ تو')
     expect(container.querySelector('button[aria-label="بستن"]')).not.toBeNull()
+    const body = container.querySelector('main.analysis-body')
+    expect(body.previousElementSibling.matches('header.analysis-header')).toBe(true)
+    expect(body.nextElementSibling.matches('footer.analysis-footer')).toBe(true)
+    expect(body.classList.contains('overflow-y-auto')).toBe(true)
+    expect(body.querySelector('details').open).toBe(false)
+    expect(body.querySelectorAll('.analysis-occupation-grid button')).toHaveLength(6)
     root.unmount()
   })
 
@@ -70,7 +75,7 @@ describe('ComprehensiveBodyAnalysisSheet', () => {
       )
     })
 
-    expect(container.textContent).toContain('7 / 17')
+    expect(container.textContent).toContain('۷ از ۱۷')
     expect(container.textContent).toContain('وزن، وزن هدف و گروه خونی')
     expect(container.textContent).toContain('پیش‌نمایش شاخص توده بدنی (BMI)')
     expect(container.textContent).toContain('وزن هدف خود را انتخاب کنید')
@@ -93,7 +98,7 @@ describe('ComprehensiveBodyAnalysisSheet', () => {
       )
     })
 
-    expect(container.textContent).toContain('8 / 17')
+    expect(container.textContent).toContain('۸ از ۱۷')
     expect(container.textContent).toContain('اندازه‌گیری اعضای بدن')
     expect(container.textContent).toContain('کاراکتر تعاملی اندازه‌گیری')
     // Ensure single layer: only one .measure-body-canvas-card directly inside the step motion.div
@@ -119,7 +124,7 @@ describe('ComprehensiveBodyAnalysisSheet', () => {
       )
     })
 
-    expect(container.textContent).toContain('15 / 17')
+    expect(container.textContent).toContain('۱۵ از ۱۷')
     expect(container.textContent).toContain('کدام عضلات تمرکز اصلی شماست؟')
     expect(container.textContent).toContain('نمای پشت')
 
@@ -152,7 +157,7 @@ describe('ComprehensiveBodyAnalysisSheet', () => {
       )
     })
 
-    expect(container.textContent).toContain('16 / 17')
+    expect(container.textContent).toContain('۱۶ از ۱۷')
     expect(container.textContent).toContain('آیا آسیب دیدگی خاصی دارید؟')
 
     // Click "بله"
@@ -192,7 +197,7 @@ describe('ComprehensiveBodyAnalysisSheet', () => {
       )
     })
 
-    expect(container.textContent).toContain('17 / 17')
+    expect(container.textContent).toContain('۱۷ از ۱۷')
     expect(container.textContent).toContain('مکمل‌ها و تغذیه ورزشی')
 
     // Click finish button
@@ -225,8 +230,8 @@ describe('ComprehensiveBodyAnalysisSheet', () => {
       )
     })
 
-    expect(container.textContent).toContain('1 / 17')
-    expect(container.textContent).toContain('کارت چیه؟')
+    expect(container.textContent).toContain('۱ از ۱۷')
+    expect(container.textContent).toContain('فعالیت روزانه‌ات چطوره؟')
     root.unmount()
   })
 
@@ -243,18 +248,17 @@ describe('ComprehensiveBodyAnalysisSheet', () => {
       )
     })
 
-    expect(container.textContent).toContain('6 / 17')
-    expect(container.textContent).toContain('از ابتدا')
+    expect(container.textContent).toContain('۶ از ۱۷')
 
-    const badgeBtn = container.querySelector('button[title*="ویرایش از ابتدا"]')
+    const badgeBtn = container.querySelector('button[title="بازگشت به مرحله ۱"]')
     expect(badgeBtn).not.toBeNull()
 
     await act(async () => {
       badgeBtn.dispatchEvent(new MouseEvent('click', { bubbles: true }))
     })
 
-    expect(container.textContent).toContain('1 / 17')
-    expect(container.textContent).toContain('کارت چیه؟')
+    expect(container.textContent).toContain('۱ از ۱۷')
+    expect(container.textContent).toContain('فعالیت روزانه‌ات چطوره؟')
     root.unmount()
   })
 
@@ -271,7 +275,7 @@ describe('ComprehensiveBodyAnalysisSheet', () => {
       )
     })
 
-    expect(container.textContent).toContain('2 / 17')
+    expect(container.textContent).toContain('۲ از ۱۷')
 
     const prevBtn = container.querySelector('button[aria-label="مرحله قبل"]')
     const nextBtn = container.querySelector('button[aria-label="مرحله بعد"]')
@@ -279,16 +283,19 @@ describe('ComprehensiveBodyAnalysisSheet', () => {
     expect(nextBtn).not.toBeNull()
 
     // Step 2 -> Step 3
+    const scrollBody = container.querySelector('main.analysis-body')
+    scrollBody.scrollTop = 180
     await act(async () => {
       nextBtn.dispatchEvent(new MouseEvent('click', { bubbles: true }))
     })
-    expect(container.textContent).toContain('3 / 17')
+    expect(container.textContent).toContain('۳ از ۱۷')
+    expect(scrollBody.scrollTop).toBe(0)
 
     // Step 3 -> Step 2
     await act(async () => {
       prevBtn.dispatchEvent(new MouseEvent('click', { bubbles: true }))
     })
-    expect(container.textContent).toContain('2 / 17')
+    expect(container.textContent).toContain('۲ از ۱۷')
 
     root.unmount()
   })
@@ -312,7 +319,7 @@ describe('ComprehensiveBodyAnalysisSheet', () => {
       )
     })
 
-    expect(container.textContent).toContain('7 / 17')
+    expect(container.textContent).toContain('۷ از ۱۷')
     expect(container.textContent).toContain('گروه خونی')
 
     // Click on A+ blood type
@@ -353,7 +360,7 @@ describe('ComprehensiveBodyAnalysisSheet', () => {
       )
     })
 
-    expect(container.textContent).toContain('1 / 7')
+    expect(container.textContent).toContain('۱ از ۷')
     expect(container.textContent).toContain('سریع')
     expect(container.textContent).toContain('جامع')
     root.unmount()
@@ -372,7 +379,7 @@ describe('ComprehensiveBodyAnalysisSheet', () => {
       )
     })
 
-    expect(container.textContent).toContain('6 / 17')
+    expect(container.textContent).toContain('۶ از ۱۷')
     expect(container.textContent).toContain('استادیومتر قد بدنی')
     expect(container.textContent).toContain('میانگین جامعه')
     root.unmount()
@@ -391,7 +398,7 @@ describe('ComprehensiveBodyAnalysisSheet', () => {
       )
     })
 
-    expect(container.textContent).toContain('9 / 17')
+    expect(container.textContent).toContain('۹ از ۱۷')
     expect(container.textContent).toContain('مدت خواب شبانه')
     expect(container.textContent).toContain('سقف مصرف کافئین')
     root.unmount()
@@ -410,7 +417,7 @@ describe('ComprehensiveBodyAnalysisSheet', () => {
       )
     })
 
-    expect(container.textContent).toContain('14 / 17')
+    expect(container.textContent).toContain('۱۴ از ۱۷')
     expect(container.textContent).toContain('کرونومتر مدت جلسه تمرین')
     expect(container.textContent).toContain('هایپرتروفی')
     root.unmount()
@@ -438,7 +445,7 @@ describe('ComprehensiveBodyAnalysisSheet', () => {
     })
 
     expect(container.textContent).not.toContain('هدیه ویژه تکمیل پرونده')
-    expect(container.textContent).toContain('کارت چیه؟')
+    expect(container.textContent).toContain('فعالیت روزانه‌ات چطوره؟')
     root.unmount()
   })
 
@@ -455,7 +462,7 @@ describe('ComprehensiveBodyAnalysisSheet', () => {
       )
     })
 
-    expect(container.textContent).toContain('2 / 17')
+    expect(container.textContent).toContain('۲ از ۱۷')
     expect(container.textContent).toContain('مشخصات فردی و هویت')
     expect(container.textContent).toContain('نام و نام خانوادگی')
     expect(container.textContent).toContain('جنسیت')
@@ -464,58 +471,22 @@ describe('ComprehensiveBodyAnalysisSheet', () => {
     root.unmount()
   })
 
-  it('caps occupation multi-select: several at once allowed, never all, clearing allowed', async () => {
+  it('saves one daily work activity without changing the existing occupation', async () => {
     const root = createRoot(container)
-
-    await act(async () => {
-      root.render(
-        <ComprehensiveBodyAnalysisSheet
-          S={useStore.getState().S}
-          update={vi.fn()}
-          close={vi.fn()}
-          startAtStep={0}
-        />
-      )
-    })
-
-    const findBtn = label => Array.from(container.querySelectorAll('button')).find(
-      b => b.textContent.includes(label)
-    )
-    const click = async el => {
-      await act(async () => {
-        el.dispatchEvent(new MouseEvent('click', { bubbles: true }))
-      })
-    }
-
-    expect(container.textContent).toContain('هیچ موردی انتخاب نشده')
-
-    const all = OCCUPATION_OPTIONS.map(o => o.labelFa)
-    const lastLabel = all[all.length - 1]
-
-    // Select every option except the last one
-    for (const label of all.slice(0, -1)) {
-      await click(findBtn(label))
-    }
-
-    expect(container.textContent).toContain('۹ مورد انتخاب شده')
-    expect(findBtn(lastLabel).disabled).toBe(true)
-
-    // Deselecting re-opens the last option
-    await click(findBtn(all[0]))
-    expect(findBtn(lastLabel).disabled).toBe(false)
-
-    await click(findBtn(lastLabel))
-    expect(container.textContent).toContain('۹ مورد انتخاب شده')
-    expect(findBtn(all[0]).disabled).toBe(true)
-
-    // Clearing everything is allowed
-    for (const label of all.slice(1)) {
-      await click(findBtn(label))
-    }
-    expect(container.textContent).toContain('هیچ موردی انتخاب نشده')
-    expect(findBtn(lastLabel).disabled).toBe(false)
-
-    root.unmount()
+    const state = useStore.getState().S
+    state.profile.occupation = 'student'
+    state.profile.occupations = ['student']
+    const update = vi.fn(fn => fn(state))
+    await act(async () => root.render(<ComprehensiveBodyAnalysisSheet S={state} update={update} close={vi.fn()} startAtStep={0} />))
+    const options = container.querySelectorAll('.analysis-occupation-grid button')
+    expect(options).toHaveLength(6)
+    await act(async () => options[2].click())
+    expect(options[2].getAttribute('aria-pressed')).toBe('true')
+    await act(async () => container.querySelector('button[aria-label="مرحله بعد"]').click())
+    expect(state.profile.dailyActivityIntensity).toBe('light')
+    expect(state.profile.workActivityType).toBe('standing')
+    expect(state.profile.occupation).toBe('student')
+    await act(async () => root.unmount())
   })
 
   it('shows companion reaction on single-choice list selection and auto-advances to next step', async () => {
@@ -537,7 +508,7 @@ describe('ComprehensiveBodyAnalysisSheet', () => {
       )
     })
 
-    expect(container.textContent).toContain('4 / 17')
+    expect(container.textContent).toContain('۴ از ۱۷')
     expect(container.textContent).toContain('چقدر تجربه تمرین دارید؟')
 
     const optionBtn = Array.from(container.querySelectorAll('button')).find(
@@ -551,12 +522,12 @@ describe('ComprehensiveBodyAnalysisSheet', () => {
     await settle(400)
 
     expect(container.textContent).toContain('در حال رفتن به مرحله بعد')
-    expect(container.textContent).toContain('عبور سریع به مرحله بعد')
+    expect(container.textContent).toContain('برای عبور سریع روی صفحه ضربه بزنید')
 
     await settle(2600)
 
     // Auto-advanced to the goal step (5/17)
-    expect(container.textContent).toContain('5 / 17')
+    expect(container.textContent).toContain('۵ از ۱۷')
     expect(container.textContent).toContain('هدف اصلی از ورزش')
 
     root.unmount()

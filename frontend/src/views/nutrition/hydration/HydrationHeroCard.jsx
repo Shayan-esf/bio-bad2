@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import Icon from '@shared/ui/Icon.jsx'
 import CardIcon from '@shared/ui/CardIcon.jsx'
@@ -64,7 +65,7 @@ export function HydrationHeroCard({
               </div>
               <p className="m-0 mt-1 truncate text-[11px] text-(--label-2)">
                 {hyd.isMet
-                  ? (isFa ? 'هیدراتاسیون کامل ثبت شده است' : 'Daily hydration complete')
+                  ? (t("Daily hydration complete"))
                   : (isFa
                       ? `${toPersianDigits(hyd.deficitMl)} میلی‌لیتر مانده تا هدف روزانه`
                       : `${hyd.deficitMl} ml remaining to goal`)}
@@ -99,8 +100,8 @@ export function HydrationHeroCard({
           <div className="flex flex-wrap items-center gap-1.5">
             <span className="text-xs font-bold text-(--label-2)">
               {isToday
-                ? (isFa ? 'مصرف آب امروز' : 'Today Water Intake')
-                : (isFa ? 'مصرف آب این روز' : 'Day Water Intake')}
+                ? (t("Today Water Intake"))
+                : (t("Day Water Intake"))}
             </span>
             <span className={`rounded-full px-2 py-0.5 text-[10.5px] font-bold ${meta.badgeCls}`}>
               {isFa ? meta.fa : meta.en}
@@ -119,7 +120,7 @@ export function HydrationHeroCard({
 
           <div className="mt-1.5 text-[11px] font-semibold text-(--label-2)">
             {hyd.isMet
-              ? (isFa ? 'هدف روزانه به‌طور کامل تکمیل شد ✦' : 'Daily goal completed ✦')
+              ? (t("Daily goal completed ✦"))
               : (isFa
                   ? `${toPersianDigits(hyd.deficitMl)} ml (${toPersianDigits(pacing?.glassesLeft || Math.ceil(hyd.deficitMl / 250))} لیوان) تا هدف`
                   : `${hyd.deficitMl} ml (${pacing?.glassesLeft || Math.ceil(hyd.deficitMl / 250)} glasses) left`)}
@@ -204,7 +205,7 @@ export function HydrationHeroCard({
           {hyd.hasWorkout && intraTotal === 0 && (
             <span className="inline-flex items-center gap-1 rounded-lg border border-sky-500/20 bg-sky-500/10 px-2.5 py-1 text-[11px] font-bold text-sky-700 dark:text-sky-300">
               <Icon name="sparkles" size={12} />
-              {isFa ? 'شامل +۵۰۰ml بانس تمرین' : 'Includes +500ml workout bonus'}
+              {t("Includes +500ml workout bonus")}
             </span>
           )}
           {(hyd.electrolytes?.length || 0) > 0 && (

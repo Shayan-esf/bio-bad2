@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import React from 'react'
 import { motion } from 'framer-motion'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
@@ -36,7 +37,7 @@ function TierEmblem({ tier, diameter = 40, iconSize = 32 }) {
 function StageStrip({ achievement, isFa }) {
   const { stages, stageIndex, progressWithinStage } = achievement
   return (
-    <div className="w-full flex items-center px-1 mt-1" role="list" aria-label={isFa ? 'مراحل دستاورد' : 'Achievement stages'}>
+    <div className="w-full flex items-center px-1 mt-1" role="list" aria-label={t("Achievement stages")}>
       {stages.map((stage, i) => {
         const connector = i < stages.length - 1
         const filled = i < stageIndex
@@ -127,7 +128,7 @@ export default function StatAchievementPanel({
           progress={achievement.progressWithinStage}
           burstKey={achievement.burstKey}
           size={size}
-          title={isFa ? 'برای جشن مرحله ضربه بزنید' : 'Tap to celebrate this stage'}
+          title={t("Tap to celebrate this stage")}
         />
       </div>
 

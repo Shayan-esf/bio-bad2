@@ -1,7 +1,7 @@
 import { Trail } from '../../components/HealthScenes.jsx'
 import Icon from '@shared/ui/Icon.jsx'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
-import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
+import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import {
   HealthCardShell,
   HealthCardHeader,
@@ -58,10 +58,10 @@ export default function StepsActivityCard({
     <HealthCardShell variant="steps" toneClass="amber" dataTone="amber" onClick={onClick}>
       <HealthCardHeader
         share={isAvailable}
-        title={isFa ? 'گام‌شمار' : 'Steps'}
+        title={t("Steps")}
         icon="steps"
         iconColor="#F59E0B"
-        openLabel={isFa ? 'مشاهده جزئیات تحرک' : 'View mobility details'}
+        openLabel={t("View mobility details")}
         onOpen={onClick}
       />
 
@@ -71,25 +71,25 @@ export default function StepsActivityCard({
             <div>
               <strong className="hc-number">{fmt(steps.toLocaleString())}</strong>
               <span className="hc-unit">
-                {isFa ? 'از ' : 'of '}
+                {t("of ")}
                 {fmt(safeGoal.toLocaleString())}
-                {isFa ? ' گام' : ' steps'}
+                {t(" steps")}
               </span>
             </div>
           </div>
           {cadenceBadge}
-          <Trail percent={pct} label={isFa ? 'پیشرفت گام‌ها' : 'Step goal'} />
+          <Trail percent={pct} label={t("Step goal")} />
           <div className="walk-foot">
             <strong>
               {pct === 100
                 ? isFa
                   ? 'هدف تکمیل شد'
                   : 'Goal met'
-                : fmt((safeGoal - steps).toLocaleString()) + (isFa ? ' گام تا هدف' : ' steps left')}
+                : fmt((safeGoal - steps).toLocaleString()) + (t(" steps left"))}
             </strong>
             <span className="walk-pct">
               {fmt(pct)}
-              {isFa ? '٪ تحقق هدف' : '% complete'}
+              {t("% complete")}
             </span>
           </div>
         </div>
@@ -98,7 +98,7 @@ export default function StepsActivityCard({
           isFa={isFa}
           caption={
             emptyMessage ||
-            (isFa ? 'برای ثبت گام‌ها حسگر گوشی را فعال کنید' : 'Enable your step counter')
+            (t("Enable your step counter"))
           }
         />
       )}
@@ -109,7 +109,7 @@ export default function StepsActivityCard({
             e.stopPropagation()
             onRequestPhonePermission()
           }}
-          className="mt-3 w-full py-2.5 px-3 rounded-[14px] bg-[#0A090A] dark:bg-white text-white dark:text-[#0A090A] text-[11.5px] font-bold flex items-center justify-center gap-1.5 cursor-pointer transition-transform active:scale-[0.98]"
+          className="mt-2 ms-[50px] text-[11.5px] font-bold text-amber-700 dark:text-amber-300 inline-flex items-center gap-1.5 cursor-pointer"
         >
           <Icon name="steps" size={14} />
           <span>

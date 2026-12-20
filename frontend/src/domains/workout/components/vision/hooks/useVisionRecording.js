@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { t } from '@shared/lib/i18n/i18n.js'
 import { recordStream, videoType } from '../lib/vision-media.js'
 
 export function useVisionRecording({ videoRef, active, ready, pose, mirrored, targets, side, overlaySide, title, index, addClip }) {
@@ -40,7 +41,7 @@ export function useVisionRecording({ videoRef, active, ready, pose, mirrored, ta
       setSeconds(0)
       function failed() {
         if (session.current === current) stop()
-        setError('ضبط قطع شد. شمارش را ادامه بده.')
+        setError(t('Recording stopped. Continue counting.'))
       }
       recorder.result.then(blob => {
         if (current.summary) {
@@ -52,7 +53,7 @@ export function useVisionRecording({ videoRef, active, ready, pose, mirrored, ta
       })
     } catch {
       stop()
-      setError('ضبط روی این دستگاه شروع نشد.')
+      setError(t('Recording could not start on this device.'))
     }
   }, [active, ready, armed, videoRef, mirrored, title, index, side, targets, addClip, reduced])
 
@@ -66,7 +67,7 @@ export function useVisionRecording({ videoRef, active, ready, pose, mirrored, ta
     const hide = () => {
       if (document.hidden && session.current === current) {
         stop()
-        setError('ضبط با خروج از صفحه لغو شد.')
+        setError(t('Recording was cancelled when leaving the page.'))
       }
     }
     document.addEventListener('visibilitychange', hide)

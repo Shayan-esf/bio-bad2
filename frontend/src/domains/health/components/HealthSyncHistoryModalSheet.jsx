@@ -1,9 +1,10 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import Icon from '@shared/ui/Icon.jsx'
 import CardIcon from '@shared/ui/CardIcon.jsx'
 import { toPersianDigits, getPersianDate, formatPersianDateShort } from '@shared/lib/i18n/persian-date.js'
 
 function formatTime(timestamp, isFa) {
-  if (!timestamp) return isFa ? 'نامشخص' : 'Unknown'
+  if (!timestamp) return t("Unknown")
   const d = new Date(timestamp)
   const h = String(d.getHours()).padStart(2, '0')
   const m = String(d.getMinutes()).padStart(2, '0')
@@ -20,7 +21,7 @@ function formatTime(timestamp, isFa) {
 function timeAgo(timestamp, isFa) {
   if (!timestamp) return ''
   const diffSec = Math.floor((Date.now() - timestamp) / 1000)
-  if (diffSec < 60) return isFa ? 'همین الان' : 'Just now'
+  if (diffSec < 60) return t("Just now")
   const diffMin = Math.floor(diffSec / 60)
   if (diffMin < 60) return isFa ? `${toPersianDigits(diffMin)} دقیقه پیش` : `${diffMin}m ago`
   const diffHours = Math.floor(diffMin / 60)
@@ -90,7 +91,7 @@ export default function HealthSyncHistoryModalSheet({
             <CardIcon name="history" tone="emerald" size="md" />
             <div>
               <h2 className="m-0 text-[17px] font-black text-[var(--label)] tracking-tight">
-                {isFa ? 'تاریخچه همگام‌سازی سلامت' : 'Health Sync History'}
+                {t("Health Sync History")}
               </h2>
               <p className="m-0 text-[12px] text-[var(--label-2)] mt-0.5">
                 {isFa
@@ -103,7 +104,7 @@ export default function HealthSyncHistoryModalSheet({
             type="button"
             onClick={close}
             className="w-8 h-8 rounded-full bg-[var(--surface-2)] hover:bg-[var(--surface-3)] text-[var(--label-2)] flex items-center justify-center transition-all border border-[var(--border)] active:scale-95"
-            aria-label={isFa ? 'بستن' : 'Close'}
+            aria-label={t("Close")}
           >
             <Icon name="x" style={{ fontSize: 14 }} />
           </button>
@@ -117,7 +118,7 @@ export default function HealthSyncHistoryModalSheet({
               <div className="text-[12px] font-bold text-[var(--label)]">
                 {lastSyncAt > 0
                   ? (isFa ? `آخرین سینک: ${timeAgo(lastSyncAt, isFa)}` : `Last sync: ${timeAgo(lastSyncAt, isFa)}`)
-                  : (isFa ? 'آماده همگام‌سازی' : 'Ready to sync')}
+                  : (t("Ready to sync"))}
               </div>
               <div className="text-[11px] text-[var(--label-3)]">
                 {isFa
@@ -134,7 +135,7 @@ export default function HealthSyncHistoryModalSheet({
             className="px-3 py-1.5 rounded-xl bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 border border-emerald-500/25 text-[11.5px] font-extrabold flex items-center gap-1.5 transition-all active:scale-95 disabled:opacity-50"
           >
             <Icon name="history" className={syncing ? 'animate-spin' : ''} style={{ fontSize: 13 }} />
-            <span>{syncing ? (isFa ? 'در حال سینک...' : 'Syncing...') : (isFa ? 'سینک دستی' : 'Sync Now')}</span>
+            <span>{syncing ? (t("Syncing...")) : (t("Sync Now"))}</span>
           </button>
         </div>
 
@@ -154,7 +155,7 @@ export default function HealthSyncHistoryModalSheet({
               <Icon name="sensors" style={{ fontSize: 24 }} />
             </div>
             <h3 className="text-[14.5px] font-bold text-[var(--label)] m-0 mb-1">
-              {isFa ? 'هنوز همگام‌سازی ثبت نشده است' : 'No sync records yet'}
+              {t("No sync records yet")}
             </h3>
             <p className="text-[12px] text-[var(--label-2)] m-0 max-w-xs mx-auto leading-relaxed">
               {isFa
@@ -168,13 +169,13 @@ export default function HealthSyncHistoryModalSheet({
               className="mt-4 px-4 py-2 rounded-xl bg-emerald-500 text-white text-[12px] font-black inline-flex items-center gap-1.5 shadow-md shadow-emerald-500/20 active:scale-95 disabled:opacity-50"
             >
               <Icon name="history" className={syncing ? 'animate-spin' : ''} style={{ fontSize: 13 }} />
-              <span>{isFa ? 'شروع همگام‌سازی فوری' : 'Start Sync Now'}</span>
+              <span>{t("Start Sync Now")}</span>
             </button>
           </div>
         ) : (
           <div className="space-y-2.5">
             <div className="text-[11.5px] font-extrabold text-[var(--label-3)] px-1 mb-1">
-              {isFa ? 'گزارش رویدادهای اخیر (سمت سرور)' : 'Recent device reads'}
+              {t("Recent device reads")}
             </div>
 
             {history.map((item, idx) => (
@@ -191,7 +192,7 @@ export default function HealthSyncHistoryModalSheet({
                     </span>
                   </div>
                   <span className="text-[10px] font-black px-2 py-0.5 rounded-md bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
-                    {isFa ? 'موفق' : 'Success'}
+                    {t("Success")}
                   </span>
                 </div>
 
@@ -241,7 +242,7 @@ export default function HealthSyncHistoryModalSheet({
             onClick={close}
             className="w-full py-2.5 rounded-2xl bg-[var(--surface-2)] hover:bg-[var(--surface-3)] text-[var(--label)] text-[13px] font-black border border-[var(--border)] transition-all active:scale-[0.99]"
           >
-            {isFa ? 'بستن تاریخچه' : 'Close History'}
+            {t("Close History")}
           </button>
         </div>
       </div>

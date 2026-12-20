@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useStore } from '@store/core/useStore.js'
 import { useUI } from '@store/ui/useUI.js'
-import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
+import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import {
   FASTING_PROTOCOLS,
   normalizeFasting,
@@ -51,7 +51,7 @@ export default function FastingSetupSheet({
     if (reminder) { setReminder(false); return }
     const ok = await ensureNotifyPermission()
     if (!ok) {
-      if (toast) toast(isFa ? 'اجازه اعلان داده نشد' : 'Notification permission was not granted')
+      if (toast) toast(t("Notification permission was not granted"))
       return
     }
     setReminder(true)
@@ -59,7 +59,7 @@ export default function FastingSetupSheet({
 
   const confirm = () => {
     if (mode === 'past' && minutes == null) {
-      if (toast) toast(isFa ? 'یک ساعت معتبر انتخاب کن' : 'Pick a valid time')
+      if (toast) toast(t("Pick a valid time"))
       return
     }
     onConfirm({ protocol: protocolId, startMs, reminder })
@@ -103,15 +103,15 @@ export default function FastingSetupSheet({
             <div>
               <h3 style={{ margin: 0, fontSize: 16, fontWeight: 800, color: 'var(--label)' }}>
                 {initialStartMs
-                  ? (isFa ? 'اصلاح ساعت شروع فست' : 'Correct fast start time')
-                  : (isFa ? 'تنظیم فستینگ' : 'Set up your fast')}
+                  ? (t("Correct fast start time"))
+                  : (t("Set up your fast"))}
               </h3>
               <div className="muted small" style={{ fontSize: 11, marginTop: 2 }}>
-                {isFa ? 'پروتکل و نقطه شروع را انتخاب کن' : 'Pick a protocol and where the fast begins'}
+                {t("Pick a protocol and where the fast begins")}
               </div>
             </div>
           </div>
-          <button type="button" onClick={onClose} className="iconbtn" style={{ width: 32, height: 32 }} aria-label={isFa ? 'بستن' : 'Close'}>
+          <button type="button" onClick={onClose} className="iconbtn" style={{ width: 32, height: 32 }} aria-label={t("Close")}>
             <Icon name="xmark" />
           </button>
         </div>
@@ -181,7 +181,7 @@ export default function FastingSetupSheet({
             <CaffeineTimePicker24
               value={timeStr}
               onChange={setTimeStr}
-              label={isFa ? 'ساعت شروع فست' : 'Fast start time'}
+              label={t("Fast start time")}
               themeColor={BLUE}
             />
           </div>
@@ -199,14 +199,14 @@ export default function FastingSetupSheet({
         >
           <PreviewRow
             icon={initialIsFasting ? 'timer' : 'utensils'}
-            label={initialIsFasting ? (isFa ? 'پایان فست' : 'Fast ends') : (isFa ? 'پایان پنجره غذا' : 'Eating window ends')}
+            label={initialIsFasting ? (t("Fast ends")) : (t("Eating window ends"))}
             value={formatClock(preview.endMs, { isFa }).text}
             strong
           />
           {initialIsFasting && (
             <PreviewRow
               icon="utensils"
-              label={isFa ? 'پایان پنجره غذا' : 'Eating window ends'}
+              label={t("Eating window ends")}
               value={formatClock(preview.eatEndMs, { isFa }).text}
             />
           )}
@@ -241,7 +241,7 @@ export default function FastingSetupSheet({
           >
             <span style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 12, fontWeight: 700, color: 'var(--label)' }}>
               <Icon name="bell" style={{ fontSize: 14 }} className={reminder ? 'text-blue-500' : 'text-[var(--label-3)]'} />
-              {isFa ? 'یادآور پایان فست' : 'End-of-fast reminder'}
+              {t("End-of-fast reminder")}
             </span>
             <span
               style={{
@@ -293,8 +293,8 @@ export default function FastingSetupSheet({
           <Icon name={initialStartMs ? 'check' : 'play'} style={{ fontSize: 16 }} />
           <span>
             {initialStartMs
-              ? (isFa ? 'ذخیره ساعت شروع' : 'Save start time')
-              : (isFa ? 'ثبت و شروع فست' : 'Save and start fast')}
+              ? (t("Save start time"))
+              : (t("Save and start fast"))}
           </span>
         </button>
       </div>

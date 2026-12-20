@@ -1,7 +1,7 @@
 import { HeartGlow } from '../../components/HealthScenes.jsx'
 import VitalTrend from '../../components/VitalTrend.jsx'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
-import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
+import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import {
   HealthCardShell,
   HealthCardHeader,
@@ -35,10 +35,10 @@ export default function HeartRateCard({
     <HealthCardShell variant="heart" toneClass="pink" dataTone="pink" onClick={onClick}>
       <HealthCardHeader
         share={isAvailable}
-        title={isFa ? 'ضربان قلب' : 'Heart Rate'}
+        title={t("Heart Rate")}
         icon="heartPulse"
         iconColor="#FF5664"
-        openLabel={isFa ? 'مشاهده جزئیات ضربان قلب' : 'View heart rate details'}
+        openLabel={t("View heart rate details")}
         onOpen={onClick}
       />
 
@@ -69,7 +69,7 @@ export default function HeartRateCard({
         <HealthEmpty
           isFa={isFa}
           caption={
-            isFa ? 'برای ثبت ضربان پایشگر را متصل کنید' : 'Connect a tracker to measure your pulse'
+            t("Connect a tracker to measure your pulse")
           }
         />
       )}

@@ -9,7 +9,7 @@ import {
   YAxis,
   Tooltip,
 } from 'recharts'
-import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
+import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import CardIcon from '@shared/ui/CardIcon.jsx'
 import Icon from '@shared/ui/Icon.jsx'
@@ -79,7 +79,7 @@ export default function StepsHourlyCard({
         <div className="flex items-center gap-2.5 min-w-0">
           <CardIcon name="clock" tone="blue" size="sm" />
           <h3 className="text-[18px] font-black text-[var(--label)] m-0 truncate">
-            {isFa ? 'توزیع گام‌های روز' : 'Hourly Steps'}
+            {t("Hourly Steps")}
           </h3>
         </div>
 
@@ -94,7 +94,7 @@ export default function StepsHourlyCard({
                 : 'text-[var(--label-2)] hover:text-[var(--label)]'
             }`}
           >
-            {isFa ? 'ساعتی' : 'Hourly'}
+            {t("Hourly")}
           </button>
           <button
             type="button"
@@ -105,7 +105,7 @@ export default function StepsHourlyCard({
                 : 'text-[var(--label-2)] hover:text-[var(--label)]'
             }`}
           >
-            {isFa ? 'تجمعی' : 'Cumulative'}
+            {t("Cumulative")}
           </button>
         </div>
       </div>
@@ -123,7 +123,7 @@ export default function StepsHourlyCard({
         {selectedHour === peakHour.hour && chartMode === 'hourly' && (
           <span className="ms-auto inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-400 text-[10px] font-extrabold">
             <Icon name="trophy" size={11} />
-            {isFa ? 'اوج فعالیت' : 'Peak Hour'}
+            {t("Peak Hour")}
           </span>
         )}
       </div>
@@ -133,10 +133,10 @@ export default function StepsHourlyCard({
         {hoursData.length === 0 || cumulativeTotal === 0 ? (
           <div className="h-full w-full flex flex-col items-center justify-center p-4 text-center rounded-2xl border border-dashed border-slate-200 dark:border-white/10 bg-slate-50/50 dark:bg-slate-800/40">
             <span className="text-xs font-bold text-slate-800 dark:text-slate-200">
-              {isFa ? 'داده گام‌شمار برای این روز ثبت نشده است' : 'No steps recorded for this day'}
+              {t("No steps recorded for this day")}
             </span>
             <span className="text-[10px] text-slate-400 dark:text-slate-500 mt-1">
-              {isFa ? 'با اتصال ساعت یا گوشی، گام‌های روزانه اینجا نمایش داده می‌شود' : 'Connect tracker or phone to stream daily steps'}
+              {t("Connect tracker or phone to stream daily steps")}
             </span>
           </div>
         ) : (
@@ -167,7 +167,7 @@ export default function StepsHourlyCard({
                       <div className="p-2 rounded-xl bg-slate-900/90 text-white text-[11px] shadow-lg backdrop-blur-xs border border-white/10">
                         <div className="font-bold">{d.label}</div>
                         <div className="text-emerald-400 font-extrabold mt-0.5">
-                          {stepsFormatNumber(d.steps)} {isFa ? 'گام' : 'steps'}
+                          {stepsFormatNumber(d.steps)} {t("steps")}
                         </div>
                       </div>
                     )
@@ -214,7 +214,7 @@ export default function StepsHourlyCard({
                       <div className="p-2 rounded-xl bg-slate-900/90 text-white text-[11px] shadow-lg backdrop-blur-xs border border-white/10">
                         <div className="font-bold">{d.label}</div>
                         <div className="text-emerald-400 font-extrabold mt-0.5">
-                          {stepsFormatNumber(d.cumulative)} {isFa ? 'گام انباشته' : 'cumulative'}
+                          {stepsFormatNumber(d.cumulative)} {t("cumulative")}
                         </div>
                       </div>
                     )

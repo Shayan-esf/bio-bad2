@@ -9,7 +9,7 @@ export function FinishTopBar({ isFa, close, onWheel }) {
   return (
     <div className="finish-topbar" onWheel={onWheel}>
       <h2 className="finish-topbar-title">
-        {isFa ? 'خلاصه تمرین' : 'Workout summary'}
+        {t("Workout summary")}
       </h2>
       <button
         type="button"

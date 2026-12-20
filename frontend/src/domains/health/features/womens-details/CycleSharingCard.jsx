@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
-import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
+import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import Icon from '@shared/ui/Icon.jsx'
 import CardHeader from '@shared/ui/CardHeader.jsx'
 import {
@@ -201,7 +201,7 @@ function FriendCycleDetail({ friend, phase, daysToPeriod, isFa }) {
       <div className="grid grid-cols-3 gap-2 mt-2.5 text-center">
         <div>
           <span className="text-[8.5px] text-[#777677] dark:text-slate-400 block">
-            {isFa ? 'روز چرخه' : 'Cycle day'}
+            {t("Cycle day")}
           </span>
           <span className="text-[11px] font-extrabold text-[#0A090A] dark:text-white block mt-0.5">
             {isFa
@@ -212,7 +212,7 @@ function FriendCycleDetail({ friend, phase, daysToPeriod, isFa }) {
 
         <div>
           <span className="text-[8.5px] text-[#777677] dark:text-slate-400 block">
-            {isFa ? 'فاز' : 'Phase'}
+            {t("Phase")}
           </span>
           <span
             className="text-[11px] font-extrabold block mt-0.5"
@@ -224,12 +224,12 @@ function FriendCycleDetail({ friend, phase, daysToPeriod, isFa }) {
 
         <div>
           <span className="text-[8.5px] text-[#777677] dark:text-slate-400 block">
-            {canPredict ? (isFa ? 'تا پریود' : 'To period') : (isFa ? 'پیش‌بینی' : 'Forecast')}
+            {canPredict ? (t("To period")) : (t("Forecast"))}
           </span>
           <span className="text-[11px] font-extrabold text-[#0A090A] dark:text-white block mt-0.5 truncate">
             {canPredict
               ? (isFa ? `${toPersianDigits(daysToPeriod)} روز` : `${daysToPeriod}d`)
-              : (isFa ? 'به اشتراک نگذاشته' : 'Not shared')}
+              : (t("Not shared"))}
           </span>
         </div>
       </div>
@@ -323,7 +323,7 @@ export default function CycleSharingCard({
     <div className="rounded-[24px] bg-white dark:bg-slate-900 border border-black/[0.04] dark:border-white/10 shadow-[0_2px_12px_rgba(0,0,0,0.03)] p-4 text-start mb-4">
       {/* 1. Header */}
       <CardHeader
-        title={isFa ? 'اشتراک و همراهی' : 'Sharing & Companions'}
+        title={t("Sharing & Companions")}
         icon="users"
         tone="pink"
         showOpen={false}
@@ -375,9 +375,9 @@ export default function CycleSharingCard({
               const isOpen = expandedCompanionId === comp.id
               const compScopes = comp.scopes || []
               const summaryText = comp.pending
-                ? (isFa ? 'در انتظار تأیید دعوت' : 'Pending invite')
+                ? (t("Pending invite"))
                 : compScopes.length === 0
-                ? (isFa ? 'چیزی به اشتراک گذاشته نشده' : 'Nothing shared')
+                ? (t("Nothing shared"))
                 : compScopes
                     .map((s) => SHARE_SCOPES.find((item) => item.id === s)?.[isFa ? 'labelFa' : 'labelEn'] || s)
                     .join(' • ')
@@ -404,7 +404,7 @@ export default function CycleSharingCard({
                         </span>
                         {comp.pending && (
                           <span className="px-1.5 py-0.5 rounded-[7px] bg-[#FFB703]/16 text-[#FFB703] text-[8.5px] font-extrabold">
-                            {isFa ? 'در انتظار' : 'Pending'}
+                            {t("Pending")}
                           </span>
                         )}
                       </div>
@@ -473,7 +473,7 @@ export default function CycleSharingCard({
                             onClick={() => setConfirmRemoveId(null)}
                             className="text-[10px] font-bold text-[#777677] dark:text-slate-300 px-2.5 py-1.5 rounded-lg cursor-pointer"
                           >
-                            {isFa ? 'انصراف' : 'Cancel'}
+                            {t("Cancel")}
                           </button>
                         )}
                         <button
@@ -488,8 +488,8 @@ export default function CycleSharingCard({
                           <Icon name={confirmRemoveId === comp.id ? 'check' : 'trash'} size={12} />
                           <span>
                             {confirmRemoveId === comp.id
-                              ? (isFa ? 'تأیید قطع اشتراک' : 'Confirm Revoke')
-                              : (isFa ? 'قطع اشتراک' : 'Revoke Access')}
+                              ? (t("Confirm Revoke"))
+                              : (t("Revoke Access"))}
                           </span>
                         </button>
                       </div>
@@ -506,7 +506,7 @@ export default function CycleSharingCard({
             className="w-full h-[42px] rounded-[14px] border border-dashed border-[#FF4D6D]/40 bg-[#FF4D6D]/5 hover:bg-[#FF4D6D]/10 text-[#FF4D6D] text-[11px] font-extrabold flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
           >
             <Icon name="plus" size={15} />
-            <span>{isFa ? 'دعوت همراه جدید' : 'Invite New Companion'}</span>
+            <span>{t("Invite New Companion")}</span>
           </button>
         </div>
       ) : (
@@ -598,7 +598,7 @@ export default function CycleSharingCard({
                     {canSeeSymptoms && Array.isArray(friend.symptoms) && friend.symptoms.length > 0 && (
                       <div className="flex items-center gap-2 flex-wrap">
                         <span className="text-[10px] font-extrabold text-[#777677] dark:text-slate-400">
-                          {isFa ? 'علائم امروزش:' : "Today's symptoms:"}
+                          {t("Today's symptoms:")}
                         </span>
                         <div className="flex flex-wrap gap-1.5">
                           {friend.symptoms.map((sym, idx) => (
@@ -626,7 +626,7 @@ export default function CycleSharingCard({
                       <Icon name={showingCycle ? 'chevronUp' : 'activity'} size={15} />
                       <span>
                         {showingCycle
-                          ? (isFa ? 'بستن جزئیات چرخه' : 'Close cycle details')
+                          ? (t("Close cycle details"))
                           : (isFa ? `جزئیات چرخه‌ی ${friend.name}` : `${friend.name}'s cycle details`)}
                       </span>
                     </button>
@@ -644,7 +644,7 @@ export default function CycleSharingCard({
                     {/* Quick Nudge Chips */}
                     <div>
                       <span className="text-[10px] font-extrabold text-[#777677] dark:text-slate-400 block mb-2">
-                        {isFa ? 'یک پیام کوتاه بفرست' : 'Send a short message'}
+                        {t("Send a short message")}
                       </span>
                       <div className="flex gap-[7px] overflow-x-auto pb-1">
                         {SUPPORT_MESSAGES.map((msg, idx) => (

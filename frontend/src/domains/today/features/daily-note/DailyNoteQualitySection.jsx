@@ -25,10 +25,10 @@ export default function DailyNoteQualitySection({ quality, onSelectQuality }) {
           <CardIcon name="dumbbell" tone="blue" size="md" />
           <div className="min-w-0">
             <h3 className="text-sm font-black text-[var(--label)] m-0 truncate">
-              {isFa ? '۲. کیفیت تمرین و بازخورد جلسه' : t('2. Workout Quality')}
+              {t("2. Workout Quality")}
             </h3>
             <p className="text-xs text-[var(--label-3)] m-0 mt-0.5 truncate font-medium">
-              {isFa ? 'میزان تمرکز، توان زیر وزنه یا استراحت' : t('Focus, bar speed and exertion feel')}
+              {t("Focus, bar speed and exertion feel")}
             </p>
           </div>
         </div>

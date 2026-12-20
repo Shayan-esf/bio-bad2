@@ -1,5 +1,5 @@
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
-import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
+import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import Icon from '@shared/ui/Icon.jsx'
 
 export default function FatBurnMiniMetricsRow({ data }) {
@@ -11,9 +11,9 @@ export default function FatBurnMiniMetricsRow({ data }) {
   const metrics = [
     {
       id: 'z2Time',
-      title: isFa ? 'زمان زون ۲' : 'Zone 2 Time',
+      title: t("Zone 2 Time"),
       value: hasData ? toPersianDigits(z2Mins) : '--',
-      unit: isFa ? 'دقیقه' : 'min',
+      unit: t("min"),
       icon: 'stopwatch',
       badge: 'from-emerald-500 to-teal-400 shadow-emerald-500/25',
       glow: 'from-emerald-500 to-teal-400',
@@ -21,7 +21,7 @@ export default function FatBurnMiniMetricsRow({ data }) {
     },
     {
       id: 'targetBpm',
-      title: isFa ? 'محدوده بهینه' : 'Target Zone',
+      title: t("Target Zone"),
       value: isFa ? `${toPersianDigits(110)}-${toPersianDigits(135)}` : '110-135',
       unit: 'BPM',
       icon: 'heartPulse',
@@ -31,7 +31,7 @@ export default function FatBurnMiniMetricsRow({ data }) {
     },
     {
       id: 'aerobicCal',
-      title: isFa ? 'کالری هوازی' : 'Aerobic Energy',
+      title: t("Aerobic Energy"),
       value: hasData ? toPersianDigits(aerobicCalories) : '--',
       unit: 'kcal',
       icon: 'flame',

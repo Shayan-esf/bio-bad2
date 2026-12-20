@@ -1,5 +1,5 @@
 import { expect, it, vi } from 'vitest'
-import { BODY_PROFILES, curlSide, drawMuscles, muscleTargets, resolveAthleteProfile, visibleTargets } from './muscle-overlay.js'
+import { BODY_PROFILES, curlSide, detectBodyFacing, drawMuscles, getHiddenMuscleHint, muscleTargets, resolveAthleteProfile, visibleTargets } from './muscle-overlay.js'
 import { setCaption, drawBiopadOutro } from './vision-media.js'
 
 it('keeps the active curl arm through the return, and allows bilateral curls', () => {
@@ -102,10 +102,11 @@ it('separates male and female muscle anatomy (chest, abs, glutes, waist contour)
     return ctx
   }
   const landmarks = Array.from({ length: 33 }, () => ({ x: .5, y: .5, visibility: .1 }))
-  landmarks[11] = { x: .38, y: .22, visibility: .95 }
-  landmarks[12] = { x: .62, y: .22, visibility: .95 }
-  landmarks[23] = { x: .42, y: .56, visibility: .95 }
-  landmarks[24] = { x: .58, y: .56, visibility: .95 }
+  // Facing camera in raw MediaPipe coords: anatomical left (11/23) has larger x than right (12/24)
+  landmarks[11] = { x: .62, y: .22, visibility: .95 }
+  landmarks[12] = { x: .38, y: .22, visibility: .95 }
+  landmarks[23] = { x: .58, y: .56, visibility: .95 }
+  landmarks[24] = { x: .42, y: .56, visibility: .95 }
 
   const maleCtx = makeMockCtx()
   const femaleCtx = makeMockCtx()
@@ -213,4 +214,67 @@ it('animates the Biopad outro: opens logo, shows @biopadto handle, then closes c
   drawBiopadOutro(end, 1)
   expect(end.fillText).not.toHaveBeenCalled()
   expect(end.stroke).not.toHaveBeenCalled()
+})
+
+it('hides back muscles when facing front and hides front muscles when facing back', () => {
+  const makeMockCtx = () => {
+    const grad = () => ({ addColorStop: vi.fn() })
+    const ctx = {
+      canvas: { width: 400, height: 600 },
+      createLinearGradient: vi.fn(grad),
+      createRadialGradient: vi.fn(grad),
+    }
+    for (const m of ['save', 'restore', 'translate', 'rotate', 'beginPath', 'moveTo', 'bezierCurveTo', 'quadraticCurveTo', 'fill', 'stroke', 'clip', 'fillRect']) {
+      ctx[m] = vi.fn()
+    }
+    return ctx
+  }
+
+  // Raw MediaPipe coords facing camera: left shoulder/hip (11/23) on viewer's right (larger x)
+  const frontLm = Array.from({ length: 33 }, () => ({ x: .5, y: .5, visibility: .1 }))
+  frontLm[11] = { x: .64, y: .22, visibility: .95 }
+  frontLm[12] = { x: .36, y: .22, visibility: .95 }
+  frontLm[23] = { x: .58, y: .58, visibility: .95 }
+  frontLm[24] = { x: .42, y: .58, visibility: .95 }
+
+  // Turned away (back to camera): left shoulder/hip (11/23) on viewer's left (smaller x)
+  const backLm = Array.from({ length: 33 }, () => ({ x: .5, y: .5, visibility: .1 }))
+  backLm[11] = { x: .36, y: .22, visibility: .95 }
+  backLm[12] = { x: .64, y: .22, visibility: .95 }
+  backLm[23] = { x: .42, y: .58, visibility: .95 }
+  backLm[24] = { x: .58, y: .58, visibility: .95 }
+
+  // Side profile (shoulders stacked horizontally)
+  const sideLm = Array.from({ length: 33 }, () => ({ x: .5, y: .5, visibility: .1 }))
+  sideLm[11] = { x: .50, y: .22, visibility: .95 }
+  sideLm[12] = { x: .52, y: .22, visibility: .95 }
+  sideLm[23] = { x: .50, y: .58, visibility: .95 }
+  sideLm[24] = { x: .52, y: .58, visibility: .95 }
+
+  expect(detectBodyFacing(frontLm)).toBe('front')
+  expect(detectBodyFacing(backLm)).toBe('back')
+  expect(detectBodyFacing(sideLm)).toBe('side')
+
+  // Back muscles must NOT render on the chest when facing front
+  const frontBackMuscle = makeMockCtx()
+  drawMuscles(frontBackMuscle, { poseVisible: true, romPct: 60, landmarks: frontLm }, ['upper-back', 'lower-back'], null, true, 0, null, 'male')
+  expect(frontBackMuscle.fill).not.toHaveBeenCalled()
+  expect(getHiddenMuscleHint(['upper-back'], 'front')).toContain('پشت به دوربین')
+
+  // Trapezius facing front draws only the upper collar ridge (1 segment per side), not mid/lower back
+  const frontTraps = makeMockCtx()
+  drawMuscles(frontTraps, { poseVisible: true, romPct: 60, landmarks: frontLm }, ['trapezius'], 'L', true, 0, null, 'male')
+  expect(frontTraps.clip).toHaveBeenCalledTimes(1)
+
+  // Back muscles DO render when turned away
+  const backBackMuscle = makeMockCtx()
+  drawMuscles(backBackMuscle, { poseVisible: true, romPct: 60, landmarks: backLm }, ['upper-back'], 'L', true, 0, null, 'male')
+  expect(backBackMuscle.clip).toHaveBeenCalledTimes(2)
+  expect(getHiddenMuscleHint(['upper-back'], 'back')).toBeNull()
+
+  // Front muscles (chest) must NOT render on the back when turned away
+  const backChest = makeMockCtx()
+  drawMuscles(backChest, { poseVisible: true, romPct: 60, landmarks: backLm }, ['chest'], null, true, 0, null, 'male')
+  expect(backChest.fill).not.toHaveBeenCalled()
+  expect(getHiddenMuscleHint(['chest'], 'back')).toContain('روبه‌روی دوربین')
 })

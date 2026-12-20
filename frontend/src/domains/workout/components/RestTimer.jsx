@@ -114,8 +114,8 @@ export default function RestTimer({ inline = false }) {
   const { done: doneSets, total: totalSets } = sessionSetCounts(active)
 
   const clockText = timer.ready ? t('Ready') : clock(timer.left)
-  const elapsedLabel = isFa ? 'زمان تمرین' : 'ELAPSED'
-  const setsLabel = isFa ? 'ست‌ها' : 'SETS'
+  const elapsedLabel = t("ELAPSED")
+  const setsLabel = t("SETS")
 
   return (
     <div
@@ -134,7 +134,7 @@ export default function RestTimer({ inline = false }) {
           type="button"
           className="rt-pill adj"
           onClick={() => addRest(-15)}
-          aria-label={isFa ? 'کاهش ۱۵ ثانیه' : 'Subtract 15 seconds'}
+          aria-label={t("Subtract 15 seconds")}
         >
           −15
         </button>
@@ -149,7 +149,7 @@ export default function RestTimer({ inline = false }) {
           className="rt-pill adj"
           disabled={!timer.ready && timer.left >= REST_MAX}
           onClick={() => addRest(15)}
-          aria-label={isFa ? 'افزایش ۱۵ ثانیه' : 'Add 15 seconds'}
+          aria-label={t("Add 15 seconds")}
         >
           +15
         </button>

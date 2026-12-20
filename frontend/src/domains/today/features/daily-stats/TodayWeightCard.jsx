@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
 import { weekStartOf, todayISO } from '@shared/lib/i18n/format.js'
-import { getLang, baseLang } from '@shared/lib/i18n/i18n.js'
+import { t, getLang, baseLang } from '@shared/lib/i18n/i18n.js'
 import { weeklyWeights } from '../../../workout/lib/history/bodyweight.js'
 import { bwSheet } from '@app/sheets.jsx'
 import Icon from '@shared/ui/Icon.jsx'
@@ -24,8 +24,8 @@ export default function TodayWeightCard({ S, nav }) {
   const isLoggedToday = latest.d === todayISO()
   const points = list.slice(0, 14).reverse()
   const action = isLoggedToday
-    ? (isFa ? 'ویرایش وزن امروز' : 'Edit today’s weight')
-    : (isFa ? 'ثبت وزن امروز' : 'Log today’s weight')
+    ? (t("Edit today’s weight"))
+    : (t("Log today’s weight"))
 
   return (
     <section className="card card-energy relative flex flex-col gap-3 overflow-hidden rounded-3xl border border-amber-500/20 bg-[var(--surface)] !p-3.5 shadow-sm sm:!p-4 dark:border-amber-400/15">
@@ -34,7 +34,7 @@ export default function TodayWeightCard({ S, nav }) {
         <WeightSparklineChart key={latest.d} {...{ points, isFa, unit, targetW }} />
       ) : (
         <p className="m-0 text-xs leading-5 text-[var(--label-2)]">
-          {isFa ? 'با ثبت وزن در روزی دیگر، نمودار تغییرات را می‌بینید.' : 'Log another day to see your weight trend.'}
+          {t("Log another day to see your weight trend.")}
         </p>
       )}
       <WeightBiometricsGrid

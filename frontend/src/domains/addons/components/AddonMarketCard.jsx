@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import React from 'react'
 import Icon from '@shared/ui/Icon.jsx'
 import { ADDON_ACCESS } from '@domains/addons/lib/addons-data.js'
@@ -19,10 +20,10 @@ export default function AddonMarketCard({
   const name = isFa ? addon.name : addon.englishName
   const primaryColor = addon.colors?.[0] || '#0284C7'
   const secondaryColor = addon.colors?.[1] || primaryColor
-  const detailsLabel = isFa ? 'جزئیات' : 'Details'
+  const detailsLabel = t("Details")
   const actionLabel = hasAccess
-    ? (isFa ? 'فعال‌سازی' : 'Activate')
-    : (isFa ? 'ارتقای اشتراک' : 'Upgrade')
+    ? (t("Activate"))
+    : (t("Upgrade"))
 
   return (
     <article
@@ -65,11 +66,11 @@ export default function AddonMarketCard({
         <div className="flex min-w-0 flex-wrap items-center gap-2 text-[11px]">
           {isActive ? (
             <span className="rounded-lg bg-emerald-500/12 px-2.5 py-1 font-bold text-emerald-700 dark:text-emerald-300">
-              {isFa ? 'فعال' : 'Active'}
+              {t("Active")}
             </span>
           ) : isDisabled ? (
             <span className="rounded-lg bg-[var(--surface-2)] px-2.5 py-1 font-bold text-[var(--label-2)]">
-              {isFa ? 'غیرفعال' : 'Off'}
+              {t("Off")}
             </span>
           ) : (
             <span className="rounded-lg px-2.5 py-1 font-bold" style={{ background: accessMeta.bg, color: accessMeta.color }}>
@@ -79,7 +80,7 @@ export default function AddonMarketCard({
           {addon.needs !== 'phone' && (
             <span className="inline-flex items-center gap-1 text-[var(--label-3)] font-medium">
               <Icon name="sensors" size={12} />
-              {isFa ? 'نیاز به مچ‌بند' : 'Band required'}
+              {t("Band required")}
             </span>
           )}
         </div>

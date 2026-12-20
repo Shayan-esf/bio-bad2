@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import React, { useState } from 'react'
 import Icon from '@shared/ui/Icon.jsx'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
@@ -39,7 +40,7 @@ export default function AccountBiometricsSection({
   return (
     <div>
       <div className="text-[11.5px] font-extrabold text-[var(--label-3)] mb-2 px-1 flex items-center justify-between">
-        <span>{isFa ? 'مشخصات بدنی، بیومتریک و ابعاد' : 'Physical & Physiological Metrics'}</span>
+        <span>{t("Physical & Physiological Metrics")}</span>
       </div>
       <div className="rounded-2xl bg-[var(--surface-card)] border border-black/5 dark:border-white/5 divide-y divide-[var(--sep)] shadow-sm overflow-hidden">
         {/* Height */}
@@ -47,8 +48,8 @@ export default function AccountBiometricsSection({
           <div className="flex items-center gap-2.5">
             <Icon name="ruler" style={{ fontSize: 16, color: '#0284C7' }} />
             <div>
-              <div className="text-[12.5px] font-bold text-[var(--label)]">{isFa ? 'قد' : 'Height'}</div>
-              <div className="text-[10px] text-[var(--label-3)]">{isFa ? 'برای محاسبه BMI و کالری پایه' : 'For BMI & BMR'}</div>
+              <div className="text-[12.5px] font-bold text-[var(--label)]">{t("Height")}</div>
+              <div className="text-[10px] text-[var(--label-3)]">{t("For BMI & BMR")}</div>
             </div>
           </div>
           <div className="flex items-center gap-2">
@@ -73,8 +74,8 @@ export default function AccountBiometricsSection({
           <div className="flex items-center gap-2.5">
             <Icon name="scale" style={{ fontSize: 16, color: '#0284C7' }} />
             <div>
-              <div className="text-[12.5px] font-bold text-[var(--label)]">{isFa ? 'وزن کنونی' : 'Current Weight'}</div>
-              <div className="text-[10px] text-[var(--label-3)]">{isFa ? 'محاسبه پروتئین و آب مصرفی' : 'For Protein & Hydration'}</div>
+              <div className="text-[12.5px] font-bold text-[var(--label)]">{t("Current Weight")}</div>
+              <div className="text-[10px] text-[var(--label-3)]">{t("For Protein & Hydration")}</div>
             </div>
           </div>
           <div className="flex items-center gap-2">
@@ -99,8 +100,8 @@ export default function AccountBiometricsSection({
           <div className="flex items-center gap-2.5">
             <Icon name="target" style={{ fontSize: 16, color: '#10B981' }} />
             <div>
-              <div className="text-[12.5px] font-bold text-[var(--label)]">{isFa ? 'وزن هدف' : 'Target Weight'}</div>
-              <div className="text-[10px] text-[var(--label-3)]">{isFa ? 'نقطه هدف تناسب اندام' : 'Goal Bodyweight'}</div>
+              <div className="text-[12.5px] font-bold text-[var(--label)]">{t("Target Weight")}</div>
+              <div className="text-[10px] text-[var(--label-3)]">{t("Goal Bodyweight")}</div>
             </div>
           </div>
           <div className="flex items-center gap-2">
@@ -125,8 +126,8 @@ export default function AccountBiometricsSection({
           <div className="flex items-center gap-2.5">
             <Icon name="drop" style={{ fontSize: 16, color: '#EF4444' }} />
             <div>
-              <div className="text-[12.5px] font-bold text-[var(--label)]">{isFa ? 'گروه خونی' : 'Blood Type'}</div>
-              <div className="text-[10px] text-[var(--label-3)]">{isFa ? 'در کارت اضطراری سلامت' : 'In Emergency Card'}</div>
+              <div className="text-[12.5px] font-bold text-[var(--label)]">{t("Blood Type")}</div>
+              <div className="text-[10px] text-[var(--label-3)]">{t("In Emergency Card")}</div>
             </div>
           </div>
           <select
@@ -137,7 +138,7 @@ export default function AccountBiometricsSection({
             }}
             className="bg-[var(--surface-2)] text-[var(--label)] text-[12px] font-black rounded-xl px-2.5 py-1 border border-black/5 dark:border-white/5 cursor-pointer"
           >
-            <option value="">{isFa ? 'انتخاب کنید' : 'Select'}</option>
+            <option value="">{t("Select")}</option>
             {BLOOD_TYPES.map(bt => (
               <option key={bt} value={bt}>
                 {bt}
@@ -152,7 +153,7 @@ export default function AccountBiometricsSection({
             <Icon name="chart" style={{ fontSize: 16, color: bmiInfo.color }} />
             <div>
               <div className="text-[12.5px] font-extrabold text-[var(--label)]">
-                {isFa ? 'شاخص توده بدنی (BMI)' : 'Body Mass Index'}
+                {t("Body Mass Index")}
               </div>
               <div className="text-[10.5px] font-bold mt-0.5" style={{ color: bmiInfo.color }}>
                 {isFa ? bmiInfo.labelFa : bmiInfo.labelEn}
@@ -175,15 +176,15 @@ export default function AccountBiometricsSection({
               <Icon name="layers" style={{ fontSize: 16, color: '#8B5CF6' }} />
               <div className="text-start">
                 <div className="text-[12.5px] font-bold text-[var(--label)]">
-                  {isFa ? 'سایزگیری و ابعاد بدن (سانتی‌متر)' : 'Body Circumferences (cm)'}
+                  {t("Body Circumferences (cm)")}
                 </div>
                 <div className="text-[10px] text-[var(--label-3)]">
-                  {isFa ? 'دور سینه، کمر، باسن، بازو و ران' : 'Chest, waist, hips, arms, thighs'}
+                  {t("Chest, waist, hips, arms, thighs")}
                 </div>
               </div>
             </div>
             <div className="flex items-center gap-1.5 text-[#0284C7] text-[11.5px] font-extrabold">
-              <span>{showMeasurements ? (isFa ? 'بستن ابعاد' : 'Close') : (isFa ? 'ویرایش ابعاد' : 'Edit')}</span>
+              <span>{showMeasurements ? (t("Close")) : (t("Edit"))}</span>
               <Icon name={showMeasurements ? 'chevronUp' : 'chevronDown'} style={{ fontSize: 11 }} />
             </div>
           </button>

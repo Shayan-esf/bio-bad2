@@ -92,6 +92,9 @@ describe('SkinTemperatureCard', () => {
     })
     const text = host.textContent
     expect(host.querySelector('.thermal-track')).toBeNull()
+    expect(host.querySelector('.thermal-panorama')).toBeNull()
+    expect(host.querySelector('.thermal-landscape')).toBeNull()
+    expect(host.querySelector('.widget-empty')).not.toBeNull()
     expect(text).toContain('--')
     expect(text).toContain('بدون داده')
     expect(host.querySelector('header p')).toBeNull()

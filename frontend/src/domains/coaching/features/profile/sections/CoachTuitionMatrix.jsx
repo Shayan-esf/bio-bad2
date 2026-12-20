@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import React, { useState } from 'react'
 import Icon from '@shared/ui/Icon.jsx'
 import { formatToman } from '@domains/coaching/lib/format.js'
@@ -25,31 +26,31 @@ export function CoachTuitionMatrix({
   const REMOTE_HIGHLIGHTS = [
     {
       icon: 'sparkles',
-      title: isFa ? 'مربی مجازی ۲۴/۷' : '24/7 AI Coach',
-      desc: isFa ? 'پاسخگویی به سوالات، جایگزینی هوشمند حرکات در باشگاه و راهنمایی مداوم بین جلسات' : 'Instant Q&A, exercise swaps and real-time routine advice',
+      title: t("24/7 AI Coach"),
+      desc: t("Instant Q&A, exercise swaps and real-time routine advice"),
     },
     {
       icon: 'figureRun',
-      title: isFa ? 'برنامه تعاملی در اپ' : 'Interactive App Plan',
-      desc: isFa ? 'نمایش ویدئوی استاندارد اجرای حرکات، ثبت ست‌ها، وزنه‌ها و تایمر استراحت' : 'Form video cues, sets & weight logging with rest timer',
+      title: t("Interactive App Plan"),
+      desc: t("Form video cues, sets & weight logging with rest timer"),
     },
     {
       icon: 'video',
-      title: isFa ? 'آنالیز ویدیویی تکنیک' : 'Video Form Review',
-      desc: isFa ? 'آپلود ویدئوی اجرای حرکات در اپ و دریافت فیدبک صوتی/متنی تکنیک از استاد' : 'Submit lift videos for personal audio & text biomechanical feedback',
+      title: t("Video Form Review"),
+      desc: t("Submit lift videos for personal audio & text biomechanical feedback"),
     },
     {
       icon: 'chartLine',
-      title: isFa ? 'پایش بیومتریک هفتگی' : 'Weekly Biometrics',
-      desc: isFa ? 'چک‌این منظم وزن و تغییرات بدنی و بازتنظیم هوشمند کالری و فشار تمرین' : 'Weight & progress tracking with automatic macro adjustments',
+      title: t("Weekly Biometrics"),
+      desc: t("Weight & progress tracking with automatic macro adjustments"),
     },
   ]
 
   return (
     <Section
       icon="tag"
-      title={isFa ? 'خدمات، پکیج‌ها و کلاس‌های مربی' : 'Services, Packages & Classes'}
-      hint={isFa ? 'تفکیک شفاف خدمات غیرحضوری و کلاس‌های حضوری با ثبت‌نام مستقیم' : 'Online coaching and in-person gym classes'}
+      title={t("Services, Packages & Classes")}
+      hint={t("Online coaching and in-person gym classes")}
       tone="emerald"
     >
       {/* Segmented Control / Tab Switcher */}
@@ -64,7 +65,7 @@ export function CoachTuitionMatrix({
           }`}
         >
           <Icon name="sparkles" size={14} className={activeTab === 'online' ? 'text-amber-500' : ''} />
-          <span>{isFa ? 'خدمات غیرحضوری' : 'Online & Virtual Packages'}</span>
+          <span>{t("Online & Virtual Packages")}</span>
         </button>
 
         <button
@@ -77,7 +78,7 @@ export function CoachTuitionMatrix({
           }`}
         >
           <Icon name="dumbbell" size={14} className={activeTab === 'in_person' ? 'text-amber-500' : ''} />
-          <span>{isFa ? 'کلاس‌ها و مربیگری' : 'In-Person Gym Classes'}</span>
+          <span>{t("In-Person Gym Classes")}</span>
         
         </button>
       </div>
@@ -90,7 +91,7 @@ export function CoachTuitionMatrix({
             <div className="flex items-center justify-between gap-2 mb-2.5">
               <div className="flex items-center gap-1.5 text-xs font-black text-[var(--label)]">
                 <Icon name="sparkles" size={14} className="text-amber-500" />
-                <span>{isFa ? 'مزایای خدمات غیرحضوری و مربی مجازی' : 'Remote & Virtual Highlights'}</span>
+                <span>{t("Remote & Virtual Highlights")}</span>
               </div>
            
             </div>
@@ -164,7 +165,7 @@ export function CoachTuitionMatrix({
                         {pkg.title}
                       </h4>
                       <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-[var(--surface)] border border-[var(--sep)] text-[var(--label-2)] shrink-0">
-                        {pkg.period || (isFa ? 'ماهانه' : 'Monthly')}
+                        {pkg.period || (t("Monthly"))}
                       </span>
                     </div>
 
@@ -174,7 +175,7 @@ export function CoachTuitionMatrix({
                         {formatToman(pkg.price)}
                       </span>
                       <span className="text-[10.5px] font-bold text-[var(--label-3)]">
-                        {isFa ? 'تومان' : 'Toman'}
+                        {t("Toman")}
                       </span>
                     </div>
 
@@ -187,7 +188,7 @@ export function CoachTuitionMatrix({
                     {features.length > 0 && (
                       <div className="mt-3.5 pt-3 border-t border-[var(--sep)]/70 space-y-2">
                         <div className="text-[10.5px] font-bold text-[var(--label-3)]">
-                          {isFa ? 'ویژگی‌های این پکیج آنلاین:' : 'Included in this plan:'}
+                          {t("Included in this plan:")}
                         </div>
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                           {features.map((feat, fIdx) => (
@@ -211,10 +212,10 @@ export function CoachTuitionMatrix({
                     <Icon name="checkCircle" size={13} />
                     <span>
                       {isVip
-                        ? (isFa ? 'انتخاب پکیج VIP' : 'Select VIP Plan')
+                        ? (t("Select VIP Plan"))
                         : isFeatured
-                        ? (isFa ? 'انتخاب پکیج آنلاین' : 'Select Online Plan')
-                        : (isFa ? 'انتخاب ارزیابی آنلاین' : 'Select Online Review')}
+                        ? (t("Select Online Plan"))
+                        : (t("Select Online Review"))}
                     </span>
                   </button>
                 </div>
@@ -234,10 +235,10 @@ export function CoachTuitionMatrix({
               </span>
               <div className="min-w-0">
                 <div className="text-xs sm:text-sm font-black text-[var(--label)] truncate">
-                  {isFa ? 'سانس‌ها و مربیگری حضوری' : 'Gym Classes & In-Person Sessions'}
+                  {t("Gym Classes & In-Person Sessions")}
                 </div>
                 <div className="text-[10.5px] sm:text-[11px] text-[var(--label-3)] font-medium mt-0.5 truncate">
-                  {isFa ? 'تمرین زیر نظر مستقیم مربی در سالن و جایگاه اختصاصی' : 'Hands-on coaching at the gym'}
+                  {t("Hands-on coaching at the gym")}
                 </div>
               </div>
             </div>
@@ -247,7 +248,7 @@ export function CoachTuitionMatrix({
               className="w-full sm:w-auto px-4 py-2 sm:py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 active:scale-[0.98] text-stone-950 text-xs font-black flex items-center justify-center gap-2 transition-all cursor-pointer shadow-xs shrink-0"
             >
               <Icon name="calendar" size={14} />
-              <span>{isFa ? 'مشاهده جدول زمان‌بندی هفتگی' : 'Weekly Timetable'}</span>
+              <span>{t("Weekly Timetable")}</span>
               <Icon name="expand" size={12} />
             </button>
           </div>
@@ -290,7 +291,7 @@ export function CoachTuitionMatrix({
                         }`}
                       >
                         {isFull
-                          ? (isFa ? 'تکمیل ظرفیت' : 'Fully Booked')
+                          ? (t("Fully Booked"))
                           : (isFa ? `${toPersianDigits(item.freeSeats)} جای خالی` : `${item.freeSeats} seats left`)}
                       </span>
                     </div>
@@ -317,7 +318,7 @@ export function CoachTuitionMatrix({
                         {formatToman(item.price)}
                       </span>
                       <span className="text-[10.5px] font-bold text-[var(--label-3)]">
-                        {isFa ? 'تومان' : 'Toman'}
+                        {t("Toman")}
                       </span>
                       {item.period && (
                         <span className="text-[10px] text-[var(--label-3)] font-medium">
@@ -330,7 +331,7 @@ export function CoachTuitionMatrix({
                     {features.length > 0 && (
                       <div className="mt-3.5 pt-3 border-t border-[var(--sep)]/70 space-y-2">
                         <div className="text-[10.5px] font-bold text-[var(--label-3)]">
-                          {isFa ? 'مزایای این سانس حضوری:' : 'Class perks:'}
+                          {t("Class perks:")}
                         </div>
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                           {features.map((feat, fIdx) => (
@@ -358,8 +359,8 @@ export function CoachTuitionMatrix({
                     <Icon name={isFull ? 'clock' : 'checkCircle'} size={13} />
                     <span>
                       {isFull
-                        ? (isFa ? 'رزرو نوبت لیست انتظار' : 'Join Waitlist')
-                        : (isFa ? 'درخواست ثبت‌نام در کلاس' : 'Register for Class')}
+                        ? (t("Join Waitlist"))
+                        : (t("Register for Class"))}
                     </span>
                   </button>
                 </div>

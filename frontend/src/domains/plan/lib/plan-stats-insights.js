@@ -46,10 +46,10 @@ export function getPlanStatInsight({ statKey = 'routines', stats = {}, mascotSta
       const avgEx = routinesCount > 0 ? (exTotal / routinesCount).toFixed(1) : '0'
       const statusText =
         routinesCount <= 2
-          ? (isFa ? 'فول‌بادی یا تمرکز فشرده' : 'Full-body / Consolidated')
+          ? (t("Full-body / Consolidated"))
           : routinesCount <= 5
-            ? (isFa ? 'اسپلیت استاندارد و بهینه' : 'Optimal Split Distribution')
-            : (isFa ? 'سیستم چرخشی یا تفکیک پیشرفته' : 'Advanced Multi-Day Rotation')
+            ? (t("Optimal Split Distribution"))
+            : (t("Advanced Multi-Day Rotation"))
 
       const quotes = {
         energetic: isFa
@@ -67,22 +67,22 @@ export function getPlanStatInsight({ statKey = 'routines', stats = {}, mascotSta
         key: 'routines',
         icon: 'clipboard',
         color: 'blue',
-        title: isFa ? 'روتین‌های تمرینی' : t('Workout Routines'),
-        badge: isFa ? 'ساختار برنامه' : t('Program Structure'),
+        title: t("Workout Routines"),
+        badge: t("Program Structure"),
         value: toNum(routinesCount),
-        unit: isFa ? 'برنامه' : t('routines'),
+        unit: t("routines"),
         status: statusText,
         summary: isFa
           ? 'روتین‌ها واحدهای اجرایی برنامه شما هستند. توزیع هدفمند جلسات تمرین در طول هفته، فرصت کافی برای ترمیم تارها و پروتئین‌سازی عضلانی (MPS) را بدون افت انرژی تضمین می‌کند.'
           : 'Routines form the structural backbone of your training. Distributing training frequency evenly allows optimal muscle protein synthesis and nervous recovery.',
         chips: [
           {
-            label: isFa ? 'میانگین حرکات هر جلسه' : t('Avg. exercises per routine'),
-            value: isFa ? `${toNum(avgEx)} حرکت` : `${avgEx} exercises`,
+            label: t("Avg. exercises per routine"),
+            value: t('{0} exercises', toNum(avgEx)),
           },
           {
-            label: isFa ? 'الگوی بهینه هفتگی' : t('Optimal frequency'),
-            value: isFa ? '۳ الی ۵ جلسه با فواصل استراحت' : '3-5 sessions with recovery windows',
+            label: t("Optimal frequency"),
+            value: t("3-5 sessions with recovery windows"),
           },
         ],
         quote: quotes[mascotState] || quotes.energetic,
@@ -93,10 +93,10 @@ export function getPlanStatInsight({ statKey = 'routines', stats = {}, mascotSta
       const avgPerRoutine = routinesCount > 0 ? Math.round(exTotal / routinesCount) : 0
       const statusText =
         exTotal < 20
-          ? (isFa ? 'تمرکز بالا بر حرکات چندمفصلی پایه' : 'Compound & Base Focused')
+          ? (t("Compound & Base Focused"))
           : exTotal <= 50
-            ? (isFa ? 'تنوع عالی و پوشش زوایای عضلانی' : 'Optimal Muscle Angle Variety')
-            : (isFa ? 'پوشش جامع و هایپرتروفی پیشرفته' : 'Comprehensive Multi-Angle Hypertrophy')
+            ? (t("Optimal Muscle Angle Variety"))
+            : (t("Comprehensive Multi-Angle Hypertrophy"))
 
       const quotes = {
         energetic: isFa
@@ -114,22 +114,22 @@ export function getPlanStatInsight({ statKey = 'routines', stats = {}, mascotSta
         key: 'exercises',
         icon: 'dumbbell',
         color: 'emerald',
-        title: isFa ? 'حرکات برنامه‌ریزی‌شده' : t('Planned Exercises'),
-        badge: isFa ? 'تنوع بیومکانیک' : t('Biomechanical Variety'),
+        title: t("Planned Exercises"),
+        badge: t("Biomechanical Variety"),
         value: toNum(exTotal),
-        unit: isFa ? 'حرکت' : t('exercises'),
+        unit: t("exercises"),
         status: statusText,
         summary: isFa
           ? 'تعداد حرکات نشان‌دهنده تنوع در الگوهای حرکتی (کشش، فشار، اسکات، لولایی) است. ترکیب حرکات چندمفصلی با حرکات تک‌مفصلی (ایزوله) تمام زوایای فیبرهای عضلانی را به رشد وا می‌دارد.'
           : 'Exercise selection maps across fundamental movement patterns. Combining compound lifts with targeted isolation guarantees balanced muscular hypertrophy and joint stability.',
         chips: [
           {
-            label: isFa ? 'میانگین در هر برنامه' : t('Avg. per routine'),
-            value: isFa ? `~${toNum(avgPerRoutine)} حرکت` : `~${avgPerRoutine} movements`,
+            label: t("Avg. per routine"),
+            value: t('~{0} movements', toNum(avgPerRoutine)),
           },
           {
-            label: isFa ? 'ترکیب پیشنهادی' : t('Recommended mix'),
-            value: isFa ? '۶۰٪ چندمفصلی + ۴۰٪ ایزوله' : '60% Compound + 40% Isolation',
+            label: t("Recommended mix"),
+            value: t("60% Compound + 40% Isolation"),
           },
         ],
         quote: quotes[mascotState] || quotes.energetic,
@@ -140,10 +140,10 @@ export function getPlanStatInsight({ statKey = 'routines', stats = {}, mascotSta
       const avgSetsPerEx = exTotal > 0 ? (setsTotal / exTotal).toFixed(1) : '0'
       const statusText =
         setsTotal < 80
-          ? (isFa ? 'حجم سبک تا متوسط (شروع / نگهداری)' : 'Light-to-Moderate Volume')
+          ? (t("Light-to-Moderate Volume"))
           : setsTotal <= 160
-            ? (isFa ? 'حجم استاندارد و موثر هایپرتروفی' : 'Hypertrophy Gold Standard Volume')
-            : (isFa ? 'حجم بالا (سیستم ورزشکاران باسابقه)' : 'High Training Volume')
+            ? (t("Hypertrophy Gold Standard Volume"))
+            : (t("High Training Volume"))
 
       const quotes = {
         energetic: isFa
@@ -161,22 +161,22 @@ export function getPlanStatInsight({ statKey = 'routines', stats = {}, mascotSta
         key: 'sets',
         icon: 'repeat',
         color: 'amber',
-        title: isFa ? 'مجموع ست‌های هفته' : t('Weekly Total Sets'),
-        badge: isFa ? 'حجم تمرینی (Volume)' : t('Training Volume'),
+        title: t("Weekly Total Sets"),
+        badge: t("Training Volume"),
         value: toNum(setsTotal),
-        unit: isFa ? 'ست' : t('sets'),
+        unit: t("sets"),
         status: statusText,
         summary: isFa
           ? 'ست‌های تمرینی، اصلی‌ترین محرک حجم مکانیکی (Tension) برای رشد عضلانی هستند. تقسیم این ست‌ها در جلسات مختلف، کارایی هر ست را به حداکثر می‌رساند و از افت کیفیت اجرا جلوگیری می‌کند.'
           : 'Total working sets serve as the primary proxy for weekly training volume. Distributing volume across sessions maintains peak mechanical tension per set.',
         chips: [
           {
-            label: isFa ? 'میانگین هر حرکت' : t('Avg. per exercise'),
-            value: isFa ? `~${toNum(avgSetsPerEx)} ست` : `~${avgSetsPerEx} sets`,
+            label: t("Avg. per exercise"),
+            value: t('~{0} sets', toNum(avgSetsPerEx)),
           },
           {
-            label: isFa ? 'فشار بهینه (RIR)' : t('Target intensity'),
-            value: isFa ? '۱ الی ۲ تکرار تا ناتوانی کامل' : '1-2 Reps in Reserve (RIR)',
+            label: t("Target intensity"),
+            value: t("1-2 Reps in Reserve (RIR)"),
           },
         ],
         quote: quotes[mascotState] || quotes.energetic,
@@ -189,10 +189,10 @@ export function getPlanStatInsight({ statKey = 'routines', stats = {}, mascotSta
       const avgSessionMin = routinesCount > 0 ? Math.round(estMinutes / routinesCount) : 0
       const statusText =
         estHours < 4
-          ? (isFa ? 'برنامه فشرده و صرفه‌جویی در زمان' : 'Time-Efficient & Crisp')
+          ? (t("Time-Efficient & Crisp"))
           : estHours <= 7.5
-            ? (isFa ? 'تعادل عالی بین تمرین و بازدهی' : 'Balanced Duration & Output')
-            : (isFa ? 'تعهد زمانی بالا (نیازمند ریکاوری عمیق)' : 'High Commitment & Nutrition Priority')
+            ? (t("Balanced Duration & Output"))
+            : (t("High Commitment & Nutrition Priority"))
 
       const quotes = {
         energetic: isFa
@@ -210,22 +210,22 @@ export function getPlanStatInsight({ statKey = 'routines', stats = {}, mascotSta
         key: 'duration',
         icon: 'clock',
         color: 'purple',
-        title: isFa ? 'تخمین کل زمان تمرین' : t('Estimated Workout Time'),
-        badge: isFa ? 'مدیریت انرژی' : t('Time & Energy Management'),
+        title: t("Estimated Workout Time"),
+        badge: t("Time & Energy Management"),
         value: isFa ? `~${toNum(estHours)}` : `~${estHours}`,
-        unit: isFa ? 'ساعت در هفته' : t('hrs / week'),
+        unit: t("hrs / week"),
         status: statusText,
         summary: isFa
           ? 'این تخمین بر اساس میانگین ۲.۵ دقیقه به ازای هر ست کاری (شامل زمان انقباض و استراحت فیزیولوژیک) محاسبه شده است. جلسات هدفمند ۴۵ تا ۶۵ دقیقه‌ای بالاترین تحریک آنابولیک را به همراه دارند.'
           : 'Calculated using a 2.5-minute standard cadence per set (working set tempo plus inter-set rest). Keeping sessions within 45-70 min maximizes anabolic signaling.',
         chips: [
           {
-            label: isFa ? 'تخمین هر جلسه' : t('Est. per session'),
-            value: isFa ? `~${toNum(avgSessionMin)} دقیقه` : `~${avgSessionMin} mins`,
+            label: t("Est. per session"),
+            value: t('~{0} mins', toNum(avgSessionMin)),
           },
           {
-            label: isFa ? 'استراحت استاندارد' : t('Rest between sets'),
-            value: isFa ? '۶۰ الی ۹۰ ثانیه حرکات ایزوله' : '60-90s isolation, 2-3m compound',
+            label: t("Rest between sets"),
+            value: t("60-90s isolation, 2-3m compound"),
           },
         ],
         quote: quotes[mascotState] || quotes.energetic,

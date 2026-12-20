@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import { useMemo, useState } from 'react'
 import { fmtHM } from '@domains/nutrition/lib/fasting/fasting.js'
 import { fastingHistoryEntries, fastingHistoryReport } from '@domains/nutrition/lib/fasting/fasting-history.js'
@@ -39,16 +40,16 @@ export default function FastingHistory({ history, isFa, now, protocolId, onSave,
   return (
     <>
       <FastingWeekStrip entries={entries} sessions={sessions} now={now} isFa={isFa} />
-      <section className="card mb-4 p-4" aria-label={isFa ? 'روند ناشتایی' : 'Fasting trends'}>
+      <section className="card mb-4 p-4" aria-label={t("Fasting trends")}>
         <div className="chart-range-header">
           <div className="flex items-center gap-2">
             <CardIcon name="timer" tone="blue" size="sm" />
-            <h2 className="m-0 text-sm font-black">{isFa ? 'روند ناشتایی' : 'Fasting trends'}</h2>
+            <h2 className="m-0 text-sm font-black">{t("Fasting trends")}</h2>
           </div>
-          <div className="chart-range-control" role="group" aria-label={isFa ? 'بازه گزارش' : 'Reporting period'}>
+          <div className="chart-range-control" role="group" aria-label={t("Reporting period")}>
             {[7, 30, 90].map(range => (
               <button key={range} type="button" aria-pressed={range === days} onClick={() => { setDays(range); setSelected(null) }}>
-                {number.format(range)} {isFa ? 'روز' : 'days'}
+                {number.format(range)} {t("days")}
               </button>
             ))}
           </div>
@@ -58,9 +59,9 @@ export default function FastingHistory({ history, isFa, now, protocolId, onSave,
           <>
             <dl className="my-4 grid grid-cols-3 gap-2">
               {[
-                [isFa ? 'جلسه ثبت‌شده' : 'Logged fasts', number.format(count)],
-                [isFa ? 'میانگین زمان' : 'Average time', fmtHM(average, isFa)],
-                [isFa ? 'رسیدن به هدف' : 'Goal rate', goalRate == null ? '—' : percent.format(goalRate / 100)],
+                [t("Logged fasts"), number.format(count)],
+                [t("Average time"), fmtHM(average, isFa)],
+                [t("Goal rate"), goalRate == null ? '—' : percent.format(goalRate / 100)],
               ].map(([label, value]) => (
                 <div key={label} className="min-w-0 rounded-xl bg-blue-500/10 px-1 py-2.5 text-center">
                   <dt className="text-[11px] text-[var(--label-2)]">{label}</dt>
@@ -68,12 +69,12 @@ export default function FastingHistory({ history, isFa, now, protocolId, onSave,
                 </div>
               ))}
             </dl>
-            <div className="chart-range-control" role="group" aria-label={isFa ? 'نوع نمودار' : 'Chart metric'}>
+            <div className="chart-range-control" role="group" aria-label={t("Chart metric")}>
               <button type="button" aria-pressed={durationMetric} onClick={() => setMetric('duration')}>
-                {isFa ? 'میانگین زمان' : 'Average time'}
+                {t("Average time")}
               </button>
-              <button type="button" aria-pressed={!durationMetric} disabled={knownGoals === 0} title={knownGoals === 0 ? (isFa ? 'برای این ناشتایی‌ها هدف معتبری ثبت نشده است' : 'No target was saved for these fasts') : undefined} onClick={() => setMetric('goals')}>
-                {isFa ? 'رسیدن به هدف' : 'Goal rate'}
+              <button type="button" aria-pressed={!durationMetric} disabled={knownGoals === 0} title={knownGoals === 0 ? (t("No target was saved for these fasts")) : undefined} onClick={() => setMetric('goals')}>
+                {t("Goal rate")}
               </button>
             </div>
             <div className="mt-2 flex gap-1">
@@ -101,11 +102,11 @@ export default function FastingHistory({ history, isFa, now, protocolId, onSave,
                 </>
               ) : (
                 <>
-                  <strong className={BLUE}>{isFa ? 'مقایسه با دوره قبل' : 'Previous period'}</strong>
+                  <strong className={BLUE}>{t("Previous period")}</strong>
                   <p className="mb-0 mt-1">
                     {previous.count
                       ? (isFa ? `دوره قبل ${number.format(previous.count)} جلسه با میانگین ${fmtHM(previous.average, isFa)} ثبت شد.` : `The previous period had ${previous.count} fasts averaging ${fmtHM(previous.average, isFa)}.`)
-                      : (isFa ? 'در بازه هم‌اندازه قبلی جلسه‌ای ثبت نشده است.' : 'No fasts were logged in the previous period.')}
+                      : (t("No fasts were logged in the previous period."))}
                   </p>
                 </>
               )}
@@ -114,9 +115,9 @@ export default function FastingHistory({ history, isFa, now, protocolId, onSave,
         ) : (
           <div className="mt-3 rounded-xl bg-blue-500/10 p-3 text-xs text-[var(--label-2)]">
             <p className="m-0">{entries.length
-              ? (isFa ? 'در این بازه ناشتایی ثبت نشده است؛ سابقهٔ قدیمی‌تر پایین صفحه در دسترس است.' : 'No fasts in this period. Older entries remain in the history below.')
-              : (isFa ? 'هنوز ناشتایی پایان‌یافته‌ای ثبت نشده است. پس از پایان اولین ناشتایی، روند اینجا شکل می‌گیرد.' : 'No completed fasts yet. Trends appear after your first logged fast.')}</p>
-            {entries.length > 0 && days < 90 && <button type="button" onClick={() => { setDays(90); setSelected(null) }} className="mt-2 min-h-9 font-bold text-blue-700 dark:text-blue-300">{isFa ? 'نمایش ۹۰ روز' : 'Show 90 days'}</button>}
+              ? (t("No fasts in this period. Older entries remain in the history below."))
+              : (t("No completed fasts yet. Trends appear after your first logged fast."))}</p>
+            {entries.length > 0 && days < 90 && <button type="button" onClick={() => { setDays(90); setSelected(null) }} className="mt-2 min-h-9 font-bold text-blue-700 dark:text-blue-300">{t("Show 90 days")}</button>}
           </div>
         )}
       </section>
@@ -126,10 +127,10 @@ export default function FastingHistory({ history, isFa, now, protocolId, onSave,
       <FastingWeightTrend weights={weights} unit={unit} from={buckets[0].from} to={now} days={days} isFa={isFa} hasFasts={count > 0} />
 
       <section className="card mb-4 p-4">
-        <h2 className="m-0 text-sm font-black">{isFa ? 'سابقه ناشتایی' : 'Fasting history'}</h2>
+        <h2 className="m-0 text-sm font-black">{t("Fasting history")}</h2>
         {onSave && <FastingLogForm isFa={isFa} protocolId={protocolId} onSave={onSave} />}
         {entries.length === 0 ? (
-          <p className="mb-0 mt-2 text-xs text-[var(--label-2)]">{isFa ? 'با پایان اولین ناشتایی، زمان و نتیجهٔ آن اینجا ثبت می‌شود.' : 'End your first fast to see its duration and result here.'}</p>
+          <p className="mb-0 mt-2 text-xs text-[var(--label-2)]">{t("End your first fast to see its duration and result here.")}</p>
         ) : (
           <ul className="m-0 mt-2 list-none p-0">
             {entries.slice(0, limit).map(entry => (
@@ -142,8 +143,8 @@ export default function FastingHistory({ history, isFa, now, protocolId, onSave,
                   <bdi dir="ltr" className={`font-black ${BLUE}`}>{fmtHM(entry.duration, isFa)}</bdi>
                   <div className="mt-1 text-[var(--label-2)]">
                     {entry.metGoal === null
-                      ? (isFa ? 'هدف ثبت نشده' : 'No goal recorded')
-                      : entry.metGoal ? (isFa ? 'هدف تکمیل شد' : 'Goal reached') : (isFa ? 'پایان پیش از هدف' : 'Ended before goal')}
+                      ? (t("No goal recorded"))
+                      : entry.metGoal ? (t("Goal reached")) : (t("Ended before goal"))}
                     {entry.protocol && (isFa ? ` · هدف ${number.format(entry.protocol.fastHours)} ساعت` : ` · ${entry.protocol.fastHours}h goal`)}
                   </div>
                 </div>
@@ -153,7 +154,7 @@ export default function FastingHistory({ history, isFa, now, protocolId, onSave,
         )}
         {entries.length > limit && (
           <button type="button" onClick={() => setLimit(limit + 10)} className={`mt-3 min-h-11 w-full rounded-xl bg-blue-500/10 text-xs font-bold ${BLUE}`}>
-            {isFa ? 'نمایش جلسات بیشتر' : 'Show more fasts'}
+            {t("Show more fasts")}
           </button>
         )}
       </section>

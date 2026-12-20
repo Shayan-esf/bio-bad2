@@ -1,6 +1,6 @@
 import { useState, useMemo } from 'react'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
-import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
+import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import IllustratedIcon from '@shared/ui/IllustratedIcon.jsx'
 import { HeartCardHeader, HeartCardTabs } from '../heart-details/index.js'
 import { BiometricTimelineChart } from '@shared/ui/charts/index.js'
@@ -76,12 +76,12 @@ export default function TemperatureTrendChartCard({
       <HeartCardHeader
         icon="thermometer"
         tone="amber"
-        title={isFa ? 'تغییرات دما' : 'Temperature Changes'}
+        title={t("Temperature Changes")}
         controls={
           <HeartCardTabs
             fullWidth
             tone="amber"
-            ariaLabel={isFa ? 'حالت پایش دمای پوست' : 'Skin temperature period'}
+            ariaLabel={t("Skin temperature period")}
             value={activeTab}
             onChange={(nextTab) => {
               setActiveTab(nextTab)
@@ -89,8 +89,8 @@ export default function TemperatureTrendChartCard({
               setSelectedPoint(null)
             }}
             options={[
-              { id: 'daily', label: isFa ? 'روزانه' : 'Daily', icon: 'sun' },
-              { id: 'nightly', label: isFa ? 'شبانه' : 'Nightly', icon: 'moon' },
+              { id: 'daily', label: t("Daily"), icon: 'sun' },
+              { id: 'nightly', label: t("Nightly"), icon: 'moon' },
             ]}
           />
         }
@@ -106,14 +106,14 @@ export default function TemperatureTrendChartCard({
         </div>
         <div className="text-xs font-medium text-slate-400 dark:text-slate-500 mt-0.5">
           {!hasData
-            ? (isFa ? 'داده‌ای ثبت نشده است' : 'No recorded telemetry')
+            ? (t("No recorded telemetry"))
             : selectedPoint
             ? (isFa ? `ساعت ثبت: ${selectedPoint.persianTime}` : `Reading at ${selectedPoint.time}`)
             : clockWindow
             ? `${formatClockHour(clockWindow.startHour)} - ${formatClockHour(clockWindow.anchorHour)}`
             : (activeTab === 'nightly'
-                ? (isFa ? '۰۳:۰۰ - ۱۰:۱۲' : '03:00 - 10:12')
-                : (isFa ? '۱۱:۰۰ - ۱۲:۲۳' : '11:00 - 12:23'))}
+                ? (t("03:00 - 10:12"))
+                : (t("11:00 - 12:23")))}
         </div>
       </div>
 
@@ -121,10 +121,10 @@ export default function TemperatureTrendChartCard({
       {!hasData || chartData.length === 0 ? (
         <div className="h-[155px] rounded-2xl border border-dashed border-slate-200 dark:border-white/10 flex flex-col items-center justify-center p-4 text-center bg-slate-50/50 dark:bg-slate-800/40">
           <span className="text-[11px] font-bold text-slate-900 dark:text-white">
-            {isFa ? 'داده دمای مچ دست برای این روز ثبت نشده است' : 'No wrist temperature data recorded for this day'}
+            {t("No wrist temperature data recorded for this day")}
           </span>
           <span className="text-[10px] text-slate-400 dark:text-slate-500 mt-0.5">
-            {isFa ? 'ساعت هوشمند را برای همگام‌سازی حسگر دما متصل کنید' : 'Connect smartwatch to stream temperature telemetry'}
+            {t("Connect smartwatch to stream temperature telemetry")}
           </span>
         </div>
       ) : (
@@ -266,11 +266,11 @@ export default function TemperatureTrendChartCard({
           {/* 4. Legend Matching Figma (Right Aligned) */}
           <div className="flex items-center justify-end gap-5 text-[11px] text-slate-500 dark:text-slate-400 mt-3">
             <div className="flex items-center gap-1.5">
-              <span>{isFa ? 'خط میانگین' : 'Baseline'}</span>
+              <span>{t("Baseline")}</span>
               <span className="w-4 h-0 border-b border-dashed border-slate-400 inline-block" />
             </div>
             <div className="flex items-center gap-1.5">
-              <span>{isFa ? 'تغییر دمای پوست' : 'Skin Temp Delta'}</span>
+              <span>{t("Skin Temp Delta")}</span>
               <span className="w-3.5 h-0.5 rounded-full bg-amber-500 inline-block" />
             </div>
           </div>
@@ -281,7 +281,7 @@ export default function TemperatureTrendChartCard({
       {activeTab === 'daily' && (
         !hasData ? (
           <div className="mt-3.5 p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60 text-center text-[11px] text-slate-400 dark:text-slate-500">
-            {isFa ? 'رویدادی برای این روز شناسایی نشده است' : 'No temperature events detected for this day'}
+            {t("No temperature events detected for this day")}
           </div>
         ) : (
           <div className="grid grid-cols-3 gap-2.5 mt-3.5">
@@ -301,11 +301,11 @@ export default function TemperatureTrendChartCard({
                 <IllustratedIcon name="moon" className="card-header-glyph" />
               </span>
               <span className="text-[12px] font-extrabold text-slate-800 dark:text-slate-100">
-                {isFa ? 'خواب' : 'Sleep'}
+                {t("Sleep")}
               </span>
             </div>
             <div className="text-[12px] font-bold text-purple-700 dark:text-purple-300">
-              {isFa ? '۷.۲ ساعت' : '7.2 hours'}
+              {t("7.2 hours")}
             </div>
           </button>
 
@@ -325,11 +325,11 @@ export default function TemperatureTrendChartCard({
                 <IllustratedIcon name="dumbbell" className="card-header-glyph" />
               </span>
               <span className="text-[12px] font-extrabold text-slate-800 dark:text-slate-100">
-                {isFa ? 'ورزش' : 'Workout'}
+                {t("Workout")}
               </span>
             </div>
             <div className="text-[12px] font-bold text-emerald-700 dark:text-emerald-300">
-              {isFa ? '۳ ساعت فعال' : '3h active'}
+              {t("3h active")}
             </div>
           </button>
 
@@ -349,11 +349,11 @@ export default function TemperatureTrendChartCard({
                 <IllustratedIcon name="bolt" className="card-header-glyph" />
               </span>
               <span className="text-[12px] font-extrabold text-slate-800 dark:text-slate-100">
-                {isFa ? 'استرس' : 'Stress'}
+                {t("Stress")}
               </span>
             </div>
             <div className="text-[12px] font-bold text-sky-700 dark:text-sky-300">
-              {isFa ? 'میانگین ۴۰' : 'Avg 40'}
+              {t("Avg 40")}
             </div>
           </button>
         </div>

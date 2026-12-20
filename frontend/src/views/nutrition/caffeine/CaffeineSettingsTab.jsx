@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import { useState, useMemo } from 'react'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import {
@@ -71,7 +72,7 @@ export function CaffeineSettingsTab({ settings = DEFAULT_CAFFEINE_SETTINGS, onSa
         <div className="flex items-center justify-between gap-3 rounded-2xl border border-[#A77450]/25 bg-[#A77450]/10 p-3.5">
           <div>
             <div className="text-xs font-extrabold text-[#A77450]">
-              {isFa ? 'پایان پنجرهٔ مجاز مصرف امروز:' : 'Today Cutoff Time:'}
+              {t("Today Cutoff Time:")}
             </div>
             <div className="mt-0.5 text-[11px] text-(--label-2)">
               {isFa
@@ -91,10 +92,10 @@ export function CaffeineSettingsTab({ settings = DEFAULT_CAFFEINE_SETTINGS, onSa
           <CardIcon name="moon" tone="coffee" size="sm" />
           <div>
             <h3 className="m-0 text-sm font-black text-(--label)">
-              {isFa ? 'برنامهٔ خواب و فاصلهٔ ایمن' : 'Sleep Schedule & Cutoff Buffer'}
+              {t("Sleep Schedule & Cutoff Buffer")}
             </h3>
             <p className="m-0 mt-0.5 text-[11px] text-(--label-2)">
-              {isFa ? 'مبنای محاسبهٔ پنجرهٔ مجاز کافئین' : 'Drives your daily cutoff calculation'}
+              {t("Drives your daily cutoff calculation")}
             </p>
           </div>
         </div>
@@ -103,22 +104,22 @@ export function CaffeineSettingsTab({ settings = DEFAULT_CAFFEINE_SETTINGS, onSa
           <CaffeineTimePicker24
             value={bedtimeStr}
             onChange={setBedtimeStr}
-            label={isFa ? 'ساعت خواب هدف' : 'Target Bedtime'}
+            label={t("Target Bedtime")}
           />
           <CaffeineTimePicker24
             value={wakeTimeStr}
             onChange={setWakeTimeStr}
-            label={isFa ? 'ساعت بیداری' : 'Wakeup Time'}
+            label={t("Wakeup Time")}
           />
         </div>
 
         <div>
           <div className="mb-1.5 flex items-center justify-between">
             <label className="text-xs font-bold text-(--label)">
-              {isFa ? 'فاصلهٔ ایمن پیش از خواب' : 'Cutoff Buffer Before Sleep'}
+              {t("Cutoff Buffer Before Sleep")}
             </label>
             <span className="text-xs font-black tabular-nums text-[#A77450]">
-              {toPersianDigits(bufferHours)} {isFa ? 'ساعت' : 'hours'}
+              {toPersianDigits(bufferHours)} {t("hours")}
             </span>
           </div>
           <input
@@ -144,10 +145,10 @@ export function CaffeineSettingsTab({ settings = DEFAULT_CAFFEINE_SETTINGS, onSa
           <CardIcon name="bolt" tone="coffee" size="sm" />
           <div>
             <h3 className="m-0 text-sm font-black text-(--label)">
-              {isFa ? 'متابولیسم و سقف مصرف' : 'Metabolism & Daily Limits'}
+              {t("Metabolism & Daily Limits")}
             </h3>
             <p className="m-0 mt-0.5 text-[11px] text-(--label-2)">
-              {isFa ? 'تنظیم نیمه‌عمر تجزیه و سقف روزانه' : 'Half-life profile and daily cap'}
+              {t("Half-life profile and daily cap")}
             </p>
           </div>
         </div>
@@ -156,10 +157,10 @@ export function CaffeineSettingsTab({ settings = DEFAULT_CAFFEINE_SETTINGS, onSa
         <div className="mb-4">
           <div className="mb-2 flex items-center justify-between">
             <span className="text-xs font-bold text-(--label)">
-              {isFa ? 'نیمه‌عمر تجزیهٔ کافئین' : 'Caffeine Half-life'}
+              {t("Caffeine Half-life")}
             </span>
             <span className="text-xs font-black tabular-nums text-[#A77450]">
-              {toPersianDigits(halfLifeHours)} {isFa ? 'ساعت' : 'h'}
+              {toPersianDigits(halfLifeHours)} {t("h")}
             </span>
           </div>
           <div className="grid grid-cols-3 gap-2">
@@ -191,7 +192,7 @@ export function CaffeineSettingsTab({ settings = DEFAULT_CAFFEINE_SETTINGS, onSa
         <div className="mb-4">
           <div className="mb-2 flex items-center justify-between">
             <span className="text-xs font-bold text-(--label)">
-              {isFa ? 'سقف روزانه کافئین (mg)' : 'Daily Caffeine Cap (mg)'}
+              {t("Daily Caffeine Cap (mg)")}
             </span>
             <span className="text-xs font-black tabular-nums text-[#A77450]">
               {toPersianDigits(dailyGoal)} mg
@@ -228,7 +229,7 @@ export function CaffeineSettingsTab({ settings = DEFAULT_CAFFEINE_SETTINGS, onSa
         <div>
           <div className="mb-2 flex items-center justify-between">
             <span className="text-xs font-bold text-(--label)">
-              {isFa ? 'دوز استاندارد پمپ قبل تمرین (mg)' : 'Pre-Workout Target Dose (mg)'}
+              {t("Pre-Workout Target Dose (mg)")}
             </span>
             <span className="text-xs font-black tabular-nums text-[#A77450]">
               {toPersianDigits(preWorkoutTarget)} mg
@@ -258,10 +259,10 @@ export function CaffeineSettingsTab({ settings = DEFAULT_CAFFEINE_SETTINGS, onSa
         <div className="flex items-center justify-between gap-3">
           <div className="min-w-0">
             <h3 className="m-0 text-sm font-black text-(--label)">
-              {isFa ? 'یادآور پایان پنجرهٔ کافئین' : 'Cutoff Warning Reminder'}
+              {t("Cutoff Warning Reminder")}
             </h3>
             <p className="m-0 mt-0.5 text-[11px] text-(--label-2)">
-              {isFa ? 'پیش از بسته شدن پنجرهٔ مجاز، اعلان یادآوری دریافت کن' : 'Get a heads-up before your caffeine cutoff closes'}
+              {t("Get a heads-up before your caffeine cutoff closes")}
             </p>
           </div>
           <button
@@ -272,7 +273,7 @@ export function CaffeineSettingsTab({ settings = DEFAULT_CAFFEINE_SETTINGS, onSa
             className={`relative h-7 w-12 shrink-0 cursor-pointer rounded-full transition-colors ${
               cutoffReminder ? 'bg-[#A77450]' : 'bg-black/15 dark:bg-white/20'
             }`}
-            aria-label={isFa ? 'یادآور پایان پنجره کافئین' : 'Cutoff warning reminder'}
+            aria-label={t("Cutoff warning reminder")}
           >
             <span
               className={`absolute top-1 size-5 rounded-full bg-white shadow-sm transition-all ${
@@ -308,7 +309,7 @@ export function CaffeineSettingsTab({ settings = DEFAULT_CAFFEINE_SETTINGS, onSa
         className="flex min-h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-2xl bg-[#A77450] px-4 text-sm font-black text-white shadow-sm transition-colors hover:bg-[#926242] active:scale-[0.99]"
       >
         <Icon name="check" size={16} />
-        <span>{isFa ? 'ذخیرهٔ تنظیمات کافئین' : 'Save Caffeine Settings'}</span>
+        <span>{t("Save Caffeine Settings")}</span>
       </button>
     </div>
   )

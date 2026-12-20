@@ -1,7 +1,7 @@
 import { useState, useMemo, useEffect, useCallback } from 'react'
 import { useStore } from '@store/core/useStore.js'
 import { useUI } from '@store/ui/useUI.js'
-import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
+import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import { todayISO } from '@shared/lib/i18n/format.js'
 import {
   calculateCyclePhase,
@@ -319,7 +319,7 @@ export function useWomensHealthState() {
         patch.pregnancy = { ...(patch.pregnancy || {}), dueDate: newSettings.dueDate }
       }
     }
-    toast(isFa ? 'تنظیمات و ماژول‌ها ذخیره شدند.' : 'Settings updated.')
+    toast(t("Settings updated."))
     if (Object.keys(patch).length > 0) {
       updateWomensData(patch).catch(() => {})
     }
@@ -330,7 +330,7 @@ export function useWomensHealthState() {
     setSelectedDay(1)
     setCurrentFlow('medium')
     setHealthConnectPeriodStart(todayISO())
-    toast(isFa ? 'امروز به‌عنوان روز اول چرخه ثبت شد.' : 'Today set as Day 1.')
+    toast(t("Today set as Day 1."))
     try {
       await startPeriodTodayApi()
     } catch {
@@ -421,7 +421,7 @@ export function useWomensHealthState() {
       setDueDate(newDueDate)
       patch.dueDate = newDueDate
     }
-    toast(isFa ? 'اطلاعات بارداری به‌روزرسانی شد.' : 'Pregnancy parameters updated.')
+    toast(t("Pregnancy parameters updated."))
     if (Object.keys(patch).length > 0) {
       updateWomensData({ pregnancy: patch }).catch(() => {})
     }
@@ -446,7 +446,7 @@ export function useWomensHealthState() {
       ].filter((id) => QUICK_SYMPTOM_GROUP[id])
       setSelectedSymptoms(quickIds)
     }
-    toast(isFa ? 'گزارش با موفقیت ثبت شد.' : 'Log saved.')
+    toast(t("Log saved."))
     try {
       const res = await saveWomensLog(normalized)
       if (res?.ok && res?.data?.logs) {
@@ -475,7 +475,7 @@ export function useWomensHealthState() {
 
   const handleDeleteLog = async (id) => {
     setLogs((p) => p.filter((x) => x.id !== id))
-    toast(isFa ? 'ثبت روز مورد نظر حذف شد.' : 'Log entry removed.')
+    toast(t("Log entry removed."))
     try {
       await deleteWomensLog(id)
     } catch {
@@ -508,7 +508,7 @@ export function useWomensHealthState() {
       pending: true
     }
     setCompanions((prev) => [...prev, newComp])
-    toast(isFa ? 'لینک دعوت ساخته شد؛ بعد از تأیید او اشتراک فعال می‌شود.' : 'Invite created.')
+    toast(t("Invite created."))
     try {
       await updateWomensCompanions({ newCompanion: newComp })
     } catch {

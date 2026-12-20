@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import CardIcon from '@shared/ui/CardIcon.jsx'
 import Icon from '@shared/ui/Icon.jsx'
@@ -24,10 +25,10 @@ export default function GymMembershipActiveCard({
       : 'var(--green)'
 
   const statusLabel = stats.isExpired
-    ? (isFa ? 'منقضی شده' : 'Expired')
+    ? (t("Expired"))
     : stats.isExpiringSoon
-      ? (isFa ? 'درحال اتمام' : 'Expiring soon')
-      : (isFa ? 'فعال و معتبر' : 'Active')
+      ? (t("Expiring soon"))
+      : (t("Active"))
 
   return (
     <section className="mb-4">
@@ -105,8 +106,8 @@ export default function GymMembershipActiveCard({
                   }}
                 >
                   {isCoachIssued
-                    ? (isFa ? 'تأیید مربی ✦' : 'Coach')
-                    : (isFa ? 'خوداظهاری' : 'Self')}
+                    ? (t("Coach"))
+                    : (t("Self"))}
                 </span>
               </div>
               <div
@@ -132,7 +133,7 @@ export default function GymMembershipActiveCard({
               e.stopPropagation()
               setShowQuickQr(!showQuickQr)
             }}
-            title={isFa ? 'کد QR ورود' : 'Turnstile QR'}
+            title={t("Turnstile QR")}
             style={{
               background: showQuickQr ? 'var(--purple)' : 'var(--surface-2)',
               color: showQuickQr ? '#FFFFFF' : 'var(--purple)',
@@ -169,7 +170,7 @@ export default function GymMembershipActiveCard({
               {membership.cardCode || 'BP-8842'}
             </div>
             <div style={{ fontSize: 10, color: '#64748B', marginTop: 2 }}>
-              {isFa ? 'اسکن بارکد در گیت ورودی باشگاه' : 'Scan at gym entrance gate'}
+              {t("Scan at gym entrance gate")}
             </div>
           </div>
         )}
@@ -178,13 +179,13 @@ export default function GymMembershipActiveCard({
         <div
           style={{ marginTop: 14 }}
           onClick={openAttendanceModal}
-          title={isFa ? 'مشاهده تاریخچه و لاگ جلسات مصرف‌شده' : 'View session attendance log'}
+          title={t("View session attendance log")}
         >
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 6 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
               <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--label)' }}>
                 {stats.isUnlimited
-                  ? (isFa ? 'مصرف جلسات (نامحدود)' : 'Unlimited Sessions')
+                  ? (t("Unlimited Sessions"))
                   : (isFa
                       ? `${toPersianDigits(stats.attendedCount)} از ${toPersianDigits(stats.totalSessions)} جلسه مصرف‌شده`
                       : `${stats.attendedCount} of ${stats.totalSessions} sessions used`)}
@@ -203,7 +204,7 @@ export default function GymMembershipActiveCard({
                 }}
               >
                 <Icon name="calendar" style={{ fontSize: 11 }} />
-                <span>{isFa ? 'تاریخچه' : 'Log'}</span>
+                <span>{t("Log")}</span>
               </span>
             </div>
             <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--purple)' }}>
@@ -278,7 +279,7 @@ export default function GymMembershipActiveCard({
           )}
 
           <div style={{ display: 'flex', alignItems: 'center', gap: 2, color: 'var(--purple)', fontWeight: 600 }}>
-            <span>{isFa ? 'کارت و آمار کامل' : 'Full Pass'}</span>
+            <span>{t("Full Pass")}</span>
             <Icon name="chevronLeft" style={{ fontSize: 12 }} />
           </div>
         </div>

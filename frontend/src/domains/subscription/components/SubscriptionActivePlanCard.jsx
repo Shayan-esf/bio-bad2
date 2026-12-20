@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import Icon from '@shared/ui/Icon.jsx'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import SubscriptionGem from './SubscriptionGem.jsx'
@@ -59,7 +60,7 @@ export default function SubscriptionActivePlanCard({
                   fontWeight: 800,
                 }}
               >
-                {isFa ? 'دوره هدیه' : 'Gift Trial'}
+                {t("Gift Trial")}
               </span>
             )}
 
@@ -74,7 +75,7 @@ export default function SubscriptionActivePlanCard({
                   fontWeight: 700,
                 }}
               >
-                {isFa ? 'رایگان برای همیشه' : 'Free Forever'}
+                {t("Free Forever")}
               </span>
             ) : (
               <span
@@ -88,8 +89,8 @@ export default function SubscriptionActivePlanCard({
                 }}
               >
                 {sub.autoRenew
-                  ? (isFa ? 'تمدید خودکار فعال' : 'Auto-renew ON')
-                  : (isFa ? 'تمدید خودکار خاموش' : 'Auto-renew OFF')}
+                  ? (t("Auto-renew ON"))
+                  : (t("Auto-renew OFF"))}
               </span>
             )}
           </div>
@@ -179,8 +180,8 @@ export default function SubscriptionActivePlanCard({
         <Icon name="sparkles" style={{ fontSize: 15 }} />
         <span>
           {isBasic
-            ? (isFa ? 'مشاهده پلن‌ها و ارتقا به پلاس' : 'View Plans & Upgrade to Plus')
-            : (isFa ? 'تغییر یا ارتقای پلن اشتراک' : 'Change or Upgrade Plan')}
+            ? (t("View Plans & Upgrade to Plus"))
+            : (t("Change or Upgrade Plan"))}
         </span>
       </button>
     </div>

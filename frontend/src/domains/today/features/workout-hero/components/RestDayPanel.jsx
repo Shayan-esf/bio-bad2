@@ -28,7 +28,7 @@ export default function RestDayPanel({ isFa, iso, isSelectedToday = true, reason
           onClick={() => iso && openRestReasonSheet(iso)}
           className="shrink-0 cursor-pointer rounded-full border-0 bg-amber-500/15 px-2.5 py-1 text-[11px] font-bold text-amber-800 transition-colors hover:bg-amber-500/25 dark:text-amber-200"
         >
-          {isFa ? 'تغییر' : 'Change'}
+          {t("Change")}
         </button>
       </div>
     )

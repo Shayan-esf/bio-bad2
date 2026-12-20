@@ -2,7 +2,7 @@ import { useNavigate } from 'react-router-dom'
 import Icon from '@shared/ui/Icon.jsx'
 import IllustratedIcon from '@shared/ui/IllustratedIcon.jsx'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
-import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
+import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import { useCoachPanelSummary } from './useCoachPanelSummary.js'
 
 const PANEL_PATH = '/coach/trainees'
@@ -40,21 +40,21 @@ function alertReason(alert, isFa, num) {
     case 'risk':
       return alert.days >= 5
         ? (isFa ? `${num(alert.days)} روز بدون ثبت تمرین` : `${alert.days} days without a session`)
-        : (isFa ? 'در خطر ریزش؛ پیگیری امروز' : 'Churn risk — follow up today')
+        : (t("Churn risk — follow up today"))
     case 'checkin':
-      return isFa ? 'ارزیابی‌اش منتظر بررسی توست' : 'Check-in waiting for your review'
+      return t("Check-in waiting for your review")
     case 'expiry':
-      if (alert.renewal) return isFa ? 'برنامه‌اش نیاز به تمدید دارد' : 'Plan needs renewal'
+      if (alert.renewal) return t("Plan needs renewal")
       if (typeof alert.days === 'number' && alert.days <= 4) {
         return isFa ? `${num(alert.days)} روز تا پایان برنامه` : `${alert.days} days left on the plan`
       }
-      return isFa ? 'جلسه‌های برنامه رو به پایان است' : 'Plan sessions running out'
+      return t("Plan sessions running out")
     case 'requests':
       return isFa ? `${num(alert.count)} درخواست در صف بررسی` : `${alert.count} requests waiting`
     case 'calm':
-      return isFa ? 'برنامه‌ها به‌روز است؛ مورد فوری برای امروز نیست' : 'Plans are up to date — nothing urgent today'
+      return t("Plans are up to date — nothing urgent today")
     case 'empty':
-      return isFa ? 'اولین شاگرد را اضافه کن' : 'Add your first trainee'
+      return t("Add your first trainee")
     default:
       return ''
   }
@@ -119,28 +119,28 @@ export default function CoachPanelEntryCard({ className = '' }) {
   const pendingProfiles = directory?.pendingProfiles || 0
 
   const title = isAdmin
-    ? (isFa ? 'پنل مربیان' : 'Coach panels')
+    ? (t("Coach panels"))
     : coachName
       ? (isFa ? `پنل مربی · ${coachName}` : `Coach panel · ${coachName}`)
-      : (isFa ? 'پنل مربی' : 'Coach panel')
+      : (t("Coach panel"))
 
   const rows = alerts.length > 0
     ? alerts
     : counts.activeTrainees === 0
-      ? [{ id: 'empty', kind: 'empty', name: isFa ? 'هنوز شاگردی ثبت نشده' : 'No trainees yet' }]
-      : [{ id: 'calm', kind: 'calm', name: isFa ? 'همه‌چیز در مسیر' : 'All on track' }]
+      ? [{ id: 'empty', kind: 'empty', name: t("No trainees yet") }]
+      : [{ id: 'calm', kind: 'calm', name: t("All on track") }]
 
   const shown = rows.slice(0, 2)
   const overflow = rows.length - shown.length
   const ctaLabel = isAdmin
     ? (pendingProfiles > 0
       ? (isFa ? `بررسی ${num(pendingProfiles)} پروفایل منتظر` : `Review ${num(pendingProfiles)} waiting profiles`)
-      : (isFa ? 'ورود به پنل مربیان' : 'Open coach panels'))
+      : (t("Open coach panels")))
     : counts.urgent > 0
       ? (isFa ? `ورود و بررسی ${num(counts.urgent)} مورد فوری` : `Open & review ${num(counts.urgent)} urgent`)
       : counts.pendingRequests > 0
         ? (isFa ? `ورود و بررسی ${num(counts.pendingRequests)} درخواست` : `Open & review ${num(counts.pendingRequests)} requests`)
-        : (isFa ? 'ورود به پنل مربی' : 'Open coach panel')
+        : (t("Open coach panel"))
 
   return (
     <button
@@ -164,9 +164,9 @@ export default function CoachPanelEntryCard({ className = '' }) {
 
       {isAdmin ? (
         <span className="relative grid grid-cols-3 gap-2">
-          <Stat icon="users" value={directory ? directory.coaches : '—'} label={isFa ? 'مربی' : 'Coaches'} tone="text-sky-700 dark:text-sky-300" isFa={isFa} />
-          <Stat icon="hourglass" value={directory ? pendingProfiles : '—'} label={isFa ? 'منتظر تایید' : 'Pending'} tone="text-amber-700 dark:text-amber-300" isFa={isFa} hot={pendingProfiles > 0} />
-          <Stat icon="checkCircle" value={directory ? directory.published : '—'} label={isFa ? 'فعال' : 'Live'} tone="text-emerald-700 dark:text-emerald-300" isFa={isFa} />
+          <Stat icon="users" value={directory ? directory.coaches : '—'} label={t("Coaches")} tone="text-sky-700 dark:text-sky-300" isFa={isFa} />
+          <Stat icon="hourglass" value={directory ? pendingProfiles : '—'} label={t("Pending")} tone="text-amber-700 dark:text-amber-300" isFa={isFa} hot={pendingProfiles > 0} />
+          <Stat icon="checkCircle" value={directory ? directory.published : '—'} label={t("Live")} tone="text-emerald-700 dark:text-emerald-300" isFa={isFa} />
         </span>
       ) : (
         <>
@@ -182,10 +182,10 @@ export default function CoachPanelEntryCard({ className = '' }) {
           </span>
 
           <span className="relative grid grid-cols-4 gap-1.5">
-            <Stat icon="users" value={counts.activeTrainees} label={isFa ? 'شاگرد' : 'Trainees'} tone="text-emerald-700 dark:text-emerald-300" isFa={isFa} />
-            <Stat icon="bell" value={counts.pendingRequests} label={isFa ? 'درخواست' : 'Requests'} tone="text-sky-700 dark:text-sky-300" isFa={isFa} hot={counts.pendingRequests > 0} />
-            <Stat icon="bolt" value={counts.urgent} label={isFa ? 'اقدام فوری' : 'Urgent'} tone="text-amber-700 dark:text-amber-300" isFa={isFa} hot={counts.urgent > 0} />
-            <Stat icon="dumbbell" value={counts.classes} label={isFa ? 'سانس' : 'Classes'} tone="text-indigo-700 dark:text-indigo-300" isFa={isFa} />
+            <Stat icon="users" value={counts.activeTrainees} label={t("Trainees")} tone="text-emerald-700 dark:text-emerald-300" isFa={isFa} />
+            <Stat icon="bell" value={counts.pendingRequests} label={t("Requests")} tone="text-sky-700 dark:text-sky-300" isFa={isFa} hot={counts.pendingRequests > 0} />
+            <Stat icon="bolt" value={counts.urgent} label={t("Urgent")} tone="text-amber-700 dark:text-amber-300" isFa={isFa} hot={counts.urgent > 0} />
+            <Stat icon="dumbbell" value={counts.classes} label={t("Classes")} tone="text-indigo-700 dark:text-indigo-300" isFa={isFa} />
           </span>
         </>
       )}

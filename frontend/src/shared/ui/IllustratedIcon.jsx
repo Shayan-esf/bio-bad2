@@ -69,8 +69,8 @@ export default function IllustratedIcon({ name, className = '' }) {
     bookOpen: 'open-book',
     flag: 'goal-flag',
   }
-  if (photos[name]) return <img src={`/assets/health-icons/${photos[name]}.png`} className={className} alt="" width="25" height="25" style={{ width: 25, height: 25, objectFit: 'contain' }} />
+  if (photos[name]) return <img src={`/assets/health-icons/${photos[name]}.png`} className={className} alt="" width="25" height="25" style={{ objectFit: 'contain' }} />
   return illustrations.has(name)
-    ? <img src={`/assets/health-icons/${asset}.svg`} className={className} alt="" width="25" height="25" style={{ width: 25, height: 25, objectFit: 'contain' }} />
+    ? <img src={`/assets/health-icons/${asset}.svg`} className={className} alt="" width="25" height="25" style={{ objectFit: 'contain' }} />
     : <Icon name={name} className={className} />
 }

@@ -10,7 +10,7 @@ export function useAnalysisForm({ currentProfile, update }) {
   const [occupations, setOccupations] = useState(
     Array.isArray(currentProfile.occupations) && currentProfile.occupations.length
       ? currentProfile.occupations
-      : []
+      : currentProfile.occupation ? [currentProfile.occupation] : []
   )
   const occupation = occupations[0] || ''
 
@@ -36,13 +36,8 @@ export function useAnalysisForm({ currentProfile, update }) {
 
   // 5. Weekly Workout Days (1 to 7) & Derived Daily Activity
   const [workoutDays, setWorkoutDays] = useState(currentProfile.workoutDaysPerWeek || 4)
-  const dailyActivity = useMemo(() => {
-    const d = Number(workoutDays) || 4
-    if (d <= 2) return 'light'
-    if (d <= 4) return 'moderate'
-    if (d <= 6) return 'heavy'
-    return 'extreme'
-  }, [workoutDays])
+  const [dailyActivity, setDailyActivity] = useState(currentProfile.dailyActivityIntensity || currentProfile.dailyActivityLevel || '')
+  const [workActivityType, setWorkActivityType] = useState(currentProfile.workActivityType || ({ sedentary: 'sitting', light: 'mixed', moderate: 'standing', heavy: 'heavy_labor' }[currentProfile.dailyActivityIntensity] || ''))
 
   // 6. Fitness Goal — several answers allowed, never all of them
   const [goals, setGoals] = useState(
@@ -175,7 +170,7 @@ export function useAnalysisForm({ currentProfile, update }) {
 
   const draft = {
     occupation, occupations, preferredMachines, fullName, gender, mascotName, mascotColor, avatarId,
-    birthDate, bloodType, biggestChallenge, biggestChallenges, trainingExperience, dailyActivity,
+    birthDate, bloodType, biggestChallenge, biggestChallenges, trainingExperience, dailyActivity, workActivityType,
     goal, goals, heightCm, weightKg, targetWeightKg, measurements, wakeTime, sleepTime, dietaryStyle,
     workoutLocation, equipment, workoutDays, sessionDuration, focusMuscles, hasInjuries, injuryZones,
     supplements, medicalConditions, medicalConditionsOther, medications, medicationsOther,
@@ -196,7 +191,7 @@ export function useAnalysisForm({ currentProfile, update }) {
     }
   }, [
     occupations, preferredMachines, fullName, gender, mascotName, mascotColor, avatarId, birthDate, bloodType, biggestChallenges,
-    trainingExperience, dailyActivity, goals, heightCm, weightKg, targetWeightKg,
+    trainingExperience, dailyActivity, workActivityType, goals, heightCm, weightKg, targetWeightKg,
     measurements, wakeTime, sleepTime, dietaryStyle, workoutLocation, equipment,
     workoutDays, sessionDuration, focusMuscles, hasInjuries, injuryZones, supplements,
     medicalConditions, medicalConditionsOther, medications, medicationsOther
@@ -208,7 +203,7 @@ export function useAnalysisForm({ currentProfile, update }) {
     avatarId, setAvatarId, birthDate, setBirthDate, bloodType, setBloodType,
     biggestChallenges, setBiggestChallenges, biggestChallenge,
     trainingExperience, setTrainingExperience,
-    workoutDays, setWorkoutDays, dailyActivity,
+    workoutDays, setWorkoutDays, dailyActivity, setDailyActivity, workActivityType, setWorkActivityType,
     goals, setGoals, goal,
     heightUnit, setHeightUnit, heightCm, setHeightCm,
     weightKg, setWeightKg, targetWeightKg, setTargetWeightKg,

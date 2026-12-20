@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import { useMemo } from 'react'
 import Icon from '@shared/ui/Icon.jsx'
 import { CHART_PAD, enrichWeightPoints, yDomain, buildScales, xDateTicks, toCoords } from './lib/chart-scale.js'
@@ -96,7 +97,7 @@ export default function WeightInteractiveLineChart({
           <Icon name="scale" size={26} />
         </div>
         <p className="text-sm font-black text-[var(--label)] m-0">
-          {isFa ? 'داده‌ای در این بازه زمانی موجود نیست' : 'No weight data in this range'}
+          {t("No weight data in this range")}
         </p>
         <p className="text-xs text-[var(--label-3)] mt-1 max-w-xs m-0">
           {isFa

@@ -1,7 +1,7 @@
 import { useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useStore } from '@store/core/useStore.js'
-import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
+import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import { todayISO, fmtNum } from '@shared/lib/i18n/format.js'
 import { toPersianDigits, formatPersianDateShort, getPersianDate } from '@shared/lib/i18n/persian-date.js'
 import { calculateMembershipStats } from '../lib/membership-model.js'
@@ -53,7 +53,7 @@ export default function MembershipAttendanceSheet({ close }) {
           </span>
           <div className="min-w-0">
             <h3 className="text-[15px] font-black text-[var(--label)] m-0 leading-snug">
-              {isFa ? 'تاریخچه حضور' : 'Attendance History'}
+              {t("Attendance History")}
             </h3>
             {membership?.gymName && (
               <p className="text-[11px] text-[var(--label-3)] mt-0.5 m-0 leading-snug truncate">
@@ -84,14 +84,14 @@ export default function MembershipAttendanceSheet({ close }) {
           }}
         >
           <span className="text-[10px] font-semibold text-[var(--label-3)] mb-1">
-            {isFa ? 'مصرف‌شده' : 'Attended'}
+            {t("Attended")}
           </span>
           <span className="text-[22px] font-black leading-none" style={{ color: 'var(--purple)' }}>
             {toPersianDigits(stats.attendedCount)}
           </span>
           <span className="text-[10px] text-[var(--label-3)] mt-1">
             {stats.isUnlimited
-              ? (isFa ? 'جلسه' : 'sessions')
+              ? (t("sessions"))
               : (isFa ? `از ${toPersianDigits(stats.totalSessions)}` : `of ${stats.totalSessions}`)}
           </span>
         </div>
@@ -105,13 +105,13 @@ export default function MembershipAttendanceSheet({ close }) {
           }}
         >
           <span className="text-[10px] font-semibold text-[var(--label-3)] mb-1">
-            {isFa ? 'مانده' : 'Left'}
+            {t("Left")}
           </span>
           <span className="text-[22px] font-black leading-none" style={{ color: 'var(--blue)' }}>
             {stats.isUnlimited ? '∞' : toPersianDigits(stats.remainingSessions)}
           </span>
           <span className="text-[10px] text-[var(--label-3)] mt-1">
-            {isFa ? 'جلسه باقی' : 'sessions'}
+            {t("sessions")}
           </span>
         </div>
 
@@ -128,7 +128,7 @@ export default function MembershipAttendanceSheet({ close }) {
           }}
         >
           <span className="text-[10px] font-semibold text-[var(--label-3)] mb-1">
-            {isFa ? 'اعتبار' : 'Expires'}
+            {t("Expires")}
           </span>
           <span
             className="text-[22px] font-black leading-none"
@@ -137,7 +137,7 @@ export default function MembershipAttendanceSheet({ close }) {
             {toPersianDigits(stats.daysRemaining)}
           </span>
           <span className="text-[10px] text-[var(--label-3)] mt-1">
-            {isFa ? 'روز' : 'days'}
+            {t("days")}
           </span>
         </div>
       </div>
@@ -146,7 +146,7 @@ export default function MembershipAttendanceSheet({ close }) {
       <div>
         <div className="flex items-center justify-between mb-2">
           <span className="text-[11.5px] font-semibold text-[var(--label-2)]">
-            {isFa ? 'مصرف اشتراک' : 'Pass Usage'}
+            {t("Pass Usage")}
           </span>
           <span className="text-[12px] font-black" style={{ color: 'var(--purple)' }}>
             {toPersianDigits(pct)}٪
@@ -164,7 +164,7 @@ export default function MembershipAttendanceSheet({ close }) {
         <div className="flex justify-between mt-1.5">
           <span className="text-[10px] text-[var(--label-3)]">۰</span>
           <span className="text-[10px] text-[var(--label-3)]">
-            {stats.isUnlimited ? '∞' : toPersianDigits(stats.totalSessions)} {isFa ? 'جلسه' : 'sessions'}
+            {stats.isUnlimited ? '∞' : toPersianDigits(stats.totalSessions)} {t("sessions")}
           </span>
         </div>
       </div>
@@ -173,7 +173,7 @@ export default function MembershipAttendanceSheet({ close }) {
       <div>
         <div className="flex items-center justify-between mb-3">
           <h4 className="text-[13px] font-bold text-[var(--label)] m-0">
-            {isFa ? 'جلسات ثبت‌شده' : 'Logged Sessions'}
+            {t("Logged Sessions")}
           </h4>
           <span
             className="text-[11px] font-bold px-2.5 py-0.5 rounded-full border"
@@ -183,7 +183,7 @@ export default function MembershipAttendanceSheet({ close }) {
               borderColor: 'color-mix(in srgb, var(--purple) 20%, transparent)',
             }}
           >
-            {toPersianDigits(sortedSessions.length)} {isFa ? 'جلسه' : 'sessions'}
+            {toPersianDigits(sortedSessions.length)} {t("sessions")}
           </span>
         </div>
 
@@ -194,7 +194,7 @@ export default function MembershipAttendanceSheet({ close }) {
           >
             <span className="text-3xl mb-3">🏋️</span>
             <p className="text-sm font-bold text-[var(--label)] m-0">
-              {isFa ? 'هنوز جلسه‌ای ثبت نشده' : 'No Sessions Yet'}
+              {t("No Sessions Yet")}
             </p>
             <p className="text-[11.5px] text-[var(--label-3)] mt-2 m-0 leading-relaxed max-w-[260px]">
               {isFa
@@ -223,14 +223,14 @@ export default function MembershipAttendanceSheet({ close }) {
                     color: 'var(--purple)',
                   }}
                 >
-                  <span className="text-[9px] font-bold opacity-70">{isFa ? 'جلسه' : '#'}</span>
+                  <span className="text-[9px] font-bold opacity-70">{t("#")}</span>
                   <span className="text-[14px] font-black">{toPersianDigits(session.sessionNumber)}</span>
                 </div>
 
                 {/* Session info */}
                 <div className="flex-1 min-w-0">
                   <p className="text-[13px] font-bold text-[var(--label)] m-0 truncate leading-snug">
-                    {session.name || session.routineName || (isFa ? 'تمرین بدنسازی' : 'Gym Workout')}
+                    {session.name || session.routineName || (t("Gym Workout"))}
                   </p>
                   <div className="flex items-center gap-1.5 mt-1 flex-wrap">
                     <span className="text-[11px] font-semibold text-[var(--label-3)]">{session.weekday}</span>
@@ -262,7 +262,7 @@ export default function MembershipAttendanceSheet({ close }) {
                   className="flex items-center gap-0.5 shrink-0 text-[11px] font-bold"
                   style={{ color: 'var(--purple)' }}
                 >
-                  <span>{isFa ? 'باز' : 'Open'}</span>
+                  <span>{t("Open")}</span>
                   <Icon name="chevronLeft" style={{ fontSize: 11 }} />
                 </div>
               </div>

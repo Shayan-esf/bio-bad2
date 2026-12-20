@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import React, { useState, useRef } from 'react'
 import Icon from '@shared/ui/Icon.jsx'
 import { Button } from '@shared/ui/controls.jsx'
@@ -91,10 +92,10 @@ export default function ProgressPhotoUploadModal({
             </div>
             <div>
               <h2 className="text-sm sm:text-base font-black text-[var(--label)] m-0 tracking-tight">
-                {isFa ? 'ثبت تصویر جدید پیشرفت بدنی' : 'Log Progress Photo'}
+                {t("Log Progress Photo")}
               </h2>
               <p className="text-[11px] text-[var(--label-3)] m-0 mt-0.5">
-                {isFa ? 'پایش عینی تغییرات فیزیکی و همگام‌سازی با مربی' : 'Visual progress tracking & coach sync'}
+                {t("Visual progress tracking & coach sync")}
               </p>
             </div>
           </div>
@@ -121,7 +122,7 @@ export default function ProgressPhotoUploadModal({
                 className="absolute top-2.5 end-2.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-black/70 text-white backdrop-blur-md hover:bg-black cursor-pointer flex items-center gap-1.5 shadow-md active:scale-95 transition-all"
               >
                 <Icon name="trash" size={13} />
-                <span>{isFa ? 'تغییر عکس' : 'Change'}</span>
+                <span>{t("Change")}</span>
               </button>
             </div>
           ) : (
@@ -146,11 +147,11 @@ export default function ProgressPhotoUploadModal({
               </div>
               <div className="text-xs font-bold text-[var(--label)]">
                 {isDragging
-                  ? (isFa ? 'عکس را اینجا رها کنید' : 'Drop photo here')
-                  : (isFa ? 'برای انتخاب، درگ یا گرفتن عکس کلیک کنید' : 'Tap, drag or drop photo here')}
+                  ? (t("Drop photo here"))
+                  : (t("Tap, drag or drop photo here"))}
               </div>
               <div className="text-[11px] text-[var(--label-3)]">
-                {isFa ? 'پشتیبانی از انواع فرمت‌های JPG، PNG و WEBP' : 'Supports JPG, PNG, WEBP'}
+                {t("Supports JPG, PNG, WEBP")}
               </div>
             </div>
           )}
@@ -166,7 +167,7 @@ export default function ProgressPhotoUploadModal({
         {/* 1. Pose Angle Selection */}
         <div className="space-y-1.5">
           <label className="text-xs font-black text-[var(--label)] block">
-            {isFa ? 'زاویه فیگور (Pose Angle):' : 'Pose Angle:'}
+            {t("Pose Angle:")}
           </label>
           <div className="grid grid-cols-2 gap-2 text-xs">
             {POSE_ANGLES.filter(p => p.id !== 'all').map(p => {
@@ -198,10 +199,10 @@ export default function ProgressPhotoUploadModal({
             </div>
             <div>
               <div className="text-xs font-bold text-[var(--label)]">
-                {isFa ? 'ارسال به کارتابل ارزیابی مربی' : 'Share to Coach Panel'}
+                {t("Share to Coach Panel")}
               </div>
               <div className="text-[10px] text-[var(--label-3)]">
-                {isFa ? 'مربی در پرونده آنتروپومتری این عکس را مشاهده و تحلیل خواهد کرد' : 'Coach can review this photo in your file'}
+                {t("Coach can review this photo in your file")}
               </div>
             </div>
           </div>
@@ -224,12 +225,12 @@ export default function ProgressPhotoUploadModal({
         <div className="grid grid-cols-2 gap-2.5 text-xs">
           <div>
             <label className="text-[11px] font-bold text-[var(--label-2)] mb-1 block">
-              {isFa ? 'وزن در روز عکس (kg):' : 'Weight (kg):'}
+              {t("Weight (kg):")}
             </label>
             <input
               type="number"
               step="0.1"
-              placeholder={isFa ? 'مثلاً ۷۸.۵' : 'e.g. 78.5'}
+              placeholder={t("e.g. 78.5")}
               value={weightKg}
               onChange={e => setWeightKg(e.target.value)}
           className="w-full h-10 px-3 rounded-xl bg-[var(--surface-2)] border border-[var(--sep)] text-xs text-[var(--label)] focus:border-orange-500 focus:outline-hidden"
@@ -238,11 +239,11 @@ export default function ProgressPhotoUploadModal({
 
           <div>
             <label className="text-[11px] font-bold text-[var(--label-2)] mb-1 block">
-              {isFa ? 'یادداشت وضعیت:' : 'Condition Note:'}
+              {t("Condition Note:")}
             </label>
             <input
               type="text"
-              placeholder={isFa ? 'ناشتا، بعد تمرین، پمپ...' : 'Fasted, post-workout...'}
+              placeholder={t("Fasted, post-workout...")}
               value={notes}
               onChange={e => setNotes(e.target.value)}
           className="w-full h-10 px-3 rounded-xl bg-[var(--surface-2)] border border-[var(--sep)] text-xs text-[var(--label)] focus:border-orange-500 focus:outline-hidden"
@@ -253,7 +254,7 @@ export default function ProgressPhotoUploadModal({
         {/* Action Buttons */}
         <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-[var(--sep)]">
           <Button variant="ghost" onClick={onClose} disabled={busy}>
-            {isFa ? 'انصراف' : 'Cancel'}
+            {t("Cancel")}
           </Button>
           <button
             type="button"
@@ -262,7 +263,7 @@ export default function ProgressPhotoUploadModal({
             className="px-5 py-2.5 rounded-xl text-xs font-black bg-orange-600 hover:bg-orange-500 text-white shadow-xs cursor-pointer transition-all disabled:opacity-40 disabled:cursor-not-allowed flex items-center gap-1.5 active:scale-95 whitespace-nowrap"
           >
             <Icon name="check" size={15} />
-            <span>{busy ? (isFa ? 'در حال ثبت...' : 'Saving...') : (isFa ? 'ثبت عکس' : 'Save Photo')}</span>
+            <span>{busy ? (t("Saving...")) : (t("Save Photo"))}</span>
           </button>
         </div>
       </div>

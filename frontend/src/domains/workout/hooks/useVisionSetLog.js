@@ -65,6 +65,7 @@ export function useVisionSetLog({ entry, entryIdx, ex, singleSet, onField, onTog
       averageRomPct,
       tempo,
       formScore,
+      formScope: summary.formScope,
       repsCount: reps?.length || 0,
       ...(averageReferenceSimilarity != null ? { averageReferenceSimilarity } : {}),
     }

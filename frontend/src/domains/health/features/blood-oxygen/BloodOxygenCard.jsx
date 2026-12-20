@@ -1,7 +1,7 @@
 import VitalTrend from '../../components/VitalTrend.jsx'
 import { OxygenSymbol } from '../../components/HealthScenes.jsx'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
-import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
+import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import {
   HealthCardShell,
   HealthCardHeader,
@@ -31,22 +31,22 @@ export default function BloodOxygenCard({
       : null
 
   const resolvedStatus = !isAvailable
-    ? { label: isFa ? 'بدون داده' : 'No data', tone: 'neutral' }
+    ? { label: t("No data"), tone: 'neutral' }
     : spo2 < 90 || status === 'low'
-    ? { label: isFa ? 'پایین' : 'Low', tone: 'alert' }
+    ? { label: t("Low"), tone: 'alert' }
     : spo2 < 95 || status === 'acceptable'
-    ? { label: isFa ? 'کمی پایین' : 'Borderline', tone: 'warning' }
-    : { label: isFa ? 'نرمال' : 'Normal', tone: 'good' }
+    ? { label: t("Borderline"), tone: 'warning' }
+    : { label: t("Normal"), tone: 'good' }
 
   return (
     <HealthCardShell variant="oxygen" toneClass="cyan" dataTone="cyan" onClick={onClick}>
       <HealthCardHeader
         share={isAvailable}
-        title={isFa ? 'اکسیژن خون' : 'Blood Oxygen'}
+        title={t("Blood Oxygen")}
         icon="oxygen"
         iconColor="#0EA5E9"
         whiteIconTile
-        openLabel={isFa ? 'مشاهده جزئیات اکسیژن خون' : 'View SpO2 details'}
+        openLabel={t("View SpO2 details")}
         onOpen={onClick}
       />
 
@@ -57,11 +57,11 @@ export default function BloodOxygenCard({
             <div>
               <div className="oxygen-value">
                 <strong className="hc-number">{fmt(spo2)}</strong>
-                <span className="hc-unit">{isFa ? '٪' : '%'}</span>
+                <span className="hc-unit">{t("%")}</span>
                 <strong className="oxygen-status">{resolvedStatus.label}</strong>
               </div>
               <div className="hc-caption">
-                {isFa ? 'آخرین اکسیژن خون ثبت‌شده' : 'Latest recorded'}
+                {t("Latest recorded")}
                 {recordedAt && <small>{recordedAt}</small>}
               </div>
             </div>
@@ -71,7 +71,7 @@ export default function BloodOxygenCard({
       ) : (
         <HealthEmpty
           isFa={isFa}
-          caption={emptyMessage || (isFa ? 'پایش اکسیژن با حسگر ساعت' : 'Connect a compatible watch')}
+          caption={emptyMessage || (t("Connect a compatible watch"))}
         />
       )}
     </HealthCardShell>

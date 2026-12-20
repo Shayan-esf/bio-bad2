@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import React, { useState } from 'react'
 import { MediaView } from '@domains/media/index.js'
 import Icon from '@shared/ui/Icon.jsx'
@@ -73,14 +74,14 @@ export default function ProgressPhotoDetailModal({
             <div>
               <div className="flex items-center justify-between">
       <span className="text-[11px] font-black text-orange-600 dark:text-orange-400 uppercase tracking-wider">
-                  {isFa ? 'شناسنامه تصویر' : 'Photo Dossier'}
+                  {t("Photo Dossier")}
                 </span>
                 <span className="text-[11px] font-bold text-[var(--label-3)]">
                   {fmtDate(photo.d, true)}
                 </span>
               </div>
               <h3 className="text-base font-black text-[var(--label)] m-0 mt-1 tracking-tight">
-                {photo.w?.name || (isFa ? 'پایش پیشرفت بدنی' : 'Check-in Session')}
+                {photo.w?.name || (t("Check-in Session"))}
               </h3>
             </div>
 
@@ -96,7 +97,7 @@ export default function ProgressPhotoDetailModal({
                     <Icon name={shareWithCoach ? 'share' : 'lock'} size={14} />
                   </div>
                   <span className="text-xs font-bold text-[var(--label)]">
-                    {shareWithCoach ? (isFa ? 'در کارتابل مربی' : 'Shared with Coach') : (isFa ? 'کاملاً خصوصی' : 'Private to You')}
+                    {shareWithCoach ? (t("Shared with Coach")) : (t("Private to You"))}
                   </span>
                 </div>
                 <button
@@ -112,7 +113,7 @@ export default function ProgressPhotoDetailModal({
                       : 'bg-[var(--surface-3)] text-[var(--label)] hover:bg-[var(--surface-2)]'
                   }`}
                 >
-                  {shareWithCoach ? (isFa ? 'شخصی‌سازی' : 'Private') : (isFa ? 'ارسال به مربی' : 'To Coach')}
+                  {shareWithCoach ? (t("Private")) : (t("To Coach"))}
                 </button>
               </div>
             </div>
@@ -121,7 +122,7 @@ export default function ProgressPhotoDetailModal({
             <div className="space-y-3">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-black text-[var(--label)]">
-                  {isFa ? 'مشخصات آناتومیک فیگور:' : 'Pose & Anatomy:'}
+                  {t("Pose & Anatomy:")}
                 </span>
                 {!isEditing ? (
                   <button
@@ -129,7 +130,7 @@ export default function ProgressPhotoDetailModal({
                     onClick={() => setIsEditing(true)}
             className="text-xs font-bold text-orange-600 dark:text-orange-400 hover:underline cursor-pointer whitespace-nowrap"
                   >
-                    {isFa ? 'ویرایش جزئیات' : 'Edit info'}
+                    {t("Edit info")}
                   </button>
                 ) : (
                   <button
@@ -137,7 +138,7 @@ export default function ProgressPhotoDetailModal({
                     onClick={handleSave}
             className="text-xs font-black text-orange-600 dark:text-orange-400 hover:underline cursor-pointer whitespace-nowrap"
                   >
-                    {isFa ? 'ذخیره' : 'Save'}
+                    {t("Save")}
                   </button>
                 )}
               </div>
@@ -146,7 +147,7 @@ export default function ProgressPhotoDetailModal({
                 <div className="space-y-3 p-3.5 rounded-2xl bg-[var(--surface-2)] border border-[var(--sep)]">
                   <div>
                     <label className="text-[11px] font-bold text-[var(--label-2)] block mb-1">
-                      {isFa ? 'زاویه فیگور:' : 'Pose Angle:'}
+                      {t("Pose Angle:")}
                     </label>
                     <select
                       value={pose}
@@ -163,7 +164,7 @@ export default function ProgressPhotoDetailModal({
 
                   <div>
                     <label className="text-[11px] font-bold text-[var(--label-2)] block mb-1">
-                      {isFa ? 'وزن بدن (kg):' : 'Body Weight (kg):'}
+                      {t("Body Weight (kg):")}
                     </label>
                     <input
                       type="number"
@@ -171,34 +172,34 @@ export default function ProgressPhotoDetailModal({
                       value={weightKg}
                       onChange={e => setWeightKg(e.target.value)}
             className="w-full h-9 px-3 rounded-xl bg-[var(--surface)] border border-[var(--sep)] text-xs text-[var(--label)] focus:border-orange-500 focus:outline-hidden"
-                      placeholder={isFa ? 'مثلاً ۷۸.۵' : '78.5'}
+                      placeholder={t("78.5")}
                     />
                   </div>
 
                   <div>
                     <label className="text-[11px] font-bold text-[var(--label-2)] block mb-1">
-                      {isFa ? 'یادداشت وضعیت:' : 'Condition Note:'}
+                      {t("Condition Note:")}
                     </label>
                     <input
                       type="text"
                       value={notes}
                       onChange={e => setNotes(e.target.value)}
             className="w-full h-9 px-3 rounded-xl bg-[var(--surface)] border border-[var(--sep)] text-xs text-[var(--label)] focus:border-orange-500 focus:outline-hidden"
-                      placeholder={isFa ? 'ناشتا، پمپ، نور طبیعی...' : 'Fasted, pump...'}
+                      placeholder={t("Fasted, pump...")}
                     />
                   </div>
                 </div>
               ) : (
                 <div className="p-3.5 rounded-2xl bg-[var(--surface-2)] border border-[var(--sep)] space-y-2.5 text-xs">
                   <div className="flex items-center justify-between text-[var(--label-2)]">
-                    <span>{isFa ? 'زاویه ثبت:' : 'Pose Angle:'}</span>
+                    <span>{t("Pose Angle:")}</span>
                     <span className="font-bold text-[var(--label)]">
                       {POSE_ANGLES.find(p => p.id === pose)?.labelFa || pose}
                     </span>
                   </div>
                   {meta.weightKg && (
                     <div className="flex items-center justify-between text-[var(--label-2)]">
-                      <span>{isFa ? 'وزن ثبت‌شده:' : 'Weight:'}</span>
+                      <span>{t("Weight:")}</span>
                       <span className="font-bold text-[var(--label)]">
                         {isFa ? `${toPersianDigits(meta.weightKg)} کیلوگرم` : `${meta.weightKg} kg`}
                       </span>
@@ -206,7 +207,7 @@ export default function ProgressPhotoDetailModal({
                   )}
                   {meta.notes && (
                     <div className="pt-2 border-t border-[var(--sep)]">
-                      <span className="text-[11px] font-bold text-[var(--label-3)] block mb-1">{isFa ? 'یادداشت:' : 'Notes:'}</span>
+                      <span className="text-[11px] font-bold text-[var(--label-3)] block mb-1">{t("Notes:")}</span>
                       <p className="text-[11px] text-[var(--label)] m-0 bg-[var(--surface)] p-2.5 rounded-xl border border-[var(--sep)] leading-relaxed">
                         {meta.notes}
                       </p>
@@ -228,13 +229,13 @@ export default function ProgressPhotoDetailModal({
             className="w-full h-11 rounded-2xl text-xs font-black bg-orange-600 hover:bg-orange-500 text-white shadow-xs cursor-pointer flex items-center justify-center gap-2 transition-all active:scale-[0.98] whitespace-nowrap"
             >
               <Icon name="repeat" size={16} />
-              <span>{isFa ? 'مقایسه قبل و بعد' : 'Compare with another photo'}</span>
+              <span>{t("Compare with another photo")}</span>
             </button>
 
             {showConfirmDelete ? (
               <div className="p-3 rounded-2xl bg-rose-500/10 border border-rose-500/20 text-center space-y-2.5">
                 <span className="text-xs font-bold text-rose-600 dark:text-rose-400 block">
-                  {isFa ? 'آیا از حذف این عکس مطمئن هستید؟' : 'Are you sure to delete this photo?'}
+                  {t("Are you sure to delete this photo?")}
                 </span>
                 <div className="flex items-center justify-center gap-2">
                   <button
@@ -242,7 +243,7 @@ export default function ProgressPhotoDetailModal({
                     onClick={() => setShowConfirmDelete(false)}
                     className="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-[var(--surface)] border border-[var(--sep)] text-[var(--label)] active:scale-95 whitespace-nowrap"
                   >
-                    {isFa ? 'انصراف' : 'Cancel'}
+                    {t("Cancel")}
                   </button>
                   <button
                     type="button"
@@ -252,7 +253,7 @@ export default function ProgressPhotoDetailModal({
                     }}
                     className="px-3.5 py-1.5 rounded-xl text-xs font-black bg-rose-600 text-white shadow-xs active:scale-95 whitespace-nowrap"
                   >
-                    {isFa ? 'بله، حذف کن' : 'Delete'}
+                    {t("Delete")}
                   </button>
                 </div>
               </div>
@@ -263,7 +264,7 @@ export default function ProgressPhotoDetailModal({
                 className="w-full h-9 rounded-xl text-xs font-bold text-rose-600 dark:text-rose-400 hover:bg-rose-500/10 transition-all cursor-pointer flex items-center justify-center gap-1.5 active:scale-95 whitespace-nowrap"
               >
                 <Icon name="trash" size={14} />
-                <span>{isFa ? 'حذف این عکس' : 'Delete photo'}</span>
+                <span>{t("Delete photo")}</span>
               </button>
             )}
           </div>

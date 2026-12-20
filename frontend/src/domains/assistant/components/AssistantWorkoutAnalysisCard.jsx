@@ -1,13 +1,14 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import React from 'react'
 import Icon from '@shared/ui/Icon.jsx'
 
 function formatPrescription(exercise, isFa) {
   const parts = []
-  if (exercise.sets) parts.push(`${exercise.sets} ${isFa ? 'ست' : 'sets'}`)
-  if (exercise.reps) parts.push(`${exercise.reps} ${isFa ? 'تکرار' : 'reps'}`)
-  else if (exercise.min) parts.push(`${exercise.min} ${isFa ? 'دقیقه' : 'min'}`)
-  else if (exercise.sec) parts.push(`${exercise.sec} ${isFa ? 'ثانیه' : 'sec'}`)
-  if (exercise.weight) parts.push(`${exercise.weight} ${exercise.weightUnit || (isFa ? 'وزن' : 'weight')}`)
+  if (exercise.sets) parts.push(`${exercise.sets} ${t("sets")}`)
+  if (exercise.reps) parts.push(`${exercise.reps} ${t("reps")}`)
+  else if (exercise.min) parts.push(`${exercise.min} ${t("min")}`)
+  else if (exercise.sec) parts.push(`${exercise.sec} ${t("sec")}`)
+  if (exercise.weight) parts.push(`${exercise.weight} ${exercise.weightUnit || (t("weight"))}`)
   return parts.join(' · ')
 }
 
@@ -27,8 +28,8 @@ export function AssistantWorkoutAnalysisCard({ analysis, isFa }) {
             <Icon name="chartLine" style={{ fontSize: 17 }} />
           </span>
           <div className="min-w-0">
-            <h3 className="text-sm font-black">{analysis.title || (isFa ? 'تحلیل برنامه' : 'Workout analysis')}</h3>
-            <p className="mt-0.5 text-[11px] text-[var(--label-2)]">{analysis.scoreLabel || (isFa ? 'امتیاز پوشش داده‌ها' : 'Data coverage score')}</p>
+            <h3 className="text-sm font-black">{analysis.title || (t("Workout analysis"))}</h3>
+            <p className="mt-0.5 text-[11px] text-[var(--label-2)]">{analysis.scoreLabel || (t("Data coverage score"))}</p>
           </div>
         </div>
         <div className="flex h-14 w-14 shrink-0 flex-col items-center justify-center rounded-full border-[3px] border-blue-500/20 bg-white/80 dark:bg-white/[0.04]" aria-label={`${score} / 100`}>
@@ -71,7 +72,7 @@ export function AssistantWorkoutAnalysisCard({ analysis, isFa }) {
         <div className="border-t border-black/[0.05] px-4 py-3 dark:border-white/[0.07]">
           <h4 className="mb-2 flex items-center gap-1.5 text-xs font-extrabold">
             <Icon name="sparkles" style={{ fontSize: 13 }} />
-            {isFa ? 'جمع‌بندی و نکته‌ها' : 'Summary and insights'}
+            {t("Summary and insights")}
           </h4>
           <ul className="space-y-2">
             {findings.map((finding, index) => (

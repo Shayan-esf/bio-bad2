@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import React, { useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import Icon from '@shared/ui/Icon.jsx'
@@ -98,7 +99,7 @@ function SpeedometerGauge({
               ? 'bg-[var(--accent)] text-white border-transparent'
               : 'bg-[var(--surface-2)] text-[var(--label-2)] hover:text-[var(--label)] border-[var(--sep)]/70'
           }`}
-          title={showTable ? (isFa ? 'بستن جدول' : 'Hide Table') : (isFa ? 'مشاهده جدول رفرنس' : 'View Table')}
+          title={showTable ? (t("Hide Table")) : (t("View Table"))}
         >
           <span className="w-4 h-4 rounded-full bg-black/10 dark:bg-white/10 flex items-center justify-center text-[10px] font-black font-mono">
             i
@@ -360,29 +361,29 @@ export default function BodyGaugesAndTablesWidget({
 
   // 3. BMI Table Rows
   const bmiRows = [
-    { id: 'underweight', label: isFa ? 'کمبود وزن' : 'Underweight', range: isFa ? 'کمتر از ۱۸.۵' : '< 18.5', color: '#0EA5E9', active: numBmi < 18.5 },
-    { id: 'normal', label: isFa ? 'وزن سالم و نرمال' : 'Normal Weight', range: isFa ? '۱۸.۵ - ۲۴.۹' : '18.5 - 24.9', color: '#10B981', active: numBmi >= 18.5 && numBmi < 25 },
-    { id: 'overweight', label: isFa ? 'اضافه‌وزن' : 'Overweight', range: isFa ? '۲۵.۰ - ۲۹.۹' : '25.0 - 29.9', color: '#F59E0B', active: numBmi >= 25 && numBmi < 30 },
-    { id: 'obese_1', label: isFa ? 'چاقی درجه ۱' : 'Obese Class 1', range: isFa ? '۳۰.۰ - ۳۴.۹' : '30.0 - 34.9', color: '#F97316', active: numBmi >= 30 && numBmi < 35 },
-    { id: 'obese_2', label: isFa ? 'چاقی درجه ۲' : 'Obese Class 2', range: isFa ? '۳۵.۰ - ۳۹.۹' : '35.0 - 39.9', color: '#EF4444', active: numBmi >= 35 && numBmi < 40 },
-    { id: 'obese_severe', label: isFa ? 'چاقی مفرط و شدید' : 'Severe Obese', range: isFa ? '۴۰.۰ و بالاتر' : '40.0+', color: '#B91C1C', active: numBmi >= 40 },
+    { id: 'underweight', label: t("Underweight"), range: t("< 18.5"), color: '#0EA5E9', active: numBmi < 18.5 },
+    { id: 'normal', label: t("Normal Weight"), range: t("18.5 - 24.9"), color: '#10B981', active: numBmi >= 18.5 && numBmi < 25 },
+    { id: 'overweight', label: t("Overweight"), range: t("25.0 - 29.9"), color: '#F59E0B', active: numBmi >= 25 && numBmi < 30 },
+    { id: 'obese_1', label: t("Obese Class 1"), range: t("30.0 - 34.9"), color: '#F97316', active: numBmi >= 30 && numBmi < 35 },
+    { id: 'obese_2', label: t("Obese Class 2"), range: t("35.0 - 39.9"), color: '#EF4444', active: numBmi >= 35 && numBmi < 40 },
+    { id: 'obese_severe', label: t("Severe Obese"), range: t("40.0+"), color: '#B91C1C', active: numBmi >= 40 },
   ]
 
   // 4. BFP Table Rows
   const bfpRows = [
-    { id: 'essential', label: isFa ? 'حداقل ضروری بقا' : 'Essential Fat', male: isFa ? '۲٪ - ۵٪' : '2% - 5%', female: isFa ? '۱۰٪ - ۱۳٪' : '10% - 13%', color: '#38BDF8', active: bfpCategory.id === 'essential' },
-    { id: 'athlete', label: isFa ? 'ورزشکار و کات' : 'Athletes', male: isFa ? '۶٪ - ۱۳٪' : '6% - 13%', female: isFa ? '۱۴٪ - ۲۰٪' : '14% - 20%', color: '#0284C7', active: bfpCategory.id === 'athlete' },
-    { id: 'fit', label: isFa ? 'فیت و متوازن' : 'Fitness', male: isFa ? '۱۴٪ - ۱۷٪' : '14% - 17%', female: isFa ? '۲۱٪ - ۲۴٪' : '21% - 24%', color: '#10B981', active: bfpCategory.id === 'fit' },
-    { id: 'average', label: isFa ? 'متوسط و معمولی' : 'Average', male: isFa ? '۱۸٪ - ۲۴٪' : '18% - 24%', female: isFa ? '۲۵٪ - ۳۱٪' : '25% - 31%', color: '#F59E0B', active: bfpCategory.id === 'average' },
-    { id: 'high', label: isFa ? 'بالا (اضافه وزن/چاق)' : 'High / Obese', male: isFa ? '۲۵٪ و بالاتر' : '25%+', female: isFa ? '۳۲٪ و بالاتر' : '32%+', color: '#EF4444', active: bfpCategory.id === 'high' },
+    { id: 'essential', label: t("Essential Fat"), male: t("2% - 5%"), female: t("10% - 13%"), color: '#38BDF8', active: bfpCategory.id === 'essential' },
+    { id: 'athlete', label: t("Athletes"), male: t("6% - 13%"), female: t("14% - 20%"), color: '#0284C7', active: bfpCategory.id === 'athlete' },
+    { id: 'fit', label: t("Fitness"), male: t("14% - 17%"), female: t("21% - 24%"), color: '#10B981', active: bfpCategory.id === 'fit' },
+    { id: 'average', label: t("Average"), male: t("18% - 24%"), female: t("25% - 31%"), color: '#F59E0B', active: bfpCategory.id === 'average' },
+    { id: 'high', label: t("High / Obese"), male: t("25%+"), female: t("32%+"), color: '#EF4444', active: bfpCategory.id === 'high' },
   ]
 
   // BMI Table JSX Content
   const bmiTableJsx = (
     <div className="w-full text-[11px] overflow-hidden">
       <div className="grid grid-cols-2 py-1.5 px-2 text-[var(--label-3)] font-black border-b border-[var(--sep)]/60 text-center">
-        <span className="text-start">{isFa ? 'دسته‌بندی توده وزنی' : 'Category'}</span>
-        <span>{isFa ? 'محدوده BMI' : 'BMI Range'}</span>
+        <span className="text-start">{t("Category")}</span>
+        <span>{t("BMI Range")}</span>
       </div>
       <div className="divide-y divide-[var(--sep)]/40 mt-1">
         {bmiRows.map(r => (
@@ -421,9 +422,9 @@ export default function BodyGaugesAndTablesWidget({
   const bfpTableJsx = (
     <div className="w-full text-[11px] overflow-hidden">
       <div className="grid grid-cols-3 py-1.5 px-2 text-[var(--label-3)] font-black border-b border-[var(--sep)]/60 text-center">
-        <span className="text-start">{isFa ? 'دسته‌بندی فیزیولوژیک' : 'Category'}</span>
-        <span>{isFa ? 'مردان' : 'Men'}</span>
-        <span>{isFa ? 'زنان' : 'Women'}</span>
+        <span className="text-start">{t("Category")}</span>
+        <span>{t("Men")}</span>
+        <span>{t("Women")}</span>
       </div>
       <div className="divide-y divide-[var(--sep)]/40 mt-1">
         {bfpRows.map(r => (
@@ -467,7 +468,7 @@ export default function BodyGaugesAndTablesWidget({
     <div className={`w-full grid grid-cols-1 md:grid-cols-2 gap-4 ${flat ? 'mb-0' : 'mb-6'}`}>
       {/* 1. Body Fat Percentage (BFP) Card */}
       <SpeedometerGauge
-        title={isFa ? 'درصد چربی بدن (BFP)' : 'Body Fat Percentage (BFP)'}
+        title={t("Body Fat Percentage (BFP)")}
         valueText={isFa ? `${toPersianDigits(numBfp)}٪` : `${numBfp}%`}
         categoryText={bfpCategory.labelFa}
         categoryColor={bfpCategory.color}
@@ -487,7 +488,7 @@ export default function BodyGaugesAndTablesWidget({
 
       {/* 2. Body Mass Index (BMI) Card */}
       <SpeedometerGauge
-        title={isFa ? 'شاخص توده بدنی (BMI)' : 'Body Mass Index (BMI)'}
+        title={t("Body Mass Index (BMI)")}
         valueText={isFa ? toPersianDigits(numBmi) : numBmi}
         categoryText={bmiCategory.labelFa}
         categoryColor={bmiCategory.color}

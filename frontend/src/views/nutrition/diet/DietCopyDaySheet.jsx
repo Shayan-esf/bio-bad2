@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import { useState, useEffect } from 'react'
 import { createPortal } from 'react-dom'
 import { motion, AnimatePresence } from 'framer-motion'
@@ -60,7 +61,7 @@ export default function DietCopyDaySheet({
           className="fixed inset-0 z-[90] flex items-end justify-center bg-black/55 backdrop-blur-xs"
           role="dialog"
           aria-modal="true"
-          aria-label={isFa ? 'کپی برنامهٔ روز به روزهای دیگر' : 'Copy day to other days'}
+          aria-label={t("Copy day to other days")}
         >
           <motion.div
             initial={{ y: '100%' }}
@@ -85,14 +86,14 @@ export default function DietCopyDaySheet({
                     {isFa ? `کپی برنامهٔ ${sourceName}` : `Copy ${sourceName} plan`}
                   </h3>
                   <p className="m-0 mt-0.5 text-[11.5px] text-[var(--label-2)]">
-                    {isFa ? 'روزهای مقصد را انتخاب کنید' : 'Select destination days'}
+                    {t("Select destination days")}
                   </p>
                 </div>
               </div>
               <button
                 type="button"
                 onClick={onClose}
-                aria-label={isFa ? 'بستن' : 'Close'}
+                aria-label={t("Close")}
                 className="flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-xl bg-[var(--surface-2)] text-[var(--label-2)]"
               >
                 <Icon name="xmark" size={16} />
@@ -140,7 +141,7 @@ export default function DietCopyDaySheet({
                       <div className="text-start">
                         <div>{day.name}</div>
                         <div className="text-[10px] font-semibold text-[var(--label-2)]">
-                          {isSource ? (isFa ? 'روز مبدأ' : 'Source') : reg?.isRestDay ? (isFa ? 'استراحت' : 'Rest') : (isFa ? 'تمرین' : 'Workout')}
+                          {isSource ? (t("Source")) : reg?.isRestDay ? (t("Rest")) : (t("Workout"))}
                         </div>
                       </div>
                       <span
@@ -164,7 +165,7 @@ export default function DietCopyDaySheet({
                 onClick={onClose}
                 className="min-h-12 shrink-0 cursor-pointer rounded-2xl border border-[var(--sep)] bg-[var(--surface-2)] px-4 text-xs font-extrabold text-[var(--label-2)]"
               >
-                {isFa ? 'انصراف' : 'Cancel'}
+                {t("Cancel")}
               </button>
               <button
                 type="button"
@@ -179,7 +180,7 @@ export default function DietCopyDaySheet({
                 <span>
                   {selectedDays.length > 0
                     ? (isFa ? `کپی در ${toPersianDigits(selectedDays.length)} روز` : `Copy to ${selectedDays.length} days`)
-                    : (isFa ? 'حداقل یک روز انتخاب کنید' : 'Select at least one day')}
+                    : (t("Select at least one day"))}
                 </span>
               </button>
             </div>

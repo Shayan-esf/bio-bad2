@@ -1,6 +1,6 @@
 import { CardHeader } from '@shared/ui'
 import { Link } from 'react-router-dom'
-import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
+import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { useStore } from '@store/core/useStore.js'
 import Icon from '@shared/ui/Icon.jsx'
@@ -26,10 +26,10 @@ export default function DailyNoteCard({ S, todayISO: iso }) {
   return (
     <section data-tone="blue" className="card blue overflow-hidden mb-4 p-4" dir={isFa ? 'rtl' : 'ltr'}>
       <CardHeader
-        title={isFa ? 'یادداشت روزانه' : 'Daily Notes'}
+        title={t("Daily Notes")}
         subtitle={note?.text?.trim()
-          ? (isFa ? 'یادداشت امروز ثبت شده' : 'Today’s note is saved')
-          : (isFa ? 'ثبت انرژی و یادداشت امروز' : 'Log energy & short note')}
+          ? (t("Today’s note is saved"))
+          : (t("Log energy & short note"))}
         icon="note"
         tone="blue"
         openLabel={isFa
@@ -38,10 +38,10 @@ export default function DailyNoteCard({ S, todayISO: iso }) {
         openButtonProps={{ as: Link, to: '/daily-note' }}
       />
 
-      <div role="group" aria-label={isFa ? 'امتیاز انرژی امروز' : 'Today’s energy score'} className="mt-3 min-w-0 rounded-2xl bg-blue-500/[0.06] p-3">
+      <div role="group" aria-label={t("Today’s energy score")} className="mt-3 min-w-0 rounded-2xl bg-blue-500/[0.06] p-3">
         <div className="mb-2 flex flex-wrap items-baseline justify-between gap-x-2 gap-y-1">
           <p className="text-xs font-bold text-[var(--label)]">
-            {isFa ? 'امروز چقدر انرژی داری؟' : 'How is your energy today?'}
+            {t("How is your energy today?")}
           </p>
           <span role="status" className="text-xs font-semibold text-blue-700 dark:text-blue-300">
             {selected && (isFa ? `ثبت شد: ${selected.label}` : `Saved: ${selected.enLabel}`)}
@@ -63,8 +63,8 @@ export default function DailyNoteCard({ S, todayISO: iso }) {
           ))}
         </div>
         <div className="mt-2 flex justify-between gap-2 text-xs text-[var(--label-2)]" aria-hidden="true">
-          <span>{isFa ? 'انرژی کم' : 'Low energy'}</span>
-          <span>{isFa ? 'انرژی زیاد' : 'High energy'}</span>
+          <span>{t("Low energy")}</span>
+          <span>{t("High energy")}</span>
         </div>
       </div>
 

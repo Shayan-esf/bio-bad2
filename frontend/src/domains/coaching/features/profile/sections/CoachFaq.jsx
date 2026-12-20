@@ -1,28 +1,29 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import { useState } from 'react'
 import Icon from '@shared/ui/Icon.jsx'
 import { Section } from './Section.jsx'
 
 const FAQS = isFa => [
   {
-    q: isFa ? 'درخواست مربیگری چطور ثبت می‌شود؟' : 'How do I request coaching?',
+    q: t("How do I request coaching?"),
     a: isFa
       ? 'از همین صفحه دکمه «درخواست برنامه از این مربی» را بزنید، پکیج و هدفتان را انتخاب کنید. درخواست برای بررسی به مربی ارسال می‌شود و پس از تأیید، مربی اختصاصی شما فعال می‌شود.'
       : 'Tap “Request coaching” on this page, choose a package and your goal. The coach reviews it and, once approved, becomes your dedicated coach.',
   },
   {
-    q: isFa ? 'برنامه هر چند وقت یک‌بار به‌روزرسانی می‌شود؟' : 'How often is the plan updated?',
+    q: t("How often is the plan updated?"),
     a: isFa
       ? 'برنامه پایه اختصاصی است و بر اساس پایش هفتگی، حجم، شدت و رژیم در صورت نیاز اصلاح می‌شود.'
       : 'Your base plan is custom, and weekly check-ins drive any changes to volume, intensity and nutrition.',
   },
   {
-    q: isFa ? 'پشتیبانی مربی شامل چه مواردی است؟' : 'What does coach support include?',
+    q: t("What does coach support include?"),
     a: isFa
       ? 'پاسخ‌گویی در پیام‌رسان، بررسی فرم حرکات، بازخورد روی تصاویر پیشرفت و تنظیم برنامه در طول دوره.'
       : 'Messaging, form reviews, feedback on progress photos and plan adjustments throughout the period.',
   },
   {
-    q: isFa ? 'اگر تمرین یا رژیم را نتوانم اجرا کنم چه می‌شود؟' : 'What if I can’t follow the plan?',
+    q: t("What if I can’t follow the plan?"),
     a: isFa
       ? 'به مربی اطلاع بدهید؛ برنامه بر اساس زمان، تجهیزات و شرایط شما بازطراحی می‌شود، نه اینکه رها شود.'
       : 'Tell your coach. The plan is rebuilt around your time, equipment and situation instead of being abandoned.',
@@ -34,8 +35,8 @@ export function CoachFaq({ isFa }) {
   return (
     <Section
       icon="info"
-      title={isFa ? 'سوالات متداول' : 'Frequently asked questions'}
-      hint={isFa ? 'پاسخ کوتاه به سوال‌های قبل از شروع' : 'Short answers before you start'}
+      title={t("Frequently asked questions")}
+      hint={t("Short answers before you start")}
     >
       <div className="space-y-2">
         {FAQS(isFa).map((item, index) => {

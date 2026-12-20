@@ -5,7 +5,7 @@ import { useUI } from '@store/ui/useUI.js'
 import PageHeader from '@shared/ui/PageHeader.jsx'
 import Icon from '@shared/ui/Icon.jsx'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
-import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
+import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import { todayISO } from '@shared/lib/i18n/format.js'
 import {
   WEEK_DAYS_FA,
@@ -93,7 +93,7 @@ export default function DietPlanView() {
       const next = withProfileUpdated(s, { dietaryStyle: style })
       Object.assign(s, next)
     })
-    toast(isFa ? 'سبک رژیم غذایی شما با موفقیت ثبت شد' : 'Dietary style saved')
+    toast(t("Dietary style saved"))
   }
 
   // Today UGC data & live actuals from Calorie Counter
@@ -175,8 +175,8 @@ export default function DietPlanView() {
     })
     toast(
       autoSync
-        ? (isFa ? 'همگام‌سازی خودکار غیرفعال شد' : 'Auto sync disabled')
-        : (isFa ? 'همگام‌سازی خودکار با کالری‌شمار فعال شد' : 'Auto sync enabled')
+        ? (t("Auto sync disabled"))
+        : (t("Auto sync enabled"))
     )
   }
 
@@ -303,7 +303,7 @@ export default function DietPlanView() {
       }
     })
     if (savedTarget) syncToBackend(savedTarget)
-    toast(isFa ? 'ثبت دور برگردان با موفقیت انجام شد' : 'Diet U-Turn logged')
+    toast(t("Diet U-Turn logged"))
   }
 
   const handleDeleteUserUTurnLog = logId => {
@@ -319,7 +319,7 @@ export default function DietPlanView() {
       }
     })
     if (savedTarget) syncToBackend(savedTarget)
-    toast(isFa ? 'مورد حذف شد' : 'Item removed')
+    toast(t("Item removed"))
   }
 
   const {
@@ -361,7 +361,7 @@ export default function DietPlanView() {
     })
     await syncToBackend(templateToUse)
     setIsSyncing(false)
-    toast(isFa ? 'رژیم پیشنهادی مربی با موفقیت فعال و در سرور ذخیره شد' : 'Coach template loaded & saved')
+    toast(t("Coach template loaded & saved"))
   }
 
   const handleLoadCoachTemplate = () => {
@@ -370,9 +370,9 @@ export default function DietPlanView() {
       return
     }
     setConfirmState({
-      title: isFa ? 'جایگزینی با نمونهٔ مربی' : 'Replace with coach template',
-      message: isFa ? 'برنامهٔ فعلی شما با رژیم نمونهٔ مربی جایگزین می‌شود. ادامه می‌دهید؟' : 'Replace your current plan with the coach template?',
-      confirmLabel: isFa ? 'جایگزین کن' : 'Replace',
+      title: t("Replace with coach template"),
+      message: t("Replace your current plan with the coach template?"),
+      confirmLabel: t("Replace"),
       tone: 'emerald',
       onConfirm: executeLoadCoachTemplate,
     })
@@ -408,9 +408,9 @@ export default function DietPlanView() {
       return
     }
     setConfirmState({
-      title: isFa ? 'تغییر برنامهٔ غذایی هفته' : 'Replace current diet plan',
+      title: t("Replace current diet plan"),
       message: isFa ? `برنامهٔ فعلی شما با الگوی «${presetPlan.title || 'انتخابی'}» جایگزین می‌شود.` : 'Replace your current plan with this preset?',
-      confirmLabel: isFa ? 'اعمال الگو' : 'Apply',
+      confirmLabel: t("Apply"),
       tone: 'emerald',
       onConfirm: () => executeApplySportsPreset(presetPlan),
     })
@@ -426,7 +426,7 @@ export default function DietPlanView() {
       draft.dietPlan.activePlanId = blankPlan.id
     })
     await syncToBackend(blankPlan)
-    toast(isFa ? 'رژیم غذایی جدید ایجاد شد' : 'New blank plan created')
+    toast(t("New blank plan created"))
   }
 
   // Delete / clear diet plan
@@ -440,14 +440,14 @@ export default function DietPlanView() {
     setIsSyncing(true)
     await deleteDietPlan(planIdToDelete)
     setIsSyncing(false)
-    toast(isFa ? 'برنامه رژیم حذف شد' : 'Plan deleted')
+    toast(t("Plan deleted"))
   }
 
   const handleDeletePlan = () => {
     setConfirmState({
-      title: isFa ? 'حذف برنامهٔ غذایی' : 'Delete diet plan',
-      message: isFa ? 'آیا از حذف کامل این برنامهٔ غذایی اطمینان دارید؟ این کار قابل بازگشت نیست.' : 'Are you sure you want to permanently delete this diet plan?',
-      confirmLabel: isFa ? 'حذف برنامه' : 'Delete',
+      title: t("Delete diet plan"),
+      message: t("Are you sure you want to permanently delete this diet plan?"),
+      confirmLabel: t("Delete"),
       tone: 'danger',
       onConfirm: executeDeletePlan,
     })
@@ -466,9 +466,9 @@ export default function DietPlanView() {
           draft.dietPlan.activePlanId = res.activePlanId || res.plan.id
         })
         setSyncStatus('synced')
-        toast(isFa ? 'رژیم غذایی از سرور دریافت و به‌روز شد' : 'Diet plan synced from server')
+        toast(t("Diet plan synced from server"))
       } else {
-        toast(isFa ? 'هیچ رژیمی روی سرور یافت نشد' : 'No diet plan found on server')
+        toast(t("No diet plan found on server"))
       }
     } else {
       setSyncStatus('error')
@@ -481,8 +481,8 @@ export default function DietPlanView() {
       {/* 1. Header (Hidden during fullscreen editing) */}
       {editingDayIdx === null && (
         <PageHeader
-          title={isFa ? 'برنامهٔ غذایی' : 'Diet plan'}
-          subtitle={isFa ? 'وعده‌ها و اهداف هفته' : 'Meals and weekly targets'}
+          title={t("Diet plan")}
+          subtitle={t("Meals and weekly targets")}
           backTo="/"
           showBack={true}
           icon="clipboard"
@@ -490,10 +490,10 @@ export default function DietPlanView() {
           iconSize="lg"
           heroImage="hero-diet-plan.webp"
           onInfo={() => setShowInfoModal(true)}
-          infoTitle={isFa ? 'راهنمای علمی رژیم هفتگی و سقف کالری' : 'Diet regimen guide'}
+          infoTitle={t("Diet regimen guide")}
           onShare={plan ? () => setShowUgcShareModal(true) : undefined}
-          shareTitle={isFa ? 'اشتراک‌گذاری رژیم غذایی امروز (UGC)' : 'Share today regimen'}
-          actions={<button type="button" onClick={() => nav('/calories')} className="iconbtn text-emerald-600 dark:text-emerald-400" aria-label={isFa ? 'کالری‌شمار' : 'Calorie counter'}><Icon name="apple" size={17} /></button>}
+          shareTitle={t("Share today regimen")}
+          actions={<button type="button" onClick={() => nav('/calories')} className="iconbtn text-emerald-600 dark:text-emerald-400" aria-label={t("Calorie counter")}><Icon name="apple" size={17} /></button>}
         />
       )}
 
@@ -501,7 +501,7 @@ export default function DietPlanView() {
       {editingDayIdx === null && (
         <div
           role="tablist"
-          aria-label={isFa ? 'بخش‌های برنامه غذایی' : 'Diet plan sections'}
+          aria-label={t("Diet plan sections")}
           className="mb-4 grid grid-cols-2 gap-1.5 rounded-2xl border border-emerald-500/15 bg-[var(--surface-1)] p-1.5 shadow-2xs"
         >
           <button
@@ -516,7 +516,7 @@ export default function DietPlanView() {
             }`}
           >
             <Icon name="clipboard" size={15} />
-            <span>{isFa ? 'برنامهٔ غذایی' : 'Meal plan'}</span>
+            <span>{t("Meal plan")}</span>
           </button>
 
           <button
@@ -531,7 +531,7 @@ export default function DietPlanView() {
             }`}
           >
             <Icon name="sparkles" size={15} />
-            <span>{isFa ? 'ابزارهای رژیم' : 'Diet tools'}</span>
+            <span>{t("Diet tools")}</span>
             <span
               className={`rounded-full px-1.5 py-0.5 text-[10px] font-black leading-none tabular-nums ${
                 activeTab === 'tools'
@@ -550,7 +550,7 @@ export default function DietPlanView() {
         <>
           {/* Empty State View if no plan exists */}
           {!plan && !hasLoadedRemote ? (
-            <div className="card emerald mb-4 rounded-3xl p-5 text-sm text-[var(--label-2)]" data-tone="emerald" role="status">{isFa ? 'در حال بررسی برنامهٔ غذایی...' : 'Checking your meal plan...'}</div>
+            <div className="card emerald mb-4 rounded-3xl p-5 text-sm text-[var(--label-2)]" data-tone="emerald" role="status">{t("Checking your meal plan...")}</div>
           ) : !plan ? (
             <EmptyDietPlan
               isFa={isFa}
@@ -637,7 +637,7 @@ export default function DietPlanView() {
                     className="flex min-h-12 cursor-pointer items-center justify-center gap-1.5 rounded-2xl border border-emerald-500/20 bg-emerald-500/10 px-2.5 text-xs font-extrabold text-emerald-700 transition-colors hover:bg-emerald-500/15 disabled:cursor-not-allowed disabled:opacity-50 dark:text-emerald-300"
                   >
                     <Icon name="refresh" className={isSyncing ? 'animate-spin shrink-0' : 'shrink-0'} size={14} />
-                    <span className="truncate">{isFa ? 'دریافت از سرور' : 'Refresh'}</span>
+                    <span className="truncate">{t("Refresh")}</span>
                   </button>
                   <button
                     type="button"
@@ -646,7 +646,7 @@ export default function DietPlanView() {
                     className="flex min-h-12 cursor-pointer items-center justify-center gap-1.5 rounded-2xl border border-[var(--sep)] bg-[var(--surface-1)] px-2.5 text-xs font-extrabold text-[var(--label)] transition-colors hover:border-emerald-500/30 hover:text-emerald-700 disabled:cursor-not-allowed disabled:opacity-50 dark:hover:text-emerald-300"
                   >
                     <Icon name="share" className="shrink-0" size={14} />
-                    <span className="truncate">{isFa ? 'خروجی PDF' : 'Export PDF'}</span>
+                    <span className="truncate">{t("Export PDF")}</span>
                   </button>
                 </div>
               )}
@@ -711,7 +711,7 @@ export default function DietPlanView() {
         isOpen={isPresetsModalOpen}
         onClose={() => setIsPresetsModalOpen(false)}
         onApplyPreset={handleApplySportsPreset}
-        authorName={S?.profile?.name || (isFa ? 'ورزشکار' : 'Self')}
+        authorName={S?.profile?.name || (t("Self"))}
         isFa={isFa}
       />
 

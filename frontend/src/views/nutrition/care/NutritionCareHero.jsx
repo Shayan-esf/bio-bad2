@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import { useMemo, useId } from 'react'
 import { Link } from 'react-router-dom'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
@@ -132,7 +133,7 @@ export default function NutritionCareHero({
       addon: 'water_hydration',
       pct: waterPct,
       to: '/hydration',
-      label: isFa ? 'آب' : 'Water',
+      label: t("Water"),
       value: num(waterLiters, 1),
       sub: isFa ? `از ${num(targetLiters, 1)} لیتر` : `of ${targetLiters.toFixed(1)}L`,
     }
@@ -141,18 +142,18 @@ export default function NutritionCareHero({
       addon: 'fasting_protocol',
       pct: fastPct,
       to: '/fasting',
-      label: isFa ? 'فستینگ' : 'Fasting',
+      label: t("Fasting"),
       value: fastActive
-        ? (fastWin.phase === 'eat' ? (isFa ? 'تغذیه' : 'Eating') : (isFa ? 'ناشتا' : 'Fasting'))
-        : (isFa ? 'آماده' : 'Ready'),
-      sub: fastActive ? `${num(fastPct)}٪` : (isFa ? 'شروع نشده' : 'Not started'),
+        ? (fastWin.phase === 'eat' ? (t("Eating")) : (t("Fasting")))
+        : (t("Ready")),
+      sub: fastActive ? `${num(fastPct)}٪` : (t("Not started")),
     }
     const sleep = {
       id: 'sleep',
       addon: 'sleep_recovery',
       pct: sleepPct,
       to: '/sleep',
-      label: isFa ? 'خواب' : 'Sleep',
+      label: t("Sleep"),
       value: sleepMin > 0 ? num(sleepMin / 60, 1) : num(0),
       sub: isFa ? `از ${num(targetSleepMin / 60, 1)} ساعت` : `of ${(targetSleepMin / 60).toFixed(1)}h`,
     }
@@ -161,7 +162,7 @@ export default function NutritionCareHero({
       addon: 'caffeine_window',
       pct: cafPct,
       to: '/caffeine',
-      label: isFa ? 'کافئین' : 'Caffeine',
+      label: t("Caffeine"),
       value: num(cafMg),
       sub: isFa ? `سقف ${num(cafGoal)} میلی‌گرم` : `cap ${cafGoal} mg`,
     }
@@ -179,7 +180,7 @@ export default function NutritionCareHero({
       {
         id: 'cravings',
         to: '/temptations',
-        label: isFa ? 'مدیریت وسوسه' : 'Craving control',
+        label: t("Craving control"),
         value: num(score),
         sub: isFa ? `از ${num(DAILY_MAX_SCORE)} امتیاز` : `of ${DAILY_MAX_SCORE} points`,
         pct: clampPct(score * 100 / DAILY_MAX_SCORE),
@@ -187,15 +188,15 @@ export default function NutritionCareHero({
       {
         id: 'weight',
         to: '/weight-trend',
-        label: isFa ? 'وزن امروز' : 'Today’s weight',
-        sub: weighed ? (isFa ? 'ثبت شد' : 'Logged') : (isFa ? 'ثبت وزن' : 'Log weight'),
+        label: t("Today’s weight"),
+        sub: weighed ? (t("Logged")) : (t("Log weight")),
         pct: weighed ? 100 : 0,
       },
       {
         id: 'training',
         to: trained ? '/history' : '/plan',
-        label: isFa ? 'تمرین امروز' : 'Today’s workout',
-        sub: trained ? (isFa ? 'ثبت شد' : 'Logged') : (isFa ? 'مشاهده برنامه' : 'View plan'),
+        label: t("Today’s workout"),
+        sub: trained ? (t("Logged")) : (t("View plan")),
         pct: trained ? 100 : 0,
       },
     ]
@@ -207,13 +208,13 @@ export default function NutritionCareHero({
       className="card emerald care-overview relative isolate mb-4 overflow-hidden p-4"
       data-tone="emerald"
       dir={isFa ? 'rtl' : 'ltr'}
-      aria-label={isFa ? 'نمای کلی تغذیه و خودمراقبتی' : 'Nutrition & Self-Care Overview'}
+      aria-label={t("Nutrition & Self-Care Overview")}
     >
       <CardHeader
-        title={isFa ? 'اهداف امروز' : "Today's Goals"}
+        title={t("Today's Goals")}
         icon="target"
         tone="emerald"
-        openLabel={isFa ? 'ویرایش اهداف تغذیه و خودمراقبتی' : 'Edit nutrition & care goals'}
+        openLabel={t("Edit nutrition & care goals")}
         openButtonProps={{ iconName: 'pencil', iconSize: 15 }}
         onOpen={() => goalHubSheet({ initialTab: 'habits' })}
       />

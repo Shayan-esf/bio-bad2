@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import React, { useState } from 'react'
 import Icon from '@shared/ui/Icon.jsx'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
@@ -25,7 +26,7 @@ export default function ReferralOffersCatalog({
       message: isFa
         ? `آیا از خرج ${toPersianDigits(cost)} توکن پاداش خود برای دریافت این اشتراک اطمینان دارید؟ این جایزه بلافاصله به روزهای اشتراک شما افزوده می‌شود.`
         : `Are you sure you want to spend ${cost} tokens to redeem this subscription reward?`,
-      confirmText: isFa ? 'تایید و دریافت پاداش' : 'Confirm & Redeem',
+      confirmText: t("Confirm & Redeem"),
       onConfirm: async () => {
         try {
           setRedeemingId(offer.id)
@@ -34,11 +35,11 @@ export default function ReferralOffersCatalog({
             body: JSON.stringify({ offerId: offer.id })
           })
           if (res?.ok) {
-            toast(res.message || (isFa ? 'پاداش با موفقیت فعال شد!' : 'Reward activated!'))
+            toast(res.message || (t("Reward activated!")))
             onRedeemSuccess?.(res)
           }
         } catch (err) {
-          toast(err.message || (isFa ? 'خطا در فعال‌سازی پاداش' : 'Redemption failed'))
+          toast(err.message || (t("Redemption failed")))
         } finally {
           setRedeemingId(null)
         }
@@ -52,10 +53,10 @@ export default function ReferralOffersCatalog({
         <div>
           <h3 className="text-sm font-black text-slate-900 dark:text-slate-100 flex items-center gap-2">
             <Icon name="star" size={17} className="text-amber-500" />
-            <span>{isFa ? 'استخر جوایز و خرج توکن‌ها' : 'Rewards Pool & Spend Tokens'}</span>
+            <span>{t("Rewards Pool & Spend Tokens")}</span>
           </h3>
           <p className="text-xs text-[var(--label-2)] mt-0.5">
-            {isFa ? 'توکن‌های به‌دست‌آمده از دعوت را برای پلن‌های اشتراک خرج کنید' : 'Redeem earned tokens for subscription plans'}
+            {t("Redeem earned tokens for subscription plans")}
           </p>
         </div>
         <div className="px-2.5 py-1 rounded-xl bg-amber-500/10 text-amber-700 dark:text-amber-300 border border-amber-500/20 text-xs font-bold tabular-nums">
@@ -110,9 +111,9 @@ export default function ReferralOffersCatalog({
                   <Icon name={canAfford ? 'sparkles' : 'lock'} size={14} />
                   <span>
                     {isBusy
-                      ? (isFa ? 'در حال فعال‌سازی…' : 'Redeeming…')
+                      ? (t("Redeeming…"))
                       : canAfford
-                        ? (isFa ? 'خرج توکن و دریافت' : 'Redeem Now')
+                        ? (t("Redeem Now"))
                         : (isFa
                             ? `نیاز به ${toPersianDigits(cost - userTokens)} توکن دیگر`
                             : `Need ${cost - userTokens} more`)}

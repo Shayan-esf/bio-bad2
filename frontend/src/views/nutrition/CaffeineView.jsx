@@ -1,7 +1,7 @@
 import { useState, useMemo } from 'react'
 import { useStore } from '@store/core/useStore.js'
 import { useUI } from '@store/ui/useUI.js'
-import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
+import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import { todayISO } from '@shared/lib/i18n/format.js'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import {
@@ -103,7 +103,7 @@ export default function CaffeineView() {
       draft.caffeine = removeCaffeineEntry(draft.caffeine, selectedIso, entryId)
     }, false)
 
-    toast(isFa ? 'ثبت کافئین حذف شد' : 'Caffeine entry deleted')
+    toast(t("Caffeine entry deleted"))
   }
 
   const handleSaveSettings = nextSettings => {
@@ -112,7 +112,7 @@ export default function CaffeineView() {
       draft.caffeine.settings = nextSettings
     }, false)
 
-    toast(isFa ? 'تنظیمات کافئین ذخیره شد ✦' : 'Caffeine settings saved ✦')
+    toast(t("Caffeine settings saved ✦"))
   }
 
   const handleToggleConfirmDay = () => {
@@ -122,8 +122,8 @@ export default function CaffeineView() {
 
     toast(
       dayLog.confirmed
-        ? (isFa ? 'تأیید روز لغو شد' : 'Day confirmation undone')
-        : (isFa ? 'روز تأیید شد' : 'Day confirmed')
+        ? (t("Day confirmation undone"))
+        : (t("Day confirmed"))
     )
   }
 
@@ -157,14 +157,14 @@ export default function CaffeineView() {
       if (!draft.caffeine) draft.caffeine = {}
       draft.caffeine.taperReset = { active: true, startIso: today }
     }, false)
-    toast(isFa ? 'پروتکل ریست ۷ روزه کافئین آغاز شد ✦' : '7-day tolerance reset started ✦')
+    toast(t("7-day tolerance reset started ✦"))
   }
 
   const handleStopTaper = () => {
     update(draft => {
       if (draft.caffeine) draft.caffeine.taperReset = { active: false, startIso: null }
     }, false)
-    toast(isFa ? 'پروتکل ریست متوقف شد' : 'Tolerance reset stopped')
+    toast(t("Tolerance reset stopped"))
   }
 
   const handleAddWater = (amountMl = 250) => {
@@ -186,25 +186,25 @@ export default function CaffeineView() {
   return (
     <div className="narrow px-2 pb-28 select-none relative isolate min-h-screen" style={{ direction: isFa ? 'rtl' : 'ltr' }}>
       <PageHeader
-        title={isFa ? 'پنجرهٔ کافئین' : 'Caffeine Window'}
-        subtitle={isFa ? 'زمان‌بندی کافئین و خواب' : 'Caffeine & sleep cutoff'}
+        title={t("Caffeine Window")}
+        subtitle={t("Caffeine & sleep cutoff")}
         icon="coffee"
         iconColor="coffee"
         iconSize="lg"
         heroImage="hero-caffeine.webp"
         backTo="/home"
         onShare={() => setShowShareDialog(true)}
-        shareTitle={isFa ? 'اشتراک‌گذاری خلاصه کافئین' : 'Share caffeine summary'}
+        shareTitle={t("Share caffeine summary")}
         onInfo={() => setShowInfoDialog(true)}
-        infoTitle={isFa ? 'راهنمای علمی کافئین و نیمه‌عمر' : 'Caffeine & half-life science guide'}
+        infoTitle={t("Caffeine & half-life science guide")}
         actions={
           viewTab !== 'settings' ? (
             <button
               type="button"
               className="iconbtn"
               onClick={() => setViewTab('settings')}
-              aria-label={isFa ? 'تنظیمات پنجره' : 'Settings'}
-              title={isFa ? 'تنظیمات پنجره' : 'Settings'}
+              aria-label={t("Settings")}
+              title={t("Settings")}
             >
               <Icon name="gear" />
             </button>
@@ -300,10 +300,10 @@ export default function CaffeineView() {
       {caffeineBadgeScopes.length > 0 && (
         <div className="mt-4">
           <AchievementBadgesCard
-            title={isFa ? 'نشان‌های کنترل کافئین و خواب' : 'Caffeine & Sleep Badges'}
+            title={t("Caffeine & Sleep Badges")}
             scopes={caffeineBadgeScopes}
             accent="#A77450"
-            unitLabel={isFa ? 'نشان' : 'Badge'}
+            unitLabel={t("Badge")}
             className="coffee"
           />
         </div>

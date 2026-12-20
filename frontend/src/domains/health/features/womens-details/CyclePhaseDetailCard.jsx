@@ -1,5 +1,5 @@
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
-import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
+import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import CardHeader from '@shared/ui/CardHeader.jsx'
 import {
   calculateCyclePhase,
@@ -39,7 +39,7 @@ export default function CyclePhaseDetailCard({
             className="text-[10px] font-extrabold px-2.5 py-1 rounded-full"
             style={{ backgroundColor: `${color}1F`, color }}
           >
-            {toPersianDigits(pct)}٪ {isFa ? 'چرخه' : 'of Cycle'}
+            {toPersianDigits(pct)}٪ {t("of Cycle")}
           </span>
         }
       />

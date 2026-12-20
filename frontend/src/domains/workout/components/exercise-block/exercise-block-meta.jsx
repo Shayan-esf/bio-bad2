@@ -33,8 +33,8 @@ export function headerBlock(ctx) {
         <button
           type="button"
           className="iconbtn vision-cam-btn"
-          aria-label={t('مربی هوشمند با دوربین')}
-          title={t('نمایش عضلات و ضبط تمرین با دوربین')}
+          aria-label={t('AI Camera Coach')}
+          title={t('Muscle overlay and camera recording')}
           onClick={() => setVisionModalOpen(true)}
         >
           <Icon name="camera" />

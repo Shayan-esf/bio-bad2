@@ -1,5 +1,5 @@
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
-import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
+import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import { CYCLE_MODES } from '../../lib/womens/womens-model.js'
 
 /**
@@ -25,7 +25,7 @@ export default function CycleSettingsTab({
       {/* Active Mode */}
       <div>
         <label className="text-[11px] font-bold text-slate-500 dark:text-slate-400 block mb-1.5">
-          {isFa ? 'موقعیت و هدف فعلی چرخه:' : 'Current Cycle Mode:'}
+          {t("Current Cycle Mode:")}
         </label>
         <div className="grid grid-cols-2 gap-1.5">
           {CYCLE_MODES.map((m) => {
@@ -54,7 +54,7 @@ export default function CycleSettingsTab({
       <div className="bg-slate-50 dark:bg-slate-800/50 p-3 rounded-2xl border border-slate-100 dark:border-white/5">
         <div className="flex items-center justify-between mb-1.5">
           <span className="text-[11px] font-bold text-slate-700 dark:text-slate-300">
-            {isFa ? 'طول دوره چرخه قاعدگی:' : 'Cycle Length:'}
+            {t("Cycle Length:")}
           </span>
           <span className="text-[12.5px] font-black text-rose-500">
             {isFa ? `${toPersianDigits(cycleLength)} روز` : `${cycleLength} days`}
@@ -74,7 +74,7 @@ export default function CycleSettingsTab({
       <div className="bg-slate-50 dark:bg-slate-800/50 p-3 rounded-2xl border border-slate-100 dark:border-white/5">
         <div className="flex items-center justify-between mb-1.5">
           <span className="text-[11px] font-bold text-slate-700 dark:text-slate-300">
-            {isFa ? 'طول دوره خونریزی:' : 'Period Bleeding Length:'}
+            {t("Period Bleeding Length:")}
           </span>
           <span className="text-[12.5px] font-black text-rose-500">
             {isFa ? `${toPersianDigits(periodLength)} روز` : `${periodLength} days`}
@@ -94,12 +94,12 @@ export default function CycleSettingsTab({
       {mode === 'pregnant' && (
         <div className="bg-rose-50/50 dark:bg-rose-950/20 p-3 rounded-2xl border border-rose-200/50 dark:border-rose-900/30 space-y-2.5">
           <span className="text-[11px] font-bold text-rose-700 dark:text-rose-300 block">
-            {isFa ? 'پارامترهای بارداری:' : 'Pregnancy Parameters:'}
+            {t("Pregnancy Parameters:")}
           </span>
           <div>
             <div className="flex items-center justify-between text-[11px] font-bold mb-1">
               <span className="text-slate-600 dark:text-slate-300">
-                {isFa ? 'هفته بارداری:' : 'Pregnancy Week:'}
+                {t("Pregnancy Week:")}
               </span>
               <span className="text-rose-600 dark:text-rose-400 font-extrabold">
                 {isFa ? `هفته ${toPersianDigits(pregnancyWeek)}` : `Week ${pregnancyWeek}`}
@@ -116,7 +116,7 @@ export default function CycleSettingsTab({
           </div>
           <div>
             <label className="text-[10.5px] font-bold text-slate-600 dark:text-slate-400 block mb-1">
-              {isFa ? 'تاریخ تقریبی زایمان:' : 'Estimated Due Date:'}
+              {t("Estimated Due Date:")}
             </label>
             <input
               type="text"

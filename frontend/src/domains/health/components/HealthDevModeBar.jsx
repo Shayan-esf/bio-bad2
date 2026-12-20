@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import Icon from '@shared/ui/Icon.jsx'
-import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
+import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import { isLocalhost } from '@app/lib/dev-auth.js'
 import { useStore } from '@store/core/useStore.js'
 
@@ -19,37 +19,37 @@ export default function HealthDevModeBar({
   const modes = [
     {
       id: 'live',
-      label: isFa ? 'داده واقعی' : 'Live Data',
+      label: t("Live Data"),
       icon: 'sensors',
-      desc: isFa ? 'نمایش داده‌های زنده سنسورها و سرور' : 'Real-time telemetry stream from device & server',
+      desc: t("Real-time telemetry stream from device & server"),
       tone: 'emerald',
     },
     {
       id: 'sample',
-      label: isFa ? 'سمپل کامل' : 'Full Sample',
+      label: t("Full Sample"),
       icon: 'sparkles',
-      desc: isFa ? 'تله‌متری شبیه‌سازی‌شده کامل ساعت هوشمند برای تست چارت‌ها' : 'Full mock smartwatch biometrics and charts',
+      desc: t("Full mock smartwatch biometrics and charts"),
       tone: 'purple',
     },
     {
       id: 'empty',
-      label: isFa ? 'بدون دیتا (متصل)' : 'Empty (Connected)',
+      label: t("Empty (Connected)"),
       icon: 'circleDot',
-      desc: isFa ? 'سرویس متصل اما بدون داده برای بررسی استیت خالی کارت‌ها' : 'Connected service with zero records today',
+      desc: t("Connected service with zero records today"),
       tone: 'sky',
     },
     {
       id: 'disconnected',
-      label: isFa ? 'قطع سرویس' : 'Disconnected',
+      label: t("Disconnected"),
       icon: 'alert',
-      desc: isFa ? 'وضعیت قطع ارتباط و راهنمای اتصال' : 'Wearable disconnected / unconfigured',
+      desc: t("Wearable disconnected / unconfigured"),
       tone: 'amber',
     },
     {
       id: 'checking',
-      label: isFa ? 'در حال اسکن' : 'Checking',
+      label: t("Checking"),
       icon: 'history',
-      desc: isFa ? 'استیت بررسی و اسکن سنسورها' : 'Scanning sensors / verifying stream',
+      desc: t("Scanning sensors / verifying stream"),
       tone: 'blue',
     },
   ]
@@ -69,7 +69,7 @@ export default function HealthDevModeBar({
           </span>
           <div className="min-w-0">
             <span className="text-[12px] font-black text-[var(--label)] truncate block">
-              {isFa ? 'کنترلر توسعه و شبیه‌سازی تله‌متری' : 'Telemetry Dev Mode Controller'}
+              {t("Telemetry Dev Mode Controller")}
             </span>
           </div>
         </div>
@@ -85,7 +85,7 @@ export default function HealthDevModeBar({
                   ? 'bg-purple-600 text-white border-purple-500 shadow-xs'
                   : 'bg-[var(--surface-2)] text-[var(--label-2)] hover:text-[var(--label)] border-[var(--border)]'
               }`}
-              title={isFa ? 'نمایش تمام کارت‌ها بدون وابستگی به افزونه‌های فعال' : 'Bypass addon gate and render all 11 cards'}
+              title={t("Bypass addon gate and render all 11 cards")}
             >
               <Icon name="grid" style={{ fontSize: 11 }} />
               <span>{isFa ? (showAllCards ? 'همه کارت‌ها (فعال)' : 'نمایش همه کارت‌ها') : (showAllCards ? 'All Cards (On)' : 'Show All Cards')}</span>

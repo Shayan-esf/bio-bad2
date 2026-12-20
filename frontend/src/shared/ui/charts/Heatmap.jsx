@@ -52,7 +52,7 @@ export default function Heatmap({
   }
 
   const isFa = isFaLang()
-  const frozenLabel = isFa ? 'فریز پیوستگی' : t('Streak freeze')
+  const frozenLabel = t("Streak freeze")
 
   const { days, level } = summarizeWorkoutHeatmap(S.workouts, metric)
 

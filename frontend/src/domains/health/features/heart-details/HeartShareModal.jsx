@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { toPersianDigits, getPersianDate } from '@shared/lib/i18n/persian-date.js'
-import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
+import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import Icon from '@shared/ui/Icon.jsx'
 
 export default function HeartShareModal({
@@ -48,7 +48,7 @@ export default function HeartShareModal({
     if (navigator.share) {
       try {
         await navigator.share({
-          title: isFa ? 'گزارش ضربان قلب و HRV' : 'Cardio & HRV Report',
+          title: t("Cardio & HRV Report"),
           text: shareText,
         })
       } catch {
@@ -73,7 +73,7 @@ export default function HeartShareModal({
             type="button"
             onClick={onClose}
             className="absolute top-4 left-4 w-8 h-8 rounded-full bg-[var(--surface-2)] text-[var(--label-2)] flex items-center justify-center cursor-pointer hover:bg-[var(--surface-3)]"
-            aria-label={isFa ? 'بستن' : 'Close'}
+            aria-label={t("Close")}
           >
             <Icon name="x" size={15} />
           </button>
@@ -85,7 +85,7 @@ export default function HeartShareModal({
             </div>
             <div>
               <h3 className="text-base font-black text-[var(--label)] m-0">
-                {isFa ? 'اشتراک‌گذاری کارنامه قلبی' : 'Share Cardio Card'}
+                {t("Share Cardio Card")}
               </h3>
               <p className="text-[11px] text-[var(--label-2)] m-0">
                 {dateFormatted}
@@ -98,17 +98,17 @@ export default function HeartShareModal({
             <div className="flex items-center justify-between">
               <span className="text-xs font-black text-rose-600 dark:text-rose-400">BioPad Cardio Hub</span>
               <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">
-                {isFa ? 'ریکاوری عالی' : 'Optimal'}
+                {t("Optimal")}
               </span>
             </div>
 
             <div className="grid grid-cols-2 gap-2 text-center" dir="ltr">
               <div className="p-2.5 rounded-xl bg-white/70 dark:bg-slate-800/70 border border-white/40">
-                <span className="text-[10px] text-[var(--label-2)] block">{isFa ? 'نبض استراحت' : 'Resting HR'}</span>
+                <span className="text-[10px] text-[var(--label-2)] block">{t("Resting HR")}</span>
                 <span className="text-lg font-black text-[var(--label)] font-mono">{toPersianDigits(restingBpm)} bpm</span>
               </div>
               <div className="p-2.5 rounded-xl bg-white/70 dark:bg-slate-800/70 border border-white/40">
-                <span className="text-[10px] text-[var(--label-2)] block">{isFa ? 'شاخص HRV' : 'HRV (' + hrvMethod + ')'}</span>
+                <span className="text-[10px] text-[var(--label-2)] block">{t("HRV (") + hrvMethod + ')'}</span>
                 <span className="text-lg font-black text-purple-600 dark:text-purple-400 font-mono">{toPersianDigits(hrvMs)} ms</span>
               </div>
             </div>
@@ -128,7 +128,7 @@ export default function HeartShareModal({
               className="flex-1 py-2.5 px-4 rounded-2xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs flex items-center justify-center gap-1.5 transition-transform active:scale-95 cursor-pointer shadow-xs"
             >
               <Icon name="share" size={14} />
-              <span>{isFa ? 'اشتراک‌گذاری' : 'Share'}</span>
+              <span>{t("Share")}</span>
             </button>
             <button
               type="button"
@@ -136,7 +136,7 @@ export default function HeartShareModal({
               className="py-2.5 px-4 rounded-2xl bg-[var(--surface-2)] hover:bg-[var(--surface-3)] text-[var(--label)] font-bold text-xs flex items-center justify-center gap-1.5 transition-transform active:scale-95 cursor-pointer border border-[var(--border)]"
             >
               <Icon name={copied ? 'check' : 'copy'} size={14} className={copied ? 'text-emerald-500' : ''} />
-              <span>{copied ? (isFa ? 'کپی شد!' : 'Copied!') : (isFa ? 'کپی متن' : 'Copy Text')}</span>
+              <span>{copied ? (t("Copied!")) : (t("Copy Text"))}</span>
             </button>
           </div>
         </motion.div>

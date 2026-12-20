@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n-core.js'
 import { FORMAT_BY_ID, getShareTheme, normalizeShareCard } from './share-card-model.js'
 import { loadImage } from './ugc-store.js'
 import { INERT, MUSCLES } from '@domains/exercises/lib/muscles.js'
@@ -357,7 +358,7 @@ function drawAchievement(ctx, b, layout) {
   text(ctx, layout, title, tx, b.y + 34 * m, { size: 30, weight: 900, color: t.ink })
   if (card.subtitle) text(ctx, layout, card.subtitle, tx, b.y + 64 * m, { size: 21, weight: 600, color: t.muted })
 
-  const pill = `${a.percent}${card.isFa ? '٪' : '%'}`
+  const pill = `${a.percent}${card.t("%")}`
   ctx.font = `900 ${Math.round(22 * m)}px ${FONT}`
   const pw = ctx.measureText(pill).width + 28 * m
   const px = rtl ? b.x : b.x + b.w - pw
@@ -712,7 +713,7 @@ function drawHeatmapChart(ctx, b, layout) {
 function drawAwards(ctx, b, layout, images) {
   const { card, theme: t, m } = layout
   const headingX = card.isFa ? b.x + b.w : b.x
-  text(ctx, layout, card.isFa ? 'مدال‌های افتخار' : 'Earned medals', headingX, b.y + 24 * m, {
+  text(ctx, layout, card.t("Earned medals"), headingX, b.y + 24 * m, {
     size: 21, weight: 800, color: t.muted,
   })
 

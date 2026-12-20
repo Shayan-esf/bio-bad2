@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import NutritionMetricTile from './NutritionMetricTile.jsx'
 import CreatineTubSvg from './components/CreatineTubSvg.jsx'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
@@ -5,8 +6,8 @@ import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 export default function NutritionCreatineTile({ isFa, creatinePct, creatineConsumed, targetCreatine, tone, showRemaining = false }) {
   const format = value => isFa ? toPersianDigits(value) : String(value)
   const hasTarget = targetCreatine > 0
-  const label = isFa ? 'کراتین' : 'Creatine'
-  const unit = isFa ? 'گرم' : 'g'
+  const label = t("Creatine")
+  const unit = t("g")
   const amount = format(creatineConsumed)
   const goal = format(targetCreatine)
   const progress = Math.max(0, Math.min(100, creatinePct))
@@ -15,9 +16,9 @@ export default function NutritionCreatineTile({ isFa, creatinePct, creatineConsu
   const status = showRemaining && hasTarget && !complete
     ? (isFa ? remaining + ' گرم مانده تا هدف' : remaining + ' g to goal')
     : creatineConsumed === 0
-    ? (isFa ? 'هنوز ثبت نشده' : 'Nothing logged yet')
+    ? (t("Nothing logged yet"))
     : complete
-      ? (isFa ? 'هدف تکمیل شد' : 'Goal reached')
+      ? (t("Goal reached"))
       : null
 
   return (

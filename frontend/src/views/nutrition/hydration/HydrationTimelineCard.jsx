@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import Icon from '@shared/ui/Icon.jsx'
 import CardIcon from '@shared/ui/CardIcon.jsx'
@@ -35,14 +36,14 @@ export function HydrationTimelineCard({ logs = [], isFa, onRemoveEntry }) {
           <CardIcon name="clock" tone="blue" size="sm" />
           <div>
             <h3 className="m-0 text-sm font-black text-(--label)">
-              {isFa ? 'ثبت‌های امروز' : 'Today Intake Log'}
+              {t("Today Intake Log")}
             </h3>
             <p className="m-0 mt-0.5 text-[11px] text-(--label-2)">
               {logs.length > 0
                 ? (isFa
                     ? `${toPersianDigits(logs.length)} نوبت ثبت‌شده`
                     : `${logs.length} entries logged`)
-                : (isFa ? 'تاریخچهٔ نوبت‌های نوشیدن آب' : 'Timeline of your water logs')}
+                : (t("Timeline of your water logs"))}
             </p>
           </div>
         </div>
@@ -52,10 +53,10 @@ export function HydrationTimelineCard({ logs = [], isFa, onRemoveEntry }) {
         <div className="rounded-2xl bg-(--surface-2) px-4 py-6 text-center text-xs text-(--label-2)">
           <Icon name="drop" size={24} className="mx-auto mb-2 text-sky-500/50" />
           <p className="m-0 font-bold">
-            {isFa ? 'هنوز نوبتی برای این روز ثبت نشده است.' : 'No water entries logged for this day yet.'}
+            {t("No water entries logged for this day yet.")}
           </p>
           <p className="m-0 mt-1 text-[11px] opacity-80">
-            {isFa ? 'از دکمه‌های ثبت سریع بالا اولین لیوانت را ثبت کن.' : 'Use the quick-add buttons above to log your first glass.'}
+            {t("Use the quick-add buttons above to log your first glass.")}
           </p>
         </div>
       ) : (
@@ -96,8 +97,8 @@ export function HydrationTimelineCard({ logs = [], isFa, onRemoveEntry }) {
                     type="button"
                     onClick={() => onRemoveEntry(entry.id)}
                     className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg bg-rose-500/10 text-rose-600 transition-colors hover:bg-rose-500/20 dark:text-rose-400"
-                    aria-label={isFa ? 'حذف این ثبت' : 'Remove entry'}
-                    title={isFa ? 'حذف' : 'Remove'}
+                    aria-label={t("Remove entry")}
+                    title={t("Remove")}
                   >
                     <Icon name="trash" size={12} />
                   </button>

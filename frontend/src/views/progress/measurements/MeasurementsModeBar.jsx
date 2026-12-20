@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import Icon from '@shared/ui/Icon.jsx'
 
 export default function MeasurementsModeBar({
@@ -9,13 +10,13 @@ export default function MeasurementsModeBar({
   handleUnitChange,
 }) {
   const tabs = [
-    { mode: 'visual', icon: 'figureRun', label: isFa ? 'نقشه بدن' : 'Body Map' },
-    { mode: 'fields', icon: 'grid', label: isFa ? 'نمای فیلدی' : 'All Fields' },
+    { mode: 'visual', icon: 'figureRun', label: t("Body Map") },
+    { mode: 'fields', icon: 'grid', label: t("All Fields") },
   ]
 
   return (
     <div className="measure-mode-bar">
-      <div className="measure-mode-tabs" role="tablist" aria-label={isFa ? 'نمایش اندازه‌ها' : 'Measurement view'}>
+      <div className="measure-mode-tabs" role="tablist" aria-label={t("Measurement view")}>
         {tabs.map(({ mode, icon, label }, index) => (
           <button
             key={mode}
@@ -42,19 +43,19 @@ export default function MeasurementsModeBar({
       </div>
       <div className="measure-mode-options">
         <div className="measure-unit-group">
-          <span>{isFa ? 'واحد' : 'Units'}</span>
-          <div className="measure-unit-toggle" role="group" aria-label={isFa ? 'واحد اندازه‌گیری' : 'Measurement units'}>
+          <span>{t("Units")}</span>
+          <div className="measure-unit-toggle" role="group" aria-label={t("Measurement units")}>
             <button type="button" className="measure-unit-btn" aria-pressed={S.unit !== 'lb'} onClick={() => handleUnitChange('kg')}>
-              {isFa ? 'متریک' : 'Metric'}
+              {t("Metric")}
             </button>
             <button type="button" className="measure-unit-btn" aria-pressed={S.unit === 'lb'} onClick={() => handleUnitChange('lb')}>
-              {isFa ? 'ایمپریال' : 'Imperial'}
+              {t("Imperial")}
             </button>
           </div>
         </div>
         <button type="button" className="measure-mode-guide" onClick={() => setShowInfoDialog(true)}>
           <Icon name="info" size={16} />
-          <span>{isFa ? 'راهنما' : 'Guide'}</span>
+          <span>{t("Guide")}</span>
         </button>
       </div>
     </div>

@@ -1,4 +1,4 @@
-import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
+import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import HealthEducationalCard from '../../components/HealthEducationalCard.jsx'
 import { TEMPERATURE_EDUCATIONAL_POINTS } from '../../lib/temperature/temperature-helper.js'
 
@@ -13,7 +13,7 @@ export default function TemperatureEducationalCard() {
 
   return (
     <HealthEducationalCard
-      title={isFa ? 'دانشنامه فیزیولوژی دمای پوست' : 'Skin Temperature Clinical Science'}
+      title={t("Skin Temperature Clinical Science")}
       icon="thermometer"
       tone="peach"
       items={items}

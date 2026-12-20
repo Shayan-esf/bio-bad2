@@ -1,4 +1,6 @@
 import { byMeasurementTime, healthRecordDate, recordTime, sleepDays } from './provider-records.js'
+import { evaluateBiometricsPillar } from '../lib/readiness/readiness-pillars.js'
+import { mergeHealthScoreData } from '../lib/readiness/health-overview.js'
 import { estimateMobilityFromSteps } from '../platform/phone-activity.js'
 
 /**
@@ -168,10 +170,14 @@ export function resolveHealthTelemetry({
   const hrvMs = hrvRaw != null ? Math.round(Number(hrvRaw)) : null
   const hrvMethod = isConnected && hrvRecord?.sdnn != null ? 'SDNN' : 'RMSSD'
   const hasHrv = hrvMs != null
-  const hrvBaselineMs = Number(S?.healthBaselines?.hrv) || 58
-  const { score: hrvRecoveryScore, status: hrvStatus } = hasHrv
-    && hrvMethod === 'RMSSD' ? calculateHrvRecovery(hrvMs, hrvBaselineMs)
-    : { score: null, status: 'optimal' }
+  const hrvDate = healthRecordDate(recordTime(hrvRecord), hrvRecord?.zoneOffsetSeconds) ?? backendDay?.date
+  const biometrics = hrvDate ? evaluateBiometricsPillar(
+    mergeHealthScoreData(S || {}, backendDay?.date ? [backendDay] : [], isConnected ? { vit, aggs } : null, hrvDate), hrvDate
+  ) : null
+  const hrvBaselineMs = biometrics?.hrvMethod === hrvMethod ? biometrics.hrvInfo?.baseline ?? null : null
+  const hrvRecoveryScore = hrvBaselineMs != null ? biometrics.hrvInfo.score : null
+  const hrvStatus = hrvRecoveryScore == null ? 'calibrating' : hrvRecoveryScore >= 80 ? 'optimal' : hrvRecoveryScore >= 60 ? 'balanced' : 'strained'
+
 
   // 4. Sleep Telemetry
   const deviceSleep = isConnected ? sleepDays(vit.sleep).at(-1) : null

@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { CAFFEINE_REACTIONS } from '@domains/nutrition/lib/caffeine/caffeine.js'
 import CardIcon from '@shared/ui/CardIcon.jsx'
@@ -13,10 +14,10 @@ export function CaffeineReactionInsightsCard({ reactionInsights, isFa = true }) 
         <CardIcon name="sparkles" tone="coffee" size="sm" />
         <div>
           <h3 className="m-0 text-sm font-black text-(--label)">
-            {isFa ? 'واکنش بدن و آستانهٔ بدون تپش (۳۰ روز)' : 'Body Reaction & Jitter Threshold'}
+            {t("Body Reaction & Jitter Threshold")}
           </h3>
           <p className="m-0 mt-0.5 text-[11px] text-(--label-2)">
-            {isFa ? 'بر اساس تگ‌های واکنش روی ثبت‌های روزانه' : 'Derived from your daily reaction tags'}
+            {t("Derived from your daily reaction tags")}
           </p>
         </div>
       </div>

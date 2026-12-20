@@ -7,7 +7,7 @@ const navigationButton = 'grid h-11 w-8 shrink-0 cursor-pointer place-items-cent
 
 // Title, week label and the week/calendar navigation of the today week strip.
 export default function TodayWeekStripHeader({ isFa, wkLabel, weekOffset, setWeekOffset, today }) {
-  const currentWeekLabel = isFa ? 'بازگشت به این هفته' : t('This week')
+  const currentWeekLabel = t("This week")
 
   return (
     <div className="mb-3.5 flex items-center justify-between gap-2">
@@ -15,7 +15,7 @@ export default function TodayWeekStripHeader({ isFa, wkLabel, weekOffset, setWee
         <CardIcon name="calendar" tone="blue" size="sm" aria-hidden="true" />
         <div className="min-w-0">
           <h3 className="m-0 text-xs font-black text-[var(--label)] sm:text-sm">
-            {isFa ? 'برنامه و تقویم هفتگی' : t('Weekly Plan')}
+            {t("Weekly Plan")}
           </h3>
           <p aria-live="polite" className="mt-0.5 text-xs font-semibold text-[var(--label-2)]">{wkLabel}</p>
         </div>

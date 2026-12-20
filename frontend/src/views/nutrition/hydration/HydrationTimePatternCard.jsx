@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import CardIcon from '@shared/ui/CardIcon.jsx'
 import { formatWaterVolume } from '@domains/nutrition/lib/hydration/hydration-model.js'
@@ -11,17 +12,17 @@ export function HydrationTimePatternCard({ timeOfDay, isFa }) {
         <CardIcon name="clock" tone="blue" size="sm" />
         <div>
           <h3 className="m-0 text-sm font-black text-(--label)">
-            {isFa ? 'الگوی زمانی (۷ روز)' : 'Time-of-Day Pattern (7d)'}
+            {t("Time-of-Day Pattern (7d)")}
           </h3>
           <p className="m-0 mt-0.5 text-[11px] text-(--label-2)">
-            {isFa ? 'ساعات اوج مصرف آب' : 'When you drink most of your fluids'}
+            {t("When you drink most of your fluids")}
           </p>
         </div>
       </div>
 
       {timeOfDay.totalMl === 0 ? (
         <div className="rounded-xl bg-(--surface-2) px-4 py-5 text-center text-xs text-(--label-2)">
-          {isFa ? 'با ثبت چند نوبت آب در طول روز، الگوی زمانی تو اینجا مشخص می‌شود.' : 'Log a few drinks across the day to unlock your timing pattern.'}
+          {t("Log a few drinks across the day to unlock your timing pattern.")}
         </div>
       ) : (
         <>

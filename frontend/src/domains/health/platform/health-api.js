@@ -150,6 +150,21 @@ export async function fetchHealthBrief({ date, period = 'daily', timeout = 3000 
 }
 
 /**
+ * Retrieves backend stamina, movement load (ACWR), calorie burn & VO2max band report.
+ */
+export async function fetchHealthStamina({ date, timeout = 4000 } = {}) {
+  try {
+    const params = new URLSearchParams()
+    if (date) params.set('date', date)
+    const query = params.toString() ? `?${params.toString()}` : ''
+    return await api(`/api/health-metrics/stamina${query}`, { method: 'GET', timeout })
+  } catch (err) {
+    console.warn('[health-api] fetch stamina failed:', err.message)
+    return { ok: false, error: err.message }
+  }
+}
+
+/**
  * Permanently removes user's health telemetry on server.
  */
 export async function deleteHealthTelemetry() {

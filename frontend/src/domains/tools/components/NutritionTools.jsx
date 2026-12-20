@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import { useMemo, useState } from 'react'
 import { useStore } from '@store/core/useStore.js'
 import { useUI } from '@store/ui/useUI.js'
@@ -54,15 +55,15 @@ export function CalTool({ seed, isFa }) {
   return (
     <div>
       <HeroResult
-        label={isFa ? 'کالری نگهداری روزانه (TDEE)' : 'Daily Maintenance (TDEE)'}
+        label={t("Daily Maintenance (TDEE)")}
         value={`${fmt(res.tdee, isFa)} kcal`}
         sub={isFa ? `متابولیسم پایه (BMR): ${fmt(res.bmr, isFa)} کیلوکالری` : `BMR: ${res.bmr} kcal`}
       />
       <div className="mb-4 grid grid-cols-3 gap-2 text-center">
         {[
-          { label: isFa ? 'پروتئین' : 'Protein', val: `${fmt(res.protein, isFa)}g`, tone: 'text-blue-600 dark:text-blue-300' },
-          { label: isFa ? 'کربوهیدرات' : 'Carbs', val: `${fmt(res.carbs, isFa)}g`, tone: 'text-amber-600 dark:text-amber-300' },
-          { label: isFa ? 'چربی' : 'Fat', val: `${fmt(res.fat, isFa)}g`, tone: 'text-rose-600 dark:text-rose-300' },
+          { label: t("Protein"), val: `${fmt(res.protein, isFa)}g`, tone: 'text-blue-600 dark:text-blue-300' },
+          { label: t("Carbs"), val: `${fmt(res.carbs, isFa)}g`, tone: 'text-amber-600 dark:text-amber-300' },
+          { label: t("Fat"), val: `${fmt(res.fat, isFa)}g`, tone: 'text-rose-600 dark:text-rose-300' },
         ].map(m => (
           <div key={m.label} className="rounded-xl border border-[var(--sep)] bg-[var(--surface)] p-2.5">
             <div className="text-[11px] font-semibold text-[var(--label-2)]">{m.label}</div>
@@ -74,24 +75,24 @@ export function CalTool({ seed, isFa }) {
         value={sex}
         onChange={setSex}
         options={[
-          { value: 'male', label: isFa ? 'مرد' : 'Male' },
-          { value: 'female', label: isFa ? 'زن' : 'Female' },
+          { value: 'male', label: t("Male") },
+          { value: 'female', label: t("Female") },
         ]}
       />
       <div className="mb-3 grid grid-cols-3 gap-2">
-        <Stepper label={isFa ? 'سن' : 'Age'} value={age} step={1} min={12} max={90} decimal={false} onChange={setAge} />
-        <Stepper label={isFa ? 'قد (cm)' : 'Height'} value={heightCm} step={1} min={100} max={240} decimal={false} onChange={setHeightCm} />
-        <Stepper label={isFa ? 'وزن (kg)' : 'Weight'} value={weightKg} step={0.5} min={30} max={250} onChange={setWeightKg} />
+        <Stepper label={t("Age")} value={age} step={1} min={12} max={90} decimal={false} onChange={setAge} />
+        <Stepper label={t("Height")} value={heightCm} step={1} min={100} max={240} decimal={false} onChange={setHeightCm} />
+        <Stepper label={t("Weight")} value={weightKg} step={0.5} min={30} max={250} onChange={setWeightKg} />
       </div>
-      <div className="mb-1.5 text-xs font-bold text-[var(--label-2)]">{isFa ? 'سطح فعالیت' : 'Activity level'}</div>
+      <div className="mb-1.5 text-xs font-bold text-[var(--label-2)]">{t("Activity level")}</div>
       <SegPills
         value={activity}
         onChange={setActivity}
         options={[
-          { value: 1.2, label: isFa ? 'کم‌تحرک' : 'Sedentary' },
-          { value: 1.375, label: isFa ? 'سبک' : 'Light' },
-          { value: 1.55, label: isFa ? 'متوسط' : 'Moderate' },
-          { value: 1.725, label: isFa ? 'فعال' : 'Active' },
+          { value: 1.2, label: t("Sedentary") },
+          { value: 1.375, label: t("Light") },
+          { value: 1.55, label: t("Moderate") },
+          { value: 1.725, label: t("Active") },
         ]}
       />
     </div>
@@ -122,7 +123,7 @@ export function ProteinTool({ seed, isFa }) {
   return (
     <div>
       <HeroResult
-        label={isFa ? 'پروتئین تخمینی روزانه (بر اساس نسبت وزن)' : 'Estimated Daily Protein'}
+        label={t("Estimated Daily Protein")}
         value={`${fmt(res.exact, isFa)} g`}
         sub={isFa
           ? `بازه علمی برای این هدف: ${fmt(res.low, isFa)} تا ${fmt(res.high, isFa)} گرم (${fmt(res.minR, isFa)}–${fmt(res.maxR, isFa)} گرم/کیلو)`
@@ -135,21 +136,21 @@ export function ProteinTool({ seed, isFa }) {
           setPerKg(g === 'lose' ? 2.0 : g === 'gain' ? 1.9 : 1.6)
         }}
         options={[
-          { value: 'lose', label: isFa ? 'کاهش چربی' : 'Fat loss' },
-          { value: 'hold', label: isFa ? 'نگهداری' : 'Maintain' },
-          { value: 'gain', label: isFa ? 'عضله‌سازی' : 'Build muscle' },
+          { value: 'lose', label: t("Fat loss") },
+          { value: 'hold', label: t("Maintain") },
+          { value: 'gain', label: t("Build muscle") },
         ]}
       />
       <div className="mb-4 grid grid-cols-2 gap-2.5">
-        <Stepper label={isFa ? 'وزن بدن (kg)' : 'Weight (kg)'} value={weightKg} step={0.5} min={30} max={250} onChange={setWeightKg} />
-        <Stepper label={isFa ? 'نسبت (گرم / کیلو)' : 'Ratio (g/kg)'} value={perKg} step={0.1} min={0.8} max={3.0} onChange={setPerKg} />
+        <Stepper label={t("Weight (kg)")} value={weightKg} step={0.5} min={30} max={250} onChange={setWeightKg} />
+        <Stepper label={t("Ratio (g/kg)")} value={perKg} step={0.1} min={0.8} max={3.0} onChange={setPerKg} />
       </div>
       <button
         type="button"
         onClick={applyToTarget}
         className="min-h-11 w-full rounded-xl bg-blue-600 px-4 text-sm font-bold text-white transition-colors hover:bg-blue-700"
       >
-        {isFa ? 'اعمال به هدف پروتئین روزانه' : 'Apply to daily nutrition target'}
+        {t("Apply to daily nutrition target")}
       </button>
     </div>
   )
@@ -163,15 +164,15 @@ export function WaterTool({ seed, isFa }) {
   return (
     <div>
       <HeroResult
-        label={isFa ? 'نیاز روزانه آب' : 'Daily Water Intake'}
+        label={t("Daily Water Intake")}
         value={`${fmt(res.liters, isFa)} L`}
         sub={isFa
           ? `معادل ${fmt(res.ml, isFa)} میلی‌لیتر (حدود ${fmt(res.cups, isFa)} لیوان ۲۵۰ سی‌سی)`
           : `${res.ml} ml (~${res.cups} × 250ml glasses)`}
       />
       <div className="grid grid-cols-2 gap-2.5">
-        <Stepper label={isFa ? 'وزن بدن (kg)' : 'Weight (kg)'} value={weightKg} step={1} min={30} max={250} onChange={setWeightKg} />
-        <Stepper label={isFa ? 'مدت تمرین (دقیقه)' : 'Training (min)'} value={workoutMinutes} step={15} min={0} max={300} decimal={false} onChange={setWorkoutMinutes} />
+        <Stepper label={t("Weight (kg)")} value={weightKg} step={1} min={30} max={250} onChange={setWeightKg} />
+        <Stepper label={t("Training (min)")} value={workoutMinutes} step={15} min={0} max={300} decimal={false} onChange={setWorkoutMinutes} />
       </div>
     </div>
   )
@@ -188,14 +189,14 @@ export function CaloricPaceTool({ seed, isFa }) {
   return (
     <div>
       <HeroResult
-        label={isFa ? 'تفاوت کالری روزانه مورد نیاز' : 'Daily Caloric Delta'}
+        label={t("Daily Caloric Delta")}
         value={`${isLoss ? '-' : '+'}${fmt(pace.dailyKcal, isFa)} kcal`}
         sub={isFa ? `${pace.safetyLabel} · تاریخ هدف: ${eta.targetDateFa}` : `${eta.weeks} weeks · ${eta.targetDateFa}`}
       />
       <div className="mb-3 grid grid-cols-3 gap-2">
-        <Stepper label={isFa ? 'وزن فعلی' : 'Current kg'} value={currentKg} step={0.5} min={35} max={220} onChange={setCurrentKg} />
-        <Stepper label={isFa ? 'وزن هدف' : 'Target kg'} value={targetKg} step={0.5} min={35} max={220} onChange={setTargetKg} />
-        <Stepper label={isFa ? 'سرعت/هفته' : 'kg/week'} value={weeklyPace} step={0.1} min={0.1} max={1.5} onChange={setWeeklyPace} />
+        <Stepper label={t("Current kg")} value={currentKg} step={0.5} min={35} max={220} onChange={setCurrentKg} />
+        <Stepper label={t("Target kg")} value={targetKg} step={0.5} min={35} max={220} onChange={setTargetKg} />
+        <Stepper label={t("kg/week")} value={weeklyPace} step={0.1} min={0.1} max={1.5} onChange={setWeeklyPace} />
       </div>
       <div className="rounded-2xl border border-[var(--sep)] bg-[var(--surface)] p-3 text-xs leading-relaxed text-[var(--label-2)]">
         {isFa
@@ -233,8 +234,8 @@ export function FoodSwapTool({ isFa }) {
         value={mode}
         onChange={setMode}
         options={[
-          { value: 'protein', label: isFa ? 'معادل هم‌پروتئین' : 'Iso-Protein' },
-          { value: 'kcal', label: isFa ? 'معادل هم‌کالری' : 'Iso-Calorie' },
+          { value: 'protein', label: t("Iso-Protein") },
+          { value: 'kcal', label: t("Iso-Calorie") },
         ]}
       />
       <div className="mb-2.5">
@@ -242,7 +243,7 @@ export function FoodSwapTool({ isFa }) {
           type="search"
           value={query}
           onChange={e => setQuery(e.target.value)}
-          placeholder={isFa ? 'جستجوی غذا (مثلاً مرغ، تخم‌مرغ، برنج)...' : 'Search food...'}
+          placeholder={t("Search food...")}
           className="min-h-10 w-full rounded-xl border border-[var(--sep)] bg-[var(--surface)] px-3 text-xs font-medium text-[var(--label)]"
         />
       </div>
@@ -256,7 +257,7 @@ export function FoodSwapTool({ isFa }) {
             <option key={f.id} value={f.id}>{isFa ? (f.nameFa || f.nameEn) : (f.nameEn || f.nameFa)}</option>
           ))}
         </select>
-        <Stepper label={isFa ? 'گرم' : 'Grams'} value={grams} step={10} min={20} max={800} decimal={false} onChange={setGrams} />
+        <Stepper label={t("Grams")} value={grams} step={10} min={20} max={800} decimal={false} onChange={setGrams} />
       </div>
       {sourceStats && (
         <div className="mb-3 rounded-xl border border-[var(--sep)] bg-[var(--surface-2)] px-3 py-2 text-xs text-[var(--label-2)]">
@@ -270,7 +271,7 @@ export function FoodSwapTool({ isFa }) {
             <div>
               <div className="text-xs font-extrabold text-[var(--label)]">{sw.name}</div>
               <div className="mt-0.5 text-[11px] text-[var(--label-2)]">
-                {fmt(sw.kcal, isFa)} kcal · {isFa ? 'پروتئین' : 'P'} {fmt(sw.protein, isFa)}g
+                {fmt(sw.kcal, isFa)} kcal · {t("P")} {fmt(sw.protein, isFa)}g
               </div>
             </div>
             <span className="rounded-lg bg-emerald-500/12 px-2.5 py-1 text-xs font-extrabold text-emerald-700 dark:text-emerald-300" dir="ltr">

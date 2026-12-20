@@ -1,5 +1,5 @@
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
-import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
+import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import CardHeader from '@shared/ui/CardHeader.jsx'
 import { calculateCyclePhase, CYCLE_PHASES } from '../../lib/womens/womens-model.js'
 
@@ -26,7 +26,7 @@ export default function CycleCalendarCard({
     <div className="rounded-[24px] bg-white dark:bg-slate-900 border border-slate-200/60 dark:border-white/10 shadow-[0_2px_12px_rgba(0,0,0,0.03)] p-4 text-start mb-4">
       {/* 1. Header */}
       <CardHeader
-        title={isFa ? 'تقویم چرخه' : 'Cycle Calendar'}
+        title={t("Cycle Calendar")}
         icon="calendar"
         tone="pink"
         showOpen={false}

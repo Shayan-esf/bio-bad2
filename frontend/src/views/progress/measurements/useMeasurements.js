@@ -104,8 +104,8 @@ export function useMeasurements({}) {
 
     setActiveModalItem(null)
     const unitText = isImperial
-      ? (activeModalItem.isWeight ? (isFa ? 'پوند' : 'lb') : (isFa ? 'اینچ' : 'in'))
-      : (activeModalItem.isWeight ? (isFa ? 'کیلوگرم' : 'kg') : (isFa ? 'سانتی‌متر' : 'cm'))
+      ? (activeModalItem.isWeight ? (t("lb")) : (t("in")))
+      : (activeModalItem.isWeight ? (t("kg")) : (t("cm")))
     toast(isFa ? `اندازه ${activeModalItem.nameFa} (${toPersianDigits(fmtNum(num))} ${unitText}) با موفقیت ثبت شد` : 'Measurement saved')
   }
 
@@ -127,8 +127,8 @@ export function useMeasurements({}) {
   const unit = key === 'bodyFat'
     ? '%'
     : (key === 'weight'
-      ? (S.unit === 'lb' ? (isFa ? 'پوند' : 'lb') : (isFa ? 'کیلوگرم' : 'kg'))
-      : (S.unit === 'lb' ? (isFa ? 'اینچ' : 'in') : (isFa ? 'سانتی‌متر' : 'cm')))
+      ? (S.unit === 'lb' ? (t("lb")) : (t("kg")))
+      : (S.unit === 'lb' ? (t("in")) : (t("cm"))))
   const all = key ? measurementSeries(S, key) : []
   const latest = all.at(-1)
   const previous = all.at(-2)

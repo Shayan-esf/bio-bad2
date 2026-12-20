@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import React, { useState } from 'react'
 import Icon from '@shared/ui/Icon.jsx'
 import { api } from '@shared/api/api.js'
@@ -19,12 +20,12 @@ export default function CustomizeCodeSheet({
     const clean = code.trim().toUpperCase()
 
     if (clean.length < 3 || clean.length > 16) {
-      setErrorMsg(isFa ? 'کد باید بین ۳ تا ۱۶ کاراکتر باشد' : 'Code must be between 3 and 16 characters')
+      setErrorMsg(t("Code must be between 3 and 16 characters"))
       return
     }
 
     if (!/^[A-Z0-9_-]+$/.test(clean)) {
-      setErrorMsg(isFa ? 'کد فقط می‌تواند شامل حروف انگلیسی، اعداد و خط تیره باشد' : 'Alphanumeric and hyphen/underscore only')
+      setErrorMsg(t("Alphanumeric and hyphen/underscore only"))
       return
     }
 
@@ -35,14 +36,14 @@ export default function CustomizeCodeSheet({
         body: JSON.stringify({ customCode: clean }),
       })
       if (res?.ok) {
-        toast(isFa ? 'کد معرف اختصاصی شما با موفقیت شخصی‌سازی شد!' : 'Custom code updated successfully!')
+        toast(t("Custom code updated successfully!"))
         onUpdated?.(res.referralCode || clean)
         close()
       } else {
-        setErrorMsg(res?.error || (isFa ? 'خطا در ثبت کد' : 'Error updating code'))
+        setErrorMsg(res?.error || (t("Error updating code")))
       }
     } catch (err) {
-      setErrorMsg(err.message || (isFa ? 'این کد ممکن است توسط کاربر دیگری ثبت شده باشد' : 'Failed to update code'))
+      setErrorMsg(err.message || (t("Failed to update code")))
     } finally {
       setSubmitting(false)
     }
@@ -58,10 +59,10 @@ export default function CustomizeCodeSheet({
           </div>
           <div>
             <h3 className="font-black text-sm text-[var(--label)]">
-              {isFa ? 'شخصی‌سازی کد معرف' : 'Customize Referral Code'}
+              {t("Customize Referral Code")}
             </h3>
             <p className="text-[10.5px] text-[var(--label-2)] font-medium">
-              {isFa ? 'یک شناسه جذاب و خاطره‌انگیز انتخاب کنید' : 'Create a memorable vanity code'}
+              {t("Create a memorable vanity code")}
             </p>
           </div>
         </div>
@@ -77,7 +78,7 @@ export default function CustomizeCodeSheet({
       <form onSubmit={handleSave} className="mt-4 space-y-4">
         <div>
           <label className="block text-xs font-bold text-[var(--label)] mb-1.5 text-start">
-            {isFa ? 'کد معرف دلخواه (حروف لاتین یا عدد)' : 'Desired Code (Letters or digits)'}
+            {t("Desired Code (Letters or digits)")}
           </label>
           <input
             type="text"
@@ -89,7 +90,7 @@ export default function CustomizeCodeSheet({
             className="w-full px-3.5 py-2.5 rounded-2xl bg-[var(--surface-sunken)] border border-[var(--separator)] text-center font-black tracking-widest text-base uppercase text-[var(--label)] focus:outline-none focus:border-amber-500 transition-colors"
           />
           <p className="mt-1.5 text-[10.5px] text-[var(--label-3)] text-start">
-            {isFa ? 'بین ۳ تا ۱۶ کاراکتر، خوانا برای ارسال به دوستان.' : '3 to 16 characters.'}
+            {t("3 to 16 characters.")}
           </p>
         </div>
 
@@ -105,7 +106,7 @@ export default function CustomizeCodeSheet({
             disabled={submitting}
             className="flex-1 py-2.5 px-4 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-500 text-slate-950 font-black text-xs hover:opacity-95 active:scale-[0.98] transition-all disabled:opacity-50"
           >
-            {submitting ? (isFa ? 'در حال ثبت...' : 'Saving...') : (isFa ? 'ثبت و تایید کد' : 'Save Code')}
+            {submitting ? (t("Saving...")) : (t("Save Code"))}
           </button>
           <button
             type="button"
@@ -113,7 +114,7 @@ export default function CustomizeCodeSheet({
             disabled={submitting}
             className="py-2.5 px-4 rounded-2xl bg-[var(--surface-sunken)] text-[var(--label)] font-bold text-xs hover:bg-[var(--surface-highlight)] transition-colors"
           >
-            {isFa ? 'انصراف' : 'Cancel'}
+            {t("Cancel")}
           </button>
         </div>
       </form>

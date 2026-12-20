@@ -1,6 +1,6 @@
 import { motion, AnimatePresence } from 'framer-motion'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
-import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
+import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import Icon from '@shared/ui/Icon.jsx'
 import {
   CYCLE_PHASES,
@@ -84,7 +84,7 @@ export default function CycleTestPanelModal({
           {/* Header */}
           <div className="flex items-center justify-between gap-2 mb-1">
             <h3 className="text-[15px] font-extrabold text-[#0A090A] dark:text-white m-0">
-              {isFa ? 'دسترسی سریع به چرخه' : 'Quick Cycle Switcher'}
+              {t("Quick Cycle Switcher")}
             </h3>
             <span
               className="px-2.5 py-1 rounded-full text-[9.5px] font-extrabold shrink-0"
@@ -105,7 +105,7 @@ export default function CycleTestPanelModal({
           {/* 1. Phases */}
           <div className="mb-3.5">
             <span className="text-[12px] font-extrabold text-[#0A090A] dark:text-white block mb-2">
-              {isFa ? 'فازها' : 'Phases'}
+              {t("Phases")}
             </span>
             <div className="space-y-1.5">
               {PHASE_ORDER.map((key) => {
@@ -153,7 +153,7 @@ export default function CycleTestPanelModal({
           {/* 2. Exact day slider */}
           <div className="mb-3.5">
             <span className="text-[12px] font-extrabold text-[#0A090A] dark:text-white block mb-1.5">
-              {isFa ? 'روز دقیق' : 'Exact Day'}
+              {t("Exact Day")}
             </span>
             <div className="flex items-center gap-2.5">
               <button
@@ -189,7 +189,7 @@ export default function CycleTestPanelModal({
           {/* 3. Page Modes */}
           <div className="mb-3.5">
             <span className="text-[12px] font-extrabold text-[#0A090A] dark:text-white block mb-2">
-              {isFa ? 'حالت صفحه' : 'Page Mode'}
+              {t("Page Mode")}
             </span>
             <div className="flex flex-wrap gap-2">
               {CYCLE_MODES.map((m) => {
@@ -219,7 +219,7 @@ export default function CycleTestPanelModal({
           {/* 4. Shortcuts */}
           <div className="mb-4">
             <span className="text-[12px] font-extrabold text-[#0A090A] dark:text-white block mb-2">
-              {isFa ? 'میان‌بُرها' : 'Shortcuts'}
+              {t("Shortcuts")}
             </span>
             <div className="flex flex-wrap gap-2">
               {[
@@ -246,7 +246,7 @@ export default function CycleTestPanelModal({
             onClick={onClose}
             className="w-full h-[48px] rounded-[16px] bg-[#0A090A] dark:bg-white text-white dark:text-[#0A090A] text-[13px] font-extrabold cursor-pointer active:scale-[0.99] transition-transform"
           >
-            {isFa ? 'بستن' : 'Close'}
+            {t("Close")}
           </button>
         </motion.div>
       </div>

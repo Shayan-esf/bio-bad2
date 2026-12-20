@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 const LABELS = {
   empty: ['Health Connect در بازهٔ بررسی‌شده برای این شاخص‌ها داده‌ای برنگرداند', 'Health Connect returned no data for these metrics in the checked range'],
   permission: ['مجوز خواندن لازم است', 'Read permission required'],
@@ -14,7 +15,7 @@ export default function HealthSyncReport({ report, isFa }) {
 
   return (
     <section className="card space-y-3 p-4" role="status">
-      <h3 className="font-semibold">{isFa ? 'نتیجهٔ سینک Health Connect' : 'Health Connect sync result'} · {time}</h3>
+      <h3 className="font-semibold">{t("Health Connect sync result")} · {time}</h3>
       <p className="muted small">{isFa
         ? 'گام، مسافت و کالری امروز، اکسیژن و دمای پوست تا ۲۹ روز، سایر شاخص‌ها ۷ روز گذشته'
         : 'Steps, distance and calories today, oxygen and skin temperature up to 29 days, other metrics the past 7 days'}</p>
@@ -25,7 +26,7 @@ export default function HealthSyncReport({ report, isFa }) {
           return (
             <div key={result}>
               <dt className="font-medium">{labels[isFa ? 0 : 1]}</dt>
-              <dd className="muted">{metrics.map(metric => metric[name]).join(isFa ? '، ' : ', ')}</dd>
+              <dd className="muted">{metrics.map(metric => metric[name]).join(t(", "))}</dd>
             </div>
           )
         })}

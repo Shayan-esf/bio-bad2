@@ -2,7 +2,7 @@ import EnergyDetailsView from '../features/energy-details/EnergyDetailsView.jsx'
 import { useEffect, useState } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { useStore } from '@store/core/useStore.js'
-import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
+import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import { todayISO } from '@shared/lib/i18n/format.js'
 import PageHeader from '@shared/ui/PageHeader.jsx'
 import PageInfoDialog from '@shared/ui/PageInfoDialog.jsx'
@@ -82,7 +82,7 @@ function OtherHealthRecords({ metric }) {
       statKey: config.type,
       isFa,
       themeId: 'arctic',
-      eyebrow: isFa ? 'رکوردهای Health Connect' : 'Health Connect Records',
+      eyebrow: t("Health Connect Records"),
       title: metricTitle,
       subtitle: date,
       hero: firstField
@@ -94,9 +94,9 @@ function OtherHealthRecords({ metric }) {
             trend: 'flat',
           }
         : {
-            label: isFa ? 'تعداد ثبت‌ها' : 'Readings logged',
+            label: t("Readings logged"),
             value: format.format(readings.length),
-            unit: isFa ? 'رکورد' : 'records',
+            unit: t("records"),
             caption: date,
             trend: 'flat',
           },
@@ -109,7 +109,7 @@ function OtherHealthRecords({ metric }) {
           sub: unit,
           tone: 'info',
         })),
-      quote: isFa ? 'پایش دقیق داده‌های زیستی، تصمیم‌های تمرینی و سلامتی را هدفمند می‌کند.' : 'Consistent biometric tracking powers smarter health decisions.',
+      quote: t("Consistent biometric tracking powers smarter health decisions."),
       hashtags: isFa ? ['#سلامت', '#بیوپاد'] : ['#HealthConnect', '#BioPad'],
     }
   }
@@ -118,7 +118,7 @@ function OtherHealthRecords({ metric }) {
     <div className="narrow space-y-4 pb-24 relative isolate min-h-screen">
       <PageHeader
         title={metricTitle}
-        subtitle={isFa ? 'گزارش سنسورهای سلامت' : 'Health Connect readings'}
+        subtitle={t("Health Connect readings")}
         icon={config.icon}
         iconColor={config.tone || 'blue'}
         heroImage={config.heroImage}
@@ -130,13 +130,13 @@ function OtherHealthRecords({ metric }) {
       />
       <DateStrip selectedIso={date} onSelectIso={setDate} S={S} icon={config.icon} />
       <section className="space-y-3" aria-busy={!response}>
-        {!response && <p className="muted" role="status">{isFa ? 'در حال خواندن داده‌ها…' : 'Loading readings…'}</p>}
+        {!response && <p className="muted" role="status">{t("Loading readings…")}</p>}
         {response && !response.ok && (
           <button type="button" className="btn" onClick={() => setRetry(count => count + 1)}>
-            {isFa ? 'خواندن داده‌ها ناموفق بود. تلاش دوباره' : 'Could not load readings. Retry'}
+            {t("Could not load readings. Retry")}
           </button>
         )}
-        {response?.ok && !readings.length && <p className="muted">{isFa ? 'در این بازه داده‌ای در Health Connect ثبت نشده است.' : 'No Health Connect readings for this range.'}</p>}
+        {response?.ok && !readings.length && <p className="muted">{t("No Health Connect readings for this range.")}</p>}
         {readings.map((record, index) => {
           const time = recordTime(record)
           return (
@@ -158,7 +158,7 @@ function OtherHealthRecords({ metric }) {
           )
         })}
       </section>
-      {config.log && <Link className="btn" to={config.log}>{isFa ? 'باز کردن دفتر ثبت' : 'Open log'}</Link>}
+      {config.log && <Link className="btn" to={config.log}>{t("Open log")}</Link>}
 
       <PageInfoDialog
         isOpen={showInfoDialog}
@@ -166,9 +166,9 @@ function OtherHealthRecords({ metric }) {
         isFa={isFa}
         icon={config.icon}
         tone="blue"
-        category={isFa ? 'داده‌های Health Connect' : 'Health Connect Data'}
+        category={t("Health Connect Data")}
         title={isFa ? `راهنمای ${metricTitle}` : `${metricTitle} Guide`}
-        bannerTitle={isFa ? 'همگام‌سازی خودکار از پایشگرها:' : 'Automatic Sensor Sync:'}
+        bannerTitle={t("Automatic Sensor Sync:")}
         bannerText={isFa
           ? 'این رکوردها به‌صورت مستقیم از Health Connect خوانده می‌شوند تا روند روزانه و تغییرات کلیدی سلامت شما بدون ورود دستی ثبت شود.'
           : 'Readings are synced from Health Connect so your daily health trends stay up to date automatically.'}

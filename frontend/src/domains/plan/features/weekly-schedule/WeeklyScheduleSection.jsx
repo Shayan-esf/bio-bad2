@@ -172,7 +172,7 @@ export default function WeeklyScheduleSection({ S, update, nav, mode, onManageRo
   const takeOut = id => takeOutOfLoop(id, setSeq, seq, seqLabel)
 
   const addToSeq = () => menuSheet({
-    title: isFa ? 'افزودن روتین به چرخه' : t('Add to the rotation'),
+    title: t("Add to the rotation"),
     items: S.routines.filter(r => !seq.includes(r.id)).map(r => ({
       icon: glyphOf(r.emoji),
       label: trRoutineName(r.name),
@@ -279,23 +279,23 @@ export default function WeeklyScheduleSection({ S, update, nav, mode, onManageRo
       <div className="plan-mode flex flex-col gap-2 rounded-2xl border border-[var(--sep)] bg-[var(--surface)] p-3">
         <div className="flex items-center justify-between gap-2">
           <h3 className="m-0 text-xs font-extrabold text-[var(--label-1)]">
-            {isFa ? 'نحوه زمان‌بندی برنامه' : t('How you train')}
+            {t("How you train")}
           </h3>
           <span className="text-[11px] text-[var(--label-3)]">
             {mode === 'rotation'
-              ? (isFa ? 'بدون وابستگی به روز هفته' : 'Flexible days')
-              : (isFa ? 'تکرار هفتگی ثابت' : 'Weekly repeat')}
+              ? (t("Flexible days"))
+              : (t("Weekly repeat"))}
           </span>
         </div>
 
         <div
           className="seg w-full gap-1 !rounded-xl"
           role="group"
-          aria-label={isFa ? 'نحوه زمان‌بندی برنامه' : t('How you train')}
+          aria-label={t("How you train")}
         >
           {[
-            { value: 'week', icon: 'calendar', label: isFa ? 'روزهای ثابت هفته' : 'Fixed Week' },
-            { value: 'rotation', icon: 'repeat', label: isFa ? 'چرخه پیوسته' : 'Rotation' },
+            { value: 'week', icon: 'calendar', label: t("Fixed Week") },
+            { value: 'rotation', icon: 'repeat', label: t("Rotation") },
           ].map(option => {
             const selected = option.value === (mode === 'rotation' ? 'rotation' : 'week')
             return (
@@ -354,7 +354,7 @@ export default function WeeklyScheduleSection({ S, update, nav, mode, onManageRo
           {/* Loop Header & Actions - with .plan-sec-h and .plan-sec-acts */}
           <div className="plan-sec-h flex items-center justify-between gap-2 flex-wrap pt-0.5">
             <div className="flex items-center gap-2">
-              <h4 className="sec text-xs font-extrabold text-[var(--label-1)] m-0">{isFa ? 'صف چرخشی روتین‌ها' : 'The loop'}</h4>
+              <h4 className="sec text-xs font-extrabold text-[var(--label-1)] m-0">{t("The loop")}</h4>
               {external && (
                 <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-purple-500/15 text-purple-500">
                   {t('Externally managed')}
@@ -370,11 +370,11 @@ export default function WeeklyScheduleSection({ S, update, nav, mode, onManageRo
                       type="button"
                       className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl text-xs font-bold text-[var(--label-2)] bg-[var(--surface)] hover:bg-[var(--surface-2)] transition-colors border border-[var(--sep)] cursor-pointer shadow-2xs"
                       aria-pressed={editLoop}
-                      aria-label={editLoop ? (isFa ? 'اتمام' : 'Done') : (isFa ? 'ویرایش' : 'Edit')}
+                      aria-label={editLoop ? (t("Done")) : (t("Edit"))}
                       onClick={() => setEditLoop(e => !e)}
                     >
                       <Icon name={editLoop ? 'check' : 'chevronsUpDown'} style={{ fontSize: 12 }} />
-                      <span>{editLoop ? (isFa ? 'اتمام' : t('Done')) : (isFa ? 'ویرایش' : t('Edit'))}</span>
+                      <span>{editLoop ? (t("Done")) : (t("Edit"))}</span>
                     </button>
 
                     <button
@@ -385,7 +385,7 @@ export default function WeeklyScheduleSection({ S, update, nav, mode, onManageRo
                       onClick={addToSeq}
                     >
                       <Icon name="plus" style={{ fontSize: 12 }} />
-                      <span>{isFa ? 'افزودن روتین' : 'Add'}</span>
+                      <span>{t("Add")}</span>
                     </button>
                   </>
                 )}
@@ -397,7 +397,7 @@ export default function WeeklyScheduleSection({ S, update, nav, mode, onManageRo
           {editing && (
             <div className="p-3 rounded-2xl bg-blue-500/10 border border-blue-500/20 text-xs font-semibold text-blue-600 dark:text-blue-400 flex items-center gap-2">
               <Icon name="chevronsUpDown" style={{ fontSize: 14 }} />
-              <span>{isFa ? 'برای تغییر ترتیب بکشید. برای حذف روی علامت منفی ضربه بزنید.' : t('Drag to reorder. Tap the minus to take one out.')}</span>
+              <span>{t("Drag to reorder. Tap the minus to take one out.")}</span>
             </div>
           )}
 
@@ -405,7 +405,7 @@ export default function WeeklyScheduleSection({ S, update, nav, mode, onManageRo
           {seq.length > 0 && qv && (
             <div className="py-2.5 px-3.5 rounded-2xl bg-[var(--surface)] border border-[var(--sep)] shadow-2xs">
               <div className="flex items-center justify-between text-[11px] font-bold text-[var(--label-1)] mb-1.5">
-                <span>{isFa ? 'پیشرفت این دور چرخه' : t('Cycle progress')}</span>
+                <span>{t("Cycle progress")}</span>
                 <span className="text-blue-500 font-extrabold">
                   {qv.waiting
                     ? (isFa ? `دور بعدی آغاز می‌شود در ${fmtDate(qv.startsOn, true)}` : t('Next round starts {0}.', fmtDate(qv.startsOn, true)))
@@ -436,18 +436,18 @@ export default function WeeklyScheduleSection({ S, update, nav, mode, onManageRo
       ) : !(S.routines || []).length ? (
         <div className="flex flex-col items-center gap-3 rounded-3xl border border-[var(--sep)] bg-[var(--surface)] p-6 text-center">
           <div className="w-14 h-14 rounded-2xl bg-[var(--surface-2)] text-[var(--label-1)] flex items-center justify-center" aria-hidden="true"><Icon name="dumbbell" size={24} /></div>
-          <h4 className="m-0 text-base font-extrabold text-[var(--label-1)]">{isFa ? 'هنوز برنامه‌ای برای هفته نداری' : 'Your week is ready to plan'}</h4>
-          <p className="m-0 max-w-xs text-xs leading-relaxed text-[var(--label-2)]">{isFa ? 'برنامه‌ات را بساز تا زمان‌بندی تمرین‌هایت را اینجا ببینی.' : 'Create a plan to see your training schedule here.'}</p>
+          <h4 className="m-0 text-base font-extrabold text-[var(--label-1)]">{t("Your week is ready to plan")}</h4>
+          <p className="m-0 max-w-xs text-xs leading-relaxed text-[var(--label-2)]">{t("Create a plan to see your training schedule here.")}</p>
           <div className="flex w-full max-w-sm flex-col gap-2">
             <FirstPlanButton className="min-h-12 w-full rounded-xl bg-black px-4 font-bold text-white dark:bg-white dark:text-black" />
-            {onManageRoutines && <button type="button" onClick={onManageRoutines} className="min-h-12 w-full rounded-xl border border-[var(--sep)] bg-[var(--surface-2)] px-4 text-sm font-bold text-[var(--label-1)]">{isFa ? 'ساخت دستی روتین' : 'Create a routine manually'}</button>}
+            {onManageRoutines && <button type="button" onClick={onManageRoutines} className="min-h-12 w-full rounded-xl border border-[var(--sep)] bg-[var(--surface-2)] px-4 text-sm font-bold text-[var(--label-1)]">{t("Create a routine manually")}</button>}
           </div>
         </div>
       ) : (
         /* FIXED WEEKDAY MODE VIEW */
         <div className="flex flex-col gap-2">
           <div className="flex items-center justify-between text-xs font-bold text-[var(--label-2)] px-1">
-            <h4 className="sec text-xs font-extrabold text-[var(--label-1)] m-0">{isFa ? 'برنامه روزهای هفته' : 'This week'}</h4>
+            <h4 className="sec text-xs font-extrabold text-[var(--label-1)] m-0">{t("This week")}</h4>
           </div>
 
           <div className="flex flex-col gap-2.5">
@@ -456,8 +456,8 @@ export default function WeeklyScheduleSection({ S, update, nav, mode, onManageRo
 
           <div className="rounded-2xl border border-[var(--sep)] bg-[var(--surface)] p-3 flex flex-col gap-2.5 select-none">
             <CardHeader
-              title={isFa ? 'راهنمای رنگ‌ها' : t('Color guide')}
-              subtitle={isFa ? 'وضعیت روزهای هفته' : t('Day status colors')}
+              title={t("Color guide")}
+              subtitle={t("Day status colors")}
               icon="palette"
               tone="blue"
               size="sm"
@@ -467,12 +467,12 @@ export default function WeeklyScheduleSection({ S, update, nav, mode, onManageRo
 
             <div className="flex items-center gap-x-3 gap-y-1.5 flex-wrap pt-2 border-t border-[var(--sep)] text-[10.5px] text-[var(--label-2)] font-semibold">
               {[
-                { dot: 'bg-emerald-500', label: isFa ? 'انجام‌شده' : t('Completed') },
-                { dot: 'bg-cyan-500', label: isFa ? 'خارج از برنامه' : t('Bonus') },
-                { dot: 'bg-purple-500', label: isFa ? 'جایگزین' : t('Substituted') },
-                { dot: 'bg-rose-500', label: isFa ? 'انجام‌نشده' : t('Missed') },
-                { dot: 'bg-amber-500', label: isFa ? 'امروز' : t('Today') },
-                { dot: 'bg-blue-500', label: isFa ? 'برنامه آینده' : t('Upcoming') },
+                { dot: 'bg-emerald-500', label: t("Completed") },
+                { dot: 'bg-cyan-500', label: t("Bonus") },
+                { dot: 'bg-purple-500', label: t("Substituted") },
+                { dot: 'bg-rose-500', label: t("Missed") },
+                { dot: 'bg-amber-500', label: t("Today") },
+                { dot: 'bg-blue-500', label: t("Upcoming") },
               ].map(item => (
                 <span key={item.label} className="inline-flex items-center gap-1.5">
                   <span className={`w-2 h-2 rounded-full ${item.dot}`} />

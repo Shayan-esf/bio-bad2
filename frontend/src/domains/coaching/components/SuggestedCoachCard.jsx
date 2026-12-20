@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import React from 'react'
 import Icon from '@shared/ui/Icon.jsx'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
@@ -47,8 +48,8 @@ export default function SuggestedCoachCard({ coach, matchPct = null, reasons = [
             <Icon name="sparkles" size={11} className="shrink-0" />
             <span className="truncate">
               {personalized
-                ? (isFa ? 'بر اساس پروفایل شما' : 'Based on your profile')
-                : (isFa ? 'منتخب مربیان بیوپاد' : 'BioPad’s top pick')}
+                ? (t("Based on your profile"))
+                : (t("BioPad’s top pick"))}
             </span>
           </div>
 
@@ -75,12 +76,12 @@ export default function SuggestedCoachCard({ coach, matchPct = null, reasons = [
                 <span className="text-[13px] sm:text-[15px]">٪</span>
               </span>
               <span className="text-[9.5px] font-bold leading-tight text-[var(--label-3)] sm:text-[10px]">
-                {isFa ? 'تطابق با شما' : 'match'}
+                {t("match")}
               </span>
             </>
           ) : (
             <span className="text-[10px] font-black leading-tight text-amber-600 dark:text-amber-300">
-              {isFa ? 'منتخب ما' : 'Our pick'}
+              {t("Our pick")}
             </span>
           )}
         </div>

@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import Icon from '@shared/ui/Icon.jsx'
 import CardIcon from '@shared/ui/CardIcon.jsx'
@@ -68,7 +69,7 @@ export function HydrationCalendarCard({
           <CardIcon name="calendar" tone="blue" size="sm" />
           <div className="min-w-0">
             <h3 className="m-0 text-sm font-black text-(--label)">
-              {isFa ? 'تقویم ماهانه هیدراتاسیون' : 'Monthly Hydration Calendar'}
+              {t("Monthly Hydration Calendar")}
             </h3>
             <p className="m-0 mt-0.5 text-[11px] text-(--label-2)">
               {formatMonthLabel(calendarData.yearMonth, isFa)}
@@ -82,7 +83,7 @@ export function HydrationCalendarCard({
               type="button"
               onClick={() => onChangeYm(shiftYearMonth(currentYm, -1))}
               className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-xl border border-black/5 bg-(--surface-2) text-(--label-2) hover:bg-(--surface-3) dark:border-white/5"
-              aria-label={isFa ? 'ماه قبل' : 'Previous month'}
+              aria-label={t("Previous month")}
             >
               <Icon name={isFa ? 'chevronRight' : 'chevronLeft'} size={13} />
             </button>
@@ -91,7 +92,7 @@ export function HydrationCalendarCard({
               disabled={!canGoNext}
               onClick={() => canGoNext && onChangeYm(shiftYearMonth(currentYm, 1))}
               className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-xl border border-black/5 bg-(--surface-2) text-(--label-2) hover:bg-(--surface-3) disabled:cursor-not-allowed disabled:opacity-40 dark:border-white/5"
-              aria-label={isFa ? 'ماه بعد' : 'Next month'}
+              aria-label={t("Next month")}
             >
               <Icon name={isFa ? 'chevronLeft' : 'chevronRight'} size={13} />
             </button>
@@ -103,7 +104,7 @@ export function HydrationCalendarCard({
       <div className="mb-3.5 grid grid-cols-3 gap-2">
         <div className="rounded-xl bg-(--surface-2) px-2 py-2.5 text-center">
           <div className="text-[10px] font-semibold text-(--label-2)">
-            {isFa ? 'میانگین ماه' : 'Monthly Avg'}
+            {t("Monthly Avg")}
           </div>
           <div className="mt-0.5 text-xs font-black tabular-nums text-(--label)">
             {toPersianDigits(calendarData.avgDailyMl)} ml
@@ -111,15 +112,15 @@ export function HydrationCalendarCard({
         </div>
         <div className="rounded-xl bg-(--surface-2) px-2 py-2.5 text-center">
           <div className="text-[10px] font-semibold text-(--label-2)">
-            {isFa ? 'روزهای کامل' : 'Met Days'}
+            {t("Met Days")}
           </div>
           <div className="mt-0.5 text-xs font-black tabular-nums text-emerald-600 dark:text-emerald-400">
-            {toPersianDigits(calendarData.metDaysCount)} {isFa ? 'روز' : 'days'}
+            {toPersianDigits(calendarData.metDaysCount)} {t("days")}
           </div>
         </div>
         <div className="rounded-xl bg-(--surface-2) px-2 py-2.5 text-center">
           <div className="text-[10px] font-semibold text-(--label-2)">
-            {isFa ? 'بیشترین رکورد' : 'Best Day'}
+            {t("Best Day")}
           </div>
           <div className="mt-0.5 text-xs font-black tabular-nums text-sky-600 dark:text-sky-400">
             {toPersianDigits(calendarData.maxVolume)} ml
@@ -156,15 +157,15 @@ export function HydrationCalendarCard({
       <div className="mt-3.5 flex justify-center gap-4 text-[11px] text-(--label-2)">
         <div className="flex items-center gap-1">
           <span className="h-2 w-2 rounded-full bg-emerald-500" />
-          <span>{isFa ? 'هدف کامل (۱۰۰٪+)' : 'Met'}</span>
+          <span>{t("Met")}</span>
         </div>
         <div className="flex items-center gap-1">
           <span className="h-2 w-2 rounded-full bg-sky-500" />
-          <span>{isFa ? 'نزدیک به هدف' : 'Partial'}</span>
+          <span>{t("Partial")}</span>
         </div>
         <div className="flex items-center gap-1">
           <span className="h-2 w-2 rounded-full bg-rose-500" />
-          <span>{isFa ? 'کسری آب' : 'Deficit'}</span>
+          <span>{t("Deficit")}</span>
         </div>
       </div>
     </section>

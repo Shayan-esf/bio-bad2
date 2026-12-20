@@ -1,6 +1,6 @@
 import { useState, useMemo, useRef } from 'react'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
-import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
+import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import Icon from '@shared/ui/Icon.jsx'
 import CardHeader from '@shared/ui/CardHeader.jsx'
 import {
@@ -68,8 +68,8 @@ export function PregnancyBriefCard({ week = 22, trimester = 2 }) {
         >
           <span>
             {isOpen
-              ? (isFa ? 'کمتر' : 'Show less')
-              : (isFa ? 'بیشتر بخوان' : 'Read more')}
+              ? (t("Show less"))
+              : (t("Read more"))}
           </span>
           <Icon name={isOpen ? 'chevronUp' : 'chevronDown'} size={15} />
         </button>
@@ -139,15 +139,15 @@ export function PregnancyTemperatureCard({ week = 22, trimester = 2 }) {
   // Band verdict calculation
   const verdict = useMemo(() => {
     if (!reading || reading.average === null) {
-      return { label: isFa ? 'داده‌ی کافی نیست' : 'No data', color: '#777677' }
+      return { label: t("No data"), color: '#777677' }
     }
     if (reading.average < reading.low) {
-      return { label: isFa ? 'پایین‌تر از محدوده' : 'Below range', color: '#8B5CF6' }
+      return { label: t("Below range"), color: '#8B5CF6' }
     }
     if (reading.average > reading.high) {
-      return { label: isFa ? 'بالاتر از محدوده' : 'Above range', color: '#FF4D6D' }
+      return { label: t("Above range"), color: '#FF4D6D' }
     }
-    return { label: isFa ? 'در محدوده‌ی مرجع' : 'In reference range', color: '#10B981' }
+    return { label: t("In reference range"), color: '#10B981' }
   }, [reading, isFa])
 
   // Reference band path
@@ -194,7 +194,7 @@ export function PregnancyTemperatureCard({ week = 22, trimester = 2 }) {
     <div className="rounded-[24px] bg-white dark:bg-slate-900 border border-slate-200/60 dark:border-white/10 shadow-[0_2px_12px_rgba(0,0,0,0.03)] p-4 text-start mb-4">
       {/* 1. Header with Range Toggle */}
       <CardHeader
-        title={isFa ? 'دمای پوست در بارداری' : 'Pregnancy Skin Temperature'}
+        title={t("Pregnancy Skin Temperature")}
         icon="thermometer"
         tone="amber"
         showOpen={false}
@@ -213,7 +213,7 @@ export function PregnancyTemperatureCard({ week = 22, trimester = 2 }) {
                   : 'text-[#777677] dark:text-slate-400'
               }`}
             >
-              {isFa ? 'سه‌ماهه' : 'Trimester'}
+              {t("Trimester")}
             </button>
 
             <button
@@ -228,7 +228,7 @@ export function PregnancyTemperatureCard({ week = 22, trimester = 2 }) {
                   : 'text-[#777677] dark:text-slate-400'
               }`}
             >
-              {isFa ? 'کل بارداری' : 'Full Term'}
+              {t("Full Term")}
             </button>
           </div>
         }
@@ -445,17 +445,17 @@ export function PregnancyTemperatureCard({ week = 22, trimester = 2 }) {
       <div className="flex items-center gap-4 text-[9px] text-[#777677] dark:text-slate-400 mt-2">
         <div className="flex items-center gap-1.5">
           <div className="w-2 h-2 rounded-full bg-[#FF4D6D]" />
-          <span>{isFa ? 'میانگین تو' : 'Your Average'}</span>
+          <span>{t("Your Average")}</span>
         </div>
 
         <div className="flex items-center gap-1.5">
           <div className="w-2 h-2 rounded-full bg-[#00B4D8]/35" />
-          <span>{isFa ? 'محدوده‌ی مرجع' : 'Reference Band'}</span>
+          <span>{t("Reference Band")}</span>
         </div>
 
         <div className="flex items-center gap-1.5">
           <div className="w-2 h-2 rounded-full bg-[var(--track,#ECECEE)] dark:bg-slate-700" />
-          <span>{isFa ? 'بدون داده' : 'No Data'}</span>
+          <span>{t("No Data")}</span>
         </div>
       </div>
     </div>

@@ -31,7 +31,7 @@ import { ensureHydratedProfileOnImport } from '@shared/lib/profile/profile-model
 import { createPersistence, readStoredSync, storedOwed } from './sync-marks.js'
 import {
   KEY, SYNC_KEY, WID_KEY, WID_OWNER_KEY, DIRTY_KEY, LEGACY_KEY, SYNCED_AT_KEY, SYNCED_FP_KEY,
-  STASH_KEY, STASH_FILE, ADOPT_KEY, MIRROR_OWNER_FILE, CHECK_MIN_MS, POLL_MS, AUTO_BACKUP_SOON_MS,
+  STASH_KEY, STASH_FILE, ADOPT_KEY, MIRROR_OWNER_FILE, CHECK_MIN_MS, POLL_MS, POLL_RETRY_MS, AUTO_BACKUP_SOON_MS,
   logoutOwed, gainedWorkoutMedia, clone, DEF, freshState, restartedState, loadState, hasData, restoredStateFor, sanitizeWorkouts,
 } from './state.js'
 export { DEF, freshState, restartedState, restoredStateFor, hasData } from './state.js'
@@ -53,6 +53,7 @@ export const useStore = create((set, get) => {
   let importRead = null    // what importConflict last read: { uid, state, rev }
   let lastCheck = 0
   let pollTm = null
+  let retryAttempt = 0
   let offlineChanges = false   // a push failed for lack of network — the next one that lands says so
   let backupTm = null      // phone: the auto-backup after workout media changed, on its debounce
   let adoptHold = false    // a sign-in's adoption has not decided yet: no pull, no push (ADOPT_KEY)
@@ -133,7 +134,7 @@ export const useStore = create((set, get) => {
   const isNetworkError = e => e && e.status == null   // fetch itself failed, or gave up: no response at all
   const refused = e => e?.status === 401 || e?.code === 'not-paired'
   // The server answered: whatever was wrong with the connection is over.
-  const reached = (extra = {}) => setSync({ offline: false, auth: false, lastError: null, ...extra })
+  const reached = (extra = {}) => { retryAttempt = 0; setSync({ offline: false, auth: false, lastError: null, ...extra }) }
   // What a failed request says about the connection. A refused token and a phone without a
   // pairing are the same thing to the person holding it — the device has to be paired or signed
   // in again, and nothing on it is lost meanwhile.
@@ -303,8 +304,9 @@ export const useStore = create((set, get) => {
           .catch(() => {})
       }
     }
-    meta.set(S, { base, owed: owed || !saved || (!!joined && storedOwed()) })
-    if (!saved) saveOwed(true)
+    const willPush = Boolean(push && get().user && !get().presenterMode && !get().isGhost)
+    meta.set(S, { base, owed: owed || !saved || (!!joined && storedOwed()) || willPush })
+    if (!saved || willPush) saveOwed(true)
     set({ S })
     // A copy that replaces the last one wholesale and keeps an older stamp — adopted from the
     // server — goes to the file at once. Until it does, the file holds the copy it replaced,
@@ -319,7 +321,7 @@ export const useStore = create((set, get) => {
         pushTm = null
         get().pushState()
       } else {
-        pushTm = setTimeout(() => get().pushState(), 1500)
+        pushTm = setTimeout(() => get().pushState(), MOBILE ? 250 : 1500)
       }
     }
   }
@@ -348,7 +350,8 @@ export const useStore = create((set, get) => {
     if (adoptHold) { if (!adopting && adoptOwed()) get().resumeAdoption(); return }
     if (pulling) return pulling
     const { base } = metaOf()
-    if (!base || owes()) return get().pullState()
+    if (!base) return get().pullState()
+    if (owes()) return get().pushState()
     try {
       const user = get().user
       const { rev, wid, coachAccount } = await api('/api/data/rev')
@@ -369,13 +372,21 @@ export const useStore = create((set, get) => {
   }
   const schedulePoll = () => {
     clearTimeout(pollTm)
-    pollTm = setTimeout(() => { checkRev(); schedulePoll() }, POLL_MS)
+    const needsRetry = Boolean(get()?.user && get()?.ready && (get()?.sync?.offline || get()?.sync?.pending || owes()))
+    const delay = needsRetry
+      ? Math.min(POLL_MS, POLL_RETRY_MS * Math.pow(2, Math.min(retryAttempt, 3)))
+      : POLL_MS
+    pollTm = setTimeout(() => {
+      if (needsRetry) retryAttempt += 1
+      checkRev(needsRetry)
+      schedulePoll()
+    }, delay)
   }
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') checkRev() })
   window.addEventListener('focus', () => checkRev())
   window.addEventListener('pageshow', e => { if (e.persisted) checkRev() })
-  window.addEventListener('online', () => checkRev(true))   // also retries a push that failed offline
-  onAppActive(() => checkRev())
+  window.addEventListener('online', () => { retryAttempt = 0; checkRev(true); schedulePoll() })   // also retries a push that failed offline
+  onAppActive(() => { retryAttempt = 0; checkRev(true); schedulePoll() })
   schedulePoll()
 
   // Both copies changed: keep both sides' entries, let the newer copy decide the rest
@@ -470,6 +481,7 @@ export const useStore = create((set, get) => {
       markOwed(true)
       if (isNetworkError(e)) offlineChanges = true
       failed(e, { pending: true })
+      schedulePoll()
       // A 413 comes from the proxy in front of the API (nginx: client_max_body_size), which
       // caps the request body. Every later push is at least as big, so nothing reaches the
       // server until the limit is raised — said once per refusal streak; the owed copy keeps

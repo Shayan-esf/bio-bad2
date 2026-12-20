@@ -1,10 +1,11 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import { CardHeader } from '@shared/ui'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 
 export default function DailyIntakeCardHeader({ id, title, subtitle, icon, done = 0, total = 0, isFa, children }) {
   const count = value => isFa ? toPersianDigits(value) : value
   const status = done === total
-    ? (isFa ? 'همه ثبت شد' : 'All logged')
+    ? (t("All logged"))
     : (isFa ? `${count(total - done)} نوبت باقی‌مانده` : `${total - done} remaining`)
 
   return (

@@ -1,7 +1,7 @@
 import { useMemo } from 'react'
 import CardIcon from '@shared/ui/CardIcon.jsx'
 import Icon from '@shared/ui/Icon.jsx'
-import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
+import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import {
   SLEEP_FACTORS,
@@ -65,7 +65,7 @@ export default function SleepStatsInsights({ S, currentIso }) {
     if (recorded.length === 0) {
       insights.push({
         icon: 'moon',
-        title: isFa ? 'شروع ثبت منظم خواب' : 'Start logging sleep',
+        title: t("Start logging sleep"),
         body: isFa
           ? 'با ثبت ۳ شب متوالی، میانگین خواب، بدهی ۷ روزه و اثر خواب روی ریکاوری عصبی (CNS) فعال می‌شود.'
           : 'Log 3 consecutive nights to unlock averages, debt analysis, and CNS recovery insights.',
@@ -74,13 +74,13 @@ export default function SleepStatsInsights({ S, currentIso }) {
       if (debt.cumulativeDebtMinutes > 90) {
         insights.push({
           icon: 'alert',
-          title: isFa ? 'جبران بدهی خواب در اولویت است' : 'Prioritize repaying sleep debt',
+          title: t("Prioritize repaying sleep debt"),
           body: debt.recommendationFa,
         })
       } else {
         insights.push({
           icon: 'sparkles',
-          title: isFa ? 'تعادل خواب مطلوب' : 'Healthy sleep balance',
+          title: t("Healthy sleep balance"),
           body: debt.recommendationFa,
         })
       }
@@ -124,7 +124,7 @@ export default function SleepStatsInsights({ S, currentIso }) {
           <CardIcon name="sparkles" tone="purple" size="sm" />
           <div className="min-w-0">
             <h3 className="m-0 text-[18px] font-black text-[var(--label)]">
-              {isFa ? 'اینسایت و آمار ۷ روز اخیر خواب' : '7-Day Sleep Stats & Insights'}
+              {t("7-Day Sleep Stats & Insights")}
             </h3>
           </div>
         </div>
@@ -139,19 +139,19 @@ export default function SleepStatsInsights({ S, currentIso }) {
       {/* 1. 4-Tile Weekly Stats Summary */}
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
         <StatTile
-          label={isFa ? 'میانگین خواب' : 'Avg Sleep'}
+          label={t("Avg Sleep")}
           value={summary.avgDuration > 0 ? (isFa ? formatDurationFa(summary.avgDuration) : formatDuration(summary.avgDuration)) : '—'}
         />
         <StatTile
-          label={isFa ? 'شب‌های رسیدن به هدف' : 'Goal Hit'}
+          label={t("Goal Hit")}
           value={`${toPersianDigits(summary.goalMetDays)}/${toPersianDigits(Math.max(1, summary.recordedCount))}`}
         />
         <StatTile
-          label={isFa ? 'کل چرت هفته' : 'Weekly Naps'}
-          value={summary.totalNapMins > 0 ? (isFa ? `${toPersianDigits(summary.totalNapMins)} د` : `${summary.totalNapMins}m`) : (isFa ? '۰ د' : '0m')}
+          label={t("Weekly Naps")}
+          value={summary.totalNapMins > 0 ? (isFa ? `${toPersianDigits(summary.totalNapMins)} د` : `${summary.totalNapMins}m`) : (t("0m"))}
         />
         <StatTile
-          label={isFa ? 'آمادگی عصبی (CNS)' : 'CNS Readiness'}
+          label={t("CNS Readiness")}
           value={`${toPersianDigits(summary.readiness.score)}٪`}
         />
       </div>
@@ -160,7 +160,7 @@ export default function SleepStatsInsights({ S, currentIso }) {
       {summary.topFactors.length > 0 && (
         <div className="mt-3.5 rounded-2xl bg-purple-500/[0.06] p-3">
           <div className="mb-2 text-[11px] font-black text-[var(--label)]">
-            {isFa ? 'پرتکرارترین عوامل مؤثر در خواب این هفته' : 'Most Frequent Sleep Factors'}
+            {t("Most Frequent Sleep Factors")}
           </div>
           <div className="flex flex-wrap gap-1.5">
             {summary.topFactors.map(fac => (

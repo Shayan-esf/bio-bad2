@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import Icon from '@shared/ui/Icon.jsx'
 
@@ -60,17 +61,17 @@ export default function SmartEventBannerView({
   const tone = toneStyles[currentEvent.tone] || toneStyles.blue
 
   const categoryLabels = {
-    workout: isFa ? 'یادآور تمرین' : 'Workout Reminder',
-    remarketing: isFa ? 'پیشنهاد ویژه' : 'Special Offer',
-    weight: isFa ? 'ثبت وزن' : 'Weight Tracking',
-    calorie: isFa ? 'کالری و انرژی' : 'Nutrition',
-    gym: isFa ? 'اشتراک باشگاه' : 'Gym Membership',
-    health: isFa ? 'سلامت و ریکاوری' : 'Recovery',
+    workout: t("Workout Reminder"),
+    remarketing: t("Special Offer"),
+    weight: t("Weight Tracking"),
+    calorie: t("Nutrition"),
+    gym: t("Gym Membership"),
+    health: t("Recovery"),
   }
-  const categoryLabel = categoryLabels[currentEvent.category] || (isFa ? 'رویداد هوشمند' : 'Smart Event')
+  const categoryLabel = categoryLabels[currentEvent.category] || (t("Smart Event"))
 
   return (
-    <section className="mb-3" aria-label={isFa ? 'اعلان‌ها و هشدارهای هوشمند روز' : 'Smart Daily Notifications'}>
+    <section className="mb-3" aria-label={t("Smart Daily Notifications")}>
       <div
         className="card"
         style={{
@@ -134,7 +135,7 @@ export default function SmartEventBannerView({
                   alignItems: 'center',
                   gap: 4,
                 }}
-                title={isFa ? 'کد تخفیف اختصاصی' : 'Promo Code'}
+                title={t("Promo Code")}
               >
                 <Icon name="tag" size={10} />
                 <span style={{ direction: 'ltr', unicodeBidi: 'isolate', letterSpacing: '0.04em' }}>
@@ -177,8 +178,8 @@ export default function SmartEventBannerView({
                     cursor: 'pointer',
                     padding: 0,
                   }}
-                  title={isFa ? 'قبلی' : 'Previous'}
-                  aria-label={isFa ? 'رویداد قبلی' : 'Previous event'}
+                  title={t("Previous")}
+                  aria-label={t("Previous event")}
                 >
                   <Icon name={isFa ? 'chevronRight' : 'chevronLeft'} size={11} style={{ transform: 'none' }} />
                 </button>
@@ -203,8 +204,8 @@ export default function SmartEventBannerView({
                     cursor: 'pointer',
                     padding: 0,
                   }}
-                  title={isFa ? 'بعدی' : 'Next'}
-                  aria-label={isFa ? 'رویداد بعدی' : 'Next event'}
+                  title={t("Next")}
+                  aria-label={t("Next event")}
                 >
                   <Icon name={isFa ? 'chevronLeft' : 'chevronRight'} size={11} style={{ transform: 'none' }} />
                 </button>
@@ -229,8 +230,8 @@ export default function SmartEventBannerView({
                 padding: 0,
                 transition: 'all 0.15s ease',
               }}
-              title={isFa ? 'بستن' : 'Dismiss'}
-              aria-label={isFa ? 'بستن' : 'Dismiss'}
+              title={t("Dismiss")}
+              aria-label={t("Dismiss")}
             >
               <Icon name="xmark" size={11} />
             </button>

@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import React, { useState } from 'react'
 import Icon from '@shared/ui/Icon.jsx'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
@@ -55,7 +56,7 @@ export default function ProgressPhotosFilterBar({
           <button
             type="button"
             onClick={() => setShowSearch(prev => !prev)}
-            title={isFa ? 'جستجو' : 'Search'}
+            title={t("Search")}
             className={`w-7 h-7 rounded-xl flex items-center justify-center transition-all cursor-pointer ${
               showSearch || searchQuery
       ? 'bg-orange-500/15 text-orange-600 dark:text-orange-400'
@@ -69,7 +70,7 @@ export default function ProgressPhotosFilterBar({
           <button
             type="button"
             onClick={() => setShowAdvanced(prev => !prev)}
-            title={isFa ? 'فیلترهای بیشتر' : 'More filters'}
+            title={t("More filters")}
             className={`relative w-7 h-7 rounded-xl flex items-center justify-center transition-all cursor-pointer ${
               showAdvanced || secondaryFiltersActive
                 ? 'bg-blue-500/15 text-blue-600 dark:text-blue-400 font-bold'
@@ -87,7 +88,7 @@ export default function ProgressPhotosFilterBar({
             <button
               type="button"
               onClick={onResetFilters}
-              title={isFa ? 'پاک‌سازی همه' : 'Reset all'}
+              title={t("Reset all")}
               className="w-7 h-7 rounded-xl flex items-center justify-center text-rose-500 hover:bg-rose-500/10 transition-all cursor-pointer active:scale-95"
             >
               <Icon name="reset" size={12} />
@@ -104,7 +105,7 @@ export default function ProgressPhotosFilterBar({
             autoFocus
             value={searchQuery}
             onChange={e => onChangeSearch(e.target.value)}
-            placeholder={isFa ? 'جستجو در یادداشت، عضلات، تاریخ...' : 'Search notes, muscles, date...'}
+            placeholder={t("Search notes, muscles, date...")}
           className="w-full h-8.5 ps-8 pe-7 rounded-xl bg-[var(--surface-2)] border border-[var(--sep)] text-xs text-[var(--label)] placeholder:text-[var(--label-3)] focus:border-orange-500 focus:bg-[var(--surface)] focus:outline-hidden transition-all"
           />
           <div className="absolute inset-y-0 start-2.5 flex items-center pointer-events-none text-[var(--label-3)]">
@@ -128,7 +129,7 @@ export default function ProgressPhotosFilterBar({
           {/* Coach filter */}
           <div className="flex items-center gap-1.5 flex-wrap">
             <span className="text-[10px] font-bold text-[var(--label-3)] shrink-0 w-10">
-              {isFa ? 'مربی:' : 'Coach:'}
+              {t("Coach:")}
             </span>
             {COACH_SHARING_FILTERS.map(c => {
               const active = activeCoach === c.id
@@ -152,7 +153,7 @@ export default function ProgressPhotosFilterBar({
           {/* Source filter */}
           <div className="flex items-center gap-1.5 flex-wrap pt-1.5 border-t border-[var(--sep)]">
             <span className="text-[10px] font-bold text-[var(--label-3)] shrink-0 w-10">
-              {isFa ? 'منبع:' : 'Source:'}
+              {t("Source:")}
             </span>
             {SOURCE_FILTERS.map(s => {
               const active = activeSource === s.id

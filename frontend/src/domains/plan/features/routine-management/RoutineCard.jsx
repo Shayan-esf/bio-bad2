@@ -207,27 +207,27 @@ export default function RoutineCard({
             <div className="ss mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] text-[var(--label-2)]">
               <span className="font-semibold">
                 {isCardio
-                  ? (isFa ? 'هوازی' : 'Cardio')
+                  ? (t("Cardio"))
                   : isWarmup
-                    ? (isFa ? 'گرم کردن' : 'Warm-up')
-                    : (isFa ? 'تمرین قدرتی' : 'Strength')}
+                    ? (t("Warm-up"))
+                    : (t("Strength"))}
               </span>
               {days.length > 0 && (
                 <span className="inline-flex items-center gap-1 text-[var(--label-2)]">
                   <span aria-hidden="true">·</span>
                   <Icon name="calendar" size={11} />
-                  {days.join(isFa ? '، ' : ', ')}
+                  {days.join(t(", "))}
                 </span>
               )}
               <span className="inline-flex items-center gap-1 text-[var(--label-3)]">
                 <span aria-hidden="true">·</span>
                 <strong className="font-bold tabular-nums text-[var(--label-1)]">{isFa ? toPersianDigits(exCountNum) : exCountNum}</strong>
-                {isFa ? 'حرکت' : 'exercises'}
+                {t("exercises")}
                 {!isCardio && !isWarmup && (
                   <>
                     <span aria-hidden="true">·</span>
                     <strong className="font-bold tabular-nums text-[var(--label-1)]">{isFa ? toPersianDigits(setsCount) : setsCount}</strong>
-                    {isFa ? 'ست' : 'sets'}
+                    {t("sets")}
                   </>
                 )}
               </span>
@@ -260,7 +260,7 @@ export default function RoutineCard({
             {hasCardioAddon && (
               <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[11px] font-semibold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
                 <Icon name="figureRun" style={{ fontSize: 11 }} />
-                <span>{isFa ? '+ هوازی' : '+ Cardio'}</span>
+                <span>{t("+ Cardio")}</span>
               </span>
             )}
           </div>
@@ -290,7 +290,7 @@ export default function RoutineCard({
               className="inline-flex min-h-9 shrink-0 cursor-pointer items-center gap-1 whitespace-nowrap rounded-xl px-1 text-xs font-bold text-blue-600 hover:bg-blue-500/10 dark:text-blue-400 transition-colors border-0 bg-transparent sm:px-2"
               onClick={() => setDrawerOpen(value => !value)}
             >
-              <span>{drawerOpen ? (isFa ? 'بستن' : 'Hide') : (isFa ? 'مشاهدهٔ حرکات' : 'Exercises')}</span>
+              <span>{drawerOpen ? (t("Hide")) : (t("Exercises"))}</span>
               <Icon name="chevronDown" size={11} className={drawerOpen ? 'rotate-180 transition-transform' : 'transition-transform'} />
             </button>
           ) : <span />}
@@ -300,19 +300,19 @@ export default function RoutineCard({
               type="button"
               className="inline-flex min-h-9 items-center gap-1 px-2 rounded-xl text-xs font-semibold text-[var(--label-2)] hover:text-[var(--label-1)] hover:bg-[var(--surface-2)] active:scale-95 transition-all border-0 bg-transparent cursor-pointer"
               onClick={() => onDuplicate(routine)}
-              title={isFa ? 'کپی روتین' : t('Copy')}
+              title={t("Copy")}
             >
               <Icon name="copy" style={{ fontSize: 12 }} />
-              <span>{isFa ? 'کپی' : t('Copy')}</span>
+              <span>{t("Copy")}</span>
             </button>
             <button
               type="button"
               className="inline-flex min-h-9 items-center gap-1 px-2 rounded-xl text-xs font-semibold text-[var(--label-2)] hover:text-[var(--label-1)] hover:bg-[var(--surface-2)] active:scale-95 transition-all border-0 bg-transparent cursor-pointer"
               onClick={() => nav('/plan/r/' + routine.id)}
-              title={isFa ? 'ویرایش روتین' : t('Edit')}
+              title={t("Edit")}
             >
               <Icon name="gear" style={{ fontSize: 12 }} />
-              <span>{isFa ? 'ویرایش' : t('Edit')}</span>
+              <span>{t("Edit")}</span>
             </button>
           </div>
         </div>

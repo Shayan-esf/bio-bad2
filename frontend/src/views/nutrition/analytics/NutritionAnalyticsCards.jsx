@@ -1,4 +1,5 @@
 // Card sections of the nutrition analytics screen, lifted verbatim from the view body.
+import { t } from '@shared/lib/i18n/i18n.js'
 import CardIcon from '@shared/ui/CardIcon.jsx'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { fmtNum } from '@shared/lib/i18n/format.js'
@@ -9,13 +10,13 @@ export function MealDistributionCard({ mealDistribution, isFa }) {
       <div className="flex items-center gap-2.5 mb-3">
         <CardIcon name="apple" tone="orange" size="md" />
         <h3 className="text-base font-black text-[var(--label)] m-0">
-          {isFa ? 'توزیع انرژی در وعده‌های روزانه' : 'Meal Energy Distribution'}
+          {t("Meal Energy Distribution")}
         </h3>
       </div>
 
       <div className="grid grid-cols-4 gap-2 py-2">
         <div className="flex flex-col">
-          <span className="text-[11px] font-bold text-[var(--label-2)]">{isFa ? 'صبحانه' : 'Breakfast'}</span>
+          <span className="text-[11px] font-bold text-[var(--label-2)]">{t("Breakfast")}</span>
           <span className="text-sm font-black text-[var(--label)] mt-0.5">
             {isFa ? toPersianDigits(mealDistribution.breakfast.kcal) : mealDistribution.breakfast.kcal}
             <span className="text-[10px] text-[var(--label-3)] font-normal ms-0.5">kcal</span>
@@ -26,7 +27,7 @@ export function MealDistributionCard({ mealDistribution, isFa }) {
         </div>
 
         <div className="flex flex-col">
-          <span className="text-[11px] font-bold text-[var(--label-2)]">{isFa ? 'ناهار' : 'Lunch'}</span>
+          <span className="text-[11px] font-bold text-[var(--label-2)]">{t("Lunch")}</span>
           <span className="text-sm font-black text-[var(--label)] mt-0.5">
             {isFa ? toPersianDigits(mealDistribution.lunch.kcal) : mealDistribution.lunch.kcal}
             <span className="text-[10px] text-[var(--label-3)] font-normal ms-0.5">kcal</span>
@@ -37,7 +38,7 @@ export function MealDistributionCard({ mealDistribution, isFa }) {
         </div>
 
         <div className="flex flex-col">
-          <span className="text-[11px] font-bold text-[var(--label-2)]">{isFa ? 'شام' : 'Dinner'}</span>
+          <span className="text-[11px] font-bold text-[var(--label-2)]">{t("Dinner")}</span>
           <span className="text-sm font-black text-[var(--label)] mt-0.5">
             {isFa ? toPersianDigits(mealDistribution.dinner.kcal) : mealDistribution.dinner.kcal}
             <span className="text-[10px] text-[var(--label-3)] font-normal ms-0.5">kcal</span>
@@ -48,7 +49,7 @@ export function MealDistributionCard({ mealDistribution, isFa }) {
         </div>
 
         <div className="flex flex-col">
-          <span className="text-[11px] font-bold text-[var(--label-2)]">{isFa ? 'میان‌وعده' : 'Snacks'}</span>
+          <span className="text-[11px] font-bold text-[var(--label-2)]">{t("Snacks")}</span>
           <span className="text-sm font-black text-[var(--label)] mt-0.5">
             {isFa ? toPersianDigits(mealDistribution.snack.kcal) : mealDistribution.snack.kcal}
             <span className="text-[10px] text-[var(--label-3)] font-normal ms-0.5">kcal</span>
@@ -75,7 +76,7 @@ export function MacroPrecisionCard({ stats, targetProtein, targetCarbs, targetFa
       <div className="flex items-center gap-2.5 mb-3">
         <CardIcon name="dumbbell" tone="blue" size="md" />
         <h3 className="text-base font-black text-[var(--label)] m-0">
-          {isFa ? 'درشت‌مغذی‌ها و هایپرتروفی' : 'Macronutrient Precision'}
+          {t("Macronutrient Precision")}
         </h3>
       </div>
 
@@ -98,7 +99,7 @@ export function MacroPrecisionCard({ stats, targetProtein, targetCarbs, targetFa
           <div className="flex items-center justify-between text-xs font-bold mb-1">
             <span className="flex items-center gap-1.5 text-blue-500">
               <span className="w-2 h-2 rounded-full bg-blue-500" />
-              {isFa ? 'کربوهیدرات (سوخت گلیکوژن)' : 'Carbohydrates'}
+              {t("Carbohydrates")}
             </span>
             <span className="text-[var(--label-2)]">
               {isFa ? `${toPersianDigits(stats.avgCarbs)}g / ${toPersianDigits(targetCarbs)}g` : `${stats.avgCarbs}g / ${targetCarbs}g`}
@@ -117,7 +118,7 @@ export function MacroPrecisionCard({ stats, targetProtein, targetCarbs, targetFa
           <div className="flex items-center justify-between text-xs font-bold mb-1">
             <span className="flex items-center gap-1.5 text-emerald-500">
               <span className="w-2 h-2 rounded-full bg-emerald-500" />
-              {isFa ? 'پروتئین (ترمیم عضلانی)' : 'Protein'}
+              {t("Protein")}
             </span>
             <span className="text-[var(--label-2)]">
               {isFa ? `${toPersianDigits(stats.avgProtein)}g / ${toPersianDigits(targetProtein)}g` : `${stats.avgProtein}g / ${targetProtein}g`}
@@ -136,7 +137,7 @@ export function MacroPrecisionCard({ stats, targetProtein, targetCarbs, targetFa
           <div className="flex items-center justify-between text-xs font-bold mb-1">
             <span className="flex items-center gap-1.5 text-amber-500">
               <span className="w-2 h-2 rounded-full bg-amber-500" />
-              {isFa ? 'چربی سالم (هورمونی)' : 'Healthy Fats'}
+              {t("Healthy Fats")}
             </span>
             <span className="text-[var(--label-2)]">
               {isFa ? `${toPersianDigits(stats.avgFat)}g / ${toPersianDigits(targetFat)}g` : `${stats.avgFat}g / ${targetFat}g`}
@@ -169,41 +170,41 @@ export function FoodDiversityCard({ foodDiversity, isFa }) {
       <div className="flex items-center gap-2.5 mb-3">
         <CardIcon name="sparkles" tone="purple" size="md" />
         <h3 className="text-base font-black text-[var(--label)] m-0">
-          {isFa ? 'تنوع غذایی و غنای میکروبیوم' : 'Food Diversity & Quality'}
+          {t("Food Diversity & Quality")}
         </h3>
       </div>
 
       {/* Top Summary Grid */}
       <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 py-2 border-b border-black/[0.04] dark:border-white/[0.05]">
         <div className="p-2.5 rounded-2xl bg-[var(--surface-2)]">
-          <span className="text-[11px] font-bold text-[var(--label-2)]">{isFa ? 'پوشش گروه‌ها' : 'Groups Covered'}</span>
+          <span className="text-[11px] font-bold text-[var(--label-2)]">{t("Groups Covered")}</span>
           <div className="text-lg font-black text-[var(--label)] mt-0.5">
             {toPersianDigits(foodDiversity.activeGroupsCount)} / {toPersianDigits(foodDiversity.totalGroups)}
           </div>
-          <span className="text-[10px] text-[var(--label-3)]">{isFa ? 'گروه غذایی فعال' : 'Active food groups'}</span>
+          <span className="text-[10px] text-[var(--label-3)]">{t("Active food groups")}</span>
         </div>
 
         <div className="p-2.5 rounded-2xl bg-[var(--surface-2)]">
-          <span className="text-[11px] font-bold text-[var(--label-2)]">{isFa ? 'غذاهای مجزا' : 'Unique Foods'}</span>
+          <span className="text-[11px] font-bold text-[var(--label-2)]">{t("Unique Foods")}</span>
           <div className="text-lg font-black text-[var(--label)] mt-0.5">
             {toPersianDigits(foodDiversity.uniqueCount)}
           </div>
-          <span className="text-[10px] text-[var(--label-3)]">{isFa ? 'منبع غذایی مختلف' : 'Distinct food sources'}</span>
+          <span className="text-[10px] text-[var(--label-3)]">{t("Distinct food sources")}</span>
         </div>
 
         <div className="p-2.5 rounded-2xl bg-[var(--surface-2)] col-span-2 sm:col-span-1">
-          <span className="text-[11px] font-bold text-[var(--label-2)]">{isFa ? 'میانگین فیبر روزانه' : 'Avg Daily Fiber'}</span>
+          <span className="text-[11px] font-bold text-[var(--label-2)]">{t("Avg Daily Fiber")}</span>
           <div className="text-lg font-black text-emerald-600 dark:text-emerald-400 mt-0.5">
             {toPersianDigits(foodDiversity.avgDailyFiber)} g
           </div>
-          <span className="text-[10px] text-[var(--label-3)]">{isFa ? 'هدف بهینه: ۲۵-۳۵g' : 'Optimal: 25-35g'}</span>
+          <span className="text-[10px] text-[var(--label-3)]">{t("Optimal: 25-35g")}</span>
         </div>
       </div>
 
       {/* 5-Group Pills */}
       <div className="mt-3">
         <div className="text-xs font-bold text-[var(--label-2)] mb-2">
-          {isFa ? 'پوشش سبد غذایی در این بازه:' : 'Food basket coverage:'}
+          {t("Food basket coverage:")}
         </div>
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5">
           {Object.entries(foodDiversity.groups).map(([key, grp]) => {
@@ -221,7 +222,7 @@ export function FoodDiversityCard({ foodDiversity, isFa }) {
                 <div className="min-w-0 flex-1">
                   <div className="font-bold truncate text-[11px]">{isFa ? grp.labelFa : key}</div>
                   <div className="text-[9.5px] opacity-75">
-                    {active ? (isFa ? `${toPersianDigits(grp.count)} ثبت` : `${grp.count} logs`) : (isFa ? 'بدون ثبت' : 'No logs')}
+                    {active ? (isFa ? `${toPersianDigits(grp.count)} ثبت` : `${grp.count} logs`) : (t("No logs"))}
                   </div>
                 </div>
                 {active && <span className="text-emerald-500 font-black text-xs">✓</span>}
@@ -245,7 +246,7 @@ export function WeightCorrelationCard({ weightCorrelation, isFa }) {
       <div className="flex items-center gap-2.5 mb-2">
         <CardIcon name="scale" tone="purple" size="md" />
         <h3 className="text-base font-black text-[var(--label)] m-0">
-          {isFa ? 'همبستگی کالری با وزن و TDEE تطبیقی' : 'Adaptive TDEE & Weight Drift'}
+          {t("Adaptive TDEE & Weight Drift")}
         </h3>
       </div>
 
@@ -255,7 +256,7 @@ export function WeightCorrelationCard({ weightCorrelation, isFa }) {
             {isFa ? toPersianDigits(fmtNum(weightCorrelation.empiricalTDEE)) : fmtNum(weightCorrelation.empiricalTDEE)}
           </span>
           <span className="text-xs text-[var(--label-3)] ms-1.5 font-semibold">
-            {isFa ? 'کالری مصرف واقعی/روز' : 'empirical TDEE'}
+            {t("empirical TDEE")}
           </span>
         </div>
 
@@ -264,7 +265,7 @@ export function WeightCorrelationCard({ weightCorrelation, isFa }) {
             {weightCorrelation.actualDeltaKg > 0 ? `+${weightCorrelation.actualDeltaKg}` : weightCorrelation.actualDeltaKg} kg
           </span>
           <span className="text-[11px] text-[var(--label-3)] ms-1">
-            {isFa ? 'تغییر وزن وزن‌کشی' : 'scale delta'}
+            {t("scale delta")}
           </span>
         </div>
       </div>

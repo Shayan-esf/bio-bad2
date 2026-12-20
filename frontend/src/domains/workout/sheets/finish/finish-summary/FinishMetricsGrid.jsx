@@ -51,7 +51,7 @@ export function FinishMetricsGrid({ w, doneSets, isFa }) {
         <dd className="text-center">
           <span className="inline-flex items-baseline justify-center gap-1">
             <span>{fmtNum(doneSets)}</span>
-            <span className="text-[11px] font-bold text-[var(--label-2)]">{isFa ? 'ست' : 'sets'}</span>
+            <span className="text-[11px] font-bold text-[var(--label-2)]">{t("sets")}</span>
           </span>
         </dd>
       </div>
@@ -59,7 +59,7 @@ export function FinishMetricsGrid({ w, doneSets, isFa }) {
       <div className="workout-recap-metric-tile is-volume">
         <div className="workout-recap-metric-head justify-center">
           <CardIcon name="repeat" tone="amber" size="sm" className="workout-recap-metric-icon" />
-          <dt className="text-center">{isFa ? 'مجموع تکرار' : 'Total Reps'}</dt>
+          <dt className="text-center">{t("Total Reps")}</dt>
         </div>
         <dd className={`text-center ${totalReps > 0 ? '' : 'is-muted'}`.trim()}>
           {totalReps > 0 ? (

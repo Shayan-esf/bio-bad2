@@ -16,7 +16,7 @@ export default function ExercisePreviewRow({ ex, index, figure, isFa, unit }) {
           if (ex.def) exerciseDetailSheet(ex.def)
         }
       }}
-      title={isFa ? 'مشاهده فرم، ویدیو و جزئیات حرکت' : t('View exercise details')}
+      title={t("View exercise details")}
       className="flex items-center gap-3 p-2.5 rounded-2xl bg-[var(--surface-1)] hover:bg-[var(--surface-2)] active:scale-[0.99] border border-black/6 dark:border-white/8 hover:border-blue-500/30 transition-all cursor-pointer select-none text-start shadow-2xs group"
     >
       {/* 1. Exercise Animated GIF / Video Media */}

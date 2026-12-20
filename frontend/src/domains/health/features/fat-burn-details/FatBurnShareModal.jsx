@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
-import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
+import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import { copyText } from '@app/lib/clipboard.js'
 import Icon from '@shared/ui/Icon.jsx'
 
@@ -46,7 +46,7 @@ export default function FatBurnShareModal({ isOpen, onClose, data, onCopySuccess
               <Icon name="share" size={16} />
             </span>
             <h3 className="text-sm font-bold text-slate-900 dark:text-white m-0">
-              {isFa ? 'اشتراک‌گذاری گزارش زون ۲' : 'Share Zone 2 Report'}
+              {t("Share Zone 2 Report")}
             </h3>
           </div>
           <button
@@ -69,14 +69,14 @@ export default function FatBurnShareModal({ isOpen, onClose, data, onCopySuccess
             className="flex-1 py-2.5 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs flex items-center justify-center gap-1.5 transition-all cursor-pointer shadow-xs active:scale-98"
           >
             <Icon name={copied ? 'check' : 'copy'} size={14} />
-            <span>{copied ? (isFa ? 'کپی شد!' : 'Copied!') : (isFa ? 'کپی متن گزارش' : 'Copy Text')}</span>
+            <span>{copied ? (t("Copied!")) : (t("Copy Text"))}</span>
           </button>
           <button
             type="button"
             onClick={onClose}
             className="px-4 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-bold text-xs hover:bg-slate-200 cursor-pointer"
           >
-            {isFa ? 'بستن' : 'Close'}
+            {t("Close")}
           </button>
         </div>
       </div>

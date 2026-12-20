@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import React from 'react'
 import Icon from '@shared/ui/Icon.jsx'
 import BioPodLogo from '@shared/ui/BioPodLogo.jsx'
@@ -31,7 +32,7 @@ export default function AssistantWelcome({
       </div>
 
       <h2 className="text-[20px] font-black tracking-tight text-[var(--label)] mb-1">
-        {isFa ? 'دستیار ورزشی و مربی هوشمند بیوپاد' : 'BioPad AI Athletic Assistant'}
+        {t("BioPad AI Athletic Assistant")}
       </h2>
       <p className="text-[12.5px] text-[var(--label-2)] max-w-md mx-auto mb-5 leading-relaxed font-normal">
         {isFa
@@ -46,10 +47,10 @@ export default function AssistantWelcome({
             <span className="w-2.5 h-2.5 rounded-full bg-amber-500 animate-pulse shrink-0" />
             <div className="min-w-0">
               <div className="text-[12px] font-bold text-amber-900 dark:text-amber-200">
-                {isFa ? 'دستیار در فاز آزمایشی خصوصی (بتا) است' : 'AI Assistant is in Private Beta'}
+                {t("AI Assistant is in Private Beta")}
               </div>
               <div className="text-[10.5px] text-amber-700/80 dark:text-amber-300/80 truncate">
-                {isFa ? 'دسترسی فعلاً به مدیران سیستم و کاربران مجاز آزمایشی محدود است' : 'Access limited to admins and authorized testers'}
+                {t("Access limited to admins and authorized testers")}
               </div>
             </div>
           </div>
@@ -58,7 +59,7 @@ export default function AssistantWelcome({
             onClick={() => setShowBetaNoticeModal && setShowBetaNoticeModal(true)}
             className="text-[11px] font-bold text-amber-800 dark:text-amber-300 underline shrink-0 cursor-pointer"
           >
-            {isFa ? 'اطلاعات بیشتر' : 'Details'}
+            {t("Details")}
           </button>
         </div>
       )}
@@ -70,10 +71,10 @@ export default function AssistantWelcome({
             <span className="w-2.5 h-2.5 rounded-full bg-sky-500 animate-pulse shrink-0" />
             <div className="min-w-0">
               <span className="text-[10px] font-black uppercase tracking-wider text-sky-700 dark:text-sky-300 block">
-                {isFa ? 'تمرین زنده فعال' : 'Active Live Workout'}
+                {t("Active Live Workout")}
               </span>
               <span className="text-[12.5px] font-extrabold text-[var(--label)] truncate block">
-                {currentExName || (isFa ? 'تمرین در جریان است' : 'Workout in progress')}
+                {currentExName || (t("Workout in progress"))}
               </span>
             </div>
           </div>
@@ -95,7 +96,7 @@ export default function AssistantWelcome({
           >
             <div className="min-w-0">
               <div className="text-[10.5px] font-black uppercase tracking-wider text-blue-600 dark:text-blue-400">
-                {isFa ? 'گزارش هفتگی مربی' : 'Weekly Coach Brief'}
+                {t("Weekly Coach Brief")}
               </div>
               <div className="text-[12.5px] font-black text-[var(--label)] mt-0.5 truncate">
                 {isFa
@@ -104,7 +105,7 @@ export default function AssistantWelcome({
               </div>
             </div>
             <span className="px-2.5 py-1 rounded-xl bg-blue-600 text-white text-[10.5px] font-black shrink-0">
-              {isFa ? 'تحلیل هفته' : 'Review'}
+              {t("Review")}
             </span>
           </button>
         </div>
@@ -125,7 +126,7 @@ export default function AssistantWelcome({
                 <div className="text-[11px] text-[var(--label-2)] truncate mt-0.5">{card.subtitle}</div>
               </div>
               <span className="px-2.5 py-1 rounded-xl bg-amber-500/15 text-amber-700 dark:text-amber-300 text-[10.5px] font-black shrink-0">
-                {isFa ? 'بررسی' : 'Check'}
+                {t("Check")}
               </span>
             </button>
           ))}
@@ -137,7 +138,7 @@ export default function AssistantWelcome({
         <div className="flex items-center justify-between px-1 mb-1">
           <span className="text-[12px] font-black text-[var(--label-2)] uppercase tracking-wider flex items-center gap-1.5">
             <Icon name="sparkles" style={{ fontSize: 12 }} className="text-blue-500" />
-            <span>{isFa ? 'پیشنهادهای سریع و پرکاربرد' : 'Quick Prompt Presets'}</span>
+            <span>{t("Quick Prompt Presets")}</span>
           </span>
           {isLiveWorkout && (
             <button
@@ -163,7 +164,7 @@ export default function AssistantWelcome({
                 key={preset.id}
                 type="button"
                 aria-label={['exercise_swap', 'swaps_now'].includes(preset.id)
-                  ? (isFa ? 'تعویض درجا' : 'Quick exercise swap') : undefined}
+                  ? (t("Quick exercise swap")) : undefined}
                 onClick={() => handleShortcut ? handleShortcut(preset) : handleSend(promptToSend)}
                 className="group relative flex flex-col justify-between p-3.5 sm:p-4 rounded-2xl bg-gradient-to-br from-white via-white to-blue-50/50 dark:from-[#141522] dark:via-[#141522] dark:to-blue-950/25 border border-black/[0.06] dark:border-white/[0.08] hover:border-blue-400/60 dark:hover:border-blue-500/50 shadow-xs hover:shadow-md hover:shadow-blue-500/10 transition-all cursor-pointer active:scale-[0.98] text-start min-h-[112px] sm:min-h-[120px] overflow-hidden"
               >
@@ -214,10 +215,10 @@ export default function AssistantWelcome({
               </div>
               <div className="text-start min-w-0">
                 <span className="text-[12.5px] font-black text-blue-700 dark:text-blue-300 block truncate">
-                  {isFa ? 'بانک پرسش‌ها و پرامپت‌های تخصصی مربی' : 'Specialist Prompt & Question Bank'}
+                  {t("Specialist Prompt & Question Bank")}
                 </span>
                 <span className="text-[10.5px] text-[var(--label-3)] font-medium block truncate">
-                  {isFa ? 'مجموعه سناریوهای هایپرتروفی، بیومکانیک و رژیم' : 'Hypertrophy, biomechanics & diet scenarios'}
+                  {t("Hypertrophy, biomechanics & diet scenarios")}
                 </span>
               </div>
             </div>

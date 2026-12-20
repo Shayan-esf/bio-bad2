@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import AchievementBadgesCard from '@domains/badges/components/AchievementBadgesCard.jsx'
 import { HydrationWeeklyChartCard } from './HydrationWeeklyChartCard.jsx'
 import { HydrationTimePatternCard } from './HydrationTimePatternCard.jsx'
@@ -41,10 +42,10 @@ export function HydrationTrendsTab({
       {hydrationBadgeScopes.length > 0 && (
         <div className="mb-4">
           <AchievementBadgesCard
-            title={isFa ? 'نشان‌های هیدراتاسیون و آب' : 'Hydration Badges'}
+            title={t("Hydration Badges")}
             scopes={hydrationBadgeScopes}
             accent="#0284C7"
-            unitLabel={isFa ? 'نشان' : 'Badge'}
+            unitLabel={t("Badge")}
             className="blue"
           />
         </div>

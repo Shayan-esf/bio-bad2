@@ -1,6 +1,6 @@
 import { useState, useMemo } from 'react'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
-import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
+import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import {
   DEFAULT_CAFFEINE_SETTINGS,
   calcCaffeineCutoff,
@@ -124,10 +124,10 @@ export default function CaffeineSettingsSheet({
             <CardIcon name="gear" tone="coffee" size="md" />
             <div>
               <h3 style={{ margin: 0, fontSize: 16, fontWeight: 800, color: 'var(--label)' }}>
-                {isFa ? 'تنظیمات پنجره و پاکسازی کافئین' : 'Caffeine & Sleep Settings'}
+                {t("Caffeine & Sleep Settings")}
               </h3>
               <div className="muted small" style={{ fontSize: 11, marginTop: 2 }}>
-                {isFa ? 'ساعت خواب، فاصلهٔ ایمن و متابولیسم شخصی' : 'Bedtime, cutoff buffer and metabolism'}
+                {t("Bedtime, cutoff buffer and metabolism")}
               </div>
             </div>
           </div>
@@ -156,7 +156,7 @@ export default function CaffeineSettingsSheet({
         >
           <div>
             <div style={{ fontSize: 12, fontWeight: 700, color: '#A77450' }}>
-              {isFa ? 'پایان پنجرهٔ مجاز مصرف امروز:' : 'Today Cutoff Time:'}
+              {t("Today Cutoff Time:")}
             </div>
             <div className="muted small" style={{ fontSize: 10.5, marginTop: 2 }}>
               {isFa ? `${toPersianDigits(bufferHours)} ساعت پیش از خواب هدف` : `${bufferHours} hours prior to bedtime`}
@@ -172,12 +172,12 @@ export default function CaffeineSettingsSheet({
           <CaffeineTimePicker24
             value={bedtimeStr}
             onChange={setBedtimeStr}
-            label={isFa ? 'ساعت خواب هدف' : 'Target Bedtime'}
+            label={t("Target Bedtime")}
           />
           <CaffeineTimePicker24
             value={wakeTimeStr}
             onChange={setWakeTimeStr}
-            label={isFa ? 'ساعت بیداری' : 'Wakeup Time'}
+            label={t("Wakeup Time")}
           />
         </div>
 
@@ -185,10 +185,10 @@ export default function CaffeineSettingsSheet({
         <div style={{ marginBottom: 16 }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
             <label style={{ fontSize: 11.5, fontWeight: 700, color: 'var(--label-2)' }}>
-              {isFa ? 'فاصلهٔ ایمن تا خواب (ساعت)' : 'Cutoff Buffer Before Sleep'}
+              {t("Cutoff Buffer Before Sleep")}
             </label>
             <span style={{ fontSize: 12, fontWeight: 800, color: '#A77450' }}>
-              {toPersianDigits(bufferHours)} {isFa ? 'ساعت' : 'hours'}
+              {toPersianDigits(bufferHours)} {t("hours")}
             </span>
           </div>
           <input
@@ -211,10 +211,10 @@ export default function CaffeineSettingsSheet({
         <div style={{ marginBottom: 16 }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
             <label style={{ fontSize: 11.5, fontWeight: 700, color: 'var(--label-2)' }}>
-              {isFa ? 'نیمه‌عمر تجزیهٔ کافئین (CDC Reference)' : 'Caffeine Half-life'}
+              {t("Caffeine Half-life")}
             </label>
             <span style={{ fontSize: 12, fontWeight: 800, color: '#A77450' }}>
-              {toPersianDigits(halfLifeHours)} {isFa ? 'ساعت' : 'hours'}
+              {toPersianDigits(halfLifeHours)} {t("hours")}
             </span>
           </div>
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 6 }}>
@@ -251,7 +251,7 @@ export default function CaffeineSettingsSheet({
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, marginBottom: 20 }}>
           <div>
             <label style={{ fontSize: 11.5, fontWeight: 700, color: 'var(--label-2)', marginBottom: 6, display: 'block' }}>
-              {isFa ? 'سقف هدف روزانه (mg)' : 'Daily Target Cap (mg)'}
+              {t("Daily Target Cap (mg)")}
             </label>
             <input
               type="number"
@@ -276,7 +276,7 @@ export default function CaffeineSettingsSheet({
 
           <div>
             <label style={{ fontSize: 11.5, fontWeight: 700, color: 'var(--label-2)', marginBottom: 6, display: 'block' }}>
-              {isFa ? 'دوز مکمل قبل تمرین' : 'Pre-Workout Booster (mg)'}
+              {t("Pre-Workout Booster (mg)")}
             </label>
             <input
               type="number"
@@ -322,7 +322,7 @@ export default function CaffeineSettingsSheet({
           }}
         >
           <Icon name="check" style={{ fontSize: 18 }} />
-          <span>{isFa ? 'ذخیره تنظیمات کافئین' : 'Save Settings'}</span>
+          <span>{t("Save Settings")}</span>
         </button>
       </div>
     </div>

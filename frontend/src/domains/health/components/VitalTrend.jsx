@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import { useId } from 'react'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 
@@ -84,8 +85,8 @@ export default function VitalTrend({
   }))
   const line = trace(points)
   const last = points.at(-1)
-  const unit = oxygen ? (isFa ? '٪' : '%') : ''
-  const label = oxygen ? (isFa ? 'اکسیژن خون' : 'SpO₂') : isFa ? 'ضربان قلب' : 'Heart rate'
+  const unit = oxygen ? (t("%")) : ''
+  const label = oxygen ? (t("SpO₂")) : t("Heart rate")
 
   // Anchor the 6-hour X-axis to the latest measurement time (or now as fallback)
   const latestMs =

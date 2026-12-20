@@ -5,8 +5,8 @@ export function FinishFeelCard({ isFa, FEEL_ITEMS, feel, selectFeel }) {
   return (
     <section className="workout-recap-card finish-feel-card">
       <header className="workout-recap-heading">
-        <h3>{isFa ? 'حست از تمرین' : t('Workout Feel')}</h3>
-        <span className="small muted" role="status">{feel ? (isFa ? 'ثبت شد' : 'Saved') : t('Optional')}</span>
+        <h3>{t("Workout Feel")}</h3>
+        <span className="small muted" role="status">{feel ? (t("Saved")) : t('Optional')}</span>
       </header>
       <div className="finish-feel-grid">
         {FEEL_ITEMS.map(item => {

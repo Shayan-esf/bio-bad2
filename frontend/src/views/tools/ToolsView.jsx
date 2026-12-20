@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
+import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 import { PageHeader } from '@shared/ui'
 import PageInfoModal from '@shared/ui/PageInfoModal.jsx'
@@ -39,14 +39,14 @@ export default function ToolsView() {
   return (
     <div className="narrow pb-28 lg:max-w-5xl">
       <PageHeader
-        title={isFa ? 'ابزارها' : 'Tools'}
+        title={t("Tools")}
         subtitle={countLabel}
         icon="sliders"
         iconColor="blue"
         iconSize="md"
         onBack={() => (window.history.length > 1 ? nav(-1) : nav('/home'))}
         onInfo={() => setShowInfo(true)}
-        infoTitle={isFa ? 'راهنمای ابزارها' : 'Tools guide'}
+        infoTitle={t("Tools guide")}
       />
 
       {/* Mobile: 2-column grid grouped by category */}
@@ -139,8 +139,8 @@ export default function ToolsView() {
       <PageInfoModal
         isOpen={showInfo}
         onClose={() => setShowInfo(false)}
-        title={isFa ? 'راهنمای ابزارها' : 'About the tools'}
-        subtitle={isFa ? 'ابزارهای محاسباتی و کمکی را بر اساس نیازت پیدا کن.' : 'Find calculators and helpers by what you need.'}
+        title={t("About the tools")}
+        subtitle={t("Find calculators and helpers by what you need.")}
         icon="sliders"
         tone="blue"
         isFa={isFa}

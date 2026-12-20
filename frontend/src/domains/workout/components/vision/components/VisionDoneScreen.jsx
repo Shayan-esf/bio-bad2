@@ -1,8 +1,10 @@
 import VisionSetReview from './VisionSetReview.jsx';
 import Icon from '@shared/ui/Icon.jsx';
+import { t, useLang } from '@shared/lib/i18n/i18n.js';
 import { CARD, OVERLAY } from '../lib/vision-chrome.js';
 
 export default function VisionDoneScreen({ lastSummary, onCorrectReps, onClose, children }) {
+  useLang();
   return (
     <div className={OVERLAY}>
       <div className={CARD}>
@@ -16,9 +18,9 @@ export default function VisionDoneScreen({ lastSummary, onCorrectReps, onClose, 
           </div>
 
           <div>
-            <h2 className="text-[23px] font-black tracking-tight">تمرین تموم شد!</h2>
+            <h2 className="text-[23px] font-black tracking-tight">{t('Workout complete!')}</h2>
             <p className="mt-1 text-[12.5px] text-slate-300">
-              همهٔ ست‌ها خودکار ثبت شدند؛ در صورت نیاز تعداد تکرار را اصلاح کن.
+              {t('All sets were logged automatically; adjust reps if needed.')}
             </p>
           </div>
 
@@ -31,7 +33,7 @@ export default function VisionDoneScreen({ lastSummary, onCorrectReps, onClose, 
               bg-gradient-to-l from-emerald-600 to-teal-400
               shadow-lg shadow-emerald-500/25 hover:brightness-105 active:scale-[0.99] transition"
           >
-            ذخیره و خروج
+            {t('Save & exit')}
           </button>
         </div>
       </div>

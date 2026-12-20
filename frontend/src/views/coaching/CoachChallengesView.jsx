@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import { publicMediaUrl } from '@shared/api/public-media-url.js'
 import React, { useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
@@ -71,8 +72,8 @@ export default function CoachChallengesView() {
     return (
       <div className="narrow px-2 sm:px-0 py-2 sm:py-3.5" dir={isFa ? 'rtl' : 'ltr'}>
         <SubPageHeader
-          title={isFa ? 'چالش‌های ۳۰ روزه مربی' : 'Coach 30-Day Challenges'}
-          backLabel={isFa ? 'مربیان' : 'Coaches'}
+          title={t("Coach 30-Day Challenges")}
+          backLabel={t("Coaches")}
           onBack={() => nav('/coaches', { replace: true })}
         />
         <div className="p-10 text-center rounded-3xl bg-[var(--surface)] border border-[var(--sep)] mt-4">
@@ -80,21 +81,21 @@ export default function CoachChallengesView() {
             <Icon name="personCircle" size={22} />
           </div>
           <div className="text-xs font-black text-[var(--label)]">
-            {isFa ? 'این مربی پیدا نشد یا در دسترس نیست' : 'This coach was not found or is unavailable'}
+            {t("This coach was not found or is unavailable")}
           </div>
           <button
             type="button"
             onClick={() => nav('/coaches', { replace: true })}
             className="mt-4 px-4 py-2 rounded-xl bg-amber-500 text-stone-950 text-[11.5px] font-black cursor-pointer"
           >
-            {isFa ? 'بازگشت به لیست مربیان' : 'Back to coaches'}
+            {t("Back to coaches")}
           </button>
         </div>
       </div>
     )
   }
 
-  const coachName = coach.name || (isFa ? 'مربی' : 'Coach')
+  const coachName = coach.name || (t("Coach"))
 
   return (
     <div className="narrow px-2 sm:px-0 py-2 sm:py-3.5 space-y-4 sm:space-y-5" dir={isFa ? 'rtl' : 'ltr'}>
@@ -137,13 +138,13 @@ export default function CoachChallengesView() {
         <div className="flex items-center gap-2 pt-2 sm:pt-0 border-t sm:border-t-0 border-[var(--sep)] shrink-0">
           <span className="px-3 py-1.5 rounded-xl bg-amber-500/10 text-amber-600 dark:text-amber-400 font-bold text-xs border border-amber-500/20 flex items-center gap-1.5 whitespace-nowrap">
             <Icon name="trophy" size={14} />
-            <span>{toPersianDigits(challenges.length)} {isFa ? 'چالش فعال' : 'Active Challenges'}</span>
+            <span>{toPersianDigits(challenges.length)} {t("Active Challenges")}</span>
           </span>
           <Link
             to={`/coaches/${coach.id}`}
             className="px-3 py-1.5 rounded-xl bg-[var(--surface-2)] hover:bg-[var(--surface-3)] text-[var(--label)] text-xs font-bold border border-[var(--sep)] transition-colors flex items-center gap-1 whitespace-nowrap"
           >
-            <span>{isFa ? 'پروفایل کامل' : 'Full Profile'}</span>
+            <span>{t("Full Profile")}</span>
             <Icon name={isFa ? 'chevronLeft' : 'chevronRight'} size={12} />
           </Link>
         </div>
@@ -160,22 +161,22 @@ export default function CoachChallengesView() {
               : `${coachName} has not published a 30-day challenge yet.`}
           </div>
           <p className="text-[11px] text-[var(--label-3)] font-medium m-0">
-            {isFa ? 'می‌توانی چالش‌های رسمی کاتالوگ بیوپاد را ببینی.' : 'You can browse the official BioPad challenge catalog instead.'}
+            {t("You can browse the official BioPad challenge catalog instead.")}
           </p>
           <Link
             to="/thirty-day-challenges"
             className="inline-flex items-center gap-1.5 mt-1 px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-stone-950 text-xs font-black transition-colors"
           >
             <Icon name="trophy" size={14} />
-            <span>{isFa ? 'مشاهده کاتالوگ چالش‌های ۳۰ روزه' : 'Browse the 30-day challenge catalog'}</span>
+            <span>{t("Browse the 30-day challenge catalog")}</span>
           </Link>
         </div>
       ) : (
         <>
           <div className="flex items-stretch overflow-hidden rounded-2xl border border-[var(--sep)] bg-[var(--surface)] shadow-xs">
-            <SummaryStat value={toPersianDigits(challenges.length)} label={isFa ? 'چالش فعال' : 'Challenges'} />
-            <SummaryStat value={toPersianDigits(summary.participants.toLocaleString('fa-IR'))} label={isFa ? 'شرکت‌کننده' : 'Participants'} divider />
-            <SummaryStat value={`~${toPersianDigits(summary.avgMinutes)} ${isFa ? 'دقیقه' : 'min'}`} label={isFa ? 'میانگین جلسه' : 'Avg session'} divider />
+            <SummaryStat value={toPersianDigits(challenges.length)} label={t("Challenges")} />
+            <SummaryStat value={toPersianDigits(summary.participants.toLocaleString('fa-IR'))} label={t("Participants")} divider />
+            <SummaryStat value={`~${toPersianDigits(summary.avgMinutes)} ${t("min")}`} label={t("Avg session")} divider />
           </div>
 
           <div className="flex flex-col gap-4">
@@ -236,14 +237,14 @@ export default function CoachChallengesView() {
                         ? 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-400'
                         : 'bg-[var(--surface-sunken)] text-[var(--label-3)]'
                     }`}>
-                      {Number(ch.price) > 0 ? `${toPersianDigits(Number(ch.price))} ${isFa ? 'تومان' : 'T'}` : (isFa ? 'رایگان' : 'Free')}
+                      {Number(ch.price) > 0 ? `${toPersianDigits(Number(ch.price))} ${t("T")}` : (t("Free"))}
                     </span>
                   </div>
 
                   <div className="mb-3 flex flex-wrap gap-1.5">
-                    <MetaPill icon="calendar">{toPersianDigits(ch.durationDays || 30)} {isFa ? 'روز' : 'days'}</MetaPill>
-                    <MetaPill icon="repeat">{toPersianDigits(ch.daysPerWeek || 0)} {isFa ? 'روز در هفته' : 'days/week'}</MetaPill>
-                    <MetaPill icon="clock">~{toPersianDigits(ch.sessionMinutes || 0)} {isFa ? 'دقیقه' : 'min'}</MetaPill>
+                    <MetaPill icon="calendar">{toPersianDigits(ch.durationDays || 30)} {t("days")}</MetaPill>
+                    <MetaPill icon="repeat">{toPersianDigits(ch.daysPerWeek || 0)} {t("days/week")}</MetaPill>
+                    <MetaPill icon="clock">~{toPersianDigits(ch.sessionMinutes || 0)} {t("min")}</MetaPill>
                     {ch.level && <MetaPill icon="gauge">{ch.level}</MetaPill>}
                   </div>
 
@@ -276,13 +277,13 @@ export default function CoachChallengesView() {
                       {ch.participantsCount > 0 && (
                         <span className="flex shrink-0 items-center gap-1 whitespace-nowrap text-[10.5px] font-bold text-[var(--label-3)]">
                           <Icon name="users" style={{ fontSize: 12 }} />
-                          <span>{toPersianDigits(ch.participantsCount.toLocaleString('fa-IR'))} {isFa ? 'شرکت‌کننده' : 'participants'}</span>
+                          <span>{toPersianDigits(ch.participantsCount.toLocaleString('fa-IR'))} {t("participants")}</span>
                         </span>
                       )}
                     </div>
 
                     <span className="inline-flex h-11 w-full items-center justify-center gap-1.5 rounded-xl bg-[var(--accent)] text-xs font-black text-[var(--on-acc)]">
-                      <span>{isFa ? 'معرفی چالش و شرکت در آن' : 'Challenge intro & join'}</span>
+                      <span>{t("Challenge intro & join")}</span>
                       <Icon name={isFa ? 'chevronLeft' : 'chevronRight'} style={{ fontSize: 12 }} />
                     </span>
                   </div>

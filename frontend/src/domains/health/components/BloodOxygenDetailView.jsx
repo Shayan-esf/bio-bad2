@@ -3,7 +3,7 @@ import { healthWeekDates } from '../lib/health-week.js'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { useStore } from '@store/core/useStore.js'
 import { useUI } from '@store/ui/useUI.js'
-import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
+import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import { todayISO } from '@shared/lib/i18n/format.js'
 import { isLocalhost } from '@app/lib/dev-auth.js'
 import { MOBILE } from '@app/lib/mobile.js'
@@ -206,16 +206,16 @@ export default function BloodOxygenDetailView() {
     <div className="narrow pb-24 select-none text-start relative isolate min-h-screen">
       {/* Page Header with Full-Bleed Hero Wallpaper */}
       <PageHeader
-        title={isFa ? 'اکسیژن خون' : 'Blood Oxygen'}
-        subtitle={isFa ? 'اشباع اکسیژن SpO2' : 'SpO2 saturation'}
+        title={t("Blood Oxygen")}
+        subtitle={t("SpO2 saturation")}
         icon="wind"
         iconColor="cyan"
         heroImage="hero-oxygen.webp"
         onBack={() => nav('/health')}
           onInfo={() => setShowInfoModal(true)}
-          infoTitle={isFa ? 'راهنمای بالینی SpO2' : 'SpO2 Clinical Guide'}
+          infoTitle={t("SpO2 Clinical Guide")}
           onShare={() => setShowShareModal(true)}
-          shareTitle={isFa ? 'اشتراک‌گذاری گزارش' : 'Share Report'}
+          shareTitle={t("Share Report")}
         />
 
         {/* 3. Dev Mode Controller (Visible on localhost & admin) */}
@@ -233,10 +233,10 @@ export default function BloodOxygenDetailView() {
               <Icon name="alert" className="text-rose-600 dark:text-rose-400 shrink-0" size={18} />
               <div className="min-w-0">
                 <div className="text-[12px] font-bold text-rose-700 dark:text-rose-300 truncate">
-                  {isFa ? 'خطا در خواندن داده از Health Connect' : 'Failed to read from Health Connect'}
+                  {t("Failed to read from Health Connect")}
                 </div>
                 <div className="text-[10.5px] text-[var(--label-2)] mt-0.5 truncate">
-                  {isFa ? 'امکان بارگذاری سوابق اشباع اکسیژن میسر نشد' : 'Could not retrieve SpO2 telemetry records'}
+                  {t("Could not retrieve SpO2 telemetry records")}
                 </div>
               </div>
             </div>
@@ -245,7 +245,7 @@ export default function BloodOxygenDetailView() {
               onClick={retryFetch}
               className="px-3 py-1 rounded-xl bg-rose-600 text-white text-[11px] font-bold hover:bg-rose-700 transition-all cursor-pointer shadow-xs shrink-0"
             >
-              {isFa ? 'تلاش مجدد' : 'Retry'}
+              {t("Retry")}
             </button>
           </div>
         )}
@@ -258,7 +258,7 @@ export default function BloodOxygenDetailView() {
             S={S}
             tone="cyan"
             icon="drop"
-            title={isFa ? 'تقویم پایش اکسیژن' : 'Oxygen Calendar'}
+            title={t("Oxygen Calendar")}
           />
           {loading && (
             <div className="absolute -bottom-1 inset-x-3 h-0.5 bg-cyan-500/20 rounded-full overflow-hidden">
@@ -287,7 +287,7 @@ export default function BloodOxygenDetailView() {
               <HeartCardHeader
                 icon="drop"
                 tone="cyan"
-                title={isFa ? 'اندازه‌گیری‌های اکسیژن خون' : 'Blood oxygen readings'}
+                title={t("Blood oxygen readings")}
               />
               <p className="text-[30px] sm:text-[32px] font-black text-[var(--label)] leading-none tracking-tight tabular-nums m-0 mb-3">{oxygenData.spo2 == null ? '—' : `${oxygenData.spo2}%`}</p>
               {oxygenData.dailySeries.length > 0 && <BiometricTimelineChart
@@ -339,7 +339,7 @@ export default function BloodOxygenDetailView() {
         durationUnder90={oxygenData.durationUnder90Minutes}
         dropsCount={oxygenData.dropsCount}
         onCopySuccess={() =>
-          toast(isFa ? 'گزارش اکسیژن در حافظه کپی شد' : 'Oxygen report copied to clipboard')
+          toast(t("Oxygen report copied to clipboard"))
         }
       />
 

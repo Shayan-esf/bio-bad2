@@ -76,7 +76,7 @@ export default function MuscleGoalsSheet({ close }) {
         },
       }
     })
-    toast(isFa ? 'هدف عضلات به برنامه هفتگی بازنشانی شد' : t('Muscle goals reset to weekly plan'))
+    toast(t("Muscle goals reset to weekly plan"))
     close?.()
   }
 
@@ -88,7 +88,7 @@ export default function MuscleGoalsSheet({ close }) {
         },
       })
     })
-    toast(isFa ? 'اهداف هفتگی عضلات ذخیره شد' : t('Weekly muscle goals saved'))
+    toast(t("Weekly muscle goals saved"))
     close?.()
   }
 
@@ -103,7 +103,7 @@ export default function MuscleGoalsSheet({ close }) {
           </span>
           <div className="min-w-0">
             <h3 className="m-0 text-base font-extrabold text-[var(--label)] truncate">
-              {isFa ? 'هدف‌گذاری حجم هفتگی عضلات' : t('Weekly Muscle Goals')}
+              {t("Weekly Muscle Goals")}
             </h3>
             <p className="m-0 mt-0.5 text-xs text-[var(--label-2)]">
               {isFa
@@ -130,21 +130,21 @@ export default function MuscleGoalsSheet({ close }) {
             onClick={() => applyPreset(8, 5)}
             className="rounded-full border border-[var(--sep)] bg-[var(--surface-2)] px-2.5 py-1 text-[11px] font-bold text-[var(--label)] hover:bg-[var(--surface-3)] transition-colors"
           >
-            {isFa ? 'حفظ حجم (۸)' : 'Maintain (8)'}
+            {t("Maintain (8)")}
           </button>
           <button
             type="button"
             onClick={() => applyPreset(12, 8)}
             className="rounded-full border border-[var(--sep)] bg-[var(--surface-2)] px-2.5 py-1 text-[11px] font-bold text-[var(--label)] hover:bg-[var(--surface-3)] transition-colors"
           >
-            {isFa ? 'رشد متعادل (۱۲)' : 'Balanced (12)'}
+            {t("Balanced (12)")}
           </button>
           <button
             type="button"
             onClick={() => applyPreset(16, 10)}
             className="rounded-full border border-[var(--sep)] bg-[var(--surface-2)] px-2.5 py-1 text-[11px] font-bold text-[var(--label)] hover:bg-[var(--surface-3)] transition-colors"
           >
-            {isFa ? 'حجم بالا (۱۶)' : 'High (16)'}
+            {t("High (16)")}
           </button>
         </div>
         <span className="text-xs font-extrabold tabular-nums text-[var(--label-2)]">
@@ -201,10 +201,10 @@ export default function MuscleGoalsSheet({ close }) {
       {/* Footer Actions */}
       <div className="flex items-center gap-2 pt-2 border-t border-[var(--sep)]">
         <Button variant="tinted" className="shrink-0" onClick={handleResetToPlan}>
-          {isFa ? 'بازنشانی' : t('Reset')}
+          {t("Reset")}
         </Button>
         <Button variant="primary" className="grow" onClick={handleSave}>
-          {isFa ? 'ذخیره اهداف' : t('Save goals')}
+          {t("Save goals")}
         </Button>
       </div>
     </div>

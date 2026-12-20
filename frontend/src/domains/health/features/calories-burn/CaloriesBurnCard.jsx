@@ -1,6 +1,6 @@
 import { Flame } from '../../components/HealthScenes.jsx'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
-import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
+import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import {
   HealthCardShell,
   HealthCardHeader,
@@ -33,10 +33,10 @@ export default function CaloriesBurnCard({
     <HealthCardShell variant="calories" toneClass="orange" dataTone="orange" onClick={onClick}>
       <HealthCardHeader
         share={isAvailable}
-        title={isFa ? 'کالری‌سوزی' : 'Active Burn'}
+        title={t("Active Burn")}
         icon="flame"
         iconColor="#F97316"
-        openLabel={isFa ? 'مشاهده جزئیات مصرف انرژی' : 'View energy details'}
+        openLabel={t("View energy details")}
         onOpen={onClick}
       />
 
@@ -57,15 +57,15 @@ export default function CaloriesBurnCard({
               </span>
               <p className="energy-goal-row">
                 {fmt(pct)}
-                {isFa ? '٪ از هدف ' : '% of '}
-                {fmt(safeGoal)} {isFa ? 'کالری' : 'kcal'}
+                {t("% of ")}
+                {fmt(safeGoal)} {t("kcal")}
               </p>
             </div>
           </div>
           <div
             className="burn-ticks"
             role="progressbar"
-            aria-label={isFa ? 'هدف فعالیت' : 'Active goal'}
+            aria-label={t("Active goal")}
             aria-valuenow={pct}
             aria-valuemin={0}
             aria-valuemax={100}
@@ -76,11 +76,11 @@ export default function CaloriesBurnCard({
             <div className="energy-total">
               {basalCalories != null && (
                 <span>
-                  {isFa ? 'سوخت‌وساز پایه' : 'Basal'} <b>{fmt(basalCalories)}</b>
+                  {t("Basal")} <b>{fmt(basalCalories)}</b>
                 </span>
               )}
               <span>
-                {isFa ? 'کل مصرف روز' : 'Total burn'} <b>{fmt(totalBurn.toLocaleString())}</b>
+                {t("Total burn")} <b>{fmt(totalBurn.toLocaleString())}</b>
               </span>
             </div>
           )}

@@ -79,7 +79,7 @@ export function StarterPlanChooser({ close }) {
       message: isFa
         ? `این برنامه رسمی شامل ${toPersianDigits(prog.routines?.length || 0)} جلسه تمرینی است و به برنامه تمرینی شما افزوده می‌شود.`
         : `This program contains ${prog.routines?.length || 0} routine days and will be loaded into your training schedule.`,
-      confirmText: isFa ? 'افزودن برنامه' : 'Load program',
+      confirmText: t("Load program"),
       onConfirm: () => {
         update(draft => {
           const newRoutines = (prog.routines || []).map(r => ({
@@ -133,7 +133,7 @@ export function StarterPlanChooser({ close }) {
       <>
         <div className="small dim" style={{ margin: '14px 0 6px', fontWeight: 800, color: 'var(--acc)', display: 'flex', alignItems: 'center', gap: 6 }}>
           <Icon name="crown" size={13} />
-          <span>{isFa ? 'برنامه‌های رسمی مربیان سیستم' : 'Official System Programs'}</span>
+          <span>{t("Official System Programs")}</span>
         </div>
         <div className="list" style={{ marginBottom: 14 }}>
           {systemPrograms.map(prog => (
@@ -151,7 +151,7 @@ export function StarterPlanChooser({ close }) {
                   )}
                 </div>
                 <div className="ss">
-                  {t('{0} days per week', prog.daysPerWeek || (prog.routines || []).length)} · {prog.description || (isFa ? 'برنامه طراحی‌شده توسط مربی ارشد' : 'Designed by Master Coach')}
+                  {t('{0} days per week', prog.daysPerWeek || (prog.routines || []).length)} · {prog.description || (t("Designed by Master Coach"))}
                 </div>
               </div>
               <Icon name="chevronRight" className="chev" />
@@ -162,7 +162,7 @@ export function StarterPlanChooser({ close }) {
     )}
 
     <div className="small dim" style={{ margin: '14px 0 6px', fontWeight: 700 }}>
-      {isFa ? 'الگوهای کلاسیک سیستم' : 'Classic Starter Plans'}
+      {t("Classic Starter Plans")}
     </div>
     <div className="list">
       {starterPlanOptions().map(({ id, days }) => {

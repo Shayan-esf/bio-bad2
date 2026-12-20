@@ -4,10 +4,10 @@ import { EXIDX } from '@domains/exercises/lib/exercises.js'
 // Major anatomical muscle groupings and their constituent slugs.
 export const MUSCLE_GROUPS = [
   { id: 'chest', label: 'Chest', labelFa: 'عضلات سینه', slugs: ['chest'] },
-  { id: 'back', label: 'Back', labelFa: 'پشت و زیربغل', slugs: ['upper-back', 'lower-back', 'trapezius'] },
+  { id: 'back', label: 'Back', labelFa: 'پشت و زیربغل', slugs: ['upper-back', 'lower-back', 'trapezius', 'serratus'] },
   { id: 'shoulders', label: 'Shoulders', labelFa: 'سرشانه و دلتوئید', slugs: ['deltoids'] },
   { id: 'arms', label: 'Arms', labelFa: 'بازو (جلو/پشت بازو)', slugs: ['biceps', 'triceps', 'forearm'] },
-  { id: 'legs', label: 'Legs', labelFa: 'عضلات پا و باسن', slugs: ['quadriceps', 'hamstring', 'gluteal', 'calves', 'adductors'] },
+  { id: 'legs', label: 'Legs', labelFa: 'عضلات پا و باسن', slugs: ['quadriceps', 'hamstring', 'gluteal', 'calves', 'adductors', 'hip-flexors', 'tibialis'] },
   { id: 'core', label: 'Core', labelFa: 'شکم و عضلات مرکزی', slugs: ['abs', 'obliques'] },
 ]
 
@@ -23,7 +23,7 @@ export function groupMuscleFatigue(fatigueMap = {}) {
       id: group.id,
       label: group.label,
       labelFa: group.labelFa,
-      score: Number(maxScore.toFixed(2)),
+      score: maxScore,
     }
   })
 }

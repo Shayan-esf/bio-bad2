@@ -75,16 +75,16 @@ export default function FatBurnStatsCard({ S, nav: navProp, onShare }) {
 
       {/* Header Row */}
       <CardHeader
-        title={isFa ? 'چربی‌سوزی هوازی' : 'Aerobic Fat Burn'}
-        subtitle={isFa ? 'پایش تمرین در زون ۲' : t('Zone 2 training')}
+        title={t("Aerobic Fat Burn")}
+        subtitle={t("Zone 2 training")}
         icon="flame"
         tone="mint"
         badge={!serverData && isDevAdmin ? (
           <span className="px-2 py-0.5 rounded-full text-[9px] font-black bg-amber-500/15 text-amber-700 dark:text-amber-400 border border-amber-500/20 shrink-0">
-            {isFa ? 'شبیه‌ساز' : 'Mock'}
+            {t("Mock")}
           </span>
         ) : undefined}
-        openLabel={isFa ? 'مشاهده تحلیل چربی‌سوزی' : t('Fat burn analytics')}
+        openLabel={t("Fat burn analytics")}
         onOpen={() => nav('/fat-burn')}
       />
 
@@ -92,14 +92,14 @@ export default function FatBurnStatsCard({ S, nav: navProp, onShare }) {
       <div className="p-3.5 rounded-2xl bg-slate-50/80 dark:bg-slate-800/40 relative z-10">
         <div className="flex items-baseline justify-between gap-2 mb-2">
           <span className="text-xs font-bold text-slate-600 dark:text-slate-300">
-            {isFa ? 'زمان در زون ۲ امروز' : "Today's Zone 2 time"}
+            {t("Today's Zone 2 time")}
           </span>
           <span className="text-sm font-black text-emerald-600 dark:text-emerald-400 tabular-nums">
             {hasData ? (
               <>
                 {toPersianDigits(z2Mins)}
                 <span className="text-[11px] font-bold text-slate-400">
-                  {' / '}{toPersianDigits(dailyTargetMins)} {isFa ? 'دقیقه' : 'min'}
+                  {' / '}{toPersianDigits(dailyTargetMins)} {t("min")}
                 </span>
               </>
             ) : '--'}
@@ -116,10 +116,10 @@ export default function FatBurnStatsCard({ S, nav: navProp, onShare }) {
         <div className="flex items-center justify-between gap-2 mt-2 text-[10.5px] text-slate-400 font-semibold">
           <span className="flex items-center gap-1.5">
             <Icon name="heartPulse" size={11} />
-            {isFa ? 'محدوده بهینه ۱۱۰ تا ۱۳۵ ضربان' : 'Optimal 110–135 BPM'}
+            {t("Optimal 110–135 BPM")}
           </span>
           {!hasData && (
-            <span>{isFa ? 'در انتظار سنسور' : 'Awaiting HR sync'}</span>
+            <span>{t("Awaiting HR sync")}</span>
           )}
         </div>
       </div>
@@ -128,7 +128,7 @@ export default function FatBurnStatsCard({ S, nav: navProp, onShare }) {
       <div className="flex items-center gap-3 mt-3.5 relative z-10">
         <div className="flex-1 min-w-0">
           <div className="text-[10px] font-semibold text-slate-400 mb-0.5">
-            {isFa ? 'کالری هوازی' : 'Aerobic kcal'}
+            {t("Aerobic kcal")}
           </div>
           <div className="text-sm font-black text-slate-900 dark:text-white tabular-nums">
             {hasData ? toPersianDigits(aerobicCalories) : '--'}{' '}
@@ -140,7 +140,7 @@ export default function FatBurnStatsCard({ S, nav: navProp, onShare }) {
 
         <div className="flex-1 min-w-0">
           <div className="text-[10px] font-semibold text-slate-400 mb-0.5">
-            {isFa ? 'پایداری' : 'Stability'}
+            {t("Stability")}
           </div>
           <div className="text-sm font-black text-emerald-600 dark:text-emerald-400 tabular-nums">
             {hasData ? `${toPersianDigits(quality)}٪` : '--'}

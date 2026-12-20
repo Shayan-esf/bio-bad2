@@ -1,6 +1,6 @@
 import { motion, AnimatePresence } from 'framer-motion'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
-import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
+import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import Icon from '@shared/ui/Icon.jsx'
 import CycleBlossomBackground from './CycleBlossomBackground.jsx'
 import { CYCLE_PHASES } from '../../lib/womens/womens-model.js'
@@ -45,7 +45,7 @@ export default function WomensShareModal({
             <button
               type="button"
               onClick={onClose}
-              aria-label={isFa ? 'بستن' : 'Close'}
+              aria-label={t("Close")}
               className="absolute top-3 end-3 w-8 h-8 rounded-full bg-white/75 dark:bg-slate-800/80 backdrop-blur-md flex items-center justify-center text-slate-700 dark:text-slate-200 cursor-pointer shadow-xs"
             >
               <Icon name="x" size={16} />
@@ -59,12 +59,12 @@ export default function WomensShareModal({
                 {toPersianDigits(day)}
               </span>
               <span className="text-[9px] font-bold text-[#777677] dark:text-slate-400 mt-0.5">
-                {isFa ? 'روز چرخه' : 'Cycle Day'}
+                {t("Cycle Day")}
               </span>
             </div>
 
             <span className="text-[10px] font-bold text-[#777677] dark:text-slate-400 block">
-              {isFa ? 'سلامت بانوان • خلاصه‌ی چرخه' : "Women's Health • Cycle Summary"}
+              {t("Women's Health • Cycle Summary")}
             </span>
             <h3 className="text-[17px] font-black text-[#0A090A] dark:text-white m-0 mt-0.5">
               {isFa ? `فاز ${phaseData.name}` : phaseData.name}
@@ -77,7 +77,7 @@ export default function WomensShareModal({
             <div className="grid grid-cols-3 gap-2 mb-4 text-[11px]">
               <div className="p-2.5 rounded-2xl bg-[#F7F7F7] dark:bg-slate-800/70">
                 <span className="text-[#777677] dark:text-slate-400 block text-[9px]">
-                  {isFa ? 'روز چرخه' : 'Cycle Day'}
+                  {t("Cycle Day")}
                 </span>
                 <span className="font-extrabold text-[#FF4D6D] mt-0.5 block">
                   {toPersianDigits(day)}
@@ -86,7 +86,7 @@ export default function WomensShareModal({
 
               <div className="p-2.5 rounded-2xl bg-[#F7F7F7] dark:bg-slate-800/70">
                 <span className="text-[#777677] dark:text-slate-400 block text-[9px]">
-                  {isFa ? 'فاز' : 'Phase'}
+                  {t("Phase")}
                 </span>
                 <span
                   className="font-extrabold mt-0.5 block truncate"
@@ -98,7 +98,7 @@ export default function WomensShareModal({
 
               <div className="p-2.5 rounded-2xl bg-[#F7F7F7] dark:bg-slate-800/70">
                 <span className="text-[#777677] dark:text-slate-400 block text-[9px]">
-                  {isFa ? 'تا پریود بعدی' : 'Next Period'}
+                  {t("Next Period")}
                 </span>
                 <span className="font-extrabold text-[#8B5CF6] mt-0.5 block">
                   {isFa ? `${toPersianDigits(daysToPeriod)} روز` : `${daysToPeriod}d`}
@@ -111,7 +111,7 @@ export default function WomensShareModal({
               onClick={onClose}
               className="w-full py-2.5 rounded-2xl bg-[#FF4D6D] hover:bg-[#f23f60] text-white text-[12px] font-extrabold shadow-sm active:scale-[0.98] transition-all cursor-pointer"
             >
-              {isFa ? 'بستن خلاصه‌ی چرخه' : 'Close Summary'}
+              {t("Close Summary")}
             </button>
           </div>
         </motion.div>

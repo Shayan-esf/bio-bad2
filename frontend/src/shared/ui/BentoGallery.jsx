@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import { publicMediaUrl } from '@shared/api/public-media-url.js'
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
@@ -146,7 +147,7 @@ export default function BentoGallery({
               ) : (
                 <img
                   src={publicMediaUrl(image.url)}
-                  alt={image.caption || (isFa ? 'تصویر گالری' : 'Gallery photo')}
+                  alt={image.caption || (t("Gallery photo"))}
                   loading="lazy"
                   decoding="async"
                   onError={() => setBroken(prev => ({ ...prev, [image.url]: true }))}
@@ -178,7 +179,7 @@ export default function BentoGallery({
                     +{toPersianDigits(queueImages.length)}
                   </span>
                   <span className="text-[10px] font-bold">
-                    {isFa ? 'عکس دیگر در صف' : 'more in queue'}
+                    {t("more in queue")}
                   </span>
                 </span>
               )}
@@ -200,7 +201,7 @@ export default function BentoGallery({
               </span>
             </div>
             <span className="text-[10px] text-[var(--label-3)] font-medium">
-              {isFa ? 'برای نمایش کامل لمس کنید' : 'Tap to expand'}
+              {t("Tap to expand")}
             </span>
           </div>
 
@@ -248,7 +249,7 @@ export default function BentoGallery({
             className="fixed inset-0 z-[140] flex flex-col bg-black/95 backdrop-blur-md animate-in fade-in duration-200 select-none"
             role="dialog"
             aria-modal="true"
-            aria-label={isFa ? 'گالری تصاویر' : 'Photo gallery'}
+            aria-label={t("Photo gallery")}
             onClick={() => setActive(null)}
           >
             {/* Top Bar */}
@@ -264,7 +265,7 @@ export default function BentoGallery({
                 </span>
                 {active >= bentoCount && (
                   <span className={`text-[10px] font-black px-2 py-0.5 rounded-full ${accentBadge}`}>
-                    {isFa ? 'تصویر در صف' : 'In queue'}
+                    {t("In queue")}
                   </span>
                 )}
               </div>
@@ -273,7 +274,7 @@ export default function BentoGallery({
                 ref={closeRef}
                 type="button"
                 onClick={() => setActive(null)}
-                aria-label={isFa ? 'بستن' : 'Close'}
+                aria-label={t("Close")}
                 className="w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 border border-white/20 backdrop-blur-md text-white flex items-center justify-center cursor-pointer active:scale-95 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
               >
                 ✕
@@ -289,7 +290,7 @@ export default function BentoGallery({
                 <button
                   type="button"
                   onClick={() => step(-1)}
-                  aria-label={isFa ? 'تصویر قبلی' : 'Previous'}
+                  aria-label={t("Previous")}
                   className="absolute start-3 z-10 w-11 h-11 rounded-full bg-black/50 hover:bg-black/75 border border-white/20 backdrop-blur-md text-white flex items-center justify-center cursor-pointer active:scale-95 transition-all"
                 >
                   <Icon name={isFa ? 'chevronRight' : 'chevronLeft'} size={20} />
@@ -306,7 +307,7 @@ export default function BentoGallery({
                 <button
                   type="button"
                   onClick={() => step(1)}
-                  aria-label={isFa ? 'تصویر بعدی' : 'Next'}
+                  aria-label={t("Next")}
                   className="absolute end-3 z-10 w-11 h-11 rounded-full bg-black/50 hover:bg-black/75 border border-white/20 backdrop-blur-md text-white flex items-center justify-center cursor-pointer active:scale-95 transition-all"
                 >
                   <Icon name={isFa ? 'chevronLeft' : 'chevronRight'} size={20} />

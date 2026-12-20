@@ -1,0 +1,187 @@
+/* Replace the shell's tab-bar spacing only while the tour is mounted. */
+body.is-intro-route.no-tabbar #app:has(.intro-tour) {
+  padding: 0;
+  max-width: none;
+}
+.intro-tour {
+  box-sizing: border-box;
+  height: 100vh;
+  height: min(100dvh, var(--visible-height, 100dvh));
+  container-type: size;
+  max-width: 550px;
+  margin: auto;
+  padding: calc(var(--sat) + var(--conn) + var(--ghost) + 6px) max(16px, var(--pad)) calc(var(--sab) + 14px);
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  color: var(--label);
+  user-select: none;
+  overflow: clip;
+}
+.intro-tour > header, .intro-tour > footer, .intro-tour > footer button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.intro-tour button, .tour-scene button { cursor: pointer }
+.intro-tour > header button {
+  margin-inline-start: auto;
+  min-height: 44px;
+  padding-inline: 10px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--label-2);
+}
+.intro-tour > footer {
+  max-width: 450px;
+  margin: auto;
+  width: 100%;
+  padding-top: clamp(10px, 5cqh, 48px);
+}
+.intro-tour > footer button {
+  justify-content: center;
+  background: color-mix(in srgb, var(--label) 7%, transparent);
+  border-radius: 18px;
+  height: clamp(46px, 7cqh, 58px);
+  min-width: 52px;
+  font-size: 15px;
+  font-weight: 850;
+}
+.intro-tour > footer .tour-next {
+  background: var(--primary-action);
+  color: var(--on-primary);
+  flex: 1;
+}
+.intro-tour button:active { scale: .97 }
+.intro-tour button:disabled { opacity: .6 }
+.intro-tour main { touch-action: pan-y pinch-zoom }
+.tour-scene {
+  display: grid;
+  height: 100%;
+  grid-template-rows: minmax(0, 1fr) auto;
+  text-align: center;
+  color: var(--label);
+  --wash: color-mix(in srgb, var(--accent) 18%, transparent);
+}
+.tour-stage {
+  display: grid;
+  place-items: center;
+  position: relative;
+  container-type: size;
+}
+.tour-stage > button { position: absolute; inset: 0; width: 100%; height: 100% }
+.tour-orbit {
+  position: relative;
+  width: min(88cqw, 88cqh, 390px);
+  aspect-ratio: 1;
+  background: radial-gradient(circle, var(--wash) 25%, transparent 71%);
+}
+.tour-orbit::before, .tour-ring {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 1px solid var(--wash);
+}
+.tour-orbit::before {
+  inset: 10%;
+  background: linear-gradient(145deg, var(--wash), transparent);
+  box-shadow: inset 0 2px 2px #ffffff38;
+}
+.tour-ring::before, .tour-ring::after {
+  content: '';
+  position: absolute;
+  width: 4%;
+  aspect-ratio: 1;
+  background: var(--accent);
+  box-shadow: 0 0 0 5px var(--wash), inset 1px 2px 3px #ffffff80;
+  border-radius: 50%;
+  top: 8%;
+  left: 18%;
+}
+.tour-ring::after { top: 88%; left: 78% }
+.tour-orbit > svg { position: absolute; top: 12%; right: 12%; color: var(--accent) }
+.tour-object { position: absolute; inset: 14% }
+.tour-object img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 16px 12px #17255024);
+}
+.tour-orbit strong {
+  position: absolute;
+  bottom: 12%;
+  left: 10%;
+  background: #ffce58;
+  border: 2px solid #fff9;
+  color: #532804;
+  font-size: min(8cqh, 26px);
+  padding: 1% 6%;
+  border-radius: 16px;
+  transform: rotate(-10deg);
+}
+.tour-copy { width: min(100%, 410px); margin-inline: auto; align-self: center }
+.tour-copy h1 { font-size: clamp(21px, 6.5vw, 30px); line-height: 1.55; font-weight: 950 }
+.tour-copy > p {
+  margin: 8px auto clamp(12px, 3cqh, 26px);
+  max-width: 34ch;
+  min-height: 3.8em;
+  font-size: clamp(14px, 3.8vw, 16px);
+  font-weight: 550;
+  line-height: 1.9;
+  color: var(--label-2);
+  text-wrap: balance;
+}
+.tour-copy > p span { display: block }
+.tour-options {
+  display: flex;
+  border-radius: 20px;
+  padding: 4px;
+  background: color-mix(in srgb, var(--label) 6%, transparent);
+}
+.tour-options button {
+  flex: 1;
+  min-height: 44px;
+  border-radius: 16px;
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--label-2);
+}
+.tour-options button[aria-pressed=true] {
+  background: var(--surface-1);
+  box-shadow: 0 3px 9px #11182712, inset 0 0 0 1.5px var(--accent);
+  color: var(--label);
+}
+[data-testid="app-intro-modal"] .tour-stage { height: min(28dvh, 220px) }
+@media (min-width: 920px), (orientation: landscape) and (min-width: 520px) {
+  .intro-tour { max-width: 980px }
+  .intro-tour .tour-scene { grid-template: 1fr / 1fr 1.15fr; gap: 16px }
+}
+@container (height < 490px) {
+  .intro-tour > footer { padding-top: 6px }
+  .intro-tour > div button { height: 30px }
+  .tour-copy > p { margin-block: 4px 8px; font-size: 13px }
+  .tour-copy h1 { font-size: 20px }
+  .tour-referral { padding: 8px; margin-top: 4px }
+}
+@container (height < 360px) {
+  .intro-tour > header, .intro-tour > div, .tour-scene:has(input) h1 { display: none }
+  .intro-tour main { grid-row: 3 }
+  .intro-tour > footer { grid-row: 4 }
+}
+@container (width < 490px) and (height < 420px) {
+  .tour-scene .tour-stage { display: none }
+  .tour-scene .tour-copy { grid-row: 1 }
+  .tour-scene .tour-referral { margin-top: 0 }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .intro-tour main { animation: tour-enter .32s ease-out }
+  .intro-tour main[data-direction="-1"] { --shift: -24px }
+  .tour-object { animation: tour-pop .5s cubic-bezier(.2,.8,.25,1.25) }
+  .tour-object img { animation: tour-float 4s ease-in-out infinite alternate }
+  .tour-ring { animation: tour-spin 36s linear infinite }
+  .tour-copy > p span { animation: tour-enter .25s ease-out }
+}
+@keyframes tour-enter { from { opacity: 0; transform: translateX(var(--shift, 24px)) } }
+@keyframes tour-pop { from { opacity: 0; transform: scale(.7) rotate(-12deg) } }
+@keyframes tour-float { to { transform: translateY(-4%) rotate(4deg) } }
+@keyframes tour-spin { to { transform: rotate(360deg) } }

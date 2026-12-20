@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n-core.js'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 
 export const PLAN_TIERS = {
@@ -210,7 +211,7 @@ export function resetAdminSubscriptionConfig(update) {
 export function formatToman(amount, isFa = true) {
   if (amount == null) return ''
   const num = Number(amount) || 0
-  if (num === 0) return isFa ? 'رایگان' : 'Free'
+  if (num === 0) return t("Free")
 
   const formatted = num.toLocaleString('en-US')
   if (isFa) {

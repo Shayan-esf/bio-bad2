@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import React, { useState } from 'react'
 import Icon from '@shared/ui/Icon.jsx'
 import { FormattedAssistantMessage } from './FormattedAssistantMessage.jsx'
@@ -42,7 +43,7 @@ function WorkoutHistoryCard({ data, isFa }) {
                   </div>
                 ) : (
                   <p className="mt-0.5 text-[10.5px] text-[var(--label-3)]">
-                    {isFa ? 'هنوز سابقه‌ای برای این حرکت ثبت نشده' : 'No sets have been logged for this exercise yet.'}
+                    {t("No sets have been logged for this exercise yet.")}
                   </p>
                 )}
               </div>
@@ -55,7 +56,7 @@ function WorkoutHistoryCard({ data, isFa }) {
         <button type="button" onClick={() => setShowAll(value => !value)}
           className="flex min-h-10 w-full items-center justify-center gap-1 border-t border-black/[0.06] px-3 text-xs font-bold text-blue-700 hover:bg-blue-500/[0.04] dark:border-white/[0.08] dark:text-blue-300">
           <span>{showAll
-            ? (isFa ? 'نمایش کمتر' : 'Show fewer')
+            ? (t("Show fewer"))
             : (isFa ? 'نمایش همهٔ حرکات (' + new Intl.NumberFormat('fa-IR').format(items.length) + ')' : 'Show all ' + items.length + ' exercises')}</span>
           <Icon name={showAll ? 'chevronUp' : 'chevronDown'} style={{ fontSize: 11 }} />
         </button>
@@ -157,17 +158,17 @@ export default function AssistantMessageList({
               ) : (
                 <div className="space-y-3">
                   {isComplete && showLocal && (
-                    <p className="text-xs text-[var(--label-2)]">{isFa ? 'پاسخ از راهنمای داخلی' : 'Answer from the built-in guide'}</p>
+                    <p className="text-xs text-[var(--label-2)]">{t("Answer from the built-in guide")}</p>
                   )}
                   {msg.status === 'streaming' && (
-                    <p className="text-xs text-[var(--label-2)]">{isFa ? 'در حال دریافت پاسخ…' : 'Receiving reply…'}</p>
+                    <p className="text-xs text-[var(--label-2)]">{t("Receiving reply…")}</p>
                   )}
                   {status && (
                     <div role={canRetry ? 'status' : undefined} className="space-y-2 text-sm">
                       <p className="font-semibold">{status[isFa ? 0 : 1]}</p>
                       {canRetry && (
                         <button type="button" onClick={onRetry} className="min-h-9 rounded-lg bg-blue-500/10 px-3 font-semibold text-blue-700 dark:text-blue-300">
-                          {isFa ? 'تلاش دوباره' : 'Try again'}
+                          {t("Try again")}
                         </button>
                       )}
                     </div>
@@ -183,8 +184,8 @@ export default function AssistantMessageList({
                       <FormattedAssistantMessage text={replyPreview} isFa={isFa} />
                       <details className="group border-t border-black/[0.06] pt-2 dark:border-white/[0.08]">
                         <summary className="min-h-9 cursor-pointer list-none text-xs font-semibold text-blue-700 marker:hidden dark:text-blue-300">
-                          <span className="group-open:hidden">{isFa ? 'جزئیات بیشتر' : 'More details'}</span>
-                          <span className="hidden group-open:inline">{isFa ? 'بستن جزئیات' : 'Hide details'}</span>
+                          <span className="group-open:hidden">{t("More details")}</span>
+                          <span className="hidden group-open:inline">{t("Hide details")}</span>
                         </summary>
                         <div className="pt-2">
                           <FormattedAssistantMessage text={msg.content.slice(replyPreview.length).trim()} isFa={isFa} />
@@ -200,14 +201,14 @@ export default function AssistantMessageList({
                       {dataSource && <span>{isFa ? `منبع: ${dataSource}` : `Source: ${dataSource}`}</span>}
                       {dataSource && dataUpdatedAt && <span aria-hidden="true"> · </span>}
                       {dataUpdatedAt && <span>{isFa ? `آخرین به‌روزرسانی: ${dataUpdatedAt}` : `Last updated: ${dataUpdatedAt}`}</span>}
-                      {dataStatus === 'freshness-unknown' && <span>{dataSource ? ' · ' : ''}{isFa ? 'زمان همگام‌سازی ثبت نشده' : 'Sync time is unavailable'}</span>}
+                      {dataStatus === 'freshness-unknown' && <span>{dataSource ? ' · ' : ''}{t("Sync time is unavailable")}</span>}
                       {['missing', 'incomplete', 'stale', 'disconnected'].includes(dataStatus) && <span>{dataSource || dataUpdatedAt ? ' · ' : ''}{isFa ? ({ missing: 'داده شخصی مرتبط در دسترس نیست', incomplete: 'داده‌های مرتبط ناقص‌اند', stale: 'این داده‌ها قدیمی‌اند', disconnected: 'اتصال داده سلامت برقرار نیست' }[dataStatus]) : ({ missing: 'Relevant personal data is unavailable', incomplete: 'Some relevant data is missing', stale: 'This data may be outdated', disconnected: 'Health data is not connected' }[dataStatus])}</span>}
                     </p>
                   )}
 
                   {isComplete && Array.isArray(guardrailAlerts) && guardrailAlerts.length > 0 && (
                     <aside className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-3 text-xs leading-relaxed">
-                      <p className="font-bold">{isFa ? 'ملاحظات ایمنی تمرین' : 'Exercise safety notes'}</p>
+                      <p className="font-bold">{t("Exercise safety notes")}</p>
                       <ul className="mt-1 list-disc space-y-1 ps-4">
                         {guardrailAlerts.map((alert, index) => <li dir="auto" key={index}>{alert}</li>)}
                       </ul>
@@ -227,7 +228,7 @@ export default function AssistantMessageList({
                     <div className="pt-2 border-t border-black/[0.04] dark:border-white/[0.06] space-y-1.5">
                       <div className="text-[11px] font-black text-blue-600 dark:text-blue-400 flex items-center gap-1">
                         <Icon name="dumbbell" style={{ fontSize: 11 }} />
-                        <span>{provider === 'workout-data' ? (isFa ? 'گزینه‌های جایگزین' : 'Swap options') : (isFa ? 'حرکات تشخیص‌داده‌شده در پاسخ:' : 'Related exercises')}</span>
+                        <span>{provider === 'workout-data' ? (t("Swap options")) : (t("Related exercises"))}</span>
                       </div>
                       <div className="flex flex-col gap-1.5">
                         {msg.structured.exercises.map((item, exIdx) => (
@@ -286,8 +287,8 @@ export default function AssistantMessageList({
                         <Icon name={savedRoutineIndices.includes(messageId) ? 'check' : 'plus'} style={{ fontSize: 12 }} />
                         <span>
                           {savedRoutineIndices.includes(messageId)
-                            ? (isFa ? 'برنامه به روتین‌ها اضافه شد' : 'Added to Routines')
-                            : (isFa ? 'ذخیره حرکات (۳ ست ۱۰ تکراری)' : 'Save movements (3 × 10 each)')}
+                            ? (t("Added to Routines"))
+                            : (t("Save movements (3 × 10 each)"))}
                         </span>
                       </button>
 
@@ -297,7 +298,7 @@ export default function AssistantMessageList({
                           onClick={() => nav('/plan')}
                           className="text-[11px] font-bold text-purple-600 dark:text-purple-400 hover:underline cursor-pointer"
                         >
-                          {isFa ? 'مشاهده در برنامه' : 'View in Plan'}
+                          {t("View in Plan")}
                         </button>
                       )}
                     </div>
@@ -311,7 +312,7 @@ export default function AssistantMessageList({
               )}
             </div>
             {isComplete && index === messages.length - 1 && Array.isArray(suggestions) && suggestions.length > 0 && (
-              <div className="mt-2 flex max-w-full flex-wrap gap-2" aria-label={isFa ? 'پیشنهاد برای ادامه گفتگو' : 'Suggested follow-up questions'}>
+              <div className="mt-2 flex max-w-full flex-wrap gap-2" aria-label={t("Suggested follow-up questions")}>
                 {[...new Set(suggestions)].filter(suggestion => typeof suggestion === 'string' && suggestion.trim()).slice(0, 3).map(suggestion => (
                   <button type="button" dir="auto" key={suggestion} onClick={() => handleSend(suggestion)} className="min-h-9 max-w-full wrap-anywhere rounded-xl border border-blue-500/25 bg-blue-500/5 px-3 py-1.5 text-start text-xs font-semibold text-blue-700 hover:bg-blue-500/10 dark:text-blue-300">
                     {suggestion}
@@ -330,7 +331,7 @@ export default function AssistantMessageList({
                   className={`grid min-h-8 min-w-8 place-items-center rounded-lg hover:bg-black/[0.04] dark:hover:bg-white/[0.06] transition-colors cursor-pointer ${
                     pinnedAdvice?.text === msg.content ? 'text-amber-500' : 'text-[var(--label-3)] hover:text-[var(--label)]'
                   }`}
-                  title={isFa ? 'پین کردن نکته به بالای صفحه' : 'Pin advice to top'}
+                  title={t("Pin advice to top")}
                 >
                   <Icon name="pin" style={{ fontSize: 11 }} />
                 </button>
@@ -341,7 +342,7 @@ export default function AssistantMessageList({
                   disabled={isMessageSavedInNote(msg.content)}
                   onClick={() => handleSaveToDayNote(msg.content)}
                   className="grid min-h-8 min-w-8 place-items-center rounded-lg hover:bg-black/[0.04] dark:hover:bg-white/[0.06] text-[var(--label-3)] hover:text-[var(--label)] transition-colors cursor-pointer"
-                  title={isFa ? 'افزودن به یادداشت روزانه امروز' : 'Save to today note'}
+                  title={t("Save to today note")}
                 >
                   <Icon name={isMessageSavedInNote(msg.content) ? 'check' : 'calendar'} style={{ fontSize: 11 }} />
                 </button>
@@ -351,7 +352,7 @@ export default function AssistantMessageList({
                   type="button"
                   onClick={() => copyToClipboard(msg.content, messageId)}
                   className="grid min-h-8 min-w-8 place-items-center rounded-lg hover:bg-black/[0.04] dark:hover:bg-white/[0.06] text-[var(--label-3)] hover:text-[var(--label)] transition-colors cursor-pointer"
-                  title={isFa ? 'کپی متن پاسخ' : 'Copy answer'}
+                  title={t("Copy answer")}
                 >
                   <Icon name={copiedIndex === messageId ? 'check' : 'copy'} style={{ fontSize: 11 }} />
                 </button>
@@ -361,7 +362,7 @@ export default function AssistantMessageList({
                   <button
                     type="button"
                     onClick={() => toggleFeedback(messageId, 'up')}
-                    aria-label={isFa ? 'پاسخ مفید بود' : 'Helpful answer'}
+                    aria-label={t("Helpful answer")}
                     aria-pressed={feedbackState[messageId] === 'up'}
                     className={`grid min-h-8 min-w-8 place-items-center rounded-lg transition-colors cursor-pointer ${
                       feedbackState[messageId] === 'up'
@@ -374,7 +375,7 @@ export default function AssistantMessageList({
                   <button
                     type="button"
                     onClick={() => toggleFeedback(messageId, 'down')}
-                    aria-label={isFa ? 'پاسخ مفید نبود' : 'Unhelpful answer'}
+                    aria-label={t("Unhelpful answer")}
                     aria-pressed={feedbackState[messageId] === 'down'}
                     className={`grid min-h-8 min-w-8 place-items-center rounded-lg transition-colors cursor-pointer ${
                       feedbackState[messageId] === 'down'
@@ -400,7 +401,7 @@ export default function AssistantMessageList({
             <span className="w-1.5 h-1.5 rounded-full bg-purple-600 animate-bounce" style={{ animationDelay: '300ms' }} />
           </div>
           <span className="text-[11.5px] font-bold text-purple-600 dark:text-purple-400">
-            {isFa ? 'در حال آماده‌کردن پاسخ…' : 'Preparing a reply…'}
+            {t("Preparing a reply…")}
           </span>
         </div>
       )}

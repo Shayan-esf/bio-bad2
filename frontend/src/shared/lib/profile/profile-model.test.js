@@ -154,6 +154,14 @@ describe('profile-model', () => {
   })
 
   describe('getQuestionnaireStats & getFirstIncompleteStep', () => {
+    it('does not count body measurements as a questionnaire step', () => {
+      const base = { workActivityType: 'sitting', fullName: 'کاربر', biggestChallenge: 'time' }
+      const before = getQuestionnaireStats(base)
+      const after = getQuestionnaireStats({ ...base, bodyMeasurements: { waist: 80 } })
+      expect(before.total).toBe(16)
+      expect(after.completedCount).toBe(before.completedCount)
+      expect(before.firstIncompleteStep).toBe(3)
+    })
     it('accurately evaluates an empty profile', () => {
       const stats = getQuestionnaireStats({})
       expect(stats.total).toBe(TOTAL_QUESTIONNAIRE_QUESTIONS)

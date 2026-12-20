@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import { useState, useMemo, useId } from 'react'
 import { motion } from 'framer-motion'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
@@ -149,7 +150,7 @@ export default function WeightMetricGrid({
       initial="hidden"
       animate="show"
       className="card card-energy mb-4"
-      aria-label={isFa ? 'شاخص‌های کلیدی وزن' : 'Key weight metrics'}
+      aria-label={t("Key weight metrics")}
     >
       <div className="grid grid-cols-2 gap-2.5">
         {/* 1. Latest Weigh-In */}
@@ -161,13 +162,13 @@ export default function WeightMetricGrid({
             <div className="flex items-center gap-2 min-w-0">
               <CardIcon name="scale" tone="peach" size="sm" className="!w-7 !h-7 !text-[14px] !rounded-[9px]" />
               <span className="text-[11.5px] font-extrabold text-[var(--label-2)] truncate">
-                {isFa ? 'آخرین ثبت' : 'Latest'}
+                {t("Latest")}
               </span>
             </div>
             {isLoggedToday && (
               <span className="inline-flex items-center gap-1 text-[9.5px] font-extrabold px-1.5 py-0.5 rounded-full whitespace-nowrap bg-[var(--status-good-bg)] text-[var(--status-good-text)]">
                 <span className="w-1 h-1 rounded-full bg-[var(--green)] animate-pulse" />
-                {isFa ? 'امروز' : 'Today'}
+                {t("Today")}
               </span>
             )}
           </div>
@@ -182,9 +183,9 @@ export default function WeightMetricGrid({
             <p className="text-[10.5px] text-[var(--label-3)] font-medium m-0 mt-1.5 truncate">
               {latest
                 ? (isLoggedToday
-                    ? (isFa ? 'ثبت شده برای امروز' : 'Logged for today')
+                    ? (t("Logged for today"))
                     : fmtDate(latest.d))
-                : (isFa ? 'بدون رکورد' : 'No records')}
+                : (t("No records"))}
             </p>
           </div>
         </motion.div>
@@ -198,7 +199,7 @@ export default function WeightMetricGrid({
             <div className="flex items-center gap-2 min-w-0">
               <CardIcon name="chartLine" tone="mint" size="sm" className="!w-7 !h-7 !text-[14px] !rounded-[9px]" />
               <span className="text-[11.5px] font-extrabold text-[var(--label-2)] truncate">
-                {isFa ? 'میانگین ۷ روزه' : '7-Day Avg'}
+                {t("7-Day Avg")}
               </span>
             </div>
             {weekDelta != null && (
@@ -223,7 +224,7 @@ export default function WeightMetricGrid({
               <span className="text-[11px] font-bold text-[var(--label-3)]">{displayUnit}</span>
             </div>
             <p className="text-[10.5px] text-[var(--label-3)] font-medium m-0 mt-1.5 truncate">
-              {isFa ? 'فیلتر نوسان احتباس آب' : 'Smooths water fluctuations'}
+              {t("Smooths water fluctuations")}
             </p>
           </div>
         </motion.div>
@@ -239,12 +240,12 @@ export default function WeightMetricGrid({
             <CardIcon name="trendingUp" tone="blue" size="sm" className="!w-7 !h-7 !text-[14px] !rounded-[9px]" />
             <div className="min-w-0">
               <div className="text-[11.5px] font-extrabold text-[var(--label-2)] truncate">
-                {isFa ? 'روند تغییرات ۳۰ روزه' : '30-Day Trend'}
+                {t("30-Day Trend")}
               </div>
               <div className="text-[10px] text-[var(--label-3)] font-semibold">
                 {pts.length > 0
                   ? (isFa ? `${toPersianDigits(pts.length)} بار ثبت وزن` : `${pts.length} weigh-ins`)
-                  : (isFa ? 'بدون داده' : 'No logs')}
+                  : (t("No logs"))}
               </div>
             </div>
           </div>
@@ -370,7 +371,7 @@ export default function WeightMetricGrid({
             </svg>
           ) : (
             <div className="h-[58px] flex items-center justify-center text-[11px] text-[var(--label-3)] font-medium">
-              {isFa ? 'برای رسم نمودار به ثبت‌های بیشتری نیاز است' : 'More weigh-ins needed for trend line'}
+              {t("More weigh-ins needed for trend line")}
             </div>
           )}
         </div>
@@ -396,7 +397,7 @@ export default function WeightMetricGrid({
               <span className="whitespace-nowrap">{pts.length > 0 ? fmtDate(pts[0].d) : ''}</span>
               <span className="opacity-75 truncate">
                 {pts.length > 1
-                  ? (isFa ? 'لمس برای مشاهده جزئیات' : 'Tap curve to scrub')
+                  ? (t("Tap curve to scrub"))
                   : ''}
               </span>
               <span className="whitespace-nowrap">{pts.length > 0 ? fmtDate(pts[pts.length - 1].d) : ''}</span>

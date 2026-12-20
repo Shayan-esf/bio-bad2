@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import React from 'react'
 import Icon from '@shared/ui/Icon.jsx'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
@@ -31,24 +32,24 @@ export default function AccountHeaderCard({
             type="button"
             onClick={onOpenAvatarPicker}
             className="absolute -bottom-1 -end-1 w-6.5 h-6.5 rounded-full bg-[#0284C7] text-white flex items-center justify-center shadow-md cursor-pointer hover:scale-110 active:scale-95 transition-transform border-2 border-[var(--surface-card)]"
-            title={isFa ? 'تغییر آواتار یا تصویر پروفایل' : 'Change avatar or photo'}
+            title={t("Change avatar or photo")}
           >
             <Icon name="camera" style={{ fontSize: 11 }} />
           </button>
         </div>
 
         <div className="text-[16px] font-black text-[var(--label)]">
-          {fullName || (isFa ? 'ورزشکار بیوپاد' : 'BioPad Athlete')}
+          {fullName || (t("BioPad Athlete"))}
         </div>
         <div className={`text-[12px] mt-0.5 ${phone ? 'text-[var(--label-3)] font-mono' : 'text-[var(--label-3)]'}`} dir={phone ? 'ltr' : undefined}>
-          {phone || (isFa ? 'شماره تماس ثبت نشده' : 'No phone set')}
+          {phone || (t("No phone set"))}
         </div>
       </div>
 
       {/* Completion Progress Bar */}
       <div className="mt-4 pt-3 border-t border-black/5 dark:border-white/5 text-start">
         <div className="flex items-center justify-between text-[11px] font-extrabold mb-1.5">
-          <span className="text-[var(--label-2)]">{isFa ? 'درصد تکمیل پروفایل' : 'Profile Completion'}</span>
+          <span className="text-[var(--label-2)]">{t("Profile Completion")}</span>
           <span className="text-[#0284C7]">{toPersianDigits(completionPercent)}٪</span>
         </div>
         <div className="w-full h-2 bg-black/5 dark:bg-white/10 rounded-full overflow-hidden">
@@ -78,7 +79,7 @@ export default function AccountHeaderCard({
           </div>
           <div className="text-start min-w-0 flex-1">
             <div className="text-[12px] font-extrabold text-[var(--label)] leading-snug truncate">
-              {isFa ? 'آنالیز جامع ۱۷ مرحله‌ای' : '17-Step Body Analysis'}
+              {t("17-Step Body Analysis")}
             </div>
             <div className="mt-1 flex items-center gap-1.5 min-w-0">
               <span
@@ -89,15 +90,15 @@ export default function AccountHeaderCard({
                 }`}
               >
                 {isQuestionnaireComplete
-                  ? (isFa ? '۱۰۰٪' : '100%')
+                  ? (t("100%"))
                   : (isFa ? `+۳۰٪ · ${toPersianDigits(questionnaireStats.completedCount)}/۱۷` : `+30% · ${questionnaireStats.completedCount}/17`)}
               </span>
               <span className="text-[10px] text-[var(--label-3)] leading-relaxed truncate">
                 {isQuestionnaireComplete
-                  ? (isFa ? 'پرونده بیومتریک، عضلات، چالش‌ها، خواب و ریکاوری ثبت شده' : 'Biometrics, muscles, sleep & recovery recorded')
+                  ? (t("Biometrics, muscles, sleep & recovery recorded"))
                   : questionnaireStats.completedCount > 0
                   ? (isFa ? `${toPersianDigits(questionnaireStats.remainingCount)} سوال باقی‌مانده (ادامه از مرحله ${toPersianDigits(questionnaireStats.firstIncompleteStep + 1)})` : `${questionnaireStats.remainingCount} questions remaining (step ${questionnaireStats.firstIncompleteStep + 1})`)
-                  : (isFa ? 'چالش‌ها، عضلات تمرکز، خواب، قد، وزن هدف و تجهیزات' : 'Challenges, muscle focus, sleep, target weight & equipment')}
+                  : (t("Challenges, muscle focus, sleep, target weight & equipment"))}
               </span>
             </div>
           </div>
@@ -110,10 +111,10 @@ export default function AccountHeaderCard({
         >
           <span>
             {isQuestionnaireComplete
-              ? (isFa ? 'ویرایش آنالیز' : 'Edit')
+              ? (t("Edit"))
               : questionnaireStats.completedCount > 0
-              ? (isFa ? 'ادامه آنالیز' : 'Continue')
-              : (isFa ? 'شروع آنالیز' : 'Start')}
+              ? (t("Continue"))
+              : (t("Start"))}
           </span>
           <Icon name={isFa ? 'chevronLeft' : 'chevronRight'} style={{ fontSize: 10 }} />
         </span>

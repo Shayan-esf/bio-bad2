@@ -62,12 +62,12 @@ export default function HealthSyncStatusCard() {
       if (res?.ok || res?.status === 'available') {
         setHealthInfo(prev => ({ ...prev, on: true, granted: true }))
         await syncBiometricsToStore(update)
-        setSyncMessage(isFa ? 'اتصال برقرار شد و داده‌ها به‌روز شدند.' : t('Connected and biometrics synchronized.'))
+        setSyncMessage(t("Connected and biometrics synchronized."))
       } else {
-        setSyncMessage(isFa ? 'دسترسی داده نشد یا پشتیبانی نمی‌شود.' : t('Permission denied or unsupported.'))
+        setSyncMessage(t("Permission denied or unsupported."))
       }
     } catch (err) {
-      setSyncMessage(isFa ? 'خطا در ارتباط با حسگر.' : t('Failed to connect to sensor.'))
+      setSyncMessage(t("Failed to connect to sensor."))
     } finally {
       setSyncing(false)
     }
@@ -79,12 +79,12 @@ export default function HealthSyncStatusCard() {
     try {
       const res = await syncBiometricsToStore(update)
       if (res?.ok) {
-        setSyncMessage(isFa ? 'داده‌های زیستی با موفقیت همگام‌سازی شدند.' : t('Biometrics synchronized successfully.'))
+        setSyncMessage(t("Biometrics synchronized successfully."))
       } else {
-        setSyncMessage(isFa ? 'داده جدیدی از حسگر دریافت نشد.' : t('No new records from wearable sensor.'))
+        setSyncMessage(t("No new records from wearable sensor."))
       }
     } catch {
-      setSyncMessage(isFa ? 'خطا در همگام‌سازی داده‌ها.' : t('Sync failed.'))
+      setSyncMessage(t("Sync failed."))
     } finally {
       setSyncing(false)
     }
@@ -134,7 +134,7 @@ export default function HealthSyncStatusCard() {
             {hasRestingHr ? (
               <span>
                 {isFa ? toPersianDigits(currentReadiness.restingHeartRate) : fmtNum(currentReadiness.restingHeartRate)}{' '}
-                <span className="text-[10px] text-[var(--label-3)] font-normal">{isFa ? 'ضربان' : 'bpm'}</span>
+                <span className="text-[10px] text-[var(--label-3)] font-normal">{t("bpm")}</span>
               </span>
             ) : (
               <span className="text-xs text-[var(--label-3)] font-bold">{t('No data')}</span>
@@ -152,7 +152,7 @@ export default function HealthSyncStatusCard() {
             {hasHrv ? (
               <span>
                 {isFa ? toPersianDigits(currentReadiness.hrvRmssd) : fmtNum(currentReadiness.hrvRmssd)}{' '}
-                <span className="text-[10px] text-[var(--label-3)] font-normal">{isFa ? 'میلی‌ثانیه' : 'ms'}</span>
+                <span className="text-[10px] text-[var(--label-3)] font-normal">{t("ms")}</span>
               </span>
             ) : (
               <span className="text-xs text-[var(--label-3)] font-bold">{t('No data')}</span>
@@ -170,7 +170,7 @@ export default function HealthSyncStatusCard() {
             {hasSleep ? (
               <span>
                 {isFa ? toPersianDigits(Math.round(currentSleep.totalMinutes / 60)) : fmtNum(Math.round(currentSleep.totalMinutes / 60))}{' '}
-                <span className="text-[10px] text-[var(--label-3)] font-normal">{isFa ? 'ساعت' : 'hrs'}</span>
+                <span className="text-[10px] text-[var(--label-3)] font-normal">{t("hrs")}</span>
               </span>
             ) : (
               <span className="text-xs text-[var(--label-3)] font-bold">{t('Unrecorded')}</span>

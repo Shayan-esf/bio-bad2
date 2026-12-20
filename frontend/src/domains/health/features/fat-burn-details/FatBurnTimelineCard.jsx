@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
-import { baseLang, getLang } from '@shared/lib/i18n/i18n.js'
+import { t, baseLang, getLang } from '@shared/lib/i18n/i18n.js'
 import { BiometricTimelineChart, ChartLegend } from '@shared/ui/charts/index.js'
 import { buildWindowTicks, formatClockHour } from '../../lib/sample-clock-window.js'
 
@@ -24,7 +24,7 @@ export default function FatBurnTimelineCard({ timeline = [], clockWindow = null,
   }, [timeline, clockWindow])
 
   const legendItems = [
-    { label: isFa ? 'آستانه ورود به زون ۲ (۱۱۰ BPM)' : 'Zone 2 Threshold (110 BPM)', color: '#10B981', type: 'dashed' },
+    { label: t("Zone 2 Threshold (110 BPM)"), color: '#10B981', type: 'dashed' },
     { label: isFa ? `نوسان ضربان ${clockWindow ? '۳' : '۶'} ساعته (BPM)` : `${clockWindow ? '3' : '6'}-Hour Heart Rate (BPM)`, color: '#06B6D4', type: 'line' }
   ]
 
@@ -40,7 +40,7 @@ export default function FatBurnTimelineCard({ timeline = [], clockWindow = null,
               : (clockWindow ? '3-Hour Heart Rate & Zone 2 Pacing' : '6-Hour Heart Rate & Zone 2 Pacing')}
           </h4>
           <span className="text-[10px] sm:text-[11px] text-slate-400 dark:text-slate-500">
-            {isFa ? 'پایش پیوسته ضربان قلب با نمایش آستانه چربی‌سوزی بهینه (۱۱۰ تا ۱۳۵ BPM)' : 'Continuous heart rate tracking with Zone 2 aerobic threshold'}
+            {t("Continuous heart rate tracking with Zone 2 aerobic threshold")}
           </span>
         </div>
         <span className="px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300">
@@ -51,10 +51,10 @@ export default function FatBurnTimelineCard({ timeline = [], clockWindow = null,
       {!hasData || chartData.length === 0 ? (
         <div className="h-[155px] rounded-2xl border border-dashed border-slate-200 dark:border-white/10 flex flex-col items-center justify-center p-4 text-center bg-slate-50/50 dark:bg-slate-800/40">
           <span className="text-xs font-bold text-slate-800 dark:text-slate-200">
-            {isFa ? 'داده ضربان قلب برای ثبت منحنی ۶ ساعته کافی نیست' : 'Insufficient heart rate telemetry'}
+            {t("Insufficient heart rate telemetry")}
           </span>
           <span className="text-[10px] text-slate-400 mt-1">
-            {isFa ? 'ساعت هوشمند را متصل کنید تا نمودار لحظه‌ای ترسیم شود' : 'Sync smartwatch to stream continuous heart rate'}
+            {t("Sync smartwatch to stream continuous heart rate")}
           </span>
         </div>
       ) : (

@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n-core.js'
 import { toPersianDigits } from '@shared/lib/i18n/persian-date.js'
 
 /**
@@ -207,8 +208,8 @@ export function buildHealthAssistantSummary({ backendBrief = null, telemetry, S 
     return {
       stateKey: 'no_data',
       tone: 'neutral',
-      badge: isFa ? 'در انتظار داده' : 'Awaiting data',
-      headline: isFa ? 'هنوز داده‌ای برای این بازه ثبت نشده است' : 'No readings recorded for this period yet',
+      badge: t("Awaiting data"),
+      headline: t("No readings recorded for this period yet"),
       description: isFa
         ? 'با همگام‌سازی ساعت هوشمند یا ثبت فعالیت‌های روزانه، وضعیت آمادگی و شاخص‌های بدنت اینجا محاسبه می‌شود.'
         : 'Sync your wearable or log daily activity to compute your readiness and vital summary here.',
@@ -222,7 +223,7 @@ export function buildHealthAssistantSummary({ backendBrief = null, telemetry, S 
   const steps = telemetry?.steps?.hasData ? telemetry.steps.steps : null
   const stepsGoal = telemetry?.steps?.goal || Number(S?.goals?.activity?.steps ?? S?.goals?.steps) || 10000
   const hrv = telemetry?.hrv?.hasData ? telemetry.hrv.hrvMs : null
-  const hrvBaseline = telemetry?.hrv?.baselineMs || 58
+  const hrvBaseline = telemetry?.hrv?.baselineMs ?? null
   const spo2 = telemetry?.bloodOxygen?.hasData ? telemetry.bloodOxygen.spo2 : null
   const tempDelta = telemetry?.skinTemperature?.hasData ? telemetry.skinTemperature.deltaCelsius : null
 
@@ -249,7 +250,7 @@ export function buildHealthAssistantSummary({ backendBrief = null, telemetry, S 
     chips.push({
       id: 'hrv',
       label: isFa ? `HRV: ${toPersianDigits(hrv)} ms` : `HRV: ${hrv} ms`,
-      tone: hrv >= hrvBaseline ? 'good' : hrv >= hrvBaseline * 0.85 ? 'info' : 'warning',
+      tone: hrvBaseline == null ? 'neutral' : hrv >= hrvBaseline ? 'good' : hrv >= hrvBaseline * 0.85 ? 'info' : 'warning',
     })
   }
 
@@ -261,24 +262,24 @@ export function buildHealthAssistantSummary({ backendBrief = null, telemetry, S 
     return {
       stateKey: 'attention',
       tone: 'alert',
-      badge: isFa ? 'نیازمند توجه' : 'Needs attention',
-      headline: isFa ? 'امروز بدنت به استراحت و ریکاوری بیشتری نیاز دارد' : 'Your body signals a need for extra rest today',
+      badge: t("Needs attention"),
+      headline: t("Your body signals a need for extra rest today"),
       description: lowSpo2
-        ? (isFa ? 'اشباع اکسیژن خون پایین‌تر از ۹۵٪ ثبت شده؛ فشار تمرین امروز را سبک‌تر نگه دار.' : 'Blood oxygen dipped below 95%; keep today’s training light.')
+        ? (t("Blood oxygen dipped below 95%; keep today’s training light."))
         : highTemp
-          ? (isFa ? 'انحراف دمای پوست نسبت به خط پایه افزایش داشته؛ امروز تمرین سبک و آب‌رسانی کافی پیشنهاد می‌شود.' : 'Skin temperature deviated from baseline; prioritize hydration and lighter intensity.')
-          : (isFa ? 'مدت خواب کمتر از ۵ ساعت و نیم بوده؛ فشار تمرین امروز را کاهش بده.' : 'Sleep was under 5.5 hours; reduce training load today.'),
+          ? (t("Skin temperature deviated from baseline; prioritize hydration and lighter intensity."))
+          : (t("Sleep was under 5.5 hours; reduce training load today.")),
       chips,
       updatedAt: telemetry?.syncStatus?.healthConfig?.at || null,
     }
   }
 
-  if ((hrv != null && hrv < hrvBaseline * 0.8) || (sleepMinutes != null && sleepMinutes < 405)) {
+  if ((hrv != null && hrvBaseline != null && hrv < hrvBaseline * 0.8) || (sleepMinutes != null && sleepMinutes < 405)) {
     return {
       stateKey: 'recovery_needed',
       tone: 'warning',
-      badge: isFa ? 'ریکاوری متوسط' : 'Moderate recovery',
-      headline: isFa ? 'آمادگی بدنت متوسط است؛ تمرین با شدت کنترل‌شده مناسب‌تر است' : 'Moderate readiness today — controlled intensity fits best',
+      badge: t("Moderate recovery"),
+      headline: t("Moderate readiness today — controlled intensity fits best"),
       description: isFa
         ? 'مدت خواب یا تعادل HRV کمی پایین‌تر از حد مطلوب است؛ با گرم‌کردن کامل و شدت متوسط پیش برو.'
         : 'Sleep or HRV balance is slightly below target; stick to moderate effort.',
@@ -293,15 +294,15 @@ export function buildHealthAssistantSummary({ backendBrief = null, telemetry, S 
     return {
       stateKey: 'optimal',
       tone: 'good',
-      badge: isFa ? 'آماده فعالیت' : 'Ready to train',
+      badge: t("Ready to train"),
       headline: isWeekly
-        ? (isFa ? 'این هفته روند خواب و ریکاوری‌ات پایدار و رو به جلو بوده' : 'Strong weekly sleep and recovery consistency')
-        : (isFa ? 'امروز بدنت ریکاوری خوبی داشته و آماده تمرین باکیفیت است' : 'Strong overnight recovery — ready for quality training'),
+        ? (t("Strong weekly sleep and recovery consistency"))
+        : (t("Strong overnight recovery — ready for quality training")),
       description: hrs != null
         ? (isFa
             ? `دیشب ${toPersianDigits(hrs)} ساعت و ${toPersianDigits(mins)} دقیقه خواب داشتی و شاخص‌های حیاتی‌ات در تعادل هستند.`
             : `You logged ${hrs}h ${mins}m of sleep with balanced vital signs for today.`)
-        : (isFa ? 'شاخص‌های زیستی در وضعیت مطلوب ثبت شده‌اند؛ می‌توانی طبق برنامه تمرین کنی.' : 'Vitals look optimal for your planned session.'),
+        : (t("Vitals look optimal for your planned session.")),
       chips,
       updatedAt: telemetry?.syncStatus?.healthConfig?.at || null,
     }
@@ -310,11 +311,11 @@ export function buildHealthAssistantSummary({ backendBrief = null, telemetry, S 
   return {
     stateKey: 'on_track',
     tone: 'info',
-    badge: steps != null && steps >= stepsGoal ? (isFa ? 'هدف محقق شد' : 'Goal reached') : (isFa ? 'در مسیر خوب' : 'On track'),
-    headline: isFa ? 'شاخص‌های ثبت‌شده تا این لحظه در محدوده طبیعی هستند' : 'Recorded metrics so far are within your normal range',
+    badge: steps != null && steps >= stepsGoal ? (t("Goal reached")) : (t("On track")),
+    headline: t("Recorded metrics so far are within your normal range"),
     description: steps != null
       ? (isFa ? `تا اینجا ${toPersianDigits(steps.toLocaleString())} گام ثبت شده است. برای تحلیل دقیق‌تر روی هر کارت ضربه بزن.` : `${steps.toLocaleString()} steps recorded so far. Tap any card for detailed charts.`)
-      : (isFa ? 'داده‌های دریافت‌شده پایدارند؛ برای مشاهده جزئیات روی کارت هر شاخص ضربه بزن.' : 'Received vitals look steady; tap any metric card for details.'),
+      : (t("Received vitals look steady; tap any metric card for details.")),
     chips,
     updatedAt: telemetry?.syncStatus?.healthConfig?.at || null,
   }

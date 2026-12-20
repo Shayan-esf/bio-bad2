@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import React from 'react'
 import { motion } from 'framer-motion'
 import Icon from '@shared/ui/Icon.jsx'
@@ -41,10 +42,10 @@ export default function BodyAnalysisCtaBanner({
         <CardIcon name="sparkles" tone="peach" size="md" />
         <div className="min-w-0 flex-1">
           <h3 className="text-[13px] font-black text-[var(--label)] m-0 leading-tight">
-            {isFa ? 'تکمیل مشخصات و سوالات فیزیولوژی' : 'Complete Biometric Questionnaire'}
+            {t("Complete Biometric Questionnaire")}
           </h3>
           <p className="text-[11px] text-[var(--label-2)] mt-1 mb-0 leading-relaxed">
-            {isFa ? 'برای فعال‌سازی کامل کارنامه متابولیک و درصد چربی' : 'To activate body composition and metabolic report'}
+            {t("To activate body composition and metabolic report")}
           </p>
         </div>
       </div>
@@ -55,7 +56,7 @@ export default function BodyAnalysisCtaBanner({
         className="mt-3 w-full h-11 rounded-xl bg-[var(--primary-action)] text-[var(--on-primary)] font-black text-[12px] inline-flex items-center justify-center gap-1.5 cursor-pointer transition-transform active:scale-[0.98]"
       >
         <Icon name="pencil" size={14} />
-        <span>{isFa ? 'تکمیل سوالات' : 'Answer Questions'}</span>
+        <span>{t("Answer Questions")}</span>
       </button>
     </motion.section>
   )

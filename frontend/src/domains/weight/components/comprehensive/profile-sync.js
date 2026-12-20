@@ -6,7 +6,7 @@ export function syncBodyAnalysisToStore({ update, currentProfile, draft, overrid
   if (!update) return
   const {
     occupation, occupations, preferredMachines, fullName, gender, mascotName, mascotColor, avatarId,
-    birthDate, bloodType, biggestChallenge, biggestChallenges, trainingExperience, dailyActivity,
+    birthDate, bloodType, biggestChallenge, biggestChallenges, trainingExperience, dailyActivity, workActivityType,
     goal, goals, heightCm, weightKg, targetWeightKg, measurements, wakeTime, sleepTime, dietaryStyle,
     workoutLocation, equipment, workoutDays, sessionDuration, focusMuscles, hasInjuries, injuryZones,
     supplements, medicalConditions, medicalConditionsOther, medications, medicationsOther,
@@ -28,6 +28,7 @@ export function syncBodyAnalysisToStore({ update, currentProfile, draft, overrid
     biggestChallenges,
     trainingExperienceRange: trainingExperience,
     dailyActivityIntensity: dailyActivity,
+    workActivityType,
     goal,
     goals,
     heightCm: Number(heightCm) > 0 ? Number(heightCm) : null,

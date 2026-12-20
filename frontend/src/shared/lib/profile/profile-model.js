@@ -50,6 +50,7 @@ export const DEFAULT_PROFILE = {
 
   // Deeper understanding questionnaire («بهتر بشناسیمت»):
   deepProfileDone: false,
+  quickAnalysisDone: false,
   workoutDaysPerWeek: null, // 2, 3, 4, 5, 6
   trainingLevel: '', // '' | 'beginner' | 'intermediate' | 'advanced'
   wakeTime: '', // HH:mm for caffeine window & circadian rhythm
@@ -99,20 +100,19 @@ export const DEFAULT_PROFILE = {
   _ts: 0,
 }
 
-export const TOTAL_QUESTIONNAIRE_QUESTIONS = 17
+export const TOTAL_QUESTIONNAIRE_QUESTIONS = 16
 
 /**
  * 17-step Comprehensive Body & Fitness Analysis Step Definitions
  */
 export const QUESTIONNAIRE_STEPS = [
-  { index: 0, key: 'occupation', titleFa: 'شغل و سبک زندگی', check: p => Boolean((p.occupation || p.specialty) && String(p.occupation || p.specialty).trim()) || hasChoice(p, 'occupations', 'occupation') },
+  { index: 0, key: 'occupation', titleFa: 'فعالیت روزانه', check: p => Boolean(p.workActivityType || p.dailyActivityIntensity || (p.occupation || p.specialty) && String(p.occupation || p.specialty).trim()) || hasChoice(p, 'occupations', 'occupation') },
   { index: 1, key: 'identity', titleFa: 'مشخصات هویتی و کاراکتر سه‌بعدی', check: p => Boolean(p.fullName && String(p.fullName).trim()) },
   { index: 2, key: 'challenge', titleFa: 'بزرگ‌ترین چالش', check: p => hasChoice(p, 'biggestChallenges', 'biggestChallenge') },
   { index: 3, key: 'experience', titleFa: 'سابقه تمرین', check: p => Boolean(p.trainingExperienceRange || p.trainingExperience || p.experienceYears != null) },
   { index: 4, key: 'goal', titleFa: 'هدف اصلی فیتنس', check: p => hasChoice(p, 'goals', 'goal') },
   { index: 5, key: 'height', titleFa: 'قد و استایل بدنی', check: p => Boolean(p.heightCm && Number(p.heightCm) > 0) },
   { index: 6, key: 'weight', titleFa: 'وزن، هدف وزنی و BMI', check: p => Boolean(p.weightKg && Number(p.weightKg) > 0) },
-  { index: 7, key: 'measurements', titleFa: 'اندازه‌گیری ابعاد بدن', check: p => Boolean(p.bodyMeasurements && Object.keys(p.bodyMeasurements).length > 0) },
   { index: 8, key: 'circadian', titleFa: 'ریتم خواب و بیداری', check: p => Boolean(p.wakeTime && p.sleepTime) },
   { index: 9, key: 'diet', titleFa: 'سبک و الگوی تغذیه', check: p => Boolean(p.dietaryStyle && String(p.dietaryStyle).trim()) },
   { index: 10, key: 'location', titleFa: 'محل تمرین', check: p => Boolean(p.workoutLocation || p.workoutEnvironment) },
@@ -129,7 +129,7 @@ export const QUESTIONNAIRE_STEPS = [
  */
 export function getFirstIncompleteStep(profile = {}) {
   const p = profile || {}
-  if (!p.occupation && (!p.specialty || !String(p.specialty).trim()) && !hasChoice(p, 'occupations', 'occupation')) return 0
+  if (!p.workActivityType && !p.dailyActivityIntensity && !p.occupation && (!p.specialty || !String(p.specialty).trim()) && !hasChoice(p, 'occupations', 'occupation')) return 0
   if (!p.fullName || !String(p.fullName).trim()) return 1
   if (!hasChoice(p, 'biggestChallenges', 'biggestChallenge')) return 2
   if (!p.trainingExperienceRange && !p.trainingExperience && p.experienceYears == null) return 3
@@ -146,7 +146,6 @@ export function getFirstIncompleteStep(profile = {}) {
   if (!Array.isArray(p.focusMuscles) || p.focusMuscles.length === 0) return 14
   if (p.hasInjuries === undefined || p.hasInjuries === null) return 15
   if (!Array.isArray(p.supplements) || p.supplements.length === 0) return 16
-  if (!p.bodyMeasurements || Object.keys(p.bodyMeasurements).length === 0) return 7
   return 0
 }
 

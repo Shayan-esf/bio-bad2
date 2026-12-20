@@ -86,11 +86,11 @@
   position: absolute;
   top: 0;
   inset-inline-start: 0;
-  width: 220px;
-  height: 170px;
+  width: 260px;
+  height: 210px;
   border-radius: 0;
   background: radial-gradient(
-    circle 190px at 100% 0%,
+    circle 230px at 100% 0%,
     var(--hc-glow-color) 0%,
     transparent 72%
   );
@@ -101,7 +101,7 @@
 
 [dir="ltr"] .health-card-glow {
   background: radial-gradient(
-    circle 190px at 0% 0%,
+    circle 230px at 0% 0%,
     var(--hc-glow-color) 0%,
     transparent 72%
   );
@@ -144,11 +144,12 @@
   --hc-glow-opacity: 0.36;
 }
 
+.health-card-surface[data-health-variant="scores"],
 .health-card-surface[data-health-variant="oxygen"] {
   --hc-accent: #0ea5e9;
-  --hc-glow-color: rgba(14, 165, 233, 0.22);
-  --hc-glow-opacity: 0.9;
-  --hc-glow-dark-opacity: 0.55;
+  --hc-glow-color: #cbeafe;
+  --hc-glow-opacity: 0.52;
+  --hc-glow-dark-opacity: 0.22;
 }
 
 .health-card-surface[data-health-variant="temperature"] {

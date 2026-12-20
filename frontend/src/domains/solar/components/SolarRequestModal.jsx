@@ -1,3 +1,4 @@
+import { t } from '@shared/lib/i18n/i18n.js'
 import { useState } from 'react'
 import Icon from '@shared/ui/Icon.jsx'
 import { fmtTomanFa } from '@shared/lib/i18n/format.js'
@@ -20,18 +21,18 @@ export default function SolarRequestModal({ coach, pkg, isFa = true, user = null
   const handleSubmit = async () => {
     if (submitting) return
     if (!name.trim()) {
-      toast?.(isFa ? 'نام و نام خانوادگی را وارد کن' : 'Please enter your name')
+      toast?.(t("Please enter your name"))
       return
     }
     if (!phone.trim()) {
-      toast?.(isFa ? 'شماره تماس برای هماهنگی مربی لازم است' : 'A phone number is required')
+      toast?.(t("A phone number is required"))
       return
     }
     setSubmitting(true)
     try {
       const res = await submitSolarRequest({ coach, pkg, user, profile, note })
       if (!res?.ok) {
-        toast?.(res?.error || (isFa ? 'ثبت درخواست انجام نشد' : 'Request was not submitted'))
+        toast?.(res?.error || (t("Request was not submitted")))
         return
       }
       toast?.(
@@ -42,7 +43,7 @@ export default function SolarRequestModal({ coach, pkg, isFa = true, user = null
       onSubmitted?.(res.request || null)
       onClose?.()
     } catch (err) {
-      toast?.(err?.message || (isFa ? 'خطا در ثبت درخواست' : 'Failed to submit request'))
+      toast?.(err?.message || (t("Failed to submit request")))
     } finally {
       setSubmitting(false)
     }
@@ -64,14 +65,14 @@ export default function SolarRequestModal({ coach, pkg, isFa = true, user = null
                 {isFa ? `درخواست ${pkg.label}` : `Request ${pkg.label}`}
               </div>
               <div className="mt-0.5 truncate text-[10.5px] font-bold text-[var(--label-3)]">
-                {coach.name} · {fmtTomanFa(pkg.priceToman)} {isFa ? 'تومان' : 'Toman'}
+                {coach.name} · {fmtTomanFa(pkg.priceToman)} {t("Toman")}
               </div>
             </div>
           </div>
           <button
             type="button"
             onClick={onClose}
-            aria-label={isFa ? 'بستن' : 'Close'}
+            aria-label={t("Close")}
             className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-[var(--surface-2)] text-[var(--label-2)]"
           >
             ✕
@@ -92,7 +93,7 @@ export default function SolarRequestModal({ coach, pkg, isFa = true, user = null
 
           <label className="block">
             <span className="mb-1 block text-[10.5px] font-bold text-[var(--label-3)]">
-              {isFa ? 'نام و نام خانوادگی' : 'Full name'}
+              {t("Full name")}
             </span>
             <input
               type="text"
@@ -105,7 +106,7 @@ export default function SolarRequestModal({ coach, pkg, isFa = true, user = null
 
           <label className="block">
             <span className="mb-1 block text-[10.5px] font-bold text-[var(--label-3)]">
-              {isFa ? 'شماره تماس' : 'Phone number'}
+              {t("Phone number")}
             </span>
             <input
               type="tel"
@@ -121,13 +122,13 @@ export default function SolarRequestModal({ coach, pkg, isFa = true, user = null
 
           <label className="block">
             <span className="mb-1 block text-[10.5px] font-bold text-[var(--label-3)]">
-              {isFa ? 'توضیح برای مربی (اختیاری)' : 'Note for the coach (optional)'}
+              {t("Note for the coach (optional)")}
             </span>
             <textarea
               rows={3}
               value={note}
               onChange={event => setNote(event.target.value)}
-              placeholder={isFa ? 'مثلاً پوست روشن؛ SPF بالا و جلسات کوتاه‌تر.' : 'For example: fair skin, high SPF and shorter sessions.'}
+              placeholder={t("For example: fair skin, high SPF and shorter sessions.")}
               className="w-full resize-none rounded-xl border border-[var(--sep)] bg-[var(--surface-2)] px-3 py-2 text-[12px] font-medium text-[var(--label)] outline-none focus:border-[var(--amber)]"
             />
           </label>
@@ -148,14 +149,14 @@ export default function SolarRequestModal({ coach, pkg, isFa = true, user = null
             style={{ background: `linear-gradient(135deg, ${AMBER}, #FBBF24)` }}
           >
             <Icon name={submitting ? 'repeat' : 'check'} size={14} className={submitting ? 'animate-spin' : ''} />
-            <span>{submitting ? (isFa ? 'در حال ارسال...' : 'Submitting...') : isFa ? 'ثبت درخواست پکیج' : 'Send request'}</span>
+            <span>{submitting ? (t("Submitting...")) : t("Send request")}</span>
           </button>
           <button
             type="button"
             onClick={onClose}
             className="min-h-11 rounded-xl bg-[var(--surface-2)] px-4 text-[12px] font-bold text-[var(--label-2)]"
           >
-            {isFa ? 'انصراف' : 'Cancel'}
+            {t("Cancel")}
           </button>
         </div>
       </div>

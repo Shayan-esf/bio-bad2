@@ -34,15 +34,15 @@ export function SettingsPlanPage({
 
   const deleteAllRoutines = () => {
     if (!routines.length) {
-      toast(isFa ? 'هیچ روتین یا تمرینی برای حذف وجود ندارد.' : t('No routines to delete'))
+      toast(t("No routines to delete"))
       return
     }
     confirmSheet({
-      title: isFa ? 'حذف تمام تمارین و روتین‌ها؟' : t('Delete all routines and exercises?'),
+      title: t("Delete all routines and exercises?"),
       message: isFa
         ? `آیا از حذف تمام ${toPersianDigits(routines.length)} روتین و ${toPersianDigits(totalExercises)} تمرین ثبت شده اطمینان دارید؟ این عمل قابل بازگشت نیست.`
         : t('Are you sure you want to delete all {0} routines and {1} exercises? This cannot be undone.', routines.length, totalExercises),
-      confirmText: isFa ? 'حذف همه تمارین' : t('Delete all'),
+      confirmText: t("Delete all"),
       danger: true,
       onConfirm: () => {
         update(s => {
@@ -52,25 +52,25 @@ export function SettingsPlanPage({
           if (s.rotation) delete s.rotation
           if (s.queue) delete s.queue
         })
-        toast(isFa ? 'تمامی تمارین و روتین‌ها حذف شدند.' : t('All routines and exercises removed'))
+        toast(t("All routines and exercises removed"))
       },
     })
   }
 
   const clearScheduleOnly = () => {
     confirmSheet({
-      title: isFa ? 'پاک کردن زمان‌بندی روزها؟' : t('Clear weekly schedule?'),
+      title: t("Clear weekly schedule?"),
       message: isFa
         ? 'روتین‌ها حفظ می‌شوند، اما اختصاص آنها به روزهای هفته پاک خواهد شد.'
         : t('Routines will be kept, but their schedule on calendar days will be cleared.'),
-      confirmText: isFa ? 'پاک کردن زمان‌بندی' : t('Clear schedule'),
+      confirmText: t("Clear schedule"),
       danger: true,
       onConfirm: () => {
         update(s => {
           s.week = {}
           s.dayPlan = {}
         })
-        toast(isFa ? 'زمان‌بندی روزهای هفته پاک شد.' : t('Weekly schedule cleared'))
+        toast(t("Weekly schedule cleared"))
       },
     })
   }
@@ -81,7 +81,7 @@ export function SettingsPlanPage({
       message: isFa
         ? `این روتین و ${toPersianDigits(r.exercises?.length || 0)} تمرین داخل آن حذف خواهند شد.`
         : t('This routine and its {0} exercises will be deleted.', r.exercises?.length || 0),
-      confirmText: isFa ? 'حذف روتین' : t('Delete routine'),
+      confirmText: t("Delete routine"),
       danger: true,
       onConfirm: () => {
         update(s => { deleteRoutine(s, r.id) })
@@ -119,16 +119,16 @@ export function SettingsPlanPage({
       <Row icon="clipboard" iconTint="var(--green)" title={t('Load starter plan')} accessory="chevron" onClick={starterPlanSheet} />
     </Section>
     <Section
-      title={isFa ? 'مدیریت و حذف تمارین' : t('Manage & delete exercises')}
-      footer={isFa ? 'می‌توانید روتین‌ها و تمارین را تکی ویرایش یا حذف کنید، یا تمام برنامه را پاک نمایید.' : t('Manage or delete planned routines and exercises.')}
+      title={t("Manage & delete exercises")}
+      footer={t("Manage or delete planned routines and exercises.")}
     >
       {routines.length > 0 ? (
         <>
           <Row
             icon="check"
             iconTint="var(--indigo)"
-            title={isFa ? 'انتخاب و حذف تمارین خاص' : t('Select & delete specific exercises')}
-            subtitle={isFa ? 'باز کردن پنجره انتخاب چندگانه و حذف گزینشی تمارین' : t('Open multi-select sheet to delete specific exercises')}
+            title={t("Select & delete specific exercises")}
+            subtitle={t("Open multi-select sheet to delete specific exercises")}
             accessory="chevron"
             onClick={openExerciseSelectorSheet}
           />
@@ -137,7 +137,7 @@ export function SettingsPlanPage({
               key={r.id}
               icon="dumbbell"
               iconTint="var(--blue)"
-              title={r.name || (isFa ? 'روتین بدون نام' : t('Unnamed routine'))}
+              title={r.name || (t("Unnamed routine"))}
               subtitle={isFa ? `${toPersianDigits(r.exercises?.length || 0)} تمرین ثبت شده` : t('{0} exercises', r.exercises?.length || 0)}
               accessory={
                 <button
@@ -147,7 +147,7 @@ export function SettingsPlanPage({
                     e.stopPropagation()
                     deleteSingleRoutine(r)
                   }}
-                  title={isFa ? 'حذف این روتین' : t('Delete routine')}
+                  title={t("Delete routine")}
                   aria-label={isFa ? `حذف روتین ${r.name}` : t('Delete {0}', r.name)}
                 >
                   <Icon name="trash" />
@@ -159,14 +159,14 @@ export function SettingsPlanPage({
           <Row
             icon="calendar"
             iconTint="var(--orange)"
-            title={isFa ? 'پاک کردن زمان‌بندی روزهای هفته' : t('Clear weekly schedule')}
-            subtitle={isFa ? 'برداشتن روتین‌ها از تقویم بدون حذف خود تمرین‌ها' : t('Remove routines from week days')}
+            title={t("Clear weekly schedule")}
+            subtitle={t("Remove routines from week days")}
             onClick={clearScheduleOnly}
           />
           <Row
             icon="trash"
             iconTint="var(--red)"
-            title={isFa ? 'حذف تمام تمارین و روتین‌ها' : t('Delete all routines and exercises')}
+            title={t("Delete all routines and exercises")}
             subtitle={isFa ? `حذف کامل ${toPersianDigits(routines.length)} روتین و تمام تمارین` : t('Delete all {0} routines and exercises', routines.length)}
             danger
             onClick={deleteAllRoutines}
@@ -176,8 +176,8 @@ export function SettingsPlanPage({
         <Row
           icon="dumbbell"
           iconTint="var(--grey)"
-          title={isFa ? 'برنامه تمرینی خالی است' : t('No routines in plan')}
-          subtitle={isFa ? 'در حال حاضر هیچ روتین یا تمرینی برای حذف وجود ندارد.' : t('Your plan is currently empty.')}
+          title={t("No routines in plan")}
+          subtitle={t("Your plan is currently empty.")}
         />
       )}
     </Section>
